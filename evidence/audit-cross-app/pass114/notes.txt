@@ -1,0 +1,88 @@
+[2026-12-13T22:36:50.452Z] p114 start jwt=3600 cycles=2 soakMs=8000
+[2026-12-13T22:36:50.868Z]               0 |                 0 |             0 |                0 | editor | E2E Sample Project |  | (1 row)
+[2026-12-13T22:36:51.228Z] seed DO |  users | projects | docs | owner_name | walks | tier  | -------+----------+------+------------+-------+------ |      3 |        2 |    3 | P114 Owner |     2 | pro | (1 row)
+[2026-12-13T22:36:51.466Z] plot job wrote /home/ubuntu/Plot-jobs/P114ZIG307e/P114.plt
+
+[2026-12-13T22:37:06.108Z] plot soak 0 usedMB=13.5 nodes=1109 wsLive=1 objLive=0 listeners=215
+[2026-12-13T22:37:10.030Z] plot soak 1 usedMB=13.52 nodes=1109 wsLive=1 objLive=0 listeners=215
+[2026-12-13T22:37:10.970Z] survey soak 0 usedMB=166.02 nodes=1222 wsLive=1 objLive=1 listeners=2414
+[2026-12-13T22:37:11.941Z] plot soak 2 usedMB=13.55 nodes=1109 wsLive=1 objLive=0 listeners=215
+[2026-12-13T22:37:14.949Z] survey soak 1 usedMB=156.91 nodes=1222 wsLive=1 objLive=1 listeners=2474
+[2026-12-13T22:37:35.855Z] walk soak 0 usedMB=57.67 nodes=483 wsLive=1 objLive=0 listeners=753
+[2026-12-13T22:37:40.226Z] walk soak 1 usedMB=57.69 nodes=483 wsLive=1 objLive=0 listeners=753
+[2026-12-13T22:37:41.949Z] parallel-cycles-soak=50286ms
+[2026-12-13T22:37:43.447Z] FINDING survey-growth survey post-GC heap 102.72→150.09 MB (Δ47.37); nodes Δ541; objLive Δ0; wsLive Δ0; intervals Δ8
+[2026-12-13T22:37:43.788Z] wipe SET | DELETE 3 | DELETE 1 | DELETE 0 | DELETE 0 | DELETE 0 | DELETE 0 | DELETE 0 | DELETE 0 | DELETE 0 | DELETE 0 | DELETE 0 | DELETE 0 | DELETE 0 | DELETE 0 | DELETE 0 | DELETE 1 | DELETE 0 | DELETE 3 | DELETE 3 | DELETE 0 | DELETE 0 | DELETE 0 | DELETE 2 | DELETE 2 | DELETE 4 | DELETE 2 | DELETE 0 | DELETE 0 | UPDATE 2 | DELETE 0 | DELETE 0 | DELETE 0 | DELETE 2 | DELETE 2 | DELETE 3 | DELETE 5 | DELETE 3 | DELETE 3 | DELETE 3 | DELETE 3 | DELETE 3 | DELETE 3 | SET |  leftover_users | leftover_projects | leftover_jobs | leftover_objects | eddie  |       sample       | p19  | ----------------+-------------------+---------------+------------------+--------+--------------------+----- |               0 |                 0 |             0 |                0 | editor | E2E Sample Project |  | (1 row)
+[2026-12-13T22:37:44.263Z] wipe=815ms
+
+[2026-12-13T22:38:21.564Z] p114 start jwt=3600 cycles=32 soakMs=1200000
+[2026-12-13T22:38:22.014Z]               0 |                 0 |             0 |                0 | editor | E2E Sample Project |  | (1 row)
+[2026-12-13T22:38:22.340Z] seed DO |  users | projects | docs | owner_name | walks | tier  | -------+----------+------+------------+-------+------ |      3 |        2 |    3 | P114 Owner |     2 | pro | (1 row)
+[2026-12-13T22:38:22.588Z] plot job wrote /home/ubuntu/Plot-jobs/P114ZIG307e/P114.plt
+
+[2026-12-13T22:40:26.108Z] plot soak 0 usedMB=13.33 nodes=1104 wsLive=1 objLive=0 listeners=209
+[2026-12-13T22:40:30.168Z] walk soak 0 usedMB=59.44 nodes=483 wsLive=1 objLive=0 listeners=782
+[2026-12-13T22:41:09.292Z] survey soak 0 usedMB=158.02 nodes=1221 wsLive=1 objLive=1 listeners=1698
+[2026-12-13T22:41:27.251Z] plot soak 1 usedMB=13.35 nodes=1104 wsLive=1 objLive=0 listeners=209
+[2026-12-13T22:41:31.172Z] walk soak 1 usedMB=59.79 nodes=483 wsLive=1 objLive=0 listeners=815
+[2026-12-13T22:42:11.062Z] survey soak 1 usedMB=159.68 nodes=1221 wsLive=1 objLive=1 listeners=1760
+[2026-12-13T22:42:28.788Z] plot soak 2 usedMB=13.37 nodes=1104 wsLive=1 objLive=0 listeners=209
+[2026-12-13T22:42:32.791Z] walk soak 2 usedMB=59.24 nodes=483 wsLive=1 objLive=0 listeners=782
+[2026-12-13T22:43:13.318Z] survey soak 2 usedMB=159.21 nodes=1221 wsLive=1 objLive=1 listeners=1782
+[2026-12-13T22:43:30.466Z] plot soak 3 usedMB=13.39 nodes=1104 wsLive=1 objLive=0 listeners=209
+[2026-12-13T22:43:33.594Z] walk soak 3 usedMB=59.61 nodes=483 wsLive=1 objLive=0 listeners=815
+[2026-12-13T22:44:15.153Z] survey soak 3 usedMB=159.75 nodes=1221 wsLive=1 objLive=1 listeners=1804
+[2026-12-13T22:44:31.597Z] plot soak 4 usedMB=13.42 nodes=1104 wsLive=1 objLive=0 listeners=209
+[2026-12-13T22:44:34.397Z] walk soak 4 usedMB=59.25 nodes=483 wsLive=1 objLive=0 listeners=782
+[2026-12-13T22:45:16.607Z] survey soak 4 usedMB=159.74 nodes=1221 wsLive=1 objLive=1 listeners=1826
+[2026-12-13T22:45:33.706Z] plot soak 5 usedMB=13.45 nodes=1104 wsLive=1 objLive=0 listeners=209
+[2026-12-13T22:45:35.529Z] walk soak 5 usedMB=59.59 nodes=483 wsLive=1 objLive=0 listeners=815
+[2026-12-13T22:46:18.450Z] survey soak 5 usedMB=159.73 nodes=1221 wsLive=1 objLive=1 listeners=1848
+[2026-12-13T22:46:35.021Z] plot soak 6 usedMB=13.47 nodes=1104 wsLive=1 objLive=0 listeners=209
+[2026-12-13T22:46:36.527Z] walk soak 6 usedMB=59.18 nodes=483 wsLive=1 objLive=0 listeners=772
+[2026-12-13T22:47:19.635Z] survey soak 6 usedMB=160.3 nodes=1221 wsLive=1 objLive=1 listeners=1870
+[2026-12-13T22:47:36.149Z] plot soak 7 usedMB=13.49 nodes=1104 wsLive=1 objLive=0 listeners=209
+[2026-12-13T22:47:37.786Z] walk soak 7 usedMB=59.54 nodes=483 wsLive=1 objLive=0 listeners=805
+[2026-12-13T22:48:21.002Z] survey soak 7 usedMB=160.24 nodes=1221 wsLive=1 objLive=1 listeners=1892
+[2026-12-13T22:48:37.469Z] plot soak 8 usedMB=13.51 nodes=1104 wsLive=1 objLive=0 listeners=209
+[2026-12-13T22:48:38.713Z] walk soak 8 usedMB=59.17 nodes=483 wsLive=1 objLive=0 listeners=772
+[2026-12-13T22:49:22.185Z] survey soak 8 usedMB=160.3 nodes=1221 wsLive=1 objLive=1 listeners=1914
+[2026-12-13T22:49:38.577Z] plot soak 9 usedMB=13.53 nodes=1104 wsLive=1 objLive=0 listeners=209
+[2026-12-13T22:49:39.757Z] walk soak 9 usedMB=59.54 nodes=483 wsLive=1 objLive=0 listeners=805
+[2026-12-13T22:50:23.476Z] survey soak 9 usedMB=160.85 nodes=1221 wsLive=1 objLive=1 listeners=1946
+[2026-12-13T22:50:39.765Z] plot soak 10 usedMB=13.55 nodes=1104 wsLive=1 objLive=0 listeners=209
+[2026-12-13T22:50:40.870Z] walk soak 10 usedMB=59.2 nodes=483 wsLive=1 objLive=0 listeners=772
+[2026-12-13T22:51:25.055Z] survey soak 10 usedMB=160.77 nodes=1221 wsLive=1 objLive=1 listeners=1968
+[2026-12-13T22:51:40.886Z] plot soak 11 usedMB=13.57 nodes=1104 wsLive=1 objLive=0 listeners=209
+[2026-12-13T22:51:42.171Z] walk soak 11 usedMB=59.56 nodes=483 wsLive=1 objLive=0 listeners=805
+[2026-12-13T22:52:26.686Z] survey soak 11 usedMB=161.28 nodes=1221 wsLive=1 objLive=1 listeners=1990
+[2026-12-13T22:52:42.183Z] plot soak 12 usedMB=13.59 nodes=1104 wsLive=1 objLive=0 listeners=209
+[2026-12-13T22:52:43.319Z] walk soak 12 usedMB=59.04 nodes=483 wsLive=1 objLive=0 listeners=759
+[2026-12-13T22:53:28.595Z] survey soak 12 usedMB=161.25 nodes=1221 wsLive=1 objLive=1 listeners=2012
+[2026-12-13T22:53:43.329Z] plot soak 13 usedMB=13.62 nodes=1104 wsLive=1 objLive=0 listeners=209
+[2026-12-13T22:53:44.385Z] walk soak 13 usedMB=59.26 nodes=483 wsLive=1 objLive=0 listeners=792
+[2026-12-13T22:54:30.074Z] survey soak 13 usedMB=161.25 nodes=1221 wsLive=1 objLive=1 listeners=2034
+[2026-12-13T22:54:44.396Z] plot soak 14 usedMB=13.64 nodes=1104 wsLive=1 objLive=0 listeners=209
+[2026-12-13T22:54:45.478Z] walk soak 14 usedMB=59.03 nodes=483 wsLive=1 objLive=0 listeners=749
+[2026-12-13T22:55:31.754Z] survey soak 14 usedMB=161.76 nodes=1221 wsLive=1 objLive=1 listeners=2056
+[2026-12-13T22:55:45.481Z] plot soak 15 usedMB=13.66 nodes=1104 wsLive=1 objLive=0 listeners=209
+[2026-12-13T22:55:46.908Z] walk soak 15 usedMB=59.31 nodes=483 wsLive=1 objLive=0 listeners=782
+[2026-12-13T22:56:32.893Z] survey soak 15 usedMB=161.75 nodes=1221 wsLive=1 objLive=1 listeners=2078
+[2026-12-13T22:56:46.643Z] plot soak 16 usedMB=13.69 nodes=1104 wsLive=1 objLive=0 listeners=209
+[2026-12-13T22:56:47.910Z] walk soak 16 usedMB=59.03 nodes=483 wsLive=1 objLive=0 listeners=749
+[2026-12-13T22:57:34.099Z] survey soak 16 usedMB=162.26 nodes=1221 wsLive=1 objLive=1 listeners=2112
+[2026-12-13T22:57:47.804Z] plot soak 17 usedMB=13.71 nodes=1104 wsLive=1 objLive=0 listeners=209
+[2026-12-13T22:57:49.512Z] walk soak 17 usedMB=59.31 nodes=483 wsLive=1 objLive=0 listeners=782
+[2026-12-13T22:58:35.759Z] survey soak 17 usedMB=162.08 nodes=1221 wsLive=1 objLive=1 listeners=2134
+[2026-12-13T22:58:49.215Z] plot soak 18 usedMB=13.73 nodes=1104 wsLive=1 objLive=0 listeners=209
+[2026-12-13T22:58:50.649Z] walk soak 18 usedMB=59.04 nodes=483 wsLive=1 objLive=0 listeners=749
+[2026-12-13T22:59:26.100Z] plot soak 19 usedMB=13.75 nodes=1104 wsLive=1 objLive=0 listeners=209
+[2026-12-13T22:59:30.175Z] walk soak 19 usedMB=59.28 nodes=483 wsLive=1 objLive=0 listeners=782
+[2026-12-13T22:59:37.007Z] survey soak 18 usedMB=162.74 nodes=1221 wsLive=1 objLive=1 listeners=2156
+[2026-12-13T23:00:09.296Z] survey soak 19 usedMB=162.59 nodes=1221 wsLive=1 objLive=1 listeners=2166
+[2026-12-13T23:00:11.205Z] parallel-cycles-soak=1308421ms
+[2026-12-13T23:00:13.565Z] FINDING survey-cycle-growth survey home after 32 open/close: post-GC heap 114.14→154.46 MB (Δ40.32); nodes Δ180; objLive Δ0; wsLive Δ0; intervals Δ1
+[2026-12-13T23:00:13.565Z] FINDING walk-cycle-growth walk home after 32 open/close: post-GC heap 30.33→57.94 MB (Δ27.61); nodes Δ12; objLive Δ0; wsLive Δ0; intervals Δ0
+[2026-12-13T23:00:13.821Z] wipe SET | DELETE 3 | DELETE 1 | DELETE 0 | DELETE 0 | DELETE 0 | DELETE 0 | DELETE 0 | DELETE 0 | DELETE 0 | DELETE 0 | DELETE 0 | DELETE 0 | DELETE 0 | DELETE 0 | DELETE 0 | DELETE 1 | DELETE 0 | DELETE 3 | DELETE 3 | DELETE 0 | DELETE 0 | DELETE 0 | DELETE 2 | DELETE 2 | DELETE 4 | DELETE 2 | DELETE 0 | DELETE 0 | UPDATE 2 | DELETE 0 | DELETE 0 | DELETE 0 | DELETE 2 | DELETE 2 | DELETE 3 | DELETE 5 | DELETE 3 | DELETE 3 | DELETE 3 | DELETE 3 | DELETE 3 | DELETE 3 | SET |  leftover_users | leftover_projects | leftover_jobs | leftover_objects | eddie  |       sample       | p19  | ----------------+-------------------+---------------+------------------+--------+--------------------+----- |               0 |                 0 |             0 |                0 | editor | E2E Sample Project |  | (1 row)
+[2026-12-13T23:00:14.102Z] wipe=537ms
+

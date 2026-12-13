@@ -1,0 +1,15 @@
+{
+  "p-start": "Plot empty desk; P114 throwaway listed, P12Pass12Job listed not opened",
+  "w-start": "Walkthru start capture is near-black (home list not visible in this frame)",
+  "p-open-job": "Plot P114 throwaway job open (P12 not opened)",
+  "w-open-walk": "Walkthru first walk open before close cycles",
+  "s-start": "Survey A home at soak start, three P114 sheets listed",
+  "s-open-doc": "Survey first document open (P114 Sheet A) before close cycles",
+  "p-soak-start": "Plot P114 job left open for 20 min soak; P12 not opened",
+  "w-soak-start": "Walkthru walk left open for 20 min soak",
+  "s-soak-start": "Survey document left open for 20 min soak",
+  "p-end": "Plot after soak on P114 throwaway",
+  "w-end": "Walkthru after soak, walk still open",
+  "s-end": "Survey after soak, still on open document",
+  "heap-chart": "JS heap used MB over cycles and 20 min soak for Survey, Walkthru, Plot"
+}

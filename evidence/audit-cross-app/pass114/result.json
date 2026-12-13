@@ -1,0 +1,4917 @@
+{
+  "seed": {
+    "sql": "(1 row)"
+  },
+  "jwt": {
+    "env": "3600",
+    "a": 3600,
+    "after": "3600"
+  },
+  "attest": {
+    "plotJobsBefore": [
+      "P12Pass12Job"
+    ],
+    "wipe": "(1 row)",
+    "eddie": "editor",
+    "sample": "E2E Sample Project",
+    "p19": "",
+    "plotJobs": [
+      "P12Pass12Job"
+    ],
+    "usersLeft": "0"
+  },
+  "mailpit": {
+    "status": 200
+  },
+  "survey": {
+    "series": [
+      {
+        "label": "survey-start-preGC",
+        "t": 1797201508539,
+        "usedMB": 100.59,
+        "totalMB": 122.6,
+        "cdpUsedMB": 55.34,
+        "cdpTotalMB": 77.41,
+        "nodes": 685,
+        "listeners": 1616,
+        "documents": 2,
+        "frames": 2,
+        "canvases": 0,
+        "blobAttr": 0,
+        "pdfPages": 0,
+        "objCreated": 1,
+        "objRevoked": 0,
+        "objLive": 1,
+        "timeouts": 45,
+        "intervals": 5,
+        "intervalLive": 5,
+        "wsOpen": 3,
+        "wsClose": 2,
+        "wsLive": 1,
+        "channels": 0,
+        "href": "http://127.0.0.1:5173/"
+      },
+      {
+        "label": "survey-start-postGC",
+        "t": 1797201509136,
+        "usedMB": 114.14,
+        "totalMB": 116.14,
+        "cdpUsedMB": 57.35,
+        "cdpTotalMB": 59.2,
+        "nodes": 685,
+        "listeners": 812,
+        "documents": 1,
+        "frames": 1,
+        "canvases": 0,
+        "blobAttr": 0,
+        "pdfPages": 0,
+        "objCreated": 1,
+        "objRevoked": 0,
+        "objLive": 1,
+        "timeouts": 45,
+        "intervals": 5,
+        "intervalLive": 5,
+        "wsOpen": 3,
+        "wsClose": 2,
+        "wsLive": 1,
+        "channels": 0,
+        "href": "http://127.0.0.1:5173/"
+      },
+      {
+        "label": "survey-cycle-0",
+        "t": 1797201514905,
+        "usedMB": 166.45,
+        "totalMB": 186.2,
+        "cdpUsedMB": 97.17,
+        "cdpTotalMB": 116.9,
+        "nodes": 865,
+        "listeners": 3463,
+        "documents": 9,
+        "frames": 5,
+        "canvases": 0,
+        "blobAttr": 0,
+        "pdfPages": 0,
+        "objCreated": 1,
+        "objRevoked": 0,
+        "objLive": 1,
+        "timeouts": 166,
+        "intervals": 14,
+        "intervalLive": 6,
+        "wsOpen": 5,
+        "wsClose": 4,
+        "wsLive": 1,
+        "channels": 0,
+        "href": "http://127.0.0.1:5173/"
+      },
+      {
+        "label": "survey-cycle-8",
+        "t": 1797201544053,
+        "usedMB": 171.44,
+        "totalMB": 248.61,
+        "cdpUsedMB": 102.12,
+        "cdpTotalMB": 179.26,
+        "nodes": 865,
+        "listeners": 9379,
+        "documents": 5,
+        "frames": 5,
+        "canvases": 0,
+        "blobAttr": 0,
+        "pdfPages": 0,
+        "objCreated": 1,
+        "objRevoked": 0,
+        "objLive": 1,
+        "timeouts": 4308,
+        "intervals": 84,
+        "intervalLive": 6,
+        "wsOpen": 7,
+        "wsClose": 6,
+        "wsLive": 1,
+        "channels": 0,
+        "href": "http://127.0.0.1:5173/"
+      },
+      {
+        "label": "survey-cycle-16",
+        "t": 1797201567740,
+        "usedMB": 171.25,
+        "totalMB": 229.44,
+        "cdpUsedMB": 102.09,
+        "cdpTotalMB": 160.26,
+        "nodes": 865,
+        "listeners": 3199,
+        "documents": 5,
+        "frames": 5,
+        "canvases": 0,
+        "blobAttr": 0,
+        "pdfPages": 0,
+        "objCreated": 1,
+        "objRevoked": 0,
+        "objLive": 1,
+        "timeouts": 5143,
+        "intervals": 149,
+        "intervalLive": 6,
+        "wsOpen": 8,
+        "wsClose": 7,
+        "wsLive": 1,
+        "channels": 0,
+        "href": "http://127.0.0.1:5173/"
+      },
+      {
+        "label": "survey-cycle-24",
+        "t": 1797201588229,
+        "usedMB": 171.61,
+        "totalMB": 234.85,
+        "cdpUsedMB": 102.34,
+        "cdpTotalMB": 165.55,
+        "nodes": 865,
+        "listeners": 5116,
+        "documents": 5,
+        "frames": 5,
+        "canvases": 0,
+        "blobAttr": 0,
+        "pdfPages": 0,
+        "objCreated": 1,
+        "objRevoked": 0,
+        "objLive": 1,
+        "timeouts": 7967,
+        "intervals": 214,
+        "intervalLive": 6,
+        "wsOpen": 8,
+        "wsClose": 7,
+        "wsLive": 1,
+        "channels": 0,
+        "href": "http://127.0.0.1:5173/"
+      },
+      {
+        "label": "survey-cycle-31",
+        "t": 1797201605408,
+        "usedMB": 160.49,
+        "totalMB": 242.48,
+        "cdpUsedMB": 91.34,
+        "cdpTotalMB": 173.3,
+        "nodes": 865,
+        "listeners": 2805,
+        "documents": 5,
+        "frames": 5,
+        "canvases": 0,
+        "blobAttr": 0,
+        "pdfPages": 0,
+        "objCreated": 1,
+        "objRevoked": 0,
+        "objLive": 1,
+        "timeouts": 11347,
+        "intervals": 271,
+        "intervalLive": 6,
+        "wsOpen": 8,
+        "wsClose": 7,
+        "wsLive": 1,
+        "channels": 0,
+        "href": "http://127.0.0.1:5173/"
+      },
+      {
+        "label": "survey-after-cycles-preGC",
+        "t": 1797201606450,
+        "usedMB": 161.36,
+        "totalMB": 242.48,
+        "cdpUsedMB": 92.2,
+        "cdpTotalMB": 173.3,
+        "nodes": 865,
+        "listeners": 2805,
+        "documents": 5,
+        "frames": 5,
+        "canvases": 0,
+        "blobAttr": 0,
+        "pdfPages": 0,
+        "objCreated": 1,
+        "objRevoked": 0,
+        "objLive": 1,
+        "timeouts": 11669,
+        "intervals": 271,
+        "intervalLive": 6,
+        "wsOpen": 8,
+        "wsClose": 7,
+        "wsLive": 1,
+        "channels": 0,
+        "href": "http://127.0.0.1:5173/"
+      },
+      {
+        "label": "survey-after-cycles-postGC",
+        "t": 1797201606920,
+        "usedMB": 154.46,
+        "totalMB": 156.45,
+        "cdpUsedMB": 85.35,
+        "cdpTotalMB": 87.76,
+        "nodes": 865,
+        "listeners": 2227,
+        "documents": 5,
+        "frames": 5,
+        "canvases": 0,
+        "blobAttr": 0,
+        "pdfPages": 0,
+        "objCreated": 1,
+        "objRevoked": 0,
+        "objLive": 1,
+        "timeouts": 11760,
+        "intervals": 271,
+        "intervalLive": 6,
+        "wsOpen": 8,
+        "wsClose": 7,
+        "wsLive": 1,
+        "channels": 0,
+        "href": "http://127.0.0.1:5173/"
+      },
+      {
+        "label": "survey-soak-start-preGC",
+        "t": 1797201608304,
+        "usedMB": 165.04,
+        "totalMB": 176.4,
+        "cdpUsedMB": 93.43,
+        "cdpTotalMB": 109.01,
+        "nodes": 1199,
+        "listeners": 2356,
+        "documents": 5,
+        "frames": 5,
+        "canvases": 4,
+        "blobAttr": 0,
+        "pdfPages": 0,
+        "objCreated": 1,
+        "objRevoked": 0,
+        "objLive": 1,
+        "timeouts": 11883,
+        "intervals": 279,
+        "intervalLive": 12,
+        "wsOpen": 8,
+        "wsClose": 7,
+        "wsLive": 1,
+        "channels": 0,
+        "href": "http://127.0.0.1:5173/"
+      },
+      {
+        "label": "survey-soak-start-postGC",
+        "t": 1797201608952,
+        "usedMB": 157.32,
+        "totalMB": 162.92,
+        "cdpUsedMB": 88.15,
+        "cdpTotalMB": 94.01,
+        "nodes": 1222,
+        "listeners": 1833,
+        "documents": 5,
+        "frames": 5,
+        "canvases": 5,
+        "blobAttr": 0,
+        "pdfPages": 0,
+        "objCreated": 1,
+        "objRevoked": 0,
+        "objLive": 1,
+        "timeouts": 11915,
+        "intervals": 279,
+        "intervalLive": 12,
+        "wsOpen": 8,
+        "wsClose": 7,
+        "wsLive": 1,
+        "channels": 0,
+        "href": "http://127.0.0.1:5173/"
+      },
+      {
+        "label": "survey-soak-0",
+        "t": 1797201669284,
+        "usedMB": 158.02,
+        "totalMB": 160.44,
+        "cdpUsedMB": 88.84,
+        "cdpTotalMB": 91.26,
+        "nodes": 1221,
+        "listeners": 1698,
+        "documents": 5,
+        "frames": 5,
+        "canvases": 4,
+        "blobAttr": 0,
+        "pdfPages": 0,
+        "objCreated": 1,
+        "objRevoked": 0,
+        "objLive": 1,
+        "timeouts": 12120,
+        "intervals": 279,
+        "intervalLive": 12,
+        "wsOpen": 9,
+        "wsClose": 8,
+        "wsLive": 1,
+        "channels": 0,
+        "href": "http://127.0.0.1:5173/"
+      },
+      {
+        "label": "survey-soak-1",
+        "t": 1797201731055,
+        "usedMB": 159.68,
+        "totalMB": 163.23,
+        "cdpUsedMB": 90.47,
+        "cdpTotalMB": 94.01,
+        "nodes": 1221,
+        "listeners": 1760,
+        "documents": 5,
+        "frames": 5,
+        "canvases": 4,
+        "blobAttr": 0,
+        "pdfPages": 0,
+        "objCreated": 1,
+        "objRevoked": 0,
+        "objLive": 1,
+        "timeouts": 12121,
+        "intervals": 279,
+        "intervalLive": 12,
+        "wsOpen": 10,
+        "wsClose": 9,
+        "wsLive": 1,
+        "channels": 0,
+        "href": "http://127.0.0.1:5173/"
+      },
+      {
+        "label": "survey-soak-2",
+        "t": 1797201793310,
+        "usedMB": 159.21,
+        "totalMB": 161.49,
+        "cdpUsedMB": 89.99,
+        "cdpTotalMB": 92.51,
+        "nodes": 1221,
+        "listeners": 1782,
+        "documents": 5,
+        "frames": 5,
+        "canvases": 4,
+        "blobAttr": 0,
+        "pdfPages": 0,
+        "objCreated": 1,
+        "objRevoked": 0,
+        "objLive": 1,
+        "timeouts": 12122,
+        "intervals": 279,
+        "intervalLive": 12,
+        "wsOpen": 11,
+        "wsClose": 10,
+        "wsLive": 1,
+        "channels": 0,
+        "href": "http://127.0.0.1:5173/"
+      },
+      {
+        "label": "survey-soak-3",
+        "t": 1797201855132,
+        "usedMB": 159.75,
+        "totalMB": 162.25,
+        "cdpUsedMB": 90.52,
+        "cdpTotalMB": 93.01,
+        "nodes": 1221,
+        "listeners": 1804,
+        "documents": 5,
+        "frames": 5,
+        "canvases": 4,
+        "blobAttr": 0,
+        "pdfPages": 0,
+        "objCreated": 1,
+        "objRevoked": 0,
+        "objLive": 1,
+        "timeouts": 12123,
+        "intervals": 279,
+        "intervalLive": 12,
+        "wsOpen": 12,
+        "wsClose": 11,
+        "wsLive": 1,
+        "channels": 0,
+        "href": "http://127.0.0.1:5173/"
+      },
+      {
+        "label": "survey-soak-4",
+        "t": 1797201916593,
+        "usedMB": 159.74,
+        "totalMB": 163.02,
+        "cdpUsedMB": 90.5,
+        "cdpTotalMB": 93.76,
+        "nodes": 1221,
+        "listeners": 1826,
+        "documents": 5,
+        "frames": 5,
+        "canvases": 4,
+        "blobAttr": 0,
+        "pdfPages": 0,
+        "objCreated": 1,
+        "objRevoked": 0,
+        "objLive": 1,
+        "timeouts": 12124,
+        "intervals": 279,
+        "intervalLive": 12,
+        "wsOpen": 13,
+        "wsClose": 12,
+        "wsLive": 1,
+        "channels": 0,
+        "href": "http://127.0.0.1:5173/"
+      },
+      {
+        "label": "survey-soak-5",
+        "t": 1797201978444,
+        "usedMB": 159.73,
+        "totalMB": 162.02,
+        "cdpUsedMB": 90.48,
+        "cdpTotalMB": 92.76,
+        "nodes": 1221,
+        "listeners": 1848,
+        "documents": 5,
+        "frames": 5,
+        "canvases": 4,
+        "blobAttr": 0,
+        "pdfPages": 0,
+        "objCreated": 1,
+        "objRevoked": 0,
+        "objLive": 1,
+        "timeouts": 12125,
+        "intervals": 279,
+        "intervalLive": 12,
+        "wsOpen": 14,
+        "wsClose": 13,
+        "wsLive": 1,
+        "channels": 0,
+        "href": "http://127.0.0.1:5173/"
+      },
+      {
+        "label": "survey-soak-6",
+        "t": 1797202039630,
+        "usedMB": 160.3,
+        "totalMB": 162.78,
+        "cdpUsedMB": 91.04,
+        "cdpTotalMB": 93.51,
+        "nodes": 1221,
+        "listeners": 1870,
+        "documents": 5,
+        "frames": 5,
+        "canvases": 4,
+        "blobAttr": 0,
+        "pdfPages": 0,
+        "objCreated": 1,
+        "objRevoked": 0,
+        "objLive": 1,
+        "timeouts": 12126,
+        "intervals": 279,
+        "intervalLive": 12,
+        "wsOpen": 15,
+        "wsClose": 14,
+        "wsLive": 1,
+        "channels": 0,
+        "href": "http://127.0.0.1:5173/"
+      },
+      {
+        "label": "survey-soak-7",
+        "t": 1797202100996,
+        "usedMB": 160.24,
+        "totalMB": 162.54,
+        "cdpUsedMB": 90.97,
+        "cdpTotalMB": 93.26,
+        "nodes": 1221,
+        "listeners": 1892,
+        "documents": 5,
+        "frames": 5,
+        "canvases": 4,
+        "blobAttr": 0,
+        "pdfPages": 0,
+        "objCreated": 1,
+        "objRevoked": 0,
+        "objLive": 1,
+        "timeouts": 12127,
+        "intervals": 279,
+        "intervalLive": 12,
+        "wsOpen": 16,
+        "wsClose": 15,
+        "wsLive": 1,
+        "channels": 0,
+        "href": "http://127.0.0.1:5173/"
+      },
+      {
+        "label": "survey-soak-8",
+        "t": 1797202162178,
+        "usedMB": 160.3,
+        "totalMB": 163.55,
+        "cdpUsedMB": 91.03,
+        "cdpTotalMB": 94.26,
+        "nodes": 1221,
+        "listeners": 1914,
+        "documents": 5,
+        "frames": 5,
+        "canvases": 4,
+        "blobAttr": 0,
+        "pdfPages": 0,
+        "objCreated": 1,
+        "objRevoked": 0,
+        "objLive": 1,
+        "timeouts": 12128,
+        "intervals": 279,
+        "intervalLive": 12,
+        "wsOpen": 17,
+        "wsClose": 16,
+        "wsLive": 1,
+        "channels": 0,
+        "href": "http://127.0.0.1:5173/"
+      },
+      {
+        "label": "survey-soak-9",
+        "t": 1797202223465,
+        "usedMB": 160.85,
+        "totalMB": 163.31,
+        "cdpUsedMB": 91.58,
+        "cdpTotalMB": 94.01,
+        "nodes": 1221,
+        "listeners": 1946,
+        "documents": 5,
+        "frames": 5,
+        "canvases": 4,
+        "blobAttr": 0,
+        "pdfPages": 0,
+        "objCreated": 1,
+        "objRevoked": 0,
+        "objLive": 1,
+        "timeouts": 12130,
+        "intervals": 279,
+        "intervalLive": 12,
+        "wsOpen": 19,
+        "wsClose": 18,
+        "wsLive": 1,
+        "channels": 0,
+        "href": "http://127.0.0.1:5173/"
+      },
+      {
+        "label": "survey-soak-10",
+        "t": 1797202285046,
+        "usedMB": 160.77,
+        "totalMB": 163.07,
+        "cdpUsedMB": 91.48,
+        "cdpTotalMB": 93.76,
+        "nodes": 1221,
+        "listeners": 1968,
+        "documents": 5,
+        "frames": 5,
+        "canvases": 4,
+        "blobAttr": 0,
+        "pdfPages": 0,
+        "objCreated": 1,
+        "objRevoked": 0,
+        "objLive": 1,
+        "timeouts": 12131,
+        "intervals": 279,
+        "intervalLive": 12,
+        "wsOpen": 20,
+        "wsClose": 19,
+        "wsLive": 1,
+        "channels": 0,
+        "href": "http://127.0.0.1:5173/"
+      },
+      {
+        "label": "survey-soak-11",
+        "t": 1797202346674,
+        "usedMB": 161.28,
+        "totalMB": 163.33,
+        "cdpUsedMB": 91.98,
+        "cdpTotalMB": 94.01,
+        "nodes": 1221,
+        "listeners": 1990,
+        "documents": 5,
+        "frames": 5,
+        "canvases": 4,
+        "blobAttr": 0,
+        "pdfPages": 0,
+        "objCreated": 1,
+        "objRevoked": 0,
+        "objLive": 1,
+        "timeouts": 12132,
+        "intervals": 279,
+        "intervalLive": 12,
+        "wsOpen": 21,
+        "wsClose": 20,
+        "wsLive": 1,
+        "channels": 0,
+        "href": "http://127.0.0.1:5173/"
+      },
+      {
+        "label": "survey-soak-12",
+        "t": 1797202408588,
+        "usedMB": 161.25,
+        "totalMB": 164.09,
+        "cdpUsedMB": 91.94,
+        "cdpTotalMB": 94.76,
+        "nodes": 1221,
+        "listeners": 2012,
+        "documents": 5,
+        "frames": 5,
+        "canvases": 4,
+        "blobAttr": 0,
+        "pdfPages": 0,
+        "objCreated": 1,
+        "objRevoked": 0,
+        "objLive": 1,
+        "timeouts": 12133,
+        "intervals": 279,
+        "intervalLive": 12,
+        "wsOpen": 22,
+        "wsClose": 21,
+        "wsLive": 1,
+        "channels": 0,
+        "href": "http://127.0.0.1:5173/"
+      },
+      {
+        "label": "survey-soak-13",
+        "t": 1797202470047,
+        "usedMB": 161.25,
+        "totalMB": 163.34,
+        "cdpUsedMB": 91.93,
+        "cdpTotalMB": 94.26,
+        "nodes": 1221,
+        "listeners": 2034,
+        "documents": 5,
+        "frames": 5,
+        "canvases": 4,
+        "blobAttr": 0,
+        "pdfPages": 0,
+        "objCreated": 1,
+        "objRevoked": 0,
+        "objLive": 1,
+        "timeouts": 12134,
+        "intervals": 279,
+        "intervalLive": 12,
+        "wsOpen": 23,
+        "wsClose": 22,
+        "wsLive": 1,
+        "channels": 0,
+        "href": "http://127.0.0.1:5173/"
+      },
+      {
+        "label": "survey-soak-14",
+        "t": 1797202531741,
+        "usedMB": 161.76,
+        "totalMB": 163.85,
+        "cdpUsedMB": 92.44,
+        "cdpTotalMB": 94.51,
+        "nodes": 1221,
+        "listeners": 2056,
+        "documents": 5,
+        "frames": 5,
+        "canvases": 4,
+        "blobAttr": 0,
+        "pdfPages": 0,
+        "objCreated": 1,
+        "objRevoked": 0,
+        "objLive": 1,
+        "timeouts": 12135,
+        "intervals": 279,
+        "intervalLive": 12,
+        "wsOpen": 24,
+        "wsClose": 23,
+        "wsLive": 1,
+        "channels": 0,
+        "href": "http://127.0.0.1:5173/"
+      },
+      {
+        "label": "survey-soak-15",
+        "t": 1797202592880,
+        "usedMB": 161.75,
+        "totalMB": 165.11,
+        "cdpUsedMB": 92.42,
+        "cdpTotalMB": 95.76,
+        "nodes": 1221,
+        "listeners": 2078,
+        "documents": 5,
+        "frames": 5,
+        "canvases": 4,
+        "blobAttr": 0,
+        "pdfPages": 0,
+        "objCreated": 1,
+        "objRevoked": 0,
+        "objLive": 1,
+        "timeouts": 12136,
+        "intervals": 279,
+        "intervalLive": 12,
+        "wsOpen": 25,
+        "wsClose": 24,
+        "wsLive": 1,
+        "channels": 0,
+        "href": "http://127.0.0.1:5173/"
+      },
+      {
+        "label": "survey-soak-16",
+        "t": 1797202654092,
+        "usedMB": 162.26,
+        "totalMB": 164.37,
+        "cdpUsedMB": 92.93,
+        "cdpTotalMB": 95.01,
+        "nodes": 1221,
+        "listeners": 2112,
+        "documents": 5,
+        "frames": 5,
+        "canvases": 4,
+        "blobAttr": 0,
+        "pdfPages": 0,
+        "objCreated": 1,
+        "objRevoked": 0,
+        "objLive": 1,
+        "timeouts": 12137,
+        "intervals": 279,
+        "intervalLive": 12,
+        "wsOpen": 26,
+        "wsClose": 25,
+        "wsLive": 1,
+        "channels": 0,
+        "href": "http://127.0.0.1:5173/"
+      },
+      {
+        "label": "survey-soak-17",
+        "t": 1797202715751,
+        "usedMB": 162.08,
+        "totalMB": 163.88,
+        "cdpUsedMB": 92.74,
+        "cdpTotalMB": 94.76,
+        "nodes": 1221,
+        "listeners": 2134,
+        "documents": 5,
+        "frames": 5,
+        "canvases": 4,
+        "blobAttr": 0,
+        "pdfPages": 0,
+        "objCreated": 1,
+        "objRevoked": 0,
+        "objLive": 1,
+        "timeouts": 12138,
+        "intervals": 279,
+        "intervalLive": 12,
+        "wsOpen": 27,
+        "wsClose": 26,
+        "wsLive": 1,
+        "channels": 0,
+        "href": "http://127.0.0.1:5173/"
+      },
+      {
+        "label": "survey-soak-18",
+        "t": 1797202776995,
+        "usedMB": 162.74,
+        "totalMB": 165.69,
+        "cdpUsedMB": 93.38,
+        "cdpTotalMB": 96.51,
+        "nodes": 1221,
+        "listeners": 2156,
+        "documents": 5,
+        "frames": 5,
+        "canvases": 4,
+        "blobAttr": 0,
+        "pdfPages": 0,
+        "objCreated": 1,
+        "objRevoked": 0,
+        "objLive": 1,
+        "timeouts": 12139,
+        "intervals": 279,
+        "intervalLive": 12,
+        "wsOpen": 28,
+        "wsClose": 27,
+        "wsLive": 1,
+        "channels": 0,
+        "href": "http://127.0.0.1:5173/"
+      },
+      {
+        "label": "survey-soak-19",
+        "t": 1797202809278,
+        "usedMB": 162.59,
+        "totalMB": 164.94,
+        "cdpUsedMB": 93.23,
+        "cdpTotalMB": 95.76,
+        "nodes": 1221,
+        "listeners": 2166,
+        "documents": 5,
+        "frames": 5,
+        "canvases": 4,
+        "blobAttr": 0,
+        "pdfPages": 0,
+        "objCreated": 1,
+        "objRevoked": 0,
+        "objLive": 1,
+        "timeouts": 12140,
+        "intervals": 279,
+        "intervalLive": 12,
+        "wsOpen": 29,
+        "wsClose": 28,
+        "wsLive": 1,
+        "channels": 0,
+        "href": "http://127.0.0.1:5173/"
+      },
+      {
+        "label": "survey-end-preGC",
+        "t": 1797202810454,
+        "usedMB": 162.62,
+        "totalMB": 164.94,
+        "cdpUsedMB": 93.26,
+        "cdpTotalMB": 95.76,
+        "nodes": 1221,
+        "listeners": 2166,
+        "documents": 5,
+        "frames": 5,
+        "canvases": 4,
+        "blobAttr": 0,
+        "pdfPages": 0,
+        "objCreated": 1,
+        "objRevoked": 0,
+        "objLive": 1,
+        "timeouts": 12140,
+        "intervals": 279,
+        "intervalLive": 12,
+        "wsOpen": 29,
+        "wsClose": 28,
+        "wsLive": 1,
+        "channels": 0,
+        "href": "http://127.0.0.1:5173/"
+      },
+      {
+        "label": "survey-end-postGC",
+        "t": 1797202810912,
+        "usedMB": 156.67,
+        "totalMB": 158.65,
+        "cdpUsedMB": 87.52,
+        "cdpTotalMB": 89.76,
+        "nodes": 1221,
+        "listeners": 1621,
+        "documents": 5,
+        "frames": 5,
+        "canvases": 4,
+        "blobAttr": 0,
+        "pdfPages": 0,
+        "objCreated": 1,
+        "objRevoked": 0,
+        "objLive": 1,
+        "timeouts": 12140,
+        "intervals": 279,
+        "intervalLive": 12,
+        "wsOpen": 29,
+        "wsClose": 28,
+        "wsLive": 1,
+        "channels": 0,
+        "href": "http://127.0.0.1:5173/"
+      }
+    ],
+    "cycles": [
+      {
+        "i": 0,
+        "doc": "P114 Sheet A",
+        "openMs": 3156,
+        "ok": true
+      },
+      {
+        "i": 1,
+        "doc": "P114 Sheet B",
+        "openMs": 1593,
+        "ok": true
+      },
+      {
+        "i": 2,
+        "doc": "P114 Sheet C",
+        "openMs": 1323,
+        "ok": true
+      },
+      {
+        "i": 3,
+        "doc": "P114 Sheet A",
+        "openMs": 1579,
+        "ok": true
+      },
+      {
+        "i": 4,
+        "doc": "P114 Sheet B",
+        "openMs": 1225,
+        "ok": true
+      },
+      {
+        "i": 5,
+        "doc": "P114 Sheet C",
+        "openMs": 1489,
+        "ok": true
+      },
+      {
+        "i": 6,
+        "doc": "P114 Sheet A",
+        "openMs": 1993,
+        "ok": true
+      },
+      {
+        "i": 7,
+        "doc": "P114 Sheet B",
+        "openMs": 1530,
+        "ok": true
+      },
+      {
+        "i": 8,
+        "doc": "P114 Sheet C",
+        "openMs": 1249,
+        "ok": true
+      },
+      {
+        "i": 9,
+        "doc": "P114 Sheet A",
+        "openMs": 1453,
+        "ok": true
+      },
+      {
+        "i": 10,
+        "doc": "P114 Sheet B",
+        "openMs": 1281,
+        "ok": true
+      },
+      {
+        "i": 11,
+        "doc": "P114 Sheet C",
+        "openMs": 1723,
+        "ok": true
+      },
+      {
+        "i": 12,
+        "doc": "P114 Sheet A",
+        "openMs": 1365,
+        "ok": true
+      },
+      {
+        "i": 13,
+        "doc": "P114 Sheet B",
+        "openMs": 1261,
+        "ok": true
+      },
+      {
+        "i": 14,
+        "doc": "P114 Sheet C",
+        "openMs": 1215,
+        "ok": true
+      },
+      {
+        "i": 15,
+        "doc": "P114 Sheet A",
+        "openMs": 1211,
+        "ok": true
+      },
+      {
+        "i": 16,
+        "doc": "P114 Sheet B",
+        "openMs": 1260,
+        "ok": true
+      },
+      {
+        "i": 17,
+        "doc": "P114 Sheet C",
+        "openMs": 1093,
+        "ok": true
+      },
+      {
+        "i": 18,
+        "doc": "P114 Sheet A",
+        "openMs": 1137,
+        "ok": true
+      },
+      {
+        "i": 19,
+        "doc": "P114 Sheet B",
+        "openMs": 1377,
+        "ok": true
+      },
+      {
+        "i": 20,
+        "doc": "P114 Sheet C",
+        "openMs": 1114,
+        "ok": true
+      },
+      {
+        "i": 21,
+        "doc": "P114 Sheet A",
+        "openMs": 1216,
+        "ok": true
+      },
+      {
+        "i": 22,
+        "doc": "P114 Sheet B",
+        "openMs": 1169,
+        "ok": true
+      },
+      {
+        "i": 23,
+        "doc": "P114 Sheet C",
+        "openMs": 1080,
+        "ok": true
+      },
+      {
+        "i": 24,
+        "doc": "P114 Sheet A",
+        "openMs": 1244,
+        "ok": true
+      },
+      {
+        "i": 25,
+        "doc": "P114 Sheet B",
+        "openMs": 1088,
+        "ok": true
+      },
+      {
+        "i": 26,
+        "doc": "P114 Sheet C",
+        "openMs": 1209,
+        "ok": true
+      },
+      {
+        "i": 27,
+        "doc": "P114 Sheet A",
+        "openMs": 1021,
+        "ok": true
+      },
+      {
+        "i": 28,
+        "doc": "P114 Sheet B",
+        "openMs": 1101,
+        "ok": true
+      },
+      {
+        "i": 29,
+        "doc": "P114 Sheet C",
+        "openMs": 1097,
+        "ok": true
+      },
+      {
+        "i": 30,
+        "doc": "P114 Sheet A",
+        "openMs": 1040,
+        "ok": true
+      },
+      {
+        "i": 31,
+        "doc": "P114 Sheet B",
+        "openMs": 1035,
+        "ok": true
+      }
+    ],
+    "actions": [
+      {
+        "name": "open-doc-0",
+        "ms": 3156,
+        "ok": true,
+        "err": null
+      },
+      {
+        "name": "close-doc-0",
+        "ms": 599,
+        "ok": true,
+        "err": null
+      },
+      {
+        "name": "open-project-0",
+        "ms": 791,
+        "ok": true,
+        "err": null
+      },
+      {
+        "name": "close-project-0",
+        "ms": 449,
+        "ok": true,
+        "err": null
+      },
+      {
+        "name": "open-doc-1",
+        "ms": 1593,
+        "ok": true,
+        "err": null
+      },
+      {
+        "name": "next-page-1",
+        "ms": 1056,
+        "ok": true,
+        "err": null
+      },
+      {
+        "name": "close-doc-1",
+        "ms": 714,
+        "ok": true,
+        "err": null
+      },
+      {
+        "name": "open-doc-2",
+        "ms": 1323,
+        "ok": true,
+        "err": null
+      },
+      {
+        "name": "next-page-2",
+        "ms": 1016,
+        "ok": true,
+        "err": null
+      },
+      {
+        "name": "close-doc-2",
+        "ms": 742,
+        "ok": true,
+        "err": null
+      },
+      {
+        "name": "open-project-2",
+        "ms": 783,
+        "ok": true,
+        "err": null
+      },
+      {
+        "name": "close-project-2",
+        "ms": 443,
+        "ok": true,
+        "err": null
+      },
+      {
+        "name": "open-doc-3",
+        "ms": 1579,
+        "ok": true,
+        "err": null
+      },
+      {
+        "name": "close-doc-3",
+        "ms": 852,
+        "ok": true,
+        "err": null
+      },
+      {
+        "name": "open-doc-4",
+        "ms": 1225,
+        "ok": true,
+        "err": null
+      },
+      {
+        "name": "next-page-4",
+        "ms": 921,
+        "ok": true,
+        "err": null
+      },
+      {
+        "name": "close-doc-4",
+        "ms": 667,
+        "ok": true,
+        "err": null
+      },
+      {
+        "name": "open-project-4",
+        "ms": 829,
+        "ok": true,
+        "err": null
+      },
+      {
+        "name": "close-project-4",
+        "ms": 430,
+        "ok": true,
+        "err": null
+      },
+      {
+        "name": "open-doc-5",
+        "ms": 1489,
+        "ok": true,
+        "err": null
+      },
+      {
+        "name": "next-page-5",
+        "ms": 904,
+        "ok": true,
+        "err": null
+      },
+      {
+        "name": "close-doc-5",
+        "ms": 961,
+        "ok": true,
+        "err": null
+      },
+      {
+        "name": "open-doc-6",
+        "ms": 1993,
+        "ok": true,
+        "err": null
+      },
+      {
+        "name": "close-doc-6",
+        "ms": 513,
+        "ok": true,
+        "err": null
+      },
+      {
+        "name": "open-project-6",
+        "ms": 814,
+        "ok": true,
+        "err": null
+      },
+      {
+        "name": "close-project-6",
+        "ms": 442,
+        "ok": true,
+        "err": null
+      },
+      {
+        "name": "open-doc-7",
+        "ms": 1530,
+        "ok": true,
+        "err": null
+      },
+      {
+        "name": "next-page-7",
+        "ms": 772,
+        "ok": true,
+        "err": null
+      },
+      {
+        "name": "close-doc-7",
+        "ms": 757,
+        "ok": true,
+        "err": null
+      },
+      {
+        "name": "open-doc-8",
+        "ms": 1249,
+        "ok": true,
+        "err": null
+      },
+      {
+        "name": "next-page-8",
+        "ms": 982,
+        "ok": true,
+        "err": null
+      },
+      {
+        "name": "close-doc-8",
+        "ms": 709,
+        "ok": true,
+        "err": null
+      },
+      {
+        "name": "open-project-8",
+        "ms": 822,
+        "ok": true,
+        "err": null
+      },
+      {
+        "name": "close-project-8",
+        "ms": 436,
+        "ok": true,
+        "err": null
+      },
+      {
+        "name": "open-doc-9",
+        "ms": 1453,
+        "ok": true,
+        "err": null
+      },
+      {
+        "name": "close-doc-9",
+        "ms": 1039,
+        "ok": true,
+        "err": null
+      },
+      {
+        "name": "open-doc-10",
+        "ms": 1281,
+        "ok": true,
+        "err": null
+      },
+      {
+        "name": "close-doc-10",
+        "ms": 909,
+        "ok": true,
+        "err": null
+      },
+      {
+        "name": "open-project-10",
+        "ms": 864,
+        "ok": true,
+        "err": null
+      },
+      {
+        "name": "close-project-10",
+        "ms": 426,
+        "ok": true,
+        "err": null
+      },
+      {
+        "name": "open-doc-11",
+        "ms": 1723,
+        "ok": true,
+        "err": null
+      },
+      {
+        "name": "close-doc-11",
+        "ms": 684,
+        "ok": true,
+        "err": null
+      },
+      {
+        "name": "open-doc-12",
+        "ms": 1365,
+        "ok": true,
+        "err": null
+      },
+      {
+        "name": "close-doc-12",
+        "ms": 841,
+        "ok": true,
+        "err": null
+      },
+      {
+        "name": "open-project-12",
+        "ms": 767,
+        "ok": true,
+        "err": null
+      },
+      {
+        "name": "close-project-12",
+        "ms": 431,
+        "ok": true,
+        "err": null
+      },
+      {
+        "name": "open-doc-13",
+        "ms": 1261,
+        "ok": true,
+        "err": null
+      },
+      {
+        "name": "close-doc-13",
+        "ms": 1074,
+        "ok": true,
+        "err": null
+      },
+      {
+        "name": "open-doc-14",
+        "ms": 1215,
+        "ok": true,
+        "err": null
+      },
+      {
+        "name": "close-doc-14",
+        "ms": 883,
+        "ok": true,
+        "err": null
+      },
+      {
+        "name": "open-project-14",
+        "ms": 833,
+        "ok": true,
+        "err": null
+      },
+      {
+        "name": "close-project-14",
+        "ms": 463,
+        "ok": true,
+        "err": null
+      },
+      {
+        "name": "open-doc-15",
+        "ms": 1211,
+        "ok": true,
+        "err": null
+      },
+      {
+        "name": "close-doc-15",
+        "ms": 877,
+        "ok": true,
+        "err": null
+      },
+      {
+        "name": "open-doc-16",
+        "ms": 1260,
+        "ok": true,
+        "err": null
+      },
+      {
+        "name": "next-page-16",
+        "ms": 725,
+        "ok": true,
+        "err": null
+      },
+      {
+        "name": "close-doc-16",
+        "ms": 667,
+        "ok": true,
+        "err": null
+      },
+      {
+        "name": "open-project-16",
+        "ms": 807,
+        "ok": true,
+        "err": null
+      },
+      {
+        "name": "close-project-16",
+        "ms": 463,
+        "ok": true,
+        "err": null
+      },
+      {
+        "name": "open-doc-17",
+        "ms": 1093,
+        "ok": true,
+        "err": null
+      },
+      {
+        "name": "close-doc-17",
+        "ms": 895,
+        "ok": true,
+        "err": null
+      },
+      {
+        "name": "open-doc-18",
+        "ms": 1137,
+        "ok": true,
+        "err": null
+      },
+      {
+        "name": "close-doc-18",
+        "ms": 762,
+        "ok": true,
+        "err": null
+      },
+      {
+        "name": "open-project-18",
+        "ms": 772,
+        "ok": true,
+        "err": null
+      },
+      {
+        "name": "close-project-18",
+        "ms": 429,
+        "ok": true,
+        "err": null
+      },
+      {
+        "name": "open-doc-19",
+        "ms": 1377,
+        "ok": true,
+        "err": null
+      },
+      {
+        "name": "close-doc-19",
+        "ms": 611,
+        "ok": true,
+        "err": null
+      },
+      {
+        "name": "open-doc-20",
+        "ms": 1114,
+        "ok": true,
+        "err": null
+      },
+      {
+        "name": "next-page-20",
+        "ms": 671,
+        "ok": true,
+        "err": null
+      },
+      {
+        "name": "close-doc-20",
+        "ms": 555,
+        "ok": true,
+        "err": null
+      },
+      {
+        "name": "open-project-20",
+        "ms": 786,
+        "ok": true,
+        "err": null
+      },
+      {
+        "name": "close-project-20",
+        "ms": 454,
+        "ok": true,
+        "err": null
+      },
+      {
+        "name": "open-doc-21",
+        "ms": 1216,
+        "ok": true,
+        "err": null
+      },
+      {
+        "name": "close-doc-21",
+        "ms": 616,
+        "ok": true,
+        "err": null
+      },
+      {
+        "name": "open-doc-22",
+        "ms": 1169,
+        "ok": true,
+        "err": null
+      },
+      {
+        "name": "close-doc-22",
+        "ms": 688,
+        "ok": true,
+        "err": null
+      },
+      {
+        "name": "open-project-22",
+        "ms": 768,
+        "ok": true,
+        "err": null
+      },
+      {
+        "name": "close-project-22",
+        "ms": 455,
+        "ok": true,
+        "err": null
+      },
+      {
+        "name": "open-doc-23",
+        "ms": 1080,
+        "ok": true,
+        "err": null
+      },
+      {
+        "name": "close-doc-23",
+        "ms": 781,
+        "ok": true,
+        "err": null
+      },
+      {
+        "name": "open-doc-24",
+        "ms": 1244,
+        "ok": true,
+        "err": null
+      },
+      {
+        "name": "close-doc-24",
+        "ms": 521,
+        "ok": true,
+        "err": null
+      },
+      {
+        "name": "open-project-24",
+        "ms": 774,
+        "ok": true,
+        "err": null
+      },
+      {
+        "name": "close-project-24",
+        "ms": 459,
+        "ok": true,
+        "err": null
+      },
+      {
+        "name": "open-doc-25",
+        "ms": 1088,
+        "ok": true,
+        "err": null
+      },
+      {
+        "name": "close-doc-25",
+        "ms": 812,
+        "ok": true,
+        "err": null
+      },
+      {
+        "name": "open-doc-26",
+        "ms": 1209,
+        "ok": true,
+        "err": null
+      },
+      {
+        "name": "close-doc-26",
+        "ms": 870,
+        "ok": true,
+        "err": null
+      },
+      {
+        "name": "open-project-26",
+        "ms": 768,
+        "ok": true,
+        "err": null
+      },
+      {
+        "name": "close-project-26",
+        "ms": 451,
+        "ok": true,
+        "err": null
+      },
+      {
+        "name": "open-doc-27",
+        "ms": 1021,
+        "ok": true,
+        "err": null
+      },
+      {
+        "name": "close-doc-27",
+        "ms": 694,
+        "ok": true,
+        "err": null
+      },
+      {
+        "name": "open-doc-28",
+        "ms": 1101,
+        "ok": true,
+        "err": null
+      },
+      {
+        "name": "next-page-28",
+        "ms": 713,
+        "ok": true,
+        "err": null
+      },
+      {
+        "name": "close-doc-28",
+        "ms": 593,
+        "ok": true,
+        "err": null
+      },
+      {
+        "name": "open-project-28",
+        "ms": 766,
+        "ok": true,
+        "err": null
+      },
+      {
+        "name": "close-project-28",
+        "ms": 458,
+        "ok": true,
+        "err": null
+      },
+      {
+        "name": "open-doc-29",
+        "ms": 1097,
+        "ok": true,
+        "err": null
+      },
+      {
+        "name": "close-doc-29",
+        "ms": 716,
+        "ok": true,
+        "err": null
+      },
+      {
+        "name": "open-doc-30",
+        "ms": 1040,
+        "ok": true,
+        "err": null
+      },
+      {
+        "name": "close-doc-30",
+        "ms": 674,
+        "ok": true,
+        "err": null
+      },
+      {
+        "name": "open-project-30",
+        "ms": 777,
+        "ok": true,
+        "err": null
+      },
+      {
+        "name": "close-project-30",
+        "ms": 438,
+        "ok": true,
+        "err": null
+      },
+      {
+        "name": "open-doc-31",
+        "ms": 1035,
+        "ok": true,
+        "err": null
+      },
+      {
+        "name": "close-doc-31",
+        "ms": 791,
+        "ok": true,
+        "err": null
+      }
+    ]
+  },
+  "walk": {
+    "series": [
+      {
+        "label": "walk-start-preGC",
+        "t": 1797201506238,
+        "usedMB": 32.52,
+        "totalMB": 36.49,
+        "cdpUsedMB": 20.36,
+        "cdpTotalMB": 24.25,
+        "nodes": 281,
+        "listeners": 710,
+        "documents": 10,
+        "frames": 9,
+        "canvases": 0,
+        "blobAttr": 0,
+        "pdfPages": 0,
+        "objCreated": 0,
+        "objRevoked": 0,
+        "objLive": 0,
+        "timeouts": 4,
+        "intervals": 1,
+        "intervalLive": 1,
+        "wsOpen": 1,
+        "wsClose": 0,
+        "wsLive": 1,
+        "channels": 0,
+        "href": "http://127.0.0.1:3000/"
+      },
+      {
+        "label": "walk-start-postGC",
+        "t": 1797201506652,
+        "usedMB": 30.33,
+        "totalMB": 35.54,
+        "cdpUsedMB": 16.84,
+        "cdpTotalMB": 21.73,
+        "nodes": 232,
+        "listeners": 299,
+        "documents": 1,
+        "frames": 1,
+        "canvases": 0,
+        "blobAttr": 0,
+        "pdfPages": 0,
+        "objCreated": 0,
+        "objRevoked": 0,
+        "objLive": 0,
+        "timeouts": 13,
+        "intervals": 4,
+        "intervalLive": 3,
+        "wsOpen": 1,
+        "wsClose": 0,
+        "wsLive": 1,
+        "channels": 0,
+        "href": "http://127.0.0.1:3000/"
+      },
+      {
+        "label": "walk-cycle-0",
+        "t": 1797201510448,
+        "usedMB": 60.37,
+        "totalMB": 74.62,
+        "cdpUsedMB": 36.34,
+        "cdpTotalMB": 50.57,
+        "nodes": 389,
+        "listeners": 1504,
+        "documents": 29,
+        "frames": 15,
+        "canvases": 0,
+        "blobAttr": 0,
+        "pdfPages": 0,
+        "objCreated": 0,
+        "objRevoked": 0,
+        "objLive": 0,
+        "timeouts": 37,
+        "intervals": 6,
+        "intervalLive": 3,
+        "wsOpen": 1,
+        "wsClose": 0,
+        "wsLive": 1,
+        "channels": 0,
+        "href": "http://127.0.0.1:3000/?section=projects"
+      },
+      {
+        "label": "walk-cycle-8",
+        "t": 1797201525656,
+        "usedMB": 59.71,
+        "totalMB": 97.36,
+        "cdpUsedMB": 35.68,
+        "cdpTotalMB": 73.32,
+        "nodes": 389,
+        "listeners": 353,
+        "documents": 12,
+        "frames": 12,
+        "canvases": 0,
+        "blobAttr": 0,
+        "pdfPages": 0,
+        "objCreated": 0,
+        "objRevoked": 0,
+        "objLive": 0,
+        "timeouts": 196,
+        "intervals": 22,
+        "intervalLive": 3,
+        "wsOpen": 1,
+        "wsClose": 0,
+        "wsLive": 1,
+        "channels": 0,
+        "href": "http://127.0.0.1:3000/?section=projects"
+      },
+      {
+        "label": "walk-cycle-16",
+        "t": 1797201540891,
+        "usedMB": 68.08,
+        "totalMB": 128.9,
+        "cdpUsedMB": 44.02,
+        "cdpTotalMB": 104.82,
+        "nodes": 389,
+        "listeners": 9106,
+        "documents": 52,
+        "frames": 32,
+        "canvases": 0,
+        "blobAttr": 0,
+        "pdfPages": 0,
+        "objCreated": 0,
+        "objRevoked": 0,
+        "objLive": 0,
+        "timeouts": 355,
+        "intervals": 38,
+        "intervalLive": 3,
+        "wsOpen": 1,
+        "wsClose": 0,
+        "wsLive": 1,
+        "channels": 0,
+        "href": "http://127.0.0.1:3000/?section=projects"
+      },
+      {
+        "label": "walk-cycle-24",
+        "t": 1797201555692,
+        "usedMB": 73.16,
+        "totalMB": 126.36,
+        "cdpUsedMB": 49.14,
+        "cdpTotalMB": 102.32,
+        "nodes": 389,
+        "listeners": 1112,
+        "documents": 16,
+        "frames": 14,
+        "canvases": 0,
+        "blobAttr": 0,
+        "pdfPages": 0,
+        "objCreated": 0,
+        "objRevoked": 0,
+        "objLive": 0,
+        "timeouts": 514,
+        "intervals": 54,
+        "intervalLive": 3,
+        "wsOpen": 1,
+        "wsClose": 0,
+        "wsLive": 1,
+        "channels": 0,
+        "href": "http://127.0.0.1:3000/?section=projects"
+      },
+      {
+        "label": "walk-cycle-31",
+        "t": 1797201567919,
+        "usedMB": 64.39,
+        "totalMB": 126.63,
+        "cdpUsedMB": 40.35,
+        "cdpTotalMB": 102.57,
+        "nodes": 244,
+        "listeners": 3610,
+        "documents": 26,
+        "frames": 19,
+        "canvases": 0,
+        "blobAttr": 0,
+        "pdfPages": 0,
+        "objCreated": 0,
+        "objRevoked": 0,
+        "objLive": 0,
+        "timeouts": 652,
+        "intervals": 68,
+        "intervalLive": 3,
+        "wsOpen": 1,
+        "wsClose": 0,
+        "wsLive": 1,
+        "channels": 0,
+        "href": "http://127.0.0.1:3000/"
+      },
+      {
+        "label": "walk-after-cycles-preGC",
+        "t": 1797201568525,
+        "usedMB": 64.51,
+        "totalMB": 126.63,
+        "cdpUsedMB": 40.47,
+        "cdpTotalMB": 102.57,
+        "nodes": 244,
+        "listeners": 3610,
+        "documents": 26,
+        "frames": 19,
+        "canvases": 0,
+        "blobAttr": 0,
+        "pdfPages": 0,
+        "objCreated": 0,
+        "objRevoked": 0,
+        "objLive": 0,
+        "timeouts": 652,
+        "intervals": 68,
+        "intervalLive": 3,
+        "wsOpen": 1,
+        "wsClose": 0,
+        "wsLive": 1,
+        "channels": 0,
+        "href": "http://127.0.0.1:3000/"
+      },
+      {
+        "label": "walk-after-cycles-postGC",
+        "t": 1797201569005,
+        "usedMB": 57.94,
+        "totalMB": 59.18,
+        "cdpUsedMB": 33.93,
+        "cdpTotalMB": 35.57,
+        "nodes": 244,
+        "listeners": 306,
+        "documents": 1,
+        "frames": 1,
+        "canvases": 0,
+        "blobAttr": 0,
+        "pdfPages": 0,
+        "objCreated": 0,
+        "objRevoked": 0,
+        "objLive": 0,
+        "timeouts": 652,
+        "intervals": 68,
+        "intervalLive": 3,
+        "wsOpen": 1,
+        "wsClose": 0,
+        "wsLive": 1,
+        "channels": 0,
+        "href": "http://127.0.0.1:3000/"
+      },
+      {
+        "label": "walk-soak-start-preGC",
+        "t": 1797201569558,
+        "usedMB": 59.31,
+        "totalMB": 61.35,
+        "cdpUsedMB": 35.29,
+        "cdpTotalMB": 37.82,
+        "nodes": 84,
+        "listeners": 356,
+        "documents": 3,
+        "frames": 2,
+        "canvases": 0,
+        "blobAttr": 0,
+        "pdfPages": 0,
+        "objCreated": 0,
+        "objRevoked": 0,
+        "objLive": 0,
+        "timeouts": 655,
+        "intervals": 68,
+        "intervalLive": 2,
+        "wsOpen": 1,
+        "wsClose": 0,
+        "wsLive": 1,
+        "channels": 0,
+        "href": "http://127.0.0.1:3000/walkthroughs/d14f1111-0001-4000-8000-000000000001"
+      },
+      {
+        "label": "walk-soak-start-postGC",
+        "t": 1797201569912,
+        "usedMB": 60.12,
+        "totalMB": 66.08,
+        "cdpUsedMB": 36.11,
+        "cdpTotalMB": 42.32,
+        "nodes": 483,
+        "listeners": 800,
+        "documents": 12,
+        "frames": 12,
+        "canvases": 0,
+        "blobAttr": 0,
+        "pdfPages": 0,
+        "objCreated": 0,
+        "objRevoked": 0,
+        "objLive": 0,
+        "timeouts": 668,
+        "intervals": 70,
+        "intervalLive": 3,
+        "wsOpen": 1,
+        "wsClose": 0,
+        "wsLive": 1,
+        "channels": 0,
+        "href": "http://127.0.0.1:3000/walkthroughs/d14f1111-0001-4000-8000-000000000001"
+      },
+      {
+        "label": "walk-soak-0",
+        "t": 1797201630163,
+        "usedMB": 59.44,
+        "totalMB": 61.3,
+        "cdpUsedMB": 35.42,
+        "cdpTotalMB": 37.82,
+        "nodes": 483,
+        "listeners": 782,
+        "documents": 12,
+        "frames": 12,
+        "canvases": 0,
+        "blobAttr": 0,
+        "pdfPages": 0,
+        "objCreated": 0,
+        "objRevoked": 0,
+        "objLive": 0,
+        "timeouts": 670,
+        "intervals": 70,
+        "intervalLive": 3,
+        "wsOpen": 1,
+        "wsClose": 0,
+        "wsLive": 1,
+        "channels": 0,
+        "href": "http://127.0.0.1:3000/walkthroughs/d14f1111-0001-4000-8000-000000000001"
+      },
+      {
+        "label": "walk-soak-1",
+        "t": 1797201691162,
+        "usedMB": 59.79,
+        "totalMB": 61.3,
+        "cdpUsedMB": 35.77,
+        "cdpTotalMB": 37.57,
+        "nodes": 483,
+        "listeners": 815,
+        "documents": 12,
+        "frames": 12,
+        "canvases": 0,
+        "blobAttr": 0,
+        "pdfPages": 0,
+        "objCreated": 0,
+        "objRevoked": 0,
+        "objLive": 0,
+        "timeouts": 672,
+        "intervals": 70,
+        "intervalLive": 3,
+        "wsOpen": 1,
+        "wsClose": 0,
+        "wsLive": 1,
+        "channels": 0,
+        "href": "http://127.0.0.1:3000/walkthroughs/d14f1111-0001-4000-8000-000000000001"
+      },
+      {
+        "label": "walk-soak-2",
+        "t": 1797201752780,
+        "usedMB": 59.24,
+        "totalMB": 60.56,
+        "cdpUsedMB": 35.22,
+        "cdpTotalMB": 36.82,
+        "nodes": 483,
+        "listeners": 782,
+        "documents": 12,
+        "frames": 12,
+        "canvases": 0,
+        "blobAttr": 0,
+        "pdfPages": 0,
+        "objCreated": 0,
+        "objRevoked": 0,
+        "objLive": 0,
+        "timeouts": 674,
+        "intervals": 70,
+        "intervalLive": 3,
+        "wsOpen": 1,
+        "wsClose": 0,
+        "wsLive": 1,
+        "channels": 0,
+        "href": "http://127.0.0.1:3000/walkthroughs/d14f1111-0001-4000-8000-000000000001"
+      },
+      {
+        "label": "walk-soak-3",
+        "t": 1797201813583,
+        "usedMB": 59.61,
+        "totalMB": 60.88,
+        "cdpUsedMB": 35.59,
+        "cdpTotalMB": 37.07,
+        "nodes": 483,
+        "listeners": 815,
+        "documents": 12,
+        "frames": 12,
+        "canvases": 0,
+        "blobAttr": 0,
+        "pdfPages": 0,
+        "objCreated": 0,
+        "objRevoked": 0,
+        "objLive": 0,
+        "timeouts": 676,
+        "intervals": 70,
+        "intervalLive": 3,
+        "wsOpen": 1,
+        "wsClose": 0,
+        "wsLive": 1,
+        "channels": 0,
+        "href": "http://127.0.0.1:3000/walkthroughs/d14f1111-0001-4000-8000-000000000001"
+      },
+      {
+        "label": "walk-soak-4",
+        "t": 1797201874389,
+        "usedMB": 59.25,
+        "totalMB": 61.1,
+        "cdpUsedMB": 35.23,
+        "cdpTotalMB": 37.07,
+        "nodes": 483,
+        "listeners": 782,
+        "documents": 12,
+        "frames": 12,
+        "canvases": 0,
+        "blobAttr": 0,
+        "pdfPages": 0,
+        "objCreated": 0,
+        "objRevoked": 0,
+        "objLive": 0,
+        "timeouts": 678,
+        "intervals": 70,
+        "intervalLive": 3,
+        "wsOpen": 1,
+        "wsClose": 0,
+        "wsLive": 1,
+        "channels": 0,
+        "href": "http://127.0.0.1:3000/walkthroughs/d14f1111-0001-4000-8000-000000000001"
+      },
+      {
+        "label": "walk-soak-5",
+        "t": 1797201935524,
+        "usedMB": 59.59,
+        "totalMB": 62.35,
+        "cdpUsedMB": 35.57,
+        "cdpTotalMB": 38.32,
+        "nodes": 483,
+        "listeners": 815,
+        "documents": 12,
+        "frames": 12,
+        "canvases": 0,
+        "blobAttr": 0,
+        "pdfPages": 0,
+        "objCreated": 0,
+        "objRevoked": 0,
+        "objLive": 0,
+        "timeouts": 680,
+        "intervals": 70,
+        "intervalLive": 3,
+        "wsOpen": 1,
+        "wsClose": 0,
+        "wsLive": 1,
+        "channels": 0,
+        "href": "http://127.0.0.1:3000/walkthroughs/d14f1111-0001-4000-8000-000000000001"
+      },
+      {
+        "label": "walk-soak-6",
+        "t": 1797201996523,
+        "usedMB": 59.18,
+        "totalMB": 61.1,
+        "cdpUsedMB": 35.16,
+        "cdpTotalMB": 37.07,
+        "nodes": 483,
+        "listeners": 772,
+        "documents": 12,
+        "frames": 12,
+        "canvases": 0,
+        "blobAttr": 0,
+        "pdfPages": 0,
+        "objCreated": 0,
+        "objRevoked": 0,
+        "objLive": 0,
+        "timeouts": 682,
+        "intervals": 70,
+        "intervalLive": 3,
+        "wsOpen": 1,
+        "wsClose": 0,
+        "wsLive": 1,
+        "channels": 0,
+        "href": "http://127.0.0.1:3000/walkthroughs/d14f1111-0001-4000-8000-000000000001"
+      },
+      {
+        "label": "walk-soak-7",
+        "t": 1797202057776,
+        "usedMB": 59.54,
+        "totalMB": 61.35,
+        "cdpUsedMB": 35.52,
+        "cdpTotalMB": 37.32,
+        "nodes": 483,
+        "listeners": 805,
+        "documents": 12,
+        "frames": 12,
+        "canvases": 0,
+        "blobAttr": 0,
+        "pdfPages": 0,
+        "objCreated": 0,
+        "objRevoked": 0,
+        "objLive": 0,
+        "timeouts": 684,
+        "intervals": 70,
+        "intervalLive": 3,
+        "wsOpen": 1,
+        "wsClose": 0,
+        "wsLive": 1,
+        "channels": 0,
+        "href": "http://127.0.0.1:3000/walkthroughs/d14f1111-0001-4000-8000-000000000001"
+      },
+      {
+        "label": "walk-soak-8",
+        "t": 1797202118706,
+        "usedMB": 59.17,
+        "totalMB": 61.1,
+        "cdpUsedMB": 35.15,
+        "cdpTotalMB": 37.07,
+        "nodes": 483,
+        "listeners": 772,
+        "documents": 12,
+        "frames": 12,
+        "canvases": 0,
+        "blobAttr": 0,
+        "pdfPages": 0,
+        "objCreated": 0,
+        "objRevoked": 0,
+        "objLive": 0,
+        "timeouts": 686,
+        "intervals": 70,
+        "intervalLive": 3,
+        "wsOpen": 1,
+        "wsClose": 0,
+        "wsLive": 1,
+        "channels": 0,
+        "href": "http://127.0.0.1:3000/walkthroughs/d14f1111-0001-4000-8000-000000000001"
+      },
+      {
+        "label": "walk-soak-9",
+        "t": 1797202179750,
+        "usedMB": 59.54,
+        "totalMB": 61.35,
+        "cdpUsedMB": 35.52,
+        "cdpTotalMB": 37.32,
+        "nodes": 483,
+        "listeners": 805,
+        "documents": 12,
+        "frames": 12,
+        "canvases": 0,
+        "blobAttr": 0,
+        "pdfPages": 0,
+        "objCreated": 0,
+        "objRevoked": 0,
+        "objLive": 0,
+        "timeouts": 688,
+        "intervals": 70,
+        "intervalLive": 3,
+        "wsOpen": 1,
+        "wsClose": 0,
+        "wsLive": 1,
+        "channels": 0,
+        "href": "http://127.0.0.1:3000/walkthroughs/d14f1111-0001-4000-8000-000000000001"
+      },
+      {
+        "label": "walk-soak-10",
+        "t": 1797202240865,
+        "usedMB": 59.2,
+        "totalMB": 61.35,
+        "cdpUsedMB": 35.17,
+        "cdpTotalMB": 37.32,
+        "nodes": 483,
+        "listeners": 772,
+        "documents": 12,
+        "frames": 12,
+        "canvases": 0,
+        "blobAttr": 0,
+        "pdfPages": 0,
+        "objCreated": 0,
+        "objRevoked": 0,
+        "objLive": 0,
+        "timeouts": 690,
+        "intervals": 70,
+        "intervalLive": 3,
+        "wsOpen": 1,
+        "wsClose": 0,
+        "wsLive": 1,
+        "channels": 0,
+        "href": "http://127.0.0.1:3000/walkthroughs/d14f1111-0001-4000-8000-000000000001"
+      },
+      {
+        "label": "walk-soak-11",
+        "t": 1797202302167,
+        "usedMB": 59.56,
+        "totalMB": 61.35,
+        "cdpUsedMB": 35.53,
+        "cdpTotalMB": 37.32,
+        "nodes": 483,
+        "listeners": 805,
+        "documents": 12,
+        "frames": 12,
+        "canvases": 0,
+        "blobAttr": 0,
+        "pdfPages": 0,
+        "objCreated": 0,
+        "objRevoked": 0,
+        "objLive": 0,
+        "timeouts": 692,
+        "intervals": 70,
+        "intervalLive": 3,
+        "wsOpen": 1,
+        "wsClose": 0,
+        "wsLive": 1,
+        "channels": 0,
+        "href": "http://127.0.0.1:3000/walkthroughs/d14f1111-0001-4000-8000-000000000001"
+      },
+      {
+        "label": "walk-soak-12",
+        "t": 1797202363313,
+        "usedMB": 59.04,
+        "totalMB": 61.85,
+        "cdpUsedMB": 35.02,
+        "cdpTotalMB": 37.82,
+        "nodes": 483,
+        "listeners": 759,
+        "documents": 12,
+        "frames": 12,
+        "canvases": 0,
+        "blobAttr": 0,
+        "pdfPages": 0,
+        "objCreated": 0,
+        "objRevoked": 0,
+        "objLive": 0,
+        "timeouts": 694,
+        "intervals": 70,
+        "intervalLive": 3,
+        "wsOpen": 1,
+        "wsClose": 0,
+        "wsLive": 1,
+        "channels": 0,
+        "href": "http://127.0.0.1:3000/walkthroughs/d14f1111-0001-4000-8000-000000000001"
+      },
+      {
+        "label": "walk-soak-13",
+        "t": 1797202424382,
+        "usedMB": 59.26,
+        "totalMB": 61.6,
+        "cdpUsedMB": 35.24,
+        "cdpTotalMB": 37.57,
+        "nodes": 483,
+        "listeners": 792,
+        "documents": 12,
+        "frames": 12,
+        "canvases": 0,
+        "blobAttr": 0,
+        "pdfPages": 0,
+        "objCreated": 0,
+        "objRevoked": 0,
+        "objLive": 0,
+        "timeouts": 696,
+        "intervals": 70,
+        "intervalLive": 3,
+        "wsOpen": 1,
+        "wsClose": 0,
+        "wsLive": 1,
+        "channels": 0,
+        "href": "http://127.0.0.1:3000/walkthroughs/d14f1111-0001-4000-8000-000000000001"
+      },
+      {
+        "label": "walk-soak-14",
+        "t": 1797202485469,
+        "usedMB": 59.03,
+        "totalMB": 61.6,
+        "cdpUsedMB": 35.01,
+        "cdpTotalMB": 37.57,
+        "nodes": 483,
+        "listeners": 749,
+        "documents": 12,
+        "frames": 12,
+        "canvases": 0,
+        "blobAttr": 0,
+        "pdfPages": 0,
+        "objCreated": 0,
+        "objRevoked": 0,
+        "objLive": 0,
+        "timeouts": 698,
+        "intervals": 70,
+        "intervalLive": 3,
+        "wsOpen": 1,
+        "wsClose": 0,
+        "wsLive": 1,
+        "channels": 0,
+        "href": "http://127.0.0.1:3000/walkthroughs/d14f1111-0001-4000-8000-000000000001"
+      },
+      {
+        "label": "walk-soak-15",
+        "t": 1797202546903,
+        "usedMB": 59.31,
+        "totalMB": 61.35,
+        "cdpUsedMB": 35.28,
+        "cdpTotalMB": 37.32,
+        "nodes": 483,
+        "listeners": 782,
+        "documents": 12,
+        "frames": 12,
+        "canvases": 0,
+        "blobAttr": 0,
+        "pdfPages": 0,
+        "objCreated": 0,
+        "objRevoked": 0,
+        "objLive": 0,
+        "timeouts": 700,
+        "intervals": 70,
+        "intervalLive": 3,
+        "wsOpen": 1,
+        "wsClose": 0,
+        "wsLive": 1,
+        "channels": 0,
+        "href": "http://127.0.0.1:3000/walkthroughs/d14f1111-0001-4000-8000-000000000001"
+      },
+      {
+        "label": "walk-soak-16",
+        "t": 1797202607903,
+        "usedMB": 59.03,
+        "totalMB": 61.1,
+        "cdpUsedMB": 35.02,
+        "cdpTotalMB": 37.07,
+        "nodes": 483,
+        "listeners": 749,
+        "documents": 12,
+        "frames": 12,
+        "canvases": 0,
+        "blobAttr": 0,
+        "pdfPages": 0,
+        "objCreated": 0,
+        "objRevoked": 0,
+        "objLive": 0,
+        "timeouts": 702,
+        "intervals": 70,
+        "intervalLive": 3,
+        "wsOpen": 1,
+        "wsClose": 0,
+        "wsLive": 1,
+        "channels": 0,
+        "href": "http://127.0.0.1:3000/walkthroughs/d14f1111-0001-4000-8000-000000000001"
+      },
+      {
+        "label": "walk-soak-17",
+        "t": 1797202669496,
+        "usedMB": 59.31,
+        "totalMB": 61.35,
+        "cdpUsedMB": 35.28,
+        "cdpTotalMB": 37.32,
+        "nodes": 483,
+        "listeners": 782,
+        "documents": 12,
+        "frames": 12,
+        "canvases": 0,
+        "blobAttr": 0,
+        "pdfPages": 0,
+        "objCreated": 0,
+        "objRevoked": 0,
+        "objLive": 0,
+        "timeouts": 704,
+        "intervals": 70,
+        "intervalLive": 3,
+        "wsOpen": 1,
+        "wsClose": 0,
+        "wsLive": 1,
+        "channels": 0,
+        "href": "http://127.0.0.1:3000/walkthroughs/d14f1111-0001-4000-8000-000000000001"
+      },
+      {
+        "label": "walk-soak-18",
+        "t": 1797202730634,
+        "usedMB": 59.04,
+        "totalMB": 61.1,
+        "cdpUsedMB": 35.02,
+        "cdpTotalMB": 37.07,
+        "nodes": 483,
+        "listeners": 749,
+        "documents": 12,
+        "frames": 12,
+        "canvases": 0,
+        "blobAttr": 0,
+        "pdfPages": 0,
+        "objCreated": 0,
+        "objRevoked": 0,
+        "objLive": 0,
+        "timeouts": 706,
+        "intervals": 70,
+        "intervalLive": 3,
+        "wsOpen": 1,
+        "wsClose": 0,
+        "wsLive": 1,
+        "channels": 0,
+        "href": "http://127.0.0.1:3000/walkthroughs/d14f1111-0001-4000-8000-000000000001"
+      },
+      {
+        "label": "walk-soak-19",
+        "t": 1797202770168,
+        "usedMB": 59.28,
+        "totalMB": 61.1,
+        "cdpUsedMB": 35.26,
+        "cdpTotalMB": 37.32,
+        "nodes": 483,
+        "listeners": 782,
+        "documents": 12,
+        "frames": 12,
+        "canvases": 0,
+        "blobAttr": 0,
+        "pdfPages": 0,
+        "objCreated": 0,
+        "objRevoked": 0,
+        "objLive": 0,
+        "timeouts": 708,
+        "intervals": 70,
+        "intervalLive": 3,
+        "wsOpen": 1,
+        "wsClose": 0,
+        "wsLive": 1,
+        "channels": 0,
+        "href": "http://127.0.0.1:3000/walkthroughs/d14f1111-0001-4000-8000-000000000001"
+      },
+      {
+        "label": "walk-end-preGC",
+        "t": 1797202771263,
+        "usedMB": 59.3,
+        "totalMB": 61.35,
+        "cdpUsedMB": 35.28,
+        "cdpTotalMB": 37.32,
+        "nodes": 483,
+        "listeners": 782,
+        "documents": 12,
+        "frames": 12,
+        "canvases": 0,
+        "blobAttr": 0,
+        "pdfPages": 0,
+        "objCreated": 0,
+        "objRevoked": 0,
+        "objLive": 0,
+        "timeouts": 708,
+        "intervals": 70,
+        "intervalLive": 3,
+        "wsOpen": 1,
+        "wsClose": 0,
+        "wsLive": 1,
+        "channels": 0,
+        "href": "http://127.0.0.1:3000/walkthroughs/d14f1111-0001-4000-8000-000000000001"
+      },
+      {
+        "label": "walk-end-postGC",
+        "t": 1797202771620,
+        "usedMB": 59.03,
+        "totalMB": 59.95,
+        "cdpUsedMB": 35.02,
+        "cdpTotalMB": 36.32,
+        "nodes": 483,
+        "listeners": 749,
+        "documents": 12,
+        "frames": 12,
+        "canvases": 0,
+        "blobAttr": 0,
+        "pdfPages": 0,
+        "objCreated": 0,
+        "objRevoked": 0,
+        "objLive": 0,
+        "timeouts": 708,
+        "intervals": 70,
+        "intervalLive": 3,
+        "wsOpen": 1,
+        "wsClose": 0,
+        "wsLive": 1,
+        "channels": 0,
+        "href": "http://127.0.0.1:3000/walkthroughs/d14f1111-0001-4000-8000-000000000001"
+      }
+    ],
+    "cycles": [
+      {
+        "i": 0,
+        "name": "P114ZIG307e walk",
+        "openMs": 779,
+        "ok": true
+      },
+      {
+        "i": 1,
+        "name": "P114ZIG307e walk 2",
+        "openMs": 706,
+        "ok": true
+      },
+      {
+        "i": 2,
+        "name": "P114ZIG307e walk",
+        "openMs": 534,
+        "ok": true
+      },
+      {
+        "i": 3,
+        "name": "P114ZIG307e walk 2",
+        "openMs": 618,
+        "ok": true
+      },
+      {
+        "i": 4,
+        "name": "P114ZIG307e walk",
+        "openMs": 607,
+        "ok": true
+      },
+      {
+        "i": 5,
+        "name": "P114ZIG307e walk 2",
+        "openMs": 586,
+        "ok": true
+      },
+      {
+        "i": 6,
+        "name": "P114ZIG307e walk",
+        "openMs": 547,
+        "ok": true
+      },
+      {
+        "i": 7,
+        "name": "P114ZIG307e walk 2",
+        "openMs": 547,
+        "ok": true
+      },
+      {
+        "i": 8,
+        "name": "P114ZIG307e walk",
+        "openMs": 661,
+        "ok": true
+      },
+      {
+        "i": 9,
+        "name": "P114ZIG307e walk 2",
+        "openMs": 714,
+        "ok": true
+      },
+      {
+        "i": 10,
+        "name": "P114ZIG307e walk",
+        "openMs": 629,
+        "ok": true
+      },
+      {
+        "i": 11,
+        "name": "P114ZIG307e walk 2",
+        "openMs": 588,
+        "ok": true
+      },
+      {
+        "i": 12,
+        "name": "P114ZIG307e walk",
+        "openMs": 602,
+        "ok": true
+      },
+      {
+        "i": 13,
+        "name": "P114ZIG307e walk 2",
+        "openMs": 738,
+        "ok": true
+      },
+      {
+        "i": 14,
+        "name": "P114ZIG307e walk",
+        "openMs": 541,
+        "ok": true
+      },
+      {
+        "i": 15,
+        "name": "P114ZIG307e walk 2",
+        "openMs": 686,
+        "ok": true
+      },
+      {
+        "i": 16,
+        "name": "P114ZIG307e walk",
+        "openMs": 699,
+        "ok": true
+      },
+      {
+        "i": 17,
+        "name": "P114ZIG307e walk 2",
+        "openMs": 685,
+        "ok": true
+      },
+      {
+        "i": 18,
+        "name": "P114ZIG307e walk",
+        "openMs": 560,
+        "ok": true
+      },
+      {
+        "i": 19,
+        "name": "P114ZIG307e walk 2",
+        "openMs": 626,
+        "ok": true
+      },
+      {
+        "i": 20,
+        "name": "P114ZIG307e walk",
+        "openMs": 565,
+        "ok": true
+      },
+      {
+        "i": 21,
+        "name": "P114ZIG307e walk 2",
+        "openMs": 679,
+        "ok": true
+      },
+      {
+        "i": 22,
+        "name": "P114ZIG307e walk",
+        "openMs": 499,
+        "ok": true
+      },
+      {
+        "i": 23,
+        "name": "P114ZIG307e walk 2",
+        "openMs": 621,
+        "ok": true
+      },
+      {
+        "i": 24,
+        "name": "P114ZIG307e walk",
+        "openMs": 571,
+        "ok": true
+      },
+      {
+        "i": 25,
+        "name": "P114ZIG307e walk 2",
+        "openMs": 605,
+        "ok": true
+      },
+      {
+        "i": 26,
+        "name": "P114ZIG307e walk",
+        "openMs": 677,
+        "ok": true
+      },
+      {
+        "i": 27,
+        "name": "P114ZIG307e walk 2",
+        "openMs": 620,
+        "ok": true
+      },
+      {
+        "i": 28,
+        "name": "P114ZIG307e walk",
+        "openMs": 544,
+        "ok": true
+      },
+      {
+        "i": 29,
+        "name": "P114ZIG307e walk 2",
+        "openMs": 579,
+        "ok": true
+      },
+      {
+        "i": 30,
+        "name": "P114ZIG307e walk",
+        "openMs": 589,
+        "ok": true
+      },
+      {
+        "i": 31,
+        "name": "P114ZIG307e walk 2",
+        "openMs": 626,
+        "ok": true
+      }
+    ],
+    "actions": [
+      {
+        "name": "open-walk-0",
+        "ms": 779,
+        "ok": true,
+        "err": null
+      },
+      {
+        "name": "close-walk-0",
+        "ms": 652,
+        "ok": true,
+        "err": null
+      },
+      {
+        "name": "open-project-0",
+        "ms": 1105,
+        "ok": true,
+        "err": null
+      },
+      {
+        "name": "close-project-0",
+        "ms": 318,
+        "ok": true,
+        "err": null
+      },
+      {
+        "name": "open-walk-1",
+        "ms": 706,
+        "ok": true,
+        "err": null
+      },
+      {
+        "name": "close-walk-1",
+        "ms": 703,
+        "ok": true,
+        "err": null
+      },
+      {
+        "name": "open-walk-2",
+        "ms": 534,
+        "ok": true,
+        "err": null
+      },
+      {
+        "name": "close-walk-2",
+        "ms": 643,
+        "ok": true,
+        "err": null
+      },
+      {
+        "name": "open-project-2",
+        "ms": 1003,
+        "ok": true,
+        "err": null
+      },
+      {
+        "name": "close-project-2",
+        "ms": 304,
+        "ok": true,
+        "err": null
+      },
+      {
+        "name": "open-walk-3",
+        "ms": 618,
+        "ok": true,
+        "err": null
+      },
+      {
+        "name": "close-walk-3",
+        "ms": 540,
+        "ok": true,
+        "err": null
+      },
+      {
+        "name": "open-walk-4",
+        "ms": 607,
+        "ok": true,
+        "err": null
+      },
+      {
+        "name": "close-walk-4",
+        "ms": 659,
+        "ok": true,
+        "err": null
+      },
+      {
+        "name": "open-project-4",
+        "ms": 1081,
+        "ok": true,
+        "err": null
+      },
+      {
+        "name": "close-project-4",
+        "ms": 306,
+        "ok": true,
+        "err": null
+      },
+      {
+        "name": "open-walk-5",
+        "ms": 586,
+        "ok": true,
+        "err": null
+      },
+      {
+        "name": "close-walk-5",
+        "ms": 549,
+        "ok": true,
+        "err": null
+      },
+      {
+        "name": "open-walk-6",
+        "ms": 547,
+        "ok": true,
+        "err": null
+      },
+      {
+        "name": "close-walk-6",
+        "ms": 691,
+        "ok": true,
+        "err": null
+      },
+      {
+        "name": "open-project-6",
+        "ms": 1041,
+        "ok": true,
+        "err": null
+      },
+      {
+        "name": "close-project-6",
+        "ms": 304,
+        "ok": true,
+        "err": null
+      },
+      {
+        "name": "open-walk-7",
+        "ms": 547,
+        "ok": true,
+        "err": null
+      },
+      {
+        "name": "close-walk-7",
+        "ms": 544,
+        "ok": true,
+        "err": null
+      },
+      {
+        "name": "open-walk-8",
+        "ms": 661,
+        "ok": true,
+        "err": null
+      },
+      {
+        "name": "close-walk-8",
+        "ms": 736,
+        "ok": true,
+        "err": null
+      },
+      {
+        "name": "open-project-8",
+        "ms": 980,
+        "ok": true,
+        "err": null
+      },
+      {
+        "name": "close-project-8",
+        "ms": 304,
+        "ok": true,
+        "err": null
+      },
+      {
+        "name": "open-walk-9",
+        "ms": 714,
+        "ok": true,
+        "err": null
+      },
+      {
+        "name": "close-walk-9",
+        "ms": 504,
+        "ok": true,
+        "err": null
+      },
+      {
+        "name": "open-walk-10",
+        "ms": 629,
+        "ok": true,
+        "err": null
+      },
+      {
+        "name": "close-walk-10",
+        "ms": 563,
+        "ok": true,
+        "err": null
+      },
+      {
+        "name": "open-project-10",
+        "ms": 992,
+        "ok": true,
+        "err": null
+      },
+      {
+        "name": "close-project-10",
+        "ms": 303,
+        "ok": true,
+        "err": null
+      },
+      {
+        "name": "open-walk-11",
+        "ms": 588,
+        "ok": true,
+        "err": null
+      },
+      {
+        "name": "close-walk-11",
+        "ms": 590,
+        "ok": true,
+        "err": null
+      },
+      {
+        "name": "open-walk-12",
+        "ms": 602,
+        "ok": true,
+        "err": null
+      },
+      {
+        "name": "close-walk-12",
+        "ms": 672,
+        "ok": true,
+        "err": null
+      },
+      {
+        "name": "open-project-12",
+        "ms": 1101,
+        "ok": true,
+        "err": null
+      },
+      {
+        "name": "close-project-12",
+        "ms": 303,
+        "ok": true,
+        "err": null
+      },
+      {
+        "name": "open-walk-13",
+        "ms": 738,
+        "ok": true,
+        "err": null
+      },
+      {
+        "name": "close-walk-13",
+        "ms": 517,
+        "ok": true,
+        "err": null
+      },
+      {
+        "name": "open-walk-14",
+        "ms": 541,
+        "ok": true,
+        "err": null
+      },
+      {
+        "name": "close-walk-14",
+        "ms": 611,
+        "ok": true,
+        "err": null
+      },
+      {
+        "name": "open-project-14",
+        "ms": 974,
+        "ok": true,
+        "err": null
+      },
+      {
+        "name": "close-project-14",
+        "ms": 303,
+        "ok": true,
+        "err": null
+      },
+      {
+        "name": "open-walk-15",
+        "ms": 686,
+        "ok": true,
+        "err": null
+      },
+      {
+        "name": "close-walk-15",
+        "ms": 614,
+        "ok": true,
+        "err": null
+      },
+      {
+        "name": "open-walk-16",
+        "ms": 699,
+        "ok": true,
+        "err": null
+      },
+      {
+        "name": "close-walk-16",
+        "ms": 725,
+        "ok": true,
+        "err": null
+      },
+      {
+        "name": "open-project-16",
+        "ms": 954,
+        "ok": true,
+        "err": null
+      },
+      {
+        "name": "close-project-16",
+        "ms": 307,
+        "ok": true,
+        "err": null
+      },
+      {
+        "name": "open-walk-17",
+        "ms": 685,
+        "ok": true,
+        "err": null
+      },
+      {
+        "name": "close-walk-17",
+        "ms": 504,
+        "ok": true,
+        "err": null
+      },
+      {
+        "name": "open-walk-18",
+        "ms": 560,
+        "ok": true,
+        "err": null
+      },
+      {
+        "name": "close-walk-18",
+        "ms": 588,
+        "ok": true,
+        "err": null
+      },
+      {
+        "name": "open-project-18",
+        "ms": 985,
+        "ok": true,
+        "err": null
+      },
+      {
+        "name": "close-project-18",
+        "ms": 309,
+        "ok": true,
+        "err": null
+      },
+      {
+        "name": "open-walk-19",
+        "ms": 626,
+        "ok": true,
+        "err": null
+      },
+      {
+        "name": "close-walk-19",
+        "ms": 635,
+        "ok": true,
+        "err": null
+      },
+      {
+        "name": "open-walk-20",
+        "ms": 565,
+        "ok": true,
+        "err": null
+      },
+      {
+        "name": "close-walk-20",
+        "ms": 579,
+        "ok": true,
+        "err": null
+      },
+      {
+        "name": "open-project-20",
+        "ms": 968,
+        "ok": true,
+        "err": null
+      },
+      {
+        "name": "close-project-20",
+        "ms": 305,
+        "ok": true,
+        "err": null
+      },
+      {
+        "name": "open-walk-21",
+        "ms": 679,
+        "ok": true,
+        "err": null
+      },
+      {
+        "name": "close-walk-21",
+        "ms": 584,
+        "ok": true,
+        "err": null
+      },
+      {
+        "name": "open-walk-22",
+        "ms": 499,
+        "ok": true,
+        "err": null
+      },
+      {
+        "name": "close-walk-22",
+        "ms": 716,
+        "ok": true,
+        "err": null
+      },
+      {
+        "name": "open-project-22",
+        "ms": 1077,
+        "ok": true,
+        "err": null
+      },
+      {
+        "name": "close-project-22",
+        "ms": 308,
+        "ok": true,
+        "err": null
+      },
+      {
+        "name": "open-walk-23",
+        "ms": 621,
+        "ok": true,
+        "err": null
+      },
+      {
+        "name": "close-walk-23",
+        "ms": 492,
+        "ok": true,
+        "err": null
+      },
+      {
+        "name": "open-walk-24",
+        "ms": 571,
+        "ok": true,
+        "err": null
+      },
+      {
+        "name": "close-walk-24",
+        "ms": 646,
+        "ok": true,
+        "err": null
+      },
+      {
+        "name": "open-project-24",
+        "ms": 982,
+        "ok": true,
+        "err": null
+      },
+      {
+        "name": "close-project-24",
+        "ms": 304,
+        "ok": true,
+        "err": null
+      },
+      {
+        "name": "open-walk-25",
+        "ms": 605,
+        "ok": true,
+        "err": null
+      },
+      {
+        "name": "close-walk-25",
+        "ms": 497,
+        "ok": true,
+        "err": null
+      },
+      {
+        "name": "open-walk-26",
+        "ms": 677,
+        "ok": true,
+        "err": null
+      },
+      {
+        "name": "close-walk-26",
+        "ms": 712,
+        "ok": true,
+        "err": null
+      },
+      {
+        "name": "open-project-26",
+        "ms": 1027,
+        "ok": true,
+        "err": null
+      },
+      {
+        "name": "close-project-26",
+        "ms": 303,
+        "ok": true,
+        "err": null
+      },
+      {
+        "name": "open-walk-27",
+        "ms": 620,
+        "ok": true,
+        "err": null
+      },
+      {
+        "name": "close-walk-27",
+        "ms": 486,
+        "ok": true,
+        "err": null
+      },
+      {
+        "name": "open-walk-28",
+        "ms": 544,
+        "ok": true,
+        "err": null
+      },
+      {
+        "name": "close-walk-28",
+        "ms": 630,
+        "ok": true,
+        "err": null
+      },
+      {
+        "name": "open-project-28",
+        "ms": 1037,
+        "ok": true,
+        "err": null
+      },
+      {
+        "name": "close-project-28",
+        "ms": 308,
+        "ok": true,
+        "err": null
+      },
+      {
+        "name": "open-walk-29",
+        "ms": 579,
+        "ok": true,
+        "err": null
+      },
+      {
+        "name": "close-walk-29",
+        "ms": 539,
+        "ok": true,
+        "err": null
+      },
+      {
+        "name": "open-walk-30",
+        "ms": 589,
+        "ok": true,
+        "err": null
+      },
+      {
+        "name": "close-walk-30",
+        "ms": 630,
+        "ok": true,
+        "err": null
+      },
+      {
+        "name": "open-project-30",
+        "ms": 1003,
+        "ok": true,
+        "err": null
+      },
+      {
+        "name": "close-project-30",
+        "ms": 304,
+        "ok": true,
+        "err": null
+      },
+      {
+        "name": "open-walk-31",
+        "ms": 626,
+        "ok": true,
+        "err": null
+      },
+      {
+        "name": "close-walk-31",
+        "ms": 504,
+        "ok": true,
+        "err": null
+      }
+    ]
+  },
+  "plot": {
+    "series": [
+      {
+        "label": "plot-start-preGC",
+        "t": 1797201505721,
+        "usedMB": 13.11,
+        "totalMB": 15.09,
+        "cdpUsedMB": 7.65,
+        "cdpTotalMB": 9.78,
+        "nodes": 26,
+        "listeners": 56,
+        "documents": 1,
+        "frames": 1,
+        "canvases": 0,
+        "blobAttr": 0,
+        "pdfPages": 0,
+        "objCreated": 0,
+        "objRevoked": 0,
+        "objLive": 0,
+        "timeouts": 0,
+        "intervals": 1,
+        "intervalLive": 1,
+        "wsOpen": 1,
+        "wsClose": 0,
+        "wsLive": 1,
+        "channels": 0,
+        "href": "http://127.0.0.1:5174/"
+      },
+      {
+        "label": "plot-start-postGC",
+        "t": 1797201506128,
+        "usedMB": 12.7,
+        "totalMB": 13.13,
+        "cdpUsedMB": 7.16,
+        "cdpTotalMB": 8.03,
+        "nodes": 26,
+        "listeners": 52,
+        "documents": 1,
+        "frames": 1,
+        "canvases": 0,
+        "blobAttr": 0,
+        "pdfPages": 0,
+        "objCreated": 0,
+        "objRevoked": 0,
+        "objLive": 0,
+        "timeouts": 0,
+        "intervals": 1,
+        "intervalLive": 1,
+        "wsOpen": 1,
+        "wsClose": 0,
+        "wsLive": 1,
+        "channels": 0,
+        "href": "http://127.0.0.1:5174/"
+      },
+      {
+        "label": "plot-cycle-0",
+        "t": 1797201510148,
+        "usedMB": 12.75,
+        "totalMB": 18.47,
+        "cdpUsedMB": 7.09,
+        "cdpTotalMB": 12.71,
+        "nodes": 1104,
+        "listeners": 188,
+        "documents": 4,
+        "frames": 3,
+        "canvases": 0,
+        "blobAttr": 0,
+        "pdfPages": 0,
+        "objCreated": 0,
+        "objRevoked": 0,
+        "objLive": 0,
+        "timeouts": 4,
+        "intervals": 1,
+        "intervalLive": 1,
+        "wsOpen": 1,
+        "wsClose": 0,
+        "wsLive": 1,
+        "channels": 0,
+        "href": "http://127.0.0.1:5174/"
+      },
+      {
+        "label": "plot-cycle-8",
+        "t": 1797201524255,
+        "usedMB": 22.75,
+        "totalMB": 29.72,
+        "cdpUsedMB": 16.6,
+        "cdpTotalMB": 23.5,
+        "nodes": 1104,
+        "listeners": 597,
+        "documents": 15,
+        "frames": 15,
+        "canvases": 0,
+        "blobAttr": 0,
+        "pdfPages": 0,
+        "objCreated": 0,
+        "objRevoked": 0,
+        "objLive": 0,
+        "timeouts": 4,
+        "intervals": 1,
+        "intervalLive": 1,
+        "wsOpen": 1,
+        "wsClose": 0,
+        "wsLive": 1,
+        "channels": 0,
+        "href": "http://127.0.0.1:5174/"
+      },
+      {
+        "label": "plot-cycle-16",
+        "t": 1797201537678,
+        "usedMB": 30.05,
+        "totalMB": 37.2,
+        "cdpUsedMB": 23.58,
+        "cdpTotalMB": 30.91,
+        "nodes": 1104,
+        "listeners": 804,
+        "documents": 17,
+        "frames": 17,
+        "canvases": 0,
+        "blobAttr": 0,
+        "pdfPages": 0,
+        "objCreated": 0,
+        "objRevoked": 0,
+        "objLive": 0,
+        "timeouts": 4,
+        "intervals": 1,
+        "intervalLive": 1,
+        "wsOpen": 1,
+        "wsClose": 0,
+        "wsLive": 1,
+        "channels": 0,
+        "href": "http://127.0.0.1:5174/"
+      },
+      {
+        "label": "plot-cycle-24",
+        "t": 1797201551457,
+        "usedMB": 23.86,
+        "totalMB": 27.64,
+        "cdpUsedMB": 18.17,
+        "cdpTotalMB": 22.3,
+        "nodes": 1104,
+        "listeners": 183,
+        "documents": 3,
+        "frames": 3,
+        "canvases": 0,
+        "blobAttr": 0,
+        "pdfPages": 0,
+        "objCreated": 0,
+        "objRevoked": 0,
+        "objLive": 0,
+        "timeouts": 4,
+        "intervals": 1,
+        "intervalLive": 1,
+        "wsOpen": 1,
+        "wsClose": 0,
+        "wsLive": 1,
+        "channels": 0,
+        "href": "http://127.0.0.1:5174/"
+      },
+      {
+        "label": "plot-cycle-31",
+        "t": 1797201563057,
+        "usedMB": 27.27,
+        "totalMB": 37.22,
+        "cdpUsedMB": 21.39,
+        "cdpTotalMB": 31.27,
+        "nodes": 1104,
+        "listeners": 188,
+        "documents": 5,
+        "frames": 4,
+        "canvases": 0,
+        "blobAttr": 0,
+        "pdfPages": 0,
+        "objCreated": 0,
+        "objRevoked": 0,
+        "objLive": 0,
+        "timeouts": 4,
+        "intervals": 1,
+        "intervalLive": 1,
+        "wsOpen": 1,
+        "wsClose": 0,
+        "wsLive": 1,
+        "channels": 0,
+        "href": "http://127.0.0.1:5174/"
+      },
+      {
+        "label": "plot-after-cycles-preGC",
+        "t": 1797201563960,
+        "usedMB": 29.34,
+        "totalMB": 37.3,
+        "cdpUsedMB": 23.51,
+        "cdpTotalMB": 31.4,
+        "nodes": 1104,
+        "listeners": 382,
+        "documents": 9,
+        "frames": 8,
+        "canvases": 0,
+        "blobAttr": 0,
+        "pdfPages": 0,
+        "objCreated": 0,
+        "objRevoked": 0,
+        "objLive": 0,
+        "timeouts": 4,
+        "intervals": 1,
+        "intervalLive": 1,
+        "wsOpen": 1,
+        "wsClose": 0,
+        "wsLive": 1,
+        "channels": 0,
+        "href": "http://127.0.0.1:5174/"
+      },
+      {
+        "label": "plot-after-cycles-postGC",
+        "t": 1797201564325,
+        "usedMB": 12.13,
+        "totalMB": 12.51,
+        "cdpUsedMB": 6.59,
+        "cdpTotalMB": 7.14,
+        "nodes": 1104,
+        "listeners": 183,
+        "documents": 2,
+        "frames": 2,
+        "canvases": 0,
+        "blobAttr": 0,
+        "pdfPages": 0,
+        "objCreated": 0,
+        "objRevoked": 0,
+        "objLive": 0,
+        "timeouts": 5,
+        "intervals": 1,
+        "intervalLive": 1,
+        "wsOpen": 1,
+        "wsClose": 0,
+        "wsLive": 1,
+        "channels": 0,
+        "href": "http://127.0.0.1:5174/"
+      },
+      {
+        "label": "plot-soak-start-preGC",
+        "t": 1797201565375,
+        "usedMB": 12.97,
+        "totalMB": 15.03,
+        "cdpUsedMB": 7.42,
+        "cdpTotalMB": 9.46,
+        "nodes": 1104,
+        "listeners": 196,
+        "documents": 2,
+        "frames": 2,
+        "canvases": 0,
+        "blobAttr": 0,
+        "pdfPages": 0,
+        "objCreated": 0,
+        "objRevoked": 0,
+        "objLive": 0,
+        "timeouts": 5,
+        "intervals": 1,
+        "intervalLive": 1,
+        "wsOpen": 1,
+        "wsClose": 0,
+        "wsLive": 1,
+        "channels": 0,
+        "href": "http://127.0.0.1:5174/"
+      },
+      {
+        "label": "plot-soak-start-postGC",
+        "t": 1797201565711,
+        "usedMB": 12.79,
+        "totalMB": 13.34,
+        "cdpUsedMB": 7.25,
+        "cdpTotalMB": 8.21,
+        "nodes": 1104,
+        "listeners": 196,
+        "documents": 2,
+        "frames": 2,
+        "canvases": 0,
+        "blobAttr": 0,
+        "pdfPages": 0,
+        "objCreated": 0,
+        "objRevoked": 0,
+        "objLive": 0,
+        "timeouts": 5,
+        "intervals": 1,
+        "intervalLive": 1,
+        "wsOpen": 1,
+        "wsClose": 0,
+        "wsLive": 1,
+        "channels": 0,
+        "href": "http://127.0.0.1:5174/"
+      },
+      {
+        "label": "plot-soak-0",
+        "t": 1797201626091,
+        "usedMB": 13.33,
+        "totalMB": 14.09,
+        "cdpUsedMB": 7.78,
+        "cdpTotalMB": 8.53,
+        "nodes": 1104,
+        "listeners": 209,
+        "documents": 2,
+        "frames": 2,
+        "canvases": 0,
+        "blobAttr": 0,
+        "pdfPages": 0,
+        "objCreated": 0,
+        "objRevoked": 0,
+        "objLive": 0,
+        "timeouts": 5,
+        "intervals": 1,
+        "intervalLive": 1,
+        "wsOpen": 1,
+        "wsClose": 0,
+        "wsLive": 1,
+        "channels": 0,
+        "href": "http://127.0.0.1:5174/"
+      },
+      {
+        "label": "plot-soak-1",
+        "t": 1797201687236,
+        "usedMB": 13.35,
+        "totalMB": 14.09,
+        "cdpUsedMB": 7.8,
+        "cdpTotalMB": 8.53,
+        "nodes": 1104,
+        "listeners": 209,
+        "documents": 2,
+        "frames": 2,
+        "canvases": 0,
+        "blobAttr": 0,
+        "pdfPages": 0,
+        "objCreated": 0,
+        "objRevoked": 0,
+        "objLive": 0,
+        "timeouts": 5,
+        "intervals": 1,
+        "intervalLive": 1,
+        "wsOpen": 1,
+        "wsClose": 0,
+        "wsLive": 1,
+        "channels": 0,
+        "href": "http://127.0.0.1:5174/"
+      },
+      {
+        "label": "plot-soak-2",
+        "t": 1797201748780,
+        "usedMB": 13.37,
+        "totalMB": 14.09,
+        "cdpUsedMB": 7.82,
+        "cdpTotalMB": 8.53,
+        "nodes": 1104,
+        "listeners": 209,
+        "documents": 2,
+        "frames": 2,
+        "canvases": 0,
+        "blobAttr": 0,
+        "pdfPages": 0,
+        "objCreated": 0,
+        "objRevoked": 0,
+        "objLive": 0,
+        "timeouts": 5,
+        "intervals": 1,
+        "intervalLive": 1,
+        "wsOpen": 1,
+        "wsClose": 0,
+        "wsLive": 1,
+        "channels": 0,
+        "href": "http://127.0.0.1:5174/"
+      },
+      {
+        "label": "plot-soak-3",
+        "t": 1797201810458,
+        "usedMB": 13.39,
+        "totalMB": 14.09,
+        "cdpUsedMB": 7.84,
+        "cdpTotalMB": 8.53,
+        "nodes": 1104,
+        "listeners": 209,
+        "documents": 2,
+        "frames": 2,
+        "canvases": 0,
+        "blobAttr": 0,
+        "pdfPages": 0,
+        "objCreated": 0,
+        "objRevoked": 0,
+        "objLive": 0,
+        "timeouts": 5,
+        "intervals": 1,
+        "intervalLive": 1,
+        "wsOpen": 1,
+        "wsClose": 0,
+        "wsLive": 1,
+        "channels": 0,
+        "href": "http://127.0.0.1:5174/"
+      },
+      {
+        "label": "plot-soak-4",
+        "t": 1797201871578,
+        "usedMB": 13.42,
+        "totalMB": 14.09,
+        "cdpUsedMB": 7.87,
+        "cdpTotalMB": 8.53,
+        "nodes": 1104,
+        "listeners": 209,
+        "documents": 2,
+        "frames": 2,
+        "canvases": 0,
+        "blobAttr": 0,
+        "pdfPages": 0,
+        "objCreated": 0,
+        "objRevoked": 0,
+        "objLive": 0,
+        "timeouts": 5,
+        "intervals": 1,
+        "intervalLive": 1,
+        "wsOpen": 1,
+        "wsClose": 0,
+        "wsLive": 1,
+        "channels": 0,
+        "href": "http://127.0.0.1:5174/"
+      },
+      {
+        "label": "plot-soak-5",
+        "t": 1797201933692,
+        "usedMB": 13.45,
+        "totalMB": 14.09,
+        "cdpUsedMB": 7.89,
+        "cdpTotalMB": 8.53,
+        "nodes": 1104,
+        "listeners": 209,
+        "documents": 2,
+        "frames": 2,
+        "canvases": 0,
+        "blobAttr": 0,
+        "pdfPages": 0,
+        "objCreated": 0,
+        "objRevoked": 0,
+        "objLive": 0,
+        "timeouts": 5,
+        "intervals": 1,
+        "intervalLive": 1,
+        "wsOpen": 1,
+        "wsClose": 0,
+        "wsLive": 1,
+        "channels": 0,
+        "href": "http://127.0.0.1:5174/"
+      },
+      {
+        "label": "plot-soak-6",
+        "t": 1797201995008,
+        "usedMB": 13.47,
+        "totalMB": 14.09,
+        "cdpUsedMB": 7.92,
+        "cdpTotalMB": 8.53,
+        "nodes": 1104,
+        "listeners": 209,
+        "documents": 2,
+        "frames": 2,
+        "canvases": 0,
+        "blobAttr": 0,
+        "pdfPages": 0,
+        "objCreated": 0,
+        "objRevoked": 0,
+        "objLive": 0,
+        "timeouts": 5,
+        "intervals": 1,
+        "intervalLive": 1,
+        "wsOpen": 1,
+        "wsClose": 0,
+        "wsLive": 1,
+        "channels": 0,
+        "href": "http://127.0.0.1:5174/"
+      },
+      {
+        "label": "plot-soak-7",
+        "t": 1797202056131,
+        "usedMB": 13.49,
+        "totalMB": 14.09,
+        "cdpUsedMB": 7.94,
+        "cdpTotalMB": 8.53,
+        "nodes": 1104,
+        "listeners": 209,
+        "documents": 2,
+        "frames": 2,
+        "canvases": 0,
+        "blobAttr": 0,
+        "pdfPages": 0,
+        "objCreated": 0,
+        "objRevoked": 0,
+        "objLive": 0,
+        "timeouts": 5,
+        "intervals": 1,
+        "intervalLive": 1,
+        "wsOpen": 1,
+        "wsClose": 0,
+        "wsLive": 1,
+        "channels": 0,
+        "href": "http://127.0.0.1:5174/"
+      },
+      {
+        "label": "plot-soak-8",
+        "t": 1797202117442,
+        "usedMB": 13.51,
+        "totalMB": 14.09,
+        "cdpUsedMB": 7.96,
+        "cdpTotalMB": 8.53,
+        "nodes": 1104,
+        "listeners": 209,
+        "documents": 2,
+        "frames": 2,
+        "canvases": 0,
+        "blobAttr": 0,
+        "pdfPages": 0,
+        "objCreated": 0,
+        "objRevoked": 0,
+        "objLive": 0,
+        "timeouts": 5,
+        "intervals": 1,
+        "intervalLive": 1,
+        "wsOpen": 1,
+        "wsClose": 0,
+        "wsLive": 1,
+        "channels": 0,
+        "href": "http://127.0.0.1:5174/"
+      },
+      {
+        "label": "plot-soak-9",
+        "t": 1797202178558,
+        "usedMB": 13.53,
+        "totalMB": 14.09,
+        "cdpUsedMB": 7.98,
+        "cdpTotalMB": 8.53,
+        "nodes": 1104,
+        "listeners": 209,
+        "documents": 2,
+        "frames": 2,
+        "canvases": 0,
+        "blobAttr": 0,
+        "pdfPages": 0,
+        "objCreated": 0,
+        "objRevoked": 0,
+        "objLive": 0,
+        "timeouts": 5,
+        "intervals": 1,
+        "intervalLive": 1,
+        "wsOpen": 1,
+        "wsClose": 0,
+        "wsLive": 1,
+        "channels": 0,
+        "href": "http://127.0.0.1:5174/"
+      },
+      {
+        "label": "plot-soak-10",
+        "t": 1797202239753,
+        "usedMB": 13.55,
+        "totalMB": 14.09,
+        "cdpUsedMB": 8,
+        "cdpTotalMB": 8.53,
+        "nodes": 1104,
+        "listeners": 209,
+        "documents": 2,
+        "frames": 2,
+        "canvases": 0,
+        "blobAttr": 0,
+        "pdfPages": 0,
+        "objCreated": 0,
+        "objRevoked": 0,
+        "objLive": 0,
+        "timeouts": 5,
+        "intervals": 1,
+        "intervalLive": 1,
+        "wsOpen": 1,
+        "wsClose": 0,
+        "wsLive": 1,
+        "channels": 0,
+        "href": "http://127.0.0.1:5174/"
+      },
+      {
+        "label": "plot-soak-11",
+        "t": 1797202300872,
+        "usedMB": 13.57,
+        "totalMB": 14.09,
+        "cdpUsedMB": 8.02,
+        "cdpTotalMB": 8.53,
+        "nodes": 1104,
+        "listeners": 209,
+        "documents": 2,
+        "frames": 2,
+        "canvases": 0,
+        "blobAttr": 0,
+        "pdfPages": 0,
+        "objCreated": 0,
+        "objRevoked": 0,
+        "objLive": 0,
+        "timeouts": 5,
+        "intervals": 1,
+        "intervalLive": 1,
+        "wsOpen": 1,
+        "wsClose": 0,
+        "wsLive": 1,
+        "channels": 0,
+        "href": "http://127.0.0.1:5174/"
+      },
+      {
+        "label": "plot-soak-12",
+        "t": 1797202362168,
+        "usedMB": 13.59,
+        "totalMB": 14.09,
+        "cdpUsedMB": 8.05,
+        "cdpTotalMB": 8.78,
+        "nodes": 1104,
+        "listeners": 209,
+        "documents": 2,
+        "frames": 2,
+        "canvases": 0,
+        "blobAttr": 0,
+        "pdfPages": 0,
+        "objCreated": 0,
+        "objRevoked": 0,
+        "objLive": 0,
+        "timeouts": 5,
+        "intervals": 1,
+        "intervalLive": 1,
+        "wsOpen": 1,
+        "wsClose": 0,
+        "wsLive": 1,
+        "channels": 0,
+        "href": "http://127.0.0.1:5174/"
+      },
+      {
+        "label": "plot-soak-13",
+        "t": 1797202423316,
+        "usedMB": 13.62,
+        "totalMB": 14.34,
+        "cdpUsedMB": 8.07,
+        "cdpTotalMB": 8.78,
+        "nodes": 1104,
+        "listeners": 209,
+        "documents": 2,
+        "frames": 2,
+        "canvases": 0,
+        "blobAttr": 0,
+        "pdfPages": 0,
+        "objCreated": 0,
+        "objRevoked": 0,
+        "objLive": 0,
+        "timeouts": 5,
+        "intervals": 1,
+        "intervalLive": 1,
+        "wsOpen": 1,
+        "wsClose": 0,
+        "wsLive": 1,
+        "channels": 0,
+        "href": "http://127.0.0.1:5174/"
+      },
+      {
+        "label": "plot-soak-14",
+        "t": 1797202484388,
+        "usedMB": 13.64,
+        "totalMB": 14.34,
+        "cdpUsedMB": 8.09,
+        "cdpTotalMB": 8.78,
+        "nodes": 1104,
+        "listeners": 209,
+        "documents": 2,
+        "frames": 2,
+        "canvases": 0,
+        "blobAttr": 0,
+        "pdfPages": 0,
+        "objCreated": 0,
+        "objRevoked": 0,
+        "objLive": 0,
+        "timeouts": 5,
+        "intervals": 1,
+        "intervalLive": 1,
+        "wsOpen": 1,
+        "wsClose": 0,
+        "wsLive": 1,
+        "channels": 0,
+        "href": "http://127.0.0.1:5174/"
+      },
+      {
+        "label": "plot-soak-15",
+        "t": 1797202545476,
+        "usedMB": 13.66,
+        "totalMB": 14.34,
+        "cdpUsedMB": 8.11,
+        "cdpTotalMB": 8.78,
+        "nodes": 1104,
+        "listeners": 209,
+        "documents": 2,
+        "frames": 2,
+        "canvases": 0,
+        "blobAttr": 0,
+        "pdfPages": 0,
+        "objCreated": 0,
+        "objRevoked": 0,
+        "objLive": 0,
+        "timeouts": 5,
+        "intervals": 1,
+        "intervalLive": 1,
+        "wsOpen": 1,
+        "wsClose": 0,
+        "wsLive": 1,
+        "channels": 0,
+        "href": "http://127.0.0.1:5174/"
+      },
+      {
+        "label": "plot-soak-16",
+        "t": 1797202606628,
+        "usedMB": 13.69,
+        "totalMB": 14.34,
+        "cdpUsedMB": 8.13,
+        "cdpTotalMB": 8.78,
+        "nodes": 1104,
+        "listeners": 209,
+        "documents": 2,
+        "frames": 2,
+        "canvases": 0,
+        "blobAttr": 0,
+        "pdfPages": 0,
+        "objCreated": 0,
+        "objRevoked": 0,
+        "objLive": 0,
+        "timeouts": 5,
+        "intervals": 1,
+        "intervalLive": 1,
+        "wsOpen": 1,
+        "wsClose": 0,
+        "wsLive": 1,
+        "channels": 0,
+        "href": "http://127.0.0.1:5174/"
+      },
+      {
+        "label": "plot-soak-17",
+        "t": 1797202667796,
+        "usedMB": 13.71,
+        "totalMB": 14.34,
+        "cdpUsedMB": 8.16,
+        "cdpTotalMB": 8.78,
+        "nodes": 1104,
+        "listeners": 209,
+        "documents": 2,
+        "frames": 2,
+        "canvases": 0,
+        "blobAttr": 0,
+        "pdfPages": 0,
+        "objCreated": 0,
+        "objRevoked": 0,
+        "objLive": 0,
+        "timeouts": 5,
+        "intervals": 1,
+        "intervalLive": 1,
+        "wsOpen": 1,
+        "wsClose": 0,
+        "wsLive": 1,
+        "channels": 0,
+        "href": "http://127.0.0.1:5174/"
+      },
+      {
+        "label": "plot-soak-18",
+        "t": 1797202729206,
+        "usedMB": 13.73,
+        "totalMB": 14.34,
+        "cdpUsedMB": 8.18,
+        "cdpTotalMB": 8.78,
+        "nodes": 1104,
+        "listeners": 209,
+        "documents": 2,
+        "frames": 2,
+        "canvases": 0,
+        "blobAttr": 0,
+        "pdfPages": 0,
+        "objCreated": 0,
+        "objRevoked": 0,
+        "objLive": 0,
+        "timeouts": 5,
+        "intervals": 1,
+        "intervalLive": 1,
+        "wsOpen": 1,
+        "wsClose": 0,
+        "wsLive": 1,
+        "channels": 0,
+        "href": "http://127.0.0.1:5174/"
+      },
+      {
+        "label": "plot-soak-19",
+        "t": 1797202766091,
+        "usedMB": 13.75,
+        "totalMB": 14.34,
+        "cdpUsedMB": 8.2,
+        "cdpTotalMB": 8.78,
+        "nodes": 1104,
+        "listeners": 209,
+        "documents": 2,
+        "frames": 2,
+        "canvases": 0,
+        "blobAttr": 0,
+        "pdfPages": 0,
+        "objCreated": 0,
+        "objRevoked": 0,
+        "objLive": 0,
+        "timeouts": 5,
+        "intervals": 1,
+        "intervalLive": 1,
+        "wsOpen": 1,
+        "wsClose": 0,
+        "wsLive": 1,
+        "channels": 0,
+        "href": "http://127.0.0.1:5174/"
+      },
+      {
+        "label": "plot-end-preGC",
+        "t": 1797202767578,
+        "usedMB": 13.77,
+        "totalMB": 14.34,
+        "cdpUsedMB": 8.22,
+        "cdpTotalMB": 8.78,
+        "nodes": 1104,
+        "listeners": 209,
+        "documents": 2,
+        "frames": 2,
+        "canvases": 0,
+        "blobAttr": 0,
+        "pdfPages": 0,
+        "objCreated": 0,
+        "objRevoked": 0,
+        "objLive": 0,
+        "timeouts": 5,
+        "intervals": 1,
+        "intervalLive": 1,
+        "wsOpen": 1,
+        "wsClose": 0,
+        "wsLive": 1,
+        "channels": 0,
+        "href": "http://127.0.0.1:5174/"
+      },
+      {
+        "label": "plot-end-postGC",
+        "t": 1797202767917,
+        "usedMB": 13.27,
+        "totalMB": 13.68,
+        "cdpUsedMB": 7.74,
+        "cdpTotalMB": 8.53,
+        "nodes": 1104,
+        "listeners": 209,
+        "documents": 2,
+        "frames": 2,
+        "canvases": 0,
+        "blobAttr": 0,
+        "pdfPages": 0,
+        "objCreated": 0,
+        "objRevoked": 0,
+        "objLive": 0,
+        "timeouts": 5,
+        "intervals": 1,
+        "intervalLive": 1,
+        "wsOpen": 1,
+        "wsClose": 0,
+        "wsLive": 1,
+        "channels": 0,
+        "href": "http://127.0.0.1:5174/"
+      }
+    ],
+    "cycles": [
+      {
+        "i": 0,
+        "openMs": 908,
+        "ok": true
+      },
+      {
+        "i": 1,
+        "openMs": 916,
+        "ok": true
+      },
+      {
+        "i": 2,
+        "openMs": 831,
+        "ok": true
+      },
+      {
+        "i": 3,
+        "openMs": 832,
+        "ok": true
+      },
+      {
+        "i": 4,
+        "openMs": 870,
+        "ok": true
+      },
+      {
+        "i": 5,
+        "openMs": 859,
+        "ok": true
+      },
+      {
+        "i": 6,
+        "openMs": 851,
+        "ok": true
+      },
+      {
+        "i": 7,
+        "openMs": 848,
+        "ok": true
+      },
+      {
+        "i": 8,
+        "openMs": 843,
+        "ok": true
+      },
+      {
+        "i": 9,
+        "openMs": 850,
+        "ok": true
+      },
+      {
+        "i": 10,
+        "openMs": 858,
+        "ok": true
+      },
+      {
+        "i": 11,
+        "openMs": 855,
+        "ok": true
+      },
+      {
+        "i": 12,
+        "openMs": 839,
+        "ok": true
+      },
+      {
+        "i": 13,
+        "openMs": 862,
+        "ok": true
+      },
+      {
+        "i": 14,
+        "openMs": 835,
+        "ok": true
+      },
+      {
+        "i": 15,
+        "openMs": 845,
+        "ok": true
+      },
+      {
+        "i": 16,
+        "openMs": 831,
+        "ok": true
+      },
+      {
+        "i": 17,
+        "openMs": 889,
+        "ok": true
+      },
+      {
+        "i": 18,
+        "openMs": 840,
+        "ok": true
+      },
+      {
+        "i": 19,
+        "openMs": 856,
+        "ok": true
+      },
+      {
+        "i": 20,
+        "openMs": 842,
+        "ok": true
+      },
+      {
+        "i": 21,
+        "openMs": 838,
+        "ok": true
+      },
+      {
+        "i": 22,
+        "openMs": 840,
+        "ok": true
+      },
+      {
+        "i": 23,
+        "openMs": 879,
+        "ok": true
+      },
+      {
+        "i": 24,
+        "openMs": 837,
+        "ok": true
+      },
+      {
+        "i": 25,
+        "openMs": 853,
+        "ok": true
+      },
+      {
+        "i": 26,
+        "openMs": 886,
+        "ok": true
+      },
+      {
+        "i": 27,
+        "openMs": 833,
+        "ok": true
+      },
+      {
+        "i": 28,
+        "openMs": 841,
+        "ok": true
+      },
+      {
+        "i": 29,
+        "openMs": 845,
+        "ok": true
+      },
+      {
+        "i": 30,
+        "openMs": 837,
+        "ok": true
+      },
+      {
+        "i": 31,
+        "openMs": 881,
+        "ok": true
+      }
+    ],
+    "actions": [
+      {
+        "name": "open-job-0",
+        "ms": 908,
+        "ok": true,
+        "err": null
+      },
+      {
+        "name": "close-job-0",
+        "ms": 1196,
+        "ok": true,
+        "err": null
+      },
+      {
+        "name": "open-job-1",
+        "ms": 916,
+        "ok": true,
+        "err": null
+      },
+      {
+        "name": "close-job-1",
+        "ms": 1173,
+        "ok": true,
+        "err": null
+      },
+      {
+        "name": "open-job-2",
+        "ms": 831,
+        "ok": true,
+        "err": null
+      },
+      {
+        "name": "close-job-2",
+        "ms": 846,
+        "ok": true,
+        "err": null
+      },
+      {
+        "name": "open-job-3",
+        "ms": 832,
+        "ok": true,
+        "err": null
+      },
+      {
+        "name": "close-job-3",
+        "ms": 967,
+        "ok": true,
+        "err": null
+      },
+      {
+        "name": "open-job-4",
+        "ms": 870,
+        "ok": true,
+        "err": null
+      },
+      {
+        "name": "close-job-4",
+        "ms": 812,
+        "ok": true,
+        "err": null
+      },
+      {
+        "name": "open-job-5",
+        "ms": 859,
+        "ok": true,
+        "err": null
+      },
+      {
+        "name": "close-job-5",
+        "ms": 736,
+        "ok": true,
+        "err": null
+      },
+      {
+        "name": "open-job-6",
+        "ms": 851,
+        "ok": true,
+        "err": null
+      },
+      {
+        "name": "close-job-6",
+        "ms": 954,
+        "ok": true,
+        "err": null
+      },
+      {
+        "name": "open-job-7",
+        "ms": 848,
+        "ok": true,
+        "err": null
+      },
+      {
+        "name": "close-job-7",
+        "ms": 736,
+        "ok": true,
+        "err": null
+      },
+      {
+        "name": "open-job-8",
+        "ms": 843,
+        "ok": true,
+        "err": null
+      },
+      {
+        "name": "close-job-8",
+        "ms": 980,
+        "ok": true,
+        "err": null
+      },
+      {
+        "name": "open-job-9",
+        "ms": 850,
+        "ok": true,
+        "err": null
+      },
+      {
+        "name": "close-job-9",
+        "ms": 658,
+        "ok": true,
+        "err": null
+      },
+      {
+        "name": "open-job-10",
+        "ms": 858,
+        "ok": true,
+        "err": null
+      },
+      {
+        "name": "close-job-10",
+        "ms": 844,
+        "ok": true,
+        "err": null
+      },
+      {
+        "name": "open-job-11",
+        "ms": 855,
+        "ok": true,
+        "err": null
+      },
+      {
+        "name": "close-job-11",
+        "ms": 803,
+        "ok": true,
+        "err": null
+      },
+      {
+        "name": "open-job-12",
+        "ms": 839,
+        "ok": true,
+        "err": null
+      },
+      {
+        "name": "close-job-12",
+        "ms": 1010,
+        "ok": true,
+        "err": null
+      },
+      {
+        "name": "open-job-13",
+        "ms": 862,
+        "ok": true,
+        "err": null
+      },
+      {
+        "name": "close-job-13",
+        "ms": 913,
+        "ok": true,
+        "err": null
+      },
+      {
+        "name": "open-job-14",
+        "ms": 835,
+        "ok": true,
+        "err": null
+      },
+      {
+        "name": "close-job-14",
+        "ms": 915,
+        "ok": true,
+        "err": null
+      },
+      {
+        "name": "open-job-15",
+        "ms": 845,
+        "ok": true,
+        "err": null
+      },
+      {
+        "name": "close-job-15",
+        "ms": 756,
+        "ok": true,
+        "err": null
+      },
+      {
+        "name": "open-job-16",
+        "ms": 831,
+        "ok": true,
+        "err": null
+      },
+      {
+        "name": "close-job-16",
+        "ms": 706,
+        "ok": true,
+        "err": null
+      },
+      {
+        "name": "open-job-17",
+        "ms": 889,
+        "ok": true,
+        "err": null
+      },
+      {
+        "name": "close-job-17",
+        "ms": 917,
+        "ok": true,
+        "err": null
+      },
+      {
+        "name": "open-job-18",
+        "ms": 840,
+        "ok": true,
+        "err": null
+      },
+      {
+        "name": "close-job-18",
+        "ms": 851,
+        "ok": true,
+        "err": null
+      },
+      {
+        "name": "open-job-19",
+        "ms": 856,
+        "ok": true,
+        "err": null
+      },
+      {
+        "name": "close-job-19",
+        "ms": 803,
+        "ok": true,
+        "err": null
+      },
+      {
+        "name": "open-job-20",
+        "ms": 842,
+        "ok": true,
+        "err": null
+      },
+      {
+        "name": "close-job-20",
+        "ms": 728,
+        "ok": true,
+        "err": null
+      },
+      {
+        "name": "open-job-21",
+        "ms": 838,
+        "ok": true,
+        "err": null
+      },
+      {
+        "name": "close-job-21",
+        "ms": 988,
+        "ok": true,
+        "err": null
+      },
+      {
+        "name": "open-job-22",
+        "ms": 840,
+        "ok": true,
+        "err": null
+      },
+      {
+        "name": "close-job-22",
+        "ms": 810,
+        "ok": true,
+        "err": null
+      },
+      {
+        "name": "open-job-23",
+        "ms": 879,
+        "ok": true,
+        "err": null
+      },
+      {
+        "name": "close-job-23",
+        "ms": 931,
+        "ok": true,
+        "err": null
+      },
+      {
+        "name": "open-job-24",
+        "ms": 837,
+        "ok": true,
+        "err": null
+      },
+      {
+        "name": "close-job-24",
+        "ms": 883,
+        "ok": true,
+        "err": null
+      },
+      {
+        "name": "open-job-25",
+        "ms": 853,
+        "ok": true,
+        "err": null
+      },
+      {
+        "name": "close-job-25",
+        "ms": 780,
+        "ok": true,
+        "err": null
+      },
+      {
+        "name": "open-job-26",
+        "ms": 886,
+        "ok": true,
+        "err": null
+      },
+      {
+        "name": "close-job-26",
+        "ms": 810,
+        "ok": true,
+        "err": null
+      },
+      {
+        "name": "open-job-27",
+        "ms": 833,
+        "ok": true,
+        "err": null
+      },
+      {
+        "name": "close-job-27",
+        "ms": 715,
+        "ok": true,
+        "err": null
+      },
+      {
+        "name": "open-job-28",
+        "ms": 841,
+        "ok": true,
+        "err": null
+      },
+      {
+        "name": "close-job-28",
+        "ms": 935,
+        "ok": true,
+        "err": null
+      },
+      {
+        "name": "open-job-29",
+        "ms": 845,
+        "ok": true,
+        "err": null
+      },
+      {
+        "name": "close-job-29",
+        "ms": 732,
+        "ok": true,
+        "err": null
+      },
+      {
+        "name": "open-job-30",
+        "ms": 837,
+        "ok": true,
+        "err": null
+      },
+      {
+        "name": "close-job-30",
+        "ms": 763,
+        "ok": true,
+        "err": null
+      },
+      {
+        "name": "open-job-31",
+        "ms": 881,
+        "ok": true,
+        "err": null
+      },
+      {
+        "name": "close-job-31",
+        "ms": 848,
+        "ok": true,
+        "err": null
+      }
+    ]
+  },
+  "failed": [],
+  "findings": [
+    {
+      "id": "survey-cycle-growth",
+      "text": "survey home after 32 open/close: post-GC heap 114.14→154.46 MB (Δ40.32); nodes Δ180; objLive Δ0; wsLive Δ0; intervals Δ1"
+    },
+    {
+      "id": "walk-cycle-growth",
+      "text": "walk home after 32 open/close: post-GC heap 30.33→57.94 MB (Δ27.61); nodes Δ12; objLive Δ0; wsLive Δ0; intervals Δ0"
+    }
+  ],
+  "delta": {
+    "survey": {
+      "app": "survey",
+      "cyclesHome": {
+        "from": "survey-start-postGC",
+        "to": "survey-after-cycles-postGC",
+        "startMB": 114.14,
+        "endMB": 154.46,
+        "dHeap": 40.32,
+        "dNodes": 180,
+        "dObj": 0,
+        "dWs": 0,
+        "dInt": 1,
+        "dLis": 1415,
+        "dCanvases": 0
+      },
+      "soakOpen": {
+        "from": "survey-soak-start-postGC",
+        "to": "survey-end-postGC",
+        "startMB": 157.32,
+        "endMB": 156.67,
+        "dHeap": -0.65,
+        "dNodes": -1,
+        "dObj": 0,
+        "dWs": 0,
+        "dInt": 0,
+        "dLis": -212,
+        "dCanvases": -1
+      }
+    },
+    "walk": {
+      "app": "walk",
+      "cyclesHome": {
+        "from": "walk-start-postGC",
+        "to": "walk-after-cycles-postGC",
+        "startMB": 30.33,
+        "endMB": 57.94,
+        "dHeap": 27.61,
+        "dNodes": 12,
+        "dObj": 0,
+        "dWs": 0,
+        "dInt": 0,
+        "dLis": 7,
+        "dCanvases": 0
+      },
+      "soakOpen": {
+        "from": "walk-soak-start-postGC",
+        "to": "walk-end-postGC",
+        "startMB": 60.12,
+        "endMB": 59.03,
+        "dHeap": -1.09,
+        "dNodes": 0,
+        "dObj": 0,
+        "dWs": 0,
+        "dInt": 0,
+        "dLis": -51,
+        "dCanvases": 0
+      }
+    },
+    "plot": {
+      "app": "plot",
+      "cyclesHome": {
+        "from": "plot-start-postGC",
+        "to": "plot-after-cycles-postGC",
+        "startMB": 12.7,
+        "endMB": 12.13,
+        "dHeap": -0.57,
+        "dNodes": 1078,
+        "dObj": 0,
+        "dWs": 0,
+        "dInt": 0,
+        "dLis": 131,
+        "dCanvases": 0
+      },
+      "soakOpen": {
+        "from": "plot-soak-start-postGC",
+        "to": "plot-end-postGC",
+        "startMB": 12.79,
+        "endMB": 13.27,
+        "dHeap": 0.48,
+        "dNodes": 0,
+        "dObj": 0,
+        "dWs": 0,
+        "dInt": 0,
+        "dLis": 13,
+        "dCanvases": 0
+      }
+    }
+  },
+  "speed": {
+    "survey": {
+      "n": 48,
+      "firstAvg": 1529,
+      "lastAvg": 943,
+      "first": [
+        3156,
+        791,
+        1593,
+        1323,
+        783
+      ],
+      "last": [
+        766,
+        1097,
+        1040,
+        777,
+        1035
+      ]
+    },
+    "walk": {
+      "n": 48,
+      "firstAvg": 825,
+      "lastAvg": 767,
+      "first": [
+        779,
+        1105,
+        706,
+        534,
+        1003
+      ],
+      "last": [
+        1037,
+        579,
+        589,
+        1003,
+        626
+      ]
+    },
+    "plot": {
+      "n": 32,
+      "firstAvg": 871,
+      "lastAvg": 847,
+      "first": [
+        908,
+        916,
+        831,
+        832,
+        870
+      ],
+      "last": [
+        833,
+        841,
+        845,
+        837,
+        881
+      ]
+    }
+  }
+}

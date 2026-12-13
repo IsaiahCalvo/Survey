@@ -1,0 +1,422 @@
+[
+  {
+    "bucket": "survey",
+    "t": "warning",
+    "text": "GoTrueClient@sb-127-auth-token:0 (2.118.0) 2026-12-13T22:38:25.208Z The \"lock\" option is deprecated and will be removed in v3. The client now coordinates session refreshes without a lock, so most apps can drop the option"
+  },
+  {
+    "bucket": "survey",
+    "t": "error",
+    "text": "Failed to load resource: the server responded with a status of 400 (Bad Request)"
+  },
+  {
+    "bucket": "survey",
+    "t": "warning",
+    "text": "[dev-auto-login] sign-in FAILED {\"code\":\"invalid_credentials\",\"status\":400,\"message\":\"Invalid login credentials\"}"
+  },
+  {
+    "bucket": "survey",
+    "t": "error",
+    "text": "WebSocket connection to 'ws://127.0.0.1:54421/realtime/v1/websocket?apikey=[redacted-jwt]"
+  },
+  {
+    "bucket": "survey",
+    "t": "error",
+    "text": "WebSocket connection to 'ws://127.0.0.1:54421/realtime/v1/websocket?apikey=[redacted-jwt]"
+  },
+  {
+    "bucket": "survey",
+    "t": "error",
+    "text": "WebSocket connection to 'ws://127.0.0.1:54421/realtime/v1/websocket?apikey=[redacted-jwt]"
+  },
+  {
+    "bucket": "walk",
+    "t": "error",
+    "text": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+  },
+  {
+    "bucket": "survey",
+    "t": "error",
+    "text": "Failed to load resource: the server responded with a status of 401 ()"
+  },
+  {
+    "bucket": "survey",
+    "t": "warning",
+    "text": "[Survey analytics] Collector unavailable {reason: http_error, status: 401}"
+  },
+  {
+    "bucket": "survey",
+    "t": "error",
+    "text": "Failed to load resource: the server responded with a status of 400 (Bad Request)"
+  },
+  {
+    "bucket": "survey",
+    "t": "error",
+    "text": "Failed to load resource: the server responded with a status of 400 (Bad Request)"
+  },
+  {
+    "bucket": "survey",
+    "t": "error",
+    "text": "WebSocket connection to 'ws://127.0.0.1:54421/realtime/v1/websocket?apikey=[redacted-jwt]"
+  },
+  {
+    "bucket": "walk",
+    "t": "error",
+    "text": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+  },
+  {
+    "bucket": "walk",
+    "t": "error",
+    "text": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+  },
+  {
+    "bucket": "survey",
+    "t": "error",
+    "text": "Failed to load resource: the server responded with a status of 503 (Service Unavailable)"
+  },
+  {
+    "bucket": "walk",
+    "t": "error",
+    "text": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+  },
+  {
+    "bucket": "survey",
+    "t": "error",
+    "text": "WebSocket connection to 'ws://127.0.0.1:54421/realtime/v1/websocket?apikey=[redacted-jwt]"
+  },
+  {
+    "bucket": "survey",
+    "t": "error",
+    "text": "Failed to load resource: the server responded with a status of 503 (Service Unavailable)"
+  },
+  {
+    "bucket": "walk",
+    "t": "error",
+    "text": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+  },
+  {
+    "bucket": "survey",
+    "t": "error",
+    "text": "Failed to load resource: the server responded with a status of 503 (Service Unavailable)"
+  },
+  {
+    "bucket": "walk",
+    "t": "error",
+    "text": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+  },
+  {
+    "bucket": "survey",
+    "t": "error",
+    "text": "Failed to load resource: the server responded with a status of 503 (Service Unavailable)"
+  },
+  {
+    "bucket": "walk",
+    "t": "error",
+    "text": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+  },
+  {
+    "bucket": "survey",
+    "t": "error",
+    "text": "Failed to load resource: the server responded with a status of 503 (Service Unavailable)"
+  },
+  {
+    "bucket": "walk",
+    "t": "error",
+    "text": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+  },
+  {
+    "bucket": "survey",
+    "t": "error",
+    "text": "Failed to load resource: the server responded with a status of 503 (Service Unavailable)"
+  },
+  {
+    "bucket": "walk",
+    "t": "error",
+    "text": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+  },
+  {
+    "bucket": "survey",
+    "t": "error",
+    "text": "WebSocket connection to 'ws://127.0.0.1:54421/realtime/v1/websocket?apikey=[redacted-jwt]"
+  },
+  {
+    "bucket": "survey",
+    "t": "error",
+    "text": "Failed to load resource: the server responded with a status of 503 (Service Unavailable)"
+  },
+  {
+    "bucket": "walk",
+    "t": "error",
+    "text": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+  },
+  {
+    "bucket": "survey",
+    "t": "error",
+    "text": "Failed to load resource: the server responded with a status of 503 (Service Unavailable)"
+  },
+  {
+    "bucket": "walk",
+    "t": "error",
+    "text": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+  },
+  {
+    "bucket": "survey",
+    "t": "error",
+    "text": "Failed to load resource: the server responded with a status of 503 (Service Unavailable)"
+  },
+  {
+    "bucket": "walk",
+    "t": "error",
+    "text": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+  },
+  {
+    "bucket": "survey",
+    "t": "error",
+    "text": "Failed to load resource: the server responded with a status of 503 (Service Unavailable)"
+  },
+  {
+    "bucket": "walk",
+    "t": "error",
+    "text": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+  },
+  {
+    "bucket": "survey",
+    "t": "error",
+    "text": "Failed to load resource: the server responded with a status of 503 (Service Unavailable)"
+  },
+  {
+    "bucket": "walk",
+    "t": "error",
+    "text": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+  },
+  {
+    "bucket": "survey",
+    "t": "error",
+    "text": "Failed to load resource: the server responded with a status of 503 (Service Unavailable)"
+  },
+  {
+    "bucket": "survey",
+    "t": "error",
+    "text": "Failed to load resource: the server responded with a status of 503 (Service Unavailable)"
+  },
+  {
+    "bucket": "walk",
+    "t": "error",
+    "text": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+  },
+  {
+    "bucket": "survey",
+    "t": "error",
+    "text": "WebSocket connection to 'ws://127.0.0.1:54421/realtime/v1/websocket?apikey=[redacted-jwt]"
+  },
+  {
+    "bucket": "survey",
+    "t": "error",
+    "text": "Failed to load resource: the server responded with a status of 503 (Service Unavailable)"
+  },
+  {
+    "bucket": "walk",
+    "t": "error",
+    "text": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+  },
+  {
+    "bucket": "survey",
+    "t": "error",
+    "text": "Failed to load resource: the server responded with a status of 503 (Service Unavailable)"
+  },
+  {
+    "bucket": "survey",
+    "t": "error",
+    "text": "Failed to load resource: the server responded with a status of 503 (Service Unavailable)"
+  },
+  {
+    "bucket": "survey",
+    "t": "error",
+    "text": "Failed to load resource: the server responded with a status of 503 (Service Unavailable)"
+  },
+  {
+    "bucket": "survey",
+    "t": "error",
+    "text": "Failed to load resource: the server responded with a status of 503 (Service Unavailable)"
+  },
+  {
+    "bucket": "survey",
+    "t": "error",
+    "text": "Failed to load resource: the server responded with a status of 503 (Service Unavailable)"
+  },
+  {
+    "bucket": "survey",
+    "t": "error",
+    "text": "Failed to load resource: the server responded with a status of 503 (Service Unavailable)"
+  },
+  {
+    "bucket": "survey",
+    "t": "error",
+    "text": "Failed to load resource: the server responded with a status of 503 (Service Unavailable)"
+  },
+  {
+    "bucket": "survey",
+    "t": "error",
+    "text": "Failed to load resource: the server responded with a status of 503 (Service Unavailable)"
+  },
+  {
+    "bucket": "survey",
+    "t": "error",
+    "text": "Failed to load resource: the server responded with a status of 503 (Service Unavailable)"
+  },
+  {
+    "bucket": "survey",
+    "t": "error",
+    "text": "Failed to load resource: the server responded with a status of 503 (Service Unavailable)"
+  },
+  {
+    "bucket": "survey",
+    "t": "error",
+    "text": "Failed to load resource: the server responded with a status of 503 (Service Unavailable)"
+  },
+  {
+    "bucket": "survey",
+    "t": "error",
+    "text": "Failed to load resource: the server responded with a status of 503 (Service Unavailable)"
+  },
+  {
+    "bucket": "survey",
+    "t": "error",
+    "text": "Failed to load resource: the server responded with a status of 503 (Service Unavailable)"
+  },
+  {
+    "bucket": "survey",
+    "t": "error",
+    "text": "Failed to load resource: the server responded with a status of 503 (Service Unavailable)"
+  },
+  {
+    "bucket": "survey",
+    "t": "error",
+    "text": "Failed to load resource: the server responded with a status of 503 (Service Unavailable)"
+  },
+  {
+    "bucket": "survey",
+    "t": "error",
+    "text": "Failed to load resource: the server responded with a status of 503 (Service Unavailable)"
+  },
+  {
+    "bucket": "survey",
+    "t": "error",
+    "text": "Failed to load resource: the server responded with a status of 503 (Service Unavailable)"
+  },
+  {
+    "bucket": "survey",
+    "t": "error",
+    "text": "Failed to load resource: the server responded with a status of 503 (Service Unavailable)"
+  },
+  {
+    "bucket": "survey",
+    "t": "error",
+    "text": "WebSocket connection to 'ws://127.0.0.1:54421/realtime/v1/websocket?apikey=[redacted-jwt]"
+  },
+  {
+    "bucket": "survey",
+    "t": "error",
+    "text": "WebSocket connection to 'ws://127.0.0.1:54421/realtime/v1/websocket?apikey=[redacted-jwt]"
+  },
+  {
+    "bucket": "survey",
+    "t": "error",
+    "text": "Failed to load resource: the server responded with a status of 504 (Gateway Time-out)"
+  },
+  {
+    "bucket": "survey",
+    "t": "error",
+    "text": "WebSocket connection to 'ws://127.0.0.1:54421/realtime/v1/websocket?apikey=[redacted-jwt]"
+  },
+  {
+    "bucket": "survey",
+    "t": "error",
+    "text": "WebSocket connection to 'ws://127.0.0.1:54421/realtime/v1/websocket?apikey=[redacted-jwt]"
+  },
+  {
+    "bucket": "survey",
+    "t": "error",
+    "text": "WebSocket connection to 'ws://127.0.0.1:54421/realtime/v1/websocket?apikey=[redacted-jwt]"
+  },
+  {
+    "bucket": "survey",
+    "t": "error",
+    "text": "WebSocket connection to 'ws://127.0.0.1:54421/realtime/v1/websocket?apikey=[redacted-jwt]"
+  },
+  {
+    "bucket": "survey",
+    "t": "error",
+    "text": "WebSocket connection to 'ws://127.0.0.1:54421/realtime/v1/websocket?apikey=[redacted-jwt]"
+  },
+  {
+    "bucket": "survey",
+    "t": "error",
+    "text": "WebSocket connection to 'ws://127.0.0.1:54421/realtime/v1/websocket?apikey=[redacted-jwt]"
+  },
+  {
+    "bucket": "survey",
+    "t": "error",
+    "text": "WebSocket connection to 'ws://127.0.0.1:54421/realtime/v1/websocket?apikey=[redacted-jwt]"
+  },
+  {
+    "bucket": "survey",
+    "t": "error",
+    "text": "WebSocket connection to 'ws://127.0.0.1:54421/realtime/v1/websocket?apikey=[redacted-jwt]"
+  },
+  {
+    "bucket": "survey",
+    "t": "error",
+    "text": "WebSocket connection to 'ws://127.0.0.1:54421/realtime/v1/websocket?apikey=[redacted-jwt]"
+  },
+  {
+    "bucket": "survey",
+    "t": "error",
+    "text": "WebSocket connection to 'ws://127.0.0.1:54421/realtime/v1/websocket?apikey=[redacted-jwt]"
+  },
+  {
+    "bucket": "survey",
+    "t": "error",
+    "text": "WebSocket connection to 'ws://127.0.0.1:54421/realtime/v1/websocket?apikey=[redacted-jwt]"
+  },
+  {
+    "bucket": "survey",
+    "t": "error",
+    "text": "WebSocket connection to 'ws://127.0.0.1:54421/realtime/v1/websocket?apikey=[redacted-jwt]"
+  },
+  {
+    "bucket": "survey",
+    "t": "error",
+    "text": "WebSocket connection to 'ws://127.0.0.1:54421/realtime/v1/websocket?apikey=[redacted-jwt]"
+  },
+  {
+    "bucket": "survey",
+    "t": "error",
+    "text": "WebSocket connection to 'ws://127.0.0.1:54421/realtime/v1/websocket?apikey=[redacted-jwt]"
+  },
+  {
+    "bucket": "survey",
+    "t": "error",
+    "text": "WebSocket connection to 'ws://127.0.0.1:54421/realtime/v1/websocket?apikey=[redacted-jwt]"
+  },
+  {
+    "bucket": "survey",
+    "t": "error",
+    "text": "WebSocket connection to 'ws://127.0.0.1:54421/realtime/v1/websocket?apikey=[redacted-jwt]"
+  },
+  {
+    "bucket": "survey",
+    "t": "error",
+    "text": "WebSocket connection to 'ws://127.0.0.1:54421/realtime/v1/websocket?apikey=[redacted-jwt]"
+  },
+  {
+    "bucket": "survey",
+    "t": "error",
+    "text": "WebSocket connection to 'ws://127.0.0.1:54421/realtime/v1/websocket?apikey=[redacted-jwt]"
+  },
+  {
+    "bucket": "survey",
+    "t": "error",
+    "text": "WebSocket connection to 'ws://127.0.0.1:54421/realtime/v1/websocket?apikey=[redacted-jwt]"
+  }
+]
