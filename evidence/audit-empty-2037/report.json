@@ -1,41 +1,41 @@
 {
-  "utc": "2026-12-12T18:46:04.819Z",
+  "utc": "2026-12-13T18:46:11.750Z",
   "checked": [
     "#2139 first paint: (blank)",
     "continue visible: true",
-    "time guest home: 1905ms",
-    "SLOW guest home: 1905ms > 1s",
+    "time guest home: 1922ms",
+    "SLOW guest home: 1922ms > 1s",
     "after continue: Home Survey Nightly Documents All files 0 Shared by me 0 Shared with me 0 Projects Templates Library Archive Sign in Documents 0 files Ctrl K Export list Upload File Sheet Status Project Last opened Created Last edited ↓ Size No documents y",
-    "time preview-empty: 734ms",
-    "time preview-loading: 731ms",
-    "time preview-error: 731ms",
+    "time preview-empty: 732ms",
+    "time preview-loading: 732ms",
+    "time preview-error: 730ms",
     "time upload txt: 5221ms",
     "SLOW upload txt: 5221ms > 1s",
-    "time upload png: 5211ms",
-    "SLOW upload png: 5211ms > 1s",
-    "time upload corrupt: 5216ms",
-    "SLOW upload corrupt: 5216ms > 1s",
+    "time upload png: 5220ms",
+    "SLOW upload png: 5220ms > 1s",
+    "time upload corrupt: 5212ms",
+    "SLOW upload corrupt: 5212ms > 1s",
     "time upload huge65mb: 5212ms",
     "SLOW upload huge65mb: 5212ms > 1s",
-    "time editor open: 1984ms",
-    "SLOW editor open: 1984ms > 1s"
+    "time editor open: 1957ms",
+    "SLOW editor open: 1957ms > 1s"
   ],
   "timings": [
     {
       "name": "guest home",
-      "ms": 1905
+      "ms": 1922
     },
     {
       "name": "preview-empty",
-      "ms": 734
+      "ms": 732
     },
     {
       "name": "preview-loading",
-      "ms": 731
+      "ms": 732
     },
     {
       "name": "preview-error",
-      "ms": 731
+      "ms": 730
     },
     {
       "name": "upload txt",
@@ -43,11 +43,11 @@
     },
     {
       "name": "upload png",
-      "ms": 5211
+      "ms": 5220
     },
     {
       "name": "upload corrupt",
-      "ms": 5216
+      "ms": 5212
     },
     {
       "name": "upload huge65mb",
@@ -55,7 +55,7 @@
     },
     {
       "name": "editor open",
-      "ms": 1984
+      "ms": 1957
     }
   ],
   "rows": [
