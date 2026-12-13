@@ -1,0 +1,4 @@
+[2026-12-13T12:20:31.681Z] p68b start
+[2026-12-13T12:20:34.445Z] restore complete {"comments":"P68ZIG307e keep-me comment || P68ZIG307e eddie comment","photo":"P68ZIG307e job photo","photoLink":"1","markup":"P68ZIG307e markup|keep after restore","scalePrefs":"{\"pageScale\": {\"label\": \"quarter-inch\", \"ptPerUnit\": 18}}","annotScale":"{\"label\": \"quarter-inch\", \"ptPerUnit\": 18}","issue":"P68ZIG307e issue|f","walkLink":"1","walkLayers":"{\"p68-stroke\": {\"scale\": {\"label\": \"quarter-inch\", \"ptPerUnit\": 18}, \"hidden\": false}}","pin":"P68ZIG307e pin"}
+[2026-12-13T12:22:46.697Z] purge {"status":200,"text":"{\"ok\": true, \"already\": false, \"project_id\": \"49910263-de36-4fb6-a7e4-a7694226ca43\", \"document_count\": 1, \"orphaned_paths\": [\"c7ef1966-0176-4c09-bb8d-6ee05cd581ed/f94858a4-3f30-48ed-bfc8-18f57d91367f.pdf\"]}","ms":29}
+[2026-12-13T12:22:55.013Z] p68b done

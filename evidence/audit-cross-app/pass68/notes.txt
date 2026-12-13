@@ -1,0 +1,143 @@
+[2026-12-13T12:16:56.341Z] p68 start
+[2026-12-13T12:16:56.370Z] shas {"survey":"ea0896ff0","walkthu":"e3d5943","plotMain":"2671aee1f"}
+[2026-12-13T12:16:59.962Z] sql err ERROR:  aggregate functions are not allowed in GROUP BY
+[2026-12-13T12:17:00.180Z] seed {"pId":"49910263-de36-4fb6-a7e4-a7694226ca43","docId":"f94858a4-3f30-48ed-bfc8-18f57d91367f","wId":"b6245379-3216-4a35-b4a6-4cd7d379fd7b","issueId":"41f3a1ea-0e88-4a53-91f8-c3f1f91283ed","photoId":"81d1f153-98a8-496d-91e8-2ff0468d21e9","pinId":"0aec4e6e-c738-4a44-aaa8-5927a78da196","keepCommentId":"06087eb0-3acd-4c4d-8177-b0cab393f5a5","eddieCommentId":"c8cbd1a2-5006-4e65-b562-42733838ef4d","newPdfPath":"c7ef1966-0176-4c09-bb8d-6ee05cd581ed/f94858a4-3f30-48ed-bfc8-18f57d91367f.pdf","photoPath":"49910263-de36-4fb6-a7e4-a7694226ca43/81d1f153-98a8-496d-91e8-2ff0468d21e9.png","walkAssetPath":"c7ef1966-0176-4c09-bb8d-6ee05cd581ed/b6245379-3216-4a35-b4a6-4cd7d379fd7b/source/p68/v1/P68ZIG307e-plan.pdf"} counts {"projects":"1","projectArchived":"f","docs":"1","docsLive":"1","items":"1","itemsArchived":"0","comments":"2","photos":"1","photoLinks":"1","annotations":"1","walksLink":"1","walks":"1","walkArchived":"f|f","nodes":"1","floorAssets":"1","collabs":"3","storageObjects":"","p13Eddie":"editor","sample":"E2E Sample Project","pin19":"P19 Camera pin"}
+[2026-12-13T12:17:15.648Z] open-surfaces=3954ms
+[2026-12-13T12:17:49.195Z] SECTION FAIL confirm-document-delete-is-archive locator.click: Timeout 30000ms exceeded.
+Call log:
+  - waiting for getByRole('button', { name: /^Undo$/i }).first()
+    - locator resolved to <button disabled aria-label="Undo" data-glyph-only="" class="btn chrome-control chrome-history">…</button>
+  - attempting click action
+    2 × waiting for element to be visible, enabled and stable
+      - element is not enabled
+    - retrying click action
+    - waiting 20ms
+    2 × waiting for element to be visible, enabled and stable
+      - element is not enabled
+    - retrying click action
+      - waiting 100ms
+    56 × waiting for element to be visible, enabled and stable
+       - element is not enabled
+     - retrying click action
+       - waiting 500ms
+
+    at /tmp/p68.mjs:384:19
+    at async section (/tmp/p68.mjs:67:9)
+    at async file:///tmp/p68.mjs:365:1
+[2026-12-13T12:18:20.363Z] SECTION FAIL confirm-comment-no-undo locator.click: Timeout 30000ms exceeded.
+Call log:
+  - waiting for getByText('P68ZIG307e issue').first()
+
+    at /tmp/p68.mjs:396:51
+    at async section (/tmp/p68.mjs:67:9)
+    at async file:///tmp/p68.mjs:393:1
+[2026-12-13T12:18:51.658Z] SECTION FAIL confirm-issue-archive-undo locator.click: Timeout 30000ms exceeded.
+Call log:
+  - waiting for getByText('P68ZIG307e issue').first()
+
+    at /tmp/p68.mjs:430:51
+    at async section (/tmp/p68.mjs:67:9)
+    at async file:///tmp/p68.mjs:427:1
+[2026-12-13T12:18:56.189Z] confirm-photo-5s-undo=4530ms
+[2026-12-13T12:19:04.242Z] SECTION FAIL last-owner-leave-blocked locator.click: Timeout 8000ms exceeded.
+Call log:
+  - waiting for locator('aside.side > nav.nav').getByRole('button', { name: 'Projects', exact: true })
+    - locator resolved to <button class="active">…</button>
+  - attempting click action
+    2 × waiting for element to be visible, enabled and stable
+      - element is visible, enabled and stable
+      - scrolling into view if needed
+      - done scrolling
+      - <div data-pdfjs-content="true" data-pdfjs-live-zoom="false">…</div> from <div data-viewer-tab="tab-b64a672c-9452-4b18-be6c-4939cb3a01e2">…</div> subtree intercepts pointer events
+    - retrying click action
+    - waiting 20ms
+    2 × waiting for element to be visible, enabled and stable
+      - element is visible, enabled and stable
+      - scrolling into view if needed
+      - done scrolling
+      - <div data-pdfjs-content="true" data-pdfjs-live-zoom="false">…</div> from <div data-viewer-tab="tab-b64a672c-9452-4b18-be6c-4939cb3a01e2">…</div> subtree intercepts pointer events
+    - retrying click action
+      - waiting 100ms
+    15 × waiting for element to be visible, enabled and stable
+       - element is visible, enabled and stable
+       - scrolling into view if needed
+       - done scrolling
+       - <div data-pdfjs-content="true" data-pdfjs-live-zoom="false">…</div> from <div data-viewer-tab="tab-b64a672c-9452-4b18-be6c-4939cb3a01e2">…</div> subtree intercepts pointer events
+     - retrying click action
+       - waiting 500ms
+
+    at hubNav (/tmp/p68.mjs:162:89)
+    at async file:///tmp/p68.mjs:496:3
+    at async section (/tmp/p68.mjs:67:9)
+    at async file:///tmp/p68.mjs:495:1
+[2026-12-13T12:19:05.305Z] sql err ERROR:  aggregate functions are not allowed in GROUP BY
+[2026-12-13T12:19:06.769Z] sql err ERROR:  aggregate functions are not allowed in GROUP BY
+[2026-12-13T12:19:14.997Z] SECTION FAIL restore-completeness locator.click: Timeout 8000ms exceeded.
+Call log:
+  - waiting for locator('aside.side > nav.nav').getByRole('button', { name: 'Archive', exact: true })
+    - locator resolved to <button class="">…</button>
+  - attempting click action
+    2 × waiting for element to be visible, enabled and stable
+      - element is visible, enabled and stable
+      - scrolling into view if needed
+      - done scrolling
+      - <div data-pdfjs-content="true" data-pdfjs-live-zoom="false">…</div> from <div data-viewer-tab="tab-b64a672c-9452-4b18-be6c-4939cb3a01e2">…</div> subtree intercepts pointer events
+    - retrying click action
+    - waiting 20ms
+    2 × waiting for element to be visible, enabled and stable
+      - element is visible, enabled and stable
+      - scrolling into view if needed
+      - done scrolling
+      - <div data-pdfjs-content="true" data-pdfjs-live-zoom="false">…</div> from <div data-viewer-tab="tab-b64a672c-9452-4b18-be6c-4939cb3a01e2">…</div> subtree intercepts pointer events
+    - retrying click action
+      - waiting 100ms
+    15 × waiting for element to be visible, enabled and stable
+       - element is visible, enabled and stable
+       - scrolling into view if needed
+       - done scrolling
+       - <div data-pdfjs-content="true" data-pdfjs-live-zoom="false">…</div> from <div data-viewer-tab="tab-b64a672c-9452-4b18-be6c-4939cb3a01e2">…</div> subtree intercepts pointer events
+     - retrying click action
+       - waiting 500ms
+
+    at hubNav (/tmp/p68.mjs:162:89)
+    at async file:///tmp/p68.mjs:541:3
+    at async section (/tmp/p68.mjs:67:9)
+    at async file:///tmp/p68.mjs:530:1
+[2026-12-13T12:19:25.376Z] walkthu-archive-restore-delete=10377ms
+[2026-12-13T12:19:28.753Z] pin-delete-eddie-live=3377ms
+[2026-12-13T12:19:29.997Z] sql err ERROR:  aggregate functions are not allowed in GROUP BY
+[2026-12-13T12:19:38.223Z] SECTION FAIL purge-orphans locator.click: Timeout 8000ms exceeded.
+Call log:
+  - waiting for locator('aside.side > nav.nav').getByRole('button', { name: 'Archive', exact: true })
+    - locator resolved to <button class="">…</button>
+  - attempting click action
+    2 × waiting for element to be visible, enabled and stable
+      - element is visible, enabled and stable
+      - scrolling into view if needed
+      - done scrolling
+      - <div data-pdfjs-content="true" data-pdfjs-live-zoom="false">…</div> from <div data-viewer-tab="tab-b64a672c-9452-4b18-be6c-4939cb3a01e2">…</div> subtree intercepts pointer events
+    - retrying click action
+    - waiting 20ms
+    2 × waiting for element to be visible, enabled and stable
+      - element is visible, enabled and stable
+      - scrolling into view if needed
+      - done scrolling
+      - <div data-pdfjs-content="true" data-pdfjs-live-zoom="false">…</div> from <div data-viewer-tab="tab-b64a672c-9452-4b18-be6c-4939cb3a01e2">…</div> subtree intercepts pointer events
+    - retrying click action
+      - waiting 100ms
+    15 × waiting for element to be visible, enabled and stable
+       - element is visible, enabled and stable
+       - scrolling into view if needed
+       - done scrolling
+       - <div data-pdfjs-content="true" data-pdfjs-live-zoom="false">…</div> from <div data-viewer-tab="tab-b64a672c-9452-4b18-be6c-4939cb3a01e2">…</div> subtree intercepts pointer events
+     - retrying click action
+       - waiting 500ms
+
+    at hubNav (/tmp/p68.mjs:162:89)
+    at async file:///tmp/p68.mjs:685:3
+    at async section (/tmp/p68.mjs:67:9)
+    at async file:///tmp/p68.mjs:679:1
+[2026-12-13T12:19:42.969Z] plot-sheet-delete=4746ms
+[2026-12-13T12:19:43.910Z] sql err ERROR:  duplicate key value violates unique constraint "project_collaborators_project_id_user_id_key"
+[2026-12-13T12:19:44.041Z] throwaway-last-owner=1072ms
+[2026-12-13T12:19:45.479Z] done

@@ -1,0 +1,589 @@
+{
+  "code": {
+    "survey": "ea0896ff0",
+    "walkthu": "e3d5943",
+    "plotMain": "2671aee1f"
+  },
+  "seed": {
+    "pId": "49910263-de36-4fb6-a7e4-a7694226ca43",
+    "docId": "f94858a4-3f30-48ed-bfc8-18f57d91367f",
+    "wId": "b6245379-3216-4a35-b4a6-4cd7d379fd7b",
+    "issueId": "41f3a1ea-0e88-4a53-91f8-c3f1f91283ed",
+    "photoId": "81d1f153-98a8-496d-91e8-2ff0468d21e9",
+    "pinId": "0aec4e6e-c738-4a44-aaa8-5927a78da196",
+    "keepCommentId": "06087eb0-3acd-4c4d-8177-b0cab393f5a5",
+    "eddieCommentId": "c8cbd1a2-5006-4e65-b562-42733838ef4d",
+    "newPdfPath": "c7ef1966-0176-4c09-bb8d-6ee05cd581ed/f94858a4-3f30-48ed-bfc8-18f57d91367f.pdf",
+    "photoPath": "49910263-de36-4fb6-a7e4-a7694226ca43/81d1f153-98a8-496d-91e8-2ff0468d21e9.png",
+    "walkAssetPath": "c7ef1966-0176-4c09-bb8d-6ee05cd581ed/b6245379-3216-4a35-b4a6-4cd7d379fd7b/source/p68/v1/P68ZIG307e-plan.pdf"
+  },
+  "counts": {
+    "before": {
+      "projects": "1",
+      "projectArchived": "f",
+      "docs": "1",
+      "docsLive": "1",
+      "items": "1",
+      "itemsArchived": "0",
+      "comments": "2",
+      "photos": "1",
+      "photoLinks": "1",
+      "annotations": "1",
+      "walksLink": "1",
+      "walks": "1",
+      "walkArchived": "f|f",
+      "nodes": "1",
+      "floorAssets": "1",
+      "collabs": "3",
+      "storageObjects": "",
+      "p13Eddie": "editor",
+      "sample": "E2E Sample Project",
+      "pin19": "P19 Camera pin"
+    },
+    "preArchive": {
+      "projects": "1",
+      "projectArchived": "f",
+      "docs": "1",
+      "docsLive": "1",
+      "items": "1",
+      "itemsArchived": "0",
+      "comments": "2",
+      "photos": "1",
+      "photoLinks": "1",
+      "annotations": "1",
+      "walksLink": "1",
+      "walks": "1",
+      "walkArchived": "f|f",
+      "nodes": "1",
+      "floorAssets": "1",
+      "collabs": "3",
+      "storageObjects": "",
+      "p13Eddie": "editor",
+      "sample": "E2E Sample Project",
+      "pin19": "P19 Camera pin"
+    },
+    "afterArchive": {
+      "projects": "1",
+      "projectArchived": "t",
+      "docs": "1",
+      "docsLive": "0",
+      "items": "1",
+      "itemsArchived": "0",
+      "comments": "2",
+      "photos": "1",
+      "photoLinks": "1",
+      "annotations": "1",
+      "walksLink": "1",
+      "walks": "1",
+      "walkArchived": "f|f",
+      "nodes": "1",
+      "floorAssets": "1",
+      "collabs": "3",
+      "storageObjects": "",
+      "p13Eddie": "editor",
+      "sample": "E2E Sample Project",
+      "pin19": "P19 Camera pin"
+    },
+    "prePurge": {
+      "projects": "1",
+      "projectArchived": "t",
+      "docs": "1",
+      "docsLive": "0",
+      "items": "1",
+      "itemsArchived": "0",
+      "comments": "2",
+      "photos": "1",
+      "photoLinks": "1",
+      "annotations": "1",
+      "walksLink": "1",
+      "walks": "1",
+      "walkArchived": "f|f",
+      "nodes": "1",
+      "floorAssets": "1",
+      "collabs": "3",
+      "storageObjects": "",
+      "p13Eddie": "editor",
+      "sample": "E2E Sample Project",
+      "pin19": "P19 Camera pin"
+    }
+  },
+  "confirm": {
+    "doc": {
+      "menu": false,
+      "dialogs": {
+        "n": 0,
+        "texts": []
+      },
+      "toast": " |  |  | ",
+      "undo": true,
+      "sql": "f",
+      "storage": 200
+    },
+    "photosTab": true,
+    "photo": {
+      "dialogs": {
+        "n": 0,
+        "texts": []
+      },
+      "toast": " |  |  | ",
+      "undo": true,
+      "sqlImmediate": "1",
+      "storageImmediate": 200
+    },
+    "photoAfterUndo": {
+      "sql": "1",
+      "storage": 200
+    }
+  },
+  "restore": {
+    "archiveRpc": {
+      "status": 200,
+      "text": "{\"ok\": true, \"already\": false, \"expires_at\": \"2027-01-12T12:19:05.503147+00:00\", \"project_id\": \"49910263-de36-4fb6-a7e4-a7694226ca43\", \"archived_at\": \"2026-12-13T12:19:05.503147+00:00\", \"document_count\": 1, \"archive_group_id\": \"2bfe07a5-9fdc-4c1e-8387-0eb5a41707c7\"}",
+      "ms": 43
+    },
+    "storageAfterArchive": {
+      "pdf": 200,
+      "photo": 200,
+      "walk": 200
+    }
+  },
+  "collab": {
+    "eddieIssueBody": "Home Survey Documents Projects Templates Archive EE Eddie Editor Synced · Free Projects 3 projects Ctrl K New project P68ZIG307e proj O E V 3 P13 Audit 240566 O V E 3 E2E Sample Project O E V 3 New / Import Send to Plot Send to Walkthru Manage team Files Issues Tasks Activity Photos New issue Created by me Assigned to me Due soon Overdue Unstarted 0 Started 1 Done 0 Any assignee ID Summary Status Assignee Links Due ISS-1 P68ZIG307e issue Open Unassigned — — ISS-1 Status Open Assignee Unassigned",
+    "eddiePinLiveMs": null,
+    "eddieWalkAfterPinDelete": "Home Walkthru Documents 0 Projects Templates 0 Archive EE e2e-editor Synced · Free Documents No documents yet Search documents New / Import Drop a floor plan here to start A PDF, JPG, PNG or HEIC. Then walk it on your phone and drop a node on each thing you find. New docum"
+  },
+  "lastOwner": {},
+  "walk": {
+    "homeMenu": [
+      "Open",
+      "Rename…",
+      "Duplicate",
+      "Share…",
+      "Send to Survey",
+      "Send to Plot",
+      "Archive",
+      "Delete…"
+    ],
+    "archiveInMenu": true,
+    "afterArchive": {
+      "dialogs": {
+        "n": 0,
+        "texts": []
+      },
+      "toast": "",
+      "sql": "t|f",
+      "storage": 200
+    },
+    "eddieAfterWalkArchive": "Home Walkthru Documents 0 Projects Templates 0 Archive EE e2e-editor Synced · Free Documents No documents yet Search documents New / Import Drop a floor plan here to start A PDF, JPG, PNG or HEIC. Then walk it on your phone and drop a node on each thing you find. New document Set up a templat",
+    "archivePanel": "Home Walkthru Documents 1 Projects Templates 0 Archive EO e2e-owner Synced · Free Archive 2 documents Search archive P68ZIG307e walk Restore Delete permanently Untitled walkthrough Restore Delete permanently",
+    "restoreVisible": true,
+    "afterRestore": "f|P68ZIG307e walk",
+    "layersAfterRestore": "{\"p68-stroke\": {\"scale\": {\"label\": \"quarter-inch\", \"ptPerUnit\": 18}, \"hidden\": false}}",
+    "pinAfterRestore": "P68ZIG307e pin",
+    "deleteInMenu": false,
+    "afterDeleteUi": {
+      "sql": "f|f|1",
+      "exists": "1",
+      "nodes": "1",
+      "assets": "1",
+      "storage": 200,
+      "storageSql": "1"
+    },
+    "pinBeforeDelete": "1",
+    "pinDeleteRpc": {
+      "status": 404,
+      "text": "{\"code\":\"PGRST205\",\"details\":null,\"hint\":null,\"message\":\"Could not find the table 'public.nodes' in the schema cache\"}",
+      "ms": 5
+    },
+    "pinAfterDelete": "1"
+  },
+  "purge": {},
+  "plot": {
+    "signInVisible": false,
+    "afterOpen": "Plot File P68ZIG307ePlot No Sheets yet Saved Issue Floor plan 100% STENCIL Search Blocks CAMERAS IP C C DOORS CR CR · Doors D D · Doors DC DC · Doors MOTIONS MD MD BUTTONS PB PB ACP IP ACP ACP INTERCOMS IP IC IC SWITCHES IP Switch SW WAPS IP WAP WAP FURNITURE Chair FN Table FN So",
+    "tabs": [
+      "B1"
+    ],
+    "tabMenu": "SHEET B1\n\nDuplicate…\nFloor in the building\n\nThe Sheet's title is in the title block. Double-click it on the paper.",
+    "tabMenuHasDelete": false,
+    "fileMenu": "",
+    "fileHasDeleteSheet": false,
+    "noDeleteSheetAction": true,
+    "deviceTrash": false,
+    "jobsDir": [
+      "P12Pass12Job",
+      "P68ZIG307eJob"
+    ]
+  },
+  "throwaway": {
+    "ownerSignup": {
+      "status": 200,
+      "text": "{\"access_token\":\"[redacted-jwt]"
+    },
+    "editorSignup": {
+      "status": 200,
+      "text": "{\"access_token\":\"[redacted-jwt]"
+    },
+    "idsPresent": {
+      "owner": true,
+      "editor": true
+    },
+    "projectId": "b2252359-7f88-4e52-b870-2c45fa29abea",
+    "promoteEditorToOwner": {
+      "status": 200,
+      "text": "[{\"id\":\"8f9f601d-2c95-4fbb-97ad-b24c1e14f221\",\"project_id\":\"b2252359-7f88-4e52-b870-2c45fa29abea\",\"user_id\":\"c1d61ccb-a2ee-4630-a457-ed6b11b2d78f\",\"invited_by\":\"6263cb45-9f08-46b8-b51d-1abc1e614f3e\",\"role\":\"owner\",\"email\":null,\"status\":\"active\",\"created_at\":\"2026-12-13T12:19:43.835679+00:00\",\"updated_at\":\"2026-12-13T12:19:43.946831+00:00\",\"access_source\":\"invite\"}]",
+      "ms": 41
+    },
+    "removeLastOwner": {
+      "status": 200,
+      "text": "[{\"id\":\"5e4f5cd3-2725-4f3c-8740-afafaa8c356d\",\"project_id\":\"b2252359-7f88-4e52-b870-2c45fa29abea\",\"user_id\":\"6263cb45-9f08-46b8-b51d-1abc1e614f3e\",\"invited_by\":null,\"role\":\"owner\",\"email\":null,\"status\":\"active\",\"created_at\":\"2026-12-13T12:19:43.688316+00:00\",\"updated_at\":\"2026-12-13T12:19:43.688316+00:00\",\"access_source\":\"invite\"}]",
+      "ms": 4
+    },
+    "rolesAfter": "e2e-p68-editor@example.test:owner",
+    "eddieCannotArchive": {
+      "status": 200,
+      "text": "{\"ok\": false, \"reason\": \"not_owner\"}",
+      "ms": 14
+    },
+    "ownerArchive": {
+      "status": 200,
+      "text": "{\"ok\": true, \"already\": false, \"expires_at\": \"2027-01-12T12:19:44.027718+00:00\", \"project_id\": \"b2252359-7f88-4e52-b870-2c45fa29abea\", \"archived_at\": \"2026-12-13T12:19:44.027718+00:00\", \"document_count\": 0, \"archive_group_id\": \"71f063cb-076f-48ed-b8b0-2190ddf976e9\"}",
+      "ms": 5
+    },
+    "purge": {
+      "status": 200,
+      "text": "{\"ok\": true, \"already\": false, \"project_id\": \"b2252359-7f88-4e52-b870-2c45fa29abea\", \"document_count\": 0, \"orphaned_paths\": []}",
+      "ms": 9
+    }
+  },
+  "sql": {
+    "protected": {
+      "olive": "e2e-owner@example.com|c7ef1966-0176-4c09-bb8d-6ee05cd581ed",
+      "eddie": "e2e-editor@example.com|f2caad08-b3bf-421c-a1b6-a659d03390d1",
+      "vera": "e2e-viewer@example.com|75797577-218c-443c-84bb-757ca95a6316",
+      "sample": "e2e00000-0000-4000-8000-000000000001|E2E Sample Project",
+      "eddieP13": "editor",
+      "pin19": "P19 Camera pin",
+      "jobs": [
+        "P12Pass12Job",
+        "P68ZIG307eJob"
+      ]
+    }
+  },
+  "storage": {
+    "beforeHeads": {
+      "pdf": 200,
+      "photo": 200,
+      "walk": 200
+    }
+  },
+  "failed": [
+    {
+      "name": "confirm-document-delete-is-archive",
+      "error": "TimeoutError: locator.click: Timeout 30000ms exceeded.\nCall log:\n  - waiting for getByRole('button', { name: /^Undo$/i }).first()\n    - locator resolved to <button disabled aria-label=\"Undo\" data-glyph-only=\"\" class=\"btn chrome-control chrome-history\">…</button>\n  - attempting click action\n    2 × waiting for element to be visible, enabled and stable\n      - element is not enabled\n    - retrying click action\n    - waiting 20ms\n    2 × waiting for element to be visible, enabled and stable\n      - element is not enabled\n    - retrying click action\n      - waiting 100ms\n    56 × waiting for element to be visible, enabled and stable\n       - element is not enabled\n     - retrying click action\n       - waiting 500ms\n"
+    },
+    {
+      "name": "confirm-comment-no-undo",
+      "error": "TimeoutError: locator.click: Timeout 30000ms exceeded.\nCall log:\n  - waiting for getByText('P68ZIG307e issue').first()\n"
+    },
+    {
+      "name": "confirm-issue-archive-undo",
+      "error": "TimeoutError: locator.click: Timeout 30000ms exceeded.\nCall log:\n  - waiting for getByText('P68ZIG307e issue').first()\n"
+    },
+    {
+      "name": "last-owner-leave-blocked",
+      "error": "TimeoutError: locator.click: Timeout 8000ms exceeded.\nCall log:\n  - waiting for locator('aside.side > nav.nav').getByRole('button', { name: 'Projects', exact: true })\n    - locator resolved to <button class=\"active\">…</button>\n  - attempting click action\n    2 × waiting for element to be visible, enabled and stable\n      - element is visible, enabled and stable\n      - scrolling into view if needed\n      - done scrolling\n      - <div data-pdfjs-content=\"true\" data-pdfjs-live-zoom=\"false\">…</div> from <div data-viewer-tab=\"tab-b64a672c-9452-4b18-be6c-4939cb3a01e2\">…</div> subtree intercepts pointer events\n    - retrying click action\n    - waiting 20ms\n    2 × waiting for element to be visible, enabled and stable\n      - element is visible, enabled and stable\n      - scrolling into view if needed\n      - done scrolling\n      - <div data-pdfjs-content=\"true\" data-pdfjs-live-zoom=\"false\">…</"
+    },
+    {
+      "name": "restore-completeness",
+      "error": "TimeoutError: locator.click: Timeout 8000ms exceeded.\nCall log:\n  - waiting for locator('aside.side > nav.nav').getByRole('button', { name: 'Archive', exact: true })\n    - locator resolved to <button class=\"\">…</button>\n  - attempting click action\n    2 × waiting for element to be visible, enabled and stable\n      - element is visible, enabled and stable\n      - scrolling into view if needed\n      - done scrolling\n      - <div data-pdfjs-content=\"true\" data-pdfjs-live-zoom=\"false\">…</div> from <div data-viewer-tab=\"tab-b64a672c-9452-4b18-be6c-4939cb3a01e2\">…</div> subtree intercepts pointer events\n    - retrying click action\n    - waiting 20ms\n    2 × waiting for element to be visible, enabled and stable\n      - element is visible, enabled and stable\n      - scrolling into view if needed\n      - done scrolling\n      - <div data-pdfjs-content=\"true\" data-pdfjs-live-zoom=\"false\">…</div> fr"
+    },
+    {
+      "name": "purge-orphans",
+      "error": "TimeoutError: locator.click: Timeout 8000ms exceeded.\nCall log:\n  - waiting for locator('aside.side > nav.nav').getByRole('button', { name: 'Archive', exact: true })\n    - locator resolved to <button class=\"\">…</button>\n  - attempting click action\n    2 × waiting for element to be visible, enabled and stable\n      - element is visible, enabled and stable\n      - scrolling into view if needed\n      - done scrolling\n      - <div data-pdfjs-content=\"true\" data-pdfjs-live-zoom=\"false\">…</div> from <div data-viewer-tab=\"tab-b64a672c-9452-4b18-be6c-4939cb3a01e2\">…</div> subtree intercepts pointer events\n    - retrying click action\n    - waiting 20ms\n    2 × waiting for element to be visible, enabled and stable\n      - element is visible, enabled and stable\n      - scrolling into view if needed\n      - done scrolling\n      - <div data-pdfjs-content=\"true\" data-pdfjs-live-zoom=\"false\">…</div> fr"
+    }
+  ],
+  "b": {
+    "storageBefore": "documents 1 | project-photos 1 | walkthrough-assets 1",
+    "headsBefore": {
+      "pdf": 200,
+      "photo": 200,
+      "walk": 200
+    },
+    "preRestore": {
+      "projectArchived": "t",
+      "projects": "1",
+      "docs": "1|0",
+      "items": "1|1",
+      "comments": "2",
+      "photos": "1",
+      "annotations": "1",
+      "walksLink": "1",
+      "walks": "1|f|f",
+      "nodes": "1",
+      "floorAssets": "1",
+      "storage": "documents 1 | project-photos 1 | walkthrough-assets 1",
+      "p13Eddie": "editor",
+      "sample": "E2E Sample Project",
+      "pin19": "P19 Camera pin"
+    },
+    "restoreRpc": {
+      "status": 200,
+      "text": "{\"ok\": true, \"already\": false, \"project_id\": \"49910263-de36-4fb6-a7e4-a7694226ca43\", \"document_count\": 1}",
+      "ms": 37
+    },
+    "restoreMs": 37,
+    "afterRestore": {
+      "projectArchived": "f",
+      "projects": "1",
+      "docs": "1|1",
+      "items": "1|1",
+      "comments": "2",
+      "photos": "1",
+      "annotations": "1",
+      "walksLink": "1",
+      "walks": "1|f|f",
+      "nodes": "1",
+      "floorAssets": "1",
+      "storage": "documents 1 | project-photos 1 | walkthrough-assets 1",
+      "p13Eddie": "editor",
+      "sample": "E2E Sample Project",
+      "pin19": "P19 Camera pin"
+    },
+    "complete": {
+      "comments": "P68ZIG307e keep-me comment || P68ZIG307e eddie comment",
+      "photo": "P68ZIG307e job photo",
+      "photoLink": "1",
+      "markup": "P68ZIG307e markup|keep after restore",
+      "scalePrefs": "{\"pageScale\": {\"label\": \"quarter-inch\", \"ptPerUnit\": 18}}",
+      "annotScale": "{\"label\": \"quarter-inch\", \"ptPerUnit\": 18}",
+      "issue": "P68ZIG307e issue|f",
+      "walkLink": "1",
+      "walkLayers": "{\"p68-stroke\": {\"scale\": {\"label\": \"quarter-inch\", \"ptPerUnit\": 18}, \"hidden\": false}}",
+      "pin": "P68ZIG307e pin"
+    },
+    "headsAfterRestore": {
+      "pdf": 200,
+      "photo": 200,
+      "walk": 200
+    },
+    "docMenu": [],
+    "docDelete": {
+      "opened": false,
+      "dialogs": {
+        "n": 0,
+        "texts": []
+      },
+      "toast": " |  |  | ",
+      "undoToast": "",
+      "sql": "f",
+      "storage": 200
+    },
+    "docAfterUndo": "f",
+    "commentButtons": 1,
+    "comment": {
+      "before": "2",
+      "after": "1",
+      "leftover": "P68ZIG307e eddie comment",
+      "dialogs": {
+        "n": 0,
+        "texts": []
+      },
+      "toast": " |  | ",
+      "undo": false
+    },
+    "eddieCommentLiveMs": 3,
+    "eddieCommentLive": "Home Survey Documents Projects Templates Archive EE Eddie Editor Synced · Free Projects 3 projects Ctrl K New project P68ZIG307e proj O E V 3 P13 Audit 240566 O V E 3 E2E Sample Project O E V 3 New / Import Send to Plot Send to Walkthru Manage team Files Issues Tasks Activity Photos New issue Created by me Assigned to me Due soon Overdue Unstarted 0 Started",
+    "eddieCommentReload": "Home Survey Documents Projects Templates Archive EE Eddie Editor Synced · Free Projects 3 projects Ctrl K New project P68ZIG307e proj O E V 3 P13 Audit 240566 O V E 3 E2E Sample Project O E V 3 New / Import Send to Plot Send to Walkthru Manage team Files Issues Tasks Activity Photos New issue Created by me Assigned to me Due soon Overdue Unstarted 0 Started",
+    "issueArchive": {
+      "opened": true,
+      "dialogs": {
+        "n": 0,
+        "texts": []
+      },
+      "toast": " |  |  | Issue archived\nUndo",
+      "sql": "t"
+    },
+    "eddieIssueLiveMs": null,
+    "eddieIssueLive": "Home Survey Documents Projects Templates Archive EE Eddie Editor Synced · Free Projects 3 projects Ctrl K New project P68ZIG307e proj O E V 3 P13 Audit 240566 O V E 3 E2E Sample Project O E V 3 New / Import Send to Plot Send to Walkthru Manage team Files Issues Tasks Activity Photos New issue Creat",
+    "issueAfterUndo": "f",
+    "oliveProjectMenu": [],
+    "leaveVisible": false,
+    "leaveDisabled": null,
+    "leaveText": "",
+    "eddieProjectMenu": [],
+    "eddieArchiveRpc": {
+      "status": 200,
+      "text": "{\"ok\": false, \"reason\": \"not_owner\"}",
+      "ms": 40
+    },
+    "veraArchiveRpc": {
+      "status": 200,
+      "text": "{\"ok\": false, \"reason\": \"not_owner\"}",
+      "ms": 28
+    },
+    "teamDialog": {
+      "n": 1,
+      "texts": [
+        "Manage team P68ZIG307e proj Invite Select Users Role Added OO Olive Owner · creator e2e-owner@example.com Owner Dec 13, 2026 EE Eddie Editor e2e-editor@example.com Editor Dec 13, 2026 VV Vera Viewer e2e-viewer@example.com Viewer Dec 13, 2026 3 members Done"
+      ]
+    },
+    "archiveRpc": {
+      "status": 200,
+      "text": "{\"ok\": true, \"already\": false, \"expires_at\": \"2027-01-12T12:22:38.962687+00:00\", \"project_id\": \"49910263-de36-4fb6-a7e4-a7694226ca43\", \"archived_at\": \"2026-12-13T12:22:38.962687+00:00\", \"document_count\": 1, \"archive_group_id\": \"7b0ac73a-f6fc-4fc1-a823-aff0b86b666d\"}",
+      "ms": 24
+    },
+    "archiveBody": "Home P68ZIG307e sheet.pdf Survey Documents Projects Templates Archive OO Olive Owner Synced · Pro Archive 1 item All types Ctrl K Name Type Archived ↓ Days remaining P68ZIG307e proj T T 2 1 document Project Dec 13, 2026 30 days",
+    "foreverVisible": true,
+    "foreverConfirm": {
+      "n": 1,
+      "texts": [
+        "Delete forever? This cannot be undone. The selected items and everything they contain will be permanently deleted. Cancel Delete forever"
+      ]
+    },
+    "prePurge": {
+      "projectArchived": "t",
+      "projects": "1",
+      "docs": "1|0",
+      "items": "1|1",
+      "comments": "1",
+      "photos": "1",
+      "annotations": "1",
+      "walksLink": "1",
+      "walks": "1|f|f",
+      "nodes": "1",
+      "floorAssets": "1",
+      "storage": "documents 1 | project-photos 1 | walkthrough-assets 1",
+      "p13Eddie": "editor",
+      "sample": "E2E Sample Project",
+      "pin19": "P19 Camera pin"
+    },
+    "purgeRpc": {
+      "status": 200,
+      "text": "{\"ok\": true, \"already\": false, \"project_id\": \"49910263-de36-4fb6-a7e4-a7694226ca43\", \"document_count\": 1, \"orphaned_paths\": [\"c7ef1966-0176-4c09-bb8d-6ee05cd581ed/f94858a4-3f30-48ed-bfc8-18f57d91367f.pdf\"]}",
+      "ms": 29
+    },
+    "afterPurge": {
+      "projectArchived": "",
+      "projects": "0",
+      "docs": "0|",
+      "items": "0|",
+      "comments": "0",
+      "photos": "0",
+      "annotations": "0",
+      "walksLink": "0",
+      "walks": "1|f|f",
+      "nodes": "1",
+      "floorAssets": "1",
+      "storage": "documents 1 | project-photos 1 | walkthrough-assets 1",
+      "p13Eddie": "editor",
+      "sample": "E2E Sample Project",
+      "pin19": "P19 Camera pin"
+    },
+    "purgeHeads": {
+      "pdf": 200,
+      "photo": 400,
+      "walk": 200
+    },
+    "purgeObjects": "documents c7ef1966-0176-4c09-bb8d-6ee05cd581ed/f94858a4-3f30-48ed-bfc8-18f57d91367f.pdf | project-photos 49910263-de36-4fb6-a7e4-a7694226ca43/81d1f153-98a8-496d-91e8-2ff0468d21e9.png | walkthrough-assets c7ef1966-0176-4c09-bb8d-6ee05cd581ed/b6245379-3216-4a35-b4a6-4cd7d379fd7b/source/p68/v1/P68ZIG307e-plan.pdf",
+    "walkAfterPurge": "P68ZIG307e walk|f|f",
+    "nodesAfterPurge": "1",
+    "eddieAfterPurge": "",
+    "walkArchivePanel": "Home Walkthru Documents 2 Projects Templates 0 Archive EO e2e-owner Synced · Free Archive 1 document Search archive Untitled walkthrough Restore Delete permanently",
+    "walkPermDeleteVisible": false,
+    "walkAfterPerm": {
+      "exists": "1",
+      "deleted": "f",
+      "nodes": "1",
+      "assets": "1",
+      "storageHead": 200,
+      "storageSql": "1",
+      "untitledStill": "2",
+      "p13Walks": "2"
+    },
+    "pinDelete": {
+      "status": 404,
+      "text": "{\"code\":\"PGRST205\",\"details\":null,\"hint\":null,\"message\":\"Could not find the table 'public.nodes' in the schema cache\"}",
+      "ms": 3
+    },
+    "pinAfter": "1",
+    "plotFile": "",
+    "plotFileHasDeleteSheet": false,
+    "plotTabs": [
+      "B1"
+    ],
+    "plotTabMenu": "SHEET B1\n\nDuplicate…\nFloor in the building\n\nThe Sheet's title is in the title block. Double-click it on the paper.",
+    "plotTrash": false,
+    "jobs": [
+      "P12Pass12Job",
+      "P68ZIG307eJob"
+    ],
+    "protected": {
+      "olive": "e2e-owner@example.com",
+      "eddieP13": "editor",
+      "sample": "E2E Sample Project",
+      "pin19": "P19 Camera pin",
+      "p68proj": "0",
+      "p68walk": "1"
+    }
+  },
+  "c": {
+    "sqlGhost": {
+      "projects": "",
+      "docs": "0",
+      "walks": "b6245379-3216-4a35-b4a6-4cd7d379fd7b|P68ZIG307e walk|f|f",
+      "objects": "documents c7ef1966-0176-4c09-bb8d-6ee05cd581ed/f94858a4-3f30-48ed-bfc8-18f57d91367f.pdf | project-photos 49910263-de36-4fb6-a7e4-a7694226ca43/81d1f153-98a8-496d-91e8-2ff0468d21e9.png | walkthrough-assets c7ef1966-0176-4c09-bb8d-6ee05cd581ed/b6245379-3216-4a35-b4a6-4cd7d379fd7b/source/p68/v1/P68ZIG307e-plan.pdf"
+    },
+    "heads": {
+      "pdf": 200,
+      "photo": 400,
+      "walk": 200
+    },
+    "pinDelete": {
+      "status": 200,
+      "text": "[{\"id\":\"0aec4e6e-c738-4a44-aaa8-5927a78da196\",\"owner_id\":\"c7ef1966-0176-4c09-bb8d-6ee05cd581ed\",\"walkthrough_id\":\"b6245379-3216-4a35-b4a6-4cd7d379fd7b\",\"floor_id\":\"41f136fa-a7b1-40a2-96b4-be4b40388d88\",\"node_type_id\":\"85a2e83d-7e91-419e-a442-e2ac311392c5\",\"client_id\":\"p68-pin\",\"version\":1,\"title\":\"P68ZIG307e pin\",\"x\":0.4200,\"y\":0.3700,\"created_at\":\"2026-12-13T12:16:58.033239+00:00\",\"updated_at\":\"2026-12-13T12:16:58.033239+00:00\",\"deleted_at\":null,\"page_index\":0,\"x_pct\":0.35700,\"y_pct\":0.56260,\"c"
+    },
+    "pinAfter": "0",
+    "oliveProjectsFresh": "Home Survey Documents Projects Templates Archive OO Olive Owner Synced · Pro Projects 3 projects Ctrl K New project P20 Audit Revoke 307e O 1 P13 Audit 240566 O V E 3 E2E Sample Project O E V 3 New / Import Send to Plot Send to Walkthru Manage team Files Issues Tasks Activity Photos Files 0 Name Last edited by Edited No files in this project yet. From your ",
+    "oliveStillListsP68": false,
+    "eddieProjectsFresh": "Home Survey Documents Projects Templates Archive EE Eddie Editor Synced · Free Projects 2 projects Ctrl K New project P13 Audit 240566 O V E 3 E2E Sample Project O E V 3 New / Import Send to Plot Send to Walkthru Manage team Open all Files Issues Tasks Activity Photos Files 2 Name Last edited by Ed",
+    "eddieStillListsP68": false,
+    "walkHome": "Home Walkthru Documents 2 Projects Templates 0 Archive EO e2e-owner Synced · Free Documents 2 documents Search documents Select New / Import File Project Last edited ↓ Size P68ZIG307e walk 12:19 PM Dec 13, 2026 Untitled walkthrough P13 Audit 240566 6:09 AM Dec 10, 2026 Preview P68ZIG307e walk Last edited Dec 13, 2026 Created Dec 13, 2026 Open Double-c",
+    "walkListed": true,
+    "walkMenu": [
+      "Open",
+      "Rename…",
+      "Duplicate",
+      "Share…",
+      "Send to Survey",
+      "Send to Plot",
+      "Archive",
+      "Delete…"
+    ],
+    "walkDeleteConfirm": {
+      "n": 0,
+      "texts": []
+    },
+    "walkAfterDelete": {
+      "exists": "1",
+      "deleted": "f",
+      "nodes": "0",
+      "assets": "1",
+      "storageHead": 200,
+      "storageSql": "1",
+      "untitled": "2"
+    },
+    "plotFile": "Plot File P68ZIG307EPLOT Rename this Project Rename Save now Ctrl+S Add a Sheet New Project… Open another PLT… Every action is written to the .plt as you work. P68ZIG307ePlot B B1 Saved Issue Floor plan 25% STENCIL Search Blocks CAMERAS IP C C DOORS CR CR · Doors D D · Doors DC DC · Doors MOTIONS MD MD BUTTONS PB PB ACP IP ACP ACP INTERCOMS IP IC IC SWITCHES IP Switch SW WAPS IP WAP WAP FURNITURE Chair FN Table FN Sofa FN UNPLACED (0) Drop a floor-plan PDF or image here, or use Place ▸ Unde",
+    "plotFileHasDelete": false,
+    "plotTab": "SHEET B1\n\nDuplicate…\nFloor in the building\n\nThe Sheet's title is in the title block. Double-click it on the paper.",
+    "protected": {
+      "eddieP13": "editor",
+      "sample": "E2E Sample Project",
+      "pin19": "P19 Camera pin",
+      "jobs": [
+        "P12Pass12Job",
+        "P68ZIG307eJob"
+      ]
+    }
+  }
+}
