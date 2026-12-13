@@ -1,0 +1,92 @@
+{
+  "folder": "/home/ubuntu/Plot-jobs/P106ZIG307eJob",
+  "path": "/home/ubuntu/Plot-jobs/P106ZIG307eJob/P106ZIG307e job.plt",
+  "sheets": [
+    {
+      "id": "B1",
+      "name": "Sheet 1"
+    },
+    {
+      "id": "B2",
+      "name": "Sheet 2"
+    },
+    {
+      "id": "B3",
+      "name": "Sheet 10"
+    },
+    {
+      "id": "B4",
+      "name": "Sheet 100"
+    },
+    {
+      "id": "B5",
+      "name": "A-1.2"
+    },
+    {
+      "id": "B6",
+      "name": "A-1.10"
+    }
+  ],
+  "devices": [
+    {
+      "name": "C-1-01",
+      "sequence": 1,
+      "seriesId": "series-c"
+    },
+    {
+      "name": "C-1-2",
+      "sequence": 2,
+      "seriesId": "series-c"
+    },
+    {
+      "name": "C-1-03",
+      "sequence": 3,
+      "seriesId": "series-c"
+    },
+    {
+      "name": "C-1-04",
+      "sequence": 4,
+      "seriesId": "series-c"
+    },
+    {
+      "name": "C-1-05",
+      "sequence": 5,
+      "seriesId": "series-c"
+    },
+    {
+      "name": "C-1-06",
+      "sequence": 6,
+      "seriesId": "series-c"
+    },
+    {
+      "name": "C-1-07",
+      "sequence": 7,
+      "seriesId": "series-c"
+    },
+    {
+      "name": "C-1-08",
+      "sequence": 8,
+      "seriesId": "series-c"
+    },
+    {
+      "name": "C-1-09",
+      "sequence": 9,
+      "seriesId": "series-c"
+    },
+    {
+      "name": "C-1-10",
+      "sequence": 10,
+      "seriesId": "series-c"
+    },
+    {
+      "name": "C-1-11",
+      "sequence": 11,
+      "seriesId": "series-c"
+    },
+    {
+      "name": "C-1-12",
+      "sequence": 12,
+      "seriesId": "series-c"
+    }
+  ]
+}

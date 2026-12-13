@@ -1,0 +1,23 @@
+{
+  "01-survey-docs-default": "Survey Documents default Last edited ↓. Sheet 1, Sheet 2, Sheet 100, Sheet 10 (100 is one second newer than 10). Every row shows 8:00 PM.",
+  "02-survey-docs-file-asc": "Survey Documents File ↑. Natural: Sheet 1, Sheet 2, Sheet 10, Sheet 100. A-1.2 before A-1.10. Café then cafe.",
+  "03-survey-docs-file-desc": "Survey Documents File ↓. Natural reverse: twins, Sheet 100, Sheet 10, Sheet 2, Sheet 1. A-1.10 before A-1.2.",
+  "04-survey-docs-edited-asc": "Survey Documents still Last edited ↓ after the Last edited click (Sheet 100 before Sheet 10). All times read 8:00 PM.",
+  "06-survey-docs-reload-file-asc": "Survey Documents File ↑ after reload. Same order as before: leading, emoji, 001 zero, A-1.2, A-1.10, then Sheet 1/2/10/100, twins.",
+  "07-survey-docs-renamed-200": "Survey Documents File ↑ after renaming Sheet 2 to Sheet 200. Sheet 1, Sheet 10, Sheet 100, Sheet 200.",
+  "08-survey-projects-default": "Survey Projects sidebar, newest first: P106ZIG307e job, then P106 Sheet 1/2/10/100. No File/Name sort control. Files pane shows Sheet 200, 1, 100, 10.",
+  "09-survey-project-files": "Survey project Files tab: Sheet 200, Sheet 1, Sheet 100, Sheet 10 — not File-natural and not the Documents File ↑ order.",
+  "10-survey-issues-default": "Survey Issues default ID ↓ (ISS-15 twin Closed through ISS-3 Sheet 1).",
+  "11-survey-issues-summary-asc": "Survey Issues Summary ↑ is lexical: A-1.10 before A-1.2; Sheet 1, Sheet 10, Sheet 100, then Sheet 2.",
+  "12-survey-issues-status": "Survey Issues Status ↓: Rejected, Approved, Closed, In Review, Pending, then Open.",
+  "13-survey-issues-new-top": "Survey Issues: ZZ new last went into Search, not a new row. Empty state No issues match these filters.",
+  "14-survey-photos": "Survey Photos tab: 10 of 10 in Today. Tiles are unlabeled, so caption order is not visible.",
+  "15-survey-walks-tab": "Same Photos tab after the Walkthru click — the walk list did not open.",
+  "16-walk-home-default": "Walkthu Home default Last edited ↓. P106ZIG307e stops, Sheet 1, Sheet 2, Sheet 100, Sheet 10. Header says Last edited ↓.",
+  "17-walk-file-asc": "Walkthu Home File ↓ (natural reverse): twins, Sheet 100, Sheet 10, Sheet 2, Sheet 1, then A-1.10 before A-1.2.",
+  "18-walk-file-desc": "Walkthu Home File ↑ (natural): leading, emoji, 001 zero, A-1.2, A-1.10, Sheet 1, Sheet 2, Sheet 10, Sheet 100, twins.",
+  "19-walk-reload-file-asc": "Walkthu Home File ↓ after reload. Same order as the File ↓ shot: twins, Sheet 100/10/2/1.",
+  "20-walk-stops": "Walkthu P106ZIG307e stops open on the fixture PDF. Node titles are not in this crop of the plan.",
+  "21-plot-sheet-tabs": "Plot tabs B1–B6 in create order: Sheet 1, Sheet 2, Sheet 10, Sheet 100, A-1.2, A-1.10. Cameras on B1 include C-1-01 through C-1-12.",
+  "22-plot-camera-schedule": "Plot B1 after Schedules → Camera Schedule. Layers stayed selected; the schedule dock did not open. On-sheet tags read C-1-01, C-1-2, C-1-03 … C-1-10 in sequence."
+}

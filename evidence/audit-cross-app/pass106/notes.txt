@@ -1,0 +1,24 @@
+[2026-12-13T21:04:55.510Z] p106 start jwt=3600
+[2026-12-13T21:04:55.889Z]               0 |                 0 |             0 | editor | E2E Sample Project |  | (1 row)
+[2026-12-13T21:04:56.141Z] seed DO | UPDATE 2 | UPDATE 1 | UPDATE 1 |  users | hubs | docs | issues | photos | walks | stops  | -------+------+------+--------+--------+-------+------- |      1 |   16 |   17 |     15 |     10 |    16 |    10 | (1 row)
+[2026-12-13T21:04:57.533Z] plot gen {"folder":"/home/ubuntu/Plot-jobs/P106ZIG307eJob","path":"/home/ubuntu/Plot-jobs/P106ZIG307eJob/P106ZIG307e job.plt","sheets":[{"id":"B1","name":"Sheet 1"},{"id":"B2","name":"Sheet 2"},{"id":"B3","name":"Sheet 10"},{"id":"B4","name":"Sheet 100"},{"id":"B5","name":"A-1.2"},{"id":"B6","name":"A-1.10"}],"devices":[{"name":"C-1-01","sequence":1,"seriesId":"series-c"},{"name":"C-1-2","sequence":2,"seriesId":"series-c"},{"name":"C-1-03","sequence":3,"seriesId":"series-c"},{"name":"C-1-04","sequence":4,"seriesId":"series-c"},{"name":"C-1-05","sequence":5,"seriesId":"series-c"},{"name":"C-1-06","sequence":6,"seriesId":"series-c"},{"name":"C-1-07","sequence":7,"seriesId":"series-c"},{"name":"C-1-08",
+[2026-12-13T21:04:57.703Z] grant {"expires_in":3600,"token_type":"bearer"} env=3600
+[2026-12-13T21:05:11.391Z] survey-docs=13485ms
+[2026-12-13T21:05:58.087Z] survey-projects-issues=45391ms
+[2026-12-13T21:06:13.656Z] walkthu=13277ms
+[2026-12-13T21:06:37.995Z] plot=22401ms
+[2026-12-13T21:06:39.488Z] FINDING projects-no-sort Survey Projects list has no stated name/date sort control; default is created_at newest first
+[2026-12-13T21:06:39.488Z] FINDING issue-twins-shuffle Survey Issues twins shuffled on reload
+[2026-12-13T21:06:39.488Z] cross-app=111ms
+[2026-12-13T21:06:41.495Z]               0 |                 0 |             0 | editor | E2E Sample Project |  | (1 row)
+sql (1 row) |  | 
+sql (1 row) |  | 
+FATAL locator.waitFor: Timeout 12000ms exceeded.
+Call log:
+  - waiting for getByRole('dialog', { name: 'Welcome back' }) to be visible
+
+    at main (/tmp/p106b.mjs:64:13)
+sql (1 row) |  | 
+sql (1 row) |  | 
+sql (1 row) |  | 
+p106b done tags=[] fileOnce=["leading","😀 emoji","001 zero","A-1.2","A-1.10","Café","cafe","Étoile"] fileTwice=["twin","twin","Sheet 100","Sheet 10","Sheet 2","Sheet 1","niño","MIXED"]
