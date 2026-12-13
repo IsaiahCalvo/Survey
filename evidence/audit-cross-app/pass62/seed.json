@@ -1,0 +1,49 @@
+{
+  "token": "P62ZIG307e",
+  "ownerId": "c62f0000-0000-4000-8000-000000000001",
+  "otherId": "c62f0000-0000-4000-8000-000000000002",
+  "memberId": "c62f0000-0000-4000-8000-000000000003",
+  "ownerEmail": "e2e-p62-owner@example.test",
+  "otherEmail": "e2e-p62-other@example.test",
+  "memberEmail": "e2e-p62-member@example.test",
+  "projectId": "7a8877be-3206-40a9-86e6-4783ae6e71ee",
+  "secretId": "378b23a2-6e4f-4faa-9d46-bd9ebee504b3",
+  "docId": "8119c159-a33e-4452-9708-88944738a7ef",
+  "secretDocId": "57ee805b-2860-4f2a-83ce-cef33853e99b",
+  "issueId": "4d687f6a-2993-4a80-953f-555f66d31d16",
+  "walkId": "6f60c91a-92a1-4e82-821b-0949c4f8da7c",
+  "floorId": "dd3935a2-a36f-4306-9f40-20fc44167b2c",
+  "pinId": "f7d90b69-8bb8-4d43-b7ee-d05bc01d481a",
+  "rastId": "98ab2413-286c-42a9-ac36-b67f2e8bd3bc",
+  "guestId": "56ff7c7e-1671-4912-9cf6-46f44595f696",
+  "guestEditId": "97dfd188-0684-41f0-bf8c-4dd3fc9c02dd",
+  "guestPwId": "7a852fa6-b5c8-4377-89ec-b1034df9365d",
+  "guestExpiredId": "6e59088f-1055-43f4-aa72-0122d23e8cea",
+  "shareId": "2fd57490-d367-4246-afe9-6b236e23fbd7",
+  "sharePrefix": "<redacted 8-char>",
+  "guestTokenLen": 64,
+  "inviteTokenLen": 32,
+  "shareTokenLen": 32,
+  "guestCreate": {
+    "status": 200,
+    "hasToken": true
+  },
+  "guestEditCreate": {
+    "status": 200,
+    "hasToken": true
+  },
+  "inviteInsert": {
+    "status": 201,
+    "emailStatus": 201,
+    "docStatus": 201,
+    "body": "201 project invite (token redacted)"
+  },
+  "walkGuestCreate": {
+    "status": 200,
+    "hasToken": true,
+    "snippet": "200 walk guest link (token redacted)"
+  },
+  "olive": "e2e-owner@example.com|c7ef1966-0176-4c09-bb8d-6ee05cd581ed",
+  "sample": "e2e00000-0000-4000-8000-000000000001|E2E Sample Project",
+  "p13eddie": "editor"
+}

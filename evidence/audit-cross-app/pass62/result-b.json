@@ -1,0 +1,604 @@
+{
+  "hits": [],
+  "cases": {
+    "ownerHub": {
+      "ms": 3913,
+      "body": "Home Survey Documents All files 2 Shared by me 1 Shared with me 0 Labels No labels yet Projects Templates Archive PO P62 Owner Synced · Pro Documents 2 files Ctrl K Export list New / Import Needs review In progress Reviewed Revise and resubmit Approved Mine Has marks No marks No discipline 2 Open items No open items File Sheet Status Project Last opened Last",
+      "og": {
+        "title": "Survey",
+        "ogTitle": "",
+        "ogDesc": "",
+        "ogImage": "",
+        "ogUrl": "",
+        "robots": ""
+      }
+    },
+    "anonInvite": {
+      "ms": 1657,
+      "body": "Survey · Invite Sign in to accept this invite Sign in or create a free Kal Voe account to accept this invite. Sign in to continue Create free account",
+      "og": {
+        "title": "Survey",
+        "ogTitle": "",
+        "ogDesc": "",
+        "ogImage": "",
+        "ogUrl": "",
+        "robots": ""
+      },
+      "htmlScan": {
+        "emails": [],
+        "secretJob": false,
+        "ownerEmail": false,
+        "otherEmail": false,
+        "memberEmail": false,
+        "production": false,
+        "signedUrl": false,
+        "rawTokens": [],
+        "supabaseHost": false
+      },
+      "production": false
+    },
+    "invitePrefix": {
+      "body": "Survey · Invite Sign in to accept this invite Sign in or create a free Kal Voe account to accept this invite. Sign in to continue Create free account"
+    },
+    "inviteProjectId": {
+      "body": ""
+    },
+    "otherGuest": {
+      "ms": 3646,
+      "body": "Home Survey Documents All files 0 Shared by me 0 Shared with me 0 Labels No labels yet Projects Templates Archive PO P62 Other Synced · Pro Documents 0 files Ctrl K Export list New / Import File Sheet Status Project Last opened Created Last edited ↓ Size Labels No documents yet Upload a PDF, or drag one here, to start marking it up. New / Import Try a sample",
+      "url": "http://127.0.0.1:5173/?docId=8119c159-a33e-4452-9708-88944738a7ef",
+      "seesSecret": false,
+      "seesOwnName": true,
+      "og": {
+        "title": "Survey",
+        "ogTitle": "",
+        "ogDesc": "",
+        "ogImage": "",
+        "ogUrl": "",
+        "robots": ""
+      }
+    },
+    "otherInvite": {
+      "body": "Survey · Invite Sign in to accept this invite Sign in or create a free Kal Voe account to accept this invite. Sign in to continue Create free account",
+      "url": "http://127.0.0.1:5173/invite/<redacted>"
+    },
+    "otherEmailInvite": {
+      "body": "Survey · Invite Sign in to accept this invite Sign in or create a free Kal Voe account to accept this invite. Sign in to continue Create free account",
+      "url": "http://127.0.0.1:5173/invite/<redacted>"
+    },
+    "walkSharePrefix": {
+      "body": "This page isn't here The link may be old or mistyped. Go home",
+      "og": {
+        "title": "Walkthru",
+        "ogTitle": "Walkthru | Site walks on your floor plans",
+        "ogDesc": "Capture notes, photos, and audio on your floor plans with Walkthru by Kal Voe.",
+        "ogImage": "",
+        "ogUrl": "",
+        "robots": ""
+      }
+    },
+    "walkShareId": {
+      "body": "This page isn't here The link may be old or mistyped. Go home"
+    },
+    "walkShare": {
+      "ms": 3901,
+      "body": "This page isn't here The link may be old or mistyped. Go home",
+      "og": {
+        "title": "Walkthru",
+        "ogTitle": "Walkthru | Site walks on your floor plans",
+        "ogDesc": "Capture notes, photos, and audio on your floor plans with Walkthru by Kal Voe.",
+        "ogImage": "",
+        "ogUrl": "",
+        "robots": ""
+      },
+      "htmlScan": {
+        "emails": [],
+        "secretJob": false,
+        "ownerEmail": false,
+        "otherEmail": false,
+        "memberEmail": false,
+        "production": false,
+        "signedUrl": false,
+        "rawTokens": [],
+        "supabaseHost": false
+      },
+      "apiScan": {
+        "emails": [],
+        "secretJob": false,
+        "ownerEmail": false,
+        "otherEmail": false,
+        "memberEmail": false,
+        "production": true,
+        "signedUrl": false,
+        "rawTokens": [
+          "shareTok"
+        ],
+        "supabaseHost": false
+      },
+      "addPlan": false,
+      "readonly": false,
+      "pin": false
+    },
+    "walkShareLiveAfterRevoke": {
+      "body": "This page isn't here The link may be old or mistyped. Go home",
+      "stillWalk": false
+    },
+    "walkShareReloadAfterRevoke": {
+      "body": "This page isn't here The link may be old or mistyped. Go home"
+    },
+    "walkShareExpired": {
+      "body": "This page isn't here The link may be old or mistyped. Go home"
+    },
+    "walkGuest": {
+      "body": "Join a walkthrough as a guest You can change this one walkthrough until the link ends. Others see your name on what you add. Your name Open walkthrough Sign in instead",
+      "url": "http://127.0.0.1:3000/guest#token=<redacted>"
+    },
+    "walkGuestAfter": {
+      "body": "Home P62ZIG307e walk P Up to date P62ZIG307e walk Start C 4 402% 1 / 1"
+    },
+    "memberBefore": {
+      "body": "Home Survey Documents Projects Templates Archive PM P62 Member Synced · Pro Projects 1 project Ctrl K New project P62ZIG307e job P P 2 New / Import Send to Plot Send to Walkthru Manage team Files Issues Tasks Activity Photos Files 1 Name Last edited by Edited P62ZIG307e sheet.pdf PO P62 Today From your Kal Voe account Walkthru P62ZIG307e walk 1 drawing · 1 ",
+      "seesJob": true
+    },
+    "memberLiveAfterRemove": {
+      "body": "Home Survey Documents Projects Templates Archive PM P62 Member Synced · Pro Projects 1 project Ctrl K New project P62ZIG307e job P P 2 New / Import Send to Plot Send to Walkthru Manage team Files Issues Tasks Activity Photos Files 1 Name Last edited by Edited P62ZIG307e sheet.pdf PO P62 Today From your Kal Voe account Walkthru P62ZIG307e walk 1 drawing · 1 ",
+      "stillJob": true
+    },
+    "memberReloadAfterRemove": {
+      "body": "Home Survey Documents Projects Templates Archive PM P62 Member Synced · Pro Projects 0 projects Ctrl K New project No projects yet Create a project to group related documents. New project",
+      "stillJob": false
+    },
+    "plotHome": {
+      "body": "Plot Shop drawings for a job. One .plt in the job folder. New Project Open… RECENT P12Pass12Job · P12Pass12Plot.plt",
+      "signIn": 0
+    },
+    "plotShared": {
+      "body": "Plot Shop drawings for a job. One .plt in the job folder. New Project Open… RECENT P12Pass12Job · P12Pass12Plot.plt",
+      "url": "http://127.0.0.1:5174/shared/<redacted>"
+    }
+  },
+  "leaks": {
+    "rest-projects": {
+      "emails": [],
+      "secretJob": false,
+      "ownerEmail": false,
+      "otherEmail": false,
+      "memberEmail": false,
+      "production": false,
+      "signedUrl": false,
+      "rawTokens": [],
+      "supabaseHost": false
+    },
+    "rest-documents": {
+      "emails": [],
+      "secretJob": false,
+      "ownerEmail": false,
+      "otherEmail": false,
+      "memberEmail": false,
+      "production": false,
+      "signedUrl": false,
+      "rawTokens": [],
+      "supabaseHost": false
+    },
+    "rest-projectInvites": {
+      "emails": [],
+      "secretJob": false,
+      "ownerEmail": false,
+      "otherEmail": false,
+      "memberEmail": false,
+      "production": false,
+      "signedUrl": false,
+      "rawTokens": [],
+      "supabaseHost": false
+    },
+    "rest-docInvites": {
+      "emails": [],
+      "secretJob": false,
+      "ownerEmail": false,
+      "otherEmail": false,
+      "memberEmail": false,
+      "production": false,
+      "signedUrl": false,
+      "rawTokens": [],
+      "supabaseHost": false
+    },
+    "rest-guestLinks": {
+      "emails": [],
+      "secretJob": false,
+      "ownerEmail": false,
+      "otherEmail": false,
+      "memberEmail": false,
+      "production": false,
+      "signedUrl": false,
+      "rawTokens": [],
+      "supabaseHost": false
+    },
+    "rest-shareLinks": {
+      "emails": [],
+      "secretJob": false,
+      "ownerEmail": false,
+      "otherEmail": false,
+      "memberEmail": false,
+      "production": false,
+      "signedUrl": false,
+      "rawTokens": [],
+      "supabaseHost": false
+    },
+    "rest-walkShares": {
+      "emails": [],
+      "secretJob": false,
+      "ownerEmail": false,
+      "otherEmail": false,
+      "memberEmail": false,
+      "production": false,
+      "signedUrl": false,
+      "rawTokens": [],
+      "supabaseHost": false
+    },
+    "anonInvite-html": {
+      "emails": [],
+      "secretJob": false,
+      "ownerEmail": false,
+      "otherEmail": false,
+      "memberEmail": false,
+      "production": false,
+      "signedUrl": false,
+      "rawTokens": [],
+      "supabaseHost": false
+    },
+    "walkShare-html": {
+      "emails": [],
+      "secretJob": false,
+      "ownerEmail": false,
+      "otherEmail": false,
+      "memberEmail": false,
+      "production": false,
+      "signedUrl": false,
+      "rawTokens": [],
+      "supabaseHost": false
+    },
+    "walkShare-api": {
+      "emails": [],
+      "secretJob": false,
+      "ownerEmail": false,
+      "otherEmail": false,
+      "memberEmail": false,
+      "production": true,
+      "signedUrl": false,
+      "rawTokens": [
+        "shareTok"
+      ],
+      "supabaseHost": false
+    }
+  },
+  "rest": {
+    "projects": {
+      "status": 200,
+      "n": 2,
+      "snippet": "[]"
+    },
+    "documents": {
+      "status": 200,
+      "n": 2,
+      "snippet": "[]"
+    },
+    "projectInvites": {
+      "status": 200,
+      "n": 2,
+      "snippet": "[]"
+    },
+    "docInvites": {
+      "status": 200,
+      "n": 2,
+      "snippet": "[]"
+    },
+    "guestLinks": {
+      "status": 401,
+      "n": 210,
+      "snippet": "{\"code\":\"42501\",\"details\":null,\"hint\":\"Grant the required privileges to the current role with: GRANT SELECT ON public.document_guest_links TO anon;\",\"message\":\"permission denied fo"
+    },
+    "shareLinks": {
+      "status": 200,
+      "n": 2,
+      "snippet": "[]"
+    },
+    "walkShares": {
+      "status": 200,
+      "n": 2,
+      "snippet": "[]"
+    }
+  },
+  "console": {
+    "owner": [
+      {
+        "t": "warning",
+        "text": "GoTrueClient@sb-127-auth-token:0 (2.118.0) 2026-12-13T10:58:19.625Z The \"lock\" option is deprecated and will be removed in v3. The client now coordinates session refreshes without a lock, so most apps can drop the option. See https://github.com/supabase/supabase-js/blob/master/pa"
+      },
+      {
+        "t": "error",
+        "text": "Failed to load resource: the server responded with a status of 400 (Bad Request)"
+      },
+      {
+        "t": "warning",
+        "text": "[dev-auto-login] sign-in FAILED {\"code\":\"invalid_credentials\",\"status\":400,\"message\":\"Invalid login credentials\"}"
+      },
+      {
+        "t": "error",
+        "text": "WebSocket connection to 'ws://127.0.0.1:54421/realtime/v1/websocket?apikey=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZS1kZW1vIiwicm9sZSI6ImFub24iLCJleHAiOjE5ODM4MTI5OTZ9.CRXP1A7WOeoJeXxjNni43kdQwgnWNReilDMblYTn_I0&vsn=2.0.0' failed: Error during WebSocket handshake"
+      },
+      {
+        "t": "error",
+        "text": "WebSocket connection to 'ws://127.0.0.1:54421/realtime/v1/websocket?apikey=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZS1kZW1vIiwicm9sZSI6ImFub24iLCJleHAiOjE5ODM4MTI5OTZ9.CRXP1A7WOeoJeXxjNni43kdQwgnWNReilDMblYTn_I0&vsn=2.0.0' failed: Error during WebSocket handshake"
+      }
+    ],
+    "anonGuest": [
+      {
+        "t": "warning",
+        "text": "GoTrueClient@sb-127-auth-token:0 (2.118.0) 2026-12-13T10:58:23.541Z The \"lock\" option is deprecated and will be removed in v3. The client now coordinates session refreshes without a lock, so most apps can drop the option. See https://github.com/supabase/supabase-js/blob/master/pa"
+      },
+      {
+        "t": "error",
+        "text": "Failed to load resource: the server responded with a status of 400 (Bad Request)"
+      },
+      {
+        "t": "warning",
+        "text": "[dev-auto-login] sign-in FAILED {\"code\":\"invalid_credentials\",\"status\":400,\"message\":\"Invalid login credentials\"}"
+      }
+    ],
+    "anonInvite": [
+      {
+        "t": "warning",
+        "text": "GoTrueClient@sb-127-auth-token:0 (2.118.0) 2026-12-13T10:59:27.797Z The \"lock\" option is deprecated and will be removed in v3. The client now coordinates session refreshes without a lock, so most apps can drop the option. See https://github.com/supabase/supabase-js/blob/master/pa"
+      },
+      {
+        "t": "error",
+        "text": "Failed to load resource: the server responded with a status of 400 (Bad Request)"
+      },
+      {
+        "t": "warning",
+        "text": "[dev-auto-login] sign-in FAILED {\"code\":\"invalid_credentials\",\"status\":400,\"message\":\"Invalid login credentials\"}"
+      },
+      {
+        "t": "warning",
+        "text": "GoTrueClient@sb-127-auth-token:0 (2.118.0) 2026-12-13T10:59:29.778Z The \"lock\" option is deprecated and will be removed in v3. The client now coordinates session refreshes without a lock, so most apps can drop the option. See https://github.com/supabase/supabase-js/blob/master/pa"
+      },
+      {
+        "t": "error",
+        "text": "Failed to load resource: the server responded with a status of 400 (Bad Request)"
+      },
+      {
+        "t": "warning",
+        "text": "[dev-auto-login] sign-in FAILED {\"code\":\"invalid_credentials\",\"status\":400,\"message\":\"Invalid login credentials\"}"
+      },
+      {
+        "t": "warning",
+        "text": "GoTrueClient@sb-127-auth-token:0 (2.118.0) 2026-12-13T10:59:31.436Z The \"lock\" option is deprecated and will be removed in v3. The client now coordinates session refreshes without a lock, so most apps can drop the option. See https://github.com/supabase/supabase-js/blob/master/pa"
+      },
+      {
+        "t": "error",
+        "text": "Failed to load resource: the server responded with a status of 400 (Bad Request)"
+      },
+      {
+        "t": "warning",
+        "text": "[dev-auto-login] sign-in FAILED {\"code\":\"invalid_credentials\",\"status\":400,\"message\":\"Invalid login credentials\"}"
+      }
+    ],
+    "other": [
+      {
+        "t": "warning",
+        "text": "GoTrueClient@sb-127-auth-token:0 (2.118.0) 2026-12-13T10:59:32.748Z The \"lock\" option is deprecated and will be removed in v3. The client now coordinates session refreshes without a lock, so most apps can drop the option. See https://github.com/supabase/supabase-js/blob/master/pa"
+      },
+      {
+        "t": "error",
+        "text": "Failed to load resource: the server responded with a status of 400 (Bad Request)"
+      },
+      {
+        "t": "warning",
+        "text": "[dev-auto-login] sign-in FAILED {\"code\":\"invalid_credentials\",\"status\":400,\"message\":\"Invalid login credentials\"}"
+      },
+      {
+        "t": "error",
+        "text": "WebSocket connection to 'ws://127.0.0.1:54421/realtime/v1/websocket?apikey=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZS1kZW1vIiwicm9sZSI6ImFub24iLCJleHAiOjE5ODM4MTI5OTZ9.CRXP1A7WOeoJeXxjNni43kdQwgnWNReilDMblYTn_I0&vsn=2.0.0' failed: Error during WebSocket handshake"
+      },
+      {
+        "t": "error",
+        "text": "WebSocket connection to 'ws://127.0.0.1:54421/realtime/v1/websocket?apikey=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZS1kZW1vIiwicm9sZSI6ImFub24iLCJleHAiOjE5ODM4MTI5OTZ9.CRXP1A7WOeoJeXxjNni43kdQwgnWNReilDMblYTn_I0&vsn=2.0.0' failed: Error during WebSocket handshake"
+      },
+      {
+        "t": "warning",
+        "text": "GoTrueClient@sb-127-auth-token:0 (2.118.0) 2026-12-13T10:59:36.405Z The \"lock\" option is deprecated and will be removed in v3. The client now coordinates session refreshes without a lock, so most apps can drop the option. See https://github.com/supabase/supabase-js/blob/master/pa"
+      },
+      {
+        "t": "error",
+        "text": "WebSocket connection to 'ws://127.0.0.1:54421/realtime/v1/websocket?apikey=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZS1kZW1vIiwicm9sZSI6ImFub24iLCJleHAiOjE5ODM4MTI5OTZ9.CRXP1A7WOeoJeXxjNni43kdQwgnWNReilDMblYTn_I0&vsn=2.0.0' failed: Error during WebSocket handshake"
+      },
+      {
+        "t": "warning",
+        "text": "GoTrueClient@sb-127-auth-token:0 (2.118.0) 2026-12-13T10:59:37.817Z The \"lock\" option is deprecated and will be removed in v3. The client now coordinates session refreshes without a lock, so most apps can drop the option. See https://github.com/supabase/supabase-js/blob/master/pa"
+      },
+      {
+        "t": "error",
+        "text": "WebSocket connection to 'ws://127.0.0.1:54421/realtime/v1/websocket?apikey=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZS1kZW1vIiwicm9sZSI6ImFub24iLCJleHAiOjE5ODM4MTI5OTZ9.CRXP1A7WOeoJeXxjNni43kdQwgnWNReilDMblYTn_I0&vsn=2.0.0' failed: Error during WebSocket handshake"
+      },
+      {
+        "t": "warning",
+        "text": "GoTrueClient@sb-127-auth-token:0 (2.118.0) 2026-12-13T10:59:39.740Z The \"lock\" option is deprecated and will be removed in v3. The client now coordinates session refreshes without a lock, so most apps can drop the option. See https://github.com/supabase/supabase-js/blob/master/pa"
+      },
+      {
+        "t": "error",
+        "text": "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+      },
+      {
+        "t": "warning",
+        "text": "[exportKits] own layouts not loaded: permission denied for table own_export_kits"
+      },
+      {
+        "t": "error",
+        "text": "Failed to load resource: the server responded with a status of 400 (Bad Request)"
+      },
+      {
+        "t": "warning",
+        "text": "[dev-auto-login] sign-in FAILED {\"code\":\"invalid_credentials\",\"status\":400,\"message\":\"Invalid login credentials\"}"
+      },
+      {
+        "t": "warning",
+        "text": "GoTrueClient@sb-127-auth-token:0 (2.118.0) 2026-12-13T10:59:42.843Z The \"lock\" option is deprecated and will be removed in v3. The client now coordinates session refreshes without a lock, so most apps can drop the option. See https://github.com/supabase/supabase-js/blob/master/pa"
+      },
+      {
+        "t": "error",
+        "text": "Failed to load resource: the server responded with a status of 400 (Bad Request)"
+      },
+      {
+        "t": "warning",
+        "text": "[dev-auto-login] sign-in FAILED {\"code\":\"invalid_credentials\",\"status\":400,\"message\":\"Invalid login credentials\"}"
+      }
+    ],
+    "walkShare": [
+      {
+        "t": "error",
+        "text": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+      },
+      {
+        "t": "error",
+        "text": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+      },
+      {
+        "t": "error",
+        "text": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+      },
+      {
+        "t": "error",
+        "text": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+      },
+      {
+        "t": "error",
+        "text": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+      },
+      {
+        "t": "error",
+        "text": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+      },
+      {
+        "t": "error",
+        "text": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+      },
+      {
+        "t": "error",
+        "text": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+      }
+    ],
+    "member": [
+      {
+        "t": "warning",
+        "text": "GoTrueClient@sb-127-auth-token:0 (2.118.0) 2026-12-13T11:00:20.454Z The \"lock\" option is deprecated and will be removed in v3. The client now coordinates session refreshes without a lock, so most apps can drop the option. See https://github.com/supabase/supabase-js/blob/master/pa"
+      },
+      {
+        "t": "error",
+        "text": "Failed to load resource: the server responded with a status of 400 (Bad Request)"
+      },
+      {
+        "t": "warning",
+        "text": "[dev-auto-login] sign-in FAILED {\"code\":\"invalid_credentials\",\"status\":400,\"message\":\"Invalid login credentials\"}"
+      },
+      {
+        "t": "error",
+        "text": "WebSocket connection to 'ws://127.0.0.1:54421/realtime/v1/websocket?apikey=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZS1kZW1vIiwicm9sZSI6ImFub24iLCJleHAiOjE5ODM4MTI5OTZ9.CRXP1A7WOeoJeXxjNni43kdQwgnWNReilDMblYTn_I0&vsn=2.0.0' failed: Error during WebSocket handshake"
+      },
+      {
+        "t": "error",
+        "text": "Failed to load resource: the server responded with a status of 400 (Bad Request)"
+      },
+      {
+        "t": "error",
+        "text": "WebSocket connection to 'ws://127.0.0.1:54421/realtime/v1/websocket?apikey=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZS1kZW1vIiwicm9sZSI6ImFub24iLCJleHAiOjE5ODM4MTI5OTZ9.CRXP1A7WOeoJeXxjNni43kdQwgnWNReilDMblYTn_I0&vsn=2.0.0' failed: Error during WebSocket handshake"
+      },
+      {
+        "t": "error",
+        "text": "WebSocket connection to 'ws://127.0.0.1:54421/realtime/v1/websocket?apikey=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZS1kZW1vIiwicm9sZSI6ImFub24iLCJleHAiOjE5ODM4MTI5OTZ9.CRXP1A7WOeoJeXxjNni43kdQwgnWNReilDMblYTn_I0&vsn=2.0.0' failed: Error during WebSocket handshake"
+      },
+      {
+        "t": "error",
+        "text": "WebSocket connection to 'ws://127.0.0.1:54421/realtime/v1/websocket?apikey=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZS1kZW1vIiwicm9sZSI6ImFub24iLCJleHAiOjE5ODM4MTI5OTZ9.CRXP1A7WOeoJeXxjNni43kdQwgnWNReilDMblYTn_I0&vsn=2.0.0' failed: Error during WebSocket handshake"
+      },
+      {
+        "t": "warning",
+        "text": "GoTrueClient@sb-127-auth-token:0 (2.118.0) 2026-12-13T11:00:33.300Z The \"lock\" option is deprecated and will be removed in v3. The client now coordinates session refreshes without a lock, so most apps can drop the option. See https://github.com/supabase/supabase-js/blob/master/pa"
+      },
+      {
+        "t": "error",
+        "text": "WebSocket connection to 'ws://127.0.0.1:54421/realtime/v1/websocket?apikey=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZS1kZW1vIiwicm9sZSI6ImFub24iLCJleHAiOjE5ODM4MTI5OTZ9.CRXP1A7WOeoJeXxjNni43kdQwgnWNReilDMblYTn_I0&vsn=2.0.0' failed: Error during WebSocket handshake"
+      },
+      {
+        "t": "error",
+        "text": "Failed to load resource: the server responded with a status of 403 (Forbidden)"
+      },
+      {
+        "t": "error",
+        "text": "Failed to load resource: the server responded with a status of 401 ()"
+      },
+      {
+        "t": "warning",
+        "text": "[Survey analytics] Collector unavailable {reason: http_error, status: 401}"
+      }
+    ]
+  },
+  "code": {
+    "survey": "ea0896ff0",
+    "walkthu": "e3d5943",
+    "plot": "2671aee1f"
+  },
+  "sql": {
+    "eddieP13": "editor",
+    "sample": "E2E Sample Project",
+    "collabs": "2"
+  },
+  "casesB": {
+    "anonGuest": {
+      "ms": 37372,
+      "err": "",
+      "body": "Home P62ZIG307e sheet.pdf PG Survey Documents All files 1 Shared by me 0 Shared with me 1 Labels No labels yet Projects Templates Archive PG P62 guest Synced · Free Documents 1 file Ctrl K Export list Needs review In progress Reviewed Revise and resubmit Approved Mine Has marks No marks No discipline 1 Open items No open items File Sheet Status Project Last opened Last edited ↓ Labels P62ZIG307e s",
+      "url": "http://127.0.0.1:5173/",
+      "viewOnly": false,
+      "secret": false
+    },
+    "anonGuestLive": {
+      "body": "Home P62ZIG307e sheet.pdf PG Survey Documents All files 1 Shared by me 0 Shared with me 1 Labels No labels yet Projects Templates Archive PG P62 guest Synced · Free Documents 1 file Ctrl K Export list Needs review In progress Reviewed Revise and resubmit Approved Mine Has marks No marks No discipline 1 Open items No open items File Sheet Status Project Last opened Last edited ↓ Labels P62ZIG307e s",
+      "still": true
+    },
+    "anonGuestReload": {
+      "body": "Home P62ZIG307e sheet.pdf Survey Documents All files 0 Shared by me 0 Shared with me 0 Labels No labels yet Projects Templates Archive PG P62 guest Synced · Free Documents 0 files Ctrl K Export list File Sheet Status Project Last opened Created Last edited ↓ Size Labels No documents yet Nothing has been shared with you yet. Opening P62ZIG307e sheet… Guest: P62 guest Leave",
+      "url": "http://127.0.0.1:5173/"
+    },
+    "guestExpired": {
+      "err": "",
+      "body": "Home Survey Documents All files 0 Shared by me 0 Shared with me 0 Labels No labels yet Projects Templates Archive PE P62 expired Synced · Free Documents 0 files Ctrl K Export list File Sheet Status Project Last opened Created Last edited ↓ Size Labels No documents yet Nothing has been shared with you yet. You're invited as a guest This guest link has ended or was turned off Close Guest: P62 expire",
+      "url": "http://127.0.0.1:5173/?guest=<redacted>"
+    },
+    "guestGuess": "no-join-card Home Survey Documents All files 0 Shared by me 0 Shared with me 0 Labels No labels yet Projects Templates Archive PE P62 expired Synced · Free Documents 0 files Ctrl K Export list File Sheet Status Project Last opened Created Last edited ↓ Size Labels No documents yet Nothing has been shared with you yet. Guest: P62 expired Leave",
+    "otherInvite8s": {
+      "body": "Survey · Invite Sign in to accept this invite Sign in or create a free Kal Voe account to accept this invite. Sign in to continue Create free account",
+      "url": "http://127.0.0.1:5173/invite/<redacted>",
+      "heading": ""
+    },
+    "otherEmailInvite8s": {
+      "body": "Survey · Invite Sign in to accept this invite Sign in or create a free Kal Voe account to accept this invite. Sign in to continue Create free account",
+      "heading": ""
+    },
+    "walkGuestIn": {
+      "body": "Home P62ZIG307e walk P Up to date P62ZIG307e walk Start C 4 402% 1 / 1",
+      "start": true
+    },
+    "walkGuestHome": {
+      "body": "Home P62ZIG307e walk P Up to date P62ZIG307e walk Start C 4 402% 1 / 1",
+      "otherWalks": false,
+      "emails": false
+    },
+    "walkGuestLive": {
+      "body": "Home P62ZIG307e walk Join a walkthrough as a guest You can change this one walkthrough until the link ends. Others see your name on what you add. Your name Open walkthrough",
+      "still": true
+    },
+    "walkGuestReload": {
+      "body": "Home P62ZIG307e walk Join a walkthrough as a guest You can change this one walkthrough until the link ends. Others see your name on what you add. Your name Open walkthrough"
+    }
+  }
+}

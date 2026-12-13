@@ -1,0 +1,66 @@
+[2026-12-13T10:58:17.447Z] p62 start
+[2026-12-13T10:58:17.458Z] shas {"survey":"ea0896ff0","walkthu":"e3d5943","plot":"2671aee1f"}
+[2026-12-13T10:58:17.781Z] rest-anon {"projects":"200 n=2","documents":"200 n=2","projectInvites":"200 n=2","docInvites":"200 n=2","guestLinks":"401 n=210","shareLinks":"200 n=2","walkShares":"200 n=2"}
+[2026-12-13T10:58:54.479Z] SECTION FAIL anon-guest-viewer locator.click: Timeout 30000ms exceeded.
+Call log:
+  - waiting for getByRole('button', { name: /Open|Continue|Join|Go in/i }).first()
+    - locator resolved to <span tabindex="0" role="button" data-home-col="opened">Last opened</span>
+  - attempting click action
+    2 × waiting for element to be visible, enabled and stable
+      - element is visible, enabled and stable
+      - scrolling into view if needed
+      - done scrolling
+      - <div class="guest-join" data-testid="guest-join">…</div> intercepts pointer events
+    - retrying click action
+    - waiting 20ms
+    2 × waiting for element to be visible, enabled and stable
+      - element is visible, enabled and stable
+      - scrolling into view if needed
+      - done scrolling
+      - <div class="guest-join" data-testid="guest-join">…</div> intercepts pointer events
+    - retrying click action
+      - waiting 100ms
+    58 × waiting for element to be visible, enabled and stable
+       - element is visible, enabled and stable
+       - scrolling into view if needed
+       - done scrolling
+       - <div class="guest-join" data-testid="guest-join">…</div> intercepts pointer events
+     - retrying click action
+       - waiting 500ms
+
+    at tryGuestJoin (/tmp/p62.mjs:134:59)
+    at async file:///tmp/p62.mjs:198:20
+    at async section (/tmp/p62.mjs:41:9)
+    at async file:///tmp/p62.mjs:186:3
+[2026-12-13T10:59:26.759Z] SECTION FAIL anon-guest-expired-guess locator.click: Timeout 30000ms exceeded.
+Call log:
+  - waiting for getByRole('button', { name: /Open|Continue|Join|Go in/i }).first()
+    - locator resolved to <span tabindex="0" role="button" data-home-col="opened">Last opened</span>
+  - attempting click action
+    2 × waiting for element to be visible, enabled and stable
+      - element is visible, enabled and stable
+      - scrolling into view if needed
+      - done scrolling
+      - <div class="guest-join" data-testid="guest-join">…</div> intercepts pointer events
+    - retrying click action
+    - waiting 20ms
+    2 × waiting for element to be visible, enabled and stable
+      - element is visible, enabled and stable
+      - scrolling into view if needed
+      - done scrolling
+      - <div class="guest-join" data-testid="guest-join">…</div> intercepts pointer events
+    - retrying click action
+      - waiting 100ms
+    58 × waiting for element to be visible, enabled and stable
+       - element is visible, enabled and stable
+       - scrolling into view if needed
+       - done scrolling
+       - <div class="guest-join" data-testid="guest-join">…</div> intercepts pointer events
+     - retrying click action
+       - waiting 500ms
+
+    at tryGuestJoin (/tmp/p62.mjs:134:59)
+    at async file:///tmp/p62.mjs:236:62
+    at async section (/tmp/p62.mjs:41:9)
+    at async file:///tmp/p62.mjs:230:3
+[2026-12-13T11:00:39.051Z] p62 done
