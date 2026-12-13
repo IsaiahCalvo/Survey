@@ -1,0 +1,1979 @@
+{
+  "code": {
+    "survey": "ea0896ff0",
+    "walkthu": "e3d5943",
+    "plotMain": "2671aee1f",
+    "jwtExp": "3600"
+  },
+  "seed": {
+    "docId": "9cfab136-50f8-41b5-8d82-7bd7b571a2ac",
+    "pId": "5ef8b33d-60d8-4e0d-a730-b297a2ebc5aa",
+    "wId": "da1fad32-0965-407c-bcdc-02fc7d3b31c0",
+    "A_ID": "c80f0000-0000-4000-8000-000000000001"
+  },
+  "survey": {
+    "z200_signin_btn": false,
+    "z200_welcome": {
+      "inner": {
+        "w": 640,
+        "h": 400
+      },
+      "visual": {
+        "w": 640,
+        "h": 400,
+        "scale": 1
+      },
+      "scroll": {
+        "x": 640,
+        "y": 400,
+        "cw": 640,
+        "ch": 400
+      },
+      "hScroll": false,
+      "vScroll": false,
+      "htmlFont": "16px",
+      "bodyFont": "16px",
+      "clippedN": 0,
+      "clipped": [],
+      "fixed": [],
+      "canvas": null,
+      "dialog": null,
+      "viewportMeta": "width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover"
+    },
+    "z200_welcome_open": true,
+    "z200_welcome_closed": true,
+    "z200_hub": {
+      "inner": {
+        "w": 640,
+        "h": 400
+      },
+      "visual": {
+        "w": 640,
+        "h": 400,
+        "scale": 1
+      },
+      "scroll": {
+        "x": 640,
+        "y": 400,
+        "cw": 640,
+        "ch": 400
+      },
+      "hScroll": false,
+      "vScroll": false,
+      "htmlFont": "16px",
+      "bodyFont": "16px",
+      "clippedN": 0,
+      "clipped": [],
+      "fixed": [],
+      "canvas": null,
+      "dialog": null,
+      "viewportMeta": "width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover"
+    },
+    "z200_menu": {
+      "inner": {
+        "w": 640,
+        "h": 400
+      },
+      "visual": {
+        "w": 640,
+        "h": 400,
+        "scale": 1
+      },
+      "scroll": {
+        "x": 640,
+        "y": 400,
+        "cw": 640,
+        "ch": 400
+      },
+      "hScroll": false,
+      "vScroll": false,
+      "htmlFont": "16px",
+      "bodyFont": "16px",
+      "clippedN": 0,
+      "clipped": [],
+      "fixed": [],
+      "canvas": null,
+      "dialog": null,
+      "viewportMeta": "width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover"
+    },
+    "z200_settings": {
+      "inner": {
+        "w": 640,
+        "h": 400
+      },
+      "visual": {
+        "w": 640,
+        "h": 400,
+        "scale": 1
+      },
+      "scroll": {
+        "x": 640,
+        "y": 400,
+        "cw": 640,
+        "ch": 400
+      },
+      "hScroll": false,
+      "vScroll": false,
+      "htmlFont": "16px",
+      "bodyFont": "16px",
+      "clippedN": 0,
+      "clipped": [],
+      "fixed": [],
+      "canvas": null,
+      "dialog": null,
+      "viewportMeta": "width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover"
+    },
+    "z200_pdf": {
+      "inner": {
+        "w": 640,
+        "h": 400
+      },
+      "visual": {
+        "w": 640,
+        "h": 400,
+        "scale": 1
+      },
+      "scroll": {
+        "x": 640,
+        "y": 400,
+        "cw": 640,
+        "ch": 400
+      },
+      "hScroll": false,
+      "vScroll": false,
+      "htmlFont": "16px",
+      "bodyFont": "16px",
+      "clippedN": 0,
+      "clipped": [],
+      "fixed": [],
+      "canvas": null,
+      "dialog": null,
+      "viewportMeta": "width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover"
+    },
+    "z400_signin_btn": false,
+    "z400_welcome": {
+      "inner": {
+        "w": 320,
+        "h": 200
+      },
+      "visual": {
+        "w": 320,
+        "h": 200,
+        "scale": 1
+      },
+      "scroll": {
+        "x": 320,
+        "y": 200,
+        "cw": 320,
+        "ch": 200
+      },
+      "hScroll": false,
+      "vScroll": false,
+      "htmlFont": "16px",
+      "bodyFont": "16px",
+      "clippedN": 0,
+      "clipped": [],
+      "fixed": [],
+      "canvas": null,
+      "dialog": null,
+      "viewportMeta": "width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover"
+    },
+    "z400_welcome_open": true,
+    "z400_welcome_closed": true,
+    "z400_hub": {
+      "inner": {
+        "w": 320,
+        "h": 200
+      },
+      "visual": {
+        "w": 320,
+        "h": 200,
+        "scale": 1
+      },
+      "scroll": {
+        "x": 320,
+        "y": 200,
+        "cw": 320,
+        "ch": 200
+      },
+      "hScroll": false,
+      "vScroll": false,
+      "htmlFont": "16px",
+      "bodyFont": "16px",
+      "clippedN": 2,
+      "clipped": [
+        {
+          "name": "New / Import",
+          "cut": "B",
+          "r": {
+            "x": 106,
+            "y": 250,
+            "w": 109,
+            "h": 44
+          }
+        },
+        {
+          "name": "Try a sample drawing",
+          "cut": "B",
+          "r": {
+            "x": 92,
+            "y": 304,
+            "w": 135,
+            "h": 28
+          }
+        }
+      ],
+      "fixed": [],
+      "canvas": null,
+      "dialog": null,
+      "viewportMeta": "width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover"
+    },
+    "z400_menu": {
+      "inner": {
+        "w": 320,
+        "h": 200
+      },
+      "visual": {
+        "w": 320,
+        "h": 200,
+        "scale": 1
+      },
+      "scroll": {
+        "x": 320,
+        "y": 200,
+        "cw": 320,
+        "ch": 200
+      },
+      "hScroll": false,
+      "vScroll": false,
+      "htmlFont": "16px",
+      "bodyFont": "16px",
+      "clippedN": 2,
+      "clipped": [
+        {
+          "name": "New / Import",
+          "cut": "B",
+          "r": {
+            "x": 106,
+            "y": 250,
+            "w": 109,
+            "h": 44
+          }
+        },
+        {
+          "name": "Try a sample drawing",
+          "cut": "B",
+          "r": {
+            "x": 92,
+            "y": 304,
+            "w": 135,
+            "h": 28
+          }
+        }
+      ],
+      "fixed": [],
+      "canvas": null,
+      "dialog": null,
+      "viewportMeta": "width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover"
+    },
+    "z400_settings": {
+      "inner": {
+        "w": 320,
+        "h": 200
+      },
+      "visual": {
+        "w": 320,
+        "h": 200,
+        "scale": 1
+      },
+      "scroll": {
+        "x": 320,
+        "y": 200,
+        "cw": 320,
+        "ch": 200
+      },
+      "hScroll": false,
+      "vScroll": false,
+      "htmlFont": "16px",
+      "bodyFont": "16px",
+      "clippedN": 2,
+      "clipped": [
+        {
+          "name": "New / Import",
+          "cut": "B",
+          "r": {
+            "x": 106,
+            "y": 250,
+            "w": 109,
+            "h": 44
+          }
+        },
+        {
+          "name": "Try a sample drawing",
+          "cut": "B",
+          "r": {
+            "x": 92,
+            "y": 304,
+            "w": 135,
+            "h": 28
+          }
+        }
+      ],
+      "fixed": [],
+      "canvas": null,
+      "dialog": null,
+      "viewportMeta": "width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover"
+    },
+    "z400_pdf": {
+      "inner": {
+        "w": 320,
+        "h": 200
+      },
+      "visual": {
+        "w": 320,
+        "h": 200,
+        "scale": 1
+      },
+      "scroll": {
+        "x": 320,
+        "y": 200,
+        "cw": 320,
+        "ch": 200
+      },
+      "hScroll": false,
+      "vScroll": false,
+      "htmlFont": "16px",
+      "bodyFont": "16px",
+      "clippedN": 2,
+      "clipped": [
+        {
+          "name": "New / Import",
+          "cut": "B",
+          "r": {
+            "x": 106,
+            "y": 250,
+            "w": 109,
+            "h": 44
+          }
+        },
+        {
+          "name": "Try a sample drawing",
+          "cut": "B",
+          "r": {
+            "x": 92,
+            "y": 304,
+            "w": 135,
+            "h": 28
+          }
+        }
+      ],
+      "fixed": [],
+      "canvas": null,
+      "dialog": null,
+      "viewportMeta": "width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover"
+    },
+    "font24_hub": {
+      "inner": {
+        "w": 1280,
+        "h": 800
+      },
+      "visual": {
+        "w": 1280,
+        "h": 800,
+        "scale": 1
+      },
+      "scroll": {
+        "x": 1280,
+        "y": 800,
+        "cw": 1280,
+        "ch": 800
+      },
+      "hScroll": false,
+      "vScroll": false,
+      "htmlFont": "24px",
+      "bodyFont": "24px",
+      "clippedN": 3,
+      "clipped": [
+        {
+          "name": "Add label",
+          "cut": "B",
+          "r": {
+            "x": 941,
+            "y": 789,
+            "w": 133,
+            "h": 26
+          }
+        },
+        {
+          "name": "Open file",
+          "cut": "B",
+          "r": {
+            "x": 947,
+            "y": 830,
+            "w": 270,
+            "h": 28
+          }
+        },
+        {
+          "name": "Share",
+          "cut": "B",
+          "r": {
+            "x": 1225,
+            "y": 830,
+            "w": 28,
+            "h": 28
+          }
+        }
+      ],
+      "fixed": [],
+      "canvas": null,
+      "dialog": null,
+      "viewportMeta": "width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover"
+    },
+    "font24_settings": {
+      "inner": {
+        "w": 1280,
+        "h": 800
+      },
+      "visual": {
+        "w": 1280,
+        "h": 800,
+        "scale": 1
+      },
+      "scroll": {
+        "x": 1280,
+        "y": 800,
+        "cw": 1280,
+        "ch": 800
+      },
+      "hScroll": false,
+      "vScroll": false,
+      "htmlFont": "24px",
+      "bodyFont": "24px",
+      "clippedN": 4,
+      "clipped": [
+        {
+          "name": "Add label",
+          "cut": "B",
+          "r": {
+            "x": 941,
+            "y": 789,
+            "w": 133,
+            "h": 26
+          }
+        },
+        {
+          "name": "Open file",
+          "cut": "B",
+          "r": {
+            "x": 947,
+            "y": 830,
+            "w": 270,
+            "h": 28
+          }
+        },
+        {
+          "name": "Share",
+          "cut": "B",
+          "r": {
+            "x": 1225,
+            "y": 830,
+            "w": 28,
+            "h": 28
+          }
+        },
+        {
+          "name": "Delete account",
+          "cut": "B",
+          "r": {
+            "x": 859,
+            "y": 802,
+            "w": 206,
+            "h": 43
+          }
+        }
+      ],
+      "fixed": [],
+      "canvas": null,
+      "dialog": {
+        "w": 900,
+        "h": 720,
+        "y": 40,
+        "x": 190,
+        "cutR": false,
+        "cutB": false
+      },
+      "viewportMeta": "width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover"
+    },
+    "spacing_hub": {
+      "inner": {
+        "w": 1280,
+        "h": 800
+      },
+      "visual": {
+        "w": 1280,
+        "h": 800,
+        "scale": 1
+      },
+      "scroll": {
+        "x": 1280,
+        "y": 800,
+        "cw": 1280,
+        "ch": 800
+      },
+      "hScroll": false,
+      "vScroll": false,
+      "htmlFont": "16px",
+      "bodyFont": "16px",
+      "clippedN": 0,
+      "clipped": [],
+      "fixed": [],
+      "canvas": null,
+      "dialog": null,
+      "viewportMeta": "width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover"
+    },
+    "spacing_settings": {
+      "inner": {
+        "w": 1280,
+        "h": 800
+      },
+      "visual": {
+        "w": 1280,
+        "h": 800,
+        "scale": 1
+      },
+      "scroll": {
+        "x": 1280,
+        "y": 800,
+        "cw": 1280,
+        "ch": 800
+      },
+      "hScroll": false,
+      "vScroll": false,
+      "htmlFont": "16px",
+      "bodyFont": "16px",
+      "clippedN": 0,
+      "clipped": [],
+      "fixed": [],
+      "canvas": null,
+      "dialog": {
+        "w": 900,
+        "h": 720,
+        "y": 40,
+        "x": 190,
+        "cutR": false,
+        "cutB": false
+      },
+      "viewportMeta": "width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover"
+    }
+  },
+  "walk": {
+    "z200_auth": {
+      "inner": {
+        "w": 640,
+        "h": 400
+      },
+      "visual": {
+        "w": 640,
+        "h": 400,
+        "scale": 1
+      },
+      "scroll": {
+        "x": 640,
+        "y": 400,
+        "cw": 640,
+        "ch": 400
+      },
+      "hScroll": false,
+      "vScroll": false,
+      "htmlFont": "16px",
+      "bodyFont": "16px",
+      "clippedN": 9,
+      "clipped": [
+        {
+          "name": "Sign in with your company's sign-in",
+          "cut": "B",
+          "r": {
+            "x": 215,
+            "y": 382,
+            "w": 211,
+            "h": 25
+          }
+        },
+        {
+          "name": "Create an account",
+          "cut": "B",
+          "r": {
+            "x": 334,
+            "y": 446,
+            "w": 109,
+            "h": 25
+          }
+        },
+        {
+          "name": "Forgot password?",
+          "cut": "B",
+          "r": {
+            "x": 266,
+            "y": 477,
+            "w": 108,
+            "h": 27
+          }
+        },
+        {
+          "name": "Privacy Policy",
+          "cut": "B",
+          "r": {
+            "x": 133,
+            "y": 625,
+            "w": 76,
+            "h": 19
+          }
+        },
+        {
+          "name": "Terms of Service",
+          "cut": "B",
+          "r": {
+            "x": 225,
+            "y": 625,
+            "w": 91,
+            "h": 19
+          }
+        },
+        {
+          "name": "Pricing",
+          "cut": "B",
+          "r": {
+            "x": 332,
+            "y": 625,
+            "w": 38,
+            "h": 19
+          }
+        },
+        {
+          "name": "Docs",
+          "cut": "B",
+          "r": {
+            "x": 386,
+            "y": 625,
+            "w": 28,
+            "h": 19
+          }
+        },
+        {
+          "name": "About Kal Voe",
+          "cut": "B",
+          "r": {
+            "x": 430,
+            "y": 625,
+            "w": 77,
+            "h": 19
+          }
+        },
+        {
+          "name": "Contact",
+          "cut": "B",
+          "r": {
+            "x": 298,
+            "y": 649,
+            "w": 44,
+            "h": 19
+          }
+        }
+      ],
+      "fixed": [],
+      "canvas": null,
+      "dialog": null,
+      "viewportMeta": "width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover"
+    },
+    "z200_home": {
+      "inner": {
+        "w": 640,
+        "h": 400
+      },
+      "visual": {
+        "w": 640,
+        "h": 400,
+        "scale": 1
+      },
+      "scroll": {
+        "x": 640,
+        "y": 400,
+        "cw": 640,
+        "ch": 400
+      },
+      "hScroll": false,
+      "vScroll": false,
+      "htmlFont": "16px",
+      "bodyFont": "16px",
+      "clippedN": 5,
+      "clipped": [
+        {
+          "name": "New / Import",
+          "cut": "R",
+          "r": {
+            "x": 625,
+            "y": 56,
+            "w": 125,
+            "h": 44
+          }
+        },
+        {
+          "name": "Sort by Size",
+          "cut": "R",
+          "r": {
+            "x": 631,
+            "y": 125,
+            "w": 92,
+            "h": 15
+          }
+        },
+        {
+          "name": "Grid view",
+          "cut": "R",
+          "r": {
+            "x": 729,
+            "y": 120,
+            "w": 24,
+            "h": 24
+          }
+        },
+        {
+          "name": "P80ZIG307e walk 2:55 PM Dec 13, 2026",
+          "cut": "R",
+          "r": {
+            "x": 177,
+            "y": 149,
+            "w": 582,
+            "h": 51
+          }
+        },
+        {
+          "name": "More actions for P80ZIG307e walk",
+          "cut": "R",
+          "r": {
+            "x": 729,
+            "y": 162,
+            "w": 24,
+            "h": 24
+          }
+        }
+      ],
+      "fixed": [
+        {
+          "name": "Home navigation",
+          "h": 356,
+          "y": 44,
+          "pos": "sticky"
+        }
+      ],
+      "canvas": null,
+      "dialog": null,
+      "viewportMeta": "width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover"
+    },
+    "z200_menu": {
+      "inner": {
+        "w": 640,
+        "h": 400
+      },
+      "visual": {
+        "w": 640,
+        "h": 400,
+        "scale": 1
+      },
+      "scroll": {
+        "x": 640,
+        "y": 400,
+        "cw": 640,
+        "ch": 400
+      },
+      "hScroll": false,
+      "vScroll": false,
+      "htmlFont": "16px",
+      "bodyFont": "16px",
+      "clippedN": 5,
+      "clipped": [
+        {
+          "name": "New / Import",
+          "cut": "R",
+          "r": {
+            "x": 625,
+            "y": 56,
+            "w": 125,
+            "h": 44
+          }
+        },
+        {
+          "name": "Sort by Size",
+          "cut": "R",
+          "r": {
+            "x": 631,
+            "y": 125,
+            "w": 92,
+            "h": 15
+          }
+        },
+        {
+          "name": "Grid view",
+          "cut": "R",
+          "r": {
+            "x": 729,
+            "y": 120,
+            "w": 24,
+            "h": 24
+          }
+        },
+        {
+          "name": "P80ZIG307e walk 2:55 PM Dec 13, 2026",
+          "cut": "R",
+          "r": {
+            "x": 177,
+            "y": 149,
+            "w": 582,
+            "h": 51
+          }
+        },
+        {
+          "name": "More actions for P80ZIG307e walk",
+          "cut": "R",
+          "r": {
+            "x": 729,
+            "y": 162,
+            "w": 24,
+            "h": 24
+          }
+        }
+      ],
+      "fixed": [
+        {
+          "name": "Home navigation",
+          "h": 356,
+          "y": 44,
+          "pos": "sticky"
+        }
+      ],
+      "canvas": null,
+      "dialog": null,
+      "viewportMeta": "width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover"
+    },
+    "z200_settings": {
+      "inner": {
+        "w": 640,
+        "h": 400
+      },
+      "visual": {
+        "w": 640,
+        "h": 400,
+        "scale": 1
+      },
+      "scroll": {
+        "x": 640,
+        "y": 400,
+        "cw": 640,
+        "ch": 400
+      },
+      "hScroll": false,
+      "vScroll": false,
+      "htmlFont": "16px",
+      "bodyFont": "16px",
+      "clippedN": 16,
+      "clipped": [
+        {
+          "name": "INPUT",
+          "cut": "B",
+          "r": {
+            "x": 241,
+            "y": 397,
+            "w": 358,
+            "h": 34
+          }
+        },
+        {
+          "name": "24h",
+          "cut": "B",
+          "r": {
+            "x": 242,
+            "y": 593,
+            "w": 49,
+            "h": 32
+          }
+        },
+        {
+          "name": "3d",
+          "cut": "B",
+          "r": {
+            "x": 291,
+            "y": 593,
+            "w": 41,
+            "h": 32
+          }
+        },
+        {
+          "name": "7d",
+          "cut": "B",
+          "r": {
+            "x": 332,
+            "y": 593,
+            "w": 40,
+            "h": 32
+          }
+        },
+        {
+          "name": "30d",
+          "cut": "B",
+          "r": {
+            "x": 372,
+            "y": 593,
+            "w": 50,
+            "h": 32
+          }
+        },
+        {
+          "name": "Never",
+          "cut": "B",
+          "r": {
+            "x": 421,
+            "y": 593,
+            "w": 60,
+            "h": 32
+          }
+        },
+        {
+          "name": "Show recipient email + document name",
+          "cut": "B",
+          "r": {
+            "x": 241,
+            "y": 669,
+            "w": 358,
+            "h": 20
+          }
+        },
+        {
+          "name": "Off",
+          "cut": "B",
+          "r": {
+            "x": 242,
+            "y": 733,
+            "w": 44,
+            "h": 32
+          }
+        },
+        {
+          "name": "PDF only",
+          "cut": "B",
+          "r": {
+            "x": 286,
+            "y": 733,
+            "w": 80,
+            "h": 32
+          }
+        },
+        {
+          "name": "PDF + images",
+          "cut": "B",
+          "r": {
+            "x": 366,
+            "y": 733,
+            "w": 107,
+            "h": 32
+          }
+        },
+        {
+          "name": "Delete this account",
+          "cut": "B",
+          "r": {
+            "x": 266,
+            "y": 1214,
+            "w": 138,
+            "h": 44
+          }
+        },
+        {
+          "name": "New / Import",
+          "cut": "R",
+          "r": {
+            "x": 625,
+            "y": 56,
+            "w": 125,
+            "h": 44
+          }
+        },
+        {
+          "name": "Sort by Size",
+          "cut": "R",
+          "r": {
+            "x": 631,
+            "y": 125,
+            "w": 92,
+            "h": 15
+          }
+        },
+        {
+          "name": "Grid view",
+          "cut": "R",
+          "r": {
+            "x": 729,
+            "y": 120,
+            "w": 24,
+            "h": 24
+          }
+        }
+      ],
+      "fixed": [
+        {
+          "name": "Home navigation",
+          "h": 356,
+          "y": 44,
+          "pos": "sticky"
+        }
+      ],
+      "canvas": null,
+      "dialog": {
+        "w": 608,
+        "h": 260,
+        "y": 70,
+        "x": 16,
+        "cutR": false,
+        "cutB": false
+      },
+      "viewportMeta": "width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover"
+    },
+    "z200_viewer": {
+      "inner": {
+        "w": 640,
+        "h": 400
+      },
+      "visual": {
+        "w": 640,
+        "h": 400,
+        "scale": 1
+      },
+      "scroll": {
+        "x": 640,
+        "y": 400,
+        "cw": 640,
+        "ch": 400
+      },
+      "hScroll": false,
+      "vScroll": false,
+      "htmlFont": "16px",
+      "bodyFont": "16px",
+      "clippedN": 0,
+      "clipped": [],
+      "fixed": [],
+      "canvas": null,
+      "dialog": null,
+      "viewportMeta": "width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover"
+    },
+    "z400_auth": {
+      "inner": {
+        "w": 320,
+        "h": 200
+      },
+      "visual": {
+        "w": 320,
+        "h": 200,
+        "scale": 1
+      },
+      "scroll": {
+        "x": 320,
+        "y": 200,
+        "cw": 320,
+        "ch": 200
+      },
+      "hScroll": false,
+      "vScroll": false,
+      "htmlFont": "16px",
+      "bodyFont": "16px",
+      "clippedN": 12,
+      "clipped": [
+        {
+          "name": "INPUT",
+          "cut": "B",
+          "r": {
+            "x": 37,
+            "y": 195,
+            "w": 246,
+            "h": 38
+          }
+        },
+        {
+          "name": "INPUT",
+          "cut": "B",
+          "r": {
+            "x": 37,
+            "y": 268,
+            "w": 246,
+            "h": 38
+          }
+        },
+        {
+          "name": "Sign in",
+          "cut": "B",
+          "r": {
+            "x": 37,
+            "y": 326,
+            "w": 246,
+            "h": 40
+          }
+        },
+        {
+          "name": "Sign in with your company's sign-in",
+          "cut": "B",
+          "r": {
+            "x": 55,
+            "y": 374,
+            "w": 211,
+            "h": 25
+          }
+        },
+        {
+          "name": "Create an account",
+          "cut": "B",
+          "r": {
+            "x": 136,
+            "y": 438,
+            "w": 122,
+            "h": 44
+          }
+        },
+        {
+          "name": "Forgot password?",
+          "cut": "B",
+          "r": {
+            "x": 106,
+            "y": 487,
+            "w": 108,
+            "h": 27
+          }
+        },
+        {
+          "name": "Privacy Policy",
+          "cut": "B",
+          "r": {
+            "x": 19,
+            "y": 628,
+            "w": 76,
+            "h": 19
+          }
+        },
+        {
+          "name": "Terms of Service",
+          "cut": "B",
+          "r": {
+            "x": 111,
+            "y": 628,
+            "w": 91,
+            "h": 19
+          }
+        },
+        {
+          "name": "Pricing",
+          "cut": "B",
+          "r": {
+            "x": 219,
+            "y": 628,
+            "w": 38,
+            "h": 19
+          }
+        },
+        {
+          "name": "Docs",
+          "cut": "B",
+          "r": {
+            "x": 273,
+            "y": 628,
+            "w": 28,
+            "h": 19
+          }
+        },
+        {
+          "name": "About Kal Voe",
+          "cut": "B",
+          "r": {
+            "x": 92,
+            "y": 651,
+            "w": 77,
+            "h": 19
+          }
+        },
+        {
+          "name": "Contact",
+          "cut": "B",
+          "r": {
+            "x": 185,
+            "y": 651,
+            "w": 44,
+            "h": 19
+          }
+        }
+      ],
+      "fixed": [],
+      "canvas": null,
+      "dialog": null,
+      "viewportMeta": "width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover"
+    },
+    "z400_home": {
+      "inner": {
+        "w": 320,
+        "h": 200
+      },
+      "visual": {
+        "w": 320,
+        "h": 200,
+        "scale": 1
+      },
+      "scroll": {
+        "x": 320,
+        "y": 200,
+        "cw": 320,
+        "ch": 200
+      },
+      "hScroll": false,
+      "vScroll": false,
+      "htmlFont": "16px",
+      "bodyFont": "16px",
+      "clippedN": 5,
+      "clipped": [
+        {
+          "name": "Account menu",
+          "cut": "R",
+          "r": {
+            "x": 292,
+            "y": 50,
+            "w": 44,
+            "h": 44
+          }
+        },
+        {
+          "name": "Sort by File",
+          "cut": "B",
+          "r": {
+            "x": 56,
+            "y": 218,
+            "w": 220,
+            "h": 15
+          }
+        },
+        {
+          "name": "Grid view",
+          "cut": "B",
+          "r": {
+            "x": 286,
+            "y": 214,
+            "w": 24,
+            "h": 24
+          }
+        },
+        {
+          "name": "P80ZIG307e walk Dec 13, 2026",
+          "cut": "B",
+          "r": {
+            "x": 0,
+            "y": 242,
+            "w": 320,
+            "h": 61
+          }
+        },
+        {
+          "name": "More actions for P80ZIG307e walk",
+          "cut": "B",
+          "r": {
+            "x": 276,
+            "y": 251,
+            "w": 44,
+            "h": 44
+          }
+        }
+      ],
+      "fixed": [],
+      "canvas": null,
+      "dialog": null,
+      "viewportMeta": "width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover"
+    },
+    "z400_menu": {
+      "inner": {
+        "w": 320,
+        "h": 200
+      },
+      "visual": {
+        "w": 320,
+        "h": 200,
+        "scale": 1
+      },
+      "scroll": {
+        "x": 320,
+        "y": 200,
+        "cw": 320,
+        "ch": 200
+      },
+      "hScroll": false,
+      "vScroll": false,
+      "htmlFont": "16px",
+      "bodyFont": "16px",
+      "clippedN": 6,
+      "clipped": [
+        {
+          "name": "Documents",
+          "cut": "L",
+          "r": {
+            "x": -8,
+            "y": 50,
+            "w": 101,
+            "h": 44
+          }
+        },
+        {
+          "name": "Select",
+          "cut": "L",
+          "r": {
+            "x": -4,
+            "y": 159,
+            "w": 66,
+            "h": 44
+          }
+        },
+        {
+          "name": "Sort by File",
+          "cut": "B",
+          "r": {
+            "x": 40,
+            "y": 218,
+            "w": 220,
+            "h": 15
+          }
+        },
+        {
+          "name": "Grid view",
+          "cut": "B",
+          "r": {
+            "x": 270,
+            "y": 214,
+            "w": 24,
+            "h": 24
+          }
+        },
+        {
+          "name": "P80ZIG307e walk Dec 13, 2026",
+          "cut": "LB",
+          "r": {
+            "x": -16,
+            "y": 242,
+            "w": 320,
+            "h": 61
+          }
+        },
+        {
+          "name": "More actions for P80ZIG307e walk",
+          "cut": "B",
+          "r": {
+            "x": 260,
+            "y": 251,
+            "w": 44,
+            "h": 44
+          }
+        }
+      ],
+      "fixed": [],
+      "canvas": null,
+      "dialog": null,
+      "viewportMeta": "width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover"
+    },
+    "z400_settings": {
+      "inner": {
+        "w": 320,
+        "h": 200
+      },
+      "visual": {
+        "w": 320,
+        "h": 200,
+        "scale": 1
+      },
+      "scroll": {
+        "x": 320,
+        "y": 200,
+        "cw": 320,
+        "ch": 200
+      },
+      "hScroll": false,
+      "vScroll": false,
+      "htmlFont": "16px",
+      "bodyFont": "16px",
+      "clippedN": 20,
+      "clipped": [
+        {
+          "name": "Documents",
+          "cut": "L",
+          "r": {
+            "x": -8,
+            "y": 50,
+            "w": 101,
+            "h": 44
+          }
+        },
+        {
+          "name": "Connected services",
+          "cut": "R",
+          "r": {
+            "x": 254,
+            "y": 68,
+            "w": 137,
+            "h": 44
+          }
+        },
+        {
+          "name": "Subscription",
+          "cut": "R",
+          "r": {
+            "x": 393,
+            "y": 68,
+            "w": 95,
+            "h": 44
+          }
+        },
+        {
+          "name": "INPUT",
+          "cut": "B",
+          "r": {
+            "x": 16,
+            "y": 310,
+            "w": 288,
+            "h": 44
+          }
+        },
+        {
+          "name": "INPUT",
+          "cut": "B",
+          "r": {
+            "x": 16,
+            "y": 397,
+            "w": 288,
+            "h": 44
+          }
+        },
+        {
+          "name": "24h",
+          "cut": "B",
+          "r": {
+            "x": 17,
+            "y": 639,
+            "w": 57,
+            "h": 44
+          }
+        },
+        {
+          "name": "3d",
+          "cut": "B",
+          "r": {
+            "x": 74,
+            "y": 639,
+            "w": 57,
+            "h": 44
+          }
+        },
+        {
+          "name": "7d",
+          "cut": "B",
+          "r": {
+            "x": 132,
+            "y": 639,
+            "w": 57,
+            "h": 44
+          }
+        },
+        {
+          "name": "30d",
+          "cut": "B",
+          "r": {
+            "x": 189,
+            "y": 639,
+            "w": 57,
+            "h": 44
+          }
+        },
+        {
+          "name": "Never",
+          "cut": "B",
+          "r": {
+            "x": 247,
+            "y": 639,
+            "w": 56,
+            "h": 44
+          }
+        },
+        {
+          "name": "Show recipient email + document name",
+          "cut": "B",
+          "r": {
+            "x": 16,
+            "y": 727,
+            "w": 288,
+            "h": 44
+          }
+        },
+        {
+          "name": "Off",
+          "cut": "B",
+          "r": {
+            "x": 17,
+            "y": 815,
+            "w": 96,
+            "h": 44
+          }
+        },
+        {
+          "name": "PDF only",
+          "cut": "B",
+          "r": {
+            "x": 113,
+            "y": 815,
+            "w": 96,
+            "h": 44
+          }
+        },
+        {
+          "name": "PDF + images",
+          "cut": "B",
+          "r": {
+            "x": 208,
+            "y": 815,
+            "w": 95,
+            "h": 44
+          }
+        }
+      ],
+      "fixed": [],
+      "canvas": null,
+      "dialog": {
+        "w": 320,
+        "h": 200,
+        "y": 0,
+        "x": 0,
+        "cutR": false,
+        "cutB": false
+      },
+      "viewportMeta": "width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover"
+    },
+    "z400_viewer": {
+      "inner": {
+        "w": 320,
+        "h": 200
+      },
+      "visual": {
+        "w": 320,
+        "h": 200,
+        "scale": 1
+      },
+      "scroll": {
+        "x": 320,
+        "y": 200,
+        "cw": 320,
+        "ch": 200
+      },
+      "hScroll": false,
+      "vScroll": false,
+      "htmlFont": "16px",
+      "bodyFont": "16px",
+      "clippedN": 8,
+      "clipped": [
+        {
+          "name": "Shape tools",
+          "cut": "R",
+          "r": {
+            "x": 309,
+            "y": 46,
+            "w": 44,
+            "h": 44
+          }
+        },
+        {
+          "name": "Text tools",
+          "cut": "R",
+          "r": {
+            "x": 359,
+            "y": 46,
+            "w": 44,
+            "h": 44
+          }
+        },
+        {
+          "name": "Measure tools",
+          "cut": "R",
+          "r": {
+            "x": 409,
+            "y": 46,
+            "w": 44,
+            "h": 44
+          }
+        },
+        {
+          "name": "Insert tools",
+          "cut": "R",
+          "r": {
+            "x": 459,
+            "y": 46,
+            "w": 44,
+            "h": 44
+          }
+        },
+        {
+          "name": "Rectangle Select",
+          "cut": "R",
+          "r": {
+            "x": 520,
+            "y": 46,
+            "w": 44,
+            "h": 44
+          }
+        },
+        {
+          "name": "Lasso Select",
+          "cut": "R",
+          "r": {
+            "x": 570,
+            "y": 46,
+            "w": 44,
+            "h": 44
+          }
+        },
+        {
+          "name": "Text Select",
+          "cut": "R",
+          "r": {
+            "x": 620,
+            "y": 46,
+            "w": 44,
+            "h": 44
+          }
+        },
+        {
+          "name": "Add plan",
+          "cut": "B",
+          "r": {
+            "x": 114,
+            "y": 243,
+            "w": 91,
+            "h": 37
+          }
+        }
+      ],
+      "fixed": [],
+      "canvas": null,
+      "dialog": null,
+      "viewportMeta": "width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover"
+    },
+    "font24_home": {
+      "inner": {
+        "w": 1280,
+        "h": 800
+      },
+      "visual": {
+        "w": 1280,
+        "h": 800,
+        "scale": 1
+      },
+      "scroll": {
+        "x": 1280,
+        "y": 800,
+        "cw": 1280,
+        "ch": 800
+      },
+      "hScroll": false,
+      "vScroll": false,
+      "htmlFont": "24px",
+      "bodyFont": "24px",
+      "clippedN": 0,
+      "clipped": [],
+      "fixed": [
+        {
+          "name": "Home navigation",
+          "h": 752,
+          "y": 48,
+          "pos": "sticky"
+        }
+      ],
+      "canvas": null,
+      "dialog": null,
+      "viewportMeta": "width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover"
+    },
+    "spacing_home": {
+      "inner": {
+        "w": 1280,
+        "h": 800
+      },
+      "visual": {
+        "w": 1280,
+        "h": 800,
+        "scale": 1
+      },
+      "scroll": {
+        "x": 1280,
+        "y": 800,
+        "cw": 1280,
+        "ch": 800
+      },
+      "hScroll": false,
+      "vScroll": false,
+      "htmlFont": "16px",
+      "bodyFont": "16px",
+      "clippedN": 0,
+      "clipped": [],
+      "fixed": [
+        {
+          "name": "Home navigation",
+          "h": 768,
+          "y": 32,
+          "pos": "sticky"
+        }
+      ],
+      "canvas": null,
+      "dialog": null,
+      "viewportMeta": "width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover"
+    }
+  },
+  "plot": {
+    "z200_landing_text": "Plot Shop drawings for a job. One .plt in the job folder. New Project Open… RECENT P12Pass12Job · P12Pass12Plot.plt",
+    "z200_hasSignIn": false,
+    "z200_hasP12": true,
+    "z200_landing": {
+      "inner": {
+        "w": 640,
+        "h": 400
+      },
+      "visual": {
+        "w": 640,
+        "h": 400,
+        "scale": 1
+      },
+      "scroll": {
+        "x": 640,
+        "y": 400,
+        "cw": 640,
+        "ch": 400
+      },
+      "hScroll": false,
+      "vScroll": false,
+      "htmlFont": "16px",
+      "bodyFont": "16px",
+      "clippedN": 0,
+      "clipped": [],
+      "fixed": [],
+      "canvas": null,
+      "dialog": null,
+      "viewportMeta": "width=device-width, initial-scale=1"
+    },
+    "z200_create": {
+      "inner": {
+        "w": 640,
+        "h": 400
+      },
+      "visual": {
+        "w": 640,
+        "h": 400,
+        "scale": 1
+      },
+      "scroll": {
+        "x": 640,
+        "y": 400,
+        "cw": 640,
+        "ch": 400
+      },
+      "hScroll": false,
+      "vScroll": false,
+      "htmlFont": "16px",
+      "bodyFont": "16px",
+      "clippedN": 0,
+      "clipped": [],
+      "fixed": [],
+      "canvas": null,
+      "dialog": {
+        "w": 320,
+        "h": 218,
+        "y": 91,
+        "x": 160,
+        "cutR": false,
+        "cutB": false
+      },
+      "viewportMeta": "width=device-width, initial-scale=1"
+    },
+    "z400_landing_text": "Plot Shop drawings for a job. One .plt in the job folder. New Project Open… RECENT P12Pass12Job · P12Pass12Plot.plt",
+    "z400_hasSignIn": false,
+    "z400_hasP12": true,
+    "z400_landing": {
+      "inner": {
+        "w": 320,
+        "h": 200
+      },
+      "visual": {
+        "w": 320,
+        "h": 200,
+        "scale": 1
+      },
+      "scroll": {
+        "x": 320,
+        "y": 200,
+        "cw": 320,
+        "ch": 200
+      },
+      "hScroll": false,
+      "vScroll": false,
+      "htmlFont": "16px",
+      "bodyFont": "16px",
+      "clippedN": 0,
+      "clipped": [],
+      "fixed": [],
+      "canvas": null,
+      "dialog": null,
+      "viewportMeta": "width=device-width, initial-scale=1"
+    },
+    "z400_create": {
+      "inner": {
+        "w": 320,
+        "h": 200
+      },
+      "visual": {
+        "w": 320,
+        "h": 200,
+        "scale": 1
+      },
+      "scroll": {
+        "x": 320,
+        "y": 200,
+        "cw": 320,
+        "ch": 200
+      },
+      "hScroll": false,
+      "vScroll": false,
+      "htmlFont": "16px",
+      "bodyFont": "16px",
+      "clippedN": 3,
+      "clipped": [
+        {
+          "name": "Create Project Job folder Project name Create Canc",
+          "cut": "R",
+          "r": {
+            "x": 16,
+            "y": 12,
+            "w": 320,
+            "h": 176
+          }
+        },
+        {
+          "name": "Create",
+          "cut": "B",
+          "r": {
+            "x": 33,
+            "y": 185,
+            "w": 139,
+            "h": 28
+          }
+        },
+        {
+          "name": "Cancel",
+          "cut": "B",
+          "r": {
+            "x": 180,
+            "y": 185,
+            "w": 139,
+            "h": 28
+          }
+        }
+      ],
+      "fixed": [],
+      "canvas": null,
+      "dialog": {
+        "w": 320,
+        "h": 176,
+        "y": 12,
+        "x": 16,
+        "cutR": true,
+        "cutB": false
+      },
+      "viewportMeta": "width=device-width, initial-scale=1"
+    },
+    "font24_landing": {
+      "inner": {
+        "w": 1280,
+        "h": 800
+      },
+      "visual": {
+        "w": 1280,
+        "h": 800,
+        "scale": 1
+      },
+      "scroll": {
+        "x": 1280,
+        "y": 800,
+        "cw": 1280,
+        "ch": 800
+      },
+      "hScroll": false,
+      "vScroll": false,
+      "htmlFont": "24px",
+      "bodyFont": "24px",
+      "clippedN": 0,
+      "clipped": [],
+      "fixed": [],
+      "canvas": null,
+      "dialog": null,
+      "viewportMeta": "width=device-width, initial-scale=1"
+    },
+    "spacing_landing": {
+      "inner": {
+        "w": 1280,
+        "h": 800
+      },
+      "visual": {
+        "w": 1280,
+        "h": 800,
+        "scale": 1
+      },
+      "scroll": {
+        "x": 1280,
+        "y": 800,
+        "cw": 1280,
+        "ch": 800
+      },
+      "hScroll": false,
+      "vScroll": false,
+      "htmlFont": "16px",
+      "bodyFont": "16px",
+      "clippedN": 0,
+      "clipped": [],
+      "fixed": [],
+      "canvas": null,
+      "dialog": null,
+      "viewportMeta": "width=device-width, initial-scale=1"
+    }
+  },
+  "meta": {
+    "viewportSurvey": "1",
+    "surveyViewport": "width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover",
+    "walkViewport": "width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover",
+    "plotViewport": "width=device-width, initial-scale=1"
+  },
+  "table": [
+    {
+      "app": "survey",
+      "z200h": false,
+      "z400h": false,
+      "z200clip": 0,
+      "z400clip": 2
+    },
+    {
+      "app": "walk",
+      "z200h": false,
+      "z400h": false,
+      "z200clip": 5,
+      "z400clip": 5
+    },
+    {
+      "app": "plot",
+      "z200h": false,
+      "z400h": false,
+      "z200clip": 0,
+      "z400clip": 0
+    }
+  ],
+  "failed": []
+}
