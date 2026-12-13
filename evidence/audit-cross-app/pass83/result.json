@@ -1,0 +1,450 @@
+{
+  "code": {
+    "survey": "ea0896ff0",
+    "walkthu": "e3d5943",
+    "plotMain": "2671aee1f",
+    "jwtExp": "3600"
+  },
+  "seed": {
+    "pId": "f273d735-e303-478e-9ed6-513549d8d894",
+    "docIds": [
+      "9958f642-455c-4aaf-8935-a91edf37466b",
+      "4166d559-5b8c-4cc7-b469-ff7f2075284e",
+      "ae4410da-2a04-41f5-a41b-d210f55abbd4",
+      "b9820dae-09b6-4031-a750-cca93c8b45c2",
+      "23ef1804-44c8-4dce-a96d-d9d43100617d"
+    ],
+    "walkIds": [
+      "70c9c9f5-5394-4509-b45e-a646c0d2dd04",
+      "66ea65a4-3901-4185-9f44-0f134e6e01c6",
+      "762e28a3-0492-45e5-84dd-eab2b7c356af",
+      "6123fd46-e202-493e-aef0-6de491fda7cf",
+      "50e34b1f-af1b-417e-be9a-b52633dc1ca6"
+    ],
+    "floorId": "43863b21-1937-4172-ab64-9426726b7058",
+    "A_ID": "c83f0000-0000-4000-8000-000000000001"
+  },
+  "locales": {
+    "es-ES": {
+      "survey": {
+        "intl": {
+          "htmlLang": null,
+          "htmlDir": null,
+          "computedDir": "ltr",
+          "bodyDir": "ltr",
+          "nav": "es-ES",
+          "langs": [
+            "es-ES"
+          ],
+          "date": "13/12/2026, 10:30:00",
+          "dateShort": "13/12/2026",
+          "num": "1234,5",
+          "comma": null,
+          "dot": 2.5
+        },
+        "hub": "Home Survey Documents Projects Templates Archive PA P83 Alpha Synced · Pro Projects 1 project Ctrl K New project P83ZIG307e job P 1 New / Import Send to Plot Send to Walkthru Manage team Open all Files Issues Tasks Activity Photos Files 5 Name Last edited by Edited Zebra.pdf PA P83 11d ago Álvaro.pdf PA P83 11d ago Aaron.pdf PA P83 11d ago Café.pdf PA P83 11d ago étude.pdf PA P83 11d ago From your Kal Voe account Walkthru Zebra walk 0 drawings · 0 nodes · added Just now Open walk Site photos 0 Audio 0 Video 0 Notes 0 Next actions 0 étude walk 0 drawings · 0 nodes · added Just now Open walk Site photos 0 Audio 0 Video 0 Notes 0 Next actions 0 Café walk 0 drawings · 0 nodes · added Just now Op",
+        "chrome": {
+          "documents": true,
+          "lastEdited": true,
+          "issues": true,
+          "signIn": false,
+          "settings": false,
+          "start": false
+        },
+        "names": [],
+        "nameOrder": [],
+        "issues": "Home Survey Documents Projects Templates Archive PA P83 Alpha Synced · Pro Projects 1 project Ctrl K New project P83ZIG307e job P 1 New / Import Send to Plot Send to Walkthru Manage team Open all Files Issues Tasks Activity Photos New issue Created by me Assigned to me Due soon Overdue Unstarted 0 Started 2 Done 0 Any assignee ID Summary Status Assignee Links Due ISS-2 étude light Open Unassigned — Jan 15 ISS-1 Álvaro door Open Unassigned — Dec 13"
+      },
+      "walk": {
+        "home": "Home Walkthru Documents 5 Projects Templates 0 Archive EA e2e-p83-a Synced · Pro Documents 5 documents Search documents Select New / Import File ↑ Project Last edited Size Aaron walk P83ZIG307e job 11:30 PM Dec 1, 2026 Álvaro walk P83ZIG307e job 11:30 PM Dec 1, 2026 Café walk P83ZIG307e job 11:30 PM Dec 1, 2026 étude walk P83ZIG307e job 11:30 PM Dec 1, 2026 Zebra walk P83ZIG307e job 11:30 PM Dec 1, 2026 Preview Aaron walk P83ZIG307e job Last edited Dec 1, 2026 Created Dec 1, 2026 Open Double-click a row to open it",
+        "intl": {
+          "htmlLang": "en",
+          "htmlDir": null,
+          "computedDir": "ltr",
+          "bodyDir": "ltr",
+          "nav": "es-ES",
+          "langs": [
+            "es-ES"
+          ],
+          "date": "13/12/2026, 10:30:00",
+          "dateShort": "13/12/2026",
+          "num": "1234,5",
+          "comma": null,
+          "dot": 2.5
+        },
+        "chrome": {
+          "documents": true,
+          "lastEdited": true,
+          "issues": false,
+          "signIn": false,
+          "settings": false,
+          "start": false
+        },
+        "nameOrder": [
+          "Aaron walk",
+          "Álvaro walk",
+          "Café walk",
+          "étude walk",
+          "Zebra walk"
+        ]
+      },
+      "plot": {}
+    },
+    "de-DE": {
+      "survey": {
+        "intl": {
+          "htmlLang": null,
+          "htmlDir": null,
+          "computedDir": "ltr",
+          "bodyDir": "ltr",
+          "nav": "de-DE",
+          "langs": [
+            "de-DE"
+          ],
+          "date": "13.12.2026, 10:30:00",
+          "dateShort": "13.12.2026",
+          "num": "1.234,5",
+          "comma": null,
+          "dot": 2.5
+        },
+        "hub": "Home Survey Documents Projects Templates Archive PA P83 Alpha Synced · Pro Projects 1 project Ctrl K New project P83ZIG307e job P 1 New / Import Send to Plot Send to Walkthru Manage team Open all Files Issues Tasks Activity Photos Files 5 Name Last edited by Edited Zebra.pdf PA P83 11d ago Álvaro.pdf PA P83 11d ago Aaron.pdf PA P83 11d ago Café.pdf PA P83 11d ago étude.pdf PA P83 11d ago From your Kal Voe account Walkthru Zebra walk 0 drawings · 0 nodes · added Just now Open walk Site photos 0 Audio 0 Video 0 Notes 0 Next actions 0 étude walk 0 drawings · 0 nodes · added Just now Open walk Site photos 0 Audio 0 Video 0 Notes 0 Next actions 0 Café walk 0 drawings · 0 nodes · added Just now Op",
+        "chrome": {
+          "documents": true,
+          "lastEdited": true,
+          "issues": true,
+          "signIn": false,
+          "settings": false,
+          "start": false
+        },
+        "names": [],
+        "nameOrder": [],
+        "issues": "Home Survey Documents Projects Templates Archive PA P83 Alpha Synced · Pro Projects 1 project Ctrl K New project P83ZIG307e job P 1 New / Import Send to Plot Send to Walkthru Manage team Open all Files Issues Tasks Activity Photos New issue Created by me Assigned to me Due soon Overdue Unstarted 0 Started 2 Done 0 Any assignee ID Summary Status Assignee Links Due ISS-2 étude light Open Unassigned — Jan 15 ISS-1 Álvaro door Open Unassigned — Dec 13",
+        "settings": "Home Survey Documents Projects Templates Archive PA P83 Alpha Synced · Pro Projects 1 project Ctrl K New project P83ZIG307e job P 1 New / Import Send to Plot Send to Walkthru Manage team Open all Files Issues Tasks Activity Photos New issue Created by me Assigned to me Due soon Overdue Unstarted 0 Started 2 Done 0 Any assignee ID Summary Status Assignee Links Due ISS-2 étude light Open Unassigned — Jan 15 ISS-1 Álvaro door Open Unassigned — Dec 13",
+        "unitsVisible": false,
+        "scaleOpen": false
+      },
+      "walk": {
+        "home": "Home Walkthru Documents 5 Projects Templates 0 Archive EA e2e-p83-a Synced · Pro Documents 5 documents Search documents Select New / Import File ↑ Project Last edited Size Aaron walk P83ZIG307e job 11:30 PM Dec 1, 2026 Álvaro walk P83ZIG307e job 11:30 PM Dec 1, 2026 Café walk P83ZIG307e job 11:30 PM Dec 1, 2026 étude walk P83ZIG307e job 11:30 PM Dec 1, 2026 Zebra walk P83ZIG307e job 11:30 PM Dec 1, 2026 Preview Aaron walk P83ZIG307e job Last edited Dec 1, 2026 Created Dec 1, 2026 Open Double-click a row to open it",
+        "intl": {
+          "htmlLang": "en",
+          "htmlDir": null,
+          "computedDir": "ltr",
+          "bodyDir": "ltr",
+          "nav": "de-DE",
+          "langs": [
+            "de-DE"
+          ],
+          "date": "13.12.2026, 10:30:00",
+          "dateShort": "13.12.2026",
+          "num": "1.234,5",
+          "comma": null,
+          "dot": 2.5
+        },
+        "chrome": {
+          "documents": true,
+          "lastEdited": true,
+          "issues": false,
+          "signIn": false,
+          "settings": false,
+          "start": false
+        },
+        "nameOrder": [
+          "Aaron walk",
+          "Álvaro walk",
+          "Café walk",
+          "étude walk",
+          "Zebra walk"
+        ],
+        "scaleOpen": false
+      },
+      "plot": {
+        "landing": "Plot Shop drawings for a job. One .plt in the job folder. New Project Open… RECENT P12Pass12Job · P12Pass12Plot.plt",
+        "hasP12": true,
+        "hasSignIn": false,
+        "intl": {
+          "htmlLang": "en",
+          "htmlDir": null,
+          "computedDir": "ltr",
+          "bodyDir": "ltr",
+          "nav": "de-DE",
+          "langs": [
+            "de-DE"
+          ],
+          "date": "13.12.2026, 10:30:00",
+          "dateShort": "13.12.2026",
+          "num": "1.234,5",
+          "comma": null,
+          "dot": 2.5
+        },
+        "desk": "Plot Shop drawings for a job. One .plt in the job folder. New Project Open… RECENT P12Pass12Job · P12Pass12Plot.plt",
+        "hasMic": false,
+        "calibrateEnabled": false
+      }
+    },
+    "fr-FR": {
+      "survey": {
+        "intl": {
+          "htmlLang": null,
+          "htmlDir": null,
+          "computedDir": "ltr",
+          "bodyDir": "ltr",
+          "nav": "fr-FR",
+          "langs": [
+            "fr-FR"
+          ],
+          "date": "13/12/2026 10:30:00",
+          "dateShort": "13/12/2026",
+          "num": "1 234,5",
+          "comma": null,
+          "dot": 2.5
+        },
+        "hub": "Home Survey Documents Projects Templates Archive PA P83 Alpha Synced · Pro Projects 1 project Ctrl K New project P83ZIG307e job P 1 New / Import Send to Plot Send to Walkthru Manage team Open all Files Issues Tasks Activity Photos Files 5 Name Last edited by Edited Zebra.pdf PA P83 11d ago Álvaro.pdf PA P83 11d ago Aaron.pdf PA P83 11d ago Café.pdf PA P83 11d ago étude.pdf PA P83 11d ago From your Kal Voe account Walkthru Zebra walk 0 drawings · 0 nodes · added 1 min ago Open walk Site photos 0 Audio 0 Video 0 Notes 0 Next actions 0 étude walk 0 drawings · 0 nodes · added 1 min ago Open walk Site photos 0 Audio 0 Video 0 Notes 0 Next actions 0 Café walk 0 drawings · 0 nodes · added 1 min ago",
+        "chrome": {
+          "documents": true,
+          "lastEdited": true,
+          "issues": true,
+          "signIn": false,
+          "settings": false,
+          "start": false
+        },
+        "names": [],
+        "nameOrder": [],
+        "issues": "Home Survey Documents Projects Templates Archive PA P83 Alpha Synced · Pro Projects 1 project Ctrl K New project P83ZIG307e job P 1 New / Import Send to Plot Send to Walkthru Manage team Open all Files Issues Tasks Activity Photos New issue Created by me Assigned to me Due soon Overdue Unstarted 0 Started 2 Done 0 Any assignee ID Summary Status Assignee Links Due ISS-2 étude light Open Unassigned — Jan 15 ISS-1 Álvaro door Open Unassigned — Dec 13"
+      },
+      "walk": {
+        "home": "Home Walkthru Documents 5 Projects Templates 0 Archive EA e2e-p83-a Synced · Pro Documents 5 documents Search documents Select New / Import File ↑ Project Last edited Size Aaron walk P83ZIG307e job 11:30 PM Dec 1, 2026 Álvaro walk P83ZIG307e job 11:30 PM Dec 1, 2026 Café walk P83ZIG307e job 11:30 PM Dec 1, 2026 étude walk P83ZIG307e job 11:30 PM Dec 1, 2026 Zebra walk P83ZIG307e job 11:30 PM Dec 1, 2026 Preview Aaron walk P83ZIG307e job Last edited Dec 1, 2026 Created Dec 1, 2026 Open Double-click a row to open it",
+        "intl": {
+          "htmlLang": "en",
+          "htmlDir": null,
+          "computedDir": "ltr",
+          "bodyDir": "ltr",
+          "nav": "fr-FR",
+          "langs": [
+            "fr-FR"
+          ],
+          "date": "13/12/2026 10:30:00",
+          "dateShort": "13/12/2026",
+          "num": "1 234,5",
+          "comma": null,
+          "dot": 2.5
+        },
+        "chrome": {
+          "documents": true,
+          "lastEdited": true,
+          "issues": false,
+          "signIn": false,
+          "settings": false,
+          "start": false
+        },
+        "nameOrder": [
+          "Aaron walk",
+          "Álvaro walk",
+          "Café walk",
+          "étude walk",
+          "Zebra walk"
+        ]
+      },
+      "plot": {}
+    },
+    "en-GB": {
+      "survey": {
+        "intl": {
+          "htmlLang": null,
+          "htmlDir": null,
+          "computedDir": "ltr",
+          "bodyDir": "ltr",
+          "nav": "en-GB",
+          "langs": [
+            "en-GB"
+          ],
+          "date": "13/12/2026, 10:30:00",
+          "dateShort": "13/12/2026",
+          "num": "1,234.5",
+          "comma": null,
+          "dot": 2.5
+        },
+        "hub": "Home Survey Documents Projects Templates Archive PA P83 Alpha Synced · Pro Projects 1 project Ctrl K New project P83ZIG307e job P 1 New / Import Send to Plot Send to Walkthru Manage team Open all Files Issues Tasks Activity Photos Files 5 Name Last edited by Edited Zebra.pdf PA P83 11d ago Álvaro.pdf PA P83 11d ago Aaron.pdf PA P83 11d ago Café.pdf PA P83 11d ago étude.pdf PA P83 11d ago From your Kal Voe account Walkthru Zebra walk 0 drawings · 0 nodes · added 1 min ago Open walk Site photos 0 Audio 0 Video 0 Notes 0 Next actions 0 étude walk 0 drawings · 0 nodes · added 1 min ago Open walk Site photos 0 Audio 0 Video 0 Notes 0 Next actions 0 Café walk 0 drawings · 0 nodes · added 1 min ago",
+        "chrome": {
+          "documents": true,
+          "lastEdited": true,
+          "issues": true,
+          "signIn": false,
+          "settings": false,
+          "start": false
+        },
+        "names": [],
+        "nameOrder": [],
+        "issues": "Home Survey Documents Projects Templates Archive PA P83 Alpha Synced · Pro Projects 1 project Ctrl K New project P83ZIG307e job P 1 New / Import Send to Plot Send to Walkthru Manage team Open all Files Issues Tasks Activity Photos New issue Created by me Assigned to me Due soon Overdue Unstarted 0 Started 2 Done 0 Any assignee ID Summary Status Assignee Links Due ISS-2 étude light Open Unassigned — Jan 15 ISS-1 Álvaro door Open Unassigned — Dec 13"
+      },
+      "walk": {
+        "home": "Home Walkthru Documents 5 Projects Templates 0 Archive EA e2e-p83-a Synced · Pro Documents 5 documents Search documents Select New / Import File ↑ Project Last edited Size Aaron walk P83ZIG307e job 11:30 PM Dec 1, 2026 Álvaro walk P83ZIG307e job 11:30 PM Dec 1, 2026 Café walk P83ZIG307e job 11:30 PM Dec 1, 2026 étude walk P83ZIG307e job 11:30 PM Dec 1, 2026 Zebra walk P83ZIG307e job 11:30 PM Dec 1, 2026 Preview Aaron walk P83ZIG307e job Last edited Dec 1, 2026 Created Dec 1, 2026 Open Double-click a row to open it",
+        "intl": {
+          "htmlLang": "en",
+          "htmlDir": null,
+          "computedDir": "ltr",
+          "bodyDir": "ltr",
+          "nav": "en-GB",
+          "langs": [
+            "en-GB"
+          ],
+          "date": "13/12/2026, 10:30:00",
+          "dateShort": "13/12/2026",
+          "num": "1,234.5",
+          "comma": null,
+          "dot": 2.5
+        },
+        "chrome": {
+          "documents": true,
+          "lastEdited": true,
+          "issues": false,
+          "signIn": false,
+          "settings": false,
+          "start": false
+        },
+        "nameOrder": [
+          "Aaron walk",
+          "Álvaro walk",
+          "Café walk",
+          "étude walk",
+          "Zebra walk"
+        ]
+      },
+      "plot": {}
+    },
+    "ar": {
+      "survey": {
+        "intl": {
+          "htmlLang": null,
+          "htmlDir": null,
+          "computedDir": "ltr",
+          "bodyDir": "ltr",
+          "nav": "ar",
+          "langs": [
+            "ar"
+          ],
+          "date": "13‏/12‏/2026، 10:30:00 ص",
+          "dateShort": "13‏/12‏/2026",
+          "num": "1,234.5",
+          "comma": null,
+          "dot": 2.5
+        },
+        "hub": "Home Survey Documents Projects Templates Archive PA P83 Alpha Synced · Pro Projects 1 project Ctrl K New project P83ZIG307e job P 1 New / Import Send to Plot Send to Walkthru Manage team Open all Files Issues Tasks Activity Photos Files 5 Name Last edited by Edited Zebra.pdf PA P83 11d ago Álvaro.pdf PA P83 11d ago Aaron.pdf PA P83 11d ago Café.pdf PA P83 11d ago étude.pdf PA P83 11d ago From your Kal Voe account Walkthru Zebra walk 0 drawings · 0 nodes · added 1 min ago Open walk Site photos 0 Audio 0 Video 0 Notes 0 Next actions 0 étude walk 0 drawings · 0 nodes · added 1 min ago Open walk Site photos 0 Audio 0 Video 0 Notes 0 Next actions 0 Café walk 0 drawings · 0 nodes · added 1 min ago",
+        "chrome": {
+          "documents": true,
+          "lastEdited": true,
+          "issues": true,
+          "signIn": false,
+          "settings": false,
+          "start": false
+        },
+        "names": [],
+        "nameOrder": [],
+        "issues": "Home Survey Documents Projects Templates Archive PA P83 Alpha Synced · Pro Projects 1 project Ctrl K New project P83ZIG307e job P 1 New / Import Send to Plot Send to Walkthru Manage team Open all Files Issues Tasks Activity Photos New issue Created by me Assigned to me Due soon Overdue Unstarted 0 Started 2 Done 0 Any assignee ID Summary Status Assignee Links Due ISS-2 étude light Open Unassigned — Jan 15 ISS-1 Álvaro door Open Unassigned — Dec 13",
+        "settings": "Home Survey Documents Projects Templates Archive PA P83 Alpha Synced · Pro Projects 1 project Ctrl K New project P83ZIG307e job P 1 New / Import Send to Plot Send to Walkthru Manage team Open all Files Issues Tasks Activity Photos New issue Created by me Assigned to me Due soon Overdue Unstarted 0 Started 2 Done 0 Any assignee ID Summary Status Assignee Links Due ISS-2 étude light Open Unassigned — Jan 15 ISS-1 Álvaro door Open Unassigned — Dec 13",
+        "unitsVisible": false,
+        "scaleOpen": false
+      },
+      "walk": {
+        "home": "Home Walkthru Documents 5 Projects Templates 0 Archive EA e2e-p83-a Synced · Pro Documents 5 documents Search documents Select New / Import File ↑ Project Last edited Size Aaron walk P83ZIG307e job 11:30 PM Dec 1, 2026 Álvaro walk P83ZIG307e job 11:30 PM Dec 1, 2026 Café walk P83ZIG307e job 11:30 PM Dec 1, 2026 étude walk P83ZIG307e job 11:30 PM Dec 1, 2026 Zebra walk P83ZIG307e job 11:30 PM Dec 1, 2026 Preview Aaron walk P83ZIG307e job Last edited Dec 1, 2026 Created Dec 1, 2026 Open Double-click a row to open it",
+        "intl": {
+          "htmlLang": "en",
+          "htmlDir": null,
+          "computedDir": "ltr",
+          "bodyDir": "ltr",
+          "nav": "ar",
+          "langs": [
+            "ar"
+          ],
+          "date": "13‏/12‏/2026، 10:30:00 ص",
+          "dateShort": "13‏/12‏/2026",
+          "num": "1,234.5",
+          "comma": null,
+          "dot": 2.5
+        },
+        "chrome": {
+          "documents": true,
+          "lastEdited": true,
+          "issues": false,
+          "signIn": false,
+          "settings": false,
+          "start": false
+        },
+        "nameOrder": [
+          "Aaron walk",
+          "Álvaro walk",
+          "Café walk",
+          "étude walk",
+          "Zebra walk"
+        ],
+        "scaleOpen": false
+      },
+      "plot": {
+        "landing": "Plot Shop drawings for a job. One .plt in the job folder. New Project Open… RECENT P12Pass12Job · P12Pass12Plot.plt",
+        "hasP12": true,
+        "hasSignIn": false,
+        "intl": {
+          "htmlLang": "en",
+          "htmlDir": null,
+          "computedDir": "ltr",
+          "bodyDir": "ltr",
+          "nav": "ar",
+          "langs": [
+            "ar"
+          ],
+          "date": "13‏/12‏/2026، 10:30:00 ص",
+          "dateShort": "13‏/12‏/2026",
+          "num": "1,234.5",
+          "comma": null,
+          "dot": 2.5
+        },
+        "desk": "Plot Shop drawings for a job. One .plt in the job folder. New Project Open… RECENT P12Pass12Job · P12Pass12Plot.plt",
+        "hasMic": false,
+        "calibrateEnabled": false
+      }
+    }
+  },
+  "plot": {},
+  "meta": {
+    "paidHits": [],
+    "apps": {
+      "survey": "200",
+      "walk": "200",
+      "plot": "200"
+    },
+    "p12listed": true,
+    "eddie": "editor",
+    "sample": "E2E Sample Project",
+    "p19": "",
+    "p12after": true,
+    "eddieAfter": "editor"
+  },
+  "failed": [],
+  "follow": {
+    "docsHub": "Home Survey Documents All files 5 Shared by me 0 Shared with me 0 Labels No labels yet Projects Templates Archive PA P83 Alpha Synced · Pro Documents 5 files Ctrl K Export list New / Import Needs review In progress Reviewed Revise and resubmit Approved Mine Has marks No marks No discipline 5 Open items No open items File ↑ Sheet Status Project Last opened Last edited Labels Aaron.pdf P83ZIG307e job — 23:30 1. Dez. 2026 Add label Álvaro.pdf P83ZIG307e job — 23:30 1. Dez. 2026 Add label Café.pdf P83ZIG307e job — 23:30 1. Dez. 2026 Add label étude.pdf P83ZIG307e job — 23:30 1. Dez. 2026 Add label Zebra.pdf P83ZIG307e job — 23:30 1. Dez. 2026 Add label Preview Aaron.pdf P83ZIG307e job · 4.2 KB ·",
+    "docsDir": "ltr",
+    "exportVisible": true,
+    "csv": "﻿Sheet number,Name,Revision,Discipline,Status,Assignee,Markups,Open items,Tags,Project,Uploaded,Uploaded by,Last edited,Version\r\n,Aaron.pdf,,,,,,0,,P83ZIG307e job,2026-12-01,P83 Alpha,2026-12-01,1\r\n,Álvaro.pdf,,,,,,0,,P83ZIG307e job,2026-12-01,P83 Alpha,2026-12-01,1\r\n,Café.pdf,,,,,,0,,P83ZIG307e job,2026-12-01,P83 Alpha,2026-12-01,1\r\n,étude.pdf,,,,,,0,,P83ZIG307e job,2026-12-01,P83 Alpha,2026-12-01,1\r\n,Zebra.pdf,,,,,,0,,P83ZIG307e job,2026-12-01,P83 Alpha,2026-12-01,1\r\n",
+    "settings": "Home Survey Documents All files 5 Shared by me 0 Shared with me 0 Labels No labels yet Projects Templates Archive PA P83 Alpha Synced · Pro Documents 5 files Ctrl K Export list New / Import Needs review In progress Reviewed Revise and resubmit Approved Mine Has marks No marks No discipline 5 Open items No open items File ↑ Sheet Status Project Last opened Last edited Labels Aaron.pdf P83ZIG307e job — 23:30 1. Dez. 2026 Add label Álvaro.pdf P83ZIG307e job — 23:30 1. Dez. 2026 Add label Café.pdf P",
+    "unitsVisible": true,
+    "imperial": "true",
+    "pdf": "Home Aaron.pdf PA PA Survey Documents All files 5 Shared by me 0 Shared with me 0 Labels No labels yet Projects Templates Archive PA P83 Alpha Synced · Pro Documents 5 files Ctrl K Export list New / Import Needs review In progress Reviewed Revise and resubmit Approved Mine Has marks No marks No discipline 5 Open items No open items File ↑ Sheet Sta",
+    "scaleOpen": true,
+    "customComma": "2,5",
+    "applyDisabled": true,
+    "scaleAfter": "Home Aaron.pdf PA PA 2 pt Solid Survey Documents All files 5 Shared by me 0 Shared with me 0 Labels No labels yet Projects Templates Archive PA P83 Alpha Synced · Pro Documents 5 files Ctrl K Export list New / Import Needs review In progress Reviewed Revise and resubmit Approved Mine Has marks No marks No discipline 5 Open items No open items File ↑ Sheet Status Project Last opened Last edited Labels Aaron.pdf 0 marks P83ZIG307e job Just now 23:3",
+    "customDot": "2.5",
+    "scaleAfterDot": "Home Aaron.pdf PA PA 2 pt Solid Survey Documents All files 5 Shared by me 0 Shared with me 0 Labels No labels yet Projects Templates Archive PA P83 Alpha Synced · Pro Documents 5 files Ctrl K Export list New / Import Needs review In progress Reviewed Revise and resubmit Approved Mine Has marks No marks No discipline 5 Open items No open items File ",
+    "walkViewer": "Home Aaron walk E Up to date Aaron walk Start 4 76% 1 / 6",
+    "plotDesk": "Plot File P83ZIG307e No Sheets yet Saved Issue Floor plan 100% STENCIL Search Blocks CAMERAS IP C C DOORS CR CR · Doors D D · Doors DC DC · Doors MOTIONS MD MD BUTTONS PB PB ACP IP ACP ACP INTERCOMS IP IC IC SWITCHES IP Switch SW WAPS IP WAP WAP FURNITURE Chair FN Table FN Sofa FN UNPLACED (0) This Project has no Sheets yet. Add Sheet SHEET No Sheet is open. Layers Notes Schedules Open a Sheet to see what is on it. Sheet Select — Scale None Snap ",
+    "plotFile": "Plot File P83ZIG307E Rename this Project Rename Save now Ctrl+S Add a Sheet New Project… Open another PLT… Every action is written to the .plt as you work. P83ZIG307e No Sheets yet Saved Issue Floor plan 100% STENCIL Search Blocks CAMERAS IP C C DOORS CR CR · Doors D D · Doors DC DC · Doors MOTIONS MD MD BUTTONS PB PB ACP IP ACP ACP INTERCOMS IP IC IC SWITCHES IP Switch SW WAPS IP WAP WAP FURNITUR",
+    "placeVisible": true,
+    "calibrateEnabled": false,
+    "p12": true,
+    "arDocs": "Home Survey Documents All files 5 Shared by me 0 Shared with me 0 Labels No labels yet Projects Templates Archive PA P83 Alpha Synced · Pro Documents 5 files Ctrl K Export list New / Import Needs review In progress Reviewed Revise and resubmit Approved Mine Has marks No marks No discipline 5 Open items No open items File Sheet Status Project Last opened Last edited ↓ Labels Aaron.pdf 0 marks P83ZIG307e job 1 min ago 3:37 م 13 ديسمبر 2026 Add label Álvaro.pdf P83ZIG307e job — 11:30 م 1 ديسمبر 202",
+    "arDir": {
+      "html": null,
+      "computed": "ltr",
+      "body": "ltr"
+    }
+  }
+}
