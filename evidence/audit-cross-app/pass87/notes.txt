@@ -1,0 +1,17 @@
+[2026-12-13T16:15:52.372Z] p87 start jwt=3600
+[2026-12-13T16:15:54.057Z] seeded jwt=3600
+[2026-12-13T16:16:55.101Z] survey-ipad=59446ms
+[2026-12-13T16:17:54.595Z] survey-ipadMini=59493ms
+[2026-12-13T16:18:53.300Z] survey-phone=58705ms
+[2026-12-13T16:19:08.269Z] walk-ipad=14968ms
+[2026-12-13T16:19:22.466Z] walk-ipadMini=14197ms
+[2026-12-13T16:19:35.939Z] walk-phone=13473ms
+[2026-12-13T16:21:02.346Z] plot-ipad=86407ms
+[2026-12-13T16:22:26.251Z] plot-ipadMini=83905ms
+[2026-12-13T16:23:50.138Z] plot-phone=83886ms
+[2026-12-13T16:24:35.891Z] p87b start
+[2026-12-13T16:25:20.172Z] survey-open-ipad=44117ms
+[2026-12-13T16:27:18.253Z] survey-open-phone=118080ms
+[2026-12-13T16:27:26.444Z] plot-add-sheet=8191ms
+[2026-12-13T16:27:29.692Z] plot-phone-sheet=3248ms
+[2026-12-13T16:27:37.682Z] walk-ipad-extra=7989ms

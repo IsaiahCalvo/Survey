@@ -1,0 +1,16 @@
+{
+  "leftover": "0",
+  "leftoverUsers": "",
+  "leftoverProj": "0",
+  "leftoverWalk": "0",
+  "leftoverDocs": "0",
+  "eddie": "editor",
+  "sample": "E2E Sample Project",
+  "p19": "",
+  "p12": true,
+  "jwt": "3600",
+  "plotJobs": [
+    "P12Pass12Job"
+  ],
+  "p87JobGone": true
+}

@@ -1,0 +1,11 @@
+{
+  "pass": 87,
+  "theme": "touch gestures and stylus",
+  "localOnly": true,
+  "code": {
+    "survey": "ea0896ff0",
+    "walkthu": "e3d5943",
+    "plotMain": "2671aee1f",
+    "jwtExp": "3600"
+  }
+}

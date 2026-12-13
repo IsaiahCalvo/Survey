@@ -1,0 +1,5033 @@
+{
+  "code": {
+    "survey": "ea0896ff0",
+    "walkthu": "e3d5943",
+    "plotMain": "2671aee1f",
+    "jwtExp": "3600",
+    "jwtExpAfter": "3600"
+  },
+  "seed": {
+    "pId": "a87f0000-0000-4000-8000-000000000001",
+    "docId": "a87f0000-0000-4000-8000-000000000021",
+    "wId": "a87f0000-0000-4000-8000-000000000031",
+    "floorId": "a87f0000-0000-4000-8000-000000000041",
+    "A_ID": "c87f0000-0000-4000-8000-000000000001"
+  },
+  "survey": {
+    "ipad": {
+      "open": "Home Survey Documents All files 1 Shared by me 0 Shared with me 0 Labels No labels yet Projects Templates Archive PA P87 Alpha Synced · Pro Documents 1 file New / Import Needs review In progress Reviewed Revise and resub",
+      "armed": null,
+      "before": {
+        "vv": 1,
+        "url": "http://127.0.0.1:5173/?document=a87f0000-0000-4000-8000-000000000021",
+        "hist": 4,
+        "sel": "",
+        "zoomText": "",
+        "marks": 0,
+        "devices": 0,
+        "menu": false,
+        "menuLabel": null,
+        "transform": null,
+        "scroll": null,
+        "chrome": "other",
+        "phoneChrome": false,
+        "under44": [
+          {
+            "n": "Home",
+            "w": 168,
+            "h": 32
+          },
+          {
+            "n": "Open account menu",
+            "w": 147,
+            "h": 37
+          },
+          {
+            "n": "Select",
+            "w": 28,
+            "h": 28
+          },
+          {
+            "n": "Export list",
+            "w": 29,
+            "h": 28
+          },
+          {
+            "n": "New / Import",
+            "w": 109,
+            "h": 28
+          },
+          {
+            "n": "Needs review",
+            "w": 108,
+            "h": 24
+          },
+          {
+            "n": "In progress",
+            "w": 97,
+            "h": 24
+          },
+          {
+            "n": "Reviewed",
+            "w": 86,
+            "h": 24
+          },
+          {
+            "n": "Revise and resubmit",
+            "w": 147,
+            "h": 24
+          },
+          {
+            "n": "Approved",
+            "w": 87,
+            "h": 24
+          },
+          {
+            "n": "Mine",
+            "w": 48,
+            "h": 24
+          },
+          {
+            "n": "Has marks",
+            "w": 80,
+            "h": 24
+          }
+        ]
+      },
+      "afterPinchOut": {
+        "vv": 1,
+        "url": "http://127.0.0.1:5173/?document=a87f0000-0000-4000-8000-000000000021",
+        "hist": 4,
+        "sel": "",
+        "zoomText": "",
+        "marks": 0,
+        "devices": 0,
+        "menu": false,
+        "menuLabel": null,
+        "transform": null,
+        "scroll": null,
+        "chrome": "other",
+        "phoneChrome": false,
+        "under44": [
+          {
+            "n": "Home",
+            "w": 168,
+            "h": 32
+          },
+          {
+            "n": "Open account menu",
+            "w": 147,
+            "h": 37
+          },
+          {
+            "n": "Select",
+            "w": 28,
+            "h": 28
+          },
+          {
+            "n": "Export list",
+            "w": 29,
+            "h": 28
+          },
+          {
+            "n": "New / Import",
+            "w": 109,
+            "h": 28
+          },
+          {
+            "n": "Needs review",
+            "w": 108,
+            "h": 24
+          },
+          {
+            "n": "In progress",
+            "w": 97,
+            "h": 24
+          },
+          {
+            "n": "Reviewed",
+            "w": 86,
+            "h": 24
+          },
+          {
+            "n": "Revise and resubmit",
+            "w": 147,
+            "h": 24
+          },
+          {
+            "n": "Approved",
+            "w": 87,
+            "h": 24
+          },
+          {
+            "n": "Mine",
+            "w": 48,
+            "h": 24
+          },
+          {
+            "n": "Has marks",
+            "w": 80,
+            "h": 24
+          }
+        ]
+      },
+      "afterPinchIn": {
+        "vv": 1,
+        "url": "http://127.0.0.1:5173/?document=a87f0000-0000-4000-8000-000000000021",
+        "hist": 4,
+        "sel": "",
+        "zoomText": "",
+        "marks": 0,
+        "devices": 0,
+        "menu": false,
+        "menuLabel": null,
+        "transform": null,
+        "scroll": null,
+        "chrome": "other",
+        "phoneChrome": false,
+        "under44": [
+          {
+            "n": "Home",
+            "w": 168,
+            "h": 32
+          },
+          {
+            "n": "Open account menu",
+            "w": 147,
+            "h": 37
+          },
+          {
+            "n": "Select",
+            "w": 28,
+            "h": 28
+          },
+          {
+            "n": "Export list",
+            "w": 29,
+            "h": 28
+          },
+          {
+            "n": "New / Import",
+            "w": 109,
+            "h": 28
+          },
+          {
+            "n": "Needs review",
+            "w": 108,
+            "h": 24
+          },
+          {
+            "n": "In progress",
+            "w": 97,
+            "h": 24
+          },
+          {
+            "n": "Reviewed",
+            "w": 86,
+            "h": 24
+          },
+          {
+            "n": "Revise and resubmit",
+            "w": 147,
+            "h": 24
+          },
+          {
+            "n": "Approved",
+            "w": 87,
+            "h": 24
+          },
+          {
+            "n": "Mine",
+            "w": 48,
+            "h": 24
+          },
+          {
+            "n": "Has marks",
+            "w": 80,
+            "h": 24
+          }
+        ]
+      },
+      "afterTwoPan": {
+        "vv": 1,
+        "url": "http://127.0.0.1:5173/?document=a87f0000-0000-4000-8000-000000000021",
+        "hist": 4,
+        "sel": "",
+        "zoomText": "",
+        "marks": 0,
+        "devices": 0,
+        "menu": false,
+        "menuLabel": null,
+        "transform": null,
+        "scroll": null,
+        "chrome": "other",
+        "phoneChrome": false,
+        "under44": [
+          {
+            "n": "Home",
+            "w": 168,
+            "h": 32
+          },
+          {
+            "n": "Open account menu",
+            "w": 147,
+            "h": 37
+          },
+          {
+            "n": "Select",
+            "w": 28,
+            "h": 28
+          },
+          {
+            "n": "Export list",
+            "w": 29,
+            "h": 28
+          },
+          {
+            "n": "New / Import",
+            "w": 109,
+            "h": 28
+          },
+          {
+            "n": "Needs review",
+            "w": 108,
+            "h": 24
+          },
+          {
+            "n": "In progress",
+            "w": 97,
+            "h": 24
+          },
+          {
+            "n": "Reviewed",
+            "w": 86,
+            "h": 24
+          },
+          {
+            "n": "Revise and resubmit",
+            "w": 147,
+            "h": 24
+          },
+          {
+            "n": "Approved",
+            "w": 87,
+            "h": 24
+          },
+          {
+            "n": "Mine",
+            "w": 48,
+            "h": 24
+          },
+          {
+            "n": "Has marks",
+            "w": 80,
+            "h": 24
+          }
+        ]
+      },
+      "twoPanAddedMarks": 0,
+      "afterOneDraw": {
+        "vv": 1,
+        "url": "http://127.0.0.1:5173/?document=a87f0000-0000-4000-8000-000000000021",
+        "hist": 4,
+        "sel": "",
+        "zoomText": "",
+        "marks": 0,
+        "devices": 0,
+        "menu": false,
+        "menuLabel": null,
+        "transform": null,
+        "scroll": null,
+        "chrome": "other",
+        "phoneChrome": false,
+        "under44": [
+          {
+            "n": "Home",
+            "w": 168,
+            "h": 32
+          },
+          {
+            "n": "Open account menu",
+            "w": 147,
+            "h": 37
+          },
+          {
+            "n": "Select",
+            "w": 28,
+            "h": 28
+          },
+          {
+            "n": "Export list",
+            "w": 29,
+            "h": 28
+          },
+          {
+            "n": "New / Import",
+            "w": 109,
+            "h": 28
+          },
+          {
+            "n": "Needs review",
+            "w": 108,
+            "h": 24
+          },
+          {
+            "n": "In progress",
+            "w": 97,
+            "h": 24
+          },
+          {
+            "n": "Reviewed",
+            "w": 86,
+            "h": 24
+          },
+          {
+            "n": "Revise and resubmit",
+            "w": 147,
+            "h": 24
+          },
+          {
+            "n": "Approved",
+            "w": 87,
+            "h": 24
+          },
+          {
+            "n": "Mine",
+            "w": 48,
+            "h": 24
+          },
+          {
+            "n": "Has marks",
+            "w": 80,
+            "h": 24
+          }
+        ]
+      },
+      "oneDrawAddedMarks": 0,
+      "afterLong": {
+        "vv": 1,
+        "url": "http://127.0.0.1:5173/?document=a87f0000-0000-4000-8000-000000000021",
+        "hist": 4,
+        "sel": "",
+        "zoomText": "",
+        "marks": 0,
+        "devices": 0,
+        "menu": false,
+        "menuLabel": null,
+        "transform": null,
+        "scroll": null,
+        "chrome": "other",
+        "phoneChrome": false,
+        "under44": [
+          {
+            "n": "Home",
+            "w": 168,
+            "h": 32
+          },
+          {
+            "n": "Open account menu",
+            "w": 147,
+            "h": 37
+          },
+          {
+            "n": "Select",
+            "w": 28,
+            "h": 28
+          },
+          {
+            "n": "Export list",
+            "w": 29,
+            "h": 28
+          },
+          {
+            "n": "New / Import",
+            "w": 109,
+            "h": 28
+          },
+          {
+            "n": "Needs review",
+            "w": 108,
+            "h": 24
+          },
+          {
+            "n": "In progress",
+            "w": 97,
+            "h": 24
+          },
+          {
+            "n": "Reviewed",
+            "w": 86,
+            "h": 24
+          },
+          {
+            "n": "Revise and resubmit",
+            "w": 147,
+            "h": 24
+          },
+          {
+            "n": "Approved",
+            "w": 87,
+            "h": 24
+          },
+          {
+            "n": "Mine",
+            "w": 48,
+            "h": 24
+          },
+          {
+            "n": "Has marks",
+            "w": 80,
+            "h": 24
+          }
+        ]
+      },
+      "afterPalmPen": {
+        "vv": 1,
+        "url": "http://127.0.0.1:5173/?document=a87f0000-0000-4000-8000-000000000021",
+        "hist": 4,
+        "sel": "",
+        "zoomText": "",
+        "marks": 0,
+        "devices": 0,
+        "menu": false,
+        "menuLabel": null,
+        "transform": null,
+        "scroll": null,
+        "chrome": "other",
+        "phoneChrome": false,
+        "under44": [
+          {
+            "n": "Home",
+            "w": 168,
+            "h": 32
+          },
+          {
+            "n": "Open account menu",
+            "w": 147,
+            "h": 37
+          },
+          {
+            "n": "Select",
+            "w": 28,
+            "h": 28
+          },
+          {
+            "n": "Export list",
+            "w": 29,
+            "h": 28
+          },
+          {
+            "n": "New / Import",
+            "w": 109,
+            "h": 28
+          },
+          {
+            "n": "Needs review",
+            "w": 108,
+            "h": 24
+          },
+          {
+            "n": "In progress",
+            "w": 97,
+            "h": 24
+          },
+          {
+            "n": "Reviewed",
+            "w": 86,
+            "h": 24
+          },
+          {
+            "n": "Revise and resubmit",
+            "w": 147,
+            "h": 24
+          },
+          {
+            "n": "Approved",
+            "w": 87,
+            "h": 24
+          },
+          {
+            "n": "Mine",
+            "w": 48,
+            "h": 24
+          },
+          {
+            "n": "Has marks",
+            "w": 80,
+            "h": 24
+          }
+        ]
+      },
+      "palmDidNotBlockPen": true,
+      "afterPressure": {
+        "vv": 1,
+        "url": "http://127.0.0.1:5173/?document=a87f0000-0000-4000-8000-000000000021",
+        "hist": 4,
+        "sel": "",
+        "zoomText": "",
+        "marks": 0,
+        "devices": 0,
+        "menu": false,
+        "menuLabel": null,
+        "transform": null,
+        "scroll": null,
+        "chrome": "other",
+        "phoneChrome": false,
+        "under44": [
+          {
+            "n": "Home",
+            "w": 168,
+            "h": 32
+          },
+          {
+            "n": "Open account menu",
+            "w": 147,
+            "h": 37
+          },
+          {
+            "n": "Select",
+            "w": 28,
+            "h": 28
+          },
+          {
+            "n": "Export list",
+            "w": 29,
+            "h": 28
+          },
+          {
+            "n": "New / Import",
+            "w": 109,
+            "h": 28
+          },
+          {
+            "n": "Needs review",
+            "w": 108,
+            "h": 24
+          },
+          {
+            "n": "In progress",
+            "w": 97,
+            "h": 24
+          },
+          {
+            "n": "Reviewed",
+            "w": 86,
+            "h": 24
+          },
+          {
+            "n": "Revise and resubmit",
+            "w": 147,
+            "h": 24
+          },
+          {
+            "n": "Approved",
+            "w": 87,
+            "h": 24
+          },
+          {
+            "n": "Mine",
+            "w": 48,
+            "h": 24
+          },
+          {
+            "n": "Has marks",
+            "w": 80,
+            "h": 24
+          }
+        ]
+      },
+      "afterEdge": {
+        "vv": 1,
+        "url": "http://127.0.0.1:5173/?document=a87f0000-0000-4000-8000-000000000021",
+        "hist": 4,
+        "sel": "",
+        "zoomText": "",
+        "marks": 0,
+        "devices": 0,
+        "menu": false,
+        "menuLabel": null,
+        "transform": null,
+        "scroll": null,
+        "chrome": "other",
+        "phoneChrome": false,
+        "under44": [
+          {
+            "n": "Home",
+            "w": 168,
+            "h": 32
+          },
+          {
+            "n": "Open account menu",
+            "w": 147,
+            "h": 37
+          },
+          {
+            "n": "Select",
+            "w": 28,
+            "h": 28
+          },
+          {
+            "n": "Export list",
+            "w": 29,
+            "h": 28
+          },
+          {
+            "n": "New / Import",
+            "w": 109,
+            "h": 28
+          },
+          {
+            "n": "Needs review",
+            "w": 108,
+            "h": 24
+          },
+          {
+            "n": "In progress",
+            "w": 97,
+            "h": 24
+          },
+          {
+            "n": "Reviewed",
+            "w": 86,
+            "h": 24
+          },
+          {
+            "n": "Revise and resubmit",
+            "w": 147,
+            "h": 24
+          },
+          {
+            "n": "Approved",
+            "w": 87,
+            "h": 24
+          },
+          {
+            "n": "Mine",
+            "w": 48,
+            "h": 24
+          },
+          {
+            "n": "Has marks",
+            "w": 80,
+            "h": 24
+          }
+        ]
+      },
+      "edgeBack": false,
+      "afterDouble": {
+        "vv": 1,
+        "url": "http://127.0.0.1:5173/?document=a87f0000-0000-4000-8000-000000000021",
+        "hist": 4,
+        "sel": "",
+        "zoomText": "",
+        "marks": 0,
+        "devices": 0,
+        "menu": false,
+        "menuLabel": null,
+        "transform": null,
+        "scroll": null,
+        "chrome": "other",
+        "phoneChrome": false,
+        "under44": [
+          {
+            "n": "Home",
+            "w": 168,
+            "h": 32
+          },
+          {
+            "n": "Open account menu",
+            "w": 147,
+            "h": 37
+          },
+          {
+            "n": "Select",
+            "w": 28,
+            "h": 28
+          },
+          {
+            "n": "Export list",
+            "w": 29,
+            "h": 28
+          },
+          {
+            "n": "New / Import",
+            "w": 109,
+            "h": 28
+          },
+          {
+            "n": "Needs review",
+            "w": 108,
+            "h": 24
+          },
+          {
+            "n": "In progress",
+            "w": 97,
+            "h": 24
+          },
+          {
+            "n": "Reviewed",
+            "w": 86,
+            "h": 24
+          },
+          {
+            "n": "Revise and resubmit",
+            "w": 147,
+            "h": 24
+          },
+          {
+            "n": "Approved",
+            "w": 87,
+            "h": 24
+          },
+          {
+            "n": "Mine",
+            "w": 48,
+            "h": 24
+          },
+          {
+            "n": "Has marks",
+            "w": 80,
+            "h": 24
+          }
+        ]
+      },
+      "under44": [
+        {
+          "n": "Home",
+          "w": 168,
+          "h": 32
+        },
+        {
+          "n": "Open account menu",
+          "w": 147,
+          "h": 37
+        },
+        {
+          "n": "Select",
+          "w": 28,
+          "h": 28
+        },
+        {
+          "n": "Export list",
+          "w": 29,
+          "h": 28
+        },
+        {
+          "n": "New / Import",
+          "w": 109,
+          "h": 28
+        },
+        {
+          "n": "Needs review",
+          "w": 108,
+          "h": 24
+        },
+        {
+          "n": "In progress",
+          "w": 97,
+          "h": 24
+        },
+        {
+          "n": "Reviewed",
+          "w": 86,
+          "h": 24
+        },
+        {
+          "n": "Revise and resubmit",
+          "w": 147,
+          "h": 24
+        },
+        {
+          "n": "Approved",
+          "w": 87,
+          "h": 24
+        },
+        {
+          "n": "Mine",
+          "w": 48,
+          "h": 24
+        },
+        {
+          "n": "Has marks",
+          "w": 80,
+          "h": 24
+        }
+      ],
+      "vvGrew": false,
+      "zoomChanged": false,
+      "phoneChrome": false
+    },
+    "ipadMini": {
+      "open": "Home Survey Documents All files 1 Shared by me 0 Shared with me 0 Labels No labels yet Projects Templates Archive PA P87 Alpha Synced · Pro Documents 1 file New / Import Needs review In progress Reviewed Revise and resub",
+      "armed": null,
+      "before": {
+        "vv": 1,
+        "url": "http://127.0.0.1:5173/?document=a87f0000-0000-4000-8000-000000000021",
+        "hist": 4,
+        "sel": "",
+        "zoomText": "",
+        "marks": 0,
+        "devices": 0,
+        "menu": false,
+        "menuLabel": null,
+        "transform": null,
+        "scroll": null,
+        "chrome": "other",
+        "phoneChrome": false,
+        "under44": [
+          {
+            "n": "Home",
+            "w": 168,
+            "h": 32
+          },
+          {
+            "n": "Open account menu",
+            "w": 147,
+            "h": 37
+          },
+          {
+            "n": "Select",
+            "w": 36,
+            "h": 36
+          },
+          {
+            "n": "Export list",
+            "w": 29,
+            "h": 28
+          },
+          {
+            "n": "New / Import",
+            "w": 109,
+            "h": 28
+          },
+          {
+            "n": "Needs review",
+            "w": 108,
+            "h": 24
+          },
+          {
+            "n": "In progress",
+            "w": 97,
+            "h": 24
+          },
+          {
+            "n": "Reviewed",
+            "w": 86,
+            "h": 24
+          },
+          {
+            "n": "Revise and resubmit",
+            "w": 147,
+            "h": 24
+          },
+          {
+            "n": "Approved",
+            "w": 87,
+            "h": 24
+          },
+          {
+            "n": "Mine",
+            "w": 48,
+            "h": 24
+          },
+          {
+            "n": "Has marks",
+            "w": 80,
+            "h": 24
+          }
+        ]
+      },
+      "afterPinchOut": {
+        "vv": 1,
+        "url": "http://127.0.0.1:5173/?document=a87f0000-0000-4000-8000-000000000021",
+        "hist": 4,
+        "sel": "",
+        "zoomText": "",
+        "marks": 0,
+        "devices": 0,
+        "menu": false,
+        "menuLabel": null,
+        "transform": null,
+        "scroll": null,
+        "chrome": "other",
+        "phoneChrome": false,
+        "under44": [
+          {
+            "n": "Home",
+            "w": 168,
+            "h": 32
+          },
+          {
+            "n": "Open account menu",
+            "w": 147,
+            "h": 37
+          },
+          {
+            "n": "Select",
+            "w": 36,
+            "h": 36
+          },
+          {
+            "n": "Export list",
+            "w": 29,
+            "h": 28
+          },
+          {
+            "n": "New / Import",
+            "w": 109,
+            "h": 28
+          },
+          {
+            "n": "Needs review",
+            "w": 108,
+            "h": 24
+          },
+          {
+            "n": "In progress",
+            "w": 97,
+            "h": 24
+          },
+          {
+            "n": "Reviewed",
+            "w": 86,
+            "h": 24
+          },
+          {
+            "n": "Revise and resubmit",
+            "w": 147,
+            "h": 24
+          },
+          {
+            "n": "Approved",
+            "w": 87,
+            "h": 24
+          },
+          {
+            "n": "Mine",
+            "w": 48,
+            "h": 24
+          },
+          {
+            "n": "Has marks",
+            "w": 80,
+            "h": 24
+          }
+        ]
+      },
+      "afterPinchIn": {
+        "vv": 1,
+        "url": "http://127.0.0.1:5173/?document=a87f0000-0000-4000-8000-000000000021",
+        "hist": 4,
+        "sel": "",
+        "zoomText": "",
+        "marks": 0,
+        "devices": 0,
+        "menu": false,
+        "menuLabel": null,
+        "transform": null,
+        "scroll": null,
+        "chrome": "other",
+        "phoneChrome": false,
+        "under44": [
+          {
+            "n": "Home",
+            "w": 168,
+            "h": 32
+          },
+          {
+            "n": "Open account menu",
+            "w": 147,
+            "h": 37
+          },
+          {
+            "n": "Select",
+            "w": 36,
+            "h": 36
+          },
+          {
+            "n": "Export list",
+            "w": 29,
+            "h": 28
+          },
+          {
+            "n": "New / Import",
+            "w": 109,
+            "h": 28
+          },
+          {
+            "n": "Needs review",
+            "w": 108,
+            "h": 24
+          },
+          {
+            "n": "In progress",
+            "w": 97,
+            "h": 24
+          },
+          {
+            "n": "Reviewed",
+            "w": 86,
+            "h": 24
+          },
+          {
+            "n": "Revise and resubmit",
+            "w": 147,
+            "h": 24
+          },
+          {
+            "n": "Approved",
+            "w": 87,
+            "h": 24
+          },
+          {
+            "n": "Mine",
+            "w": 48,
+            "h": 24
+          },
+          {
+            "n": "Has marks",
+            "w": 80,
+            "h": 24
+          }
+        ]
+      },
+      "afterTwoPan": {
+        "vv": 1,
+        "url": "http://127.0.0.1:5173/?document=a87f0000-0000-4000-8000-000000000021",
+        "hist": 4,
+        "sel": "",
+        "zoomText": "",
+        "marks": 0,
+        "devices": 0,
+        "menu": false,
+        "menuLabel": null,
+        "transform": null,
+        "scroll": null,
+        "chrome": "other",
+        "phoneChrome": false,
+        "under44": [
+          {
+            "n": "Home",
+            "w": 168,
+            "h": 32
+          },
+          {
+            "n": "Open account menu",
+            "w": 147,
+            "h": 37
+          },
+          {
+            "n": "Select",
+            "w": 36,
+            "h": 36
+          },
+          {
+            "n": "Export list",
+            "w": 29,
+            "h": 28
+          },
+          {
+            "n": "New / Import",
+            "w": 109,
+            "h": 28
+          },
+          {
+            "n": "Needs review",
+            "w": 108,
+            "h": 24
+          },
+          {
+            "n": "In progress",
+            "w": 97,
+            "h": 24
+          },
+          {
+            "n": "Reviewed",
+            "w": 86,
+            "h": 24
+          },
+          {
+            "n": "Revise and resubmit",
+            "w": 147,
+            "h": 24
+          },
+          {
+            "n": "Approved",
+            "w": 87,
+            "h": 24
+          },
+          {
+            "n": "Mine",
+            "w": 48,
+            "h": 24
+          },
+          {
+            "n": "Has marks",
+            "w": 80,
+            "h": 24
+          }
+        ]
+      },
+      "twoPanAddedMarks": 0,
+      "afterOneDraw": {
+        "vv": 1,
+        "url": "http://127.0.0.1:5173/?document=a87f0000-0000-4000-8000-000000000021",
+        "hist": 4,
+        "sel": "",
+        "zoomText": "",
+        "marks": 0,
+        "devices": 0,
+        "menu": false,
+        "menuLabel": null,
+        "transform": null,
+        "scroll": null,
+        "chrome": "other",
+        "phoneChrome": false,
+        "under44": [
+          {
+            "n": "Home",
+            "w": 168,
+            "h": 32
+          },
+          {
+            "n": "Open account menu",
+            "w": 147,
+            "h": 37
+          },
+          {
+            "n": "Select",
+            "w": 36,
+            "h": 36
+          },
+          {
+            "n": "Export list",
+            "w": 29,
+            "h": 28
+          },
+          {
+            "n": "New / Import",
+            "w": 109,
+            "h": 28
+          },
+          {
+            "n": "Needs review",
+            "w": 108,
+            "h": 24
+          },
+          {
+            "n": "In progress",
+            "w": 97,
+            "h": 24
+          },
+          {
+            "n": "Reviewed",
+            "w": 86,
+            "h": 24
+          },
+          {
+            "n": "Revise and resubmit",
+            "w": 147,
+            "h": 24
+          },
+          {
+            "n": "Approved",
+            "w": 87,
+            "h": 24
+          },
+          {
+            "n": "Mine",
+            "w": 48,
+            "h": 24
+          },
+          {
+            "n": "Has marks",
+            "w": 80,
+            "h": 24
+          }
+        ]
+      },
+      "oneDrawAddedMarks": 0,
+      "afterLong": {
+        "vv": 1,
+        "url": "http://127.0.0.1:5173/?document=a87f0000-0000-4000-8000-000000000021",
+        "hist": 4,
+        "sel": "",
+        "zoomText": "",
+        "marks": 0,
+        "devices": 0,
+        "menu": false,
+        "menuLabel": null,
+        "transform": null,
+        "scroll": null,
+        "chrome": "other",
+        "phoneChrome": false,
+        "under44": [
+          {
+            "n": "Home",
+            "w": 168,
+            "h": 32
+          },
+          {
+            "n": "Open account menu",
+            "w": 147,
+            "h": 37
+          },
+          {
+            "n": "Select",
+            "w": 36,
+            "h": 36
+          },
+          {
+            "n": "Export list",
+            "w": 29,
+            "h": 28
+          },
+          {
+            "n": "New / Import",
+            "w": 109,
+            "h": 28
+          },
+          {
+            "n": "Needs review",
+            "w": 108,
+            "h": 24
+          },
+          {
+            "n": "In progress",
+            "w": 97,
+            "h": 24
+          },
+          {
+            "n": "Reviewed",
+            "w": 86,
+            "h": 24
+          },
+          {
+            "n": "Revise and resubmit",
+            "w": 147,
+            "h": 24
+          },
+          {
+            "n": "Approved",
+            "w": 87,
+            "h": 24
+          },
+          {
+            "n": "Mine",
+            "w": 48,
+            "h": 24
+          },
+          {
+            "n": "Has marks",
+            "w": 80,
+            "h": 24
+          }
+        ]
+      },
+      "afterPalmPen": {
+        "vv": 1,
+        "url": "http://127.0.0.1:5173/?document=a87f0000-0000-4000-8000-000000000021",
+        "hist": 4,
+        "sel": "",
+        "zoomText": "",
+        "marks": 0,
+        "devices": 0,
+        "menu": false,
+        "menuLabel": null,
+        "transform": null,
+        "scroll": null,
+        "chrome": "other",
+        "phoneChrome": false,
+        "under44": [
+          {
+            "n": "Home",
+            "w": 168,
+            "h": 32
+          },
+          {
+            "n": "Open account menu",
+            "w": 147,
+            "h": 37
+          },
+          {
+            "n": "Select",
+            "w": 36,
+            "h": 36
+          },
+          {
+            "n": "Export list",
+            "w": 29,
+            "h": 28
+          },
+          {
+            "n": "New / Import",
+            "w": 109,
+            "h": 28
+          },
+          {
+            "n": "Needs review",
+            "w": 108,
+            "h": 24
+          },
+          {
+            "n": "In progress",
+            "w": 97,
+            "h": 24
+          },
+          {
+            "n": "Reviewed",
+            "w": 86,
+            "h": 24
+          },
+          {
+            "n": "Revise and resubmit",
+            "w": 147,
+            "h": 24
+          },
+          {
+            "n": "Approved",
+            "w": 87,
+            "h": 24
+          },
+          {
+            "n": "Mine",
+            "w": 48,
+            "h": 24
+          },
+          {
+            "n": "Has marks",
+            "w": 80,
+            "h": 24
+          }
+        ]
+      },
+      "palmDidNotBlockPen": true,
+      "afterPressure": {
+        "vv": 1,
+        "url": "http://127.0.0.1:5173/?document=a87f0000-0000-4000-8000-000000000021",
+        "hist": 4,
+        "sel": "",
+        "zoomText": "",
+        "marks": 0,
+        "devices": 0,
+        "menu": false,
+        "menuLabel": null,
+        "transform": null,
+        "scroll": null,
+        "chrome": "other",
+        "phoneChrome": false,
+        "under44": [
+          {
+            "n": "Home",
+            "w": 168,
+            "h": 32
+          },
+          {
+            "n": "Open account menu",
+            "w": 147,
+            "h": 37
+          },
+          {
+            "n": "Select",
+            "w": 36,
+            "h": 36
+          },
+          {
+            "n": "Export list",
+            "w": 29,
+            "h": 28
+          },
+          {
+            "n": "New / Import",
+            "w": 109,
+            "h": 28
+          },
+          {
+            "n": "Needs review",
+            "w": 108,
+            "h": 24
+          },
+          {
+            "n": "In progress",
+            "w": 97,
+            "h": 24
+          },
+          {
+            "n": "Reviewed",
+            "w": 86,
+            "h": 24
+          },
+          {
+            "n": "Revise and resubmit",
+            "w": 147,
+            "h": 24
+          },
+          {
+            "n": "Approved",
+            "w": 87,
+            "h": 24
+          },
+          {
+            "n": "Mine",
+            "w": 48,
+            "h": 24
+          },
+          {
+            "n": "Has marks",
+            "w": 80,
+            "h": 24
+          }
+        ]
+      },
+      "afterEdge": {
+        "vv": 1,
+        "url": "http://127.0.0.1:5173/?document=a87f0000-0000-4000-8000-000000000021",
+        "hist": 4,
+        "sel": "",
+        "zoomText": "",
+        "marks": 0,
+        "devices": 0,
+        "menu": false,
+        "menuLabel": null,
+        "transform": null,
+        "scroll": null,
+        "chrome": "other",
+        "phoneChrome": false,
+        "under44": [
+          {
+            "n": "Home",
+            "w": 168,
+            "h": 32
+          },
+          {
+            "n": "Open account menu",
+            "w": 147,
+            "h": 37
+          },
+          {
+            "n": "Select",
+            "w": 36,
+            "h": 36
+          },
+          {
+            "n": "Export list",
+            "w": 29,
+            "h": 28
+          },
+          {
+            "n": "New / Import",
+            "w": 109,
+            "h": 28
+          },
+          {
+            "n": "Needs review",
+            "w": 108,
+            "h": 24
+          },
+          {
+            "n": "In progress",
+            "w": 97,
+            "h": 24
+          },
+          {
+            "n": "Reviewed",
+            "w": 86,
+            "h": 24
+          },
+          {
+            "n": "Revise and resubmit",
+            "w": 147,
+            "h": 24
+          },
+          {
+            "n": "Approved",
+            "w": 87,
+            "h": 24
+          },
+          {
+            "n": "Mine",
+            "w": 48,
+            "h": 24
+          },
+          {
+            "n": "Has marks",
+            "w": 80,
+            "h": 24
+          }
+        ]
+      },
+      "edgeBack": false,
+      "afterDouble": {
+        "vv": 1,
+        "url": "http://127.0.0.1:5173/?document=a87f0000-0000-4000-8000-000000000021",
+        "hist": 4,
+        "sel": "",
+        "zoomText": "",
+        "marks": 0,
+        "devices": 0,
+        "menu": false,
+        "menuLabel": null,
+        "transform": null,
+        "scroll": null,
+        "chrome": "other",
+        "phoneChrome": false,
+        "under44": [
+          {
+            "n": "Home",
+            "w": 168,
+            "h": 32
+          },
+          {
+            "n": "Open account menu",
+            "w": 147,
+            "h": 37
+          },
+          {
+            "n": "Select",
+            "w": 36,
+            "h": 36
+          },
+          {
+            "n": "Export list",
+            "w": 29,
+            "h": 28
+          },
+          {
+            "n": "New / Import",
+            "w": 109,
+            "h": 28
+          },
+          {
+            "n": "Needs review",
+            "w": 108,
+            "h": 24
+          },
+          {
+            "n": "In progress",
+            "w": 97,
+            "h": 24
+          },
+          {
+            "n": "Reviewed",
+            "w": 86,
+            "h": 24
+          },
+          {
+            "n": "Revise and resubmit",
+            "w": 147,
+            "h": 24
+          },
+          {
+            "n": "Approved",
+            "w": 87,
+            "h": 24
+          },
+          {
+            "n": "Mine",
+            "w": 48,
+            "h": 24
+          },
+          {
+            "n": "Has marks",
+            "w": 80,
+            "h": 24
+          }
+        ]
+      },
+      "under44": [
+        {
+          "n": "Home",
+          "w": 168,
+          "h": 32
+        },
+        {
+          "n": "Open account menu",
+          "w": 147,
+          "h": 37
+        },
+        {
+          "n": "Select",
+          "w": 36,
+          "h": 36
+        },
+        {
+          "n": "Export list",
+          "w": 29,
+          "h": 28
+        },
+        {
+          "n": "New / Import",
+          "w": 109,
+          "h": 28
+        },
+        {
+          "n": "Needs review",
+          "w": 108,
+          "h": 24
+        },
+        {
+          "n": "In progress",
+          "w": 97,
+          "h": 24
+        },
+        {
+          "n": "Reviewed",
+          "w": 86,
+          "h": 24
+        },
+        {
+          "n": "Revise and resubmit",
+          "w": 147,
+          "h": 24
+        },
+        {
+          "n": "Approved",
+          "w": 87,
+          "h": 24
+        },
+        {
+          "n": "Mine",
+          "w": 48,
+          "h": 24
+        },
+        {
+          "n": "Has marks",
+          "w": 80,
+          "h": 24
+        }
+      ],
+      "vvGrew": false,
+      "zoomChanged": false,
+      "phoneChrome": false
+    },
+    "phone": {
+      "open": "Documents 1 file PA Last edited New / Import Needs review In progress Reviewed Revise and resubmit Approved Mine Has marks No marks No discipline 1 Open items No open items P87ZIG307e sheet.pdf P87ZIG307e job · Dec 13, 2",
+      "armed": null,
+      "before": {
+        "vv": 1,
+        "url": "http://127.0.0.1:5173/?document=a87f0000-0000-4000-8000-000000000021",
+        "hist": 4,
+        "sel": "",
+        "zoomText": "",
+        "marks": 0,
+        "devices": 0,
+        "menu": true,
+        "menuLabel": "Go to",
+        "transform": null,
+        "scroll": null,
+        "chrome": "other",
+        "phoneChrome": false,
+        "under44": [
+          {
+            "n": "Documents",
+            "w": 153,
+            "h": 23
+          },
+          {
+            "n": "Projects",
+            "w": 152,
+            "h": 32
+          },
+          {
+            "n": "Templates",
+            "w": 152,
+            "h": 32
+          },
+          {
+            "n": "Open account menu",
+            "w": 28,
+            "h": 28
+          },
+          {
+            "n": "New / Import",
+            "w": 113,
+            "h": 28
+          },
+          {
+            "n": "Needs review",
+            "w": 121,
+            "h": 36
+          },
+          {
+            "n": "In progress",
+            "w": 108,
+            "h": 36
+          },
+          {
+            "n": "Reviewed",
+            "w": 95,
+            "h": 36
+          },
+          {
+            "n": "Revise and resubmit",
+            "w": 166,
+            "h": 36
+          },
+          {
+            "n": "Approved",
+            "w": 96,
+            "h": 36
+          },
+          {
+            "n": "Mine",
+            "w": 53,
+            "h": 36
+          },
+          {
+            "n": "Has marks",
+            "w": 89,
+            "h": 36
+          }
+        ]
+      },
+      "afterPinchOut": {
+        "vv": 1,
+        "url": "http://127.0.0.1:5173/?document=a87f0000-0000-4000-8000-000000000021",
+        "hist": 4,
+        "sel": "",
+        "zoomText": "",
+        "marks": 0,
+        "devices": 0,
+        "menu": true,
+        "menuLabel": "Go to",
+        "transform": null,
+        "scroll": null,
+        "chrome": "other",
+        "phoneChrome": false,
+        "under44": [
+          {
+            "n": "Documents",
+            "w": 153,
+            "h": 23
+          },
+          {
+            "n": "Projects",
+            "w": 152,
+            "h": 32
+          },
+          {
+            "n": "Templates",
+            "w": 152,
+            "h": 32
+          },
+          {
+            "n": "Open account menu",
+            "w": 28,
+            "h": 28
+          },
+          {
+            "n": "New / Import",
+            "w": 113,
+            "h": 28
+          },
+          {
+            "n": "Needs review",
+            "w": 121,
+            "h": 36
+          },
+          {
+            "n": "In progress",
+            "w": 108,
+            "h": 36
+          },
+          {
+            "n": "Reviewed",
+            "w": 95,
+            "h": 36
+          },
+          {
+            "n": "Revise and resubmit",
+            "w": 166,
+            "h": 36
+          },
+          {
+            "n": "Approved",
+            "w": 96,
+            "h": 36
+          },
+          {
+            "n": "Mine",
+            "w": 53,
+            "h": 36
+          },
+          {
+            "n": "Has marks",
+            "w": 89,
+            "h": 36
+          }
+        ]
+      },
+      "afterPinchIn": {
+        "vv": 1,
+        "url": "http://127.0.0.1:5173/?document=a87f0000-0000-4000-8000-000000000021",
+        "hist": 4,
+        "sel": "",
+        "zoomText": "",
+        "marks": 0,
+        "devices": 0,
+        "menu": true,
+        "menuLabel": "Go to",
+        "transform": null,
+        "scroll": null,
+        "chrome": "other",
+        "phoneChrome": false,
+        "under44": [
+          {
+            "n": "Documents",
+            "w": 153,
+            "h": 23
+          },
+          {
+            "n": "Projects",
+            "w": 152,
+            "h": 32
+          },
+          {
+            "n": "Templates",
+            "w": 152,
+            "h": 32
+          },
+          {
+            "n": "Open account menu",
+            "w": 28,
+            "h": 28
+          },
+          {
+            "n": "New / Import",
+            "w": 113,
+            "h": 28
+          },
+          {
+            "n": "Needs review",
+            "w": 121,
+            "h": 36
+          },
+          {
+            "n": "In progress",
+            "w": 108,
+            "h": 36
+          },
+          {
+            "n": "Reviewed",
+            "w": 95,
+            "h": 36
+          },
+          {
+            "n": "Revise and resubmit",
+            "w": 166,
+            "h": 36
+          },
+          {
+            "n": "Approved",
+            "w": 96,
+            "h": 36
+          },
+          {
+            "n": "Mine",
+            "w": 53,
+            "h": 36
+          },
+          {
+            "n": "Has marks",
+            "w": 89,
+            "h": 36
+          }
+        ]
+      },
+      "afterTwoPan": {
+        "vv": 1,
+        "url": "http://127.0.0.1:5173/?document=a87f0000-0000-4000-8000-000000000021",
+        "hist": 4,
+        "sel": "",
+        "zoomText": "",
+        "marks": 0,
+        "devices": 0,
+        "menu": true,
+        "menuLabel": "Go to",
+        "transform": null,
+        "scroll": null,
+        "chrome": "other",
+        "phoneChrome": false,
+        "under44": [
+          {
+            "n": "Documents",
+            "w": 153,
+            "h": 23
+          },
+          {
+            "n": "Projects",
+            "w": 152,
+            "h": 32
+          },
+          {
+            "n": "Templates",
+            "w": 152,
+            "h": 32
+          },
+          {
+            "n": "Open account menu",
+            "w": 28,
+            "h": 28
+          },
+          {
+            "n": "New / Import",
+            "w": 113,
+            "h": 28
+          },
+          {
+            "n": "Needs review",
+            "w": 121,
+            "h": 36
+          },
+          {
+            "n": "In progress",
+            "w": 108,
+            "h": 36
+          },
+          {
+            "n": "Reviewed",
+            "w": 95,
+            "h": 36
+          },
+          {
+            "n": "Revise and resubmit",
+            "w": 166,
+            "h": 36
+          },
+          {
+            "n": "Approved",
+            "w": 96,
+            "h": 36
+          },
+          {
+            "n": "Mine",
+            "w": 53,
+            "h": 36
+          },
+          {
+            "n": "Has marks",
+            "w": 89,
+            "h": 36
+          }
+        ]
+      },
+      "twoPanAddedMarks": 0,
+      "afterOneDraw": {
+        "vv": 1,
+        "url": "http://127.0.0.1:5173/?document=a87f0000-0000-4000-8000-000000000021",
+        "hist": 4,
+        "sel": "",
+        "zoomText": "",
+        "marks": 0,
+        "devices": 0,
+        "menu": true,
+        "menuLabel": "Go to",
+        "transform": null,
+        "scroll": null,
+        "chrome": "other",
+        "phoneChrome": false,
+        "under44": [
+          {
+            "n": "Documents",
+            "w": 153,
+            "h": 23
+          },
+          {
+            "n": "Projects",
+            "w": 152,
+            "h": 32
+          },
+          {
+            "n": "Templates",
+            "w": 152,
+            "h": 32
+          },
+          {
+            "n": "Open account menu",
+            "w": 28,
+            "h": 28
+          },
+          {
+            "n": "New / Import",
+            "w": 113,
+            "h": 28
+          },
+          {
+            "n": "Needs review",
+            "w": 121,
+            "h": 36
+          },
+          {
+            "n": "In progress",
+            "w": 108,
+            "h": 36
+          },
+          {
+            "n": "Reviewed",
+            "w": 95,
+            "h": 36
+          },
+          {
+            "n": "Revise and resubmit",
+            "w": 166,
+            "h": 36
+          },
+          {
+            "n": "Approved",
+            "w": 96,
+            "h": 36
+          },
+          {
+            "n": "Mine",
+            "w": 53,
+            "h": 36
+          },
+          {
+            "n": "Has marks",
+            "w": 89,
+            "h": 36
+          }
+        ]
+      },
+      "oneDrawAddedMarks": 0,
+      "afterLong": {
+        "vv": 1,
+        "url": "http://127.0.0.1:5173/?document=a87f0000-0000-4000-8000-000000000021",
+        "hist": 4,
+        "sel": "",
+        "zoomText": "",
+        "marks": 0,
+        "devices": 0,
+        "menu": true,
+        "menuLabel": "Go to",
+        "transform": null,
+        "scroll": null,
+        "chrome": "other",
+        "phoneChrome": false,
+        "under44": [
+          {
+            "n": "Documents",
+            "w": 153,
+            "h": 23
+          },
+          {
+            "n": "Projects",
+            "w": 152,
+            "h": 32
+          },
+          {
+            "n": "Templates",
+            "w": 152,
+            "h": 32
+          },
+          {
+            "n": "Open account menu",
+            "w": 28,
+            "h": 28
+          },
+          {
+            "n": "New / Import",
+            "w": 113,
+            "h": 28
+          },
+          {
+            "n": "Needs review",
+            "w": 121,
+            "h": 36
+          },
+          {
+            "n": "In progress",
+            "w": 108,
+            "h": 36
+          },
+          {
+            "n": "Reviewed",
+            "w": 95,
+            "h": 36
+          },
+          {
+            "n": "Revise and resubmit",
+            "w": 166,
+            "h": 36
+          },
+          {
+            "n": "Approved",
+            "w": 96,
+            "h": 36
+          },
+          {
+            "n": "Mine",
+            "w": 53,
+            "h": 36
+          },
+          {
+            "n": "Has marks",
+            "w": 89,
+            "h": 36
+          }
+        ]
+      },
+      "afterPalmPen": {
+        "vv": 1,
+        "url": "http://127.0.0.1:5173/?document=a87f0000-0000-4000-8000-000000000021",
+        "hist": 4,
+        "sel": "",
+        "zoomText": "",
+        "marks": 0,
+        "devices": 0,
+        "menu": true,
+        "menuLabel": "Go to",
+        "transform": null,
+        "scroll": null,
+        "chrome": "other",
+        "phoneChrome": false,
+        "under44": [
+          {
+            "n": "Documents",
+            "w": 153,
+            "h": 23
+          },
+          {
+            "n": "Projects",
+            "w": 152,
+            "h": 32
+          },
+          {
+            "n": "Templates",
+            "w": 152,
+            "h": 32
+          },
+          {
+            "n": "Open account menu",
+            "w": 28,
+            "h": 28
+          },
+          {
+            "n": "New / Import",
+            "w": 113,
+            "h": 28
+          },
+          {
+            "n": "Needs review",
+            "w": 121,
+            "h": 36
+          },
+          {
+            "n": "In progress",
+            "w": 108,
+            "h": 36
+          },
+          {
+            "n": "Reviewed",
+            "w": 95,
+            "h": 36
+          },
+          {
+            "n": "Revise and resubmit",
+            "w": 166,
+            "h": 36
+          },
+          {
+            "n": "Approved",
+            "w": 96,
+            "h": 36
+          },
+          {
+            "n": "Mine",
+            "w": 53,
+            "h": 36
+          },
+          {
+            "n": "Has marks",
+            "w": 89,
+            "h": 36
+          }
+        ]
+      },
+      "palmDidNotBlockPen": true,
+      "afterPressure": {
+        "vv": 1,
+        "url": "http://127.0.0.1:5173/?document=a87f0000-0000-4000-8000-000000000021",
+        "hist": 4,
+        "sel": "",
+        "zoomText": "",
+        "marks": 0,
+        "devices": 0,
+        "menu": true,
+        "menuLabel": "Go to",
+        "transform": null,
+        "scroll": null,
+        "chrome": "other",
+        "phoneChrome": false,
+        "under44": [
+          {
+            "n": "Documents",
+            "w": 153,
+            "h": 23
+          },
+          {
+            "n": "Projects",
+            "w": 152,
+            "h": 32
+          },
+          {
+            "n": "Templates",
+            "w": 152,
+            "h": 32
+          },
+          {
+            "n": "Open account menu",
+            "w": 28,
+            "h": 28
+          },
+          {
+            "n": "New / Import",
+            "w": 113,
+            "h": 28
+          },
+          {
+            "n": "Needs review",
+            "w": 121,
+            "h": 36
+          },
+          {
+            "n": "In progress",
+            "w": 108,
+            "h": 36
+          },
+          {
+            "n": "Reviewed",
+            "w": 95,
+            "h": 36
+          },
+          {
+            "n": "Revise and resubmit",
+            "w": 166,
+            "h": 36
+          },
+          {
+            "n": "Approved",
+            "w": 96,
+            "h": 36
+          },
+          {
+            "n": "Mine",
+            "w": 53,
+            "h": 36
+          },
+          {
+            "n": "Has marks",
+            "w": 89,
+            "h": 36
+          }
+        ]
+      },
+      "afterEdge": {
+        "vv": 1,
+        "url": "http://127.0.0.1:5173/?document=a87f0000-0000-4000-8000-000000000021",
+        "hist": 4,
+        "sel": "",
+        "zoomText": "",
+        "marks": 0,
+        "devices": 0,
+        "menu": true,
+        "menuLabel": "Go to",
+        "transform": null,
+        "scroll": null,
+        "chrome": "other",
+        "phoneChrome": false,
+        "under44": [
+          {
+            "n": "Documents",
+            "w": 153,
+            "h": 23
+          },
+          {
+            "n": "Projects",
+            "w": 152,
+            "h": 32
+          },
+          {
+            "n": "Templates",
+            "w": 152,
+            "h": 32
+          },
+          {
+            "n": "Open account menu",
+            "w": 28,
+            "h": 28
+          },
+          {
+            "n": "New / Import",
+            "w": 113,
+            "h": 28
+          },
+          {
+            "n": "Needs review",
+            "w": 121,
+            "h": 36
+          },
+          {
+            "n": "In progress",
+            "w": 108,
+            "h": 36
+          },
+          {
+            "n": "Reviewed",
+            "w": 95,
+            "h": 36
+          },
+          {
+            "n": "Revise and resubmit",
+            "w": 166,
+            "h": 36
+          },
+          {
+            "n": "Approved",
+            "w": 96,
+            "h": 36
+          },
+          {
+            "n": "Mine",
+            "w": 53,
+            "h": 36
+          },
+          {
+            "n": "Has marks",
+            "w": 89,
+            "h": 36
+          }
+        ]
+      },
+      "edgeBack": false,
+      "afterDouble": {
+        "vv": 1,
+        "url": "http://127.0.0.1:5173/?document=a87f0000-0000-4000-8000-000000000021",
+        "hist": 4,
+        "sel": "",
+        "zoomText": "",
+        "marks": 0,
+        "devices": 0,
+        "menu": true,
+        "menuLabel": "Go to",
+        "transform": null,
+        "scroll": null,
+        "chrome": "other",
+        "phoneChrome": false,
+        "under44": [
+          {
+            "n": "Documents",
+            "w": 153,
+            "h": 23
+          },
+          {
+            "n": "Projects",
+            "w": 152,
+            "h": 32
+          },
+          {
+            "n": "Templates",
+            "w": 152,
+            "h": 32
+          },
+          {
+            "n": "Open account menu",
+            "w": 28,
+            "h": 28
+          },
+          {
+            "n": "New / Import",
+            "w": 113,
+            "h": 28
+          },
+          {
+            "n": "Needs review",
+            "w": 121,
+            "h": 36
+          },
+          {
+            "n": "In progress",
+            "w": 108,
+            "h": 36
+          },
+          {
+            "n": "Reviewed",
+            "w": 95,
+            "h": 36
+          },
+          {
+            "n": "Revise and resubmit",
+            "w": 166,
+            "h": 36
+          },
+          {
+            "n": "Approved",
+            "w": 96,
+            "h": 36
+          },
+          {
+            "n": "Mine",
+            "w": 53,
+            "h": 36
+          },
+          {
+            "n": "Has marks",
+            "w": 89,
+            "h": 36
+          }
+        ]
+      },
+      "under44": [
+        {
+          "n": "Documents",
+          "w": 153,
+          "h": 23
+        },
+        {
+          "n": "Projects",
+          "w": 152,
+          "h": 32
+        },
+        {
+          "n": "Templates",
+          "w": 152,
+          "h": 32
+        },
+        {
+          "n": "Open account menu",
+          "w": 28,
+          "h": 28
+        },
+        {
+          "n": "New / Import",
+          "w": 113,
+          "h": 28
+        },
+        {
+          "n": "Needs review",
+          "w": 121,
+          "h": 36
+        },
+        {
+          "n": "In progress",
+          "w": 108,
+          "h": 36
+        },
+        {
+          "n": "Reviewed",
+          "w": 95,
+          "h": 36
+        },
+        {
+          "n": "Revise and resubmit",
+          "w": 166,
+          "h": 36
+        },
+        {
+          "n": "Approved",
+          "w": 96,
+          "h": 36
+        },
+        {
+          "n": "Mine",
+          "w": 53,
+          "h": 36
+        },
+        {
+          "n": "Has marks",
+          "w": 89,
+          "h": 36
+        }
+      ],
+      "vvGrew": false,
+      "zoomChanged": false,
+      "phoneChrome": false
+    }
+  },
+  "walk": {
+    "ipad": {
+      "open": "Home P87ZIG307e walk E Up to date P87ZIG307e walk Start 4 110% 1 / 6",
+      "armed": "/Draw/",
+      "before": {
+        "vv": 1,
+        "url": "http://127.0.0.1:3000/walkthroughs/a87f0000-0000-4000-8000-000000000031",
+        "hist": 4,
+        "sel": "",
+        "zoomText": "100%",
+        "marks": 0,
+        "devices": 0,
+        "menu": false,
+        "menuLabel": null,
+        "transform": null,
+        "scroll": null,
+        "chrome": "app",
+        "phoneChrome": false,
+        "under44": [
+          {
+            "n": "Up to date. Everything is backed up to t",
+            "w": 20,
+            "h": 20
+          }
+        ]
+      },
+      "afterPinchOut": {
+        "vv": 1,
+        "url": "http://127.0.0.1:3000/walkthroughs/a87f0000-0000-4000-8000-000000000031",
+        "hist": 4,
+        "sel": "",
+        "zoomText": "100%",
+        "marks": 0,
+        "devices": 0,
+        "menu": false,
+        "menuLabel": null,
+        "transform": null,
+        "scroll": null,
+        "chrome": "app",
+        "phoneChrome": false,
+        "under44": [
+          {
+            "n": "Up to date. Everything is backed up to t",
+            "w": 20,
+            "h": 20
+          }
+        ]
+      },
+      "afterTwoPan": {
+        "vv": 1,
+        "url": "http://127.0.0.1:3000/walkthroughs/a87f0000-0000-4000-8000-000000000031",
+        "hist": 4,
+        "sel": "",
+        "zoomText": "100%",
+        "marks": 0,
+        "devices": 0,
+        "menu": false,
+        "menuLabel": null,
+        "transform": null,
+        "scroll": null,
+        "chrome": "app",
+        "phoneChrome": false,
+        "under44": [
+          {
+            "n": "Up to date. Everything is backed up to t",
+            "w": 20,
+            "h": 20
+          }
+        ]
+      },
+      "twoPanMoved": false,
+      "twoPanAddedMarks": 0,
+      "afterOneDraw": {
+        "vv": 1,
+        "url": "http://127.0.0.1:3000/walkthroughs/a87f0000-0000-4000-8000-000000000031",
+        "hist": 4,
+        "sel": "",
+        "zoomText": "100%",
+        "marks": 0,
+        "devices": 0,
+        "menu": false,
+        "menuLabel": null,
+        "transform": null,
+        "scroll": null,
+        "chrome": "app",
+        "phoneChrome": false,
+        "under44": [
+          {
+            "n": "Up to date. Everything is backed up to t",
+            "w": 20,
+            "h": 20
+          },
+          {
+            "n": "Retry",
+            "w": 32,
+            "h": 19
+          },
+          {
+            "n": "Dismiss stroke message",
+            "w": 7,
+            "h": 19
+          }
+        ]
+      },
+      "oneDrawAddedMarks": 0,
+      "afterLong": {
+        "vv": 1,
+        "url": "http://127.0.0.1:3000/walkthroughs/a87f0000-0000-4000-8000-000000000031",
+        "hist": 4,
+        "sel": "",
+        "zoomText": "100%",
+        "marks": 0,
+        "devices": 0,
+        "menu": false,
+        "menuLabel": null,
+        "transform": null,
+        "scroll": null,
+        "chrome": "app",
+        "phoneChrome": false,
+        "under44": [
+          {
+            "n": "Up to date. Everything is backed up to t",
+            "w": 20,
+            "h": 20
+          },
+          {
+            "n": "Retry",
+            "w": 32,
+            "h": 19
+          },
+          {
+            "n": "Dismiss stroke message",
+            "w": 7,
+            "h": 19
+          }
+        ]
+      },
+      "afterPalm": {
+        "vv": 1,
+        "url": "http://127.0.0.1:3000/walkthroughs/a87f0000-0000-4000-8000-000000000031",
+        "hist": 4,
+        "sel": "",
+        "zoomText": "100%",
+        "marks": 0,
+        "devices": 0,
+        "menu": false,
+        "menuLabel": null,
+        "transform": null,
+        "scroll": null,
+        "chrome": "app",
+        "phoneChrome": false,
+        "under44": [
+          {
+            "n": "Up to date. Everything is backed up to t",
+            "w": 20,
+            "h": 20
+          },
+          {
+            "n": "Retry",
+            "w": 32,
+            "h": 19
+          },
+          {
+            "n": "Dismiss stroke message",
+            "w": 7,
+            "h": 19
+          }
+        ]
+      },
+      "afterPen": {
+        "vv": 1,
+        "url": "http://127.0.0.1:3000/walkthroughs/a87f0000-0000-4000-8000-000000000031",
+        "hist": 4,
+        "sel": "",
+        "zoomText": "100%",
+        "marks": 0,
+        "devices": 0,
+        "menu": false,
+        "menuLabel": null,
+        "transform": null,
+        "scroll": null,
+        "chrome": "app",
+        "phoneChrome": false,
+        "under44": [
+          {
+            "n": "Up to date. Everything is backed up to t",
+            "w": 20,
+            "h": 20
+          },
+          {
+            "n": "Retry",
+            "w": 32,
+            "h": 19
+          },
+          {
+            "n": "Dismiss stroke message",
+            "w": 7,
+            "h": 19
+          }
+        ]
+      },
+      "edgeBack": false,
+      "afterDouble": {
+        "vv": 1,
+        "url": "http://127.0.0.1:3000/walkthroughs/a87f0000-0000-4000-8000-000000000031",
+        "hist": 4,
+        "sel": "",
+        "zoomText": "100%",
+        "marks": 0,
+        "devices": 0,
+        "menu": false,
+        "menuLabel": null,
+        "transform": null,
+        "scroll": null,
+        "chrome": "app",
+        "phoneChrome": false,
+        "under44": [
+          {
+            "n": "Up to date. Everything is backed up to t",
+            "w": 20,
+            "h": 20
+          },
+          {
+            "n": "Retry",
+            "w": 32,
+            "h": 19
+          },
+          {
+            "n": "Dismiss stroke message",
+            "w": 7,
+            "h": 19
+          }
+        ]
+      },
+      "under44": [
+        {
+          "n": "Up to date. Everything is backed up to t",
+          "w": 20,
+          "h": 20
+        },
+        {
+          "n": "Retry",
+          "w": 32,
+          "h": 19
+        },
+        {
+          "n": "Dismiss stroke message",
+          "w": 7,
+          "h": 19
+        }
+      ],
+      "vvGrew": false,
+      "zoomChanged": false
+    },
+    "ipadMini": {
+      "open": "Home P87ZIG307e walk E Up to date P87ZIG307e walk Start 4 85% 1 / 6",
+      "armed": "/Draw/",
+      "before": {
+        "vv": 1,
+        "url": "http://127.0.0.1:3000/walkthroughs/a87f0000-0000-4000-8000-000000000031",
+        "hist": 4,
+        "sel": "",
+        "zoomText": "100%",
+        "marks": 0,
+        "devices": 0,
+        "menu": false,
+        "menuLabel": null,
+        "transform": null,
+        "scroll": null,
+        "chrome": "app",
+        "phoneChrome": false,
+        "under44": [
+          {
+            "n": "Up to date. Everything is backed up to t",
+            "w": 20,
+            "h": 20
+          }
+        ]
+      },
+      "afterPinchOut": {
+        "vv": 1,
+        "url": "http://127.0.0.1:3000/walkthroughs/a87f0000-0000-4000-8000-000000000031",
+        "hist": 4,
+        "sel": "",
+        "zoomText": "100%",
+        "marks": 0,
+        "devices": 0,
+        "menu": false,
+        "menuLabel": null,
+        "transform": null,
+        "scroll": null,
+        "chrome": "app",
+        "phoneChrome": false,
+        "under44": [
+          {
+            "n": "Up to date. Everything is backed up to t",
+            "w": 20,
+            "h": 20
+          }
+        ]
+      },
+      "afterTwoPan": {
+        "vv": 1,
+        "url": "http://127.0.0.1:3000/walkthroughs/a87f0000-0000-4000-8000-000000000031",
+        "hist": 4,
+        "sel": "",
+        "zoomText": "100%",
+        "marks": 0,
+        "devices": 0,
+        "menu": false,
+        "menuLabel": null,
+        "transform": null,
+        "scroll": null,
+        "chrome": "app",
+        "phoneChrome": false,
+        "under44": [
+          {
+            "n": "Up to date. Everything is backed up to t",
+            "w": 20,
+            "h": 20
+          }
+        ]
+      },
+      "twoPanMoved": false,
+      "twoPanAddedMarks": 0,
+      "afterOneDraw": {
+        "vv": 1,
+        "url": "http://127.0.0.1:3000/walkthroughs/a87f0000-0000-4000-8000-000000000031",
+        "hist": 4,
+        "sel": "",
+        "zoomText": "100%",
+        "marks": 0,
+        "devices": 0,
+        "menu": false,
+        "menuLabel": null,
+        "transform": null,
+        "scroll": null,
+        "chrome": "app",
+        "phoneChrome": false,
+        "under44": [
+          {
+            "n": "Up to date. Everything is backed up to t",
+            "w": 20,
+            "h": 20
+          },
+          {
+            "n": "Retry",
+            "w": 32,
+            "h": 19
+          },
+          {
+            "n": "Dismiss stroke message",
+            "w": 7,
+            "h": 19
+          }
+        ]
+      },
+      "oneDrawAddedMarks": 0,
+      "afterLong": {
+        "vv": 1,
+        "url": "http://127.0.0.1:3000/walkthroughs/a87f0000-0000-4000-8000-000000000031",
+        "hist": 4,
+        "sel": "",
+        "zoomText": "100%",
+        "marks": 0,
+        "devices": 0,
+        "menu": false,
+        "menuLabel": null,
+        "transform": null,
+        "scroll": null,
+        "chrome": "app",
+        "phoneChrome": false,
+        "under44": [
+          {
+            "n": "Up to date. Everything is backed up to t",
+            "w": 20,
+            "h": 20
+          },
+          {
+            "n": "Retry",
+            "w": 32,
+            "h": 19
+          },
+          {
+            "n": "Dismiss stroke message",
+            "w": 7,
+            "h": 19
+          }
+        ]
+      },
+      "afterPalm": {
+        "vv": 1,
+        "url": "http://127.0.0.1:3000/walkthroughs/a87f0000-0000-4000-8000-000000000031",
+        "hist": 4,
+        "sel": "",
+        "zoomText": "100%",
+        "marks": 0,
+        "devices": 0,
+        "menu": false,
+        "menuLabel": null,
+        "transform": null,
+        "scroll": null,
+        "chrome": "app",
+        "phoneChrome": false,
+        "under44": [
+          {
+            "n": "Up to date. Everything is backed up to t",
+            "w": 20,
+            "h": 20
+          },
+          {
+            "n": "Retry",
+            "w": 32,
+            "h": 19
+          },
+          {
+            "n": "Dismiss stroke message",
+            "w": 7,
+            "h": 19
+          }
+        ]
+      },
+      "afterPen": {
+        "vv": 1,
+        "url": "http://127.0.0.1:3000/walkthroughs/a87f0000-0000-4000-8000-000000000031",
+        "hist": 4,
+        "sel": "",
+        "zoomText": "100%",
+        "marks": 0,
+        "devices": 0,
+        "menu": false,
+        "menuLabel": null,
+        "transform": null,
+        "scroll": null,
+        "chrome": "app",
+        "phoneChrome": false,
+        "under44": [
+          {
+            "n": "Up to date. Everything is backed up to t",
+            "w": 20,
+            "h": 20
+          },
+          {
+            "n": "Retry",
+            "w": 32,
+            "h": 19
+          },
+          {
+            "n": "Dismiss stroke message",
+            "w": 7,
+            "h": 19
+          }
+        ]
+      },
+      "edgeBack": false,
+      "afterDouble": {
+        "vv": 1,
+        "url": "http://127.0.0.1:3000/walkthroughs/a87f0000-0000-4000-8000-000000000031",
+        "hist": 4,
+        "sel": "",
+        "zoomText": "100%",
+        "marks": 0,
+        "devices": 0,
+        "menu": false,
+        "menuLabel": null,
+        "transform": null,
+        "scroll": null,
+        "chrome": "app",
+        "phoneChrome": false,
+        "under44": [
+          {
+            "n": "Up to date. Everything is backed up to t",
+            "w": 20,
+            "h": 20
+          },
+          {
+            "n": "Retry",
+            "w": 32,
+            "h": 19
+          },
+          {
+            "n": "Dismiss stroke message",
+            "w": 7,
+            "h": 19
+          }
+        ]
+      },
+      "under44": [
+        {
+          "n": "Up to date. Everything is backed up to t",
+          "w": 20,
+          "h": 20
+        },
+        {
+          "n": "Retry",
+          "w": 32,
+          "h": 19
+        },
+        {
+          "n": "Dismiss stroke message",
+          "w": 7,
+          "h": 19
+        }
+      ],
+      "vvGrew": false,
+      "zoomChanged": false
+    },
+    "phone": {
+      "open": "P87ZIG307e walk E Up to date 1 / 6 P87ZIG307e walk Start 4",
+      "armed": "/Draw/",
+      "before": {
+        "vv": 1,
+        "url": "http://127.0.0.1:3000/walkthroughs/a87f0000-0000-4000-8000-000000000031",
+        "hist": 4,
+        "sel": "",
+        "zoomText": "100%",
+        "marks": 0,
+        "devices": 0,
+        "menu": false,
+        "menuLabel": null,
+        "transform": null,
+        "scroll": null,
+        "chrome": "app",
+        "phoneChrome": false,
+        "under44": [
+          {
+            "n": "Up to date. Everything is backed up to t",
+            "w": 20,
+            "h": 20
+          }
+        ]
+      },
+      "afterPinchOut": {
+        "vv": 1,
+        "url": "http://127.0.0.1:3000/walkthroughs/a87f0000-0000-4000-8000-000000000031",
+        "hist": 4,
+        "sel": "",
+        "zoomText": "100%",
+        "marks": 0,
+        "devices": 0,
+        "menu": false,
+        "menuLabel": null,
+        "transform": null,
+        "scroll": null,
+        "chrome": "app",
+        "phoneChrome": false,
+        "under44": [
+          {
+            "n": "Up to date. Everything is backed up to t",
+            "w": 20,
+            "h": 20
+          }
+        ]
+      },
+      "afterTwoPan": {
+        "vv": 1,
+        "url": "http://127.0.0.1:3000/walkthroughs/a87f0000-0000-4000-8000-000000000031",
+        "hist": 4,
+        "sel": "",
+        "zoomText": "100%",
+        "marks": 0,
+        "devices": 0,
+        "menu": false,
+        "menuLabel": null,
+        "transform": null,
+        "scroll": null,
+        "chrome": "app",
+        "phoneChrome": false,
+        "under44": [
+          {
+            "n": "Up to date. Everything is backed up to t",
+            "w": 20,
+            "h": 20
+          }
+        ]
+      },
+      "twoPanMoved": false,
+      "twoPanAddedMarks": 0,
+      "afterOneDraw": {
+        "vv": 1,
+        "url": "http://127.0.0.1:3000/walkthroughs/a87f0000-0000-4000-8000-000000000031",
+        "hist": 4,
+        "sel": "",
+        "zoomText": "100%",
+        "marks": 0,
+        "devices": 0,
+        "menu": false,
+        "menuLabel": null,
+        "transform": null,
+        "scroll": null,
+        "chrome": "app",
+        "phoneChrome": false,
+        "under44": [
+          {
+            "n": "Up to date. Everything is backed up to t",
+            "w": 20,
+            "h": 20
+          },
+          {
+            "n": "Retry",
+            "w": 32,
+            "h": 19
+          },
+          {
+            "n": "Dismiss stroke message",
+            "w": 7,
+            "h": 19
+          }
+        ]
+      },
+      "oneDrawAddedMarks": 0,
+      "afterLong": {
+        "vv": 1,
+        "url": "http://127.0.0.1:3000/walkthroughs/a87f0000-0000-4000-8000-000000000031",
+        "hist": 4,
+        "sel": "",
+        "zoomText": "100%",
+        "marks": 0,
+        "devices": 0,
+        "menu": false,
+        "menuLabel": null,
+        "transform": null,
+        "scroll": null,
+        "chrome": "app",
+        "phoneChrome": false,
+        "under44": [
+          {
+            "n": "Up to date. Everything is backed up to t",
+            "w": 20,
+            "h": 20
+          },
+          {
+            "n": "Retry",
+            "w": 32,
+            "h": 19
+          },
+          {
+            "n": "Dismiss stroke message",
+            "w": 7,
+            "h": 19
+          }
+        ]
+      },
+      "afterPalm": {
+        "vv": 1,
+        "url": "http://127.0.0.1:3000/walkthroughs/a87f0000-0000-4000-8000-000000000031",
+        "hist": 4,
+        "sel": "",
+        "zoomText": "100%",
+        "marks": 0,
+        "devices": 0,
+        "menu": false,
+        "menuLabel": null,
+        "transform": null,
+        "scroll": null,
+        "chrome": "app",
+        "phoneChrome": false,
+        "under44": [
+          {
+            "n": "Up to date. Everything is backed up to t",
+            "w": 20,
+            "h": 20
+          },
+          {
+            "n": "Retry",
+            "w": 32,
+            "h": 19
+          },
+          {
+            "n": "Dismiss stroke message",
+            "w": 7,
+            "h": 19
+          }
+        ]
+      },
+      "afterPen": {
+        "vv": 1,
+        "url": "http://127.0.0.1:3000/walkthroughs/a87f0000-0000-4000-8000-000000000031",
+        "hist": 4,
+        "sel": "",
+        "zoomText": "100%",
+        "marks": 0,
+        "devices": 0,
+        "menu": false,
+        "menuLabel": null,
+        "transform": null,
+        "scroll": null,
+        "chrome": "app",
+        "phoneChrome": false,
+        "under44": [
+          {
+            "n": "Up to date. Everything is backed up to t",
+            "w": 20,
+            "h": 20
+          },
+          {
+            "n": "Retry",
+            "w": 32,
+            "h": 19
+          },
+          {
+            "n": "Dismiss stroke message",
+            "w": 7,
+            "h": 19
+          }
+        ]
+      },
+      "edgeBack": false,
+      "afterDouble": {
+        "vv": 1,
+        "url": "http://127.0.0.1:3000/walkthroughs/a87f0000-0000-4000-8000-000000000031",
+        "hist": 4,
+        "sel": "",
+        "zoomText": "100%",
+        "marks": 0,
+        "devices": 0,
+        "menu": false,
+        "menuLabel": null,
+        "transform": null,
+        "scroll": null,
+        "chrome": "app",
+        "phoneChrome": false,
+        "under44": [
+          {
+            "n": "Up to date. Everything is backed up to t",
+            "w": 20,
+            "h": 20
+          },
+          {
+            "n": "Retry",
+            "w": 32,
+            "h": 19
+          },
+          {
+            "n": "Dismiss stroke message",
+            "w": 7,
+            "h": 19
+          }
+        ]
+      },
+      "under44": [
+        {
+          "n": "Up to date. Everything is backed up to t",
+          "w": 20,
+          "h": 20
+        },
+        {
+          "n": "Retry",
+          "w": 32,
+          "h": 19
+        },
+        {
+          "n": "Dismiss stroke message",
+          "w": 7,
+          "h": 19
+        }
+      ],
+      "vvGrew": false,
+      "zoomChanged": false
+    }
+  },
+  "plot": {
+    "ipad": {
+      "signInVisible": false,
+      "p12listed": false,
+      "open": "Plot File P87ZIG307e No Sheets yet Saved Issue Floor plan 100% STENCIL Search Blocks CAMERAS IP C C DOORS CR CR · Doors D D · Doors DC DC · Doors MOTIONS MD MD BUTTONS PB PB ACP IP ACP ACP INTERCOMS IP IC IC SWITCHES IP ",
+      "signInAfter": false,
+      "before": {
+        "vv": 1,
+        "url": "http://127.0.0.1:5174/",
+        "hist": 2,
+        "sel": "",
+        "zoomText": "100%",
+        "marks": 0,
+        "devices": 0,
+        "menu": false,
+        "menuLabel": null,
+        "transform": null,
+        "scroll": null,
+        "chrome": "other",
+        "phoneChrome": false,
+        "under44": [
+          {
+            "n": "File",
+            "w": 57,
+            "h": 28
+          },
+          {
+            "n": "P87ZIG307e",
+            "w": 93,
+            "h": 28
+          },
+          {
+            "n": "Add Sheet",
+            "w": 24,
+            "h": 24
+          },
+          {
+            "n": "Issue",
+            "w": 84,
+            "h": 28
+          },
+          {
+            "n": "Undo",
+            "w": 32,
+            "h": 32
+          },
+          {
+            "n": "Redo",
+            "w": 32,
+            "h": 32
+          },
+          {
+            "n": "Select",
+            "w": 32,
+            "h": 32
+          },
+          {
+            "n": "Lasso",
+            "w": 32,
+            "h": 32
+          },
+          {
+            "n": "Line",
+            "w": 32,
+            "h": 32
+          },
+          {
+            "n": "Line tools",
+            "w": 12,
+            "h": 32
+          },
+          {
+            "n": "Rectangle",
+            "w": 32,
+            "h": 32
+          },
+          {
+            "n": "Shape tools",
+            "w": 12,
+            "h": 32
+          }
+        ]
+      },
+      "afterPinchOut": {
+        "vv": 1,
+        "url": "http://127.0.0.1:5174/",
+        "hist": 2,
+        "sel": "",
+        "zoomText": "100%",
+        "marks": 0,
+        "devices": 0,
+        "menu": false,
+        "menuLabel": null,
+        "transform": null,
+        "scroll": null,
+        "chrome": "other",
+        "phoneChrome": false,
+        "under44": [
+          {
+            "n": "File",
+            "w": 57,
+            "h": 28
+          },
+          {
+            "n": "P87ZIG307e",
+            "w": 93,
+            "h": 28
+          },
+          {
+            "n": "Add Sheet",
+            "w": 24,
+            "h": 24
+          },
+          {
+            "n": "Issue",
+            "w": 84,
+            "h": 28
+          },
+          {
+            "n": "Undo",
+            "w": 32,
+            "h": 32
+          },
+          {
+            "n": "Redo",
+            "w": 32,
+            "h": 32
+          },
+          {
+            "n": "Select",
+            "w": 32,
+            "h": 32
+          },
+          {
+            "n": "Lasso",
+            "w": 32,
+            "h": 32
+          },
+          {
+            "n": "Line",
+            "w": 32,
+            "h": 32
+          },
+          {
+            "n": "Line tools",
+            "w": 12,
+            "h": 32
+          },
+          {
+            "n": "Rectangle",
+            "w": 32,
+            "h": 32
+          },
+          {
+            "n": "Shape tools",
+            "w": 12,
+            "h": 32
+          }
+        ]
+      },
+      "afterTwoPan": {
+        "vv": 1,
+        "url": "http://127.0.0.1:5174/",
+        "hist": 2,
+        "sel": "",
+        "zoomText": "100%",
+        "marks": 0,
+        "devices": 0,
+        "menu": false,
+        "menuLabel": null,
+        "transform": null,
+        "scroll": null,
+        "chrome": "other",
+        "phoneChrome": false,
+        "under44": [
+          {
+            "n": "File",
+            "w": 57,
+            "h": 28
+          },
+          {
+            "n": "P87ZIG307e",
+            "w": 93,
+            "h": 28
+          },
+          {
+            "n": "Add Sheet",
+            "w": 24,
+            "h": 24
+          },
+          {
+            "n": "Issue",
+            "w": 84,
+            "h": 28
+          },
+          {
+            "n": "Undo",
+            "w": 32,
+            "h": 32
+          },
+          {
+            "n": "Redo",
+            "w": 32,
+            "h": 32
+          },
+          {
+            "n": "Select",
+            "w": 32,
+            "h": 32
+          },
+          {
+            "n": "Lasso",
+            "w": 32,
+            "h": 32
+          },
+          {
+            "n": "Line",
+            "w": 32,
+            "h": 32
+          },
+          {
+            "n": "Line tools",
+            "w": 12,
+            "h": 32
+          },
+          {
+            "n": "Rectangle",
+            "w": 32,
+            "h": 32
+          },
+          {
+            "n": "Shape tools",
+            "w": 12,
+            "h": 32
+          }
+        ]
+      },
+      "afterOneDraw": {
+        "vv": 1,
+        "url": "http://127.0.0.1:5174/",
+        "hist": 2,
+        "sel": "",
+        "zoomText": "100%",
+        "marks": 0,
+        "devices": 0,
+        "menu": false,
+        "menuLabel": null,
+        "transform": null,
+        "scroll": null,
+        "chrome": "other",
+        "phoneChrome": false,
+        "under44": [
+          {
+            "n": "File",
+            "w": 57,
+            "h": 28
+          },
+          {
+            "n": "P87ZIG307e",
+            "w": 93,
+            "h": 28
+          },
+          {
+            "n": "Add Sheet",
+            "w": 24,
+            "h": 24
+          },
+          {
+            "n": "Issue",
+            "w": 84,
+            "h": 28
+          },
+          {
+            "n": "Undo",
+            "w": 32,
+            "h": 32
+          },
+          {
+            "n": "Redo",
+            "w": 32,
+            "h": 32
+          },
+          {
+            "n": "Select",
+            "w": 32,
+            "h": 32
+          },
+          {
+            "n": "Lasso",
+            "w": 32,
+            "h": 32
+          },
+          {
+            "n": "Line",
+            "w": 32,
+            "h": 32
+          },
+          {
+            "n": "Line tools",
+            "w": 12,
+            "h": 32
+          },
+          {
+            "n": "Rectangle",
+            "w": 32,
+            "h": 32
+          },
+          {
+            "n": "Shape tools",
+            "w": 12,
+            "h": 32
+          }
+        ]
+      },
+      "oneDrawAddedDevices": 0,
+      "afterLong": {
+        "vv": 1,
+        "url": "http://127.0.0.1:5174/",
+        "hist": 2,
+        "sel": "",
+        "zoomText": "100%",
+        "marks": 0,
+        "devices": 0,
+        "menu": false,
+        "menuLabel": null,
+        "transform": null,
+        "scroll": null,
+        "chrome": "other",
+        "phoneChrome": false,
+        "under44": [
+          {
+            "n": "File",
+            "w": 57,
+            "h": 28
+          },
+          {
+            "n": "P87ZIG307e",
+            "w": 93,
+            "h": 28
+          },
+          {
+            "n": "Add Sheet",
+            "w": 24,
+            "h": 24
+          },
+          {
+            "n": "Issue",
+            "w": 84,
+            "h": 28
+          },
+          {
+            "n": "Undo",
+            "w": 32,
+            "h": 32
+          },
+          {
+            "n": "Redo",
+            "w": 32,
+            "h": 32
+          },
+          {
+            "n": "Select",
+            "w": 32,
+            "h": 32
+          },
+          {
+            "n": "Lasso",
+            "w": 32,
+            "h": 32
+          },
+          {
+            "n": "Line",
+            "w": 32,
+            "h": 32
+          },
+          {
+            "n": "Line tools",
+            "w": 12,
+            "h": 32
+          },
+          {
+            "n": "Rectangle",
+            "w": 32,
+            "h": 32
+          },
+          {
+            "n": "Shape tools",
+            "w": 12,
+            "h": 32
+          }
+        ]
+      },
+      "afterPen": {
+        "vv": 1,
+        "url": "http://127.0.0.1:5174/",
+        "hist": 2,
+        "sel": "",
+        "zoomText": "100%",
+        "marks": 0,
+        "devices": 0,
+        "menu": false,
+        "menuLabel": null,
+        "transform": null,
+        "scroll": null,
+        "chrome": "other",
+        "phoneChrome": false,
+        "under44": [
+          {
+            "n": "File",
+            "w": 57,
+            "h": 28
+          },
+          {
+            "n": "P87ZIG307e",
+            "w": 93,
+            "h": 28
+          },
+          {
+            "n": "Add Sheet",
+            "w": 24,
+            "h": 24
+          },
+          {
+            "n": "Issue",
+            "w": 84,
+            "h": 28
+          },
+          {
+            "n": "Undo",
+            "w": 32,
+            "h": 32
+          },
+          {
+            "n": "Redo",
+            "w": 32,
+            "h": 32
+          },
+          {
+            "n": "Select",
+            "w": 32,
+            "h": 32
+          },
+          {
+            "n": "Lasso",
+            "w": 32,
+            "h": 32
+          },
+          {
+            "n": "Line",
+            "w": 32,
+            "h": 32
+          },
+          {
+            "n": "Line tools",
+            "w": 12,
+            "h": 32
+          },
+          {
+            "n": "Rectangle",
+            "w": 32,
+            "h": 32
+          },
+          {
+            "n": "Shape tools",
+            "w": 12,
+            "h": 32
+          }
+        ]
+      },
+      "edgeBack": false,
+      "afterDouble": {
+        "vv": 1,
+        "url": "http://127.0.0.1:5174/",
+        "hist": 2,
+        "sel": "",
+        "zoomText": "100%",
+        "marks": 0,
+        "devices": 0,
+        "menu": false,
+        "menuLabel": null,
+        "transform": null,
+        "scroll": null,
+        "chrome": "other",
+        "phoneChrome": false,
+        "under44": [
+          {
+            "n": "File",
+            "w": 57,
+            "h": 28
+          },
+          {
+            "n": "P87ZIG307e",
+            "w": 93,
+            "h": 28
+          },
+          {
+            "n": "Add Sheet",
+            "w": 24,
+            "h": 24
+          },
+          {
+            "n": "Issue",
+            "w": 84,
+            "h": 28
+          },
+          {
+            "n": "Undo",
+            "w": 32,
+            "h": 32
+          },
+          {
+            "n": "Redo",
+            "w": 32,
+            "h": 32
+          },
+          {
+            "n": "Select",
+            "w": 32,
+            "h": 32
+          },
+          {
+            "n": "Lasso",
+            "w": 32,
+            "h": 32
+          },
+          {
+            "n": "Line",
+            "w": 32,
+            "h": 32
+          },
+          {
+            "n": "Line tools",
+            "w": 12,
+            "h": 32
+          },
+          {
+            "n": "Rectangle",
+            "w": 32,
+            "h": 32
+          },
+          {
+            "n": "Shape tools",
+            "w": 12,
+            "h": 32
+          }
+        ]
+      },
+      "under44": [
+        {
+          "n": "File",
+          "w": 57,
+          "h": 28
+        },
+        {
+          "n": "P87ZIG307e",
+          "w": 93,
+          "h": 28
+        },
+        {
+          "n": "Add Sheet",
+          "w": 24,
+          "h": 24
+        },
+        {
+          "n": "Issue",
+          "w": 84,
+          "h": 28
+        },
+        {
+          "n": "Undo",
+          "w": 32,
+          "h": 32
+        },
+        {
+          "n": "Redo",
+          "w": 32,
+          "h": 32
+        },
+        {
+          "n": "Select",
+          "w": 32,
+          "h": 32
+        },
+        {
+          "n": "Lasso",
+          "w": 32,
+          "h": 32
+        },
+        {
+          "n": "Line",
+          "w": 32,
+          "h": 32
+        },
+        {
+          "n": "Line tools",
+          "w": 12,
+          "h": 32
+        },
+        {
+          "n": "Rectangle",
+          "w": 32,
+          "h": 32
+        },
+        {
+          "n": "Shape tools",
+          "w": 12,
+          "h": 32
+        }
+      ],
+      "vvGrew": false,
+      "zoomChanged": false,
+      "jobs": [
+        "P12Pass12Job",
+        "P87ZIG307eJob"
+      ]
+    },
+    "ipadMini": {
+      "signInVisible": false,
+      "p12listed": false,
+      "open": "Plot File P87ZIG307e No Sheets yet Saved Issue Floor plan 100% CA DO MO BU AC IN SW WA FU This Project has no Sheets yet. Add Sheet Sheet Select Scale None Snap on Opened",
+      "signInAfter": false,
+      "before": {
+        "vv": 1,
+        "url": "http://127.0.0.1:5174/",
+        "hist": 2,
+        "sel": "",
+        "zoomText": "100%",
+        "marks": 0,
+        "devices": 0,
+        "menu": false,
+        "menuLabel": null,
+        "transform": null,
+        "scroll": null,
+        "chrome": "other",
+        "phoneChrome": false,
+        "under44": [
+          {
+            "n": "File",
+            "w": 57,
+            "h": 28
+          },
+          {
+            "n": "P87ZIG307e",
+            "w": 93,
+            "h": 28
+          },
+          {
+            "n": "Add Sheet",
+            "w": 24,
+            "h": 24
+          },
+          {
+            "n": "Issue",
+            "w": 84,
+            "h": 28
+          },
+          {
+            "n": "Undo",
+            "w": 32,
+            "h": 32
+          },
+          {
+            "n": "Redo",
+            "w": 32,
+            "h": 32
+          },
+          {
+            "n": "Select",
+            "w": 32,
+            "h": 32
+          },
+          {
+            "n": "Lasso",
+            "w": 32,
+            "h": 32
+          },
+          {
+            "n": "Line",
+            "w": 32,
+            "h": 32
+          },
+          {
+            "n": "Line tools",
+            "w": 12,
+            "h": 32
+          },
+          {
+            "n": "Rectangle",
+            "w": 32,
+            "h": 32
+          },
+          {
+            "n": "Shape tools",
+            "w": 12,
+            "h": 32
+          }
+        ]
+      },
+      "afterPinchOut": {
+        "vv": 1,
+        "url": "http://127.0.0.1:5174/",
+        "hist": 2,
+        "sel": "",
+        "zoomText": "100%",
+        "marks": 0,
+        "devices": 0,
+        "menu": false,
+        "menuLabel": null,
+        "transform": null,
+        "scroll": null,
+        "chrome": "other",
+        "phoneChrome": false,
+        "under44": [
+          {
+            "n": "File",
+            "w": 57,
+            "h": 28
+          },
+          {
+            "n": "P87ZIG307e",
+            "w": 93,
+            "h": 28
+          },
+          {
+            "n": "Add Sheet",
+            "w": 24,
+            "h": 24
+          },
+          {
+            "n": "Issue",
+            "w": 84,
+            "h": 28
+          },
+          {
+            "n": "Undo",
+            "w": 32,
+            "h": 32
+          },
+          {
+            "n": "Redo",
+            "w": 32,
+            "h": 32
+          },
+          {
+            "n": "Select",
+            "w": 32,
+            "h": 32
+          },
+          {
+            "n": "Lasso",
+            "w": 32,
+            "h": 32
+          },
+          {
+            "n": "Line",
+            "w": 32,
+            "h": 32
+          },
+          {
+            "n": "Line tools",
+            "w": 12,
+            "h": 32
+          },
+          {
+            "n": "Rectangle",
+            "w": 32,
+            "h": 32
+          },
+          {
+            "n": "Shape tools",
+            "w": 12,
+            "h": 32
+          }
+        ]
+      },
+      "afterTwoPan": {
+        "vv": 1,
+        "url": "http://127.0.0.1:5174/",
+        "hist": 2,
+        "sel": "",
+        "zoomText": "100%",
+        "marks": 0,
+        "devices": 0,
+        "menu": false,
+        "menuLabel": null,
+        "transform": null,
+        "scroll": null,
+        "chrome": "other",
+        "phoneChrome": false,
+        "under44": [
+          {
+            "n": "File",
+            "w": 57,
+            "h": 28
+          },
+          {
+            "n": "P87ZIG307e",
+            "w": 93,
+            "h": 28
+          },
+          {
+            "n": "Add Sheet",
+            "w": 24,
+            "h": 24
+          },
+          {
+            "n": "Issue",
+            "w": 84,
+            "h": 28
+          },
+          {
+            "n": "Undo",
+            "w": 32,
+            "h": 32
+          },
+          {
+            "n": "Redo",
+            "w": 32,
+            "h": 32
+          },
+          {
+            "n": "Select",
+            "w": 32,
+            "h": 32
+          },
+          {
+            "n": "Lasso",
+            "w": 32,
+            "h": 32
+          },
+          {
+            "n": "Line",
+            "w": 32,
+            "h": 32
+          },
+          {
+            "n": "Line tools",
+            "w": 12,
+            "h": 32
+          },
+          {
+            "n": "Rectangle",
+            "w": 32,
+            "h": 32
+          },
+          {
+            "n": "Shape tools",
+            "w": 12,
+            "h": 32
+          }
+        ]
+      },
+      "afterOneDraw": {
+        "vv": 1,
+        "url": "http://127.0.0.1:5174/",
+        "hist": 2,
+        "sel": "",
+        "zoomText": "100%",
+        "marks": 0,
+        "devices": 0,
+        "menu": false,
+        "menuLabel": null,
+        "transform": null,
+        "scroll": null,
+        "chrome": "other",
+        "phoneChrome": false,
+        "under44": [
+          {
+            "n": "File",
+            "w": 57,
+            "h": 28
+          },
+          {
+            "n": "P87ZIG307e",
+            "w": 93,
+            "h": 28
+          },
+          {
+            "n": "Add Sheet",
+            "w": 24,
+            "h": 24
+          },
+          {
+            "n": "Issue",
+            "w": 84,
+            "h": 28
+          },
+          {
+            "n": "Undo",
+            "w": 32,
+            "h": 32
+          },
+          {
+            "n": "Redo",
+            "w": 32,
+            "h": 32
+          },
+          {
+            "n": "Select",
+            "w": 32,
+            "h": 32
+          },
+          {
+            "n": "Lasso",
+            "w": 32,
+            "h": 32
+          },
+          {
+            "n": "Line",
+            "w": 32,
+            "h": 32
+          },
+          {
+            "n": "Line tools",
+            "w": 12,
+            "h": 32
+          },
+          {
+            "n": "Rectangle",
+            "w": 32,
+            "h": 32
+          },
+          {
+            "n": "Shape tools",
+            "w": 12,
+            "h": 32
+          }
+        ]
+      },
+      "oneDrawAddedDevices": 0,
+      "afterLong": {
+        "vv": 1,
+        "url": "http://127.0.0.1:5174/",
+        "hist": 2,
+        "sel": "",
+        "zoomText": "100%",
+        "marks": 0,
+        "devices": 0,
+        "menu": false,
+        "menuLabel": null,
+        "transform": null,
+        "scroll": null,
+        "chrome": "other",
+        "phoneChrome": false,
+        "under44": [
+          {
+            "n": "File",
+            "w": 57,
+            "h": 28
+          },
+          {
+            "n": "P87ZIG307e",
+            "w": 93,
+            "h": 28
+          },
+          {
+            "n": "Add Sheet",
+            "w": 24,
+            "h": 24
+          },
+          {
+            "n": "Issue",
+            "w": 84,
+            "h": 28
+          },
+          {
+            "n": "Undo",
+            "w": 32,
+            "h": 32
+          },
+          {
+            "n": "Redo",
+            "w": 32,
+            "h": 32
+          },
+          {
+            "n": "Select",
+            "w": 32,
+            "h": 32
+          },
+          {
+            "n": "Lasso",
+            "w": 32,
+            "h": 32
+          },
+          {
+            "n": "Line",
+            "w": 32,
+            "h": 32
+          },
+          {
+            "n": "Line tools",
+            "w": 12,
+            "h": 32
+          },
+          {
+            "n": "Rectangle",
+            "w": 32,
+            "h": 32
+          },
+          {
+            "n": "Shape tools",
+            "w": 12,
+            "h": 32
+          }
+        ]
+      },
+      "afterPen": {
+        "vv": 1,
+        "url": "http://127.0.0.1:5174/",
+        "hist": 2,
+        "sel": "",
+        "zoomText": "100%",
+        "marks": 0,
+        "devices": 0,
+        "menu": false,
+        "menuLabel": null,
+        "transform": null,
+        "scroll": null,
+        "chrome": "other",
+        "phoneChrome": false,
+        "under44": [
+          {
+            "n": "File",
+            "w": 57,
+            "h": 28
+          },
+          {
+            "n": "P87ZIG307e",
+            "w": 93,
+            "h": 28
+          },
+          {
+            "n": "Add Sheet",
+            "w": 24,
+            "h": 24
+          },
+          {
+            "n": "Issue",
+            "w": 84,
+            "h": 28
+          },
+          {
+            "n": "Undo",
+            "w": 32,
+            "h": 32
+          },
+          {
+            "n": "Redo",
+            "w": 32,
+            "h": 32
+          },
+          {
+            "n": "Select",
+            "w": 32,
+            "h": 32
+          },
+          {
+            "n": "Lasso",
+            "w": 32,
+            "h": 32
+          },
+          {
+            "n": "Line",
+            "w": 32,
+            "h": 32
+          },
+          {
+            "n": "Line tools",
+            "w": 12,
+            "h": 32
+          },
+          {
+            "n": "Rectangle",
+            "w": 32,
+            "h": 32
+          },
+          {
+            "n": "Shape tools",
+            "w": 12,
+            "h": 32
+          }
+        ]
+      },
+      "edgeBack": false,
+      "afterDouble": {
+        "vv": 1,
+        "url": "http://127.0.0.1:5174/",
+        "hist": 2,
+        "sel": "",
+        "zoomText": "100%",
+        "marks": 0,
+        "devices": 0,
+        "menu": false,
+        "menuLabel": null,
+        "transform": null,
+        "scroll": null,
+        "chrome": "other",
+        "phoneChrome": false,
+        "under44": [
+          {
+            "n": "File",
+            "w": 57,
+            "h": 28
+          },
+          {
+            "n": "P87ZIG307e",
+            "w": 93,
+            "h": 28
+          },
+          {
+            "n": "Add Sheet",
+            "w": 24,
+            "h": 24
+          },
+          {
+            "n": "Issue",
+            "w": 84,
+            "h": 28
+          },
+          {
+            "n": "Undo",
+            "w": 32,
+            "h": 32
+          },
+          {
+            "n": "Redo",
+            "w": 32,
+            "h": 32
+          },
+          {
+            "n": "Select",
+            "w": 32,
+            "h": 32
+          },
+          {
+            "n": "Lasso",
+            "w": 32,
+            "h": 32
+          },
+          {
+            "n": "Line",
+            "w": 32,
+            "h": 32
+          },
+          {
+            "n": "Line tools",
+            "w": 12,
+            "h": 32
+          },
+          {
+            "n": "Rectangle",
+            "w": 32,
+            "h": 32
+          },
+          {
+            "n": "Shape tools",
+            "w": 12,
+            "h": 32
+          }
+        ]
+      },
+      "under44": [
+        {
+          "n": "File",
+          "w": 57,
+          "h": 28
+        },
+        {
+          "n": "P87ZIG307e",
+          "w": 93,
+          "h": 28
+        },
+        {
+          "n": "Add Sheet",
+          "w": 24,
+          "h": 24
+        },
+        {
+          "n": "Issue",
+          "w": 84,
+          "h": 28
+        },
+        {
+          "n": "Undo",
+          "w": 32,
+          "h": 32
+        },
+        {
+          "n": "Redo",
+          "w": 32,
+          "h": 32
+        },
+        {
+          "n": "Select",
+          "w": 32,
+          "h": 32
+        },
+        {
+          "n": "Lasso",
+          "w": 32,
+          "h": 32
+        },
+        {
+          "n": "Line",
+          "w": 32,
+          "h": 32
+        },
+        {
+          "n": "Line tools",
+          "w": 12,
+          "h": 32
+        },
+        {
+          "n": "Rectangle",
+          "w": 32,
+          "h": 32
+        },
+        {
+          "n": "Shape tools",
+          "w": 12,
+          "h": 32
+        }
+      ],
+      "vvGrew": false,
+      "zoomChanged": false,
+      "jobs": [
+        "P12Pass12Job",
+        "P87ZIG307eJob"
+      ]
+    },
+    "phone": {
+      "signInVisible": false,
+      "p12listed": false,
+      "open": "P87ZIG307e No Sheet This Project has no Sheets yet. Add Sheet Sheets Stencil Tools Layers File",
+      "signInAfter": false,
+      "before": {
+        "vv": 1,
+        "url": "http://127.0.0.1:5174/",
+        "hist": 2,
+        "sel": "",
+        "zoomText": "100%",
+        "marks": 0,
+        "devices": 0,
+        "menu": false,
+        "menuLabel": null,
+        "transform": null,
+        "scroll": null,
+        "chrome": "app",
+        "phoneChrome": false,
+        "under44": [
+          {
+            "n": "Add Sheet",
+            "w": 92,
+            "h": 28
+          }
+        ]
+      },
+      "afterPinchOut": {
+        "vv": 1,
+        "url": "http://127.0.0.1:5174/",
+        "hist": 2,
+        "sel": "",
+        "zoomText": "100%",
+        "marks": 0,
+        "devices": 0,
+        "menu": false,
+        "menuLabel": null,
+        "transform": null,
+        "scroll": null,
+        "chrome": "app",
+        "phoneChrome": false,
+        "under44": [
+          {
+            "n": "Add Sheet",
+            "w": 92,
+            "h": 28
+          }
+        ]
+      },
+      "afterTwoPan": {
+        "vv": 1,
+        "url": "http://127.0.0.1:5174/",
+        "hist": 2,
+        "sel": "",
+        "zoomText": "100%",
+        "marks": 0,
+        "devices": 0,
+        "menu": false,
+        "menuLabel": null,
+        "transform": null,
+        "scroll": null,
+        "chrome": "app",
+        "phoneChrome": false,
+        "under44": [
+          {
+            "n": "Add Sheet",
+            "w": 92,
+            "h": 28
+          }
+        ]
+      },
+      "afterOneDraw": {
+        "vv": 1,
+        "url": "http://127.0.0.1:5174/",
+        "hist": 2,
+        "sel": "",
+        "zoomText": "100%",
+        "marks": 0,
+        "devices": 0,
+        "menu": false,
+        "menuLabel": null,
+        "transform": null,
+        "scroll": null,
+        "chrome": "app",
+        "phoneChrome": false,
+        "under44": [
+          {
+            "n": "Add Sheet",
+            "w": 92,
+            "h": 28
+          }
+        ]
+      },
+      "oneDrawAddedDevices": 0,
+      "afterLong": {
+        "vv": 1,
+        "url": "http://127.0.0.1:5174/",
+        "hist": 2,
+        "sel": "",
+        "zoomText": "100%",
+        "marks": 0,
+        "devices": 0,
+        "menu": false,
+        "menuLabel": null,
+        "transform": null,
+        "scroll": null,
+        "chrome": "app",
+        "phoneChrome": false,
+        "under44": [
+          {
+            "n": "Add Sheet",
+            "w": 92,
+            "h": 28
+          }
+        ]
+      },
+      "afterPen": {
+        "vv": 1,
+        "url": "http://127.0.0.1:5174/",
+        "hist": 2,
+        "sel": "",
+        "zoomText": "100%",
+        "marks": 0,
+        "devices": 0,
+        "menu": false,
+        "menuLabel": null,
+        "transform": null,
+        "scroll": null,
+        "chrome": "app",
+        "phoneChrome": false,
+        "under44": [
+          {
+            "n": "Add Sheet",
+            "w": 92,
+            "h": 28
+          }
+        ]
+      },
+      "edgeBack": false,
+      "afterDouble": {
+        "vv": 1,
+        "url": "http://127.0.0.1:5174/",
+        "hist": 2,
+        "sel": "",
+        "zoomText": "100%",
+        "marks": 0,
+        "devices": 0,
+        "menu": false,
+        "menuLabel": null,
+        "transform": null,
+        "scroll": null,
+        "chrome": "app",
+        "phoneChrome": false,
+        "under44": [
+          {
+            "n": "Add Sheet",
+            "w": 92,
+            "h": 28
+          }
+        ]
+      },
+      "under44": [
+        {
+          "n": "Add Sheet",
+          "w": 92,
+          "h": 28
+        }
+      ],
+      "vvGrew": false,
+      "zoomChanged": false,
+      "jobs": [
+        "P12Pass12Job",
+        "P87ZIG307eJob"
+      ]
+    }
+  },
+  "mail": {
+    "stubbed": 0,
+    "blocked": [
+      "https://surveytool.app/api/analytics/track",
+      "https://surveytool.app/api/analytics/track",
+      "https://surveytool.app/api/analytics/track"
+    ],
+    "paidHits": []
+  },
+  "meta": {
+    "eddie": "editor",
+    "sample": "E2E Sample Project",
+    "p19": "",
+    "p12": true,
+    "eddieAfter": "editor",
+    "sampleAfter": "E2E Sample Project",
+    "p12after": true
+  },
+  "failed": [],
+  "b": {
+    "surveyOpen": "Home P87ZIG307e sheet.pdf PA PA Survey Documents All files 1 Shared by me 0 Shared with me 0 Labels No labels yet Projects Templates Archive PA P87 Alpha Synced · Pro Documents 1 file New / Import Needs review In progress Reviewed Revise an",
+    "surveyPage": {
+      "vv": 1,
+      "url": "http://127.0.0.1:5173/?document=a87f0000-0000-4000-8000-000000000021",
+      "sel": "",
+      "railZoom": "",
+      "bodyZoom": [],
+      "page": true,
+      "pageBox": {
+        "w": 888,
+        "h": 1149,
+        "t": 145,
+        "l": 68
+      },
+      "toast": false,
+      "toastText": null,
+      "menu": false,
+      "underlay": false
+    },
+    "surveyBeforePinch": {
+      "vv": 1,
+      "url": "http://127.0.0.1:5173/?document=a87f0000-0000-4000-8000-000000000021",
+      "sel": "",
+      "railZoom": "",
+      "bodyZoom": [],
+      "page": true,
+      "pageBox": {
+        "w": 888,
+        "h": 1149,
+        "t": 145,
+        "l": 68
+      },
+      "toast": false,
+      "toastText": null,
+      "menu": false,
+      "underlay": false
+    },
+    "surveyAfterPinch": {
+      "vv": 1,
+      "url": "http://127.0.0.1:5173/?document=a87f0000-0000-4000-8000-000000000021",
+      "sel": "",
+      "railZoom": "",
+      "bodyZoom": [],
+      "page": true,
+      "pageBox": {
+        "w": 2368,
+        "h": 3064,
+        "t": -812,
+        "l": -673
+      },
+      "toast": false,
+      "toastText": null,
+      "menu": false,
+      "underlay": false
+    },
+    "surveyAfterDraw": {
+      "vv": 1,
+      "url": "http://127.0.0.1:5173/?document=a87f0000-0000-4000-8000-000000000021",
+      "sel": "",
+      "railZoom": "",
+      "bodyZoom": [],
+      "page": true,
+      "pageBox": {
+        "w": 2368,
+        "h": 3064,
+        "t": -788,
+        "l": -589
+      },
+      "toast": false,
+      "toastText": null,
+      "menu": false,
+      "underlay": false
+    },
+    "surveyLong": {
+      "vv": 1,
+      "url": "http://127.0.0.1:5173/?document=a87f0000-0000-4000-8000-000000000021",
+      "sel": "",
+      "railZoom": "",
+      "bodyZoom": [],
+      "page": true,
+      "pageBox": {
+        "w": 2368,
+        "h": 3064,
+        "t": -788,
+        "l": -589
+      },
+      "toast": false,
+      "toastText": null,
+      "menu": true,
+      "underlay": false
+    },
+    "surveyPen": {
+      "vv": 1,
+      "url": "http://127.0.0.1:5173/?document=a87f0000-0000-4000-8000-000000000021",
+      "sel": "",
+      "railZoom": "",
+      "bodyZoom": [],
+      "page": true,
+      "pageBox": {
+        "w": 2368,
+        "h": 3064,
+        "t": -788,
+        "l": -509
+      },
+      "toast": false,
+      "toastText": null,
+      "menu": false,
+      "underlay": false
+    },
+    "surveyEdgeUrlChanged": false,
+    "surveyPhoneOpen": "Documents 1 file PA Last edited New / Import Needs review In progress Reviewed Revise and resubmit Approved Mine Has marks No marks No discipline 1 Open items No open items P87ZIG307e sheet.pdf P87ZIG307e job · Dec 13, 2026 · 4.2 KB 0 marks",
+    "surveyPhoneView": {
+      "vv": 1,
+      "url": "http://127.0.0.1:5173/?document=a87f0000-0000-4000-8000-000000000021",
+      "sel": "",
+      "railZoom": "",
+      "bodyZoom": [],
+      "page": false,
+      "pageBox": null,
+      "toast": false,
+      "toastText": null,
+      "menu": true,
+      "underlay": false
+    },
+    "surveyPhonePinch": {
+      "vv": 1,
+      "url": "http://127.0.0.1:5173/?document=a87f0000-0000-4000-8000-000000000021",
+      "sel": "",
+      "railZoom": "",
+      "bodyZoom": [],
+      "page": false,
+      "pageBox": null,
+      "toast": false,
+      "toastText": null,
+      "menu": true,
+      "underlay": false
+    },
+    "surveyPhoneLong": {
+      "vv": 1,
+      "url": "http://127.0.0.1:5173/?document=a87f0000-0000-4000-8000-000000000021",
+      "sel": "",
+      "railZoom": "",
+      "bodyZoom": [],
+      "page": false,
+      "pageBox": null,
+      "toast": false,
+      "toastText": null,
+      "menu": true,
+      "underlay": false
+    },
+    "plotSignIn": false,
+    "plotAfterAdd": "Plot File P87ZIG307e B B1 Saved Issue Floor plan 20% STENCIL Search Blocks CAMERAS IP C C DOORS CR CR · Doors D D · Doors DC DC · Doors MOTIONS MD MD BUTTONS PB PB ACP IP ACP ACP INTERCOMS IP IC IC SWITCHES IP Switch SW ",
+    "plotAfterDrop": {
+      "vv": 1,
+      "url": "http://127.0.0.1:5174/",
+      "sel": "",
+      "railZoom": "100%",
+      "bodyZoom": [],
+      "page": true,
+      "pageBox": {
+        "w": 344,
+        "h": 445,
+        "t": 433,
+        "l": 415
+      },
+      "toast": false,
+      "toastText": null,
+      "menu": false,
+      "underlay": true
+    },
+    "plotPinch": {
+      "vv": 1,
+      "url": "http://127.0.0.1:5174/",
+      "sel": "",
+      "railZoom": "100%",
+      "bodyZoom": [],
+      "page": true,
+      "pageBox": {
+        "w": 344,
+        "h": 445,
+        "t": 433,
+        "l": 275
+      },
+      "toast": false,
+      "toastText": null,
+      "menu": false,
+      "underlay": true
+    },
+    "plotLong": {
+      "vv": 1,
+      "url": "http://127.0.0.1:5174/",
+      "sel": "",
+      "railZoom": "100%",
+      "bodyZoom": [],
+      "page": true,
+      "pageBox": {
+        "w": 344,
+        "h": 445,
+        "t": 433,
+        "l": 275
+      },
+      "toast": false,
+      "toastText": null,
+      "menu": false,
+      "underlay": true
+    },
+    "plotEdge": false,
+    "plotJobs": [
+      "P12Pass12Job",
+      "P87ZIG307eJob"
+    ],
+    "plotPhoneSignIn": false,
+    "plotPhoneOpen": "P87ZIG307e B1 Systems Description Sheet in Set 1 of 1 Drawing Number B1 Drawing Size Arch D Drawing Scale None P87ZIG307e Sheet B1 REVISION # DATE DESCRIPTION BY EASTERN DATACOMM, LLC 44 Commerce Way, Hackensack, NJ 0760",
+    "plotPhonePinch": {
+      "vv": 1,
+      "url": "http://127.0.0.1:5174/",
+      "sel": "",
+      "railZoom": "28%",
+      "bodyZoom": [],
+      "page": true,
+      "pageBox": {
+        "w": 491,
+        "h": 635,
+        "t": 247,
+        "l": 106
+      },
+      "toast": false,
+      "toastText": null,
+      "menu": false,
+      "underlay": true
+    },
+    "walkRail": {
+      "percents": [
+        "100%",
+        "75%",
+        "50%",
+        "25%",
+        "100%"
+      ],
+      "vv": 1,
+      "toast": false
+    },
+    "walkBeforePan": {
+      "vv": 1,
+      "url": "http://127.0.0.1:3000/walkthroughs/a87f0000-0000-4000-8000-000000000031",
+      "sel": "",
+      "railZoom": "",
+      "bodyZoom": [],
+      "page": false,
+      "pageBox": {
+        "w": 896,
+        "h": 1159,
+        "t": 119,
+        "l": 64
+      },
+      "toast": false,
+      "toastText": null,
+      "menu": false,
+      "underlay": false
+    },
+    "walkAfterTwoPan": {
+      "vv": 1,
+      "url": "http://127.0.0.1:3000/walkthroughs/a87f0000-0000-4000-8000-000000000031",
+      "sel": "",
+      "railZoom": "",
+      "bodyZoom": [],
+      "page": false,
+      "pageBox": {
+        "w": 896,
+        "h": 1159,
+        "t": -25,
+        "l": 64
+      },
+      "toast": false,
+      "toastText": null,
+      "menu": false,
+      "underlay": false
+    },
+    "walkLong": {
+      "vv": 1,
+      "url": "http://127.0.0.1:3000/walkthroughs/a87f0000-0000-4000-8000-000000000031",
+      "sel": "",
+      "railZoom": "",
+      "bodyZoom": [],
+      "page": false,
+      "pageBox": {
+        "w": 896,
+        "h": 1159,
+        "t": -25,
+        "l": 64
+      },
+      "toast": false,
+      "toastText": null,
+      "menu": true,
+      "underlay": false
+    },
+    "jwt": "3600"
+  }
+}
