@@ -1,0 +1,363 @@
+{
+  "code": {
+    "survey": "ea0896ff0",
+    "walkthu": "e3d5943",
+    "plotMain": "2671aee1f",
+    "jwtExp": "3600"
+  },
+  "seed": {
+    "pId": "f74c743a-9f7b-4c0a-a123-bb79b86ccfeb",
+    "docId": "6db52ec9-015f-4f7f-9e61-a5def7838c5f",
+    "wId": "c49cfdab-7db3-4dc6-a861-eb6a30cadd82",
+    "floorId": "09bb6758-c134-4bf1-bd89-38f3e3bef32a",
+    "nodeId": "c4d740b5-6644-4075-a558-bbf53e61fc91",
+    "node2Id": "441b5057-65c9-4763-8bcc-188dfdcbeeda",
+    "A_ID": "c82f0000-0000-4000-8000-000000000001",
+    "B_ID": "c82f0000-0000-4000-8000-000000000002",
+    "C_ID": "c82f0000-0000-4000-8000-000000000003"
+  },
+  "survey": {
+    "viewerOpen": "Home P82ZIG307e sheet.pdf PA PA Survey Documents Projects Templates Archive PA P82 Alpha Synced · Pro Projects 1 project Ctrl K New project P82ZIG307e job P P 2 New / Import Send to Plot Send to Walkthru Manage team Files Issues Tasks Activity Photos Files 1 Name Last edited by Edited P82ZIG307e sheet.pdf PA P82 Today From your Kal Voe account Walkthru P82ZIG307e walk 1 drawing · 2 nodes · 2 Defau",
+    "audioNoteVisible": false,
+    "noAudioNote": true,
+    "annos": "",
+    "denied": "Home Survey Documents All files 1 Shared by me 0 Shared with me 0 Labels No labels yet Projects Templates Archive PA P82 Alpha Synced · Pro Documents 1 file Ctrl K Export list New / Import Needs review In progress Reviewed Revise and resubmit Approved Mine Has marks No marks No discipline 1 Open items No open items File Sheet Status Project Last opened Last edited ↓ Labels P82ZIG307e sheet.pdf P82ZIG307e job Just now 3:20 PM Dec 13, 2026 Add label Preview P82ZIG307e sheet.pdf P82ZIG307e job · 4.",
+    "viewerB": "Home Survey Documents All files 1 Shared by me 0 Shared with me 1 Labels No labels yet Projects Templates Archive PB P82 Bravo Synced · Pro Documents 1 file Ctrl K Export list New / Import Needs review In progress Reviewed Revise and resubmit Approved Mine Has marks No marks No discipline 1 Open items No open items File Sheet Status Project Last opened Last edited ↓ Labels P82ZIG307e sheet.pdf P82ZIG307e job — 3:20 PM Dec 13, 2026 Add label Previ",
+    "viewerBrecord": false
+  },
+  "walk": {
+    "viewer": "Home P82ZIG307e walk E Up to date P82ZIG307e walk Start 4 76% 1 / 6",
+    "pinOpen": "Home P82ZIG307e walk E Up to date P82ZIG307e walk Start CAM-1 P82 Category Default — None — ••• 4 76% 1 / 6 Category No category Add audio",
+    "loadingAudioOnOpen": false,
+    "modal": "Home P82ZIG307e walk E Up to date P82ZIG307e walk Start CAM-1 P82 Category Default — None — ••• 4 76% 1 / 6 Category No category Record Upload Timestamp Start a walkthrough to attach audio to this node.",
+    "playerCount": 9,
+    "player": null,
+    "afterSeek": null,
+    "audioSql": "",
+    "storageObjs": "",
+    "walkRec": "Home P82ZIG307e walk E Up to date P82ZIG307e walk 0:01 Pause Stop Walkthrough 4 76% 1 / 6",
+    "paused": "Home P82ZIG307e walk E Up to date P82ZIG307e walk 0:01 Resume Stop Walkthrough 4 76% 1 / 6",
+    "afterWalkStop": "Home P82ZIG307e walk E Saving... P82ZIG307e walk Start The recording is saved on this device. It uploads when the connection is back. 4 76% 1 / 6",
+    "audioTab": "Home P82ZIG307e walk E Saving... P82ZIG307e walk Start The recording is saved on this device. It uploads when the connection is back. 4 76% 1 / 6 Audio SAVED ON THIS DEVICE (1) Dec 13, 3:21 PM · 32 KB Didn't upload: Audio upload authorization is temporarily unavailable. Try again Save to device Walkthrough audio No audio for this walkthrough yet. Transcribe No recording yet, so there is nothing to transcribe. ORIGINAL TRANSCRIPT Transcribe the audio to see the transcript here.",
+    "loadingOnTab": false,
+    "transcribeVisible": true,
+    "transcribeDisabled": true,
+    "afterReloadPin": "Home P82ZIG307e walk E Saving... P82ZIG307e walk Start CAM-1 P82 Category Default — None — ••• 4 76% 1 / 6 Category No category Add audio",
+    "loadingAfterReload": false,
+    "abortCount": 0,
+    "viewerB": "Home P82ZIG307e walk E P82ZIG307e walk View only. Ask the owner if you need to edit. 76% 1 / 6",
+    "viewerBpin": "Home P82ZIG307e walk E P82ZIG307e walk View only. Ask the owner if you need to edit. 76% 1 / 6 Category No category",
+    "viewerBcanRecord": false,
+    "viewerBplayer": 0,
+    "viewerBtab": "Home P82ZIG307e walk E P82ZIG307e walk View only. Ask the owner if you need to edit. 76% 1 / 6 Audio ‹ Dec 13, 3:21 PM 1 / 1 › Walkthrough audio Recording has no audio file yet. Transcribe Transcription isn’t turned on yet. Your recording is saved, and you can transcribe it once it is. ORIGINAL TRANSCRIPT Transcribe the audio to see the transcript here. Category No category",
+    "stranger": "Home Walkthrough E Walkthrough not found It may have been deleted, or you may not have access. Go to Home",
+    "strangerSeesWalk": false,
+    "strangerSql": "0",
+    "audioPaths": [],
+    "beforeDelete": "0/0",
+    "beforeDeleteStorage": "0",
+    "afterDeletePin": "Home P82ZIG307e walk E Up to date P82ZIG307e walk Start CAM-2 P82 Category Default — None — ••• 4 72% 1 / 6 Category No category Add audio",
+    "afterDelete": "0/0",
+    "afterDeleteStorage": "0",
+    "afterDeleteByWalk": "0/0"
+  },
+  "plot": {
+    "landing": {
+      "text": "Plot Shop drawings for a job. One .plt in the job folder. New Project Open… RECENT P12Pass12Job · P12Pass12Plot.plt",
+      "hasP12": true,
+      "hasSignIn": false
+    },
+    "desk": "Plot File P82ZIG307E Rename this Project Rename Save now Ctrl+S Add a Sheet New Project… Open another PLT… Every action is written to the .plt as you work. P82ZIG307e B B1 Saved Issue Floor plan 25% STENCIL Search Blocks CAMERAS IP C C DOORS CR CR · Doors D D · Doors DC DC · Doors MOTIONS MD MD BUTTONS PB PB ACP IP ACP ACP INTERCOMS IP IC IC SWITCHES IP Switch SW WAPS IP WAP WAP FURNITURE Chair FN Table FN Sofa FN UNPLACED (0) Drop a floor-plan PDF or image here, or use Place ▸ Underlay. Place floor plan Systems Description Sheet in Set 1 of 1 Drawing Number B1 Drawing Size Arch D Drawing Scal",
+    "hasMic": false,
+    "p12after": true
+  },
+  "meta": {
+    "paidHits": [],
+    "stubHits": [],
+    "openaiEnv": false,
+    "apps": {
+      "survey": "200",
+      "walk": "200",
+      "plot": "200"
+    },
+    "p12listed": true,
+    "wav": {
+      "short": 38478,
+      "two": 192078,
+      "long": 9616078
+    },
+    "eddie": "editor",
+    "sample": "E2E Sample Project",
+    "p19": "",
+    "jwt": "3600"
+  },
+  "a11y": {
+    "walkStart": [
+      {
+        "tag": "BUTTON",
+        "text": "Start",
+        "aria": null,
+        "title": null,
+        "testid": null
+      },
+      {
+        "tag": "BUTTON",
+        "text": "",
+        "aria": "Close add-audio dialog",
+        "title": null,
+        "testid": null
+      },
+      {
+        "tag": "BUTTON",
+        "text": "Start recording",
+        "aria": null,
+        "title": null,
+        "testid": null
+      },
+      {
+        "tag": "BUTTON",
+        "text": "",
+        "aria": "Audio",
+        "title": null,
+        "testid": null
+      }
+    ],
+    "walkModal": [
+      {
+        "tag": "BUTTON",
+        "text": "Start",
+        "aria": null,
+        "title": null,
+        "testid": null
+      },
+      {
+        "tag": "BUTTON",
+        "text": "",
+        "aria": "Close add-audio dialog",
+        "title": null,
+        "testid": null
+      },
+      {
+        "tag": "BUTTON",
+        "text": "Start recording",
+        "aria": null,
+        "title": null,
+        "testid": null
+      },
+      {
+        "tag": "BUTTON",
+        "text": "",
+        "aria": "Audio",
+        "title": null,
+        "testid": null
+      },
+      {
+        "tag": "BUTTON",
+        "text": "",
+        "aria": "Audio",
+        "title": "Audio",
+        "testid": "popup-tab-audio"
+      },
+      {
+        "tag": "BUTTON",
+        "text": "Record",
+        "aria": null,
+        "title": null,
+        "testid": "popup-audio-record"
+      },
+      {
+        "tag": "BUTTON",
+        "text": "Timestamp",
+        "aria": null,
+        "title": "Available after Phase 5 — link to walkthrough audio timestamps",
+        "testid": "popup-audio-timestamp"
+      }
+    ],
+    "walkToggle": [
+      {
+        "tag": "SPAN",
+        "text": "",
+        "aria": "Recording",
+        "title": "Recording",
+        "testid": "recording-indicator"
+      },
+      {
+        "tag": "DIV",
+        "text": "",
+        "aria": "Recording",
+        "title": "Recording",
+        "testid": null
+      },
+      {
+        "tag": "SPAN",
+        "text": "0:01",
+        "aria": "Elapsed recording time",
+        "title": null,
+        "testid": null
+      },
+      {
+        "tag": "BUTTON",
+        "text": "Pause",
+        "aria": null,
+        "title": null,
+        "testid": null
+      },
+      {
+        "tag": "BUTTON",
+        "text": "Stop Walkthrough",
+        "aria": "Stop Walkthrough",
+        "title": null,
+        "testid": null
+      },
+      {
+        "tag": "BUTTON",
+        "text": "",
+        "aria": "Close add-audio dialog",
+        "title": null,
+        "testid": null
+      },
+      {
+        "tag": "BUTTON",
+        "text": "Start recording",
+        "aria": null,
+        "title": null,
+        "testid": null
+      },
+      {
+        "tag": "BUTTON",
+        "text": "",
+        "aria": "Audio",
+        "title": null,
+        "testid": null
+      }
+    ],
+    "walkAudioTab": [
+      {
+        "tag": "BUTTON",
+        "text": "Start",
+        "aria": null,
+        "title": null,
+        "testid": null
+      },
+      {
+        "tag": "BUTTON",
+        "text": "",
+        "aria": "Close add-audio dialog",
+        "title": null,
+        "testid": null
+      },
+      {
+        "tag": "BUTTON",
+        "text": "Start recording",
+        "aria": null,
+        "title": null,
+        "testid": null
+      },
+      {
+        "tag": "BUTTON",
+        "text": "",
+        "aria": "Audio",
+        "title": null,
+        "testid": null
+      },
+      {
+        "tag": "BUTTON",
+        "text": "",
+        "aria": "Close Audio",
+        "title": null,
+        "testid": null
+      },
+      {
+        "tag": "BUTTON",
+        "text": "Transcribe",
+        "aria": null,
+        "title": null,
+        "testid": null
+      }
+    ],
+    "plot": [
+      {
+        "tag": "ASIDE",
+        "text": "File Issue a PDFThe whole set, ready to hand to an installer",
+        "aria": "File",
+        "title": null,
+        "testid": null
+      },
+      {
+        "tag": "BUTTON",
+        "text": "New ProjectStart a new job folder",
+        "aria": null,
+        "title": "Start a new job folder",
+        "testid": null
+      }
+    ]
+  },
+  "table": [],
+  "failed": [],
+  "follow": {
+    "pdfOpen": "Home P82ZIG307e sheet.pdf PA PA Survey Documents All files 1 Shared by me 0 Shared with me 0 Labels No labels yet Projects Templates Archive PA P82 Alpha Synced · Pro Documents 1 file Ctrl K Export list New / Import Needs review In progress Reviewed Revise and resubmit Approved Mine Has marks No marks No discipline 1 Open items No open items File S",
+    "toolbarAudio": [],
+    "afterDispatch": "Home P82ZIG307e sheet.pdf PA PA Survey Documents All files 1 Shared by me 0 Shared with me 0 Labels No labels yet Projects Templates Archive PA P82 Alpha Synced · Pro Documents 1 file Ctrl K Export list New / Import Needs review In progress Reviewed Revise and resubmit Approved Mine Has marks No marks No discipline 1 Open items No open items File Sheet Status Project Last opened Last edited ↓ Labe",
+    "recordVisible": true,
+    "recording": "Home P82ZIG307e sheet.pdf PA PA Survey Documents All files 1 Shared by me 0 Shared with me 0 Labels No labels yet Projects Templates Archive PA P82 Alpha Synced · Pro Documents 1 file Ctrl K Export list New / Import Needs review In progress Reviewed Revise and resubmit Approved Mine Has marks No mar",
+    "afterStop": "Home P82ZIG307e sheet.pdf PA PA Survey Documents All files 1 Shared by me 0 Shared with me 0 Labels No labels yet Projects Templates Archive PA P82 Alpha Synced · Pro Documents 1 file Ctrl K Export list New / Import Needs review In progress Reviewed Revise and resubmit Approved Mine Has marks No marks No discipline 1 Open items No open items File Sheet Status Project Last opened Last edited ↓ Labe",
+    "annos": "",
+    "projectAudio": "Home P82ZIG307e sheet.pdf Survey Documents Projects Templates Archive PA P82 Alpha Synced · Pro Projects 1 project Ctrl K New project P82ZIG307e job P 1 New / Import Send to Plot Send to Walkthru Manage team Files Issues Tasks Activity Photos Files 1 Name Last edited by Edited P82ZIG307e sheet.pdf PA P82 Today From your Kal Voe account Walkthru P82ZIG307e walk 1 drawing · 2 nodes · 2 Default nodes",
+    "pinRecord": "Home P82ZIG307e walk E Up to date P82ZIG307e walk Start CAM-1 P82 Category Default — None — ••• 4 76% 1 / 6 Category No category Add audio",
+    "tryAgain": false,
+    "audioSql": "",
+    "recSql": "2718||2026-12-13 15:21:13.55+00",
+    "a11y": [
+      {
+        "text": "Start",
+        "aria": null
+      },
+      {
+        "text": "",
+        "aria": "Close add-audio dialog"
+      },
+      {
+        "text": "Start recording",
+        "aria": null
+      },
+      {
+        "text": "",
+        "aria": "Audio"
+      },
+      {
+        "text": "",
+        "aria": "Close Audio"
+      },
+      {
+        "text": "‹",
+        "aria": "Previous walkthrough audio"
+      },
+      {
+        "text": "›",
+        "aria": "Next walkthrough audio"
+      },
+      {
+        "text": "",
+        "aria": "Delete recording session"
+      },
+      {
+        "text": "Transcribe",
+        "aria": null
+      },
+      {
+        "text": "",
+        "aria": "Add audio"
+      }
+    ],
+    "denied": "Home P82ZIG307e sheet.pdf PA PA Survey Documents All files 1 Shared by me 0 Shared with me 0 Labels No labels yet Projects Templates Archive PA P82 Alpha Synced · Pro Documents 1 file Ctrl K Export list New / Import Needs review In progress Reviewed Revise and resubmit Approved Mine Has marks No marks No discipline 1 Open items No open items File Sheet Status Project Last opened Last edited ↓ Labe"
+  },
+  "follow2": {
+    "longFile": "Home P82ZIG307e sheet.pdf PA PA Survey Documents All files 1 Shared by me 0 Shared with me 0 Labels No labels yet Projects Templates Archive PA P82 Alpha Synced · Pro Documents 1 file Ctrl K Export list New / Import Needs review In progress Reviewed Revise and resubmit Approved Mine Has marks No marks No discipline 1 Open items No open items File Sheet Status Project Last opened Last edited ↓ Labe",
+    "afterRecordClick": "Home P82ZIG307e walk E Up to date P82ZIG307e walk Start CAM-1 P82 Category Default — None — ••• 4 72% 1 / 6 Category No category Add audio",
+    "audioTab2": "Home P82ZIG307e walk E Up to date P82ZIG307e walk Start CAM-1 P82 Category Default — None — ••• 4 72% 1 / 6 Audio ‹ Dec 13, 3:21 PM 1 / 1 › Walkthrough audio Recording has no audio file yet. Transcribe Transcription isn’t turned on yet. Your recording is saved, and you can transcribe it once it is. ORIGINAL TRANSCRIPT Transcribe the audio to see the transcript here. Category No category",
+    "media": "",
+    "recs": "6933c83f-1b8b-48d3-a75c-47d36bb9030b|2718|",
+    "viewerPdf": "Home P82ZIG307e sheet.pdf PB PB Survey Documents All files 1 Shared by me 0 Shared with me 1 Labels No labels yet Projects Templates Archive PB P82 Bravo Synced · Pro Documents 1 file Ctrl K Export list New / Import Needs review In progress Reviewed Revise and resubmit Approved Mine Has marks No marks No discipline 1 Open items No open items File Sheet Status Project Last opened Last edited ↓ Labe",
+    "viewerAnnos": "0"
+  }
+}
