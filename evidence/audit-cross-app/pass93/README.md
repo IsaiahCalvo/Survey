@@ -22,6 +22,6 @@ See `SHOTS.md`, `MEASUREMENTS.md`, and `COMMENTS.md`.
 
 ## Filed / comments
 
-- Walkthu new issue — Survey documents count includes user-archived PDFs
-- Survey new issue — Documents preview page count can disagree with the viewer
-- Walkthu [#1070](https://github.com/IsaiahCalvo/Walkthu/issues/1070), Survey [#2475](https://github.com/IsaiahCalvo/Survey/issues/2475) — comments only
+- Walkthu [#1071](https://github.com/IsaiahCalvo/Walkthu/issues/1071) — Survey documents count includes user-archived PDFs
+- Survey [#2576](https://github.com/IsaiahCalvo/Survey/issues/2576) — Documents preview page count can disagree with the viewer
+- Walkthu [#1070](https://github.com/IsaiahCalvo/Walkthu/issues/1070#issuecomment-7677398723), Survey [#2475](https://github.com/IsaiahCalvo/Survey/issues/2475#issuecomment-7677398762) — comments only
