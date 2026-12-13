@@ -1,0 +1,262 @@
+[2026-12-13T15:05:42.723Z] p81 start
+[2026-12-13T15:05:44.765Z] sql err ERROR:  new row for relation "document_annotations" violates check constraint "document_annotations_annotation_type_check"
+[2026-12-13T15:05:44.765Z] seed {"pId":"e819a837-2187-4fa9-96e2-c16d687086ec","wId":"9b774515-2ea4-460e-a58a-39a5d2e568c3","nDocs":3}
+[2026-12-13T15:06:50.826Z] FAIL survey-owner-duplicate locator.click: Timeout 30000ms exceeded.
+Call log:
+  - waiting for getByRole('menuitem', { name: /^Duplicate$/ }).or(getByText('Duplicate', { exact: true })).first()
+
+    at /tmp/p81.mjs:211:118
+    at async section (/tmp/p81.mjs:59:9)
+    at async file:///tmp/p81.mjs:200:1
+[2026-12-13T15:07:27.041Z] survey-viewer-duplicate=36208ms
+[2026-12-13T15:08:01.681Z] FAIL survey-partial-fail locator.click: Timeout 30000ms exceeded.
+Call log:
+  - waiting for getByRole('menuitem', { name: /^Duplicate$/ }).or(getByText('Duplicate', { exact: true })).first()
+
+    at /tmp/p81.mjs:312:118
+    at async section (/tmp/p81.mjs:59:9)
+    at async file:///tmp/p81.mjs:295:1
+[2026-12-13T15:08:12.451Z] walk-owner-duplicate=10770ms
+[2026-12-13T15:08:23.260Z] walk-viewer-duplicate=10809ms
+[2026-12-13T15:08:30.826Z] plot-duplicate-sheet=7566ms
+[2026-12-13T15:08:32.176Z] p81 done failed=2
+[2026-12-13T15:10:08.549Z] FAIL survey-owner-dup-b locator.click: Timeout 30000ms exceeded.
+Call log:
+  - waiting for locator('.projects-list, [class*=\'projects-left\'], .card').first().getByRole('button', { name: 'More' }).first()
+    - locator resolved to <div tabindex="0" role="button" data-keyboard-control="" data-drag-rearrange-row="true" class="projects-list-row is-selected" data-project-id="e819a837-2187-4fa9-96e2-c16d687086ec">…</div>
+  - attempting click action
+    2 × waiting for element to be visible, enabled and stable
+      - element is visible, enabled and stable
+      - scrolling into view if needed
+      - done scrolling
+      - <button type="button" role="menuitem" class="hub-menu__item">…</button> from <div role="menu" class="hub-menu">…</div> subtree intercepts pointer events
+    - retrying click action
+    - waiting 20ms
+    2 × waiting for element to be visible, enabled and stable
+      - element is visible, enabled and stable
+      - scrolling into view if needed
+      - done scrolling
+      - <button type="button" role="menuitem" class="hub-menu__item">…</button> from <div role="menu" class="hub-menu">…</div> subtree intercepts pointer events
+    - retrying click action
+      - waiting 100ms
+    58 × waiting for element to be visible, enabled and stable
+       - element is visible, enabled and stable
+       - scrolling into view if needed
+       - done scrolling
+       - <button type="button" role="menuitem" class="hub-menu__item">…</button> from <div role="menu" class="hub-menu">…</div> subtree intercepts pointer events
+     - retrying click action
+       - waiting 500ms
+
+    at openProjectMenu (/tm
+[2026-12-13T15:10:48.192Z] FAIL survey-viewer-dup-b locator.click: Timeout 30000ms exceeded.
+Call log:
+  - waiting for locator('.projects-list, [class*=\'projects-left\'], .card').first().getByRole('button', { name: 'More' }).first()
+    - locator resolved to <div tabindex="0" role="button" data-keyboard-control="" data-drag-rearrange-row="true" class="projects-list-row is-selected" data-project-id="e819a837-2187-4fa9-96e2-c16d687086ec">…</div>
+  - attempting click action
+    2 × waiting for element to be visible, enabled and stable
+      - element is visible, enabled and stable
+      - scrolling into view if needed
+      - done scrolling
+      - <button type="button" role="menuitem" aria-disabled="true" class="hub-menu__item">…</button> from <div role="menu" class="hub-menu">…</div> subtree intercepts pointer events
+    - retrying click action
+    - waiting 20ms
+    2 × waiting for element to be visible, enabled and stable
+      - element is visible, enabled and stable
+      - scrolling into view if needed
+      - done scrolling
+      - <button type="button" role="menuitem" aria-disabled="true" class="hub-menu__item">…</button> from <div role="menu" class="hub-menu">…</div> subtree intercepts pointer events
+    - retrying click action
+      - waiting 100ms
+    58 × waiting for element to be visible, enabled and stable
+       - element is visible, enabled and stable
+       - scrolling into view if needed
+       - done scrolling
+       - <button type="button" role="menuitem" aria-disabled="true" class="hub-menu__item">…</button> from <div role="menu" class="hub-menu">…</div> subtree intercepts pointer events
+     - retrying c
+[2026-12-13T15:11:27.925Z] FAIL survey-partial-b locator.click: Timeout 30000ms exceeded.
+Call log:
+  - waiting for locator('.projects-list, [class*=\'projects-left\'], .card').first().getByRole('button', { name: 'More' }).first()
+    - locator resolved to <div tabindex="0" role="button" data-keyboard-control="" data-drag-rearrange-row="true" class="projects-list-row is-selected" data-project-id="e819a837-2187-4fa9-96e2-c16d687086ec">…</div>
+  - attempting click action
+    2 × waiting for element to be visible, enabled and stable
+      - element is visible, enabled and stable
+      - scrolling into view if needed
+      - done scrolling
+      - <button type="button" role="menuitem" class="hub-menu__item">…</button> from <div role="menu" class="hub-menu">…</div> subtree intercepts pointer events
+    - retrying click action
+    - waiting 20ms
+    2 × waiting for element to be visible, enabled and stable
+      - element is visible, enabled and stable
+      - scrolling into view if needed
+      - done scrolling
+      - <button type="button" role="menuitem" class="hub-menu__item">…</button> from <div role="menu" class="hub-menu">…</div> subtree intercepts pointer events
+    - retrying click action
+      - waiting 100ms
+    58 × waiting for element to be visible, enabled and stable
+       - element is visible, enabled and stable
+       - scrolling into view if needed
+       - done scrolling
+       - <button type="button" role="menuitem" class="hub-menu__item">…</button> from <div role="menu" class="hub-menu">…</div> subtree intercepts pointer events
+     - retrying click action
+       - waiting 500ms
+
+    at openProjectMenu (/tm
+[2026-12-13T15:11:37.350Z] ok walk-retry-and-ghosts
+[2026-12-13T15:11:47.138Z] FAIL plot-add-sheet-dup locator.click: Timeout 8000ms exceeded.
+Call log:
+  - waiting for locator('[data-add-sheet]').or(getByRole('button', { name: /Add Sheet/i })).first()
+    - locator resolved to <button type="button" role="menuitem" class="menu-item" data-add-sheet="B">…</button>
+  - attempting click action
+    2 × waiting for element to be visible, enabled and stable
+      - element is not visible
+    - retrying click action
+    - waiting 20ms
+    2 × waiting for element to be visible, enabled and stable
+      - element is not visible
+    - retrying click action
+      - waiting 100ms
+    15 × waiting for element to be visible, enabled and stable
+       - element is not visible
+     - retrying click action
+       - waiting 500ms
+
+    at /tmp/p81b.mjs:243:21
+    at async section (/tmp/p81b.mjs:49:9)
+    at async file:///tmp/p81b.mjs:233:1
+[2026-12-13T15:10:08.549Z] FAIL survey-owner-dup-b locator.click: Timeout 30000ms exceeded.
+Call log:
+  - waiting for locator('.projects-list, [class*=\'projects-left\'], .card').first().getByRole('button', { name: 'More' }).first()
+    - locator resolved to <div tabindex="0" role="button" data-keyboard-control="" data-drag-rearrange-row="true" class="projects-list-row is-selected" data-project-id="e819a837-2187-4fa9-96e2-c16d687086ec">…</div>
+  - attempting click action
+    2 × waiting for element to be visible, enabled and stable
+      - element is visible, enabled and stable
+      - scrolling into view if needed
+      - done scrolling
+      - <button type="button" role="menuitem" class="hub-menu__item">…</button> from <div role="menu" class="hub-menu">…</div> subtree intercepts pointer events
+    - retrying click action
+    - waiting 20ms
+    2 × waiting for element to be visible, enabled and stable
+      - element is visible, enabled and stable
+      - scrolling into view if needed
+      - done scrolling
+      - <button type="button" role="menuitem" class="hub-menu__item">…</button> from <div role="menu" class="hub-menu">…</div> subtree intercepts pointer events
+    - retrying click action
+      - waiting 100ms
+    58 × waiting for element to be visible, enabled and stable
+       - element is visible, enabled and stable
+       - scrolling into view if needed
+       - done scrolling
+       - <button type="button" role="menuitem" class="hub-menu__item">…</button> from <div role="menu" class="hub-menu">…</div> subtree intercepts pointer events
+     - retrying click action
+       - waiting 500ms
+
+    at openProjectMenu (/tm
+[2026-12-13T15:10:48.192Z] FAIL survey-viewer-dup-b locator.click: Timeout 30000ms exceeded.
+Call log:
+  - waiting for locator('.projects-list, [class*=\'projects-left\'], .card').first().getByRole('button', { name: 'More' }).first()
+    - locator resolved to <div tabindex="0" role="button" data-keyboard-control="" data-drag-rearrange-row="true" class="projects-list-row is-selected" data-project-id="e819a837-2187-4fa9-96e2-c16d687086ec">…</div>
+  - attempting click action
+    2 × waiting for element to be visible, enabled and stable
+      - element is visible, enabled and stable
+      - scrolling into view if needed
+      - done scrolling
+      - <button type="button" role="menuitem" aria-disabled="true" class="hub-menu__item">…</button> from <div role="menu" class="hub-menu">…</div> subtree intercepts pointer events
+    - retrying click action
+    - waiting 20ms
+    2 × waiting for element to be visible, enabled and stable
+      - element is visible, enabled and stable
+      - scrolling into view if needed
+      - done scrolling
+      - <button type="button" role="menuitem" aria-disabled="true" class="hub-menu__item">…</button> from <div role="menu" class="hub-menu">…</div> subtree intercepts pointer events
+    - retrying click action
+      - waiting 100ms
+    58 × waiting for element to be visible, enabled and stable
+       - element is visible, enabled and stable
+       - scrolling into view if needed
+       - done scrolling
+       - <button type="button" role="menuitem" aria-disabled="true" class="hub-menu__item">…</button> from <div role="menu" class="hub-menu">…</div> subtree intercepts pointer events
+     - retrying c
+[2026-12-13T15:11:27.925Z] FAIL survey-partial-b locator.click: Timeout 30000ms exceeded.
+Call log:
+  - waiting for locator('.projects-list, [class*=\'projects-left\'], .card').first().getByRole('button', { name: 'More' }).first()
+    - locator resolved to <div tabindex="0" role="button" data-keyboard-control="" data-drag-rearrange-row="true" class="projects-list-row is-selected" data-project-id="e819a837-2187-4fa9-96e2-c16d687086ec">…</div>
+  - attempting click action
+    2 × waiting for element to be visible, enabled and stable
+      - element is visible, enabled and stable
+      - scrolling into view if needed
+      - done scrolling
+      - <button type="button" role="menuitem" class="hub-menu__item">…</button> from <div role="menu" class="hub-menu">…</div> subtree intercepts pointer events
+    - retrying click action
+    - waiting 20ms
+    2 × waiting for element to be visible, enabled and stable
+      - element is visible, enabled and stable
+      - scrolling into view if needed
+      - done scrolling
+      - <button type="button" role="menuitem" class="hub-menu__item">…</button> from <div role="menu" class="hub-menu">…</div> subtree intercepts pointer events
+    - retrying click action
+      - waiting 100ms
+    58 × waiting for element to be visible, enabled and stable
+       - element is visible, enabled and stable
+       - scrolling into view if needed
+       - done scrolling
+       - <button type="button" role="menuitem" class="hub-menu__item">…</button> from <div role="menu" class="hub-menu">…</div> subtree intercepts pointer events
+     - retrying click action
+       - waiting 500ms
+
+    at openProjectMenu (/tm
+[2026-12-13T15:11:37.350Z] ok walk-retry-and-ghosts
+[2026-12-13T15:11:47.138Z] FAIL plot-add-sheet-dup locator.click: Timeout 8000ms exceeded.
+Call log:
+  - waiting for locator('[data-add-sheet]').or(getByRole('button', { name: /Add Sheet/i })).first()
+    - locator resolved to <button type="button" role="menuitem" class="menu-item" data-add-sheet="B">…</button>
+  - attempting click action
+    2 × waiting for element to be visible, enabled and stable
+      - element is not visible
+    - retrying click action
+    - waiting 20ms
+    2 × waiting for element to be visible, enabled and stable
+      - element is not visible
+    - retrying click action
+      - waiting 100ms
+    15 × waiting for element to be visible, enabled and stable
+       - element is not visible
+     - retrying click action
+       - waiting 500ms
+
+    at /tmp/p81b.mjs:243:21
+    at async section (/tmp/p81b.mjs:49:9)
+    at async file:///tmp/p81b.mjs:233:1
+[2026-12-13T15:11:48.247Z] p81b done failed=6
+[2026-12-13T15:13:00.854Z] FAIL survey-owner-c locator.click: Timeout 30000ms exceeded.
+Call log:
+  - waiting for locator('div, tr, li').filter({ hasText: 'P81ZIG307e sheet-0.pdf' }).first()
+
+    at /tmp/p81c.mjs:102:17
+    at async section (/tmp/p81c.mjs:42:9)
+    at async file:///tmp/p81c.mjs:79:1
+[2026-12-13T15:13:10.947Z] ok survey-viewer-c
+[2026-12-13T15:13:21.623Z] ok survey-partial-c
+[2026-12-13T15:13:30.942Z] FAIL plot-c locator.click: Timeout 8000ms exceeded.
+Call log:
+  - waiting for getByRole('button', { name: 'Add Sheet', exact: true })
+
+    at /tmp/p81c.mjs:172:75
+    at async section (/tmp/p81c.mjs:42:9)
+    at async file:///tmp/p81c.mjs:164:1
+[2026-12-13T15:13:00.854Z] FAIL survey-owner-c locator.click: Timeout 30000ms exceeded.
+Call log:
+  - waiting for locator('div, tr, li').filter({ hasText: 'P81ZIG307e sheet-0.pdf' }).first()
+
+    at /tmp/p81c.mjs:102:17
+    at async section (/tmp/p81c.mjs:42:9)
+    at async file:///tmp/p81c.mjs:79:1
+[2026-12-13T15:13:10.947Z] ok survey-viewer-c
+[2026-12-13T15:13:21.623Z] ok survey-partial-c
+[2026-12-13T15:13:30.942Z] FAIL plot-c locator.click: Timeout 8000ms exceeded.
+Call log:
+  - waiting for getByRole('button', { name: 'Add Sheet', exact: true })
+
+    at /tmp/p81c.mjs:172:75
+    at async section (/tmp/p81c.mjs:42:9)
+    at async file:///tmp/p81c.mjs:164:1
+[2026-12-13T15:13:32.057Z] p81c done

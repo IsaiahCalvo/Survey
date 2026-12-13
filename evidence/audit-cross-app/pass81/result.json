@@ -1,0 +1,209 @@
+{
+  "code": {
+    "survey": "ea0896ff0",
+    "walkthu": "e3d5943",
+    "plotMain": "2671aee1f",
+    "jwtExp": "3600"
+  },
+  "seed": {
+    "pId": "e819a837-2187-4fa9-96e2-c16d687086ec",
+    "wId": "9b774515-2ea4-460e-a58a-39a5d2e568c3",
+    "A_ID": "c81f0000-0000-4000-8000-000000000001",
+    "B_ID": "c81f0000-0000-4000-8000-000000000002",
+    "docIds": [
+      "a7586212-3f09-489c-b39b-701f296f07b7",
+      "5c5769ef-f585-4366-9626-a20d80e3ed6b",
+      "e0997cbe-9a2e-4a4c-b67d-83d26806beb9"
+    ]
+  },
+  "survey": {
+    "homeA": true,
+    "ownerMenu": "Home Survey Documents Projects Templates Archive PA P81 Alpha Synced · Pro Projects 1 project Ctrl K New project P81ZIG307e job P P 2 New / Import Send to Plot Send to Walkthru Manage team Open all Files Issues Tasks Activity Photos Files 3 Name Last edited by Edited P81ZIG307e sheet-2.pdf PA P81 Today P81ZIG307e sheet-1.pdf PA P81 Today P81ZIG307e sheet-0.pdf PA P81 Today Team PA P81 Alpha Owner ",
+    "viewerSees": {
+      "original": true,
+      "copy": false
+    },
+    "viewerMenu": "Home Survey Documents Projects Templates Archive PB P81 Bravo Synced · Pro Projects 1 project Ctrl K New project P81ZIG307e job P P 2 Manage team Open all Files Issues Tasks Activity Photos Files 3 Name Last edited by Edited P81ZIG307e sheet-2.pdf PA P81 Today P81ZIG307e sheet-1.pdf PA P81 Today P81ZIG307e sheet-0.pdf PA P81 Today Team PA P81 Alpha Owner PB P81 Bravo Viewer",
+    "viewerDup": {
+      "visible": false,
+      "disabled": null
+    },
+    "templateLeakB": false
+  },
+  "walk": {
+    "ownerMenu": "Open\nRename…\nDuplicate\nShare…\nSend to Survey\nSend to Plot\nArchive\nDelete…",
+    "walksA": "P81ZIG307e walk|c81f0000-0000-4000-8000-000000000001|{\"p81-layer\": true}|[\"p81-page\"]\nP81ZIG307e walk (Copy)|c81f0000-0000-4000-8000-000000000001|{}|[]",
+    "floorsA": "P81ZIG307e walk|1\nP81ZIG307e walk (Copy)|0",
+    "sharesOnCopy": "P81ZIG307e walk|viewer|c81f0000-0000-4000-8000-000000000002\nP81ZIG307e walk (Copy)||",
+    "templatesA": true,
+    "newTemplateUi": "Home Walkthru Documents 1 Projects Templates 1 Archive EA e2e-p81-a Synced · Pro Templates 1 template · reusable sets of Categories Search templates Node set to icon only New template Name your template Cancel Create New template Select P81ZIG307e tmpl 0 pass81 private P81ZIG307e tmpl pass81 private 0 categories Categories + Add category Pick a category, or add one, to set how its Node looks.",
+    "viewerMenu": "Open\nRename…\nDuplicate\nShare…\nSend to Survey\nSend to Plot\nArchive\nDelete…",
+    "viewerDupVisible": true,
+    "viewerDupDisabled": false,
+    "viewerOwned": "P81ZIG307e walk (Copy)|c81f0000-0000-4000-8000-000000000002|{}",
+    "templateLeakB": false
+  },
+  "plot": {
+    "jobsBefore": [
+      "P12Pass12Job"
+    ],
+    "p12still": true,
+    "homeHasP12": true,
+    "jobsAfterCreate": [
+      "P12Pass12Job",
+      "P81ZIG307eJob"
+    ],
+    "createdFolder": true,
+    "p12untouched": true,
+    "sheetTabs": 0,
+    "afterDupText": "Plot File P81ZIG307e No Sheets yet Saved Issue Floor plan 100% STENCIL Search Blocks CAMERAS IP C C DOORS CR CR · Doors D D · Doors DC DC · Doors MOTIONS MD MD BUTTONS PB PB ACP IP ACP ACP INTERCOMS IP IC IC SWITCHES IP Switch SW WAPS IP WAP WAP FURNITURE Chair FN Table FN Sofa FN UNPLACED (0) This Project has no Sheets yet. Add Sheet SHEET No Sheet is open. Layers Notes Schedules Open a Sheet to see what is on it. Sheet Select — Scale None Snap on Saved",
+    "fileMenu": "Plot File P81ZIG307E Rename this Project Rename Save now Ctrl+S Add a Sheet New Project… Open another PLT… Every action is written to the .plt as you work. P81ZIG307e No Sheets yet Saved Issue Floor plan 100% STENCIL Search Blocks CAMERAS IP C C DOORS CR CR · Doors D D · Doors DC DC · Doors MOTIONS MD MD BUTTONS PB PB ACP IP ACP ACP INTERCOMS IP IC IC SWITCHES IP Switch SW WAPS IP WAP WAP FURNITUR",
+    "p12after": true
+  },
+  "meta": {
+    "apps": {
+      "survey": "200",
+      "walk": "200",
+      "plot": "200"
+    },
+    "p12listed": true,
+    "eddie": "editor",
+    "sample": "E2E Sample Project",
+    "p19": "",
+    "jwt": "3600"
+  },
+  "table": [],
+  "failed": [
+    {
+      "name": "survey-owner-duplicate",
+      "error": "TimeoutError: locator.click: Timeout 30000ms exceeded.\nCall log:\n  - waiting for getByRole('menuitem', { name: /^Duplicate$/ }).or(getByText('Duplicate', { exact: true })).first()\n"
+    },
+    {
+      "name": "survey-partial-fail",
+      "error": "TimeoutError: locator.click: Timeout 30000ms exceeded.\nCall log:\n  - waiting for getByRole('menuitem', { name: /^Duplicate$/ }).or(getByText('Duplicate', { exact: true })).first()\n"
+    },
+    {
+      "name": "survey-owner-dup-b",
+      "error": "TimeoutError: locator.click: Timeout 30000ms exceeded.\nCall log:\n  - waiting for locator('.projects-list, [class*=\\'projects-left\\'], .card').first().getByRole('button', { name: 'More' }).first()\n    - locator resolved to <div tabindex=\"0\" role=\"button\" data-keyboard-control=\"\" data-drag-rearrange-row=\"true\" class=\"projects-list-row is-selected\" data-project-id=\"e819a837-2187-4fa9-96e2-c16d687086ec\">…</div>\n  - attempting click action\n    2 × waiting for element to be visible, enabled and stable\n      - element is visible, enabled and stable\n      - scrolling into view if needed\n      - done scrolling\n      - <button type=\"button\" role=\"menuitem\" class=\"hub-menu__item\">…</button> from <div role=\"menu\" class=\"hub-menu\">…</div> subtree intercepts pointer events\n    - retrying click action\n  "
+    },
+    {
+      "name": "survey-viewer-dup-b",
+      "error": "TimeoutError: locator.click: Timeout 30000ms exceeded.\nCall log:\n  - waiting for locator('.projects-list, [class*=\\'projects-left\\'], .card').first().getByRole('button', { name: 'More' }).first()\n    - locator resolved to <div tabindex=\"0\" role=\"button\" data-keyboard-control=\"\" data-drag-rearrange-row=\"true\" class=\"projects-list-row is-selected\" data-project-id=\"e819a837-2187-4fa9-96e2-c16d687086ec\">…</div>\n  - attempting click action\n    2 × waiting for element to be visible, enabled and stable\n      - element is visible, enabled and stable\n      - scrolling into view if needed\n      - done scrolling\n      - <button type=\"button\" role=\"menuitem\" aria-disabled=\"true\" class=\"hub-menu__item\">…</button> from <div role=\"menu\" class=\"hub-menu\">…</div> subtree intercepts pointer events\n    - ret"
+    },
+    {
+      "name": "survey-partial-b",
+      "error": "TimeoutError: locator.click: Timeout 30000ms exceeded.\nCall log:\n  - waiting for locator('.projects-list, [class*=\\'projects-left\\'], .card').first().getByRole('button', { name: 'More' }).first()\n    - locator resolved to <div tabindex=\"0\" role=\"button\" data-keyboard-control=\"\" data-drag-rearrange-row=\"true\" class=\"projects-list-row is-selected\" data-project-id=\"e819a837-2187-4fa9-96e2-c16d687086ec\">…</div>\n  - attempting click action\n    2 × waiting for element to be visible, enabled and stable\n      - element is visible, enabled and stable\n      - scrolling into view if needed\n      - done scrolling\n      - <button type=\"button\" role=\"menuitem\" class=\"hub-menu__item\">…</button> from <div role=\"menu\" class=\"hub-menu\">…</div> subtree intercepts pointer events\n    - retrying click action\n  "
+    },
+    {
+      "name": "plot-add-sheet-dup",
+      "error": "TimeoutError: locator.click: Timeout 8000ms exceeded.\nCall log:\n  - waiting for locator('[data-add-sheet]').or(getByRole('button', { name: /Add Sheet/i })).first()\n    - locator resolved to <button type=\"button\" role=\"menuitem\" class=\"menu-item\" data-add-sheet=\"B\">…</button>\n  - attempting click action\n    2 × waiting for element to be visible, enabled and stable\n      - element is not visible\n    - retrying click action\n    - waiting 20ms\n    2 × waiting for element to be visible, enabled and stable\n      - element is not visible\n    - retrying click action\n      - waiting 100ms\n    15 × waiting for element to be visible, enabled and stable\n       - element is not visible\n     - retrying click action\n       - waiting 500ms\n"
+    },
+    {
+      "name": "survey-owner-c",
+      "error": "TimeoutError: locator.click: Timeout 30000ms exceeded.\nCall log:\n  - waiting for locator('div, tr, li').filter({ hasText: 'P81ZIG307e sheet-0.pdf' }).first()\n"
+    },
+    {
+      "name": "plot-c",
+      "error": "TimeoutError: locator.click: Timeout 8000ms exceeded.\nCall log:\n  - waiting for getByRole('button', { name: 'Add Sheet', exact: true })\n"
+    }
+  ],
+  "b": {
+    "walksNow": "P81ZIG307e walk|c81f0000-0000-4000-8000-000000000001|f|2|{}\nP81ZIG307e walk (Copy)|c81f0000-0000-4000-8000-000000000001|f|2|{}\nP81ZIG307e walk (Copy)|c81f0000-0000-4000-8000-000000000002|f|2|{}",
+    "walksAfterRetry": "P81ZIG307e walk|c81f0000-0000-4000-8000-000000000001|f\nP81ZIG307e walk (Copy)|c81f0000-0000-4000-8000-000000000001|f\nP81ZIG307e walk (Copy)|c81f0000-0000-4000-8000-000000000002|f\nP81ZIG307e walk (Copy)|c81f0000-0000-4000-8000-000000000001|f",
+    "walkRetryText": "Home Walkthru Documents 2 Projects Templates 1 Archive EA e2e-p81-a Synced · Pro Documents 2 documents Search documents Select New / Import Couldn’t duplicate: Could not duplicate the walkthrough. Try again. File Project Last edited ↓ Size P81ZIG307e walk 3:09 PM Dec 13, 2026 P81ZIG307e walk (Copy) 3:08 PM Dec 13, 2026 Preview P81ZIG307e walk Last edited Dec 13, 2026 Created Dec 13, 2026 Open Doub"
+  },
+  "c": {
+    "ownerMenu": "Rename Duplicate Share Add member Get link to project Upload files Add from OneDrive Import from OneDrive / SharePoint Send back to Plot Pin project Export project… Manage project Project settings Close project Leave project Delete",
+    "projects": "P81ZIG307e job|c81f0000-0000-4000-8000-000000000001\nP81ZIG307e job (copy)|c81f0000-0000-4000-8000-000000000001",
+    "docs": "P81ZIG307e job|P81ZIG307e sheet-0.pdf|c81f0000-0000-4000-8000-000000000001/a7586212-3f09-489c-b39b-701f296f07b7.pdf|1\nP81ZIG307e job|P81ZIG307e sheet-1.pdf|c81f0000-0000-4000-8000-000000000001/5c5769ef-f585-4366-9626-a20d80e3ed6b.pdf|0\nP81ZIG307e job|P81ZIG307e sheet-2.pdf|c81f0000-0000-4000-8000-000000000001/e0997cbe-9a2e-4a4c-b67d-83d26806beb9.pdf|0\nP81ZIG307e job (copy)|P81ZIG307e sheet-0 (Copy).pdf|c81f0000-0000-4000-8000-000000000001/8c472677-b71f-4997-b417-0c3a3a2c0b6a.pdf|0",
+    "members": "P81ZIG307e job|owner\nP81ZIG307e job|viewer\nP81ZIG307e job (copy)|owner",
+    "projects2": "P81ZIG307e job\nP81ZIG307e job (copy)\nP81ZIG307e job (copy) (copy)",
+    "viewerMenu": "Rename Duplicate Share Add member Get link to project Upload files Add from OneDrive Import from OneDrive / SharePoint Send back to Plot Pin project Export project… Manage project Project settings Close project Leave project Delete",
+    "viewerItems": [
+      {
+        "t": "Rename",
+        "dis": "true"
+      },
+      {
+        "t": "Duplicate",
+        "dis": null
+      },
+      {
+        "t": "Share",
+        "dis": "true"
+      },
+      {
+        "t": "Add member",
+        "dis": "true"
+      },
+      {
+        "t": "Get link to project",
+        "dis": null
+      },
+      {
+        "t": "Upload files",
+        "dis": "true"
+      },
+      {
+        "t": "Add from OneDrive",
+        "dis": "true"
+      },
+      {
+        "t": "Import from OneDrive / SharePoint",
+        "dis": "true"
+      },
+      {
+        "t": "Send back to Plot",
+        "dis": "true"
+      },
+      {
+        "t": "Pin project",
+        "dis": null
+      },
+      {
+        "t": "Export project…",
+        "dis": null
+      },
+      {
+        "t": "Manage project",
+        "dis": null
+      },
+      {
+        "t": "Project settings",
+        "dis": null
+      },
+      {
+        "t": "Close project",
+        "dis": "true"
+      },
+      {
+        "t": "Leave project",
+        "dis": null
+      },
+      {
+        "t": "Delete",
+        "dis": "true"
+      }
+    ],
+    "viewerProjects": "P81ZIG307e job (copy)|c81f0000-0000-4000-8000-000000000002",
+    "viewerDocs": "P81ZIG307e sheet-0 (Copy).pdf|c81f0000-0000-4000-8000-000000000002/fddf1486-d3d3-4e60-844e-312c130bcd01.pdf",
+    "partial": {
+      "before": "P81ZIG307e job\nP81ZIG307e job (copy)\nP81ZIG307e job (copy) (copy)",
+      "after": "P81ZIG307e job\nP81ZIG307e job (copy)\nP81ZIG307e job (copy) (copy)\nP81ZIG307e job (copy) (copy) (copy)",
+      "nPut": 1,
+      "text": "Home Survey Documents Projects Templates Archive PA P81 Alpha Synced · Pro Projects 4 projects Ctrl K New project P81ZIG307e job (copy) (copy) (copy) P 1 P81ZIG307e job (copy) (copy) P 1 P81ZIG307e job (copy) P 1 P81ZIG307e job P P 2 New / Import Send to Plot Send to Walkthru Manage team Files Issues Tasks Activity Photos Files 1 Name Last edited b"
+    }
+  },
+  "d": {
+    "fileMenu": "Rename Duplicate Move to project Copy to project Copy Paste PDF tools… Send to Plot Send to Walkthru Share Lock document Make available offline Delete",
+    "fileDocs": "P81ZIG307e sheet-0.pdf|c81f0000-0000-4000-8000-000000000001/a7586212-3f09-489c-b39b-701f296f07b7.pdf\nP81ZIG307e sheet-0 (Copy).pdf|c81f0000-0000-4000-8000-000000000001/8c472677-b71f-4997-b417-0c3a3a2c0b6a.pdf\nP81ZIG307e sheet-0 (Copy) (Copy).pdf|c81f0000-0000-4000-8000-000000000001/83734c4d-d906-4007-88c3-323f9e15b486.pdf\nP81ZIG307e sheet-0 (Copy).pdf|c81f0000-0000-4000-8000-000000000002/fddf1486-d3d3-4e60-844e-312c130bcd01.pdf\nP81ZIG307e sheet-0 (Copy) (Copy) (Copy).pdf|c81f0000-0000-4000-8000-000000000001/9da27c4a-d30a-443f-b1f2-484acf437702.pdf\nP81ZIG307e sheet-0 (Copy).pdf|c81f0000-0000-4000-8000-000000000001/2a548279-03e5-4a4a-8316-372bee203406.pdf",
+    "templatesA": true,
+    "plotHome": "Plot Shop drawings for a job. One .plt in the job folder. New Project Open… RECENT P12Pass12Job · P12Pass12Plot.plt P81ZIG307eJob · P81ZIG307e.plt",
+    "plotAfterOpen": "Plot File P81ZIG307e No Sheets yet Saved Issue Floor plan 100% STENCIL Search Blocks CAMERAS IP C C DOORS CR CR · Doors D D · Doors DC DC · Doors MOTIONS MD MD BUTTONS PB PB ACP IP ACP ACP INTERCOMS IP IC IC SWITCHES IP Switch SW WAPS IP WAP WAP FURNITURE Chair FN Table FN Sofa FN UNPLACED (0) This ",
+    "openedP12": false,
+    "tabsBefore": 1,
+    "tabsAfter": 2,
+    "p12": true,
+    "plotEnd": "Plot File P81ZIG307e B B1 B2 Saved Issue Floor plan 25% STENCIL Search Blocks CAMERAS IP C C DOORS CR CR · Doors D D · Doors DC DC · Doors MOTIONS MD MD BUTTONS PB PB ACP IP ACP ACP INTERCOMS IP IC IC SWITCHES IP Switch SW WAPS IP WAP WAP FURNITURE Chair FN Table FN Sofa FN UNPLACED (0) Drop a floor"
+  }
+}
