@@ -1,0 +1,94 @@
+[2026-12-13T06:08:17.193Z] p42 start
+[2026-12-13T06:08:17.227Z] shas {"survey":"ea0896ff0","walkthu":"e3d5943","plotMain":"2671aee1f","plotLive":"57fab2eec"}
+[2026-12-13T06:08:20.016Z] sql err ERROR:  column "mime_type" of relation "documents" does not exist
+[2026-12-13T06:08:20.016Z] seed pId=93bda669-3a01-4df3-b823-df9da400ee0f docId=02cf5cde-81df-4286-8e22-ddb80ef9d330 wId=1e17ba3d-d5ce-453c-972c-811c99655690
+[2026-12-13T06:08:49.260Z] eddie-walk-proj-rename-reload=1221ms
+[2026-12-13T06:08:49.615Z] proj rename sql=P42ZIG307e renamed-proj walkLive=false walkReload=false
+[2026-12-13T06:09:30.600Z] SECTION FAIL rename-doc locator.waitFor: Timeout 10000ms exceeded.
+Call log:
+  - waiting for getByText('P42ZIG307e sheet.pdf').first() to be visible
+
+    at clickMoreNear (/tmp/p42.mjs:158:16)
+    at /tmp/p42.mjs:376:9
+    at async section (/tmp/p42.mjs:53:9)
+    at async file:///tmp/p42.mjs:372:1
+[2026-12-13T06:10:11.560Z] SECTION FAIL duplicate-doc locator.waitFor: Timeout 10000ms exceeded.
+Call log:
+  - waiting for getByText('P42ZIG307e renamed.pdf').first() to be visible
+
+    at clickMoreNear (/tmp/p42.mjs:158:16)
+    at /tmp/p42.mjs:410:9
+    at async section (/tmp/p42.mjs:53:9)
+    at async file:///tmp/p42.mjs:406:1
+[2026-12-13T06:10:52.517Z] SECTION FAIL archive-doc-undo locator.waitFor: Timeout 10000ms exceeded.
+Call log:
+  - waiting for getByText('P42ZIG307e renamed.pdf').first() to be visible
+
+    at clickMoreNear (/tmp/p42.mjs:158:16)
+    at /tmp/p42.mjs:436:9
+    at async section (/tmp/p42.mjs:53:9)
+    at async file:///tmp/p42.mjs:432:1
+[2026-12-13T06:11:03.052Z] SECTION FAIL archive-project-undo locator.waitFor: Timeout 10000ms exceeded.
+Call log:
+  - waiting for getByText('P42ZIG307e renamed-proj').first() to be visible
+
+    at clickMoreNear (/tmp/p42.mjs:158:16)
+    at /tmp/p42.mjs:456:9
+    at async section (/tmp/p42.mjs:53:9)
+    at async file:///tmp/p42.mjs:454:1
+[2026-12-13T06:11:14.348Z] SECTION FAIL two-tab-delete-while-edit locator.waitFor: Timeout 10000ms exceeded.
+Call log:
+  - waiting for getByText('P42ZIG307e renamed-proj').first() to be visible
+
+    at clickMoreNear (/tmp/p42.mjs:158:16)
+    at /tmp/p42.mjs:490:9
+    at async section (/tmp/p42.mjs:53:9)
+    at async file:///tmp/p42.mjs:477:1
+[2026-12-13T06:11:46.031Z] SECTION FAIL restore-from-archive locator.click: Timeout 30000ms exceeded.
+Call log:
+  - waiting for getByRole('button', { name: /^Select$/i }).first()
+    - locator resolved to <button disabled type="button" data-glyph-only="" aria-label="Select" data-section-action="select" data-morph-icon="listChecks" class="section-icon-btn mobile-header-select-button">…</button>
+  - attempting click action
+    2 × waiting for element to be visible, enabled and stable
+      - element is not enabled
+    - retrying click action
+    - waiting 20ms
+    2 × waiting for element to be visible, enabled and stable
+      - element is not enabled
+    - retrying click action
+      - waiting 100ms
+    58 × waiting for element to be visible, enabled and stable
+       - element is not enabled
+     - retrying click action
+       - waiting 500ms
+
+    at /tmp/p42.mjs:515:71
+    at async section (/tmp/p42.mjs:53:9)
+    at async file:///tmp/p42.mjs:509:1
+[2026-12-13T06:11:49.071Z] ctrlz sql=P42ZIG307e ctrlz reverted=false
+[2026-12-13T06:14:01.747Z] SECTION FAIL walk-rename-dup-archive locator.click: Timeout 30000ms exceeded.
+Call log:
+  - waiting for getByRole('menuitem', { name: 'Archive' }).first()
+    - locator resolved to <button type="button" role="menuitem" aria-disabled="true" data-tip-side="left" data-tip="Only the document owner can archive it." class="menu-row flex w-full items-center rounded-[4px] text-left focus:outline-none cursor-not-allowed h-7 pointer-coarse:h-auto pointer-coarse:min-h-[44px] pointer-coarse:text-[14px] max-sm:h-auto max-sm:min-h-[44px] max-sm:text-[14px]">…</button>
+  - attempting click action
+    2 × waiting for element to be visible, enabled and stable
+      - element is not enabled
+    - retrying click action
+    - waiting 20ms
+    2 × waiting for element to be visible, enabled and stable
+      - element is not enabled
+    - retrying click action
+      - waiting 100ms
+    58 × waiting for element to be visible, enabled and stable
+       - element is not enabled
+     - retrying click action
+       - waiting 500ms
+
+    at clickMenu (/tmp/p42.mjs:179:16)
+    at async file:///tmp/p42.mjs:605:29
+    at async section (/tmp/p42.mjs:53:9)
+    at async file:///tmp/p42.mjs:560:1
+[2026-12-13T06:14:10.122Z] purge gone=0 walk=1e17ba3d-d5ce-453c-972c-811c99655690|P42ZIG307e walk-renamed|f storage=200
+[2026-12-13T06:14:13.149Z] plot jobs after delete={"jobFolders":["P12Pass12Job"]} p12=true
+[2026-12-13T06:14:15.632Z] cleanup {"throwawayProjects":"0","throwawayDocs":"0","throwawayWalks":"0","p13Eddie":"editor","sample":"E2E Sample Project","pin19":"P19 Camera pin"}
+[2026-12-13T06:14:16.639Z] p42 done

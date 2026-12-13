@@ -1,0 +1,18 @@
+[2026-12-13T06:21:31.415Z] p42c start
+[2026-12-13T06:21:34.094Z] seed p=f5bc6ca9-ed0a-4365-9329-9e8e42fefb07 doc=b86f12bd-b739-40f8-86b5-7698621e4040 w=be910ea8-2f4f-45ba-a948-43915759a4a7 docs=1
+[2026-12-13T06:21:42.583Z] dup count=2 listed=["406f7963-182f-4ee6-99eb-9d8d938d1ce5.pdf","b86f12bd-b739-40f8-86b5-7698621e4040.pdf"]
+[2026-12-13T06:21:42.872Z] archive doc P42ZIG307e sheet.pdf|t live=1 restore=P42ZIG307e sheet.pdf|f
+[2026-12-13T06:21:48.651Z] twoTab title=P42ZIG307e two-tab-edit archived=t|P42ZIG307e proj toast= |  | 
+[2026-12-13T06:21:50.854Z] restore P42ZIG307e proj|f doc=P42ZIG307e sheet.pdf|f
+[2026-12-13T06:21:51.881Z] ctrlz P42ZIG307e ctrlz reverted=false
+[2026-12-13T06:22:29.325Z] SECTION FAIL walk-dup-archive locator.click: Timeout 30000ms exceeded.
+Call log:
+  - waiting for locator('[data-project-items-tabs]').getByRole('tab', { name: /^Walks/i })
+
+    at clickTab (/tmp/p42c.mjs:125:107)
+    at async file:///tmp/p42c.mjs:298:3
+    at async section (/tmp/p42c.mjs:46:9)
+    at async file:///tmp/p42c.mjs:277:1
+[2026-12-13T06:22:30.987Z] purge gone=0 walk=be910ea8-2f4f-45ba-a948-43915759a4a7|P42ZIG307e walk|t storage=200 listed=["406f7963-182f-4ee6-99eb-9d8d938d1ce5.pdf","b86f12bd-b739-40f8-86b5-7698621e4040.pdf"]
+[2026-12-13T06:22:32.778Z] cleanup {"throwawayProjects":"0","throwawayDocs":"0","throwawayWalks":"0","p13Eddie":"editor","sample":"E2E Sample Project","pin19":"P19 Camera pin"}
+[2026-12-13T06:22:33.642Z] p42c done

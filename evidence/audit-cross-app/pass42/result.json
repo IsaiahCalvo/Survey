@@ -1,0 +1,374 @@
+{
+  "code": {
+    "survey": "ea0896ff0",
+    "walkthu": "e3d5943",
+    "plotMain": "2671aee1f",
+    "plotLive": "57fab2eec"
+  },
+  "rename": {
+    "walkBeforeHasOld": false,
+    "walkBeforePdf": false,
+    "menuOpened": false,
+    "sqlAfterUi": "P42ZIG307e proj",
+    "patchFallback": {
+      "status": 200,
+      "text": "[{\"id\":\"93bda669-3a01-4df3-b823-df9da400ee0f\",\"user_id\":\"c7ef1966-0176-4c09-bb8d-6ee05cd581ed\",\"name\":\"P42ZIG307e renamed-proj\",\"description\":null,\"color\":null,\"created_at\":\"2026-12-13T06:08:18.571241+00:00\",\"updated_at\":\"2026-12-13T06:08:39.204352+00:00\",\"archived\":false,\"user_archived_at\":null,\"user_archive_expires_at\":null,\"user_archived_by\":null,\"archive_group_id\":null,\"archived_by_downgrade\":false,\"cover_path\":null,\"company_access\":null,\"company_id\":null,\"closed_at\":null",
+      "ms": 22
+    },
+    "sqlName": "P42ZIG307e renamed-proj",
+    "walkLiveMs": null,
+    "walkLiveHas": false,
+    "walkStillOld": true,
+    "walkReloadHas": false,
+    "walkReloadOld": false
+  },
+  "dup": {},
+  "archive": {},
+  "undo": {
+    "ctrlzSql": "P42ZIG307e ctrlz",
+    "ctrlzToast": " |  | ",
+    "ctrlzReverted": false
+  },
+  "restore": {
+    "archiveBody": "Home Survey Documents Projects Templates Archive OO Olive Owner Synced · Pro Archive 0 items Nothing in Archive Things you archive wait here for 30 days, so you can restore them. Go to documents"
+  },
+  "purge": {
+    "archiveRpc": {
+      "status": 200,
+      "text": "{\"ok\": true, \"already\": false, \"expires_at\": \"2027-01-12T06:14:01.774648+00:00\", \"project_id\": \"93bda669-3a01-4df3-b823-df9da400ee0f\", \"archived_at\": \"2026-12-13T06:14:01.774648+00:00\", \"document_count\": 0, \"archive_group_id\": \"461d3055-e47c-4c9b-b66c-a0ed35e5984e\"}",
+      "ms": 37
+    },
+    "delVisible": true,
+    "projectGone": "0",
+    "docsGone": "0",
+    "itemsGone": "0",
+    "linkGone": "0",
+    "walkOrphan": "1e17ba3d-d5ce-453c-972c-811c99655690|P42ZIG307e walk-renamed|f",
+    "walkCount": "2",
+    "storagePdf": 200,
+    "storageStillHasSeed": true,
+    "storageNamesHit": [
+      "02cf5cde-81df-4286-8e22-ddb80ef9d330.pdf"
+    ],
+    "walkHome": "Home Walkthru Documents 2 Projects Templates 0 Archive EE e2e-editor Synced · Free Documents 2 documents Search documents Select New / Import File Project Last edited ↓ Size P42ZIG307e walk-renamed (Copy) 6:13 AM Dec 13, 2026 P42ZIG307e walk-renamed 6:11 AM Dec 13, 2026 Preview P42ZIG307e walk-renamed (Copy) Last",
+    "walkStillListed": true,
+    "projectsAfter": "Home Survey Documents Projects Templates Archive OO Olive Owner Synced · Pro Projects 3 projects Ctrl K New project P20 Audit Revoke 307e O 1 P13 Audit 240566 O V E 3 E2E Sample Project O E V 3 New / Import Send to Plot Send to Walkthru Ma"
+  },
+  "twoTab": {},
+  "walk": {
+    "renameMenu": true,
+    "renamePatch": {
+      "status": 200,
+      "text": "[{\"id\":\"1e17ba3d-d5ce-453c-972c-811c99655690\",\"owner_id\":\"c7ef1966-0176-4c09-bb8d-6ee05cd581ed\",\"client_id\":\"p42-walk\",\"version\":1,\"name\":\"P42ZIG307e walk-renamed\",\"address\":null,\"status\":\"draft\",\"created_at\":\"2026-12-13T06:08:19.099267+00:00\",\"updated_at\":\"2026-12-13T06:11:52.362355+00:00\",\"deleted_at\":null,\"page_order\":[],\"page_order_revision\":0,\"annotation_layers\":{},\"annotation_layers_revision\":0,\"archived_at\":null,\"organization_id\":null}]",
+      "ms": 6
+    },
+    "sqlName": "P42ZIG307e walk-renamed",
+    "surveyLive": false,
+    "surveyOld": true,
+    "surveyReload": true,
+    "dupMenu": true,
+    "dupToast": " | Couldn’t duplicate: Could not duplicate the walkthrough. Try again.",
+    "dupCount": "2",
+    "dupNames": "P42ZIG307e walk-renamed || P42ZIG307e walk-renamed (Copy)"
+  },
+  "plot": {
+    "signInVisible": false,
+    "body": "Plot Shop drawings for a job. One .plt in the job folder. New Project Open… RECENT P12Pass12Job · P12Pass12Plot.plt",
+    "afterProjRename": "Plot Shop drawings for a job. One .plt in the job folder. New Project Open… RECENT P12Pass12Job · P12Pass12Plot.plt",
+    "created": true,
+    "listAfterCreate": "Plot Shop drawings for a job. One .plt in the job folder. New Project Open… RECENT P12Pass12Job · P12Pass12Plot.plt P42ZIG307eJob · P42ZIG307ePlot.plt",
+    "jobsAfterCreate": {
+      "jobFolders": [
+        "P12Pass12Job",
+        "P42ZIG307eJob"
+      ]
+    },
+    "listAfterRename": "Plot Shop drawings for a job. One .plt in the job folder. New Project Open… RECENT P12Pass12Job · P12Pass12Plot.plt P42ZIG307eJobRenamed · P42ZIG307ePlot-copy.plt P42ZIG307eJobRenamed · P42ZIG307ePlot.plt",
+    "jobsAfterRename": {
+      "jobFolders": [
+        "P12Pass12Job",
+        "P42ZIG307eJobRenamed"
+      ]
+    },
+    "surveyHasPlotJob": false,
+    "walkHasPlotJob": false,
+    "jobsAfterDelete": {
+      "jobFolders": [
+        "P12Pass12Job"
+      ]
+    },
+    "p12StillThere": true
+  },
+  "sql": {
+    "eddieP13Before": "editor",
+    "sampleBefore": "E2E Sample Project",
+    "p13Pin": "P19 Camera pin",
+    "seed": {
+      "projects": "P42ZIG307e proj|f",
+      "docs": "",
+      "docCount": "0",
+      "liveDocCount": "0",
+      "items": "P42ZIG307e issue",
+      "links": "1",
+      "walks": "P42ZIG307e walk|f|f",
+      "walkExists": "1",
+      "collabs": "3",
+      "p13Eddie": "editor",
+      "sample": "E2E Sample Project",
+      "pin19": "P19 Camera pin"
+    },
+    "afterCleanup": {
+      "throwawayProjects": "0",
+      "throwawayDocs": "0",
+      "throwawayWalks": "0",
+      "p13Eddie": "editor",
+      "sample": "E2E Sample Project",
+      "pin19": "P19 Camera pin"
+    }
+  },
+  "storage": {
+    "seedHead": 200,
+    "afterCleanupHead": 400
+  },
+  "console": {
+    "olive": [
+      {
+        "t": "warning",
+        "text": "GoTrueClient@sb-127-auth-token:0 (2.118.0) 2026-12-13T06:08:22.886Z The \"lock\" option is deprecated and will be removed in v3. The client now coordinates session refreshes without a lock, so most apps can drop the option. See https://github"
+      },
+      {
+        "t": "error",
+        "text": "Failed to load resource: the server responded with a status of 400 (Bad Request)"
+      },
+      {
+        "t": "warning",
+        "text": "[dev-auto-login] sign-in FAILED {\"code\":\"invalid_credentials\",\"status\":400,\"message\":\"Invalid login credentials\"}"
+      },
+      {
+        "t": "error",
+        "text": "WebSocket connection to 'ws://127.0.0.1:54421/realtime/v1/websocket?apikey=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZS1kZW1vIiwicm9sZSI6ImFub24iLCJleHAiOjE5ODM4MTI5OTZ9.CRXP1A7WOeoJeXxjNni43kdQwgnWNReilDMblYTn_I0&vsn=2.0.0' "
+      },
+      {
+        "t": "error",
+        "text": "WebSocket connection to 'ws://127.0.0.1:54421/realtime/v1/websocket?apikey=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZS1kZW1vIiwicm9sZSI6ImFub24iLCJleHAiOjE5ODM4MTI5OTZ9.CRXP1A7WOeoJeXxjNni43kdQwgnWNReilDMblYTn_I0&vsn=2.0.0' "
+      },
+      {
+        "t": "error",
+        "text": "WebSocket connection to 'ws://127.0.0.1:54421/realtime/v1/websocket?apikey=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZS1kZW1vIiwicm9sZSI6ImFub24iLCJleHAiOjE5ODM4MTI5OTZ9.CRXP1A7WOeoJeXxjNni43kdQwgnWNReilDMblYTn_I0&vsn=2.0.0' "
+      },
+      {
+        "t": "error",
+        "text": "WebSocket connection to 'ws://127.0.0.1:54421/realtime/v1/websocket?apikey=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZS1kZW1vIiwicm9sZSI6ImFub24iLCJleHAiOjE5ODM4MTI5OTZ9.CRXP1A7WOeoJeXxjNni43kdQwgnWNReilDMblYTn_I0&vsn=2.0.0' "
+      },
+      {
+        "t": "error",
+        "text": "Failed to load resource: the server responded with a status of 400 (Bad Request)"
+      },
+      {
+        "t": "error",
+        "text": "WebSocket connection to 'ws://127.0.0.1:54421/realtime/v1/websocket?apikey=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZS1kZW1vIiwicm9sZSI6ImFub24iLCJleHAiOjE5ODM4MTI5OTZ9.CRXP1A7WOeoJeXxjNni43kdQwgnWNReilDMblYTn_I0&vsn=2.0.0' "
+      },
+      {
+        "t": "error",
+        "text": "WebSocket connection to 'ws://127.0.0.1:54421/realtime/v1/websocket?apikey=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZS1kZW1vIiwicm9sZSI6ImFub24iLCJleHAiOjE5ODM4MTI5OTZ9.CRXP1A7WOeoJeXxjNni43kdQwgnWNReilDMblYTn_I0&vsn=2.0.0' "
+      },
+      {
+        "t": "error",
+        "text": "WebSocket connection to 'ws://127.0.0.1:54421/realtime/v1/websocket?apikey=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZS1kZW1vIiwicm9sZSI6ImFub24iLCJleHAiOjE5ODM4MTI5OTZ9.CRXP1A7WOeoJeXxjNni43kdQwgnWNReilDMblYTn_I0&vsn=2.0.0' "
+      },
+      {
+        "t": "error",
+        "text": "WebSocket connection to 'ws://127.0.0.1:54421/realtime/v1/websocket?apikey=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZS1kZW1vIiwicm9sZSI6ImFub24iLCJleHAiOjE5ODM4MTI5OTZ9.CRXP1A7WOeoJeXxjNni43kdQwgnWNReilDMblYTn_I0&vsn=2.0.0' "
+      },
+      {
+        "t": "error",
+        "text": "WebSocket connection to 'ws://127.0.0.1:54421/realtime/v1/websocket?apikey=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZS1kZW1vIiwicm9sZSI6ImFub24iLCJleHAiOjE5ODM4MTI5OTZ9.CRXP1A7WOeoJeXxjNni43kdQwgnWNReilDMblYTn_I0&vsn=2.0.0' "
+      },
+      {
+        "t": "error",
+        "text": "Failed to load resource: the server responded with a status of 400 (Bad Request)"
+      },
+      {
+        "t": "warning",
+        "text": "GoTrueClient@sb-127-auth-token:0 (2.118.0) 2026-12-13T06:11:47.811Z The \"lock\" option is deprecated and will be removed in v3. The client now coordinates session refreshes without a lock, so most apps can drop the option. See https://github"
+      },
+      {
+        "t": "error",
+        "text": "WebSocket connection to 'ws://127.0.0.1:54421/realtime/v1/websocket?apikey=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZS1kZW1vIiwicm9sZSI6ImFub24iLCJleHAiOjE5ODM4MTI5OTZ9.CRXP1A7WOeoJeXxjNni43kdQwgnWNReilDMblYTn_I0&vsn=2.0.0' "
+      },
+      {
+        "t": "error",
+        "text": "Failed to load resource: the server responded with a status of 400 (Bad Request)"
+      },
+      {
+        "t": "error",
+        "text": "Failed to load resource: the server responded with a status of 401 ()"
+      },
+      {
+        "t": "warning",
+        "text": "[Survey analytics] Collector unavailable {reason: http_error, status: 401}"
+      },
+      {
+        "t": "error",
+        "text": "WebSocket connection to 'ws://127.0.0.1:54421/realtime/v1/websocket?apikey=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZS1kZW1vIiwicm9sZSI6ImFub24iLCJleHAiOjE5ODM4MTI5OTZ9.CRXP1A7WOeoJeXxjNni43kdQwgnWNReilDMblYTn_I0&vsn=2.0.0' "
+      },
+      {
+        "t": "error",
+        "text": "WebSocket connection to 'ws://127.0.0.1:54421/realtime/v1/websocket?apikey=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZS1kZW1vIiwicm9sZSI6ImFub24iLCJleHAiOjE5ODM4MTI5OTZ9.CRXP1A7WOeoJeXxjNni43kdQwgnWNReilDMblYTn_I0&vsn=2.0.0' "
+      },
+      {
+        "t": "error",
+        "text": "WebSocket connection to 'ws://127.0.0.1:54421/realtime/v1/websocket?apikey=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZS1kZW1vIiwicm9sZSI6ImFub24iLCJleHAiOjE5ODM4MTI5OTZ9.CRXP1A7WOeoJeXxjNni43kdQwgnWNReilDMblYTn_I0&vsn=2.0.0' "
+      },
+      {
+        "t": "error",
+        "text": "WebSocket connection to 'ws://127.0.0.1:54421/realtime/v1/websocket?apikey=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZS1kZW1vIiwicm9sZSI6ImFub24iLCJleHAiOjE5ODM4MTI5OTZ9.CRXP1A7WOeoJeXxjNni43kdQwgnWNReilDMblYTn_I0&vsn=2.0.0' "
+      },
+      {
+        "t": "error",
+        "text": "WebSocket connection to 'ws://127.0.0.1:54421/realtime/v1/websocket?apikey=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZS1kZW1vIiwicm9sZSI6ImFub24iLCJleHAiOjE5ODM4MTI5OTZ9.CRXP1A7WOeoJeXxjNni43kdQwgnWNReilDMblYTn_I0&vsn=2.0.0' "
+      },
+      {
+        "t": "error",
+        "text": "WebSocket connection to 'ws://127.0.0.1:54421/realtime/v1/websocket?apikey=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZS1kZW1vIiwicm9sZSI6ImFub24iLCJleHAiOjE5ODM4MTI5OTZ9.CRXP1A7WOeoJeXxjNni43kdQwgnWNReilDMblYTn_I0&vsn=2.0.0' "
+      },
+      {
+        "t": "warning",
+        "text": "GoTrueClient@sb-127-auth-token:0 (2.118.0) 2026-12-13T06:12:54.955Z The \"lock\" option is deprecated and will be removed in v3. The client now coordinates session refreshes without a lock, so most apps can drop the option. See https://github"
+      },
+      {
+        "t": "error",
+        "text": "WebSocket connection to 'ws://127.0.0.1:54421/realtime/v1/websocket?apikey=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZS1kZW1vIiwicm9sZSI6ImFub24iLCJleHAiOjE5ODM4MTI5OTZ9.CRXP1A7WOeoJeXxjNni43kdQwgnWNReilDMblYTn_I0&vsn=2.0.0' "
+      },
+      {
+        "t": "error",
+        "text": "Failed to load resource: the server responded with a status of 401 ()"
+      },
+      {
+        "t": "warning",
+        "text": "[Survey analytics] Collector unavailable {reason: http_error, status: 401}"
+      },
+      {
+        "t": "error",
+        "text": "Failed to load resource: the server responded with a status of 400 (Bad Request)"
+      },
+      {
+        "t": "error",
+        "text": "WebSocket connection to 'ws://127.0.0.1:54421/realtime/v1/websocket?apikey=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZS1kZW1vIiwicm9sZSI6ImFub24iLCJleHAiOjE5ODM4MTI5OTZ9.CRXP1A7WOeoJeXxjNni43kdQwgnWNReilDMblYTn_I0&vsn=2.0.0' "
+      },
+      {
+        "t": "error",
+        "text": "WebSocket connection to 'ws://127.0.0.1:54421/realtime/v1/websocket?apikey=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZS1kZW1vIiwicm9sZSI6ImFub24iLCJleHAiOjE5ODM4MTI5OTZ9.CRXP1A7WOeoJeXxjNni43kdQwgnWNReilDMblYTn_I0&vsn=2.0.0' "
+      },
+      {
+        "t": "error",
+        "text": "WebSocket connection to 'ws://127.0.0.1:54421/realtime/v1/websocket?apikey=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZS1kZW1vIiwicm9sZSI6ImFub24iLCJleHAiOjE5ODM4MTI5OTZ9.CRXP1A7WOeoJeXxjNni43kdQwgnWNReilDMblYTn_I0&vsn=2.0.0' "
+      },
+      {
+        "t": "error",
+        "text": "WebSocket connection to 'ws://127.0.0.1:54421/realtime/v1/websocket?apikey=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZS1kZW1vIiwicm9sZSI6ImFub24iLCJleHAiOjE5ODM4MTI5OTZ9.CRXP1A7WOeoJeXxjNni43kdQwgnWNReilDMblYTn_I0&vsn=2.0.0' "
+      },
+      {
+        "t": "error",
+        "text": "WebSocket connection to 'ws://127.0.0.1:54421/realtime/v1/websocket?apikey=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZS1kZW1vIiwicm9sZSI6ImFub24iLCJleHAiOjE5ODM4MTI5OTZ9.CRXP1A7WOeoJeXxjNni43kdQwgnWNReilDMblYTn_I0&vsn=2.0.0' "
+      },
+      {
+        "t": "error",
+        "text": "WebSocket connection to 'ws://127.0.0.1:54421/realtime/v1/websocket?apikey=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZS1kZW1vIiwicm9sZSI6ImFub24iLCJleHAiOjE5ODM4MTI5OTZ9.CRXP1A7WOeoJeXxjNni43kdQwgnWNReilDMblYTn_I0&vsn=2.0.0' "
+      },
+      {
+        "t": "error",
+        "text": "Failed to load resource: the server responded with a status of 400 (Bad Request)"
+      }
+    ],
+    "oliveB": [
+      {
+        "t": "warning",
+        "text": "GoTrueClient@sb-127-auth-token:0 (2.118.0) 2026-12-13T06:08:26.640Z The \"lock\" option is deprecated and will be removed in v3. The client now coordinates session refreshes without a lock, so most apps can drop the option. See https://github"
+      },
+      {
+        "t": "error",
+        "text": "Failed to load resource: the server responded with a status of 400 (Bad Request)"
+      },
+      {
+        "t": "warning",
+        "text": "[dev-auto-login] sign-in FAILED {\"code\":\"invalid_credentials\",\"status\":400,\"message\":\"Invalid login credentials\"}"
+      },
+      {
+        "t": "error",
+        "text": "WebSocket connection to 'ws://127.0.0.1:54421/realtime/v1/websocket?apikey=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZS1kZW1vIiwicm9sZSI6ImFub24iLCJleHAiOjE5ODM4MTI5OTZ9.CRXP1A7WOeoJeXxjNni43kdQwgnWNReilDMblYTn_I0&vsn=2.0.0' "
+      },
+      {
+        "t": "error",
+        "text": "WebSocket connection to 'ws://127.0.0.1:54421/realtime/v1/websocket?apikey=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZS1kZW1vIiwicm9sZSI6ImFub24iLCJleHAiOjE5ODM4MTI5OTZ9.CRXP1A7WOeoJeXxjNni43kdQwgnWNReilDMblYTn_I0&vsn=2.0.0' "
+      },
+      {
+        "t": "error",
+        "text": "WebSocket connection to 'ws://127.0.0.1:54421/realtime/v1/websocket?apikey=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZS1kZW1vIiwicm9sZSI6ImFub24iLCJleHAiOjE5ODM4MTI5OTZ9.CRXP1A7WOeoJeXxjNni43kdQwgnWNReilDMblYTn_I0&vsn=2.0.0' "
+      },
+      {
+        "t": "warning",
+        "text": "GoTrueClient@sb-127-auth-token:0 (2.118.0) 2026-12-13T06:08:33.528Z The \"lock\" option is deprecated and will be removed in v3. The client now coordinates session refreshes without a lock, so most apps can drop the option. See https://github"
+      },
+      {
+        "t": "error",
+        "text": "WebSocket connection to 'ws://127.0.0.1:54421/realtime/v1/websocket?apikey=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZS1kZW1vIiwicm9sZSI6ImFub24iLCJleHAiOjE5ODM4MTI5OTZ9.CRXP1A7WOeoJeXxjNni43kdQwgnWNReilDMblYTn_I0&vsn=2.0.0' "
+      },
+      {
+        "t": "error",
+        "text": "Failed to load resource: the server responded with a status of 400 (Bad Request)"
+      },
+      {
+        "t": "error",
+        "text": "Failed to load resource: the server responded with a status of 401 ()"
+      },
+      {
+        "t": "warning",
+        "text": "[Survey analytics] Collector unavailable {reason: http_error, status: 401}"
+      },
+      {
+        "t": "error",
+        "text": "WebSocket connection to 'ws://127.0.0.1:54421/realtime/v1/websocket?apikey=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZS1kZW1vIiwicm9sZSI6ImFub24iLCJleHAiOjE5ODM4MTI5OTZ9.CRXP1A7WOeoJeXxjNni43kdQwgnWNReilDMblYTn_I0&vsn=2.0.0' "
+      },
+      {
+        "t": "error",
+        "text": "WebSocket connection to 'ws://127.0.0.1:54421/realtime/v1/websocket?apikey=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZS1kZW1vIiwicm9sZSI6ImFub24iLCJleHAiOjE5ODM4MTI5OTZ9.CRXP1A7WOeoJeXxjNni43kdQwgnWNReilDMblYTn_I0&vsn=2.0.0' "
+      },
+      {
+        "t": "error",
+        "text": "WebSocket connection to 'ws://127.0.0.1:54421/realtime/v1/websocket?apikey=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZS1kZW1vIiwicm9sZSI6ImFub24iLCJleHAiOjE5ODM4MTI5OTZ9.CRXP1A7WOeoJeXxjNni43kdQwgnWNReilDMblYTn_I0&vsn=2.0.0' "
+      },
+      {
+        "t": "error",
+        "text": "WebSocket connection to 'ws://127.0.0.1:54421/realtime/v1/websocket?apikey=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZS1kZW1vIiwicm9sZSI6ImFub24iLCJleHAiOjE5ODM4MTI5OTZ9.CRXP1A7WOeoJeXxjNni43kdQwgnWNReilDMblYTn_I0&vsn=2.0.0' "
+      },
+      {
+        "t": "error",
+        "text": "WebSocket connection to 'ws://127.0.0.1:54421/realtime/v1/websocket?apikey=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZS1kZW1vIiwicm9sZSI6ImFub24iLCJleHAiOjE5ODM4MTI5OTZ9.CRXP1A7WOeoJeXxjNni43kdQwgnWNReilDMblYTn_I0&vsn=2.0.0' "
+      },
+      {
+        "t": "error",
+        "text": "WebSocket connection to 'ws://127.0.0.1:54421/realtime/v1/websocket?apikey=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZS1kZW1vIiwicm9sZSI6ImFub24iLCJleHAiOjE5ODM4MTI5OTZ9.CRXP1A7WOeoJeXxjNni43kdQwgnWNReilDMblYTn_I0&vsn=2.0.0' "
+      },
+      {
+        "t": "error",
+        "text": "WebSocket connection to 'ws://127.0.0.1:54421/realtime/v1/websocket?apikey=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZS1kZW1vIiwicm9sZSI6ImFub24iLCJleHAiOjE5ODM4MTI5OTZ9.CRXP1A7WOeoJeXxjNni43kdQwgnWNReilDMblYTn_I0&vsn=2.0.0' "
+      },
+      {
+        "t": "error",
+        "text": "WebSocket connection to 'ws://127.0.0.1:54421/realtime/v1/websocket?apikey=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZS1kZW1vIiwicm9sZSI6ImFub24iLCJleHAiOjE5ODM4MTI5OTZ9.CRXP1A7WOeoJeXxjNni43kdQwgnWNReilDMblYTn_I0&vsn=2.0.0' "
+      },
+      {
+        "t": "error",
+        "text": "WebSocket connection to 'ws://127.0.0.1:54421/realtime/v1/websocket?apikey=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZS1kZW1vIiwicm9sZSI6ImFub24iLCJleHAiOjE5ODM4MTI5OTZ9.CRXP1A7WOeoJeXxjNni43kdQwgnWNReilDMblYTn_I0&vsn=2.0.0' "
+      },
+      {
+        "t": "error",
+        "text": "WebSocket connection to 'ws://127.0.0.1:54421/realtime/v1/websocket?apikey=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZS1kZW1vIiwicm9sZSI6ImFub24iLCJleHAiOjE5ODM4MTI5OTZ9.CRXP1A7WOeoJeXxjNni43kdQwgnWNReilDMblYTn_I0&vsn=2.0.0' "
+      }
+    ],
+    "eddieW": [],
+    "plot": []
+  },
+  "failed": []
+}

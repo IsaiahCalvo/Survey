@@ -1,0 +1,184 @@
+[2026-12-13T06:15:50.332Z] p42b start
+[2026-12-13T06:15:50.346Z] shas {"survey":"ea0896ff0","walkthu":"e3d5943","plotMain":"2671aee1f","plotLive":"57fab2eec"}
+[2026-12-13T06:15:53.187Z] seed pId=3c9c1b47-1bc7-462a-b83d-0f037398772b docId=57d6a960-133b-42c9-9b85-fae276eb993b wId=5dff4b5f-8d7a-4541-99e3-be3821335401
+[2026-12-13T06:16:06.328Z] seed docs=1
+[2026-12-13T06:16:29.426Z] eddie-walk-proj-rename-reload=1569ms
+[2026-12-13T06:16:30.215Z] proj rename sql=P42ZIG307e renamed-proj walkLive=false walkReload=true
+[2026-12-13T06:17:33.842Z] SECTION FAIL duplicate-doc locator.click: Timeout 30000ms exceeded.
+Call log:
+  - waiting for getByRole('button', { name: 'More' }).nth(8)
+    - locator resolved to <div tabindex="0" role="button" data-keyboard-control="" class="projects-file-grid" data-drag-rearrange-row="true" data-document-id="57d6a960-133b-42c9-9b85-fae276eb993b">…</div>
+  - attempting click action
+    2 × waiting for element to be visible, enabled and stable
+      - element is visible, enabled and stable
+      - scrolling into view if needed
+      - done scrolling
+      - <div data-main-rotation="0" class="pdfjsTextLayer is-pan-text">…</div> from <div data-viewer-tab="tab-68303538-420b-4572-8082-cccc69747e6b">…</div> subtree intercepts pointer events
+    - retrying click action
+    - waiting 20ms
+    2 × waiting for element to be visible, enabled and stable
+      - element is visible, enabled and stable
+      - scrolling into view if needed
+      - done scrolling
+      - <div data-main-rotation="0" class="pdfjsTextLayer is-pan-text">…</div> from <div data-viewer-tab="tab-68303538-420b-4572-8082-cccc69747e6b">…</div> subtree intercepts pointer events
+    - retrying click action
+      - waiting 100ms
+    58 × waiting for element to be visible, enabled and stable
+       - element is visible, enabled and stable
+       - scrolling into view if needed
+       - done scrolling
+       - <div data-main-rotation="0" class="pdfjsTextLayer is-pan-text">…</div> from <div data-viewer-tab="tab-68303538-420b-4572-8082-cccc69747e6b">…</div> subtree intercepts pointer events
+     - retrying click action
+       - waiting 500ms
+
+    at clickMoreNear (/tmp/p42b.mjs:173:24)
+    at async file:///tmp/p42b.mjs:436:16
+    at async section (/tmp/p42b.mjs:53:9)
+    at async file:///tmp/p42b.mjs:433:1
+[2026-12-13T06:18:12.839Z] SECTION FAIL archive-doc-undo locator.click: Timeout 30000ms exceeded.
+Call log:
+  - waiting for getByRole('button', { name: 'More' }).nth(8)
+    - locator resolved to <div tabindex="0" role="button" data-keyboard-control="" class="projects-file-grid" data-drag-rearrange-row="true" data-document-id="57d6a960-133b-42c9-9b85-fae276eb993b">…</div>
+  - attempting click action
+    2 × waiting for element to be visible, enabled and stable
+      - element is visible, enabled and stable
+      - scrolling into view if needed
+      - done scrolling
+      - <div data-main-rotation="0" class="pdfjsTextLayer is-pan-text">…</div> from <div data-viewer-tab="tab-68303538-420b-4572-8082-cccc69747e6b">…</div> subtree intercepts pointer events
+    - retrying click action
+    - waiting 20ms
+    2 × waiting for element to be visible, enabled and stable
+      - element is visible, enabled and stable
+      - scrolling into view if needed
+      - done scrolling
+      - <div data-main-rotation="0" class="pdfjsTextLayer is-pan-text">…</div> from <div data-viewer-tab="tab-68303538-420b-4572-8082-cccc69747e6b">…</div> subtree intercepts pointer events
+    - retrying click action
+      - waiting 100ms
+    58 × waiting for element to be visible, enabled and stable
+       - element is visible, enabled and stable
+       - scrolling into view if needed
+       - done scrolling
+       - <div data-main-rotation="0" class="pdfjsTextLayer is-pan-text">…</div> from <div data-viewer-tab="tab-68303538-420b-4572-8082-cccc69747e6b">…</div> subtree intercepts pointer events
+     - retrying click action
+       - waiting 500ms
+
+    at clickMoreNear (/tmp/p42b.mjs:173:24)
+    at async file:///tmp/p42b.mjs:474:16
+    at async section (/tmp/p42b.mjs:53:9)
+    at async file:///tmp/p42b.mjs:471:1
+[2026-12-13T06:18:20.896Z] SECTION FAIL archive-project-undo locator.click: Timeout 8000ms exceeded.
+Call log:
+  - waiting for locator('aside.side > nav.nav').getByRole('button', { name: 'Projects', exact: true })
+    - locator resolved to <button class="active">…</button>
+  - attempting click action
+    2 × waiting for element to be visible, enabled and stable
+      - element is visible, enabled and stable
+      - scrolling into view if needed
+      - done scrolling
+      - <div data-pdfjs-content="true" data-pdfjs-live-zoom="false">…</div> from <div data-viewer-tab="tab-68303538-420b-4572-8082-cccc69747e6b">…</div> subtree intercepts pointer events
+    - retrying click action
+    - waiting 20ms
+    2 × waiting for element to be visible, enabled and stable
+      - element is visible, enabled and stable
+      - scrolling into view if needed
+      - done scrolling
+      - <div data-pdfjs-content="true" data-pdfjs-live-zoom="false">…</div> from <div data-viewer-tab="tab-68303538-420b-4572-8082-cccc69747e6b">…</div> subtree intercepts pointer events
+    - retrying click action
+      - waiting 100ms
+    15 × waiting for element to be visible, enabled and stable
+       - element is visible, enabled and stable
+       - scrolling into view if needed
+       - done scrolling
+       - <div data-pdfjs-content="true" data-pdfjs-live-zoom="false">…</div> from <div data-viewer-tab="tab-68303538-420b-4572-8082-cccc69747e6b">…</div> subtree intercepts pointer events
+     - retrying click action
+       - waiting 500ms
+
+    at hubNav (/tmp/p42b.mjs:153:89)
+    at async file:///tmp/p42b.mjs:499:3
+    at async section (/tmp/p42b.mjs:53:9)
+    at async file:///tmp/p42b.mjs:498:1
+[2026-12-13T06:18:34.035Z] SECTION FAIL two-tab-delete-while-edit locator.waitFor: Timeout 10000ms exceeded.
+Call log:
+  - waiting for getByTestId('item-title') to be visible
+
+    at /tmp/p42b.mjs:536:15
+    at async section (/tmp/p42b.mjs:53:9)
+    at async file:///tmp/p42b.mjs:526:1
+[2026-12-13T06:18:42.079Z] SECTION FAIL restore-from-archive locator.click: Timeout 8000ms exceeded.
+Call log:
+  - waiting for locator('aside.side > nav.nav').getByRole('button', { name: 'Archive', exact: true })
+    - locator resolved to <button class="">…</button>
+  - attempting click action
+    2 × waiting for element to be visible, enabled and stable
+      - element is visible, enabled and stable
+      - scrolling into view if needed
+      - done scrolling
+      - <div data-pdfjs-content="true" data-pdfjs-live-zoom="false">…</div> from <div data-viewer-tab="tab-68303538-420b-4572-8082-cccc69747e6b">…</div> subtree intercepts pointer events
+    - retrying click action
+    - waiting 20ms
+    2 × waiting for element to be visible, enabled and stable
+      - element is visible, enabled and stable
+      - scrolling into view if needed
+      - done scrolling
+      - <div data-pdfjs-content="true" data-pdfjs-live-zoom="false">…</div> from <div data-viewer-tab="tab-68303538-420b-4572-8082-cccc69747e6b">…</div> subtree intercepts pointer events
+    - retrying click action
+      - waiting 100ms
+    15 × waiting for element to be visible, enabled and stable
+       - element is visible, enabled and stable
+       - scrolling into view if needed
+       - done scrolling
+       - <div data-pdfjs-content="true" data-pdfjs-live-zoom="false">…</div> from <div data-viewer-tab="tab-68303538-420b-4572-8082-cccc69747e6b">…</div> subtree intercepts pointer events
+     - retrying click action
+       - waiting 500ms
+
+    at hubNav (/tmp/p42b.mjs:153:89)
+    at async file:///tmp/p42b.mjs:564:3
+    at async section (/tmp/p42b.mjs:53:9)
+    at async file:///tmp/p42b.mjs:563:1
+[2026-12-13T06:18:50.141Z] SECTION FAIL ctrlz-after-rename locator.click: Timeout 8000ms exceeded.
+Call log:
+  - waiting for locator('aside.side > nav.nav').getByRole('button', { name: 'Projects', exact: true })
+    - locator resolved to <button class="active">…</button>
+  - attempting click action
+    2 × waiting for element to be visible, enabled and stable
+      - element is visible, enabled and stable
+      - scrolling into view if needed
+      - done scrolling
+      - <div data-pdfjs-content="true" data-pdfjs-live-zoom="false">…</div> from <div data-viewer-tab="tab-68303538-420b-4572-8082-cccc69747e6b">…</div> subtree intercepts pointer events
+    - retrying click action
+    - waiting 20ms
+    2 × waiting for element to be visible, enabled and stable
+      - element is visible, enabled and stable
+      - scrolling into view if needed
+      - done scrolling
+      - <div data-pdfjs-content="true" data-pdfjs-live-zoom="false">…</div> from <div data-viewer-tab="tab-68303538-420b-4572-8082-cccc69747e6b">…</div> subtree intercepts pointer events
+    - retrying click action
+      - waiting 100ms
+    15 × waiting for element to be visible, enabled and stable
+       - element is visible, enabled and stable
+       - scrolling into view if needed
+       - done scrolling
+       - <div data-pdfjs-content="true" data-pdfjs-live-zoom="false">…</div> from <div data-viewer-tab="tab-68303538-420b-4572-8082-cccc69747e6b">…</div> subtree intercepts pointer events
+     - retrying click action
+       - waiting 500ms
+
+    at hubNav (/tmp/p42b.mjs:153:89)
+    at async file:///tmp/p42b.mjs:596:3
+    at async section (/tmp/p42b.mjs:53:9)
+    at async file:///tmp/p42b.mjs:595:1
+[2026-12-13T06:20:52.922Z] shot fail b95-survey-walks-after-walk-archive page.screenshot: Target page, context or browser has been closed
+[2026-12-13T06:20:53.022Z] walk rename=P42ZIG307e walk-renamed dup=1 archived=P42ZIG307e walk-renamed|t nodes=P42ZIG307e walk-renamed|1
+[2026-12-13T06:20:53.121Z] SECTION FAIL duplicate-project page.reload: Target page, context or browser has been closed
+    at /tmp/p42b.mjs:680:15
+    at section (/tmp/p42b.mjs:53:15)
+    at /tmp/p42b.mjs:677:7
+[2026-12-13T06:20:53.162Z] SECTION FAIL purge-project page.waitForTimeout: Target page, context or browser has been closed
+    at /tmp/p42b.mjs:697:15
+    at async section (/tmp/p42b.mjs:53:9)
+    at async file:///tmp/p42b.mjs:694:1
+[2026-12-13T06:20:53.167Z] SECTION FAIL plot-local-integrity page.reload: Target page, context or browser has been closed
+    at /tmp/p42b.mjs:750:14
+    at async section (/tmp/p42b.mjs:53:9)
+    at async file:///tmp/p42b.mjs:745:1
+[2026-12-13T06:20:54.896Z] cleanup {"throwawayProjects":"0","throwawayDocs":"0","throwawayWalks":"0","p13Eddie":"editor","sample":"E2E Sample Project","pin19":"P19 Camera pin"}
+[2026-12-13T06:20:55.586Z] p42b done

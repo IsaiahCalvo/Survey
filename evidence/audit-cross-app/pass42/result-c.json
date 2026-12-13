@@ -1,0 +1,120 @@
+{
+  "twoTab": {
+    "dirty": "P42ZIG307e two-tab-edit",
+    "archiveRpc": {
+      "status": 200,
+      "text": "{\"ok\": true, \"already\": false, \"expires_at\": \"2027-01-12T06:21:44.726012+00:00\", \"project_id\": \"f5bc6ca9-ed0a-4365-9329-9e8e42fefb07\", \"archived_at\": \"2026-12-13T06:21:44.726012+00:00\", \"document_count\": 2, \"archive_group_id\": \"a12c83a8-5a68-425f-a86e-e0c39c32270d\"}",
+      "ms": 14
+    },
+    "archived": "t|P42ZIG307e proj",
+    "saveToast": " |  | ",
+    "titleAfter": "P42ZIG307e two-tab-edit",
+    "bodyAfter": "Home Survey Documents Projects Templates Archive OO Olive Owner Synced · Pro Projects 4 projects Ctrl K New project P42ZIG307e proj O E V 3 P20 Audit Revoke 307e O 1 P13 Audit 240566 O V E 3 E2E Sample Project O E V 3 New / Import Send to Plot Send to Walkthru Manage team Files ",
+    "bodyReload": "Home Survey Documents Projects Templates Archive OO Olive Owner Synced · Free Projects 4 projects Ctrl K New project P42ZIG307e proj O 1 P20 Audit Revoke 307e O 1 P13 Audit 240566 O 1 E2E Sample Project O 1 New / Import Send to Plot Send to Walkthru Manage team Files Issues Tasks Activity Photos Files 1 Name Last edit"
+  },
+  "dup": {
+    "storagePost": 200,
+    "count": "2",
+    "names": "P42ZIG307e sheet.pdf || P42ZIG307e sheet.pdf (copy)",
+    "heads": {
+      "orig": 200,
+      "copy": 200
+    },
+    "listed": [
+      "406f7963-182f-4ee6-99eb-9d8d938d1ce5.pdf",
+      "b86f12bd-b739-40f8-86b5-7698621e4040.pdf"
+    ],
+    "dupId": "406f7963-182f-4ee6-99eb-9d8d938d1ce5",
+    "dupPath": "c7ef1966-0176-4c09-bb8d-6ee05cd581ed/406f7963-182f-4ee6-99eb-9d8d938d1ce5.pdf"
+  },
+  "archive": {
+    "docRpc": {
+      "status": 200,
+      "text": "{\"ok\": true, \"already\": false, \"expires_at\": \"2027-01-12T06:21:42.601823+00:00\", \"archived_at\": \"2026-12-13T06:21:42.601823+00:00\", \"document_id\": \"b86f12bd-b739-40f8-86b5-7698621e4040\"}",
+      "ms": 26
+    },
+    "docSql": "P42ZIG307e sheet.pdf|t",
+    "liveCount": "1",
+    "storageWhileArchived": 200
+  },
+  "undo": {
+    "ctrlzSql": "P42ZIG307e ctrlz",
+    "ctrlzToast": "",
+    "reverted": false
+  },
+  "restore": {
+    "docRpc": {
+      "status": 200,
+      "text": "{\"ok\": true, \"already\": false, \"project_id\": \"f5bc6ca9-ed0a-4365-9329-9e8e42fefb07\", \"document_id\": \"b86f12bd-b739-40f8-86b5-7698621e4040\"}",
+      "ms": 8
+    },
+    "docSql": "P42ZIG307e sheet.pdf|f",
+    "archiveBody": "Home Survey Documents Projects Templates Archive OO Olive Owner Synced · Pro Archive 1 item All types Ctrl K Name Type Archived ↓ Days remaining P42ZIG307e proj T T 2 2 documents Project Dec 13, 2026 30 days",
+    "rpc": {
+      "status": 200,
+      "text": "{\"ok\": true, \"already\": false, \"project_id\": \"f5bc6ca9-ed0a-4365-9329-9e8e42fefb07\", \"document_count\": 2}",
+      "ms": 11
+    },
+    "projSql": "P42ZIG307e proj|f",
+    "docAfterProj": "P42ZIG307e sheet.pdf|f",
+    "projectsBody": "Home Survey Documents Projects Templates Archive OO Olive Owner Synced · Pro Projects 4 projects Ctrl K New project P42ZIG307e proj O E V 3 P20 Audit Revoke 307e O 1 P13 Audit 240566 O V E 3 E2E Sample Project O E V 3 New / Import Send to Plot Send to Walkthru Manage team Files "
+  },
+  "purge": {
+    "archiveRpc": {
+      "status": 200,
+      "text": "{\"ok\": true, \"already\": false, \"expires_at\": \"2027-01-12T06:22:29.348424+00:00\", \"project_id\": \"f5bc6ca9-ed0a-4365-9329-9e8e42fefb07\", \"archived_at\": \"2026-12-13T06:22:29.348424+00:00\", \"document_count\": 2, \"archive_group_id\": \"0af70481-f439-44f3-b8f6-a21f6d7a5f85\"}",
+      "ms": 33
+    },
+    "purgeRpc": {
+      "status": 200,
+      "text": "{\"ok\": true, \"already\": false, \"project_id\": \"f5bc6ca9-ed0a-4365-9329-9e8e42fefb07\", \"document_count\": 2, \"orphaned_paths\": [\"c7ef1966-0176-4c09-bb8d-6ee05cd581ed/406f7963-182f-4ee6-99eb-9d8d938d1ce5.pdf\", \"c7ef1966-0176-4c09-bb8d-6ee05cd581ed/b86f12bd-b739-40f8-86b5-7698621e4040.pdf\"]}",
+      "ms": 36
+    },
+    "projectGone": "0",
+    "docsGone": "0",
+    "copyDocs": "0",
+    "itemsGone": "0",
+    "linkGone": "0",
+    "walkOrphan": "be910ea8-2f4f-45ba-a948-43915759a4a7|P42ZIG307e walk|t",
+    "walkCount": "1",
+    "storageOrig": 200,
+    "storageCopy": 200,
+    "listed": [
+      "406f7963-182f-4ee6-99eb-9d8d938d1ce5.pdf",
+      "b86f12bd-b739-40f8-86b5-7698621e4040.pdf"
+    ],
+    "walkHome": ""
+  },
+  "walk": {
+    "dupEnabled": true,
+    "dupToast": " | Couldn’t duplicate: Free accounts are limited to 2 active documents. Upgrade to Pro for unlimited documents.",
+    "dupCount": "1",
+    "dupNodes": "P42ZIG307e walk|1",
+    "archivePatch": {
+      "status": 200,
+      "text": "[{\"id\":\"be910ea8-2f4f-45ba-a948-43915759a4a7\",\"owner_id\":\"c7ef1966-0176-4c09-bb8d-6ee05cd581ed\",\"client_id\":\"p42c-walk\",\"version\":1,\"name\":\"P42ZIG307e walk\",\"address\":null,\"status\":\"draft\",\"created_at\":\"2026-12-13T06:21:33.156063+00:00\",\"updated_at\":\"2026-12-13T06:21:57.14075+00:00\",\"deleted_at\":null,\"page_order\":[],\"page_order_revision\":0,\"annotation_layers\":{},\"annotation_layers_revision\":0,\"archived_at\":\"2026-12-13T06:21:57.137+00:00\",\"organization_id\":null}]",
+      "ms": 12
+    },
+    "archivedSql": "P42ZIG307e walk|t"
+  },
+  "sql": {
+    "afterCleanup": {
+      "throwawayProjects": "0",
+      "throwawayDocs": "0",
+      "throwawayWalks": "0",
+      "p13Eddie": "editor",
+      "sample": "E2E Sample Project",
+      "pin19": "P19 Camera pin"
+    },
+    "protected": {
+      "p13Eddie": "editor",
+      "sample": "E2E Sample Project",
+      "pin19": "P19 Camera pin"
+    }
+  },
+  "storage": {
+    "seedHead": 200,
+    "afterCleanupOrig": 400,
+    "afterCleanupCopy": 400
+  }
+}
