@@ -1,0 +1,641 @@
+{
+  "seed": {
+    "project": "df4252c9-8159-4e8a-9cb6-1c3c2f040767",
+    "issues": 500,
+    "photos": 300,
+    "members": 50,
+    "pages": 60,
+    "pins": 200,
+    "doc": "c53d0000-0000-4000-8000-000000000060",
+    "walk": "c53a0000-0000-4000-8000-000000000200"
+  },
+  "timings": {
+    "signin-e2e-owner": 285,
+    "hub-ready": 2439,
+    "project-chrome": 52,
+    "issues-list-rows": 895,
+    "scroll-issues": 1644,
+    "open-iss-1": 490,
+    "open-iss-500": 604,
+    "search-iss-10": 1102,
+    "search-cafe": 620,
+    "filter-assigned-me": 703,
+    "photos-tab": 2845,
+    "activity-tab": 1862,
+    "manage-team": 116,
+    "open-60sheet": 1244,
+    "sheet-1-to-2": 1287,
+    "export-csv": 190852,
+    "open-walk-200pins": 4055
+  },
+  "net": {
+    "total": {
+      "n": 3875,
+      "rest": 156,
+      "storage": 15,
+      "functions": 2
+    },
+    "tables": {
+      "rpc": 42,
+      "projects": 6,
+      "project_collaborators": 8,
+      "templates": 4,
+      "template_collaborators": 4,
+      "documents": 13,
+      "document_collaborators": 32,
+      "connected_services": 2,
+      "account_kits": 2,
+      "own_export_kits": 2,
+      "document_tags": 1,
+      "document_opens": 1,
+      "project_items": 2,
+      "project_item_comments": 2,
+      "project_item_events": 4,
+      "project_photos": 3,
+      "project_photo_links": 3,
+      "project_events": 1,
+      "project_invites": 1,
+      "document_presence": 17,
+      "annotation_updates": 4,
+      "annotation_snapshots": 2
+    }
+  },
+  "long": {},
+  "heap": [
+    {
+      "label": "after-first-load",
+      "at": 1797151388072,
+      "usedMB": 146,
+      "totalMB": 149
+    },
+    {
+      "label": "ten-min-start",
+      "at": 1797151640612,
+      "usedMB": 109,
+      "totalMB": 110
+    },
+    {
+      "label": "lap1",
+      "at": 1797151674061,
+      "usedMB": 146,
+      "totalMB": 147
+    },
+    {
+      "label": "t+2min",
+      "at": 1797151774095,
+      "usedMB": 147,
+      "totalMB": 148
+    },
+    {
+      "label": "t+5min",
+      "at": 1797151940684,
+      "usedMB": 147,
+      "totalMB": 148
+    },
+    {
+      "label": "t+10min",
+      "at": 1797152240829,
+      "usedMB": 146,
+      "totalMB": 147
+    }
+  ],
+  "cases": [
+    {
+      "name": "hub",
+      "body": "Home Survey Documents Projects Templates Archive OO Olive Owner Synced · Free Documents 0 files Loading documents…",
+      "net": {
+        "n": 772,
+        "byKind": {
+          "other": 752,
+          "rest": 18,
+          "auth": 2
+        },
+        "byTable": {
+          "rpc": 6,
+          "projects": 3,
+          "project_collaborators": 2,
+          "templates": 1,
+          "template_collaborators": 1,
+          "documents": 2,
+          "document_collaborators": 1,
+          "connected_services": 1,
+          "account_kits": 1
+        },
+        "sample": [
+          "GET /",
+          "GET /@vite/client",
+          "GET https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&display=swap",
+          "GET /src/entry.jsx",
+          "GET /@react-refresh",
+          "GET /node_modules/vite/dist/client/env.mjs",
+          "GET /src/main.jsx",
+          "GET /src/utils/randomUUIDPolyfill.js",
+          "GET /src/utils/blobArrayBuffer.js",
+          "GET /src/utils/readableStreamAsyncIterator.js",
+          "GET /src/utils/consoleLogFilter.js",
+          "GET /src/utils/surveyAnalytics.js"
+        ]
+      }
+    },
+    {
+      "name": "first-load",
+      "rows": 500,
+      "issuesText": "Files\nIssues\nTasks\nActivity\nPhotos",
+      "net": {
+        "n": 116,
+        "byKind": {
+          "other": 115,
+          "rest": 1
+        },
+        "byTable": {
+          "project_items": 1
+        },
+        "sample": [
+          "GET /src/utils/svgAnnotationRenderers.jsx",
+          "GET /src/utils/typingUndo.js",
+          "GET /src/utils/pageAnchoredControls.js",
+          "GET /src/utils/measure/realLength.js",
+          "GET /src/components/MeasureScaleDialog.css",
+          "GET /src/services/thumbnailSignature.js",
+          "GET /src/utils/annotationDetailTile.js",
+          "GET /src/utils/geometryHitTest.js",
+          "GET /src/utils/eraserHitTest.js",
+          "GET /src/utils/pageSpaceEraser.js",
+          "GET /src/utils/eraserBoundsPrefilter.js",
+          "GET /src/utils/eraserPolicy.js"
+        ]
+      },
+      "long": {
+        "long": [
+          {
+            "t": 3622,
+            "d": 489
+          },
+          {
+            "t": 4111,
+            "d": 80
+          }
+        ],
+        "loaf": [
+          {
+            "t": 3621,
+            "d": 562,
+            "b": 509
+          },
+          {
+            "t": 4192,
+            "d": 100,
+            "b": 0
+          }
+        ]
+      }
+    },
+    {
+      "name": "scroll",
+      "rows": 500,
+      "long": {
+        "long": [],
+        "loaf": []
+      }
+    },
+    {
+      "name": "open-iss-1",
+      "code": "ISS-1",
+      "long": {
+        "long": [
+          {
+            "t": 7042,
+            "d": 256
+          },
+          {
+            "t": 7361,
+            "d": 74
+          }
+        ],
+        "loaf": [
+          {
+            "t": 7035,
+            "d": 270,
+            "b": 213
+          },
+          {
+            "t": 7360,
+            "d": 87,
+            "b": 34
+          }
+        ]
+      },
+      "net": {
+        "n": 8,
+        "byKind": {
+          "other": 5,
+          "rest": 3
+        },
+        "byTable": {
+          "project_item_comments": 1,
+          "project_item_events": 2
+        },
+        "sample": [
+          "GET /src/projectPhotos/ProjectPhotosPanel.jsx",
+          "GET /src/projectPhotos/PhotoMarkupEditor.jsx",
+          "GET /src/projectPhotos/projectPhotos.js",
+          "GET /src/projectPhotos/projectPhotosData.js",
+          "GET /src/projectPhotos/projectPhotos.css",
+          "GET /rest/v1/project_item_comments?select=id%2Cauthor_id%2Cbody%2Ccreated_at&item_id=eq.659da5b6-dcb0-4884-8bad-06ed4a33205c&order=created_at.asc&limit=500",
+          "GET /rest/v1/project_item_events?select=id%2Cactor_id%2Caction%2Cfrom_value%2Cto_value%2Ccreated_at&item_id=eq.659da5b6-dcb0-4884-8bad-06ed4a33205c&order=created_at.desc%2Cid.desc&limi",
+          "GET /rest/v1/project_item_events?select=id%2Cactor_id%2Caction%2Cfrom_value%2Cto_value%2Ccreated_at&item_id=eq.659da5b6-dcb0-4884-8bad-06ed4a33205c&order=created_at.desc%2Cid.desc&limi"
+        ]
+      }
+    },
+    {
+      "name": "open-iss-500",
+      "code": "ISS-500"
+    },
+    {
+      "name": "search-iss-10",
+      "rows": 11,
+      "body": "Home Survey Documents Projects Templates Archive OO Olive Owner Synced · Pro Projects 4 projects Ctrl K New project P53ZIG307e job O E V 50 P20 Audit Revoke 307e O 1 P13 Audit 240566 O V E 3 E2E Samp",
+      "long": {
+        "long": [
+          {
+            "t": 9195,
+            "d": 299
+          },
+          {
+            "t": 9533,
+            "d": 53
+          }
+        ],
+        "loaf": [
+          {
+            "t": 9195,
+            "d": 329,
+            "b": 266
+          },
+          {
+            "t": 9530,
+            "d": 81,
+            "b": 4
+          }
+        ]
+      }
+    },
+    {
+      "name": "search-cafe",
+      "rows": 1
+    },
+    {
+      "name": "filter-assigned-me",
+      "rows": 0
+    },
+    {
+      "name": "photos",
+      "body": "Home Survey Documents Projects Templates Archive OO Olive Owner Synced · Pro Projects 4 projects Ctrl K New project P53ZIG307e job O E V 50 P20 Audit Revoke 307e O 1 P13 Audit 240566 O V E 3 E2E Samp",
+      "net": {
+        "n": 6,
+        "byKind": {
+          "rest": 3,
+          "storage": 3
+        },
+        "byTable": {
+          "project_photos": 1,
+          "project_photo_links": 1,
+          "project_items": 1
+        },
+        "sample": [
+          "GET /rest/v1/project_photos?select=id%2Cproject_id%2Cpath%2Cmarked_path%2Cwidth%2Cheight%2Cbytes%2Ccaption%2Cuploaded_by%2Ccreated_at%2Cmarked_by%2Cmarked_at&project_id=eq.df4252c9-815",
+          "GET /rest/v1/project_photo_links?select=photo_id%2Citem_id&project_id=eq.df4252c9-8159-4e8a-9cb6-1c3c2f040767&limit=20000",
+          "GET /rest/v1/project_items?select=id%2Cproject_id%2Ckind%2Cnumber%2Ctitle%2Cdescription%2Cstatus%2Cassignee_id%2Cdue_date%2Ctags%2Clinks%2Ccreated_by%2Ccreated_at%2Cupdated_at%2Carchiv",
+          "POST /storage/v1/object/sign/project-photos",
+          "POST /storage/v1/object/sign/project-photos",
+          "POST /storage/v1/object/sign/project-photos"
+        ]
+      },
+      "long": {
+        "long": [
+          {
+            "t": 14253,
+            "d": 96
+          }
+        ],
+        "loaf": [
+          {
+            "t": 14208,
+            "d": 128,
+            "b": 32
+          }
+        ]
+      },
+      "thumbs": 0
+    },
+    {
+      "name": "activity",
+      "body": "Home Survey Documents Projects Templates Archive OO Olive Owner Synced · Pro Projects 4 projects Ctrl K New project P53ZIG307e job O E V 50 P20 Audit Revoke 307e O 1 P13 Audit 240566 O V E 3 E2E Sample Project O E V 3 N"
+    },
+    {
+      "name": "manage-team",
+      "dialog": "Manage team\nP53ZIG307e job\nInvite\nUsers\nRole\nAdded\nOO\nOlive Owner · creator\ne2e-owner@example.com\nOwner\nDec 13, 2026\n1 member\nDone",
+      "net": {
+        "n": 2,
+        "byKind": {
+          "rest": 2
+        },
+        "byTable": {
+          "project_collaborators": 1,
+          "project_invites": 1
+        },
+        "sample": [
+          "GET /rest/v1/project_collaborators?select=*&project_id=eq.df4252c9-8159-4e8a-9cb6-1c3c2f040767&status=eq.active",
+          "GET /rest/v1/project_invites?select=*&project_id=eq.df4252c9-8159-4e8a-9cb6-1c3c2f040767&order=created_at.desc"
+        ]
+      }
+    },
+    {
+      "name": "files",
+      "body": "Home Survey Documents Projects Templates Archive OO Olive Owner Synced · Pro Projects 4 projects Ctrl K New project P53ZIG307e job O E V 50 P20 Audit Revoke 307e O 1 P13 Audit 240566 O V E 3 E2E Samp"
+    },
+    {
+      "name": "open-pdf",
+      "opened": true,
+      "long": {
+        "long": [
+          {
+            "t": 20924,
+            "d": 147
+          },
+          {
+            "t": 21661,
+            "d": 94
+          },
+          {
+            "t": 21486,
+            "d": 88
+          },
+          {
+            "t": 21577,
+            "d": 83
+          },
+          {
+            "t": 20670,
+            "d": 70
+          }
+        ],
+        "loaf": [
+          {
+            "t": 20924,
+            "d": 151,
+            "b": 100
+          },
+          {
+            "t": 20670,
+            "d": 72,
+            "b": 21
+          }
+        ]
+      },
+      "net": {
+        "n": 27,
+        "byKind": {
+          "rest": 12,
+          "storage": 1,
+          "functions": 1,
+          "other": 13
+        },
+        "byTable": {
+          "rpc": 3,
+          "document_collaborators": 1,
+          "documents": 2,
+          "templates": 1,
+          "template_collaborators": 1,
+          "document_presence": 1,
+          "annotation_updates": 2,
+          "annotation_snapshots": 1
+        },
+        "sample": [
+          "POST /rest/v1/rpc/mark_document_opened",
+          "GET /storage/v1/object/info/documents/c7ef1966-0176-4c09-bb8d-6ee05cd581ed/c53d0000-0000-4000-8000-000000000060.pdf",
+          "POST /functions/v1/sheet-sync",
+          "GET /src/workers/annotationCheckpointWorker.js?worker_file&type=module",
+          "GET /node_modules/pdfjs-dist/legacy/build/pdf.worker.min.mjs",
+          "POST https://surveytool.app/api/analytics/track",
+          "GET /rest/v1/document_collaborators?select=user_id&document_id=eq.c53d0000-0000-4000-8000-000000000060&status=eq.active",
+          "GET /node_modules/vite/dist/client/env.mjs",
+          "GET /src/services/annotationCheckpointCore.js",
+          "GET /src/services/annotationDocOutbox.js",
+          "GET /rest/v1/documents?select=locked_at%2Clocked_by%2Clocked_label&id=eq.c53d0000-0000-4000-8000-000000000060",
+          "GET /rest/v1/templates?select=*&user_id=eq.c7ef1966-0176-4c09-bb8d-6ee05cd581ed&user_archived_at=is.null&order=id.asc&limit=500"
+        ]
+      },
+      "body": "Home P53ZIG307e 60-sheet.pdf OO OO Survey Documents Projects Templates Archive OO Olive Owner Synced · Pro Projects 4 projects Ctrl K New project P53ZIG307e jo"
+    },
+    {
+      "name": "export",
+      "missed": true,
+      "toast": " |  |  | "
+    },
+    {
+      "name": "walk-home",
+      "body": "Home Walkthru Documents 2 Projects Templates 0 Archive EO e2e-owner Synced · Free Documents 2 documents Search documents Select New / Import File Project Last edited ↓ Size P53ZIG307e walk P53ZIG"
+    },
+    {
+      "name": "walk-open",
+      "body": "Home Walkthru Documents 2 Projects Templates 0 Archive EO e2e-owner Synced · Free Documents 2 documents Search documents Select New / Import File Project Last edited ↓ Size P53ZIG307e walk P53ZIG307e job 8:42 AM Dec",
+      "pins": 0
+    },
+    {
+      "name": "plot",
+      "body": "Plot Shop drawings for a job. One .plt in the job folder. New Project Open… RECENT P12Pass12Job · P12Pass12Plot.plt",
+      "signIn": 0
+    },
+    {
+      "name": "ten-min",
+      "laps": 18,
+      "ms": 600499,
+      "heap": [
+        {
+          "label": "after-first-load",
+          "at": 1797151388072,
+          "usedMB": 146,
+          "totalMB": 149
+        },
+        {
+          "label": "ten-min-start",
+          "at": 1797151640612,
+          "usedMB": 109,
+          "totalMB": 110
+        },
+        {
+          "label": "lap1",
+          "at": 1797151674061,
+          "usedMB": 146,
+          "totalMB": 147
+        },
+        {
+          "label": "t+2min",
+          "at": 1797151774095,
+          "usedMB": 147,
+          "totalMB": 148
+        },
+        {
+          "label": "t+5min",
+          "at": 1797151940684,
+          "usedMB": 147,
+          "totalMB": 148
+        },
+        {
+          "label": "t+10min",
+          "at": 1797152240829,
+          "usedMB": 146,
+          "totalMB": 147
+        }
+      ]
+    }
+  ],
+  "over2s": [
+    {
+      "k": "hub-ready",
+      "ms": 2439
+    },
+    {
+      "k": "photos-tab",
+      "ms": 2845
+    },
+    {
+      "k": "export-csv",
+      "ms": 190852
+    },
+    {
+      "k": "open-walk-200pins",
+      "ms": 4055
+    }
+  ],
+  "jank100": [
+    [
+      {
+        "t": 3622,
+        "d": 489
+      },
+      {
+        "t": 3621,
+        "d": 562,
+        "b": 509
+      },
+      {
+        "t": 4192,
+        "d": 100,
+        "b": 0
+      }
+    ],
+    [
+      {
+        "t": 7042,
+        "d": 256
+      },
+      {
+        "t": 7035,
+        "d": 270,
+        "b": 213
+      }
+    ],
+    [
+      {
+        "t": 9195,
+        "d": 299
+      },
+      {
+        "t": 9195,
+        "d": 329,
+        "b": 266
+      }
+    ],
+    [
+      {
+        "t": 14208,
+        "d": 128,
+        "b": 32
+      }
+    ],
+    [
+      {
+        "t": 20924,
+        "d": 147
+      },
+      {
+        "t": 20924,
+        "d": 151,
+        "b": 100
+      }
+    ]
+  ],
+  "unbounded": [
+    [
+      "rpc",
+      42
+    ],
+    [
+      "document_collaborators",
+      32
+    ],
+    [
+      "document_presence",
+      17
+    ],
+    [
+      "documents",
+      13
+    ],
+    [
+      "project_collaborators",
+      8
+    ],
+    [
+      "projects",
+      6
+    ],
+    [
+      "templates",
+      4
+    ],
+    [
+      "template_collaborators",
+      4
+    ],
+    [
+      "project_item_events",
+      4
+    ],
+    [
+      "annotation_updates",
+      4
+    ],
+    [
+      "project_photos",
+      3
+    ],
+    [
+      "project_photo_links",
+      3
+    ],
+    [
+      "connected_services",
+      2
+    ],
+    [
+      "account_kits",
+      2
+    ],
+    [
+      "own_export_kits",
+      2
+    ]
+  ],
+  "after": {
+    "leftoverProj": "0",
+    "leftoverUsers": "0",
+    "leftoverWalk": "0",
+    "p13Eddie": "editor",
+    "sample": "E2E Sample Project",
+    "pin19": "P19 Camera pin",
+    "olive": "e2e-owner@example.com"
+  }
+}

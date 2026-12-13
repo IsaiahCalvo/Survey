@@ -1,0 +1,97 @@
+[2026-12-13T08:43:05.408Z] time signin-e2e-owner=285ms
+[2026-12-13T08:43:05.460Z] time hub-ready=2439ms OVER2S
+[2026-12-13T08:43:05.467Z] CASE hub {"body":"Home Survey Documents Projects Templates Archive OO Olive Owner Synced · Free Documents 0 files Loading documents…","net":{"n":772,"byKind":{"other":752,"rest":18,"auth":2},"byTable":{"rpc":6,"projects":3,"project_collaborators":2,"templates":1,"template_collaborators":1,"documents":2,"document_collaborators":1,"connected_services":1,"account_kits":1},"sample":["GET /","GET /@vite/client","GET https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&display=swap","GET /src/entry.jsx","GET /@react-refresh","GET /node_modules/vite/dist/client/env.mjs","GET /src/main.jsx","GET /src/utils/randomUUIDPolyfill.js","GET /src/utils/blobArrayBuffer.js","GET /src/utils/readableStreamAsyncIterator.js","GET /src/utils/consoleLogFilter.js","GET /src/utils/surveyAnalytics.js"]}}
+[2026-12-13T08:43:06.469Z] time project-chrome=52ms
+[2026-12-13T08:43:07.312Z] time issues-list-rows=895ms
+[2026-12-13T08:43:07.428Z] CASE first-load {"rows":500,"issuesText":"Files\nIssues\nTasks\nActivity\nPhotos","net":{"n":116,"byKind":{"other":115,"rest":1},"byTable":{"project_items":1},"sample":["GET /src/utils/svgAnnotationRenderers.jsx","GET /src/utils/typingUndo.js","GET /src/utils/pageAnchoredControls.js","GET /src/utils/measure/realLength.js","GET /src/components/MeasureScaleDialog.css","GET /src/services/thumbnailSignature.js","GET /src/utils/annotationDetailTile.js","GET /src/utils/geometryHitTest.js","GET /src/utils/eraserHitTest.js","GET /src/utils/pageSpaceEraser.js","GET /src/utils/eraserBoundsPrefilter.js","GET /src/utils/eraserPolicy.js"]},"long":{"long":[{"t":3622,"d":489},{"t":4111,"d":80}],"loaf":[{"t":3621,"d":562,"b":509},{"t":4192,"d":100,"b":0}]}}
+[2026-12-13T08:43:08.072Z] HEAP {"label":"after-first-load","at":1797151388072,"usedMB":146,"totalMB":149}
+[2026-12-13T08:43:09.717Z] time scroll-issues=1644ms
+[2026-12-13T08:43:09.722Z] CASE scroll {"rows":500,"long":{"long":[],"loaf":[]}}
+[2026-12-13T08:43:10.494Z] time open-iss-1=490ms
+[2026-12-13T08:43:10.509Z] CASE open-iss-1 {"code":"ISS-1","long":{"long":[{"t":7042,"d":256},{"t":7361,"d":74}],"loaf":[{"t":7035,"d":270,"b":213},{"t":7360,"d":87,"b":34}]},"net":{"n":8,"byKind":{"other":5,"rest":3},"byTable":{"project_item_comments":1,"project_item_events":2},"sample":["GET /src/projectPhotos/ProjectPhotosPanel.jsx","GET /src/projectPhotos/PhotoMarkupEditor.jsx","GET /src/projectPhotos/projectPhotos.js","GET /src/projectPhotos/projectPhotosData.js","GET /src/projectPhotos/projectPhotos.css","GET /rest/v1/project_item_comments?select=id%2Cauthor_id%2Cbody%2Ccreated_at&item_id=eq.659da5b6-dcb0-4884-8bad-06ed4a33205c&order=created_at.asc&limit=500","GET /rest/v1/project_item_events?select=id%2Cactor_id%2Caction%2Cfrom_value%2Cto_value%2Ccreated_at&item_id=eq.659da5b6-dcb0-4884-8bad-06ed4a33205c&order=created_at.desc%2Cid.desc&limi","GET /rest/v1/project_item_events?select=id%2Cactor_id%2Caction%2Cfrom_value%2Cto_value%2Ccreated_at&item_id=eq.659da5b6-dcb0-4884-8bad-06ed4a33205c&order=created_at.desc%2Cid.desc&limi"]}}
+[2026-12-13T08:43:11.545Z] time open-iss-500=604ms
+[2026-12-13T08:43:11.587Z] CASE open-iss-500 {"code":"ISS-500"}
+[2026-12-13T08:43:13.243Z] time search-iss-10=1102ms
+[2026-12-13T08:43:13.250Z] CASE search-iss-10 {"rows":11,"body":"Home Survey Documents Projects Templates Archive OO Olive Owner Synced · Pro Projects 4 projects Ctrl K New project P53ZIG307e job O E V 50 P20 Audit Revoke 307e O 1 P13 Audit 240566 O V E 3 E2E Samp","long":{"long":[{"t":9195,"d":299},{"t":9533,"d":53}],"loaf":[{"t":9195,"d":329,"b":266},{"t":9530,"d":81,"b":4}]}}
+[2026-12-13T08:43:14.621Z] time search-cafe=620ms
+[2026-12-13T08:43:14.624Z] CASE search-cafe {"rows":1}
+[2026-12-13T08:43:15.946Z] time filter-assigned-me=703ms
+[2026-12-13T08:43:15.951Z] CASE filter-assigned-me {"rows":0}
+[2026-12-13T08:43:19.728Z] time photos-tab=2845ms OVER2S
+[2026-12-13T08:43:19.740Z] CASE photos {"body":"Home Survey Documents Projects Templates Archive OO Olive Owner Synced · Pro Projects 4 projects Ctrl K New project P53ZIG307e job O E V 50 P20 Audit Revoke 307e O 1 P13 Audit 240566 O V E 3 E2E Samp","net":{"n":6,"byKind":{"rest":3,"storage":3},"byTable":{"project_photos":1,"project_photo_links":1,"project_items":1},"sample":["GET /rest/v1/project_photos?select=id%2Cproject_id%2Cpath%2Cmarked_path%2Cwidth%2Cheight%2Cbytes%2Ccaption%2Cuploaded_by%2Ccreated_at%2Cmarked_by%2Cmarked_at&project_id=eq.df4252c9-815","GET /rest/v1/project_photo_links?select=photo_id%2Citem_id&project_id=eq.df4252c9-8159-4e8a-9cb6-1c3c2f040767&limit=20000","GET /rest/v1/project_items?select=id%2Cproject_id%2Ckind%2Cnumber%2Ctitle%2Cdescription%2Cstatus%2Cassignee_id%2Cdue_date%2Ctags%2Clinks%2Ccreated_by%2Ccreated_at%2Cupdated_at%2Carchiv","POST /storage/v1/object/sign/project-photos","POST /storage/v1/object/sign/project-photos","POST /storage/v1/object/sign/project-photos"]},"long":{"long":[{"t":14253,"d":96}],"loaf":[{"t":14208,"d":128,"b":32}]},"thumbs":0}
+[2026-12-13T08:43:21.760Z] time activity-tab=1862ms
+[2026-12-13T08:43:21.762Z] CASE activity {"body":"Home Survey Documents Projects Templates Archive OO Olive Owner Synced · Pro Projects 4 projects Ctrl K New project P53ZIG307e job O E V 50 P20 Audit Revoke 307e O 1 P13 Audit 240566 O V E 3 E2E Sample Project O E V 3 N"}
+[2026-12-13T08:43:22.092Z] time manage-team=116ms
+[2026-12-13T08:43:22.099Z] CASE manage-team {"dialog":"Manage team\nP53ZIG307e job\nInvite\nUsers\nRole\nAdded\nOO\nOlive Owner · creator\ne2e-owner@example.com\nOwner\nDec 13, 2026\n1 member\nDone","net":{"n":2,"byKind":{"rest":2},"byTable":{"project_collaborators":1,"project_invites":1},"sample":["GET /rest/v1/project_collaborators?select=*&project_id=eq.df4252c9-8159-4e8a-9cb6-1c3c2f040767&status=eq.active","GET /rest/v1/project_invites?select=*&project_id=eq.df4252c9-8159-4e8a-9cb6-1c3c2f040767&order=created_at.desc"]}}
+[2026-12-13T08:43:23.466Z] CASE files {"body":"Home Survey Documents Projects Templates Archive OO Olive Owner Synced · Pro Projects 4 projects Ctrl K New project P53ZIG307e job O E V 50 P20 Audit Revoke 307e O 1 P13 Audit 240566 O V E 3 E2E Samp"}
+[2026-12-13T08:43:24.850Z] time open-60sheet=1244ms
+[2026-12-13T08:43:25.030Z] CASE open-pdf {"opened":true,"long":{"long":[{"t":20924,"d":147},{"t":21661,"d":94},{"t":21486,"d":88},{"t":21577,"d":83},{"t":20670,"d":70}],"loaf":[{"t":20924,"d":151,"b":100},{"t":20670,"d":72,"b":21}]},"net":{"n":27,"byKind":{"rest":12,"storage":1,"functions":1,"other":13},"byTable":{"rpc":3,"document_collaborators":1,"documents":2,"templates":1,"template_collaborators":1,"document_presence":1,"annotation_updates":2,"annotation_snapshots":1},"sample":["POST /rest/v1/rpc/mark_document_opened","GET /storage/v1/object/info/documents/c7ef1966-0176-4c09-bb8d-6ee05cd581ed/c53d0000-0000-4000-8000-000000000060.pdf","POST /functions/v1/sheet-sync","GET /src/workers/annotationCheckpointWorker.js?worker_file&type=module","GET /node_modules/pdfjs-dist/legacy/build/pdf.worker.min.mjs","POST https://surveytool.app/api/analytics/track","GET /rest/v1/document_collaborators?select=user_id&document_id=eq.c53d0000-0000-4000-8000-000000000060&status=eq.active","GET /node_modules/vite/dist/client/env.mjs","GET /src/services/annotationCheckpointCore.js","GET /src/services/annotationDocOutbox.js","GET /rest/v1/documents?select=locked_at%2Clocked_by%2Clocked_label&id=eq.c53d0000-0000-4000-8000-000000000060","GET /rest/v1/templates?select=*&user_id=eq.c7ef1966-0176-4c09-bb8d-6ee05cd581ed&user_archived_at=is.null&order=id.asc&limit=500"]},"body":"Home P53ZIG307e 60-sheet.pdf OO OO Survey Documents Projects Templa
+[2026-12-13T08:43:26.661Z] time sheet-1-to-2=1287ms
+[2026-12-13T08:43:26.848Z] SECTION FAIL sheets locator.fill: Error: Element is not an <input>, <textarea>, <select> or [contenteditable] and does not have a role allowing [aria-readonly]
+Call log:
+  - waiting for getByRole('spinbutton').or(getByLabel(/page/i)).first()
+    - locator resolved to <button type="button" aria-label="Pages" data-glyph-only="" aria-expanded="false" class="chrome-icon-btn">…</button>
+    - fill("60")
+  - attempting fill action
+    - waiting for element to be visible, enabled and editable
+
+    at /tmp/p53.mjs:317:21
+    at async section (/tmp/p53.mjs:46:9)
+    at async file:///tmp/p53.mjs:295:3
+[2026-12-13T08:46:38.550Z] time export-csv=190852ms OVER2S
+[2026-12-13T08:46:38.563Z] CASE export {"missed":true,"toast":" |  |  | "}
+[2026-12-13T08:47:08.817Z] SECTION FAIL export-send locator.click: Timeout 30000ms exceeded.
+Call log:
+  - waiting for getByRole('button', { name: 'Send to Walkthru' })
+    - locator resolved to <button class="btn" type="button">Send to Walkthru</button>
+  - attempting click action
+    2 × waiting for element to be visible, enabled and stable
+      - element is visible, enabled and stable
+      - scrolling into view if needed
+      - done scrolling
+      - <canvas width="976" height="754" class="survey-pdfjs-page-canvas"></canvas> from <div data-viewer-tab="tab-c3098d1c-ba4b-4a19-90a2-5c734790cc32">…</div> subtree intercepts pointer events
+    - retrying click action
+    - waiting 20ms
+    2 × waiting for element to be visible, enabled and stable
+      - element is visible, enabled and stable
+      - scrolling into view if needed
+      - done scrolling
+      - <canvas width="976" height="754" class="survey-pdfjs-page-canvas"></canvas> from <div data-viewer-tab="tab-c3098d1c-ba4b-4a19-90a2-5c734790cc32">…</div> subtree intercepts pointer events
+    - retrying click action
+      - waiting 100ms
+    58 × waiting for element to be visible, enabled and stable
+       - element is visible, enabled and stable
+       - scrolling into view if needed
+       - done scrolling
+       - <canvas width="976" height="754" class="survey-pdfjs-page-canvas"></canvas> from <div data-viewer-tab="tab-c3098d1c-ba4b-4a19-90a2-5c734790cc32">…</div> subtree intercepts pointer events
+     - retrying click action
+       - waiting 500ms
+
+    at /tmp/p53.mjs:359:66
+    at async section (/tmp/p53.mjs:46:9)
+    at async file:///tmp/p53.mjs:330:3
+[2026-12-13T08:47:12.269Z] CASE walk-home {"body":"Home Walkthru Documents 2 Projects Templates 0 Archive EO e2e-owner Synced · Free Documents 2 documents Search documents Select New / Import File Project Last edited ↓ Size P53ZIG307e walk P53ZIG"}
+[2026-12-13T08:47:16.515Z] time open-walk-200pins=4055ms OVER2S
+[2026-12-13T08:47:16.521Z] CASE walk-open {"body":"Home Walkthru Documents 2 Projects Templates 0 Archive EO e2e-owner Synced · Free Documents 2 documents Search documents Select New / Import File Project Last edited ↓ Size P53ZIG307e walk P53ZIG307e job 8:42 AM Dec","pins":0}
+[2026-12-13T08:47:17.820Z] CASE plot {"body":"Plot Shop drawings for a job. One .plt in the job folder. New Project Open… RECENT P12Pass12Job · P12Pass12Plot.plt","signIn":0}
+[2026-12-13T08:47:20.612Z] HEAP {"label":"ten-min-start","at":1797151640612,"usedMB":109,"totalMB":110}
+[2026-12-13T08:47:54.061Z] HEAP {"label":"lap1","at":1797151674061,"usedMB":146,"totalMB":147}
+[2026-12-13T08:49:34.095Z] HEAP {"label":"t+2min","at":1797151774095,"usedMB":147,"totalMB":148}
+[2026-12-13T08:51:47.247Z] ten-min lap=8 elapsed=266917ms
+[2026-12-13T08:52:20.684Z] HEAP {"label":"t+5min","at":1797151940684,"usedMB":147,"totalMB":148}
+[2026-12-13T08:56:13.877Z] ten-min lap=16 elapsed=533547ms
+[2026-12-13T08:57:20.829Z] HEAP {"label":"t+10min","at":1797152240829,"usedMB":146,"totalMB":147}
+[2026-12-13T08:57:20.829Z] CASE ten-min {"laps":18,"ms":600499,"heap":[{"label":"after-first-load","at":1797151388072,"usedMB":146,"totalMB":149},{"label":"ten-min-start","at":1797151640612,"usedMB":109,"totalMB":110},{"label":"lap1","at":1797151674061,"usedMB":146,"totalMB":147},{"label":"t+2min","at":1797151774095,"usedMB":147,"totalMB":148},{"label":"t+5min","at":1797151940684,"usedMB":147,"totalMB":148},{"label":"t+10min","at":1797152240829,"usedMB":146,"totalMB":147}]}
+[2026-12-13T08:57:21.414Z] NET {"n":3875,"rest":156,"storage":15,"functions":2} top [["rpc",42],["document_collaborators",32],["document_presence",17],["documents",13],["project_collaborators",8],["projects",6],["templates",4],["template_collaborators",4],["project_item_events",4],["annotation_updates",4],["project_photos",3],["project_photo_links",3],["connected_services",2],["account_kits",2],["own_export_kits",2]]
+[2026-12-13T08:57:23.316Z] cleanup {"leftoverProj":"0","leftoverUsers":"0","leftoverWalk":"0","p13Eddie":"editor","sample":"E2E Sample Project","pin19":"P19 Camera pin","olive":"e2e-owner@example.com"}
+
+--- p53b ---
+[2026-12-13T09:00:26.131Z] CASE export {"ms":1065,"file":"P53ZIG307e job - Issues Register - 2026-12-13 09-00.csv","toast":" |  | "}
+[2026-12-13T09:00:29.107Z] CASE send-walkthu {"ms":2697,"toast":" |  |  | Preparing the project for Walkthru…","body":"Home Survey Documents Projects Templates Archive OO Olive Owner Synced · Pro Projects 4 projects Ctrl K New project P53ZIG307e job O E V 50 P20 Audit Revoke 307e O 1 P13 Audit 240"}
+[2026-12-13T09:00:32.053Z] CASE send-plot {"ms":2627,"toast":" |  | "}
+[2026-12-13T09:00:38.066Z] CASE page60 {"ms":4118,"body":"Home P53ZIG307e 60-sheet.pdf OO OO Survey Documents Projects Templates Archive OO Olive Owner Synced · Pro Projects 4 projects Ctrl K New project P53ZIG307e jo"}
+[2026-12-13T09:00:49.601Z] CASE walk-open {"ms":6106,"body":"Home P53ZIG307e walk E Up to date P53ZIG307e walk Start 4 100%","pins":0}
+[2026-12-13T09:01:08.656Z] CASE photos-bytes {"ms":16738,"body":"Home P53ZIG307e 60-sheet.pdf OO OO Survey Documents Projects Templates Archive OO Olive Owner Synced · Pro Projects 4 projects Ctrl K New project P53ZIG307e job O E V 50 P20 Audit"}
+
+--- p53c ---
+[2026-12-13T09:02:25.317Z] photos ms=2406 imgs=300 body=Home Survey Documents Projects Templates Archive OO Olive Owner Synced · Pro Projects 4 projects Ctrl K New project P53ZIG307e job O E V 50 P20 Audit Revoke 307e O 1 P13 Audit 240566 O V E 3 E2E Sample Project O E V 3 New / Import Send to Plot Send to Walkthru Manage team Files 

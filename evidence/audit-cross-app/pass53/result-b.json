@@ -1,0 +1,45 @@
+{
+  "timings": {
+    "exportCsv": 1065,
+    "sendWalk": 2697,
+    "sendPlot": 2627,
+    "page60": 4118,
+    "walkOpen": 6106,
+    "photosBytes": 16738
+  },
+  "cases": [
+    {
+      "name": "export",
+      "ms": 1065,
+      "file": "P53ZIG307e job - Issues Register - 2026-12-13 09-00.csv",
+      "toast": " |  | "
+    },
+    {
+      "name": "send-walkthu",
+      "ms": 2697,
+      "toast": " |  |  | Preparing the project for Walkthru…",
+      "body": "Home Survey Documents Projects Templates Archive OO Olive Owner Synced · Pro Projects 4 projects Ctrl K New project P53ZIG307e job O E V 50 P20 Audit Revoke 307e O 1 P13 Audit 240"
+    },
+    {
+      "name": "send-plot",
+      "ms": 2627,
+      "toast": " |  | "
+    },
+    {
+      "name": "page60",
+      "ms": 4118,
+      "body": "Home P53ZIG307e 60-sheet.pdf OO OO Survey Documents Projects Templates Archive OO Olive Owner Synced · Pro Projects 4 projects Ctrl K New project P53ZIG307e jo"
+    },
+    {
+      "name": "walk-open",
+      "ms": 6106,
+      "body": "Home P53ZIG307e walk E Up to date P53ZIG307e walk Start 4 100%",
+      "pins": 0
+    },
+    {
+      "name": "photos-bytes",
+      "ms": 16738,
+      "body": "Home P53ZIG307e 60-sheet.pdf OO OO Survey Documents Projects Templates Archive OO Olive Owner Synced · Pro Projects 4 projects Ctrl K New project P53ZIG307e job O E V 50 P20 Audit"
+    }
+  ]
+}
