@@ -1,0 +1,821 @@
+{
+  "code": {
+    "survey": "ea0896ff0",
+    "walkthu": "e3d5943",
+    "plot": "2671aee1f"
+  },
+  "axe": {
+    "survey-signin": {
+      "violations": 2,
+      "byImpact": {
+        "serious": 1,
+        "moderate": 1
+      },
+      "top": [
+        {
+          "id": "html-has-lang",
+          "impact": "serious",
+          "nodes": 1,
+          "help": "<html> element must have a lang attribute",
+          "targets": [
+            [
+              "html"
+            ]
+          ]
+        },
+        {
+          "id": "meta-viewport",
+          "impact": "moderate",
+          "nodes": 1,
+          "help": "Zooming and scaling must not be disabled",
+          "targets": [
+            [
+              "meta[name=\"viewport\"]"
+            ]
+          ]
+        }
+      ],
+      "contrast": []
+    },
+    "survey-hub": {
+      "violations": 3,
+      "byImpact": {
+        "serious": 2,
+        "moderate": 1
+      },
+      "top": [
+        {
+          "id": "html-has-lang",
+          "impact": "serious",
+          "nodes": 1,
+          "help": "<html> element must have a lang attribute",
+          "targets": [
+            [
+              "html"
+            ]
+          ]
+        },
+        {
+          "id": "label-content-name-mismatch",
+          "impact": "serious",
+          "nodes": 1,
+          "help": "Elements must have their visible text as part of their accessible name",
+          "targets": [
+            [
+              "aside > .who > button[aria-label=\"Open account menu\"][type=\"button\"]"
+            ]
+          ]
+        },
+        {
+          "id": "meta-viewport",
+          "impact": "moderate",
+          "nodes": 1,
+          "help": "Zooming and scaling must not be disabled",
+          "targets": [
+            [
+              "meta[name=\"viewport\"]"
+            ]
+          ]
+        }
+      ],
+      "contrast": []
+    },
+    "survey-viewer": {
+      "violations": 5,
+      "byImpact": {
+        "serious": 4,
+        "moderate": 1
+      },
+      "top": [
+        {
+          "id": "html-has-lang",
+          "impact": "serious",
+          "nodes": 1,
+          "help": "<html> element must have a lang attribute",
+          "targets": [
+            [
+              "html"
+            ]
+          ]
+        },
+        {
+          "id": "label-content-name-mismatch",
+          "impact": "serious",
+          "nodes": 3,
+          "help": "Elements must have their visible text as part of their accessible name",
+          "targets": [
+            [
+              "button[data-doc-account-menu=\"\"]"
+            ],
+            [
+              "button[data-presence-group=\"\"]"
+            ],
+            [
+              "button[aria-label=\"Edit page number\"]"
+            ]
+          ]
+        },
+        {
+          "id": "meta-viewport",
+          "impact": "moderate",
+          "nodes": 1,
+          "help": "Zooming and scaling must not be disabled",
+          "targets": [
+            [
+              "meta[name=\"viewport\"]"
+            ]
+          ]
+        },
+        {
+          "id": "nested-interactive",
+          "impact": "serious",
+          "nodes": 1,
+          "help": "Interactive controls must not be nested",
+          "targets": [
+            [
+              "div[aria-roledescription=\"sortable\"]"
+            ]
+          ]
+        },
+        {
+          "id": "scrollable-region-focusable",
+          "impact": "serious",
+          "nodes": 1,
+          "help": "Scrollable region must have keyboard access",
+          "targets": [
+            [
+              "#pdfjs-pdf-viewer-tab-460661a2-29e6-4994-91a7-27e88aef3869"
+            ]
+          ]
+        }
+      ],
+      "contrast": []
+    },
+    "survey-project": {
+      "violations": 4,
+      "byImpact": {
+        "serious": 3,
+        "moderate": 1
+      },
+      "top": [
+        {
+          "id": "html-has-lang",
+          "impact": "serious",
+          "nodes": 1,
+          "help": "<html> element must have a lang attribute",
+          "targets": [
+            [
+              "html"
+            ]
+          ]
+        },
+        {
+          "id": "label-content-name-mismatch",
+          "impact": "serious",
+          "nodes": 1,
+          "help": "Elements must have their visible text as part of their accessible name",
+          "targets": [
+            [
+              "aside > .who > button[aria-label=\"Open account menu\"][type=\"button\"]"
+            ]
+          ]
+        },
+        {
+          "id": "meta-viewport",
+          "impact": "moderate",
+          "nodes": 1,
+          "help": "Zooming and scaling must not be disabled",
+          "targets": [
+            [
+              "meta[name=\"viewport\"]"
+            ]
+          ]
+        },
+        {
+          "id": "nested-interactive",
+          "impact": "serious",
+          "nodes": 2,
+          "help": "Interactive controls must not be nested",
+          "targets": [
+            [
+              ".projects-list-row"
+            ],
+            [
+              ".projects-file-grid[data-keyboard-control=\"\"][data-drag-rearrange-row=\"true\"]"
+            ]
+          ]
+        }
+      ],
+      "contrast": []
+    },
+    "survey-new-issue": {
+      "violations": 6,
+      "byImpact": {
+        "critical": 2,
+        "serious": 3,
+        "moderate": 1
+      },
+      "top": [
+        {
+          "id": "aria-required-children",
+          "impact": "critical",
+          "nodes": 2,
+          "help": "Certain ARIA roles must contain particular children",
+          "targets": [
+            [
+              ".item-row--head"
+            ],
+            [
+              ".project-items__rows"
+            ]
+          ]
+        },
+        {
+          "id": "aria-required-parent",
+          "impact": "critical",
+          "nodes": 1,
+          "help": "Certain ARIA roles must be contained by particular parents",
+          "targets": [
+            [
+              ".item-row--head"
+            ]
+          ]
+        },
+        {
+          "id": "html-has-lang",
+          "impact": "serious",
+          "nodes": 1,
+          "help": "<html> element must have a lang attribute",
+          "targets": [
+            [
+              "html"
+            ]
+          ]
+        },
+        {
+          "id": "label-content-name-mismatch",
+          "impact": "serious",
+          "nodes": 2,
+          "help": "Elements must have their visible text as part of their accessible name",
+          "targets": [
+            [
+              "aside > .who > button[aria-label=\"Open account menu\"][type=\"button\"]"
+            ],
+            [
+              ".chrome-pill"
+            ]
+          ]
+        },
+        {
+          "id": "meta-viewport",
+          "impact": "moderate",
+          "nodes": 1,
+          "help": "Zooming and scaling must not be disabled",
+          "targets": [
+            [
+              "meta[name=\"viewport\"]"
+            ]
+          ]
+        },
+        {
+          "id": "nested-interactive",
+          "impact": "serious",
+          "nodes": 2,
+          "help": "Interactive controls must not be nested",
+          "targets": [
+            [
+              ".projects-list-row"
+            ],
+            [
+              ".item-row[data-keyboard-control=\"\"][role=\"button\"]"
+            ]
+          ]
+        }
+      ],
+      "contrast": []
+    },
+    "walk-signin": {
+      "violations": 1,
+      "byImpact": {
+        "moderate": 1
+      },
+      "top": [
+        {
+          "id": "meta-viewport",
+          "impact": "moderate",
+          "nodes": 1,
+          "help": "Zooming and scaling must not be disabled",
+          "targets": [
+            [
+              "meta[name=\"viewport\"]"
+            ]
+          ]
+        }
+      ],
+      "contrast": []
+    },
+    "walk-hub": {
+      "violations": 1,
+      "byImpact": {
+        "moderate": 1
+      },
+      "top": [
+        {
+          "id": "meta-viewport",
+          "impact": "moderate",
+          "nodes": 1,
+          "help": "Zooming and scaling must not be disabled",
+          "targets": [
+            [
+              "meta[name=\"viewport\"]"
+            ]
+          ]
+        }
+      ],
+      "contrast": []
+    },
+    "walk-viewer": {
+      "violations": 2,
+      "byImpact": {
+        "serious": 1,
+        "moderate": 1
+      },
+      "top": [
+        {
+          "id": "label-content-name-mismatch",
+          "impact": "serious",
+          "nodes": 2,
+          "help": "Elements must have their visible text as part of their accessible name",
+          "targets": [
+            [
+              "button[aria-keyshortcuts=\"Alt+ArrowUp Alt+ArrowDown\"]"
+            ],
+            [
+              ".max-sm\\:min-w-11"
+            ]
+          ]
+        },
+        {
+          "id": "meta-viewport",
+          "impact": "moderate",
+          "nodes": 1,
+          "help": "Zooming and scaling must not be disabled",
+          "targets": [
+            [
+              "meta[name=\"viewport\"]"
+            ]
+          ]
+        }
+      ],
+      "contrast": []
+    },
+    "plot-home": {
+      "violations": 0,
+      "byImpact": {},
+      "top": [],
+      "contrast": []
+    },
+    "plot-create": {
+      "violations": 0,
+      "byImpact": {},
+      "top": [],
+      "contrast": []
+    }
+  },
+  "traps": {
+    "survey-signin": {
+      "escaped": 0,
+      "names": [
+        "password",
+        "Forgot password?",
+        "Sign in",
+        "Continue with Google",
+        "Terms of Service",
+        "Privacy Policy",
+        "Sign in with company SSO",
+        "Create an account",
+        "Continue without an account",
+        "Close",
+        "username",
+        "password"
+      ]
+    },
+    "survey-new-issue": {
+      "escaped": 0,
+      "names": [
+        "Cancel",
+        "Close",
+        "new-project-item-title",
+        "Cancel",
+        "Close",
+        "new-project-item-title",
+        "Cancel",
+        "Close",
+        "new-project-item-title",
+        "Cancel"
+      ]
+    },
+    "walk-signin": {
+      "escaped": 7,
+      "names": [
+        "Walkthru home",
+        "email",
+        "password",
+        "Sign in",
+        "Sign in with your company's sign-in",
+        "Create an account",
+        "Forgot password?",
+        "Privacy Policy",
+        "Terms of Service",
+        "Pricing"
+      ]
+    },
+    "walk-share": {
+      "escaped": 0,
+      "names": [
+        "Download PowerPoint (.pptx)",
+        "Save PowerPoint to OneDrive / SharePoint",
+        "Download Excel (.xlsx)",
+        "Download node list",
+        "Save Excel to OneDrive / SharePoint",
+        "Make a live Excel node list",
+        "Choose a location for live Excel",
+        "Send to Plot"
+      ]
+    },
+    "walk-rename": {
+      "escaped": 6,
+      "names": [
+        "Cancel",
+        "Save",
+        "Home tab",
+        "P63ZIG307e walk",
+        "Close P63ZIG307e walk",
+        "Documents",
+        "Projects",
+        "Templates"
+      ]
+    },
+    "plot-create": {
+      "escaped": 5,
+      "names": [
+        "project-name",
+        "create",
+        "Cancel",
+        "Plot Shop drawings for a job. One .plt in the job folder",
+        "Plot Shop drawings for a job. One .plt in the job folder",
+        "New Project",
+        "Open…",
+        "P12Pass12Job · P12Pass12Plot.plt",
+        "job-folder",
+        "project-name"
+      ]
+    }
+  },
+  "keyboard": {
+    "surveySignin": true,
+    "survey-hub-tabs": [
+      "BODY:Home Survey Documents All files 1 Shared by me 0 Shared ",
+      "BODY:Home Survey Documents All files 1 Shared by me 0 Shared ",
+      "button:Home",
+      "BUTTON:Documents",
+      "BUTTON:All files 1",
+      "BUTTON:Shared by me 0",
+      "BUTTON:Shared with me 0",
+      "BUTTON:Labels",
+      "BUTTON:Projects",
+      "BUTTON:Templates",
+      "BUTTON:Archive",
+      "BUTTON:Open account menu",
+      "BUTTON:Select",
+      "INPUT:",
+      "BUTTON:Export list",
+      "BUTTON:New / Import",
+      "BUTTON:Needs review",
+      "BUTTON:In progress",
+      "BUTTON:Reviewed",
+      "BUTTON:Revise and resubmit",
+      "BUTTON:Approved",
+      "BUTTON:Mine",
+      "BUTTON:Has marks",
+      "BUTTON:No marks",
+      "BUTTON:No discipline 1",
+      "BUTTON:Open items",
+      "BUTTON:No open items",
+      "button:File",
+      "button:Sheet",
+      "button:Status",
+      "button:Project",
+      "button:Last opened"
+    ],
+    "hubReachedProjects": true,
+    "hubReachedSheet": false,
+    "hubReachedOpenFile": false,
+    "surveySearch": false,
+    "rowEnter": {
+      "rowFocus": {
+        "tag": "DIV",
+        "role": "button",
+        "name": "P63ZIG307e sheet.pdf P63ZIG307e job — 11:11 AM Dec 13, 2",
+        "type": null,
+        "inDialog": false,
+        "outlineVisible": true,
+        "outline": "2px solid"
+      },
+      "preview": false,
+      "viewer": false,
+      "body": "Home Survey Documents All files 1 Shared by me 0 Shared with me 0 Labels No labels yet Projects Templates Archive PO P63 Owner Synced · Pro Documents 1 file Ctrl K Export list New / Import Needs review In progress Reviewed Revise and resubm"
+    },
+    "openFileBtn": {
+      "openFocus": {
+        "tag": "BUTTON",
+        "role": null,
+        "name": "Open file",
+        "type": null,
+        "inDialog": false,
+        "outlineVisible": true,
+        "outline": "2px solid"
+      },
+      "opened": true
+    },
+    "surveyFileOpened": true,
+    "surveyMarkup": {
+      "tool": {
+        "tag": "BUTTON",
+        "role": null,
+        "name": "Pin a tool",
+        "type": "button",
+        "inDialog": false,
+        "outlineVisible": true,
+        "outline": "2px solid"
+      }
+    },
+    "surveyExport": {
+      "exportDlg": false,
+      "menu": true,
+      "body": "Home P63ZIG307e sheet.pdf PO PO 3 pt 100% Survey Documents All files 1 Shared by me 0 Shared with me 0 Labels No labels yet Projects Templates Archive PO P63 Owner Synced · Pro Documents 1 file Ctrl K",
+      "focus": {
+        "tag": "BUTTON",
+        "role": "menuitem",
+        "name": "Export PDF…",
+        "type": "button",
+        "inDialog": false,
+        "outlineVisible": true,
+        "outline": "2px solid"
+      }
+    },
+    "projectsViaFocusEnter": {
+      "projFocus": {
+        "tag": "BUTTON",
+        "role": null,
+        "name": "Projects",
+        "type": null,
+        "inDialog": false,
+        "outlineVisible": false,
+        "outline": "3px none"
+      },
+      "body": "Home Survey Documents Projects Templates Archive PO P63 Owner Synced · Pro Projects 1 project Ctrl K New project P63ZIG307e job P 1 New / Import Send to Plot Send to Walkthru Manage team Files Issues"
+    },
+    "projectOpenedKeyboard": true,
+    "newIssue": {
+      "opener": {
+        "tag": "BUTTON",
+        "role": null,
+        "name": "New issue",
+        "type": "button",
+        "inDialog": false,
+        "outlineVisible": true,
+        "outline": "2px solid"
+      },
+      "sql": "2|P63ZIG307e issue,P63ZIG307e kb-issue",
+      "body": "Home Survey Documents Projects Templates Archive PO P63 Owner Synced · Pro Projects 1 project Ctrl K New project P63ZIG307e job P 1 New / Import Send to Plot Send to Walkthru Manage team Files Issues Tasks Activity Phot"
+    },
+    "issueEdit": "Home Survey Documents Projects Templates Archive PO P63 Owner Synced · Pro Projects 1 project Ctrl K New project P63ZIG307e job P 1 New / Import Send to Plot Send to Walkthru Mana",
+    "walkSignin": true,
+    "walk-hub-tabs": [
+      "BODY:",
+      "BODY:",
+      "BODY:",
+      "BODY:",
+      "BODY:",
+      "BODY:",
+      "BODY:",
+      "BODY:",
+      "BODY:",
+      "BODY:",
+      "BODY:",
+      "BODY:",
+      "BODY:",
+      "BODY:",
+      "BODY:",
+      "BODY:",
+      "BODY:",
+      "BODY:",
+      "BODY:",
+      "BODY:"
+    ],
+    "walkHubHasWalk": false,
+    "walkOpenViaUrl": true,
+    "walkOpen": {
+      "onWalk": true,
+      "body": "Home P63ZIG307e walk E Up to date P63ZIG307e walk Start C 4 402% 1 / 1"
+    },
+    "walkNode": {
+      "tag": "BUTTON",
+      "role": null,
+      "name": "Node tool",
+      "type": "button",
+      "inDialog": false,
+      "outlineVisible": true,
+      "outline": "2px solid"
+    },
+    "walkShare": {
+      "body": "Home P63ZIG307e walk E Up to date P63ZIG307e walk Share walkthrough Download PowerPoint (.pptx) Save PowerPoint to OneDrive / SharePoint Download Excel (.xlsx) Download node list Save Excel to OneDrive / SharePoint Make ",
+      "menu": true,
+      "dlg": false
+    },
+    "plotLanding": "Plot Shop drawings for a job. One .plt in the job folder. New Project Open… RECENT P12Pass12Job · P12Pass12Plot.plt",
+    "plotHasP12": true,
+    "plot-home-tabs": [
+      "BODY:Plot Shop drawings for a job. One .plt in the job folder",
+      "DIV:Plot Shop drawings for a job. One .plt in the job folder",
+      "BUTTON:New Project",
+      "BUTTON:Open…",
+      "BUTTON:P12Pass12Job · P12Pass12Plot.plt",
+      "BODY:Plot Shop drawings for a job. One .plt in the job folder",
+      "DIV:Plot Shop drawings for a job. One .plt in the job folder",
+      "BUTTON:New Project",
+      "BUTTON:Open…",
+      "BUTTON:P12Pass12Job · P12Pass12Plot.plt",
+      "BODY:Plot Shop drawings for a job. One .plt in the job folder",
+      "DIV:Plot Shop drawings for a job. One .plt in the job folder"
+    ]
+  },
+  "labels": {
+    "survey-signin": {
+      "count": 0,
+      "rows": []
+    },
+    "survey-hub": {
+      "count": 3,
+      "rows": [
+        {
+          "tag": "BUTTON",
+          "role": null,
+          "testid": "",
+          "cls": "mobile-header-select-button section-icon-btn hub-loading-metric-cell h"
+        },
+        {
+          "tag": "BUTTON",
+          "role": null,
+          "testid": "",
+          "cls": "btn documents-desktop-new"
+        },
+        {
+          "tag": "BUTTON",
+          "role": null,
+          "testid": "",
+          "cls": "btn primary hub-loading-primary-action documents-desktop-upload"
+        }
+      ]
+    },
+    "survey-viewer": {
+      "count": 0,
+      "rows": []
+    },
+    "survey-project": {
+      "count": 0,
+      "rows": []
+    },
+    "walk-signin": {
+      "count": 0,
+      "rows": []
+    },
+    "walk-hub": {
+      "count": 0,
+      "rows": []
+    },
+    "walk-viewer": {
+      "count": 0,
+      "rows": []
+    },
+    "plot-home": {
+      "count": 0,
+      "rows": []
+    }
+  },
+  "live": {
+    "after-new-issue": [
+      {
+        "live": "polite",
+        "role": "status",
+        "t": "Loading documents…"
+      },
+      {
+        "live": "polite",
+        "role": "status",
+        "t": "Loading projects…"
+      }
+    ],
+    "survey-project-end": [
+      {
+        "live": "polite",
+        "role": "status",
+        "t": "Loading documents…"
+      },
+      {
+        "live": "polite",
+        "role": "status",
+        "t": "Loading projects…"
+      }
+    ]
+  },
+  "snap": {
+    "survey-signin-dialog": "- dialog \"Welcome back\":\n  - button \"Close\":\n    - img\n  - heading \"Welcome back\" [level=2]\n  - paragraph: Sign in to your Kal Voe account\n  - text: Email\n  - textbox \"Email\":\n    - /placeholder: you@example.com\n  - text: Password\n  - textbox \"Password\"\n  - button \"Forgot password?\"\n  - button \"Sign in\"\n  - text: or\n  - button \"Continue with Google\":\n    - img\n    - text: Continue with Google\n  - paragraph:\n    - text: By continuing with Google you agree to the\n    - link \"Terms of Service\":\n      - /url: /terms.html\n    - text: and\n    - link \"Privacy Policy\":\n      - /url: /privacy.html\n    - text: .\n  - button \"Sign in with company SSO\"\n  - paragraph:\n    - text: Don't have an account?\n    - button \"Create an account\"\n  - button \"Continue without an account\"",
+    "survey-hub-rail": "",
+    "survey-viewer-chrome": "- button \"Home\":\n  - img\n  - text: Home\n- button \"P63ZIG307e sheet.pdf\":\n  - text: P63ZIG307e sheet.pdf\n  - button \"Close P63ZIG307e sheet.pdf\":\n    - img\n- status\n- button \"Pinned tools\" [pressed]\n- button \"Share or export\":\n  - img\n- button \"Open account menu\": PO\n- button \"Undo\" [disabled]:\n  - img\n- button \"Redo\" [disabled]:\n  - img\n- button \"Pan\" [pressed]\n- button \"Rectangle Select\"\n- button \"Draw\":\n  - img\n- button \"Shapes\"\n- button \"Text\":\n  - img\n- button \"Measure\":\n  - img\n- button \"Insert\":\n  - img\n- toolbar \"Document panels\":\n  - button \"Pages\":\n    - img\n  - button \"Search text\":\n    - img\n  - button \"Bookmarks\":\n    - img\n  - button \"Spaces\":\n    - img\n- button \"Keyboard shortcuts\":\n  - img\n- button \"History\":\n  - img\n- button \"Just you on this document\"\n- button \"Syncing. Survey is loading and backing up this document’s cloud changes. Keep this document open while backup finishes.\"\n- complementary:\n  - text: Survey\n  - navigation:\n    - button \"Documents\":\n      - img\n      - text: Documents\n    - button \"All files 1\"\n    - button \"Shared by me 0\"\n    - button \"Shared with me 0\"\n    - button \"Labels\" [expanded]:\n      - img\n      - text: Labels\n    - text: No labels yet\n    - button \"Projects\":\n      - img\n      - text: Projects\n    - button \"Templates\":\n      - img\n      - text: Templates\n  - navigation:\n    - button \"Archive\":\n      - img\n      - text: Archive\n  - button \"Open account menu\": PO P63 Owner Synced · Pro\n- main:\n  - heading \"Documents\" [level=1]\n  - text: 1 file\n  - button \"Select\":\n    - img\n  - img\n  - textbox \"Search documents and labels...\"\n  - text: Ctrl K\n  - button \"Export list\":\n    - img\n    - text: Export list\n  - button \"New / Import\":\n    - img\n    - text: New / Import\n  - group \"Filter by review\":\n    - button \"Needs review\"\n    - button \"In progress\"\n    - button \"Reviewed\"\n    - button \"Revise and resubmit\"\n    - button \"Approved\"\n    - button \"Mine\"\n    - button \"Has marks\"\n    - button \"No marks\"\n  - group \"Filter by discipline and open items\":\n    - button \"No discipline 1\"\n    - button \"Open items\"\n    - button \"No open items\"\n  - button \"File\"\n  - button \"Sheet\"\n  - button \"Status\"\n  - button \"Project\"\n  - button \"Last opened\"\n  - button \"Last edited ↓\"\n  - text: Labels\n  - button \"List view\":\n    - img\n  - button \"P63ZIG307e sheet.pdf P63ZIG307e job Just now 11:11 AM Dec 13, 2026 Add label More\":\n    - text: P63ZIG307e sheet.pdf P63ZIG307e job Just now 11:11 AM Dec 13, 2026\n    - button \"Add label\":\n      ",
+    "survey-project-tabs": "- tablist \"Project lists\":\n  - tab \"Files\" [selected]\n  - tab \"Issues\"\n  - tab \"Tasks\"\n  - tab \"Activity\"\n  - tab \"Photos\"",
+    "survey-new-issue-dialog": "- dialog \"New issue\":\n  - text: New issue\n  - button \"Close\":\n    - img\n  - text: Title\n  - textbox \"Title\":\n    - /placeholder: Short issue summary\n  - button \"Cancel\"\n  - button \"Create issue\" [disabled]",
+    "walk-hub": "",
+    "walk-viewer-chrome": "- button \"Home tab\": Home\n- button \"P63ZIG307e walk\"\n- button \"Close P63ZIG307e walk\"\n- status\n- button \"User menu\": E\n- button \"Up to date. Everything is backed up to the cloud.\"\n- text: Up to date\n- button \"Undo\" [disabled]\n- button \"Redo\" [disabled]\n- button \"Pan tool\"\n- button \"Select tool\" [pressed]\n- button \"Node tool\"\n- button \"Draw tools\"\n- button \"Shape tools\"\n- button \"Text tools\"\n- button \"Measure tools\"\n- button \"Insert tools\"\n- group \"Selection mode\":\n  - button \"Rectangle Select\" [pressed]\n  - button \"Lasso Select\"\n  - button \"Text Select\"\n- text: P63ZIG307e walk\n- button \"Pinned tools\" [pressed]\n- button \"Share or export\"\n- button \"Start\"\n- complementary:\n  - button \"Pages\"\n  - button \"Search\"\n  - button \"Bookmarks\"\n  - button \"Annotations\"\n  - button \"Comments\"\n  - button \"Layers\"\n- img \"first-page.png\"\n- button \"Node P63ZIG307e pin\"\n- img\n- button \"Open tool set settings\"\n- 'button \"Use pinned Pen, 3 points, 100% opacity, color #ff0000\"': \"4\"\n- button \"Pin the tool in use\"\n- button \"Move pinned tools\"\n- complementary:\n  - button \"Notes\"\n  - button \"Media\"\n  - button \"Audio\"\n  - button \"Summary\"\n  - button \"Zoom in\"\n  - text: 402%\n  - button \"Zoom out\"\n  - button \"Previous page\" [disabled]\n  - button \"Edit page number\": \"1\"\n  - text: / 1\n  - button \"Next page\" [disabled]\n  - button \"View\"",
+    "plot-home": "- paragraph: Plot\n- paragraph: Shop drawings for a job. One .plt in the job folder.\n- button \"New Project\"\n- button \"Open…\"\n- heading \"Recent\" [level=3]\n- list:\n  - listitem:\n    - button \"P12Pass12Job · P12Pass12Plot.plt\""
+  },
+  "contrast": {
+    "survey-signin": [],
+    "survey-hub": [],
+    "survey-viewer": [],
+    "survey-project": [],
+    "survey-new-issue": [],
+    "walk-signin": [],
+    "walk-hub": [],
+    "walk-viewer": [],
+    "plot-home": [],
+    "plot-create": []
+  },
+  "escape": {
+    "newIssue": {
+      "stillOpen": false,
+      "focus": {
+        "tag": "BUTTON",
+        "role": null,
+        "name": "New issue",
+        "type": "button",
+        "inDialog": false,
+        "outlineVisible": true,
+        "outline": "2px solid"
+      }
+    },
+    "walkRename": {
+      "body": "Home P63ZIG307e walk Walkthru Documents 1 Projects Templates 0 Archive EO e2e-p63-owner Synced · Pro Documents 1 document Search documents Select New / Impo"
+    },
+    "walkRenameAfter": {
+      "still": true,
+      "focus": {
+        "tag": "BUTTON",
+        "role": null,
+        "name": "Templates",
+        "type": "button",
+        "inDialog": false,
+        "outlineVisible": true,
+        "outline": "2px solid"
+      }
+    },
+    "plotCreate": {
+      "still": false,
+      "focus": {
+        "tag": "BODY",
+        "role": null,
+        "name": "Plot Shop drawings for a job. One .plt in the job folder",
+        "type": null,
+        "inDialog": false,
+        "outlineVisible": false,
+        "outline": "3px none"
+      }
+    }
+  },
+  "meta": {
+    "surveySignin": {
+      "lang": null,
+      "viewport": "width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover"
+    },
+    "surveyHub": {
+      "lang": null,
+      "viewport": "width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover"
+    },
+    "walkSignin": {
+      "lang": "en",
+      "viewport": "width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover"
+    },
+    "plot": {
+      "lang": "en",
+      "viewport": "width=device-width, initial-scale=1"
+    }
+  },
+  "sql": {
+    "eddieP13": "editor",
+    "sample": "E2E Sample Project",
+    "olive": "e2e-owner@example.com",
+    "issuesAfter": "2|P63ZIG307e issue,P63ZIG307e kb-issue",
+    "pins": "1"
+  }
+}

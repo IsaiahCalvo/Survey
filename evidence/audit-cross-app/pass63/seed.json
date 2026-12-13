@@ -1,0 +1,17 @@
+{
+  "token": "P63ZIG307e",
+  "ownerId": "c63f0000-0000-4000-8000-000000000001",
+  "ownerEmail": "e2e-p63-owner@example.test",
+  "projectId": "5e2e175d-ac35-4998-abf1-b7613a906879",
+  "docId": "b5450c3d-9a0b-4654-a523-0701943d4bee",
+  "issueId": "c562c70b-f766-4477-b5c4-b577a46af931",
+  "walkId": "3cf4f8c0-d3da-43c1-9291-274cb067eb33",
+  "floorId": "e64d036e-49e3-44d6-b0a9-5fba42e9da48",
+  "pinId": "a3790b88-f8fc-4951-8aa5-6f8f377c2a96",
+  "rastId": "4ac9a075-27a1-4787-8a2c-5acaea2fa30b",
+  "olive": "e2e-owner@example.com|c7ef1966-0176-4c09-bb8d-6ee05cd581ed",
+  "eddie": "e2e-editor@example.com",
+  "vera": "e2e-viewer@example.com",
+  "sample": "e2e00000-0000-4000-8000-000000000001|E2E Sample Project",
+  "p13eddie": "editor"
+}

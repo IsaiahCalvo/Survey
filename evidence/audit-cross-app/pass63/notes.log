@@ -1,0 +1,45 @@
+[2026-12-13T11:11:58.155Z] shas {"survey":"ea0896ff0","walkthu":"e3d5943","plot":"2671aee1f"}
+[2026-12-13T11:12:01.163Z] axe survey-signin {"n":2,"impact":{"serious":1,"moderate":1},"ids":["html-has-lang","meta-viewport"]}
+[2026-12-13T11:12:01.165Z] unlabeled survey-signin n=0
+[2026-12-13T11:12:01.177Z] snap survey-signin-dialog - dialog "Welcome back": /   - button "Close": /     - img /   - heading "Welcome back" [level=2] /   - paragraph: Sign in to your Kal Voe account /   - text: Email /   - textbox "Email": /     
+[2026-12-13T11:12:01.234Z] trap survey-signin escaped=0 names=password > Forgot password? > Sign in > Continue with Google > Terms of Service > Privacy Policy > Sign in with company SSO > Create an account > Continue without an account > Close > username > password
+[2026-12-13T11:12:01.765Z] survey-keyboard-signin=531ms
+[2026-12-13T11:12:01.765Z] survey keyboard signin=true
+[2026-12-13T11:12:02.177Z] axe survey-hub {"n":3,"impact":{"serious":2,"moderate":1},"ids":["html-has-lang","label-content-name-mismatch","meta-viewport"]}
+[2026-12-13T11:12:02.204Z] unlabeled survey-hub n=3
+[2026-12-13T11:12:02.545Z] snap survey-hub-rail 
+[2026-12-13T11:12:03.275Z] tabMap survey-hub-tabs BODY:Home Survey Documents All files 1 Shared by me 0 Shared  | BODY:Home Survey Documents All files 1 Shared by me 0 Shared  | button:Home | BUTTON:Documents | BUTTON:All files 1 | BUTTON:Shared by me 0 | BUTTON:Shared with me 0 | BUTTON:Labels | BUTTON:Projects | BUTTON:Templates | BUTTON:Archive | BUTTON:Open account menu | BUTTON:Select | INPUT: | BUTTON:Export list | BUTTON:New / Import | BUTTON:Needs review | BUTTON:In progress | BUTTON:Reviewed | BUTTON:Revise and resubmit | BUTTON:Approved | BUTTON:Mine | BUTTON:Has marks | BUTTON:No marks | BUTTON:No discipline 1 | BUTTON:Open items | BUTTON:No open items | button:File | button:Sheet | button:Status | button:Project | button:Last opened
+[2026-12-13T11:12:03.276Z] survey-hub-tabmap=337ms
+[2026-12-13T11:12:08.152Z] survey-keyboard-open-file=4007ms
+[2026-12-13T11:12:08.327Z] axe survey-viewer {"n":5,"impact":{"serious":4,"moderate":1},"ids":["html-has-lang","label-content-name-mismatch","meta-viewport","nested-interactive","scrollable-region-focusable"]}
+[2026-12-13T11:12:08.332Z] unlabeled survey-viewer n=0
+[2026-12-13T11:12:08.356Z] snap survey-viewer-chrome - button "Home": /   - img /   - text: Home / - button "P63ZIG307e sheet.pdf": /   - text: P63ZIG307e sheet.pdf /   - button "Close P63ZIG307e sheet.pdf": /     - img / - status / - button "Pinned
+[2026-12-13T11:12:17.243Z] axe survey-project {"n":4,"impact":{"serious":3,"moderate":1},"ids":["html-has-lang","label-content-name-mismatch","meta-viewport","nested-interactive"]}
+[2026-12-13T11:12:17.245Z] unlabeled survey-project n=0
+[2026-12-13T11:12:17.252Z] snap survey-project-tabs - tablist "Project lists": /   - tab "Files" [selected] /   - tab "Issues" /   - tab "Tasks" /   - tab "Activity" /   - tab "Photos"
+[2026-12-13T11:12:18.492Z] trap survey-new-issue escaped=0 names=Cancel > Close > new-project-item-title > Cancel > Close > new-project-item-title > Cancel > Close > new-project-item-title > Cancel
+[2026-12-13T11:12:18.710Z] axe survey-new-issue {"n":6,"impact":{"critical":2,"serious":3,"moderate":1},"ids":["aria-required-children","aria-required-parent","html-has-lang","label-content-name-mismatch","meta-viewport","nested-interactive"]}
+[2026-12-13T11:12:18.717Z] snap survey-new-issue-dialog - dialog "New issue": /   - text: New issue /   - button "Close": /     - img /   - text: Title /   - textbox "Title": /     - /placeholder: Short issue summary /   - button "Cancel" /   - button 
+[2026-12-13T11:12:20.085Z] live after-new-issue [{"live":"polite","role":"status","t":"Loading documents…"},{"live":"polite","role":"status","t":"Loading projects…"}]
+[2026-12-13T11:12:24.031Z] live survey-project-end [{"live":"polite","role":"status","t":"Loading documents…"},{"live":"polite","role":"status","t":"Loading projects…"}]
+[2026-12-13T11:12:25.588Z] axe walk-signin {"n":1,"impact":{"moderate":1},"ids":["meta-viewport"]}
+[2026-12-13T11:12:25.590Z] unlabeled walk-signin n=0
+[2026-12-13T11:12:25.616Z] trap walk-signin escaped=7 names=Walkthru home > email > password > Sign in > Sign in with your company's sign-in > Create an account > Forgot password? > Privacy Policy > Terms of Service > Pricing
+[2026-12-13T11:12:25.770Z] walk-keyboard-signin=154ms
+[2026-12-13T11:12:25.928Z] axe walk-hub {"n":1,"impact":{"moderate":1},"ids":["meta-viewport"]}
+[2026-12-13T11:12:25.929Z] unlabeled walk-hub n=0
+[2026-12-13T11:12:25.956Z] snap walk-hub 
+[2026-12-13T11:12:26.306Z] tabMap walk-hub-tabs BODY: | BODY: | BODY: | BODY: | BODY: | BODY: | BODY: | BODY: | BODY: | BODY: | BODY: | BODY: | BODY: | BODY: | BODY: | BODY: | BODY: | BODY: | BODY: | BODY:
+[2026-12-13T11:12:30.513Z] walk-open=4206ms
+[2026-12-13T11:12:30.926Z] axe walk-viewer {"n":2,"impact":{"serious":1,"moderate":1},"ids":["label-content-name-mismatch","meta-viewport"]}
+[2026-12-13T11:12:30.928Z] unlabeled walk-viewer n=0
+[2026-12-13T11:12:30.938Z] snap walk-viewer-chrome - button "Home tab": Home / - button "P63ZIG307e walk" / - button "Close P63ZIG307e walk" / - status / - button "User menu": E / - button "Up to date. Everything is backed up to the cloud." / 
+[2026-12-13T11:12:32.953Z] trap walk-share escaped=0 names=Download PowerPoint (.pptx) > Save PowerPoint to OneDrive / SharePoint > Download Excel (.xlsx) > Download node list > Save Excel to OneDrive / SharePoint > Make a live Excel node list > Choose a location for live Excel > Send to Plot
+[2026-12-13T11:12:35.629Z] trap walk-rename escaped=6 names=Cancel > Save > Home tab > P63ZIG307e walk > Close P63ZIG307e walk > Documents > Projects > Templates
+[2026-12-13T11:12:37.821Z] axe plot-home {"n":0,"impact":{},"ids":[]}
+[2026-12-13T11:12:37.821Z] unlabeled plot-home n=0
+[2026-12-13T11:12:37.837Z] snap plot-home - paragraph: Plot / - paragraph: Shop drawings for a job. One .plt in the job folder. / - button "New Project" / - button "Open…" / - heading "Recent" [level=3] / - list: /   - listitem: /     -
+[2026-12-13T11:12:37.868Z] tabMap plot-home-tabs BODY:Plot Shop drawings for a job. One .plt in the job folder | DIV:Plot Shop drawings for a job. One .plt in the job folder | BUTTON:New Project | BUTTON:Open… | BUTTON:P12Pass12Job · P12Pass12Plot.plt | BODY:Plot Shop drawings for a job. One .plt in the job folder | DIV:Plot Shop drawings for a job. One .plt in the job folder | BUTTON:New Project | BUTTON:Open… | BUTTON:P12Pass12Job · P12Pass12Plot.plt | BODY:Plot Shop drawings for a job. One .plt in the job folder | DIV:Plot Shop drawings for a job. One .plt in the job folder
+[2026-12-13T11:12:38.455Z] trap plot-create escaped=5 names=project-name > create > Cancel > Plot Shop drawings for a job. One .plt in the job folder > Plot Shop drawings for a job. One .plt in the job folder > New Project > Open… > P12Pass12Job · P12Pass12Plot.plt > job-folder > project-name
+[2026-12-13T11:12:38.544Z] axe plot-create {"n":0,"impact":{},"ids":[]}
+[2026-12-13T11:12:40.253Z] done
