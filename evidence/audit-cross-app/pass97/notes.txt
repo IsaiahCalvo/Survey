@@ -1,0 +1,47 @@
+[2026-12-13T19:13:59.428Z] p97 wipe+seed
+[2026-12-13T19:13:59.771Z] ----------------+-------------------+--------+--------------------+----- |               0 |                 0 | editor | E2E Sample Project |  | (1 row)
+[2026-12-13T19:14:00.152Z] seed DO |  users | projects | items | walks  | -------+----------+-------+------- |      1 |        1 |     1 |     1 | (1 row)
+[2026-12-13T19:14:00.937Z] grant 3600
+[2026-12-13T19:14:01.609Z] api-survey-fields=672ms
+[2026-12-13T19:14:02.341Z] sql err ERROR:  new row for relation "jobs" violates check constraint "jobs_name_check"
+[2026-12-13T19:14:02.390Z] sql err ERROR:  new row for relation "jobs" violates check constraint "jobs_name_check"
+[2026-12-13T19:14:02.451Z] sql err ERROR:  new row for relation "jobs" violates check constraint "jobs_sheets_check"
+[2026-12-13T19:14:02.700Z] api-walk-plot-sql=820ms
+[2026-12-13T19:16:39.944Z] FAIL survey-create-project locator.fill: Timeout 30000ms exceeded.
+Call log:
+  - waiting for getByRole('dialog', { name: 'Create project' }).getByLabel('Project name')
+
+    at /tmp/p97.mjs:273:16
+    at async section (/tmp/p97.mjs:62:9)
+    at async main (/tmp/p97.mjs:235:3)
+[2026-12-13T19:17:20.938Z] survey-issue-comment-due=40111ms
+[2026-12-13T19:17:27.675Z] walkthu-forms=5879ms
+[2026-12-13T19:17:32.502Z] plot-create-name=3925ms
+[2026-12-13T19:17:33.379Z] wipe throwaways
+[2026-12-13T19:17:33.744Z] wipe SET | DELETE 2 | DELETE 1 | DELETE 11 | DELETE 2 | DELETE 1 | DELETE 0 | DELETE 0 | DELETE 0 | DELETE 0 | DELETE 0 | DELETE 2 | DELETE 4 | DELETE 4 | UPDATE 0 | DELETE 0 | DELETE 0 | DELETE 0 | DELETE 0 | DELETE 1 | DELETE 1 | DELETE 4 | DELETE 1 | DELETE 1 | DELETE 4 | DELETE 4 | DELETE 1 | DELETE 1 | SET |  leftover_users | leftover_projects | eddie  |       sample       | p19  | ----------------+-------------------+--------+--------------------+----- |               0 |                 0 | ed
+[2026-12-13T19:19:28.096Z] p97b reseeds
+[2026-12-13T19:20:34.242Z] FAIL issue-title-201-submit locator.click: Timeout 30000ms exceeded.
+Call log:
+  - waiting for getByTestId('item-new')
+
+    at /tmp/p97b.mjs:119:40
+    at async section (/tmp/p97b.mjs:45:9)
+    at async main (/tmp/p97b.mjs:108:3)
+[2026-12-13T19:19:28.096Z] p97b reseeds
+[2026-12-13T19:20:34.242Z] FAIL issue-title-201-submit locator.click: Timeout 30000ms exceeded.
+Call log:
+  - waiting for getByTestId('item-new')
+
+    at /tmp/p97b.mjs:119:40
+    at async section (/tmp/p97b.mjs:45:9)
+    at async main (/tmp/p97b.mjs:108:3)
+[2026-12-13T19:20:47.347Z] walk-projects-settings=12104ms
+[2026-12-13T19:19:28.096Z] p97b reseeds
+[2026-12-13T19:20:34.242Z] FAIL issue-title-201-submit locator.click: Timeout 30000ms exceeded.
+Call log:
+  - waiting for getByTestId('item-new')
+
+    at /tmp/p97b.mjs:119:40
+    at async section (/tmp/p97b.mjs:45:9)
+    at async main (/tmp/p97b.mjs:108:3)
+[2026-12-13T19:20:47.347Z] walk-projects-settings=12104ms

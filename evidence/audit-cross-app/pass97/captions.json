@@ -1,0 +1,21 @@
+{
+  "10-survey-create-empty": "Survey Create project with empty name: Create stays disabled, no field error",
+  "11-survey-create-spaces": "Survey Create project with whitespace-only name: Create stays disabled",
+  "12-survey-create-paste-256": "After Create project, a native 256-character set did not update React state; the dialog closed and saved trimmed name P97 padded",
+  "20-survey-new-issue-empty": "Survey New issue with empty title: Create issue stays disabled",
+  "21-survey-new-issue-spaces": "Survey New issue with whitespace-only title: Create stays disabled",
+  "22-survey-due-far-future": "Survey issue due date filled with 9999-12-31",
+  "23-survey-comment-spaces": "Survey issue detail with Discussion comment box (whitespace Send-disabled check; native 4001 Ks may show in the box)",
+  "24-survey-settings-desc": "Survey project settings description field (maxLength 1000)",
+  "30-walk-home": "Walkthru home after sign-in; Create project name field not found",
+  "40-plot-landing": "Plot landing with P12Pass12Job listed and P97 throwaway job; P12 not opened",
+  "41-plot-create-empty": "Plot Create Project with empty name shows field-error next to Project name",
+  "42-plot-create-spaces": "Plot Create Project with whitespace-only name shows field-error",
+  "43-plot-create-81": "Plot Create Project with 81-character name (client max 80) shows field-error",
+  "44-plot-create-paste-200": "Plot Create Project after native-set 200-character name (DB allows 200, client max 80)",
+  "34-walk-create-empty": "Walkthru Projects Create project with empty name",
+  "35-walk-create-spaces": "Walkthru Projects Create project with whitespace-only name",
+  "36-walk-paste-201": "Walkthru Project name after native-set 201 characters (UI maxLength 200)",
+  "37-walk-settings-display": "Walkthru Settings General: Display name has no maxlength (email redacted)",
+  "38-walk-rename-spaces": "Walkthru Rename document with whitespace-only name"
+}
