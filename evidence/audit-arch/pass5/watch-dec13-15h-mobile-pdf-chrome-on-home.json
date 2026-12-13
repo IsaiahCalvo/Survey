@@ -1,0 +1,77 @@
+{
+  "tick": "2026-12-13T15:00:00Z",
+  "compared_to": "2026-12-13T12:00:00Z",
+  "git": {
+    "origin_main": "ea0896ff096c1e76b3b30f192ff57b9624fe4576",
+    "origin_nightly": "78abac1e9a55e12f898497e120800b8238ba1e0f",
+    "main_ahead_of_nightly": 45,
+    "crash_files_changed": false,
+    "clone_line": 13095,
+    "paintEnabled_line": 41663
+  },
+  "live": {
+    "kalvoe_index": "index-Ctx0EMnD.js",
+    "kalvoe_main_js": "main-B-ap48sS.js",
+    "kalvoe_main_js_bytes": 1141797,
+    "kalvoe_main_css": "main-DrnNz-Yt.css",
+    "kalvoe_main_css_bytes": 395459,
+    "kalvoe_pdfviewer": "PDFViewer-CPR_E0Ni.js",
+    "kalvoe_pdfviewer_bytes": 2221987,
+    "surveytool_index": "index-8PlHgQz4.js",
+    "surveytool_main_js": "main-DB4dNqnK.js",
+    "surveytool_main_js_bytes": 1142925,
+    "surveytool_html_hit_age_s": 54027,
+    "surveytool_html_last_modified": "Sun, 13 Dec 2026 00:00:29 GMT",
+    "vercel_nightly_index": "index-BVidKkL7.js",
+    "vercel_nightly_main_js": "main-EOga5e3O.js",
+    "vercel_nightly_main_js_bytes": 1142950,
+    "vercel_nightly_hit_age_s": 43232,
+    "vercel_nightly_html_last_modified": "Sun, 13 Dec 2026 03:00:25 GMT",
+    "kalvoe_nightly_index": "index-SsmCpM5Y.js",
+    "vercel_production_id": "dpl_7JYBP7WeUrwb8VCFUkq3EZGNsM3X",
+    "vercel_production_githubCommitRef": "HEAD",
+    "vercel_production_githubCommitSha": "1ef4a4c4e86b1eb380a9b39d65f2de6e577b62a2",
+    "html_max_age": 0,
+    "mapDeps_count": 195
+  },
+  "probe": {
+    "name": "mobile-pdf-viewer-chrome-static-on-home",
+    "appshell_import": "src/AppShell.jsx:91-94 from './mobile/MobilePdfViewerChrome'",
+    "mount_gated": "isMobileViewer at :4358 :6392 :6957 (parse still happens on desktop Home)",
+    "MobilePdfViewerChrome": {
+      "path": "src/mobile/MobilePdfViewerChrome.jsx",
+      "lines": 4016,
+      "bytes": 203196,
+      "css_import_line": 67
+    },
+    "mobilePdfViewer_css": {
+      "path": "src/mobile/mobilePdfViewer.css",
+      "lines": 4924,
+      "bytes": 190115
+    },
+    "live_main_css": {
+      "file": "main-DrnNz-Yt.css",
+      "bytes": 395459,
+      "mobile_pdf_token_count": 508,
+      "mobile_ish_rule_bytes": 62790
+    },
+    "compactColorPicker": {
+      "appshell_lazy_line": 383,
+      "defeated_by": [
+        "MobilePdfViewerChrome.jsx:13 static import",
+        "TemplatesEditor.jsx static import (SurveyHub)"
+      ],
+      "source_bytes": 81168,
+      "live_chunk": "CompactColorPicker-CwjgrNI4.js",
+      "live_bytes": 25795,
+      "in_home_mapDeps": true
+    },
+    "pdfsidebar_css_not_hoisted": {
+      "panel_css_source_bytes": 29386,
+      "sidebar_ish_rule_bytes_in_main": 2201,
+      "note": "AppShell:77-79 comment names both rails; only Survey CSS is in surveyRailStyles.js"
+    }
+  },
+  "no_624_climb": true,
+  "no_product_pr": true
+}
