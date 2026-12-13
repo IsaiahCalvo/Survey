@@ -1,0 +1,61 @@
+[2026-12-13T08:14:21.040Z] seed p=acb05c7f-2a3c-471d-b46b-dccb68e61506 w=cf361cb1-a773-4222-9d96-b351052261c4 issue=eee361c9-0e1c-4dc8-b2ba-756d22e663c1 arch=ba37fac2-22f1-465a-a06e-d427f27189a8 delUndo=8f3f5764-fd69-4b44-846f-228a9c01545e delGone=59ffd5cc-2fcb-4d0c-9256-82f8b87a6c66 pin=2065932a-5e81-440f-bea6-8f9dd7c77b14 doc=10564a85-53f9-4003-868c-64db221d5b45 photo=c0807cca-253b-4336-84c7-4f21c177cc65
+[2026-12-13T08:14:36.010Z] sign-in=14460ms
+[2026-12-13T08:14:36.093Z] CASE plot-home {"signIn":false,"body":"","hasP12":false}
+[2026-12-13T08:14:39.762Z] CASE issue-before {"sql":"P50ZIG307e issue"}
+[2026-12-13T08:14:40.695Z] CASE issue-saved {"sql":"P50ZIG307e after-save","ui":"P50ZIG307e after-save"}
+[2026-12-13T08:14:40.705Z] issue-ctrlz=10ms
+[2026-12-13T08:14:40.992Z] CASE issue-ctrlz-ui {"ui":"P50ZIG307e issue","sql":"P50ZIG307e after-save","toast":" |  | "}
+[2026-12-13T08:14:41.892Z] CASE issue-ctrlz-enter {"sql":"P50ZIG307e issue","ui":"P50ZIG307e issue","toast":" |  | "}
+[2026-12-13T08:14:46.817Z] CASE olive-saved {"sql":"P50ZIG307e olive-mine"}
+[2026-12-13T08:14:47.746Z] CASE eddie-overwrite {"sql":"P50ZIG307e eddie-overwrite","eToast":" |  | ","oToast":" |  | "}
+[2026-12-13T08:14:49.187Z] olive-ctrlz-after-eddie=20ms
+[2026-12-13T08:14:50.092Z] CASE olive-ctrlz-after-eddie {"sql":"P50ZIG307e issue","oUi":"P50ZIG307e issue","eUi":"P50ZIG307e eddie-overwrite","oToast":" |  | ","eToast":" |  | "}
+[2026-12-13T08:14:57.664Z] CASE archive-clicked {"archived":true,"sql":"2026-12-13 08:14:56.514+00","toast":" |  |  | Issue archived\nUndo","sampleArch":"f"}
+[2026-12-13T08:14:58.819Z] archive-toast-undo=79ms
+[2026-12-13T08:14:59.833Z] CASE archive-undone {"undid":true,"sql":"","count":"1","toast":" |  | ","sampleArch":"f"}
+[2026-12-13T08:15:05.447Z] CASE delete-clicked {"deleted":false,"sql":"1","toast":" |  | ","sampleArch":"f"}
+[2026-12-13T08:15:06.512Z] delete-toast-undo=3ms
+[2026-12-13T08:15:07.486Z] CASE delete-undone {"undid":false,"sql":"1","title":"P50ZIG307e delete-undo","toast":" |  | "}
+[2026-12-13T08:15:12.648Z] CASE delete-gone-clicked {"deleted":false,"toast":" |  | ","sql":"1"}
+[2026-12-13T08:15:18.669Z] CASE delete-gone-after-5s {"sql":"1","toast":" |  | ","titles":"P50ZIG307e issue | P50ZIG307e archive-me | P50ZIG307e delete-undo | P50ZIG307e delete-gone"}
+[2026-12-13T08:15:24.828Z] CASE markup-open {"box":{"w":590,"h":763},"undo":"disabled","redo":"disabled","yjs":"0","ann":"0"}
+[2026-12-13T08:15:40.759Z] markup-22-place=15766ms
+[2026-12-13T08:15:40.885Z] CASE markup-after-22 {"undo":"enabled","redo":"disabled","yjs":"0","ann":"0"}
+[2026-12-13T08:15:44.277Z] markup-ctrlz-12=1147ms
+[2026-12-13T08:15:44.362Z] CASE markup-after-ctrlz-12 {"undo":"disabled","redo":"enabled","yjs":"0"}
+[2026-12-13T08:15:45.654Z] markup-btn-undo=5ms
+[2026-12-13T08:15:45.736Z] CASE markup-after-btn-undo {"undo":"disabled","redo":"enabled","yjs":"0"}
+[2026-12-13T08:15:54.584Z] markup-btn-redo-5=8617ms
+[2026-12-13T08:15:54.688Z] CASE markup-after-redo {"undo":"enabled","redo":"enabled","yjs":"0"}
+[2026-12-13T08:15:58.311Z] pdf-reload=1694ms
+[2026-12-13T08:16:00.291Z] CASE markup-after-reload {"undo":"disabled","redo":"disabled","yjs":"0","ann":"0"}
+[2026-12-13T08:16:00.804Z] CASE markup-ctrlz-after-reload {"undo":"disabled","yjs":"0","toast":" |  |  | "}
+[2026-12-13T08:16:11.828Z] send-click=2530ms
+[2026-12-13T08:16:11.993Z] CASE send-after {"walks":"5","walksBefore":"5","links":"1","toast":" |  |  |  | Preparing the project for Walkthru…","body":"Home P50ZIG307e sheet.pdf Survey Documents Projects Templates Archive OO Olive Owner Synced · Pro Projects 4 projects Ctrl K New project P50ZIG307e proj O E V 3 P20 Audit Revoke 3"}
+[2026-12-13T08:16:16.430Z] CASE send-ctrlz {"walks":"5","links":"1","toast":" |  |  | ","undo":"disabled"}
+[2026-12-13T08:16:18.049Z] CASE restore-before {"proj":"P50ZIG307e proj|arch=","items":"4","comments":"1","photos":"1","links":"[{\"document_id\": \"10564a85-53f9-4003-868c-64db221d5b45\"}]","yjs":"0","ann":"0","docs":"1","walks":"1","sampleArch":"f","photoHead":{"status":200,"ms":17},"pdfHead":{"status":200,"ms":7}}
+[2026-12-13T08:16:18.074Z] archive-rpc=25ms
+[2026-12-13T08:16:18.940Z] CASE archived {"rpc":{"status":200,"text":"{\"ok\": true, \"already\": false, \"expires_at\": \"2027-01-12T08:16:18.066214+00:00\", \"project_id\": \"acb05c7f-2a3c-471d-b46b-dccb68e61506\", \"archived_at\": \"2026-12-13T08:16:18.066214+00:00\", \"document_count\": 1, \"archive_group_id\": \"ddcd17f3-ee3c-41c6-8d69-c7f1eb0d4d8e\"}","ms":25},"proj":"P50ZIG307e proj|arch=2026-12-13 08:16:18.066214+00","items":"4","comments":"1","photos":"1","links":"[{\"document_id\": \"10564a85-53f9-4003-868c-64db221d5b45\"}]","yjs":"0","ann":"0","docs":"1","walks":"1","sampleArch":"f","photoHead":{"status":200,"ms":12},"pdfHead":{"status":200,"ms":6},"commentBody":"P50 keep this comment"}
+[2026-12-13T08:16:19.772Z] CASE archive-list {"body":"Home P50ZIG307e sheet.pdf Survey Documents Projects Templates Archive OO Olive Owner Synced · Pro Archive 1 item All types Ctrl K Name Type Archived ↓ Days remaining","hasProj":false,"sampleListed":false}
+[2026-12-13T08:16:21.280Z] restore-rpc=13ms
+[2026-12-13T08:16:21.977Z] CASE restored-sql {"rpc":{"status":200,"text":"{\"ok\": true, \"already\": false, \"project_id\": \"acb05c7f-2a3c-471d-b46b-dccb68e61506\", \"document_count\": 1}","ms":13},"proj":"P50ZIG307e proj|arch=","items":"4","comments":"1","photos":"1","links":"[{\"document_id\": \"10564a85-53f9-4003-868c-64db221d5b45\"}]","yjs":"0","ann":"0","docs":"1","walks":"1","sampleArch":"f","photoHead":{"status":200,"ms":7},"pdfHead":{"status":200,"ms":4},"commentBody":"P50 keep this comment","sameComments":true,"samePhotos":true,"sameLinks":true,"sameYjs":true}
+[2026-12-13T08:16:24.405Z] CASE restored-ui-issues {"hasIssue":false}
+[2026-12-13T08:16:24.808Z] CASE restored-ui-photos {"tiles":1,"caption":false}
+[2026-12-13T08:16:27.433Z] CASE restored-ui-issue {"title":"P50ZIG307e issue","hasComment":false,"hasLink":true}
+[2026-12-13T08:16:29.024Z] CASE restored-ui-files {"hasPdf":true}
+[2026-12-13T08:16:34.016Z] CASE walk-open {"undo":"disabled","pin":"P50ZIG307e pin"}
+[2026-12-13T08:16:40.773Z] walk-22-strokes=4857ms
+[2026-12-13T08:16:40.788Z] CASE walk-after-22 {"undo":"disabled","redo":"disabled"}
+[2026-12-13T08:16:42.018Z] walk-ctrlz-12=35ms
+[2026-12-13T08:16:42.026Z] CASE walk-after-ctrlz {"undo":"disabled","redo":"disabled","toast":" |  |  | Loading annotations…"}
+[2026-12-13T08:16:42.151Z] CASE walk-after-btn-undo {"undo":"disabled","redo":"disabled"}
+[2026-12-13T08:16:44.320Z] walk-reload=2053ms
+[2026-12-13T08:16:44.342Z] CASE walk-after-reload {"undo":"disabled","redo":"disabled"}
+[2026-12-13T08:16:44.361Z] CASE walk-ctrlz-after-reload {"undo":"disabled","toast":" |  |  | Loading annotations…"}
+[2026-12-13T08:16:59.879Z] CASE pin-popup {"hasTitle":0,"sql":"P50ZIG307e pin"}
+[2026-12-13T08:17:29.951Z] CASE pin-after-8-titles {"sql":"P50ZIG307e pin|v=1","undo":"disabled","ui":""}
+[2026-12-13T08:18:01.827Z] CASE pin-after-ctrlz-titles {"sql":"P50ZIG307e pin","undo":"disabled","ui":""}
+[2026-12-13T08:18:02.981Z] CASE eddie-pin-title {"sql":"P50ZIG307e pin","eToast":" |  |  | Loading annotations…"}
+[2026-12-13T08:18:04.005Z] CASE olive-undo-after-eddie-pin {"sql":"P50ZIG307e pin","oToast":" |  |  | Loading annotations…","undo":"disabled"}
+[2026-12-13T08:18:06.490Z] cleanup {"throwawayProjects":"0","throwawayWalks":"0","throwawayItems":"0","p13Eddie":"editor","sample":"E2E Sample Project|arch=false","pin19":"P19 Camera pin"}
+[2026-12-13T08:18:07.201Z] p50b done

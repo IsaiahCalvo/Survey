@@ -1,0 +1,14 @@
+[2026-12-13T08:19:15.095Z] seed p=ea70289d-38a2-4e71-ba2d-fb9786c9c4b4 undo=613b475d-7a21-4b11-bb6e-883da417ee33 gone=06b6d0d0-f1d0-49ee-8eba-b26fed73ede8
+[2026-12-13T08:19:19.326Z] CASE archive-undo-item {"ok":true,"sql":"","toast":" |  | ","sample":"f"}
+[2026-12-13T08:19:19.797Z] CASE show-archived-menu {"vis":true,"text":"Show archived issues (1)"}
+[2026-12-13T08:19:20.583Z] CASE archived-visible {"has":true,"toast":" |  |  | Issue archived\nUndo"}
+[2026-12-13T08:19:21.295Z] CASE delete-undo-clicked {"del1":true,"sql":"1","toast":" |  |  | Issue archived\nUndo | Issue deleted\nUndo"}
+[2026-12-13T08:19:21.877Z] delete-5s-undo=71ms
+[2026-12-13T08:19:22.649Z] CASE delete-undone {"undid":true,"sql":"","toast":" |  |  | Issue deleted\nUndo"}
+[2026-12-13T08:19:28.071Z] CASE delete-undone-after-5s {"sql":"1"}
+[2026-12-13T08:19:29.380Z] CASE archive-gone-item {"ok":true,"sql":""}
+[2026-12-13T08:19:31.032Z] CASE delete-gone-clicked {"del2":true,"sql":"1","toast":" |  |  | Only the project owner can delete, and only archived items. | Issue archived\nUndo | Issue deleted\nUndo"}
+[2026-12-13T08:19:36.925Z] CASE delete-gone-after-5s {"sql":"0","toast":" |  | ","titles":"P50ZIG307e delete-undo"}
+[2026-12-13T08:19:37.196Z] CASE sample-after {"sample":"E2E Sample Project|arch=false"}
+[2026-12-13T08:19:37.885Z] cleanup {"throwaway":"0","p13Eddie":"editor","sample":"E2E Sample Project|arch=false","pin19":"P19 Camera pin"}
+[2026-12-13T08:19:38.747Z] p50c done

@@ -1,0 +1,67 @@
+{
+  "timings": {
+    "delete-5s-undo": 71
+  },
+  "cases": [
+    {
+      "name": "archive-undo-item",
+      "ok": true,
+      "sql": "",
+      "toast": " |  | ",
+      "sample": "f"
+    },
+    {
+      "name": "show-archived-menu",
+      "vis": true,
+      "text": "Show archived issues (1)"
+    },
+    {
+      "name": "archived-visible",
+      "has": true,
+      "toast": " |  |  | Issue archived\nUndo"
+    },
+    {
+      "name": "delete-undo-clicked",
+      "del1": true,
+      "sql": "1",
+      "toast": " |  |  | Issue archived\nUndo | Issue deleted\nUndo"
+    },
+    {
+      "name": "delete-undone",
+      "undid": true,
+      "sql": "",
+      "toast": " |  |  | Issue deleted\nUndo"
+    },
+    {
+      "name": "delete-undone-after-5s",
+      "sql": "1"
+    },
+    {
+      "name": "archive-gone-item",
+      "ok": true,
+      "sql": ""
+    },
+    {
+      "name": "delete-gone-clicked",
+      "del2": true,
+      "sql": "1",
+      "toast": " |  |  | Only the project owner can delete, and only archived items. | Issue archived\nUndo | Issue deleted\nUndo"
+    },
+    {
+      "name": "delete-gone-after-5s",
+      "sql": "0",
+      "toast": " |  | ",
+      "titles": "P50ZIG307e delete-undo"
+    },
+    {
+      "name": "sample-after",
+      "sample": "E2E Sample Project|arch=false"
+    }
+  ],
+  "after": {
+    "throwaway": "0",
+    "p13Eddie": "editor",
+    "sample": "E2E Sample Project|arch=false",
+    "pin19": "P19 Camera pin"
+  }
+}
