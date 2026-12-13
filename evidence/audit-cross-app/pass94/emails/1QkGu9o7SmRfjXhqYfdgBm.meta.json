@@ -1,0 +1,24 @@
+{
+  "subject": "P94 Owner invited you to join P94 Company on Survey",
+  "from": "Kal Voe — Survey <no-reply@surveytool.app>",
+  "hasPlaceholder": false,
+  "hasPlain": true,
+  "hasUnsub": false,
+  "hasSurvey": true,
+  "hasWalkthru": false,
+  "hasWalkthrough": false,
+  "hasPlot": false,
+  "hasKalVoe": true,
+  "hasProductionRef": true,
+  "expiryHour": false,
+  "hrefs": [
+    "http://127.0.0.1:5173/invite/[redacted-token]",
+    "http://127.0.0.1:5173/invite/[redacted-token]",
+    "production ref"
+  ],
+  "htmlLen": 5409,
+  "textLen": 497,
+  "id": "1QkGu9o7SmRfjXhqYfdgBm",
+  "created": "2026-12-13T18:24:54.353Z",
+  "to": "[redacted]"
+}

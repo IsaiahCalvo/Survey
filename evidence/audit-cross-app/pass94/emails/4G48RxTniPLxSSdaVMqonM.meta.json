@@ -1,0 +1,22 @@
+{
+  "subject": "Confirm your email address",
+  "from": "Kal Voe no-reply@surveytool.app",
+  "hasPlaceholder": false,
+  "hasPlain": true,
+  "hasUnsub": false,
+  "hasSurvey": true,
+  "hasWalkthru": false,
+  "hasWalkthrough": false,
+  "hasPlot": false,
+  "hasKalVoe": true,
+  "hasProductionRef": false,
+  "expiryHour": false,
+  "hrefs": [
+    "http://127.0.0.1:54421/auth/v1/verify&token=[redacted-token]&amp;type=signup&amp;redirect_to=http://127.0.0.1:5173"
+  ],
+  "htmlLen": 321,
+  "textLen": 330,
+  "id": "4G48RxTniPLxSSdaVMqonM",
+  "created": "2026-12-13T18:14:08.993Z",
+  "to": "[redacted]"
+}

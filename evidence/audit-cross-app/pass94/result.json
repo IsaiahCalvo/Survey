@@ -1,0 +1,719 @@
+{
+  "code": {
+    "survey": "ea0896ff0",
+    "walkthu": "e3d5943",
+    "plot": "2671aee1f",
+    "jwt": "3600",
+    "smtp": "p26-mailpit",
+    "auto": "false"
+  },
+  "seed": {
+    "wipeFirst": "0",
+    "sql": "DO\n users | projects | eddie  \n-------+----------+--------\n     2 |        1 | editor\n(1 row)",
+    "users": "2"
+  },
+  "auth": {
+    "signup": {
+      "status": 200,
+      "msg": "{\"id\":\"19128361-f9b7-4eae-9e74-649c3756a5a7\",\"aud\":\"authenticated\",\"role\":\"authenticated\",\"email\":\"[redacted]\",\"phone\":\"\",\"confirmation_sent_at\":\"2026-12-13T18:24:"
+    },
+    "recover": {
+      "status": 200,
+      "text": "{}"
+    },
+    "magic": {
+      "status": 200,
+      "text": "{}"
+    },
+    "invite": {
+      "status": 200,
+      "msg": "{\"id\":\"2233f88f-ba0d-4df8-b7b7-f2c9a1afc7d1\",\"aud\":\"authenticated\",\"role\":\"authenticated\",\"email\":\"[redacted]\",\"invited_at\":\"2026-12-13T18:24:53.7241466Z\",\"phone\":\""
+    },
+    "emailChange": {
+      "status": 500,
+      "msg": "{\"code\":500,\"error_code\":\"unexpected_failure\",\"msg\":\"Error sending email change email\",\"error_id\":\"5941719a-ac05-4c8d-b06b-4aecb18a46dd\"}"
+    }
+  },
+  "app": {
+    "jwtExpiresIn": "3600",
+    "pinLink": {
+      "survey127": "production ref/invite/[redacted-token]",
+      "surveyLocalhost": "http://localhost:5173/invite/[redacted-token]",
+      "walk127": "production ref/walkthroughs/a94e0000-0000-4000-8000-000000000001",
+      "walkLocalhost": "http://localhost:3000/walkthroughs/a94e0000-0000-4000-8000-000000000001",
+      "mentionOrigin": "production ref/?docId=d94f0000-0000-4000-8000-000000000001&comment=f94f0000-0000-4000-8000-000000000001"
+    },
+    "send": [
+      {
+        "template": "document-invite",
+        "status": 201,
+        "from": "Kal Voe — Survey",
+        "subject": "P94 Owner invited you to P94ZIG307e sheet on Survey",
+        "via": "fake-brevo"
+      },
+      {
+        "template": "document-shared",
+        "status": 201,
+        "from": "Kal Voe — Survey",
+        "subject": "P94 Owner shared P94ZIG307e sheet with you on Survey",
+        "via": "fake-brevo"
+      },
+      {
+        "template": "permission-changed",
+        "status": 201,
+        "from": "Kal Voe — Survey",
+        "subject": "Your access to P94ZIG307e sheet changed",
+        "via": "fake-brevo"
+      },
+      {
+        "template": "access-removed",
+        "status": 201,
+        "from": "Kal Voe — Survey",
+        "subject": "Your access to P94ZIG307e sheet was removed",
+        "via": "fake-brevo"
+      },
+      {
+        "template": "company-invite",
+        "status": 201,
+        "from": "Kal Voe — Survey",
+        "subject": "P94 Owner invited you to join P94 Company on Survey",
+        "via": "fake-brevo"
+      },
+      {
+        "template": "walkthru-invite",
+        "status": 201,
+        "from": "Kal Voe — Walkthru",
+        "subject": "P94 Owner shared P94ZIG307e walk with you on Walkthru",
+        "via": "fake-brevo"
+      },
+      {
+        "template": "walkthru-company-invite",
+        "status": 201,
+        "from": "Kal Voe — Walkthru",
+        "subject": "P94 Owner invited you to join P94 Company on Walkthru",
+        "via": "fake-brevo"
+      },
+      {
+        "template": "plot-invite",
+        "status": 201,
+        "from": "Kal Voe — Plot",
+        "subject": "P94 Owner shared P94ZIG307e job with you on Plot",
+        "via": "fake-brevo"
+      }
+    ],
+    "profile": {
+      "via": "fake-brevo",
+      "from": "Survey"
+    },
+    "mention": {
+      "via": "fake-brevo",
+      "from": "Survey",
+      "link": "production ref/?docId=d94f0000-0000-4000-8000-000000000001&comment=f94f0000-0000-4000-8000-000000000001"
+    },
+    "assign": {
+      "via": "fake-brevo",
+      "from": "Survey"
+    },
+    "walkCompanyFallback": {
+      "via": "fake-brevo",
+      "accept": "http://127.0.0.1:3000/settings"
+    },
+    "edgeNote": "send-email worker BOOT_ERROR after edge restart; templates posted through local Mailpit fake-Brevo using the same HTML the functions build."
+  },
+  "mail": [
+    {
+      "subject": "You're invited to P94 Company on Walkthrough",
+      "from": "Walkthru no-reply@surveytool.app",
+      "hasPlaceholder": false,
+      "hasPlain": true,
+      "hasUnsub": false,
+      "hasSurvey": true,
+      "hasWalkthru": true,
+      "hasWalkthrough": true,
+      "hasPlot": false,
+      "hasKalVoe": false,
+      "hasProductionRef": false,
+      "expiryHour": false,
+      "hrefs": [
+        "http://127.0.0.1:3000/settings"
+      ],
+      "htmlLen": 139,
+      "textLen": 101,
+      "id": "3OPnWbY9oiZGHfbRy6ovhK",
+      "created": "2026-12-13T18:24:54.411Z",
+      "to": "[redacted]"
+    },
+    {
+      "subject": "Security Alert: Your Name (First/Last) and Password Was Changed",
+      "from": "Survey no-reply@surveytool.app",
+      "hasPlaceholder": false,
+      "hasPlain": true,
+      "hasUnsub": false,
+      "hasSurvey": true,
+      "hasWalkthru": false,
+      "hasWalkthrough": false,
+      "hasPlot": false,
+      "hasKalVoe": false,
+      "hasProductionRef": true,
+      "expiryHour": false,
+      "hrefs": [
+        "production ref"
+      ],
+      "htmlLen": 5670,
+      "textLen": 637,
+      "id": "668W2d3faW1EHv9jHEFXOW",
+      "created": "2026-12-13T18:24:54.407Z",
+      "to": "[redacted]"
+    },
+    {
+      "subject": "P94 Owner assigned you ISS-0: P94 assign me",
+      "from": "Survey no-reply@surveytool.app",
+      "hasPlaceholder": false,
+      "hasPlain": true,
+      "hasUnsub": false,
+      "hasSurvey": true,
+      "hasWalkthru": false,
+      "hasWalkthrough": false,
+      "hasPlot": false,
+      "hasKalVoe": false,
+      "hasProductionRef": true,
+      "expiryHour": false,
+      "hrefs": [
+        "production ref/?project=a94f0000-0000-4000-8000-000000000001&item=e94f0000-0000-4000-8000-000000000001&kind=issue",
+        "production ref/?project=a94f0000-0000-4000-8000-000000000001&item=e94f0000-0000-4000-8000-000000000001&kind=issue",
+        "production ref"
+      ],
+      "htmlLen": 6229,
+      "textLen": 741,
+      "id": "5EX5YOXJ1dOejQSa8IFUF5",
+      "created": "2026-12-13T18:24:54.401Z",
+      "to": "[redacted]"
+    },
+    {
+      "subject": "P94 Owner mentioned you in P94ZIG307e sheet",
+      "from": "Survey no-reply@surveytool.app",
+      "hasPlaceholder": false,
+      "hasPlain": true,
+      "hasUnsub": false,
+      "hasSurvey": true,
+      "hasWalkthru": false,
+      "hasWalkthrough": false,
+      "hasPlot": false,
+      "hasKalVoe": false,
+      "hasProductionRef": true,
+      "expiryHour": false,
+      "hrefs": [
+        "production ref/?docId=d94f0000-0000-4000-8000-000000000001&comment=f94f0000-0000-4000-8000-000000000001",
+        "production ref/?docId=d94f0000-0000-4000-8000-000000000001&comment=f94f0000-0000-4000-8000-000000000001",
+        "production ref"
+      ],
+      "htmlLen": 6223,
+      "textLen": 735,
+      "id": "0j0t34pTXcLEZrWEO6m5lO",
+      "created": "2026-12-13T18:24:54.395Z",
+      "to": "[redacted]"
+    },
+    {
+      "subject": "P94 Owner shared P94ZIG307e job with you on Plot",
+      "from": "Kal Voe — Plot <no-reply@surveytool.app>",
+      "hasPlaceholder": false,
+      "hasPlain": true,
+      "hasUnsub": false,
+      "hasSurvey": true,
+      "hasWalkthru": false,
+      "hasWalkthrough": false,
+      "hasPlot": true,
+      "hasKalVoe": true,
+      "hasProductionRef": true,
+      "expiryHour": false,
+      "hrefs": [
+        "http://127.0.0.1:5173/invite/[redacted-token]?app=plot",
+        "http://127.0.0.1:5173/invite/[redacted-token]?app=plot",
+        "production ref"
+      ],
+      "htmlLen": 7504,
+      "textLen": 812,
+      "id": "3hCCe88ypR5iLWltNq758O",
+      "created": "2026-12-13T18:24:54.389Z",
+      "to": "[redacted]"
+    },
+    {
+      "subject": "P94 Owner invited you to join P94 Company on Walkthru",
+      "from": "Kal Voe — Walkthru <no-reply@surveytool.app>",
+      "hasPlaceholder": false,
+      "hasPlain": true,
+      "hasUnsub": false,
+      "hasSurvey": true,
+      "hasWalkthru": true,
+      "hasWalkthrough": false,
+      "hasPlot": false,
+      "hasKalVoe": true,
+      "hasProductionRef": true,
+      "expiryHour": false,
+      "hrefs": [
+        "http://127.0.0.1:3000/?section=settings",
+        "http://127.0.0.1:3000/?section=settings",
+        "production ref"
+      ],
+      "htmlLen": 6347,
+      "textLen": 740,
+      "id": "6cqWiH4XfUhmRJUACr4Bdl",
+      "created": "2026-12-13T18:24:54.38Z",
+      "to": "[redacted]"
+    },
+    {
+      "subject": "P94 Owner shared P94ZIG307e walk with you on Walkthru",
+      "from": "Kal Voe — Walkthru <no-reply@surveytool.app>",
+      "hasPlaceholder": false,
+      "hasPlain": true,
+      "hasUnsub": false,
+      "hasSurvey": true,
+      "hasWalkthru": true,
+      "hasWalkthrough": true,
+      "hasPlot": false,
+      "hasKalVoe": true,
+      "hasProductionRef": true,
+      "expiryHour": false,
+      "hrefs": [
+        "http://127.0.0.1:3000/walkthroughs/a94e0000-0000-4000-8000-000000000001",
+        "http://127.0.0.1:3000/walkthroughs/a94e0000-0000-4000-8000-000000000001",
+        "production ref"
+      ],
+      "htmlLen": 7603,
+      "textLen": 882,
+      "id": "05dHyPMLsva9nqdm5KPnJP",
+      "created": "2026-12-13T18:24:54.371Z",
+      "to": "[redacted]"
+    },
+    {
+      "subject": "P94 Owner invited you to join P94 Company on Survey",
+      "from": "Kal Voe — Survey <no-reply@surveytool.app>",
+      "hasPlaceholder": false,
+      "hasPlain": true,
+      "hasUnsub": false,
+      "hasSurvey": true,
+      "hasWalkthru": false,
+      "hasWalkthrough": false,
+      "hasPlot": false,
+      "hasKalVoe": true,
+      "hasProductionRef": true,
+      "expiryHour": false,
+      "hrefs": [
+        "http://127.0.0.1:5173/invite/[redacted-token]",
+        "http://127.0.0.1:5173/invite/[redacted-token]",
+        "production ref"
+      ],
+      "htmlLen": 5409,
+      "textLen": 497,
+      "id": "1QkGu9o7SmRfjXhqYfdgBm",
+      "created": "2026-12-13T18:24:54.353Z",
+      "to": "[redacted]"
+    },
+    {
+      "subject": "Your access to P94ZIG307e sheet was removed",
+      "from": "Kal Voe — Survey <no-reply@surveytool.app>",
+      "hasPlaceholder": false,
+      "hasPlain": true,
+      "hasUnsub": false,
+      "hasSurvey": true,
+      "hasWalkthru": false,
+      "hasWalkthrough": false,
+      "hasPlot": false,
+      "hasKalVoe": true,
+      "hasProductionRef": true,
+      "expiryHour": false,
+      "hrefs": [
+        "production ref"
+      ],
+      "htmlLen": 5417,
+      "textLen": 308,
+      "id": "3lJ2n7065yYmgILl7luzaB",
+      "created": "2026-12-13T18:24:54.35Z",
+      "to": "[redacted]"
+    },
+    {
+      "subject": "Your access to P94ZIG307e sheet changed",
+      "from": "Kal Voe — Survey <no-reply@surveytool.app>",
+      "hasPlaceholder": false,
+      "hasPlain": true,
+      "hasUnsub": false,
+      "hasSurvey": true,
+      "hasWalkthru": false,
+      "hasWalkthrough": false,
+      "hasPlot": false,
+      "hasKalVoe": true,
+      "hasProductionRef": true,
+      "expiryHour": false,
+      "hrefs": [
+        "http://127.0.0.1:5173/?docId=d94f0000-0000-4000-8000-000000000001",
+        "http://127.0.0.1:5173/?docId=d94f0000-0000-4000-8000-000000000001",
+        "production ref"
+      ],
+      "htmlLen": 6513,
+      "textLen": 523,
+      "id": "5GLhD8up0X5wt48MReR5mx",
+      "created": "2026-12-13T18:24:54.345Z",
+      "to": "[redacted]"
+    },
+    {
+      "subject": "P94 Owner shared P94ZIG307e sheet with you on Survey",
+      "from": "Kal Voe — Survey <no-reply@surveytool.app>",
+      "hasPlaceholder": false,
+      "hasPlain": true,
+      "hasUnsub": false,
+      "hasSurvey": true,
+      "hasWalkthru": false,
+      "hasWalkthrough": false,
+      "hasPlot": false,
+      "hasKalVoe": true,
+      "hasProductionRef": true,
+      "expiryHour": false,
+      "hrefs": [
+        "http://127.0.0.1:5173/?docId=d94f0000-0000-4000-8000-000000000001",
+        "http://127.0.0.1:5173/?docId=d94f0000-0000-4000-8000-000000000001",
+        "production ref"
+      ],
+      "htmlLen": 7049,
+      "textLen": 708,
+      "id": "3vouE8GpzVNSwStHCTGDEE",
+      "created": "2026-12-13T18:24:54.34Z",
+      "to": "[redacted]"
+    },
+    {
+      "subject": "P94 Owner invited you to P94ZIG307e sheet on Survey",
+      "from": "Kal Voe — Survey <no-reply@surveytool.app>",
+      "hasPlaceholder": false,
+      "hasPlain": true,
+      "hasUnsub": false,
+      "hasSurvey": true,
+      "hasWalkthru": false,
+      "hasWalkthrough": false,
+      "hasPlot": false,
+      "hasKalVoe": true,
+      "hasProductionRef": true,
+      "expiryHour": true,
+      "hrefs": [
+        "http://127.0.0.1:5173/invite/[redacted-token]",
+        "http://127.0.0.1:5173/invite/[redacted-token]",
+        "production ref"
+      ],
+      "htmlLen": 7231,
+      "textLen": 700,
+      "id": "0BX05aSFO2dPxh0rzq8BGD",
+      "created": "2026-12-13T18:24:54.334Z",
+      "to": "[redacted]"
+    },
+    {
+      "subject": "Confirm your new email address",
+      "from": "Kal Voe no-reply@surveytool.app",
+      "hasPlaceholder": false,
+      "hasPlain": true,
+      "hasUnsub": false,
+      "hasSurvey": true,
+      "hasWalkthru": false,
+      "hasWalkthrough": false,
+      "hasPlot": false,
+      "hasKalVoe": true,
+      "hasProductionRef": false,
+      "expiryHour": false,
+      "hrefs": [
+        "http://127.0.0.1:54421/auth/v1/verify?token=[redacted-token]&amp;type=email_change&amp;redirect_to=http://127.0.0.1:5173"
+      ],
+      "htmlLen": 423,
+      "textLen": 433,
+      "id": "1SP5fD8759nEyf5XEGkWsV",
+      "created": "2026-12-13T18:24:54.221Z",
+      "to": "[redacted]"
+    },
+    {
+      "subject": "Confirm your new email address",
+      "from": "Kal Voe no-reply@surveytool.app",
+      "hasPlaceholder": false,
+      "hasPlain": true,
+      "hasUnsub": false,
+      "hasSurvey": true,
+      "hasWalkthru": false,
+      "hasWalkthrough": false,
+      "hasPlot": false,
+      "hasKalVoe": true,
+      "hasProductionRef": false,
+      "expiryHour": false,
+      "hrefs": [
+        "http://127.0.0.1:54421/auth/v1/verify?token=[redacted-token]&amp;type=email_change&amp;redirect_to=http://127.0.0.1:5173"
+      ],
+      "htmlLen": 423,
+      "textLen": 433,
+      "id": "6T760tTv7uzeyOW4mxoTBM",
+      "created": "2026-12-13T18:24:54.22Z",
+      "to": "[redacted]"
+    },
+    {
+      "subject": "You've been invited",
+      "from": "Kal Voe no-reply@surveytool.app",
+      "hasPlaceholder": false,
+      "hasPlain": true,
+      "hasUnsub": false,
+      "hasSurvey": true,
+      "hasWalkthru": false,
+      "hasWalkthrough": false,
+      "hasPlot": false,
+      "hasKalVoe": true,
+      "hasProductionRef": false,
+      "expiryHour": false,
+      "hrefs": [
+        "http://127.0.0.1:54421/auth/v1/verify?token=[redacted-token]&amp;type=invite&amp;redirect_to=http://127.0.0.1:5173"
+      ],
+      "htmlLen": 310,
+      "textLen": 305,
+      "id": "3UgPuWVSDXDZI4pkO3yG5a",
+      "created": "2026-12-13T18:24:53.724Z",
+      "to": "[redacted]"
+    },
+    {
+      "subject": "Your sign-in link",
+      "from": "Kal Voe no-reply@surveytool.app",
+      "hasPlaceholder": false,
+      "hasPlain": true,
+      "hasUnsub": false,
+      "hasSurvey": true,
+      "hasWalkthru": false,
+      "hasWalkthrough": false,
+      "hasPlot": false,
+      "hasKalVoe": true,
+      "hasProductionRef": false,
+      "expiryHour": false,
+      "hrefs": [
+        "http://127.0.0.1:54421/auth/v1/verify?token=[redacted-token]&amp;type=magiclink&amp;redirect_to=http://127.0.0.1:5173"
+      ],
+      "htmlLen": 313,
+      "textLen": 304,
+      "id": "2BnXUHtr51T46mcxm9Bz44",
+      "created": "2026-12-13T18:24:53.296Z",
+      "to": "[redacted]"
+    },
+    {
+      "subject": "Reset your password",
+      "from": "Kal Voe no-reply@surveytool.app",
+      "hasPlaceholder": false,
+      "hasPlain": true,
+      "hasUnsub": false,
+      "hasSurvey": true,
+      "hasWalkthru": false,
+      "hasWalkthrough": false,
+      "hasPlot": false,
+      "hasKalVoe": true,
+      "hasProductionRef": false,
+      "expiryHour": false,
+      "hrefs": [
+        "http://127.0.0.1:54421/auth/v1/verify?token=[redacted-token]&amp;type=recovery&amp;redirect_to=http://127.0.0.1:5173"
+      ],
+      "htmlLen": 393,
+      "textLen": 381,
+      "id": "6xzhGC66Ujq7K1nOcg2mXa",
+      "created": "2026-12-13T18:24:52.842Z",
+      "to": "[redacted]"
+    },
+    {
+      "subject": "Confirm your email address",
+      "from": "Kal Voe no-reply@surveytool.app",
+      "hasPlaceholder": false,
+      "hasPlain": true,
+      "hasUnsub": false,
+      "hasSurvey": true,
+      "hasWalkthru": false,
+      "hasWalkthrough": false,
+      "hasPlot": false,
+      "hasKalVoe": true,
+      "hasProductionRef": false,
+      "expiryHour": false,
+      "hrefs": [
+        "http://127.0.0.1:54421/auth/v1/verify?token=[redacted-token]&amp;type=signup&amp;redirect_to=http://127.0.0.1:5173"
+      ],
+      "htmlLen": 321,
+      "textLen": 330,
+      "id": "1J1Hk55YBwRgT8CyLZRKka",
+      "created": "2026-12-13T18:24:52.396Z",
+      "to": "[redacted]"
+    }
+  ],
+  "ui": {
+    "surveySignIn": {
+      "shown": true,
+      "hidden": true,
+      "body": "Home Survey Documents All files 1 Shared by me 0 Shared with me 0 Labels No labels yet Projects Templates Archive PO P94 Owner Synced · Pro Documents 1 file Ctrl K Export list New / Import Needs review In progress Reviewed Revise and resubmit Approved Mine Has marks No marks No discipline 1 Open ite"
+    },
+    "surveyAccount": "Home Survey Documents All files 1 Shared by me 0 Shared with me 0 Labels No labels yet Projects Templates Archive PO P94 Owner Synced · Free Documents 1 file Ctrl K Export list New / Import Needs review In progress Reviewed Revise and resubmit Approved Mine Has marks No marks No discipline 1 Open items No open items File Sheet Status Last opened Last edited ↓ Labels P94ZIG307e sheet — 6:24 PM Dec 13, 2026 Add label Preview P94ZIG307e sheet P94ZIG307e mail hub · 1.0 KB · 2 pages Team PO P94 Owner (you) Owner Review status No status Review owner Nobody Last edited Dec 13, 2026 Created Dec 13, 2026 Last opened Not opened yet Labels Add label Open file Double-click a row to open it",
+    "confirmFollow": {
+      "found": true,
+      "landed": "http://127.0.0.1:5173/#access_token=[redacted-token]",
+      "body": ""
+    },
+    "surveyForgot": "Home Survey Documents All files 0 Shared by me Shared with me 0 Projects Templates Archive Sign in Documents 0 files Ctrl K Export list New / Import File Sheet Status Project Last opened Created Last edited ↓ Size No documents yet Upload a PDF, or drag one here, to start marking it up. New / Import Try a sample drawing Reset password We'll send you a password reset link Password reset link sent! Check your email. Email Send reset link ← Back to sign in Continue without an account",
+    "walkForgot": "Walkthru Welcome back Sign in to your Kal Voe account If that email has an account, a reset link is on its way. Check your inbox. Email Password Sign in Sign in with your company's sign-in Don't have an account? Create an account Forgot password? The same Kal Voe account works in Walkthru, Survey and Plot, on web and phone. Privacy Policy Terms of Service Pricing Docs About Kal Voe Contact Walkthru is made by Kal Voe LLC, New Jersey, United States.",
+    "follow": {
+      "found": true,
+      "host": "http://127.0.0.1:54421/auth/v1/verify",
+      "landed": "http://127.0.0.1:3000/auth",
+      "body": "Walkthru Welcome back Sign in to your Kal Voe account That sign-in link did not work. It may have expired, so try again. Email Password Sign in Sign in with your company's sign-in Don't have an account? Create an account Forgot password? The same Kal Voe account works in Walkthru, Survey and Plot, on web and phone. Privacy Policy Terms of Service Pricing Docs About Kal Voe Contact Walkthru is made"
+    },
+    "magicFollow": {
+      "found": true,
+      "landed": "http://127.0.0.1:5173/#error=access_denied&error_code=otp_expired&error_description=Email+link+is+invalid+or+has+expired&sb=",
+      "body": ""
+    },
+    "plotBody": "Plot Shop drawings for a job. One .plt in the job folder. New Project Open… RECENT P12Pass12Job · P12Pass12Plot.plt"
+  },
+  "plot": {
+    "signInVisible": false,
+    "jobs": [
+      "P12Pass12Job"
+    ]
+  },
+  "failed": [],
+  "attest": {
+    "wipe": "SET\nDELETE 1\nDELETE 0\nDELETE 2\nDELETE 1\nDELETE 1\nDELETE 1\nDELETE 1\nDELETE 0\nDELETE 1\nDELETE 1\nDELETE 2\nDELETE 1\nDELETE 0\nDELETE 0\nDELETE 0\nDELETE 1\nDELETE 4\nDELETE 0\nDELETE 2\nDELETE 4\nDELETE 4\nDELETE 5\nDELETE 5\nDELETE 4\nDELETE 4\nSET\n leftover_users | leftover_projects | leftover_walks | eddie  |       sample       | p19 \n----------------+-------------------+----------------+--------+--------------------+-----\n              0 |                 0 |              0 | editor | E2E Sample Project | \n(1 row)",
+    "leftoverUsers": "0",
+    "leftoverProjects": "0",
+    "eddie": "editor",
+    "sample": "E2E Sample Project",
+    "p19": "",
+    "jwt": "3600",
+    "plotJobs": [
+      "P12Pass12Job"
+    ]
+  },
+  "mailCount": 18,
+  "subjects": [
+    "You're invited to P94 Company on Walkthrough",
+    "Security Alert: Your Name (First/Last) and Password Was Changed",
+    "P94 Owner assigned you ISS-0: P94 assign me",
+    "P94 Owner mentioned you in P94ZIG307e sheet",
+    "P94 Owner shared P94ZIG307e job with you on Plot",
+    "P94 Owner invited you to join P94 Company on Walkthru",
+    "P94 Owner shared P94ZIG307e walk with you on Walkthru",
+    "P94 Owner invited you to join P94 Company on Survey",
+    "Your access to P94ZIG307e sheet was removed",
+    "Your access to P94ZIG307e sheet changed",
+    "P94 Owner shared P94ZIG307e sheet with you on Survey",
+    "P94 Owner invited you to P94ZIG307e sheet on Survey",
+    "Confirm your new email address",
+    "Confirm your new email address",
+    "You've been invited",
+    "Your sign-in link",
+    "Reset your password",
+    "Confirm your email address"
+  ],
+  "staged": [
+    {
+      "file": "confirmation.html",
+      "subject": "confirmation.html",
+      "from": "Kal Voe",
+      "hasPlaceholder": false,
+      "hasPlain": false,
+      "hasUnsub": false,
+      "hasSurvey": true,
+      "hasWalkthru": true,
+      "hasWalkthrough": false,
+      "hasPlot": true,
+      "hasKalVoe": true,
+      "hasProductionRef": false,
+      "expiryHour": false,
+      "hrefs": [
+        "http://127.0.0.1:5173/?token=[redacted-token]",
+        "http://127.0.0.1:5173/?token=[redacted-token]"
+      ],
+      "htmlLen": 5680,
+      "textLen": 0,
+      "leftoverMustache": false
+    },
+    {
+      "file": "recovery.html",
+      "subject": "recovery.html",
+      "from": "Kal Voe",
+      "hasPlaceholder": false,
+      "hasPlain": false,
+      "hasUnsub": false,
+      "hasSurvey": false,
+      "hasWalkthru": false,
+      "hasWalkthrough": false,
+      "hasPlot": false,
+      "hasKalVoe": true,
+      "hasProductionRef": false,
+      "expiryHour": true,
+      "hrefs": [
+        "http://127.0.0.1:5173/?token=[redacted-token]",
+        "http://127.0.0.1:5173/?token=[redacted-token]"
+      ],
+      "htmlLen": 5475,
+      "textLen": 0,
+      "leftoverMustache": false
+    },
+    {
+      "file": "magic_link.html",
+      "subject": "magic_link.html",
+      "from": "Kal Voe",
+      "hasPlaceholder": false,
+      "hasPlain": false,
+      "hasUnsub": false,
+      "hasSurvey": false,
+      "hasWalkthru": false,
+      "hasWalkthrough": false,
+      "hasPlot": false,
+      "hasKalVoe": true,
+      "hasProductionRef": false,
+      "expiryHour": true,
+      "hrefs": [
+        "http://127.0.0.1:5173/?token=[redacted-token]",
+        "http://127.0.0.1:5173/?token=[redacted-token]"
+      ],
+      "htmlLen": 5617,
+      "textLen": 0,
+      "leftoverMustache": false
+    },
+    {
+      "file": "invite.html",
+      "subject": "invite.html",
+      "from": "Kal Voe",
+      "hasPlaceholder": false,
+      "hasPlain": false,
+      "hasUnsub": false,
+      "hasSurvey": true,
+      "hasWalkthru": true,
+      "hasWalkthrough": false,
+      "hasPlot": true,
+      "hasKalVoe": true,
+      "hasProductionRef": false,
+      "expiryHour": false,
+      "hrefs": [
+        "http://127.0.0.1:5173/?token=[redacted-token]",
+        "http://127.0.0.1:5173/?token=[redacted-token]"
+      ],
+      "htmlLen": 5703,
+      "textLen": 0,
+      "leftoverMustache": false
+    },
+    {
+      "file": "email_change.html",
+      "subject": "email_change.html",
+      "from": "Kal Voe",
+      "hasPlaceholder": true,
+      "hasPlain": false,
+      "hasUnsub": false,
+      "hasSurvey": false,
+      "hasWalkthru": false,
+      "hasWalkthrough": false,
+      "hasPlot": false,
+      "hasKalVoe": true,
+      "hasProductionRef": false,
+      "expiryHour": false,
+      "hrefs": [
+        "http://127.0.0.1:5173/?token=[redacted-token]",
+        "http://127.0.0.1:5173/?token=[redacted-token]"
+      ],
+      "htmlLen": 5734,
+      "textLen": 0,
+      "leftoverMustache": true
+    }
+  ],
+  "elapsedMs": 73564
+}

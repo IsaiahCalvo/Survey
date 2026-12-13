@@ -1,0 +1,24 @@
+{
+  "subject": "P94 Owner mentioned you in P94ZIG307e sheet",
+  "from": "Survey no-reply@surveytool.app",
+  "hasPlaceholder": false,
+  "hasPlain": true,
+  "hasUnsub": false,
+  "hasSurvey": true,
+  "hasWalkthru": false,
+  "hasWalkthrough": false,
+  "hasPlot": false,
+  "hasKalVoe": false,
+  "hasProductionRef": true,
+  "expiryHour": false,
+  "hrefs": [
+    "production ref/?docId=d94f0000-0000-4000-8000-000000000001&comment=f94f0000-0000-4000-8000-000000000001",
+    "production ref/?docId=d94f0000-0000-4000-8000-000000000001&comment=f94f0000-0000-4000-8000-000000000001",
+    "production ref"
+  ],
+  "htmlLen": 6223,
+  "textLen": 735,
+  "id": "0j0t34pTXcLEZrWEO6m5lO",
+  "created": "2026-12-13T18:24:54.395Z",
+  "to": "[redacted]"
+}

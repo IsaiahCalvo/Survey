@@ -1,0 +1,22 @@
+{
+  "subject": "You're invited to P94 Company on Walkthrough",
+  "from": "Walkthru no-reply@surveytool.app",
+  "hasPlaceholder": false,
+  "hasPlain": true,
+  "hasUnsub": false,
+  "hasSurvey": true,
+  "hasWalkthru": true,
+  "hasWalkthrough": true,
+  "hasPlot": false,
+  "hasKalVoe": false,
+  "hasProductionRef": false,
+  "expiryHour": false,
+  "hrefs": [
+    "http://127.0.0.1:3000/settings"
+  ],
+  "htmlLen": 139,
+  "textLen": 101,
+  "id": "3OPnWbY9oiZGHfbRy6ovhK",
+  "created": "2026-12-13T18:24:54.411Z",
+  "to": "[redacted]"
+}

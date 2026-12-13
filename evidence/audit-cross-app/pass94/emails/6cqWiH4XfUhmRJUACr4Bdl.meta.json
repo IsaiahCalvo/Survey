@@ -1,0 +1,24 @@
+{
+  "subject": "P94 Owner invited you to join P94 Company on Walkthru",
+  "from": "Kal Voe — Walkthru <no-reply@surveytool.app>",
+  "hasPlaceholder": false,
+  "hasPlain": true,
+  "hasUnsub": false,
+  "hasSurvey": true,
+  "hasWalkthru": true,
+  "hasWalkthrough": false,
+  "hasPlot": false,
+  "hasKalVoe": true,
+  "hasProductionRef": true,
+  "expiryHour": false,
+  "hrefs": [
+    "http://127.0.0.1:3000/?section=settings",
+    "http://127.0.0.1:3000/?section=settings",
+    "production ref"
+  ],
+  "htmlLen": 6347,
+  "textLen": 740,
+  "id": "6cqWiH4XfUhmRJUACr4Bdl",
+  "created": "2026-12-13T18:24:54.38Z",
+  "to": "[redacted]"
+}

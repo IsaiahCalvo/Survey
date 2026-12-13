@@ -1,0 +1,24 @@
+{
+  "subject": "P94 Owner shared P94ZIG307e job with you on Plot",
+  "from": "Kal Voe — Plot <no-reply@surveytool.app>",
+  "hasPlaceholder": false,
+  "hasPlain": true,
+  "hasUnsub": false,
+  "hasSurvey": true,
+  "hasWalkthru": false,
+  "hasWalkthrough": false,
+  "hasPlot": true,
+  "hasKalVoe": true,
+  "hasProductionRef": true,
+  "expiryHour": false,
+  "hrefs": [
+    "http://127.0.0.1:5173/invite/[redacted-token]?app=plot",
+    "http://127.0.0.1:5173/invite/[redacted-token]?app=plot",
+    "production ref"
+  ],
+  "htmlLen": 7504,
+  "textLen": 812,
+  "id": "3hCCe88ypR5iLWltNq758O",
+  "created": "2026-12-13T18:24:54.389Z",
+  "to": "[redacted]"
+}

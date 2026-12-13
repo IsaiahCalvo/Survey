@@ -1,0 +1,24 @@
+{
+  "subject": "P94 Owner invited you to P94ZIG307e sheet on Survey",
+  "from": "Kal Voe — Survey <no-reply@surveytool.app>",
+  "hasPlaceholder": false,
+  "hasPlain": true,
+  "hasUnsub": false,
+  "hasSurvey": true,
+  "hasWalkthru": false,
+  "hasWalkthrough": false,
+  "hasPlot": false,
+  "hasKalVoe": true,
+  "hasProductionRef": true,
+  "expiryHour": true,
+  "hrefs": [
+    "http://127.0.0.1:5173/invite/[redacted-token]",
+    "http://127.0.0.1:5173/invite/[redacted-token]",
+    "production ref"
+  ],
+  "htmlLen": 7231,
+  "textLen": 700,
+  "id": "0BX05aSFO2dPxh0rzq8BGD",
+  "created": "2026-12-13T18:24:54.334Z",
+  "to": "[redacted]"
+}

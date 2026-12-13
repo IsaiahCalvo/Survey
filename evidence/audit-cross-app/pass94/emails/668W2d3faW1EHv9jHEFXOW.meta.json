@@ -1,0 +1,22 @@
+{
+  "subject": "Security Alert: Your Name (First/Last) and Password Was Changed",
+  "from": "Survey no-reply@surveytool.app",
+  "hasPlaceholder": false,
+  "hasPlain": true,
+  "hasUnsub": false,
+  "hasSurvey": true,
+  "hasWalkthru": false,
+  "hasWalkthrough": false,
+  "hasPlot": false,
+  "hasKalVoe": false,
+  "hasProductionRef": true,
+  "expiryHour": false,
+  "hrefs": [
+    "production ref"
+  ],
+  "htmlLen": 5670,
+  "textLen": 637,
+  "id": "668W2d3faW1EHv9jHEFXOW",
+  "created": "2026-12-13T18:24:54.407Z",
+  "to": "[redacted]"
+}

@@ -1,0 +1,20 @@
+{
+  "seed": 557,
+  "auth-signup": 122,
+  "auth-recover": 47,
+  "auth-magic": 49,
+  "auth-invite": 23,
+  "auth-email-change": 99,
+  "app-send-email": 186,
+  "harvest": 2354,
+  "shots-emails": 10499,
+  "staged-branded-templates": 4202,
+  "ui-survey-email-locked": 5342,
+  "follow-confirm-link": 1282,
+  "ui-survey-forgot": 3620,
+  "ui-walk-forgot": 33177,
+  "follow-reset-link": 2299,
+  "follow-magic-after-login": 4603,
+  "plot-no-signin": 1167,
+  "wipe": 491
+}

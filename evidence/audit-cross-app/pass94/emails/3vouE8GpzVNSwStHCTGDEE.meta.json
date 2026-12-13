@@ -1,0 +1,24 @@
+{
+  "subject": "P94 Owner shared P94ZIG307e sheet with you on Survey",
+  "from": "Kal Voe — Survey <no-reply@surveytool.app>",
+  "hasPlaceholder": false,
+  "hasPlain": true,
+  "hasUnsub": false,
+  "hasSurvey": true,
+  "hasWalkthru": false,
+  "hasWalkthrough": false,
+  "hasPlot": false,
+  "hasKalVoe": true,
+  "hasProductionRef": true,
+  "expiryHour": false,
+  "hrefs": [
+    "http://127.0.0.1:5173/?docId=d94f0000-0000-4000-8000-000000000001",
+    "http://127.0.0.1:5173/?docId=d94f0000-0000-4000-8000-000000000001",
+    "production ref"
+  ],
+  "htmlLen": 7049,
+  "textLen": 708,
+  "id": "3vouE8GpzVNSwStHCTGDEE",
+  "created": "2026-12-13T18:24:54.34Z",
+  "to": "[redacted]"
+}

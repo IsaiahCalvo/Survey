@@ -1,0 +1,24 @@
+{
+  "subject": "P94 Owner assigned you ISS-0: P94 assign me",
+  "from": "Survey no-reply@surveytool.app",
+  "hasPlaceholder": false,
+  "hasPlain": true,
+  "hasUnsub": false,
+  "hasSurvey": true,
+  "hasWalkthru": false,
+  "hasWalkthrough": false,
+  "hasPlot": false,
+  "hasKalVoe": false,
+  "hasProductionRef": true,
+  "expiryHour": false,
+  "hrefs": [
+    "production ref/?project=a94f0000-0000-4000-8000-000000000001&item=e94f0000-0000-4000-8000-000000000001&kind=issue",
+    "production ref/?project=a94f0000-0000-4000-8000-000000000001&item=e94f0000-0000-4000-8000-000000000001&kind=issue",
+    "production ref"
+  ],
+  "htmlLen": 6229,
+  "textLen": 741,
+  "id": "5EX5YOXJ1dOejQSa8IFUF5",
+  "created": "2026-12-13T18:24:54.401Z",
+  "to": "[redacted]"
+}
