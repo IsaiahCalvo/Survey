@@ -1,0 +1,1673 @@
+{
+  "seed": {
+    "sql": "(1 row)"
+  },
+  "jwt": {
+    "env": "3600",
+    "a": 3600,
+    "after": "3600"
+  },
+  "attest": {
+    "plotJobsBefore": [
+      "P12Pass12Job"
+    ],
+    "wipe": "(1 row)",
+    "eddie": "editor",
+    "sample": "E2E Sample Project",
+    "p19count": "0",
+    "p19": "",
+    "plotJobs": [
+      "P12Pass12Job"
+    ],
+    "usersLeft": "0"
+  },
+  "mailpit": "200",
+  "services": {
+    "realtime": {
+      "id": "realtime",
+      "container": "supabase_realtime_survey-e2e",
+      "before": {
+        "docs": "e15f1111-0001-4000-8000-000000000001|P115 Sheet A|2026-12-13 23:10:00+00\ne15f1111-0002-4000-8000-000000000002|P115 Sheet B|2026-12-13 23:10:00+00",
+        "items": "a15f1111-0099-4000-8000-000000000099|P115 seed issue|2026-12-13 23:07:58.613999+00",
+        "walks": "d15f1111-0001-4000-8000-000000000001|P115ZIG307e walk|2026-12-13 23:10:00+00",
+        "objects": "2",
+        "jobs": "f15f1111-0001-4000-8000-000000000001|P115ZIG307e drawing|A",
+        "docNames": [
+          "P115 Sheet A",
+          "P115 Sheet B"
+        ],
+        "walkNames": [
+          "P115ZIG307e walk"
+        ],
+        "itemTitles": [
+          "P115 seed issue"
+        ],
+        "err": null
+      },
+      "surveyBefore": {
+        "welcome": false,
+        "signing": false,
+        "oops": false,
+        "failed": false,
+        "saving": false,
+        "profile": true,
+        "toasts": [
+          ""
+        ],
+        "wsLive": 2,
+        "wsOpen": 2,
+        "wsClose": 0,
+        "href": "http://127.0.0.1:5173/"
+      },
+      "walkBefore": {
+        "welcome": false,
+        "signing": false,
+        "oops": false,
+        "failed": false,
+        "saving": false,
+        "profile": false,
+        "toasts": [
+          ""
+        ],
+        "wsLive": 1,
+        "wsOpen": 1,
+        "wsClose": 0,
+        "href": "http://127.0.0.1:3000/walkthroughs/d15f1111-0001-4000-8000-000000000001"
+      },
+      "plotBefore": {
+        "welcome": false,
+        "signing": false,
+        "oops": false,
+        "failed": false,
+        "saving": false,
+        "profile": false,
+        "toasts": [
+          "Opened"
+        ],
+        "wsLive": 1,
+        "wsOpen": 1,
+        "wsClose": 0,
+        "href": "http://127.0.0.1:5174/"
+      },
+      "surveyDuring": {
+        "ok": true,
+        "err": null,
+        "ms": 554,
+        "name": "P115 Sheet A realtime during"
+      },
+      "walkDuring": {
+        "ok": true,
+        "err": null,
+        "ms": 2455,
+        "name": "P115 walk realtime during"
+      },
+      "plotDuring": {
+        "ok": true,
+        "err": null,
+        "ms": 553
+      },
+      "surveyDuringUi": {
+        "welcome": false,
+        "signing": false,
+        "oops": false,
+        "failed": false,
+        "saving": false,
+        "profile": true,
+        "toasts": [
+          ""
+        ],
+        "wsLive": 1,
+        "wsOpen": 3,
+        "wsClose": 2,
+        "href": "http://127.0.0.1:5173/"
+      },
+      "walkDuringUi": {
+        "welcome": false,
+        "signing": false,
+        "oops": false,
+        "failed": false,
+        "saving": false,
+        "profile": false,
+        "toasts": [
+          ""
+        ],
+        "wsLive": 1,
+        "wsOpen": 1,
+        "wsClose": 0,
+        "href": "http://127.0.0.1:3000/"
+      },
+      "restartExit": 0,
+      "health": "running",
+      "kong": 200,
+      "jwt": "3600",
+      "mid": {
+        "docs": "e15f1111-0001-4000-8000-000000000001|P115 Sheet A realtime during|2026-12-13 23:08:14.984487+00\ne15f1111-0002-4000-8000-000000000002|P115 Sheet B|2026-12-13 23:10:00+00",
+        "items": "a15f1111-0099-4000-8000-000000000099|P115 seed issue|2026-12-13 23:07:58.613999+00",
+        "walks": "d15f1111-0001-4000-8000-000000000001|P115 walk realtime during|2026-12-13 23:08:15.953573+00",
+        "objects": "2",
+        "jobs": "f15f1111-0001-4000-8000-000000000001|P115ZIG307e drawing|A",
+        "docNames": [
+          "P115 Sheet A realtime during",
+          "P115 Sheet B"
+        ],
+        "walkNames": [
+          "P115 walk realtime during"
+        ],
+        "itemTitles": [
+          "P115 seed issue"
+        ],
+        "err": null
+      },
+      "surveyRecoverUi": {
+        "welcome": false,
+        "signing": false,
+        "oops": false,
+        "failed": false,
+        "saving": false,
+        "profile": true,
+        "toasts": [
+          ""
+        ],
+        "wsLive": 2,
+        "wsOpen": 5,
+        "wsClose": 3,
+        "href": "http://127.0.0.1:5173/"
+      },
+      "walkRecoverUi": {
+        "welcome": false,
+        "signing": false,
+        "oops": false,
+        "failed": false,
+        "saving": false,
+        "profile": false,
+        "toasts": [
+          ""
+        ],
+        "wsLive": 1,
+        "wsOpen": 1,
+        "wsClose": 0,
+        "href": "http://127.0.0.1:3000/"
+      },
+      "plotRecoverUi": {
+        "welcome": false,
+        "signing": false,
+        "oops": false,
+        "failed": false,
+        "saving": false,
+        "profile": false,
+        "toasts": [
+          "Sheet B1"
+        ],
+        "wsLive": 1,
+        "wsOpen": 1,
+        "wsClose": 0,
+        "href": "http://127.0.0.1:5174/"
+      },
+      "surveyAfter": {
+        "ok": true,
+        "err": null,
+        "ms": 613,
+        "name": "P115 Sheet A realtime after"
+      },
+      "walkAfter": {
+        "ok": true,
+        "err": null,
+        "ms": 2270,
+        "name": "P115 walk realtime after"
+      },
+      "after": {
+        "docs": "e15f1111-0001-4000-8000-000000000001|P115 Sheet A realtime after|2026-12-13 23:08:24.33787+00\ne15f1111-0002-4000-8000-000000000002|P115 Sheet B|2026-12-13 23:10:00+00",
+        "items": "a15f1111-0099-4000-8000-000000000099|P115 seed issue|2026-12-13 23:07:58.613999+00",
+        "walks": "d15f1111-0001-4000-8000-000000000001|P115 walk realtime after|2026-12-13 23:08:25.105858+00",
+        "objects": "2",
+        "jobs": "f15f1111-0001-4000-8000-000000000001|P115ZIG307e drawing|A",
+        "docNames": [
+          "P115 Sheet A realtime after",
+          "P115 Sheet B"
+        ],
+        "walkNames": [
+          "P115 walk realtime after"
+        ],
+        "itemTitles": [
+          "P115 seed issue"
+        ],
+        "err": null
+      },
+      "jwtAfter": "3600",
+      "outcome": {
+        "surveyDuringSaved": true,
+        "surveyAfterSaved": true,
+        "walkDuringSaved": true,
+        "walkAfterSaved": true,
+        "sessionSurvey": true,
+        "sessionWalk": true,
+        "wsSurvey": 2,
+        "wsWalk": 1,
+        "jwt": "3600",
+        "duplicates": []
+      }
+    },
+    "edge": {
+      "id": "edge",
+      "container": "supabase_edge_runtime_survey-e2e",
+      "before": {
+        "docs": "e15f1111-0001-4000-8000-000000000001|P115 Sheet A realtime after|2026-12-13 23:08:24.33787+00\ne15f1111-0002-4000-8000-000000000002|P115 Sheet B|2026-12-13 23:10:00+00",
+        "items": "a15f1111-0099-4000-8000-000000000099|P115 seed issue|2026-12-13 23:07:58.613999+00",
+        "walks": "d15f1111-0001-4000-8000-000000000001|P115 walk realtime after|2026-12-13 23:08:25.105858+00",
+        "objects": "2",
+        "jobs": "f15f1111-0001-4000-8000-000000000001|P115ZIG307e drawing|A",
+        "docNames": [
+          "P115 Sheet A realtime after",
+          "P115 Sheet B"
+        ],
+        "walkNames": [
+          "P115 walk realtime after"
+        ],
+        "itemTitles": [
+          "P115 seed issue"
+        ],
+        "err": null
+      },
+      "surveyBefore": {
+        "welcome": false,
+        "signing": false,
+        "oops": false,
+        "failed": false,
+        "saving": false,
+        "profile": true,
+        "toasts": [
+          ""
+        ],
+        "wsLive": 2,
+        "wsOpen": 5,
+        "wsClose": 3,
+        "href": "http://127.0.0.1:5173/"
+      },
+      "walkBefore": {
+        "welcome": false,
+        "signing": false,
+        "oops": false,
+        "failed": false,
+        "saving": false,
+        "profile": false,
+        "toasts": [
+          ""
+        ],
+        "wsLive": 1,
+        "wsOpen": 1,
+        "wsClose": 0,
+        "href": "http://127.0.0.1:3000/walkthroughs/d15f1111-0001-4000-8000-000000000001"
+      },
+      "plotBefore": {
+        "welcome": false,
+        "signing": false,
+        "oops": false,
+        "failed": false,
+        "saving": false,
+        "profile": false,
+        "toasts": [
+          "Sheet B1"
+        ],
+        "wsLive": 1,
+        "wsOpen": 1,
+        "wsClose": 0,
+        "href": "http://127.0.0.1:5174/"
+      },
+      "surveyDuring": {
+        "ok": true,
+        "err": null,
+        "ms": 658,
+        "name": "P115 Sheet A edge during"
+      },
+      "walkDuring": {
+        "ok": true,
+        "err": null,
+        "ms": 2301,
+        "name": "P115 walk edge during"
+      },
+      "plotDuring": {
+        "ok": true,
+        "err": null,
+        "ms": 468
+      },
+      "surveyDuringUi": {
+        "welcome": false,
+        "signing": false,
+        "oops": false,
+        "failed": false,
+        "saving": false,
+        "profile": true,
+        "toasts": [
+          ""
+        ],
+        "wsLive": 2,
+        "wsOpen": 5,
+        "wsClose": 3,
+        "href": "http://127.0.0.1:5173/"
+      },
+      "walkDuringUi": {
+        "welcome": false,
+        "signing": false,
+        "oops": false,
+        "failed": false,
+        "saving": false,
+        "profile": false,
+        "toasts": [
+          ""
+        ],
+        "wsLive": 1,
+        "wsOpen": 1,
+        "wsClose": 0,
+        "href": "http://127.0.0.1:3000/"
+      },
+      "restartExit": 0,
+      "health": "running",
+      "kong": 200,
+      "jwt": "3600",
+      "mid": {
+        "docs": "e15f1111-0001-4000-8000-000000000001|P115 Sheet A edge during|2026-12-13 23:08:35.28073+00\ne15f1111-0002-4000-8000-000000000002|P115 Sheet B|2026-12-13 23:10:00+00",
+        "items": "a15f1111-0099-4000-8000-000000000099|P115 seed issue|2026-12-13 23:07:58.613999+00",
+        "walks": "d15f1111-0001-4000-8000-000000000001|P115 walk edge during|2026-12-13 23:08:36.086381+00",
+        "objects": "2",
+        "jobs": "f15f1111-0001-4000-8000-000000000001|P115ZIG307e drawing|A",
+        "docNames": [
+          "P115 Sheet A edge during",
+          "P115 Sheet B"
+        ],
+        "walkNames": [
+          "P115 walk edge during"
+        ],
+        "itemTitles": [
+          "P115 seed issue"
+        ],
+        "err": null
+      },
+      "surveyRecoverUi": {
+        "welcome": false,
+        "signing": false,
+        "oops": false,
+        "failed": false,
+        "saving": false,
+        "profile": true,
+        "toasts": [
+          ""
+        ],
+        "wsLive": 2,
+        "wsOpen": 5,
+        "wsClose": 3,
+        "href": "http://127.0.0.1:5173/"
+      },
+      "walkRecoverUi": {
+        "welcome": false,
+        "signing": false,
+        "oops": false,
+        "failed": false,
+        "saving": false,
+        "profile": false,
+        "toasts": [
+          ""
+        ],
+        "wsLive": 1,
+        "wsOpen": 1,
+        "wsClose": 0,
+        "href": "http://127.0.0.1:3000/"
+      },
+      "plotRecoverUi": {
+        "welcome": false,
+        "signing": false,
+        "oops": false,
+        "failed": false,
+        "saving": false,
+        "profile": false,
+        "toasts": [
+          "Sheet B2"
+        ],
+        "wsLive": 1,
+        "wsOpen": 1,
+        "wsClose": 0,
+        "href": "http://127.0.0.1:5174/"
+      },
+      "surveyAfter": {
+        "ok": true,
+        "err": null,
+        "ms": 604,
+        "name": "P115 Sheet A edge after"
+      },
+      "walkAfter": {
+        "ok": true,
+        "err": null,
+        "ms": 2365,
+        "name": "P115 walk edge after"
+      },
+      "after": {
+        "docs": "e15f1111-0001-4000-8000-000000000001|P115 Sheet A edge after|2026-12-13 23:08:50.070367+00\ne15f1111-0002-4000-8000-000000000002|P115 Sheet B|2026-12-13 23:10:00+00",
+        "items": "a15f1111-0099-4000-8000-000000000099|P115 seed issue|2026-12-13 23:07:58.613999+00",
+        "walks": "d15f1111-0001-4000-8000-000000000001|P115 walk edge after|2026-12-13 23:08:50.956601+00",
+        "objects": "2",
+        "jobs": "f15f1111-0001-4000-8000-000000000001|P115ZIG307e drawing|A",
+        "docNames": [
+          "P115 Sheet A edge after",
+          "P115 Sheet B"
+        ],
+        "walkNames": [
+          "P115 walk edge after"
+        ],
+        "itemTitles": [
+          "P115 seed issue"
+        ],
+        "err": null
+      },
+      "jwtAfter": "3600",
+      "outcome": {
+        "surveyDuringSaved": true,
+        "surveyAfterSaved": true,
+        "walkDuringSaved": true,
+        "walkAfterSaved": true,
+        "sessionSurvey": true,
+        "sessionWalk": true,
+        "wsSurvey": 2,
+        "wsWalk": 1,
+        "jwt": "3600",
+        "duplicates": []
+      }
+    },
+    "storage": {
+      "id": "storage",
+      "container": "supabase_storage_survey-e2e",
+      "before": {
+        "docs": "e15f1111-0001-4000-8000-000000000001|P115 Sheet A edge after|2026-12-13 23:08:50.070367+00\ne15f1111-0002-4000-8000-000000000002|P115 Sheet B|2026-12-13 23:10:00+00",
+        "items": "a15f1111-0099-4000-8000-000000000099|P115 seed issue|2026-12-13 23:07:58.613999+00",
+        "walks": "d15f1111-0001-4000-8000-000000000001|P115 walk edge after|2026-12-13 23:08:50.956601+00",
+        "objects": "2",
+        "jobs": "f15f1111-0001-4000-8000-000000000001|P115ZIG307e drawing|A",
+        "docNames": [
+          "P115 Sheet A edge after",
+          "P115 Sheet B"
+        ],
+        "walkNames": [
+          "P115 walk edge after"
+        ],
+        "itemTitles": [
+          "P115 seed issue"
+        ],
+        "err": null
+      },
+      "surveyBefore": {
+        "welcome": false,
+        "signing": false,
+        "oops": false,
+        "failed": false,
+        "saving": false,
+        "profile": true,
+        "toasts": [
+          ""
+        ],
+        "wsLive": 2,
+        "wsOpen": 5,
+        "wsClose": 3,
+        "href": "http://127.0.0.1:5173/"
+      },
+      "walkBefore": {
+        "welcome": false,
+        "signing": false,
+        "oops": false,
+        "failed": false,
+        "saving": false,
+        "profile": false,
+        "toasts": [
+          ""
+        ],
+        "wsLive": 1,
+        "wsOpen": 1,
+        "wsClose": 0,
+        "href": "http://127.0.0.1:3000/walkthroughs/d15f1111-0001-4000-8000-000000000001"
+      },
+      "plotBefore": {
+        "welcome": false,
+        "signing": false,
+        "oops": false,
+        "failed": false,
+        "saving": false,
+        "profile": false,
+        "toasts": [
+          "Sheet B2"
+        ],
+        "wsLive": 1,
+        "wsOpen": 1,
+        "wsClose": 0,
+        "href": "http://127.0.0.1:5174/"
+      },
+      "surveyDuring": {
+        "ok": true,
+        "err": null,
+        "ms": 517,
+        "name": "P115 Sheet A storage during"
+      },
+      "walkDuring": {
+        "ok": true,
+        "err": null,
+        "ms": 2337,
+        "name": "P115 walk storage during"
+      },
+      "plotDuring": {
+        "ok": true,
+        "err": null,
+        "ms": 469
+      },
+      "surveyDuringUi": {
+        "welcome": false,
+        "signing": false,
+        "oops": false,
+        "failed": false,
+        "saving": false,
+        "profile": true,
+        "toasts": [
+          ""
+        ],
+        "wsLive": 2,
+        "wsOpen": 5,
+        "wsClose": 3,
+        "href": "http://127.0.0.1:5173/"
+      },
+      "walkDuringUi": {
+        "welcome": false,
+        "signing": false,
+        "oops": false,
+        "failed": false,
+        "saving": false,
+        "profile": false,
+        "toasts": [
+          ""
+        ],
+        "wsLive": 1,
+        "wsOpen": 1,
+        "wsClose": 0,
+        "href": "http://127.0.0.1:3000/"
+      },
+      "restartExit": 0,
+      "health": "healthy",
+      "kong": 200,
+      "jwt": "3600",
+      "mid": {
+        "docs": "e15f1111-0001-4000-8000-000000000001|P115 Sheet A storage during|2026-12-13 23:08:59.855203+00\ne15f1111-0002-4000-8000-000000000002|P115 Sheet B|2026-12-13 23:10:00+00",
+        "items": "a15f1111-0099-4000-8000-000000000099|P115 seed issue|2026-12-13 23:07:58.613999+00",
+        "walks": "d15f1111-0001-4000-8000-000000000001|P115 walk storage during|2026-12-13 23:09:00.706246+00",
+        "objects": "2",
+        "jobs": "f15f1111-0001-4000-8000-000000000001|P115ZIG307e drawing|A",
+        "docNames": [
+          "P115 Sheet A storage during",
+          "P115 Sheet B"
+        ],
+        "walkNames": [
+          "P115 walk storage during"
+        ],
+        "itemTitles": [
+          "P115 seed issue"
+        ],
+        "err": null
+      },
+      "surveyRecoverUi": {
+        "welcome": false,
+        "signing": false,
+        "oops": false,
+        "failed": false,
+        "saving": false,
+        "profile": true,
+        "toasts": [
+          ""
+        ],
+        "wsLive": 2,
+        "wsOpen": 5,
+        "wsClose": 3,
+        "href": "http://127.0.0.1:5173/"
+      },
+      "walkRecoverUi": {
+        "welcome": false,
+        "signing": false,
+        "oops": false,
+        "failed": false,
+        "saving": false,
+        "profile": false,
+        "toasts": [
+          ""
+        ],
+        "wsLive": 1,
+        "wsOpen": 1,
+        "wsClose": 0,
+        "href": "http://127.0.0.1:3000/"
+      },
+      "plotRecoverUi": {
+        "welcome": false,
+        "signing": false,
+        "oops": false,
+        "failed": false,
+        "saving": false,
+        "profile": false,
+        "toasts": [
+          "Sheet B3"
+        ],
+        "wsLive": 1,
+        "wsOpen": 1,
+        "wsClose": 0,
+        "href": "http://127.0.0.1:5174/"
+      },
+      "surveyAfter": {
+        "ok": true,
+        "err": null,
+        "ms": 658,
+        "name": "P115 Sheet A storage after"
+      },
+      "walkAfter": {
+        "ok": true,
+        "err": null,
+        "ms": 2294,
+        "name": "P115 walk storage after"
+      },
+      "after": {
+        "docs": "e15f1111-0001-4000-8000-000000000001|P115 Sheet A storage after|2026-12-13 23:09:15.74953+00\ne15f1111-0002-4000-8000-000000000002|P115 Sheet B|2026-12-13 23:10:00+00",
+        "items": "a15f1111-0099-4000-8000-000000000099|P115 seed issue|2026-12-13 23:07:58.613999+00",
+        "walks": "d15f1111-0001-4000-8000-000000000001|P115 walk storage after|2026-12-13 23:09:16.572595+00",
+        "objects": "2",
+        "jobs": "f15f1111-0001-4000-8000-000000000001|P115ZIG307e drawing|A",
+        "docNames": [
+          "P115 Sheet A storage after",
+          "P115 Sheet B"
+        ],
+        "walkNames": [
+          "P115 walk storage after"
+        ],
+        "itemTitles": [
+          "P115 seed issue"
+        ],
+        "err": null
+      },
+      "jwtAfter": "3600",
+      "outcome": {
+        "surveyDuringSaved": true,
+        "surveyAfterSaved": true,
+        "walkDuringSaved": true,
+        "walkAfterSaved": true,
+        "sessionSurvey": true,
+        "sessionWalk": true,
+        "wsSurvey": 2,
+        "wsWalk": 1,
+        "jwt": "3600",
+        "duplicates": []
+      }
+    },
+    "auth": {
+      "id": "auth",
+      "container": "supabase_auth_survey-e2e",
+      "before": {
+        "docs": "e15f1111-0001-4000-8000-000000000001|P115 Sheet A storage after|2026-12-13 23:09:15.74953+00\ne15f1111-0002-4000-8000-000000000002|P115 Sheet B|2026-12-13 23:10:00+00",
+        "items": "a15f1111-0099-4000-8000-000000000099|P115 seed issue|2026-12-13 23:07:58.613999+00",
+        "walks": "d15f1111-0001-4000-8000-000000000001|P115 walk storage after|2026-12-13 23:09:16.572595+00",
+        "objects": "2",
+        "jobs": "f15f1111-0001-4000-8000-000000000001|P115ZIG307e drawing|A",
+        "docNames": [
+          "P115 Sheet A storage after",
+          "P115 Sheet B"
+        ],
+        "walkNames": [
+          "P115 walk storage after"
+        ],
+        "itemTitles": [
+          "P115 seed issue"
+        ],
+        "err": null
+      },
+      "surveyBefore": {
+        "welcome": false,
+        "signing": false,
+        "oops": false,
+        "failed": false,
+        "saving": false,
+        "profile": true,
+        "toasts": [
+          ""
+        ],
+        "wsLive": 2,
+        "wsOpen": 5,
+        "wsClose": 3,
+        "href": "http://127.0.0.1:5173/"
+      },
+      "walkBefore": {
+        "welcome": false,
+        "signing": false,
+        "oops": false,
+        "failed": false,
+        "saving": false,
+        "profile": false,
+        "toasts": [
+          ""
+        ],
+        "wsLive": 1,
+        "wsOpen": 1,
+        "wsClose": 0,
+        "href": "http://127.0.0.1:3000/walkthroughs/d15f1111-0001-4000-8000-000000000001"
+      },
+      "plotBefore": {
+        "welcome": false,
+        "signing": false,
+        "oops": false,
+        "failed": false,
+        "saving": false,
+        "profile": false,
+        "toasts": [
+          "Sheet B3"
+        ],
+        "wsLive": 1,
+        "wsOpen": 1,
+        "wsClose": 0,
+        "href": "http://127.0.0.1:5174/"
+      },
+      "surveyDuring": {
+        "ok": true,
+        "err": null,
+        "ms": 637,
+        "name": "P115 Sheet A auth during"
+      },
+      "walkDuring": {
+        "ok": true,
+        "err": null,
+        "ms": 2358,
+        "name": "P115 walk auth during"
+      },
+      "plotDuring": {
+        "ok": true,
+        "err": null,
+        "ms": 483
+      },
+      "surveyDuringUi": {
+        "welcome": false,
+        "signing": false,
+        "oops": false,
+        "failed": false,
+        "saving": false,
+        "profile": true,
+        "toasts": [
+          ""
+        ],
+        "wsLive": 2,
+        "wsOpen": 5,
+        "wsClose": 3,
+        "href": "http://127.0.0.1:5173/"
+      },
+      "walkDuringUi": {
+        "welcome": false,
+        "signing": false,
+        "oops": false,
+        "failed": false,
+        "saving": false,
+        "profile": false,
+        "toasts": [
+          ""
+        ],
+        "wsLive": 1,
+        "wsOpen": 1,
+        "wsClose": 0,
+        "href": "http://127.0.0.1:3000/"
+      },
+      "restartExit": 0,
+      "health": "healthy",
+      "kong": 200,
+      "jwt": "3600",
+      "mid": {
+        "docs": "e15f1111-0001-4000-8000-000000000001|P115 Sheet A auth during|2026-12-13 23:09:25.375257+00\ne15f1111-0002-4000-8000-000000000002|P115 Sheet B|2026-12-13 23:10:00+00",
+        "items": "a15f1111-0099-4000-8000-000000000099|P115 seed issue|2026-12-13 23:07:58.613999+00",
+        "walks": "d15f1111-0001-4000-8000-000000000001|P115 walk auth during|2026-12-13 23:09:26.241125+00",
+        "objects": "2",
+        "jobs": "f15f1111-0001-4000-8000-000000000001|P115ZIG307e drawing|A",
+        "docNames": [
+          "P115 Sheet A auth during",
+          "P115 Sheet B"
+        ],
+        "walkNames": [
+          "P115 walk auth during"
+        ],
+        "itemTitles": [
+          "P115 seed issue"
+        ],
+        "err": null
+      },
+      "surveyRecoverUi": {
+        "welcome": false,
+        "signing": false,
+        "oops": false,
+        "failed": false,
+        "saving": false,
+        "profile": true,
+        "toasts": [
+          ""
+        ],
+        "wsLive": 2,
+        "wsOpen": 5,
+        "wsClose": 3,
+        "href": "http://127.0.0.1:5173/"
+      },
+      "walkRecoverUi": {
+        "welcome": false,
+        "signing": false,
+        "oops": false,
+        "failed": false,
+        "saving": false,
+        "profile": false,
+        "toasts": [
+          ""
+        ],
+        "wsLive": 1,
+        "wsOpen": 1,
+        "wsClose": 0,
+        "href": "http://127.0.0.1:3000/"
+      },
+      "plotRecoverUi": {
+        "welcome": false,
+        "signing": false,
+        "oops": false,
+        "failed": false,
+        "saving": false,
+        "profile": false,
+        "toasts": [
+          "Sheet B4"
+        ],
+        "wsLive": 1,
+        "wsOpen": 1,
+        "wsClose": 0,
+        "href": "http://127.0.0.1:5174/"
+      },
+      "surveyAfter": {
+        "ok": true,
+        "err": null,
+        "ms": 584,
+        "name": "P115 Sheet A auth after"
+      },
+      "walkAfter": {
+        "ok": true,
+        "err": null,
+        "ms": 2337,
+        "name": "P115 walk auth after"
+      },
+      "after": {
+        "docs": "e15f1111-0001-4000-8000-000000000001|P115 Sheet A auth after|2026-12-13 23:09:40.800991+00\ne15f1111-0002-4000-8000-000000000002|P115 Sheet B|2026-12-13 23:10:00+00",
+        "items": "a15f1111-0099-4000-8000-000000000099|P115 seed issue|2026-12-13 23:07:58.613999+00",
+        "walks": "d15f1111-0001-4000-8000-000000000001|P115 walk auth after|2026-12-13 23:09:41.643887+00",
+        "objects": "2",
+        "jobs": "f15f1111-0001-4000-8000-000000000001|P115ZIG307e drawing|A",
+        "docNames": [
+          "P115 Sheet A auth after",
+          "P115 Sheet B"
+        ],
+        "walkNames": [
+          "P115 walk auth after"
+        ],
+        "itemTitles": [
+          "P115 seed issue"
+        ],
+        "err": null
+      },
+      "jwtAfter": "3600",
+      "outcome": {
+        "surveyDuringSaved": true,
+        "surveyAfterSaved": true,
+        "walkDuringSaved": true,
+        "walkAfterSaved": true,
+        "sessionSurvey": true,
+        "sessionWalk": true,
+        "wsSurvey": 2,
+        "wsWalk": 1,
+        "jwt": "3600",
+        "duplicates": []
+      }
+    },
+    "kong": {
+      "id": "kong",
+      "container": "supabase_kong_survey-e2e",
+      "before": {
+        "docs": "e15f1111-0001-4000-8000-000000000001|P115 Sheet A auth after|2026-12-13 23:09:40.800991+00\ne15f1111-0002-4000-8000-000000000002|P115 Sheet B|2026-12-13 23:10:00+00",
+        "items": "a15f1111-0099-4000-8000-000000000099|P115 seed issue|2026-12-13 23:07:58.613999+00",
+        "walks": "d15f1111-0001-4000-8000-000000000001|P115 walk auth after|2026-12-13 23:09:41.643887+00",
+        "objects": "2",
+        "jobs": "f15f1111-0001-4000-8000-000000000001|P115ZIG307e drawing|A",
+        "docNames": [
+          "P115 Sheet A auth after",
+          "P115 Sheet B"
+        ],
+        "walkNames": [
+          "P115 walk auth after"
+        ],
+        "itemTitles": [
+          "P115 seed issue"
+        ],
+        "err": null
+      },
+      "surveyBefore": {
+        "welcome": false,
+        "signing": false,
+        "oops": false,
+        "failed": false,
+        "saving": false,
+        "profile": true,
+        "toasts": [
+          ""
+        ],
+        "wsLive": 2,
+        "wsOpen": 5,
+        "wsClose": 3,
+        "href": "http://127.0.0.1:5173/"
+      },
+      "walkBefore": {
+        "welcome": false,
+        "signing": false,
+        "oops": false,
+        "failed": false,
+        "saving": false,
+        "profile": false,
+        "toasts": [
+          ""
+        ],
+        "wsLive": 1,
+        "wsOpen": 1,
+        "wsClose": 0,
+        "href": "http://127.0.0.1:3000/walkthroughs/d15f1111-0001-4000-8000-000000000001"
+      },
+      "plotBefore": {
+        "welcome": false,
+        "signing": false,
+        "oops": false,
+        "failed": false,
+        "saving": false,
+        "profile": false,
+        "toasts": [
+          "Sheet B4"
+        ],
+        "wsLive": 1,
+        "wsOpen": 1,
+        "wsClose": 0,
+        "href": "http://127.0.0.1:5174/"
+      },
+      "surveyDuring": {
+        "ok": true,
+        "err": null,
+        "ms": 568,
+        "name": "P115 Sheet A kong during"
+      },
+      "walkDuring": {
+        "ok": true,
+        "err": null,
+        "ms": 2379,
+        "name": "P115 walk kong during"
+      },
+      "plotDuring": {
+        "ok": true,
+        "err": null,
+        "ms": 463
+      },
+      "surveyDuringUi": {
+        "welcome": false,
+        "signing": false,
+        "oops": false,
+        "failed": false,
+        "saving": false,
+        "profile": true,
+        "toasts": [
+          ""
+        ],
+        "wsLive": 2,
+        "wsOpen": 5,
+        "wsClose": 3,
+        "href": "http://127.0.0.1:5173/"
+      },
+      "walkDuringUi": {
+        "welcome": false,
+        "signing": false,
+        "oops": false,
+        "failed": false,
+        "saving": false,
+        "profile": false,
+        "toasts": [
+          ""
+        ],
+        "wsLive": 1,
+        "wsOpen": 1,
+        "wsClose": 0,
+        "href": "http://127.0.0.1:3000/"
+      },
+      "restartExit": 0,
+      "health": "healthy",
+      "kong": 200,
+      "jwt": "3600",
+      "mid": {
+        "docs": "e15f1111-0001-4000-8000-000000000001|P115 Sheet A kong during|2026-12-13 23:09:51.008162+00\ne15f1111-0002-4000-8000-000000000002|P115 Sheet B|2026-12-13 23:10:00+00",
+        "items": "a15f1111-0099-4000-8000-000000000099|P115 seed issue|2026-12-13 23:07:58.613999+00",
+        "walks": "d15f1111-0001-4000-8000-000000000001|P115 walk kong during|2026-12-13 23:09:51.889723+00",
+        "objects": "2",
+        "jobs": "f15f1111-0001-4000-8000-000000000001|P115ZIG307e drawing|A",
+        "docNames": [
+          "P115 Sheet A kong during",
+          "P115 Sheet B"
+        ],
+        "walkNames": [
+          "P115 walk kong during"
+        ],
+        "itemTitles": [
+          "P115 seed issue"
+        ],
+        "err": null
+      },
+      "surveyRecoverUi": {
+        "welcome": false,
+        "signing": false,
+        "oops": false,
+        "failed": false,
+        "saving": false,
+        "profile": true,
+        "toasts": [
+          ""
+        ],
+        "wsLive": 2,
+        "wsOpen": 6,
+        "wsClose": 4,
+        "href": "http://127.0.0.1:5173/"
+      },
+      "walkRecoverUi": {
+        "welcome": false,
+        "signing": false,
+        "oops": false,
+        "failed": false,
+        "saving": false,
+        "profile": false,
+        "toasts": [
+          ""
+        ],
+        "wsLive": 1,
+        "wsOpen": 1,
+        "wsClose": 0,
+        "href": "http://127.0.0.1:3000/"
+      },
+      "plotRecoverUi": {
+        "welcome": false,
+        "signing": false,
+        "oops": false,
+        "failed": false,
+        "saving": false,
+        "profile": false,
+        "toasts": [
+          "Sheet B5"
+        ],
+        "wsLive": 1,
+        "wsOpen": 1,
+        "wsClose": 0,
+        "href": "http://127.0.0.1:5174/"
+      },
+      "surveyAfter": {
+        "ok": true,
+        "err": null,
+        "ms": 569,
+        "name": "P115 Sheet A kong after"
+      },
+      "walkAfter": {
+        "ok": true,
+        "err": null,
+        "ms": 2239,
+        "name": "P115 walk kong after"
+      },
+      "after": {
+        "docs": "e15f1111-0001-4000-8000-000000000001|P115 Sheet A kong after|2026-12-13 23:10:16.816911+00\ne15f1111-0002-4000-8000-000000000002|P115 Sheet B|2026-12-13 23:10:00+00",
+        "items": "a15f1111-0099-4000-8000-000000000099|P115 seed issue|2026-12-13 23:07:58.613999+00",
+        "walks": "d15f1111-0001-4000-8000-000000000001|P115 walk kong after|2026-12-13 23:10:17.56956+00",
+        "objects": "2",
+        "jobs": "f15f1111-0001-4000-8000-000000000001|P115ZIG307e drawing|A",
+        "docNames": [
+          "P115 Sheet A kong after",
+          "P115 Sheet B"
+        ],
+        "walkNames": [
+          "P115 walk kong after"
+        ],
+        "itemTitles": [
+          "P115 seed issue"
+        ],
+        "err": null
+      },
+      "jwtAfter": "3600",
+      "outcome": {
+        "surveyDuringSaved": true,
+        "surveyAfterSaved": true,
+        "walkDuringSaved": true,
+        "walkAfterSaved": true,
+        "sessionSurvey": true,
+        "sessionWalk": true,
+        "wsSurvey": 2,
+        "wsWalk": 1,
+        "jwt": "3600",
+        "duplicates": []
+      }
+    },
+    "postgres": {
+      "id": "postgres",
+      "container": "supabase_db_survey-e2e",
+      "before": {
+        "docs": "e15f1111-0001-4000-8000-000000000001|P115 Sheet A kong after|2026-12-13 23:10:16.816911+00\ne15f1111-0002-4000-8000-000000000002|P115 Sheet B|2026-12-13 23:10:00+00",
+        "items": "a15f1111-0099-4000-8000-000000000099|P115 seed issue|2026-12-13 23:07:58.613999+00",
+        "walks": "d15f1111-0001-4000-8000-000000000001|P115 walk kong after|2026-12-13 23:10:17.56956+00",
+        "objects": "2",
+        "jobs": "f15f1111-0001-4000-8000-000000000001|P115ZIG307e drawing|A",
+        "docNames": [
+          "P115 Sheet A kong after",
+          "P115 Sheet B"
+        ],
+        "walkNames": [
+          "P115 walk kong after"
+        ],
+        "itemTitles": [
+          "P115 seed issue"
+        ],
+        "err": null
+      },
+      "surveyBefore": {
+        "welcome": false,
+        "signing": false,
+        "oops": false,
+        "failed": false,
+        "saving": false,
+        "profile": true,
+        "toasts": [
+          ""
+        ],
+        "wsLive": 2,
+        "wsOpen": 6,
+        "wsClose": 4,
+        "href": "http://127.0.0.1:5173/"
+      },
+      "walkBefore": {
+        "welcome": false,
+        "signing": false,
+        "oops": false,
+        "failed": false,
+        "saving": false,
+        "profile": false,
+        "toasts": [
+          ""
+        ],
+        "wsLive": 1,
+        "wsOpen": 1,
+        "wsClose": 0,
+        "href": "http://127.0.0.1:3000/walkthroughs/d15f1111-0001-4000-8000-000000000001"
+      },
+      "plotBefore": {
+        "welcome": false,
+        "signing": false,
+        "oops": false,
+        "failed": false,
+        "saving": false,
+        "profile": false,
+        "toasts": [
+          "Sheet B5"
+        ],
+        "wsLive": 1,
+        "wsOpen": 1,
+        "wsClose": 0,
+        "href": "http://127.0.0.1:5174/"
+      },
+      "surveyDuring": {
+        "ok": true,
+        "err": null,
+        "ms": 590,
+        "name": "P115 Sheet A postgres during"
+      },
+      "walkDuring": {
+        "ok": true,
+        "err": null,
+        "ms": 2359,
+        "name": "P115 walk postgres during"
+      },
+      "plotDuring": {
+        "ok": true,
+        "err": null,
+        "ms": 496
+      },
+      "surveyDuringUi": {
+        "welcome": false,
+        "signing": false,
+        "oops": false,
+        "failed": false,
+        "saving": false,
+        "profile": true,
+        "toasts": [
+          ""
+        ],
+        "wsLive": 2,
+        "wsOpen": 6,
+        "wsClose": 4,
+        "href": "http://127.0.0.1:5173/"
+      },
+      "walkDuringUi": {
+        "welcome": false,
+        "signing": false,
+        "oops": false,
+        "failed": false,
+        "saving": false,
+        "profile": false,
+        "toasts": [
+          ""
+        ],
+        "wsLive": 1,
+        "wsOpen": 1,
+        "wsClose": 0,
+        "href": "http://127.0.0.1:3000/"
+      },
+      "restartExit": 0,
+      "health": "healthy",
+      "kong": 200,
+      "jwt": "3600",
+      "mid": {
+        "docs": "e15f1111-0001-4000-8000-000000000001|P115 Sheet A postgres during|2026-12-13 23:10:26.836756+00\ne15f1111-0002-4000-8000-000000000002|P115 Sheet B|2026-12-13 23:10:00+00",
+        "items": "a15f1111-0099-4000-8000-000000000099|P115 seed issue|2026-12-13 23:07:58.613999+00",
+        "walks": "d15f1111-0001-4000-8000-000000000001|P115 walk postgres during|2026-12-13 23:10:27.703981+00",
+        "objects": "2",
+        "jobs": "f15f1111-0001-4000-8000-000000000001|P115ZIG307e drawing|A",
+        "docNames": [
+          "P115 Sheet A postgres during",
+          "P115 Sheet B"
+        ],
+        "walkNames": [
+          "P115 walk postgres during"
+        ],
+        "itemTitles": [
+          "P115 seed issue"
+        ],
+        "err": null
+      },
+      "surveyRecoverUi": {
+        "welcome": false,
+        "signing": false,
+        "oops": false,
+        "failed": false,
+        "saving": false,
+        "profile": true,
+        "toasts": [
+          ""
+        ],
+        "wsLive": 2,
+        "wsOpen": 8,
+        "wsClose": 6,
+        "href": "http://127.0.0.1:5173/"
+      },
+      "walkRecoverUi": {
+        "welcome": false,
+        "signing": false,
+        "oops": false,
+        "failed": false,
+        "saving": false,
+        "profile": false,
+        "toasts": [
+          ""
+        ],
+        "wsLive": 1,
+        "wsOpen": 1,
+        "wsClose": 0,
+        "href": "http://127.0.0.1:3000/"
+      },
+      "plotRecoverUi": {
+        "welcome": false,
+        "signing": false,
+        "oops": false,
+        "failed": false,
+        "saving": false,
+        "profile": false,
+        "toasts": [
+          "Sheet B6"
+        ],
+        "wsLive": 1,
+        "wsOpen": 1,
+        "wsClose": 0,
+        "href": "http://127.0.0.1:5174/"
+      },
+      "surveyAfter": {
+        "ok": true,
+        "err": null,
+        "ms": 604,
+        "name": "P115 Sheet A postgres after"
+      },
+      "walkAfter": {
+        "ok": true,
+        "err": null,
+        "ms": 2382,
+        "name": "P115 walk postgres after"
+      },
+      "after": {
+        "docs": "e15f1111-0001-4000-8000-000000000001|P115 Sheet A postgres during|2026-12-13 23:10:26.836756+00\ne15f1111-0002-4000-8000-000000000002|P115 Sheet B|2026-12-13 23:10:00+00",
+        "items": "a15f1111-0099-4000-8000-000000000099|P115 seed issue|2026-12-13 23:07:58.613999+00",
+        "walks": "d15f1111-0001-4000-8000-000000000001|P115 walk postgres during|2026-12-13 23:10:27.703981+00",
+        "objects": "2",
+        "jobs": "f15f1111-0001-4000-8000-000000000001|P115ZIG307e drawing|A",
+        "docNames": [
+          "P115 Sheet A postgres during",
+          "P115 Sheet B"
+        ],
+        "walkNames": [
+          "P115 walk postgres during"
+        ],
+        "itemTitles": [
+          "P115 seed issue"
+        ],
+        "err": null
+      },
+      "jwtAfter": "3600",
+      "outcome": {
+        "surveyDuringSaved": true,
+        "surveyAfterSaved": false,
+        "walkDuringSaved": true,
+        "walkAfterSaved": false,
+        "sessionSurvey": true,
+        "sessionWalk": true,
+        "wsSurvey": 2,
+        "wsWalk": 1,
+        "jwt": "3600",
+        "duplicates": []
+      }
+    }
+  },
+  "full": {
+    "before": {
+      "survey": {
+        "welcome": false,
+        "signing": false,
+        "oops": false,
+        "failed": false,
+        "saving": false,
+        "profile": true,
+        "toasts": [
+          ""
+        ],
+        "wsLive": 2,
+        "wsOpen": 8,
+        "wsClose": 6,
+        "href": "http://127.0.0.1:5173/"
+      },
+      "walk": {
+        "welcome": false,
+        "signing": false,
+        "oops": false,
+        "failed": false,
+        "saving": false,
+        "profile": false,
+        "toasts": [
+          "",
+          "Walkthrough not found."
+        ],
+        "wsLive": 1,
+        "wsOpen": 1,
+        "wsClose": 0,
+        "href": "http://127.0.0.1:3000/"
+      },
+      "plot": {
+        "welcome": false,
+        "signing": false,
+        "oops": false,
+        "failed": false,
+        "saving": false,
+        "profile": false,
+        "toasts": [
+          "Sheet B6"
+        ],
+        "wsLive": 1,
+        "wsOpen": 1,
+        "wsClose": 0,
+        "href": "http://127.0.0.1:5174/"
+      },
+      "db": {
+        "docs": "e15f1111-0001-4000-8000-000000000001|P115 Sheet A postgres during|2026-12-13 23:10:26.836756+00\ne15f1111-0002-4000-8000-000000000002|P115 Sheet B|2026-12-13 23:10:00+00",
+        "items": "a15f1111-0099-4000-8000-000000000099|P115 seed issue|2026-12-13 23:07:58.613999+00",
+        "walks": "d15f1111-0001-4000-8000-000000000001|P115 walk postgres during|2026-12-13 23:10:27.703981+00",
+        "objects": "2",
+        "jobs": "f15f1111-0001-4000-8000-000000000001|P115ZIG307e drawing|A",
+        "docNames": [
+          "P115 Sheet A postgres during",
+          "P115 Sheet B"
+        ],
+        "walkNames": [
+          "P115 walk postgres during"
+        ],
+        "itemTitles": [
+          "P115 seed issue"
+        ],
+        "err": null
+      }
+    },
+    "surveyDuring": {
+      "ok": false,
+      "err": "locator.click: Timeout 5000ms exceeded.\nCall log:\n  - waiting for getByRole('button', { name: /P115 Sheet/ }).first()\n    - locator resolved to <div tabindex=\"0\" role=\"button\" data",
+      "ms": 5004,
+      "name": "P115 Sheet A full during"
+    },
+    "walkDuring": {
+      "ok": false,
+      "err": "locator.click: Timeout 4000ms exceeded.\nCall log:\n  - waiting for getByRole('button', { name: /More actions for/ }).first()\n    - locator resolved to <button type=\"button\" aria-has",
+      "ms": 4017,
+      "name": "P115 walk full during"
+    },
+    "surveyDuringUi": {
+      "welcome": false,
+      "signing": false,
+      "oops": false,
+      "failed": false,
+      "saving": false,
+      "profile": true,
+      "toasts": [
+        ""
+      ],
+      "wsLive": 2,
+      "wsOpen": 8,
+      "wsClose": 6,
+      "href": "http://127.0.0.1:5173/"
+    },
+    "exits": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "health": {
+      "supabase_db_survey-e2e": "healthy",
+      "supabase_auth_survey-e2e": "healthy",
+      "supabase_realtime_survey-e2e": "exited",
+      "supabase_storage_survey-e2e": "healthy",
+      "supabase_rest_survey-e2e": "running",
+      "supabase_kong_survey-e2e": "healthy",
+      "supabase_edge_runtime_survey-e2e": "running"
+    },
+    "kong": 200,
+    "jwt": "3600",
+    "mid": {
+      "docs": "e15f1111-0001-4000-8000-000000000001|P115 Sheet A postgres during|2026-12-13 23:10:26.836756+00\ne15f1111-0002-4000-8000-000000000002|P115 Sheet B|2026-12-13 23:10:00+00",
+      "items": "a15f1111-0099-4000-8000-000000000099|P115 seed issue|2026-12-13 23:07:58.613999+00",
+      "walks": "d15f1111-0001-4000-8000-000000000001|P115 walk postgres during|2026-12-13 23:10:27.703981+00",
+      "objects": "2",
+      "jobs": "f15f1111-0001-4000-8000-000000000001|P115ZIG307e drawing|A",
+      "docNames": [
+        "P115 Sheet A postgres during",
+        "P115 Sheet B"
+      ],
+      "walkNames": [
+        "P115 walk postgres during"
+      ],
+      "itemTitles": [
+        "P115 seed issue"
+      ],
+      "err": null
+    },
+    "surveyRecover": {
+      "welcome": false,
+      "signing": false,
+      "oops": false,
+      "failed": false,
+      "saving": false,
+      "profile": true,
+      "toasts": [
+        ""
+      ],
+      "wsLive": 1,
+      "wsOpen": 14,
+      "wsClose": 13,
+      "href": "http://127.0.0.1:5173/"
+    },
+    "walkRecover": {
+      "welcome": false,
+      "signing": false,
+      "oops": false,
+      "failed": false,
+      "saving": false,
+      "profile": false,
+      "toasts": [
+        "",
+        "Walkthrough not found."
+      ],
+      "wsLive": 1,
+      "wsOpen": 1,
+      "wsClose": 0,
+      "href": "http://127.0.0.1:3000/"
+    },
+    "plotRecover": {
+      "welcome": false,
+      "signing": false,
+      "oops": false,
+      "failed": false,
+      "saving": false,
+      "profile": false,
+      "toasts": [
+        "Sheet B6"
+      ],
+      "wsLive": 1,
+      "wsOpen": 1,
+      "wsClose": 0,
+      "href": "http://127.0.0.1:5174/"
+    },
+    "surveyAfter": {
+      "ok": false,
+      "err": "locator.click: Timeout 5000ms exceeded.\nCall log:\n  - waiting for getByRole('button', { name: /P115 Sheet/ }).first()\n    - locator resolved to <div tabindex=\"0\" role=\"button\" data",
+      "ms": 5001,
+      "name": "P115 Sheet A full after"
+    },
+    "walkAfter": {
+      "ok": false,
+      "err": "locator.click: Timeout 4000ms exceeded.\nCall log:\n  - waiting for getByRole('button', { name: /More actions for/ }).first()\n    - locator resolved to <button type=\"button\" aria-has",
+      "ms": 4012,
+      "name": "P115 walk full after"
+    },
+    "after": {
+      "docs": "e15f1111-0001-4000-8000-000000000001|P115 Sheet A postgres during|2026-12-13 23:10:26.836756+00\ne15f1111-0002-4000-8000-000000000002|P115 Sheet B|2026-12-13 23:10:00+00",
+      "items": "a15f1111-0099-4000-8000-000000000099|P115 seed issue|2026-12-13 23:07:58.613999+00",
+      "walks": "d15f1111-0001-4000-8000-000000000001|P115 walk postgres during|2026-12-13 23:10:27.703981+00",
+      "objects": "2",
+      "jobs": "f15f1111-0001-4000-8000-000000000001|P115ZIG307e drawing|A",
+      "docNames": [
+        "P115 Sheet A postgres during",
+        "P115 Sheet B"
+      ],
+      "walkNames": [
+        "P115 walk postgres during"
+      ],
+      "itemTitles": [
+        "P115 seed issue"
+      ],
+      "err": null
+    },
+    "jwtAfter": "3600"
+  },
+  "upload": {
+    "click": true,
+    "ui": {
+      "welcome": false,
+      "signing": false,
+      "oops": false,
+      "failed": false,
+      "saving": false,
+      "profile": true,
+      "toasts": [
+        ""
+      ],
+      "wsLive": 2,
+      "wsOpen": 8,
+      "wsClose": 6,
+      "href": "http://127.0.0.1:5173/"
+    },
+    "afterObjs": "2",
+    "beforeObjs": "2"
+  },
+  "failed": [],
+  "findings": [
+    {
+      "id": "upload-silent-fail",
+      "text": "Upload in flight during Storage restart did not add an object and showed no failure"
+    }
+  ],
+  "baseline": {
+    "survey": {
+      "welcome": false,
+      "signing": false,
+      "oops": false,
+      "failed": false,
+      "saving": false,
+      "profile": true,
+      "toasts": [
+        ""
+      ],
+      "wsLive": 2,
+      "wsOpen": 2,
+      "wsClose": 0,
+      "href": "http://127.0.0.1:5173/"
+    },
+    "walk": {
+      "welcome": false,
+      "signing": false,
+      "oops": false,
+      "failed": false,
+      "saving": false,
+      "profile": false,
+      "toasts": [
+        ""
+      ],
+      "wsLive": 1,
+      "wsOpen": 1,
+      "wsClose": 0,
+      "href": "http://127.0.0.1:3000/walkthroughs/d15f1111-0001-4000-8000-000000000001"
+    },
+    "plot": {
+      "welcome": false,
+      "signing": false,
+      "oops": false,
+      "failed": false,
+      "saving": false,
+      "profile": false,
+      "toasts": [
+        "Opened"
+      ],
+      "wsLive": 1,
+      "wsOpen": 1,
+      "wsClose": 0,
+      "href": "http://127.0.0.1:5174/"
+    },
+    "db": {
+      "docs": "e15f1111-0001-4000-8000-000000000001|P115 Sheet A|2026-12-13 23:10:00+00\ne15f1111-0002-4000-8000-000000000002|P115 Sheet B|2026-12-13 23:10:00+00",
+      "items": "a15f1111-0099-4000-8000-000000000099|P115 seed issue|2026-12-13 23:07:58.613999+00",
+      "walks": "d15f1111-0001-4000-8000-000000000001|P115ZIG307e walk|2026-12-13 23:10:00+00",
+      "objects": "2",
+      "jobs": "f15f1111-0001-4000-8000-000000000001|P115ZIG307e drawing|A",
+      "docNames": [
+        "P115 Sheet A",
+        "P115 Sheet B"
+      ],
+      "walkNames": [
+        "P115ZIG307e walk"
+      ],
+      "itemTitles": [
+        "P115 seed issue"
+      ],
+      "err": null
+    }
+  }
+}

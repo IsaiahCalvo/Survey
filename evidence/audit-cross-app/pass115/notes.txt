@@ -1,0 +1,39 @@
+[2026-12-13T23:07:57.837Z] p115 start jwt=3600
+[2026-12-13T23:07:58.323Z]               0 |                 0 |             0 |                0 | editor | E2E Sample Project |  | (1 row)
+[2026-12-13T23:07:58.646Z] seed DO |  users | projects | docs | owner_name | walks | tier  | -------+----------+------+------------+-------+------ |      3 |        2 |    2 | P115 Owner |     1 | pro | (1 row)
+[2026-12-13T23:07:58.930Z] plot job wrote /home/ubuntu/Plot-jobs/P115ZIG307e/P115.plt
+
+[2026-12-13T23:08:11.372Z] sign-in-open=11853ms
+[2026-12-13T23:08:13.925Z] restart realtime supabase_realtime_survey-e2e status=running
+[2026-12-13T23:08:28.469Z] realtime during survey saved=true after=true welcome=false ws=2 jwt=3600
+[2026-12-13T23:08:28.470Z] restart-realtime=15423ms
+
+[2026-12-13T23:08:34.119Z] restart edge supabase_edge_runtime_survey-e2e status=running
+[2026-12-13T23:08:54.394Z] edge during survey saved=true after=true welcome=false ws=2 jwt=3600
+[2026-12-13T23:08:54.394Z] restart-edge=21802ms
+
+[2026-12-13T23:08:58.832Z] restart storage supabase_storage_survey-e2e status=healthy
+[2026-12-13T23:09:20.161Z] storage during survey saved=true after=true welcome=false ws=2 jwt=3600
+[2026-12-13T23:09:20.161Z] restart-storage=22922ms
+
+[2026-12-13T23:09:24.240Z] restart auth supabase_auth_survey-e2e status=healthy
+[2026-12-13T23:09:45.134Z] auth during survey saved=true after=true welcome=false ws=2 jwt=3600
+[2026-12-13T23:09:45.135Z] restart-auth=22471ms
+
+[2026-12-13T23:09:49.934Z] restart kong supabase_kong_survey-e2e status=healthy
+[2026-12-13T23:10:21.155Z] kong during survey saved=true after=true welcome=false ws=2 jwt=3600
+[2026-12-13T23:10:21.155Z] restart-kong=32789ms
+
+[2026-12-13T23:10:25.746Z] restart postgres supabase_db_survey-e2e status=healthy
+[2026-12-13T23:10:57.639Z] postgres during survey saved=true after=false welcome=false ws=2 jwt=3600
+[2026-12-13T23:10:57.642Z] restart-postgres=33440ms
+
+[2026-12-13T23:11:18.965Z] upload beforeObjs=2 after=2 uiFailed=false
+[2026-12-13T23:11:18.965Z] upload-in-flight=18381ms
+[2026-12-13T23:15:02.424Z] full jwt=3600 kong=200 welcome=false ws=1
+[2026-12-13T23:15:02.425Z] full-stack=222133ms
+[2026-12-13T23:15:04.217Z] FINDING upload-silent-fail Upload in flight during Storage restart did not add an object and showed no failure
+[2026-12-13T23:15:04.217Z] judge=1ms
+[2026-12-13T23:15:05.533Z] wipe SET | DELETE 2 | DELETE 1 | DELETE 0 | DELETE 0 | DELETE 0 | DELETE 0 | DELETE 0 | DELETE 0 | DELETE 11 | DELETE 0 | DELETE 0 | DELETE 0 | DELETE 0 | DELETE 1 | DELETE 1 | DELETE 1 | DELETE 0 | DELETE 2 | DELETE 2 | DELETE 0 | DELETE 0 | DELETE 0 | DELETE 1 | DELETE 2 | DELETE 4 | DELETE 2 | DELETE 0 | DELETE 0 | UPDATE 1 | DELETE 0 | DELETE 0 | DELETE 0 | DELETE 1 | DELETE 1 | DELETE 3 | DELETE 4 | DELETE 3 | DELETE 3 | DELETE 3 | DELETE 3 | DELETE 3 | DELETE 3 | SET |  leftover_users | leftover_projects | leftover_jobs | leftover_objects | eddie  |       sample       | p19  | ----------------+-------------------+---------------+------------------+--------+--------------------+----- |               0 |                 0 |             0 |                0 | editor | E2E Sample Project |  | (1 row)
+[2026-12-13T23:15:05.929Z] wipe=862ms
+
