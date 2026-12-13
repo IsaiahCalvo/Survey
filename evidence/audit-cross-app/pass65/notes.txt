@@ -1,0 +1,24 @@
+[2026-12-13T11:36:37.822Z] shas {"survey":"ea0896ff0","walkthu":"e3d5943","plotMain":"2671aee1f"}
+[2026-12-13T11:36:43.591Z] open-issues=11ms
+[2026-12-13T11:37:59.342Z] SECTION FAIL survey-persist-docs-leak locator.fill: Timeout 30000ms exceeded.
+Call log:
+  - waiting for getByPlaceholder(/Search documents/i).first()
+    - locator resolved to <input value="" placeholder="Search documents and labels..."/>
+    - fill("P65ZIG307e café")
+  - attempting fill action
+    2 × waiting for element to be visible, enabled and editable
+      - element is not visible
+    - retrying fill action
+    - waiting 20ms
+    2 × waiting for element to be visible, enabled and editable
+      - element is not visible
+    - retrying fill action
+      - waiting 100ms
+    60 × waiting for element to be visible, enabled and editable
+       - element is not visible
+     - retrying fill action
+       - waiting 500ms
+
+    at /tmp/p65-run.mjs:230:19
+    at async section (/tmp/p65-run.mjs:37:9)
+    at async file:///tmp/p65-run.mjs:205:1

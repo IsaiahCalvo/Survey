@@ -1,0 +1,29 @@
+{
+  "token": "P65ZIG307e",
+  "ownerId": "c65f0000-0000-4000-8000-000000000001",
+  "ownerEmail": "e2e-p65-owner@example.test",
+  "otherId": "c65f0000-0000-4000-8000-000000000002",
+  "otherEmail": "e2e-p65-other@example.test",
+  "projectId": "48315647-3f4a-4b90-bbdf-783ceaccde04",
+  "secretId": "b6b0ae11-b835-4b88-ad7c-be8f9304c48d",
+  "cafeWalkId": "f6a35983-6f04-4859-8c1d-56892084a47f",
+  "srcId": "d117b718-8df1-41a1-a033-c13634a35237",
+  "issues": "520",
+  "liveIssues": "509",
+  "cafeIssues": "1",
+  "secretIssues": "1",
+  "docs": "24",
+  "walks": "9",
+  "secretWalks": "1",
+  "nodes": "220",
+  "plot": "{\"file\":\"/home/ubuntu/Plot-jobs/P65ZIG307eJob/P65ZIG307ePlot.plt\",\"devices\":521,\"blocks\":[\"C\",\"CR\",\"D\",\"DC\",\"MD\",\"PB\",\"ACP\",\"IC\",\"Switch\",\"WAP\",\"Chair\",\"Table\",\"Sofa\",\"Café Cam\",\"CAM-2 Twin\",\"CAM-10 Twin\"],\"jobs\":[\"P12Pass12Job\",\"P65ZIG307eJob\"]}",
+  "vault": {
+    "olive": "e2e-owner@example.com|c7ef1966-0176-4c09-bb8d-6ee05cd581ed|pro|active",
+    "eddie": "e2e-editor@example.com|f2caad08-b3bf-421c-a1b6-a659d03390d1",
+    "vera": "e2e-viewer@example.com|75797577-218c-443c-84bb-757ca95a6316",
+    "sample": "E2E Sample Project",
+    "eddieP13": "editor",
+    "pin19": "P19 Camera pin",
+    "p12": true
+  }
+}

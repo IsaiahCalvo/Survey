@@ -1,0 +1,515 @@
+{
+  "code": {
+    "survey": "ea0896ff0",
+    "walkthu": "e3d5943",
+    "plotMain": "2671aee1f"
+  },
+  "survey": {
+    "load": {
+      "ms": 11,
+      "count": 509,
+      "openMs": 1438
+    },
+    "chips": "Created by me Assigned to me Due soon Overdue Unstarted 73 Started 219 Done 217 p65-tag Any assignee",
+    "chipCounts": [
+      "73",
+      "219",
+      "217"
+    ],
+    "iss10": {
+      "q": "ISS-10",
+      "ms": 679,
+      "rows": 11,
+      "empty": false,
+      "codes": [
+        "ISS-109",
+        "ISS-108",
+        "ISS-107",
+        "ISS-106",
+        "ISS-105",
+        "ISS-104",
+        "ISS-103",
+        "ISS-102",
+        "ISS-101",
+        "ISS-100",
+        "ISS-10"
+      ],
+      "titles": [
+        "P65ZIG307e issue 109",
+        "P65ZIG307e issue 108",
+        "P65ZIG307e issue 107",
+        "P65ZIG307e issue 106",
+        "P65ZIG307e issue 105",
+        "P65ZIG307e issue 104",
+        "P65ZIG307e issue 103",
+        "P65ZIG307e issue 102"
+      ],
+      "hasSecret": false
+    },
+    "cafe": {
+      "q": "café",
+      "ms": 847,
+      "rows": 1,
+      "empty": false,
+      "codes": [
+        "ISS-2"
+      ],
+      "titles": [
+        "P65ZIG307e café"
+      ],
+      "hasSecret": false
+    },
+    "cafeAscii": {
+      "q": "cafe",
+      "ms": 821,
+      "rows": 0,
+      "empty": true,
+      "codes": [],
+      "titles": [],
+      "hasSecret": false
+    },
+    "twin": {
+      "q": "twin",
+      "ms": 760,
+      "rows": 2,
+      "empty": false,
+      "codes": [
+        "ISS-13",
+        "ISS-12"
+      ],
+      "titles": [
+        "P65ZIG307e twin",
+        "P65ZIG307e twin"
+      ],
+      "hasSecret": false
+    },
+    "emptyTitle": {
+      "q": "issue 14",
+      "ms": 871,
+      "rows": 10,
+      "empty": false,
+      "codes": [
+        "ISS-149",
+        "ISS-148",
+        "ISS-147",
+        "ISS-146",
+        "ISS-145",
+        "ISS-144",
+        "ISS-143",
+        "ISS-142",
+        "ISS-141",
+        "ISS-140"
+      ],
+      "titles": [
+        "P65ZIG307e issue 149",
+        "P65ZIG307e issue 148",
+        "P65ZIG307e issue 147",
+        "P65ZIG307e issue 146",
+        "P65ZIG307e issue 145",
+        "P65ZIG307e issue 144",
+        "P65ZIG307e issue 143",
+        "P65ZIG307e issue 142"
+      ],
+      "hasSecret": false
+    },
+    "secretQ": {
+      "q": "SECRET",
+      "ms": 938,
+      "rows": 0,
+      "empty": true,
+      "codes": [],
+      "titles": [],
+      "hasSecret": false
+    },
+    "miss": {
+      "q": "zzz-no-match-p65",
+      "ms": 899,
+      "rows": 0,
+      "empty": true,
+      "codes": [],
+      "titles": [],
+      "hasSecret": false
+    },
+    "overdue": {
+      "pressed": "true",
+      "rows": 27,
+      "sql": "27"
+    },
+    "overdueAndStarted": {
+      "rows": 20,
+      "sql": "20"
+    },
+    "filterUrl": "http://127.0.0.1:5173/",
+    "sortAsc": [
+      "ISS-1",
+      "ISS-2",
+      "ISS-3",
+      "ISS-4",
+      "ISS-5",
+      "ISS-6",
+      "ISS-7",
+      "ISS-8",
+      "ISS-9",
+      "ISS-10",
+      "ISS-11",
+      "ISS-12"
+    ],
+    "numericOk": true,
+    "summaryFirst": [
+      "No summary",
+      "P65ZIG307e leading",
+      "P65ZIG307e café",
+      "P65ZIG307e hatch",
+      "P65ZIG307e issue 1",
+      "P65ZIG307e issue 100",
+      "P65ZIG307e issue 101",
+      "P65ZIG307e issue 102"
+    ]
+  },
+  "walk": {
+    "searchVisible": true,
+    "cafe": {
+      "ms": 929,
+      "url": "http://127.0.0.1:3000/",
+      "hasCafe": true,
+      "hasSecret": false,
+      "countLabel": "",
+      "body": "Home Walkthru Documents 2 Projects Templates 0 Archive EO e2e-p65-owner Synced · Pro Documents 2 of 9 documents Search documents Select New / Import File Project Last edited ↓ Size P65ZIG307e address only P65ZIG307e job 11:36 AM Dec 13, 2026 P65ZIG307e Café walk P65ZIG307e job 11:36 AM Dec 13, 2026 Preview P65ZIG307e address only P65ZIG307e job Last e"
+    },
+    "cafeAscii": {
+      "ms": 929,
+      "url": "http://127.0.0.1:3000/",
+      "hasAccentWalk": false,
+      "hasAsciiWalk": true,
+      "hasSecret": false,
+      "body": "Home Walkthru Documents 1 Projects Templates 0 Archive EO e2e-p65-owner Synced · Pro Documents 1 of 9 documents Search documents Select New / Import File Project Last edited ↓ Size P65ZIG307e cafe walk P65ZIG307e job 11:36 AM Dec 13, 2026 Preview P65ZIG307e cafe walk P65ZIG307e job Last edited Dec 13, 2026 Created Dec 13, 2026 Open Double-click a row to open"
+    },
+    "sortNames": "Home Walkthru Documents 9 Projects Templates 0 Archive EO e2e-p65-owner Synced · Pro Documents 9 documents Search documents Select New / Import File ↓ Project Last edited Size P65ZIG307e W-100 P65ZIG307e job 11:36 AM Dec 13, 2026 P65ZIG307e W-10 P65ZIG307e job 11:36 AM Dec 13, 2026 P65ZIG307e W-2 P65ZIG307e job 11:36 AM Dec 13, 2026 P65ZIG307e twin walk P65ZIG307e job 11:36 AM Dec 13, 2026 P65ZIG307e twin walk P65ZIG307e job 11:36 AM Dec 13, 2026 P65ZIG307e empty addr P65ZIG307e job 11:36 AM Dec 13, 2026 P65ZIG307e cafe walk P65ZIG307e job 11:36 AM Dec 13, 2026 P65ZIG307e Café walk P65ZIG307e job 11:36 AM Dec 13, 2026 P65ZIG307e address only P65ZIG307e job 11:36 AM Dec 13, 2026 Preview P65ZIG307e W-100 P65ZIG307e job Last edited Dec 13, 2026 Created Dec 13, 2026 Open Double-click a row to open it",
+    "numericOk": false,
+    "openBody": "Home P65ZIG307e Café walk E Up to date P65ZIG307e Café walk Start C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C ",
+    "pdfPin": {
+      "ms": 1317,
+      "body": "Home P65ZIG307e Café walk E Up to date P65ZIG307e Café walk Start Search Aa ab No results found C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C ",
+      "noResults": true
+    },
+    "pdfCafe": {
+      "body": "Home P65ZIG307e Café walk E Up to date P65ZIG307e Café walk Start Search Aa ab No results found C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C ",
+      "noResults": true
+    },
+    "pdfCafeAscii": {
+      "body": "Home P65ZIG307e Café walk E Up to date P65ZIG307e Café walk Start Search Aa ab No results found C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C ",
+      "noResults": true
+    },
+    "pdfIss10": {
+      "body": "Home P65ZIG307e Café walk E Up to date P65ZIG307e Café walk Start Search Aa ab No results found C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C ",
+      "noResults": true
+    },
+    "annot": {
+      "body": "Home P65ZIG307e Café walk E Up to date P65ZIG307e Café walk Start Annotations No annotations yet. Marks you draw show up here. Clear C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C"
+    }
+  },
+  "plot": {
+    "signInVisible": false,
+    "landing": "Plot Shop drawings for a job. One .plt in the job folder. New Project Open… RECENT P12Pass12Job · P12Pass12Plot.plt P65ZIG307eJob · P65ZIG307ePlot.plt",
+    "hasP65": 1,
+    "hasP12Visible": 1,
+    "opened": "Plot File P65ZIG307ePlot B B1 Saved Issue Floor plan 20% STENCIL Search Blocks CAMERAS IP C C Café Cam C CAM-2 Twin C CAM-10 Twin C DOORS CR CR · Doors D D · Doors DC DC · Doors MOTIONS MD MD BUTTONS PB PB ACP IP ACP ACP INTERCOMS IP IC IC ",
+    "hasStencilSearch": 1,
+    "tilesBefore": 16,
+    "chair": {
+      "ms": 406,
+      "tiles": 16,
+      "names": [
+        "C\nC",
+        "Café Cam\nC",
+        "CAM-2 Twin\nC",
+        "CAM-10 Twin\nC",
+        "CR\nCR · Doors",
+        "D\nD · Doors",
+        "DC\nDC · Doors",
+        "MD\nMD",
+        "PB\nPB",
+        "ACP\nACP",
+        "IC\nIC",
+        "Switch\nSW",
+        "WAP\nWAP",
+        "Chair\nFN",
+        "Table\nFN",
+        "Sofa\nFN"
+      ]
+    },
+    "cafe": {
+      "tiles": 16,
+      "names": [
+        "C\nC",
+        "Café Cam\nC",
+        "CAM-2 Twin\nC",
+        "CAM-10 Twin\nC",
+        "CR\nCR · Doors",
+        "D\nD · Doors",
+        "DC\nDC · Doors",
+        "MD\nMD",
+        "PB\nPB",
+        "ACP\nACP",
+        "IC\nIC",
+        "Switch\nSW",
+        "WAP\nWAP",
+        "Chair\nFN",
+        "Table\nFN",
+        "Sofa\nFN"
+      ]
+    },
+    "cafeAscii": {
+      "tiles": 16,
+      "names": [
+        "C\nC",
+        "Café Cam\nC",
+        "CAM-2 Twin\nC",
+        "CAM-10 Twin\nC",
+        "CR\nCR · Doors",
+        "D\nD · Doors",
+        "DC\nDC · Doors",
+        "MD\nMD",
+        "PB\nPB",
+        "ACP\nACP",
+        "IC\nIC",
+        "Switch\nSW",
+        "WAP\nWAP",
+        "Chair\nFN",
+        "Table\nFN",
+        "Sofa\nFN"
+      ]
+    },
+    "cam2": {
+      "tiles": 16,
+      "names": [
+        "C\nC",
+        "Café Cam\nC",
+        "CAM-2 Twin\nC",
+        "CAM-10 Twin\nC",
+        "CR\nCR · Doors",
+        "D\nD · Doors",
+        "DC\nDC · Doors",
+        "MD\nMD",
+        "PB\nPB",
+        "ACP\nACP",
+        "IC\nIC",
+        "Switch\nSW",
+        "WAP\nWAP",
+        "Chair\nFN",
+        "Table\nFN",
+        "Sofa\nFN"
+      ]
+    },
+    "schedule": {
+      "ms": 958,
+      "rows": 521,
+      "sample": [
+        "C-1-01 Unplaced ",
+        "C-1-02 Unplaced ",
+        "C-1-03 Unplaced ",
+        "C-1-04 Unplaced ",
+        "C-1-05 Unplaced ",
+        "C-1-06 Unplaced ",
+        "C-1-07 Unplaced ",
+        "C-1-08 Unplaced "
+      ],
+      "last": [
+        "C-1-519 Unplaced ",
+        "C-1-520 Unplaced ",
+        "C-1-521 Unplaced "
+      ]
+    },
+    "didNotOpenP12": true
+  },
+  "leak": {
+    "walkSecret": {
+      "has": false,
+      "empty": false,
+      "body": "Home Walkthru Documents 0 Projects Templates 0 Archive EO e2e-p65-owner Synced · Pro Documents 0 of 9 documents Search documents Select New / Import No documents match. Show all documents"
+    }
+  },
+  "persist": {
+    "before": {
+      "overdue": "true",
+      "q": "ISS-",
+      "url": "http://127.0.0.1:5173/"
+    },
+    "after": {
+      "overdue": "false",
+      "q": "",
+      "url": "http://127.0.0.1:5173/",
+      "rows": 509
+    },
+    "walkBefore": {
+      "q": "café",
+      "url": "http://127.0.0.1:3000/"
+    },
+    "walkAfter": {
+      "q": "",
+      "url": "http://127.0.0.1:3000/"
+    }
+  },
+  "failed": [
+    "survey-persist-docs-leak"
+  ],
+  "console": {
+    "survey": [
+      {
+        "t": "warning",
+        "text": "GoTrueClient@sb-127-auth-token:0 (2.118.0) 2026-12-13T11:36:39.764Z The \"lock\" option is deprecated and will be removed in v3. The client now coordinates session refreshes without a lock, so most apps"
+      },
+      {
+        "t": "error",
+        "text": "Failed to load resource: the server responded with a status of 400 (Bad Request)"
+      },
+      {
+        "t": "warning",
+        "text": "[dev-auto-login] sign-in FAILED {\"code\":\"invalid_credentials\",\"status\":400,\"message\":\"Invalid login credentials\"}"
+      },
+      {
+        "t": "error",
+        "text": "WebSocket connection to 'ws://127.0.0.1:54421/realtime/v1/websocket?apikey=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZS1kZW1vIiwicm9sZSI6ImFub24iLCJleHAiOjE5ODM4MTI5OTZ9.CRXP1A7WOeoJeXx"
+      },
+      {
+        "t": "error",
+        "text": "WebSocket connection to 'ws://127.0.0.1:54421/realtime/v1/websocket?apikey=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZS1kZW1vIiwicm9sZSI6ImFub24iLCJleHAiOjE5ODM4MTI5OTZ9.CRXP1A7WOeoJeXx"
+      },
+      {
+        "t": "error",
+        "text": "Failed to load resource: the server responded with a status of 400 (Bad Request)"
+      },
+      {
+        "t": "error",
+        "text": "Failed to load resource: the server responded with a status of 400 (Bad Request)"
+      },
+      {
+        "t": "error",
+        "text": "Failed to load resource: the server responded with a status of 400 (Bad Request)"
+      },
+      {
+        "t": "error",
+        "text": "Failed to load resource: the server responded with a status of 400 (Bad Request)"
+      },
+      {
+        "t": "error",
+        "text": "Failed to load resource: the server responded with a status of 400 (Bad Request)"
+      },
+      {
+        "t": "error",
+        "text": "Failed to load resource: the server responded with a status of 400 (Bad Request)"
+      },
+      {
+        "t": "error",
+        "text": "Failed to load resource: the server responded with a status of 400 (Bad Request)"
+      },
+      {
+        "t": "error",
+        "text": "Failed to load resource: the server responded with a status of 400 (Bad Request)"
+      },
+      {
+        "t": "error",
+        "text": "Failed to load resource: the server responded with a status of 400 (Bad Request)"
+      },
+      {
+        "t": "error",
+        "text": "WebSocket connection to 'ws://127.0.0.1:54421/realtime/v1/websocket?apikey=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZS1kZW1vIiwicm9sZSI6ImFub24iLCJleHAiOjE5ODM4MTI5OTZ9.CRXP1A7WOeoJeXx"
+      },
+      {
+        "t": "error",
+        "text": "WebSocket connection to 'ws://127.0.0.1:54421/realtime/v1/websocket?apikey=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZS1kZW1vIiwicm9sZSI6ImFub24iLCJleHAiOjE5ODM4MTI5OTZ9.CRXP1A7WOeoJeXx"
+      },
+      {
+        "t": "error",
+        "text": "WebSocket connection to 'ws://127.0.0.1:54421/realtime/v1/websocket?apikey=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZS1kZW1vIiwicm9sZSI6ImFub24iLCJleHAiOjE5ODM4MTI5OTZ9.CRXP1A7WOeoJeXx"
+      },
+      {
+        "t": "error",
+        "text": "WebSocket connection to 'ws://127.0.0.1:54421/realtime/v1/websocket?apikey=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZS1kZW1vIiwicm9sZSI6ImFub24iLCJleHAiOjE5ODM4MTI5OTZ9.CRXP1A7WOeoJeXx"
+      },
+      {
+        "t": "warning",
+        "text": "GoTrueClient@sb-127-auth-token:0 (2.118.0) 2026-12-13T11:37:26.439Z The \"lock\" option is deprecated and will be removed in v3. The client now coordinates session refreshes without a lock, so most apps"
+      },
+      {
+        "t": "error",
+        "text": "WebSocket connection to 'ws://127.0.0.1:54421/realtime/v1/websocket?apikey=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZS1kZW1vIiwicm9sZSI6ImFub24iLCJleHAiOjE5ODM4MTI5OTZ9.CRXP1A7WOeoJeXx"
+      },
+      {
+        "t": "error",
+        "text": "Failed to load resource: the server responded with a status of 400 (Bad Request)"
+      },
+      {
+        "t": "error",
+        "text": "Failed to load resource: the server responded with a status of 400 (Bad Request)"
+      },
+      {
+        "t": "error",
+        "text": "Failed to load resource: the server responded with a status of 400 (Bad Request)"
+      },
+      {
+        "t": "error",
+        "text": "Failed to load resource: the server responded with a status of 400 (Bad Request)"
+      },
+      {
+        "t": "error",
+        "text": "Failed to load resource: the server responded with a status of 400 (Bad Request)"
+      },
+      {
+        "t": "error",
+        "text": "Failed to load resource: the server responded with a status of 400 (Bad Request)"
+      },
+      {
+        "t": "error",
+        "text": "Failed to load resource: the server responded with a status of 400 (Bad Request)"
+      },
+      {
+        "t": "error",
+        "text": "Failed to load resource: the server responded with a status of 400 (Bad Request)"
+      },
+      {
+        "t": "error",
+        "text": "Failed to load resource: the server responded with a status of 400 (Bad Request)"
+      },
+      {
+        "t": "error",
+        "text": "Failed to load resource: the server responded with a status of 401 ()"
+      },
+      {
+        "t": "warning",
+        "text": "[Survey analytics] Collector unavailable {reason: http_error, status: 401}"
+      },
+      {
+        "t": "error",
+        "text": "WebSocket connection to 'ws://127.0.0.1:54421/realtime/v1/websocket?apikey=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZS1kZW1vIiwicm9sZSI6ImFub24iLCJleHAiOjE5ODM4MTI5OTZ9.CRXP1A7WOeoJeXx"
+      },
+      {
+        "t": "error",
+        "text": "WebSocket connection to 'ws://127.0.0.1:54421/realtime/v1/websocket?apikey=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZS1kZW1vIiwicm9sZSI6ImFub24iLCJleHAiOjE5ODM4MTI5OTZ9.CRXP1A7WOeoJeXx"
+      },
+      {
+        "t": "error",
+        "text": "WebSocket connection to 'ws://127.0.0.1:54421/realtime/v1/websocket?apikey=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZS1kZW1vIiwicm9sZSI6ImFub24iLCJleHAiOjE5ODM4MTI5OTZ9.CRXP1A7WOeoJeXx"
+      },
+      {
+        "t": "error",
+        "text": "WebSocket connection to 'ws://127.0.0.1:54421/realtime/v1/websocket?apikey=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZS1kZW1vIiwicm9sZSI6ImFub24iLCJleHAiOjE5ODM4MTI5OTZ9.CRXP1A7WOeoJeXx"
+      },
+      {
+        "t": "error",
+        "text": "WebSocket connection to 'ws://127.0.0.1:54421/realtime/v1/websocket?apikey=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZS1kZW1vIiwicm9sZSI6ImFub24iLCJleHAiOjE5ODM4MTI5OTZ9.CRXP1A7WOeoJeXx"
+      },
+      {
+        "t": "error",
+        "text": "WebSocket connection to 'ws://127.0.0.1:54421/realtime/v1/websocket?apikey=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZS1kZW1vIiwicm9sZSI6ImFub24iLCJleHAiOjE5ODM4MTI5OTZ9.CRXP1A7WOeoJeXx"
+      }
+    ],
+    "walk": [
+      {
+        "t": "error",
+        "text": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+      }
+    ],
+    "plot": []
+  }
+}
