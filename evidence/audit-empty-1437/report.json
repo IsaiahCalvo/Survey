@@ -1,41 +1,41 @@
 {
-  "utc": "2026-12-12T12:45:52.823Z",
+  "utc": "2026-12-13T12:46:00.386Z",
   "checked": [
     "#2139 first paint: (blank)",
     "continue visible: true",
-    "time guest home: 1877ms",
-    "SLOW guest home: 1877ms > 1s",
+    "time guest home: 1852ms",
+    "SLOW guest home: 1852ms > 1s",
     "after continue: Home Survey Nightly Documents All files 0 Shared by me 0 Shared with me 0 Projects Templates Library Archive Sign in Documents 0 files Ctrl K Export list Upload File Sheet Status Project Last opened Created Last edited ↓ Size No documents y",
-    "time preview-empty: 734ms",
-    "time preview-loading: 730ms",
-    "time preview-error: 730ms",
+    "time preview-empty: 736ms",
+    "time preview-loading: 734ms",
+    "time preview-error: 736ms",
     "time upload txt: 5221ms",
     "SLOW upload txt: 5221ms > 1s",
-    "time upload png: 5221ms",
-    "SLOW upload png: 5221ms > 1s",
-    "time upload corrupt: 5215ms",
-    "SLOW upload corrupt: 5215ms > 1s",
-    "time upload huge65mb: 5212ms",
-    "SLOW upload huge65mb: 5212ms > 1s",
-    "time editor open: 1948ms",
-    "SLOW editor open: 1948ms > 1s"
+    "time upload png: 5213ms",
+    "SLOW upload png: 5213ms > 1s",
+    "time upload corrupt: 5214ms",
+    "SLOW upload corrupt: 5214ms > 1s",
+    "time upload huge65mb: 5214ms",
+    "SLOW upload huge65mb: 5214ms > 1s",
+    "time editor open: 1902ms",
+    "SLOW editor open: 1902ms > 1s"
   ],
   "timings": [
     {
       "name": "guest home",
-      "ms": 1877
+      "ms": 1852
     },
     {
       "name": "preview-empty",
-      "ms": 734
+      "ms": 736
     },
     {
       "name": "preview-loading",
-      "ms": 730
+      "ms": 734
     },
     {
       "name": "preview-error",
-      "ms": 730
+      "ms": 736
     },
     {
       "name": "upload txt",
@@ -43,19 +43,19 @@
     },
     {
       "name": "upload png",
-      "ms": 5221
+      "ms": 5213
     },
     {
       "name": "upload corrupt",
-      "ms": 5215
+      "ms": 5214
     },
     {
       "name": "upload huge65mb",
-      "ms": 5212
+      "ms": 5214
     },
     {
       "name": "editor open",
-      "ms": 1948
+      "ms": 1902
     }
   ],
   "rows": [
