@@ -1,0 +1,71 @@
+{
+  "tick": "2026-12-13T00:00:00Z",
+  "kind": "audit-arch-watch",
+  "compared_to": "2026-12-12T21:00:00Z",
+  "origin_main_prev": "3530520f711198da58dbda2a1f3ac6e3df1c9797",
+  "origin_main": "ea0896ff096c1e76b3b30f192ff57b9624fe4576",
+  "origin_nightly": "78abac1e9a55e12f898497e120800b8238ba1e0f",
+  "nightly_behind_main": 45,
+  "main_moved": true,
+  "src_changed": true,
+  "crash_files_changed": false,
+  "reclimbed_624": false,
+  "clone_line_origin_main": 13095,
+  "paintEnabled_line_origin_main": 41663,
+  "main_commits": [
+    "1ef4a4c4e KAL-930 phone Survey panel bulk edits and tab dragging (#2517)",
+    "ea0896ff0 KAL-935 list checked false hits in the key scan ignore list (#2519)"
+  ],
+  "live": {
+    "kalvoe_index": "index-Ctx0EMnD.js",
+    "kalvoe_mapDeps": 195,
+    "kalvoe_main": "main-B-ap48sS.js",
+    "kalvoe_main_bytes": 1141797,
+    "kalvoe_css": "main-DrnNz-Yt.css",
+    "kalvoe_css_bytes": 395459,
+    "surveytool_index": "index-8PlHgQz4.js",
+    "surveytool_mapDeps": 195,
+    "surveytool_main": "main-DB4dNqnK.js",
+    "surveytool_main_bytes": 1142925,
+    "hash_mismatches_kalvoe_vs_surveytool": 38,
+    "vercel_nightly_index": "index-CSUoBgQu.js",
+    "vercel_nightly_mapDeps": 194,
+    "vercel_nightly_css": "main-CYhWNsK6.css",
+    "kalvoe_nightly_index": "index-SsmCpM5Y.js",
+    "html_cache_control": "public, max-age=0, must-revalidate"
+  },
+  "vercel_production": {
+    "id": "dpl_7JYBP7WeUrwb8VCFUkq3EZGNsM3X",
+    "created": "2026-12-12T23:34:07.644Z",
+    "githubCommitRef": "HEAD",
+    "githubCommitSha": "1ef4a4c4e86b1eb380a9b39d65f2de6e577b62a2",
+    "commits_behind_origin_main": 1,
+    "behind_is": "ea0896ff0 KAL-935 .gitleaksignore only"
+  },
+  "probe": {
+    "id": "home-idle-prefetch-viewer-plus-rails",
+    "loadPDFViewerModule": "Promise.all([PDFViewer, PDFSidebarChunk.load, SurveySpacesRailChunk.load])",
+    "prefetch": {
+      "file": "src/utils/pdfViewerPrefetch.js",
+      "delayMs": 1200,
+      "idleTimeoutMs": 2500,
+      "appShell": "src/AppShell.jsx:652 useEffect schedulePdfViewerPrefetch"
+    },
+    "kalvoe_chunks": {
+      "PDFViewer": { "file": "PDFViewer-CPR_E0Ni.js", "bytes": 2221987 },
+      "PDFSidebar": { "file": "PDFSidebar-C7A9GX5a.js", "bytes": 262697 },
+      "SurveySpacesRail": { "file": "SurveySpacesRail-CEPrUV1Y.js", "bytes": 248926 },
+      "SurveySpacesRail_css": { "file": "SurveySpacesRail-B9bPvjRv.css", "bytes": 25896 },
+      "PDFSidebar_css": { "file": "PDFSidebar-Dw6a1aj0.css", "bytes": 16158 },
+      "vendor_pdfjs": 488605,
+      "pdf_worker": 1321667,
+      "vendor_fabric": 297262
+    },
+    "eager_survey_rail_css_via_AppShell_surveyRailStyles": {
+      "mobileSurveyPanel_css": { "lines": 1549, "bytes": 51141, "delta_vs_21h": "+49 lines / +1685 B" },
+      "surveyRailPanel_css": { "bytes": 43043 },
+      "surveyMarkerNotes_css": { "bytes": 16355 }
+    },
+    "SurveySpacesRail_source": { "lines": 5277, "bytes": 311841 }
+  }
+}
