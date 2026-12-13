@@ -1,33 +1,33 @@
 {
-  "utc": "2026-12-12T03:46:01.230Z",
+  "utc": "2026-12-13T03:46:01.216Z",
   "checked": [
     "#2139 first paint: (blank)",
     "continue visible: true",
-    "time guest home: 1722ms",
-    "SLOW guest home: 1722ms > 1s",
+    "time guest home: 1873ms",
+    "SLOW guest home: 1873ms > 1s",
     "after continue: Home Survey Nightly Documents All files 0 Shared by me 0 Shared with me 0 Projects Templates Library Archive Sign in Documents 0 files Ctrl K Export list Upload File Sheet Status Project Last opened Created Last edited ↓ Size No documents y",
-    "time preview-empty: 730ms",
+    "time preview-empty: 733ms",
     "time preview-loading: 730ms",
-    "time preview-error: 727ms",
-    "time upload txt: 5227ms",
-    "SLOW upload txt: 5227ms > 1s",
-    "time upload png: 5212ms",
-    "SLOW upload png: 5212ms > 1s",
-    "time upload corrupt: 5217ms",
-    "SLOW upload corrupt: 5217ms > 1s",
+    "time preview-error: 732ms",
+    "time upload txt: 5223ms",
+    "SLOW upload txt: 5223ms > 1s",
+    "time upload png: 5213ms",
+    "SLOW upload png: 5213ms > 1s",
+    "time upload corrupt: 5213ms",
+    "SLOW upload corrupt: 5213ms > 1s",
     "time upload huge65mb: 5213ms",
     "SLOW upload huge65mb: 5213ms > 1s",
-    "time editor open: 1992ms",
-    "SLOW editor open: 1992ms > 1s"
+    "time editor open: 1934ms",
+    "SLOW editor open: 1934ms > 1s"
   ],
   "timings": [
     {
       "name": "guest home",
-      "ms": 1722
+      "ms": 1873
     },
     {
       "name": "preview-empty",
-      "ms": 730
+      "ms": 733
     },
     {
       "name": "preview-loading",
@@ -35,19 +35,19 @@
     },
     {
       "name": "preview-error",
-      "ms": 727
+      "ms": 732
     },
     {
       "name": "upload txt",
-      "ms": 5227
+      "ms": 5223
     },
     {
       "name": "upload png",
-      "ms": 5212
+      "ms": 5213
     },
     {
       "name": "upload corrupt",
-      "ms": 5217
+      "ms": 5213
     },
     {
       "name": "upload huge65mb",
@@ -55,7 +55,7 @@
     },
     {
       "name": "editor open",
-      "ms": 1992
+      "ms": 1934
     }
   ],
   "rows": [
