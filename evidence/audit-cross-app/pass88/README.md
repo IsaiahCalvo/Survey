@@ -18,7 +18,7 @@ See `SHOTS.md` and `COMMENTS.md`.
 
 ## Filed
 
-- Survey: blank page when Chrome blocks all cookies; **Oops! Something went wrong** when localStorage throws SecurityError. Walkthru and Plot do not go blank.
+- Survey [#2574](https://github.com/IsaiahCalvo/Survey/issues/2574) — blank page when Chrome blocks all cookies; **Oops! Something went wrong** when localStorage throws SecurityError. Walkthru and Plot do not go blank.
 
 ## Not filed / comments
 
