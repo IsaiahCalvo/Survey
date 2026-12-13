@@ -1,0 +1,51 @@
+{
+  "timings": {
+    "signup": 2254,
+    "sample-drawing": 3563,
+    "walk-pdf-upload": 5158
+  },
+  "cases": [
+    {
+      "name": "survey-signed-out-2s",
+      "body": "Home Survey Documents All files 0 Shared by me Shared with me 0 Projects Templates Archive Sign in Documents 0 files Ctrl K Export list New / Import File Sheet Status Project Last opened Created Last edited ↓ Size No documents yet Upload a PDF, or drag one here, to start marking ",
+      "hasSignIn": false,
+      "noDocs": true
+    },
+    {
+      "name": "signed-in",
+      "id": "2905550b-6a86-449c-ba72-7241e64a0d82",
+      "projects": "0"
+    },
+    {
+      "name": "sample",
+      "canvas": true,
+      "docs": "Sample floor plan.pdf",
+      "toast": "",
+      "body": "Home Sample floor plan.pdf FF FF Survey Documents All files 1 Shared by me 0 Shared with me 0 Labels No labels yet Projects Templates Archive FF Fay First Synced · Free Documents 1 file Ctrl K Export list New / Import Ne"
+    },
+    {
+      "name": "proj",
+      "pId": "bb0aadc1-47c1-4468-b146-b4d342f001c7",
+      "docs": "1"
+    },
+    {
+      "name": "walk-empty",
+      "first": false,
+      "body": "Home Walkthru Documents 0 Projects Templates 0 Archive Documents Loading documents… Loading documents… "
+    },
+    {
+      "name": "",
+      "wId": "",
+      "toast": " | Could not prepare this upload.\nRetry",
+      "body": "Home Walkthru Documents 0 Projects Templates 0 Archive EF e2e-p51-fresh Synced · Free Documents No documents yet Search documents New / Import Could not prepare this upload. Retry Drop a floor plan here to start A "
+    }
+  ],
+  "after": {
+    "leftoverUser": "",
+    "leftoverProj": "0",
+    "leftoverDocs": "0",
+    "p13Eddie": "editor",
+    "sample": "E2E Sample Project|arch=false",
+    "pin19": "P19 Camera pin"
+  }
+}

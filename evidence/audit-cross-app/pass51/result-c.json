@@ -1,0 +1,106 @@
+{
+  "timings": {
+    "first-issue": 3453,
+    "png": 4562,
+    "pdf": 6032,
+    "olive-png": 5062
+  },
+  "cases": [
+    {
+      "name": "user",
+      "id": "3f8f0289-c11e-41cf-9483-4823ff7ec5e5",
+      "org": "0",
+      "sub": "1",
+      "pubUsers": "1",
+      "oliveOrg": "0",
+      "oliveWalks": "4"
+    },
+    {
+      "name": "issue-dialog",
+      "dialog": true,
+      "title": true,
+      "body": "Home Survey Documents Projects Templates Archive FF Fay First Synced · Free Projects 1 project Ctrl K New project P51ZIG307e first F 1 New / Import Send to Plot Send to Walkthru Manage team Files Issues Tasks Activity P"
+    },
+    {
+      "name": "issue",
+      "sql": "P51ZIG307e first issue",
+      "toast": " |  | "
+    },
+    {
+      "name": "team",
+      "body": "Home Survey Documents Projects Templates Archive FF Fay First Synced · Free Projects 1 project Ctrl K New project P51ZIG307e first F 1 New / Import Send to Plot Send to Walkthru Manage team Files Issues Tasks Activity Photos New issue Created by me Assigned to me Due soon Overdu",
+      "toast": " |  | "
+    },
+    {
+      "name": "invite-type",
+      "body": "Home Survey Documents Projects Templates Archive FF Fay First Synced · Free Projects 1 project Ctrl K New project P51ZIG307e first F 1 New / Import Send to Plot Send to Walkthru Manage team Files Issues Tasks Activity P",
+      "toast": " |  | "
+    },
+    {
+      "name": "invite-sql",
+      "collabs": "1 owner",
+      "toast": " |  | ",
+      "body": "Home Survey Documents Projects Templates Archive FF Fay First Synced · Free Projects 1 project Ctrl K New project P51ZIG307e first F 1 New / Import Send to Plot Send to Walkthru Manage team Files Iss"
+    },
+    {
+      "name": "png",
+      "toast": " | Could not prepare this upload.\nRetry",
+      "walks": "0"
+    },
+    {
+      "name": "pdf",
+      "toast": " | Could not prepare this upload.\nRetry",
+      "walks": "0",
+      "cons": [
+        "log:[home] upload:start {name: icon-192.png, size: 5667}",
+        "error:[home] upload:failed {reason: Could not prepare this upload., code: server}",
+        "log:[home] upload:start {name: icon-192.png, size: 5667}",
+        "error:[home] upload:failed {reason: Could not prepare this upload., code: server}"
+      ],
+      "nets": [
+        "200 http://127.0.0.1:3000/src/components/viewer/walkthrough-wave.tsx",
+        "200 http://127.0.0.1:3000/src/lib/walkthrough-read-model/floor-asset-proxy-url.ts",
+        "200 http://127.0.0.1:3000/src/components/upload/microsoft-code-box.tsx",
+        "200 http://127.0.0.1:3000/src/lib/device-walkthrough/layer-saves.ts",
+        "200 http://127.0.0.1:3000/src/lib/drawing-revision-upload.ts",
+        "200 http://127.0.0.1:3000/src/lib/device-walkthrough/annotation-saves.ts",
+        "200 http://127.0.0.1:3000/src/lib/device-walkthrough/export-source.ts",
+        "200 http://127.0.0.1:3000/src/components/viewer/pin-layer/tiptap-image-upload.ts",
+        "200 http://127.0.0.1:3000/src/components/viewer/pin-layer/use-popup-media-upload.ts",
+        "200 http://127.0.0.1:3000/src/components/viewer/pin-layer/use-popup-audio-upload.ts",
+        "200 http://127.0.0.1:3000/src/components/viewer/pin-layer/media-upload-or-keep.ts",
+        "200 http://127.0.0.1:3000/src/components/viewer/pin-layer/show-uploaded-audio.ts",
+        "200 http://127.0.0.1:3000/src/components/viewer/walkthrough-audio-player.tsx",
+        "200 http://127.0.0.1:3000/api/_actions/app%2Factions%2Fwalkthrough-upload-actions/createSignedUploadUrlAction",
+        "200 http://127.0.0.1:3000/src/components/viewer/pin-layer/walkthrough-session-badge.tsx",
+        "200 http://127.0.0.1:3000/api/_actions/app%2Factions%2Fwalkthrough-upload-actions/createSignedUploadUrlAction"
+      ]
+    },
+    {
+      "name": "olive-home",
+      "body": "Home Walkthru Documents 1 Projects Templates 0 Archive EO e2e-owner Synced · Free Documents 1 document Search documents Select New / Import File Project Last edited ↓ Size Unt",
+      "walksBefore": "4"
+    },
+    {
+      "name": "olive-upload",
+      "toast": " | Could not prepare this upload.\nRetry",
+      "before": "4",
+      "after": "4",
+      "body": "Home Walkthru Documents 1 Projects Templates 0 Archive EO e2e-owner Synced · Free Documents 1 document Search documents Select New / Import Could not prepare this upload. Retry"
+    },
+    {
+      "name": "olive-after-clean",
+      "walks": "4"
+    }
+  ],
+  "after": {
+    "leftoverUser": "",
+    "leftoverProj": "0",
+    "leftoverWalk": "0",
+    "p13Eddie": "editor",
+    "sample": "E2E Sample Project|arch=false",
+    "pin19": "P19 Camera pin",
+    "olive": "e2e-owner@example.com",
+    "oliveWalks": "4"
+  }
+}

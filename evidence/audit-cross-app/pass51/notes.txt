@@ -1,0 +1,47 @@
+[2026-12-13T08:23:33.800Z] wipe: no user
+[2026-12-13T08:23:35.287Z] survey-signed-out=951ms
+[2026-12-13T08:23:35.367Z] CASE survey-signed-out {"body":"","hasSignIn":false,"noDocs":false,"sample":false}
+[2026-12-13T08:23:36.848Z] walk-signed-out=1276ms
+[2026-12-13T08:23:36.882Z] CASE walk-signed-out {"body":"Walkthru Welcome back Sign in to your Kal Voe account Email Password Sign in Sign in with your company's sign-in Don't have an account? Create an account Forgot password? The same Kal Voe account works in Walkthru, Survey and Plot, on web and phone. Privacy Policy Terms of","create":false,"signIn":true}
+[2026-12-13T08:23:38.798Z] plot-load=1299ms
+[2026-12-13T08:23:38.845Z] CASE plot-signed-out {"signIn":false,"body":"Plot Shop drawings for a job. One .plt in the job folder. New Project Open… RECENT P12Pass12Job · P12Pass12Plot.plt","hasP12":true}
+[2026-12-13T08:23:40.485Z] CASE signup-dialog {"heading":"Create account","body":"Create account One free Kal Voe account for Survey, Walkthru and Plot Email First name Last name Password ○ 12+ characters ○ A capital letter ○ A small letter ○ A number ○ A symbol (! @ # …) ○ No spaces ○ Not your name or email Confirm password I agree to the Terms of Service and Privacy Policy. Create account or Continue with Google By continuing with Go","google":true,"rules":true}
+[2026-12-13T08:23:45.175Z] CASE signup-without-terms {"ms":2562,"err":"Tick the box to agree to the Terms of Service and Privacy Policy.","toast":""}
+[2026-12-13T08:23:46.013Z] signup-submit=256ms
+[2026-12-13T08:24:16.097Z] CASE signup-after {"hidden":true,"dialogLeft":"","toast":"","body":"Home Survey Documents All files 0 Shared by me 0 Shared with me 0 Labels No labels yet Projects Templates Archive FF Fay First Synced · Free Documents 0 files Ctrl K Export list New / Import File Sheet Status Project Last opened Created Las","sqlUser":"e2e-p51-fresh@example.com"}
+[2026-12-13T08:24:17.563Z] sql err ERROR:  invalid input value for enum subscription_tier: ""
+[2026-12-13T08:24:17.902Z] CASE new-user-sql {"id":"3fba6765-b35d-4590-9b05-c6e444129896","name":"Fay First","tier":"","projects":"0","docs":"0","walks":"0","collabs":"0","sampleStill":"E2E Sample Project"}
+[2026-12-13T08:24:17.921Z] CASE survey-empty-home {"body":"Home Survey Documents All files 0 Shared by me 0 Shared with me 0 Labels No labels yet Projects Templates Archive FF Fay First Synced · Free Documents 0 files Ctrl K Export list New / Import File Sheet Status Project Last opened Created Last edited ↓ Size Labels No documents yet Upload a PDF, or drag one here, to start marking it up. New / Import Try a sampl","noDocs":true,"sampleBtn":true,"chip":"Pro"}
+[2026-12-13T08:24:18.572Z] CASE empty-projects {"body":"Home Survey Documents Projects Templates Archive FF Fay First Synced · Free Projects 0 projects Ctrl K New project No projects yet Create a project to group related documents. New project","noProj":true,"sampleListed":false,"p13":false}
+[2026-12-13T08:24:19.788Z] CASE empty-templates {"body":"Home Survey Documents Projects Templates Archive FF Fay First Synced · Free Templates 0 templates Saving needs Pro Ctrl K New template Templates are part of Pro A survey starts from a template. On Free you can still mark up drawings. Try a","toast":" | "}
+[2026-12-13T08:24:21.009Z] CASE empty-archive {"body":"Home Survey Documents Projects Templates Archive FF Fay First Synced · Free Archive 0 items Nothing in Archive Things you archive wait here for 30 days, so you can restore them. Go to documents","sampleListed":false}
+[2026-12-13T08:24:22.774Z] CASE walk-auth-still {"body":"Walkthru Welcome back Sign in to your Kal Voe account Email Password Sign in Sign in with your company's sign-in Don't have an account? Create an account Forgot password? The same Kal Voe account works in Walkthru,"}
+[2026-12-13T08:24:26.259Z] walk-signin=1315ms
+[2026-12-13T08:24:27.339Z] CASE walk-empty {"body":"Home Walkthru Documents 0 Projects Templates 0 Archive EF e2e-p51-fresh Synced · Free Documents No documents yet Search documents New / Import Drop a floor plan here to start A PDF, JPG, PNG or HEIC. Then walk it on your phone and drop a node on each thing you find. New document Set up a template","first":true,"dropCopy":true,"chip":"Pro","sqlWalks":"0"}
+[2026-12-13T08:24:27.830Z] CASE plot-still {"signIn":false,"body":"Plot Shop drawings for a job. One .plt in the job folder. New Project Open… RECENT P12Pass12Job · P12Pass12Plot.plt"}
+[2026-12-13T08:24:30.113Z] CASE create-project-dialog {"msg":"Create project Add PDFs now or start with an empty project. Project name PDF files (optional) Choose PDFs Cancel Create project"}
+[2026-12-13T08:24:34.236Z] create-project=5912ms
+[2026-12-13T08:24:35.829Z] CASE project-created {"pId":"361f0cb8-bdff-491b-8aec-8c79700e8fc4","sql":"P51ZIG307e first","docs":"clickable-link-test.pdf","items":"0","toast":" |  |  | ","body":"Home Survey Documents Projects Templates Archive FF Fay First Synced · Free Projects 1 project Ctrl K New project P51ZIG307e first F 1 New / Import Send to Plot Send to Walkthru Manage team Files Issues Tasks Activity Photos Files 1 Name L"}
+[2026-12-13T08:24:37.637Z] CASE project-empty-tabs {"files":"Files","body":"Home Survey Documents Projects Templates Archive FF Fay First Synced · Free Projects 1 project Ctrl K New project P51ZIG307e first F 1 New / Import Send to Plot Send to Walkthru Manage team Files Issues Tasks Activity Photos Files 1 Name Last edited by Edited clickable-link-test"}
+[2026-12-13T08:24:38.227Z] CASE first-issues-empty {"body":"Home Survey Documents Projects Templates Archive FF Fay First Synced · Free Projects 1 project Ctrl K New project P51ZIG307e first F 1 New / Import Send to Plot Send to Walkthru Manage team Files Issues Tasks Activity P"}
+[2026-12-13T08:24:48.030Z] SECTION FAIL first-project-pdf-issue locator.click: Timeout 8000ms exceeded.
+Call log:
+  - waiting for getByTestId('item-new')
+
+    at /tmp/p51.mjs:309:37
+    at async section (/tmp/p51.mjs:48:9)
+    at async file:///tmp/p51.mjs:268:3
+[2026-12-13T08:24:49.250Z] CASE walk-home-after-survey {"body":"Home Walkthru Documents 0 Projects Templates 0 Archive EF e2e-p51-fresh Synced · Free Documents No documents yet Search documents New / Import Drop a floor plan here to start A PDF, JPG, PNG or HEIC. Then walk it on your phone and dro","first":true}
+[2026-12-13T08:24:53.428Z] walk-upload=3590ms
+[2026-12-13T08:24:53.608Z] sql err ERROR:  invalid input syntax for type uuid: ""
+[2026-12-13T08:24:53.664Z] sql err ERROR:  invalid input syntax for type uuid: ""
+[2026-12-13T08:24:53.683Z] CASE walk-created {"wId":"","name":"","nodes":"","toast":" | Could not prepare this upload.\nRetry","body":"Home Walkthru Documents 0 Projects Templates 0 Archive EF e2e-p51-fresh Synced · Free Documents No documents yet Search documents New / Import Could not prepare this upload. Retry Drop a floor plan here to start A "}
+[2026-12-13T08:24:55.280Z] CASE walk-viewer {"body":"Home Walkthru Documents 0 Projects Templates 0 Archive EF e2e-p51-fresh Synced · Free Documents No documents yet Search documents New / Import Could not prepare this upload. Retry Drop a floor pl","undo":0}
+[2026-12-13T08:24:55.494Z] sql err ERROR:  invalid input syntax for type uuid: ""
+[2026-12-13T08:24:55.501Z] CASE first-pin {"nodes":"","toast":" | Could not prepare this upload.\nRetry"}
+[2026-12-13T08:24:56.354Z] CASE cross-app-sql {"projects":"P51ZIG307e first","docs":"clickable-link-test.pdf","items":"","walks":"","link":"0"}
+[2026-12-13T08:24:57.224Z] CASE survey-after-walk {"body":"Home Survey Documents Projects Templates Archive FF Fay First Synced · Free Projects 1 project Ctrl K New project P51ZIG307e first F 1 New / Import Send to Plot Send to Walkthru Manage team Files Issues Tasks Activity Photos No issues yet Raise an issue with ","hasWalk":true}
+[2026-12-13T08:24:58.467Z] sql err ERROR:  kal31_guard_last_owner: cannot remove last owner of document 3d3d7b3f-3f44-49a7-befc-b201a4abc70f
+[2026-12-13T08:24:59.347Z] wipe user 3fba6765-b35d-4590-9b05-c6e444129896 authDel=200
+[2026-12-13T08:24:59.717Z] cleanup {"leftoverUser":"","leftoverProj":"0","leftoverWalk":"0","p13Eddie":"editor","sample":"E2E Sample Project|arch=false","pin19":"P19 Camera pin","olive":"e2e-owner@example.com"}
+[2026-12-13T08:25:00.614Z] p51 done

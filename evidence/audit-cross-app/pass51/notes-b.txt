@@ -1,0 +1,53 @@
+[2026-12-13T08:25:48.279Z] wipe: no user
+[2026-12-13T08:25:51.362Z] CASE survey-signed-out-2s {"body":"Home Survey Documents All files 0 Shared by me Shared with me 0 Projects Templates Archive Sign in Documents 0 files Ctrl K Export list New / Import File Sheet Status Project Last opened Created Last edited ↓ Size No documents yet Upload a PDF, or drag one here, to start marking ","hasSignIn":false,"noDocs":true}
+[2026-12-13T08:25:58.527Z] signup=2254ms
+[2026-12-13T08:25:58.812Z] CASE signed-in {"id":"2905550b-6a86-449c-ba72-7241e64a0d82","projects":"0"}
+[2026-12-13T08:26:02.376Z] sample-drawing=3563ms
+[2026-12-13T08:26:02.599Z] CASE sample {"canvas":true,"docs":"Sample floor plan.pdf","toast":"","body":"Home Sample floor plan.pdf FF FF Survey Documents All files 1 Shared by me 0 Shared with me 0 Labels No labels yet Projects Templates Archive FF Fay First Synced · Free Documents 1 file Ctrl K Export list New / Import Ne"}
+[2026-12-13T08:26:14.798Z] CASE proj {"pId":"bb0aadc1-47c1-4468-b146-b4d342f001c7","docs":"1"}
+[2026-12-13T08:26:26.871Z] SECTION FAIL first-project-issue-invite locator.waitFor: Timeout 10000ms exceeded.
+Call log:
+  - waiting for getByTestId('item-title') to be visible
+
+    at /tmp/p51b.mjs:152:39
+    at async section (/tmp/p51b.mjs:46:9)
+    at async file:///tmp/p51b.mjs:131:3
+[2026-12-13T08:26:28.712Z] CASE walk-empty {"first":false,"body":"Home Walkthru Documents 0 Projects Templates 0 Archive Documents Loading documents… Loading documents… "}
+[2026-12-13T08:26:33.870Z] walk-pdf-upload=5158ms
+[2026-12-13T08:26:34.084Z] sql err ERROR:  invalid input syntax for type uuid: ""
+[2026-12-13T08:26:34.109Z] CASE walk-pdf {"wId":"","name":"","toast":" | Could not prepare this upload.\nRetry","body":"Home Walkthru Documents 0 Projects Templates 0 Archive EF e2e-p51-fresh Synced · Free Documents No documents yet Search documents New / Import Could not prepare this upload. Retry Drop a floor plan here to start A "}
+[2026-12-13T08:27:04.324Z] SECTION FAIL new-template-free locator.click: Timeout 30000ms exceeded.
+Call log:
+  - waiting for locator('aside.side > nav.nav').getByRole('button', { name: 'Templates', exact: true })
+    - locator resolved to <button class="">…</button>
+  - attempting click action
+    2 × waiting for element to be visible, enabled and stable
+      - element is visible, enabled and stable
+      - scrolling into view if needed
+      - done scrolling
+      - <div>…</div> intercepts pointer events
+    - retrying click action
+    - waiting 20ms
+    2 × waiting for element to be visible, enabled and stable
+      - element is visible, enabled and stable
+      - scrolling into view if needed
+      - done scrolling
+      - <div>…</div> intercepts pointer events
+    - retrying click action
+      - waiting 100ms
+    10 × waiting for element to be visible, enabled and stable
+       - element is visible, enabled and stable
+       - scrolling into view if needed
+       - done scrolling
+       - <div>…</div> intercepts pointer events
+     - retrying click action
+       - waiting 500ms
+    - waiting for element to be visible, enabled and stable
+
+    at /tmp/p51b.mjs:231:101
+    at section (/tmp/p51b.mjs:46:15)
+    at /tmp/p51b.mjs:230:9
+[2026-12-13T08:27:04.926Z] sql err ERROR:  kal31_guard_last_owner: cannot remove last owner of document 922caad5-0c2a-44d4-a4ad-9e49192feda5
+[2026-12-13T08:27:05.765Z] wipe user 2905550b-6a86-449c-ba72-7241e64a0d82 authDel=200
+[2026-12-13T08:27:06.122Z] cleanup {"leftoverUser":"","leftoverProj":"0","leftoverDocs":"0","p13Eddie":"editor","sample":"E2E Sample Project|arch=false","pin19":"P19 Camera pin"}
+[2026-12-13T08:27:06.746Z] p51b done

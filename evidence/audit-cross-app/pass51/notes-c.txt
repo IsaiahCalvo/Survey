@@ -1,0 +1,20 @@
+[2026-12-13T08:28:06.451Z] wipe: no user
+[2026-12-13T08:28:14.953Z] CASE user {"id":"3f8f0289-c11e-41cf-9483-4823ff7ec5e5","org":"0","sub":"1","pubUsers":"1","oliveOrg":"0","oliveWalks":"4"}
+[2026-12-13T08:28:27.726Z] CASE issue-dialog {"dialog":true,"title":true,"body":"Home Survey Documents Projects Templates Archive FF Fay First Synced · Free Projects 1 project Ctrl K New project P51ZIG307e first F 1 New / Import Send to Plot Send to Walkthru Manage team Files Issues Tasks Activity P"}
+[2026-12-13T08:28:28.653Z] first-issue=3453ms
+[2026-12-13T08:28:28.801Z] CASE issue {"sql":"P51ZIG307e first issue","toast":" |  | "}
+[2026-12-13T08:28:31.374Z] CASE team {"body":"Home Survey Documents Projects Templates Archive FF Fay First Synced · Free Projects 1 project Ctrl K New project P51ZIG307e first F 1 New / Import Send to Plot Send to Walkthru Manage team Files Issues Tasks Activity Photos New issue Created by me Assigned to me Due soon Overdu","toast":" |  | "}
+[2026-12-13T08:28:33.880Z] CASE invite-type {"body":"Home Survey Documents Projects Templates Archive FF Fay First Synced · Free Projects 1 project Ctrl K New project P51ZIG307e first F 1 New / Import Send to Plot Send to Walkthru Manage team Files Issues Tasks Activity P","toast":" |  | "}
+[2026-12-13T08:28:36.187Z] CASE invite-sql {"collabs":"1 owner","toast":" |  | ","body":"Home Survey Documents Projects Templates Archive FF Fay First Synced · Free Projects 1 project Ctrl K New project P51ZIG307e first F 1 New / Import Send to Plot Send to Walkthru Manage team Files Iss"}
+[2026-12-13T08:28:44.236Z] png=4562ms
+[2026-12-13T08:28:44.453Z] CASE png {"toast":" | Could not prepare this upload.\nRetry","walks":"0"}
+[2026-12-13T08:28:50.776Z] pdf=6032ms
+[2026-12-13T08:28:50.904Z] CASE pdf {"toast":" | Could not prepare this upload.\nRetry","walks":"0","cons":["log:[home] upload:start {name: icon-192.png, size: 5667}","error:[home] upload:failed {reason: Could not prepare this upload., code: server}","log:[home] upload:start {name: icon-192.png, size: 5667}","error:[home] upload:failed {reason: Could not prepare this upload., code: server}"],"nets":["200 http://127.0.0.1:3000/src/components/viewer/walkthrough-wave.tsx","200 http://127.0.0.1:3000/src/lib/walkthrough-read-model/floor-asset-proxy-url.ts","200 http://127.0.0.1:3000/src/components/upload/microsoft-code-box.tsx","200 http://127.0.0.1:3000/src/lib/device-walkthrough/layer-saves.ts","200 http://127.0.0.1:3000/src/lib/drawing-revision-upload.ts","200 http://127.0.0.1:3000/src/lib/device-walkthrough/annotation-saves.ts","200 http://127.0.0.1:3000/src/lib/device-walkthrough/export-source.ts","200 http://127.0.0.1:3000/src/components/viewer/pin-layer/tiptap-image-upload.ts","200 http://127.0.0.1:3000/src/components/viewer/pin-layer/use-popup-media-upload.ts","200 http://127.0.0.1:3000/src/components/viewer/pin-layer/use-popup-audio-upload.ts","200 http://127.0.0.1:3000/src/components/viewer/pin-layer/media-uploa
+[2026-12-13T08:28:53.150Z] CASE olive-home {"body":"Home Walkthru Documents 1 Projects Templates 0 Archive EO e2e-owner Synced · Free Documents 1 document Search documents Select New / Import File Project Last edited ↓ Size Unt","walksBefore":"4"}
+[2026-12-13T08:28:58.470Z] olive-png=5062ms
+[2026-12-13T08:28:58.591Z] CASE olive-upload {"toast":" | Could not prepare this upload.\nRetry","before":"4","after":"4","body":"Home Walkthru Documents 1 Projects Templates 0 Archive EO e2e-owner Synced · Free Documents 1 document Search documents Select New / Import Could not prepare this upload. Retry"}
+[2026-12-13T08:28:58.843Z] CASE olive-after-clean {"walks":"4"}
+[2026-12-13T08:28:59.353Z] sql err ERROR:  kal31_guard_last_owner: cannot remove last owner of document 2e5c73ba-d610-461c-853b-259b05debfe5
+[2026-12-13T08:29:00.157Z] wipe user 3f8f0289-c11e-41cf-9483-4823ff7ec5e5 authDel=200
+[2026-12-13T08:29:00.691Z] cleanup {"leftoverUser":"","leftoverProj":"0","leftoverWalk":"0","p13Eddie":"editor","sample":"E2E Sample Project|arch=false","pin19":"P19 Camera pin","olive":"e2e-owner@example.com","oliveWalks":"4"}
+[2026-12-13T08:29:01.263Z] p51c done
