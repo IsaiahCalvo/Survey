@@ -1,0 +1,124 @@
+[
+  {
+    "kind": "pdf",
+    "name": "01-ann-P59ZIG307e sheet-annotated.pdf",
+    "bytes": 8602,
+    "info": "Creator:         pdf-lib (https://github.com/Hopding/pdf-lib)\nProducer:        pdf-lib (https://github.com/Hopding/pdf-lib)\nCreationDate:    Sun Dec 13 10:14:45 2026 UTC\nModDate:         Sun Dec 13 10:15:27 2026 UTC\nCustom Metadata: no\nMetadata Stream: no\nTagged:          no\nUserProperties:  no\nSuspects:        no\nForm:            none\nJavaScript:      no\nPages:           2\nEncrypted:       no\nPage size:       612 x 792 pts (letter)\nPage rot:        0\nFile size:       8602 bytes\nOptimized:       no\nPDF version:     1.7",
+    "text": "P59 PAGE1 LETTER\nmarkup target TL\n\n\n\n\n   P59-MARK\n\n\n\n\n                   BR box\n\fP59 PAGE2 LANDSCAPE\nrotated-sheet target\n\f",
+    "annot": 0,
+    "link": 0,
+    "ink": 0,
+    "highlight": 0,
+    "needles": {
+      "P59": true,
+      "PAGE1": true,
+      "PAGE2": true,
+      "LANDSCAPE": true,
+      "p59-webkit": false,
+      "P59-MARK": true,
+      "HYPERLINK": false,
+      "hello, world": false
+    },
+    "rasters": [
+      "/opt/cursor/artifacts/pass59/rasters/01-ann-P59ZIG307e_sheet-annotated-1.png",
+      "/opt/cursor/artifacts/pass59/rasters/01-ann-P59ZIG307e_sheet-annotated-2.png"
+    ],
+    "infoLines": [
+      "Pages:           2",
+      "Page size:       612 x 792 pts (letter)",
+      "Page rot:        0"
+    ],
+    "err": ""
+  },
+  {
+    "kind": "pdf",
+    "name": "02-flat-P59ZIG307e sheet-flattened.pdf",
+    "bytes": 3305,
+    "info": "Creator:         pdf-lib (https://github.com/Hopding/pdf-lib)\nProducer:        pdf-lib (https://github.com/Hopding/pdf-lib)\nCreationDate:    Sun Dec 13 10:14:45 2026 UTC\nModDate:         Sun Dec 13 10:15:58 2026 UTC\nCustom Metadata: no\nMetadata Stream: no\nTagged:          no\nUserProperties:  no\nSuspects:        no\nForm:            none\nJavaScript:      no\nPages:           2\nEncrypted:       no\nPage size:       612 x 792 pts (letter)\nPage rot:        0\nFile size:       3305 bytes\nOptimized:       no\nPDF version:     1.7",
+    "text": "P59 PAGE1 LETTER\nmarkup target TL\n\n\n\n\n   P59-MARK\n\n\n\n\n                   BR box\n\fP59 PAGE2 LANDSCAPE\nrotated-sheet target\n\f",
+    "annot": 0,
+    "link": 0,
+    "ink": 0,
+    "highlight": 0,
+    "needles": {
+      "P59": true,
+      "PAGE1": true,
+      "PAGE2": true,
+      "LANDSCAPE": true,
+      "p59-webkit": false,
+      "P59-MARK": true,
+      "HYPERLINK": false,
+      "hello, world": false
+    },
+    "rasters": [
+      "/opt/cursor/artifacts/pass59/rasters/02-flat-P59ZIG307e_sheet-flattened-1.png",
+      "/opt/cursor/artifacts/pass59/rasters/02-flat-P59ZIG307e_sheet-flattened-2.png"
+    ],
+    "infoLines": [
+      "Pages:           2",
+      "Page size:       612 x 792 pts (letter)",
+      "Page rot:        0"
+    ],
+    "err": ""
+  },
+  {
+    "kind": "pdf",
+    "name": "03-cur-P59ZIG307e sheet-annotated-p2.pdf",
+    "bytes": 1265,
+    "info": "Creator:         pdf-lib (https://github.com/Hopding/pdf-lib)\nProducer:        pdf-lib (https://github.com/Hopding/pdf-lib)\nCreationDate:    Sun Dec 13 10:14:45 2026 UTC\nModDate:         Sun Dec 13 10:16:29 2026 UTC\nCustom Metadata: no\nMetadata Stream: no\nTagged:          no\nUserProperties:  no\nSuspects:        no\nForm:            none\nJavaScript:      no\nPages:           1\nEncrypted:       no\nPage size:       792 x 612 pts (letter)\nPage rot:        0\nFile size:       1265 bytes\nOptimized:       no\nPDF version:     1.7",
+    "text": "P59 PAGE2 LANDSCAPE\nrotated-sheet target\n\f",
+    "annot": 0,
+    "link": 0,
+    "ink": 0,
+    "highlight": 0,
+    "needles": {
+      "P59": true,
+      "PAGE1": false,
+      "PAGE2": true,
+      "LANDSCAPE": true,
+      "p59-webkit": false,
+      "P59-MARK": false,
+      "HYPERLINK": false,
+      "hello, world": false
+    },
+    "rasters": [
+      "/opt/cursor/artifacts/pass59/rasters/03-cur-P59ZIG307e_sheet-annotated-p2-1.png"
+    ],
+    "infoLines": [
+      "Pages:           1",
+      "Page size:       792 x 612 pts (letter)",
+      "Page rot:        0"
+    ],
+    "err": ""
+  },
+  {
+    "kind": "pdf",
+    "name": "04-marked-P59ZIG307e sheet-annotated-p1.pdf",
+    "bytes": 8172,
+    "info": "Creator:         pdf-lib (https://github.com/Hopding/pdf-lib)\nProducer:        pdf-lib (https://github.com/Hopding/pdf-lib)\nCreationDate:    Sun Dec 13 10:14:45 2026 UTC\nModDate:         Sun Dec 13 10:17:00 2026 UTC\nCustom Metadata: no\nMetadata Stream: no\nTagged:          no\nUserProperties:  no\nSuspects:        no\nForm:            none\nJavaScript:      no\nPages:           1\nEncrypted:       no\nPage size:       612 x 792 pts (letter)\nPage rot:        0\nFile size:       8172 bytes\nOptimized:       no\nPDF version:     1.7",
+    "text": "P59 PAGE1 LETTER\nmarkup target TL\n\n\n\n\n   P59-MARK\n\n\n\n\n                   BR box\n\f",
+    "annot": 0,
+    "link": 0,
+    "ink": 0,
+    "highlight": 0,
+    "needles": {
+      "P59": true,
+      "PAGE1": true,
+      "PAGE2": false,
+      "LANDSCAPE": false,
+      "p59-webkit": false,
+      "P59-MARK": true,
+      "HYPERLINK": false,
+      "hello, world": false
+    },
+    "rasters": [
+      "/opt/cursor/artifacts/pass59/rasters/04-marked-P59ZIG307e_sheet-annotated-p1-1.png"
+    ],
+    "infoLines": [
+      "Pages:           1",
+      "Page size:       612 x 792 pts (letter)",
+      "Page rot:        0"
+    ],
+    "err": ""
+  }
+]

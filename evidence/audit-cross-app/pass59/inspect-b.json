@@ -1,0 +1,140 @@
+[
+  {
+    "kind": "csv",
+    "name": "11-docs-csv-Drawing list 2026-12-13.csv",
+    "bytes": 202,
+    "bom": true,
+    "crlf": true,
+    "header": "Sheet number,Name,Revision,Discipline,Status,Assignee,Markups,Open items,Tags,Project,Uploaded,Uploaded by,Last edited,Version",
+    "rows": 1,
+    "sample": "Sheet number,Name,Revision,Discipline,Status,Assignee,Markups,Open items,Tags,Project,Uploaded,Uploaded by,Last edited,Version\n,P59ZIG307e sheet.pdf,,,,,3,0,,P59ZIG307e job,2026-12-13,,2026-12-13,",
+    "formulaBare": [],
+    "formulaPrefixed": [],
+    "hasHyperlink": false,
+    "hasCommaQuote": false
+  },
+  {
+    "kind": "csv",
+    "name": "12-issues-csv-P59ZIG307e job - Issues Register - 2026-12-13 10-19.csv",
+    "bytes": 639,
+    "bom": true,
+    "crlf": true,
+    "header": "\"ID\",\"AssetLinks\",\"Summary\",\"Description\",\"Due date\",\"Created at (UTC)\",\"Last updated at (UTC)\",\"Status\",\"Drawings\",\"Documents\",\"Assigned to\",\"Created by\",\"Most recent comment\",\"Tags\"",
+    "rows": 2,
+    "sample": "\"ID\",\"AssetLinks\",\"Summary\",\"Description\",\"Due date\",\"Created at (UTC)\",\"Last updated at (UTC)\",\"Status\",\"Drawings\",\"Documents\",\"Assigned to\",\"Created by\",\"Most recent comment\",\"Tags\"\n\"ISS-2\",\"\",\"Said \"\"hello, world\"\"\",\"\",\"\",\"2026-12-13T10:14\",\"2026-12-13T10:14\",\"Open\",\"\",\"\",\"\",\"P59 Owner\",\"\",\"\"\n\"ISS-1\",\"\",\"'=HYPERLINK(\"\"http://example.test\"\",\"\"p59\"\")\",\"wrap this description so a CSV cell has commas, quotes \"\"inner\"\", and a newline-looking length xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\",\"2026-12-13\",\"2026-12-13T10:14\",\"2026-12-13T10:14\",\"Open\",\"\",\"\",\"\",\"P59 Owner\",\"'=CMD(\"\"calc\"\")\",\"\"",
+    "formulaBare": [
+      "'=HYPERLINK(\"http://example.test\",\"p59\")",
+      "'=CMD(\"calc\")"
+    ],
+    "formulaPrefixed": [
+      "'=HYPERLINK(\"http://example.test\",\"p59\")",
+      "'=CMD(\"calc\")"
+    ],
+    "hasHyperlink": true,
+    "hasCommaQuote": true
+  },
+  {
+    "kind": "image",
+    "name": "13-photo-P59ZIG307e job photo 2026-12-13 1014.jpg",
+    "bytes": 6268,
+    "size": [
+      480,
+      240
+    ],
+    "mode": "RGB",
+    "exif274": 6
+  },
+  {
+    "kind": "xlsx",
+    "name": "14-walk-xlsx-P59ZIG307e walk - nodes.xlsx",
+    "bytes": 2940,
+    "parts": [
+      "[Content_Types].xml",
+      "_rels/",
+      "_rels/.rels",
+      "xl/",
+      "xl/workbook.xml",
+      "xl/_rels/",
+      "xl/_rels/workbook.xml.rels",
+      "xl/styles.xml",
+      "xl/worksheets/",
+      "xl/worksheets/sheet1.xml"
+    ],
+    "texts": [
+      "Floor",
+      "Pin/Node #",
+      "Title",
+      "Category/Device Type",
+      "Notes",
+      "Transcript excerpt",
+      "Status",
+      "Updated",
+      "L1",
+      "=HYPERLINK(\"http://example.test\",\"n1\")",
+      "Camera",
+      "",
+      "",
+      "",
+      "2026-12-13T10:14:47.486398+00:00",
+      "L1",
+      "Said \"hello, world\"",
+      "Camera",
+      "",
+      "",
+      "",
+      "2026-12-13T10:14:47.486398+00:00"
+    ],
+    "xmlFormulas": [],
+    "hasHyperlink": true,
+    "hasPrefixed": false,
+    "inlineStr": true
+  },
+  {
+    "kind": "csv",
+    "name": "15-walk-csv-P59ZIG307e walk - nodes.csv",
+    "bytes": 299,
+    "bom": true,
+    "crlf": true,
+    "header": "Node,Category,Plan,Page,Building,Wing,Floor,Location,X (%),Y (%),Notes,Photos,Videos,Audio clips,Talked about at,What was said",
+    "rows": 2,
+    "sample": "Node,Category,Plan,Page,Building,Wing,Floor,Location,X (%),Y (%),Notes,Photos,Videos,Audio clips,Talked about at,What was said\n\"'=HYPERLINK(\"\"http://example.test\"\",\"\"n1\"\")\",Camera,P59ZIG307e walk,1,,,,,22.0,28.0,,0,0,0,,\n\"Said \"\"hello, world\"\"\",Camera,P59ZIG307e walk,1,,,,,55.0,40.0,,0,0,0,,",
+    "formulaBare": [
+      "'=HYPERLINK(\"http://example.test\",\"n1\")"
+    ],
+    "formulaPrefixed": [
+      "'=HYPERLINK(\"http://example.test\",\"n1\")"
+    ],
+    "hasHyperlink": true,
+    "hasCommaQuote": true
+  },
+  {
+    "kind": "pdf",
+    "name": "16-plot-pdf-P59ZIG307e plot.pdf",
+    "bytes": 5601,
+    "info": "Custom Metadata: no\nMetadata Stream: no\nTagged:          no\nUserProperties:  no\nSuspects:        no\nForm:            none\nJavaScript:      no\nPages:           1\nEncrypted:       no\nPage size:       2592 x 1728 pts\nPage rot:        0\nFile size:       5601 bytes\nOptimized:       no\nPDF version:     1.4",
+    "text": "                                                                                                                                  1B teehS          enoN                 1B\n...am dna nruter ot tcejbus denaol si tI .mmoCataD nretsaE fo ytreporp eht si gniward sihT\n                                                                                                                                              elacS gniwarD   rebmuN gniwarD\n                                            moc.mmocatadnretsae ? 1133-754-102                                                                    D hcrA              1 fo 1\n                                       10670 JN ,kcasnekcaH ,yaW ecremmoC 44\n                                                                                                                                               eziS gniwarD      teS ni teehS\n                                                  CLL ,MMOCATAD NRETSAE                      YB   NOITPIRCSED    ETAD   #\n                                                                                                                            tolp e703GIZ95P\n                                                                              ",
+    "annot": 0,
+    "link": 0,
+    "ink": 0,
+    "highlight": 0,
+    "needles": {
+      "P59": true,
+      "PAGE1": false,
+      "PAGE2": false,
+      "LANDSCAPE": false,
+      "p59-webkit": false,
+      "P59-MARK": false,
+      "HYPERLINK": false,
+      "hello, world": false
+    },
+    "rasters": [
+      "/opt/cursor/artifacts/pass59/rasters/16-plot-pdf-P59ZIG307e_plot-1.png"
+    ],
+    "infoLines": [
+      "Pages:           1",
+      "Page size:       2592 x 1728 pts",
+      "Page rot:        0"
+    ],
+    "err": ""
+  }
+]

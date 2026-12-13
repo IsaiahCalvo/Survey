@@ -1,0 +1,53 @@
+{
+  "survey": {
+    "shareMenu": [
+      "Projects",
+      "Templates",
+      "Export PDF\u2026",
+      "Export annotations (XFDF)",
+      "Export review package (ZIP)",
+      "PDF tools\u2026"
+    ],
+    "pptxDialog": "Export PDF P59ZIG307e sheet.pdf Send to Walkthru Send to Plot Export as Download PDF Marks Annotated Flattened Plain Marks stay editable in Acrobat, Bluebeam and Survey. Pages All pages 2 This page Page 1 1 Pages with marks 1 Choose pages Restrict editing 2 pages \u00b7 editable marks Cancel Export",
+    "pptx": {
+      "tag": "pptx",
+      "name": "21-pptx-P59ZIG307e sheet-annotated.pdf",
+      "path": "/opt/cursor/artifacts/pass59/files/21-pptx-P59ZIG307e sheet-annotated.pdf",
+      "bytes": 8603,
+      "ms": 491,
+      "suggested": "P59ZIG307e sheet-annotated.pdf"
+    }
+  },
+  "walk": {
+    "pptx": null,
+    "pdfErrBefore": "",
+    "pdfWorking": 0,
+    "pdfErr": "Could not load confirmed imported PDF edits for this PDF.",
+    "pdfLabel": "Download PDF",
+    "toast": " | Could not load confirmed imported PDF edits for this PDF. | Could not export L1. |  |  | Loading annotations\u2026",
+    "body": "Home P59ZIG307e walk E Up to date P59ZIG307e walk Share walkthrough Could not load confirmed imported PDF edits for this PDF. Download PDF Print Save PDF to OneDrive / SharePoint Save PDF to Google Drive Download PowerPoint (.pptx) Save PowerPoint to OneDrive / SharePoint Could n",
+    "logs": [
+      "Failed to load resource: net::ERR_FILE_NOT_FOUND",
+      "Failed to load resource: the server responded with a status of 400 (Bad Request)",
+      "[pdf-export] Export failed: PdfExportError: Could not load confirmed imported PDF edits for this PDF.\n    at fetchBoundedPdfSnapshotRows (http://127.0.0.1:3000/src/lib/pdf-export/snapshot-stream.ts:38:9)\n    at async fetchConfirmedImportedP",
+      "Failed to load resource: the server responded with a status of 503 (Service Unavailable)",
+      "Failed to load resource: the server responded with a status of 503 (Service Unavailable)",
+      "Failed to load resource: the server responded with a status of 503 (Service Unavailable)",
+      "Failed to load resource: the server responded with a status of 503 (Service Unavailable)",
+      "Failed to load resource: the server responded with a status of 503 (Service Unavailable)",
+      "Failed to load resource: the server responded with a status of 503 (Service Unavailable)",
+      "Failed to load resource: the server responded with a status of 400 (Bad Request)",
+      "[pdf-export] Export failed: PdfExportError: Could not load confirmed imported PDF edits for this PDF.\n    at fetchBoundedPdfSnapshotRows (http://127.0.0.1:3000/src/lib/pdf-export/snapshot-stream.ts:38:9)\n    at async fetchConfirmedImportedP"
+    ]
+  },
+  "files": [
+    {
+      "tag": "pptx",
+      "name": "21-pptx-P59ZIG307e sheet-annotated.pdf",
+      "path": "/opt/cursor/artifacts/pass59/files/21-pptx-P59ZIG307e sheet-annotated.pdf",
+      "bytes": 8603,
+      "ms": 491,
+      "suggested": "P59ZIG307e sheet-annotated.pdf"
+    }
+  ]
+}

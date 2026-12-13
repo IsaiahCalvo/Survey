@@ -1,0 +1,15 @@
+{
+  "token": "P59ZIG307e",
+  "ownerId": "c59f0000-0000-4000-8000-000000000001",
+  "ownerEmail": "e2e-p59-owner@example.test",
+  "projectId": "53403729-7f6e-498e-b446-4f75b507d81a",
+  "docId": "7ff4e19a-0d3b-4f98-b63b-9b03d5426f0a",
+  "walkId": "3779afae-96b3-4269-bd9a-26ed00a2549e",
+  "floorId": "50fa5fd9-3ce2-46a1-8d7c-53b508acbc76",
+  "filePath": "c59f0000-0000-4000-8000-000000000001/7ff4e19a-0d3b-4f98-b63b-9b03d5426f0a.pdf",
+  "photoId": "9db7cf0f-71d1-4614-827d-5ecdc00db632",
+  "photoPath": "53403729-7f6e-498e-b446-4f75b507d81a/9db7cf0f-71d1-4614-827d-5ecdc00db632.jpg",
+  "olive": "e2e-owner@example.com",
+  "sample": "e2e00000-0000-4000-8000-000000000001",
+  "p13eddie": "editor"
+}
