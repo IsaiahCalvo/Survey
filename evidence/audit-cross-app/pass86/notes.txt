@@ -1,0 +1,15 @@
+[2026-12-13T16:06:44.613Z] p86 start jwt=3600
+[2026-12-13T16:06:46.214Z] seeded jwt=3600
+[2026-12-13T16:07:11.306Z] survey-file-drop=24009ms
+[2026-12-13T16:07:16.716Z] survey-doc-to-project=5410ms
+[2026-12-13T16:07:52.492Z] survey-pages-reorder=35776ms
+[2026-12-13T16:08:04.556Z] survey-viewer-and-phone=12056ms
+[2026-12-13T16:08:18.233Z] walk-dropzone=13677ms
+[2026-12-13T16:09:05.245Z] walk-sheets-viewer-phone=47012ms
+[2026-12-13T16:09:15.659Z] plot-drop-reorder=10413ms
+[2026-12-13T16:09:15.659Z] a11y-keyboard-alts=0ms
+[2026-12-13T16:10:35.467Z] p86b start
+[2026-12-13T16:10:58.770Z] survey-complete-drop=23164ms
+[2026-12-13T16:11:04.468Z] survey-viewer-retry=5696ms
+[2026-12-13T16:11:22.031Z] walk-open-and-esc=17555ms
+[2026-12-13T16:11:26.382Z] plot-undo-and-click=4351ms

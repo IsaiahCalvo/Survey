@@ -1,0 +1,171 @@
+{
+  "code": {
+    "survey": "ea0896ff0",
+    "walkthu": "e3d5943",
+    "plotMain": "2671aee1f",
+    "jwtExp": "3600",
+    "jwtExpAfter": "3600"
+  },
+  "seed": {
+    "pId": "a86f0000-0000-4000-8000-000000000001",
+    "pId2": "a86f0000-0000-4000-8000-000000000002",
+    "docId": "a86f0000-0000-4000-8000-000000000021",
+    "wId": "a86f0000-0000-4000-8000-000000000031",
+    "A_ID": "c86f0000-0000-4000-8000-000000000001",
+    "V_ID": "c86f0000-0000-4000-8000-000000000002"
+  },
+  "survey": {
+    "uploadBtn": true,
+    "hold": {
+      "overlay": true,
+      "label": "Drop PDFs to upload"
+    },
+    "leaveClears": true,
+    "escClears": true,
+    "escHoldHad": true,
+    "oneDropPrevented": true,
+    "sqlAfterOne": "0",
+    "manyPrevented": true,
+    "sqlAfterMany": "P86ZIG307e sheet.pdf",
+    "mixedToast": false,
+    "mixedBody": "Home Survey Documents All files 1 Shared by me 0 Shared with me 0 Labels No labels yet Projects Templates Archive PA P86 Alpha Synced · Pro Documents 1 file Ctrl K Export list New / Import Needs review In progress Reviewed Revise and resubmit Approved Mine Has marks No marks No discipline 1 Open items No open items File Sheet Status Project Last opened Last edited ↓ Labels P86ZIG307e sheet.pdf P86ZIG307e job — 4:06 PM Dec 13, 2026 Add label Preview P86ZIG307e sheet.pdf P86ZIG307e job · 4.2 KB · ",
+    "txtToast": false,
+    "folderDrop": {
+      "prevented": true,
+      "overlayAfter": false
+    },
+    "sqlInside": "0",
+    "emptyFolder": {
+      "overlay": false,
+      "label": null,
+      "blocked": false,
+      "dropzoneState": null,
+      "plotDrop": false
+    },
+    "stray": {
+      "overlay": false,
+      "effect": "none",
+      "label": null
+    },
+    "sqlAfterConcurrent": "1",
+    "docsNames": "P86ZIG307e sheet.pdf",
+    "seedRowDraggable": "true",
+    "noProjectTarget": true,
+    "docProjectAfter": "a86f0000-0000-4000-8000-000000000001",
+    "docMoved": false,
+    "pageCards": 0,
+    "viewerEmpty": false,
+    "viewerBody": "",
+    "viewerDraggableCount": 0,
+    "viewerOverlay": true,
+    "viewerLabel": "Drop to add to P86ZIG307e job",
+    "phoneOverlay": false
+  },
+  "walk": {
+    "holdState": "dragging-over",
+    "holdOverlaySurvey": false,
+    "leaveState": "idle",
+    "escState": "dragging-over",
+    "mixedAfter": "Home Walkthru Documents 1 Projects Templates 0 Archive EA throwaway Synced · Pro Documents 1 document Search documents Select New / Import Could not prepare this upload. Retry File Project Last edited ↓ Size P86ZIG307e walk 4:06 PM Dec 13, 2026 Preview P86ZIG307e walk Last edited Dec 13, 2026 Created Dec 13, 2026 Open Double-click a row to open it",
+    "mixedWalks": "1",
+    "manyWalks": "P86ZIG307e walk",
+    "manyPrevented": true,
+    "txtBody": "Home Walkthru Documents 1 Projects Templates 0 Archive EA throwaway Synced · Pro Documents 1 document Search documents Select New / Import That file type isn't supported — try PDF, PNG, JPG, or HEIC. Retry File Project Last edited ↓ Size P86ZIG307e walk 4:06 PM Dec 13, 2026 Preview P86ZIG307e walk Last edited Dec 13, 2026 Created Dec 13, 2026 Open Double-click a row to open it",
+    "txtPrevented": true,
+    "sheetCount": 0,
+    "viewerHome": "Home Walkthru Documents 1 Projects Templates 0 Archive EV throwaway Synced · Pro Documents 1 document Search documents Select New / Import File Project Last edited ↓ Size P86ZIG307e walk 4:06 PM Dec 13, 2026 Preview P86ZIG307e walk Last edited Dec 13, 2026 Created Dec 13, 2026 Open Double-click a ro",
+    "viewerSheetDraggable": 0,
+    "viewerPageActions": null,
+    "phoneState": "dragging-over"
+  },
+  "plot": {
+    "signInVisible": false,
+    "p12listed": true,
+    "holdDrop": true,
+    "leaveDrop": false,
+    "afterPdfDrop": "Plot File P86ZIG307e B B1 Saved Issue Floor plan 100% STENCIL Search Blocks CAMERAS IP C C DOORS CR CR · Doors D D · Doors DC DC · Doors MOTIONS MD MD BUTTONS PB PB ACP IP ACP ACP INTERCOMS IP IC IC SWITCHES IP Switch SW WAPS IP WAP WAP FURNITURE Chair FN Table FN Sofa FN UNPLACE",
+    "afterDevice": "Plot File P86ZIG307e B B1 Saved Issue Floor plan 100% STENCIL Search Blocks CAMERAS IP C C DOORS CR CR · Doors D D · Doors DC DC · Doors MOTIONS MD MD BUTTONS PB PB ACP IP ACP ACP INTERCOMS IP IC IC SWITCHES IP Switch SW WAPS IP WAP WAP FURNITURE Chair FN Table FN Sofa FN UNPLACE",
+    "saved": true,
+    "tabCount": 2,
+    "tabDraggable": null,
+    "jobs": [
+      "P12Pass12Job",
+      "P86ZIG307eJob"
+    ],
+    "signInAfter": false,
+    "phoneSignIn": false,
+    "phoneP12": true,
+    "phoneDrop": true
+  },
+  "a11y": {
+    "surveyUpload": true,
+    "pagesKeyboard": false,
+    "walkChoose": false,
+    "walkMoveMenu": 0,
+    "plotPlace": false,
+    "plotTileButton": "BUTTON:true",
+    "notes": {
+      "surveyUpload": "Upload button / New Import is the pointer alternative to dropping PDFs (WCAG 2.5.7).",
+      "surveyPages": "Pages cards use dnd-kit KeyboardSensor (Space/Enter + arrows).",
+      "surveyDocsToProject": "Move/Copy in the document menu is the alternative to dragging onto a project.",
+      "walkDrop": "Choose walkthrough floor plan file button opens the picker.",
+      "walkSheets": "Context menu Move up / Move down on a sheet.",
+      "plotPlace": "Place floor plan button / file input.",
+      "plotTile": "Stencil tiles are buttons; click arms pending placement (right-click Unplaced)."
+    }
+  },
+  "mail": {
+    "stubbed": 0,
+    "blocked": [
+      "https://surveytool.app/api/analytics/track",
+      "https://surveytool.app/api/analytics/track",
+      "https://surveytool.app/api/analytics/track",
+      "https://surveytool.app/api/analytics/track",
+      "https://surveytool.app/api/analytics/track"
+    ],
+    "paidHits": []
+  },
+  "meta": {
+    "eddie": "editor",
+    "sample": "E2E Sample Project",
+    "p12": true,
+    "eddieAfter": "editor",
+    "sampleAfter": "E2E Sample Project",
+    "p12after": true
+  },
+  "failed": [],
+  "b": {
+    "txtToast": true,
+    "txtBody": "Home Survey Documents All files 1 Shared by me 0 Shared with me 0 Labels No labels yet Projects Templates Archive PA P86 Alpha Synced · Pro Documents 1 file Ctrl K Export list New / Import Needs review In progress Reviewed Revise and resubmit Approved Mine Has marks No marks No discipline 1 Open items No open items File Sheet Status Project Last op",
+    "reviewOpen": true,
+    "concurrentWhileReview": "Home Survey Documents All files 1 Shared by me 0 Shared with me 0 Labels No labels yet Projects Templates Archive PA P86 Alpha Synced · Pro Documents 1 file Ctrl K Export list New / Import Needs review In progress Reviewed Revise and resubmit Approved Mine Has marks No marks No discipline 1 Open items No open items File Sheet Status Project Last opened Last edited ↓ Labels P86ZIG307e sheet.pdf P86",
+    "sqlAfterUpload": "P86ZIG307e sheet.pdf\nP86ZIG307e-b.pdf",
+    "projectRail": 1,
+    "docProject": "a86f0000-0000-4000-8000-000000000002",
+    "pageCards": 6,
+    "pageAfter": "1",
+    "pageMoved": false,
+    "viewerOpenBody": "Home P86ZIG307e sheet.pdf PA Pages 1 2 3 4 5 6 Draggable item 0#0 was dropped over droppable area 0#0 PA Survey Documents All files 2 Shared by me 0 Shared with me 0 Labels No labels yet Projects Templates Archive PA P86 Alpha Synced · Pro Documents 2 files Ctrl K Export list New",
+    "viewerBody": "Home Survey Documents Projects Templates Archive PV P86 Vera Synced · Pro Projects 1 project Ctrl K New project P86ZIG307e job P P 2 Manage team Files Issues Tasks Activity Photos Files 0 Name Last edited by Edited No files in this project yet. Team PA P86 Alpha Owner PV P86 Vera Viewer",
+    "viewerDraggable": 0,
+    "viewerOverlay": {
+      "overlay": true,
+      "label": "Drop to add to P86ZIG307e job",
+      "orange": false
+    },
+    "walkEscImmediate": {
+      "overlay": false,
+      "orange": true
+    },
+    "walkEscLater": 0,
+    "walkOpen": "Home P86ZIG307e walk E Up to date P86ZIG307e walk Start 🗺️ This walkthrough is empty Add a floor plan to get started, or delete this walkthrough from Home. Add plan 4",
+    "walkSheets": 0,
+    "walkMoveUp": 0,
+    "viewerWalk": "Home P86ZIG307e walk E P86ZIG307e walk View only. Ask the owner if you need to edit. 🗺️ This walkthrough is empty Add a floor plan to get started, or delete this walkthrough from Home. Add plan",
+    "viewerSheetDrag": 0,
+    "plotBeforeUndo": "Plot File P86ZIG307e B B1 B2 Saved Issue Floor plan 25% STENCIL Search Blocks CAMERAS IP C C DOORS CR CR · Doors D D · Doors DC DC · Doors MOTIONS MD MD BUTTONS PB PB ACP IP ACP ACP INTERCOMS IP IC IC SWITCHES IP Switch ",
+    "plotAfterUndo": "Plot File P86ZIG307e B B1 B2 Saved Issue Floor plan 25% STENCIL Search Blocks CAMERAS IP C C DOORS CR CR · Doors D D · Doors DC DC · Doors MOTIONS MD MD BUTTONS PB PB ACP IP ACP ACP INTERCOMS IP IC IC SWITCHES IP Switch ",
+    "plotSaved": true,
+    "plotSignIn": false
+  }
+}
