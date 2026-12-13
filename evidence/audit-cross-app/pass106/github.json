@@ -1,0 +1,8 @@
+{
+  "issue": "https://github.com/IsaiahCalvo/Survey/issues/2587",
+  "comment": "https://github.com/IsaiahCalvo/Plot/issues/938#issuecomment-7680423972",
+  "skipped": [
+    "Walkthu #1057 is cafe search, not File sort; File ↑/↓ was natural this pass",
+    "twins shuffle was a harness false positive"
+  ]
+}
