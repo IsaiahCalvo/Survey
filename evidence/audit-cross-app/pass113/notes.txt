@@ -1,0 +1,15 @@
+[2026-12-13T22:25:38.323Z] p113 start jwt=3600
+[2026-12-13T22:25:38.733Z]               0 |                 0 |             0 |                0 | editor | E2E Sample Project |  | (1 row)
+[2026-12-13T22:25:38.982Z] seed DO |  users | projects | owner_name | c_role |    walk_name     |      plot_job       |                 hub_desc                 | tier  | -------+----------+------------+--------+------------------+---------------------+------------------------------------------+------ |      3 |        2 | P113 Owner | viewer | P113ZIG307e walk | P113ZIG307e drawing | See javascript:alert(1) and https://exam | pro | (1 row)
+[2026-12-13T22:25:39.380Z] FINDING local-no-xfo Local Survey/Walk/Plot HTML responses omit X-Frame-Options and CSP frame-ancestors
+[2026-12-13T22:25:39.381Z] live-headers=188ms
+[2026-12-13T22:25:39.855Z] cors=2ms
+[2026-12-13T22:25:41.797Z] FINDING app-origin-svg-html App origin served uploaded SVG or HTML inline
+[2026-12-13T22:25:41.798Z] svg-html-upload=98ms
+[2026-12-13T22:25:42.654Z] normalizeTextLinkUrl {"js":null,"data":null,"mailto":"mailto:a@b.c","https":"https://example.test/p113"}
+[2026-12-13T22:25:48.617Z] iframe=5749ms
+[2026-12-13T22:30:32.315Z] redirect-ui=282350ms
+[2026-12-13T22:30:54.179Z] signed-in-links-auth=19959ms
+[2026-12-13T22:30:55.849Z] wipe SET | DELETE 4 | DELETE 1 | DELETE 0 | DELETE 0 | DELETE 0 | DELETE 0 | DELETE 1 | DELETE 0 | DELETE 0 | DELETE 1 | DELETE 0 | DELETE 0 | DELETE 0 | DELETE 1 | DELETE 1 | DELETE 0 | DELETE 0 | DELETE 1 | DELETE 1 | DELETE 0 | DELETE 0 | DELETE 0 | DELETE 1 | DELETE 2 | DELETE 4 | DELETE 2 | DELETE 0 | DELETE 0 | UPDATE 1 | DELETE 0 | DELETE 0 | DELETE 0 | DELETE 1 | DELETE 1 | DELETE 3 | DELETE 3 | DELETE 3 | DELETE 3 | DELETE 5 | DELETE 5 | DELETE 3 | DELETE 3 | SET |  leftover_users | leftover_projects | leftover_jobs | leftover_objects | eddie  |       sample       | p19  | ----------------+-------------------+---------------+------------------+--------+--------------------+----- |               0 |                 0 |             0 |                0 | editor | E2E Sample Project |  | (1 row)
+[2026-12-13T22:31:06.217Z] wipe=10636ms
+

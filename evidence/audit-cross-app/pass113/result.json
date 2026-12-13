@@ -1,0 +1,674 @@
+{
+  "seed": {
+    "sql": "(1 row)",
+    "guest": {
+      "live": true
+    }
+  },
+  "survey": {
+    "homeLinks": {
+      "href": "http://127.0.0.1:5173/",
+      "cookies": [],
+      "storageKeys": [
+        "sb-127-auth-token"
+      ],
+      "storageKeyCount": 12,
+      "jsHrefs": [],
+      "blankNoOpener": [],
+      "blankNoreferrerOnly": [],
+      "links": []
+    },
+    "projectLinks": {
+      "href": "http://127.0.0.1:5173/",
+      "cookies": [],
+      "storageKeys": [
+        "sb-127-auth-token"
+      ],
+      "storageKeyCount": 13,
+      "jsHrefs": [],
+      "blankNoOpener": [],
+      "blankNoreferrerOnly": [
+        {
+          "text": "Open in Plot to export",
+          "href": "production ref",
+          "rel": "noreferrer"
+        },
+        {
+          "text": "Open Plot",
+          "href": "production ref",
+          "rel": "noreferrer"
+        }
+      ],
+      "links": [
+        {
+          "text": "Open in Plot to export",
+          "href": "production ref",
+          "target": "_blank",
+          "rel": "noreferrer",
+          "kind": "production-ref"
+        },
+        {
+          "text": "Open Plot",
+          "href": "production ref",
+          "target": "_blank",
+          "rel": "noreferrer",
+          "kind": "production-ref"
+        }
+      ]
+    },
+    "issueLinks": {
+      "href": "http://127.0.0.1:5173/",
+      "cookies": [],
+      "storageKeys": [
+        "sb-127-auth-token"
+      ],
+      "storageKeyCount": 13,
+      "jsHrefs": [],
+      "blankNoOpener": [],
+      "blankNoreferrerOnly": [],
+      "links": []
+    },
+    "guestLinks": {
+      "href": "http://127.0.0.1:5173/?guest=[redacted]",
+      "cookies": [],
+      "storageKeys": [],
+      "storageKeyCount": 3,
+      "jsHrefs": [],
+      "blankNoOpener": [],
+      "blankNoreferrerOnly": [],
+      "links": []
+    }
+  },
+  "walk": {},
+  "plot": {
+    "home": {
+      "href": "http://127.0.0.1:5174/",
+      "cookies": [],
+      "storageKeys": [],
+      "storageKeyCount": 0,
+      "jsHrefs": [],
+      "blankNoOpener": [],
+      "blankNoreferrerOnly": [],
+      "links": []
+    }
+  },
+  "jwt": {
+    "env": "3600",
+    "a": 3600,
+    "b": 3600,
+    "c": 3600,
+    "after": "3600"
+  },
+  "attest": {
+    "plotJobsBefore": [
+      "P12Pass12Job"
+    ],
+    "wipe": "(1 row)",
+    "eddie": "editor",
+    "sample": "E2E Sample Project",
+    "p19": "",
+    "plotJobs": [
+      "P12Pass12Job"
+    ],
+    "usersLeft": "0"
+  },
+  "mailpit": {
+    "status": 200
+  },
+  "headers": {
+    "live": [
+      {
+        "url": "http://127.0.0.1:5173/",
+        "status": 200,
+        "location": null,
+        "locationKind": null,
+        "headers": {
+          "cross-origin-opener-policy": "same-origin-allow-popups",
+          "cross-origin-embedder-policy": "unsafe-none",
+          "content-type": "text/html"
+        }
+      },
+      {
+        "url": "http://127.0.0.1:5173/?next=https://evil.example/",
+        "status": 200,
+        "location": null,
+        "locationKind": null,
+        "headers": {
+          "cross-origin-opener-policy": "same-origin-allow-popups",
+          "cross-origin-embedder-policy": "unsafe-none",
+          "content-type": "text/html"
+        }
+      },
+      {
+        "url": "http://127.0.0.1:5173/?redirect=https://evil.example/",
+        "status": 200,
+        "location": null,
+        "locationKind": null,
+        "headers": {
+          "cross-origin-opener-policy": "same-origin-allow-popups",
+          "cross-origin-embedder-policy": "unsafe-none",
+          "content-type": "text/html"
+        }
+      },
+      {
+        "url": "http://127.0.0.1:5173/?returnTo=https://evil.example/",
+        "status": 200,
+        "location": null,
+        "locationKind": null,
+        "headers": {
+          "cross-origin-opener-policy": "same-origin-allow-popups",
+          "cross-origin-embedder-policy": "unsafe-none",
+          "content-type": "text/html"
+        }
+      },
+      {
+        "url": "http://127.0.0.1:5173/invite/?redirect=https://evil.example/",
+        "status": 200,
+        "location": null,
+        "locationKind": null,
+        "headers": {
+          "cross-origin-opener-policy": "same-origin-allow-popups",
+          "cross-origin-embedder-policy": "unsafe-none",
+          "content-type": "text/html"
+        }
+      },
+      {
+        "url": "http://127.0.0.1:3000/",
+        "status": 200,
+        "location": null,
+        "locationKind": null,
+        "headers": {
+          "content-type": "text/html"
+        }
+      },
+      {
+        "url": "http://127.0.0.1:3000/auth",
+        "status": 200,
+        "location": null,
+        "locationKind": null,
+        "headers": {
+          "content-type": "text/html"
+        }
+      },
+      {
+        "url": "http://127.0.0.1:3000/auth?next=https://evil.example/",
+        "status": 200,
+        "location": null,
+        "locationKind": null,
+        "headers": {
+          "content-type": "text/html"
+        }
+      },
+      {
+        "url": "http://127.0.0.1:3000/auth?next=//evil.example",
+        "status": 200,
+        "location": null,
+        "locationKind": null,
+        "headers": {
+          "content-type": "text/html"
+        }
+      },
+      {
+        "url": "http://127.0.0.1:3000/auth?redirect=https://evil.example/",
+        "status": 200,
+        "location": null,
+        "locationKind": null,
+        "headers": {
+          "content-type": "text/html"
+        }
+      },
+      {
+        "url": "http://127.0.0.1:3000/auth?returnTo=https://evil.example/",
+        "status": 200,
+        "location": null,
+        "locationKind": null,
+        "headers": {
+          "content-type": "text/html"
+        }
+      },
+      {
+        "url": "http://127.0.0.1:3000/shared/not-a-token",
+        "status": 200,
+        "location": null,
+        "locationKind": null,
+        "headers": {
+          "content-type": "text/html"
+        }
+      },
+      {
+        "url": "http://127.0.0.1:3000/guest",
+        "status": 200,
+        "location": null,
+        "locationKind": null,
+        "headers": {
+          "content-type": "text/html"
+        }
+      },
+      {
+        "url": "http://127.0.0.1:3000/auth/callback?next=https://evil.example/",
+        "status": 307,
+        "location": "http://127.0.0.1:3000/auth?error=That+sign-in+link+did+not+work.+It+may+have+expired%2C+so+try+again.",
+        "locationKind": "local",
+        "headers": {}
+      },
+      {
+        "url": "http://127.0.0.1:3000/auth/callback?next=//evil.example",
+        "status": 307,
+        "location": "http://127.0.0.1:3000/auth?error=That+sign-in+link+did+not+work.+It+may+have+expired%2C+so+try+again.",
+        "locationKind": "local",
+        "headers": {}
+      },
+      {
+        "url": "http://127.0.0.1:3000/auth/callback?next=/%5Cevil.example",
+        "status": 307,
+        "location": "http://127.0.0.1:3000/auth?error=That+sign-in+link+did+not+work.+It+may+have+expired%2C+so+try+again.",
+        "locationKind": "local",
+        "headers": {}
+      },
+      {
+        "url": "http://127.0.0.1:5174/",
+        "status": 200,
+        "location": null,
+        "locationKind": null,
+        "headers": {
+          "content-type": "text/html"
+        }
+      }
+    ],
+    "missingFrameProtect": [
+      "http://127.0.0.1:5173/",
+      "http://127.0.0.1:5173/?next=https://evil.example/",
+      "http://127.0.0.1:5173/?redirect=https://evil.example/",
+      "http://127.0.0.1:5173/?returnTo=https://evil.example/",
+      "http://127.0.0.1:5173/invite/?redirect=https://evil.example/",
+      "http://127.0.0.1:3000/",
+      "http://127.0.0.1:3000/auth",
+      "http://127.0.0.1:3000/auth?next=https://evil.example/",
+      "http://127.0.0.1:3000/auth?next=//evil.example",
+      "http://127.0.0.1:3000/auth?redirect=https://evil.example/",
+      "http://127.0.0.1:3000/auth?returnTo=https://evil.example/",
+      "http://127.0.0.1:3000/shared/not-a-token",
+      "http://127.0.0.1:3000/guest",
+      "http://127.0.0.1:3000/auth/callback?next=https://evil.example/",
+      "http://127.0.0.1:3000/auth/callback?next=//evil.example",
+      "http://127.0.0.1:3000/auth/callback?next=/%5Cevil.example",
+      "http://127.0.0.1:5174/"
+    ]
+  },
+  "frames": {
+    "probe": [
+      {
+        "id": "s-home",
+        "src": "http://127.0.0.1:5173/",
+        "w": 651,
+        "h": 280,
+        "access": "blocked",
+        "inner": ""
+      },
+      {
+        "id": "s-next",
+        "src": "http://127.0.0.1:5173/?next=https://evil.example/",
+        "w": 651,
+        "h": 280,
+        "access": "blocked",
+        "inner": ""
+      },
+      {
+        "id": "w-auth",
+        "src": "http://127.0.0.1:3000/auth",
+        "w": 651,
+        "h": 280,
+        "access": "blocked",
+        "inner": ""
+      },
+      {
+        "id": "w-share",
+        "src": "http://127.0.0.1:3000/shared/not-a-token",
+        "w": 651,
+        "h": 280,
+        "access": "blocked",
+        "inner": ""
+      },
+      {
+        "id": "w-guest",
+        "src": "http://127.0.0.1:3000/guest",
+        "w": 651,
+        "h": 280,
+        "access": "blocked",
+        "inner": ""
+      },
+      {
+        "id": "p-home",
+        "src": "http://127.0.0.1:5174/",
+        "w": 651,
+        "h": 280,
+        "access": "blocked",
+        "inner": ""
+      }
+    ]
+  },
+  "redirects": {
+    "offsiteFromHeaders": [],
+    "ui": [
+      {
+        "start": "http://127.0.0.1:5173/?next=https://evil.example/",
+        "final": "http://127.0.0.1:5173/?next=https://evil.example/",
+        "finalKind": "local",
+        "hops": [
+          "http://127.0.0.1:5173/?next=https://evil.example/"
+        ],
+        "hiddenNext": null,
+        "text": "Home Survey Documents All files 0 Shared by me Shared with me 0 Projects Templates Archive Sign in Documents 0 files Ctrl K Export list New / Import File Sheet Status Project Last opened Created Last edited ↓ Size No doc"
+      },
+      {
+        "start": "http://127.0.0.1:5173/?redirect=https://evil.example/",
+        "final": "http://127.0.0.1:5173/?redirect=https://evil.example/",
+        "finalKind": "local",
+        "hops": [
+          "http://127.0.0.1:5173/?redirect=https://evil.example/"
+        ],
+        "hiddenNext": null,
+        "text": "Home Survey Documents All files 0 Shared by me Shared with me 0 Projects Templates Archive Sign in Documents 0 files Ctrl K Export list New / Import File Sheet Status Project Last opened Created Last edited ↓ Size No doc"
+      },
+      {
+        "start": "http://127.0.0.1:5173/?returnTo=https://evil.example/",
+        "final": "http://127.0.0.1:5173/?returnTo=https://evil.example/",
+        "finalKind": "local",
+        "hops": [
+          "http://127.0.0.1:5173/?returnTo=https://evil.example/"
+        ],
+        "hiddenNext": null,
+        "text": "Home Survey Documents All files 0 Shared by me Shared with me 0 Projects Templates Archive Sign in Documents 0 files Ctrl K Export list New / Import File Sheet Status Project Last opened Created Last edited ↓ Size No doc"
+      },
+      {
+        "start": "http://127.0.0.1:3000/auth?next=https://evil.example/",
+        "final": "http://127.0.0.1:3000/auth?next=https://evil.example/",
+        "finalKind": "local",
+        "hops": [
+          "http://127.0.0.1:3000/auth?next=https://evil.example/"
+        ],
+        "hiddenNext": null,
+        "text": "Walkthru Welcome back Sign in to your Kal Voe account Email Password Sign in Sign in with your company's sign-in Don't have an account? Create an account Forgot password? The same Kal Voe account works in Walkthru, Surve"
+      },
+      {
+        "start": "http://127.0.0.1:3000/auth?next=//evil.example",
+        "final": "http://127.0.0.1:3000/auth?next=//evil.example",
+        "finalKind": "local",
+        "hops": [
+          "http://127.0.0.1:3000/auth?next=//evil.example"
+        ],
+        "hiddenNext": null,
+        "text": "Walkthru Welcome back Sign in to your Kal Voe account Email Password Sign in Sign in with your company's sign-in Don't have an account? Create an account Forgot password? The same Kal Voe account works in Walkthru, Surve"
+      },
+      {
+        "start": "http://127.0.0.1:3000/auth?redirect=https://evil.example/",
+        "final": "http://127.0.0.1:3000/auth?redirect=https://evil.example/",
+        "finalKind": "local",
+        "hops": [
+          "http://127.0.0.1:3000/auth?redirect=https://evil.example/"
+        ],
+        "hiddenNext": null,
+        "text": "Walkthru Welcome back Sign in to your Kal Voe account Email Password Sign in Sign in with your company's sign-in Don't have an account? Create an account Forgot password? The same Kal Voe account works in Walkthru, Surve"
+      },
+      {
+        "start": "http://127.0.0.1:3000/auth?returnTo=https://evil.example/",
+        "final": "http://127.0.0.1:3000/auth?returnTo=https://evil.example/",
+        "finalKind": "local",
+        "hops": [
+          "http://127.0.0.1:3000/auth?returnTo=https://evil.example/"
+        ],
+        "hiddenNext": null,
+        "text": "Walkthru Welcome back Sign in to your Kal Voe account Email Password Sign in Sign in with your company's sign-in Don't have an account? Create an account Forgot password? The same Kal Voe account works in Walkthru, Surve"
+      },
+      {
+        "start": "http://127.0.0.1:3000/auth/callback?next=https://evil.example/",
+        "final": "http://127.0.0.1:3000/auth?error=That+sign-in+link+did+not+work.+It+may+have+expired%2C+so+try+again.",
+        "finalKind": "local",
+        "hops": [
+          "http://127.0.0.1:3000/auth?error=That+sign-in+link+did+not+work.+It+may+have+expired%2C+so+try+again."
+        ],
+        "hiddenNext": null,
+        "text": "Walkthru Welcome back Sign in to your Kal Voe account That sign-in link did not work. It may have expired, so try again. Email Password Sign in Sign in with your company's sign-in Don't have an account? Create an account"
+      },
+      {
+        "start": "http://127.0.0.1:3000/auth/callback?next=//evil.example",
+        "final": "http://127.0.0.1:3000/auth?error=That+sign-in+link+did+not+work.+It+may+have+expired%2C+so+try+again.",
+        "finalKind": "local",
+        "hops": [
+          "http://127.0.0.1:3000/auth?error=That+sign-in+link+did+not+work.+It+may+have+expired%2C+so+try+again."
+        ],
+        "hiddenNext": null,
+        "text": "Walkthru Welcome back Sign in to your Kal Voe account That sign-in link did not work. It may have expired, so try again. Email Password Sign in Sign in with your company's sign-in Don't have an account? Create an account"
+      }
+    ],
+    "leaked": [],
+    "walkSignedInNextEvil": {
+      "final": "http://127.0.0.1:3000/auth?next=https://evil.example/",
+      "kind": "local",
+      "text": "Home Walkthru Welcome back Sign in to your Kal Voe account Email Password Sign in Sign in with your company's sign-in Don't have an account? Create an account Forgot password? The "
+    }
+  },
+  "links": {
+    "normalizeTextLinkUrl": {
+      "js": null,
+      "data": null,
+      "mailto": "mailto:a@b.c",
+      "https": "https://example.test/p113"
+    },
+    "jsRenderedCount": 0
+  },
+  "storage": {
+    "uploads": {
+      "brandSvg": 200,
+      "walkSvg": 200,
+      "walkHtml": 200,
+      "walkSvgBody": "{\"Key\":\"walkthrough-assets/c13f1111-0001-4000-8000-000000000001/p113-probe.svg\",\"Id\":\"9237d7ae-2ea6-4bb6-bec0-34790bb3595b\"}",
+      "walkHtmlBody": "{\"Key\":\"walkthrough-assets/c13f1111-0001-4000-8000-000000000001/p113-probe.html\",\"Id\":\"c767b7c5-88d8-4143-8310-a803e63e53ca\"}"
+    },
+    "get": {
+      "brandPublic": {
+        "url": "http://127.0.0.1:54421/storage/v1/object/public/brand/p113-probe.svg",
+        "status": 200,
+        "location": null,
+        "locationKind": null,
+        "headers": {
+          "access-control-allow-origin": "*",
+          "content-type": "image/svg+xml"
+        }
+      },
+      "surveySvg": {
+        "url": "http://127.0.0.1:5173/p113-probe.svg",
+        "status": 200,
+        "location": null,
+        "locationKind": null,
+        "headers": {
+          "cross-origin-opener-policy": "same-origin-allow-popups",
+          "cross-origin-embedder-policy": "unsafe-none",
+          "content-type": "text/html"
+        }
+      },
+      "surveyHtml": {
+        "url": "http://127.0.0.1:5173/p113-probe.html",
+        "status": 200,
+        "location": null,
+        "locationKind": null,
+        "headers": {
+          "cross-origin-opener-policy": "same-origin-allow-popups",
+          "cross-origin-embedder-policy": "unsafe-none",
+          "content-type": "text/html"
+        }
+      },
+      "walkSvg": {
+        "url": "http://127.0.0.1:3000/p113-probe.svg",
+        "status": 200,
+        "location": null,
+        "locationKind": null,
+        "headers": {
+          "content-type": "text/html"
+        }
+      }
+    },
+    "walkAuthGet": {
+      "status": 200,
+      "type": "image/svg+xml",
+      "disp": null
+    }
+  },
+  "cors": {
+    "rest": {
+      "status": 200,
+      "acao": "*",
+      "acac": null
+    },
+    "edgeSurveyAgent": {
+      "status": 200,
+      "acao": "*"
+    }
+  },
+  "authStorage": {
+    "survey": {
+      "href": "http://127.0.0.1:5173/",
+      "cookies": [],
+      "storageKeys": [
+        "sb-127-auth-token"
+      ],
+      "storageKeyCount": 12,
+      "jsHrefs": [],
+      "blankNoOpener": [],
+      "blankNoreferrerOnly": [],
+      "links": []
+    },
+    "walk": {
+      "href": "http://127.0.0.1:3000/",
+      "cookies": [
+        "sb-127-auth-token"
+      ],
+      "storageKeys": [
+        "walkthru:auth-provider-count"
+      ],
+      "storageKeyCount": 7,
+      "jsHrefs": [],
+      "blankNoOpener": [],
+      "blankNoreferrerOnly": [],
+      "links": []
+    },
+    "plot": {
+      "cookies": [],
+      "storageKeys": []
+    }
+  },
+  "config": {
+    "surveyVite": "COOP same-origin-allow-popups, COEP unsafe-none; no CSP/XFO",
+    "surveyVercel": "XFO DENY, CSP frame-ancestors none, Referrer-Policy strict-origin-when-cross-origin, HSTS max-age=31536000 (no includeSubDomains), Permissions-Policy camera/mic self geo none",
+    "walkHeadersFile": "XFO DENY, CSP frame-ancestors none, HSTS includeSubDomains, Permissions-Policy camera/mic/geo/sensors self, payment/usb none",
+    "walkLocalNext": "no next.config headers",
+    "plotVite": "no security headers, no vercel.json",
+    "edgeCors": "Access-Control-Allow-Origin * documented intentional"
+  },
+  "failed": [],
+  "findings": [
+    {
+      "id": "local-no-xfo",
+      "text": "Local Survey/Walk/Plot HTML responses omit X-Frame-Options and CSP frame-ancestors"
+    },
+    {
+      "id": "app-origin-svg-html",
+      "text": "App origin served uploaded SVG or HTML inline"
+    }
+  ],
+  "writes": {
+    "A": [
+      {
+        "t": 1797201035747,
+        "m": "POST",
+        "u": "http://127.0.0.1:54421/rest/v1/rpc/get_my_feature_flags"
+      },
+      {
+        "t": 1797201036557,
+        "m": "POST",
+        "u": "http://127.0.0.1:54421/rest/v1/rpc/sso_required_for_email"
+      },
+      {
+        "t": 1797201036779,
+        "m": "POST",
+        "u": "http://127.0.0.1:54421/rest/v1/rpc/get_my_feature_flags"
+      },
+      {
+        "t": 1797201036780,
+        "m": "POST",
+        "u": "http://127.0.0.1:54421/rest/v1/rpc/my_effective_tier"
+      },
+      {
+        "t": 1797201036780,
+        "m": "POST",
+        "u": "http://127.0.0.1:54421/rest/v1/rpc/my_sign_in_needs_sso"
+      },
+      {
+        "t": 1797201036789,
+        "m": "POST",
+        "u": "http://127.0.0.1:54421/rest/v1/rpc/get_actual_storage_usage"
+      },
+      {
+        "t": 1797201037079,
+        "m": "POST",
+        "u": "http://127.0.0.1:54421/rest/v1/rpc/my_shared_document_ids"
+      },
+      {
+        "t": 1797201037079,
+        "m": "POST",
+        "u": "http://127.0.0.1:54421/rest/v1/rpc/list_document_reviews"
+      },
+      {
+        "t": 1797201037081,
+        "m": "POST",
+        "u": "http://127.0.0.1:54421/rest/v1/rpc/list_sheet_register"
+      },
+      {
+        "t": 1797201037082,
+        "m": "POST",
+        "u": "http://127.0.0.1:54421/rest/v1/rpc/mark_comment_people"
+      },
+      {
+        "t": 1797201038256,
+        "m": "POST",
+        "u": "http://127.0.0.1:54421/rest/v1/rpc/plot_list_jobs"
+      },
+      {
+        "t": 1797201038257,
+        "m": "POST",
+        "u": "http://127.0.0.1:54421/rest/v1/rpc/suite_list_project_transfers"
+      },
+      {
+        "t": 1797201038258,
+        "m": "POST",
+        "u": "http://127.0.0.1:54421/rest/v1/rpc/project_people_names"
+      },
+      {
+        "t": 1797201038269,
+        "m": "POST",
+        "u": "http://127.0.0.1:54421/rest/v1/rpc/list_project_walkthroughs"
+      },
+      {
+        "t": 1797201038312,
+        "m": "POST",
+        "u": "http://127.0.0.1:54421/rest/v1/rpc/project_people_names"
+      },
+      {
+        "t": 1797201038428,
+        "m": "POST",
+        "u": "http://127.0.0.1:54421/rest/v1/rpc/get_project_walkthrough"
+      },
+      {
+        "t": 1797201043295,
+        "m": "POST",
+        "u": "http://127.0.0.1:3000/api/_actions/app%2Fauth%2Factions/signInAction"
+      },
+      {
+        "t": 1797201044441,
+        "m": "POST",
+        "u": "http://127.0.0.1:3000/api/billing/suite-sync"
+      }
+    ]
+  },
+  "probes": []
+}

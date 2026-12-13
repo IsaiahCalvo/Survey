@@ -1,0 +1,17 @@
+{
+  "iframe-grid": "Local test page on :18080 iframes Survey, Walk sign-in, Walk share, Walk guest, and Plot. Walk Welcome back is visible in the sign-in frame.",
+  "iframe-survey-home": "Survey hub chrome framed from :18080 (no XFO block page). Welcome back is not in this crop.",
+  "iframe-walk-auth": "Walkthru /auth framed from :18080",
+  "iframe-plot-home": "Plot home framed from :18080 (P12Pass12Job listed, not opened)",
+  "iframe-walk-share": "Walkthru /shared/not-a-token framed from :18080",
+  "w-auth-next-evil": "Walkthru /auth?next=https://evil.example stays on local sign-in",
+  "s-next-evil": "Survey /?next=https://evil.example stays on the local signed-out hub. No off-site navigation.",
+  "s-a-home": "Survey A signed-in hub after login",
+  "s-a-project": "Survey A hub project Files tab. Project description under the title is masked (example.test).",
+  "s-a-issue": "Survey A ISS-1 open. Description and discussion are masked because they include example.test. No javascript: href in the DOM.",
+  "w-a-home": "Walkthru A signed-in home after login",
+  "w-signedin-next-evil": "Walkthru /auth?next=https://evil.example after a local session. Still the local Welcome back form, not off-site. Home chrome is visible.",
+  "s-guest": "Survey guest session for iframe/header contrast (token redacted)",
+  "iframe-survey-guest": "Survey guest URL framed from a local HTML document (dark chrome, no XFO block page).",
+  "p-a-home": "Plot local home; no suite Sign in opened"
+}
