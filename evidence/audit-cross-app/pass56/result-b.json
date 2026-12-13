@@ -1,0 +1,80 @@
+{
+  "cases": [
+    {
+      "name": "pre-hard-delete",
+      "label": "before",
+      "auth": "c56f0000-0000-4000-8000-000000000003 e2e-p56-solo@example.test | c56f0000-0000-4000-8000-000000000001 e2e-p56-owner@example.test",
+      "projects": "bc4ffafe-9d3e-4af3-a1b8-f22ea3f7c88b P56ZIG307e share | 419ef8ce-96bf-44aa-b404-d91dc2dcf855 P56ZIG307e leave | d2829eaa-db6b-4f30-a48a-e2a45a8a5e85 P56ZIG307e solo",
+      "docs": "0",
+      "walks": "1",
+      "photos": "1",
+      "items": "1",
+      "storage": "2",
+      "collab": "2"
+    },
+    {
+      "name": "hard-delete-owner",
+      "ownerDel": "",
+      "after": {
+        "label": "after-owner-auth-delete",
+        "auth": "c56f0000-0000-4000-8000-000000000003 e2e-p56-solo@example.test | c56f0000-0000-4000-8000-000000000001 e2e-p56-owner@example.test",
+        "projects": "bc4ffafe-9d3e-4af3-a1b8-f22ea3f7c88b P56ZIG307e share | 419ef8ce-96bf-44aa-b404-d91dc2dcf855 P56ZIG307e leave | d2829eaa-db6b-4f30-a48a-e2a45a8a5e85 P56ZIG307e solo",
+        "docs": "0",
+        "walks": "1",
+        "photos": "1",
+        "items": "1",
+        "storage": "2",
+        "collab": "2"
+      }
+    },
+    {
+      "name": "recreated",
+      "id": "c56f0000-0000-4000-8000-000000000001",
+      "oldIdGone": "1"
+    },
+    {
+      "name": "re-signup-empty",
+      "newProjects": "0",
+      "oldProjects": "2",
+      "body": "Home Survey Documents Projects Templates Archive PO P56 Owner Synced · Pro Projects 2 projects Ctrl K New project P56ZIG307e leave P 1 P56ZIG307e share P 1 New / Import Send to Plot Send to Walkthru Manage team Files Issues Tasks Activity Photos Files 0 Name Last edited by Edited No files in this project yet. Team PO P56 Owner Owner"
+    },
+    {
+      "name": "walkthu-home",
+      "body": "Home Walkthru Documents 1 Projects Templates 0 Archive EO e2e-p56-owner Synced · Pro Documents 1 document Search documents Select New / Import File Project Last edited ↓ Size P56ZIG307e share walk P56ZIG307e share 9:36 AM Dec 13, 2026 Preview P56ZIG307e share walk P56ZIG307e share Last edited Dec 13, 2026 Created Dec 13, 2026 Open Double-click a row to open it"
+    },
+    {
+      "name": "walkthu-settings",
+      "emailHint": 0,
+      "download": 0,
+      "danger": 1,
+      "body": "Home Walkthru Documents 1 Projects Templates 0 Archive EO e2e-p56-owner Synced · Pro Settings General Nodes Capture & Audio Connected services Subscription General Your profile, how Walkthru looks, signed-in devices, and the few preferences that follow you everywhere. Profile Your name and email are visible on shared walkthroughs and in audit logs. Display name Shown on shares Email Used to sign in The email you sign in with. You can’t change it here yet. Sharing defaults Apply to every n"
+    },
+    {
+      "name": "plot-landing",
+      "url": "http://127.0.0.1:5174/",
+      "signIn": 0,
+      "body": "Plot Shop drawings for a job. One .plt in the job folder. New Project Open… RECENT P12Pass12Job · P12Pass12Plot.plt"
+    },
+    {
+      "name": "wipe",
+      "label": "wiped",
+      "auth": "",
+      "projects": "",
+      "docs": "0",
+      "walks": "0",
+      "photos": "0",
+      "items": "0",
+      "storage": "2",
+      "collab": "0"
+    },
+    {
+      "name": "attest",
+      "olive": "e2e-owner@example.com",
+      "eddie": "e2e-editor@example.com",
+      "vera": "e2e-viewer@example.com",
+      "sample": "E2E Sample Project",
+      "p13eddie": "editor",
+      "p12": true
+    }
+  ]
+}

@@ -1,0 +1,107 @@
+[2026-12-13T09:37:15.502Z] shas {"survey":"ea0896ff0","walkthu":"e3d5943","plot":"2671aee1f"}
+[2026-12-13T09:37:18.084Z] time signin-e2e-p56-owner=198ms
+[2026-12-13T09:37:19.532Z] CASE owner-hub {"chip":"Synced · Pro","inv":{"share":"c56f0000-0000-4000-8000-000000000001|P56ZIG307e share","leave":"c56f0000-0000-4000-8000-000000000001|P56ZIG307e leave","collab":"e2e-p56-member@example.test:editor, e2e-p56-member@example.test:editor","item":"c56f0000-0000-4000-8000-000000000002","photo":"e18b70d3-1cd0-4499-90df-8d18de877296","walk":"c56f0000-0000-4000-8000-000000000001|P56ZIG307e share walk","link":"1","doc":"1","storage":"documents:c56f0000-0000-4000-8000-000000000001/d7cac841-fa6b-42b9-94f3-a6cb095ec2a1.pdf | project-photos:bc4ffafe-9d3e-4af3-a1b8-f22ea3f7c88b/e18b70d3-1cd0-4499-90df-8d18de877296.jpg"}}
+[2026-12-13T09:37:21.246Z] CASE team-before {"text":"Manage team P56ZIG307e share Invite Users Role Added PO P56 Owner · creator e2e-p56-owner@example.test Owner Dec 13, 2026 1 member Done","sql":"e2e-p56-member@example.test|editor\n|owner"}
+[2026-12-13T09:37:23.295Z] CASE team-after-promote {"dialog":"Manage team P56ZIG307e share Invite All Done Users Role Added PO P56 Owner · creator e2e-p56-owner@example.test Owner Dec 13, 2026 PM P56 Member e2e-p56-member@example.test Owner Dec 13, 2026 Updated e2e-p56-member@example.test to Owner. 2 members Done","collab":"e2e-p56-member@example.test:owner","creator":"c56f0000-0000-4000-8000-000000000001","status":"P56 Owner · creator | Owner | Owner | Updated e2e-p56-member@example.test to Owner."}
+[2026-12-13T09:37:23.450Z] CASE creator-locked {"text":"PO P56 Owner · creator e2e-p56-owner@example.test Owner Dec 13, 2026","hasRoleTrigger":0}
+[2026-12-13T09:37:24.704Z] CASE owner-leave-item {"visible":true,"aria":"true"}
+[2026-12-13T09:37:25.364Z] CASE owner-leave-click {"toast":" |  |  |  | You own this project, so you can’t leave it","dialog":"","body":"Home Survey Documents Projects Templates Archive PO P56 Owner Synced · Pro Projects 2 projects Ctrl K New project P56ZIG307e leave P P 2 P56ZIG307e share P P 2 New / Import Send to Plot Send to Walkthru Manage team Files Issues Tasks Activity Photos Files 1 Name Last edited by E"}
+[2026-12-13T09:37:25.937Z] CASE survey-email {"text":"Email e2e-p56-owner@example.test You can't change your email.","hint":1}
+[2026-12-13T09:37:26.224Z] CASE download-my-data {"ms":9,"progress":"Gathering your data…","err":[],"body":"Home Survey Documents Projects Templates Archive PO P56 Owner Synced · Pro Projects 2 projects Ctrl K New project P56ZIG307e leave P P 2 P56ZIG307e share P P 2 New / Import Send to Plot Send to Walkthru Manage team Files Issues Tasks Activ"}
+[2026-12-13T09:37:26.449Z] CASE delete-prompt {"text":"Delete account This permanently removes your account, your documents, projects, survey photos and audio. Documents other people own stay with them. Type DELETE to continue Cancel Continue"}
+[2026-12-13T09:37:26.654Z] CASE delete-confirm {"text":"Delete account? This cannot be undone. Your account and its data will be removed and you will be signed out. Cancel Delete account"}
+[2026-12-13T09:37:56.795Z] SECTION FAIL owner-transfer-leave-settings locator.click: Timeout 30000ms exceeded.
+Call log:
+  - waiting for getByRole('button', { name: 'Delete account', exact: true }).last()
+    - locator resolved to <button type="button" class="account-btn-danger account-btn-sm">Delete account</button>
+  - attempting click action
+    2 × waiting for element to be visible, enabled and stable
+      - element is visible, enabled and stable
+      - scrolling into view if needed
+      - done scrolling
+      - <div>…</div> from <span>…</span> subtree intercepts pointer events
+    - retrying click action
+    - waiting 20ms
+    2 × waiting for element to be visible, enabled and stable
+      - element is visible, enabled and stable
+      - scrolling into view if needed
+      - done scrolling
+      - <div>…</div> from <span>…</span> subtree intercepts pointer events
+    - retrying click action
+      - waiting 100ms
+    56 × waiting for element to be visible, enabled and stable
+       - element is visible, enabled and stable
+       - scrolling into view if needed
+       - done scrolling
+       - <div>…</div> from <span>…</span> subtree intercepts pointer events
+     - retrying click action
+       - waiting 500ms
+
+    at /tmp/p56.mjs:217:84
+    at async section (/tmp/p56.mjs:45:9)
+    at async file:///tmp/p56.mjs:151:3
+[2026-12-13T09:37:59.247Z] time signin-e2e-p56-member=242ms
+[2026-12-13T09:38:00.651Z] CASE member-hub-before-leave {"names":"P56ZIG307e share, P56ZIG307e leave","body":"Home Survey Documents Projects Templates Archive PM P56 Member Synced · Pro Projects 2 projects Ctrl K New project P56ZIG307e leave P P 2 P56ZIG307e share P P 2 New / Import Send to Plot Send to Walkthru Manage team Files Issues Tasks Activity Photos Files 0 Name Last edited by "}
+[2026-12-13T09:38:02.022Z] CASE member-leave-toast {"toast":" |  |  |  | You left P56ZIG307e leave\nUndo","dialog":""}
+[2026-12-13T09:38:08.899Z] CASE member-left {"collabLeave":"0","stillShare":"owner","toast":" |  |  | ","body":"Home Survey Documents Projects Templates Archive PM P56 Member Synced · Pro Projects 1 project Ctrl K New project P56ZIG307e share P P 2 New / Import Send to Plot Send to Walkthru Manage team Files Issues Tasks Activity Photos Files 1 Name Last edited by Edited P56ZIG307e share."}
+[2026-12-13T09:38:10.191Z] CASE member-sees-share-team {"dialog":"Manage team P56ZIG307e share Only the owner can invite Users Role Added PO P56 Owner · creator e2e-p56-owner@example.test Owner Dec 13, 2026 1 member Done","body":"Home Survey Documents Projects Templates Archive PM P56 Member Synced · Pro Projects 1 project Ctrl K New project P56ZIG307e share P P 2 New / Import Send to Plot Send to Walkthru Manage team Files Issues Tasks Activity Photos Files 1 Name Last edited by Edited P56ZIG307e share.pdf PO P56 Today Fro"}
+[2026-12-13T09:38:42.340Z] SECTION FAIL walkthu-settings-plot locator.click: Timeout 30000ms exceeded.
+Call log:
+  - waiting for getByText(/Settings \/ Account/i).first()
+
+    at /tmp/p56.mjs:267:58
+    at async section (/tmp/p56.mjs:45:9)
+    at async file:///tmp/p56.mjs:255:3
+[2026-12-13T09:38:50.419Z] CASE export-account-fn {"status":0,"bytes":0,"error":"AbortError"}
+[2026-12-13T09:38:58.421Z] CASE delete-account-fn {"status":0,"bytes":0,"error":"AbortError"}
+[2026-12-13T09:38:59.176Z] CASE pre-rpc {"share":"c56f0000-0000-4000-8000-000000000001|P56ZIG307e share","leave":"c56f0000-0000-4000-8000-000000000001|P56ZIG307e leave","collab":"e2e-p56-member@example.test:owner","item":"c56f0000-0000-4000-8000-000000000002","photo":"e18b70d3-1cd0-4499-90df-8d18de877296","walk":"c56f0000-0000-4000-8000-000000000001|P56ZIG307e share walk","link":"1","doc":"1","storage":"documents:c56f0000-0000-4000-8000-000000000001/d7cac841-fa6b-42b9-94f3-a6cb095ec2a1.pdf | project-photos:bc4ffafe-9d3e-4af3-a1b8-f22ea3f7c88b/e18b70d3-1cd0-4499-90df-8d18de877296.jpg"}
+[2026-12-13T09:38:59.265Z] sql err ERROR:  service role required
+[2026-12-13T09:38:59.815Z] CASE rpc-delete-owner {"rpc":"","after":{"share":"c56f0000-0000-4000-8000-000000000001|P56ZIG307e share","leave":"c56f0000-0000-4000-8000-000000000001|P56ZIG307e leave","collab":"e2e-p56-member@example.test:owner","item":"c56f0000-0000-4000-8000-000000000002","photo":"e18b70d3-1cd0-4499-90df-8d18de877296","walk":"c56f0000-0000-4000-8000-000000000001|P56ZIG307e share walk","link":"1","doc":"1","storage":"documents:c56f0000-0000-4000-8000-000000000001/d7cac841-fa6b-42b9-94f3-a6cb095ec2a1.pdf | project-photos:bc4ffafe-9d3e-4af3-a1b8-f22ea3f7c88b/e18b70d3-1cd0-4499-90df-8d18de877296.jpg"}}
+[2026-12-13T09:38:59.960Z] sql err ERROR:  insert or update on table "usage_metrics" violates foreign key constraint "usage_metrics_user_id_fkey"
+[2026-12-13T09:39:00.512Z] CASE auth-delete-owner {"authDel":"","leftover":{"projects":"2","collab":"3","walks":"1","items":"t|c56f0000-0000-4000-8000-000000000002","photos":"1","docs":"1","storage":"2","ownerUser":"1"}}
+[2026-12-13T09:39:02.878Z] time signin-e2e-p56-member=170ms
+[2026-12-13T09:39:04.589Z] CASE member-after-owner-delete {"body":"Home Survey Documents Projects Templates Archive PM P56 Member Synced · Pro Projects 1 project Ctrl K New project P56ZIG307e share P P 2 New / Import Send to Plot Send to Walkthru Manage team Files Issues Tasks Activity Photos Files 1 Name Last edited by Edited P56ZIG307e share.pdf PO P56 Today From your Kal Voe account Walkthru P56ZIG307e share walk 0 draw","shareGone":"1","leaveGone":"1","names":"P56ZIG307e share"}
+[2026-12-13T09:39:05.098Z] sql err ERROR:  duplicate key value violates unique constraint "users_email_partial_key"
+[2026-12-13T09:39:06.986Z] time signin-e2e-p56-owner=278ms
+[2026-12-13T09:39:08.774Z] CASE re-signup {"newId":"c56f0000-0000-4000-8000-000000000001","oldRows":"2","newProjects":"0","oldWalks":"1","body":"Home Survey Documents Projects Templates Archive PO P56 Owner Synced · Pro Projects 2 projects Ctrl K New project P56ZIG307e leave P 1 P56ZIG307e share P P 2 New / Import Send to Plot Send to Walkthru Manage team Files Issues Tasks Activity Photos Files 0 Name Last edited by Edited No files in this project yet. Team PO P56 Owner Owner"}
+[2026-12-13T09:39:09.154Z] CASE pre-member-delete {"memberExists":"e2e-p56-member@example.test","assignee":"c56f0000-0000-4000-8000-000000000002"}
+[2026-12-13T09:39:09.207Z] sql err ERROR:  service role required
+[2026-12-13T09:39:09.538Z] CASE member-auth-delete {"del":"e2e-p56-member@example.test\nDELETE 1","assigneeAfter":"7b9f9222-da6d-46c3-8e35-c1fac86a3aef|","userGone":"0"}
+[2026-12-13T09:39:09.624Z] CASE pre-solo-delete {"soloProj":"1"}
+[2026-12-13T09:39:09.707Z] sql err ERROR:  service role required
+[2026-12-13T09:39:09.859Z] sql err ERROR:  insert or update on table "usage_metrics" violates foreign key constraint "usage_metrics_user_id_fkey"
+[2026-12-13T09:39:09.915Z] CASE solo-deleted {"del":"","soloProj":"1"}
+[2026-12-13T09:39:10.322Z] CASE attest {"olive":"e2e-owner@example.com","eddie":"e2e-editor@example.com","vera":"e2e-viewer@example.com","sample":"E2E Sample Project","p13eddie":"editor","pin":"0","p12dir":true}
+[2026-12-13T09:40:08.069Z] sql err ERROR:  duplicate key value violates unique constraint "users_pkey"
+[2026-12-13T09:40:08.229Z] sql err ERROR:  insert or update on table "project_collaborators" violates foreign key constraint "project_collaborators_user_id_fkey"
+[2026-12-13T09:40:08.777Z] CASE pre-hard-delete {"label":"before","auth":"c56f0000-0000-4000-8000-000000000003 e2e-p56-solo@example.test | c56f0000-0000-4000-8000-000000000001 e2e-p56-owner@example.test","projects":"bc4ffafe-9d3e-4af3-a1b8-f22ea3f7c88b P56ZIG307e share | 419ef8ce-96bf-44aa-b404-d91dc2dcf855 P56ZIG307e leave | d2829eaa-db6b-4f30-a48a-e2a45a8a5e85 P56ZIG307e solo","docs":"0","walks":"1","photos":"1","items":"1","storage":"2","collab":"2"}
+[2026-12-13T09:40:09.016Z] sql err ERROR:  insert or update on table "usage_metrics" violates foreign key constraint "usage_metrics_user_id_fkey"
+[2026-12-13T09:40:09.642Z] CASE hard-delete-owner {"ownerDel":"","after":{"label":"after-owner-auth-delete","auth":"c56f0000-0000-4000-8000-000000000003 e2e-p56-solo@example.test | c56f0000-0000-4000-8000-000000000001 e2e-p56-owner@example.test","projects":"bc4ffafe-9d3e-4af3-a1b8-f22ea3f7c88b P56ZIG307e share | 419ef8ce-96bf-44aa-b404-d91dc2dcf855 P56ZIG307e leave | d2829eaa-db6b-4f30-a48a-e2a45a8a5e85 P56ZIG307e solo","docs":"0","walks":"1","photos":"1","items":"1","storage":"2","collab":"2"}}
+[2026-12-13T09:40:57.153Z] SECTION FAIL member-after-real-owner-delete locator.waitFor: Timeout 45000ms exceeded.
+Call log:
+  - waiting for getByRole('dialog', { name: 'Welcome back' }) to be hidden
+    93 × locator resolved to visible <div role="dialog" aria-modal="true" class="auth-modal" aria-labelledby="auth-modal-title">…</div>
+
+    at /tmp/p56b.mjs:97:18
+    at async section (/tmp/p56b.mjs:33:9)
+    at async file:///tmp/p56b.mjs:85:3
+[2026-12-13T09:40:57.229Z] sql err ERROR:  duplicate key value violates unique constraint "users_email_partial_key"
+[2026-12-13T09:40:57.344Z] CASE recreated {"id":"c56f0000-0000-4000-8000-000000000001","oldIdGone":"1"}
+[2026-12-13T09:41:00.374Z] CASE re-signup-empty {"newProjects":"0","oldProjects":"2","body":"Home Survey Documents Projects Templates Archive PO P56 Owner Synced · Pro Projects 2 projects Ctrl K New project P56ZIG307e leave P 1 P56ZIG307e share P 1 New / Import Send to Plot Send to Walkthru Manage team Files Issues Tasks Activity Photos Files 0 Name Last edited by Edited No files in this project yet. Team PO P56 Owner Owner"}
+[2026-12-13T09:41:02.917Z] CASE walkthu-home {"body":"Home Walkthru Documents 1 Projects Templates 0 Archive EO e2e-p56-owner Synced · Pro Documents 1 document Search documents Select New / Import File Project Last edited ↓ Size P56ZIG307e share walk P56ZIG307e share 9:36 AM Dec 13, 2026 Preview P56ZIG307e share walk P56ZIG307e share Last edited Dec 13, 2026 Created Dec 13, 2026 Open Double-click a row to open it"}
+[2026-12-13T09:41:04.448Z] CASE walkthu-settings {"emailHint":0,"download":0,"danger":1,"body":"Home Walkthru Documents 1 Projects Templates 0 Archive EO e2e-p56-owner Synced · Pro Settings General Nodes Capture & Audio Connected services Subscription General Your profile, how Walkthru looks, signed-in devices, and the few preferences that follow you everywhere. Profile Your name and email are visible on shared walkthroughs and in audit logs. Display name Shown on shares Email Used to sign in The email you sign in with. You can’t change it here yet. Sharing defaults Apply to every n"}
+[2026-12-13T09:41:05.932Z] CASE plot-landing {"url":"http://127.0.0.1:5174/","signIn":0,"body":"Plot Shop drawings for a job. One .plt in the job folder. New Project Open… RECENT P12Pass12Job · P12Pass12Plot.plt"}
+[2026-12-13T09:41:07.052Z] sql err ERROR:  Direct deletion from storage tables is not allowed. Use the Storage API instead.
+[2026-12-13T09:41:07.654Z] CASE wipe {"label":"wiped","auth":"","projects":"","docs":"0","walks":"0","photos":"0","items":"0","storage":"2","collab":"0"}
+[2026-12-13T09:41:07.984Z] CASE attest {"olive":"e2e-owner@example.com","eddie":"e2e-editor@example.com","vera":"e2e-viewer@example.com","sample":"E2E Sample Project","p13eddie":"editor","p12":true}
+[2026-12-13T09:41:41.332Z] pre 0
+[2026-12-13T09:41:41.475Z] new c56f0000-0000-4000-8000-000000000005 projects=0
+[2026-12-13T09:41:45.013Z] survey body Home Survey Documents Projects Templates Archive PA P56 Owner Again Synced · Free Projects 0 projects Ctrl K New project No projects yet Create a project to group related documents. New project
+[2026-12-13T09:41:47.459Z] wt home Home Walkthru Documents 0 Projects Templates 0 Archive EO e2e-p56-owner Synced · Pro Documents No documents yet Search documents New / Import Drop a floor plan here to start A PDF, JPG, PNG or HEIC. Then walk it on your phone and drop a node on each thing you find. New document Set up a template
+[2026-12-13T09:41:48.944Z] wt settings Home Walkthru Documents 0 Projects Templates 0 Archive EO e2e-p56-owner Synced · Pro Settings General Nodes Capture & Audio Connected services Subscription General Your profile, how Walkthru looks, signed-in devices, and the few preferences that follow you everywhere. Profile Your name and email are visible on shared walkthroughs and in audit logs. Display name Shown on shares Email Used to sign in The email you sign in with. You can’t change it here yet. Sharing defaults Apply to every new shar
+[2026-12-13T09:41:49.726Z] storage list {"data":[{"name":"d7cac841-fa6b-42b9-94f3-a6cb095ec2a1.pdf","id":"0b4cb2b2-5de7-4db3-93f8-2e8aaba6df4f","updated_at":"2026-12-13T09:36:31.281Z","created_at":"2026-12-13T09:36:31.281Z","last_accessed_at":"2026-12-13T09:36:31.281Z","metadata":{"eTag":"\"2ff72a2187b8cc325aab4cb759d3abb3\"","size":863,"mimetype":"application/pdf","cacheControl":"max-age=3600","lastModified":"2026-12-13T09:36:31.279Z",
+[2026-12-13T09:41:50.142Z] wiped 0
+[2026-12-13T09:41:50.196Z] olive e2e-owner@example.com
+[2026-12-13T09:41:50.256Z] eddie-p13 editor
+[2026-12-13T09:41:50.313Z] sample E2E Sample Project
+[2026-12-13T09:41:50.384Z] storage left 0
