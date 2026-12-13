@@ -1,0 +1,26 @@
+[2026-12-13T10:45:16.530Z] p61b start
+[2026-12-13T10:45:27.126Z] open issue ui=P61ZIG307e issue
+[2026-12-13T10:45:30.305Z] 500 {"ms":2825,"sql":"P61ZIG307e issue","toast":" |  |  | Survey could not save that change. p61 injected 500","foot":"Synced · Pro","spinner":0,"welcome":false,"title":"P61ZIG307e issue","hits":1}
+[2026-12-13T10:45:33.593Z] 503 {"ms":2841,"sql":"P61ZIG307e issue","toast":" |  |  | Survey could not save that change. p61 injected 500 | Survey could not save that change. p61 injected 503","foot":"Synced · Pro","spinner":0,"welcome":false,"title":"P61ZIG307e issue","hits":1}
+[2026-12-13T10:45:41.996Z] 429 {"ms":8043,"n":1,"sql":"P61ZIG307e issue","toast":" |  |  | Survey could not save that change. p61 injected 429","foot":"Synced · Pro","spinner":0,"welcome":false,"title":"P61ZIG307e issue"}
+[2026-12-13T10:45:46.268Z] badjson {"ms":3037,"sql":"P61ZIG307e issue","toast":" |  |  | Survey could not save that change. {\"not json","foot":"Synced · Pro","spinner":0,"welcome":false,"title":"P61ZIG307e issue"}
+[2026-12-13T10:46:09.812Z] slow20 {"mid":{"ms":4040,"toast":" |  |  | Survey could not save that change. {\"not json","foot":"Synced · Pro","spinner":0,"welcome":false,"title":"P61ZIG307e slow20-issue"},"end":{"ms":22239,"sql":"P61ZIG307e slow20-issue","toast":" |  | ","foot":"Synced · Pro","spinner":0,"welcome":false,"title":"P61ZIG307e slow20-issue"}}
+[2026-12-13T10:46:16.493Z] send 429 {"ms":5047,"n":1,"host":"127.0.0.1:5173","toast":" |  |  | The project transfer could not be completed.","foot":"Synced · Pro","spinner":0,"welcome":false,"title":"P61ZIG307e slow20-issue"}
+[2026-12-13T10:47:18.787Z] export {"toast":" |  | ","downloaded":null}
+[2026-12-13T10:47:53.985Z] pdf {"ms":3677,"sql":"1","toast":" |  |  | ","foot":"Synced · Pro","spinner":0,"welcome":false,"title":""}
+[2026-12-13T10:48:24.669Z] SECTION FAIL jwt-401-mid locator.click: Timeout 30000ms exceeded.
+Call log:
+  - waiting for getByText('P61ZIG307e issue', { exact: true }).first()
+
+    at openIssue (/tmp/p61b.mjs:87:67)
+    at async file:///tmp/p61b.mjs:264:5
+    at async section (/tmp/p61b.mjs:48:9)
+    at async file:///tmp/p61b.mjs:263:3
+[2026-12-13T10:48:55.254Z] SECTION FAIL walk-429 locator.click: Timeout 30000ms exceeded.
+Call log:
+  - waiting for getByText('P61ZIG307e walk', { exact: true }).first()
+
+    at /tmp/p61b.mjs:288:65
+    at async section (/tmp/p61b.mjs:48:9)
+    at async file:///tmp/p61b.mjs:279:3
+[2026-12-13T10:48:56.306Z] p61b done

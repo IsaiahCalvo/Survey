@@ -1,0 +1,235 @@
+{
+  "hits": [
+    {
+      "t": 1797158718286,
+      "m": "POST",
+      "u": "http://127.0.0.1:54421/rest/v1/rpc/get_my_feature_flags"
+    },
+    {
+      "t": 1797158718501,
+      "m": "POST",
+      "u": "http://127.0.0.1:54421/auth/v1/token?grant_type=password"
+    },
+    {
+      "t": 1797158720570,
+      "m": "POST",
+      "u": "http://127.0.0.1:54421/rest/v1/rpc/sso_required_for_email"
+    },
+    {
+      "t": 1797158720627,
+      "m": "POST",
+      "u": "http://127.0.0.1:54421/auth/v1/token?grant_type=password"
+    },
+    {
+      "t": 1797158720836,
+      "m": "POST",
+      "u": "http://127.0.0.1:54421/rest/v1/rpc/get_my_feature_flags"
+    },
+    {
+      "t": 1797158720836,
+      "m": "POST",
+      "u": "http://127.0.0.1:54421/rest/v1/rpc/my_effective_tier"
+    },
+    {
+      "t": 1797158720836,
+      "m": "POST",
+      "u": "http://127.0.0.1:54421/rest/v1/rpc/my_sign_in_needs_sso"
+    },
+    {
+      "t": 1797158720845,
+      "m": "POST",
+      "u": "http://127.0.0.1:54421/rest/v1/rpc/get_actual_storage_usage"
+    },
+    {
+      "t": 1797158721363,
+      "m": "POST",
+      "u": "http://127.0.0.1:54421/rest/v1/rpc/my_shared_document_ids"
+    },
+    {
+      "t": 1797158721363,
+      "m": "POST",
+      "u": "http://127.0.0.1:54421/rest/v1/rpc/list_document_reviews"
+    },
+    {
+      "t": 1797158721365,
+      "m": "POST",
+      "u": "http://127.0.0.1:54421/rest/v1/rpc/list_sheet_register"
+    },
+    {
+      "t": 1797158721377,
+      "m": "POST",
+      "u": "http://127.0.0.1:54421/rest/v1/rpc/mark_comment_people"
+    },
+    {
+      "t": 1797158725031,
+      "m": "POST",
+      "u": "http://127.0.0.1:54421/rest/v1/rpc/plot_list_jobs?project_id=eq.b4566e0b-e5fe-4cbf-85f3-e099baaf9a01&order=id.asc&offset=0&limit=500"
+    },
+    {
+      "t": 1797158725032,
+      "m": "POST",
+      "u": "http://127.0.0.1:54421/rest/v1/rpc/suite_list_project_transfers"
+    },
+    {
+      "t": 1797158725033,
+      "m": "POST",
+      "u": "http://127.0.0.1:54421/rest/v1/rpc/project_people_names"
+    },
+    {
+      "t": 1797158725033,
+      "m": "POST",
+      "u": "http://127.0.0.1:54421/rest/v1/rpc/list_project_walkthroughs"
+    },
+    {
+      "t": 1797158725067,
+      "m": "POST",
+      "u": "http://127.0.0.1:54421/rest/v1/rpc/project_people_names"
+    },
+    {
+      "t": 1797158725071,
+      "m": "POST",
+      "u": "http://127.0.0.1:54421/rest/v1/rpc/get_project_walkthrough"
+    },
+    {
+      "t": 1797158727200,
+      "m": "PATCH",
+      "u": "http://127.0.0.1:54421/rest/v1/project_items?id=eq.9e985a68-b1ef-4909-ac19-1a59536c527c&select=id%2Cproject_id%2Ckind%2Cnumber%2Ctitle%2Cdescription%2Cstatus%2Cassignee_id%2Cdue_da"
+    },
+    {
+      "t": 1797158730355,
+      "m": "PATCH",
+      "u": "http://127.0.0.1:54421/rest/v1/project_items?id=eq.9e985a68-b1ef-4909-ac19-1a59536c527c&select=id%2Cproject_id%2Ckind%2Cnumber%2Ctitle%2Cdescription%2Cstatus%2Cassignee_id%2Cdue_da"
+    },
+    {
+      "t": 1797158733638,
+      "m": "PATCH",
+      "u": "http://127.0.0.1:54421/rest/v1/project_items?id=eq.9e985a68-b1ef-4909-ac19-1a59536c527c&select=id%2Cproject_id%2Ckind%2Cnumber%2Ctitle%2Cdescription%2Cstatus%2Cassignee_id%2Cdue_da"
+    },
+    {
+      "t": 1797158742045,
+      "m": "PATCH",
+      "u": "http://127.0.0.1:54421/rest/v1/project_items?id=eq.9e985a68-b1ef-4909-ac19-1a59536c527c&select=id%2Cproject_id%2Ckind%2Cnumber%2Ctitle%2Cdescription%2Cstatus%2Cassignee_id%2Cdue_da"
+    },
+    {
+      "t": 1797158746311,
+      "m": "PATCH",
+      "u": "http://127.0.0.1:54421/rest/v1/project_items?id=eq.9e985a68-b1ef-4909-ac19-1a59536c527c&select=id%2Cproject_id%2Ckind%2Cnumber%2Ctitle%2Cdescription%2Cstatus%2Cassignee_id%2Cdue_da"
+    },
+    {
+      "t": 1797158770381,
+      "m": "POST",
+      "u": "http://127.0.0.1:54421/functions/v1/suite-transfer"
+    },
+    {
+      "t": 1797158838866,
+      "m": "POST",
+      "u": "http://127.0.0.1:54421/rest/v1/rpc/get_project_walkthrough"
+    },
+    {
+      "t": 1797158838866,
+      "m": "POST",
+      "u": "http://127.0.0.1:54421/rest/v1/rpc/plot_list_jobs?project_id=eq.b4566e0b-e5fe-4cbf-85f3-e099baaf9a01&order=id.asc&offset=0&limit=500"
+    },
+    {
+      "t": 1797158838870,
+      "m": "POST",
+      "u": "http://127.0.0.1:54421/rest/v1/rpc/suite_list_project_transfers"
+    },
+    {
+      "t": 1797158839013,
+      "m": "POST",
+      "u": "http://127.0.0.1:54421/functions/v1/sheet-sync"
+    },
+    {
+      "t": 1797158839013,
+      "m": "POST",
+      "u": "http://127.0.0.1:54421/rest/v1/rpc/plot_list_jobs?project_id=eq.b4566e0b-e5fe-4cbf-85f3-e099baaf9a01&order=id.asc&offset=0&limit=500"
+    },
+    {
+      "t": 1797158839013,
+      "m": "POST",
+      "u": "http://127.0.0.1:54421/rest/v1/rpc/suite_list_project_transfers"
+    }
+  ],
+  "cases": {
+    "issue500": {
+      "ms": 2825,
+      "sql": "P61ZIG307e issue",
+      "toast": " |  |  | Survey could not save that change. p61 injected 500",
+      "foot": "Synced · Pro",
+      "spinner": 0,
+      "welcome": false,
+      "title": "P61ZIG307e issue",
+      "hits": 1
+    },
+    "issue503": {
+      "ms": 2841,
+      "sql": "P61ZIG307e issue",
+      "toast": " |  |  | Survey could not save that change. p61 injected 500 | Survey could not save that change. p61 injected 503",
+      "foot": "Synced · Pro",
+      "spinner": 0,
+      "welcome": false,
+      "title": "P61ZIG307e issue",
+      "hits": 1
+    },
+    "issue429": {
+      "ms": 8043,
+      "n": 1,
+      "sql": "P61ZIG307e issue",
+      "toast": " |  |  | Survey could not save that change. p61 injected 429",
+      "foot": "Synced · Pro",
+      "spinner": 0,
+      "welcome": false,
+      "title": "P61ZIG307e issue"
+    },
+    "issueBad": {
+      "ms": 3037,
+      "sql": "P61ZIG307e issue",
+      "toast": " |  |  | Survey could not save that change. {\"not json",
+      "foot": "Synced · Pro",
+      "spinner": 0,
+      "welcome": false,
+      "title": "P61ZIG307e issue"
+    },
+    "issueSlowMid": {
+      "ms": 4040,
+      "toast": " |  |  | Survey could not save that change. {\"not json",
+      "foot": "Synced · Pro",
+      "spinner": 0,
+      "welcome": false,
+      "title": "P61ZIG307e slow20-issue"
+    },
+    "issueSlow": {
+      "ms": 22239,
+      "sql": "P61ZIG307e slow20-issue",
+      "toast": " |  | ",
+      "foot": "Synced · Pro",
+      "spinner": 0,
+      "welcome": false,
+      "title": "P61ZIG307e slow20-issue"
+    },
+    "send429": {
+      "ms": 5047,
+      "n": 1,
+      "host": "127.0.0.1:5173",
+      "toast": " |  |  | The project transfer could not be completed.",
+      "foot": "Synced · Pro",
+      "spinner": 0,
+      "welcome": false,
+      "title": "P61ZIG307e slow20-issue"
+    },
+    "export": {
+      "toast": " |  | ",
+      "downloaded": null
+    },
+    "pdf500": {
+      "ms": 3677,
+      "sql": "1",
+      "toast": " |  |  | ",
+      "foot": "Synced · Pro",
+      "spinner": 0,
+      "welcome": false,
+      "title": ""
+    }
+  }
+}

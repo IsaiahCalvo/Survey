@@ -1,0 +1,319 @@
+{
+  "hits": [
+    {
+      "t": 1797158329957,
+      "m": "POST",
+      "u": "http://127.0.0.1:54421/rest/v1/rpc/get_my_feature_flags"
+    },
+    {
+      "t": 1797158330160,
+      "m": "POST",
+      "u": "http://127.0.0.1:54421/auth/v1/token?grant_type=password"
+    },
+    {
+      "t": 1797158332292,
+      "m": "POST",
+      "u": "http://127.0.0.1:54421/rest/v1/rpc/sso_required_for_email"
+    },
+    {
+      "t": 1797158332335,
+      "m": "POST",
+      "u": "http://127.0.0.1:54421/auth/v1/token?grant_type=password"
+    },
+    {
+      "t": 1797158332582,
+      "m": "POST",
+      "u": "http://127.0.0.1:54421/rest/v1/rpc/get_my_feature_flags"
+    },
+    {
+      "t": 1797158332582,
+      "m": "POST",
+      "u": "http://127.0.0.1:54421/rest/v1/rpc/my_effective_tier"
+    },
+    {
+      "t": 1797158332589,
+      "m": "POST",
+      "u": "http://127.0.0.1:54421/rest/v1/rpc/my_sign_in_needs_sso"
+    },
+    {
+      "t": 1797158332604,
+      "m": "POST",
+      "u": "http://127.0.0.1:54421/rest/v1/rpc/get_actual_storage_usage"
+    },
+    {
+      "t": 1797158333054,
+      "m": "POST",
+      "u": "http://127.0.0.1:54421/rest/v1/rpc/my_shared_document_ids"
+    },
+    {
+      "t": 1797158333054,
+      "m": "POST",
+      "u": "http://127.0.0.1:54421/rest/v1/rpc/list_document_reviews"
+    },
+    {
+      "t": 1797158333054,
+      "m": "POST",
+      "u": "http://127.0.0.1:54421/rest/v1/rpc/list_sheet_register"
+    },
+    {
+      "t": 1797158333055,
+      "m": "POST",
+      "u": "http://127.0.0.1:54421/rest/v1/rpc/mark_comment_people"
+    },
+    {
+      "t": 1797158333865,
+      "m": "POST",
+      "u": "http://127.0.0.1:3000/api/_actions/app%2Fauth%2Factions/signInAction"
+    },
+    {
+      "t": 1797158335127,
+      "m": "POST",
+      "u": "http://127.0.0.1:3000/api/billing/suite-sync"
+    },
+    {
+      "t": 1797158336671,
+      "m": "POST",
+      "u": "http://127.0.0.1:54421/rest/v1/rpc/plot_list_jobs?project_id=eq.b4566e0b-e5fe-4cbf-85f3-e099baaf9a01&order=id.asc&offset=0&limit=500"
+    },
+    {
+      "t": 1797158336671,
+      "m": "POST",
+      "u": "http://127.0.0.1:54421/rest/v1/rpc/suite_list_project_transfers"
+    },
+    {
+      "t": 1797158336672,
+      "m": "POST",
+      "u": "http://127.0.0.1:54421/rest/v1/rpc/project_people_names"
+    },
+    {
+      "t": 1797158336672,
+      "m": "POST",
+      "u": "http://127.0.0.1:54421/rest/v1/rpc/list_project_walkthroughs"
+    },
+    {
+      "t": 1797158336717,
+      "m": "POST",
+      "u": "http://127.0.0.1:54421/rest/v1/rpc/project_people_names"
+    },
+    {
+      "t": 1797158336717,
+      "m": "POST",
+      "u": "http://127.0.0.1:54421/rest/v1/rpc/get_project_walkthrough"
+    },
+    {
+      "t": 1797158423714,
+      "m": "POST",
+      "u": "http://127.0.0.1:54421/storage/v1/object/project-photos/b4566e0b-e5fe-4cbf-85f3-e099baaf9a01/2e2bf0f4-25bd-4f9b-bf3f-382840308cb9.png"
+    },
+    {
+      "t": 1797158429893,
+      "m": "POST",
+      "u": "http://127.0.0.1:54421/storage/v1/object/project-photos/b4566e0b-e5fe-4cbf-85f3-e099baaf9a01/5ef24237-4096-4e90-a4d8-4e5fa6aad3d4.png"
+    },
+    {
+      "t": 1797158434167,
+      "m": "POST",
+      "u": "http://127.0.0.1:54421/rest/v1/rpc/get_project_walkthrough"
+    },
+    {
+      "t": 1797158434167,
+      "m": "POST",
+      "u": "http://127.0.0.1:54421/rest/v1/rpc/plot_list_jobs?project_id=eq.b4566e0b-e5fe-4cbf-85f3-e099baaf9a01&order=id.asc&offset=0&limit=500"
+    },
+    {
+      "t": 1797158434167,
+      "m": "POST",
+      "u": "http://127.0.0.1:54421/rest/v1/rpc/suite_list_project_transfers"
+    },
+    {
+      "t": 1797158599953,
+      "m": "POST",
+      "u": "http://127.0.0.1:54421/auth/v1/token?grant_type=refresh_token"
+    },
+    {
+      "t": 1797158599961,
+      "m": "POST",
+      "u": "http://127.0.0.1:54421/rest/v1/rpc/get_my_feature_flags"
+    },
+    {
+      "t": 1797158656942,
+      "m": "POST",
+      "u": "http://127.0.0.1:3000/api/billing/suite-sync"
+    }
+  ],
+  "cases": {
+    "signin": {
+      "ms": 4115,
+      "toast": " | Loading documents…",
+      "foot": "Synced · Pro",
+      "spinner": 13,
+      "body": "Home Survey Documents Projects Templates Archive PO P61 Owner Synced · Pro Documents 0 files Loading documents…",
+      "welcome": false
+    },
+    "photo429": {
+      "ms": 5016,
+      "n": 1,
+      "sql": "0",
+      "hits": 1,
+      "toast": " |  |  | Survey could not add a photo. p61 photo 429",
+      "foot": "Synced · Pro",
+      "spinner": 0,
+      "body": "Home Survey Documents Projects Templates Archive PO P61 Owner Synced · Pro Projects 1 project Ctrl K New project P61ZIG307e job P 1 New / Import Send to Plot Send to Walkthru Manage team Files Issues Tasks Activity Photos No photos yet Add site photos here, then link them to iss",
+      "welcome": false
+    },
+    "photoBad": {
+      "ms": 4014,
+      "sql": "0",
+      "toast": " |  |  | Survey could not add a photo. Unterminated string in JSON at position 10 (line 1 column 11)",
+      "foot": "Synced · Pro",
+      "spinner": 0,
+      "body": "Home Survey Documents Projects Templates Archive PO P61 Owner Synced · Pro Projects 1 project Ctrl K New project P61ZIG307e job P 1 New / Import Send to Plot Send to Walkthru Manage team Files Issues Tasks Activity Photos No photos yet Add site photos here, then link them to iss",
+      "welcome": false
+    },
+    "pdf500": {
+      "ms": 4064,
+      "sql": "1",
+      "toast": " |  |  |  | Survey could not add a photo. Unterminated string in JSON at position 10 (line 1 column 11)",
+      "foot": "Synced · Pro",
+      "spinner": 0,
+      "body": "Home Survey Documents Projects Templates Archive PO P61 Owner Synced · Pro Projects 1 project Ctrl K New project P61ZIG307e job P 1 New / Import Send to Plot Send to Walkthru Manage team Files Issues Tasks Activity Photos Files 1 Name Last edited by Edited P61ZIG307e sheet.pdf P",
+      "welcome": false
+    },
+    "export500": {
+      "toast": " |  |  | ",
+      "foot": "Synced · Pro",
+      "spinner": 0,
+      "body": "Home Survey Documents Projects Templates Archive PO P61 Owner Synced · Pro Projects 1 project Ctrl K New project P61ZIG307e job P 1 New / Import Send to Plot Send to Walkthru Manage team Files Issues Tasks Activity Photos Files 1 Name Last edited by Edited P61ZIG307e sheet.pdf P",
+      "welcome": false
+    },
+    "jwt429": {
+      "ms": 37007,
+      "n": 1,
+      "sql": "P61ZIG307e issue",
+      "toast": " | ",
+      "foot": "Welcome back",
+      "spinner": 0,
+      "body": "Home Survey Documents Projects Templates Archive Sign in Projects 0 projects Ctrl K New project No projects yet Create a project to group related documents. New project Welcome back Sign in to your Kal Voe account Email Password Forgot password? Sign in or Continue with Google",
+      "welcome": true
+    },
+    "jwtBad": {
+      "ms": 35006,
+      "sql": "P61ZIG307e issue",
+      "toast": " | ",
+      "foot": "Welcome back",
+      "spinner": 0,
+      "body": "Home Survey Documents Projects Templates Archive Sign in Projects 0 projects Ctrl K New project No projects yet Create a project to group related documents. New project Welcome back Sign in to your Kal Voe account Email Password Forgot password? Sign in or Continue with Google",
+      "welcome": true
+    },
+    "walk429": {
+      "n": 0,
+      "sql": "P61ZIG307e pin",
+      "toast": "",
+      "foot": "Synced · Pro",
+      "spinner": 0,
+      "body": "Home Walkthru Documents 1 Projects Templates 0 Archive EO e2e-p61-owner Synced · Pro Documents 1 document Search documents Select New / Import File Project Last edited ↓ Size P61ZIG307e walk P61ZIG307e job 10:38 AM Dec 13, 2026 Preview P61ZIG307e walk P61ZIG307e job Last e",
+      "welcome": false
+    },
+    "plot429": {
+      "n": 1,
+      "signIn": 0,
+      "toast": "p61 plot 429",
+      "foot": "",
+      "spinner": 0,
+      "body": "Plot Shop drawings for a job. One .plt in the job folder. New Project Open… No recent jobs yet. p61 plot 429",
+      "welcome": false
+    }
+  },
+  "sql": {
+    "eddieP13": "editor",
+    "sample": "E2E Sample Project"
+  },
+  "console": {
+    "survey": [
+      {
+        "t": "warning",
+        "text": "GoTrueClient@sb-127-auth-token:0 (2.118.0) 2026-12-13T10:38:49.807Z The \"lock\" option is deprecated and will be removed in v3. The client now coordinates session refreshes without a lock, so most apps can drop the option. See https://github.com/supabase/supabase-js/blob/master/pa"
+      },
+      {
+        "t": "error",
+        "text": "Failed to load resource: the server responded with a status of 400 (Bad Request)"
+      },
+      {
+        "t": "warning",
+        "text": "[dev-auto-login] sign-in FAILED {\"code\":\"invalid_credentials\",\"status\":400,\"message\":\"Invalid login credentials\"}"
+      },
+      {
+        "t": "error",
+        "text": "WebSocket connection to 'ws://127.0.0.1:54421/realtime/v1/websocket?apikey=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZS1kZW1vIiwicm9sZSI6ImFub24iLCJleHAiOjE5ODM4MTI5OTZ9.CRXP1A7WOeoJeXxjNni43kdQwgnWNReilDMblYTn_I0&vsn=2.0.0' failed: Error during WebSocket handshake"
+      },
+      {
+        "t": "error",
+        "text": "WebSocket connection to 'ws://127.0.0.1:54421/realtime/v1/websocket?apikey=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZS1kZW1vIiwicm9sZSI6ImFub24iLCJleHAiOjE5ODM4MTI5OTZ9.CRXP1A7WOeoJeXxjNni43kdQwgnWNReilDMblYTn_I0&vsn=2.0.0' failed: Error during WebSocket handshake"
+      },
+      {
+        "t": "error",
+        "text": "WebSocket connection to 'ws://127.0.0.1:54421/realtime/v1/websocket?apikey=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZS1kZW1vIiwicm9sZSI6ImFub24iLCJleHAiOjE5ODM4MTI5OTZ9.CRXP1A7WOeoJeXxjNni43kdQwgnWNReilDMblYTn_I0&vsn=2.0.0' failed: Error during WebSocket handshake"
+      },
+      {
+        "t": "error",
+        "text": "Failed to load resource: the server responded with a status of 400 (Bad Request)"
+      },
+      {
+        "t": "error",
+        "text": "WebSocket connection to 'ws://127.0.0.1:54421/realtime/v1/websocket?apikey=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZS1kZW1vIiwicm9sZSI6ImFub24iLCJleHAiOjE5ODM4MTI5OTZ9.CRXP1A7WOeoJeXxjNni43kdQwgnWNReilDMblYTn_I0&vsn=2.0.0' failed: Error during WebSocket handshake"
+      },
+      {
+        "t": "error",
+        "text": "WebSocket connection to 'ws://127.0.0.1:54421/realtime/v1/websocket?apikey=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZS1kZW1vIiwicm9sZSI6ImFub24iLCJleHAiOjE5ODM4MTI5OTZ9.CRXP1A7WOeoJeXxjNni43kdQwgnWNReilDMblYTn_I0&vsn=2.0.0' failed: Error during WebSocket handshake"
+      },
+      {
+        "t": "error",
+        "text": "WebSocket connection to 'ws://127.0.0.1:54421/realtime/v1/websocket?apikey=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZS1kZW1vIiwicm9sZSI6ImFub24iLCJleHAiOjE5ODM4MTI5OTZ9.CRXP1A7WOeoJeXxjNni43kdQwgnWNReilDMblYTn_I0&vsn=2.0.0' failed: Error during WebSocket handshake"
+      },
+      {
+        "t": "error",
+        "text": "WebSocket connection to 'ws://127.0.0.1:54421/realtime/v1/websocket?apikey=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZS1kZW1vIiwicm9sZSI6ImFub24iLCJleHAiOjE5ODM4MTI5OTZ9.CRXP1A7WOeoJeXxjNni43kdQwgnWNReilDMblYTn_I0&vsn=2.0.0' failed: Error during WebSocket handshake"
+      },
+      {
+        "t": "error",
+        "text": "Failed to load resource: the server responded with a status of 429 (Too Many Requests)"
+      },
+      {
+        "t": "error",
+        "text": "Failed to load resource: the server responded with a status of 400 (Bad Request)"
+      },
+      {
+        "t": "error",
+        "text": "WebSocket connection to 'ws://127.0.0.1:54421/realtime/v1/websocket?apikey=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZS1kZW1vIiwicm9sZSI6ImFub24iLCJleHAiOjE5ODM4MTI5OTZ9.CRXP1A7WOeoJeXxjNni43kdQwgnWNReilDMblYTn_I0&vsn=2.0.0' failed: Error during WebSocket handshake"
+      },
+      {
+        "t": "error",
+        "text": "WebSocket connection to 'ws://127.0.0.1:54421/realtime/v1/websocket?apikey=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZS1kZW1vIiwicm9sZSI6ImFub24iLCJleHAiOjE5ODM4MTI5OTZ9.CRXP1A7WOeoJeXxjNni43kdQwgnWNReilDMblYTn_I0&vsn=2.0.0' failed: Error during WebSocket handshake"
+      },
+      {
+        "t": "error",
+        "text": "WebSocket connection to 'ws://127.0.0.1:54421/realtime/v1/websocket?apikey=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZS1kZW1vIiwicm9sZSI6ImFub24iLCJleHAiOjE5ODM4MTI5OTZ9.CRXP1A7WOeoJeXxjNni43kdQwgnWNReilDMblYTn_I0&vsn=2.0.0' failed: Error during WebSocket handshake"
+      },
+      {
+        "t": "error",
+        "text": "Failed to load resource: the server responded with a status of 429 (Too Many Requests)"
+      },
+      {
+        "t": "error",
+        "text": "WebSocket connection to 'ws://127.0.0.1:54421/realtime/v1/websocket?apikey=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZS1kZW1vIiwicm9sZSI6ImFub24iLCJleHAiOjE5ODM4MTI5OTZ9.CRXP1A7WOeoJeXxjNni43kdQwgnWNReilDMblYTn_I0&vsn=2.0.0' failed: Error during WebSocket handshake"
+      }
+    ],
+    "walk": [],
+    "plot": [
+      {
+        "t": "error",
+        "text": "Failed to load resource: the server responded with a status of 429 (Too Many Requests)"
+      }
+    ]
+  },
+  "code": {
+    "survey": "ea0896ff0",
+    "walkthu": "e3d5943",
+    "plot": "2671aee1f"
+  }
+}

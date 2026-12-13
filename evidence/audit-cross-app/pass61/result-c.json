@@ -1,0 +1,41 @@
+{
+  "hits": [
+    {
+      "t": 1797158970137,
+      "m": "POST",
+      "u": "http://127.0.0.1:54421/auth/v1/token?grant_type=password"
+    },
+    {
+      "t": 1797158972255,
+      "m": "POST",
+      "u": "http://127.0.0.1:54421/auth/v1/token?grant_type=password"
+    },
+    {
+      "t": 1797158976939,
+      "m": "GET",
+      "u": "http://127.0.0.1:54421/rest/v1/project_items?select=id%2Cproject_id%2Ckind%2Cnumber%2Ctitle%2Cdescription%2Cstatus%2Cassignee_id%2Cdue_date%2Ctags%2Clinks%2Ccre"
+    },
+    {
+      "t": 1797158977556,
+      "m": "POST",
+      "u": "http://127.0.0.1:54421/auth/v1/token?grant_type=refresh_token"
+    },
+    {
+      "t": 1797158977718,
+      "m": "PATCH",
+      "u": "http://127.0.0.1:54421/rest/v1/project_items?id=eq.9e985a68-b1ef-4909-ac19-1a59536c527c&select=id%2Cproject_id%2Ckind%2Cnumber%2Ctitle%2Cdescription%2Cstatus%2C"
+    }
+  ],
+  "cases": {
+    "jwt401": {
+      "ms": 5081,
+      "refreshN": 1,
+      "before": "P61ZIG307e slow20-issue",
+      "sql": "P61ZIG307e slow20-issue",
+      "toast": " |  | Survey could not save that change. Cannot coerce the result to a single JSON object",
+      "welcome": true,
+      "title": "",
+      "body": "Home Survey Documents Projects Templates Archive Sign in Projects 0 projects Ctrl K New project No projects yet Create a project to group related documents. New project Welcome back Sign in to your Kal Voe account Email Password Forgot p"
+    }
+  }
+}

@@ -1,0 +1,120 @@
+[2026-12-13T10:38:48.178Z] p61 start
+[2026-12-13T10:38:48.190Z] shas {"survey":"ea0896ff0","walkthu":"e3d5943","plot":"2671aee1f"}
+[2026-12-13T10:38:52.836Z] signin 4115 Synced · Pro
+[2026-12-13T10:39:15.060Z] SECTION FAIL issue-500 locator.waitFor: Timeout 15000ms exceeded.
+Call log:
+  - waiting for getByTestId('item-title') to be visible
+
+    at openIssue (/tmp/p61.mjs:129:40)
+    at async file:///tmp/p61.mjs:196:5
+    at async section (/tmp/p61.mjs:50:9)
+    at async file:///tmp/p61.mjs:191:3
+[2026-12-13T10:39:32.100Z] SECTION FAIL issue-503 locator.waitFor: Timeout 15000ms exceeded.
+Call log:
+  - waiting for getByTestId('item-title') to be visible
+
+    at openIssue (/tmp/p61.mjs:129:40)
+    at async file:///tmp/p61.mjs:212:5
+    at async section (/tmp/p61.mjs:50:9)
+    at async file:///tmp/p61.mjs:207:3
+[2026-12-13T10:39:49.148Z] SECTION FAIL issue-429 locator.waitFor: Timeout 15000ms exceeded.
+Call log:
+  - waiting for getByTestId('item-title') to be visible
+
+    at openIssue (/tmp/p61.mjs:129:40)
+    at async file:///tmp/p61.mjs:231:5
+    at async section (/tmp/p61.mjs:50:9)
+    at async file:///tmp/p61.mjs:222:3
+[2026-12-13T10:40:06.198Z] SECTION FAIL issue-malformed locator.waitFor: Timeout 15000ms exceeded.
+Call log:
+  - waiting for getByTestId('item-title') to be visible
+
+    at openIssue (/tmp/p61.mjs:129:40)
+    at async file:///tmp/p61.mjs:246:5
+    at async section (/tmp/p61.mjs:50:9)
+    at async file:///tmp/p61.mjs:241:3
+[2026-12-13T10:40:23.251Z] SECTION FAIL issue-slow20 locator.waitFor: Timeout 15000ms exceeded.
+Call log:
+  - waiting for getByTestId('item-title') to be visible
+
+    at openIssue (/tmp/p61.mjs:129:40)
+    at async file:///tmp/p61.mjs:264:5
+    at async section (/tmp/p61.mjs:50:9)
+    at async file:///tmp/p61.mjs:256:3
+[2026-12-13T10:40:29.877Z] photo 429 {"n":1,"sql":"0","toast":" |  |  | Survey could not add a photo. p61 photo 429"}
+[2026-12-13T10:40:34.114Z] photo bad {"sql":"0","toast":" |  |  | Survey could not add a photo. Unterminated string in JSON at position 10 (line 1 column 11)"}
+[2026-12-13T10:40:40.466Z] pdf 500 {"sql":"1","toast":" |  |  |  | Survey could not add a photo. Unterminated string in JSON at position 10 (line 1 column 11)"}
+[2026-12-13T10:41:10.479Z] SECTION FAIL send-429 locator.click: Timeout 30000ms exceeded.
+Call log:
+  - waiting for getByRole('button', { name: /Send to Walkthru/i }).first()
+    - locator resolved to <button class="btn" type="button">Send to Walkthru</button>
+  - attempting click action
+    2 × waiting for element to be visible, enabled and stable
+      - element is visible, enabled and stable
+      - scrolling into view if needed
+      - done scrolling
+      - <div>…</div> intercepts pointer events
+    - retrying click action
+    - waiting 20ms
+    2 × waiting for element to be visible, enabled and stable
+      - element is visible, enabled and stable
+      - scrolling into view if needed
+      - done scrolling
+      - <div>…</div> intercepts pointer events
+    - retrying click action
+      - waiting 100ms
+    58 × waiting for element to be visible, enabled and stable
+       - element is visible, enabled and stable
+       - scrolling into view if needed
+       - done scrolling
+       - <div>…</div> intercepts pointer events
+     - retrying click action
+       - waiting 500ms
+
+    at /tmp/p61.mjs:336:18
+    at async section (/tmp/p61.mjs:50:9)
+    at async file:///tmp/p61.mjs:327:3
+[2026-12-13T10:41:40.492Z] SECTION FAIL send-503 locator.click: Timeout 30000ms exceeded.
+Call log:
+  - waiting for getByRole('button', { name: /Send to Walkthru/i }).first()
+    - locator resolved to <button class="btn" type="button">Send to Walkthru</button>
+  - attempting click action
+    2 × waiting for element to be visible, enabled and stable
+      - element is visible, enabled and stable
+      - scrolling into view if needed
+      - done scrolling
+      - <div>…</div> intercepts pointer events
+    - retrying click action
+    - waiting 20ms
+    2 × waiting for element to be visible, enabled and stable
+      - element is visible, enabled and stable
+      - scrolling into view if needed
+      - done scrolling
+      - <div>…</div> intercepts pointer events
+    - retrying click action
+      - waiting 100ms
+    58 × waiting for element to be visible, enabled and stable
+       - element is visible, enabled and stable
+       - scrolling into view if needed
+       - done scrolling
+       - <div>…</div> intercepts pointer events
+     - retrying click action
+       - waiting 500ms
+
+    at /tmp/p61.mjs:350:18
+    at async section (/tmp/p61.mjs:50:9)
+    at async file:///tmp/p61.mjs:345:3
+[2026-12-13T10:42:44.422Z] export {"toast":" |  |  | ","body":"Home Survey Documents Projects Templates Archive PO P61 Owner Synced · Pro Projects 1 project Ctrl K New project P61ZIG307e job P 1 New / Import Send to Plot Se"}
+[2026-12-13T10:43:01.561Z] SECTION FAIL jwt-401-mid locator.waitFor: Timeout 15000ms exceeded.
+Call log:
+  - waiting for getByTestId('item-title') to be visible
+
+    at openIssue (/tmp/p61.mjs:129:40)
+    at async file:///tmp/p61.mjs:375:5
+    at async section (/tmp/p61.mjs:50:9)
+    at async file:///tmp/p61.mjs:374:3
+[2026-12-13T10:43:40.493Z] jwt 429 refresh n=1 toast= |  welcome=true
+[2026-12-13T10:44:15.783Z] jwt badjson toast= |  welcome=true foot=Welcome back
+[2026-12-13T10:44:20.810Z] walk 429 n=0 sql=P61ZIG307e pin toast= foot=Synced · Pro
+[2026-12-13T10:44:23.913Z] plot 429 n=1 signIn=0 body=Plot Shop drawings for a job. One .plt in the job folder. New Project Open… No recent jobs yet. p61 plot 429
+[2026-12-13T10:44:25.118Z] p61 done
