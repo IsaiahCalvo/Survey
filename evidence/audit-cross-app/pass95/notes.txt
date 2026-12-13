@@ -1,0 +1,17 @@
+[2026-12-13T18:33:30.799Z] wipe leftover then seed
+[2026-12-13T18:33:31.225Z]  leftover_users | leftover_projects | leftover_walks | leftover_items | eddie  |       sample       | p19  | ----------------+-------------------+----------------+----------------+--------+--------------------+----- |               0 |                 0 |              0 |              0 | editor | E2E Sample Project |  | (1 row)
+[2026-12-13T18:33:31.441Z] seed DO |  users | projects | items | walks  | -------+----------+-------+------- |      1 |        1 |     2 |     1 | (1 row)
+[2026-12-13T18:33:32.223Z] plot gen {"filePath":"/home/ubuntu/Plot-jobs/P95ZIG307eJob/P95ZIG307e plot.plt","sheets":1,"devices":1}
+
+[2026-12-13T18:33:32.294Z] grant exp=3600
+[2026-12-13T18:33:38.770Z] survey-back-default=6308ms
+[2026-12-13T18:33:44.296Z] survey-back-flag-on=5526ms
+[2026-12-13T18:35:00.777Z] survey-f5-comment-issue-markup=76481ms
+[2026-12-13T18:35:09.153Z] survey-inapp-leave-and-delete-back=8375ms
+[2026-12-13T18:35:16.515Z] survey-signout-back=7362ms
+[2026-12-13T18:35:49.026Z] survey-testpdf-f5=32511ms
+[2026-12-13T18:36:06.339Z] walk-back-forward-f5=17313ms
+[2026-12-13T18:36:13.101Z] walk-signout-back=6762ms
+[2026-12-13T18:36:21.904Z] plot-back-f5=8802ms
+[2026-12-13T18:36:22.610Z] attest {"wipe":"SET\nDELETE 1\nDELETE 1\nDELETE 2\nDELETE 2\nDELETE 1\nDELETE 0\nDELETE 1\nDELETE 1\nDELETE 1\nDELETE 1\nDELETE 1\nUPDATE 1\nDELETE 0\nDELETE 1\nDELETE 2\nDELETE 1\nDELETE 1\nDELETE 1\nDELETE 2\nDELETE 1\nDELETE 1\nDELETE 2\nDELETE 2\nDELETE 1\nDELETE 1\nSET\n leftover_users | leftover_projects | leftover_walks | leftover_items | eddie  |       sample       | p19 \n----------------+-------------------+----------------+----------------+--------+--------------------+-----\n              0 |                 0 |              0 |              0 | editor | E2E Sample Project | \n(1 row)","leftoverUsers":"0","leftoverProjects":"0","eddie":"editor","sample":"E2E Sample Project","p19":"","jwt":"3600","plotJobs":["P12Pass12Job"],"p12only":[]}
+[2026-12-13T18:36:22.610Z] wipe=636ms

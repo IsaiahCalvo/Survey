@@ -1,0 +1,497 @@
+{
+  "code": {
+    "survey": "ea0896ff0",
+    "walkthu": "e3d5943",
+    "plotMain": "2671aee1f",
+    "jwtExp": "3600"
+  },
+  "seed": {
+    "sql": "(1 row)",
+    "plot": "{\"filePath\":\"/home/ubuntu/Plot-jobs/P95ZIG307eJob/P95ZIG307e plot.plt\",\"sheets\":1,\"devices\":1}",
+    "jobs": [
+      "P12Pass12Job",
+      "P95ZIG307eJob"
+    ],
+    "grantExp": 3600
+  },
+  "survey": {
+    "sign": {
+      "shown": true,
+      "hidden": true,
+      "body": "Home Survey Documents All files 1 Shared by me 0 Shared with me 0 Labels No labels yet Projects Templates Archive PO P95 Owner Synced · Pro Documents 1 file Ctrl K Export list New / Import Needs review In progress Reviewed Revise and resubmit Approved Mine Has marks No marks No discipline 1 Open items No open items File Sheet Status Project Last opened Last edited ↓ Labels P95ZIG307e sheet.pdf P95"
+    },
+    "newIssue": {
+      "href": {
+        "href": "http://127.0.0.1:5173/",
+        "path": "/",
+        "search": "",
+        "hash": "",
+        "title": "Survey",
+        "hist": 2,
+        "state": null
+      },
+      "dialogs": 1,
+      "body": "Home Survey Documents Projects Templates Archive PO P95 Owner Synced · Pro Projects 1 project Ctrl K New project P95ZIG307e hub P 1 New / Import Send to Plot Send to Walkthru Manage team Files Issues Tasks Activity Photos New issue Created by me Assigned to me Due soon Overdue Un"
+    },
+    "afterNewIssueBack": {
+      "href": {
+        "href": "about:blank",
+        "path": "blank",
+        "search": "",
+        "hash": "",
+        "title": "",
+        "hist": 2,
+        "state": null
+      },
+      "dialogs": 0,
+      "body": "",
+      "leftApp": true,
+      "url": "about:blank",
+      "blank": true
+    },
+    "flagOn": {
+      "dialogsBefore": 1,
+      "href": {
+        "href": "http://127.0.0.1:5173/",
+        "path": "/",
+        "search": "",
+        "hash": "",
+        "title": "Survey",
+        "hist": 3,
+        "state": {
+          "surveyHomeBack": true
+        }
+      },
+      "after": {
+        "href": {
+          "href": "http://127.0.0.1:5173/",
+          "path": "/",
+          "search": "",
+          "hash": "",
+          "title": "Survey",
+          "hist": 3,
+          "state": null
+        },
+        "dialogs": 0,
+        "body": "Home Survey Documents Projects Templates Archive PO P95 Owner Synced · Pro Projects 1 project Ctrl K New project P95ZIG307e hub P 1 New / Import Send to Plot Send to Walkthru Manage team Files Issues Tasks Activity Photos New issue Created ",
+        "url": "http://127.0.0.1:5173/"
+      }
+    },
+    "nativeDialogs": [],
+    "issueDraft": {
+      "href": {
+        "href": "http://127.0.0.1:5173/",
+        "path": "/",
+        "search": "",
+        "hash": "",
+        "title": "Survey",
+        "hist": 3,
+        "state": null
+      },
+      "sqlTitle": "P95 open issue",
+      "sqlComments": "1",
+      "probe": {
+        "defaultPrevented": false,
+        "returnValue": "true",
+        "cancelled": false
+      },
+      "after": {
+        "href": {
+          "href": "http://127.0.0.1:5173/",
+          "path": "/",
+          "search": "",
+          "hash": "",
+          "title": "Survey",
+          "hist": 3,
+          "state": null
+        },
+        "body": "Home Survey Documents Projects Templates Archive PO P95 Owner Synced · Pro Projects 1 project Ctrl K New project P95ZIG307e hub P 1 New / Import Send to Plot Send to Walkthru Manage team Files Issues Tasks Activity Photos Files 1 Name Last edited by Edited P95ZIG307e sheet.pdf PO",
+        "sqlTitle": "P95 open issue",
+        "sqlComments": "1",
+        "dialogs": [],
+        "titleValue": "",
+        "commentValue": ""
+      }
+    },
+    "markup": {
+      "before": "0",
+      "probe": {
+        "defaultPrevented": false,
+        "returnValue": "true",
+        "cancelled": false
+      },
+      "href": {
+        "href": "http://127.0.0.1:5173/",
+        "path": "/",
+        "search": "",
+        "hash": "",
+        "title": "Survey",
+        "hist": 4,
+        "state": null
+      },
+      "after": {
+        "href": {
+          "href": "http://127.0.0.1:5173/",
+          "path": "/",
+          "search": "",
+          "hash": "",
+          "title": "Survey",
+          "hist": 4,
+          "state": null
+        },
+        "canvas": 0,
+        "body": "Home P95ZIG307e sheet.pdf Survey Documents Projects Templates Archive PO P95 Owner Synced · Pro Projects 1 project Ctrl K New project P95ZIG307e hub P 1 New / Import Send to Plot Send to Walkthru Manage team Files Issues",
+        "sql": "0",
+        "dialogs": []
+      }
+    },
+    "leave": {
+      "nativeDialogs": [],
+      "probe": {
+        "defaultPrevented": false,
+        "returnValue": "true",
+        "cancelled": false
+      },
+      "afterHome": {
+        "href": {
+          "href": "http://127.0.0.1:5173/",
+          "path": "/",
+          "search": "",
+          "hash": "",
+          "title": "Survey",
+          "hist": 2,
+          "state": null
+        },
+        "body": "Home Survey Documents Projects Templates Archive PO P95 Owner Synced · Pro Projects 1 project Ctrl K New project P95ZIG307e hub P 1 New / Import Send to Plot Send to Walkthru Manage team Files Issues Tasks Activity Photos New issue Created ",
+        "dialogs": [],
+        "sqlComments": "1"
+      }
+    },
+    "deleteBeforeBack": {
+      "sql": "f",
+      "body": "Home Survey Documents Projects Templates Archive PO P95 Owner Synced · Pro Archive 0 items Nothing in Archive Things you archive wait here for 30 days, so you can restore them. Go to documents"
+    },
+    "deleteAfterBack": {
+      "href": {
+        "href": "about:blank",
+        "path": "blank",
+        "search": "",
+        "hash": "",
+        "title": "",
+        "hist": 2,
+        "state": null
+      },
+      "sql": "f|P95 delete me",
+      "body": "",
+      "showsDeleted": false
+    },
+    "signedInHub": {
+      "href": {
+        "href": "http://127.0.0.1:5173/",
+        "path": "/",
+        "search": "",
+        "hash": "",
+        "title": "Survey",
+        "hist": 2,
+        "state": null
+      },
+      "hasHub": true
+    },
+    "afterSignOut": {
+      "href": {
+        "href": "http://127.0.0.1:5173/",
+        "path": "/",
+        "search": "",
+        "hash": "",
+        "title": "Survey",
+        "hist": 2,
+        "state": null
+      },
+      "body": "Home Survey Documents Projects Templates Archive Sign in Projects 0 projects Ctrl K New project No projects yet Create a project to group related documents. New project",
+      "hasHub": false,
+      "hasWelcome": true
+    },
+    "signOutBack": {
+      "href": {
+        "href": "about:blank",
+        "path": "blank",
+        "search": "",
+        "hash": "",
+        "title": "",
+        "hist": 2,
+        "state": null
+      },
+      "body": "",
+      "hasHub": false,
+      "url": "about:blank"
+    },
+    "testPdf": {
+      "nativeDialogs": [
+        {
+          "type": "beforeunload",
+          "msg": ""
+        }
+      ],
+      "probe": {
+        "defaultPrevented": true,
+        "returnValue": "",
+        "cancelled": true
+      },
+      "after": {
+        "href": {
+          "href": "http://127.0.0.1:5173/?testPdf=clickable-link-test.pdf",
+          "path": "/",
+          "search": "?testPdf=clickable-link-test.pdf",
+          "hash": "",
+          "title": "Survey",
+          "hist": 2,
+          "state": null
+        },
+        "canvas": 4,
+        "dialogs": [
+          {
+            "type": "beforeunload",
+            "msg": ""
+          }
+        ],
+        "body": "Home clickable-link-test.pdf DU DU 2 pt 100% Solid Survey Documents All files 0 Shared by me Shared with me 0 Projects Templates Archive DU Dev Test User Synced · Developer Documents 0 files Ctrl K Ex"
+      }
+    }
+  },
+  "walk": {
+    "nativeDialogs": [],
+    "home": {
+      "href": {
+        "href": "http://127.0.0.1:3000/",
+        "path": "/",
+        "search": "",
+        "hash": "",
+        "title": "Walkthru",
+        "hist": 3,
+        "state": null
+      },
+      "body": "Home Walkthru Documents 1 Projects Templates 0 Archive EM [redacted] Synced · Pro Documents 1 document Search documents Select New / Import File Project Last edited ↓ Size P95ZIG307e walk P95ZIG307e hub 6:33 PM Dec 13, 2026 Preview P95ZIG3"
+    },
+    "open": {
+      "href": {
+        "href": "http://127.0.0.1:3000/walkthroughs/a95e0000-0000-4000-8000-000000000001",
+        "path": "/walkthroughs/a95e0000-0000-4000-8000-000000000001",
+        "search": "",
+        "hash": "",
+        "title": "Walkthru",
+        "hist": 4,
+        "state": null
+      },
+      "canvas": 10,
+      "body": "Home P95ZIG307e walk E Up to date P95ZIG307e walk Start 4 76% 1 / 1"
+    },
+    "scrollBeforeBack": {
+      "y": 0,
+      "z": "",
+      "afterWheel": {
+        "y": 0
+      }
+    },
+    "afterBack": {
+      "href": {
+        "href": "http://127.0.0.1:3000/",
+        "path": "/",
+        "search": "",
+        "hash": "",
+        "title": "Walkthru",
+        "hist": 4,
+        "state": null
+      },
+      "body": "Home P95ZIG307e walk Walkthru Documents 1 Projects Templates 0 Archive EM [redacted] Synced · Pro Documents 1 document Search documents Select New / Import File Project Last edited ↓ Size P95ZIG307e walk P95ZIG307e hub 6:33 PM Dec 13, 2026",
+      "url": "http://127.0.0.1:3000/"
+    },
+    "afterForward": {
+      "href": {
+        "href": "http://127.0.0.1:3000/walkthroughs/a95e0000-0000-4000-8000-000000000001",
+        "path": "/walkthroughs/a95e0000-0000-4000-8000-000000000001",
+        "search": "",
+        "hash": "",
+        "title": "Walkthru",
+        "hist": 4,
+        "state": null
+      },
+      "canvas": 10,
+      "body": "Home P95ZIG307e walk E Up to date P95ZIG307e walk Start 4 76% 1 / 1"
+    },
+    "recordVisible": false,
+    "recording": {
+      "body": "Home P95ZIG307e walk E Up to date P95ZIG307e walk Start 4 76% 1 / 1",
+      "probe": {
+        "defaultPrevented": false,
+        "returnValue": "true",
+        "cancelled": false
+      }
+    },
+    "afterRecordF5": {
+      "href": {
+        "href": "http://127.0.0.1:3000/walkthroughs/a95e0000-0000-4000-8000-000000000001",
+        "path": "/walkthroughs/a95e0000-0000-4000-8000-000000000001",
+        "search": "",
+        "hash": "",
+        "title": "Walkthru",
+        "hist": 4,
+        "state": null
+      },
+      "body": "Home P95ZIG307e walk E Up to date P95ZIG307e walk Start 4 76% 1 / 1",
+      "dialogs": []
+    },
+    "noteProbe": {
+      "defaultPrevented": false,
+      "returnValue": "true",
+      "cancelled": false
+    },
+    "afterNoteF5": {
+      "href": {
+        "href": "http://127.0.0.1:3000/walkthroughs/a95e0000-0000-4000-8000-000000000001",
+        "path": "/walkthroughs/a95e0000-0000-4000-8000-000000000001",
+        "search": "",
+        "hash": "",
+        "title": "Walkthru",
+        "hist": 4,
+        "state": null
+      },
+      "body": "Home P95ZIG307e walk E Up to date P95ZIG307e walk Start Opening P95ZIG307e walk… 4 76% 1 / 1",
+      "dialogs": []
+    },
+    "signedIn": {
+      "href": {
+        "href": "http://127.0.0.1:3000/walkthroughs/a95e0000-0000-4000-8000-000000000001",
+        "path": "/walkthroughs/a95e0000-0000-4000-8000-000000000001",
+        "search": "",
+        "hash": "",
+        "title": "Walkthru",
+        "hist": 4,
+        "state": null
+      },
+      "hasWalk": true
+    },
+    "afterSignOut": {
+      "href": {
+        "href": "http://127.0.0.1:3000/walkthroughs/a95e0000-0000-4000-8000-000000000001",
+        "path": "/walkthroughs/a95e0000-0000-4000-8000-000000000001",
+        "search": "",
+        "hash": "",
+        "title": "Walkthru",
+        "hist": 4,
+        "state": null
+      },
+      "body": "Home P95ZIG307e walk E Up to date P95ZIG307e walk Start 4 76% 1 / 1",
+      "hasWalk": true
+    },
+    "signOutBack": {
+      "href": {
+        "href": "http://127.0.0.1:3000/",
+        "path": "/",
+        "search": "",
+        "hash": "",
+        "title": "Walkthru",
+        "hist": 4,
+        "state": null
+      },
+      "body": "Home P95ZIG307e walk Walkthru Documents 1 Projects Templates 0 Archive EM [redacted] Synced · Pro Documents 1 document Search documents Select New / Import File Project Last edited ↓ Size P95ZIG307e walk P95ZIG307e hub 6:33 PM Dec 13, 2026 Preview P95ZIG307e walk P95ZIG307e hub Last edited Dec 13, 2026 Created Dec 13,",
+      "hasWalk": true,
+      "url": "http://127.0.0.1:3000/"
+    }
+  },
+  "plot": {
+    "nativeDialogs": [],
+    "signInVisible": false,
+    "clickedLiveSignIn": false,
+    "landingHasP12": true,
+    "landing": {
+      "href": {
+        "href": "http://127.0.0.1:5174/",
+        "path": "/",
+        "search": "",
+        "hash": "",
+        "title": "Plot",
+        "hist": 2,
+        "state": null
+      },
+      "body": "Plot Shop drawings for a job. One .plt in the job folder. New Project Open… RECENT P12Pass12Job · P12Pass12Plot.plt P95ZIG307eJob · P95ZIG307e plot.plt"
+    },
+    "open": {
+      "href": {
+        "href": "http://127.0.0.1:5174/",
+        "path": "/",
+        "search": "",
+        "hash": "",
+        "title": "Plot",
+        "hist": 2,
+        "state": null
+      },
+      "body": "Plot File P95ZIG307e plot B B1 Saved Issue Floor plan 20% STENCIL Search Blocks CAMERAS IP C C DOORS CR CR · Doors D D · Doors DC DC · Doors MOTIONS MD MD BUTTONS PB PB ACP IP ACP ACP INTERCOMS IP IC IC SWITCHES IP Switch SW WAPS IP WAP WAP",
+      "save": "save-dot is-saved"
+    },
+    "afterSheet": {
+      "href": {
+        "href": "http://127.0.0.1:5174/",
+        "path": "/",
+        "search": "",
+        "hash": "",
+        "title": "Plot",
+        "hist": 2,
+        "state": null
+      },
+      "tabs": [
+        "B1",
+        "B2"
+      ]
+    },
+    "probe": {
+      "defaultPrevented": false,
+      "returnValue": "true",
+      "cancelled": false
+    },
+    "afterBack": {
+      "href": {
+        "href": "about:blank",
+        "path": "blank",
+        "search": "",
+        "hash": "",
+        "title": "",
+        "hist": 2,
+        "state": null
+      },
+      "body": "",
+      "url": "about:blank"
+    },
+    "afterF5": {
+      "href": {
+        "href": "http://127.0.0.1:5174/",
+        "path": "/",
+        "search": "",
+        "hash": "",
+        "title": "Plot",
+        "hist": 2,
+        "state": null
+      },
+      "body": "Plot File P95ZIG307e plot B B1 B2 Saved Issue Floor plan 20% STENCIL Search Blocks CAMERAS IP C C DOORS CR CR · Doors D D · Doors DC DC · Doors MOTIONS MD MD BUTTONS PB PB ACP IP ACP ACP INTERCOMS IP IC IC SWITCHES IP Sw",
+      "tabs": [
+        "B1",
+        "B2"
+      ],
+      "dialogs": []
+    }
+  },
+  "failed": [],
+  "attest": {
+    "wipe": "SET\nDELETE 1\nDELETE 1\nDELETE 2\nDELETE 2\nDELETE 1\nDELETE 0\nDELETE 1\nDELETE 1\nDELETE 1\nDELETE 1\nDELETE 1\nUPDATE 1\nDELETE 0\nDELETE 1\nDELETE 2\nDELETE 1\nDELETE 1\nDELETE 1\nDELETE 2\nDELETE 1\nDELETE 1\nDELETE 2\nDELETE 2\nDELETE 1\nDELETE 1\nSET\n leftover_users | leftover_projects | leftover_walks | leftover_items | eddie  |       sample       | p19 \n----------------+-------------------+----------------+----------------+--------+--------------------+-----\n              0 |                 0 |              0 |              0 | editor | E2E Sample Project | \n(1 row)",
+    "leftoverUsers": "0",
+    "leftoverProjects": "0",
+    "eddie": "editor",
+    "sample": "E2E Sample Project",
+    "p19": "",
+    "jwt": "3600",
+    "plotJobs": [
+      "P12Pass12Job"
+    ],
+    "p12only": []
+  },
+  "elapsedMs": 171811
+}
