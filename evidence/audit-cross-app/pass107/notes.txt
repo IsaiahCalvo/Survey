@@ -1,0 +1,78 @@
+[2026-12-13T21:15:29.691Z] p107 start jwt=3600
+[2026-12-13T21:15:30.031Z]               0 |                 0 |             0 | editor | E2E Sample Project |  | (1 row)
+[2026-12-13T21:15:30.402Z] seed DO |  users | hubs | docs | issues | photos | walks | stops | viewer_role  | -------+------+------+--------+--------+-------+-------+------------- |      2 |    2 |  220 |    220 |     55 |    55 |    50 | viewer | (1 row)
+[2026-12-13T21:15:32.217Z] plot gen {"folder":"/home/ubuntu/Plot-jobs/P107ZIG307eJob","path":"/home/ubuntu/Plot-jobs/P107ZIG307eJob/P107ZIG307e job.plt","sheets":[{"id":"B1","name":"Sheet 1"},{"id":"B2","name":"Sheet 2"},{"id":"B3","name":"Sheet 10"},{"id":"B4","name":"Sheet 100"},{"id":"B5","name":"A-1.2"},{"id":"B6","name":"A-1.10"}],"devices":[{"name":"C-1-01","sequence":1,"sheetId":"B1"},{"name":"C-1-02","sequence":2,"sheetId":"B1"},{"name":"C-1-03","sequence":3,"sheetId":"B1"},{"name":"C-1-04","sequence":4,"sheetId":"B1"},{"name":"C-1-05","sequence":5,"sheetId":"B1"},{"name":"C-1-06","sequence":6,"sheetId":"B1"},{"name":"C-1-07","sequence":7,"sheetId":"B1"},{"name":"C-1-08","sequence":8,"sheetId":"B1"},{"name":"C-1-09","s
+[2026-12-13T21:15:32.376Z] grant A/B {"expires_in":3600,"token_type":"bearer"} {"expires_in":3600,"token_type":"bearer"}
+[2026-12-13T21:16:28.227Z] FAIL survey-docs locator.fill: Timeout 20000ms exceeded.
+Call log:
+  - waiting for getByPlaceholder(/Search/i).first()
+    - locator resolved to <input value="" placeholder="Search documents and labels..."/>
+    - fill("Doc 00")
+  - attempting fill action
+    2 × waiting for element to be visible, enabled and editable
+      - element is not visible
+    - retrying fill action
+    - waiting 20ms
+    2 × waiting for element to be visible, enabled and editable
+      - element is not visible
+    - retrying fill action
+      - waiting 100ms
+    40 × waiting for element to be visible, enabled and editable
+       - element is not visible
+     - retrying fill action
+       - waiting 500ms
+
+    at /tmp/p107.mjs:324:18
+    at async section (/tmp/p107.mjs:81:9)
+    at async main (/tmp/p107.mjs:283:3)
+[2026-12-13T21:17:29.575Z] FAIL survey-issues-photos locator.click: Timeout 20000ms exceeded.
+Call log:
+  - waiting for locator('[data-item-bulk] .item-check').first()
+
+    at /tmp/p107.mjs:418:66
+    at async file:///tmp/p107.mjs:417:5
+    at async section (/tmp/p107.mjs:81:9)
+    at async main (/tmp/p107.mjs:402:3)
+[2026-12-13T21:18:23.863Z] survey-viewer-phone=52745ms
+[2026-12-13T21:19:22.260Z] FAIL walkthu-home locator.click: Timeout 25000ms exceeded.
+Call log:
+  - waiting for getByRole('dialog').getByRole('button', { name: /^Delete$/i })
+
+    at /tmp/p107.mjs:543:62
+    at async section (/tmp/p107.mjs:81:9)
+    at async main (/tmp/p107.mjs:517:3)
+[2026-12-13T21:19:33.377Z] walkthu-viewer-nodes=9633ms
+[2026-12-13T21:20:04.515Z] plot-select=28926ms
+[2026-12-13T21:20:31.455Z] cross-app=25546ms
+[2026-12-13T21:20:33.760Z] attest {"wipe":"(1 row)","plotJobs":["P12Pass12Job"],"eddie":"editor","sample":"E2E Sample Project","p19":"","jwt":"3600"}
+[2026-12-13T21:21:46.399Z] p107b start jwt=3600
+[2026-12-13T21:21:46.743Z] (1 row)
+[2026-12-13T21:21:47.165Z] seed DO |  users | hubs | docs | issues | photos | walks | stops | viewer_role  | -------+------+------+--------+--------+-------+-------+------------- |      2 |    2 |  220 |    220 |     55 |    55 |    50 | viewer | (1 row)
+[2026-12-13T21:21:47.933Z] plot {"folder":"/home/ubuntu/Plot-jobs/P107ZIG307eJob","path":"/home/ubuntu/Plot-jobs/P107ZIG307eJob/P107ZIG307e job.plt","sheets":[{"id":"B1","name":"Sheet 1"},{"id":"B2","name":"Sheet 2"},{"id":"B3","nam
+[2026-12-13T21:22:41.217Z] FAIL docs-bulk TimeoutError: locator.click: Timeout 18000ms exceeded.
+Call log:
+  - waiting for getByRole('button', { name: /^Undo$/i }).first()
+    - locator resolved to <button type="button" class="undo-toast__action">Undo</button>
+  - attempting click action
+    2 × waiting for element to be visible, enabled and stable
+      - element is not stable
+    - retrying click action
+    - waiting 20ms
+    - waiting for element to be visible, enabled and stable
+    - element is not stable
+  - retrying click action
+    - waiting 100ms
+    - waiting for element to be visible, enabled and stable
+  - element was detached from the DOM, retrying
+
+[2026-12-13T21:23:19.027Z] FAIL items TimeoutError: locator.click: Timeout 18000ms exceeded.
+Call log:
+  - waiting for getByRole('button', { name: /^Issues$/ }).first()
+
+[2026-12-13T21:24:13.136Z] FAIL walk TimeoutError: locator.click: Timeout 20000ms exceeded.
+Call log:
+  - waiting for getByTestId('delete-selected-button')
+
+
+[2026-12-13T21:24:50.413Z] attest {"plotJobs":["P12Pass12Job"],"eddie":"editor","sample":"E2E Sample Project","p19":"","jwt":"3600","leftoverUsers":"0"}
+[2026-12-13T21:24:50.414Z] p107b done failedB=3

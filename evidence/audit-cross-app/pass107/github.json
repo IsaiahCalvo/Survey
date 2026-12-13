@@ -1,0 +1,62 @@
+{
+  "pass": 107,
+  "theme": "multi-select and bulk actions",
+  "filed": [
+    {
+      "repo": "IsaiahCalvo/Walkthu",
+      "number": 1076,
+      "title": "[Audit-CrossApp] Owner bulk Delete of two walks fails with could not be scheduled",
+      "html": "https://github.com/IsaiahCalvo/Walkthu/issues/1076"
+    },
+    {
+      "repo": "IsaiahCalvo/Walkthu",
+      "number": 1077,
+      "title": "[Audit-CrossApp] Viewer Select keeps Delete enabled on mixed own and shared walks, then the whole batch fails",
+      "html": "https://github.com/IsaiahCalvo/Walkthu/issues/1077"
+    },
+    {
+      "repo": "isaiahcalvo/survey",
+      "number": 2588,
+      "title": "[Audit-CrossApp] Bulk Delete of 50\u2013220 documents fires one archive_document call per file",
+      "html": "https://github.com/IsaiahCalvo/Survey/issues/2588"
+    }
+  ],
+  "comments": [],
+  "skipped": [
+    {
+      "id": "Survey #2222",
+      "why": "Plot/Walkthru still listing a Survey file after Archive \u2014 already open; this pass did not re-check linked lists after the 220-file archive."
+    },
+    {
+      "id": "Survey #2245",
+      "why": "Phone Documents Select icon \u2014 repeat-only, nothing new."
+    },
+    {
+      "id": "Walkthu #421",
+      "why": "Shift-click/box select nodes \u2014 closed; this pass as viewer still could not pick 50 Stop pins, but that is View only on a shared walk, not a reopen."
+    },
+    {
+      "id": "Walkthu #380",
+      "why": "Home still says the full walk count when search/filter shows fewer \u2014 not this theme."
+    },
+    {
+      "id": "Walkthu #1015",
+      "why": "Editor invite stays View only \u2014 different bug (claim table). Viewer bulk Delete is new as #1077."
+    }
+  ],
+  "jwt": "3600",
+  "shas": {
+    "survey": "ea0896ff0",
+    "plot": "2671aee1f",
+    "walkthu": "e3d5943"
+  },
+  "attest": {
+    "eddie": "editor",
+    "sample": "E2E Sample Project",
+    "p19": "",
+    "plotJobs": [
+      "P12Pass12Job"
+    ],
+    "leftoverUsers": 0
+  }
+}

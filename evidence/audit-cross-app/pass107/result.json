@@ -1,0 +1,1204 @@
+{
+  "seed": {
+    "sql": "(1 row)",
+    "plot": {
+      "deviceCount": 68,
+      "sheets": [
+        "Sheet 1",
+        "Sheet 2",
+        "Sheet 10",
+        "Sheet 100",
+        "A-1.2",
+        "A-1.10"
+      ]
+    },
+    "plotJobs": [
+      "P107ZIG307eJob"
+    ]
+  },
+  "survey": {
+    "docCountLoaded": 47,
+    "docCountDb": 220,
+    "ctrlTwo": {
+      "text": "",
+      "n": null
+    },
+    "shiftRange": {
+      "text": "9 documents selected",
+      "n": 9
+    },
+    "ctrlA": {
+      "text": "220 documents selected",
+      "n": 220
+    },
+    "selectAllMeans": {
+      "pane": 220,
+      "rows": 47,
+      "db": 220,
+      "pageVsAll": false
+    },
+    "countAfterScroll": {
+      "text": "220 documents selected",
+      "n": 220
+    },
+    "viewerDocs": "Documents 220 files PV Last edited New / Import Needs review In progress Reviewed Revise and resubmit Approved Mine Has marks No marks No discipline 220 Open items No open items Doc 001 P107ZIG307e job · Dec 13, 2026 · 101 B Doc 002 P107ZIG307e job · Dec 13, 2026 · 102 B Doc 003 P107ZIG307e job · Dec 13, 2026 · 103 B Doc 004 P107ZIG307e job · Dec 13, 2026 · 104 B Doc 005 P107ZIG307e job · Dec 13, ",
+    "viewerLongPress": "Documents 220 files All PV Needs review In progress Reviewed Revise and resubmit Approved Mine Has marks No marks No discipline 220 Open items No open items Doc 001 P107ZIG307e job · Dec 13, 2026 · 101 B Doc 002 P107ZIG307e job · Dec 13, 2026 · 102 B Doc 003 P107ZIG307e job · Dec 13, 2026 · 103 B Doc 004 P107ZIG307e job · Dec 13, 2026 · 104 B Doc 005 P107ZIG307e job · Dec 13, 2026 · 105 B Doc 006 ",
+    "viewerPhotoMix": "",
+    "viewerPhotoHasDelete": false
+  },
+  "walk": {
+    "homeCount": {
+      "label": "50+ documents",
+      "cards": 50
+    },
+    "selectTwo": "Delete (2)",
+    "confirm2": "",
+    "viewerMix": {
+      "cards": 6,
+      "deleteText": "Delete (6)",
+      "disabled": false
+    },
+    "nodes": "Home P107ZIG307e stops P P107ZIG307e stops View only. Ask the owner if you need to edit. 76% 1 / 1"
+  },
+  "plot": {
+    "landing": "Plot File P107ZIG307e job B B1 B2 B3 B4 B5 B6 Saved Issue Floor plan 25% STENCIL Search Blocks CAMERAS IP C C DOORS CR CR · Doors D D · Doors DC DC · Doors MOTIONS MD MD BUTTONS PB PB ACP IP ACP ACP INTERCOMS IP IC IC SWITCHES IP Switch SW WAPS IP WAP WAP FURNITURE Chair FN Table FN Sofa FN UNPLACED (0) Drop a floor-plan PDF or image here, or use Place ▸ Underlay. Place floor plan C-1-01 C-1-02 C-",
+    "ctrlA": "Plot File P107ZIG307e job B B1 B2 B3 B4 B5 B6 Saved Issue Floor plan 25% STENCIL Search Blocks CAMERAS IP C C DOORS CR CR · Doors D D · Doors DC DC · Doors MOTIONS MD MD BUTTONS PB PB ACP IP ACP ACP INTERCOMS IP IC IC SWITCHES IP Switch SW WAPS IP WAP WAP FURNITURE Chair FN Table FN Sofa FN UNPLACED (0) Drop a floor-plan PDF or image here, or use Place ▸ Underlay. Place floor plan C-1-01 C-1-02 C-1-03 C-1-04 C-1-05 C-1-06 C-1-07 C-1-08 C-1-09 C-1-10 C-1-11 C-1-12 C-1-13 C-1-14 C-1-15 C-1-16 C-1-",
+    "deletePrompt": "Plot File P107ZIG307e job B B1 B2 B3 B4 B5 B6 Saved Issue Floor plan 25% STENCIL Search Blocks CAMERAS IP C C DOORS CR CR · Doors D D · Doors DC DC · Doors MOTIONS MD MD BUTTONS PB PB ACP IP ACP ACP INTERCOMS IP IC IC SWITCHES IP Switch SW WAPS IP WAP WAP FURNITURE Chair FN Table FN Sofa FN UNPLACED (0) Drop a floor-plan PDF or image here, or use Place ▸ Underlay. Place floor plan C-1-01 C-1-02 C-1-03 C-1-04 C-1-05 C-1-06 C-1-07 C-1-08 C-1-09 C-1-10 C-1-11 C-1-12 C-1-13 C-1-14 C-1-15 C-1-16 C-1-",
+    "deleteAllSheet": {
+      "ms": 2499,
+      "writes": {
+        "count": 0,
+        "dupes": []
+      },
+      "body": "Plot File P107ZIG307e job B B1 B2 B3 B4 B5 B6 Saved Issue Floor plan 25% STENCIL Search Blocks CAMERAS IP C C DOORS CR CR · Doors D D · Doors DC DC · Doors MOTIONS MD MD BUTTONS PB PB ACP IP ACP ACP INTERCOMS IP IC IC SWITCHES IP Switch SW WAPS IP WAP WAP FURNITURE Chair FN Table FN Sofa FN UNPLACED"
+    },
+    "shiftMarquee": "Plot File P107ZIG307e job B B1 B2 B3 B4 B5 B6 Saved Issue Floor plan 25% STENCIL Search Blocks CAMERAS IP C C DOORS CR CR · Doors D D · Doors DC DC · Doors MOTIONS MD MD BUTTONS PB PB ACP IP ACP ACP INTERCOMS IP IC IC SWITCHES IP Switch SW WAPS IP WAP WAP FURNITURE Chair FN Table FN Sofa FN UNPLACED (0) Drop a floor-plan PDF or image here, or use Place ▸ Underlay. Place floor plan C-1-01 C-1-02 C-",
+    "sheetTabs": "Plot File P107ZIG307e job B B1 B2 B3 B4 B5 B6 Saved Issue Floor plan 25% STENCIL Search Blocks CAMERAS IP C C DOORS CR CR · Doors D D · Doors DC DC · Doors MOTIONS MD MD BUTTONS PB PB ACP IP ACP ACP INTERCOMS IP IC IC SWITCHES IP Switch SW WAPS IP WAP WAP FURNITURE Chair FN Table FN Sofa FN UNPLACED"
+  },
+  "jwt": {
+    "grantA": {
+      "expires_in": 3600,
+      "token_type": "bearer"
+    },
+    "grantB": {
+      "expires_in": 3600,
+      "token_type": "bearer"
+    },
+    "envStart": "3600",
+    "envEnd": "3600"
+  },
+  "attest": {
+    "plotJobs": [
+      "P12Pass12Job"
+    ],
+    "eddie": "editor",
+    "sample": "E2E Sample Project",
+    "p19": "",
+    "jwt": "3600",
+    "leftoverUsers": "0"
+  },
+  "failed": [
+    {
+      "name": "survey-docs",
+      "error": "TimeoutError: locator.fill: Timeout 20000ms exceeded.\nCall log:\n  - waiting for getByPlaceholder(/Search/i).first()\n    - locator resolved to <input value=\"\" placeholder=\"Search documents and labels...\"/>\n    - fill(\"Doc 00\")\n  - attempting fill action\n    2 × waiting for element to be visible, enabled and editable\n      - element is not visible\n    - retrying fill action\n    - waiting 20ms\n    2 × waiting for element to be visible, enabled and editable\n      - element is not visible\n    - retrying fill action\n      - waiting 100ms\n    40 × waiting for element to be visible, enabled and editable\n       - element is not visible\n     - retrying fill action\n       - waiting 500ms\n"
+    },
+    {
+      "name": "survey-issues-photos",
+      "error": "TimeoutError: locator.click: Timeout 20000ms exceeded.\nCall log:\n  - waiting for locator('[data-item-bulk] .item-check').first()\n"
+    },
+    {
+      "name": "walkthu-home",
+      "error": "TimeoutError: locator.click: Timeout 25000ms exceeded.\nCall log:\n  - waiting for getByRole('dialog').getByRole('button', { name: /^Delete$/i })\n"
+    }
+  ],
+  "findings": [],
+  "writes": {
+    "survey-docs": [
+      {
+        "t": 1797196534264,
+        "m": "POST",
+        "u": "http://127.0.0.1:54421/rest/v1/rpc/get_my_feature_flags"
+      },
+      {
+        "t": 1797196534895,
+        "m": "POST",
+        "u": "http://127.0.0.1:54421/rest/v1/rpc/sso_required_for_email"
+      },
+      {
+        "t": 1797196535102,
+        "m": "POST",
+        "u": "http://127.0.0.1:54421/rest/v1/rpc/get_my_feature_flags"
+      },
+      {
+        "t": 1797196535106,
+        "m": "POST",
+        "u": "http://127.0.0.1:54421/rest/v1/rpc/my_effective_tier"
+      },
+      {
+        "t": 1797196535107,
+        "m": "POST",
+        "u": "http://127.0.0.1:54421/rest/v1/rpc/my_sign_in_needs_sso"
+      },
+      {
+        "t": 1797196535134,
+        "m": "POST",
+        "u": "http://127.0.0.1:54421/rest/v1/rpc/get_actual_storage_usage"
+      },
+      {
+        "t": 1797196536129,
+        "m": "POST",
+        "u": "http://127.0.0.1:54421/rest/v1/rpc/my_shared_document_ids"
+      },
+      {
+        "t": 1797196536129,
+        "m": "POST",
+        "u": "http://127.0.0.1:54421/rest/v1/rpc/list_document_reviews"
+      },
+      {
+        "t": 1797196536129,
+        "m": "POST",
+        "u": "http://127.0.0.1:54421/rest/v1/rpc/list_sheet_register"
+      },
+      {
+        "t": 1797196536129,
+        "m": "POST",
+        "u": "http://127.0.0.1:54421/rest/v1/rpc/mark_comment_people"
+      },
+      {
+        "t": 1797196543998,
+        "m": "POST",
+        "u": "http://127.0.0.1:54421/rest/v1/rpc/mark_comment_people"
+      },
+      {
+        "t": 1797196565470,
+        "m": "POST",
+        "u": "http://127.0.0.1:54421/rest/v1/rpc/mark_comment_people"
+      }
+    ],
+    "survey-items": [
+      {
+        "t": 1797196590886,
+        "m": "POST",
+        "u": "http://127.0.0.1:54421/rest/v1/rpc/get_my_feature_flags"
+      },
+      {
+        "t": 1797196591647,
+        "m": "POST",
+        "u": "http://127.0.0.1:54421/rest/v1/rpc/sso_required_for_email"
+      },
+      {
+        "t": 1797196591806,
+        "m": "POST",
+        "u": "http://127.0.0.1:54421/rest/v1/rpc/get_my_feature_flags"
+      },
+      {
+        "t": 1797196591807,
+        "m": "POST",
+        "u": "http://127.0.0.1:54421/rest/v1/rpc/my_effective_tier"
+      },
+      {
+        "t": 1797196591807,
+        "m": "POST",
+        "u": "http://127.0.0.1:54421/rest/v1/rpc/my_sign_in_needs_sso"
+      },
+      {
+        "t": 1797196591821,
+        "m": "POST",
+        "u": "http://127.0.0.1:54421/rest/v1/rpc/get_actual_storage_usage"
+      },
+      {
+        "t": 1797196592733,
+        "m": "POST",
+        "u": "http://127.0.0.1:54421/rest/v1/rpc/my_shared_document_ids"
+      },
+      {
+        "t": 1797196592734,
+        "m": "POST",
+        "u": "http://127.0.0.1:54421/rest/v1/rpc/list_document_reviews"
+      },
+      {
+        "t": 1797196592737,
+        "m": "POST",
+        "u": "http://127.0.0.1:54421/rest/v1/rpc/list_sheet_register"
+      },
+      {
+        "t": 1797196592737,
+        "m": "POST",
+        "u": "http://127.0.0.1:54421/rest/v1/rpc/mark_comment_people"
+      },
+      {
+        "t": 1797196594299,
+        "m": "POST",
+        "u": "http://127.0.0.1:54421/rest/v1/rpc/plot_list_jobs"
+      },
+      {
+        "t": 1797196594301,
+        "m": "POST",
+        "u": "http://127.0.0.1:54421/rest/v1/rpc/suite_list_project_transfers"
+      },
+      {
+        "t": 1797196594303,
+        "m": "POST",
+        "u": "http://127.0.0.1:54421/rest/v1/rpc/project_people_names"
+      },
+      {
+        "t": 1797196594303,
+        "m": "POST",
+        "u": "http://127.0.0.1:54421/rest/v1/rpc/list_project_walkthroughs"
+      },
+      {
+        "t": 1797196594479,
+        "m": "POST",
+        "u": "http://127.0.0.1:54421/rest/v1/rpc/project_people_names"
+      },
+      {
+        "t": 1797196594520,
+        "m": "POST",
+        "u": "http://127.0.0.1:54421/rest/v1/rpc/get_project_walkthrough"
+      },
+      {
+        "t": 1797196594521,
+        "m": "POST",
+        "u": "http://127.0.0.1:54421/rest/v1/rpc/get_project_walkthrough"
+      },
+      {
+        "t": 1797196594527,
+        "m": "POST",
+        "u": "http://127.0.0.1:54421/rest/v1/rpc/get_project_walkthrough"
+      },
+      {
+        "t": 1797196594534,
+        "m": "POST",
+        "u": "http://127.0.0.1:54421/rest/v1/rpc/get_project_walkthrough"
+      },
+      {
+        "t": 1797196594534,
+        "m": "POST",
+        "u": "http://127.0.0.1:54421/rest/v1/rpc/get_project_walkthrough"
+      },
+      {
+        "t": 1797196594536,
+        "m": "POST",
+        "u": "http://127.0.0.1:54421/rest/v1/rpc/get_project_walkthrough"
+      },
+      {
+        "t": 1797196594540,
+        "m": "POST",
+        "u": "http://127.0.0.1:54421/rest/v1/rpc/get_project_walkthrough"
+      },
+      {
+        "t": 1797196594540,
+        "m": "POST",
+        "u": "http://127.0.0.1:54421/rest/v1/rpc/get_project_walkthrough"
+      },
+      {
+        "t": 1797196594540,
+        "m": "POST",
+        "u": "http://127.0.0.1:54421/rest/v1/rpc/get_project_walkthrough"
+      },
+      {
+        "t": 1797196594540,
+        "m": "POST",
+        "u": "http://127.0.0.1:54421/rest/v1/rpc/get_project_walkthrough"
+      },
+      {
+        "t": 1797196594549,
+        "m": "POST",
+        "u": "http://127.0.0.1:54421/rest/v1/rpc/get_project_walkthrough"
+      },
+      {
+        "t": 1797196594554,
+        "m": "POST",
+        "u": "http://127.0.0.1:54421/rest/v1/rpc/get_project_walkthrough"
+      },
+      {
+        "t": 1797196594554,
+        "m": "POST",
+        "u": "http://127.0.0.1:54421/rest/v1/rpc/get_project_walkthrough"
+      },
+      {
+        "t": 1797196594554,
+        "m": "POST",
+        "u": "http://127.0.0.1:54421/rest/v1/rpc/get_project_walkthrough"
+      },
+      {
+        "t": 1797196594554,
+        "m": "POST",
+        "u": "http://127.0.0.1:54421/rest/v1/rpc/get_project_walkthrough"
+      },
+      {
+        "t": 1797196594554,
+        "m": "POST",
+        "u": "http://127.0.0.1:54421/rest/v1/rpc/get_project_walkthrough"
+      },
+      {
+        "t": 1797196594554,
+        "m": "POST",
+        "u": "http://127.0.0.1:54421/rest/v1/rpc/get_project_walkthrough"
+      },
+      {
+        "t": 1797196594554,
+        "m": "POST",
+        "u": "http://127.0.0.1:54421/rest/v1/rpc/get_project_walkthrough"
+      },
+      {
+        "t": 1797196594554,
+        "m": "POST",
+        "u": "http://127.0.0.1:54421/rest/v1/rpc/get_project_walkthrough"
+      },
+      {
+        "t": 1797196594554,
+        "m": "POST",
+        "u": "http://127.0.0.1:54421/rest/v1/rpc/get_project_walkthrough"
+      },
+      {
+        "t": 1797196594554,
+        "m": "POST",
+        "u": "http://127.0.0.1:54421/rest/v1/rpc/get_project_walkthrough"
+      },
+      {
+        "t": 1797196594554,
+        "m": "POST",
+        "u": "http://127.0.0.1:54421/rest/v1/rpc/get_project_walkthrough"
+      },
+      {
+        "t": 1797196594554,
+        "m": "POST",
+        "u": "http://127.0.0.1:54421/rest/v1/rpc/get_project_walkthrough"
+      },
+      {
+        "t": 1797196594554,
+        "m": "POST",
+        "u": "http://127.0.0.1:54421/rest/v1/rpc/get_project_walkthrough"
+      },
+      {
+        "t": 1797196594554,
+        "m": "POST",
+        "u": "http://127.0.0.1:54421/rest/v1/rpc/get_project_walkthrough"
+      },
+      {
+        "t": 1797196594554,
+        "m": "POST",
+        "u": "http://127.0.0.1:54421/rest/v1/rpc/get_project_walkthrough"
+      },
+      {
+        "t": 1797196594554,
+        "m": "POST",
+        "u": "http://127.0.0.1:54421/rest/v1/rpc/get_project_walkthrough"
+      },
+      {
+        "t": 1797196594554,
+        "m": "POST",
+        "u": "http://127.0.0.1:54421/rest/v1/rpc/get_project_walkthrough"
+      },
+      {
+        "t": 1797196594554,
+        "m": "POST",
+        "u": "http://127.0.0.1:54421/rest/v1/rpc/get_project_walkthrough"
+      },
+      {
+        "t": 1797196594569,
+        "m": "POST",
+        "u": "http://127.0.0.1:54421/rest/v1/rpc/get_project_walkthrough"
+      },
+      {
+        "t": 1797196594569,
+        "m": "POST",
+        "u": "http://127.0.0.1:54421/rest/v1/rpc/get_project_walkthrough"
+      },
+      {
+        "t": 1797196594569,
+        "m": "POST",
+        "u": "http://127.0.0.1:54421/rest/v1/rpc/get_project_walkthrough"
+      },
+      {
+        "t": 1797196594569,
+        "m": "POST",
+        "u": "http://127.0.0.1:54421/rest/v1/rpc/get_project_walkthrough"
+      },
+      {
+        "t": 1797196594569,
+        "m": "POST",
+        "u": "http://127.0.0.1:54421/rest/v1/rpc/get_project_walkthrough"
+      },
+      {
+        "t": 1797196594569,
+        "m": "POST",
+        "u": "http://127.0.0.1:54421/rest/v1/rpc/get_project_walkthrough"
+      },
+      {
+        "t": 1797196594569,
+        "m": "POST",
+        "u": "http://127.0.0.1:54421/rest/v1/rpc/get_project_walkthrough"
+      },
+      {
+        "t": 1797196594569,
+        "m": "POST",
+        "u": "http://127.0.0.1:54421/rest/v1/rpc/get_project_walkthrough"
+      },
+      {
+        "t": 1797196594569,
+        "m": "POST",
+        "u": "http://127.0.0.1:54421/rest/v1/rpc/get_project_walkthrough"
+      },
+      {
+        "t": 1797196594569,
+        "m": "POST",
+        "u": "http://127.0.0.1:54421/rest/v1/rpc/get_project_walkthrough"
+      },
+      {
+        "t": 1797196594569,
+        "m": "POST",
+        "u": "http://127.0.0.1:54421/rest/v1/rpc/get_project_walkthrough"
+      },
+      {
+        "t": 1797196594569,
+        "m": "POST",
+        "u": "http://127.0.0.1:54421/rest/v1/rpc/get_project_walkthrough"
+      },
+      {
+        "t": 1797196594569,
+        "m": "POST",
+        "u": "http://127.0.0.1:54421/rest/v1/rpc/get_project_walkthrough"
+      },
+      {
+        "t": 1797196594570,
+        "m": "POST",
+        "u": "http://127.0.0.1:54421/rest/v1/rpc/get_project_walkthrough"
+      },
+      {
+        "t": 1797196594570,
+        "m": "POST",
+        "u": "http://127.0.0.1:54421/rest/v1/rpc/get_project_walkthrough"
+      },
+      {
+        "t": 1797196594570,
+        "m": "POST",
+        "u": "http://127.0.0.1:54421/rest/v1/rpc/get_project_walkthrough"
+      },
+      {
+        "t": 1797196594570,
+        "m": "POST",
+        "u": "http://127.0.0.1:54421/rest/v1/rpc/get_project_walkthrough"
+      },
+      {
+        "t": 1797196594570,
+        "m": "POST",
+        "u": "http://127.0.0.1:54421/rest/v1/rpc/get_project_walkthrough"
+      },
+      {
+        "t": 1797196594575,
+        "m": "POST",
+        "u": "http://127.0.0.1:54421/rest/v1/rpc/get_project_walkthrough"
+      },
+      {
+        "t": 1797196594575,
+        "m": "POST",
+        "u": "http://127.0.0.1:54421/rest/v1/rpc/get_project_walkthrough"
+      },
+      {
+        "t": 1797196594575,
+        "m": "POST",
+        "u": "http://127.0.0.1:54421/rest/v1/rpc/get_project_walkthrough"
+      },
+      {
+        "t": 1797196594575,
+        "m": "POST",
+        "u": "http://127.0.0.1:54421/rest/v1/rpc/get_project_walkthrough"
+      },
+      {
+        "t": 1797196594575,
+        "m": "POST",
+        "u": "http://127.0.0.1:54421/rest/v1/rpc/get_project_walkthrough"
+      },
+      {
+        "t": 1797196594575,
+        "m": "POST",
+        "u": "http://127.0.0.1:54421/rest/v1/rpc/get_project_walkthrough"
+      },
+      {
+        "t": 1797196594575,
+        "m": "POST",
+        "u": "http://127.0.0.1:54421/rest/v1/rpc/get_project_walkthrough"
+      },
+      {
+        "t": 1797196594575,
+        "m": "POST",
+        "u": "http://127.0.0.1:54421/rest/v1/rpc/get_project_walkthrough"
+      }
+    ],
+    "walk": [
+      {
+        "t": 1797196706398,
+        "m": "POST",
+        "u": "http://127.0.0.1:3000/api/_actions/app%2Fauth%2Factions/signInAction"
+      },
+      {
+        "t": 1797196709184,
+        "m": "POST",
+        "u": "http://127.0.0.1:3000/api/billing/suite-sync"
+      }
+    ],
+    "plot": [
+      {
+        "t": 1797196777087,
+        "m": "POST",
+        "u": "http://127.0.0.1:5174/api/plots/open"
+      }
+    ]
+  },
+  "cross": {
+    "surveyFiles": "Home Survey Documents Projects Templates Library Archive PO P107 Owner Synced · Pro Projects 2 projects Ctrl K New project P107ZIG307e job P P 2 P107ZIG307e bin P 1 New / Import Send to Plot Send to Walkthru Manage team Open all Files Issues Tasks Activity Photos Files 220 Name Last edited by Edited Doc 001 PO P107 Today Doc 002 PO P107 Today Doc 003 PO P107 Today Doc 004 PO P107 Today Doc 005 PO ",
+    "surveyWalks": "Home Survey Documents Projects Templates Library Archive PO P107 Owner Synced · Pro Projects 2 projects Ctrl K New project P107ZIG307e job P P 2 P107ZIG307e bin P 1 New / Import Send to Plot Send to Walkthru Manage team Open all Files Issues Tasks Activity Photos Files 220 Name Last edited by Edited Doc 001 PO P107 Today Doc 002 PO P107 Today Doc 003 PO P107 Today Doc 004 PO P107 Today Doc 005 PO ",
+    "plotAfter": "Plot File P107ZIG307e job B B1 B2 B3 B4 B5 B6 Saved Issue Floor plan 25% STENCIL Search Blocks CAMERAS IP C C DOORS CR CR · Doors D D · Doors DC DC · Doors MOTIONS MD MD BUTTONS PB PB ACP IP ACP ACP INTERCOMS IP IC IC SWITCHES IP Switch SW WAPS IP WAP WAP FURNITURE Chair FN Table FN Sofa FN UNPLACED (0) Drop a floor-plan PDF or image here, or use Place ▸ Underlay. Place floor plan C-1-01 C-1-02 C-"
+  },
+  "b": {
+    "jwt": "3600",
+    "docs": 220,
+    "docsWrites": [
+      {
+        "t": 1797196909798,
+        "m": "POST",
+        "u": "http://127.0.0.1:54421/rest/v1/rpc/get_my_feature_flags"
+      },
+      {
+        "t": 1797196910030,
+        "m": "POST",
+        "u": "http://127.0.0.1:54421/auth/v1/token"
+      },
+      {
+        "t": 1797196910355,
+        "m": "POST",
+        "u": "http://127.0.0.1:54421/rest/v1/rpc/sso_required_for_email"
+      },
+      {
+        "t": 1797196910374,
+        "m": "POST",
+        "u": "http://127.0.0.1:54421/auth/v1/token"
+      },
+      {
+        "t": 1797196910549,
+        "m": "POST",
+        "u": "http://127.0.0.1:54421/rest/v1/rpc/get_my_feature_flags"
+      },
+      {
+        "t": 1797196910550,
+        "m": "POST",
+        "u": "http://127.0.0.1:54421/rest/v1/rpc/my_effective_tier"
+      },
+      {
+        "t": 1797196910550,
+        "m": "POST",
+        "u": "http://127.0.0.1:54421/rest/v1/rpc/my_sign_in_needs_sso"
+      },
+      {
+        "t": 1797196910555,
+        "m": "POST",
+        "u": "http://127.0.0.1:54421/rest/v1/rpc/get_actual_storage_usage"
+      },
+      {
+        "t": 1797196911732,
+        "m": "POST",
+        "u": "http://127.0.0.1:54421/rest/v1/rpc/my_shared_document_ids"
+      },
+      {
+        "t": 1797196911734,
+        "m": "POST",
+        "u": "http://127.0.0.1:54421/rest/v1/rpc/list_document_reviews"
+      },
+      {
+        "t": 1797196911734,
+        "m": "POST",
+        "u": "http://127.0.0.1:54421/rest/v1/rpc/list_sheet_register"
+      },
+      {
+        "t": 1797196911741,
+        "m": "POST",
+        "u": "http://127.0.0.1:54421/rest/v1/rpc/mark_comment_people"
+      },
+      {
+        "t": 1797196915224,
+        "m": "POST",
+        "u": "http://127.0.0.1:54421/rest/v1/rpc/mark_comment_people"
+      },
+      {
+        "t": 1797196934882,
+        "m": "POST",
+        "u": "http://127.0.0.1:54421/rest/v1/rpc/mark_comment_people"
+      },
+      {
+        "t": 1797196935732,
+        "m": "POST",
+        "u": "http://127.0.0.1:54421/rest/v1/rpc/mark_comment_people"
+      },
+      {
+        "t": 1797196937277,
+        "m": "POST",
+        "u": "http://127.0.0.1:54421/rest/v1/rpc/archive_document"
+      },
+      {
+        "t": 1797196937281,
+        "m": "POST",
+        "u": "http://127.0.0.1:54421/rest/v1/rpc/list_document_reviews"
+      },
+      {
+        "t": 1797196937281,
+        "m": "POST",
+        "u": "http://127.0.0.1:54421/rest/v1/rpc/list_sheet_register"
+      },
+      {
+        "t": 1797196937281,
+        "m": "POST",
+        "u": "http://127.0.0.1:54421/rest/v1/rpc/mark_comment_people"
+      },
+      {
+        "t": 1797196937589,
+        "m": "POST",
+        "u": "http://127.0.0.1:54421/rest/v1/rpc/archive_document"
+      },
+      {
+        "t": 1797196938513,
+        "m": "POST",
+        "u": "http://127.0.0.1:54421/rest/v1/rpc/my_shared_document_ids"
+      }
+    ],
+    "ctrlTwo": {
+      "text": "",
+      "n": null
+    },
+    "toggleTwo": {
+      "text": "2 documents selected",
+      "n": 2
+    },
+    "archive2": {
+      "ms": 2696,
+      "toast": "Home Survey Documents All files 218 Shared by me 0 Shared with me 0 Labels No labels yet Projects Templates Library Archive PO P107 Owner Synced · Pro Documents 218 files Ctrl K Export list New / Import Needs review In progress Reviewed Revise and resubmit Approved Mine Has marks No marks No discipline 218 Open items No open items File Sheet Status",
+      "remaining": 218,
+      "writes": {
+        "count": 6,
+        "mutating": [
+          {
+            "t": 1797196937277,
+            "m": "POST",
+            "u": "http://127.0.0.1:54421/rest/v1/rpc/archive_document"
+          },
+          {
+            "t": 1797196937589,
+            "m": "POST",
+            "u": "http://127.0.0.1:54421/rest/v1/rpc/archive_document"
+          }
+        ],
+        "dupes": []
+      }
+    },
+    "hadUndo2": true,
+    "itemsWrites": [
+      {
+        "t": 1797196964397,
+        "m": "POST",
+        "u": "http://127.0.0.1:54421/rest/v1/rpc/get_my_feature_flags"
+      },
+      {
+        "t": 1797196964647,
+        "m": "POST",
+        "u": "http://127.0.0.1:54421/auth/v1/token"
+      },
+      {
+        "t": 1797196965313,
+        "m": "POST",
+        "u": "http://127.0.0.1:54421/rest/v1/rpc/sso_required_for_email"
+      },
+      {
+        "t": 1797196965333,
+        "m": "POST",
+        "u": "http://127.0.0.1:54421/auth/v1/token"
+      },
+      {
+        "t": 1797196965501,
+        "m": "POST",
+        "u": "http://127.0.0.1:54421/rest/v1/rpc/get_my_feature_flags"
+      },
+      {
+        "t": 1797196965501,
+        "m": "POST",
+        "u": "http://127.0.0.1:54421/rest/v1/rpc/my_effective_tier"
+      },
+      {
+        "t": 1797196965507,
+        "m": "POST",
+        "u": "http://127.0.0.1:54421/rest/v1/rpc/my_sign_in_needs_sso"
+      },
+      {
+        "t": 1797196965507,
+        "m": "POST",
+        "u": "http://127.0.0.1:54421/rest/v1/rpc/get_actual_storage_usage"
+      },
+      {
+        "t": 1797196966858,
+        "m": "POST",
+        "u": "http://127.0.0.1:54421/rest/v1/rpc/my_shared_document_ids"
+      },
+      {
+        "t": 1797196966858,
+        "m": "POST",
+        "u": "http://127.0.0.1:54421/rest/v1/rpc/list_document_reviews"
+      },
+      {
+        "t": 1797196966859,
+        "m": "POST",
+        "u": "http://127.0.0.1:54421/rest/v1/rpc/list_sheet_register"
+      },
+      {
+        "t": 1797196966861,
+        "m": "POST",
+        "u": "http://127.0.0.1:54421/rest/v1/rpc/mark_comment_people"
+      },
+      {
+        "t": 1797196967981,
+        "m": "POST",
+        "u": "http://127.0.0.1:54421/rest/v1/rpc/plot_list_jobs"
+      },
+      {
+        "t": 1797196967981,
+        "m": "POST",
+        "u": "http://127.0.0.1:54421/rest/v1/rpc/suite_list_project_transfers"
+      },
+      {
+        "t": 1797196967981,
+        "m": "POST",
+        "u": "http://127.0.0.1:54421/rest/v1/rpc/project_people_names"
+      },
+      {
+        "t": 1797196967981,
+        "m": "POST",
+        "u": "http://127.0.0.1:54421/rest/v1/rpc/list_project_walkthroughs"
+      },
+      {
+        "t": 1797196968238,
+        "m": "POST",
+        "u": "http://127.0.0.1:54421/rest/v1/rpc/project_people_names"
+      },
+      {
+        "t": 1797196968238,
+        "m": "POST",
+        "u": "http://127.0.0.1:54421/rest/v1/rpc/get_project_walkthrough"
+      },
+      {
+        "t": 1797196968252,
+        "m": "POST",
+        "u": "http://127.0.0.1:54421/rest/v1/rpc/get_project_walkthrough"
+      },
+      {
+        "t": 1797196968252,
+        "m": "POST",
+        "u": "http://127.0.0.1:54421/rest/v1/rpc/get_project_walkthrough"
+      },
+      {
+        "t": 1797196968252,
+        "m": "POST",
+        "u": "http://127.0.0.1:54421/rest/v1/rpc/get_project_walkthrough"
+      },
+      {
+        "t": 1797196968253,
+        "m": "POST",
+        "u": "http://127.0.0.1:54421/rest/v1/rpc/get_project_walkthrough"
+      },
+      {
+        "t": 1797196968255,
+        "m": "POST",
+        "u": "http://127.0.0.1:54421/rest/v1/rpc/get_project_walkthrough"
+      },
+      {
+        "t": 1797196968265,
+        "m": "POST",
+        "u": "http://127.0.0.1:54421/rest/v1/rpc/get_project_walkthrough"
+      },
+      {
+        "t": 1797196968265,
+        "m": "POST",
+        "u": "http://127.0.0.1:54421/rest/v1/rpc/get_project_walkthrough"
+      },
+      {
+        "t": 1797196968265,
+        "m": "POST",
+        "u": "http://127.0.0.1:54421/rest/v1/rpc/get_project_walkthrough"
+      },
+      {
+        "t": 1797196968265,
+        "m": "POST",
+        "u": "http://127.0.0.1:54421/rest/v1/rpc/get_project_walkthrough"
+      },
+      {
+        "t": 1797196968271,
+        "m": "POST",
+        "u": "http://127.0.0.1:54421/rest/v1/rpc/get_project_walkthrough"
+      },
+      {
+        "t": 1797196968271,
+        "m": "POST",
+        "u": "http://127.0.0.1:54421/rest/v1/rpc/get_project_walkthrough"
+      },
+      {
+        "t": 1797196968271,
+        "m": "POST",
+        "u": "http://127.0.0.1:54421/rest/v1/rpc/get_project_walkthrough"
+      },
+      {
+        "t": 1797196968271,
+        "m": "POST",
+        "u": "http://127.0.0.1:54421/rest/v1/rpc/get_project_walkthrough"
+      },
+      {
+        "t": 1797196968271,
+        "m": "POST",
+        "u": "http://127.0.0.1:54421/rest/v1/rpc/get_project_walkthrough"
+      },
+      {
+        "t": 1797196968271,
+        "m": "POST",
+        "u": "http://127.0.0.1:54421/rest/v1/rpc/get_project_walkthrough"
+      },
+      {
+        "t": 1797196968271,
+        "m": "POST",
+        "u": "http://127.0.0.1:54421/rest/v1/rpc/get_project_walkthrough"
+      },
+      {
+        "t": 1797196968271,
+        "m": "POST",
+        "u": "http://127.0.0.1:54421/rest/v1/rpc/get_project_walkthrough"
+      },
+      {
+        "t": 1797196968287,
+        "m": "POST",
+        "u": "http://127.0.0.1:54421/rest/v1/rpc/get_project_walkthrough"
+      },
+      {
+        "t": 1797196968287,
+        "m": "POST",
+        "u": "http://127.0.0.1:54421/rest/v1/rpc/get_project_walkthrough"
+      },
+      {
+        "t": 1797196968287,
+        "m": "POST",
+        "u": "http://127.0.0.1:54421/rest/v1/rpc/get_project_walkthrough"
+      },
+      {
+        "t": 1797196968287,
+        "m": "POST",
+        "u": "http://127.0.0.1:54421/rest/v1/rpc/get_project_walkthrough"
+      },
+      {
+        "t": 1797196968287,
+        "m": "POST",
+        "u": "http://127.0.0.1:54421/rest/v1/rpc/get_project_walkthrough"
+      },
+      {
+        "t": 1797196968287,
+        "m": "POST",
+        "u": "http://127.0.0.1:54421/rest/v1/rpc/get_project_walkthrough"
+      },
+      {
+        "t": 1797196968287,
+        "m": "POST",
+        "u": "http://127.0.0.1:54421/rest/v1/rpc/get_project_walkthrough"
+      },
+      {
+        "t": 1797196968287,
+        "m": "POST",
+        "u": "http://127.0.0.1:54421/rest/v1/rpc/get_project_walkthrough"
+      },
+      {
+        "t": 1797196968287,
+        "m": "POST",
+        "u": "http://127.0.0.1:54421/rest/v1/rpc/get_project_walkthrough"
+      },
+      {
+        "t": 1797196968287,
+        "m": "POST",
+        "u": "http://127.0.0.1:54421/rest/v1/rpc/get_project_walkthrough"
+      },
+      {
+        "t": 1797196968287,
+        "m": "POST",
+        "u": "http://127.0.0.1:54421/rest/v1/rpc/get_project_walkthrough"
+      },
+      {
+        "t": 1797196968307,
+        "m": "POST",
+        "u": "http://127.0.0.1:54421/rest/v1/rpc/get_project_walkthrough"
+      },
+      {
+        "t": 1797196968307,
+        "m": "POST",
+        "u": "http://127.0.0.1:54421/rest/v1/rpc/get_project_walkthrough"
+      },
+      {
+        "t": 1797196968307,
+        "m": "POST",
+        "u": "http://127.0.0.1:54421/rest/v1/rpc/get_project_walkthrough"
+      },
+      {
+        "t": 1797196968307,
+        "m": "POST",
+        "u": "http://127.0.0.1:54421/rest/v1/rpc/get_project_walkthrough"
+      },
+      {
+        "t": 1797196968315,
+        "m": "POST",
+        "u": "http://127.0.0.1:54421/rest/v1/rpc/get_project_walkthrough"
+      },
+      {
+        "t": 1797196968315,
+        "m": "POST",
+        "u": "http://127.0.0.1:54421/rest/v1/rpc/get_project_walkthrough"
+      },
+      {
+        "t": 1797196968315,
+        "m": "POST",
+        "u": "http://127.0.0.1:54421/rest/v1/rpc/get_project_walkthrough"
+      },
+      {
+        "t": 1797196968315,
+        "m": "POST",
+        "u": "http://127.0.0.1:54421/rest/v1/rpc/get_project_walkthrough"
+      },
+      {
+        "t": 1797196968315,
+        "m": "POST",
+        "u": "http://127.0.0.1:54421/rest/v1/rpc/get_project_walkthrough"
+      },
+      {
+        "t": 1797196968315,
+        "m": "POST",
+        "u": "http://127.0.0.1:54421/rest/v1/rpc/get_project_walkthrough"
+      },
+      {
+        "t": 1797196968315,
+        "m": "POST",
+        "u": "http://127.0.0.1:54421/rest/v1/rpc/get_project_walkthrough"
+      },
+      {
+        "t": 1797196968315,
+        "m": "POST",
+        "u": "http://127.0.0.1:54421/rest/v1/rpc/get_project_walkthrough"
+      },
+      {
+        "t": 1797196968315,
+        "m": "POST",
+        "u": "http://127.0.0.1:54421/rest/v1/rpc/get_project_walkthrough"
+      },
+      {
+        "t": 1797196968315,
+        "m": "POST",
+        "u": "http://127.0.0.1:54421/rest/v1/rpc/get_project_walkthrough"
+      },
+      {
+        "t": 1797196968315,
+        "m": "POST",
+        "u": "http://127.0.0.1:54421/rest/v1/rpc/get_project_walkthrough"
+      },
+      {
+        "t": 1797196968315,
+        "m": "POST",
+        "u": "http://127.0.0.1:54421/rest/v1/rpc/get_project_walkthrough"
+      },
+      {
+        "t": 1797196968315,
+        "m": "POST",
+        "u": "http://127.0.0.1:54421/rest/v1/rpc/get_project_walkthrough"
+      },
+      {
+        "t": 1797196968324,
+        "m": "POST",
+        "u": "http://127.0.0.1:54421/rest/v1/rpc/get_project_walkthrough"
+      },
+      {
+        "t": 1797196968324,
+        "m": "POST",
+        "u": "http://127.0.0.1:54421/rest/v1/rpc/get_project_walkthrough"
+      },
+      {
+        "t": 1797196968324,
+        "m": "POST",
+        "u": "http://127.0.0.1:54421/rest/v1/rpc/get_project_walkthrough"
+      },
+      {
+        "t": 1797196968324,
+        "m": "POST",
+        "u": "http://127.0.0.1:54421/rest/v1/rpc/get_project_walkthrough"
+      },
+      {
+        "t": 1797196968324,
+        "m": "POST",
+        "u": "http://127.0.0.1:54421/rest/v1/rpc/get_project_walkthrough"
+      },
+      {
+        "t": 1797196968324,
+        "m": "POST",
+        "u": "http://127.0.0.1:54421/rest/v1/rpc/get_project_walkthrough"
+      },
+      {
+        "t": 1797196968324,
+        "m": "POST",
+        "u": "http://127.0.0.1:54421/rest/v1/rpc/get_project_walkthrough"
+      },
+      {
+        "t": 1797196968324,
+        "m": "POST",
+        "u": "http://127.0.0.1:54421/rest/v1/rpc/get_project_walkthrough"
+      },
+      {
+        "t": 1797196968324,
+        "m": "POST",
+        "u": "http://127.0.0.1:54421/rest/v1/rpc/get_project_walkthrough"
+      }
+    ],
+    "walkWrites": [
+      {
+        "t": 1797197001102,
+        "m": "POST",
+        "u": "http://127.0.0.1:3000/api/_actions/app%2Fauth%2Factions/signInAction"
+      },
+      {
+        "t": 1797197003602,
+        "m": "POST",
+        "u": "http://127.0.0.1:3000/api/billing/suite-sync"
+      },
+      {
+        "t": 1797197006278,
+        "m": "POST",
+        "u": "http://127.0.0.1:3000/api/_actions/app%2Factions%2Fwalkthrough-management-actions/deleteWalkthroughsAction"
+      }
+    ],
+    "walkDel2": {
+      "ms": 2639,
+      "leftoverOwner": 52,
+      "writes": {
+        "count": 1,
+        "mutating": [
+          {
+            "t": 1797197006278,
+            "m": "POST",
+            "u": "http://127.0.0.1:3000/api/_actions/app%2Factions%2Fwalkthrough-management-actions/deleteWalkthroughsAction"
+          }
+        ],
+        "dupes": []
+      },
+      "body": "Home Walkthru Documents 50 Projects Templates 0 Archive PO P107 Owner Synced · Pro Documents 50+ documents Search documents Share Delete (2) Cancel New / Import Couldn’t delete: Walkthrough deletion could not be scheduled. File Project Last edited ↓ Size P107ZIG307e stops P107ZIG"
+    },
+    "walkSelPage": "",
+    "walkCards": 50,
+    "walkCountLabel": "50+ documents",
+    "walkBWrites": [
+      {
+        "t": 1797197055058,
+        "m": "POST",
+        "u": "http://127.0.0.1:3000/api/_actions/app%2Fauth%2Factions/signInAction"
+      },
+      {
+        "t": 1797197057448,
+        "m": "POST",
+        "u": "http://127.0.0.1:3000/api/billing/suite-sync"
+      },
+      {
+        "t": 1797197059965,
+        "m": "POST",
+        "u": "http://127.0.0.1:3000/api/_actions/app%2Factions%2Fwalkthrough-management-actions/deleteWalkthroughsAction"
+      }
+    ],
+    "viewerMix": {
+      "cards": 6,
+      "deleteText": "Delete (6)",
+      "disabled": false,
+      "names": [
+        "P107ZIG307e stops",
+        "Walk 002",
+        "Walk 003",
+        "Walk 053",
+        "Walk 054",
+        "Walk 055"
+      ]
+    },
+    "viewerConfirm": "Home Walkthru Documents 6 Projects Templates 0 Archive PV P107 Viewer Synced · Pro Documents 6 documents Search documents Share Delete (6) Cancel New / Import File Project Last edited ↓ Size P107ZIG307e stops P107ZIG307e job 9:01 PM Dec 13, 2026 Walk 002 P107ZIG307e job 9:01 PM Dec 13, 2026 Walk 003",
+    "viewerDeleteResult": {
+      "beforeOwner": 52,
+      "beforeViewer": 3,
+      "afterOwner": 52,
+      "afterViewer": 3,
+      "body": "Home Walkthru Documents 6 Projects Templates 0 Archive PV P107 Viewer Synced · Pro Documents 6 documents Search documents Share Delete (6) Cancel New / Import Couldn’t delete: Only the walkthrough’s owner or a company admin can delete it. File Project Last edited ↓ Size P107ZIG307e stops P107ZIG307e job 9:01 PM Dec 13, 2026 Walk 002 P107ZIG307e job 9:01 PM Dec 13, 2026 Walk 003 P107ZIG307e job 9:0",
+      "writes": {
+        "count": 1,
+        "mutating": [
+          {
+            "t": 1797197059965,
+            "m": "POST",
+            "u": "http://127.0.0.1:3000/api/_actions/app%2Factions%2Fwalkthrough-management-actions/deleteWalkthroughsAction"
+          }
+        ],
+        "dupes": []
+      }
+    },
+    "plotSignIn": false,
+    "plotCtrlA": "Plot File P107ZIG307e job B B1 B2 B3 B4 B5 B6 Saved Issue Floor plan 25% STENCIL Search Blocks CAMERAS IP C C DOORS CR CR · Doors D D · Doors DC DC · Doors MOTIONS MD MD BUTTONS PB PB ACP IP ACP ACP INTERCOMS IP IC IC SWITCHES IP Switch SW WAPS IP WA",
+    "plotPrompt": "Plot File P107ZIG307e job B B1 B2 B3 B4 B5 B6 Saved Issue Floor plan 25% STENCIL Search Blocks CAMERAS IP C C DOORS CR CR · Doors D D · Doors DC DC · Doors MOTIONS MD MD BUTTONS PB PB ACP IP ACP ACP INTERCOMS IP IC IC SWITCHES IP Switch SW WAPS IP WAP WAP FURNITURE Chair FN Table FN Sofa FN UNPLACED (0) Drop a floor-plan PDF or image here, or use P",
+    "plotAfterDelete": "Plot File P107ZIG307e job B B1 B2 B3 B4 B5 B6 Saved Issue Floor plan 25% STENCIL Search Blocks CAMERAS IP C C DOORS CR CR · Doors D D · Doors DC DC · Doors MOTIONS MD MD BUTTONS PB PB ACP IP ACP ACP INTERCOMS IP IC IC SWITCHES IP Switch SW WAPS IP WA",
+    "plotB2": "Plot File P107ZIG307e job B B1 B2 B3 B4 B5 B6 Saved Issue Floor plan 25% STENCIL Search Blocks CAMERAS IP C C DOORS CR CR · Doors D D · Doors DC DC · Doors MOTIONS MD MD BUTTONS PB PB ACP IP ACP ACP INTERCOMS IP IC IC SWITCHES IP Switch SW WAPS IP WA",
+    "wipe": "(1 row)"
+  },
+  "failedB": [
+    {
+      "name": "docs-bulk",
+      "error": "TimeoutError: locator.click: Timeout 18000ms exceeded.\nCall log:\n  - waiting for getByRole('button', { name: /^Undo$/i }).first()\n    - locator resolved to <button type=\"button\" class=\"undo-toast__action\">Undo</button>\n  - attempting click action\n    2 × waiting for element to be visible, enabled and stable\n      - element is not stable\n    - retrying click action\n    - waiting 20ms\n    - waiting for element to be visible, enabled and stable\n    - element is not stable\n  - retrying click action\n    - waiting 100ms\n    - waiting for element to be visible, enabled and stable\n  - element was detached from the DOM, retrying\n"
+    },
+    {
+      "name": "items",
+      "error": "TimeoutError: locator.click: Timeout 18000ms exceeded.\nCall log:\n  - waiting for getByRole('button', { name: /^Issues$/ }).first()\n"
+    },
+    {
+      "name": "walk",
+      "error": "TimeoutError: locator.click: Timeout 20000ms exceeded.\nCall log:\n  - waiting for getByTestId('delete-selected-button')\n"
+    }
+  ],
+  "c": {
+    "docs": 220,
+    "issues": 220,
+    "photos": 55,
+    "shift50": "50 documents selected",
+    "archive50": {
+      "ms": 25592,
+      "remaining": 170,
+      "archived": 50,
+      "rpcs": 50,
+      "toast": ""
+    },
+    "beforeRest": "170 documents selected",
+    "archive200": {
+      "ms": 90085,
+      "remaining": 0,
+      "archived": 220,
+      "rpcs": 170,
+      "toast": ""
+    },
+    "hub": "Home Survey Documents Projects Templates Library Archive PO P107 Owner Synced · Pro Projects 2 projects Ctrl K New project P107ZIG307e job P P 2 P107ZIG307e bin P 1 New / Import Send to Plot Send to Walkthru Manage team Files Issues Tasks Activity Photos Files 0 Name Last edited by Edited No files i",
+    "issueRows": 220,
+    "issuesBulk": "",
+    "issuesAll": "",
+    "issuesArchive": {
+      "ms": 20014,
+      "remaining": 220,
+      "archived": 0,
+      "toast": ""
+    },
+    "photoTiles": 55,
+    "photosTwo": "2 selected\nDownload\nDelete\nClear",
+    "photos50": "48 selected\nDownload\nDelete\nClear",
+    "photosDelete": {
+      "ms": 1212,
+      "bar": "48 selected\nDownload\nDelete\nClear",
+      "toast": ""
+    },
+    "wipe": "(1 row)"
+  },
+  "failedC": []
+}
