@@ -1,0 +1,408 @@
+{
+  "jwt": {
+    "before": "3600",
+    "after": "3600"
+  },
+  "attest": {
+    "beforeWipe": {
+      "eddie": "editor",
+      "sample": "E2E Sample Project",
+      "p19": "0",
+      "leftover": "3",
+      "leftoverLib": "222",
+      "leftoverHub": "107",
+      "plotJobs": [
+        "P12Pass12Job",
+        "P135ZIG307e"
+      ],
+      "jwt": "3600"
+    },
+    "afterWipe": {
+      "eddie": "editor",
+      "sample": "E2E Sample Project",
+      "p19": "0",
+      "leftover": "0",
+      "leftoverLib": "0",
+      "leftoverHub": "0",
+      "plotJobs": [
+        "P12Pass12Job"
+      ],
+      "jwt": "3600"
+    }
+  },
+  "table": [
+    {
+      "app": "Survey",
+      "surface": "Hub My library",
+      "seen": {
+        "tabs": {
+          "mine": true,
+          "company": true,
+          "mineSelected": "true"
+        },
+        "copy": "Home Survey Documents Projects Templates Library Archive PO P135 Owner Synced · Pro My library Synced Categories 0 Add",
+        "hasCamera": false,
+        "hasBulk": false
+      }
+    },
+    {
+      "app": "Survey",
+      "surface": "Hub Company library owner",
+      "seen": {
+        "copy": "Home Survey Documents Projects Templates Library Archive PO P135 Owner Synced · Pro Library Synced My library Company library Categories 1 Add P135 Co Camera 1 type P135 Co Dome",
+        "hasCoCam": true
+      }
+    },
+    {
+      "app": "Survey",
+      "surface": "Library Personal huge list",
+      "seen": {
+        "libOpen": true,
+        "moreCount": 110,
+        "hasBulk": true,
+        "hasKeep": false,
+        "hasLong": false
+      }
+    },
+    {
+      "app": "Survey",
+      "surface": "Personal item menu",
+      "seen": {
+        "ok": true,
+        "items": [
+          "Documents",
+          "Templates",
+          "Library",
+          "Place in the middle of the page",
+          "Rename",
+          "Labels",
+          "Duplicate",
+          "Move to project",
+          "Export",
+          "Delete"
+        ]
+      }
+    },
+    {
+      "app": "Survey",
+      "surface": "Rename personal item",
+      "seen": {
+        "had": false,
+        "now": false,
+        "toast": "| | | | |"
+      }
+    },
+    {
+      "app": "Survey",
+      "surface": "Duplicate personal item",
+      "seen": {
+        "copy": "Personal Project Stamps bulk keep long work P135-Dup-me copy P135-Dup-me Click an item, then click the page. Or drag it onto the page. Text tokens",
+        "toast": "| | | | | | Made “P135-Dup-me copy”",
+        "db": "personal|P135-Delete-me|by=owner personal|P135-Dup-me|by=owner personal|P135-Dup-me copy|by=owner personal|P135-Keep-red|by=owner personal|P135-Long-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx|by=owner personal|P1…"
+      }
+    },
+    {
+      "app": "Survey",
+      "surface": "Delete personal item",
+      "seen": {
+        "gone": true,
+        "toast": "| | | | | | Deleted “P135-Delete-me” Undo"
+      }
+    },
+    {
+      "app": "Survey",
+      "surface": "Long library name",
+      "seen": {
+        "copy": "Personal Project Stamps bulk keep long work P135-Long-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx Click an item, then click the page. Or drag it onto the page. Text tokens",
+        "dbLen": "120"
+      }
+    },
+    {
+      "app": "Survey",
+      "surface": "Project library owner",
+      "seen": {
+        "tab": {
+          "selected": "true",
+          "disabled": false
+        },
+        "hasShared": true,
+        "hasEditor": true,
+        "copy": "Personal Project Stamps shared P135-Editor-item P135-Project-shared Click an item, then click the page. Or drag it onto the page. Text tokens"
+      }
+    },
+    {
+      "app": "Survey",
+      "surface": "Copy stamp to personal",
+      "seen": {
+        "menu": [
+          "Documents",
+          "Templates",
+          "Library",
+          "Place in the middle of the page",
+          "Copy to personal",
+          "Copy to project"
+        ],
+        "toast": "| | | | | | Copied “Approved” to your library"
+      }
+    },
+    {
+      "app": "Survey",
+      "surface": "Place library item",
+      "seen": {
+        "toast": "| | | | |"
+      }
+    },
+    {
+      "app": "Survey",
+      "surface": "Edit preset vs existing marks",
+      "seen": {
+        "stroke": "#2563eb"
+      }
+    },
+    {
+      "app": "Survey",
+      "surface": "Export library",
+      "seen": {
+        "menu": [
+          "Documents",
+          "Templates",
+          "Library"
+        ],
+        "file": null,
+        "bytes": 0
+      }
+    },
+    {
+      "app": "Survey",
+      "surface": "Stamp tool presets",
+      "seen": {
+        "missing": true
+      }
+    },
+    {
+      "app": "Survey",
+      "surface": "Persist after reload",
+      "seen": {
+        "renamed": true,
+        "deletedGone": true
+      }
+    },
+    {
+      "app": "Survey",
+      "surface": "Hub My library no search",
+      "seen": {
+        "hubSearch": 0,
+        "hasCamera": true,
+        "copy": "Home Survey Documents Projects Templates Library Archive PO P135 Owner Synced · Pro Library Synced My library Company library Categories 104 Add P135 Camera 1 type P135 PTZ P135 cat bulk 001 P135 cat bulk 002 P135 cat bulk 003 P135 cat bulk 004 P135 cat bulk 005 P135 cat bulk 006…"
+      }
+    },
+    {
+      "app": "Survey",
+      "surface": "Export via Library options",
+      "seen": {
+        "libOpen": true,
+        "menu": [
+          "Documents",
+          "Templates",
+          "Library",
+          "Large grid",
+          "Small grid",
+          "List",
+          "Sort: Recently used",
+          "Sort: Name",
+          "Sort: Newest",
+          "Group by label",
+          "Import to library",
+          "Export library"
+        ],
+        "file": "2026-12-14 Marks.surveymarks",
+        "bytes": 37161
+      }
+    },
+    {
+      "app": "Survey",
+      "surface": "Import .surveymarks",
+      "seen": {
+        "toast": "| | | | | | Imported 110 items",
+        "bytes": 37161
+      }
+    },
+    {
+      "app": "Survey",
+      "surface": "Stamp/pen tools",
+      "seen": {
+        "toolNames": [
+          "Open account menu",
+          "Text",
+          "Search text",
+          "Stamps",
+          "Text tokens",
+          "Open account menu",
+          "Open account menu",
+          "Open walk",
+          "Open link https://claude.com/",
+          "Drawing preferences: Pencil or Touch"
+        ],
+        "stampCard": ""
+      }
+    },
+    {
+      "app": "Survey",
+      "surface": "Second browser owner",
+      "seen": {
+        "bulk": true,
+        "copy": "Personal Project Stamps bulk keep long work P135 bulk 003 P135 bulk 012 P135 bulk 015 P135 bulk 016 P135 bulk 027 P135 bulk 039 P135 bulk 044 P135 bulk 084 P135 bulk 087 P135 bulk 099 P135 bulk 001 P135 bulk 005 P135 bulk 006 P135 bulk 008 P135 bulk 009 P135 bulk 010 P135 bulk 011 P135 bulk 013 P135 bulk 020 P135 bulk 021 P135 bulk 023 P135 bulk 032 P135 bulk 033 P135 bulk 036 P135 bulk 037 P135 bulk 038 P135 bulk 040 P135 bulk 041 P135 bulk 043 P135 bulk 045 P135 bulk 048 P135 bulk 049 P135 bulk 050 P135 bulk 052 P135 bulk 055 P135 bulk 058 P135 bulk 060 P135 bulk 062 P135 bulk 065 P135 bulk 066 P135 bulk 071 P135 bulk 074 P135 bulk 075 P135 bulk 081 P135 bulk 082 P135 bulk 085 P135 bulk 08…"
+      }
+    },
+    {
+      "app": "Survey",
+      "surface": "Editor hub libraries",
+      "seen": {
+        "mineHasOwnerCam": false,
+        "companyHasCoCam": true,
+        "menu": [
+          "Documents",
+          "Projects",
+          "Templates"
+        ]
+      }
+    },
+    {
+      "app": "Survey",
+      "surface": "Editor mark libraries",
+      "seen": {
+        "personalHasKeep": false,
+        "projectShared": true,
+        "menu": [
+          "Documents",
+          "Templates",
+          "Library",
+          "Place in the middle of the page",
+          "Rename",
+          "Labels",
+          "Duplicate",
+          "Copy to personal",
+          "Export",
+          "Delete"
+        ]
+      }
+    },
+    {
+      "app": "Survey",
+      "surface": "Viewer libraries",
+      "seen": {
+        "mine": "Home Survey Documents Projects Templates Library Archive PV P135 Viewer Synced · Free Library Synced My library Company library Categories 0 Add Your library is empty Name a Category in a template, or…",
+        "company": "Home Survey Documents Projects Templates Library Archive PV P135 Viewer Synced · Free Library Synced My library Company library Categories 1 Add P135 Co Camera 1 type P135 Co Dome",
+        "markPersonal": "Personal Project Stamps Nothing saved yet. Pick marks on a page, right-click them and choose Save to library.",
+        "markProject": "Personal Project Stamps shared P135-Editor-item P135-Project-shared Click an item, then click the page. Or drag it onto the page. Text tokens",
+        "menu": [
+          "Documents",
+          "Templates",
+          "Library",
+          "Place in the middle of the page",
+          "Rename",
+          "Labels",
+          "Duplicate",
+          "Copy to personal",
+          "Export",
+          "Delete"
+        ]
+      }
+    },
+    {
+      "app": "Walkthru",
+      "surface": "Pin/legend library",
+      "seen": {
+        "typeHits": [
+          "Node tool",
+          "Pinned tools",
+          "Use pinned Pen, 3 points, 100% opacity, color #ff0000",
+          "Pin the tool in use",
+          "Move pinned tools"
+        ],
+        "body": "Home P135-W1 P Up to date P135-W1 Start 🗺️ This walkthrough is empty Add a floor plan to get started, or delete this walkthrough from Home. Add plan 4",
+        "note": "No Survey-style mark library. Node types live on the walk/template."
+      }
+    },
+    {
+      "app": "Plot",
+      "surface": "Stencil custom library",
+      "seen": {
+        "stencil": "STENCIL Search Blocks CAMERAS IP C C DOORS CR CR · Doors D D · Doors DC DC · Doors MOTIONS MD MD BUTTONS PB PB ACP IP ACP ACP INTERCOMS IP IC IC SWITCHES IP Switch SW WAPS IP WAP WAP FURNITURE Chair FN Table FN Sofa FN UNPLACED (0)",
+        "tileMenu": ""
+      }
+    }
+  ],
+  "notes": [
+    "[2026-12-14T05:18:29.730Z] DO\n    status    | users | projects | lib_items | walks \n--------------+-------+----------+-----------+-------\n p135-seed-ok |     3 |        1 |       112 |     1\n(1 row)",
+    "[2026-12-14T05:18:29.929Z] plotGen plot-ok sheets=1 devices=2 blocks=13 cats=9 drops=2,2|6,2 status=0",
+    "[2026-12-14T05:18:32.554Z] sign survey owner {\"ok\":true}",
+    "[2026-12-14T05:18:34.537Z] ROW Survey Hub My library {\"tabs\":{\"mine\":true,\"company\":true,\"mineSelected\":\"true\"},\"copy\":\"Home Survey Documents Projects Templates Library Archive PO P135 Owner Synced · Pro My library Synced Categories 0 Add\",\"hasCamera\":false,\"hasBulk\":false}",
+    "[2026-12-14T05:18:37.451Z] ROW Survey Hub Company library owner {\"copy\":\"Home Survey Documents Projects Templates Library Archive PO P135 Owner Synced · Pro Library Synced My library Company library Categories 1 Add P135 Co Camera 1 type P135 Co Dome\",\"hasCoCam\":true}",
+    "[2026-12-14T05:18:42.448Z] upload {\"picked\":true,\"check1\":{\"seen\":true,\"name\":\"P135\",\"sheet\":\"A-101\",\"revision\":\"1\"}}",
+    "[2026-12-14T05:18:47.803Z] rail Open account menu | Pages | Search text | Bookmarks | Spaces | Library | Keyboard shortcuts | History | Just you on this document",
+    "[2026-12-14T05:18:49.706Z] ROW Survey Library Personal huge list {\"libOpen\":true,\"moreCount\":110,\"hasBulk\":true,\"hasKeep\":false,\"hasLong\":false}",
+    "[2026-12-14T05:18:51.879Z] ROW Survey Personal item menu {\"ok\":true,\"items\":[\"Documents\",\"Templates\",\"Library\",\"Place in the middle of the page\",\"Rename\",\"Labels\",\"Duplicate\",\"Move to project\",\"Export\",\"Delete\"]}",
+    "[2026-12-14T05:18:54.924Z] ROW Survey Rename personal item {\"had\":false,\"now\":false,\"toast\":\"| | | | |\"}",
+    "[2026-12-14T05:18:57.378Z] ROW Survey Duplicate personal item {\"copy\":\"Personal Project Stamps bulk keep long work P135-Dup-me copy P135-Dup-me Click an item, then click the page. Or drag it onto the page. Text tokens\",\"toast\":\"| | | | | | Made “P135-Dup-me copy”\",\"db\":\"personal|P135-Delete-me|by=owner personal|P135-Dup-me|by=owner personal|P135-Dup-me copy|by=owner personal|P135-Keep-red|by=owner personal|P135-Long-xx…",
+    "[2026-12-14T05:18:59.519Z] ROW Survey Delete personal item {\"gone\":true,\"toast\":\"| | | | | | Deleted “P135-Delete-me” Undo\"}",
+    "[2026-12-14T05:19:00.520Z] ROW Survey Long library name {\"copy\":\"Personal Project Stamps bulk keep long work P135-Long-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx Click an item, then click the page. Or drag it onto the page. Text tokens\",\"dbLen\":\"120\"}",
+    "[2026-12-14T05:19:02.397Z] ROW Survey Project library owner {\"tab\":{\"selected\":\"true\",\"disabled\":false},\"hasShared\":true,\"hasEditor\":true,\"copy\":\"Personal Project Stamps shared P135-Editor-item P135-Project-shared Click an item, then click the page. Or drag it onto the page. Text tokens\"}",
+    "[2026-12-14T05:19:05.052Z] ROW Survey Copy stamp to personal {\"menu\":[\"Documents\",\"Templates\",\"Library\",\"Place in the middle of the page\",\"Copy to personal\",\"Copy to project\"],\"toast\":\"| | | | | | Copied “Approved” to your library\"}",
+    "[2026-12-14T05:19:08.118Z] ROW Survey Place library item {\"toast\":\"| | | | |\"}",
+    "[2026-12-14T05:19:11.280Z] rail ",
+    "[2026-12-14T05:19:13.805Z] ROW Survey Edit preset vs existing marks {\"stroke\":\"#2563eb\"}",
+    "[2026-12-14T05:19:15.519Z] ROW Survey Export library {\"menu\":[\"Documents\",\"Templates\",\"Library\"],\"file\":null,\"bytes\":0}",
+    "[2026-12-14T05:19:16.640Z] ROW Survey Stamp tool presets {\"missing\":true}",
+    "[2026-12-14T05:19:19.779Z] rail ",
+    "[2026-12-14T05:19:22.092Z] ROW Survey Persist after reload {\"renamed\":true,\"deletedGone\":true}",
+    "[2026-12-14T05:19:39.904Z] FATAL locator.waitFor: Timeout 15000ms exceeded. Call log: - waiting for getByRole('dialog').getByLabel('Email').first() to be visible at signSurvey (/tmp/p135.mjs:201:18) at async file:///tmp/p135.mjs:598:37",
+    "[2026-12-14T05:20:45.095Z] DO\n    status    | users | projects | lib_items | walks \n--------------+-------+----------+-----------+-------\n p135-seed-ok |     3 |        1 |       112 |     1\n(1 row)",
+    "[2026-12-14T05:20:45.231Z] plotGen plot-ok blocks=13 cats=9",
+    "[2026-12-14T05:20:47.869Z] owner {\"ok\":true}",
+    "[2026-12-14T05:20:49.564Z] ROW Survey Hub My library no search {\"hubSearch\":0,\"hasCamera\":true,\"copy\":\"Home Survey Documents Projects Templates Library Archive PO P135 Owner Synced · Pro Library Synced My library Company library Categories 104 Add P135 Camera 1 type P135 PTZ P135 cat bulk 001 P135 cat bulk 002 P135 cat bulk 003 P135 cat bulk 004 P135 cat bulk 005 P135 cat bulk 006…\"}",
+    "[2026-12-14T05:20:59.280Z] ROW Survey Export via Library options {\"libOpen\":true,\"menu\":[\"Documents\",\"Templates\",\"Library\",\"Large grid\",\"Small grid\",\"List\",\"Sort: Recently used\",\"Sort: Name\",\"Sort: Newest\",\"Group by label\",\"Import to library\",\"Export library\"],\"file\":\"2026-12-14 Marks.surveymarks\",\"bytes\":37161}",
+    "[2026-12-14T05:21:02.998Z] ROW Survey Import .surveymarks {\"toast\":\"| | | | | | Imported 110 items\",\"bytes\":37161}",
+    "[2026-12-14T05:21:03.442Z] tools Open account menu|Text|Search text|Stamps|Text tokens|Open account menu|Open account menu|Open walk|Open link https://claude.com/|Drawing preferences: Pencil or Touch",
+    "[2026-12-14T05:21:03.700Z] ROW Survey Stamp/pen tools {\"toolNames\":[\"Open account menu\",\"Text\",\"Search text\",\"Stamps\",\"Text tokens\",\"Open account menu\",\"Open account menu\",\"Open walk\",\"Open link https://claude.com/\",\"Drawing preferences: Pencil or Touch\"],\"stampCard\":\"\"}",
+    "[2026-12-14T05:21:07.608Z] second browser {\"ok\":true}",
+    "[2026-12-14T05:21:13.035Z] ROW Survey Second browser owner {\"bulk\":true,\"copy\":\"Personal Project Stamps bulk keep long work P135 bulk 003 P135 bulk 012 P135 bulk 015 P135 bulk 016 P135 bulk 027 P135 bulk 039 P135 bulk 044 P135 bulk 084 P135 bulk 087 P135 bulk 099 P135 bulk 001 P135 bulk 005 P135 bulk 006 P135 bulk 008 P135 bulk 009 P135 bulk 010 P135 bulk 011 P135 bulk 013 P135 bulk 020 P135 bulk 021 P135 bulk 023 P…",
+    "[2026-12-14T05:21:16.045Z] editor {\"ok\":true}",
+    "[2026-12-14T05:21:26.344Z] ROW Survey Editor hub libraries {\"mineHasOwnerCam\":false,\"companyHasCoCam\":true,\"menu\":[\"Documents\",\"Projects\",\"Templates\"]}",
+    "[2026-12-14T05:21:33.510Z] ROW Survey Editor mark libraries {\"personalHasKeep\":false,\"projectShared\":true,\"menu\":[\"Documents\",\"Templates\",\"Library\",\"Place in the middle of the page\",\"Rename\",\"Labels\",\"Duplicate\",\"Copy to personal\",\"Export\",\"Delete\"]}",
+    "[2026-12-14T05:21:37.352Z] viewer {\"ok\":true}",
+    "[2026-12-14T05:21:53.836Z] ROW Survey Viewer libraries {\"mine\":\"Home Survey Documents Projects Templates Library Archive PV P135 Viewer Synced · Free Library Synced My library Company library Categories 0 Add Your library is empty Name a Category in a template, or…\",\"company\":\"Home Survey Documents Projects Templates Library Archive PV P135 Viewer Synced · Free Library Synced My library Company library Categorie…",
+    "[2026-12-14T05:22:01.580Z] ROW Walkthru Pin/legend library {\"typeHits\":[\"Node tool\",\"Pinned tools\",\"Use pinned Pen, 3 points, 100% opacity, color #ff0000\",\"Pin the tool in use\",\"Move pinned tools\"],\"body\":\"Home P135-W1 P Up to date P135-W1 Start 🗺️ This walkthrough is empty Add a floor plan to get started, or delete this walkthrough from Home. Add plan 4\",\"note\":\"No Survey-style mark library. Node types live on the…",
+    "[2026-12-14T05:22:07.240Z] ROW Plot Stencil custom library {\"stencil\":\"STENCIL Search Blocks CAMERAS IP C C DOORS CR CR · Doors D D · Doors DC DC · Doors MOTIONS MD MD BUTTONS PB PB ACP IP ACP ACP INTERCOMS IP IC IC SWITCHES IP Switch SW WAPS IP WAP WAP FURNITURE Chair FN Table FN Sofa FN UNPLACED (0)\",\"tileMenu\":\"\"}"
+  ],
+  "shas": {
+    "survey": "ea0896ff0",
+    "plot": "2671aee1f",
+    "walkthu": "e3d5943d0"
+  },
+  "survey": {
+    "hubTabs": {
+      "mine": true,
+      "company": true,
+      "mineSelected": "true"
+    },
+    "personal": {
+      "libOpen": true,
+      "moreCount": 110,
+      "copy": "Personal Project Stamps bulk keep long work P135 bulk 001 P135 bulk 002 P135 bulk 003 P135 bulk 004 P135 bulk 005 P135 bulk 006 P135 bulk 007 P135 bulk 008 P135 bulk 009 P135 bulk 010 P135 bulk 011 P135 bulk 012 P135 bulk 013 P135 bulk 014 P135 bulk 015 P135 bulk 016 P135 bulk 017 P135 bulk 018 P135 bulk 019 P135 bulk 020 P135 bulk 021 P135 bulk 022 P135 bulk 023 P135 bulk 024 P135 bulk 025 P135 bulk 026 P135 bulk 027 P135 bulk 028 P135 bulk 029 P135 bulk 030 P135 bulk 031 P135 bulk 032 P135 bulk 033 P135 bulk 034 P135 bulk 035 P135 bulk 036 P135 bulk 037 P135 bulk 038 P135 bulk 039 P135 bulk 040 P135 bulk 041 P135 bulk 042 P135 bulk 043 P135 bulk 044 P135 bulk 045 P135 bulk 046 P135 bulk 04…"
+    }
+  },
+  "walk": {},
+  "plot": {},
+  "http": [
+    {
+      "status": 503,
+      "url": "http://127.0.0.1:54421/functions/v1/sheet-sync"
+    },
+    {
+      "status": 503,
+      "url": "http://127.0.0.1:54421/functions/v1/sheet-sync"
+    }
+  ],
+  "db": {}
+}
