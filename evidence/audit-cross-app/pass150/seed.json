@@ -1,0 +1,21 @@
+{
+  "token": "P150ZIG307e",
+  "ownerId": "c50f1111-0001-4000-8000-000000000001",
+  "ownerEmail": "[redacted]",
+  "editorId": "c50f1111-0002-4000-8000-000000000002",
+  "editorEmail": "[redacted]",
+  "hubId": "a50f1111-0010-4000-8000-000000000010",
+  "jobA": "f50f1111-0001-4000-8000-000000000001",
+  "jobB": "f50f1111-0002-4000-8000-000000000002",
+  "vault": {
+    "eddie": "editor",
+    "sample": "E2E Sample Project",
+    "p19": "0",
+    "pin19": "P19 Camera pin",
+    "p12": true
+  },
+  "counts": {
+    "jobs": "2",
+    "leftover": "2"
+  }
+}

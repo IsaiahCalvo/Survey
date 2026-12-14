@@ -1,0 +1,547 @@
+{
+  "jwt": {
+    "before": "3600",
+    "after": "3600"
+  },
+  "attest": {
+    "beforeWipe": {
+      "eddie": "editor",
+      "sample": "E2E Sample Project",
+      "p19": "1",
+      "p19title": "P19 Camera pin",
+      "leftover": "2",
+      "leftoverDocs": "0",
+      "leftoverJobs": "2",
+      "plotJobs": [
+        "P12Pass12Job",
+        "P150BAD",
+        "P150DUP",
+        "P150OLD",
+        "P150ZIG307e"
+      ],
+      "jwt": "3600"
+    },
+    "afterWipe": {
+      "eddie": "editor",
+      "sample": "E2E Sample Project",
+      "p19": "1",
+      "p19title": "P19 Camera pin",
+      "leftover": "0",
+      "leftoverDocs": "0",
+      "leftoverJobs": "0",
+      "plotJobs": [
+        "P12Pass12Job"
+      ],
+      "jwt": "3600"
+    }
+  },
+  "table": [
+    {
+      "app": "Plot",
+      "surface": "Recent home",
+      "expected": "P12 listed not opened; P150 jobs listed; order is folder listing",
+      "seen": {
+        "recent0": [
+          {
+            "text": "P12Pass12Job · P12Pass12Plot.plt",
+            "path": "P12Pass12Job/P12Pass12Plot.plt"
+          },
+          {
+            "text": "P150BAD · P150BAD.plt",
+            "path": "P150BAD/P150BAD.plt"
+          },
+          {
+            "text": "P150OLD · P150OLD.plt",
+            "path": "P150OLD/P150OLD.plt"
+          },
+          {
+            "text": "P150ZIG307e · P150ZIG307e.plt",
+            "path": "P150ZIG307e/P150ZIG307e.plt"
+          },
+          {
+            "text": "P150ZIG307eB · P150ZIG307eB.plt",
+            "path": "P150ZIG307eB/P150ZIG307eB.plt"
+          }
+        ],
+        "hasP12": true,
+        "homeCopy": "Plot Shop drawings for a job. One .plt in the job folder. New Project Open… RECENT P12Pass12Job · P12Pass12Plot.plt P150BAD · P150BAD.plt P150OLD · P150OLD.plt P150ZIG307e · P150ZIG307e.plt P150ZIG307eB · P150ZIG307eB.plt"
+      }
+    },
+    {
+      "app": "Plot",
+      "surface": "Open from Recent",
+      "expected": "desk opens with seeded devices; Saved chip",
+      "seen": {
+        "openedA": {
+          "text": "P150ZIG307e · P150ZIG307e.plt",
+          "path": "P150ZIG307e/P150ZIG307e.plt"
+        },
+        "marks": 5,
+        "save0": {
+          "state": "saved",
+          "text": "Saved"
+        },
+        "disk": {
+          "job": "P150ZIG307e",
+          "projectName": "P150ZIG307e",
+          "version": 1,
+          "sheets": 1,
+          "deviceCount": 5,
+          "names": [
+            "C-1-01|placed|A1|4|4",
+            "C-1-02|placed|A1|10|4",
+            "C-1-03|placed|A1|4|10",
+            "C-1-04|placed|A1|10|10",
+            "D-1-01|placed|A1|16|6"
+          ],
+          "mtime": 1797234752911.898
+        }
+      }
+    },
+    {
+      "app": "Plot",
+      "surface": "File menu",
+      "expected": "Save now present; Save As / Duplicate job absent",
+      "seen": {
+        "fileItems": [
+          "P150ZIG307e",
+          "Rename",
+          "Save nowCtrl+S",
+          "Add a Sheet",
+          "New Project…",
+          "Open another PLT…",
+          "Every action is written to the .plt as you work."
+        ],
+        "hasSaveNow": true,
+        "hasSaveAs": false,
+        "hasDupJob": false
+      }
+    },
+    {
+      "app": "Plot",
+      "surface": "Save now",
+      "expected": "Saved chip; desk stays open",
+      "seen": {
+        "saveNow": {
+          "state": "saved",
+          "text": "Saved"
+        },
+        "statusNow": "",
+        "stillOpen": true
+      }
+    },
+    {
+      "app": "Plot",
+      "surface": "Autosave indicator",
+      "expected": "Saving… then Saved; Unsaved unused if every action writes",
+      "seen": {
+        "savingChip": {
+          "state": "saving",
+          "text": "Saving…"
+        },
+        "savedChip": {
+          "state": "saved",
+          "text": "Saved"
+        },
+        "beforeMove": [
+          "C-1-01|placed|A1|4|4",
+          "C-1-02|placed|A1|10|4",
+          "C-1-03|placed|A1|4|10",
+          "C-1-04|placed|A1|10|10",
+          "D-1-01|placed|A1|16|6"
+        ],
+        "afterMove": [
+          "C-1-01|placed|A1|4|4",
+          "C-1-02|placed|A1|10|4",
+          "C-1-03|placed|A1|4|10",
+          "C-1-04|placed|A1|10|10",
+          "D-1-01|placed|A1|16|6",
+          "C-1-05|placed|A1|4.009772327458747|4.009771685733973",
+          "C-1-06|placed|A1|7.374258308767158|5.692014676388179"
+        ]
+      }
+    },
+    {
+      "app": "Plot",
+      "surface": "Rename in app",
+      "expected": "title bar + plt project.name change; folder/.plt filename stay",
+      "seen": {
+        "titleName": "P150 Renamed Inside",
+        "afterRename": {
+          "job": "P150ZIG307e",
+          "projectName": "P150 Renamed Inside",
+          "version": 1,
+          "sheets": 1,
+          "deviceCount": 7,
+          "names": [
+            "C-1-01|placed|A1|4|4",
+            "C-1-02|placed|A1|10|4",
+            "C-1-03|placed|A1|4|10",
+            "C-1-04|placed|A1|10|10",
+            "D-1-01|placed|A1|16|6",
+            "C-1-05|placed|A1|4.009772327458747|4.009771685733973",
+            "C-1-06|placed|A1|7.374258308767158|5.692014676388179"
+          ],
+          "mtime": 1797234784143.9536
+        },
+        "folderStill": true
+      }
+    },
+    {
+      "app": "Plot",
+      "surface": "Open another PLT",
+      "expected": "dialog lists local .plt files including P12 (not opened)",
+      "seen": {
+        "openDlg": "Open PLT P12Pass12Job · P12Pass12Plot.plt P150BAD · P150BAD.plt P150OLD · P150OLD.plt P150ZIG307e · P150ZIG307e.plt P150ZIG307eB · P150ZIG307eB.plt Cancel",
+        "hasP12": true,
+        "hasA": true
+      }
+    },
+    {
+      "app": "Plot",
+      "surface": "New Project / no Save As",
+      "expected": "blank Create Project, not a duplicate of the open job",
+      "seen": {
+        "createDlg": "Create Project Job folder Project name Create Cancel"
+      }
+    },
+    {
+      "app": "Plot",
+      "surface": "Disk duplicate",
+      "expected": "P150DUP appears in Recent after copy",
+      "seen": {
+        "recentDup": [
+          {
+            "text": "P12Pass12Job · P12Pass12Plot.plt",
+            "path": "P12Pass12Job/P12Pass12Plot.plt"
+          },
+          {
+            "text": "P150BAD · P150BAD.plt",
+            "path": "P150BAD/P150BAD.plt"
+          },
+          {
+            "text": "P150DUP · P150DUP.plt",
+            "path": "P150DUP/P150DUP.plt"
+          },
+          {
+            "text": "P150OLD · P150OLD.plt",
+            "path": "P150OLD/P150OLD.plt"
+          },
+          {
+            "text": "P150ZIG307e · P150ZIG307e.plt",
+            "path": "P150ZIG307e/P150ZIG307e.plt"
+          },
+          {
+            "text": "P150ZIG307eB · P150ZIG307eB.plt",
+            "path": "P150ZIG307eB/P150ZIG307eB.plt"
+          }
+        ],
+        "hasDup": true
+      }
+    },
+    {
+      "app": "Plot",
+      "surface": "Two copies same job",
+      "expected": "both stay editors; last write wins; toast or silence",
+      "seen": {
+        "toastA": "Plot File P150 Renamed Inside A A1 Saved Issue Floor plan 25% STENCIL Search Blocks CAMERAS IP C C DOORS CR CR · Doors D D · Doors DC DC · Doors MOTIONS MD MD BUTTONS PB PB ACP IP ACP ACP INTERCOMS IP IC IC SWITCHES IP Switch SW WAPS IP WAP WAP FURNITURE Chair FN Table FN Sofa FN UNPLACED (0) Drop a…",
+        "toastB": "Plot File P150 Renamed Inside A A1 Saved Issue Floor plan 25% STENCIL Search Blocks CAMERAS IP C C DOORS CR CR · Doors D D · Doors DC DC · Doors MOTIONS MD MD BUTTONS PB PB ACP IP ACP ACP INTERCOMS IP IC IC SWITCHES IP Switch SW WAPS IP WAP WAP FURNITURE Chair FN Table FN Sofa FN UNPLACED (0) Drop a…",
+        "toastA2": "Plot File P150 Renamed Inside A A1 Saved Issue Floor plan 25% STENCIL Search Blocks CAMERAS IP C C DOORS CR CR · Doors D D · Doors DC DC · Doors MOTIONS MD MD BUTTONS PB PB ACP IP ACP ACP INTERCOMS IP IC IC SWITCHES IP Switch SW WAPS IP WAP…",
+        "afterTwo": {
+          "job": "P150ZIG307e",
+          "projectName": "P150 Renamed Inside",
+          "version": 1,
+          "sheets": 1,
+          "deviceCount": 9,
+          "names": [
+            "C-1-01|placed|A1|4|4",
+            "C-1-02|placed|A1|10|4",
+            "C-1-03|placed|A1|4|10",
+            "C-1-04|placed|A1|10|10",
+            "D-1-01|placed|A1|16|6",
+            "C-1-05|placed|A1|4.009772327458747|4.009771685733973",
+            "C-1-06|placed|A1|7.374258308767158|5.692014676388179",
+            "C-1-07|placed|A1|9.981734944281177|4.009771685733973",
+            "C-1-08|placed|A1|12.084538682598934|2.3275286950797676"
+          ],
+          "mtime": 1797234795463.9739
+        },
+        "warn": false
+      }
+    },
+    {
+      "app": "Plot",
+      "surface": "Stale Recent / missing file",
+      "expected": "That PLT is not on disk (or similar); no crash",
+      "seen": {
+        "recentBeforeDel": [
+          {
+            "text": "P12Pass12Job · P12Pass12Plot.plt",
+            "path": "P12Pass12Job/P12Pass12Plot.plt"
+          },
+          {
+            "text": "P150BAD · P150BAD.plt",
+            "path": "P150BAD/P150BAD.plt"
+          },
+          {
+            "text": "P150DUP · P150DUP.plt",
+            "path": "P150DUP/P150DUP.plt"
+          },
+          {
+            "text": "P150OLD · P150OLD.plt",
+            "path": "P150OLD/P150OLD.plt"
+          },
+          {
+            "text": "P150ZIG307e · P150ZIG307e.plt",
+            "path": "P150ZIG307e/P150ZIG307e.plt"
+          },
+          {
+            "text": "P150ZIG307eB · P150ZIG307eB.plt",
+            "path": "P150ZIG307eB/P150ZIG307eB.plt"
+          }
+        ],
+        "bItem": {
+          "text": "P150ZIG307eB · P150ZIG307eB.plt",
+          "path": "P150ZIG307eB/P150ZIG307eB.plt"
+        },
+        "missingClick": {
+          "body": "Plot Shop drawings for a job. One .plt in the job folder. New Project Open… RECENT P12Pass12Job · P12Pass12Plot.plt P150BAD · P150BAD.plt P150DUP · P150DUP.plt P150OLD · P150OLD.plt P150ZIG307e · P150ZIG307e.plt P150ZIG307eB · P150ZIG307eB.plt That PLT is not on disk",
+          "status": "",
+          "save": {
+            "state": "",
+            "text": ""
+          }
+        }
+      }
+    },
+    {
+      "app": "Plot",
+      "surface": "Recent after disk delete + reload",
+      "expected": "B gone from list; P12 and remaining P150 still listed",
+      "seen": {
+        "recentAfterDel": [
+          {
+            "text": "P12Pass12Job · P12Pass12Plot.plt",
+            "path": "P12Pass12Job/P12Pass12Plot.plt"
+          },
+          {
+            "text": "P150BAD · P150BAD.plt",
+            "path": "P150BAD/P150BAD.plt"
+          },
+          {
+            "text": "P150DUP · P150DUP.plt",
+            "path": "P150DUP/P150DUP.plt"
+          },
+          {
+            "text": "P150OLD · P150OLD.plt",
+            "path": "P150OLD/P150OLD.plt"
+          },
+          {
+            "text": "P150ZIG307e · P150ZIG307e.plt",
+            "path": "P150ZIG307e/P150ZIG307e.plt"
+          }
+        ],
+        "stillB": false,
+        "hasP12": true
+      }
+    },
+    {
+      "app": "Plot",
+      "surface": "Disk rename folder",
+      "expected": "live list shows P150MOVED, not the old folder name",
+      "seen": {
+        "recentMoved": [
+          {
+            "text": "P12Pass12Job · P12Pass12Plot.plt",
+            "path": "P12Pass12Job/P12Pass12Plot.plt"
+          },
+          {
+            "text": "P150BAD · P150BAD.plt",
+            "path": "P150BAD/P150BAD.plt"
+          },
+          {
+            "text": "P150DUP · P150DUP.plt",
+            "path": "P150DUP/P150DUP.plt"
+          },
+          {
+            "text": "P150MOVED · P150ZIG307e.plt",
+            "path": "P150MOVED/P150ZIG307e.plt"
+          },
+          {
+            "text": "P150OLD · P150OLD.plt",
+            "path": "P150OLD/P150OLD.plt"
+          }
+        ],
+        "hasMoved": true,
+        "hasOld": false
+      }
+    },
+    {
+      "app": "Plot",
+      "surface": "Corrupt .plt",
+      "expected": "PLT is not valid JSON (or similar); no blank job created silently",
+      "seen": {
+        "body": "Plot Shop drawings for a job. One .plt in the job folder. New Project Open… RECENT P12Pass12Job · P12Pass12Plot.plt P150BAD · P150BAD.plt P150DUP · P150DUP.plt P150OLD · P150OLD.plt P150ZIG307e · P150ZIG307e.plt PLT is not valid JSON",
+        "status": ""
+      }
+    },
+    {
+      "app": "Plot",
+      "surface": "Older-format .plt",
+      "expected": "Unsupported PLT version: 0",
+      "seen": {
+        "body": "Plot Shop drawings for a job. One .plt in the job folder. New Project Open… RECENT P12Pass12Job · P12Pass12Plot.plt P150BAD · P150BAD.plt P150DUP · P150DUP.plt P150OLD · P150OLD.plt P150ZIG307e · P150ZIG307e.plt Unsupported PLT version: 0",
+        "status": ""
+      }
+    },
+    {
+      "app": "Plot",
+      "surface": "Save fail / read-only",
+      "expected": "error status; chip should not stick on Saving… forever",
+      "seen": {
+        "chip": {
+          "state": "saved",
+          "text": "Saved"
+        },
+        "status": "",
+        "body": "Plot File P150 RENAMED INSIDE Rename this Project Rename Save now Ctrl+S Add a Sheet New Project… Open another PLT… Every action is written to the .plt as you work. P150 Renamed Inside A A1 Saved Issue Floor plan 25% STENCIL Search Blocks CAMERAS IP C C DOORS CR CR · Doors D D · …"
+      }
+    },
+    {
+      "app": "Survey",
+      "surface": "Files after Plot mutations",
+      "expected": "DB job names P150ZIG307e and P150ZIG307eB still listed even after B deleted on disk and A renamed in Plot",
+      "seen": {
+        "signed": true,
+        "plotSec": "Home Survey Documents All files 0 Shared by me 0 Shared with me 0 Labels No labels yet Projects Templates Library Archive PO P150 Owner Synced · Pro Documents 0 files Ctrl K Export list New / Import File Sheet Status Project Last opened Created Last edited ↓ Size Labels No documents yet Upload a PDF, or drag one here, to start marking it up. New / Import Try a sample drawing",
+        "body": "Home Survey Documents All files 0 Shared by me 0 Shared with me 0 Labels No labels yet Projects Templates Library Archive PO P150 Owner Synced · Pro Documents 0 files Ctrl K Export list New / Import File Sheet Status Project Last opened Created Last edited ↓ Size Labels No documents yet Upload a PDF, or drag one here, to start marking it up. New / Import Try a sample drawing"
+      }
+    }
+  ],
+  "notes": [
+    "[2026-12-14T07:52:31.006Z] seed start",
+    "[2026-12-14T07:52:32.765Z] seed exit 0 SET DELETE 0 DELETE 0 DELETE 0 DELETE 0 DELETE 0 DELETE 0 DELETE 0 DELETE 0 DELETE 0 DELETE 0 DELETE 0 DELETE 0 DELETE 0 DELETE 0 DELETE 0 DELETE 0 DELETE 0 DELETE 0 DELETE 0 DELETE 0 DELETE 0 DELETE 0 DELETE 0 DELETE 0 DELETE 0 DELETE 0 DELETE 0 DELETE 0 DELETE 0 DELETE 0 UPDATE 0 DELETE 0 DELETE 0 DELETE 0 DELETE 0 DELETE 0 DELETE 0 UPDATE 0 DELETE 0 DELETE 0 DELETE 0 DELETE 0 DELETE 0 DELETE 0 DELETE 0 DELETE 0 DELETE 0 DELETE 0 DELETE 0 DELETE 0 DELETE 0 DELETE 0 DELETE 0 DELETE 0 DELETE 0 DELETE 0 DELETE 0 DELETE 0 DELETE 0 SET status | protected_left | eddie_role | p19_rows | sample_name | leftover | leftover_lib --------------+----------------+------------+----------+-----------------…",
+    "[2026-12-14T07:52:35.178Z] ROW Plot Recent home {\"recent0\":[{\"text\":\"P12Pass12Job · P12Pass12Plot.plt\",\"path\":\"P12Pass12Job/P12Pass12Plot.plt\"},{\"text\":\"P150BAD · P150BAD.plt\",\"path\":\"P150BAD/P150BAD.plt\"},{\"text\":\"P150OLD · P150OLD.plt\",\"path\":\"P150OLD/P150OLD.plt\"},{\"text\":\"P150ZIG307e · P150ZIG307e.plt\",\"path\":\"P150ZIG307e/P150ZIG307e.plt\"},{\"text\":\"P150ZIG307eB · P150ZIG307eB.plt\",\"path\":\"P150ZIG307eB/P150ZIG307eB.plt\"}]…",
+    "[2026-12-14T07:52:37.615Z] ROW Plot Open from Recent {\"openedA\":{\"text\":\"P150ZIG307e · P150ZIG307e.plt\",\"path\":\"P150ZIG307e/P150ZIG307e.plt\"},\"marks\":5,\"save0\":{\"state\":\"saved\",\"text\":\"Saved\"},\"disk\":{\"job\":\"P150ZIG307e\",\"projectName\":\"P150ZIG307e\",\"version\":1,\"sheets\":1,\"deviceCount\":5,\"names\":[\"C-1-01|placed|A1|4|4\",\"C-1-02|placed|A1|10|4\",\"C-1-03|placed|A1|4|10\",\"C-1-04|placed|A1|10|10\",\"D-1-01|placed|A1|16|6\"],\"mtime\":1797234…",
+    "[2026-12-14T07:52:38.623Z] ROW Plot File menu {\"fileItems\":[\"P150ZIG307e\",\"Rename\",\"Save nowCtrl+S\",\"Add a Sheet\",\"New Project…\",\"Open another PLT…\",\"Every action is written to the .plt as you work.\"],\"hasSaveNow\":true,\"hasSaveAs\":false,\"hasDupJob\":false}",
+    "[2026-12-14T07:53:00.252Z] ROW Plot Save now {\"saveNow\":{\"state\":\"saved\",\"text\":\"Saved\"},\"statusNow\":\"\",\"stillOpen\":true}",
+    "[2026-12-14T07:53:03.323Z] ROW Plot Autosave indicator {\"savingChip\":{\"state\":\"saving\",\"text\":\"Saving…\"},\"savedChip\":{\"state\":\"saved\",\"text\":\"Saved\"},\"beforeMove\":[\"C-1-01|placed|A1|4|4\",\"C-1-02|placed|A1|10|4\",\"C-1-03|placed|A1|4|10\",\"C-1-04|placed|A1|10|10\",\"D-1-01|placed|A1|16|6\"],\"afterMove\":[\"C-1-01|placed|A1|4|4\",\"C-1-02|placed|A1|10|4\",\"C-1-03|placed|A1|4|10\",\"C-1-04|placed|A1|10|10\",\"D-1-01|placed|A1|16|6\",\"C-1-05|placed|A1…",
+    "[2026-12-14T07:53:05.304Z] ROW Plot Rename in app {\"titleName\":\"P150 Renamed Inside\",\"afterRename\":{\"job\":\"P150ZIG307e\",\"projectName\":\"P150 Renamed Inside\",\"version\":1,\"sheets\":1,\"deviceCount\":7,\"names\":[\"C-1-01|placed|A1|4|4\",\"C-1-02|placed|A1|10|4\",\"C-1-03|placed|A1|4|10\",\"C-1-04|placed|A1|10|10\",\"D-1-01|placed|A1|16|6\",\"C-1-05|placed|A1|4.009772327458747|4.009771685733973\",\"C-1-06|placed|A1|7.374258308767158|5.6920146763881…",
+    "[2026-12-14T07:53:06.513Z] ROW Plot Open another PLT {\"openDlg\":\"Open PLT P12Pass12Job · P12Pass12Plot.plt P150BAD · P150BAD.plt P150OLD · P150OLD.plt P150ZIG307e · P150ZIG307e.plt P150ZIG307eB · P150ZIG307eB.plt Cancel\",\"hasP12\":true,\"hasA\":true}",
+    "[2026-12-14T07:53:08.114Z] ROW Plot New Project / no Save As {\"createDlg\":\"Create Project Job folder Project name Create Cancel\"}",
+    "[2026-12-14T07:53:10.643Z] ROW Plot Disk duplicate {\"recentDup\":[{\"text\":\"P12Pass12Job · P12Pass12Plot.plt\",\"path\":\"P12Pass12Job/P12Pass12Plot.plt\"},{\"text\":\"P150BAD · P150BAD.plt\",\"path\":\"P150BAD/P150BAD.plt\"},{\"text\":\"P150DUP · P150DUP.plt\",\"path\":\"P150DUP/P150DUP.plt\"},{\"text\":\"P150OLD · P150OLD.plt\",\"path\":\"P150OLD/P150OLD.plt\"},{\"text\":\"P150ZIG307e · P150ZIG307e.plt\",\"path\":\"P150ZIG307e/P150ZIG307e.plt\"},{\"text\":\"P150ZIG30…",
+    "[2026-12-14T07:53:19.129Z] ROW Plot Two copies same job {\"toastA\":\"Plot File P150 Renamed Inside A A1 Saved Issue Floor plan 25% STENCIL Search Blocks CAMERAS IP C C DOORS CR CR · Doors D D · Doors DC DC · Doors MOTIONS MD MD BUTTONS PB PB ACP IP ACP ACP INTERCOMS IP IC IC SWITCHES IP Switch SW WAPS IP WAP WAP FURNITURE Chair FN Table FN Sofa FN UNPLACED (0) Drop a…\",\"toastB\":\"Plot File P150 Renamed Inside A A1 Saved Issue Floor pla…",
+    "[2026-12-14T07:54:02.712Z] ROW Plot Stale Recent / missing file {\"recentBeforeDel\":[{\"text\":\"P12Pass12Job · P12Pass12Plot.plt\",\"path\":\"P12Pass12Job/P12Pass12Plot.plt\"},{\"text\":\"P150BAD · P150BAD.plt\",\"path\":\"P150BAD/P150BAD.plt\"},{\"text\":\"P150DUP · P150DUP.plt\",\"path\":\"P150DUP/P150DUP.plt\"},{\"text\":\"P150OLD · P150OLD.plt\",\"path\":\"P150OLD/P150OLD.plt\"},{\"text\":\"P150ZIG307e · P150ZIG307e.plt\",\"path\":\"P150ZIG307e/P150ZIG307e.plt\"},{\"text\":\"P15…",
+    "[2026-12-14T07:54:04.699Z] ROW Plot Recent after disk delete + reload {\"recentAfterDel\":[{\"text\":\"P12Pass12Job · P12Pass12Plot.plt\",\"path\":\"P12Pass12Job/P12Pass12Plot.plt\"},{\"text\":\"P150BAD · P150BAD.plt\",\"path\":\"P150BAD/P150BAD.plt\"},{\"text\":\"P150DUP · P150DUP.plt\",\"path\":\"P150DUP/P150DUP.plt\"},{\"text\":\"P150OLD · P150OLD.plt\",\"path\":\"P150OLD/P150OLD.plt\"},{\"text\":\"P150ZIG307e · P150ZIG307e.plt\",\"path\":\"P150ZIG307e/P150ZIG307e.plt\"}],\"stillB\":fal…",
+    "[2026-12-14T07:54:06.410Z] ROW Plot Disk rename folder {\"recentMoved\":[{\"text\":\"P12Pass12Job · P12Pass12Plot.plt\",\"path\":\"P12Pass12Job/P12Pass12Plot.plt\"},{\"text\":\"P150BAD · P150BAD.plt\",\"path\":\"P150BAD/P150BAD.plt\"},{\"text\":\"P150DUP · P150DUP.plt\",\"path\":\"P150DUP/P150DUP.plt\"},{\"text\":\"P150MOVED · P150ZIG307e.plt\",\"path\":\"P150MOVED/P150ZIG307e.plt\"},{\"text\":\"P150OLD · P150OLD.plt\",\"path\":\"P150OLD/P150OLD.plt\"}],\"hasMoved\":true,\"ha…",
+    "[2026-12-14T07:54:29.108Z] ROW Plot Corrupt .plt {\"body\":\"Plot Shop drawings for a job. One .plt in the job folder. New Project Open… RECENT P12Pass12Job · P12Pass12Plot.plt P150BAD · P150BAD.plt P150DUP · P150DUP.plt P150OLD · P150OLD.plt P150ZIG307e · P150ZIG307e.plt PLT is not valid JSON\",\"status\":\"\"}",
+    "[2026-12-14T07:54:52.353Z] ROW Plot Older-format .plt {\"body\":\"Plot Shop drawings for a job. One .plt in the job folder. New Project Open… RECENT P12Pass12Job · P12Pass12Plot.plt P150BAD · P150BAD.plt P150DUP · P150DUP.plt P150OLD · P150OLD.plt P150ZIG307e · P150ZIG307e.plt Unsupported PLT version: 0\",\"status\":\"\"}",
+    "[2026-12-14T07:55:17.074Z] ROW Plot Save fail / read-only {\"chip\":{\"state\":\"saved\",\"text\":\"Saved\"},\"status\":\"\",\"body\":\"Plot File P150 RENAMED INSIDE Rename this Project Rename Save now Ctrl+S Add a Sheet New Project… Open another PLT… Every action is written to the .plt as you work. P150 Renamed Inside A A1 Saved Issue Floor plan 25% STENCIL Search Blocks CAMERAS IP C C DOORS CR CR · Doors D D · …\"}",
+    "[2026-12-14T07:55:43.338Z] ROW Survey Files after Plot mutations {\"signed\":true,\"plotSec\":\"Home Survey Documents All files 0 Shared by me 0 Shared with me 0 Labels No labels yet Projects Templates Library Archive PO P150 Owner Synced · Pro Documents 0 files Ctrl K Export list New / Import File Sheet Status Project Last opened Created Last edited ↓ Size Labels No documents yet Upload a PDF, or drag one here, to start marking it up. New / Impo…"
+  ],
+  "shas": {
+    "survey": "ea0896ff0",
+    "plot": "2671aee1f",
+    "walkthu": "e3d5943d0"
+  },
+  "survey": {
+    "dbJobs": "P150ZIG307e|P150ZIG307e.plt\nP150ZIG307eB|P150ZIG307eB.plt",
+    "followup": {
+      "hubVis": true,
+      "plotText": [
+        "From your Kal Voe account\nPlot\nP150ZIG307e\nOpen in Plot to export\nP150ZIG307eB\nOpen in Plot to export\nOpen Plot"
+      ],
+      "body": "Home Survey Documents Projects Templates Library Archive PO P150 Owner Synced · Pro Projects 1 project Ctrl K New project P150 markup job P P 2 New / Import Send to Plot Send to Walkthru Manage team Files Issues Tasks Activity Photos Files 0 Name Last edited by Edited No files in this project yet. From your Kal Voe account Plot P150ZIG307e Open in Plot to export P150ZIG307eB Open in Plot to export Open Plot Team PO P150 Owner Owner PE P150 Editor Editor",
+      "dbJobs": "P150ZIG307e|P150ZIG307e.plt\nP150ZIG307eB|P150ZIG307eB.plt"
+    }
+  },
+  "plot": {
+    "genA": {
+      "name": "P150ZIG307e",
+      "sheets": 1,
+      "devices": 5,
+      "project": "P150ZIG307e"
+    },
+    "genB": {
+      "name": "P150ZIG307eB",
+      "sheets": 1,
+      "devices": 1,
+      "project": "P150ZIG307eB"
+    },
+    "recentOrder": {
+      "order": [
+        "P12Pass12Job/P12Pass12Plot.plt",
+        "P150BAD/P150BAD.plt",
+        "P150OLD/P150OLD.plt",
+        "P150ZIG307e/P150ZIG307e.plt",
+        "P150ZIG307eB/P150ZIG307eB.plt"
+      ],
+      "alpha": [
+        "P12Pass12Job/P12Pass12Plot.plt",
+        "P150BAD/P150BAD.plt",
+        "P150OLD/P150OLD.plt",
+        "P150ZIG307e/P150ZIG307e.plt",
+        "P150ZIG307eB/P150ZIG307eB.plt"
+      ],
+      "isAlpha": true
+    }
+  },
+  "http": [],
+  "pageErrors": [],
+  "seed": {
+    "jobs": {
+      "jobs": "2",
+      "leftover": "2"
+    },
+    "vault": {
+      "eddie": "editor",
+      "sample": "E2E Sample Project",
+      "p19": "0",
+      "pin19": "P19 Camera pin",
+      "p12": true
+    }
+  },
+  "disk": {
+    "afterSeed": {
+      "A": {
+        "job": "P150ZIG307e",
+        "projectName": "P150ZIG307e",
+        "version": 1,
+        "sheets": 1,
+        "deviceCount": 5,
+        "names": [
+          "C-1-01|placed|A1|4|4",
+          "C-1-02|placed|A1|10|4",
+          "C-1-03|placed|A1|4|10",
+          "C-1-04|placed|A1|10|10",
+          "D-1-01|placed|A1|16|6"
+        ],
+        "mtime": 1797234752911.898
+      },
+      "B": {
+        "job": "P150ZIG307eB",
+        "projectName": "P150ZIG307eB",
+        "version": 1,
+        "sheets": 1,
+        "deviceCount": 1,
+        "names": [
+          "C-1-01|placed|A1|6|6"
+        ],
+        "mtime": 1797234753071.8982
+      },
+      "folders": [
+        "P12Pass12Job",
+        "P150BAD",
+        "P150OLD",
+        "P150ZIG307e",
+        "P150ZIG307eB"
+      ]
+    }
+  },
+  "mailpit": {
+    "total": 0,
+    "unread": 0
+  },
+  "leftover": 0,
+  "p12still": true
+}
