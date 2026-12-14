@@ -1,0 +1,343 @@
+{
+  "jwt": {
+    "before": "3600",
+    "after": "3600"
+  },
+  "attest": {
+    "eddie": "editor",
+    "sample": "E2E Sample Project",
+    "p19": "0",
+    "leftover": "0",
+    "leftoverEvents": "0",
+    "plotJobs": [
+      "P12Pass12Job"
+    ],
+    "jwt": "3600"
+  },
+  "shas": {
+    "survey": "ea0896ff0",
+    "plot": "2671aee1f",
+    "walkthu": "e3d5943d0"
+  },
+  "table": [
+    {
+      "app": "Survey",
+      "surface": "Activity after seed",
+      "expected": "project_created plus member_added for editor and viewer, named people, New York time groups",
+      "seen": {
+        "visible": true,
+        "copy": "Today, 12:15 AM SO Someone added [redacted] as viewer Just now SO Someone added [redacted] as editor Just now SO Someone created the project Just now",
+        "actions": [
+          "member_added",
+          "member_added",
+          "project_created"
+        ],
+        "count": 3
+      }
+    },
+    {
+      "app": "Survey",
+      "surface": "Activity after upload",
+      "expected": "document_added P136 by You/owner",
+      "seen": {
+        "visible": true,
+        "copy": "Today, 12:15 AM PO You set the revision of P136.pdf to '1' Just now PO You added P136.pdf Just now SO Someone added [redacted] as viewer Just now SO Someone added [redacted] as editor Just now SO Someone created the project Just now",
+        "actions": [
+          "document_revision",
+          "document_added",
+          "member_added",
+          "member_added",
+          "project_created"
+        ],
+        "count": 5
+      }
+    },
+    {
+      "app": "Survey",
+      "surface": "Activity after rename",
+      "expected": "document_renamed from P136 to P136-renamed",
+      "seen": {
+        "visible": true,
+        "copy": "Today, 12:15 AM PO You set the revision of P136.pdf to '1' Just now PO You added P136.pdf Just now SO Someone added [redacted] as viewer Just now SO Someone added [redacted] as editor Just now SO Someone created the project Just now",
+        "actions": [
+          "document_revision",
+          "document_added",
+          "member_added",
+          "member_added",
+          "project_created"
+        ],
+        "count": 5
+      }
+    },
+    {
+      "app": "Survey",
+      "surface": "Drawing History after markup",
+      "expected": "Owner added a rectangle, New York time, matches document_history_events",
+      "seen": {
+        "histCopy": "History 0 entries Everyone Only me Deleted Added Edited Deleted Restored No changes yet. What people add, move, change or delete shows up here.",
+        "tools": [
+          "Open account menu",
+          "Rectangle Select",
+          "Shapes",
+          "Text",
+          "Search text",
+          "Open account menu",
+          "Open account menu",
+          "Open link https://claude.com/",
+          "Drawing preferences: Pencil or Touch"
+        ]
+      }
+    },
+    {
+      "app": "Survey",
+      "surface": "Issue Activity",
+      "expected": "created + status + assignee by owner, no duplicates",
+      "seen": {
+        "itemAct": "P136 Owner assigned it to P136 Editor \u00b7 Just now P136 Owner changed the status from 'Draft' to 'Open' \u00b7 Just now P136 Owner created the issue \u00b7 Just now"
+      }
+    },
+    {
+      "app": "Survey",
+      "surface": "Activity after issue sequence",
+      "expected": "issue_created, status, assignee, archived, unarchived in order, owner actor",
+      "seen": {
+        "visible": false,
+        "copy": "Home P136.pdf Survey Documents Projects Templates Library Archive PO P136 Owner Synced \u00b7 Pro Archive 0 items Nothing in Archive Things you archive wait here for 30 days, so you can restore them. Go to documents",
+        "actions": [],
+        "count": 0
+      }
+    },
+    {
+      "app": "Survey",
+      "surface": "Activity after file archive/restore",
+      "expected": "document_archived then document_unarchived",
+      "seen": {
+        "visible": false,
+        "copy": "Home P136.pdf Survey Documents Projects Templates Library Archive PO P136 Owner Synced \u00b7 Pro Archive 0 items Nothing in Archive Things you archive wait here for 30 days, so you can restore them. Go to documents",
+        "actions": [],
+        "count": 0
+      }
+    },
+    {
+      "app": "Survey",
+      "surface": "Activity after role change",
+      "expected": "member_role viewer to editor, named person not only email",
+      "seen": {
+        "visible": false,
+        "copy": "Home Survey Documents Projects Templates Library Archive PO P136 Owner Synced \u00b7 Pro Archive 0 items Nothing in Archive Things you archive wait here for 30 days, so you can restore them. Go to documents",
+        "actions": [],
+        "count": 0
+      }
+    },
+    {
+      "app": "Survey",
+      "surface": "Activity after delete issue",
+      "expected": "issue_deleted still names P136-ISSUE",
+      "seen": {
+        "visible": false,
+        "copy": "Home Survey Documents Projects Templates Library Archive PO P136 Owner Synced \u00b7 Pro Archive 0 items Nothing in Archive Things you archive wait here for 30 days, so you can restore them. Go to documents",
+        "actions": [],
+        "count": 0
+      }
+    },
+    {
+      "app": "Survey",
+      "surface": "Documents Last edited",
+      "expected": "Last edited names the last person who changed the file, with a sensible time",
+      "seen": {
+        "docsCopy": "Home Survey Documents All files 1 Shared by me 0 Shared with me 0 Labels No labels yet Projects Templates Library Archive PO P136 Owner Synced \u00b7 Pro Documents 1 file Ctrl K Export list New / Import Needs review In progress Reviewed Revise and resubmit Approved Mine Has marks No marks Architectural 1 Open items No open items File Sheet Status Project Last opened Last edited \u2193 Labels P136.pdf A-101 Rev 1 Architectural 9 marks P136ZIG307e job 3 mins ago 12:26 AM Dec 14, 2026 Add label Preview P136.\u2026"
+      }
+    },
+    {
+      "app": "Survey",
+      "surface": "Notifications history",
+      "expected": "A history of assign/share events",
+      "seen": {
+        "hasBell": false
+      }
+    },
+    {
+      "app": "Survey",
+      "surface": "Editor sees owner history",
+      "expected": "Same project events, actors named, newest first",
+      "seen": {
+        "visible": true,
+        "copy": "Today, 12:15 AM SO Someone changed [redacted] from editor to viewer 1 min ago SO Someone changed [redacted] from viewer to editor 1 min ago PO P136 Owner assigned ISS-1 P136-ISSUE to You 3 mins ago PO P136 Owner changed the status of ISS-1 P136-ISSUE from 'Draft' to 'Open' 3 mins ago PO P136 Owner created the issue ISS-1 P136-ISSUE 3 mins ago PO P136 Owner set the revision of P136.pdf to '1' 4 mins ago PO P136 Owner added P136.pdf 4 mins ago SO Someone added [redacted] as viewer 4 mins ago SO Someone added [redacted] as editor 4 mins ago SO Someone created the project 4 mins ago",
+        "actions": [
+          "member_role",
+          "member_role",
+          "issue_assignee",
+          "issue_status",
+          "issue_created",
+          "document_revision",
+          "document_added",
+          "member_added",
+          "member_added",
+          "project_created"
+        ],
+        "count": 10
+      }
+    },
+    {
+      "app": "Survey",
+      "surface": "Last edited by after editor markup",
+      "expected": "Last edited by is the editor, not the original owner",
+      "seen": {
+        "files": "Home P136.pdf Survey Documents Projects Templates Library Archive PE P136 Editor Synced \u00b7 Pro Projects 1 project Ctrl K New project P136ZIG307e job P P P 3 New / Import Send to Plot Send to Walkthru Manage team Files Issues Tasks Activity Photos Files 1 Name Last edited by Edited P136.pdf PO P136 Today From your Kal Voe account Walkthru P136-W1 0 drawings \u00b7 \u2026",
+        "histEd": "History 0 entries Everyone Only me Deleted Added Edited Deleted Restored No changes yet. What people add, move, change or delete shows up here."
+      }
+    },
+    {
+      "app": "Survey",
+      "surface": "Viewer activity ACL",
+      "expected": "Viewer can read project activity they are allowed; no other projects",
+      "seen": {
+        "visible": true,
+        "copy": "Today, 12:15 AM SO Someone changed [redacted] from editor to viewer 1 min ago SO Someone changed [redacted] from viewer to editor 2 mins ago PO P136 Owner assigned ISS-1 P136-ISSUE to P136 Editor 4 mins ago PO P136 Owner changed the status of ISS-1 P136-ISSUE from 'Draft' to 'Open' 4 mins ago PO P136 Owner created the issue ISS-1 P136-ISSUE 4 mins ago PO P136 Owner set the revision of P136.pdf to '1' 4 mins ago PO P136 Owner added P136.pdf 4 mins ago SO Someone added [redacted] as viewer 4 mins ago SO Someone added [redacted] as editor 4 mins ago SO Someone created the project 4 mins ago",
+        "actions": [
+          "member_role",
+          "member_role",
+          "issue_assignee",
+          "issue_status",
+          "issue_created",
+          "document_revision",
+          "document_added",
+          "member_added",
+          "member_added",
+          "project_created"
+        ],
+        "count": 10
+      }
+    },
+    {
+      "app": "Survey",
+      "surface": "Viewer project list",
+      "expected": "Only P136ZIG307e job",
+      "seen": {
+        "names": [
+          "P136ZIG307e job",
+          "P136ZIG307e jobPPP3"
+        ]
+      }
+    },
+    {
+      "app": "Walkthu",
+      "surface": "History / activity",
+      "expected": "A durable activity log of share/role/edit, or an honest empty if the writer is missing",
+      "seen": {
+        "home": "Home Walkthru Documents 1 Projects Templates 0 Archive PO P136 Owner Synced \u00b7 Pro Documents 1 document Search documents Select New / Import File Project Last edited \u2193 Size P136-W1 P136ZIG307e job 2:00 AM Dec 14, 2026 Preview P136-W1 P136ZIG307e job Last edited Dec 14, 2026 Created Dec 14, 2026 Open Double-click a row to open it",
+        "open": "Home Walkthru Documents 1 Projects Templates 0 Archive PO P136 Owner Synced \u00b7 Pro Documents 1 document Search documents Select New / Import File Project Last edited \u2193 Size P136-W1 P136ZIG307e job 2:00 AM Dec 14, 2026 Preview P136-W1 P136ZIG307e job Last edited Dec 14, 2026 Created Dec 14, 2026 Open Double-click a row to open it",
+        "hasHistoryChrome": false,
+        "drawingHistTable": ""
+      }
+    },
+    {
+      "app": "Walkthu",
+      "surface": "Cross-app Survey history",
+      "expected": "Survey markup/issue changes do not appear here unless designed to",
+      "seen": {
+        "surveyChangeOnWalk": false
+      }
+    },
+    {
+      "app": "Plot",
+      "surface": "History panel",
+      "expected": "Named activity with person/action/time, or undo-only if that is all that ships",
+      "seen": {
+        "undoDisabled": "",
+        "undoAfter": null,
+        "plotHasSurvey": false,
+        "copy": "Plot File P136ZIG307e A A1 Saved Issue Floor plan 25% STENCIL Search Blocks CAMERAS IP C C DOORS CR CR \u00b7 Doors D D \u00b7 Doors DC DC \u00b7 Doors MOTIONS MD MD BUTTONS PB PB ACP IP ACP ACP INTERCOMS IP IC IC SWITCHES IP Switch SW WAPS IP WAP WAP FUR\u2026"
+      }
+    },
+    {
+      "app": "Plot",
+      "surface": "Cross-app Survey history",
+      "expected": "Survey issue/markup history does not appear on the Plot desk",
+      "seen": {
+        "plotHasSurvey": false
+      }
+    },
+    {
+      "app": "Survey",
+      "surface": "Mailpit after assign",
+      "expected": "Local only; assign-email if the flag sent one",
+      "seen": {
+        "count": 0
+      }
+    },
+    {
+      "app": "Survey",
+      "surface": "DB vs UI project_events",
+      "expected": "UI lines match DB person/action/object/time, newest first, no dupes",
+      "seen": {
+        "dbLines": 10,
+        "uniqueActions": [
+          "member_role",
+          "issue_assignee",
+          "issue_status",
+          "issue_created",
+          "document_revision",
+          "document_added",
+          "member_added",
+          "project_created"
+        ],
+        "dupCheck": false,
+        "sample": "member_role|[redacted]|editor>viewer|2026-12-14 05:29:14Z|actor=null || member_role|[redacted]|viewer>editor|2026-12-14 05:28:52Z|actor=null || issue_assignee|ISS-1 P136-ISSUE|>c36f1111-0002-4000-8000-000000000002|2026-12-14 05:27:01Z|actor=owner || issue_status|ISS-1 P136-ISSUE|draft>open|2026-12-14 05:27:00Z|actor=owner || issue_created|ISS-1 P136-ISSUE|>|2026-12-14 05:26:58Z|actor=owner || document_revision|P136.pdf|>1|2026-12-14 05:26:41Z|actor=owner || document_added|P136.pdf|>|2026-12-14 0\u2026",
+        "uiActions": []
+      }
+    },
+    {
+      "app": "Survey",
+      "surface": "DB document_history_events",
+      "expected": "Owner then editor markup rows; UI History lists both",
+      "seen": {
+        "history": "",
+        "uiOwner": "History 0 entries Everyone Only me Deleted Added Edited Deleted Restored No changes yet. What people add, move, change or delete shows up here.",
+        "uiEditor": "History 0 entries Everyone Only me Deleted Added Edited Deleted Restored No changes yet. What people add, move, change or delete shows up here."
+      }
+    },
+    {
+      "app": "Survey",
+      "surface": "DB project_item_events",
+      "expected": "Issue history rows survive delete of the issue or are gone with CASCADE",
+      "seen": {
+        "items": "assignee|>c36f1111-0002-4000-8000-000000000002|2026-12-14 05:27:01Z|actor=owner status|draft>open|2026-12-14 05:27:00Z|actor=owner created|>P136-ISSUE|2026-12-14 05:26:58Z|actor=owner"
+      }
+    }
+  ],
+  "survey": {
+    "actSeed": {
+      "visible": true,
+      "copy": "Today, 12:15 AM SO Someone added [redacted] as viewer Just now SO Someone added [redacted] as editor Just now SO Someone created the project Just now",
+      "actions": [
+        "member_added",
+        "member_added",
+        "project_created"
+      ],
+      "count": 3
+    },
+    "filesAfterUpload": "Home Survey Documents Projects Templates Library Archive PO P136 Owner Synced \u00b7 Pro Projects 1 project Ctrl K New project P136ZIG307e job P P P 3 New / Import Send to Plot Send to Walkthru Manage team Files Issues Tasks Activity Photos Files 1 Name Last edited by Edited P136.pdf PO P136 Today From your Kal Voe account Walkthru P136-W1 0 drawings \u00b7 0 nodes \u00b7 added Just now Open walk Site photos 0 Audio 0 Video 0 Notes 0 Next actions 0 Team PO P136 Owner Owner PE P136 Editor Editor PV P136 Viewer \u2026",
+    "drawingHistoryOwner": "History 0 entries Everyone Only me Deleted Added Edited Deleted Restored No changes yet. What people add, move, change or delete shows up here.",
+    "issueActivity": "P136 Owner assigned it to P136 Editor \u00b7 Just now P136 Owner changed the status from 'Draft' to 'Open' \u00b7 Just now P136 Owner created the issue \u00b7 Just now",
+    "team": "",
+    "hasBell": false,
+    "drawingHistoryEditor": "History 0 entries Everyone Only me Deleted Added Edited Deleted Restored No changes yet. What people add, move, change or delete shows up here.",
+    "viewerCanCreate": false,
+    "mailpit": "{\"total\":0,\"unread\":0,\"count\":0,\"messages_count\":0,\"messages_unread\":0,\"start\":0,\"tags\":[],\"messages\":[]}",
+    "mailpitCount": 0
+  },
+  "walk": {
+    "home": "Home Walkthru Documents 1 Projects Templates 0 Archive PO P136 Owner Synced \u00b7 Pro Documents 1 document Search documents Select New / Import File Project Last edited \u2193 Size P136-W1 P136ZIG307e job 2:00 AM Dec 14, 2026 Preview P136-W1 P136ZIG307e job Last edited Dec 14, 2026 Created Dec 14, 2026 Open Double-click a row to open it",
+    "hasHistoryChrome": false
+  },
+  "plot": {
+    "undoDisabled": "",
+    "redoDisabled": "",
+    "undoAfter": null
+  },
+  "tz": {
+    "vm": "UTC +0000",
+    "browser": "America/New_York"
+  }
+}

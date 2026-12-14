@@ -1,0 +1,19 @@
+{
+  "01-activity-seed": "Survey project Activity after seed. Three lines: Someone created the project, Someone added a teammate as editor, Someone added a teammate as viewer. Bucket Today, 12:15 AM (America/New_York). Member names are masked emails.",
+  "02-files-after-upload": "Survey Files after uploading P136.pdf. Last edited by is PO P136 (owner). Toast: Added 1 PDF to P136ZIG307e job. Team lists Owner, Editor, Viewer.",
+  "03-activity-after-upload": "Survey Activity after the upload. You added P136.pdf and You set the revision of P136.pdf to '1', then the three seed lines. Bucket Today, 12:15 AM.",
+  "07-drawing-history": "Survey drawing History on P136.pdf: 0 entries. Empty copy: No changes yet. What people add, move, change or delete shows up here. Fixture marks are still on the sheet.",
+  "09-issue-created": "Survey Issues list after owner created P136-ISSUE (ISS-1).",
+  "10-issue-status-assign": "Survey issue ISS-1 P136-ISSUE after owner set Status to Open and Assignee to P136 Editor. Discussion tab is selected; Activity is the next tab.",
+  "11-issue-activity": "Survey issue Activity for ISS-1. Newest first: P136 Owner assigned it to P136 Editor; changed status from Draft to Open; created the issue. Times are Just now.",
+  "24-documents-last-edited": "Survey Documents ledger for P136.pdf. Last edited 12:26 AM Dec 14, 2026 (America/New_York). 9 marks. Last edited is a timestamp, not a person. Team on the preview is P136 Owner (you).",
+  "26-editor-activity": "Survey Activity as editor. Newest first: Someone changed a teammate editor to viewer, then viewer to editor; P136 Owner assigned ISS-1 to You, changed status, created the issue, set revision, added P136.pdf; Someone added teammates and created the project. Bucket Today, 12:15 AM.",
+  "29-editor-files-after-markup": "Survey Files as editor after the draw attempt. Last edited by is still PO P136 Today, not the editor.",
+  "30-viewer-activity": "Survey Activity as viewer. Same 10 lines as the editor, including role changes and the owner's issue work. Viewer has Manage team. No New / Import.",
+  "33-walk-home": "Walkthu Documents for P136-W1. Last edited 2:00 AM Dec 14, 2026 (seed 07:00 UTC in America/New_York). No Activity or History column. Preview Last edited is the date only.",
+  "35-plot-home": "Plot home. Recent lists P12Pass12Job (not opened) and throwaway P136ZIG307e. No Sign in.",
+  "36-plot-desk": "Plot desk for P136ZIG307e. Camera C-1-01 on the sheet. Bottom bar has Undo/Redo. No person/time activity list. Place floor plan overlay.",
+  "40-manage-team": "Survey Manage team on P136ZIG307e job. Three members: P136 Owner creator, P136 Editor, P136 Viewer. Added Dec 14, 2026. Addresses masked. Invite and Done.",
+  "42-history-after-r": "Survey drawing History after that R-drag: 0 entries. DB document_history_events=0 and document_annotations=0.",
+  "43-activity-after-draw": "Survey Activity after the R-drag. You added P136.pdf plus the three Someone seed lines. No markup line. Bucket Today, 12:30 AM."
+}
