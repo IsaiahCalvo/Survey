@@ -4,7 +4,7 @@ Local e2e only. Throwaway Owner / Eddie Editor / Vera Viewer. Vault testers unto
 
 ## GitHub
 
-- New: Survey #TBD — Page Issue pin saves as a comment face (no ISS-n, no status color) and never becomes an Issues-tab row
+- New: Survey #2622 — Page Issue pin saves as a comment face (no ISS-n, no status color) and never becomes an Issues-tab row
 - Comment: Survey #2140 — Page Issue composer now exists; punch still does not join the ISS list
 - Comment: Survey #2468 — owner’s own status/due/assignee land on project Activity; labels do not; still no Walkthru/Plot fanout
 - Comment: Survey #2620 — Issues tab still has no count badge while Unstarted/Started/Done chips count
