@@ -6,8 +6,8 @@ Local e2e only. JWT 3600. leftover 0. P12Pass12Job never opened. production ref 
 
 No new issues. Comments only:
 
-- Plot #641 (closed): local `2671aee1f` Issue PDF still drops lines, rectangles, text boxes, and callouts. Numbered notes and devices print.
-- Plot #793: current desk has no Dimension or Measure tool. Calibrate Drawing Scale is disabled without an underlay. Line Distance is paper inches, not a dimension entity.
+- [Plot #641](https://github.com/IsaiahCalvo/Plot/issues/641#issuecomment-7692334976) (closed): local `2671aee1f` Issue PDF still drops lines, rectangles, text boxes, and callouts. Numbered notes and devices print.
+- [Plot #793](https://github.com/IsaiahCalvo/Plot/issues/793#issuecomment-7692334982): current desk has no Dimension or Measure tool. Calibrate Drawing Scale is disabled without an underlay. Line Distance is paper inches, not a dimension entity.
 
 Skipped: overlay covering devices is still #937 (no new surface). Cable is labeled Reserved · not authored in v1 (not a bug). Callout/text are not bound to a device id.
 
