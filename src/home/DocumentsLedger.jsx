@@ -8,7 +8,7 @@
    store yet (page count, revision, per-event activity) fall back gracefully
    without changing the layout.
 */
-import { useState, useMemo, useEffect, useRef, useCallback } from 'react';
+import { useState, useMemo, useEffect, useLayoutEffect, useRef, useCallback } from 'react';
 import useStaysForExit from '../hooks/useStaysForExit.js';
 import { MOTION_MS, prefersReducedMotion } from '../utils/motion.js';
 import { isFeatureOn } from '../featureFlags.js';
@@ -58,7 +58,7 @@ import {
 import { keyboardControlProps } from '../utils/keyboardActivation.js';
 import { preloadPdfViewerNow } from '../utils/pdfViewerPrefetch.js';
 import {
-  DENSITY_ROW, HOME_SORTS, LIST_DENSITIES, firstSortDir, homeLedgerColumns, homeViewCounts, inHomeView,
+  DENSITY_ROW, HOME_SORTS, contentBoxWidth, LIST_DENSITIES, firstSortDir, homeLedgerColumns, homeViewCounts, inHomeView,
   matchesHomeSearch, readListView, relativeTime, sortHomeRows, tagCounts, writeListView,
 } from './homeLibrary.js';
 import { useHomeExtras } from './homeLibraryData.js';
@@ -368,9 +368,14 @@ export default function DocumentsLedger({
   const [tagPopover, setTagPopover] = useState(null);
   const [listWidth, setListWidth] = useState(0);
   const listScrollRef = useRef(null);
-  useEffect(() => {
+  /* KAL-907: read the list's width before the first paint. It used to start
+     at 0 and wait for the ResizeObserver, so the first frame drew every
+     column and then dropped the ones that do not fit. */
+  useLayoutEffect(() => {
     const el = listScrollRef.current;
-    if (!extrasOn || !el || typeof ResizeObserver === 'undefined') return undefined;
+    if (!extrasOn || !el) return undefined;
+    setListWidth(Math.round(contentBoxWidth(el)));
+    if (typeof ResizeObserver === 'undefined') return undefined;
     const observer = new ResizeObserver(([entry]) => setListWidth(Math.round(entry.contentRect.width)));
     observer.observe(el);
     return () => observer.disconnect();

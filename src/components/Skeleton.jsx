@@ -53,41 +53,60 @@ function PhoneRows({ count = 7 }) {
   );
 }
 
-// Home → Documents: the ledger table plus its preview pane.
-export function DocumentsSkeleton({ rows = 8, label = 'Loading documents…' }) {
+// Home → Documents: the ledger table plus its preview pane. KAL-907: every
+// size here is the loaded screen's own (DocumentsLedger + hub.css), so nothing
+// moves when the documents land: the card's 2.2 : 1 split, the list's columns
+// and their narrow-pane drops, the header and row heights, the 23 x 30 page in
+// the thumbnail column, and a Letter page in the preview at most 360 px tall.
+// `chipRows`: the review / register filter rows the list will show over its
+// header (Nightly flags), held as grey pills of the chips' height.
+// Widths of the real chips (Needs review … No marks; No discipline, Open
+// items, No open items), so the grey row wraps where the loaded one does.
+const CHIP_WIDTHS = {
+  review: [98, 85, 90, 146, 87, 44, 80, 73],
+  register: [100, 81, 100],
+};
+const chipRowNames = (chipRows) => (Array.isArray(chipRows) ? chipRows : range(chipRows).map((r) => (r === 0 ? 'review' : 'register')));
+
+export function DocumentsSkeleton({ rows = 8, label = 'Loading documents…', chipRows = 0 }) {
   return (
     <Skeleton label={label} className="sk-root" style={{ display: 'flex', flex: 1, minHeight: 0 }}>
       <div className="sk-hub" aria-hidden="true">
         <div className="sk-card sk-docs">
           <div className="sk-docs-list">
+            {chipRowNames(chipRows).map((name) => (
+              <div className="sk-docs-chips" key={`chips-${name}`}>
+                {(CHIP_WIDTHS[name] || CHIP_WIDTHS.review).map((w, i) => <SkeletonBlock key={i} w={w} h={24} style={{ borderRadius: 999 }} />)}
+              </div>
+            ))}
             <div className="sk-docs-head">
               <span /><span />
-              <SkeletonBlock w={30} h={8} />
-              <SkeletonBlock w={44} h={8} />
+              <span className="sk-docs-head-label"><SkeletonBlock w={30} h={8} /></span>
+              <SkeletonBlock className="sk-col-project" w={44} h={8} />
               <SkeletonBlock w={60} h={8} />
-              <SkeletonBlock w={28} h={8} />
+              <SkeletonBlock className="sk-col-size" w={28} h={8} />
               <span />
             </div>
             {range(rows).map((i) => (
               <div className="sk-docs-row" key={i}>
                 <span />
-                <SkeletonBlock w={22} h={30} paper />
+                <SkeletonBlock w={23} h={30} paper />
                 <SkeletonBlock w={skeletonWidth(i)} h={11} />
-                <SkeletonBlock w={i % 3 === 1 ? 0 : skeletonWidth(i + 2, 1.2)} h={9} />
+                <SkeletonBlock className="sk-col-project" w={i % 3 === 1 ? 0 : skeletonWidth(i + 2, 1.2)} h={9} />
                 <span className="sk-stack">
                   <SkeletonBlock w={52} h={9} />
                   <SkeletonBlock w={78} h={8} />
                 </span>
-                <SkeletonBlock w={50} h={9} />
+                <SkeletonBlock className="sk-col-size" w={50} h={9} />
                 <span />
               </div>
             ))}
           </div>
           <div className="sk-docs-aside">
-            <SkeletonBlock w={52} h={8} />
-            <SkeletonBlock w="78%" h={14} style={{ marginTop: 8 }} />
-            <SkeletonBlock w="56%" h={9} />
-            <SkeletonBlock className="sk-preview" paper h="auto" />
+            <div className="sk-aside-head"><SkeletonBlock w={52} h={8} /></div>
+            <div className="sk-aside-title"><SkeletonBlock w="78%" h={14} /></div>
+            <div className="sk-aside-meta"><SkeletonBlock w="56%" h={9} /></div>
+            <div className="sk-aside-preview"><SkeletonBlock className="sk-preview" paper h="auto" /></div>
           </div>
         </div>
       </div>

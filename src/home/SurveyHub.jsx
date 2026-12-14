@@ -257,6 +257,9 @@ export default function SurveyHub({
   };
 
   const common = { onNav: navigateToTab, user, templatesLocked: false };
+  // The Documents header's gold button, as DocumentsLedger words it, so its
+  // loading header holds the same room (KAL-907).
+  const documentsPrimaryAction = onSuiteImport ? 'new-import' : onUpload ? 'upload' : null;
 
   /* Clicking "Settings" in the profile menu opens the settings page as a
      full-screen view over the hub. We still forward to the parent's
@@ -314,7 +317,7 @@ export default function SurveyHub({
     <HubChromeContext.Provider value={{ user, onSettings: openSettings, onConnectedStorage: openConnectedStorage, onSignOut, onSignIn, openProfileMenu, setOpenProfileMenu }}>
       {tab === 'documents' && (
         documentsInitialLoading ? (
-          <HubLoading {...common} tab="documents" />
+          <HubLoading {...common} tab="documents" primaryAction={documentsPrimaryAction} />
         ) : documentsLoadError && documents.length === 0 ? (
           <HubLoadError tabName="documents" error={documentsLoadError} onRetry={onRetryDocuments} />
         ) : (

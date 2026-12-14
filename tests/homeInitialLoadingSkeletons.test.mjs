@@ -123,7 +123,7 @@ test('primary tab navigation never waits on a first-visit code split', () => {
 test('first load shows tab-shaped skeleton rows and keeps the header still', () => {
   assert.match(LOADING, /<ProjectsSkeleton \/>/);
   assert.match(LOADING, /<TemplatesSkeleton \/>/);
-  assert.match(LOADING, /<DocumentsSkeleton \/>/);
+  assert.match(LOADING, /<DocumentsSkeleton chipRows=\{chipRows\} \/>/);
   assert.match(LOADING, /className="hub-loading-region" aria-busy="true"/);
   assert.doesNotMatch(LOADING, /QuietLoading/);
   assert.match(LOADING, /hub-loading-space/);
@@ -131,7 +131,7 @@ test('first load shows tab-shaped skeleton rows and keeps the header still', () 
   assert.match(CSS, /\.survey-hub \.hub-loading-region\s*\{[\s\S]*?position:\s*relative/);
   assert.match(SKELETON, /export const SKELETON_SHOW_AFTER_MS = 300;/);
   assert.match(SKELETON_CSS, /animation-delay: 300ms/, 'a fast load shows nothing');
-  assert.match(SKELETON_CSS, /\.sk-docs-row \{[^}]*height: 51px/, 'rows match the ledger row height');
+  assert.match(SKELETON_CSS, /\.sk-docs-row \{[^}]*height: calc\(1px \+ 20px \+ 2 \* 1\.35 \* 11px\)/, 'rows match the ledger row height');
 });
 
 test('loading treatment fits the app palette and accessibility settings', () => {
