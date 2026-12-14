@@ -1,0 +1,3322 @@
+{
+  "jwt": {
+    "before": "3600",
+    "after": "3600"
+  },
+  "attest": {
+    "eddie": "editor",
+    "sample": "E2E Sample Project",
+    "p19": "0",
+    "leftover": "0",
+    "plotJobs": [
+      "P12Pass12Job"
+    ],
+    "jwt": "3600",
+    "ok": true
+  },
+  "table": [
+    {
+      "id": "s-mark-0",
+      "action": "Survey draw markup",
+      "timing": "0s",
+      "delay": 0,
+      "crashHow": "cdp-Page.crash",
+      "survived": "lost",
+      "duplicates": 0,
+      "restore": false,
+      "presenceGhost": true,
+      "pltOk": true,
+      "plt": {
+        "exists": true,
+        "bytes": 13716,
+        "ok": true,
+        "devices": 0,
+        "sheets": 1,
+        "name": "P125ZIG307e",
+        "truncated": false
+      },
+      "pltBefore": {
+        "exists": true,
+        "bytes": 13716,
+        "ok": true,
+        "devices": 0,
+        "sheets": 1,
+        "name": "P125ZIG307e",
+        "truncated": false
+      },
+      "before": {
+        "t": "2026-12-14T02:22:07.651Z",
+        "docs": 1,
+        "anns": 0,
+        "items": 0,
+        "itemTitles": "",
+        "presence": 1,
+        "storage": 1,
+        "nodes": 0,
+        "nodeNotes": "",
+        "nodeTitles": "",
+        "walks": "P125ZIG307e walk",
+        "docNames": "clickable-link-test.pdf"
+      },
+      "afterCrash": {
+        "t": "2026-12-14T02:22:37.176Z",
+        "docs": 1,
+        "anns": 0,
+        "items": 0,
+        "itemTitles": "",
+        "presence": 1,
+        "storage": 1,
+        "nodes": 0,
+        "nodeNotes": "",
+        "nodeTitles": "",
+        "walks": "P125ZIG307e walk",
+        "docNames": "clickable-link-test.pdf"
+      },
+      "afterReopen": {
+        "t": "2026-12-14T02:23:05.587Z",
+        "docs": 1,
+        "anns": 0,
+        "items": 0,
+        "itemTitles": "",
+        "presence": 1,
+        "storage": 1,
+        "nodes": 0,
+        "nodeNotes": "",
+        "nodeTitles": "",
+        "walks": "P125ZIG307e walk",
+        "docNames": "clickable-link-test.pdf"
+      },
+      "reopen": {
+        "restoreUi": false,
+        "keys": [
+          "cloudRenderAnnotationsByPage_clickable-link-test.pdf-23183#1",
+          "annotationPersistenceActors:127d75d9-2398-4fdc-afb0-c53726bc95f7",
+          "cloudRenderAnnotationsByPage_clickable-link-test.pdf-23183"
+        ],
+        "text": "Home clickable-link-test.pdf PO PO Survey Documents All files 1 Shared by me 0 Shared with me 0 Labels No labels yet Projects Templates Archive PO P125 Owner Synced · Pro Documents 1 file Ctrl K Export list New / Import Needs review In progress Reviewed Revise and resubmit Approved Mine Has marks No marks No discipline 1 Open items No open items File Sheet Status Project Last opened Last edited ↓ …",
+        "href": "http://127.0.0.1:5173/"
+      },
+      "preShot": true,
+      "ms": 58897
+    },
+    {
+      "id": "s-mark-1000",
+      "action": "Survey draw markup",
+      "timing": "1s",
+      "delay": 1000,
+      "crashHow": "cdp-Page.crash",
+      "survived": "lost",
+      "duplicates": 0,
+      "restore": false,
+      "presenceGhost": true,
+      "pltOk": true,
+      "plt": {
+        "exists": true,
+        "bytes": 13716,
+        "ok": true,
+        "devices": 0,
+        "sheets": 1,
+        "name": "P125ZIG307e",
+        "truncated": false
+      },
+      "pltBefore": {
+        "exists": true,
+        "bytes": 13716,
+        "ok": true,
+        "devices": 0,
+        "sheets": 1,
+        "name": "P125ZIG307e",
+        "truncated": false
+      },
+      "before": {
+        "t": "2026-12-14T02:23:07.427Z",
+        "docs": 1,
+        "anns": 0,
+        "items": 0,
+        "itemTitles": "",
+        "presence": 1,
+        "storage": 1,
+        "nodes": 0,
+        "nodeNotes": "",
+        "nodeTitles": "",
+        "walks": "P125ZIG307e walk",
+        "docNames": "clickable-link-test.pdf"
+      },
+      "afterCrash": {
+        "t": "2026-12-14T02:23:37.851Z",
+        "docs": 1,
+        "anns": 0,
+        "items": 0,
+        "itemTitles": "",
+        "presence": 1,
+        "storage": 1,
+        "nodes": 0,
+        "nodeNotes": "",
+        "nodeTitles": "",
+        "walks": "P125ZIG307e walk",
+        "docNames": "clickable-link-test.pdf"
+      },
+      "afterReopen": {
+        "t": "2026-12-14T02:23:46.848Z",
+        "docs": 1,
+        "anns": 0,
+        "items": 0,
+        "itemTitles": "",
+        "presence": 1,
+        "storage": 1,
+        "nodes": 0,
+        "nodeNotes": "",
+        "nodeTitles": "",
+        "walks": "P125ZIG307e walk",
+        "docNames": "clickable-link-test.pdf"
+      },
+      "reopen": {
+        "restoreUi": false,
+        "keys": [
+          "cloudRenderAnnotationsByPage_clickable-link-test.pdf-23183#1",
+          "annotationPersistenceActors:127d75d9-2398-4fdc-afb0-c53726bc95f7",
+          "cloudRenderAnnotationsByPage_clickable-link-test.pdf-23183"
+        ],
+        "text": "Home clickable-link-test.pdf PO PO Survey Documents All files 1 Shared by me 0 Shared with me 0 Labels No labels yet Projects Templates Archive PO P125 Owner Synced · Pro Documents 1 file Ctrl K Export list New / Import Needs review In progress Reviewed Revise and resubmit Approved Mine Has marks No marks No discipline 1 Open items No open items File Sheet Status Project Last opened Last edited ↓ …",
+        "href": "http://127.0.0.1:5173/"
+      },
+      "preShot": true,
+      "ms": 40294
+    },
+    {
+      "id": "s-mark-3000",
+      "action": "Survey draw markup",
+      "timing": "3s",
+      "delay": 3000,
+      "crashHow": "cdp-Page.crash",
+      "survived": "lost",
+      "duplicates": 0,
+      "restore": false,
+      "presenceGhost": true,
+      "pltOk": true,
+      "plt": {
+        "exists": true,
+        "bytes": 13716,
+        "ok": true,
+        "devices": 0,
+        "sheets": 1,
+        "name": "P125ZIG307e",
+        "truncated": false
+      },
+      "pltBefore": {
+        "exists": true,
+        "bytes": 13716,
+        "ok": true,
+        "devices": 0,
+        "sheets": 1,
+        "name": "P125ZIG307e",
+        "truncated": false
+      },
+      "before": {
+        "t": "2026-12-14T02:23:48.878Z",
+        "docs": 1,
+        "anns": 0,
+        "items": 0,
+        "itemTitles": "",
+        "presence": 1,
+        "storage": 1,
+        "nodes": 0,
+        "nodeNotes": "",
+        "nodeTitles": "",
+        "walks": "P125ZIG307e walk",
+        "docNames": "clickable-link-test.pdf"
+      },
+      "afterCrash": {
+        "t": "2026-12-14T02:24:21.330Z",
+        "docs": 1,
+        "anns": 0,
+        "items": 0,
+        "itemTitles": "",
+        "presence": 1,
+        "storage": 1,
+        "nodes": 0,
+        "nodeNotes": "",
+        "nodeTitles": "",
+        "walks": "P125ZIG307e walk",
+        "docNames": "clickable-link-test.pdf"
+      },
+      "afterReopen": {
+        "t": "2026-12-14T02:24:49.988Z",
+        "docs": 1,
+        "anns": 0,
+        "items": 0,
+        "itemTitles": "",
+        "presence": 1,
+        "storage": 1,
+        "nodes": 0,
+        "nodeNotes": "",
+        "nodeTitles": "",
+        "walks": "P125ZIG307e walk",
+        "docNames": "clickable-link-test.pdf"
+      },
+      "reopen": {
+        "restoreUi": false,
+        "keys": [
+          "cloudRenderAnnotationsByPage_clickable-link-test.pdf-23183#1",
+          "annotationPersistenceActors:127d75d9-2398-4fdc-afb0-c53726bc95f7",
+          "cloudRenderAnnotationsByPage_clickable-link-test.pdf-23183"
+        ],
+        "text": "Home clickable-link-test.pdf PO PO Survey Documents All files 1 Shared by me 0 Shared with me 0 Labels No labels yet Projects Templates Archive PO P125 Owner Synced · Pro Documents 1 file Ctrl K Export list New / Import Needs review In progress Reviewed Revise and resubmit Approved Mine Has marks No marks No discipline 1 Open items No open items File Sheet Status Project Last opened Last edited ↓ …",
+        "href": "http://127.0.0.1:5173/"
+      },
+      "preShot": true,
+      "ms": 62015
+    },
+    {
+      "id": "s-mark-10000",
+      "action": "Survey draw markup",
+      "timing": "10s",
+      "delay": 10000,
+      "crashHow": "cdp-Page.crash",
+      "survived": "lost",
+      "duplicates": 0,
+      "restore": false,
+      "presenceGhost": true,
+      "pltOk": true,
+      "plt": {
+        "exists": true,
+        "bytes": 13716,
+        "ok": true,
+        "devices": 0,
+        "sheets": 1,
+        "name": "P125ZIG307e",
+        "truncated": false
+      },
+      "pltBefore": {
+        "exists": true,
+        "bytes": 13716,
+        "ok": true,
+        "devices": 0,
+        "sheets": 1,
+        "name": "P125ZIG307e",
+        "truncated": false
+      },
+      "before": {
+        "t": "2026-12-14T02:24:52.266Z",
+        "docs": 1,
+        "anns": 0,
+        "items": 0,
+        "itemTitles": "",
+        "presence": 1,
+        "storage": 1,
+        "nodes": 0,
+        "nodeNotes": "",
+        "nodeTitles": "",
+        "walks": "P125ZIG307e walk",
+        "docNames": "clickable-link-test.pdf"
+      },
+      "afterCrash": {
+        "t": "2026-12-14T02:25:32.168Z",
+        "docs": 1,
+        "anns": 0,
+        "items": 0,
+        "itemTitles": "",
+        "presence": 1,
+        "storage": 1,
+        "nodes": 0,
+        "nodeNotes": "",
+        "nodeTitles": "",
+        "walks": "P125ZIG307e walk",
+        "docNames": "clickable-link-test.pdf"
+      },
+      "afterReopen": {
+        "t": "2026-12-14T02:26:00.621Z",
+        "docs": 1,
+        "anns": 0,
+        "items": 0,
+        "itemTitles": "",
+        "presence": 1,
+        "storage": 1,
+        "nodes": 0,
+        "nodeNotes": "",
+        "nodeTitles": "",
+        "walks": "P125ZIG307e walk",
+        "docNames": "clickable-link-test.pdf"
+      },
+      "reopen": {
+        "restoreUi": false,
+        "keys": [
+          "cloudRenderAnnotationsByPage_clickable-link-test.pdf-23183#1",
+          "annotationPersistenceActors:127d75d9-2398-4fdc-afb0-c53726bc95f7",
+          "cloudRenderAnnotationsByPage_clickable-link-test.pdf-23183"
+        ],
+        "text": "Home clickable-link-test.pdf PO PO Survey Documents All files 1 Shared by me 0 Shared with me 0 Labels No labels yet Projects Templates Archive PO P125 Owner Synced · Pro Documents 1 file Ctrl K Export list New / Import Needs review In progress Reviewed Revise and resubmit Approved Mine Has marks No marks No discipline 1 Open items No open items File Sheet Status Project Last opened Last edited ↓ …",
+        "href": "http://127.0.0.1:5173/"
+      },
+      "preShot": true,
+      "ms": 69006
+    },
+    {
+      "id": "s-issue-0",
+      "action": "Survey Create issue",
+      "timing": "0s",
+      "delay": 0,
+      "crashHow": "cdp-Page.crash",
+      "survived": "lost",
+      "duplicates": 0,
+      "restore": false,
+      "presenceGhost": true,
+      "pltOk": true,
+      "plt": {
+        "exists": true,
+        "bytes": 13716,
+        "ok": true,
+        "devices": 0,
+        "sheets": 1,
+        "name": "P125ZIG307e",
+        "truncated": false
+      },
+      "pltBefore": {
+        "exists": true,
+        "bytes": 13716,
+        "ok": true,
+        "devices": 0,
+        "sheets": 1,
+        "name": "P125ZIG307e",
+        "truncated": false
+      },
+      "before": {
+        "t": "2026-12-14T02:26:02.169Z",
+        "docs": 1,
+        "anns": 0,
+        "items": 0,
+        "itemTitles": "",
+        "presence": 1,
+        "storage": 1,
+        "nodes": 0,
+        "nodeNotes": "",
+        "nodeTitles": "",
+        "walks": "P125ZIG307e walk",
+        "docNames": "clickable-link-test.pdf"
+      },
+      "afterCrash": {
+        "t": "2026-12-14T02:26:26.970Z",
+        "docs": 1,
+        "anns": 0,
+        "items": 0,
+        "itemTitles": "",
+        "presence": 1,
+        "storage": 1,
+        "nodes": 0,
+        "nodeNotes": "",
+        "nodeTitles": "",
+        "walks": "P125ZIG307e walk",
+        "docNames": "clickable-link-test.pdf"
+      },
+      "afterReopen": {
+        "t": "2026-12-14T02:26:51.583Z",
+        "docs": 1,
+        "anns": 0,
+        "items": 0,
+        "itemTitles": "",
+        "presence": 1,
+        "storage": 1,
+        "nodes": 0,
+        "nodeNotes": "",
+        "nodeTitles": "",
+        "walks": "P125ZIG307e walk",
+        "docNames": "clickable-link-test.pdf"
+      },
+      "reopen": {
+        "error": "TimeoutError: locator.click: Timeout 20000ms exceeded.\nCall log:\n  - waiting for getByText('Projects', { exact: true }).first()\n    - locator resolved to <button class=\"\">…</button>\n  - attempting click action\n    2 × waiting for element to be visible, enabled and stable\n      - element is visible, "
+      },
+      "preShot": false,
+      "ms": 50248
+    },
+    {
+      "id": "s-issue-1000",
+      "action": "Survey Create issue",
+      "timing": "1s",
+      "delay": 1000,
+      "crashHow": "cdp-Page.crash",
+      "survived": "lost",
+      "duplicates": 0,
+      "restore": false,
+      "presenceGhost": true,
+      "pltOk": true,
+      "plt": {
+        "exists": true,
+        "bytes": 13716,
+        "ok": true,
+        "devices": 0,
+        "sheets": 1,
+        "name": "P125ZIG307e",
+        "truncated": false
+      },
+      "pltBefore": {
+        "exists": true,
+        "bytes": 13716,
+        "ok": true,
+        "devices": 0,
+        "sheets": 1,
+        "name": "P125ZIG307e",
+        "truncated": false
+      },
+      "before": {
+        "t": "2026-12-14T02:26:53.618Z",
+        "docs": 1,
+        "anns": 0,
+        "items": 0,
+        "itemTitles": "",
+        "presence": 1,
+        "storage": 1,
+        "nodes": 0,
+        "nodeNotes": "",
+        "nodeTitles": "",
+        "walks": "P125ZIG307e walk",
+        "docNames": "clickable-link-test.pdf"
+      },
+      "afterCrash": {
+        "t": "2026-12-14T02:27:18.584Z",
+        "docs": 1,
+        "anns": 0,
+        "items": 0,
+        "itemTitles": "",
+        "presence": 1,
+        "storage": 1,
+        "nodes": 0,
+        "nodeNotes": "",
+        "nodeTitles": "",
+        "walks": "P125ZIG307e walk",
+        "docNames": "clickable-link-test.pdf"
+      },
+      "afterReopen": {
+        "t": "2026-12-14T02:27:43.142Z",
+        "docs": 1,
+        "anns": 0,
+        "items": 0,
+        "itemTitles": "",
+        "presence": 1,
+        "storage": 1,
+        "nodes": 0,
+        "nodeNotes": "",
+        "nodeTitles": "",
+        "walks": "P125ZIG307e walk",
+        "docNames": "clickable-link-test.pdf"
+      },
+      "reopen": {
+        "error": "TimeoutError: locator.click: Timeout 20000ms exceeded.\nCall log:\n  - waiting for getByText('Projects', { exact: true }).first()\n    - locator resolved to <button class=\"\">…</button>\n  - attempting click action\n    2 × waiting for element to be visible, enabled and stable\n      - element is visible, "
+      },
+      "preShot": false,
+      "ms": 50505
+    },
+    {
+      "id": "s-issue-3000",
+      "action": "Survey Create issue",
+      "timing": "3s",
+      "delay": 3000,
+      "crashHow": "cdp-Page.crash",
+      "survived": "lost",
+      "duplicates": 0,
+      "restore": false,
+      "presenceGhost": true,
+      "pltOk": true,
+      "plt": {
+        "exists": true,
+        "bytes": 13716,
+        "ok": true,
+        "devices": 0,
+        "sheets": 1,
+        "name": "P125ZIG307e",
+        "truncated": false
+      },
+      "pltBefore": {
+        "exists": true,
+        "bytes": 13716,
+        "ok": true,
+        "devices": 0,
+        "sheets": 1,
+        "name": "P125ZIG307e",
+        "truncated": false
+      },
+      "before": {
+        "t": "2026-12-14T02:27:45.085Z",
+        "docs": 1,
+        "anns": 0,
+        "items": 0,
+        "itemTitles": "",
+        "presence": 1,
+        "storage": 1,
+        "nodes": 0,
+        "nodeNotes": "",
+        "nodeTitles": "",
+        "walks": "P125ZIG307e walk",
+        "docNames": "clickable-link-test.pdf"
+      },
+      "afterCrash": {
+        "t": "2026-12-14T02:28:10.130Z",
+        "docs": 1,
+        "anns": 0,
+        "items": 0,
+        "itemTitles": "",
+        "presence": 1,
+        "storage": 1,
+        "nodes": 0,
+        "nodeNotes": "",
+        "nodeTitles": "",
+        "walks": "P125ZIG307e walk",
+        "docNames": "clickable-link-test.pdf"
+      },
+      "afterReopen": {
+        "t": "2026-12-14T02:28:34.252Z",
+        "docs": 1,
+        "anns": 0,
+        "items": 0,
+        "itemTitles": "",
+        "presence": 1,
+        "storage": 1,
+        "nodes": 0,
+        "nodeNotes": "",
+        "nodeTitles": "",
+        "walks": "P125ZIG307e walk",
+        "docNames": "clickable-link-test.pdf"
+      },
+      "reopen": {
+        "error": "TimeoutError: locator.click: Timeout 20000ms exceeded.\nCall log:\n  - waiting for getByText('Projects', { exact: true }).first()\n    - locator resolved to <button class=\"\">…</button>\n  - attempting click action\n    2 × waiting for element to be visible, enabled and stable\n      - element is visible, "
+      },
+      "preShot": false,
+      "ms": 50186
+    },
+    {
+      "id": "s-issue-10000",
+      "action": "Survey Create issue",
+      "timing": "10s",
+      "delay": 10000,
+      "crashHow": "cdp-Page.crash",
+      "survived": "lost",
+      "duplicates": 0,
+      "restore": false,
+      "presenceGhost": true,
+      "pltOk": true,
+      "plt": {
+        "exists": true,
+        "bytes": 13716,
+        "ok": true,
+        "devices": 0,
+        "sheets": 1,
+        "name": "P125ZIG307e",
+        "truncated": false
+      },
+      "pltBefore": {
+        "exists": true,
+        "bytes": 13716,
+        "ok": true,
+        "devices": 0,
+        "sheets": 1,
+        "name": "P125ZIG307e",
+        "truncated": false
+      },
+      "before": {
+        "t": "2026-12-14T02:28:36.047Z",
+        "docs": 1,
+        "anns": 0,
+        "items": 0,
+        "itemTitles": "",
+        "presence": 1,
+        "storage": 1,
+        "nodes": 0,
+        "nodeNotes": "",
+        "nodeTitles": "",
+        "walks": "P125ZIG307e walk",
+        "docNames": "clickable-link-test.pdf"
+      },
+      "afterCrash": {
+        "t": "2026-12-14T02:29:01.005Z",
+        "docs": 1,
+        "anns": 0,
+        "items": 0,
+        "itemTitles": "",
+        "presence": 1,
+        "storage": 1,
+        "nodes": 0,
+        "nodeNotes": "",
+        "nodeTitles": "",
+        "walks": "P125ZIG307e walk",
+        "docNames": "clickable-link-test.pdf"
+      },
+      "afterReopen": {
+        "t": "2026-12-14T02:29:25.584Z",
+        "docs": 1,
+        "anns": 0,
+        "items": 0,
+        "itemTitles": "",
+        "presence": 1,
+        "storage": 1,
+        "nodes": 0,
+        "nodeNotes": "",
+        "nodeTitles": "",
+        "walks": "P125ZIG307e walk",
+        "docNames": "clickable-link-test.pdf"
+      },
+      "reopen": {
+        "error": "TimeoutError: locator.click: Timeout 20000ms exceeded.\nCall log:\n  - waiting for getByText('Projects', { exact: true }).first()\n    - locator resolved to <button class=\"\">…</button>\n  - attempting click action\n    2 × waiting for element to be visible, enabled and stable\n      - element is visible, "
+      },
+      "preShot": false,
+      "ms": 50420
+    },
+    {
+      "id": "s-issuedraft-0",
+      "action": "Survey issue title typed, not created",
+      "timing": "0s",
+      "delay": 0,
+      "crashHow": "cdp-Page.crash",
+      "survived": "lost",
+      "duplicates": 0,
+      "restore": false,
+      "presenceGhost": true,
+      "pltOk": true,
+      "plt": {
+        "exists": true,
+        "bytes": 13716,
+        "ok": true,
+        "devices": 0,
+        "sheets": 1,
+        "name": "P125ZIG307e",
+        "truncated": false
+      },
+      "pltBefore": {
+        "exists": true,
+        "bytes": 13716,
+        "ok": true,
+        "devices": 0,
+        "sheets": 1,
+        "name": "P125ZIG307e",
+        "truncated": false
+      },
+      "before": {
+        "t": "2026-12-14T02:29:27.572Z",
+        "docs": 1,
+        "anns": 0,
+        "items": 0,
+        "itemTitles": "",
+        "presence": 1,
+        "storage": 1,
+        "nodes": 0,
+        "nodeNotes": "",
+        "nodeTitles": "",
+        "walks": "P125ZIG307e walk",
+        "docNames": "clickable-link-test.pdf"
+      },
+      "afterCrash": {
+        "t": "2026-12-14T02:29:52.542Z",
+        "docs": 1,
+        "anns": 0,
+        "items": 0,
+        "itemTitles": "",
+        "presence": 1,
+        "storage": 1,
+        "nodes": 0,
+        "nodeNotes": "",
+        "nodeTitles": "",
+        "walks": "P125ZIG307e walk",
+        "docNames": "clickable-link-test.pdf"
+      },
+      "afterReopen": {
+        "t": "2026-12-14T02:30:17.428Z",
+        "docs": 1,
+        "anns": 0,
+        "items": 0,
+        "itemTitles": "",
+        "presence": 1,
+        "storage": 1,
+        "nodes": 0,
+        "nodeNotes": "",
+        "nodeTitles": "",
+        "walks": "P125ZIG307e walk",
+        "docNames": "clickable-link-test.pdf"
+      },
+      "reopen": {
+        "error": "TimeoutError: locator.click: Timeout 20000ms exceeded.\nCall log:\n  - waiting for getByText('Projects', { exact: true }).first()\n    - locator resolved to <button class=\"\">…</button>\n  - attempting click action\n    2 × waiting for element to be visible, enabled and stable\n      - element is visible, "
+      },
+      "preShot": false,
+      "ms": 50868
+    },
+    {
+      "id": "s-issuedraft-3000",
+      "action": "Survey issue title typed, not created",
+      "timing": "3s",
+      "delay": 3000,
+      "crashHow": "cdp-Page.crash",
+      "survived": "lost",
+      "duplicates": 0,
+      "restore": false,
+      "presenceGhost": true,
+      "pltOk": true,
+      "plt": {
+        "exists": true,
+        "bytes": 13716,
+        "ok": true,
+        "devices": 0,
+        "sheets": 1,
+        "name": "P125ZIG307e",
+        "truncated": false
+      },
+      "pltBefore": {
+        "exists": true,
+        "bytes": 13716,
+        "ok": true,
+        "devices": 0,
+        "sheets": 1,
+        "name": "P125ZIG307e",
+        "truncated": false
+      },
+      "before": {
+        "t": "2026-12-14T02:30:19.893Z",
+        "docs": 1,
+        "anns": 0,
+        "items": 0,
+        "itemTitles": "",
+        "presence": 1,
+        "storage": 1,
+        "nodes": 0,
+        "nodeNotes": "",
+        "nodeTitles": "",
+        "walks": "P125ZIG307e walk",
+        "docNames": "clickable-link-test.pdf"
+      },
+      "afterCrash": {
+        "t": "2026-12-14T02:30:44.663Z",
+        "docs": 1,
+        "anns": 0,
+        "items": 0,
+        "itemTitles": "",
+        "presence": 1,
+        "storage": 1,
+        "nodes": 0,
+        "nodeNotes": "",
+        "nodeTitles": "",
+        "walks": "P125ZIG307e walk",
+        "docNames": "clickable-link-test.pdf"
+      },
+      "afterReopen": {
+        "t": "2026-12-14T02:31:09.017Z",
+        "docs": 1,
+        "anns": 0,
+        "items": 0,
+        "itemTitles": "",
+        "presence": 1,
+        "storage": 1,
+        "nodes": 0,
+        "nodeNotes": "",
+        "nodeTitles": "",
+        "walks": "P125ZIG307e walk",
+        "docNames": "clickable-link-test.pdf"
+      },
+      "reopen": {
+        "error": "TimeoutError: locator.click: Timeout 20000ms exceeded.\nCall log:\n  - waiting for getByText('Projects', { exact: true }).first()\n    - locator resolved to <button class=\"\">…</button>\n  - attempting click action\n    2 × waiting for element to be visible, enabled and stable\n      - element is visible, "
+      },
+      "preShot": false,
+      "ms": 50025
+    },
+    {
+      "id": "s-rename-0",
+      "action": "Survey rename typed, not confirmed",
+      "timing": "0s",
+      "delay": 0,
+      "crashHow": "cdp-Page.crash",
+      "survived": "survived",
+      "duplicates": 0,
+      "restore": false,
+      "presenceGhost": true,
+      "pltOk": true,
+      "plt": {
+        "exists": true,
+        "bytes": 13716,
+        "ok": true,
+        "devices": 0,
+        "sheets": 1,
+        "name": "P125ZIG307e",
+        "truncated": false
+      },
+      "pltBefore": {
+        "exists": true,
+        "bytes": 13716,
+        "ok": true,
+        "devices": 0,
+        "sheets": 1,
+        "name": "P125ZIG307e",
+        "truncated": false
+      },
+      "before": {
+        "t": "2026-12-14T02:31:11.060Z",
+        "docs": 1,
+        "anns": 0,
+        "items": 0,
+        "itemTitles": "",
+        "presence": 1,
+        "storage": 1,
+        "nodes": 0,
+        "nodeNotes": "",
+        "nodeTitles": "",
+        "walks": "P125ZIG307e walk",
+        "docNames": "clickable-link-test.pdf"
+      },
+      "afterCrash": {
+        "t": "2026-12-14T02:31:18.323Z",
+        "docs": 1,
+        "anns": 0,
+        "items": 0,
+        "itemTitles": "",
+        "presence": 1,
+        "storage": 1,
+        "nodes": 0,
+        "nodeNotes": "",
+        "nodeTitles": "",
+        "walks": "P125ZIG307e walk",
+        "docNames": "clickable-link-test.pdf"
+      },
+      "afterReopen": {
+        "t": "2026-12-14T02:31:24.303Z",
+        "docs": 1,
+        "anns": 0,
+        "items": 0,
+        "itemTitles": "",
+        "presence": 1,
+        "storage": 1,
+        "nodes": 0,
+        "nodeNotes": "",
+        "nodeTitles": "",
+        "walks": "P125ZIG307e walk",
+        "docNames": "clickable-link-test.pdf"
+      },
+      "reopen": {
+        "restoreUi": false,
+        "keys": [
+          "cloudRenderAnnotationsByPage_clickable-link-test.pdf-23183#1",
+          "annotationPersistenceActors:127d75d9-2398-4fdc-afb0-c53726bc95f7",
+          "cloudRenderAnnotationsByPage_clickable-link-test.pdf-23183"
+        ],
+        "text": "Home Survey Documents All files 1 Shared by me 0 Shared with me 0 Labels No labels yet Projects Templates Archive PO P125 Owner Synced · Pro Documents 1 file Ctrl K Export list New / Import Needs review In progress Reviewed Revise and resubmit Approved Mine Has marks No marks No discipline 1 Open items No open items File Sheet Status Project Last opened Created Last edited ↓ Size Labels clickable-…",
+        "href": "http://127.0.0.1:5173/"
+      },
+      "preShot": true,
+      "ms": 14021
+    },
+    {
+      "id": "s-rename-3",
+      "action": "Survey rename confirmed",
+      "timing": "3s",
+      "delay": 3000,
+      "crashHow": "cdp-Page.crash",
+      "survived": "survived",
+      "duplicates": 0,
+      "restore": false,
+      "presenceGhost": true,
+      "pltOk": true,
+      "plt": {
+        "exists": true,
+        "bytes": 13716,
+        "ok": true,
+        "devices": 0,
+        "sheets": 1,
+        "name": "P125ZIG307e",
+        "truncated": false
+      },
+      "pltBefore": {
+        "exists": true,
+        "bytes": 13716,
+        "ok": true,
+        "devices": 0,
+        "sheets": 1,
+        "name": "P125ZIG307e",
+        "truncated": false
+      },
+      "before": {
+        "t": "2026-12-14T02:31:26.842Z",
+        "docs": 1,
+        "anns": 0,
+        "items": 0,
+        "itemTitles": "",
+        "presence": 1,
+        "storage": 1,
+        "nodes": 0,
+        "nodeNotes": "",
+        "nodeTitles": "",
+        "walks": "P125ZIG307e walk",
+        "docNames": "clickable-link-test.pdf"
+      },
+      "afterCrash": {
+        "t": "2026-12-14T02:31:36.798Z",
+        "docs": 1,
+        "anns": 0,
+        "items": 0,
+        "itemTitles": "",
+        "presence": 1,
+        "storage": 1,
+        "nodes": 0,
+        "nodeNotes": "",
+        "nodeTitles": "",
+        "walks": "P125ZIG307e walk",
+        "docNames": "P125 renamed-committed"
+      },
+      "afterReopen": {
+        "t": "2026-12-14T02:31:42.702Z",
+        "docs": 1,
+        "anns": 0,
+        "items": 0,
+        "itemTitles": "",
+        "presence": 1,
+        "storage": 1,
+        "nodes": 0,
+        "nodeNotes": "",
+        "nodeTitles": "",
+        "walks": "P125ZIG307e walk",
+        "docNames": "P125 renamed-committed"
+      },
+      "reopen": {
+        "restoreUi": false,
+        "keys": [
+          "cloudRenderAnnotationsByPage_clickable-link-test.pdf-23183#1",
+          "annotationPersistenceActors:127d75d9-2398-4fdc-afb0-c53726bc95f7",
+          "cloudRenderAnnotationsByPage_clickable-link-test.pdf-23183"
+        ],
+        "text": "Home Survey Documents All files 1 Shared by me 0 Shared with me 0 Labels No labels yet Projects Templates Archive PO P125 Owner Synced · Pro Documents 1 file Ctrl K Export list New / Import Needs review In progress Reviewed Revise and resubmit Approved Mine Has marks No marks Plumbing 1 Open items No open items File Sheet Status Project Last opened Created Last edited ↓ Size Labels P125 renamed-co…",
+        "href": "http://127.0.0.1:5173/"
+      },
+      "preShot": true,
+      "ms": 16652
+    },
+    {
+      "id": "s-upload-review-0",
+      "action": "Survey mid-upload (Review dialog, Upload not clicked)",
+      "timing": "0s",
+      "delay": 0,
+      "crashHow": "cdp-Page.crash",
+      "survived": "lost",
+      "duplicates": 0,
+      "restore": false,
+      "presenceGhost": true,
+      "pltOk": true,
+      "plt": {
+        "exists": true,
+        "bytes": 13716,
+        "ok": true,
+        "devices": 0,
+        "sheets": 1,
+        "name": "P125ZIG307e",
+        "truncated": false
+      },
+      "pltBefore": {
+        "exists": true,
+        "bytes": 13716,
+        "ok": true,
+        "devices": 0,
+        "sheets": 1,
+        "name": "P125ZIG307e",
+        "truncated": false
+      },
+      "before": {
+        "t": "2026-12-14T02:31:44.424Z",
+        "docs": 1,
+        "anns": 0,
+        "items": 0,
+        "itemTitles": "",
+        "presence": 1,
+        "storage": 1,
+        "nodes": 0,
+        "nodeNotes": "",
+        "nodeTitles": "",
+        "walks": "P125ZIG307e walk",
+        "docNames": "P125 renamed-committed"
+      },
+      "afterCrash": {
+        "t": "2026-12-14T02:31:50.980Z",
+        "docs": 1,
+        "anns": 0,
+        "items": 0,
+        "itemTitles": "",
+        "presence": 1,
+        "storage": 1,
+        "nodes": 0,
+        "nodeNotes": "",
+        "nodeTitles": "",
+        "walks": "P125ZIG307e walk",
+        "docNames": "P125 renamed-committed"
+      },
+      "afterReopen": {
+        "t": "2026-12-14T02:31:57.368Z",
+        "docs": 1,
+        "anns": 0,
+        "items": 0,
+        "itemTitles": "",
+        "presence": 1,
+        "storage": 1,
+        "nodes": 0,
+        "nodeNotes": "",
+        "nodeTitles": "",
+        "walks": "P125ZIG307e walk",
+        "docNames": "P125 renamed-committed"
+      },
+      "reopen": {
+        "restoreUi": false,
+        "keys": [
+          "cloudRenderAnnotationsByPage_clickable-link-test.pdf-23183#1",
+          "annotationPersistenceActors:127d75d9-2398-4fdc-afb0-c53726bc95f7",
+          "cloudRenderAnnotationsByPage_clickable-link-test.pdf-23183"
+        ],
+        "text": "Home Survey Documents All files 1 Shared by me 0 Shared with me 0 Labels No labels yet Projects Templates Archive PO P125 Owner Synced · Pro Documents 1 file Ctrl K Export list New / Import Needs review In progress Reviewed Revise and resubmit Approved Mine Has marks No marks Plumbing 1 Open items No open items File Sheet Status Project Last opened Created Last edited ↓ Size Labels P125 renamed-co…",
+        "href": "http://127.0.0.1:5173/"
+      },
+      "preShot": true,
+      "ms": 13541
+    },
+    {
+      "id": "s-upload-click-0",
+      "action": "Survey mid-upload (Upload clicked)",
+      "timing": "0s",
+      "delay": 0,
+      "crashHow": "cdp-Page.crash",
+      "survived": "lost",
+      "duplicates": 0,
+      "restore": false,
+      "presenceGhost": true,
+      "pltOk": true,
+      "plt": {
+        "exists": true,
+        "bytes": 13716,
+        "ok": true,
+        "devices": 0,
+        "sheets": 1,
+        "name": "P125ZIG307e",
+        "truncated": false
+      },
+      "pltBefore": {
+        "exists": true,
+        "bytes": 13716,
+        "ok": true,
+        "devices": 0,
+        "sheets": 1,
+        "name": "P125ZIG307e",
+        "truncated": false
+      },
+      "before": {
+        "t": "2026-12-14T02:31:59.048Z",
+        "docs": 1,
+        "anns": 0,
+        "items": 0,
+        "itemTitles": "",
+        "presence": 1,
+        "storage": 1,
+        "nodes": 0,
+        "nodeNotes": "",
+        "nodeTitles": "",
+        "walks": "P125ZIG307e walk",
+        "docNames": "P125 renamed-committed"
+      },
+      "afterCrash": {
+        "t": "2026-12-14T02:32:06.928Z",
+        "docs": 1,
+        "anns": 0,
+        "items": 0,
+        "itemTitles": "",
+        "presence": 1,
+        "storage": 1,
+        "nodes": 0,
+        "nodeNotes": "",
+        "nodeTitles": "",
+        "walks": "P125ZIG307e walk",
+        "docNames": "P125 renamed-committed"
+      },
+      "afterReopen": {
+        "t": "2026-12-14T02:32:32.455Z",
+        "docs": 1,
+        "anns": 0,
+        "items": 0,
+        "itemTitles": "",
+        "presence": 1,
+        "storage": 1,
+        "nodes": 0,
+        "nodeNotes": "",
+        "nodeTitles": "",
+        "walks": "P125ZIG307e walk",
+        "docNames": "P125 renamed-committed"
+      },
+      "reopen": {
+        "restoreUi": false,
+        "keys": [
+          "cloudRenderAnnotationsByPage_clickable-link-test.pdf-23183#1",
+          "annotationPersistenceActors:127d75d9-2398-4fdc-afb0-c53726bc95f7",
+          "cloudRenderAnnotationsByPage_clickable-link-test.pdf-23183"
+        ],
+        "text": "Home Survey Documents All files 1 Shared by me 0 Shared with me 0 Labels No labels yet Projects Templates Archive PO P125 Owner Synced · Pro Documents 1 file Ctrl K Export list New / Import Needs review In progress Reviewed Revise and resubmit Approved Mine Has marks No marks Plumbing 1 Open items No open items File Sheet Status Project Last opened Created Last edited ↓ Size Labels P125 renamed-co…",
+        "href": "http://127.0.0.1:5173/"
+      },
+      "preShot": true,
+      "ms": 34193
+    },
+    {
+      "id": "s-presence-1",
+      "action": "Survey presence while viewing PDF",
+      "timing": "1s",
+      "delay": 1000,
+      "crashHow": "cdp-Page.crash",
+      "survived": "lost",
+      "duplicates": 0,
+      "restore": false,
+      "presenceGhost": true,
+      "pltOk": true,
+      "plt": {
+        "exists": true,
+        "bytes": 13716,
+        "ok": true,
+        "devices": 0,
+        "sheets": 1,
+        "name": "P125ZIG307e",
+        "truncated": false
+      },
+      "pltBefore": {
+        "exists": true,
+        "bytes": 13716,
+        "ok": true,
+        "devices": 0,
+        "sheets": 1,
+        "name": "P125ZIG307e",
+        "truncated": false
+      },
+      "before": {
+        "t": "2026-12-14T02:32:34.828Z",
+        "docs": 1,
+        "anns": 0,
+        "items": 0,
+        "itemTitles": "",
+        "presence": 1,
+        "storage": 1,
+        "nodes": 0,
+        "nodeNotes": "",
+        "nodeTitles": "",
+        "walks": "P125ZIG307e walk",
+        "docNames": "P125 renamed-committed"
+      },
+      "afterCrash": {
+        "t": "2026-12-14T02:32:52.649Z",
+        "docs": 1,
+        "anns": 0,
+        "items": 0,
+        "itemTitles": "",
+        "presence": 1,
+        "storage": 1,
+        "nodes": 0,
+        "nodeNotes": "",
+        "nodeTitles": "",
+        "walks": "P125ZIG307e walk",
+        "docNames": "P125 renamed-committed"
+      },
+      "afterReopen": {
+        "t": "2026-12-14T02:33:31.240Z",
+        "docs": 1,
+        "anns": 0,
+        "items": 0,
+        "itemTitles": "",
+        "presence": 1,
+        "storage": 1,
+        "nodes": 0,
+        "nodeNotes": "",
+        "nodeTitles": "",
+        "walks": "P125ZIG307e walk",
+        "docNames": "P125 renamed-committed"
+      },
+      "reopen": {
+        "error": "TimeoutError: locator.waitFor: Timeout 12000ms exceeded.\nCall log:\n  - waiting for getByText(/clickable-link-test/i).first() to be visible\n"
+      },
+      "preShot": false,
+      "ms": 57328
+    },
+    {
+      "id": "w-note-0",
+      "action": "Walkthu pin note",
+      "timing": "0s",
+      "delay": 0,
+      "crashHow": "cdp-Page.crash",
+      "survived": "lost",
+      "duplicates": 0,
+      "restore": false,
+      "presenceGhost": true,
+      "pltOk": true,
+      "plt": {
+        "exists": true,
+        "bytes": 13716,
+        "ok": true,
+        "devices": 0,
+        "sheets": 1,
+        "name": "P125ZIG307e",
+        "truncated": false
+      },
+      "pltBefore": {
+        "exists": true,
+        "bytes": 13716,
+        "ok": true,
+        "devices": 0,
+        "sheets": 1,
+        "name": "P125ZIG307e",
+        "truncated": false
+      },
+      "before": {
+        "t": "2026-12-14T02:33:33.586Z",
+        "docs": 1,
+        "anns": 0,
+        "items": 0,
+        "itemTitles": "",
+        "presence": 1,
+        "storage": 1,
+        "nodes": 0,
+        "nodeNotes": "",
+        "nodeTitles": "",
+        "walks": "P125ZIG307e walk",
+        "docNames": "P125 renamed-committed"
+      },
+      "afterCrash": {
+        "t": "2026-12-14T02:34:12.488Z",
+        "docs": 1,
+        "anns": 0,
+        "items": 0,
+        "itemTitles": "",
+        "presence": 1,
+        "storage": 1,
+        "nodes": 0,
+        "nodeNotes": "",
+        "nodeTitles": "",
+        "walks": "P125ZIG307e walk",
+        "docNames": "P125 renamed-committed"
+      },
+      "afterReopen": {
+        "t": "2026-12-14T02:34:31.616Z",
+        "docs": 1,
+        "anns": 0,
+        "items": 0,
+        "itemTitles": "",
+        "presence": 1,
+        "storage": 1,
+        "nodes": 0,
+        "nodeNotes": "",
+        "nodeTitles": "",
+        "walks": "P125ZIG307e walk",
+        "docNames": "P125 renamed-committed"
+      },
+      "reopen": {
+        "restoreUi": false,
+        "keys": [
+          "walkthrough.openTabIds.owner.v1",
+          "walkthrough.openTabIds.v1"
+        ],
+        "text": "Home P125ZIG307e walk P Up to date Rename document Name Cancel Save P125ZIG307e walk Start 🗺️ This walkthrough is empty Add a floor plan to get started, or delete this walkthrough from Home. Add plan 4",
+        "href": "http://127.0.0.1:3000/walkthroughs/d25f1111-0001-4000-8000-000000000001"
+      },
+      "preShot": false,
+      "ms": 58748
+    },
+    {
+      "id": "w-note-1000",
+      "action": "Walkthu pin note",
+      "timing": "1s",
+      "delay": 1000,
+      "crashHow": "cdp-Page.crash",
+      "survived": "lost",
+      "duplicates": 0,
+      "restore": false,
+      "presenceGhost": true,
+      "pltOk": true,
+      "plt": {
+        "exists": true,
+        "bytes": 13716,
+        "ok": true,
+        "devices": 0,
+        "sheets": 1,
+        "name": "P125ZIG307e",
+        "truncated": false
+      },
+      "pltBefore": {
+        "exists": true,
+        "bytes": 13716,
+        "ok": true,
+        "devices": 0,
+        "sheets": 1,
+        "name": "P125ZIG307e",
+        "truncated": false
+      },
+      "before": {
+        "t": "2026-12-14T02:34:33.477Z",
+        "docs": 1,
+        "anns": 0,
+        "items": 0,
+        "itemTitles": "",
+        "presence": 1,
+        "storage": 1,
+        "nodes": 0,
+        "nodeNotes": "",
+        "nodeTitles": "",
+        "walks": "P125ZIG307e walk",
+        "docNames": "P125 renamed-committed"
+      },
+      "afterCrash": {
+        "t": "2026-12-14T02:35:11.964Z",
+        "docs": 1,
+        "anns": 0,
+        "items": 0,
+        "itemTitles": "",
+        "presence": 1,
+        "storage": 1,
+        "nodes": 0,
+        "nodeNotes": "",
+        "nodeTitles": "",
+        "walks": "P125ZIG307e walk",
+        "docNames": "P125 renamed-committed"
+      },
+      "afterReopen": {
+        "t": "2026-12-14T02:35:30.907Z",
+        "docs": 1,
+        "anns": 0,
+        "items": 0,
+        "itemTitles": "",
+        "presence": 1,
+        "storage": 1,
+        "nodes": 0,
+        "nodeNotes": "",
+        "nodeTitles": "",
+        "walks": "P125ZIG307e walk",
+        "docNames": "P125 renamed-committed"
+      },
+      "reopen": {
+        "restoreUi": false,
+        "keys": [
+          "walkthrough.openTabIds.owner.v1",
+          "walkthrough.openTabIds.v1"
+        ],
+        "text": "Home P125ZIG307e walk P Up to date Rename document Name Cancel Save P125ZIG307e walk Start 🗺️ This walkthrough is empty Add a floor plan to get started, or delete this walkthrough from Home. Add plan 4",
+        "href": "http://127.0.0.1:3000/walkthroughs/d25f1111-0001-4000-8000-000000000001"
+      },
+      "preShot": false,
+      "ms": 58207
+    },
+    {
+      "id": "w-note-3000",
+      "action": "Walkthu pin note",
+      "timing": "3s",
+      "delay": 3000,
+      "crashHow": "cdp-Page.crash",
+      "survived": "lost",
+      "duplicates": 0,
+      "restore": false,
+      "presenceGhost": true,
+      "pltOk": true,
+      "plt": {
+        "exists": true,
+        "bytes": 13716,
+        "ok": true,
+        "devices": 0,
+        "sheets": 1,
+        "name": "P125ZIG307e",
+        "truncated": false
+      },
+      "pltBefore": {
+        "exists": true,
+        "bytes": 13716,
+        "ok": true,
+        "devices": 0,
+        "sheets": 1,
+        "name": "P125ZIG307e",
+        "truncated": false
+      },
+      "before": {
+        "t": "2026-12-14T02:35:32.636Z",
+        "docs": 1,
+        "anns": 0,
+        "items": 0,
+        "itemTitles": "",
+        "presence": 1,
+        "storage": 1,
+        "nodes": 0,
+        "nodeNotes": "",
+        "nodeTitles": "",
+        "walks": "P125ZIG307e walk",
+        "docNames": "P125 renamed-committed"
+      },
+      "afterCrash": {
+        "t": "2026-12-14T02:36:11.029Z",
+        "docs": 1,
+        "anns": 0,
+        "items": 0,
+        "itemTitles": "",
+        "presence": 1,
+        "storage": 1,
+        "nodes": 0,
+        "nodeNotes": "",
+        "nodeTitles": "",
+        "walks": "P125ZIG307e walk",
+        "docNames": "P125 renamed-committed"
+      },
+      "afterReopen": {
+        "t": "2026-12-14T02:36:30.088Z",
+        "docs": 1,
+        "anns": 0,
+        "items": 0,
+        "itemTitles": "",
+        "presence": 1,
+        "storage": 1,
+        "nodes": 0,
+        "nodeNotes": "",
+        "nodeTitles": "",
+        "walks": "P125ZIG307e walk",
+        "docNames": "P125 renamed-committed"
+      },
+      "reopen": {
+        "restoreUi": false,
+        "keys": [
+          "walkthrough.openTabIds.owner.v1",
+          "walkthrough.openTabIds.v1"
+        ],
+        "text": "Home P125ZIG307e walk P Up to date Rename document Name Cancel Save P125ZIG307e walk Start 🗺️ This walkthrough is empty Add a floor plan to get started, or delete this walkthrough from Home. Add plan 4",
+        "href": "http://127.0.0.1:3000/walkthroughs/d25f1111-0001-4000-8000-000000000001"
+      },
+      "preShot": false,
+      "ms": 58121
+    },
+    {
+      "id": "w-note-10000",
+      "action": "Walkthu pin note",
+      "timing": "10s",
+      "delay": 10000,
+      "crashHow": "cdp-Page.crash",
+      "survived": "lost",
+      "duplicates": 0,
+      "restore": false,
+      "presenceGhost": true,
+      "pltOk": true,
+      "plt": {
+        "exists": true,
+        "bytes": 13716,
+        "ok": true,
+        "devices": 0,
+        "sheets": 1,
+        "name": "P125ZIG307e",
+        "truncated": false
+      },
+      "pltBefore": {
+        "exists": true,
+        "bytes": 13716,
+        "ok": true,
+        "devices": 0,
+        "sheets": 1,
+        "name": "P125ZIG307e",
+        "truncated": false
+      },
+      "before": {
+        "t": "2026-12-14T02:36:31.731Z",
+        "docs": 1,
+        "anns": 0,
+        "items": 0,
+        "itemTitles": "",
+        "presence": 1,
+        "storage": 1,
+        "nodes": 0,
+        "nodeNotes": "",
+        "nodeTitles": "",
+        "walks": "P125ZIG307e walk",
+        "docNames": "P125 renamed-committed"
+      },
+      "afterCrash": {
+        "t": "2026-12-14T02:37:10.200Z",
+        "docs": 1,
+        "anns": 0,
+        "items": 0,
+        "itemTitles": "",
+        "presence": 1,
+        "storage": 1,
+        "nodes": 0,
+        "nodeNotes": "",
+        "nodeTitles": "",
+        "walks": "P125ZIG307e walk",
+        "docNames": "P125 renamed-committed"
+      },
+      "afterReopen": {
+        "t": "2026-12-14T02:37:29.132Z",
+        "docs": 1,
+        "anns": 0,
+        "items": 0,
+        "itemTitles": "",
+        "presence": 1,
+        "storage": 1,
+        "nodes": 0,
+        "nodeNotes": "",
+        "nodeTitles": "",
+        "walks": "P125ZIG307e walk",
+        "docNames": "P125 renamed-committed"
+      },
+      "reopen": {
+        "restoreUi": false,
+        "keys": [
+          "walkthrough.openTabIds.owner.v1",
+          "walkthrough.openTabIds.v1"
+        ],
+        "text": "Home P125ZIG307e walk P Up to date Rename document Name Cancel Save P125ZIG307e walk Start 🗺️ This walkthrough is empty Add a floor plan to get started, or delete this walkthrough from Home. Add plan 4",
+        "href": "http://127.0.0.1:3000/walkthroughs/d25f1111-0001-4000-8000-000000000001"
+      },
+      "preShot": false,
+      "ms": 58152
+    },
+    {
+      "id": "w-rename-0",
+      "action": "Walkthu rename typed, not confirmed",
+      "timing": "0s",
+      "delay": 0,
+      "crashHow": "cdp-Page.crash",
+      "survived": "survived",
+      "duplicates": 0,
+      "restore": false,
+      "presenceGhost": true,
+      "pltOk": true,
+      "plt": {
+        "exists": true,
+        "bytes": 13716,
+        "ok": true,
+        "devices": 0,
+        "sheets": 1,
+        "name": "P125ZIG307e",
+        "truncated": false
+      },
+      "pltBefore": {
+        "exists": true,
+        "bytes": 13716,
+        "ok": true,
+        "devices": 0,
+        "sheets": 1,
+        "name": "P125ZIG307e",
+        "truncated": false
+      },
+      "before": {
+        "t": "2026-12-14T02:37:31.235Z",
+        "docs": 1,
+        "anns": 0,
+        "items": 0,
+        "itemTitles": "",
+        "presence": 1,
+        "storage": 1,
+        "nodes": 0,
+        "nodeNotes": "",
+        "nodeTitles": "",
+        "walks": "P125ZIG307e walk",
+        "docNames": "P125 renamed-committed"
+      },
+      "afterCrash": {
+        "t": "2026-12-14T02:37:36.836Z",
+        "docs": 1,
+        "anns": 0,
+        "items": 0,
+        "itemTitles": "",
+        "presence": 1,
+        "storage": 1,
+        "nodes": 0,
+        "nodeNotes": "",
+        "nodeTitles": "",
+        "walks": "P125ZIG307e walk",
+        "docNames": "P125 renamed-committed"
+      },
+      "afterReopen": {
+        "t": "2026-12-14T02:37:41.337Z",
+        "docs": 1,
+        "anns": 0,
+        "items": 0,
+        "itemTitles": "",
+        "presence": 1,
+        "storage": 1,
+        "nodes": 0,
+        "nodeNotes": "",
+        "nodeTitles": "",
+        "walks": "P125ZIG307e walk",
+        "docNames": "P125 renamed-committed"
+      },
+      "reopen": {
+        "restoreUi": false,
+        "keys": [
+          "walkthrough.openTabIds.owner.v1",
+          "walkthrough.openTabIds.v1"
+        ],
+        "text": "Home P125ZIG307e walk Walkthru Documents 1 Projects Templates 0 Archive PO P125 Owner Synced · Pro Documents 1 document Search documents Select New / Import File Project Last edited ↓ Size P125ZIG307e walk P125ZIG307e job 1:20 AM Dec 14, 2026 Preview P125ZIG307e walk P125ZIG307e job Last edited Dec 14, 2026 Created Dec 14, 2026 Open Double-click a row to open it",
+        "href": "http://127.0.0.1:3000/"
+      },
+      "preShot": true,
+      "ms": 10737
+    },
+    {
+      "id": "p-device-0",
+      "action": "Plot drop device",
+      "timing": "0s",
+      "delay": 0,
+      "crashHow": "cdp-Page.crash",
+      "survived": "survived",
+      "duplicates": 0,
+      "restore": false,
+      "presenceGhost": true,
+      "pltOk": true,
+      "plt": {
+        "exists": true,
+        "bytes": 14559,
+        "ok": true,
+        "devices": 1,
+        "sheets": 1,
+        "name": "P125ZIG307e",
+        "truncated": false
+      },
+      "pltBefore": {
+        "exists": true,
+        "bytes": 13716,
+        "ok": true,
+        "devices": 0,
+        "sheets": 1,
+        "name": "P125ZIG307e",
+        "truncated": false
+      },
+      "before": {
+        "t": "2026-12-14T02:37:42.791Z",
+        "docs": 1,
+        "anns": 0,
+        "items": 0,
+        "itemTitles": "",
+        "presence": 1,
+        "storage": 1,
+        "nodes": 0,
+        "nodeNotes": "",
+        "nodeTitles": "",
+        "walks": "P125ZIG307e walk",
+        "docNames": "P125 renamed-committed"
+      },
+      "afterCrash": {
+        "t": "2026-12-14T02:37:47.336Z",
+        "docs": 1,
+        "anns": 0,
+        "items": 0,
+        "itemTitles": "",
+        "presence": 1,
+        "storage": 1,
+        "nodes": 0,
+        "nodeNotes": "",
+        "nodeTitles": "",
+        "walks": "P125ZIG307e walk",
+        "docNames": "P125 renamed-committed"
+      },
+      "afterReopen": {
+        "t": "2026-12-14T02:37:51.491Z",
+        "docs": 1,
+        "anns": 0,
+        "items": 0,
+        "itemTitles": "",
+        "presence": 1,
+        "storage": 1,
+        "nodes": 0,
+        "nodeNotes": "",
+        "nodeTitles": "",
+        "walks": "P125ZIG307e walk",
+        "docNames": "P125 renamed-committed"
+      },
+      "reopen": {
+        "restoreUi": false,
+        "keys": [],
+        "text": "Plot File P125ZIG307e B B1 Saved Issue Floor plan 25% STENCIL Search Blocks CAMERAS IP C C DOORS CR CR · Doors D D · Doors DC DC · Doors MOTIONS MD MD BUTTONS PB PB ACP IP ACP ACP INTERCOMS IP IC IC SWITCHES IP Switch SW WAPS IP WAP WAP FURNITURE Chair FN Table FN Sofa FN UNPLACED (0) Drop a floor-plan PDF or image here, or use Place ▸ Underlay. Place floor plan C-1-01 Systems Description Sheet in…",
+        "href": "http://127.0.0.1:5174/"
+      },
+      "preShot": true,
+      "ms": 9282
+    },
+    {
+      "id": "p-device-1000",
+      "action": "Plot drop device",
+      "timing": "1s",
+      "delay": 1000,
+      "crashHow": "cdp-Page.crash",
+      "survived": "survived",
+      "duplicates": 0,
+      "restore": false,
+      "presenceGhost": true,
+      "pltOk": true,
+      "plt": {
+        "exists": true,
+        "bytes": 15262,
+        "ok": true,
+        "devices": 2,
+        "sheets": 1,
+        "name": "P125ZIG307e",
+        "truncated": false
+      },
+      "pltBefore": {
+        "exists": true,
+        "bytes": 14559,
+        "ok": true,
+        "devices": 1,
+        "sheets": 1,
+        "name": "P125ZIG307e",
+        "truncated": false
+      },
+      "before": {
+        "t": "2026-12-14T02:37:52.948Z",
+        "docs": 1,
+        "anns": 0,
+        "items": 0,
+        "itemTitles": "",
+        "presence": 1,
+        "storage": 1,
+        "nodes": 0,
+        "nodeNotes": "",
+        "nodeTitles": "",
+        "walks": "P125ZIG307e walk",
+        "docNames": "P125 renamed-committed"
+      },
+      "afterCrash": {
+        "t": "2026-12-14T02:37:59.279Z",
+        "docs": 1,
+        "anns": 0,
+        "items": 0,
+        "itemTitles": "",
+        "presence": 1,
+        "storage": 1,
+        "nodes": 0,
+        "nodeNotes": "",
+        "nodeTitles": "",
+        "walks": "P125ZIG307e walk",
+        "docNames": "P125 renamed-committed"
+      },
+      "afterReopen": {
+        "t": "2026-12-14T02:38:03.399Z",
+        "docs": 1,
+        "anns": 0,
+        "items": 0,
+        "itemTitles": "",
+        "presence": 1,
+        "storage": 1,
+        "nodes": 0,
+        "nodeNotes": "",
+        "nodeTitles": "",
+        "walks": "P125ZIG307e walk",
+        "docNames": "P125 renamed-committed"
+      },
+      "reopen": {
+        "restoreUi": false,
+        "keys": [],
+        "text": "Plot File P125ZIG307e B B1 Saved Issue Floor plan 25% STENCIL Search Blocks CAMERAS IP C C DOORS CR CR · Doors D D · Doors DC DC · Doors MOTIONS MD MD BUTTONS PB PB ACP IP ACP ACP INTERCOMS IP IC IC SWITCHES IP Switch SW WAPS IP WAP WAP FURNITURE Chair FN Table FN Sofa FN UNPLACED (0) Drop a floor-plan PDF or image here, or use Place ▸ Underlay. Place floor plan C-1-01 C-1-02 Systems Description S…",
+        "href": "http://127.0.0.1:5174/"
+      },
+      "preShot": true,
+      "ms": 11164
+    },
+    {
+      "id": "p-device-3000",
+      "action": "Plot drop device",
+      "timing": "3s",
+      "delay": 3000,
+      "crashHow": "cdp-Page.crash",
+      "survived": "survived",
+      "duplicates": 0,
+      "restore": false,
+      "presenceGhost": true,
+      "pltOk": true,
+      "plt": {
+        "exists": true,
+        "bytes": 15965,
+        "ok": true,
+        "devices": 3,
+        "sheets": 1,
+        "name": "P125ZIG307e",
+        "truncated": false
+      },
+      "pltBefore": {
+        "exists": true,
+        "bytes": 15262,
+        "ok": true,
+        "devices": 2,
+        "sheets": 1,
+        "name": "P125ZIG307e",
+        "truncated": false
+      },
+      "before": {
+        "t": "2026-12-14T02:38:04.892Z",
+        "docs": 1,
+        "anns": 0,
+        "items": 0,
+        "itemTitles": "",
+        "presence": 1,
+        "storage": 1,
+        "nodes": 0,
+        "nodeNotes": "",
+        "nodeTitles": "",
+        "walks": "P125ZIG307e walk",
+        "docNames": "P125 renamed-committed"
+      },
+      "afterCrash": {
+        "t": "2026-12-14T02:38:13.324Z",
+        "docs": 1,
+        "anns": 0,
+        "items": 0,
+        "itemTitles": "",
+        "presence": 1,
+        "storage": 1,
+        "nodes": 0,
+        "nodeNotes": "",
+        "nodeTitles": "",
+        "walks": "P125ZIG307e walk",
+        "docNames": "P125 renamed-committed"
+      },
+      "afterReopen": {
+        "t": "2026-12-14T02:38:17.600Z",
+        "docs": 1,
+        "anns": 0,
+        "items": 0,
+        "itemTitles": "",
+        "presence": 1,
+        "storage": 1,
+        "nodes": 0,
+        "nodeNotes": "",
+        "nodeTitles": "",
+        "walks": "P125ZIG307e walk",
+        "docNames": "P125 renamed-committed"
+      },
+      "reopen": {
+        "restoreUi": false,
+        "keys": [],
+        "text": "Plot File P125ZIG307e B B1 Saved Issue Floor plan 25% STENCIL Search Blocks CAMERAS IP C C DOORS CR CR · Doors D D · Doors DC DC · Doors MOTIONS MD MD BUTTONS PB PB ACP IP ACP ACP INTERCOMS IP IC IC SWITCHES IP Switch SW WAPS IP WAP WAP FURNITURE Chair FN Table FN Sofa FN UNPLACED (0) Drop a floor-plan PDF or image here, or use Place ▸ Underlay. Place floor plan C-1-01 C-1-02 C-1-03 Systems Descri…",
+        "href": "http://127.0.0.1:5174/"
+      },
+      "preShot": true,
+      "ms": 13433
+    },
+    {
+      "id": "p-device-10000",
+      "action": "Plot drop device",
+      "timing": "10s",
+      "delay": 10000,
+      "crashHow": "cdp-Page.crash",
+      "survived": "survived",
+      "duplicates": 0,
+      "restore": false,
+      "presenceGhost": true,
+      "pltOk": true,
+      "plt": {
+        "exists": true,
+        "bytes": 16667,
+        "ok": true,
+        "devices": 4,
+        "sheets": 1,
+        "name": "P125ZIG307e",
+        "truncated": false
+      },
+      "pltBefore": {
+        "exists": true,
+        "bytes": 15965,
+        "ok": true,
+        "devices": 3,
+        "sheets": 1,
+        "name": "P125ZIG307e",
+        "truncated": false
+      },
+      "before": {
+        "t": "2026-12-14T02:38:20.459Z",
+        "docs": 1,
+        "anns": 0,
+        "items": 0,
+        "itemTitles": "",
+        "presence": 1,
+        "storage": 1,
+        "nodes": 0,
+        "nodeNotes": "",
+        "nodeTitles": "",
+        "walks": "P125ZIG307e walk",
+        "docNames": "P125 renamed-committed"
+      },
+      "afterCrash": {
+        "t": "2026-12-14T02:38:34.980Z",
+        "docs": 1,
+        "anns": 0,
+        "items": 0,
+        "itemTitles": "",
+        "presence": 1,
+        "storage": 1,
+        "nodes": 0,
+        "nodeNotes": "",
+        "nodeTitles": "",
+        "walks": "P125ZIG307e walk",
+        "docNames": "P125 renamed-committed"
+      },
+      "afterReopen": {
+        "t": "2026-12-14T02:38:39.747Z",
+        "docs": 1,
+        "anns": 0,
+        "items": 0,
+        "itemTitles": "",
+        "presence": 1,
+        "storage": 1,
+        "nodes": 0,
+        "nodeNotes": "",
+        "nodeTitles": "",
+        "walks": "P125ZIG307e walk",
+        "docNames": "P125 renamed-committed"
+      },
+      "reopen": {
+        "restoreUi": false,
+        "keys": [],
+        "text": "Plot File P125ZIG307e B B1 Saved Issue Floor plan 25% STENCIL Search Blocks CAMERAS IP C C DOORS CR CR · Doors D D · Doors DC DC · Doors MOTIONS MD MD BUTTONS PB PB ACP IP ACP ACP INTERCOMS IP IC IC SWITCHES IP Switch SW WAPS IP WAP WAP FURNITURE Chair FN Table FN Sofa FN UNPLACED (0) Drop a floor-plan PDF or image here, or use Place ▸ Underlay. Place floor plan C-1-01 C-1-02 C-1-03 C-1-04 Systems…",
+        "href": "http://127.0.0.1:5174/"
+      },
+      "preShot": true,
+      "ms": 20096
+    },
+    {
+      "id": "p-note-0",
+      "action": "Plot schedule note typed",
+      "timing": "0s",
+      "delay": 0,
+      "crashHow": "cdp-Page.crash",
+      "survived": "survived",
+      "duplicates": 0,
+      "restore": false,
+      "presenceGhost": true,
+      "pltOk": true,
+      "plt": {
+        "exists": true,
+        "bytes": 16667,
+        "ok": true,
+        "devices": 4,
+        "sheets": 1,
+        "name": "P125ZIG307e",
+        "truncated": false
+      },
+      "pltBefore": {
+        "exists": true,
+        "bytes": 16667,
+        "ok": true,
+        "devices": 4,
+        "sheets": 1,
+        "name": "P125ZIG307e",
+        "truncated": false
+      },
+      "before": {
+        "t": "2026-12-14T02:38:41.793Z",
+        "docs": 1,
+        "anns": 0,
+        "items": 0,
+        "itemTitles": "",
+        "presence": 1,
+        "storage": 1,
+        "nodes": 0,
+        "nodeNotes": "",
+        "nodeTitles": "",
+        "walks": "P125ZIG307e walk",
+        "docNames": "P125 renamed-committed"
+      },
+      "afterCrash": {
+        "t": "2026-12-14T02:38:47.094Z",
+        "docs": 1,
+        "anns": 0,
+        "items": 0,
+        "itemTitles": "",
+        "presence": 1,
+        "storage": 1,
+        "nodes": 0,
+        "nodeNotes": "",
+        "nodeTitles": "",
+        "walks": "P125ZIG307e walk",
+        "docNames": "P125 renamed-committed"
+      },
+      "afterReopen": {
+        "t": "2026-12-14T02:38:51.370Z",
+        "docs": 1,
+        "anns": 0,
+        "items": 0,
+        "itemTitles": "",
+        "presence": 1,
+        "storage": 1,
+        "nodes": 0,
+        "nodeNotes": "",
+        "nodeTitles": "",
+        "walks": "P125ZIG307e walk",
+        "docNames": "P125 renamed-committed"
+      },
+      "reopen": {
+        "restoreUi": false,
+        "keys": [],
+        "text": "Plot File P125ZIG307e B B1 Saved Issue Floor plan 25% STENCIL Search Blocks CAMERAS IP C C DOORS CR CR · Doors D D · Doors DC DC · Doors MOTIONS MD MD BUTTONS PB PB ACP IP ACP ACP INTERCOMS IP IC IC SWITCHES IP Switch SW WAPS IP WAP WAP FURNITURE Chair FN Table FN Sofa FN UNPLACED (0) Drop a floor-plan PDF or image here, or use Place ▸ Underlay. Place floor plan C-1-01 C-1-02 C-1-03 C-1-04 Systems…",
+        "href": "http://127.0.0.1:5174/"
+      },
+      "preShot": true,
+      "ms": 10316
+    },
+    {
+      "id": "p-note-3",
+      "action": "Plot schedule note typed",
+      "timing": "3s",
+      "delay": 3000,
+      "crashHow": "cdp-Page.crash",
+      "survived": "survived",
+      "duplicates": 0,
+      "restore": false,
+      "presenceGhost": true,
+      "pltOk": true,
+      "plt": {
+        "exists": true,
+        "bytes": 16689,
+        "ok": true,
+        "devices": 4,
+        "sheets": 1,
+        "name": "P125ZIG307e",
+        "truncated": false
+      },
+      "pltBefore": {
+        "exists": true,
+        "bytes": 16667,
+        "ok": true,
+        "devices": 4,
+        "sheets": 1,
+        "name": "P125ZIG307e",
+        "truncated": false
+      },
+      "before": {
+        "t": "2026-12-14T02:38:53.261Z",
+        "docs": 1,
+        "anns": 0,
+        "items": 0,
+        "itemTitles": "",
+        "presence": 1,
+        "storage": 1,
+        "nodes": 0,
+        "nodeNotes": "",
+        "nodeTitles": "",
+        "walks": "P125ZIG307e walk",
+        "docNames": "P125 renamed-committed"
+      },
+      "afterCrash": {
+        "t": "2026-12-14T02:39:01.102Z",
+        "docs": 1,
+        "anns": 0,
+        "items": 0,
+        "itemTitles": "",
+        "presence": 1,
+        "storage": 1,
+        "nodes": 0,
+        "nodeNotes": "",
+        "nodeTitles": "",
+        "walks": "P125ZIG307e walk",
+        "docNames": "P125 renamed-committed"
+      },
+      "afterReopen": {
+        "t": "2026-12-14T02:39:05.351Z",
+        "docs": 1,
+        "anns": 0,
+        "items": 0,
+        "itemTitles": "",
+        "presence": 1,
+        "storage": 1,
+        "nodes": 0,
+        "nodeNotes": "",
+        "nodeTitles": "",
+        "walks": "P125ZIG307e walk",
+        "docNames": "P125 renamed-committed"
+      },
+      "reopen": {
+        "restoreUi": false,
+        "keys": [],
+        "text": "Plot File P125ZIG307e B B1 Saved Issue Floor plan 25% STENCIL Search Blocks CAMERAS IP C C DOORS CR CR · Doors D D · Doors DC DC · Doors MOTIONS MD MD BUTTONS PB PB ACP IP ACP ACP INTERCOMS IP IC IC SWITCHES IP Switch SW WAPS IP WAP WAP FURNITURE Chair FN Table FN Sofa FN UNPLACED (0) Drop a floor-plan PDF or image here, or use Place ▸ Underlay. Place floor plan C-1-01 C-1-02 C-1-03 C-1-04 Systems…",
+        "href": "http://127.0.0.1:5174/"
+      },
+      "preShot": true,
+      "ms": 12739
+    },
+    {
+      "id": "s-issue-kill",
+      "action": "Survey Create issue then Chrome SIGKILL",
+      "timing": "1s",
+      "delay": 1000,
+      "crashHow": "SIGKILL",
+      "survived": "survived",
+      "duplicates": 0,
+      "restore": false,
+      "presenceGhost": true,
+      "before": {
+        "t": "2026-12-14T02:39:06.809Z",
+        "docs": 1,
+        "anns": 0,
+        "items": 0,
+        "itemTitles": "",
+        "presence": 1,
+        "storage": 1,
+        "nodes": 0,
+        "nodeNotes": "",
+        "nodeTitles": "",
+        "walks": "P125ZIG307e walk",
+        "docNames": "P125 renamed-committed"
+      },
+      "afterCrash": {
+        "t": "2026-12-14T02:39:22.961Z",
+        "docs": 1,
+        "anns": 0,
+        "items": 1,
+        "itemTitles": "P125 issue SIGKILL",
+        "presence": 1,
+        "storage": 1,
+        "nodes": 0,
+        "nodeNotes": "",
+        "nodeTitles": "",
+        "walks": "P125ZIG307e walk",
+        "docNames": "P125 renamed-committed"
+      },
+      "afterReopen": {
+        "t": "2026-12-14T02:39:22.961Z",
+        "docs": 1,
+        "anns": 0,
+        "items": 1,
+        "itemTitles": "P125 issue SIGKILL",
+        "presence": 1,
+        "storage": 1,
+        "nodes": 0,
+        "nodeNotes": "",
+        "nodeTitles": "",
+        "walks": "P125ZIG307e walk",
+        "docNames": "P125 renamed-committed"
+      },
+      "reopen": {
+        "restoreUi": false,
+        "keys": [
+          "cloudRenderAnnotationsByPage_clickable-link-test.pdf-23183#1",
+          "annotationPersistenceActors:127d75d9-2398-4fdc-afb0-c53726bc95f7",
+          "cloudRenderAnnotationsByPage_clickable-link-test.pdf-23183"
+        ],
+        "text": "Home Survey Documents Projects Templates Archive PO P125 Owner Synced · Pro Projects 1 project Ctrl K New project P125ZIG307e job P 1 New / Import Send to Plot Send to Walkthru Manage team Files Issues Tasks Activity Photos New issue Created by me Assigned to me Due soon Overdue Unstarted 1 Started 0 Done 0 Any assignee ID Summary Status Assignee Links Due ISS-1 P125 issue SIGKILL Draft Unassigned…",
+        "href": "http://127.0.0.1:5173/"
+      }
+    },
+    {
+      "id": "b-issue-0",
+      "action": "Survey Create issue (tab closed)",
+      "timing": "0s",
+      "delay": 0,
+      "crashHow": "cdp-Page.crash",
+      "survived": "survived",
+      "duplicates": 0,
+      "restore": false,
+      "presenceGhost": false,
+      "pltOk": true,
+      "before": {
+        "docs": 1,
+        "anns": 0,
+        "items": 0,
+        "itemTitles": "",
+        "presence": 0,
+        "storage": 1,
+        "nodes": 0,
+        "nodeNotes": "",
+        "docNames": "clickable-link-test.pdf"
+      },
+      "afterCrash": {
+        "docs": 1,
+        "anns": 0,
+        "items": 1,
+        "itemTitles": "P125 issue follow 0",
+        "presence": 0,
+        "storage": 1,
+        "nodes": 0,
+        "nodeNotes": "",
+        "docNames": "clickable-link-test.pdf"
+      },
+      "afterReopen": {
+        "docs": 1,
+        "anns": 0,
+        "items": 1,
+        "itemTitles": "P125 issue follow 0",
+        "presence": 0,
+        "storage": 1,
+        "nodes": 0,
+        "nodeNotes": "",
+        "docNames": "clickable-link-test.pdf"
+      },
+      "reopen": {
+        "restoreUi": false,
+        "keys": [
+          "annotationPersistenceActors:2f43ff24-671c-4207-bf61-813ccffb15f2"
+        ],
+        "text": "Home Survey Documents Projects Templates Archive PO P125 Owner Synced · Pro Projects 1 project Ctrl K New project P125ZIG307e job P 1 New / Import Send to Plot Send to Walkthru Manage team Files Issues Tasks Activity Photos New issue Created by me Assigned to me Due soon Overdue Unstarted 1 Started 0 Done 0 Any assignee ID Summary Status Assignee Links Due ISS-1 P125 issue follow 0 Draft Unassigned — —",
+        "href": "http://127.0.0.1:5173/"
+      }
+    },
+    {
+      "id": "b-issue-1000",
+      "action": "Survey Create issue (tab closed)",
+      "timing": "1s",
+      "delay": 1000,
+      "crashHow": "cdp-Page.crash",
+      "survived": "survived",
+      "duplicates": 0,
+      "restore": false,
+      "presenceGhost": false,
+      "pltOk": true,
+      "before": {
+        "docs": 1,
+        "anns": 0,
+        "items": 1,
+        "itemTitles": "P125 issue follow 0",
+        "presence": 0,
+        "storage": 1,
+        "nodes": 0,
+        "nodeNotes": "",
+        "docNames": "clickable-link-test.pdf"
+      },
+      "afterCrash": {
+        "docs": 1,
+        "anns": 0,
+        "items": 2,
+        "itemTitles": "P125 issue follow 0 | P125 issue follow 1000",
+        "presence": 0,
+        "storage": 1,
+        "nodes": 0,
+        "nodeNotes": "",
+        "docNames": "clickable-link-test.pdf"
+      },
+      "afterReopen": {
+        "docs": 1,
+        "anns": 0,
+        "items": 2,
+        "itemTitles": "P125 issue follow 0 | P125 issue follow 1000",
+        "presence": 0,
+        "storage": 1,
+        "nodes": 0,
+        "nodeNotes": "",
+        "docNames": "clickable-link-test.pdf"
+      },
+      "reopen": {
+        "restoreUi": false,
+        "keys": [
+          "annotationPersistenceActors:2f43ff24-671c-4207-bf61-813ccffb15f2"
+        ],
+        "text": "Home Survey Documents Projects Templates Archive PO P125 Owner Synced · Pro Projects 1 project Ctrl K New project P125ZIG307e job P 1 New / Import Send to Plot Send to Walkthru Manage team Files Issues Tasks Activity Photos New issue Created by me Assigned to me Due soon Overdue Unstarted 2 Started 0 Done 0 Any assignee ID Summary Status Assignee Links Due ISS-2 P125 issue follow 1000 Draft Unassigned — — ISS-1 P125 issue follow 0 Draft Unassigned — —",
+        "href": "http://127.0.0.1:5173/"
+      }
+    },
+    {
+      "id": "b-issue-10000",
+      "action": "Survey Create issue (tab closed)",
+      "timing": "10s",
+      "delay": 10000,
+      "crashHow": "cdp-Page.crash",
+      "survived": "survived",
+      "duplicates": 0,
+      "restore": false,
+      "presenceGhost": false,
+      "pltOk": true,
+      "before": {
+        "docs": 1,
+        "anns": 0,
+        "items": 2,
+        "itemTitles": "P125 issue follow 0 | P125 issue follow 1000",
+        "presence": 0,
+        "storage": 1,
+        "nodes": 0,
+        "nodeNotes": "",
+        "docNames": "clickable-link-test.pdf"
+      },
+      "afterCrash": {
+        "docs": 1,
+        "anns": 0,
+        "items": 3,
+        "itemTitles": "P125 issue follow 0 | P125 issue follow 1000 | P125 issue follow 10000",
+        "presence": 0,
+        "storage": 1,
+        "nodes": 0,
+        "nodeNotes": "",
+        "docNames": "clickable-link-test.pdf"
+      },
+      "afterReopen": {
+        "docs": 1,
+        "anns": 0,
+        "items": 3,
+        "itemTitles": "P125 issue follow 0 | P125 issue follow 1000 | P125 issue follow 10000",
+        "presence": 0,
+        "storage": 1,
+        "nodes": 0,
+        "nodeNotes": "",
+        "docNames": "clickable-link-test.pdf"
+      },
+      "reopen": {
+        "restoreUi": false,
+        "keys": [
+          "annotationPersistenceActors:2f43ff24-671c-4207-bf61-813ccffb15f2"
+        ],
+        "text": "Home Survey Documents Projects Templates Archive PO P125 Owner Synced · Pro Projects 1 project Ctrl K New project P125ZIG307e job P 1 New / Import Send to Plot Send to Walkthru Manage team Files Issues Tasks Activity Photos New issue Created by me Assigned to me Due soon Overdue Unstarted 3 Started 0 Done 0 Any assignee ID Summary Status Assignee Links Due ISS-3 P125 issue follow 10000 Draft Unassigned — — ISS-2 P125 issue follow 1000 Draft Unassigned — — ISS-1 P125 issue follow 0 Draft Unassign",
+        "href": "http://127.0.0.1:5173/"
+      }
+    },
+    {
+      "id": "b-issuedraft-0",
+      "action": "Survey issue title typed, not created (tab closed)",
+      "timing": "0s",
+      "delay": 0,
+      "crashHow": "cdp-Page.crash",
+      "survived": "lost",
+      "duplicates": 0,
+      "restore": false,
+      "presenceGhost": false,
+      "pltOk": true,
+      "before": {
+        "docs": 1,
+        "anns": 0,
+        "items": 3,
+        "itemTitles": "P125 issue follow 0 | P125 issue follow 1000 | P125 issue follow 10000",
+        "presence": 0,
+        "storage": 1,
+        "nodes": 0,
+        "nodeNotes": "",
+        "docNames": "clickable-link-test.pdf"
+      },
+      "afterCrash": {
+        "docs": 1,
+        "anns": 0,
+        "items": 3,
+        "itemTitles": "P125 issue follow 0 | P125 issue follow 1000 | P125 issue follow 10000",
+        "presence": 0,
+        "storage": 1,
+        "nodes": 0,
+        "nodeNotes": "",
+        "docNames": "clickable-link-test.pdf"
+      },
+      "afterReopen": {
+        "docs": 1,
+        "anns": 0,
+        "items": 3,
+        "itemTitles": "P125 issue follow 0 | P125 issue follow 1000 | P125 issue follow 10000",
+        "presence": 0,
+        "storage": 1,
+        "nodes": 0,
+        "nodeNotes": "",
+        "docNames": "clickable-link-test.pdf"
+      },
+      "reopen": {
+        "restoreUi": false,
+        "keys": [
+          "annotationPersistenceActors:2f43ff24-671c-4207-bf61-813ccffb15f2"
+        ],
+        "text": "Home Survey Documents Projects Templates Archive PO P125 Owner Synced · Pro Projects 1 project Ctrl K New project P125ZIG307e job P 1 New / Import Send to Plot Send to Walkthru Manage team Files Issues Tasks Activity Photos New issue Created by me Assigned to me Due soon Overdue Unstarted 3 Started 0 Done 0 Any assignee ID Summary Status Assignee Links Due ISS-3 P125 issue follow 10000 Draft Unassigned — — ISS-2 P125 issue follow 1000 Draft Unassigned — — ISS-1 P125 issue follow 0 Draft Unassign",
+        "href": "http://127.0.0.1:5173/"
+      }
+    },
+    {
+      "id": "b-wnote-0",
+      "action": "Walkthu pin note after Add plan",
+      "timing": "0s",
+      "delay": 0,
+      "crashHow": "cdp-Page.crash",
+      "survived": "lost",
+      "duplicates": 0,
+      "restore": false,
+      "presenceGhost": false,
+      "pltOk": true,
+      "before": {
+        "docs": 1,
+        "anns": 0,
+        "items": 3,
+        "itemTitles": "P125 issue follow 0 | P125 issue follow 1000 | P125 issue follow 10000",
+        "presence": 0,
+        "storage": 1,
+        "nodes": 0,
+        "nodeNotes": "",
+        "docNames": "clickable-link-test.pdf"
+      },
+      "afterCrash": {
+        "docs": 1,
+        "anns": 0,
+        "items": 3,
+        "itemTitles": "P125 issue follow 0 | P125 issue follow 1000 | P125 issue follow 10000",
+        "presence": 0,
+        "storage": 1,
+        "nodes": 0,
+        "nodeNotes": "",
+        "docNames": "clickable-link-test.pdf"
+      },
+      "afterReopen": {
+        "docs": 1,
+        "anns": 0,
+        "items": 3,
+        "itemTitles": "P125 issue follow 0 | P125 issue follow 1000 | P125 issue follow 10000",
+        "presence": 0,
+        "storage": 1,
+        "nodes": 0,
+        "nodeNotes": "",
+        "docNames": "clickable-link-test.pdf"
+      },
+      "reopen": {
+        "restoreUi": false,
+        "keys": [
+          "walkthrough.openTabIds.owner.v1",
+          "walkthrough.openTabIds.v1"
+        ],
+        "text": "Home P125ZIG307e walk P Up to date Rename document Name Cancel Save P125ZIG307e walk Start 🗺️ This walkthrough is empty Add a floor plan to get started, or delete this walkthrough from Home. Add plan 4",
+        "href": "http://127.0.0.1:3000/walkthroughs/d25f1111-0001-4000-8000-000000000001"
+      }
+    },
+    {
+      "id": "b-wnote-1000",
+      "action": "Walkthu pin note after Add plan",
+      "timing": "1s",
+      "delay": 1000,
+      "crashHow": "cdp-Page.crash",
+      "survived": "lost",
+      "duplicates": 0,
+      "restore": false,
+      "presenceGhost": false,
+      "pltOk": true,
+      "before": {
+        "docs": 1,
+        "anns": 0,
+        "items": 3,
+        "itemTitles": "P125 issue follow 0 | P125 issue follow 1000 | P125 issue follow 10000",
+        "presence": 0,
+        "storage": 1,
+        "nodes": 0,
+        "nodeNotes": "",
+        "docNames": "clickable-link-test.pdf"
+      },
+      "afterCrash": {
+        "docs": 1,
+        "anns": 0,
+        "items": 3,
+        "itemTitles": "P125 issue follow 0 | P125 issue follow 1000 | P125 issue follow 10000",
+        "presence": 0,
+        "storage": 1,
+        "nodes": 0,
+        "nodeNotes": "",
+        "docNames": "clickable-link-test.pdf"
+      },
+      "afterReopen": {
+        "docs": 1,
+        "anns": 0,
+        "items": 3,
+        "itemTitles": "P125 issue follow 0 | P125 issue follow 1000 | P125 issue follow 10000",
+        "presence": 0,
+        "storage": 1,
+        "nodes": 0,
+        "nodeNotes": "",
+        "docNames": "clickable-link-test.pdf"
+      },
+      "reopen": {
+        "restoreUi": false,
+        "keys": [
+          "walkthrough.openTabIds.owner.v1",
+          "walkthrough.openTabIds.v1"
+        ],
+        "text": "Home P125ZIG307e walk P Up to date Rename document Name Cancel Save P125ZIG307e walk Start 🗺️ This walkthrough is empty Add a floor plan to get started, or delete this walkthrough from Home. Add plan 4",
+        "href": "http://127.0.0.1:3000/walkthroughs/d25f1111-0001-4000-8000-000000000001"
+      }
+    },
+    {
+      "id": "b-wnote-3000",
+      "action": "Walkthu pin note after Add plan",
+      "timing": "3s",
+      "delay": 3000,
+      "crashHow": "cdp-Page.crash",
+      "survived": "lost",
+      "duplicates": 0,
+      "restore": false,
+      "presenceGhost": false,
+      "pltOk": true,
+      "before": {
+        "docs": 1,
+        "anns": 0,
+        "items": 3,
+        "itemTitles": "P125 issue follow 0 | P125 issue follow 1000 | P125 issue follow 10000",
+        "presence": 0,
+        "storage": 1,
+        "nodes": 0,
+        "nodeNotes": "",
+        "docNames": "clickable-link-test.pdf"
+      },
+      "afterCrash": {
+        "docs": 1,
+        "anns": 0,
+        "items": 3,
+        "itemTitles": "P125 issue follow 0 | P125 issue follow 1000 | P125 issue follow 10000",
+        "presence": 0,
+        "storage": 1,
+        "nodes": 0,
+        "nodeNotes": "",
+        "docNames": "clickable-link-test.pdf"
+      },
+      "afterReopen": {
+        "docs": 1,
+        "anns": 0,
+        "items": 3,
+        "itemTitles": "P125 issue follow 0 | P125 issue follow 1000 | P125 issue follow 10000",
+        "presence": 0,
+        "storage": 1,
+        "nodes": 0,
+        "nodeNotes": "",
+        "docNames": "clickable-link-test.pdf"
+      },
+      "reopen": {
+        "restoreUi": false,
+        "keys": [
+          "walkthrough.openTabIds.owner.v1",
+          "walkthrough.openTabIds.v1"
+        ],
+        "text": "Home P125ZIG307e walk P Up to date Rename document Name Cancel Save P125ZIG307e walk Start 🗺️ This walkthrough is empty Add a floor plan to get started, or delete this walkthrough from Home. Add plan 4",
+        "href": "http://127.0.0.1:3000/walkthroughs/d25f1111-0001-4000-8000-000000000001"
+      }
+    },
+    {
+      "id": "b-wnote-10000",
+      "action": "Walkthu pin note after Add plan",
+      "timing": "10s",
+      "delay": 10000,
+      "crashHow": "cdp-Page.crash",
+      "survived": "lost",
+      "duplicates": 0,
+      "restore": false,
+      "presenceGhost": false,
+      "pltOk": true,
+      "before": {
+        "docs": 1,
+        "anns": 0,
+        "items": 3,
+        "itemTitles": "P125 issue follow 0 | P125 issue follow 1000 | P125 issue follow 10000",
+        "presence": 0,
+        "storage": 1,
+        "nodes": 0,
+        "nodeNotes": "",
+        "docNames": "clickable-link-test.pdf"
+      },
+      "afterCrash": {
+        "docs": 1,
+        "anns": 0,
+        "items": 3,
+        "itemTitles": "P125 issue follow 0 | P125 issue follow 1000 | P125 issue follow 10000",
+        "presence": 0,
+        "storage": 1,
+        "nodes": 0,
+        "nodeNotes": "",
+        "docNames": "clickable-link-test.pdf"
+      },
+      "afterReopen": {
+        "docs": 1,
+        "anns": 0,
+        "items": 3,
+        "itemTitles": "P125 issue follow 0 | P125 issue follow 1000 | P125 issue follow 10000",
+        "presence": 0,
+        "storage": 1,
+        "nodes": 0,
+        "nodeNotes": "",
+        "docNames": "clickable-link-test.pdf"
+      },
+      "reopen": {
+        "restoreUi": false,
+        "keys": [
+          "walkthrough.openTabIds.owner.v1",
+          "walkthrough.openTabIds.v1"
+        ],
+        "text": "Home P125ZIG307e walk P Up to date Rename document Name Cancel Save P125ZIG307e walk Start 🗺️ This walkthrough is empty Add a floor plan to get started, or delete this walkthrough from Home. Add plan 4",
+        "href": "http://127.0.0.1:3000/walkthroughs/d25f1111-0001-4000-8000-000000000001"
+      }
+    },
+    {
+      "id": "c-wnote-0",
+      "action": "Walkthu pin note (underlay PNG)",
+      "timing": "0s",
+      "delay": 0,
+      "crashHow": "cdp-Page.crash",
+      "survived": "lost",
+      "duplicates": 0,
+      "restore": false,
+      "presenceGhost": false,
+      "pltOk": true,
+      "before": {
+        "nodes": 0,
+        "notes": "",
+        "titles": ""
+      },
+      "afterCrash": {
+        "nodes": 0,
+        "notes": "",
+        "titles": ""
+      },
+      "reopen": {
+        "restoreUi": false,
+        "text": "Home P125ZIG307e walk P Up to date P125ZIG307e walk Start 🗺️ This walkthrough is empty Add a floor plan to get started, or delete this walkthrough from Home. Add plan Could not prepare this upload. 4"
+      }
+    },
+    {
+      "id": "c-wnote-1000",
+      "action": "Walkthu pin note (underlay PNG)",
+      "timing": "1s",
+      "delay": 1000,
+      "crashHow": "cdp-Page.crash",
+      "survived": "lost",
+      "duplicates": 0,
+      "restore": false,
+      "presenceGhost": false,
+      "pltOk": true,
+      "before": {
+        "nodes": 0,
+        "notes": "",
+        "titles": ""
+      },
+      "afterCrash": {
+        "nodes": 0,
+        "notes": "",
+        "titles": ""
+      },
+      "reopen": {
+        "restoreUi": false,
+        "text": "Home P125ZIG307e walk P Up to date P125ZIG307e walk Start 🗺️ This walkthrough is empty Add a floor plan to get started, or delete this walkthrough from Home. Add plan Could not prepare this upload. 4"
+      }
+    },
+    {
+      "id": "c-wnote-3000",
+      "action": "Walkthu pin note (underlay PNG)",
+      "timing": "3s",
+      "delay": 3000,
+      "crashHow": "cdp-Page.crash",
+      "survived": "lost",
+      "duplicates": 0,
+      "restore": false,
+      "presenceGhost": false,
+      "pltOk": true,
+      "before": {
+        "nodes": 0,
+        "notes": "",
+        "titles": ""
+      },
+      "afterCrash": {
+        "nodes": 0,
+        "notes": "",
+        "titles": ""
+      },
+      "reopen": {
+        "restoreUi": false,
+        "text": "Home P125ZIG307e walk P Up to date P125ZIG307e walk Start 🗺️ This walkthrough is empty Add a floor plan to get started, or delete this walkthrough from Home. Add plan Could not prepare this upload. 4"
+      }
+    }
+  ],
+  "failed": [
+    {
+      "name": "s-issue-0-act",
+      "error": "TimeoutError: locator.click: Timeout 20000ms exceeded.\nCall log:\n  - waiting for getByText('Projects', { exact: true }).first()\n    - locator resolved to <button class=\"\">…</button>\n  - attempting click action\n    2 × waiting for element to be visible, enabled and stable\n      - element is visible, enabled and stable\n      - scrolling into view if needed\n      - done scrolling\n      - <div data-vi"
+    },
+    {
+      "name": "s-issue-0-reopen",
+      "error": "TimeoutError: locator.click: Timeout 20000ms exceeded.\nCall log:\n  - waiting for getByText('Projects', { exact: true }).first()\n    - locator resolved to <button class=\"\">…</button>\n  - attempting click action\n    2 × waiting for element to be visible, enabled and stable\n      - element is visible, "
+    },
+    {
+      "name": "s-issue-1000-act",
+      "error": "TimeoutError: locator.click: Timeout 20000ms exceeded.\nCall log:\n  - waiting for getByText('Projects', { exact: true }).first()\n    - locator resolved to <button class=\"\">…</button>\n  - attempting click action\n    2 × waiting for element to be visible, enabled and stable\n      - element is visible, enabled and stable\n      - scrolling into view if needed\n      - done scrolling\n      - <div data-vi"
+    },
+    {
+      "name": "s-issue-1000-reopen",
+      "error": "TimeoutError: locator.click: Timeout 20000ms exceeded.\nCall log:\n  - waiting for getByText('Projects', { exact: true }).first()\n    - locator resolved to <button class=\"\">…</button>\n  - attempting click action\n    2 × waiting for element to be visible, enabled and stable\n      - element is visible, "
+    },
+    {
+      "name": "s-issue-3000-act",
+      "error": "TimeoutError: locator.click: Timeout 20000ms exceeded.\nCall log:\n  - waiting for getByText('Projects', { exact: true }).first()\n    - locator resolved to <button class=\"\">…</button>\n  - attempting click action\n    2 × waiting for element to be visible, enabled and stable\n      - element is visible, enabled and stable\n      - scrolling into view if needed\n      - done scrolling\n      - <div data-vi"
+    },
+    {
+      "name": "s-issue-3000-reopen",
+      "error": "TimeoutError: locator.click: Timeout 20000ms exceeded.\nCall log:\n  - waiting for getByText('Projects', { exact: true }).first()\n    - locator resolved to <button class=\"\">…</button>\n  - attempting click action\n    2 × waiting for element to be visible, enabled and stable\n      - element is visible, "
+    },
+    {
+      "name": "s-issue-10000-act",
+      "error": "TimeoutError: locator.click: Timeout 20000ms exceeded.\nCall log:\n  - waiting for getByText('Projects', { exact: true }).first()\n    - locator resolved to <button class=\"\">…</button>\n  - attempting click action\n    2 × waiting for element to be visible, enabled and stable\n      - element is visible, enabled and stable\n      - scrolling into view if needed\n      - done scrolling\n      - <div data-vi"
+    },
+    {
+      "name": "s-issue-10000-reopen",
+      "error": "TimeoutError: locator.click: Timeout 20000ms exceeded.\nCall log:\n  - waiting for getByText('Projects', { exact: true }).first()\n    - locator resolved to <button class=\"\">…</button>\n  - attempting click action\n    2 × waiting for element to be visible, enabled and stable\n      - element is visible, "
+    },
+    {
+      "name": "s-issuedraft-0-act",
+      "error": "TimeoutError: locator.click: Timeout 20000ms exceeded.\nCall log:\n  - waiting for getByText('Projects', { exact: true }).first()\n    - locator resolved to <button class=\"\">…</button>\n  - attempting click action\n    2 × waiting for element to be visible, enabled and stable\n      - element is visible, enabled and stable\n      - scrolling into view if needed\n      - done scrolling\n      - <div data-vi"
+    },
+    {
+      "name": "s-issuedraft-0-reopen",
+      "error": "TimeoutError: locator.click: Timeout 20000ms exceeded.\nCall log:\n  - waiting for getByText('Projects', { exact: true }).first()\n    - locator resolved to <button class=\"\">…</button>\n  - attempting click action\n    2 × waiting for element to be visible, enabled and stable\n      - element is visible, "
+    },
+    {
+      "name": "s-issuedraft-3000-act",
+      "error": "TimeoutError: locator.click: Timeout 20000ms exceeded.\nCall log:\n  - waiting for getByText('Projects', { exact: true }).first()\n    - locator resolved to <button class=\"\">…</button>\n  - attempting click action\n    2 × waiting for element to be visible, enabled and stable\n      - element is visible, enabled and stable\n      - scrolling into view if needed\n      - done scrolling\n      - <div data-vi"
+    },
+    {
+      "name": "s-issuedraft-3000-reopen",
+      "error": "TimeoutError: locator.click: Timeout 20000ms exceeded.\nCall log:\n  - waiting for getByText('Projects', { exact: true }).first()\n    - locator resolved to <button class=\"\">…</button>\n  - attempting click action\n    2 × waiting for element to be visible, enabled and stable\n      - element is visible, "
+    },
+    {
+      "name": "s-presence-1-act",
+      "error": "TimeoutError: locator.waitFor: Timeout 12000ms exceeded.\nCall log:\n  - waiting for getByText(/clickable-link-test/i).first() to be visible\n"
+    },
+    {
+      "name": "s-presence-1-reopen",
+      "error": "TimeoutError: locator.waitFor: Timeout 12000ms exceeded.\nCall log:\n  - waiting for getByText(/clickable-link-test/i).first() to be visible\n"
+    },
+    {
+      "name": "w-note-0-act",
+      "error": "TimeoutError: locator.click: Timeout 20000ms exceeded.\nCall log:\n  - waiting for getByRole('button', { name: /Node tool|^Node$|^Pin$/i }).first()\n    - locator resolved to <button type=\"button\" data-active=\"false\" aria-pressed=\"false\" data-tool=\"place-node\" aria-label=\"Node tool\" class=\"hover:bg-transparent active:bg-transparent [&>*]:transition-[scale] [&>*]:duration-[var(--motion-state)] [&>*]:e"
+    },
+    {
+      "name": "w-note-1000-act",
+      "error": "TimeoutError: locator.click: Timeout 20000ms exceeded.\nCall log:\n  - waiting for getByRole('button', { name: /Node tool|^Node$|^Pin$/i }).first()\n    - locator resolved to <button type=\"button\" data-active=\"false\" aria-pressed=\"false\" data-tool=\"place-node\" aria-label=\"Node tool\" class=\"hover:bg-transparent active:bg-transparent [&>*]:transition-[scale] [&>*]:duration-[var(--motion-state)] [&>*]:e"
+    },
+    {
+      "name": "w-note-3000-act",
+      "error": "TimeoutError: locator.click: Timeout 20000ms exceeded.\nCall log:\n  - waiting for getByRole('button', { name: /Node tool|^Node$|^Pin$/i }).first()\n    - locator resolved to <button type=\"button\" data-active=\"false\" aria-pressed=\"false\" data-tool=\"place-node\" aria-label=\"Node tool\" class=\"hover:bg-transparent active:bg-transparent [&>*]:transition-[scale] [&>*]:duration-[var(--motion-state)] [&>*]:e"
+    },
+    {
+      "name": "w-note-10000-act",
+      "error": "TimeoutError: locator.click: Timeout 20000ms exceeded.\nCall log:\n  - waiting for getByRole('button', { name: /Node tool|^Node$|^Pin$/i }).first()\n    - locator resolved to <button type=\"button\" data-active=\"false\" aria-pressed=\"false\" data-tool=\"place-node\" aria-label=\"Node tool\" class=\"hover:bg-transparent active:bg-transparent [&>*]:transition-[scale] [&>*]:duration-[var(--motion-state)] [&>*]:e"
+    }
+  ],
+  "notes": [
+    "[2026-12-14T02:21:36.566Z] DO\n    status    \n--------------\n p125-seed-ok\n(1 row)",
+    "[2026-12-14T02:23:06.547Z] ROW Survey draw markup 0s survived=lost dup=0 restore=false",
+    "[2026-12-14T02:23:47.721Z] ROW Survey draw markup 1s survived=lost dup=0 restore=false",
+    "[2026-12-14T02:24:50.893Z] ROW Survey draw markup 3s survived=lost dup=0 restore=false",
+    "[2026-12-14T02:26:01.272Z] ROW Survey draw markup 10s survived=lost dup=0 restore=false",
+    "[2026-12-14T02:26:25.362Z] ACT FAIL s-issue-0 locator.click: Timeout 20000ms exceeded.\nCall log:\n  - waiting for getByText('Projects', { exact: true }).first()\n    - locator resolved to <button class=\"\">…</button>\n  - attempting click action\n    2 × waiting for element to be visible, enabled and stable\n      - element is visible, enabled and stable\n      - scrolling into view if needed\n      - done scrolling\n      - <div data-viewer-tab=\"tab-4db06b23-ca8a-4de2-a28d-55003eab0321\">…</div> intercepts pointer events\n    - retrying click action\n    - waiting 20ms\n    2 × waiting for element to be visible, enabled and stable\n      - element is visible, enabled and stable\n      - scrolling into view if needed\n      - done scrolling\n      - <div data-viewer-tab=\"tab-4db06b23-ca8a-4de2-a28d-55003eab0321\">…</div> intercepts pointer events\n    - retrying click action\n      - waiting 100ms\n    2 × waiting for element to be visible, enabled and stable\n      - element is visible, enabled and stable\n      - scrolling into view if needed\n      - done scrolling\n      - <div data-viewer-tab=\"tab-4db06b23-ca8a-4de2-a28d-55003eab0321\">…</div> intercepts pointer events\n    - retrying click action\n      - waiting 500ms\n    - waiting for element to be visible, enabled and stable\n    - element is visible, enabled and stable\n    - scrolling into view if needed\n    - done scrolling\n    - <div>…</div> from <div data-viewer-tab=\"tab-4db06b23-ca8a-4de2-a28d-55003eab0321\">…</div> subtree intercepts pointer events\n  30 × retrying click action\n       - waiting 500ms\n       - waiting for element to be visible, enabled and stable\n       - element is visible, enabled and stable\n       - scrolling into view if needed\n       - done scrolling\n       - <div data-pdfjs-content=\"true\" data-pdfjs-live-zoom=\"false\">…</div> from <div data-viewer-tab=\"tab-4db06b23-ca8a-4de2-a28d-55003eab0321\">…</div> subtree intercepts pointer events\n  - retrying click action\n    - waiting 500ms\n",
+    "[2026-12-14T02:26:51.198Z] REOPEN FAIL s-issue-0 locator.click: Timeout 20000ms exceeded.\nCall log:\n  - waiting for getByText('Projects', { exact: true }).first()\n    - locator resolved to <button class=\"\">…</button>\n  - attempting click action\n    2 × waiting for element to be visible, enabled and stable\n      - element is visible, enabled and stable\n      - scrolling into view if needed\n      - done scrolling\n      - <div data-viewer-tab=\"tab-7aaf120a-8613-44e8-a1fe-5efae35a0d67\">…</div> intercepts pointer events\n    - retrying click action\n    - waiting 20ms\n    2 × waiting for element to be visible, enabled and stable\n      - element is visible, enabled and stable\n      - scrolling into view if needed\n      - done scrolling\n      - <div data-viewer-tab=\"tab-7aaf120a-8613-44e8-a1fe-5efae35a0d67\">…</div> intercepts pointer events\n    - retrying click action\n      - waiting 100ms\n    - waiting for element to be visible, enabled and stable\n    - element is visible, enabled and stable\n    - scrolling into view if needed\n    - done scrolling\n    - <div data-viewer-tab=\"tab-7aaf120a-8613-44e8-a1fe-5efae35a0d67\">…</div> intercepts pointer events\n  - retrying click action\n    - waiting 500ms\n    - waiting for element to be visible, enabled and stable\n    - element is visible, enabled and stable\n    - scrolling into view if needed\n    - done scrolling\n    - <div>…</div> from <div data-viewer-tab=\"tab-7aaf120a-8613-44e8-a1fe-5efae35a0d67\">…</div> subtree intercepts pointer events\n  30 × retrying click action\n       - waiting 500ms\n       - waiting for element to be visible, enabled and stable\n       - element is visible, enabled and stable\n       - scrolling into view if needed\n       - done scrolling\n       - <div data-pdfjs-content=\"true\" data-pdfjs-live-zoom=\"false\">…</div> from <div data-viewer-tab=\"tab-7aaf120a-8613-44e8-a1fe-5efae35a0d67\">…</div> subtree intercepts pointer events\n  - retrying click action\n    - waiting 500ms\n    - waiting for element to be visible, enabled and stable\n",
+    "[2026-12-14T02:26:52.417Z] ROW Survey Create issue 0s survived=lost dup=0 restore=false",
+    "[2026-12-14T02:27:16.978Z] ACT FAIL s-issue-1000 locator.click: Timeout 20000ms exceeded.\nCall log:\n  - waiting for getByText('Projects', { exact: true }).first()\n    - locator resolved to <button class=\"\">…</button>\n  - attempting click action\n    2 × waiting for element to be visible, enabled and stable\n      - element is visible, enabled and stable\n      - scrolling into view if needed\n      - done scrolling\n      - <div data-viewer-tab=\"tab-b46a4887-6d9b-419e-9022-55454dd0af64\">…</div> intercepts pointer events\n    - retrying click action\n    - waiting 20ms\n    2 × waiting for element to be visible, enabled and stable\n      - element is visible, enabled and stable\n      - scrolling into view if needed\n      - done scrolling\n      - <div data-viewer-tab=\"tab-b46a4887-6d9b-419e-9022-55454dd0af64\">…</div> intercepts pointer events\n    - retrying click action\n      - waiting 100ms\n    - waiting for element to be visible, enabled and stable\n    - element is visible, enabled and stable\n    - scrolling into view if needed\n    - done scrolling\n    - <div data-viewer-tab=\"tab-b46a4887-6d9b-419e-9022-55454dd0af64\">…</div> intercepts pointer events\n  - retrying click action\n    - waiting 500ms\n    - waiting for element to be visible, enabled and stable\n    - element is visible, enabled and stable\n    - scrolling into view if needed\n    - done scrolling\n    - <div>…</div> from <div data-viewer-tab=\"tab-b46a4887-6d9b-419e-9022-55454dd0af64\">…</div> subtree intercepts pointer events\n  31 × retrying click action\n       - waiting 500ms\n       - waiting for element to be visible, enabled and stable\n       - element is visible, enabled and stable\n       - scrolling into view if needed\n       - done scrolling\n       - <div data-pdfjs-content=\"true\" data-pdfjs-live-zoom=\"false\">…</div> from <div data-viewer-tab=\"tab-b46a4887-6d9b-419e-9022-55454dd0af64\">…</div> subtree intercepts pointer events\n  - retrying click action\n    - waiting 500ms\n",
+    "[2026-12-14T02:27:42.350Z] REOPEN FAIL s-issue-1000 locator.click: Timeout 20000ms exceeded.\nCall log:\n  - waiting for getByText('Projects', { exact: true }).first()\n    - locator resolved to <button class=\"\">…</button>\n  - attempting click action\n    2 × waiting for element to be visible, enabled and stable\n      - element is visible, enabled and stable\n      - scrolling into view if needed\n      - done scrolling\n      - <div data-viewer-tab=\"tab-ef39209f-af7c-41a0-8b72-47a885cad01c\">…</div> intercepts pointer events\n    - retrying click action\n    - waiting 20ms\n    2 × waiting for element to be visible, enabled and stable\n      - element is visible, enabled and stable\n      - scrolling into view if needed\n      - done scrolling\n      - <div data-viewer-tab=\"tab-ef39209f-af7c-41a0-8b72-47a885cad01c\">…</div> intercepts pointer events\n    - retrying click action\n      - waiting 100ms\n    - waiting for element to be visible, enabled and stable\n    - element is visible, enabled and stable\n    - scrolling into view if needed\n    - done scrolling\n    - <div data-viewer-tab=\"tab-ef39209f-af7c-41a0-8b72-47a885cad01c\">…</div> intercepts pointer events\n  - retrying click action\n    - waiting 500ms\n    - waiting for element to be visible, enabled and stable\n    - element is visible, enabled and stable\n    - scrolling into view if needed\n    - done scrolling\n    - <div>…</div> from <div data-viewer-tab=\"tab-ef39209f-af7c-41a0-8b72-47a885cad01c\">…</div> subtree intercepts pointer events\n  31 × retrying click action\n       - waiting 500ms\n       - waiting for element to be visible, enabled and stable\n       - element is visible, enabled and stable\n       - scrolling into view if needed\n       - done scrolling\n       - <div data-pdfjs-content=\"true\" data-pdfjs-live-zoom=\"false\">…</div> from <div data-viewer-tab=\"tab-ef39209f-af7c-41a0-8b72-47a885cad01c\">…</div> subtree intercepts pointer events\n  - retrying click action\n    - waiting 500ms\n",
+    "[2026-12-14T02:27:44.123Z] ROW Survey Create issue 1s survived=lost dup=0 restore=false",
+    "[2026-12-14T02:28:08.528Z] ACT FAIL s-issue-3000 locator.click: Timeout 20000ms exceeded.\nCall log:\n  - waiting for getByText('Projects', { exact: true }).first()\n    - locator resolved to <button class=\"\">…</button>\n  - attempting click action\n    2 × waiting for element to be visible, enabled and stable\n      - element is visible, enabled and stable\n      - scrolling into view if needed\n      - done scrolling\n      - <div data-viewer-tab=\"tab-2d6c2f3d-2032-4000-92a6-a61d78cd04f9\">…</div> intercepts pointer events\n    - retrying click action\n    - waiting 20ms\n    2 × waiting for element to be visible, enabled and stable\n      - element is visible, enabled and stable\n      - scrolling into view if needed\n      - done scrolling\n      - <div data-viewer-tab=\"tab-2d6c2f3d-2032-4000-92a6-a61d78cd04f9\">…</div> intercepts pointer events\n    - retrying click action\n      - waiting 100ms\n    2 × waiting for element to be visible, enabled and stable\n      - element is visible, enabled and stable\n      - scrolling into view if needed\n      - done scrolling\n      - <div data-viewer-tab=\"tab-2d6c2f3d-2032-4000-92a6-a61d78cd04f9\">…</div> intercepts pointer events\n    - retrying click action\n      - waiting 500ms\n    - waiting for element to be visible, enabled and stable\n    - element is visible, enabled and stable\n    - scrolling into view if needed\n    - done scrolling\n    - <div>…</div> from <div data-viewer-tab=\"tab-2d6c2f3d-2032-4000-92a6-a61d78cd04f9\">…</div> subtree intercepts pointer events\n  31 × retrying click action\n       - waiting 500ms\n       - waiting for element to be visible, enabled and stable\n       - element is visible, enabled and stable\n       - scrolling into view if needed\n       - done scrolling\n       - <div data-pdfjs-content=\"true\" data-pdfjs-live-zoom=\"false\">…</div> from <div data-viewer-tab=\"tab-2d6c2f3d-2032-4000-92a6-a61d78cd04f9\">…</div> subtree intercepts pointer events\n  - retrying click action\n    - waiting 500ms\n",
+    "[2026-12-14T02:28:34.021Z] REOPEN FAIL s-issue-3000 locator.click: Timeout 20000ms exceeded.\nCall log:\n  - waiting for getByText('Projects', { exact: true }).first()\n    - locator resolved to <button class=\"\">…</button>\n  - attempting click action\n    2 × waiting for element to be visible, enabled and stable\n      - element is visible, enabled and stable\n      - scrolling into view if needed\n      - done scrolling\n      - <div data-viewer-tab=\"tab-e8ce8404-67d5-4ea6-9fff-1122569a5b1e\">…</div> intercepts pointer events\n    - retrying click action\n    - waiting 20ms\n    2 × waiting for element to be visible, enabled and stable\n      - element is visible, enabled and stable\n      - scrolling into view if needed\n      - done scrolling\n      - <div data-viewer-tab=\"tab-e8ce8404-67d5-4ea6-9fff-1122569a5b1e\">…</div> intercepts pointer events\n    - retrying click action\n      - waiting 100ms\n    - waiting for element to be visible, enabled and stable\n    - element is visible, enabled and stable\n    - scrolling into view if needed\n    - done scrolling\n    - <div data-viewer-tab=\"tab-e8ce8404-67d5-4ea6-9fff-1122569a5b1e\">…</div> intercepts pointer events\n  - retrying click action\n    - waiting 500ms\n    - waiting for element to be visible, enabled and stable\n    - element is visible, enabled and stable\n    - scrolling into view if needed\n    - done scrolling\n    - <div>…</div> from <div data-viewer-tab=\"tab-e8ce8404-67d5-4ea6-9fff-1122569a5b1e\">…</div> subtree intercepts pointer events\n  31 × retrying click action\n       - waiting 500ms\n       - waiting for element to be visible, enabled and stable\n       - element is visible, enabled and stable\n       - scrolling into view if needed\n       - done scrolling\n       - <div data-pdfjs-content=\"true\" data-pdfjs-live-zoom=\"false\">…</div> from <div data-viewer-tab=\"tab-e8ce8404-67d5-4ea6-9fff-1122569a5b1e\">…</div> subtree intercepts pointer events\n  - retrying click action\n    - waiting 500ms\n",
+    "[2026-12-14T02:28:35.271Z] ROW Survey Create issue 3s survived=lost dup=0 restore=false",
+    "[2026-12-14T02:28:59.392Z] ACT FAIL s-issue-10000 locator.click: Timeout 20000ms exceeded.\nCall log:\n  - waiting for getByText('Projects', { exact: true }).first()\n    - locator resolved to <button class=\"\">…</button>\n  - attempting click action\n    2 × waiting for element to be visible, enabled and stable\n      - element is visible, enabled and stable\n      - scrolling into view if needed\n      - done scrolling\n      - <div data-viewer-tab=\"tab-89d4e6c6-b2ba-4e71-ad87-7d5bbe8ec1ca\">…</div> intercepts pointer events\n    - retrying click action\n    - waiting 20ms\n    2 × waiting for element to be visible, enabled and stable\n      - element is visible, enabled and stable\n      - scrolling into view if needed\n      - done scrolling\n      - <div data-viewer-tab=\"tab-89d4e6c6-b2ba-4e71-ad87-7d5bbe8ec1ca\">…</div> intercepts pointer events\n    - retrying click action\n      - waiting 100ms\n    2 × waiting for element to be visible, enabled and stable\n      - element is visible, enabled and stable\n      - scrolling into view if needed\n      - done scrolling\n      - <div data-viewer-tab=\"tab-89d4e6c6-b2ba-4e71-ad87-7d5bbe8ec1ca\">…</div> intercepts pointer events\n    - retrying click action\n      - waiting 500ms\n    - waiting for element to be visible, enabled and stable\n    - element is visible, enabled and stable\n    - scrolling into view if needed\n    - done scrolling\n    - <div>…</div> from <div data-viewer-tab=\"tab-89d4e6c6-b2ba-4e71-ad87-7d5bbe8ec1ca\">…</div> subtree intercepts pointer events\n  31 × retrying click action\n       - waiting 500ms\n       - waiting for element to be visible, enabled and stable\n       - element is visible, enabled and stable\n       - scrolling into view if needed\n       - done scrolling\n       - <div data-pdfjs-content=\"true\" data-pdfjs-live-zoom=\"false\">…</div> from <div data-viewer-tab=\"tab-89d4e6c6-b2ba-4e71-ad87-7d5bbe8ec1ca\">…</div> subtree intercepts pointer events\n  - retrying click action\n    - waiting 500ms\n",
+    "[2026-12-14T02:29:25.252Z] REOPEN FAIL s-issue-10000 locator.click: Timeout 20000ms exceeded.\nCall log:\n  - waiting for getByText('Projects', { exact: true }).first()\n    - locator resolved to <button class=\"\">…</button>\n  - attempting click action\n    2 × waiting for element to be visible, enabled and stable\n      - element is visible, enabled and stable\n      - scrolling into view if needed\n      - done scrolling\n      - <div data-viewer-tab=\"tab-4dcf9f2a-de8b-4f43-83aa-82c777eccb26\">…</div> intercepts pointer events\n    - retrying click action\n    - waiting 20ms\n    2 × waiting for element to be visible, enabled and stable\n      - element is visible, enabled and stable\n      - scrolling into view if needed\n      - done scrolling\n      - <div data-viewer-tab=\"tab-4dcf9f2a-de8b-4f43-83aa-82c777eccb26\">…</div> intercepts pointer events\n    - retrying click action\n      - waiting 100ms\n    - waiting for element to be visible, enabled and stable\n    - element is visible, enabled and stable\n    - scrolling into view if needed\n    - done scrolling\n    - <div data-viewer-tab=\"tab-4dcf9f2a-de8b-4f43-83aa-82c777eccb26\">…</div> intercepts pointer events\n  - retrying click action\n    - waiting 500ms\n    - waiting for element to be visible, enabled and stable\n    - element is visible, enabled and stable\n    - scrolling into view if needed\n    - done scrolling\n    - <div>…</div> from <div data-viewer-tab=\"tab-4dcf9f2a-de8b-4f43-83aa-82c777eccb26\">…</div> subtree intercepts pointer events\n  31 × retrying click action\n       - waiting 500ms\n       - waiting for element to be visible, enabled and stable\n       - element is visible, enabled and stable\n       - scrolling into view if needed\n       - done scrolling\n       - <div data-pdfjs-content=\"true\" data-pdfjs-live-zoom=\"false\">…</div> from <div data-viewer-tab=\"tab-4dcf9f2a-de8b-4f43-83aa-82c777eccb26\">…</div> subtree intercepts pointer events\n  - retrying click action\n    - waiting 500ms\n",
+    "[2026-12-14T02:29:26.467Z] ROW Survey Create issue 10s survived=lost dup=0 restore=false",
+    "[2026-12-14T02:29:50.935Z] ACT FAIL s-issuedraft-0 locator.click: Timeout 20000ms exceeded.\nCall log:\n  - waiting for getByText('Projects', { exact: true }).first()\n    - locator resolved to <button class=\"\">…</button>\n  - attempting click action\n    2 × waiting for element to be visible, enabled and stable\n      - element is visible, enabled and stable\n      - scrolling into view if needed\n      - done scrolling\n      - <div data-viewer-tab=\"tab-7773fca9-68c7-4ccf-b3cd-b7fd1d47dd6b\">…</div> intercepts pointer events\n    - retrying click action\n    - waiting 20ms\n    2 × waiting for element to be visible, enabled and stable\n      - element is visible, enabled and stable\n      - scrolling into view if needed\n      - done scrolling\n      - <div data-viewer-tab=\"tab-7773fca9-68c7-4ccf-b3cd-b7fd1d47dd6b\">…</div> intercepts pointer events\n    - retrying click action\n      - waiting 100ms\n    2 × waiting for element to be visible, enabled and stable\n      - element is visible, enabled and stable\n      - scrolling into view if needed\n      - done scrolling\n      - <div data-viewer-tab=\"tab-7773fca9-68c7-4ccf-b3cd-b7fd1d47dd6b\">…</div> intercepts pointer events\n    - retrying click action\n      - waiting 500ms\n    - waiting for element to be visible, enabled and stable\n    - element is visible, enabled and stable\n    - scrolling into view if needed\n    - done scrolling\n    - <div>…</div> from <div data-viewer-tab=\"tab-7773fca9-68c7-4ccf-b3cd-b7fd1d47dd6b\">…</div> subtree intercepts pointer events\n  30 × retrying click action\n       - waiting 500ms\n       - waiting for element to be visible, enabled and stable\n       - element is visible, enabled and stable\n       - scrolling into view if needed\n       - done scrolling\n       - <div data-pdfjs-content=\"true\" data-pdfjs-live-zoom=\"false\">…</div> from <div data-viewer-tab=\"tab-7773fca9-68c7-4ccf-b3cd-b7fd1d47dd6b\">…</div> subtree intercepts pointer events\n  - retrying click action\n    - waiting 500ms\n",
+    "[2026-12-14T02:30:16.371Z] REOPEN FAIL s-issuedraft-0 locator.click: Timeout 20000ms exceeded.\nCall log:\n  - waiting for getByText('Projects', { exact: true }).first()\n    - locator resolved to <button class=\"\">…</button>\n  - attempting click action\n    2 × waiting for element to be visible, enabled and stable\n      - element is visible, enabled and stable\n      - scrolling into view if needed\n      - done scrolling\n      - <div data-viewer-tab=\"tab-61c10ab7-5b53-4c2a-8ebb-295732a6e3f4\">…</div> intercepts pointer events\n    - retrying click action\n    - waiting 20ms\n    2 × waiting for element to be visible, enabled and stable\n      - element is visible, enabled and stable\n      - scrolling into view if needed\n      - done scrolling\n      - <div data-viewer-tab=\"tab-61c10ab7-5b53-4c2a-8ebb-295732a6e3f4\">…</div> intercepts pointer events\n    - retrying click action\n      - waiting 100ms\n    - waiting for element to be visible, enabled and stable\n    - element is visible, enabled and stable\n    - scrolling into view if needed\n    - done scrolling\n    - <div data-viewer-tab=\"tab-61c10ab7-5b53-4c2a-8ebb-295732a6e3f4\">…</div> intercepts pointer events\n  - retrying click action\n    - waiting 500ms\n    - waiting for element to be visible, enabled and stable\n    - element is visible, enabled and stable\n    - scrolling into view if needed\n    - done scrolling\n    - <div>…</div> from <div data-viewer-tab=\"tab-61c10ab7-5b53-4c2a-8ebb-295732a6e3f4\">…</div> subtree intercepts pointer events\n  31 × retrying click action\n       - waiting 500ms\n       - waiting for element to be visible, enabled and stable\n       - element is visible, enabled and stable\n       - scrolling into view if needed\n       - done scrolling\n       - <div data-pdfjs-content=\"true\" data-pdfjs-live-zoom=\"false\">…</div> from <div data-viewer-tab=\"tab-61c10ab7-5b53-4c2a-8ebb-295732a6e3f4\">…</div> subtree intercepts pointer events\n  - retrying click action\n    - waiting 500ms\n",
+    "[2026-12-14T02:30:18.440Z] ROW Survey issue title typed, not created 0s survived=lost dup=0 restore=false",
+    "[2026-12-14T02:30:43.058Z] ACT FAIL s-issuedraft-3000 locator.click: Timeout 20000ms exceeded.\nCall log:\n  - waiting for getByText('Projects', { exact: true }).first()\n    - locator resolved to <button class=\"\">…</button>\n  - attempting click action\n    2 × waiting for element to be visible, enabled and stable\n      - element is visible, enabled and stable\n      - scrolling into view if needed\n      - done scrolling\n      - <div data-viewer-tab=\"tab-64173484-4b68-4b16-8b58-212bfa3c7a42\">…</div> intercepts pointer events\n    - retrying click action\n    - waiting 20ms\n    2 × waiting for element to be visible, enabled and stable\n      - element is visible, enabled and stable\n      - scrolling into view if needed\n      - done scrolling\n      - <div data-viewer-tab=\"tab-64173484-4b68-4b16-8b58-212bfa3c7a42\">…</div> intercepts pointer events\n    - retrying click action\n      - waiting 100ms\n    2 × waiting for element to be visible, enabled and stable\n      - element is visible, enabled and stable\n      - scrolling into view if needed\n      - done scrolling\n      - <div data-viewer-tab=\"tab-64173484-4b68-4b16-8b58-212bfa3c7a42\">…</div> intercepts pointer events\n    - retrying click action\n      - waiting 500ms\n    - waiting for element to be visible, enabled and stable\n    - element is visible, enabled and stable\n    - scrolling into view if needed\n    - done scrolling\n    - <div>…</div> from <div data-viewer-tab=\"tab-64173484-4b68-4b16-8b58-212bfa3c7a42\">…</div> subtree intercepts pointer events\n  30 × retrying click action\n       - waiting 500ms\n       - waiting for element to be visible, enabled and stable\n       - element is visible, enabled and stable\n       - scrolling into view if needed\n       - done scrolling\n       - <div data-pdfjs-content=\"true\" data-pdfjs-live-zoom=\"false\">…</div> from <div data-viewer-tab=\"tab-64173484-4b68-4b16-8b58-212bfa3c7a42\">…</div> subtree intercepts pointer events\n  - retrying click action\n    - waiting 500ms\n",
+    "[2026-12-14T02:31:08.719Z] REOPEN FAIL s-issuedraft-3000 locator.click: Timeout 20000ms exceeded.\nCall log:\n  - waiting for getByText('Projects', { exact: true }).first()\n    - locator resolved to <button class=\"\">…</button>\n  - attempting click action\n    2 × waiting for element to be visible, enabled and stable\n      - element is visible, enabled and stable\n      - scrolling into view if needed\n      - done scrolling\n      - <div data-viewer-tab=\"tab-5f1a5967-dbdb-4833-bc41-4607f62948de\">…</div> intercepts pointer events\n    - retrying click action\n    - waiting 20ms\n    2 × waiting for element to be visible, enabled and stable\n      - element is visible, enabled and stable\n      - scrolling into view if needed\n      - done scrolling\n      - <div data-viewer-tab=\"tab-5f1a5967-dbdb-4833-bc41-4607f62948de\">…</div> intercepts pointer events\n    - retrying click action\n      - waiting 100ms\n    2 × waiting for element to be visible, enabled and stable\n      - element is visible, enabled and stable\n      - scrolling into view if needed\n      - done scrolling\n      - <div data-viewer-tab=\"tab-5f1a5967-dbdb-4833-bc41-4607f62948de\">…</div> intercepts pointer events\n    - retrying click action\n      - waiting 500ms\n    - waiting for element to be visible, enabled and stable\n    - element is visible, enabled and stable\n    - scrolling into view if needed\n    - done scrolling\n    - <div>…</div> from <div data-viewer-tab=\"tab-5f1a5967-dbdb-4833-bc41-4607f62948de\">…</div> subtree intercepts pointer events\n  30 × retrying click action\n       - waiting 500ms\n       - waiting for element to be visible, enabled and stable\n       - element is visible, enabled and stable\n       - scrolling into view if needed\n       - done scrolling\n       - <div data-pdfjs-content=\"true\" data-pdfjs-live-zoom=\"false\">…</div> from <div data-viewer-tab=\"tab-5f1a5967-dbdb-4833-bc41-4607f62948de\">…</div> subtree intercepts pointer events\n  - retrying click action\n    - waiting 500ms\n",
+    "[2026-12-14T02:31:09.918Z] ROW Survey issue title typed, not created 3s survived=lost dup=0 restore=false",
+    "[2026-12-14T02:31:25.081Z] ROW Survey rename typed, not confirmed 0s survived=survived dup=0 restore=false",
+    "[2026-12-14T02:31:43.494Z] ROW Survey rename confirmed 3s survived=survived dup=0 restore=false",
+    "[2026-12-14T02:31:57.965Z] ROW Survey mid-upload (Review dialog, Upload not clicked) 0s survived=lost dup=0 restore=false",
+    "[2026-12-14T02:32:33.241Z] ROW Survey mid-upload (Upload clicked) 0s survived=lost dup=0 restore=false",
+    "[2026-12-14T02:32:51.043Z] ACT FAIL s-presence-1 locator.waitFor: Timeout 12000ms exceeded.\nCall log:\n  - waiting for getByText(/clickable-link-test/i).first() to be visible\n",
+    "[2026-12-14T02:33:29.879Z] REOPEN FAIL s-presence-1 locator.waitFor: Timeout 12000ms exceeded.\nCall log:\n  - waiting for getByText(/clickable-link-test/i).first() to be visible\n",
+    "[2026-12-14T02:33:32.156Z] ROW Survey presence while viewing PDF 1s survived=lost dup=0 restore=false",
+    "[2026-12-14T02:34:10.873Z] ACT FAIL w-note-0 locator.click: Timeout 20000ms exceeded.\nCall log:\n  - waiting for getByRole('button', { name: /Node tool|^Node$|^Pin$/i }).first()\n    - locator resolved to <button type=\"button\" data-active=\"false\" aria-pressed=\"false\" data-tool=\"place-node\" aria-label=\"Node tool\" class=\"hover:bg-transparent active:bg-transparent [&>*]:transition-[scale] [&>*]:duration-[var(--motion-state)] [&>*]:ease-[var(--ease-state)] hover:[&>*]:[scale:1.08] active:[&>*]:[scale:0.92] active:[&>*]:duration-0 disabled:[&>*]:[scale:none] motion-reduce:[&>*]:[scale:none] flex h-7 w-7 shrink-0 items-center justify-center rounded-[6px] text-[var(--text-2)] transition-[color] duration-[var(…>…</button>\n  - attempting click action\n    2 × waiting for element to be visible, enabled and stable\n      - element is visible, enabled and stable\n      - scrolling into view if needed\n      - done scrolling\n      - <div class=\"fixed inset-0 flex items-center justify-center bg-[var(--scrim)] px-4 backdrop-blur-[8px] [animation:wt-scrim-in_var(--motion-dialog)_var(--ease-out)] z-[210]\">…</div> from <div data-testid=\"tab-strip\" class=\"viewer-editorial relative flex h-8 shrink-0 items-center border-b border-[var(--border-1)] bg-[var(--bg-chrome)] pr-3 pointer-coarse:h-11 pointer-coarse:pr-1 max-md:h-11 max-md:pr-1\">…</div> subtree intercepts pointer events\n    - retrying click action\n    - waiting 20ms\n    2 × waiting for element to be visible, enabled and stable\n      - element is visible, enabled and stable\n      - scrolling into view if needed\n      - done scrolling\n      - <div class=\"fixed inset-0 flex items-center justify-center bg-[var(--scrim)] px-4 backdrop-blur-[8px] [animation:wt-scrim-in_var(--motion-dialog)_var(--ease-out)] z-[210]\">…</div> from <div data-testid=\"tab-strip\" class=\"viewer-editorial relative flex h-8 shrink-0 items-center border-b border-[var(--border-1)] bg-[var(--bg-chrome)] pr-3 pointer-coarse:h-11 pointer-coarse:pr-1 max-md:h-11 max-md:pr-1\">…</div> subtree intercepts pointer events\n    - retrying click action\n      - waiting 100ms\n    38 × waiting for element to be visible, enabled and stable\n       - element is visible, enabled and stable\n       - scrolling into view if needed\n       - done scrolling\n       - <div class=\"fixed inset-0 flex items-center justify-center bg-[var(--scrim)] px-4 backdrop-blur-[8px] [animation:wt-scrim-in_var(--motion-dialog)_var(--ease-out)] z-[210]\">…</div> from <div data-testid=\"tab-strip\" class=\"viewer-editorial relative flex h-8 shrink-0 items-center border-b border-[var(--border-1)] bg-[var(--bg-chrome)] pr-3 pointer-coarse:h-11 pointer-coarse:pr-1 max-md:h-11 max-md:pr-1\">…</div> subtree intercepts pointer events\n     - retrying click action\n       - waiting 500ms\n    - waiting for element to be visible, enabled and stable\n    - element is visible, enabled and stable\n    - scrolling into view if needed\n    - done scrolling\n",
+    "[2026-12-14T02:34:32.334Z] ROW Walkthu pin note 0s survived=lost dup=0 restore=false",
+    "[2026-12-14T02:35:10.355Z] ACT FAIL w-note-1000 locator.click: Timeout 20000ms exceeded.\nCall log:\n  - waiting for getByRole('button', { name: /Node tool|^Node$|^Pin$/i }).first()\n    - locator resolved to <button type=\"button\" data-active=\"false\" aria-pressed=\"false\" data-tool=\"place-node\" aria-label=\"Node tool\" class=\"hover:bg-transparent active:bg-transparent [&>*]:transition-[scale] [&>*]:duration-[var(--motion-state)] [&>*]:ease-[var(--ease-state)] hover:[&>*]:[scale:1.08] active:[&>*]:[scale:0.92] active:[&>*]:duration-0 disabled:[&>*]:[scale:none] motion-reduce:[&>*]:[scale:none] flex h-7 w-7 shrink-0 items-center justify-center rounded-[6px] text-[var(--text-2)] transition-[color] duration-[var(…>…</button>\n  - attempting click action\n    2 × waiting for element to be visible, enabled and stable\n      - element is visible, enabled and stable\n      - scrolling into view if needed\n      - done scrolling\n      - <div class=\"fixed inset-0 flex items-center justify-center bg-[var(--scrim)] px-4 backdrop-blur-[8px] [animation:wt-scrim-in_var(--motion-dialog)_var(--ease-out)] z-[210]\">…</div> from <div data-testid=\"tab-strip\" class=\"viewer-editorial relative flex h-8 shrink-0 items-center border-b border-[var(--border-1)] bg-[var(--bg-chrome)] pr-3 pointer-coarse:h-11 pointer-coarse:pr-1 max-md:h-11 max-md:pr-1\">…</div> subtree intercepts pointer events\n    - retrying click action\n    - waiting 20ms\n    2 × waiting for element to be visible, enabled and stable\n      - element is visible, enabled and stable\n      - scrolling into view if needed\n      - done scrolling\n      - <div class=\"fixed inset-0 flex items-center justify-center bg-[var(--scrim)] px-4 backdrop-blur-[8px] [animation:wt-scrim-in_var(--motion-dialog)_var(--ease-out)] z-[210]\">…</div> from <div data-testid=\"tab-strip\" class=\"viewer-editorial relative flex h-8 shrink-0 items-center border-b border-[var(--border-1)] bg-[var(--bg-chrome)] pr-3 pointer-coarse:h-11 pointer-coarse:pr-1 max-md:h-11 max-md:pr-1\">…</div> subtree intercepts pointer events\n    - retrying click action\n      - waiting 100ms\n    38 × waiting for element to be visible, enabled and stable\n       - element is visible, enabled and stable\n       - scrolling into view if needed\n       - done scrolling\n       - <div class=\"fixed inset-0 flex items-center justify-center bg-[var(--scrim)] px-4 backdrop-blur-[8px] [animation:wt-scrim-in_var(--motion-dialog)_var(--ease-out)] z-[210]\">…</div> from <div data-testid=\"tab-strip\" class=\"viewer-editorial relative flex h-8 shrink-0 items-center border-b border-[var(--border-1)] bg-[var(--bg-chrome)] pr-3 pointer-coarse:h-11 pointer-coarse:pr-1 max-md:h-11 max-md:pr-1\">…</div> subtree intercepts pointer events\n     - retrying click action\n       - waiting 500ms\n    - waiting for element to be visible, enabled and stable\n",
+    "[2026-12-14T02:35:31.684Z] ROW Walkthu pin note 1s survived=lost dup=0 restore=false",
+    "[2026-12-14T02:36:09.421Z] ACT FAIL w-note-3000 locator.click: Timeout 20000ms exceeded.\nCall log:\n  - waiting for getByRole('button', { name: /Node tool|^Node$|^Pin$/i }).first()\n    - locator resolved to <button type=\"button\" data-active=\"false\" aria-pressed=\"false\" data-tool=\"place-node\" aria-label=\"Node tool\" class=\"hover:bg-transparent active:bg-transparent [&>*]:transition-[scale] [&>*]:duration-[var(--motion-state)] [&>*]:ease-[var(--ease-state)] hover:[&>*]:[scale:1.08] active:[&>*]:[scale:0.92] active:[&>*]:duration-0 disabled:[&>*]:[scale:none] motion-reduce:[&>*]:[scale:none] flex h-7 w-7 shrink-0 items-center justify-center rounded-[6px] text-[var(--text-2)] transition-[color] duration-[var(…>…</button>\n  - attempting click action\n    2 × waiting for element to be visible, enabled and stable\n      - element is visible, enabled and stable\n      - scrolling into view if needed\n      - done scrolling\n      - <div class=\"fixed inset-0 flex items-center justify-center bg-[var(--scrim)] px-4 backdrop-blur-[8px] [animation:wt-scrim-in_var(--motion-dialog)_var(--ease-out)] z-[210]\">…</div> from <div data-testid=\"tab-strip\" class=\"viewer-editorial relative flex h-8 shrink-0 items-center border-b border-[var(--border-1)] bg-[var(--bg-chrome)] pr-3 pointer-coarse:h-11 pointer-coarse:pr-1 max-md:h-11 max-md:pr-1\">…</div> subtree intercepts pointer events\n    - retrying click action\n    - waiting 20ms\n    2 × waiting for element to be visible, enabled and stable\n      - element is visible, enabled and stable\n      - scrolling into view if needed\n      - done scrolling\n      - <div class=\"fixed inset-0 flex items-center justify-center bg-[var(--scrim)] px-4 backdrop-blur-[8px] [animation:wt-scrim-in_var(--motion-dialog)_var(--ease-out)] z-[210]\">…</div> from <div data-testid=\"tab-strip\" class=\"viewer-editorial relative flex h-8 shrink-0 items-center border-b border-[var(--border-1)] bg-[var(--bg-chrome)] pr-3 pointer-coarse:h-11 pointer-coarse:pr-1 max-md:h-11 max-md:pr-1\">…</div> subtree intercepts pointer events\n    - retrying click action\n      - waiting 100ms\n    39 × waiting for element to be visible, enabled and stable\n       - element is visible, enabled and stable\n       - scrolling into view if needed\n       - done scrolling\n       - <div class=\"fixed inset-0 flex items-center justify-center bg-[var(--scrim)] px-4 backdrop-blur-[8px] [animation:wt-scrim-in_var(--motion-dialog)_var(--ease-out)] z-[210]\">…</div> from <div data-testid=\"tab-strip\" class=\"viewer-editorial relative flex h-8 shrink-0 items-center border-b border-[var(--border-1)] bg-[var(--bg-chrome)] pr-3 pointer-coarse:h-11 pointer-coarse:pr-1 max-md:h-11 max-md:pr-1\">…</div> subtree intercepts pointer events\n     - retrying click action\n       - waiting 500ms\n",
+    "[2026-12-14T02:36:30.757Z] ROW Walkthu pin note 3s survived=lost dup=0 restore=false",
+    "[2026-12-14T02:37:08.593Z] ACT FAIL w-note-10000 locator.click: Timeout 20000ms exceeded.\nCall log:\n  - waiting for getByRole('button', { name: /Node tool|^Node$|^Pin$/i }).first()\n    - locator resolved to <button type=\"button\" data-active=\"false\" aria-pressed=\"false\" data-tool=\"place-node\" aria-label=\"Node tool\" class=\"hover:bg-transparent active:bg-transparent [&>*]:transition-[scale] [&>*]:duration-[var(--motion-state)] [&>*]:ease-[var(--ease-state)] hover:[&>*]:[scale:1.08] active:[&>*]:[scale:0.92] active:[&>*]:duration-0 disabled:[&>*]:[scale:none] motion-reduce:[&>*]:[scale:none] flex h-7 w-7 shrink-0 items-center justify-center rounded-[6px] text-[var(--text-2)] transition-[color] duration-[var(…>…</button>\n  - attempting click action\n    2 × waiting for element to be visible, enabled and stable\n      - element is visible, enabled and stable\n      - scrolling into view if needed\n      - done scrolling\n      - <div class=\"fixed inset-0 flex items-center justify-center bg-[var(--scrim)] px-4 backdrop-blur-[8px] [animation:wt-scrim-in_var(--motion-dialog)_var(--ease-out)] z-[210]\">…</div> from <div data-testid=\"tab-strip\" class=\"viewer-editorial relative flex h-8 shrink-0 items-center border-b border-[var(--border-1)] bg-[var(--bg-chrome)] pr-3 pointer-coarse:h-11 pointer-coarse:pr-1 max-md:h-11 max-md:pr-1\">…</div> subtree intercepts pointer events\n    - retrying click action\n    - waiting 20ms\n    2 × waiting for element to be visible, enabled and stable\n      - element is visible, enabled and stable\n      - scrolling into view if needed\n      - done scrolling\n      - <div class=\"fixed inset-0 flex items-center justify-center bg-[var(--scrim)] px-4 backdrop-blur-[8px] [animation:wt-scrim-in_var(--motion-dialog)_var(--ease-out)] z-[210]\">…</div> from <div data-testid=\"tab-strip\" class=\"viewer-editorial relative flex h-8 shrink-0 items-center border-b border-[var(--border-1)] bg-[var(--bg-chrome)] pr-3 pointer-coarse:h-11 pointer-coarse:pr-1 max-md:h-11 max-md:pr-1\">…</div> subtree intercepts pointer events\n    - retrying click action\n      - waiting 100ms\n    39 × waiting for element to be visible, enabled and stable\n       - element is visible, enabled and stable\n       - scrolling into view if needed\n       - done scrolling\n       - <div class=\"fixed inset-0 flex items-center justify-center bg-[var(--scrim)] px-4 backdrop-blur-[8px] [animation:wt-scrim-in_var(--motion-dialog)_var(--ease-out)] z-[210]\">…</div> from <div data-testid=\"tab-strip\" class=\"viewer-editorial relative flex h-8 shrink-0 items-center border-b border-[var(--border-1)] bg-[var(--bg-chrome)] pr-3 pointer-coarse:h-11 pointer-coarse:pr-1 max-md:h-11 max-md:pr-1\">…</div> subtree intercepts pointer events\n     - retrying click action\n       - waiting 500ms\n",
+    "[2026-12-14T02:37:29.883Z] ROW Walkthu pin note 10s survived=lost dup=0 restore=false",
+    "[2026-12-14T02:37:41.972Z] ROW Walkthu rename typed, not confirmed 0s survived=survived dup=0 restore=false",
+    "[2026-12-14T02:37:52.073Z] ROW Plot drop device 0s survived=survived dup=0 restore=false",
+    "[2026-12-14T02:38:04.112Z] ROW Plot drop device 1s survived=survived dup=0 restore=false",
+    "[2026-12-14T02:38:18.324Z] ROW Plot drop device 3s survived=survived dup=0 restore=false",
+    "[2026-12-14T02:38:40.555Z] ROW Plot drop device 10s survived=survived dup=0 restore=false",
+    "[2026-12-14T02:38:52.109Z] ROW Plot schedule note typed 0s survived=survived dup=0 restore=false",
+    "[2026-12-14T02:39:06.000Z] ROW Plot schedule note typed 3s survived=survived dup=0 restore=false",
+    "[2026-12-14T02:39:15.225Z] SIGKILL chrome pids 1461738,1461751,1461753,1461781,1461784,1461792,1462961,1462970,1463001",
+    "[2026-12-14T02:39:23.753Z] ROW Survey Create issue then Chrome SIGKILL 1s survived=survived dup=0 restore=false"
+  ],
+  "shas": {
+    "survey": "ea0896ff0",
+    "plot": "2671aee1f",
+    "walkthu": "e3d5943d0"
+  },
+  "restorePrompts": [],
+  "setupSnap": {
+    "t": "2026-12-14T02:39:24.663Z",
+    "docs": 1,
+    "anns": 0,
+    "items": 1,
+    "itemTitles": "P125 issue SIGKILL",
+    "presence": 1,
+    "storage": 1,
+    "nodes": 0,
+    "nodeNotes": "",
+    "nodeTitles": "",
+    "walks": "P125ZIG307e walk",
+    "docNames": "P125 renamed-committed"
+  },
+  "finalPlt": {
+    "exists": true,
+    "bytes": 16689,
+    "ok": true,
+    "devices": 4,
+    "sheets": 1,
+    "name": "P125ZIG307e",
+    "truncated": false
+  },
+  "follow": [
+    {
+      "id": "b-issue-0",
+      "action": "Survey Create issue (tab closed)",
+      "timing": "0s",
+      "before": {
+        "docs": 1,
+        "anns": 0,
+        "items": 0,
+        "itemTitles": "",
+        "presence": 0,
+        "storage": 1,
+        "nodes": 0,
+        "nodeNotes": "",
+        "docNames": "clickable-link-test.pdf"
+      },
+      "afterCrash": {
+        "docs": 1,
+        "anns": 0,
+        "items": 1,
+        "itemTitles": "P125 issue follow 0",
+        "presence": 0,
+        "storage": 1,
+        "nodes": 0,
+        "nodeNotes": "",
+        "docNames": "clickable-link-test.pdf"
+      },
+      "afterReopen": {
+        "docs": 1,
+        "anns": 0,
+        "items": 1,
+        "itemTitles": "P125 issue follow 0",
+        "presence": 0,
+        "storage": 1,
+        "nodes": 0,
+        "nodeNotes": "",
+        "docNames": "clickable-link-test.pdf"
+      },
+      "reopen": {
+        "restoreUi": false,
+        "keys": [
+          "annotationPersistenceActors:2f43ff24-671c-4207-bf61-813ccffb15f2"
+        ],
+        "text": "Home Survey Documents Projects Templates Archive PO P125 Owner Synced · Pro Projects 1 project Ctrl K New project P125ZIG307e job P 1 New / Import Send to Plot Send to Walkthru Manage team Files Issues Tasks Activity Photos New issue Created by me Assigned to me Due soon Overdue Unstarted 1 Started 0 Done 0 Any assignee ID Summary Status Assignee Links Due ISS-1 P125 issue follow 0 Draft Unassigned — —",
+        "href": "http://127.0.0.1:5173/"
+      }
+    },
+    {
+      "id": "b-issue-1000",
+      "action": "Survey Create issue (tab closed)",
+      "timing": "1s",
+      "before": {
+        "docs": 1,
+        "anns": 0,
+        "items": 1,
+        "itemTitles": "P125 issue follow 0",
+        "presence": 0,
+        "storage": 1,
+        "nodes": 0,
+        "nodeNotes": "",
+        "docNames": "clickable-link-test.pdf"
+      },
+      "afterCrash": {
+        "docs": 1,
+        "anns": 0,
+        "items": 2,
+        "itemTitles": "P125 issue follow 0 | P125 issue follow 1000",
+        "presence": 0,
+        "storage": 1,
+        "nodes": 0,
+        "nodeNotes": "",
+        "docNames": "clickable-link-test.pdf"
+      },
+      "afterReopen": {
+        "docs": 1,
+        "anns": 0,
+        "items": 2,
+        "itemTitles": "P125 issue follow 0 | P125 issue follow 1000",
+        "presence": 0,
+        "storage": 1,
+        "nodes": 0,
+        "nodeNotes": "",
+        "docNames": "clickable-link-test.pdf"
+      },
+      "reopen": {
+        "restoreUi": false,
+        "keys": [
+          "annotationPersistenceActors:2f43ff24-671c-4207-bf61-813ccffb15f2"
+        ],
+        "text": "Home Survey Documents Projects Templates Archive PO P125 Owner Synced · Pro Projects 1 project Ctrl K New project P125ZIG307e job P 1 New / Import Send to Plot Send to Walkthru Manage team Files Issues Tasks Activity Photos New issue Created by me Assigned to me Due soon Overdue Unstarted 2 Started 0 Done 0 Any assignee ID Summary Status Assignee Links Due ISS-2 P125 issue follow 1000 Draft Unassigned — — ISS-1 P125 issue follow 0 Draft Unassigned — —",
+        "href": "http://127.0.0.1:5173/"
+      }
+    },
+    {
+      "id": "b-issue-10000",
+      "action": "Survey Create issue (tab closed)",
+      "timing": "10s",
+      "before": {
+        "docs": 1,
+        "anns": 0,
+        "items": 2,
+        "itemTitles": "P125 issue follow 0 | P125 issue follow 1000",
+        "presence": 0,
+        "storage": 1,
+        "nodes": 0,
+        "nodeNotes": "",
+        "docNames": "clickable-link-test.pdf"
+      },
+      "afterCrash": {
+        "docs": 1,
+        "anns": 0,
+        "items": 3,
+        "itemTitles": "P125 issue follow 0 | P125 issue follow 1000 | P125 issue follow 10000",
+        "presence": 0,
+        "storage": 1,
+        "nodes": 0,
+        "nodeNotes": "",
+        "docNames": "clickable-link-test.pdf"
+      },
+      "afterReopen": {
+        "docs": 1,
+        "anns": 0,
+        "items": 3,
+        "itemTitles": "P125 issue follow 0 | P125 issue follow 1000 | P125 issue follow 10000",
+        "presence": 0,
+        "storage": 1,
+        "nodes": 0,
+        "nodeNotes": "",
+        "docNames": "clickable-link-test.pdf"
+      },
+      "reopen": {
+        "restoreUi": false,
+        "keys": [
+          "annotationPersistenceActors:2f43ff24-671c-4207-bf61-813ccffb15f2"
+        ],
+        "text": "Home Survey Documents Projects Templates Archive PO P125 Owner Synced · Pro Projects 1 project Ctrl K New project P125ZIG307e job P 1 New / Import Send to Plot Send to Walkthru Manage team Files Issues Tasks Activity Photos New issue Created by me Assigned to me Due soon Overdue Unstarted 3 Started 0 Done 0 Any assignee ID Summary Status Assignee Links Due ISS-3 P125 issue follow 10000 Draft Unassigned — — ISS-2 P125 issue follow 1000 Draft Unassigned — — ISS-1 P125 issue follow 0 Draft Unassign",
+        "href": "http://127.0.0.1:5173/"
+      }
+    },
+    {
+      "id": "b-issuedraft-0",
+      "action": "Survey issue title typed, not created (tab closed)",
+      "timing": "0s",
+      "before": {
+        "docs": 1,
+        "anns": 0,
+        "items": 3,
+        "itemTitles": "P125 issue follow 0 | P125 issue follow 1000 | P125 issue follow 10000",
+        "presence": 0,
+        "storage": 1,
+        "nodes": 0,
+        "nodeNotes": "",
+        "docNames": "clickable-link-test.pdf"
+      },
+      "afterCrash": {
+        "docs": 1,
+        "anns": 0,
+        "items": 3,
+        "itemTitles": "P125 issue follow 0 | P125 issue follow 1000 | P125 issue follow 10000",
+        "presence": 0,
+        "storage": 1,
+        "nodes": 0,
+        "nodeNotes": "",
+        "docNames": "clickable-link-test.pdf"
+      },
+      "afterReopen": {
+        "docs": 1,
+        "anns": 0,
+        "items": 3,
+        "itemTitles": "P125 issue follow 0 | P125 issue follow 1000 | P125 issue follow 10000",
+        "presence": 0,
+        "storage": 1,
+        "nodes": 0,
+        "nodeNotes": "",
+        "docNames": "clickable-link-test.pdf"
+      },
+      "reopen": {
+        "restoreUi": false,
+        "keys": [
+          "annotationPersistenceActors:2f43ff24-671c-4207-bf61-813ccffb15f2"
+        ],
+        "text": "Home Survey Documents Projects Templates Archive PO P125 Owner Synced · Pro Projects 1 project Ctrl K New project P125ZIG307e job P 1 New / Import Send to Plot Send to Walkthru Manage team Files Issues Tasks Activity Photos New issue Created by me Assigned to me Due soon Overdue Unstarted 3 Started 0 Done 0 Any assignee ID Summary Status Assignee Links Due ISS-3 P125 issue follow 10000 Draft Unassigned — — ISS-2 P125 issue follow 1000 Draft Unassigned — — ISS-1 P125 issue follow 0 Draft Unassign",
+        "href": "http://127.0.0.1:5173/"
+      }
+    },
+    {
+      "id": "b-wnote-0",
+      "action": "Walkthu pin note after Add plan",
+      "timing": "0s",
+      "before": {
+        "docs": 1,
+        "anns": 0,
+        "items": 3,
+        "itemTitles": "P125 issue follow 0 | P125 issue follow 1000 | P125 issue follow 10000",
+        "presence": 0,
+        "storage": 1,
+        "nodes": 0,
+        "nodeNotes": "",
+        "docNames": "clickable-link-test.pdf"
+      },
+      "afterCrash": {
+        "docs": 1,
+        "anns": 0,
+        "items": 3,
+        "itemTitles": "P125 issue follow 0 | P125 issue follow 1000 | P125 issue follow 10000",
+        "presence": 0,
+        "storage": 1,
+        "nodes": 0,
+        "nodeNotes": "",
+        "docNames": "clickable-link-test.pdf"
+      },
+      "afterReopen": {
+        "docs": 1,
+        "anns": 0,
+        "items": 3,
+        "itemTitles": "P125 issue follow 0 | P125 issue follow 1000 | P125 issue follow 10000",
+        "presence": 0,
+        "storage": 1,
+        "nodes": 0,
+        "nodeNotes": "",
+        "docNames": "clickable-link-test.pdf"
+      },
+      "reopen": {
+        "restoreUi": false,
+        "keys": [
+          "walkthrough.openTabIds.owner.v1",
+          "walkthrough.openTabIds.v1"
+        ],
+        "text": "Home P125ZIG307e walk P Up to date Rename document Name Cancel Save P125ZIG307e walk Start 🗺️ This walkthrough is empty Add a floor plan to get started, or delete this walkthrough from Home. Add plan 4",
+        "href": "http://127.0.0.1:3000/walkthroughs/d25f1111-0001-4000-8000-000000000001"
+      }
+    },
+    {
+      "id": "b-wnote-1000",
+      "action": "Walkthu pin note after Add plan",
+      "timing": "1s",
+      "before": {
+        "docs": 1,
+        "anns": 0,
+        "items": 3,
+        "itemTitles": "P125 issue follow 0 | P125 issue follow 1000 | P125 issue follow 10000",
+        "presence": 0,
+        "storage": 1,
+        "nodes": 0,
+        "nodeNotes": "",
+        "docNames": "clickable-link-test.pdf"
+      },
+      "afterCrash": {
+        "docs": 1,
+        "anns": 0,
+        "items": 3,
+        "itemTitles": "P125 issue follow 0 | P125 issue follow 1000 | P125 issue follow 10000",
+        "presence": 0,
+        "storage": 1,
+        "nodes": 0,
+        "nodeNotes": "",
+        "docNames": "clickable-link-test.pdf"
+      },
+      "afterReopen": {
+        "docs": 1,
+        "anns": 0,
+        "items": 3,
+        "itemTitles": "P125 issue follow 0 | P125 issue follow 1000 | P125 issue follow 10000",
+        "presence": 0,
+        "storage": 1,
+        "nodes": 0,
+        "nodeNotes": "",
+        "docNames": "clickable-link-test.pdf"
+      },
+      "reopen": {
+        "restoreUi": false,
+        "keys": [
+          "walkthrough.openTabIds.owner.v1",
+          "walkthrough.openTabIds.v1"
+        ],
+        "text": "Home P125ZIG307e walk P Up to date Rename document Name Cancel Save P125ZIG307e walk Start 🗺️ This walkthrough is empty Add a floor plan to get started, or delete this walkthrough from Home. Add plan 4",
+        "href": "http://127.0.0.1:3000/walkthroughs/d25f1111-0001-4000-8000-000000000001"
+      }
+    },
+    {
+      "id": "b-wnote-3000",
+      "action": "Walkthu pin note after Add plan",
+      "timing": "3s",
+      "before": {
+        "docs": 1,
+        "anns": 0,
+        "items": 3,
+        "itemTitles": "P125 issue follow 0 | P125 issue follow 1000 | P125 issue follow 10000",
+        "presence": 0,
+        "storage": 1,
+        "nodes": 0,
+        "nodeNotes": "",
+        "docNames": "clickable-link-test.pdf"
+      },
+      "afterCrash": {
+        "docs": 1,
+        "anns": 0,
+        "items": 3,
+        "itemTitles": "P125 issue follow 0 | P125 issue follow 1000 | P125 issue follow 10000",
+        "presence": 0,
+        "storage": 1,
+        "nodes": 0,
+        "nodeNotes": "",
+        "docNames": "clickable-link-test.pdf"
+      },
+      "afterReopen": {
+        "docs": 1,
+        "anns": 0,
+        "items": 3,
+        "itemTitles": "P125 issue follow 0 | P125 issue follow 1000 | P125 issue follow 10000",
+        "presence": 0,
+        "storage": 1,
+        "nodes": 0,
+        "nodeNotes": "",
+        "docNames": "clickable-link-test.pdf"
+      },
+      "reopen": {
+        "restoreUi": false,
+        "keys": [
+          "walkthrough.openTabIds.owner.v1",
+          "walkthrough.openTabIds.v1"
+        ],
+        "text": "Home P125ZIG307e walk P Up to date Rename document Name Cancel Save P125ZIG307e walk Start 🗺️ This walkthrough is empty Add a floor plan to get started, or delete this walkthrough from Home. Add plan 4",
+        "href": "http://127.0.0.1:3000/walkthroughs/d25f1111-0001-4000-8000-000000000001"
+      }
+    },
+    {
+      "id": "b-wnote-10000",
+      "action": "Walkthu pin note after Add plan",
+      "timing": "10s",
+      "before": {
+        "docs": 1,
+        "anns": 0,
+        "items": 3,
+        "itemTitles": "P125 issue follow 0 | P125 issue follow 1000 | P125 issue follow 10000",
+        "presence": 0,
+        "storage": 1,
+        "nodes": 0,
+        "nodeNotes": "",
+        "docNames": "clickable-link-test.pdf"
+      },
+      "afterCrash": {
+        "docs": 1,
+        "anns": 0,
+        "items": 3,
+        "itemTitles": "P125 issue follow 0 | P125 issue follow 1000 | P125 issue follow 10000",
+        "presence": 0,
+        "storage": 1,
+        "nodes": 0,
+        "nodeNotes": "",
+        "docNames": "clickable-link-test.pdf"
+      },
+      "afterReopen": {
+        "docs": 1,
+        "anns": 0,
+        "items": 3,
+        "itemTitles": "P125 issue follow 0 | P125 issue follow 1000 | P125 issue follow 10000",
+        "presence": 0,
+        "storage": 1,
+        "nodes": 0,
+        "nodeNotes": "",
+        "docNames": "clickable-link-test.pdf"
+      },
+      "reopen": {
+        "restoreUi": false,
+        "keys": [
+          "walkthrough.openTabIds.owner.v1",
+          "walkthrough.openTabIds.v1"
+        ],
+        "text": "Home P125ZIG307e walk P Up to date Rename document Name Cancel Save P125ZIG307e walk Start 🗺️ This walkthrough is empty Add a floor plan to get started, or delete this walkthrough from Home. Add plan 4",
+        "href": "http://127.0.0.1:3000/walkthroughs/d25f1111-0001-4000-8000-000000000001"
+      }
+    }
+  ],
+  "failedB": [
+    {
+      "name": "b-wnote-0-act",
+      "error": "TimeoutError: locator.click: Timeout 20000ms exceeded.\nCall log:\n  - waiting for getByRole('button', { name: /Node tool|^Node$/i }).first()\n    - locator resolved to <button type=\"button\" data-active=\"false\" aria-pressed=\"false\" data-tool=\"place-node\" aria-label=\"Node tool\" class=\"hover:bg-transpare"
+    },
+    {
+      "name": "b-wnote-1000-act",
+      "error": "TimeoutError: locator.click: Timeout 20000ms exceeded.\nCall log:\n  - waiting for getByRole('button', { name: /Node tool|^Node$/i }).first()\n    - locator resolved to <button type=\"button\" data-active=\"false\" aria-pressed=\"false\" data-tool=\"place-node\" aria-label=\"Node tool\" class=\"hover:bg-transpare"
+    },
+    {
+      "name": "b-wnote-3000-act",
+      "error": "TimeoutError: locator.click: Timeout 20000ms exceeded.\nCall log:\n  - waiting for getByRole('button', { name: /Node tool|^Node$/i }).first()\n    - locator resolved to <button type=\"button\" data-active=\"false\" aria-pressed=\"false\" data-tool=\"place-node\" aria-label=\"Node tool\" class=\"hover:bg-transpare"
+    },
+    {
+      "name": "b-wnote-10000-act",
+      "error": "TimeoutError: locator.click: Timeout 20000ms exceeded.\nCall log:\n  - waiting for getByRole('button', { name: /Node tool|^Node$/i }).first()\n    - locator resolved to <button type=\"button\" data-active=\"false\" aria-pressed=\"false\" data-tool=\"place-node\" aria-label=\"Node tool\" class=\"hover:bg-transpare"
+    }
+  ],
+  "notesB": [
+    "[2026-12-14T02:40:38.952Z] DO\n    status    \n--------------\n p125-seed-ok\n(1 row)",
+    "[2026-12-14T02:41:46.093Z] ROW Survey Create issue (tab closed) 0s items 0->1 nodes 0->0 notes= restore=false",
+    "[2026-12-14T02:42:01.182Z] ROW Survey Create issue (tab closed) 1s items 1->2 nodes 0->0 notes= restore=false",
+    "[2026-12-14T02:42:25.432Z] ROW Survey Create issue (tab closed) 10s items 2->3 nodes 0->0 notes= restore=false",
+    "[2026-12-14T02:42:39.245Z] ROW Survey issue title typed, not created (tab closed) 0s items 3->3 nodes 0->0 notes= restore=false",
+    "[2026-12-14T02:43:19.278Z] ACT b-wnote-0 locator.click: Timeout 20000ms exceeded.\nCall log:\n  - waiting for getByRole('button', { name: /Node tool|^Node$/i }).first()\n    - locator resolved to <button type=\"button\" data-active=\"false\" aria-pressed=\"false\" data-tool=\"place-node\" aria-label=\"Node tool\" class=\"hover:bg-transparent active:bg-transparent [&>*]:transition-[scale] [&>*]:duration-[var(--motion-state)] [&>*]:ease-[var(--ease-state)] hover:[&>*]:[scale:1.08] active:[&>*]:[scale:0.92] active:[&>*]:duration-0 disabled:[&>*]:[scale:none] motion-reduce:[&>*]:[scale:none] flex h-7 w-7 shrink-0 items-center justify-center rounded-[6px] text-[var(--text-2)] transition-[color] duration-[var(…>…</button>\n  - attempting click action\n    2 × waiting for element to be visible, enabled and stable\n      - element is visible, enabled and stable\n      - scrolling into view if needed\n      - done scrolling\n      - <div class=\"fixed inset-0 flex items-center justify-center bg-[var(--scrim)] px-4 backdrop-blur-[8px] [animation:wt-scrim-in_var(--motion-dialog)_var(--ease-out)] z-[210]\">…</div> from <div data-testid=\"tab-strip\" class=\"viewer-editorial relative flex h-8 shrink-0 items-center border-b border-[var(--border-1)] bg-[var(--bg-chrome)] pr-3 pointer-coarse:h-11 pointer-coarse:pr-1 max-md:h-11 max-md:pr-1\">…</div> subtree intercepts pointer events\n    - retrying click action\n    - waiting 20ms\n    2 × waiting for element to be visible, enabled and stable\n      - element is visible, enabled and stable\n      - scrolling into view if needed\n      - done scrolling\n      - <div class=\"fixed inset-0 flex items-center justify-center bg-[var(--scrim)] px-4 backdrop-blur-[8px] [animation:wt-scrim-in_var(--motion-dialog)_var(--ease-out)] z-[210]\">…</div> from <div data-testid=\"tab-strip\" class=\"viewer-editorial relative flex h-8 shrink-0 items-center border-b border-[var(--border-1)] bg-[var(--bg-chrome)] pr-3 pointer-coarse:h-11 pointer-coarse:pr-1 max-md:h-11 max-md:pr-1\">…</div> subtree intercepts pointer events\n    - retrying click action\n      - waiting 100ms\n    38 × waiting for element to be visible, enabled and stable\n       - element is visible, enabled and stable\n       - scrolling into view if needed\n       - done scrolling\n       - <div class=\"fixed inset-0 flex items-center justify-center bg-[var(--scrim)] px-4 backdrop-blur-[8px] [animation:wt-scrim-in_var(--motion-dialog)_var(--ease-out)] z-[210]\">…</div> from <div data-testid=\"tab-strip\" class=\"viewer-editorial relative flex h-8 shrink-0 items-center border-b border-[var(--border-1)] bg-[var(--bg-chrome)] pr-3 pointer-coarse:h-11 pointer-coarse:pr-1 max-md:h-11 max-md:pr-1\">…</div> subtree intercepts pointer events\n     - retrying click action\n       - waiting 500ms\n",
+    "[2026-12-14T02:43:28.639Z] ROW Walkthu pin note after Add plan 0s items 3->3 nodes 0->0 notes= restore=false",
+    "[2026-12-14T02:44:08.845Z] ACT b-wnote-1000 locator.click: Timeout 20000ms exceeded.\nCall log:\n  - waiting for getByRole('button', { name: /Node tool|^Node$/i }).first()\n    - locator resolved to <button type=\"button\" data-active=\"false\" aria-pressed=\"false\" data-tool=\"place-node\" aria-label=\"Node tool\" class=\"hover:bg-transparent active:bg-transparent [&>*]:transition-[scale] [&>*]:duration-[var(--motion-state)] [&>*]:ease-[var(--ease-state)] hover:[&>*]:[scale:1.08] active:[&>*]:[scale:0.92] active:[&>*]:duration-0 disabled:[&>*]:[scale:none] motion-reduce:[&>*]:[scale:none] flex h-7 w-7 shrink-0 items-center justify-center rounded-[6px] text-[var(--text-2)] transition-[color] duration-[var(…>…</button>\n  - attempting click action\n    2 × waiting for element to be visible, enabled and stable\n      - element is visible, enabled and stable\n      - scrolling into view if needed\n      - done scrolling\n      - <div class=\"fixed inset-0 flex items-center justify-center bg-[var(--scrim)] px-4 backdrop-blur-[8px] [animation:wt-scrim-in_var(--motion-dialog)_var(--ease-out)] z-[210]\">…</div> from <div data-testid=\"tab-strip\" class=\"viewer-editorial relative flex h-8 shrink-0 items-center border-b border-[var(--border-1)] bg-[var(--bg-chrome)] pr-3 pointer-coarse:h-11 pointer-coarse:pr-1 max-md:h-11 max-md:pr-1\">…</div> subtree intercepts pointer events\n    - retrying click action\n    - waiting 20ms\n    2 × waiting for element to be visible, enabled and stable\n      - element is visible, enabled and stable\n      - scrolling into view if needed\n      - done scrolling\n      - <div class=\"fixed inset-0 flex items-center justify-center bg-[var(--scrim)] px-4 backdrop-blur-[8px] [animation:wt-scrim-in_var(--motion-dialog)_var(--ease-out)] z-[210]\">…</div> from <div data-testid=\"tab-strip\" class=\"viewer-editorial relative flex h-8 shrink-0 items-center border-b border-[var(--border-1)] bg-[var(--bg-chrome)] pr-3 pointer-coarse:h-11 pointer-coarse:pr-1 max-md:h-11 max-md:pr-1\">…</div> subtree intercepts pointer events\n    - retrying click action\n      - waiting 100ms\n    39 × waiting for element to be visible, enabled and stable\n       - element is visible, enabled and stable\n       - scrolling into view if needed\n       - done scrolling\n       - <div class=\"fixed inset-0 flex items-center justify-center bg-[var(--scrim)] px-4 backdrop-blur-[8px] [animation:wt-scrim-in_var(--motion-dialog)_var(--ease-out)] z-[210]\">…</div> from <div data-testid=\"tab-strip\" class=\"viewer-editorial relative flex h-8 shrink-0 items-center border-b border-[var(--border-1)] bg-[var(--bg-chrome)] pr-3 pointer-coarse:h-11 pointer-coarse:pr-1 max-md:h-11 max-md:pr-1\">…</div> subtree intercepts pointer events\n     - retrying click action\n       - waiting 500ms\n",
+    "[2026-12-14T02:44:17.924Z] ROW Walkthu pin note after Add plan 1s items 3->3 nodes 0->0 notes= restore=false",
+    "[2026-12-14T02:44:57.309Z] ACT b-wnote-3000 locator.click: Timeout 20000ms exceeded.\nCall log:\n  - waiting for getByRole('button', { name: /Node tool|^Node$/i }).first()\n    - locator resolved to <button type=\"button\" data-active=\"false\" aria-pressed=\"false\" data-tool=\"place-node\" aria-label=\"Node tool\" class=\"hover:bg-transparent active:bg-transparent [&>*]:transition-[scale] [&>*]:duration-[var(--motion-state)] [&>*]:ease-[var(--ease-state)] hover:[&>*]:[scale:1.08] active:[&>*]:[scale:0.92] active:[&>*]:duration-0 disabled:[&>*]:[scale:none] motion-reduce:[&>*]:[scale:none] flex h-7 w-7 shrink-0 items-center justify-center rounded-[6px] text-[var(--text-2)] transition-[color] duration-[var(…>…</button>\n  - attempting click action\n    2 × waiting for element to be visible, enabled and stable\n      - element is visible, enabled and stable\n      - scrolling into view if needed\n      - done scrolling\n      - <div class=\"fixed inset-0 flex items-center justify-center bg-[var(--scrim)] px-4 backdrop-blur-[8px] [animation:wt-scrim-in_var(--motion-dialog)_var(--ease-out)] z-[210]\">…</div> from <div data-testid=\"tab-strip\" class=\"viewer-editorial relative flex h-8 shrink-0 items-center border-b border-[var(--border-1)] bg-[var(--bg-chrome)] pr-3 pointer-coarse:h-11 pointer-coarse:pr-1 max-md:h-11 max-md:pr-1\">…</div> subtree intercepts pointer events\n    - retrying click action\n    - waiting 20ms\n    2 × waiting for element to be visible, enabled and stable\n      - element is visible, enabled and stable\n      - scrolling into view if needed\n      - done scrolling\n      - <div class=\"fixed inset-0 flex items-center justify-center bg-[var(--scrim)] px-4 backdrop-blur-[8px] [animation:wt-scrim-in_var(--motion-dialog)_var(--ease-out)] z-[210]\">…</div> from <div data-testid=\"tab-strip\" class=\"viewer-editorial relative flex h-8 shrink-0 items-center border-b border-[var(--border-1)] bg-[var(--bg-chrome)] pr-3 pointer-coarse:h-11 pointer-coarse:pr-1 max-md:h-11 max-md:pr-1\">…</div> subtree intercepts pointer events\n    - retrying click action\n      - waiting 100ms\n    39 × waiting for element to be visible, enabled and stable\n       - element is visible, enabled and stable\n       - scrolling into view if needed\n       - done scrolling\n       - <div class=\"fixed inset-0 flex items-center justify-center bg-[var(--scrim)] px-4 backdrop-blur-[8px] [animation:wt-scrim-in_var(--motion-dialog)_var(--ease-out)] z-[210]\">…</div> from <div data-testid=\"tab-strip\" class=\"viewer-editorial relative flex h-8 shrink-0 items-center border-b border-[var(--border-1)] bg-[var(--bg-chrome)] pr-3 pointer-coarse:h-11 pointer-coarse:pr-1 max-md:h-11 max-md:pr-1\">…</div> subtree intercepts pointer events\n     - retrying click action\n       - waiting 500ms\n",
+    "[2026-12-14T02:45:07.245Z] ROW Walkthu pin note after Add plan 3s items 3->3 nodes 0->0 notes= restore=false",
+    "[2026-12-14T02:46:12.345Z] ACT b-wnote-10000 locator.click: Timeout 20000ms exceeded.\nCall log:\n  - waiting for getByRole('button', { name: /Node tool|^Node$/i }).first()\n    - locator resolved to <button type=\"button\" data-active=\"false\" aria-pressed=\"false\" data-tool=\"place-node\" aria-label=\"Node tool\" class=\"hover:bg-transparent active:bg-transparent [&>*]:transition-[scale] [&>*]:duration-[var(--motion-state)] [&>*]:ease-[var(--ease-state)] hover:[&>*]:[scale:1.08] active:[&>*]:[scale:0.92] active:[&>*]:duration-0 disabled:[&>*]:[scale:none] motion-reduce:[&>*]:[scale:none] flex h-7 w-7 shrink-0 items-center justify-center rounded-[6px] text-[var(--text-2)] transition-[color] duration-[var(…>…</button>\n  - attempting click action\n    2 × waiting for element to be visible, enabled and stable\n      - element is visible, enabled and stable\n      - scrolling into view if needed\n      - done scrolling\n      - <div class=\"fixed inset-0 flex items-center justify-center bg-[var(--scrim)] px-4 backdrop-blur-[8px] [animation:wt-scrim-in_var(--motion-dialog)_var(--ease-out)] z-[210]\">…</div> from <div data-testid=\"tab-strip\" class=\"viewer-editorial relative flex h-8 shrink-0 items-center border-b border-[var(--border-1)] bg-[var(--bg-chrome)] pr-3 pointer-coarse:h-11 pointer-coarse:pr-1 max-md:h-11 max-md:pr-1\">…</div> subtree intercepts pointer events\n    - retrying click action\n    - waiting 20ms\n    2 × waiting for element to be visible, enabled and stable\n      - element is visible, enabled and stable\n      - scrolling into view if needed\n      - done scrolling\n      - <div class=\"fixed inset-0 flex items-center justify-center bg-[var(--scrim)] px-4 backdrop-blur-[8px] [animation:wt-scrim-in_var(--motion-dialog)_var(--ease-out)] z-[210]\">…</div> from <div data-testid=\"tab-strip\" class=\"viewer-editorial relative flex h-8 shrink-0 items-center border-b border-[var(--border-1)] bg-[var(--bg-chrome)] pr-3 pointer-coarse:h-11 pointer-coarse:pr-1 max-md:h-11 max-md:pr-1\">…</div> subtree intercepts pointer events\n    - retrying click action\n      - waiting 100ms\n    39 × waiting for element to be visible, enabled and stable\n       - element is visible, enabled and stable\n       - scrolling into view if needed\n       - done scrolling\n       - <div class=\"fixed inset-0 flex items-center justify-center bg-[var(--scrim)] px-4 backdrop-blur-[8px] [animation:wt-scrim-in_var(--motion-dialog)_var(--ease-out)] z-[210]\">…</div> from <div data-testid=\"tab-strip\" class=\"viewer-editorial relative flex h-8 shrink-0 items-center border-b border-[var(--border-1)] bg-[var(--bg-chrome)] pr-3 pointer-coarse:h-11 pointer-coarse:pr-1 max-md:h-11 max-md:pr-1\">…</div> subtree intercepts pointer events\n     - retrying click action\n       - waiting 500ms\n",
+    "[2026-12-14T02:46:21.509Z] ROW Walkthu pin note after Add plan 10s items 3->3 nodes 0->0 notes= restore=false",
+    "DO\n    status    \n--------------\n p125-seed-ok\n(1 row)",
+    "ACT 0 locator.boundingBox: Timeout 30000ms exceeded.\nCall log:\n  - waiting for locator('canvas').first()\n",
+    "ROW walk 0s nodes 0->0 notes= restore=false",
+    "ACT 1000 locator.boundingBox: Timeout 30000ms exceeded.\nCall log:\n  - waiting for locator('canvas').first()\n",
+    "ROW walk 1s nodes 0->0 notes= restore=false",
+    "ACT 3000 locator.boundingBox: Timeout 30000ms exceeded.\nCall log:\n  - waiting for locator('canvas').first()\n",
+    "ROW walk 3s nodes 0->0 notes= restore=false"
+  ],
+  "walkC": [
+    {
+      "id": "c-wnote-0",
+      "error": "TimeoutError: locator.boundingBox: Timeout 30000ms exceeded.\nCall log:\n  - waiting for locator('canvas').first()\n"
+    },
+    {
+      "id": "c-wnote-0",
+      "timing": "0s",
+      "before": {
+        "nodes": 0,
+        "notes": "",
+        "titles": ""
+      },
+      "afterCrash": {
+        "nodes": 0,
+        "notes": "",
+        "titles": ""
+      },
+      "restoreUi": false,
+      "text": "Home P125ZIG307e walk P Up to date P125ZIG307e walk Start 🗺️ This walkthrough is empty Add a floor plan to get started, or delete this walkthrough from Home. Add plan Could not prepare this upload. 4"
+    },
+    {
+      "id": "c-wnote-1000",
+      "error": "TimeoutError: locator.boundingBox: Timeout 30000ms exceeded.\nCall log:\n  - waiting for locator('canvas').first()\n"
+    },
+    {
+      "id": "c-wnote-1000",
+      "timing": "1s",
+      "before": {
+        "nodes": 0,
+        "notes": "",
+        "titles": ""
+      },
+      "afterCrash": {
+        "nodes": 0,
+        "notes": "",
+        "titles": ""
+      },
+      "restoreUi": false,
+      "text": "Home P125ZIG307e walk P Up to date P125ZIG307e walk Start 🗺️ This walkthrough is empty Add a floor plan to get started, or delete this walkthrough from Home. Add plan Could not prepare this upload. 4"
+    },
+    {
+      "id": "c-wnote-3000",
+      "error": "TimeoutError: locator.boundingBox: Timeout 30000ms exceeded.\nCall log:\n  - waiting for locator('canvas').first()\n"
+    },
+    {
+      "id": "c-wnote-3000",
+      "timing": "3s",
+      "before": {
+        "nodes": 0,
+        "notes": "",
+        "titles": ""
+      },
+      "afterCrash": {
+        "nodes": 0,
+        "notes": "",
+        "titles": ""
+      },
+      "restoreUi": false,
+      "text": "Home P125ZIG307e walk P Up to date P125ZIG307e walk Start 🗺️ This walkthrough is empty Add a floor plan to get started, or delete this walkthrough from Home. Add plan Could not prepare this upload. 4"
+    }
+  ]
+}
