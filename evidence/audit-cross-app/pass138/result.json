@@ -1,0 +1,782 @@
+{
+  "jwt": {
+    "before": "3600",
+    "after": "3600"
+  },
+  "attest": {
+    "eddie": "editor",
+    "sample": "E2E Sample Project",
+    "p19": "0",
+    "leftover": "0",
+    "leftoverJobs": "0",
+    "jwt": "3600"
+  },
+  "table": [
+    {
+      "app": "Plot",
+      "surface": "Home",
+      "expected": "P12 listed, not opened; no Survey TSK list",
+      "seen": {
+        "plotHome": "Plot Shop drawings for a job. One .plt in the job folder. New Project Open… RECENT P12Pass12Job · P12Pass12Plot.plt"
+      }
+    },
+    {
+      "app": "Survey",
+      "surface": "Tasks tab badge",
+      "expected": "Tasks tab shows open-task count matching the list",
+      "seen": {
+        "tabs0": [
+          "Files",
+          "Issues",
+          "Tasks",
+          "Activity",
+          "Photos"
+        ]
+      }
+    },
+    {
+      "app": "Survey",
+      "surface": "Tasks due labels",
+      "expected": "yesterday+DST overdue; today/+7 soon; +8 and 2027 not soon; none is dash",
+      "seen": {
+        "rows0": [
+          {
+            "code": "TSK-9",
+            "title": "P138 plus8",
+            "status": "Open",
+            "due": "Dec 22",
+            "overdue": false,
+            "soon": false
+          },
+          {
+            "code": "TSK-8",
+            "title": "P138 plus7",
+            "status": "Open",
+            "due": "Dec 21",
+            "overdue": false,
+            "soon": true
+          },
+          {
+            "code": "TSK-7",
+            "title": "P138 DST fall",
+            "status": "Open",
+            "due": "Nov 1",
+            "overdue": true,
+            "soon": false
+          },
+          {
+            "code": "TSK-6",
+            "title": "P138 DST spring",
+            "status": "Open",
+            "due": "Mar 8",
+            "overdue": true,
+            "soon": false
+          },
+          {
+            "code": "TSK-5",
+            "title": "P138 none",
+            "status": "Draft",
+            "due": "—",
+            "overdue": false,
+            "soon": false
+          },
+          {
+            "code": "TSK-4",
+            "title": "P138 far 2027",
+            "status": "Open",
+            "due": "Dec 14, 2027",
+            "overdue": false,
+            "soon": false
+          },
+          {
+            "code": "TSK-3",
+            "title": "P138 yesterday",
+            "status": "Open",
+            "due": "Dec 13",
+            "overdue": true,
+            "soon": false
+          },
+          {
+            "code": "TSK-2",
+            "title": "P138 tomorrow",
+            "status": "Open",
+            "due": "Dec 15",
+            "overdue": false,
+            "soon": true
+          },
+          {
+            "code": "TSK-1",
+            "title": "P138 today",
+            "status": "Open",
+            "due": "Dec 14",
+            "overdue": false,
+            "soon": true
+          }
+        ],
+        "chips": "Created by me Assigned to me Due soon Overdue Unstarted 1 Started 8 Done 0 dst edge far late soon today Any assignee"
+      }
+    },
+    {
+      "app": "Survey",
+      "surface": "Tasks Due soon filter",
+      "expected": "today through +7 only",
+      "seen": {
+        "soonRows": [
+          {
+            "code": "TSK-8",
+            "title": "P138 plus7",
+            "status": "Open",
+            "due": "Dec 21",
+            "overdue": false,
+            "soon": true
+          },
+          {
+            "code": "TSK-2",
+            "title": "P138 tomorrow",
+            "status": "Open",
+            "due": "Dec 15",
+            "overdue": false,
+            "soon": true
+          },
+          {
+            "code": "TSK-1",
+            "title": "P138 today",
+            "status": "Open",
+            "due": "Dec 14",
+            "overdue": false,
+            "soon": true
+          }
+        ]
+      }
+    },
+    {
+      "app": "Survey",
+      "surface": "Tasks Overdue filter",
+      "expected": "past open tasks only",
+      "seen": {
+        "lateRows": [
+          {
+            "code": "TSK-7",
+            "title": "P138 DST fall",
+            "status": "Open",
+            "due": "Nov 1",
+            "overdue": true,
+            "soon": false
+          },
+          {
+            "code": "TSK-6",
+            "title": "P138 DST spring",
+            "status": "Open",
+            "due": "Mar 8",
+            "overdue": true,
+            "soon": false
+          },
+          {
+            "code": "TSK-3",
+            "title": "P138 yesterday",
+            "status": "Open",
+            "due": "Dec 13",
+            "overdue": true,
+            "soon": false
+          }
+        ]
+      }
+    },
+    {
+      "app": "Survey",
+      "surface": "Complete overdue task",
+      "expected": "closed yesterday is not overdue",
+      "seen": {
+        "afterClose": [
+          {
+            "code": "TSK-9",
+            "title": "P138 plus8",
+            "status": "Open",
+            "due": "Dec 22",
+            "overdue": false,
+            "soon": false
+          },
+          {
+            "code": "TSK-8",
+            "title": "P138 plus7",
+            "status": "Open",
+            "due": "Dec 21",
+            "overdue": false,
+            "soon": true
+          },
+          {
+            "code": "TSK-7",
+            "title": "P138 DST fall",
+            "status": "Open",
+            "due": "Nov 1",
+            "overdue": true,
+            "soon": false
+          },
+          {
+            "code": "TSK-6",
+            "title": "P138 DST spring",
+            "status": "Open",
+            "due": "Mar 8",
+            "overdue": true,
+            "soon": false
+          },
+          {
+            "code": "TSK-5",
+            "title": "P138 none",
+            "status": "Draft",
+            "due": "—",
+            "overdue": false,
+            "soon": false
+          },
+          {
+            "code": "TSK-4",
+            "title": "P138 far 2027",
+            "status": "Open",
+            "due": "Dec 14, 2027",
+            "overdue": false,
+            "soon": false
+          },
+          {
+            "code": "TSK-3",
+            "title": "P138 yesterday",
+            "status": "Closed",
+            "due": "Dec 13",
+            "overdue": false,
+            "soon": false
+          },
+          {
+            "code": "TSK-2",
+            "title": "P138 tomorrow",
+            "status": "Open",
+            "due": "Dec 15",
+            "overdue": false,
+            "soon": true
+          },
+          {
+            "code": "TSK-1",
+            "title": "P138 today",
+            "status": "Open",
+            "due": "Dec 14",
+            "overdue": false,
+            "soon": true
+          }
+        ]
+      }
+    },
+    {
+      "app": "Survey",
+      "surface": "Reopen overdue task",
+      "expected": "open yesterday is overdue again",
+      "seen": {
+        "afterReopen": [
+          {
+            "code": "TSK-9",
+            "title": "P138 plus8",
+            "status": "Open",
+            "due": "Dec 22",
+            "overdue": false,
+            "soon": false
+          },
+          {
+            "code": "TSK-8",
+            "title": "P138 plus7",
+            "status": "Open",
+            "due": "Dec 21",
+            "overdue": false,
+            "soon": true
+          },
+          {
+            "code": "TSK-7",
+            "title": "P138 DST fall",
+            "status": "Open",
+            "due": "Nov 1",
+            "overdue": true,
+            "soon": false
+          },
+          {
+            "code": "TSK-6",
+            "title": "P138 DST spring",
+            "status": "Open",
+            "due": "Mar 8",
+            "overdue": true,
+            "soon": false
+          },
+          {
+            "code": "TSK-5",
+            "title": "P138 none",
+            "status": "Draft",
+            "due": "—",
+            "overdue": false,
+            "soon": false
+          },
+          {
+            "code": "TSK-4",
+            "title": "P138 far 2027",
+            "status": "Open",
+            "due": "Dec 14, 2027",
+            "overdue": false,
+            "soon": false
+          },
+          {
+            "code": "TSK-3",
+            "title": "P138 yesterday",
+            "status": "Open",
+            "due": "Dec 13",
+            "overdue": true,
+            "soon": false
+          },
+          {
+            "code": "TSK-2",
+            "title": "P138 tomorrow",
+            "status": "Open",
+            "due": "Dec 15",
+            "overdue": false,
+            "soon": true
+          },
+          {
+            "code": "TSK-1",
+            "title": "P138 today",
+            "status": "Open",
+            "due": "Dec 14",
+            "overdue": false,
+            "soon": true
+          }
+        ]
+      }
+    },
+    {
+      "app": "Survey",
+      "surface": "Due date flip",
+      "expected": "changing past→tomorrow flips overdue to soon without reload",
+      "seen": {
+        "afterDueFlip": [
+          {
+            "code": "TSK-9",
+            "title": "P138 plus8",
+            "status": "Open",
+            "due": "Dec 22",
+            "overdue": false,
+            "soon": false
+          },
+          {
+            "code": "TSK-8",
+            "title": "P138 plus7",
+            "status": "Open",
+            "due": "Dec 21",
+            "overdue": false,
+            "soon": true
+          },
+          {
+            "code": "TSK-7",
+            "title": "P138 DST fall",
+            "status": "Open",
+            "due": "Nov 1",
+            "overdue": true,
+            "soon": false
+          },
+          {
+            "code": "TSK-6",
+            "title": "P138 DST spring",
+            "status": "Open",
+            "due": "Mar 8",
+            "overdue": true,
+            "soon": false
+          },
+          {
+            "code": "TSK-5",
+            "title": "P138 none",
+            "status": "Draft",
+            "due": "—",
+            "overdue": false,
+            "soon": false
+          },
+          {
+            "code": "TSK-4",
+            "title": "P138 far 2027",
+            "status": "Open",
+            "due": "Dec 14, 2027",
+            "overdue": false,
+            "soon": false
+          },
+          {
+            "code": "TSK-3",
+            "title": "P138 yesterday",
+            "status": "Open",
+            "due": "Dec 15",
+            "overdue": false,
+            "soon": true
+          },
+          {
+            "code": "TSK-2",
+            "title": "P138 tomorrow",
+            "status": "Open",
+            "due": "Dec 15",
+            "overdue": false,
+            "soon": true
+          },
+          {
+            "code": "TSK-1",
+            "title": "P138 today",
+            "status": "Open",
+            "due": "Dec 14",
+            "overdue": false,
+            "soon": true
+          }
+        ]
+      }
+    },
+    {
+      "app": "Survey",
+      "surface": "Assign reminder Mailpit",
+      "expected": "assignee email in local Mailpit or an honest fail",
+      "seen": {
+        "mailpit": {
+          "total": 0,
+          "unread": 0
+        },
+        "toast": ""
+      }
+    },
+    {
+      "app": "Survey",
+      "surface": "Linked drawing",
+      "expected": "linked document named, not a dead id",
+      "seen": {
+        "linksCopy": "P138-A1.pdf"
+      }
+    },
+    {
+      "app": "Survey",
+      "surface": "Linked file deleted",
+      "expected": "Removed document, task still open",
+      "seen": {
+        "linksAfter": "Removed document"
+      }
+    },
+    {
+      "app": "Survey",
+      "surface": "Archive / restore",
+      "expected": "archive removes from open list; Show archived lists it; Unarchive restores",
+      "seen": {
+        "archived": true,
+        "showArch": false,
+        "unarchived": false,
+        "deleted": false,
+        "undone": false
+      }
+    },
+    {
+      "app": "Survey",
+      "surface": "Create task",
+      "expected": "New task appears with TSK id without reload",
+      "seen": {
+        "afterCreate": []
+      }
+    },
+    {
+      "app": "Survey",
+      "surface": "Far future due",
+      "expected": "Dec 14, 2027 not Due soon",
+      "seen": {
+        "farDue": ""
+      }
+    },
+    {
+      "app": "Survey",
+      "surface": "DST due date",
+      "expected": "calendar date, no hour shift",
+      "seen": {
+        "dstInput": ""
+      }
+    },
+    {
+      "app": "Survey",
+      "surface": "Editor vs owner",
+      "expected": "editor can edit, cannot archive/delete",
+      "seen": {
+        "edMenu": "ProjectsTemplatesLibrary"
+      }
+    },
+    {
+      "app": "Survey",
+      "surface": "Viewer tasks",
+      "expected": "read-only list, no New task",
+      "seen": {
+        "viewerNew": false,
+        "viewerCopy": "Created by me Assigned to me Due soon Overdue Unstarted 1 Started 8 Done 0 dst edge far late soon today Any assignee ID Summary Status Assignee Links Due TSK-9 P138 plus8 edge Open Unassigned — Dec 22 TSK-8 P138 plus7 edge Open Unassigned — Dec 21 TSK-7 P138 DST fall dst Open Unassigned — Nov 1 TSK-6 P138 DST spring dst Open Unassigned — Mar 8 TSK-5 P138 none Draft Unassigned — — TSK-4 P138 far 20…"
+      }
+    },
+    {
+      "app": "Survey",
+      "surface": "Issues vs Tasks lists",
+      "expected": "ISS-1 only on Issues; TSK rows stay on Tasks",
+      "seen": {
+        "issueRows": [
+          {
+            "code": "ISS-1",
+            "title": "P138 issue control",
+            "status": "Open",
+            "due": "Dec 13",
+            "overdue": true,
+            "soon": false
+          }
+        ]
+      }
+    },
+    {
+      "app": "Walkthu",
+      "surface": "Project vs Survey Tasks",
+      "expected": "no TSK list / due badges",
+      "seen": {
+        "walkCopy": "Home Walkthru Documents 1 Projects Templates 0 Archive PO P138 Owner Synced · Pro Documents 1 document Search documents Select New / Import File Project Last edited ↓ Size P138-W1 P138ZIG307e job 2:00 AM Dec 14, 2026 Preview P138-W1 P138ZIG307e job Last edited Dec 14, 2026 Created Dec 14, 2026 Open Double-click a row to open it",
+        "signed": {
+          "ok": true
+        }
+      }
+    },
+    {
+      "app": "Walkthu",
+      "surface": "Walk vs Survey Tasks",
+      "expected": "empty walk, no TSK pins",
+      "seen": {
+        "walkOpen": "Home Walkthru Documents 1 Projects Templates 0 Archive PO P138 Owner Synced · Pro Documents 1 document Search documents Select New / Import File Project Last edited ↓ Size P138-W1 P138ZIG307e job 2:00 AM Dec 14, 2026 Preview P138-W1 P138ZIG307e job Last edited Dec 14, 2026 Created Dec 14, 2026 Open Double-click a row to open it"
+      }
+    },
+    {
+      "app": "Survey",
+      "surface": "Archive / restore / delete undo",
+      "expected": "task Archive stays in Tasks; Show archived; Unarchive; Delete+Undo",
+      "seen": {
+        "stillHasNone": false,
+        "showArch": true,
+        "unarchived": true,
+        "deleted": false,
+        "undone": false,
+        "toastDel": "",
+        "afterArch": [
+          "TSK-9",
+          "TSK-8",
+          "TSK-7",
+          "TSK-6",
+          "TSK-4",
+          "TSK-3",
+          "TSK-2",
+          "TSK-1"
+        ],
+        "archRows": [
+          {
+            "code": "TSK-5",
+            "title": "P138 none",
+            "status": "Draft",
+            "due": "—"
+          }
+        ],
+        "afterUndo": []
+      }
+    },
+    {
+      "app": "Survey",
+      "surface": "Create task",
+      "expected": "New TSK without reload",
+      "seen": {
+        "afterCreate": [
+          {
+            "code": "TSK-10",
+            "title": "P138 UI create",
+            "status": "Draft",
+            "due": "—"
+          },
+          {
+            "code": "TSK-9",
+            "title": "P138 plus8",
+            "status": "Open",
+            "due": "Dec 22"
+          },
+          {
+            "code": "TSK-8",
+            "title": "P138 plus7",
+            "status": "Open",
+            "due": "Dec 21"
+          }
+        ]
+      }
+    },
+    {
+      "app": "Survey",
+      "surface": "DST / far due",
+      "expected": "calendar date, year on 2027",
+      "seen": {
+        "farDue": "Dec 14, 2027",
+        "dstInput": "2026-03-08"
+      }
+    },
+    {
+      "app": "Survey",
+      "surface": "Editor vs owner",
+      "expected": "editor can edit, cannot archive/delete",
+      "seen": {
+        "edMenu": ""
+      }
+    },
+    {
+      "app": "Walkthu",
+      "surface": "Project / walk vs Survey Tasks",
+      "expected": "no TSK list or pins",
+      "seen": {
+        "walkCopy": "Home Walkthru Documents 1 Projects Templates 0 Archive PO P138 Owner Synced · Pro Projects 1 project Search projects New project P138ZIG307e job P138ZIG307e job Search documents Share / Members New / Import Documents 1 File Project Last edited Size P138-W1 P138ZIG307e job 2:00 AM Dec 14, 2026 Survey documents 1 Name P138-A1.pdf Open in Survey Import PDF into Walkthru Plot drawings 1 Name P138ZIG307e Saved locally in Plot — open in Plot to sync Open in Plot",
+        "walkOpen": "Home P138-W1 P Up to date P138-W1 Start 🗺️ This walkthrough is empty Add a floor plan to get started, or delete this walkthrough from Home. Add plan 4"
+      }
+    }
+  ],
+  "notes": [
+    "[2026-12-14T05:49:40.230Z] DO\n    status    | users | tasks |                                                                                                                                                                  items                                                                                                                                                                  \n--------------+-------+-------+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------\n p138-seed-ok |     3 |     9 | 1:P138 today:2026-12-14:open | 1:P138 issue control:2026-12-13:open | 2:P138 tomorrow:2026-12-15:open | 3:P138 yesterday:2026-12-13:open | 4:P138 far 2027:2027-12-14:open | 5:P138 none:none:draft | 6:P138 DST spring:2026-03-08:open | 7:P138 DST fall:2026-11-01:open | 8:P138 plus7:2026-12-21:open | 9:P138 plus8:2026-12-22:open\n(1 row)",
+    "[2026-12-14T05:49:42.217Z] ROW Plot Home {\"plotHome\":\"Plot Shop drawings for a job. One .plt in the job folder. New Project Open… RECENT P12Pass12Job · P12Pass12Plot.plt\"}",
+    "[2026-12-14T05:49:45.432Z] sign owner {\"ok\":true}",
+    "[2026-12-14T05:49:48.904Z] ROW Survey Tasks tab badge {\"tabs0\":[\"Files\",\"Issues\",\"Tasks\",\"Activity\",\"Photos\"]}",
+    "[2026-12-14T05:49:51.412Z] ROW Survey Tasks due labels {\"rows0\":[{\"code\":\"TSK-9\",\"title\":\"P138 plus8\",\"status\":\"Open\",\"due\":\"Dec 22\",\"overdue\":false,\"soon\":false},{\"code\":\"TSK-8\",\"title\":\"P138 plus7\",\"status\":\"Open\",\"due\":\"Dec 21\",\"overdue\":false,\"soon\":true},{\"code\":\"TSK-7\",\"title\":\"P138 DST fall\",\"status\":\"Open\",\"due\":\"Nov 1\",\"overdue\":true,\"soon\":false},{\"code\":\"TSK-6\",\"title\":\"P138 DST spring\",\"status\":\"Open\",\"due\":\"Mar 8\",\"ove…",
+    "[2026-12-14T05:49:52.538Z] ROW Survey Tasks Due soon filter {\"soonRows\":[{\"code\":\"TSK-8\",\"title\":\"P138 plus7\",\"status\":\"Open\",\"due\":\"Dec 21\",\"overdue\":false,\"soon\":true},{\"code\":\"TSK-2\",\"title\":\"P138 tomorrow\",\"status\":\"Open\",\"due\":\"Dec 15\",\"overdue\":false,\"soon\":true},{\"code\":\"TSK-1\",\"title\":\"P138 today\",\"status\":\"Open\",\"due\":\"Dec 14\",\"overdue\":false,\"soon\":true}]}",
+    "[2026-12-14T05:49:53.576Z] ROW Survey Tasks Overdue filter {\"lateRows\":[{\"code\":\"TSK-7\",\"title\":\"P138 DST fall\",\"status\":\"Open\",\"due\":\"Nov 1\",\"overdue\":true,\"soon\":false},{\"code\":\"TSK-6\",\"title\":\"P138 DST spring\",\"status\":\"Open\",\"due\":\"Mar 8\",\"overdue\":true,\"soon\":false},{\"code\":\"TSK-3\",\"title\":\"P138 yesterday\",\"status\":\"Open\",\"due\":\"Dec 13\",\"overdue\":true,\"soon\":false}]}",
+    "[2026-12-14T05:49:56.385Z] ROW Survey Complete overdue task {\"afterClose\":[{\"code\":\"TSK-9\",\"title\":\"P138 plus8\",\"status\":\"Open\",\"due\":\"Dec 22\",\"overdue\":false,\"soon\":false},{\"code\":\"TSK-8\",\"title\":\"P138 plus7\",\"status\":\"Open\",\"due\":\"Dec 21\",\"overdue\":false,\"soon\":true},{\"code\":\"TSK-7\",\"title\":\"P138 DST fall\",\"status\":\"Open\",\"due\":\"Nov 1\",\"overdue\":true,\"soon\":false},{\"code\":\"TSK-6\",\"title\":\"P138 DST spring\",\"status\":\"Open\",\"due\":\"Mar 8\"…",
+    "[2026-12-14T05:49:58.183Z] ROW Survey Reopen overdue task {\"afterReopen\":[{\"code\":\"TSK-9\",\"title\":\"P138 plus8\",\"status\":\"Open\",\"due\":\"Dec 22\",\"overdue\":false,\"soon\":false},{\"code\":\"TSK-8\",\"title\":\"P138 plus7\",\"status\":\"Open\",\"due\":\"Dec 21\",\"overdue\":false,\"soon\":true},{\"code\":\"TSK-7\",\"title\":\"P138 DST fall\",\"status\":\"Open\",\"due\":\"Nov 1\",\"overdue\":true,\"soon\":false},{\"code\":\"TSK-6\",\"title\":\"P138 DST spring\",\"status\":\"Open\",\"due\":\"Mar 8…",
+    "[2026-12-14T05:49:59.332Z] ROW Survey Due date flip {\"afterDueFlip\":[{\"code\":\"TSK-9\",\"title\":\"P138 plus8\",\"status\":\"Open\",\"due\":\"Dec 22\",\"overdue\":false,\"soon\":false},{\"code\":\"TSK-8\",\"title\":\"P138 plus7\",\"status\":\"Open\",\"due\":\"Dec 21\",\"overdue\":false,\"soon\":true},{\"code\":\"TSK-7\",\"title\":\"P138 DST fall\",\"status\":\"Open\",\"due\":\"Nov 1\",\"overdue\":true,\"soon\":false},{\"code\":\"TSK-6\",\"title\":\"P138 DST spring\",\"status\":\"Open\",\"due\":\"Mar …",
+    "[2026-12-14T05:50:02.019Z] ROW Survey Assign reminder Mailpit {\"mailpit\":{\"total\":0,\"unread\":0},\"toast\":\"\"}",
+    "[2026-12-14T05:50:04.419Z] ROW Survey Linked drawing {\"linksCopy\":\"P138-A1.pdf\"}",
+    "[2026-12-14T05:50:09.825Z] ROW Survey Linked file deleted {\"linksAfter\":\"Removed document\"}",
+    "[2026-12-14T05:50:32.190Z] archive path locator.click: Timeout 20000ms exceeded. Call log: - waiting for getByTestId('item-list-menu')",
+    "[2026-12-14T05:50:32.685Z] ROW Survey Archive / restore {\"archived\":true,\"showArch\":false,\"unarchived\":false,\"deleted\":false,\"undone\":false}",
+    "[2026-12-14T05:50:35.378Z] ROW Survey Create task {\"afterCreate\":[]}",
+    "[2026-12-14T05:50:56.422Z] ROW Survey Far future due {\"farDue\":\"\"}",
+    "[2026-12-14T05:51:17.666Z] ROW Survey DST due date {\"dstInput\":\"\"}",
+    "[2026-12-14T05:51:21.697Z] sign editor {\"ok\":true}",
+    "[2026-12-14T05:51:45.731Z] ROW Survey Editor vs owner {\"edMenu\":\"ProjectsTemplatesLibrary\"}",
+    "[2026-12-14T05:51:49.003Z] sign viewer {\"ok\":true}",
+    "[2026-12-14T05:51:51.992Z] ROW Survey Viewer tasks {\"viewerNew\":false,\"viewerCopy\":\"Created by me Assigned to me Due soon Overdue Unstarted 1 Started 8 Done 0 dst edge far late soon today Any assignee ID Summary Status Assignee Links Due TSK-9 P138 plus8 edge Open Unassigned — Dec 22 TSK-8 P138 plus7 edge Open Unassigned — Dec 21 TSK-7 P138 DST fall dst Open Unassigned — Nov 1 TSK-6 P138 DST spring dst Open Unassigned — Mar 8 T…",
+    "[2026-12-14T05:51:53.680Z] ROW Survey Issues vs Tasks lists {\"issueRows\":[{\"code\":\"ISS-1\",\"title\":\"P138 issue control\",\"status\":\"Open\",\"due\":\"Dec 13\",\"overdue\":true,\"soon\":false}]}",
+    "[2026-12-14T05:51:57.526Z] sign walk {\"ok\":true}",
+    "[2026-12-14T05:51:58.667Z] ROW Walkthu Project vs Survey Tasks {\"walkCopy\":\"Home Walkthru Documents 1 Projects Templates 0 Archive PO P138 Owner Synced · Pro Documents 1 document Search documents Select New / Import File Project Last edited ↓ Size P138-W1 P138ZIG307e job 2:00 AM Dec 14, 2026 Preview P138-W1 P138ZIG307e job Last edited Dec 14, 2026 Created Dec 14, 2026 Open Double-click a row to open it\",\"signed\":{\"ok\":true}}",
+    "[2026-12-14T05:52:00.669Z] ROW Walkthu Walk vs Survey Tasks {\"walkOpen\":\"Home Walkthru Documents 1 Projects Templates 0 Archive PO P138 Owner Synced · Pro Documents 1 document Search documents Select New / Import File Project Last edited ↓ Size P138-W1 P138ZIG307e job 2:00 AM Dec 14, 2026 Preview P138-W1 P138ZIG307e job Last edited Dec 14, 2026 Created Dec 14, 2026 Open Double-click a row to open it\"}",
+    "[2026-12-14T05:52:46.813Z] DO\n    status    | users | tasks |                                                                                                                                                                  items                                                                                                                                                                  \n--------------+-------+-------+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------\n p138-seed-ok |     3 |     9 | 1:P138 today:2026-12-14:open | 1:P138 issue control:2026-12-13:open | 2:P138 tomorrow:2026-12-15:open | 3:P138 yesterday:2026-12-13:open | 4:P138 far 2027:2027-12-14:open | 5:P138 none:none:draft | 6:P138 DST spring:2026-03-08:open | 7:P138 DST fall:2026-11-01:open | 8:P138 plus7:2026-12-21:open | 9:P138 plus8:2026-12-22:open\n(1 row)",
+    "[2026-12-14T05:52:49.503Z] sign owner {\"ok\":true}",
+    "[2026-12-14T05:54:01.104Z] ROW Survey Archive / restore / delete undo {\"stillHasNone\":false,\"showArch\":true,\"unarchived\":true,\"deleted\":false,\"undone\":false,\"toastDel\":\"\",\"afterArch\":[\"TSK-9\",\"TSK-8\",\"TSK-7\",\"TSK-6\",\"TSK-4\",\"TSK-3\",\"TSK-2\",\"TSK-1\"],\"archRows\":[{\"code\":\"TSK-5\",\"title\":\"P138 none\",\"status\":\"Draft\",\"due\":\"—\"}],\"afterUndo\":[]}",
+    "[2026-12-14T05:54:03.516Z] ROW Survey Create task {\"afterCreate\":[{\"code\":\"TSK-10\",\"title\":\"P138 UI create\",\"status\":\"Draft\",\"due\":\"—\"},{\"code\":\"TSK-9\",\"title\":\"P138 plus8\",\"status\":\"Open\",\"due\":\"Dec 22\"},{\"code\":\"TSK-8\",\"title\":\"P138 plus7\",\"status\":\"Open\",\"due\":\"Dec 21\"}]}",
+    "[2026-12-14T05:54:05.261Z] ROW Survey DST / far due {\"farDue\":\"Dec 14, 2027\",\"dstInput\":\"2026-03-08\"}",
+    "[2026-12-14T05:54:08.043Z] sign editor {\"ok\":true}",
+    "[2026-12-14T05:54:12.118Z] ROW Survey Editor vs owner {\"edMenu\":\"\"}",
+    "[2026-12-14T05:54:19.154Z] ROW Walkthu Project / walk vs Survey Tasks {\"walkCopy\":\"Home Walkthru Documents 1 Projects Templates 0 Archive PO P138 Owner Synced · Pro Projects 1 project Search projects New project P138ZIG307e job P138ZIG307e job Search documents Share / Members New / Import Documents 1 File Project Last edited Size P138-W1 P138ZIG307e job 2:00 AM Dec 14, 2026 Survey documents 1 Name P138-A1.pdf Open in Survey Import PDF into Walkth…"
+  ],
+  "shas": {
+    "survey": "ea0896ff0",
+    "plot": "2671aee1f",
+    "walkthu": "e3d5943d0"
+  },
+  "survey": {
+    "tabs": [
+      "Files",
+      "Issues",
+      "Tasks",
+      "Activity",
+      "Photos"
+    ],
+    "rows0": [
+      {
+        "code": "TSK-9",
+        "title": "P138 plus8",
+        "status": "Open",
+        "due": "Dec 22",
+        "overdue": false,
+        "soon": false
+      },
+      {
+        "code": "TSK-8",
+        "title": "P138 plus7",
+        "status": "Open",
+        "due": "Dec 21",
+        "overdue": false,
+        "soon": true
+      },
+      {
+        "code": "TSK-7",
+        "title": "P138 DST fall",
+        "status": "Open",
+        "due": "Nov 1",
+        "overdue": true,
+        "soon": false
+      },
+      {
+        "code": "TSK-6",
+        "title": "P138 DST spring",
+        "status": "Open",
+        "due": "Mar 8",
+        "overdue": true,
+        "soon": false
+      },
+      {
+        "code": "TSK-5",
+        "title": "P138 none",
+        "status": "Draft",
+        "due": "—",
+        "overdue": false,
+        "soon": false
+      },
+      {
+        "code": "TSK-4",
+        "title": "P138 far 2027",
+        "status": "Open",
+        "due": "Dec 14, 2027",
+        "overdue": false,
+        "soon": false
+      },
+      {
+        "code": "TSK-3",
+        "title": "P138 yesterday",
+        "status": "Open",
+        "due": "Dec 13",
+        "overdue": true,
+        "soon": false
+      },
+      {
+        "code": "TSK-2",
+        "title": "P138 tomorrow",
+        "status": "Open",
+        "due": "Dec 15",
+        "overdue": false,
+        "soon": true
+      },
+      {
+        "code": "TSK-1",
+        "title": "P138 today",
+        "status": "Open",
+        "due": "Dec 14",
+        "overdue": false,
+        "soon": true
+      }
+    ],
+    "chips": "Created by me Assigned to me Due soon Overdue Unstarted 1 Started 8 Done 0 dst edge far late soon today Any assignee",
+    "dbAfterWipe": "0"
+  },
+  "walk": {},
+  "plot": {
+    "home": "Plot Shop drawings for a job. One .plt in the job folder. New Project Open… RECENT P12Pass12Job · P12Pass12Plot.plt"
+  },
+  "mailpit": {
+    "before": {
+      "total": 0,
+      "unread": 0
+    },
+    "afterAssign": {
+      "total": 0,
+      "unread": 0
+    },
+    "afterReassign": {
+      "total": 0,
+      "unread": 0
+    },
+    "end": {
+      "total": 0,
+      "unread": 0
+    }
+  },
+  "http": [],
+  "seedItems": "issue-1:P138 issue control:2026-12-13:open | task-1:P138 today:2026-12-14:open | task-2:P138 tomorrow:2026-12-15:open | task-3:P138 yesterday:2026-12-13:open | task-4:P138 far 2027:2027-12-14:open | task-5:P138 none:none:draft | task-6:P138 DST spring:2026-03-08:open | task-7:P138 DST fall:2026-11-01:open | task-8:P138 plus7:2026-12-21:open | task-9:P138 plus8:2026-12-22:open",
+  "pageErrors": []
+}
