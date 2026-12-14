@@ -5491,3 +5491,9 @@ Live Nightly 5173. Guest `/` first paint still blank (**#2139**); Continue witho
 Editor open **1980 ms**. Upload waits ~5.2 s are script file-chooser timeouts, not product. No new issue.
 
 Evidence `qa-evidence` `8d6936d82` `evidence/audit-empty-0237/`. Comments [#2139](https://github.com/IsaiahCalvo/Survey/issues/2139#issuecomment-7683881908) [#2178](https://github.com/IsaiahCalvo/Survey/issues/2178#issuecomment-7683881896) [#2230](https://github.com/IsaiahCalvo/Survey/issues/2230#issuecomment-7683881894).
+
+### Probe 5 — 220-page PDF (01:07 UTC)
+
+Throwaway `_audit-220.pdf` via `?testPdf=_audit-220.pdf`. First canvas **2646 ms**, ready **2704 ms** (**#2230**). Jump page 2 **510 ms**. Jump page 150 **1007 ms** (landed on 148; over 1 s this tick). Markup on page 150 **267 ms**. Heap 154/172 MB at open → 167/197 MB after markup. No new issue.
+
+Evidence `qa-evidence` `9ddf7552c` `evidence/audit-large-0237/`. Comment [#2230](https://github.com/IsaiahCalvo/Survey/issues/2230#issuecomment-7684241290).
