@@ -1,0 +1,634 @@
+{
+  "jwt": {
+    "before": "3600",
+    "after": "3600"
+  },
+  "attest": {
+    "eddie": "editor",
+    "sample": "E2E Sample Project",
+    "p19title": "P19 Camera pin",
+    "p19count": "1",
+    "leftover": "0",
+    "leftoverJobs": "0",
+    "leftoverItems": "0",
+    "plotJobs": [
+      "P12Pass12Job"
+    ],
+    "jwt": "3600"
+  },
+  "table": [
+    {
+      "app": "Plot",
+      "surface": "Home",
+      "expected": "P12 listed, not opened; no Survey ISS list",
+      "seen": {
+        "plotHome": "Plot Shop drawings for a job. One .plt in the job folder. New Project Open… RECENT P12Pass12Job · P12Pass12Plot.plt"
+      }
+    },
+    {
+      "app": "Survey",
+      "surface": "Issues tab badge",
+      "expected": "Issues tab shows open-issue count matching the list",
+      "seen": {
+        "tabs0": [
+          "Files",
+          "Issues",
+          "Tasks",
+          "Activity",
+          "Photos"
+        ]
+      }
+    },
+    {
+      "app": "Survey",
+      "surface": "Empty Issues",
+      "expected": "New issue CTA for owner",
+      "seen": {
+        "emptyCopy": "No issues yet Raise an issue with an ID, a status, an assignee and a due date, and link it to drawings. New issue"
+      }
+    },
+    {
+      "app": "Survey",
+      "surface": "Create from Issues tab",
+      "expected": "ISS-1 Draft appears",
+      "seen": {
+        "rows1": [
+          {
+            "code": "ISS-1",
+            "title": "P143 clash from Issues tab",
+            "status": "Draft",
+            "statusKey": "draft",
+            "due": "—",
+            "tags": []
+          }
+        ],
+        "db": "[{\"kind\" : \"issue\", \"n\" : 1, \"title\" : \"P143 clash from Issues tab\", \"status\" : \"draft\", \"assignee\" : null, \"due\" : null, \"tags\" : [], \"archived\" : false}]"
+      }
+    },
+    {
+      "app": "Survey",
+      "surface": "Status set",
+      "expected": "Draft Open Pending In Review Closed Approved Rejected; no In progress/Resolved",
+      "seen": {
+        "statusOptions": []
+      }
+    },
+    {
+      "app": "Survey",
+      "surface": "Status cycle",
+      "expected": "every Drawboard issue status plus reopen to Open writes activity and updates chips",
+      "seen": {
+        "statuses": [
+          {
+            "step": "open",
+            "rows": [
+              {
+                "code": "ISS-1",
+                "title": "P143 clash from Issues tab",
+                "status": "Open",
+                "statusKey": "open",
+                "due": "—",
+                "tags": []
+              }
+            ],
+            "act": "",
+            "chip": "Created by me Assigned to me Due soon Overdue Unstarted 0 Started 1 Done 0 Any assignee"
+          },
+          {
+            "step": "pending",
+            "rows": [
+              {
+                "code": "ISS-1",
+                "title": "P143 clash from Issues tab",
+                "status": "Pending",
+                "statusKey": "pending",
+                "due": "—",
+                "tags": []
+              }
+            ],
+            "act": "",
+            "chip": "Created by me Assigned to me Due soon Overdue Unstarted 0 Started 1 Done 0 Any assignee"
+          },
+          {
+            "step": "in_review",
+            "rows": [
+              {
+                "code": "ISS-1",
+                "title": "P143 clash from Issues tab",
+                "status": "In Review",
+                "statusKey": "in_review",
+                "due": "—",
+                "tags": []
+              }
+            ],
+            "act": "",
+            "chip": "Created by me Assigned to me Due soon Overdue Unstarted 0 Started 1 Done 0 Any assignee"
+          },
+          {
+            "step": "closed",
+            "rows": [
+              {
+                "code": "ISS-1",
+                "title": "P143 clash from Issues tab",
+                "status": "Closed",
+                "statusKey": "closed",
+                "due": "—",
+                "tags": []
+              }
+            ],
+            "act": "",
+            "chip": "Created by me Assigned to me Due soon Overdue Unstarted 0 Started 0 Done 1 Any assignee"
+          },
+          {
+            "step": "approved",
+            "rows": [
+              {
+                "code": "ISS-1",
+                "title": "P143 clash from Issues tab",
+                "status": "Approved",
+                "statusKey": "approved",
+                "due": "—",
+                "tags": []
+              }
+            ],
+            "act": "",
+            "chip": "Created by me Assigned to me Due soon Overdue Unstarted 0 Started 0 Done 1 Any assignee"
+          },
+          {
+            "step": "rejected",
+            "rows": [
+              {
+                "code": "ISS-1",
+                "title": "P143 clash from Issues tab",
+                "status": "Rejected",
+                "statusKey": "rejected",
+                "due": "—",
+                "tags": []
+              }
+            ],
+            "act": "",
+            "chip": "Created by me Assigned to me Due soon Overdue Unstarted 0 Started 0 Done 1 Any assignee"
+          },
+          {
+            "step": "open-reopen",
+            "rows": [
+              {
+                "code": "ISS-1",
+                "title": "P143 clash from Issues tab",
+                "status": "Open",
+                "statusKey": "open",
+                "due": "—",
+                "tags": []
+              }
+            ],
+            "act": "",
+            "chip": "Created by me Assigned to me Due soon Overdue Unstarted 0 Started 1 Done 0 Any assignee"
+          }
+        ]
+      }
+    },
+    {
+      "app": "Survey",
+      "surface": "Assign Mailpit",
+      "expected": "assignee email in local Mailpit or honest fail",
+      "seen": {
+        "mailpit": {
+          "total": 0,
+          "unread": 0,
+          "subjects": ""
+        },
+        "toast": ""
+      }
+    },
+    {
+      "app": "Survey",
+      "surface": "Priority / category / due",
+      "expected": "labels stand in for category; no Priority field",
+      "seen": {
+        "fieldsCopy": "ISS-1 Status Open Assignee P143 Eddie Editor Due date Labels clash high Description Linked documents 0 No linked documents. Photos (0) Discussion 0 Activity No comments yet. Send",
+        "rows": [
+          {
+            "code": "ISS-1",
+            "title": "P143 clash from Issues tab",
+            "status": "Open",
+            "statusKey": "open",
+            "due": "Dec 16",
+            "tags": []
+          }
+        ]
+      }
+    },
+    {
+      "app": "Survey",
+      "surface": "Issue activity",
+      "expected": "status, assignee, due, tags each logged",
+      "seen": {
+        "actAfter": "",
+        "dbEvents": "[{\"action\" : \"created\", \"from\" : null, \"to\" : \"P143 clash from Issues tab\"}, {\"action\" : \"status\", \"from\" : \"draft\", \"to\" : \"open\"}, {\"action\" : \"status\", \"from\" : \"open\", \"to\" : \"pending\"}, {\"action\" : \"status\", \"from\" : \"pending\", \"to\" : \"in_review\"}, {\"action\" : \"status\", \"from\" : \"in_review\", \"to\" : \"closed\"}, {\"action\" : \"status\", \"from\" : \"closed\", \"to\" : \"approved\"}, {\"action\" : \"status\", \"from\" : \"approved\", \"to\" : \"rejected\"}, {\"action\" : \"status\", \"from\" : \"rejected\", \"to\" : \"open\"}, {\"action\" : \"assignee\", \"from\" : null, \"to\" : \"c43f1111-0002-4000-8000-000000000002\"}, {\"action\" : \"due\", \"from\" : null, \"to\" : \"2026-12-16\"}, {\"action\" : \"tags\", \"from\" : \"\", \"to\" : \"clash, high\"}]"
+      }
+    },
+    {
+      "app": "Survey",
+      "surface": "Closed vs hidden",
+      "expected": "closed issues stay listed; archive hides them",
+      "seen": {
+        "afterClose": [
+          {
+            "code": "ISS-1",
+            "title": "P143 clash from Issues tab",
+            "status": "Closed",
+            "statusKey": "closed",
+            "due": "Dec 16",
+            "tags": []
+          }
+        ],
+        "chipsClosed": "Created by me Assigned to me Due soon Overdue Unstarted 0 Started 0 Done 1 clash high Any assignee"
+      }
+    },
+    {
+      "app": "Survey",
+      "surface": "Project Activity fanout",
+      "expected": "issue status changes appear on Activity tab",
+      "seen": {
+        "hubAct": "Home Survey Documents Projects Templates Library Archive PO P143 Owner Synced · Pro Projects 1 project Ctrl K New project P143ZIG307e job P P P 3 New / Import Send to Plot Send to Walkthru Manage team Files Issues Tasks Activity Photos Today, 1:30 AM PO You changed the status of ISS-1 P143 clash from Issues tab from 'Open' to 'Closed' Just now PO You set the due date of ISS-1 P143 clash from Issues tab to 'Dec 16' Just now PO You assigned ISS-1 P143 clash from Issues tab to P143 Eddie Editor Jus…"
+      }
+    },
+    {
+      "app": "Survey",
+      "surface": "Create from drawing pin",
+      "expected": "Issue pin on the sheet; ISS appears on Issues tab",
+      "seen": {
+        "pinCount": 0,
+        "pinPill": "",
+        "db": "[{\"kind\" : \"issue\", \"n\" : 1, \"title\" : \"P143 clash from Issues tab\", \"status\" : \"closed\", \"assignee\" : \"c43f1111-0002-4000-8000-000000000002\", \"due\" : \"2026-12-16\", \"tags\" : [\"clash\",\"high\"], \"archived\" : false}]"
+      }
+    },
+    {
+      "app": "Survey",
+      "surface": "Pin color follows status",
+      "expected": "pill/pin color matches status (open blue, pending gold, closed grey)",
+      "seen": {
+        "pinColor": null
+      }
+    },
+    {
+      "app": "Survey",
+      "surface": "Pin vs Issues list",
+      "expected": "drawing Issue pin shows on Issues tab",
+      "seen": {
+        "afterPinRows": [],
+        "db": "[{\"kind\" : \"issue\", \"n\" : 1, \"title\" : \"P143 clash from Issues tab\", \"status\" : \"closed\", \"assignee\" : \"c43f1111-0002-4000-8000-000000000002\", \"due\" : \"2026-12-16\", \"tags\" : [\"clash\",\"high\"], \"archived\" : false}]"
+      }
+    },
+    {
+      "app": "Survey",
+      "surface": "Editor can change status",
+      "expected": "editor status select enabled and saves",
+      "seen": {
+        "edStatusDisabled": null,
+        "edCanPick": false,
+        "edRows": []
+      }
+    },
+    {
+      "app": "Survey",
+      "surface": "Viewer cannot change status",
+      "expected": "viewer sees issues but cannot edit status/assignee/due",
+      "seen": {
+        "vNew": false,
+        "vStatusDisabled": false,
+        "vAssigneeDisabled": false,
+        "vDueDisabled": true
+      }
+    },
+    {
+      "app": "Walkthru",
+      "surface": "Linked walk vs Survey ISS status",
+      "expected": "issue status does not appear in Walkthru",
+      "seen": {
+        "wtSigned": {
+          "ok": true
+        },
+        "wtCopy": "Home Walkthru Documents 1 Projects Templates 0 Archive PO P143 Owner Synced · Pro Documents 1 document Search documents Select New / Import File Project Last edited ↓ Size P143-W1 P143ZIG307e job 2:00 AM Dec 14, 2026 Preview P143-W1 P143ZIG307e job Last edited Dec 14, 2026 Created Dec 14, 2026 Open Double-click a row to open it",
+        "wtOpen": "Home Walkthru Documents 1 Projects Templates 0 Archive PO P143 Owner Synced · Pro Documents 1 document Search documents Select New / Import File Project Last edited ↓ Size P143-W1 P143ZIG307e job 2:00 AM Dec 14, 2026 Preview P143-W1 P143ZIG307e job Last edited Dec 14, 2026 Created Dec 14, 2026 Open Double-click a row to open it"
+      }
+    },
+    {
+      "app": "Plot",
+      "surface": "ISS status fanout",
+      "expected": "Survey issue status does not appear in Plot",
+      "seen": {
+        "plotSkip": {
+          "ok": true
+        },
+        "plotCopy": "Plot Shop drawings for a job. One .plt in the job folder. New Project Open… RECENT P12Pass12Job · P12Pass12Plot.plt"
+      }
+    },
+    {
+      "app": "Survey",
+      "surface": "Create from drawing pin (cloud doc)",
+      "expected": "Issue pin on the sheet",
+      "seen": {
+        "pinCount": 1,
+        "pinPill": "",
+        "dbPins": "",
+        "pinVisible": false,
+        "commentVisible": false,
+        "composerVis": true
+      }
+    },
+    {
+      "app": "Survey",
+      "surface": "Pin color follows status",
+      "expected": "pending gold, closed grey; closed pin hides unless Show done",
+      "seen": {
+        "pinColor": null,
+        "pinClosed": null,
+        "dbPins": ""
+      }
+    },
+    {
+      "app": "Survey",
+      "surface": "Pin vs Issues list",
+      "expected": "drawing Issue pin shows on Issues tab",
+      "seen": {
+        "tabRows": [
+          {
+            "code": "ISS-1",
+            "title": "P143 clash from Issues tab",
+            "status": "Draft",
+            "statusKey": "draft"
+          }
+        ],
+        "db": "[{\"kind\" : \"issue\", \"n\" : 1, \"title\" : \"P143 clash from Issues tab\", \"status\" : \"draft\", \"assignee\" : null, \"due\" : null, \"tags\" : []}]",
+        "dbPins": ""
+      }
+    },
+    {
+      "app": "Survey",
+      "surface": "Item Activity subtab",
+      "expected": "each field change has a line on the item Activity tab",
+      "seen": {
+        "itemAct": "P143 Owner changed the labels to 'clash, high' · Just now P143 Owner set the due date to 'Dec 16' · Just now P143 Owner assigned it to P143 Eddie Editor · Just now P143 Owner changed the status from 'Draft' to 'Open' · Just now P143 Owner created the issue · Just now"
+      }
+    },
+    {
+      "app": "Survey",
+      "surface": "Editor can change status",
+      "expected": "editor status select enabled and saves",
+      "seen": {
+        "edSigned": {
+          "ok": true
+        },
+        "edRows": [
+          {
+            "code": "ISS-1",
+            "title": "P143 clash from Issues tab",
+            "status": "Open",
+            "statusKey": "open"
+          }
+        ],
+        "edPick": true,
+        "edRows2": [
+          {
+            "code": "ISS-1",
+            "title": "P143 clash from Issues tab",
+            "status": "Pending",
+            "statusKey": "pending"
+          }
+        ],
+        "db": "[{\"kind\" : \"issue\", \"n\" : 1, \"title\" : \"P143 clash from Issues tab\", \"status\" : \"pending\", \"assignee\" : \"c43f1111-0002-4000-8000-000000000002\", \"due\" : \"2026-12-16\", \"tags\" : [\"clash\",\"high\"]}]"
+      }
+    },
+    {
+      "app": "Survey",
+      "surface": "Viewer cannot change status",
+      "expected": "viewer cannot save a status change",
+      "seen": {
+        "vSigned": {
+          "ok": true
+        },
+        "vNew": false,
+        "vClicked": false,
+        "vComment": false,
+        "before": "[{\"kind\" : \"issue\", \"n\" : 1, \"title\" : \"P143 clash from Issues tab\", \"status\" : \"pending\", \"assignee\" : \"c43f1111-0002-4000-8000-000000000002\", \"due\" : \"2026-12-16\", \"tags\" : [\"clash\",\"high\"]}]",
+        "after": "[{\"kind\" : \"issue\", \"n\" : 1, \"title\" : \"P143 clash from Issues tab\", \"status\" : \"pending\", \"assignee\" : \"c43f1111-0002-4000-8000-000000000002\", \"due\" : \"2026-12-16\", \"tags\" : [\"clash\",\"high\"]}]"
+      }
+    }
+  ],
+  "notes": [
+    "[2026-12-14T06:33:54.846Z] DO\n    status    | users | projects | seed_events | walks \n--------------+-------+----------+-------------+-------\n p143-seed-ok |     3 |        1 |           3 |     1\n(1 row)",
+    "[2026-12-14T06:33:56.602Z] ROW Plot Home {\"plotHome\":\"Plot Shop drawings for a job. One .plt in the job folder. New Project Open… RECENT P12Pass12Job · P12Pass12Plot.plt\"}",
+    "[2026-12-14T06:33:59.270Z] sign owner {\"ok\":true}",
+    "[2026-12-14T06:34:02.743Z] ROW Survey Issues tab badge {\"tabs0\":[\"Files\",\"Issues\",\"Tasks\",\"Activity\",\"Photos\"]}",
+    "[2026-12-14T06:34:05.096Z] ROW Survey Empty Issues {\"emptyCopy\":\"No issues yet Raise an issue with an ID, a status, an assignee and a due date, and link it to drawings. New issue\"}",
+    "[2026-12-14T06:34:07.274Z] ROW Survey Create from Issues tab {\"rows1\":[{\"code\":\"ISS-1\",\"title\":\"P143 clash from Issues tab\",\"status\":\"Draft\",\"statusKey\":\"draft\",\"due\":\"—\",\"tags\":[]}],\"db\":\"[{\\\"kind\\\" : \\\"issue\\\", \\\"n\\\" : 1, \\\"title\\\" : \\\"P143 clash from Issues tab\\\", \\\"status\\\" : \\\"draft\\\", \\\"assignee\\\" : null, \\\"due\\\" : null, \\\"tags\\\" : [], \\\"archived\\\" : false}]\"}",
+    "[2026-12-14T06:34:08.620Z] ROW Survey Status set {\"statusOptions\":[]}",
+    "[2026-12-14T06:36:40.808Z] ROW Survey Status cycle {\"statuses\":[{\"step\":\"open\",\"rows\":[{\"code\":\"ISS-1\",\"title\":\"P143 clash from Issues tab\",\"status\":\"Open\",\"statusKey\":\"open\",\"due\":\"—\",\"tags\":[]}],\"act\":\"\",\"chip\":\"Created by me Assigned to me Due soon Overdue Unstarted 0 Started 1 Done 0 Any assignee\"},{\"step\":\"pending\",\"rows\":[{\"code\":\"ISS-1\",\"title\":\"P143 clash from Issues tab\",\"status\":\"Pending\",\"statusKey\":\"pending\",\"due\":\"…",
+    "[2026-12-14T06:36:43.271Z] ROW Survey Assign Mailpit {\"mailpit\":{\"total\":0,\"unread\":0,\"subjects\":\"\"},\"toast\":\"\"}",
+    "[2026-12-14T06:36:44.832Z] ROW Survey Priority / category / due {\"fieldsCopy\":\"ISS-1 Status Open Assignee P143 Eddie Editor Due date Labels clash high Description Linked documents 0 No linked documents. Photos (0) Discussion 0 Activity No comments yet. Send\",\"rows\":[{\"code\":\"ISS-1\",\"title\":\"P143 clash from Issues tab\",\"status\":\"Open\",\"statusKey\":\"open\",\"due\":\"Dec 16\",\"tags\":[]}]}",
+    "[2026-12-14T06:37:07.024Z] ROW Survey Issue activity {\"actAfter\":\"\",\"dbEvents\":\"[{\\\"action\\\" : \\\"created\\\", \\\"from\\\" : null, \\\"to\\\" : \\\"P143 clash from Issues tab\\\"}, {\\\"action\\\" : \\\"status\\\", \\\"from\\\" : \\\"draft\\\", \\\"to\\\" : \\\"open\\\"}, {\\\"action\\\" : \\\"status\\\", \\\"from\\\" : \\\"open\\\", \\\"to\\\" : \\\"pending\\\"}, {\\\"action\\\" : \\\"status\\\", \\\"from\\\" : \\\"pending\\\", \\\"to\\\" : \\\"in_review\\\"}, {\\\"action\\\" : \\\"status\\\", \\\"from\\\" : \\\"in_review\\\", \\…",
+    "[2026-12-14T06:37:09.277Z] ROW Survey Closed vs hidden {\"afterClose\":[{\"code\":\"ISS-1\",\"title\":\"P143 clash from Issues tab\",\"status\":\"Closed\",\"statusKey\":\"closed\",\"due\":\"Dec 16\",\"tags\":[]}],\"chipsClosed\":\"Created by me Assigned to me Due soon Overdue Unstarted 0 Started 0 Done 1 clash high Any assignee\"}",
+    "[2026-12-14T06:37:12.215Z] ROW Survey Project Activity fanout {\"hubAct\":\"Home Survey Documents Projects Templates Library Archive PO P143 Owner Synced · Pro Projects 1 project Ctrl K New project P143ZIG307e job P P P 3 New / Import Send to Plot Send to Walkthru Manage team Files Issues Tasks Activity Photos Today, 1:30 AM PO You changed the status of ISS-1 P143 clash from Issues tab from 'Open' to 'Closed' Just now PO You set the due date…",
+    "[2026-12-14T06:37:43.322Z] ROW Survey Create from drawing pin {\"pinCount\":0,\"pinPill\":\"\",\"db\":\"[{\\\"kind\\\" : \\\"issue\\\", \\\"n\\\" : 1, \\\"title\\\" : \\\"P143 clash from Issues tab\\\", \\\"status\\\" : \\\"closed\\\", \\\"assignee\\\" : \\\"c43f1111-0002-4000-8000-000000000002\\\", \\\"due\\\" : \\\"2026-12-16\\\", \\\"tags\\\" : [\\\"clash\\\",\\\"high\\\"], \\\"archived\\\" : false}]\"}",
+    "[2026-12-14T06:38:04.372Z] ROW Survey Pin color follows status {\"pinColor\":null}",
+    "[2026-12-14T06:38:09.365Z] ROW Survey Pin vs Issues list {\"afterPinRows\":[],\"db\":\"[{\\\"kind\\\" : \\\"issue\\\", \\\"n\\\" : 1, \\\"title\\\" : \\\"P143 clash from Issues tab\\\", \\\"status\\\" : \\\"closed\\\", \\\"assignee\\\" : \\\"c43f1111-0002-4000-8000-000000000002\\\", \\\"due\\\" : \\\"2026-12-16\\\", \\\"tags\\\" : [\\\"clash\\\",\\\"high\\\"], \\\"archived\\\" : false}]\"}",
+    "[2026-12-14T06:38:13.592Z] sign editor {\"ok\":true}",
+    "[2026-12-14T06:39:18.215Z] ROW Survey Editor can change status {\"edStatusDisabled\":null,\"edCanPick\":false,\"edRows\":[]}",
+    "[2026-12-14T06:39:22.601Z] sign viewer {\"ok\":true}",
+    "[2026-12-14T06:39:26.640Z] ROW Survey Viewer cannot change status {\"vNew\":false,\"vStatusDisabled\":false,\"vAssigneeDisabled\":false,\"vDueDisabled\":true}",
+    "[2026-12-14T06:39:33.089Z] ROW Walkthru Linked walk vs Survey ISS status {\"wtSigned\":{\"ok\":true},\"wtCopy\":\"Home Walkthru Documents 1 Projects Templates 0 Archive PO P143 Owner Synced · Pro Documents 1 document Search documents Select New / Import File Project Last edited ↓ Size P143-W1 P143ZIG307e job 2:00 AM Dec 14, 2026 Preview P143-W1 P143ZIG307e job Last edited Dec 14, 2026 Created Dec 14, 2026 Open Double-click a row to open it\",\"wtOpen\":\"Home …",
+    "[2026-12-14T06:39:36.082Z] ROW Plot ISS status fanout {\"plotSkip\":{\"ok\":true},\"plotCopy\":\"Plot Shop drawings for a job. One .plt in the job folder. New Project Open… RECENT P12Pass12Job · P12Pass12Plot.plt\"}",
+    "[2026-12-14T06:40:49.190Z] DO\n    status    | users | projects | seed_events | walks \n--------------+-------+----------+-------------+-------\n p143-seed-ok |     3 |        1 |           3 |     1\n(1 row)",
+    "[2026-12-14T06:40:51.940Z] b sign owner {\"ok\":true}",
+    "[2026-12-14T06:41:43.245Z] ROW Survey Create from drawing pin (cloud doc) {\"pinCount\":1,\"pinPill\":\"\",\"dbPins\":\"\",\"pinVisible\":false,\"commentVisible\":false,\"composerVis\":true}",
+    "[2026-12-14T06:42:24.574Z] ROW Survey Pin color follows status {\"pinColor\":null,\"pinClosed\":null,\"dbPins\":\"\"}",
+    "[2026-12-14T06:42:30.377Z] ROW Survey Pin vs Issues list {\"tabRows\":[{\"code\":\"ISS-1\",\"title\":\"P143 clash from Issues tab\",\"status\":\"Draft\",\"statusKey\":\"draft\"}],\"db\":\"[{\\\"kind\\\" : \\\"issue\\\", \\\"n\\\" : 1, \\\"title\\\" : \\\"P143 clash from Issues tab\\\", \\\"status\\\" : \\\"draft\\\", \\\"assignee\\\" : null, \\\"due\\\" : null, \\\"tags\\\" : []}]\",\"dbPins\":\"\"}",
+    "[2026-12-14T06:42:34.239Z] ROW Survey Item Activity subtab {\"itemAct\":\"P143 Owner changed the labels to 'clash, high' · Just now P143 Owner set the due date to 'Dec 16' · Just now P143 Owner assigned it to P143 Eddie Editor · Just now P143 Owner changed the status from 'Draft' to 'Open' · Just now P143 Owner created the issue · Just now\"}",
+    "[2026-12-14T06:42:37.274Z] b sign editor {\"ok\":true}",
+    "[2026-12-14T06:42:44.221Z] ROW Survey Editor can change status {\"edSigned\":{\"ok\":true},\"edRows\":[{\"code\":\"ISS-1\",\"title\":\"P143 clash from Issues tab\",\"status\":\"Open\",\"statusKey\":\"open\"}],\"edPick\":true,\"edRows2\":[{\"code\":\"ISS-1\",\"title\":\"P143 clash from Issues tab\",\"status\":\"Pending\",\"statusKey\":\"pending\"}],\"db\":\"[{\\\"kind\\\" : \\\"issue\\\", \\\"n\\\" : 1, \\\"title\\\" : \\\"P143 clash from Issues tab\\\", \\\"status\\\" : \\\"pending\\\", \\\"assignee\\\" : \\\"c43f111…",
+    "[2026-12-14T06:42:47.313Z] b sign viewer {\"ok\":true}",
+    "[2026-12-14T06:42:53.626Z] ROW Survey Viewer cannot change status {\"vSigned\":{\"ok\":true},\"vNew\":false,\"vClicked\":false,\"vComment\":false,\"before\":\"[{\\\"kind\\\" : \\\"issue\\\", \\\"n\\\" : 1, \\\"title\\\" : \\\"P143 clash from Issues tab\\\", \\\"status\\\" : \\\"pending\\\", \\\"assignee\\\" : \\\"c43f1111-0002-4000-8000-000000000002\\\", \\\"due\\\" : \\\"2026-12-16\\\", \\\"tags\\\" : [\\\"clash\\\",\\\"high\\\"]}]\",\"after\":\"[{\\\"kind\\\" : \\\"issue\\\", \\\"n\\\" : 1, \\\"title\\\" : \\\"P143 clash from Iss…"
+  ],
+  "shas": {
+    "survey": "ea0896ff0",
+    "plot": "2671aee1f",
+    "walkthu": "e3d5943d0"
+  },
+  "survey": {
+    "tabs": [
+      "Files",
+      "Issues",
+      "Tasks",
+      "Activity",
+      "Photos"
+    ],
+    "statusOptions": [],
+    "upload": "uploaded",
+    "finalItems": "[{\"kind\" : \"issue\", \"n\" : 1, \"title\" : \"P143 clash from Issues tab\", \"status\" : \"closed\", \"assignee\" : \"c43f1111-0002-4000-8000-000000000002\", \"due\" : \"2026-12-16\", \"tags\" : [\"clash\",\"high\"], \"archived\" : false}]",
+    "finalEvents": "[{\"action\" : \"created\", \"from\" : null, \"to\" : \"P143 clash from Issues tab\"}, {\"action\" : \"status\", \"from\" : \"draft\", \"to\" : \"open\"}, {\"action\" : \"status\", \"from\" : \"open\", \"to\" : \"pending\"}, {\"action\" : \"status\", \"from\" : \"pending\", \"to\" : \"in_review\"}, {\"action\" : \"status\", \"from\" : \"in_review\", \"to\" : \"closed\"}, {\"action\" : \"status\", \"from\" : \"closed\", \"to\" : \"approved\"}, {\"action\" : \"status\", \"from\" : \"approved\", \"to\" : \"rejected\"}, {\"action\" : \"status\", \"from\" : \"rejected\", \"to\" : \"open\"}, {\"action\" : \"assignee\", \"from\" : null, \"to\" : \"c43f1111-0002-4000-8000-000000000002\"}, {\"action\" : \"due\", \"from\" : null, \"to\" : \"2026-12-16\"}, {\"action\" : \"tags\", \"from\" : \"\", \"to\" : \"clash, high\"}, {\"action\" : \"status\", \"from\" : \"open\", \"to\" : \"closed\"}]"
+  },
+  "walk": {
+    "home": "Home Walkthru Documents 1 Projects Templates 0 Archive PO P143 Owner Synced · Pro Documents 1 document Search documents Select New / Import File Project Last edited ↓ Size P143-W1 P143ZIG307e job 2:00 AM Dec 14, 2026 Preview P143-W1 P143ZIG307e job Last edited Dec 14, 2026 Created Dec 14, 2026 Open Double-click a row to open it"
+  },
+  "plot": {
+    "home": "Plot Shop drawings for a job. One .plt in the job folder. New Project Open… RECENT P12Pass12Job · P12Pass12Plot.plt"
+  },
+  "mailpit": {
+    "before": {
+      "total": 0,
+      "unread": 0,
+      "subjects": ""
+    },
+    "afterAssign": {
+      "total": 0,
+      "unread": 0,
+      "subjects": ""
+    },
+    "after": {
+      "total": 0,
+      "unread": 0,
+      "subjects": ""
+    }
+  },
+  "http": [
+    {
+      "status": 503,
+      "url": "http://127.0.0.1:54421/functions/v1/notify-comment-mentions"
+    },
+    {
+      "status": 503,
+      "url": "http://127.0.0.1:54421/functions/v1/sheet-sync"
+    },
+    {
+      "status": 503,
+      "url": "http://127.0.0.1:54421/functions/v1/sheet-sync"
+    },
+    {
+      "status": 503,
+      "url": "http://127.0.0.1:54421/functions/v1/sheet-sync"
+    }
+  ],
+  "pin": {
+    "afterChange": null
+  },
+  "statuses": [
+    {
+      "step": "open",
+      "ok": true,
+      "rows": [
+        {
+          "code": "ISS-1",
+          "title": "P143 clash from Issues tab",
+          "status": "Open",
+          "statusKey": "open",
+          "due": "—",
+          "tags": []
+        }
+      ],
+      "act": "",
+      "chip": "Created by me Assigned to me Due soon Overdue Unstarted 0 Started 1 Done 0 Any assignee"
+    },
+    {
+      "step": "pending",
+      "ok": true,
+      "rows": [
+        {
+          "code": "ISS-1",
+          "title": "P143 clash from Issues tab",
+          "status": "Pending",
+          "statusKey": "pending",
+          "due": "—",
+          "tags": []
+        }
+      ],
+      "act": "",
+      "chip": "Created by me Assigned to me Due soon Overdue Unstarted 0 Started 1 Done 0 Any assignee"
+    },
+    {
+      "step": "in_review",
+      "ok": true,
+      "rows": [
+        {
+          "code": "ISS-1",
+          "title": "P143 clash from Issues tab",
+          "status": "In Review",
+          "statusKey": "in_review",
+          "due": "—",
+          "tags": []
+        }
+      ],
+      "act": "",
+      "chip": "Created by me Assigned to me Due soon Overdue Unstarted 0 Started 1 Done 0 Any assignee"
+    },
+    {
+      "step": "closed",
+      "ok": true,
+      "rows": [
+        {
+          "code": "ISS-1",
+          "title": "P143 clash from Issues tab",
+          "status": "Closed",
+          "statusKey": "closed",
+          "due": "—",
+          "tags": []
+        }
+      ],
+      "act": "",
+      "chip": "Created by me Assigned to me Due soon Overdue Unstarted 0 Started 0 Done 1 Any assignee"
+    },
+    {
+      "step": "approved",
+      "ok": true,
+      "rows": [
+        {
+          "code": "ISS-1",
+          "title": "P143 clash from Issues tab",
+          "status": "Approved",
+          "statusKey": "approved",
+          "due": "—",
+          "tags": []
+        }
+      ],
+      "act": "",
+      "chip": "Created by me Assigned to me Due soon Overdue Unstarted 0 Started 0 Done 1 Any assignee"
+    },
+    {
+      "step": "rejected",
+      "ok": true,
+      "rows": [
+        {
+          "code": "ISS-1",
+          "title": "P143 clash from Issues tab",
+          "status": "Rejected",
+          "statusKey": "rejected",
+          "due": "—",
+          "tags": []
+        }
+      ],
+      "act": "",
+      "chip": "Created by me Assigned to me Due soon Overdue Unstarted 0 Started 0 Done 1 Any assignee"
+    },
+    {
+      "step": "open-reopen",
+      "ok": true,
+      "rows": [
+        {
+          "code": "ISS-1",
+          "title": "P143 clash from Issues tab",
+          "status": "Open",
+          "statusKey": "open",
+          "due": "—",
+          "tags": []
+        }
+      ],
+      "act": "",
+      "chip": "Created by me Assigned to me Due soon Overdue Unstarted 0 Started 1 Done 0 Any assignee"
+    }
+  ],
+  "pageErrors": [],
+  "followup": {
+    "docs": "",
+    "pinColor": null
+  }
+}
