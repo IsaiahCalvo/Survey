@@ -1,0 +1,1249 @@
+{
+  "jwt": {
+    "before": "3600",
+    "after": "3600"
+  },
+  "attest": {
+    "beforeWipe": {
+      "eddie": "editor",
+      "sample": "E2E Sample Project",
+      "p19": "1",
+      "p19title": "P19 Camera pin",
+      "leftover": "1",
+      "leftoverDocs": "0",
+      "leftoverJobs": "1",
+      "plotJobs": [
+        "P12Pass12Job",
+        "P153ZIG307e"
+      ],
+      "jwt": "3600"
+    },
+    "afterWipe": {
+      "eddie": "editor",
+      "sample": "E2E Sample Project",
+      "p19": "1",
+      "p19title": "P19 Camera pin",
+      "leftover": "0",
+      "leftoverDocs": "0",
+      "leftoverJobs": "0",
+      "plotJobs": [
+        "P12Pass12Job"
+      ],
+      "jwt": "3600"
+    }
+  },
+  "table": [
+    {
+      "app": "Plot",
+      "surface": "Recent home",
+      "expected": "P12 listed not opened; P153 job listed",
+      "seen": {
+        "recent0": [
+          {
+            "text": "P12Pass12Job · P12Pass12Plot.plt",
+            "path": "P12Pass12Job/P12Pass12Plot.plt"
+          },
+          {
+            "text": "P153ZIG307e · P153ZIG307e.plt",
+            "path": "P153ZIG307e/P153ZIG307e.plt"
+          }
+        ],
+        "hasP12": true,
+        "hasJob": true
+      }
+    },
+    {
+      "app": "Plot",
+      "surface": "Open throwaway",
+      "expected": "desk with 3 seeded devices",
+      "seen": {
+        "openedA": {
+          "text": "P153ZIG307e · P153ZIG307e.plt",
+          "path": "P153ZIG307e/P153ZIG307e.plt"
+        },
+        "devices": 3,
+        "save": {
+          "state": "saved",
+          "text": "Saved"
+        }
+      }
+    },
+    {
+      "app": "Plot",
+      "surface": "Tool inventory",
+      "expected": "Line/rect/text/callout present; Dimension/Measure/conduit absent",
+      "seen": {
+        "tools": [
+          "select",
+          "line",
+          "rectangle",
+          "pen",
+          "text",
+          "view",
+          "erase",
+          "trim",
+          "offset",
+          "fillet",
+          "chamfer",
+          "rotate",
+          "move",
+          "copy",
+          "scale",
+          "mirror",
+          "array"
+        ],
+        "hasDimension": false,
+        "hasMeasure": false,
+        "hasConduit": false,
+        "snap": {
+          "pressed": "true",
+          "label": "Snap",
+          "title": "Snap on · hold Shift to constrain to 15°"
+        },
+        "calibrateDisabled": true
+      }
+    },
+    {
+      "app": "Plot",
+      "surface": "Calibrate / Dimension",
+      "expected": "Calibrate exists, disabled without underlay; no Dimension entity tool",
+      "seen": {
+        "underlayFly": "Place floor plan… Calibrate Drawing Scale",
+        "calibrateDisabled": true,
+        "hasDimension": false
+      }
+    },
+    {
+      "app": "Plot",
+      "surface": "Snap toggle",
+      "expected": "Snap on for device-center snaps",
+      "seen": {
+        "snapOn": "true"
+      }
+    },
+    {
+      "app": "Plot",
+      "surface": "Line",
+      "expected": "line shape on Shapes layer",
+      "seen": {
+        "armLine": {
+          "via": "face",
+          "tool": "line"
+        },
+        "lineDrag": {
+          "x1": 551,
+          "y1": 462,
+          "x2": 653,
+          "y2": 462
+        },
+        "kinds": [
+          "line"
+        ],
+        "layer": "layer-shapes"
+      }
+    },
+    {
+      "app": "Plot",
+      "surface": "Rectangle",
+      "expected": "rectangle shape committed",
+      "seen": {
+        "armRect": {
+          "via": "face",
+          "tool": "rectangle"
+        },
+        "rectDrag": {
+          "x1": 680,
+          "y1": 433,
+          "x2": 747,
+          "y2": 490
+        },
+        "kinds": [
+          "line",
+          "rectangle"
+        ]
+      }
+    },
+    {
+      "app": "Plot",
+      "surface": "Text box",
+      "expected": "text shape with P153TXT on Shapes layer",
+      "seen": {
+        "armText": {
+          "via": "face",
+          "tool": "text"
+        },
+        "textDrag": {
+          "x1": 535,
+          "y1": 405,
+          "x2": 614,
+          "y2": 433
+        },
+        "textDlgVis": true,
+        "texts": [
+          "P153TXT label"
+        ]
+      }
+    },
+    {
+      "app": "Plot",
+      "surface": "Callout / leader",
+      "expected": "callout geom with tip + text, not bound to a device id",
+      "seen": {
+        "armCall": {
+          "via": "flyout",
+          "tool": "callout"
+        },
+        "aPt": {
+          "x": 708,
+          "y": 337
+        },
+        "bPt": {
+          "x": 771,
+          "y": 371
+        },
+        "callDlgVis": true,
+        "callouts": [
+          {
+            "kind": "callout",
+            "layer": "layer-shapes",
+            "text": "P153CALL at device",
+            "a": null,
+            "b": null,
+            "tip": {
+              "xIn": 4.550000000000001,
+              "yIn": 3.45
+            }
+          }
+        ]
+      }
+    },
+    {
+      "app": "Plot",
+      "surface": "Notes frame",
+      "expected": "notes frame + numbered note",
+      "seen": {
+        "notesFrame": true,
+        "dump": {
+          "n": 2,
+          "texts": [
+            "P153NOTE camera check",
+            ""
+          ],
+          "layer": "layer-notes"
+        }
+      }
+    },
+    {
+      "app": "Plot",
+      "surface": "Marker / leader analog",
+      "expected": "marker bound to a note number, not a device id",
+      "seen": {
+        "markerStatus": "",
+        "markerCount": 1,
+        "markers": [
+          {
+            "id": "d5ddbaa3-65dd-4b38-94ac-ef8451ffba50",
+            "noteId": "36a078aa-6b46-4f4c-a8ba-c517c86e0b30",
+            "xIn": 14.330029673034174,
+            "yIn": 2.5424343848792534,
+            "layer": "layer-markers"
+          }
+        ]
+      }
+    },
+    {
+      "app": "Plot",
+      "surface": "Cable / conduit",
+      "expected": "no cable/conduit run entity between devices",
+      "seen": {
+        "deviceCables": [
+          null,
+          null,
+          null
+        ],
+        "shapeKinds": [
+          "line",
+          "rectangle",
+          "text",
+          "callout"
+        ],
+        "hasRunKind": false
+      }
+    },
+    {
+      "app": "Plot",
+      "surface": "Snap to device",
+      "expected": "line start near device box",
+      "seen": {
+        "snapTarget": {
+          "id": "5b5b8564-1bd6-41bf-9fa1-c504d5172c0b",
+          "t": "D-1-01",
+          "sel": "",
+          "x": 561,
+          "y": 379,
+          "w": 13,
+          "h": 13
+        },
+        "lastLine": {
+          "kind": "line",
+          "layer": "layer-shapes",
+          "text": "",
+          "a": {
+            "xIn": 8.55,
+            "yIn": 10.549999999999999
+          },
+          "b": {
+            "xIn": 20.057804848264382,
+            "yIn": 11.258613999360003
+          },
+          "tip": null
+        },
+        "device": {
+          "id": "5b5b8564-1bd6-41bf-9fa1-c504d5172c0b",
+          "name": "D-1-01",
+          "sheetId": "A1",
+          "xIn": 8,
+          "yIn": 10,
+          "cable": null
+        },
+        "distIn": 0.777817459305202
+      }
+    },
+    {
+      "app": "Plot",
+      "surface": "Layer assignment",
+      "expected": "shapes live on Shapes; layer field not editable per instance",
+      "seen": {
+        "selPanel": "CAMERAS IP C C DOORS CR CR · Doors D D · Doors DC DC · Doors MOTIONS MD MD BUTTONS PB PB ACP IP ACP ACP INTERCOMS IP IC IC SWITCHES IP Switch SW WAPS IP WAP WAP FURNITURE Chair FN Table FN Sofa FN",
+        "layers": [
+          "layer-shapes",
+          "layer-shapes",
+          "layer-shapes",
+          "layer-shapes",
+          "layer-shapes"
+        ]
+      }
+    },
+    {
+      "app": "Plot",
+      "surface": "Hide Shapes layer",
+      "expected": "drawn geometry disappears; notes/devices remain",
+      "seen": {
+        "layerRows": [
+          {
+            "id": "layer-cameras",
+            "name": "Cameras"
+          },
+          {
+            "id": "layer-doors",
+            "name": "Doors"
+          },
+          {
+            "id": "layer-motions",
+            "name": "Motions"
+          },
+          {
+            "id": "layer-buttons",
+            "name": "Buttons"
+          },
+          {
+            "id": "layer-acp",
+            "name": "ACP"
+          },
+          {
+            "id": "layer-intercoms",
+            "name": "Intercoms"
+          },
+          {
+            "id": "layer-switches",
+            "name": "Switches"
+          },
+          {
+            "id": "layer-waps",
+            "name": "WAPs"
+          },
+          {
+            "id": "layer-furniture",
+            "name": "Furniture"
+          },
+          {
+            "id": "layer-notes",
+            "name": "Notes"
+          },
+          {
+            "id": "layer-markers",
+            "name": "Markers"
+          },
+          {
+            "id": "layer-underlay",
+            "name": "Underlay"
+          },
+          {
+            "id": "layer-shapes",
+            "name": "Shapes"
+          }
+        ],
+        "hiddenShapes": 0,
+        "hiddenNotes": true,
+        "devices": 3
+      }
+    },
+    {
+      "app": "Plot",
+      "surface": "Lock Shapes layer",
+      "expected": "draw refused while Shapes is locked",
+      "seen": {
+        "lockStatusBefore": "",
+        "lockStatus": "",
+        "lockedDrag": {
+          "x1": 563,
+          "y1": 498,
+          "x2": 621,
+          "y2": 507
+        },
+        "kindsLocked": [
+          "line",
+          "rectangle",
+          "text",
+          "callout",
+          "line"
+        ],
+        "pageErrors": []
+      }
+    },
+    {
+      "app": "Plot",
+      "surface": "Edit text",
+      "expected": "text dialog reopens and saves new copy",
+      "seen": {
+        "textVis": true,
+        "editDlg": false,
+        "texts": [
+          {
+            "kind": "text",
+            "layer": "layer-shapes",
+            "text": "P153TXT label",
+            "a": null,
+            "b": null,
+            "tip": null
+          }
+        ]
+      }
+    },
+    {
+      "app": "Plot",
+      "surface": "Delete shape",
+      "expected": "one shape removed, others remain",
+      "seen": {
+        "before": [
+          "line",
+          "rectangle",
+          "text",
+          "callout",
+          "line"
+        ],
+        "after": [
+          "line",
+          "text",
+          "callout",
+          "line"
+        ]
+      }
+    },
+    {
+      "app": "Plot",
+      "surface": "Issue PDF vs drawings",
+      "expected": "notes/markers/devices print; native line/rect/text/callout should print too",
+      "seen": {
+        "printDlg": "Issue Issue one PDF of this Project’s Sheets. Every page is Arch D. Floor plans and Patching Sheets share that size. Pages Whole issued set Page range Advanced This Issue is 1 Arch D Sheet. Issue PDF Cancel",
+        "pdfInfo": {
+          "bytes": 7342,
+          "hasP153TXT": false,
+          "hasP153NOTE": true,
+          "hasP153CALL": false,
+          "sample": [
+            "Systems Description",
+            "Sheet in Set",
+            "1 of 1",
+            "Drawing Size",
+            "Arch D",
+            "Drawing Number",
+            "A1",
+            "Drawing Scale",
+            "None",
+            "P153ZIG307e",
+            "Level 1",
+            "REVISION",
+            "DATE",
+            "DESCRIPTION",
+            "BY",
+            "EASTERN DATACOMM, LLC",
+            "44 Commerce Way, Hackensack, NJ 07601",
+            "201-457-3311 ? easterndatacomm.com",
+            "Viewport",
+            "C-1-01",
+            "camera",
+            "C-1-02",
+            "D-1-01",
+            "door",
+            "Note:",
+            "1. P153NOTE camera check",
+            "2. "
+          ]
+        },
+        "onDiskTexts": [
+          "P153TXT label",
+          "P153CALL at device"
+        ],
+        "notes": {
+          "n": 2,
+          "texts": [
+            "P153NOTE camera check",
+            ""
+          ],
+          "layer": "layer-notes"
+        }
+      }
+    },
+    {
+      "app": "Plot",
+      "surface": "Move device vs drawings",
+      "expected": "device coords change; callout/notes/marker do not follow",
+      "seen": {
+        "deviceBefore": {
+          "id": "5b5b8564-1bd6-41bf-9fa1-c504d5172c0b",
+          "name": "D-1-01",
+          "sheetId": "A1",
+          "xIn": 8,
+          "yIn": 10,
+          "cable": null
+        },
+        "deviceAfter": {
+          "id": "5b5b8564-1bd6-41bf-9fa1-c504d5172c0b",
+          "name": "D-1-01",
+          "sheetId": "A1",
+          "xIn": 8,
+          "yIn": 10,
+          "cable": null
+        },
+        "callTipBefore": {
+          "xIn": 4.550000000000001,
+          "yIn": 3.45
+        },
+        "callTipAfter": {
+          "xIn": 4.550000000000001,
+          "yIn": 3.45
+        },
+        "notesBefore": {
+          "n": 2,
+          "texts": [
+            "P153NOTE camera check",
+            ""
+          ],
+          "layer": "layer-notes"
+        },
+        "notesAfter": {
+          "n": 2,
+          "texts": [
+            "P153NOTE camera check",
+            ""
+          ],
+          "layer": "layer-notes"
+        },
+        "markerBefore": {
+          "id": "d5ddbaa3-65dd-4b38-94ac-ef8451ffba50",
+          "noteId": "36a078aa-6b46-4f4c-a8ba-c517c86e0b30",
+          "xIn": 14.330029673034174,
+          "yIn": 2.5424343848792534,
+          "layer": "layer-markers"
+        },
+        "markerAfter": {
+          "id": "d5ddbaa3-65dd-4b38-94ac-ef8451ffba50",
+          "noteId": "36a078aa-6b46-4f4c-a8ba-c517c86e0b30",
+          "xIn": 14.330029673034174,
+          "yIn": 2.5424343848792534,
+          "layer": "layer-markers"
+        }
+      }
+    },
+    {
+      "app": "Plot",
+      "surface": "Delete device vs drawings",
+      "expected": "device gone; notes/markers/shapes stay",
+      "seen": {
+        "devices": 3,
+        "shapes": [
+          "line",
+          "text",
+          "callout",
+          "line"
+        ],
+        "notes": {
+          "n": 2,
+          "texts": [
+            "P153NOTE camera check",
+            ""
+          ],
+          "layer": "layer-notes"
+        },
+        "markers": [
+          {
+            "id": "d5ddbaa3-65dd-4b38-94ac-ef8451ffba50",
+            "noteId": "36a078aa-6b46-4f4c-a8ba-c517c86e0b30",
+            "xIn": 14.330029673034174,
+            "yIn": 2.5424343848792534,
+            "layer": "layer-markers"
+          }
+        ]
+      }
+    },
+    {
+      "app": "Plot",
+      "surface": "Persist after reload",
+      "expected": "shapes, notes, markers still on disk and on desk",
+      "seen": {
+        "kinds": [
+          "line",
+          "text",
+          "callout",
+          "line"
+        ],
+        "texts": [
+          "P153TXT label",
+          "P153CALL at device"
+        ],
+        "notes": {
+          "n": 2,
+          "texts": [
+            "P153NOTE camera check",
+            ""
+          ],
+          "layer": "layer-notes"
+        },
+        "markers": [
+          {
+            "id": "d5ddbaa3-65dd-4b38-94ac-ef8451ffba50",
+            "noteId": "36a078aa-6b46-4f4c-a8ba-c517c86e0b30",
+            "xIn": 14.330029673034174,
+            "yIn": 2.5424343848792534,
+            "layer": "layer-markers"
+          }
+        ],
+        "reloadShapes": 4,
+        "reloadNotes": true,
+        "reloadMarkers": 1,
+        "devices": 3
+      }
+    },
+    {
+      "app": "Plot",
+      "surface": "Home end",
+      "expected": "P12 listed not opened",
+      "seen": {
+        "recentEnd": [],
+        "openedP12": false,
+        "url": "http://127.0.0.1:5174/?home=1"
+      }
+    }
+  ],
+  "notes": [
+    "[2026-12-14T08:25:40.330Z] seed start",
+    "[2026-12-14T08:25:41.980Z] seed exit 0 SET DELETE 0 DELETE 0 DELETE 0 DELETE 0 DELETE 0 DELETE 0 DELETE 0 DELETE 0 DELETE 0 DELETE 0 DELETE 0 DELETE 0 DELETE 0 DELETE 0 DELETE 0 DELETE 0 DELETE 0 DELETE 0 DELETE 0 DELETE 0 DELETE 0 DELETE 0 DELETE 0 DELETE 0 DELETE 0 DELETE 0 DELETE 0 DELETE 0 DELETE 0 DELETE 0 UPDATE 0 DELETE 0 DELETE 0 DELETE 0 DELETE 0 DELETE 0 DELETE 0 UPDATE 0 DELETE 0 DELETE 0 DELETE 0 DELETE 0 DELETE 0 DELETE 0 DELETE 0 DELETE 0 DELETE 0 DELETE 0 DELETE 0 DELETE 0 DELETE 0 DELETE 0 DELETE 0 DELETE 0 DELETE 0 DELETE 0 DELETE 0 DELETE 0 DELETE 0 SET status | protected_left | eddie_role | p19_rows | sample_name | leftover | leftover_lib --------------+----------------+------------+----------+-----------------…",
+    "[2026-12-14T08:25:44.420Z] ROW Plot Recent home {\"recent0\":[{\"text\":\"P12Pass12Job · P12Pass12Plot.plt\",\"path\":\"P12Pass12Job/P12Pass12Plot.plt\"},{\"text\":\"P153ZIG307e · P153ZIG307e.plt\",\"path\":\"P153ZIG307e/P153ZIG307e.plt\"}],\"hasP12\":true,\"hasJob\":true}",
+    "[2026-12-14T08:25:47.677Z] ROW Plot Open throwaway {\"openedA\":{\"text\":\"P153ZIG307e · P153ZIG307e.plt\",\"path\":\"P153ZIG307e/P153ZIG307e.plt\"},\"devices\":3,\"save\":{\"state\":\"saved\",\"text\":\"Saved\"}}",
+    "[2026-12-14T08:25:49.453Z] ROW Plot Tool inventory {\"tools\":[\"select\",\"line\",\"rectangle\",\"pen\",\"text\",\"view\",\"erase\",\"trim\",\"offset\",\"fillet\",\"chamfer\",\"rotate\",\"move\",\"copy\",\"scale\",\"mirror\",\"array\"],\"hasDimension\":false,\"hasMeasure\":false,\"hasConduit\":false,\"snap\":{\"pressed\":\"true\",\"label\":\"Snap\",\"title\":\"Snap on · hold Shift to constrain to 15°\"},\"calibrateDisabled\":true}",
+    "[2026-12-14T08:25:50.272Z] ROW Plot Calibrate / Dimension {\"underlayFly\":\"Place floor plan… Calibrate Drawing Scale\",\"calibrateDisabled\":true,\"hasDimension\":false}",
+    "[2026-12-14T08:25:50.897Z] ROW Plot Snap toggle {\"snapOn\":\"true\"}",
+    "[2026-12-14T08:25:52.635Z] ROW Plot Line {\"armLine\":{\"via\":\"face\",\"tool\":\"line\"},\"lineDrag\":{\"x1\":551,\"y1\":462,\"x2\":653,\"y2\":462},\"kinds\":[\"line\"],\"layer\":\"layer-shapes\"}",
+    "[2026-12-14T08:25:54.314Z] ROW Plot Rectangle {\"armRect\":{\"via\":\"face\",\"tool\":\"rectangle\"},\"rectDrag\":{\"x1\":680,\"y1\":433,\"x2\":747,\"y2\":490},\"kinds\":[\"line\",\"rectangle\"]}",
+    "[2026-12-14T08:25:56.508Z] ROW Plot Text box {\"armText\":{\"via\":\"face\",\"tool\":\"text\"},\"textDrag\":{\"x1\":535,\"y1\":405,\"x2\":614,\"y2\":433},\"textDlgVis\":true,\"texts\":[\"P153TXT label\"]}",
+    "[2026-12-14T08:25:59.188Z] ROW Plot Callout / leader {\"armCall\":{\"via\":\"flyout\",\"tool\":\"callout\"},\"aPt\":{\"x\":708,\"y\":337},\"bPt\":{\"x\":771,\"y\":371},\"callDlgVis\":true,\"callouts\":[{\"kind\":\"callout\",\"layer\":\"layer-shapes\",\"text\":\"P153CALL at device\",\"a\":null,\"b\":null,\"tip\":{\"xIn\":4.550000000000001,\"yIn\":3.45}}]}",
+    "[2026-12-14T08:26:01.390Z] ROW Plot Notes frame {\"notesFrame\":true,\"dump\":{\"n\":2,\"texts\":[\"P153NOTE camera check\",\"\"],\"layer\":\"layer-notes\"}}",
+    "[2026-12-14T08:26:22.735Z] ROW Plot Marker / leader analog {\"markerStatus\":\"\",\"markerCount\":1,\"markers\":[{\"id\":\"d5ddbaa3-65dd-4b38-94ac-ef8451ffba50\",\"noteId\":\"36a078aa-6b46-4f4c-a8ba-c517c86e0b30\",\"xIn\":14.330029673034174,\"yIn\":2.5424343848792534,\"layer\":\"layer-markers\"}]}",
+    "[2026-12-14T08:26:23.715Z] ROW Plot Cable / conduit {\"deviceCables\":[null,null,null],\"shapeKinds\":[\"line\",\"rectangle\",\"text\",\"callout\"],\"hasRunKind\":false}",
+    "[2026-12-14T08:26:25.274Z] ROW Plot Snap to device {\"snapTarget\":{\"id\":\"5b5b8564-1bd6-41bf-9fa1-c504d5172c0b\",\"t\":\"D-1-01\",\"sel\":\"\",\"x\":561,\"y\":379,\"w\":13,\"h\":13},\"lastLine\":{\"kind\":\"line\",\"layer\":\"layer-shapes\",\"text\":\"\",\"a\":{\"xIn\":8.55,\"yIn\":10.549999999999999},\"b\":{\"xIn\":20.057804848264382,\"yIn\":11.258613999360003},\"tip\":null},\"device\":{\"id\":\"5b5b8564-1bd6-41bf-9fa1-c504d5172c0b\",\"name\":\"D-1-01\",\"sheetId\":\"A1\",\"xIn\":8,\"yIn\":…",
+    "[2026-12-14T08:26:26.935Z] ROW Plot Layer assignment {\"selPanel\":\"CAMERAS IP C C DOORS CR CR · Doors D D · Doors DC DC · Doors MOTIONS MD MD BUTTONS PB PB ACP IP ACP ACP INTERCOMS IP IC IC SWITCHES IP Switch SW WAPS IP WAP WAP FURNITURE Chair FN Table FN Sofa FN\",\"layers\":[\"layer-shapes\",\"layer-shapes\",\"layer-shapes\",\"layer-shapes\",\"layer-shapes\"]}",
+    "[2026-12-14T08:26:28.281Z] ROW Plot Hide Shapes layer {\"layerRows\":[{\"id\":\"layer-cameras\",\"name\":\"Cameras\"},{\"id\":\"layer-doors\",\"name\":\"Doors\"},{\"id\":\"layer-motions\",\"name\":\"Motions\"},{\"id\":\"layer-buttons\",\"name\":\"Buttons\"},{\"id\":\"layer-acp\",\"name\":\"ACP\"},{\"id\":\"layer-intercoms\",\"name\":\"Intercoms\"},{\"id\":\"layer-switches\",\"name\":\"Switches\"},{\"id\":\"layer-waps\",\"name\":\"WAPs\"},{\"id\":\"layer-furniture\",\"name\":\"Furniture\"},{\"id\":\"layer-n…",
+    "[2026-12-14T08:27:11.482Z] ROW Plot Lock Shapes layer {\"lockStatusBefore\":\"\",\"lockStatus\":\"\",\"lockedDrag\":{\"x1\":563,\"y1\":498,\"x2\":621,\"y2\":507},\"kindsLocked\":[\"line\",\"rectangle\",\"text\",\"callout\",\"line\"],\"pageErrors\":[]}",
+    "[2026-12-14T08:27:13.988Z] ROW Plot Edit text {\"textVis\":true,\"editDlg\":false,\"texts\":[{\"kind\":\"text\",\"layer\":\"layer-shapes\",\"text\":\"P153TXT label\",\"a\":null,\"b\":null,\"tip\":null}]}",
+    "[2026-12-14T08:27:15.214Z] ROW Plot Delete shape {\"before\":[\"line\",\"rectangle\",\"text\",\"callout\",\"line\"],\"after\":[\"line\",\"text\",\"callout\",\"line\"]}",
+    "[2026-12-14T08:27:18.031Z] ROW Plot Issue PDF vs drawings {\"printDlg\":\"Issue Issue one PDF of this Project’s Sheets. Every page is Arch D. Floor plans and Patching Sheets share that size. Pages Whole issued set Page range Advanced This Issue is 1 Arch D Sheet. Issue PDF Cancel\",\"pdfInfo\":{\"bytes\":7342,\"hasP153TXT\":false,\"hasP153NOTE\":true,\"hasP153CALL\":false,\"sample\":[\"Systems Description\",\"Sheet in Set\",\"1 of 1\",\"Drawing Size\",\"Arch …",
+    "[2026-12-14T08:27:20.675Z] ROW Plot Move device vs drawings {\"deviceBefore\":{\"id\":\"5b5b8564-1bd6-41bf-9fa1-c504d5172c0b\",\"name\":\"D-1-01\",\"sheetId\":\"A1\",\"xIn\":8,\"yIn\":10,\"cable\":null},\"deviceAfter\":{\"id\":\"5b5b8564-1bd6-41bf-9fa1-c504d5172c0b\",\"name\":\"D-1-01\",\"sheetId\":\"A1\",\"xIn\":8,\"yIn\":10,\"cable\":null},\"callTipBefore\":{\"xIn\":4.550000000000001,\"yIn\":3.45},\"callTipAfter\":{\"xIn\":4.550000000000001,\"yIn\":3.45},\"notesBefore\":{\"n\":2,\"texts\":[\"…",
+    "[2026-12-14T08:27:22.620Z] ROW Plot Delete device vs drawings {\"devices\":3,\"shapes\":[\"line\",\"text\",\"callout\",\"line\"],\"notes\":{\"n\":2,\"texts\":[\"P153NOTE camera check\",\"\"],\"layer\":\"layer-notes\"},\"markers\":[{\"id\":\"d5ddbaa3-65dd-4b38-94ac-ef8451ffba50\",\"noteId\":\"36a078aa-6b46-4f4c-a8ba-c517c86e0b30\",\"xIn\":14.330029673034174,\"yIn\":2.5424343848792534,\"layer\":\"layer-markers\"}]}",
+    "[2026-12-14T08:27:25.403Z] ROW Plot Persist after reload {\"kinds\":[\"line\",\"text\",\"callout\",\"line\"],\"texts\":[\"P153TXT label\",\"P153CALL at device\"],\"notes\":{\"n\":2,\"texts\":[\"P153NOTE camera check\",\"\"],\"layer\":\"layer-notes\"},\"markers\":[{\"id\":\"d5ddbaa3-65dd-4b38-94ac-ef8451ffba50\",\"noteId\":\"36a078aa-6b46-4f4c-a8ba-c517c86e0b30\",\"xIn\":14.330029673034174,\"yIn\":2.5424343848792534,\"layer\":\"layer-markers\"}],\"reloadShapes\":4,\"reloadNotes\":true,…",
+    "[2026-12-14T08:27:28.284Z] ROW Plot Home end {\"recentEnd\":[],\"openedP12\":false,\"url\":\"http://127.0.0.1:5174/?home=1\"}"
+  ],
+  "shas": {
+    "survey": "ea0896ff0",
+    "plot": "2671aee1f",
+    "walkthu": "e3d5943d0"
+  },
+  "survey": {},
+  "plot": {
+    "genA": {
+      "name": "P153ZIG307e",
+      "sheets": 1,
+      "devices": 3,
+      "project": "P153ZIG307e",
+      "sheetId": "A1"
+    },
+    "inventory": {
+      "tools": [
+        {
+          "tool": "select",
+          "label": "Select",
+          "title": "Select — V",
+          "vis": true
+        },
+        {
+          "tool": "line",
+          "label": "Line",
+          "title": "Line — L",
+          "vis": true
+        },
+        {
+          "tool": "line",
+          "label": "LineL",
+          "title": "",
+          "vis": false
+        },
+        {
+          "tool": "wall",
+          "label": "WallW",
+          "title": "",
+          "vis": false
+        },
+        {
+          "tool": "arrow",
+          "label": "ArrowA",
+          "title": "",
+          "vis": false
+        },
+        {
+          "tool": "polyline",
+          "label": "Polyline",
+          "title": "",
+          "vis": false
+        },
+        {
+          "tool": "arc",
+          "label": "Arc",
+          "title": "",
+          "vis": false
+        },
+        {
+          "tool": "rectangle",
+          "label": "Rectangle",
+          "title": "Rectangle — R",
+          "vis": true
+        },
+        {
+          "tool": "rectangle",
+          "label": "RectangleR",
+          "title": "",
+          "vis": false
+        },
+        {
+          "tool": "circle",
+          "label": "CircleC",
+          "title": "",
+          "vis": false
+        },
+        {
+          "tool": "polygon",
+          "label": "Polygon",
+          "title": "",
+          "vis": false
+        },
+        {
+          "tool": "cloud",
+          "label": "CloudQ",
+          "title": "",
+          "vis": false
+        },
+        {
+          "tool": "pen",
+          "label": "Pen",
+          "title": "Pen — P",
+          "vis": true
+        },
+        {
+          "tool": "pen",
+          "label": "PenP",
+          "title": "",
+          "vis": false
+        },
+        {
+          "tool": "freehand",
+          "label": "Freehand",
+          "title": "",
+          "vis": false
+        },
+        {
+          "tool": "text",
+          "label": "Text box",
+          "title": "Text box — T",
+          "vis": true
+        },
+        {
+          "tool": "text",
+          "label": "Text boxT",
+          "title": "",
+          "vis": false
+        },
+        {
+          "tool": "callout",
+          "label": "CalloutK",
+          "title": "",
+          "vis": false
+        },
+        {
+          "tool": "view",
+          "label": "View",
+          "title": "View",
+          "vis": true
+        },
+        {
+          "tool": "erase",
+          "label": "Erase",
+          "title": "Erase — E",
+          "vis": true
+        },
+        {
+          "tool": "trim",
+          "label": "Trim",
+          "title": "Trim — T",
+          "vis": true
+        },
+        {
+          "tool": "offset",
+          "label": "Offset",
+          "title": "Offset — O",
+          "vis": true
+        },
+        {
+          "tool": "fillet",
+          "label": "Fillet",
+          "title": "Fillet — F",
+          "vis": true
+        },
+        {
+          "tool": "chamfer",
+          "label": "Chamfer",
+          "title": "Chamfer",
+          "vis": true
+        },
+        {
+          "tool": "rotate",
+          "label": "Rotate",
+          "title": "Rotate",
+          "vis": true
+        },
+        {
+          "tool": "move",
+          "label": "Move",
+          "title": "Move",
+          "vis": true
+        },
+        {
+          "tool": "copy",
+          "label": "Copy",
+          "title": "Copy",
+          "vis": true
+        },
+        {
+          "tool": "scale",
+          "label": "Scale",
+          "title": "Scale",
+          "vis": true
+        },
+        {
+          "tool": "mirror",
+          "label": "Mirror",
+          "title": "Mirror",
+          "vis": true
+        },
+        {
+          "tool": "array",
+          "label": "Array",
+          "title": "Array",
+          "vis": true
+        },
+        {
+          "tool": "erase",
+          "label": "EraseE",
+          "title": "",
+          "vis": false
+        },
+        {
+          "tool": "trim",
+          "label": "TrimX",
+          "title": "",
+          "vis": false
+        },
+        {
+          "tool": "offset",
+          "label": "OffsetO",
+          "title": "",
+          "vis": false
+        },
+        {
+          "tool": "fillet",
+          "label": "FilletF",
+          "title": "",
+          "vis": false
+        },
+        {
+          "tool": "chamfer",
+          "label": "Chamfer",
+          "title": "",
+          "vis": false
+        },
+        {
+          "tool": "rotate",
+          "label": "Rotate",
+          "title": "",
+          "vis": false
+        },
+        {
+          "tool": "move",
+          "label": "Move",
+          "title": "",
+          "vis": false
+        },
+        {
+          "tool": "copy",
+          "label": "Copy",
+          "title": "",
+          "vis": false
+        },
+        {
+          "tool": "scale",
+          "label": "Scale",
+          "title": "",
+          "vis": false
+        },
+        {
+          "tool": "mirror",
+          "label": "Mirror",
+          "title": "",
+          "vis": false
+        },
+        {
+          "tool": "array",
+          "label": "Array",
+          "title": "",
+          "vis": false
+        }
+      ],
+      "titles": [
+        "Save nowCtrl+S",
+        "Add a Sheet",
+        "New Project…",
+        "Open another PLT…",
+        "Duplicate…",
+        "Undo",
+        "Redo",
+        "Select",
+        "Lasso",
+        "Line",
+        "Line tools",
+        "LineL",
+        "WallW",
+        "ArrowA",
+        "Polyline",
+        "Arc",
+        "Rectangle",
+        "Shape tools",
+        "RectangleR",
+        "CircleC",
+        "Polygon",
+        "CloudQ",
+        "Pen",
+        "Ink tools",
+        "PenP",
+        "Freehand",
+        "Text box",
+        "Text tools",
+        "Text boxT",
+        "CalloutK",
+        "Place floor plan",
+        "Underlay actions",
+        "Place floor plan…",
+        "Place an Underlay before you set the Drawing Scale",
+        "Place Block",
+        "Notes frame",
+        "Marker",
+        "View",
+        "Erase",
+        "Trim",
+        "Offset",
+        "Fillet",
+        "Chamfer",
+        "Rotate",
+        "Move",
+        "Copy",
+        "Scale",
+        "Mirror",
+        "Array",
+        "Group",
+        "Ungroup",
+        "Modify",
+        "Modify tools",
+        "EraseE",
+        "TrimX",
+        "OffsetO",
+        "FilletF",
+        "Chamfer",
+        "Rotate",
+        "Move",
+        "Copy",
+        "Scale",
+        "Mirror",
+        "Array",
+        "GroupCtrl+G",
+        "Ungroup",
+        "Snap",
+        "Fit sheet, Fit width, 100% and the preset steps",
+        "Fit sheetCtrl+0",
+        "Fit width",
+        "100%Ctrl+1",
+        "50%",
+        "75%",
+        "150%",
+        "200%",
+        "400%",
+        "Expand the Stencil",
+        "Expand this rail",
+        "Layers",
+        "Notes",
+        "Schedules"
+      ],
+      "hasDimension": false,
+      "hasMeasure": false,
+      "hasConduit": false,
+      "snap": {
+        "pressed": "true",
+        "label": "Snap",
+        "title": "Snap on · hold Shift to constrain to 15°"
+      },
+      "calibrateDisabled": true
+    },
+    "afterDraw": {
+      "job": "P153ZIG307e",
+      "projectName": "P153ZIG307e",
+      "version": 1,
+      "devices": [
+        {
+          "id": "b19f9243-7c70-4be1-bfbd-ca8bb58a189e",
+          "name": "C-1-01",
+          "sheetId": "A1",
+          "xIn": 4,
+          "yIn": 4,
+          "cable": null
+        },
+        {
+          "id": "4897fef6-58e0-4dd5-a49c-f171f653ee83",
+          "name": "C-1-02",
+          "sheetId": "A1",
+          "xIn": 12,
+          "yIn": 4,
+          "cable": null
+        },
+        {
+          "id": "5b5b8564-1bd6-41bf-9fa1-c504d5172c0b",
+          "name": "D-1-01",
+          "sheetId": "A1",
+          "xIn": 8,
+          "yIn": 10,
+          "cable": null
+        }
+      ],
+      "sheets": [
+        {
+          "id": "A1",
+          "name": "Level 1",
+          "shapeKinds": [
+            "line",
+            "rectangle",
+            "text",
+            "callout"
+          ],
+          "shapes": [
+            {
+              "kind": "line",
+              "layer": "layer-shapes",
+              "text": "",
+              "a": {
+                "xIn": 7.171987749809049,
+                "yIn": 16.876758004518287
+              },
+              "b": {
+                "xIn": 16.063025989926288,
+                "yIn": 17.291814176636418
+              },
+              "tip": null
+            },
+            {
+              "kind": "rectangle",
+              "layer": "layer-shapes",
+              "text": "",
+              "a": {
+                "xIn": 17.929963041268046,
+                "yIn": 14.532762218725688
+              },
+              "b": {
+                "xIn": 23.471950926759487,
+                "yIn": 19.220751257009056
+              },
+              "tip": null
+            },
+            {
+              "kind": "text",
+              "layer": "layer-shapes",
+              "text": "P153TXT label",
+              "a": null,
+              "b": null,
+              "tip": null
+            },
+            {
+              "kind": "callout",
+              "layer": "layer-shapes",
+              "text": "P153CALL at device",
+              "a": null,
+              "b": null,
+              "tip": {
+                "xIn": 4.550000000000001,
+                "yIn": 3.45
+              }
+            }
+          ],
+          "notes": {
+            "n": 2,
+            "texts": [
+              "P153NOTE camera check",
+              ""
+            ],
+            "layer": "layer-notes"
+          },
+          "markers": [
+            {
+              "id": "d5ddbaa3-65dd-4b38-94ac-ef8451ffba50",
+              "noteId": "36a078aa-6b46-4f4c-a8ba-c517c86e0b30",
+              "xIn": 14.330029673034174,
+              "yIn": 2.5424343848792534,
+              "layer": "layer-markers"
+            }
+          ],
+          "layerStates": [],
+          "drawingScale": null
+        }
+      ],
+      "mtime": 1797236782064.674
+    },
+    "pdf": {
+      "bytes": 7342,
+      "hasP153TXT": false,
+      "hasP153NOTE": true,
+      "hasP153CALL": false,
+      "sample": [
+        "Systems Description",
+        "Sheet in Set",
+        "1 of 1",
+        "Drawing Size",
+        "Arch D",
+        "Drawing Number",
+        "A1",
+        "Drawing Scale",
+        "None",
+        "P153ZIG307e",
+        "Level 1",
+        "REVISION",
+        "DATE",
+        "DESCRIPTION",
+        "BY",
+        "EASTERN DATACOMM, LLC",
+        "44 Commerce Way, Hackensack, NJ 07601",
+        "201-457-3311 ? easterndatacomm.com",
+        "Viewport",
+        "C-1-01",
+        "camera",
+        "C-1-02",
+        "D-1-01",
+        "door",
+        "Note:",
+        "1. P153NOTE camera check",
+        "2. "
+      ]
+    }
+  },
+  "http": [],
+  "pageErrors": [],
+  "seed": {
+    "jobs": {
+      "jobs": "1",
+      "leftover": "1"
+    },
+    "vault": {
+      "eddie": "editor",
+      "sample": "E2E Sample Project",
+      "p19": "0",
+      "pin19": "P19 Camera pin",
+      "p12": true
+    }
+  },
+  "disk": {
+    "afterSeed": {
+      "job": "P153ZIG307e",
+      "projectName": "P153ZIG307e",
+      "version": 1,
+      "devices": [
+        {
+          "id": "b19f9243-7c70-4be1-bfbd-ca8bb58a189e",
+          "name": "C-1-01",
+          "sheetId": "A1",
+          "xIn": 4,
+          "yIn": 4,
+          "cable": null
+        },
+        {
+          "id": "4897fef6-58e0-4dd5-a49c-f171f653ee83",
+          "name": "C-1-02",
+          "sheetId": "A1",
+          "xIn": 12,
+          "yIn": 4,
+          "cable": null
+        },
+        {
+          "id": "5b5b8564-1bd6-41bf-9fa1-c504d5172c0b",
+          "name": "D-1-01",
+          "sheetId": "A1",
+          "xIn": 8,
+          "yIn": 10,
+          "cable": null
+        }
+      ],
+      "sheets": [
+        {
+          "id": "A1",
+          "name": "Level 1",
+          "shapeKinds": [],
+          "shapes": [],
+          "notes": null,
+          "markers": [],
+          "layerStates": [],
+          "drawingScale": null
+        }
+      ],
+      "mtime": 1797236742116.5867
+    },
+    "folders": [
+      "P12Pass12Job",
+      "P153ZIG307e"
+    ]
+  },
+  "mailpit": {
+    "total": 0,
+    "unread": 0
+  }
+}
