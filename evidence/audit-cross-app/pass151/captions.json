@@ -1,0 +1,20 @@
+{
+  "00-plot-home": "Plot home. RECENT shows P12Pass12Job · P12Pass12Plot.plt. New Project and Open. No Sign in. P12 not opened. production ref never opened.",
+  "01-walk-home": "Walkthu owner home. Two documents: P151ZIG307e empty plan (selected, dark preview) and P151ZIG307e full walk on P151ZIG307e job. P151 Owner, Pro.",
+  "02-seeded-walk-l1": "Walkthu seeded full walk, L1 plan. Eight L1 pins (cameras pink, issues yellow, doors blue, note green) plus a red measure line. Page 1 / 3.",
+  "03-pin-popup": "Walkthu CAM-01 Lobby pin popup on L1. Category Camera. Notes editor still loading (gray bars). No assign/due/next-action controls.",
+  "04-floor-l2": "Walkthu L2 Offices after Next page. Five L2 pins (two cameras, one issue, one note, one door) and the same red measure line. Page 2 / 3.",
+  "05-floor-l3": "Walkthu L3 Roof after Next page. Three L3 pins (issue, camera, door) and the red measure line. Page 3 / 3.",
+  "06-share-menu": "Walkthu Share or export menu open. Share walkthrough first, then PDF/Print, PowerPoint, Download Excel, Download node list, Send to Plot/Survey, Download job file.",
+  "07-next-actions": "Next-actions probe still on the CAM-01 pin popup. Note text is visible. No Add action, assign, due date, complete, or reorder controls on this screen.",
+  "08-share-modal": "Share walkthrough dialog before Create link. Public link tab. Expires in 7 days. Create link. Active links (0). Invite by email and Guest edit tabs present.",
+  "09-create-link": "After in-app Create link (not a seeded row). Link copied to clipboard. Active links (1). Share URL field redacted. Copy and Revoke were on that row.",
+  "10-invite-viewer": "Invite by email tab, Permission Viewer. Email field masked. Send button shows Sending invite…. No live mailbox; Mailpit stayed at 0.",
+  "11-signed-out-share": "Signed-out visitor on the in-app /shared URL. This page isn't here. The link may be old or mistyped. Go home. No pins, no plan.",
+  "13-viewer-home": "Throwaway Vera Viewer home after Invite by email. One document: P151ZIG307e full walk. Preview of L1 with the measure line. Open button. P151 Vera Viewer, Pro.",
+  "14-vera-viewer": "Throwaway Vera Viewer on the invited walk. View only. Ask the owner if you need to edit. L1 plan and pins visible. Select/Pan only in the top bar. No Share walkthrough / Create link.",
+  "15-owner-edit-after-share": "Owner walk after renaming CAM-01 in the database and reloading. L1 plan still shows; pins are not drawn in this frame. CSV after this reload had 16 rows and the new title.",
+  "16-share-after-edit": "Signed-out /shared URL after the owner rename. Still This page isn't here. Share view never loaded, so it could not show the new title.",
+  "17-revoke": "Share walkthrough after Revoke. Active links (0). No active links yet. Show revoked / expired (1).",
+  "18-revoked-signed-out": "Signed-out visitor after Revoke. This page isn't here. Same not-found page as before revoke, because the live link never resolved."
+}

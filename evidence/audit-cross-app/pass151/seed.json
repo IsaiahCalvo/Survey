@@ -1,0 +1,196 @@
+{
+  "token": "P151ZIG307e",
+  "ownerId": "c51f1111-0001-4000-8000-000000000001",
+  "ownerEmail": "[redacted]",
+  "editorId": "c51f1111-0002-4000-8000-000000000002",
+  "editorEmail": "[redacted]",
+  "viewerId": "c51f1111-0003-4000-8000-000000000003",
+  "viewerEmail": "[redacted]",
+  "hubId": "a51f1111-0010-4000-8000-000000000010",
+  "walkId": "d51f1111-0001-4000-8000-000000000001",
+  "emptyWalkId": "d51f1111-0002-4000-8000-000000000002",
+  "floors": [
+    {
+      "id": "d51f1111-0011-4000-8000-000000000011",
+      "name": "L1 Lobby",
+      "active": "7e2fde8d-3f79-45af-8314-64953bb8472f"
+    },
+    {
+      "id": "d51f1111-0012-4000-8000-000000000012",
+      "name": "L2 Offices",
+      "active": "2d9ea52e-507b-4a3a-b125-b05877cd7942"
+    },
+    {
+      "id": "d51f1111-0013-4000-8000-000000000013",
+      "name": "L3 Roof",
+      "active": "27c95d0c-1e4d-4264-93ac-4f87438484d5"
+    }
+  ],
+  "nodeCount": 16,
+  "nodes": [
+    {
+      "n": 1,
+      "id": "d51f1111-0101-4000-8000-000000000101",
+      "title": "CAM-01 Lobby",
+      "type": "Camera",
+      "floor": "d51f1111-0011-4000-8000-000000000011",
+      "photo": false,
+      "note": true
+    },
+    {
+      "n": 2,
+      "id": "d51f1111-0102-4000-8000-000000000102",
+      "title": "CAM-02 Corridor",
+      "type": "Camera",
+      "floor": "d51f1111-0011-4000-8000-000000000011",
+      "photo": false,
+      "note": false
+    },
+    {
+      "n": 3,
+      "id": "d51f1111-0103-4000-8000-000000000103",
+      "title": "ISS-01 Cracked tile",
+      "type": "Issue",
+      "floor": "d51f1111-0011-4000-8000-000000000011",
+      "photo": true,
+      "note": true
+    },
+    {
+      "n": 4,
+      "id": "d51f1111-0104-4000-8000-000000000104",
+      "title": "ISS-02 Leak stain",
+      "type": "Issue",
+      "floor": "d51f1111-0011-4000-8000-000000000011",
+      "photo": false,
+      "note": true
+    },
+    {
+      "n": 5,
+      "id": "d51f1111-0105-4000-8000-000000000105",
+      "title": "D-01 Main entry",
+      "type": "Door",
+      "floor": "d51f1111-0011-4000-8000-000000000011",
+      "photo": false,
+      "note": false
+    },
+    {
+      "n": 6,
+      "id": "d51f1111-0106-4000-8000-000000000106",
+      "title": "D-02 Stair",
+      "type": "Door",
+      "floor": "d51f1111-0011-4000-8000-000000000011",
+      "photo": false,
+      "note": false
+    },
+    {
+      "n": 7,
+      "id": "d51f1111-0107-4000-8000-000000000107",
+      "title": "NTE-01 General",
+      "type": "Note",
+      "floor": "d51f1111-0011-4000-8000-000000000011",
+      "photo": false,
+      "note": true
+    },
+    {
+      "n": 8,
+      "id": "d51f1111-0108-4000-8000-000000000108",
+      "title": "CAM-03 East",
+      "type": "Camera",
+      "floor": "d51f1111-0011-4000-8000-000000000011",
+      "photo": false,
+      "note": false
+    },
+    {
+      "n": 9,
+      "id": "d51f1111-0109-4000-8000-000000000109",
+      "title": "CAM-04 Open office",
+      "type": "Camera",
+      "floor": "d51f1111-0012-4000-8000-000000000012",
+      "photo": true,
+      "note": false
+    },
+    {
+      "n": 10,
+      "id": "d51f1111-0110-4000-8000-000000000110",
+      "title": "ISS-03 Missing device",
+      "type": "Issue",
+      "floor": "d51f1111-0012-4000-8000-000000000012",
+      "photo": true,
+      "note": true
+    },
+    {
+      "n": 11,
+      "id": "d51f1111-0111-4000-8000-000000000111",
+      "title": "D-03 Elevator",
+      "type": "Door",
+      "floor": "d51f1111-0012-4000-8000-000000000012",
+      "photo": false,
+      "note": false
+    },
+    {
+      "n": 12,
+      "id": "d51f1111-0112-4000-8000-000000000112",
+      "title": "NTE-02 Mech",
+      "type": "Note",
+      "floor": "d51f1111-0012-4000-8000-000000000012",
+      "photo": false,
+      "note": true
+    },
+    {
+      "n": 13,
+      "id": "d51f1111-0113-4000-8000-000000000113",
+      "title": "CAM-05 West",
+      "type": "Camera",
+      "floor": "d51f1111-0012-4000-8000-000000000012",
+      "photo": false,
+      "note": false
+    },
+    {
+      "n": 14,
+      "id": "d51f1111-0114-4000-8000-000000000114",
+      "title": "ISS-04 Roof hatch",
+      "type": "Issue",
+      "floor": "d51f1111-0013-4000-8000-000000000013",
+      "photo": true,
+      "note": true
+    },
+    {
+      "n": 15,
+      "id": "d51f1111-0115-4000-8000-000000000115",
+      "title": "CAM-06 Roof",
+      "type": "Camera",
+      "floor": "d51f1111-0013-4000-8000-000000000013",
+      "photo": true,
+      "note": false
+    },
+    {
+      "n": 16,
+      "id": "d51f1111-0116-4000-8000-000000000116",
+      "title": "D-04 Roof access",
+      "type": "Door",
+      "floor": "d51f1111-0013-4000-8000-000000000013",
+      "photo": false,
+      "note": true
+    }
+  ],
+  "photoCount": 5,
+  "noteCount": 8,
+  "measureInsert": "ok",
+  "areaInsert": "ok",
+  "vault": {
+    "eddie": "editor",
+    "sample": "E2E Sample Project",
+    "p19": "0",
+    "pin19": "P19 Camera pin",
+    "p12": true
+  },
+  "counts": {
+    "nodes": "16",
+    "notes": "9",
+    "photos": "5",
+    "floors": "3",
+    "assets": "6",
+    "actions": "3",
+    "annos": "2"
+  }
+}

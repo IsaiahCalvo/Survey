@@ -1,0 +1,718 @@
+{
+  "jwt": {
+    "before": "3600",
+    "after": "3600",
+    "final": "3600"
+  },
+  "attest": {
+    "before": {
+      "eddie": "editor",
+      "sample": "E2E Sample Project",
+      "p19": "1",
+      "p19title": "P19 Camera pin",
+      "leftover": "3",
+      "leftoverWalks": "2",
+      "leftoverShares": "0",
+      "leftoverJobs": "0",
+      "vaultViewer": "1",
+      "plotJobs": [
+        "P12Pass12Job"
+      ],
+      "jwt": "3600",
+      "p12exists": true
+    },
+    "mid": {
+      "eddie": "editor",
+      "sample": "E2E Sample Project",
+      "p19": "1",
+      "p19title": "P19 Camera pin",
+      "leftover": "3",
+      "leftoverWalks": "2",
+      "leftoverShares": "1",
+      "leftoverJobs": "0",
+      "vaultViewer": "1",
+      "plotJobs": [
+        "P12Pass12Job"
+      ],
+      "jwt": "3600",
+      "p12exists": true
+    },
+    "after": {
+      "eddie": "editor",
+      "sample": "E2E Sample Project",
+      "p19": "1",
+      "p19title": "P19 Camera pin",
+      "leftover": "0",
+      "leftoverWalks": "0",
+      "leftoverShares": "0",
+      "leftoverJobs": "0",
+      "vaultViewer": "1",
+      "plotJobs": [
+        "P12Pass12Job"
+      ],
+      "jwt": "3600",
+      "p12exists": true
+    }
+  },
+  "table": [
+    {
+      "app": "Plot",
+      "surface": "Home",
+      "expected": "P12 listed, not opened; no Sign in",
+      "seen": {
+        "plotHome": "Plot Shop drawings for a job. One .plt in the job folder. New Project Open… RECENT P12Pass12Job · P12Pass12Plot.plt",
+        "openedP12": false
+      }
+    },
+    {
+      "app": "Walkthu",
+      "surface": "Home cards",
+      "expected": "full walk + empty walk listed",
+      "seen": {
+        "homeCopy": "Home Walkthru Documents 2 Projects Templates 0 Archive PO P151 Owner Synced · Pro Documents 2 documents Search documents Select New / Import File Project Last edited ↓ Size P151ZIG307e empty plan 3:02 AM Dec 14, 2026 P151ZIG307e full walk P151ZIG307e job 3:02 AM Dec 14, 2026 Preview P151ZIG307e empty plan Last edited Dec 14, 2026 Created Dec 14, 2026 Open Double-click a row to open it",
+        "signed": {
+          "ok": true
+        }
+      }
+    },
+    {
+      "app": "Walkthu",
+      "surface": "Seeded L1 pins",
+      "expected": "plan + several L1 pins, not empty Add plan",
+      "seen": {
+        "pinCountL1": 11,
+        "l1pins": [
+          "Node CAM-01 Lobby",
+          "Node ISS-02 Leak stain",
+          "Node CAM-02 Corridor",
+          "Node ISS-01 Cracked tile",
+          "Node CAM-03 East",
+          "Node NTE-01 General",
+          "Node D-01 Main entry",
+          "Node D-02 Stair",
+          "Node CAM-05 West",
+          "Node CAM-04 Open office",
+          "Node ISS-03 Missing device",
+          "Node NTE-02 Mech",
+          "Node D-03 Elevator",
+          "Node ISS-04 Roof hatch",
+          "Node CAM-06 Roof",
+          "Node D-04 Roof access"
+        ],
+        "seededCopy": "Home P151ZIG307e full walk P Up to date P151ZIG307e full walk Start camera alert camera alert camera note door door camera camera alert note door alert camera door 4 76% 1 / 3"
+      }
+    },
+    {
+      "app": "Walkthu",
+      "surface": "Pin detail",
+      "expected": "title + note and/or location",
+      "seen": {
+        "popup": "Home P151ZIG307e full walk P Up to date P151ZIG307e full walk Start CAM-01 Lobby Category Default — None — ca Camera al Issue do Door no Note ••• camera alert camera alert camera note door door camera camera alert note door alert camera door 4 76% 1 / 3 Category No category Camera Issue Door Note Loading notes editor Category No category Camera Issue Door Note"
+      }
+    },
+    {
+      "app": "Walkthu",
+      "surface": "Floor L2",
+      "expected": "L2 pins present",
+      "seen": {
+        "pinsL2": [
+          "Node CAM-01 Lobby",
+          "Node ISS-02 Leak stain",
+          "Node CAM-02 Corridor",
+          "Node ISS-01 Cracked tile",
+          "Node CAM-03 East",
+          "Node NTE-01 General",
+          "Node D-01 Main entry",
+          "Node D-02 Stair",
+          "Node CAM-05 West",
+          "Node CAM-04 Open office",
+          "Node ISS-03 Missing device",
+          "Node NTE-02 Mech",
+          "Node D-03 Elevator",
+          "Node ISS-04 Roof hatch",
+          "Node CAM-06 Roof",
+          "Node D-04 Roof access"
+        ]
+      }
+    },
+    {
+      "app": "Walkthu",
+      "surface": "Floor L3",
+      "expected": "3 roof pins",
+      "seen": {
+        "pinsL3": [
+          "Node CAM-01 Lobby",
+          "Node ISS-02 Leak stain",
+          "Node CAM-02 Corridor",
+          "Node ISS-01 Cracked tile",
+          "Node CAM-03 East",
+          "Node NTE-01 General",
+          "Node D-01 Main entry",
+          "Node D-02 Stair",
+          "Node CAM-05 West",
+          "Node CAM-04 Open office",
+          "Node ISS-03 Missing device",
+          "Node NTE-02 Mech",
+          "Node D-03 Elevator",
+          "Node ISS-04 Roof hatch",
+          "Node CAM-06 Roof",
+          "Node D-04 Roof access"
+        ]
+      }
+    },
+    {
+      "app": "Walkthu",
+      "surface": "Share menu",
+      "expected": "Share walkthrough + node list/Excel",
+      "seen": {
+        "shareOpened": true,
+        "shareMenu": "Share walkthrough Download PDF Print Save PDF to OneDrive / SharePoint Save PDF to Google Drive Download PowerPoint (.pptx) Save PowerPoint to OneDrive / SharePoint Download Excel (.xlsx) Download node list Save Excel to OneDrive / SharePoint Make a live Excel node list Choose a location for live Excel Send to Plot Send to Survey Download job file (.kvjob)"
+      }
+    },
+    {
+      "app": "Walkthu",
+      "surface": "CSV node list vs pins",
+      "expected": "16 rows; types Camera 6 Issue 4 Door 4 Note 2; notes/photos; Plan=floor names; Location filled; no measurements/actions",
+      "seen": {
+        "status": 200,
+        "header": "Node,Category,Plan,Page,Building,Wing,Floor,Location,X (%),Y (%),Notes,Photos,Videos,Audio clips,Talked about at,What was said",
+        "rowCount": 16,
+        "types": {
+          "Camera": 6,
+          "Door": 4,
+          "Issue": 4,
+          "Note": 2
+        },
+        "plans": {
+          "L1 Lobby": 8,
+          "L2 Offices": 5,
+          "L3 Roof": 3
+        },
+        "floors": {
+          "(blank)": 16
+        },
+        "notesWithText": 8,
+        "photoSum": 5,
+        "titles": [
+          "CAM-01 Lobby",
+          "CAM-02 Corridor",
+          "CAM-03 East",
+          "D-01 Main entry",
+          "D-02 Stair",
+          "ISS-01 Cracked tile",
+          "ISS-02 Leak stain",
+          "NTE-01 General",
+          "CAM-04 Open office",
+          "CAM-05 West",
+          "D-03 Elevator",
+          "ISS-03 Missing device",
+          "NTE-02 Mech",
+          "CAM-06 Roof",
+          "D-04 Roof access",
+          "ISS-04 Roof hatch"
+        ],
+        "hasLocationCol": true,
+        "hasMeasureCol": false,
+        "hasActionCol": false,
+        "locationsFilled": 0,
+        "sample": [
+          "Node=CAM-01 Lobby | Category=Camera | Plan=L1 Lobby | Page=1 | Building= | Wing= | Floor= | Location= | X (%)=18.0 | Y (%)=22.0 | Notes=CAM-01 Lobby. Owner: P151 Owner. Status:… | Photos=0 | Videos=0 | Audio clips=0 | Talked about at= | What was said=",
+          "Node=CAM-02 Corridor | Category=Camera | Plan=L1 Lobby | Page=1 | Building= | Wing= | Floor= | Location= | X (%)=42.0 | Y (%)=28.0 | Notes= | Photos=0 | Videos=0 | Audio clips=0 | Talked about at= | What was said=",
+          "Node=CAM-03 East | Category=Camera | Plan=L1 Lobby | Page=1 | Building= | Wing= | Floor= | Location= | X (%)=86.0 | Y (%)=48.0 | Notes= | Photos=0 | Videos=0 | Audio clips=0 | Talked about at= | What was said="
+        ],
+        "hasCam": true,
+        "hasIss": true,
+        "hasMeasureWord": false,
+        "hasActionTitle": false
+      }
+    },
+    {
+      "app": "Walkthu",
+      "surface": "Excel node list",
+      "expected": "Location column present if CSV has it; same 16 pins; Floor/Plan names",
+      "seen": {
+        "status": 200,
+        "bytes": 3750,
+        "files": [
+          "[Content_Types].xml",
+          "_rels/",
+          "_rels/.rels",
+          "xl/",
+          "xl/workbook.xml",
+          "xl/_rels/",
+          "xl/_rels/workbook.xml.rels",
+          "xl/styles.xml",
+          "xl/worksheets/",
+          "xl/worksheets/sheet1.xml"
+        ],
+        "hasLocation": false,
+        "hasCam": false,
+        "hasFloor": false,
+        "hasMeasure": false,
+        "hasAction": false,
+        "sharedSample": ""
+      }
+    },
+    {
+      "app": "Walkthu",
+      "surface": "Next actions UI",
+      "expected": "create/edit/complete/reorder/assign/due/delete if product has them; else only transcript summary",
+      "seen": {
+        "noteBtns": [
+          "",
+          "",
+          ""
+        ],
+        "addActionVisible": false,
+        "assignCtl": 0,
+        "dueCtl": 0,
+        "completeCtl": 0,
+        "reorderCtl": 0,
+        "seededActionVisible": false,
+        "actionCopy": "Home P151ZIG307e full walk P Up to date P151ZIG307e full walk Start CAM-01 Lobby Category Default — None — ca Camera al Issue do Door no Note ••• camera alert camera alert camera note door door camera camera alert note door alert camera door 4 76% 1 / 3 Category No category Camera Issue Door Note CAM-01 Lobby. Owner: P151 Owner. Status: observed. Seeded Pass 151."
+      }
+    },
+    {
+      "app": "Walkthu",
+      "surface": "Share modal",
+      "expected": "Public link + Create link; Invite by email tab",
+      "seen": {
+        "modalCopy": "Share walkthrough Send a view link, invite people by email, or let a guest edit. Public link Invite by email Guest edit Create new link Expires in 7 days Expires in 30 days Custom date… Create link Active links (0) No active links yet. Done"
+      }
+    },
+    {
+      "app": "Walkthu",
+      "surface": "Create link (in-app)",
+      "expected": "new /shared URL copied/shown; row in share_links",
+      "seen": {
+        "created": true,
+        "prefix": "c7-7Ds",
+        "feedback": "Share walkthrough Send a view link, invite people by email, or let a guest edit. Public link Invite by email Guest edit Create new link Expires in 7 days Expires in 30 days Custom date… Create link Link copied to clipboard. Active links (1)…",
+        "dbLinks": "1"
+      }
+    },
+    {
+      "app": "Walkthu",
+      "surface": "Invite Viewer (app)",
+      "expected": "invite row as Viewer; Mailpit local only",
+      "seen": {
+        "copy": "Permission Viewer Editor Invite by email They get an email with a link to join as Viewer. They sign in or make a free account with that email to open the walk. Message (optional) 0/500 Shows in the email as a note from you. Shift+Enter sends. Sending invite… People invited (1) [redacted] Active Viewer Editor Remove access",
+        "shares": "viewer|f",
+        "mailpit": {
+          "total": 0,
+          "unread": 0
+        }
+      }
+    },
+    {
+      "app": "Walkthu",
+      "surface": "Signed-out share view",
+      "expected": "pins visible; no Add plan; no mutation tools; no invite",
+      "seen": {
+        "pinCount": 0,
+        "pins": [],
+        "addPlan": false,
+        "shareMenu": false,
+        "nodeTool": true,
+        "drawTool": true,
+        "downloadNodeList": false,
+        "createLink": false,
+        "inviteByEmail": false,
+        "readonlyAttr": null,
+        "tools": [
+          "Select tool:false",
+          "Pan tool:false",
+          "Node tool:false",
+          "Draw tools:false",
+          "Notes tool:false",
+          "Share or export:false"
+        ],
+        "urlStatus": "http://127.0.0.1:3000/shared/[redacted]",
+        "notFound": true
+      }
+    },
+    {
+      "app": "Walkthu",
+      "surface": "Vera Viewer invite",
+      "expected": "opens walk read-only; no Add plan / Create link / mutation tools",
+      "seen": {
+        "pinCount": 0,
+        "pins": [],
+        "addPlan": false,
+        "shareMenu": false,
+        "nodeTool": true,
+        "drawTool": true,
+        "downloadNodeList": false,
+        "createLink": false,
+        "inviteByEmail": false,
+        "readonlyAttr": "true",
+        "mode": "readonly",
+        "signed": {
+          "ok": true
+        },
+        "home": "Home Walkthru Documents 1 Projects Templates 0 Archive PV P151 Vera Viewer Synced · Pro Documents 1 document Search documents Select New / Import File Project Last edited ↓ Size P151ZIG307e full walk 3:02 AM Dec 14, 2026 Preview P151ZIG307e full walk Last edited Dec 14, 2026 Created Dec 14, 2026 Open Double-click a row to open it",
+        "tools": [
+          "Select tool:true",
+          "Pan tool:true",
+          "Node tool:false",
+          "Draw tools:false",
+          "Notes tool:false",
+          "Share or export:false"
+        ]
+      }
+    },
+    {
+      "app": "Walkthu",
+      "surface": "CSV after post-share edit",
+      "expected": "node list shows new title",
+      "seen": {
+        "editedVia": "sql",
+        "titleNow": "CAM-01 Lobby AFTER SHARE",
+        "csvHasNew": true,
+        "csvHasOld": true,
+        "rowCount": 16
+      }
+    },
+    {
+      "app": "Walkthu",
+      "surface": "Share view after edit",
+      "expected": "reload shows new pin title",
+      "seen": {
+        "shareHasNew": false,
+        "afterPins": [],
+        "afterCopy": "This page isn't here The link may be old or mistyped. Go home"
+      }
+    },
+    {
+      "app": "Walkthu",
+      "surface": "Revoke link",
+      "expected": "active 0, revoked >= 1",
+      "seen": {
+        "revokeVisible": true,
+        "revokedDb": "1",
+        "activeDb": "0",
+        "afterRevokeModal": "Share walkthrough Send a view link, invite people by email, or let a guest edit. Public link Invite by email Guest edit Create new link Expires in 7 days Expires in 30 days Custom date… Create link Active links (0) No active links yet. Show revoked / expired (1) Done"
+      }
+    },
+    {
+      "app": "Walkthu",
+      "surface": "Revoked signed-out visit",
+      "expected": "404 immediately",
+      "seen": {
+        "status": 200,
+        "notFound": true,
+        "pins": 0,
+        "copy": "This page isn't here The link may be old or mistyped. Go home"
+      }
+    }
+  ],
+  "notes": [
+    "[2026-12-14T08:02:55.204Z] seed start",
+    "[2026-12-14T08:03:01.971Z] seed exit 0 SET DELETE 0 DELETE 0 DELETE 0 DELETE 0 DELETE 0 DELETE 0 DELETE 0 DELETE 0 DELETE 0 DELETE 0 DELETE 0 DELETE 0 DELETE 0 DELETE 0 DELETE 0 DELETE 0 DELETE 0 DELETE 0 DELETE 0 DELETE 0 DELETE 0 DELETE 0 DELETE 0 DELETE 0 DELETE 0 DELETE 0 DELETE 0 DELETE 0 UPDATE 0 DELETE 0 DELETE 0 DELETE 0 DELETE 0 DELETE 0 DELETE 0 UPDATE 0 DELETE 0 DELETE 0 DELETE 0 DELETE 0 DELETE 0 DELETE 0 DELETE 0 DELETE 0 DELETE 0 DELETE 0 DELETE 0 DELETE 0 DELETE 0 DELETE 0 DELETE 0 DELETE 0 DELETE 0 DELETE 0 DELETE 0 DELETE 0 DELETE 0 SET status | protected_left | eddie_role | p19_rows | sample_name | leftover | leftover_lib --------------+----------------+------------+----------+--------------------+----------+-------------- p151-wipe-ok | 2 | editor | 0 | E2E Sample Project | 0 | 0 (1 row) { \"token\": \"P151ZIG30…",
+    "[2026-12-14T08:03:04.915Z] ROW Plot Home {\"plotHome\":\"Plot Shop drawings for a job. One .plt in the job folder. New Project Open… RECENT P12Pass12Job · P12Pass12Plot.plt\",\"openedP12\":false}",
+    "[2026-12-14T08:03:08.627Z] sign walk {\"ok\":true}",
+    "[2026-12-14T08:03:08.880Z] ROW Walkthu Home cards {\"homeCopy\":\"Home Walkthru Documents 2 Projects Templates 0 Archive PO P151 Owner Synced · Pro Documents 2 documents Search documents Select New / Import File Project Last edited ↓ Size P151ZIG307e empty plan 3:02 AM Dec 14, 2026 P151ZIG307e full walk P151ZIG307e job 3:02 AM Dec 14, 2026 Preview P151ZIG307e empty plan Last edited Dec 14, 2026 Created Dec 14, 2026 Open Double-cl…",
+    "[2026-12-14T08:03:13.716Z] ROW Walkthu Seeded L1 pins {\"pinCountL1\":11,\"l1pins\":[\"Node CAM-01 Lobby\",\"Node ISS-02 Leak stain\",\"Node CAM-02 Corridor\",\"Node ISS-01 Cracked tile\",\"Node CAM-03 East\",\"Node NTE-01 General\",\"Node D-01 Main entry\",\"Node D-02 Stair\",\"Node CAM-05 West\",\"Node CAM-04 Open office\",\"Node ISS-03 Missing device\",\"Node NTE-02 Mech\",\"Node D-03 Elevator\",\"Node ISS-04 Roof hatch\",\"Node CAM-06 Roof\",\"Node D-04 Roof ac…",
+    "[2026-12-14T08:03:15.332Z] ROW Walkthu Pin detail {\"popup\":\"Home P151ZIG307e full walk P Up to date P151ZIG307e full walk Start CAM-01 Lobby Category Default — None — ca Camera al Issue do Door no Note ••• camera alert camera alert camera note door door camera camera alert note door alert camera door 4 76% 1 / 3 Category No category Camera Issue Door Note Loading notes editor Category No category Camera Issue Door Note\"}",
+    "[2026-12-14T08:03:17.877Z] ROW Walkthu Floor L2 {\"pinsL2\":[\"Node CAM-01 Lobby\",\"Node ISS-02 Leak stain\",\"Node CAM-02 Corridor\",\"Node ISS-01 Cracked tile\",\"Node CAM-03 East\",\"Node NTE-01 General\",\"Node D-01 Main entry\",\"Node D-02 Stair\",\"Node CAM-05 West\",\"Node CAM-04 Open office\",\"Node ISS-03 Missing device\",\"Node NTE-02 Mech\",\"Node D-03 Elevator\",\"Node ISS-04 Roof hatch\",\"Node CAM-06 Roof\",\"Node D-04 Roof access\"]}",
+    "[2026-12-14T08:03:20.408Z] ROW Walkthu Floor L3 {\"pinsL3\":[\"Node CAM-01 Lobby\",\"Node ISS-02 Leak stain\",\"Node CAM-02 Corridor\",\"Node ISS-01 Cracked tile\",\"Node CAM-03 East\",\"Node NTE-01 General\",\"Node D-01 Main entry\",\"Node D-02 Stair\",\"Node CAM-05 West\",\"Node CAM-04 Open office\",\"Node ISS-03 Missing device\",\"Node NTE-02 Mech\",\"Node D-03 Elevator\",\"Node ISS-04 Roof hatch\",\"Node CAM-06 Roof\",\"Node D-04 Roof access\"]}",
+    "[2026-12-14T08:03:22.939Z] ROW Walkthu Share menu {\"shareOpened\":true,\"shareMenu\":\"Share walkthrough Download PDF Print Save PDF to OneDrive / SharePoint Save PDF to Google Drive Download PowerPoint (.pptx) Save PowerPoint to OneDrive / SharePoint Download Excel (.xlsx) Download node list Save Excel to OneDrive / SharePoint Make a live Excel node list Choose a location for live Excel Send to Plot Send to Survey Download job fi…",
+    "[2026-12-14T08:03:23.480Z] ROW Walkthu CSV node list vs pins {\"status\":200,\"header\":\"Node,Category,Plan,Page,Building,Wing,Floor,Location,X (%),Y (%),Notes,Photos,Videos,Audio clips,Talked about at,What was said\",\"rowCount\":16,\"types\":{\"Camera\":6,\"Door\":4,\"Issue\":4,\"Note\":2},\"plans\":{\"L1 Lobby\":8,\"L2 Offices\":5,\"L3 Roof\":3},\"floors\":{\"(blank)\":16},\"notesWithText\":8,\"photoSum\":5,\"titles\":[\"CAM-01 Lobby\",\"CAM-02 Corridor\",\"CAM-03 East\",\"D-…",
+    "[2026-12-14T08:03:24.220Z] ROW Walkthu Excel node list {\"status\":200,\"bytes\":3750,\"files\":[\"[Content_Types].xml\",\"_rels/\",\"_rels/.rels\",\"xl/\",\"xl/workbook.xml\",\"xl/_rels/\",\"xl/_rels/workbook.xml.rels\",\"xl/styles.xml\",\"xl/worksheets/\",\"xl/worksheets/sheet1.xml\"],\"hasLocation\":false,\"hasCam\":false,\"hasFloor\":false,\"hasMeasure\":false,\"hasAction\":false,\"sharedSample\":\"\"}",
+    "[2026-12-14T08:03:26.067Z] ROW Walkthu Next actions UI {\"noteBtns\":[\"\",\"\",\"\"],\"addActionVisible\":false,\"assignCtl\":0,\"dueCtl\":0,\"completeCtl\":0,\"reorderCtl\":0,\"seededActionVisible\":false,\"actionCopy\":\"Home P151ZIG307e full walk P Up to date P151ZIG307e full walk Start CAM-01 Lobby Category Default — None — ca Camera al Issue do Door no Note ••• camera alert camera alert camera note door door camera camera alert note door alert came…",
+    "[2026-12-14T08:03:28.781Z] ROW Walkthu Share modal {\"modalCopy\":\"Share walkthrough Send a view link, invite people by email, or let a guest edit. Public link Invite by email Guest edit Create new link Expires in 7 days Expires in 30 days Custom date… Create link Active links (0) No active links yet. Done\"}",
+    "[2026-12-14T08:03:31.067Z] ROW Walkthu Create link (in-app) {\"created\":true,\"prefix\":\"c7-7Ds\",\"feedback\":\"Share walkthrough Send a view link, invite people by email, or let a guest edit. Public link Invite by email Guest edit Create new link Expires in 7 days Expires in 30 days Custom date… Create link Link copied to clipboard. Active links (1)…\",\"dbLinks\":\"1\"}",
+    "[2026-12-14T08:03:34.469Z] ROW Walkthu Invite Viewer (app) {\"copy\":\"Permission Viewer Editor Invite by email They get an email with a link to join as Viewer. They sign in or make a free account with that email to open the walk. Message (optional) 0/500 Shows in the email as a note from you. Shift+Enter sends. Sending invite… People invited (1) [redacted] Active Viewer Editor Remove access\",\"shares\":\"viewer|f\",\"mailpit\":{\"total\":0,\"unre…",
+    "[2026-12-14T08:03:58.310Z] ROW Walkthu Signed-out share view {\"pinCount\":0,\"pins\":[],\"addPlan\":false,\"shareMenu\":false,\"nodeTool\":true,\"drawTool\":true,\"downloadNodeList\":false,\"createLink\":false,\"inviteByEmail\":false,\"readonlyAttr\":null,\"tools\":[\"Select tool:false\",\"Pan tool:false\",\"Node tool:false\",\"Draw tools:false\",\"Notes tool:false\",\"Share or export:false\"],\"urlStatus\":\"http://127.0.0.1:3000/shared/[redacted]\",\"notFound\":true}",
+    "[2026-12-14T08:04:02.292Z] sign viewer {\"ok\":true}",
+    "[2026-12-14T08:04:05.970Z] ROW Walkthu Vera Viewer invite {\"pinCount\":0,\"pins\":[],\"addPlan\":false,\"shareMenu\":false,\"nodeTool\":true,\"drawTool\":true,\"downloadNodeList\":false,\"createLink\":false,\"inviteByEmail\":false,\"readonlyAttr\":\"true\",\"mode\":\"readonly\",\"signed\":{\"ok\":true},\"home\":\"Home Walkthru Documents 1 Projects Templates 0 Archive PV P151 Vera Viewer Synced · Pro Documents 1 document Search documents Select New / Import File Proj…",
+    "[2026-12-14T08:04:15.802Z] ROW Walkthu CSV after post-share edit {\"editedVia\":\"sql\",\"titleNow\":\"CAM-01 Lobby AFTER SHARE\",\"csvHasNew\":true,\"csvHasOld\":true,\"rowCount\":16}",
+    "[2026-12-14T08:04:19.673Z] ROW Walkthu Share view after edit {\"shareHasNew\":false,\"afterPins\":[],\"afterCopy\":\"This page isn't here The link may be old or mistyped. Go home\"}",
+    "[2026-12-14T08:04:29.163Z] ROW Walkthu Revoke link {\"revokeVisible\":true,\"revokedDb\":\"1\",\"activeDb\":\"0\",\"afterRevokeModal\":\"Share walkthrough Send a view link, invite people by email, or let a guest edit. Public link Invite by email Guest edit Create new link Expires in 7 days Expires in 30 days Custom date… Create link Active links (0) No active links yet. Show revoked / expired (1) Done\"}",
+    "[2026-12-14T08:04:32.340Z] ROW Walkthu Revoked signed-out visit {\"status\":200,\"notFound\":true,\"pins\":0,\"copy\":\"This page isn't here The link may be old or mistyped. Go home\"}",
+    "[2026-12-14T08:04:33.864Z] wipe start"
+  ],
+  "shas": {
+    "survey": "ea0896ff0",
+    "plot": "2671aee1f",
+    "walkthu": "e3d5943d0"
+  },
+  "walk": {
+    "home": "Home Walkthru Documents 2 Projects Templates 0 Archive PO P151 Owner Synced · Pro Documents 2 documents Search documents Select New / Import File Project Last edited ↓ Size P151ZIG307e empty plan 3:02 AM Dec 14, 2026 P151ZIG307e full walk P151ZIG307e job 3:02 AM Dec 14, 2026 Preview P151ZIG307e empty plan Last edited Dec 14, 2026 Created Dec 14, 2026 Open Double-click a row to open it",
+    "l1": {
+      "pinCountL1": 11,
+      "l1pins": [
+        "Node CAM-01 Lobby",
+        "Node ISS-02 Leak stain",
+        "Node CAM-02 Corridor",
+        "Node ISS-01 Cracked tile",
+        "Node CAM-03 East",
+        "Node NTE-01 General",
+        "Node D-01 Main entry",
+        "Node D-02 Stair",
+        "Node CAM-05 West",
+        "Node CAM-04 Open office",
+        "Node ISS-03 Missing device",
+        "Node NTE-02 Mech",
+        "Node D-03 Elevator",
+        "Node ISS-04 Roof hatch",
+        "Node CAM-06 Roof",
+        "Node D-04 Roof access"
+      ],
+      "seededCopy": "Home P151ZIG307e full walk P Up to date P151ZIG307e full walk Start camera alert camera alert camera note door door camera camera alert note door alert camera door 4 76% 1 / 3"
+    },
+    "popup": "Home P151ZIG307e full walk P Up to date P151ZIG307e full walk Start CAM-01 Lobby Category Default — None — ca Camera al Issue do Door no Note ••• camera alert camera alert camera note door door camera camera alert note door alert camera door 4 76% 1 / 3 Category No category Camera Issue Door Note Loading notes editor Category No category Camera Issue Door Note",
+    "l2pins": [
+      "Node CAM-01 Lobby",
+      "Node ISS-02 Leak stain",
+      "Node CAM-02 Corridor",
+      "Node ISS-01 Cracked tile",
+      "Node CAM-03 East",
+      "Node NTE-01 General",
+      "Node D-01 Main entry",
+      "Node D-02 Stair",
+      "Node CAM-05 West",
+      "Node CAM-04 Open office",
+      "Node ISS-03 Missing device",
+      "Node NTE-02 Mech",
+      "Node D-03 Elevator",
+      "Node ISS-04 Roof hatch",
+      "Node CAM-06 Roof",
+      "Node D-04 Roof access"
+    ],
+    "l3pins": [
+      "Node CAM-01 Lobby",
+      "Node ISS-02 Leak stain",
+      "Node CAM-02 Corridor",
+      "Node ISS-01 Cracked tile",
+      "Node CAM-03 East",
+      "Node NTE-01 General",
+      "Node D-01 Main entry",
+      "Node D-02 Stair",
+      "Node CAM-05 West",
+      "Node CAM-04 Open office",
+      "Node ISS-03 Missing device",
+      "Node NTE-02 Mech",
+      "Node D-03 Elevator",
+      "Node ISS-04 Roof hatch",
+      "Node CAM-06 Roof",
+      "Node D-04 Roof access"
+    ],
+    "shareMenu": "Share walkthrough Download PDF Print Save PDF to OneDrive / SharePoint Save PDF to Google Drive Download PowerPoint (.pptx) Save PowerPoint to OneDrive / SharePoint Download Excel (.xlsx) Download node list Save Excel to OneDrive / SharePoint Make a live Excel node list Choose a location for live Excel Send to Plot Send to Survey Download job file (.kvjob)",
+    "csv": {
+      "status": 200,
+      "header": "Node,Category,Plan,Page,Building,Wing,Floor,Location,X (%),Y (%),Notes,Photos,Videos,Audio clips,Talked about at,What was said",
+      "rowCount": 16,
+      "types": {
+        "Camera": 6,
+        "Door": 4,
+        "Issue": 4,
+        "Note": 2
+      },
+      "plans": {
+        "L1 Lobby": 8,
+        "L2 Offices": 5,
+        "L3 Roof": 3
+      },
+      "floors": {
+        "(blank)": 16
+      },
+      "notesWithText": 8,
+      "photoSum": 5,
+      "titles": [
+        "CAM-01 Lobby",
+        "CAM-02 Corridor",
+        "CAM-03 East",
+        "D-01 Main entry",
+        "D-02 Stair",
+        "ISS-01 Cracked tile",
+        "ISS-02 Leak stain",
+        "NTE-01 General",
+        "CAM-04 Open office",
+        "CAM-05 West",
+        "D-03 Elevator",
+        "ISS-03 Missing device",
+        "NTE-02 Mech",
+        "CAM-06 Roof",
+        "D-04 Roof access",
+        "ISS-04 Roof hatch"
+      ],
+      "hasLocationCol": true,
+      "hasMeasureCol": false,
+      "hasActionCol": false,
+      "locationsFilled": 0,
+      "sample": [
+        "Node=CAM-01 Lobby | Category=Camera | Plan=L1 Lobby | Page=1 | Building= | Wing= | Floor= | Location= | X (%)=18.0 | Y (%)=22.0 | Notes=CAM-01 Lobby. Owner: P151 Owner. Status:… | Photos=0 | Videos=0 | Audio clips=0 | Talked about at= | What was said=",
+        "Node=CAM-02 Corridor | Category=Camera | Plan=L1 Lobby | Page=1 | Building= | Wing= | Floor= | Location= | X (%)=42.0 | Y (%)=28.0 | Notes= | Photos=0 | Videos=0 | Audio clips=0 | Talked about at= | What was said=",
+        "Node=CAM-03 East | Category=Camera | Plan=L1 Lobby | Page=1 | Building= | Wing= | Floor= | Location= | X (%)=86.0 | Y (%)=48.0 | Notes= | Photos=0 | Videos=0 | Audio clips=0 | Talked about at= | What was said="
+      ],
+      "hasCam": true,
+      "hasIss": true,
+      "hasMeasureWord": false,
+      "hasActionTitle": false
+    },
+    "xlsx": {
+      "status": 200,
+      "bytes": 3750,
+      "files": [
+        "[Content_Types].xml",
+        "_rels/",
+        "_rels/.rels",
+        "xl/",
+        "xl/workbook.xml",
+        "xl/_rels/",
+        "xl/_rels/workbook.xml.rels",
+        "xl/styles.xml",
+        "xl/worksheets/",
+        "xl/worksheets/sheet1.xml"
+      ],
+      "hasLocation": false,
+      "hasCam": false,
+      "hasFloor": false,
+      "hasMeasure": false,
+      "hasAction": false,
+      "sharedSample": ""
+    },
+    "actionsUi": {
+      "noteBtns": [
+        "",
+        "",
+        ""
+      ],
+      "addActionVisible": false,
+      "assignCtl": 0,
+      "dueCtl": 0,
+      "completeCtl": 0,
+      "reorderCtl": 0,
+      "seededActionVisible": false,
+      "actionCopy": "Home P151ZIG307e full walk P Up to date P151ZIG307e full walk Start CAM-01 Lobby Category Default — None — ca Camera al Issue do Door no Note ••• camera alert camera alert camera note door door camera camera alert note door alert camera door 4 76% 1 / 3 Category No category Camera Issue Door Note CAM-01 Lobby. Owner: P151 Owner. Status: observed. Seeded Pass 151."
+    },
+    "shareModalBefore": "Share walkthrough Send a view link, invite people by email, or let a guest edit. Public link Invite by email Guest edit Create new link Expires in 7 days Expires in 30 days Custom date… Create link Active links (0) No active links yet. Done",
+    "createLink": {
+      "created": true,
+      "prefix": "c7-7Ds",
+      "feedback": "Share walkthrough Send a view link, invite people by email, or let a guest edit. Public link Invite by email Guest edit Create new link Expires in 7 days Expires in 30 days Custom date… Create link Link copied to clipboard. Active links (1)…",
+      "dbLinks": "1"
+    },
+    "invite": {
+      "copy": "Permission Viewer Editor Invite by email They get an email with a link to join as Viewer. They sign in or make a free account with that email to open the walk. Message (optional) 0/500 Shows in the email as a note from you. Shift+Enter sends. Sending invite… People invited (1) [redacted] Active Viewer Editor Remove access",
+      "shares": "viewer|f",
+      "mailpit": {
+        "total": 0,
+        "unread": 0
+      }
+    },
+    "signedOut": {
+      "pinCount": 0,
+      "pins": [],
+      "addPlan": false,
+      "shareMenu": false,
+      "nodeTool": true,
+      "drawTool": true,
+      "downloadNodeList": false,
+      "createLink": false,
+      "inviteByEmail": false,
+      "readonlyAttr": null,
+      "tools": [
+        "Select tool:false",
+        "Pan tool:false",
+        "Node tool:false",
+        "Draw tools:false",
+        "Notes tool:false",
+        "Share or export:false"
+      ],
+      "urlStatus": "http://127.0.0.1:3000/shared/[redacted]",
+      "notFound": true
+    },
+    "vera": {
+      "pinCount": 0,
+      "pins": [],
+      "addPlan": false,
+      "shareMenu": false,
+      "nodeTool": true,
+      "drawTool": true,
+      "downloadNodeList": false,
+      "createLink": false,
+      "inviteByEmail": false,
+      "readonlyAttr": "true",
+      "mode": "readonly",
+      "signed": {
+        "ok": true
+      },
+      "home": "Home Walkthru Documents 1 Projects Templates 0 Archive PV P151 Vera Viewer Synced · Pro Documents 1 document Search documents Select New / Import File Project Last edited ↓ Size P151ZIG307e full walk 3:02 AM Dec 14, 2026 Preview P151ZIG307e full walk Last edited Dec 14, 2026 Created Dec 14, 2026 Open Double-click a row to open it",
+      "tools": [
+        "Select tool:true",
+        "Pan tool:true",
+        "Node tool:false",
+        "Draw tools:false",
+        "Notes tool:false",
+        "Share or export:false"
+      ]
+    },
+    "postShareEdit": {
+      "editedVia": "sql",
+      "titleNow": "CAM-01 Lobby AFTER SHARE",
+      "csvHasNew": true,
+      "csvHasOld": true,
+      "rowCount": 16
+    },
+    "shareAfterEdit": {
+      "shareHasNew": false,
+      "afterPins": [],
+      "afterCopy": "This page isn't here The link may be old or mistyped. Go home"
+    },
+    "revoke": {
+      "revokeVisible": true,
+      "revokedDb": "1",
+      "activeDb": "0",
+      "afterRevokeModal": "Share walkthrough Send a view link, invite people by email, or let a guest edit. Public link Invite by email Guest edit Create new link Expires in 7 days Expires in 30 days Custom date… Create link Active links (0) No active links yet. Show revoked / expired (1) Done"
+    },
+    "revokedVisit": {
+      "status": 200,
+      "notFound": true,
+      "pins": 0,
+      "copy": "This page isn't here The link may be old or mistyped. Go home"
+    }
+  },
+  "plot": {
+    "home": "Plot Shop drawings for a job. One .plt in the job folder. New Project Open… RECENT P12Pass12Job · P12Pass12Plot.plt"
+  },
+  "mailpit": {
+    "before": {
+      "total": 0,
+      "unread": 0
+    },
+    "after": {
+      "total": 0,
+      "unread": 0
+    }
+  },
+  "http": [
+    {
+      "status": 503,
+      "url": "http://127.0.0.1:54421/functions/v1/sheet-sync"
+    },
+    {
+      "status": 503,
+      "url": "http://127.0.0.1:54421/functions/v1/sheet-sync"
+    }
+  ],
+  "pageErrors": [],
+  "seedCounts": {
+    "nodes": "16",
+    "notes": "9",
+    "photos": "5",
+    "floors": "3",
+    "assets": "6",
+    "actions": "3",
+    "annos": "2"
+  },
+  "vault": {
+    "eddie": "editor",
+    "sample": "E2E Sample Project",
+    "p19": "0",
+    "pin19": "P19 Camera pin",
+    "p12": true
+  },
+  "leftover": 0
+}
