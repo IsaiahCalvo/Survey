@@ -1,0 +1,20 @@
+{
+  "s-signin-empty": "Survey Welcome back: empty sign-in, Email and Password both required.",
+  "s-signin-bad": "Survey Welcome back: server banner That email and password don't match after a short password. Banner is above the fields, not next to Password.",
+  "s-signup-empty": "Survey Create account: First name and Last name required; native Please fill out this field on the I agree checkbox.",
+  "s-reset-empty": "Survey Reset password: empty Email, native Please fill out this field on submit.",
+  "w-signin-empty": "Walkthru Welcome back: empty Email and Password; Sign in enabled until HTML5 required check.",
+  "w-signup-empty": "Walkthru Create account: Name optional, Email filled, short password shows customValidity / checklist.",
+  "w-forgot-empty": "Walkthru Reset password: empty Email, Send reset link still enabled; HTML5 required runs on submit.",
+  "s-create-empty": "Survey Create project: whitespace-only name keeps Create project disabled; no inline error.",
+  "s-create-dupe": "Survey Create project duplicate of seed name: error next to field or dialog message.",
+  "p-create-empty": "Plot Create Project: Job folder and Project name empty; Create stays enabled until submit (errors appear then).",
+  "p-create-81": "Plot Create Project: 81-character project name shows field-error (80 max); input has no maxlength.",
+  "s-issue-title": "Survey New issue: Enter submitted title as ISS-3; dialog closed. Title UI maxLength 200 matches DB check.",
+  "s-issue-due": "Survey issue due date: 12/31/2099 accepted; native date input has no min or max.",
+  "s-invite-bad": "Survey Invite User: not-an-email in Invite by email; Send Editor invite still enabled; no field error in this frame (role menu open).",
+  "w-projects": "Walkthru Projects after sign-in (inventory for New project control).",
+  "w-create-empty": "Walkthru New project: whitespace-only Project name keeps Create project disabled; maxlength 200.",
+  "w-create-dupe": "Walkthru Create project: Enter on the existing name left two projects both called P118ZIG307e job (header 2 projects). Survey blocks that.",
+  "w-invite-bad": "Walkthru Share/Members: Copy project link and Manage members in Survey; no invite-email field on this panel."
+}

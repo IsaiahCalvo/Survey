@@ -1,0 +1,547 @@
+{
+  "seed": {
+    "out": "-------------- |  p118-seed-ok | (1 row)"
+  },
+  "jwt": {
+    "before": "3600",
+    "expires_in": "3600",
+    "env": "3600",
+    "after": "3600",
+    "expires_in2": "3600"
+  },
+  "attest": {
+    "eddie": "editor",
+    "sample": "E2E Sample Project",
+    "p19": "0",
+    "plotJobs": [
+      "P12Pass12Job"
+    ],
+    "protectedUntouched": true,
+    "after": {
+      "leftoverUsers": "0",
+      "leftoverProjects": "0",
+      "eddie": "editor",
+      "sample": "E2E Sample Project",
+      "p19": "0",
+      "plotJobs": [
+        "P12Pass12Job"
+      ],
+      "jwt": "3600"
+    }
+  },
+  "mailpit": {
+    "count": 0,
+    "subjects": []
+  },
+  "db": {
+    "hubName": "P118ZIG307e job",
+    "extraProjects": "",
+    "issueTitle": "P118 seed issue|",
+    "invites": "0",
+    "eddie": "editor",
+    "sample": "E2E Sample Project",
+    "p19": "0"
+  },
+  "forms": [
+    {
+      "app": "Survey",
+      "form": "Sign in",
+      "field": "Email",
+      "probe": "empty-submit",
+      "required": true,
+      "maxLength": -1,
+      "minLength": -1,
+      "msg": "Please fill out this field.",
+      "when": "submit",
+      "nextToField": true,
+      "enter": "untested",
+      "btnDisabled": false,
+      "notes": "HTML5 required; no custom chip until native tooltip."
+    },
+    {
+      "app": "Survey",
+      "form": "Sign in",
+      "field": "Email",
+      "probe": "whitespace",
+      "required": true,
+      "msg": "Please fill out this field.",
+      "when": "submit",
+      "btnDisabled": false,
+      "notes": ""
+    },
+    {
+      "app": "Survey",
+      "form": "Sign in",
+      "field": "Email",
+      "probe": "bad-format",
+      "msg": "Please include an '@' in the email address. 'not-an-email' is missing an '@'.",
+      "when": "submit",
+      "nextToField": true,
+      "notes": ""
+    },
+    {
+      "app": "Survey",
+      "form": "Sign in",
+      "field": "Password",
+      "probe": "short-existing",
+      "required": true,
+      "minLength": -1,
+      "msg": "That email and password don't match. Try again, or use Forgot password.",
+      "when": "submit",
+      "btnDisabled": false,
+      "notes": "Sign-in does not run signup password classes; server/auth error if any."
+    },
+    {
+      "app": "Survey",
+      "form": "Sign up",
+      "field": "First name",
+      "probe": "meta",
+      "required": true,
+      "maxLength": -1,
+      "notes": "Survey requires first + last; Walk Name is optional.",
+      "msg": ""
+    },
+    {
+      "app": "Survey",
+      "form": "Sign up",
+      "field": "Last name",
+      "probe": "meta",
+      "required": true,
+      "maxLength": -1,
+      "msg": "",
+      "notes": ""
+    },
+    {
+      "app": "Survey",
+      "form": "Sign up",
+      "field": "First name",
+      "probe": "empty-submit",
+      "msg": "Please fill out this field.",
+      "when": "submit",
+      "btnDisabled": false,
+      "notes": ""
+    },
+    {
+      "app": "Survey",
+      "form": "Sign up",
+      "field": "Password",
+      "probe": "short+ws-names",
+      "minLength": -1,
+      "msg": "○ 12+ characters ○ A capital letter A small letter ○ A number ○ A symbol (! @ # …) No spaces Not your name or email",
+      "when": "submit",
+      "notes": ""
+    },
+    {
+      "app": "Survey",
+      "form": "Reset password",
+      "field": "Email",
+      "probe": "empty-submit",
+      "required": true,
+      "msg": "○ 12+ characters ○ A capital letter A small letter ○ A number ○ A symbol (! @ # …) No spaces Not your name or email",
+      "when": "submit",
+      "notes": ""
+    },
+    {
+      "app": "Walkthru",
+      "form": "Sign in",
+      "field": "Email",
+      "probe": "empty-submit",
+      "required": true,
+      "msg": "Please fill out this field.",
+      "when": "submit",
+      "nextToField": true,
+      "btnDisabled": false,
+      "notes": ""
+    },
+    {
+      "app": "Walkthru",
+      "form": "Sign in",
+      "field": "Email",
+      "probe": "bad-format",
+      "msg": "Please include an '@' in the email address. 'not-an-email' is missing an '@'.",
+      "when": "submit",
+      "notes": ""
+    },
+    {
+      "app": "Walkthru",
+      "form": "Sign up",
+      "field": "Name",
+      "probe": "meta",
+      "notes": "Walk Name is optional; Survey first+last required. No OAuth clicked.",
+      "msg": ""
+    },
+    {
+      "app": "Walkthru",
+      "form": "Sign up",
+      "field": "Email",
+      "probe": "empty-submit",
+      "required": true,
+      "msg": "Please fill out this field.",
+      "when": "submit",
+      "btnDisabled": null,
+      "notes": ""
+    },
+    {
+      "app": "Walkthru",
+      "form": "Sign up",
+      "field": "Password",
+      "probe": "short",
+      "minLength": -1,
+      "msg": "",
+      "when": "submit",
+      "notes": ""
+    },
+    {
+      "app": "Walkthru",
+      "form": "Forgot password",
+      "field": "Email",
+      "probe": "empty-submit",
+      "required": true,
+      "msg": "Please fill out this field.",
+      "when": "submit",
+      "notes": ""
+    },
+    {
+      "app": "Walkthru",
+      "form": "Sign in",
+      "field": "OAuth",
+      "probe": "skipped",
+      "notes": "OAuth buttons present=0; not clicked (no real OAuth).",
+      "msg": ""
+    },
+    {
+      "app": "Survey",
+      "form": "Create project",
+      "field": "Project name",
+      "probe": "meta",
+      "required": false,
+      "maxLength": 255,
+      "db": "projects.name varchar(255)",
+      "notes": "Create disabled until trim; no HTML required. Enter submits only when canSubmit.",
+      "btnDisabled": true,
+      "msg": ""
+    },
+    {
+      "app": "Survey",
+      "form": "Create project",
+      "field": "Project name",
+      "probe": "empty",
+      "msg": "(none — button disabled)",
+      "when": "live",
+      "btnDisabled": true,
+      "enter": "blocked",
+      "notes": ""
+    },
+    {
+      "app": "Survey",
+      "form": "Create project",
+      "field": "Project name",
+      "probe": "whitespace",
+      "msg": "(none — trim disables Create)",
+      "when": "live",
+      "btnDisabled": true,
+      "notes": ""
+    },
+    {
+      "app": "Survey",
+      "form": "Create project",
+      "field": "Project name",
+      "probe": "max+1 typed",
+      "maxLength": 255,
+      "valueLen": 255,
+      "notes": "UI maxlength 255 matches varchar(255); extra key is dropped.",
+      "btnDisabled": false,
+      "msg": ""
+    },
+    {
+      "app": "Survey",
+      "form": "Create project",
+      "field": "Project name",
+      "probe": "duplicate",
+      "msg": "A project with this name already exists. Please choose a different name.",
+      "when": "submit/Enter",
+      "enter": true,
+      "btnDisabled": false,
+      "notes": "Seed already has P118ZIG307e job; expect PROJECT_NAME_TAKEN or server error."
+    },
+    {
+      "app": "Survey",
+      "form": "Create project",
+      "field": "Project name",
+      "probe": "duplicate-click",
+      "msg": "A project with this name already exists. Please choose a different name.",
+      "when": "submit",
+      "btnDisabled": false,
+      "notes": ""
+    },
+    {
+      "app": "Survey",
+      "form": "New issue",
+      "field": "Title",
+      "probe": "meta",
+      "db": "project_items.title CHECK char_length<=200",
+      "btnDisabled": null,
+      "msg": "",
+      "notes": ""
+    },
+    {
+      "app": "Plot",
+      "form": "production Sign in",
+      "field": "—",
+      "probe": "skipped",
+      "notes": "Sign in is production ref; never opened. Local Plot has no auth form.",
+      "msg": ""
+    },
+    {
+      "app": "Plot",
+      "form": "Create Project",
+      "field": "Job folder",
+      "probe": "empty-submit",
+      "required": false,
+      "maxLength": -1,
+      "msg": "Job folder is required",
+      "when": "submit",
+      "nextToField": true,
+      "db": "local folder; plot.jobs.name CHECK 1-200",
+      "btnDisabled": false,
+      "notes": ""
+    },
+    {
+      "app": "Plot",
+      "form": "Create Project",
+      "field": "Project name",
+      "probe": "whitespace",
+      "msg": "Job folder is required",
+      "when": "submit",
+      "notes": "validatePlotName trims; empty after trim is required."
+    },
+    {
+      "app": "Plot",
+      "form": "Create Project",
+      "field": "Project name",
+      "probe": "81-chars",
+      "maxLength": -1,
+      "valueLen": 81,
+      "msg": "Project name is too long (max 80 characters)",
+      "when": "submit",
+      "notes": "No input maxlength; PLOT_NAME_MAX=80 at submit. plot.jobs.name allows 200."
+    },
+    {
+      "app": "Plot",
+      "form": "Create Project",
+      "field": "Project name",
+      "probe": "illegal-chars",
+      "msg": "Project name cannot use these characters: <>:\"/\\|?*",
+      "when": "submit",
+      "notes": "Windows-illegal <>:\"/\\|?* rejected locally; Survey/Walk allow those in project names."
+    },
+    {
+      "app": "Plot",
+      "form": "Create Project",
+      "field": "Project name",
+      "probe": "valid-enter",
+      "enter": true,
+      "msg": "",
+      "notes": "Enter submits Create; folder P118ZIG307e only (never P12Pass12Job)."
+    },
+    {
+      "app": "Plot",
+      "form": "Camera Schedule",
+      "field": "VLAN / switchPort",
+      "probe": "no-row",
+      "notes": "No device row in throwaway job. Code stores vlan/switchPort as unconstrained strings.",
+      "msg": ""
+    },
+    {
+      "app": "Survey",
+      "form": "Reset password",
+      "field": "Email",
+      "probe": "empty-submit-retake",
+      "required": true,
+      "msg": "Please fill out this field.",
+      "when": "submit",
+      "notes": ""
+    },
+    {
+      "app": "Walkthru",
+      "form": "Sign up",
+      "field": "Name",
+      "probe": "meta-retake",
+      "required": false,
+      "maxLength": -1,
+      "notes": "Walk Name optional (required=false). Survey first+last required.",
+      "msg": ""
+    },
+    {
+      "app": "Walkthru",
+      "form": "Sign up",
+      "field": "Password",
+      "probe": "short-retake",
+      "minLength": -1,
+      "msg": "Your password needs every rule below it.",
+      "when": "submit",
+      "notes": ""
+    },
+    {
+      "app": "Survey",
+      "form": "New issue",
+      "field": "Title",
+      "probe": "meta-retake",
+      "maxLength": 200,
+      "required": false,
+      "db": "project_items.title CHECK <=200",
+      "btnDisabled": true,
+      "msg": "",
+      "notes": ""
+    },
+    {
+      "app": "Survey",
+      "form": "New issue",
+      "field": "Title",
+      "probe": "whitespace",
+      "msg": "(Create issue disabled if !trim)",
+      "when": "live",
+      "btnDisabled": true,
+      "notes": ""
+    },
+    {
+      "app": "Survey",
+      "form": "New issue",
+      "field": "Title",
+      "probe": "max+1 typed",
+      "maxLength": 200,
+      "valueLen": 200,
+      "msg": "",
+      "notes": ""
+    },
+    {
+      "app": "Survey",
+      "form": "New issue",
+      "field": "Title",
+      "probe": "enter-submit",
+      "enter": true,
+      "msg": "",
+      "notes": "Dialog is a form; Enter submits when title trims."
+    },
+    {
+      "app": "Survey",
+      "form": "Issue detail",
+      "field": "Due date",
+      "probe": "past-1999",
+      "min": "",
+      "max": "",
+      "type": "date",
+      "msg": "(accepted; overdue styling, no min/max)",
+      "when": "change/blur",
+      "notes": ""
+    },
+    {
+      "app": "Survey",
+      "form": "Issue detail",
+      "field": "Due date",
+      "probe": "far-future",
+      "msg": "(accepted)",
+      "when": "blur",
+      "notes": ""
+    },
+    {
+      "app": "Survey",
+      "form": "Issue detail",
+      "field": "Description",
+      "probe": "meta",
+      "maxLength": -1,
+      "db": "text unbounded; comment UI 4000; project description UI 1000 (#2581)",
+      "msg": "",
+      "notes": ""
+    },
+    {
+      "app": "Survey",
+      "form": "Invite member",
+      "field": "Emails",
+      "probe": "meta",
+      "required": false,
+      "maxLength": -1,
+      "notes": "No maxlength on emails textarea. Invite links not posted.",
+      "msg": ""
+    },
+    {
+      "app": "Survey",
+      "form": "Invite member",
+      "field": "Emails",
+      "probe": "whitespace",
+      "msg": "",
+      "when": "submit",
+      "btnDisabled": false,
+      "notes": ""
+    },
+    {
+      "app": "Survey",
+      "form": "Invite member",
+      "field": "Emails",
+      "probe": "bad-format",
+      "msg": "",
+      "when": "submit",
+      "notes": ""
+    },
+    {
+      "app": "Walkthru",
+      "form": "Create project",
+      "field": "Project name",
+      "probe": "meta",
+      "required": true,
+      "maxLength": 200,
+      "btnDisabled": true,
+      "db": "projects.name varchar(255); UI 200 (#1072)",
+      "msg": "",
+      "notes": ""
+    },
+    {
+      "app": "Walkthru",
+      "form": "Create project",
+      "field": "Project name",
+      "probe": "whitespace",
+      "btnDisabled": true,
+      "msg": "(disabled if !trim)",
+      "notes": ""
+    },
+    {
+      "app": "Walkthru",
+      "form": "Create project",
+      "field": "Project name",
+      "probe": "max+1 typed",
+      "maxLength": 200,
+      "valueLen": 200,
+      "notes": "UI 200 vs DB 255 — #1072.",
+      "msg": ""
+    },
+    {
+      "app": "Walkthru",
+      "form": "Create project",
+      "field": "Project name",
+      "probe": "duplicate-enter",
+      "enter": true,
+      "msg": "",
+      "notes": ""
+    },
+    {
+      "app": "Walkthru",
+      "form": "Share / Members",
+      "field": "Email",
+      "probe": "no-field",
+      "notes": "Share dialog has no email input on this panel.",
+      "msg": ""
+    }
+  ],
+  "mismatches": [],
+  "findings": [],
+  "failed": [
+    {
+      "name": "plot-c",
+      "error": "TimeoutError: locator.click: Timeout 30000ms exceeded.\nCall log:\n  - waiting for getByRole('button', { name: /New Project/i }).first()\n"
+    }
+  ],
+  "wipe": "    status    | protected_left | eddie_role | p19_rows |    sample_name     | leftover_users  | --------------+----------------+------------+----------+--------------------+---------------- |  p118-wipe-ok |              2 | editor     |        0 | E2E Sample Project |              0 | (1 row)",
+  "seed2": " p118-seed-ok | (1 row)",
+  "wipe2": "    status    | protected_left | eddie_role | p19_rows |    sample_name     | leftover_users  | --------------+----------------+------------+----------+--------------------+---------------- |  p118-wipe-ok |              2 | editor     |        0 | E2E Sample Project |              0 | (1 row)",
+  "wipe3": "--------------+----------------+------------+----------+--------------------+---------------- |  p118-wipe-ok |              2 | editor     |        0 | E2E Sample Project |              0 | (1 row)"
+}
