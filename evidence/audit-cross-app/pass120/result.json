@@ -1,0 +1,1645 @@
+{
+  "jwt": {
+    "before": "3600",
+    "expires_in": "3600",
+    "env": "3600"
+  },
+  "attest": {
+    "eddie": "editor",
+    "sample": "E2E Sample Project",
+    "p19": "0",
+    "plotJobs": [
+      "P12Pass12Job"
+    ],
+    "protectedUntouched": true,
+    "after": {
+      "leftoverUsers": "0",
+      "leftoverProjects": "0",
+      "eddie": "editor",
+      "sample": "E2E Sample Project",
+      "p19": "0",
+      "plotJobs": [
+        "P12Pass12Job"
+      ],
+      "jwt": "3600"
+    }
+  },
+  "cases": [
+    {
+      "case": "incognito",
+      "app": "Survey",
+      "title": "Survey",
+      "url": "http://127.0.0.1:5173/",
+      "h1": "",
+      "body": "",
+      "bodyLen": 0,
+      "blank": true,
+      "oops": false,
+      "welcome": false,
+      "signIn": false,
+      "ownerChip": false,
+      "youChip": false,
+      "saved": false,
+      "insecure": false,
+      "banner": [],
+      "dialog": [],
+      "unsavedValue": "",
+      "lsDenied": false,
+      "idbDenied": false,
+      "authLsNames": [],
+      "cookieNames": [],
+      "idbNames": [],
+      "pageerrors": []
+    },
+    {
+      "case": "incognito",
+      "app": "Walkthru",
+      "title": "Walkthru",
+      "url": "http://127.0.0.1:3000/",
+      "h1": "Walk the site with your plans. Every note lands on the right spot.",
+      "body": "Walkthru Walk the site with your plans. Every note lands on the right spot. Set up the floor plan on a computer, walk it with your phone, and drop a node on each thing you find. Photos, voice notes and notes stay with it, and it all syncs back. Sign in Create account Just need to mark up a PDF? Try it with no account Sign in to your Kal Voe account with Google, Microsoft or your email. Privacy Policy Terms of Service",
+      "bodyLen": 515,
+      "blank": false,
+      "oops": false,
+      "welcome": false,
+      "signIn": true,
+      "ownerChip": false,
+      "youChip": false,
+      "saved": false,
+      "insecure": false,
+      "banner": [],
+      "dialog": [],
+      "unsavedValue": "",
+      "lsDenied": false,
+      "idbDenied": false,
+      "authLsNames": [],
+      "cookieNames": [],
+      "idbNames": [],
+      "pageerrors": []
+    },
+    {
+      "case": "incognito",
+      "app": "Plot",
+      "title": "Plot",
+      "url": "http://127.0.0.1:5174/",
+      "h1": "",
+      "body": "Plot Shop drawings for a job. One .plt in the job folder. New Project Open… RECENT P12Pass12Job · P12Pass12Plot.plt",
+      "bodyLen": 115,
+      "blank": false,
+      "oops": false,
+      "welcome": false,
+      "signIn": false,
+      "ownerChip": false,
+      "youChip": false,
+      "saved": false,
+      "insecure": false,
+      "banner": [],
+      "dialog": [],
+      "unsavedValue": "",
+      "lsDenied": false,
+      "idbDenied": false,
+      "authLsNames": [],
+      "cookieNames": [],
+      "idbNames": [],
+      "pageerrors": []
+    },
+    {
+      "case": "cookies-blocked-cdp",
+      "app": "Survey",
+      "title": "Survey",
+      "url": "http://127.0.0.1:5173/",
+      "h1": "",
+      "body": "",
+      "bodyLen": 0,
+      "blank": true,
+      "oops": false,
+      "welcome": false,
+      "signIn": false,
+      "ownerChip": false,
+      "youChip": false,
+      "saved": false,
+      "insecure": false,
+      "banner": [],
+      "dialog": [],
+      "unsavedValue": "",
+      "lsDenied": false,
+      "idbDenied": false,
+      "authLsNames": [],
+      "cookieNames": [],
+      "idbNames": [],
+      "pageerrors": []
+    },
+    {
+      "case": "cookies-blocked-cdp",
+      "app": "Walkthru",
+      "title": "Walkthru",
+      "url": "http://127.0.0.1:3000/",
+      "h1": "Walk the site with your plans. Every note lands on the right spot.",
+      "body": "Walkthru Walk the site with your plans. Every note lands on the right spot. Set up the floor plan on a computer, walk it with your phone, and drop a node on each thing you find. Photos, voice notes and notes stay with it, and it all syncs back. Sign in Create account Just need to mark up a PDF? Try it with no account Sign in to your Kal Voe account with Google, Microsoft or your email. Privacy Policy Terms of Service",
+      "bodyLen": 515,
+      "blank": false,
+      "oops": false,
+      "welcome": false,
+      "signIn": true,
+      "ownerChip": false,
+      "youChip": false,
+      "saved": false,
+      "insecure": false,
+      "banner": [],
+      "dialog": [],
+      "unsavedValue": "",
+      "lsDenied": false,
+      "idbDenied": false,
+      "authLsNames": [],
+      "cookieNames": [],
+      "idbNames": [],
+      "pageerrors": []
+    },
+    {
+      "case": "cookies-blocked-cdp",
+      "app": "Plot",
+      "title": "Plot",
+      "url": "http://127.0.0.1:5174/",
+      "h1": "",
+      "body": "Plot Shop drawings for a job. One .plt in the job folder. New Project Open… RECENT P12Pass12Job · P12Pass12Plot.plt",
+      "bodyLen": 115,
+      "blank": false,
+      "oops": false,
+      "welcome": false,
+      "signIn": false,
+      "ownerChip": false,
+      "youChip": false,
+      "saved": false,
+      "insecure": false,
+      "banner": [],
+      "dialog": [],
+      "unsavedValue": "",
+      "lsDenied": false,
+      "idbDenied": false,
+      "authLsNames": [],
+      "cookieNames": [],
+      "idbNames": [],
+      "pageerrors": []
+    },
+    {
+      "case": "storage-securityerror",
+      "app": "Survey",
+      "title": "Survey",
+      "url": "http://127.0.0.1:5173/",
+      "h1": "",
+      "body": "",
+      "bodyLen": 0,
+      "blank": true,
+      "oops": false,
+      "welcome": false,
+      "signIn": false,
+      "ownerChip": false,
+      "youChip": false,
+      "saved": false,
+      "insecure": false,
+      "banner": [],
+      "dialog": [],
+      "unsavedValue": "",
+      "lsDenied": "SecurityError",
+      "idbDenied": "SecurityError",
+      "authLsNames": [],
+      "cookieNames": [],
+      "idbNames": [],
+      "pageerrors": []
+    },
+    {
+      "case": "storage-securityerror",
+      "app": "Walkthru",
+      "title": "Walkthru",
+      "url": "http://127.0.0.1:3000/",
+      "h1": "Walk the site with your plans. Every note lands on the right spot.",
+      "body": "Walkthru Walk the site with your plans. Every note lands on the right spot. Set up the floor plan on a computer, walk it with your phone, and drop a node on each thing you find. Photos, voice notes and notes stay with it, and it all syncs back. Sign in Create account Just need to mark up a PDF? Try it with no account Sign in to your Kal Voe account with Google, Microsoft or your email. Privacy Policy Terms of Service",
+      "bodyLen": 515,
+      "blank": false,
+      "oops": false,
+      "welcome": false,
+      "signIn": true,
+      "ownerChip": false,
+      "youChip": false,
+      "saved": false,
+      "insecure": false,
+      "banner": [],
+      "dialog": [],
+      "unsavedValue": "",
+      "lsDenied": "SecurityError",
+      "idbDenied": "SecurityError",
+      "authLsNames": [],
+      "cookieNames": [],
+      "idbNames": [],
+      "pageerrors": []
+    },
+    {
+      "case": "storage-securityerror",
+      "app": "Plot",
+      "title": "Plot",
+      "url": "http://127.0.0.1:5174/",
+      "h1": "",
+      "body": "Plot Shop drawings for a job. One .plt in the job folder. New Project Open… RECENT P12Pass12Job · P12Pass12Plot.plt",
+      "bodyLen": 115,
+      "blank": false,
+      "oops": false,
+      "welcome": false,
+      "signIn": false,
+      "ownerChip": false,
+      "youChip": false,
+      "saved": false,
+      "insecure": false,
+      "banner": [],
+      "dialog": [],
+      "unsavedValue": "",
+      "lsDenied": "SecurityError",
+      "idbDenied": "SecurityError",
+      "authLsNames": [],
+      "cookieNames": [],
+      "idbNames": [],
+      "pageerrors": []
+    },
+    {
+      "case": "idb-securityerror",
+      "app": "Survey",
+      "title": "Survey",
+      "url": "http://127.0.0.1:5173/",
+      "h1": "",
+      "body": "",
+      "bodyLen": 0,
+      "blank": true,
+      "oops": false,
+      "welcome": false,
+      "signIn": false,
+      "ownerChip": false,
+      "youChip": false,
+      "saved": false,
+      "insecure": false,
+      "banner": [],
+      "dialog": [],
+      "unsavedValue": "",
+      "lsDenied": false,
+      "idbDenied": "SecurityError",
+      "authLsNames": [],
+      "cookieNames": [],
+      "idbNames": [],
+      "pageerrors": []
+    },
+    {
+      "case": "idb-securityerror",
+      "app": "Walkthru",
+      "title": "Walkthru",
+      "url": "http://127.0.0.1:3000/",
+      "h1": "Walk the site with your plans. Every note lands on the right spot.",
+      "body": "Walkthru Walk the site with your plans. Every note lands on the right spot. Set up the floor plan on a computer, walk it with your phone, and drop a node on each thing you find. Photos, voice notes and notes stay with it, and it all syncs back. Sign in Create account Just need to mark up a PDF? Try it with no account Sign in to your Kal Voe account with Google, Microsoft or your email. Privacy Policy Terms of Service",
+      "bodyLen": 515,
+      "blank": false,
+      "oops": false,
+      "welcome": false,
+      "signIn": true,
+      "ownerChip": false,
+      "youChip": false,
+      "saved": false,
+      "insecure": false,
+      "banner": [],
+      "dialog": [],
+      "unsavedValue": "",
+      "lsDenied": false,
+      "idbDenied": "SecurityError",
+      "authLsNames": [],
+      "cookieNames": [],
+      "idbNames": [],
+      "pageerrors": []
+    },
+    {
+      "case": "idb-securityerror",
+      "app": "Plot",
+      "title": "Plot",
+      "url": "http://127.0.0.1:5174/",
+      "h1": "",
+      "body": "Plot Shop drawings for a job. One .plt in the job folder. New Project Open… RECENT P12Pass12Job · P12Pass12Plot.plt",
+      "bodyLen": 115,
+      "blank": false,
+      "oops": false,
+      "welcome": false,
+      "signIn": false,
+      "ownerChip": false,
+      "youChip": false,
+      "saved": false,
+      "insecure": false,
+      "banner": [],
+      "dialog": [],
+      "unsavedValue": "",
+      "lsDenied": false,
+      "idbDenied": "SecurityError",
+      "authLsNames": [],
+      "cookieNames": [],
+      "idbNames": [],
+      "pageerrors": []
+    },
+    {
+      "case": "mid-cookies",
+      "app": "Survey",
+      "before": {
+        "title": "Survey",
+        "url": "http://127.0.0.1:5173/",
+        "h1": "Documents",
+        "body": "Home Survey Documents All files 0 Shared by me 0 Shared with me 0 Labels No labels yet Projects Templates Archive PO P120 Owner Synced · Pro Documents 0 files Ctrl K Export list New / Import File Sheet Status Project Last opened Created Last edited ↓ Size Labels No documents yet Upload a PDF, or drag one here, to start marking it up. New / Import Try a sample drawing Create project Add PDFs now or start with an empty",
+        "bodyLen": 497,
+        "blank": false,
+        "oops": false,
+        "welcome": false,
+        "signIn": false,
+        "ownerChip": true,
+        "youChip": false,
+        "saved": false,
+        "insecure": false,
+        "banner": [],
+        "dialog": [
+          "Create project"
+        ],
+        "unsavedValue": "",
+        "lsDenied": false,
+        "idbDenied": false,
+        "authLsNames": [
+          "sb-127-auth-token"
+        ],
+        "cookieNames": [],
+        "idbNames": [
+          "survey-device-files-v1",
+          "survey-offline-docs-v1",
+          "survey-page-thumbs-v1",
+          "survey-pdf-cache-v1"
+        ],
+        "pageerrors": [
+          "console:Failed to load resource: the server responded with a status of 400 (Bad Request)"
+        ]
+      },
+      "after": {
+        "title": "Survey",
+        "url": "http://127.0.0.1:5173/",
+        "h1": "Documents",
+        "body": "Home Survey Documents All files 0 Shared by me 0 Shared with me 0 Labels No labels yet Projects Templates Archive PO P120 Owner Synced · Pro Documents 0 files Ctrl K Export list New / Import File Sheet Status Project Last opened Created Last edited ↓ Size Labels No documents yet Upload a PDF, or drag one here, to start marking it up. New / Import Try a sample drawing",
+        "bodyLen": 369,
+        "blank": false,
+        "oops": false,
+        "welcome": false,
+        "signIn": false,
+        "ownerChip": true,
+        "youChip": false,
+        "saved": false,
+        "insecure": false,
+        "banner": [],
+        "dialog": [],
+        "unsavedValue": "",
+        "lsDenied": false,
+        "idbDenied": false,
+        "authLsNames": [
+          "sb-127-auth-token"
+        ],
+        "cookieNames": [],
+        "idbNames": [
+          "survey-device-files-v1",
+          "survey-offline-docs-v1",
+          "survey-page-thumbs-v1",
+          "survey-pdf-cache-v1"
+        ],
+        "pageerrors": [
+          "console:Failed to load resource: the server responded with a status of 400 (Bad Request)"
+        ]
+      },
+      "reloaded": {
+        "title": "Survey",
+        "url": "http://127.0.0.1:5173/",
+        "h1": "",
+        "body": "",
+        "bodyLen": 0,
+        "blank": true,
+        "oops": false,
+        "welcome": false,
+        "signIn": false,
+        "ownerChip": false,
+        "youChip": false,
+        "saved": false,
+        "insecure": false,
+        "banner": [],
+        "dialog": [],
+        "unsavedValue": "",
+        "lsDenied": false,
+        "idbDenied": false,
+        "authLsNames": [
+          "sb-127-auth-token"
+        ],
+        "cookieNames": [],
+        "idbNames": [
+          "survey-device-files-v1",
+          "survey-offline-docs-v1",
+          "survey-page-thumbs-v1",
+          "survey-pdf-cache-v1"
+        ],
+        "pageerrors": [
+          "console:Failed to load resource: the server responded with a status of 400 (Bad Request)"
+        ]
+      }
+    },
+    {
+      "case": "mid-local_storage",
+      "app": "Survey",
+      "before": {
+        "title": "Survey",
+        "url": "http://127.0.0.1:5173/",
+        "h1": "Documents",
+        "body": "Home Survey Documents All files 0 Shared by me 0 Shared with me 0 Labels No labels yet Projects Templates Archive PO P120 Owner Synced · Pro Documents 0 files Ctrl K Export list New / Import File Sheet Status Project Last opened Created Last edited ↓ Size Labels No documents yet Upload a PDF, or drag one here, to start marking it up. New / Import Try a sample drawing Create project Add PDFs now or start with an empty",
+        "bodyLen": 497,
+        "blank": false,
+        "oops": false,
+        "welcome": false,
+        "signIn": false,
+        "ownerChip": true,
+        "youChip": false,
+        "saved": false,
+        "insecure": false,
+        "banner": [],
+        "dialog": [
+          "Create project"
+        ],
+        "unsavedValue": "",
+        "lsDenied": false,
+        "idbDenied": false,
+        "authLsNames": [
+          "sb-127-auth-token"
+        ],
+        "cookieNames": [],
+        "idbNames": [
+          "survey-device-files-v1",
+          "survey-offline-docs-v1",
+          "survey-page-thumbs-v1",
+          "survey-pdf-cache-v1"
+        ],
+        "pageerrors": [
+          "console:Failed to load resource: the server responded with a status of 400 (Bad Request)"
+        ]
+      },
+      "after": {
+        "title": "Survey",
+        "url": "http://127.0.0.1:5173/",
+        "h1": "Documents",
+        "body": "Home Survey Documents All files 0 Shared by me 0 Shared with me 0 Labels No labels yet Projects Templates Archive PO P120 Owner Synced · Pro Documents 0 files Ctrl K Export list New / Import File Sheet Status Project Last opened Created Last edited ↓ Size Labels No documents yet Upload a PDF, or drag one here, to start marking it up. New / Import Try a sample drawing",
+        "bodyLen": 369,
+        "blank": false,
+        "oops": false,
+        "welcome": false,
+        "signIn": false,
+        "ownerChip": true,
+        "youChip": false,
+        "saved": false,
+        "insecure": false,
+        "banner": [],
+        "dialog": [],
+        "unsavedValue": "",
+        "lsDenied": false,
+        "idbDenied": false,
+        "authLsNames": [],
+        "cookieNames": [],
+        "idbNames": [
+          "survey-device-files-v1",
+          "survey-offline-docs-v1",
+          "survey-page-thumbs-v1",
+          "survey-pdf-cache-v1"
+        ],
+        "pageerrors": [
+          "console:Failed to load resource: the server responded with a status of 400 (Bad Request)"
+        ]
+      },
+      "reloaded": {
+        "title": "Survey",
+        "url": "http://127.0.0.1:5173/",
+        "h1": "",
+        "body": "",
+        "bodyLen": 0,
+        "blank": true,
+        "oops": false,
+        "welcome": false,
+        "signIn": false,
+        "ownerChip": false,
+        "youChip": false,
+        "saved": false,
+        "insecure": false,
+        "banner": [],
+        "dialog": [],
+        "unsavedValue": "",
+        "lsDenied": false,
+        "idbDenied": false,
+        "authLsNames": [],
+        "cookieNames": [],
+        "idbNames": [
+          "survey-device-files-v1",
+          "survey-offline-docs-v1",
+          "survey-page-thumbs-v1",
+          "survey-pdf-cache-v1"
+        ],
+        "pageerrors": [
+          "console:Failed to load resource: the server responded with a status of 400 (Bad Request)"
+        ]
+      }
+    },
+    {
+      "case": "mid-indexeddb",
+      "app": "Survey",
+      "before": {
+        "title": "Survey",
+        "url": "http://127.0.0.1:5173/",
+        "h1": "Documents",
+        "body": "Home Survey Documents All files 0 Shared by me 0 Shared with me 0 Labels No labels yet Projects Templates Archive PO P120 Owner Synced · Pro Documents 0 files Ctrl K Export list New / Import File Sheet Status Project Last opened Created Last edited ↓ Size Labels No documents yet Upload a PDF, or drag one here, to start marking it up. New / Import Try a sample drawing Create project Add PDFs now or start with an empty",
+        "bodyLen": 497,
+        "blank": false,
+        "oops": false,
+        "welcome": false,
+        "signIn": false,
+        "ownerChip": true,
+        "youChip": false,
+        "saved": false,
+        "insecure": false,
+        "banner": [],
+        "dialog": [
+          "Create project"
+        ],
+        "unsavedValue": "",
+        "lsDenied": false,
+        "idbDenied": false,
+        "authLsNames": [
+          "sb-127-auth-token"
+        ],
+        "cookieNames": [],
+        "idbNames": [
+          "survey-device-files-v1",
+          "survey-offline-docs-v1",
+          "survey-page-thumbs-v1",
+          "survey-pdf-cache-v1"
+        ],
+        "pageerrors": [
+          "console:Failed to load resource: the server responded with a status of 400 (Bad Request)"
+        ]
+      },
+      "after": {
+        "title": "Survey",
+        "url": "http://127.0.0.1:5173/",
+        "h1": "Documents",
+        "body": "Home Survey Documents All files 0 Shared by me 0 Shared with me 0 Labels No labels yet Projects Templates Archive PO P120 Owner Synced · Pro Documents 0 files Ctrl K Export list New / Import File Sheet Status Project Last opened Created Last edited ↓ Size Labels No documents yet Upload a PDF, or drag one here, to start marking it up. New / Import Try a sample drawing",
+        "bodyLen": 369,
+        "blank": false,
+        "oops": false,
+        "welcome": false,
+        "signIn": false,
+        "ownerChip": true,
+        "youChip": false,
+        "saved": false,
+        "insecure": false,
+        "banner": [],
+        "dialog": [],
+        "unsavedValue": "",
+        "lsDenied": false,
+        "idbDenied": false,
+        "authLsNames": [
+          "sb-127-auth-token"
+        ],
+        "cookieNames": [],
+        "idbNames": [],
+        "pageerrors": [
+          "console:Failed to load resource: the server responded with a status of 400 (Bad Request)"
+        ]
+      },
+      "reloaded": {
+        "title": "Survey",
+        "url": "http://127.0.0.1:5173/",
+        "h1": "",
+        "body": "",
+        "bodyLen": 0,
+        "blank": true,
+        "oops": false,
+        "welcome": false,
+        "signIn": false,
+        "ownerChip": false,
+        "youChip": false,
+        "saved": false,
+        "insecure": false,
+        "banner": [],
+        "dialog": [],
+        "unsavedValue": "",
+        "lsDenied": false,
+        "idbDenied": false,
+        "authLsNames": [
+          "sb-127-auth-token"
+        ],
+        "cookieNames": [],
+        "idbNames": [],
+        "pageerrors": [
+          "console:Failed to load resource: the server responded with a status of 400 (Bad Request)"
+        ]
+      }
+    },
+    {
+      "case": "mid-cache_storage",
+      "app": "Survey",
+      "before": {
+        "title": "Survey",
+        "url": "http://127.0.0.1:5173/",
+        "h1": "Documents",
+        "body": "Home Survey Documents All files 0 Shared by me 0 Shared with me 0 Labels No labels yet Projects Templates Archive PO P120 Owner Synced · Pro Documents 0 files Ctrl K Export list New / Import File Sheet Status Project Last opened Created Last edited ↓ Size Labels No documents yet Upload a PDF, or drag one here, to start marking it up. New / Import Try a sample drawing Create project Add PDFs now or start with an empty",
+        "bodyLen": 497,
+        "blank": false,
+        "oops": false,
+        "welcome": false,
+        "signIn": false,
+        "ownerChip": true,
+        "youChip": false,
+        "saved": false,
+        "insecure": false,
+        "banner": [],
+        "dialog": [
+          "Create project"
+        ],
+        "unsavedValue": "",
+        "lsDenied": false,
+        "idbDenied": false,
+        "authLsNames": [
+          "sb-127-auth-token"
+        ],
+        "cookieNames": [],
+        "idbNames": [
+          "survey-device-files-v1",
+          "survey-offline-docs-v1",
+          "survey-page-thumbs-v1",
+          "survey-pdf-cache-v1"
+        ],
+        "pageerrors": [
+          "console:Failed to load resource: the server responded with a status of 400 (Bad Request)"
+        ]
+      },
+      "after": {
+        "title": "Survey",
+        "url": "http://127.0.0.1:5173/",
+        "h1": "Documents",
+        "body": "Home Survey Documents All files 0 Shared by me 0 Shared with me 0 Labels No labels yet Projects Templates Archive PO P120 Owner Synced · Pro Documents 0 files Ctrl K Export list New / Import File Sheet Status Project Last opened Created Last edited ↓ Size Labels No documents yet Upload a PDF, or drag one here, to start marking it up. New / Import Try a sample drawing",
+        "bodyLen": 369,
+        "blank": false,
+        "oops": false,
+        "welcome": false,
+        "signIn": false,
+        "ownerChip": true,
+        "youChip": false,
+        "saved": false,
+        "insecure": false,
+        "banner": [],
+        "dialog": [],
+        "unsavedValue": "",
+        "lsDenied": false,
+        "idbDenied": false,
+        "authLsNames": [
+          "sb-127-auth-token"
+        ],
+        "cookieNames": [],
+        "idbNames": [
+          "survey-device-files-v1",
+          "survey-offline-docs-v1",
+          "survey-page-thumbs-v1",
+          "survey-pdf-cache-v1"
+        ],
+        "pageerrors": [
+          "console:Failed to load resource: the server responded with a status of 400 (Bad Request)"
+        ]
+      },
+      "reloaded": {
+        "title": "Survey",
+        "url": "http://127.0.0.1:5173/",
+        "h1": "",
+        "body": "",
+        "bodyLen": 0,
+        "blank": true,
+        "oops": false,
+        "welcome": false,
+        "signIn": false,
+        "ownerChip": false,
+        "youChip": false,
+        "saved": false,
+        "insecure": false,
+        "banner": [],
+        "dialog": [],
+        "unsavedValue": "",
+        "lsDenied": false,
+        "idbDenied": false,
+        "authLsNames": [
+          "sb-127-auth-token"
+        ],
+        "cookieNames": [],
+        "idbNames": [
+          "survey-device-files-v1",
+          "survey-offline-docs-v1",
+          "survey-page-thumbs-v1",
+          "survey-pdf-cache-v1"
+        ],
+        "pageerrors": [
+          "console:Failed to load resource: the server responded with a status of 400 (Bad Request)"
+        ]
+      }
+    },
+    {
+      "case": "mid-service_workers",
+      "app": "Survey",
+      "before": {
+        "title": "Survey",
+        "url": "http://127.0.0.1:5173/",
+        "h1": "Documents",
+        "body": "Home Survey Documents All files 0 Shared by me 0 Shared with me 0 Labels No labels yet Projects Templates Archive PO P120 Owner Synced · Pro Documents 0 files Ctrl K Export list New / Import File Sheet Status Project Last opened Created Last edited ↓ Size Labels No documents yet Upload a PDF, or drag one here, to start marking it up. New / Import Try a sample drawing Create project Add PDFs now or start with an empty",
+        "bodyLen": 497,
+        "blank": false,
+        "oops": false,
+        "welcome": false,
+        "signIn": false,
+        "ownerChip": true,
+        "youChip": false,
+        "saved": false,
+        "insecure": false,
+        "banner": [],
+        "dialog": [
+          "Create project"
+        ],
+        "unsavedValue": "",
+        "lsDenied": false,
+        "idbDenied": false,
+        "authLsNames": [
+          "sb-127-auth-token"
+        ],
+        "cookieNames": [],
+        "idbNames": [
+          "survey-device-files-v1",
+          "survey-offline-docs-v1",
+          "survey-page-thumbs-v1",
+          "survey-pdf-cache-v1"
+        ],
+        "pageerrors": [
+          "console:Failed to load resource: the server responded with a status of 400 (Bad Request)"
+        ]
+      },
+      "after": {
+        "title": "Survey",
+        "url": "http://127.0.0.1:5173/",
+        "h1": "Documents",
+        "body": "Home Survey Documents All files 0 Shared by me 0 Shared with me 0 Labels No labels yet Projects Templates Archive PO P120 Owner Synced · Pro Documents 0 files Ctrl K Export list New / Import File Sheet Status Project Last opened Created Last edited ↓ Size Labels No documents yet Upload a PDF, or drag one here, to start marking it up. New / Import Try a sample drawing",
+        "bodyLen": 369,
+        "blank": false,
+        "oops": false,
+        "welcome": false,
+        "signIn": false,
+        "ownerChip": true,
+        "youChip": false,
+        "saved": false,
+        "insecure": false,
+        "banner": [],
+        "dialog": [],
+        "unsavedValue": "",
+        "lsDenied": false,
+        "idbDenied": false,
+        "authLsNames": [
+          "sb-127-auth-token"
+        ],
+        "cookieNames": [],
+        "idbNames": [
+          "survey-device-files-v1",
+          "survey-offline-docs-v1",
+          "survey-page-thumbs-v1",
+          "survey-pdf-cache-v1"
+        ],
+        "pageerrors": [
+          "console:Failed to load resource: the server responded with a status of 400 (Bad Request)"
+        ]
+      },
+      "reloaded": {
+        "title": "Survey",
+        "url": "http://127.0.0.1:5173/",
+        "h1": "",
+        "body": "",
+        "bodyLen": 0,
+        "blank": true,
+        "oops": false,
+        "welcome": false,
+        "signIn": false,
+        "ownerChip": false,
+        "youChip": false,
+        "saved": false,
+        "insecure": false,
+        "banner": [],
+        "dialog": [],
+        "unsavedValue": "",
+        "lsDenied": false,
+        "idbDenied": false,
+        "authLsNames": [
+          "sb-127-auth-token"
+        ],
+        "cookieNames": [],
+        "idbNames": [
+          "survey-device-files-v1",
+          "survey-offline-docs-v1",
+          "survey-page-thumbs-v1",
+          "survey-pdf-cache-v1"
+        ],
+        "pageerrors": [
+          "console:Failed to load resource: the server responded with a status of 400 (Bad Request)"
+        ]
+      }
+    },
+    {
+      "case": "mid-cookies",
+      "app": "Walkthru",
+      "before": {
+        "title": "Walkthru",
+        "url": "http://127.0.0.1:3000/",
+        "h1": "Documents",
+        "body": "Home Walkthru Documents 1 Projects Templates 0 Archive PO P120 Owner Synced · Pro Documents 1 document Search documents Select New / Import File Project Last edited ↓ Size P120ZIG307e walk P120ZIG307e job 12:05 AM Dec 14, 2026 Preview P120ZIG307e walk P120ZIG307e job Last edited Dec 14, 2026 Created Dec 14, 2026 Open Double-click a row to open it",
+        "bodyLen": 348,
+        "blank": false,
+        "oops": false,
+        "welcome": false,
+        "signIn": false,
+        "ownerChip": true,
+        "youChip": false,
+        "saved": false,
+        "insecure": false,
+        "banner": [],
+        "dialog": [],
+        "unsavedValue": "",
+        "lsDenied": false,
+        "idbDenied": false,
+        "authLsNames": [
+          "walkthru:auth-provider-count"
+        ],
+        "cookieNames": [
+          "sb-127-auth-token"
+        ],
+        "idbNames": [
+          "walkthru-device-cache"
+        ],
+        "pageerrors": []
+      },
+      "after": {
+        "title": "Walkthru",
+        "url": "http://127.0.0.1:3000/",
+        "h1": "Documents",
+        "body": "Home Walkthru Documents 1 Projects Templates 0 Archive PO P120 Owner Synced · Pro Documents 1 document Search documents Select New / Import File Project Last edited ↓ Size P120ZIG307e walk P120ZIG307e job 12:05 AM Dec 14, 2026 Preview P120ZIG307e walk P120ZIG307e job Last edited Dec 14, 2026 Created Dec 14, 2026 Open Double-click a row to open it",
+        "bodyLen": 348,
+        "blank": false,
+        "oops": false,
+        "welcome": false,
+        "signIn": false,
+        "ownerChip": true,
+        "youChip": false,
+        "saved": false,
+        "insecure": false,
+        "banner": [],
+        "dialog": [],
+        "unsavedValue": "",
+        "lsDenied": false,
+        "idbDenied": false,
+        "authLsNames": [
+          "walkthru:auth-provider-count"
+        ],
+        "cookieNames": [],
+        "idbNames": [
+          "walkthru-device-cache"
+        ],
+        "pageerrors": []
+      },
+      "reloaded": {
+        "title": "Walkthru",
+        "url": "http://127.0.0.1:3000/",
+        "h1": "Walk the site with your plans. Every note lands on the right spot.",
+        "body": "Walkthru Walk the site with your plans. Every note lands on the right spot. Set up the floor plan on a computer, walk it with your phone, and drop a node on each thing you find. Photos, voice notes and notes stay with it, and it all syncs back. Sign in Create account Just need to mark up a PDF? Try it with no account Sign in to your Kal Voe account with Google, Microsoft or your email. Privacy Policy Terms of Service",
+        "bodyLen": 515,
+        "blank": false,
+        "oops": false,
+        "welcome": false,
+        "signIn": true,
+        "ownerChip": false,
+        "youChip": false,
+        "saved": false,
+        "insecure": false,
+        "banner": [],
+        "dialog": [],
+        "unsavedValue": "",
+        "lsDenied": false,
+        "idbDenied": false,
+        "authLsNames": [
+          "walkthru:auth-provider-count"
+        ],
+        "cookieNames": [],
+        "idbNames": [
+          "walkthru-device-cache"
+        ],
+        "pageerrors": []
+      }
+    },
+    {
+      "case": "mid-local_storage",
+      "app": "Walkthru",
+      "before": {
+        "title": "Walkthru",
+        "url": "http://127.0.0.1:3000/",
+        "h1": "Documents",
+        "body": "Home Walkthru Documents 1 Projects Templates 0 Archive PO P120 Owner Synced · Pro New / Import New document New project From your Kal Voe account Survey Plot From Cloud Storage OneDrive / SharePoint Connect Google Drive From this device PDF, Visio, Excel as reference pages, job packages and images Choose file Documents 1 document Search documents Select New / Import File Project Last edited ↓ Size P120ZIG307e walk P1",
+        "bodyLen": 577,
+        "blank": false,
+        "oops": false,
+        "welcome": false,
+        "signIn": false,
+        "ownerChip": true,
+        "youChip": false,
+        "saved": false,
+        "insecure": true,
+        "banner": [],
+        "dialog": [],
+        "unsavedValue": "",
+        "lsDenied": false,
+        "idbDenied": false,
+        "authLsNames": [
+          "walkthru:auth-provider-count"
+        ],
+        "cookieNames": [
+          "sb-127-auth-token"
+        ],
+        "idbNames": [
+          "walkthru-device-cache"
+        ],
+        "pageerrors": []
+      },
+      "after": {
+        "title": "Walkthru",
+        "url": "http://127.0.0.1:3000/",
+        "h1": "Documents",
+        "body": "Home Walkthru Documents 1 Projects Templates 0 Archive PO P120 Owner Synced · Pro New / Import New document New project From your Kal Voe account Survey Plot From Cloud Storage OneDrive / SharePoint Connect Google Drive From this device PDF, Visio, Excel as reference pages, job packages and images Choose file Documents 1 document Search documents Select New / Import File Project Last edited ↓ Size P120ZIG307e walk P1",
+        "bodyLen": 583,
+        "blank": false,
+        "oops": false,
+        "welcome": false,
+        "signIn": false,
+        "ownerChip": true,
+        "youChip": false,
+        "saved": false,
+        "insecure": true,
+        "banner": [],
+        "dialog": [],
+        "unsavedValue": "",
+        "lsDenied": false,
+        "idbDenied": false,
+        "authLsNames": [],
+        "cookieNames": [
+          "sb-127-auth-token"
+        ],
+        "idbNames": [
+          "walkthru-device-cache"
+        ],
+        "pageerrors": []
+      },
+      "reloaded": {
+        "title": "Walkthru",
+        "url": "http://127.0.0.1:3000/",
+        "h1": "Documents",
+        "body": "Home Walkthru Documents 1 Projects Templates 0 Archive PO P120 Owner Synced · Pro Documents 1 document Search documents Select New / Import File Project Last edited ↓ Size P120ZIG307e walk P120ZIG307e job 12:05 AM Dec 14, 2026 Preview P120ZIG307e walk P120ZIG307e job Last edited Dec 14, 2026 Created Dec 14, 2026 Open Double-click a row to open it",
+        "bodyLen": 348,
+        "blank": false,
+        "oops": false,
+        "welcome": false,
+        "signIn": false,
+        "ownerChip": true,
+        "youChip": false,
+        "saved": false,
+        "insecure": false,
+        "banner": [],
+        "dialog": [],
+        "unsavedValue": "",
+        "lsDenied": false,
+        "idbDenied": false,
+        "authLsNames": [],
+        "cookieNames": [
+          "sb-127-auth-token"
+        ],
+        "idbNames": [
+          "walkthru-device-cache"
+        ],
+        "pageerrors": []
+      }
+    },
+    {
+      "case": "mid-indexeddb",
+      "app": "Walkthru",
+      "before": {
+        "title": "Walkthru",
+        "url": "http://127.0.0.1:3000/",
+        "h1": "Documents",
+        "body": "Home Walkthru Documents 1 Projects Templates 0 Archive PO P120 Owner Synced · Pro New / Import New document New project From your Kal Voe account Survey Plot From Cloud Storage OneDrive / SharePoint Connect Google Drive From this device PDF, Visio, Excel as reference pages, job packages and images Choose file Documents 1 document Search documents Select New / Import File Project Last edited ↓ Size P120ZIG307e walk P1",
+        "bodyLen": 577,
+        "blank": false,
+        "oops": false,
+        "welcome": false,
+        "signIn": false,
+        "ownerChip": true,
+        "youChip": false,
+        "saved": false,
+        "insecure": true,
+        "banner": [],
+        "dialog": [],
+        "unsavedValue": "",
+        "lsDenied": false,
+        "idbDenied": false,
+        "authLsNames": [
+          "walkthru:auth-provider-count"
+        ],
+        "cookieNames": [
+          "sb-127-auth-token"
+        ],
+        "idbNames": [
+          "walkthru-device-cache"
+        ],
+        "pageerrors": []
+      },
+      "after": {
+        "title": "Walkthru",
+        "url": "http://127.0.0.1:3000/",
+        "h1": "Documents",
+        "body": "Home Walkthru Documents 1 Projects Templates 0 Archive PO P120 Owner Synced · Pro New / Import New document New project From your Kal Voe account Survey Plot From Cloud Storage OneDrive / SharePoint Connect Google Drive From this device PDF, Visio, Excel as reference pages, job packages and images Choose file Documents 1 document Search documents Select New / Import File Project Last edited ↓ Size P120ZIG307e walk P1",
+        "bodyLen": 583,
+        "blank": false,
+        "oops": false,
+        "welcome": false,
+        "signIn": false,
+        "ownerChip": true,
+        "youChip": false,
+        "saved": false,
+        "insecure": true,
+        "banner": [],
+        "dialog": [],
+        "unsavedValue": "",
+        "lsDenied": false,
+        "idbDenied": false,
+        "authLsNames": [
+          "walkthru:auth-provider-count"
+        ],
+        "cookieNames": [
+          "sb-127-auth-token"
+        ],
+        "idbNames": [],
+        "pageerrors": []
+      },
+      "reloaded": {
+        "title": "Walkthru",
+        "url": "http://127.0.0.1:3000/",
+        "h1": "Documents",
+        "body": "Home Walkthru Documents 1 Projects Templates 0 Archive PO P120 Owner Synced · Pro Documents 1 document Search documents Select New / Import File Project Last edited ↓ Size P120ZIG307e walk P120ZIG307e job 12:05 AM Dec 14, 2026 Preview P120ZIG307e walk P120ZIG307e job Last edited Dec 14, 2026 Created Dec 14, 2026 Open Double-click a row to open it",
+        "bodyLen": 348,
+        "blank": false,
+        "oops": false,
+        "welcome": false,
+        "signIn": false,
+        "ownerChip": true,
+        "youChip": false,
+        "saved": false,
+        "insecure": false,
+        "banner": [],
+        "dialog": [],
+        "unsavedValue": "",
+        "lsDenied": false,
+        "idbDenied": false,
+        "authLsNames": [
+          "walkthru:auth-provider-count"
+        ],
+        "cookieNames": [
+          "sb-127-auth-token"
+        ],
+        "idbNames": [
+          "walkthru-device-cache"
+        ],
+        "pageerrors": []
+      }
+    },
+    {
+      "case": "mid-cache_storage",
+      "app": "Walkthru",
+      "before": {
+        "title": "Walkthru",
+        "url": "http://127.0.0.1:3000/",
+        "h1": "Documents",
+        "body": "Home Walkthru Documents 1 Projects Templates 0 Archive PO P120 Owner Synced · Pro New / Import New document New project From your Kal Voe account Survey Plot From Cloud Storage OneDrive / SharePoint Connect Google Drive From this device PDF, Visio, Excel as reference pages, job packages and images Choose file Documents 1 document Search documents Select New / Import File Project Last edited ↓ Size P120ZIG307e walk P1",
+        "bodyLen": 577,
+        "blank": false,
+        "oops": false,
+        "welcome": false,
+        "signIn": false,
+        "ownerChip": true,
+        "youChip": false,
+        "saved": false,
+        "insecure": true,
+        "banner": [],
+        "dialog": [],
+        "unsavedValue": "",
+        "lsDenied": false,
+        "idbDenied": false,
+        "authLsNames": [
+          "walkthru:auth-provider-count"
+        ],
+        "cookieNames": [
+          "sb-127-auth-token"
+        ],
+        "idbNames": [
+          "walkthru-device-cache"
+        ],
+        "pageerrors": []
+      },
+      "after": {
+        "title": "Walkthru",
+        "url": "http://127.0.0.1:3000/",
+        "h1": "Documents",
+        "body": "Home Walkthru Documents 1 Projects Templates 0 Archive PO P120 Owner Synced · Pro New / Import New document New project From your Kal Voe account Survey Plot From Cloud Storage OneDrive / SharePoint Connect Google Drive From this device PDF, Visio, Excel as reference pages, job packages and images Choose file Documents 1 document Search documents Select New / Import File Project Last edited ↓ Size P120ZIG307e walk P1",
+        "bodyLen": 583,
+        "blank": false,
+        "oops": false,
+        "welcome": false,
+        "signIn": false,
+        "ownerChip": true,
+        "youChip": false,
+        "saved": false,
+        "insecure": true,
+        "banner": [],
+        "dialog": [],
+        "unsavedValue": "",
+        "lsDenied": false,
+        "idbDenied": false,
+        "authLsNames": [
+          "walkthru:auth-provider-count"
+        ],
+        "cookieNames": [
+          "sb-127-auth-token"
+        ],
+        "idbNames": [
+          "walkthru-device-cache"
+        ],
+        "pageerrors": []
+      },
+      "reloaded": {
+        "title": "Walkthru",
+        "url": "http://127.0.0.1:3000/",
+        "h1": "Documents",
+        "body": "Home Walkthru Documents 1 Projects Templates 0 Archive PO P120 Owner Synced · Pro Documents 1 document Search documents Select New / Import File Project Last edited ↓ Size P120ZIG307e walk P120ZIG307e job 12:05 AM Dec 14, 2026 Preview P120ZIG307e walk P120ZIG307e job Last edited Dec 14, 2026 Created Dec 14, 2026 Open Double-click a row to open it",
+        "bodyLen": 348,
+        "blank": false,
+        "oops": false,
+        "welcome": false,
+        "signIn": false,
+        "ownerChip": true,
+        "youChip": false,
+        "saved": false,
+        "insecure": false,
+        "banner": [],
+        "dialog": [],
+        "unsavedValue": "",
+        "lsDenied": false,
+        "idbDenied": false,
+        "authLsNames": [
+          "walkthru:auth-provider-count"
+        ],
+        "cookieNames": [
+          "sb-127-auth-token"
+        ],
+        "idbNames": [
+          "walkthru-device-cache"
+        ],
+        "pageerrors": []
+      }
+    },
+    {
+      "case": "mid-service_workers",
+      "app": "Walkthru",
+      "before": {
+        "title": "Walkthru",
+        "url": "http://127.0.0.1:3000/",
+        "h1": "Documents",
+        "body": "Home Walkthru Documents 1 Projects Templates 0 Archive PO P120 Owner Synced · Pro Documents 1 document Search documents Select New / Import File Project Last edited ↓ Size P120ZIG307e walk P120ZIG307e job 12:05 AM Dec 14, 2026 Preview P120ZIG307e walk P120ZIG307e job Last edited Dec 14, 2026 Created Dec 14, 2026 Open Double-click a row to open it",
+        "bodyLen": 348,
+        "blank": false,
+        "oops": false,
+        "welcome": false,
+        "signIn": false,
+        "ownerChip": true,
+        "youChip": false,
+        "saved": false,
+        "insecure": false,
+        "banner": [],
+        "dialog": [],
+        "unsavedValue": "",
+        "lsDenied": false,
+        "idbDenied": false,
+        "authLsNames": [
+          "walkthru:auth-provider-count"
+        ],
+        "cookieNames": [
+          "sb-127-auth-token"
+        ],
+        "idbNames": [
+          "walkthru-device-cache"
+        ],
+        "pageerrors": []
+      },
+      "after": {
+        "title": "Walkthru",
+        "url": "http://127.0.0.1:3000/",
+        "h1": "Documents",
+        "body": "Home Walkthru Documents 1 Projects Templates 0 Archive PO P120 Owner Synced · Pro Documents 1 document Search documents Select New / Import File Project Last edited ↓ Size P120ZIG307e walk P120ZIG307e job 12:05 AM Dec 14, 2026 Preview P120ZIG307e walk P120ZIG307e job Last edited Dec 14, 2026 Created Dec 14, 2026 Open Double-click a row to open it",
+        "bodyLen": 348,
+        "blank": false,
+        "oops": false,
+        "welcome": false,
+        "signIn": false,
+        "ownerChip": true,
+        "youChip": false,
+        "saved": false,
+        "insecure": false,
+        "banner": [],
+        "dialog": [],
+        "unsavedValue": "",
+        "lsDenied": false,
+        "idbDenied": false,
+        "authLsNames": [
+          "walkthru:auth-provider-count"
+        ],
+        "cookieNames": [
+          "sb-127-auth-token"
+        ],
+        "idbNames": [
+          "walkthru-device-cache"
+        ],
+        "pageerrors": []
+      },
+      "reloaded": {
+        "title": "Walkthru",
+        "url": "http://127.0.0.1:3000/",
+        "h1": "Documents",
+        "body": "Home Walkthru Documents 1 Projects Templates 0 Archive PO P120 Owner Synced · Pro Documents 1 document Search documents Select New / Import File Project Last edited ↓ Size P120ZIG307e walk P120ZIG307e job 12:05 AM Dec 14, 2026 Preview P120ZIG307e walk P120ZIG307e job Last edited Dec 14, 2026 Created Dec 14, 2026 Open Double-click a row to open it",
+        "bodyLen": 348,
+        "blank": false,
+        "oops": false,
+        "welcome": false,
+        "signIn": false,
+        "ownerChip": true,
+        "youChip": false,
+        "saved": false,
+        "insecure": false,
+        "banner": [],
+        "dialog": [],
+        "unsavedValue": "",
+        "lsDenied": false,
+        "idbDenied": false,
+        "authLsNames": [
+          "walkthru:auth-provider-count"
+        ],
+        "cookieNames": [
+          "sb-127-auth-token"
+        ],
+        "idbNames": [
+          "walkthru-device-cache"
+        ],
+        "pageerrors": []
+      }
+    },
+    {
+      "case": "mid-cookies",
+      "app": "Plot",
+      "before": {
+        "title": "Plot",
+        "url": "http://127.0.0.1:5174/",
+        "h1": "",
+        "body": "Plot Shop drawings for a job. One .plt in the job folder. New Project Open… RECENT P12Pass12Job · P12Pass12Plot.plt Project name is required Create Project Job folder Project name Project name is required Create Cancel",
+        "bodyLen": 218,
+        "blank": false,
+        "oops": false,
+        "welcome": false,
+        "signIn": false,
+        "ownerChip": false,
+        "youChip": false,
+        "saved": false,
+        "insecure": false,
+        "banner": [],
+        "dialog": [
+          "Create Project"
+        ],
+        "unsavedValue": "P120ZIG307e",
+        "lsDenied": false,
+        "idbDenied": false,
+        "authLsNames": [],
+        "cookieNames": [],
+        "idbNames": [],
+        "pageerrors": []
+      },
+      "after": {
+        "title": "Plot",
+        "url": "http://127.0.0.1:5174/",
+        "h1": "",
+        "body": "Plot Shop drawings for a job. One .plt in the job folder. New Project Open… RECENT P12Pass12Job · P12Pass12Plot.plt Project name is required",
+        "bodyLen": 140,
+        "blank": false,
+        "oops": false,
+        "welcome": false,
+        "signIn": false,
+        "ownerChip": false,
+        "youChip": false,
+        "saved": false,
+        "insecure": false,
+        "banner": [],
+        "dialog": [],
+        "unsavedValue": "",
+        "lsDenied": false,
+        "idbDenied": false,
+        "authLsNames": [],
+        "cookieNames": [],
+        "idbNames": [],
+        "pageerrors": []
+      }
+    },
+    {
+      "case": "mid-local_storage",
+      "app": "Plot",
+      "before": {
+        "title": "Plot",
+        "url": "http://127.0.0.1:5174/",
+        "h1": "",
+        "body": "Plot Shop drawings for a job. One .plt in the job folder. New Project Open… RECENT P12Pass12Job · P12Pass12Plot.plt Project name is required Create Project Job folder Project name Project name is required Create Cancel",
+        "bodyLen": 218,
+        "blank": false,
+        "oops": false,
+        "welcome": false,
+        "signIn": false,
+        "ownerChip": false,
+        "youChip": false,
+        "saved": false,
+        "insecure": false,
+        "banner": [],
+        "dialog": [
+          "Create Project"
+        ],
+        "unsavedValue": "P120ZIG307e",
+        "lsDenied": false,
+        "idbDenied": false,
+        "authLsNames": [],
+        "cookieNames": [],
+        "idbNames": [],
+        "pageerrors": []
+      },
+      "after": {
+        "title": "Plot",
+        "url": "http://127.0.0.1:5174/",
+        "h1": "",
+        "body": "Plot Shop drawings for a job. One .plt in the job folder. New Project Open… RECENT P12Pass12Job · P12Pass12Plot.plt Project name is required",
+        "bodyLen": 140,
+        "blank": false,
+        "oops": false,
+        "welcome": false,
+        "signIn": false,
+        "ownerChip": false,
+        "youChip": false,
+        "saved": false,
+        "insecure": false,
+        "banner": [],
+        "dialog": [],
+        "unsavedValue": "",
+        "lsDenied": false,
+        "idbDenied": false,
+        "authLsNames": [],
+        "cookieNames": [],
+        "idbNames": [],
+        "pageerrors": []
+      }
+    },
+    {
+      "case": "mid-indexeddb",
+      "app": "Plot",
+      "before": {
+        "title": "Plot",
+        "url": "http://127.0.0.1:5174/",
+        "h1": "",
+        "body": "Plot Shop drawings for a job. One .plt in the job folder. New Project Open… RECENT P12Pass12Job · P12Pass12Plot.plt Project name is required Create Project Job folder Project name Project name is required Create Cancel",
+        "bodyLen": 218,
+        "blank": false,
+        "oops": false,
+        "welcome": false,
+        "signIn": false,
+        "ownerChip": false,
+        "youChip": false,
+        "saved": false,
+        "insecure": false,
+        "banner": [],
+        "dialog": [
+          "Create Project"
+        ],
+        "unsavedValue": "P120ZIG307e",
+        "lsDenied": false,
+        "idbDenied": false,
+        "authLsNames": [],
+        "cookieNames": [],
+        "idbNames": [],
+        "pageerrors": []
+      },
+      "after": {
+        "title": "Plot",
+        "url": "http://127.0.0.1:5174/",
+        "h1": "",
+        "body": "Plot Shop drawings for a job. One .plt in the job folder. New Project Open… RECENT P12Pass12Job · P12Pass12Plot.plt Project name is required",
+        "bodyLen": 140,
+        "blank": false,
+        "oops": false,
+        "welcome": false,
+        "signIn": false,
+        "ownerChip": false,
+        "youChip": false,
+        "saved": false,
+        "insecure": false,
+        "banner": [],
+        "dialog": [],
+        "unsavedValue": "",
+        "lsDenied": false,
+        "idbDenied": false,
+        "authLsNames": [],
+        "cookieNames": [],
+        "idbNames": [],
+        "pageerrors": []
+      }
+    },
+    {
+      "case": "mid-cache_storage",
+      "app": "Plot",
+      "before": {
+        "title": "Plot",
+        "url": "http://127.0.0.1:5174/",
+        "h1": "",
+        "body": "Plot Shop drawings for a job. One .plt in the job folder. New Project Open… RECENT P12Pass12Job · P12Pass12Plot.plt Project name is required Create Project Job folder Project name Project name is required Create Cancel",
+        "bodyLen": 218,
+        "blank": false,
+        "oops": false,
+        "welcome": false,
+        "signIn": false,
+        "ownerChip": false,
+        "youChip": false,
+        "saved": false,
+        "insecure": false,
+        "banner": [],
+        "dialog": [
+          "Create Project"
+        ],
+        "unsavedValue": "P120ZIG307e",
+        "lsDenied": false,
+        "idbDenied": false,
+        "authLsNames": [],
+        "cookieNames": [],
+        "idbNames": [],
+        "pageerrors": []
+      },
+      "after": {
+        "title": "Plot",
+        "url": "http://127.0.0.1:5174/",
+        "h1": "",
+        "body": "Plot Shop drawings for a job. One .plt in the job folder. New Project Open… RECENT P12Pass12Job · P12Pass12Plot.plt Project name is required",
+        "bodyLen": 140,
+        "blank": false,
+        "oops": false,
+        "welcome": false,
+        "signIn": false,
+        "ownerChip": false,
+        "youChip": false,
+        "saved": false,
+        "insecure": false,
+        "banner": [],
+        "dialog": [],
+        "unsavedValue": "",
+        "lsDenied": false,
+        "idbDenied": false,
+        "authLsNames": [],
+        "cookieNames": [],
+        "idbNames": [],
+        "pageerrors": []
+      }
+    },
+    {
+      "case": "mid-service_workers",
+      "app": "Plot",
+      "before": {
+        "title": "Plot",
+        "url": "http://127.0.0.1:5174/",
+        "h1": "",
+        "body": "Plot Shop drawings for a job. One .plt in the job folder. New Project Open… RECENT P12Pass12Job · P12Pass12Plot.plt Project name is required Create Project Job folder Project name Project name is required Create Cancel",
+        "bodyLen": 218,
+        "blank": false,
+        "oops": false,
+        "welcome": false,
+        "signIn": false,
+        "ownerChip": false,
+        "youChip": false,
+        "saved": false,
+        "insecure": false,
+        "banner": [],
+        "dialog": [
+          "Create Project"
+        ],
+        "unsavedValue": "P120ZIG307e",
+        "lsDenied": false,
+        "idbDenied": false,
+        "authLsNames": [],
+        "cookieNames": [],
+        "idbNames": [],
+        "pageerrors": []
+      },
+      "after": {
+        "title": "Plot",
+        "url": "http://127.0.0.1:5174/",
+        "h1": "",
+        "body": "Plot Shop drawings for a job. One .plt in the job folder. New Project Open… RECENT P12Pass12Job · P12Pass12Plot.plt Project name is required",
+        "bodyLen": 140,
+        "blank": false,
+        "oops": false,
+        "welcome": false,
+        "signIn": false,
+        "ownerChip": false,
+        "youChip": false,
+        "saved": false,
+        "insecure": false,
+        "banner": [],
+        "dialog": [],
+        "unsavedValue": "",
+        "lsDenied": false,
+        "idbDenied": false,
+        "authLsNames": [],
+        "cookieNames": [],
+        "idbNames": [],
+        "pageerrors": []
+      }
+    },
+    {
+      "case": "testpdf-idb-clear",
+      "app": "Survey",
+      "before": {
+        "title": "Survey",
+        "url": "http://127.0.0.1:5173/?testPdf=clickable-link-test.pdf",
+        "h1": "Documents",
+        "body": "Home clickable-link-test.pdf Survey Documents All files 0 Shared by me Shared with me 0 Projects Templates Archive DU Dev Test User Synced · Developer Documents 0 files Ctrl K Export list New / Import File Sheet Status Project Last opened Created Last edited ↓ Size No documents yet Upload a PDF, or drag one here, to start marking it up. New / Import Try a sample drawing Opening clickable-link-test…",
+        "bodyLen": 401,
+        "blank": false,
+        "oops": false,
+        "welcome": false,
+        "signIn": false,
+        "ownerChip": false,
+        "youChip": false,
+        "saved": false,
+        "insecure": false,
+        "banner": [],
+        "dialog": [],
+        "unsavedValue": "",
+        "lsDenied": false,
+        "idbDenied": false,
+        "authLsNames": [],
+        "cookieNames": [],
+        "idbNames": [
+          "survey-device-files-v1",
+          "survey-offline-docs-v1",
+          "survey-page-thumbs-v1",
+          "survey-pdf-cache-v1"
+        ],
+        "pageerrors": []
+      },
+      "after": {
+        "title": "Survey",
+        "url": "http://127.0.0.1:5173/?testPdf=clickable-link-test.pdf",
+        "h1": "Documents",
+        "body": "Home clickable-link-test.pdf DU DU Survey Documents All files 0 Shared by me Shared with me 0 Projects Templates Archive DU Dev Test User Synced · Developer Documents 0 files Ctrl K Export list New / Import File Sheet Status Project Last opened Created Last edited ↓ Size No documents yet Upload a PDF, or drag one here, to start marking it up. New / Import Try a sample drawing Opening clickable-link-test… 100% 1 –",
+        "bodyLen": 416,
+        "blank": false,
+        "oops": false,
+        "welcome": false,
+        "signIn": false,
+        "ownerChip": false,
+        "youChip": false,
+        "saved": false,
+        "insecure": false,
+        "banner": [],
+        "dialog": [],
+        "unsavedValue": "",
+        "lsDenied": false,
+        "idbDenied": false,
+        "authLsNames": [],
+        "cookieNames": [],
+        "idbNames": [],
+        "pageerrors": []
+      }
+    }
+  ],
+  "failed": [],
+  "plotJobsAfter": [
+    "P12Pass12Job"
+  ],
+  "seed": " p120-seed-ok | (1 row)",
+  "wipe": "    status    | protected_left | eddie_role | p19_rows |    sample_name     | leftover_users  | --------------+----------------+------------+----------+--------------------+---------------- |  p120-wipe-ok |              2 | editor     |        0 | E2E Sample Project |              0 | (1 row)"
+}
