@@ -1,0 +1,18 @@
+{
+  "01-survey-home": "Documents home after throwaway sign-in. No files yet; Projects is in the left rail.",
+  "02-survey-issues-empty": "P130ZIG307e job Issues tab empty, with the empty-state New issue control, before REST inserts.",
+  "03-survey-issues-after-50": "Empty Issues tab after the first burst targeted the hidden toolbar New issue. Still No issues yet.",
+  "04-survey-issues-reload": "Issues tab after 70 REST inserts. Unstarted 70 matches the database; ISS-70 down the list.",
+  "05-survey-rename-30": "ISS-70 summary is P130-ren-29 after 30 quick Enter commits. UI title matches the last database write.",
+  "06-survey-toggle-40": "Same issue detail after the rename. Unstarted 70 is visible; the 40-toggle loop did not hit it because the accessible name includes the count.",
+  "07-survey-tab-mash": "Viewer after the tab-switch burst. Only clickable-link-test.pdf is open; two documents were in the database.",
+  "08-survey-save-mash": "Same viewer after 40 Ctrl+S. No toast stack; the document is still on screen.",
+  "09-survey-invite-sent": "Invite User dialog on Sending invite after mashing Send. Addresses in this frame are masked.",
+  "10-survey-resend-mash": "Manage team after 20 Resend invite clicks. One pending invite remains; Resend is still in the menu. No rate-limit sentence.",
+  "11-survey-signin-cycles": "Projects skeleton after the 20th throwaway sign-in. Still signed in as P130 Owner; no rate-limit sentence.",
+  "12-walk-new-mash": "Walkthu opened the first new Untitled document after the mash. Further New clicks did not land because the app had already left Home.",
+  "13-plot-add-sheet-mash": "Plot desk after the first Add Sheet loop missed the tab + control. Still Sheet B1, Saved, Sheet 1 of 1.",
+  "14-plot-save-mash": "Same Plot desk after 40 Ctrl+S. Status stays Saved, not a stuck spinner.",
+  "15-survey-ui-50-new-issue": "Issues list after 50 New issue submits as fast as the dialog closed. Unstarted 50 matches the database; last row is ISS-50 / P130-ui-49.",
+  "16-plot-add-sheet-50": "Plot desk after 50 Add Sheet clicks. Tabs run B1 through B49 (Sheet 49 of 49), Saved. Two of the 50 clicks did not create a sheet and there is no wait toast."
+}

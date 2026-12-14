@@ -1,0 +1,505 @@
+{
+  "jwt": {
+    "before": "3600",
+    "after": "3600",
+    "final": "3600"
+  },
+  "attest": {
+    "mid": {
+      "eddie": "editor",
+      "sample": "E2E Sample Project",
+      "p19": "0",
+      "leftover": "1",
+      "plotJobs": [
+        "P12Pass12Job",
+        "P130ZIG307e"
+      ],
+      "jwt": "3600"
+    },
+    "after": {
+      "eddie": "editor",
+      "sample": "E2E Sample Project",
+      "p19": "0",
+      "leftover": "0",
+      "plotJobs": [
+        "P12Pass12Job"
+      ],
+      "jwt": "3600"
+    },
+    "focusAfter": {
+      "leftover": "0",
+      "plotJobs": [
+        "P12Pass12Job"
+      ],
+      "jwt": "3600"
+    }
+  },
+  "table": [
+    {
+      "app": "Survey",
+      "surface": "50 rapid New issue",
+      "expected": "UI count matches DB; extra clicks while Creating do not duplicate; 429 has a message if any",
+      "seen": {
+        "attempted": 50,
+        "dialogOpens": 0,
+        "mashWhileBusy": 0,
+        "ms": 442,
+        "db": 0,
+        "uiIssCodes": 0,
+        "toasts": 0,
+        "http429": 0
+      }
+    },
+    {
+      "app": "Survey",
+      "surface": "50 sequential REST issue inserts",
+      "expected": "all 201 in a few seconds or a clear 429",
+      "seen": {
+        "ms": 255,
+        "statuses": {
+          "201": 50
+        },
+        "fail": null,
+        "db": 50
+      }
+    },
+    {
+      "app": "Survey",
+      "surface": "20 parallel REST issue inserts",
+      "expected": "all 201 or a clear 429",
+      "seen": {
+        "ms": 56,
+        "statuses": {
+          "201": 20
+        },
+        "sampleFail": null,
+        "dbAfter": 70
+      }
+    },
+    {
+      "app": "Survey",
+      "surface": "issues UI vs DB after reload",
+      "expected": "same count",
+      "seen": {
+        "db": 70,
+        "uiIss": 4
+      }
+    },
+    {
+      "app": "Survey",
+      "surface": "rename 30 times",
+      "expected": "final UI title equals last DB title (P130-ren-29)",
+      "seen": {
+        "ms": 3992,
+        "dbTitle": "P130-ren-29",
+        "ui": "P130-ren-29",
+        "distinctRenames": "1"
+      }
+    },
+    {
+      "app": "Survey",
+      "surface": "toggle Unstarted 40x",
+      "expected": "no freeze; pressed is 0 or 1",
+      "seen": {
+        "ms": 306,
+        "toggles": 0,
+        "pressed": null,
+        "freeze": []
+      }
+    },
+    {
+      "app": "Survey",
+      "surface": "40 tab switches",
+      "expected": "no freeze; documents still open",
+      "seen": {
+        "ms": 1664,
+        "errors": [],
+        "dbDocs": 2,
+        "tabCount": 1
+      }
+    },
+    {
+      "app": "Survey",
+      "surface": "40 Ctrl+S",
+      "expected": "at most 4 toasts; no freeze",
+      "seen": {
+        "toasts": 0,
+        "errors": []
+      }
+    },
+    {
+      "app": "Survey",
+      "surface": "invite + 20 resend",
+      "expected": "Mailpit count rises or a clear rate-limit message; no duplicate access rows",
+      "seen": {
+        "before": 0,
+        "after": 0,
+        "resendClicks": 20,
+        "ms": 3096,
+        "invitesDb": 1,
+        "inviteErr": "Manage team P130ZIG307e job Invite Users Role Added PO P130 Owner · creator ······················· Owner Dec 14, 2026 EI [redacted] expires Dec 21, 2026 Editor Pending Copy invite…"
+      }
+    },
+    {
+      "app": "Survey",
+      "surface": "20 sign-in/out cycles",
+      "expected": "all succeed or 429 shows a sentence",
+      "seen": {
+        "last": {
+          "i": 19,
+          "ok": true,
+          "err": ""
+        },
+        "n": 20,
+        "auth429": 0
+      }
+    },
+    {
+      "app": "Walkthu",
+      "surface": "50 New document mashes",
+      "expected": "creates serialize (busy) or all land; UI count matches DB",
+      "seen": {
+        "ms": 3462,
+        "clicks": 1,
+        "dbBefore": 1,
+        "dbAfter": 2,
+        "ui": "Home Untitled document P Up to date Untitled document Start 🗺️ This walkthrough is empty Add a floor plan to get started, or delete this walkthrough from Home. Add plan 4",
+        "toasts": 0
+      }
+    },
+    {
+      "app": "Walkthu",
+      "surface": "20 parallel walk INSERT",
+      "expected": "all 201 or a clear 429",
+      "seen": {
+        "ms": 42,
+        "statuses": {
+          "201": 20
+        },
+        "db": 22,
+        "fail": null
+      }
+    },
+    {
+      "app": "Plot",
+      "surface": "50 Add Sheet mashes",
+      "expected": "busy-flag serializes; file sheet count is 1..50 not 0 and not a freeze",
+      "seen": {
+        "ms": 2700,
+        "clicks": 0,
+        "fileSheets": 1,
+        "ui": "Plot File P130ZIG307e B B1 Saved Issue Floor plan 25% STENCIL Search Blocks CAMERAS IP C C DOORS CR CR · Doors D D · Doors DC DC · Doors MOTIONS MD MD BUTTONS PB PB ACP IP ACP ACP …"
+      }
+    },
+    {
+      "app": "Plot",
+      "surface": "40 Ctrl+S",
+      "expected": "Saved, not stuck",
+      "seen": "Plot File P130ZIG307e B B1 Saved Issue Floor plan 25% STENCIL Search Blocks CAMERAS IP C C DOORS CR CR · Doors D D · Doo…"
+    }
+  ],
+  "notes": [
+    "[2026-12-14T03:50:41.696Z] DO\n    status    \n--------------\n p130-seed-ok\n(1 row)",
+    "[2026-12-14T03:50:41.992Z] plotGen plot-ok status=0",
+    "[2026-12-14T03:50:45.032Z] signed in {\"ok\":true,\"err\":\"\"}",
+    "[2026-12-14T03:50:53.691Z] ROW Survey 50 rapid New issue {\"attempted\":50,\"dialogOpens\":0,\"mashWhileBusy\":0,\"ms\":442,\"db\":0,\"uiIssCodes\":0,\"toasts\":0,\"http429\":0}",
+    "[2026-12-14T03:50:54.829Z] ROW Survey 50 sequential REST issue inserts {\"ms\":255,\"statuses\":{\"201\":50},\"fail\":null,\"db\":50}",
+    "[2026-12-14T03:50:55.433Z] ROW Survey 20 parallel REST issue inserts {\"ms\":56,\"statuses\":{\"201\":20},\"sampleFail\":null,\"dbAfter\":70}",
+    "[2026-12-14T03:51:01.637Z] ROW Survey issues UI vs DB after reload {\"db\":70,\"uiIss\":4}",
+    "[2026-12-14T03:51:07.459Z] ROW Survey rename 30 times {\"ms\":3992,\"dbTitle\":\"P130-ren-29\",\"ui\":\"P130-ren-29\",\"distinctRenames\":\"1\"}",
+    "[2026-12-14T03:51:28.672Z] ROW Survey toggle Unstarted 40x {\"ms\":306,\"toggles\":0,\"pressed\":null,\"freeze\":[]}",
+    "[2026-12-14T03:51:42.433Z] ROW Survey 40 tab switches {\"ms\":1664,\"errors\":[],\"dbDocs\":2,\"tabCount\":1}",
+    "[2026-12-14T03:51:44.405Z] ROW Survey 40 Ctrl+S {\"toasts\":0,\"errors\":[]}",
+    "[2026-12-14T03:51:55.280Z] ROW Survey invite + 20 resend {\"before\":0,\"after\":0,\"resendClicks\":20,\"ms\":3096,\"invitesDb\":1,\"inviteErr\":\"Manage team P130ZIG307e job Invite Users Role Added PO P130 Owner · creator ······················· Owner Dec 14, 2026 EI [redacted] expires Dec 21, 2026 Editor Pe…",
+    "[2026-12-14T03:53:17.179Z] ROW Survey 20 sign-in/out cycles {\"last\":{\"i\":19,\"ok\":true,\"err\":\"\"},\"n\":20,\"auth429\":0}",
+    "[2026-12-14T03:53:26.481Z] ROW Walkthu 50 New document mashes {\"ms\":3462,\"clicks\":1,\"dbBefore\":1,\"dbAfter\":2,\"ui\":\"Home Untitled document P Up to date Untitled document Start 🗺️ This walkthrough is empty Add a floor plan to get started, or delete this walkthrough from Home. Add plan 4\",\"toasts\":0}",
+    "[2026-12-14T03:53:27.773Z] ROW Walkthu 20 parallel walk INSERT {\"ms\":42,\"statuses\":{\"201\":20},\"db\":22,\"fail\":null}",
+    "[2026-12-14T03:53:34.672Z] ROW Plot 50 Add Sheet mashes {\"ms\":2700,\"clicks\":0,\"fileSheets\":1,\"ui\":\"Plot File P130ZIG307e B B1 Saved Issue Floor plan 25% STENCIL Search Blocks CAMERAS IP C C DOORS CR CR · Doors D D · Doors DC DC · Doors MOTIONS MD MD BUTTONS PB PB ACP IP ACP ACP …\"}",
+    "[2026-12-14T03:53:36.056Z] ROW Plot 40 Ctrl+S \"Plot File P130ZIG307e B B1 Saved Issue Floor plan 25% STENCIL Search Blocks CAMERAS IP C C DOORS CR CR · Doors D D · Doo…\"",
+    "[focus] ui create {\"uiCreates\":50,\"ms\":28007,\"db\":50}",
+    "[focus] addSheet count=2 visible=true",
+    "[focus] plot sheets {\"ms\":6414,\"clicks\":50,\"fileSheets\":49,\"sheetIds\":[\"B1\",\"B2\",\"B3\",\"B4\",\"B5\",\"B6\",\"B7\",\"B8\",\"B9\",\"B10\",\"B11\",\"B12\",\"B13\",\"B14\",\"B15\",\"B16\",\"B17\",\"B18\",\"B19\",\"B20\",\"B21\",\"B22\",\"B23\",\"B24\",\"B25\",\"B26\",\"B27\",\"B28\",\"B29\",\"B30\",\"B31\",\"B32\",\"B33\",\"B34\",\"B35\",\"B36\",\"B37\",\"B38\",\"B39\",\"B40\",\"B41\",\"B42\",\"B43\",\"B44\",\"B45\",\"B46\",\"B47\",\"B48\",\"B49\"],\"ui\":\"Plot File P130ZIG307e B B1 B2 B3 B4 B5 B6 B7 B8 B9 B10 B11 B12 B13 B14 B15 B16 B17 B18 B19 B20 B21 B22 B23 B24 B25 B26 B27 B28 B29 B30 B31 B32 B33 B34 B35 B36 B37 B38 B39 B40 B41 B42 B43 B44 B45 B46 B47 B48 B49 Saved Issue Floor plan 25% ST\"}"
+  ],
+  "shas": {
+    "survey": "ea0896ff0",
+    "plot": "2671aee1f",
+    "walkthu": "e3d5943d0"
+  },
+  "bursts": {},
+  "toasts": [],
+  "http": [
+    {
+      "status": 503,
+      "url": "http://127.0.0.1:54421/functions/v1/sheet-sync"
+    },
+    {
+      "status": 503,
+      "url": "http://127.0.0.1:54421/functions/v1/sheet-sync"
+    },
+    {
+      "status": 503,
+      "url": "http://127.0.0.1:54421/functions/v1/sheet-sync"
+    }
+  ],
+  "mailpit": {
+    "before": 0,
+    "after": 0,
+    "resendClicks": 20,
+    "ms": 3096,
+    "invitesDb": 1,
+    "inviteErr": "Manage team P130ZIG307e job Invite Users Role Added PO P130 Owner · creator ······················· Owner Dec 14, 2026 EI [redacted] expires Dec 21, 2026 Editor Pending Copy invite…"
+  },
+  "plot": {
+    "sheets": {
+      "ms": 2700,
+      "clicks": 0,
+      "fileSheets": 1,
+      "ui": "Plot File P130ZIG307e B B1 Saved Issue Floor plan 25% STENCIL Search Blocks CAMERAS IP C C DOORS CR CR · Doors D D · Doors DC DC · Doors MOTIONS MD MD BUTTONS PB PB ACP IP ACP ACP …"
+    },
+    "saveMash": "Plot File P130ZIG307e B B1 Saved Issue Floor plan 25% STENCIL Search Blocks CAMERAS IP C C DOORS CR CR · Doors D D · Doo…",
+    "sheetFocus": {
+      "ms": 6414,
+      "clicks": 50,
+      "fileSheets": 49,
+      "sheetIds": [
+        "B1",
+        "B2",
+        "B3",
+        "B4",
+        "B5",
+        "B6",
+        "B7",
+        "B8",
+        "B9",
+        "B10",
+        "B11",
+        "B12",
+        "B13",
+        "B14",
+        "B15",
+        "B16",
+        "B17",
+        "B18",
+        "B19",
+        "B20",
+        "B21",
+        "B22",
+        "B23",
+        "B24",
+        "B25",
+        "B26",
+        "B27",
+        "B28",
+        "B29",
+        "B30",
+        "B31",
+        "B32",
+        "B33",
+        "B34",
+        "B35",
+        "B36",
+        "B37",
+        "B38",
+        "B39",
+        "B40",
+        "B41",
+        "B42",
+        "B43",
+        "B44",
+        "B45",
+        "B46",
+        "B47",
+        "B48",
+        "B49"
+      ],
+      "ui": "Plot File P130ZIG307e B B1 B2 B3 B4 B5 B6 B7 B8 B9 B10 B11 B12 B13 B14 B15 B16 B17 B18 B19 B20 B21 B22 B23 B24 B25 B26 B27 B28 B29 B30 B31 B32 B33 B34 B35 B36 B37 B38 B39 B40 B41 B42 B43 B44 B45 B46 B47 B48 B49 Saved Issue Floor plan 25% ST"
+    }
+  },
+  "walk": {
+    "mash": {
+      "ms": 3462,
+      "clicks": 1,
+      "dbBefore": 1,
+      "dbAfter": 2,
+      "ui": "Home Untitled document P Up to date Untitled document Start 🗺️ This walkthrough is empty Add a floor plan to get started, or delete this walkthrough from Home. Add plan 4",
+      "toasts": 0
+    },
+    "restBurst": {
+      "ms": 42,
+      "statuses": {
+        "201": 20
+      },
+      "db": 22,
+      "fail": null
+    }
+  },
+  "survey": {
+    "createBurst": {
+      "attempted": 50,
+      "dialogOpens": 0,
+      "mashWhileBusy": 0,
+      "ms": 442,
+      "db": 0,
+      "uiIssCodes": 0,
+      "toasts": 0,
+      "http429": 0
+    },
+    "restSeq50": {
+      "ms": 255,
+      "statuses": {
+        "201": 50
+      },
+      "fail": null,
+      "db": 50
+    },
+    "restBurst": {
+      "ms": 56,
+      "statuses": {
+        "201": 20
+      },
+      "sampleFail": null,
+      "dbAfter": 70
+    },
+    "afterReload": {
+      "db": 70,
+      "uiIss": 4
+    },
+    "rename": {
+      "ms": 3992,
+      "dbTitle": "P130-ren-29",
+      "ui": "P130-ren-29",
+      "distinctRenames": "1"
+    },
+    "toggle": {
+      "ms": 306,
+      "toggles": 0,
+      "pressed": null,
+      "freeze": []
+    },
+    "tabs": {
+      "ms": 1664,
+      "errors": [],
+      "dbDocs": 2,
+      "tabCount": 1
+    },
+    "saveMashToasts": 0,
+    "uiCreateFocus": {
+      "uiCreates": 50,
+      "ms": 28007,
+      "db": 50
+    }
+  },
+  "signIn": {
+    "cycles": [
+      {
+        "i": 0,
+        "ok": true,
+        "err": ""
+      },
+      {
+        "i": 1,
+        "ok": true,
+        "err": ""
+      },
+      {
+        "i": 2,
+        "ok": true,
+        "err": ""
+      },
+      {
+        "i": 3,
+        "ok": true,
+        "err": ""
+      },
+      {
+        "i": 4,
+        "ok": true,
+        "err": ""
+      },
+      {
+        "i": 5,
+        "ok": true,
+        "err": ""
+      },
+      {
+        "i": 6,
+        "ok": true,
+        "err": ""
+      },
+      {
+        "i": 7,
+        "ok": true,
+        "err": ""
+      },
+      {
+        "i": 8,
+        "ok": true,
+        "err": ""
+      },
+      {
+        "i": 9,
+        "ok": true,
+        "err": ""
+      },
+      {
+        "i": 10,
+        "ok": true,
+        "err": ""
+      },
+      {
+        "i": 11,
+        "ok": true,
+        "err": ""
+      },
+      {
+        "i": 12,
+        "ok": true,
+        "err": ""
+      },
+      {
+        "i": 13,
+        "ok": true,
+        "err": ""
+      },
+      {
+        "i": 14,
+        "ok": true,
+        "err": ""
+      },
+      {
+        "i": 15,
+        "ok": true,
+        "err": ""
+      },
+      {
+        "i": 16,
+        "ok": true,
+        "err": ""
+      },
+      {
+        "i": 17,
+        "ok": true,
+        "err": ""
+      },
+      {
+        "i": 18,
+        "ok": true,
+        "err": ""
+      },
+      {
+        "i": 19,
+        "ok": true,
+        "err": ""
+      }
+    ],
+    "http429": 0
+  },
+  "gotrue": {
+    "jwt": "3600",
+    "smtpMaxFrequency": "1s",
+    "emailSent": "360000",
+    "verify": "30"
+  },
+  "pageErrors": [],
+  "http429all": []
+}
