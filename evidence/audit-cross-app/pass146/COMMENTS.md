@@ -4,7 +4,7 @@ Local e2e only. One throwaway owner, one 22-page mixed PDF (Letter / Tabloid / l
 
 ## GitHub
 
-- New: Survey issue — PDF page labels (i, A-101) are ignored; jumper, Pages strip, search, and version compare all use 1–n
+- New: Survey #2624 — PDF page labels (i, A-101) are ignored; jumper, Pages strip, search, and version compare all use 1–n
 - Comment: Survey #2142 — same-file version overlay works on this 22-page mixed set (letter p1 and tabloid p11); View still has no two-sheet overlay; Walkthru and Plot still have none
 - Comment: Plot #758 — three-sheet throwaway A1/A2/A3 still has no Overlay or Compare; tabs switch Sheet 1 of 3 → Sheet 2 of 3
 
