@@ -1,0 +1,137 @@
+{
+  "storage": [
+    {
+      "capturedSignHits": [
+        {
+          "status": 200,
+          "url": "http://127.0.0.1:5173/src/services/signedUrlCache.js",
+          "body": "/** * Shared auth-scoped TTL cache and in-flight request deduplicator for Supabase * Storage / R2 signed URLs. * * Cuts redundant `createSignedUrl` / `createSignedUrls` calls (each of which * queries `storage.objects` in Postgres) when switching tabs, re-rendering * thumbnails/covers, or opening the same file multiple times within its TTL, * while strictly clearing cached URLs on sign-out, account\u2026"
+        }
+      ],
+      "storageReqs": [
+        {
+          "method": "POST",
+          "url": "http://127.0.0.1:54421/storage/v1/object/documents/c22f1111-0001-4000-8000-000000000001/5245b613-469f-4068-bbbc-ac9bb7909ff2.pdf",
+          "hasAuth": true,
+          "hasApikey": true
+        },
+        {
+          "method": "GET",
+          "url": "http://127.0.0.1:54421/storage/v1/object/info/documents/c22f1111-0001-4000-8000-000000000001/5245b613-469f-4068-bbbc-ac9bb7909ff2.pdf",
+          "hasAuth": true,
+          "hasApikey": true
+        },
+        {
+          "method": "GET",
+          "url": "http://127.0.0.1:54421/storage/v1/object/info/documents/c22f1111-0001-4000-8000-000000000001/5245b613-469f-4068-bbbc-ac9bb7909ff2.pdf",
+          "hasAuth": true,
+          "hasApikey": true
+        }
+      ],
+      "doc": "5245b613-469f-4068-bbbc-ac9bb7909ff2|c22f1111-0001-4000-8000-000000000001/5245b613-469f-4068-bbbc-ac9bb7909ff2.pdf"
+    },
+    {
+      "label": "object-GET-no-headers",
+      "url": "http://127.0.0.1:54421/storage/v1/object/documents/c22f1111-0001-4000-8000-000000000001/5245b613-469f-4068-bbbc-ac9bb7909ff2.pdf",
+      "status": 400,
+      "ct": "application/json; charset=utf-8",
+      "bytes": 98,
+      "body": "{\"statusCode\":\"404\",\"error\":\"Bucket not found\",\"message\":\"Bucket not found\",\"code\":\"NoSuchBucket\"}"
+    },
+    {
+      "label": "object-GET-anon",
+      "url": "http://127.0.0.1:54421/storage/v1/object/documents/c22f1111-0001-4000-8000-000000000001/5245b613-469f-4068-bbbc-ac9bb7909ff2.pdf",
+      "status": 400,
+      "ct": "application/json; charset=utf-8",
+      "bytes": 88,
+      "body": "{\"statusCode\":\"404\",\"error\":\"not_found\",\"message\":\"Object not found\",\"code\":\"NoSuchKey\"}"
+    },
+    {
+      "label": "object-info-anon",
+      "url": "http://127.0.0.1:54421/storage/v1/object/info/documents/c22f1111-0001-4000-8000-000000000001/5245b613-469f-4068-bbbc-ac9bb7909ff2.pdf",
+      "status": 400,
+      "ct": "application/json; charset=utf-8",
+      "bytes": 88,
+      "body": "{\"statusCode\":\"404\",\"error\":\"not_found\",\"message\":\"Object not found\",\"code\":\"NoSuchKey\"}"
+    },
+    {
+      "label": "object-sign-GET-no-token",
+      "url": "http://127.0.0.1:54421/storage/v1/object/sign/documents/c22f1111-0001-4000-8000-000000000001/5245b613-469f-4068-bbbc-ac9bb7909ff2.pdf",
+      "status": 400,
+      "ct": "application/json; charset=utf-8",
+      "bytes": 120,
+      "body": "{\"statusCode\":\"400\",\"error\":\"Error\",\"message\":\"querystring must have required property 'token'\",\"code\":\"InvalidRequest\"}"
+    },
+    {
+      "label": "public-object",
+      "url": "http://127.0.0.1:54421/storage/v1/object/public/documents/c22f1111-0001-4000-8000-000000000001/5245b613-469f-4068-bbbc-ac9bb7909ff2.pdf",
+      "status": 400,
+      "ct": "application/json; charset=utf-8",
+      "bytes": 98,
+      "body": "{\"statusCode\":\"404\",\"error\":\"Bucket not found\",\"message\":\"Bucket not found\",\"code\":\"NoSuchBucket\"}"
+    }
+  ],
+  "rest": [
+    {
+      "label": "anon-doc-by-id",
+      "status": 200,
+      "body": "[]"
+    },
+    {
+      "label": "anon-project-by-id",
+      "status": 200,
+      "body": "[]"
+    },
+    {
+      "label": "anon-documents-list",
+      "status": 200,
+      "body": "[]"
+    },
+    {
+      "label": "walk-home-unsigned",
+      "status": 307,
+      "loc": "http://127.0.0.1:3000/auth",
+      "body": ""
+    },
+    {
+      "label": "walk-project-walk-unsigned",
+      "status": 401,
+      "body": "{\"error\":\"Unauthorized\",\"redirectTo\":\"/auth?next=%2Fsurvey-projects%2Fa22f1111-0010-4000-8000-000000000010%2Fwalks%2Fd22f1111-0001-4000-8000-000000000001\"}"
+    }
+  ],
+  "walk": [
+    {
+      "href": "http://127.0.0.1:3000/walkthroughs/d22f1111-0001-4000-8000-000000000001",
+      "text": "Home P122ZIG307e walk P Up to date P122ZIG307e walk Start \ud83d\uddfa\ufe0f This walkthrough is empty Add a floor plan to get started, or delete this walkthrough from Home. Add plan 4"
+    }
+  ],
+  "plot": [
+    {
+      "href": "http://127.0.0.1:5174/",
+      "sawP12": true,
+      "sawP122": false,
+      "text": "Plot Shop drawings for a job. One .plt in the job folder. New Project Open\u2026 RECENT P12Pass12Job \u00b7 P12Pass12Plot.plt"
+    }
+  ],
+  "grantProbe": [
+    {
+      "url": "http://127.0.0.1:54421/auth/v1/token?grant_type=password",
+      "note": "Unsigned Survey posted a Vite dev auto-login grant. Status 400 invalid_credentials. Body omitted."
+    }
+  ],
+  "attest": {
+    "eddie": "editor",
+    "sample": "E2E Sample Project",
+    "p19": "0",
+    "leftover": "0",
+    "plotJobs": [
+      "P12Pass12Job"
+    ],
+    "jwt": "3600",
+    "ok": true
+  },
+  "jwt": {
+    "expires_in": 3600,
+    "env": "3600"
+  }
+}

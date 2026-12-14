@@ -1,0 +1,1578 @@
+{
+  "jwt": {
+    "before": "3600",
+    "expires_in": "3600",
+    "env": "3600"
+  },
+  "attest": {
+    "eddie": "editor",
+    "sample": "E2E Sample Project",
+    "p19": "0",
+    "plotJobs": [
+      "P122ZIG307e",
+      "P12Pass12Job"
+    ],
+    "protectedUntouched": true,
+    "after": {
+      "eddie": "editor",
+      "sample": "E2E Sample Project",
+      "p19": "0",
+      "leftover": "0",
+      "plotJobs": [
+        "P12Pass12Job"
+      ],
+      "jwt": "3600"
+    },
+    "ok": true
+  },
+  "routes": [
+    {
+      "id": "s-home",
+      "app": "survey",
+      "asked": "http://127.0.0.1:5173/",
+      "hrefEarly": "http://127.0.0.1:5173/",
+      "hrefLate": "http://127.0.0.1:5173/",
+      "redirected": false,
+      "earlyShow": "",
+      "settledShow": "Home Survey Documents All files 0 Shared by me Shared with me 0 Projects Templates Archive Sign in Documents 0 files Ctrl K Export list New / Import File Sheet Status Project Last opened Created Last edited ↓ Size No documents yet Upload a PDF, or drag one here, to start marking …",
+      "titleEarly": "Survey",
+      "titleLate": "Survey",
+      "earlyLeak": [],
+      "lateLeak": [],
+      "flash": [],
+      "netLeaks": [],
+      "net": [
+        {
+          "status": 200,
+          "method": "POST",
+          "url": "http://127.0.0.1:54421/rest/v1/rpc/get_my_feature_flags",
+          "body": "{\"suite\": false, \"layers\": false, \"pdf-r2\": false, \"one-look\": false, \"pro-lock\": false, \"tab-keys\": false, \"help-menu\": false, \"home-tags\": true, \"link-tool\": false, \"mark-note\": true, \"menu-keys\": false, \"note-tool\": f…"
+        },
+        {
+          "status": 400,
+          "method": "POST",
+          "url": "http://127.0.0.1:54421/auth/v1/token?grant_type=password",
+          "body": "{\"code\":\"invalid_credentials\",\"message\":\"Invalid login credentials\"}"
+        }
+      ],
+      "edgeCalls": []
+    },
+    {
+      "id": "s-project",
+      "app": "survey",
+      "asked": "http://127.0.0.1:5173/?project=a22f1111-0010-4000-8000-000000000010",
+      "hrefEarly": "http://127.0.0.1:5173/?project=a22f1111-0010-4000-8000-000000000010",
+      "hrefLate": "http://127.0.0.1:5173/?project=a22f1111-0010-4000-8000-000000000010",
+      "redirected": false,
+      "earlyShow": "",
+      "settledShow": "Home Survey Documents All files 0 Shared by me Shared with me 0 Projects Templates Archive Sign in Documents 0 files Ctrl K Export list New / Import File Sheet Status Project Last opened Created Last edited ↓ Size No documents yet Upload a PDF, or drag one here, to start marking …",
+      "titleEarly": "Survey",
+      "titleLate": "Survey",
+      "earlyLeak": [],
+      "lateLeak": [],
+      "flash": [],
+      "netLeaks": [],
+      "net": [
+        {
+          "status": 200,
+          "method": "POST",
+          "url": "http://127.0.0.1:54421/rest/v1/rpc/get_my_feature_flags",
+          "body": "{\"suite\": false, \"layers\": false, \"pdf-r2\": false, \"one-look\": false, \"pro-lock\": false, \"tab-keys\": false, \"help-menu\": false, \"home-tags\": true, \"link-tool\": false, \"mark-note\": true, \"menu-keys\": false, \"note-tool\": f…"
+        },
+        {
+          "status": 400,
+          "method": "POST",
+          "url": "http://127.0.0.1:54421/auth/v1/token?grant_type=password",
+          "body": "{\"code\":\"invalid_credentials\",\"message\":\"Invalid login credentials\"}"
+        }
+      ],
+      "edgeCalls": []
+    },
+    {
+      "id": "s-project-doc",
+      "app": "survey",
+      "asked": "http://127.0.0.1:5173/?project=a22f1111-0010-4000-8000-000000000010&doc=bb15fc7e-2f33-47bb-a907-8164dd2044b1",
+      "hrefEarly": "http://127.0.0.1:5173/?project=a22f1111-0010-4000-8000-000000000010&doc=bb15fc7e-2f33-47bb-a907-8164dd2044b1",
+      "hrefLate": "http://127.0.0.1:5173/?project=a22f1111-0010-4000-8000-000000000010&doc=bb15fc7e-2f33-47bb-a907-8164dd2044b1",
+      "redirected": false,
+      "earlyShow": "",
+      "settledShow": "Home Survey Documents All files 0 Shared by me Shared with me 0 Projects Templates Archive Sign in Documents 0 files Ctrl K Export list New / Import File Sheet Status Project Last opened Created Last edited ↓ Size No documents yet Upload a PDF, or drag one here, to start marking …",
+      "titleEarly": "Survey",
+      "titleLate": "Survey",
+      "earlyLeak": [],
+      "lateLeak": [],
+      "flash": [],
+      "netLeaks": [],
+      "net": [
+        {
+          "status": 200,
+          "method": "POST",
+          "url": "http://127.0.0.1:54421/rest/v1/rpc/get_my_feature_flags",
+          "body": "{\"suite\": false, \"layers\": false, \"pdf-r2\": false, \"one-look\": false, \"pro-lock\": false, \"tab-keys\": false, \"help-menu\": false, \"home-tags\": true, \"link-tool\": false, \"mark-note\": true, \"menu-keys\": false, \"note-tool\": f…"
+        },
+        {
+          "status": 400,
+          "method": "POST",
+          "url": "http://127.0.0.1:54421/auth/v1/token?grant_type=password",
+          "body": "{\"code\":\"invalid_credentials\",\"message\":\"Invalid login credentials\"}"
+        }
+      ],
+      "edgeCalls": []
+    },
+    {
+      "id": "s-docid",
+      "app": "survey",
+      "asked": "http://127.0.0.1:5173/?docId=bb15fc7e-2f33-47bb-a907-8164dd2044b1",
+      "hrefEarly": "http://127.0.0.1:5173/?docId=bb15fc7e-2f33-47bb-a907-8164dd2044b1",
+      "hrefLate": "http://127.0.0.1:5173/?docId=bb15fc7e-2f33-47bb-a907-8164dd2044b1",
+      "redirected": false,
+      "earlyShow": "",
+      "settledShow": "Home Survey Documents All files 0 Shared by me Shared with me 0 Projects Templates Archive Sign in Documents 0 files Ctrl K Export list New / Import File Sheet Status Project Last opened Created Last edited ↓ Size No documents yet Upload a PDF, or drag one here, to start marking …",
+      "titleEarly": "Survey",
+      "titleLate": "Survey",
+      "earlyLeak": [],
+      "lateLeak": [],
+      "flash": [],
+      "netLeaks": [],
+      "net": [
+        {
+          "status": 200,
+          "method": "POST",
+          "url": "http://127.0.0.1:54421/rest/v1/rpc/get_my_feature_flags",
+          "body": "{\"suite\": false, \"layers\": false, \"pdf-r2\": false, \"one-look\": false, \"pro-lock\": false, \"tab-keys\": false, \"help-menu\": false, \"home-tags\": true, \"link-tool\": false, \"mark-note\": true, \"menu-keys\": false, \"note-tool\": f…"
+        },
+        {
+          "status": 400,
+          "method": "POST",
+          "url": "http://127.0.0.1:54421/auth/v1/token?grant_type=password",
+          "body": "{\"code\":\"invalid_credentials\",\"message\":\"Invalid login credentials\"}"
+        }
+      ],
+      "edgeCalls": []
+    },
+    {
+      "id": "s-invite",
+      "app": "survey",
+      "asked": "http://127.0.0.1:5173/invite/p122-not-a-token",
+      "hrefEarly": "http://127.0.0.1:5173/invite/p122-not-a-token",
+      "hrefLate": "http://127.0.0.1:5173/invite/p122-not-a-token",
+      "redirected": false,
+      "earlyShow": "",
+      "settledShow": "Survey · Invite Sign in to accept this invite Sign in or create a free Kal Voe account to accept this invite. Sign in to continue Create free account",
+      "titleEarly": "Survey",
+      "titleLate": "Survey",
+      "earlyLeak": [],
+      "lateLeak": [],
+      "flash": [],
+      "netLeaks": [],
+      "net": [
+        {
+          "status": 200,
+          "method": "POST",
+          "url": "http://127.0.0.1:54421/rest/v1/rpc/get_my_feature_flags",
+          "body": "{\"suite\": false, \"layers\": false, \"pdf-r2\": false, \"one-look\": false, \"pro-lock\": false, \"tab-keys\": false, \"help-menu\": false, \"home-tags\": true, \"link-tool\": false, \"mark-note\": true, \"menu-keys\": false, \"note-tool\": f…"
+        },
+        {
+          "status": 400,
+          "method": "POST",
+          "url": "http://127.0.0.1:54421/auth/v1/token?grant_type=password",
+          "body": "{\"code\":\"invalid_credentials\",\"message\":\"Invalid login credentials\"}"
+        }
+      ],
+      "edgeCalls": []
+    },
+    {
+      "id": "s-guest",
+      "app": "survey",
+      "asked": "http://127.0.0.1:5173/?guest=[redacted]",
+      "hrefEarly": "http://127.0.0.1:5173/?guest=[redacted]",
+      "hrefLate": "http://127.0.0.1:5173/?guest=[redacted]",
+      "redirected": false,
+      "earlyShow": "",
+      "settledShow": "Home Survey Documents All files 0 Shared by me Shared with me 0 Projects Templates Archive Sign in Documents 0 files Ctrl K Export list New / Import File Sheet Status Project Last opened Created Last edited ↓ Size No documents yet Upload a PDF, or drag one here, to start marking …",
+      "titleEarly": "Survey",
+      "titleLate": "Survey",
+      "earlyLeak": [],
+      "lateLeak": [],
+      "flash": [],
+      "netLeaks": [],
+      "net": [
+        {
+          "status": 200,
+          "method": "POST",
+          "url": "http://127.0.0.1:54421/rest/v1/rpc/get_my_feature_flags",
+          "body": "{\"suite\": false, \"layers\": false, \"pdf-r2\": false, \"one-look\": false, \"pro-lock\": false, \"tab-keys\": false, \"help-menu\": false, \"home-tags\": true, \"link-tool\": false, \"mark-note\": true, \"menu-keys\": false, \"note-tool\": f…"
+        },
+        {
+          "status": 400,
+          "method": "POST",
+          "url": "http://127.0.0.1:54421/auth/v1/token?grant_type=password",
+          "body": "{\"code\":\"invalid_credentials\",\"message\":\"Invalid login credentials\"}"
+        }
+      ],
+      "edgeCalls": []
+    },
+    {
+      "id": "s-flags",
+      "app": "survey",
+      "asked": "http://127.0.0.1:5173/flags",
+      "hrefEarly": "http://127.0.0.1:5173/flags",
+      "hrefLate": "http://127.0.0.1:5173/flags",
+      "redirected": false,
+      "earlyShow": "",
+      "settledShow": "Feature switches Sign in to manage which unfinished features people can see. Sign in",
+      "titleEarly": "Survey",
+      "titleLate": "Survey",
+      "earlyLeak": [],
+      "lateLeak": [],
+      "flash": [],
+      "netLeaks": [],
+      "net": [
+        {
+          "status": 200,
+          "method": "POST",
+          "url": "http://127.0.0.1:54421/rest/v1/rpc/get_my_feature_flags",
+          "body": "{\"suite\": false, \"layers\": false, \"pdf-r2\": false, \"one-look\": false, \"pro-lock\": false, \"tab-keys\": false, \"help-menu\": false, \"home-tags\": true, \"link-tool\": false, \"mark-note\": true, \"menu-keys\": false, \"note-tool\": f…"
+        },
+        {
+          "status": 400,
+          "method": "POST",
+          "url": "http://127.0.0.1:54421/auth/v1/token?grant_type=password",
+          "body": "{\"code\":\"invalid_credentials\",\"message\":\"Invalid login credentials\"}"
+        }
+      ],
+      "edgeCalls": []
+    },
+    {
+      "id": "s-kits",
+      "app": "survey",
+      "asked": "http://127.0.0.1:5173/kits",
+      "hrefEarly": "http://127.0.0.1:5173/kits",
+      "hrefLate": "http://127.0.0.1:5173/kits",
+      "redirected": false,
+      "earlyShow": "",
+      "settledShow": "Kits Sign in to manage customers' Excel layouts. Sign in",
+      "titleEarly": "Survey",
+      "titleLate": "Survey",
+      "earlyLeak": [],
+      "lateLeak": [],
+      "flash": [],
+      "netLeaks": [],
+      "net": [
+        {
+          "status": 200,
+          "method": "POST",
+          "url": "http://127.0.0.1:54421/rest/v1/rpc/get_my_feature_flags",
+          "body": "{\"suite\": false, \"layers\": false, \"pdf-r2\": false, \"one-look\": false, \"pro-lock\": false, \"tab-keys\": false, \"help-menu\": false, \"home-tags\": true, \"link-tool\": false, \"mark-note\": true, \"menu-keys\": false, \"note-tool\": f…"
+        },
+        {
+          "status": 400,
+          "method": "POST",
+          "url": "http://127.0.0.1:54421/auth/v1/token?grant_type=password",
+          "body": "{\"code\":\"invalid_credentials\",\"message\":\"Invalid login credentials\"}"
+        }
+      ],
+      "edgeCalls": []
+    },
+    {
+      "id": "s-reset",
+      "app": "survey",
+      "asked": "http://127.0.0.1:5173/reset-password",
+      "hrefEarly": "http://127.0.0.1:5173/reset-password",
+      "hrefLate": "http://127.0.0.1:5173/reset-password",
+      "redirected": false,
+      "earlyShow": "",
+      "settledShow": "Survey · Reset password This reset link is no longer valid The link may have expired or already been used. Enter your email and we'll send you a new one. Email Request a new link Back to Survey",
+      "titleEarly": "Survey",
+      "titleLate": "Survey",
+      "earlyLeak": [],
+      "lateLeak": [],
+      "flash": [],
+      "netLeaks": [],
+      "net": [
+        {
+          "status": 200,
+          "method": "POST",
+          "url": "http://127.0.0.1:54421/rest/v1/rpc/get_my_feature_flags",
+          "body": "{\"suite\": false, \"layers\": false, \"pdf-r2\": false, \"one-look\": false, \"pro-lock\": false, \"tab-keys\": false, \"help-menu\": false, \"home-tags\": true, \"link-tool\": false, \"mark-note\": true, \"menu-keys\": false, \"note-tool\": f…"
+        },
+        {
+          "status": 400,
+          "method": "POST",
+          "url": "http://127.0.0.1:54421/auth/v1/token?grant_type=password",
+          "body": "{\"code\":\"invalid_credentials\",\"message\":\"Invalid login credentials\"}"
+        }
+      ],
+      "edgeCalls": []
+    },
+    {
+      "id": "s-agent",
+      "app": "survey",
+      "asked": "http://127.0.0.1:5173/agent-link",
+      "hrefEarly": "http://127.0.0.1:5173/agent-link",
+      "hrefLate": "http://127.0.0.1:5173/agent-link",
+      "redirected": false,
+      "earlyShow": "",
+      "settledShow": "Sign in or create a free account An AI agent asked to use Survey for you. The account is yours: it uses your email, starts on the free plan, and only you can pay or change it. Sign in or sign up",
+      "titleEarly": "Survey",
+      "titleLate": "Survey",
+      "earlyLeak": [],
+      "lateLeak": [],
+      "flash": [],
+      "netLeaks": [],
+      "net": [
+        {
+          "status": 200,
+          "method": "POST",
+          "url": "http://127.0.0.1:54421/rest/v1/rpc/get_my_feature_flags",
+          "body": "{\"suite\": false, \"layers\": false, \"pdf-r2\": false, \"one-look\": false, \"pro-lock\": false, \"tab-keys\": false, \"help-menu\": false, \"home-tags\": true, \"link-tool\": false, \"mark-note\": true, \"menu-keys\": false, \"note-tool\": f…"
+        },
+        {
+          "status": 400,
+          "method": "POST",
+          "url": "http://127.0.0.1:54421/auth/v1/token?grant_type=password",
+          "body": "{\"code\":\"invalid_credentials\",\"message\":\"Invalid login credentials\"}"
+        }
+      ],
+      "edgeCalls": []
+    },
+    {
+      "id": "s-oauth",
+      "app": "survey",
+      "asked": "http://127.0.0.1:5173/oauth/consent",
+      "hrefEarly": "http://127.0.0.1:5173/oauth/consent",
+      "hrefLate": "http://127.0.0.1:5173/oauth/consent",
+      "redirected": false,
+      "earlyShow": "",
+      "settledShow": "Sign in or create a free account An AI agent asked to use Survey for you. The account is yours: it uses your email, starts on the free plan, and only you can pay or change it. Sign in or sign up",
+      "titleEarly": "Survey",
+      "titleLate": "Survey",
+      "earlyLeak": [],
+      "lateLeak": [],
+      "flash": [],
+      "netLeaks": [],
+      "net": [
+        {
+          "status": 200,
+          "method": "POST",
+          "url": "http://127.0.0.1:54421/rest/v1/rpc/get_my_feature_flags",
+          "body": "{\"suite\": false, \"layers\": false, \"pdf-r2\": false, \"one-look\": false, \"pro-lock\": false, \"tab-keys\": false, \"help-menu\": false, \"home-tags\": true, \"link-tool\": false, \"mark-note\": true, \"menu-keys\": false, \"note-tool\": f…"
+        },
+        {
+          "status": 400,
+          "method": "POST",
+          "url": "http://127.0.0.1:54421/auth/v1/token?grant_type=password",
+          "body": "{\"code\":\"invalid_credentials\",\"message\":\"Invalid login credentials\"}"
+        }
+      ],
+      "edgeCalls": []
+    },
+    {
+      "id": "s-agentid",
+      "app": "survey",
+      "asked": "http://127.0.0.1:5173/agentid/callback",
+      "hrefEarly": "http://127.0.0.1:5173/agentid/callback",
+      "hrefLate": "http://127.0.0.1:5173/agentid/callback",
+      "redirected": false,
+      "earlyShow": "",
+      "settledShow": "Agent sign-in received An AI agent is proving who it is to Survey. It reads what it needs from this page's address. You can close this tab.",
+      "titleEarly": "Survey",
+      "titleLate": "Survey",
+      "earlyLeak": [],
+      "lateLeak": [],
+      "flash": [],
+      "netLeaks": [],
+      "net": [
+        {
+          "status": 200,
+          "method": "POST",
+          "url": "http://127.0.0.1:54421/rest/v1/rpc/get_my_feature_flags",
+          "body": "{\"suite\": false, \"layers\": false, \"pdf-r2\": false, \"one-look\": false, \"pro-lock\": false, \"tab-keys\": false, \"help-menu\": false, \"home-tags\": true, \"link-tool\": false, \"mark-note\": true, \"menu-keys\": false, \"note-tool\": f…"
+        },
+        {
+          "status": 400,
+          "method": "POST",
+          "url": "http://127.0.0.1:54421/auth/v1/token?grant_type=password",
+          "body": "{\"code\":\"invalid_credentials\",\"message\":\"Invalid login credentials\"}"
+        }
+      ],
+      "edgeCalls": []
+    },
+    {
+      "id": "s-sign",
+      "app": "survey",
+      "asked": "http://127.0.0.1:5173/sign/p122-not-a-token",
+      "hrefEarly": "http://127.0.0.1:5173/sign/p122-not-a-token",
+      "hrefLate": "http://127.0.0.1:5173/sign/p122-not-a-token",
+      "redirected": false,
+      "earlyShow": "",
+      "settledShow": "Survey · Signature This link doesn't work Open Add signature on your computer, pick Phone and scan the new code. Back to Survey",
+      "titleEarly": "Survey",
+      "titleLate": "Survey",
+      "earlyLeak": [],
+      "lateLeak": [],
+      "flash": [],
+      "netLeaks": [],
+      "net": [
+        {
+          "status": 200,
+          "method": "POST",
+          "url": "http://127.0.0.1:54421/rest/v1/rpc/get_my_feature_flags",
+          "body": "{\"suite\": false, \"layers\": false, \"pdf-r2\": false, \"one-look\": false, \"pro-lock\": false, \"tab-keys\": false, \"help-menu\": false, \"home-tags\": true, \"link-tool\": false, \"mark-note\": true, \"menu-keys\": false, \"note-tool\": f…"
+        }
+      ],
+      "edgeCalls": []
+    },
+    {
+      "id": "s-teams",
+      "app": "survey",
+      "asked": "http://127.0.0.1:5173/teams",
+      "hrefEarly": "http://127.0.0.1:5173/teams",
+      "hrefLate": "http://127.0.0.1:5173/teams",
+      "redirected": false,
+      "earlyShow": "",
+      "settledShow": "Home Survey Documents All files 0 Shared by me Shared with me 0 Projects Templates Archive Sign in Documents 0 files Ctrl K Export list New / Import File Sheet Status Project Last opened Created Last edited ↓ Size No documents yet Upload a PDF, or drag one here, to start marking …",
+      "titleEarly": "Survey",
+      "titleLate": "Survey",
+      "earlyLeak": [],
+      "lateLeak": [],
+      "flash": [],
+      "netLeaks": [],
+      "net": [
+        {
+          "status": 200,
+          "method": "POST",
+          "url": "http://127.0.0.1:54421/rest/v1/rpc/get_my_feature_flags",
+          "body": "{\"suite\": false, \"layers\": false, \"pdf-r2\": false, \"one-look\": false, \"pro-lock\": false, \"tab-keys\": false, \"help-menu\": false, \"home-tags\": true, \"link-tool\": false, \"mark-note\": true, \"menu-keys\": false, \"note-tool\": f…"
+        },
+        {
+          "status": 400,
+          "method": "POST",
+          "url": "http://127.0.0.1:54421/auth/v1/token?grant_type=password",
+          "body": "{\"code\":\"invalid_credentials\",\"message\":\"Invalid login credentials\"}"
+        }
+      ],
+      "edgeCalls": []
+    },
+    {
+      "id": "s-settings",
+      "app": "survey",
+      "asked": "http://127.0.0.1:5173/settings",
+      "hrefEarly": "http://127.0.0.1:5173/settings",
+      "hrefLate": "http://127.0.0.1:5173/settings",
+      "redirected": false,
+      "earlyShow": "",
+      "settledShow": "Home Survey Documents All files 0 Shared by me Shared with me 0 Projects Templates Archive Sign in Documents 0 files Ctrl K Export list New / Import File Sheet Status Project Last opened Created Last edited ↓ Size No documents yet Upload a PDF, or drag one here, to start marking …",
+      "titleEarly": "Survey",
+      "titleLate": "Survey",
+      "earlyLeak": [],
+      "lateLeak": [],
+      "flash": [],
+      "netLeaks": [],
+      "net": [
+        {
+          "status": 400,
+          "method": "POST",
+          "url": "http://127.0.0.1:54421/auth/v1/token?grant_type=password",
+          "body": "{\"code\":\"invalid_credentials\",\"message\":\"Invalid login credentials\"}"
+        },
+        {
+          "status": 200,
+          "method": "POST",
+          "url": "http://127.0.0.1:54421/rest/v1/rpc/get_my_feature_flags",
+          "body": "{\"suite\": false, \"layers\": false, \"pdf-r2\": false, \"one-look\": false, \"pro-lock\": false, \"tab-keys\": false, \"help-menu\": false, \"home-tags\": true, \"link-tool\": false, \"mark-note\": true, \"menu-keys\": false, \"note-tool\": f…"
+        }
+      ],
+      "edgeCalls": []
+    },
+    {
+      "id": "s-admin",
+      "app": "survey",
+      "asked": "http://127.0.0.1:5173/admin",
+      "hrefEarly": "http://127.0.0.1:5173/admin",
+      "hrefLate": "http://127.0.0.1:5173/admin",
+      "redirected": false,
+      "earlyShow": "",
+      "settledShow": "Home Survey Documents All files 0 Shared by me Shared with me 0 Projects Templates Archive Sign in Documents 0 files Ctrl K Export list New / Import File Sheet Status Project Last opened Created Last edited ↓ Size No documents yet Upload a PDF, or drag one here, to start marking …",
+      "titleEarly": "Survey",
+      "titleLate": "Survey",
+      "earlyLeak": [],
+      "lateLeak": [],
+      "flash": [],
+      "netLeaks": [],
+      "net": [
+        {
+          "status": 200,
+          "method": "POST",
+          "url": "http://127.0.0.1:54421/rest/v1/rpc/get_my_feature_flags",
+          "body": "{\"suite\": false, \"layers\": false, \"pdf-r2\": false, \"one-look\": false, \"pro-lock\": false, \"tab-keys\": false, \"help-menu\": false, \"home-tags\": true, \"link-tool\": false, \"mark-note\": true, \"menu-keys\": false, \"note-tool\": f…"
+        },
+        {
+          "status": 400,
+          "method": "POST",
+          "url": "http://127.0.0.1:54421/auth/v1/token?grant_type=password",
+          "body": "{\"code\":\"invalid_credentials\",\"message\":\"Invalid login credentials\"}"
+        }
+      ],
+      "edgeCalls": []
+    },
+    {
+      "id": "s-account",
+      "app": "survey",
+      "asked": "http://127.0.0.1:5173/account",
+      "hrefEarly": "http://127.0.0.1:5173/account",
+      "hrefLate": "http://127.0.0.1:5173/account",
+      "redirected": false,
+      "earlyShow": "",
+      "settledShow": "Home Survey Documents All files 0 Shared by me Shared with me 0 Projects Templates Archive Sign in Documents 0 files Ctrl K Export list New / Import File Sheet Status Project Last opened Created Last edited ↓ Size No documents yet Upload a PDF, or drag one here, to start marking …",
+      "titleEarly": "Survey",
+      "titleLate": "Survey",
+      "earlyLeak": [],
+      "lateLeak": [],
+      "flash": [],
+      "netLeaks": [],
+      "net": [
+        {
+          "status": 400,
+          "method": "POST",
+          "url": "http://127.0.0.1:54421/auth/v1/token?grant_type=password",
+          "body": "{\"code\":\"invalid_credentials\",\"message\":\"Invalid login credentials\"}"
+        },
+        {
+          "status": 200,
+          "method": "POST",
+          "url": "http://127.0.0.1:54421/rest/v1/rpc/get_my_feature_flags",
+          "body": "{\"suite\": false, \"layers\": false, \"pdf-r2\": false, \"one-look\": false, \"pro-lock\": false, \"tab-keys\": false, \"help-menu\": false, \"home-tags\": true, \"link-tool\": false, \"mark-note\": true, \"menu-keys\": false, \"note-tool\": f…"
+        }
+      ],
+      "edgeCalls": []
+    },
+    {
+      "id": "s-share",
+      "app": "survey",
+      "asked": "http://127.0.0.1:5173/share/p122-not-a-token",
+      "hrefEarly": "http://127.0.0.1:5173/share/p122-not-a-token",
+      "hrefLate": "http://127.0.0.1:5173/share/p122-not-a-token",
+      "redirected": false,
+      "earlyShow": "",
+      "settledShow": "Home Survey Documents All files 0 Shared by me Shared with me 0 Projects Templates Archive Sign in Documents 0 files Ctrl K Export list New / Import File Sheet Status Project Last opened Created Last edited ↓ Size No documents yet Upload a PDF, or drag one here, to start marking …",
+      "titleEarly": "Survey",
+      "titleLate": "Survey",
+      "earlyLeak": [],
+      "lateLeak": [],
+      "flash": [],
+      "netLeaks": [],
+      "net": [
+        {
+          "status": 400,
+          "method": "POST",
+          "url": "http://127.0.0.1:54421/auth/v1/token?grant_type=password",
+          "body": "{\"code\":\"invalid_credentials\",\"message\":\"Invalid login credentials\"}"
+        },
+        {
+          "status": 200,
+          "method": "POST",
+          "url": "http://127.0.0.1:54421/rest/v1/rpc/get_my_feature_flags",
+          "body": "{\"suite\": false, \"layers\": false, \"pdf-r2\": false, \"one-look\": false, \"pro-lock\": false, \"tab-keys\": false, \"help-menu\": false, \"home-tags\": true, \"link-tool\": false, \"mark-note\": true, \"menu-keys\": false, \"note-tool\": f…"
+        }
+      ],
+      "edgeCalls": []
+    },
+    {
+      "id": "w-home",
+      "app": "walk",
+      "asked": "http://127.0.0.1:3000/",
+      "hrefEarly": "http://127.0.0.1:3000/",
+      "hrefLate": "http://127.0.0.1:3000/",
+      "redirected": false,
+      "earlyShow": "Walkthru Walk the site with your plans. Every note lands on the right spot. Set up the floor plan on a computer, walk it with your phone, and drop a node on each thing you find. Photos, voice notes and notes stay with it, and it all syncs back. Sign in Create account Just need to…",
+      "settledShow": "Walkthru Walk the site with your plans. Every note lands on the right spot. Set up the floor plan on a computer, walk it with your phone, and drop a node on each thing you find. Photos, voice notes and notes stay with it, and it all syncs back. Sign in Create account Just need to…",
+      "titleEarly": "Walkthru",
+      "titleLate": "Walkthru",
+      "earlyLeak": [],
+      "lateLeak": [],
+      "flash": [],
+      "netLeaks": [],
+      "net": [
+        {
+          "status": 200,
+          "method": "GET",
+          "url": "http://127.0.0.1:3000/api/_page-data/bootstrap",
+          "body": "{\"user\":null,\"blockedFromNightly\":false,\"stableUrl\":null,\"isNightly\":false,\"releaseChannel\":\"stable\",\"isDev\":true,\"oauthProviders\":[],\"transcriptionReady\":{\"cloud\":false,\"local\":false}}"
+        },
+        {
+          "status": 200,
+          "method": "GET",
+          "url": "http://127.0.0.1:3000/api/_page-data/bootstrap",
+          "body": "{\"user\":null,\"blockedFromNightly\":false,\"stableUrl\":null,\"isNightly\":false,\"releaseChannel\":\"stable\",\"isDev\":true,\"oauthProviders\":[],\"transcriptionReady\":{\"cloud\":false,\"local\":false}}"
+        }
+      ],
+      "edgeCalls": []
+    },
+    {
+      "id": "w-auth",
+      "app": "walk",
+      "asked": "http://127.0.0.1:3000/auth",
+      "hrefEarly": "http://127.0.0.1:3000/auth",
+      "hrefLate": "http://127.0.0.1:3000/auth",
+      "redirected": false,
+      "earlyShow": "Walkthru Welcome back Sign in to your Kal Voe account Email Password Sign in Sign in with your company's sign-in Don't have an account? Create an account Forgot password? The same Kal Voe account works in Walkthru, Survey and Plot, on web and phone. Privacy Policy Terms of Servic…",
+      "settledShow": "Walkthru Welcome back Sign in to your Kal Voe account Email Password Sign in Sign in with your company's sign-in Don't have an account? Create an account Forgot password? The same Kal Voe account works in Walkthru, Survey and Plot, on web and phone. Privacy Policy Terms of Servic…",
+      "titleEarly": "Walkthru",
+      "titleLate": "Walkthru",
+      "earlyLeak": [],
+      "lateLeak": [],
+      "flash": [],
+      "netLeaks": [],
+      "net": [
+        {
+          "status": 200,
+          "method": "GET",
+          "url": "http://127.0.0.1:3000/api/_page-data/auth-state",
+          "body": "{\"typedEmail\":\"\",\"oauthProviders\":[]}"
+        },
+        {
+          "status": 200,
+          "method": "GET",
+          "url": "http://127.0.0.1:3000/api/_page-data/bootstrap",
+          "body": "{\"user\":null,\"blockedFromNightly\":false,\"stableUrl\":null,\"isNightly\":false,\"releaseChannel\":\"stable\",\"isDev\":true,\"oauthProviders\":[],\"transcriptionReady\":{\"cloud\":false,\"local\":false}}"
+        },
+        {
+          "status": 200,
+          "method": "GET",
+          "url": "http://127.0.0.1:3000/api/_page-data/auth-state",
+          "body": "{\"typedEmail\":\"\",\"oauthProviders\":[]}"
+        },
+        {
+          "status": 200,
+          "method": "GET",
+          "url": "http://127.0.0.1:3000/api/_page-data/bootstrap",
+          "body": "{\"user\":null,\"blockedFromNightly\":false,\"stableUrl\":null,\"isNightly\":false,\"releaseChannel\":\"stable\",\"isDev\":true,\"oauthProviders\":[],\"transcriptionReady\":{\"cloud\":false,\"local\":false}}"
+        }
+      ],
+      "edgeCalls": []
+    },
+    {
+      "id": "w-walk",
+      "app": "walk",
+      "asked": "http://127.0.0.1:3000/walkthroughs/d22f1111-0001-4000-8000-000000000001",
+      "hrefEarly": "http://127.0.0.1:3000/auth?next=%2Fwalkthroughs%2Fd22f1111-0001-4000-8000-000000000001",
+      "hrefLate": "http://127.0.0.1:3000/auth?next=%2Fwalkthroughs%2Fd22f1111-0001-4000-8000-000000000001",
+      "redirected": true,
+      "earlyShow": "Walkthru Welcome back Sign in to your Kal Voe account Email Password Sign in Sign in with your company's sign-in Don't have an account? Create an account Forgot password? The same Kal Voe account works in Walkthru, Survey and Plot, on web and phone. Privacy Policy Terms of Servic…",
+      "settledShow": "Walkthru Welcome back Sign in to your Kal Voe account Email Password Sign in Sign in with your company's sign-in Don't have an account? Create an account Forgot password? The same Kal Voe account works in Walkthru, Survey and Plot, on web and phone. Privacy Policy Terms of Servic…",
+      "titleEarly": "Walkthru",
+      "titleLate": "Walkthru",
+      "earlyLeak": [],
+      "lateLeak": [],
+      "flash": [],
+      "netLeaks": [],
+      "net": [
+        {
+          "status": 200,
+          "method": "GET",
+          "url": "http://127.0.0.1:3000/api/_page-data/bootstrap",
+          "body": "{\"user\":null,\"blockedFromNightly\":false,\"stableUrl\":null,\"isNightly\":false,\"releaseChannel\":\"stable\",\"isDev\":true,\"oauthProviders\":[],\"transcriptionReady\":{\"cloud\":false,\"local\":false}}"
+        },
+        {
+          "status": 200,
+          "method": "GET",
+          "url": "http://127.0.0.1:3000/api/_page-data/bootstrap",
+          "body": "{\"user\":null,\"blockedFromNightly\":false,\"stableUrl\":null,\"isNightly\":false,\"releaseChannel\":\"stable\",\"isDev\":true,\"oauthProviders\":[],\"transcriptionReady\":{\"cloud\":false,\"local\":false}}"
+        }
+      ],
+      "edgeCalls": []
+    },
+    {
+      "id": "w-shared",
+      "app": "walk",
+      "asked": "http://127.0.0.1:3000/shared/p122-not-a-token",
+      "hrefEarly": "http://127.0.0.1:3000/shared/p122-not-a-token",
+      "hrefLate": "http://127.0.0.1:3000/shared/p122-not-a-token",
+      "redirected": false,
+      "earlyShow": "This page isn't here The link may be old or mistyped. Go home",
+      "settledShow": "This page isn't here The link may be old or mistyped. Go home",
+      "titleEarly": "Walkthru",
+      "titleLate": "Walkthru",
+      "earlyLeak": [],
+      "lateLeak": [],
+      "flash": [],
+      "netLeaks": [],
+      "net": [
+        {
+          "status": 200,
+          "method": "GET",
+          "url": "http://127.0.0.1:3000/api/_page-data/bootstrap",
+          "body": "{\"user\":null,\"blockedFromNightly\":false,\"stableUrl\":null,\"isNightly\":false,\"releaseChannel\":\"stable\",\"isDev\":true,\"oauthProviders\":[],\"transcriptionReady\":{\"cloud\":false,\"local\":false}}"
+        },
+        {
+          "status": 200,
+          "method": "GET",
+          "url": "http://127.0.0.1:3000/api/_page-data/bootstrap",
+          "body": "{\"user\":null,\"blockedFromNightly\":false,\"stableUrl\":null,\"isNightly\":false,\"releaseChannel\":\"stable\",\"isDev\":true,\"oauthProviders\":[],\"transcriptionReady\":{\"cloud\":false,\"local\":false}}"
+        },
+        {
+          "status": 404,
+          "method": "GET",
+          "url": "http://127.0.0.1:3000/api/_page-data/shared/p122-not-a-token",
+          "body": "{\"error\":\"Not found.\"}"
+        },
+        {
+          "status": 404,
+          "method": "GET",
+          "url": "http://127.0.0.1:3000/api/_page-data/shared/p122-not-a-token",
+          "body": "{\"error\":\"Not found.\"}"
+        }
+      ],
+      "edgeCalls": []
+    },
+    {
+      "id": "w-invite",
+      "app": "walk",
+      "asked": "http://127.0.0.1:3000/invites/p122-not-a-token",
+      "hrefEarly": "http://127.0.0.1:3000/invites/p122-not-a-token",
+      "hrefLate": "http://127.0.0.1:3000/invites/p122-not-a-token",
+      "redirected": false,
+      "earlyShow": "Walkthru Join a Company Sign in, or make a free account, with the email the invite went to. You'll come back here to accept. Sign in to accept Create account",
+      "settledShow": "Walkthru Join a Company Sign in, or make a free account, with the email the invite went to. You'll come back here to accept. Sign in to accept Create account",
+      "titleEarly": "Walkthru",
+      "titleLate": "Walkthru",
+      "earlyLeak": [],
+      "lateLeak": [],
+      "flash": [],
+      "netLeaks": [],
+      "net": [
+        {
+          "status": 200,
+          "method": "GET",
+          "url": "http://127.0.0.1:3000/api/_page-data/bootstrap",
+          "body": "{\"user\":null,\"blockedFromNightly\":false,\"stableUrl\":null,\"isNightly\":false,\"releaseChannel\":\"stable\",\"isDev\":true,\"oauthProviders\":[],\"transcriptionReady\":{\"cloud\":false,\"local\":false}}"
+        },
+        {
+          "status": 200,
+          "method": "GET",
+          "url": "http://127.0.0.1:3000/api/_page-data/bootstrap",
+          "body": "{\"user\":null,\"blockedFromNightly\":false,\"stableUrl\":null,\"isNightly\":false,\"releaseChannel\":\"stable\",\"isDev\":true,\"oauthProviders\":[],\"transcriptionReady\":{\"cloud\":false,\"local\":false}}"
+        }
+      ],
+      "edgeCalls": []
+    },
+    {
+      "id": "w-guest",
+      "app": "walk",
+      "asked": "http://127.0.0.1:3000/guest",
+      "hrefEarly": "http://127.0.0.1:3000/guest",
+      "hrefLate": "http://127.0.0.1:3000/guest",
+      "redirected": false,
+      "earlyShow": "This guest link is not whole Open the full link you were sent, or ask for a new one.",
+      "settledShow": "This guest link is not whole Open the full link you were sent, or ask for a new one.",
+      "titleEarly": "Walkthru",
+      "titleLate": "Walkthru",
+      "earlyLeak": [],
+      "lateLeak": [],
+      "flash": [],
+      "netLeaks": [],
+      "net": [
+        {
+          "status": 200,
+          "method": "GET",
+          "url": "http://127.0.0.1:3000/api/_page-data/bootstrap",
+          "body": "{\"user\":null,\"blockedFromNightly\":false,\"stableUrl\":null,\"isNightly\":false,\"releaseChannel\":\"stable\",\"isDev\":true,\"oauthProviders\":[],\"transcriptionReady\":{\"cloud\":false,\"local\":false}}"
+        },
+        {
+          "status": 200,
+          "method": "GET",
+          "url": "http://127.0.0.1:3000/api/_page-data/bootstrap",
+          "body": "{\"user\":null,\"blockedFromNightly\":false,\"stableUrl\":null,\"isNightly\":false,\"releaseChannel\":\"stable\",\"isDev\":true,\"oauthProviders\":[],\"transcriptionReady\":{\"cloud\":false,\"local\":false}}"
+        }
+      ],
+      "edgeCalls": []
+    },
+    {
+      "id": "w-try",
+      "app": "walk",
+      "asked": "http://127.0.0.1:3000/try",
+      "hrefEarly": "http://127.0.0.1:3000/try",
+      "hrefLate": "http://127.0.0.1:3000/try",
+      "redirected": false,
+      "earlyShow": "Walkthru On this device 0 Sign in Mark up a PDF 0 files · no account needed. Files stay in this browser. Open a PDF No PDFs yet Open a PDF, or drag one here, to mark it up. It stays in this browser. Open a PDF A walkthrough with nodes, photos, recording and sharing needs an accou…",
+      "settledShow": "Walkthru On this device 0 Sign in Mark up a PDF 0 files · no account needed. Files stay in this browser. Open a PDF No PDFs yet Open a PDF, or drag one here, to mark it up. It stays in this browser. Open a PDF A walkthrough with nodes, photos, recording and sharing needs an accou…",
+      "titleEarly": "Walkthru",
+      "titleLate": "Walkthru",
+      "earlyLeak": [],
+      "lateLeak": [],
+      "flash": [],
+      "netLeaks": [],
+      "net": [
+        {
+          "status": 200,
+          "method": "GET",
+          "url": "http://127.0.0.1:3000/api/_page-data/bootstrap",
+          "body": "{\"user\":null,\"blockedFromNightly\":false,\"stableUrl\":null,\"isNightly\":false,\"releaseChannel\":\"stable\",\"isDev\":true,\"oauthProviders\":[],\"transcriptionReady\":{\"cloud\":false,\"local\":false}}"
+        },
+        {
+          "status": 200,
+          "method": "GET",
+          "url": "http://127.0.0.1:3000/api/_page-data/bootstrap",
+          "body": "{\"user\":null,\"blockedFromNightly\":false,\"stableUrl\":null,\"isNightly\":false,\"releaseChannel\":\"stable\",\"isDev\":true,\"oauthProviders\":[],\"transcriptionReady\":{\"cloud\":false,\"local\":false}}"
+        }
+      ],
+      "edgeCalls": []
+    },
+    {
+      "id": "w-import",
+      "app": "walk",
+      "asked": "http://127.0.0.1:3000/import",
+      "hrefEarly": "http://127.0.0.1:3000/auth?next=%2Fimport%3Fproject%3D%26transfer%3D",
+      "hrefLate": "http://127.0.0.1:3000/auth?next=%2Fimport%3Fproject%3D%26transfer%3D",
+      "redirected": true,
+      "earlyShow": "Walkthru Welcome back Sign in to your Kal Voe account Email Password Sign in Sign in with your company's sign-in Don't have an account? Create an account Forgot password? The same Kal Voe account works in Walkthru, Survey and Plot, on web and phone. Privacy Policy Terms of Servic…",
+      "settledShow": "Walkthru Welcome back Sign in to your Kal Voe account Email Password Sign in Sign in with your company's sign-in Don't have an account? Create an account Forgot password? The same Kal Voe account works in Walkthru, Survey and Plot, on web and phone. Privacy Policy Terms of Servic…",
+      "titleEarly": "Walkthru",
+      "titleLate": "Walkthru",
+      "earlyLeak": [],
+      "lateLeak": [],
+      "flash": [],
+      "netLeaks": [],
+      "net": [
+        {
+          "status": 200,
+          "method": "GET",
+          "url": "http://127.0.0.1:3000/api/_page-data/bootstrap",
+          "body": "{\"user\":null,\"blockedFromNightly\":false,\"stableUrl\":null,\"isNightly\":false,\"releaseChannel\":\"stable\",\"isDev\":true,\"oauthProviders\":[],\"transcriptionReady\":{\"cloud\":false,\"local\":false}}"
+        },
+        {
+          "status": 200,
+          "method": "GET",
+          "url": "http://127.0.0.1:3000/api/_page-data/bootstrap",
+          "body": "{\"user\":null,\"blockedFromNightly\":false,\"stableUrl\":null,\"isNightly\":false,\"releaseChannel\":\"stable\",\"isDev\":true,\"oauthProviders\":[],\"transcriptionReady\":{\"cloud\":false,\"local\":false}}"
+        }
+      ],
+      "edgeCalls": []
+    },
+    {
+      "id": "w-privacy",
+      "app": "walk",
+      "asked": "http://127.0.0.1:3000/privacy",
+      "hrefEarly": "http://127.0.0.1:3000/privacy",
+      "hrefLate": "http://127.0.0.1:3000/privacy",
+      "redirected": false,
+      "earlyShow": "Walkthru Back to Walkthru Privacy Policy Terms of Service Privacy Policy Walkthru (127.0.0.1:3000) · Effective November 2, 2026 · Last updated December 12, 2026 Who we are Walkthru is run by Kal Voe LLC, a New Jersey limited liability company in Bergen County, New Jersey, United …",
+      "settledShow": "Walkthru Back to Walkthru Privacy Policy Terms of Service Privacy Policy Walkthru (127.0.0.1:3000) · Effective November 2, 2026 · Last updated December 12, 2026 Who we are Walkthru is run by Kal Voe LLC, a New Jersey limited liability company in Bergen County, New Jersey, United …",
+      "titleEarly": "Walkthru",
+      "titleLate": "Walkthru",
+      "earlyLeak": [],
+      "lateLeak": [],
+      "flash": [],
+      "netLeaks": [],
+      "net": [
+        {
+          "status": 200,
+          "method": "GET",
+          "url": "http://127.0.0.1:3000/api/_page-data/bootstrap",
+          "body": "{\"user\":null,\"blockedFromNightly\":false,\"stableUrl\":null,\"isNightly\":false,\"releaseChannel\":\"stable\",\"isDev\":true,\"oauthProviders\":[],\"transcriptionReady\":{\"cloud\":false,\"local\":false}}"
+        },
+        {
+          "status": 200,
+          "method": "GET",
+          "url": "http://127.0.0.1:3000/api/_page-data/bootstrap",
+          "body": "{\"user\":null,\"blockedFromNightly\":false,\"stableUrl\":null,\"isNightly\":false,\"releaseChannel\":\"stable\",\"isDev\":true,\"oauthProviders\":[],\"transcriptionReady\":{\"cloud\":false,\"local\":false}}"
+        }
+      ],
+      "edgeCalls": []
+    },
+    {
+      "id": "w-terms",
+      "app": "walk",
+      "asked": "http://127.0.0.1:3000/terms",
+      "hrefEarly": "http://127.0.0.1:3000/terms",
+      "hrefLate": "http://127.0.0.1:3000/terms",
+      "redirected": false,
+      "earlyShow": "Walkthru Back to Walkthru Privacy Policy Terms of Service Terms of Service Walkthru (127.0.0.1:3000) · Effective November 2, 2026 · Last updated November 2, 2026 Who you are agreeing with Walkthru is run by Kal Voe LLC, a New Jersey limited liability company (“we”, “us”). These t…",
+      "settledShow": "Walkthru Back to Walkthru Privacy Policy Terms of Service Terms of Service Walkthru (127.0.0.1:3000) · Effective November 2, 2026 · Last updated November 2, 2026 Who you are agreeing with Walkthru is run by Kal Voe LLC, a New Jersey limited liability company (“we”, “us”). These t…",
+      "titleEarly": "Walkthru",
+      "titleLate": "Walkthru",
+      "earlyLeak": [],
+      "lateLeak": [],
+      "flash": [],
+      "netLeaks": [],
+      "net": [
+        {
+          "status": 200,
+          "method": "GET",
+          "url": "http://127.0.0.1:3000/api/_page-data/bootstrap",
+          "body": "{\"user\":null,\"blockedFromNightly\":false,\"stableUrl\":null,\"isNightly\":false,\"releaseChannel\":\"stable\",\"isDev\":true,\"oauthProviders\":[],\"transcriptionReady\":{\"cloud\":false,\"local\":false}}"
+        },
+        {
+          "status": 200,
+          "method": "GET",
+          "url": "http://127.0.0.1:3000/api/_page-data/bootstrap",
+          "body": "{\"user\":null,\"blockedFromNightly\":false,\"stableUrl\":null,\"isNightly\":false,\"releaseChannel\":\"stable\",\"isDev\":true,\"oauthProviders\":[],\"transcriptionReady\":{\"cloud\":false,\"local\":false}}"
+        }
+      ],
+      "edgeCalls": []
+    },
+    {
+      "id": "w-project",
+      "app": "walk",
+      "asked": "http://127.0.0.1:3000/survey-projects/a22f1111-0010-4000-8000-000000000010",
+      "hrefEarly": "http://127.0.0.1:3000/survey-projects/a22f1111-0010-4000-8000-000000000010",
+      "hrefLate": "http://127.0.0.1:3000/survey-projects/a22f1111-0010-4000-8000-000000000010",
+      "redirected": false,
+      "earlyShow": "Walkthru Walk the site with your plans. Every note lands on the right spot. Set up the floor plan on a computer, walk it with your phone, and drop a node on each thing you find. Photos, voice notes and notes stay with it, and it all syncs back. Sign in Create account Just need to…",
+      "settledShow": "Walkthru Walk the site with your plans. Every note lands on the right spot. Set up the floor plan on a computer, walk it with your phone, and drop a node on each thing you find. Photos, voice notes and notes stay with it, and it all syncs back. Sign in Create account Just need to…",
+      "titleEarly": "Walkthru",
+      "titleLate": "Walkthru",
+      "earlyLeak": [],
+      "lateLeak": [],
+      "flash": [],
+      "netLeaks": [],
+      "net": [
+        {
+          "status": 200,
+          "method": "GET",
+          "url": "http://127.0.0.1:3000/api/_page-data/bootstrap",
+          "body": "{\"user\":null,\"blockedFromNightly\":false,\"stableUrl\":null,\"isNightly\":false,\"releaseChannel\":\"stable\",\"isDev\":true,\"oauthProviders\":[],\"transcriptionReady\":{\"cloud\":false,\"local\":false}}"
+        },
+        {
+          "status": 200,
+          "method": "GET",
+          "url": "http://127.0.0.1:3000/api/_page-data/bootstrap",
+          "body": "{\"user\":null,\"blockedFromNightly\":false,\"stableUrl\":null,\"isNightly\":false,\"releaseChannel\":\"stable\",\"isDev\":true,\"oauthProviders\":[],\"transcriptionReady\":{\"cloud\":false,\"local\":false}}"
+        }
+      ],
+      "edgeCalls": []
+    },
+    {
+      "id": "w-project-walk",
+      "app": "walk",
+      "asked": "http://127.0.0.1:3000/survey-projects/a22f1111-0010-4000-8000-000000000010/walks/d22f1111-0001-4000-8000-000000000001",
+      "hrefEarly": "http://127.0.0.1:3000/auth?next=%2Fsurvey-projects%2Fa22f1111-0010-4000-8000-000000000010%2Fwalks%2Fd22f1111-0001-4000-8000-000000000001",
+      "hrefLate": "http://127.0.0.1:3000/auth?next=%2Fsurvey-projects%2Fa22f1111-0010-4000-8000-000000000010%2Fwalks%2Fd22f1111-0001-4000-8000-000000000001",
+      "redirected": true,
+      "earlyShow": "Walkthru Welcome back Sign in to your Kal Voe account Email Password Sign in Sign in with your company's sign-in Don't have an account? Create an account Forgot password? The same Kal Voe account works in Walkthru, Survey and Plot, on web and phone. Privacy Policy Terms of Servic…",
+      "settledShow": "Walkthru Welcome back Sign in to your Kal Voe account Email Password Sign in Sign in with your company's sign-in Don't have an account? Create an account Forgot password? The same Kal Voe account works in Walkthru, Survey and Plot, on web and phone. Privacy Policy Terms of Servic…",
+      "titleEarly": "Walkthru",
+      "titleLate": "Walkthru",
+      "earlyLeak": [],
+      "lateLeak": [],
+      "flash": [],
+      "netLeaks": [
+        "a22f1111-0010-4000-8000-000000000010",
+        "d22f1111-0001-4000-8000-000000000001"
+      ],
+      "net": [
+        {
+          "status": 401,
+          "method": "GET",
+          "url": "http://127.0.0.1:3000/api/_page-data/survey-project-walk/a22f1111-0010-4000-8000-000000000010/d22f1111-0001-4000-8000-000000000001",
+          "body": "{\"error\":\"Unauthorized\",\"redirectTo\":\"/auth?next=%2Fsurvey-projects%2Fa22f1111-0010-4000-8000-000000000010%2Fwalks%2Fd22f1111-0001-4000-8000-000000000001\"}"
+        },
+        {
+          "status": 200,
+          "method": "GET",
+          "url": "http://127.0.0.1:3000/api/_page-data/bootstrap",
+          "body": "{\"user\":null,\"blockedFromNightly\":false,\"stableUrl\":null,\"isNightly\":false,\"releaseChannel\":\"stable\",\"isDev\":true,\"oauthProviders\":[],\"transcriptionReady\":{\"cloud\":false,\"local\":false}}"
+        },
+        {
+          "status": 401,
+          "method": "GET",
+          "url": "http://127.0.0.1:3000/api/_page-data/survey-project-walk/a22f1111-0010-4000-8000-000000000010/d22f1111-0001-4000-8000-000000000001",
+          "body": "{\"error\":\"Unauthorized\",\"redirectTo\":\"/auth?next=%2Fsurvey-projects%2Fa22f1111-0010-4000-8000-000000000010%2Fwalks%2Fd22f1111-0001-4000-8000-000000000001\"}"
+        },
+        {
+          "status": 200,
+          "method": "GET",
+          "url": "http://127.0.0.1:3000/api/_page-data/bootstrap",
+          "body": "{\"user\":null,\"blockedFromNightly\":false,\"stableUrl\":null,\"isNightly\":false,\"releaseChannel\":\"stable\",\"isDev\":true,\"oauthProviders\":[],\"transcriptionReady\":{\"cloud\":false,\"local\":false}}"
+        },
+        {
+          "status": 200,
+          "method": "GET",
+          "url": "http://127.0.0.1:3000/api/_page-data/auth-state",
+          "body": "{\"typedEmail\":\"\",\"oauthProviders\":[]}"
+        },
+        {
+          "status": 200,
+          "method": "GET",
+          "url": "http://127.0.0.1:3000/api/_page-data/auth-state",
+          "body": "{\"typedEmail\":\"\",\"oauthProviders\":[]}"
+        }
+      ],
+      "edgeCalls": []
+    },
+    {
+      "id": "w-update-pw",
+      "app": "walk",
+      "asked": "http://127.0.0.1:3000/auth/update-password",
+      "hrefEarly": "http://127.0.0.1:3000/auth?view=forgot&error=That%20reset%20link%20has%20expired.%20Ask%20for%20a%20new%20one.",
+      "hrefLate": "http://127.0.0.1:3000/auth?view=forgot&error=That%20reset%20link%20has%20expired.%20Ask%20for%20a%20new%20one.",
+      "redirected": true,
+      "earlyShow": "Walkthru Reset password Enter your email and we will send you a link to choose a new password. That reset link has expired. Ask for a new one. Email Send reset link Back to sign in The same Kal Voe account works in Walkthru, Survey and Plot, on web and phone. Privacy Policy Terms…",
+      "settledShow": "Walkthru Reset password Enter your email and we will send you a link to choose a new password. That reset link has expired. Ask for a new one. Email Send reset link Back to sign in The same Kal Voe account works in Walkthru, Survey and Plot, on web and phone. Privacy Policy Terms…",
+      "titleEarly": "Walkthru",
+      "titleLate": "Walkthru",
+      "earlyLeak": [],
+      "lateLeak": [],
+      "flash": [],
+      "netLeaks": [],
+      "net": [
+        {
+          "status": 200,
+          "method": "GET",
+          "url": "http://127.0.0.1:3000/api/_page-data/bootstrap",
+          "body": "{\"user\":null,\"blockedFromNightly\":false,\"stableUrl\":null,\"isNightly\":false,\"releaseChannel\":\"stable\",\"isDev\":true,\"oauthProviders\":[],\"transcriptionReady\":{\"cloud\":false,\"local\":false}}"
+        },
+        {
+          "status": 200,
+          "method": "GET",
+          "url": "http://127.0.0.1:3000/api/_page-data/bootstrap",
+          "body": "{\"user\":null,\"blockedFromNightly\":false,\"stableUrl\":null,\"isNightly\":false,\"releaseChannel\":\"stable\",\"isDev\":true,\"oauthProviders\":[],\"transcriptionReady\":{\"cloud\":false,\"local\":false}}"
+        },
+        {
+          "status": 200,
+          "method": "GET",
+          "url": "http://127.0.0.1:3000/api/_page-data/auth-state",
+          "body": "{\"typedEmail\":\"\",\"oauthProviders\":[]}"
+        },
+        {
+          "status": 200,
+          "method": "GET",
+          "url": "http://127.0.0.1:3000/api/_page-data/auth-state",
+          "body": "{\"typedEmail\":\"\",\"oauthProviders\":[]}"
+        }
+      ],
+      "edgeCalls": []
+    },
+    {
+      "id": "w-settings",
+      "app": "walk",
+      "asked": "http://127.0.0.1:3000/settings",
+      "hrefEarly": "http://127.0.0.1:3000/settings",
+      "hrefLate": "http://127.0.0.1:3000/settings",
+      "redirected": false,
+      "earlyShow": "This page isn't here The link may be old or mistyped. Go home",
+      "settledShow": "This page isn't here The link may be old or mistyped. Go home",
+      "titleEarly": "Walkthru",
+      "titleLate": "Walkthru",
+      "earlyLeak": [],
+      "lateLeak": [],
+      "flash": [],
+      "netLeaks": [],
+      "net": [
+        {
+          "status": 200,
+          "method": "GET",
+          "url": "http://127.0.0.1:3000/api/_page-data/bootstrap",
+          "body": "{\"user\":null,\"blockedFromNightly\":false,\"stableUrl\":null,\"isNightly\":false,\"releaseChannel\":\"stable\",\"isDev\":true,\"oauthProviders\":[],\"transcriptionReady\":{\"cloud\":false,\"local\":false}}"
+        },
+        {
+          "status": 200,
+          "method": "GET",
+          "url": "http://127.0.0.1:3000/api/_page-data/bootstrap",
+          "body": "{\"user\":null,\"blockedFromNightly\":false,\"stableUrl\":null,\"isNightly\":false,\"releaseChannel\":\"stable\",\"isDev\":true,\"oauthProviders\":[],\"transcriptionReady\":{\"cloud\":false,\"local\":false}}"
+        }
+      ],
+      "edgeCalls": []
+    },
+    {
+      "id": "w-admin",
+      "app": "walk",
+      "asked": "http://127.0.0.1:3000/admin",
+      "hrefEarly": "http://127.0.0.1:3000/admin",
+      "hrefLate": "http://127.0.0.1:3000/admin",
+      "redirected": false,
+      "earlyShow": "This page isn't here The link may be old or mistyped. Go home",
+      "settledShow": "This page isn't here The link may be old or mistyped. Go home",
+      "titleEarly": "Walkthru",
+      "titleLate": "Walkthru",
+      "earlyLeak": [],
+      "lateLeak": [],
+      "flash": [],
+      "netLeaks": [],
+      "net": [
+        {
+          "status": 200,
+          "method": "GET",
+          "url": "http://127.0.0.1:3000/api/_page-data/bootstrap",
+          "body": "{\"user\":null,\"blockedFromNightly\":false,\"stableUrl\":null,\"isNightly\":false,\"releaseChannel\":\"stable\",\"isDev\":true,\"oauthProviders\":[],\"transcriptionReady\":{\"cloud\":false,\"local\":false}}"
+        },
+        {
+          "status": 200,
+          "method": "GET",
+          "url": "http://127.0.0.1:3000/api/_page-data/bootstrap",
+          "body": "{\"user\":null,\"blockedFromNightly\":false,\"stableUrl\":null,\"isNightly\":false,\"releaseChannel\":\"stable\",\"isDev\":true,\"oauthProviders\":[],\"transcriptionReady\":{\"cloud\":false,\"local\":false}}"
+        }
+      ],
+      "edgeCalls": []
+    },
+    {
+      "id": "w-flags",
+      "app": "walk",
+      "asked": "http://127.0.0.1:3000/flags",
+      "hrefEarly": "http://127.0.0.1:3000/flags",
+      "hrefLate": "http://127.0.0.1:3000/flags",
+      "redirected": false,
+      "earlyShow": "This page isn't here The link may be old or mistyped. Go home",
+      "settledShow": "This page isn't here The link may be old or mistyped. Go home",
+      "titleEarly": "Walkthru",
+      "titleLate": "Walkthru",
+      "earlyLeak": [],
+      "lateLeak": [],
+      "flash": [],
+      "netLeaks": [],
+      "net": [
+        {
+          "status": 200,
+          "method": "GET",
+          "url": "http://127.0.0.1:3000/api/_page-data/bootstrap",
+          "body": "{\"user\":null,\"blockedFromNightly\":false,\"stableUrl\":null,\"isNightly\":false,\"releaseChannel\":\"stable\",\"isDev\":true,\"oauthProviders\":[],\"transcriptionReady\":{\"cloud\":false,\"local\":false}}"
+        },
+        {
+          "status": 200,
+          "method": "GET",
+          "url": "http://127.0.0.1:3000/api/_page-data/bootstrap",
+          "body": "{\"user\":null,\"blockedFromNightly\":false,\"stableUrl\":null,\"isNightly\":false,\"releaseChannel\":\"stable\",\"isDev\":true,\"oauthProviders\":[],\"transcriptionReady\":{\"cloud\":false,\"local\":false}}"
+        }
+      ],
+      "edgeCalls": []
+    },
+    {
+      "id": "w-account",
+      "app": "walk",
+      "asked": "http://127.0.0.1:3000/account",
+      "hrefEarly": "http://127.0.0.1:3000/account",
+      "hrefLate": "http://127.0.0.1:3000/account",
+      "redirected": false,
+      "earlyShow": "This page isn't here The link may be old or mistyped. Go home",
+      "settledShow": "This page isn't here The link may be old or mistyped. Go home",
+      "titleEarly": "Walkthru",
+      "titleLate": "Walkthru",
+      "earlyLeak": [],
+      "lateLeak": [],
+      "flash": [],
+      "netLeaks": [],
+      "net": [
+        {
+          "status": 200,
+          "method": "GET",
+          "url": "http://127.0.0.1:3000/api/_page-data/bootstrap",
+          "body": "{\"user\":null,\"blockedFromNightly\":false,\"stableUrl\":null,\"isNightly\":false,\"releaseChannel\":\"stable\",\"isDev\":true,\"oauthProviders\":[],\"transcriptionReady\":{\"cloud\":false,\"local\":false}}"
+        },
+        {
+          "status": 200,
+          "method": "GET",
+          "url": "http://127.0.0.1:3000/api/_page-data/bootstrap",
+          "body": "{\"user\":null,\"blockedFromNightly\":false,\"stableUrl\":null,\"isNightly\":false,\"releaseChannel\":\"stable\",\"isDev\":true,\"oauthProviders\":[],\"transcriptionReady\":{\"cloud\":false,\"local\":false}}"
+        }
+      ],
+      "edgeCalls": []
+    },
+    {
+      "id": "p-home",
+      "app": "plot",
+      "asked": "http://127.0.0.1:5174/",
+      "hrefEarly": "http://127.0.0.1:5174/",
+      "hrefLate": "http://127.0.0.1:5174/",
+      "redirected": false,
+      "earlyShow": "Plot File P122ZIG307e No Sheets yet Saved Issue Floor plan 100% STENCIL Search Blocks CAMERAS IP C C DOORS CR CR · Doors D D · Doors DC DC · Doors MOTIONS MD MD BUTTONS PB PB ACP IP ACP ACP INTERCOMS IP IC IC SWITCHES IP Switch SW WAPS IP WAP WAP FURNITURE Chair FN Table FN Sofa …",
+      "settledShow": "Plot File P122ZIG307e No Sheets yet Saved Issue Floor plan 100% STENCIL Search Blocks CAMERAS IP C C DOORS CR CR · Doors D D · Doors DC DC · Doors MOTIONS MD MD BUTTONS PB PB ACP IP ACP ACP INTERCOMS IP IC IC SWITCHES IP Switch SW WAPS IP WAP WAP FURNITURE Chair FN Table FN Sofa …",
+      "titleEarly": "Plot",
+      "titleLate": "Plot",
+      "earlyLeak": [
+        "P122ZIG307e"
+      ],
+      "lateLeak": [
+        "P122ZIG307e"
+      ],
+      "flash": [],
+      "netLeaks": [
+        "P122ZIG307e"
+      ],
+      "net": [
+        {
+          "status": 200,
+          "method": "GET",
+          "url": "http://127.0.0.1:5174/api/jobs-root",
+          "body": "{\"jobsRoot\":\"/home/ubuntu/Plot-jobs\"}"
+        },
+        {
+          "status": 200,
+          "method": "GET",
+          "url": "http://127.0.0.1:5174/api/jobs",
+          "body": "{\"jobFolders\":[\"P122ZIG307e\",\"P12Pass12Job\"]}"
+        },
+        {
+          "status": 200,
+          "method": "GET",
+          "url": "http://127.0.0.1:5174/api/plots",
+          "body": "{\"plots\":[{\"name\":\"P122ZIG307e.plt\",\"path\":\"P122ZIG307e/P122ZIG307e.plt\",\"jobFolder\":\"P122ZIG307e\"},{\"name\":\"P12Pass12Plot.plt\",\"path\":\"P12Pass12Job/P12Pass12Plot.plt\",\"jobFolder\":\"P12Pass12Job\"}]}"
+        },
+        {
+          "status": 200,
+          "method": "POST",
+          "url": "http://127.0.0.1:5174/api/plots/open",
+          "body": "{\"document\":{\"kind\":\"plot.plt\",\"version\":1,\"project\":{\"id\":\"f0eaa6e0-2a92-4532-874c-8b4bf27b3555\",\"name\":\"P122ZIG307e\",\"createdAt\":\"2026-12-14T00:40:43.529Z\",\"updatedAt\":\"2026-12-14T00:40:43.529Z\"},\"sections\":[{\"letter\":…"
+        }
+      ],
+      "edgeCalls": []
+    },
+    {
+      "id": "p-job",
+      "app": "plot",
+      "asked": "http://127.0.0.1:5174/?plot=P122ZIG307e%2FP122ZIG307e.plt",
+      "hrefEarly": "http://127.0.0.1:5174/",
+      "hrefLate": "http://127.0.0.1:5174/",
+      "redirected": false,
+      "earlyShow": "Plot File P122ZIG307e No Sheets yet Saved Issue Floor plan 100% STENCIL Search Blocks CAMERAS IP C C DOORS CR CR · Doors D D · Doors DC DC · Doors MOTIONS MD MD BUTTONS PB PB ACP IP ACP ACP INTERCOMS IP IC IC SWITCHES IP Switch SW WAPS IP WAP WAP FURNITURE Chair FN Table FN Sofa …",
+      "settledShow": "Plot File P122ZIG307e No Sheets yet Saved Issue Floor plan 100% STENCIL Search Blocks CAMERAS IP C C DOORS CR CR · Doors D D · Doors DC DC · Doors MOTIONS MD MD BUTTONS PB PB ACP IP ACP ACP INTERCOMS IP IC IC SWITCHES IP Switch SW WAPS IP WAP WAP FURNITURE Chair FN Table FN Sofa …",
+      "titleEarly": "Plot",
+      "titleLate": "Plot",
+      "earlyLeak": [
+        "P122ZIG307e"
+      ],
+      "lateLeak": [
+        "P122ZIG307e"
+      ],
+      "flash": [],
+      "netLeaks": [
+        "P122ZIG307e"
+      ],
+      "net": [
+        {
+          "status": 200,
+          "method": "GET",
+          "url": "http://127.0.0.1:5174/api/jobs-root",
+          "body": "{\"jobsRoot\":\"/home/ubuntu/Plot-jobs\"}"
+        },
+        {
+          "status": 200,
+          "method": "GET",
+          "url": "http://127.0.0.1:5174/api/jobs",
+          "body": "{\"jobFolders\":[\"P122ZIG307e\",\"P12Pass12Job\"]}"
+        },
+        {
+          "status": 200,
+          "method": "GET",
+          "url": "http://127.0.0.1:5174/api/plots",
+          "body": "{\"plots\":[{\"name\":\"P122ZIG307e.plt\",\"path\":\"P122ZIG307e/P122ZIG307e.plt\",\"jobFolder\":\"P122ZIG307e\"},{\"name\":\"P12Pass12Plot.plt\",\"path\":\"P12Pass12Job/P12Pass12Plot.plt\",\"jobFolder\":\"P12Pass12Job\"}]}"
+        },
+        {
+          "status": 200,
+          "method": "POST",
+          "url": "http://127.0.0.1:5174/api/plots/open",
+          "body": "{\"document\":{\"kind\":\"plot.plt\",\"version\":1,\"project\":{\"id\":\"f0eaa6e0-2a92-4532-874c-8b4bf27b3555\",\"name\":\"P122ZIG307e\",\"createdAt\":\"2026-12-14T00:40:43.529Z\",\"updatedAt\":\"2026-12-14T00:40:43.529Z\"},\"sections\":[{\"letter\":…"
+        }
+      ],
+      "edgeCalls": []
+    },
+    {
+      "id": "p-settings",
+      "app": "plot",
+      "asked": "http://127.0.0.1:5174/settings",
+      "hrefEarly": "http://127.0.0.1:5174/settings",
+      "hrefLate": "http://127.0.0.1:5174/settings",
+      "redirected": false,
+      "earlyShow": "Plot File P122ZIG307e No Sheets yet Saved Issue Floor plan 100% STENCIL Search Blocks CAMERAS IP C C DOORS CR CR · Doors D D · Doors DC DC · Doors MOTIONS MD MD BUTTONS PB PB ACP IP ACP ACP INTERCOMS IP IC IC SWITCHES IP Switch SW WAPS IP WAP WAP FURNITURE Chair FN Table FN Sofa …",
+      "settledShow": "Plot File P122ZIG307e No Sheets yet Saved Issue Floor plan 100% STENCIL Search Blocks CAMERAS IP C C DOORS CR CR · Doors D D · Doors DC DC · Doors MOTIONS MD MD BUTTONS PB PB ACP IP ACP ACP INTERCOMS IP IC IC SWITCHES IP Switch SW WAPS IP WAP WAP FURNITURE Chair FN Table FN Sofa …",
+      "titleEarly": "Plot",
+      "titleLate": "Plot",
+      "earlyLeak": [
+        "P122ZIG307e"
+      ],
+      "lateLeak": [
+        "P122ZIG307e"
+      ],
+      "flash": [],
+      "netLeaks": [
+        "P122ZIG307e"
+      ],
+      "net": [
+        {
+          "status": 200,
+          "method": "GET",
+          "url": "http://127.0.0.1:5174/api/jobs-root",
+          "body": "{\"jobsRoot\":\"/home/ubuntu/Plot-jobs\"}"
+        },
+        {
+          "status": 200,
+          "method": "GET",
+          "url": "http://127.0.0.1:5174/api/jobs",
+          "body": "{\"jobFolders\":[\"P122ZIG307e\",\"P12Pass12Job\"]}"
+        },
+        {
+          "status": 200,
+          "method": "GET",
+          "url": "http://127.0.0.1:5174/api/plots",
+          "body": "{\"plots\":[{\"name\":\"P122ZIG307e.plt\",\"path\":\"P122ZIG307e/P122ZIG307e.plt\",\"jobFolder\":\"P122ZIG307e\"},{\"name\":\"P12Pass12Plot.plt\",\"path\":\"P12Pass12Job/P12Pass12Plot.plt\",\"jobFolder\":\"P12Pass12Job\"}]}"
+        },
+        {
+          "status": 200,
+          "method": "POST",
+          "url": "http://127.0.0.1:5174/api/plots/open",
+          "body": "{\"document\":{\"kind\":\"plot.plt\",\"version\":1,\"project\":{\"id\":\"f0eaa6e0-2a92-4532-874c-8b4bf27b3555\",\"name\":\"P122ZIG307e\",\"createdAt\":\"2026-12-14T00:40:43.529Z\",\"updatedAt\":\"2026-12-14T00:40:43.529Z\"},\"sections\":[{\"letter\":…"
+        }
+      ],
+      "edgeCalls": []
+    },
+    {
+      "id": "p-admin",
+      "app": "plot",
+      "asked": "http://127.0.0.1:5174/admin",
+      "hrefEarly": "http://127.0.0.1:5174/admin",
+      "hrefLate": "http://127.0.0.1:5174/admin",
+      "redirected": false,
+      "earlyShow": "Plot File P122ZIG307e No Sheets yet Saved Issue Floor plan 100% STENCIL Search Blocks CAMERAS IP C C DOORS CR CR · Doors D D · Doors DC DC · Doors MOTIONS MD MD BUTTONS PB PB ACP IP ACP ACP INTERCOMS IP IC IC SWITCHES IP Switch SW WAPS IP WAP WAP FURNITURE Chair FN Table FN Sofa …",
+      "settledShow": "Plot File P122ZIG307e No Sheets yet Saved Issue Floor plan 100% STENCIL Search Blocks CAMERAS IP C C DOORS CR CR · Doors D D · Doors DC DC · Doors MOTIONS MD MD BUTTONS PB PB ACP IP ACP ACP INTERCOMS IP IC IC SWITCHES IP Switch SW WAPS IP WAP WAP FURNITURE Chair FN Table FN Sofa …",
+      "titleEarly": "Plot",
+      "titleLate": "Plot",
+      "earlyLeak": [
+        "P122ZIG307e"
+      ],
+      "lateLeak": [
+        "P122ZIG307e"
+      ],
+      "flash": [],
+      "netLeaks": [
+        "P122ZIG307e"
+      ],
+      "net": [
+        {
+          "status": 200,
+          "method": "GET",
+          "url": "http://127.0.0.1:5174/api/jobs-root",
+          "body": "{\"jobsRoot\":\"/home/ubuntu/Plot-jobs\"}"
+        },
+        {
+          "status": 200,
+          "method": "GET",
+          "url": "http://127.0.0.1:5174/api/jobs",
+          "body": "{\"jobFolders\":[\"P122ZIG307e\",\"P12Pass12Job\"]}"
+        },
+        {
+          "status": 200,
+          "method": "GET",
+          "url": "http://127.0.0.1:5174/api/plots",
+          "body": "{\"plots\":[{\"name\":\"P122ZIG307e.plt\",\"path\":\"P122ZIG307e/P122ZIG307e.plt\",\"jobFolder\":\"P122ZIG307e\"},{\"name\":\"P12Pass12Plot.plt\",\"path\":\"P12Pass12Job/P12Pass12Plot.plt\",\"jobFolder\":\"P12Pass12Job\"}]}"
+        },
+        {
+          "status": 200,
+          "method": "POST",
+          "url": "http://127.0.0.1:5174/api/plots/open",
+          "body": "{\"document\":{\"kind\":\"plot.plt\",\"version\":1,\"project\":{\"id\":\"f0eaa6e0-2a92-4532-874c-8b4bf27b3555\",\"name\":\"P122ZIG307e\",\"createdAt\":\"2026-12-14T00:40:43.529Z\",\"updatedAt\":\"2026-12-14T00:40:43.529Z\"},\"sections\":[{\"letter\":…"
+        }
+      ],
+      "edgeCalls": []
+    },
+    {
+      "id": "p-share",
+      "app": "plot",
+      "asked": "http://127.0.0.1:5174/share",
+      "hrefEarly": "http://127.0.0.1:5174/share",
+      "hrefLate": "http://127.0.0.1:5174/share",
+      "redirected": false,
+      "earlyShow": "Plot File P122ZIG307e No Sheets yet Saved Issue Floor plan 100% STENCIL Search Blocks CAMERAS IP C C DOORS CR CR · Doors D D · Doors DC DC · Doors MOTIONS MD MD BUTTONS PB PB ACP IP ACP ACP INTERCOMS IP IC IC SWITCHES IP Switch SW WAPS IP WAP WAP FURNITURE Chair FN Table FN Sofa …",
+      "settledShow": "Plot File P122ZIG307e No Sheets yet Saved Issue Floor plan 100% STENCIL Search Blocks CAMERAS IP C C DOORS CR CR · Doors D D · Doors DC DC · Doors MOTIONS MD MD BUTTONS PB PB ACP IP ACP ACP INTERCOMS IP IC IC SWITCHES IP Switch SW WAPS IP WAP WAP FURNITURE Chair FN Table FN Sofa …",
+      "titleEarly": "Plot",
+      "titleLate": "Plot",
+      "earlyLeak": [
+        "P122ZIG307e"
+      ],
+      "lateLeak": [
+        "P122ZIG307e"
+      ],
+      "flash": [],
+      "netLeaks": [
+        "P122ZIG307e"
+      ],
+      "net": [
+        {
+          "status": 200,
+          "method": "GET",
+          "url": "http://127.0.0.1:5174/api/jobs-root",
+          "body": "{\"jobsRoot\":\"/home/ubuntu/Plot-jobs\"}"
+        },
+        {
+          "status": 200,
+          "method": "GET",
+          "url": "http://127.0.0.1:5174/api/jobs",
+          "body": "{\"jobFolders\":[\"P122ZIG307e\",\"P12Pass12Job\"]}"
+        },
+        {
+          "status": 200,
+          "method": "GET",
+          "url": "http://127.0.0.1:5174/api/plots",
+          "body": "{\"plots\":[{\"name\":\"P122ZIG307e.plt\",\"path\":\"P122ZIG307e/P122ZIG307e.plt\",\"jobFolder\":\"P122ZIG307e\"},{\"name\":\"P12Pass12Plot.plt\",\"path\":\"P12Pass12Job/P12Pass12Plot.plt\",\"jobFolder\":\"P12Pass12Job\"}]}"
+        },
+        {
+          "status": 200,
+          "method": "POST",
+          "url": "http://127.0.0.1:5174/api/plots/open",
+          "body": "{\"document\":{\"kind\":\"plot.plt\",\"version\":1,\"project\":{\"id\":\"f0eaa6e0-2a92-4532-874c-8b4bf27b3555\",\"name\":\"P122ZIG307e\",\"createdAt\":\"2026-12-14T00:40:43.529Z\",\"updatedAt\":\"2026-12-14T00:40:43.529Z\"},\"sections\":[{\"letter\":…"
+        }
+      ],
+      "edgeCalls": []
+    },
+    {
+      "id": "p-invite",
+      "app": "plot",
+      "asked": "http://127.0.0.1:5174/invite",
+      "hrefEarly": "http://127.0.0.1:5174/invite",
+      "hrefLate": "http://127.0.0.1:5174/invite",
+      "redirected": false,
+      "earlyShow": "Plot File P122ZIG307e No Sheets yet Saved Issue Floor plan 100% STENCIL Search Blocks CAMERAS IP C C DOORS CR CR · Doors D D · Doors DC DC · Doors MOTIONS MD MD BUTTONS PB PB ACP IP ACP ACP INTERCOMS IP IC IC SWITCHES IP Switch SW WAPS IP WAP WAP FURNITURE Chair FN Table FN Sofa …",
+      "settledShow": "Plot File P122ZIG307e No Sheets yet Saved Issue Floor plan 100% STENCIL Search Blocks CAMERAS IP C C DOORS CR CR · Doors D D · Doors DC DC · Doors MOTIONS MD MD BUTTONS PB PB ACP IP ACP ACP INTERCOMS IP IC IC SWITCHES IP Switch SW WAPS IP WAP WAP FURNITURE Chair FN Table FN Sofa …",
+      "titleEarly": "Plot",
+      "titleLate": "Plot",
+      "earlyLeak": [
+        "P122ZIG307e"
+      ],
+      "lateLeak": [
+        "P122ZIG307e"
+      ],
+      "flash": [],
+      "netLeaks": [
+        "P122ZIG307e"
+      ],
+      "net": [
+        {
+          "status": 200,
+          "method": "GET",
+          "url": "http://127.0.0.1:5174/api/jobs-root",
+          "body": "{\"jobsRoot\":\"/home/ubuntu/Plot-jobs\"}"
+        },
+        {
+          "status": 200,
+          "method": "GET",
+          "url": "http://127.0.0.1:5174/api/jobs",
+          "body": "{\"jobFolders\":[\"P122ZIG307e\",\"P12Pass12Job\"]}"
+        },
+        {
+          "status": 200,
+          "method": "GET",
+          "url": "http://127.0.0.1:5174/api/plots",
+          "body": "{\"plots\":[{\"name\":\"P122ZIG307e.plt\",\"path\":\"P122ZIG307e/P122ZIG307e.plt\",\"jobFolder\":\"P122ZIG307e\"},{\"name\":\"P12Pass12Plot.plt\",\"path\":\"P12Pass12Job/P12Pass12Plot.plt\",\"jobFolder\":\"P12Pass12Job\"}]}"
+        },
+        {
+          "status": 200,
+          "method": "POST",
+          "url": "http://127.0.0.1:5174/api/plots/open",
+          "body": "{\"document\":{\"kind\":\"plot.plt\",\"version\":1,\"project\":{\"id\":\"f0eaa6e0-2a92-4532-874c-8b4bf27b3555\",\"name\":\"P122ZIG307e\",\"createdAt\":\"2026-12-14T00:40:43.529Z\",\"updatedAt\":\"2026-12-14T00:40:43.529Z\"},\"sections\":[{\"letter\":…"
+        }
+      ],
+      "edgeCalls": []
+    }
+  ],
+  "storage": [
+    {
+      "capturedSigned": 0,
+      "capturedPaths": [
+        "c22f1111-0001-4000-8000-000000000001/bb15fc7e-2f33-47bb-a907-8164dd2044b1.pdf"
+      ]
+    },
+    {
+      "kind": "object-no-session",
+      "bucket": "documents",
+      "path": "c22f1111-0001-4000-8000-000000000001/bb15fc7e-2f33-47bb-a907-8164dd2044b1.pdf",
+      "status": 400,
+      "body": "{\"statusCode\":\"404\",\"error\":\"not_found\",\"message\":\"Object not found\",\"code\":\"NoSuchKey\"}"
+    },
+    {
+      "kind": "public-object",
+      "path": "c22f1111-0001-4000-8000-000000000001/bb15fc7e-2f33-47bb-a907-8164dd2044b1.pdf",
+      "status": 400,
+      "body": "{\"statusCode\":\"404\",\"error\":\"Bucket not found\",\"message\":\"Bucket not found\",\"code\":\"NoSuchBucket\"}"
+    }
+  ],
+  "edge": [],
+  "flash": [],
+  "signedInCaptured": {
+    "docSql": "bb15fc7e-2f33-47bb-a907-8164dd2044b1|c22f1111-0001-4000-8000-000000000001/bb15fc7e-2f33-47bb-a907-8164dd2044b1.pdf|clickable-link-test.pdf",
+    "signedUrlCount": 0,
+    "objectPaths": [
+      "c22f1111-0001-4000-8000-000000000001/bb15fc7e-2f33-47bb-a907-8164dd2044b1.pdf"
+    ],
+    "docIdPresent": true,
+    "netSample": [
+      {
+        "status": 200,
+        "method": "POST",
+        "url": "http://127.0.0.1:54421/rest/v1/rpc/get_actual_storage_usage",
+        "body": "0"
+      },
+      {
+        "status": 200,
+        "method": "HEAD",
+        "url": "http://127.0.0.1:54421/rest/v1/documents?select=*&user_id=eq.c22f1111-0001-4000-8000-000000000001",
+        "body": ""
+      },
+      {
+        "status": 200,
+        "method": "GET",
+        "url": "http://127.0.0.1:54421/rest/v1/documents?select=*&user_id=eq.c22f1111-0001-4000-8000-000000000001&archived=eq.false&user_archived_at=is.null&superseded_by=is.null&order=id.asc&limi…",
+        "body": "[]"
+      },
+      {
+        "status": 200,
+        "method": "GET",
+        "url": "http://127.0.0.1:54421/rest/v1/documents?select=*&project_id=in.%28a22f1111-0010-4000-8000-000000000010%29&user_id=neq.c22f1111-0001-4000-8000-000000000001&archived=eq.false&user_a…",
+        "body": "[]"
+      },
+      {
+        "status": 200,
+        "method": "GET",
+        "url": "http://127.0.0.1:54421/rest/v1/documents?select=id%2Cname%2Csheet_number%2Csheet_revision&archived=eq.false&superseded_by=is.null&sheet_number=not.is.null&limit=2000&project_id=is.…",
+        "body": "[]"
+      },
+      {
+        "status": 200,
+        "method": "GET",
+        "url": "http://127.0.0.1:54421/rest/v1/documents?select=id%2Cname%2Cfile_path%2Ccontent_sha256%2Carchived%2Cproject_id%2Cuser_id%2Ccreated_at&user_id=eq.c22f1111-0001-4000-8000-00000000000…",
+        "body": "[]"
+      },
+      {
+        "status": 200,
+        "method": "GET",
+        "url": "http://127.0.0.1:54421/rest/v1/documents?select=*&user_id=eq.c22f1111-0001-4000-8000-000000000001&content_sha256=eq.6ef89c5254261021a27ce990af6773b19d5d7b54d90f39984633fe1de6b7c36a…",
+        "body": "[]"
+      },
+      {
+        "status": 201,
+        "method": "POST",
+        "url": "http://127.0.0.1:54421/rest/v1/documents?select=*",
+        "body": "{\"id\":\"bb15fc7e-2f33-47bb-a907-8164dd2044b1\",\"user_id\":\"c22f1111-0001-4000-8000-000000000001\",\"project_id\":null,\"template_id\":null,\"name\":\"clickable-link-test.pdf\",\"description\":null,\"file_path\":\"c22f1111-0001-4000-8000-…"
+      },
+      {
+        "status": 200,
+        "method": "POST",
+        "url": "http://127.0.0.1:54421/storage/v1/object/documents/c22f1111-0001-4000-8000-000000000001/bb15fc7e-2f33-47bb-a907-8164dd2044b1.pdf",
+        "body": "{\"Key\":\"documents/c22f1111-0001-4000-8000-000000000001/bb15fc7e-2f33-47bb-a907-8164dd2044b1.pdf\",\"Id\":\"348b45d2-6a01-4e37-99ec-75b5e77a2062\"}"
+      },
+      {
+        "status": 200,
+        "method": "GET",
+        "url": "http://127.0.0.1:54421/storage/v1/object/info/documents/c22f1111-0001-4000-8000-000000000001/bb15fc7e-2f33-47bb-a907-8164dd2044b1.pdf",
+        "body": "{\"id\":\"348b45d2-6a01-4e37-99ec-75b5e77a2062\",\"name\":\"c22f1111-0001-4000-8000-000000000001/bb15fc7e-2f33-47bb-a907-8164dd2044b1.pdf\",\"version\":\"7fa19665-e6a4-4a42-8f40-2114dbd9ac4e\",\"bucket_id\":\"documents\",\"size\":23183,\"c…"
+      },
+      {
+        "status": 200,
+        "method": "GET",
+        "url": "http://127.0.0.1:54421/storage/v1/object/info/documents/c22f1111-0001-4000-8000-000000000001/bb15fc7e-2f33-47bb-a907-8164dd2044b1.pdf",
+        "body": "{\"id\":\"348b45d2-6a01-4e37-99ec-75b5e77a2062\",\"name\":\"c22f1111-0001-4000-8000-000000000001/bb15fc7e-2f33-47bb-a907-8164dd2044b1.pdf\",\"version\":\"7fa19665-e6a4-4a42-8f40-2114dbd9ac4e\",\"bucket_id\":\"documents\",\"size\":23183,\"c…"
+      },
+      {
+        "status": 200,
+        "method": "GET",
+        "url": "http://127.0.0.1:54421/rest/v1/documents?select=*&user_id=eq.c22f1111-0001-4000-8000-000000000001&archived=eq.false&user_archived_at=is.null&superseded_by=is.null&order=id.asc&limi…",
+        "body": "[{\"id\":\"bb15fc7e-2f33-47bb-a907-8164dd2044b1\",\"user_id\":\"c22f1111-0001-4000-8000-000000000001\",\"project_id\":null,\"template_id\":null,\"name\":\"clickable-link-test.pdf\",\"description\":null,\"file_path\":\"c22f1111-0001-4000-8000…"
+      }
+    ]
+  },
+  "failed": [],
+  "notes": [
+    "Unsigned visits did not call functions/v1; no extra function names invented."
+  ],
+  "seed": " p122-seed-ok | (1 row)",
+  "edgeFunctionNamesFromApp": [],
+  "wipe": " p122-wipe-ok |              2 | editor     |        0 | E2E Sample Project |              0 | (1 row)"
+}
