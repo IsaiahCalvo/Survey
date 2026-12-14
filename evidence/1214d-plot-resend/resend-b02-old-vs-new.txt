@@ -1,0 +1,18 @@
+Chain-1214D (made-up). Survey Stable project 'Chain-1214D'.
+First Plot > Send to Survey: 13 files. Then in Plot retag D-IC1 -> D-IC1-B and Send to Survey again: 26 files (each sheet again as '... (2).pdf').
+
+Old sheet 'B02 ... Level 1.pdf' Export data after the second send:
+  Cameras - Security | D-CAM1-PLOT | D-CAM1 note: made-up Chain-1214D note 1.
+  Cameras - Security | D-CAM2-PLOT | D-CAM2 note: made-up Chain-1214D note 4.
+  Cameras - Security | D-NEW-CAM | 
+  Doors - Security | D-DR1 | D-DR1 note: made-up Chain-1214D note 2.
+  Doors - Security | D-NEW-DR | 
+  Intercoms - Security | D-IC1 | D-IC1 note: made-up Chain-1214D note 3.
+
+New sheet 'B02 ... Level 1 (2).pdf' Export data:
+  Cameras - Security | D-CAM1-PLOT | D-CAM1 note: made-up Chain-1214D note 1.
+  Cameras - Security | D-CAM2-PLOT | D-CAM2 note: made-up Chain-1214D note 4.
+  Cameras - Security | D-NEW-CAM | 
+  Doors - Security | D-DR1 | D-DR1 note: made-up Chain-1214D note 2.
+  Doors - Security | D-NEW-DR | 
+  Intercoms - Security | D-IC1-B | D-IC1 note: made-up Chain-1214D note 3.
