@@ -1,4 +1,4 @@
-// KAL-925 / #2492 project walk files migration (20261212120000): in a
+// KAL-925 / #2492 project walk files migration (20261214220000): in a
 // disposable local Postgres, the file skips cleanly without schema walkthru;
 // over a small copy of the real tables it runs twice, lets the editor and the
 // viewer of a Project read the files of the walk linked to it, and nobody
@@ -13,7 +13,7 @@ import { spawnSync } from 'node:child_process';
 
 const root = resolve(import.meta.dirname, '..');
 const sqlText = readFileSync(
-  join(root, 'supabase/migrations/20261212120000_kal_925_project_walk_files.sql'),
+  join(root, 'supabase/migrations/20261214220000_kal_925_project_walk_files.sql'),
   'utf8',
 );
 const pgBinDirs = ['/usr/lib/postgresql/17/bin', '/usr/lib/postgresql/16/bin', '/usr/lib/postgresql/15/bin']
