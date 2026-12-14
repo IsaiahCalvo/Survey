@@ -1,0 +1,3630 @@
+{
+  "jwt": {
+    "before": "3600",
+    "after": "3600"
+  },
+  "attest": {
+    "eddie": "editor",
+    "sample": "E2E Sample Project",
+    "p19": "0",
+    "leftover": "0",
+    "leftoverJobs": "0",
+    "plotJobs": [
+      "P12Pass12Job"
+    ],
+    "jwt": "3600",
+    "plotJobsAfter": [
+      "P12Pass12Job"
+    ]
+  },
+  "table": [
+    {
+      "app": "Plot",
+      "surface": "Home lists throwaway",
+      "expected": "P140ZIG307e present; P12 listed but not opened",
+      "seen": {
+        "listed": [
+          "P12Pass12Job \u00b7 P12Pass12Plot.plt",
+          "P12Pass12Job \u00b7 P12Pass12Plot.plt",
+          "P140ZIG307e \u00b7 P140ZIG307e.plt",
+          "P140ZIG307e \u00b7 P140ZIG307e.plt"
+        ],
+        "hasP12": true,
+        "hasThrowaway": true
+      }
+    },
+    {
+      "app": "Plot",
+      "surface": "Title strip A1 seed",
+      "expected": "Arch D; project P140ZIG307e; drawing title Level 1; revision 0 by IC; scale from calibrate",
+      "seen": {
+        "hasStrip": true,
+        "editing": false,
+        "fields": [
+          {
+            "name": "systemsDescription",
+            "ro": null,
+            "text": "CCTV / Access"
+          },
+          {
+            "name": "sheetInSet",
+            "ro": "true",
+            "text": "1 of 3"
+          },
+          {
+            "name": "drawingNumber",
+            "ro": "true",
+            "text": "A1"
+          },
+          {
+            "name": "drawingSize",
+            "ro": "true",
+            "text": "Arch D"
+          },
+          {
+            "name": "drawingScale",
+            "ro": "true",
+            "text": "1\" = 10'-0\""
+          },
+          {
+            "name": "projectName",
+            "ro": null,
+            "text": "P140ZIG307e"
+          },
+          {
+            "name": "site",
+            "ro": null,
+            "text": "Local throwaway site"
+          },
+          {
+            "name": "address",
+            "ro": null,
+            "text": "1 Plot Lane"
+          },
+          {
+            "name": "drawingTitle",
+            "ro": null,
+            "text": "Level 1 Security Plan"
+          },
+          {
+            "name": "forRecord",
+            "ro": null,
+            "text": ""
+          },
+          {
+            "name": "revision-0-number",
+            "ro": null,
+            "text": "0"
+          },
+          {
+            "name": "revision-0-date",
+            "ro": null,
+            "text": "2026-12-14"
+          },
+          {
+            "name": "revision-0-description",
+            "ro": null,
+            "text": "ISSUED FOR CONSTRUCTION"
+          },
+          {
+            "name": "revision-0-by",
+            "ro": null,
+            "text": "IC"
+          },
+          {
+            "name": "revision-1-number",
+            "ro": null,
+            "text": ""
+          },
+          {
+            "name": "revision-1-date",
+            "ro": null,
+            "text": ""
+          },
+          {
+            "name": "revision-1-description",
+            "ro": null,
+            "text": ""
+          },
+          {
+            "name": "revision-1-by",
+            "ro": null,
+            "text": ""
+          },
+          {
+            "name": "revision-2-number",
+            "ro": null,
+            "text": ""
+          },
+          {
+            "name": "revision-2-date",
+            "ro": null,
+            "text": ""
+          },
+          {
+            "name": "revision-2-description",
+            "ro": null,
+            "text": ""
+          },
+          {
+            "name": "revision-2-by",
+            "ro": null,
+            "text": ""
+          },
+          {
+            "name": "revision-3-number",
+            "ro": null,
+            "text": ""
+          },
+          {
+            "name": "revision-3-date",
+            "ro": null,
+            "text": ""
+          },
+          {
+            "name": "revision-3-description",
+            "ro": null,
+            "text": ""
+          },
+          {
+            "name": "revision-3-by",
+            "ro": null,
+            "text": ""
+          },
+          {
+            "name": "revision-4-number",
+            "ro": null,
+            "text": ""
+          },
+          {
+            "name": "revision-4-date",
+            "ro": null,
+            "text": ""
+          },
+          {
+            "name": "revision-4-description",
+            "ro": null,
+            "text": ""
+          },
+          {
+            "name": "revision-4-by",
+            "ro": null,
+            "text": ""
+          },
+          {
+            "name": "companyAddress",
+            "ro": null,
+            "text": "44 Commerce Way, Hackensack, NJ 07601"
+          },
+          {
+            "name": "companyPhone",
+            "ro": null,
+            "text": "201-457-3311"
+          },
+          {
+            "name": "companySite",
+            "ro": null,
+            "text": "easterndatacomm.com"
+          },
+          {
+            "name": "legalLine",
+            "ro": null,
+            "text": "This drawing is the property of Eastern DataComm. It is loaned subject to return and may not be copied or used except for the project for which it was prepared."
+          }
+        ],
+        "status": "Sheet Select \u2014 Scale 1\" = 10'-0\" Snap on Opened Arch D Sheet 1 of 3",
+        "paper": "Arch D",
+        "scale": "Scale 1\" = 10'-0\"",
+        "bodyPaper": "no-other-sizes-in-copy"
+      }
+    },
+    {
+      "app": "Plot",
+      "surface": "File menu paper/print",
+      "expected": "No Print; no Letter/11x17/orientation; paper is Arch D only",
+      "seen": {
+        "copy": "Plot File P140ZIG307E Rename this Project Rename Save now Ctrl+S Add a Sheet New Project\u2026 Open another PLT\u2026 Every action is written to the .plt as you work. P140ZIG307e A A1 A2 B B1 Saved Issue Floor plan 25% STENCIL Search Blocks CAMERAS IP C C DOORS CR CR \u00b7 Doors D D \u00b7 Doors DC DC \u00b7 Doors MOTIONS MD MD BUTTONS PB PB ACP IP ACP ACP INTERCOMS IP IC IC SWITCHES IP Switch SW WAPS IP WAP WAP FURNITURE Chair FN Table FN Sofa FN UNPLACED (0) 1\" = 10'-0\" Systems Description CCTV / Access Sheet in Set \u2026",
+        "hasPrint": false,
+        "hasIssue": true,
+        "hasPaper": false
+      }
+    },
+    {
+      "app": "Plot",
+      "surface": "Issue vs Print",
+      "expected": "Issue on title bar; File has no Print",
+      "seen": {
+        "issueVisible": true,
+        "file": {
+          "copy": "Plot File P140ZIG307E Rename this Project Rename Save now Ctrl+S Add a Sheet New Project\u2026 Open another PLT\u2026 Every action is written to the .plt as you work. P140ZIG307e A A1 A2 B B1 Saved Issue Floor plan 25% STENCIL Search Blocks CAMERAS IP C C DOORS CR CR \u00b7 Doors D D \u00b7 Doors DC DC \u00b7 Doors MOTIONS MD MD BUTTONS PB PB ACP IP ACP ACP INTERCOMS IP IC IC SWITCHES IP Switch SW WAPS IP WAP WAP FURNITURE Chair FN Table FN Sofa FN UNPLACED (0) 1\" = 10'-0\" Systems Description CCTV / Access Sheet in Set \u2026",
+          "hasPrint": false,
+          "hasIssue": true,
+          "hasPaper": false
+        }
+      }
+    },
+    {
+      "app": "Plot",
+      "surface": "Edit title fields persist to disk",
+      "expected": "drawingTitle and revision by written to .plt",
+      "seen": {
+        "disk": {
+          "systemsDescription": "CCTV / Access",
+          "projectName": "P140ZIG307e",
+          "site": "Local throwaway site",
+          "address": "1 Plot Lane",
+          "drawingTitle": "Level 1 Security Plan \u2014 edited",
+          "companyAddress": "44 Commerce Way, Hackensack, NJ 07601",
+          "companyPhone": "201-457-3311",
+          "companySite": "easterndatacomm.com",
+          "legalLine": "This drawing is the property of Eastern DataComm. It is loaned subject to return and may not be copied or used except for the project for which it was prepared.",
+          "forRecord": false,
+          "revisions": [
+            {
+              "number": "0",
+              "date": "2026-12-14",
+              "description": "ISSUED FOR CONSTRUCTION",
+              "by": "P140"
+            },
+            {
+              "number": "",
+              "date": "",
+              "description": "",
+              "by": ""
+            },
+            {
+              "number": "",
+              "date": "",
+              "description": "",
+              "by": ""
+            },
+            {
+              "number": "",
+              "date": "",
+              "description": "",
+              "by": ""
+            },
+            {
+              "number": "",
+              "date": "",
+              "description": "",
+              "by": ""
+            }
+          ]
+        },
+        "ui": [
+          {
+            "name": "projectName",
+            "ro": null,
+            "text": "P140ZIG307e"
+          },
+          {
+            "name": "drawingTitle",
+            "ro": null,
+            "text": "Level 1 Security Plan \u2014 edited"
+          },
+          {
+            "name": "revision-0-number",
+            "ro": null,
+            "text": "0"
+          },
+          {
+            "name": "revision-0-date",
+            "ro": null,
+            "text": "2026-12-14"
+          },
+          {
+            "name": "revision-0-description",
+            "ro": null,
+            "text": "ISSUED FOR CONSTRUCTION"
+          },
+          {
+            "name": "revision-0-by",
+            "ro": null,
+            "text": "P140"
+          },
+          {
+            "name": "revision-1-number",
+            "ro": null,
+            "text": ""
+          },
+          {
+            "name": "revision-1-date",
+            "ro": null,
+            "text": ""
+          },
+          {
+            "name": "revision-1-description",
+            "ro": null,
+            "text": ""
+          },
+          {
+            "name": "revision-1-by",
+            "ro": null,
+            "text": ""
+          },
+          {
+            "name": "revision-2-number",
+            "ro": null,
+            "text": ""
+          },
+          {
+            "name": "revision-2-date",
+            "ro": null,
+            "text": ""
+          },
+          {
+            "name": "revision-2-description",
+            "ro": null,
+            "text": ""
+          },
+          {
+            "name": "revision-2-by",
+            "ro": null,
+            "text": ""
+          },
+          {
+            "name": "revision-3-number",
+            "ro": null,
+            "text": ""
+          },
+          {
+            "name": "revision-3-date",
+            "ro": null,
+            "text": ""
+          },
+          {
+            "name": "revision-3-description",
+            "ro": null,
+            "text": ""
+          },
+          {
+            "name": "revision-3-by",
+            "ro": null,
+            "text": ""
+          },
+          {
+            "name": "revision-4-number",
+            "ro": null,
+            "text": ""
+          },
+          {
+            "name": "revision-4-date",
+            "ro": null,
+            "text": ""
+          },
+          {
+            "name": "revision-4-description",
+            "ro": null,
+            "text": ""
+          },
+          {
+            "name": "revision-4-by",
+            "ro": null,
+            "text": ""
+          }
+        ]
+      }
+    },
+    {
+      "app": "Plot",
+      "surface": "Long / special-char title fields",
+      "expected": "Caf\u00e9 \u00d1o\u00f1o visible on desk; overflow warning if the long name clips",
+      "seen": {
+        "fields": [
+          {
+            "name": "systemsDescription",
+            "ro": null,
+            "text": ""
+          },
+          {
+            "name": "sheetInSet",
+            "ro": "true",
+            "text": "2 of 3"
+          },
+          {
+            "name": "drawingNumber",
+            "ro": "true",
+            "text": "A2"
+          },
+          {
+            "name": "drawingSize",
+            "ro": "true",
+            "text": "Arch D"
+          },
+          {
+            "name": "drawingScale",
+            "ro": "true",
+            "text": "None"
+          },
+          {
+            "name": "projectName",
+            "ro": null,
+            "text": "P140 WingEastAnnexMezzanineCorridorWingEastAnnexMezzanineCorridorWingEastAnnexMezzanineCorridorWingEastAnnexMezzanineCorridorWingEastAnnexMezzanineCorridorWingEastAnnexMezzanineCor"
+          },
+          {
+            "name": "site",
+            "ro": null,
+            "text": "Caf\u00e9 \u00d1o\u00f1o \u2014 Building A"
+          },
+          {
+            "name": "address",
+            "ro": null,
+            "text": "Quotes \"and\" <angle> & ampersand"
+          },
+          {
+            "name": "drawingTitle",
+            "ro": null,
+            "text": "Level 2 Caf\u00e9 \u2014 \u00d1o\u00f1o"
+          },
+          {
+            "name": "forRecord",
+            "ro": null,
+            "text": ""
+          },
+          {
+            "name": "revision-0-number",
+            "ro": null,
+            "text": ""
+          },
+          {
+            "name": "revision-0-date",
+            "ro": null,
+            "text": ""
+          },
+          {
+            "name": "revision-0-description",
+            "ro": null,
+            "text": ""
+          },
+          {
+            "name": "revision-0-by",
+            "ro": null,
+            "text": ""
+          },
+          {
+            "name": "revision-1-number",
+            "ro": null,
+            "text": ""
+          },
+          {
+            "name": "revision-1-date",
+            "ro": null,
+            "text": ""
+          },
+          {
+            "name": "revision-1-description",
+            "ro": null,
+            "text": ""
+          },
+          {
+            "name": "revision-1-by",
+            "ro": null,
+            "text": ""
+          },
+          {
+            "name": "revision-2-number",
+            "ro": null,
+            "text": ""
+          },
+          {
+            "name": "revision-2-date",
+            "ro": null,
+            "text": ""
+          },
+          {
+            "name": "revision-2-description",
+            "ro": null,
+            "text": ""
+          },
+          {
+            "name": "revision-2-by",
+            "ro": null,
+            "text": ""
+          },
+          {
+            "name": "revision-3-number",
+            "ro": null,
+            "text": ""
+          },
+          {
+            "name": "revision-3-date",
+            "ro": null,
+            "text": ""
+          },
+          {
+            "name": "revision-3-description",
+            "ro": null,
+            "text": ""
+          },
+          {
+            "name": "revision-3-by",
+            "ro": null,
+            "text": ""
+          },
+          {
+            "name": "revision-4-number",
+            "ro": null,
+            "text": ""
+          },
+          {
+            "name": "revision-4-date",
+            "ro": null,
+            "text": ""
+          },
+          {
+            "name": "revision-4-description",
+            "ro": null,
+            "text": ""
+          },
+          {
+            "name": "revision-4-by",
+            "ro": null,
+            "text": ""
+          },
+          {
+            "name": "companyAddress",
+            "ro": null,
+            "text": "44 Commerce Way, Hackensack, NJ 07601"
+          },
+          {
+            "name": "companyPhone",
+            "ro": null,
+            "text": "201-457-3311"
+          },
+          {
+            "name": "companySite",
+            "ro": null,
+            "text": "easterndatacomm.com"
+          },
+          {
+            "name": "legalLine",
+            "ro": null,
+            "text": "This drawing is the property of Eastern DataComm. It is loaned subject to return and may not be copied or used except for the project for which it was prepared."
+          }
+        ],
+        "overflow": true
+      }
+    },
+    {
+      "app": "Plot",
+      "surface": "Multi-sheet title consistency",
+      "expected": "Company chrome shared; drawing title / number / sheet-in-set per sheet; all Arch D",
+      "seen": {
+        "a1": [
+          {
+            "name": "sheetInSet",
+            "ro": "true",
+            "text": "1 of 3"
+          },
+          {
+            "name": "drawingSize",
+            "ro": "true",
+            "text": "Arch D"
+          },
+          {
+            "name": "drawingScale",
+            "ro": "true",
+            "text": "1\" = 10'-0\""
+          },
+          {
+            "name": "projectName",
+            "ro": null,
+            "text": "P140ZIG307e"
+          },
+          {
+            "name": "drawingTitle",
+            "ro": null,
+            "text": "Level 1 Security Plan"
+          }
+        ],
+        "a2": [
+          {
+            "name": "sheetInSet",
+            "ro": "true",
+            "text": "2 of 3"
+          },
+          {
+            "name": "drawingSize",
+            "ro": "true",
+            "text": "Arch D"
+          },
+          {
+            "name": "projectName",
+            "ro": null,
+            "text": "P140 WingEastAnnexMezzanineCorridorWingEastAnnexMezzanineCorridorWingEastAnnexMezzanineCorridorWingEastAnnexMezzanineCorridorWingEastAnnexMezzanineCorridorWingEastAnnexMezzanineCor"
+          },
+          {
+            "name": "site",
+            "ro": null,
+            "text": "Caf\u00e9 \u00d1o\u00f1o \u2014 Building A"
+          },
+          {
+            "name": "drawingTitle",
+            "ro": null,
+            "text": "Level 2 Caf\u00e9 \u2014 \u00d1o\u00f1o"
+          }
+        ],
+        "b1": [
+          {
+            "name": "sheetInSet",
+            "ro": "true",
+            "text": "3 of 3"
+          },
+          {
+            "name": "drawingSize",
+            "ro": "true",
+            "text": "Arch D"
+          },
+          {
+            "name": "projectName",
+            "ro": null,
+            "text": "P140ZIG307e"
+          },
+          {
+            "name": "drawingTitle",
+            "ro": null,
+            "text": "Cover"
+          }
+        ],
+        "papers": [
+          "Arch D"
+        ]
+      }
+    },
+    {
+      "app": "Plot",
+      "surface": "Reload persistence",
+      "expected": "Edited title fields survive reload from .plt",
+      "seen": {
+        "disk": {
+          "project": "P140ZIG307e",
+          "sheets": [
+            {
+              "id": "A1",
+              "name": "Level 1 Security Plan \u2014 edited",
+              "kind": "cover",
+              "paper": {
+                "name": "Arch D",
+                "widthIn": 36,
+                "heightIn": 24
+              },
+              "scale": "1\" = 10'-0\"",
+              "scaleLabel": "1\" = 10'-0\"",
+              "title": {
+                "systemsDescription": "CCTV / Access",
+                "projectName": "P140ZIG307e",
+                "site": "Local throwaway site",
+                "address": "1 Plot Lane",
+                "drawingTitle": "Level 1 Security Plan \u2014 edited",
+                "companyAddress": "44 Commerce Way, Hackensack, NJ 07601",
+                "companyPhone": "201-457-3311",
+                "companySite": "easterndatacomm.com",
+                "legalLine": "This drawing is the property of Eastern DataComm. It is loaned subject to return and may not be copied or used except for the project for which it was prepared.",
+                "forRecord": false,
+                "revisions": [
+                  {
+                    "number": "0",
+                    "date": "2026-12-14",
+                    "description": "ISSUED FOR CONSTRUCTION",
+                    "by": "P140"
+                  },
+                  {
+                    "number": "",
+                    "date": "",
+                    "description": "",
+                    "by": ""
+                  },
+                  {
+                    "number": "",
+                    "date": "",
+                    "description": "",
+                    "by": ""
+                  },
+                  {
+                    "number": "",
+                    "date": "",
+                    "description": "",
+                    "by": ""
+                  },
+                  {
+                    "number": "",
+                    "date": "",
+                    "description": "",
+                    "by": ""
+                  }
+                ]
+              }
+            },
+            {
+              "id": "A2",
+              "name": "Level 2 Caf\u00e9 \u2014 \u00d1o\u00f1o",
+              "kind": "cover",
+              "paper": {
+                "name": "Arch D",
+                "widthIn": 36,
+                "heightIn": 24
+              },
+              "scale": null,
+              "scaleLabel": "None",
+              "title": {
+                "systemsDescription": "",
+                "projectName": "P140 WingEastAnnexMezzanineCorridorWingEastAnnexMezzanineCorridorWingEastAnnexMezzanineCorridorWingEastAnnexMezzanineCorridorWingEastAnnexMezzanineCorridorWingEastAnnexMezzanineCorridorWingEastAnnexMezzanineCorridorWingEastAnnexMezzanineCorridor",
+                "site": "Caf\u00e9 \u00d1o\u00f1o \u2014 Building A",
+                "address": "Quotes \"and\" <angle> & ampersand",
+                "drawingTitle": "Level 2 Caf\u00e9 \u2014 \u00d1o\u00f1o",
+                "companyAddress": "44 Commerce Way, Hackensack, NJ 07601",
+                "companyPhone": "201-457-3311",
+                "companySite": "easterndatacomm.com",
+                "legalLine": "This drawing is the property of Eastern DataComm. It is loaned subject to return and may not be copied or used except for the project for which it was prepared.",
+                "forRecord": false,
+                "revisions": [
+                  {
+                    "number": "",
+                    "date": "",
+                    "description": "",
+                    "by": ""
+                  },
+                  {
+                    "number": "",
+                    "date": "",
+                    "description": "",
+                    "by": ""
+                  },
+                  {
+                    "number": "",
+                    "date": "",
+                    "description": "",
+                    "by": ""
+                  },
+                  {
+                    "number": "",
+                    "date": "",
+                    "description": "",
+                    "by": ""
+                  },
+                  {
+                    "number": "",
+                    "date": "",
+                    "description": "",
+                    "by": ""
+                  }
+                ]
+              }
+            },
+            {
+              "id": "B1",
+              "name": "Cover",
+              "kind": "plan",
+              "paper": {
+                "name": "Arch D",
+                "widthIn": 36,
+                "heightIn": 24
+              },
+              "scale": null,
+              "scaleLabel": "None",
+              "title": {
+                "systemsDescription": "Cover sheet",
+                "projectName": "P140ZIG307e",
+                "site": "",
+                "address": "",
+                "drawingTitle": "Cover",
+                "companyAddress": "44 Commerce Way, Hackensack, NJ 07601",
+                "companyPhone": "201-457-3311",
+                "companySite": "easterndatacomm.com",
+                "legalLine": "This drawing is the property of Eastern DataComm. It is loaned subject to return and may not be copied or used except for the project for which it was prepared.",
+                "forRecord": false,
+                "revisions": [
+                  {
+                    "number": "",
+                    "date": "",
+                    "description": "",
+                    "by": ""
+                  },
+                  {
+                    "number": "",
+                    "date": "",
+                    "description": "",
+                    "by": ""
+                  },
+                  {
+                    "number": "",
+                    "date": "",
+                    "description": "",
+                    "by": ""
+                  },
+                  {
+                    "number": "",
+                    "date": "",
+                    "description": "",
+                    "by": ""
+                  },
+                  {
+                    "number": "",
+                    "date": "",
+                    "description": "",
+                    "by": ""
+                  }
+                ]
+              }
+            }
+          ],
+          "paperNames": [
+            "Arch D"
+          ],
+          "sizes": [
+            "A1:Arch D:36x24",
+            "A2:Arch D:36x24",
+            "B1:Arch D:36x24"
+          ]
+        },
+        "ui": [
+          {
+            "name": "systemsDescription",
+            "ro": null,
+            "text": "Cover sheet"
+          },
+          {
+            "name": "sheetInSet",
+            "ro": "true",
+            "text": "3 of 3"
+          },
+          {
+            "name": "drawingNumber",
+            "ro": "true",
+            "text": "B1"
+          },
+          {
+            "name": "drawingSize",
+            "ro": "true",
+            "text": "Arch D"
+          },
+          {
+            "name": "drawingScale",
+            "ro": "true",
+            "text": "None"
+          },
+          {
+            "name": "projectName",
+            "ro": null,
+            "text": "P140ZIG307e"
+          },
+          {
+            "name": "site",
+            "ro": null,
+            "text": ""
+          },
+          {
+            "name": "address",
+            "ro": null,
+            "text": ""
+          },
+          {
+            "name": "drawingTitle",
+            "ro": null,
+            "text": "Cover"
+          },
+          {
+            "name": "forRecord",
+            "ro": null,
+            "text": ""
+          },
+          {
+            "name": "revision-0-number",
+            "ro": null,
+            "text": ""
+          },
+          {
+            "name": "revision-0-date",
+            "ro": null,
+            "text": ""
+          },
+          {
+            "name": "revision-0-description",
+            "ro": null,
+            "text": ""
+          },
+          {
+            "name": "revision-0-by",
+            "ro": null,
+            "text": ""
+          },
+          {
+            "name": "revision-1-number",
+            "ro": null,
+            "text": ""
+          },
+          {
+            "name": "revision-1-date",
+            "ro": null,
+            "text": ""
+          },
+          {
+            "name": "revision-1-description",
+            "ro": null,
+            "text": ""
+          },
+          {
+            "name": "revision-1-by",
+            "ro": null,
+            "text": ""
+          },
+          {
+            "name": "revision-2-number",
+            "ro": null,
+            "text": ""
+          },
+          {
+            "name": "revision-2-date",
+            "ro": null,
+            "text": ""
+          },
+          {
+            "name": "revision-2-description",
+            "ro": null,
+            "text": ""
+          },
+          {
+            "name": "revision-2-by",
+            "ro": null,
+            "text": ""
+          },
+          {
+            "name": "revision-3-number",
+            "ro": null,
+            "text": ""
+          },
+          {
+            "name": "revision-3-date",
+            "ro": null,
+            "text": ""
+          },
+          {
+            "name": "revision-3-description",
+            "ro": null,
+            "text": ""
+          },
+          {
+            "name": "revision-3-by",
+            "ro": null,
+            "text": ""
+          },
+          {
+            "name": "revision-4-number",
+            "ro": null,
+            "text": ""
+          },
+          {
+            "name": "revision-4-date",
+            "ro": null,
+            "text": ""
+          },
+          {
+            "name": "revision-4-description",
+            "ro": null,
+            "text": ""
+          },
+          {
+            "name": "revision-4-by",
+            "ro": null,
+            "text": ""
+          },
+          {
+            "name": "companyAddress",
+            "ro": null,
+            "text": "44 Commerce Way, Hackensack, NJ 07601"
+          },
+          {
+            "name": "companyPhone",
+            "ro": null,
+            "text": "201-457-3311"
+          },
+          {
+            "name": "companySite",
+            "ro": null,
+            "text": "easterndatacomm.com"
+          },
+          {
+            "name": "legalLine",
+            "ro": null,
+            "text": "This drawing is the property of Eastern DataComm. It is loaned subject to return and may not be copied or used except for the project for which it was prepared."
+          }
+        ]
+      }
+    },
+    {
+      "app": "Plot",
+      "surface": "File Rename vs title-block projectName",
+      "expected": "Either all sheets update, or the mismatch is visible",
+      "seen": {
+        "diskProject": "P140 Renamed Job",
+        "sheetNames": [
+          "A1:P140ZIG307e",
+          "A2:P140 WingEastAnnexMezzanineCorridorWingEastAnnexMezzanineCorridorWingEastAnnexMezzanineCorridorWingEastAnnexMezzanineCorridorWingEastAnnexMezzanineCorridorWingEastAnnexMezzanineCorridorWingEastAnnexMezzanineCorridorWingEastAnnexMezzanineCorridor",
+          "B1:P140ZIG307e"
+        ],
+        "ui": [
+          {
+            "name": "projectName",
+            "ro": null,
+            "text": "P140ZIG307e"
+          }
+        ]
+      }
+    },
+    {
+      "app": "Plot",
+      "surface": "Paper size and scale UI",
+      "expected": "No Letter/11x17/orientation control; scale from calibrate, not a typed dropdown",
+      "seen": {
+        "mentionsCalibrate": false,
+        "mentionsLetter": false,
+        "fields": {
+          "hasStrip": true,
+          "editing": false,
+          "fields": [
+            {
+              "name": "systemsDescription",
+              "ro": null,
+              "text": "Cover sheet"
+            },
+            {
+              "name": "sheetInSet",
+              "ro": "true",
+              "text": "3 of 3"
+            },
+            {
+              "name": "drawingNumber",
+              "ro": "true",
+              "text": "B1"
+            },
+            {
+              "name": "drawingSize",
+              "ro": "true",
+              "text": "Arch D"
+            },
+            {
+              "name": "drawingScale",
+              "ro": "true",
+              "text": "None"
+            },
+            {
+              "name": "projectName",
+              "ro": null,
+              "text": "P140ZIG307e"
+            },
+            {
+              "name": "site",
+              "ro": null,
+              "text": ""
+            },
+            {
+              "name": "address",
+              "ro": null,
+              "text": ""
+            },
+            {
+              "name": "drawingTitle",
+              "ro": null,
+              "text": "Cover"
+            },
+            {
+              "name": "forRecord",
+              "ro": null,
+              "text": ""
+            },
+            {
+              "name": "revision-0-number",
+              "ro": null,
+              "text": ""
+            },
+            {
+              "name": "revision-0-date",
+              "ro": null,
+              "text": ""
+            },
+            {
+              "name": "revision-0-description",
+              "ro": null,
+              "text": ""
+            },
+            {
+              "name": "revision-0-by",
+              "ro": null,
+              "text": ""
+            },
+            {
+              "name": "revision-1-number",
+              "ro": null,
+              "text": ""
+            },
+            {
+              "name": "revision-1-date",
+              "ro": null,
+              "text": ""
+            },
+            {
+              "name": "revision-1-description",
+              "ro": null,
+              "text": ""
+            },
+            {
+              "name": "revision-1-by",
+              "ro": null,
+              "text": ""
+            },
+            {
+              "name": "revision-2-number",
+              "ro": null,
+              "text": ""
+            },
+            {
+              "name": "revision-2-date",
+              "ro": null,
+              "text": ""
+            },
+            {
+              "name": "revision-2-description",
+              "ro": null,
+              "text": ""
+            },
+            {
+              "name": "revision-2-by",
+              "ro": null,
+              "text": ""
+            },
+            {
+              "name": "revision-3-number",
+              "ro": null,
+              "text": ""
+            },
+            {
+              "name": "revision-3-date",
+              "ro": null,
+              "text": ""
+            },
+            {
+              "name": "revision-3-description",
+              "ro": null,
+              "text": ""
+            },
+            {
+              "name": "revision-3-by",
+              "ro": null,
+              "text": ""
+            },
+            {
+              "name": "revision-4-number",
+              "ro": null,
+              "text": ""
+            },
+            {
+              "name": "revision-4-date",
+              "ro": null,
+              "text": ""
+            },
+            {
+              "name": "revision-4-description",
+              "ro": null,
+              "text": ""
+            },
+            {
+              "name": "revision-4-by",
+              "ro": null,
+              "text": ""
+            },
+            {
+              "name": "companyAddress",
+              "ro": null,
+              "text": "44 Commerce Way, Hackensack, NJ 07601"
+            },
+            {
+              "name": "companyPhone",
+              "ro": null,
+              "text": "201-457-3311"
+            },
+            {
+              "name": "companySite",
+              "ro": null,
+              "text": "easterndatacomm.com"
+            },
+            {
+              "name": "legalLine",
+              "ro": null,
+              "text": "This drawing is the property of Eastern DataComm. It is loaned subject to return and may not be copied or used except for the project for which it was prepared."
+            }
+          ],
+          "status": "Sheet Select \u2014 Scale None Snap on Saved name P140 Renamed Job Arch D Sheet 3 of 3",
+          "paper": "Arch D",
+          "scale": "Scale None",
+          "bodyPaper": "no-other-sizes-in-copy"
+        }
+      }
+    },
+    {
+      "app": "Plot",
+      "surface": "Issue PDF page size and title text",
+      "expected": "Every page 36\u00d724 in (Arch D); caf\u00e9/\u00d1o\u00f1o and edited title in extracted text or known encoding loss",
+      "seen": {
+        "name": "P140 Renamed Job.pdf",
+        "bytes": 15935,
+        "pages": 3,
+        "boxes": [
+          {
+            "widthIn": 36,
+            "heightIn": 24
+          },
+          {
+            "widthIn": 36,
+            "heightIn": 24
+          },
+          {
+            "widthIn": 36,
+            "heightIn": 24
+          }
+        ],
+        "text0": "Systems Description CCTV / Access Sheet in Set 1 of 3 Drawing Size Arch D Drawing Number A1 Drawing Scale 1\" = 10'-0\" P140ZIG307e Local throwaway site 1 Plot Lane Level 1 Security Plan - edited REVISION # DATE DESCRIPTIO\u2026",
+        "text1": "Systems Description Sheet in Set 2 of 3 Drawing Size Arch D Drawing Number A2 Drawing Scale None P140 WingEastAnnexMezzanineCorridor... Caf? ?o?o - Building A Quotes \"and\" <angle> & ampersand Level 2 Caf? - ?o?o REVISION\u2026",
+        "hasCafe": true,
+        "hasEdited": true,
+        "hasIC": true
+      }
+    },
+    {
+      "app": "Survey",
+      "surface": "Linked project vs Plot title block",
+      "expected": "Survey shows the hub name only; no Plot title-strip fields",
+      "seen": {
+        "copy": "Home Survey Documents All files 0 Shared by me 0 Shared with me 0 Labels No labels yet Projects Templates Library Archive PO P140 Owner Synced \u00b7 Pro Documents 0 files Ctrl K Export list New / Import File Sheet Status Project Last opened Created Last edited \u2193 Size Labels No documents yet Upload a PDF, or drag one here, to start marking it up. New / Import Try a sample drawing",
+        "hasTitleBlock": false,
+        "hasCafe": false,
+        "hasArchD": false,
+        "hasSheetNumber": false
+      }
+    },
+    {
+      "app": "Walkthu",
+      "surface": "Walk vs Plot title block",
+      "expected": "Walk name only; no Plot sheet size/revision/drawn-by",
+      "seen": {
+        "copy": "Walkthru Walk the site with your plans. Every note lands on the right spot. Set up the floor plan on a computer, walk it with your phone, and drop a node on each thing you find. Photos, voice notes and notes stay with it, and it all syncs back. Sign in Create account Just need to mark up a PDF? Try it with no account Sign in to your Kal Voe account with Google, Microsoft or your email. Privacy Pol\u2026",
+        "hasTitleBlock": false,
+        "hasCafe": false
+      }
+    }
+  ],
+  "notes": [
+    "[2026-12-14T06:11:26.298Z] DO\n    status    | users | projects | seed_events | walks \n--------------+-------+----------+-------------+-------\n p140-seed-ok |     3 |        1 |           3 |     1\n(1 row)",
+    "[2026-12-14T06:11:26.417Z] plotGen [{\"id\":\"A1\",\"name\":\"Level 1 Security Plan\",\"paper\":{\"name\":\"Arch D\",\"widthIn\":36,\"heightIn\":24},\"scale\":\"1\\\" = 10'-0\\\"\",\"scaleLabel\":\"1\\\" = 10'-0\\\"\",\"title\":\"Level 1 Security Plan\",\"project\":\"P140ZIG307e\",\"site\":\"Local throwaway site\",\"rev0\":{\"number\":\"0\",\"date\":\"2026-12-14\",\"description\":\"ISSUED FOR CONSTRUCTION\",\"by\":\"IC\"}},{\"id\":\"A2\",\"name\":\"Level 2 Caf\u00e9 \u2014 \u00d1o\u00f1o\",\"paper\":{\"name\":\"Arch D\",\"widthIn\":36,\"heightIn\":24},\"scale\":null,\"scaleLabel\":null,\"title\":\"Level 2 Caf\u00e9 \u2014 \u00d1o\u00f1o\",\"project\":\"P140 WingEastAnnexMezzanineCorridorWingEastAnnexMezzanineCorridorWingEastAnnexMezzanineCorridorWingEastAnnexMezzanineCorridorWingEastAnnexMezzanineCorridorWingEastAnnexMezzanineCorridorWingEastAnnexMezzanineCorridorWingEastAnnexMezzanineCorridor\",\"site\":\"Caf\u00e9 \u00d1o\u00f1o \u2014 Building A\",\"rev0\":{\"number\":\"\",\"date\":\"\",\"description\":\"\",\"by\":\"\"}},{\"id\":\"B1\",\"name\":\"Cover\",\"paper\":{\"name\":\"Arch D\",\"widthIn\":36,\"heightIn\":24},\"scale\":null,\"scaleLabel\":null,\"title\":\"Cover\",\"project\":\"P140ZIG307e\",\"site\":\"\",\"rev0\":{\"number\":\"\",\"date\":\"\",\"description\":\"\",\"by\":\"\"}}] status=0",
+    "[2026-12-14T06:11:28.300Z] ROW Plot Home lists throwaway {\"listed\":[\"P12Pass12Job \u00b7 P12Pass12Plot.plt\",\"P12Pass12Job \u00b7 P12Pass12Plot.plt\",\"P140ZIG307e \u00b7 P140ZIG307e.plt\",\"P140ZIG307e \u00b7 P140ZIG307e.plt\"],\"hasP12\":true,\"hasThrowaway\":true}",
+    "[2026-12-14T06:11:31.195Z] ROW Plot Title strip A1 seed {\"hasStrip\":true,\"editing\":false,\"fields\":[{\"name\":\"systemsDescription\",\"ro\":null,\"text\":\"CCTV / Access\"},{\"name\":\"sheetInSet\",\"ro\":\"true\",\"text\":\"1 of 3\"},{\"name\":\"drawingNumber\",\"ro\":\"true\",\"text\":\"A1\"},{\"name\":\"drawingSize\",\"ro\":\"true\",\"text\":\"Arch D\"},{\"name\":\"drawingScale\",\"ro\":\"true\",\"text\":\"1\\\" = 10'-0\\\"\"},{\"name\":\"projectName\",\"ro\":null,\"text\":\"P140ZIG307e\"},{\"name\":\"si\u2026",
+    "[2026-12-14T06:11:32.236Z] ROW Plot File menu paper/print {\"copy\":\"Plot File P140ZIG307E Rename this Project Rename Save now Ctrl+S Add a Sheet New Project\u2026 Open another PLT\u2026 Every action is written to the .plt as you work. P140ZIG307e A A1 A2 B B1 Saved Issue Floor plan 25% STENCIL Search Blocks CAMERAS IP C C DOORS CR CR \u00b7 Doors D D \u00b7 Doors DC DC \u00b7 Doors MOTIONS MD MD BUTTONS PB PB ACP IP ACP ACP INTERCOMS IP IC IC SWITCHES IP Switc\u2026",
+    "[2026-12-14T06:11:32.992Z] ROW Plot Issue vs Print {\"issueVisible\":true,\"file\":{\"copy\":\"Plot File P140ZIG307E Rename this Project Rename Save now Ctrl+S Add a Sheet New Project\u2026 Open another PLT\u2026 Every action is written to the .plt as you work. P140ZIG307e A A1 A2 B B1 Saved Issue Floor plan 25% STENCIL Search Blocks CAMERAS IP C C DOORS CR CR \u00b7 Doors D D \u00b7 Doors DC DC \u00b7 Doors MOTIONS MD MD BUTTONS PB PB ACP IP ACP ACP INTERCOM\u2026",
+    "[2026-12-14T06:11:35.158Z] ROW Plot Edit title fields persist to disk {\"disk\":{\"systemsDescription\":\"CCTV / Access\",\"projectName\":\"P140ZIG307e\",\"site\":\"Local throwaway site\",\"address\":\"1 Plot Lane\",\"drawingTitle\":\"Level 1 Security Plan \u2014 edited\",\"companyAddress\":\"44 Commerce Way, Hackensack, NJ 07601\",\"companyPhone\":\"201-457-3311\",\"companySite\":\"easterndatacomm.com\",\"legalLine\":\"This drawing is the property of Eastern DataComm. It is loaned subje\u2026",
+    "[2026-12-14T06:11:36.721Z] ROW Plot Long / special-char title fields {\"fields\":[{\"name\":\"systemsDescription\",\"ro\":null,\"text\":\"\"},{\"name\":\"sheetInSet\",\"ro\":\"true\",\"text\":\"2 of 3\"},{\"name\":\"drawingNumber\",\"ro\":\"true\",\"text\":\"A2\"},{\"name\":\"drawingSize\",\"ro\":\"true\",\"text\":\"Arch D\"},{\"name\":\"drawingScale\",\"ro\":\"true\",\"text\":\"None\"},{\"name\":\"projectName\",\"ro\":null,\"text\":\"P140 WingEastAnnexMezzanineCorridorWingEastAnnexMezzanineCorridorWingEastAnnexM\u2026",
+    "[2026-12-14T06:11:38.163Z] ROW Plot Multi-sheet title consistency {\"a1\":[{\"name\":\"sheetInSet\",\"ro\":\"true\",\"text\":\"1 of 3\"},{\"name\":\"drawingSize\",\"ro\":\"true\",\"text\":\"Arch D\"},{\"name\":\"drawingScale\",\"ro\":\"true\",\"text\":\"1\\\" = 10'-0\\\"\"},{\"name\":\"projectName\",\"ro\":null,\"text\":\"P140ZIG307e\"},{\"name\":\"drawingTitle\",\"ro\":null,\"text\":\"Level 1 Security Plan\"}],\"a2\":[{\"name\":\"sheetInSet\",\"ro\":\"true\",\"text\":\"2 of 3\"},{\"name\":\"drawingSize\",\"ro\":\"true\",\"te\u2026",
+    "[2026-12-14T06:11:40.785Z] ROW Plot Reload persistence {\"disk\":{\"project\":\"P140ZIG307e\",\"sheets\":[{\"id\":\"A1\",\"name\":\"Level 1 Security Plan \u2014 edited\",\"kind\":\"cover\",\"paper\":{\"name\":\"Arch D\",\"widthIn\":36,\"heightIn\":24},\"scale\":\"1\\\" = 10'-0\\\"\",\"scaleLabel\":\"1\\\" = 10'-0\\\"\",\"title\":{\"systemsDescription\":\"CCTV / Access\",\"projectName\":\"P140ZIG307e\",\"site\":\"Local throwaway site\",\"address\":\"1 Plot Lane\",\"drawingTitle\":\"Level 1 Security Plan\u2026",
+    "[2026-12-14T06:11:42.894Z] ROW Plot File Rename vs title-block projectName {\"diskProject\":\"P140 Renamed Job\",\"sheetNames\":[\"A1:P140ZIG307e\",\"A2:P140 WingEastAnnexMezzanineCorridorWingEastAnnexMezzanineCorridorWingEastAnnexMezzanineCorridorWingEastAnnexMezzanineCorridorWingEastAnnexMezzanineCorridorWingEastAnnexMezzanineCorridorWingEastAnnexMezzanineCorridorWingEastAnnexMezzanineCorridor\",\"B1:P140ZIG307e\"],\"ui\":[{\"name\":\"projectName\",\"ro\":null,\"text\":\"\u2026",
+    "[2026-12-14T06:11:43.542Z] ROW Plot Paper size and scale UI {\"mentionsCalibrate\":false,\"mentionsLetter\":false,\"fields\":{\"hasStrip\":true,\"editing\":false,\"fields\":[{\"name\":\"systemsDescription\",\"ro\":null,\"text\":\"Cover sheet\"},{\"name\":\"sheetInSet\",\"ro\":\"true\",\"text\":\"3 of 3\"},{\"name\":\"drawingNumber\",\"ro\":\"true\",\"text\":\"B1\"},{\"name\":\"drawingSize\",\"ro\":\"true\",\"text\":\"Arch D\"},{\"name\":\"drawingScale\",\"ro\":\"true\",\"text\":\"None\"},{\"name\":\"projectN\u2026",
+    "[2026-12-14T06:11:46.221Z] ROW Plot Issue PDF page size and title text {\"name\":\"P140 Renamed Job.pdf\",\"bytes\":15935,\"pages\":3,\"boxes\":[{\"widthIn\":36,\"heightIn\":24},{\"widthIn\":36,\"heightIn\":24},{\"widthIn\":36,\"heightIn\":24}],\"text0\":\"Systems Description CCTV / Access Sheet in Set 1 of 3 Drawing Size Arch D Drawing Number A1 Drawing Scale 1\\\" = 10'-0\\\" P140ZIG307e Local throwaway site 1 Plot Lane Level 1 Security Plan - edited REVISION # DATE DESCRIP\u2026",
+    "[2026-12-14T06:12:12.860Z] ROW Survey Linked project vs Plot title block {\"copy\":\"Home Survey Documents All files 0 Shared by me 0 Shared with me 0 Labels No labels yet Projects Templates Library Archive PO P140 Owner Synced \u00b7 Pro Documents 0 files Ctrl K Export list New / Import File Sheet Status Project Last opened Created Last edited \u2193 Size Labels No documents yet Upload a PDF, or drag one here, to start marking it up. New / Import Try a sample d\u2026",
+    "[2026-12-14T06:12:57.524Z] ROW Walkthu Walk vs Plot title block {\"copy\":\"Walkthru Walk the site with your plans. Every note lands on the right spot. Set up the floor plan on a computer, walk it with your phone, and drop a node on each thing you find. Photos, voice notes and notes stay with it, and it all syncs back. Sign in Create account Just need to mark up a PDF? Try it with no account Sign in to your Kal Voe account with Google, Microso\u2026"
+  ],
+  "shas": {
+    "survey": "ea0896ff0",
+    "plot": "2671aee1f",
+    "walkthu": "e3d5943d0"
+  },
+  "survey": {
+    "sign": {
+      "ok": true
+    },
+    "hub": {
+      "copy": "Home Survey Documents All files 0 Shared by me 0 Shared with me 0 Labels No labels yet Projects Templates Library Archive PO P140 Owner Synced \u00b7 Pro Documents 0 files Ctrl K Export list New / Import File Sheet Status Project Last opened Created Last edited \u2193 Size Labels No documents yet Upload a PDF, or drag one here, to start marking it up. New / Import Try a sample drawing",
+      "hasTitleBlock": false,
+      "hasCafe": false,
+      "hasArchD": false,
+      "hasSheetNumber": false
+    }
+  },
+  "walk": {
+    "open": {
+      "copy": "Walkthru Walk the site with your plans. Every note lands on the right spot. Set up the floor plan on a computer, walk it with your phone, and drop a node on each thing you find. Photos, voice notes and notes stay with it, and it all syncs back. Sign in Create account Just need to mark up a PDF? Try it with no account Sign in to your Kal Voe account with Google, Microsoft or your email. Privacy Pol\u2026",
+      "hasTitleBlock": false,
+      "hasCafe": false
+    }
+  },
+  "plot": {
+    "seed": [
+      {
+        "id": "A1",
+        "name": "Level 1 Security Plan",
+        "paper": {
+          "name": "Arch D",
+          "widthIn": 36,
+          "heightIn": 24
+        },
+        "scale": "1\" = 10'-0\"",
+        "scaleLabel": "1\" = 10'-0\"",
+        "title": "Level 1 Security Plan",
+        "project": "P140ZIG307e",
+        "site": "Local throwaway site",
+        "rev0": {
+          "number": "0",
+          "date": "2026-12-14",
+          "description": "ISSUED FOR CONSTRUCTION",
+          "by": "IC"
+        }
+      },
+      {
+        "id": "A2",
+        "name": "Level 2 Caf\u00e9 \u2014 \u00d1o\u00f1o",
+        "paper": {
+          "name": "Arch D",
+          "widthIn": 36,
+          "heightIn": 24
+        },
+        "scale": null,
+        "scaleLabel": null,
+        "title": "Level 2 Caf\u00e9 \u2014 \u00d1o\u00f1o",
+        "project": "P140 WingEastAnnexMezzanineCorridorWingEastAnnexMezzanineCorridorWingEastAnnexMezzanineCorridorWingEastAnnexMezzanineCorridorWingEastAnnexMezzanineCorridorWingEastAnnexMezzanineCorridorWingEastAnnexMezzanineCorridorWingEastAnnexMezzanineCorridor",
+        "site": "Caf\u00e9 \u00d1o\u00f1o \u2014 Building A",
+        "rev0": {
+          "number": "",
+          "date": "",
+          "description": "",
+          "by": ""
+        }
+      },
+      {
+        "id": "B1",
+        "name": "Cover",
+        "paper": {
+          "name": "Arch D",
+          "widthIn": 36,
+          "heightIn": 24
+        },
+        "scale": null,
+        "scaleLabel": null,
+        "title": "Cover",
+        "project": "P140ZIG307e",
+        "site": "",
+        "rev0": {
+          "number": "",
+          "date": "",
+          "description": "",
+          "by": ""
+        }
+      }
+    ],
+    "home": {
+      "listed": [
+        "P12Pass12Job \u00b7 P12Pass12Plot.plt",
+        "P12Pass12Job \u00b7 P12Pass12Plot.plt",
+        "P140ZIG307e \u00b7 P140ZIG307e.plt",
+        "P140ZIG307e \u00b7 P140ZIG307e.plt"
+      ],
+      "hasP12": true,
+      "hasThrowaway": true
+    },
+    "deskOpen": {
+      "desk": "Plot File P140ZIG307e A A1 A2 B B1 Saved Issue Floor plan 25% STENCIL Search Blocks CAMERAS IP C C DOORS CR CR \u00b7 Doors D D \u00b7 Doors DC DC \u00b7 Doors MOTIONS MD MD BUTTONS PB PB ACP IP ACP ACP INTERCOMS IP IC IC SWITCHES IP Switch SW WAPS IP WAP WAP FURNITURE Chair FN Table FN Sofa FN UNPLACED (0) 1\" = 10'-0\" Systems Description CCTV / Access Sheet in Set 1 of 3 Drawing Number A1 Drawing Size Arch D Drawing Scale 1\" = 10'-0\" P140ZIG307e Local throwaway site 1 Plot Lane Level 1 Security Plan REVISION \u2026",
+      "fields": {
+        "hasStrip": true,
+        "editing": false,
+        "fields": [
+          {
+            "name": "systemsDescription",
+            "ro": null,
+            "text": "CCTV / Access"
+          },
+          {
+            "name": "sheetInSet",
+            "ro": "true",
+            "text": "1 of 3"
+          },
+          {
+            "name": "drawingNumber",
+            "ro": "true",
+            "text": "A1"
+          },
+          {
+            "name": "drawingSize",
+            "ro": "true",
+            "text": "Arch D"
+          },
+          {
+            "name": "drawingScale",
+            "ro": "true",
+            "text": "1\" = 10'-0\""
+          },
+          {
+            "name": "projectName",
+            "ro": null,
+            "text": "P140ZIG307e"
+          },
+          {
+            "name": "site",
+            "ro": null,
+            "text": "Local throwaway site"
+          },
+          {
+            "name": "address",
+            "ro": null,
+            "text": "1 Plot Lane"
+          },
+          {
+            "name": "drawingTitle",
+            "ro": null,
+            "text": "Level 1 Security Plan"
+          },
+          {
+            "name": "forRecord",
+            "ro": null,
+            "text": ""
+          },
+          {
+            "name": "revision-0-number",
+            "ro": null,
+            "text": "0"
+          },
+          {
+            "name": "revision-0-date",
+            "ro": null,
+            "text": "2026-12-14"
+          },
+          {
+            "name": "revision-0-description",
+            "ro": null,
+            "text": "ISSUED FOR CONSTRUCTION"
+          },
+          {
+            "name": "revision-0-by",
+            "ro": null,
+            "text": "IC"
+          },
+          {
+            "name": "revision-1-number",
+            "ro": null,
+            "text": ""
+          },
+          {
+            "name": "revision-1-date",
+            "ro": null,
+            "text": ""
+          },
+          {
+            "name": "revision-1-description",
+            "ro": null,
+            "text": ""
+          },
+          {
+            "name": "revision-1-by",
+            "ro": null,
+            "text": ""
+          },
+          {
+            "name": "revision-2-number",
+            "ro": null,
+            "text": ""
+          },
+          {
+            "name": "revision-2-date",
+            "ro": null,
+            "text": ""
+          },
+          {
+            "name": "revision-2-description",
+            "ro": null,
+            "text": ""
+          },
+          {
+            "name": "revision-2-by",
+            "ro": null,
+            "text": ""
+          },
+          {
+            "name": "revision-3-number",
+            "ro": null,
+            "text": ""
+          },
+          {
+            "name": "revision-3-date",
+            "ro": null,
+            "text": ""
+          },
+          {
+            "name": "revision-3-description",
+            "ro": null,
+            "text": ""
+          },
+          {
+            "name": "revision-3-by",
+            "ro": null,
+            "text": ""
+          },
+          {
+            "name": "revision-4-number",
+            "ro": null,
+            "text": ""
+          },
+          {
+            "name": "revision-4-date",
+            "ro": null,
+            "text": ""
+          },
+          {
+            "name": "revision-4-description",
+            "ro": null,
+            "text": ""
+          },
+          {
+            "name": "revision-4-by",
+            "ro": null,
+            "text": ""
+          },
+          {
+            "name": "companyAddress",
+            "ro": null,
+            "text": "44 Commerce Way, Hackensack, NJ 07601"
+          },
+          {
+            "name": "companyPhone",
+            "ro": null,
+            "text": "201-457-3311"
+          },
+          {
+            "name": "companySite",
+            "ro": null,
+            "text": "easterndatacomm.com"
+          },
+          {
+            "name": "legalLine",
+            "ro": null,
+            "text": "This drawing is the property of Eastern DataComm. It is loaned subject to return and may not be copied or used except for the project for which it was prepared."
+          }
+        ],
+        "status": "Sheet Select \u2014 Scale 1\" = 10'-0\" Snap on Opened Arch D Sheet 1 of 3",
+        "paper": "Arch D",
+        "scale": "Scale 1\" = 10'-0\"",
+        "bodyPaper": "no-other-sizes-in-copy"
+      }
+    },
+    "fileMenu": {
+      "copy": "Plot File P140ZIG307E Rename this Project Rename Save now Ctrl+S Add a Sheet New Project\u2026 Open another PLT\u2026 Every action is written to the .plt as you work. P140ZIG307e A A1 A2 B B1 Saved Issue Floor plan 25% STENCIL Search Blocks CAMERAS IP C C DOORS CR CR \u00b7 Doors D D \u00b7 Doors DC DC \u00b7 Doors MOTIONS MD MD BUTTONS PB PB ACP IP ACP ACP INTERCOMS IP IC IC SWITCHES IP Switch SW WAPS IP WAP WAP FURNITURE Chair FN Table FN Sofa FN UNPLACED (0) 1\" = 10'-0\" Systems Description CCTV / Access Sheet in Set \u2026",
+      "hasPrint": false,
+      "hasIssue": true,
+      "hasPaper": false
+    },
+    "afterDblclick": {
+      "hasStrip": true,
+      "editing": true,
+      "fields": [
+        {
+          "name": "systemsDescription",
+          "ro": null,
+          "text": "CCTV / Access"
+        },
+        {
+          "name": "sheetInSet",
+          "ro": "true",
+          "text": "1 of 3"
+        },
+        {
+          "name": "drawingNumber",
+          "ro": "true",
+          "text": "A1"
+        },
+        {
+          "name": "drawingSize",
+          "ro": "true",
+          "text": "Arch D"
+        },
+        {
+          "name": "drawingScale",
+          "ro": "true",
+          "text": "1\" = 10'-0\""
+        },
+        {
+          "name": "projectName",
+          "ro": null,
+          "text": "P140ZIG307e"
+        },
+        {
+          "name": "site",
+          "ro": null,
+          "text": "Local throwaway site"
+        },
+        {
+          "name": "address",
+          "ro": null,
+          "text": "1 Plot Lane"
+        },
+        {
+          "name": "drawingTitle",
+          "ro": null,
+          "text": "Level 1 Security Plan"
+        },
+        {
+          "name": "forRecord",
+          "ro": null,
+          "text": ""
+        },
+        {
+          "name": "revision-0-number",
+          "ro": null,
+          "text": "0"
+        },
+        {
+          "name": "revision-0-date",
+          "ro": null,
+          "text": "2026-12-14"
+        },
+        {
+          "name": "revision-0-description",
+          "ro": null,
+          "text": "ISSUED FOR CONSTRUCTION"
+        },
+        {
+          "name": "revision-0-by",
+          "ro": null,
+          "text": "IC"
+        },
+        {
+          "name": "revision-1-number",
+          "ro": null,
+          "text": ""
+        },
+        {
+          "name": "revision-1-date",
+          "ro": null,
+          "text": ""
+        },
+        {
+          "name": "revision-1-description",
+          "ro": null,
+          "text": ""
+        },
+        {
+          "name": "revision-1-by",
+          "ro": null,
+          "text": ""
+        },
+        {
+          "name": "revision-2-number",
+          "ro": null,
+          "text": ""
+        },
+        {
+          "name": "revision-2-date",
+          "ro": null,
+          "text": ""
+        },
+        {
+          "name": "revision-2-description",
+          "ro": null,
+          "text": ""
+        },
+        {
+          "name": "revision-2-by",
+          "ro": null,
+          "text": ""
+        },
+        {
+          "name": "revision-3-number",
+          "ro": null,
+          "text": ""
+        },
+        {
+          "name": "revision-3-date",
+          "ro": null,
+          "text": ""
+        },
+        {
+          "name": "revision-3-description",
+          "ro": null,
+          "text": ""
+        },
+        {
+          "name": "revision-3-by",
+          "ro": null,
+          "text": ""
+        },
+        {
+          "name": "revision-4-number",
+          "ro": null,
+          "text": ""
+        },
+        {
+          "name": "revision-4-date",
+          "ro": null,
+          "text": ""
+        },
+        {
+          "name": "revision-4-description",
+          "ro": null,
+          "text": ""
+        },
+        {
+          "name": "revision-4-by",
+          "ro": null,
+          "text": ""
+        },
+        {
+          "name": "companyAddress",
+          "ro": null,
+          "text": "44 Commerce Way, Hackensack, NJ 07601"
+        },
+        {
+          "name": "companyPhone",
+          "ro": null,
+          "text": "201-457-3311"
+        },
+        {
+          "name": "companySite",
+          "ro": null,
+          "text": "easterndatacomm.com"
+        },
+        {
+          "name": "legalLine",
+          "ro": null,
+          "text": "This drawing is the property of Eastern DataComm. It is loaned subject to return and may not be copied or used except for the project for which it was prepared."
+        }
+      ],
+      "status": "Title block Select Plan x 343'-7\" y 120'-0\" Scale 1\" = 10'-0\" Snap on Arch D Sheet 1 of 3",
+      "paper": "Arch D",
+      "scale": "Scale 1\" = 10'-0\"",
+      "bodyPaper": "no-other-sizes-in-copy"
+    },
+    "afterEdit": {
+      "hasStrip": true,
+      "editing": false,
+      "fields": [
+        {
+          "name": "systemsDescription",
+          "ro": null,
+          "text": "CCTV / Access"
+        },
+        {
+          "name": "sheetInSet",
+          "ro": "true",
+          "text": "1 of 3"
+        },
+        {
+          "name": "drawingNumber",
+          "ro": "true",
+          "text": "A1"
+        },
+        {
+          "name": "drawingSize",
+          "ro": "true",
+          "text": "Arch D"
+        },
+        {
+          "name": "drawingScale",
+          "ro": "true",
+          "text": "1\" = 10'-0\""
+        },
+        {
+          "name": "projectName",
+          "ro": null,
+          "text": "P140ZIG307e"
+        },
+        {
+          "name": "site",
+          "ro": null,
+          "text": "Local throwaway site"
+        },
+        {
+          "name": "address",
+          "ro": null,
+          "text": "1 Plot Lane"
+        },
+        {
+          "name": "drawingTitle",
+          "ro": null,
+          "text": "Level 1 Security Plan \u2014 edited"
+        },
+        {
+          "name": "forRecord",
+          "ro": null,
+          "text": ""
+        },
+        {
+          "name": "revision-0-number",
+          "ro": null,
+          "text": "0"
+        },
+        {
+          "name": "revision-0-date",
+          "ro": null,
+          "text": "2026-12-14"
+        },
+        {
+          "name": "revision-0-description",
+          "ro": null,
+          "text": "ISSUED FOR CONSTRUCTION"
+        },
+        {
+          "name": "revision-0-by",
+          "ro": null,
+          "text": "P140"
+        },
+        {
+          "name": "revision-1-number",
+          "ro": null,
+          "text": ""
+        },
+        {
+          "name": "revision-1-date",
+          "ro": null,
+          "text": ""
+        },
+        {
+          "name": "revision-1-description",
+          "ro": null,
+          "text": ""
+        },
+        {
+          "name": "revision-1-by",
+          "ro": null,
+          "text": ""
+        },
+        {
+          "name": "revision-2-number",
+          "ro": null,
+          "text": ""
+        },
+        {
+          "name": "revision-2-date",
+          "ro": null,
+          "text": ""
+        },
+        {
+          "name": "revision-2-description",
+          "ro": null,
+          "text": ""
+        },
+        {
+          "name": "revision-2-by",
+          "ro": null,
+          "text": ""
+        },
+        {
+          "name": "revision-3-number",
+          "ro": null,
+          "text": ""
+        },
+        {
+          "name": "revision-3-date",
+          "ro": null,
+          "text": ""
+        },
+        {
+          "name": "revision-3-description",
+          "ro": null,
+          "text": ""
+        },
+        {
+          "name": "revision-3-by",
+          "ro": null,
+          "text": ""
+        },
+        {
+          "name": "revision-4-number",
+          "ro": null,
+          "text": ""
+        },
+        {
+          "name": "revision-4-date",
+          "ro": null,
+          "text": ""
+        },
+        {
+          "name": "revision-4-description",
+          "ro": null,
+          "text": ""
+        },
+        {
+          "name": "revision-4-by",
+          "ro": null,
+          "text": ""
+        },
+        {
+          "name": "companyAddress",
+          "ro": null,
+          "text": "44 Commerce Way, Hackensack, NJ 07601"
+        },
+        {
+          "name": "companyPhone",
+          "ro": null,
+          "text": "201-457-3311"
+        },
+        {
+          "name": "companySite",
+          "ro": null,
+          "text": "easterndatacomm.com"
+        },
+        {
+          "name": "legalLine",
+          "ro": null,
+          "text": "This drawing is the property of Eastern DataComm. It is loaned subject to return and may not be copied or used except for the project for which it was prepared."
+        }
+      ],
+      "status": "Sheet Select Plan x 343'-7\" y 120'-0\" Scale 1\" = 10'-0\" Snap on Sheet Revision 1 # is 21 lines over its box and will clip when issued. Arch D Sheet 1 of 3",
+      "paper": "Arch D",
+      "scale": "Scale 1\" = 10'-0\"",
+      "bodyPaper": "no-other-sizes-in-copy"
+    },
+    "a2": {
+      "hasStrip": true,
+      "editing": false,
+      "fields": [
+        {
+          "name": "systemsDescription",
+          "ro": null,
+          "text": ""
+        },
+        {
+          "name": "sheetInSet",
+          "ro": "true",
+          "text": "2 of 3"
+        },
+        {
+          "name": "drawingNumber",
+          "ro": "true",
+          "text": "A2"
+        },
+        {
+          "name": "drawingSize",
+          "ro": "true",
+          "text": "Arch D"
+        },
+        {
+          "name": "drawingScale",
+          "ro": "true",
+          "text": "None"
+        },
+        {
+          "name": "projectName",
+          "ro": null,
+          "text": "P140 WingEastAnnexMezzanineCorridorWingEastAnnexMezzanineCorridorWingEastAnnexMezzanineCorridorWingEastAnnexMezzanineCorridorWingEastAnnexMezzanineCorridorWingEastAnnexMezzanineCor"
+        },
+        {
+          "name": "site",
+          "ro": null,
+          "text": "Caf\u00e9 \u00d1o\u00f1o \u2014 Building A"
+        },
+        {
+          "name": "address",
+          "ro": null,
+          "text": "Quotes \"and\" <angle> & ampersand"
+        },
+        {
+          "name": "drawingTitle",
+          "ro": null,
+          "text": "Level 2 Caf\u00e9 \u2014 \u00d1o\u00f1o"
+        },
+        {
+          "name": "forRecord",
+          "ro": null,
+          "text": ""
+        },
+        {
+          "name": "revision-0-number",
+          "ro": null,
+          "text": ""
+        },
+        {
+          "name": "revision-0-date",
+          "ro": null,
+          "text": ""
+        },
+        {
+          "name": "revision-0-description",
+          "ro": null,
+          "text": ""
+        },
+        {
+          "name": "revision-0-by",
+          "ro": null,
+          "text": ""
+        },
+        {
+          "name": "revision-1-number",
+          "ro": null,
+          "text": ""
+        },
+        {
+          "name": "revision-1-date",
+          "ro": null,
+          "text": ""
+        },
+        {
+          "name": "revision-1-description",
+          "ro": null,
+          "text": ""
+        },
+        {
+          "name": "revision-1-by",
+          "ro": null,
+          "text": ""
+        },
+        {
+          "name": "revision-2-number",
+          "ro": null,
+          "text": ""
+        },
+        {
+          "name": "revision-2-date",
+          "ro": null,
+          "text": ""
+        },
+        {
+          "name": "revision-2-description",
+          "ro": null,
+          "text": ""
+        },
+        {
+          "name": "revision-2-by",
+          "ro": null,
+          "text": ""
+        },
+        {
+          "name": "revision-3-number",
+          "ro": null,
+          "text": ""
+        },
+        {
+          "name": "revision-3-date",
+          "ro": null,
+          "text": ""
+        },
+        {
+          "name": "revision-3-description",
+          "ro": null,
+          "text": ""
+        },
+        {
+          "name": "revision-3-by",
+          "ro": null,
+          "text": ""
+        },
+        {
+          "name": "revision-4-number",
+          "ro": null,
+          "text": ""
+        },
+        {
+          "name": "revision-4-date",
+          "ro": null,
+          "text": ""
+        },
+        {
+          "name": "revision-4-description",
+          "ro": null,
+          "text": ""
+        },
+        {
+          "name": "revision-4-by",
+          "ro": null,
+          "text": ""
+        },
+        {
+          "name": "companyAddress",
+          "ro": null,
+          "text": "44 Commerce Way, Hackensack, NJ 07601"
+        },
+        {
+          "name": "companyPhone",
+          "ro": null,
+          "text": "201-457-3311"
+        },
+        {
+          "name": "companySite",
+          "ro": null,
+          "text": "easterndatacomm.com"
+        },
+        {
+          "name": "legalLine",
+          "ro": null,
+          "text": "This drawing is the property of Eastern DataComm. It is loaned subject to return and may not be copied or used except for the project for which it was prepared."
+        }
+      ],
+      "status": "Sheet Select \u2014 Scale 1\" = 10'-0\" Snap on Sheet A2 Revision 1 # is 21 lines over its box and will clip when issued. Arch D Sheet 2 of 3",
+      "paper": "Arch D",
+      "scale": "Scale 1\" = 10'-0\"",
+      "bodyPaper": "no-other-sizes-in-copy"
+    },
+    "a2overflow": {
+      "overflow": true,
+      "status": "Sheet Select \u2014 Scale 1\" = 10'-0\" Snap on Sheet A2 Revision 1 # is 21 lines over its box and will clip when issued. Arch D Sheet 2 of 3"
+    },
+    "b1": {
+      "hasStrip": true,
+      "editing": false,
+      "fields": [
+        {
+          "name": "systemsDescription",
+          "ro": null,
+          "text": "Cover sheet"
+        },
+        {
+          "name": "sheetInSet",
+          "ro": "true",
+          "text": "3 of 3"
+        },
+        {
+          "name": "drawingNumber",
+          "ro": "true",
+          "text": "B1"
+        },
+        {
+          "name": "drawingSize",
+          "ro": "true",
+          "text": "Arch D"
+        },
+        {
+          "name": "drawingScale",
+          "ro": "true",
+          "text": "None"
+        },
+        {
+          "name": "projectName",
+          "ro": null,
+          "text": "P140ZIG307e"
+        },
+        {
+          "name": "site",
+          "ro": null,
+          "text": ""
+        },
+        {
+          "name": "address",
+          "ro": null,
+          "text": ""
+        },
+        {
+          "name": "drawingTitle",
+          "ro": null,
+          "text": "Cover"
+        },
+        {
+          "name": "forRecord",
+          "ro": null,
+          "text": ""
+        },
+        {
+          "name": "revision-0-number",
+          "ro": null,
+          "text": ""
+        },
+        {
+          "name": "revision-0-date",
+          "ro": null,
+          "text": ""
+        },
+        {
+          "name": "revision-0-description",
+          "ro": null,
+          "text": ""
+        },
+        {
+          "name": "revision-0-by",
+          "ro": null,
+          "text": ""
+        },
+        {
+          "name": "revision-1-number",
+          "ro": null,
+          "text": ""
+        },
+        {
+          "name": "revision-1-date",
+          "ro": null,
+          "text": ""
+        },
+        {
+          "name": "revision-1-description",
+          "ro": null,
+          "text": ""
+        },
+        {
+          "name": "revision-1-by",
+          "ro": null,
+          "text": ""
+        },
+        {
+          "name": "revision-2-number",
+          "ro": null,
+          "text": ""
+        },
+        {
+          "name": "revision-2-date",
+          "ro": null,
+          "text": ""
+        },
+        {
+          "name": "revision-2-description",
+          "ro": null,
+          "text": ""
+        },
+        {
+          "name": "revision-2-by",
+          "ro": null,
+          "text": ""
+        },
+        {
+          "name": "revision-3-number",
+          "ro": null,
+          "text": ""
+        },
+        {
+          "name": "revision-3-date",
+          "ro": null,
+          "text": ""
+        },
+        {
+          "name": "revision-3-description",
+          "ro": null,
+          "text": ""
+        },
+        {
+          "name": "revision-3-by",
+          "ro": null,
+          "text": ""
+        },
+        {
+          "name": "revision-4-number",
+          "ro": null,
+          "text": ""
+        },
+        {
+          "name": "revision-4-date",
+          "ro": null,
+          "text": ""
+        },
+        {
+          "name": "revision-4-description",
+          "ro": null,
+          "text": ""
+        },
+        {
+          "name": "revision-4-by",
+          "ro": null,
+          "text": ""
+        },
+        {
+          "name": "companyAddress",
+          "ro": null,
+          "text": "44 Commerce Way, Hackensack, NJ 07601"
+        },
+        {
+          "name": "companyPhone",
+          "ro": null,
+          "text": "201-457-3311"
+        },
+        {
+          "name": "companySite",
+          "ro": null,
+          "text": "easterndatacomm.com"
+        },
+        {
+          "name": "legalLine",
+          "ro": null,
+          "text": "This drawing is the property of Eastern DataComm. It is loaned subject to return and may not be copied or used except for the project for which it was prepared."
+        }
+      ],
+      "status": "Sheet Select \u2014 Scale None Snap on Sheet B1 Revision 1 # is 21 lines over its box and will clip when issued. Arch D Sheet 3 of 3",
+      "paper": "Arch D",
+      "scale": "Scale None",
+      "bodyPaper": "no-other-sizes-in-copy"
+    },
+    "afterReload": {
+      "hasStrip": true,
+      "editing": false,
+      "fields": [
+        {
+          "name": "systemsDescription",
+          "ro": null,
+          "text": "Cover sheet"
+        },
+        {
+          "name": "sheetInSet",
+          "ro": "true",
+          "text": "3 of 3"
+        },
+        {
+          "name": "drawingNumber",
+          "ro": "true",
+          "text": "B1"
+        },
+        {
+          "name": "drawingSize",
+          "ro": "true",
+          "text": "Arch D"
+        },
+        {
+          "name": "drawingScale",
+          "ro": "true",
+          "text": "None"
+        },
+        {
+          "name": "projectName",
+          "ro": null,
+          "text": "P140ZIG307e"
+        },
+        {
+          "name": "site",
+          "ro": null,
+          "text": ""
+        },
+        {
+          "name": "address",
+          "ro": null,
+          "text": ""
+        },
+        {
+          "name": "drawingTitle",
+          "ro": null,
+          "text": "Cover"
+        },
+        {
+          "name": "forRecord",
+          "ro": null,
+          "text": ""
+        },
+        {
+          "name": "revision-0-number",
+          "ro": null,
+          "text": ""
+        },
+        {
+          "name": "revision-0-date",
+          "ro": null,
+          "text": ""
+        },
+        {
+          "name": "revision-0-description",
+          "ro": null,
+          "text": ""
+        },
+        {
+          "name": "revision-0-by",
+          "ro": null,
+          "text": ""
+        },
+        {
+          "name": "revision-1-number",
+          "ro": null,
+          "text": ""
+        },
+        {
+          "name": "revision-1-date",
+          "ro": null,
+          "text": ""
+        },
+        {
+          "name": "revision-1-description",
+          "ro": null,
+          "text": ""
+        },
+        {
+          "name": "revision-1-by",
+          "ro": null,
+          "text": ""
+        },
+        {
+          "name": "revision-2-number",
+          "ro": null,
+          "text": ""
+        },
+        {
+          "name": "revision-2-date",
+          "ro": null,
+          "text": ""
+        },
+        {
+          "name": "revision-2-description",
+          "ro": null,
+          "text": ""
+        },
+        {
+          "name": "revision-2-by",
+          "ro": null,
+          "text": ""
+        },
+        {
+          "name": "revision-3-number",
+          "ro": null,
+          "text": ""
+        },
+        {
+          "name": "revision-3-date",
+          "ro": null,
+          "text": ""
+        },
+        {
+          "name": "revision-3-description",
+          "ro": null,
+          "text": ""
+        },
+        {
+          "name": "revision-3-by",
+          "ro": null,
+          "text": ""
+        },
+        {
+          "name": "revision-4-number",
+          "ro": null,
+          "text": ""
+        },
+        {
+          "name": "revision-4-date",
+          "ro": null,
+          "text": ""
+        },
+        {
+          "name": "revision-4-description",
+          "ro": null,
+          "text": ""
+        },
+        {
+          "name": "revision-4-by",
+          "ro": null,
+          "text": ""
+        },
+        {
+          "name": "companyAddress",
+          "ro": null,
+          "text": "44 Commerce Way, Hackensack, NJ 07601"
+        },
+        {
+          "name": "companyPhone",
+          "ro": null,
+          "text": "201-457-3311"
+        },
+        {
+          "name": "companySite",
+          "ro": null,
+          "text": "easterndatacomm.com"
+        },
+        {
+          "name": "legalLine",
+          "ro": null,
+          "text": "This drawing is the property of Eastern DataComm. It is loaned subject to return and may not be copied or used except for the project for which it was prepared."
+        }
+      ],
+      "status": "Sheet Select \u2014 Scale None Snap on Opened Arch D Sheet 3 of 3",
+      "paper": "Arch D",
+      "scale": "Scale None",
+      "bodyPaper": "no-other-sizes-in-copy"
+    },
+    "afterRename": {
+      "hasStrip": true,
+      "editing": false,
+      "fields": [
+        {
+          "name": "systemsDescription",
+          "ro": null,
+          "text": "Cover sheet"
+        },
+        {
+          "name": "sheetInSet",
+          "ro": "true",
+          "text": "3 of 3"
+        },
+        {
+          "name": "drawingNumber",
+          "ro": "true",
+          "text": "B1"
+        },
+        {
+          "name": "drawingSize",
+          "ro": "true",
+          "text": "Arch D"
+        },
+        {
+          "name": "drawingScale",
+          "ro": "true",
+          "text": "None"
+        },
+        {
+          "name": "projectName",
+          "ro": null,
+          "text": "P140ZIG307e"
+        },
+        {
+          "name": "site",
+          "ro": null,
+          "text": ""
+        },
+        {
+          "name": "address",
+          "ro": null,
+          "text": ""
+        },
+        {
+          "name": "drawingTitle",
+          "ro": null,
+          "text": "Cover"
+        },
+        {
+          "name": "forRecord",
+          "ro": null,
+          "text": ""
+        },
+        {
+          "name": "revision-0-number",
+          "ro": null,
+          "text": ""
+        },
+        {
+          "name": "revision-0-date",
+          "ro": null,
+          "text": ""
+        },
+        {
+          "name": "revision-0-description",
+          "ro": null,
+          "text": ""
+        },
+        {
+          "name": "revision-0-by",
+          "ro": null,
+          "text": ""
+        },
+        {
+          "name": "revision-1-number",
+          "ro": null,
+          "text": ""
+        },
+        {
+          "name": "revision-1-date",
+          "ro": null,
+          "text": ""
+        },
+        {
+          "name": "revision-1-description",
+          "ro": null,
+          "text": ""
+        },
+        {
+          "name": "revision-1-by",
+          "ro": null,
+          "text": ""
+        },
+        {
+          "name": "revision-2-number",
+          "ro": null,
+          "text": ""
+        },
+        {
+          "name": "revision-2-date",
+          "ro": null,
+          "text": ""
+        },
+        {
+          "name": "revision-2-description",
+          "ro": null,
+          "text": ""
+        },
+        {
+          "name": "revision-2-by",
+          "ro": null,
+          "text": ""
+        },
+        {
+          "name": "revision-3-number",
+          "ro": null,
+          "text": ""
+        },
+        {
+          "name": "revision-3-date",
+          "ro": null,
+          "text": ""
+        },
+        {
+          "name": "revision-3-description",
+          "ro": null,
+          "text": ""
+        },
+        {
+          "name": "revision-3-by",
+          "ro": null,
+          "text": ""
+        },
+        {
+          "name": "revision-4-number",
+          "ro": null,
+          "text": ""
+        },
+        {
+          "name": "revision-4-date",
+          "ro": null,
+          "text": ""
+        },
+        {
+          "name": "revision-4-description",
+          "ro": null,
+          "text": ""
+        },
+        {
+          "name": "revision-4-by",
+          "ro": null,
+          "text": ""
+        },
+        {
+          "name": "companyAddress",
+          "ro": null,
+          "text": "44 Commerce Way, Hackensack, NJ 07601"
+        },
+        {
+          "name": "companyPhone",
+          "ro": null,
+          "text": "201-457-3311"
+        },
+        {
+          "name": "companySite",
+          "ro": null,
+          "text": "easterndatacomm.com"
+        },
+        {
+          "name": "legalLine",
+          "ro": null,
+          "text": "This drawing is the property of Eastern DataComm. It is loaned subject to return and may not be copied or used except for the project for which it was prepared."
+        }
+      ],
+      "status": "Sheet Select \u2014 Scale None Snap on Saved name P140 Renamed Job Arch D Sheet 3 of 3",
+      "paper": "Arch D",
+      "scale": "Scale None",
+      "bodyPaper": "no-other-sizes-in-copy"
+    },
+    "scaleUi": {
+      "mentionsCalibrate": false,
+      "mentionsLetter": false,
+      "fields": {
+        "hasStrip": true,
+        "editing": false,
+        "fields": [
+          {
+            "name": "systemsDescription",
+            "ro": null,
+            "text": "Cover sheet"
+          },
+          {
+            "name": "sheetInSet",
+            "ro": "true",
+            "text": "3 of 3"
+          },
+          {
+            "name": "drawingNumber",
+            "ro": "true",
+            "text": "B1"
+          },
+          {
+            "name": "drawingSize",
+            "ro": "true",
+            "text": "Arch D"
+          },
+          {
+            "name": "drawingScale",
+            "ro": "true",
+            "text": "None"
+          },
+          {
+            "name": "projectName",
+            "ro": null,
+            "text": "P140ZIG307e"
+          },
+          {
+            "name": "site",
+            "ro": null,
+            "text": ""
+          },
+          {
+            "name": "address",
+            "ro": null,
+            "text": ""
+          },
+          {
+            "name": "drawingTitle",
+            "ro": null,
+            "text": "Cover"
+          },
+          {
+            "name": "forRecord",
+            "ro": null,
+            "text": ""
+          },
+          {
+            "name": "revision-0-number",
+            "ro": null,
+            "text": ""
+          },
+          {
+            "name": "revision-0-date",
+            "ro": null,
+            "text": ""
+          },
+          {
+            "name": "revision-0-description",
+            "ro": null,
+            "text": ""
+          },
+          {
+            "name": "revision-0-by",
+            "ro": null,
+            "text": ""
+          },
+          {
+            "name": "revision-1-number",
+            "ro": null,
+            "text": ""
+          },
+          {
+            "name": "revision-1-date",
+            "ro": null,
+            "text": ""
+          },
+          {
+            "name": "revision-1-description",
+            "ro": null,
+            "text": ""
+          },
+          {
+            "name": "revision-1-by",
+            "ro": null,
+            "text": ""
+          },
+          {
+            "name": "revision-2-number",
+            "ro": null,
+            "text": ""
+          },
+          {
+            "name": "revision-2-date",
+            "ro": null,
+            "text": ""
+          },
+          {
+            "name": "revision-2-description",
+            "ro": null,
+            "text": ""
+          },
+          {
+            "name": "revision-2-by",
+            "ro": null,
+            "text": ""
+          },
+          {
+            "name": "revision-3-number",
+            "ro": null,
+            "text": ""
+          },
+          {
+            "name": "revision-3-date",
+            "ro": null,
+            "text": ""
+          },
+          {
+            "name": "revision-3-description",
+            "ro": null,
+            "text": ""
+          },
+          {
+            "name": "revision-3-by",
+            "ro": null,
+            "text": ""
+          },
+          {
+            "name": "revision-4-number",
+            "ro": null,
+            "text": ""
+          },
+          {
+            "name": "revision-4-date",
+            "ro": null,
+            "text": ""
+          },
+          {
+            "name": "revision-4-description",
+            "ro": null,
+            "text": ""
+          },
+          {
+            "name": "revision-4-by",
+            "ro": null,
+            "text": ""
+          },
+          {
+            "name": "companyAddress",
+            "ro": null,
+            "text": "44 Commerce Way, Hackensack, NJ 07601"
+          },
+          {
+            "name": "companyPhone",
+            "ro": null,
+            "text": "201-457-3311"
+          },
+          {
+            "name": "companySite",
+            "ro": null,
+            "text": "easterndatacomm.com"
+          },
+          {
+            "name": "legalLine",
+            "ro": null,
+            "text": "This drawing is the property of Eastern DataComm. It is loaned subject to return and may not be copied or used except for the project for which it was prepared."
+          }
+        ],
+        "status": "Sheet Select \u2014 Scale None Snap on Saved name P140 Renamed Job Arch D Sheet 3 of 3",
+        "paper": "Arch D",
+        "scale": "Scale None",
+        "bodyPaper": "no-other-sizes-in-copy"
+      }
+    },
+    "printDlg": {
+      "copy": "Issue Issue one PDF of this Project\u2019s Sheets. Every page is Arch D. Floor plans and Patching Sheets share that size. Pages Whole issued set Page range Advanced This Issue is 3 Arch D Sheets. Issue PDF Cancel"
+    },
+    "pdf": {
+      "name": "P140 Renamed Job.pdf",
+      "bytes": 15935,
+      "inspect": {
+        "pageCount": 3,
+        "mediaBoxes": [
+          {
+            "widthIn": 36,
+            "heightIn": 24
+          },
+          {
+            "widthIn": 36,
+            "heightIn": 24
+          },
+          {
+            "widthIn": 36,
+            "heightIn": 24
+          }
+        ],
+        "text": [
+          "Systems Description CCTV / Access Sheet in Set 1 of 3 Drawing Size Arch D Drawing Number A1 Drawing Scale 1\" = 10'-0\" P140ZIG307e Local throwaway site 1 Plot Lane Level 1 Security Plan - edited REVISION # DATE DESCRIPTION BY 0 2026-12-14 ISSUED FOR CONSTRUCTION P140                 EASTERN DATACOMM, LLC 44 Commerce Way, Hackensack, NJ 07601 201-457-3311 ? easterndatacomm.com This drawing is the property of Eastern DataComm. It is loaned subject to return and ma... Underlay p140-plan.png",
+          "Systems Description  Sheet in Set 2 of 3 Drawing Size Arch D Drawing Number A2 Drawing Scale None P140 WingEastAnnexMezzanineCorridor... Caf? ?o?o - Building A Quotes \"and\" <angle> & ampersand Level 2 Caf? - ?o?o REVISION # DATE DESCRIPTION BY                     EASTERN DATACOMM, LLC 44 Commerce Way, Hackensack, NJ 07601 201-457-3311 ? easterndatacomm.com This drawing is the property of Eastern DataComm. It is loaned subject to return and ma... Viewport",
+          "Systems Description Cover sheet Sheet in Set 3 of 3 Drawing Size Arch D Drawing Number B1 Drawing Scale None P140ZIG307e   Cover REVISION # DATE DESCRIPTION BY                     EASTERN DATACOMM, LLC 44 Commerce Way, Hackensack, NJ 07601 201-457-3311 ? easterndatacomm.com This drawing is the property of Eastern DataComm. It is loaned subject to return and ma... Viewport"
+        ],
+        "hasImage": [
+          false,
+          false,
+          false
+        ]
+      }
+    }
+  },
+  "http": [],
+  "disk": {
+    "afterSeed": {
+      "project": "P140ZIG307e",
+      "sheets": [
+        {
+          "id": "A1",
+          "name": "Level 1 Security Plan",
+          "kind": "cover",
+          "paper": {
+            "name": "Arch D",
+            "widthIn": 36,
+            "heightIn": 24
+          },
+          "scale": "1\" = 10'-0\"",
+          "scaleLabel": "1\" = 10'-0\"",
+          "title": {
+            "systemsDescription": "CCTV / Access",
+            "projectName": "P140ZIG307e",
+            "site": "Local throwaway site",
+            "address": "1 Plot Lane",
+            "drawingTitle": "Level 1 Security Plan",
+            "companyAddress": "44 Commerce Way, Hackensack, NJ 07601",
+            "companyPhone": "201-457-3311",
+            "companySite": "easterndatacomm.com",
+            "legalLine": "This drawing is the property of Eastern DataComm. It is loaned subject to return and may not be copied or used except for the project for which it was prepared.",
+            "forRecord": false,
+            "revisions": [
+              {
+                "number": "0",
+                "date": "2026-12-14",
+                "description": "ISSUED FOR CONSTRUCTION",
+                "by": "IC"
+              },
+              {
+                "number": "",
+                "date": "",
+                "description": "",
+                "by": ""
+              },
+              {
+                "number": "",
+                "date": "",
+                "description": "",
+                "by": ""
+              },
+              {
+                "number": "",
+                "date": "",
+                "description": "",
+                "by": ""
+              },
+              {
+                "number": "",
+                "date": "",
+                "description": "",
+                "by": ""
+              }
+            ]
+          }
+        },
+        {
+          "id": "A2",
+          "name": "Level 2 Caf\u00e9 \u2014 \u00d1o\u00f1o",
+          "kind": "cover",
+          "paper": {
+            "name": "Arch D",
+            "widthIn": 36,
+            "heightIn": 24
+          },
+          "scale": null,
+          "scaleLabel": "None",
+          "title": {
+            "systemsDescription": "",
+            "projectName": "P140 WingEastAnnexMezzanineCorridorWingEastAnnexMezzanineCorridorWingEastAnnexMezzanineCorridorWingEastAnnexMezzanineCorridorWingEastAnnexMezzanineCorridorWingEastAnnexMezzanineCorridorWingEastAnnexMezzanineCorridorWingEastAnnexMezzanineCorridor",
+            "site": "Caf\u00e9 \u00d1o\u00f1o \u2014 Building A",
+            "address": "Quotes \"and\" <angle> & ampersand",
+            "drawingTitle": "Level 2 Caf\u00e9 \u2014 \u00d1o\u00f1o",
+            "companyAddress": "44 Commerce Way, Hackensack, NJ 07601",
+            "companyPhone": "201-457-3311",
+            "companySite": "easterndatacomm.com",
+            "legalLine": "This drawing is the property of Eastern DataComm. It is loaned subject to return and may not be copied or used except for the project for which it was prepared.",
+            "forRecord": false,
+            "revisions": [
+              {
+                "number": "",
+                "date": "",
+                "description": "",
+                "by": ""
+              },
+              {
+                "number": "",
+                "date": "",
+                "description": "",
+                "by": ""
+              },
+              {
+                "number": "",
+                "date": "",
+                "description": "",
+                "by": ""
+              },
+              {
+                "number": "",
+                "date": "",
+                "description": "",
+                "by": ""
+              },
+              {
+                "number": "",
+                "date": "",
+                "description": "",
+                "by": ""
+              }
+            ]
+          }
+        },
+        {
+          "id": "B1",
+          "name": "Cover",
+          "kind": "plan",
+          "paper": {
+            "name": "Arch D",
+            "widthIn": 36,
+            "heightIn": 24
+          },
+          "scale": null,
+          "scaleLabel": "None",
+          "title": {
+            "systemsDescription": "Cover sheet",
+            "projectName": "P140ZIG307e",
+            "site": "",
+            "address": "",
+            "drawingTitle": "Cover",
+            "companyAddress": "44 Commerce Way, Hackensack, NJ 07601",
+            "companyPhone": "201-457-3311",
+            "companySite": "easterndatacomm.com",
+            "legalLine": "This drawing is the property of Eastern DataComm. It is loaned subject to return and may not be copied or used except for the project for which it was prepared.",
+            "forRecord": false,
+            "revisions": [
+              {
+                "number": "",
+                "date": "",
+                "description": "",
+                "by": ""
+              },
+              {
+                "number": "",
+                "date": "",
+                "description": "",
+                "by": ""
+              },
+              {
+                "number": "",
+                "date": "",
+                "description": "",
+                "by": ""
+              },
+              {
+                "number": "",
+                "date": "",
+                "description": "",
+                "by": ""
+              },
+              {
+                "number": "",
+                "date": "",
+                "description": "",
+                "by": ""
+              }
+            ]
+          }
+        }
+      ],
+      "paperNames": [
+        "Arch D"
+      ],
+      "sizes": [
+        "A1:Arch D:36x24",
+        "A2:Arch D:36x24",
+        "B1:Arch D:36x24"
+      ]
+    },
+    "afterEdit": {
+      "project": "P140ZIG307e",
+      "sheets": [
+        {
+          "id": "A1",
+          "name": "Level 1 Security Plan \u2014 edited",
+          "kind": "cover",
+          "paper": {
+            "name": "Arch D",
+            "widthIn": 36,
+            "heightIn": 24
+          },
+          "scale": "1\" = 10'-0\"",
+          "scaleLabel": "1\" = 10'-0\"",
+          "title": {
+            "systemsDescription": "CCTV / Access",
+            "projectName": "P140ZIG307e",
+            "site": "Local throwaway site",
+            "address": "1 Plot Lane",
+            "drawingTitle": "Level 1 Security Plan \u2014 edited",
+            "companyAddress": "44 Commerce Way, Hackensack, NJ 07601",
+            "companyPhone": "201-457-3311",
+            "companySite": "easterndatacomm.com",
+            "legalLine": "This drawing is the property of Eastern DataComm. It is loaned subject to return and may not be copied or used except for the project for which it was prepared.",
+            "forRecord": false,
+            "revisions": [
+              {
+                "number": "0",
+                "date": "2026-12-14",
+                "description": "ISSUED FOR CONSTRUCTION",
+                "by": "P140"
+              },
+              {
+                "number": "",
+                "date": "",
+                "description": "",
+                "by": ""
+              },
+              {
+                "number": "",
+                "date": "",
+                "description": "",
+                "by": ""
+              },
+              {
+                "number": "",
+                "date": "",
+                "description": "",
+                "by": ""
+              },
+              {
+                "number": "",
+                "date": "",
+                "description": "",
+                "by": ""
+              }
+            ]
+          }
+        },
+        {
+          "id": "A2",
+          "name": "Level 2 Caf\u00e9 \u2014 \u00d1o\u00f1o",
+          "kind": "cover",
+          "paper": {
+            "name": "Arch D",
+            "widthIn": 36,
+            "heightIn": 24
+          },
+          "scale": null,
+          "scaleLabel": "None",
+          "title": {
+            "systemsDescription": "",
+            "projectName": "P140 WingEastAnnexMezzanineCorridorWingEastAnnexMezzanineCorridorWingEastAnnexMezzanineCorridorWingEastAnnexMezzanineCorridorWingEastAnnexMezzanineCorridorWingEastAnnexMezzanineCorridorWingEastAnnexMezzanineCorridorWingEastAnnexMezzanineCorridor",
+            "site": "Caf\u00e9 \u00d1o\u00f1o \u2014 Building A",
+            "address": "Quotes \"and\" <angle> & ampersand",
+            "drawingTitle": "Level 2 Caf\u00e9 \u2014 \u00d1o\u00f1o",
+            "companyAddress": "44 Commerce Way, Hackensack, NJ 07601",
+            "companyPhone": "201-457-3311",
+            "companySite": "easterndatacomm.com",
+            "legalLine": "This drawing is the property of Eastern DataComm. It is loaned subject to return and may not be copied or used except for the project for which it was prepared.",
+            "forRecord": false,
+            "revisions": [
+              {
+                "number": "",
+                "date": "",
+                "description": "",
+                "by": ""
+              },
+              {
+                "number": "",
+                "date": "",
+                "description": "",
+                "by": ""
+              },
+              {
+                "number": "",
+                "date": "",
+                "description": "",
+                "by": ""
+              },
+              {
+                "number": "",
+                "date": "",
+                "description": "",
+                "by": ""
+              },
+              {
+                "number": "",
+                "date": "",
+                "description": "",
+                "by": ""
+              }
+            ]
+          }
+        },
+        {
+          "id": "B1",
+          "name": "Cover",
+          "kind": "plan",
+          "paper": {
+            "name": "Arch D",
+            "widthIn": 36,
+            "heightIn": 24
+          },
+          "scale": null,
+          "scaleLabel": "None",
+          "title": {
+            "systemsDescription": "Cover sheet",
+            "projectName": "P140ZIG307e",
+            "site": "",
+            "address": "",
+            "drawingTitle": "Cover",
+            "companyAddress": "44 Commerce Way, Hackensack, NJ 07601",
+            "companyPhone": "201-457-3311",
+            "companySite": "easterndatacomm.com",
+            "legalLine": "This drawing is the property of Eastern DataComm. It is loaned subject to return and may not be copied or used except for the project for which it was prepared.",
+            "forRecord": false,
+            "revisions": [
+              {
+                "number": "",
+                "date": "",
+                "description": "",
+                "by": ""
+              },
+              {
+                "number": "",
+                "date": "",
+                "description": "",
+                "by": ""
+              },
+              {
+                "number": "",
+                "date": "",
+                "description": "",
+                "by": ""
+              },
+              {
+                "number": "",
+                "date": "",
+                "description": "",
+                "by": ""
+              },
+              {
+                "number": "",
+                "date": "",
+                "description": "",
+                "by": ""
+              }
+            ]
+          }
+        }
+      ],
+      "paperNames": [
+        "Arch D"
+      ],
+      "sizes": [
+        "A1:Arch D:36x24",
+        "A2:Arch D:36x24",
+        "B1:Arch D:36x24"
+      ]
+    },
+    "afterReload": {
+      "project": "P140ZIG307e",
+      "sheets": [
+        {
+          "id": "A1",
+          "name": "Level 1 Security Plan \u2014 edited",
+          "kind": "cover",
+          "paper": {
+            "name": "Arch D",
+            "widthIn": 36,
+            "heightIn": 24
+          },
+          "scale": "1\" = 10'-0\"",
+          "scaleLabel": "1\" = 10'-0\"",
+          "title": {
+            "systemsDescription": "CCTV / Access",
+            "projectName": "P140ZIG307e",
+            "site": "Local throwaway site",
+            "address": "1 Plot Lane",
+            "drawingTitle": "Level 1 Security Plan \u2014 edited",
+            "companyAddress": "44 Commerce Way, Hackensack, NJ 07601",
+            "companyPhone": "201-457-3311",
+            "companySite": "easterndatacomm.com",
+            "legalLine": "This drawing is the property of Eastern DataComm. It is loaned subject to return and may not be copied or used except for the project for which it was prepared.",
+            "forRecord": false,
+            "revisions": [
+              {
+                "number": "0",
+                "date": "2026-12-14",
+                "description": "ISSUED FOR CONSTRUCTION",
+                "by": "P140"
+              },
+              {
+                "number": "",
+                "date": "",
+                "description": "",
+                "by": ""
+              },
+              {
+                "number": "",
+                "date": "",
+                "description": "",
+                "by": ""
+              },
+              {
+                "number": "",
+                "date": "",
+                "description": "",
+                "by": ""
+              },
+              {
+                "number": "",
+                "date": "",
+                "description": "",
+                "by": ""
+              }
+            ]
+          }
+        },
+        {
+          "id": "A2",
+          "name": "Level 2 Caf\u00e9 \u2014 \u00d1o\u00f1o",
+          "kind": "cover",
+          "paper": {
+            "name": "Arch D",
+            "widthIn": 36,
+            "heightIn": 24
+          },
+          "scale": null,
+          "scaleLabel": "None",
+          "title": {
+            "systemsDescription": "",
+            "projectName": "P140 WingEastAnnexMezzanineCorridorWingEastAnnexMezzanineCorridorWingEastAnnexMezzanineCorridorWingEastAnnexMezzanineCorridorWingEastAnnexMezzanineCorridorWingEastAnnexMezzanineCorridorWingEastAnnexMezzanineCorridorWingEastAnnexMezzanineCorridor",
+            "site": "Caf\u00e9 \u00d1o\u00f1o \u2014 Building A",
+            "address": "Quotes \"and\" <angle> & ampersand",
+            "drawingTitle": "Level 2 Caf\u00e9 \u2014 \u00d1o\u00f1o",
+            "companyAddress": "44 Commerce Way, Hackensack, NJ 07601",
+            "companyPhone": "201-457-3311",
+            "companySite": "easterndatacomm.com",
+            "legalLine": "This drawing is the property of Eastern DataComm. It is loaned subject to return and may not be copied or used except for the project for which it was prepared.",
+            "forRecord": false,
+            "revisions": [
+              {
+                "number": "",
+                "date": "",
+                "description": "",
+                "by": ""
+              },
+              {
+                "number": "",
+                "date": "",
+                "description": "",
+                "by": ""
+              },
+              {
+                "number": "",
+                "date": "",
+                "description": "",
+                "by": ""
+              },
+              {
+                "number": "",
+                "date": "",
+                "description": "",
+                "by": ""
+              },
+              {
+                "number": "",
+                "date": "",
+                "description": "",
+                "by": ""
+              }
+            ]
+          }
+        },
+        {
+          "id": "B1",
+          "name": "Cover",
+          "kind": "plan",
+          "paper": {
+            "name": "Arch D",
+            "widthIn": 36,
+            "heightIn": 24
+          },
+          "scale": null,
+          "scaleLabel": "None",
+          "title": {
+            "systemsDescription": "Cover sheet",
+            "projectName": "P140ZIG307e",
+            "site": "",
+            "address": "",
+            "drawingTitle": "Cover",
+            "companyAddress": "44 Commerce Way, Hackensack, NJ 07601",
+            "companyPhone": "201-457-3311",
+            "companySite": "easterndatacomm.com",
+            "legalLine": "This drawing is the property of Eastern DataComm. It is loaned subject to return and may not be copied or used except for the project for which it was prepared.",
+            "forRecord": false,
+            "revisions": [
+              {
+                "number": "",
+                "date": "",
+                "description": "",
+                "by": ""
+              },
+              {
+                "number": "",
+                "date": "",
+                "description": "",
+                "by": ""
+              },
+              {
+                "number": "",
+                "date": "",
+                "description": "",
+                "by": ""
+              },
+              {
+                "number": "",
+                "date": "",
+                "description": "",
+                "by": ""
+              },
+              {
+                "number": "",
+                "date": "",
+                "description": "",
+                "by": ""
+              }
+            ]
+          }
+        }
+      ],
+      "paperNames": [
+        "Arch D"
+      ],
+      "sizes": [
+        "A1:Arch D:36x24",
+        "A2:Arch D:36x24",
+        "B1:Arch D:36x24"
+      ]
+    },
+    "afterRename": {
+      "project": "P140 Renamed Job",
+      "sheets": [
+        {
+          "id": "A1",
+          "name": "Level 1 Security Plan \u2014 edited",
+          "kind": "cover",
+          "paper": {
+            "name": "Arch D",
+            "widthIn": 36,
+            "heightIn": 24
+          },
+          "scale": "1\" = 10'-0\"",
+          "scaleLabel": "1\" = 10'-0\"",
+          "title": {
+            "systemsDescription": "CCTV / Access",
+            "projectName": "P140ZIG307e",
+            "site": "Local throwaway site",
+            "address": "1 Plot Lane",
+            "drawingTitle": "Level 1 Security Plan \u2014 edited",
+            "companyAddress": "44 Commerce Way, Hackensack, NJ 07601",
+            "companyPhone": "201-457-3311",
+            "companySite": "easterndatacomm.com",
+            "legalLine": "This drawing is the property of Eastern DataComm. It is loaned subject to return and may not be copied or used except for the project for which it was prepared.",
+            "forRecord": false,
+            "revisions": [
+              {
+                "number": "0",
+                "date": "2026-12-14",
+                "description": "ISSUED FOR CONSTRUCTION",
+                "by": "P140"
+              },
+              {
+                "number": "",
+                "date": "",
+                "description": "",
+                "by": ""
+              },
+              {
+                "number": "",
+                "date": "",
+                "description": "",
+                "by": ""
+              },
+              {
+                "number": "",
+                "date": "",
+                "description": "",
+                "by": ""
+              },
+              {
+                "number": "",
+                "date": "",
+                "description": "",
+                "by": ""
+              }
+            ]
+          }
+        },
+        {
+          "id": "A2",
+          "name": "Level 2 Caf\u00e9 \u2014 \u00d1o\u00f1o",
+          "kind": "cover",
+          "paper": {
+            "name": "Arch D",
+            "widthIn": 36,
+            "heightIn": 24
+          },
+          "scale": null,
+          "scaleLabel": "None",
+          "title": {
+            "systemsDescription": "",
+            "projectName": "P140 WingEastAnnexMezzanineCorridorWingEastAnnexMezzanineCorridorWingEastAnnexMezzanineCorridorWingEastAnnexMezzanineCorridorWingEastAnnexMezzanineCorridorWingEastAnnexMezzanineCorridorWingEastAnnexMezzanineCorridorWingEastAnnexMezzanineCorridor",
+            "site": "Caf\u00e9 \u00d1o\u00f1o \u2014 Building A",
+            "address": "Quotes \"and\" <angle> & ampersand",
+            "drawingTitle": "Level 2 Caf\u00e9 \u2014 \u00d1o\u00f1o",
+            "companyAddress": "44 Commerce Way, Hackensack, NJ 07601",
+            "companyPhone": "201-457-3311",
+            "companySite": "easterndatacomm.com",
+            "legalLine": "This drawing is the property of Eastern DataComm. It is loaned subject to return and may not be copied or used except for the project for which it was prepared.",
+            "forRecord": false,
+            "revisions": [
+              {
+                "number": "",
+                "date": "",
+                "description": "",
+                "by": ""
+              },
+              {
+                "number": "",
+                "date": "",
+                "description": "",
+                "by": ""
+              },
+              {
+                "number": "",
+                "date": "",
+                "description": "",
+                "by": ""
+              },
+              {
+                "number": "",
+                "date": "",
+                "description": "",
+                "by": ""
+              },
+              {
+                "number": "",
+                "date": "",
+                "description": "",
+                "by": ""
+              }
+            ]
+          }
+        },
+        {
+          "id": "B1",
+          "name": "Cover",
+          "kind": "plan",
+          "paper": {
+            "name": "Arch D",
+            "widthIn": 36,
+            "heightIn": 24
+          },
+          "scale": null,
+          "scaleLabel": "None",
+          "title": {
+            "systemsDescription": "Cover sheet",
+            "projectName": "P140ZIG307e",
+            "site": "",
+            "address": "",
+            "drawingTitle": "Cover",
+            "companyAddress": "44 Commerce Way, Hackensack, NJ 07601",
+            "companyPhone": "201-457-3311",
+            "companySite": "easterndatacomm.com",
+            "legalLine": "This drawing is the property of Eastern DataComm. It is loaned subject to return and may not be copied or used except for the project for which it was prepared.",
+            "forRecord": false,
+            "revisions": [
+              {
+                "number": "",
+                "date": "",
+                "description": "",
+                "by": ""
+              },
+              {
+                "number": "",
+                "date": "",
+                "description": "",
+                "by": ""
+              },
+              {
+                "number": "",
+                "date": "",
+                "description": "",
+                "by": ""
+              },
+              {
+                "number": "",
+                "date": "",
+                "description": "",
+                "by": ""
+              },
+              {
+                "number": "",
+                "date": "",
+                "description": "",
+                "by": ""
+              }
+            ]
+          }
+        }
+      ],
+      "paperNames": [
+        "Arch D"
+      ],
+      "sizes": [
+        "A1:Arch D:36x24",
+        "A2:Arch D:36x24",
+        "B1:Arch D:36x24"
+      ]
+    }
+  },
+  "pageErrors": []
+}

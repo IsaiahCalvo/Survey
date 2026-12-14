@@ -1,0 +1,21 @@
+{
+  "00-plot-home": "Plot home. RECENT lists protected P12Pass12Job and throwaway P140ZIG307e. P12 was not opened.",
+  "01-desk-seed": "Plot desk on sheet A1 of P140ZIG307e. Status: Scale 1\" = 10'-0\", Arch D, Sheet 1 of 3. Right rail Underlay p140-plan.png with Calibrate Drawing Scale. Title strip on the right edge of the sheet.",
+  "02-title-strip-a1": "Close-up of the A1 title strip. Project P140ZIG307e, drawing title Level 1 Security Plan, Drawing Size Arch D, Drawing Scale 1\" = 10'-0\", Sheet in Set 1 of 3, revision 0 / 2026-12-14 / ISSUED FOR CONSTRUCTION / IC, Eastern DataComm chrome.",
+  "03-file-menu": "Plot File menu on A1. Items: Rename, Save now, Add a Sheet, New Project…, Open another PLT…. No Print and no paper-size or orientation picker. Issue stays on the title bar.",
+  "04-issue-button": "Same A1 desk with File still open. Blue Issue button is on the title bar (top right), not in File. Status still Scale 1\" = 10'-0\" Arch D Sheet 1 of 3.",
+  "05-title-editing": "A1 after double-clicking the title strip. Status reads Title block. Right rail is TITLE BLOCK with Underlay file p140-plan.png and Drawing Scale 1\" = 10'-0\" plus Calibrate Drawing Scale.",
+  "06-title-after-edit": "A1 title strip after editing. Drawing title wraps to Level 1 Security Plan — edited. Project name still P140ZIG307e. Drawing Size Arch D, scale 1\" = 10'-0\", Sheet 1 of 3.",
+  "07-sheet-a2": "Plot sheet A2. Place floor plan overlay. Status still says Scale 1\" = 10'-0\" from A1 while the title strip Drawing Scale is None. Overflow chip: Revision 1 # is 21 lines over its box and will clip when issued. Arch D Sheet 2 of 3.",
+  "08-title-a2-cafe": "A2 title-strip close-up. Long Project Name clips in the box. Site Café Ñoño — Building A. Address Quotes \"and\" <angle> & ampersand. Drawing title Level 2 Café — Ñoño. Drawing Size Arch D, Drawing Scale None, Sheet 2 of 3.",
+  "09-title-b1-cover": "B1 Cover title strip. Drawing title Cover, project name still P140ZIG307e, Drawing Size Arch D, Drawing Scale None, Sheet in Set 3 of 3, empty revision table, Eastern DataComm chrome.",
+  "10-after-reload": "After a full reload the desk reopens on B1 Cover (last sheet). Title bar still P140ZIG307e. Status: Scale None, Arch D, Sheet 3 of 3. Place floor plan overlay. Edited A1 title lived on disk, not on this Cover frame.",
+  "11-after-rename": "File Rename to P140 Renamed Job. Title bar and File head show P140 Renamed Job. File menu has no Print. Status: Saved name P140 Renamed Job, Arch D, Sheet 3 of 3, Scale None.",
+  "12-title-after-rename": "B1 title strip after File Rename. Project name on the strip is still P140ZIG307e, not P140 Renamed Job. Drawing title Cover, Arch D, Sheet 3 of 3.",
+  "13-scale-and-paper": "B1 after rename with File still open. Status Scale None, Arch D Sheet 3 of 3. No Letter/11x17/orientation control. Issue is still the title-bar button.",
+  "14-issue-dialog": "Issue dialog: Every page is Arch D. Floor plans and Patching Sheets share that size. Whole issued set. This Issue is 3 Arch D Sheets. Title bar already says P140 Renamed Job.",
+  "15-after-issue": "After Issue PDF. Status: Issued 3 Arch D Sheets. Title bar P140 Renamed Job. Still on B1 Cover, Arch D Sheet 3 of 3.",
+  "16-phone-title": "390px phone layout on B1. Header P140 Renamed Job / B1. Sheet with title strip on the right. Place floor plan overlay. Bottom tabs Sheets Stencil Tools Layers File. No paper-size picker.",
+  "17-survey-hub": "Survey signed in as the throwaway owner on Documents. Empty list: No documents yet. No Plot title-block fields (Arch D, Sheet in Set, Drawn-by, Café site).",
+  "18-walkthu": "Walkthru signed-out landing (Sign in / Create account). Throwaway walk P140-W1 was not opened. No Plot title-block fields on this screen."
+}
