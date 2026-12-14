@@ -1,0 +1,16 @@
+{
+  "01-survey-home-after-sign-in": "Survey Documents lists P129-null-cols.pdf (created Jan 15 2024, 1 B). Preview is a placeholder drawing. Sheet column reads P-129 Plumbing though sheet_number was NULL.",
+  "06-survey-export-menu": "Documents list after Export list. Toast says Exported 1 drawing for the 1-byte row that has no storage object.",
+  "14-survey-open-missing-bytes": "After Open file on the 1-byte missing-storage row. Still the Documents list; no viewer tab opened.",
+  "15-survey-uploaded-current-pdf": "Current Survey viewer starting to open clickable-link-test.pdf after New/Import on the throwaway job.",
+  "16-survey-viewer-sparse-marker": "Current Survey viewer with the uploaded fixture PDF loaded. Pink, red and purple marks are in the fixture, not a seeded survey-marker.",
+  "17-survey-export-from-viewer": "Export menu (Export PDF, XFDF, ZIP, PDF tools) on the uploaded fixture in the current viewer.",
+  "18-walk-home-signed-in": "Walkthu home signed in. P129ZIG307e walk dated Jan 15 2024 is listed with a placeholder floor preview.",
+  "20-plot-home-old-plts": "Plot home listing old-format throwaway jobs. P12Pass12Job is visible and was not opened.",
+  "21-plot-sparse-desk": "Current Plot desk after opening a version-1 .plt that omitted layers, scheduleCopies, patchingTableStyle, and lastOpenSheetId.",
+  "22-plot-sparse-issue": "Issue dialog on that sparse .plt: This Project has no Sheets to Issue.",
+  "26-survey-export-pdf-old-marker": "Export PDF dialog on the uploaded fixture. SQL did not attach a seeded old marker to this file.",
+  "27-walk-canvas-old-pen": "Walkthu opened the Jan 2024 draft. Canvas is empty because the old walk has no floor asset.",
+  "28-plot-v0-ui": "Plot after clicking P129OLD0.plt (version 0). Red error Unsupported PLT version: 0. P12Pass12Job was not opened.",
+  "29-plot-nokind-ui": "Plot after clicking a .plt with no kind field. Red error File is not a PLT. P12Pass12Job was not opened."
+}

@@ -1,0 +1,1803 @@
+{
+  "jwt": {
+    "before": "3600",
+    "after": "3600",
+    "final": "3600",
+    "afterFollowup": "3600"
+  },
+  "attest": {
+    "before": {
+      "eddie": "editor",
+      "sample": "E2E Sample Project",
+      "p19": "0",
+      "leftover": "0",
+      "plotJobs": [
+        "P12Pass12Job"
+      ],
+      "jwt": "3600",
+      "migCount": "393"
+    },
+    "mid": {
+      "eddie": "editor",
+      "sample": "E2E Sample Project",
+      "p19": "0",
+      "leftover": "1",
+      "plotJobs": [
+        "P129EXTRA",
+        "P129NOKIND",
+        "P129OLD0",
+        "P129ZIG307e",
+        "P12Pass12Job"
+      ],
+      "jwt": "3600",
+      "migCount": "393"
+    },
+    "after": {
+      "eddie": "editor",
+      "sample": "E2E Sample Project",
+      "p19": "0",
+      "leftover": "0",
+      "plotJobs": [
+        "P12Pass12Job"
+      ],
+      "jwt": "3600"
+    },
+    "midFollowup": {
+      "eddie": "editor",
+      "sample": "E2E Sample Project",
+      "p19": "0",
+      "leftover": "1",
+      "plotJobs": [
+        "P129EXTRA",
+        "P129NOKIND",
+        "P129OLD0",
+        "P129ZIG307e",
+        "P12Pass12Job"
+      ],
+      "jwt": "3600"
+    }
+  },
+  "table": [
+    {
+      "app": "Survey",
+      "surface": "migrations replay",
+      "expected": "idempotent; schema_migrations stays 393; default still highlight vs CHECK",
+      "seen": "migs 393→393; default 'highlight'::text; invite true/true"
+    },
+    {
+      "app": "Survey",
+      "surface": "SQL legacy-highlight",
+      "expected": "see result",
+      "seen": "FAIL ERROR: new row for relation \"document_annotations\" violates check constraint \"document_annotations_annotation_type_check\" DETAIL: Failing row contains (26420b38-f028-4f33-b84f-94fe9452a4fe, b29f1111-0001-4000-8000-000000…"
+    },
+    {
+      "app": "Survey",
+      "surface": "SQL default-type",
+      "expected": "see result",
+      "seen": "FAIL ERROR: new row for relation \"document_annotations\" violates check constraint \"document_annotations_annotation_type_check\" DETAIL: Failing row contains (f5b3cbe2-06d4-4cca-b3d4-c6581a913e56, b29f1111-0001-4000-8000-000000…"
+    },
+    {
+      "app": "Survey",
+      "surface": "SQL old-enum-text",
+      "expected": "see result",
+      "seen": "FAIL ERROR: new row for relation \"document_annotations\" violates check constraint \"document_annotations_annotation_type_check\" DETAIL: Failing row contains (93421bc9-ac5e-49f1-b52b-8d56231a04ee, b29f1111-0001-4000-8000-000000…"
+    },
+    {
+      "app": "Survey",
+      "surface": "SQL old-enum-shape",
+      "expected": "see result",
+      "seen": "FAIL ERROR: new row for relation \"document_annotations\" violates check constraint \"document_annotations_annotation_type_check\" DETAIL: Failing row contains (865ff71f-4020-49aa-b25a-b9276bc00a8b, b29f1111-0001-4000-8000-000000…"
+    },
+    {
+      "app": "Survey",
+      "surface": "SQL sparse-marker",
+      "expected": "see result",
+      "seen": "ok INSERT 0 1"
+    },
+    {
+      "app": "Survey",
+      "surface": "SQL walk-old-status",
+      "expected": "see result",
+      "seen": "FAIL ERROR: new row for relation \"walkthroughs\" violates check constraint \"walkthroughs_status_check\" DETAIL: Failing row contains (d29f1111-0001-4000-8000-000000000001, c29f1111-0001-4000-8000-000000000001, p129-w1, 1, P129Z…"
+    },
+    {
+      "app": "Survey",
+      "surface": "SQL walk-kind-rect",
+      "expected": "see result",
+      "seen": "FAIL ERROR: new row for relation \"annotations\" violates check constraint \"annotations_kind_check\" DETAIL: Failing row contains (d29f1111-0003-4000-8000-000000000003, c29f1111-0001-4000-8000-000000000001, d29f1111-0001-4000-80…"
+    },
+    {
+      "app": "Survey",
+      "surface": "SQL walk-sparse-pen",
+      "expected": "see result",
+      "seen": "ok INSERT 0 1"
+    },
+    {
+      "app": "Plot",
+      "surface": "parsePlot sparse/extra/v0/nokind",
+      "expected": "sparse+extra load; v0/nokind fail closed",
+      "seen": "{\"sparse\":{\"ok\":true,\"version\":1,\"layers\":13,\"scheduleCopies\":true,\"lastOpenSheetId\":null},\"extra\":{\"ok\":true,\"version\":1,\"layers\":13,\"scheduleCopies\":true,\"lastOpenSheetId\":null},\"v0\":{\"ok\":false,\"error\":\"Unsupported PLT version: 0\"},\"nokind\":{\"ok\":false,\"error\":\"File is not a PLT\"},\"extraStripped\":true}"
+    },
+    {
+      "app": "Plot",
+      "surface": "POST /api/plots/open",
+      "expected": "sparse 200, extra 200, v0/nokind 400 with message",
+      "seen": {
+        "sparse": {
+          "status": 200,
+          "error": "plot.plt"
+        },
+        "extra": {
+          "status": 200,
+          "error": "plot.plt"
+        },
+        "v0": {
+          "status": 400,
+          "error": "Unsupported PLT version: 0"
+        },
+        "nokind": {
+          "status": 400,
+          "error": "File is not a PLT"
+        }
+      }
+    },
+    {
+      "app": "Survey",
+      "surface": "home lists old-null document",
+      "expected": "P129-null-cols.pdf visible",
+      "seen": "listed"
+    },
+    {
+      "app": "Survey",
+      "surface": "legacy localStorage keys",
+      "expected": "SMART_FILL_BETA still read; old openTabs ignored or migrated; list view kept",
+      "seen": {
+        "SMART_FILL_BETA": "1",
+        "dashboardViewMode": "grid",
+        "oldOpenTabs": "[{\"id\":\"old\",\"name\":\"legacy-tab\"}]",
+        "v1Keys": []
+      }
+    },
+    {
+      "app": "Survey",
+      "surface": "open sparse marker + null-col document",
+      "expected": "viewer loads; marker type stays survey-marker; null cols not silently filled unless opened",
+      "seen": {
+        "sparseBefore": "",
+        "sparseAfter": "",
+        "nullDoc": "P129-null-cols.pdf|t|t|t",
+        "errors": [
+          "Failed to load resource: the server responded with a status of 400 (Bad Request)",
+          "Failed to load resource: the server responded with a status of 400 (Bad Request)",
+          "Failed to load resource: the server responded with a status of 400 (Bad Request)",
+          "Failed to load resource: the server responded with a status of 400 (Bad Request)",
+          "Failed to load resource: the server responded with a status of 400 (Bad Request)",
+          "Failed to load resource: the server responded with a status of 401 ()",
+          "Failed to load resource: the server responded with a status of 400 (Bad Request)",
+          "Failed to load resource: the server responded with a status of 400 (Bad Request)"
+        ]
+      }
+    },
+    {
+      "app": "Walkthu",
+      "surface": "old walk + sparse pen",
+      "expected": "walk loads; pen row stays pen; missing newer stroke keys not required",
+      "seen": {
+        "layout": "grid",
+        "stroke": "pen|{\"color\": \"#111111\", \"points\": [{\"xPct\": 0.12, \"yPct\": 0.18}, {\"xPct\": 0.4, \"yPct\": 0.42}], \"opacity\": 1, \"widthPx\": 3, \"geometry\": {\"type\": \"centerline\", \"segments\": [[{\"xPct\": 0.12, \"yPct\": 0.18…",
+        "listed": false
+      }
+    },
+    {
+      "app": "Survey",
+      "surface": "open missing-storage old row",
+      "expected": "error or empty, not a fake PDF",
+      "seen": {
+        "text": "Home Survey Documents All files 1 Shared by me 0 Shared with me 0 Labels No labels yet Projects Templates Archive PO P129 Owner Synced · Pro Documents 1 file Ctrl K Export list New…",
+        "errors": [
+          "Failed to load resource: the server responded with a status of 400 (Bad Request)",
+          "Failed to load resource: the server responded with a status of 400 (Bad Request)",
+          "Failed to load resource: the server responded with a status of 400 (Bad Request)",
+          "Failed to load resource: the server responded with a status of 400 (Bad Request)",
+          "Failed to load resource: the server responded with a status of 400 (Bad Request)"
+        ]
+      }
+    },
+    {
+      "app": "Survey",
+      "surface": "open/edit/save old-null PDF + sparse marker",
+      "expected": "loads; marker stays survey-marker; note silent fills of NULL columns",
+      "seen": {
+        "sparseBefore": "",
+        "sparseAfter": "",
+        "errors": [
+          "Failed to load resource: the server responded with a status of 400 (Bad Request)",
+          "Failed to load resource: the server responded with a status of 401 ()",
+          "Failed to load resource: the server responded with a status of 401 ()",
+          "Failed to load resource: the server responded with a status of 400 (Bad Request)",
+          "Failed to load resource: the server responded with a status of 400 (Bad Request)",
+          "Failed to load resource: the server responded with a status of 400 (Bad Request)",
+          "Failed to load resource: the server responded with a status of 400 (Bad Request)",
+          "Failed to load resource: the server responded with a status of 503 (Service Unavailable)"
+        ]
+      }
+    },
+    {
+      "app": "Walkthu",
+      "surface": "open old draft walk",
+      "expected": "walk loads; layout key kept; sparse pen survives",
+      "seen": {
+        "layout": "grid",
+        "listed": true,
+        "detail": "Home Walkthru Documents 1 Projects Templates 0 Archive PO P129 Owner Synced · Pro Documents 1 document Search documents Select New / Import Sort by File Last ed…",
+        "stroke": "pen|{\"color\": \"#111111\", \"points\": [{\"xPct\": 0.12, \"yPct\": 0.18}, {\"xPct\": 0.4, \"yPct\": 0.42}], \"opacity\": 1, \"widthPx\": 3, \"geometry\": {\"type\": \"centerline\", \"…"
+      }
+    },
+    {
+      "app": "Survey",
+      "surface": "reload sparse marker + export",
+      "expected": "marker type stays survey-marker; export does not crash",
+      "seen": {
+        "upId": false,
+        "viewer": "Home clickable-link-test.pdf PO PO Survey Documents All files 2 Shared by me 0 Shared with me 0 Labels No labels yet Projects Templates Archive PO P129 Owner Synced · Pro Documents 2 files Ctrl K Export list New / Import Needs review In pro…",
+        "exportPdf": "no-download",
+        "walkText": "Home P129ZIG307e walk P Up to date P129ZIG307e walk Start 4 100%",
+        "walkStroke": "pen",
+        "v0": "Plot Shop drawings for a job. One .plt in the job folder. New Project Open… RECENT P129EXTRA · P129EXTRA.plt P129NOKIND · P129NOKIND.plt P129OLD0 · P129OLD0.plt P129ZIG307e · P129ZIG307e.plt P12Pass12Job · P12Pass12Plot.plt Unsupported PLT version: 0",
+        "nokind": "Plot Shop drawings for a job. One .plt in the job folder. New Project Open… RECENT P129EXTRA · P129EXTRA.plt P129NOKIND · P129NOKIND.plt P129OLD0 · P129OLD0.plt P129ZIG307e · P129ZIG307e.plt P12Pass12Job · P12Pass12Plot.plt File is not a PLT"
+      }
+    },
+    {
+      "app": "Walkthu",
+      "surface": "Open old walk canvas",
+      "expected": "walk opens; pen kind unchanged",
+      "seen": {
+        "text": "Home P129ZIG307e walk P Up to date P129ZIG307e walk Start 4 100%",
+        "kind": "pen"
+      }
+    },
+    {
+      "app": "Plot",
+      "surface": "v0 and nokind UI",
+      "expected": "error message, no crash onto protected job",
+      "seen": {
+        "v0": "Plot Shop drawings for a job. One .plt in the job folder. New Project Open… RECENT P129EXTRA · P129EXTRA.plt P129NOKIND · P129NOKIND.plt P129OLD0 · P129OLD0.plt P129ZIG307e · P129ZIG307e.plt P12Pass12Job · P12Pass12Plot.plt Unsupported PLT version: 0",
+        "nokind": "Plot Shop drawings for a job. One .plt in the job folder. New Project Open… RECENT P129EXTRA · P129EXTRA.plt P129NOKIND · P129NOKIND.plt P129OLD0 · P129OLD0.plt P129ZIG307e · P129ZIG307e.plt P12Pass12Job · P12Pass12Plot.plt File is not a PLT"
+      }
+    }
+  ],
+  "notes": [
+    "[2026-12-14T03:35:17.028Z] DO\n    status    \n--------------\n p129-seed-ok\n(1 row)",
+    "[2026-12-14T03:35:17.218Z] mig before 393 default 'highlight'::text",
+    "[2026-12-14T03:35:17.589Z] UPDATE 0\nALTER TABLE\nALTER TABLE\nALTER TABLE\nALTER TABLE\nALTER TABLE\n      status       \n-------------------\n p129-migs-once-ok\n(1 row)\n\n\npsql:<stdin>:59: NOTICE:  column \"pin_x\" of relation \"mark_comments\" already exists, skipping\npsql:<stdin>:59: NOTICE:  column \"pin_y\" of relation \"mark_comments\" already exists, skipping\npsql:<stdin>:59: NOTICE:  column \"pin_kind\" of relation \"mark_comments\" already exists, skipping\npsql:<stdin>:59: NOTICE:  column \"pin_status\" of relation \"mark_comments\" already exists, skipping\npsql:<stdin>:59: NOTICE:  column \"pin_number\" of relation \"mark_comments\" already exists, skipping",
+    "[2026-12-14T03:35:17.928Z] UPDATE 0\nALTER TABLE\nALTER TABLE\nALTER TABLE\nALTER TABLE\nALTER TABLE\n      status       \n-------------------\n p129-migs-once-ok\n(1 row)\n\n\npsql:<stdin>:59: NOTICE:  column \"pin_x\" of relation \"mark_comments\" already exists, skipping\npsql:<stdin>:59: NOTICE:  column \"pin_y\" of relation \"mark_comments\" already exists, skipping\npsql:<stdin>:59: NOTICE:  column \"pin_kind\" of relation \"mark_comments\" already exists, skipping\npsql:<stdin>:59: NOTICE:  column \"pin_status\" of relation \"mark_comments\" already exists, skipping\npsql:<stdin>:59: NOTICE:  column \"pin_number\" of relation \"mark_comments\" already exists, skipping",
+    "[2026-12-14T03:35:18.762Z] ROW Survey migrations replay \"migs 393→393; default 'highlight'::text; invite true/true\"",
+    "[2026-12-14T03:35:19.019Z] ROW Survey SQL legacy-highlight \"FAIL ERROR: new row for relation \\\"document_annotations\\\" violates check constraint \\\"document_annotations_annotation_type_check\\\" DETAIL: Failing row contains (26420b38-f028-4f33-b84f-94fe9452a4fe, b29f1111-0001-4000-8000-000000…\"",
+    "[2026-12-14T03:35:19.422Z] ROW Survey SQL default-type \"FAIL ERROR: new row for relation \\\"document_annotations\\\" violates check constraint \\\"document_annotations_annotation_type_check\\\" DETAIL: Failing row contains (f5b3cbe2-06d4-4cca-b3d4-c6581a913e56, b29f1111-0001-4000-8000-000000…\"",
+    "[2026-12-14T03:35:19.843Z] ROW Survey SQL old-enum-text \"FAIL ERROR: new row for relation \\\"document_annotations\\\" violates check constraint \\\"document_annotations_annotation_type_check\\\" DETAIL: Failing row contains (93421bc9-ac5e-49f1-b52b-8d56231a04ee, b29f1111-0001-4000-8000-000000…\"",
+    "[2026-12-14T03:35:20.234Z] ROW Survey SQL old-enum-shape \"FAIL ERROR: new row for relation \\\"document_annotations\\\" violates check constraint \\\"document_annotations_annotation_type_check\\\" DETAIL: Failing row contains (865ff71f-4020-49aa-b25a-b9276bc00a8b, b29f1111-0001-4000-8000-000000…\"",
+    "[2026-12-14T03:35:20.732Z] ROW Survey SQL sparse-marker \"ok INSERT 0 1\"",
+    "[2026-12-14T03:35:21.141Z] ROW Survey SQL walk-old-status \"FAIL ERROR: new row for relation \\\"walkthroughs\\\" violates check constraint \\\"walkthroughs_status_check\\\" DETAIL: Failing row contains (d29f1111-0001-4000-8000-000000000001, c29f1111-0001-4000-8000-000000000001, p129-w1, 1, P129Z…\"",
+    "[2026-12-14T03:35:21.619Z] ROW Survey SQL walk-kind-rect \"FAIL ERROR: new row for relation \\\"annotations\\\" violates check constraint \\\"annotations_kind_check\\\" DETAIL: Failing row contains (d29f1111-0003-4000-8000-000000000003, c29f1111-0001-4000-8000-000000000001, d29f1111-0001-4000-80…\"",
+    "[2026-12-14T03:35:22.076Z] ROW Survey SQL walk-sparse-pen \"ok INSERT 0 1\"",
+    "[2026-12-14T03:35:22.583Z] ROW Plot parsePlot sparse/extra/v0/nokind \"{\\\"sparse\\\":{\\\"ok\\\":true,\\\"version\\\":1,\\\"layers\\\":13,\\\"scheduleCopies\\\":true,\\\"lastOpenSheetId\\\":null},\\\"extra\\\":{\\\"ok\\\":true,\\\"version\\\":1,\\\"layers\\\":13,\\\"scheduleCopies\\\":true,\\\"lastOpenSheetId\\\":null},\\\"v0\\\":{\\\"ok\\\":false,\\\"error\\\":\\\"Un…",
+    "[2026-12-14T03:35:23.093Z] ROW Plot POST /api/plots/open {\"sparse\":{\"status\":200,\"error\":\"plot.plt\"},\"extra\":{\"status\":200,\"error\":\"plot.plt\"},\"v0\":{\"status\":400,\"error\":\"Unsupported PLT version: 0\"},\"nokind\":{\"status\":400,\"error\":\"File is not a PLT\"}}",
+    "[2026-12-14T03:35:46.710Z] ROW Survey home lists old-null document \"listed\"",
+    "[2026-12-14T03:35:50.203Z] ROW Survey legacy localStorage keys {\"SMART_FILL_BETA\":\"1\",\"dashboardViewMode\":\"grid\",\"oldOpenTabs\":\"[{\\\"id\\\":\\\"old\\\",\\\"name\\\":\\\"legacy-tab\\\"}]\",\"v1Keys\":[]}",
+    "[2026-12-14T03:35:59.718Z] ROW Survey open sparse marker + null-col document {\"sparseBefore\":\"\",\"sparseAfter\":\"\",\"nullDoc\":\"P129-null-cols.pdf|t|t|t\",\"errors\":[\"Failed to load resource: the server responded with a status of 400 (Bad Request)\",\"Failed to load resource: the server responded with a status of 400 (Bad R…",
+    "[2026-12-14T03:36:09.678Z] ROW Walkthu old walk + sparse pen {\"layout\":\"grid\",\"stroke\":\"pen|{\\\"color\\\": \\\"#111111\\\", \\\"points\\\": [{\\\"xPct\\\": 0.12, \\\"yPct\\\": 0.18}, {\\\"xPct\\\": 0.4, \\\"yPct\\\": 0.42}], \\\"opacity\\\": 1, \\\"widthPx\\\": 3, \\\"geometry\\\": {\\\"type\\\": \\\"centerline\\\", \\\"segments\\\": [[{\\\"xPct\\\": 0.1…",
+    "[2026-12-14T03:36:13.317Z] harness error TypeError: Cannot set properties of undefined (setting 'homeText') at file:///tmp/p129.mjs:443:24",
+    "[2026-12-14T03:37:11.672Z] DO\n    status    \n--------------\n p129-seed-ok\n(1 row)",
+    "[2026-12-14T03:37:16.581Z] ROW Survey open missing-storage old row {\"text\":\"Home Survey Documents All files 1 Shared by me 0 Shared with me 0 Labels No labels yet Projects Templates Archive PO P129 Owner Synced · Pro Documents 1 file Ctrl K Export list New…\",\"errors\":[\"Failed to load resource: the server r…",
+    "[2026-12-14T03:37:56.608Z] ROW Survey open/edit/save old-null PDF + sparse marker {\"sparseBefore\":\"\",\"sparseAfter\":\"\",\"errors\":[\"Failed to load resource: the server responded with a status of 400 (Bad Request)\",\"Failed to load resource: the server responded with a status of 401 ()\",\"Failed to load resource: the server re…",
+    "[2026-12-14T03:38:07.157Z] ROW Walkthu open old draft walk {\"layout\":\"grid\",\"listed\":true,\"detail\":\"Home Walkthru Documents 1 Projects Templates 0 Archive PO P129 Owner Synced · Pro Documents 1 document Search documents Select New / Import Sort by File Last ed…\",\"stroke\":\"pen|{\\\"color\\\": \\\"#111111\\…",
+    "[2026-12-14T03:38:44.744Z] followup error locator.click: Timeout 20000ms exceeded. Call log: - waiting for getByText('P129EXTRA.plt').first() at /tmp/p129b.mjs:345:49",
+    "[2026-12-14T03:39:38.412Z] DO\n    status    \n--------------\n p129-seed-ok\n(1 row)",
+    "[2026-12-14T03:40:20.148Z] ROW Survey reload sparse marker + export {\"upId\":false,\"viewer\":\"Home clickable-link-test.pdf PO PO Survey Documents All files 2 Shared by me 0 Shared with me 0 Labels No labels yet Projects Templates Archive PO P129 Owner Synced · Pro Documents 2 files Ctrl K …",
+    "[2026-12-14T03:40:29.230Z] ROW Walkthu Open old walk canvas {\"text\":\"Home P129ZIG307e walk P Up to date P129ZIG307e walk Start 4 100%\",\"kind\":\"pen\"}",
+    "[2026-12-14T03:40:37.284Z] ROW Plot v0 and nokind UI {\"v0\":\"Plot Shop drawings for a job. One .plt in the job folder. New Project Open… RECENT P129EXTRA · P129EXTRA.plt P129NOKIND · P129NOKIND.plt P129OLD0 · P129OLD0.plt P129ZIG307e · P129ZIG307e.plt P12Pass12Job · P12Pass…"
+  ],
+  "shas": {
+    "survey": "ea0896ff0",
+    "plot": "2671aee1f",
+    "walkthu": "e3d5943d0"
+  },
+  "sql": {
+    "legacy-highlight": {
+      "ok": false,
+      "out": "ERROR: new row for relation \"document_annotations\" violates check constraint \"document_annotations_annotation_type_check\" DETAIL: Failing row contains (26420b38-f028-4f33-b84f-94fe9452a4fe, b29f1111-0001-4000-8000-000000000001, c29f1111-0001-4000-8000-000000000001, p129-hl, highlight, 1, {\"x\": 1, \"y\": 1, \"width\": 20, \"height\": 20}, null, null, null, null, null, null, null, {}, null, null, #FFFF00, 0.3, null, null, 1, null, 2026-12-14 03:35:19.015331+00, 2026-12-14 03:35:19.015331+00, {\"type\": \"r…",
+      "status": 1
+    },
+    "default-type": {
+      "ok": false,
+      "out": "ERROR: new row for relation \"document_annotations\" violates check constraint \"document_annotations_annotation_type_check\" DETAIL: Failing row contains (f5b3cbe2-06d4-4cca-b3d4-c6581a913e56, b29f1111-0001-4000-8000-000000000001, c29f1111-0001-4000-8000-000000000001, p129-def, highlight, 1, {\"x\": 2, \"y\": 2, \"width\": 20, \"height\": 20}, null, null, null, null, null, null, null, {}, null, null, #FFFF00, 0.3, null, null, 1, null, 2026-12-14 03:35:19.417417+00, 2026-12-14 03:35:19.417417+00, {\"type\": \"…",
+      "status": 1
+    },
+    "old-enum-text": {
+      "ok": false,
+      "out": "ERROR: new row for relation \"document_annotations\" violates check constraint \"document_annotations_annotation_type_check\" DETAIL: Failing row contains (93421bc9-ac5e-49f1-b52b-8d56231a04ee, b29f1111-0001-4000-8000-000000000001, c29f1111-0001-4000-8000-000000000001, p129-text, text, 1, {\"x\": 3, \"y\": 3, \"width\": 20, \"height\": 20}, null, null, null, null, null, null, null, {}, null, null, #FFFF00, 0.3, null, null, 1, null, 2026-12-14 03:35:19.838994+00, 2026-12-14 03:35:19.838994+00, {\"type\": \"i-te…",
+      "status": 1
+    },
+    "old-enum-shape": {
+      "ok": false,
+      "out": "ERROR: new row for relation \"document_annotations\" violates check constraint \"document_annotations_annotation_type_check\" DETAIL: Failing row contains (865ff71f-4020-49aa-b25a-b9276bc00a8b, b29f1111-0001-4000-8000-000000000001, c29f1111-0001-4000-8000-000000000001, p129-shape, shape, 1, {\"x\": 4, \"y\": 4, \"width\": 20, \"height\": 20}, null, null, null, null, null, null, null, {}, null, null, #FFFF00, 0.3, null, null, 1, null, 2026-12-14 03:35:20.223806+00, 2026-12-14 03:35:20.223806+00, {\"type\": \"re…",
+      "status": 1
+    },
+    "sparse-marker": {
+      "ok": true,
+      "out": "INSERT 0 1",
+      "status": 0
+    },
+    "walk-old-status": {
+      "ok": false,
+      "out": "ERROR: new row for relation \"walkthroughs\" violates check constraint \"walkthroughs_status_check\" DETAIL: Failing row contains (d29f1111-0001-4000-8000-000000000001, c29f1111-0001-4000-8000-000000000001, p129-w1, 1, P129ZIG307e walk, null, complete, 2024-01-15 12:00:00+00, 2026-12-14 03:35:21.130023+00, null, [], 0, {}, 0, null, null).",
+      "status": 1
+    },
+    "walk-kind-rect": {
+      "ok": false,
+      "out": "ERROR: new row for relation \"annotations\" violates check constraint \"annotations_kind_check\" DETAIL: Failing row contains (d29f1111-0003-4000-8000-000000000003, c29f1111-0001-4000-8000-000000000001, d29f1111-0001-4000-8000-000000000001, d29f1111-0002-4000-8000-000000000002, 0, rect, {\"color\": \"#111111\", \"points\": [{\"xPct\": 0.12, \"yPct\": 0.18}, {\"..., d29f1111-0004-4000-8000-000000000004, 1, 2026-12-14 03:35:21.613168+00, 2026-12-14 03:35:21.613168+00, null, null).",
+      "status": 1
+    },
+    "walk-sparse-pen": {
+      "ok": true,
+      "out": "INSERT 0 1",
+      "status": 0
+    }
+  },
+  "migs": {
+    "before": "393",
+    "after": "393",
+    "defaultAfter": "'highlight'::text",
+    "checkAfter": "CHECK ((annotation_type = ANY (ARRAY['survey-marker'::text, 'ink'::text, 'freetext'::text, 'square'::text, 'circle'::text, 'line'::text, 'polyline'::text, 'polygon'::text, 'stamp'::text, 'sticky_note'::text, 'callout'::text, 'counter'::text, 'eraser'::text, 'form-field'::text])))",
+    "commentPins": "5",
+    "inviteMail1": {
+      "ok": true,
+      "out": "BEGIN DO NOTIFY COMMIT psql:<stdin>:57: NOTICE: Walk invite mail end date skipped: schema walkthru is not in this database"
+    },
+    "inviteMail2": {
+      "ok": true,
+      "out": "BEGIN DO NOTIFY COMMIT psql:<stdin>:57: NOTICE: Walk invite mail end date skipped: schema walkthru is not in this database"
+    }
+  },
+  "flags": {
+    "afterLegacyKeys": {
+      "SMART_FILL_BETA": "1",
+      "dashboardViewMode": "grid",
+      "oldOpenTabs": "[{\"id\":\"old\",\"name\":\"legacy-tab\"}]",
+      "v1Keys": []
+    },
+    "listModeLooksOn": false
+  },
+  "plotParse": {
+    "sparse": {
+      "ok": true,
+      "version": 1,
+      "layers": 13,
+      "scheduleCopies": true,
+      "lastOpenSheetId": null
+    },
+    "extra": {
+      "ok": true,
+      "version": 1,
+      "layers": 13,
+      "scheduleCopies": true,
+      "lastOpenSheetId": null
+    },
+    "v0": {
+      "ok": false,
+      "error": "Unsupported PLT version: 0"
+    },
+    "nokind": {
+      "ok": false,
+      "error": "File is not a PLT"
+    },
+    "extraStripped": true
+  },
+  "plotOpen": {
+    "sparse": {
+      "status": 200,
+      "json": {
+        "document": {
+          "kind": "plot.plt",
+          "version": 1,
+          "project": {
+            "id": "6cb18312-556b-4c7e-9bee-31b94a6b42d3",
+            "name": "P129ZIG307e",
+            "createdAt": "2024-06-01T12:00:00.000Z",
+            "updatedAt": "2024-06-01T12:00:00.000Z"
+          },
+          "sections": [
+            {
+              "letter": "A",
+              "title": "Cover",
+              "sheets": []
+            },
+            {
+              "letter": "B",
+              "title": "Floor plans",
+              "sheets": []
+            },
+            {
+              "letter": "C",
+              "title": "Risers",
+              "sheets": []
+            },
+            {
+              "letter": "D",
+              "title": "Schedules",
+              "sheets": []
+            },
+            {
+              "letter": "E",
+              "title": "",
+              "sheets": []
+            },
+            {
+              "letter": "F",
+              "title": "",
+              "sheets": []
+            },
+            {
+              "letter": "G",
+              "title": "",
+              "sheets": []
+            },
+            {
+              "letter": "H",
+              "title": "",
+              "sheets": []
+            },
+            {
+              "letter": "I",
+              "title": "",
+              "sheets": []
+            },
+            {
+              "letter": "J",
+              "title": "",
+              "sheets": []
+            },
+            {
+              "letter": "K",
+              "title": "",
+              "sheets": []
+            },
+            {
+              "letter": "L",
+              "title": "",
+              "sheets": []
+            },
+            {
+              "letter": "M",
+              "title": "",
+              "sheets": []
+            },
+            {
+              "letter": "N",
+              "title": "",
+              "sheets": []
+            },
+            {
+              "letter": "O",
+              "title": "",
+              "sheets": []
+            },
+            {
+              "letter": "P",
+              "title": "",
+              "sheets": []
+            },
+            {
+              "letter": "Q",
+              "title": "",
+              "sheets": []
+            },
+            {
+              "letter": "R",
+              "title": "",
+              "sheets": []
+            },
+            {
+              "letter": "S",
+              "title": "",
+              "sheets": []
+            },
+            {
+              "letter": "T",
+              "title": "",
+              "sheets": []
+            },
+            {
+              "letter": "U",
+              "title": "",
+              "sheets": []
+            },
+            {
+              "letter": "V",
+              "title": "",
+              "sheets": []
+            },
+            {
+              "letter": "W",
+              "title": "",
+              "sheets": []
+            },
+            {
+              "letter": "X",
+              "title": "",
+              "sheets": []
+            },
+            {
+              "letter": "Y",
+              "title": "",
+              "sheets": []
+            },
+            {
+              "letter": "Z",
+              "title": "",
+              "sheets": []
+            }
+          ],
+          "stencil": {
+            "categories": [
+              {
+                "id": "cameras",
+                "name": "Cameras",
+                "ip": true,
+                "defaultSeriesId": "series-c",
+                "seriesIds": [
+                  "series-c"
+                ]
+              },
+              {
+                "id": "doors",
+                "name": "Doors",
+                "ip": false,
+                "defaultSeriesId": "series-d",
+                "seriesIds": [
+                  "series-d",
+                  "series-dc",
+                  "series-cr"
+                ]
+              },
+              {
+                "id": "motions",
+                "name": "Motions",
+                "ip": false,
+                "defaultSeriesId": "series-md",
+                "seriesIds": [
+                  "series-md"
+                ]
+              },
+              {
+                "id": "buttons",
+                "name": "Buttons",
+                "ip": false,
+                "defaultSeriesId": "series-pb",
+                "seriesIds": [
+                  "series-pb"
+                ]
+              },
+              {
+                "id": "acp",
+                "name": "ACP",
+                "ip": true,
+                "defaultSeriesId": "series-acp",
+                "seriesIds": [
+                  "series-acp"
+                ]
+              },
+              {
+                "id": "intercoms",
+                "name": "Intercoms",
+                "ip": true,
+                "defaultSeriesId": "series-ic",
+                "seriesIds": [
+                  "series-ic"
+                ]
+              },
+              {
+                "id": "switches",
+                "name": "Switches",
+                "ip": true,
+                "defaultSeriesId": "series-sw",
+                "seriesIds": [
+                  "series-sw"
+                ]
+              },
+              {
+                "id": "waps",
+                "name": "WAPs",
+                "ip": true,
+                "defaultSeriesId": "series-wap",
+                "seriesIds": [
+                  "series-wap"
+                ]
+              },
+              {
+                "id": "furniture",
+                "name": "Furniture",
+                "ip": false,
+                "defaultSeriesId": "series-fn",
+                "seriesIds": [
+                  "series-fn"
+                ]
+              }
+            ],
+            "series": [
+              {
+                "id": "series-c",
+                "name": "C",
+                "pieces": [
+                  {
+                    "kind": "text",
+                    "value": "C"
+                  },
+                  {
+                    "kind": "floor"
+                  },
+                  {
+                    "kind": "sequence",
+                    "width": 2
+                  }
+                ]
+              },
+              {
+                "id": "series-cr",
+                "name": "CR",
+                "pieces": [
+                  {
+                    "kind": "text",
+                    "value": "CR"
+                  },
+                  {
+                    "kind": "floor"
+                  },
+                  {
+                    "kind": "sequence",
+                    "width": 2
+                  }
+                ]
+              },
+              {
+                "id": "series-d",
+                "name": "D",
+                "pieces": [
+                  {
+                    "kind": "text",
+                    "value": "D"
+                  },
+                  {
+                    "kind": "floor"
+                  },
+                  {
+                    "kind": "sequence",
+                    "width": 2
+                  }
+                ]
+              },
+              {
+                "id": "series-dc",
+                "name": "DC",
+                "pieces": [
+                  {
+                    "kind": "text",
+                    "value": "DC"
+                  },
+                  {
+                    "kind": "floor"
+                  },
+                  {
+                    "kind": "sequence",
+                    "width": 2
+                  }
+                ]
+              },
+              {
+                "id": "series-md",
+                "name": "MD",
+                "pieces": [
+                  {
+                    "kind": "text",
+                    "value": "MD"
+                  },
+                  {
+                    "kind": "floor"
+                  },
+                  {
+                    "kind": "sequence",
+                    "width": 2
+                  }
+                ]
+              },
+              {
+                "id": "series-pb",
+                "name": "PB",
+                "pieces": [
+                  {
+                    "kind": "text",
+                    "value": "PB"
+                  },
+                  {
+                    "kind": "floor"
+                  },
+                  {
+                    "kind": "sequence",
+                    "width": 2
+                  }
+                ]
+              },
+              {
+                "id": "series-acp",
+                "name": "ACP",
+                "pieces": [
+                  {
+                    "kind": "text",
+                    "value": "ACP"
+                  },
+                  {
+                    "kind": "floor"
+                  },
+                  {
+                    "kind": "sequence",
+                    "width": 2
+                  }
+                ]
+              },
+              {
+                "id": "series-ic",
+                "name": "IC",
+                "pieces": [
+                  {
+                    "kind": "text",
+                    "value": "IC"
+                  },
+                  {
+                    "kind": "floor"
+                  },
+                  {
+                    "kind": "sequence",
+                    "width": 2
+                  }
+                ]
+              },
+              {
+                "id": "series-sw",
+                "name": "SW",
+                "pieces": [
+                  {
+                    "kind": "text",
+                    "value": "SW"
+                  },
+                  {
+                    "kind": "floor"
+                  },
+                  {
+                    "kind": "sequence",
+                    "width": 2
+                  }
+                ]
+              },
+              {
+                "id": "series-wap",
+                "name": "WAP",
+                "pieces": [
+                  {
+                    "kind": "text",
+                    "value": "WAP"
+                  },
+                  {
+                    "kind": "floor"
+                  },
+                  {
+                    "kind": "sequence",
+                    "width": 2
+                  }
+                ]
+              },
+              {
+                "id": "series-fn",
+                "name": "FN",
+                "pieces": [
+                  {
+                    "kind": "text",
+                    "value": "FN"
+                  },
+                  {
+                    "kind": "floor"
+                  },
+                  {
+                    "kind": "sequence",
+                    "width": 2
+                  }
+                ]
+              }
+            ],
+            "blocks": [
+              {
+                "id": "block-c",
+                "name": "C",
+                "categoryId": "cameras",
+                "seriesId": "series-c",
+                "ip": null,
+                "defaultWidthIn": 12,
+                "defaultHeightIn": 12,
+                "figure": "camera"
+              },
+              {
+                "id": "block-cr",
+                "name": "CR",
+                "categoryId": "doors",
+                "seriesId": "series-cr",
+                "ip": null,
+                "defaultWidthIn": 12,
+                "defaultHeightIn": 12,
+                "figure": "cardReader"
+              },
+              {
+                "id": "block-d",
+                "name": "D",
+                "categoryId": "doors",
+                "seriesId": "series-d",
+                "ip": null,
+                "defaultWidthIn": 12,
+                "defaultHeightIn": 12,
+                "figure": "door"
+              },
+              {
+                "id": "block-dc",
+                "name": "DC",
+                "categoryId": "doors",
+                "seriesId": "series-dc",
+                "ip": null,
+                "defaultWidthIn": 12,
+                "defaultHeightIn": 12,
+                "figure": "contact"
+              },
+              {
+                "id": "block-md",
+                "name": "MD",
+                "categoryId": "motions",
+                "seriesId": "series-md",
+                "ip": null,
+                "defaultWidthIn": 12,
+                "defaultHeightIn": 12,
+                "figure": "motion"
+              },
+              {
+                "id": "block-pb",
+                "name": "PB",
+                "categoryId": "buttons",
+                "seriesId": "series-pb",
+                "ip": null,
+                "defaultWidthIn": 12,
+                "defaultHeightIn": 12,
+                "figure": "button"
+              },
+              {
+                "id": "block-acp",
+                "name": "ACP",
+                "categoryId": "acp",
+                "seriesId": "series-acp",
+                "ip": null,
+                "defaultWidthIn": 12,
+                "defaultHeightIn": 12,
+                "figure": "acp"
+              },
+              {
+                "id": "block-ic",
+                "name": "IC",
+                "categoryId": "intercoms",
+                "seriesId": "series-ic",
+                "ip": null,
+                "defaultWidthIn": 12,
+                "defaultHeightIn": 12,
+                "figure": "intercom"
+              },
+              {
+                "id": "block-sw",
+                "name": "Switch",
+                "categoryId": "switches",
+                "seriesId": "series-sw",
+                "ip": null,
+                "defaultWidthIn": 12,
+                "defaultHeightIn": 12,
+                "figure": "switch"
+              },
+              {
+                "id": "block-wap",
+                "name": "WAP",
+                "categoryId": "waps",
+                "seriesId": "series-wap",
+                "ip": null,
+                "defaultWidthIn": 12,
+                "defaultHeightIn": 12,
+                "figure": "wap"
+              },
+              {
+                "id": "block-chair",
+                "name": "Chair",
+                "categoryId": "furniture",
+                "seriesId": "series-fn",
+                "ip": null,
+                "defaultWidthIn": 12,
+                "defaultHeightIn": 12,
+                "figure": "chair"
+              },
+              {
+                "id": "block-table",
+                "name": "Table",
+                "categoryId": "furniture",
+                "seriesId": "series-fn",
+                "ip": null,
+                "defaultWidthIn": 12,
+                "defaultHeightIn": 12,
+                "figure": "table"
+              },
+              {
+                "id": "block-sofa",
+                "name": "Sofa",
+                "categoryId": "furniture",
+                "seriesId": "series-fn",
+                "ip": null,
+                "defaultWidthIn": 12,
+                "defaultHeightIn": 12,
+                "figure": "sofa"
+              }
+            ]
+          },
+          "devices": [],
+          "deviceDeleteMode": "resequence",
+          "layers": [
+            {
+              "id": "layer-cameras",
+              "name": "Cameras"
+            },
+            {
+              "id": "layer-doors",
+              "name": "Doors"
+            },
+            {
+              "id": "layer-motions",
+              "name": "Motions"
+            },
+            {
+              "id": "layer-buttons",
+              "name": "Buttons"
+            },
+            {
+              "id": "layer-acp",
+              "name": "ACP"
+            },
+            {
+              "id": "layer-intercoms",
+              "name": "Intercoms"
+            },
+            {
+              "id": "layer-switches",
+              "name": "Switches"
+            },
+            {
+              "id": "layer-waps",
+              "name": "WAPs"
+            },
+            {
+              "id": "layer-furniture",
+              "name": "Furniture"
+            },
+            {
+              "id": "layer-notes",
+              "name": "Notes"
+            },
+            {
+              "id": "layer-markers",
+              "name": "Markers"
+            },
+            {
+              "id": "layer-underlay",
+              "name": "Underlay"
+            },
+            {
+              "id": "layer-shapes",
+              "name": "Shapes"
+            }
+          ],
+          "groups": [],
+          "selection": {
+            "kind": "none"
+          },
+          "duplicateBringDevices": true,
+          "scheduleView": null,
+          "scheduleCopies": {
+            "camera": [],
+            "door": [],
+            "patching": []
+          },
+          "patchingTableStyle": {
+            "typePt": 10,
+            "rowHeightIn": 0.95,
+            "cellPaddingIn": 0.06,
+            "marginIn": 0.35,
+            "headerIn": 0.48,
+            "footerIn": 0.28
+          },
+          "lastOpenSheetId": null
+        },
+        "path": "P129ZIG307e/P129ZIG307e.plt"
+      }
+    },
+    "extra": {
+      "status": 200,
+      "json": {
+        "document": {
+          "kind": "plot.plt",
+          "version": 1,
+          "project": {
+            "id": "6cb18312-556b-4c7e-9bee-31b94a6b42d3",
+            "name": "P129ZIG307e",
+            "createdAt": "2024-06-01T12:00:00.000Z",
+            "updatedAt": "2024-06-01T12:00:00.000Z"
+          },
+          "sections": [
+            {
+              "letter": "A",
+              "title": "Cover",
+              "sheets": []
+            },
+            {
+              "letter": "B",
+              "title": "Floor plans",
+              "sheets": []
+            },
+            {
+              "letter": "C",
+              "title": "Risers",
+              "sheets": []
+            },
+            {
+              "letter": "D",
+              "title": "Schedules",
+              "sheets": []
+            },
+            {
+              "letter": "E",
+              "title": "",
+              "sheets": []
+            },
+            {
+              "letter": "F",
+              "title": "",
+              "sheets": []
+            },
+            {
+              "letter": "G",
+              "title": "",
+              "sheets": []
+            },
+            {
+              "letter": "H",
+              "title": "",
+              "sheets": []
+            },
+            {
+              "letter": "I",
+              "title": "",
+              "sheets": []
+            },
+            {
+              "letter": "J",
+              "title": "",
+              "sheets": []
+            },
+            {
+              "letter": "K",
+              "title": "",
+              "sheets": []
+            },
+            {
+              "letter": "L",
+              "title": "",
+              "sheets": []
+            },
+            {
+              "letter": "M",
+              "title": "",
+              "sheets": []
+            },
+            {
+              "letter": "N",
+              "title": "",
+              "sheets": []
+            },
+            {
+              "letter": "O",
+              "title": "",
+              "sheets": []
+            },
+            {
+              "letter": "P",
+              "title": "",
+              "sheets": []
+            },
+            {
+              "letter": "Q",
+              "title": "",
+              "sheets": []
+            },
+            {
+              "letter": "R",
+              "title": "",
+              "sheets": []
+            },
+            {
+              "letter": "S",
+              "title": "",
+              "sheets": []
+            },
+            {
+              "letter": "T",
+              "title": "",
+              "sheets": []
+            },
+            {
+              "letter": "U",
+              "title": "",
+              "sheets": []
+            },
+            {
+              "letter": "V",
+              "title": "",
+              "sheets": []
+            },
+            {
+              "letter": "W",
+              "title": "",
+              "sheets": []
+            },
+            {
+              "letter": "X",
+              "title": "",
+              "sheets": []
+            },
+            {
+              "letter": "Y",
+              "title": "",
+              "sheets": []
+            },
+            {
+              "letter": "Z",
+              "title": "",
+              "sheets": []
+            }
+          ],
+          "stencil": {
+            "categories": [
+              {
+                "id": "cameras",
+                "name": "Cameras",
+                "ip": true,
+                "defaultSeriesId": "series-c",
+                "seriesIds": [
+                  "series-c"
+                ]
+              },
+              {
+                "id": "doors",
+                "name": "Doors",
+                "ip": false,
+                "defaultSeriesId": "series-d",
+                "seriesIds": [
+                  "series-d",
+                  "series-dc",
+                  "series-cr"
+                ]
+              },
+              {
+                "id": "motions",
+                "name": "Motions",
+                "ip": false,
+                "defaultSeriesId": "series-md",
+                "seriesIds": [
+                  "series-md"
+                ]
+              },
+              {
+                "id": "buttons",
+                "name": "Buttons",
+                "ip": false,
+                "defaultSeriesId": "series-pb",
+                "seriesIds": [
+                  "series-pb"
+                ]
+              },
+              {
+                "id": "acp",
+                "name": "ACP",
+                "ip": true,
+                "defaultSeriesId": "series-acp",
+                "seriesIds": [
+                  "series-acp"
+                ]
+              },
+              {
+                "id": "intercoms",
+                "name": "Intercoms",
+                "ip": true,
+                "defaultSeriesId": "series-ic",
+                "seriesIds": [
+                  "series-ic"
+                ]
+              },
+              {
+                "id": "switches",
+                "name": "Switches",
+                "ip": true,
+                "defaultSeriesId": "series-sw",
+                "seriesIds": [
+                  "series-sw"
+                ]
+              },
+              {
+                "id": "waps",
+                "name": "WAPs",
+                "ip": true,
+                "defaultSeriesId": "series-wap",
+                "seriesIds": [
+                  "series-wap"
+                ]
+              },
+              {
+                "id": "furniture",
+                "name": "Furniture",
+                "ip": false,
+                "defaultSeriesId": "series-fn",
+                "seriesIds": [
+                  "series-fn"
+                ]
+              }
+            ],
+            "series": [
+              {
+                "id": "series-c",
+                "name": "C",
+                "pieces": [
+                  {
+                    "kind": "text",
+                    "value": "C"
+                  },
+                  {
+                    "kind": "floor"
+                  },
+                  {
+                    "kind": "sequence",
+                    "width": 2
+                  }
+                ]
+              },
+              {
+                "id": "series-cr",
+                "name": "CR",
+                "pieces": [
+                  {
+                    "kind": "text",
+                    "value": "CR"
+                  },
+                  {
+                    "kind": "floor"
+                  },
+                  {
+                    "kind": "sequence",
+                    "width": 2
+                  }
+                ]
+              },
+              {
+                "id": "series-d",
+                "name": "D",
+                "pieces": [
+                  {
+                    "kind": "text",
+                    "value": "D"
+                  },
+                  {
+                    "kind": "floor"
+                  },
+                  {
+                    "kind": "sequence",
+                    "width": 2
+                  }
+                ]
+              },
+              {
+                "id": "series-dc",
+                "name": "DC",
+                "pieces": [
+                  {
+                    "kind": "text",
+                    "value": "DC"
+                  },
+                  {
+                    "kind": "floor"
+                  },
+                  {
+                    "kind": "sequence",
+                    "width": 2
+                  }
+                ]
+              },
+              {
+                "id": "series-md",
+                "name": "MD",
+                "pieces": [
+                  {
+                    "kind": "text",
+                    "value": "MD"
+                  },
+                  {
+                    "kind": "floor"
+                  },
+                  {
+                    "kind": "sequence",
+                    "width": 2
+                  }
+                ]
+              },
+              {
+                "id": "series-pb",
+                "name": "PB",
+                "pieces": [
+                  {
+                    "kind": "text",
+                    "value": "PB"
+                  },
+                  {
+                    "kind": "floor"
+                  },
+                  {
+                    "kind": "sequence",
+                    "width": 2
+                  }
+                ]
+              },
+              {
+                "id": "series-acp",
+                "name": "ACP",
+                "pieces": [
+                  {
+                    "kind": "text",
+                    "value": "ACP"
+                  },
+                  {
+                    "kind": "floor"
+                  },
+                  {
+                    "kind": "sequence",
+                    "width": 2
+                  }
+                ]
+              },
+              {
+                "id": "series-ic",
+                "name": "IC",
+                "pieces": [
+                  {
+                    "kind": "text",
+                    "value": "IC"
+                  },
+                  {
+                    "kind": "floor"
+                  },
+                  {
+                    "kind": "sequence",
+                    "width": 2
+                  }
+                ]
+              },
+              {
+                "id": "series-sw",
+                "name": "SW",
+                "pieces": [
+                  {
+                    "kind": "text",
+                    "value": "SW"
+                  },
+                  {
+                    "kind": "floor"
+                  },
+                  {
+                    "kind": "sequence",
+                    "width": 2
+                  }
+                ]
+              },
+              {
+                "id": "series-wap",
+                "name": "WAP",
+                "pieces": [
+                  {
+                    "kind": "text",
+                    "value": "WAP"
+                  },
+                  {
+                    "kind": "floor"
+                  },
+                  {
+                    "kind": "sequence",
+                    "width": 2
+                  }
+                ]
+              },
+              {
+                "id": "series-fn",
+                "name": "FN",
+                "pieces": [
+                  {
+                    "kind": "text",
+                    "value": "FN"
+                  },
+                  {
+                    "kind": "floor"
+                  },
+                  {
+                    "kind": "sequence",
+                    "width": 2
+                  }
+                ]
+              }
+            ],
+            "blocks": [
+              {
+                "id": "block-c",
+                "name": "C",
+                "categoryId": "cameras",
+                "seriesId": "series-c",
+                "ip": null,
+                "defaultWidthIn": 12,
+                "defaultHeightIn": 12,
+                "figure": "camera"
+              },
+              {
+                "id": "block-cr",
+                "name": "CR",
+                "categoryId": "doors",
+                "seriesId": "series-cr",
+                "ip": null,
+                "defaultWidthIn": 12,
+                "defaultHeightIn": 12,
+                "figure": "cardReader"
+              },
+              {
+                "id": "block-d",
+                "name": "D",
+                "categoryId": "doors",
+                "seriesId": "series-d",
+                "ip": null,
+                "defaultWidthIn": 12,
+                "defaultHeightIn": 12,
+                "figure": "door"
+              },
+              {
+                "id": "block-dc",
+                "name": "DC",
+                "categoryId": "doors",
+                "seriesId": "series-dc",
+                "ip": null,
+                "defaultWidthIn": 12,
+                "defaultHeightIn": 12,
+                "figure": "contact"
+              },
+              {
+                "id": "block-md",
+                "name": "MD",
+                "categoryId": "motions",
+                "seriesId": "series-md",
+                "ip": null,
+                "defaultWidthIn": 12,
+                "defaultHeightIn": 12,
+                "figure": "motion"
+              },
+              {
+                "id": "block-pb",
+                "name": "PB",
+                "categoryId": "buttons",
+                "seriesId": "series-pb",
+                "ip": null,
+                "defaultWidthIn": 12,
+                "defaultHeightIn": 12,
+                "figure": "button"
+              },
+              {
+                "id": "block-acp",
+                "name": "ACP",
+                "categoryId": "acp",
+                "seriesId": "series-acp",
+                "ip": null,
+                "defaultWidthIn": 12,
+                "defaultHeightIn": 12,
+                "figure": "acp"
+              },
+              {
+                "id": "block-ic",
+                "name": "IC",
+                "categoryId": "intercoms",
+                "seriesId": "series-ic",
+                "ip": null,
+                "defaultWidthIn": 12,
+                "defaultHeightIn": 12,
+                "figure": "intercom"
+              },
+              {
+                "id": "block-sw",
+                "name": "Switch",
+                "categoryId": "switches",
+                "seriesId": "series-sw",
+                "ip": null,
+                "defaultWidthIn": 12,
+                "defaultHeightIn": 12,
+                "figure": "switch"
+              },
+              {
+                "id": "block-wap",
+                "name": "WAP",
+                "categoryId": "waps",
+                "seriesId": "series-wap",
+                "ip": null,
+                "defaultWidthIn": 12,
+                "defaultHeightIn": 12,
+                "figure": "wap"
+              },
+              {
+                "id": "block-chair",
+                "name": "Chair",
+                "categoryId": "furniture",
+                "seriesId": "series-fn",
+                "ip": null,
+                "defaultWidthIn": 12,
+                "defaultHeightIn": 12,
+                "figure": "chair"
+              },
+              {
+                "id": "block-table",
+                "name": "Table",
+                "categoryId": "furniture",
+                "seriesId": "series-fn",
+                "ip": null,
+                "defaultWidthIn": 12,
+                "defaultHeightIn": 12,
+                "figure": "table"
+              },
+              {
+                "id": "block-sofa",
+                "name": "Sofa",
+                "categoryId": "furniture",
+                "seriesId": "series-fn",
+                "ip": null,
+                "defaultWidthIn": 12,
+                "defaultHeightIn": 12,
+                "figure": "sofa"
+              }
+            ]
+          },
+          "devices": [],
+          "deviceDeleteMode": "resequence",
+          "layers": [
+            {
+              "id": "layer-cameras",
+              "name": "Cameras"
+            },
+            {
+              "id": "layer-doors",
+              "name": "Doors"
+            },
+            {
+              "id": "layer-motions",
+              "name": "Motions"
+            },
+            {
+              "id": "layer-buttons",
+              "name": "Buttons"
+            },
+            {
+              "id": "layer-acp",
+              "name": "ACP"
+            },
+            {
+              "id": "layer-intercoms",
+              "name": "Intercoms"
+            },
+            {
+              "id": "layer-switches",
+              "name": "Switches"
+            },
+            {
+              "id": "layer-waps",
+              "name": "WAPs"
+            },
+            {
+              "id": "layer-furniture",
+              "name": "Furniture"
+            },
+            {
+              "id": "layer-notes",
+              "name": "Notes"
+            },
+            {
+              "id": "layer-markers",
+              "name": "Markers"
+            },
+            {
+              "id": "layer-underlay",
+              "name": "Underlay"
+            },
+            {
+              "id": "layer-shapes",
+              "name": "Shapes"
+            }
+          ],
+          "groups": [],
+          "selection": {
+            "kind": "none"
+          },
+          "duplicateBringDevices": true,
+          "scheduleView": null,
+          "scheduleCopies": {
+            "camera": [],
+            "door": [],
+            "patching": []
+          },
+          "patchingTableStyle": {
+            "typePt": 10,
+            "rowHeightIn": 0.95,
+            "cellPaddingIn": 0.06,
+            "marginIn": 0.35,
+            "headerIn": 0.48,
+            "footerIn": 0.28
+          },
+          "lastOpenSheetId": null
+        },
+        "path": "P129EXTRA/P129EXTRA.plt"
+      }
+    },
+    "v0": {
+      "status": 400,
+      "json": {
+        "error": "Unsupported PLT version: 0"
+      }
+    },
+    "nokind": {
+      "status": 400,
+      "json": {
+        "error": "File is not a PLT"
+      }
+    }
+  },
+  "plotRewrite": {},
+  "walk": {
+    "homeText": "Home Walkthru Documents 1 Projects Templates 0 Archive PO P129 Owner Synced · Pro Documents 1 document Search documents Select New / Import Sort by File Last edited ↓ Size P129ZIG307e walk P129ZIG307e job · Jan 15, 2024 Preview P129ZIG307e walk P129ZIG307e job Last edited Jan 15, 2024 Created Jan 15, 2024 Open Double-click a row to open it",
+    "layoutKey": "grid",
+    "detailText": "Home Walkthru Documents 1 Projects Templates 0 Archive PO P129 Owner Synced · Pro Documents 1 document Search documents Select New / Import Sort by File Last edited ↓ Size P129ZIG307e walk P129ZIG307e job · Jan 15, 2024 Preview P129ZIG307e walk P129ZIG307e job Last edited Jan 15, 2024 Created Jan 15, 2024 Open Double-click a row to open it",
+    "strokeAfter": "pen|{\"color\": \"#111111\", \"points\": [{\"xPct\": 0.12, \"yPct\": 0.18}, {\"xPct\": 0.4, \"yPct\": 0.42}], \"opacity\": 1, \"widthPx\": 3, \"geometry\": {\"type\": \"centerline\", \"segments\": [[{\"xPct\": 0.12, \"yPct\": 0.18}, {\"xPct\": 0.4, \"yPct\": 0.42}]]}}"
+  },
+  "survey": {
+    "homeText": "Home Survey Documents All files 1 Shared by me 0 Shared with me 0 Labels No labels yet Projects Templates Archive PO P129 Owner Synced · Pro Documents 1 file Ctrl K Export list New / Import Needs review In progress Reviewed Revise and resubmit Approved Mine Has marks No marks Plumbing 1 Open items No open items File Sheet Status Project Last opened Last edited ↓ Labels P129-null-cols.pdf P-129 Plumbing P129ZIG307e job — 3:35 AM Dec 14, 2026 Add label Preview P129-null-cols.pdf P129ZIG307e job · …",
+    "uploaded": "",
+    "viewerText": "Home clickable-link-test.pdf PO PO Survey Documents All files 2 Shared by me 0 Shared with me 0 Labels No labels yet Projects Templates Archive PO P129 Owner Synced · Pro Documents 2 files Ctrl K Export list New / Import Needs review In progress Reviewed Revise and resubmit Approved Mine Has marks No marks Plumbing 1 No discipline 1 Open items No open items File Sheet Status Project Last opened Last edited ↓ Labels clickable-link-test.pdf 9 marks Just now 3:37 AM Dec 14, 2026 Add label P129-null…",
+    "pageErrors": [
+      "Failed to load resource: the server responded with a status of 400 (Bad Request)",
+      "Failed to load resource: the server responded with a status of 400 (Bad Request)",
+      "Failed to load resource: the server responded with a status of 400 (Bad Request)",
+      "Failed to load resource: the server responded with a status of 400 (Bad Request)",
+      "Failed to load resource: the server responded with a status of 400 (Bad Request)",
+      "Failed to load resource: the server responded with a status of 401 ()",
+      "Failed to load resource: the server responded with a status of 400 (Bad Request)",
+      "Failed to load resource: the server responded with a status of 400 (Bad Request)"
+    ],
+    "sparseAfter": "",
+    "nullDocStill": "P129-null-cols.pdf|t|t|t",
+    "openMissing": "Home Survey Documents All files 1 Shared by me 0 Shared with me 0 Labels No labels yet Projects Templates Archive PO P129 Owner Synced · Pro Documents 1 file Ctrl K Export list New / Import Needs review In progress Reviewed Revise and resubmit Approved Mine Has marks No marks Plumbing 1 Open items No open items File Sheet Status Project Last opened Created Last edited ↓ Size Labels P129-null-cols.…",
+    "openMissingErrors": [
+      "Failed to load resource: the server responded with a status of 400 (Bad Request)",
+      "Failed to load resource: the server responded with a status of 400 (Bad Request)",
+      "Failed to load resource: the server responded with a status of 400 (Bad Request)",
+      "Failed to load resource: the server responded with a status of 400 (Bad Request)",
+      "Failed to load resource: the server responded with a status of 400 (Bad Request)"
+    ],
+    "uploadedRow": "",
+    "viewerErrors": [
+      "Failed to load resource: the server responded with a status of 400 (Bad Request)",
+      "Failed to load resource: the server responded with a status of 401 ()",
+      "Failed to load resource: the server responded with a status of 401 ()",
+      "Failed to load resource: the server responded with a status of 400 (Bad Request)",
+      "Failed to load resource: the server responded with a status of 400 (Bad Request)",
+      "Failed to load resource: the server responded with a status of 400 (Bad Request)",
+      "Failed to load resource: the server responded with a status of 400 (Bad Request)",
+      "Failed to load resource: the server responded with a status of 503 (Service Unavailable)"
+    ]
+  },
+  "screens": {},
+  "consoleErrors": [
+    "Failed to load resource: the server responded with a status of 400 (Bad Request)",
+    "Failed to load resource: the server responded with a status of 400 (Bad Request)",
+    "Failed to load resource: the server responded with a status of 400 (Bad Request)",
+    "Failed to load resource: the server responded with a status of 400 (Bad Request)",
+    "Failed to load resource: the server responded with a status of 400 (Bad Request)",
+    "Failed to load resource: the server responded with a status of 400 (Bad Request)",
+    "Failed to load resource: the server responded with a status of 400 (Bad Request)",
+    "Failed to load resource: the server responded with a status of 400 (Bad Request)",
+    "Failed to load resource: the server responded with a status of 400 (Bad Request)",
+    "Failed to load resource: the server responded with a status of 400 (Bad Request)",
+    "Failed to load resource: the server responded with a status of 400 (Bad Request)",
+    "Failed to load resource: the server responded with a status of 401 ()",
+    "Failed to load resource: the server responded with a status of 400 (Bad Request)",
+    "Failed to load resource: the server responded with a status of 400 (Bad Request)"
+  ],
+  "fatal": "Cannot set properties of undefined (setting 'homeText')",
+  "followup": [
+    {
+      "app": "Survey",
+      "surface": "open missing-storage old row",
+      "expected": "error or empty, not a fake PDF",
+      "seen": {
+        "text": "Home Survey Documents All files 1 Shared by me 0 Shared with me 0 Labels No labels yet Projects Templates Archive PO P129 Owner Synced · Pro Documents 1 file Ctrl K Export list New…",
+        "errors": [
+          "Failed to load resource: the server responded with a status of 400 (Bad Request)",
+          "Failed to load resource: the server responded with a status of 400 (Bad Request)",
+          "Failed to load resource: the server responded with a status of 400 (Bad Request)",
+          "Failed to load resource: the server responded with a status of 400 (Bad Request)",
+          "Failed to load resource: the server responded with a status of 400 (Bad Request)"
+        ]
+      }
+    },
+    {
+      "app": "Survey",
+      "surface": "open/edit/save old-null PDF + sparse marker",
+      "expected": "loads; marker stays survey-marker; note silent fills of NULL columns",
+      "seen": {
+        "sparseBefore": "",
+        "sparseAfter": "",
+        "errors": [
+          "Failed to load resource: the server responded with a status of 400 (Bad Request)",
+          "Failed to load resource: the server responded with a status of 401 ()",
+          "Failed to load resource: the server responded with a status of 401 ()",
+          "Failed to load resource: the server responded with a status of 400 (Bad Request)",
+          "Failed to load resource: the server responded with a status of 400 (Bad Request)",
+          "Failed to load resource: the server responded with a status of 400 (Bad Request)",
+          "Failed to load resource: the server responded with a status of 400 (Bad Request)",
+          "Failed to load resource: the server responded with a status of 503 (Service Unavailable)"
+        ]
+      }
+    },
+    {
+      "app": "Walkthu",
+      "surface": "open old draft walk",
+      "expected": "walk loads; layout key kept; sparse pen survives",
+      "seen": {
+        "layout": "grid",
+        "listed": true,
+        "detail": "Home Walkthru Documents 1 Projects Templates 0 Archive PO P129 Owner Synced · Pro Documents 1 document Search documents Select New / Import Sort by File Last ed…",
+        "stroke": "pen|{\"color\": \"#111111\", \"points\": [{\"xPct\": 0.12, \"yPct\": 0.18}, {\"xPct\": 0.4, \"yPct\": 0.42}], \"opacity\": 1, \"widthPx\": 3, \"geometry\": {\"type\": \"centerline\", \"…"
+      }
+    }
+  ],
+  "plot": {
+    "deskText": "Plot File P129ZIG307e No Sheets yet Saved Issue Floor plan 100% STENCIL Search Blocks CAMERAS IP C C DOORS CR CR · Doors D D · Doors DC DC · Doors MOTIONS MD MD BUTTONS PB PB ACP IP ACP ACP INTERCOMS IP IC IC SWITCHES IP Switch SW WAPS IP WAP WAP FURNITURE Chair FN Table FN Sofa FN UNPLACED (0) This Project has no Sheets yet. Add Sheet SHEET No Sheet is open. Layers Notes Schedules Open a Sheet to…",
+    "sparseKeysAfterSave": [
+      "kind",
+      "version",
+      "project",
+      "sections"
+    ],
+    "sparseHasLayers": false,
+    "issueClicked": false
+  },
+  "followupFatal": "locator.click: Timeout 20000ms exceeded. Call log: - waiting for getByText('P129EXTRA.plt').first()",
+  "c": {
+    "upId": false,
+    "viewer": "Home clickable-link-test.pdf PO PO Survey Documents All files 2 Shared by me 0 Shared with me 0 Labels No labels yet Projects Templates Archive PO P129 Owner Synced · Pro Documents 2 files Ctrl K Export list New / Import Needs review In pro…",
+    "exportPdf": "no-download",
+    "walkText": "Home P129ZIG307e walk P Up to date P129ZIG307e walk Start 4 100%",
+    "walkStroke": "pen",
+    "v0": "Plot Shop drawings for a job. One .plt in the job folder. New Project Open… RECENT P129EXTRA · P129EXTRA.plt P129NOKIND · P129NOKIND.plt P129OLD0 · P129OLD0.plt P129ZIG307e · P129ZIG307e.plt P12Pass12Job · P12Pass12Plot.plt Unsupported PLT version: 0",
+    "nokind": "Plot Shop drawings for a job. One .plt in the job folder. New Project Open… RECENT P129EXTRA · P129EXTRA.plt P129NOKIND · P129NOKIND.plt P129OLD0 · P129OLD0.plt P129ZIG307e · P129ZIG307e.plt P12Pass12Job · P12Pass12Plot.plt File is not a PLT"
+  }
+}
