@@ -8,8 +8,8 @@
 
 ## New issues
 
-- Survey `[Audit-CrossApp] Company Decline toasts Invite declined but the Join row stays`
-- Walkthu `[Audit-CrossApp] Join a Company tells a confirmed local user to confirm email; shared stack has no invite token`
+- Survey **#2610** `[Audit-CrossApp] Company Decline toasts Invite declined but the Join row stays`
+- Walkthu **#1084** `[Audit-CrossApp] Join a Company tells a confirmed local user to confirm email; shared stack has no invite token`
 
 ## Skipped (repeat-only / already covered)
 
