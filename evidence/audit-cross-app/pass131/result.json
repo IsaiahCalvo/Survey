@@ -1,0 +1,441 @@
+{
+  "jwt": {
+    "before": "3600",
+    "after": "3600",
+    "final": "3600"
+  },
+  "attest": {
+    "beforeWipe": {
+      "eddie": "editor",
+      "sample": "E2E Sample Project",
+      "p19": "0",
+      "leftover": "11",
+      "plotJobs": [
+        "P12Pass12Job",
+        "P131ZIG307e"
+      ],
+      "jwt": "3600"
+    },
+    "afterWipe": {
+      "eddie": "editor",
+      "sample": "E2E Sample Project",
+      "p19": "0",
+      "leftover": "0",
+      "plotJobs": [
+        "P12Pass12Job"
+      ],
+      "jwt": "3600"
+    }
+  },
+  "table": [
+    {
+      "app": "Survey",
+      "surface": "owner UI invite to brand-new email",
+      "expected": "row created; Mailpit gets a local message or a clear delivery failure; no production ref opened",
+      "seen": {
+        "mailpit": {
+          "before": 0,
+          "afterUiSend": 0,
+          "final": 0
+        },
+        "notice": "Invite User P131ZIG307e job Share link Press Copy link to create a secure Viewer link Viewer Copy link Anyone with this invite link can join as Viewer. Free users enter as Viewer until upgrade. Invite by email Editor Separate addresses with commas. Each invitee gets an email with…",
+        "send503": []
+      }
+    },
+    {
+      "app": "Survey",
+      "surface": "brand-new viewer signed-out landing",
+      "expected": "Sign in to accept + Create free account; no owner tour; no Decline",
+      "seen": {
+        "landing": {
+          "status": null,
+          "heading": "Survey · Invite Sign in to accept this invite Sign in or create a free Kal Voe account to accept this invite. Sign in to continue Create free account",
+          "hasCreate": true,
+          "hasSignIn": true,
+          "hasDecline": false,
+          "urlHasToken": true
+        },
+        "signup": {
+          "captcha": false,
+          "text": "",
+          "url": "http://127.0.0.1:5173/?signup=1&invite=[redacted]"
+        }
+      }
+    },
+    {
+      "app": "Survey",
+      "surface": "new viewer first session",
+      "expected": "accepted as viewer; shared job without reload; no owner tour; cannot invite",
+      "seen": {
+        "accept": {
+          "status": null,
+          "heading": "Survey · Invite Sign in to accept this invite Sign in or create a free Kal Voe account to accept this invite. Sign in to continue Create free account",
+          "autoInvite": false,
+          "afterAuthUrl": "http://127.0.0.1:5173/"
+        },
+        "project": {
+          "beforeClickProjects": 0,
+          "jobVisibleNoReload": false,
+          "jobVisibleProjects": false,
+          "collab": ""
+        },
+        "role": {
+          "manage": false,
+          "neu": false,
+          "invite": false,
+          "tour": false,
+          "empty": "Survey · Invite Sign in to accept this invite Sign in or create a free Kal Voe account to accept this invite. Sign in to continue Create free account"
+        }
+      }
+    },
+    {
+      "app": "Survey",
+      "surface": "new editor invite on free plan",
+      "expected": "accepted as viewer with upgradeRequired",
+      "seen": {
+        "status": null,
+        "heading": "Survey · Invite Sign in to accept this invite Sign in or create a free Kal Voe account to accept this invite. Sign in to continue Create free account",
+        "collab": ""
+      }
+    },
+    {
+      "app": "Survey",
+      "surface": "existing viewer accept",
+      "expected": "viewer collab; job listed",
+      "seen": {
+        "status": null,
+        "heading": "Survey · Invite Sign in to accept this invite Sign in or create a free Kal Voe account to accept this invite. Sign in to continue Create free account",
+        "homeBefore": false,
+        "collab": "",
+        "job": false
+      }
+    },
+    {
+      "app": "Survey",
+      "surface": "existing editor accept",
+      "expected": "editor collab on Pro",
+      "seen": {
+        "status": null,
+        "heading": "Survey · Invite Sign in to accept this invite Sign in or create a free Kal Voe account to accept this invite. Sign in to continue Create free account",
+        "collab": ""
+      }
+    },
+    {
+      "app": "Survey",
+      "surface": "existing owner accept",
+      "expected": "owner collab or documented non-transfer",
+      "seen": {
+        "status": null,
+        "heading": "Survey · Invite Sign in to accept this invite Sign in or create a free Kal Voe account to accept this invite. Sign in to continue Create free account",
+        "collab": "",
+        "manage": false
+      }
+    },
+    {
+      "app": "Survey",
+      "surface": "expired invite",
+      "expected": "expired card",
+      "seen": {
+        "status": null,
+        "heading": "Survey · Invite Sign in to accept this invite Sign in or create a free Kal Voe account to accept this invite. Sign in to continue Create free account"
+      }
+    },
+    {
+      "app": "Survey",
+      "surface": "revoked invite",
+      "expected": "revoked card",
+      "seen": {
+        "status": null,
+        "heading": "Survey · Invite Sign in to accept this invite Sign in or create a free Kal Voe account to accept this invite. Sign in to continue Create free account"
+      }
+    },
+    {
+      "app": "Survey",
+      "surface": "already-used invite by invitee",
+      "expected": "already_accepted",
+      "seen": {
+        "status": null,
+        "heading": "Survey · Invite Sign in to accept this invite Sign in or create a free Kal Voe account to accept this invite. Sign in to continue Create free account"
+      }
+    },
+    {
+      "app": "Survey",
+      "surface": "wrong account accept",
+      "expected": "wrong_account + switch CTA",
+      "seen": {
+        "status": null,
+        "heading": "Survey · Invite Sign in to accept this invite Sign in or create a free Kal Voe account to accept this invite. Sign in to continue Create free account",
+        "hasSwitch": false
+      }
+    },
+    {
+      "app": "Survey",
+      "surface": "used invite as other user",
+      "expected": "wrong_account or invalid, not already_accepted with access",
+      "seen": {
+        "status": null,
+        "heading": "Survey · Invite Sign in to accept this invite Sign in or create a free Kal Voe account to accept this invite. Sign in to continue Create free account"
+      }
+    },
+    {
+      "app": "Survey",
+      "surface": "?app=plot invite",
+      "expected": "Plot-specific copy; no claim of Walkthru access",
+      "seen": {
+        "status": null,
+        "heading": "Plot · Invite Sign in to accept this invite Sign in or create a free Kal Voe account to accept this invite. Sign in to continue Create free account",
+        "mentionsPlot": true,
+        "mentionsWalk": false
+      }
+    },
+    {
+      "app": "Survey",
+      "surface": "company invite decline",
+      "expected": "Decline works; project /invite has no Decline",
+      "seen": {
+        "visible": true,
+        "text": "Home Survey Documents All files 0 Shared by me 0 Shared with me 0 Labels No labels yet Projects Templates Archive PD P131 Decline Synced · Free Documents 0 files Ctrl K Export list New / Import File Sheet Status Project Last opened Created Last edited ↓ Size Labels No documents yet Upload a PDF, or drag one here, to st…",
+        "after": "t"
+      }
+    },
+    {
+      "app": "Walkthu",
+      "surface": "Join a Company /invites token",
+      "expected": "accept works on local stack or a clear local error; not production ref",
+      "seen": {
+        "out": {
+          "url": "http://127.0.0.1:3000/invites/[redacted]",
+          "text": "Walkthru Join a Company Sign in, or make a free account, with the email the invite went to. You'll come back here to accept. Sign in to accept Create account",
+          "create": true
+        },
+        "inn": {
+          "url": "http://127.0.0.1:3000/invites/[redacted]",
+          "text": "Home Walkthru Join a Company Accept to join the Company that invited you. It only works for the email the invite went to. Signed in as [redacted] Confirm your email before accepting this invite. Accept invite"
+        }
+      }
+    },
+    {
+      "app": "Walkthu",
+      "surface": "walk share viewer first run",
+      "expected": "shared walk visible; not an empty owner desk",
+      "seen": {
+        "job": false,
+        "walk": true,
+        "text": "Home Walkthru Documents 1 Projects Templates 0 Archive PV P131 Walk Viewer Synced · Free Documents 1 document Search documents Select New / Import File Project Last edited ↓ Size P131ZIG307e walk 5:00 AM Dec 14, 2026 Preview P131ZIG307e walk Last edited Dec 14, 2026 Created Dec 14, 2026 Open Double-click a row to open …"
+      }
+    },
+    {
+      "app": "Walkthu",
+      "surface": "Survey project invitee in Walkthu",
+      "expected": "suite project listed or honest empty; UI should say if it does not carry",
+      "seen": {
+        "surveyJob": false,
+        "text": "Home Walkthru Documents 1 Projects Templates 0 Archive PV P131 Walk Viewer Synced · Free Documents 1 document Search documents Select New / Import File Project Last edited ↓ Size P131ZIG307e walk 5:00 AM Dec 14, 2026 Preview P131ZIG307e walk Last edited Dec 14, 2026 Created Dec 14, 2026 Open Double-click a row to open …",
+        "saysCrossApp": false
+      }
+    },
+    {
+      "app": "Walkthu",
+      "surface": "walk share editor first run",
+      "expected": "editor can work the walk; owner-only chrome hidden",
+      "seen": {
+        "share": false,
+        "neu": true,
+        "text": "Home Walkthru Documents 1 Projects Templates 0 Archive PE P131 Walk Editor Synced · Free Documents 1 document Search documents Select New / Import File Project Last edited ↓ Size P131ZIG307e walk 5:00 AM Dec 14, 2026 Preview P131ZIG307e wal…"
+      }
+    },
+    {
+      "app": "Plot",
+      "surface": "first session after Survey plot invite",
+      "expected": "local job or honest empty; no production Sign in",
+      "seen": {
+        "job": true,
+        "text": "Plot Shop drawings for a job. One .plt in the job folder. New Project Open… RECENT P12Pass12Job · P12Pass12Plot.plt P131ZIG307e · P131ZIG307e.plt",
+        "signInVisible": false
+      }
+    },
+    {
+      "app": "suite",
+      "surface": "Mailpit + JWT",
+      "expected": "Mailpit local only; JWT still 3600",
+      "seen": {
+        "mailpit": {
+          "before": 0,
+          "afterUiSend": 0,
+          "final": 0
+        },
+        "jwt": {
+          "before": "3600",
+          "after": "3600",
+          "final": "3600"
+        }
+      }
+    }
+  ],
+  "notes": [
+    "[2026-12-14T04:17:57.187Z] DO\n    status    | seeded_users | brand_new_users \n--------------+--------------+-----------------\n p131-seed-ok |            9 |               0\n(1 row)",
+    "[2026-12-14T04:17:57.312Z] plotGen plot-ok status=0",
+    "[2026-12-14T04:17:57.568Z] invites inserted count=(1 row)",
+    "[2026-12-14T04:18:01.077Z] owner sign {\"ok\":true,\"err\":\"\",\"url\":\"http://127.0.0.1:5173/\",\"menu\":true}",
+    "[2026-12-14T04:18:12.914Z] ROW Survey owner UI invite to brand-new email {\"mailpit\":{\"before\":0,\"afterUiSend\":0},\"notice\":\"Invite User P131ZIG307e job Share link Press Copy link to create a secure Viewer link Viewer Copy link Anyone with this invite link can join as Viewer. Free users enter as Viewer until upgrade. Invite by email Editor Separate addr…",
+    "[2026-12-14T04:18:38.392Z] ROW Survey brand-new viewer signed-out landing {\"landing\":{\"status\":null,\"heading\":\"Survey · Invite Sign in to accept this invite Sign in or create a free Kal Voe account to accept this invite. Sign in to continue Create free account\",\"hasCreate\":true,\"hasSignIn\":true,\"hasDecline\":false,\"urlHasToken\":true},\"signup\":{\"captcha\"…",
+    "[2026-12-14T04:18:41.925Z] new-v sign {\"ok\":true,\"err\":\"\",\"url\":\"http://127.0.0.1:5173/\",\"menu\":true}",
+    "[2026-12-14T04:19:47.607Z] ROW Survey new viewer first session {\"accept\":{\"status\":null,\"heading\":\"Survey · Invite Sign in to accept this invite Sign in or create a free Kal Voe account to accept this invite. Sign in to continue Create free account\",\"autoInvite\":false,\"afterAuthUrl\":\"http://127.0.0.1:5173/\"},\"project\":{\"beforeClickProjects\":…",
+    "[2026-12-14T04:20:34.184Z] ROW Survey new editor invite on free plan {\"status\":null,\"heading\":\"Survey · Invite Sign in to accept this invite Sign in or create a free Kal Voe account to accept this invite. Sign in to continue Create free account\",\"collab\":\"\"}",
+    "[2026-12-14T04:21:43.868Z] ROW Survey existing viewer accept {\"status\":null,\"heading\":\"Survey · Invite Sign in to accept this invite Sign in or create a free Kal Voe account to accept this invite. Sign in to continue Create free account\",\"homeBefore\":false,\"collab\":\"\",\"job\":false}",
+    "[2026-12-14T04:22:11.087Z] ROW Survey existing editor accept {\"status\":null,\"heading\":\"Survey · Invite Sign in to accept this invite Sign in or create a free Kal Voe account to accept this invite. Sign in to continue Create free account\",\"collab\":\"\"}",
+    "[2026-12-14T04:23:19.550Z] ROW Survey existing owner accept {\"status\":null,\"heading\":\"Survey · Invite Sign in to accept this invite Sign in or create a free Kal Voe account to accept this invite. Sign in to continue Create free account\",\"collab\":\"\",\"manage\":false}",
+    "[2026-12-14T04:23:45.352Z] ROW Survey expired invite {\"status\":null,\"heading\":\"Survey · Invite Sign in to accept this invite Sign in or create a free Kal Voe account to accept this invite. Sign in to continue Create free account\"}",
+    "[2026-12-14T04:24:42.692Z] ROW Survey revoked invite {\"status\":null,\"heading\":\"Survey · Invite Sign in to accept this invite Sign in or create a free Kal Voe account to accept this invite. Sign in to continue Create free account\"}",
+    "[2026-12-14T04:25:42.733Z] ROW Survey already-used invite by invitee {\"status\":null,\"heading\":\"Survey · Invite Sign in to accept this invite Sign in or create a free Kal Voe account to accept this invite. Sign in to continue Create free account\"}",
+    "[2026-12-14T04:26:40.133Z] ROW Survey wrong account accept {\"status\":null,\"heading\":\"Survey · Invite Sign in to accept this invite Sign in or create a free Kal Voe account to accept this invite. Sign in to continue Create free account\",\"hasSwitch\":false}",
+    "[2026-12-14T04:27:02.915Z] ROW Survey used invite as other user {\"status\":null,\"heading\":\"Survey · Invite Sign in to accept this invite Sign in or create a free Kal Voe account to accept this invite. Sign in to continue Create free account\"}",
+    "[2026-12-14T04:27:28.518Z] ROW Survey ?app=plot invite {\"status\":null,\"heading\":\"Plot · Invite Sign in to accept this invite Sign in or create a free Kal Voe account to accept this invite. Sign in to continue Create free account\",\"mentionsPlot\":true,\"mentionsWalk\":false}",
+    "[2026-12-14T04:27:37.357Z] ROW Survey company invite decline {\"visible\":true,\"text\":\"Home Survey Documents All files 0 Shared by me 0 Shared with me 0 Labels No labels yet Projects Templates Archive PD P131 Decline Synced · Free Documents 0 files Ctrl K Export list New / Import File Sheet Status Project Last opened Created Last edited ↓ Si…",
+    "[2026-12-14T04:27:46.132Z] ROW Walkthu Join a Company /invites token {\"out\":{\"url\":\"http://127.0.0.1:3000/invites/[redacted]\",\"text\":\"Walkthru Join a Company Sign in, or make a free account, with the email the invite went to. You'll come back here to accept. Sign in to accept Create account\",\"create\":true},\"inn\":{\"url\":\"http://127.0.0.1:3000/invit…",
+    "[2026-12-14T04:27:49.344Z] ROW Walkthu walk share viewer first run {\"job\":false,\"walk\":true,\"text\":\"Home Walkthru Documents 1 Projects Templates 0 Archive PV P131 Walk Viewer Synced · Free Documents 1 document Search documents Select New / Import File Project Last edited ↓ Size P131ZIG307e walk 5:00 AM Dec 14, 2026 Preview P131ZIG307e walk Last …",
+    "[2026-12-14T04:28:39.532Z] ROW Walkthu Survey project invitee in Walkthu {\"surveyJob\":false,\"text\":\"Home Walkthru Documents 1 Projects Templates 0 Archive PV P131 Walk Viewer Synced · Free Documents 1 document Search documents Select New / Import File Project Last edited ↓ Size P131ZIG307e walk 5:00 AM Dec 14, 2026 Preview P131ZIG307e walk Last edited…",
+    "[2026-12-14T04:28:45.203Z] ROW Walkthu walk share editor first run {\"share\":false,\"neu\":true,\"text\":\"Home Walkthru Documents 1 Projects Templates 0 Archive PE P131 Walk Editor Synced · Free Documents 1 document Search documents Select New / Import File Project Last edited ↓ Size P131ZIG307e walk 5:00 AM Dec 14, 2026 Preview P131ZIG307e wal…\"}",
+    "[2026-12-14T04:28:47.660Z] ROW Plot first session after Survey plot invite {\"job\":true,\"text\":\"Plot Shop drawings for a job. One .plt in the job folder. New Project Open… RECENT P12Pass12Job · P12Pass12Plot.plt P131ZIG307e · P131ZIG307e.plt\",\"signInVisible\":false}",
+    "[2026-12-14T04:28:48.104Z] ROW suite Mailpit + JWT {\"mailpit\":{\"before\":0,\"afterUiSend\":0,\"final\":0},\"jwt\":{\"before\":\"3600\",\"after\":\"3600\"}}"
+  ],
+  "shas": {
+    "survey": "ea0896ff0",
+    "plot": "2671aee1f",
+    "walkthu": "e3d5943d0"
+  },
+  "mailpit": {
+    "before": 0,
+    "afterUiSend": 0,
+    "final": 0
+  },
+  "survey": {
+    "inviteRows": 11,
+    "brandNewUsersBefore": 0,
+    "uiSendBusy": "Sending invite…",
+    "uiSendNotice": "Invite User P131ZIG307e job Share link Press Copy link to create a secure Viewer link Viewer Copy link Anyone with this invite link can join as Viewer. Free users enter as Viewer until upgrade. Invite by email Editor Separate addresses with commas. Each invitee gets an email with…",
+    "sendInviteHttp": [],
+    "newViewerLanding": {
+      "status": null,
+      "heading": "Survey · Invite Sign in to accept this invite Sign in or create a free Kal Voe account to accept this invite. Sign in to continue Create free account",
+      "hasCreate": true,
+      "hasSignIn": true,
+      "hasDecline": false,
+      "urlHasToken": true
+    },
+    "newViewerSignup": {
+      "captcha": false,
+      "text": "",
+      "url": "http://127.0.0.1:5173/?signup=1&invite=[redacted]"
+    },
+    "newViewerAccept": {
+      "status": null,
+      "heading": "Survey · Invite Sign in to accept this invite Sign in or create a free Kal Voe account to accept this invite. Sign in to continue Create free account",
+      "autoInvite": false,
+      "afterAuthUrl": "http://127.0.0.1:5173/"
+    },
+    "newViewerProject": {
+      "beforeClickProjects": 0,
+      "jobVisibleNoReload": false,
+      "jobVisibleProjects": false,
+      "collab": ""
+    },
+    "newViewerRole": {
+      "manage": false,
+      "neu": false,
+      "invite": false,
+      "tour": false,
+      "empty": "Survey · Invite Sign in to accept this invite Sign in or create a free Kal Voe account to accept this invite. Sign in to continue Create free account"
+    },
+    "newEditorAccept": {
+      "status": null,
+      "heading": "Survey · Invite Sign in to accept this invite Sign in or create a free Kal Voe account to accept this invite. Sign in to continue Create free account",
+      "collab": ""
+    },
+    "existViewer": {
+      "status": null,
+      "heading": "Survey · Invite Sign in to accept this invite Sign in or create a free Kal Voe account to accept this invite. Sign in to continue Create free account",
+      "homeBefore": false,
+      "collab": "",
+      "job": false
+    },
+    "existEditor": {
+      "status": null,
+      "heading": "Survey · Invite Sign in to accept this invite Sign in or create a free Kal Voe account to accept this invite. Sign in to continue Create free account",
+      "collab": ""
+    },
+    "existOwner": {
+      "status": null,
+      "heading": "Survey · Invite Sign in to accept this invite Sign in or create a free Kal Voe account to accept this invite. Sign in to continue Create free account",
+      "collab": "",
+      "manage": false
+    },
+    "expired": {
+      "status": null,
+      "heading": "Survey · Invite Sign in to accept this invite Sign in or create a free Kal Voe account to accept this invite. Sign in to continue Create free account"
+    },
+    "revoked": {
+      "status": null,
+      "heading": "Survey · Invite Sign in to accept this invite Sign in or create a free Kal Voe account to accept this invite. Sign in to continue Create free account"
+    },
+    "alreadyUsed": {
+      "status": null,
+      "heading": "Survey · Invite Sign in to accept this invite Sign in or create a free Kal Voe account to accept this invite. Sign in to continue Create free account"
+    },
+    "wrongAccount": {
+      "status": null,
+      "heading": "Survey · Invite Sign in to accept this invite Sign in or create a free Kal Voe account to accept this invite. Sign in to continue Create free account",
+      "hasSwitch": false
+    },
+    "usedByWrong": {
+      "status": null,
+      "heading": "Survey · Invite Sign in to accept this invite Sign in or create a free Kal Voe account to accept this invite. Sign in to continue Create free account"
+    },
+    "plotInvite": {
+      "status": null,
+      "heading": "Plot · Invite Sign in to accept this invite Sign in or create a free Kal Voe account to accept this invite. Sign in to continue Create free account",
+      "mentionsPlot": true,
+      "mentionsWalk": false
+    },
+    "companyInvite": {
+      "visible": true,
+      "text": "Home Survey Documents All files 0 Shared by me 0 Shared with me 0 Labels No labels yet Projects Templates Archive PD P131 Decline Synced · Free Documents 0 files Ctrl K Export list New / Import File Sheet Status Project Last opened Created Last edited ↓ Size Labels No documents yet Upload a PDF, or drag one here, to st…",
+      "after": "t"
+    }
+  },
+  "walk": {
+    "signedOutInvite": {
+      "url": "http://127.0.0.1:3000/invites/[redacted]",
+      "text": "Walkthru Join a Company Sign in, or make a free account, with the email the invite went to. You'll come back here to accept. Sign in to accept Create account",
+      "create": true
+    },
+    "signedInAccept": {
+      "url": "http://127.0.0.1:3000/invites/[redacted]",
+      "text": "Home Walkthru Join a Company Accept to join the Company that invited you. It only works for the email the invite went to. Signed in as [redacted] Confirm your email before accepting this invite. Accept invite"
+    },
+    "viewerFirst": {
+      "job": false,
+      "walk": true,
+      "text": "Home Walkthru Documents 1 Projects Templates 0 Archive PV P131 Walk Viewer Synced · Free Documents 1 document Search documents Select New / Import File Project Last edited ↓ Size P131ZIG307e walk 5:00 AM Dec 14, 2026 Preview P131ZIG307e walk Last edited Dec 14, 2026 Created Dec 14, 2026 Open Double-click a row to open …"
+    },
+    "surveyInvitee": {
+      "surveyJob": false,
+      "text": "Home Walkthru Documents 1 Projects Templates 0 Archive PV P131 Walk Viewer Synced · Free Documents 1 document Search documents Select New / Import File Project Last edited ↓ Size P131ZIG307e walk 5:00 AM Dec 14, 2026 Preview P131ZIG307e walk Last edited Dec 14, 2026 Created Dec 14, 2026 Open Double-click a row to open …",
+      "saysCrossApp": false
+    },
+    "editor": {
+      "share": false,
+      "neu": true,
+      "text": "Home Walkthru Documents 1 Projects Templates 0 Archive PE P131 Walk Editor Synced · Free Documents 1 document Search documents Select New / Import File Project Last edited ↓ Size P131ZIG307e walk 5:00 AM Dec 14, 2026 Preview P131ZIG307e wal…"
+    }
+  },
+  "plot": {
+    "home": {
+      "job": true,
+      "text": "Plot Shop drawings for a job. One .plt in the job folder. New Project Open… RECENT P12Pass12Job · P12Pass12Plot.plt P131ZIG307e · P131ZIG307e.plt",
+      "signInVisible": false
+    }
+  },
+  "http": [],
+  "pageErrors": []
+}
