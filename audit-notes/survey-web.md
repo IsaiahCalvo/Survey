@@ -5618,3 +5618,23 @@ Live Nightly 5173. Open **2570 / 2616 ms**. Rail “Keyboard shortcuts” button
 Sheet lists Tools (Pan M, Rect V, Lasso Alt+V, Text Select Shift+V, Pen P, Highlighter H, Eraser E, Partial erase Shift+E, shapes R/O/G/K/L/A, Counter C), View, Search, Edit, Drawing, Pages, Document, Help. Customizable: “To change a shortcut, click it, then press the new keys.”
 
 Evidence `qa-evidence` `c6e37f795` `evidence/audit-kbd-0537/`. Comments [#2246](https://github.com/IsaiahCalvo/Survey/issues/2246#issuecomment-7686491940) [#2230](https://github.com/IsaiahCalvo/Survey/issues/2230#issuecomment-7686491952).
+
+### Probe 4 — empty, error, and loading states (03:45 UTC)
+
+Live Nightly 5173. Guest `/` first paint still blank (**#2139**); Continue without an account visible. After continue: Documents empty “No documents yet” (helpful). Guest home **1956 ms**.
+
+| Surface | Copy | Helpful? |
+| --- | --- | --- |
+| Guest first paint | (blank) | no — #2139 |
+| Guest Documents | No documents yet | yes |
+| Guest Projects | No projects yet. Create a project to group related documents. | yes |
+| Guest Templates | No templates yet. Create a template to define your survey structure. | yes |
+| hubPreview empty/loading/error | still land on Templates empty, not Documents | no |
+| upload txt | “Upload takes a PDF or a photo.” | yes |
+| upload png / corrupt / 65 MB | guest sign-in modal, not size/type error | no — #2178 |
+| Bookmarks | No bookmarks yet. Create one to get started. | yes |
+| Search no match | No matches for “ZZZ-NO-MATCH-AUDIT” | yes |
+
+Editor open **1899 ms**. Upload waits ~5.2 s are script file-chooser timeouts, not product. No new issue.
+
+Evidence `qa-evidence` `dd249fad8` `evidence/audit-empty-0537/`. Comments [#2139](https://github.com/IsaiahCalvo/Survey/issues/2139#issuecomment-7686881034) [#2178](https://github.com/IsaiahCalvo/Survey/issues/2178#issuecomment-7686881031) [#2230](https://github.com/IsaiahCalvo/Survey/issues/2230#issuecomment-7686881002).
