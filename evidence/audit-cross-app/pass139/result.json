@@ -1,0 +1,850 @@
+{
+  "jwt": {
+    "before": "3600",
+    "after": "3600"
+  },
+  "attest": {
+    "eddie": "editor",
+    "sample": "E2E Sample Project",
+    "p19": "P19 Camera pin",
+    "leftover": "0",
+    "leftoverWalks": "0",
+    "leftoverJobs": "0",
+    "plotJobs": [
+      "P12Pass12Job"
+    ],
+    "jwt": "3600"
+  },
+  "table": [
+    {
+      "app": "Plot",
+      "surface": "Home",
+      "expected": "P12 listed, not opened",
+      "seen": {
+        "plotHome": "Plot Shop drawings for a job. One .plt in the job folder. New Project Open… RECENT P12Pass12Job · P12Pass12Plot.plt"
+      }
+    },
+    {
+      "app": "Walkthu",
+      "surface": "Home cards",
+      "expected": "full walk + empty walk listed",
+      "seen": {
+        "homeCopy": "Home Walkthru Documents 2 Projects Templates 0 Archive PO P139 Owner Synced · Pro Documents 2 documents Search documents Select New / Import File Project Last edited ↓ Size P139ZIG307e empty plan 1:04 AM Dec 14, 2026 P139ZIG307e full walk P139ZIG307e job 1:04 AM Dec 14, 2026 Preview P139ZIG307e empty plan Last edited Dec 14, 2026 Created Dec 14, 2026 Open Double-click a row to open it",
+        "signed": {
+          "ok": true
+        }
+      }
+    },
+    {
+      "app": "Walkthu",
+      "surface": "Add plan UI",
+      "expected": "still #1054 fail, so seed-storage is the working local path",
+      "seen": {
+        "addVisible": true,
+        "copy": "Home P139ZIG307e empty plan P Up to date P139ZIG307e empty plan Start 🗺️ This walkthrough is empty Add a floor plan to get started, or delete this walkthrough from Home. Add plan Could not prepare this upload. 4"
+      }
+    },
+    {
+      "app": "Walkthu",
+      "surface": "Seeded plan + L1 pins",
+      "expected": "plan visible, several pins, not empty Add plan",
+      "seen": {
+        "pinCount": 8,
+        "hasPlan": true,
+        "walkCopy": "Home P139ZIG307e empty plan P139ZIG307e full walk P Up to date P139ZIG307e full walk Start camera alert camera alert camera note door door 4 76% 1 / 3"
+      }
+    },
+    {
+      "app": "Walkthu",
+      "surface": "Floor switch L2",
+      "expected": "L2 pins, plan still present",
+      "seen": {
+        "pinsL2": [
+          "Node CAM-01 Lobby",
+          "Node ISS-02 Leak stain",
+          "Node CAM-02 Corridor",
+          "Node ISS-01 Cracked tile",
+          "Node CAM-03 East",
+          "Node NTE-01 General",
+          "Node D-01 Main entry",
+          "Node D-02 Stair",
+          "Node CAM-05 West",
+          "Node CAM-04 Open office",
+          "Node ISS-03 Missing device",
+          "Node NTE-02 Mech",
+          "Node D-03 Elevator",
+          "Node ISS-04 Roof hatch",
+          "Node CAM-06 Roof",
+          "Node D-04 Roof access"
+        ]
+      }
+    },
+    {
+      "app": "Walkthu",
+      "surface": "Floor L3",
+      "expected": "3 roof pins",
+      "seen": {
+        "pinsL3": [
+          "Node CAM-01 Lobby",
+          "Node ISS-02 Leak stain",
+          "Node CAM-02 Corridor",
+          "Node ISS-01 Cracked tile",
+          "Node CAM-03 East",
+          "Node NTE-01 General",
+          "Node D-01 Main entry",
+          "Node D-02 Stair",
+          "Node CAM-05 West",
+          "Node CAM-04 Open office",
+          "Node ISS-03 Missing device",
+          "Node NTE-02 Mech",
+          "Node D-03 Elevator",
+          "Node ISS-04 Roof hatch",
+          "Node CAM-06 Roof",
+          "Node D-04 Roof access"
+        ]
+      }
+    },
+    {
+      "app": "Walkthu",
+      "surface": "Pin detail",
+      "expected": "title + note and/or photo",
+      "seen": {
+        "popup": "Home P139ZIG307e empty plan P139ZIG307e full walk P Up to date P139ZIG307e full walk Start CAM-01 Lobby Category Default — None — ca Camera al Issue do Door no Note ••• camera alert camera alert camera note door door camera camera alert note door alert camera door 4 76% 1 / 3 Category No category Camera Issue Door Note CAM-01 Lobby. Owner: P139 Owner. Status: observed. Seeded Pass 139."
+      }
+    },
+    {
+      "app": "Walkthu",
+      "surface": "Share menu",
+      "expected": "PDF, node list, Send Survey/Plot",
+      "seen": {
+        "shareOpened": true,
+        "shareMenu": "Share walkthrough Download PDF Print Save PDF to OneDrive / SharePoint Save PDF to Google Drive Download PowerPoint (.pptx) Save PowerPoint to OneDrive / SharePoint Download Excel (.xlsx) Download node list Save Excel to OneDrive / SharePoint Make a live Excel node list Choose a location for live Excel Send to Plot Send to Survey Download job file (.kvjob)"
+      }
+    },
+    {
+      "app": "Walkthu",
+      "surface": "Download PDF",
+      "expected": "PDF matches 3 floors / 16 pins, not export error",
+      "seen": {
+        "error": "Confirmed annotations contain unsupported geometry.",
+        "alert": "Confirmed annotations contain unsupported geometry."
+      }
+    },
+    {
+      "app": "Walkthu",
+      "surface": "Node list / report",
+      "expected": "16 rows, CAM/ISS titles in order",
+      "seen": {
+        "status": 200,
+        "lines": 17,
+        "hasCam": true,
+        "hasIss": true,
+        "sample": "Node,Category,Plan,Page,Building,Wing,Floor,Location,X (%),Y (%),Notes,Photos,Videos,Audio clips,Talked about at,What was said CAM-01 Lobby,Camera,L1 Lobby,1,,,,,18.0,22.0,CAM-01 Lobby. Owner: P139 Owner. Status: observed. Seeded Pass 139.,0,0,0,, CAM-02 Corridor,Camera,L1 Lobby,1,,,,,42.0,28.0,,0,0,0,, CAM-03 East,Camera,L1 Lobby,1,,,,,86.0,48.0,,0,0,0,, D-01 Main entry,Door,L1 Lobby,1,,,,,22.0,7…",
+        "header": "Node,Category,Plan,Page,Building,Wing,Floor,Location,X (%),Y (%),Notes,Photos,Videos,Audio clips,Talked about at,What was said"
+      }
+    },
+    {
+      "app": "Walkthu",
+      "surface": "kvjob package",
+      "expected": "16 devices + photos for Camera/Issue with media",
+      "seen": {
+        "status": 200,
+        "bytes": 34234,
+        "headers": {},
+        "files": [
+          "package.json",
+          "library.json",
+          "pages/P01.pdf",
+          "pages/P02.pdf",
+          "pages/P03.pdf",
+          "media/e4b07421-3e2f-4df2-bf97-d72930630791.png",
+          "media/8fb79c20-41b5-430e-995d-de3c888804b4.png",
+          "media/28177160-3bfb-413d-9b61-8981f201ad7b.png",
+          "media/1795f68b-5d64-4eae-95a6-3e28ed8df510.png",
+          "media/77dcb299-d44f-4256-a1e5-b240f76f7210.png"
+        ],
+        "items": [
+          {
+            "tag": "CAM-01 Lobby",
+            "cat": "Camera",
+            "media": [],
+            "loc": "Lobby north",
+            "notes": [
+              "CAM-01 Lobby. Owner: P139 Owner. Status: observed. Seeded Pass 139."
+            ],
+            "pageId": "P01"
+          },
+          {
+            "tag": "CAM-02 Corridor",
+            "cat": "Camera",
+            "media": [],
+            "loc": "Corridor A",
+            "pageId": "P01"
+          },
+          {
+            "tag": "ISS-01 Cracked tile",
+            "cat": "Issue",
+            "media": [
+              "e4b07421-3e2f-4df2-bf97-d72930630791"
+            ],
+            "loc": "Lobby floor",
+            "notes": [
+              "ISS-01 Cracked tile. Owner: unassigned. Status: open punch. Seeded Pass 139."
+            ],
+            "pageId": "P01"
+          },
+          {
+            "tag": "ISS-02 Leak stain",
+            "cat": "Issue",
+            "media": [],
+            "loc": "Ceiling",
+            "notes": [
+              "ISS-02 Leak stain. Owner: unassigned. Status: open punch. Seeded Pass 139."
+            ],
+            "pageId": "P01"
+          },
+          {
+            "tag": "D-01 Main entry",
+            "cat": "Door",
+            "media": [],
+            "loc": "Street door",
+            "pageId": "P01"
+          },
+          {
+            "tag": "D-02 Stair",
+            "cat": "Door",
+            "media": [],
+            "loc": "Stair A",
+            "pageId": "P01"
+          },
+          {
+            "tag": "NTE-01 General",
+            "cat": "Note",
+            "media": [],
+            "loc": "Desk",
+            "notes": [
+              "NTE-01 General. Owner: unassigned. Status: observed. Seeded Pass 139."
+            ],
+            "pageId": "P01"
+          },
+          {
+            "tag": "CAM-03 East",
+            "cat": "Camera",
+            "media": [],
+            "loc": "East wall",
+            "pageId": "P01"
+          },
+          {
+            "tag": "CAM-04 Open office",
+            "cat": "Camera",
+            "media": [
+              "8fb79c20-41b5-430e-995d-de3c888804b4"
+            ],
+            "loc": "Open office",
+            "pageId": "P02"
+          },
+          {
+            "tag": "ISS-03 Missing device",
+            "cat": "Issue",
+            "media": [
+              "28177160-3bfb-413d-9b61-8981f201ad7b"
+            ],
+            "loc": "Column B2",
+            "notes": [
+              "ISS-03 Missing device. Owner: unassigned. Status: open punch. Seeded Pass 139."
+            ],
+            "pageId": "P02"
+          },
+          {
+            "tag": "D-03 Elevator",
+            "cat": "Door",
+            "media": [],
+            "loc": "Elevator lobby",
+            "pageId": "P02"
+          },
+          {
+            "tag": "NTE-02 Mech",
+            "cat": "Note",
+            "media": [],
+            "loc": "Mech closet",
+            "notes": [
+              "NTE-02 Mech. Owner: unassigned. Status: observed. Seeded Pass 139."
+            ],
+            "pageId": "P02"
+          },
+          {
+            "tag": "CAM-05 West",
+            "cat": "Camera",
+            "media": [],
+            "loc": "West wall",
+            "pageId": "P02"
+          },
+          {
+            "tag": "ISS-04 Roof hatch",
+            "cat": "Issue",
+            "media": [
+              "1795f68b-5d64-4eae-95a6-3e28ed8df510"
+            ],
+            "loc": "Roof hatch",
+            "notes": [
+              "ISS-04 Roof hatch. Owner: unassigned. Status: open punch. Seeded Pass 139."
+            ],
+            "pageId": "P03"
+          },
+          {
+            "tag": "CAM-06 Roof",
+            "cat": "Camera",
+            "media": [
+              "77dcb299-d44f-4256-a1e5-b240f76f7210"
+            ],
+            "loc": "Roof south",
+            "pageId": "P03"
+          },
+          {
+            "tag": "D-04 Roof access",
+            "cat": "Door",
+            "media": [],
+            "loc": "Roof stair",
+            "notes": [
+              "D-04 Roof access. Owner: unassigned. Status: observed. Seeded Pass 139."
+            ],
+            "pageId": "P03"
+          }
+        ],
+        "media": [
+          {
+            "mediaId": "e4b07421-3e2f-4df2-bf97-d72930630791",
+            "kind": "photo",
+            "file": "media/e4b07421-3e2f-4df2-bf97-d72930630791.png",
+            "capturedAt": "1970-01-01T00:00:03.000Z",
+            "suiteId": "d39f1111-0103-4000-8000-000000000103",
+            "source": {
+              "app": "walkthru",
+              "nativeId": "e4b07421-3e2f-4df2-bf97-d72930630791"
+            }
+          },
+          {
+            "mediaId": "8fb79c20-41b5-430e-995d-de3c888804b4",
+            "kind": "photo",
+            "file": "media/8fb79c20-41b5-430e-995d-de3c888804b4.png",
+            "capturedAt": "1970-01-01T00:00:09.000Z",
+            "suiteId": "d39f1111-0109-4000-8000-000000000109",
+            "source": {
+              "app": "walkthru",
+              "nativeId": "8fb79c20-41b5-430e-995d-de3c888804b4"
+            }
+          },
+          {
+            "mediaId": "28177160-3bfb-413d-9b61-8981f201ad7b",
+            "kind": "photo",
+            "file": "media/28177160-3bfb-413d-9b61-8981f201ad7b.png",
+            "capturedAt": "1970-01-01T00:00:10.000Z",
+            "suiteId": "d39f1111-0110-4000-8000-000000000110",
+            "source": {
+              "app": "walkthru",
+              "nativeId": "28177160-3bfb-413d-9b61-8981f201ad7b"
+            }
+          },
+          {
+            "mediaId": "1795f68b-5d64-4eae-95a6-3e28ed8df510",
+            "kind": "photo",
+            "file": "media/1795f68b-5d64-4eae-95a6-3e28ed8df510.png",
+            "capturedAt": "1970-01-01T00:00:14.000Z",
+            "suiteId": "d39f1111-0114-4000-8000-000000000114",
+            "source": {
+              "app": "walkthru",
+              "nativeId": "1795f68b-5d64-4eae-95a6-3e28ed8df510"
+            }
+          },
+          {
+            "mediaId": "77dcb299-d44f-4256-a1e5-b240f76f7210",
+            "kind": "photo",
+            "file": "media/77dcb299-d44f-4256-a1e5-b240f76f7210.png",
+            "capturedAt": "1970-01-01T00:00:15.000Z",
+            "suiteId": "d39f1111-0115-4000-8000-000000000115",
+            "source": {
+              "app": "walkthru",
+              "nativeId": "77dcb299-d44f-4256-a1e5-b240f76f7210"
+            }
+          }
+        ],
+        "itemCount": 16,
+        "mediaCount": 5
+      }
+    },
+    {
+      "app": "Walkthu",
+      "surface": "Send to Survey",
+      "expected": "opens Survey with walk, or clear re-send/update, not silent fail",
+      "seen": {
+        "sendSurveyCopy": "Home P139ZIG307e empty plan P139ZIG307e full walk P Up to date P139ZIG307e full walk Share walkthrough Download PDF Print Save PDF to OneDrive / SharePoint Save PDF to Google Drive Download PowerPoint (.pptx) Save PowerPoint to OneDrive / SharePoint Download Excel (.xlsx) Download node list Save Excel to OneDrive / SharePoint Make a live Excel node list Choose a location for live Excel Send to Plot Send to Survey Project Choose a project P139ZIG307e job New project… Send and open Survey Download job file (.kvjob) Kal Voe transfers need a shared account. Start CAM-01 Lobby Category Default — No…"
+      }
+    },
+    {
+      "app": "Walkthu",
+      "surface": "Send to Plot",
+      "expected": "Plot opens with devices in same order, or clear error",
+      "seen": {
+        "sendPlotCopy": "Home P139ZIG307e empty plan P139ZIG307e full walk P Up to date P139ZIG307e full walk Share walkthrough Download PDF Print Save PDF to OneDrive / SharePoint Save PDF to Google Drive Download PowerPoint (.pptx) Save PowerPoint to OneDrive / SharePoint Download Excel (.xlsx) Download node list Save Excel to OneDrive / SharePoint Make a live Excel node list Choose a location for live Excel Send to Plot Send to Survey Project Choose a project P139ZIG307e job New project… Send and open Plot Download job file (.kvjob) Kal Voe transfers need a shared account. Start CAM-01 Lobby Category Default — None…"
+      }
+    },
+    {
+      "app": "Walkthu",
+      "surface": "Public share",
+      "expected": "same pin count/order, no Add plan, no empty walk",
+      "seen": {
+        "sharePins": 0,
+        "addOnShare": false,
+        "shareCopy": "This page isn't here The link may be old or mistyped. Go home"
+      }
+    },
+    {
+      "app": "Survey",
+      "surface": "From Walkthru / send",
+      "expected": "16 markers, notes/photos intact, same order",
+      "seen": {
+        "handoff": "Home Survey Documents Projects Templates Library Archive PO P139 Owner Synced · Pro Projects 1 project Ctrl K New project P139ZIG307e job P P 2 New / Import Send to Plot Send to Walkthru Manage team Files Issues Tasks Activity Photos Files 0 Name Last edited by Edited No files in this project yet. From your Kal Voe account Walkthru P139ZIG307e full walk 100 Seed Street · 3 drawings · 16 nodes · added Just now Open walk Site photos 5 Audio 0 Video 0 Notes 9 Next actions 2 Team PO P139 Owner Owner PE P139 Editor Editor",
+        "afterHandoff": "Home Survey Documents Projects Templates Library Archive PO P139 Owner Synced · Pro Projects 1 project Ctrl K New project P139ZIG307e job P P 2 New / Import Send to Plot Send to Walkthru Manage team Files Issues Tasks Activity Photos Files 0 Name Last edited by Edited No files in this project yet. From your Kal Voe account Walkthru P139ZIG307e full walk 100 Seed Street · 3 drawings · 16 nodes · added Just now Open walk Site photos 5 Audio 0 Video 0 Notes 9 Next actions 2 Team PO P139 Owner Owner PE P139 Editor Editor",
+        "docs": "",
+        "markerCount": "0"
+      }
+    },
+    {
+      "app": "Survey",
+      "surface": "Re-send after edit",
+      "expected": "update or duplicate made clear",
+      "seen": {
+        "resendCopy": "Home Survey Documents Projects Templates Library Archive PO P139 Owner Synced · Pro Projects 1 project Ctrl K New project P139ZIG307e job P P 2 New / Import Send to Plot Send to Walkthru Manage team Files Issues Tasks Activity Photos Files 0 Name Last edited by Edited No files in this project yet. From your Kal Voe account Walkthru P139ZIG307e full walk 100 Seed Street · 3 drawings · 16 nodes · added 1 min ago Open walk Site photos 5 Audio 0 Video 0 Notes 9 Next actions 2 Team PO P139 Owner Owne…"
+      }
+    },
+    {
+      "app": "Walkthu",
+      "surface": "Delete walk",
+      "expected": "walk gone; Survey/Plot copy stays or is clearly removed",
+      "seen": {
+        "walkLeft": "1",
+        "afterDelWalk": "Home Walkthru Documents 2 Projects Templates 0 Archive PO P139 Owner Synced · Pro Documents 2 documents Search documents Select New / Import Couldn’t delete: Walkthrough deletion could not be scheduled. File Project Last edited ↓ Size P139ZIG307e empty plan 1:04 AM Dec 14, 2026 P139ZIG307e full walk P139ZIG307e job 1:04 AM Dec 14, 2026 Preview P139ZIG307e empty plan Last edited Dec 14, 2026 Create…"
+      }
+    },
+    {
+      "app": "Survey",
+      "surface": "Copy after walk delete",
+      "expected": "Survey copy remains or is clearly gone",
+      "seen": {
+        "afterWalkGone": "Home Survey Documents Projects Templates Library Archive PO P139 Owner Synced · Pro Projects 1 project Ctrl K New project P139ZIG307e job P P 2 New / Import Send to Plot Send to Walkthru Manage team Files Issues Tasks Activity Photos Files 0 Name Last edited by Edited No files in this project yet. From your Kal Voe account Walkthru P139ZIG307e full walk 100 Seed Street · 3 drawings · 16 nodes · added 2 mins ago Open walk Site photos 5 Audio 0 Video 0 Notes 9 Next actions 2 Team PO P139 Owner Own…"
+      }
+    }
+  ],
+  "notes": [
+    "[2026-12-14T06:04:48.186Z] seed start",
+    "[2026-12-14T06:04:56.292Z] seed exit 0 SET DELETE 0 DELETE 0 DELETE 0 DELETE 0 DELETE 0 DELETE 0 DELETE 0 DELETE 0 DELETE 0 DELETE 0 DELETE 0 DELETE 0 DELETE 0 DELETE 0 DELETE 0 DELETE 0 DELETE 0 DELETE 0 DELETE 0 DELETE 0 DELETE 0 DELETE 0 DELETE 0 DELETE 0 DELETE 0 DELETE 0 DELETE 0 DELETE 0 UPDATE 0 DELETE 0 DELETE 0 DELETE 0 DELETE 0 DELETE 0 DELETE 0 UPDATE 0 DELETE 0 DELETE 0 DELETE 0 DELETE 0 DELETE 0 DELETE 0 DELETE 0 DELETE 0 DELETE 0 DELETE 0 DELETE 0 DELETE 0 DELETE 0 DELETE 0 DELETE 0 DELETE 0 DELETE 0 DELETE 0 DELETE 0 DELETE 0 DELETE 0 SET status | protected_left | eddie_role | p19_rows | sample_name | leftover | leftover_lib --------------+----------------+------------+----------+--------------------+----------+-------------- p139-wipe-ok | 2 | editor | 0 | E2E Sample Project | 0 | 0 (1 row) { \"token\": \"P139ZIG30…",
+    "[2026-12-14T06:04:58.064Z] ROW Plot Home {\"plotHome\":\"Plot Shop drawings for a job. One .plt in the job folder. New Project Open… RECENT P12Pass12Job · P12Pass12Plot.plt\"}",
+    "[2026-12-14T06:05:01.941Z] sign walk {\"ok\":true}",
+    "[2026-12-14T06:05:02.264Z] ROW Walkthu Home cards {\"homeCopy\":\"Home Walkthru Documents 2 Projects Templates 0 Archive PO P139 Owner Synced · Pro Documents 2 documents Search documents Select New / Import File Project Last edited ↓ Size P139ZIG307e empty plan 1:04 AM Dec 14, 2026 P139ZIG307e full walk P139ZIG307e job 1:04 AM Dec 14, 2026 Preview P139ZIG307e empty plan Last edited Dec 14, 2026 Created Dec 14, 2026 Open Double-cl…",
+    "[2026-12-14T06:05:07.844Z] ROW Walkthu Add plan UI {\"addVisible\":true,\"copy\":\"Home P139ZIG307e empty plan P Up to date P139ZIG307e empty plan Start 🗺️ This walkthrough is empty Add a floor plan to get started, or delete this walkthrough from Home. Add plan Could not prepare this upload. 4\"}",
+    "[2026-12-14T06:05:12.480Z] ROW Walkthu Seeded plan + L1 pins {\"pinCount\":8,\"hasPlan\":true,\"walkCopy\":\"Home P139ZIG307e empty plan P139ZIG307e full walk P Up to date P139ZIG307e full walk Start camera alert camera alert camera note door door 4 76% 1 / 3\"}",
+    "[2026-12-14T06:05:14.370Z] ROW Walkthu Floor switch L2 {\"pinsL2\":[\"Node CAM-01 Lobby\",\"Node ISS-02 Leak stain\",\"Node CAM-02 Corridor\",\"Node ISS-01 Cracked tile\",\"Node CAM-03 East\",\"Node NTE-01 General\",\"Node D-01 Main entry\",\"Node D-02 Stair\",\"Node CAM-05 West\",\"Node CAM-04 Open office\",\"Node ISS-03 Missing device\",\"Node NTE-02 Mech\",\"Node D-03 Elevator\",\"Node ISS-04 Roof hatch\",\"Node CAM-06 Roof\",\"Node D-04 Roof access\"]}",
+    "[2026-12-14T06:05:16.255Z] ROW Walkthu Floor L3 {\"pinsL3\":[\"Node CAM-01 Lobby\",\"Node ISS-02 Leak stain\",\"Node CAM-02 Corridor\",\"Node ISS-01 Cracked tile\",\"Node CAM-03 East\",\"Node NTE-01 General\",\"Node D-01 Main entry\",\"Node D-02 Stair\",\"Node CAM-05 West\",\"Node CAM-04 Open office\",\"Node ISS-03 Missing device\",\"Node NTE-02 Mech\",\"Node D-03 Elevator\",\"Node ISS-04 Roof hatch\",\"Node CAM-06 Roof\",\"Node D-04 Roof access\"]}",
+    "[2026-12-14T06:05:19.384Z] ROW Walkthu Pin detail {\"popup\":\"Home P139ZIG307e empty plan P139ZIG307e full walk P Up to date P139ZIG307e full walk Start CAM-01 Lobby Category Default — None — ca Camera al Issue do Door no Note ••• camera alert camera alert camera note door door camera camera alert note door alert camera door 4 76% 1 / 3 Category No category Camera Issue Door Note CAM-01 Lobby. Owner: P139 Owner. Status: observed…",
+    "[2026-12-14T06:05:21.031Z] ROW Walkthu Share menu {\"shareOpened\":true,\"shareMenu\":\"Share walkthrough Download PDF Print Save PDF to OneDrive / SharePoint Save PDF to Google Drive Download PowerPoint (.pptx) Save PowerPoint to OneDrive / SharePoint Download Excel (.xlsx) Download node list Save Excel to OneDrive / SharePoint Make a live Excel node list Choose a location for live Excel Send to Plot Send to Survey Download job fi…",
+    "[2026-12-14T06:05:25.845Z] ROW Walkthu Download PDF {\"error\":\"Confirmed annotations contain unsupported geometry.\",\"alert\":\"Confirmed annotations contain unsupported geometry.\"}",
+    "[2026-12-14T06:05:26.985Z] ROW Walkthu Node list / report {\"status\":200,\"lines\":17,\"hasCam\":true,\"hasIss\":true,\"sample\":\"Node,Category,Plan,Page,Building,Wing,Floor,Location,X (%),Y (%),Notes,Photos,Videos,Audio clips,Talked about at,What was said CAM-01 Lobby,Camera,L1 Lobby,1,,,,,18.0,22.0,CAM-01 Lobby. Owner: P139 Owner. Status: observed. Seeded Pass 139.,0,0,0,, CAM-02 Corridor,Camera,L1 Lobby,1,,,,,42.0,28.0,,0,0,0,, CAM-03 East,…",
+    "[2026-12-14T06:05:28.226Z] kvjob {\"status\":200,\"bytes\":34234,\"headers\":{},\"files\":[\"package.json\",\"library.json\",\"pages/P01.pdf\",\"pages/P02.pdf\",\"pages/P03.pdf\",\"media/e4b07421-3e2f-4df2-bf97-d72930630791.png\",\"media/8fb79c20-41b5-430e-995d-de3c888804b4.png\",\"media/28177160-3bfb-413d-9b61-8981f201ad7b.png\",\"media/1795f68b-5d64-4eae-95a6-3e28ed8df510.png\",\"media/77dcb299-d44f-4256-a1e5-b240f76f7210.png\"],\"items\":[{\"tag\":\"CAM-01 Lobby\",\"cat\":\"Camera\",\"media\":[],\"loc\":\"Lobby north\",\"notes\":[\"CAM-01 Lobby. Owner: P139 Owner. Status…",
+    "[2026-12-14T06:05:28.228Z] ROW Walkthu kvjob package {\"status\":200,\"bytes\":34234,\"headers\":{},\"files\":[\"package.json\",\"library.json\",\"pages/P01.pdf\",\"pages/P02.pdf\",\"pages/P03.pdf\",\"media/e4b07421-3e2f-4df2-bf97-d72930630791.png\",\"media/8fb79c20-41b5-430e-995d-de3c888804b4.png\",\"media/28177160-3bfb-413d-9b61-8981f201ad7b.png\",\"media/1795f68b-5d64-4eae-95a6-3e28ed8df510.png\",\"media/77dcb299-d44f-4256-a1e5-b240f76f7210.png\"],\"items…",
+    "[2026-12-14T06:05:34.368Z] ROW Walkthu Send to Survey {\"sendSurveyCopy\":\"Home P139ZIG307e empty plan P139ZIG307e full walk P Up to date P139ZIG307e full walk Share walkthrough Download PDF Print Save PDF to OneDrive / SharePoint Save PDF to Google Drive Download PowerPoint (.pptx) Save PowerPoint to OneDrive / SharePoint Download Excel (.xlsx) Download node list Save Excel to OneDrive / SharePoint Make a live Excel node list Choos…",
+    "[2026-12-14T06:05:40.894Z] ROW Walkthu Send to Plot {\"sendPlotCopy\":\"Home P139ZIG307e empty plan P139ZIG307e full walk P Up to date P139ZIG307e full walk Share walkthrough Download PDF Print Save PDF to OneDrive / SharePoint Save PDF to Google Drive Download PowerPoint (.pptx) Save PowerPoint to OneDrive / SharePoint Download Excel (.xlsx) Download node list Save Excel to OneDrive / SharePoint Make a live Excel node list Choose …",
+    "[2026-12-14T06:05:44.660Z] ROW Walkthu Public share {\"sharePins\":0,\"addOnShare\":false,\"shareCopy\":\"This page isn't here The link may be old or mistyped. Go home\"}",
+    "[2026-12-14T06:05:47.500Z] sign survey {\"ok\":true}",
+    "[2026-12-14T06:06:13.813Z] ROW Survey From Walkthru / send {\"handoff\":\"Home Survey Documents Projects Templates Library Archive PO P139 Owner Synced · Pro Projects 1 project Ctrl K New project P139ZIG307e job P P 2 New / Import Send to Plot Send to Walkthru Manage team Files Issues Tasks Activity Photos Files 0 Name Last edited by Edited No files in this project yet. From your Kal Voe account Walkthru P139ZIG307e full walk 100 Seed Str…",
+    "[2026-12-14T06:06:40.415Z] ROW Survey Re-send after edit {\"resendCopy\":\"Home Survey Documents Projects Templates Library Archive PO P139 Owner Synced · Pro Projects 1 project Ctrl K New project P139ZIG307e job P P 2 New / Import Send to Plot Send to Walkthru Manage team Files Issues Tasks Activity Photos Files 0 Name Last edited by Edited No files in this project yet. From your Kal Voe account Walkthru P139ZIG307e full walk 100 Seed …",
+    "[2026-12-14T06:06:49.055Z] ROW Walkthu Delete walk {\"walkLeft\":\"1\",\"afterDelWalk\":\"Home Walkthru Documents 2 Projects Templates 0 Archive PO P139 Owner Synced · Pro Documents 2 documents Search documents Select New / Import Couldn’t delete: Walkthrough deletion could not be scheduled. File Project Last edited ↓ Size P139ZIG307e empty plan 1:04 AM Dec 14, 2026 P139ZIG307e full walk P139ZIG307e job 1:04 AM Dec 14, 2026 Preview P1…",
+    "[2026-12-14T06:06:53.949Z] ROW Survey Copy after walk delete {\"afterWalkGone\":\"Home Survey Documents Projects Templates Library Archive PO P139 Owner Synced · Pro Projects 1 project Ctrl K New project P139ZIG307e job P P 2 New / Import Send to Plot Send to Walkthru Manage team Files Issues Tasks Activity Photos Files 0 Name Last edited by Edited No files in this project yet. From your Kal Voe account Walkthru P139ZIG307e full walk 100 Se…"
+  ],
+  "shas": {
+    "survey": "ea0896ff0",
+    "plot": "2671aee1f",
+    "walkthu": "e3d5943d0"
+  },
+  "survey": {
+    "handoff": "Home Survey Documents Projects Templates Library Archive PO P139 Owner Synced · Pro Projects 1 project Ctrl K New project P139ZIG307e job P P 2 New / Import Send to Plot Send to Walkthru Manage team Files Issues Tasks Activity Photos Files 0 Name Last edited by Edited No files in this project yet. From your Kal Voe account Walkthru P139ZIG307e full walk 100 Seed Street · 3 drawings · 16 nodes · added Just now Open walk Site photos 5 Audio 0 Video 0 Notes 9 Next actions 2 Team PO P139 Owner Owner PE P139 Editor Editor",
+    "afterHandoff": "Home Survey Documents Projects Templates Library Archive PO P139 Owner Synced · Pro Projects 1 project Ctrl K New project P139ZIG307e job P P 2 New / Import Send to Plot Send to Walkthru Manage team Files Issues Tasks Activity Photos Files 0 Name Last edited by Edited No files in this project yet. From your Kal Voe account Walkthru P139ZIG307e full walk 100 Seed Street · 3 drawings · 16 nodes · added Just now Open walk Site photos 5 Audio 0 Video 0 Notes 9 Next actions 2 Team PO P139 Owner Owner PE P139 Editor Editor",
+    "docs": "",
+    "markers": "0",
+    "resend": "Home Survey Documents Projects Templates Library Archive PO P139 Owner Synced · Pro Projects 1 project Ctrl K New project P139ZIG307e job P P 2 New / Import Send to Plot Send to Walkthru Manage team Files Issues Tasks Activity Photos Files 0 Name Last edited by Edited No files in this project yet. From your Kal Voe account Walkthru P139ZIG307e full walk 100 Seed Street · 3 drawings · 16 nodes · added 1 min ago Open walk Site photos 5 Audio 0 Video 0 Notes 9 Next actions 2 Team PO P139 Owner Owne…",
+    "afterWalkDelete": "Home Survey Documents Projects Templates Library Archive PO P139 Owner Synced · Pro Projects 1 project Ctrl K New project P139ZIG307e job P P 2 New / Import Send to Plot Send to Walkthru Manage team Files Issues Tasks Activity Photos Files 0 Name Last edited by Edited No files in this project yet. From your Kal Voe account Walkthru P139ZIG307e full walk 100 Seed Street · 3 drawings · 16 nodes · added 2 mins ago Open walk Site photos 5 Audio 0 Video 0 Notes 9 Next actions 2 Team PO P139 Owner Own…"
+  },
+  "walk": {
+    "home": "Home Walkthru Documents 2 Projects Templates 0 Archive PO P139 Owner Synced · Pro Documents 2 documents Search documents Select New / Import File Project Last edited ↓ Size P139ZIG307e empty plan 1:04 AM Dec 14, 2026 P139ZIG307e full walk P139ZIG307e job 1:04 AM Dec 14, 2026 Preview P139ZIG307e empty plan Last edited Dec 14, 2026 Created Dec 14, 2026 Open Double-click a row to open it",
+    "addPlan": {
+      "addVisible": true,
+      "copy": "Home P139ZIG307e empty plan P Up to date P139ZIG307e empty plan Start 🗺️ This walkthrough is empty Add a floor plan to get started, or delete this walkthrough from Home. Add plan Could not prepare this upload. 4"
+    },
+    "l1pins": 8,
+    "seededCopy": "Home P139ZIG307e empty plan P139ZIG307e full walk P Up to date P139ZIG307e full walk Start camera alert camera alert camera note door door 4 76% 1 / 3",
+    "l2pins": [
+      "Node CAM-01 Lobby",
+      "Node ISS-02 Leak stain",
+      "Node CAM-02 Corridor",
+      "Node ISS-01 Cracked tile",
+      "Node CAM-03 East",
+      "Node NTE-01 General",
+      "Node D-01 Main entry",
+      "Node D-02 Stair",
+      "Node CAM-05 West",
+      "Node CAM-04 Open office",
+      "Node ISS-03 Missing device",
+      "Node NTE-02 Mech",
+      "Node D-03 Elevator",
+      "Node ISS-04 Roof hatch",
+      "Node CAM-06 Roof",
+      "Node D-04 Roof access"
+    ],
+    "l3pins": [
+      "Node CAM-01 Lobby",
+      "Node ISS-02 Leak stain",
+      "Node CAM-02 Corridor",
+      "Node ISS-01 Cracked tile",
+      "Node CAM-03 East",
+      "Node NTE-01 General",
+      "Node D-01 Main entry",
+      "Node D-02 Stair",
+      "Node CAM-05 West",
+      "Node CAM-04 Open office",
+      "Node ISS-03 Missing device",
+      "Node NTE-02 Mech",
+      "Node D-03 Elevator",
+      "Node ISS-04 Roof hatch",
+      "Node CAM-06 Roof",
+      "Node D-04 Roof access"
+    ],
+    "popup": "Home P139ZIG307e empty plan P139ZIG307e full walk P Up to date P139ZIG307e full walk Start CAM-01 Lobby Category Default — None — ca Camera al Issue do Door no Note ••• camera alert camera alert camera note door door camera camera alert note door alert camera door 4 76% 1 / 3 Category No category Camera Issue Door Note CAM-01 Lobby. Owner: P139 Owner. Status: observed. Seeded Pass 139.",
+    "shareMenu": "Share walkthrough Download PDF Print Save PDF to OneDrive / SharePoint Save PDF to Google Drive Download PowerPoint (.pptx) Save PowerPoint to OneDrive / SharePoint Download Excel (.xlsx) Download node list Save Excel to OneDrive / SharePoint Make a live Excel node list Choose a location for live Excel Send to Plot Send to Survey Download job file (.kvjob)",
+    "pdf": {
+      "error": "Confirmed annotations contain unsupported geometry.",
+      "alert": "Confirmed annotations contain unsupported geometry."
+    },
+    "nodeList": {
+      "status": 200,
+      "lines": 17,
+      "hasCam": true,
+      "hasIss": true,
+      "sample": "Node,Category,Plan,Page,Building,Wing,Floor,Location,X (%),Y (%),Notes,Photos,Videos,Audio clips,Talked about at,What was said CAM-01 Lobby,Camera,L1 Lobby,1,,,,,18.0,22.0,CAM-01 Lobby. Owner: P139 Owner. Status: observed. Seeded Pass 139.,0,0,0,, CAM-02 Corridor,Camera,L1 Lobby,1,,,,,42.0,28.0,,0,0,0,, CAM-03 East,Camera,L1 Lobby,1,,,,,86.0,48.0,,0,0,0,, D-01 Main entry,Door,L1 Lobby,1,,,,,22.0,7…",
+      "header": "Node,Category,Plan,Page,Building,Wing,Floor,Location,X (%),Y (%),Notes,Photos,Videos,Audio clips,Talked about at,What was said"
+    },
+    "kvjob": {
+      "status": 200,
+      "bytes": 34234,
+      "headers": {},
+      "files": [
+        "package.json",
+        "library.json",
+        "pages/P01.pdf",
+        "pages/P02.pdf",
+        "pages/P03.pdf",
+        "media/e4b07421-3e2f-4df2-bf97-d72930630791.png",
+        "media/8fb79c20-41b5-430e-995d-de3c888804b4.png",
+        "media/28177160-3bfb-413d-9b61-8981f201ad7b.png",
+        "media/1795f68b-5d64-4eae-95a6-3e28ed8df510.png",
+        "media/77dcb299-d44f-4256-a1e5-b240f76f7210.png"
+      ],
+      "items": [
+        {
+          "tag": "CAM-01 Lobby",
+          "cat": "Camera",
+          "media": [],
+          "loc": "Lobby north",
+          "notes": [
+            "CAM-01 Lobby. Owner: P139 Owner. Status: observed. Seeded Pass 139."
+          ],
+          "pageId": "P01"
+        },
+        {
+          "tag": "CAM-02 Corridor",
+          "cat": "Camera",
+          "media": [],
+          "loc": "Corridor A",
+          "pageId": "P01"
+        },
+        {
+          "tag": "ISS-01 Cracked tile",
+          "cat": "Issue",
+          "media": [
+            "e4b07421-3e2f-4df2-bf97-d72930630791"
+          ],
+          "loc": "Lobby floor",
+          "notes": [
+            "ISS-01 Cracked tile. Owner: unassigned. Status: open punch. Seeded Pass 139."
+          ],
+          "pageId": "P01"
+        },
+        {
+          "tag": "ISS-02 Leak stain",
+          "cat": "Issue",
+          "media": [],
+          "loc": "Ceiling",
+          "notes": [
+            "ISS-02 Leak stain. Owner: unassigned. Status: open punch. Seeded Pass 139."
+          ],
+          "pageId": "P01"
+        },
+        {
+          "tag": "D-01 Main entry",
+          "cat": "Door",
+          "media": [],
+          "loc": "Street door",
+          "pageId": "P01"
+        },
+        {
+          "tag": "D-02 Stair",
+          "cat": "Door",
+          "media": [],
+          "loc": "Stair A",
+          "pageId": "P01"
+        },
+        {
+          "tag": "NTE-01 General",
+          "cat": "Note",
+          "media": [],
+          "loc": "Desk",
+          "notes": [
+            "NTE-01 General. Owner: unassigned. Status: observed. Seeded Pass 139."
+          ],
+          "pageId": "P01"
+        },
+        {
+          "tag": "CAM-03 East",
+          "cat": "Camera",
+          "media": [],
+          "loc": "East wall",
+          "pageId": "P01"
+        },
+        {
+          "tag": "CAM-04 Open office",
+          "cat": "Camera",
+          "media": [
+            "8fb79c20-41b5-430e-995d-de3c888804b4"
+          ],
+          "loc": "Open office",
+          "pageId": "P02"
+        },
+        {
+          "tag": "ISS-03 Missing device",
+          "cat": "Issue",
+          "media": [
+            "28177160-3bfb-413d-9b61-8981f201ad7b"
+          ],
+          "loc": "Column B2",
+          "notes": [
+            "ISS-03 Missing device. Owner: unassigned. Status: open punch. Seeded Pass 139."
+          ],
+          "pageId": "P02"
+        },
+        {
+          "tag": "D-03 Elevator",
+          "cat": "Door",
+          "media": [],
+          "loc": "Elevator lobby",
+          "pageId": "P02"
+        },
+        {
+          "tag": "NTE-02 Mech",
+          "cat": "Note",
+          "media": [],
+          "loc": "Mech closet",
+          "notes": [
+            "NTE-02 Mech. Owner: unassigned. Status: observed. Seeded Pass 139."
+          ],
+          "pageId": "P02"
+        },
+        {
+          "tag": "CAM-05 West",
+          "cat": "Camera",
+          "media": [],
+          "loc": "West wall",
+          "pageId": "P02"
+        },
+        {
+          "tag": "ISS-04 Roof hatch",
+          "cat": "Issue",
+          "media": [
+            "1795f68b-5d64-4eae-95a6-3e28ed8df510"
+          ],
+          "loc": "Roof hatch",
+          "notes": [
+            "ISS-04 Roof hatch. Owner: unassigned. Status: open punch. Seeded Pass 139."
+          ],
+          "pageId": "P03"
+        },
+        {
+          "tag": "CAM-06 Roof",
+          "cat": "Camera",
+          "media": [
+            "77dcb299-d44f-4256-a1e5-b240f76f7210"
+          ],
+          "loc": "Roof south",
+          "pageId": "P03"
+        },
+        {
+          "tag": "D-04 Roof access",
+          "cat": "Door",
+          "media": [],
+          "loc": "Roof stair",
+          "notes": [
+            "D-04 Roof access. Owner: unassigned. Status: observed. Seeded Pass 139."
+          ],
+          "pageId": "P03"
+        }
+      ],
+      "media": [
+        {
+          "mediaId": "e4b07421-3e2f-4df2-bf97-d72930630791",
+          "kind": "photo",
+          "file": "media/e4b07421-3e2f-4df2-bf97-d72930630791.png",
+          "capturedAt": "1970-01-01T00:00:03.000Z",
+          "suiteId": "d39f1111-0103-4000-8000-000000000103",
+          "source": {
+            "app": "walkthru",
+            "nativeId": "e4b07421-3e2f-4df2-bf97-d72930630791"
+          }
+        },
+        {
+          "mediaId": "8fb79c20-41b5-430e-995d-de3c888804b4",
+          "kind": "photo",
+          "file": "media/8fb79c20-41b5-430e-995d-de3c888804b4.png",
+          "capturedAt": "1970-01-01T00:00:09.000Z",
+          "suiteId": "d39f1111-0109-4000-8000-000000000109",
+          "source": {
+            "app": "walkthru",
+            "nativeId": "8fb79c20-41b5-430e-995d-de3c888804b4"
+          }
+        },
+        {
+          "mediaId": "28177160-3bfb-413d-9b61-8981f201ad7b",
+          "kind": "photo",
+          "file": "media/28177160-3bfb-413d-9b61-8981f201ad7b.png",
+          "capturedAt": "1970-01-01T00:00:10.000Z",
+          "suiteId": "d39f1111-0110-4000-8000-000000000110",
+          "source": {
+            "app": "walkthru",
+            "nativeId": "28177160-3bfb-413d-9b61-8981f201ad7b"
+          }
+        },
+        {
+          "mediaId": "1795f68b-5d64-4eae-95a6-3e28ed8df510",
+          "kind": "photo",
+          "file": "media/1795f68b-5d64-4eae-95a6-3e28ed8df510.png",
+          "capturedAt": "1970-01-01T00:00:14.000Z",
+          "suiteId": "d39f1111-0114-4000-8000-000000000114",
+          "source": {
+            "app": "walkthru",
+            "nativeId": "1795f68b-5d64-4eae-95a6-3e28ed8df510"
+          }
+        },
+        {
+          "mediaId": "77dcb299-d44f-4256-a1e5-b240f76f7210",
+          "kind": "photo",
+          "file": "media/77dcb299-d44f-4256-a1e5-b240f76f7210.png",
+          "capturedAt": "1970-01-01T00:00:15.000Z",
+          "suiteId": "d39f1111-0115-4000-8000-000000000115",
+          "source": {
+            "app": "walkthru",
+            "nativeId": "77dcb299-d44f-4256-a1e5-b240f76f7210"
+          }
+        }
+      ],
+      "itemCount": 16,
+      "mediaCount": 5
+    },
+    "surveyProjects": [
+      {
+        "v": "",
+        "t": "Choose a project"
+      },
+      {
+        "v": "a39f1111-0010-4000-8000-000000000010",
+        "t": "P139ZIG307e job"
+      },
+      {
+        "v": "new",
+        "t": "New project…"
+      }
+    ],
+    "sendSurvey": "Home P139ZIG307e empty plan P139ZIG307e full walk P Up to date P139ZIG307e full walk Share walkthrough Download PDF Print Save PDF to OneDrive / SharePoint Save PDF to Google Drive Download PowerPoint (.pptx) Save PowerPoint to OneDrive / SharePoint Download Excel (.xlsx) Download node list Save Excel to OneDrive / SharePoint Make a live Excel node list Choose a location for live Excel Send to Plot Send to Survey Project Choose a project P139ZIG307e job New project… Send and open Survey Download job file (.kvjob) Kal Voe transfers need a shared account. Start CAM-01 Lobby Category Default — No…",
+    "plotProjects": [
+      {
+        "v": "",
+        "t": "Choose a project"
+      },
+      {
+        "v": "a39f1111-0010-4000-8000-000000000010",
+        "t": "P139ZIG307e job"
+      },
+      {
+        "v": "new",
+        "t": "New project…"
+      }
+    ],
+    "sendPlot": "Home P139ZIG307e empty plan P139ZIG307e full walk P Up to date P139ZIG307e full walk Share walkthrough Download PDF Print Save PDF to OneDrive / SharePoint Save PDF to Google Drive Download PowerPoint (.pptx) Save PowerPoint to OneDrive / SharePoint Download Excel (.xlsx) Download node list Save Excel to OneDrive / SharePoint Make a live Excel node list Choose a location for live Excel Send to Plot Send to Survey Project Choose a project P139ZIG307e job New project… Send and open Plot Download job file (.kvjob) Kal Voe transfers need a shared account. Start CAM-01 Lobby Category Default — None…",
+    "share": {
+      "sharePins": 0,
+      "addOnShare": false,
+      "shareCopy": "This page isn't here The link may be old or mistyped. Go home"
+    },
+    "afterDelete": {
+      "walkLeft": "1",
+      "afterDelWalk": "Home Walkthru Documents 2 Projects Templates 0 Archive PO P139 Owner Synced · Pro Documents 2 documents Search documents Select New / Import Couldn’t delete: Walkthrough deletion could not be scheduled. File Project Last edited ↓ Size P139ZIG307e empty plan 1:04 AM Dec 14, 2026 P139ZIG307e full walk P139ZIG307e job 1:04 AM Dec 14, 2026 Preview P139ZIG307e empty plan Last edited Dec 14, 2026 Create…"
+    }
+  },
+  "plot": {
+    "home": "Plot Shop drawings for a job. One .plt in the job folder. New Project Open… RECENT P12Pass12Job · P12Pass12Plot.plt"
+  },
+  "mailpit": {
+    "before": {
+      "total": 0,
+      "unread": 0
+    },
+    "end": {
+      "total": 0,
+      "unread": 0
+    }
+  },
+  "http": [
+    {
+      "status": 503,
+      "url": "http://127.0.0.1:54421/functions/v1/sheet-sync"
+    },
+    {
+      "status": 503,
+      "url": "http://127.0.0.1:54421/functions/v1/sheet-sync"
+    },
+    {
+      "status": 503,
+      "url": "http://127.0.0.1:54421/functions/v1/sheet-sync"
+    },
+    {
+      "status": 503,
+      "url": "http://127.0.0.1:54421/functions/v1/sheet-sync"
+    },
+    {
+      "status": 503,
+      "url": "http://127.0.0.1:54421/functions/v1/sheet-sync"
+    },
+    {
+      "status": 503,
+      "url": "http://127.0.0.1:54421/functions/v1/sheet-sync"
+    }
+  ],
+  "planPath": "seed-storage (UI Add plan still #1054)",
+  "seedCounts": {
+    "nodes": "16",
+    "notes": "9",
+    "photos": "5",
+    "floors": "3",
+    "assets": "6",
+    "actions": "2",
+    "annos": "2"
+  },
+  "measureInsert": "ok",
+  "areaInsert": "ok",
+  "pageErrors": []
+}
