@@ -22,7 +22,15 @@ export function rebaseStorageLink(url, base) {
   }
 }
 
-export async function requestAccountExport(functionsClient) {
+// Where the stored-file links are fetched from: the Supabase URL the app was
+// built with. The functions URL can differ (a test stack whose functions run
+// on their own port), so it is only the fallback.
+function storageBaseFor(functionsClient, storageBase) {
+  if (storageBase) return String(storageBase).replace(/\/+$/, '');
+  return String(functionsClient.url || '').replace(/\/functions\/v1\/?$/, '');
+}
+
+export async function requestAccountExport(functionsClient, { storageBase } = {}) {
   const { data, error } = await functionsClient.invoke('export-account', { body: {} });
   if (error) {
     const status = error?.context?.status;
@@ -35,7 +43,7 @@ export async function requestAccountExport(functionsClient) {
     throw new Error(ACCOUNT_EXPORT_NETWORK_ERROR_TEXT);
   }
   if (!data || data.format !== 1 || !Array.isArray(data.files)) throw new Error(ACCOUNT_EXPORT_ERROR_TEXT[500]);
-  const base = String(functionsClient.url || '').replace(/\/functions\/v1\/?$/, '');
+  const base = storageBaseFor(functionsClient, storageBase);
   return { ...data, files: data.files.map((file) => ({ ...file, url: rebaseStorageLink(file.url, base) })) };
 }
 
@@ -90,8 +98,12 @@ const README = (manifest) => `Your Survey data, exported ${manifest.exported_at}
 
 data.json      Every record of yours: account, plan, projects, templates,
                documents, markups (document_annotations), spaces, survey
-               sessions and items, sharing, connected services, agents and
-               usage. Sign-in tokens are left out.
+               sessions and items, issues (project_items) and their comments,
+               the Walkthru walks linked to your projects
+               (project_walkthroughs), files sent between the apps
+               (suite_transfers), sharing, connected services, agents and
+               usage. Your Walkthru walks, pages, notes and recordings are
+               under "walkthru", by table. Sign-in tokens are left out.
 Documents/     Your PDFs, in folders by project.
 Survey media/  Photos, video and audio from survey markers, by document.
 Other files/   Anything else stored for your account.
@@ -172,8 +184,10 @@ export function accountExportFileName(now = new Date(), part = 0) {
 }
 
 /** Account settings entry point. */
-export async function downloadMyData({ functionsClient, onProgress, deliver = deliverGeneratedFile }) {
-  const manifest = await requestAccountExport(functionsClient);
+export async function downloadMyData({
+  functionsClient, storageBase, onProgress, deliver = deliverGeneratedFile,
+}) {
+  const manifest = await requestAccountExport(functionsClient, { storageBase });
   const now = new Date();
   let result = { canceled: false };
   const { parts, failures } = await buildAccountExportZips(manifest, {
