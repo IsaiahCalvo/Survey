@@ -1,0 +1,786 @@
+{
+  "jwt": {
+    "before": "3600",
+    "final": "3600"
+  },
+  "attest": {
+    "eddie": "editor",
+    "sample": "E2E Sample Project",
+    "p19": "1",
+    "p19title": "P19 Camera pin",
+    "leftover": "0",
+    "leftoverDocs": "0",
+    "leftoverJobs": "0",
+    "plotJobs": [
+      "P12Pass12Job"
+    ],
+    "jwt": "3600"
+  },
+  "table": [
+    {
+      "app": "Plot",
+      "surface": "Home",
+      "expected": "P12 listed not opened",
+      "seen": {
+        "plotHome": "Plot Shop drawings for a job. One .plt in the job folder. New Project Open… RECENT P12Pass12Job · P12Pass12Plot.plt",
+        "openedP12": false
+      }
+    },
+    {
+      "app": "Survey",
+      "surface": "Open 3-page",
+      "expected": "Viewer page 1",
+      "seen": {
+        "openCopy": "Home P147-MARK.pdf PO PO Survey Documents All files 1 Shared by me 1 Shared with me 0 Labels No labels yet Projects Templates Library Archive PO P147 Owner Synced · Pro Documents 1 file Ctrl K Export list New / Import Needs review In progre…",
+        "hasPage1": false
+      }
+    },
+    {
+      "app": "Survey",
+      "surface": "Cloud ink",
+      "expected": "A cloud/rect mark on page 1",
+      "seen": {
+        "before": 0,
+        "after": 1,
+        "ink": true,
+        "types": [
+          "g",
+          "cloud"
+        ],
+        "byPage": {
+          "1": 1
+        }
+      }
+    },
+    {
+      "app": "Survey",
+      "surface": "Arrow",
+      "expected": "Mark lands on page 1",
+      "seen": {
+        "before": 1,
+        "after": 2,
+        "landed": true,
+        "byPage": {
+          "1": 2
+        }
+      }
+    },
+    {
+      "app": "Survey",
+      "surface": "Line",
+      "expected": "Mark lands on page 1",
+      "seen": {
+        "before": 2,
+        "after": 3,
+        "landed": true,
+        "byPage": {
+          "1": 3
+        }
+      }
+    },
+    {
+      "app": "Survey",
+      "surface": "Rectangle",
+      "expected": "Mark lands on page 1",
+      "seen": {
+        "before": 3,
+        "after": 4,
+        "landed": true,
+        "byPage": {
+          "1": 4
+        }
+      }
+    },
+    {
+      "app": "Survey",
+      "surface": "Ellipse",
+      "expected": "Mark lands on page 1",
+      "seen": {
+        "before": 4,
+        "after": 5,
+        "landed": true,
+        "byPage": {
+          "1": 5
+        }
+      }
+    },
+    {
+      "app": "Survey",
+      "surface": "Pen",
+      "expected": "Mark lands on page 1",
+      "seen": {
+        "before": 5,
+        "after": 6,
+        "landed": true,
+        "byPage": {
+          "1": 6
+        }
+      }
+    },
+    {
+      "app": "Survey",
+      "surface": "Highlighter",
+      "expected": "Mark lands on page 1",
+      "seen": {
+        "before": 6,
+        "after": 7,
+        "landed": true,
+        "byPage": {
+          "1": 7
+        }
+      }
+    },
+    {
+      "app": "Survey",
+      "surface": "Callout",
+      "expected": "Mark lands on page 1",
+      "seen": {
+        "before": 7,
+        "after": 7,
+        "landed": false,
+        "byPage": {
+          "1": 7
+        }
+      }
+    },
+    {
+      "app": "Survey",
+      "surface": "Polygon",
+      "expected": "Closed polygon",
+      "seen": {
+        "before": 7,
+        "after": 8,
+        "landed": true
+      }
+    },
+    {
+      "app": "Survey",
+      "surface": "Text box",
+      "expected": "Typed text on page 1",
+      "seen": {
+        "before": 8,
+        "after": 8,
+        "landed": false
+      }
+    },
+    {
+      "app": "Survey",
+      "surface": "Stamp",
+      "expected": "Stamp drops or flag off with a reason",
+      "seen": {
+        "stampVisible": true,
+        "hasApproved": true,
+        "before": 8,
+        "after": 9,
+        "landed": true
+      }
+    },
+    {
+      "app": "Survey",
+      "surface": "All tools",
+      "expected": "Several marks on page 1",
+      "seen": {
+        "unique": 9,
+        "ids": [
+          "15c44d1e-7992-404e-9a5f-11995724f83f",
+          "74f90196-86e3-4315-8ded-f7b12c458052",
+          "e855db7a-4557-43b5-af91-93152fa411d5",
+          "d3600472-c046-421f-9c3d-ba23d5052ec7",
+          "b3102aa3-1910-454a-ad00-120a7040335d",
+          "397f0a08-39db-495c-9944-2658e1550240",
+          "77b2cbb3-e5f2-4f35-b470-9505ef7fdc77",
+          "06994951-2ac8-48e5-a6b1-dff50080835a",
+          "4365e37b-0213-4636-8fba-24ef9b56659a"
+        ],
+        "byPage": {
+          "1": 9
+        },
+        "types": [
+          "g",
+          "cloud",
+          "g",
+          "line",
+          "g",
+          "line",
+          "g",
+          "rect",
+          "g",
+          "ellipse",
+          "g",
+          "g",
+          "g",
+          "polygon",
+          "g"
+        ],
+        "ycount": 0,
+        "readonly": "",
+        "viewOnly": false
+      }
+    },
+    {
+      "app": "Survey",
+      "surface": "Page 2 stickiness",
+      "expected": "Page 1 marks stay off page 2 canvas",
+      "seen": {
+        "p2": "Home P147-MARK.pdf PO PO 2 pt Solid Aa Survey Documents All files 1 Shared by me 1 Shared with me 0 Labels No labels yet Projects Templates Library Archive PO P147 Owner Synced · Pro Documents 1 file …",
+        "byPage": {
+          "1": 9
+        },
+        "unique": 9
+      }
+    },
+    {
+      "app": "Survey",
+      "surface": "Back page 1",
+      "expected": "Marks still on page 1",
+      "seen": {
+        "unique": 9,
+        "ids": [
+          "15c44d1e-7992-404e-9a5f-11995724f83f",
+          "74f90196-86e3-4315-8ded-f7b12c458052",
+          "e855db7a-4557-43b5-af91-93152fa411d5",
+          "d3600472-c046-421f-9c3d-ba23d5052ec7",
+          "b3102aa3-1910-454a-ad00-120a7040335d",
+          "397f0a08-39db-495c-9944-2658e1550240",
+          "77b2cbb3-e5f2-4f35-b470-9505ef7fdc77",
+          "06994951-2ac8-48e5-a6b1-dff50080835a",
+          "4365e37b-0213-4636-8fba-24ef9b56659a"
+        ],
+        "byPage": {
+          "1": 9
+        },
+        "types": [
+          "g",
+          "cloud",
+          "g",
+          "line",
+          "g",
+          "line",
+          "g",
+          "rect",
+          "g",
+          "ellipse",
+          "g",
+          "g",
+          "g",
+          "polygon",
+          "g"
+        ],
+        "ycount": 0,
+        "readonly": "",
+        "viewOnly": false
+      }
+    },
+    {
+      "app": "Survey",
+      "surface": "Select/move/resize/restyle",
+      "expected": "Handles and format row",
+      "seen": {
+        "picked": 0,
+        "width": false
+      }
+    },
+    {
+      "app": "Survey",
+      "surface": "Bring to front",
+      "expected": "Shortcut accepted",
+      "seen": {
+        "picked": 0
+      }
+    },
+    {
+      "app": "Survey",
+      "surface": "Copy/paste",
+      "expected": "Count increases",
+      "seen": {
+        "before": 9,
+        "after": 9
+      }
+    },
+    {
+      "app": "Survey",
+      "surface": "Delete/undo/redo",
+      "expected": "Delete drops, undo restores, redo drops",
+      "seen": {
+        "beforeDel": 9,
+        "afterDel": 9,
+        "afterUndo": 8,
+        "afterRedo": 9
+      }
+    },
+    {
+      "app": "Survey",
+      "surface": "Reload",
+      "expected": "Marks survive",
+      "seen": {
+        "unique": 9,
+        "ids": [
+          "15c44d1e-7992-404e-9a5f-11995724f83f",
+          "74f90196-86e3-4315-8ded-f7b12c458052",
+          "e855db7a-4557-43b5-af91-93152fa411d5",
+          "d3600472-c046-421f-9c3d-ba23d5052ec7",
+          "b3102aa3-1910-454a-ad00-120a7040335d",
+          "397f0a08-39db-495c-9944-2658e1550240",
+          "77b2cbb3-e5f2-4f35-b470-9505ef7fdc77",
+          "06994951-2ac8-48e5-a6b1-dff50080835a",
+          "4365e37b-0213-4636-8fba-24ef9b56659a"
+        ],
+        "byPage": {
+          "1": 9
+        },
+        "types": [
+          "g",
+          "cloud",
+          "g",
+          "line",
+          "g",
+          "line",
+          "g",
+          "rect",
+          "g",
+          "ellipse",
+          "g",
+          "g",
+          "g",
+          "polygon",
+          "g"
+        ],
+        "ycount": 0,
+        "readonly": "",
+        "viewOnly": false
+      }
+    },
+    {
+      "app": "Survey",
+      "surface": "Export",
+      "expected": "Annotated PDF downloads",
+      "seen": {
+        "exportVis": false,
+        "bytes": 0
+      }
+    },
+    {
+      "app": "Survey",
+      "surface": "Eddie editor",
+      "expected": "Can draw",
+      "seen": {
+        "before": {
+          "unique": 9,
+          "ids": [
+            "15c44d1e-7992-404e-9a5f-11995724f83f",
+            "74f90196-86e3-4315-8ded-f7b12c458052",
+            "e855db7a-4557-43b5-af91-93152fa411d5",
+            "d3600472-c046-421f-9c3d-ba23d5052ec7",
+            "b3102aa3-1910-454a-ad00-120a7040335d",
+            "397f0a08-39db-495c-9944-2658e1550240",
+            "77b2cbb3-e5f2-4f35-b470-9505ef7fdc77",
+            "06994951-2ac8-48e5-a6b1-dff50080835a",
+            "4365e37b-0213-4636-8fba-24ef9b56659a"
+          ],
+          "byPage": {
+            "1": 9
+          },
+          "types": [
+            "g",
+            "cloud",
+            "g",
+            "line",
+            "g",
+            "line",
+            "g",
+            "rect",
+            "g",
+            "ellipse",
+            "g",
+            "g",
+            "g",
+            "polygon",
+            "g"
+          ],
+          "ycount": 0,
+          "readonly": "",
+          "viewOnly": false
+        },
+        "after": {
+          "unique": 10,
+          "ids": [
+            "15c44d1e-7992-404e-9a5f-11995724f83f",
+            "74f90196-86e3-4315-8ded-f7b12c458052",
+            "e855db7a-4557-43b5-af91-93152fa411d5",
+            "d3600472-c046-421f-9c3d-ba23d5052ec7",
+            "b3102aa3-1910-454a-ad00-120a7040335d",
+            "397f0a08-39db-495c-9944-2658e1550240",
+            "77b2cbb3-e5f2-4f35-b470-9505ef7fdc77",
+            "06994951-2ac8-48e5-a6b1-dff50080835a",
+            "4365e37b-0213-4636-8fba-24ef9b56659a",
+            "637b9ac1-0931-4c64-9ceb-1acd58c8ce79"
+          ],
+          "byPage": {
+            "1": 10
+          },
+          "types": [
+            "g",
+            "cloud",
+            "g",
+            "line",
+            "g",
+            "line",
+            "g",
+            "rect",
+            "g",
+            "ellipse",
+            "g",
+            "g",
+            "g",
+            "polygon",
+            "g",
+            "g",
+            "rect"
+          ],
+          "ycount": 0,
+          "readonly": "",
+          "viewOnly": false
+        },
+        "drew": true,
+        "readonly": "",
+        "viewOnly": false,
+        "copy": "Home P147-MARK.pdf PE PE PO Survey Documents All files 1 Shared by me 0 Shared with me 1 Labels No labels yet Projects Templates Library Archive PE P147 Eddie Editor Synced · Pro Documents 1 file Ctrl…"
+      }
+    },
+    {
+      "app": "Survey",
+      "surface": "Cloud select/move/paste",
+      "expected": "Handles, paste increases count",
+      "seen": {
+        "handles": 0,
+        "beforeCopy": 11,
+        "afterPaste": 11
+      }
+    },
+    {
+      "app": "Survey",
+      "surface": "Cloud delete/undo",
+      "expected": "Delete drops, undo restores",
+      "seen": {
+        "beforeDel": 11,
+        "afterDel": 11,
+        "afterUndo": 10
+      }
+    },
+    {
+      "app": "Survey",
+      "surface": "Callout retry",
+      "expected": "Callout persists after confirm",
+      "seen": {
+        "unique": 10,
+        "callouts": 0,
+        "handles": 0,
+        "hasP147text": false,
+        "hasCalloutUi": false
+      }
+    },
+    {
+      "app": "Survey",
+      "surface": "Text retry",
+      "expected": "P147 TEXT on page",
+      "seen": {
+        "unique": 10,
+        "callouts": 0,
+        "handles": 0,
+        "hasP147text": false,
+        "hasCalloutUi": false
+      }
+    },
+    {
+      "app": "Survey",
+      "surface": "Export retry",
+      "expected": "Annotated PDF file",
+      "seen": {
+        "bytes": 0,
+        "exists": false
+      }
+    }
+  ],
+  "notes": [
+    "[2026-12-14T07:20:05.779Z] DO\n    status    | users | p13_eddie \n--------------+-------+-----------\n p147-seed-ok |     3 | editor\n(1 row)",
+    "[2026-12-14T07:20:07.429Z] ROW Plot Home {\"plotHome\":\"Plot Shop drawings for a job. One .plt in the job folder. New Project Open… RECENT P12Pass12Job · P12Pass12Plot.plt\",\"openedP12\":false}",
+    "[2026-12-14T07:20:10.403Z] sign owner {\"ok\":true}",
+    "[2026-12-14T07:20:16.499Z] ROW Survey Open 3-page {\"openCopy\":\"Home P147-MARK.pdf PO PO Survey Documents All files 1 Shared by me 1 Shared with me 0 Labels No labels yet Projects Templates Library Archive PO P147 Owner Synced · Pro Documents 1 file Ctrl K Export list New / Import Needs review In progre…\",\"hasPage1\":false}",
+    "[2026-12-14T07:20:20.369Z] ROW Survey Cloud ink {\"before\":0,\"after\":1,\"ink\":true,\"types\":[\"g\",\"cloud\"],\"byPage\":{\"1\":1}}",
+    "[2026-12-14T07:20:23.686Z] ROW Survey Arrow {\"before\":1,\"after\":2,\"landed\":true,\"byPage\":{\"1\":2}}",
+    "[2026-12-14T07:20:27.132Z] ROW Survey Line {\"before\":2,\"after\":3,\"landed\":true,\"byPage\":{\"1\":3}}",
+    "[2026-12-14T07:20:29.742Z] ROW Survey Rectangle {\"before\":3,\"after\":4,\"landed\":true,\"byPage\":{\"1\":4}}",
+    "[2026-12-14T07:20:32.500Z] ROW Survey Ellipse {\"before\":4,\"after\":5,\"landed\":true,\"byPage\":{\"1\":5}}",
+    "[2026-12-14T07:20:35.233Z] ROW Survey Pen {\"before\":5,\"after\":6,\"landed\":true,\"byPage\":{\"1\":6}}",
+    "[2026-12-14T07:20:37.833Z] ROW Survey Highlighter {\"before\":6,\"after\":7,\"landed\":true,\"byPage\":{\"1\":7}}",
+    "[2026-12-14T07:20:40.857Z] ROW Survey Callout {\"before\":7,\"after\":7,\"landed\":false,\"byPage\":{\"1\":7}}",
+    "[2026-12-14T07:20:44.555Z] ROW Survey Polygon {\"before\":7,\"after\":8,\"landed\":true}",
+    "[2026-12-14T07:20:48.578Z] ROW Survey Text box {\"before\":8,\"after\":8,\"landed\":false}",
+    "[2026-12-14T07:20:51.859Z] ROW Survey Stamp {\"stampVisible\":true,\"hasApproved\":true,\"before\":8,\"after\":9,\"landed\":true}",
+    "[2026-12-14T07:20:52.631Z] ROW Survey All tools {\"unique\":9,\"ids\":[\"15c44d1e-7992-404e-9a5f-11995724f83f\",\"74f90196-86e3-4315-8ded-f7b12c458052\",\"e855db7a-4557-43b5-af91-93152fa411d5\",\"d3600472-c046-421f-9c3d-ba23d5052ec7\",\"b3102aa3-1910-454a-ad00-120a7040335d\",\"397f0a08-39db-495c-9944-2658e1550240\",\"77b2cbb3-e5f2-4f35-b470-9505ef7fdc77\",\"06994951-2ac8-48e5-a6b1-dff50080835a\",\"4365e37b-0213-4636-8fba-24ef9b56659a\"],\"byPage\":…",
+    "[2026-12-14T07:20:54.358Z] ROW Survey Page 2 stickiness {\"p2\":\"Home P147-MARK.pdf PO PO 2 pt Solid Aa Survey Documents All files 1 Shared by me 1 Shared with me 0 Labels No labels yet Projects Templates Library Archive PO P147 Owner Synced · Pro Documents 1 file …\",\"byPage\":{\"1\":9},\"unique\":9}",
+    "[2026-12-14T07:20:56.032Z] ROW Survey Back page 1 {\"unique\":9,\"ids\":[\"15c44d1e-7992-404e-9a5f-11995724f83f\",\"74f90196-86e3-4315-8ded-f7b12c458052\",\"e855db7a-4557-43b5-af91-93152fa411d5\",\"d3600472-c046-421f-9c3d-ba23d5052ec7\",\"b3102aa3-1910-454a-ad00-120a7040335d\",\"397f0a08-39db-495c-9944-2658e1550240\",\"77b2cbb3-e5f2-4f35-b470-9505ef7fdc77\",\"06994951-2ac8-48e5-a6b1-dff50080835a\",\"4365e37b-0213-4636-8fba-24ef9b56659a\"],\"byPage\":…",
+    "[2026-12-14T07:20:59.222Z] ROW Survey Select/move/resize/restyle {\"picked\":0,\"width\":false}",
+    "[2026-12-14T07:20:59.899Z] ROW Survey Bring to front {\"picked\":0}",
+    "[2026-12-14T07:21:01.428Z] ROW Survey Copy/paste {\"before\":9,\"after\":9}",
+    "[2026-12-14T07:21:03.180Z] ROW Survey Delete/undo/redo {\"beforeDel\":9,\"afterDel\":9,\"afterUndo\":8,\"afterRedo\":9}",
+    "[2026-12-14T07:21:10.192Z] ROW Survey Reload {\"unique\":9,\"ids\":[\"15c44d1e-7992-404e-9a5f-11995724f83f\",\"74f90196-86e3-4315-8ded-f7b12c458052\",\"e855db7a-4557-43b5-af91-93152fa411d5\",\"d3600472-c046-421f-9c3d-ba23d5052ec7\",\"b3102aa3-1910-454a-ad00-120a7040335d\",\"397f0a08-39db-495c-9944-2658e1550240\",\"77b2cbb3-e5f2-4f35-b470-9505ef7fdc77\",\"06994951-2ac8-48e5-a6b1-dff50080835a\",\"4365e37b-0213-4636-8fba-24ef9b56659a\"],\"byPage\":…",
+    "[2026-12-14T07:21:11.789Z] ROW Survey Export {\"exportVis\":false,\"bytes\":0}",
+    "[2026-12-14T07:21:23.246Z] ROW Survey Eddie editor {\"before\":{\"unique\":9,\"ids\":[\"15c44d1e-7992-404e-9a5f-11995724f83f\",\"74f90196-86e3-4315-8ded-f7b12c458052\",\"e855db7a-4557-43b5-af91-93152fa411d5\",\"d3600472-c046-421f-9c3d-ba23d5052ec7\",\"b3102aa3-1910-454a-ad00-120a7040335d\",\"397f0a08-39db-495c-9944-2658e1550240\",\"77b2cbb3-e5f2-4f35-b470-9505ef7fdc77\",\"06994951-2ac8-48e5-a6b1-dff50080835a\",\"4365e37b-0213-4636-8fba-24ef9b56659a\"]…",
+    "[2026-12-14T07:21:51.471Z] FAIL locator.click: Timeout 20000ms exceeded.\nCall log:\n  - waiting for getByRole('button', { name: 'Shapes', exact: true }).first()\n    - locator resolved to <button data-glyph-only=\"\" aria-label=\"Shapes\" aria-pressed=\"false\" aria-disabled=\"true\" data-tool-group=\"true\" data-tool-switch=\"true\" class=\"btn chrome-control btn-default\">…</button>\n  - attempting click action\n    2 × waiting for element to be visible, enabled and stable\n      - element is not enabled\n    - retrying click action\n    - waiting 20ms\n    2 × waiting for element to be visible, enabled and stable\n      - element is not enabled\n    - retrying click action\n      - waiting 100ms\n    39 × waiting for element to be visible, enabled and stable\n       - element is not enabled\n     - retrying click action\n       - waiting 500ms\n\n    at pick (/tmp/p147.mjs:232:39)\n    at async file:///tmp/p147.mjs:520:3",
+    "[2026-12-14T07:22:40.257Z] DO\n    status    | users | p13_eddie \n--------------+-------+-----------\n p147-seed-ok |     3 | editor\n(1 row)",
+    "[2026-12-14T07:22:54.200Z] ROW Survey Cloud select/move/paste {\"handles\":0,\"beforeCopy\":11,\"afterPaste\":11}",
+    "[2026-12-14T07:22:55.684Z] ROW Survey Cloud delete/undo {\"beforeDel\":11,\"afterDel\":11,\"afterUndo\":10}",
+    "[2026-12-14T07:22:59.802Z] ROW Survey Callout retry {\"unique\":10,\"callouts\":0,\"handles\":0,\"hasP147text\":false,\"hasCalloutUi\":false}",
+    "[2026-12-14T07:23:03.162Z] ROW Survey Text retry {\"unique\":10,\"callouts\":0,\"handles\":0,\"hasP147text\":false,\"hasCalloutUi\":false}",
+    "[2026-12-14T07:23:05.437Z] ROW Survey Export retry {\"bytes\":0,\"exists\":false}"
+  ],
+  "shas": {
+    "survey": "ea0896ff0",
+    "plot": "2671aee1f",
+    "walkthu": "e3d5943d0"
+  },
+  "tools": {
+    "Arrow": {
+      "before": 1,
+      "after": 2,
+      "landed": true,
+      "byPage": {
+        "1": 2
+      }
+    },
+    "Line": {
+      "before": 2,
+      "after": 3,
+      "landed": true,
+      "byPage": {
+        "1": 3
+      }
+    },
+    "Rectangle": {
+      "before": 3,
+      "after": 4,
+      "landed": true,
+      "byPage": {
+        "1": 4
+      }
+    },
+    "Ellipse": {
+      "before": 4,
+      "after": 5,
+      "landed": true,
+      "byPage": {
+        "1": 5
+      }
+    },
+    "Pen": {
+      "before": 5,
+      "after": 6,
+      "landed": true,
+      "byPage": {
+        "1": 6
+      }
+    },
+    "Highlighter": {
+      "before": 6,
+      "after": 7,
+      "landed": true,
+      "byPage": {
+        "1": 7
+      }
+    },
+    "Callout": {
+      "before": 7,
+      "after": 7,
+      "landed": false,
+      "byPage": {
+        "1": 7
+      }
+    },
+    "Polygon": {
+      "before": 7,
+      "after": 8,
+      "landed": true
+    },
+    "Text": {
+      "before": 8,
+      "after": 8,
+      "landed": false
+    },
+    "Stamp": {
+      "stampVisible": true,
+      "hasApproved": true,
+      "before": 8,
+      "after": 9,
+      "landed": true
+    }
+  },
+  "cloud": {
+    "before": {
+      "unique": 0,
+      "ids": [],
+      "byPage": {},
+      "types": [],
+      "ycount": 0,
+      "readonly": "",
+      "viewOnly": false
+    },
+    "after": {
+      "unique": 1,
+      "ids": [
+        "15c44d1e-7992-404e-9a5f-11995724f83f"
+      ],
+      "byPage": {
+        "1": 1
+      },
+      "types": [
+        "g",
+        "cloud"
+      ],
+      "ycount": 0,
+      "readonly": "",
+      "viewOnly": false
+    },
+    "ink": true
+  },
+  "eddie": {
+    "before": {
+      "unique": 9,
+      "ids": [
+        "15c44d1e-7992-404e-9a5f-11995724f83f",
+        "74f90196-86e3-4315-8ded-f7b12c458052",
+        "e855db7a-4557-43b5-af91-93152fa411d5",
+        "d3600472-c046-421f-9c3d-ba23d5052ec7",
+        "b3102aa3-1910-454a-ad00-120a7040335d",
+        "397f0a08-39db-495c-9944-2658e1550240",
+        "77b2cbb3-e5f2-4f35-b470-9505ef7fdc77",
+        "06994951-2ac8-48e5-a6b1-dff50080835a",
+        "4365e37b-0213-4636-8fba-24ef9b56659a"
+      ],
+      "byPage": {
+        "1": 9
+      },
+      "types": [
+        "g",
+        "cloud",
+        "g",
+        "line",
+        "g",
+        "line",
+        "g",
+        "rect",
+        "g",
+        "ellipse",
+        "g",
+        "g",
+        "g",
+        "polygon",
+        "g"
+      ],
+      "ycount": 0,
+      "readonly": "",
+      "viewOnly": false
+    },
+    "after": {
+      "unique": 10,
+      "ids": [
+        "15c44d1e-7992-404e-9a5f-11995724f83f",
+        "74f90196-86e3-4315-8ded-f7b12c458052",
+        "e855db7a-4557-43b5-af91-93152fa411d5",
+        "d3600472-c046-421f-9c3d-ba23d5052ec7",
+        "b3102aa3-1910-454a-ad00-120a7040335d",
+        "397f0a08-39db-495c-9944-2658e1550240",
+        "77b2cbb3-e5f2-4f35-b470-9505ef7fdc77",
+        "06994951-2ac8-48e5-a6b1-dff50080835a",
+        "4365e37b-0213-4636-8fba-24ef9b56659a",
+        "637b9ac1-0931-4c64-9ceb-1acd58c8ce79"
+      ],
+      "byPage": {
+        "1": 10
+      },
+      "types": [
+        "g",
+        "cloud",
+        "g",
+        "line",
+        "g",
+        "line",
+        "g",
+        "rect",
+        "g",
+        "ellipse",
+        "g",
+        "g",
+        "g",
+        "polygon",
+        "g",
+        "g",
+        "rect"
+      ],
+      "ycount": 0,
+      "readonly": "",
+      "viewOnly": false
+    },
+    "drew": true,
+    "readonly": "",
+    "viewOnly": false,
+    "copy": "Home P147-MARK.pdf PE PE PO Survey Documents All files 1 Shared by me 0 Shared with me 1 Labels No labels yet Projects Templates Library Archive PE P147 Eddie Editor Synced · Pro Documents 1 file Ctrl…"
+  },
+  "vera": {},
+  "export": {
+    "exportVis": false,
+    "bytes": 0
+  },
+  "reload": {
+    "unique": 9,
+    "ids": [
+      "15c44d1e-7992-404e-9a5f-11995724f83f",
+      "74f90196-86e3-4315-8ded-f7b12c458052",
+      "e855db7a-4557-43b5-af91-93152fa411d5",
+      "d3600472-c046-421f-9c3d-ba23d5052ec7",
+      "b3102aa3-1910-454a-ad00-120a7040335d",
+      "397f0a08-39db-495c-9944-2658e1550240",
+      "77b2cbb3-e5f2-4f35-b470-9505ef7fdc77",
+      "06994951-2ac8-48e5-a6b1-dff50080835a",
+      "4365e37b-0213-4636-8fba-24ef9b56659a"
+    ],
+    "byPage": {
+      "1": 9
+    },
+    "types": [
+      "g",
+      "cloud",
+      "g",
+      "line",
+      "g",
+      "line",
+      "g",
+      "rect",
+      "g",
+      "ellipse",
+      "g",
+      "g",
+      "g",
+      "polygon",
+      "g"
+    ],
+    "ycount": 0,
+    "readonly": "",
+    "viewOnly": false
+  },
+  "http": [
+    {
+      "status": 503,
+      "url": "http://127.0.0.1:54421/functions/v1/sheet-sync"
+    }
+  ],
+  "fail": "locator.click: Timeout 20000ms exceeded. Call log: - waiting for getByRole('button', { name: 'Shapes', exact: true }).first() - locator resolved to <button data-glyph-only=\"\" aria-label=\"Shapes\" aria-pressed=\"false\" aria-disabled=\"true\" data-tool-group=\"true\" data-tool-switch=\"true\" class=\"btn chrome-control btn-default\">…</button> - attempting click action 2 × waiting for element to be visible, enabled and stable - element is not enabled - retrying click action - waiting 20ms 2 × waiting for element to be visible, enabled and stable - element is not enabled - retrying click action - waiting 100ms 39 × waiting for element to be visible, enabled and stable - element is not enabled - retrying click action - waiting 500ms at pick (/tmp/p147.mjs:232:39) at async file:///tmp/p147.mjs:520:3",
+  "mailpit": {
+    "total": 0,
+    "unread": 0
+  },
+  "exportB": {
+    "bytes": 0,
+    "exists": false
+  }
+}
