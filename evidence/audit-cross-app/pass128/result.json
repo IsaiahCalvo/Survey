@@ -1,0 +1,604 @@
+{
+  "jwt": {
+    "before": "3600",
+    "after": "3600",
+    "afterFollow": "3600"
+  },
+  "attest": {
+    "eddie": "editor",
+    "sample": "E2E Sample Project",
+    "p19": "0",
+    "leftover": "0",
+    "plotJobs": [
+      "P12Pass12Job"
+    ],
+    "jwt": "3600"
+  },
+  "table": [
+    {
+      "app": "Survey",
+      "surface": "Documents Size",
+      "name": "P128-1B.pdf",
+      "bytes": 1,
+      "expected": "1 B",
+      "seen": "1B",
+      "match": false
+    },
+    {
+      "app": "Survey",
+      "surface": "Documents Size",
+      "name": "P128-812B.pdf",
+      "bytes": 812,
+      "expected": "812 B",
+      "seen": "812B",
+      "match": false
+    },
+    {
+      "app": "Survey",
+      "surface": "Documents Size",
+      "name": "P128-1536B.pdf",
+      "bytes": 1536,
+      "expected": "1.5 KB",
+      "seen": "1536B",
+      "match": false
+    },
+    {
+      "app": "Survey",
+      "surface": "Documents Size",
+      "name": "P128-1e6.pdf",
+      "bytes": 1000000,
+      "expected": "1.00 MB",
+      "seen": "1.00 MB",
+      "match": true
+    },
+    {
+      "app": "Survey",
+      "surface": "Documents Size",
+      "name": "P128-1MiB.pdf",
+      "bytes": 1048576,
+      "expected": "1.05 MB",
+      "seen": "1.05 MB",
+      "match": true
+    },
+    {
+      "app": "Survey",
+      "surface": "Documents Size",
+      "name": "P128-1p5G.pdf",
+      "bytes": 1500000000,
+      "expected": "1.50 GB",
+      "seen": "1.50 GB",
+      "match": true
+    },
+    {
+      "app": "Survey",
+      "surface": "Archive size",
+      "name": "P128-1536B-arch.pdf",
+      "bytes": 1536,
+      "expectedArchive": "1.5 KB",
+      "expectedLedger": "1.5 KB",
+      "seen": "1536B",
+      "disagree": false
+    },
+    {
+      "app": "Survey",
+      "surface": "Archive size",
+      "name": "P128-1p5G-arch.pdf",
+      "bytes": 1500000000,
+      "expectedArchive": "1430.51 MB",
+      "expectedLedger": "1.50 GB",
+      "seen": "P128-1p5G-arch.pdf",
+      "disagree": true
+    },
+    {
+      "app": "Survey",
+      "surface": "Zoom %",
+      "seen": {
+        "labels": [],
+        "readout": null,
+        "bodyHit": []
+      }
+    },
+    {
+      "app": "Survey",
+      "surface": "Page sizes tool",
+      "note": "launcher not visible on this view"
+    },
+    {
+      "app": "Survey",
+      "surface": "Settings usage",
+      "seen": {
+        "sizes": [
+          "1B",
+          "1 B",
+          "1.00 MB",
+          "1.05 MB",
+          "1.50 GB",
+          "812B",
+          "812 B",
+          "1536B",
+          "1.5 KB",
+          "23.2 KB"
+        ],
+        "percents": [],
+        "inches": [],
+        "ftin": [],
+        "noisy": []
+      }
+    },
+    {
+      "app": "Walkthu",
+      "surface": "Home",
+      "seen": {
+        "sizes": [],
+        "percents": [],
+        "inches": [],
+        "ftin": [],
+        "noisy": []
+      }
+    },
+    {
+      "app": "Walkthu",
+      "surface": "Project Size",
+      "name": "P128-1B.pdf",
+      "expected": "1 B",
+      "seen": "1B",
+      "match": false
+    },
+    {
+      "app": "Walkthu",
+      "surface": "Project Size",
+      "name": "P128-812B.pdf",
+      "expected": "812 B",
+      "seen": "812B",
+      "match": false
+    },
+    {
+      "app": "Walkthu",
+      "surface": "Project Size",
+      "name": "P128-1536B.pdf",
+      "expected": "1.5 KB",
+      "seen": "1536B",
+      "match": false
+    },
+    {
+      "app": "Walkthu",
+      "surface": "Project Size",
+      "name": "P128-1e6.pdf",
+      "expected": "1.00 MB",
+      "seen": "P128-1e6.pdf",
+      "match": false
+    },
+    {
+      "app": "Walkthu",
+      "surface": "Project Size",
+      "name": "P128-1MiB.pdf",
+      "expected": "1.05 MB",
+      "seen": "P128-1MiB.pdf",
+      "match": false
+    },
+    {
+      "app": "Walkthu",
+      "surface": "Project Size",
+      "name": "P128-1p5G.pdf",
+      "expected": "1.50 GB",
+      "seen": "P128-1p5G.pdf",
+      "match": false
+    },
+    {
+      "app": "Walkthu",
+      "surface": "Viewer numbers",
+      "seen": {
+        "sizes": [],
+        "percents": [],
+        "inches": [],
+        "ftin": [],
+        "noisy": []
+      }
+    },
+    {
+      "app": "Plot",
+      "surface": "Zoom %",
+      "seen": {
+        "value": "25%",
+        "deskZoom": "0.24768518518518517"
+      }
+    },
+    {
+      "app": "Plot",
+      "surface": "Line inches",
+      "seen": {
+        "sizes": [],
+        "percents": [
+          "31%"
+        ],
+        "inches": [],
+        "ftin": [],
+        "noisy": []
+      }
+    }
+  ],
+  "notes": [
+    "[2026-12-14T03:26:03.419Z] DO\n    status    \n--------------\n p128-seed-ok\n(1 row)",
+    "[2026-12-14T03:26:47.942Z] ROW Survey Documents Size \"1B\"",
+    "[2026-12-14T03:26:48.767Z] ROW Survey Documents Size \"812B\"",
+    "[2026-12-14T03:26:49.133Z] ROW Survey Documents Size \"1536B\"",
+    "[2026-12-14T03:26:49.492Z] ROW Survey Documents Size \"1.00 MB\"",
+    "[2026-12-14T03:26:49.823Z] ROW Survey Documents Size \"1.05 MB\"",
+    "[2026-12-14T03:26:50.156Z] ROW Survey Documents Size \"1.50 GB\"",
+    "[2026-12-14T03:26:51.405Z] ROW Survey Archive size \"1536B\"",
+    "[2026-12-14T03:26:51.755Z] ROW Survey Archive size \"P128-1p5G-arch.pdf\"",
+    "[2026-12-14T03:27:43.167Z] ROW Survey Zoom % {\"labels\":[],\"readout\":null,\"bodyHit\":[]}",
+    "[2026-12-14T03:27:43.887Z] ROW Survey Page sizes tool \"launcher not visible on this view\"",
+    "[2026-12-14T03:28:06.546Z] ROW Survey Settings usage {\"sizes\":[\"1B\",\"1 B\",\"1.00 MB\",\"1.05 MB\",\"1.50 GB\",\"812B\",\"812 B\",\"1536B\",\"1.5 KB\",\"23.2 KB\"],\"percents\":[],\"inches\":[],\"ftin\":[],\"noisy\":[]}",
+    "[2026-12-14T03:28:11.299Z] ROW Walkthu Home {\"sizes\":[],\"percents\":[],\"inches\":[],\"ftin\":[],\"noisy\":[]}",
+    "[2026-12-14T03:28:14.085Z] ROW Walkthu Project Size \"1B\"",
+    "[2026-12-14T03:28:14.505Z] ROW Walkthu Project Size \"812B\"",
+    "[2026-12-14T03:28:14.990Z] ROW Walkthu Project Size \"1536B\"",
+    "[2026-12-14T03:28:15.380Z] ROW Walkthu Project Size \"P128-1e6.pdf\"",
+    "[2026-12-14T03:28:15.703Z] ROW Walkthu Project Size \"P128-1MiB.pdf\"",
+    "[2026-12-14T03:28:16.128Z] ROW Walkthu Project Size \"P128-1p5G.pdf\"",
+    "[2026-12-14T03:28:18.421Z] ROW Walkthu Viewer numbers {\"sizes\":[],\"percents\":[],\"inches\":[],\"ftin\":[],\"noisy\":[]}",
+    "[2026-12-14T03:28:21.008Z] ROW Plot Zoom % {\"value\":\"25%\",\"deskZoom\":\"0.24768518518518517\"}",
+    "[2026-12-14T03:28:22.912Z] ROW Plot Line inches {\"sizes\":[],\"percents\":[\"31%\"],\"inches\":[],\"ftin\":[],\"noisy\":[]}",
+    "[2026-12-14T03:29:17.911Z] DO\n    status    \n--------------\n p128-seed-ok\n(1 row)",
+    "[2026-12-14T03:29:23.518Z] FAIL locator.click: Error: strict mode violation: getByText('P128-1p5G-arch.pdf', { exact: true }) resolved to 2 elements:\n    1) <span>P128-1p5G-arch.pdf</span> aka getByRole('button', { name: 'P128-1p5G-arch.pdf Document' })\n    2) <div class=\"mobile-card-title\">P128-1p5G-arch.pdf</div> aka getByText('P128-1p5G-arch.pdf').nth(1)\n\nCall log:\n  - waiting for getByText('P128-1p5G-arch.pdf', { exact: true })\n\n    at /tmp/p128b.mjs:116:63",
+    "[2026-12-14T03:29:30.227Z] DO\n    status    \n--------------\n p128-seed-ok\n(1 row)",
+    "[2026-12-14T03:29:36.926Z] FAIL locator.click: Error: strict mode violation: getByText('P128-1MiB.pdf', { exact: true }) resolved to 2 elements:\n    1) <span>P128-1MiB.pdf</span> aka getByRole('button', { name: 'P128-1MiB.pdf P-128 Plumbing' })\n    2) <span class=\"mobile-doc-file-name-head\">P128-1MiB.pdf</span> aka getByText('P128-1MiB.pdf').nth(1)\n\nCall log:\n  - waiting for getByText('P128-1MiB.pdf', { exact: true })\n\n    at /tmp/p128b.mjs:130:58"
+  ],
+  "shas": {
+    "survey": "ea0896ff0",
+    "plot": "2671aee1f",
+    "walkthu": "e3d5943d0"
+  },
+  "predicted": [
+    {
+      "name": "zero-bytes (DB CHECK forbids file_size=0)",
+      "bytes": 0,
+      "ledger": "0 B",
+      "archive": "—",
+      "pdfInfo": "0 B",
+      "walkFmtSize": "0 B",
+      "usage": "0 B"
+    },
+    {
+      "name": "P128-1B.pdf",
+      "bytes": 1,
+      "ledger": "1 B",
+      "archive": "1 B",
+      "pdfInfo": "1 B",
+      "walkFmtSize": "1 B",
+      "usage": "1 B"
+    },
+    {
+      "name": "P128-812B.pdf",
+      "bytes": 812,
+      "ledger": "812 B",
+      "archive": "812 B",
+      "pdfInfo": "812 B",
+      "walkFmtSize": "812 B",
+      "usage": "812 B"
+    },
+    {
+      "name": "P128-1536B.pdf",
+      "bytes": 1536,
+      "ledger": "1.5 KB",
+      "archive": "1.5 KB",
+      "pdfInfo": "2 KB",
+      "walkFmtSize": "1.5 KB",
+      "usage": "2 KB"
+    },
+    {
+      "name": "P128-1e6.pdf",
+      "bytes": 1000000,
+      "ledger": "1.00 MB",
+      "archive": "976.6 KB",
+      "pdfInfo": "977 KB",
+      "walkFmtSize": "1.00 MB",
+      "usage": "977 KB"
+    },
+    {
+      "name": "P128-1MiB.pdf",
+      "bytes": 1048576,
+      "ledger": "1.05 MB",
+      "archive": "1.00 MB",
+      "pdfInfo": "1.0 MB",
+      "walkFmtSize": "1.05 MB",
+      "usage": "1.0 MB"
+    },
+    {
+      "name": "P128-1p5G.pdf",
+      "bytes": 1500000000,
+      "ledger": "1.50 GB",
+      "archive": "1430.51 MB",
+      "pdfInfo": "1430.5 MB",
+      "walkFmtSize": "1.50 GB",
+      "usage": "1.4 GB"
+    },
+    {
+      "name": "P128-1536B-arch.pdf",
+      "bytes": 1536,
+      "archived": true,
+      "ledger": "1.5 KB",
+      "archive": "1.5 KB",
+      "pdfInfo": "2 KB",
+      "walkFmtSize": "1.5 KB",
+      "usage": "2 KB"
+    },
+    {
+      "name": "P128-1p5G-arch.pdf",
+      "bytes": 1500000000,
+      "archived": true,
+      "ledger": "1.50 GB",
+      "archive": "1430.51 MB",
+      "pdfInfo": "1430.5 MB",
+      "walkFmtSize": "1.50 GB",
+      "usage": "1.4 GB"
+    },
+    {
+      "name": "uploaded-fixture",
+      "bytes": 23183,
+      "ledger": "23.2 KB",
+      "archive": "22.6 KB",
+      "pdfInfo": "23 KB",
+      "walkFmtSize": "23.2 KB",
+      "usage": "23 KB"
+    }
+  ],
+  "screens": {
+    "surveyDocs": {
+      "sizes": [
+        "1B",
+        "1 B",
+        "1.00 MB",
+        "1.05 MB",
+        "1.50 GB",
+        "812B",
+        "812 B",
+        "1536B",
+        "1.5 KB"
+      ],
+      "percents": [],
+      "inches": [],
+      "ftin": [],
+      "noisy": []
+    },
+    "docsByName": {
+      "P128-1B.pdf": {
+        "expectedLedger": "1 B",
+        "nearby": "P128-1B.pdf P-128 Plumbing P128ZIG307e job — Just now 4:00 AM Dec 14, 2026 1 B Add label",
+        "onScreen": "1B"
+      },
+      "P128-812B.pdf": {
+        "expectedLedger": "812 B",
+        "nearby": "P128-812B.pdf P-128 Plumbing P128ZIG307e job — Just now 4:00 AM Dec 14, 2026 812 B Add label",
+        "onScreen": "812B"
+      },
+      "P128-1536B.pdf": {
+        "expectedLedger": "1.5 KB",
+        "nearby": "P128-1536B.pdf P-128 Plumbing P128ZIG307e job — Just now 4:00 AM Dec 14, 2026 1.5 KB Add label",
+        "onScreen": "1536B"
+      },
+      "P128-1e6.pdf": {
+        "expectedLedger": "1.00 MB",
+        "nearby": "P128-1e6.pdf P-128 Plumbing P128ZIG307e job — Just now 4:00 AM Dec 14, 2026 1.00 MB Add label",
+        "onScreen": "1.00 MB"
+      },
+      "P128-1MiB.pdf": {
+        "expectedLedger": "1.05 MB",
+        "nearby": "P128-1MiB.pdf P-128 Plumbing P128ZIG307e job — Just now 4:00 AM Dec 14, 2026 1.05 MB Add label",
+        "onScreen": "1.05 MB"
+      },
+      "P128-1p5G.pdf": {
+        "expectedLedger": "1.50 GB",
+        "nearby": "P128-1p5G.pdf P-128 Plumbing P128ZIG307e job — Just now 4:00 AM Dec 14, 2026 1.50 GB Add label",
+        "onScreen": "1.50 GB"
+      }
+    },
+    "surveyArchive": {
+      "sizes": [
+        "1536B"
+      ],
+      "percents": [],
+      "inches": [],
+      "ftin": [],
+      "noisy": []
+    },
+    "uploadedRow": "clickable-link-test.pdf Just now Just now 3:27 AM Dec 14, 2026 23.2 KB Add label",
+    "settings": {
+      "sizes": [
+        "1B",
+        "1 B",
+        "1.00 MB",
+        "1.05 MB",
+        "1.50 GB",
+        "812B",
+        "812 B",
+        "1536B",
+        "1.5 KB",
+        "23.2 KB"
+      ],
+      "percents": [],
+      "inches": [],
+      "ftin": [],
+      "noisy": []
+    }
+  },
+  "zoom": {
+    "survey": {
+      "labels": [],
+      "readout": null,
+      "bodyHit": []
+    },
+    "plot": {
+      "value": "25%",
+      "deskZoom": "0.24768518518518517"
+    },
+    "plotAfterPlus": {
+      "value": "31%",
+      "percents": [
+        "31%"
+      ]
+    }
+  },
+  "plot": {
+    "desk": {
+      "sizes": [],
+      "percents": [
+        "25%"
+      ],
+      "inches": [],
+      "ftin": [],
+      "noisy": []
+    },
+    "lineHud": "Plot File P128ZIG307e B B1 Saved Issue Set the first point Done Floor plan 31% STENCIL Search Blocks CAMERAS IP C C DOORS CR CR · Doors D D · Doors DC DC · Doors MOTIONS MD MD BUTTONS PB PB ACP IP ACP ACP INTERCOMS IP IC IC SWITCHES IP Switch SW WAPS IP WAP WAP FURNITURE Chair FN Table FN Sofa FN UNPLACED (0) Drop a floor-plan PDF or image here, or use Place ▸ Underlay. Place floor plan Systems De…",
+    "lineNumbers": {
+      "sizes": [],
+      "percents": [
+        "31%"
+      ],
+      "inches": [],
+      "ftin": [],
+      "noisy": []
+    },
+    "scaleHits": [
+      "Scale",
+      "Scale None"
+    ]
+  },
+  "walk": {
+    "home": {
+      "sizes": [],
+      "percents": [],
+      "inches": [],
+      "ftin": [],
+      "noisy": []
+    },
+    "project": {
+      "sizes": [
+        "1536B",
+        "1B",
+        "812B"
+      ],
+      "percents": [],
+      "inches": [],
+      "ftin": [],
+      "noisy": []
+    },
+    "docsByName": {
+      "P128-1B.pdf": {
+        "expected": "1 B",
+        "onScreen": "1B"
+      },
+      "P128-812B.pdf": {
+        "expected": "812 B",
+        "onScreen": "812B"
+      },
+      "P128-1536B.pdf": {
+        "expected": "1.5 KB",
+        "onScreen": "1536B"
+      },
+      "P128-1e6.pdf": {
+        "expected": "1.00 MB",
+        "onScreen": "P128-1e6.pdf"
+      },
+      "P128-1MiB.pdf": {
+        "expected": "1.05 MB",
+        "onScreen": "P128-1MiB.pdf"
+      },
+      "P128-1p5G.pdf": {
+        "expected": "1.50 GB",
+        "onScreen": "P128-1p5G.pdf"
+      }
+    },
+    "viewer": {
+      "sizes": [],
+      "percents": [],
+      "inches": [],
+      "ftin": [],
+      "noisy": []
+    }
+  },
+  "measureHelpers": {
+    "grouped_0_1_plus_0_2": "0.30",
+    "grouped_1391_523": "1,391.52",
+    "ftin_12_5ft": "12′-6″",
+    "decimal_ft_12_5": "12.50 ft",
+    "decimal_in_0_1_plus_0_2": "0.3000 in",
+    "formatMeasureLength_noDisplay": "0' 2\"",
+    "formatNumber_0_1_plus_0_2": 0.3
+  },
+  "mismatches": [
+    {
+      "kind": "file-size-formatter",
+      "name": "zero-bytes (DB CHECK forbids file_size=0)",
+      "bytes": 0,
+      "documentsLedger_1000": "0 B",
+      "archive_1024": "—",
+      "pdfInfo_1024": "0 B",
+      "walkFmtSize_1000": "0 B",
+      "usage_1024": "0 B"
+    },
+    {
+      "kind": "file-size-formatter",
+      "name": "P128-1e6.pdf",
+      "bytes": 1000000,
+      "documentsLedger_1000": "1.00 MB",
+      "archive_1024": "976.6 KB",
+      "pdfInfo_1024": "977 KB",
+      "walkFmtSize_1000": "1.00 MB",
+      "usage_1024": "977 KB"
+    },
+    {
+      "kind": "file-size-formatter",
+      "name": "P128-1MiB.pdf",
+      "bytes": 1048576,
+      "documentsLedger_1000": "1.05 MB",
+      "archive_1024": "1.00 MB",
+      "pdfInfo_1024": "1.0 MB",
+      "walkFmtSize_1000": "1.05 MB",
+      "usage_1024": "1.0 MB"
+    },
+    {
+      "kind": "file-size-formatter",
+      "name": "P128-1p5G.pdf",
+      "bytes": 1500000000,
+      "documentsLedger_1000": "1.50 GB",
+      "archive_1024": "1430.51 MB",
+      "pdfInfo_1024": "1430.5 MB",
+      "walkFmtSize_1000": "1.50 GB",
+      "usage_1024": "1.4 GB"
+    },
+    {
+      "kind": "file-size-formatter",
+      "name": "P128-1p5G-arch.pdf",
+      "bytes": 1500000000,
+      "documentsLedger_1000": "1.50 GB",
+      "archive_1024": "1430.51 MB",
+      "pdfInfo_1024": "1430.5 MB",
+      "walkFmtSize_1000": "1.50 GB",
+      "usage_1024": "1.4 GB"
+    },
+    {
+      "kind": "file-size-formatter",
+      "name": "uploaded-fixture",
+      "bytes": 23183,
+      "documentsLedger_1000": "23.2 KB",
+      "archive_1024": "22.6 KB",
+      "pdfInfo_1024": "23 KB",
+      "walkFmtSize_1000": "23.2 KB",
+      "usage_1024": "23 KB"
+    }
+  ],
+  "fixtureBytes": 23183,
+  "follow": [
+    {
+      "surface": "archive-preview-1p5G",
+      "text": "Survey Documents Projects Templates Archive PO P128 Owner Synced · Pro"
+    },
+    {
+      "surface": "archive-preview-1536",
+      "text": "Survey Documents Projects Templates Archive PO P128 Owner Synced · Pro"
+    }
+  ],
+  "failedFollow": "locator.click: Error: strict mode violation: getByText('P128-1MiB.pdf', { exact: true }) resolved to 2 elements: 1) <span>P128-1MiB.pdf</span> aka getByRole('button', { name: 'P128-1MiB.pdf P-128 Plumbing' }) 2) <span class=\"mobile-doc-file-name-head\">P128-1MiB.pdf</span> aka getByText('P128-1MiB.pdf').nth(1) Call log: - waiting for getByText('P128-1MiB.pdf', { exact: true }) at /tmp/p128b.mjs:130:58"
+}

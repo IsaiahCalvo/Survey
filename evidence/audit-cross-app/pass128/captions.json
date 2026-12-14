@@ -1,0 +1,17 @@
+{
+  "s-docs-sizes": "Survey Documents Size column: 1 B, 1.00 MB, 1.05 MB, 1.50 GB, 812 B, 1.5 KB for the P128 dummy files (1000-based)",
+  "s-docs-after-upload": "Survey Documents after upload: clickable-link-test.pdf Size 23.2 KB next to 1.05 MB / 1.50 GB dummy rows",
+  "s-pdf-zoom": "Survey Documents preview for clickable-link-test.pdf: 23.2 KB · 1 page, matching the Size column",
+  "s-archive-sizes": "Survey Archive list has no Size column; two P128 archived PDFs with 31 days remaining",
+  "s-archive-preview-1p5g": "Survey Archive preview for P128-1p5G-arch.pdf: 1430.51 MB (1024-based, no GB) vs Documents 1.50 GB for the same 1500000000 bytes",
+  "s-archive-preview-1536": "Survey Archive preview for P128-1536B-arch.pdf: 1.5 KB (1536 B looks the same on 1000 and 1024)",
+  "s-testpdf-zoom": "Survey testPdf viewer zoom readout 96% (whole percent, no float noise)",
+  "s-testpdf-zoom-plus": "Survey testPdf zoom 138% after two Zoom in clicks (still a whole percent)",
+  "w-home": "Walkthu Documents list for P128ZIG307e walk; Size column is blank (no size_bytes)",
+  "w-project-sizes": "Walkthu project P128ZIG307e Survey documents list has no Size column (8 names, including archived files)",
+  "w-viewer": "Walkthu P128ZIG307e walk is empty (Add plan); no zoom % or markup totals on this screen",
+  "p-desk-zoom": "Plot desk on throwaway P128ZIG307e (not P12Pass12Job); zoom readout 25%",
+  "p-zoom-plus": "Plot zoom readout 31% after two Zoom in clicks (integer percent)",
+  "p-line-inches": "Plot line tool: stroke weight 0.015 in (3 decimals), Paper x 17.86\" y 5.61\" (2 decimals), zoom 31%",
+  "p-final": "Plot desk after the line draw; zoom still 31%"
+}
