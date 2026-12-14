@@ -1,0 +1,843 @@
+{
+  "jwt": {
+    "before": "3600",
+    "after": "3600"
+  },
+  "attest": {
+    "eddie": "editor",
+    "sample": "E2E Sample Project",
+    "p19": "0",
+    "leftover": "0",
+    "plotJobs": [
+      "P12Pass12Job"
+    ],
+    "jwt": "3600"
+  },
+  "menus": [],
+  "shortcuts": [
+    {
+      "app": "Survey",
+      "tool": "Rectangle after click",
+      "armed": "Pinned tools"
+    },
+    {
+      "app": "Survey",
+      "afterP": null,
+      "afterR": null,
+      "match": false
+    },
+    {
+      "app": "Survey",
+      "afterRectClick": [
+        "Pinned tools",
+        "Shapes",
+        "Rectangle",
+        "Snapping"
+      ]
+    },
+    {
+      "app": "Survey",
+      "afterP": [
+        "Pinned tools",
+        "Draw",
+        "Pen",
+        "Red",
+        "Snapping"
+      ],
+      "afterR": [
+        "Pinned tools",
+        "Shapes",
+        "Rectangle",
+        "Snapping"
+      ]
+    },
+    {
+      "app": "Plot",
+      "tool": "Rectangle",
+      "title": "Rectangle — R",
+      "expected": "R"
+    },
+    {
+      "app": "Plot",
+      "textTitle": "Text box — T",
+      "trimTitle": "Trim — T"
+    },
+    {
+      "app": "Plot",
+      "pressedT": "trim",
+      "pressedR": "trim"
+    },
+    {
+      "app": "Plot",
+      "issueTitle": "Issue a PDF of this set — Ctrl+P",
+      "notesTitle": "Notes frame — N"
+    }
+  ],
+  "table": [
+    {
+      "app": "Survey",
+      "surface": "Documents one file",
+      "kind": "custom",
+      "custom": true,
+      "items": [
+        "Edit details…",
+        "Rename",
+        "Copy",
+        "Paste",
+        "PDF tools…",
+        "Add label…",
+        "Send to Walkthru",
+        "Send to Plot",
+        "Share",
+        "Lock document",
+        "Make available offline",
+        "Delete"
+      ],
+      "prevented": false,
+      "onScreen": true,
+      "closedAfter": null
+    },
+    {
+      "app": "Survey",
+      "surface": "Documents Rename click",
+      "kind": "action",
+      "custom": false,
+      "items": [],
+      "closedAfter": true,
+      "dialog": true
+    },
+    {
+      "app": "Survey",
+      "surface": "Documents multi-select",
+      "kind": "custom",
+      "custom": true,
+      "items": [
+        "Edit details…",
+        "Rename",
+        "Copy",
+        "Paste",
+        "PDF tools…",
+        "Add label…",
+        "Send to Walkthru",
+        "Send to Plot",
+        "Share",
+        "Lock document",
+        "Make available offline",
+        "Delete"
+      ],
+      "prevented": false,
+      "onScreen": true
+    },
+    {
+      "app": "Survey",
+      "surface": "Documents unselected-while-selected",
+      "kind": "custom",
+      "custom": true,
+      "items": [
+        "Edit details…",
+        "Rename",
+        "Copy",
+        "Paste",
+        "PDF tools…",
+        "Add label…",
+        "Send to Walkthru",
+        "Send to Plot",
+        "Share",
+        "Lock document",
+        "Make available offline",
+        "Delete"
+      ],
+      "prevented": false
+    },
+    {
+      "app": "Survey",
+      "surface": "Documents edge",
+      "kind": "custom",
+      "custom": true,
+      "items": [
+        "Edit details…",
+        "Rename",
+        "Copy",
+        "Paste",
+        "PDF tools…",
+        "Add label…",
+        "Send to Walkthru",
+        "Send to Plot",
+        "Share",
+        "Lock document",
+        "Make available offline",
+        "Delete"
+      ],
+      "onScreen": true,
+      "box": {
+        "x": 359,
+        "y": 249,
+        "w": 187,
+        "h": 355,
+        "right": 546,
+        "bottom": 604
+      },
+      "vw": 1440,
+      "vh": 900
+    },
+    {
+      "app": "Survey",
+      "surface": "Issues one",
+      "kind": "custom",
+      "custom": true,
+      "items": [
+        "Duplicate",
+        "Archive"
+      ],
+      "prevented": false
+    },
+    {
+      "app": "Survey",
+      "surface": "Issues unselected-while-selected",
+      "kind": "custom",
+      "custom": true,
+      "items": [
+        "Duplicate",
+        "Archive"
+      ]
+    },
+    {
+      "app": "Survey",
+      "surface": "Markup",
+      "kind": "custom",
+      "custom": true,
+      "items": [
+        "Paste in place",
+        "Select all on page",
+        "Set page scale",
+        "Insert page",
+        "Copy or move page",
+        "Rotate or mirror page",
+        "Delete page"
+      ],
+      "prevented": false,
+      "onScreen": true
+    },
+    {
+      "app": "Survey",
+      "surface": "Empty PDF canvas",
+      "kind": "native",
+      "custom": false,
+      "items": [],
+      "prevented": false
+    },
+    {
+      "app": "Survey",
+      "surface": "Markup unselected-while-selected",
+      "kind": "custom",
+      "custom": true,
+      "items": [
+        "Edit details…",
+        "Rename",
+        "Copy",
+        "Paste",
+        "PDF tools…",
+        "Add label…",
+        "Send to Walkthru",
+        "Send to Plot",
+        "Share",
+        "Lock document",
+        "Make available offline",
+        "Delete"
+      ]
+    },
+    {
+      "app": "Survey",
+      "surface": "Documents viewer",
+      "kind": "custom",
+      "custom": true,
+      "items": [
+        "Edit details…",
+        "Rename",
+        "Copy",
+        "Paste",
+        "PDF tools…",
+        "Add label…",
+        "Send to Walkthru",
+        "Send to Plot",
+        "Share",
+        "Lock document",
+        "Make available offline",
+        "Delete"
+      ],
+      "grey": [
+        "Rename",
+        "Paste",
+        "Share",
+        "Lock document",
+        "Delete"
+      ]
+    },
+    {
+      "app": "Survey",
+      "surface": "Issues viewer",
+      "kind": "native",
+      "custom": false,
+      "items": [],
+      "grey": []
+    },
+    {
+      "app": "Walkthu",
+      "surface": "Walk card",
+      "kind": "custom",
+      "custom": true,
+      "items": [
+        "Open",
+        "Rename…",
+        "Duplicate",
+        "Share…",
+        "Send to Survey",
+        "Send to Plot",
+        "Archive",
+        "Delete…"
+      ],
+      "prevented": false,
+      "onScreen": true
+    },
+    {
+      "app": "Walkthu",
+      "surface": "Walk card Duplicate",
+      "kind": "action",
+      "closedAfter": true,
+      "items": []
+    },
+    {
+      "app": "Walkthu",
+      "surface": "Walk card unselected-while-selected",
+      "kind": "custom",
+      "custom": true,
+      "items": [
+        "Open",
+        "Rename…",
+        "Duplicate",
+        "Share…",
+        "Send to Survey",
+        "Send to Plot",
+        "Archive",
+        "Delete…"
+      ]
+    },
+    {
+      "app": "Walkthu",
+      "surface": "Walk card edge",
+      "kind": "native",
+      "custom": false,
+      "onScreen": null,
+      "box": null
+    },
+    {
+      "app": "Plot",
+      "surface": "Empty sheet",
+      "kind": "custom",
+      "custom": true,
+      "items": [
+        "Resize everything on this Sheet by ratio"
+      ],
+      "prevented": false,
+      "onScreen": true
+    },
+    {
+      "app": "Plot",
+      "surface": "Empty sheet Resize",
+      "kind": "action",
+      "closedAfter": true,
+      "dialog": true
+    },
+    {
+      "app": "Plot",
+      "surface": "Empty sheet edge",
+      "kind": "native",
+      "custom": false,
+      "items": [],
+      "onScreen": null,
+      "box": null,
+      "click": {
+        "x": 1420,
+        "y": 860
+      }
+    },
+    {
+      "app": "Plot",
+      "surface": "Device",
+      "kind": "custom",
+      "custom": true,
+      "items": [
+        "Add Unplaced",
+        "Resize this Block on this Sheet",
+        "Resize everything on this Sheet by ratio"
+      ],
+      "prevented": false
+    },
+    {
+      "app": "Survey",
+      "surface": "Documents multi-select 2",
+      "kind": "custom",
+      "custom": true,
+      "items": [
+        "Move to project…",
+        "Copy to project…",
+        "Duplicate",
+        "Add labels…",
+        "Set status…",
+        "Assign…",
+        "Set discipline…",
+        "Export list (CSV)",
+        "Merge into one PDF",
+        "Share",
+        "Delete 2 documents"
+      ]
+    },
+    {
+      "app": "Survey",
+      "surface": "Markup 2",
+      "kind": "native",
+      "custom": false,
+      "items": [],
+      "prevented": false
+    },
+    {
+      "app": "Survey",
+      "surface": "Empty PDF canvas 2",
+      "kind": "native",
+      "custom": false,
+      "items": [],
+      "prevented": false,
+      "onScreen": null
+    },
+    {
+      "app": "Survey",
+      "surface": "Documents viewer Rename click",
+      "kind": "action",
+      "dialog": false,
+      "body": "Home Survey Documents All files 2 Shared by me 0 Shared with me 2 Labels No labels yet Projects Templates Archive PV P126 Viewer Synced · Pro Documents 2 files Ctrl K Export list New / Import Needs re…"
+    },
+    {
+      "app": "Walkthu",
+      "surface": "Add plan",
+      "kind": "upload",
+      "toast": ""
+    },
+    {
+      "app": "Walkthu",
+      "surface": "Canvas missing",
+      "kind": "missing",
+      "toast": ""
+    },
+    {
+      "app": "Walkthu",
+      "surface": "Walk card viewer 2",
+      "kind": "custom",
+      "custom": true,
+      "items": [
+        "Open",
+        "Rename…",
+        "Duplicate",
+        "Share…",
+        "Send to Survey",
+        "Send to Plot",
+        "Archive",
+        "Delete…"
+      ],
+      "grey": [
+        "Archive"
+      ]
+    },
+    {
+      "app": "Plot",
+      "surface": "Top-right chrome",
+      "kind": "native",
+      "custom": false,
+      "items": [],
+      "onScreen": null,
+      "box": null
+    },
+    {
+      "app": "Plot",
+      "surface": "Sheet edge 2",
+      "kind": "native",
+      "custom": false,
+      "items": [],
+      "onScreen": null,
+      "box": null,
+      "click": {
+        "x": 1140,
+        "y": 790
+      }
+    },
+    {
+      "app": "Plot",
+      "surface": "Device 2",
+      "kind": "custom",
+      "custom": true,
+      "items": [
+        "Add Unplaced",
+        "Resize this Block on this Sheet",
+        "Resize everything on this Sheet by ratio"
+      ],
+      "count": 2
+    },
+    {
+      "app": "Plot",
+      "surface": "Device Resize 2",
+      "kind": "action",
+      "dialog": "",
+      "closedAfter": false
+    },
+    {
+      "app": "Plot",
+      "surface": "Sheet tab 2",
+      "kind": "custom",
+      "custom": true,
+      "items": [
+        "Duplicate…"
+      ]
+    },
+    {
+      "app": "Plot",
+      "surface": "File menu 2",
+      "kind": "toolbar",
+      "custom": true,
+      "items": [
+        "Rename",
+        "Save now Ctrl+S",
+        "Add a Sheet",
+        "New Project…",
+        "Open another PLT…"
+      ]
+    },
+    {
+      "app": "Plot",
+      "surface": "File Save now 2",
+      "kind": "action",
+      "closedAfter": false
+    }
+  ],
+  "notes": [
+    "[2026-12-14T03:01:04.156Z] DO\n    status    \n--------------\n p126-seed-ok\n(1 row)",
+    "[2026-12-14T03:01:04.226Z] plan png 9017 ok",
+    "[2026-12-14T03:01:15.902Z] ROW Survey Documents one file kind=custom custom=true closed=null",
+    "[2026-12-14T03:01:16.946Z] ROW Survey Documents Rename click kind=action custom=false closed=true",
+    "[2026-12-14T03:01:39.657Z] ROW Survey Documents multi-select kind=custom custom=true closed=undefined",
+    "[2026-12-14T03:01:41.431Z] ROW Survey Documents unselected-while-selected kind=custom custom=true closed=undefined",
+    "[2026-12-14T03:01:42.968Z] ROW Survey Documents edge kind=custom custom=true closed=undefined",
+    "[2026-12-14T03:01:47.433Z] ROW Survey Issues one kind=custom custom=true closed=undefined",
+    "[2026-12-14T03:01:48.721Z] ROW Survey Issues unselected-while-selected kind=custom custom=true closed=undefined",
+    "[2026-12-14T03:01:54.719Z] ROW Survey Markup kind=custom custom=true closed=undefined",
+    "[2026-12-14T03:01:56.409Z] ROW Survey Empty PDF canvas kind=native custom=false closed=undefined",
+    "[2026-12-14T03:01:57.899Z] ROW Survey Markup unselected-while-selected kind=custom custom=true closed=undefined",
+    "[2026-12-14T03:02:05.554Z] ROW Survey Documents viewer kind=custom custom=true closed=undefined",
+    "[2026-12-14T03:02:08.515Z] ROW Survey Issues viewer kind=native custom=false closed=undefined",
+    "[2026-12-14T03:02:13.236Z] ROW Walkthu Walk card kind=custom custom=true closed=undefined",
+    "[2026-12-14T03:02:14.338Z] ROW Walkthu Walk card Duplicate kind=action custom=undefined closed=true",
+    "[2026-12-14T03:02:15.382Z] ROW Walkthu Walk card unselected-while-selected kind=custom custom=true closed=undefined",
+    "[2026-12-14T03:02:16.927Z] ROW Walkthu Walk card edge kind=native custom=false closed=undefined",
+    "[2026-12-14T03:02:59.886Z] ROW Plot Empty sheet kind=custom custom=true closed=undefined",
+    "[2026-12-14T03:03:01.287Z] ROW Plot Empty sheet Resize kind=action custom=undefined closed=true",
+    "[2026-12-14T03:03:02.707Z] ROW Plot Empty sheet edge kind=native custom=false closed=undefined",
+    "[2026-12-14T03:03:04.676Z] ROW Plot Device kind=custom custom=true closed=undefined",
+    "[2026-12-14T03:03:25.037Z] FAIL locator.click: Timeout 20000ms exceeded.\nCall log:\n  - waiting for getByRole('button', { name: /Resize this Block/i })\n    - locator resolved to <button type=\"button\" data-context-action=\"block\" data-device-id=\"43b4e9aa-27c3-49fb-b320-0e38d7c9d357\">Resize this Block on this Sheet</button>\n  - attempting click action\n    2 × waiting for element to be visible, enabled and stable\n      - element is visible, enabled and stable\n      - scrolling into view if needed\n      - done scrolling\n      - <p class=\"popover-head\">block-c</p> from <div role=\"menu\" data-tile-menu=\"\" class=\"popover tile-menu\">…</div> subtree intercepts pointer events\n    - retrying click action\n    - waiting 20ms\n    2 × waiting for element to be visible, enabled and stable\n      - element is visible, enabled and stable\n      - scrolling into view if needed\n      - done scrolling\n      - <p class=\"popover-head\">block-c</p> from <div role=\"menu\" data-tile-menu=\"\" class=\"popover tile-menu\">…</div> subtree intercepts pointer events\n    - retrying click action\n      - waiting 100ms\n    39 × waiting for element to be visible, enabled and stable\n       - element is visible, enabled and stable\n       - scrolling into view if needed\n       - done scrolling\n       - <p class=\"popover-head\">block-c</p> from <div role=\"menu\" data-tile-menu=\"\" class=\"popover tile-menu\">…</div> subtree intercepts pointer events\n     - retrying click action\n       - waiting 500ms\n\n    at /tmp/p126.mjs:692:22",
+    "[2026-12-14T03:04:47.473Z] DO\n    status    \n--------------\n p126-seed-ok\n(1 row)",
+    "[2026-12-14T03:04:58.401Z] checkboxes 0",
+    "[2026-12-14T03:04:59.680Z] ROW Survey Documents multi-select 2 kind=custom custom=true",
+    "[2026-12-14T03:05:05.773Z] ROW Survey Markup 2 kind=native custom=false",
+    "[2026-12-14T03:05:07.534Z] ROW Survey Empty PDF canvas 2 kind=native custom=false",
+    "[2026-12-14T03:05:14.812Z] ROW Survey Documents viewer Rename click kind=action custom=undefined",
+    "[2026-12-14T03:05:24.331Z] ROW Walkthu Add plan kind=upload custom=undefined",
+    "[2026-12-14T03:05:43.335Z] ROW Walkthu Canvas missing kind=missing custom=undefined",
+    "[2026-12-14T03:05:50.100Z] ROW Walkthu Walk card viewer 2 kind=custom custom=true",
+    "[2026-12-14T03:05:53.366Z] ROW Plot Top-right chrome kind=native custom=false",
+    "[2026-12-14T03:05:54.907Z] ROW Plot Sheet edge 2 kind=native custom=false",
+    "[2026-12-14T03:05:57.577Z] ROW Plot Device 2 kind=custom custom=true",
+    "[2026-12-14T03:06:16.639Z] ROW Plot Device Resize 2 kind=action custom=undefined",
+    "[2026-12-14T03:06:18.238Z] ROW Plot Sheet tab 2 kind=custom custom=true",
+    "[2026-12-14T03:06:37.825Z] ROW Plot File menu 2 kind=toolbar custom=true",
+    "[2026-12-14T03:06:38.737Z] ROW Plot File Save now 2 kind=action custom=undefined"
+  ],
+  "shas": {
+    "survey": "ea0896ff0",
+    "plot": "2671aee1f",
+    "walkthu": "e3d5943d0"
+  },
+  "wording": {
+    "surveyDocSingle": [
+      "Edit details…",
+      "Rename",
+      "Copy",
+      "Paste",
+      "PDF tools…",
+      "Add label…",
+      "Send to Walkthru",
+      "Send to Plot",
+      "Share",
+      "Lock document",
+      "Make available offline",
+      "Delete"
+    ],
+    "surveyDocMulti": [
+      "Edit details…",
+      "Rename",
+      "Copy",
+      "Paste",
+      "PDF tools…",
+      "Add label…",
+      "Send to Walkthru",
+      "Send to Plot",
+      "Share",
+      "Lock document",
+      "Make available offline",
+      "Delete"
+    ],
+    "surveyDocSwitch": [
+      "Edit details…",
+      "Rename",
+      "Copy",
+      "Paste",
+      "PDF tools…",
+      "Add label…",
+      "Send to Walkthru",
+      "Send to Plot",
+      "Share",
+      "Lock document",
+      "Make available offline",
+      "Delete"
+    ],
+    "surveyIssue": [
+      "Duplicate",
+      "Archive"
+    ],
+    "surveyMark": [
+      "Paste in place",
+      "Select all on page",
+      "Set page scale",
+      "Insert page",
+      "Copy or move page",
+      "Rotate or mirror page",
+      "Delete page"
+    ],
+    "surveyEmpty": [],
+    "surveyViewerDoc": [
+      "Edit details…",
+      "Rename",
+      "Copy",
+      "Paste",
+      "PDF tools…",
+      "Add label…",
+      "Send to Walkthru",
+      "Send to Plot",
+      "Share",
+      "Lock document",
+      "Make available offline",
+      "Delete"
+    ],
+    "surveyViewerIssue": [],
+    "walkCard": [
+      "Open",
+      "Rename…",
+      "Duplicate",
+      "Share…",
+      "Send to Survey",
+      "Send to Plot",
+      "Archive",
+      "Delete…"
+    ],
+    "plotEmpty": [
+      "Resize everything on this Sheet by ratio"
+    ],
+    "plotDevice": [
+      "Add Unplaced",
+      "Resize this Block on this Sheet",
+      "Resize everything on this Sheet by ratio"
+    ],
+    "surveyDocMulti2": [
+      "Move to project…",
+      "Copy to project…",
+      "Duplicate",
+      "Add labels…",
+      "Set status…",
+      "Assign…",
+      "Set discipline…",
+      "Export list (CSV)",
+      "Merge into one PDF",
+      "Share",
+      "Delete 2 documents"
+    ],
+    "surveyMark2": [],
+    "surveyEmpty2": [],
+    "walkViewer2": [
+      "Open",
+      "Rename…",
+      "Duplicate",
+      "Share…",
+      "Send to Survey",
+      "Send to Plot",
+      "Archive",
+      "Delete…"
+    ],
+    "plotDevice2": [
+      "Add Unplaced",
+      "Resize this Block on this Sheet",
+      "Resize everything on this Sheet by ratio"
+    ],
+    "plotTab2": [
+      "Duplicate…"
+    ],
+    "plotFile2": [
+      "Rename",
+      "Save now Ctrl+S",
+      "Add a Sheet",
+      "New Project…",
+      "Open another PLT…"
+    ]
+  },
+  "failed": "locator.click: Timeout 20000ms exceeded. Call log: - waiting for getByRole('button', { name: /Resize this Block/i }) - locator resolved to <button type=\"button\" data-context-action=\"block\" data-device-id=\"43b4e9aa-27c3-49fb-b320-0e38d7c9d357\">Resize this Block on this Sheet</button> - attempting click action 2 × waiting for element to be visible, enabled and stable - element is visible, enabled and stable - scrolling into view if needed - done scrolling - <p class=\"popover-head\">block-c</p> from <div role=\"menu\" data-tile-menu=\"\" class=\"popover tile-menu\">…</div> subtree intercepts pointer events - retrying click action - waiting 20ms 2 × waiting for element to be visible, enabled and stable - element is visible, enabled and stable - scrolling into view if needed - done scrolling - <p clas…",
+  "follow": [
+    {
+      "app": "Survey",
+      "surface": "Documents multi-select 2",
+      "kind": "custom",
+      "custom": true,
+      "items": [
+        "Move to project…",
+        "Copy to project…",
+        "Duplicate",
+        "Add labels…",
+        "Set status…",
+        "Assign…",
+        "Set discipline…",
+        "Export list (CSV)",
+        "Merge into one PDF",
+        "Share",
+        "Delete 2 documents"
+      ]
+    },
+    {
+      "app": "Survey",
+      "surface": "Markup 2",
+      "kind": "native",
+      "custom": false,
+      "items": [],
+      "prevented": false
+    },
+    {
+      "app": "Survey",
+      "surface": "Empty PDF canvas 2",
+      "kind": "native",
+      "custom": false,
+      "items": [],
+      "prevented": false,
+      "onScreen": null
+    },
+    {
+      "app": "Survey",
+      "surface": "Documents viewer Rename click",
+      "kind": "action",
+      "dialog": false,
+      "body": "Home Survey Documents All files 2 Shared by me 0 Shared with me 2 Labels No labels yet Projects Templates Archive PV P126 Viewer Synced · Pro Documents 2 files Ctrl K Export list New / Import Needs re…"
+    },
+    {
+      "app": "Walkthu",
+      "surface": "Add plan",
+      "kind": "upload",
+      "toast": ""
+    },
+    {
+      "app": "Walkthu",
+      "surface": "Canvas missing",
+      "kind": "missing",
+      "toast": ""
+    },
+    {
+      "app": "Walkthu",
+      "surface": "Walk card viewer 2",
+      "kind": "custom",
+      "custom": true,
+      "items": [
+        "Open",
+        "Rename…",
+        "Duplicate",
+        "Share…",
+        "Send to Survey",
+        "Send to Plot",
+        "Archive",
+        "Delete…"
+      ],
+      "grey": [
+        "Archive"
+      ]
+    },
+    {
+      "app": "Plot",
+      "surface": "Top-right chrome",
+      "kind": "native",
+      "custom": false,
+      "items": [],
+      "onScreen": null,
+      "box": null
+    },
+    {
+      "app": "Plot",
+      "surface": "Sheet edge 2",
+      "kind": "native",
+      "custom": false,
+      "items": [],
+      "onScreen": null,
+      "box": null,
+      "click": {
+        "x": 1140,
+        "y": 790
+      }
+    },
+    {
+      "app": "Plot",
+      "surface": "Device 2",
+      "kind": "custom",
+      "custom": true,
+      "items": [
+        "Add Unplaced",
+        "Resize this Block on this Sheet",
+        "Resize everything on this Sheet by ratio"
+      ],
+      "count": 2
+    },
+    {
+      "app": "Plot",
+      "surface": "Device Resize 2",
+      "kind": "action",
+      "dialog": "",
+      "closedAfter": false
+    },
+    {
+      "app": "Plot",
+      "surface": "Sheet tab 2",
+      "kind": "custom",
+      "custom": true,
+      "items": [
+        "Duplicate…"
+      ]
+    },
+    {
+      "app": "Plot",
+      "surface": "File menu 2",
+      "kind": "toolbar",
+      "custom": true,
+      "items": [
+        "Rename",
+        "Save now Ctrl+S",
+        "Add a Sheet",
+        "New Project…",
+        "Open another PLT…"
+      ]
+    },
+    {
+      "app": "Plot",
+      "surface": "File Save now 2",
+      "kind": "action",
+      "closedAfter": false
+    }
+  ]
+}
