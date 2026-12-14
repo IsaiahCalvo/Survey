@@ -1,0 +1,14 @@
+{
+  "s-presence": "P127 Survey PDF viewer collapsed presence stack: one face plus +29 for 30 people on the document",
+  "s-presence-list": "P127 Survey presence overflow list: 30 on this document; two Alex Kim rows with no extra label; empty name shows Teammate",
+  "s-hub-team": "P127 Survey open-project Team list with 80 members; card shows three faces and the count 80; no emails",
+  "s-manage-top": "P127 Survey Manage team 80 members \u00b7 20 pending; emails redacted; two Alex Kim; nameless row is dots; unicode and long name",
+  "s-manage-bottom": "P127 Survey Manage team scrolled to pending invites (emails redacted); footer still 80 members \u00b7 20 pending",
+  "s-manage-search-alex": "P127 Survey Find a teammate Alex Kim still lists pending invite rows (emails redacted)",
+  "s-manage-search-unicode": "P127 Survey Find a teammate Caf\u00e9 still lists pending invite rows (emails redacted)",
+  "s-manage-role": "P127 Survey Manage team Select mode after a Viewer\u2192Editor change; Role sort; 80 members \u00b7 20 pending",
+  "s-assignee": "P127 Survey Issues assignee menu: two identical Alex Kim rows, no search, 80-person team",
+  "s-invite-result": "P127 Survey Invite result 0 of 25 invite emails sent; addresses redacted; Copy link on every row",
+  "w-members": "P127 Walkthu Share / Members: 80 rows of roles only after emails were redacted; no search",
+  "p-home": "P127 Plot throwaway job; no Manage team / Members list (local .plt, production ref unused)"
+}

@@ -1,0 +1,277 @@
+{
+  "jwt": {
+    "before": "3600",
+    "after": "3600"
+  },
+  "attest": {
+    "seed": {
+      "eddie": "editor",
+      "sample": "E2E Sample Project",
+      "p19": "0",
+      "leftover": "80",
+      "plotJobs": [
+        "P12Pass12Job"
+      ],
+      "jwt": "3600",
+      "collabs": "80",
+      "invites": "20"
+    },
+    "afterWipe": {
+      "eddie": "editor",
+      "sample": "E2E Sample Project",
+      "p19": "0",
+      "leftover": "0",
+      "plotJobs": [
+        "P12Pass12Job"
+      ],
+      "jwt": "3600",
+      "collabs": "0",
+      "invites": "0"
+    }
+  },
+  "table": [
+    {
+      "app": "Survey",
+      "surface": "Presence overflow",
+      "label": "30 people on this document",
+      "overflow": "+29",
+      "faces": 1
+    },
+    {
+      "app": "Survey",
+      "surface": "@mention picker",
+      "skipped": "comment box missing"
+    },
+    {
+      "app": "Survey",
+      "surface": "Hub Team list",
+      "members": "80 team members",
+      "scrollH": 3145,
+      "panelH": 680,
+      "plus": [],
+      "loadMs": 11
+    },
+    {
+      "app": "Survey",
+      "surface": "Manage team load",
+      "loadMs": 229,
+      "memberRows": 80,
+      "inviteRows": 20,
+      "footer": "80 members · 20 pending",
+      "paging": "scroll-no-pages"
+    },
+    {
+      "app": "Survey",
+      "surface": "Manage team search duplicate name",
+      "visible": 2,
+      "labels": [
+        "AK",
+        "AK"
+      ]
+    },
+    {
+      "app": "Survey",
+      "surface": "Role change at scale",
+      "ms": 884,
+      "editors": "26"
+    },
+    {
+      "app": "Survey",
+      "surface": "Many pending invites",
+      "ms": 16129,
+      "pending": "45",
+      "notice": "Invite User P127ZIG307e job Share link Press Copy link to create a secure Viewer link Viewer Copy link Anyone with this invite link can join as Viewer. Free users enter as Viewer until upgrade. Invite by email Editor Separate addresses with commas. Each invitee gets an email with…"
+    },
+    {
+      "app": "Survey",
+      "surface": "Assignee picker",
+      "alexCount": 3,
+      "optionCount": 81,
+      "hasSearch": false,
+      "sample": [
+        "Unassigned",
+        "P127 Owner (you)",
+        "Alex Kim",
+        "Alex Kim",
+        "[redacted-localpart]",
+        "Café Müller 李雷 naïve",
+        "VeryLongDisplayName-abcdefghijklmnopqrstuvwxyz-0123456789-END",
+        "P127 Member 07"
+      ]
+    },
+    {
+      "app": "Survey",
+      "surface": "Issue @mention",
+      "hits": 0,
+      "labels": []
+    },
+    {
+      "app": "Walkthu",
+      "surface": "Share / Members",
+      "loadMs": 70,
+      "rows": 80,
+      "paging": "fits",
+      "hasSearch": false
+    },
+    {
+      "app": "Plot",
+      "surface": "Members list",
+      "present": false,
+      "shareWord": false
+    }
+  ],
+  "notes": [
+    "[2026-12-14T03:17:09.989Z] DO\n    status    | users | collabs | invites | walk_shares \n--------------+-------+---------+---------+-------------\n p127-seed-ok |    80 |      80 |      20 |          39\n(1 row)",
+    "[2026-12-14T03:17:10.376Z] seed attest leftover=80 collabs=80 invites=20",
+    "[2026-12-14T03:17:17.671Z] docs/presence {\"docs\":\"1\",\"presence\":\"30\",\"docCollabs\":\"80\"}",
+    "[2026-12-14T03:17:19.636Z] ROW Survey Presence overflow {\"app\":\"Survey\",\"surface\":\"Presence overflow\",\"label\":\"30 people on this document\",\"overflow\":\"+29\",\"faces\":1}",
+    "[2026-12-14T03:17:22.045Z] ROW Survey @mention picker {\"app\":\"Survey\",\"surface\":\"@mention picker\",\"skipped\":\"comment box missing\"}",
+    "[2026-12-14T03:17:45.861Z] ROW Survey Hub Team list {\"app\":\"Survey\",\"surface\":\"Hub Team list\",\"members\":\"80 team members\",\"scrollH\":3145,\"panelH\":680,\"plus\":[],\"loadMs\":11}",
+    "[2026-12-14T03:17:47.050Z] ROW Survey Manage team load {\"app\":\"Survey\",\"surface\":\"Manage team load\",\"loadMs\":229,\"memberRows\":80,\"inviteRows\":20,\"footer\":\"80 members · 20 pending\",\"paging\":\"scroll-no-pages\"}",
+    "[2026-12-14T03:17:48.433Z] ROW Survey Manage team search duplicate name {\"app\":\"Survey\",\"surface\":\"Manage team search duplicate name\",\"visible\":2,\"labels\":[\"AK\",\"AK\"]}",
+    "[2026-12-14T03:17:52.877Z] ROW Survey Role change at scale {\"app\":\"Survey\",\"surface\":\"Role change at scale\",\"ms\":884,\"editors\":\"26\"}",
+    "[2026-12-14T03:18:11.611Z] ROW Survey Many pending invites {\"app\":\"Survey\",\"surface\":\"Many pending invites\",\"ms\":16129,\"pending\":\"45\",\"notice\":\"Invite User P127ZIG307e job Share link Press Copy link to create a secure Viewer link Viewer Copy link Anyone with this invite link can…",
+    "[2026-12-14T03:18:15.008Z] ROW Survey Assignee picker {\"app\":\"Survey\",\"surface\":\"Assignee picker\",\"alexCount\":3,\"optionCount\":81,\"hasSearch\":false,\"sample\":[\"Unassigned\",\"P127 Owner (you)\",\"Alex Kim\",\"Alex Kim\",\"[redacted-localpart]\",\"Café Müller 李雷 naïve\",\"VeryLongDisplayName-abcd…",
+    "[2026-12-14T03:18:16.050Z] ROW Survey Issue @mention {\"app\":\"Survey\",\"surface\":\"Issue @mention\",\"hits\":0,\"labels\":[]}",
+    "[2026-12-14T03:18:22.540Z] ROW Walkthu Share / Members {\"app\":\"Walkthu\",\"surface\":\"Share / Members\",\"loadMs\":70,\"rows\":80,\"paging\":\"fits\",\"hasSearch\":false}",
+    "[2026-12-14T03:18:25.318Z] ROW Plot Members list {\"app\":\"Plot\",\"surface\":\"Members list\",\"present\":false,\"shareWord\":false}",
+    "[2026-12-14T03:18:26.696Z] leftover after wipe 0"
+  ],
+  "shas": {
+    "survey": "ea0896ff0",
+    "plot": "2671aee1f",
+    "walkthu": "e3d5943d0"
+  },
+  "timings": {
+    "hubTeamMs": 11,
+    "manageTeamOpenMs": 229,
+    "roleChangeMs": 884,
+    "bulkInviteMs": 16129,
+    "walkMembersMs": 70
+  },
+  "counts": {
+    "afterUpload": {
+      "docs": "1",
+      "presence": "30",
+      "docCollabs": "80"
+    },
+    "presence": {
+      "label": "30 people on this document",
+      "overflow": "+29",
+      "faces": 1
+    },
+    "hubTeam": {
+      "panelH": 680,
+      "scrollH": 3145,
+      "names": "Team PO P127 Owner Owner AK Alex Kim Editor AK Alex Kim Editor EM [redacted-localpart] Editor CN Café Müller 李雷 naïve Editor VE VeryLongDisplayName-abcdefghijklmnopqrstuvwxyz-0123456789-END Editor P0 P127 Member 07 Editor P0 P127 Member 08 Editor P0 P127 Member 09 Editor P1 P127 Member 10 Editor P1 P127 Member 11 Editor P1 P127 Member 12 Editor P1 P127 Member 13 Editor P1 P127 Member 14 Editor P1 P127 Mem",
+      "plus": [],
+      "summary": "80 team members",
+      "avatarCount": 7
+    },
+    "manageTeam": {
+      "memberRows": 80,
+      "inviteRows": 20,
+      "footer": "80 members · 20 pending",
+      "scrollH": 5374,
+      "clientH": 547,
+      "names": [
+        "PO",
+        "AK",
+        "AK",
+        "EM",
+        "CN",
+        "VE",
+        "P0",
+        "P0",
+        "P0",
+        "P1",
+        "P1",
+        "P1"
+      ]
+    },
+    "afterRole": "26",
+    "afterBulkInvite": {
+      "invites": "45",
+      "notice": "Invite User P127ZIG307e job Share link Press Copy link to create a secure Viewer link Viewer Copy link Anyone with this invite link can join as Viewer. Free users enter as Viewer until upgrade. Invite by email Editor Separate addresses with commas. Each invitee gets an email with…"
+    },
+    "walkMembers": {
+      "rows": 80,
+      "scrollH": 2639,
+      "clientH": 2639,
+      "hasSearch": false,
+      "sample": [
+        "[redacted] Editor",
+        "[redacted] Editor",
+        "[redacted] Editor"
+      ]
+    },
+    "plot": {
+      "hasMembers": false,
+      "hasShare": false,
+      "snippet": "Plot File P127ZIG307e No Sheets yet Saved Issue Floor plan 100% STENCIL Search Blocks CAMERAS IP C C DOORS CR CR · Doors D D · Doors DC DC · Doors MOTIONS MD MD BUTTONS PB PB ACP IP ACP ACP INTERCOMS IP IC IC SWITCHES IP Switch SW WAPS IP WAP WAP FURNITURE Chair FN Table FN Sofa FN UNPLACED (0) This"
+    }
+  },
+  "pickers": {
+    "manageSearchAlex": {
+      "visible": 2,
+      "labels": [
+        "AK",
+        "AK"
+      ]
+    },
+    "manageSearchUnicode": [
+      "CN"
+    ],
+    "longName": {
+      "text": "VE\nVeryLongDisplayName-abcdefghijklmnopqrstuvwxyz-0123456789-END\n[redacted]\nEditor\nDec 14, 2026",
+      "overflow": "clip",
+      "truncated": false
+    },
+    "sortName": [
+      "PO",
+      "AK",
+      "AK",
+      "EM",
+      "CN",
+      "VE"
+    ],
+    "sortRole": [
+      "PO P127 Owner · creator ······················· Owner Dec 14, 2026",
+      "AK Alex Kim ························· Editor Dec 14, 2026",
+      "AK Alex Kim ························· Editor Dec 14, 2026",
+      "EM ············ ························· Editor Dec 14, 2026",
+      "CN Café Müller 李雷 naïve ························· Editor Dec 14, 2026"
+    ],
+    "assignee": {
+      "alexCount": 3,
+      "optionCount": 81,
+      "sample": [
+        "Unassigned",
+        "P127 Owner (you)",
+        "Alex Kim",
+        "Alex Kim",
+        "[redacted-localpart]",
+        "Café Müller 李雷 naïve",
+        "VeryLongDisplayName-abcdefghijklmnopqrstuvwxyz-0123456789-END",
+        "P127 Member 07"
+      ],
+      "hasSearch": false
+    },
+    "issueMention": []
+  },
+  "limits": {
+    "perProject": "Home Survey Documents Projects Templates Archive PO P127 Owner Synced · Pro Projects 1 project Ctrl K New project P127ZIG307e job P A A 80 New / Import Send to Plot Send to Walkthru Manage team Files Issues Tasks Activity Photos Files 1 Name Last edited by Edited clickable-link-t…",
+    "note": "No per-project collaborator cap in UI or project_collaborators checks; company seat_limit exists on billing (not exercised; Stripe forbidden)."
+  },
+  "leftover": {
+    "usersBeforeWipe": "80",
+    "usersAfterWipe": "0",
+    "eddie": "editor",
+    "sample": "E2E Sample Project",
+    "p19": "0",
+    "plotJobs": [
+      "P12Pass12Job"
+    ],
+    "jwt": "3600"
+  }
+}
