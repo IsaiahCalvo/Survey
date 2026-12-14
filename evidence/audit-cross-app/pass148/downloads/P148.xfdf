@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xfdf xmlns="http://ns.adobe.com/xfdf/" xml:space="preserve">
+  <f href="P148-MARK.pdf"/>
+  <annots>
+    <square page="0" rect="82.8181,475.9381,259.9019,632.8619" color="#C42747" name="d0c3b5ee-6c2c-4c01-b0b9-dfa5d9ac5d52" subject="Cloud" date="D:20261214072820Z" creationdate="D:20261214072820Z" fringe="15.1019,15.1019,15.1019,15.1019" width="2.5" style="cloudy" intensity="2"/>
+    <square page="0" rect="305.75,474.95,428.65,602.17" color="#FF0000" name="7ba8396b-cdfd-4836-967a-d8a4b10146ad" subject="Rectangle" date="D:20261214072820Z" creationdate="D:20261214072820Z" fringe="1.25,1.25,1.25,1.25" width="2"/>
+    <freetext page="0" rect="127.29,339.81,238.99,387.51" name="47c9902b-dde3-4935-9cb2-74248c8acee7" subject="Text Box" date="D:20261214072820Z" creationdate="D:20261214072820Z" fringe="7.35,7.35,7.35,7.35" width="0">
+      <contents>P148 TEXT</contents>
+      <defaultappearance>0 0 0 rg /Helv 16 Tf</defaultappearance>
+    </freetext>
+    <circle page="1" rect="122.15,411.59,275.65,554.65" color="#FF0000" name="6d6afe8e-fd97-4605-a4bc-f5f8ffb02e29" subject="Ellipse" date="D:20261214072820Z" creationdate="D:20261214072820Z" fringe="1.25,1.25,1.25,1.25" width="2"/>
+  </annots>
+</xfdf>

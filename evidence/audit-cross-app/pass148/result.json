@@ -1,0 +1,721 @@
+{
+  "jwt": {
+    "before": "3600",
+    "final": "3600"
+  },
+  "attest": {
+    "eddie": "editor",
+    "sample": "E2E Sample Project",
+    "p19": "1",
+    "p19title": "P19 Camera pin",
+    "leftover": "0",
+    "leftoverDocs": "0",
+    "leftoverJobs": "0",
+    "plotJobs": [
+      "P12Pass12Job"
+    ],
+    "jwt": "3600"
+  },
+  "table": [
+    {
+      "app": "Plot",
+      "surface": "Home",
+      "expected": "P12 listed not opened",
+      "seen": {
+        "plotHome": "Plot Shop drawings for a job. One .plt in the job folder. New Project Open… RECENT P12Pass12Job · P12Pass12Plot.plt",
+        "openedP12": false
+      }
+    },
+    {
+      "app": "Survey",
+      "surface": "Open",
+      "expected": "PAGE 1",
+      "seen": {
+        "signed": {
+          "ok": true
+        }
+      }
+    },
+    {
+      "app": "Survey",
+      "surface": "Cloud",
+      "expected": "Ink on page 1",
+      "seen": {
+        "unique": 1,
+        "ids": [
+          "d0c3b5ee-6c2c-4c01-b0b9-dfa5d9ac5d52"
+        ],
+        "byPage": {
+          "1": 1
+        },
+        "types": [
+          "g",
+          "cloud"
+        ],
+        "overlay": false,
+        "editable": false,
+        "handles": 8,
+        "hasP148text": false,
+        "toast": []
+      }
+    },
+    {
+      "app": "Survey",
+      "surface": "Rectangle",
+      "expected": "Second mark",
+      "seen": {
+        "unique": 2,
+        "ids": [
+          "d0c3b5ee-6c2c-4c01-b0b9-dfa5d9ac5d52",
+          "7ba8396b-cdfd-4836-967a-d8a4b10146ad"
+        ],
+        "byPage": {
+          "1": 2
+        },
+        "types": [
+          "g",
+          "cloud",
+          "g",
+          "rect"
+        ],
+        "overlay": false,
+        "editable": false,
+        "handles": 8,
+        "hasP148text": false,
+        "toast": []
+      }
+    },
+    {
+      "app": "Survey",
+      "surface": "Page 2 ellipse",
+      "expected": "Mark on page 2 only",
+      "seen": {
+        "unique": 3,
+        "ids": [
+          "d0c3b5ee-6c2c-4c01-b0b9-dfa5d9ac5d52",
+          "7ba8396b-cdfd-4836-967a-d8a4b10146ad",
+          "6d6afe8e-fd97-4605-a4bc-f5f8ffb02e29"
+        ],
+        "byPage": {
+          "1": 2,
+          "2": 1
+        },
+        "types": [
+          "g",
+          "cloud",
+          "g",
+          "rect",
+          "g",
+          "ellipse"
+        ],
+        "overlay": false,
+        "editable": false,
+        "handles": 8,
+        "hasP148text": false,
+        "toast": []
+      }
+    },
+    {
+      "app": "Survey",
+      "surface": "Text armed",
+      "expected": "Text box aria-pressed true",
+      "seen": {
+        "groupVisible": true,
+        "groupPressed": "true",
+        "toolVis": false,
+        "toolPressed": null,
+        "toolLabel": null
+      }
+    },
+    {
+      "app": "Survey",
+      "surface": "Text click+type",
+      "expected": "P148 TEXT persists",
+      "seen": {
+        "before": 3,
+        "after": 4,
+        "hasText": true,
+        "overlayAfterClick": true,
+        "editable": false
+      }
+    },
+    {
+      "app": "Survey",
+      "surface": "Select",
+      "expected": "Handles on a mark, no card",
+      "seen": {
+        "unique": 4,
+        "ids": [
+          "d0c3b5ee-6c2c-4c01-b0b9-dfa5d9ac5d52",
+          "7ba8396b-cdfd-4836-967a-d8a4b10146ad",
+          "47c9902b-dde3-4935-9cb2-74248c8acee7",
+          "6d6afe8e-fd97-4605-a4bc-f5f8ffb02e29"
+        ],
+        "byPage": {
+          "1": 3,
+          "2": 1
+        },
+        "types": [
+          "g",
+          "cloud",
+          "g",
+          "rect",
+          "g",
+          "g",
+          "ellipse"
+        ],
+        "overlay": false,
+        "editable": false,
+        "handles": 0,
+        "hasP148text": true,
+        "toast": []
+      }
+    },
+    {
+      "app": "Survey",
+      "surface": "Copy/paste",
+      "expected": "Count increases",
+      "seen": {
+        "before": 4,
+        "after": 4
+      }
+    },
+    {
+      "app": "Survey",
+      "surface": "Duplicate",
+      "expected": "Count increases",
+      "seen": {
+        "before": 4,
+        "after": 4
+      }
+    },
+    {
+      "app": "Survey",
+      "surface": "Chip copy",
+      "expected": "Chip duplicates if keyboard did not",
+      "seen": {
+        "chipVis": false,
+        "unique": 4
+      }
+    },
+    {
+      "app": "Survey",
+      "surface": "Delete/undo/redo",
+      "expected": "Delete drops, undo restores",
+      "seen": {
+        "beforeDel": 4,
+        "afterDel": 4,
+        "afterUndo": 3,
+        "afterRedo": 4,
+        "handles": 0
+      }
+    },
+    {
+      "app": "Survey",
+      "surface": "Multi-select",
+      "expected": "More than one handle set or a multi restyle bar",
+      "seen": {
+        "handles": 0
+      }
+    },
+    {
+      "app": "Survey",
+      "surface": "Reload",
+      "expected": "Marks and text survive",
+      "seen": {
+        "unique": 4,
+        "ids": [
+          "d0c3b5ee-6c2c-4c01-b0b9-dfa5d9ac5d52",
+          "7ba8396b-cdfd-4836-967a-d8a4b10146ad",
+          "47c9902b-dde3-4935-9cb2-74248c8acee7",
+          "6d6afe8e-fd97-4605-a4bc-f5f8ffb02e29"
+        ],
+        "byPage": {
+          "1": 3,
+          "2": 1
+        },
+        "types": [
+          "g",
+          "cloud",
+          "g",
+          "rect",
+          "g",
+          "g",
+          "ellipse"
+        ],
+        "overlay": false,
+        "editable": false,
+        "handles": 0,
+        "hasP148text": true,
+        "toast": []
+      }
+    },
+    {
+      "app": "Survey",
+      "surface": "More export menu",
+      "expected": "Export PDF / XFDF / ZIP",
+      "seen": {
+        "moreName": "Share or export"
+      }
+    },
+    {
+      "app": "Survey",
+      "surface": "Export PDF annotated",
+      "expected": "Waited download with marks",
+      "seen": {
+        "ok": true,
+        "suggested": "P148-MARK-annotated.pdf",
+        "bytes": 7475,
+        "inspect": {
+          "bytes": 7475,
+          "pageCount": 3,
+          "pages": [
+            {
+              "n": 1,
+              "annots": 3,
+              "types": [
+                "Square",
+                "Square",
+                "FreeText"
+              ]
+            },
+            {
+              "n": 2,
+              "annots": 1,
+              "types": [
+                "Circle"
+              ]
+            },
+            {
+              "n": 3,
+              "annots": 0,
+              "types": []
+            }
+          ]
+        },
+        "raster": {
+          "status": 0,
+          "files": [
+            "ann-1.png",
+            "ann-2.png",
+            "ann-3.png"
+          ],
+          "err": ""
+        }
+      }
+    },
+    {
+      "app": "Survey",
+      "surface": "Export PDF flattened",
+      "expected": "Download; marks burned in",
+      "seen": {
+        "ok": true,
+        "suggested": "P148-MARK-annotated.pdf",
+        "bytes": 7476,
+        "inspect": {
+          "bytes": 7476,
+          "pageCount": 3,
+          "pages": [
+            {
+              "n": 1,
+              "annots": 3,
+              "types": [
+                "Square",
+                "Square",
+                "FreeText"
+              ]
+            },
+            {
+              "n": 2,
+              "annots": 1,
+              "types": [
+                "Circle"
+              ]
+            },
+            {
+              "n": 3,
+              "annots": 0,
+              "types": []
+            }
+          ]
+        },
+        "raster": {
+          "status": 0,
+          "files": [
+            "flat-1.png",
+            "flat-2.png",
+            "flat-3.png"
+          ],
+          "err": ""
+        }
+      }
+    },
+    {
+      "app": "Survey",
+      "surface": "Export XFDF",
+      "expected": "File with Survey marks, or a clear toast",
+      "seen": {
+        "ok": true,
+        "suggested": "P148-MARK.xfdf",
+        "bytes": 1247,
+        "toast": "",
+        "preview": "<?xml version=\"1.0\" encoding=\"UTF-8\"?> <xfdf xmlns=\"http://ns.adobe.com/xfdf/\" xml:space=\"preserve\"> <f href=\"P148-MARK.pdf\"/> <annots> <square page=\"0\" rect=\"82.8181,475.9381,259.9019,632.8619\" color=\"#C42747\" name=\"d0c3b5ee-6c2c-4c01-b0b9-dfa5d9ac5d52\" subject=\"Cloud\" date=\"D:20261214072820Z\" creationdate=\"D:20261214072820Z\" fringe=\"15.1019,15.1019,15.1019,15.1019\" width=\"2.5\" style=\"cloudy\" intensity=\"2\"/> <square page=\"0\" rect=\"305.75,474.95,428.65,602.17\" color=\"#FF0000\" name=\"7ba8396b-cdfd…",
+        "hasCloud": true,
+        "hasText": false
+      }
+    },
+    {
+      "app": "Survey",
+      "surface": "Export ZIP",
+      "expected": "Waited ZIP download",
+      "seen": {
+        "ok": true,
+        "suggested": "P148-MARK review.zip",
+        "bytes": 52170,
+        "list": "Archive: /opt/cursor/artifacts/pass148/downloads/P148.zip Length Date Time Name --------- ---------- ----- ---- 1549 2026-12-14 07:28 manifest.json 1247 2026-12-14 07:28 annotations.xfdf 4287 2026-12-14 07:28 audit-log.json 13241 2026-12-14 07:28 thumbnails/page-001.png 9020 2026-12-14 07:28 thumbnails/page-002.png 22114 2026-12-14 07:28 thumbnails/contact-sheet.png --------- ------- 51458 6 files"
+      }
+    },
+    {
+      "app": "Survey",
+      "surface": "Fresh rect selected",
+      "expected": "Handles without pressing V",
+      "seen": {
+        "unique": 5,
+        "handles": 8,
+        "chip": false,
+        "hasP148text": true
+      }
+    },
+    {
+      "app": "Survey",
+      "surface": "Copy/paste with pick",
+      "expected": "Count increases",
+      "seen": {
+        "before": 5,
+        "after": 6,
+        "handles": 8
+      }
+    },
+    {
+      "app": "Survey",
+      "surface": "Duplicate with pick",
+      "expected": "Count increases",
+      "seen": {
+        "before": 6,
+        "after": 7
+      }
+    },
+    {
+      "app": "Survey",
+      "surface": "Delete/undo with pick",
+      "expected": "Delete drops then undo restores",
+      "seen": {
+        "handles": 8,
+        "beforeDel": 7,
+        "afterDel": 6,
+        "afterUndo": 7,
+        "afterRedo": 6
+      }
+    },
+    {
+      "app": "Survey",
+      "surface": "Multi-select with pick",
+      "expected": "Two marks in the selection",
+      "seen": {
+        "before": 8,
+        "after": 8,
+        "unique": 8
+      }
+    },
+    {
+      "app": "Survey",
+      "surface": "Flattened radio",
+      "expected": "Burned-in marks; 0 PDF annots",
+      "seen": {
+        "ok": true,
+        "suggested": "P148-MARK-flattened.pdf",
+        "bytes": 3781,
+        "inspect": {
+          "bytes": 3781,
+          "pageCount": 3,
+          "pages": [
+            {
+              "n": 1,
+              "annots": 0,
+              "types": []
+            },
+            {
+              "n": 2,
+              "annots": 0,
+              "types": []
+            },
+            {
+              "n": 3,
+              "annots": 0,
+              "types": []
+            }
+          ]
+        },
+        "rasters": [
+          "flatreal-1.png",
+          "flatreal-2.png",
+          "flatreal-3.png"
+        ]
+      }
+    },
+    {
+      "app": "Survey",
+      "surface": "Reimport annotated PDF",
+      "expected": "Cloud/rect/text visible",
+      "seen": {
+        "unique": 5,
+        "hasP148text": true,
+        "types": [
+          "cloud",
+          "cloud",
+          "rect",
+          "ellipse"
+        ]
+      }
+    }
+  ],
+  "notes": [
+    "[2026-12-14T07:27:21.849Z] DO\n    status    | users | p13_eddie \n--------------+-------+-----------\n p148-seed-ok |     3 | editor\n(1 row)",
+    "[2026-12-14T07:27:24.281Z] ROW Plot Home {\"plotHome\":\"Plot Shop drawings for a job. One .plt in the job folder. New Project Open… RECENT P12Pass12Job · P12Pass12Plot.plt\",\"openedP12\":false}",
+    "[2026-12-14T07:27:27.852Z] sign owner {\"ok\":true}",
+    "[2026-12-14T07:27:34.899Z] ROW Survey Open {\"signed\":{\"ok\":true}}",
+    "[2026-12-14T07:27:38.409Z] ROW Survey Cloud {\"unique\":1,\"ids\":[\"d0c3b5ee-6c2c-4c01-b0b9-dfa5d9ac5d52\"],\"byPage\":{\"1\":1},\"types\":[\"g\",\"cloud\"],\"overlay\":false,\"editable\":false,\"handles\":8,\"hasP148text\":false,\"toast\":[]}",
+    "[2026-12-14T07:27:41.173Z] ROW Survey Rectangle {\"unique\":2,\"ids\":[\"d0c3b5ee-6c2c-4c01-b0b9-dfa5d9ac5d52\",\"7ba8396b-cdfd-4836-967a-d8a4b10146ad\"],\"byPage\":{\"1\":2},\"types\":[\"g\",\"cloud\",\"g\",\"rect\"],\"overlay\":false,\"editable\":false,\"handles\":8,\"hasP148text\":false,\"toast\":[]}",
+    "[2026-12-14T07:27:45.270Z] ROW Survey Page 2 ellipse {\"unique\":3,\"ids\":[\"d0c3b5ee-6c2c-4c01-b0b9-dfa5d9ac5d52\",\"7ba8396b-cdfd-4836-967a-d8a4b10146ad\",\"6d6afe8e-fd97-4605-a4bc-f5f8ffb02e29\"],\"byPage\":{\"1\":2,\"2\":1},\"types\":[\"g\",\"cloud\",\"g\",\"rect\",\"g\",\"ellipse\"],\"overlay\":false,\"editable\":false,\"handles\":8,\"hasP148text\":false,\"toast\":[]}",
+    "[2026-12-14T07:27:48.421Z] ROW Survey Text armed {\"groupVisible\":true,\"groupPressed\":\"true\",\"toolVis\":false,\"toolPressed\":null,\"toolLabel\":null}",
+    "[2026-12-14T07:27:52.100Z] ROW Survey Text click+type {\"before\":3,\"after\":4,\"hasText\":true,\"overlayAfterClick\":true,\"editable\":false}",
+    "[2026-12-14T07:27:54.453Z] ROW Survey Select {\"unique\":4,\"ids\":[\"d0c3b5ee-6c2c-4c01-b0b9-dfa5d9ac5d52\",\"7ba8396b-cdfd-4836-967a-d8a4b10146ad\",\"47c9902b-dde3-4935-9cb2-74248c8acee7\",\"6d6afe8e-fd97-4605-a4bc-f5f8ffb02e29\"],\"byPage\":{\"1\":3,\"2\":1},\"types\":[\"g\",\"cloud\",\"g\",\"rect\",\"g\",\"g\",\"ellipse\"],\"overlay\":false,\"editable\":false,\"handles\":0,\"hasP148text\":true,\"toast\":[]}",
+    "[2026-12-14T07:27:55.642Z] ROW Survey Copy/paste {\"before\":4,\"after\":4}",
+    "[2026-12-14T07:27:56.940Z] ROW Survey Duplicate {\"before\":4,\"after\":4}",
+    "[2026-12-14T07:27:57.420Z] ROW Survey Chip copy {\"chipVis\":false,\"unique\":4}",
+    "[2026-12-14T07:27:59.740Z] ROW Survey Delete/undo/redo {\"beforeDel\":4,\"afterDel\":4,\"afterUndo\":3,\"afterRedo\":4,\"handles\":0}",
+    "[2026-12-14T07:28:01.215Z] ROW Survey Multi-select {\"handles\":0}",
+    "[2026-12-14T07:28:08.206Z] ROW Survey Reload {\"unique\":4,\"ids\":[\"d0c3b5ee-6c2c-4c01-b0b9-dfa5d9ac5d52\",\"7ba8396b-cdfd-4836-967a-d8a4b10146ad\",\"47c9902b-dde3-4935-9cb2-74248c8acee7\",\"6d6afe8e-fd97-4605-a4bc-f5f8ffb02e29\"],\"byPage\":{\"1\":3,\"2\":1},\"types\":[\"g\",\"cloud\",\"g\",\"rect\",\"g\",\"g\",\"ellipse\"],\"overlay\":false,\"editable\":false,\"handles\":0,\"hasP148text\":true,\"toast\":[]}",
+    "[2026-12-14T07:28:09.785Z] ROW Survey More export menu {\"moreName\":\"Share or export\"}",
+    "[2026-12-14T07:28:15.112Z] ROW Survey Export PDF annotated {\"ok\":true,\"suggested\":\"P148-MARK-annotated.pdf\",\"bytes\":7475,\"inspect\":{\"bytes\":7475,\"pageCount\":3,\"pages\":[{\"n\":1,\"annots\":3,\"types\":[\"Square\",\"Square\",\"FreeText\"]},{\"n\":2,\"annots\":1,\"types\":[\"Circle\"]},{\"n\":3,\"annots\":0,\"types\":[]}]},\"raster\":{\"status\":0,\"files\":[\"ann-1.png\",\"ann-2.png\",\"ann-3.png\"],\"err\":\"\"}}",
+    "[2026-12-14T07:28:19.202Z] ROW Survey Export PDF flattened {\"ok\":true,\"suggested\":\"P148-MARK-annotated.pdf\",\"bytes\":7476,\"inspect\":{\"bytes\":7476,\"pageCount\":3,\"pages\":[{\"n\":1,\"annots\":3,\"types\":[\"Square\",\"Square\",\"FreeText\"]},{\"n\":2,\"annots\":1,\"types\":[\"Circle\"]},{\"n\":3,\"annots\":0,\"types\":[]}]},\"raster\":{\"status\":0,\"files\":[\"flat-1.png\",\"flat-2.png\",\"flat-3.png\"],\"err\":\"\"}}",
+    "[2026-12-14T07:28:21.450Z] ROW Survey Export XFDF {\"ok\":true,\"suggested\":\"P148-MARK.xfdf\",\"bytes\":1247,\"toast\":\"\",\"preview\":\"<?xml version=\\\"1.0\\\" encoding=\\\"UTF-8\\\"?> <xfdf xmlns=\\\"http://ns.adobe.com/xfdf/\\\" xml:space=\\\"preserve\\\"> <f href=\\\"P148-MARK.pdf\\\"/> <annots> <square page=\\\"0\\\" rect=\\\"82.8181,475.9381,259.9019,632.8619\\\" color=\\\"#C42747\\\" name=\\\"d0c3b5ee-6c2c-4c01-b0b9-dfa5d9ac5d52\\\" subject=\\\"Cloud\\\" date=\\\"D:20261…",
+    "[2026-12-14T07:28:24.692Z] ROW Survey Export ZIP {\"ok\":true,\"suggested\":\"P148-MARK review.zip\",\"bytes\":52170,\"list\":\"Archive: /opt/cursor/artifacts/pass148/downloads/P148.zip Length Date Time Name --------- ---------- ----- ---- 1549 2026-12-14 07:28 manifest.json 1247 2026-12-14 07:28 annotations.xfdf 4287 2026-12-14 07:28 audit-log.json 13241 2026-12-14 07:28 thumbnails/page-001.png 9020 2026-12-14 07:28 thumbnails/page-002…",
+    "[2026-12-14T07:28:50.550Z] FAIL locator.click: Timeout 20000ms exceeded.\nCall log:\n  - waiting for getByText(/P148-annotated|P148-MARK|annotated/i).first()\n    - locator resolved to <span>P148-MARK.pdf</span>\n  - attempting click action\n    2 × waiting for element to be visible, enabled and stable\n      - element is visible, enabled and stable\n      - scrolling into view if needed\n      - done scrolling\n      - <div>…</div> intercepts pointer events\n    - retrying click action\n    - waiting 20ms\n    2 × waiting for element to be visible, enabled and stable\n      - element is visible, enabled and stable\n      - scrolling into view if needed\n      - done scrolling\n      - <div>…</div> intercepts pointer events\n    - retrying click action\n      - waiting 100ms\n    39 × waiting for element to be visible, enabled and stable\n       - element is visible, enabled and stable\n       - scrolling into view if needed\n       - done scrolling\n       - <div>…</div> intercepts pointer events\n     - retrying click action\n       - waiting 500ms\n\n    at /tmp/p148.mjs:654:71",
+    "[2026-12-14T07:29:57.571Z] DO\n    status    | users | p13_eddie \n--------------+-------+-----------\n p148-seed-ok |     3 | editor\n(1 row)",
+    "[2026-12-14T07:30:08.540Z] ROW Survey Fresh rect selected {\"unique\":5,\"handles\":8,\"chip\":false,\"hasP148text\":true}",
+    "[2026-12-14T07:30:10.173Z] ROW Survey Copy/paste with pick {\"before\":5,\"after\":6,\"handles\":8}",
+    "[2026-12-14T07:30:11.264Z] ROW Survey Duplicate with pick {\"before\":6,\"after\":7}",
+    "[2026-12-14T07:30:13.466Z] ROW Survey Delete/undo with pick {\"handles\":8,\"beforeDel\":7,\"afterDel\":6,\"afterUndo\":7,\"afterRedo\":6}",
+    "[2026-12-14T07:30:17.114Z] ROW Survey Multi-select with pick {\"before\":8,\"after\":8,\"unique\":8}",
+    "[2026-12-14T07:30:43.993Z] FAIL locator.click: Timeout 25000ms exceeded.\nCall log:\n  - waiting for getByRole('dialog', { name: /Export PDF/i }).getByRole('button', { name: /^Flattened/i }).first()\n\n    at /tmp/p148b.mjs:292:17",
+    "[2026-12-14T07:31:39.894Z] DO\n    status    | users | p13_eddie \n--------------+-------+-----------\n p148-seed-ok |     3 | editor\n(1 row)",
+    "[2026-12-14T07:31:54.664Z] ROW Survey Flattened radio {\"ok\":true,\"suggested\":\"P148-MARK-flattened.pdf\",\"bytes\":3781,\"inspect\":{\"bytes\":3781,\"pageCount\":3,\"pages\":[{\"n\":1,\"annots\":0,\"types\":[]},{\"n\":2,\"annots\":0,\"types\":[]},{\"n\":3,\"annots\":0,\"types\":[]}]},\"rasters\":[\"flatreal-1.png\",\"flatreal-2.png\",\"flatreal-3.png\"]}",
+    "[2026-12-14T07:32:52.537Z] ROW Survey Reimport annotated PDF {\"unique\":5,\"hasP148text\":true,\"types\":[\"cloud\",\"cloud\",\"rect\",\"ellipse\"]}"
+  ],
+  "shas": {
+    "survey": "ea0896ff0",
+    "plot": "2671aee1f",
+    "walkthu": "e3d5943d0"
+  },
+  "text": {
+    "drag": {
+      "skipped": "click path already opened editor or text landed"
+    },
+    "final": {
+      "unique": 4,
+      "ids": [
+        "d0c3b5ee-6c2c-4c01-b0b9-dfa5d9ac5d52",
+        "7ba8396b-cdfd-4836-967a-d8a4b10146ad",
+        "47c9902b-dde3-4935-9cb2-74248c8acee7",
+        "6d6afe8e-fd97-4605-a4bc-f5f8ffb02e29"
+      ],
+      "byPage": {
+        "1": 3,
+        "2": 1
+      },
+      "types": [
+        "g",
+        "cloud",
+        "g",
+        "rect",
+        "g",
+        "g",
+        "ellipse"
+      ],
+      "overlay": false,
+      "editable": false,
+      "handles": 0,
+      "hasP148text": true,
+      "toast": []
+    }
+  },
+  "select": {
+    "chip": {
+      "chipVis": false,
+      "unique": 4
+    }
+  },
+  "export": {
+    "annotated": {
+      "ok": true,
+      "suggested": "P148-MARK-annotated.pdf",
+      "bytes": 7475,
+      "inspect": {
+        "bytes": 7475,
+        "pageCount": 3,
+        "pages": [
+          {
+            "n": 1,
+            "annots": 3,
+            "types": [
+              "Square",
+              "Square",
+              "FreeText"
+            ]
+          },
+          {
+            "n": 2,
+            "annots": 1,
+            "types": [
+              "Circle"
+            ]
+          },
+          {
+            "n": 3,
+            "annots": 0,
+            "types": []
+          }
+        ]
+      },
+      "raster": {
+        "status": 0,
+        "files": [
+          "ann-1.png",
+          "ann-2.png",
+          "ann-3.png"
+        ],
+        "err": ""
+      }
+    },
+    "flattened": {
+      "ok": true,
+      "suggested": "P148-MARK-annotated.pdf",
+      "bytes": 7476,
+      "inspect": {
+        "bytes": 7476,
+        "pageCount": 3,
+        "pages": [
+          {
+            "n": 1,
+            "annots": 3,
+            "types": [
+              "Square",
+              "Square",
+              "FreeText"
+            ]
+          },
+          {
+            "n": 2,
+            "annots": 1,
+            "types": [
+              "Circle"
+            ]
+          },
+          {
+            "n": 3,
+            "annots": 0,
+            "types": []
+          }
+        ]
+      },
+      "raster": {
+        "status": 0,
+        "files": [
+          "flat-1.png",
+          "flat-2.png",
+          "flat-3.png"
+        ],
+        "err": ""
+      }
+    },
+    "xfdf": {
+      "ok": true,
+      "suggested": "P148-MARK.xfdf",
+      "bytes": 1247,
+      "toast": "",
+      "preview": "<?xml version=\"1.0\" encoding=\"UTF-8\"?> <xfdf xmlns=\"http://ns.adobe.com/xfdf/\" xml:space=\"preserve\"> <f href=\"P148-MARK.pdf\"/> <annots> <square page=\"0\" rect=\"82.8181,475.9381,259.9019,632.8619\" color=\"#C42747\" name=\"d0c3b5ee-6c2c-4c01-b0b9-dfa5d9ac5d52\" subject=\"Cloud\" date=\"D:20261214072820Z\" creationdate=\"D:20261214072820Z\" fringe=\"15.1019,15.1019,15.1019,15.1019\" width=\"2.5\" style=\"cloudy\" intensity=\"2\"/> <square page=\"0\" rect=\"305.75,474.95,428.65,602.17\" color=\"#FF0000\" name=\"7ba8396b-cdfd…",
+      "hasCloud": true,
+      "hasText": false
+    },
+    "zip": {
+      "ok": true,
+      "suggested": "P148-MARK review.zip",
+      "bytes": 52170,
+      "list": "Archive: /opt/cursor/artifacts/pass148/downloads/P148.zip Length Date Time Name --------- ---------- ----- ---- 1549 2026-12-14 07:28 manifest.json 1247 2026-12-14 07:28 annotations.xfdf 4287 2026-12-14 07:28 audit-log.json 13241 2026-12-14 07:28 thumbnails/page-001.png 9020 2026-12-14 07:28 thumbnails/page-002.png 22114 2026-12-14 07:28 thumbnails/contact-sheet.png --------- ------- 51458 6 files"
+    },
+    "flattenedReal": {
+      "ok": true,
+      "suggested": "P148-MARK-flattened.pdf",
+      "bytes": 3781,
+      "inspect": {
+        "bytes": 3781,
+        "pageCount": 3,
+        "pages": [
+          {
+            "n": 1,
+            "annots": 0,
+            "types": []
+          },
+          {
+            "n": 2,
+            "annots": 0,
+            "types": []
+          },
+          {
+            "n": 3,
+            "annots": 0,
+            "types": []
+          }
+        ]
+      },
+      "rasters": [
+        "flatreal-1.png",
+        "flatreal-2.png",
+        "flatreal-3.png"
+      ]
+    }
+  },
+  "reimport": {
+    "pdf": {
+      "unique": 5,
+      "hasP148text": true,
+      "types": [
+        "cloud",
+        "cloud",
+        "rect",
+        "ellipse"
+      ]
+    }
+  },
+  "http": [
+    {
+      "status": 503,
+      "url": "http://127.0.0.1:54421/functions/v1/sheet-sync"
+    },
+    {
+      "status": 503,
+      "url": "http://127.0.0.1:54421/functions/v1/sheet-sync"
+    },
+    {
+      "status": 503,
+      "url": "http://127.0.0.1:54421/functions/v1/sheet-sync"
+    }
+  ],
+  "fail": "locator.click: Timeout 20000ms exceeded. Call log: - waiting for getByText(/P148-annotated|P148-MARK|annotated/i).first() - locator resolved to <span>P148-MARK.pdf</span> - attempting click action 2 × waiting for element to be visible, enabled and stable - element is visible, enabled and stable - scrolling into view if needed - done scrolling - <div>…</div> intercepts pointer events - retrying click action - waiting 20ms 2 × waiting for element to be visible, enabled and stable - element is visible, enabled and stable - scrolling into view if needed - done scrolling - <div>…</div> intercepts pointer events - retrying click action - waiting 100ms 39 × waiting for element to be visible, enabled and stable - element is visible, enabled and stable - scrolling into view if needed - done scrolling - <div>…</div> intercepts pointer events - retrying click action - waiting 500ms at /tmp/p148.mjs…",
+  "mailpit": {
+    "total": 0,
+    "unread": 0
+  },
+  "failb": "locator.click: Timeout 25000ms exceeded. Call log: - waiting for getByRole('dialog', { name: /Export PDF/i }).getByRole('button', { name: /^Flattened/i }).first() at /tmp/p148b.mjs:292:17"
+}
