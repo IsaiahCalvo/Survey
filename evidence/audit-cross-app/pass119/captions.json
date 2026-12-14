@@ -1,0 +1,14 @@
+{
+  "s-signin-legal": "Survey Welcome back: Terms of Service and Privacy Policy links in the dialog.",
+  "s-signup-legal": "Survey Create account: Terms of Service and Privacy Policy next to I agree.",
+  "w-auth-footer": "Walkthru Welcome back footer: Privacy Policy, Terms of Service, Pricing, Docs, About Kal Voe, Contact.",
+  "w-privacy": "Walkthru local /privacy: Privacy Policy heading and company legal copy.",
+  "w-terms": "Walkthru local /terms: Terms of Service heading.",
+  "p-home": "Plot landing: New Project, Open, recent P12Pass12Job listed and not opened. No Terms, Privacy, Help, or Sign in on this card.",
+  "s-account-menu": "Survey signed-in Documents empty state: No documents yet, New/Import, Try a sample drawing. P119 Owner chip. Help & support was not in an open menu.",
+  "w-home": "Walkthru signed-in Home Documents chrome while the list is still loading; no legal footer on this shell.",
+  "s-terms": "Survey /terms.html: Terms of Service — Kal Voe Suite, effective November 2, last updated December 3, 2026.",
+  "s-privacy": "Survey /privacy.html: Privacy Policy — Kal Voe Suite, last updated December 12, 2026.",
+  "w-docs-404": "Walkthru /docs: This page isn't here. Footer Docs on auth goes to production ref, not this path.",
+  "w-changelog-404": "Walkthru /changelog: This page isn't here (local path; marketing changelog is production ref)."
+}

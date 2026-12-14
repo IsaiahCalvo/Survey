@@ -1,0 +1,984 @@
+{
+  "jwt": {
+    "before": "3600",
+    "expires_in": "3600",
+    "env": "3600"
+  },
+  "attest": {
+    "eddie": "editor",
+    "sample": "E2E Sample Project",
+    "p19": "0",
+    "plotJobs": [
+      "P12Pass12Job"
+    ],
+    "protectedUntouched": true,
+    "after": {
+      "leftoverUsers": "0",
+      "leftoverProjects": "0",
+      "eddie": "editor",
+      "sample": "E2E Sample Project",
+      "p19": "0",
+      "plotJobs": [
+        "P12Pass12Job"
+      ],
+      "jwt": "3600"
+    }
+  },
+  "links": [
+    {
+      "app": "Survey",
+      "page": "/terms.html",
+      "text": "Privacy Policy",
+      "href": "http://127.0.0.1:5173/privacy.html",
+      "kind": "internal"
+    },
+    {
+      "app": "Survey",
+      "page": "/terms.html",
+      "text": "isaiahcalvo[redacted-email]",
+      "href": "mailto:[redacted]",
+      "kind": "mailto"
+    },
+    {
+      "app": "Survey",
+      "page": "/privacy.html",
+      "text": "Google API Services User Data Policy",
+      "href": "https://developers.google.com/terms/api-services-user-data-policy",
+      "kind": "external"
+    },
+    {
+      "app": "Survey",
+      "page": "/privacy.html",
+      "text": "isaiahcalvo[redacted-email]",
+      "href": "mailto:[redacted]",
+      "kind": "mailto"
+    },
+    {
+      "app": "Survey",
+      "page": "Welcome back",
+      "text": "Terms of Service",
+      "href": "http://127.0.0.1:5173/terms.html",
+      "kind": "internal"
+    },
+    {
+      "app": "Survey",
+      "page": "Welcome back",
+      "text": "Privacy Policy",
+      "href": "http://127.0.0.1:5173/privacy.html",
+      "kind": "internal"
+    },
+    {
+      "app": "Survey",
+      "page": "Create account",
+      "text": "Terms of Service",
+      "href": "http://127.0.0.1:5173/terms.html",
+      "kind": "internal"
+    },
+    {
+      "app": "Survey",
+      "page": "Create account",
+      "text": "Privacy Policy",
+      "href": "http://127.0.0.1:5173/privacy.html",
+      "kind": "internal"
+    },
+    {
+      "app": "Survey",
+      "page": "Create account",
+      "text": "Terms of Service",
+      "href": "http://127.0.0.1:5173/terms.html",
+      "kind": "internal"
+    },
+    {
+      "app": "Survey",
+      "page": "Create account",
+      "text": "Privacy Policy",
+      "href": "http://127.0.0.1:5173/privacy.html",
+      "kind": "internal"
+    },
+    {
+      "app": "Walkthru",
+      "page": "/",
+      "text": "Sign in",
+      "href": "http://127.0.0.1:3000/auth",
+      "kind": "internal"
+    },
+    {
+      "app": "Walkthru",
+      "page": "/",
+      "text": "Create account",
+      "href": "http://127.0.0.1:3000/auth?view=create",
+      "kind": "internal"
+    },
+    {
+      "app": "Walkthru",
+      "page": "/",
+      "text": "Try it with no account",
+      "href": "http://127.0.0.1:3000/try",
+      "kind": "internal"
+    },
+    {
+      "app": "Walkthru",
+      "page": "/",
+      "text": "Privacy Policy",
+      "href": "production ref",
+      "kind": "marketing"
+    },
+    {
+      "app": "Walkthru",
+      "page": "/",
+      "text": "Terms of Service",
+      "href": "production ref",
+      "kind": "marketing"
+    },
+    {
+      "app": "Walkthru",
+      "page": "/",
+      "text": "Pricing",
+      "href": "production ref",
+      "kind": "marketing"
+    },
+    {
+      "app": "Walkthru",
+      "page": "/",
+      "text": "Docs",
+      "href": "production ref",
+      "kind": "marketing"
+    },
+    {
+      "app": "Walkthru",
+      "page": "/",
+      "text": "About Kal Voe",
+      "href": "production ref",
+      "kind": "marketing"
+    },
+    {
+      "app": "Walkthru",
+      "page": "/",
+      "text": "Contact",
+      "href": "mailto:[redacted]",
+      "kind": "mailto"
+    },
+    {
+      "app": "Walkthru",
+      "page": "/auth",
+      "text": "Walkthru",
+      "href": "http://127.0.0.1:3000/",
+      "kind": "internal"
+    },
+    {
+      "app": "Walkthru",
+      "page": "/auth",
+      "text": "Sign in with your company's sign-in",
+      "href": "http://127.0.0.1:3000/auth?view=company",
+      "kind": "internal"
+    },
+    {
+      "app": "Walkthru",
+      "page": "/auth",
+      "text": "Create an account",
+      "href": "http://127.0.0.1:3000/auth?view=create",
+      "kind": "internal"
+    },
+    {
+      "app": "Walkthru",
+      "page": "/auth",
+      "text": "Forgot password?",
+      "href": "http://127.0.0.1:3000/auth?view=forgot",
+      "kind": "internal"
+    },
+    {
+      "app": "Walkthru",
+      "page": "/auth",
+      "text": "Privacy Policy",
+      "href": "production ref",
+      "kind": "marketing"
+    },
+    {
+      "app": "Walkthru",
+      "page": "/auth",
+      "text": "Terms of Service",
+      "href": "production ref",
+      "kind": "marketing"
+    },
+    {
+      "app": "Walkthru",
+      "page": "/auth",
+      "text": "Pricing",
+      "href": "production ref",
+      "kind": "marketing"
+    },
+    {
+      "app": "Walkthru",
+      "page": "/auth",
+      "text": "Docs",
+      "href": "production ref",
+      "kind": "marketing"
+    },
+    {
+      "app": "Walkthru",
+      "page": "/auth",
+      "text": "About Kal Voe",
+      "href": "production ref",
+      "kind": "marketing"
+    },
+    {
+      "app": "Walkthru",
+      "page": "/auth",
+      "text": "Contact",
+      "href": "mailto:[redacted]",
+      "kind": "mailto"
+    },
+    {
+      "app": "Walkthru",
+      "page": "/privacy",
+      "text": "Walkthru",
+      "href": "http://127.0.0.1:3000/",
+      "kind": "internal"
+    },
+    {
+      "app": "Walkthru",
+      "page": "/privacy",
+      "text": "Back to Walkthru",
+      "href": "http://127.0.0.1:3000/",
+      "kind": "internal"
+    },
+    {
+      "app": "Walkthru",
+      "page": "/privacy",
+      "text": "Privacy Policy",
+      "href": "http://127.0.0.1:3000/privacy",
+      "kind": "internal"
+    },
+    {
+      "app": "Walkthru",
+      "page": "/privacy",
+      "text": "Terms of Service",
+      "href": "http://127.0.0.1:3000/terms",
+      "kind": "internal"
+    },
+    {
+      "app": "Walkthru",
+      "page": "/privacy",
+      "text": "isaiahcalvo[redacted-email]",
+      "href": "mailto:[redacted]",
+      "kind": "mailto"
+    },
+    {
+      "app": "Walkthru",
+      "page": "/privacy",
+      "text": "Terms of Service",
+      "href": "http://127.0.0.1:3000/terms",
+      "kind": "internal"
+    },
+    {
+      "app": "Walkthru",
+      "page": "/privacy",
+      "text": "isaiahcalvo[redacted-email]",
+      "href": "mailto:[redacted]",
+      "kind": "mailto"
+    },
+    {
+      "app": "Walkthru",
+      "page": "/privacy",
+      "text": "Kal Voe",
+      "href": "production ref",
+      "kind": "marketing"
+    },
+    {
+      "app": "Walkthru",
+      "page": "/terms",
+      "text": "Walkthru",
+      "href": "http://127.0.0.1:3000/",
+      "kind": "internal"
+    },
+    {
+      "app": "Walkthru",
+      "page": "/terms",
+      "text": "Back to Walkthru",
+      "href": "http://127.0.0.1:3000/",
+      "kind": "internal"
+    },
+    {
+      "app": "Walkthru",
+      "page": "/terms",
+      "text": "Privacy Policy",
+      "href": "http://127.0.0.1:3000/privacy",
+      "kind": "internal"
+    },
+    {
+      "app": "Walkthru",
+      "page": "/terms",
+      "text": "Terms of Service",
+      "href": "http://127.0.0.1:3000/terms",
+      "kind": "internal"
+    },
+    {
+      "app": "Walkthru",
+      "page": "/terms",
+      "text": "Privacy Policy",
+      "href": "http://127.0.0.1:3000/privacy",
+      "kind": "internal"
+    },
+    {
+      "app": "Walkthru",
+      "page": "/terms",
+      "text": "Privacy Policy",
+      "href": "http://127.0.0.1:3000/privacy",
+      "kind": "internal"
+    },
+    {
+      "app": "Walkthru",
+      "page": "/terms",
+      "text": "isaiahcalvo[redacted-email]",
+      "href": "mailto:[redacted]",
+      "kind": "mailto"
+    },
+    {
+      "app": "Walkthru",
+      "page": "/terms",
+      "text": "isaiahcalvo[redacted-email]",
+      "href": "mailto:[redacted]",
+      "kind": "mailto"
+    },
+    {
+      "app": "Walkthru",
+      "page": "/terms",
+      "text": "Kal Voe",
+      "href": "production ref",
+      "kind": "marketing"
+    },
+    {
+      "app": "Walkthru",
+      "page": "/try",
+      "text": "Walkthru",
+      "href": "http://127.0.0.1:3000/",
+      "kind": "internal"
+    },
+    {
+      "app": "Walkthru",
+      "page": "/try",
+      "text": "Sign in",
+      "href": "http://127.0.0.1:3000/auth",
+      "kind": "internal"
+    },
+    {
+      "app": "Walkthru",
+      "page": "/try",
+      "text": "Create one",
+      "href": "http://127.0.0.1:3000/auth?view=create",
+      "kind": "internal"
+    },
+    {
+      "app": "Walkthru",
+      "page": "/docs",
+      "text": "Go home",
+      "href": "http://127.0.0.1:3000/",
+      "kind": "internal"
+    },
+    {
+      "app": "Walkthru",
+      "page": "/changelog",
+      "text": "Go home",
+      "href": "http://127.0.0.1:3000/",
+      "kind": "internal"
+    },
+    {
+      "app": "Walkthru",
+      "page": "/support",
+      "text": "Go home",
+      "href": "http://127.0.0.1:3000/",
+      "kind": "internal"
+    }
+  ],
+  "pages": [
+    {
+      "app": "Survey",
+      "path": "/",
+      "url": "http://127.0.0.1:5173/",
+      "title": "Survey",
+      "h1": "",
+      "bodyLen": 0,
+      "bodyStart": "",
+      "blank": true,
+      "linkCount": 0
+    },
+    {
+      "app": "Survey",
+      "path": "/terms.html",
+      "url": "http://127.0.0.1:5173/terms.html",
+      "title": "Terms of Service — Kal Voe Suite",
+      "h1": "Terms of Service",
+      "bodyLen": 6940,
+      "bodyStart": "Terms of Service Kal Voe Suite · Effective November 2, 2026 · Last updated December 3, 2026 Who you are agreeing with These terms are an agreement between you and Kal Voe LLC, a New Jersey limited liability company (“we”",
+      "blank": false,
+      "linkCount": 2
+    },
+    {
+      "app": "Survey",
+      "path": "/privacy.html",
+      "url": "http://127.0.0.1:5173/privacy.html",
+      "title": "Privacy Policy — Kal Voe Suite",
+      "h1": "Privacy Policy",
+      "bodyLen": 10533,
+      "bodyStart": "Privacy Policy Kal Voe Suite · Effective November 2, 2026 · Last updated December 12, 2026 Who we are Kal Voe LLC, a New Jersey limited liability company in Bergen County, New Jersey, United States (“we”, “us”), runs the",
+      "blank": false,
+      "linkCount": 2
+    },
+    {
+      "app": "Survey",
+      "path": "/faq",
+      "url": "http://127.0.0.1:5173/faq",
+      "title": "Survey",
+      "h1": "",
+      "bodyLen": 0,
+      "bodyStart": "",
+      "blank": true,
+      "linkCount": 0
+    },
+    {
+      "app": "Survey",
+      "path": "/status",
+      "url": "http://127.0.0.1:5173/status",
+      "title": "Survey",
+      "h1": "",
+      "bodyLen": 0,
+      "bodyStart": "",
+      "blank": true,
+      "linkCount": 0
+    },
+    {
+      "app": "Survey",
+      "path": "/whats-new",
+      "url": "http://127.0.0.1:5173/whats-new",
+      "title": "Survey",
+      "h1": "",
+      "bodyLen": 0,
+      "bodyStart": "",
+      "blank": true,
+      "linkCount": 0
+    },
+    {
+      "app": "Survey",
+      "path": "/changelog",
+      "url": "http://127.0.0.1:5173/changelog",
+      "title": "Survey",
+      "h1": "",
+      "bodyLen": 0,
+      "bodyStart": "",
+      "blank": true,
+      "linkCount": 0
+    },
+    {
+      "app": "Survey",
+      "path": "/docs",
+      "url": "http://127.0.0.1:5173/docs",
+      "title": "Survey",
+      "h1": "",
+      "bodyLen": 0,
+      "bodyStart": "",
+      "blank": true,
+      "linkCount": 0
+    },
+    {
+      "app": "Survey",
+      "path": "/support",
+      "url": "http://127.0.0.1:5173/support",
+      "title": "Survey",
+      "h1": "",
+      "bodyLen": 0,
+      "bodyStart": "",
+      "blank": true,
+      "linkCount": 0
+    },
+    {
+      "app": "Walkthru",
+      "path": "/",
+      "url": "http://127.0.0.1:3000/",
+      "title": "Walkthru",
+      "h1": "Walk the site with your plans. Every note lands on the right spot.",
+      "bodyLen": 521,
+      "bodyStart": "Walkthru Walk the site with your plans. Every note lands on the right spot. Set up the floor plan on a computer, walk it with your phone, and drop a node on each thing you find. Photos, voice notes and notes stay with it",
+      "blank": false,
+      "linkCount": 9
+    },
+    {
+      "app": "Walkthru",
+      "path": "/auth",
+      "url": "http://127.0.0.1:3000/auth",
+      "title": "Walkthru",
+      "h1": "Welcome back",
+      "bodyLen": 384,
+      "bodyStart": "Walkthru Welcome back Sign in to your Kal Voe account Email Password Sign in Sign in with your company's sign-in Don't have an account? Create an account Forgot password? The same Kal Voe account works in Walkthru, Surve",
+      "blank": false,
+      "linkCount": 10
+    },
+    {
+      "app": "Walkthru",
+      "path": "/privacy",
+      "url": "http://127.0.0.1:3000/privacy",
+      "title": "Walkthru",
+      "h1": "Privacy Policy",
+      "bodyLen": 6188,
+      "bodyStart": "Walkthru Back to Walkthru Privacy Policy Terms of Service Privacy Policy Walkthru (127.0.0.1:3000) · Effective November 2, 2026 · Last updated December 12, 2026 Who we are Walkthru is run by Kal Voe LLC, a New Jersey lim",
+      "blank": false,
+      "linkCount": 8
+    },
+    {
+      "app": "Walkthru",
+      "path": "/terms",
+      "url": "http://127.0.0.1:3000/terms",
+      "title": "Walkthru",
+      "h1": "Terms of Service",
+      "bodyLen": 5682,
+      "bodyStart": "Walkthru Back to Walkthru Privacy Policy Terms of Service Terms of Service Walkthru (127.0.0.1:3000) · Effective November 2, 2026 · Last updated November 2, 2026 Who you are agreeing with Walkthru is run by Kal Voe LLC, ",
+      "blank": false,
+      "linkCount": 9
+    },
+    {
+      "app": "Walkthru",
+      "path": "/try",
+      "url": "http://127.0.0.1:3000/try",
+      "title": "Walkthru",
+      "h1": "Mark up a PDF",
+      "bodyLen": 300,
+      "bodyStart": "Walkthru On this device 0 Sign in Mark up a PDF 0 files · no account needed. Files stay in this browser. Open a PDF No PDFs yet Open a PDF, or drag one here, to mark it up. It stays in this browser. Open a PDF A walkthro",
+      "blank": false,
+      "linkCount": 3
+    },
+    {
+      "app": "Walkthru",
+      "path": "/docs",
+      "url": "http://127.0.0.1:3000/docs",
+      "title": "Walkthru",
+      "h1": "This page isn't here",
+      "bodyLen": 63,
+      "bodyStart": "This page isn't here The link may be old or mistyped. Go home",
+      "blank": false,
+      "linkCount": 1
+    },
+    {
+      "app": "Walkthru",
+      "path": "/changelog",
+      "url": "http://127.0.0.1:3000/changelog",
+      "title": "Walkthru",
+      "h1": "This page isn't here",
+      "bodyLen": 63,
+      "bodyStart": "This page isn't here The link may be old or mistyped. Go home",
+      "blank": false,
+      "linkCount": 1
+    },
+    {
+      "app": "Walkthru",
+      "path": "/support",
+      "url": "http://127.0.0.1:3000/support",
+      "title": "Walkthru",
+      "h1": "This page isn't here",
+      "bodyLen": 63,
+      "bodyStart": "This page isn't here The link may be old or mistyped. Go home",
+      "blank": false,
+      "linkCount": 1
+    },
+    {
+      "app": "Plot",
+      "path": "/",
+      "title": "Plot",
+      "h1": "",
+      "bodyLen": 117,
+      "bodyStart": "Plot Shop drawings for a job. One .plt in the job folder. New Project Open… RECENT P12Pass12Job · P12Pass12Plot.plt",
+      "blank": false,
+      "linkCount": 0,
+      "signIn": false,
+      "signHref": ""
+    },
+    {
+      "app": "Plot",
+      "path": "/privacy",
+      "status": 200,
+      "title": "Plot",
+      "h1": "",
+      "bodyLen": 117,
+      "bodyStart": "Plot Shop drawings for a job. One .plt in the job folder. New Project Open… RECENT P12Pass12Job · P12Pass12Plot.plt",
+      "blank": false
+    },
+    {
+      "app": "Plot",
+      "path": "/terms",
+      "status": 200,
+      "title": "Plot",
+      "h1": "",
+      "bodyLen": 117,
+      "bodyStart": "Plot Shop drawings for a job. One .plt in the job folder. New Project Open… RECENT P12Pass12Job · P12Pass12Plot.plt",
+      "blank": false
+    },
+    {
+      "app": "Plot",
+      "path": "/docs",
+      "status": 200,
+      "title": "Plot",
+      "h1": "",
+      "bodyLen": 117,
+      "bodyStart": "Plot Shop drawings for a job. One .plt in the job folder. New Project Open… RECENT P12Pass12Job · P12Pass12Plot.plt",
+      "blank": false
+    },
+    {
+      "app": "Plot",
+      "path": "/help",
+      "status": 200,
+      "title": "Plot",
+      "h1": "",
+      "bodyLen": 117,
+      "bodyStart": "Plot Shop drawings for a job. One .plt in the job folder. New Project Open… RECENT P12Pass12Job · P12Pass12Plot.plt",
+      "blank": false
+    },
+    {
+      "app": "Plot",
+      "path": "/about",
+      "status": 200,
+      "title": "Plot",
+      "h1": "",
+      "bodyLen": 117,
+      "bodyStart": "Plot Shop drawings for a job. One .plt in the job folder. New Project Open… RECENT P12Pass12Job · P12Pass12Plot.plt",
+      "blank": false
+    }
+  ],
+  "externals": [
+    {
+      "url": "production ref",
+      "kind": "marketing",
+      "head": 200,
+      "get": 200,
+      "title": "Kal Voe Suite: Walkthru, Plot and Survey for building systems teams",
+      "bytes": 38130,
+      "h1": "Site walks, shop drawings and field verification",
+      "effective": "",
+      "updated": ""
+    },
+    {
+      "url": "production ref",
+      "kind": "marketing",
+      "head": 200,
+      "get": 200,
+      "title": "Privacy Policy — Kal Voe Suite",
+      "bytes": 12539,
+      "h1": "Privacy Policy",
+      "effective": "Effective November 2, 2026 &middot; Last updated December 12, 2026",
+      "updated": "Last updated December 12, 2026"
+    },
+    {
+      "url": "production ref",
+      "kind": "marketing",
+      "head": 200,
+      "get": 200,
+      "title": "Terms of Service — Kal Voe Suite",
+      "bytes": 8651,
+      "h1": "Terms of Service",
+      "effective": "Effective November 2, 2026 &middot; Last updated December 3, 2026",
+      "updated": "Last updated December 3, 2026"
+    },
+    {
+      "url": "production ref",
+      "kind": "marketing",
+      "head": 200,
+      "get": 200,
+      "title": "Pricing: Kal Voe Suite, Walkthru, Plot and Survey",
+      "bytes": 36284,
+      "h1": "Pricing",
+      "effective": "",
+      "updated": ""
+    },
+    {
+      "url": "production ref",
+      "kind": "marketing",
+      "head": 200,
+      "get": 200,
+      "title": "Walkthru guide | Kal Voe",
+      "bytes": 31195,
+      "h1": "Walkthru guide",
+      "effective": "",
+      "updated": ""
+    },
+    {
+      "url": "production ref",
+      "kind": "marketing",
+      "head": 200,
+      "get": 200,
+      "title": "Kal Voe Documentation | Kal Voe",
+      "bytes": 29845,
+      "h1": "Kal Voe Documentation",
+      "effective": "",
+      "updated": ""
+    },
+    {
+      "url": "production ref",
+      "kind": "marketing",
+      "head": 200,
+      "get": 200,
+      "title": "Changelog: what’s new in the Kal Voe Suite",
+      "bytes": 13141,
+      "h1": "Changelog",
+      "effective": "",
+      "updated": ""
+    },
+    {
+      "url": "production ref",
+      "kind": "marketing",
+      "head": 200,
+      "get": 200,
+      "title": "Support | Kal Voe",
+      "bytes": 8924,
+      "h1": "Support",
+      "effective": "",
+      "updated": ""
+    },
+    {
+      "url": "production ref",
+      "kind": "production-ref-app",
+      "head": null,
+      "get": null,
+      "title": "",
+      "headErr": "fetch failed",
+      "getErr": "fetch failed"
+    },
+    {
+      "url": "production ref",
+      "kind": "production-ref-app",
+      "head": null,
+      "get": null,
+      "title": "",
+      "headErr": "fetch failed",
+      "getErr": "fetch failed"
+    },
+    {
+      "url": "production ref",
+      "kind": "production-ref-app",
+      "head": null,
+      "get": null,
+      "title": "",
+      "headErr": "fetch failed",
+      "getErr": "fetch failed"
+    },
+    {
+      "url": "production ref",
+      "kind": "production-ref-signin",
+      "skipped": true,
+      "note": "production ref app sign-in — not followed"
+    },
+    {
+      "url": "production ref",
+      "kind": "production-ref-signin",
+      "skipped": true,
+      "note": "production ref app sign-in — not followed"
+    },
+    {
+      "url": "production ref",
+      "kind": "production-ref-signin",
+      "skipped": true,
+      "note": "production ref app sign-in — not followed"
+    },
+    {
+      "url": "https://developers.google.com/terms/api-services-user-data-policy",
+      "kind": "external",
+      "head": 200,
+      "get": 200,
+      "title": "Google API Services User Data Policy &nbsp;|&nbsp; Google for Developers",
+      "bytes": 60252,
+      "h1": "Google API Services User Data Policy",
+      "effective": "",
+      "updated": "Last updated February 15, 2024"
+    }
+  ],
+  "legal": {
+    "surveyTerms": {
+      "url": "http://127.0.0.1:5173/terms.html",
+      "kind": "internal",
+      "head": 200,
+      "get": 200,
+      "title": "Terms of Service — Kal Voe Suite",
+      "bytes": 8398,
+      "h1": "Terms of Service",
+      "effective": "Effective November 2, 2026 &middot; Last updated December 3, 2026",
+      "updated": "Last updated December 3, 2026"
+    },
+    "surveyPrivacy": {
+      "url": "http://127.0.0.1:5173/privacy.html",
+      "kind": "internal",
+      "head": 200,
+      "get": 200,
+      "title": "Privacy Policy — Kal Voe Suite",
+      "bytes": 12286,
+      "h1": "Privacy Policy",
+      "effective": "Effective November 2, 2026 &middot; Last updated December 12, 2026",
+      "updated": "Last updated December 12, 2026"
+    },
+    "walkTerms": {
+      "url": "http://127.0.0.1:3000/terms",
+      "kind": "internal",
+      "head": 200,
+      "get": 200,
+      "title": "Walkthru | Site walks on your floor plans",
+      "bytes": 6459,
+      "h1": "",
+      "effective": "",
+      "updated": ""
+    },
+    "walkPrivacy": {
+      "url": "http://127.0.0.1:3000/privacy",
+      "kind": "internal",
+      "head": 200,
+      "get": 200,
+      "title": "Walkthru | Site walks on your floor plans",
+      "bytes": 6459,
+      "h1": "",
+      "effective": "",
+      "updated": ""
+    },
+    "compare": {
+      "surveyTermsH1": "Terms of Service",
+      "surveyTermsUpdated": "Last updated December 3, 2026",
+      "surveyTermsTitle": "Terms of Service — Kal Voe Suite",
+      "surveyTermsGet": 200,
+      "surveyPrivacyH1": "Privacy Policy",
+      "surveyPrivacyUpdated": "Last updated December 12, 2026",
+      "surveyPrivacyGet": 200,
+      "walkTermsH1": "",
+      "walkTermsTitle": "Walkthru | Site walks on your floor plans",
+      "walkTermsGet": 200,
+      "walkTermsUpdated": "",
+      "walkPrivacyH1": "",
+      "walkPrivacyGet": 200,
+      "walkPrivacyUpdated": "",
+      "walkFooterPointsAt": [
+        {
+          "app": "Walkthru",
+          "page": "/",
+          "text": "Privacy Policy",
+          "href": "production ref",
+          "kind": "marketing"
+        },
+        {
+          "app": "Walkthru",
+          "page": "/",
+          "text": "Terms of Service",
+          "href": "production ref",
+          "kind": "marketing"
+        },
+        {
+          "app": "Walkthru",
+          "page": "/auth",
+          "text": "Privacy Policy",
+          "href": "production ref",
+          "kind": "marketing"
+        },
+        {
+          "app": "Walkthru",
+          "page": "/auth",
+          "text": "Terms of Service",
+          "href": "production ref",
+          "kind": "marketing"
+        },
+        {
+          "app": "Walkthru",
+          "page": "/privacy",
+          "text": "Privacy Policy",
+          "href": "http://127.0.0.1:3000/privacy",
+          "kind": "internal"
+        },
+        {
+          "app": "Walkthru",
+          "page": "/privacy",
+          "text": "Terms of Service",
+          "href": "http://127.0.0.1:3000/terms",
+          "kind": "internal"
+        },
+        {
+          "app": "Walkthru",
+          "page": "/privacy",
+          "text": "Terms of Service",
+          "href": "http://127.0.0.1:3000/terms",
+          "kind": "internal"
+        },
+        {
+          "app": "Walkthru",
+          "page": "/terms",
+          "text": "Privacy Policy",
+          "href": "http://127.0.0.1:3000/privacy",
+          "kind": "internal"
+        }
+      ],
+      "surveyAuthPointsAt": [
+        {
+          "app": "Survey",
+          "page": "/terms.html",
+          "text": "Privacy Policy",
+          "href": "http://127.0.0.1:5173/privacy.html",
+          "kind": "internal"
+        },
+        {
+          "app": "Survey",
+          "page": "Welcome back",
+          "text": "Terms of Service",
+          "href": "http://127.0.0.1:5173/terms.html",
+          "kind": "internal"
+        },
+        {
+          "app": "Survey",
+          "page": "Welcome back",
+          "text": "Privacy Policy",
+          "href": "http://127.0.0.1:5173/privacy.html",
+          "kind": "internal"
+        },
+        {
+          "app": "Survey",
+          "page": "Create account",
+          "text": "Terms of Service",
+          "href": "http://127.0.0.1:5173/terms.html",
+          "kind": "internal"
+        },
+        {
+          "app": "Survey",
+          "page": "Create account",
+          "text": "Privacy Policy",
+          "href": "http://127.0.0.1:5173/privacy.html",
+          "kind": "internal"
+        },
+        {
+          "app": "Survey",
+          "page": "Create account",
+          "text": "Terms of Service",
+          "href": "http://127.0.0.1:5173/terms.html",
+          "kind": "internal"
+        },
+        {
+          "app": "Survey",
+          "page": "Create account",
+          "text": "Privacy Policy",
+          "href": "http://127.0.0.1:5173/privacy.html",
+          "kind": "internal"
+        }
+      ],
+      "plotLegal": []
+    }
+  },
+  "help": {
+    "plotOpens": [],
+    "surveyMenu": [
+      "Projects",
+      "Templates"
+    ],
+    "surveyMissing": true,
+    "surveyPkgVsDialog": {
+      "pkg": "0.1.48",
+      "dialog": "",
+      "match": false
+    }
+  },
+  "findings": [],
+  "failed": [],
+  "version": {
+    "surveyPkg": "0.1.48",
+    "walkPkg": "0.1.0",
+    "plotPkg": "0.1.0"
+  },
+  "seed": " p119-seed-ok | (1 row)",
+  "wipe": "    status    | protected_left | eddie_role | p19_rows |    sample_name     | leftover_users  | --------------+----------------+------------+----------+--------------------+---------------- |  p119-wipe-ok |              2 | editor     |        0 | E2E Sample Project |              0 | (1 row)"
+}
