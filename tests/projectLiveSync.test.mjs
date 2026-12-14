@@ -335,7 +335,7 @@ test('one screen throwing never stops the others hearing a change', () => {
 });
 
 test('the migration adds exactly the three list tables to the publication, guarded and idempotent', () => {
-  const sql = readFileSync(new URL('../supabase/migrations/20261212120000_project_lists_realtime.sql', import.meta.url), 'utf8');
+  const sql = readFileSync(new URL('../supabase/migrations/20261214230000_project_lists_realtime.sql', import.meta.url), 'utf8');
   assert.match(sql, /array\['project_items', 'project_photos', 'project_photo_links'\]/);
   assert.match(sql, /alter publication supabase_realtime add table public\.%I/);
   assert.match(sql, /not exists \(\s*select 1 from pg_publication_tables/);

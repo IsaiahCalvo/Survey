@@ -4,7 +4,7 @@
    they opened or the tab came back into view, so two people on one project
    saw each other's work only after a reload. They now listen to Supabase
    Realtime `postgres_changes` on their own tables, filtered to the open
-   project (migration 20261212120000_project_lists_realtime.sql adds the three
+   project (migration 20261214230000_project_lists_realtime.sql adds the three
    tables to the supabase_realtime publication; each table's SELECT policy
    still decides who hears a row).
 
