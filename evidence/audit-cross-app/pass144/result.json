@@ -1,0 +1,627 @@
+{
+  "jwt": {
+    "before": "3600",
+    "final": "3600",
+    "after": "3600"
+  },
+  "attest": {
+    "eddie": "editor",
+    "sample": "E2E Sample Project",
+    "p19": "0",
+    "leftover": "0",
+    "leftoverJobs": "0",
+    "leftoverItems": "0",
+    "plotJobs": [
+      "P12Pass12Job"
+    ],
+    "jwt": "3600"
+  },
+  "table": [
+    {
+      "app": "Plot",
+      "surface": "Home",
+      "expected": "P12 listed, not opened",
+      "seen": {
+        "plotHome": "Plot Shop drawings for a job. One .plt in the job folder. New Project Open… RECENT P12Pass12Job · P12Pass12Plot.plt"
+      }
+    },
+    {
+      "app": "Survey",
+      "surface": "Home labels nav",
+      "expected": "Labels list with counts; site/clash from seed",
+      "seen": {
+        "navCopy": "All files 2 Shared by me 1 Shared with me 0 Labels clash 1 site 1",
+        "homeCopy": "Home Survey Documents All files 2 Shared by me 1 Shared with me 0 Labels clash 1 site 1 Projects Templates Library Archive PO P144 Owner Synced · Pro Documents 2 files Ctrl K Export list New / Import Needs review In progress Reviewed Revise…"
+      }
+    },
+    {
+      "app": "Survey",
+      "surface": "Home label popover",
+      "expected": "Add/remove chips only — no recolor, rename, or merge",
+      "seen": {
+        "popCopy": "P144 other.pdf clash site"
+      }
+    },
+    {
+      "app": "Survey",
+      "surface": "Home add/dupes/emoji/long",
+      "expected": "Emoji kept; Clash vs clash one chip; long name cut to 40",
+      "seen": {
+        "afterAdd": "All files 2 Shared by me 1 Shared with me 0 Labels 🔥 1 Clash 2 LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL 1 site 1",
+        "db": "[{\"user_id\" : \"c44f1111-0001-4000-8000-000000000001\", \"document_id\" : \"a44f1111-0102-4000-8000-000000000102\", \"tag\" : \"🔥\"}, {\"user_id\" : \"c44f1111-0001-4000-8000-000000000001\", \"document_id\" : \"a44f1111-0101-4000-8000-000000000101\", \"tag\" : \"clash\"}, {\"user_id\" : \"c44f1111-0001-4000-8000-000000000001\", \"document_id\" : \"a44f1111-0102-4000-8000-000000000102\", \"tag\" : \"Clash\"}, {\"user_id\" : \"c44f1111-0001-4000-8000-000000000001\", \"document_id\" : \"a44f1111-0102-4000-8000-000000000102\", \"tag\" : \"LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL\"}, {\"user_id\" : \"c44f1111-0001-4000-8000-000000000001\", \"document_id\" : \"a44f1111-0101-4000-8000-000000000101\", \"tag\" : \"site\"}]"
+      }
+    },
+    {
+      "app": "Survey",
+      "surface": "Home label filter + count",
+      "expected": "Filter updates and count matches listed files",
+      "seen": {
+        "filtered": "Home Survey Documents All files 2 Shared by me 1 Shared with me 0 Labels 🔥 1 Clash 2 LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL 1 site 1 Projects Templates Library Archive PO P144 Owner Synced · Pro Documents 2 files Ctrl K Export list New /…"
+      }
+    },
+    {
+      "app": "Survey",
+      "surface": "Home persistence",
+      "expected": "Labels still there after reload",
+      "seen": {
+        "afterReload": "All files 2 Shared by me 1 Shared with me 0 Labels 🔥 1 Clash 2 LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL 1 site 1"
+      }
+    },
+    {
+      "app": "Survey",
+      "surface": "Issue tag chips",
+      "expected": "clash, high, emoji chips; counts from items",
+      "seen": {
+        "issueRows": [
+          {
+            "code": "ISS-3",
+            "title": "P144 both emoji",
+            "tags": [
+              "clash",
+              "high"
+            ]
+          },
+          {
+            "code": "ISS-2",
+            "title": "P144 high only",
+            "tags": [
+              "high"
+            ]
+          },
+          {
+            "code": "ISS-1",
+            "title": "P144 clash only",
+            "tags": [
+              "clash"
+            ]
+          }
+        ],
+        "issueChips": "Created by me Assigned to me Due soon Overdue Unstarted 0 Started 3 Done 0 🔥 clash high Any assignee"
+      }
+    },
+    {
+      "app": "Survey",
+      "surface": "Issue label filter",
+      "expected": "Filter shows clash items only",
+      "seen": {
+        "filteredIssues": [
+          {
+            "code": "ISS-3",
+            "title": "P144 both emoji",
+            "tags": [
+              "clash",
+              "high"
+            ]
+          },
+          {
+            "code": "ISS-1",
+            "title": "P144 clash only",
+            "tags": [
+              "clash"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "app": "Survey",
+      "surface": "Issue add/dupes/emoji/long",
+      "expected": "Clash vs clash one tag; emoji kept; 41 chars sliced to 40",
+      "seen": {
+        "afterIssueAdd": "clash 🔥prio XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX",
+        "db": "[{\"kind\" : \"task\", \"n\" : 1, \"title\" : \"P144 task clash\", \"status\" : \"open\", \"tags\" : [\"clash\"]}, {\"kind\" : \"issue\", \"n\" : 1, \"title\" : \"P144 clash only\", \"status\" : \"open\", \"tags\" : [\"clash\",\"🔥prio\",\"XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX\"]}, {\"kind\" : \"issue\", \"n\" : 2, \"title\" : \"P144 high only\", \"status\" : \"open\", \"tags\" : [\"high\"]}, {\"kind\" : \"issue\", \"n\" : 3, \"title\" : \"P144 both emoji\", \"status\" : \"open\", \"tags\" : [\"clash\",\"high\",\"🔥\"]}]"
+      }
+    },
+    {
+      "app": "Survey",
+      "surface": "Delete label on one item",
+      "expected": "Removed from that item only; other items keep clash",
+      "seen": {
+        "afterRemove": "[{\"kind\" : \"task\", \"n\" : 1, \"title\" : \"P144 task clash\", \"status\" : \"open\", \"tags\" : [\"clash\"]}, {\"kind\" : \"issue\", \"n\" : 1, \"title\" : \"P144 clash only\", \"status\" : \"open\", \"tags\" : [\"🔥prio\",\"XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX\"]}, {\"kind\" : \"issue\", \"n\" : 2, \"title\" : \"P144 high only\", \"status\" : \"open\", \"tags\" : [\"high\"]}, {\"kind\" : \"issue\", \"n\" : 3, \"title\" : \"P144 both emoji\", \"status\" : \"open\", \"tags\" : [\"clash\",\"high\",\"🔥\"]}]",
+        "chipsAfterRemove": "Created by me Assigned to me Due soon Overdue Unstarted 0 Started 3 Done 0 🔥 🔥prio clash high XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX Any assignee"
+      }
+    },
+    {
+      "app": "Survey",
+      "surface": "Rename/recolor/merge",
+      "expected": "No first-class rename, recolor, or merge for issue or Home labels",
+      "seen": {
+        "issueHasRenameUi": false,
+        "homeHasRecolorMerge": false
+      }
+    },
+    {
+      "app": "Survey",
+      "surface": "Issue label persistence",
+      "expected": "Tags persist across reload",
+      "seen": {
+        "persistIssues": [
+          {
+            "code": "ISS-3",
+            "title": "P144 both emoji",
+            "tags": [
+              "clash",
+              "high"
+            ]
+          },
+          {
+            "code": "ISS-2",
+            "title": "P144 high only",
+            "tags": [
+              "high"
+            ]
+          },
+          {
+            "code": "ISS-1",
+            "title": "P144 clash only",
+            "tags": [
+              "🔥prio",
+              "XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX"
+            ]
+          }
+        ],
+        "db": "[{\"kind\" : \"task\", \"n\" : 1, \"title\" : \"P144 task clash\", \"status\" : \"open\", \"tags\" : [\"clash\"]}, {\"kind\" : \"issue\", \"n\" : 1, \"title\" : \"P144 clash only\", \"status\" : \"open\", \"tags\" : [\"🔥prio\",\"XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX\"]}, {\"kind\" : \"issue\", \"n\" : 2, \"title\" : \"P144 high only\", \"status\" : \"open\", \"tags\" : [\"high\"]}, {\"kind\" : \"issue\", \"n\" : 3, \"title\" : \"P144 both emoji\", \"status\" : \"open\", \"tags\" : [\"clash\",\"high\",\"🔥\"]}]"
+      }
+    },
+    {
+      "app": "Survey",
+      "surface": "Files Plot tags",
+      "expected": "Plot job name only, no device-type tags",
+      "seen": {
+        "filesCopy": "Home Survey Documents Projects Templates Library Archive PO P144 Owner Synced · Pro Projects 2 projects Ctrl K New project P144ZIG307e job P P P 3 P144 other job P P 2 New / Import Send to Plot Send to Walkthru Manage team Files Issues Task…"
+      }
+    },
+    {
+      "app": "Survey",
+      "surface": "Editor Home labels",
+      "expected": "Home labels are personal, not shared with the editor",
+      "seen": {
+        "editorHome": "All files 2 Shared by me 0 Shared with me 2 Labels No labels yet"
+      }
+    },
+    {
+      "app": "Survey",
+      "surface": "Editor issue labels",
+      "expected": "Editor can add/remove issue labels on the shared project",
+      "seen": {
+        "edAdd": true,
+        "editorDetail": "clash high 🔥 editor-tag",
+        "db": "[{\"kind\" : \"task\", \"n\" : 1, \"title\" : \"P144 task clash\", \"status\" : \"open\", \"tags\" : [\"clash\"]}, {\"kind\" : \"issue\", \"n\" : 1, \"title\" : \"P144 clash only\", \"status\" : \"open\", \"tags\" : [\"🔥prio\",\"XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX\"]}, {\"kind\" : \"issue\", \"n\" : 2, \"title\" : \"P144 high only\", \"status\" : \"open\", \"tags\" : [\"high\"]}, {\"kind\" : \"issue\", \"n\" : 3, \"title\" : \"P144 both emoji\", \"status\" : \"open\", \"tags\" : [\"clash\",\"high\",\"🔥\",\"editor-tag\"]}]"
+      }
+    },
+    {
+      "app": "Survey",
+      "surface": "Viewer issue labels",
+      "expected": "Viewer can see labels but cannot add or remove",
+      "seen": {
+        "vwAdd": false,
+        "vwRemove": false,
+        "viewerDetail": "clash high 🔥 editor-tag"
+      }
+    },
+    {
+      "app": "Survey",
+      "surface": "Viewer Home labels",
+      "expected": "Viewer has own empty Labels list; cannot manage owner's tags",
+      "seen": {
+        "viewerHome": "All files 1 Shared by me 0 Shared with me 1 Labels No labels yet",
+        "viewerAddLabel": true
+      }
+    },
+    {
+      "app": "Walkthru",
+      "surface": "Templates categories",
+      "expected": "Create/rename/recolor/delete pin categories on a template",
+      "seen": {
+        "templatesCopy": "Home Walkthru Documents 1 Projects Templates 0 Archive PO P144 Owner Synced · Pro Templates 0 templates · reusable sets of Categories Search templates Node set to icon only New template No templates yet. Create a template to get started."
+      }
+    },
+    {
+      "app": "Walkthu",
+      "surface": "Create category",
+      "expected": "New pin category with name (emoji allowed)",
+      "seen": {
+        "afterCat": "Home Walkthru Documents 1 Projects Templates 1 Archive PO P144 Owner Synced · Pro Templates 1 template · reusable sets of Categories Search templates Node set to icon only New template Select P144 template 1 P P144 template 1 category Categ…"
+      }
+    },
+    {
+      "app": "Survey",
+      "surface": "Home filter site",
+      "expected": "site filter hides the untagged-other file",
+      "seen": {
+        "siteFilter": "Home Survey Documents All files 2 Shared by me 1 Shared with me 0 Labels 🔥 1 Clash 2 site 1 Projects Templates Library Archive PO P144 Owner Synced · Pro Documents 1 file Ctrl K Export list New / Import Needs review In progress Reviewed Re…"
+      }
+    },
+    {
+      "app": "Survey",
+      "surface": "Issue labels per project",
+      "expected": "Second project has no clash/high chips",
+      "seen": {
+        "otherIssues": "Home Survey Documents Projects Templates Library Archive PO P144 Owner Synced · Pro Projects 2 projects Ctrl K New project P144ZIG307e job P P P 3 P144 other job P P 2 New / Import Send to Plot Send to Walkthru Manage team Files Issues Task…"
+      }
+    },
+    {
+      "app": "Survey",
+      "surface": "Task labels",
+      "expected": "Tasks share the same tag chips as issues in one project",
+      "seen": {
+        "tasksCopy": "Home Survey Documents Projects Templates Library Archive PO P144 Owner Synced · Pro Projects 2 projects Ctrl K New project P144ZIG307e job P P P 3 P144 other job P P 2 New / Import Send to Plot Send to Walkthru Manage team Files Issues Task…"
+      }
+    },
+    {
+      "app": "Walkthu",
+      "surface": "Rename category",
+      "expected": "Category title updates in the grid and the inspector",
+      "seen": {
+        "afterRename": "Home Walkthru Documents 1 Projects Templates 1 Archive PO P144 Owner Synced · Pro Templates 1 template · reusable sets of Categories Search templates Node set to icon only New template No templates match your search. P144 template 0 categor…"
+      }
+    },
+    {
+      "app": "Walkthu",
+      "surface": "Recolor category",
+      "expected": "Ring/fill/text color save on the template category",
+      "seen": {
+        "afterColor": "Home Walkthru Documents 1 Projects Templates 1 Archive PO P144 Owner Synced · Pro Templates 1 template · reusable sets of Categories Search templates Node set to icon only New template No templates match your search. P144 template 0 categor…"
+      }
+    },
+    {
+      "app": "Walkthu",
+      "surface": "Delete category",
+      "expected": "Category removed from the template; leftover types stay on pins if any existed",
+      "seen": {
+        "afterDel": "Home Walkthru Documents 1 Projects Templates 1 Archive PO P144 Owner Synced · Pro Templates 1 template · reusable sets of Categories Search templates Node set to icon only New template No templates match your search. P144 template 0 categor…"
+      }
+    },
+    {
+      "app": "Walkthu",
+      "surface": "Walk vs Survey labels",
+      "expected": "Survey issue labels do not carry into Walkthru",
+      "seen": {
+        "walkView": "Home Walkthru Documents 1 Projects Templates 1 Archive PO P144 Owner Synced · Pro Documents 1 document Search documents Select New / Import File Project Last edited ↓ Size P144-W1 P144ZIG307e job 2:00 AM Dec 14, 2026 Preview P144-W1 P144ZIG…",
+        "types": "[\"P144 Camera\", \"P144 Door\"]"
+      }
+    },
+    {
+      "app": "Walkthu",
+      "surface": "Editor templates",
+      "expected": "Editor does not see unshared owner templates",
+      "seen": {
+        "edTpl": "Home Walkthru Documents 1 Projects Templates 0 Archive PE P144 Eddie Editor Synced · Pro Templates 0 templates · reusable sets of Categories Search templates Node set to icon only New template No templates yet. Create a template to get star…"
+      }
+    },
+    {
+      "app": "Walkthu",
+      "surface": "Viewer templates",
+      "expected": "Viewer cannot create or recolor categories",
+      "seen": {
+        "vwTpl": "Home Walkthru Documents 1 Projects Templates 0 Archive PV P144 Vera Viewer Synced · Free Templates 0 templates · reusable sets of Categories Search templates Node set to icon only New template No templates yet. Create a template to get star…"
+      }
+    },
+    {
+      "app": "Plot",
+      "surface": "Desk",
+      "expected": "Throwaway job opens; P12 not used",
+      "seen": {
+        "desk": "Plot File P144ZIG307e A A1 Saved Issue Floor plan 25% STENCIL Search Blocks CAMERAS IP C C DOORS CR CR · Doors D D · Doors DC DC · Doors MOTIONS MD MD BUTTONS PB PB ACP IP ACP ACP INTERCOMS IP IC IC SWITCHES IP Switch SW WAPS IP WAP WAP FUR…"
+      }
+    },
+    {
+      "app": "Plot",
+      "surface": "Layers",
+      "expected": "Hide/lock only",
+      "seen": {
+        "layersCopy": "Cameras Doors Motions Buttons ACP Intercoms Switches WAPs Furniture Notes Markers Underlay Shapes",
+        "rename": 0
+      }
+    },
+    {
+      "app": "Plot",
+      "surface": "Layer hide",
+      "expected": "Hide does not rename or delete",
+      "seen": {
+        "afterHide": "Cameras Doors Motions Buttons ACP Intercoms Switches WAPs Furniture Notes Markers Underlay Shapes"
+      }
+    },
+    {
+      "app": "Plot",
+      "surface": "Stencil categories",
+      "expected": "Built-in groups only",
+      "seen": {
+        "stencilCopy": "Plot File P144ZIG307e A A1 Saved Issue Floor plan 31% CA DO MO BU AC IN SW WA FU Drop a floor-plan PDF or image here, or use Place ▸ Underlay. Place floor plan Systems Description Sheet in Set 1 of 1 Drawing Number A1 Drawing Size Arch D Dr…"
+      }
+    }
+  ],
+  "notes": [
+    "[2026-12-14T06:48:59.304Z] DO\n    status    | users | projects | seed_events | walks \n--------------+-------+----------+-------------+-------\n p144-seed-ok |     3 |        2 |           7 |     1\n(1 row)",
+    "[2026-12-14T06:48:59.658Z] docs 2",
+    "[2026-12-14T06:48:59.725Z] tags seed [{\"user_id\" : \"c44f1111-0001-4000-8000-000000000001\", \"document_id\" : \"a44f1111-0101-4000-8000-000000000101\", \"tag\" : \"clash\"}, {\"user_id\" : \"c44f1111-0001-4000-8000-000000000001\", \"document_id\" : \"a44f1111-0101-4000-8000-000000000101\", \"tag\" : \"site\"}]",
+    "[2026-12-14T06:49:01.442Z] ROW Plot Home {\"plotHome\":\"Plot Shop drawings for a job. One .plt in the job folder. New Project Open… RECENT P12Pass12Job · P12Pass12Plot.plt\"}",
+    "[2026-12-14T06:49:04.185Z] sign owner {\"ok\":true}",
+    "[2026-12-14T06:49:06.339Z] ROW Survey Home labels nav {\"navCopy\":\"All files 2 Shared by me 1 Shared with me 0 Labels clash 1 site 1\",\"homeCopy\":\"Home Survey Documents All files 2 Shared by me 1 Shared with me 0 Labels clash 1 site 1 Projects Templates Library Archive PO P144 Owner Synced · Pro Documents 2 files Ctrl K Export list New / Import Needs review In progress Reviewed Revise…\"}",
+    "[2026-12-14T06:49:08.009Z] ROW Survey Home label popover {\"popCopy\":\"P144 other.pdf clash site\"}",
+    "[2026-12-14T06:49:09.933Z] ROW Survey Home add/dupes/emoji/long {\"afterAdd\":\"All files 2 Shared by me 1 Shared with me 0 Labels 🔥 1 Clash 2 LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL 1 site 1\",\"db\":\"[{\\\"user_id\\\" : \\\"c44f1111-0001-4000-8000-000000000001\\\", \\\"document_id\\\" : \\\"a44f1111-0102-4000-8000-000000000102\\\", \\\"tag\\\" : \\\"🔥\\\"}, {\\\"user_id\\\" : \\\"c44f1111-0001-4000-8000-000000000001\\\", \\\"document_id\\\" : \\\"a44f1111-0101-4000-8000-00000000…",
+    "[2026-12-14T06:49:11.108Z] ROW Survey Home label filter + count {\"filtered\":\"Home Survey Documents All files 2 Shared by me 1 Shared with me 0 Labels 🔥 1 Clash 2 LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL 1 site 1 Projects Templates Library Archive PO P144 Owner Synced · Pro Documents 2 files Ctrl K Export list New /…\"}",
+    "[2026-12-14T06:49:13.880Z] ROW Survey Home persistence {\"afterReload\":\"All files 2 Shared by me 1 Shared with me 0 Labels 🔥 1 Clash 2 LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL 1 site 1\"}",
+    "[2026-12-14T06:49:17.923Z] ROW Survey Issue tag chips {\"issueRows\":[{\"code\":\"ISS-3\",\"title\":\"P144 both emoji\",\"tags\":[\"clash\",\"high\"]},{\"code\":\"ISS-2\",\"title\":\"P144 high only\",\"tags\":[\"high\"]},{\"code\":\"ISS-1\",\"title\":\"P144 clash only\",\"tags\":[\"clash\"]}],\"issueChips\":\"Created by me Assigned to me Due soon Overdue Unstarted 0 Started 3 Done 0 🔥 clash high Any assignee\"}",
+    "[2026-12-14T06:49:18.997Z] ROW Survey Issue label filter {\"filteredIssues\":[{\"code\":\"ISS-3\",\"title\":\"P144 both emoji\",\"tags\":[\"clash\",\"high\"]},{\"code\":\"ISS-1\",\"title\":\"P144 clash only\",\"tags\":[\"clash\"]}]}",
+    "[2026-12-14T06:49:23.046Z] ROW Survey Issue add/dupes/emoji/long {\"afterIssueAdd\":\"clash 🔥prio XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX\",\"db\":\"[{\\\"kind\\\" : \\\"task\\\", \\\"n\\\" : 1, \\\"title\\\" : \\\"P144 task clash\\\", \\\"status\\\" : \\\"open\\\", \\\"tags\\\" : [\\\"clash\\\"]}, {\\\"kind\\\" : \\\"issue\\\", \\\"n\\\" : 1, \\\"title\\\" : \\\"P144 clash only\\\", \\\"status\\\" : \\\"open\\\", \\\"tags\\\" : [\\\"clash\\\",\\\"🔥prio\\\",\\\"XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX\\\"]}, {\\\"kind\\\" : \\\"i…",
+    "[2026-12-14T06:49:24.448Z] ROW Survey Delete label on one item {\"afterRemove\":\"[{\\\"kind\\\" : \\\"task\\\", \\\"n\\\" : 1, \\\"title\\\" : \\\"P144 task clash\\\", \\\"status\\\" : \\\"open\\\", \\\"tags\\\" : [\\\"clash\\\"]}, {\\\"kind\\\" : \\\"issue\\\", \\\"n\\\" : 1, \\\"title\\\" : \\\"P144 clash only\\\", \\\"status\\\" : \\\"open\\\", \\\"tags\\\" : [\\\"🔥prio\\\",\\\"XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX\\\"]}, {\\\"kind\\\" : \\\"issue\\\", \\\"n\\\" : 2, \\\"title\\\" : \\\"P144 high only\\\", \\\"status\\\" : \\\"open\\\",…",
+    "[2026-12-14T06:49:24.929Z] ROW Survey Rename/recolor/merge {\"issueHasRenameUi\":false,\"homeHasRecolorMerge\":false}",
+    "[2026-12-14T06:49:29.593Z] ROW Survey Issue label persistence {\"persistIssues\":[{\"code\":\"ISS-3\",\"title\":\"P144 both emoji\",\"tags\":[\"clash\",\"high\"]},{\"code\":\"ISS-2\",\"title\":\"P144 high only\",\"tags\":[\"high\"]},{\"code\":\"ISS-1\",\"title\":\"P144 clash only\",\"tags\":[\"🔥prio\",\"XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX\"]}],\"db\":\"[{\\\"kind\\\" : \\\"task\\\", \\\"n\\\" : 1, \\\"title\\\" : \\\"P144 task clash\\\", \\\"status\\\" : \\\"open\\\", \\\"tags\\\" : [\\\"clash\\\"]}, {\\\"kind\\\" :…",
+    "[2026-12-14T06:49:31.597Z] ROW Survey Files Plot tags {\"filesCopy\":\"Home Survey Documents Projects Templates Library Archive PO P144 Owner Synced · Pro Projects 2 projects Ctrl K New project P144ZIG307e job P P P 3 P144 other job P P 2 New / Import Send to Plot Send to Walkthru Manage team Files Issues Task…\"}",
+    "[2026-12-14T06:49:34.356Z] sign editor {\"ok\":true}",
+    "[2026-12-14T06:49:36.477Z] ROW Survey Editor Home labels {\"editorHome\":\"All files 2 Shared by me 0 Shared with me 2 Labels No labels yet\"}",
+    "[2026-12-14T06:49:41.603Z] ROW Survey Editor issue labels {\"edAdd\":true,\"editorDetail\":\"clash high 🔥 editor-tag\",\"db\":\"[{\\\"kind\\\" : \\\"task\\\", \\\"n\\\" : 1, \\\"title\\\" : \\\"P144 task clash\\\", \\\"status\\\" : \\\"open\\\", \\\"tags\\\" : [\\\"clash\\\"]}, {\\\"kind\\\" : \\\"issue\\\", \\\"n\\\" : 1, \\\"title\\\" : \\\"P144 clash only\\\", \\\"status\\\" : \\\"open\\\", \\\"tags\\\" : [\\\"🔥prio\\\",\\\"XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX\\\"]}, {\\\"kind\\\" : \\\"issue\\\", \\\"n\\\" : 2, \\\"title\\…",
+    "[2026-12-14T06:49:44.345Z] sign viewer {\"ok\":true}",
+    "[2026-12-14T06:49:47.565Z] ROW Survey Viewer issue labels {\"vwAdd\":false,\"vwRemove\":false,\"viewerDetail\":\"clash high 🔥 editor-tag\"}",
+    "[2026-12-14T06:49:50.168Z] ROW Survey Viewer Home labels {\"viewerHome\":\"All files 1 Shared by me 0 Shared with me 1 Labels No labels yet\",\"viewerAddLabel\":true}",
+    "[2026-12-14T06:49:53.685Z] walk sign {\"ok\":true}",
+    "[2026-12-14T06:49:55.156Z] ROW Walkthru Templates categories {\"templatesCopy\":\"Home Walkthru Documents 1 Projects Templates 0 Archive PO P144 Owner Synced · Pro Templates 0 templates · reusable sets of Categories Search templates Node set to icon only New template No templates yet. Create a template to get started.\"}",
+    "[2026-12-14T06:49:59.833Z] ROW Walkthu Create category {\"afterCat\":\"Home Walkthru Documents 1 Projects Templates 1 Archive PO P144 Owner Synced · Pro Templates 1 template · reusable sets of Categories Search templates Node set to icon only New template Select P144 template 1 P P144 template 1 category Categ…\"}",
+    "[2026-12-14T06:50:00.234Z] FAIL locator.fill: Error: Element is not an <input>, <textarea>, <select> or [contenteditable] and does not have a role allowing [aria-readonly]\nCall log:\n  - waiting for getByLabel(/name|category/i).first()\n    - locator resolved to <button type=\"button\" data-tip-side=\"below\" data-tip=\"Rename template\" aria-label=\"Rename template\" class=\"inline-flex h-6 w-6 shrink-0 cursor-pointer items-center justify-center rounded-[6px] text-[var(--ink-muted)] hover:text-[var(--ink)] pointer-coarse:h-11 pointer-coarse:w-11 pointer-coarse:min-h-[44px] pointer-coarse:min-w-[44px] pointer-coarse:-my-2 max-md:h-11 max-md:w-11 max-md:min-h-[44px] max-md:min-w-[44px] max-md:-my-2\">…</button>\n    - fill(\"P144 Camera renamed\")\n  - attempting fill action\n    - waiting for element to be visible, enabled and editable\n\n    at /tmp/p144.mjs:512:21",
+    "[2026-12-14T06:51:01.516Z] DO\n    status    | users | projects | seed_events | walks \n--------------+-------+----------+-------------+-------\n p144-seed-ok |     3 |        2 |           7 |     1\n(1 row)",
+    "[2026-12-14T06:51:02.097Z] plotGen ok sheets=1 devices=1 layers=Cameras,Doors,Motions,Buttons,ACP,Intercoms,Switches,WAPs,Furniture,Notes,Markers,Underlay,Shapes status=0",
+    "[2026-12-14T06:51:08.092Z] ROW Survey Home filter site {\"siteFilter\":\"Home Survey Documents All files 2 Shared by me 1 Shared with me 0 Labels 🔥 1 Clash 2 site 1 Projects Templates Library Archive PO P144 Owner Synced · Pro Documents 1 file Ctrl K Export list New / Import Needs review In progress Reviewed Re…\"}",
+    "[2026-12-14T06:51:12.286Z] ROW Survey Issue labels per project {\"otherIssues\":\"Home Survey Documents Projects Templates Library Archive PO P144 Owner Synced · Pro Projects 2 projects Ctrl K New project P144ZIG307e job P P P 3 P144 other job P P 2 New / Import Send to Plot Send to Walkthru Manage team Files Issues Task…\"}",
+    "[2026-12-14T06:51:16.046Z] ROW Survey Task labels {\"tasksCopy\":\"Home Survey Documents Projects Templates Library Archive PO P144 Owner Synced · Pro Projects 2 projects Ctrl K New project P144ZIG307e job P P P 3 P144 other job P P 2 New / Import Send to Plot Send to Walkthru Manage team Files Issues Task…\"}",
+    "[2026-12-14T06:51:19.751Z] walk {\"ok\":true}",
+    "[2026-12-14T06:51:23.450Z] ROW Walkthu Rename category {\"afterRename\":\"Home Walkthru Documents 1 Projects Templates 1 Archive PO P144 Owner Synced · Pro Templates 1 template · reusable sets of Categories Search templates Node set to icon only New template No templates match your search. P144 template 0 categor…\"}",
+    "[2026-12-14T06:51:25.695Z] ROW Walkthu Recolor category {\"afterColor\":\"Home Walkthru Documents 1 Projects Templates 1 Archive PO P144 Owner Synced · Pro Templates 1 template · reusable sets of Categories Search templates Node set to icon only New template No templates match your search. P144 template 0 categor…\"}",
+    "[2026-12-14T06:51:26.316Z] ROW Walkthu Delete category {\"afterDel\":\"Home Walkthru Documents 1 Projects Templates 1 Archive PO P144 Owner Synced · Pro Templates 1 template · reusable sets of Categories Search templates Node set to icon only New template No templates match your search. P144 template 0 categor…\"}",
+    "[2026-12-14T06:51:29.294Z] ROW Walkthu Walk vs Survey labels {\"walkView\":\"Home Walkthru Documents 1 Projects Templates 1 Archive PO P144 Owner Synced · Pro Documents 1 document Search documents Select New / Import File Project Last edited ↓ Size P144-W1 P144ZIG307e job 2:00 AM Dec 14, 2026 Preview P144-W1 P144ZIG…\",\"types\":\"[\\\"P144 Camera\\\", \\\"P144 Door\\\"]\"}",
+    "[2026-12-14T06:51:32.995Z] walk editor {\"ok\":true}",
+    "[2026-12-14T06:51:34.083Z] ROW Walkthu Editor templates {\"edTpl\":\"Home Walkthru Documents 1 Projects Templates 0 Archive PE P144 Eddie Editor Synced · Pro Templates 0 templates · reusable sets of Categories Search templates Node set to icon only New template No templates yet. Create a template to get star…\"}",
+    "[2026-12-14T06:51:37.960Z] walk viewer {\"ok\":true}",
+    "[2026-12-14T06:51:39.092Z] ROW Walkthu Viewer templates {\"vwTpl\":\"Home Walkthru Documents 1 Projects Templates 0 Archive PV P144 Vera Viewer Synced · Free Templates 0 templates · reusable sets of Categories Search templates Node set to icon only New template No templates yet. Create a template to get star…\"}",
+    "[2026-12-14T06:51:42.651Z] ROW Plot Desk {\"desk\":\"Plot File P144ZIG307e A A1 Saved Issue Floor plan 25% STENCIL Search Blocks CAMERAS IP C C DOORS CR CR · Doors D D · Doors DC DC · Doors MOTIONS MD MD BUTTONS PB PB ACP IP ACP ACP INTERCOMS IP IC IC SWITCHES IP Switch SW WAPS IP WAP WAP FUR…\"}",
+    "[2026-12-14T06:51:43.793Z] ROW Plot Layers {\"layersCopy\":\"Cameras Doors Motions Buttons ACP Intercoms Switches WAPs Furniture Notes Markers Underlay Shapes\",\"rename\":0}",
+    "[2026-12-14T06:51:44.834Z] ROW Plot Layer hide {\"afterHide\":\"Cameras Doors Motions Buttons ACP Intercoms Switches WAPs Furniture Notes Markers Underlay Shapes\"}",
+    "[2026-12-14T06:51:45.827Z] ROW Plot Stencil categories {\"stencilCopy\":\"Plot File P144ZIG307e A A1 Saved Issue Floor plan 31% CA DO MO BU AC IN SW WA FU Drop a floor-plan PDF or image here, or use Place ▸ Underlay. Place floor plan Systems Description Sheet in Set 1 of 1 Drawing Number A1 Drawing Size Arch D Dr…\"}",
+    "[2026-12-14T06:52:29.362Z] DO\n    status    | users | projects | seed_events | walks \n--------------+-------+----------+-------------+-------\n p144-seed-ok |     3 |        2 |           7 |     1\n(1 row)",
+    "[2026-12-14T06:53:00.089Z] walk c {\"body\":\"Home Walkthru Documents 1 Projects Templates 1 Archive PO P144 Owner Synced · Pro Templates 1 template · reusable sets of Categories Search templates Node set to icon only New template No templates match your search. P144 template 0 categories Categories + Add category Pick a category, or add one, to set how its Node looks.\",\"types\":\"[{\\\"name\\\" : \\\"P144 Camera\\\", \\\"color\\\" : \\\"#e11d48\\\"},",
+    "[2026-12-14T06:53:15.803Z] DO\n    status    | users | projects | seed_events | walks \n--------------+-------+----------+-------------+-------\n p144-seed-ok |     3 |        2 |           7 |     1\n(1 row)",
+    "[2026-12-14T06:53:21.583Z] FAIL locator.click: Element is not visible\nCall log:\n  - waiting for locator('input:not([placeholder])').first()\n    - locator resolved to <input type=\"file\" class=\"hidden\" data-testid=\"home-upload-input\" accept=\".vsdx,.pdf,.jpg,.jpeg,.png,.heic,.heif,application/pdf,image/png,image/jpeg,image/heic,image/heif\"/>\n  - attempting click action\n    - scrolling into view if needed\n\n    at /tmp/p144c.mjs:105:19",
+    "[2026-12-14T06:53:28.189Z] DO\n    status    | users | projects | seed_events | walks \n--------------+-------+----------+-------------+-------\n p144-seed-ok |     3 |        2 |           7 |     1\n(1 row)",
+    "[2026-12-14T06:53:59.184Z] walk c {\"body\":\"Home Walkthru Documents 1 Projects Templates 1 Archive PO P144 Owner Synced · Pro Templates 1 template · reusable sets of Categories Search templates Node set to icon only New template No templates match your search. P144 template 0 categories Categories + Add category Pick a category, or add one, to set how its Node looks.\",\"types\":\"[{\\\"name\\\" : \\\"P144 Camera\\\", \\\"color\\\" : \\\"#e11d48\\\"},",
+    "[2026-12-14T06:54:09.979Z] DO\n    status    | users | projects | seed_events | walks \n--------------+-------+----------+-------------+-------\n p144-seed-ok |     3 |        2 |           7 |     1\n(1 row)",
+    "[2026-12-14T06:54:40.473Z] walk c {\"body\":\"Home Walkthru Documents 1 Projects Templates 1 Archive PO P144 Owner Synced · Pro Templates 1 template · reusable sets of Categories Search templates Node set to icon only New template No templates match your search. P144 template 0 categories Categories + Add category Pick a category, or add one, to set how its Node looks.\",\"types\":\"[{\\\"name\\\" : \\\"P144 Camera\\\", \\\"color\\\" : \\\"#e11d48\\\"},",
+    "[2026-12-14T06:54:59.940Z] DO\n    status    | users | projects | seed_events | walks \n--------------+-------+----------+-------------+-------\n p144-seed-ok |     3 |        2 |           7 |     1\n(1 row)",
+    "[2026-12-14T06:55:24.395Z] FAIL locator.click: Timeout 20000ms exceeded.\nCall log:\n  - waiting for getByRole('button', { name: /Add category/i }).first()\n    - locator resolved to <button type=\"button\" class=\"flex h-[58px] items-center justify-center gap-2 rounded-[6px] border border-dashed px-3 text-[13px] text-[var(--ink-muted)] hover:text-[var(--ink)] cursor-pointer disabled:cursor-not-allowed\">…</button>\n  - attempting click action\n    2 × waiting for element to be visible, enabled and stable\n      - element is visible, enabled and stable\n      - scrolling into view if needed\n      - done scrolling\n      - <div class=\"fixed inset-0 flex items-center justify-center bg-[var(--scrim)] px-4 backdrop-blur-[8px] [animation:wt-scrim-in_var(--motion-dialog)_var(--ease-out)] z-[120]\">…</div> intercepts pointer events\n    - retrying click action\n    - waiting 20ms\n    2 × waiting for element to be visible, enabled and stable\n      - element is visible, enabled and stable\n      - scrolling into view if needed\n      - done scrolling\n      - <div class=\"fixed inset-0 flex items-center justify-center bg-[var(--scrim)] px-4 backdrop-blur-[8px] [animation:wt-scrim-in_var(--motion-dialog)_var(--ease-out)] z-[120]\">…</div> intercepts pointer events\n    - retrying click action\n      - waiting 100ms\n    38 × waiting for element to be visible, enabled and stable\n       - element is visible, enabled and stable\n       - scrolling into view if needed\n       - done scrolling\n       - <div class=\"fixed inset-0 flex items-center justify-center bg-[var(--scrim)] px-4 backdrop-blur-[8px] [animation:wt-scrim-in_var(--motion-dialog)_var(--ease-out)] z-[120]\">…</div> intercepts pointer events\n     - retrying click action\n       - waiting 500ms\n\n    at /tmp/p144c.mjs:98:69",
+    "[2026-12-14T06:55:31.964Z] DO\n    status    | users | projects | seed_events | walks \n--------------+-------+----------+-------------+-------\n p144-seed-ok |     3 |        2 |           7 |     1\n(1 row)",
+    "[2026-12-14T06:55:56.491Z] FAIL locator.click: Timeout 20000ms exceeded.\nCall log:\n  - waiting for getByRole('button', { name: /Add category/i }).first()\n    - locator resolved to <button type=\"button\" class=\"flex h-[58px] items-center justify-center gap-2 rounded-[6px] border border-dashed px-3 text-[13px] text-[var(--ink-muted)] hover:text-[var(--ink)] cursor-pointer disabled:cursor-not-allowed\">…</button>\n  - attempting click action\n    2 × waiting for element to be visible, enabled and stable\n      - element is visible, enabled and stable\n      - scrolling into view if needed\n      - done scrolling\n      - <div class=\"fixed inset-0 flex items-center justify-center bg-[var(--scrim)] px-4 backdrop-blur-[8px] [animation:wt-scrim-in_var(--motion-dialog)_var(--ease-out)] z-[120]\">…</div> intercepts pointer events\n    - retrying click action\n    - waiting 20ms\n    2 × waiting for element to be visible, enabled and stable\n      - element is visible, enabled and stable\n      - scrolling into view if needed\n      - done scrolling\n      - <div class=\"fixed inset-0 flex items-center justify-center bg-[var(--scrim)] px-4 backdrop-blur-[8px] [animation:wt-scrim-in_var(--motion-dialog)_var(--ease-out)] z-[120]\">…</div> intercepts pointer events\n    - retrying click action\n      - waiting 100ms\n    38 × waiting for element to be visible, enabled and stable\n       - element is visible, enabled and stable\n       - scrolling into view if needed\n       - done scrolling\n       - <div class=\"fixed inset-0 flex items-center justify-center bg-[var(--scrim)] px-4 backdrop-blur-[8px] [animation:wt-scrim-in_var(--motion-dialog)_var(--ease-out)] z-[120]\">…</div> intercepts pointer events\n     - retrying click action\n       - waiting 500ms\n\n    at /tmp/p144c.mjs:98:69",
+    "[2026-12-14T06:56:07.817Z] DO\n    status    | users | projects | seed_events | walks \n--------------+-------+----------+-------------+-------\n p144-seed-ok |     3 |        2 |           7 |     1\n(1 row)",
+    "[2026-12-14T06:56:36.317Z] FAIL locator.press: Timeout 20000ms exceeded.\nCall log:\n  - waiting for locator('input:visible').nth(2)\n\n    at /tmp/p144c.mjs:134:23",
+    "[2026-12-14T06:57:23.875Z] DO\n    status    | users | projects | seed_events | walks \n--------------+-------+----------+-------------+-------\n p144-seed-ok |     3 |        2 |           7 |     1\n(1 row)",
+    "[2026-12-14T06:57:29.095Z] new-template scrim New template Name your template Cancel Create",
+    "[2026-12-14T06:57:39.806Z] walk c {\"body\":\"Home Walkthru Documents 1 Projects Templates 3 Archive PO P144 Owner Synced · Pro Templates 3 templates · reusable sets of Categories Search templates Node set to icon only New Done All Duplicate ✓ P144 template 0 ✓ P144 template 0 ✓ P144 template 1 P P144 template 1 category Categories Select P P144 Camera renamed + Add category P P144 Camera renamed Node appearance Glyph or icon Upload "
+  ],
+  "shas": {
+    "survey": "ea0896ff0",
+    "plot": "2671aee1f",
+    "walkthu": "e3d5943d0"
+  },
+  "survey": {
+    "homeNav": "All files 2 Shared by me 1 Shared with me 0 Labels clash 1 site 1",
+    "homeCopy": "Home Survey Documents All files 2 Shared by me 1 Shared with me 0 Labels clash 1 site 1 Projects Templates Library Archive PO P144 Owner Synced · Pro Documents 2 files Ctrl K Export list New / Import Needs review In progress Reviewed Revise and resubmit Approved Mine Has marks No marks Plumbing 2 Open items No open items File Sheet Status Project Last opened Last edited ↓ Labels P144 other.pdf P-144 Plumbing P144 other job — 1:48 AM Dec 14, 2026 Add label P144 tagged.pdf P-144 Plumbing P144ZIG307e job — 1:48 AM Dec 14, 2026 site clash Preview P144 other.pdf P144 other job · 23.2 KB · 1 page Team PO P144 Owner (you) Owner Review status No status Review owner Nobody Last edited Dec 14, 2026 Cr…",
+    "homePopover": "P144 other.pdf clash site",
+    "homeAfterAdd": "All files 2 Shared by me 1 Shared with me 0 Labels 🔥 1 Clash 2 LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL 1 site 1",
+    "dbTagsAfterAdd": "[{\"user_id\" : \"c44f1111-0001-4000-8000-000000000001\", \"document_id\" : \"a44f1111-0102-4000-8000-000000000102\", \"tag\" : \"🔥\"}, {\"user_id\" : \"c44f1111-0001-4000-8000-000000000001\", \"document_id\" : \"a44f1111-0101-4000-8000-000000000101\", \"tag\" : \"clash\"}, {\"user_id\" : \"c44f1111-0001-4000-8000-000000000001\", \"document_id\" : \"a44f1111-0102-4000-8000-000000000102\", \"tag\" : \"Clash\"}, {\"user_id\" : \"c44f1111-0001-4000-8000-000000000001\", \"document_id\" : \"a44f1111-0102-4000-8000-000000000102\", \"tag\" : \"LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL\"}, {\"user_id\" : \"c44f1111-0001-4000-8000-000000000001\", \"document_id\" : \"a44f1111-0101-4000-8000-000000000101\", \"tag\" : \"site\"}]",
+    "homeHasRecolorMerge": false,
+    "issueRows": [
+      {
+        "code": "ISS-3",
+        "title": "P144 both emoji",
+        "tags": [
+          "clash",
+          "high"
+        ]
+      },
+      {
+        "code": "ISS-2",
+        "title": "P144 high only",
+        "tags": [
+          "high"
+        ]
+      },
+      {
+        "code": "ISS-1",
+        "title": "P144 clash only",
+        "tags": [
+          "clash"
+        ]
+      }
+    ],
+    "issueChips": "Created by me Assigned to me Due soon Overdue Unstarted 0 Started 3 Done 0 🔥 clash high Any assignee",
+    "issueAdd": "clash 🔥prio XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX",
+    "dbAfterIssueAdd": "[{\"kind\" : \"task\", \"n\" : 1, \"title\" : \"P144 task clash\", \"status\" : \"open\", \"tags\" : [\"clash\"]}, {\"kind\" : \"issue\", \"n\" : 1, \"title\" : \"P144 clash only\", \"status\" : \"open\", \"tags\" : [\"clash\",\"🔥prio\",\"XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX\"]}, {\"kind\" : \"issue\", \"n\" : 2, \"title\" : \"P144 high only\", \"status\" : \"open\", \"tags\" : [\"high\"]}, {\"kind\" : \"issue\", \"n\" : 3, \"title\" : \"P144 both emoji\", \"status\" : \"open\", \"tags\" : [\"clash\",\"high\",\"🔥\"]}]",
+    "afterRemove": "[{\"kind\" : \"task\", \"n\" : 1, \"title\" : \"P144 task clash\", \"status\" : \"open\", \"tags\" : [\"clash\"]}, {\"kind\" : \"issue\", \"n\" : 1, \"title\" : \"P144 clash only\", \"status\" : \"open\", \"tags\" : [\"🔥prio\",\"XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX\"]}, {\"kind\" : \"issue\", \"n\" : 2, \"title\" : \"P144 high only\", \"status\" : \"open\", \"tags\" : [\"high\"]}, {\"kind\" : \"issue\", \"n\" : 3, \"title\" : \"P144 both emoji\", \"status\" : \"open\", \"tags\" : [\"clash\",\"high\",\"🔥\"]}]",
+    "issueHasRenameUi": false,
+    "sendVisible": true,
+    "editorHome": "All files 2 Shared by me 0 Shared with me 2 Labels No labels yet",
+    "editorCanAdd": true,
+    "viewerCanAdd": false,
+    "viewerCanRemove": false
+  },
+  "walk": {
+    "templates": "Home Walkthru Documents 1 Projects Templates 0 Archive PO P144 Owner Synced · Pro Templates 0 templates · reusable sets of Categories Search templates Node set to icon only New template No templates yet. Create a template to get started.",
+    "afterAddCategory": "Home Walkthru Documents 1 Projects Templates 1 Archive PO P144 Owner Synced · Pro Templates 1 template · reusable sets of Categories Search templates Node set to icon only New template Select P144 template 1 P P144 template 1 category Categories Select P P144 Camera 🔥 + Add category P P144 Camera 🔥 Node appearance Glyph or icon Upload icon Reset Ring Fill Text color P Cancel Save",
+    "c": {
+      "body": "Home Walkthru Documents 1 Projects Templates 3 Archive PO P144 Owner Synced · Pro Templates 3 templates · reusable sets of Categories Search templates Node set to icon only New Done All Duplicate ✓ P144 template 0 ✓ P144 template 0 ✓ P144 template 1 P P144 template 1 category Categories Select P P144 Camera renamed + Add category P P144 Camera renamed Node appearance Glyph or icon Upload icon Reset Ring Fill Text color P Cancel Save",
+      "types": "[{\"name\" : \"P144 Camera\", \"color\" : \"#e11d48\"}, {\"name\" : \"P144 Door\", \"color\" : \"#2563eb\"}, {\"name\" : \"P144 Camera\", \"color\" : \"#16a34a\"}]"
+    }
+  },
+  "plot": {
+    "home": "Plot Shop drawings for a job. One .plt in the job folder. New Project Open… RECENT P12Pass12Job · P12Pass12Plot.plt"
+  },
+  "mailpit": {
+    "before": {
+      "total": 0,
+      "unread": 0,
+      "subjects": ""
+    },
+    "b": {
+      "total": 0,
+      "unread": 0,
+      "subjects": ""
+    },
+    "after": {
+      "total": 0,
+      "unread": 0,
+      "subjects": ""
+    }
+  },
+  "http": [],
+  "labels": {},
+  "fail": "locator.fill: Error: Element is not an <input>, <textarea>, <select> or [contenteditable] and does not have a role allowing [aria-readonly] Call log: - waiting for getByLabel(/name|category/i).first() - locator resolved to <button type=\"button\" data-tip-side=\"below\" data-tip=\"Rename template\" aria-label=\"Rename template\" class=\"inline-flex h-6 w-6 shrink-0 cursor-pointer items-center justify-center rounded-[6px] text-[var(--ink-muted)] hover:text-[var(--ink)] pointer-coarse:h-11 pointer-coarse:w-11 pointer-coarse:min-h-[44px] pointer-coarse:min-w-[44px] pointer-coarse:-my-2 max-md:h-11 max-md:w-11 max-md:min-h-[44px] max-md:min-w-[44px] max-md:-my-2\">…</button> - fill(\"P144 Camera renamed\") - attempting fill action - waiting for element to be visible, enabled and editable at /tmp/p144.mjs:…",
+  "b": {
+    "notes": [
+      "[2026-12-14T06:51:01.516Z] DO\n    status    | users | projects | seed_events | walks \n--------------+-------+----------+-------------+-------\n p144-seed-ok |     3 |        2 |           7 |     1\n(1 row)",
+      "[2026-12-14T06:51:02.097Z] plotGen ok sheets=1 devices=1 layers=Cameras,Doors,Motions,Buttons,ACP,Intercoms,Switches,WAPs,Furniture,Notes,Markers,Underlay,Shapes status=0",
+      "[2026-12-14T06:51:08.092Z] ROW Survey Home filter site {\"siteFilter\":\"Home Survey Documents All files 2 Shared by me 1 Shared with me 0 Labels 🔥 1 Clash 2 site 1 Projects Templates Library Archive PO P144 Owner Synced · Pro Documents 1 file Ctrl K Export list New / Import Needs review In progress Reviewed Re…\"}",
+      "[2026-12-14T06:51:12.286Z] ROW Survey Issue labels per project {\"otherIssues\":\"Home Survey Documents Projects Templates Library Archive PO P144 Owner Synced · Pro Projects 2 projects Ctrl K New project P144ZIG307e job P P P 3 P144 other job P P 2 New / Import Send to Plot Send to Walkthru Manage team Files Issues Task…\"}",
+      "[2026-12-14T06:51:16.046Z] ROW Survey Task labels {\"tasksCopy\":\"Home Survey Documents Projects Templates Library Archive PO P144 Owner Synced · Pro Projects 2 projects Ctrl K New project P144ZIG307e job P P P 3 P144 other job P P 2 New / Import Send to Plot Send to Walkthru Manage team Files Issues Task…\"}",
+      "[2026-12-14T06:51:19.751Z] walk {\"ok\":true}",
+      "[2026-12-14T06:51:23.450Z] ROW Walkthu Rename category {\"afterRename\":\"Home Walkthru Documents 1 Projects Templates 1 Archive PO P144 Owner Synced · Pro Templates 1 template · reusable sets of Categories Search templates Node set to icon only New template No templates match your search. P144 template 0 categor…\"}",
+      "[2026-12-14T06:51:25.695Z] ROW Walkthu Recolor category {\"afterColor\":\"Home Walkthru Documents 1 Projects Templates 1 Archive PO P144 Owner Synced · Pro Templates 1 template · reusable sets of Categories Search templates Node set to icon only New template No templates match your search. P144 template 0 categor…\"}",
+      "[2026-12-14T06:51:26.316Z] ROW Walkthu Delete category {\"afterDel\":\"Home Walkthru Documents 1 Projects Templates 1 Archive PO P144 Owner Synced · Pro Templates 1 template · reusable sets of Categories Search templates Node set to icon only New template No templates match your search. P144 template 0 categor…\"}",
+      "[2026-12-14T06:51:29.294Z] ROW Walkthu Walk vs Survey labels {\"walkView\":\"Home Walkthru Documents 1 Projects Templates 1 Archive PO P144 Owner Synced · Pro Documents 1 document Search documents Select New / Import File Project Last edited ↓ Size P144-W1 P144ZIG307e job 2:00 AM Dec 14, 2026 Preview P144-W1 P144ZIG…\",\"types\":\"[\\\"P144 Camera\\\", \\\"P144 Door\\\"]\"}",
+      "[2026-12-14T06:51:32.995Z] walk editor {\"ok\":true}",
+      "[2026-12-14T06:51:34.083Z] ROW Walkthu Editor templates {\"edTpl\":\"Home Walkthru Documents 1 Projects Templates 0 Archive PE P144 Eddie Editor Synced · Pro Templates 0 templates · reusable sets of Categories Search templates Node set to icon only New template No templates yet. Create a template to get star…\"}",
+      "[2026-12-14T06:51:37.960Z] walk viewer {\"ok\":true}",
+      "[2026-12-14T06:51:39.092Z] ROW Walkthu Viewer templates {\"vwTpl\":\"Home Walkthru Documents 1 Projects Templates 0 Archive PV P144 Vera Viewer Synced · Free Templates 0 templates · reusable sets of Categories Search templates Node set to icon only New template No templates yet. Create a template to get star…\"}",
+      "[2026-12-14T06:51:42.651Z] ROW Plot Desk {\"desk\":\"Plot File P144ZIG307e A A1 Saved Issue Floor plan 25% STENCIL Search Blocks CAMERAS IP C C DOORS CR CR · Doors D D · Doors DC DC · Doors MOTIONS MD MD BUTTONS PB PB ACP IP ACP ACP INTERCOMS IP IC IC SWITCHES IP Switch SW WAPS IP WAP WAP FUR…\"}",
+      "[2026-12-14T06:51:43.793Z] ROW Plot Layers {\"layersCopy\":\"Cameras Doors Motions Buttons ACP Intercoms Switches WAPs Furniture Notes Markers Underlay Shapes\",\"rename\":0}",
+      "[2026-12-14T06:51:44.834Z] ROW Plot Layer hide {\"afterHide\":\"Cameras Doors Motions Buttons ACP Intercoms Switches WAPs Furniture Notes Markers Underlay Shapes\"}",
+      "[2026-12-14T06:51:45.827Z] ROW Plot Stencil categories {\"stencilCopy\":\"Plot File P144ZIG307e A A1 Saved Issue Floor plan 31% CA DO MO BU AC IN SW WA FU Drop a floor-plan PDF or image here, or use Place ▸ Underlay. Place floor plan Systems Description Sheet in Set 1 of 1 Drawing Number A1 Drawing Size Arch D Dr…\"}"
+    ],
+    "table": [
+      {
+        "app": "Survey",
+        "surface": "Home filter site",
+        "expected": "site filter hides the untagged-other file",
+        "seen": {
+          "siteFilter": "Home Survey Documents All files 2 Shared by me 1 Shared with me 0 Labels 🔥 1 Clash 2 site 1 Projects Templates Library Archive PO P144 Owner Synced · Pro Documents 1 file Ctrl K Export list New / Import Needs review In progress Reviewed Re…"
+        }
+      },
+      {
+        "app": "Survey",
+        "surface": "Issue labels per project",
+        "expected": "Second project has no clash/high chips",
+        "seen": {
+          "otherIssues": "Home Survey Documents Projects Templates Library Archive PO P144 Owner Synced · Pro Projects 2 projects Ctrl K New project P144ZIG307e job P P P 3 P144 other job P P 2 New / Import Send to Plot Send to Walkthru Manage team Files Issues Task…"
+        }
+      },
+      {
+        "app": "Survey",
+        "surface": "Task labels",
+        "expected": "Tasks share the same tag chips as issues in one project",
+        "seen": {
+          "tasksCopy": "Home Survey Documents Projects Templates Library Archive PO P144 Owner Synced · Pro Projects 2 projects Ctrl K New project P144ZIG307e job P P P 3 P144 other job P P 2 New / Import Send to Plot Send to Walkthru Manage team Files Issues Task…"
+        }
+      },
+      {
+        "app": "Walkthu",
+        "surface": "Rename category",
+        "expected": "Category title updates in the grid and the inspector",
+        "seen": {
+          "afterRename": "Home Walkthru Documents 1 Projects Templates 1 Archive PO P144 Owner Synced · Pro Templates 1 template · reusable sets of Categories Search templates Node set to icon only New template No templates match your search. P144 template 0 categor…"
+        }
+      },
+      {
+        "app": "Walkthu",
+        "surface": "Recolor category",
+        "expected": "Ring/fill/text color save on the template category",
+        "seen": {
+          "afterColor": "Home Walkthru Documents 1 Projects Templates 1 Archive PO P144 Owner Synced · Pro Templates 1 template · reusable sets of Categories Search templates Node set to icon only New template No templates match your search. P144 template 0 categor…"
+        }
+      },
+      {
+        "app": "Walkthu",
+        "surface": "Delete category",
+        "expected": "Category removed from the template; leftover types stay on pins if any existed",
+        "seen": {
+          "afterDel": "Home Walkthru Documents 1 Projects Templates 1 Archive PO P144 Owner Synced · Pro Templates 1 template · reusable sets of Categories Search templates Node set to icon only New template No templates match your search. P144 template 0 categor…"
+        }
+      },
+      {
+        "app": "Walkthu",
+        "surface": "Walk vs Survey labels",
+        "expected": "Survey issue labels do not carry into Walkthru",
+        "seen": {
+          "walkView": "Home Walkthru Documents 1 Projects Templates 1 Archive PO P144 Owner Synced · Pro Documents 1 document Search documents Select New / Import File Project Last edited ↓ Size P144-W1 P144ZIG307e job 2:00 AM Dec 14, 2026 Preview P144-W1 P144ZIG…",
+          "types": "[\"P144 Camera\", \"P144 Door\"]"
+        }
+      },
+      {
+        "app": "Walkthu",
+        "surface": "Editor templates",
+        "expected": "Editor does not see unshared owner templates",
+        "seen": {
+          "edTpl": "Home Walkthru Documents 1 Projects Templates 0 Archive PE P144 Eddie Editor Synced · Pro Templates 0 templates · reusable sets of Categories Search templates Node set to icon only New template No templates yet. Create a template to get star…"
+        }
+      },
+      {
+        "app": "Walkthu",
+        "surface": "Viewer templates",
+        "expected": "Viewer cannot create or recolor categories",
+        "seen": {
+          "vwTpl": "Home Walkthru Documents 1 Projects Templates 0 Archive PV P144 Vera Viewer Synced · Free Templates 0 templates · reusable sets of Categories Search templates Node set to icon only New template No templates yet. Create a template to get star…"
+        }
+      },
+      {
+        "app": "Plot",
+        "surface": "Desk",
+        "expected": "Throwaway job opens; P12 not used",
+        "seen": {
+          "desk": "Plot File P144ZIG307e A A1 Saved Issue Floor plan 25% STENCIL Search Blocks CAMERAS IP C C DOORS CR CR · Doors D D · Doors DC DC · Doors MOTIONS MD MD BUTTONS PB PB ACP IP ACP ACP INTERCOMS IP IC IC SWITCHES IP Switch SW WAPS IP WAP WAP FUR…"
+        }
+      },
+      {
+        "app": "Plot",
+        "surface": "Layers",
+        "expected": "Hide/lock only",
+        "seen": {
+          "layersCopy": "Cameras Doors Motions Buttons ACP Intercoms Switches WAPs Furniture Notes Markers Underlay Shapes",
+          "rename": 0
+        }
+      },
+      {
+        "app": "Plot",
+        "surface": "Layer hide",
+        "expected": "Hide does not rename or delete",
+        "seen": {
+          "afterHide": "Cameras Doors Motions Buttons ACP Intercoms Switches WAPs Furniture Notes Markers Underlay Shapes"
+        }
+      },
+      {
+        "app": "Plot",
+        "surface": "Stencil categories",
+        "expected": "Built-in groups only",
+        "seen": {
+          "stencilCopy": "Plot File P144ZIG307e A A1 Saved Issue Floor plan 31% CA DO MO BU AC IN SW WA FU Drop a floor-plan PDF or image here, or use Place ▸ Underlay. Place floor plan Systems Description Sheet in Set 1 of 1 Drawing Number A1 Drawing Size Arch D Dr…"
+        }
+      }
+    ]
+  },
+  "failC": "locator.press: Timeout 20000ms exceeded.\nCall log:\n  - waiting for locator('input:visible').nth(2)\n\n    at /tmp/p144c.mjs:134:23"
+}
