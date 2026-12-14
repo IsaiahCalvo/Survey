@@ -1,0 +1,2244 @@
+{
+  "jwt": {
+    "before": "3600",
+    "after": "3600"
+  },
+  "attest": {
+    "beforeWipe": {
+      "eddie": "editor",
+      "sample": "E2E Sample Project",
+      "p19": "1",
+      "p19title": "P19 Camera pin",
+      "leftover": "1",
+      "leftoverDocs": "0",
+      "leftoverJobs": "1",
+      "leftoverHub": "1",
+      "plotJobs": [
+        "P12Pass12Job",
+        "P154ZIG307e"
+      ],
+      "jwt": "3600"
+    },
+    "afterWipe": {
+      "eddie": "editor",
+      "sample": "E2E Sample Project",
+      "p19": "1",
+      "p19title": "P19 Camera pin",
+      "leftover": "0",
+      "leftoverDocs": "0",
+      "leftoverJobs": "0",
+      "leftoverHub": "0",
+      "plotJobs": [
+        "P12Pass12Job"
+      ],
+      "jwt": "3600"
+    }
+  },
+  "table": [
+    {
+      "app": "Plot",
+      "surface": "Recent home",
+      "expected": "P12 listed not opened; P154 job listed",
+      "seen": {
+        "recent0": [
+          {
+            "text": "P12Pass12Job · P12Pass12Plot.plt",
+            "path": "P12Pass12Job/P12Pass12Plot.plt"
+          },
+          {
+            "text": "P154ZIG307e · P154ZIG307e.plt",
+            "path": "P154ZIG307e/P154ZIG307e.plt"
+          }
+        ],
+        "hasP12": true,
+        "hasJob": true
+      }
+    },
+    {
+      "app": "Plot",
+      "surface": "Open throwaway",
+      "expected": "desk with 8 seeded devices of mixed types",
+      "seen": {
+        "openedA": {
+          "text": "P154ZIG307e · P154ZIG307e.plt",
+          "path": "P154ZIG307e/P154ZIG307e.plt"
+        },
+        "devices": 8,
+        "tags": [
+          "C-1-01",
+          "C-1-02",
+          "D-1-01",
+          "CR-1-01",
+          "MD-1-01",
+          "PB-1-01",
+          "WAP-1-01",
+          "FN-1-01"
+        ],
+        "overlay": {
+          "vis": true,
+          "x": 487,
+          "y": 281,
+          "w": 393,
+          "h": 282
+        },
+        "save": {
+          "state": "saved",
+          "text": "Saved"
+        }
+      }
+    },
+    {
+      "app": "Plot",
+      "surface": "Seeded types",
+      "expected": "camera, door, CR, motion, button, WAP, chair",
+      "seen": {
+        "byBlock": {
+          "block-c": 2,
+          "block-d": 1,
+          "block-cr": 1,
+          "block-md": 1,
+          "block-pb": 1,
+          "block-wap": 1,
+          "block-chair": 1
+        },
+        "tags": [
+          "C-1-01/block-c",
+          "C-1-02/block-c",
+          "D-1-01/block-d",
+          "CR-1-01/block-cr",
+          "MD-1-01/block-md",
+          "PB-1-01/block-pb",
+          "WAP-1-01/block-wap",
+          "FN-1-01/block-chair"
+        ],
+        "keys": [
+          "id",
+          "blockId",
+          "seriesId",
+          "name",
+          "sequence",
+          "buildingFloor",
+          "layerId",
+          "placement",
+          "description",
+          "patch",
+          "cable",
+          "typical"
+        ],
+        "hasMount": false,
+        "hasStatus": false
+      }
+    },
+    {
+      "app": "Plot",
+      "surface": "Property cards by type",
+      "expected": "each type opens a card; Tag/model/height/notes/status not writable on the rail",
+      "seen": [
+        {
+          "type": "camera",
+          "tag": "C-1-01",
+          "head": "C-1-03",
+          "writable": 0,
+          "ro": 10,
+          "hasMount": false,
+          "hasStatus": false,
+          "hasNotes": false,
+          "hasModel": false,
+          "labels": [
+            "Tag",
+            "Block",
+            "Category",
+            "Series",
+            "Layer",
+            "X",
+            "Y",
+            "Size",
+            "Cable",
+            "Typical"
+          ]
+        },
+        {
+          "type": "door",
+          "tag": "D-1-01",
+          "head": "D-1-02",
+          "writable": 0,
+          "ro": 10,
+          "hasMount": false,
+          "hasStatus": false,
+          "hasNotes": false,
+          "hasModel": false,
+          "labels": [
+            "Tag",
+            "Block",
+            "Category",
+            "Series",
+            "Layer",
+            "X",
+            "Y",
+            "Size",
+            "Cable",
+            "Typical"
+          ]
+        },
+        {
+          "type": "card reader",
+          "tag": "CR-1-01",
+          "head": "CR-1-01",
+          "writable": 0,
+          "ro": 10,
+          "hasMount": false,
+          "hasStatus": false,
+          "hasNotes": false,
+          "hasModel": false,
+          "labels": [
+            "Tag",
+            "Block",
+            "Category",
+            "Series",
+            "Layer",
+            "X",
+            "Y",
+            "Size",
+            "Cable",
+            "Typical"
+          ]
+        },
+        {
+          "type": "motion",
+          "tag": "MD-1-01",
+          "head": "MD-1-02",
+          "writable": 0,
+          "ro": 10,
+          "hasMount": false,
+          "hasStatus": false,
+          "hasNotes": false,
+          "hasModel": false,
+          "labels": [
+            "Tag",
+            "Block",
+            "Category",
+            "Series",
+            "Layer",
+            "X",
+            "Y",
+            "Size",
+            "Cable",
+            "Typical"
+          ]
+        },
+        {
+          "type": "button",
+          "tag": "PB-1-01",
+          "head": "PB-1-01",
+          "writable": 0,
+          "ro": 10,
+          "hasMount": false,
+          "hasStatus": false,
+          "hasNotes": false,
+          "hasModel": false,
+          "labels": [
+            "Tag",
+            "Block",
+            "Category",
+            "Series",
+            "Layer",
+            "X",
+            "Y",
+            "Size",
+            "Cable",
+            "Typical"
+          ]
+        },
+        {
+          "type": "WAP",
+          "tag": "WAP-1-01",
+          "head": "WAP-1-02",
+          "writable": 0,
+          "ro": 10,
+          "hasMount": false,
+          "hasStatus": false,
+          "hasNotes": false,
+          "hasModel": false,
+          "labels": [
+            "Tag",
+            "Block",
+            "Category",
+            "Series",
+            "Layer",
+            "X",
+            "Y",
+            "Size",
+            "Cable",
+            "Typical"
+          ]
+        },
+        {
+          "type": "chair",
+          "tag": "FN-1-01",
+          "head": "FN-1-01",
+          "writable": 0,
+          "ro": 10,
+          "hasMount": false,
+          "hasStatus": false,
+          "hasNotes": false,
+          "hasModel": false,
+          "labels": [
+            "Tag",
+            "Block",
+            "Category",
+            "Series",
+            "Layer",
+            "X",
+            "Y",
+            "Size",
+            "Cable",
+            "Typical"
+          ]
+        }
+      ]
+    },
+    {
+      "app": "Plot",
+      "surface": "Tag edit on rail",
+      "expected": "Tag cannot be typed; renameDevice slot is unused",
+      "seen": {
+        "tagRo": null,
+        "tagTitle": "",
+        "afterTypeTag": "C-1-01",
+        "stillC101": true
+      }
+    },
+    {
+      "app": "Plot",
+      "surface": "Camera Schedule dock",
+      "expected": "Type+Description editable; Tag is a button not an input; later rows may sit under the toolbar",
+      "seen": {
+        "camOpen": true,
+        "camSnap0": {
+          "title": "Camera Schedule",
+          "rowCount": 4,
+          "visibleRows": 2,
+          "wrapH": 222,
+          "rows": [
+            {
+              "id": "dafa10ce-4c99-4042-a645-d60369970b82",
+              "tag": "C-1-01",
+              "type": "C",
+              "desc": "",
+              "ip": null,
+              "vlan": null,
+              "vis": true,
+              "y": 767,
+              "h": 46
+            },
+            {
+              "id": "a57184fd-bca8-494d-83eb-af0486409391",
+              "tag": "C-1-02",
+              "type": "C",
+              "desc": "",
+              "ip": null,
+              "vlan": null,
+              "vis": true,
+              "y": 816,
+              "h": 46
+            },
+            {
+              "id": "0b3f03ff-64ec-415f-9003-d574680e18f9",
+              "tag": "C-1-03",
+              "type": "C",
+              "desc": "",
+              "ip": null,
+              "vlan": null,
+              "vis": false,
+              "y": 864,
+              "h": 46
+            },
+            {
+              "id": "ce82f92a-d04f-4d1a-bc19-95692ee48dde",
+              "tag": "C-1-04",
+              "type": "C",
+              "desc": "",
+              "ip": null,
+              "vlan": null,
+              "vis": false,
+              "y": 913,
+              "h": 46
+            }
+          ],
+          "tagButtons": [
+            "C-1-01",
+            "C-1-02",
+            "C-1-03",
+            "C-1-04"
+          ],
+          "inputFields": [
+            null,
+            "type",
+            "description"
+          ]
+        }
+      }
+    },
+    {
+      "app": "Plot",
+      "surface": "Type validation",
+      "expected": "unknown Type is refused; original Type restored",
+      "seen": {
+        "typeBefore": "C",
+        "typeAfterBad": "C",
+        "badTypeStatus": ""
+      }
+    },
+    {
+      "app": "Plot",
+      "surface": "Description + length",
+      "expected": "description commits; no hard cap observed at 400 chars",
+      "seen": {
+        "descOk": "P154DESC Lobby cam",
+        "hugeLen": 409,
+        "hugeKept": true
+      }
+    },
+    {
+      "app": "Plot",
+      "surface": "Tag conflict paste",
+      "expected": "duplicate Tag in Excel is refused",
+      "seen": {
+        "pasteStatus": 60,
+        "clashVis": false,
+        "pasteChip": ""
+      }
+    },
+    {
+      "app": "Plot",
+      "surface": "Door Schedule edits",
+      "expected": "Door Description writes; Type can change to another door Block (CR)",
+      "seen": {
+        "doorOpen": true,
+        "doorSnap": {
+          "title": "Door Schedule",
+          "rowCount": 3,
+          "visibleRows": 2,
+          "wrapH": 173,
+          "rows": [
+            {
+              "id": "86478177-272f-431a-858f-b22536a46b97",
+              "tag": "CR-1-01",
+              "type": "CR",
+              "desc": "",
+              "ip": null,
+              "vlan": null,
+              "vis": true,
+              "y": 767,
+              "h": 46
+            },
+            {
+              "id": "ab0d6053-99ee-4687-b2b9-a31e54a8a190",
+              "tag": "D-1-01",
+              "type": "D",
+              "desc": "",
+              "ip": null,
+              "vlan": null,
+              "vis": true,
+              "y": 816,
+              "h": 46
+            },
+            {
+              "id": "9dc9e3b2-6598-4cf6-90af-3f343a3390c2",
+              "tag": "D-1-02",
+              "type": "D",
+              "desc": "",
+              "ip": null,
+              "vlan": null,
+              "vis": false,
+              "y": 864,
+              "h": 46
+            }
+          ],
+          "tagButtons": [
+            "CR-1-01",
+            "D-1-01",
+            "D-1-02"
+          ],
+          "inputFields": [
+            null,
+            "type",
+            "description"
+          ]
+        },
+        "doorTypeBefore": "D",
+        "doorAfter": {
+          "id": "ab0d6053-99ee-4687-b2b9-a31e54a8a190",
+          "name": "D-1-01",
+          "blockId": "block-cr",
+          "description": "P154DOOR north",
+          "sequence": 1,
+          "sheetId": "A1",
+          "xIn": 2,
+          "yIn": 12,
+          "patch": {
+            "switch": "",
+            "switchPort": "",
+            "patchPanelPort": "",
+            "vlan": "",
+            "ip": "",
+            "subnetMask": "",
+            "gateway": "",
+            "mac": ""
+          },
+          "cable": null,
+          "typical": null,
+          "hasMount": false,
+          "hasStatus": false,
+          "keys": [
+            "id",
+            "blockId",
+            "seriesId",
+            "name",
+            "sequence",
+            "buildingFloor",
+            "layerId",
+            "placement",
+            "description",
+            "patch",
+            "cable",
+            "typical"
+          ]
+        }
+      }
+    },
+    {
+      "app": "Plot",
+      "surface": "Patching fields",
+      "expected": "IP devices accept patch fields; no MAC/IP format validation",
+      "seen": {
+        "patchOpen": true,
+        "patchSnap": {
+          "title": "Patching Schedule",
+          "rowCount": 6,
+          "visibleRows": 1,
+          "wrapH": 373,
+          "rows": [
+            {
+              "id": "dafa10ce-4c99-4042-a645-d60369970b82",
+              "tag": "C-1-01",
+              "type": null,
+              "desc": "P154DESC Lobby cam",
+              "ip": "",
+              "vlan": "",
+              "vis": true,
+              "y": 789,
+              "h": 46
+            },
+            {
+              "id": "a57184fd-bca8-494d-83eb-af0486409391",
+              "tag": "C-1-02",
+              "type": null,
+              "desc": "",
+              "ip": "",
+              "vlan": "",
+              "vis": false,
+              "y": 838,
+              "h": 46
+            },
+            {
+              "id": "0b3f03ff-64ec-415f-9003-d574680e18f9",
+              "tag": "C-1-03",
+              "type": null,
+              "desc": "",
+              "ip": "",
+              "vlan": "",
+              "vis": false,
+              "y": 886,
+              "h": 46
+            },
+            {
+              "id": "ce82f92a-d04f-4d1a-bc19-95692ee48dde",
+              "tag": "C-1-04",
+              "type": null,
+              "desc": "",
+              "ip": "",
+              "vlan": "",
+              "vis": false,
+              "y": 935,
+              "h": 46
+            },
+            {
+              "id": "dc57d87d-5b32-422b-88b1-8a2cac027b58",
+              "tag": "WAP-1-01",
+              "type": null,
+              "desc": "",
+              "ip": "",
+              "vlan": "",
+              "vis": false,
+              "y": 983,
+              "h": 62
+            },
+            {
+              "id": "78fe877a-193a-43b9-b219-a46c384adcf1",
+              "tag": "WAP-1-02",
+              "type": null,
+              "desc": "",
+              "ip": "",
+              "vlan": "",
+              "vis": false,
+              "y": 1047,
+              "h": 62
+            }
+          ],
+          "tagButtons": [
+            "C-1-01",
+            "C-1-02",
+            "C-1-03",
+            "C-1-04",
+            "WAP-1-01",
+            "WAP-1-02"
+          ],
+          "inputFields": [
+            null,
+            "description",
+            "switch",
+            "switchPort",
+            "patchPanelPort",
+            "vlan",
+            "ip",
+            "subnetMask",
+            "gateway",
+            "mac"
+          ]
+        },
+        "patchAfter": [
+          {
+            "id": "dafa10ce-4c99-4042-a645-d60369970b82",
+            "name": "C-1-01",
+            "blockId": "block-c",
+            "description": "P154DESC Lobby cam",
+            "sequence": 1,
+            "sheetId": "A1",
+            "xIn": 2,
+            "yIn": 2,
+            "patch": {
+              "switch": "",
+              "switchPort": "",
+              "patchPanelPort": "",
+              "vlan": "154",
+              "ip": "10.54.1.10",
+              "subnetMask": "",
+              "gateway": "",
+              "mac": "not-a-mac"
+            },
+            "cable": null,
+            "typical": null,
+            "hasMount": false,
+            "hasStatus": false,
+            "keys": [
+              "id",
+              "blockId",
+              "seriesId",
+              "name",
+              "sequence",
+              "buildingFloor",
+              "layerId",
+              "placement",
+              "description",
+              "patch",
+              "cable",
+              "typical"
+            ]
+          }
+        ],
+        "patchChip": ""
+      }
+    },
+    {
+      "app": "Plot",
+      "surface": "Motion / non-schedule types",
+      "expected": "motion/button/chair have no description editor",
+      "seen": {
+        "mdCard": {
+          "head": "",
+          "text": "Nothing selected. Click something on the Sheet, or drag a Block from the Stencil.",
+          "fields": [],
+          "writableCount": 0,
+          "roCount": 0,
+          "hasMount": false,
+          "hasStatus": false,
+          "hasNotes": false,
+          "hasModel": false
+        },
+        "mdDesc": ""
+      }
+    },
+    {
+      "app": "Plot",
+      "surface": "Multi-select bulk",
+      "expected": "2 devices selected; no bulk property editor besides stroke",
+      "seen": {
+        "selectedCount": 0,
+        "bulkCard": {
+          "head": "",
+          "text": "Nothing selected. Click something on the Sheet, or drag a Block from the Stencil.",
+          "fields": [],
+          "writableCount": 0,
+          "roCount": 0,
+          "hasMount": false,
+          "hasStatus": false,
+          "hasNotes": false,
+          "hasModel": false
+        },
+        "overlay": null
+      }
+    },
+    {
+      "app": "Plot",
+      "surface": "Shift-click devices",
+      "expected": "Shift-click does not add a second device",
+      "seen": {
+        "shiftCard": {
+          "head": "",
+          "text": "Nothing selected. Click something on the Sheet, or drag a Block from the Stencil.",
+          "fields": [],
+          "writableCount": 0,
+          "roCount": 0,
+          "hasMount": false,
+          "hasStatus": false,
+          "hasNotes": false,
+          "hasModel": false
+        },
+        "selectedAfter": []
+      }
+    },
+    {
+      "app": "Plot",
+      "surface": "Undo/redo description",
+      "expected": "Ctrl+Z / Redo walk the schedule edit",
+      "seen": {
+        "descNow": "P154DESC Lobby cam",
+        "descUndo": "P154DESC Lobby cam",
+        "descRedo": "P154DESC Lobby cam",
+        "undoChip": "",
+        "undoDisabled": null
+      }
+    },
+    {
+      "app": "Plot",
+      "surface": "Persist after reload",
+      "expected": "description and patch fields survive reload",
+      "seen": {
+        "reloadDesc": "P154DESC Lobby cam",
+        "patch": {
+          "switch": "",
+          "switchPort": "",
+          "patchPanelPort": "",
+          "vlan": "154",
+          "ip": "10.54.1.10",
+          "subnetMask": "",
+          "gateway": "",
+          "mac": ""
+        },
+        "tags": [
+          "C-1-01",
+          "C-1-02",
+          "D-1-01",
+          "CR-1-01",
+          "MD-1-01",
+          "PB-1-01",
+          "WAP-1-01",
+          "FN-1-01",
+          "C-1-03",
+          "D-1-02",
+          "MD-1-02",
+          "WAP-1-02",
+          "C-1-04"
+        ]
+      }
+    },
+    {
+      "app": "Plot",
+      "surface": "Schedule counts",
+      "expected": "Camera 2, Door 2, Patching includes camera+WAP",
+      "seen": {
+        "railCounts": [
+          {
+            "kind": "camera",
+            "text": "Camera Schedule4 rows"
+          },
+          {
+            "kind": "door",
+            "text": "Door Schedule3 rows"
+          },
+          {
+            "kind": "patching",
+            "text": "Patching Schedule6 rows"
+          }
+        ]
+      }
+    },
+    {
+      "app": "Plot",
+      "surface": "Issue PDF",
+      "expected": "PDF prints device tags; Description P154DESC should appear on Camera Schedule page if that column prints",
+      "seen": {
+        "printVis": true,
+        "file": "P154ZIG307e.pdf",
+        "issuePdf": {
+          "bytes": 28280,
+          "hasP154DESC": true,
+          "hasC101": true,
+          "sample": [
+            "Systems Description",
+            "Sheet in Set",
+            "1 of 2",
+            "Drawing Size",
+            "Arch D",
+            "Drawing Number",
+            "A1",
+            "Drawing Scale",
+            "None",
+            "P154ZIG307e",
+            "Level 1",
+            "REVISION",
+            "DATE",
+            "DESCRIPTION",
+            "BY",
+            "EASTERN DATACOMM, LLC",
+            "44 Commerce Way, Hackensack, NJ 07601",
+            "201-457-3311 ? easterndatacomm.com",
+            "Viewport",
+            "C-1-01",
+            "camera",
+            "C-1-02",
+            "D-1-01",
+            "cardReader",
+            "CR-1-01"
+          ]
+        }
+      }
+    },
+    {
+      "app": "Survey",
+      "surface": "Linked Plot job",
+      "expected": "name-only catalog; description edits do not appear",
+      "seen": {
+        "plotJobsRow": "P154ZIG307e|1|8",
+        "hasDesc": false,
+        "hasJob": false,
+        "hasC101": false,
+        "text": ""
+      }
+    },
+    {
+      "app": "Walkthu",
+      "surface": "Linked walk",
+      "expected": "no walk for this Plot job; nodes for owner = 0",
+      "seen": {
+        "walkNodes": "0",
+        "walkText": "Walkthru Walk the site with your plans. Every note lands on the right spot. Set up the floor plan on a computer, walk it with your phone, and drop a node on each thing you find. Photos, voice notes and notes stay with it, and it all syncs back. Sign in Create account Just need to mark up a PDF? Try it with no account Sign in to your Kal Voe account with Google, Microsoft or your email. Privacy Policy Terms of Service Pricing Docs About Kal Voe Contact Walkthru is made by Kal Voe LLC, New Jersey,…",
+        "hasDesc": false
+      }
+    }
+  ],
+  "notes": [
+    "[2026-12-14T08:36:03.134Z] seed start",
+    "[2026-12-14T08:36:04.982Z] seed exit 0 SET DELETE 0 DELETE 0 DELETE 0 DELETE 0 DELETE 0 DELETE 0 DELETE 0 DELETE 0 DELETE 0 DELETE 0 DELETE 0 DELETE 0 DELETE 0 DELETE 0 DELETE 0 DELETE 0 DELETE 0 DELETE 0 DELETE 0 DELETE 0 DELETE 0 DELETE 0 DELETE 0 DELETE 0 DELETE 0 DELETE 0 DELETE 0 DELETE 0 DELETE 0 DELETE 0 UPDATE 0 DELETE 0 DELETE 0 DELETE 0 DELETE 0 DELETE 0 DELETE 0 UPDATE 0 DELETE 0 DELETE 0 DELETE 0 DELETE 0 DELETE 0 DELETE 0 DELETE 0 DELETE 0 DELETE 0 DELETE 0 DELETE 0 DELETE 0 DELETE 0 DELETE 0 DELETE 0 DELETE 0 DELETE 0 DELETE 0 DELETE 0 DELETE 0 DELETE 0 SET status | protected_left | eddie_role | p19_rows | sample_name | leftover | leftover_lib --------------+----------------+------------+----------+-----------------…",
+    "[2026-12-14T08:36:07.068Z] ROW Plot Recent home {\"recent0\":[{\"text\":\"P12Pass12Job · P12Pass12Plot.plt\",\"path\":\"P12Pass12Job/P12Pass12Plot.plt\"},{\"text\":\"P154ZIG307e · P154ZIG307e.plt\",\"path\":\"P154ZIG307e/P154ZIG307e.plt\"}],\"hasP12\":true,\"hasJob\":true}",
+    "[2026-12-14T08:36:11.587Z] ROW Plot Open throwaway {\"openedA\":{\"text\":\"P154ZIG307e · P154ZIG307e.plt\",\"path\":\"P154ZIG307e/P154ZIG307e.plt\"},\"devices\":8,\"tags\":[\"C-1-01\",\"C-1-02\",\"D-1-01\",\"CR-1-01\",\"MD-1-01\",\"PB-1-01\",\"WAP-1-01\",\"FN-1-01\"],\"overlay\":{\"vis\":true,\"x\":487,\"y\":281,\"w\":393,\"h\":282},\"save\":{\"state\":\"saved\",\"text\":\"Saved\"}}",
+    "[2026-12-14T08:36:12.077Z] ROW Plot Seeded types {\"byBlock\":{\"block-c\":2,\"block-d\":1,\"block-cr\":1,\"block-md\":1,\"block-pb\":1,\"block-wap\":1,\"block-chair\":1},\"tags\":[\"C-1-01/block-c\",\"C-1-02/block-c\",\"D-1-01/block-d\",\"CR-1-01/block-cr\",\"MD-1-01/block-md\",\"PB-1-01/block-pb\",\"WAP-1-01/block-wap\",\"FN-1-01/block-chair\"],\"keys\":[\"id\",\"blockId\",\"seriesId\",\"name\",\"sequence\",\"buildingFloor\",\"layerId\",\"placement\",\"description\",\"patch\",\"c…",
+    "[2026-12-14T08:36:18.619Z] ROW Plot Property cards by type [{\"type\":\"camera\",\"tag\":\"C-1-01\",\"head\":\"C-1-03\",\"writable\":0,\"ro\":10,\"hasMount\":false,\"hasStatus\":false,\"hasNotes\":false,\"hasModel\":false,\"labels\":[\"Tag\",\"Block\",\"Category\",\"Series\",\"Layer\",\"X\",\"Y\",\"Size\",\"Cable\",\"Typical\"]},{\"type\":\"door\",\"tag\":\"D-1-01\",\"head\":\"D-1-02\",\"writable\":0,\"ro\":10,\"hasMount\":false,\"hasStatus\":false,\"hasNotes\":false,\"hasModel\":false,\"labels\":[\"Tag\",\"B…",
+    "[2026-12-14T08:37:20.690Z] ROW Plot Tag edit on rail {\"tagRo\":null,\"tagTitle\":\"\",\"afterTypeTag\":\"C-1-01\",\"stillC101\":true}",
+    "[2026-12-14T08:37:22.691Z] ROW Plot Camera Schedule dock {\"camOpen\":true,\"camSnap0\":{\"title\":\"Camera Schedule\",\"rowCount\":4,\"visibleRows\":2,\"wrapH\":222,\"rows\":[{\"id\":\"dafa10ce-4c99-4042-a645-d60369970b82\",\"tag\":\"C-1-01\",\"type\":\"C\",\"desc\":\"\",\"ip\":null,\"vlan\":null,\"vis\":true,\"y\":767,\"h\":46},{\"id\":\"a57184fd-bca8-494d-83eb-af0486409391\",\"tag\":\"C-1-02\",\"type\":\"C\",\"desc\":\"\",\"ip\":null,\"vlan\":null,\"vis\":true,\"y\":816,\"h\":46},{\"id\":\"0b3f03ff-6…",
+    "[2026-12-14T08:37:44.447Z] ROW Plot Type validation {\"typeBefore\":\"C\",\"typeAfterBad\":\"C\",\"badTypeStatus\":\"\"}",
+    "[2026-12-14T08:37:48.080Z] ROW Plot Description + length {\"descOk\":\"P154DESC Lobby cam\",\"hugeLen\":409,\"hugeKept\":true}",
+    "[2026-12-14T08:38:09.280Z] ROW Plot Tag conflict paste {\"pasteStatus\":60,\"clashVis\":false,\"pasteChip\":\"\"}",
+    "[2026-12-14T08:38:33.238Z] ROW Plot Door Schedule edits {\"doorOpen\":true,\"doorSnap\":{\"title\":\"Door Schedule\",\"rowCount\":3,\"visibleRows\":2,\"wrapH\":173,\"rows\":[{\"id\":\"86478177-272f-431a-858f-b22536a46b97\",\"tag\":\"CR-1-01\",\"type\":\"CR\",\"desc\":\"\",\"ip\":null,\"vlan\":null,\"vis\":true,\"y\":767,\"h\":46},{\"id\":\"ab0d6053-99ee-4687-b2b9-a31e54a8a190\",\"tag\":\"D-1-01\",\"type\":\"D\",\"desc\":\"\",\"ip\":null,\"vlan\":null,\"vis\":true,\"y\":816,\"h\":46},{\"id\":\"9dc9e3b2-…",
+    "[2026-12-14T08:38:56.629Z] ROW Plot Patching fields {\"patchOpen\":true,\"patchSnap\":{\"title\":\"Patching Schedule\",\"rowCount\":6,\"visibleRows\":1,\"wrapH\":373,\"rows\":[{\"id\":\"dafa10ce-4c99-4042-a645-d60369970b82\",\"tag\":\"C-1-01\",\"type\":null,\"desc\":\"P154DESC Lobby cam\",\"ip\":\"\",\"vlan\":\"\",\"vis\":true,\"y\":789,\"h\":46},{\"id\":\"a57184fd-bca8-494d-83eb-af0486409391\",\"tag\":\"C-1-02\",\"type\":null,\"desc\":\"\",\"ip\":\"\",\"vlan\":\"\",\"vis\":false,\"y\":838,\"h\":46}…",
+    "[2026-12-14T08:39:18.691Z] ROW Plot Motion / non-schedule types {\"mdCard\":{\"head\":\"\",\"text\":\"Nothing selected. Click something on the Sheet, or drag a Block from the Stencil.\",\"fields\":[],\"writableCount\":0,\"roCount\":0,\"hasMount\":false,\"hasStatus\":false,\"hasNotes\":false,\"hasModel\":false},\"mdDesc\":\"\"}",
+    "[2026-12-14T08:39:41.405Z] ROW Plot Multi-select bulk {\"selectedCount\":0,\"bulkCard\":{\"head\":\"\",\"text\":\"Nothing selected. Click something on the Sheet, or drag a Block from the Stencil.\",\"fields\":[],\"writableCount\":0,\"roCount\":0,\"hasMount\":false,\"hasStatus\":false,\"hasNotes\":false,\"hasModel\":false},\"overlay\":null}",
+    "[2026-12-14T08:39:42.665Z] ROW Plot Shift-click devices {\"shiftCard\":{\"head\":\"\",\"text\":\"Nothing selected. Click something on the Sheet, or drag a Block from the Stencil.\",\"fields\":[],\"writableCount\":0,\"roCount\":0,\"hasMount\":false,\"hasStatus\":false,\"hasNotes\":false,\"hasModel\":false},\"selectedAfter\":[]}",
+    "[2026-12-14T08:40:06.300Z] ROW Plot Undo/redo description {\"descNow\":\"P154DESC Lobby cam\",\"descUndo\":\"P154DESC Lobby cam\",\"descRedo\":\"P154DESC Lobby cam\",\"undoChip\":\"\",\"undoDisabled\":null}",
+    "[2026-12-14T08:40:10.573Z] ROW Plot Persist after reload {\"reloadDesc\":\"P154DESC Lobby cam\",\"patch\":{\"switch\":\"\",\"switchPort\":\"\",\"patchPanelPort\":\"\",\"vlan\":\"154\",\"ip\":\"10.54.1.10\",\"subnetMask\":\"\",\"gateway\":\"\",\"mac\":\"\"},\"tags\":[\"C-1-01\",\"C-1-02\",\"D-1-01\",\"CR-1-01\",\"MD-1-01\",\"PB-1-01\",\"WAP-1-01\",\"FN-1-01\",\"C-1-03\",\"D-1-02\",\"MD-1-02\",\"WAP-1-02\",\"C-1-04\"]}",
+    "[2026-12-14T08:40:11.417Z] ROW Plot Schedule counts {\"railCounts\":[{\"kind\":\"camera\",\"text\":\"Camera Schedule4 rows\"},{\"kind\":\"door\",\"text\":\"Door Schedule3 rows\"},{\"kind\":\"patching\",\"text\":\"Patching Schedule6 rows\"}]}",
+    "[2026-12-14T08:40:14.129Z] ROW Plot Issue PDF {\"printVis\":true,\"file\":\"P154ZIG307e.pdf\",\"issuePdf\":{\"bytes\":28280,\"hasP154DESC\":true,\"hasC101\":true,\"sample\":[\"Systems Description\",\"Sheet in Set\",\"1 of 2\",\"Drawing Size\",\"Arch D\",\"Drawing Number\",\"A1\",\"Drawing Scale\",\"None\",\"P154ZIG307e\",\"Level 1\",\"REVISION\",\"DATE\",\"DESCRIPTION\",\"BY\",\"EASTERN DATACOMM, LLC\",\"44 Commerce Way, Hackensack, NJ 07601\",\"201-457-3311 ? easterndatac…",
+    "[2026-12-14T08:40:17.233Z] ROW Survey Linked Plot job {\"plotJobsRow\":\"P154ZIG307e|1|8\",\"hasDesc\":false,\"hasJob\":false,\"hasC101\":false,\"text\":\"\"}",
+    "[2026-12-14T08:40:19.974Z] ROW Walkthu Linked walk {\"walkNodes\":\"0\",\"walkText\":\"Walkthru Walk the site with your plans. Every note lands on the right spot. Set up the floor plan on a computer, walk it with your phone, and drop a node on each thing you find. Photos, voice notes and notes stay with it, and it all syncs back. Sign in Create account Just need to mark up a PDF? Try it with no account Sign in to your Kal Voe account …",
+    "[2026-12-14T08:40:21.602Z] wipe start"
+  ],
+  "shas": {
+    "survey": "ea0896ff0",
+    "plot": "2671aee1f",
+    "walkthu": "e3d5943d0"
+  },
+  "survey": {
+    "plotJobsRow": "P154ZIG307e|1|8"
+  },
+  "plot": {
+    "genA": {
+      "name": "P154ZIG307e",
+      "sheets": 1,
+      "devices": 8,
+      "project": "P154ZIG307e",
+      "sheetId": "A1",
+      "tags": [
+        "C-1-01:block-c",
+        "C-1-02:block-c",
+        "D-1-01:block-d",
+        "CR-1-01:block-cr",
+        "MD-1-01:block-md",
+        "PB-1-01:block-pb",
+        "WAP-1-01:block-wap",
+        "FN-1-01:block-chair"
+      ]
+    },
+    "seedDevices": [
+      {
+        "id": "dafa10ce-4c99-4042-a645-d60369970b82",
+        "name": "C-1-01",
+        "blockId": "block-c",
+        "description": "",
+        "sequence": 1,
+        "sheetId": "A1",
+        "xIn": 2,
+        "yIn": 2,
+        "patch": {
+          "switch": "",
+          "switchPort": "",
+          "patchPanelPort": "",
+          "vlan": "",
+          "ip": "",
+          "subnetMask": "",
+          "gateway": "",
+          "mac": ""
+        },
+        "cable": null,
+        "typical": null,
+        "hasMount": false,
+        "hasStatus": false,
+        "keys": [
+          "id",
+          "blockId",
+          "seriesId",
+          "name",
+          "sequence",
+          "buildingFloor",
+          "layerId",
+          "placement",
+          "description",
+          "patch",
+          "cable",
+          "typical"
+        ]
+      },
+      {
+        "id": "a57184fd-bca8-494d-83eb-af0486409391",
+        "name": "C-1-02",
+        "blockId": "block-c",
+        "description": "",
+        "sequence": 2,
+        "sheetId": "A1",
+        "xIn": 5,
+        "yIn": 2,
+        "patch": {
+          "switch": "",
+          "switchPort": "",
+          "patchPanelPort": "",
+          "vlan": "",
+          "ip": "",
+          "subnetMask": "",
+          "gateway": "",
+          "mac": ""
+        },
+        "cable": null,
+        "typical": null,
+        "hasMount": false,
+        "hasStatus": false,
+        "keys": [
+          "id",
+          "blockId",
+          "seriesId",
+          "name",
+          "sequence",
+          "buildingFloor",
+          "layerId",
+          "placement",
+          "description",
+          "patch",
+          "cable",
+          "typical"
+        ]
+      },
+      {
+        "id": "ab0d6053-99ee-4687-b2b9-a31e54a8a190",
+        "name": "D-1-01",
+        "blockId": "block-d",
+        "description": "",
+        "sequence": 1,
+        "sheetId": "A1",
+        "xIn": 2,
+        "yIn": 12,
+        "patch": {
+          "switch": "",
+          "switchPort": "",
+          "patchPanelPort": "",
+          "vlan": "",
+          "ip": "",
+          "subnetMask": "",
+          "gateway": "",
+          "mac": ""
+        },
+        "cable": null,
+        "typical": null,
+        "hasMount": false,
+        "hasStatus": false,
+        "keys": [
+          "id",
+          "blockId",
+          "seriesId",
+          "name",
+          "sequence",
+          "buildingFloor",
+          "layerId",
+          "placement",
+          "description",
+          "patch",
+          "cable",
+          "typical"
+        ]
+      },
+      {
+        "id": "86478177-272f-431a-858f-b22536a46b97",
+        "name": "CR-1-01",
+        "blockId": "block-cr",
+        "description": "",
+        "sequence": 1,
+        "sheetId": "A1",
+        "xIn": 16,
+        "yIn": 12,
+        "patch": {
+          "switch": "",
+          "switchPort": "",
+          "patchPanelPort": "",
+          "vlan": "",
+          "ip": "",
+          "subnetMask": "",
+          "gateway": "",
+          "mac": ""
+        },
+        "cable": null,
+        "typical": null,
+        "hasMount": false,
+        "hasStatus": false,
+        "keys": [
+          "id",
+          "blockId",
+          "seriesId",
+          "name",
+          "sequence",
+          "buildingFloor",
+          "layerId",
+          "placement",
+          "description",
+          "patch",
+          "cable",
+          "typical"
+        ]
+      },
+      {
+        "id": "eb65bc96-de4e-4766-bf71-9e0fd4eb9890",
+        "name": "MD-1-01",
+        "blockId": "block-md",
+        "description": "",
+        "sequence": 1,
+        "sheetId": "A1",
+        "xIn": 2,
+        "yIn": 7,
+        "patch": {
+          "switch": "",
+          "switchPort": "",
+          "patchPanelPort": "",
+          "vlan": "",
+          "ip": "",
+          "subnetMask": "",
+          "gateway": "",
+          "mac": ""
+        },
+        "cable": null,
+        "typical": null,
+        "hasMount": false,
+        "hasStatus": false,
+        "keys": [
+          "id",
+          "blockId",
+          "seriesId",
+          "name",
+          "sequence",
+          "buildingFloor",
+          "layerId",
+          "placement",
+          "description",
+          "patch",
+          "cable",
+          "typical"
+        ]
+      },
+      {
+        "id": "3274049b-3e23-4ce3-9a34-eb30be6ca1e2",
+        "name": "PB-1-01",
+        "blockId": "block-pb",
+        "description": "",
+        "sequence": 1,
+        "sheetId": "A1",
+        "xIn": 16,
+        "yIn": 7,
+        "patch": {
+          "switch": "",
+          "switchPort": "",
+          "patchPanelPort": "",
+          "vlan": "",
+          "ip": "",
+          "subnetMask": "",
+          "gateway": "",
+          "mac": ""
+        },
+        "cable": null,
+        "typical": null,
+        "hasMount": false,
+        "hasStatus": false,
+        "keys": [
+          "id",
+          "blockId",
+          "seriesId",
+          "name",
+          "sequence",
+          "buildingFloor",
+          "layerId",
+          "placement",
+          "description",
+          "patch",
+          "cable",
+          "typical"
+        ]
+      },
+      {
+        "id": "dc57d87d-5b32-422b-88b1-8a2cac027b58",
+        "name": "WAP-1-01",
+        "blockId": "block-wap",
+        "description": "",
+        "sequence": 1,
+        "sheetId": "A1",
+        "xIn": 16,
+        "yIn": 2,
+        "patch": {
+          "switch": "",
+          "switchPort": "",
+          "patchPanelPort": "",
+          "vlan": "",
+          "ip": "",
+          "subnetMask": "",
+          "gateway": "",
+          "mac": ""
+        },
+        "cable": null,
+        "typical": null,
+        "hasMount": false,
+        "hasStatus": false,
+        "keys": [
+          "id",
+          "blockId",
+          "seriesId",
+          "name",
+          "sequence",
+          "buildingFloor",
+          "layerId",
+          "placement",
+          "description",
+          "patch",
+          "cable",
+          "typical"
+        ]
+      },
+      {
+        "id": "77e8c03a-d6c1-4968-b9d7-b6c8e31d674a",
+        "name": "FN-1-01",
+        "blockId": "block-chair",
+        "description": "",
+        "sequence": 1,
+        "sheetId": "A1",
+        "xIn": 8,
+        "yIn": 12,
+        "patch": {
+          "switch": "",
+          "switchPort": "",
+          "patchPanelPort": "",
+          "vlan": "",
+          "ip": "",
+          "subnetMask": "",
+          "gateway": "",
+          "mac": ""
+        },
+        "cable": null,
+        "typical": null,
+        "hasMount": false,
+        "hasStatus": false,
+        "keys": [
+          "id",
+          "blockId",
+          "seriesId",
+          "name",
+          "sequence",
+          "buildingFloor",
+          "layerId",
+          "placement",
+          "description",
+          "patch",
+          "cable",
+          "typical"
+        ]
+      }
+    ],
+    "cards": [
+      {
+        "type": "camera",
+        "tag": "C-1-01",
+        "clicked": true,
+        "card": {
+          "head": "C-1-03",
+          "text": "C-1-03 Tag C-1-03 Block C Category Cameras Series C Layer Cameras X 2.00 in Y 2.00 in Size 1.10 in × 1.10 in Cable Reserved · not authored in v1 Typical Reserved · not authored in v1 Delete Group Ungroup",
+          "fields": [
+            {
+              "label": "Tag",
+              "value": "C-1-03",
+              "ro": true,
+              "title": "Rename a Device on the plan. A rail edit lands with the Device actions.",
+              "writable": false
+            },
+            {
+              "label": "Block",
+              "value": "C",
+              "ro": true,
+              "title": "The Block this Device came from",
+              "writable": false
+            },
+            {
+              "label": "Category",
+              "value": "Cameras",
+              "ro": true,
+              "title": "Set on the Block in the Stencil",
+              "writable": false
+            },
+            {
+              "label": "Series",
+              "value": "C",
+              "ro": true,
+              "title": "Set on the Block in the Stencil",
+              "writable": false
+            },
+            {
+              "label": "Layer",
+              "value": "Cameras",
+              "ro": true,
+              "title": "Layers are set per Block",
+              "writable": false
+            },
+            {
+              "label": "X",
+              "value": "2.00 in",
+              "ro": true,
+              "title": "Drag the Device on the plan to move it",
+              "writable": false
+            },
+            {
+              "label": "Y",
+              "value": "2.00 in",
+              "ro": true,
+              "title": "Drag the Device on the plan to move it",
+              "writable": false
+            },
+            {
+              "label": "Size",
+              "value": "1.10 in × 1.10 in",
+              "ro": true,
+              "title": "Right-click the Device to resize it",
+              "writable": false
+            },
+            {
+              "label": "Cable",
+              "value": "Reserved · not authored in v1",
+              "ro": true,
+              "title": "A reserved Device field, not authored in version 1",
+              "writable": false
+            },
+            {
+              "label": "Typical",
+              "value": "Reserved · not authored in v1",
+              "ro": true,
+              "title": "A reserved Device field, not authored in version 1",
+              "writable": false
+            }
+          ],
+          "writableCount": 0,
+          "roCount": 10,
+          "hasMount": false,
+          "hasStatus": false,
+          "hasNotes": false,
+          "hasModel": false
+        },
+        "extraTags": [
+          "C-1-01",
+          "C-1-02",
+          "D-1-01",
+          "CR-1-01",
+          "MD-1-01",
+          "PB-1-01",
+          "WAP-1-01",
+          "FN-1-01",
+          "C-1-03"
+        ]
+      },
+      {
+        "type": "door",
+        "tag": "D-1-01",
+        "clicked": true,
+        "card": {
+          "head": "D-1-02",
+          "text": "D-1-02 Tag D-1-02 Block D Category Doors Series D Layer Doors X 2.00 in Y 12.00 in Size 1.10 in × 1.10 in Cable Reserved · not authored in v1 Typical Reserved · not authored in v1 Delete Group Ungroup",
+          "fields": [
+            {
+              "label": "Tag",
+              "value": "D-1-02",
+              "ro": true,
+              "title": "Rename a Device on the plan. A rail edit lands with the Device actions.",
+              "writable": false
+            },
+            {
+              "label": "Block",
+              "value": "D",
+              "ro": true,
+              "title": "The Block this Device came from",
+              "writable": false
+            },
+            {
+              "label": "Category",
+              "value": "Doors",
+              "ro": true,
+              "title": "Set on the Block in the Stencil",
+              "writable": false
+            },
+            {
+              "label": "Series",
+              "value": "D",
+              "ro": true,
+              "title": "Set on the Block in the Stencil",
+              "writable": false
+            },
+            {
+              "label": "Layer",
+              "value": "Doors",
+              "ro": true,
+              "title": "Layers are set per Block",
+              "writable": false
+            },
+            {
+              "label": "X",
+              "value": "2.00 in",
+              "ro": true,
+              "title": "Drag the Device on the plan to move it",
+              "writable": false
+            },
+            {
+              "label": "Y",
+              "value": "12.00 in",
+              "ro": true,
+              "title": "Drag the Device on the plan to move it",
+              "writable": false
+            },
+            {
+              "label": "Size",
+              "value": "1.10 in × 1.10 in",
+              "ro": true,
+              "title": "Right-click the Device to resize it",
+              "writable": false
+            },
+            {
+              "label": "Cable",
+              "value": "Reserved · not authored in v1",
+              "ro": true,
+              "title": "A reserved Device field, not authored in version 1",
+              "writable": false
+            },
+            {
+              "label": "Typical",
+              "value": "Reserved · not authored in v1",
+              "ro": true,
+              "title": "A reserved Device field, not authored in version 1",
+              "writable": false
+            }
+          ],
+          "writableCount": 0,
+          "roCount": 10,
+          "hasMount": false,
+          "hasStatus": false,
+          "hasNotes": false,
+          "hasModel": false
+        },
+        "extraTags": [
+          "C-1-01",
+          "C-1-02",
+          "D-1-01",
+          "CR-1-01",
+          "MD-1-01",
+          "PB-1-01",
+          "WAP-1-01",
+          "FN-1-01",
+          "C-1-03",
+          "D-1-02"
+        ]
+      },
+      {
+        "type": "card reader",
+        "tag": "CR-1-01",
+        "clicked": true,
+        "card": {
+          "head": "CR-1-01",
+          "text": "CR-1-01 Tag CR-1-01 Block CR Category Doors Series CR Layer Doors X 16.00 in Y 12.00 in Size 1.10 in × 1.10 in Cable Reserved · not authored in v1 Typical Reserved · not authored in v1 Delete Group Ungroup",
+          "fields": [
+            {
+              "label": "Tag",
+              "value": "CR-1-01",
+              "ro": true,
+              "title": "Rename a Device on the plan. A rail edit lands with the Device actions.",
+              "writable": false
+            },
+            {
+              "label": "Block",
+              "value": "CR",
+              "ro": true,
+              "title": "The Block this Device came from",
+              "writable": false
+            },
+            {
+              "label": "Category",
+              "value": "Doors",
+              "ro": true,
+              "title": "Set on the Block in the Stencil",
+              "writable": false
+            },
+            {
+              "label": "Series",
+              "value": "CR",
+              "ro": true,
+              "title": "Set on the Block in the Stencil",
+              "writable": false
+            },
+            {
+              "label": "Layer",
+              "value": "Doors",
+              "ro": true,
+              "title": "Layers are set per Block",
+              "writable": false
+            },
+            {
+              "label": "X",
+              "value": "16.00 in",
+              "ro": true,
+              "title": "Drag the Device on the plan to move it",
+              "writable": false
+            },
+            {
+              "label": "Y",
+              "value": "12.00 in",
+              "ro": true,
+              "title": "Drag the Device on the plan to move it",
+              "writable": false
+            },
+            {
+              "label": "Size",
+              "value": "1.10 in × 1.10 in",
+              "ro": true,
+              "title": "Right-click the Device to resize it",
+              "writable": false
+            },
+            {
+              "label": "Cable",
+              "value": "Reserved · not authored in v1",
+              "ro": true,
+              "title": "A reserved Device field, not authored in version 1",
+              "writable": false
+            },
+            {
+              "label": "Typical",
+              "value": "Reserved · not authored in v1",
+              "ro": true,
+              "title": "A reserved Device field, not authored in version 1",
+              "writable": false
+            }
+          ],
+          "writableCount": 0,
+          "roCount": 10,
+          "hasMount": false,
+          "hasStatus": false,
+          "hasNotes": false,
+          "hasModel": false
+        },
+        "extraTags": [
+          "C-1-01",
+          "C-1-02",
+          "D-1-01",
+          "CR-1-01",
+          "MD-1-01",
+          "PB-1-01",
+          "WAP-1-01",
+          "FN-1-01",
+          "C-1-03",
+          "D-1-02"
+        ]
+      },
+      {
+        "type": "motion",
+        "tag": "MD-1-01",
+        "clicked": true,
+        "card": {
+          "head": "MD-1-02",
+          "text": "MD-1-02 Tag MD-1-02 Block MD Category Motions Series MD Layer Motions X 2.00 in Y 7.00 in Size 1.10 in × 1.10 in Cable Reserved · not authored in v1 Typical Reserved · not authored in v1 Delete Group Ungroup",
+          "fields": [
+            {
+              "label": "Tag",
+              "value": "MD-1-02",
+              "ro": true,
+              "title": "Rename a Device on the plan. A rail edit lands with the Device actions.",
+              "writable": false
+            },
+            {
+              "label": "Block",
+              "value": "MD",
+              "ro": true,
+              "title": "The Block this Device came from",
+              "writable": false
+            },
+            {
+              "label": "Category",
+              "value": "Motions",
+              "ro": true,
+              "title": "Set on the Block in the Stencil",
+              "writable": false
+            },
+            {
+              "label": "Series",
+              "value": "MD",
+              "ro": true,
+              "title": "Set on the Block in the Stencil",
+              "writable": false
+            },
+            {
+              "label": "Layer",
+              "value": "Motions",
+              "ro": true,
+              "title": "Layers are set per Block",
+              "writable": false
+            },
+            {
+              "label": "X",
+              "value": "2.00 in",
+              "ro": true,
+              "title": "Drag the Device on the plan to move it",
+              "writable": false
+            },
+            {
+              "label": "Y",
+              "value": "7.00 in",
+              "ro": true,
+              "title": "Drag the Device on the plan to move it",
+              "writable": false
+            },
+            {
+              "label": "Size",
+              "value": "1.10 in × 1.10 in",
+              "ro": true,
+              "title": "Right-click the Device to resize it",
+              "writable": false
+            },
+            {
+              "label": "Cable",
+              "value": "Reserved · not authored in v1",
+              "ro": true,
+              "title": "A reserved Device field, not authored in version 1",
+              "writable": false
+            },
+            {
+              "label": "Typical",
+              "value": "Reserved · not authored in v1",
+              "ro": true,
+              "title": "A reserved Device field, not authored in version 1",
+              "writable": false
+            }
+          ],
+          "writableCount": 0,
+          "roCount": 10,
+          "hasMount": false,
+          "hasStatus": false,
+          "hasNotes": false,
+          "hasModel": false
+        },
+        "extraTags": [
+          "C-1-01",
+          "C-1-02",
+          "D-1-01",
+          "CR-1-01",
+          "MD-1-01",
+          "PB-1-01",
+          "WAP-1-01",
+          "FN-1-01",
+          "C-1-03",
+          "D-1-02",
+          "MD-1-02"
+        ]
+      },
+      {
+        "type": "button",
+        "tag": "PB-1-01",
+        "clicked": true,
+        "card": {
+          "head": "PB-1-01",
+          "text": "PB-1-01 Tag PB-1-01 Block PB Category Buttons Series PB Layer Buttons X 16.00 in Y 7.00 in Size 1.10 in × 1.10 in Cable Reserved · not authored in v1 Typical Reserved · not authored in v1 Delete Group Ungroup",
+          "fields": [
+            {
+              "label": "Tag",
+              "value": "PB-1-01",
+              "ro": true,
+              "title": "Rename a Device on the plan. A rail edit lands with the Device actions.",
+              "writable": false
+            },
+            {
+              "label": "Block",
+              "value": "PB",
+              "ro": true,
+              "title": "The Block this Device came from",
+              "writable": false
+            },
+            {
+              "label": "Category",
+              "value": "Buttons",
+              "ro": true,
+              "title": "Set on the Block in the Stencil",
+              "writable": false
+            },
+            {
+              "label": "Series",
+              "value": "PB",
+              "ro": true,
+              "title": "Set on the Block in the Stencil",
+              "writable": false
+            },
+            {
+              "label": "Layer",
+              "value": "Buttons",
+              "ro": true,
+              "title": "Layers are set per Block",
+              "writable": false
+            },
+            {
+              "label": "X",
+              "value": "16.00 in",
+              "ro": true,
+              "title": "Drag the Device on the plan to move it",
+              "writable": false
+            },
+            {
+              "label": "Y",
+              "value": "7.00 in",
+              "ro": true,
+              "title": "Drag the Device on the plan to move it",
+              "writable": false
+            },
+            {
+              "label": "Size",
+              "value": "1.10 in × 1.10 in",
+              "ro": true,
+              "title": "Right-click the Device to resize it",
+              "writable": false
+            },
+            {
+              "label": "Cable",
+              "value": "Reserved · not authored in v1",
+              "ro": true,
+              "title": "A reserved Device field, not authored in version 1",
+              "writable": false
+            },
+            {
+              "label": "Typical",
+              "value": "Reserved · not authored in v1",
+              "ro": true,
+              "title": "A reserved Device field, not authored in version 1",
+              "writable": false
+            }
+          ],
+          "writableCount": 0,
+          "roCount": 10,
+          "hasMount": false,
+          "hasStatus": false,
+          "hasNotes": false,
+          "hasModel": false
+        },
+        "extraTags": [
+          "C-1-01",
+          "C-1-02",
+          "D-1-01",
+          "CR-1-01",
+          "MD-1-01",
+          "PB-1-01",
+          "WAP-1-01",
+          "FN-1-01",
+          "C-1-03",
+          "D-1-02",
+          "MD-1-02"
+        ]
+      },
+      {
+        "type": "WAP",
+        "tag": "WAP-1-01",
+        "clicked": true,
+        "card": {
+          "head": "WAP-1-02",
+          "text": "WAP-1-02 Tag WAP-1-02 Block WAP Category WAPs Series WAP Layer WAPs X 16.00 in Y 2.00 in Size 1.10 in × 1.10 in Cable Reserved · not authored in v1 Typical Reserved · not authored in v1 Delete Group Ungroup",
+          "fields": [
+            {
+              "label": "Tag",
+              "value": "WAP-1-02",
+              "ro": true,
+              "title": "Rename a Device on the plan. A rail edit lands with the Device actions.",
+              "writable": false
+            },
+            {
+              "label": "Block",
+              "value": "WAP",
+              "ro": true,
+              "title": "The Block this Device came from",
+              "writable": false
+            },
+            {
+              "label": "Category",
+              "value": "WAPs",
+              "ro": true,
+              "title": "Set on the Block in the Stencil",
+              "writable": false
+            },
+            {
+              "label": "Series",
+              "value": "WAP",
+              "ro": true,
+              "title": "Set on the Block in the Stencil",
+              "writable": false
+            },
+            {
+              "label": "Layer",
+              "value": "WAPs",
+              "ro": true,
+              "title": "Layers are set per Block",
+              "writable": false
+            },
+            {
+              "label": "X",
+              "value": "16.00 in",
+              "ro": true,
+              "title": "Drag the Device on the plan to move it",
+              "writable": false
+            },
+            {
+              "label": "Y",
+              "value": "2.00 in",
+              "ro": true,
+              "title": "Drag the Device on the plan to move it",
+              "writable": false
+            },
+            {
+              "label": "Size",
+              "value": "1.10 in × 1.10 in",
+              "ro": true,
+              "title": "Right-click the Device to resize it",
+              "writable": false
+            },
+            {
+              "label": "Cable",
+              "value": "Reserved · not authored in v1",
+              "ro": true,
+              "title": "A reserved Device field, not authored in version 1",
+              "writable": false
+            },
+            {
+              "label": "Typical",
+              "value": "Reserved · not authored in v1",
+              "ro": true,
+              "title": "A reserved Device field, not authored in version 1",
+              "writable": false
+            }
+          ],
+          "writableCount": 0,
+          "roCount": 10,
+          "hasMount": false,
+          "hasStatus": false,
+          "hasNotes": false,
+          "hasModel": false
+        },
+        "extraTags": [
+          "C-1-01",
+          "C-1-02",
+          "D-1-01",
+          "CR-1-01",
+          "MD-1-01",
+          "PB-1-01",
+          "WAP-1-01",
+          "FN-1-01",
+          "C-1-03",
+          "D-1-02",
+          "MD-1-02",
+          "WAP-1-02"
+        ]
+      },
+      {
+        "type": "chair",
+        "tag": "FN-1-01",
+        "clicked": true,
+        "card": {
+          "head": "FN-1-01",
+          "text": "FN-1-01 Tag FN-1-01 Block Chair Category Furniture Series FN Layer Furniture X 8.00 in Y 12.00 in Size 1.10 in × 1.10 in Cable Reserved · not authored in v1 Typical Reserved · not authored in v1 Delete Group Ungroup",
+          "fields": [
+            {
+              "label": "Tag",
+              "value": "FN-1-01",
+              "ro": true,
+              "title": "Rename a Device on the plan. A rail edit lands with the Device actions.",
+              "writable": false
+            },
+            {
+              "label": "Block",
+              "value": "Chair",
+              "ro": true,
+              "title": "The Block this Device came from",
+              "writable": false
+            },
+            {
+              "label": "Category",
+              "value": "Furniture",
+              "ro": true,
+              "title": "Set on the Block in the Stencil",
+              "writable": false
+            },
+            {
+              "label": "Series",
+              "value": "FN",
+              "ro": true,
+              "title": "Set on the Block in the Stencil",
+              "writable": false
+            },
+            {
+              "label": "Layer",
+              "value": "Furniture",
+              "ro": true,
+              "title": "Layers are set per Block",
+              "writable": false
+            },
+            {
+              "label": "X",
+              "value": "8.00 in",
+              "ro": true,
+              "title": "Drag the Device on the plan to move it",
+              "writable": false
+            },
+            {
+              "label": "Y",
+              "value": "12.00 in",
+              "ro": true,
+              "title": "Drag the Device on the plan to move it",
+              "writable": false
+            },
+            {
+              "label": "Size",
+              "value": "1.10 in × 1.10 in",
+              "ro": true,
+              "title": "Right-click the Device to resize it",
+              "writable": false
+            },
+            {
+              "label": "Cable",
+              "value": "Reserved · not authored in v1",
+              "ro": true,
+              "title": "A reserved Device field, not authored in version 1",
+              "writable": false
+            },
+            {
+              "label": "Typical",
+              "value": "Reserved · not authored in v1",
+              "ro": true,
+              "title": "A reserved Device field, not authored in version 1",
+              "writable": false
+            }
+          ],
+          "writableCount": 0,
+          "roCount": 10,
+          "hasMount": false,
+          "hasStatus": false,
+          "hasNotes": false,
+          "hasModel": false
+        },
+        "extraTags": [
+          "C-1-01",
+          "C-1-02",
+          "D-1-01",
+          "CR-1-01",
+          "MD-1-01",
+          "PB-1-01",
+          "WAP-1-01",
+          "FN-1-01",
+          "C-1-03",
+          "D-1-02",
+          "MD-1-02",
+          "WAP-1-02"
+        ]
+      }
+    ],
+    "issueFile": "/opt/cursor/artifacts/pass154/files/P154ZIG307e.pdf"
+  },
+  "walk": {
+    "nodesForOwner": "0"
+  },
+  "http": [],
+  "pageErrors": [],
+  "seed": {
+    "jobs": {
+      "jobs": "1",
+      "leftover": "1",
+      "walkNodes": "0"
+    },
+    "vault": {
+      "eddie": "editor",
+      "sample": "E2E Sample Project",
+      "p19": "0",
+      "pin19": "P19 Camera pin",
+      "p12": true
+    }
+  },
+  "disk": {
+    "afterSeed": {
+      "job": "P154ZIG307e",
+      "projectName": "P154ZIG307e",
+      "version": 1,
+      "devices": [
+        {
+          "id": "dafa10ce-4c99-4042-a645-d60369970b82",
+          "name": "C-1-01",
+          "blockId": "block-c",
+          "description": "",
+          "sequence": 1,
+          "sheetId": "A1",
+          "xIn": 2,
+          "yIn": 2,
+          "patch": {
+            "switch": "",
+            "switchPort": "",
+            "patchPanelPort": "",
+            "vlan": "",
+            "ip": "",
+            "subnetMask": "",
+            "gateway": "",
+            "mac": ""
+          },
+          "cable": null,
+          "typical": null,
+          "hasMount": false,
+          "hasStatus": false,
+          "keys": [
+            "id",
+            "blockId",
+            "seriesId",
+            "name",
+            "sequence",
+            "buildingFloor",
+            "layerId",
+            "placement",
+            "description",
+            "patch",
+            "cable",
+            "typical"
+          ]
+        },
+        {
+          "id": "a57184fd-bca8-494d-83eb-af0486409391",
+          "name": "C-1-02",
+          "blockId": "block-c",
+          "description": "",
+          "sequence": 2,
+          "sheetId": "A1",
+          "xIn": 5,
+          "yIn": 2,
+          "patch": {
+            "switch": "",
+            "switchPort": "",
+            "patchPanelPort": "",
+            "vlan": "",
+            "ip": "",
+            "subnetMask": "",
+            "gateway": "",
+            "mac": ""
+          },
+          "cable": null,
+          "typical": null,
+          "hasMount": false,
+          "hasStatus": false,
+          "keys": [
+            "id",
+            "blockId",
+            "seriesId",
+            "name",
+            "sequence",
+            "buildingFloor",
+            "layerId",
+            "placement",
+            "description",
+            "patch",
+            "cable",
+            "typical"
+          ]
+        },
+        {
+          "id": "ab0d6053-99ee-4687-b2b9-a31e54a8a190",
+          "name": "D-1-01",
+          "blockId": "block-d",
+          "description": "",
+          "sequence": 1,
+          "sheetId": "A1",
+          "xIn": 2,
+          "yIn": 12,
+          "patch": {
+            "switch": "",
+            "switchPort": "",
+            "patchPanelPort": "",
+            "vlan": "",
+            "ip": "",
+            "subnetMask": "",
+            "gateway": "",
+            "mac": ""
+          },
+          "cable": null,
+          "typical": null,
+          "hasMount": false,
+          "hasStatus": false,
+          "keys": [
+            "id",
+            "blockId",
+            "seriesId",
+            "name",
+            "sequence",
+            "buildingFloor",
+            "layerId",
+            "placement",
+            "description",
+            "patch",
+            "cable",
+            "typical"
+          ]
+        },
+        {
+          "id": "86478177-272f-431a-858f-b22536a46b97",
+          "name": "CR-1-01",
+          "blockId": "block-cr",
+          "description": "",
+          "sequence": 1,
+          "sheetId": "A1",
+          "xIn": 16,
+          "yIn": 12,
+          "patch": {
+            "switch": "",
+            "switchPort": "",
+            "patchPanelPort": "",
+            "vlan": "",
+            "ip": "",
+            "subnetMask": "",
+            "gateway": "",
+            "mac": ""
+          },
+          "cable": null,
+          "typical": null,
+          "hasMount": false,
+          "hasStatus": false,
+          "keys": [
+            "id",
+            "blockId",
+            "seriesId",
+            "name",
+            "sequence",
+            "buildingFloor",
+            "layerId",
+            "placement",
+            "description",
+            "patch",
+            "cable",
+            "typical"
+          ]
+        },
+        {
+          "id": "eb65bc96-de4e-4766-bf71-9e0fd4eb9890",
+          "name": "MD-1-01",
+          "blockId": "block-md",
+          "description": "",
+          "sequence": 1,
+          "sheetId": "A1",
+          "xIn": 2,
+          "yIn": 7,
+          "patch": {
+            "switch": "",
+            "switchPort": "",
+            "patchPanelPort": "",
+            "vlan": "",
+            "ip": "",
+            "subnetMask": "",
+            "gateway": "",
+            "mac": ""
+          },
+          "cable": null,
+          "typical": null,
+          "hasMount": false,
+          "hasStatus": false,
+          "keys": [
+            "id",
+            "blockId",
+            "seriesId",
+            "name",
+            "sequence",
+            "buildingFloor",
+            "layerId",
+            "placement",
+            "description",
+            "patch",
+            "cable",
+            "typical"
+          ]
+        },
+        {
+          "id": "3274049b-3e23-4ce3-9a34-eb30be6ca1e2",
+          "name": "PB-1-01",
+          "blockId": "block-pb",
+          "description": "",
+          "sequence": 1,
+          "sheetId": "A1",
+          "xIn": 16,
+          "yIn": 7,
+          "patch": {
+            "switch": "",
+            "switchPort": "",
+            "patchPanelPort": "",
+            "vlan": "",
+            "ip": "",
+            "subnetMask": "",
+            "gateway": "",
+            "mac": ""
+          },
+          "cable": null,
+          "typical": null,
+          "hasMount": false,
+          "hasStatus": false,
+          "keys": [
+            "id",
+            "blockId",
+            "seriesId",
+            "name",
+            "sequence",
+            "buildingFloor",
+            "layerId",
+            "placement",
+            "description",
+            "patch",
+            "cable",
+            "typical"
+          ]
+        },
+        {
+          "id": "dc57d87d-5b32-422b-88b1-8a2cac027b58",
+          "name": "WAP-1-01",
+          "blockId": "block-wap",
+          "description": "",
+          "sequence": 1,
+          "sheetId": "A1",
+          "xIn": 16,
+          "yIn": 2,
+          "patch": {
+            "switch": "",
+            "switchPort": "",
+            "patchPanelPort": "",
+            "vlan": "",
+            "ip": "",
+            "subnetMask": "",
+            "gateway": "",
+            "mac": ""
+          },
+          "cable": null,
+          "typical": null,
+          "hasMount": false,
+          "hasStatus": false,
+          "keys": [
+            "id",
+            "blockId",
+            "seriesId",
+            "name",
+            "sequence",
+            "buildingFloor",
+            "layerId",
+            "placement",
+            "description",
+            "patch",
+            "cable",
+            "typical"
+          ]
+        },
+        {
+          "id": "77e8c03a-d6c1-4968-b9d7-b6c8e31d674a",
+          "name": "FN-1-01",
+          "blockId": "block-chair",
+          "description": "",
+          "sequence": 1,
+          "sheetId": "A1",
+          "xIn": 8,
+          "yIn": 12,
+          "patch": {
+            "switch": "",
+            "switchPort": "",
+            "patchPanelPort": "",
+            "vlan": "",
+            "ip": "",
+            "subnetMask": "",
+            "gateway": "",
+            "mac": ""
+          },
+          "cable": null,
+          "typical": null,
+          "hasMount": false,
+          "hasStatus": false,
+          "keys": [
+            "id",
+            "blockId",
+            "seriesId",
+            "name",
+            "sequence",
+            "buildingFloor",
+            "layerId",
+            "placement",
+            "description",
+            "patch",
+            "cable",
+            "typical"
+          ]
+        }
+      ],
+      "scheduleView": null,
+      "mtime": 1797237365114.7336
+    },
+    "folders": [
+      "P12Pass12Job",
+      "P154ZIG307e"
+    ]
+  },
+  "mailpit": {
+    "total": 0,
+    "unread": 0
+  },
+  "leftover": 0,
+  "pageErrorCount": 0
+}
