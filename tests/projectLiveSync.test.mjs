@@ -6,8 +6,9 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import {
   ITEM_LIVE_TABLES, PHOTO_LIVE_TABLES, acquireProjectLive, applyLiveItem, applyLivePhoto, applyLivePhotoLink,
-  createLiveReplay, heldLiveItem, liveChannelKey, liveChannelTopic,
+  applySavedMarkup, createLiveReplay, heldLiveItem, liveChannelKey, liveChannelTopic, liveServerCopy, queuedField,
 } from '../src/projectItems/projectLiveSync.js';
+import { applyOutbox, queueCreate, queueUpdate } from '../src/projectItems/projectItemsOutbox.js';
 
 const P = '11111111-1111-4111-8111-111111111111';
 const OTHER_P = '22222222-2222-4222-8222-222222222222';
@@ -349,13 +350,88 @@ test('both list hooks listen live and keep their own saves', () => {
   const photos = readFileSync(new URL('../src/projectPhotos/projectPhotosData.js', import.meta.url), 'utf8');
   assert.match(photos, /useProjectLive\(\{[\s\S]*?tables: PHOTO_LIVE_TABLES[\s\S]*?applyLivePhoto\(cur, payload/);
   assert.match(photos, /applyLivePhotoLink\(cur, table, payload/);
-  // A markup answer is not laid over a change that arrived while it was out.
-  assert.equal((photos.match(/if \(\(liveSeen\.current\.get\(photoId\) \|\| 0\) === seenBefore\) setPhotos/g) || []).length, 2);
-  assert.match(photos, /if \(id && !replay\) liveSeen/);
-  // A late re-apply checks the project open now.
-  assert.match(items, /applyLiveItem\(cur, payload, \{ projectId: projectRef\.current, isSaving \}\)/);
+  // A markup answer is laid on only while the row shows the copy it replaced.
+  assert.equal((photos.match(/setPhotos\(\(cur\) => applySavedMarkup\(cur, data, \{ was: before\.marked_path \}\)\)/g) || []).length, 2);
+  assert.doesNotMatch(photos, /liveSeen/);
+  // A photo deleted here while waiting is never put back by its late insert.
+  assert.match(photos, /if \(id && isWaitingPhotoDeleted\(id\)\) return;/);
+  // A late re-apply checks the project open now; waiting outbox fields are
+  // kept; the winner is decided against serverRef, which the change joins.
+  assert.match(items, /applyLiveItem\(cur, payload, \{ projectId: projectRef\.current, isSaving: keepMine, known \}\)/);
+  assert.match(items, /queuedField\(ops, id, field\)/);
+  assert.match(items, /const known = \(id\) => serverRef\.current\.get\(id\)/);
+  assert.match(items, /liveServerCopy\(serverRef\.current\.get\(id\), payload/);
   const hook = readFileSync(new URL('../src/projectItems/useProjectLive.js', import.meta.url), 'utf8');
   assert.match(hook, /onRejoin: async \(\) => \{\s*const mark = replay\.mark\(\);\s*settle\(mark\);[\s\S]*?await reloadRef\.current[\s\S]*?layBack\(mark\)/);
   assert.match(hook, /visibilityState === 'visible'\) settle\(replay\.mark\(\)\)/);
   assert.match(hook, /for \(const t of timers\) clearTimeout\(t\)/);
+});
+
+/* With the offline outbox (#2516) and offline photos (#2521). */
+
+test('which copy wins is the outbox rule against the newest server copy, not the row on screen', () => {
+  // A change waiting on this device shows its own updated_at-less edit over
+  // the server copy; the live copy is compared with the server copy.
+  const server = item({ updated_at: '2026-12-12T10:00:05+00:00' });
+  const shown = [item({ title: 'waiting edit', updated_at: '2026-12-12T10:00:05+00:00' })];
+  const known = () => server;
+  const older = upd(item({ status: 'closed', updated_at: '2026-12-12T10:00:01+00:00' }));
+  assert.equal(applyLiveItem(shown, older, { projectId: P, known }), shown);
+  const newer = upd(item({ status: 'closed', updated_at: '2026-12-12T10:00:09+00:00' }));
+  assert.equal(applyLiveItem(shown, newer, { projectId: P, known })[0].status, 'closed');
+  // No server copy known yet (the list opened from this device's cache):
+  // the row on screen decides.
+  assert.equal(applyLiveItem(shown, older, { projectId: P, known: () => undefined }), shown);
+});
+
+test('a change waiting in the outbox keeps its fields on screen; other fields still go live', () => {
+  const base = item();
+  let ops = queueUpdate([], { id: 'i1', patch: { title: 'typed offline' }, before: base });
+  const shown = applyOutbox([base], ops);
+  const theirs = upd(item({ title: 'theirs', status: 'closed', updated_at: '2026-12-12T10:00:05+00:00' }));
+  const keep = (id, f) => queuedField(ops, id, f);
+  const next = applyLiveItem(shown, theirs, { projectId: P, isSaving: keep, known: () => base });
+  assert.equal(next[0].title, 'typed offline');
+  assert.equal(next[0].status, 'closed');
+  // The waiting change still carries the base it was made from, so the send
+  // finds the clash on the title instead of losing either value.
+  assert.equal(ops[0].base.title, 'Duct clash');
+  // An item made here and still waiting keeps every field it was made with.
+  ops = queueCreate([], { id: 'i9', project_id: P, kind: 'task', title: 'new here' });
+  assert.equal(queuedField(ops, 'i9', 'title'), true);
+  assert.equal(queuedField(ops, 'i9', 'status'), false);
+  assert.equal(queuedField(ops, 'i1', 'title'), false);
+});
+
+test('a live change joins the newest server copy; older, other-project and deleted copies are handled', () => {
+  const known = item({ description: 'long text', updated_at: '2026-12-12T10:00:05+00:00' });
+  const partial = { id: 'i1', project_id: P, title: 'renamed', updated_at: '2026-12-12T10:00:09+00:00' };
+  const joined = liveServerCopy(known, upd(partial), { projectId: P });
+  assert.equal(joined.title, 'renamed');
+  assert.equal(joined.description, 'long text');
+  assert.equal(joined.updated_at, partial.updated_at);
+  assert.equal(liveServerCopy(known, upd(item({ updated_at: '2026-12-12T10:00:01+00:00' })), { projectId: P }), known);
+  assert.equal(liveServerCopy(known, upd(item({ project_id: OTHER_P, updated_at: '2026-12-12T10:01:00+00:00' })), { projectId: P }), known);
+  assert.equal(liveServerCopy(known, del({ id: 'i1' }), { projectId: P }), undefined);
+  assert.equal(liveServerCopy(known, del({ id: 'other' }), { projectId: P }), known);
+  assert.equal(liveServerCopy(undefined, ins(item()), { projectId: P }).id, 'i1');
+});
+
+test('a markup answer is laid on while the row shows the copy it replaced, never over a newer one', () => {
+  const was = `${P}/ph1-m1.png`;
+  const saved = photo({ marked_path: `${P}/ph1-m2.png`, marked_by: 'me', marked_at: '2026-12-12T10:02:00+00:00', caption: 'old caption' });
+  // A caption heard live meanwhile does not hold the answer back, and stays.
+  const captioned = [photo({ marked_path: was, caption: 'new caption' })];
+  const next = applySavedMarkup(captioned, saved, { was });
+  assert.equal(next[0].marked_path, `${P}/ph1-m2.png`);
+  assert.equal(next[0].caption, 'new caption');
+  // Someone else's markup (or this save's own echo) already on screen stays.
+  const theirs = [photo({ marked_path: `${P}/ph1-x.png` })];
+  assert.equal(applySavedMarkup(theirs, saved, { was }), theirs);
+  const echoed = [photo({ marked_path: `${P}/ph1-m2.png`, marked_by: 'me', marked_at: '2026-12-12T10:02:00+00:00' })];
+  assert.equal(applySavedMarkup(echoed, saved, { was }), echoed);
+  // Clear: back to the clean photo while the row still shows the old copy.
+  const cleared = applySavedMarkup([photo({ marked_path: was })], photo({ marked_path: null, marked_at: null }), { was });
+  assert.equal(cleared[0].marked_path, null);
+  assert.equal(applySavedMarkup([photo()], photo({ marked_path: null }), { was }).length, 1);
 });

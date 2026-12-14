@@ -49,7 +49,8 @@ export const DUE_SOON_DAYS = 7;
 
 export function itemCode(kind, number) {
   const prefix = (ITEM_KINDS[kind] || ITEM_KINDS.issue).prefix;
-  return `${prefix}-${Number(number) || 0}`;
+  // An item made with no signal gets its number when it reaches the server.
+  return Number(number) > 0 ? `${prefix}-${Number(number)}` : `${prefix}-new`;
 }
 
 /* Today as YYYY-MM-DD in the device's own time zone (due dates are plain

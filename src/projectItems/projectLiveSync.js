@@ -24,6 +24,7 @@
    Pure: no React, no Supabase import, so the merge rules run under
    `node --test`. useProjectLive.js is the React side. */
 import { createVisibilityGatedSubscription } from '../utils/realtimePolicy.js';
+import { newerOrSame } from './projectItemsOutbox.js';
 
 export const ITEM_LIVE_TABLES = Object.freeze(['project_items']);
 export const PHOTO_LIVE_TABLES = Object.freeze(['project_photos', 'project_photo_links']);
@@ -42,12 +43,17 @@ export function readLivePayload(payload) {
 }
 
 /* Issues and Tasks ------------------------------------------------------------
-   `isSaving(id, field)` is true while this screen still has its own save of
-   that field out: that field keeps what this screen shows, so a remote save
-   (or the echo of an older one of ours) never flickers over typing. A copy
-   older than the one on screen (updated_at) is dropped. Columns Realtime left
-   out (an unchanged large value) keep what is on screen. */
-export function applyLiveItem(items, payload, { projectId, isSaving = () => false } = {}) {
+   `isSaving(id, field)` is true while this screen still has its own change of
+   that field out (a save in flight, or a change waiting on this device in the
+   outbox, projectItemsOutbox.js): that field keeps what this screen shows, so
+   a remote save (or the echo of an older one of ours) never flickers over
+   typing, and a waiting change is still what the list shows until it is sent
+   (the send then finds any clash). Which copy wins is the outbox's one rule
+   (newerOrSame on updated_at), checked against `known(id)`, the newest copy
+   the server has given this screen (the hook's serverRef), else against the
+   row on screen: an older copy is dropped. Columns Realtime left out (an
+   unchanged large value) keep what is on screen. */
+export function applyLiveItem(items, payload, { projectId, isSaving = () => false, known = null } = {}) {
   const list = Array.isArray(items) ? items : [];
   const { event, row, old } = readLivePayload(payload);
   if (event === 'DELETE') {
@@ -60,7 +66,7 @@ export function applyLiveItem(items, payload, { projectId, isSaving = () => fals
   const at = list.findIndex((i) => i?.id === row.id);
   if (at < 0) return [row, ...list];
   const cur = list[at];
-  if (time(cur.updated_at) > time(row.updated_at)) return list;
+  if (!newerOrSame(row, (typeof known === 'function' && known(row.id)) || cur)) return list;
   const next = { ...cur, ...row };
   for (const field of Object.keys(row)) if (isSaving(row.id, field)) next[field] = cur[field];
   const same = Object.keys(next).every((k) => next[k] === cur[k]
@@ -69,6 +75,27 @@ export function applyLiveItem(items, payload, { projectId, isSaving = () => fals
   const out = list.slice();
   out[at] = next;
   return out;
+}
+
+/** The newest server copy of an item once a live change is in: what the
+   hook keeps in serverRef, so list reads, sends and later edits (an outbox
+   change's base) never go back behind a change heard live. Returns
+   `undefined` to drop the item (deleted), the same `known` copy when the
+   change is older or not this project's, else the merged copy. */
+export function liveServerCopy(known, payload, { projectId } = {}) {
+  const { event, row, old } = readLivePayload(payload);
+  if (event === 'DELETE') return old?.id && known?.id === old.id ? undefined : known;
+  if ((event !== 'INSERT' && event !== 'UPDATE') || !row?.id) return known;
+  if (projectId && row.project_id !== projectId) return known;
+  if (known && known.id !== row.id) return known;
+  return newerOrSame(row, known) ? { ...(known || {}), ...row } : known;
+}
+
+/** True when this device has a change of `field` of item `id` waiting in the
+   outbox (an edit's fields, or every field of an item made here). */
+export function queuedField(ops, id, field) {
+  return (ops || []).some((op) => op?.id === id
+    && ((op.type === 'update' && op.patch && field in op.patch) || (op.type === 'create' && op.row && field in op.row)));
 }
 
 /** The id of the item whose remote copy `applyLiveItem` held back in part
@@ -162,6 +189,31 @@ export function applyLivePhoto(photos, payload, { projectId } = {}) {
   next[at] = merged;
   const repaint = merged.marked_path !== cur.marked_path || merged.path !== cur.path;
   return { photos: next, sign: repaint ? [merged] : [] };
+}
+
+/* A markup save or clear has its answer. It is laid on the photo only
+   while the photo on screen still shows the marked copy the save started
+   from (`was`): a caption change heard meanwhile does not hold it back, and
+   the old marked file the save deletes is never left on screen. If another
+   marked copy is already on screen (someone else's, or this save's own echo),
+   it stays: changes arrive in the order the database made them, so the ones
+   still to come settle the row. Only the markup columns are taken from the
+   answer, so a newer caption heard live is kept. */
+export const MARKUP_FIELDS = Object.freeze(['marked_path', 'marked_by', 'marked_at']);
+
+export function applySavedMarkup(photos, saved, { was = null } = {}) {
+  const list = Array.isArray(photos) ? photos : [];
+  if (!saved?.id) return list;
+  const at = list.findIndex((p) => p?.id === saved.id);
+  if (at < 0) return list;
+  const cur = list[at];
+  if ((cur.marked_path ?? null) !== (was ?? null)) return list;
+  const next = { ...cur };
+  for (const f of MARKUP_FIELDS) if (f in saved) next[f] = saved[f];
+  if (MARKUP_FIELDS.every((f) => next[f] === cur[f])) return list;
+  const out = list.slice();
+  out[at] = next;
+  return out;
 }
 
 /* Photo links (photo id + item id). A deleted photo takes its links along.
