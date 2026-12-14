@@ -1,0 +1,23 @@
+{
+  "01-docs-empty": "Survey Documents empty state for the throwaway owner. New / Import is in the header and in the empty card.",
+  "02-upload-check-v1": "Survey Review the sheet before upload after picking a 1-page letter PDF named P134. Name P134, sheet A-101, revision 1, discipline Architectural.",
+  "03-docs-after-v1": "Survey Documents after the first P134.pdf upload. One row, sheet A-101 Rev 1 Architectural, preview is the 1-page letter PDF.",
+  "04-viewer-v1-markup": "Survey viewer on P134 v1 with nine user marks (pink cloud, red arrow, purple squiggle, red polyline) on the letter PDF.",
+  "05-upload-check-same-name": "Survey Review the sheet before upload for a same-name P134.pdf whose bytes are a 1-page landscape sheet. Sheet field now reads P-134 Plumbing from the file name.",
+  "06-duplicate-new-version": "Survey You already have this file name dialog after re-uploading P134.pdf with different bytes. Upload as new version is the primary action. Preview still shows the nine v1 marks.",
+  "07-docs-after-v2": "Survey Documents after Upload as new version. One active P134.pdf row, sheet P-134 Plumbing, 0 marks. Preview is the landscape tag sheet.",
+  "08-viewer-v2": "Survey viewer on P134 v2 (landscape tag sheet). The nine user marks from v1 are not on this page. Versions chip v2 is in the chrome.",
+  "09-versions-dialog": "Survey Versions dialog after two uploads of P134. v2 Current Open now 1 page, v1 1 page with Compare and Open. Copy says each new version brings the marks across.",
+  "10-version-compare": "Survey Compare v1 with v2 overlay. v1-only marks (pink/purple) sit on the letter PDF; v2 is the landscape tag sheet. Footer Page 1 of 1.",
+  "12-viewer-fewer-pages": "Survey Documents during a later same-name replace. You already have this file name is still open. Two P134.pdf rows: Plumbing and the older A-101 copy with 9 marks.",
+  "16-sheet-revision-check": "Survey Review the sheet before upload for P134-sheet.pdf with sheet A-101 revision 2. The live P134 current copy is sheet P-134, not A-101.",
+  "32-docs-version-rows": "Survey Documents after the version chain. Two rows: P134-sheet.pdf A-101 Rev 2 (8 pages) and current P134.pdf P-134 Plumbing with 32 marks (embedded markup from the rotated PDF).",
+  "33-archive-after-versions": "Survey Archive is empty after several Upload as new version runs. Superseded copies are not Archive items; they live in the Versions dialog.",
+  "34-current-version-open": "Survey current P134 v4 is the 4-page rotated PDF. Page 1 shows ROTATE 0. Versions chip v4 is in the top right.",
+  "35-versions-four": "Survey Versions list for P134: v4 Current 4 pages, v3 2 pages, v2 1 page, v1 1 page, all dated Dec 14, 2026, with Compare and Open on older rows.",
+  "37-walk-new-import": "Walkthru New / Import dialog with Choose file under From this device, plus Survey and Plot sources.",
+  "38-walk-uploaded": "Walkthru home after New / Import Choose file of a 2-page PDF. Red banner Could not prepare this upload with Retry. Documents still 0.",
+  "45-walk-import-survey": "Walkthru New / Import Survey source lists P134-sheet.pdf and three separate P134.pdf rows (superseded versions) each with Import PDF into Walkthru.",
+  "49-plot-place-plan": "Plot P134ZIG307e after Place floor plan with a 1-page letter PDF. Cameras C-1-01 and C-1-02 stay on the sheet. Viewport mode is on. Drawing Scale None.",
+  "50-plot-replace-plan": "Plot P134ZIG307e after Replace floor plan with a wider 1-page PDF. The letter PDF is gone; cameras stay. No version list. Underlay still named P134-plan.pdf page 1 of 1."
+}
