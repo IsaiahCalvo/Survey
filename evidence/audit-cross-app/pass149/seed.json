@@ -1,0 +1,101 @@
+{
+  "token": "P149ZIG307e",
+  "ownerId": "c49f1111-0001-4000-8000-000000000001",
+  "ownerEmail": "[redacted]",
+  "editorId": "c49f1111-0002-4000-8000-000000000002",
+  "editorEmail": "[redacted]",
+  "hubId": "a49f1111-0010-4000-8000-000000000010",
+  "walkId": "d49f1111-0001-4000-8000-000000000001",
+  "emptyWalkId": "d49f1111-0002-4000-8000-000000000002",
+  "floors": [
+    {
+      "id": "d49f1111-0011-4000-8000-000000000011",
+      "name": "L1 Lobby",
+      "active": "e5ab6165-b3e3-4976-9d6b-c63e26f70aaf"
+    },
+    {
+      "id": "d49f1111-0012-4000-8000-000000000012",
+      "name": "L2 Offices",
+      "active": "bc11a1a5-f05e-4aa5-a48f-775da1230b45"
+    }
+  ],
+  "nodeCount": 6,
+  "nodes": [
+    {
+      "n": 1,
+      "id": "d49f1111-0101-4000-8000-000000000101",
+      "title": "CAM-01 NW",
+      "type": "Camera",
+      "floor": "d49f1111-0011-4000-8000-000000000011",
+      "photo": false,
+      "note": true
+    },
+    {
+      "n": 2,
+      "id": "d49f1111-0102-4000-8000-000000000102",
+      "title": "CAM-02 NE",
+      "type": "Camera",
+      "floor": "d49f1111-0011-4000-8000-000000000011",
+      "photo": false,
+      "note": false
+    },
+    {
+      "n": 3,
+      "id": "d49f1111-0103-4000-8000-000000000103",
+      "title": "ISS-01 SW",
+      "type": "Issue",
+      "floor": "d49f1111-0011-4000-8000-000000000011",
+      "photo": true,
+      "note": true
+    },
+    {
+      "n": 4,
+      "id": "d49f1111-0104-4000-8000-000000000104",
+      "title": "D-01 SE",
+      "type": "Door",
+      "floor": "d49f1111-0011-4000-8000-000000000011",
+      "photo": false,
+      "note": false
+    },
+    {
+      "n": 5,
+      "id": "d49f1111-0105-4000-8000-000000000105",
+      "title": "NTE-ED Editor",
+      "type": "Note",
+      "floor": "d49f1111-0011-4000-8000-000000000011",
+      "photo": false,
+      "note": true
+    },
+    {
+      "n": 6,
+      "id": "d49f1111-0106-4000-8000-000000000106",
+      "title": "CAM-L2 Office",
+      "type": "Camera",
+      "floor": "d49f1111-0012-4000-8000-000000000012",
+      "photo": false,
+      "note": false
+    }
+  ],
+  "photoCount": 1,
+  "noteCount": 3,
+  "measureInsert": "ok",
+  "areaInsert": "ok",
+  "sharePrefix": "fxUpuuWk",
+  "vault": {
+    "eddie": "editor",
+    "sample": "E2E Sample Project",
+    "p19": "0",
+    "pin19": "P19 Camera pin",
+    "p12": true
+  },
+  "counts": {
+    "nodes": "6",
+    "notes": "4",
+    "photos": "1",
+    "floors": "2",
+    "assets": "4",
+    "actions": "2",
+    "annos": "2"
+  },
+  "shareTok": "[redacted]"
+}

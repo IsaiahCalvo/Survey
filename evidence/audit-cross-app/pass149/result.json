@@ -1,0 +1,3789 @@
+{
+  "jwt": {
+    "before": "3600",
+    "after": "3600",
+    "final": "3600"
+  },
+  "attest": {
+    "eddie": "editor",
+    "sample": "E2E Sample Project",
+    "p19": "1",
+    "p19title": "P19 Camera pin",
+    "leftover": "0",
+    "leftoverDocs": "0",
+    "leftoverWalks": "0",
+    "leftoverJobs": "0",
+    "plotJobs": [
+      "P12Pass12Job"
+    ],
+    "jwt": "3600"
+  },
+  "table": [
+    {
+      "app": "Survey",
+      "surface": "Draw four marks",
+      "expected": "4 unique marks",
+      "seen": {
+        "unique": 8,
+        "ids": [
+          "6836779e-9d7a-442b-b897-644f459d8364",
+          "13a38e5c-d8a2-48e9-a86e-0e5856134c9d",
+          "3b97a5cd-5347-4707-a154-43082fe7a583",
+          "6b3a1037-1541-481c-8fc6-8f8c0eac18d5",
+          "58fd6842-3a41-4ba8-a318-c8679bfe413c",
+          "6c4b334e-a9d5-4f72-8781-098c9c917cc9",
+          "9197f4d6-2cc0-444f-8693-291565810735",
+          "5e56952e-b444-4d01-bf37-ea6fbf1273e1"
+        ],
+        "handles": 8,
+        "hits": [
+          {
+            "t": "rect",
+            "id": "6836779e-9d7a-442b-b897-644f459d8364",
+            "x": 543,
+            "y": 312,
+            "w": 92,
+            "h": 105
+          },
+          {
+            "t": "rect",
+            "id": "13a38e5c-d8a2-48e9-a86e-0e5856134c9d",
+            "x": 696,
+            "y": 312,
+            "w": 92,
+            "h": 105
+          },
+          {
+            "t": "rect",
+            "id": "3b97a5cd-5347-4707-a154-43082fe7a583",
+            "x": 850,
+            "y": 312,
+            "w": 92,
+            "h": 105
+          },
+          {
+            "t": "cloud",
+            "id": "6b3a1037-1541-481c-8fc6-8f8c0eac18d5",
+            "x": 543,
+            "y": 495,
+            "w": 119,
+            "h": 132
+          },
+          {
+            "t": "rect",
+            "id": "58fd6842-3a41-4ba8-a318-c8679bfe413c",
+            "x": 543,
+            "y": 312,
+            "w": 92,
+            "h": 105
+          },
+          {
+            "t": "rect",
+            "id": "6c4b334e-a9d5-4f72-8781-098c9c917cc9",
+            "x": 696,
+            "y": 312,
+            "w": 92,
+            "h": 105
+          },
+          {
+            "t": "rect",
+            "id": "9197f4d6-2cc0-444f-8693-291565810735",
+            "x": 850,
+            "y": 312,
+            "w": 92,
+            "h": 105
+          },
+          {
+            "t": "cloud",
+            "id": "5e56952e-b444-4d01-bf37-ea6fbf1273e1",
+            "x": 543,
+            "y": 495,
+            "w": 119,
+            "h": 132
+          }
+        ],
+        "chrome": true,
+        "contexts": 1,
+        "groupHost": false,
+        "tool": "Shapes",
+        "sub": "Cloud",
+        "bar": [
+          "2.5 pt\n100%\nCloud\nBump"
+        ],
+        "selectedCopy": null,
+        "bump": true,
+        "tools": [
+          "Pan",
+          "Rectangle Select",
+          "Draw",
+          "Shapes",
+          "Text",
+          "Measure",
+          "Insert",
+          "Survey",
+          "Rectangle",
+          "Ellipse",
+          "Polygon",
+          "Cloud",
+          "Polyline",
+          "Line",
+          "Arrow"
+        ]
+      }
+    },
+    {
+      "app": "Survey",
+      "surface": "Pass 148 control: Cloud-armed Shift-click",
+      "expected": "either add-to-selection (shape click=add) or a new cloud if the press was treated as draw",
+      "seen": {
+        "cloudArmedShift": true,
+        "afterCloudShift": {
+          "unique": 8,
+          "ids": [
+            "6836779e-9d7a-442b-b897-644f459d8364",
+            "13a38e5c-d8a2-48e9-a86e-0e5856134c9d",
+            "3b97a5cd-5347-4707-a154-43082fe7a583",
+            "6b3a1037-1541-481c-8fc6-8f8c0eac18d5",
+            "58fd6842-3a41-4ba8-a318-c8679bfe413c",
+            "6c4b334e-a9d5-4f72-8781-098c9c917cc9",
+            "9197f4d6-2cc0-444f-8693-291565810735",
+            "5e56952e-b444-4d01-bf37-ea6fbf1273e1"
+          ],
+          "handles": 8,
+          "hits": [
+            {
+              "t": "rect",
+              "id": "6836779e-9d7a-442b-b897-644f459d8364",
+              "x": 543,
+              "y": 312,
+              "w": 92,
+              "h": 105
+            },
+            {
+              "t": "rect",
+              "id": "13a38e5c-d8a2-48e9-a86e-0e5856134c9d",
+              "x": 696,
+              "y": 312,
+              "w": 92,
+              "h": 105
+            },
+            {
+              "t": "rect",
+              "id": "3b97a5cd-5347-4707-a154-43082fe7a583",
+              "x": 850,
+              "y": 312,
+              "w": 92,
+              "h": 105
+            },
+            {
+              "t": "cloud",
+              "id": "6b3a1037-1541-481c-8fc6-8f8c0eac18d5",
+              "x": 543,
+              "y": 495,
+              "w": 119,
+              "h": 132
+            },
+            {
+              "t": "rect",
+              "id": "58fd6842-3a41-4ba8-a318-c8679bfe413c",
+              "x": 543,
+              "y": 312,
+              "w": 92,
+              "h": 105
+            },
+            {
+              "t": "rect",
+              "id": "6c4b334e-a9d5-4f72-8781-098c9c917cc9",
+              "x": 696,
+              "y": 312,
+              "w": 92,
+              "h": 105
+            },
+            {
+              "t": "rect",
+              "id": "9197f4d6-2cc0-444f-8693-291565810735",
+              "x": 850,
+              "y": 312,
+              "w": 92,
+              "h": 105
+            },
+            {
+              "t": "cloud",
+              "id": "5e56952e-b444-4d01-bf37-ea6fbf1273e1",
+              "x": 543,
+              "y": 495,
+              "w": 119,
+              "h": 132
+            }
+          ],
+          "chrome": true,
+          "contexts": 1,
+          "groupHost": false,
+          "tool": "Shapes",
+          "sub": "Cloud",
+          "bar": [
+            "2.5 pt\n100%\nCloud\nBump"
+          ],
+          "selectedCopy": null,
+          "bump": true,
+          "tools": [
+            "Pan",
+            "Rectangle Select",
+            "Draw",
+            "Shapes",
+            "Text",
+            "Measure",
+            "Insert",
+            "Survey",
+            "Rectangle",
+            "Ellipse",
+            "Polygon",
+            "Cloud",
+            "Polyline",
+            "Line",
+            "Arrow"
+          ]
+        }
+      }
+    },
+    {
+      "app": "Survey",
+      "surface": "Select one",
+      "expected": "8 handles on one rect",
+      "seen": {
+        "unique": 8,
+        "ids": [
+          "6836779e-9d7a-442b-b897-644f459d8364",
+          "13a38e5c-d8a2-48e9-a86e-0e5856134c9d",
+          "3b97a5cd-5347-4707-a154-43082fe7a583",
+          "6b3a1037-1541-481c-8fc6-8f8c0eac18d5",
+          "58fd6842-3a41-4ba8-a318-c8679bfe413c",
+          "6c4b334e-a9d5-4f72-8781-098c9c917cc9",
+          "9197f4d6-2cc0-444f-8693-291565810735",
+          "5e56952e-b444-4d01-bf37-ea6fbf1273e1"
+        ],
+        "handles": 0,
+        "hits": [
+          {
+            "t": "rect",
+            "id": "6836779e-9d7a-442b-b897-644f459d8364",
+            "x": 543,
+            "y": 312,
+            "w": 92,
+            "h": 105
+          },
+          {
+            "t": "rect",
+            "id": "13a38e5c-d8a2-48e9-a86e-0e5856134c9d",
+            "x": 696,
+            "y": 312,
+            "w": 92,
+            "h": 105
+          },
+          {
+            "t": "rect",
+            "id": "3b97a5cd-5347-4707-a154-43082fe7a583",
+            "x": 850,
+            "y": 312,
+            "w": 92,
+            "h": 105
+          },
+          {
+            "t": "cloud",
+            "id": "6b3a1037-1541-481c-8fc6-8f8c0eac18d5",
+            "x": 543,
+            "y": 495,
+            "w": 119,
+            "h": 132
+          },
+          {
+            "t": "rect",
+            "id": "58fd6842-3a41-4ba8-a318-c8679bfe413c",
+            "x": 543,
+            "y": 312,
+            "w": 92,
+            "h": 105
+          },
+          {
+            "t": "rect",
+            "id": "6c4b334e-a9d5-4f72-8781-098c9c917cc9",
+            "x": 696,
+            "y": 312,
+            "w": 92,
+            "h": 105
+          },
+          {
+            "t": "rect",
+            "id": "9197f4d6-2cc0-444f-8693-291565810735",
+            "x": 850,
+            "y": 312,
+            "w": 92,
+            "h": 105
+          },
+          {
+            "t": "cloud",
+            "id": "5e56952e-b444-4d01-bf37-ea6fbf1273e1",
+            "x": 543,
+            "y": 495,
+            "w": 119,
+            "h": 132
+          }
+        ],
+        "chrome": true,
+        "contexts": 0,
+        "groupHost": false,
+        "tool": "Rectangle Select",
+        "sub": null,
+        "bar": [],
+        "selectedCopy": null,
+        "bump": false,
+        "tools": [
+          "Pan",
+          "Rectangle Select",
+          "Draw",
+          "Shapes",
+          "Text",
+          "Measure",
+          "Insert",
+          "Survey",
+          "Rectangle Select",
+          "Lasso Select",
+          "Text Select"
+        ]
+      }
+    },
+    {
+      "app": "Survey",
+      "surface": "Shift-click add (Select armed)",
+      "expected": "two marks selected",
+      "seen": {
+        "unique": 8,
+        "ids": [
+          "6836779e-9d7a-442b-b897-644f459d8364",
+          "13a38e5c-d8a2-48e9-a86e-0e5856134c9d",
+          "3b97a5cd-5347-4707-a154-43082fe7a583",
+          "6b3a1037-1541-481c-8fc6-8f8c0eac18d5",
+          "58fd6842-3a41-4ba8-a318-c8679bfe413c",
+          "6c4b334e-a9d5-4f72-8781-098c9c917cc9",
+          "9197f4d6-2cc0-444f-8693-291565810735",
+          "5e56952e-b444-4d01-bf37-ea6fbf1273e1"
+        ],
+        "handles": 0,
+        "hits": [
+          {
+            "t": "rect",
+            "id": "6836779e-9d7a-442b-b897-644f459d8364",
+            "x": 543,
+            "y": 312,
+            "w": 92,
+            "h": 105
+          },
+          {
+            "t": "rect",
+            "id": "13a38e5c-d8a2-48e9-a86e-0e5856134c9d",
+            "x": 696,
+            "y": 312,
+            "w": 92,
+            "h": 105
+          },
+          {
+            "t": "rect",
+            "id": "3b97a5cd-5347-4707-a154-43082fe7a583",
+            "x": 850,
+            "y": 312,
+            "w": 92,
+            "h": 105
+          },
+          {
+            "t": "cloud",
+            "id": "6b3a1037-1541-481c-8fc6-8f8c0eac18d5",
+            "x": 543,
+            "y": 495,
+            "w": 119,
+            "h": 132
+          },
+          {
+            "t": "rect",
+            "id": "58fd6842-3a41-4ba8-a318-c8679bfe413c",
+            "x": 543,
+            "y": 312,
+            "w": 92,
+            "h": 105
+          },
+          {
+            "t": "rect",
+            "id": "6c4b334e-a9d5-4f72-8781-098c9c917cc9",
+            "x": 696,
+            "y": 312,
+            "w": 92,
+            "h": 105
+          },
+          {
+            "t": "rect",
+            "id": "9197f4d6-2cc0-444f-8693-291565810735",
+            "x": 850,
+            "y": 312,
+            "w": 92,
+            "h": 105
+          },
+          {
+            "t": "cloud",
+            "id": "5e56952e-b444-4d01-bf37-ea6fbf1273e1",
+            "x": 543,
+            "y": 495,
+            "w": 119,
+            "h": 132
+          }
+        ],
+        "chrome": true,
+        "contexts": 0,
+        "groupHost": false,
+        "tool": "Rectangle Select",
+        "sub": null,
+        "bar": [],
+        "selectedCopy": null,
+        "bump": false,
+        "tools": [
+          "Pan",
+          "Rectangle Select",
+          "Draw",
+          "Shapes",
+          "Text",
+          "Measure",
+          "Insert",
+          "Survey",
+          "Rectangle Select",
+          "Lasso Select",
+          "Text Select"
+        ]
+      }
+    },
+    {
+      "app": "Survey",
+      "surface": "Ctrl-click add",
+      "expected": "three selected if Ctrl-click adds",
+      "seen": {
+        "unique": 8,
+        "ids": [
+          "6836779e-9d7a-442b-b897-644f459d8364",
+          "13a38e5c-d8a2-48e9-a86e-0e5856134c9d",
+          "3b97a5cd-5347-4707-a154-43082fe7a583",
+          "6b3a1037-1541-481c-8fc6-8f8c0eac18d5",
+          "58fd6842-3a41-4ba8-a318-c8679bfe413c",
+          "6c4b334e-a9d5-4f72-8781-098c9c917cc9",
+          "9197f4d6-2cc0-444f-8693-291565810735",
+          "5e56952e-b444-4d01-bf37-ea6fbf1273e1"
+        ],
+        "handles": 0,
+        "hits": [
+          {
+            "t": "rect",
+            "id": "6836779e-9d7a-442b-b897-644f459d8364",
+            "x": 543,
+            "y": 312,
+            "w": 92,
+            "h": 105
+          },
+          {
+            "t": "rect",
+            "id": "13a38e5c-d8a2-48e9-a86e-0e5856134c9d",
+            "x": 696,
+            "y": 312,
+            "w": 92,
+            "h": 105
+          },
+          {
+            "t": "rect",
+            "id": "3b97a5cd-5347-4707-a154-43082fe7a583",
+            "x": 850,
+            "y": 312,
+            "w": 92,
+            "h": 105
+          },
+          {
+            "t": "cloud",
+            "id": "6b3a1037-1541-481c-8fc6-8f8c0eac18d5",
+            "x": 543,
+            "y": 495,
+            "w": 119,
+            "h": 132
+          },
+          {
+            "t": "rect",
+            "id": "58fd6842-3a41-4ba8-a318-c8679bfe413c",
+            "x": 543,
+            "y": 312,
+            "w": 92,
+            "h": 105
+          },
+          {
+            "t": "rect",
+            "id": "6c4b334e-a9d5-4f72-8781-098c9c917cc9",
+            "x": 696,
+            "y": 312,
+            "w": 92,
+            "h": 105
+          },
+          {
+            "t": "rect",
+            "id": "9197f4d6-2cc0-444f-8693-291565810735",
+            "x": 850,
+            "y": 312,
+            "w": 92,
+            "h": 105
+          },
+          {
+            "t": "cloud",
+            "id": "5e56952e-b444-4d01-bf37-ea6fbf1273e1",
+            "x": 543,
+            "y": 495,
+            "w": 119,
+            "h": 132
+          }
+        ],
+        "chrome": true,
+        "contexts": 0,
+        "groupHost": false,
+        "tool": "Rectangle Select",
+        "sub": null,
+        "bar": [],
+        "selectedCopy": null,
+        "bump": false,
+        "tools": [
+          "Pan",
+          "Rectangle Select",
+          "Draw",
+          "Shapes",
+          "Text",
+          "Measure",
+          "Insert",
+          "Survey",
+          "Rectangle Select",
+          "Lasso Select",
+          "Text Select"
+        ]
+      }
+    },
+    {
+      "app": "Survey",
+      "surface": "Marquee box-select",
+      "expected": "two left rects selected",
+      "seen": {
+        "unique": 8,
+        "ids": [
+          "6836779e-9d7a-442b-b897-644f459d8364",
+          "13a38e5c-d8a2-48e9-a86e-0e5856134c9d",
+          "3b97a5cd-5347-4707-a154-43082fe7a583",
+          "6b3a1037-1541-481c-8fc6-8f8c0eac18d5",
+          "58fd6842-3a41-4ba8-a318-c8679bfe413c",
+          "6c4b334e-a9d5-4f72-8781-098c9c917cc9",
+          "9197f4d6-2cc0-444f-8693-291565810735",
+          "5e56952e-b444-4d01-bf37-ea6fbf1273e1"
+        ],
+        "handles": 8,
+        "hits": [
+          {
+            "t": "rect",
+            "id": "6836779e-9d7a-442b-b897-644f459d8364",
+            "x": 543,
+            "y": 312,
+            "w": 92,
+            "h": 105
+          },
+          {
+            "t": "rect",
+            "id": "13a38e5c-d8a2-48e9-a86e-0e5856134c9d",
+            "x": 696,
+            "y": 312,
+            "w": 92,
+            "h": 105
+          },
+          {
+            "t": "rect",
+            "id": "3b97a5cd-5347-4707-a154-43082fe7a583",
+            "x": 850,
+            "y": 312,
+            "w": 92,
+            "h": 105
+          },
+          {
+            "t": "cloud",
+            "id": "6b3a1037-1541-481c-8fc6-8f8c0eac18d5",
+            "x": 543,
+            "y": 495,
+            "w": 119,
+            "h": 132
+          },
+          {
+            "t": "rect",
+            "id": "58fd6842-3a41-4ba8-a318-c8679bfe413c",
+            "x": 543,
+            "y": 312,
+            "w": 92,
+            "h": 105
+          },
+          {
+            "t": "rect",
+            "id": "6c4b334e-a9d5-4f72-8781-098c9c917cc9",
+            "x": 696,
+            "y": 312,
+            "w": 92,
+            "h": 105
+          },
+          {
+            "t": "rect",
+            "id": "9197f4d6-2cc0-444f-8693-291565810735",
+            "x": 850,
+            "y": 312,
+            "w": 92,
+            "h": 105
+          },
+          {
+            "t": "cloud",
+            "id": "5e56952e-b444-4d01-bf37-ea6fbf1273e1",
+            "x": 543,
+            "y": 495,
+            "w": 119,
+            "h": 132
+          }
+        ],
+        "chrome": true,
+        "contexts": 0,
+        "groupHost": false,
+        "tool": "Rectangle Select",
+        "sub": null,
+        "bar": [
+          "2 pt\n100%\nSolid"
+        ],
+        "selectedCopy": null,
+        "bump": false,
+        "tools": [
+          "Pan",
+          "Rectangle Select",
+          "Draw",
+          "Shapes",
+          "Text",
+          "Measure",
+          "Insert",
+          "Survey",
+          "Rectangle",
+          "Ellipse",
+          "Polygon",
+          "Cloud",
+          "Polyline",
+          "Line",
+          "Arrow"
+        ]
+      }
+    },
+    {
+      "app": "Survey",
+      "surface": "Ctrl+A",
+      "expected": "all marks on page 1 selected",
+      "seen": {
+        "unique": 8,
+        "ids": [
+          "6836779e-9d7a-442b-b897-644f459d8364",
+          "13a38e5c-d8a2-48e9-a86e-0e5856134c9d",
+          "3b97a5cd-5347-4707-a154-43082fe7a583",
+          "6b3a1037-1541-481c-8fc6-8f8c0eac18d5",
+          "58fd6842-3a41-4ba8-a318-c8679bfe413c",
+          "6c4b334e-a9d5-4f72-8781-098c9c917cc9",
+          "9197f4d6-2cc0-444f-8693-291565810735",
+          "5e56952e-b444-4d01-bf37-ea6fbf1273e1"
+        ],
+        "handles": 8,
+        "hits": [
+          {
+            "t": "rect",
+            "id": "6836779e-9d7a-442b-b897-644f459d8364",
+            "x": 543,
+            "y": 312,
+            "w": 92,
+            "h": 105
+          },
+          {
+            "t": "rect",
+            "id": "13a38e5c-d8a2-48e9-a86e-0e5856134c9d",
+            "x": 696,
+            "y": 312,
+            "w": 92,
+            "h": 105
+          },
+          {
+            "t": "rect",
+            "id": "3b97a5cd-5347-4707-a154-43082fe7a583",
+            "x": 850,
+            "y": 312,
+            "w": 92,
+            "h": 105
+          },
+          {
+            "t": "cloud",
+            "id": "6b3a1037-1541-481c-8fc6-8f8c0eac18d5",
+            "x": 543,
+            "y": 495,
+            "w": 119,
+            "h": 132
+          },
+          {
+            "t": "rect",
+            "id": "58fd6842-3a41-4ba8-a318-c8679bfe413c",
+            "x": 543,
+            "y": 312,
+            "w": 92,
+            "h": 105
+          },
+          {
+            "t": "rect",
+            "id": "6c4b334e-a9d5-4f72-8781-098c9c917cc9",
+            "x": 696,
+            "y": 312,
+            "w": 92,
+            "h": 105
+          },
+          {
+            "t": "rect",
+            "id": "9197f4d6-2cc0-444f-8693-291565810735",
+            "x": 850,
+            "y": 312,
+            "w": 92,
+            "h": 105
+          },
+          {
+            "t": "cloud",
+            "id": "5e56952e-b444-4d01-bf37-ea6fbf1273e1",
+            "x": 543,
+            "y": 495,
+            "w": 119,
+            "h": 132
+          }
+        ],
+        "chrome": true,
+        "contexts": 0,
+        "groupHost": false,
+        "tool": "Rectangle Select",
+        "sub": null,
+        "bar": [
+          "Mixed\n100%\nMixed"
+        ],
+        "selectedCopy": null,
+        "bump": false,
+        "tools": [
+          "Pan",
+          "Rectangle Select",
+          "Draw",
+          "Shapes",
+          "Text",
+          "Measure",
+          "Insert",
+          "Survey",
+          "Rectangle",
+          "Ellipse",
+          "Polygon",
+          "Cloud",
+          "Polyline",
+          "Line",
+          "Arrow"
+        ]
+      }
+    },
+    {
+      "app": "Survey",
+      "surface": "Page menu Select all on page",
+      "expected": "menu item exists; all marks selected",
+      "seen": {
+        "selectAllVis": true,
+        "menuCopy": "Home P149-MARK.pdf PO PO Survey Documents All files 1 Shared by me 1 Shared with me 0 Labels No labels yet Projects Templates Library Archive PO P149 Owner Synced · Pro Documents 1 file Ctrl K Export list New / Import Needs review In progress Reviewed Revise and resubmit Approved Mine Has marks No marks Plumbing 1 Open items No open items File Sheet Status P…",
+        "afterMenu": {
+          "unique": 8,
+          "ids": [
+            "6836779e-9d7a-442b-b897-644f459d8364",
+            "13a38e5c-d8a2-48e9-a86e-0e5856134c9d",
+            "3b97a5cd-5347-4707-a154-43082fe7a583",
+            "6b3a1037-1541-481c-8fc6-8f8c0eac18d5",
+            "58fd6842-3a41-4ba8-a318-c8679bfe413c",
+            "6c4b334e-a9d5-4f72-8781-098c9c917cc9",
+            "9197f4d6-2cc0-444f-8693-291565810735",
+            "5e56952e-b444-4d01-bf37-ea6fbf1273e1"
+          ],
+          "handles": 8,
+          "hits": [
+            {
+              "t": "rect",
+              "id": "6836779e-9d7a-442b-b897-644f459d8364",
+              "x": 543,
+              "y": 312,
+              "w": 92,
+              "h": 105
+            },
+            {
+              "t": "rect",
+              "id": "13a38e5c-d8a2-48e9-a86e-0e5856134c9d",
+              "x": 696,
+              "y": 312,
+              "w": 92,
+              "h": 105
+            },
+            {
+              "t": "rect",
+              "id": "3b97a5cd-5347-4707-a154-43082fe7a583",
+              "x": 850,
+              "y": 312,
+              "w": 92,
+              "h": 105
+            },
+            {
+              "t": "cloud",
+              "id": "6b3a1037-1541-481c-8fc6-8f8c0eac18d5",
+              "x": 543,
+              "y": 495,
+              "w": 119,
+              "h": 132
+            },
+            {
+              "t": "rect",
+              "id": "58fd6842-3a41-4ba8-a318-c8679bfe413c",
+              "x": 543,
+              "y": 312,
+              "w": 92,
+              "h": 105
+            },
+            {
+              "t": "rect",
+              "id": "6c4b334e-a9d5-4f72-8781-098c9c917cc9",
+              "x": 696,
+              "y": 312,
+              "w": 92,
+              "h": 105
+            },
+            {
+              "t": "rect",
+              "id": "9197f4d6-2cc0-444f-8693-291565810735",
+              "x": 850,
+              "y": 312,
+              "w": 92,
+              "h": 105
+            },
+            {
+              "t": "cloud",
+              "id": "5e56952e-b444-4d01-bf37-ea6fbf1273e1",
+              "x": 543,
+              "y": 495,
+              "w": 119,
+              "h": 132
+            }
+          ],
+          "chrome": true,
+          "contexts": 0,
+          "groupHost": false,
+          "tool": "Rectangle Select",
+          "sub": null,
+          "bar": [
+            "Mixed\n100%\nMixed"
+          ],
+          "selectedCopy": null,
+          "bump": false,
+          "tools": [
+            "Pan",
+            "Rectangle Select",
+            "Draw",
+            "Shapes",
+            "Text",
+            "Measure",
+            "Insert",
+            "Survey",
+            "Rectangle",
+            "Ellipse",
+            "Polygon",
+            "Cloud",
+            "Polyline",
+            "Line",
+            "Arrow"
+          ]
+        }
+      }
+    },
+    {
+      "app": "Survey",
+      "surface": "Group move",
+      "expected": "selection stays, marks shift",
+      "seen": {
+        "before": [
+          {
+            "t": "rect",
+            "id": "6836779e-9d7a-442b-b897-644f459d8364",
+            "x": 543,
+            "y": 312,
+            "w": 92,
+            "h": 105
+          },
+          {
+            "t": "rect",
+            "id": "13a38e5c-d8a2-48e9-a86e-0e5856134c9d",
+            "x": 696,
+            "y": 312,
+            "w": 92,
+            "h": 105
+          },
+          {
+            "t": "rect",
+            "id": "3b97a5cd-5347-4707-a154-43082fe7a583",
+            "x": 850,
+            "y": 312,
+            "w": 92,
+            "h": 105
+          },
+          {
+            "t": "cloud",
+            "id": "6b3a1037-1541-481c-8fc6-8f8c0eac18d5",
+            "x": 543,
+            "y": 495,
+            "w": 119,
+            "h": 132
+          },
+          {
+            "t": "rect",
+            "id": "58fd6842-3a41-4ba8-a318-c8679bfe413c",
+            "x": 543,
+            "y": 312,
+            "w": 92,
+            "h": 105
+          },
+          {
+            "t": "rect",
+            "id": "6c4b334e-a9d5-4f72-8781-098c9c917cc9",
+            "x": 696,
+            "y": 312,
+            "w": 92,
+            "h": 105
+          },
+          {
+            "t": "rect",
+            "id": "9197f4d6-2cc0-444f-8693-291565810735",
+            "x": 850,
+            "y": 312,
+            "w": 92,
+            "h": 105
+          },
+          {
+            "t": "cloud",
+            "id": "5e56952e-b444-4d01-bf37-ea6fbf1273e1",
+            "x": 543,
+            "y": 495,
+            "w": 119,
+            "h": 132
+          }
+        ],
+        "after": [
+          {
+            "t": "rect",
+            "id": "6836779e-9d7a-442b-b897-644f459d8364",
+            "x": 583,
+            "y": 342,
+            "w": 92,
+            "h": 105
+          },
+          {
+            "t": "rect",
+            "id": "13a38e5c-d8a2-48e9-a86e-0e5856134c9d",
+            "x": 736,
+            "y": 342,
+            "w": 92,
+            "h": 105
+          },
+          {
+            "t": "rect",
+            "id": "3b97a5cd-5347-4707-a154-43082fe7a583",
+            "x": 890,
+            "y": 342,
+            "w": 92,
+            "h": 105
+          },
+          {
+            "t": "cloud",
+            "id": "6b3a1037-1541-481c-8fc6-8f8c0eac18d5",
+            "x": 583,
+            "y": 525,
+            "w": 119,
+            "h": 132
+          },
+          {
+            "t": "rect",
+            "id": "58fd6842-3a41-4ba8-a318-c8679bfe413c",
+            "x": 583,
+            "y": 342,
+            "w": 92,
+            "h": 105
+          },
+          {
+            "t": "rect",
+            "id": "6c4b334e-a9d5-4f72-8781-098c9c917cc9",
+            "x": 736,
+            "y": 342,
+            "w": 92,
+            "h": 105
+          },
+          {
+            "t": "rect",
+            "id": "9197f4d6-2cc0-444f-8693-291565810735",
+            "x": 890,
+            "y": 342,
+            "w": 92,
+            "h": 105
+          },
+          {
+            "t": "cloud",
+            "id": "5e56952e-b444-4d01-bf37-ea6fbf1273e1",
+            "x": 583,
+            "y": 525,
+            "w": 119,
+            "h": 132
+          }
+        ]
+      }
+    },
+    {
+      "app": "Survey",
+      "surface": "Group restyle",
+      "expected": "style bar acts on the set",
+      "seen": {
+        "colorVis": false,
+        "afterStyle": {
+          "unique": 8,
+          "ids": [
+            "6836779e-9d7a-442b-b897-644f459d8364",
+            "13a38e5c-d8a2-48e9-a86e-0e5856134c9d",
+            "3b97a5cd-5347-4707-a154-43082fe7a583",
+            "6b3a1037-1541-481c-8fc6-8f8c0eac18d5",
+            "58fd6842-3a41-4ba8-a318-c8679bfe413c",
+            "6c4b334e-a9d5-4f72-8781-098c9c917cc9",
+            "9197f4d6-2cc0-444f-8693-291565810735",
+            "5e56952e-b444-4d01-bf37-ea6fbf1273e1"
+          ],
+          "handles": 0,
+          "hits": [
+            {
+              "t": "rect",
+              "id": "6836779e-9d7a-442b-b897-644f459d8364",
+              "x": 583,
+              "y": 342,
+              "w": 92,
+              "h": 105
+            },
+            {
+              "t": "rect",
+              "id": "13a38e5c-d8a2-48e9-a86e-0e5856134c9d",
+              "x": 736,
+              "y": 342,
+              "w": 92,
+              "h": 105
+            },
+            {
+              "t": "rect",
+              "id": "3b97a5cd-5347-4707-a154-43082fe7a583",
+              "x": 890,
+              "y": 342,
+              "w": 92,
+              "h": 105
+            },
+            {
+              "t": "cloud",
+              "id": "6b3a1037-1541-481c-8fc6-8f8c0eac18d5",
+              "x": 583,
+              "y": 525,
+              "w": 119,
+              "h": 132
+            },
+            {
+              "t": "rect",
+              "id": "58fd6842-3a41-4ba8-a318-c8679bfe413c",
+              "x": 583,
+              "y": 342,
+              "w": 92,
+              "h": 105
+            },
+            {
+              "t": "rect",
+              "id": "6c4b334e-a9d5-4f72-8781-098c9c917cc9",
+              "x": 736,
+              "y": 342,
+              "w": 92,
+              "h": 105
+            },
+            {
+              "t": "rect",
+              "id": "9197f4d6-2cc0-444f-8693-291565810735",
+              "x": 890,
+              "y": 342,
+              "w": 92,
+              "h": 105
+            },
+            {
+              "t": "cloud",
+              "id": "5e56952e-b444-4d01-bf37-ea6fbf1273e1",
+              "x": 583,
+              "y": 525,
+              "w": 119,
+              "h": 132
+            }
+          ],
+          "chrome": true,
+          "contexts": 0,
+          "groupHost": false,
+          "tool": "Rectangle Select",
+          "sub": null,
+          "bar": [
+            "Mixed\n100%\nMixed"
+          ],
+          "selectedCopy": null,
+          "bump": false,
+          "tools": [
+            "Pan",
+            "Rectangle Select",
+            "Draw",
+            "Shapes",
+            "Text",
+            "Measure",
+            "Insert",
+            "Survey",
+            "Rectangle Select",
+            "Lasso Select",
+            "Text Select"
+          ]
+        }
+      }
+    },
+    {
+      "app": "Survey",
+      "surface": "Align / distribute",
+      "expected": "Align left in the mark menu when several are selected",
+      "seen": {
+        "alignVis": false,
+        "alignMenu": "Home P149-MARK.pdf PO PO Survey Documents All files 1 Shared by me 1 Shared with me 0 Labels No labels yet Projects Templates Library Archive PO P149 Owner Synced · Pro Documents 1 file Ctrl K Export list New / Import Needs review In progress Reviewed Revise and resubmit Approved…",
+        "afterAlign": {
+          "unique": 8,
+          "ids": [
+            "6836779e-9d7a-442b-b897-644f459d8364",
+            "13a38e5c-d8a2-48e9-a86e-0e5856134c9d",
+            "3b97a5cd-5347-4707-a154-43082fe7a583",
+            "6b3a1037-1541-481c-8fc6-8f8c0eac18d5",
+            "58fd6842-3a41-4ba8-a318-c8679bfe413c",
+            "6c4b334e-a9d5-4f72-8781-098c9c917cc9",
+            "9197f4d6-2cc0-444f-8693-291565810735",
+            "5e56952e-b444-4d01-bf37-ea6fbf1273e1"
+          ],
+          "handles": 0,
+          "hits": [
+            {
+              "t": "rect",
+              "id": "6836779e-9d7a-442b-b897-644f459d8364",
+              "x": 583,
+              "y": 342,
+              "w": 92,
+              "h": 105
+            },
+            {
+              "t": "rect",
+              "id": "13a38e5c-d8a2-48e9-a86e-0e5856134c9d",
+              "x": 736,
+              "y": 342,
+              "w": 92,
+              "h": 105
+            },
+            {
+              "t": "rect",
+              "id": "3b97a5cd-5347-4707-a154-43082fe7a583",
+              "x": 890,
+              "y": 342,
+              "w": 92,
+              "h": 105
+            },
+            {
+              "t": "cloud",
+              "id": "6b3a1037-1541-481c-8fc6-8f8c0eac18d5",
+              "x": 583,
+              "y": 525,
+              "w": 119,
+              "h": 132
+            },
+            {
+              "t": "rect",
+              "id": "58fd6842-3a41-4ba8-a318-c8679bfe413c",
+              "x": 583,
+              "y": 342,
+              "w": 92,
+              "h": 105
+            },
+            {
+              "t": "rect",
+              "id": "6c4b334e-a9d5-4f72-8781-098c9c917cc9",
+              "x": 736,
+              "y": 342,
+              "w": 92,
+              "h": 105
+            },
+            {
+              "t": "rect",
+              "id": "9197f4d6-2cc0-444f-8693-291565810735",
+              "x": 890,
+              "y": 342,
+              "w": 92,
+              "h": 105
+            },
+            {
+              "t": "cloud",
+              "id": "5e56952e-b444-4d01-bf37-ea6fbf1273e1",
+              "x": 583,
+              "y": 525,
+              "w": 119,
+              "h": 132
+            }
+          ],
+          "chrome": true,
+          "contexts": 0,
+          "groupHost": false,
+          "tool": "Rectangle Select",
+          "sub": null,
+          "bar": [],
+          "selectedCopy": null,
+          "bump": false,
+          "tools": [
+            "Pan",
+            "Rectangle Select",
+            "Draw",
+            "Shapes",
+            "Text",
+            "Measure",
+            "Insert",
+            "Survey",
+            "Rectangle Select",
+            "Lasso Select",
+            "Text Select"
+          ]
+        }
+      }
+    },
+    {
+      "app": "Survey",
+      "surface": "Group copy/paste",
+      "expected": "count increases",
+      "seen": {
+        "beforeCopy": 8,
+        "after": {
+          "unique": 8,
+          "ids": [
+            "6836779e-9d7a-442b-b897-644f459d8364",
+            "13a38e5c-d8a2-48e9-a86e-0e5856134c9d",
+            "3b97a5cd-5347-4707-a154-43082fe7a583",
+            "6b3a1037-1541-481c-8fc6-8f8c0eac18d5",
+            "58fd6842-3a41-4ba8-a318-c8679bfe413c",
+            "6c4b334e-a9d5-4f72-8781-098c9c917cc9",
+            "9197f4d6-2cc0-444f-8693-291565810735",
+            "5e56952e-b444-4d01-bf37-ea6fbf1273e1"
+          ],
+          "handles": 0,
+          "hits": [
+            {
+              "t": "rect",
+              "id": "6836779e-9d7a-442b-b897-644f459d8364",
+              "x": 583,
+              "y": 342,
+              "w": 92,
+              "h": 105
+            },
+            {
+              "t": "rect",
+              "id": "13a38e5c-d8a2-48e9-a86e-0e5856134c9d",
+              "x": 736,
+              "y": 342,
+              "w": 92,
+              "h": 105
+            },
+            {
+              "t": "rect",
+              "id": "3b97a5cd-5347-4707-a154-43082fe7a583",
+              "x": 890,
+              "y": 342,
+              "w": 92,
+              "h": 105
+            },
+            {
+              "t": "cloud",
+              "id": "6b3a1037-1541-481c-8fc6-8f8c0eac18d5",
+              "x": 583,
+              "y": 525,
+              "w": 119,
+              "h": 132
+            },
+            {
+              "t": "rect",
+              "id": "58fd6842-3a41-4ba8-a318-c8679bfe413c",
+              "x": 583,
+              "y": 342,
+              "w": 92,
+              "h": 105
+            },
+            {
+              "t": "rect",
+              "id": "6c4b334e-a9d5-4f72-8781-098c9c917cc9",
+              "x": 736,
+              "y": 342,
+              "w": 92,
+              "h": 105
+            },
+            {
+              "t": "rect",
+              "id": "9197f4d6-2cc0-444f-8693-291565810735",
+              "x": 890,
+              "y": 342,
+              "w": 92,
+              "h": 105
+            },
+            {
+              "t": "cloud",
+              "id": "5e56952e-b444-4d01-bf37-ea6fbf1273e1",
+              "x": 583,
+              "y": 525,
+              "w": 119,
+              "h": 132
+            }
+          ],
+          "chrome": true,
+          "contexts": 0,
+          "groupHost": false,
+          "tool": "Rectangle Select",
+          "sub": null,
+          "bar": [],
+          "selectedCopy": null,
+          "bump": false,
+          "tools": [
+            "Pan",
+            "Rectangle Select",
+            "Draw",
+            "Shapes",
+            "Text",
+            "Measure",
+            "Insert",
+            "Survey",
+            "Rectangle Select",
+            "Lasso Select",
+            "Text Select"
+          ]
+        }
+      }
+    },
+    {
+      "app": "Survey",
+      "surface": "Group delete / undo",
+      "expected": "delete drops count; undo restores",
+      "seen": {
+        "beforeDel": 8,
+        "afterDel": {
+          "unique": 8,
+          "ids": [
+            "6836779e-9d7a-442b-b897-644f459d8364",
+            "13a38e5c-d8a2-48e9-a86e-0e5856134c9d",
+            "3b97a5cd-5347-4707-a154-43082fe7a583",
+            "6b3a1037-1541-481c-8fc6-8f8c0eac18d5",
+            "58fd6842-3a41-4ba8-a318-c8679bfe413c",
+            "6c4b334e-a9d5-4f72-8781-098c9c917cc9",
+            "9197f4d6-2cc0-444f-8693-291565810735",
+            "5e56952e-b444-4d01-bf37-ea6fbf1273e1"
+          ],
+          "handles": 0,
+          "hits": [
+            {
+              "t": "rect",
+              "id": "6836779e-9d7a-442b-b897-644f459d8364",
+              "x": 583,
+              "y": 342,
+              "w": 92,
+              "h": 105
+            },
+            {
+              "t": "rect",
+              "id": "13a38e5c-d8a2-48e9-a86e-0e5856134c9d",
+              "x": 736,
+              "y": 342,
+              "w": 92,
+              "h": 105
+            },
+            {
+              "t": "rect",
+              "id": "3b97a5cd-5347-4707-a154-43082fe7a583",
+              "x": 890,
+              "y": 342,
+              "w": 92,
+              "h": 105
+            },
+            {
+              "t": "cloud",
+              "id": "6b3a1037-1541-481c-8fc6-8f8c0eac18d5",
+              "x": 583,
+              "y": 525,
+              "w": 119,
+              "h": 132
+            },
+            {
+              "t": "rect",
+              "id": "58fd6842-3a41-4ba8-a318-c8679bfe413c",
+              "x": 583,
+              "y": 342,
+              "w": 92,
+              "h": 105
+            },
+            {
+              "t": "rect",
+              "id": "6c4b334e-a9d5-4f72-8781-098c9c917cc9",
+              "x": 736,
+              "y": 342,
+              "w": 92,
+              "h": 105
+            },
+            {
+              "t": "rect",
+              "id": "9197f4d6-2cc0-444f-8693-291565810735",
+              "x": 890,
+              "y": 342,
+              "w": 92,
+              "h": 105
+            },
+            {
+              "t": "cloud",
+              "id": "5e56952e-b444-4d01-bf37-ea6fbf1273e1",
+              "x": 583,
+              "y": 525,
+              "w": 119,
+              "h": 132
+            }
+          ],
+          "chrome": true,
+          "contexts": 0,
+          "groupHost": false,
+          "tool": "Rectangle Select",
+          "sub": null,
+          "bar": [],
+          "selectedCopy": null,
+          "bump": false,
+          "tools": [
+            "Pan",
+            "Rectangle Select",
+            "Draw",
+            "Shapes",
+            "Text",
+            "Measure",
+            "Insert",
+            "Survey",
+            "Rectangle Select",
+            "Lasso Select",
+            "Text Select"
+          ]
+        },
+        "afterUndo": {
+          "unique": 8,
+          "ids": [
+            "6836779e-9d7a-442b-b897-644f459d8364",
+            "13a38e5c-d8a2-48e9-a86e-0e5856134c9d",
+            "3b97a5cd-5347-4707-a154-43082fe7a583",
+            "6b3a1037-1541-481c-8fc6-8f8c0eac18d5",
+            "58fd6842-3a41-4ba8-a318-c8679bfe413c",
+            "6c4b334e-a9d5-4f72-8781-098c9c917cc9",
+            "9197f4d6-2cc0-444f-8693-291565810735",
+            "5e56952e-b444-4d01-bf37-ea6fbf1273e1"
+          ],
+          "handles": 0,
+          "hits": [
+            {
+              "t": "rect",
+              "id": "6836779e-9d7a-442b-b897-644f459d8364",
+              "x": 543,
+              "y": 312,
+              "w": 92,
+              "h": 105
+            },
+            {
+              "t": "rect",
+              "id": "13a38e5c-d8a2-48e9-a86e-0e5856134c9d",
+              "x": 696,
+              "y": 312,
+              "w": 92,
+              "h": 105
+            },
+            {
+              "t": "rect",
+              "id": "3b97a5cd-5347-4707-a154-43082fe7a583",
+              "x": 850,
+              "y": 312,
+              "w": 92,
+              "h": 105
+            },
+            {
+              "t": "cloud",
+              "id": "6b3a1037-1541-481c-8fc6-8f8c0eac18d5",
+              "x": 543,
+              "y": 495,
+              "w": 119,
+              "h": 132
+            },
+            {
+              "t": "rect",
+              "id": "58fd6842-3a41-4ba8-a318-c8679bfe413c",
+              "x": 543,
+              "y": 312,
+              "w": 92,
+              "h": 105
+            },
+            {
+              "t": "rect",
+              "id": "6c4b334e-a9d5-4f72-8781-098c9c917cc9",
+              "x": 696,
+              "y": 312,
+              "w": 92,
+              "h": 105
+            },
+            {
+              "t": "rect",
+              "id": "9197f4d6-2cc0-444f-8693-291565810735",
+              "x": 850,
+              "y": 312,
+              "w": 92,
+              "h": 105
+            },
+            {
+              "t": "cloud",
+              "id": "5e56952e-b444-4d01-bf37-ea6fbf1273e1",
+              "x": 543,
+              "y": 495,
+              "w": 119,
+              "h": 132
+            }
+          ],
+          "chrome": true,
+          "contexts": 0,
+          "groupHost": false,
+          "tool": "Rectangle Select",
+          "sub": null,
+          "bar": [],
+          "selectedCopy": null,
+          "bump": false,
+          "tools": [
+            "Pan",
+            "Rectangle Select",
+            "Draw",
+            "Shapes",
+            "Text",
+            "Measure",
+            "Insert",
+            "Survey",
+            "Rectangle Select",
+            "Lasso Select",
+            "Text Select"
+          ]
+        }
+      }
+    },
+    {
+      "app": "Survey",
+      "surface": "Persist reload",
+      "expected": "same unique count as after undo",
+      "seen": {
+        "unique": 8,
+        "ids": [
+          "6836779e-9d7a-442b-b897-644f459d8364",
+          "13a38e5c-d8a2-48e9-a86e-0e5856134c9d",
+          "3b97a5cd-5347-4707-a154-43082fe7a583",
+          "6b3a1037-1541-481c-8fc6-8f8c0eac18d5",
+          "58fd6842-3a41-4ba8-a318-c8679bfe413c",
+          "6c4b334e-a9d5-4f72-8781-098c9c917cc9",
+          "9197f4d6-2cc0-444f-8693-291565810735",
+          "5e56952e-b444-4d01-bf37-ea6fbf1273e1"
+        ],
+        "handles": 0,
+        "hits": [
+          {
+            "t": "rect",
+            "id": "6836779e-9d7a-442b-b897-644f459d8364",
+            "x": 543,
+            "y": 312,
+            "w": 92,
+            "h": 105
+          },
+          {
+            "t": "rect",
+            "id": "13a38e5c-d8a2-48e9-a86e-0e5856134c9d",
+            "x": 696,
+            "y": 312,
+            "w": 92,
+            "h": 105
+          },
+          {
+            "t": "rect",
+            "id": "3b97a5cd-5347-4707-a154-43082fe7a583",
+            "x": 850,
+            "y": 312,
+            "w": 92,
+            "h": 105
+          },
+          {
+            "t": "cloud",
+            "id": "6b3a1037-1541-481c-8fc6-8f8c0eac18d5",
+            "x": 543,
+            "y": 495,
+            "w": 119,
+            "h": 132
+          },
+          {
+            "t": "rect",
+            "id": "58fd6842-3a41-4ba8-a318-c8679bfe413c",
+            "x": 543,
+            "y": 312,
+            "w": 92,
+            "h": 105
+          },
+          {
+            "t": "rect",
+            "id": "6c4b334e-a9d5-4f72-8781-098c9c917cc9",
+            "x": 696,
+            "y": 312,
+            "w": 92,
+            "h": 105
+          },
+          {
+            "t": "rect",
+            "id": "9197f4d6-2cc0-444f-8693-291565810735",
+            "x": 850,
+            "y": 312,
+            "w": 92,
+            "h": 105
+          },
+          {
+            "t": "cloud",
+            "id": "5e56952e-b444-4d01-bf37-ea6fbf1273e1",
+            "x": 543,
+            "y": 495,
+            "w": 119,
+            "h": 132
+          }
+        ],
+        "chrome": true,
+        "contexts": 0,
+        "groupHost": false,
+        "tool": "Pan",
+        "sub": null,
+        "bar": [],
+        "selectedCopy": null,
+        "bump": false,
+        "tools": [
+          "Pan",
+          "Rectangle Select",
+          "Draw",
+          "Shapes",
+          "Text",
+          "Measure",
+          "Insert",
+          "Survey"
+        ]
+      }
+    },
+    {
+      "app": "Survey",
+      "surface": "Editor / other-user marks",
+      "expected": "editor can select; delete follows collaborator rules",
+      "seen": {
+        "editorSel": {
+          "unique": 8,
+          "ids": [
+            "6836779e-9d7a-442b-b897-644f459d8364",
+            "13a38e5c-d8a2-48e9-a86e-0e5856134c9d",
+            "3b97a5cd-5347-4707-a154-43082fe7a583",
+            "6b3a1037-1541-481c-8fc6-8f8c0eac18d5",
+            "58fd6842-3a41-4ba8-a318-c8679bfe413c",
+            "6c4b334e-a9d5-4f72-8781-098c9c917cc9",
+            "9197f4d6-2cc0-444f-8693-291565810735",
+            "5e56952e-b444-4d01-bf37-ea6fbf1273e1"
+          ],
+          "handles": 0,
+          "hits": [
+            {
+              "t": "rect",
+              "id": "6836779e-9d7a-442b-b897-644f459d8364",
+              "x": 543,
+              "y": 312,
+              "w": 92,
+              "h": 105
+            },
+            {
+              "t": "rect",
+              "id": "13a38e5c-d8a2-48e9-a86e-0e5856134c9d",
+              "x": 696,
+              "y": 312,
+              "w": 92,
+              "h": 105
+            },
+            {
+              "t": "rect",
+              "id": "3b97a5cd-5347-4707-a154-43082fe7a583",
+              "x": 850,
+              "y": 312,
+              "w": 92,
+              "h": 105
+            },
+            {
+              "t": "cloud",
+              "id": "6b3a1037-1541-481c-8fc6-8f8c0eac18d5",
+              "x": 543,
+              "y": 495,
+              "w": 119,
+              "h": 132
+            },
+            {
+              "t": "rect",
+              "id": "58fd6842-3a41-4ba8-a318-c8679bfe413c",
+              "x": 543,
+              "y": 312,
+              "w": 92,
+              "h": 105
+            },
+            {
+              "t": "rect",
+              "id": "6c4b334e-a9d5-4f72-8781-098c9c917cc9",
+              "x": 696,
+              "y": 312,
+              "w": 92,
+              "h": 105
+            },
+            {
+              "t": "rect",
+              "id": "9197f4d6-2cc0-444f-8693-291565810735",
+              "x": 850,
+              "y": 312,
+              "w": 92,
+              "h": 105
+            },
+            {
+              "t": "cloud",
+              "id": "5e56952e-b444-4d01-bf37-ea6fbf1273e1",
+              "x": 543,
+              "y": 495,
+              "w": 119,
+              "h": 132
+            }
+          ],
+          "chrome": true,
+          "contexts": 0,
+          "groupHost": false,
+          "tool": "Rectangle Select",
+          "sub": null,
+          "bar": [],
+          "selectedCopy": null,
+          "bump": false,
+          "tools": [
+            "Pan",
+            "Rectangle Select",
+            "Draw",
+            "Shapes",
+            "Text",
+            "Measure",
+            "Insert",
+            "Survey",
+            "Rectangle Select",
+            "Lasso Select",
+            "Text Select"
+          ]
+        },
+        "editorDel": {
+          "unique": 8,
+          "ids": [
+            "6836779e-9d7a-442b-b897-644f459d8364",
+            "13a38e5c-d8a2-48e9-a86e-0e5856134c9d",
+            "3b97a5cd-5347-4707-a154-43082fe7a583",
+            "6b3a1037-1541-481c-8fc6-8f8c0eac18d5",
+            "58fd6842-3a41-4ba8-a318-c8679bfe413c",
+            "6c4b334e-a9d5-4f72-8781-098c9c917cc9",
+            "9197f4d6-2cc0-444f-8693-291565810735",
+            "5e56952e-b444-4d01-bf37-ea6fbf1273e1"
+          ],
+          "handles": 0,
+          "hits": [
+            {
+              "t": "rect",
+              "id": "6836779e-9d7a-442b-b897-644f459d8364",
+              "x": 543,
+              "y": 312,
+              "w": 92,
+              "h": 105
+            },
+            {
+              "t": "rect",
+              "id": "13a38e5c-d8a2-48e9-a86e-0e5856134c9d",
+              "x": 696,
+              "y": 312,
+              "w": 92,
+              "h": 105
+            },
+            {
+              "t": "rect",
+              "id": "3b97a5cd-5347-4707-a154-43082fe7a583",
+              "x": 850,
+              "y": 312,
+              "w": 92,
+              "h": 105
+            },
+            {
+              "t": "cloud",
+              "id": "6b3a1037-1541-481c-8fc6-8f8c0eac18d5",
+              "x": 543,
+              "y": 495,
+              "w": 119,
+              "h": 132
+            },
+            {
+              "t": "rect",
+              "id": "58fd6842-3a41-4ba8-a318-c8679bfe413c",
+              "x": 543,
+              "y": 312,
+              "w": 92,
+              "h": 105
+            },
+            {
+              "t": "rect",
+              "id": "6c4b334e-a9d5-4f72-8781-098c9c917cc9",
+              "x": 696,
+              "y": 312,
+              "w": 92,
+              "h": 105
+            },
+            {
+              "t": "rect",
+              "id": "9197f4d6-2cc0-444f-8693-291565810735",
+              "x": 850,
+              "y": 312,
+              "w": 92,
+              "h": 105
+            },
+            {
+              "t": "cloud",
+              "id": "5e56952e-b444-4d01-bf37-ea6fbf1273e1",
+              "x": 543,
+              "y": 495,
+              "w": 119,
+              "h": 132
+            }
+          ],
+          "chrome": true,
+          "contexts": 0,
+          "groupHost": false,
+          "tool": "Rectangle Select",
+          "sub": null,
+          "bar": [],
+          "selectedCopy": null,
+          "bump": false,
+          "tools": [
+            "Pan",
+            "Rectangle Select",
+            "Draw",
+            "Shapes",
+            "Text",
+            "Measure",
+            "Insert",
+            "Survey",
+            "Rectangle Select",
+            "Lasso Select",
+            "Text Select"
+          ]
+        }
+      }
+    },
+    {
+      "app": "Walkthu",
+      "surface": "Seeded pins",
+      "expected": "4+ L1 pins visible",
+      "seen": {
+        "geom0": [
+          {
+            "id": "d49f1111-0101-4000-8000-000000000101",
+            "label": "Node CAM-01 NW",
+            "sel": "false",
+            "x": 539,
+            "y": 252,
+            "w": 17,
+            "h": 17
+          },
+          {
+            "id": "d49f1111-0102-4000-8000-000000000102",
+            "label": "Node CAM-02 NE",
+            "sel": "false",
+            "x": 848,
+            "y": 252,
+            "w": 17,
+            "h": 17
+          },
+          {
+            "id": "d49f1111-0105-4000-8000-000000000105",
+            "label": "Node NTE-ED Editor",
+            "sel": "false",
+            "x": 699,
+            "y": 412,
+            "w": 17,
+            "h": 17
+          },
+          {
+            "id": "d49f1111-0103-4000-8000-000000000103",
+            "label": "Node ISS-01 SW",
+            "sel": "false",
+            "x": 539,
+            "y": 572,
+            "w": 17,
+            "h": 17
+          },
+          {
+            "id": "d49f1111-0104-4000-8000-000000000104",
+            "label": "Node D-01 SE",
+            "sel": "false",
+            "x": 848,
+            "y": 572,
+            "w": 17,
+            "h": 17
+          },
+          {
+            "id": "d49f1111-0106-4000-8000-000000000106",
+            "label": "Node CAM-L2 Office",
+            "sel": "false",
+            "x": 588,
+            "y": 1170,
+            "w": 17,
+            "h": 17
+          }
+        ],
+        "db": [
+          {
+            "id": "d49f1111-0101-4000-8000-000000000101",
+            "title": "CAM-01 NW",
+            "x": "0.2200",
+            "y": "0.2200",
+            "owner": "owner"
+          },
+          {
+            "id": "d49f1111-0102-4000-8000-000000000102",
+            "title": "CAM-02 NE",
+            "x": "0.7200",
+            "y": "0.2200",
+            "owner": "owner"
+          },
+          {
+            "id": "d49f1111-0106-4000-8000-000000000106",
+            "title": "CAM-L2 Office",
+            "x": "0.3000",
+            "y": "0.3000",
+            "owner": "owner"
+          },
+          {
+            "id": "d49f1111-0104-4000-8000-000000000104",
+            "title": "D-01 SE",
+            "x": "0.7200",
+            "y": "0.6200",
+            "owner": "owner"
+          },
+          {
+            "id": "d49f1111-0103-4000-8000-000000000103",
+            "title": "ISS-01 SW",
+            "x": "0.2200",
+            "y": "0.6200",
+            "owner": "owner"
+          },
+          {
+            "id": "d49f1111-0105-4000-8000-000000000105",
+            "title": "NTE-ED Editor",
+            "x": "0.4800",
+            "y": "0.4200",
+            "owner": "editor"
+          }
+        ]
+      }
+    },
+    {
+      "app": "Walkthu",
+      "surface": "Select one pin",
+      "expected": "one pin data-selected",
+      "seen": {
+        "selected": [
+          "Node CAM-01 NW"
+        ],
+        "n": 1,
+        "countCopy": "",
+        "geom": [
+          {
+            "id": "d49f1111-0101-4000-8000-000000000101",
+            "label": "Node CAM-01 NW",
+            "sel": "true",
+            "x": 539,
+            "y": 288,
+            "w": 17,
+            "h": 17
+          },
+          {
+            "id": "d49f1111-0102-4000-8000-000000000102",
+            "label": "Node CAM-02 NE",
+            "sel": "false",
+            "x": 848,
+            "y": 288,
+            "w": 17,
+            "h": 17
+          },
+          {
+            "id": "d49f1111-0105-4000-8000-000000000105",
+            "label": "Node NTE-ED Editor",
+            "sel": "false",
+            "x": 699,
+            "y": 448,
+            "w": 17,
+            "h": 17
+          },
+          {
+            "id": "d49f1111-0103-4000-8000-000000000103",
+            "label": "Node ISS-01 SW",
+            "sel": "false",
+            "x": 539,
+            "y": 608,
+            "w": 17,
+            "h": 17
+          },
+          {
+            "id": "d49f1111-0104-4000-8000-000000000104",
+            "label": "Node D-01 SE",
+            "sel": "false",
+            "x": 848,
+            "y": 608,
+            "w": 17,
+            "h": 17
+          },
+          {
+            "id": "d49f1111-0106-4000-8000-000000000106",
+            "label": "Node CAM-L2 Office",
+            "sel": "false",
+            "x": 588,
+            "y": 1206,
+            "w": 17,
+            "h": 17
+          }
+        ]
+      }
+    },
+    {
+      "app": "Walkthu",
+      "surface": "Shift-click pins",
+      "expected": "two selected; count chip",
+      "seen": {
+        "selected": [
+          "Node CAM-01 NW",
+          "Node CAM-02 NE"
+        ],
+        "n": 2,
+        "countCopy": "2 nodes selected",
+        "geom": [
+          {
+            "id": "d49f1111-0101-4000-8000-000000000101",
+            "label": "Node CAM-01 NW",
+            "sel": "true",
+            "x": 539,
+            "y": 288,
+            "w": 17,
+            "h": 17
+          },
+          {
+            "id": "d49f1111-0102-4000-8000-000000000102",
+            "label": "Node CAM-02 NE",
+            "sel": "true",
+            "x": 846,
+            "y": 287,
+            "w": 19,
+            "h": 19
+          },
+          {
+            "id": "d49f1111-0105-4000-8000-000000000105",
+            "label": "Node NTE-ED Editor",
+            "sel": "false",
+            "x": 699,
+            "y": 448,
+            "w": 17,
+            "h": 17
+          },
+          {
+            "id": "d49f1111-0103-4000-8000-000000000103",
+            "label": "Node ISS-01 SW",
+            "sel": "false",
+            "x": 539,
+            "y": 608,
+            "w": 17,
+            "h": 17
+          },
+          {
+            "id": "d49f1111-0104-4000-8000-000000000104",
+            "label": "Node D-01 SE",
+            "sel": "false",
+            "x": 848,
+            "y": 608,
+            "w": 17,
+            "h": 17
+          },
+          {
+            "id": "d49f1111-0106-4000-8000-000000000106",
+            "label": "Node CAM-L2 Office",
+            "sel": "false",
+            "x": 588,
+            "y": 1206,
+            "w": 17,
+            "h": 17
+          }
+        ]
+      }
+    },
+    {
+      "app": "Walkthu",
+      "surface": "Ctrl-click pins",
+      "expected": "Ctrl may add or be ignored (Shift is the add modifier)",
+      "seen": {
+        "selected": [
+          "Node ISS-01 SW"
+        ],
+        "n": 1,
+        "countCopy": "",
+        "geom": [
+          {
+            "id": "d49f1111-0101-4000-8000-000000000101",
+            "label": "Node CAM-01 NW",
+            "sel": "false",
+            "x": 539,
+            "y": 288,
+            "w": 17,
+            "h": 17
+          },
+          {
+            "id": "d49f1111-0102-4000-8000-000000000102",
+            "label": "Node CAM-02 NE",
+            "sel": "false",
+            "x": 848,
+            "y": 288,
+            "w": 17,
+            "h": 17
+          },
+          {
+            "id": "d49f1111-0105-4000-8000-000000000105",
+            "label": "Node NTE-ED Editor",
+            "sel": "false",
+            "x": 699,
+            "y": 448,
+            "w": 17,
+            "h": 17
+          },
+          {
+            "id": "d49f1111-0103-4000-8000-000000000103",
+            "label": "Node ISS-01 SW",
+            "sel": "true",
+            "x": 538,
+            "y": 607,
+            "w": 19,
+            "h": 19
+          },
+          {
+            "id": "d49f1111-0104-4000-8000-000000000104",
+            "label": "Node D-01 SE",
+            "sel": "false",
+            "x": 848,
+            "y": 608,
+            "w": 17,
+            "h": 17
+          },
+          {
+            "id": "d49f1111-0106-4000-8000-000000000106",
+            "label": "Node CAM-L2 Office",
+            "sel": "false",
+            "x": 588,
+            "y": 1206,
+            "w": 17,
+            "h": 17
+          }
+        ]
+      }
+    },
+    {
+      "app": "Walkthu",
+      "surface": "Marquee pins",
+      "expected": "two top pins selected",
+      "seen": {
+        "selected": [
+          "Node CAM-01 NW",
+          "Node CAM-02 NE"
+        ],
+        "n": 2,
+        "countCopy": "2 nodes selected",
+        "geom": [
+          {
+            "id": "d49f1111-0101-4000-8000-000000000101",
+            "label": "Node CAM-01 NW",
+            "sel": "true",
+            "x": 539,
+            "y": 288,
+            "w": 17,
+            "h": 17
+          },
+          {
+            "id": "d49f1111-0102-4000-8000-000000000102",
+            "label": "Node CAM-02 NE",
+            "sel": "true",
+            "x": 848,
+            "y": 288,
+            "w": 17,
+            "h": 17
+          },
+          {
+            "id": "d49f1111-0105-4000-8000-000000000105",
+            "label": "Node NTE-ED Editor",
+            "sel": "false",
+            "x": 699,
+            "y": 448,
+            "w": 17,
+            "h": 17
+          },
+          {
+            "id": "d49f1111-0103-4000-8000-000000000103",
+            "label": "Node ISS-01 SW",
+            "sel": "false",
+            "x": 539,
+            "y": 608,
+            "w": 17,
+            "h": 17
+          },
+          {
+            "id": "d49f1111-0104-4000-8000-000000000104",
+            "label": "Node D-01 SE",
+            "sel": "false",
+            "x": 848,
+            "y": 608,
+            "w": 17,
+            "h": 17
+          },
+          {
+            "id": "d49f1111-0106-4000-8000-000000000106",
+            "label": "Node CAM-L2 Office",
+            "sel": "false",
+            "x": 588,
+            "y": 1206,
+            "w": 17,
+            "h": 17
+          }
+        ]
+      }
+    },
+    {
+      "app": "Walkthu",
+      "surface": "Ctrl+A pins",
+      "expected": "all visible pins if Select All exists",
+      "seen": {
+        "selected": [
+          "Node CAM-01 NW",
+          "Node CAM-02 NE",
+          "Node NTE-ED Editor",
+          "Node ISS-01 SW",
+          "Node D-01 SE",
+          "Node CAM-L2 Office"
+        ],
+        "n": 6,
+        "countCopy": "6 nodes selected",
+        "geom": [
+          {
+            "id": "d49f1111-0101-4000-8000-000000000101",
+            "label": "Node CAM-01 NW",
+            "sel": "true",
+            "x": 539,
+            "y": 288,
+            "w": 17,
+            "h": 17
+          },
+          {
+            "id": "d49f1111-0102-4000-8000-000000000102",
+            "label": "Node CAM-02 NE",
+            "sel": "true",
+            "x": 848,
+            "y": 288,
+            "w": 17,
+            "h": 17
+          },
+          {
+            "id": "d49f1111-0105-4000-8000-000000000105",
+            "label": "Node NTE-ED Editor",
+            "sel": "true",
+            "x": 699,
+            "y": 448,
+            "w": 17,
+            "h": 17
+          },
+          {
+            "id": "d49f1111-0103-4000-8000-000000000103",
+            "label": "Node ISS-01 SW",
+            "sel": "true",
+            "x": 539,
+            "y": 608,
+            "w": 17,
+            "h": 17
+          },
+          {
+            "id": "d49f1111-0104-4000-8000-000000000104",
+            "label": "Node D-01 SE",
+            "sel": "true",
+            "x": 848,
+            "y": 608,
+            "w": 17,
+            "h": 17
+          },
+          {
+            "id": "d49f1111-0106-4000-8000-000000000106",
+            "label": "Node CAM-L2 Office",
+            "sel": "true",
+            "x": 588,
+            "y": 1206,
+            "w": 17,
+            "h": 17
+          }
+        ]
+      }
+    },
+    {
+      "app": "Walkthu",
+      "surface": "Group move pins",
+      "expected": "selected pins move together if group-drag exists",
+      "seen": {
+        "before": [
+          {
+            "id": "d49f1111-0101-4000-8000-000000000101",
+            "title": "CAM-01 NW",
+            "x": "0.2200",
+            "y": "0.2200",
+            "owner": "owner"
+          },
+          {
+            "id": "d49f1111-0102-4000-8000-000000000102",
+            "title": "CAM-02 NE",
+            "x": "0.7200",
+            "y": "0.2200",
+            "owner": "owner"
+          },
+          {
+            "id": "d49f1111-0106-4000-8000-000000000106",
+            "title": "CAM-L2 Office",
+            "x": "0.3000",
+            "y": "0.3000",
+            "owner": "owner"
+          },
+          {
+            "id": "d49f1111-0104-4000-8000-000000000104",
+            "title": "D-01 SE",
+            "x": "0.7200",
+            "y": "0.6200",
+            "owner": "owner"
+          },
+          {
+            "id": "d49f1111-0103-4000-8000-000000000103",
+            "title": "ISS-01 SW",
+            "x": "0.2200",
+            "y": "0.6200",
+            "owner": "owner"
+          },
+          {
+            "id": "d49f1111-0105-4000-8000-000000000105",
+            "title": "NTE-ED Editor",
+            "x": "0.4800",
+            "y": "0.4200",
+            "owner": "editor"
+          }
+        ],
+        "after": [
+          {
+            "id": "d49f1111-0101-4000-8000-000000000101",
+            "title": "CAM-01 NW",
+            "x": "0.2200",
+            "y": "0.2200",
+            "owner": "owner"
+          },
+          {
+            "id": "d49f1111-0102-4000-8000-000000000102",
+            "title": "CAM-02 NE",
+            "x": "0.7200",
+            "y": "0.2200",
+            "owner": "owner"
+          },
+          {
+            "id": "d49f1111-0106-4000-8000-000000000106",
+            "title": "CAM-L2 Office",
+            "x": "0.3000",
+            "y": "0.3000",
+            "owner": "owner"
+          },
+          {
+            "id": "d49f1111-0104-4000-8000-000000000104",
+            "title": "D-01 SE",
+            "x": "0.7200",
+            "y": "0.6200",
+            "owner": "owner"
+          },
+          {
+            "id": "d49f1111-0103-4000-8000-000000000103",
+            "title": "ISS-01 SW",
+            "x": "0.2200",
+            "y": "0.6200",
+            "owner": "owner"
+          },
+          {
+            "id": "d49f1111-0105-4000-8000-000000000105",
+            "title": "NTE-ED Editor",
+            "x": "0.4800",
+            "y": "0.4200",
+            "owner": "editor"
+          }
+        ]
+      }
+    },
+    {
+      "app": "Walkthu",
+      "surface": "Group restyle pins",
+      "expected": "category applies to the set or only the primary",
+      "seen": {
+        "typeVis": true,
+        "after": [
+          {
+            "id": "d49f1111-0101-4000-8000-000000000101",
+            "title": "CAM-01 NW",
+            "x": "0.2200",
+            "y": "0.2200",
+            "owner": "owner"
+          },
+          {
+            "id": "d49f1111-0102-4000-8000-000000000102",
+            "title": "CAM-02 NE",
+            "x": "0.7200",
+            "y": "0.2200",
+            "owner": "owner"
+          },
+          {
+            "id": "d49f1111-0106-4000-8000-000000000106",
+            "title": "CAM-L2 Office",
+            "x": "0.3000",
+            "y": "0.3000",
+            "owner": "owner"
+          },
+          {
+            "id": "d49f1111-0104-4000-8000-000000000104",
+            "title": "D-01 SE",
+            "x": "0.7200",
+            "y": "0.6200",
+            "owner": "owner"
+          },
+          {
+            "id": "d49f1111-0103-4000-8000-000000000103",
+            "title": "ISS-01 SW",
+            "x": "0.2200",
+            "y": "0.6200",
+            "owner": "owner"
+          },
+          {
+            "id": "d49f1111-0105-4000-8000-000000000105",
+            "title": "NTE-ED Editor",
+            "x": "0.4800",
+            "y": "0.4200",
+            "owner": "editor"
+          }
+        ]
+      }
+    },
+    {
+      "app": "Walkthu",
+      "surface": "Group delete / undo pins",
+      "expected": "delete the set; undo restores",
+      "seen": {
+        "beforePinDel": 6,
+        "afterPinDel": 5,
+        "afterPinUndo": 6
+      }
+    },
+    {
+      "app": "Walkthu",
+      "surface": "Other-user pin",
+      "expected": "editor-owned pin is selectable by owner",
+      "seen": {
+        "selected": [
+          "Node NTE-ED Editor"
+        ],
+        "n": 1,
+        "countCopy": "",
+        "geom": [
+          {
+            "id": "d49f1111-0101-4000-8000-000000000101",
+            "label": "Node CAM-01 NW",
+            "sel": "false",
+            "x": 600,
+            "y": 320,
+            "w": 17,
+            "h": 17
+          },
+          {
+            "id": "d49f1111-0102-4000-8000-000000000102",
+            "label": "Node CAM-02 NE",
+            "sel": "false",
+            "x": 848,
+            "y": 288,
+            "w": 17,
+            "h": 17
+          },
+          {
+            "id": "d49f1111-0105-4000-8000-000000000105",
+            "label": "Node NTE-ED Editor",
+            "sel": "true",
+            "x": 699,
+            "y": 448,
+            "w": 17,
+            "h": 17
+          },
+          {
+            "id": "d49f1111-0103-4000-8000-000000000103",
+            "label": "Node ISS-01 SW",
+            "sel": "false",
+            "x": 539,
+            "y": 608,
+            "w": 17,
+            "h": 17
+          },
+          {
+            "id": "d49f1111-0104-4000-8000-000000000104",
+            "label": "Node D-01 SE",
+            "sel": "false",
+            "x": 848,
+            "y": 608,
+            "w": 17,
+            "h": 17
+          },
+          {
+            "id": "d49f1111-0106-4000-8000-000000000106",
+            "label": "Node CAM-L2 Office",
+            "sel": "false",
+            "x": 588,
+            "y": 1206,
+            "w": 17,
+            "h": 17
+          }
+        ]
+      }
+    },
+    {
+      "app": "Walkthu",
+      "surface": "Pins persist reload",
+      "expected": "same titles and count",
+      "seen": [
+        {
+          "id": "d49f1111-0101-4000-8000-000000000101",
+          "title": "CAM-01 NW",
+          "x": "0.2200",
+          "y": "0.2200",
+          "owner": "owner"
+        },
+        {
+          "id": "d49f1111-0102-4000-8000-000000000102",
+          "title": "CAM-02 NE",
+          "x": "0.7200",
+          "y": "0.2200",
+          "owner": "owner"
+        },
+        {
+          "id": "d49f1111-0106-4000-8000-000000000106",
+          "title": "CAM-L2 Office",
+          "x": "0.3000",
+          "y": "0.3000",
+          "owner": "owner"
+        },
+        {
+          "id": "d49f1111-0104-4000-8000-000000000104",
+          "title": "D-01 SE",
+          "x": "0.7200",
+          "y": "0.6200",
+          "owner": "owner"
+        },
+        {
+          "id": "d49f1111-0103-4000-8000-000000000103",
+          "title": "ISS-01 SW",
+          "x": "0.2200",
+          "y": "0.6200",
+          "owner": "owner"
+        },
+        {
+          "id": "d49f1111-0105-4000-8000-000000000105",
+          "title": "NTE-ED Editor",
+          "x": "0.4800",
+          "y": "0.4200",
+          "owner": "editor"
+        }
+      ]
+    },
+    {
+      "app": "Plot",
+      "surface": "Home",
+      "expected": "P12 listed, not opened",
+      "seen": {
+        "hasP12": true,
+        "hasP149": true
+      }
+    },
+    {
+      "app": "Plot",
+      "surface": "Desk seed",
+      "expected": "5 placed devices",
+      "seen": {
+        "marks0": [
+          {
+            "id": "72bb7cfa-e013-45a5-ad29-f07dfbb4fe1b",
+            "t": "C-1-01",
+            "cls": "device-mark ",
+            "sel": "",
+            "x": 374,
+            "y": 240
+          },
+          {
+            "id": "54ffd523-330b-4cf1-9db7-fe8b56a44872",
+            "t": "C-1-02",
+            "cls": "device-mark ",
+            "sel": "",
+            "x": 516,
+            "y": 240
+          },
+          {
+            "id": "ad53d8b9-61e8-470d-aa54-c63bbc1efb7c",
+            "t": "C-1-03",
+            "cls": "device-mark ",
+            "sel": "",
+            "x": 374,
+            "y": 382
+          },
+          {
+            "id": "6438f1fb-9e9a-4646-a58d-48184ea68e6d",
+            "t": "C-1-04",
+            "cls": "device-mark ",
+            "sel": "",
+            "x": 516,
+            "y": 382
+          },
+          {
+            "id": "7289c838-cfd0-459f-8397-b350dbed434f",
+            "t": "D-1-01",
+            "cls": "device-mark ",
+            "sel": "",
+            "x": 659,
+            "y": 287
+          }
+        ],
+        "disk": {
+          "sheets": 1,
+          "deviceCount": 5,
+          "names": [
+            "C-1-01|placed|A1|4|4",
+            "C-1-02|placed|A1|10|4",
+            "C-1-03|placed|A1|4|10",
+            "C-1-04|placed|A1|10|10",
+            "D-1-01|placed|A1|16|6"
+          ]
+        }
+      }
+    },
+    {
+      "app": "Plot",
+      "surface": "Select one device",
+      "expected": "one device picked",
+      "seen": [
+        {
+          "id": "72bb7cfa-e013-45a5-ad29-f07dfbb4fe1b",
+          "t": "C-1-01",
+          "cls": "device-mark ",
+          "sel": "",
+          "x": 374,
+          "y": 240
+        },
+        {
+          "id": "54ffd523-330b-4cf1-9db7-fe8b56a44872",
+          "t": "C-1-02",
+          "cls": "device-mark ",
+          "sel": "",
+          "x": 516,
+          "y": 240
+        },
+        {
+          "id": "ad53d8b9-61e8-470d-aa54-c63bbc1efb7c",
+          "t": "C-1-03",
+          "cls": "device-mark ",
+          "sel": "",
+          "x": 374,
+          "y": 382
+        },
+        {
+          "id": "6438f1fb-9e9a-4646-a58d-48184ea68e6d",
+          "t": "C-1-04",
+          "cls": "device-mark ",
+          "sel": "",
+          "x": 516,
+          "y": 382
+        },
+        {
+          "id": "7289c838-cfd0-459f-8397-b350dbed434f",
+          "t": "D-1-01",
+          "cls": "device-mark ",
+          "sel": "",
+          "x": 659,
+          "y": 287
+        },
+        {
+          "id": "92092973-4182-4011-bad9-d89ec308480f",
+          "t": "C-1-05",
+          "cls": "device-mark is-selected",
+          "sel": "true",
+          "x": 374,
+          "y": 240
+        },
+        {
+          "id": "92092973-4182-4011-bad9-d89ec308480f",
+          "t": "",
+          "cls": "[object SVGAnimatedString]",
+          "sel": "",
+          "x": 361,
+          "y": 227
+        },
+        {
+          "id": "92092973-4182-4011-bad9-d89ec308480f",
+          "t": "",
+          "cls": "[object SVGAnimatedString]",
+          "sel": "",
+          "x": 387,
+          "y": 227
+        },
+        {
+          "id": "92092973-4182-4011-bad9-d89ec308480f",
+          "t": "",
+          "cls": "[object SVGAnimatedString]",
+          "sel": "",
+          "x": 387,
+          "y": 253
+        },
+        {
+          "id": "92092973-4182-4011-bad9-d89ec308480f",
+          "t": "",
+          "cls": "[object SVGAnimatedString]",
+          "sel": "",
+          "x": 361,
+          "y": 253
+        }
+      ]
+    },
+    {
+      "app": "Plot",
+      "surface": "Shift-click devices",
+      "expected": "two devices in the pick",
+      "seen": [
+        {
+          "id": "72bb7cfa-e013-45a5-ad29-f07dfbb4fe1b",
+          "t": "C-1-01",
+          "cls": "device-mark ",
+          "sel": "",
+          "x": 374,
+          "y": 240
+        },
+        {
+          "id": "54ffd523-330b-4cf1-9db7-fe8b56a44872",
+          "t": "C-1-02",
+          "cls": "device-mark ",
+          "sel": "",
+          "x": 516,
+          "y": 240
+        },
+        {
+          "id": "ad53d8b9-61e8-470d-aa54-c63bbc1efb7c",
+          "t": "C-1-03",
+          "cls": "device-mark ",
+          "sel": "",
+          "x": 374,
+          "y": 382
+        },
+        {
+          "id": "6438f1fb-9e9a-4646-a58d-48184ea68e6d",
+          "t": "C-1-04",
+          "cls": "device-mark ",
+          "sel": "",
+          "x": 516,
+          "y": 382
+        },
+        {
+          "id": "7289c838-cfd0-459f-8397-b350dbed434f",
+          "t": "D-1-01",
+          "cls": "device-mark ",
+          "sel": "",
+          "x": 659,
+          "y": 287
+        },
+        {
+          "id": "92092973-4182-4011-bad9-d89ec308480f",
+          "t": "C-1-05",
+          "cls": "device-mark ",
+          "sel": "",
+          "x": 374,
+          "y": 240
+        },
+        {
+          "id": "a01bd859-6d56-401f-ac26-ffc2785758a9",
+          "t": "C-1-06",
+          "cls": "device-mark is-selected",
+          "sel": "true",
+          "x": 516,
+          "y": 240
+        },
+        {
+          "id": "a01bd859-6d56-401f-ac26-ffc2785758a9",
+          "t": "",
+          "cls": "[object SVGAnimatedString]",
+          "sel": "",
+          "x": 503,
+          "y": 227
+        },
+        {
+          "id": "a01bd859-6d56-401f-ac26-ffc2785758a9",
+          "t": "",
+          "cls": "[object SVGAnimatedString]",
+          "sel": "",
+          "x": 529,
+          "y": 227
+        },
+        {
+          "id": "a01bd859-6d56-401f-ac26-ffc2785758a9",
+          "t": "",
+          "cls": "[object SVGAnimatedString]",
+          "sel": "",
+          "x": 529,
+          "y": 253
+        },
+        {
+          "id": "a01bd859-6d56-401f-ac26-ffc2785758a9",
+          "t": "",
+          "cls": "[object SVGAnimatedString]",
+          "sel": "",
+          "x": 503,
+          "y": 253
+        }
+      ]
+    },
+    {
+      "app": "Plot",
+      "surface": "Ctrl-click devices",
+      "expected": "Ctrl may add or be ignored; Shift is the documented add",
+      "seen": [
+        {
+          "id": "72bb7cfa-e013-45a5-ad29-f07dfbb4fe1b",
+          "t": "C-1-01",
+          "cls": "device-mark ",
+          "sel": "",
+          "x": 374,
+          "y": 240
+        },
+        {
+          "id": "54ffd523-330b-4cf1-9db7-fe8b56a44872",
+          "t": "C-1-02",
+          "cls": "device-mark ",
+          "sel": "",
+          "x": 516,
+          "y": 240
+        },
+        {
+          "id": "ad53d8b9-61e8-470d-aa54-c63bbc1efb7c",
+          "t": "C-1-03",
+          "cls": "device-mark ",
+          "sel": "",
+          "x": 374,
+          "y": 382
+        },
+        {
+          "id": "6438f1fb-9e9a-4646-a58d-48184ea68e6d",
+          "t": "C-1-04",
+          "cls": "device-mark ",
+          "sel": "",
+          "x": 516,
+          "y": 382
+        },
+        {
+          "id": "7289c838-cfd0-459f-8397-b350dbed434f",
+          "t": "D-1-01",
+          "cls": "device-mark ",
+          "sel": "",
+          "x": 659,
+          "y": 287
+        },
+        {
+          "id": "92092973-4182-4011-bad9-d89ec308480f",
+          "t": "C-1-05",
+          "cls": "device-mark ",
+          "sel": "",
+          "x": 374,
+          "y": 240
+        },
+        {
+          "id": "a01bd859-6d56-401f-ac26-ffc2785758a9",
+          "t": "C-1-06",
+          "cls": "device-mark ",
+          "sel": "",
+          "x": 516,
+          "y": 240
+        },
+        {
+          "id": "ac0e03fb-c387-47ac-b27b-67cfefd8c055",
+          "t": "C-1-07",
+          "cls": "device-mark is-selected",
+          "sel": "true",
+          "x": 374,
+          "y": 382
+        },
+        {
+          "id": "ac0e03fb-c387-47ac-b27b-67cfefd8c055",
+          "t": "",
+          "cls": "[object SVGAnimatedString]",
+          "sel": "",
+          "x": 361,
+          "y": 369
+        },
+        {
+          "id": "ac0e03fb-c387-47ac-b27b-67cfefd8c055",
+          "t": "",
+          "cls": "[object SVGAnimatedString]",
+          "sel": "",
+          "x": 387,
+          "y": 369
+        },
+        {
+          "id": "ac0e03fb-c387-47ac-b27b-67cfefd8c055",
+          "t": "",
+          "cls": "[object SVGAnimatedString]",
+          "sel": "",
+          "x": 387,
+          "y": 395
+        },
+        {
+          "id": "ac0e03fb-c387-47ac-b27b-67cfefd8c055",
+          "t": "",
+          "cls": "[object SVGAnimatedString]",
+          "sel": "",
+          "x": 361,
+          "y": 395
+        }
+      ]
+    },
+    {
+      "app": "Plot",
+      "surface": "Marquee devices",
+      "expected": "window/crossing marquee picks both",
+      "seen": [
+        {
+          "id": "72bb7cfa-e013-45a5-ad29-f07dfbb4fe1b",
+          "t": "C-1-01",
+          "cls": "device-mark ",
+          "sel": "",
+          "x": 374,
+          "y": 240
+        },
+        {
+          "id": "54ffd523-330b-4cf1-9db7-fe8b56a44872",
+          "t": "C-1-02",
+          "cls": "device-mark ",
+          "sel": "",
+          "x": 516,
+          "y": 240
+        },
+        {
+          "id": "ad53d8b9-61e8-470d-aa54-c63bbc1efb7c",
+          "t": "C-1-03",
+          "cls": "device-mark ",
+          "sel": "",
+          "x": 374,
+          "y": 382
+        },
+        {
+          "id": "6438f1fb-9e9a-4646-a58d-48184ea68e6d",
+          "t": "C-1-04",
+          "cls": "device-mark ",
+          "sel": "",
+          "x": 516,
+          "y": 382
+        },
+        {
+          "id": "7289c838-cfd0-459f-8397-b350dbed434f",
+          "t": "D-1-01",
+          "cls": "device-mark ",
+          "sel": "",
+          "x": 659,
+          "y": 287
+        },
+        {
+          "id": "92092973-4182-4011-bad9-d89ec308480f",
+          "t": "C-1-05",
+          "cls": "device-mark ",
+          "sel": "",
+          "x": 374,
+          "y": 240
+        },
+        {
+          "id": "a01bd859-6d56-401f-ac26-ffc2785758a9",
+          "t": "C-1-06",
+          "cls": "device-mark ",
+          "sel": "",
+          "x": 516,
+          "y": 240
+        },
+        {
+          "id": "ac0e03fb-c387-47ac-b27b-67cfefd8c055",
+          "t": "C-1-07",
+          "cls": "device-mark is-selected",
+          "sel": "true",
+          "x": 374,
+          "y": 382
+        },
+        {
+          "id": "ac0e03fb-c387-47ac-b27b-67cfefd8c055",
+          "t": "",
+          "cls": "[object SVGAnimatedString]",
+          "sel": "",
+          "x": 361,
+          "y": 369
+        },
+        {
+          "id": "ac0e03fb-c387-47ac-b27b-67cfefd8c055",
+          "t": "",
+          "cls": "[object SVGAnimatedString]",
+          "sel": "",
+          "x": 387,
+          "y": 369
+        },
+        {
+          "id": "ac0e03fb-c387-47ac-b27b-67cfefd8c055",
+          "t": "",
+          "cls": "[object SVGAnimatedString]",
+          "sel": "",
+          "x": 387,
+          "y": 395
+        },
+        {
+          "id": "ac0e03fb-c387-47ac-b27b-67cfefd8c055",
+          "t": "",
+          "cls": "[object SVGAnimatedString]",
+          "sel": "",
+          "x": 361,
+          "y": 395
+        }
+      ]
+    },
+    {
+      "app": "Plot",
+      "surface": "Ctrl+A devices",
+      "expected": "all placed devices on the sheet",
+      "seen": {
+        "allDev": [
+          {
+            "id": "72bb7cfa-e013-45a5-ad29-f07dfbb4fe1b",
+            "t": "C-1-01",
+            "cls": "device-mark is-selected",
+            "sel": "true",
+            "x": 374,
+            "y": 240
+          },
+          {
+            "id": "54ffd523-330b-4cf1-9db7-fe8b56a44872",
+            "t": "C-1-02",
+            "cls": "device-mark is-selected",
+            "sel": "true",
+            "x": 516,
+            "y": 240
+          },
+          {
+            "id": "ad53d8b9-61e8-470d-aa54-c63bbc1efb7c",
+            "t": "C-1-03",
+            "cls": "device-mark is-selected",
+            "sel": "true",
+            "x": 374,
+            "y": 382
+          },
+          {
+            "id": "6438f1fb-9e9a-4646-a58d-48184ea68e6d",
+            "t": "C-1-04",
+            "cls": "device-mark is-selected",
+            "sel": "true",
+            "x": 516,
+            "y": 382
+          },
+          {
+            "id": "7289c838-cfd0-459f-8397-b350dbed434f",
+            "t": "D-1-01",
+            "cls": "device-mark is-selected",
+            "sel": "true",
+            "x": 659,
+            "y": 287
+          },
+          {
+            "id": "92092973-4182-4011-bad9-d89ec308480f",
+            "t": "C-1-05",
+            "cls": "device-mark is-selected",
+            "sel": "true",
+            "x": 374,
+            "y": 240
+          },
+          {
+            "id": "a01bd859-6d56-401f-ac26-ffc2785758a9",
+            "t": "C-1-06",
+            "cls": "device-mark is-selected",
+            "sel": "true",
+            "x": 516,
+            "y": 240
+          },
+          {
+            "id": "ac0e03fb-c387-47ac-b27b-67cfefd8c055",
+            "t": "C-1-07",
+            "cls": "device-mark is-selected",
+            "sel": "true",
+            "x": 374,
+            "y": 382
+          }
+        ],
+        "allCopy": "Plot File P149ZIG307e A A1 Saved Issue Floor plan 25% STENCIL Search Blocks CAMERAS IP C C DOORS CR CR · Doors D D · Doors DC DC · Doors MOTIONS MD MD BUTTONS PB PB ACP IP ACP ACP INTERCOMS IP IC IC SWITCHES IP Switch SW WAPS IP WAP WAP FUR…"
+      }
+    },
+    {
+      "app": "Plot",
+      "surface": "Group move devices",
+      "expected": "xIn/yIn change for selected",
+      "seen": {
+        "before": [
+          "C-1-01|placed|A1|4|4",
+          "C-1-02|placed|A1|10|4",
+          "C-1-03|placed|A1|4|10",
+          "C-1-04|placed|A1|10|10",
+          "D-1-01|placed|A1|16|6",
+          "C-1-05|placed|A1|4.009772327458747|4.009771685733973",
+          "C-1-06|placed|A1|9.981734944281177|4.009771685733973",
+          "C-1-07|placed|A1|4.009772327458747|9.981734302556402"
+        ],
+        "after": [
+          "C-1-01|placed|A1|4|4",
+          "C-1-02|placed|A1|10|4",
+          "C-1-03|placed|A1|4|10",
+          "C-1-04|placed|A1|10|10",
+          "D-1-01|placed|A1|16|6",
+          "C-1-05|placed|A1|4.009772327458747|4.009771685733973",
+          "C-1-06|placed|A1|9.981734944281177|4.009771685733973",
+          "C-1-07|placed|A1|4.009772327458747|9.981734302556402",
+          "C-1-08|placed|A1|6.533136813440056|5.692014676388179"
+        ]
+      }
+    },
+    {
+      "app": "Plot",
+      "surface": "Group copy/paste devices",
+      "expected": "count increases if paste exists",
+      "seen": {
+        "sheets": 1,
+        "deviceCount": 9,
+        "names": [
+          "C-1-01|placed|A1|4|4",
+          "C-1-02|placed|A1|10|4",
+          "C-1-03|placed|A1|4|10",
+          "C-1-04|placed|A1|10|10",
+          "D-1-01|placed|A1|16|6",
+          "C-1-05|placed|A1|4.009772327458747|4.009771685733973",
+          "C-1-06|placed|A1|9.981734944281177|4.009771685733973",
+          "C-1-07|placed|A1|4.009772327458747|9.981734302556402",
+          "C-1-08|placed|A1|6.533136813440056|5.692014676388179"
+        ]
+      }
+    },
+    {
+      "app": "Plot",
+      "surface": "Group delete / undo devices",
+      "expected": "delete the set; undo restores",
+      "seen": {
+        "beforePlotDel": 9,
+        "afterPlotDel": 8,
+        "afterPlotUndo": 9
+      }
+    },
+    {
+      "app": "Plot",
+      "surface": "Devices persist reload",
+      "expected": "same device count",
+      "seen": {
+        "sheets": 1,
+        "deviceCount": 9,
+        "names": [
+          "C-1-01|placed|A1|4|4",
+          "C-1-02|placed|A1|10|4",
+          "C-1-03|placed|A1|4|10",
+          "C-1-04|placed|A1|10|10",
+          "D-1-01|placed|A1|16|6",
+          "C-1-05|placed|A1|4.009772327458747|4.009771685733973",
+          "C-1-06|placed|A1|9.981734944281177|4.009771685733973",
+          "C-1-07|placed|A1|4.009772327458747|9.981734302556402",
+          "C-1-08|placed|A1|6.533136813440056|5.692014676388179"
+        ]
+      }
+    },
+    {
+      "app": "Survey",
+      "surface": "Clean draw",
+      "expected": "4 unique",
+      "seen": {
+        "unique": 4,
+        "handles": 8,
+        "hits": [
+          "rect",
+          "rect",
+          "rect",
+          "cloud"
+        ],
+        "tool": "Shapes",
+        "bump": false
+      }
+    },
+    {
+      "app": "Survey",
+      "surface": "Clean Cloud-armed Shift-click",
+      "expected": "add rect to the Cloud, or stay on Cloud",
+      "seen": {
+        "unique": 4,
+        "handles": 8,
+        "hits": [
+          "rect",
+          "rect",
+          "rect",
+          "cloud"
+        ],
+        "tool": "Shapes",
+        "bump": false
+      }
+    },
+    {
+      "app": "Survey",
+      "surface": "Clean Select one",
+      "expected": "8 handles",
+      "seen": {
+        "unique": 4,
+        "handles": 0,
+        "hits": [
+          "rect",
+          "rect",
+          "rect",
+          "cloud"
+        ],
+        "tool": "Rectangle Select",
+        "bump": false
+      }
+    },
+    {
+      "app": "Survey",
+      "surface": "Clean Shift-click add",
+      "expected": "two selected",
+      "seen": {
+        "unique": 4,
+        "handles": 0,
+        "hits": [
+          "rect",
+          "rect",
+          "rect",
+          "cloud"
+        ],
+        "tool": "Rectangle Select",
+        "bump": false
+      }
+    },
+    {
+      "app": "Survey",
+      "surface": "Clean Ctrl-click",
+      "expected": "Ctrl may add or replace",
+      "seen": {
+        "unique": 4,
+        "handles": 0,
+        "hits": [
+          "rect",
+          "rect",
+          "rect",
+          "cloud"
+        ],
+        "tool": "Rectangle Select",
+        "bump": false
+      }
+    },
+    {
+      "app": "Survey",
+      "surface": "Clean marquee",
+      "expected": "two left rects",
+      "seen": {
+        "unique": 4,
+        "handles": 8,
+        "hits": [
+          "rect",
+          "rect",
+          "rect",
+          "cloud"
+        ],
+        "tool": "Rectangle Select",
+        "bump": false
+      }
+    },
+    {
+      "app": "Survey",
+      "surface": "Clean Ctrl+A",
+      "expected": "all 4 selected",
+      "seen": {
+        "unique": 4,
+        "handles": 8,
+        "hits": [
+          "rect",
+          "rect",
+          "rect",
+          "cloud"
+        ],
+        "tool": "Rectangle Select",
+        "bump": false
+      }
+    },
+    {
+      "app": "Survey",
+      "surface": "Clean group copy/paste",
+      "expected": "count increases if group copy works",
+      "seen": {
+        "beforeCopy": 4,
+        "afterPaste": {
+          "unique": 8,
+          "handles": 8,
+          "hits": [
+            "rect",
+            "rect",
+            "rect",
+            "cloud",
+            "rect",
+            "rect",
+            "rect",
+            "cloud"
+          ],
+          "tool": "Rectangle Select",
+          "bump": false
+        }
+      }
+    },
+    {
+      "app": "Survey",
+      "surface": "Clean group delete/undo",
+      "expected": "delete the set; undo restores",
+      "seen": {
+        "beforeDel": 8,
+        "afterDel": {
+          "unique": 0,
+          "handles": 0,
+          "hits": [],
+          "tool": "Rectangle Select",
+          "bump": false
+        },
+        "afterUndo": {
+          "unique": 8,
+          "handles": 0,
+          "hits": [
+            "rect",
+            "rect",
+            "rect",
+            "cloud",
+            "rect",
+            "rect",
+            "rect",
+            "cloud"
+          ],
+          "tool": "Rectangle Select",
+          "bump": false
+        }
+      }
+    },
+    {
+      "app": "Walkthu",
+      "surface": "Ctrl+A then group delete",
+      "expected": "all selected pins delete together",
+      "seen": {
+        "countBefore": "6 nodes selected",
+        "dbBefore": "6",
+        "dbAfterDel": "2",
+        "dbUndo": "2",
+        "chipAfter": "2 nodes selected"
+      }
+    },
+    {
+      "app": "Plot",
+      "surface": "Clean Shift-click devices",
+      "expected": "two devices picked",
+      "seen": {
+        "afterShift": [
+          "C-1-06"
+        ],
+        "inspector": "",
+        "overlay": true
+      }
+    },
+    {
+      "app": "Plot",
+      "surface": "Ctrl+A then group delete",
+      "expected": "all selected devices delete together",
+      "seen": {
+        "allSel": [
+          "C-1-01",
+          "C-1-02",
+          "C-1-03",
+          "C-1-04",
+          "C-1-05",
+          "C-1-06"
+        ],
+        "beforePlotDel": 6,
+        "afterPlotDel": 0,
+        "afterPlotUndo": 6
+      }
+    }
+  ],
+  "notes": [
+    "[2026-12-14T07:39:45.917Z] seed start",
+    "[2026-12-14T07:39:51.063Z] seed exit 0 SET DELETE 0 DELETE 0 DELETE 0 DELETE 0 DELETE 0 DELETE 0 DELETE 0 DELETE 0 DELETE 0 DELETE 0 DELETE 0 DELETE 0 DELETE 0 DELETE 0 DELETE 0 DELETE 0 DELETE 0 DELETE 0 DELETE 0 DELETE 0 DELETE 0 DELETE 0 DELETE 0 DELETE 0 DELETE 0 DELETE 0 DELETE 0 DELETE 0 DELETE 0 DELETE 0 UPDATE 0 DELETE 0 DELETE 0 DELETE 0 DELETE 0 DELETE 0 DELETE 0 UPDATE 0 DELETE 0 DELETE 0 DELETE 0 DELETE 0 DELETE 0 DELETE 0 DELETE 0 DELETE 0 DELETE 0 DELETE 0 DELETE 0 DELETE 0 DELETE 0 DELETE 0 DELETE 0 DELETE 0 DELETE 0 DELETE 0 DELETE 0 DELETE 0 DELETE 0 SET status | protected_left | eddie_role | p19_rows | sample_name | leftover | leftover_lib --------------+----------------+------------+----------+-----------------…",
+    "[2026-12-14T07:39:51.413Z] plotGen {\"sheets\":[\"Level 1\"],\"devices\":[\"C-1-01|4,4\",\"C-1-02|10,4\",\"C-1-03|4,10\",\"C-1-04|10,10\",\"D-1-01|16,6\"],\"drops\":[\"block-c@4,4\",\"block-c@10,4\",\"block-c@4,10\",\"block-c@10,10\",\"block-d@16,6\"]} status=0",
+    "[2026-12-14T07:39:54.046Z] sign survey {\"ok\":true}",
+    "[2026-12-14T07:40:05.676Z] ROW Survey Draw four marks {\"unique\":8,\"ids\":[\"6836779e-9d7a-442b-b897-644f459d8364\",\"13a38e5c-d8a2-48e9-a86e-0e5856134c9d\",\"3b97a5cd-5347-4707-a154-43082fe7a583\",\"6b3a1037-1541-481c-8fc6-8f8c0eac18d5\",\"58fd6842-3a41-4ba8-a318-c8679bfe413c\",\"6c4b334e-a9d5-4f72-8781-098c9c917cc9\",\"9197f4d6-2cc0-444f-8693-291565810735\",\"5e56952e-b444-4d01-bf37-ea6fbf1273e1\"],\"handles\":8,\"hits\":[{\"t\":\"rect\",\"id\":\"6836779e-9…",
+    "[2026-12-14T07:40:06.945Z] ROW Survey Pass 148 control: Cloud-armed Shift-click {\"cloudArmedShift\":true,\"afterCloudShift\":{\"unique\":8,\"ids\":[\"6836779e-9d7a-442b-b897-644f459d8364\",\"13a38e5c-d8a2-48e9-a86e-0e5856134c9d\",\"3b97a5cd-5347-4707-a154-43082fe7a583\",\"6b3a1037-1541-481c-8fc6-8f8c0eac18d5\",\"58fd6842-3a41-4ba8-a318-c8679bfe413c\",\"6c4b334e-a9d5-4f72-8781-098c9c917cc9\",\"9197f4d6-2cc0-444f-8693-291565810735\",\"5e56952e-b444-4d01-bf37-ea6fbf1273e1\"],\"handl…",
+    "[2026-12-14T07:40:09.777Z] ROW Survey Select one {\"unique\":8,\"ids\":[\"6836779e-9d7a-442b-b897-644f459d8364\",\"13a38e5c-d8a2-48e9-a86e-0e5856134c9d\",\"3b97a5cd-5347-4707-a154-43082fe7a583\",\"6b3a1037-1541-481c-8fc6-8f8c0eac18d5\",\"58fd6842-3a41-4ba8-a318-c8679bfe413c\",\"6c4b334e-a9d5-4f72-8781-098c9c917cc9\",\"9197f4d6-2cc0-444f-8693-291565810735\",\"5e56952e-b444-4d01-bf37-ea6fbf1273e1\"],\"handles\":0,\"hits\":[{\"t\":\"rect\",\"id\":\"6836779e-9…",
+    "[2026-12-14T07:40:10.637Z] ROW Survey Shift-click add (Select armed) {\"unique\":8,\"ids\":[\"6836779e-9d7a-442b-b897-644f459d8364\",\"13a38e5c-d8a2-48e9-a86e-0e5856134c9d\",\"3b97a5cd-5347-4707-a154-43082fe7a583\",\"6b3a1037-1541-481c-8fc6-8f8c0eac18d5\",\"58fd6842-3a41-4ba8-a318-c8679bfe413c\",\"6c4b334e-a9d5-4f72-8781-098c9c917cc9\",\"9197f4d6-2cc0-444f-8693-291565810735\",\"5e56952e-b444-4d01-bf37-ea6fbf1273e1\"],\"handles\":0,\"hits\":[{\"t\":\"rect\",\"id\":\"6836779e-9…",
+    "[2026-12-14T07:40:11.813Z] ROW Survey Ctrl-click add {\"unique\":8,\"ids\":[\"6836779e-9d7a-442b-b897-644f459d8364\",\"13a38e5c-d8a2-48e9-a86e-0e5856134c9d\",\"3b97a5cd-5347-4707-a154-43082fe7a583\",\"6b3a1037-1541-481c-8fc6-8f8c0eac18d5\",\"58fd6842-3a41-4ba8-a318-c8679bfe413c\",\"6c4b334e-a9d5-4f72-8781-098c9c917cc9\",\"9197f4d6-2cc0-444f-8693-291565810735\",\"5e56952e-b444-4d01-bf37-ea6fbf1273e1\"],\"handles\":0,\"hits\":[{\"t\":\"rect\",\"id\":\"6836779e-9…",
+    "[2026-12-14T07:40:13.392Z] ROW Survey Marquee box-select {\"unique\":8,\"ids\":[\"6836779e-9d7a-442b-b897-644f459d8364\",\"13a38e5c-d8a2-48e9-a86e-0e5856134c9d\",\"3b97a5cd-5347-4707-a154-43082fe7a583\",\"6b3a1037-1541-481c-8fc6-8f8c0eac18d5\",\"58fd6842-3a41-4ba8-a318-c8679bfe413c\",\"6c4b334e-a9d5-4f72-8781-098c9c917cc9\",\"9197f4d6-2cc0-444f-8693-291565810735\",\"5e56952e-b444-4d01-bf37-ea6fbf1273e1\"],\"handles\":8,\"hits\":[{\"t\":\"rect\",\"id\":\"6836779e-9…",
+    "[2026-12-14T07:40:14.456Z] ROW Survey Ctrl+A {\"unique\":8,\"ids\":[\"6836779e-9d7a-442b-b897-644f459d8364\",\"13a38e5c-d8a2-48e9-a86e-0e5856134c9d\",\"3b97a5cd-5347-4707-a154-43082fe7a583\",\"6b3a1037-1541-481c-8fc6-8f8c0eac18d5\",\"58fd6842-3a41-4ba8-a318-c8679bfe413c\",\"6c4b334e-a9d5-4f72-8781-098c9c917cc9\",\"9197f4d6-2cc0-444f-8693-291565810735\",\"5e56952e-b444-4d01-bf37-ea6fbf1273e1\"],\"handles\":8,\"hits\":[{\"t\":\"rect\",\"id\":\"6836779e-9…",
+    "[2026-12-14T07:40:16.902Z] ROW Survey Page menu Select all on page {\"selectAllVis\":true,\"menuCopy\":\"Home P149-MARK.pdf PO PO Survey Documents All files 1 Shared by me 1 Shared with me 0 Labels No labels yet Projects Templates Library Archive PO P149 Owner Synced · Pro Documents 1 file Ctrl K Export list New / Import Needs review In progress Reviewed Revise and resubmit Approved Mine Has marks No marks Plumbing 1 Open items No open items File S…",
+    "[2026-12-14T07:40:18.382Z] ROW Survey Group move {\"before\":[{\"t\":\"rect\",\"id\":\"6836779e-9d7a-442b-b897-644f459d8364\",\"x\":543,\"y\":312,\"w\":92,\"h\":105},{\"t\":\"rect\",\"id\":\"13a38e5c-d8a2-48e9-a86e-0e5856134c9d\",\"x\":696,\"y\":312,\"w\":92,\"h\":105},{\"t\":\"rect\",\"id\":\"3b97a5cd-5347-4707-a154-43082fe7a583\",\"x\":850,\"y\":312,\"w\":92,\"h\":105},{\"t\":\"cloud\",\"id\":\"6b3a1037-1541-481c-8fc6-8f8c0eac18d5\",\"x\":543,\"y\":495,\"w\":119,\"h\":132},{\"t\":\"rect\",\"id…",
+    "[2026-12-14T07:40:19.406Z] ROW Survey Group restyle {\"colorVis\":false,\"afterStyle\":{\"unique\":8,\"ids\":[\"6836779e-9d7a-442b-b897-644f459d8364\",\"13a38e5c-d8a2-48e9-a86e-0e5856134c9d\",\"3b97a5cd-5347-4707-a154-43082fe7a583\",\"6b3a1037-1541-481c-8fc6-8f8c0eac18d5\",\"58fd6842-3a41-4ba8-a318-c8679bfe413c\",\"6c4b334e-a9d5-4f72-8781-098c9c917cc9\",\"9197f4d6-2cc0-444f-8693-291565810735\",\"5e56952e-b444-4d01-bf37-ea6fbf1273e1\"],\"handles\":0,\"hits…",
+    "[2026-12-14T07:40:20.410Z] ROW Survey Align / distribute {\"alignVis\":false,\"alignMenu\":\"Home P149-MARK.pdf PO PO Survey Documents All files 1 Shared by me 1 Shared with me 0 Labels No labels yet Projects Templates Library Archive PO P149 Owner Synced · Pro Documents 1 file Ctrl K Export list New / Import Needs review In progress Reviewed Revise and resubmit Approved…\",\"afterAlign\":{\"unique\":8,\"ids\":[\"6836779e-9d7a-442b-b897-644f459d8…",
+    "[2026-12-14T07:40:21.874Z] ROW Survey Group copy/paste {\"beforeCopy\":8,\"after\":{\"unique\":8,\"ids\":[\"6836779e-9d7a-442b-b897-644f459d8364\",\"13a38e5c-d8a2-48e9-a86e-0e5856134c9d\",\"3b97a5cd-5347-4707-a154-43082fe7a583\",\"6b3a1037-1541-481c-8fc6-8f8c0eac18d5\",\"58fd6842-3a41-4ba8-a318-c8679bfe413c\",\"6c4b334e-a9d5-4f72-8781-098c9c917cc9\",\"9197f4d6-2cc0-444f-8693-291565810735\",\"5e56952e-b444-4d01-bf37-ea6fbf1273e1\"],\"handles\":0,\"hits\":[{\"t\"…",
+    "[2026-12-14T07:40:23.594Z] ROW Survey Group delete / undo {\"beforeDel\":8,\"afterDel\":{\"unique\":8,\"ids\":[\"6836779e-9d7a-442b-b897-644f459d8364\",\"13a38e5c-d8a2-48e9-a86e-0e5856134c9d\",\"3b97a5cd-5347-4707-a154-43082fe7a583\",\"6b3a1037-1541-481c-8fc6-8f8c0eac18d5\",\"58fd6842-3a41-4ba8-a318-c8679bfe413c\",\"6c4b334e-a9d5-4f72-8781-098c9c917cc9\",\"9197f4d6-2cc0-444f-8693-291565810735\",\"5e56952e-b444-4d01-bf37-ea6fbf1273e1\"],\"handles\":0,\"hits\":[{\"…",
+    "[2026-12-14T07:40:30.719Z] ROW Survey Persist reload {\"unique\":8,\"ids\":[\"6836779e-9d7a-442b-b897-644f459d8364\",\"13a38e5c-d8a2-48e9-a86e-0e5856134c9d\",\"3b97a5cd-5347-4707-a154-43082fe7a583\",\"6b3a1037-1541-481c-8fc6-8f8c0eac18d5\",\"58fd6842-3a41-4ba8-a318-c8679bfe413c\",\"6c4b334e-a9d5-4f72-8781-098c9c917cc9\",\"9197f4d6-2cc0-444f-8693-291565810735\",\"5e56952e-b444-4d01-bf37-ea6fbf1273e1\"],\"handles\":0,\"hits\":[{\"t\":\"rect\",\"id\":\"6836779e-9…",
+    "[2026-12-14T07:40:41.763Z] ROW Survey Editor / other-user marks {\"editorSel\":{\"unique\":8,\"ids\":[\"6836779e-9d7a-442b-b897-644f459d8364\",\"13a38e5c-d8a2-48e9-a86e-0e5856134c9d\",\"3b97a5cd-5347-4707-a154-43082fe7a583\",\"6b3a1037-1541-481c-8fc6-8f8c0eac18d5\",\"58fd6842-3a41-4ba8-a318-c8679bfe413c\",\"6c4b334e-a9d5-4f72-8781-098c9c917cc9\",\"9197f4d6-2cc0-444f-8693-291565810735\",\"5e56952e-b444-4d01-bf37-ea6fbf1273e1\"],\"handles\":0,\"hits\":[{\"t\":\"rect\",\"id…",
+    "[2026-12-14T07:40:45.782Z] sign walk {\"ok\":true}",
+    "[2026-12-14T07:40:49.407Z] ROW Walkthu Seeded pins {\"geom0\":[{\"id\":\"d49f1111-0101-4000-8000-000000000101\",\"label\":\"Node CAM-01 NW\",\"sel\":\"false\",\"x\":539,\"y\":252,\"w\":17,\"h\":17},{\"id\":\"d49f1111-0102-4000-8000-000000000102\",\"label\":\"Node CAM-02 NE\",\"sel\":\"false\",\"x\":848,\"y\":252,\"w\":17,\"h\":17},{\"id\":\"d49f1111-0105-4000-8000-000000000105\",\"label\":\"Node NTE-ED Editor\",\"sel\":\"false\",\"x\":699,\"y\":412,\"w\":17,\"h\":17},{\"id\":\"d49f1111-0103-…",
+    "[2026-12-14T07:41:11.741Z] ROW Walkthu Select one pin {\"selected\":[\"Node CAM-01 NW\"],\"n\":1,\"countCopy\":\"\",\"geom\":[{\"id\":\"d49f1111-0101-4000-8000-000000000101\",\"label\":\"Node CAM-01 NW\",\"sel\":\"true\",\"x\":539,\"y\":288,\"w\":17,\"h\":17},{\"id\":\"d49f1111-0102-4000-8000-000000000102\",\"label\":\"Node CAM-02 NE\",\"sel\":\"false\",\"x\":848,\"y\":288,\"w\":17,\"h\":17},{\"id\":\"d49f1111-0105-4000-8000-000000000105\",\"label\":\"Node NTE-ED Editor\",\"sel\":\"false\",\"x\"…",
+    "[2026-12-14T07:41:13.225Z] ROW Walkthu Shift-click pins {\"selected\":[\"Node CAM-01 NW\",\"Node CAM-02 NE\"],\"n\":2,\"countCopy\":\"2 nodes selected\",\"geom\":[{\"id\":\"d49f1111-0101-4000-8000-000000000101\",\"label\":\"Node CAM-01 NW\",\"sel\":\"true\",\"x\":539,\"y\":288,\"w\":17,\"h\":17},{\"id\":\"d49f1111-0102-4000-8000-000000000102\",\"label\":\"Node CAM-02 NE\",\"sel\":\"true\",\"x\":846,\"y\":287,\"w\":19,\"h\":19},{\"id\":\"d49f1111-0105-4000-8000-000000000105\",\"label\":\"Node …",
+    "[2026-12-14T07:41:34.724Z] ROW Walkthu Ctrl-click pins {\"selected\":[\"Node ISS-01 SW\"],\"n\":1,\"countCopy\":\"\",\"geom\":[{\"id\":\"d49f1111-0101-4000-8000-000000000101\",\"label\":\"Node CAM-01 NW\",\"sel\":\"false\",\"x\":539,\"y\":288,\"w\":17,\"h\":17},{\"id\":\"d49f1111-0102-4000-8000-000000000102\",\"label\":\"Node CAM-02 NE\",\"sel\":\"false\",\"x\":848,\"y\":288,\"w\":17,\"h\":17},{\"id\":\"d49f1111-0105-4000-8000-000000000105\",\"label\":\"Node NTE-ED Editor\",\"sel\":\"false\",\"x…",
+    "[2026-12-14T07:41:36.662Z] ROW Walkthu Marquee pins {\"selected\":[\"Node CAM-01 NW\",\"Node CAM-02 NE\"],\"n\":2,\"countCopy\":\"2 nodes selected\",\"geom\":[{\"id\":\"d49f1111-0101-4000-8000-000000000101\",\"label\":\"Node CAM-01 NW\",\"sel\":\"true\",\"x\":539,\"y\":288,\"w\":17,\"h\":17},{\"id\":\"d49f1111-0102-4000-8000-000000000102\",\"label\":\"Node CAM-02 NE\",\"sel\":\"true\",\"x\":848,\"y\":288,\"w\":17,\"h\":17},{\"id\":\"d49f1111-0105-4000-8000-000000000105\",\"label\":\"Node …",
+    "[2026-12-14T07:41:38.612Z] ROW Walkthu Ctrl+A pins {\"selected\":[\"Node CAM-01 NW\",\"Node CAM-02 NE\",\"Node NTE-ED Editor\",\"Node ISS-01 SW\",\"Node D-01 SE\",\"Node CAM-L2 Office\"],\"n\":6,\"countCopy\":\"6 nodes selected\",\"geom\":[{\"id\":\"d49f1111-0101-4000-8000-000000000101\",\"label\":\"Node CAM-01 NW\",\"sel\":\"true\",\"x\":539,\"y\":288,\"w\":17,\"h\":17},{\"id\":\"d49f1111-0102-4000-8000-000000000102\",\"label\":\"Node CAM-02 NE\",\"sel\":\"true\",\"x\":848,\"y\":288,…",
+    "[2026-12-14T07:41:41.550Z] ROW Walkthu Group move pins {\"before\":[{\"id\":\"d49f1111-0101-4000-8000-000000000101\",\"title\":\"CAM-01 NW\",\"x\":\"0.2200\",\"y\":\"0.2200\",\"owner\":\"owner\"},{\"id\":\"d49f1111-0102-4000-8000-000000000102\",\"title\":\"CAM-02 NE\",\"x\":\"0.7200\",\"y\":\"0.2200\",\"owner\":\"owner\"},{\"id\":\"d49f1111-0106-4000-8000-000000000106\",\"title\":\"CAM-L2 Office\",\"x\":\"0.3000\",\"y\":\"0.3000\",\"owner\":\"owner\"},{\"id\":\"d49f1111-0104-4000-8000-0000000001…",
+    "[2026-12-14T07:42:03.161Z] ROW Walkthu Group restyle pins {\"typeVis\":true,\"after\":[{\"id\":\"d49f1111-0101-4000-8000-000000000101\",\"title\":\"CAM-01 NW\",\"x\":\"0.2200\",\"y\":\"0.2200\",\"owner\":\"owner\"},{\"id\":\"d49f1111-0102-4000-8000-000000000102\",\"title\":\"CAM-02 NE\",\"x\":\"0.7200\",\"y\":\"0.2200\",\"owner\":\"owner\"},{\"id\":\"d49f1111-0106-4000-8000-000000000106\",\"title\":\"CAM-L2 Office\",\"x\":\"0.3000\",\"y\":\"0.3000\",\"owner\":\"owner\"},{\"id\":\"d49f1111-0104-4000-8…",
+    "[2026-12-14T07:42:06.220Z] ROW Walkthu Group delete / undo pins {\"beforePinDel\":6,\"afterPinDel\":5,\"afterPinUndo\":6}",
+    "[2026-12-14T07:42:27.305Z] ROW Walkthu Other-user pin {\"selected\":[\"Node NTE-ED Editor\"],\"n\":1,\"countCopy\":\"\",\"geom\":[{\"id\":\"d49f1111-0101-4000-8000-000000000101\",\"label\":\"Node CAM-01 NW\",\"sel\":\"false\",\"x\":600,\"y\":320,\"w\":17,\"h\":17},{\"id\":\"d49f1111-0102-4000-8000-000000000102\",\"label\":\"Node CAM-02 NE\",\"sel\":\"false\",\"x\":848,\"y\":288,\"w\":17,\"h\":17},{\"id\":\"d49f1111-0105-4000-8000-000000000105\",\"label\":\"Node NTE-ED Editor\",\"sel\":\"true\"…",
+    "[2026-12-14T07:42:31.906Z] ROW Walkthu Pins persist reload [{\"id\":\"d49f1111-0101-4000-8000-000000000101\",\"title\":\"CAM-01 NW\",\"x\":\"0.2200\",\"y\":\"0.2200\",\"owner\":\"owner\"},{\"id\":\"d49f1111-0102-4000-8000-000000000102\",\"title\":\"CAM-02 NE\",\"x\":\"0.7200\",\"y\":\"0.2200\",\"owner\":\"owner\"},{\"id\":\"d49f1111-0106-4000-8000-000000000106\",\"title\":\"CAM-L2 Office\",\"x\":\"0.3000\",\"y\":\"0.3000\",\"owner\":\"owner\"},{\"id\":\"d49f1111-0104-4000-8000-000000000104\",\"title…",
+    "[2026-12-14T07:42:33.884Z] ROW Plot Home {\"hasP12\":true,\"hasP149\":true}",
+    "[2026-12-14T07:42:36.371Z] ROW Plot Desk seed {\"marks0\":[{\"id\":\"72bb7cfa-e013-45a5-ad29-f07dfbb4fe1b\",\"t\":\"C-1-01\",\"cls\":\"device-mark \",\"sel\":\"\",\"x\":374,\"y\":240},{\"id\":\"54ffd523-330b-4cf1-9db7-fe8b56a44872\",\"t\":\"C-1-02\",\"cls\":\"device-mark \",\"sel\":\"\",\"x\":516,\"y\":240},{\"id\":\"ad53d8b9-61e8-470d-aa54-c63bbc1efb7c\",\"t\":\"C-1-03\",\"cls\":\"device-mark \",\"sel\":\"\",\"x\":374,\"y\":382},{\"id\":\"6438f1fb-9e9a-4646-a58d-48184ea68e6d\",\"t\":\"C-1-…",
+    "[2026-12-14T07:42:37.714Z] ROW Plot Select one device [{\"id\":\"72bb7cfa-e013-45a5-ad29-f07dfbb4fe1b\",\"t\":\"C-1-01\",\"cls\":\"device-mark \",\"sel\":\"\",\"x\":374,\"y\":240},{\"id\":\"54ffd523-330b-4cf1-9db7-fe8b56a44872\",\"t\":\"C-1-02\",\"cls\":\"device-mark \",\"sel\":\"\",\"x\":516,\"y\":240},{\"id\":\"ad53d8b9-61e8-470d-aa54-c63bbc1efb7c\",\"t\":\"C-1-03\",\"cls\":\"device-mark \",\"sel\":\"\",\"x\":374,\"y\":382},{\"id\":\"6438f1fb-9e9a-4646-a58d-48184ea68e6d\",\"t\":\"C-1-04\",\"cls\":…",
+    "[2026-12-14T07:42:38.577Z] ROW Plot Shift-click devices [{\"id\":\"72bb7cfa-e013-45a5-ad29-f07dfbb4fe1b\",\"t\":\"C-1-01\",\"cls\":\"device-mark \",\"sel\":\"\",\"x\":374,\"y\":240},{\"id\":\"54ffd523-330b-4cf1-9db7-fe8b56a44872\",\"t\":\"C-1-02\",\"cls\":\"device-mark \",\"sel\":\"\",\"x\":516,\"y\":240},{\"id\":\"ad53d8b9-61e8-470d-aa54-c63bbc1efb7c\",\"t\":\"C-1-03\",\"cls\":\"device-mark \",\"sel\":\"\",\"x\":374,\"y\":382},{\"id\":\"6438f1fb-9e9a-4646-a58d-48184ea68e6d\",\"t\":\"C-1-04\",\"cls\":…",
+    "[2026-12-14T07:42:39.871Z] ROW Plot Ctrl-click devices [{\"id\":\"72bb7cfa-e013-45a5-ad29-f07dfbb4fe1b\",\"t\":\"C-1-01\",\"cls\":\"device-mark \",\"sel\":\"\",\"x\":374,\"y\":240},{\"id\":\"54ffd523-330b-4cf1-9db7-fe8b56a44872\",\"t\":\"C-1-02\",\"cls\":\"device-mark \",\"sel\":\"\",\"x\":516,\"y\":240},{\"id\":\"ad53d8b9-61e8-470d-aa54-c63bbc1efb7c\",\"t\":\"C-1-03\",\"cls\":\"device-mark \",\"sel\":\"\",\"x\":374,\"y\":382},{\"id\":\"6438f1fb-9e9a-4646-a58d-48184ea68e6d\",\"t\":\"C-1-04\",\"cls\":…",
+    "[2026-12-14T07:43:01.443Z] ROW Plot Marquee devices [{\"id\":\"72bb7cfa-e013-45a5-ad29-f07dfbb4fe1b\",\"t\":\"C-1-01\",\"cls\":\"device-mark \",\"sel\":\"\",\"x\":374,\"y\":240},{\"id\":\"54ffd523-330b-4cf1-9db7-fe8b56a44872\",\"t\":\"C-1-02\",\"cls\":\"device-mark \",\"sel\":\"\",\"x\":516,\"y\":240},{\"id\":\"ad53d8b9-61e8-470d-aa54-c63bbc1efb7c\",\"t\":\"C-1-03\",\"cls\":\"device-mark \",\"sel\":\"\",\"x\":374,\"y\":382},{\"id\":\"6438f1fb-9e9a-4646-a58d-48184ea68e6d\",\"t\":\"C-1-04\",\"cls\":…",
+    "[2026-12-14T07:43:02.689Z] ROW Plot Ctrl+A devices {\"allDev\":[{\"id\":\"72bb7cfa-e013-45a5-ad29-f07dfbb4fe1b\",\"t\":\"C-1-01\",\"cls\":\"device-mark is-selected\",\"sel\":\"true\",\"x\":374,\"y\":240},{\"id\":\"54ffd523-330b-4cf1-9db7-fe8b56a44872\",\"t\":\"C-1-02\",\"cls\":\"device-mark is-selected\",\"sel\":\"true\",\"x\":516,\"y\":240},{\"id\":\"ad53d8b9-61e8-470d-aa54-c63bbc1efb7c\",\"t\":\"C-1-03\",\"cls\":\"device-mark is-selected\",\"sel\":\"true\",\"x\":374,\"y\":382},{\"id\":\"64…",
+    "[2026-12-14T07:43:03.984Z] ROW Plot Group move devices {\"before\":[\"C-1-01|placed|A1|4|4\",\"C-1-02|placed|A1|10|4\",\"C-1-03|placed|A1|4|10\",\"C-1-04|placed|A1|10|10\",\"D-1-01|placed|A1|16|6\",\"C-1-05|placed|A1|4.009772327458747|4.009771685733973\",\"C-1-06|placed|A1|9.981734944281177|4.009771685733973\",\"C-1-07|placed|A1|4.009772327458747|9.981734302556402\"],\"after\":[\"C-1-01|placed|A1|4|4\",\"C-1-02|placed|A1|10|4\",\"C-1-03|placed|A1|4|10\",\"C-…",
+    "[2026-12-14T07:43:05.455Z] ROW Plot Group copy/paste devices {\"sheets\":1,\"deviceCount\":9,\"names\":[\"C-1-01|placed|A1|4|4\",\"C-1-02|placed|A1|10|4\",\"C-1-03|placed|A1|4|10\",\"C-1-04|placed|A1|10|10\",\"D-1-01|placed|A1|16|6\",\"C-1-05|placed|A1|4.009772327458747|4.009771685733973\",\"C-1-06|placed|A1|9.981734944281177|4.009771685733973\",\"C-1-07|placed|A1|4.009772327458747|9.981734302556402\",\"C-1-08|placed|A1|6.533136813440056|5.692014676388179\"]}",
+    "[2026-12-14T07:43:07.595Z] ROW Plot Group delete / undo devices {\"beforePlotDel\":9,\"afterPlotDel\":8,\"afterPlotUndo\":9}",
+    "[2026-12-14T07:43:10.741Z] ROW Plot Devices persist reload {\"sheets\":1,\"deviceCount\":9,\"names\":[\"C-1-01|placed|A1|4|4\",\"C-1-02|placed|A1|10|4\",\"C-1-03|placed|A1|4|10\",\"C-1-04|placed|A1|10|10\",\"D-1-01|placed|A1|16|6\",\"C-1-05|placed|A1|4.009772327458747|4.009771685733973\",\"C-1-06|placed|A1|9.981734944281177|4.009771685733973\",\"C-1-07|placed|A1|4.009772327458747|9.981734302556402\",\"C-1-08|placed|A1|6.533136813440056|5.692014676388179\"]}",
+    "[2026-12-14T07:44:25.986Z] seed start",
+    "[2026-12-14T07:44:31.862Z] plotGen ok 4",
+    "[2026-12-14T07:44:46.933Z] ROW Survey Clean draw {\"unique\":4,\"handles\":8,\"hits\":[\"rect\",\"rect\",\"rect\",\"cloud\"],\"tool\":\"Shapes\",\"bump\":false}",
+    "[2026-12-14T07:44:48.627Z] ROW Survey Clean Cloud-armed Shift-click {\"unique\":4,\"handles\":8,\"hits\":[\"rect\",\"rect\",\"rect\",\"cloud\"],\"tool\":\"Shapes\",\"bump\":false}",
+    "[2026-12-14T07:44:50.879Z] ROW Survey Clean Select one {\"unique\":4,\"handles\":0,\"hits\":[\"rect\",\"rect\",\"rect\",\"cloud\"],\"tool\":\"Rectangle Select\",\"bump\":false}",
+    "[2026-12-14T07:44:51.729Z] ROW Survey Clean Shift-click add {\"unique\":4,\"handles\":0,\"hits\":[\"rect\",\"rect\",\"rect\",\"cloud\"],\"tool\":\"Rectangle Select\",\"bump\":false}",
+    "[2026-12-14T07:44:52.752Z] ROW Survey Clean Ctrl-click {\"unique\":4,\"handles\":0,\"hits\":[\"rect\",\"rect\",\"rect\",\"cloud\"],\"tool\":\"Rectangle Select\",\"bump\":false}",
+    "[2026-12-14T07:44:54.381Z] ROW Survey Clean marquee {\"unique\":4,\"handles\":8,\"hits\":[\"rect\",\"rect\",\"rect\",\"cloud\"],\"tool\":\"Rectangle Select\",\"bump\":false}",
+    "[2026-12-14T07:44:56.068Z] ROW Survey Clean Ctrl+A {\"unique\":4,\"handles\":8,\"hits\":[\"rect\",\"rect\",\"rect\",\"cloud\"],\"tool\":\"Rectangle Select\",\"bump\":false}",
+    "[2026-12-14T07:44:57.640Z] ROW Survey Clean group copy/paste {\"beforeCopy\":4,\"afterPaste\":{\"unique\":8,\"handles\":8,\"hits\":[\"rect\",\"rect\",\"rect\",\"cloud\",\"rect\",\"rect\",\"rect\",\"cloud\"],\"tool\":\"Rectangle Select\",\"bump\":false}}",
+    "[2026-12-14T07:44:59.821Z] ROW Survey Clean group delete/undo {\"beforeDel\":8,\"afterDel\":{\"unique\":0,\"handles\":0,\"hits\":[],\"tool\":\"Rectangle Select\",\"bump\":false},\"afterUndo\":{\"unique\":8,\"handles\":0,\"hits\":[\"rect\",\"rect\",\"rect\",\"cloud\",\"rect\",\"rect\",\"rect\",\"cloud\"],\"tool\":\"Rectangle Select\",\"bump\":false}}",
+    "[2026-12-14T07:45:08.371Z] ROW Walkthu Ctrl+A then group delete {\"countBefore\":\"6 nodes selected\",\"dbBefore\":\"6\",\"dbAfterDel\":\"2\",\"dbUndo\":\"2\",\"chipAfter\":\"2 nodes selected\"}",
+    "[2026-12-14T07:45:13.561Z] ROW Plot Clean Shift-click devices {\"afterShift\":[\"C-1-06\"],\"inspector\":\"\",\"overlay\":true}",
+    "[2026-12-14T07:45:16.592Z] ROW Plot Ctrl+A then group delete {\"allSel\":[\"C-1-01\",\"C-1-02\",\"C-1-03\",\"C-1-04\",\"C-1-05\",\"C-1-06\"],\"beforePlotDel\":6,\"afterPlotDel\":0,\"afterPlotUndo\":6}"
+  ],
+  "shas": {
+    "survey": "ea0896ff0",
+    "plot": "2671aee1f",
+    "walkthu": "e3d5943d0"
+  },
+  "survey": {},
+  "walk": {},
+  "plot": {
+    "seed": {
+      "sheets": [
+        "Level 1"
+      ],
+      "devices": [
+        "C-1-01|4,4",
+        "C-1-02|10,4",
+        "C-1-03|4,10",
+        "C-1-04|10,10",
+        "D-1-01|16,6"
+      ],
+      "drops": [
+        "block-c@4,4",
+        "block-c@10,4",
+        "block-c@4,10",
+        "block-c@10,10",
+        "block-d@16,6"
+      ]
+    }
+  },
+  "http": [
+    {
+      "status": 503,
+      "url": "http://127.0.0.1:54421/functions/v1/sheet-sync"
+    }
+  ],
+  "pageErrors": [],
+  "seedCounts": {
+    "nodes": "6",
+    "notes": "4",
+    "photos": "1",
+    "floors": "2",
+    "assets": "4",
+    "actions": "2",
+    "annos": "2"
+  },
+  "disk": {
+    "afterSeed": {
+      "sheets": 1,
+      "deviceCount": 5,
+      "names": [
+        "C-1-01|placed|A1|4|4",
+        "C-1-02|placed|A1|10|4",
+        "C-1-03|placed|A1|4|10",
+        "C-1-04|placed|A1|10|10",
+        "D-1-01|placed|A1|16|6"
+      ]
+    }
+  },
+  "mailpit": {
+    "total": 0,
+    "unread": 0
+  },
+  "followup": [
+    {
+      "app": "Survey",
+      "surface": "Clean draw",
+      "expected": "4 unique",
+      "seen": {
+        "unique": 4,
+        "handles": 8,
+        "hits": [
+          "rect",
+          "rect",
+          "rect",
+          "cloud"
+        ],
+        "tool": "Shapes",
+        "bump": false
+      }
+    },
+    {
+      "app": "Survey",
+      "surface": "Clean Cloud-armed Shift-click",
+      "expected": "add rect to the Cloud, or stay on Cloud",
+      "seen": {
+        "unique": 4,
+        "handles": 8,
+        "hits": [
+          "rect",
+          "rect",
+          "rect",
+          "cloud"
+        ],
+        "tool": "Shapes",
+        "bump": false
+      }
+    },
+    {
+      "app": "Survey",
+      "surface": "Clean Select one",
+      "expected": "8 handles",
+      "seen": {
+        "unique": 4,
+        "handles": 0,
+        "hits": [
+          "rect",
+          "rect",
+          "rect",
+          "cloud"
+        ],
+        "tool": "Rectangle Select",
+        "bump": false
+      }
+    },
+    {
+      "app": "Survey",
+      "surface": "Clean Shift-click add",
+      "expected": "two selected",
+      "seen": {
+        "unique": 4,
+        "handles": 0,
+        "hits": [
+          "rect",
+          "rect",
+          "rect",
+          "cloud"
+        ],
+        "tool": "Rectangle Select",
+        "bump": false
+      }
+    },
+    {
+      "app": "Survey",
+      "surface": "Clean Ctrl-click",
+      "expected": "Ctrl may add or replace",
+      "seen": {
+        "unique": 4,
+        "handles": 0,
+        "hits": [
+          "rect",
+          "rect",
+          "rect",
+          "cloud"
+        ],
+        "tool": "Rectangle Select",
+        "bump": false
+      }
+    },
+    {
+      "app": "Survey",
+      "surface": "Clean marquee",
+      "expected": "two left rects",
+      "seen": {
+        "unique": 4,
+        "handles": 8,
+        "hits": [
+          "rect",
+          "rect",
+          "rect",
+          "cloud"
+        ],
+        "tool": "Rectangle Select",
+        "bump": false
+      }
+    },
+    {
+      "app": "Survey",
+      "surface": "Clean Ctrl+A",
+      "expected": "all 4 selected",
+      "seen": {
+        "unique": 4,
+        "handles": 8,
+        "hits": [
+          "rect",
+          "rect",
+          "rect",
+          "cloud"
+        ],
+        "tool": "Rectangle Select",
+        "bump": false
+      }
+    },
+    {
+      "app": "Survey",
+      "surface": "Clean group copy/paste",
+      "expected": "count increases if group copy works",
+      "seen": {
+        "beforeCopy": 4,
+        "afterPaste": {
+          "unique": 8,
+          "handles": 8,
+          "hits": [
+            "rect",
+            "rect",
+            "rect",
+            "cloud",
+            "rect",
+            "rect",
+            "rect",
+            "cloud"
+          ],
+          "tool": "Rectangle Select",
+          "bump": false
+        }
+      }
+    },
+    {
+      "app": "Survey",
+      "surface": "Clean group delete/undo",
+      "expected": "delete the set; undo restores",
+      "seen": {
+        "beforeDel": 8,
+        "afterDel": {
+          "unique": 0,
+          "handles": 0,
+          "hits": [],
+          "tool": "Rectangle Select",
+          "bump": false
+        },
+        "afterUndo": {
+          "unique": 8,
+          "handles": 0,
+          "hits": [
+            "rect",
+            "rect",
+            "rect",
+            "cloud",
+            "rect",
+            "rect",
+            "rect",
+            "cloud"
+          ],
+          "tool": "Rectangle Select",
+          "bump": false
+        }
+      }
+    },
+    {
+      "app": "Walkthu",
+      "surface": "Ctrl+A then group delete",
+      "expected": "all selected pins delete together",
+      "seen": {
+        "countBefore": "6 nodes selected",
+        "dbBefore": "6",
+        "dbAfterDel": "2",
+        "dbUndo": "2",
+        "chipAfter": "2 nodes selected"
+      }
+    },
+    {
+      "app": "Plot",
+      "surface": "Clean Shift-click devices",
+      "expected": "two devices picked",
+      "seen": {
+        "afterShift": [
+          "C-1-06"
+        ],
+        "inspector": "",
+        "overlay": true
+      }
+    },
+    {
+      "app": "Plot",
+      "surface": "Ctrl+A then group delete",
+      "expected": "all selected devices delete together",
+      "seen": {
+        "allSel": [
+          "C-1-01",
+          "C-1-02",
+          "C-1-03",
+          "C-1-04",
+          "C-1-05",
+          "C-1-06"
+        ],
+        "beforePlotDel": 6,
+        "afterPlotDel": 0,
+        "afterPlotUndo": 6
+      }
+    }
+  ]
+}
