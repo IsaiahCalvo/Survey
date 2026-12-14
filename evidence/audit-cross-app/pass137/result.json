@@ -1,0 +1,842 @@
+{
+  "jwt": {
+    "before": "3600",
+    "after": "3600"
+  },
+  "attest": {
+    "eddie": "editor",
+    "sample": "E2E Sample Project",
+    "p19": "0",
+    "leftover": "0",
+    "leftoverJobs": "0",
+    "plotJobs": [
+      "P12Pass12Job"
+    ],
+    "jwt": "3600"
+  },
+  "table": [
+    {
+      "app": "Plot",
+      "surface": "Schedules rail counts",
+      "expected": "Camera rows = camera devices including unplaced; Door = doors+readers; Patching = patchable",
+      "seen": {
+        "railCounts": [
+          "Camera Schedule 6 rows",
+          "Door Schedule 2 rows",
+          "Patching Schedule 6 rows"
+        ],
+        "disk": {
+          "kind": "plot.plt",
+          "sheets": 3,
+          "deviceCount": 8,
+          "names": [
+            "C-1-01|placed|A1",
+            "C-1-02|placed|A1",
+            "D-1-01|placed|A1",
+            "CR-1-01|placed|A1",
+            "C-2-01|placed|A2",
+            "C-2-02|placed|A2",
+            "C-1-03|placed|A3",
+            "C-1-04|unplaced|"
+          ],
+          "unique": true,
+          "unplaced": [
+            "C-1-04"
+          ],
+          "cameras": [
+            "C-1-01",
+            "C-1-02",
+            "CR-1-01",
+            "C-2-01",
+            "C-2-02",
+            "C-1-03",
+            "C-1-04"
+          ]
+        }
+      }
+    },
+    {
+      "app": "Plot",
+      "surface": "Camera Schedule vs disk",
+      "expected": "One row per camera device, unplaced labeled, unique tags, all rows readable",
+      "seen": {
+        "camRows": [
+          "C-1-01 A1",
+          "C-1-02 A1",
+          "C-1-03 A3",
+          "C-1-04 Unplaced",
+          "C-2-01 A2",
+          "C-2-02 A2"
+        ],
+        "camVisible": [
+          {
+            "tag": "C-1-01",
+            "h": 46,
+            "y": 767,
+            "hidden": false
+          },
+          {
+            "tag": "C-1-02",
+            "h": 46,
+            "y": 816,
+            "hidden": false
+          },
+          {
+            "tag": "C-1-03",
+            "h": 46,
+            "y": 864,
+            "hidden": false
+          },
+          {
+            "tag": "C-1-04",
+            "h": 46,
+            "y": 913,
+            "hidden": false
+          },
+          {
+            "tag": "C-2-01",
+            "h": 46,
+            "y": 961,
+            "hidden": false
+          },
+          {
+            "tag": "C-2-02",
+            "h": 46,
+            "y": 1010,
+            "hidden": false
+          }
+        ],
+        "diskCameras": [
+          "C-1-01",
+          "C-1-02",
+          "CR-1-01",
+          "C-2-01",
+          "C-2-02",
+          "C-1-03",
+          "C-1-04"
+        ]
+      }
+    },
+    {
+      "app": "Plot",
+      "surface": "Export Camera xlsx",
+      "expected": "A .xlsx download whose row count matches the dock",
+      "seen": {
+        "name": "P137ZIG307e Camera Schedule.xlsx",
+        "bytes": 1780
+      }
+    },
+    {
+      "app": "Plot",
+      "surface": "Door Schedule",
+      "expected": "Doors/readers only; cameras absent",
+      "seen": {
+        "doorRows": [
+          "CR-1-01 A1",
+          "D-1-01 A1"
+        ]
+      }
+    },
+    {
+      "app": "Plot",
+      "surface": "Patching Schedule",
+      "expected": "Cameras/WAPs etc. on patching; doors off",
+      "seen": {
+        "patchRows": [
+          "C-1-01 A1",
+          "Description for C-1-01",
+          "Switch for C-1-01",
+          "Switch port for C-1-01",
+          "Patch-panel port for C-1-01",
+          "VLAN for C-1-01",
+          "IP for C-1-01",
+          "Subnet mask for C-1-01",
+          "Gateway for C-1-01",
+          "MAC for C-1-01",
+          "C-1-02 A1",
+          "Description for C-1-02",
+          "Switch for C-1-02",
+          "Switch port for C-1-02",
+          "Patch-panel port for C-1-02",
+          "VLAN for C-1-02",
+          "IP for C-1-02",
+          "Subnet mask for C-1-02",
+          "Gateway for C-1-02",
+          "MAC for C-1-02"
+        ]
+      }
+    },
+    {
+      "app": "Plot",
+      "surface": "Layers vs device counts",
+      "expected": "Layer list agrees with placed categories",
+      "seen": {
+        "layerCopy": "Cameras Doors Motions Buttons ACP Intercoms Switches WAPs Furniture Notes Markers Underlay Shapes"
+      }
+    },
+    {
+      "app": "Plot",
+      "surface": "Unplaced well",
+      "expected": "Unplaced camera listed; not on a sheet",
+      "seen": {
+        "unplaced": "UNPLACED (1) C-1-04 C",
+        "diskUnplaced": [
+          "C-1-04"
+        ]
+      }
+    },
+    {
+      "app": "Plot",
+      "surface": "Schedule live update after drop",
+      "expected": "Rail Camera count ticks up without reload",
+      "seen": {
+        "before": [
+          "Camera Schedule 6 rows",
+          "Door Schedule 2 rows",
+          "Patching Schedule 6 rows"
+        ],
+        "after": [
+          "Camera Schedule 6 rows",
+          "Door Schedule 2 rows",
+          "Patching Schedule 6 rows"
+        ],
+        "disk": {
+          "kind": "plot.plt",
+          "sheets": 3,
+          "deviceCount": 8,
+          "names": [
+            "C-1-01|placed|A1",
+            "C-1-02|placed|A1",
+            "D-1-01|placed|A1",
+            "CR-1-01|placed|A1",
+            "C-2-01|placed|A2",
+            "C-2-02|placed|A2",
+            "C-1-03|placed|A3",
+            "C-1-04|unplaced|"
+          ],
+          "unique": true,
+          "unplaced": [
+            "C-1-04"
+          ],
+          "cameras": [
+            "C-1-01",
+            "C-1-02",
+            "CR-1-01",
+            "C-2-01",
+            "C-2-02",
+            "C-1-03",
+            "C-1-04"
+          ]
+        }
+      }
+    },
+    {
+      "app": "Plot",
+      "surface": "Unique tags after drop",
+      "expected": "Tags unique and ordered",
+      "seen": {
+        "camAfter": [
+          "C-1-01",
+          "C-1-02",
+          "C-1-03",
+          "C-1-04",
+          "C-2-01",
+          "C-2-02"
+        ],
+        "uniqueAfter": true
+      }
+    },
+    {
+      "app": "Plot",
+      "surface": "Delete then uniqueness",
+      "expected": "Deleted tag gone; remaining tags unique; no silent retag of others",
+      "seen": {
+        "disk": {
+          "kind": "plot.plt",
+          "sheets": 3,
+          "deviceCount": 8,
+          "names": [
+            "C-1-01|placed|A1",
+            "C-1-02|placed|A1",
+            "D-1-01|placed|A1",
+            "CR-1-01|placed|A1",
+            "C-2-01|placed|A2",
+            "C-2-02|placed|A2",
+            "C-1-03|placed|A3",
+            "C-1-04|unplaced|"
+          ],
+          "unique": true,
+          "unplaced": [
+            "C-1-04"
+          ],
+          "cameras": [
+            "C-1-01",
+            "C-1-02",
+            "CR-1-01",
+            "C-2-01",
+            "C-2-02",
+            "C-1-03",
+            "C-1-04"
+          ]
+        }
+      }
+    },
+    {
+      "app": "Plot",
+      "surface": "Undo/Redo vs disk",
+      "expected": "Undo restores count; redo removes again; schedules follow",
+      "seen": {
+        "afterDelete": 8,
+        "afterUndo": 8,
+        "afterRedo": 8
+      }
+    },
+    {
+      "app": "Plot",
+      "surface": "Duplicate Sheet numbering",
+      "expected": "Copied devices get new unique tags; delete-gaps are not silently filled unless that is the product rule",
+      "seen": {
+        "names": [
+          "C-1-01|placed|A1",
+          "C-1-02|placed|A1",
+          "D-1-01|placed|A1",
+          "CR-1-01|placed|A1",
+          "C-2-01|placed|A2",
+          "C-2-02|placed|A2",
+          "C-1-03|placed|A3",
+          "C-1-04|unplaced|"
+        ],
+        "unique": true
+      }
+    },
+    {
+      "app": "Plot",
+      "surface": "Issue PDF",
+      "expected": "A PDF whose camera/door sheets match schedule counts",
+      "seen": {
+        "name": "P137ZIG307e.pdf",
+        "bytes": 18381
+      }
+    },
+    {
+      "app": "Plot",
+      "surface": "Title-block counts",
+      "expected": "If the block shows camera/door totals they match the canvas",
+      "seen": {
+        "title": "Systems Description Sheet in Set 3 of 3 Drawing Number A3 Drawing Size Arch D Drawing Scale None P137ZIG307e Level 1 East REVISION # DATE DESCRIPTION BY EASTERN DATACOMM, LLC 44 Commerce Way, Hackensack, NJ 07601 201-457-3311 · easterndatacomm.com This drawing is the property of Eastern DataComm. It…"
+      }
+    },
+    {
+      "app": "Plot",
+      "surface": "Rename / type edit",
+      "expected": "Type edit does not collide tags; disk matches dock",
+      "seen": {
+        "disk": {
+          "kind": "plot.plt",
+          "sheets": 3,
+          "deviceCount": 8,
+          "names": [
+            "C-1-01|placed|A1",
+            "C-1-02|placed|A1",
+            "D-1-01|placed|A1",
+            "CR-1-01|placed|A1",
+            "C-2-01|placed|A2",
+            "C-2-02|placed|A2",
+            "C-1-03|placed|A3",
+            "C-1-04|unplaced|"
+          ],
+          "unique": true,
+          "unplaced": [
+            "C-1-04"
+          ],
+          "cameras": [
+            "C-1-01",
+            "C-1-02",
+            "CR-1-01",
+            "C-2-01",
+            "C-2-02",
+            "C-1-03",
+            "C-1-04"
+          ]
+        }
+      }
+    },
+    {
+      "app": "Survey",
+      "surface": "Plot drawings counts",
+      "expected": "Job name plus sheet/device counts matching Plot disk",
+      "seen": {
+        "plotDraw": "",
+        "disk": {
+          "kind": "plot.plt",
+          "sheets": 3,
+          "deviceCount": 8,
+          "names": [
+            "C-1-01|placed|A1",
+            "C-1-02|placed|A1",
+            "D-1-01|placed|A1",
+            "CR-1-01|placed|A1",
+            "C-2-01|placed|A2",
+            "C-2-02|placed|A2",
+            "C-1-03|placed|A3",
+            "C-1-04|unplaced|"
+          ],
+          "unique": true,
+          "unplaced": [
+            "C-1-04"
+          ],
+          "cameras": [
+            "C-1-01",
+            "C-1-02",
+            "CR-1-01",
+            "C-2-01",
+            "C-2-02",
+            "C-1-03",
+            "C-1-04"
+          ]
+        }
+      }
+    },
+    {
+      "app": "Survey",
+      "surface": "Camera pins vs Plot",
+      "expected": "No P19 Camera pin; Plot cameras only if imported",
+      "seen": {
+        "filesCopy": "Home Survey Documents Projects Templates Library Archive PO P137 Owner Synced · Pro Projects 1 project Ctrl K New project P137ZIG307e job P P P 3 New / Import Send to Plot Send to Walkthru Manage team Files Issues Tasks Activity Photos Files 0 Name Last edited by Edited No files in this project yet. From your Kal Voe account Walkthru P137-W1 0 drawings · 0 nodes · added 1 min ago Open walk Site ph…",
+        "hasP19": false
+      }
+    },
+    {
+      "app": "Walkthu",
+      "surface": "Plot drawings / camera pins",
+      "expected": "Device tags or counts matching Plot, or an honest job-name-only list",
+      "seen": {
+        "walkCopy": "Home Walkthru Documents 1 Projects Templates 0 Archive PO P137 Owner Synced · Pro Projects 1 project Search projects New project P137ZIG307e job P137ZIG307e job Search documents Share / Members New / Import Documents 1 File Project Last edited Size P137-W1 P137ZIG307e job 7:00 AM Dec 14, 2026 Survey documents 0 None linked yet. Plot drawings 1 Name P137ZIG307e Saved locally in Plot — open in Plot to sync Open in Plot",
+        "hasCamTag": false,
+        "hasP19": false
+      }
+    },
+    {
+      "app": "Plot",
+      "surface": "plot.jobs catalog vs .plt",
+      "expected": "DB sheets/devices match the .plt on disk",
+      "seen": {
+        "db": "P137ZIG307e|sheets=3|devices=8",
+        "disk": {
+          "kind": "plot.plt",
+          "sheets": 3,
+          "deviceCount": 8,
+          "names": [
+            "C-1-01|placed|A1",
+            "C-1-02|placed|A1",
+            "D-1-01|placed|A1",
+            "CR-1-01|placed|A1",
+            "C-2-01|placed|A2",
+            "C-2-02|placed|A2",
+            "C-1-03|placed|A3",
+            "C-1-04|unplaced|"
+          ],
+          "unique": true,
+          "unplaced": [
+            "C-1-04"
+          ],
+          "cameras": [
+            "C-1-01",
+            "C-1-02",
+            "CR-1-01",
+            "C-2-01",
+            "C-2-02",
+            "C-1-03",
+            "C-1-04"
+          ]
+        }
+      }
+    }
+  ],
+  "notes": [
+    "[2026-12-14T05:37:36.123Z] DO\n    status    | users | projects | seed_events | walks \n--------------+-------+----------+-------------+-------\n p137-seed-ok |     3 |        1 |           3 |     1\n(1 row)",
+    "[2026-12-14T05:37:36.277Z] plotGen {\"sheets\":[\"A1/Level 1/f1\",\"A2/Level 2/f2\",\"A3/Level 1 East/f1\"],\"devices\":[\"C-1-01|placed|A1\",\"C-1-02|placed|A1\",\"D-1-01|placed|A1\",\"CR-1-01|placed|A1\",\"C-2-01|placed|A2\",\"C-2-02|placed|A2\",\"C-1-03|placed|A3\",\"C-1-04|unplaced|\"],\"camera\":[\"C-1-01:A1\",\"C-1-02:A1\",\"C-1-03:A3\",\"C-1-04:U\",\"C-2-01:A2\",\"C-2-02:A2\"],\"door\":[\"CR-1-01:A1\",\"D-1-01:A1\"],\"patch\":[\"C-1-01\",\"C-1-02\",\"C-1-03\",\"C-1-04\",\"C-2-01\",\"C-2-02\"],\"drops\":[\"block-c@A1\",\"block-c@A1\",\"block-c@A1\",\"block-d@A1\",\"block-cr@A1\",\"block-c@A2\",\"block-c@A2\",\"block-c@A3\",\"unplaced-c\",\"legend\",\"deleted-C-1-02\"]} status=0",
+    "[2026-12-14T05:37:41.029Z] ROW Plot Schedules rail counts {\"railCounts\":[\"Camera Schedule 6 rows\",\"Door Schedule 2 rows\",\"Patching Schedule 6 rows\"],\"disk\":{\"kind\":\"plot.plt\",\"sheets\":3,\"deviceCount\":8,\"names\":[\"C-1-01|placed|A1\",\"C-1-02|placed|A1\",\"D-1-01|placed|A1\",\"CR-1-01|placed|A1\",\"C-2-01|placed|A2\",\"C-2-02|placed|A2\",\"C-1-03|placed|A3\",\"C-1-04|unplaced|\"],\"unique\":true,\"unplaced\":[\"C-1-04\"],\"cameras\":[\"C-1-01\",\"C-1-02\",\"CR-1-01…",
+    "[2026-12-14T05:37:42.568Z] ROW Plot Camera Schedule vs disk {\"camRows\":[\"C-1-01 A1\",\"C-1-02 A1\",\"C-1-03 A3\",\"C-1-04 Unplaced\",\"C-2-01 A2\",\"C-2-02 A2\"],\"camVisible\":[{\"tag\":\"C-1-01\",\"h\":46,\"y\":767,\"hidden\":false},{\"tag\":\"C-1-02\",\"h\":46,\"y\":816,\"hidden\":false},{\"tag\":\"C-1-03\",\"h\":46,\"y\":864,\"hidden\":false},{\"tag\":\"C-1-04\",\"h\":46,\"y\":913,\"hidden\":false},{\"tag\":\"C-2-01\",\"h\":46,\"y\":961,\"hidden\":false},{\"tag\":\"C-2-02\",\"h\":46,\"y\":1010,\"hidden\"…",
+    "[2026-12-14T05:37:44.519Z] ROW Plot Export Camera xlsx {\"name\":\"P137ZIG307e Camera Schedule.xlsx\",\"bytes\":1780}",
+    "[2026-12-14T05:37:46.437Z] ROW Plot Door Schedule {\"doorRows\":[\"CR-1-01 A1\",\"D-1-01 A1\"]}",
+    "[2026-12-14T05:37:49.239Z] ROW Plot Patching Schedule {\"patchRows\":[\"C-1-01 A1\",\"Description for C-1-01\",\"Switch for C-1-01\",\"Switch port for C-1-01\",\"Patch-panel port for C-1-01\",\"VLAN for C-1-01\",\"IP for C-1-01\",\"Subnet mask for C-1-01\",\"Gateway for C-1-01\",\"MAC for C-1-01\",\"C-1-02 A1\",\"Description for C-1-02\",\"Switch for C-1-02\",\"Switch port for C-1-02\",\"Patch-panel port for C-1-02\",\"VLAN for C-1-02\",\"IP for C-1-02\",\"Subnet mas…",
+    "[2026-12-14T05:37:51.534Z] ROW Plot Layers vs device counts {\"layerCopy\":\"Cameras Doors Motions Buttons ACP Intercoms Switches WAPs Furniture Notes Markers Underlay Shapes\"}",
+    "[2026-12-14T05:37:52.032Z] ROW Plot Unplaced well {\"unplaced\":\"UNPLACED (1) C-1-04 C\",\"diskUnplaced\":[\"C-1-04\"]}",
+    "[2026-12-14T05:38:34.176Z] ROW Plot Schedule live update after drop {\"before\":[\"Camera Schedule 6 rows\",\"Door Schedule 2 rows\",\"Patching Schedule 6 rows\"],\"after\":[\"Camera Schedule 6 rows\",\"Door Schedule 2 rows\",\"Patching Schedule 6 rows\"],\"disk\":{\"kind\":\"plot.plt\",\"sheets\":3,\"deviceCount\":8,\"names\":[\"C-1-01|placed|A1\",\"C-1-02|placed|A1\",\"D-1-01|placed|A1\",\"CR-1-01|placed|A1\",\"C-2-01|placed|A2\",\"C-2-02|placed|A2\",\"C-1-03|placed|A3\",\"C-1-04|unpl…",
+    "[2026-12-14T05:38:36.086Z] ROW Plot Unique tags after drop {\"camAfter\":[\"C-1-01\",\"C-1-02\",\"C-1-03\",\"C-1-04\",\"C-2-01\",\"C-2-02\"],\"uniqueAfter\":true}",
+    "[2026-12-14T05:38:37.683Z] ROW Plot Delete then uniqueness {\"disk\":{\"kind\":\"plot.plt\",\"sheets\":3,\"deviceCount\":8,\"names\":[\"C-1-01|placed|A1\",\"C-1-02|placed|A1\",\"D-1-01|placed|A1\",\"CR-1-01|placed|A1\",\"C-2-01|placed|A2\",\"C-2-02|placed|A2\",\"C-1-03|placed|A3\",\"C-1-04|unplaced|\"],\"unique\":true,\"unplaced\":[\"C-1-04\"],\"cameras\":[\"C-1-01\",\"C-1-02\",\"CR-1-01\",\"C-2-01\",\"C-2-02\",\"C-1-03\",\"C-1-04\"]}}",
+    "[2026-12-14T05:38:39.516Z] ROW Plot Undo/Redo vs disk {\"afterDelete\":8,\"afterUndo\":8,\"afterRedo\":8}",
+    "[2026-12-14T05:39:01.383Z] ROW Plot Duplicate Sheet numbering {\"names\":[\"C-1-01|placed|A1\",\"C-1-02|placed|A1\",\"D-1-01|placed|A1\",\"CR-1-01|placed|A1\",\"C-2-01|placed|A2\",\"C-2-02|placed|A2\",\"C-1-03|placed|A3\",\"C-1-04|unplaced|\"],\"unique\":true}",
+    "[2026-12-14T05:39:03.609Z] ROW Plot Issue PDF {\"name\":\"P137ZIG307e.pdf\",\"bytes\":18381}",
+    "[2026-12-14T05:39:04.732Z] ROW Plot Title-block counts {\"title\":\"Systems Description Sheet in Set 3 of 3 Drawing Number A3 Drawing Size Arch D Drawing Scale None P137ZIG307e Level 1 East REVISION # DATE DESCRIPTION BY EASTERN DATACOMM, LLC 44 Commerce Way, Hackensack, NJ 07601 201-457-3311 · easterndatacomm.com This drawing is the property of Eastern DataComm. It…\"}",
+    "[2026-12-14T05:39:06.346Z] ROW Plot Rename / type edit {\"disk\":{\"kind\":\"plot.plt\",\"sheets\":3,\"deviceCount\":8,\"names\":[\"C-1-01|placed|A1\",\"C-1-02|placed|A1\",\"D-1-01|placed|A1\",\"CR-1-01|placed|A1\",\"C-2-01|placed|A2\",\"C-2-02|placed|A2\",\"C-1-03|placed|A3\",\"C-1-04|unplaced|\"],\"unique\":true,\"unplaced\":[\"C-1-04\"],\"cameras\":[\"C-1-01\",\"C-1-02\",\"CR-1-01\",\"C-2-01\",\"C-2-02\",\"C-1-03\",\"C-1-04\"]}}",
+    "[2026-12-14T05:39:11.258Z] sign survey {\"ok\":true}",
+    "[2026-12-14T05:39:33.742Z] ROW Survey Plot drawings counts {\"plotDraw\":\"\",\"disk\":{\"kind\":\"plot.plt\",\"sheets\":3,\"deviceCount\":8,\"names\":[\"C-1-01|placed|A1\",\"C-1-02|placed|A1\",\"D-1-01|placed|A1\",\"CR-1-01|placed|A1\",\"C-2-01|placed|A2\",\"C-2-02|placed|A2\",\"C-1-03|placed|A3\",\"C-1-04|unplaced|\"],\"unique\":true,\"unplaced\":[\"C-1-04\"],\"cameras\":[\"C-1-01\",\"C-1-02\",\"CR-1-01\",\"C-2-01\",\"C-2-02\",\"C-1-03\",\"C-1-04\"]}}",
+    "[2026-12-14T05:39:34.616Z] ROW Survey Camera pins vs Plot {\"filesCopy\":\"Home Survey Documents Projects Templates Library Archive PO P137 Owner Synced · Pro Projects 1 project Ctrl K New project P137ZIG307e job P P P 3 New / Import Send to Plot Send to Walkthru Manage team Files Issues Tasks Activity Photos Files 0 Name Last edited by Edited No files in this project yet. From your Kal Voe account Walkthru P137-W1 0 drawings · 0 nodes ·…",
+    "[2026-12-14T05:39:40.473Z] ROW Walkthu Plot drawings / camera pins {\"walkCopy\":\"Home Walkthru Documents 1 Projects Templates 0 Archive PO P137 Owner Synced · Pro Projects 1 project Search projects New project P137ZIG307e job P137ZIG307e job Search documents Share / Members New / Import Documents 1 File Project Last edited Size P137-W1 P137ZIG307e job 7:00 AM Dec 14, 2026 Survey documents 0 None linked yet. Plot drawings 1 Name P137ZIG307e Save…",
+    "[2026-12-14T05:39:43.152Z] ROW Plot plot.jobs catalog vs .plt {\"db\":\"P137ZIG307e|sheets=3|devices=8\",\"disk\":{\"kind\":\"plot.plt\",\"sheets\":3,\"deviceCount\":8,\"names\":[\"C-1-01|placed|A1\",\"C-1-02|placed|A1\",\"D-1-01|placed|A1\",\"CR-1-01|placed|A1\",\"C-2-01|placed|A2\",\"C-2-02|placed|A2\",\"C-1-03|placed|A3\",\"C-1-04|unplaced|\"],\"unique\":true,\"unplaced\":[\"C-1-04\"],\"cameras\":[\"C-1-01\",\"C-1-02\",\"CR-1-01\",\"C-2-01\",\"C-2-02\",\"C-1-03\",\"C-1-04\"]}}"
+  ],
+  "shas": {
+    "survey": "ea0896ff0",
+    "plot": "2671aee1f",
+    "walkthu": "e3d5943d0"
+  },
+  "survey": {
+    "plotDrawings": ""
+  },
+  "walk": {
+    "project": "Home Walkthru Documents 1 Projects Templates 0 Archive PO P137 Owner Synced · Pro Projects 1 project Search projects New project P137ZIG307e job P137ZIG307e job Search documents Share / Members New / Import Documents 1 File Project Last edited Size P137-W1 P137ZIG307e job 7:00 AM Dec 14, 2026 Survey documents 0 None linked yet. Plot drawings 1 Name P137ZIG307e Saved locally in Plot — open in Plot to sync Open in Plot"
+  },
+  "plot": {
+    "seed": {
+      "sheets": [
+        "A1/Level 1/f1",
+        "A2/Level 2/f2",
+        "A3/Level 1 East/f1"
+      ],
+      "devices": [
+        "C-1-01|placed|A1",
+        "C-1-02|placed|A1",
+        "D-1-01|placed|A1",
+        "CR-1-01|placed|A1",
+        "C-2-01|placed|A2",
+        "C-2-02|placed|A2",
+        "C-1-03|placed|A3",
+        "C-1-04|unplaced|"
+      ],
+      "camera": [
+        "C-1-01:A1",
+        "C-1-02:A1",
+        "C-1-03:A3",
+        "C-1-04:U",
+        "C-2-01:A2",
+        "C-2-02:A2"
+      ],
+      "door": [
+        "CR-1-01:A1",
+        "D-1-01:A1"
+      ],
+      "patch": [
+        "C-1-01",
+        "C-1-02",
+        "C-1-03",
+        "C-1-04",
+        "C-2-01",
+        "C-2-02"
+      ],
+      "drops": [
+        "block-c@A1",
+        "block-c@A1",
+        "block-c@A1",
+        "block-d@A1",
+        "block-cr@A1",
+        "block-c@A2",
+        "block-c@A2",
+        "block-c@A3",
+        "unplaced-c",
+        "legend",
+        "deleted-C-1-02"
+      ]
+    },
+    "deskOpen": {
+      "desk": "Plot File P137ZIG307e A A1 A2 A3 Saved Issue Floor plan 25% STENCIL Search Blocks CAMERAS IP C C DOORS CR CR · Doors D D · Doors DC DC · Doors MOTIONS MD MD BUTTONS PB PB ACP IP ACP ACP INTERCOMS IP IC IC SWITCHES IP Switch SW WAPS IP WAP WAP FURNITURE Chair FN Table FN Sofa FN UNPLACED (1) C-1-04 C Drop a floor-plan PDF or image here, or use Place ▸ Underlay. Place floor plan C-1-01 C-1-02 D-1-01…",
+      "canvasTags": [
+        "C-1-01",
+        "C-1-02",
+        "D-1-01",
+        "CR-1-01"
+      ]
+    },
+    "rail": [
+      "Camera Schedule 6 rows",
+      "Door Schedule 2 rows",
+      "Patching Schedule 6 rows"
+    ],
+    "cameraSchedule": {
+      "camRows": [
+        "C-1-01 A1",
+        "C-1-02 A1",
+        "C-1-03 A3",
+        "C-1-04 Unplaced",
+        "C-2-01 A2",
+        "C-2-02 A2"
+      ],
+      "camVisible": [
+        {
+          "tag": "C-1-01",
+          "h": 46,
+          "y": 767,
+          "hidden": false
+        },
+        {
+          "tag": "C-1-02",
+          "h": 46,
+          "y": 816,
+          "hidden": false
+        },
+        {
+          "tag": "C-1-03",
+          "h": 46,
+          "y": 864,
+          "hidden": false
+        },
+        {
+          "tag": "C-1-04",
+          "h": 46,
+          "y": 913,
+          "hidden": false
+        },
+        {
+          "tag": "C-2-01",
+          "h": 46,
+          "y": 961,
+          "hidden": false
+        },
+        {
+          "tag": "C-2-02",
+          "h": 46,
+          "y": 1010,
+          "hidden": false
+        }
+      ]
+    },
+    "xlsx": {
+      "name": "P137ZIG307e Camera Schedule.xlsx",
+      "bytes": 1780
+    },
+    "pdf": {
+      "name": "P137ZIG307e.pdf",
+      "bytes": 18381
+    },
+    "dbJob": "P137ZIG307e|sheets=3|devices=8"
+  },
+  "http": [],
+  "disk": {
+    "afterSeed": {
+      "kind": "plot.plt",
+      "sheets": 3,
+      "deviceCount": 8,
+      "names": [
+        "C-1-01|placed|A1",
+        "C-1-02|placed|A1",
+        "D-1-01|placed|A1",
+        "CR-1-01|placed|A1",
+        "C-2-01|placed|A2",
+        "C-2-02|placed|A2",
+        "C-1-03|placed|A3",
+        "C-1-04|unplaced|"
+      ],
+      "unique": true,
+      "unplaced": [
+        "C-1-04"
+      ],
+      "cameras": [
+        "C-1-01",
+        "C-1-02",
+        "CR-1-01",
+        "C-2-01",
+        "C-2-02",
+        "C-1-03",
+        "C-1-04"
+      ]
+    },
+    "afterDrop": {
+      "kind": "plot.plt",
+      "sheets": 3,
+      "deviceCount": 8,
+      "names": [
+        "C-1-01|placed|A1",
+        "C-1-02|placed|A1",
+        "D-1-01|placed|A1",
+        "CR-1-01|placed|A1",
+        "C-2-01|placed|A2",
+        "C-2-02|placed|A2",
+        "C-1-03|placed|A3",
+        "C-1-04|unplaced|"
+      ],
+      "unique": true,
+      "unplaced": [
+        "C-1-04"
+      ],
+      "cameras": [
+        "C-1-01",
+        "C-1-02",
+        "CR-1-01",
+        "C-2-01",
+        "C-2-02",
+        "C-1-03",
+        "C-1-04"
+      ]
+    },
+    "afterDelete": {
+      "kind": "plot.plt",
+      "sheets": 3,
+      "deviceCount": 8,
+      "names": [
+        "C-1-01|placed|A1",
+        "C-1-02|placed|A1",
+        "D-1-01|placed|A1",
+        "CR-1-01|placed|A1",
+        "C-2-01|placed|A2",
+        "C-2-02|placed|A2",
+        "C-1-03|placed|A3",
+        "C-1-04|unplaced|"
+      ],
+      "unique": true,
+      "unplaced": [
+        "C-1-04"
+      ],
+      "cameras": [
+        "C-1-01",
+        "C-1-02",
+        "CR-1-01",
+        "C-2-01",
+        "C-2-02",
+        "C-1-03",
+        "C-1-04"
+      ]
+    },
+    "afterUndo": {
+      "kind": "plot.plt",
+      "sheets": 3,
+      "deviceCount": 8,
+      "names": [
+        "C-1-01|placed|A1",
+        "C-1-02|placed|A1",
+        "D-1-01|placed|A1",
+        "CR-1-01|placed|A1",
+        "C-2-01|placed|A2",
+        "C-2-02|placed|A2",
+        "C-1-03|placed|A3",
+        "C-1-04|unplaced|"
+      ],
+      "unique": true,
+      "unplaced": [
+        "C-1-04"
+      ],
+      "cameras": [
+        "C-1-01",
+        "C-1-02",
+        "CR-1-01",
+        "C-2-01",
+        "C-2-02",
+        "C-1-03",
+        "C-1-04"
+      ]
+    },
+    "afterRedo": {
+      "kind": "plot.plt",
+      "sheets": 3,
+      "deviceCount": 8,
+      "names": [
+        "C-1-01|placed|A1",
+        "C-1-02|placed|A1",
+        "D-1-01|placed|A1",
+        "CR-1-01|placed|A1",
+        "C-2-01|placed|A2",
+        "C-2-02|placed|A2",
+        "C-1-03|placed|A3",
+        "C-1-04|unplaced|"
+      ],
+      "unique": true,
+      "unplaced": [
+        "C-1-04"
+      ],
+      "cameras": [
+        "C-1-01",
+        "C-1-02",
+        "CR-1-01",
+        "C-2-01",
+        "C-2-02",
+        "C-1-03",
+        "C-1-04"
+      ]
+    },
+    "afterDupSheet": {
+      "kind": "plot.plt",
+      "sheets": 3,
+      "deviceCount": 8,
+      "names": [
+        "C-1-01|placed|A1",
+        "C-1-02|placed|A1",
+        "D-1-01|placed|A1",
+        "CR-1-01|placed|A1",
+        "C-2-01|placed|A2",
+        "C-2-02|placed|A2",
+        "C-1-03|placed|A3",
+        "C-1-04|unplaced|"
+      ],
+      "unique": true,
+      "unplaced": [
+        "C-1-04"
+      ],
+      "cameras": [
+        "C-1-01",
+        "C-1-02",
+        "CR-1-01",
+        "C-2-01",
+        "C-2-02",
+        "C-1-03",
+        "C-1-04"
+      ]
+    },
+    "afterRename": {
+      "kind": "plot.plt",
+      "sheets": 3,
+      "deviceCount": 8,
+      "names": [
+        "C-1-01|placed|A1",
+        "C-1-02|placed|A1",
+        "D-1-01|placed|A1",
+        "CR-1-01|placed|A1",
+        "C-2-01|placed|A2",
+        "C-2-02|placed|A2",
+        "C-1-03|placed|A3",
+        "C-1-04|unplaced|"
+      ],
+      "unique": true,
+      "unplaced": [
+        "C-1-04"
+      ],
+      "cameras": [
+        "C-1-01",
+        "C-1-02",
+        "CR-1-01",
+        "C-2-01",
+        "C-2-02",
+        "C-1-03",
+        "C-1-04"
+      ]
+    },
+    "final": {
+      "kind": "plot.plt",
+      "sheets": 3,
+      "deviceCount": 8,
+      "names": [
+        "C-1-01|placed|A1",
+        "C-1-02|placed|A1",
+        "D-1-01|placed|A1",
+        "CR-1-01|placed|A1",
+        "C-2-01|placed|A2",
+        "C-2-02|placed|A2",
+        "C-1-03|placed|A3",
+        "C-1-04|unplaced|"
+      ],
+      "unique": true,
+      "unplaced": [
+        "C-1-04"
+      ],
+      "cameras": [
+        "C-1-01",
+        "C-1-02",
+        "CR-1-01",
+        "C-2-01",
+        "C-2-02",
+        "C-1-03",
+        "C-1-04"
+      ]
+    }
+  },
+  "pageErrors": []
+}
