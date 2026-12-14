@@ -1,0 +1,317 @@
+{
+  "jwt": {
+    "before": "3600",
+    "after": "3600",
+    "final": "3600"
+  },
+  "attest": {
+    "eddie": "editor",
+    "sample": "E2E Sample Project",
+    "p19": "1",
+    "p19title": "P19 Camera pin",
+    "leftover": "0",
+    "leftoverJobs": "0",
+    "leftoverDocs": "0",
+    "plotJobs": [
+      "P12Pass12Job"
+    ],
+    "jwt": "3600"
+  },
+  "table": [
+    {
+      "app": "Plot",
+      "surface": "Home",
+      "expected": "P12 listed not opened",
+      "seen": {
+        "plotHome": "Plot Shop drawings for a job. One .plt in the job folder. New Project Open… RECENT P12Pass12Job · P12Pass12Plot.plt P146Multi · P146-MULTI-SHEET.plt"
+      }
+    },
+    {
+      "app": "Survey",
+      "surface": "Open 22-page v2",
+      "expected": "Viewer, 22 pages, REV-B",
+      "seen": {
+        "pg0": {
+          "current": "1",
+          "total": "22"
+        },
+        "openCopy": "Home P146-SET.pdf PO PO Survey Documents All files 2 Shared by me 0 Shared with me 0 Labels No labels yet Projects Templates Library Archive PO P146 Owner Synced · Pro Documents 2 files Ctrl K Export list New / Import Needs review In progre…",
+        "hasRevB": false,
+        "has22": true
+      }
+    },
+    {
+      "app": "Survey",
+      "surface": "Next page",
+      "expected": "Current page advances",
+      "seen": {
+        "pg0": {
+          "current": "1",
+          "total": "22"
+        },
+        "pgNext": {
+          "current": "2",
+          "total": "22"
+        }
+      }
+    },
+    {
+      "app": "Survey",
+      "surface": "Previous page",
+      "expected": "Back toward first page",
+      "seen": {
+        "pgNext": {
+          "current": "2",
+          "total": "22"
+        },
+        "pgPrev": {
+          "current": "1",
+          "total": "22"
+        }
+      }
+    },
+    {
+      "app": "Survey",
+      "surface": "Jump to page 22",
+      "expected": "Last page, numeric jumper",
+      "seen": {
+        "pgJump": {
+          "current": "22",
+          "total": "22"
+        },
+        "jumpCopy": "Home P146-SET.pdf PO PO Survey Documents All files 2 Shared by me 0 Shared with me 0 Labels No labels yet Projects Templates Library Archive PO P146 Owner Synced · Pro Documents 2 files Ctrl K Export …",
+        "lastText": false
+      }
+    },
+    {
+      "app": "Survey",
+      "surface": "Page label vs number",
+      "expected": "Jumper is numeric; PDF labels i then A-101",
+      "seen": {
+        "pgLabel": {
+          "current": "22",
+          "total": "22"
+        }
+      }
+    },
+    {
+      "app": "Survey",
+      "surface": "Keyboard PageDown",
+      "expected": "Page advances or stays with a reason",
+      "seen": {
+        "pgKey": {
+          "current": "2",
+          "total": "22"
+        }
+      }
+    },
+    {
+      "app": "Survey",
+      "surface": "Pages thumbnails",
+      "expected": "Strip of page thumbs, lazy load",
+      "seen": {
+        "thumbCount": 44,
+        "pagesCopy": "Home P146-SET.pdf PO Pages 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 PO Survey Documents All files 2 Shared by me 0 Shared with me 0 Labels No labels yet Projects Templates Library Archive PO P146 Owner Sy…",
+        "hasA101": false,
+        "hasPage1": false
+      }
+    },
+    {
+      "app": "Survey",
+      "surface": "Thumbnail lazy load",
+      "expected": "Later thumbs appear after scroll",
+      "seen": {
+        "thumbCount": 44,
+        "thumbAfter": 44
+      }
+    },
+    {
+      "app": "Survey",
+      "surface": "Markup page stickiness",
+      "expected": "Page 1 cloud stays on 1, not 22",
+      "seen": {
+        "p22copy": "Home P146-SET.pdf PO Pages 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 PO 2.5 pt 100% Cloud Bump Survey Documents All files 2 Shared by me 0 Shared…"
+      }
+    },
+    {
+      "app": "Survey",
+      "surface": "Zoom across pages",
+      "expected": "Record whether zoom is global or per-page",
+      "seen": {
+        "zoomP1": "",
+        "zoomP11": ""
+      }
+    },
+    {
+      "app": "Survey",
+      "surface": "Search across pages",
+      "expected": "Hits on pages 1, 11, 22",
+      "seen": {
+        "searchCopy": "Home P146-SET.pdf PO Search text 3 matches Page 1 1 REV-B PAGE 1 size 612x792 rot 0 P146FIND-FRONT NEW IN REV-B Page 11 1 REV-B PAGE 11 size 792x1224 rot 0 P146FIND-MID NEW IN REV-B Page 22 1 REV-B PAGE 22 size 612x792 rot 0 P146FIND-LAST NEW IN REV-B PO 2.5 pt 100% Cloud Bump Su…",
+        "front": true,
+        "mid": true,
+        "last": true
+      }
+    },
+    {
+      "app": "Survey",
+      "surface": "Versions list",
+      "expected": "v2 current, v1 listed",
+      "seen": {
+        "vTxt": "",
+        "verCopy": "Home P146-SET.pdf PO Search text 3 matches Page 1 1 REV-B PAGE 1 size 612x792 rot 0 P146FIND-FRONT NEW IN REV-B Page 11 1 REV-B PAGE 11 size 792x1224 rot 0 P146FIND-MID NEW IN REV-B Page 22 1 REV-B PAGE 22 size 612x792 r…"
+      }
+    },
+    {
+      "app": "Survey",
+      "surface": "Version overlay page 1",
+      "expected": "Compare v1 with v2 overlay",
+      "seen": {
+        "cmpText": "Home P146-SET.pdf PO Search text 3 matches Page 1 1 REV-B PAGE 1 size 612x792 rot 0 P146FIND-FRONT NEW IN REV-B Page 11 1 REV-B PAGE 11 size 792x1224 rot 0 P146FIND-MID NEW IN REV-B Page 22 1 REV-B PAGE 22 size 612x792 rot 0 P146FIND-LAST N…",
+        "cmpPage": null
+      }
+    },
+    {
+      "app": "Survey",
+      "surface": "Version overlay later page",
+      "expected": "Compare can change page on mixed sizes",
+      "seen": {
+        "cmpPage11": null
+      }
+    },
+    {
+      "app": "Walkthu",
+      "surface": "Multi-floor nav",
+      "expected": "Switch L1/L2/Roof; note overlay compare if any",
+      "seen": {
+        "walkCopy": "Home P146-MULTI-FLOOR P Up to date P146-MULTI-FLOOR Start 4 100%",
+        "walkRoof": "Home P146-MULTI-FLOOR P Up to date P146-MULTI-FLOOR Start 4 100%",
+        "hasOverlay": false
+      }
+    },
+    {
+      "app": "Plot",
+      "surface": "Multi-sheet + overlay",
+      "expected": "Sheet tabs work; overlay compare absent unless found",
+      "seen": {
+        "desk": "Plot File P146-MULTI-SHEET A A1 A2 A3 Saved Issue Floor plan 25% STENCIL Search Blocks CAMERAS IP C C DOORS CR CR · Doors D D · Doors DC DC · Doors MOTIONS MD MD BUTTONS PB PB ACP IP ACP ACP INTERCOMS IP IC IC SWITCHES IP Switch SW WAPS IP …",
+        "desk2": "Plot File P146-MULTI-SHEET A A1 A2 A3 Saved Issue Floor plan 25% STENCIL Search Blocks CAMERAS IP C C DOORS CR CR · Doors D D · Doors DC DC · Doors MOTIONS MD M…",
+        "hasOverlay": false,
+        "openedP12": false
+      }
+    },
+    {
+      "app": "Survey",
+      "surface": "Hub after supersede",
+      "expected": "One current file",
+      "seen": {
+        "hubText": "Home Survey Documents Projects Templates Library Archive PO P146 Owner Synced · Free Documents 0 files Loading documents…",
+        "files2": false,
+        "files1": false
+      }
+    },
+    {
+      "app": "Survey",
+      "surface": "Versions dialog",
+      "expected": "v2 current and v1",
+      "seen": {
+        "vTxt": "v2",
+        "list": "Versions Each new version brings the marks across. Older versions stay here to open or compare. v2 P146-SET.pdf Current · Open now · Dec 14, 2026 · 22 pages v1 P146-SET.pdf Dec 14, 2026 · 22 pages Compare Open Close"
+      }
+    },
+    {
+      "app": "Survey",
+      "surface": "Version overlay page 1",
+      "expected": "Compare v1 with v2",
+      "seen": {
+        "cmpText": "Compare v1 with v2 Only in v2Only in v1In both. Arrow keys move the chosen layer (Shift: 10 pt). v2 Underneath v1 X pt Y pt Scale % Turn ° Reset Page 1 of 22 71%",
+        "cmpPage": "1"
+      }
+    },
+    {
+      "app": "Survey",
+      "surface": "Version overlay later page",
+      "expected": "Can page through mixed sizes",
+      "seen": {
+        "cmpPage11": "11",
+        "cmpLater": "Compare v1 with v2 Only in v2Only in v1In both. Arrow keys move the chosen layer (Shift: 10 pt). v2 Underneath v1 X pt Y pt Scale % Turn ° Reset Page 11 of 22 46%"
+      }
+    },
+    {
+      "app": "Walkthu",
+      "surface": "Pages/floors rail",
+      "expected": "Floor list; no overlay unless present",
+      "seen": {
+        "walkPages": "Home P146-MULTI-FLOOR P Up to date P146-MULTI-FLOOR Start 4 100%",
+        "hasL1": false,
+        "hasOverlay": false
+      }
+    },
+    {
+      "app": "Plot",
+      "surface": "Sheet tab A2",
+      "expected": "A2 active; no overlay control",
+      "seen": {
+        "desk": "Plot File P146-MULTI-SHEET A A1 A2 A3 Saved Issue Floor plan 25% STENCIL Search Blocks CAMERAS IP C C DOORS CR CR · Doors D D · Doors DC DC · Doors MOTIONS MD MD BUTTONS PB PB ACP IP ACP ACP INTERCOMS IP IC IC SWITCHES I…",
+        "hasOverlay": false
+      }
+    }
+  ],
+  "notes": [
+    "[2026-12-14T07:09:50.640Z] DO\n    status    | users | floors \n--------------+-------+--------\n p146-seed-ok |     1 |      3\n(1 row)",
+    "[2026-12-14T07:09:50.959Z] supersede {\"code\":\"42501\",\"details\":null,\"hint\":null,\"message\":\"Not signed in\"}",
+    "[2026-12-14T07:09:51.021Z] docs [{\"id\" : \"a46f1111-0101-4000-8000-000000000101\", \"pages\" : 22, \"superseded\" : false}, {\"id\" : \"a46f1111-0102-4000-8000-000000000102\", \"pages\" : 22, \"superseded\" : false}]",
+    "[2026-12-14T07:09:51.164Z] plotGen sheets ok PlotDocumentError: Building floor must be a whole number of 1 or more status=0",
+    "[2026-12-14T07:09:52.813Z] ROW Plot Home {\"plotHome\":\"Plot Shop drawings for a job. One .plt in the job folder. New Project Open… RECENT P12Pass12Job · P12Pass12Plot.plt P146Multi · P146-MULTI-SHEET.plt\"}",
+    "[2026-12-14T07:09:56.211Z] sign {\"ok\":true}",
+    "[2026-12-14T07:10:03.291Z] ROW Survey Open 22-page v2 {\"pg0\":{\"current\":\"1\",\"total\":\"22\"},\"openCopy\":\"Home P146-SET.pdf PO PO Survey Documents All files 2 Shared by me 0 Shared with me 0 Labels No labels yet Projects Templates Library Archive PO P146 Owner Synced · Pro Documents 2 files Ctrl K Export list New / Import Needs review In progre…\",\"hasRevB\":false,\"has22\":true}",
+    "[2026-12-14T07:10:05.092Z] ROW Survey Next page {\"pg0\":{\"current\":\"1\",\"total\":\"22\"},\"pgNext\":{\"current\":\"2\",\"total\":\"22\"}}",
+    "[2026-12-14T07:10:07.216Z] ROW Survey Previous page {\"pgNext\":{\"current\":\"2\",\"total\":\"22\"},\"pgPrev\":{\"current\":\"1\",\"total\":\"22\"}}",
+    "[2026-12-14T07:10:09.331Z] ROW Survey Jump to page 22 {\"pgJump\":{\"current\":\"22\",\"total\":\"22\"},\"jumpCopy\":\"Home P146-SET.pdf PO PO Survey Documents All files 2 Shared by me 0 Shared with me 0 Labels No labels yet Projects Templates Library Archive PO P146 Owner Synced · Pro Documents 2 files Ctrl K Export …\",\"lastText\":false}",
+    "[2026-12-14T07:10:11.095Z] ROW Survey Page label vs number {\"pgLabel\":{\"current\":\"22\",\"total\":\"22\"}}",
+    "[2026-12-14T07:10:13.708Z] ROW Survey Keyboard PageDown {\"pgKey\":{\"current\":\"2\",\"total\":\"22\"}}",
+    "[2026-12-14T07:10:16.462Z] ROW Survey Pages thumbnails {\"thumbCount\":44,\"pagesCopy\":\"Home P146-SET.pdf PO Pages 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 PO Survey Documents All files 2 Shared by me 0 Shared with me 0 Labels No labels yet Projects Templates Library Archive PO P146 Owner Sy…\",\"hasA101\":false,\"hasPage1\":false}",
+    "[2026-12-14T07:10:18.319Z] ROW Survey Thumbnail lazy load {\"thumbCount\":44,\"thumbAfter\":44}",
+    "[2026-12-14T07:10:28.171Z] ROW Survey Markup page stickiness {\"p22copy\":\"Home P146-SET.pdf PO Pages 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 PO 2.5 pt 100% Cloud Bump Survey Documents All files 2 Shared by me 0 Shared…\"}",
+    "[2026-12-14T07:11:13.978Z] ROW Survey Zoom across pages {\"zoomP1\":\"\",\"zoomP11\":\"\"}",
+    "[2026-12-14T07:11:17.473Z] ROW Survey Search across pages {\"searchCopy\":\"Home P146-SET.pdf PO Search text 3 matches Page 1 1 REV-B PAGE 1 size 612x792 rot 0 P146FIND-FRONT NEW IN REV-B Page 11 1 REV-B PAGE 11 size 792x1224 rot 0 P146FIND-MID NEW IN REV-B Page 22 1 REV-B PAGE 22 size 612x792 rot 0 P146FIND-LAST NEW IN REV-B PO 2.5 pt 100% Cloud Bump Su…\",\"front\":true,\"mid\":true,\"last\":true}",
+    "[2026-12-14T07:11:38.974Z] ROW Survey Versions list {\"vTxt\":\"\",\"verCopy\":\"Home P146-SET.pdf PO Search text 3 matches Page 1 1 REV-B PAGE 1 size 612x792 rot 0 P146FIND-FRONT NEW IN REV-B Page 11 1 REV-B PAGE 11 size 792x1224 rot 0 P146FIND-MID NEW IN REV-B Page 22 1 REV-B PAGE 22 size 612x792 r…\"}",
+    "[2026-12-14T07:12:22.208Z] ROW Survey Version overlay page 1 {\"cmpText\":\"Home P146-SET.pdf PO Search text 3 matches Page 1 1 REV-B PAGE 1 size 612x792 rot 0 P146FIND-FRONT NEW IN REV-B Page 11 1 REV-B PAGE 11 size 792x1224 rot 0 P146FIND-MID NEW IN REV-B Page 22 1 REV-B PAGE 22 size 612x792 rot 0 P146FIND-LAST N…\",\"cmpPage\":null}",
+    "[2026-12-14T07:12:51.269Z] ROW Survey Version overlay later page {\"cmpPage11\":null}",
+    "[2026-12-14T07:12:56.024Z] walk {\"ok\":true}",
+    "[2026-12-14T07:12:59.860Z] ROW Walkthu Multi-floor nav {\"walkCopy\":\"Home P146-MULTI-FLOOR P Up to date P146-MULTI-FLOOR Start 4 100%\",\"walkRoof\":\"Home P146-MULTI-FLOOR P Up to date P146-MULTI-FLOOR Start 4 100%\",\"hasOverlay\":false}",
+    "[2026-12-14T07:13:04.679Z] ROW Plot Multi-sheet + overlay {\"desk\":\"Plot File P146-MULTI-SHEET A A1 A2 A3 Saved Issue Floor plan 25% STENCIL Search Blocks CAMERAS IP C C DOORS CR CR · Doors D D · Doors DC DC · Doors MOTIONS MD MD BUTTONS PB PB ACP IP ACP ACP INTERCOMS IP IC IC SWITCHES IP Switch SW WAPS IP …\",\"desk2\":\"Plot File P146-MULTI-SHEET A A1 A2 A3 Saved Issue Floor plan 25% STENCIL Search Blocks CAMERAS IP C C DOORS CR CR · Doo…",
+    "[2026-12-14T07:13:53.972Z] DO\n    status    | users | floors \n--------------+-------+--------\n p146-seed-ok |     1 |      3\n(1 row)",
+    "[2026-12-14T07:13:54.204Z] userSign c46f1111-0001-4000-8000-000000000001",
+    "[2026-12-14T07:13:54.241Z] supersede {\"id\":\"a46f1111-0101-4000-8000-000000000101\",\"user_id\":\"c46f1111-0001-4000-8000-000000000001\",\"project_id\":\"a46f1111-0010-4000-8000-000000000010\",\"template_id\":null,\"name\":\"P146-SET.pdf\",\"description\":null,\"file_path\":\"c46f1111-0001-4000-80",
+    "[2026-12-14T07:13:54.304Z] chain [{\"id\" : \"a46f1111-0102-4000-8000-000000000102\", \"sup\" : null}, {\"id\" : \"a46f1111-0101-4000-8000-000000000101\", \"sup\" : \"a46f1111-0102-4000-8000-000000000102\"}]",
+    "[2026-12-14T07:13:54.462Z] plotGen ok",
+    "[2026-12-14T07:13:57.331Z] ROW Survey Hub after supersede {\"hubText\":\"Home Survey Documents Projects Templates Library Archive PO P146 Owner Synced · Free Documents 0 files Loading documents…\",\"files2\":false,\"files1\":false}",
+    "[2026-12-14T07:14:04.996Z] ROW Survey Versions dialog {\"vTxt\":\"v2\",\"list\":\"Versions Each new version brings the marks across. Older versions stay here to open or compare. v2 P146-SET.pdf Current · Open now · Dec 14, 2026 · 22 pages v1 P146-SET.pdf Dec 14, 2026 · 22 pages Compare Open Close\"}",
+    "[2026-12-14T07:14:08.653Z] ROW Survey Version overlay page 1 {\"cmpText\":\"Compare v1 with v2 Only in v2Only in v1In both. Arrow keys move the chosen layer (Shift: 10 pt). v2 Underneath v1 X pt Y pt Scale % Turn ° Reset Page 1 of 22 71%\",\"cmpPage\":\"1\"}",
+    "[2026-12-14T07:14:13.808Z] ROW Survey Version overlay later page {\"cmpPage11\":\"11\",\"cmpLater\":\"Compare v1 with v2 Only in v2Only in v1In both. Arrow keys move the chosen layer (Shift: 10 pt). v2 Underneath v1 X pt Y pt Scale % Turn ° Reset Page 11 of 22 46%\"}",
+    "[2026-12-14T07:14:19.357Z] ROW Walkthu Pages/floors rail {\"walkPages\":\"Home P146-MULTI-FLOOR P Up to date P146-MULTI-FLOOR Start 4 100%\",\"hasL1\":false,\"hasOverlay\":false}",
+    "[2026-12-14T07:14:23.494Z] ROW Plot Sheet tab A2 {\"desk\":\"Plot File P146-MULTI-SHEET A A1 A2 A3 Saved Issue Floor plan 25% STENCIL Search Blocks CAMERAS IP C C DOORS CR CR · Doors D D · Doors DC DC · Doors MOTIONS MD MD BUTTONS PB PB ACP IP ACP ACP INTERCOMS IP IC IC SWITCHES I…\",\"hasOverlay\":false}"
+  ],
+  "shas": {
+    "survey": "ea0896ff0",
+    "plot": "2671aee1f",
+    "walkthu": "e3d5943d0"
+  },
+  "survey": {},
+  "walk": {},
+  "plot": {},
+  "mailpit": {
+    "before": {
+      "total": 0,
+      "unread": 0,
+      "subjects": ""
+    },
+    "after": {
+      "total": 0,
+      "unread": 0,
+      "subjects": ""
+    }
+  },
+  "http": []
+}
