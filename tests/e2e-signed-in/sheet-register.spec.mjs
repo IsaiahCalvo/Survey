@@ -13,7 +13,8 @@ import { E2E_ACCOUNTS } from './accounts.mjs';
 import { RUN, must } from './accountFixtures.mjs';
 import { adminClient, apiClientFor, expect, test } from './helpers.mjs';
 
-const FLAGS = ['sheet-register', 'document-review'];
+// home-filter-chips: the chip rows are hidden by default (owner 2026-12-12).
+const FLAGS = ['sheet-register', 'document-review', 'home-filter-chips'];
 
 const LAYOUTS = [
   { name: 'desktop', use: { viewport: { width: 1400, height: 900 } }, phone: false, app: false },

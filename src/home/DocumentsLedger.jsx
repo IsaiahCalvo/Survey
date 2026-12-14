@@ -420,6 +420,9 @@ export default function DocumentsLedger({
   const [reviewOn] = useState(() => isFeatureOn('document-review'));
   const documentIds = useMemo(() => documents.map((d) => d.id), [documents]);
   const { reviews, save: saveReview } = useDocumentReviews(reviewOn, documentIds);
+  // The chip rows that set these filters are hidden by default (owner
+  // 2026-12-12); the filters only apply while the chips can be seen.
+  const [filterChipsOn] = useState(() => isFeatureOn('home-filter-chips'));
   const [reviewFilter, setReviewFilter] = useState(EMPTY_REVIEW_FILTER);
   const reviewCounts = useMemo(() => (reviewOn ? reviewStatusCounts(documentIds, reviews) : null), [reviewOn, documentIds, reviews]);
 
@@ -1408,10 +1411,10 @@ export default function DocumentsLedger({
           <div ref={listScrollRef} className="slim-scroll documents-ledger-scroll" style={{ overflow: 'auto', borderRight: previewPaneShown ? '1px solid var(--ink-500)' : 0 }}>
             {deviceNotice}
             <div>
-              {reviewOn && mapped.length > 0 && !viewIsEmpty && (
+              {filterChipsOn && reviewOn && mapped.length > 0 && !viewIsEmpty && (
                 <ReviewChips filter={reviewFilter} onChange={setReviewFilter} counts={reviewCounts} />
               )}
-              {registerOn && mapped.length > 0 && !viewIsEmpty && (
+              {filterChipsOn && registerOn && mapped.length > 0 && !viewIsEmpty && (
                 <RegisterChips filter={registerFilter} onChange={setRegisterFilter} disciplines={disciplineRows} openCounts={{ with: openWithCount }} />
               )}
               {!viewIsEmpty && <div className={gridClass} style={{ ...ledgerHeader, display: 'grid', gridTemplateColumns: grid, position: 'sticky', top: 0, zIndex: 3 }}>
@@ -1815,10 +1818,10 @@ export default function DocumentsLedger({
         </div>
         <div className="documents-mobile-list slim-scroll">
           {deviceNotice}
-          {reviewOn && mapped.length > 0 && (
+          {filterChipsOn && reviewOn && mapped.length > 0 && (
             <ReviewChips filter={reviewFilter} onChange={setReviewFilter} counts={reviewCounts} phone />
           )}
-          {registerOn && mapped.length > 0 && (
+          {filterChipsOn && registerOn && mapped.length > 0 && (
             <RegisterChips filter={registerFilter} onChange={setRegisterFilter} disciplines={disciplineRows} openCounts={{ with: openWithCount }} phone />
           )}
           {docs.length === 0 && sharedViewPending && <ListRowsSkeleton rows={5} bare label="Loading shared files…" />}
