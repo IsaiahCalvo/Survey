@@ -1,0 +1,444 @@
+{
+  "jwt": {
+    "before": "3600",
+    "after": "3600",
+    "final": "3600"
+  },
+  "attest": {
+    "before": {
+      "eddie": "editor",
+      "sample": "E2E Sample Project",
+      "p19": "1",
+      "p19title": "P19 Camera pin",
+      "leftover": "3",
+      "leftoverDocs": "4",
+      "leftoverJobs": "1",
+      "leftoverWalks": "1",
+      "plotJobs": [
+        "P12Pass12Job",
+        "P152ZIG307e"
+      ],
+      "jwt": "3600"
+    },
+    "after": {
+      "eddie": "editor",
+      "sample": "E2E Sample Project",
+      "p19": "1",
+      "p19title": "P19 Camera pin",
+      "leftover": "0",
+      "leftoverDocs": "0",
+      "leftoverJobs": "0",
+      "leftoverWalks": "0",
+      "plotJobs": [
+        "P12Pass12Job"
+      ],
+      "jwt": "3600"
+    },
+    "final": {
+      "eddie": "editor",
+      "leftover": "0",
+      "leftoverDocs": "0",
+      "leftoverJobs": "0",
+      "leftoverWalks": "0",
+      "p19title": "P19 Camera pin",
+      "sample": "E2E Sample Project",
+      "jwt": "3600"
+    }
+  },
+  "table": [
+    {
+      "app": "Plot",
+      "surface": "Home",
+      "expected": "P12 listed, not opened; no Sign in",
+      "seen": {
+        "plotHome": "Plot Shop drawings for a job. One .plt in the job folder. New Project Open… RECENT P12Pass12Job · P12Pass12Plot.plt P152ZIG307e · P152ZIG307e.plt",
+        "openedP12": false
+      }
+    },
+    {
+      "app": "Survey",
+      "surface": "Create / nest folders",
+      "expected": "Projects act as folders; no nested Files folders",
+      "seen": {
+        "newFolderBtns": 0,
+        "nestCopy": false,
+        "copy": "Home Survey Documents Projects Templates Library Archive PO P152 Owner Synced · Pro Projects 2 projects Ctrl K New project P152ZIG307e B P P P 3 P152ZIG307e A P P P 3 New / Import Send to Plot Send to Walkthru Manage team Files Issues Tasks Activity Photos Files 1 Name Last edite…"
+      }
+    },
+    {
+      "app": "Survey",
+      "surface": "Files tab seed",
+      "expected": "3 PDFs plus Walkthu/Plot rows",
+      "seen": {
+        "fileRowCount": 3,
+        "db": "[{\"id\" : \"a52f1111-0104-4000-8000-000000000104\", \"name\" : \"P152 already on B.pdf\", \"project\" : \"a52f1111-0020-4000-8000-000000000020\"}, {\"id\" : \"a52f1111-0102-4000-8000-000000000102\", \"name\" : \"P152 issue sheet.pdf\", \"project\" : \"a52f1111-0010-4000-8000-000000000010\"}, {\"id\" : \"a52f1111-0101-4000-8000-000000000101\", \"name\" : \"P152 marked plan.pdf\", \"project\" : \"a52f1111-0010-4000-8000-000000000010\"}, {\"id\" : \"a52f1111-0103-4000-8000-000000000103\", \"name\" : \"P152 move me.pdf\", \"project\" : \"a52f1111-0010-4000-8000-000000000010\"}]",
+        "hasWalk": true,
+        "hasPlot": true
+      }
+    },
+    {
+      "app": "Survey",
+      "surface": "Sort and view",
+      "expected": "Open all list/grid and a sort control",
+      "seen": {
+        "openAll": 2,
+        "sortMenu": ""
+      }
+    },
+    {
+      "app": "Survey",
+      "surface": "Rename duplicate",
+      "expected": "duplicate name blocked or (copy) suffix",
+      "seen": {
+        "afterDup": "[{\"id\" : \"a52f1111-0104-4000-8000-000000000104\", \"name\" : \"P152 already on B.pdf\", \"project\" : \"a52f1111-0020-4000-8000-000000000020\"}, {\"id\" : \"a52f1111-0102-4000-8000-000000000102\", \"name\" : \"P152 issue sheet.pdf\", \"project\" : \"a52f1111-0010-4000-8000-000000000010\"}, {\"id\" : \"a52f1111-0101-4000-8000-000000000101\", \"name\" : \"P152 issue sheet.pdf\", \"project\" : \"a52f1111-0010-4000-8000-000000000010\"}, {\"id\" : \"a52f1111-0103-4000-8000-000000000103\", \"name\" : \"P152 move me.pdf\", \"project\" : \"a52f1111-0010-4000-8000-000000000010\"}]"
+      }
+    },
+    {
+      "app": "Survey",
+      "surface": "Rename extension",
+      "expected": "display name can change; bytes stay PDF",
+      "seen": {
+        "names": "[{\"id\" : \"a52f1111-0104-4000-8000-000000000104\", \"name\" : \"P152 already on B.pdf\", \"project\" : \"a52f1111-0020-4000-8000-000000000020\"}, {\"id\" : \"a52f1111-0102-4000-8000-000000000102\", \"name\" : \"P152 issue sheet.pdf\", \"project\" : \"a52f1111-0010-4000-8000-000000000010\"}, {\"id\" : \"a52f1111-0101-4000-8000-000000000101\", \"name\" : \"P152 marked plan.docx\", \"project\" : \"a52f1111-0010-4000-8000-000000000010\"}, {\"id\" : \"a52f1111-0103-4000-8000-000000000103\", \"name\" : \"P152 move me.pdf\", \"project\" : \"a52f1111-0010-4000-8000-000000000010\"}]"
+      }
+    },
+    {
+      "app": "Survey",
+      "surface": "Move via menu",
+      "expected": "move me.pdf now on B",
+      "seen": {
+        "afterMove": "[{\"id\" : \"a52f1111-0104-4000-8000-000000000104\", \"name\" : \"P152 already on B.pdf\", \"project\" : \"a52f1111-0020-4000-8000-000000000020\"}, {\"id\" : \"a52f1111-0102-4000-8000-000000000102\", \"name\" : \"P152 issue sheet.pdf\", \"project\" : \"a52f1111-0010-4000-8000-000000000010\"}, {\"id\" : \"a52f1111-0101-4000-8000-000000000101\", \"name\" : \"P152 marked plan.docx\", \"project\" : \"a52f1111-0010-4000-8000-000000000010\"}, {\"id\" : \"a52f1111-0103-4000-8000-000000000103\", \"name\" : \"P152 move me.pdf\", \"project\" : \"a52f1111-0020-4000-8000-000000000020\"}]",
+        "marksStay": "1"
+      }
+    },
+    {
+      "app": "Survey",
+      "surface": "Issue links after move",
+      "expected": "ISS-1 still linked to DOC2",
+      "seen": {
+        "issuesCopy": "Home Survey Documents Projects Templates Library Archive PO P152 Owner Synced · Pro Projects 2 projects Ctrl K New project P152ZIG307e B P P P 3 P152ZIG307e A P P P 3 New / Import Send to Plot Send to Walkthru Manage team Open all Files Issues Tasks Activity Photos New issue Created by me Assigned to me Due soon Overdue Unstarted 0 Started 1 Done 0 Any assignee ID Summary Status Assignee Links Due ISS-2 P152 linked issue Open Unassigned 1 —",
+        "links": "[{\"document_id\": \"a52f1111-0102-4000-8000-000000000102\"}]"
+      }
+    },
+    {
+      "app": "Survey",
+      "surface": "Bulk picker 16 PDFs",
+      "expected": "accept batch or say one at a time",
+      "seen": {
+        "err": "",
+        "bulkPaths": 16
+      }
+    },
+    {
+      "app": "Survey",
+      "surface": "Bulk drop 16 PDFs",
+      "expected": "all 16 added or progress + cancel",
+      "seen": {
+        "beforeDrop": 4,
+        "afterDrop": 4,
+        "added": 0,
+        "uploading": false,
+        "copy": "Home Survey Documents Projects Templates Library Archive PO P152 Owner Synced · Pro Projects 2 projects Ctrl K New project P152ZIG307e B P P P 3 P152ZIG307e A P P P 3 New / Import Send to Plot Send to Walkthru Manage team Open all Files Iss…"
+      }
+    },
+    {
+      "app": "Survey",
+      "surface": "Partial failure mix",
+      "expected": "txt skipped, PDF kept",
+      "seen": {
+        "mixedToast": "Home Survey Documents Projects Templates Library Archive PO P152 Owner Synced · Pro Projects 2 projects Ctrl K New project P152ZIG307e B P P P 3 P152ZIG307e A P P P 3 New / Import Send to Plot Send to Walkthru Manage team Open all Files Issues Tasks Activity Photos Files 2 Name Last edited by Edited P152 marked plan.docx PO P152 Today P152 issue sheet.pdf PO P152 Today From your Kal Voe account Wa…"
+      }
+    },
+    {
+      "app": "Survey",
+      "surface": "Duplicate display names",
+      "expected": "two rows or (copy) suffix",
+      "seen": {
+        "names": "[{\"id\" : \"a52f1111-0104-4000-8000-000000000104\", \"name\" : \"P152 already on B.pdf\", \"project\" : \"a52f1111-0020-4000-8000-000000000020\"}, {\"id\" : \"a52f1111-0102-4000-8000-000000000102\", \"name\" : \"P152 issue sheet.pdf\", \"project\" : \"a52f1111-0010-4000-8000-000000000010\"}, {\"id\" : \"a52f1111-0101-4000-8000-000000000101\", \"name\" : \"P152 marked plan.docx\", \"project\" : \"a52f1111-0010-4000-8000-000000000010\"}, {\"id\" : \"a52f1111-0103-4000-8000-000000000103\", \"name\" : \"P152 move me.pdf\", \"project\" : \"a52f1111-0020-4000-8000-000000000020\"}]"
+      }
+    },
+    {
+      "app": "Survey",
+      "surface": "Reload after rename/move",
+      "expected": "marked plan + walk + plot still listed",
+      "seen": {
+        "afterReloadA": "Home Survey Documents Projects Templates Library Archive PO P152 Owner Synced · Pro Projects 2 projects Ctrl K New project P152ZIG307e B P P P 3 P152ZIG307e A P P P 3 New / Import Send to Plot Send to Walkthru Manage team Open all Files Issues Tasks Activity Photos Files 2 Name Last edited by Edited P152 marked plan.docx PO P152 Today P152 issue sheet.pdf PO P152 Today From your Kal Voe account Walkthru P152ZIG307e walk 152 Seed Street · 1 drawing · 0 nodes · added 1 min ago Open walk Site photo…",
+        "marks": "1",
+        "links": "[{\"document_id\": \"a52f1111-0102-4000-8000-000000000102\"}]"
+      }
+    },
+    {
+      "app": "Survey",
+      "surface": "Editor permissions",
+      "expected": "can add; cannot delete owner files",
+      "seen": {
+        "edOk": {
+          "ok": true
+        },
+        "editorAdd": 1,
+        "editorDelete": "true",
+        "editorDeleteReason": "",
+        "editorCopy": "Home Survey Documents Projects Templates Library Archive PE P152 Eddie Editor Synced · Pro Projects 2 projects Ctrl K New project P152ZIG307e B P P P 3 P152ZIG307e A P P P 3 New / Import Send to Plot Send to Walkthru Manage team Open all Files Issues Tasks Activity Photos Files 2 Name Last edited by Edited P152 marked plan.docx PO P152 Today P152 issue sheet.pdf PO P152 Today From your Kal Voe account Walkthru P152ZIG307e walk 152 Seed Street · 1 drawing · 0 nodes · added 1 min ago Open walk Sit…"
+      }
+    },
+    {
+      "app": "Survey",
+      "surface": "Viewer permissions",
+      "expected": "no Add files / no drop invite",
+      "seen": {
+        "vOk": {
+          "ok": true
+        },
+        "viewerAdd": 0,
+        "viewerDrop": false,
+        "viewerCopy": "Home Survey Documents Projects Templates Library Archive PV P152 Vera Viewer Synced · Pro Projects 2 projects Ctrl K New project P152ZIG307e B P P P 3 P152ZIG307e A P P P 3 Manage team Open all Files Issues Tasks Activity Photos Files 2 Name Last edited by Edited P152 marked plan.docx PO P152 Today P152 issue sheet.pdf PO P152 Today From your Kal Voe account Walkthru P152ZIG307e walk 152 Seed Street · 1 drawing · 0 nodes · added 1 min ago Open walk Site photos 0 Audio 0 Video 0 Notes 0 Next acti…"
+      }
+    },
+    {
+      "app": "Walkthu",
+      "surface": "Walk after Survey rename",
+      "expected": "walk still listed",
+      "seen": {
+        "wtHome": "Walkthru Walk the site with your plans. Every note lands on the right spot. Set up the floor plan on a computer, walk it with your phone, and drop a node on each thing you find. Photos, voice notes and notes stay with it, and it all syncs back. Sign in Create account Just need to mark up a PDF? Try it with no account Sign in to your Kal Voe account with Google, Microsoft or your email. Privacy Pol…"
+      }
+    },
+    {
+      "app": "Plot",
+      "surface": "Home after Survey moves",
+      "expected": "P12 listed not opened",
+      "seen": {
+        "openedP12": false
+      }
+    },
+    {
+      "app": "Survey",
+      "surface": "Project B after move",
+      "expected": "moved file present",
+      "seen": {
+        "filesB": "Home Survey Documents Projects Templates Library Archive PO P152 Owner Synced · Pro Projects 2 projects Ctrl K New project P152ZIG307e B P P P 3 P152ZIG307e A P P P 3 New / Import Send to Plot Send to Walkthru Manage team Open all Files Issues Tasks Activity Photos Files 2 Name Last edited by Edited P152 move me.pdf PO P152 Today P152 already on B.pdf PO P152 Today Team PO P152 Owner Owner PE P152…",
+        "db": "[{\"id\" : \"a52f1111-0104-4000-8000-000000000104\", \"name\" : \"P152 already on B.pdf\", \"project\" : \"a52f1111-0020-4000-8000-000000000020\"}, {\"id\" : \"a52f1111-0102-4000-8000-000000000102\", \"name\" : \"P152 issue sheet.pdf\", \"project\" : \"a52f1111-0010-4000-8000-000000000010\"}, {\"id\" : \"a52f1111-0101-4000-8000-000000000101\", \"name\" : \"P152 marked plan.docx\", \"project\" : \"a52f1111-0010-4000-8000-000000000010\"}, {\"id\" : \"a52f1111-0103-4000-8000-000000000103\", \"name\" : \"P152 move me.pdf\", \"project\" : \"a52f1111-0020-4000-8000-000000000020\"}]"
+      }
+    },
+    {
+      "app": "Survey",
+      "surface": "Delete folder/project",
+      "expected": "files follow project delete or are reassigned with a prompt",
+      "seen": {
+        "afterDelB": "[{\"id\" : \"a52f1111-0104-4000-8000-000000000104\", \"name\" : \"P152 already on B.pdf\", \"project\" : \"a52f1111-0020-4000-8000-000000000020\"}, {\"id\" : \"a52f1111-0102-4000-8000-000000000102\", \"name\" : \"P152 issue sheet.pdf\", \"project\" : \"a52f1111-0010-4000-8000-000000000010\"}, {\"id\" : \"a52f1111-0101-4000-8000-000000000101\", \"name\" : \"P152 marked plan.docx\", \"project\" : \"a52f1111-0010-4000-8000-000000000010\"}, {\"id\" : \"a52f1111-0103-4000-8000-000000000103\", \"name\" : \"P152 move me.pdf\", \"project\" : \"a52f1111-0020-4000-8000-000000000020\"}]",
+        "projects": "P152ZIG307e A\nP152ZIG307e B"
+      }
+    },
+    {
+      "app": "Survey",
+      "surface": "Documents sort",
+      "expected": "sort menu",
+      "seen": {
+        "missing": true
+      }
+    },
+    {
+      "app": "Survey",
+      "surface": "Drop 16 on New/Import",
+      "expected": "one-at-a-time error or batch",
+      "seen": {
+        "err": "Choose one file at a time.",
+        "after": "4"
+      }
+    },
+    {
+      "app": "Survey",
+      "surface": "Mixed drop on chooser",
+      "expected": "skip txt",
+      "seen": {
+        "err2": "Choose one file at a time."
+      }
+    },
+    {
+      "app": "Survey",
+      "surface": "Single upload progress",
+      "expected": "progress + cancel",
+      "seen": {
+        "sawReview": true,
+        "progress": true,
+        "cancel": true,
+        "ms": 2905
+      }
+    },
+    {
+      "app": "Survey",
+      "surface": "Docs after one upload",
+      "expected": "count +1",
+      "seen": {
+        "before": 4,
+        "afterOne": 4
+      }
+    },
+    {
+      "app": "Walkthu",
+      "surface": "Walk listed after Survey file ops",
+      "expected": "P152 walk still there",
+      "seen": {
+        "wt": "Home Walkthru Documents 1 Projects Templates 0 Archive PO P152 Owner Synced · Pro Documents 1 document Search documents Select New / Import File Project Last edited ↓ Size P152ZIG307e walk P152ZIG307e A 3:15 AM Dec 14, 2026 Preview P152ZIG307e walk P152ZIG307e A Last edited Dec 14, 2026 Created Dec 14, 2026 Open Double-click a row to open it"
+      }
+    },
+    {
+      "app": "Survey",
+      "surface": "Marks and issue links persist",
+      "expected": "1 mark, issue still linked",
+      "seen": {
+        "marks": "1",
+        "links": "[{\"document_id\": \"a52f1111-0102-4000-8000-000000000102\"}]"
+      }
+    }
+  ],
+  "notes": [
+    "[2026-12-14T08:11:46.039Z] seed start",
+    "[2026-12-14T08:11:56.286Z] seed exit 0 SET DELETE 0 DELETE 0 DELETE 0 DELETE 0 DELETE 0 DELETE 0 DELETE 0 DELETE 0 DELETE 0 DELETE 0 DELETE 0 DELETE 0 DELETE 0 DELETE 0 DELETE 0 DELETE 0 DELETE 0 DELETE 0 DELETE 0 DELETE 0 DELETE 0 DELETE 0 DELETE 0 DELETE 0 DELETE 0 DELETE 0 DELETE 0 DELETE 0 DELETE 0 DELETE 0 UPDATE 0 DELETE 0 DELETE 0 DELETE 0 DELETE 0 DELETE 0 DELETE 0 UPDATE 0 DELETE 0 DELETE 0 DELETE 0 DELETE 0 DELETE 0 DELETE 0 DELETE 0 DELETE 0 DELETE 0 DELETE 0 DELETE 0 DELETE 0 DELETE 0 DELETE 0 DELETE 0 DELETE 0 DELETE 0 DELETE 0 DELETE 0 DELETE 0 DELETE 0 SET status | protected_left | eddie_role | p19_rows | sample_name | leftover | leftover_lib --------------+----------------+------------+----------+--------------------+----------+-------------- p152-wipe-ok | 2 | editor | 0 | E2E Sample Project | 0 | 0 (1 row) { \"…",
+    "[2026-12-14T08:11:59.059Z] ROW Plot Home {\"plotHome\":\"Plot Shop drawings for a job. One .plt in the job folder. New Project Open… RECENT P12Pass12Job · P12Pass12Plot.plt P152ZIG307e · P152ZIG307e.plt\",\"openedP12\":false}",
+    "[2026-12-14T08:12:03.325Z] sign owner {\"ok\":true}",
+    "[2026-12-14T08:12:05.241Z] ROW Survey Create / nest folders {\"newFolderBtns\":0,\"nestCopy\":false,\"copy\":\"Home Survey Documents Projects Templates Library Archive PO P152 Owner Synced · Pro Projects 2 projects Ctrl K New project P152ZIG307e B P P P 3 P152ZIG307e A P P P 3 New / Import Send to Plot Send to Walkthru Manage team Files Issues Tasks Activity Photos Files 1 Name Last edite…\"}",
+    "[2026-12-14T08:12:09.963Z] ROW Survey Files tab seed {\"fileRowCount\":3,\"db\":\"[{\\\"id\\\" : \\\"a52f1111-0104-4000-8000-000000000104\\\", \\\"name\\\" : \\\"P152 already on B.pdf\\\", \\\"project\\\" : \\\"a52f1111-0020-4000-8000-000000000020\\\"}, {\\\"id\\\" : \\\"a52f1111-0102-4000-8000-000000000102\\\", \\\"name\\\" : \\\"P152 issue sheet.pdf\\\", \\\"project\\\" : \\\"a52f1111-0010-4000-8000-000000000010\\\"}, {\\\"id\\\" : \\\"a52f1111-0101-4000-8000-000000000101\\\", \\\"name\\\" :…",
+    "[2026-12-14T08:12:11.078Z] ROW Survey Sort and view {\"openAll\":2,\"sortMenu\":\"\"}",
+    "[2026-12-14T08:12:13.737Z] ROW Survey Rename duplicate {\"afterDup\":\"[{\\\"id\\\" : \\\"a52f1111-0104-4000-8000-000000000104\\\", \\\"name\\\" : \\\"P152 already on B.pdf\\\", \\\"project\\\" : \\\"a52f1111-0020-4000-8000-000000000020\\\"}, {\\\"id\\\" : \\\"a52f1111-0102-4000-8000-000000000102\\\", \\\"name\\\" : \\\"P152 issue sheet.pdf\\\", \\\"project\\\" : \\\"a52f1111-0010-4000-8000-000000000010\\\"}, {\\\"id\\\" : \\\"a52f1111-0101-4000-8000-000000000101\\\", \\\"name\\\" : \\\"P152 iss…",
+    "[2026-12-14T08:12:16.144Z] ROW Survey Rename extension {\"names\":\"[{\\\"id\\\" : \\\"a52f1111-0104-4000-8000-000000000104\\\", \\\"name\\\" : \\\"P152 already on B.pdf\\\", \\\"project\\\" : \\\"a52f1111-0020-4000-8000-000000000020\\\"}, {\\\"id\\\" : \\\"a52f1111-0102-4000-8000-000000000102\\\", \\\"name\\\" : \\\"P152 issue sheet.pdf\\\", \\\"project\\\" : \\\"a52f1111-0010-4000-8000-000000000010\\\"}, {\\\"id\\\" : \\\"a52f1111-0101-4000-8000-000000000101\\\", \\\"name\\\" : \\\"P152 marked…",
+    "[2026-12-14T08:12:19.593Z] ROW Survey Move via menu {\"afterMove\":\"[{\\\"id\\\" : \\\"a52f1111-0104-4000-8000-000000000104\\\", \\\"name\\\" : \\\"P152 already on B.pdf\\\", \\\"project\\\" : \\\"a52f1111-0020-4000-8000-000000000020\\\"}, {\\\"id\\\" : \\\"a52f1111-0102-4000-8000-000000000102\\\", \\\"name\\\" : \\\"P152 issue sheet.pdf\\\", \\\"project\\\" : \\\"a52f1111-0010-4000-8000-000000000010\\\"}, {\\\"id\\\" : \\\"a52f1111-0101-4000-8000-000000000101\\\", \\\"name\\\" : \\\"P152 ma…",
+    "[2026-12-14T08:12:21.674Z] ROW Survey Issue links after move {\"issuesCopy\":\"Home Survey Documents Projects Templates Library Archive PO P152 Owner Synced · Pro Projects 2 projects Ctrl K New project P152ZIG307e B P P P 3 P152ZIG307e A P P P 3 New / Import Send to Plot Send to Walkthru Manage team Open all Files Issues Tasks Activity Photos New issue Created by me Assigned to me Due soon Overdue Unstarted 0 Started 1 Done 0 Any assignee I…",
+    "[2026-12-14T08:12:24.204Z] setInputFiles 16 locator.setInputFiles: Error: Non-multiple file input can only accept single file\nCall log:\n  - waiting for getByRole('dialog', { name: /New \\/ Import/i }).first().locator('input[type=file]').first()\n    - locator resolved to <input hidden=\"\" type=\"file\" accept=\"application/pdf,.pdf,.xlsx,.xlsm,.vsdx,.kvjob,application/pdf,image/*\"/>\n",
+    "[2026-12-14T08:12:45.225Z] ROW Survey Bulk picker 16 PDFs {\"err\":\"\",\"bulkPaths\":16}",
+    "[2026-12-14T08:12:59.193Z] ROW Survey Bulk drop 16 PDFs {\"beforeDrop\":4,\"afterDrop\":4,\"added\":0,\"uploading\":false,\"copy\":\"Home Survey Documents Projects Templates Library Archive PO P152 Owner Synced · Pro Projects 2 projects Ctrl K New project P152ZIG307e B P P P 3 P152ZIG307e A P P P 3 New / Import Send to Plot Send to Walkthru Manage team Open all Files Iss…\"}",
+    "[2026-12-14T08:13:01.705Z] ROW Survey Partial failure mix {\"mixedToast\":\"Home Survey Documents Projects Templates Library Archive PO P152 Owner Synced · Pro Projects 2 projects Ctrl K New project P152ZIG307e B P P P 3 P152ZIG307e A P P P 3 New / Import Send to Plot Send to Walkthru Manage team Open all Files Issues Tasks Activity Photos Files 2 Name Last edited by Edited P152 marked plan.docx PO P152 Today P152 issue sheet.pdf PO P152…",
+    "[2026-12-14T08:13:08.681Z] ROW Survey Duplicate display names {\"names\":\"[{\\\"id\\\" : \\\"a52f1111-0104-4000-8000-000000000104\\\", \\\"name\\\" : \\\"P152 already on B.pdf\\\", \\\"project\\\" : \\\"a52f1111-0020-4000-8000-000000000020\\\"}, {\\\"id\\\" : \\\"a52f1111-0102-4000-8000-000000000102\\\", \\\"name\\\" : \\\"P152 issue sheet.pdf\\\", \\\"project\\\" : \\\"a52f1111-0010-4000-8000-000000000010\\\"}, {\\\"id\\\" : \\\"a52f1111-0101-4000-8000-000000000101\\\", \\\"name\\\" : \\\"P152 marked…",
+    "[2026-12-14T08:13:15.096Z] ROW Survey Reload after rename/move {\"afterReloadA\":\"Home Survey Documents Projects Templates Library Archive PO P152 Owner Synced · Pro Projects 2 projects Ctrl K New project P152ZIG307e B P P P 3 P152ZIG307e A P P P 3 New / Import Send to Plot Send to Walkthru Manage team Open all Files Issues Tasks Activity Photos Files 2 Name Last edited by Edited P152 marked plan.docx PO P152 Today P152 issue sheet.pdf PO P1…",
+    "[2026-12-14T08:13:23.008Z] ROW Survey Editor permissions {\"edOk\":{\"ok\":true},\"editorAdd\":1,\"editorDelete\":\"true\",\"editorDeleteReason\":\"\",\"editorCopy\":\"Home Survey Documents Projects Templates Library Archive PE P152 Eddie Editor Synced · Pro Projects 2 projects Ctrl K New project P152ZIG307e B P P P 3 P152ZIG307e A P P P 3 New / Import Send to Plot Send to Walkthru Manage team Open all Files Issues Tasks Activity Photos Files 2 Name …",
+    "[2026-12-14T08:13:31.804Z] ROW Survey Viewer permissions {\"vOk\":{\"ok\":true},\"viewerAdd\":0,\"viewerDrop\":false,\"viewerCopy\":\"Home Survey Documents Projects Templates Library Archive PV P152 Vera Viewer Synced · Pro Projects 2 projects Ctrl K New project P152ZIG307e B P P P 3 P152ZIG307e A P P P 3 Manage team Open all Files Issues Tasks Activity Photos Files 2 Name Last edited by Edited P152 marked plan.docx PO P152 Today P152 issue she…",
+    "[2026-12-14T08:13:34.095Z] ROW Walkthu Walk after Survey rename {\"wtHome\":\"Walkthru Walk the site with your plans. Every note lands on the right spot. Set up the floor plan on a computer, walk it with your phone, and drop a node on each thing you find. Photos, voice notes and notes stay with it, and it all syncs back. Sign in Create account Just need to mark up a PDF? Try it with no account Sign in to your Kal Voe account with Google, Micro…",
+    "[2026-12-14T08:13:35.604Z] ROW Plot Home after Survey moves {\"openedP12\":false}",
+    "[2026-12-14T08:13:42.819Z] ROW Survey Project B after move {\"filesB\":\"Home Survey Documents Projects Templates Library Archive PO P152 Owner Synced · Pro Projects 2 projects Ctrl K New project P152ZIG307e B P P P 3 P152ZIG307e A P P P 3 New / Import Send to Plot Send to Walkthru Manage team Open all Files Issues Tasks Activity Photos Files 2 Name Last edited by Edited P152 move me.pdf PO P152 Today P152 already on B.pdf PO P152 Today T…",
+    "[2026-12-14T08:14:06.293Z] ROW Survey Delete folder/project {\"afterDelB\":\"[{\\\"id\\\" : \\\"a52f1111-0104-4000-8000-000000000104\\\", \\\"name\\\" : \\\"P152 already on B.pdf\\\", \\\"project\\\" : \\\"a52f1111-0020-4000-8000-000000000020\\\"}, {\\\"id\\\" : \\\"a52f1111-0102-4000-8000-000000000102\\\", \\\"name\\\" : \\\"P152 issue sheet.pdf\\\", \\\"project\\\" : \\\"a52f1111-0010-4000-8000-000000000010\\\"}, {\\\"id\\\" : \\\"a52f1111-0101-4000-8000-000000000101\\\", \\\"name\\\" : \\\"P152 ma…",
+    "[2026-12-14T08:15:12.963Z] follow seed",
+    "[2026-12-14T08:15:28.232Z] ROW Survey Documents sort {\"missing\":true}",
+    "[2026-12-14T08:15:34.838Z] ROW Survey Drop 16 on New/Import {\"err\":\"Choose one file at a time.\",\"after\":\"4\"}",
+    "[2026-12-14T08:15:37.079Z] ROW Survey Mixed drop on chooser {\"err2\":\"Choose one file at a time.\"}",
+    "[2026-12-14T08:15:40.510Z] ROW Survey Single upload progress {\"sawReview\":true,\"progress\":true,\"cancel\":true,\"ms\":2905}",
+    "[2026-12-14T08:15:41.123Z] ROW Survey Docs after one upload {\"before\":4,\"afterOne\":4}",
+    "[2026-12-14T08:15:44.543Z] ROW Walkthu Walk listed after Survey file ops {\"wt\":\"Home Walkthru Documents 1 Projects Templates 0 Archive PO P152 Owner Synced · Pro Documents 1 document Search documents Select New / Import File Project Last edited ↓ Size P152ZIG307e walk P152ZIG307e A 3:15 AM Dec 14, 2026 Preview P152ZIG307e walk P152ZIG307e A Last edited Dec 14, 2026 Created Dec 14, 2026 Open Double-click a row to open it\"}",
+    "[2026-12-14T08:15:45.635Z] ROW Survey Marks and issue links persist {\"marks\":\"1\",\"links\":\"[{\\\"document_id\\\": \\\"a52f1111-0102-4000-8000-000000000102\\\"}]\"}"
+  ],
+  "shas": {
+    "survey": "ea0896ff0",
+    "plot": "2671aee1f",
+    "walkthu": "e3d5943d0"
+  },
+  "survey": {
+    "projectsHome": "Home Survey Documents Projects Templates Library Archive PO P152 Owner Synced · Pro Projects 2 projects Ctrl K New project P152ZIG307e B P P P 3 P152ZIG307e A P P P 3 New / Import Send to Plot Send to Walkthru Manage team Files Issues Tasks Activity Photos Files 1 Name Last edited by Edited P152 already on B.pdf PO P152 Today Team PO P152 Owner Owner PE P152 Eddie Editor Editor PV P152 Vera Viewer Viewer",
+    "filesA": {
+      "fileRowCount": 3,
+      "copy": "Home Survey Documents Projects Templates Library Archive PO P152 Owner Synced · Pro Projects 2 projects Ctrl K New project P152ZIG307e B P P P 3 P152ZIG307e A P P P 3 New / Import Send to Plot Send to Walkthru Manage team Open all Files Issues Tasks Activity Photos Files 3 Name Last edited by Edited P152 marked plan.pdf PO P152 Today P152 move me.pdf PO P152 Today P152 issue sheet.pdf PO P152 Today From your Kal Voe account Walkthru P152ZIG307e walk 152 Seed Street · 1 drawing · 0 nodes · added Just now Open walk Site photos 0 Audio 0 Video 0 Notes 0 Next actions 0 Plot P152ZIG307e Open in Plot to export Open Plot Team PO P152 Owner Owner PE P152 Eddie Editor Editor PV P152 Vera Viewer Viewer"
+    }
+  },
+  "walk": {},
+  "plot": {
+    "gen": {
+      "name": "P152ZIG307e",
+      "sheets": 1,
+      "devices": 1
+    },
+    "home": "Plot Shop drawings for a job. One .plt in the job folder. New Project Open… RECENT P12Pass12Job · P12Pass12Plot.plt P152ZIG307e · P152ZIG307e.plt"
+  },
+  "mailpit": {
+    "before": {
+      "total": 0,
+      "unread": 0
+    },
+    "after": {
+      "total": 0,
+      "unread": 0
+    }
+  },
+  "http": [
+    {
+      "status": 503,
+      "url": "http://127.0.0.1:54421/functions/v1/sheet-sync"
+    }
+  ],
+  "pageErrors": [],
+  "seedCounts": {
+    "users": "3",
+    "docs": "4",
+    "jobs": "1",
+    "walks": "1",
+    "items": "1"
+  },
+  "vault": {
+    "eddie": "editor",
+    "sample": "E2E Sample Project",
+    "p19": "0",
+    "pin19": "P19 Camera pin",
+    "p12": true
+  },
+  "leftover": "0",
+  "follow": [
+    {
+      "app": "Survey",
+      "surface": "Documents sort",
+      "expected": "sort menu",
+      "seen": {
+        "missing": true
+      }
+    },
+    {
+      "app": "Survey",
+      "surface": "Drop 16 on New/Import",
+      "expected": "one-at-a-time error or batch",
+      "seen": {
+        "err": "Choose one file at a time.",
+        "after": "4"
+      }
+    },
+    {
+      "app": "Survey",
+      "surface": "Mixed drop on chooser",
+      "expected": "skip txt",
+      "seen": {
+        "err2": "Choose one file at a time."
+      }
+    },
+    {
+      "app": "Survey",
+      "surface": "Single upload progress",
+      "expected": "progress + cancel",
+      "seen": {
+        "sawReview": true,
+        "progress": true,
+        "cancel": true,
+        "ms": 2905
+      }
+    },
+    {
+      "app": "Survey",
+      "surface": "Docs after one upload",
+      "expected": "count +1",
+      "seen": {
+        "before": 4,
+        "afterOne": 4
+      }
+    },
+    {
+      "app": "Walkthu",
+      "surface": "Walk listed after Survey file ops",
+      "expected": "P152 walk still there",
+      "seen": {
+        "wt": "Home Walkthru Documents 1 Projects Templates 0 Archive PO P152 Owner Synced · Pro Documents 1 document Search documents Select New / Import File Project Last edited ↓ Size P152ZIG307e walk P152ZIG307e A 3:15 AM Dec 14, 2026 Preview P152ZIG307e walk P152ZIG307e A Last edited Dec 14, 2026 Created Dec 14, 2026 Open Double-click a row to open it"
+      }
+    },
+    {
+      "app": "Survey",
+      "surface": "Marks and issue links persist",
+      "expected": "1 mark, issue still linked",
+      "seen": {
+        "marks": "1",
+        "links": "[{\"document_id\": \"a52f1111-0102-4000-8000-000000000102\"}]"
+      }
+    }
+  ],
+  "followReview": "Review the sheet before upload Check what Survey read from each title block. Pick rows to set the revision or discipline for all of them at once. Pick all All 1 Problems 0 No discipline 0 Name Sheet number Revision Discipline None bulk-01.pdf Reading title blocks… Cancel Upload"
+}

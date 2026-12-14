@@ -1,0 +1,132 @@
+{
+  "token": "P152ZIG307e",
+  "ownerId": "c52f1111-0001-4000-8000-000000000001",
+  "editorId": "c52f1111-0002-4000-8000-000000000002",
+  "viewerId": "c52f1111-0003-4000-8000-000000000003",
+  "hubA": "a52f1111-0010-4000-8000-000000000010",
+  "hubB": "a52f1111-0020-4000-8000-000000000020",
+  "walk": "d52f1111-0001-4000-8000-000000000001",
+  "job": "f52f1111-0001-4000-8000-000000000001",
+  "docs": {
+    "marked": {
+      "id": "a52f1111-0101-4000-8000-000000000101",
+      "name": "P152 marked plan.pdf",
+      "sha": "fcd02e6df6f3a6a68551a7d36d8fdbbdc8422472e31475a90b0624e07c5d3655",
+      "bytes": 1013
+    },
+    "issue": {
+      "id": "a52f1111-0102-4000-8000-000000000102",
+      "name": "P152 issue sheet.pdf",
+      "sha": "6b7b2756b526c72318551002a3c389d6bb2c504e2a8582716cd9f7b6cea9955b",
+      "bytes": 1013
+    },
+    "move": {
+      "id": "a52f1111-0103-4000-8000-000000000103",
+      "name": "P152 move me.pdf",
+      "sha": "8dbc783036daef5a9c00177d82571e6e6590d8929b16197e79894f9291807fd0",
+      "bytes": 1008
+    },
+    "onB": {
+      "id": "a52f1111-0104-4000-8000-000000000104",
+      "name": "P152 already on B.pdf",
+      "sha": "2ae26f5ebaf76fd4261c5a584c02ec6408275b2c2f79c08b9fe24ea88eef9ca6",
+      "bytes": 1014
+    }
+  },
+  "bulk": [
+    {
+      "i": 1,
+      "name": "P152 bulk 01.pdf",
+      "sha": "688938768e6ff29ec3af1a56a9d434a5f5fab4bbfad577cf822fd877437d165e"
+    },
+    {
+      "i": 2,
+      "name": "P152 bulk 02.pdf",
+      "sha": "4b7558937feb4a8b655a22bbf810745966ecf30c646172b819f4924b925db2d0"
+    },
+    {
+      "i": 3,
+      "name": "P152 bulk 03.pdf",
+      "sha": "83721bc43cf86e89d2897b76047b21491655f79701224ea7bba8ed06047da0d5"
+    },
+    {
+      "i": 4,
+      "name": "P152 bulk 04.pdf",
+      "sha": "46bcc387ac2f37b4a65578ed254ecd5148b620b62af78206715c96ef6fd6df9d"
+    },
+    {
+      "i": 5,
+      "name": "P152 bulk 05.pdf",
+      "sha": "6e0b3ef2f48b66a0301034a9eaf59c386b743dae92903df3fbbb41bcb70a2a75"
+    },
+    {
+      "i": 6,
+      "name": "P152 bulk 06.pdf",
+      "sha": "89db58aa2b7afd86529fcbed114ec8cee186af25e06e5e82f627c436eceb7108"
+    },
+    {
+      "i": 7,
+      "name": "P152 bulk 07.pdf",
+      "sha": "a3dccd0de1e80bfc6e47ac316fcce553a0e6440a6f568fae62ae21e2388a29a8"
+    },
+    {
+      "i": 8,
+      "name": "P152 bulk 08.pdf",
+      "sha": "1982057f7f60bb6cb0d1dd349ff970f38bb223d30810ce0b85271b24f0db15b3"
+    },
+    {
+      "i": 9,
+      "name": "P152 bulk 09.pdf",
+      "sha": "7ad90d578cb7e0c4ff79ab57d2d0ef62162d405765dd189157552f73f3100ab4"
+    },
+    {
+      "i": 10,
+      "name": "P152 bulk 10.pdf",
+      "sha": "9c3889a33e620f078067606b872cbbdda673d826250f81e63913bea7d1185c4c"
+    },
+    {
+      "i": 11,
+      "name": "P152 bulk 11.pdf",
+      "sha": "845e75e310d2cd5e2b9a630c868df4f168471fa8a8c1ca4794ae2097baed35c4"
+    },
+    {
+      "i": 12,
+      "name": "P152 bulk 12.pdf",
+      "sha": "0030db899302c35463f8a165e2a9875a0cf923e596ef4b86c282a3d13070f191"
+    },
+    {
+      "i": 13,
+      "name": "P152 bulk 13.pdf",
+      "sha": "0c1755bab5b720b20e4369a33606a56ab0605e3e88bebcfd99ba33836f75d1c4"
+    },
+    {
+      "i": 14,
+      "name": "P152 bulk 14.pdf",
+      "sha": "b4f4a18785c8ee36f60e69392eee2d7cdedcd11d6bedcaed6b046835df1a6f21"
+    },
+    {
+      "i": 15,
+      "name": "P152 bulk 15.pdf",
+      "sha": "df2e8499753f17a0afa10ac7713515b8573081746a02ef3557d6ea75fcc9245e"
+    },
+    {
+      "i": 16,
+      "name": "P152 bulk 16.pdf",
+      "sha": "5bdb77cfc08a2c5d3160a68869ec5216299e11cb5ba5206190c302dae5f38102"
+    }
+  ],
+  "vault": {
+    "eddie": "editor",
+    "sample": "E2E Sample Project",
+    "p19": "0",
+    "pin19": "P19 Camera pin",
+    "p12": true
+  },
+  "counts": {
+    "users": "3",
+    "docs": "4",
+    "jobs": "1",
+    "walks": "1",
+    "items": "1"
+  }
+}
