@@ -1,49 +1,49 @@
 {
-  "utc": "2026-12-13T00:46:09.803Z",
+  "utc": "2026-12-14T00:45:56.174Z",
   "checked": [
     "#2139 first paint: (blank)",
     "continue visible: true",
-    "time guest home: 1860ms",
-    "SLOW guest home: 1860ms > 1s",
+    "time guest home: 1966ms",
+    "SLOW guest home: 1966ms > 1s",
     "after continue: Home Survey Nightly Documents All files 0 Shared by me 0 Shared with me 0 Projects Templates Library Archive Sign in Documents 0 files Ctrl K Export list Upload File Sheet Status Project Last opened Created Last edited ↓ Size No documents y",
-    "time preview-empty: 733ms",
-    "time preview-loading: 730ms",
-    "time preview-error: 729ms",
-    "time upload txt: 5223ms",
-    "SLOW upload txt: 5223ms > 1s",
-    "time upload png: 5217ms",
-    "SLOW upload png: 5217ms > 1s",
+    "time preview-empty: 736ms",
+    "time preview-loading: 728ms",
+    "time preview-error: 740ms",
+    "time upload txt: 5220ms",
+    "SLOW upload txt: 5220ms > 1s",
+    "time upload png: 5213ms",
+    "SLOW upload png: 5213ms > 1s",
     "time upload corrupt: 5217ms",
     "SLOW upload corrupt: 5217ms > 1s",
-    "time upload huge65mb: 5213ms",
-    "SLOW upload huge65mb: 5213ms > 1s",
-    "time editor open: 1955ms",
-    "SLOW editor open: 1955ms > 1s"
+    "time upload huge65mb: 5212ms",
+    "SLOW upload huge65mb: 5212ms > 1s",
+    "time editor open: 1980ms",
+    "SLOW editor open: 1980ms > 1s"
   ],
   "timings": [
     {
       "name": "guest home",
-      "ms": 1860
+      "ms": 1966
     },
     {
       "name": "preview-empty",
-      "ms": 733
+      "ms": 736
     },
     {
       "name": "preview-loading",
-      "ms": 730
+      "ms": 728
     },
     {
       "name": "preview-error",
-      "ms": 729
+      "ms": 740
     },
     {
       "name": "upload txt",
-      "ms": 5223
+      "ms": 5220
     },
     {
       "name": "upload png",
-      "ms": 5217
+      "ms": 5213
     },
     {
       "name": "upload corrupt",
@@ -51,11 +51,11 @@
     },
     {
       "name": "upload huge65mb",
-      "ms": 5213
+      "ms": 5212
     },
     {
       "name": "editor open",
-      "ms": 1955
+      "ms": 1980
     }
   ],
   "rows": [
