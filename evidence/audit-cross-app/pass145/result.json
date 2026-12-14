@@ -1,0 +1,560 @@
+{
+  "jwt": {
+    "before": "3600",
+    "after": "3600",
+    "final": "3600"
+  },
+  "attest": {
+    "eddie": "editor",
+    "sample": "E2E Sample Project",
+    "p19": "1",
+    "p19title": "P19 Camera pin",
+    "leftover": "0",
+    "leftoverJobs": "0",
+    "leftoverItems": "0",
+    "plotJobs": [
+      "P12Pass12Job"
+    ],
+    "jwt": "3600"
+  },
+  "table": [
+    {
+      "app": "Plot",
+      "surface": "Home (machine-scoped)",
+      "expected": "P12 listed not opened; local throwaway jobs may both appear",
+      "seen": {
+        "plotHome": "Plot Shop drawings for a job. One .plt in the job folder. New Project Open… RECENT P12Pass12Job · P12Pass12Plot.plt P145Alpha · P145-ALPHA-PLOT.plt P145Bravo · P145-BRAVO-PLOT.plt",
+        "leaks": {
+          "alphaJob": false,
+          "bravoJob": false,
+          "alphaDoc": true,
+          "bravoDoc": true,
+          "alphaIss": false,
+          "bravoIss": false,
+          "alphaWalk": false,
+          "bravoWalk": false,
+          "alphaPlot": true,
+          "bravoPlot": true,
+          "alphaName": false,
+          "bravoName": false
+        }
+      }
+    },
+    {
+      "app": "Survey",
+      "surface": "Alpha documents list",
+      "expected": "Alpha files only; no Bravo secret PDF",
+      "seen": {
+        "aDocLeaks": {
+          "alphaJob": true,
+          "bravoJob": false,
+          "alphaDoc": true,
+          "bravoDoc": false,
+          "alphaIss": false,
+          "bravoIss": false,
+          "alphaWalk": false,
+          "bravoWalk": false,
+          "alphaPlot": false,
+          "bravoPlot": false,
+          "alphaName": true,
+          "bravoName": false
+        },
+        "aDocs": "Home Survey Documents All files 2 Shared by me 0 Shared with me 0 Labels No labels yet Projects Templates Library Archive PA P145 Alpha Synced · Pro Documents 2 files Ctrl K Export list New / Import Needs review In progress Reviewed Revise …"
+      }
+    },
+    {
+      "app": "Survey",
+      "surface": "Alpha search Bravo secret",
+      "expected": "No BRAVO-SECRET hit",
+      "seen": {
+        "leaks": {
+          "alphaJob": true,
+          "bravoJob": false,
+          "alphaDoc": true,
+          "bravoDoc": false,
+          "alphaIss": false,
+          "bravoIss": false,
+          "alphaWalk": false,
+          "bravoWalk": false,
+          "alphaPlot": false,
+          "bravoPlot": false,
+          "alphaName": true,
+          "bravoName": false
+        },
+        "aSearchBravo": "Home Survey Documents All files 2 Shared by me 0 Shared with me 0 Labels No labels yet Projects Templates Library Archive PA P145 Alpha Synced · Pro Documents 2 files Ctrl K Export list New / Import Needs review In progr…"
+      }
+    },
+    {
+      "app": "Survey",
+      "surface": "Alpha search own",
+      "expected": "ALPHA-SECRET listed",
+      "seen": {
+        "leaks": {
+          "alphaJob": true,
+          "bravoJob": false,
+          "alphaDoc": true,
+          "bravoDoc": false,
+          "alphaIss": false,
+          "bravoIss": false,
+          "alphaWalk": false,
+          "bravoWalk": false,
+          "alphaPlot": false,
+          "bravoPlot": false,
+          "alphaName": true,
+          "bravoName": false
+        }
+      }
+    },
+    {
+      "app": "Survey",
+      "surface": "Alpha projects list",
+      "expected": "Alpha job 1 and 2 only",
+      "seen": {
+        "leaks": {
+          "alphaJob": true,
+          "bravoJob": false,
+          "alphaDoc": true,
+          "bravoDoc": false,
+          "alphaIss": false,
+          "bravoIss": false,
+          "alphaWalk": true,
+          "bravoWalk": false,
+          "alphaPlot": true,
+          "bravoPlot": false,
+          "alphaName": true,
+          "bravoName": false
+        },
+        "aProjects": "Home Survey Documents Projects Templates Library Archive PA P145 Alpha Synced · Pro Projects 2 projects Ctrl K New project P145 Alpha job 1 P 1 P145 Alpha job 2 P 1 New / Import Send to Plot Send to Walkthru Manage team Files Issues Tasks A…"
+      }
+    },
+    {
+      "app": "Survey",
+      "surface": "Alpha job1 issues",
+      "expected": "ALPHA-ISS-SECRET; no Bravo; no job2 issue",
+      "seen": {
+        "leaks": {
+          "alphaJob": true,
+          "bravoJob": false,
+          "alphaDoc": true,
+          "bravoDoc": false,
+          "alphaIss": true,
+          "bravoIss": false,
+          "alphaWalk": false,
+          "bravoWalk": false,
+          "alphaPlot": false,
+          "bravoPlot": false,
+          "alphaName": true,
+          "bravoName": false
+        },
+        "a1iss": "Home Survey Documents Projects Templates Library Archive PA P145 Alpha Synced · Pro Projects 2 projects Ctrl K New project P145 Alpha job 1 P 1 P145 Alpha job 2 P 1 New / Import Send to Plot Send to Walkthru Manage team …"
+      }
+    },
+    {
+      "app": "Survey",
+      "surface": "Alpha job1 activity",
+      "expected": "No Bravo titles",
+      "seen": {
+        "leaks": {
+          "alphaJob": true,
+          "bravoJob": false,
+          "alphaDoc": true,
+          "bravoDoc": false,
+          "alphaIss": true,
+          "bravoIss": false,
+          "alphaWalk": false,
+          "bravoWalk": false,
+          "alphaPlot": false,
+          "bravoPlot": false,
+          "alphaName": true,
+          "bravoName": false
+        }
+      }
+    },
+    {
+      "app": "Survey",
+      "surface": "Alpha job1 files/thumbs",
+      "expected": "Own PDF/walk/plot only",
+      "seen": {
+        "leaks": {
+          "alphaJob": true,
+          "bravoJob": false,
+          "alphaDoc": true,
+          "bravoDoc": false,
+          "alphaIss": false,
+          "bravoIss": false,
+          "alphaWalk": true,
+          "bravoWalk": false,
+          "alphaPlot": true,
+          "bravoPlot": false,
+          "alphaName": true,
+          "bravoName": false
+        },
+        "aFiles": "Home Survey Documents Projects Templates Library Archive PA P145 Alpha Synced · Pro Projects 2 projects Ctrl K New project P145 Alpha job 1 P 1 P145 Alpha job 2 P 1 New / Import Send to Plot Send to Walkthru Manage team …"
+      }
+    },
+    {
+      "app": "Survey",
+      "surface": "Alpha photos",
+      "expected": "No Bravo photos",
+      "seen": {
+        "leaks": {
+          "alphaJob": true,
+          "bravoJob": false,
+          "alphaDoc": false,
+          "bravoDoc": false,
+          "alphaIss": false,
+          "bravoIss": false,
+          "alphaWalk": false,
+          "bravoWalk": false,
+          "alphaPlot": false,
+          "bravoPlot": false,
+          "alphaName": true,
+          "bravoName": false
+        }
+      }
+    },
+    {
+      "app": "Survey",
+      "surface": "Alpha member autocomplete",
+      "expected": "No P145 Bravo in team picker",
+      "seen": {
+        "leaks": {
+          "alphaJob": true,
+          "bravoJob": false,
+          "alphaDoc": false,
+          "bravoDoc": false,
+          "alphaIss": false,
+          "bravoIss": false,
+          "alphaWalk": false,
+          "bravoWalk": false,
+          "alphaPlot": false,
+          "bravoPlot": false,
+          "alphaName": true,
+          "bravoName": false
+        },
+        "teamCopy": "Home Survey Documents Projects Templates Library Archive PA P145 Alpha Synced · Pro Projects 2 projects Ctrl K New project P145 Alpha job 1 P 1 P145 Alpha job 2 P 1 New / Import Send to Plot Send to Walkthru Manage team …"
+      }
+    },
+    {
+      "app": "Survey",
+      "surface": "Switch project cache",
+      "expected": "Job 2 issue only; job 1 secret not cached",
+      "seen": {
+        "leaks": {
+          "alphaJob": true,
+          "bravoJob": false,
+          "alphaDoc": true,
+          "bravoDoc": false,
+          "alphaIss": false,
+          "bravoIss": false,
+          "alphaWalk": false,
+          "bravoWalk": false,
+          "alphaPlot": false,
+          "bravoPlot": false,
+          "alphaName": true,
+          "bravoName": false
+        },
+        "hasJob1": false,
+        "hasJob2": true
+      }
+    },
+    {
+      "app": "Survey",
+      "surface": "Direct URL Bravo doc as Alpha",
+      "expected": "Denied or home, no Bravo PDF content",
+      "seen": {
+        "leaks": {
+          "alphaJob": true,
+          "bravoJob": false,
+          "alphaDoc": true,
+          "bravoDoc": false,
+          "alphaIss": false,
+          "bravoIss": false,
+          "alphaWalk": false,
+          "bravoWalk": false,
+          "alphaPlot": false,
+          "bravoPlot": false,
+          "alphaName": true,
+          "bravoName": false
+        },
+        "crashed": false,
+        "aDirectDoc": "Home Survey Documents Projects Templates Library Archive PA P145 Alpha Synced · Free Projects 2 projects Ctrl K New project P145 Alpha job 1 P 1 P145 Alpha job 2 P 1 New / Import Send to Plot Send to Walkthru Manage team Files Issues Tasks …"
+      }
+    },
+    {
+      "app": "Walkthu",
+      "surface": "Alpha walk list",
+      "expected": "ALPHA-WALK-1/2 only",
+      "seen": {
+        "leaks": {
+          "alphaJob": true,
+          "bravoJob": false,
+          "alphaDoc": true,
+          "bravoDoc": false,
+          "alphaIss": false,
+          "bravoIss": false,
+          "alphaWalk": true,
+          "bravoWalk": false,
+          "alphaPlot": false,
+          "bravoPlot": false,
+          "alphaName": true,
+          "bravoName": false
+        },
+        "walkAHome": "Home Walkthru Documents 2 Projects Templates 0 Archive PA P145 Alpha Synced · Pro Documents 2 documents Search documents Select New / Import File Project Last edited ↓ Size P145-ALPHA-WALK-2 P145 Alpha job 2 2:00 AM Dec …"
+      }
+    },
+    {
+      "app": "Walkthu",
+      "surface": "Direct URL Bravo walk as Alpha",
+      "expected": "Denied or empty; no Bravo walk body",
+      "seen": {
+        "leaks": {
+          "alphaJob": false,
+          "bravoJob": false,
+          "alphaDoc": false,
+          "bravoDoc": false,
+          "alphaIss": false,
+          "bravoIss": false,
+          "alphaWalk": false,
+          "bravoWalk": false,
+          "alphaPlot": false,
+          "bravoPlot": false,
+          "alphaName": false,
+          "bravoName": false
+        },
+        "crashed": false,
+        "aDirectWalk": "Home Walkthrough P Walkthrough not found It may have been deleted, or you may not have access. Go to Home"
+      }
+    },
+    {
+      "app": "Survey",
+      "surface": "Bravo documents after switch",
+      "expected": "Bravo files only; Alpha cache gone",
+      "seen": {
+        "leaks": {
+          "alphaJob": false,
+          "bravoJob": true,
+          "alphaDoc": false,
+          "bravoDoc": true,
+          "alphaIss": false,
+          "bravoIss": false,
+          "alphaWalk": false,
+          "bravoWalk": false,
+          "alphaPlot": false,
+          "bravoPlot": false,
+          "alphaName": false,
+          "bravoName": true
+        },
+        "bDocs": "Home Survey Documents All files 2 Shared by me 0 Shared with me 0 Labels No labels yet Projects Templates Library Archive PB P145 Bravo Synced · Pro Documents 2 files Ctrl K Export list New / Import Needs review In progress Reviewed Revise …"
+      }
+    },
+    {
+      "app": "Survey",
+      "surface": "Bravo search Alpha secret",
+      "expected": "No ALPHA-SECRET hit",
+      "seen": {
+        "leaks": {
+          "alphaJob": false,
+          "bravoJob": true,
+          "alphaDoc": false,
+          "bravoDoc": true,
+          "alphaIss": false,
+          "bravoIss": false,
+          "alphaWalk": false,
+          "bravoWalk": false,
+          "alphaPlot": false,
+          "bravoPlot": false,
+          "alphaName": false,
+          "bravoName": true
+        }
+      }
+    },
+    {
+      "app": "Survey",
+      "surface": "Bravo projects list",
+      "expected": "Bravo job 1 and 2 only",
+      "seen": {
+        "leaks": {
+          "alphaJob": false,
+          "bravoJob": true,
+          "alphaDoc": false,
+          "bravoDoc": true,
+          "alphaIss": false,
+          "bravoIss": false,
+          "alphaWalk": false,
+          "bravoWalk": true,
+          "alphaPlot": false,
+          "bravoPlot": true,
+          "alphaName": false,
+          "bravoName": true
+        }
+      }
+    },
+    {
+      "app": "Survey",
+      "surface": "Bravo job1 issues",
+      "expected": "Bravo secret issue; no Alpha",
+      "seen": {
+        "leaks": {
+          "alphaJob": false,
+          "bravoJob": true,
+          "alphaDoc": false,
+          "bravoDoc": true,
+          "alphaIss": false,
+          "bravoIss": true,
+          "alphaWalk": false,
+          "bravoWalk": false,
+          "alphaPlot": false,
+          "bravoPlot": false,
+          "alphaName": false,
+          "bravoName": true
+        }
+      }
+    },
+    {
+      "app": "Survey",
+      "surface": "Direct URL Alpha doc as Bravo",
+      "expected": "Denied or home, no Alpha PDF",
+      "seen": {
+        "leaks": {
+          "alphaJob": false,
+          "bravoJob": true,
+          "alphaDoc": false,
+          "bravoDoc": true,
+          "alphaIss": false,
+          "bravoIss": false,
+          "alphaWalk": false,
+          "bravoWalk": false,
+          "alphaPlot": false,
+          "bravoPlot": false,
+          "alphaName": false,
+          "bravoName": true
+        },
+        "crashed": false,
+        "bDirectDoc": "Home Survey Documents Projects Templates Library Archive PB P145 Bravo Synced · Free Projects 2 projects Ctrl K New project P145 Bravo job 1 P 1 P145 Bravo job 2 P 1 New / Import Send to Plot Send to Walkthru Manage team Files Issues Tasks …"
+      }
+    },
+    {
+      "app": "Walkthu",
+      "surface": "Bravo walk list",
+      "expected": "BRAVO-WALK only",
+      "seen": {
+        "leaks": {
+          "alphaJob": false,
+          "bravoJob": true,
+          "alphaDoc": false,
+          "bravoDoc": true,
+          "alphaIss": false,
+          "bravoIss": false,
+          "alphaWalk": false,
+          "bravoWalk": true,
+          "alphaPlot": false,
+          "bravoPlot": false,
+          "alphaName": false,
+          "bravoName": true
+        }
+      }
+    },
+    {
+      "app": "Walkthu",
+      "surface": "Direct URL Alpha walk as Bravo",
+      "expected": "Denied; no Alpha walk body",
+      "seen": {
+        "leaks": {
+          "alphaJob": false,
+          "bravoJob": false,
+          "alphaDoc": false,
+          "bravoDoc": false,
+          "alphaIss": false,
+          "bravoIss": false,
+          "alphaWalk": false,
+          "bravoWalk": false,
+          "alphaPlot": false,
+          "bravoPlot": false,
+          "alphaName": false,
+          "bravoName": false
+        },
+        "crashed": false
+      }
+    },
+    {
+      "app": "Plot",
+      "surface": "Local jobs vs accounts",
+      "expected": "Plot on disk is not per-user; do not treat both throwaway jobs as an account leak",
+      "seen": {
+        "plotEnd": "Plot Shop drawings for a job. One .plt in the job folder. New Project Open… RECENT P12Pass12Job · P12Pass12Plot.plt P145Alpha · P145-ALPHA-PLOT.plt P145Bravo · P145-BRAVO-PLOT.plt",
+        "leaks": {
+          "alphaJob": false,
+          "bravoJob": false,
+          "alphaDoc": true,
+          "bravoDoc": true,
+          "alphaIss": false,
+          "bravoIss": false,
+          "alphaWalk": false,
+          "bravoWalk": false,
+          "alphaPlot": true,
+          "bravoPlot": true,
+          "alphaName": false,
+          "bravoName": false
+        }
+      }
+    }
+  ],
+  "notes": [
+    "[2026-12-14T07:03:31.574Z] DO\n    status    | users | projects | walks | items \n--------------+-------+----------+-------+-------\n p145-seed-ok |     2 |        4 |     4 |     4\n(1 row)",
+    "[2026-12-14T07:03:32.110Z] docs 4",
+    "[2026-12-14T07:03:32.263Z] plotGen ok status=0",
+    "[2026-12-14T07:03:34.168Z] ROW Plot Home (machine-scoped) {\"plotHome\":\"Plot Shop drawings for a job. One .plt in the job folder. New Project Open… RECENT P12Pass12Job · P12Pass12Plot.plt P145Alpha · P145-ALPHA-PLOT.plt P145Bravo · P145-BRAVO-PLOT.plt\",\"leaks\":{\"alphaJob\":false,\"bravoJob\":false,\"alphaDoc\":true,\"bravoDoc\":true,\"alphaIss\":false,\"bravoIss\":false,\"alphaWalk\":false,\"bravoWalk\":false,\"alphaPlot\":true,\"bravoPlot\":true,\"alphaN…",
+    "[2026-12-14T07:03:37.766Z] sign alpha {\"ok\":true}",
+    "[2026-12-14T07:03:39.754Z] ROW Survey Alpha documents list {\"aDocLeaks\":{\"alphaJob\":true,\"bravoJob\":false,\"alphaDoc\":true,\"bravoDoc\":false,\"alphaIss\":false,\"bravoIss\":false,\"alphaWalk\":false,\"bravoWalk\":false,\"alphaPlot\":false,\"bravoPlot\":false,\"alphaName\":true,\"bravoName\":false},\"aDocs\":\"Home Survey Documents All files 2 Shared by me 0 Shared with me 0 Labels No labels yet Projects Templates Library Archive PA P145 Alpha Synced · Pro …",
+    "[2026-12-14T07:03:41.208Z] ROW Survey Alpha search Bravo secret {\"leaks\":{\"alphaJob\":true,\"bravoJob\":false,\"alphaDoc\":true,\"bravoDoc\":false,\"alphaIss\":false,\"bravoIss\":false,\"alphaWalk\":false,\"bravoWalk\":false,\"alphaPlot\":false,\"bravoPlot\":false,\"alphaName\":true,\"bravoName\":false},\"aSearchBravo\":\"Home Survey Documents All files 2 Shared by me 0 Shared with me 0 Labels No labels yet Projects Templates Library Archive PA P145 Alpha Synced · P…",
+    "[2026-12-14T07:03:41.944Z] ROW Survey Alpha search own {\"leaks\":{\"alphaJob\":true,\"bravoJob\":false,\"alphaDoc\":true,\"bravoDoc\":false,\"alphaIss\":false,\"bravoIss\":false,\"alphaWalk\":false,\"bravoWalk\":false,\"alphaPlot\":false,\"bravoPlot\":false,\"alphaName\":true,\"bravoName\":false}}",
+    "[2026-12-14T07:03:44.165Z] ROW Survey Alpha projects list {\"leaks\":{\"alphaJob\":true,\"bravoJob\":false,\"alphaDoc\":true,\"bravoDoc\":false,\"alphaIss\":false,\"bravoIss\":false,\"alphaWalk\":true,\"bravoWalk\":false,\"alphaPlot\":true,\"bravoPlot\":false,\"alphaName\":true,\"bravoName\":false},\"aProjects\":\"Home Survey Documents Projects Templates Library Archive PA P145 Alpha Synced · Pro Projects 2 projects Ctrl K New project P145 Alpha job 1 P 1 P145 Al…",
+    "[2026-12-14T07:03:47.694Z] ROW Survey Alpha job1 issues {\"leaks\":{\"alphaJob\":true,\"bravoJob\":false,\"alphaDoc\":true,\"bravoDoc\":false,\"alphaIss\":true,\"bravoIss\":false,\"alphaWalk\":false,\"bravoWalk\":false,\"alphaPlot\":false,\"bravoPlot\":false,\"alphaName\":true,\"bravoName\":false},\"a1iss\":\"Home Survey Documents Projects Templates Library Archive PA P145 Alpha Synced · Pro Projects 2 projects Ctrl K New project P145 Alpha job 1 P 1 P145 Alpha…",
+    "[2026-12-14T07:03:49.585Z] ROW Survey Alpha job1 activity {\"leaks\":{\"alphaJob\":true,\"bravoJob\":false,\"alphaDoc\":true,\"bravoDoc\":false,\"alphaIss\":true,\"bravoIss\":false,\"alphaWalk\":false,\"bravoWalk\":false,\"alphaPlot\":false,\"bravoPlot\":false,\"alphaName\":true,\"bravoName\":false}}",
+    "[2026-12-14T07:03:51.887Z] ROW Survey Alpha job1 files/thumbs {\"leaks\":{\"alphaJob\":true,\"bravoJob\":false,\"alphaDoc\":true,\"bravoDoc\":false,\"alphaIss\":false,\"bravoIss\":false,\"alphaWalk\":true,\"bravoWalk\":false,\"alphaPlot\":true,\"bravoPlot\":false,\"alphaName\":true,\"bravoName\":false},\"aFiles\":\"Home Survey Documents Projects Templates Library Archive PA P145 Alpha Synced · Pro Projects 2 projects Ctrl K New project P145 Alpha job 1 P 1 P145 Alpha…",
+    "[2026-12-14T07:03:53.726Z] ROW Survey Alpha photos {\"leaks\":{\"alphaJob\":true,\"bravoJob\":false,\"alphaDoc\":false,\"bravoDoc\":false,\"alphaIss\":false,\"bravoIss\":false,\"alphaWalk\":false,\"bravoWalk\":false,\"alphaPlot\":false,\"bravoPlot\":false,\"alphaName\":true,\"bravoName\":false}}",
+    "[2026-12-14T07:03:56.442Z] ROW Survey Alpha member autocomplete {\"leaks\":{\"alphaJob\":true,\"bravoJob\":false,\"alphaDoc\":false,\"bravoDoc\":false,\"alphaIss\":false,\"bravoIss\":false,\"alphaWalk\":false,\"bravoWalk\":false,\"alphaPlot\":false,\"bravoPlot\":false,\"alphaName\":true,\"bravoName\":false},\"teamCopy\":\"Home Survey Documents Projects Templates Library Archive PA P145 Alpha Synced · Pro Projects 2 projects Ctrl K New project P145 Alpha job 1 P 1 P145 …",
+    "[2026-12-14T07:03:59.739Z] ROW Survey Switch project cache {\"leaks\":{\"alphaJob\":true,\"bravoJob\":false,\"alphaDoc\":true,\"bravoDoc\":false,\"alphaIss\":false,\"bravoIss\":false,\"alphaWalk\":false,\"bravoWalk\":false,\"alphaPlot\":false,\"bravoPlot\":false,\"alphaName\":true,\"bravoName\":false},\"hasJob1\":false,\"hasJob2\":true}",
+    "[2026-12-14T07:04:02.353Z] ROW Survey Direct URL Bravo doc as Alpha {\"leaks\":{\"alphaJob\":true,\"bravoJob\":false,\"alphaDoc\":true,\"bravoDoc\":false,\"alphaIss\":false,\"bravoIss\":false,\"alphaWalk\":false,\"bravoWalk\":false,\"alphaPlot\":false,\"bravoPlot\":false,\"alphaName\":true,\"bravoName\":false},\"crashed\":false,\"aDirectDoc\":\"Home Survey Documents Projects Templates Library Archive PA P145 Alpha Synced · Free Projects 2 projects Ctrl K New project P145 Alp…",
+    "[2026-12-14T07:04:06.034Z] walk alpha {\"ok\":true}",
+    "[2026-12-14T07:04:06.262Z] ROW Walkthu Alpha walk list {\"leaks\":{\"alphaJob\":true,\"bravoJob\":false,\"alphaDoc\":true,\"bravoDoc\":false,\"alphaIss\":false,\"bravoIss\":false,\"alphaWalk\":true,\"bravoWalk\":false,\"alphaPlot\":false,\"bravoPlot\":false,\"alphaName\":true,\"bravoName\":false},\"walkAHome\":\"Home Walkthru Documents 2 Projects Templates 0 Archive PA P145 Alpha Synced · Pro Documents 2 documents Search documents Select New / Import File Proj…",
+    "[2026-12-14T07:04:09.055Z] ROW Walkthu Direct URL Bravo walk as Alpha {\"leaks\":{\"alphaJob\":false,\"bravoJob\":false,\"alphaDoc\":false,\"bravoDoc\":false,\"alphaIss\":false,\"bravoIss\":false,\"alphaWalk\":false,\"bravoWalk\":false,\"alphaPlot\":false,\"bravoPlot\":false,\"alphaName\":false,\"bravoName\":false},\"crashed\":false,\"aDirectWalk\":\"Home Walkthrough P Walkthrough not found It may have been deleted, or you may not have access. Go to Home\"}",
+    "[2026-12-14T07:04:13.710Z] sign bravo {\"ok\":true}",
+    "[2026-12-14T07:04:15.966Z] ROW Survey Bravo documents after switch {\"leaks\":{\"alphaJob\":false,\"bravoJob\":true,\"alphaDoc\":false,\"bravoDoc\":true,\"alphaIss\":false,\"bravoIss\":false,\"alphaWalk\":false,\"bravoWalk\":false,\"alphaPlot\":false,\"bravoPlot\":false,\"alphaName\":false,\"bravoName\":true},\"bDocs\":\"Home Survey Documents All files 2 Shared by me 0 Shared with me 0 Labels No labels yet Projects Templates Library Archive PB P145 Bravo Synced · Pro Docu…",
+    "[2026-12-14T07:04:16.998Z] ROW Survey Bravo search Alpha secret {\"leaks\":{\"alphaJob\":false,\"bravoJob\":true,\"alphaDoc\":false,\"bravoDoc\":true,\"alphaIss\":false,\"bravoIss\":false,\"alphaWalk\":false,\"bravoWalk\":false,\"alphaPlot\":false,\"bravoPlot\":false,\"alphaName\":false,\"bravoName\":true}}",
+    "[2026-12-14T07:04:18.981Z] ROW Survey Bravo projects list {\"leaks\":{\"alphaJob\":false,\"bravoJob\":true,\"alphaDoc\":false,\"bravoDoc\":true,\"alphaIss\":false,\"bravoIss\":false,\"alphaWalk\":false,\"bravoWalk\":true,\"alphaPlot\":false,\"bravoPlot\":true,\"alphaName\":false,\"bravoName\":true}}",
+    "[2026-12-14T07:04:22.903Z] ROW Survey Bravo job1 issues {\"leaks\":{\"alphaJob\":false,\"bravoJob\":true,\"alphaDoc\":false,\"bravoDoc\":true,\"alphaIss\":false,\"bravoIss\":true,\"alphaWalk\":false,\"bravoWalk\":false,\"alphaPlot\":false,\"bravoPlot\":false,\"alphaName\":false,\"bravoName\":true}}",
+    "[2026-12-14T07:04:25.524Z] ROW Survey Direct URL Alpha doc as Bravo {\"leaks\":{\"alphaJob\":false,\"bravoJob\":true,\"alphaDoc\":false,\"bravoDoc\":true,\"alphaIss\":false,\"bravoIss\":false,\"alphaWalk\":false,\"bravoWalk\":false,\"alphaPlot\":false,\"bravoPlot\":false,\"alphaName\":false,\"bravoName\":true},\"crashed\":false,\"bDirectDoc\":\"Home Survey Documents Projects Templates Library Archive PB P145 Bravo Synced · Free Projects 2 projects Ctrl K New project P145 Bra…",
+    "[2026-12-14T07:04:29.229Z] walk bravo {\"ok\":true}",
+    "[2026-12-14T07:04:29.414Z] ROW Walkthu Bravo walk list {\"leaks\":{\"alphaJob\":false,\"bravoJob\":true,\"alphaDoc\":false,\"bravoDoc\":true,\"alphaIss\":false,\"bravoIss\":false,\"alphaWalk\":false,\"bravoWalk\":true,\"alphaPlot\":false,\"bravoPlot\":false,\"alphaName\":false,\"bravoName\":true}}",
+    "[2026-12-14T07:04:32.203Z] ROW Walkthu Direct URL Alpha walk as Bravo {\"leaks\":{\"alphaJob\":false,\"bravoJob\":false,\"alphaDoc\":false,\"bravoDoc\":false,\"alphaIss\":false,\"bravoIss\":false,\"alphaWalk\":false,\"bravoWalk\":false,\"alphaPlot\":false,\"bravoPlot\":false,\"alphaName\":false,\"bravoName\":false},\"crashed\":false}",
+    "[2026-12-14T07:04:34.567Z] ROW Plot Local jobs vs accounts {\"plotEnd\":\"Plot Shop drawings for a job. One .plt in the job folder. New Project Open… RECENT P12Pass12Job · P12Pass12Plot.plt P145Alpha · P145-ALPHA-PLOT.plt P145Bravo · P145-BRAVO-PLOT.plt\",\"leaks\":{\"alphaJob\":false,\"bravoJob\":false,\"alphaDoc\":true,\"bravoDoc\":true,\"alphaIss\":false,\"bravoIss\":false,\"alphaWalk\":false,\"bravoWalk\":false,\"alphaPlot\":true,\"bravoPlot\":true,\"alphaNa…"
+  ],
+  "shas": {
+    "survey": "ea0896ff0",
+    "plot": "2671aee1f",
+    "walkthu": "e3d5943d0"
+  },
+  "survey": {
+    "notifWidgets": 0
+  },
+  "walk": {},
+  "plot": {
+    "home": "Plot Shop drawings for a job. One .plt in the job folder. New Project Open… RECENT P12Pass12Job · P12Pass12Plot.plt P145Alpha · P145-ALPHA-PLOT.plt P145Bravo · P145-BRAVO-PLOT.plt"
+  },
+  "mailpit": {
+    "before": {
+      "total": 0,
+      "unread": 0,
+      "subjects": ""
+    },
+    "after": {
+      "total": 0,
+      "unread": 0,
+      "subjects": ""
+    }
+  },
+  "http": [],
+  "iso": {}
+}
