@@ -244,7 +244,9 @@ export default function ProjectPhotosPanel({ project, user, role, lookupMember, 
   const tip = useTooltip();
   const data = useProjectPhotos({ projectId: project?.id });
   // Link names ("ISS-3 Duct clash") come from the Issues and Tasks lists.
-  const { items } = useProjectItems({ projectId: project?.id, enabled: itemsOn });
+  // With the person's id it reads the same device queue as the Issues list,
+  // so an issue made or renamed offline shows here too (it never sends).
+  const { items } = useProjectItems({ projectId: project?.id, userId: user?.id || null, enabled: itemsOn });
   const canEdit = canEditRole(role);
   const userId = user?.id;
   const [grouping, setGrouping] = useState(() => {
