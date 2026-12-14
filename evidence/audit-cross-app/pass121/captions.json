@@ -1,0 +1,22 @@
+{
+  "s-open-source": "Survey viewer open on cloud-export-all-shapes.pdf: six red Cloud/shape marks (two filled), P121 Owner chip.",
+  "s-after-text": "Survey Text tool armed (1 pt, Solid, Aa) on the same six Cloud marks; no new unicode text on the page.",
+  "s-export-menu": "Survey Share or export menu: Export PDF, XFDF, review package, PDF tools.",
+  "s-export-dialog": "Survey Export PDF dialog with mark-mode cards (annotated / flattened / plain).",
+  "w-imported-pdf": "Walkthru Documents after local PDF import: red Could not prepare this upload banner; seeded P121ZIG307e walk still listed.",
+  "w-open-plan": "Walkthru viewer for seeded P121ZIG307e walk: This walkthrough is empty with Add plan (home preview had a plan thumbnail).",
+  "w-after-note": "Walkthru Node tool armed on the empty walk; no pin or photo placed, Add plan still showing.",
+  "w-export-menu": "Walkthru Share or export on empty seeded walk: no Download PDF; Excel, node list, PowerPoint, Download job file (.kvjob), Send to Plot / Survey.",
+  "p-desk": "Plot P121ZIG307e sheet B1 empty: Place floor plan overlay on Arch D title block (P12 not opened).",
+  "p-underlay": "Plot Viewport mode after placing p121-underlay.png: cafe text and red square on the sheet, Underlay panel shows the file.",
+  "p-schedule": "Plot Camera Schedule: C-1-01 on B1 with unicode caf\u00e9 \u0394 \u65e5\u672c\u8a9e P121, C-1-02 Unplaced, camera on the underlay.",
+  "p-issue-dialog": "Plot Issue dialog: This Issue is 1 Arch D Sheet, Whole issued set selected, Issue PDF enabled.",
+  "p-after-export": "Plot after Issue PDF: sheet B1 with underlay and C-1-01, Camera Schedule still open, footer Issued 1 Arch D Sheet.",
+  "p-xlsx-reimport": "Plot P121RoundTrip after xlsx import: C-1-01 and C-1-02 Unplaced, unicode description kept, no underlay, footer Applied Excel \u00b7 2 Unplaced Devices.",
+  "s-reimport-open": "Survey after importing the annotated PDF export: same six red Cloud/shape marks in the viewer.",
+  "s-ann-raster-1": "Independent pdftoppm of the annotated PDF export: six Cloud/shape marks drawn. pdfjs: 6 annots, same rects and colors as the source fixture.",
+  "s-flat-raster-1": "Independent pdftoppm of the flattened PDF export: blank white Letter page. Zero non-white pixels. Zero PDF annotations.",
+  "p-issue-raster": "Independent pdftoppm of Plot Issue PDF: underlay cafe graphic, camera C-1-01, red square, Arch D title block. Device description unicode is not in the PDF text.",
+  "s-flat-cairo-1": "Independent pdftocairo of the same flattened PDF: also blank. Flattened export stripped the annots and did not burn them in.",
+  "s-ann-cairo-1": "Independent pdftocairo of the annotated PDF: six Clouds match the viewer and the source fixture."
+}

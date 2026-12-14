@@ -1,0 +1,791 @@
+{
+  "jwt": {
+    "before": "3600",
+    "expires_in": "3600",
+    "env": "3600"
+  },
+  "attest": {
+    "eddie": "editor",
+    "sample": "E2E Sample Project",
+    "p19": "0",
+    "plotJobs": [
+      "P12Pass12Job"
+    ],
+    "protectedUntouched": true,
+    "after": {
+      "leftoverUsers": "0",
+      "leftoverProjects": "0",
+      "eddie": "editor",
+      "sample": "E2E Sample Project",
+      "p19": "0",
+      "plotJobs": [
+        "P12Pass12Job"
+      ],
+      "jwt": "3600"
+    }
+  },
+  "exports": {
+    "sourceAllShapes": {
+      "file": "cloud-export-all-shapes.pdf",
+      "bytes": 0,
+      "pages": 1,
+      "pageInfo": [
+        {
+          "i": 1,
+          "rot": 0,
+          "annCount": 6,
+          "subtypes": [
+            "Square",
+            "Square",
+            "Circle",
+            "Circle",
+            "Polygon",
+            "PolyLine"
+          ],
+          "contents": [
+            "",
+            "",
+            "",
+            "",
+            "",
+            ""
+          ],
+          "colors": [
+            {
+              "0": 196,
+              "1": 39,
+              "2": 71
+            },
+            {
+              "0": 196,
+              "1": 39,
+              "2": 71
+            },
+            {
+              "0": 196,
+              "1": 39,
+              "2": 71
+            },
+            {
+              "0": 196,
+              "1": 39,
+              "2": 71
+            },
+            {
+              "0": 196,
+              "1": 39,
+              "2": 71
+            },
+            {
+              "0": 196,
+              "1": 39,
+              "2": 71
+            }
+          ],
+          "rects": [
+            [
+              44.9,
+              586.9,
+              275.1,
+              747.1
+            ],
+            [
+              301.3,
+              553.1,
+              568.7,
+              770.9
+            ],
+            [
+              50.1,
+              400.4,
+              270.6,
+              553.8
+            ],
+            [
+              307.9,
+              367.1,
+              573.2,
+              606.7
+            ],
+            [
+              56,
+              182.3,
+              286.1,
+              354.3
+            ],
+            [
+              321.2,
+              229.8,
+              572.3,
+              344.3
+            ]
+          ],
+          "textSnippet": ""
+        }
+      ],
+      "annTotal": 6,
+      "pdftotext": "\f",
+      "unicodeHit": false
+    },
+    "surveyAnnotated": "/opt/cursor/artifacts/pass121/exports/cloud-export-all-shapes-annotated.pdf",
+    "surveyXfdf": null,
+    "surveyZip": null,
+    "surveyFlattened": "/opt/cursor/artifacts/pass121/exports/cloud-export-all-shapes-flattened.pdf",
+    "surveyAnnotatedInspect": {
+      "file": "cloud-export-all-shapes-annotated.pdf",
+      "bytes": 14799,
+      "pages": 1,
+      "annTotal": 6,
+      "pageInfo": [
+        {
+          "i": 1,
+          "rot": 0,
+          "annCount": 6,
+          "subtypes": [
+            "Square",
+            "Square",
+            "Circle",
+            "Circle",
+            "Polygon",
+            "PolyLine"
+          ],
+          "colors": [
+            {
+              "0": 196,
+              "1": 39,
+              "2": 71
+            },
+            {
+              "0": 196,
+              "1": 39,
+              "2": 71
+            },
+            {
+              "0": 196,
+              "1": 39,
+              "2": 71
+            },
+            {
+              "0": 196,
+              "1": 39,
+              "2": 71
+            },
+            {
+              "0": 196,
+              "1": 39,
+              "2": 71
+            },
+            {
+              "0": 196,
+              "1": 39,
+              "2": 71
+            }
+          ],
+          "rects": [
+            [
+              44.9,
+              586.9,
+              275.1,
+              747.1
+            ],
+            [
+              301.3,
+              553.1,
+              568.7,
+              770.9
+            ],
+            [
+              50.1,
+              400.4,
+              270.6,
+              553.8
+            ],
+            [
+              307.9,
+              367.1,
+              573.2,
+              606.7
+            ],
+            [
+              56,
+              182.3,
+              286.1,
+              354.3
+            ],
+            [
+              321.2,
+              229.8,
+              572.3,
+              344.3
+            ]
+          ]
+        }
+      ]
+    },
+    "walkUploadBanner": true,
+    "walkPinCount": 0,
+    "walkPdf": null,
+    "walkXlsx": null,
+    "walkCsv": "/opt/cursor/artifacts/pass121/exports/P121ZIG307e walk - nodes.csv",
+    "plotXlsx": "/opt/cursor/artifacts/pass121/exports/P121ZIG307e Camera Schedule.xlsx",
+    "plotPdf": "/opt/cursor/artifacts/pass121/exports/P121ZIG307e.pdf",
+    "plotPdfInspect": {
+      "file": "P121ZIG307e.pdf",
+      "bytes": 0,
+      "pages": 1,
+      "pageInfo": [
+        {
+          "i": 1,
+          "rot": 0,
+          "annCount": 0,
+          "subtypes": [],
+          "contents": [],
+          "colors": [],
+          "rects": [],
+          "textSnippet": "Systems Description Sheet in Set 1 of 1 Drawing Size Arch D Drawing Number B1 Drawing Scale None P121ZIG307e Sheet B1 REVISION # DATE DESCRIPTION BY EASTERN DATACOMM, LLC 44 Commerce Way, Hackensack, "
+        }
+      ],
+      "annTotal": 0,
+      "pdftotext": "                                                                                                                                           1B teehS          enoN                 1B\n...am dna nruter ot tcejbus denaol si tI .mmoCataD nretsaE fo ytreporp eht si gniward sihT\n                                                                                                                                                       elacS gniwarD   rebmuN gniwarD\n                                            moc.mmocatadnretsae ? 1133-754-102                                                                             D hcrA              1 fo 1\n                                       10670 JN ,kcasnekcaH ,yaW ecremmoC 44\n                                                                                       ",
+      "unicodeHit": false
+    },
+    "plotJobsCreated": [
+      "P121ZIG307e"
+    ],
+    "plotPlt": {
+      "path": "P121ZIG307e.plt",
+      "bytes": 21804,
+      "kind": "plot.plt",
+      "version": 1,
+      "project": "P121ZIG307e",
+      "sectionCount": 26,
+      "sheets": 1,
+      "sheetNames": [
+        "Sheet B1"
+      ],
+      "devices": 2,
+      "deviceTags": [
+        "0da59770-9fc5-4c87-aa0c-4cfce6a51110",
+        "9f57d5b6-3af6-40f6-9bdf-05c66c30ebcd"
+      ],
+      "underlays": 1,
+      "layers": [
+        "Cameras",
+        "Doors",
+        "Motions",
+        "Buttons",
+        "ACP",
+        "Intercoms",
+        "Switches",
+        "WAPs",
+        "Furniture",
+        "Notes",
+        "Markers",
+        "Underlay"
+      ],
+      "keys": [
+        "kind",
+        "version",
+        "project",
+        "sections",
+        "stencil",
+        "devices",
+        "deviceDeleteMode",
+        "layers",
+        "groups",
+        "selection",
+        "duplicateBringDevices",
+        "scheduleView",
+        "scheduleCopies",
+        "patchingTableStyle",
+        "lastOpenSheetId"
+      ]
+    },
+    "pltSourcePath": "/home/ubuntu/Plot-jobs/P121ZIG307e/P121ZIG307e.plt",
+    "plotXlsxReimportText": "Plot\nFile\nP121RoundTrip\nB\nB1\nSaved\nIssue\nFloor plan\n25%\nSTENCIL\nSearch Blocks\nCAMERAS\nIP\nC\nC\nDOORS\nCR\nCR · Doors\nD\nD · Doors\nDC\nDC · Doors\nMOTIONS\nMD\nMD\nBUTTONS\nPB\nPB\nACP\nIP\nACP\nACP\nINTERCOMS\nIP\nIC\nIC\nSWITCHES\nIP\nSwitch\nSW\nWAPS\nIP\nWAP\nWAP\nFURNITURE\nChair\nFN\nTable\nFN\nSofa\nFN\nUNPLACED (2)\nC-1-01\nC\nC-1-02\nC\n\nDrop a floor-plan PDF or image here, or use Place ▸ Underlay.\n\nPlace floor plan\nSystems Description\nSheet in Set\n1 of 1\nDrawing Number\nB1\nDrawing Size\nArch D\nDrawing Scale\nNone\nP121RoundTrip\nSh",
+    "plotPltAfterXlsx": {
+      "kind": "plot.plt",
+      "version": 1,
+      "project": "P121RoundTrip",
+      "sectionCount": 26,
+      "sheets": 1,
+      "sheetNames": [
+        "Sheet B1"
+      ],
+      "devices": 2,
+      "deviceTags": [
+        "fb47cd56-faef-4f69-b503-856ad9599722",
+        "ba67eeb5-3ac3-4ced-8c4e-fe25eb4a7b7a"
+      ],
+      "underlays": 0,
+      "layers": [
+        "Cameras",
+        "Doors",
+        "Motions",
+        "Buttons",
+        "ACP",
+        "Intercoms",
+        "Switches",
+        "WAPs",
+        "Furniture",
+        "Notes",
+        "Markers",
+        "Underlay"
+      ],
+      "keys": [
+        "kind",
+        "version",
+        "project",
+        "sections",
+        "stencil",
+        "devices",
+        "deviceDeleteMode",
+        "layers",
+        "groups",
+        "selection",
+        "duplicateBringDevices",
+        "scheduleView",
+        "scheduleCopies",
+        "patchingTableStyle",
+        "lastOpenSheetId"
+      ]
+    },
+    "xlsxIndependent": {
+      "plot_xlsx": {
+        "sheet": "Camera Schedule",
+        "rows": [
+          [
+            "Tag",
+            "Type",
+            "Sheet",
+            "Description",
+            null,
+            null,
+            null,
+            null
+          ],
+          [
+            "C-1-01",
+            "C",
+            "B1",
+            "café Δ 日本語 P121",
+            null,
+            null,
+            null,
+            null
+          ],
+          [
+            "C-1-02",
+            "C",
+            "Unplaced",
+            "",
+            null,
+            null,
+            null,
+            null
+          ],
+          [
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          [
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          [
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          [
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          [
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          [
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          [
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          [
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          [
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          [
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          [
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          [
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          [
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          [
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          [
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          [
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          [
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ]
+        ],
+        "unicode": true,
+        "row_count": 3
+      },
+      "walk_csv_unicode": false,
+      "walk_csv_head": "﻿Node,Category,Plan,Page,Building,Wing,Floor,Location,X (%),Y (%),Notes,Photos,Videos,Audio clips,Talked about at,What was said\n"
+    },
+    "files": [
+      "P121ZIG307e Camera Schedule.xlsx",
+      "P121ZIG307e walk - nodes.csv",
+      "P121ZIG307e.pdf",
+      "P121ZIG307e.plt",
+      "cloud-export-all-shapes-annotated.pdf",
+      "cloud-export-all-shapes-flattened.pdf"
+    ],
+    "surveyFlattenedInspect": {
+      "file": "cloud-export-all-shapes-flattened.pdf",
+      "bytes": 15259,
+      "pages": 1,
+      "annTotal": 0,
+      "pageInfo": [
+        {
+          "i": 1,
+          "rot": 0,
+          "annCount": 0,
+          "subtypes": [],
+          "colors": [],
+          "rects": []
+        }
+      ]
+    },
+    "sourceBytes": 14776,
+    "surveyReimportText": "Home\ncloud-export-all-shapes-annotated.pdf\nPO\nPO\nSurvey\nDocuments\nAll files\n1\nShared by me\n0\nShared with me\n0\nLabels\nNo labels yet\nProjects\nTemplates\nArchive\nPO\nP121 Owner\nSynced · Pro\nDocuments\n1 file\nCtrl K\nExport list\nNew / Import\nNeeds review\nIn progress\nReviewed\nRevise and resubmit\nApproved\nMine\nHas marks\nNo marks\nNo discipline\n1\nOpen items\nNo open items\nFile\nSheet\nStatus\nProject\nLast opened\n"
+  },
+  "diffs": [
+    {
+      "kind": "plt-copy",
+      "equal": true,
+      "summary": {
+        "path": "P121ZIG307e.plt",
+        "bytes": 21804,
+        "kind": "plot.plt",
+        "version": 1,
+        "project": "P121ZIG307e",
+        "sectionCount": 26,
+        "sheets": 1,
+        "sheetNames": [
+          "Sheet B1"
+        ],
+        "devices": 2,
+        "deviceTags": [
+          "0da59770-9fc5-4c87-aa0c-4cfce6a51110",
+          "9f57d5b6-3af6-40f6-9bdf-05c66c30ebcd"
+        ],
+        "underlays": 1,
+        "layers": [
+          "Cameras",
+          "Doors",
+          "Motions",
+          "Buttons",
+          "ACP",
+          "Intercoms",
+          "Switches",
+          "WAPs",
+          "Furniture",
+          "Notes",
+          "Markers",
+          "Underlay"
+        ],
+        "keys": [
+          "kind",
+          "version",
+          "project",
+          "sections",
+          "stencil",
+          "devices",
+          "deviceDeleteMode",
+          "layers",
+          "groups",
+          "selection",
+          "duplicateBringDevices",
+          "scheduleView",
+          "scheduleCopies",
+          "patchingTableStyle",
+          "lastOpenSheetId"
+        ]
+      }
+    },
+    {
+      "kind": "plot-issue-pdf",
+      "pages": 1,
+      "anns": 0,
+      "unicode": false,
+      "text": "                                                                                                                                           1B teehS          enoN                 1B\n...am dna nruter ot tcejbus denaol si tI .mmoCataD nretsaE fo ytreporp eht si gniward sihT\n                            "
+    },
+    {
+      "kind": "plot-xlsx-roundtrip",
+      "sourceDevices": 2,
+      "sourceTags": [
+        "0da59770-9fc5-4c87-aa0c-4cfce6a51110",
+        "9f57d5b6-3af6-40f6-9bdf-05c66c30ebcd"
+      ],
+      "afterDevices": 2,
+      "afterTags": [
+        "fb47cd56-faef-4f69-b503-856ad9599722",
+        "ba67eeb5-3ac3-4ced-8c4e-fe25eb4a7b7a"
+      ],
+      "xlsxUnicode": true
+    },
+    {
+      "kind": "survey-pdf-annotations",
+      "sourceAnn": 6,
+      "exportAnn": 6,
+      "flattenedAnn": 0,
+      "sourcePages": 1,
+      "exportPages": 1,
+      "flattenedPages": 1,
+      "sourceTypes": [
+        "Square",
+        "Square",
+        "Circle",
+        "Circle",
+        "Polygon",
+        "PolyLine"
+      ],
+      "exportTypes": [
+        "Square",
+        "Square",
+        "Circle",
+        "Circle",
+        "Polygon",
+        "PolyLine"
+      ],
+      "flattenedTypes": [],
+      "sourceRects": [
+        [
+          44.9,
+          586.9,
+          275.1,
+          747.1
+        ],
+        [
+          301.3,
+          553.1,
+          568.7,
+          770.9
+        ],
+        [
+          50.1,
+          400.4,
+          270.6,
+          553.8
+        ],
+        [
+          307.9,
+          367.1,
+          573.2,
+          606.7
+        ],
+        [
+          56,
+          182.3,
+          286.1,
+          354.3
+        ],
+        [
+          321.2,
+          229.8,
+          572.3,
+          344.3
+        ]
+      ],
+      "exportRects": [
+        [
+          44.9,
+          586.9,
+          275.1,
+          747.1
+        ],
+        [
+          301.3,
+          553.1,
+          568.7,
+          770.9
+        ],
+        [
+          50.1,
+          400.4,
+          270.6,
+          553.8
+        ],
+        [
+          307.9,
+          367.1,
+          573.2,
+          606.7
+        ],
+        [
+          56,
+          182.3,
+          286.1,
+          354.3
+        ],
+        [
+          321.2,
+          229.8,
+          572.3,
+          344.3
+        ]
+      ],
+      "rectsEqual": true,
+      "colorsEqual": true,
+      "rotation": {
+        "source": 0,
+        "export": 0,
+        "flattened": 0
+      },
+      "bytes": {
+        "source": 14776,
+        "annotated": 14799,
+        "flattened": 15259
+      }
+    }
+  ],
+  "failed": [
+    {
+      "name": "survey-roundtrip",
+      "error": "TimeoutError: locator.click: Timeout 30000ms exceeded.\nCall log:\n  - waiting for getByRole('button', { name: 'New / Import' }).first()\n    - locator resolved to <button aria-haspopup=\"dialog\" data-home-new=\"desktop\" class=\"btn primary documents-desktop-upload\">…</button>\n  - attempting click action\n    2 × waiting for element to be visible, enabled and stable\n      - element is visible, enabled and stable\n      - scrolling into view if needed\n      - done scrolling\n      - <div data-viewer-tab=\"tab-999d2f73-de11-472a-9f71-ae19d7cf8098\">…</div> intercepts pointer events\n    - retrying click action\n    - waiting 20ms\n    2 × waiting for element to be visible, enabled and stable\n      - element is visible, enabled and stable\n      - scrolling into view if needed\n      - done scrolling\n      -",
+      "text": "Home\ncloud-export-all-shapes.pdf\nPO\nPO\nSurvey\nDocuments\nAll files\n1\nShared by me\n0\nShared with me\n0\nLabels\nNo labels yet\nProjects\nTemplates\nArchive\nPO\nP121 Owner\nSynced · Pro\nDocuments\n1 file\nCtrl K\nExport list\nNew / Import\nNeeds review\nIn progress\nReviewed\nRevise and resubmit\nApproved\nMine\nHas marks\nNo marks\nNo discipline\n1\nOpen items\nNo open items\nFile\nSheet\nStatus\nProject\nLast opened\nLast edited ↓\nLabels\ncloud-export-all-shapes.pdf\n6 marks\nJust now\n12:28 AM\nDec 14, 2026\nAdd label\nPreview\nclou"
+    }
+  ],
+  "notes": [],
+  "seed": " p121-seed-ok | (1 row)",
+  "wipe": "    status    | protected_left | eddie_role | p19_rows |    sample_name     | leftover_users  | --------------+----------------+------------+----------+--------------------+---------------- |  p121-wipe-ok |              2 | editor     |        0 | E2E Sample Project |              0 | (1 row)"
+}
