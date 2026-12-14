@@ -2,7 +2,7 @@
 
 ## New
 
-- Survey: Flattened PDF of imported Cloud/shape annots is a blank page (filed this pass).
+- Survey [#2601](https://github.com/IsaiahCalvo/Survey/issues/2601) Flattened PDF of imported Cloud/shape annots is a blank page.
 
 ## Comments
 
