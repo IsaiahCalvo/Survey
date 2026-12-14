@@ -36,7 +36,11 @@ export function useProjectItems({ projectId, userId = null, enabled = true, clie
   const [items, setItems] = useState([]);
   const [loading, setLoading] = useState(live);
   const [error, setError] = useState(null);
-  const [pending, setPending] = useState([]); // this device's waiting work (outbox ops)
+  const [pending, setPendingState] = useState([]); // this device's waiting work (outbox ops)
+  // The same, at once (a live change can arrive before the next render), so
+  // live changes need not read the whole saved queue back from storage.
+  const pendingRef = useRef(pending);
+  const setPending = useCallback((ops) => { pendingRef.current = ops; setPendingState(ops); }, []);
   const itemsRef = useRef(items);
   itemsRef.current = items;
   const projectRef = useRef(projectId);
@@ -160,7 +164,7 @@ export function useProjectItems({ projectId, userId = null, enabled = true, clie
       window.removeEventListener('online', onOnline);
       clearInterval(timer);
     };
-  }, [flush, key, live, reload, storage, syncs]);
+  }, [flush, key, live, reload, setPending, storage, syncs]);
 
   // Keeps a save on this device. Returns false when storage refused it.
   const keepOps = useCallback((nextOps) => {
@@ -169,7 +173,7 @@ export function useProjectItems({ projectId, userId = null, enabled = true, clie
     // Sent soon if the failure was a dropped request rather than no signal.
     if (deviceOnline()) setTimeout(() => { flush(); }, 5_000);
     return true;
-  }, [flush, storage]);
+  }, [flush, setPending, storage]);
 
   const create = useCallback(async (kind, fields = {}) => {
     if (!live) return { error: 'offline' };
@@ -317,8 +321,7 @@ export function useProjectItems({ projectId, userId = null, enabled = true, clie
       const known = (id) => serverRef.current.get(id);
       // The project open now: a late re-apply after a switch matches nothing.
       const apply = () => {
-        const ops = readOutbox(storage, keyRef.current).ops;
-        const keepMine = (id, field) => isSaving(id, field) || queuedField(ops, id, field);
+        const keepMine = (id, field) => isSaving(id, field) || queuedField(pendingRef.current, id, field);
         setItems((cur) => applyLiveItem(cur, payload, { projectId: projectRef.current, isSaving: keepMine, known }));
       };
       apply();

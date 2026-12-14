@@ -358,7 +358,7 @@ test('both list hooks listen live and keep their own saves', () => {
   // A late re-apply checks the project open now; waiting outbox fields are
   // kept; the winner is decided against serverRef, which the change joins.
   assert.match(items, /applyLiveItem\(cur, payload, \{ projectId: projectRef\.current, isSaving: keepMine, known \}\)/);
-  assert.match(items, /queuedField\(ops, id, field\)/);
+  assert.match(items, /queuedField\(pendingRef\.current, id, field\)/);
   assert.match(items, /const known = \(id\) => serverRef\.current\.get\(id\)/);
   assert.match(items, /liveServerCopy\(serverRef\.current\.get\(id\), payload/);
   const hook = readFileSync(new URL('../src/projectItems/useProjectLive.js', import.meta.url), 'utf8');
