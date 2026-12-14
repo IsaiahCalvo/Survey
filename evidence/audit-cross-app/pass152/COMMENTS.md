@@ -6,16 +6,14 @@ Local e2e only. JWT 3600. leftover 0. P12Pass12Job never opened. production ref 
 
 New issues (Survey):
 
-- Duplicate rename in Files
-- Rename a PDF to .docx
-- New / Import one file at a time
+- [#2626](https://github.com/IsaiahCalvo/Survey/issues/2626) Files Rename lets two PDFs in one project share the same name
+- [#2627](https://github.com/IsaiahCalvo/Survey/issues/2627) Files Rename saves a PDF as .docx in the list
+- [#2628](https://github.com/IsaiahCalvo/Survey/issues/2628) New / Import only takes one file; 16 PDFs get Choose one file at a time
 
 Comments:
 
-- Survey #2582: 16-file drop refused before review; single-file review has Cancel; documents count did not increment in 2.5 s after Upload.
-- Survey #2222: deleting a project folder Archives it; files stay on the archived project.
-- Survey #2573: throwaway viewer still has no New / Import (drop invite gone on this pane).
-- Survey #2241: no nested Files folders (projects are the folders); move A→B worked in Survey.
+- [Survey #2582](https://github.com/IsaiahCalvo/Survey/issues/2582#issuecomment-7692076555): 16-file drop refused before review; single-file review has Cancel; documents count did not increment in 2.5 s after Upload.
+- [Survey #2222](https://github.com/IsaiahCalvo/Survey/issues/2222#issuecomment-7692076557): deleting a project folder Archives it; files stay on the archived project.
 
 ## What held
 
