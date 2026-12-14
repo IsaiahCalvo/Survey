@@ -1,0 +1,863 @@
+{
+  "jwt": {
+    "before": "3600",
+    "after": "3600"
+  },
+  "attest": {
+    "eddie": "editor",
+    "sample": "E2E Sample Project",
+    "p19": "0",
+    "leftover": "0",
+    "plotJobs": [
+      "P12Pass12Job"
+    ],
+    "jwt": "3600",
+    "ok": true
+  },
+  "inventory": [
+    {
+      "id": "w-send"
+    },
+    {
+      "id": "p-issue"
+    },
+    {
+      "id": "p-duplicate"
+    }
+  ],
+  "probes": [
+    {
+      "id": "s-toast-click",
+      "after": {
+        "dialogs": 1,
+        "menus": 0,
+        "alerts": 0,
+        "toasts": 1,
+        "titles": [
+          "New / Import New project From your Kal Voe account Walkthru Plot Open Walkthru P124ZIG307e…"
+        ],
+        "overflow": "clip visible/clip visible",
+        "href": "http://127.0.0.1:5173/"
+      }
+    },
+    {
+      "id": "w-send",
+      "steps": {
+        "open": {
+          "dialogs": 1,
+          "menus": 0,
+          "alerts": 0,
+          "toasts": 1,
+          "titles": [
+            "Send P124ZIG307e walk Send to Plot Send to Survey Project Choose a project P124ZIG307e job…"
+          ],
+          "overflow": "hidden/visible",
+          "href": "http://127.0.0.1:3000/"
+        },
+        "fit1440": {
+          "open": true,
+          "vp": {
+            "width": 1440,
+            "height": 900
+          },
+          "dialogBox": {
+            "x": 520,
+            "y": 311,
+            "width": 400,
+            "height": 278
+          },
+          "buttonCount": 2,
+          "clipped": []
+        },
+        "typed": null,
+        "afterEsc": {
+          "open": false,
+          "dialogs": 0,
+          "menus": 0,
+          "alerts": 0,
+          "toasts": 1,
+          "titles": [],
+          "overflow": "hidden/visible",
+          "href": "http://127.0.0.1:3000/"
+        },
+        "reopenAfterEscDraft": {
+          "hadTyped": null,
+          "value": null
+        },
+        "scrim": {
+          "x": 508,
+          "y": 327
+        },
+        "afterScrim": {
+          "open": true
+        },
+        "afterX": {
+          "open": false
+        },
+        "afterCancel": {
+          "missing": true
+        },
+        "back": {
+          "hrefBefore": "http://127.0.0.1:3000/?p124hist=1",
+          "hrefAfter": "http://127.0.0.1:3000/",
+          "stillOpen": true
+        }
+      }
+    },
+    {
+      "id": "w-picker-gdrive",
+      "href": "http://127.0.0.1:3000/",
+      "hrefBefore": "http://127.0.0.1:3000/",
+      "dialogs": 1,
+      "titles": [
+        "Google Drive Finish signing in with Google…"
+      ]
+    },
+    {
+      "id": "w-picker-onedrive",
+      "href": "http://127.0.0.1:3000/",
+      "open": {
+        "dialogs": 1,
+        "menus": 0,
+        "alerts": 0,
+        "toasts": 1,
+        "titles": [
+          "Open from OneDrive or SharePoint Checking your Microsoft sign-in…"
+        ],
+        "overflow": "hidden/visible",
+        "href": "http://127.0.0.1:3000/"
+      }
+    },
+    {
+      "id": "w-pin",
+      "skipped": "no Pin tool",
+      "open": {
+        "dialogs": 0,
+        "menus": 0,
+        "alerts": 0,
+        "toasts": 1,
+        "titles": [],
+        "overflow": "hidden/visible",
+        "href": "http://127.0.0.1:3000/walkthroughs/d24f1111-0001-4000-8000-000000000001"
+      }
+    },
+    {
+      "id": "w-lightbox",
+      "skipped": "no media to open"
+    },
+    {
+      "id": "w-phone-share",
+      "open": {
+        "dialogs": 0,
+        "menus": 1,
+        "alerts": 0,
+        "toasts": 1,
+        "titles": [],
+        "overflow": "hidden/visible",
+        "href": "http://127.0.0.1:3000/walkthroughs/d24f1111-0001-4000-8000-000000000001"
+      },
+      "fit": {
+        "open": false
+      }
+    },
+    {
+      "id": "p-issue-fit",
+      "fits": [
+        {
+          "tag": "1280x600",
+          "width": 1280,
+          "height": 600,
+          "fit": {
+            "open": true,
+            "vp": {
+              "width": 1280,
+              "height": 600
+            },
+            "dialogBox": {
+              "x": 360,
+              "y": 84.15625,
+              "width": 560,
+              "height": 431.6875
+            },
+            "buttonCount": 2,
+            "clipped": []
+          }
+        },
+        {
+          "tag": "800x500",
+          "width": 800,
+          "height": 500,
+          "fit": {
+            "open": true,
+            "vp": {
+              "width": 800,
+              "height": 500
+            },
+            "dialogBox": {
+              "x": 120,
+              "y": 34.15625,
+              "width": 560,
+              "height": 431.6875
+            },
+            "buttonCount": 2,
+            "clipped": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "p-calibrate",
+      "disabled": false,
+      "open": {
+        "dialogs": 0,
+        "menus": 0,
+        "alerts": 0,
+        "toasts": 1,
+        "titles": [],
+        "overflow": "hidden/hidden",
+        "href": "http://127.0.0.1:5174/"
+      },
+      "body": "Plot File P124ZIG307e B B1 Saved Issue Floor plan 100% STENCIL Search Blocks CAMERAS IP C C DOORS CR CR · Doors D D · Doors DC DC · Doors MOTIONS MD MD BUTTONS …"
+    },
+    {
+      "id": "p-paste",
+      "skipped": "Paste did not open dialog",
+      "open": {
+        "dialogs": 0,
+        "menus": 0,
+        "alerts": 0,
+        "toasts": 1,
+        "titles": [],
+        "overflow": "hidden/hidden",
+        "href": "http://127.0.0.1:5174/"
+      }
+    },
+    {
+      "id": "p-export",
+      "skipped": "no Export in File (see #929/#834)"
+    },
+    {
+      "id": "s-manage-team",
+      "steps": {
+        "open": {
+          "dialogs": 1,
+          "menus": 0,
+          "titles": [
+            "Manage team P124ZIG307e job Invite Users Role Added PO P124 Owner · creator [redacted] Own…"
+          ],
+          "overflow": "visible/visible",
+          "href": "http://127.0.0.1:5173/"
+        },
+        "fit1440": {
+          "open": true,
+          "vp": {
+            "width": 1440,
+            "height": 900
+          },
+          "dialogBox": {
+            "x": 440,
+            "y": 259.703125,
+            "width": 560,
+            "height": 380.578125
+          },
+          "buttonCount": 7,
+          "clipped": []
+        },
+        "typed": "P124 draft keep",
+        "afterEsc": {
+          "open": true,
+          "dialogs": 1,
+          "menus": 0,
+          "titles": [
+            "Manage team P124ZIG307e job Invite Users Role Added 1 member Done"
+          ],
+          "overflow": "visible/visible",
+          "href": "http://127.0.0.1:5173/"
+        },
+        "reopenAfterEscDraft": {
+          "hadTyped": "P124 draft keep",
+          "value": "P124 draft keep"
+        },
+        "scrim": {
+          "x": 428,
+          "y": 275.703125
+        },
+        "afterScrim": {
+          "open": true
+        },
+        "afterX": {
+          "missing": true
+        },
+        "afterCancel": {
+          "missing": true
+        },
+        "back": {
+          "hrefBefore": "http://127.0.0.1:5173/?p124hist=1",
+          "hrefAfter": "http://127.0.0.1:5173/",
+          "stillOpen": true
+        }
+      }
+    },
+    {
+      "id": "s-invite",
+      "steps": {
+        "open": {
+          "dialogs": 2,
+          "menus": 0,
+          "titles": [
+            "Manage team P124ZIG307e job Invite Users Role Added PO P124 Owner · creator [redacted] Own…",
+            "Invite User P124ZIG307e job Share link Press Copy link to create a secure Viewer link View…"
+          ],
+          "overflow": "visible/visible",
+          "href": "http://127.0.0.1:5173/"
+        },
+        "fit1440": {
+          "open": true,
+          "vp": {
+            "width": 1440,
+            "height": 900
+          },
+          "dialogBox": {
+            "x": 500,
+            "y": 192.03125,
+            "width": 440,
+            "height": 515.9375
+          },
+          "buttonCount": 8,
+          "clipped": []
+        },
+        "typed": "P124 draft keep",
+        "afterEsc": {
+          "open": true,
+          "dialogs": 2,
+          "menus": 0,
+          "titles": [
+            "Manage team P124ZIG307e job Invite Users Role Added 1 member Done",
+            "Invite User P124ZIG307e job Share link Press Copy link to create a secure Viewer link View…"
+          ],
+          "overflow": "visible/visible",
+          "href": "http://127.0.0.1:5173/"
+        },
+        "reopenAfterEscDraft": {
+          "hadTyped": "P124 draft keep",
+          "value": "P124 draft keep"
+        },
+        "scrim": {
+          "x": 488,
+          "y": 208.03125
+        },
+        "afterScrim": {
+          "open": true
+        },
+        "afterX": {
+          "open": true
+        },
+        "afterCancel": {
+          "missing": true
+        },
+        "back": {
+          "hrefBefore": "http://127.0.0.1:5173/?p124hist=1",
+          "hrefAfter": "http://127.0.0.1:5173/",
+          "stillOpen": true
+        }
+      }
+    },
+    {
+      "id": "s-stack-team-invite",
+      "before": 1,
+      "stacked": {
+        "dialogs": 2,
+        "menus": 0,
+        "titles": [
+          "Manage team P124ZIG307e job Invite Users Role Added PO P124 Owner · creator [redacted] Own…",
+          "Invite User P124ZIG307e job Share link Press Copy link to create a secure Viewer link View…"
+        ],
+        "overflow": "visible/visible",
+        "href": "http://127.0.0.1:5173/"
+      },
+      "afterOneEsc": {
+        "dialogs": 1,
+        "menus": 0,
+        "titles": [
+          "Manage team P124ZIG307e job Invite Users Role Added PO P124 Owner · creator [redacted] Own…"
+        ],
+        "overflow": "visible/visible",
+        "href": "http://127.0.0.1:5173/"
+      }
+    },
+    {
+      "id": "s-handoff",
+      "steps": {
+        "open": {
+          "dialogs": 0,
+          "menus": 0,
+          "titles": [],
+          "overflow": "visible/visible",
+          "href": "http://127.0.0.1:5173/"
+        },
+        "fit1440": {
+          "open": false
+        },
+        "typed": null,
+        "afterEsc": {
+          "open": false,
+          "dialogs": 0,
+          "menus": 0,
+          "titles": [],
+          "overflow": "visible/visible",
+          "href": "http://127.0.0.1:5173/"
+        },
+        "reopenAfterEscDraft": {
+          "hadTyped": null,
+          "value": null
+        },
+        "afterX": {
+          "missing": true
+        },
+        "afterCancel": {
+          "missing": true
+        },
+        "back": {
+          "hrefBefore": "http://127.0.0.1:5173/?p124hist=1",
+          "hrefAfter": "http://127.0.0.1:5173/",
+          "stillOpen": false
+        }
+      }
+    },
+    {
+      "id": "s-export",
+      "skipped": "Export project not in menu"
+    },
+    {
+      "id": "s-new-issue",
+      "steps": {
+        "open": {
+          "dialogs": 1,
+          "menus": 0,
+          "titles": [
+            "New issue Title Cancel Create issue"
+          ],
+          "overflow": "visible/visible",
+          "href": "http://127.0.0.1:5173/"
+        },
+        "fit1440": {
+          "open": true,
+          "vp": {
+            "width": 1440,
+            "height": 900
+          },
+          "dialogBox": {
+            "x": 530,
+            "y": 359.25,
+            "width": 380,
+            "height": 181.5
+          },
+          "buttonCount": 3,
+          "clipped": []
+        },
+        "typed": "P124 draft keep",
+        "afterEsc": {
+          "open": false,
+          "dialogs": 0,
+          "menus": 0,
+          "titles": [],
+          "overflow": "visible/visible",
+          "href": "http://127.0.0.1:5173/"
+        },
+        "reopenAfterEscDraft": {
+          "hadTyped": "P124 draft keep",
+          "value": ""
+        },
+        "scrim": {
+          "x": 518,
+          "y": 375.25
+        },
+        "afterScrim": {
+          "open": false
+        },
+        "afterX": {
+          "open": false
+        },
+        "afterCancel": {
+          "open": false
+        },
+        "back": {
+          "hrefBefore": "http://127.0.0.1:5173/?p124hist=1",
+          "hrefAfter": "http://127.0.0.1:5173/",
+          "stillOpen": true
+        }
+      }
+    },
+    {
+      "id": "s-new-issue-fit",
+      "fits": [
+        {
+          "tag": "1280x600",
+          "width": 1280,
+          "height": 600,
+          "fit": {
+            "open": true,
+            "vp": {
+              "width": 1280,
+              "height": 600
+            },
+            "dialogBox": {
+              "x": 450,
+              "y": 209.25,
+              "width": 380,
+              "height": 181.5
+            },
+            "buttonCount": 3,
+            "clipped": []
+          }
+        },
+        {
+          "tag": "800x500",
+          "width": 800,
+          "height": 500,
+          "fit": {
+            "open": false
+          }
+        }
+      ]
+    },
+    {
+      "id": "s-templates-dialog",
+      "steps": {
+        "open": {
+          "dialogs": 0,
+          "menus": 0,
+          "titles": [],
+          "overflow": "visible/visible",
+          "href": "http://127.0.0.1:5173/"
+        },
+        "fit1440": {
+          "open": false
+        },
+        "typed": null,
+        "afterEsc": {
+          "open": false,
+          "dialogs": 0,
+          "menus": 0,
+          "titles": [],
+          "overflow": "visible/visible",
+          "href": "http://127.0.0.1:5173/"
+        },
+        "reopenAfterEscDraft": {
+          "hadTyped": null,
+          "value": null
+        },
+        "afterX": {
+          "missing": true
+        },
+        "afterCancel": {
+          "missing": true
+        },
+        "back": {
+          "hrefBefore": "http://127.0.0.1:5173/?p124hist=1",
+          "hrefAfter": "http://127.0.0.1:5173/",
+          "stillOpen": false
+        }
+      }
+    },
+    {
+      "id": "s-fit-manage",
+      "fits": [
+        {
+          "tag": "1280x600",
+          "width": 1280,
+          "height": 600,
+          "fit": {
+            "open": true,
+            "vp": {
+              "width": 1280,
+              "height": 600
+            },
+            "dialogBox": {
+              "x": 360,
+              "y": 109.703125,
+              "width": 560,
+              "height": 380.578125
+            },
+            "buttonCount": 7,
+            "clipped": []
+          }
+        },
+        {
+          "tag": "800x500",
+          "width": 800,
+          "height": 500,
+          "fit": {
+            "open": false
+          }
+        }
+      ]
+    },
+    {
+      "id": "w-pin-delete",
+      "skipped": "no confirm after Delete",
+      "open": {
+        "dialogs": 0,
+        "menus": 0,
+        "titles": [],
+        "overflow": "hidden/visible",
+        "href": "http://127.0.0.1:3000/walkthroughs/d24f1111-0001-4000-8000-000000000001"
+      }
+    },
+    {
+      "id": "w-phone-more",
+      "open": {
+        "dialogs": 0,
+        "menus": 0,
+        "titles": [],
+        "overflow": "hidden/visible",
+        "href": "http://127.0.0.1:3000/walkthroughs/d24f1111-0001-4000-8000-000000000001"
+      },
+      "fit": {
+        "open": false
+      }
+    },
+    {
+      "id": "p-issue",
+      "steps": {
+        "open": {
+          "dialogs": 1,
+          "menus": 0,
+          "titles": [
+            "Issue Issue one PDF of this Project’s Sheets. Every page is Arch D. Floor plans and Patchi…"
+          ],
+          "overflow": "hidden/hidden",
+          "href": "http://127.0.0.1:5174/"
+        },
+        "fit1440": {
+          "open": true,
+          "vp": {
+            "width": 1440,
+            "height": 900
+          },
+          "dialogBox": {
+            "x": 440,
+            "y": 234.15625,
+            "width": 560,
+            "height": 431.6875
+          },
+          "buttonCount": 2,
+          "clipped": []
+        },
+        "typed": null,
+        "afterEsc": {
+          "open": false,
+          "dialogs": 0,
+          "menus": 0,
+          "titles": [],
+          "overflow": "hidden/hidden",
+          "href": "http://127.0.0.1:5174/"
+        },
+        "reopenAfterEscDraft": {
+          "hadTyped": null,
+          "value": null
+        },
+        "scrim": {
+          "x": 428,
+          "y": 250.15625
+        },
+        "afterScrim": {
+          "open": false
+        },
+        "afterX": {
+          "missing": true
+        },
+        "afterCancel": {
+          "open": false
+        },
+        "back": {
+          "hrefBefore": "http://127.0.0.1:5174/?p124hist=1",
+          "hrefAfter": "http://127.0.0.1:5174/",
+          "stillOpen": true
+        }
+      }
+    },
+    {
+      "id": "p-duplicate",
+      "steps": {
+        "open": {
+          "dialogs": 1,
+          "menus": 1,
+          "titles": [
+            "Duplicate Sheet Copy B1 onto a new Sheet. Tags on the copy use the new building floor. Plo…"
+          ],
+          "overflow": "hidden/hidden",
+          "href": "http://127.0.0.1:5174/"
+        },
+        "fit1440": {
+          "open": true,
+          "vp": {
+            "width": 1440,
+            "height": 900
+          },
+          "dialogBox": {
+            "x": 440,
+            "y": 290.453125,
+            "width": 560,
+            "height": 319.09375
+          },
+          "buttonCount": 2,
+          "clipped": []
+        },
+        "typed": null,
+        "afterEsc": {
+          "open": true,
+          "dialogs": 1,
+          "menus": 0,
+          "titles": [
+            "Duplicate Sheet Copy B1 onto a new Sheet. Tags on the copy use the new building floor. Plo…"
+          ],
+          "overflow": "hidden/hidden",
+          "href": "http://127.0.0.1:5174/"
+        },
+        "reopenAfterEscDraft": {
+          "hadTyped": null,
+          "value": null
+        },
+        "scrim": {
+          "x": 428,
+          "y": 306.453125
+        },
+        "afterScrim": {
+          "open": false
+        },
+        "afterX": {
+          "missing": true
+        },
+        "afterCancel": {
+          "open": false
+        },
+        "back": {
+          "hrefBefore": "http://127.0.0.1:5174/?p124hist=1",
+          "hrefAfter": "http://127.0.0.1:5174/",
+          "stillOpen": true
+        }
+      }
+    },
+    {
+      "id": "p-paste",
+      "skipped": "Paste control did not open dialog",
+      "open": {
+        "dialogs": 0,
+        "menus": 0,
+        "titles": [],
+        "overflow": "hidden/hidden",
+        "href": "http://127.0.0.1:5174/"
+      }
+    },
+    {
+      "id": "p-resize",
+      "steps": {
+        "open": {
+          "dialogs": 1,
+          "menus": 0,
+          "titles": [
+            "Resize this Sheet by ratio Devices and Shapes scale. Title block, Notes, and Underlay stay…"
+          ],
+          "overflow": "hidden/hidden",
+          "href": "http://127.0.0.1:5174/"
+        },
+        "fit1440": {
+          "open": true,
+          "vp": {
+            "width": 1440,
+            "height": 900
+          },
+          "dialogBox": {
+            "x": 450.3125,
+            "y": 327.875,
+            "width": 539.359375,
+            "height": 244.234375
+          },
+          "buttonCount": 2,
+          "clipped": []
+        },
+        "typed": "P124 draft keep",
+        "afterEsc": {
+          "open": true,
+          "dialogs": 1,
+          "menus": 0,
+          "titles": [
+            "Resize this Sheet by ratio Devices and Shapes scale. Title block, Notes, and Underlay stay…"
+          ],
+          "overflow": "hidden/hidden",
+          "href": "http://127.0.0.1:5174/"
+        },
+        "reopenAfterEscDraft": {
+          "hadTyped": "P124 draft keep",
+          "value": "P124 draft keep"
+        },
+        "scrim": {
+          "x": 438.3125,
+          "y": 343.875
+        },
+        "afterScrim": {
+          "open": false
+        },
+        "afterX": {
+          "missing": true
+        },
+        "afterCancel": {
+          "open": false
+        },
+        "back": {
+          "hrefBefore": "http://127.0.0.1:5174/?p124hist=1",
+          "hrefAfter": "http://127.0.0.1:5174/",
+          "stillOpen": true
+        }
+      }
+    },
+    {
+      "id": "p-delete",
+      "skipped": "Delete did not open confirm",
+      "open": {
+        "dialogs": 0,
+        "menus": 0,
+        "titles": [],
+        "overflow": "hidden/hidden",
+        "href": "http://127.0.0.1:5174/"
+      }
+    },
+    {
+      "id": "p-phone-file",
+      "open": {
+        "dialogs": 0,
+        "menus": 0,
+        "titles": [],
+        "overflow": "hidden/hidden",
+        "href": "http://127.0.0.1:5174/"
+      },
+      "fit": {
+        "open": false
+      }
+    },
+    {
+      "id": "p-phone-sheets",
+      "open": {
+        "dialogs": 0,
+        "menus": 0,
+        "titles": [],
+        "overflow": "hidden/hidden",
+        "href": "http://127.0.0.1:5174/"
+      }
+    }
+  ],
+  "failed": [],
+  "notes": [
+    "[2026-12-14T01:08:14.388Z] DO\n    status    \n--------------\n p124-seed-ok\n(1 row)",
+    "[2026-12-14T01:09:25.547Z] doc rows 0",
+    "[2026-12-14T01:09:55.575Z] SURVEY locator.click: Timeout 30000ms exceeded.\nCall log:\n  - waiting for getByText('Projects', { exact: true }).first()\n    - locator resolved to <button class=\"\">…</button>\n  - attempting click action\n    - waiting for element to be visible, enabled and stable\n    - element is visible, enabled and stable\n    - scrolling into view if needed\n    - done scrolling\n    - <div>…</div> from <div data-viewer-tab=\"tab-fda60364-1255-4cbb-af23-7dd1c2a515d6\">…</div> subtree intercepts pointer events\n  - retrying click action\n    - waiting for element to be visible, enabled and stable\n    - element is visible, enabled and stable\n    - scrolling into view if needed\n    - done scrolling\n    - <div data-pdfjs-content=\"true\" data-pdfjs-live-zoom=\"false\">…</div> from <div data-viewer-tab=\"tab-fda60364-1255-4cbb-af23-7dd1c2a515d6\">…</div> subtree intercepts pointer events\n  - retrying click action\n    - waiting 20ms\n    2 × waiting for element to be visible, enabled and stable\n      - element is visible, enabled and stable\n      - scrolling into view if needed\n      - done scrolling\n      - <div data-pdfjs-content=\"true\" data-pdfjs-live-zoom=\"false\">…</div> from <div data-viewer-tab=\"tab-fda60364-1255-4cbb-af23-7dd1c2a515d6\">…</div> subtree intercepts pointer events\n    - retrying click action\n      - waiting 100ms\n    55 × waiting for element to be visible, enabled and stable\n       - element is visible, enabled and stable\n       - scrolling into view if needed\n       - done scrolling\n       - <div data-pdfjs-content=\"true\" data-pdfjs-live-zoom=\"false\">…</div> from <div data-viewer-tab=\"tab-fda60364-1255-4cbb-af23-7dd1c2a515d6\">…</div> subtree intercepts pointer events\n     - retrying click action\n       - waiting 500ms\n",
+    "[2026-12-14T01:11:17.612Z] FAIL p-issue TimeoutError: locator.fill: Timeout 30000ms exceeded.\nCall log:\n  - waiting for getByRole('dialog').or(getByRole('alertdialog')).locator('input:not([type=hidden]):not([type=file]):not([type=checkbox]):not([type=radio]), textarea').first()\n    - locator resolved to <input min=\"1\" step=\"1\" value=\"1\" type=\"number\" data-print-from=\"\" inputmode=\"numeric\"/>\n    - fill(\"P124 draft keep\")\n  - attempting fill action\n    2 × waiting for element to be visible, enabled and editable\n      - element is not vi",
+    "[2026-12-14T01:11:22.098Z] FAIL p-duplicate Error: locator.fill: Error: Cannot type text into input[type=number]\nCall log:\n  - waiting for getByRole('dialog').or(getByRole('alertdialog')).locator('input:not([type=hidden]):not([type=file]):not([type=checkbox]):not([type=radio]), textarea').first()\n    - locator resolved to <input min=\"1\" step=\"1\" value=\"2\" type=\"number\" inputmode=\"numeric\" data-duplicate-floor=\"\"/>\n    - fill(\"P124 draft keep\")\n  - attempting fill action\n    - waiting for element to be visible, enabled and editable\n",
+    "[2026-12-14T01:11:56.531Z] PLOT locator.click: Timeout 30000ms exceeded.\nCall log:\n  - waiting for locator('[data-stencil] button, .stencil button, [data-block]').first()\n    - locator resolved to <button type=\"button\" class=\"rail-collapse\" data-toggle-rail=\"left\" title=\"Collapse the Stencil — F7\" aria-label=\"Collapse the Stencil\">…</button>\n  - attempting click action\n    2 × waiting for element to be visible, enabled and stable\n      - element is visible, enabled and stable\n      - scrolling into view if needed\n      - done scrolling\n      - <p class=\"popover-head\">P124ZIG307e</p> from <div data-region=\"title-bar\" class=\"region region-title-bar\">…</div> subtree intercepts pointer events\n    - retrying click action\n    - waiting 20ms\n    2 × waiting for element to be visible, enabled and stable\n      - element is visible, enabled and stable\n      - scrolling into view if needed\n      - done scrolling\n      - <p class=\"popover-head\">P124ZIG307e</p> from <div data-region=\"title-bar\" class=\"region region-title-bar\">…</div> subtree intercepts pointer events\n    - retrying click action\n      - waiting 100ms\n    58 × waiting for element to be visible, enabled and stable\n       - element is visible, enabled and stable\n       - scrolling into view if needed\n       - done scrolling\n       - <p class=\"popover-head\">P124ZIG307e</p> from <div data-region=\"title-bar\" class=\"region region-title-bar\">…</div> subtree intercepts pointer events\n     - retrying click action\n       - waiting 500ms\n",
+    "[2026-12-14T01:13:04.933Z] DO\n    status    \n--------------\n p124-seed-ok\n(1 row)",
+    "[2026-12-14T01:13:17.801Z] doc rows 0"
+  ],
+  "toasts": [],
+  "followup": true
+}
