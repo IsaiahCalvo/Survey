@@ -1,0 +1,654 @@
+{
+  "jwt": {
+    "before": "3600",
+    "after": "3600"
+  },
+  "attest": {
+    "eddie": "editor",
+    "sample": "E2E Sample Project",
+    "p19": "0",
+    "leftover": "0",
+    "leftoverPhotos": "0",
+    "leftoverJobs": "0",
+    "plotJobs": [
+      "P12Pass12Job"
+    ],
+    "jwt": "3600"
+  },
+  "table": [
+    {
+      "app": "Plot",
+      "surface": "Home",
+      "expected": "P12 listed, not opened",
+      "seen": {
+        "hasP12": true
+      }
+    },
+    {
+      "app": "Survey",
+      "surface": "Hub tabs",
+      "expected": "Photos tab present with project-photos flag",
+      "seen": {
+        "tabs0": [
+          "Files",
+          "Issues",
+          "Tasks",
+          "Activity",
+          "Photos"
+        ],
+        "hasPhotos": true
+      }
+    },
+    {
+      "app": "Survey",
+      "surface": "Photos empty",
+      "expected": "No photos yet + Add photo for owner",
+      "seen": {
+        "emptyCopy": "No photos yet Add site photos here, then link them to issues and tasks. You can also drop or paste pictures. Add photo"
+      }
+    },
+    {
+      "app": "Survey",
+      "surface": "Upload JPG/PNG/EXIF JPEG",
+      "expected": "three tiles; EXIF 6 stored without GPS; landscape vs portrait sizes",
+      "seen": {
+        "tileCount": 3,
+        "db": [
+          {
+            "id": "1e313049-cd14-4557-a53d-40fed7c4b736",
+            "w": 960,
+            "h": 540,
+            "bytes": 11702,
+            "caption": "",
+            "path": "a41f1111-0010-4000-8000-000000000010/1e313049-cd14-4557-a53d-40fed7c4b736.jpg",
+            "marked": null,
+            "by": "c41f1111-0001-4000-8000-000000000001"
+          },
+          {
+            "id": "28f9b3da-a0d2-4279-b19f-953d8e011657",
+            "w": 360,
+            "h": 900,
+            "bytes": 4175,
+            "caption": "",
+            "path": "a41f1111-0010-4000-8000-000000000010/28f9b3da-a0d2-4279-b19f-953d8e011657.png",
+            "marked": null,
+            "by": "c41f1111-0001-4000-8000-000000000001"
+          },
+          {
+            "id": "ad37b276-7a2b-4a3d-9dc5-3de7475d5c87",
+            "w": 240,
+            "h": 640,
+            "bytes": 2958,
+            "caption": "",
+            "path": "a41f1111-0010-4000-8000-000000000010/ad37b276-7a2b-4a3d-9dc5-3de7475d5c87.jpg",
+            "marked": null,
+            "by": "c41f1111-0001-4000-8000-000000000001"
+          }
+        ]
+      }
+    },
+    {
+      "app": "Survey",
+      "surface": "HEIC upload",
+      "expected": "rejected on Photos tab (JPEG/PNG only)",
+      "seen": {
+        "heicToast": "| | | Survey could not add a photo. \"p141-phone.HEIC\" could not be read on this device. Try a JPEG or PNG.",
+        "count": 3
+      }
+    },
+    {
+      "app": "Survey",
+      "surface": "Thumbnail vs full + caption",
+      "expected": "full viewer; caption editable if the column exists",
+      "seen": {
+        "viewerCopy": "Edit image Uploaded by P141 Owner Uploaded on 12/14/2026 at 6:18 AM Links No links Download Delete",
+        "fullBox": {
+          "x": 504.5,
+          "y": 191,
+          "width": 195,
+          "height": 520
+        },
+        "hasCaptionUi": false,
+        "imgNat": {
+          "w": 240,
+          "h": 640,
+          "nw": 195,
+          "nh": 520
+        }
+      }
+    },
+    {
+      "app": "Survey",
+      "surface": "Annotate on photo",
+      "expected": "marked_path set; original path kept",
+      "seen": [
+        {
+          "id": "1e313049-cd14-4557-a53d-40fed7c4b736",
+          "w": 960,
+          "h": 540,
+          "bytes": 11702,
+          "caption": "",
+          "path": "a41f1111-0010-4000-8000-000000000010/1e313049-cd14-4557-a53d-40fed7c4b736.jpg",
+          "marked": null,
+          "by": "c41f1111-0001-4000-8000-000000000001"
+        },
+        {
+          "id": "28f9b3da-a0d2-4279-b19f-953d8e011657",
+          "w": 360,
+          "h": 900,
+          "bytes": 4175,
+          "caption": "",
+          "path": "a41f1111-0010-4000-8000-000000000010/28f9b3da-a0d2-4279-b19f-953d8e011657.png",
+          "marked": null,
+          "by": "c41f1111-0001-4000-8000-000000000001"
+        },
+        {
+          "id": "ad37b276-7a2b-4a3d-9dc5-3de7475d5c87",
+          "w": 240,
+          "h": 640,
+          "bytes": 2958,
+          "caption": "",
+          "path": "a41f1111-0010-4000-8000-000000000010/ad37b276-7a2b-4a3d-9dc5-3de7475d5c87.jpg",
+          "marked": "a41f1111-0010-4000-8000-000000000010/ad37b276-7a2b-4a3d-9dc5-3de7475d5c87-m1.png",
+          "by": "c41f1111-0001-4000-8000-000000000001"
+        }
+      ]
+    },
+    {
+      "app": "Survey",
+      "surface": "Issue attach photos",
+      "expected": "Photos (N) on the issue; links in project_photo_links",
+      "seen": {
+        "itemPhotos": 2,
+        "links": "2"
+      }
+    },
+    {
+      "app": "Survey",
+      "surface": "Unlink vs delete",
+      "expected": "unlink drops the issue chip; Photos tab still has the file",
+      "seen": {
+        "links": "1",
+        "gallery": 5
+      }
+    },
+    {
+      "app": "Survey",
+      "surface": "Reload persistence",
+      "expected": "uploaded + marked photos survive",
+      "seen": {
+        "afterReloadTiles": 5,
+        "markedChip": 1,
+        "db": [
+          {
+            "id": "1e313049-cd14-4557-a53d-40fed7c4b736",
+            "w": 960,
+            "h": 540,
+            "bytes": 11702,
+            "caption": "",
+            "path": "a41f1111-0010-4000-8000-000000000010/1e313049-cd14-4557-a53d-40fed7c4b736.jpg",
+            "marked": null,
+            "by": "c41f1111-0001-4000-8000-000000000001"
+          },
+          {
+            "id": "28f9b3da-a0d2-4279-b19f-953d8e011657",
+            "w": 360,
+            "h": 900,
+            "bytes": 4175,
+            "caption": "",
+            "path": "a41f1111-0010-4000-8000-000000000010/28f9b3da-a0d2-4279-b19f-953d8e011657.png",
+            "marked": null,
+            "by": "c41f1111-0001-4000-8000-000000000001"
+          },
+          {
+            "id": "ad37b276-7a2b-4a3d-9dc5-3de7475d5c87",
+            "w": 240,
+            "h": 640,
+            "bytes": 2958,
+            "caption": "",
+            "path": "a41f1111-0010-4000-8000-000000000010/ad37b276-7a2b-4a3d-9dc5-3de7475d5c87.jpg",
+            "marked": "a41f1111-0010-4000-8000-000000000010/ad37b276-7a2b-4a3d-9dc5-3de7475d5c87-m1.png",
+            "by": "c41f1111-0001-4000-8000-000000000001"
+          },
+          {
+            "id": "d2a41d5f-191a-4374-8413-588dd4c8cc20",
+            "w": 960,
+            "h": 540,
+            "bytes": 11702,
+            "caption": "",
+            "path": "a41f1111-0010-4000-8000-000000000010/d2a41d5f-191a-4374-8413-588dd4c8cc20.jpg",
+            "marked": null,
+            "by": "c41f1111-0001-4000-8000-000000000001"
+          },
+          {
+            "id": "9e7974cd-9846-4472-a8f8-6f95745f65eb",
+            "w": 360,
+            "h": 900,
+            "bytes": 4175,
+            "caption": "",
+            "path": "a41f1111-0010-4000-8000-000000000010/9e7974cd-9846-4472-a8f8-6f95745f65eb.png",
+            "marked": null,
+            "by": "c41f1111-0001-4000-8000-000000000001"
+          }
+        ]
+      }
+    },
+    {
+      "app": "Survey",
+      "surface": "Export project zip vs photos",
+      "expected": "zip includes photos or the Issues CSV names them",
+      "seen": {
+        "failed": true,
+        "dialog": "Export project P141ZIG307e job: 0 files in one zip. Send to Walkthru Send to Plot Files With marks Original files Revisions Current All revisions Also add Comments (.csv per file) Issues and Tasks reg\u2026"
+      }
+    },
+    {
+      "app": "Survey",
+      "surface": "Photos after drawing version",
+      "expected": "project_photos rows unchanged by a new PDF version",
+      "seen": {
+        "up1": "new-file",
+        "up2": "new-file",
+        "photos": 5
+      }
+    },
+    {
+      "app": "Survey",
+      "surface": "Eddie Editor photos",
+      "expected": "editor sees gallery and can add; cannot change account flags",
+      "seen": {
+        "edTiles": 5,
+        "edAdd": true,
+        "count": 6
+      }
+    },
+    {
+      "app": "Survey",
+      "surface": "Vera Viewer permissions",
+      "expected": "sees thumbs + full view; no Add / Edit / Delete",
+      "seen": {
+        "vTiles": 6,
+        "vAdd": false,
+        "vEdit": false,
+        "vDel": false
+      }
+    },
+    {
+      "app": "Survey",
+      "surface": "Vera Viewer issue photos",
+      "expected": "can see linked photos; cannot add",
+      "seen": {
+        "vItemAdd": false
+      }
+    },
+    {
+      "app": "Walkthu",
+      "surface": "Walk photo in Survey",
+      "expected": "Walk pin photo appears on the linked Survey project",
+      "seen": {
+        "copy": "Home Survey Documents Projects Templates Library Archive PV P141 Vera Viewer Synced \u00b7 Free Projects 1 project Ctrl K New project P141ZIG307e job P P P 3 Manage team Files Issues Tasks Activity Photos Files 0 Name Last edited by Edited No files in this project yet. From your Kal Voe account Walkthru \u2026",
+        "hasJpg": true,
+        "error400": true
+      }
+    }
+  ],
+  "notes": [
+    "[2026-12-14T06:18:27.692Z] DO\n    status    | users | projects | seed_events | walks \n--------------+-------+----------+-------------+-------\n p141-seed-ok |     3 |        1 |           5 |     1\n(1 row)",
+    "[2026-12-14T06:18:29.289Z] ROW Plot Home {\"hasP12\":true}",
+    "[2026-12-14T06:18:32.655Z] sign owner {\"ok\":true}",
+    "[2026-12-14T06:18:34.830Z] ROW Survey Hub tabs {\"tabs0\":[\"Files\",\"Issues\",\"Tasks\",\"Activity\",\"Photos\"],\"hasPhotos\":true}",
+    "[2026-12-14T06:18:36.963Z] ROW Survey Photos empty {\"emptyCopy\":\"No photos yet Add site photos here, then link them to issues and tasks. You can also drop or paste pictures. Add photo\"}",
+    "[2026-12-14T06:18:40.307Z] ROW Survey Upload JPG/PNG/EXIF JPEG {\"tileCount\":3,\"db\":[{\"id\":\"1e313049-cd14-4557-a53d-40fed7c4b736\",\"w\":960,\"h\":540,\"bytes\":11702,\"caption\":\"\",\"path\":\"a41f1111-0010-4000-8000-000000000010/1e313049-cd14-4557-a53d-40fed7c4b736.jpg\",\"marked\":null,\"by\":\"c41f1111-0001-4000-8000-000000000001\"},{\"id\":\"28f9b3da-a0d2-4279-b19f-953d8e011657\",\"w\":360,\"h\":900,\"bytes\":4175,\"caption\":\"\",\"path\":\"a41f1111-0010-4000-8000-000000\u2026",
+    "[2026-12-14T06:18:43.195Z] ROW Survey HEIC upload {\"heicToast\":\"| | | Survey could not add a photo. \\\"p141-phone.HEIC\\\" could not be read on this device. Try a JPEG or PNG.\",\"count\":3}",
+    "[2026-12-14T06:18:44.570Z] ROW Survey Thumbnail vs full + caption {\"viewerCopy\":\"Edit image Uploaded by P141 Owner Uploaded on 12/14/2026 at 6:18 AM Links No links Download Delete\",\"fullBox\":{\"x\":504.5,\"y\":191,\"width\":195,\"height\":520},\"hasCaptionUi\":false,\"imgNat\":{\"w\":240,\"h\":640,\"nw\":195,\"nh\":520}}",
+    "[2026-12-14T06:18:47.700Z] ROW Survey Annotate on photo [{\"id\":\"1e313049-cd14-4557-a53d-40fed7c4b736\",\"w\":960,\"h\":540,\"bytes\":11702,\"caption\":\"\",\"path\":\"a41f1111-0010-4000-8000-000000000010/1e313049-cd14-4557-a53d-40fed7c4b736.jpg\",\"marked\":null,\"by\":\"c41f1111-0001-4000-8000-000000000001\"},{\"id\":\"28f9b3da-a0d2-4279-b19f-953d8e011657\",\"w\":360,\"h\":900,\"bytes\":4175,\"caption\":\"\",\"path\":\"a41f1111-0010-4000-8000-000000000010/28f9b3da-a0d2\u2026",
+    "[2026-12-14T06:18:54.097Z] ROW Survey Issue attach photos {\"itemPhotos\":2,\"links\":\"2\"}",
+    "[2026-12-14T06:18:56.033Z] ROW Survey Unlink vs delete {\"links\":\"1\",\"gallery\":5}",
+    "[2026-12-14T06:19:01.268Z] ROW Survey Reload persistence {\"afterReloadTiles\":5,\"markedChip\":1,\"db\":[{\"id\":\"1e313049-cd14-4557-a53d-40fed7c4b736\",\"w\":960,\"h\":540,\"bytes\":11702,\"caption\":\"\",\"path\":\"a41f1111-0010-4000-8000-000000000010/1e313049-cd14-4557-a53d-40fed7c4b736.jpg\",\"marked\":null,\"by\":\"c41f1111-0001-4000-8000-000000000001\"},{\"id\":\"28f9b3da-a0d2-4279-b19f-953d8e011657\",\"w\":360,\"h\":900,\"bytes\":4175,\"caption\":\"\",\"path\":\"a41f1111\u2026",
+    "[2026-12-14T06:19:29.356Z] ROW Survey Export project zip vs photos {\"failed\":true,\"dialog\":\"Export project P141ZIG307e job: 0 files in one zip. Send to Walkthru Send to Plot Files With marks Original files Revisions Current All revisions Also add Comments (.csv per file) Issues and Tasks reg\u2026\"}",
+    "[2026-12-14T06:19:42.015Z] ROW Survey Photos after drawing version {\"up1\":\"new-file\",\"up2\":\"new-file\",\"photos\":5}",
+    "[2026-12-14T06:19:45.228Z] sign editor {\"ok\":true}",
+    "[2026-12-14T06:19:51.172Z] ROW Survey Eddie Editor photos {\"edTiles\":5,\"edAdd\":true,\"count\":6}",
+    "[2026-12-14T06:19:57.129Z] sign viewer {\"ok\":true}",
+    "[2026-12-14T06:20:01.660Z] ROW Survey Vera Viewer permissions {\"vTiles\":6,\"vAdd\":false,\"vEdit\":false,\"vDel\":false}",
+    "[2026-12-14T06:20:04.290Z] ROW Survey Vera Viewer issue photos {\"vItemAdd\":false}",
+    "[2026-12-14T06:20:16.782Z] ROW Walkthu Walk photo in Survey {\"copy\":\"Home Survey Documents Projects Templates Library Archive PV P141 Vera Viewer Synced \u00b7 Free Projects 1 project Ctrl K New project P141ZIG307e job P P P 3 Manage team Files Issues Tasks Activity Photos Files 0 Name Last edited by Edited No files in this project yet. From your Kal Voe account Walkthru \u2026\",\"hasJpg\":true,\"error400\":true}"
+  ],
+  "shas": {
+    "survey": "ea0896ff0",
+    "plot": "2671aee1f",
+    "walkthu": "e3d5943d0"
+  },
+  "survey": {
+    "tabs0": [
+      "Files",
+      "Issues",
+      "Tasks",
+      "Activity",
+      "Photos"
+    ],
+    "viewer": {
+      "viewerCopy": "Edit image Uploaded by P141 Owner Uploaded on 12/14/2026 at 6:18 AM Links No links Download Delete",
+      "fullBox": {
+        "x": 504.5,
+        "y": 191,
+        "width": 195,
+        "height": 520
+      },
+      "hasCaptionUi": false,
+      "imgNat": {
+        "w": 240,
+        "h": 640,
+        "nw": 195,
+        "nh": 520
+      }
+    },
+    "exportZip": {
+      "failed": true,
+      "dialog": "Export project P141ZIG307e job: 0 files in one zip. Send to Walkthru Send to Plot Files With marks Original files Revisions Current All revisions Also add Comments (.csv per file) Issues and Tasks reg\u2026"
+    },
+    "upload1": "new-file",
+    "upload2": "new-file",
+    "viewerPerms": {
+      "vTiles": 6,
+      "vAdd": false,
+      "vEdit": false,
+      "vDel": false
+    },
+    "walkCarry": {
+      "copy": "Home Survey Documents Projects Templates Library Archive PV P141 Vera Viewer Synced \u00b7 Free Projects 1 project Ctrl K New project P141ZIG307e job P P P 3 Manage team Files Issues Tasks Activity Photos Files 0 Name Last edited by Edited No files in this project yet. From your Kal Voe account Walkthru \u2026",
+      "hasJpg": true,
+      "error400": true
+    }
+  },
+  "walk": {
+    "open": {
+      "copy": "Home Walkthru Documents 1 Projects Templates 0 Archive PO P141 Owner Synced \u00b7 Pro Documents 1 document Search documents Select New / Import File Project Last edited \u2193 Size P141-W1 P141ZIG307e job 7:00 AM Dec 14, 2026 Preview P141-W1 P141ZIG307e job Last edited Dec 14, 2026 Created Dec 14, 2026 Open \u2026",
+      "afterPhoto": "Home Walkthru Documents 1 Projects Templates 0 Archive PO P141 Owner Synced \u00b7 Pro Documents 1 document Search documents Select New / Import Could not prepare this upload. Retry File Project Last edited \u2193 Size P141-W1 P141ZIG307e job 7:00 AM Dec 14, 2026 Preview P141-W1 P141ZIG307e job Last edited De\u2026"
+    }
+  },
+  "plot": {},
+  "http": [
+    {
+      "status": 503,
+      "url": "http://127.0.0.1:54421/functions/v1/sheet-sync"
+    }
+  ],
+  "photos": {
+    "afterThree": [
+      {
+        "id": "1e313049-cd14-4557-a53d-40fed7c4b736",
+        "w": 960,
+        "h": 540,
+        "bytes": 11702,
+        "caption": "",
+        "path": "a41f1111-0010-4000-8000-000000000010/1e313049-cd14-4557-a53d-40fed7c4b736.jpg",
+        "marked": null,
+        "by": "c41f1111-0001-4000-8000-000000000001"
+      },
+      {
+        "id": "28f9b3da-a0d2-4279-b19f-953d8e011657",
+        "w": 360,
+        "h": 900,
+        "bytes": 4175,
+        "caption": "",
+        "path": "a41f1111-0010-4000-8000-000000000010/28f9b3da-a0d2-4279-b19f-953d8e011657.png",
+        "marked": null,
+        "by": "c41f1111-0001-4000-8000-000000000001"
+      },
+      {
+        "id": "ad37b276-7a2b-4a3d-9dc5-3de7475d5c87",
+        "w": 240,
+        "h": 640,
+        "bytes": 2958,
+        "caption": "",
+        "path": "a41f1111-0010-4000-8000-000000000010/ad37b276-7a2b-4a3d-9dc5-3de7475d5c87.jpg",
+        "marked": null,
+        "by": "c41f1111-0001-4000-8000-000000000001"
+      }
+    ],
+    "afterHeic": [
+      {
+        "id": "1e313049-cd14-4557-a53d-40fed7c4b736",
+        "w": 960,
+        "h": 540,
+        "bytes": 11702,
+        "caption": "",
+        "path": "a41f1111-0010-4000-8000-000000000010/1e313049-cd14-4557-a53d-40fed7c4b736.jpg",
+        "marked": null,
+        "by": "c41f1111-0001-4000-8000-000000000001"
+      },
+      {
+        "id": "28f9b3da-a0d2-4279-b19f-953d8e011657",
+        "w": 360,
+        "h": 900,
+        "bytes": 4175,
+        "caption": "",
+        "path": "a41f1111-0010-4000-8000-000000000010/28f9b3da-a0d2-4279-b19f-953d8e011657.png",
+        "marked": null,
+        "by": "c41f1111-0001-4000-8000-000000000001"
+      },
+      {
+        "id": "ad37b276-7a2b-4a3d-9dc5-3de7475d5c87",
+        "w": 240,
+        "h": 640,
+        "bytes": 2958,
+        "caption": "",
+        "path": "a41f1111-0010-4000-8000-000000000010/ad37b276-7a2b-4a3d-9dc5-3de7475d5c87.jpg",
+        "marked": null,
+        "by": "c41f1111-0001-4000-8000-000000000001"
+      }
+    ],
+    "afterMarkup": [
+      {
+        "id": "1e313049-cd14-4557-a53d-40fed7c4b736",
+        "w": 960,
+        "h": 540,
+        "bytes": 11702,
+        "caption": "",
+        "path": "a41f1111-0010-4000-8000-000000000010/1e313049-cd14-4557-a53d-40fed7c4b736.jpg",
+        "marked": null,
+        "by": "c41f1111-0001-4000-8000-000000000001"
+      },
+      {
+        "id": "28f9b3da-a0d2-4279-b19f-953d8e011657",
+        "w": 360,
+        "h": 900,
+        "bytes": 4175,
+        "caption": "",
+        "path": "a41f1111-0010-4000-8000-000000000010/28f9b3da-a0d2-4279-b19f-953d8e011657.png",
+        "marked": null,
+        "by": "c41f1111-0001-4000-8000-000000000001"
+      },
+      {
+        "id": "ad37b276-7a2b-4a3d-9dc5-3de7475d5c87",
+        "w": 240,
+        "h": 640,
+        "bytes": 2958,
+        "caption": "",
+        "path": "a41f1111-0010-4000-8000-000000000010/ad37b276-7a2b-4a3d-9dc5-3de7475d5c87.jpg",
+        "marked": "a41f1111-0010-4000-8000-000000000010/ad37b276-7a2b-4a3d-9dc5-3de7475d5c87-m1.png",
+        "by": "c41f1111-0001-4000-8000-000000000001"
+      }
+    ],
+    "links": "2",
+    "linksAfterUnlink": "1",
+    "afterVersion": [
+      {
+        "id": "1e313049-cd14-4557-a53d-40fed7c4b736",
+        "w": 960,
+        "h": 540,
+        "bytes": 11702,
+        "caption": "",
+        "path": "a41f1111-0010-4000-8000-000000000010/1e313049-cd14-4557-a53d-40fed7c4b736.jpg",
+        "marked": null,
+        "by": "c41f1111-0001-4000-8000-000000000001"
+      },
+      {
+        "id": "28f9b3da-a0d2-4279-b19f-953d8e011657",
+        "w": 360,
+        "h": 900,
+        "bytes": 4175,
+        "caption": "",
+        "path": "a41f1111-0010-4000-8000-000000000010/28f9b3da-a0d2-4279-b19f-953d8e011657.png",
+        "marked": null,
+        "by": "c41f1111-0001-4000-8000-000000000001"
+      },
+      {
+        "id": "ad37b276-7a2b-4a3d-9dc5-3de7475d5c87",
+        "w": 240,
+        "h": 640,
+        "bytes": 2958,
+        "caption": "",
+        "path": "a41f1111-0010-4000-8000-000000000010/ad37b276-7a2b-4a3d-9dc5-3de7475d5c87.jpg",
+        "marked": "a41f1111-0010-4000-8000-000000000010/ad37b276-7a2b-4a3d-9dc5-3de7475d5c87-m1.png",
+        "by": "c41f1111-0001-4000-8000-000000000001"
+      },
+      {
+        "id": "d2a41d5f-191a-4374-8413-588dd4c8cc20",
+        "w": 960,
+        "h": 540,
+        "bytes": 11702,
+        "caption": "",
+        "path": "a41f1111-0010-4000-8000-000000000010/d2a41d5f-191a-4374-8413-588dd4c8cc20.jpg",
+        "marked": null,
+        "by": "c41f1111-0001-4000-8000-000000000001"
+      },
+      {
+        "id": "9e7974cd-9846-4472-a8f8-6f95745f65eb",
+        "w": 360,
+        "h": 900,
+        "bytes": 4175,
+        "caption": "",
+        "path": "a41f1111-0010-4000-8000-000000000010/9e7974cd-9846-4472-a8f8-6f95745f65eb.png",
+        "marked": null,
+        "by": "c41f1111-0001-4000-8000-000000000001"
+      }
+    ],
+    "asEditor": [
+      {
+        "id": "1e313049-cd14-4557-a53d-40fed7c4b736",
+        "w": 960,
+        "h": 540,
+        "bytes": 11702,
+        "caption": "",
+        "path": "a41f1111-0010-4000-8000-000000000010/1e313049-cd14-4557-a53d-40fed7c4b736.jpg",
+        "marked": null,
+        "by": "c41f1111-0001-4000-8000-000000000001"
+      },
+      {
+        "id": "28f9b3da-a0d2-4279-b19f-953d8e011657",
+        "w": 360,
+        "h": 900,
+        "bytes": 4175,
+        "caption": "",
+        "path": "a41f1111-0010-4000-8000-000000000010/28f9b3da-a0d2-4279-b19f-953d8e011657.png",
+        "marked": null,
+        "by": "c41f1111-0001-4000-8000-000000000001"
+      },
+      {
+        "id": "ad37b276-7a2b-4a3d-9dc5-3de7475d5c87",
+        "w": 240,
+        "h": 640,
+        "bytes": 2958,
+        "caption": "",
+        "path": "a41f1111-0010-4000-8000-000000000010/ad37b276-7a2b-4a3d-9dc5-3de7475d5c87.jpg",
+        "marked": "a41f1111-0010-4000-8000-000000000010/ad37b276-7a2b-4a3d-9dc5-3de7475d5c87-m1.png",
+        "by": "c41f1111-0001-4000-8000-000000000001"
+      },
+      {
+        "id": "d2a41d5f-191a-4374-8413-588dd4c8cc20",
+        "w": 960,
+        "h": 540,
+        "bytes": 11702,
+        "caption": "",
+        "path": "a41f1111-0010-4000-8000-000000000010/d2a41d5f-191a-4374-8413-588dd4c8cc20.jpg",
+        "marked": null,
+        "by": "c41f1111-0001-4000-8000-000000000001"
+      },
+      {
+        "id": "9e7974cd-9846-4472-a8f8-6f95745f65eb",
+        "w": 360,
+        "h": 900,
+        "bytes": 4175,
+        "caption": "",
+        "path": "a41f1111-0010-4000-8000-000000000010/9e7974cd-9846-4472-a8f8-6f95745f65eb.png",
+        "marked": null,
+        "by": "c41f1111-0001-4000-8000-000000000001"
+      },
+      {
+        "id": "bbe0ba41-f907-4360-b70a-483b2a61af57",
+        "w": 360,
+        "h": 900,
+        "bytes": 4175,
+        "caption": "",
+        "path": "a41f1111-0010-4000-8000-000000000010/bbe0ba41-f907-4360-b70a-483b2a61af57.png",
+        "marked": null,
+        "by": "c41f1111-0002-4000-8000-000000000002"
+      }
+    ],
+    "finalBeforeWipe": [
+      {
+        "id": "1e313049-cd14-4557-a53d-40fed7c4b736",
+        "w": 960,
+        "h": 540,
+        "bytes": 11702,
+        "caption": "",
+        "path": "a41f1111-0010-4000-8000-000000000010/1e313049-cd14-4557-a53d-40fed7c4b736.jpg",
+        "marked": null,
+        "by": "c41f1111-0001-4000-8000-000000000001"
+      },
+      {
+        "id": "28f9b3da-a0d2-4279-b19f-953d8e011657",
+        "w": 360,
+        "h": 900,
+        "bytes": 4175,
+        "caption": "",
+        "path": "a41f1111-0010-4000-8000-000000000010/28f9b3da-a0d2-4279-b19f-953d8e011657.png",
+        "marked": null,
+        "by": "c41f1111-0001-4000-8000-000000000001"
+      },
+      {
+        "id": "ad37b276-7a2b-4a3d-9dc5-3de7475d5c87",
+        "w": 240,
+        "h": 640,
+        "bytes": 2958,
+        "caption": "",
+        "path": "a41f1111-0010-4000-8000-000000000010/ad37b276-7a2b-4a3d-9dc5-3de7475d5c87.jpg",
+        "marked": "a41f1111-0010-4000-8000-000000000010/ad37b276-7a2b-4a3d-9dc5-3de7475d5c87-m1.png",
+        "by": "c41f1111-0001-4000-8000-000000000001"
+      },
+      {
+        "id": "d2a41d5f-191a-4374-8413-588dd4c8cc20",
+        "w": 960,
+        "h": 540,
+        "bytes": 11702,
+        "caption": "",
+        "path": "a41f1111-0010-4000-8000-000000000010/d2a41d5f-191a-4374-8413-588dd4c8cc20.jpg",
+        "marked": null,
+        "by": "c41f1111-0001-4000-8000-000000000001"
+      },
+      {
+        "id": "9e7974cd-9846-4472-a8f8-6f95745f65eb",
+        "w": 360,
+        "h": 900,
+        "bytes": 4175,
+        "caption": "",
+        "path": "a41f1111-0010-4000-8000-000000000010/9e7974cd-9846-4472-a8f8-6f95745f65eb.png",
+        "marked": null,
+        "by": "c41f1111-0001-4000-8000-000000000001"
+      },
+      {
+        "id": "bbe0ba41-f907-4360-b70a-483b2a61af57",
+        "w": 360,
+        "h": 900,
+        "bytes": 4175,
+        "caption": "",
+        "path": "a41f1111-0010-4000-8000-000000000010/bbe0ba41-f907-4360-b70a-483b2a61af57.png",
+        "marked": null,
+        "by": "c41f1111-0002-4000-8000-000000000002"
+      }
+    ]
+  },
+  "pageErrors": []
+}
