@@ -1,0 +1,932 @@
+{
+  "jwt": {
+    "before": "3600",
+    "after": "3600"
+  },
+  "attest": {
+    "eddie": "editor",
+    "sample": "E2E Sample Project",
+    "p19": "0",
+    "leftover": "0",
+    "plotJobs": [
+      "P12Pass12Job"
+    ],
+    "jwt": "3600"
+  },
+  "table": [
+    {
+      "app": "Survey",
+      "surface": "Documents default",
+      "seen": {
+        "names": [
+          "zzz.pdf",
+          "AAA.pdf",
+          "mixedCase.pdf",
+          "📋.pdf",
+          "café.pdf",
+          "100.pdf",
+          "2.pdf",
+          "10.pdf"
+        ],
+        "count": 20
+      }
+    },
+    {
+      "app": "Survey",
+      "surface": "Documents File asc",
+      "seen": {
+        "names": [
+          "📋.pdf",
+          "2.pdf",
+          "10.pdf",
+          "100.pdf",
+          "AAA.pdf",
+          "café.pdf",
+          "mixedCase.pdf",
+          "Twin.pdf",
+          "twin.pdf",
+          "zzz.pdf",
+          "📋.pdf📋 job · Dec 14, 2026 · 80 B",
+          "2.pdf2 job · Dec 14, 2026 · 2 B",
+          "10.pdf10 job · Dec 14, 2026 · 10 B",
+          "100.pdf100 job · Dec 14, 2026 · 100 B",
+          "AAA.pdfP132ZIG307e job · Dec 14, 2026 · 5 B",
+          "café.pdfcafé job · Dec 14, 2026 · 50 B",
+          "mixedCase.pdfmixedCase job · Dec 14, 2026 · 30 B",
+          "Twin.pdfTwin · Dec 14, 2026 · 20 B",
+          "twin.pdfTwin · Dec 14, 2026 · 20 B",
+          "zzz.pdfP132ZIG307e job · Dec 14, 2026 · 200 B"
+        ],
+        "natural": true
+      }
+    },
+    {
+      "app": "Survey",
+      "surface": "Documents File desc",
+      "seen": {
+        "names": [
+          "📋.pdf",
+          "2.pdf",
+          "10.pdf",
+          "100.pdf",
+          "AAA.pdf",
+          "café.pdf",
+          "mixedCase.pdf",
+          "Twin.pdf",
+          "twin.pdf",
+          "zzz.pdf",
+          "📋.pdf📋 job · Dec 14, 2026 · 80 B",
+          "2.pdf2 job · Dec 14, 2026 · 2 B",
+          "10.pdf10 job · Dec 14, 2026 · 10 B",
+          "100.pdf100 job · Dec 14, 2026 · 100 B",
+          "AAA.pdfP132ZIG307e job · Dec 14, 2026 · 5 B",
+          "café.pdfcafé job · Dec 14, 2026 · 50 B",
+          "mixedCase.pdfmixedCase job · Dec 14, 2026 · 30 B",
+          "Twin.pdfTwin · Dec 14, 2026 · 20 B",
+          "twin.pdfTwin · Dec 14, 2026 · 20 B",
+          "zzz.pdfP132ZIG307e job · Dec 14, 2026 · 200 B"
+        ]
+      }
+    },
+    {
+      "app": "Survey",
+      "surface": "Documents sort after nav",
+      "seen": {
+        "beforeNav": [
+          "📋.pdf",
+          "2.pdf",
+          "10.pdf",
+          "100.pdf",
+          "AAA.pdf",
+          "café.pdf",
+          "mixedCase.pdf",
+          "Twin.pdf",
+          "twin.pdf",
+          "zzz.pdf",
+          "📋.pdf📋 job · Dec 14, 2026 · 80 B",
+          "2.pdf2 job · Dec 14, 2026 · 2 B",
+          "10.pdf10 job · Dec 14, 2026 · 10 B",
+          "100.pdf100 job · Dec 14, 2026 · 100 B",
+          "AAA.pdfP132ZIG307e job · Dec 14, 2026 · 5 B",
+          "café.pdfcafé job · Dec 14, 2026 · 50 B",
+          "mixedCase.pdfmixedCase job · Dec 14, 2026 · 30 B",
+          "Twin.pdfTwin · Dec 14, 2026 · 20 B",
+          "twin.pdfTwin · Dec 14, 2026 · 20 B",
+          "zzz.pdfP132ZIG307e job · Dec 14, 2026 · 200 B"
+        ],
+        "afterNav": [
+          "zzz.pdf",
+          "AAA.pdf",
+          "mixedCase.pdf",
+          "📋.pdf",
+          "café.pdf",
+          "100.pdf",
+          "2.pdf",
+          "10.pdf",
+          "Twin.pdf",
+          "twin.pdf",
+          "zzz.pdfP132ZIG307e job · Dec 14, 2026 · 200 B",
+          "AAA.pdfP132ZIG307e job · Dec 14, 2026 · 5 B",
+          "mixedCase.pdfmixedCase job · Dec 14, 2026 · 30 B",
+          "📋.pdf📋 job · Dec 14, 2026 · 80 B",
+          "café.pdfcafé job · Dec 14, 2026 · 50 B",
+          "100.pdf100 job · Dec 14, 2026 · 100 B",
+          "2.pdf2 job · Dec 14, 2026 · 2 B",
+          "10.pdf10 job · Dec 14, 2026 · 10 B",
+          "Twin.pdfTwin · Dec 14, 2026 · 20 B",
+          "twin.pdfTwin · Dec 14, 2026 · 20 B"
+        ],
+        "kept": false
+      }
+    },
+    {
+      "app": "Survey",
+      "surface": "Documents sort after reload",
+      "seen": {
+        "first": "zzz.pdf",
+        "kept": false,
+        "names": [
+          "zzz.pdf",
+          "AAA.pdf",
+          "mixedCase.pdf",
+          "📋.pdf",
+          "café.pdf",
+          "100.pdf",
+          "2.pdf",
+          "10.pdf"
+        ]
+      }
+    },
+    {
+      "app": "Survey",
+      "surface": "Projects list",
+      "seen": {
+        "names": [
+          "Future 2099 job",
+          "mixedCase job",
+          "Twin",
+          "📋 job",
+          "café job",
+          "100 job",
+          "10 job",
+          "2 job",
+          "P132ZIG307e job",
+          "SameTime A",
+          "SameTime B",
+          "Old 1999 job",
+          "Future 2099 jobP1",
+          "mixedCase jobP1",
+          "TwinP1",
+          "📋 jobP1",
+          "café jobP1",
+          "100 jobP1",
+          "10 jobP1",
+          "2 jobP1",
+          "P132ZIG307e jobPAA6",
+          "SameTime AP1",
+          "SameTime BP1",
+          "Old 1999 jobP1"
+        ],
+        "natural": false
+      }
+    },
+    {
+      "app": "Survey",
+      "surface": "Project Files",
+      "seen": {
+        "text": "Files 2 Name Last edited by Edited zzz.pdf PO P132 Today AAA.pdf PO P132 Today From your Kal Voe account Walkthru Future walk 0 drawings · 0 nodes · added Just now Open walk Site photos 0 Audio 0 Video 0 Notes 0 Next actions 0 Team PO P132 Owner Owner AL Alex Editor AL alex Viewe…"
+      }
+    },
+    {
+      "app": "Survey",
+      "surface": "Issues default",
+      "seen": {
+        "titles": [
+          "Archived 10",
+          "zzz",
+          "AAA",
+          "mixedCase",
+          "Twin",
+          "Twin",
+          "📋",
+          "café",
+          "100",
+          "10",
+          "2"
+        ]
+      }
+    },
+    {
+      "app": "Survey",
+      "surface": "Issues Summary asc",
+      "seen": {
+        "titles": [
+          "10",
+          "100",
+          "2",
+          "AAA",
+          "Archived 10",
+          "café",
+          "mixedCase",
+          "Twin",
+          "Twin",
+          "zzz",
+          "📋"
+        ],
+        "natural": false
+      }
+    },
+    {
+      "app": "Survey",
+      "surface": "Issues Due",
+      "seen": {
+        "titles": [
+          "AAA",
+          "2",
+          "mixedCase",
+          "Archived 10",
+          "10",
+          "Twin",
+          "📋",
+          "100",
+          "zzz",
+          "Twin",
+          "café"
+        ],
+        "text": "ISS-9 AAA old In Review ZE Zed — Jan 1, 1999 ISS-1 2 hot Open PO P132 Owner — Dec 1 ISS-8 mixedCase mix Open PO P132 Owner — Dec 15 ISS-11 Archived 10 arch Open PO P132 Owner — Dec 16 ISS-2 10 soon Draft AL Alex — Dec 16 ISS-6 Twin twin Open AL alex — Dec 20 ISS-5 📋 emoji Approved BO 📋 Bot — Dec 20 ISS-3 100 future Pending Unassigned — Dec 31, 2099 ISS-10 …"
+      }
+    },
+    {
+      "app": "Survey",
+      "surface": "Issues combined filters",
+      "seen": {
+        "titles": [
+          "mixedCase",
+          "Archived 10",
+          "Twin"
+        ],
+        "chips": "Created by me Assigned to me Due soon Overdue Unstarted 2 Started 6 Done 3 arch café done emoji future hot mix old soon twin Any assignee",
+        "comboText": "Home Survey Documents Projects Templates Archive PO P132 Owner Synced · Pro Projects 12 projects Ctrl K New project Future 2099 job P 1 mixedCase job P 1 Twin P 1 📋 job P 1 café job P 1 100 job P 1 10 job P 1 2 job P 1 P132ZIG307e job P A A 6 SameTime A P 1 SameTime B P 1 Old 1999 job P 1 New / Import Send to Plot Send to Walkthru Manage team Open all Files…",
+        "comboCount": 3
+      }
+    },
+    {
+      "app": "Survey",
+      "surface": "Issues empty filters",
+      "seen": {
+        "titles": [],
+        "emptyText": "No issues match these filters Clear filters"
+      }
+    },
+    {
+      "app": "Survey",
+      "surface": "Issues clear filters",
+      "seen": {
+        "titles": [
+          "AAA",
+          "2",
+          "mixedCase",
+          "Archived 10",
+          "10",
+          "Twin",
+          "📋",
+          "100",
+          "zzz",
+          "Twin",
+          "café"
+        ],
+        "count": 11
+      }
+    },
+    {
+      "app": "Survey",
+      "surface": "Issues after reload",
+      "seen": {
+        "titles": [
+          "Archived 10",
+          "zzz",
+          "AAA",
+          "mixedCase",
+          "Twin",
+          "Twin",
+          "📋",
+          "café",
+          "100",
+          "10",
+          "2"
+        ]
+      }
+    },
+    {
+      "app": "Survey",
+      "surface": "Members",
+      "seen": {
+        "text": "",
+        "sortControl": false
+      }
+    },
+    {
+      "app": "Survey",
+      "surface": "Archive A–Z",
+      "seen": {
+        "names": [],
+        "text": "Home Survey Documents Projects Templates Archive PO P132 Owner Synced · Pro Archive 4 items All types Ctrl K Name Type Archived ↓ Days remaining 2-arch.pdf Document Dec 14, 2026 31 days 10-arch.pdf Document Dec 13, 2026 30 days 100-arch.pdf Document Dec 12, 2026 29 days café-arch.pdf Document Jan 2, 1999 Today"
+      }
+    },
+    {
+      "app": "Walkthu",
+      "surface": "Documents default",
+      "seen": {
+        "names": [
+          "Future walk",
+          "📋 walk",
+          "café walk",
+          "100 walk",
+          "Twin walk",
+          "Twin walk",
+          "10 walk",
+          "2 walk",
+          "mixedCase walk"
+        ]
+      }
+    },
+    {
+      "app": "Walkthu",
+      "surface": "File asc",
+      "seen": {
+        "names": [
+          "📋 walk",
+          "2 walk",
+          "10 walk",
+          "100 walk",
+          "café walk",
+          "Future walk",
+          "mixedCase walk",
+          "Twin walk",
+          "Twin walk"
+        ],
+        "natural": true
+      }
+    },
+    {
+      "app": "Walkthu",
+      "surface": "Count vs rows",
+      "seen": {
+        "rows": 9,
+        "label": "Home Walkthru Documents 9 Projects Templates 0 Archive PO P132 Owner Synced · Pro Documents 9 documents Search documents Select New / Import File ↓ Project Last edited Size Twin walk Twin 5:00 AM Dec …"
+      }
+    },
+    {
+      "app": "Walkthu",
+      "surface": "File sort after reload",
+      "seen": {
+        "walksReload": [
+          "Future walk",
+          "📋 walk",
+          "café walk",
+          "100 walk",
+          "Twin walk",
+          "Twin walk",
+          "10 walk",
+          "2 walk",
+          "mixedCase walk"
+        ],
+        "kept": false
+      }
+    },
+    {
+      "app": "Plot",
+      "surface": "Recent",
+      "seen": {
+        "items": [
+          "10 job · 10 job.plt",
+          "100 job · 100 job.plt",
+          "2 job · 2 job.plt",
+          "P12Pass12Job · P12Pass12Plot.plt",
+          "P132ZIG307e · P132ZIG307e.plt",
+          "Twin · Twin.plt",
+          "café job · café job.plt",
+          "emoji job · emoji job.plt"
+        ],
+        "natural": false
+      }
+    },
+    {
+      "app": "Plot",
+      "surface": "Sheet tabs",
+      "seen": {
+        "tabs": [
+          "A1",
+          "A2",
+          "A3",
+          "A4",
+          "A5",
+          "A6"
+        ],
+        "tabTitles": [
+          "A1 · 2",
+          "A2 · 10",
+          "A3 · 100",
+          "A4 · café",
+          "A5 · Twin",
+          "A6 · Twin"
+        ]
+      }
+    }
+  ],
+  "notes": [
+    "[2026-12-14T04:37:04.107Z] DO\n    status    | users | projects | docs | items | walks \n--------------+-------+----------+------+-------+-------\n p132-seed-ok |     6 |       12 |   14 |    11 |     9\n(1 row)",
+    "[2026-12-14T04:37:04.245Z] plotGen plot-ok 2 job|10 job|100 job|café job|emoji job|Twin|mixedCase job|P132ZIG307e status=0",
+    "[2026-12-14T04:37:06.786Z] sign survey {\"ok\":true}",
+    "[2026-12-14T04:37:09.064Z] ROW Survey Documents default {\"names\":[\"zzz.pdf\",\"AAA.pdf\",\"mixedCase.pdf\",\"📋.pdf\",\"café.pdf\",\"100.pdf\",\"2.pdf\",\"10.pdf\"],\"count\":20}",
+    "[2026-12-14T04:37:10.267Z] ROW Survey Documents File asc {\"names\":[\"📋.pdf\",\"2.pdf\",\"10.pdf\",\"100.pdf\",\"AAA.pdf\",\"café.pdf\",\"mixedCase.pdf\",\"Twin.pdf\",\"twin.pdf\",\"zzz.pdf\",\"📋.pdf📋 job · Dec 14, 2026 · 80 B\",\"2.pdf2 job · Dec 14, 2026 · 2 B\",\"10.pdf10 job · Dec 14, 2026 · 10 B\",\"100.pdf100 job · Dec 14, 2026 · 100 B\",\"AAA.pdfP132ZIG307e job · Dec 14, 2026 · 5 B\",\"café.pdfca…",
+    "[2026-12-14T04:37:11.348Z] ROW Survey Documents File desc {\"names\":[\"📋.pdf\",\"2.pdf\",\"10.pdf\",\"100.pdf\",\"AAA.pdf\",\"café.pdf\",\"mixedCase.pdf\",\"Twin.pdf\",\"twin.pdf\",\"zzz.pdf\",\"📋.pdf📋 job · Dec 14, 2026 · 80 B\",\"2.pdf2 job · Dec 14, 2026 · 2 B\",\"10.pdf10 job · Dec 14, 2026 · 10 B\",\"100.pdf100 job · Dec 14, 2026 · 100 B\",\"AAA.pdfP132ZIG307e job · Dec 14, 2026 · 5 B\",\"café.pdfca…",
+    "[2026-12-14T04:37:16.460Z] ROW Survey Documents sort after nav {\"beforeNav\":[\"📋.pdf\",\"2.pdf\",\"10.pdf\",\"100.pdf\",\"AAA.pdf\",\"café.pdf\",\"mixedCase.pdf\",\"Twin.pdf\",\"twin.pdf\",\"zzz.pdf\",\"📋.pdf📋 job · Dec 14, 2026 · 80 B\",\"2.pdf2 job · Dec 14, 2026 · 2 B\",\"10.pdf10 job · Dec 14, 2026 · 10 B\",\"100.pdf100 job · Dec 14, 2026 · 100 B\",\"AAA.pdfP132ZIG307e job · Dec 14, 2026 · 5 B\",\"café.p…",
+    "[2026-12-14T04:37:20.809Z] ROW Survey Documents sort after reload {\"first\":\"zzz.pdf\",\"kept\":false,\"names\":[\"zzz.pdf\",\"AAA.pdf\",\"mixedCase.pdf\",\"📋.pdf\",\"café.pdf\",\"100.pdf\",\"2.pdf\",\"10.pdf\"]}",
+    "[2026-12-14T04:37:23.077Z] ROW Survey Projects list {\"names\":[\"Future 2099 job\",\"mixedCase job\",\"Twin\",\"📋 job\",\"café job\",\"100 job\",\"10 job\",\"2 job\",\"P132ZIG307e job\",\"SameTime A\",\"SameTime B\",\"Old 1999 job\",\"Future 2099 jobP1\",\"mixedCase jobP1\",\"TwinP1\",\"📋 jobP1\",\"café jobP1\",\"100 jobP1\",\"10 jobP1\",\"2 jobP1\",\"P132ZIG307e jobPAA6\",\"SameTime AP1\",\"SameTime BP1\",\"Old 19…",
+    "[2026-12-14T04:37:24.443Z] ROW Survey Project Files {\"text\":\"Files 2 Name Last edited by Edited zzz.pdf PO P132 Today AAA.pdf PO P132 Today From your Kal Voe account Walkthru Future walk 0 drawings · 0 nodes · added Just now Open walk Site photos 0 Audio 0 Video 0 Notes 0 Next actions 0 Team PO P132 Owner Owner AL Alex Editor AL alex Viewe…\"}",
+    "[2026-12-14T04:37:26.977Z] ROW Survey Issues default {\"titles\":[\"Archived 10\",\"zzz\",\"AAA\",\"mixedCase\",\"Twin\",\"Twin\",\"📋\",\"café\",\"100\",\"10\",\"2\"]}",
+    "[2026-12-14T04:37:27.975Z] ROW Survey Issues Summary asc {\"titles\":[\"10\",\"100\",\"2\",\"AAA\",\"Archived 10\",\"café\",\"mixedCase\",\"Twin\",\"Twin\",\"zzz\",\"📋\"],\"natural\":false}",
+    "[2026-12-14T04:37:29.578Z] ROW Survey Issues Due {\"titles\":[\"AAA\",\"2\",\"mixedCase\",\"Archived 10\",\"10\",\"Twin\",\"📋\",\"100\",\"zzz\",\"Twin\",\"café\"],\"text\":\"ISS-9 AAA old In Review ZE Zed — Jan 1, 1999 ISS-1 2 hot Open PO P132 Owner — Dec 1 ISS-8 mixedCase mix Open PO P132 Owner — Dec 15 ISS-11 Archived 10 arch Open PO P132 Owner — Dec 16 ISS-2 10 soon Draft AL Alex — Dec 16 …",
+    "[2026-12-14T04:37:30.638Z] ROW Survey Issues combined filters {\"titles\":[\"mixedCase\",\"Archived 10\",\"Twin\"],\"chips\":\"Created by me Assigned to me Due soon Overdue Unstarted 2 Started 6 Done 3 arch café done emoji future hot mix old soon twin Any assignee\",\"comboText\":\"Home Survey Documents Projects Templates Archive PO P132 Owner Synced · Pro Projects 12 projects Ctrl K New projec…",
+    "[2026-12-14T04:37:31.508Z] ROW Survey Issues empty filters {\"titles\":[],\"emptyText\":\"No issues match these filters Clear filters\"}",
+    "[2026-12-14T04:37:32.402Z] ROW Survey Issues clear filters {\"titles\":[\"AAA\",\"2\",\"mixedCase\",\"Archived 10\",\"10\",\"Twin\",\"📋\",\"100\",\"zzz\",\"Twin\",\"café\"],\"count\":11}",
+    "[2026-12-14T04:37:37.394Z] ROW Survey Issues after reload {\"titles\":[\"Archived 10\",\"zzz\",\"AAA\",\"mixedCase\",\"Twin\",\"Twin\",\"📋\",\"café\",\"100\",\"10\",\"2\"]}",
+    "[2026-12-14T04:37:59.396Z] ROW Survey Members {\"text\":\"\",\"sortControl\":false}",
+    "[2026-12-14T04:38:02.540Z] ROW Survey Archive A–Z {\"names\":[],\"text\":\"Home Survey Documents Projects Templates Archive PO P132 Owner Synced · Pro Archive 4 items All types Ctrl K Name Type Archived ↓ Days remaining 2-arch.pdf Document Dec 14, 2026 31 days 10-arch.pdf Document Dec 13, 2026 30 days 100-arch.pdf Document Dec 12, 2026 29 days café-arch.pdf Document Jan 2,…",
+    "[2026-12-14T04:38:07.583Z] ROW Walkthu Documents default {\"names\":[\"Future walk\",\"📋 walk\",\"café walk\",\"100 walk\",\"Twin walk\",\"Twin walk\",\"10 walk\",\"2 walk\",\"mixedCase walk\"]}",
+    "[2026-12-14T04:38:08.878Z] ROW Walkthu File asc {\"names\":[\"📋 walk\",\"2 walk\",\"10 walk\",\"100 walk\",\"café walk\",\"Future walk\",\"mixedCase walk\",\"Twin walk\",\"Twin walk\"],\"natural\":true}",
+    "[2026-12-14T04:38:09.856Z] ROW Walkthu Count vs rows {\"rows\":9,\"label\":\"Home Walkthru Documents 9 Projects Templates 0 Archive PO P132 Owner Synced · Pro Documents 9 documents Search documents Select New / Import File ↓ Project Last edited Size Twin walk Twin 5:00 AM Dec …\"}",
+    "[2026-12-14T04:38:12.153Z] ROW Walkthu File sort after reload {\"walksReload\":[\"Future walk\",\"📋 walk\",\"café walk\",\"100 walk\",\"Twin walk\",\"Twin walk\",\"10 walk\",\"2 walk\",\"mixedCase walk\"],\"kept\":false}",
+    "[2026-12-14T04:38:14.036Z] ROW Plot Recent {\"items\":[\"10 job · 10 job.plt\",\"100 job · 100 job.plt\",\"2 job · 2 job.plt\",\"P12Pass12Job · P12Pass12Plot.plt\",\"P132ZIG307e · P132ZIG307e.plt\",\"Twin · Twin.plt\",\"café job · café job.plt\",\"emoji job · emoji job.plt\"],\"natural\":false}",
+    "[2026-12-14T04:38:16.111Z] ROW Plot Sheet tabs {\"tabs\":[\"A1\",\"A2\",\"A3\",\"A4\",\"A5\",\"A6\"],\"tabTitles\":[\"A1 · 2\",\"A2 · 10\",\"A3 · 100\",\"A4 · café\",\"A5 · Twin\",\"A6 · Twin\"]}"
+  ],
+  "shas": {
+    "survey": "ea0896ff0",
+    "plot": "2671aee1f",
+    "walkthu": "e3d5943d0"
+  },
+  "survey": {
+    "docsDefault": [
+      "zzz.pdf",
+      "AAA.pdf",
+      "mixedCase.pdf",
+      "📋.pdf",
+      "café.pdf",
+      "100.pdf",
+      "2.pdf",
+      "10.pdf",
+      "Twin.pdf",
+      "twin.pdf",
+      "zzz.pdfP132ZIG307e job · Dec 14, 2026 · 200 B",
+      "AAA.pdfP132ZIG307e job · Dec 14, 2026 · 5 B",
+      "mixedCase.pdfmixedCase job · Dec 14, 2026 · 30 B",
+      "📋.pdf📋 job · Dec 14, 2026 · 80 B",
+      "café.pdfcafé job · Dec 14, 2026 · 50 B",
+      "100.pdf100 job · Dec 14, 2026 · 100 B",
+      "2.pdf2 job · Dec 14, 2026 · 2 B",
+      "10.pdf10 job · Dec 14, 2026 · 10 B",
+      "Twin.pdfTwin · Dec 14, 2026 · 20 B",
+      "twin.pdfTwin · Dec 14, 2026 · 20 B"
+    ],
+    "docsFileAsc": [
+      "📋.pdf",
+      "2.pdf",
+      "10.pdf",
+      "100.pdf",
+      "AAA.pdf",
+      "café.pdf",
+      "mixedCase.pdf",
+      "Twin.pdf",
+      "twin.pdf",
+      "zzz.pdf",
+      "📋.pdf📋 job · Dec 14, 2026 · 80 B",
+      "2.pdf2 job · Dec 14, 2026 · 2 B",
+      "10.pdf10 job · Dec 14, 2026 · 10 B",
+      "100.pdf100 job · Dec 14, 2026 · 100 B",
+      "AAA.pdfP132ZIG307e job · Dec 14, 2026 · 5 B",
+      "café.pdfcafé job · Dec 14, 2026 · 50 B",
+      "mixedCase.pdfmixedCase job · Dec 14, 2026 · 30 B",
+      "Twin.pdfTwin · Dec 14, 2026 · 20 B",
+      "twin.pdfTwin · Dec 14, 2026 · 20 B",
+      "zzz.pdfP132ZIG307e job · Dec 14, 2026 · 200 B"
+    ],
+    "docsFileNatural": {
+      "present": true,
+      "order": [
+        "📋.pdf",
+        "2.pdf",
+        "10.pdf",
+        "100.pdf",
+        "AAA.pdf",
+        "café.pdf",
+        "mixedCase.pdf",
+        "Twin.pdf",
+        "twin.pdf",
+        "zzz.pdf",
+        "📋.pdf📋 job · Dec 14, 2026 · 80 B",
+        "2.pdf2 job · Dec 14, 2026 · 2 B",
+        "10.pdf10 job · Dec 14, 2026 · 10 B",
+        "100.pdf100 job · Dec 14, 2026 · 100 B",
+        "AAA.pdfP132ZIG307e job · Dec 14, 2026 · 5 B",
+        "café.pdfcafé job · Dec 14, 2026 · 50 B",
+        "mixedCase.pdfmixedCase job · Dec 14, 2026 · 30 B",
+        "Twin.pdfTwin · Dec 14, 2026 · 20 B",
+        "twin.pdfTwin · Dec 14, 2026 · 20 B",
+        "zzz.pdfP132ZIG307e job · Dec 14, 2026 · 200 B"
+      ],
+      "i2": 1,
+      "i10": 2,
+      "i100": 3,
+      "natural": true
+    },
+    "docsFileDesc": [
+      "📋.pdf",
+      "2.pdf",
+      "10.pdf",
+      "100.pdf",
+      "AAA.pdf",
+      "café.pdf",
+      "mixedCase.pdf",
+      "Twin.pdf",
+      "twin.pdf",
+      "zzz.pdf",
+      "📋.pdf📋 job · Dec 14, 2026 · 80 B",
+      "2.pdf2 job · Dec 14, 2026 · 2 B",
+      "10.pdf10 job · Dec 14, 2026 · 10 B",
+      "100.pdf100 job · Dec 14, 2026 · 100 B",
+      "AAA.pdfP132ZIG307e job · Dec 14, 2026 · 5 B",
+      "café.pdfcafé job · Dec 14, 2026 · 50 B",
+      "mixedCase.pdfmixedCase job · Dec 14, 2026 · 30 B",
+      "Twin.pdfTwin · Dec 14, 2026 · 20 B",
+      "twin.pdfTwin · Dec 14, 2026 · 20 B",
+      "zzz.pdfP132ZIG307e job · Dec 14, 2026 · 200 B"
+    ],
+    "docsEdited": [
+      "zzz.pdf",
+      "AAA.pdf",
+      "mixedCase.pdf",
+      "📋.pdf",
+      "café.pdf",
+      "100.pdf",
+      "2.pdf",
+      "10.pdf",
+      "Twin.pdf",
+      "twin.pdf",
+      "zzz.pdfP132ZIG307e job · Dec 14, 2026 · 200 B",
+      "AAA.pdfP132ZIG307e job · Dec 14, 2026 · 5 B",
+      "mixedCase.pdfmixedCase job · Dec 14, 2026 · 30 B",
+      "📋.pdf📋 job · Dec 14, 2026 · 80 B",
+      "café.pdfcafé job · Dec 14, 2026 · 50 B",
+      "100.pdf100 job · Dec 14, 2026 · 100 B",
+      "2.pdf2 job · Dec 14, 2026 · 2 B",
+      "10.pdf10 job · Dec 14, 2026 · 10 B",
+      "Twin.pdfTwin · Dec 14, 2026 · 20 B",
+      "twin.pdfTwin · Dec 14, 2026 · 20 B"
+    ],
+    "docsSize": [
+      "zzz.pdf",
+      "AAA.pdf",
+      "mixedCase.pdf",
+      "📋.pdf",
+      "café.pdf",
+      "100.pdf",
+      "2.pdf",
+      "10.pdf",
+      "Twin.pdf",
+      "twin.pdf",
+      "zzz.pdfP132ZIG307e job · Dec 14, 2026 · 200 B",
+      "AAA.pdfP132ZIG307e job · Dec 14, 2026 · 5 B",
+      "mixedCase.pdfmixedCase job · Dec 14, 2026 · 30 B",
+      "📋.pdf📋 job · Dec 14, 2026 · 80 B",
+      "café.pdfcafé job · Dec 14, 2026 · 50 B",
+      "100.pdf100 job · Dec 14, 2026 · 100 B",
+      "2.pdf2 job · Dec 14, 2026 · 2 B",
+      "10.pdf10 job · Dec 14, 2026 · 10 B",
+      "Twin.pdfTwin · Dec 14, 2026 · 20 B",
+      "twin.pdfTwin · Dec 14, 2026 · 20 B"
+    ],
+    "docsAfterNav": {
+      "beforeNav": [
+        "📋.pdf",
+        "2.pdf",
+        "10.pdf",
+        "100.pdf",
+        "AAA.pdf",
+        "café.pdf",
+        "mixedCase.pdf",
+        "Twin.pdf",
+        "twin.pdf",
+        "zzz.pdf",
+        "📋.pdf📋 job · Dec 14, 2026 · 80 B",
+        "2.pdf2 job · Dec 14, 2026 · 2 B",
+        "10.pdf10 job · Dec 14, 2026 · 10 B",
+        "100.pdf100 job · Dec 14, 2026 · 100 B",
+        "AAA.pdfP132ZIG307e job · Dec 14, 2026 · 5 B",
+        "café.pdfcafé job · Dec 14, 2026 · 50 B",
+        "mixedCase.pdfmixedCase job · Dec 14, 2026 · 30 B",
+        "Twin.pdfTwin · Dec 14, 2026 · 20 B",
+        "twin.pdfTwin · Dec 14, 2026 · 20 B",
+        "zzz.pdfP132ZIG307e job · Dec 14, 2026 · 200 B"
+      ],
+      "afterNav": [
+        "zzz.pdf",
+        "AAA.pdf",
+        "mixedCase.pdf",
+        "📋.pdf",
+        "café.pdf",
+        "100.pdf",
+        "2.pdf",
+        "10.pdf",
+        "Twin.pdf",
+        "twin.pdf",
+        "zzz.pdfP132ZIG307e job · Dec 14, 2026 · 200 B",
+        "AAA.pdfP132ZIG307e job · Dec 14, 2026 · 5 B",
+        "mixedCase.pdfmixedCase job · Dec 14, 2026 · 30 B",
+        "📋.pdf📋 job · Dec 14, 2026 · 80 B",
+        "café.pdfcafé job · Dec 14, 2026 · 50 B",
+        "100.pdf100 job · Dec 14, 2026 · 100 B",
+        "2.pdf2 job · Dec 14, 2026 · 2 B",
+        "10.pdf10 job · Dec 14, 2026 · 10 B",
+        "Twin.pdfTwin · Dec 14, 2026 · 20 B",
+        "twin.pdfTwin · Dec 14, 2026 · 20 B"
+      ],
+      "kept": false
+    },
+    "docsAfterReload": {
+      "afterReload": [
+        "zzz.pdf",
+        "AAA.pdf",
+        "mixedCase.pdf",
+        "📋.pdf",
+        "café.pdf",
+        "100.pdf",
+        "2.pdf",
+        "10.pdf",
+        "Twin.pdf",
+        "twin.pdf",
+        "zzz.pdfP132ZIG307e job · Dec 14, 2026 · 200 B",
+        "AAA.pdfP132ZIG307e job · Dec 14, 2026 · 5 B",
+        "mixedCase.pdfmixedCase job · Dec 14, 2026 · 30 B",
+        "📋.pdf📋 job · Dec 14, 2026 · 80 B",
+        "café.pdfcafé job · Dec 14, 2026 · 50 B",
+        "100.pdf100 job · Dec 14, 2026 · 100 B",
+        "2.pdf2 job · Dec 14, 2026 · 2 B",
+        "10.pdf10 job · Dec 14, 2026 · 10 B",
+        "Twin.pdfTwin · Dec 14, 2026 · 20 B",
+        "twin.pdfTwin · Dec 14, 2026 · 20 B"
+      ],
+      "reloadKeptFile": false,
+      "header": "Home Survey Documents All files 10 Shared by me 1 Shared with me 0 Labels No labels yet Projects Templates Archive PO P132 Owner Synced · Pro Documents 10 files Ctrl K Export list New / Import Needs review In progress Re…"
+    },
+    "projects": [
+      "Future 2099 job",
+      "mixedCase job",
+      "Twin",
+      "📋 job",
+      "café job",
+      "100 job",
+      "10 job",
+      "2 job",
+      "P132ZIG307e job",
+      "SameTime A",
+      "SameTime B",
+      "Old 1999 job",
+      "Future 2099 jobP1",
+      "mixedCase jobP1",
+      "TwinP1",
+      "📋 jobP1",
+      "café jobP1",
+      "100 jobP1",
+      "10 jobP1",
+      "2 jobP1",
+      "P132ZIG307e jobPAA6",
+      "SameTime AP1",
+      "SameTime BP1",
+      "Old 1999 jobP1"
+    ],
+    "projectFiles": "Files 2 Name Last edited by Edited zzz.pdf PO P132 Today AAA.pdf PO P132 Today From your Kal Voe account Walkthru Future walk 0 drawings · 0 nodes · added Just now Open walk Site photos 0 Audio 0 Video 0 Notes 0 Next actions 0 Team PO P132 Owner Owner AL Alex Editor AL alex Viewe…",
+    "issuesDefault": [
+      "Archived 10",
+      "zzz",
+      "AAA",
+      "mixedCase",
+      "Twin",
+      "Twin",
+      "📋",
+      "café",
+      "100",
+      "10",
+      "2"
+    ],
+    "issuesSummaryAsc": [
+      "10",
+      "100",
+      "2",
+      "AAA",
+      "Archived 10",
+      "café",
+      "mixedCase",
+      "Twin",
+      "Twin",
+      "zzz",
+      "📋"
+    ],
+    "issuesNatural": {
+      "present": true,
+      "order": [
+        "10",
+        "100",
+        "2",
+        "AAA",
+        "Archived 10",
+        "café",
+        "mixedCase",
+        "Twin",
+        "Twin",
+        "zzz",
+        "📋"
+      ],
+      "i2": 2,
+      "i10": 0,
+      "i100": 1,
+      "natural": false
+    },
+    "issuesSummaryDesc": [
+      "📋",
+      "zzz",
+      "Twin",
+      "Twin",
+      "mixedCase",
+      "café",
+      "Archived 10",
+      "AAA",
+      "2",
+      "100",
+      "10"
+    ],
+    "issuesDue": [
+      "AAA",
+      "2",
+      "mixedCase",
+      "Archived 10",
+      "10",
+      "Twin",
+      "📋",
+      "100",
+      "zzz",
+      "Twin",
+      "café"
+    ],
+    "issueChips": "Created by me Assigned to me Due soon Overdue Unstarted 2 Started 6 Done 3 arch café done emoji future hot mix old soon twin Any assignee",
+    "issueCombo": {
+      "titles": [
+        "mixedCase",
+        "Archived 10",
+        "Twin"
+      ],
+      "chips": "Created by me Assigned to me Due soon Overdue Unstarted 2 Started 6 Done 3 arch café done emoji future hot mix old soon twin Any assignee",
+      "comboText": "Home Survey Documents Projects Templates Archive PO P132 Owner Synced · Pro Projects 12 projects Ctrl K New project Future 2099 job P 1 mixedCase job P 1 Twin P 1 📋 job P 1 café job P 1 100 job P 1 10 job P 1 2 job P 1 P132ZIG307e job P A A 6 SameTime A P 1 SameTime B P 1 Old 1999 job P 1 New / Import Send to Plot Send to Walkthru Manage team Open all Files…",
+      "comboCount": 3
+    },
+    "issueEmpty": {
+      "titles": [],
+      "emptyText": "No issues match these filters Clear filters"
+    },
+    "issueAfterClear": [
+      "AAA",
+      "2",
+      "mixedCase",
+      "Archived 10",
+      "10",
+      "Twin",
+      "📋",
+      "100",
+      "zzz",
+      "Twin",
+      "café"
+    ],
+    "issuesReload": [
+      "Archived 10",
+      "zzz",
+      "AAA",
+      "mixedCase",
+      "Twin",
+      "Twin",
+      "📋",
+      "café",
+      "100",
+      "10",
+      "2"
+    ],
+    "members": "",
+    "archiveDefault": "Home Survey Documents Projects Templates Archive PO P132 Owner Synced · Pro Archive 4 items All types Ctrl K Name Type Archived ↓ Days remaining 2-arch.pdf Document Dec 14, 2026 31 days 10-arch.pdf Document Dec 13, 2026 30 days 100-arch.pdf Document Dec 12, 2026 29 days café-arch.pdf Document Jan 2, 1999 Today",
+    "archiveAz": {
+      "archAz": "Home Survey Documents Projects Templates Archive PO P132 Owner Synced · Pro Archive 4 items All types Ctrl K Name Type Archived ↓ Days remaining 2-arch.pdf Document Dec 14, 2026 31 days 10-arch.pdf Document Dec 13, 2026 30 days 100-arch.pdf Document Dec 12, 2026 29 days café-arch.pdf Document Jan 2, 1999 Today",
+      "archNames": []
+    }
+  },
+  "walk": {
+    "default": [
+      "Future walk",
+      "📋 walk",
+      "café walk",
+      "100 walk",
+      "Twin walk",
+      "Twin walk",
+      "10 walk",
+      "2 walk",
+      "mixedCase walk"
+    ],
+    "fileAsc": [
+      "📋 walk",
+      "2 walk",
+      "10 walk",
+      "100 walk",
+      "café walk",
+      "Future walk",
+      "mixedCase walk",
+      "Twin walk",
+      "Twin walk"
+    ],
+    "natural": {
+      "present": true,
+      "order": [
+        "📋 walk",
+        "2 walk",
+        "10 walk",
+        "100 walk",
+        "café walk",
+        "Future walk",
+        "mixedCase walk",
+        "Twin walk",
+        "Twin walk"
+      ],
+      "i2": 1,
+      "i10": 2,
+      "i100": 3,
+      "natural": true
+    },
+    "fileDesc": [
+      "Twin walk",
+      "Twin walk",
+      "mixedCase walk",
+      "Future walk",
+      "café walk",
+      "100 walk",
+      "10 walk",
+      "2 walk",
+      "📋 walk"
+    ],
+    "count": {
+      "rows": 9,
+      "label": "Home Walkthru Documents 9 Projects Templates 0 Archive PO P132 Owner Synced · Pro Documents 9 documents Search documents Select New / Import File ↓ Project Last edited Size Twin walk Twin 5:00 AM Dec …"
+    },
+    "reload": {
+      "walksReload": [
+        "Future walk",
+        "📋 walk",
+        "café walk",
+        "100 walk",
+        "Twin walk",
+        "Twin walk",
+        "10 walk",
+        "2 walk",
+        "mixedCase walk"
+      ],
+      "kept": false
+    }
+  },
+  "plot": {
+    "recent": [
+      "10 job · 10 job.plt",
+      "100 job · 100 job.plt",
+      "2 job · 2 job.plt",
+      "P12Pass12Job · P12Pass12Plot.plt",
+      "P132ZIG307e · P132ZIG307e.plt",
+      "Twin · Twin.plt",
+      "café job · café job.plt",
+      "emoji job · emoji job.plt"
+    ],
+    "sheets": {
+      "tabs": [
+        "A1",
+        "A2",
+        "A3",
+        "A4",
+        "A5",
+        "A6"
+      ],
+      "tabTitles": [
+        "A1 · 2",
+        "A2 · 10",
+        "A3 · 100",
+        "A4 · café",
+        "A5 · Twin",
+        "A6 · Twin"
+      ]
+    }
+  },
+  "http": [],
+  "pageErrors": []
+}
