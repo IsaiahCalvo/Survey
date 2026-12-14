@@ -5686,3 +5686,20 @@ Local Nightly 5173. No new issue.
 | **#2198** no markup Status | Yes | Export list click; no Accepted/Rejected/Open | `export-list.png` |
 
 Comments: [#2139](https://github.com/IsaiahCalvo/Survey/issues/2139#issuecomment-7688019542) [#2230](https://github.com/IsaiahCalvo/Survey/issues/2230#issuecomment-7688019553) [#2142](https://github.com/IsaiahCalvo/Survey/issues/2142#issuecomment-7688019538) [#2246](https://github.com/IsaiahCalvo/Survey/issues/2246#issuecomment-7688019546) [#2162](https://github.com/IsaiahCalvo/Survey/issues/2162#issuecomment-7688019719) [#2159](https://github.com/IsaiahCalvo/Survey/issues/2159#issuecomment-7688019715) [#2249](https://github.com/IsaiahCalvo/Survey/issues/2249#issuecomment-7688019721) [#2198](https://github.com/IsaiahCalvo/Survey/issues/2198#issuecomment-7688019725). Evidence `qa-evidence` `86d956f89`. Next ticks ~05:15 cycle retest, 05:37 close-out.
+
+### 05:15 UTC cycle retest (watch 02:37–05:37)
+
+Local Nightly 5173. No new issue.
+
+| Issue | Still? | Time | Evidence |
+| --- | --- | --- | --- |
+| **#2139** blank first paint | Yes | — | `evidence/audit-retest-0537-0515/guest-first.png` |
+| **#2230** open slowness | Yes | First canvas **2548 ms**, ready **2595 ms** | `report.json` |
+| **#2142** no Compare | Yes | aria Compare/Overlay false | — |
+| **#2246** see-through shortcuts | Yes | `?` **23 ms** | `sheet.png` |
+| **#2162** empty Library | Yes | “My library / Categories 0” | `library.png` |
+| **#2159** no dynamic stamps | Yes | stamp btn 1; no date/user tokens | `stamp.png` |
+| **#2249** measure/calibrate | Yes | Measure group present; Calibrate **0** | `measure.png` |
+| **#2198** no markup Status | Yes | Export list click; no Accepted/Rejected/Open | `export-list.png` |
+
+Comments: [#2139](https://github.com/IsaiahCalvo/Survey/issues/2139#issuecomment-7688413172) [#2230](https://github.com/IsaiahCalvo/Survey/issues/2230#issuecomment-7688413183) [#2142](https://github.com/IsaiahCalvo/Survey/issues/2142#issuecomment-7688413190) [#2246](https://github.com/IsaiahCalvo/Survey/issues/2246#issuecomment-7688413192) [#2162](https://github.com/IsaiahCalvo/Survey/issues/2162#issuecomment-7688413440) [#2159](https://github.com/IsaiahCalvo/Survey/issues/2159#issuecomment-7688413451) [#2249](https://github.com/IsaiahCalvo/Survey/issues/2249#issuecomment-7688413452) [#2198](https://github.com/IsaiahCalvo/Survey/issues/2198#issuecomment-7688413445). Evidence `qa-evidence` `abefe6c6b`. Next tick 05:37 close-out.
