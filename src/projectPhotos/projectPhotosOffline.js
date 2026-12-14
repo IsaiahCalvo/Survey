@@ -161,7 +161,14 @@ export function pendingPhotoRow(projectId, item) {
  */
 export function mergeWaitingPhotos(serverPhotos, waitingRows) {
   const waitingIds = new Set((waitingRows || []).map((p) => p.id));
-  return [...(waitingRows || []), ...(serverPhotos || []).filter((p) => !waitingIds.has(p.id))];
+  const serverById = new Map((serverPhotos || []).map((p) => [p.id, p]));
+  // The device may not have known who was signed in when the photo was
+  // queued; once its row is on the server, the server's uploader is right.
+  const waiting = (waitingRows || []).map((w) => {
+    const s = serverById.get(w.id);
+    return s && !w.uploaded_by && s.uploaded_by ? { ...w, uploaded_by: s.uploaded_by } : w;
+  });
+  return [...waiting, ...(serverPhotos || []).filter((p) => !waitingIds.has(p.id))];
 }
 
 const uploadedListeners = new Set();
@@ -247,16 +254,28 @@ async function deleteSentPhoto(client, row) {
  * Deletes waiting photos for good: off the device, and off the server too in
  * case one reached it a moment ago (a delete of a row that is not there is
  * harmless). Never throws.
+ *
+ * onServer: ids whose row this screen already saw on the server. If the
+ * server delete does not take one of those (no signal, or refused), it is not
+ * gone: it is handed back as `kept`, no longer marked deleted, so it shows
+ * again as a normal photo and the delete can be tried again.
  */
-export async function deleteWaitingProjectPhotos(client, projectId, photoIds) {
+export async function deleteWaitingProjectPhotos(client, projectId, photoIds, { onServer = [] } = {}) {
   const ids = (photoIds || []).filter(Boolean);
   for (const id of ids) await removeWaitingProjectPhoto(projectId, id);
-  if (!ids.length || !client) return;
+  if (!ids.length || !client) return { kept: [] };
+  const deleted = new Set();
   try {
-    const { data } = await client.from('project_photos').delete().in('id', ids).select('id, path');
-    const files = (data || []).map((r) => r.path).filter(Boolean);
-    if (files.length) await client.storage.from(PROJECT_PHOTOS_BUCKET).remove(files);
-  } catch { /* nothing reached the server */ }
+    const { data, error } = await client.from('project_photos').delete().in('id', ids).select('id, path');
+    if (!error) {
+      for (const r of data || []) deleted.add(r.id);
+      const files = (data || []).map((r) => r.path).filter(Boolean);
+      if (files.length) await client.storage.from(PROJECT_PHOTOS_BUCKET).remove(files);
+    }
+  } catch { /* no signal: handled below */ }
+  const kept = ids.filter((id) => onServer.includes(id) && !deleted.has(id));
+  for (const id of kept) cancelled.delete(id);
+  return { kept };
 }
 
 /** Tests only. */

@@ -326,3 +326,43 @@ test('a row the server will not delete keeps its file', async () => {
   assert.ok(!server.calls.some(([op]) => op === 'remove'));
 });
 
+
+test('a queued photo already on the server that the delete cannot reach stays, shown again as a normal photo', async () => {
+  _resetSurveyMediaQueueForTests();
+  _resetProjectPhotosOfflineForTests();
+  const server = fakeServer();
+  const photoId = newPhotoId();
+  await sendProjectPhoto(server.client, { projectId: PROJECT, photoId, blob: jpeg(), mime: 'image/jpeg' });
+  await queueProjectPhoto({ projectId: PROJECT, photoId, blob: jpeg(), mime: 'image/jpeg' });
+  server.online = false;
+  const { kept } = await deleteWaitingProjectPhotos(server.client, PROJECT, [photoId], { onServer: [photoId] });
+  assert.deepEqual(kept, [photoId], 'the delete reports it did not go through');
+  assert.equal(isWaitingPhotoDeleted(photoId), false, 'so it is not hidden as deleted');
+  assert.equal(server.photos.size, 1, 'its row is still on the server');
+  server.online = true;
+  const again = await deleteWaitingProjectPhotos(server.client, PROJECT, [photoId], { onServer: [photoId] });
+  assert.deepEqual(again.kept, []);
+  assert.equal(server.photos.size, 0);
+});
+
+test('a queued photo never seen on the server is gone from the device even with no signal', async () => {
+  _resetSurveyMediaQueueForTests();
+  _resetProjectPhotosOfflineForTests();
+  const server = fakeServer();
+  const photoId = newPhotoId();
+  await queueProjectPhoto({ projectId: PROJECT, photoId, blob: jpeg(), mime: 'image/jpeg' });
+  server.online = false;
+  const { kept } = await deleteWaitingProjectPhotos(server.client, PROJECT, [photoId], { onServer: [] });
+  assert.deepEqual(kept, []);
+  assert.equal(isWaitingPhotoDeleted(photoId), true);
+  assert.equal((await listWaitingProjectPhotos(PROJECT)).length, 0);
+});
+
+test('a queued photo whose row is on the server takes the server uploader when the device had none', () => {
+  const merged = mergeWaitingPhotos([{ id: 'p', uploaded_by: 'u1' }], [{ id: 'p', pending: true, uploaded_by: null }]);
+  assert.equal(merged.length, 1);
+  assert.equal(merged[0].pending, true);
+  assert.equal(merged[0].uploaded_by, 'u1');
+  const own = mergeWaitingPhotos([{ id: 'p', uploaded_by: 'u1' }], [{ id: 'p', pending: true, uploaded_by: 'u2' }]);
+  assert.equal(own[0].uploaded_by, 'u2', 'a known uploader is kept');
+});
