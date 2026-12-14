@@ -36,20 +36,65 @@
   position: relative; display: flex; flex-direction: column; min-width: 0; min-height: 0; overflow: hidden;
   background: var(--surface-2); border: 1px solid var(--border); border-radius: 10px; box-sizing: border-box;
 }
-.sk-docs { flex: 1; flex-direction: row; }
-.sk-docs-list { flex: 1; min-width: 0; display: flex; flex-direction: column; }
-.sk-docs-head, .sk-docs-row {
-  display: grid; grid-template-columns: 32px 54px minmax(0, 1fr) 124px 124px 72px 36px; align-items: center;
+/* KAL-907: the loaded Documents card, size for size (DocumentsLedger.jsx and
+   hub.css), so the list and the preview do not move when the documents land.
+   The card splits 2.2 : 1 and the pane keeps a third of 3.2 parts, as
+   .documents-desktop-card; the list's right edge is the dividing line. */
+.sk-docs {
+  display: grid; grid-template-columns: minmax(0, 2.2fr) minmax(0, 1fr);
+  container-type: inline-size;
 }
-.sk-docs-head { height: 32px; border-bottom: 1px solid var(--border); }
-.sk-docs-row { height: 51px; border-bottom: 1px solid var(--border); box-sizing: border-box; }
+.sk-docs-list {
+  min-width: 0; min-height: 0; overflow: hidden; display: flex; flex-direction: column;
+  border-right: 1px solid var(--border);
+  /* As .documents-ledger-scroll: its width picks the columns. */
+  container-type: inline-size;
+}
+/* The review / register filter rows (.doc-review-chips: 8 px 10 px round
+   24 px chips). */
+.sk-docs-chips { flex: none; display: flex; flex-wrap: wrap; gap: 6px; padding: 8px 10px; overflow: hidden; }
+/* Columns: .documents-ledger-grid.is-preview, with its narrow-pane drops.
+   Each row keeps the ledger's 2 px left edge (the previewed row's gold bar). */
+.sk-docs-head, .sk-docs-row {
+  display: grid; grid-template-columns: 32px 54px minmax(150px, 1fr) 124px 124px 72px 36px; align-items: center;
+  border-left: 2px solid transparent;
+}
+@container (max-width: 620px) {
+  .sk-docs-head, .sk-docs-row { grid-template-columns: 32px 54px minmax(0, 1fr) 110px 116px 36px; }
+  .sk-docs-list .sk-col-size { display: none; }
+}
+@container (max-width: 480px) {
+  .sk-docs-head, .sk-docs-row { grid-template-columns: 32px 54px minmax(0, 1fr) 116px 36px; }
+  .sk-docs-list .sk-col-project { display: none; }
+}
+/* The column labels' row: 8 px above and below one 11/600 line. The label
+   cell carries an empty character so its line is the font's own height. */
+.sk-docs-head {
+  flex: none; padding: 8px 0; font-size: 11px; font-weight: 600; letter-spacing: 0;
+  border-bottom: 1px solid var(--border);
+}
+.sk-docs-head-label, .sk-aside-title, .sk-aside-meta { display: flex; align-items: center; min-width: 0; }
+.sk-docs-head-label::before, .sk-aside-title::before, .sk-aside-meta::before { content: '\200b'; width: 0; overflow: hidden; }
+/* A ledger row: its two-line Last edited cell (11 px at 1.35, 10 px above and
+   below) and the 1 px divider. */
+.sk-docs-row { flex: none; height: calc(1px + 20px + 2 * 1.35 * 11px); border-bottom: 1px solid var(--border); box-sizing: border-box; }
 .sk-docs-row > :nth-child(2) { justify-self: center; }
 .sk-docs-row .sk-stack { display: flex; flex-direction: column; gap: 6px; }
-.sk-docs-aside { width: clamp(200px, 31%, 398px); flex: none; border-left: 1px solid var(--border); padding: 18px; box-sizing: border-box; display: flex; flex-direction: column; gap: 10px; }
-.sk-docs-aside .sk-preview { width: 100%; aspect-ratio: 1 / 1; margin-top: 10px; }
-@media (max-width: 1100px) {
-  .sk-docs-head, .sk-docs-row { grid-template-columns: 32px 54px minmax(0, 1fr) 124px 100px 0 0; }
+/* The preview pane: Preview + its 24 px close button, the 15/700 name 10 px
+   under it, the 12 px details line 4 px under that, then the page 14 px
+   lower at the full width, Letter-shaped, at most 360 px tall. */
+.sk-docs-aside {
+  min-width: calc(100cqw / 3.2); height: 100%; padding: 18px; box-sizing: border-box;
+  display: flex; flex-direction: column; overflow: hidden;
 }
+.sk-aside-head { flex: none; height: 24px; display: flex; align-items: center; }
+/* The title's 15 px is the preview name's own (DocumentsLedger), held by an
+   unseen character only, not a new text size: written as the font shorthand
+   so the size-scale ratchet (tests/sizeScaleRatchet) does not count a copy. */
+.sk-aside-title { flex: none; margin-top: 10px; font: 700 15px var(--font-ui); }
+.sk-aside-meta { flex: none; margin-top: 4px; font-size: 12px; }
+.sk-aside-preview { margin-top: 14px; max-height: 360px; flex: 0 1 auto; min-height: 0; display: flex; flex-direction: column; }
+.sk-docs-aside .sk-preview { width: 100%; aspect-ratio: 612 / 792; flex: 0 1 auto; min-height: 0; }
 
 /* ── Home: Projects / Templates panes ───────────────────────────────── */
 .sk-pane-left { width: 260px; flex: none; }

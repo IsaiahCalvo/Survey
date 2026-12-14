@@ -25,6 +25,7 @@ import { pdfjsAssetOptions } from '../utils/pdfjsAssets.js';
 import { readBlobAsArrayBuffer } from '../utils/blobArrayBuffer';
 import { deviceFiles, isDeviceDocumentId } from '../services/deviceFiles.js';
 import { thumbnailStore, thumbCacheKey } from '../services/thumbnailStore';
+import { readThumbAspect, rememberThumbAspect, thumbAspectKey } from '../services/thumbnailAspects.js';
 import {
   canResolveThumbnailBytes,
   createThumbnailRequestPool,
@@ -54,6 +55,10 @@ const readCachedThumb = (docId) => {
   thumbCache.delete(docId);
   thumbCache.set(docId, value);
   return value;
+};
+const cachedAspect = (docId) => {
+  const value = docId ? thumbCache.get(docId) : null;
+  return value && typeof value === 'object' ? value.aspect : null;
 };
 const cacheThumb = (docId, value) => {
   if (!docId) return;
@@ -198,7 +203,11 @@ const loadThumb = (docId, doc, downloadDocument, priority = false, isCancelled =
     const persistKey = thumbCacheKey(doc);
     if (persistKey) {
       const stored = await thumbnailStore().get(persistKey);
-      if (stored) return stored;
+      if (stored) {
+        // KAL-907: keep the page's shape where the next first paint can read it.
+        rememberThumbAspect(persistKey, stored.aspect);
+        return stored;
+      }
     }
 
     // A missing cached row image is not a corrupt PDF. Leave a placeholder
@@ -213,6 +222,7 @@ const loadThumb = (docId, doc, downloadDocument, priority = false, isCancelled =
       if (!hasActiveConsumer()) return 'DEFERRED';
       if (!arrayBuffer) return 'FAILED';
       const result = await renderFirstPage(arrayBuffer);
+      rememberThumbAspect(thumbAspectKey(doc), result.aspect);
       if (persistKey) void thumbnailStore().put(persistKey, result);
       return result;
     } finally {
@@ -223,7 +233,10 @@ const loadThumb = (docId, doc, downloadDocument, priority = false, isCancelled =
 });
 
 /* US Letter portrait — the loading-state default aspect before the real
-   page aspect is known (most documents are portrait letter). */
+   page aspect is known (most documents are portrait letter). KAL-907: only
+   for a page never drawn on this device; otherwise the box starts at the
+   page's remembered shape (services/thumbnailAspects.js), so it does not
+   change size when the picture arrives. */
 const DEFAULT_ASPECT = 612 / 792;
 
 export default function PdfPageThumb({
@@ -332,7 +345,9 @@ export default function PdfPageThumb({
   }, [nearViewport, refreshTick, docId, doc?.file, doc?.file_path, doc?.filePath, doc?.dataUrl, downloadDocument, priority]);
 
   const isRow = variant === 'row';
-  const aspect = data?.aspect || DEFAULT_ASPECT;
+  // Remembered shape first (memory, then localStorage; both synchronous),
+  // so the first paint already has the page's own box (KAL-907).
+  const aspect = data?.aspect || cachedAspect(docId) || readThumbAspect(doc) || DEFAULT_ASPECT;
   // Row: fixed height, width follows the page's true aspect ratio.
   // Preview: fills the pane's width; `fill` lets it also fill the available
   // height (flexing inside a column) so the pane needs no scroll.

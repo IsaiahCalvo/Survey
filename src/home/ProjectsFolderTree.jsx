@@ -43,6 +43,7 @@ import SwipeActionsRow, { buildSwipeActions } from '../components/SwipeActionsRo
 import { preloadedComponent } from '../utils/preloadedComponent';
 import { listProjectCollaboratorsForProjects, listProjectPeopleNames } from '../services/projectInviteService';
 import { MoveCopyModal, RenameModal } from './BulkModals';
+import { PROJECT_NAME_MAX } from './projectNameRules.js';
 import { manageSelectionBlock } from './documentPermissions.js';
 import DragRearrangeHandle from '../reorder/DragRearrangeHandle';
 import { SortableRearrangeList, SortableRearrangeRow } from '../reorder/SortableRearrangeList';
@@ -850,6 +851,8 @@ export default function ProjectsFolderTree({
   }, [draftOwnerIds]);
   const projectNameField = (project) => ({
     value: nameDraft && nameDraft.id === project.id ? nameDraft.value : project.name,
+    // #2487: the database keeps 255 characters; the field stops there.
+    maxLength: PROJECT_NAME_MAX,
     onChange: (e) => editProjectName(project.id, e.target.value),
     onKeyDown: (e) => {
       if (e.key === 'Enter') { e.preventDefault(); saveProjectName(); e.currentTarget.blur(); }
@@ -2322,6 +2325,7 @@ export default function ProjectsFolderTree({
             <input
               key={`mobile-focus-${open.id}`}
               defaultValue={open.name}
+              maxLength={PROJECT_NAME_MAX}
               onFocus={(e) => { e.currentTarget.dataset.baseName = open.name || ''; }}
               onKeyDown={(e) => { if (e.key === 'Enter') e.currentTarget.blur(); }}
               onBlur={(e) => {
@@ -2688,6 +2692,7 @@ export default function ProjectsFolderTree({
         onClose={() => setRenameTarget(null)}
         title={renameTarget?.kind === 'file' ? 'Rename document' : 'Rename project'}
         initialName={renameTarget?.name || ''}
+        maxLength={renameTarget?.kind === 'file' ? undefined : PROJECT_NAME_MAX}
         onConfirm={(name) => {
           const target = renameTarget;
           const next = String(name || '').trim();
