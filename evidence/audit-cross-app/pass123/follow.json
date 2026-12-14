@@ -1,0 +1,129 @@
+{
+  "drafts": [
+    {
+      "id": "s-auth-email",
+      "afterEscReopen": "P123 draft keep",
+      "kept": true
+    },
+    {
+      "id": "s-create-project",
+      "afterEscReopen": "",
+      "kept": false
+    },
+    {
+      "id": "w-rename-esc",
+      "closed": true,
+      "dropped": true,
+      "initial": "P123ZIG307e walk"
+    },
+    {
+      "id": "w-rename-reopen",
+      "value": "P123ZIG307e walk",
+      "fresh": true
+    }
+  ],
+  "walk": [
+    {
+      "href": "http://127.0.0.1:3000/"
+    },
+    {
+      "newImportDialogs": 1,
+      "title": "New / Import\nNew document\nNew project\nFrom your Kal Voe account\nSurvey\nPlot\nFrom"
+    },
+    {
+      "newImportNoTextField": true,
+      "closed": true
+    },
+    {
+      "shareEscClosed": true
+    },
+    {
+      "deleteEscClosed": true
+    }
+  ],
+  "plot": [
+    {
+      "id": "file-esc-in-field",
+      "menuStill": true,
+      "hadRename": 1
+    },
+    {
+      "id": "file-click-desk",
+      "menuStill": false
+    },
+    {
+      "id": "file-esc-on-button",
+      "menuStill": true
+    }
+  ],
+  "back": [
+    {
+      "id": "s-import-hist-back",
+      "href": "http://127.0.0.1:5173/",
+      "dialog": true,
+      "titles": [
+        "New / Import\nAdd to P123ZIG307e job\nFrom your Kal Voe account\nWalkthru\nPlot\nOpen Walkthru\nP123ZIG307e walk\nImport into Survey\nKal Voe transfer link\nImport link\nFrom Cloud Storage\nConnect OneDrive / SharePoint\nConnect Google Drive\nFrom this device\nChoose a file or drop it here\nPDF, Visio, Excel, Kal Voe job (.kvjob), or photo"
+      ]
+    },
+    {
+      "id": "w-import-hist-back",
+      "href": "http://127.0.0.1:3000/",
+      "dialog": true
+    }
+  ],
+  "behind": [
+    {
+      "id": "s-create-scroll-click",
+      "stillOpen": false,
+      "scrollMoved": false,
+      "yBefore": 0,
+      "yAfter": 0,
+      "href": "http://127.0.0.1:5173/"
+    }
+  ],
+  "authFit": [
+    {
+      "dialog": {
+        "scrollTop": 0,
+        "clientHeight": 448,
+        "scrollHeight": 576,
+        "overflow": "auto"
+      },
+      "before": [
+        {
+          "name": "Create an account",
+          "y": 548.921875,
+          "bottom": 565.921875,
+          "visible": false
+        }
+      ],
+      "afterScroll": {
+        "scrollTop": 128,
+        "beforeMax": 128,
+        "btns": [
+          {
+            "name": "Create an account",
+            "y": 421,
+            "bottom": 438,
+            "visible": true
+          }
+        ]
+      }
+    }
+  ],
+  "notes": [],
+  "errors": [
+    "TimeoutError: locator.click: Timeout 30000ms exceeded.\nCall log:\n  - waiting for getByRole('button', { name: 'New Project' })\n"
+  ],
+  "attest": {
+    "eddie": "editor",
+    "sample": "E2E Sample Project",
+    "p19": "0",
+    "leftover": "0",
+    "plotJobs": [
+      "P12Pass12Job"
+    ],
+    "jwt": "3600",
+    "ok": true
+  }
+}

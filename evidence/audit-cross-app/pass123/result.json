@@ -1,0 +1,1082 @@
+{
+  "jwt": {
+    "before": "3600"
+  },
+  "attest": {
+    "eddie": "editor",
+    "sample": "E2E Sample Project",
+    "p19": "0",
+    "plotJobs": [
+      "P123ZIG307e",
+      "P12Pass12Job"
+    ],
+    "after": {
+      "eddie": "editor",
+      "sample": "E2E Sample Project",
+      "p19": "0",
+      "leftover": "0",
+      "plotJobs": [
+        "P12Pass12Job"
+      ],
+      "jwt": "3600"
+    },
+    "ok": true
+  },
+  "inventory": [
+    {
+      "app": "survey",
+      "kind": "dialog",
+      "name": "Welcome back / AuthModal"
+    },
+    {
+      "app": "survey",
+      "kind": "menu",
+      "name": "Account menu"
+    },
+    {
+      "app": "survey",
+      "kind": "dialog",
+      "name": "New / Import (SuiteImportModal)"
+    },
+    {
+      "app": "survey",
+      "kind": "dialog",
+      "name": "Create project"
+    },
+    {
+      "app": "survey",
+      "kind": "dialog",
+      "name": "New document"
+    },
+    {
+      "app": "survey",
+      "kind": "dialog",
+      "name": "Upload review"
+    },
+    {
+      "app": "survey",
+      "kind": "dialog",
+      "name": "Share / Invite"
+    },
+    {
+      "app": "survey",
+      "kind": "dialog/panel",
+      "name": "Account settings"
+    },
+    {
+      "app": "walk",
+      "kind": "page-dialog",
+      "name": "Auth Welcome back (full page)"
+    },
+    {
+      "app": "walk",
+      "kind": "menu",
+      "name": "Account menu"
+    },
+    {
+      "app": "walk",
+      "kind": "dialog",
+      "name": "New / Import"
+    },
+    {
+      "app": "walk",
+      "kind": "dialog",
+      "name": "Rename document"
+    },
+    {
+      "app": "walk",
+      "kind": "dialog",
+      "name": "Share"
+    },
+    {
+      "app": "walk",
+      "kind": "dialog",
+      "name": "Delete confirm"
+    },
+    {
+      "app": "plot",
+      "kind": "landing",
+      "name": "New Project / Open / RECENT"
+    },
+    {
+      "app": "plot",
+      "kind": "dialog",
+      "name": "New Project"
+    },
+    {
+      "app": "plot",
+      "kind": "dialog",
+      "name": "Open plots"
+    },
+    {
+      "app": "plot",
+      "kind": "menu",
+      "name": "File menu"
+    }
+  ],
+  "probes": [
+    {
+      "id": "s-auth",
+      "steps": {
+        "open": {
+          "dialogs": 1,
+          "menus": 0,
+          "alerts": 0,
+          "titles": [
+            "Welcome back Sign in to your Kal Voe account Email Password Forgot password? Sig\u2026"
+          ],
+          "overflow": "visible/visible",
+          "href": "http://127.0.0.1:5173/"
+        },
+        "fit1440": {
+          "open": true,
+          "vp": {
+            "width": 1440,
+            "height": 900
+          },
+          "dialogBox": {
+            "x": 500,
+            "y": 140.53125,
+            "width": 440,
+            "height": 618.921875
+          },
+          "buttonCount": 7,
+          "clipped": []
+        },
+        "afterEsc": {
+          "open": false,
+          "dialogs": 0,
+          "menus": 0,
+          "alerts": 0,
+          "titles": [],
+          "overflow": "visible/visible",
+          "href": "http://127.0.0.1:5173/"
+        },
+        "typed": "P123 draft keep",
+        "reopenAfterEscDraft": {
+          "hadTyped": "P123 draft keep",
+          "value": ""
+        },
+        "scrim": {
+          "x": 488,
+          "y": 181.03125
+        },
+        "afterScrim": {
+          "open": false,
+          "draft": ""
+        },
+        "afterX": {
+          "open": false
+        },
+        "afterCancel": {
+          "missing": true
+        },
+        "back": {
+          "hrefBefore": "http://127.0.0.1:5173/",
+          "hrefAfter": "about:blank",
+          "stillOpen": false
+        }
+      }
+    },
+    {
+      "id": "s-account-menu",
+      "steps": {
+        "open": {
+          "dialogs": 0,
+          "menus": 1,
+          "alerts": 0,
+          "titles": [],
+          "overflow": "visible/visible",
+          "href": "http://127.0.0.1:5173/"
+        },
+        "fit1440": {
+          "open": false
+        },
+        "afterEsc": {
+          "open": false,
+          "dialogs": 0,
+          "menus": 0,
+          "alerts": 0,
+          "titles": [],
+          "overflow": "visible/visible",
+          "href": "http://127.0.0.1:5173/"
+        },
+        "typed": null,
+        "reopenAfterEscDraft": {
+          "hadTyped": null,
+          "value": ""
+        },
+        "afterX": {
+          "missing": true
+        },
+        "afterCancel": {
+          "missing": true
+        },
+        "back": {
+          "hrefBefore": "http://127.0.0.1:5173/",
+          "hrefAfter": "about:blank",
+          "stillOpen": false
+        }
+      }
+    },
+    {
+      "id": "s-new-import",
+      "steps": {
+        "open": {
+          "dialogs": 1,
+          "menus": 0,
+          "alerts": 0,
+          "titles": [
+            "New / Import New project From your Kal Voe account Walkthru Plot Open Walkthru P\u2026"
+          ],
+          "overflow": "visible/visible",
+          "href": "http://127.0.0.1:5173/"
+        },
+        "fit1440": {
+          "open": true,
+          "vp": {
+            "width": 1440,
+            "height": 900
+          },
+          "dialogBox": {
+            "x": 400,
+            "y": 159.75,
+            "width": 640,
+            "height": 580.5
+          },
+          "buttonCount": 9,
+          "clipped": []
+        },
+        "afterEsc": {
+          "open": false,
+          "dialogs": 0,
+          "menus": 0,
+          "alerts": 0,
+          "titles": [],
+          "overflow": "visible/visible",
+          "href": "http://127.0.0.1:5173/"
+        },
+        "typed": "P123 draft keep",
+        "reopenAfterEscDraft": {
+          "hadTyped": "P123 draft keep",
+          "value": ""
+        },
+        "scrim": {
+          "x": 388,
+          "y": 179.75
+        },
+        "afterScrim": {
+          "open": false,
+          "draft": ""
+        },
+        "afterX": {
+          "open": false
+        },
+        "afterCancel": {
+          "missing": true
+        },
+        "back": {
+          "hrefBefore": "http://127.0.0.1:5173/",
+          "hrefAfter": "about:blank",
+          "stillOpen": false
+        }
+      }
+    },
+    {
+      "id": "s-create-project",
+      "steps": {
+        "open": {
+          "dialogs": 1,
+          "menus": 0,
+          "alerts": 0,
+          "titles": [
+            "Create project Add PDFs now or start with an empty project. Project name PDF fil\u2026"
+          ],
+          "overflow": "visible/visible",
+          "href": "http://127.0.0.1:5173/"
+        },
+        "fit1440": {
+          "open": true,
+          "vp": {
+            "width": 1440,
+            "height": 900
+          },
+          "dialogBox": {
+            "x": 500,
+            "y": 315,
+            "width": 440,
+            "height": 270
+          },
+          "buttonCount": 4,
+          "clipped": []
+        },
+        "afterEsc": {
+          "open": false,
+          "dialogs": 0,
+          "menus": 0,
+          "alerts": 0,
+          "titles": [],
+          "overflow": "visible/visible",
+          "href": "http://127.0.0.1:5173/"
+        },
+        "typed": "P123 draft keep",
+        "reopenAfterEscDraft": {
+          "hadTyped": "P123 draft keep",
+          "value": ""
+        },
+        "scrim": {
+          "x": 488,
+          "y": 335
+        },
+        "afterScrim": {
+          "open": false,
+          "draft": ""
+        },
+        "afterX": {
+          "open": false
+        },
+        "afterCancel": {
+          "open": false
+        },
+        "back": {
+          "hrefBefore": "http://127.0.0.1:5173/",
+          "hrefAfter": "about:blank",
+          "stillOpen": false
+        }
+      }
+    },
+    {
+      "id": "s-new-doc",
+      "steps": {
+        "open": {
+          "dialogs": 0,
+          "menus": 0,
+          "alerts": 0,
+          "titles": [],
+          "overflow": "visible/visible",
+          "href": "http://127.0.0.1:5173/"
+        },
+        "fit1440": {
+          "open": false
+        },
+        "afterEsc": {
+          "open": false,
+          "dialogs": 0,
+          "menus": 0,
+          "alerts": 0,
+          "titles": [],
+          "overflow": "visible/visible",
+          "href": "http://127.0.0.1:5173/"
+        },
+        "typed": null,
+        "reopenAfterEscDraft": {
+          "hadTyped": null,
+          "value": ""
+        },
+        "afterX": {
+          "missing": true
+        },
+        "afterCancel": {
+          "missing": true
+        },
+        "back": {
+          "hrefBefore": "http://127.0.0.1:5173/",
+          "hrefAfter": "about:blank",
+          "stillOpen": false
+        }
+      }
+    },
+    {
+      "id": "s-upload-review",
+      "steps": {
+        "open": {
+          "dialogs": 1,
+          "menus": 0,
+          "alerts": 0,
+          "titles": [
+            "Review the sheet before upload Check what Survey read from each title block. Pic\u2026"
+          ],
+          "overflow": "visible/visible",
+          "href": "http://127.0.0.1:5173/"
+        },
+        "fit1440": {
+          "open": true,
+          "vp": {
+            "width": 1440,
+            "height": 900
+          },
+          "dialogBox": {
+            "x": 260,
+            "y": 292.25,
+            "width": 920,
+            "height": 315.5
+          },
+          "buttonCount": 8,
+          "clipped": []
+        },
+        "afterEsc": {
+          "open": true,
+          "dialogs": 1,
+          "menus": 0,
+          "alerts": 0,
+          "titles": [
+            "New / Import New project From your Kal Voe account Walkthru Plot Open Walkthru P\u2026"
+          ],
+          "overflow": "visible/visible",
+          "href": "http://127.0.0.1:5173/"
+        },
+        "typed": "P123 draft keep",
+        "reopenAfterEscDraft": {
+          "hadTyped": "P123 draft keep",
+          "value": ""
+        },
+        "afterX": {
+          "missing": true
+        },
+        "afterCancel": {
+          "missing": true
+        },
+        "back": {
+          "hrefBefore": "http://127.0.0.1:5173/",
+          "hrefAfter": "about:blank",
+          "stillOpen": false
+        }
+      }
+    },
+    {
+      "id": "s-share",
+      "steps": {
+        "open": {
+          "dialogs": 0,
+          "menus": 1,
+          "alerts": 0,
+          "titles": [],
+          "overflow": "visible/visible",
+          "href": "http://127.0.0.1:5173/"
+        },
+        "fit1440": {
+          "open": false
+        },
+        "afterEsc": {
+          "open": false,
+          "dialogs": 0,
+          "menus": 0,
+          "alerts": 0,
+          "titles": [],
+          "overflow": "visible/visible",
+          "href": "http://127.0.0.1:5173/"
+        },
+        "typed": null,
+        "reopenAfterEscDraft": {
+          "hadTyped": null,
+          "value": ""
+        },
+        "afterX": {
+          "missing": true
+        },
+        "afterCancel": {
+          "missing": true
+        },
+        "back": {
+          "hrefBefore": "http://127.0.0.1:5173/",
+          "hrefAfter": "about:blank",
+          "stillOpen": false
+        }
+      }
+    },
+    {
+      "id": "s-stack-settings-import",
+      "before": 1,
+      "after": {
+        "dialogs": 1,
+        "menus": 0,
+        "alerts": 0,
+        "titles": [
+          "Settings General Annotations Connected services Subscription Company Crash repor\u2026"
+        ],
+        "overflow": "visible/visible",
+        "href": "http://127.0.0.1:5173/"
+      }
+    },
+    {
+      "id": "s-stack-esc-once",
+      "afterOneEsc": {
+        "dialogs": 0,
+        "menus": 0,
+        "alerts": 0,
+        "titles": [],
+        "overflow": "visible/visible",
+        "href": "http://127.0.0.1:5173/"
+      }
+    },
+    {
+      "id": "w-account-menu",
+      "steps": {
+        "open": {
+          "dialogs": 0,
+          "menus": 1,
+          "alerts": 0,
+          "titles": [],
+          "overflow": "hidden/visible",
+          "href": "http://127.0.0.1:3000/"
+        },
+        "fit1440": {
+          "open": false
+        },
+        "afterEsc": {
+          "open": false,
+          "dialogs": 0,
+          "menus": 0,
+          "alerts": 0,
+          "titles": [],
+          "overflow": "hidden/visible",
+          "href": "http://127.0.0.1:3000/"
+        },
+        "typed": null,
+        "reopenAfterEscDraft": {
+          "hadTyped": null,
+          "value": ""
+        },
+        "afterX": {
+          "missing": true
+        },
+        "afterCancel": {
+          "missing": true
+        },
+        "back": {
+          "hrefBefore": "http://127.0.0.1:3000/",
+          "hrefAfter": "http://127.0.0.1:3000/auth",
+          "stillOpen": false
+        }
+      }
+    },
+    {
+      "id": "w-new-import",
+      "steps": {},
+      "error": "TimeoutError: locator.click: Timeout 30000ms exceeded.\nCall log:\n  - waiting for getByRole('button', { name: 'New / Import' }).first()\n"
+    },
+    {
+      "id": "w-rename",
+      "steps": {
+        "open": {
+          "dialogs": 0,
+          "menus": 0,
+          "alerts": 0,
+          "titles": [],
+          "overflow": "hidden/visible",
+          "href": "http://127.0.0.1:3000/auth"
+        },
+        "fit1440": {
+          "open": false
+        },
+        "afterEsc": {
+          "open": false,
+          "dialogs": 0,
+          "menus": 0,
+          "alerts": 0,
+          "titles": [],
+          "overflow": "hidden/visible",
+          "href": "http://127.0.0.1:3000/auth"
+        },
+        "typed": null,
+        "reopenAfterEscDraft": {
+          "hadTyped": null,
+          "value": ""
+        },
+        "afterX": {
+          "missing": true
+        },
+        "afterCancel": {
+          "missing": true
+        },
+        "back": {
+          "hrefBefore": "http://127.0.0.1:3000/auth",
+          "hrefAfter": "about:blank",
+          "stillOpen": false
+        }
+      }
+    },
+    {
+      "id": "w-share",
+      "steps": {
+        "open": {
+          "dialogs": 0,
+          "menus": 0,
+          "alerts": 0,
+          "titles": [],
+          "overflow": "hidden/visible",
+          "href": "http://127.0.0.1:3000/auth"
+        },
+        "fit1440": {
+          "open": false
+        },
+        "afterEsc": {
+          "open": false,
+          "dialogs": 0,
+          "menus": 0,
+          "alerts": 0,
+          "titles": [],
+          "overflow": "hidden/visible",
+          "href": "http://127.0.0.1:3000/auth"
+        },
+        "typed": null,
+        "reopenAfterEscDraft": {
+          "hadTyped": null,
+          "value": ""
+        },
+        "afterX": {
+          "missing": true
+        },
+        "afterCancel": {
+          "missing": true
+        },
+        "back": {
+          "hrefBefore": "http://127.0.0.1:3000/auth",
+          "hrefAfter": "about:blank",
+          "stillOpen": false
+        }
+      }
+    },
+    {
+      "id": "w-delete",
+      "steps": {
+        "open": {
+          "dialogs": 0,
+          "menus": 0,
+          "alerts": 0,
+          "titles": [],
+          "overflow": "hidden/visible",
+          "href": "http://127.0.0.1:3000/auth"
+        },
+        "fit1440": {
+          "open": false
+        },
+        "afterEsc": {
+          "open": false,
+          "dialogs": 0,
+          "menus": 0,
+          "alerts": 0,
+          "titles": [],
+          "overflow": "hidden/visible",
+          "href": "http://127.0.0.1:3000/auth"
+        },
+        "typed": null,
+        "reopenAfterEscDraft": {
+          "hadTyped": null,
+          "value": ""
+        },
+        "afterX": {
+          "missing": true
+        },
+        "afterCancel": {
+          "missing": true
+        },
+        "back": {
+          "hrefBefore": "http://127.0.0.1:3000/auth",
+          "hrefAfter": "about:blank",
+          "stillOpen": false
+        }
+      }
+    },
+    {
+      "id": "p-new-project",
+      "steps": {
+        "open": {
+          "dialogs": 1,
+          "menus": 0,
+          "alerts": 0,
+          "titles": [
+            "Create Project Job folder Project name Create Cancel"
+          ],
+          "overflow": "hidden/hidden",
+          "href": "http://127.0.0.1:5174/"
+        },
+        "fit1440": {
+          "open": true,
+          "vp": {
+            "width": 1440,
+            "height": 900
+          },
+          "dialogBox": {
+            "x": 560,
+            "y": 341.140625,
+            "width": 320,
+            "height": 217.71875
+          },
+          "buttonCount": 2,
+          "clipped": []
+        },
+        "afterEsc": {
+          "open": false,
+          "dialogs": 0,
+          "menus": 0,
+          "alerts": 0,
+          "titles": [],
+          "overflow": "hidden/hidden",
+          "href": "http://127.0.0.1:5174/"
+        },
+        "typed": "P123 draft keep",
+        "reopenAfterEscDraft": {
+          "hadTyped": "P123 draft keep",
+          "value": ""
+        },
+        "scrim": {
+          "x": 548,
+          "y": 361.140625
+        },
+        "afterScrim": {
+          "open": false,
+          "draft": ""
+        },
+        "afterX": {
+          "missing": true
+        },
+        "afterCancel": {
+          "open": false
+        },
+        "back": {
+          "hrefBefore": "http://127.0.0.1:5174/",
+          "hrefAfter": "about:blank",
+          "stillOpen": false
+        }
+      }
+    },
+    {
+      "id": "p-open",
+      "steps": {
+        "open": {
+          "dialogs": 1,
+          "menus": 0,
+          "alerts": 0,
+          "titles": [
+            "Open PLT P123ZIG307e \u00b7 P123ZIG307e.plt P12Pass12Job \u00b7 P12Pass12Plot.plt Cancel"
+          ],
+          "overflow": "hidden/hidden",
+          "href": "http://127.0.0.1:5174/"
+        },
+        "fit1440": {
+          "open": true,
+          "vp": {
+            "width": 1440,
+            "height": 900
+          },
+          "dialogBox": {
+            "x": 560,
+            "y": 367,
+            "width": 320,
+            "height": 166
+          },
+          "buttonCount": 3,
+          "clipped": []
+        },
+        "afterEsc": {
+          "open": false,
+          "dialogs": 0,
+          "menus": 0,
+          "alerts": 0,
+          "titles": [],
+          "overflow": "hidden/hidden",
+          "href": "http://127.0.0.1:5174/"
+        },
+        "typed": null,
+        "reopenAfterEscDraft": {
+          "hadTyped": null,
+          "value": ""
+        },
+        "scrim": {
+          "x": 548,
+          "y": 387
+        },
+        "afterScrim": {
+          "open": false,
+          "draft": ""
+        },
+        "afterX": {
+          "missing": true
+        },
+        "afterCancel": {
+          "open": false
+        },
+        "back": {
+          "hrefBefore": "http://127.0.0.1:5174/",
+          "hrefAfter": "about:blank",
+          "stillOpen": false
+        }
+      }
+    },
+    {
+      "id": "p-file-menu",
+      "steps": {
+        "open": {
+          "dialogs": 0,
+          "menus": 1,
+          "alerts": 0,
+          "titles": [],
+          "overflow": "hidden/hidden",
+          "href": "http://127.0.0.1:5174/"
+        },
+        "fit1440": {
+          "open": false
+        },
+        "afterEsc": {
+          "open": false,
+          "dialogs": 0,
+          "menus": 1,
+          "alerts": 0,
+          "titles": [],
+          "overflow": "hidden/hidden",
+          "href": "http://127.0.0.1:5174/"
+        },
+        "typed": null,
+        "reopenAfterEscDraft": {
+          "hadTyped": null,
+          "value": ""
+        },
+        "afterX": {
+          "missing": true
+        },
+        "afterCancel": {
+          "missing": true
+        },
+        "back": {
+          "hrefBefore": "http://127.0.0.1:5174/",
+          "hrefAfter": "http://127.0.0.1:5174/",
+          "stillOpen": false
+        }
+      }
+    },
+    {
+      "id": "fit-survey-1280x600",
+      "fitAuth": {
+        "open": true,
+        "vp": {
+          "width": 1280,
+          "height": 600
+        },
+        "dialogBox": {
+          "x": 420,
+          "y": 30,
+          "width": 440,
+          "height": 540
+        },
+        "buttonCount": 7,
+        "clipped": [
+          {
+            "name": "Continue without an account",
+            "box": {
+              "x": 550.609375,
+              "y": 586.921875,
+              "width": 178.765625,
+              "height": 33
+            },
+            "vp": {
+              "width": 1280,
+              "height": 600
+            }
+          }
+        ]
+      },
+      "fitImport": {
+        "open": true,
+        "vp": {
+          "width": 1280,
+          "height": 600
+        },
+        "dialogBox": {
+          "x": 320,
+          "y": 16,
+          "width": 640,
+          "height": 568
+        },
+        "buttonCount": 8,
+        "clipped": []
+      },
+      "fitCreate": {
+        "open": true,
+        "vp": {
+          "width": 1280,
+          "height": 600
+        },
+        "dialogBox": {
+          "x": 420,
+          "y": 165,
+          "width": 440,
+          "height": 270
+        },
+        "buttonCount": 4,
+        "clipped": []
+      }
+    },
+    {
+      "id": "fit-walk-1280x600",
+      "fit": {
+        "open": true,
+        "vp": {
+          "width": 1280,
+          "height": 600
+        },
+        "dialogBox": {
+          "x": 360,
+          "y": 96.6015625,
+          "width": 560,
+          "height": 406.796875
+        },
+        "buttonCount": 8,
+        "clipped": []
+      }
+    },
+    {
+      "id": "fit-plot-1280x600",
+      "fit": {
+        "open": true,
+        "vp": {
+          "width": 1280,
+          "height": 600
+        },
+        "dialogBox": {
+          "x": 480,
+          "y": 191.140625,
+          "width": 320,
+          "height": 217.71875
+        },
+        "buttonCount": 2,
+        "clipped": []
+      },
+      "sawP12": true
+    },
+    {
+      "id": "fit-survey-800x500",
+      "fitAuth": {
+        "open": true,
+        "vp": {
+          "width": 800,
+          "height": 500
+        },
+        "dialogBox": {
+          "x": 180,
+          "y": 25,
+          "width": 440,
+          "height": 450
+        },
+        "buttonCount": 7,
+        "clipped": [
+          {
+            "name": "Create an account",
+            "box": {
+              "x": 413.03125,
+              "y": 548.921875,
+              "width": 113.390625,
+              "height": 17
+            },
+            "vp": {
+              "width": 800,
+              "height": 500
+            }
+          },
+          {
+            "name": "Continue without an account",
+            "box": {
+              "x": 310.609375,
+              "y": 581.921875,
+              "width": 178.765625,
+              "height": 33
+            },
+            "vp": {
+              "width": 800,
+              "height": 500
+            }
+          }
+        ]
+      },
+      "fitImport": {
+        "open": true,
+        "vp": {
+          "width": 800,
+          "height": 500
+        },
+        "dialogBox": {
+          "x": 80,
+          "y": 16,
+          "width": 640,
+          "height": 468
+        },
+        "buttonCount": 8,
+        "clipped": [
+          {
+            "name": "Choose a file or drop it here PDF, Visio\u2026",
+            "box": {
+              "x": 99,
+              "y": 481.5,
+              "width": 602,
+              "height": 64
+            },
+            "vp": {
+              "width": 800,
+              "height": 500
+            }
+          }
+        ]
+      },
+      "fitCreate": {
+        "open": true,
+        "vp": {
+          "width": 800,
+          "height": 500
+        },
+        "dialogBox": {
+          "x": 180,
+          "y": 115,
+          "width": 440,
+          "height": 270
+        },
+        "buttonCount": 4,
+        "clipped": []
+      }
+    },
+    {
+      "id": "fit-walk-800x500",
+      "fit": {
+        "open": true,
+        "vp": {
+          "width": 800,
+          "height": 500
+        },
+        "dialogBox": {
+          "x": 120,
+          "y": 46.6015625,
+          "width": 560,
+          "height": 406.796875
+        },
+        "buttonCount": 8,
+        "clipped": []
+      }
+    },
+    {
+      "id": "fit-plot-800x500",
+      "fit": {
+        "open": true,
+        "vp": {
+          "width": 800,
+          "height": 500
+        },
+        "dialogBox": {
+          "x": 240,
+          "y": 141.140625,
+          "width": 320,
+          "height": 217.71875
+        },
+        "buttonCount": 2,
+        "clipped": []
+      },
+      "sawP12": true
+    }
+  ],
+  "failed": [
+    {
+      "name": "survey-unsigned-auth",
+      "error": "TimeoutError: locator.waitFor: Timeout 12000ms exceeded.\nCall log:\n  - waiting for getByRole('dialog', { name: 'Welcome back' }) to be visible\n"
+    }
+  ],
+  "notes": [],
+  "seed": " p123-seed-ok | (1 row)"
+}
