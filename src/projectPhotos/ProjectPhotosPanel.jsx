@@ -562,7 +562,7 @@ export function ItemPhotos({ project, item, canEdit, lookupMember }) {
                   type="button"
                   className="item-photo-remove"
                   aria-label={p.pending ? 'Remove waiting photo' : 'Remove photo from this item'}
-                  onClick={() => data.unlink(p.id, item.id)}
+                  onClick={async () => { const res = await data.unlink(p.id, item.id); if (res?.error) showToast(`Survey could not remove that photo from the item. ${res.error}`, 'error'); }}
                   {...tip(p.pending ? 'Remove photo' : 'Remove from item')}
                 >
                   <Icon name="close" size={9} />
