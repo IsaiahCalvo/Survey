@@ -5,7 +5,9 @@
 // picked again.
 //
 // One IndexedDB store of { key, documentId, markerId, kind, name, type,
-// durationMs, mediaId, blob, createdAt }. Where IndexedDB is missing or
+// durationMs, mediaId, meta, blob, createdAt }. Project Photos (#2457) keep
+// their offline adds here too, under their own documentId
+// (projectPhotosOffline.js), so one store holds every file waiting to upload. Where IndexedDB is missing or
 // blocked (private windows, tests) the queue lives for the session only.
 //
 // Each item keeps one mediaId for every try, so a retry after an upload whose
@@ -77,8 +79,13 @@ export function isWaitForSignalError(error, { online = typeof navigator === 'und
   return online === false && !['forbidden', 'too-large', 'quota', 'unsupported-type', 'not-set-up', 'no-document', 'no-marker', 'empty-file'].includes(error?.code);
 }
 
-/** Keeps a file for later. Returns the queued item (without its blob). */
-export async function queueSurveyMediaUpload({ documentId, markerId, file, kind, durationMs = null }) {
+/**
+ * Keeps a file for later. Returns the queued item (without its blob).
+ * mediaId: the caller's own id when it already has one (a photo whose first
+ * try stored the file but lost the answer). meta: small extra facts the
+ * caller's upload needs back.
+ */
+export async function queueSurveyMediaUpload({ documentId, markerId, file, kind, durationMs = null, mediaId = null, meta = null }) {
   const item = {
     key: `${Date.now()}-${Math.random().toString(36).slice(2, 10)}`,
     documentId,
@@ -87,7 +94,8 @@ export async function queueSurveyMediaUpload({ documentId, markerId, file, kind,
     name: file?.name || '',
     type: file?.type || '',
     durationMs: Number(durationMs) > 0 ? Number(durationMs) : null,
-    mediaId: globalThis.crypto.randomUUID(),
+    mediaId: mediaId || globalThis.crypto.randomUUID(),
+    meta: meta && typeof meta === 'object' ? { ...meta } : null,
     blob: file,
     createdAt: Date.now(),
   };
@@ -152,6 +160,7 @@ export function flushSurveyMediaUploads(documentId, { upload, addRef, onDropped 
           kind: item.kind,
           durationMs: item.durationMs,
           mediaId: item.mediaId,
+          meta: item.meta || null,
           _allowExisting: true,
         });
       } catch (error) {

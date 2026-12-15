@@ -54,6 +54,9 @@
 }
 .photo-tile-links { left: 5px; }
 .photo-tile-marked { right: 5px; }
+/* A photo added with no signal, waiting on this device (#2457). */
+.photo-tile-waiting { color: var(--text-1); white-space: nowrap; }
+.project-photos.is-phone .photo-tile-waiting-text { display: none; }
 .photo-tile--pick { cursor: pointer; }
 
 /* Filter card */
@@ -153,6 +156,10 @@
 .item-photo-remove {
   position: absolute; top: 2px; right: 2px; width: 18px; height: 18px; border-radius: 50%; border: 0; padding: 0;
   background: var(--surface-1); color: var(--text-1); display: inline-flex; align-items: center; justify-content: center; cursor: pointer;
+}
+.item-photo-waiting {
+  position: absolute; left: 2px; bottom: 2px; width: 18px; height: 18px; border-radius: 50%;
+  background: var(--surface-1); color: var(--text-1); display: inline-flex; align-items: center; justify-content: center;
 }
 .item-photo-add {
   width: 64px; height: 64px; border-radius: 6px; border: 1px dashed var(--border-strong); background: transparent;
