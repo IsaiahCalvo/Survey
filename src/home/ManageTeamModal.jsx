@@ -30,6 +30,7 @@ import { keyboardControlProps } from '../utils/keyboardActivation.js';
 import DismissBarrier from '../components/DismissBarrier';
 import MotionPresence from '../components/MotionPresence.jsx';
 import { copyTextToClipboard } from '../utils/clipboard';
+import { useVisibleProjectSelection } from './useVisibleProjectSelection.js';
 import { visibleOpenInvites } from './accessRows';
 import { mergeRetryResult, summarizeInviteSend } from './inviteSendSummary';
 import InviteSendNotice from './InviteSendNotice';
@@ -488,7 +489,7 @@ function ManageTeamModalCard({
 
   const [search, setSearch] = React.useState("");
   const [editMode, setEditMode] = React.useState(false);
-  const [selectedIds, setSelectedIds] = React.useState(() => new Set());
+  const [picks, setSelectedIds] = React.useState(() => new Set());
   const [openMenu, setOpenMenu] = React.useState(null);
   // A row's More menu is fixed to the window at its button (the list scrolls
   // and used to clip it).
@@ -626,11 +627,12 @@ function ManageTeamModalCard({
 
   /* ---- Real mutations (project_collaborators via RLS-gated helpers) ---- */
 
-  const guardMember = (m, nextRole) => {
+  const guardMember = (m, nextRole, remainingOwners = ownerCount) => {
+    if (!canManageMembers) return 'Only a project owner can change the team.';
     if (m.isCreator) return 'The project creator is always an owner and cannot be changed here.';
     const isOwner = String(m.role).toLowerCase() === 'owner';
     const demoting = nextRole != null && String(nextRole).toLowerCase() !== 'owner';
-    if (isOwner && (nextRole == null || demoting) && ownerCount <= 1) {
+    if (isOwner && (nextRole == null || demoting) && remainingOwners <= 1) {
       return nextRole == null
         ? 'You cannot remove the last owner. Promote another collaborator first.'
         : 'You cannot demote the last owner. Promote another collaborator first.';
@@ -638,67 +640,60 @@ function ManageTeamModalCard({
     return '';
   };
 
-  const setRole = async (id, role) => {
-    setError(""); setStatus("");
-    const m = memberList.find((x) => x.id === id);
-    if (!m || m.role === role) return;
-    const blocked = guardMember(m, role);
-    if (blocked) { setError(blocked); return; }
-    setBusy(true);
-    const res = await updateProjectCollaboratorRole(projectId, m.userId, role.toLowerCase());
-    setBusy(false);
-    if (!res?.success) { setError(res?.error?.message || res?.error || 'Could not update role.'); return; }
-    setStatus(`Updated ${m.email || m.name} to ${role}.`);
-    if (m.email) {
-      sendPermissionChangedEmail({
-        email: m.email,
-        documentName: `the project "${projectName}"`,
-        changedByName: inviterName,
-        newRole: role,
-        oldRole: m.role,
-      }).catch(() => {});
+  // Stop on the first refusal. A later success must never hide an error,
+  // and retry must not send duplicate changes to the people already updated.
+  const changeMembers = async (ids, role = null) => {
+    if (busy || !ids.size) return;
+    setError(""); setStatus(""); setBusy(true);
+    let changed = 0;
+    let owners = ownerCount;
+    try {
+      for (const id of ids) {
+        const m = memberList.find((x) => x.id === id);
+        if (!m) break;
+        const blocked = guardMember(m, role, owners);
+        if (blocked) { setError(blocked); break; }
+        if (m.role !== role) {
+          const res = role
+            ? await updateProjectCollaboratorRole(projectId, m.userId, role.toLowerCase())
+            : await removeProjectCollaborator(projectId, m.userId);
+          if (!res?.success) {
+            setError(res?.error?.message || res?.error || (role ? 'Could not update role.' : 'Could not remove collaborator.'));
+            break;
+          }
+          changed++;
+          if (m.role === 'Owner') owners--;
+          if (role === 'Owner') owners++;
+          if (m.email) {
+            const target = { email: m.email, documentName: `the project "${projectName}"` };
+            const notice = role
+              ? sendPermissionChangedEmail({ ...target, changedByName: inviterName, newRole: role, oldRole: m.role })
+              : sendAccessRemovedEmail({ ...target, removedByName: inviterName });
+            notice.catch(() => {});
+          }
+          if (ids.size === 1) setStatus(role ? `Updated ${m.email || m.name} to ${role}.` : `Removed ${m.email || m.name}.`);
+        }
+        setSelectedIds((prev) => { const next = new Set(prev); next.delete(id); return next; });
+      }
+    } catch (err) {
+      setError(err?.message || 'Could not update the team. Try again.');
+    } finally {
+      if (ids.size > 1 && changed) {
+        const summary = `${role ? 'Updated' : 'Removed'} ${changed} ${changed === 1 ? 'person' : 'people'}.`;
+        setStatus(summary);
+        setError((reason) => reason ? `${summary} Stopped before finishing. ${reason}` : '');
+      }
+      if (changed) await refresh();
+      setBusy(false);
     }
-    refresh();
   };
 
-  const removeMember = async (id) => {
-    setError(""); setStatus("");
-    const m = memberList.find((x) => x.id === id);
-    if (!m) return;
-    const blocked = guardMember(m, null);
-    if (blocked) { setError(blocked); return; }
-    setBusy(true);
-    const res = await removeProjectCollaborator(projectId, m.userId);
-    setBusy(false);
-    if (!res?.success) { setError(res?.error?.message || res?.error || 'Could not remove collaborator.'); return; }
-    setStatus(`Removed ${m.email || m.name}.`);
-    if (m.email) {
-      sendAccessRemovedEmail({
-        email: m.email,
-        documentName: `the project "${projectName}"`,
-        removedByName: inviterName,
-      }).catch(() => {});
-    }
-    setSelectedIds((prev) => { const n = new Set(prev); n.delete(id); return n; });
-    refresh();
-  };
-
-  const removeSelected = async () => {
-    for (const id of Array.from(selectedIds)) {
-      // Sequential on purpose: each step re-checks guards against the latest
-      // list, and the first error stops the batch visibly.
-      // eslint-disable-next-line no-await-in-loop
-      await removeMember(id);
-    }
-    setSelectedIds(new Set());
-  };
-
-  const setRoleBulk = async (role) => {
+  const setRole = (id, role) => changeMembers(new Set([id]), role);
+  const removeMember = (id) => changeMembers(new Set([id]));
+  const removeSelected = () => changeMembers(selectedIds);
+  const setRoleBulk = (role) => {
     setBulkRoleOpen(false);
-    for (const id of Array.from(selectedIds)) {
-      // eslint-disable-next-line no-await-in-loop
-      await setRole(id, role);
-    }
+    return changeMembers(selectedIds, role);
   };
 
   const revokeInvite = async (inv) => {
@@ -729,7 +724,8 @@ function ManageTeamModalCard({
   const toggleSel = (id) => setSelectedIds(prev => { const n = new Set(prev); n.has(id) ? n.delete(id) : n.add(id); return n; });
 
   const sm = sortedMembers();
-  const selectable = sm.filter((m) => !m.isCreator);
+  const selectable = canManageMembers ? sm.filter((m) => !m.isCreator) : [];
+  const selectedIds = useVisibleProjectSelection(selectable, picks, setSelectedIds);
   const allSel = selectable.length > 0 && selectable.every(m => selectedIds.has(m.id));
   const someSel = selectedIds.size > 0;
 

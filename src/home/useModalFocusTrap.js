@@ -52,7 +52,10 @@ export default function useModalFocusTrap({ active, containerRef, initialFocusRe
     // "Go to" section menu (role="menu") mounted but display:none, and
     // counting it made every hub dialog (Share, Documents details) yield
     // forever: Tab walked out onto the page and Escape did nothing (KAL-66).
-    const isRendered = (layer) => layer.getClientRects().length > 0
+    // A dismissed dialog can remain painted while its inert scrim fades out.
+    // It no longer owns Tab or Escape, including when another dialog opens immediately.
+    const isRendered = (layer) => !layer.closest('[inert]')
+      && layer.getClientRects().length > 0
       && window.getComputedStyle(layer).visibility !== 'hidden';
     const hasActiveNestedLayer = () => Array.from(document.querySelectorAll(NESTED_LAYER_SELECTOR))
       .some((layer) => layer !== containerRef.current && isRendered(layer) && isLayerAboveTrap(layer));

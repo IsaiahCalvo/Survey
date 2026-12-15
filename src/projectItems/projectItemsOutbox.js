@@ -77,7 +77,7 @@ function deviceOnline() {
 export function isWaitForSignalError(error, { online = deviceOnline() } = {}) {
   if (!error) return false;
   const code = String(error.code || '');
-  if (/^(PGRST\d+|[0-9A-Z]{5})$/.test(code)) return false;
+  if (code === 'NO_EDIT_ACCESS' || /^(PGRST\d+|[0-9A-Z]{5})$/.test(code)) return false;
   if (online === false) return true;
   // No code: the request never got a database answer (no signal, a dropped
   // or aborted request, a gateway hiccup). Like the Library outbox, it waits.

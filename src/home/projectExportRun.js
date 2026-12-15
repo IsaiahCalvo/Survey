@@ -1,3 +1,5 @@
+import { LIBRARY_ID_CHUNK_SIZE } from '../hooks/libraryPagination.js';
+import { readProjectRows } from '../projectItems/projectItemPages.js';
 // Export project (Nightly flag 'project-export'): builds the zip on the
 // device. Rules and names: projectExport.js. Marks are read from the cloud
 // copy of each file's annotation store (read only, the way "Upload as new
@@ -16,23 +18,43 @@ async function bytesOf(blob) {
 }
 
 /** Older copies of each file: { [currentId]: [rows with versionNumber / isCurrent] }. */
-async function loadOlderVersions(client, documents) {
+async function loadOlderVersions(client, documents, failed, isCancelled) {
   const { listDocumentVersions } = await import('../services/documentVersionService.js');
-  const chains = await Promise.all(documents.map(async (doc) => {
-    try { return [doc.id, await listDocumentVersions(client, doc.id)]; } catch { return [doc.id, []]; }
-  }));
-  const olderIds = [];
-  for (const [currentId, chain] of chains) for (const v of chain) if (v.id !== currentId && !v.isCurrent) olderIds.push(v.id);
-  if (!olderIds.length) return {};
-  const { data } = await client.from('documents')
-    .select('id, name, file_path, sheet_number, sheet_revision')
-    .in('id', olderIds);
-  const rows = new Map((data || []).map((row) => [row.id, row]));
+  const chains = new Map();
+  const stored = documents.filter(doc => doc?.file_path);
+  // Bound simultaneous requests on large projects. The version service
+  // returns at most 501 entries per file (the database's chain limit).
+  for (let start = 0; start < stored.length; start += 8) {
+    if (isCancelled()) return {};
+    await Promise.all(stored.slice(start, start + 8).map(async (doc) => {
+      try {
+        const chain = await listDocumentVersions(client, doc.id);
+        if (!chain.some(v => v.id === doc.id && v.isCurrent)) throw new Error('Missing current revision');
+        chains.set(doc.id, chain.filter(v => v.id !== doc.id && !v.isCurrent));
+      } catch {
+        failed.push(`${doc.name || 'Untitled'} (revisions unavailable)`);
+      }
+    }));
+  }
+  const ids = [...new Set([...chains.values()].flat().map(v => v.id))];
+  const rows = new Map();
+  for (let start = 0; start < ids.length; start += LIBRARY_ID_CHUNK_SIZE) {
+    if (isCancelled()) return {};
+    const chunk = ids.slice(start, start + LIBRARY_ID_CHUNK_SIZE);
+    const { data, error } = await readProjectRows(() => client.from('documents')
+      .select('id, name, file_path, sheet_number, sheet_revision')
+      .in('id', chunk));
+    // A missing row is reported with the affected revision below.
+    if (!error) for (const row of data) rows.set(row.id, row);
+  }
   const out = {};
   for (const [currentId, chain] of chains) {
-    out[currentId] = chain
-      .filter((v) => v.id !== currentId && !v.isCurrent)
-      .map((v) => ({ ...(rows.get(v.id) || { id: v.id, name: v.name, file_path: null }), versionNumber: v.versionNumber, isCurrent: false }));
+    out[currentId] = [];
+    for (const v of chain) {
+      const row = rows.get(v.id);
+      if (!row?.file_path) failed.push(`${v.name || 'Untitled'} (revision ${v.versionNumber} unavailable)`);
+      else out[currentId].push({ ...row, versionNumber: v.versionNumber, isCurrent: false });
+    }
   }
   return out;
 }
@@ -67,12 +89,12 @@ export async function withStoredMarks(client, documentId, bytes) {
     import('../utils/surveyMarkerFamily.js'),
     import('../viewerShared.js'),
   ]);
-  const doc = await loadStoredAnnotationDoc(client, documentId);
+  const doc = await loadStoredAnnotationDoc(client, documentId, { complete: true });
   try {
     // Marks from older builds still sit in the old map until the file is
     // reopened; the viewer carries them on open, so do the same here (this
     // copy is never written back).
-    try { carryOverLegacyMarks(doc, { origin: 'project-export' }); } catch { /* read what is there */ }
+    carryOverLegacyMarks(doc, { origin: 'project-export' });
     const byPage = store.docToByPage(doc);
     const rawMarkers = store.docToSurveyMarkers(doc) || {};
     const surveyMarkers = {};
@@ -88,8 +110,10 @@ export async function withStoredMarks(client, documentId, bytes) {
     }
     const count = Object.values(byPage || {}).reduce((n, page) => n + (page?.objects?.length || 0), 0);
     const markerCount = Object.keys(surveyMarkers).length;
-    if (!count && !markerCount) return bytes;
-    const { savePDFWithAnnotationsPdfLib } = await import('../utils/pdfAnnotationsPdfLib');
+    // Removing the last embedded annotation leaves no drawable objects.
+    const deletedPdfAnnotations = store.docToDeletedPdfAnnotations(doc);
+    if (!count && !markerCount && !deletedPdfAnnotations.length) return bytes;
+    const { savePDFWithAnnotationsPdfLib } = await import('../utils/pdfAnnotationsPdfLib.js');
     const out = await savePDFWithAnnotationsPdfLib(
       new Blob([bytes], { type: 'application/pdf' }),
       byPage,
@@ -103,26 +127,33 @@ export async function withStoredMarks(client, documentId, bytes) {
         surveyMarkers,
         activeModuleId: markerCount > 0 ? '*' : null,
         spaces: [],
-        deletedPdfAnnotations: store.docToDeletedPdfAnnotations(doc),
+        deletedPdfAnnotations,
+        requireCompleteAnnotations: true,
       },
     );
-    return out ? new Uint8Array(out) : bytes;
+    if (!out?.byteLength) throw new Error('No marked PDF was produced.');
+    return new Uint8Array(out);
   } finally {
     try { doc.destroy(); } catch { /* */ }
   }
 }
 
-async function addComments(zip, client, files, taken) {
+async function addComments(zip, client, files, taken, failed, isCancelled) {
   const [{ listCommentPeople, listMarkComments, personLabel }, { commentsCsv }] = await Promise.all([
     import('../services/markComments.js'),
     import('../utils/exportFilters.js'),
   ]);
   let added = 0;
   for (const file of files) {
-    let comments = [];
-    try { comments = await listMarkComments(client, file.documentId); } catch { comments = []; }
+    if (isCancelled()) break;
+    const name = file.path.slice(file.path.indexOf('/') + 1);
+    let comments;
+    try { comments = await listMarkComments(client, file.documentId); }
+    catch { failed.push(`${name} (comments unavailable)`); continue; }
     if (!comments.some((c) => c && !c.deletedAt)) continue;
-    const people = await listCommentPeople(client, file.documentId).catch(() => []);
+    let people = [];
+    try { people = await listCommentPeople(client, file.documentId); }
+    catch { failed.push(`${name} (comment authors unavailable)`); }
     const csv = commentsCsv(comments, {
       documentName: String(file.doc?.name || '').replace(/\.pdf$/i, ''),
       nameOf: (id) => personLabel(people.find((p) => p.id === id) || null),
@@ -138,14 +169,14 @@ async function addRegisters(zip, client, project, documents, lookupMember) {
     import('../projectItems/projectItems.js'),
     import('../projectItems/projectItemsData.js'),
   ]);
-  const { data, error } = await client.from('project_items')
+  const { data, error } = await readProjectRows(() => client.from('project_items')
     .select('id, kind, number, title, description, status, assignee_id, due_date, tags, links, created_by, created_at, updated_at, archived_at')
     .eq('project_id', project.id)
     .is('archived_at', null)
-    .order('number', { ascending: true })
-    .limit(5000);
-  if (error || !data?.length) return 0;
-  const latest = await loadLatestComments(project.id, { client }).catch(() => new Map());
+    .order('number', { ascending: true }));
+  if (error) throw new Error('Could not load issues and tasks. Please retry the export.');
+  if (!data.length) return 0;
+  const latest = await loadLatestComments(project.id, { client });
   let added = 0;
   for (const kind of Object.keys(ITEM_KINDS)) {
     const list = data.filter((item) => item.kind === kind);
@@ -174,11 +205,11 @@ export async function buildProjectExport({
   onProgress = () => {}, isCancelled = () => false,
 }) {
   const { default: JSZip } = await import('jszip');
-  const versions = options.allRevisions ? await loadOlderVersions(client, documents) : {};
+  const failed = [];
+  const versions = options.allRevisions ? await loadOlderVersions(client, documents, failed, isCancelled) : {};
   const { files, skipped } = projectExportPlan({ documents, versions, allRevisions: Boolean(options.allRevisions) });
   const zip = new JSZip();
   const taken = new Set(files.map((f) => f.path));
-  const failed = [];
   let count = 0;
   const lock = options.restrict ? await import('../utils/restrictPdfEditing.js') : null;
   const password = lock ? lock.makeEditPassword() : null;
@@ -191,9 +222,10 @@ export async function buildProjectExport({
         try {
           bytes = await withStoredMarks(client, file.documentId, bytes);
         } catch (error) {
-          // The file still goes in, without marks, and the person is told.
-          console.warn('[projectExport] marks not added', file.documentId, error);
-          failed.push(`${file.path.slice(file.path.indexOf('/') + 1)} (without marks)`);
+          // An original may contain annotations the user removed.
+          console.warn('[projectExport] marked PDF omitted', file.documentId, error);
+          failed.push(`${file.path.slice(file.path.indexOf('/') + 1)} (marks unavailable)`);
+          continue;
         }
       }
       // A file that should be locked and can't be stays out (and is listed).
@@ -206,11 +238,13 @@ export async function buildProjectExport({
     }
   }
   if (isCancelled()) return null;
+  const pdfCount = count;
   onProgress({ done: files.length, total: files.length, phase: 'lists' });
-  if (options.comments !== false) count += await addComments(zip, client, files.filter((f) => zip.file(f.path)), taken);
+  if (options.comments !== false) count += await addComments(zip, client, files.filter((f) => zip.file(f.path)), taken, failed, isCancelled);
+  if (isCancelled()) return null;
   if (options.issues !== false) count += await addRegisters(zip, client, project, documents, lookupMember);
   if (isCancelled()) return null;
   onProgress({ done: files.length, total: files.length, phase: 'zip' });
   const bytes = await zip.generateAsync({ type: 'uint8array' });
-  return { bytes, fileName: projectZipName(project?.name, count), count, failed, skipped, password };
+  return { bytes, fileName: projectZipName(project?.name, count), count, failed, skipped, password: pdfCount ? password : null };
 }

@@ -81,6 +81,7 @@ import { publishSideRoom, subscribeRightPanelYield } from './sidebar/panelLayout
 import { publishChromeInset } from './utils/chromeInsets.js';
 import { useProLock } from './hooks/useProLock.js';
 import { useAuth } from './contexts/AuthContext';
+import { hasAiConsent } from './legal/legalVersions';
 import { planEditsTemplates } from './utils/templatePlan.js';
 import { keyboardControlProps } from './utils/keyboardActivation.js';
 import { REMOTE_ANSWERS_EVENT, remoteAnswerMessage } from './utils/remoteAnswerChanges.js';
@@ -521,7 +522,7 @@ const SurveySpacesRail = ({
   copyModeActive,
   DEFAULT_SURVEY_MARKER_OPACITY,
   deleteCategory = () => {},
-  deleteSurveyMarkers = null,
+  deleteRailMarkers = null,
   handleMoveSurveyCategories,
   transferSurveyMarkers,
   surveyTemplateVersionForDocument,
@@ -529,8 +530,6 @@ const SurveySpacesRail = ({
   duplicateSurveyMarker,
   canEditSurveyCategories = false,
   canModifySurveyMarkerItem,
-  // The viewer's Undo (AppShell's top bar), for the swipe-delete Undo toast.
-  onUndoLastChange = null,
   expandedCategories,
   expandedSurveyMarkers,
   exportMenuRef,
@@ -667,7 +666,7 @@ const SurveySpacesRail = ({
   const tip = useTooltip();
   const proLocked = useProLock();
   // #2287: the database lets only a plan with templates change one.
-  const { tier: planTier } = useAuth();
+  const { tier: planTier, user: authUser } = useAuth();
   const planCanEditTemplates = planEditsTemplates(planTier);
   // Nightly 'survey-report': a report beside Export data (PowerPoint, PDF, Excel or CSV).
   const [surveyReportOn] = useState(() => isFeatureOn('survey-report'));
@@ -1802,15 +1801,17 @@ const SurveySpacesRail = ({
     const t = setTimeout(() => setSurveyAgentStarting(false), 5000);
     return () => clearTimeout(t);
   }, [surveyAgentStarting]);
-  // Another tab came to the front: the agent is put away and stops listening,
-  // as it did when a tab switch rebuilt this rail.
+  // Leaving Survey or changing tabs unmounts the panel. A fresh panel
+  // must never replay the last mic tap when it mounts again.
+  const agentHasHost = Boolean(tabActive && showSurveyPanel && selectedTemplate);
   useEffect(() => {
-    if (tabActive) return;
+    if (agentHasHost) return;
+    setSurveyAgentAsk(0);
     setSurveyAgentMounted(false);
     setSurveyAgentView('hidden');
     setSurveyAgentActivity({ handsFree: false, phase: 'idle' });
     setSurveyAgentStarting(false);
-  }, [tabActive]);
+  }, [agentHasHost]);
   const [surveyRailEl, setSurveyRailEl] = useState(null);
   const showSurveyAgentChat = useCallback(() => { setSurveyAgentMounted(true); setSurveyAgentView('chat'); setSurveyAgentStarting(false); }, []);
   const hideSurveyAgentChat = useCallback(() => setSurveyAgentView('hidden'), []);
@@ -1945,6 +1946,12 @@ const SurveySpacesRail = ({
         className={`survey-agent-mic${surveyAgentActivity.handsFree || surveyAgentStarting ? ' is-recording' : ''}`}
         aria-pressed={surveyAgentActivity.handsFree}
         onClick={() => {
+          // A first tap opens the notice without requesting mic access or
+          // queuing a recording to start after the notice is accepted.
+          if (!surveyAgentActivity.handsFree && !hasAiConsent(authUser)) {
+            showSurveyAgentChat();
+            return;
+          }
           unlockPlayback();
           // Recording starts now, inside the tap; hands-free takes it over.
           if (!surveyAgentActivity.handsFree) { warmUpHandsFreeMic(); setSurveyAgentStarting(true); } else setSurveyAgentStarting(false);
@@ -2520,30 +2527,29 @@ const SurveySpacesRail = ({
       },
     });
   };
-  const deleteSurveyMarkerNow = async (id, name) => {
-    const label = name || 'Survey Marker';
-    if (typeof onUndoLastChange !== 'function') {
-      if (await askConfirm({ title: `Delete ${label}?`, message: 'Delete this Survey Marker?', confirmLabel: 'Delete', danger: true })) handleDeleteSurveyMarkerItem(id);
+  // Keep a mixed selection intact. A partial delete would leave a toast
+  // for a larger batch than the history entry can restore.
+  const mayDeleteMarkers = (ids) => ids.every((id) => canModifySurveyMarkerItem?.(id) !== false);
+  const canDeleteCopiedMarkers = !copyModeActive || mayDeleteMarkers(
+    Object.keys(copiedItemSelection || {}).filter(id => copiedItemSelection[id]),
+  );
+  const deleteSurveyMarkersNow = async (ids, name) => {
+    const list = [...new Set((ids || []).map(String))].filter(id => surveyMarkers?.[id]);
+    if (!list.length) return;
+    if (!mayDeleteMarkers(list)) {
+      showToast('Deselect locked Survey Markers or ones you cannot delete.', 'warn');
       return;
     }
-    handleDeleteSurveyMarkerItem(id);
-    showToast(`Deleted ${label}`, 'info', { action: { label: 'Undo', onClick: () => onUndoLastChange() }, duration: 5000 });
-  };
-  // Several at once (select mode, copy mode): one Undo step for all of them
-  // (the viewer's family delete), so the toast's Undo brings them all back.
-  const deleteSurveyMarkersNow = (ids) => {
-    const list = (ids || []).filter((id) => surveyMarkers?.[id]);
-    if (list.length === 0) return;
-    if (typeof deleteSurveyMarkers !== 'function') {
-      list.forEach((id) => handleDeleteSurveyMarkerItem(id));
+    const label = list.length === 1 ? (name || surveyMarkers[list[0]]?.name || 'Survey Marker') : `${list.length} Survey Markers`;
+    if (deleteRailMarkers) {
+      deleteRailMarkers(list, label);
       return;
     }
-    deleteSurveyMarkers(list);
-    const label = list.length === 1 ? (surveyMarkers[list[0]]?.name || 'Survey Marker') : `${list.length} Survey Markers`;
-    showToast(`Deleted ${label}`, 'info', typeof onUndoLastChange === 'function'
-      ? { action: { label: 'Undo', onClick: () => onUndoLastChange() }, duration: 5000 }
-      : undefined);
+    if (await askConfirm({ title: `Delete ${label}?`, message: 'This action cannot be undone.', confirmLabel: 'Delete', danger: true })) {
+      list.forEach(id => handleDeleteSurveyMarkerItem(id));
+    }
   };
+  const deleteSurveyMarkerNow = (id, name) => deleteSurveyMarkersNow([id], name);
   const surveyMarkerSwipeActions = (row, name) => {
     const marker = { ...row, ...(surveyMarkers?.[row.id] || {}), id: row.id };
     const canModify = canModifySurveyMarkerItem?.(marker.id) !== false;
@@ -3406,17 +3412,18 @@ const SurveySpacesRail = ({
                                   // Clear selection (copy mode will be automatically exited if all items in space are deleted)
                                   setCopiedItemSelection({});
                                 }}
-                                disabled={!Object.values(copiedItemSelection).some(Boolean)}
+                                disabled={!Object.values(copiedItemSelection).some(Boolean) || !canDeleteCopiedMarkers}
+                                aria-description={canDeleteCopiedMarkers ? undefined : 'Some of these are locked or not yours to delete'}
                                 style={{
                                   padding: 0,
                                   background: 'transparent',
                                   border: 'none',
                                   padding: '2px 6px',
                                   borderRadius: 4,
-                                  color: Object.values(copiedItemSelection).some(Boolean) ? 'var(--danger-text)' : 'var(--text-disabled)',
+                                  color: canDeleteCopiedMarkers && Object.values(copiedItemSelection).some(Boolean) ? 'var(--danger-text)' : 'var(--text-disabled)',
                                   fontSize: '13px',
                                   fontWeight: '400',
-                                  cursor: Object.values(copiedItemSelection).some(Boolean) ? 'pointer' : 'not-allowed'
+                                  cursor: canDeleteCopiedMarkers && Object.values(copiedItemSelection).some(Boolean) ? 'pointer' : 'not-allowed'
                                 }}
                                 /* UX 2026-09-22: this is a WORD, so it takes the
                                    label red. It used to rest on --danger-press
@@ -3769,6 +3776,8 @@ const SurveySpacesRail = ({
                                                             .filter((id) => selectedItemsForCategory[id])
                                                             .every((id) => canModifySurveyMarkerItem?.(id) !== false)
                                                             || 'Some of these are locked or not yours to move',
+                                                          delete: mayDeleteMarkers(Object.keys(selectedItemsForCategory).filter(id => selectedItemsForCategory[id]))
+                                                            || 'Some of these are locked or not yours to delete',
                                                         }}
                                                         // Owner 2026-10-26: Move and Copy pick a template, a
                                                         // module in it, then a category in that module.
@@ -4703,18 +4712,13 @@ const SurveySpacesRail = ({
                                   const homeDir = await window.electronAPI.getHomeDir();
                                   const cloudStoragePath = `${homeDir}/Library/CloudStorage`;
 
-                                  console.log('Looking for OneDrive file. Excel path:', excelPath);
-                                  console.log('Home dir:', homeDir);
-                                  console.log('CloudStorage path:', cloudStoragePath);
 
                                   // List CloudStorage directory to find OneDrive folders
                                   const cloudStorageContents = await window.electronAPI.listDir(cloudStoragePath);
-                                  console.log('CloudStorage contents:', cloudStorageContents);
 
                                   const oneDriveFolders = cloudStorageContents.filter(name =>
                                     name.startsWith('OneDrive') || name.includes('OneDrive')
                                   );
-                                  console.log('OneDrive folders found:', oneDriveFolders);
 
                                   // Build list of possible paths
                                   const possibleLocalPaths = [];
@@ -4728,29 +4732,24 @@ const SurveySpacesRail = ({
                                   possibleLocalPaths.push(`${homeDir}/OneDrive${excelPath}`);
                                   possibleLocalPaths.push(`${homeDir}/OneDrive - Personal${excelPath}`);
 
-                                  console.log('Trying these local paths:', possibleLocalPaths);
 
                                   let localPathFound = null;
                                   for (const localPath of possibleLocalPaths) {
                                     try {
                                       const exists = await window.electronAPI.fileExists(localPath);
-                                      console.log(`Checking ${localPath}: ${exists ? 'EXISTS' : 'not found'}`);
                                       if (exists) {
                                         localPathFound = localPath;
                                         break;
                                       }
-                                    } catch (e) {
-                                      console.log(`Error checking ${localPath}:`, e);
+                                    } catch {
                                       // Continue trying other paths
                                     }
                                   }
 
                                   if (localPathFound) {
-                                    console.log('Found local file at:', localPathFound);
                                     // Open the local file directly
                                     const result = await window.electronAPI.openPath(localPathFound);
                                     if (result) {
-                                      console.error('Failed to open local OneDrive file:', result);
                                       showToast(`Failed to open Excel file:\n${result}`, 'error');
                                     }
                                     setShowExportMenu(false);
@@ -4758,59 +4757,41 @@ const SurveySpacesRail = ({
                                   }
 
                                   // If local file not found, fall through to web approach
-                                  console.log('Local OneDrive file not found, trying web approach...');
-                                } catch (err) {
-                                  console.error('Error searching for local OneDrive file:', err);
+                                } catch {
                                   // Fall through to web approach
                                 }
                               }
 
                               // Handle OneDrive API files - try desktop Excel first, fall back to web
                               if (isOneDrive && !isLocalFilePath) {
-                                console.log('Trying web approach for OneDrive file...');
-                                console.log('graphClient available:', !!graphClient);
                                 try {
                                   // Get the file's web URL from OneDrive
                                   if (graphClient) {
-                                    console.log('Fetching file metadata from Graph API:', `/me/drive/root:${excelPath}`);
                                     const driveItem = await graphClient.api(`/me/drive/root:${excelPath}`).get();
-                                    console.log('Drive item response:', driveItem);
-                                    console.log('webUrl:', driveItem?.webUrl);
-                                    console.log('downloadUrl:', driveItem?.['@microsoft.graph.downloadUrl']);
 
-                                    // Get webUrl, or construct one from the downloadUrl/id
-                                    let webUrl = driveItem?.webUrl;
-
-                                    // If no webUrl, try to open the file directly using downloadUrl
-                                    if (!webUrl && driveItem?.['@microsoft.graph.downloadUrl']) {
-                                      // For personal OneDrive, construct the web URL
-                                      // Format: https://onedrive.live.com/edit.aspx?cid=<driveId>&resid=<itemId>
-                                      const downloadUrl = driveItem['@microsoft.graph.downloadUrl'];
-                                      console.log('No webUrl, using downloadUrl to open file');
-
-                                      // Open the download URL which should trigger Excel to open
-                                      window.open(downloadUrl, '_blank');
+                                    // Graph download links can grant direct access. Keep them out of logs.
+                                    const webUrl = driveItem?.webUrl;
+                                    const downloadUrl = driveItem?.['@microsoft.graph.downloadUrl'];
+                                    if (!webUrl && downloadUrl) {
+                                      window.open(downloadUrl, '_blank', 'noopener,noreferrer');
                                       setShowExportMenu(false);
                                       return;
                                     }
 
                                     if (webUrl) {
-                                      console.log('Opening with webUrl:', webUrl);
 
                                       // In Electron, use shell.openExternal to open the URL
                                       // This will open in the default browser and Excel Online can handle it
                                       if (window.electronAPI?.openExternal) {
                                         try {
                                           await window.electronAPI.openExternal(webUrl);
-                                          console.log('Opened webUrl with shell.openExternal');
-                                        } catch (e) {
-                                          console.error('Failed to open with openExternal:', e);
+                                        } catch {
                                           // Fallback to window.open
-                                          window.open(webUrl, '_blank');
+                                          window.open(webUrl, '_blank', 'noopener,noreferrer');
                                         }
                                       } else {
                                         // Not in Electron, just open in new tab
-                                        window.open(webUrl, '_blank');
+                                        window.open(webUrl, '_blank', 'noopener,noreferrer');
                                       }
                                     } else {
                                       showToast('Could not get the OneDrive file URL. Please open the file manually from OneDrive.', 'error');
@@ -4818,9 +4799,8 @@ const SurveySpacesRail = ({
                                   } else {
                                     showToast('Please sign in to Microsoft to open OneDrive files.', 'warn');
                                   }
-                                } catch (err) {
-                                  console.error('Error opening OneDrive file:', err);
-                                  showToast(`Error opening OneDrive file:\n${err.message}`, 'error');
+                                } catch {
+                                  showToast('Could not open the workbook. Check your OneDrive access and try again.', 'error');
                                 }
                                 setShowExportMenu(false);
                                 return;
@@ -5259,7 +5239,7 @@ const SurveySpacesRail = ({
               : confirmDialogElement}
             {/* A hidden tab's agent is put away (it stops listening), as it was
                 when switching tabs rebuilt this rail. */}
-            {surveyAgentMounted && tabActive && surveyAgentEnabled && showSurveyPanel && selectedTemplate && (
+            {surveyAgentMounted && agentHasHost && surveyAgentEnabled && (
               <SurveyAgentPanel
                 mobileMode={mobileMode}
                 host={surveyRailEl}

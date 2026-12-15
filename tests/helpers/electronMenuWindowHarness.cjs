@@ -8,7 +8,9 @@ const Module = require('module');
 const path = require('path');
 const fs = require('fs');
 
-const [repo, base] = process.argv.slice(2);
+// Keep the Linux contract independent of the computer running this child.
+const [repo, base, platform = 'linux'] = process.argv.slice(2);
+Object.defineProperty(process, 'platform', { value: platform, configurable: true });
 const appPath = path.join(base, 'app');
 fs.mkdirSync(appPath, { recursive: true });
 
@@ -90,6 +92,7 @@ const report = (name, value) => process.stdout.write(`${JSON.stringify({ name, v
   report('minSize', [win.options.minWidth, win.options.minHeight]);
   const find = (label) => template.find((m) => m.label === label);
   const shape = (item) => ({ label: item.label, role: item.role, accelerator: item.accelerator, registerAccelerator: item.registerAccelerator });
+  report('quitMenus', template.flatMap((m, index) => m.submenu?.some(item => item.role === 'quit') ? [index] : []));
   report('file', find('File').submenu.filter((i) => i.type !== 'separator').slice(-2).map(shape));
   report('view', find('View').submenu.filter((i) => i.type !== 'separator').map(shape));
   report('window', find('Window').submenu.map(shape));

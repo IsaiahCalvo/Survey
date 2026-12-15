@@ -171,6 +171,8 @@
   /* The search field gives up width first (down to 150px). */
   .survey-hub .documents-desktop-search,
   .survey-hub .projects-desktop-search { flex: 0 1 240px; min-width: 120px; max-width: 100%; }
+  .survey-hub .documents-desktop-search .hub-loading-search-metric,
+  .survey-hub .projects-desktop-search .hub-loading-search-metric,
   .survey-hub .documents-desktop-search .hub-search,
   .survey-hub .projects-desktop-search .hub-search { width: 100% !important; }
 }
@@ -2761,6 +2763,7 @@ html[data-look="suite"] .survey-hub :is(.nav button, .who > button):active {
   }
 
   .survey-hub .projects-mobile-file-row.reorderable {
+    column-gap: 10px;
     grid-template-columns: 24px 28px minmax(0, 1fr) 28px;
   }
 
@@ -4718,9 +4721,20 @@ html[data-look="suite"] .survey-hub :is(.nav button, .who > button):active {
     gap: 0 !important;
   }
 
-  .survey-hub .templates-mobile-categories-section > [data-sortable-rearrange-list] > [data-sortable-rearrange-item],
-  .survey-hub .templates-mobile-entity-panel > [data-sortable-rearrange-list] > [data-sortable-rearrange-item] {
-    border-top: 1px solid var(--border);
+  /* Paint the divider inside the row so the swipe container leaves
+     all 44px available to the controls, including the first pixel. */
+  .survey-hub .templates-mobile-category-row,
+  .survey-hub .templates-mobile-entity-row {
+    position: relative;
+  }
+  .survey-hub .templates-mobile-category-row::before,
+  .survey-hub .templates-mobile-entity-row::before {
+    content: '';
+    position: absolute;
+    inset: 0 0 auto;
+    height: 1px;
+    background: var(--border);
+    pointer-events: none;
   }
 
   /* The colour editor opens under the entity row it belongs to, so it reads as
@@ -4987,9 +5001,11 @@ html[data-look="suite"] .survey-hub :is(.nav button, .who > button):active {
   .survey-hub .templates-mobile-entity-panel {
     padding-top: 0 !important;
   }
+  /* Keep the full Add target above the first row's More button. */
   .survey-hub .templates-mobile-entity-toolbar {
     margin: 0 !important;
-    height: 36px !important;
+    height: var(--sheet-row-h) !important;
+    min-height: var(--sheet-row-h) !important;
     padding: 0 10px !important;
     display: flex;
     align-items: center;
@@ -5003,7 +5019,7 @@ html[data-look="suite"] .survey-hub :is(.nav button, .who > button):active {
      drag library's two invisible helper nodes — the "invisible row" under the
      last entity. The rows are parted by lines, so the grid needs no gap. */
   .survey-hub .templates-mobile-entity-panel { row-gap: 0 !important; gap: 0 !important; }
-  .survey-hub .templates-mobile-entity-toolbar { min-height: 36px !important; }
+
   .survey-hub .templates-mobile-entity-modal-head .hub-icon-btn {
     position: relative;
     width: 28px !important;
@@ -5291,14 +5307,16 @@ button[aria-label="Edit color"]:active > span,
    grip spilled 20px into the next column, so pointing at the file icon or
    the first letters of a title woke the grip and grabbed the tap. The grip
    now paints 24px inside its own column, its dots stay where the other lists
-   put them, and its 44px finger pad reaches LEFT into the card margin only. */
+   put them, and its 44px finger pad uses the margin and gap. Only 12px of
+   padding fits to the left before the list clips it. The next column
+   starts 44px from the edge, including the file icon. */
 @media screen and (max-device-width: 599px), screen and (max-device-height: 599px) {
   .survey-hub :is(.projects-mobile-folder-row, .projects-mobile-file-row, .templates-mobile-row).reorderable > [data-drag-rearrange-handle] {
     width: 24px !important;
     transform: translateX(2px);
   }
   .survey-hub :is(.projects-mobile-folder-row, .projects-mobile-file-row, .templates-mobile-row).reorderable > [data-drag-rearrange-handle]::after {
-    inset: -4px 0 -4px -20px;
+    inset: -4px -8px -4px -12px;
   }
 }
 
@@ -5500,19 +5518,19 @@ button[aria-label="Edit color"]:active > span,
 
 /* ---------- PHONE: category rows ----------
    [grip 32][chevron 26][name][........][count "2 items"][⋮ 36], 44px tall
-   with the hairline above it (owner 2026-10-02: every one-line phone row is
+   including the hairline (owner 2026-10-02: every one-line phone row is
    44 in all; it was 48 + 1). The grip, chevron and ⋮ paint inside their
    columns; the grip and ⋮ keep a finger target through a pad. */
 .survey-hub .templates-mobile-category-row {
   grid-template-columns: 32px 26px minmax(0, 1fr) auto 36px !important;
   gap: 0 !important;
-  min-height: calc(var(--sheet-row-h) - 1px) !important;
+  min-height: var(--sheet-row-h) !important;
   padding: 0 4px 0 6px !important;
   cursor: pointer;
 }
 .survey-hub .templates-mobile-category-row > [data-drag-rearrange-handle] {
   width: 32px !important;
-  height: calc(var(--sheet-row-h) - 1px) !important;
+  height: var(--sheet-row-h) !important;
   opacity: 0.45;
 }
 .survey-hub .templates-mobile-category-row > [data-drag-rearrange-handle]::after {
@@ -5523,7 +5541,7 @@ button[aria-label="Edit color"]:active > span,
 }
 .survey-hub .templates-mobile-category-row > .templates-mobile-category-toggle {
   width: 26px;
-  height: calc(var(--sheet-row-h) - 1px);
+  height: var(--sheet-row-h);
   color: var(--text-3);
   /* The chevron turns with the checklist folding under it (Expander), on
      the same clock, instead of snapping a quarter turn in one frame. */
@@ -5570,10 +5588,10 @@ button[aria-label="Edit color"]:active > span,
 }
 .survey-hub .templates-mobile-category-row .templates-mobile-more {
   width: 36px !important;
-  height: calc(var(--sheet-row-h) - 1px) !important;
+  height: var(--sheet-row-h) !important;
 }
 .survey-hub .templates-mobile-category-row .templates-mobile-more::after {
-  inset: 0 -4px 0 0 !important;
+  inset: 0 -4px !important;
 }
 .survey-hub .templates-mobile-category-row > .templates-mobile-check {
   justify-self: center;
@@ -5589,11 +5607,17 @@ button[aria-label="Edit color"]:active > span,
 }
 
 /* ---------- PHONE: entity rows (dot instead of chevron) ----------
-   44 in all with the hairline above it, like the category rows (was 36 + 1);
+   44 in all including the hairline, like the category rows (was 36 + 1);
    the dot, grip and More stay centred in it. */
 .survey-hub .templates-mobile-entity-row {
-  min-height: calc(var(--sheet-row-h) - 1px);
+  min-height: var(--sheet-row-h);
   cursor: pointer;
+}
+.survey-hub .templates-mobile-entity-row > button.templates-mobile-more {
+  height: var(--sheet-row-h) !important;
+}
+.survey-hub .templates-mobile-entity-row > button.templates-mobile-more::after {
+  inset: 0;
 }
 .survey-hub .templates-mobile-entity-row > .templates-mobile-entity-name {
   justify-self: start;
@@ -5620,6 +5644,12 @@ button[aria-label="Edit color"]:active > span,
   line-height: 22px;
   letter-spacing: -0.01em;
   overflow: visible;
+}
+.survey-hub .templates-mobile-entity-row > button.templates-mobile-more {
+  height: var(--sheet-row-h) !important;
+}
+.survey-hub .templates-mobile-entity-row > button.templates-mobile-more::after {
+  inset: 0;
 }
 .survey-hub .templates-mobile-entity-row > .templates-mobile-entity-name {
   font-size: 13px;

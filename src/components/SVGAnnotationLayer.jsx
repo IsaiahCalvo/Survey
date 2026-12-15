@@ -176,6 +176,7 @@ import {
 import SVGSelectionOverlay, { SelectionLockBadge } from './SVGSelectionOverlay';
 import { isUserLocked } from '../lib/collab/permissionScope.js';
 import {
+  buildTextMarkupLinkRegions,
   buildTextMarkupQuadPathD,
   findTextMarkupAtPoint,
   getTextMarkupRangeHandlePositions,
@@ -1383,6 +1384,14 @@ const SVGAnnotationLayerBody = memo(({
       selectAnnotation(pendingSelection.annotationIndex, pendingSelection.addToSelection === true, { expandGroup: true });
     }
   }, [pendingSelection, pageNumber, selectAnnotation, selectAnnotations, deselectAll]);
+
+  // Hiding a layer removes its handles. Drop those same picks before the
+  // next key can edit or delete an invisible mark, keeping other layers picked.
+  useLayoutEffect(() => {
+    if (!hiddenLayerIds?.size || !selectedIds.size) return;
+    const shown = [...selectedIds].filter(index => !isOnHiddenLayer(annotations?.objects?.[index], hiddenLayerIds));
+    if (shown.length !== selectedIds.size) selectAnnotations(shown);
+  }, [hiddenLayerIds, selectedIds, annotations?.objects, selectAnnotations]);
 
   useLayoutEffect(() => {
     if (!selectionClearToken) return;
@@ -4561,16 +4570,19 @@ const SVGAnnotationLayerBody = memo(({
   }, [spaces]);
 
   // ---------------------------------------------------------------------------
-  // Filter annotation objects — returns { obj, index, element }[] for wrapping
+  // Filter SVG entries and collect indices eligible for selection chrome.
   // (Selection wrapping happens in render body to avoid useMemo invalidation
   //  on every selection/hover change)
   // ---------------------------------------------------------------------------
-  const filteredAnnotations = useMemo(() => {
+  const { filteredAnnotations, visibleAnnotationIndices } = useMemo(() => {
+    const results = [];
+    const visible = new Set();
+    const filtered = { filteredAnnotations: results, visibleAnnotationIndices: visible };
     // 2026-05-03 — Viewport-culling fast exit. Off-window pages return an
     // empty render set so the SVG layer is mounted (preserving layout +
     // ref stability) but does no per-object work. The page gets its full
     // render the moment isPageInRenderWindow flips true on scroll.
-    if (!isPageInRenderWindow) return [];
+    if (!isPageInRenderWindow) return filtered;
     const objects = Array.isArray(annotations?.objects)
       ? annotations.objects
       : [];
@@ -4604,7 +4616,7 @@ const SVGAnnotationLayerBody = memo(({
       }
     }
 
-    if (objects.length === 0) return [];
+    if (objects.length === 0) return filtered;
 
     // Diagnostic summary for user-shared logs. This answers: did this page
     // render authored curved/line-only filled outlines, open stroked ink, or
@@ -4722,7 +4734,6 @@ const SVGAnnotationLayerBody = memo(({
       activeRegions.some((region) => region && typeof region === 'object') &&
       isOverlayEnabledForThisPage;
 
-    const results = [];
     let count = 0;
     // Diagnostics: count each drop reason so the tool-switch probe can report
     // why the SVG layer dropped certain annotations (vs the eraser path).
@@ -4961,7 +4972,13 @@ const SVGAnnotationLayerBody = memo(({
 
       if (element) {
         results.push({ obj, index: i, element, isObjectInteractive });
+        visible.add(i);
         count++;
+      } else if (isObjectInteractive && obj.isPdfImported && obj.data?.markupType === 'link'
+        && buildTextMarkupLinkRegions([obj], { width, height }).length) {
+        // TextMarkupLinkLayer owns imported links. They have no SVG paint,
+        // but a visible link still needs its selection box or range handles.
+        visible.add(i);
       } else {
         dropReasons.noElementDispatched.push({ i, type: objectType, hasPath: Array.isArray(obj?.path), hasObjects: Array.isArray(obj?.objects) });
       }
@@ -4989,7 +5006,7 @@ const SVGAnnotationLayerBody = memo(({
       };
     }
 
-    return results;
+    return filtered;
   }, [
     annotations?.objects,
     pageNumber,
@@ -5012,10 +5029,6 @@ const SVGAnnotationLayerBody = memo(({
     width,
     height,
   ]);
-
-  const visibleAnnotationIndices = useMemo(() => new Set(
-    Array.isArray(filteredAnnotations) ? filteredAnnotations.map((entry) => entry.index) : [],
-  ), [filteredAnnotations]);
 
   useLayoutEffect(() => {
     renderedAnnotationEntriesRef.current = Array.isArray(filteredAnnotations)
@@ -6040,7 +6053,7 @@ const SVGAnnotationLayerBody = memo(({
   // the overlay invisible but `pointer-events: all/stroke` makes it
   // clickable. Rendered AFTER the visible chrome (via the wrap <g> in
   // filteredCallouts) so hit targets sit on top.
-  const renderCalloutHitTargets = useCallback((callout, pageSize, isSelected, isKneeDragging, options = {}) => {
+  const renderCalloutHitTargets = useCallback((callout, pageSize, isSelected, skipAutoRoute, options = {}) => {
     // UX: Phase 19 follow-up — in multi-selection, callout handles stay
     // hidden and a soft blue outline glow replaces them (matching the
     // annotation hover-glow style). `showGlow` also drives the callout's
@@ -6080,8 +6093,7 @@ const SVGAnnotationLayerBody = memo(({
     const { width: W, height: H } = pageSize;
     const atX = callout.arrowTip.x * W;
     const atY = callout.arrowTip.y * H;
-    const kX = callout.knee.x * W;
-    const kY = callout.knee.y * H;
+    const storedKnee = { x: callout.knee.x * W, y: callout.knee.y * H };
     // The box exactly as renderCallout draws it: taller than the stored box
     // by the descender strip. The leader's box end and auto-routed knee come
     // from THAT box, so the hit lines, the hover halo and the grabbers all
@@ -6092,10 +6104,13 @@ const SVGAnnotationLayerBody = memo(({
     const { x: tbX, y: tbY, width: tbW } = visBox;
     const conn = calculateCalloutConnection(
       visBox.x, visBox.y, visBox.width, visBox.height,
-      { x: kX, y: kY },
+      storedKnee,
       { x: atX, y: atY },
       0,
     );
+    // A reopened callout can still store a knee inside the label. Its
+    // visible dot and transparent touch pad must follow the painted line.
+    const { x: kX, y: kY } = skipAutoRoute ? storedKnee : conn.effectiveKnee;
     // The selected callout's grabbers are Drawboard's set: the arrow tip,
     // the knee and the text box's resize grabbers (owner 2026-11-12 took
     // back the attach and mid-segment grabbers added 2026-10-26).
@@ -6300,6 +6315,7 @@ const SVGAnnotationLayerBody = memo(({
                 (pointer-events none); the transparent hit circles above
                 own click behavior. */}
             <circle
+              data-callout-grabber="true"
               cx={kX}
               cy={kY}
               r={calloutHandleR}
@@ -6313,6 +6329,7 @@ const SVGAnnotationLayerBody = memo(({
               }}
             />
             <circle
+              data-callout-grabber="true"
               cx={atX}
               cy={atY}
               r={calloutHandleR}
@@ -6480,7 +6497,7 @@ const SVGAnnotationLayerBody = memo(({
       // during ANY drag of this callout, arrow drags included. It does not
       // auto-route to follow the arrow. An arrow position that would make the
       // knee→arrow line cut through the textbox is rejected by the validator.
-      const skipAutoRoute = !!dragPart;
+      const skipAutoRoute = !!dragPart && (dragPart !== 'knee' || !!previewPatch?.knee);
       // UX: CALL-10 — new signature takes pageSize object, emits data attributes.
       // renderCallout draws the visible chrome (textbox rect + text foreignObject +
       // leader lines), each carrying data-callout-id / data-callout-part so pointer
@@ -6504,18 +6521,6 @@ const SVGAnnotationLayerBody = memo(({
       const isSelected = effectiveSelectedCalloutIds.has
         ? effectiveSelectedCalloutIds.has(displayCallout.id)
         : false;
-      // UX: Phase 15 UAT-3 (2026-04-18) — during knee / textbox / textbox
-      // resize drags the knee handle stays pinned to its stored location
-      // (no auto-routed midpoint drift) so overlapping the knee with the
-      // dragged textbox doesn't make the knee "jump." All recalculation
-      // defers to mouse-up.
-      const isKneeDragging = !!activeCalloutDrag
-        && activeCalloutDrag.id === callout.id
-        && (
-          activeCalloutDrag.partType === 'knee'
-          || activeCalloutDrag.partType === 'textBox'
-          || activeCalloutDrag.partType === 'textBoxResize'
-        );
       // UX: Phase 19 follow-up — group-selection parity for callouts.
       // Compute total selection count (annotations + callouts). When
       // more than one thing is selected overall, the callout's handles
@@ -6550,7 +6555,7 @@ const SVGAnnotationLayerBody = memo(({
         displayCallout,
         pageSize,
         isSelected,
-        isKneeDragging,
+        skipAutoRoute,
         { showHandles, showGlow, dragInvalid, inverseScale, locked: calloutLocked && !isMultiSelect },
       );
 
@@ -6661,8 +6666,8 @@ const SVGAnnotationLayerBody = memo(({
     return elements;
     // NOTE: activeTool removed from deps (it doesn't affect rendering, only
     // interaction). renderCallout and calculateCalloutConnection are
-    // module-scope imports — stable. renderCalloutHitTargets is a stable
-    // useCallback derived from calculateCalloutConnection (module import).
+    // module-scope imports. renderCalloutHitTargets changes when switching
+    // between a mouse, a finger and a pen, which need different hit areas.
     // visualTransform added 2026-04-20 v2 — drives the group-move callout
     // ride-along translate so callouts stay in lockstep with annotations
     // during group drag.
@@ -6676,7 +6681,7 @@ const SVGAnnotationLayerBody = memo(({
     // "1 callout + 1 annotation selected" multi-select glow never updated).
     // Per-hover recompute of this loop is cheap (callouts are few per page).
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [callouts, annotations?.objects, pageNumber, selectedModuleId, showSurveyPanel, selectedSpaceId, activeSpaceId, activeRegions, activeRegionId, spaces, getCanvasAnnotationVisibilityState, getSurveyAnnotationVisibilityState, isRegionOverlayEnabled, layerVisibility, hiddenLayerIds, width, height, editingCalloutId, liveCalloutEditBounds, effectiveSelectedCalloutIds, activeCalloutDrag, visualTransform, inverseScale, isPageInRenderWindow, hoveredCalloutId, selectedIds, editEntryTargetsMounted, getSpaceIdForRegion, modifierMoveActive]);
+  }, [callouts, annotations?.objects, pageNumber, selectedModuleId, showSurveyPanel, selectedSpaceId, activeSpaceId, activeRegions, activeRegionId, spaces, getCanvasAnnotationVisibilityState, getSurveyAnnotationVisibilityState, isRegionOverlayEnabled, layerVisibility, hiddenLayerIds, width, height, editingCalloutId, liveCalloutEditBounds, effectiveSelectedCalloutIds, activeCalloutDrag, visualTransform, inverseScale, isPageInRenderWindow, hoveredCalloutId, selectedIds, editEntryTargetsMounted, getSpaceIdForRegion, modifierMoveActive, renderCalloutHitTargets]);
 
   // w52: publish which callouts this page lets the user pick, for the
   // interaction hook's click / marquee / lasso gates (isCalloutSelectable).
@@ -10061,6 +10066,7 @@ const SVGAnnotationLayerBody = memo(({
               {leaderPill && renderLineHitPad('leader', leaderPill.x, leaderPill.y)}
               {/* Start handle (line start / arrow tail) */}
               <circle
+                data-line-grabber="p1"
                 cx={ep.x1 + dx} cy={ep.y1 + dy}
                 r={handleR}
                 fill={HANDLE_FILL}
@@ -10072,6 +10078,7 @@ const SVGAnnotationLayerBody = memo(({
               />
               {/* End handle — same style as start handle, centered on arrowhead */}
               <circle
+                data-line-grabber="p2"
                 cx={ep.x2 + dx} cy={ep.y2 + dy}
                 r={handleR}
                 fill={HANDLE_FILL}
@@ -10089,21 +10096,22 @@ const SVGAnnotationLayerBody = memo(({
                   dispatches 'midpoint' handleId to the existing
                   handleHandlePointerDown hook (see useSVGInteraction.js). */}
               {leaderPill && (
-                <rect
-                  data-handle="leader"
-                  x={leaderPill.x - leaderPill.w / 2}
-                  y={leaderPill.y - leaderPill.h / 2}
-                  width={leaderPill.w}
-                  height={leaderPill.h}
-                  rx={leaderPill.h / 2}
-                  transform={`rotate(${leaderPill.angle}, ${leaderPill.x}, ${leaderPill.y})`}
-                  fill={HANDLE_FILL}
-                  stroke={HANDLE_RING}
-                  strokeWidth={1.5}
-                  vectorEffect="non-scaling-stroke"
-                  style={handleStyle}
-                  onPointerDown={(e) => { e.stopPropagation(); handleHandlePointerDown(e, 'leader'); }}
-                />
+                <g transform={`rotate(${leaderPill.angle}, ${leaderPill.x}, ${leaderPill.y})`}>
+                  <rect
+                    data-handle="leader"
+                    x={leaderPill.x - leaderPill.w / 2}
+                    y={leaderPill.y - leaderPill.h / 2}
+                    width={leaderPill.w}
+                    height={leaderPill.h}
+                    rx={leaderPill.h / 2}
+                    fill={HANDLE_FILL}
+                    stroke={HANDLE_RING}
+                    strokeWidth={1.5}
+                    vectorEffect="non-scaling-stroke"
+                    style={handleStyle}
+                    onPointerDown={(e) => { e.stopPropagation(); handleHandlePointerDown(e, 'leader'); }}
+                  />
+                </g>
               )}
               {!dimGeo && <circle
                 data-handle="midpoint"
@@ -10989,14 +10997,22 @@ const SVGAnnotationLayerBody = memo(({
       )}
       {/* Nightly 'box-drag-move': a finger's move grip, just under the pick. */}
       {boxDragMoveActive && boxDragKind === 'grip' && modifierMoveZone && (() => {
-        const grip = boxMoveGripPlacement(modifierMoveZone, { inverseScale });
+        // Anchor to the actual selection. The mouse zone includes a minimum
+        // size and padding that would grow with the page during a pinch.
+        const bounds = resolveModifierMoveZone(modifierMoveZone.markBoxes, { padScreenPx: 0, minScreenPx: 0 });
+        const grip = boxMoveGripPlacement(bounds, { inverseScale });
         if (!grip) return null;
         return (
           <g
             data-box-move-grip="true"
             role="button"
             aria-label="Move"
-            style={{ cursor: 'move', pointerEvents: 'all', touchAction: 'none', filter: 'drop-shadow(0 1px 3px rgba(0,0,0,0.2))' }}
+            style={{
+              cursor: 'move', pointerEvents: 'all', touchAction: 'none',
+              filter: 'drop-shadow(0 1px 3px rgba(0,0,0,0.2))',
+              transformOrigin: `${grip.cx}px ${grip.anchorY}px`,
+              transform: 'scale(var(--move-grip-zoom-k, 1))',
+            }}
             onPointerDown={handleModifierMoveZonePointerDown}
           >
             <circle cx={grip.cx} cy={grip.cy} r={grip.r} fill={HANDLE_FILL} stroke={HANDLE_RING} strokeWidth={1.5} vectorEffect="non-scaling-stroke" />

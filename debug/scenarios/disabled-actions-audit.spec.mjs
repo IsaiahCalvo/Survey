@@ -207,7 +207,7 @@ const all = (names, want) => Object.fromEntries(names.map((n) => [n, want]));
 // Documents / Projects / Templates: select mode with nothing, all, then none.
 async function walkHomeSelect(page, a, phone) {
   const tabs = [
-    { tab: 'Documents', actions: SELECT_ACTIONS, multiShare: true },
+    { tab: 'Documents', actions: SELECT_ACTIONS, multiShare: false },
     { tab: 'Projects', actions: ['Duplicate', 'Share', 'Delete'], multiShare: false },
     { tab: 'Templates', actions: ['Duplicate', 'Share', 'Delete'], multiShare: false },
   ];
@@ -223,7 +223,9 @@ async function walkHomeSelect(page, a, phone) {
     await press(phone, btn(page, 'Select all'));
     await page.waitForTimeout(400);
     const want = all(actions, 'enabled');
-    // Share opens ONE project / template; with several picked it is off.
+    // Invites target one document, project or template at a time.
+    // The document fixture mixes owned and shared documents.
+    if (tab === 'Documents') want.Delete = 'disabled';
     if (!multiShare) want.Share = 'disabled';
     await a.state(`${tab} select-mode all picked`, { 'Select none': 'enabled', ...want });
     await press(phone, btn(page, 'Select none'));
@@ -270,8 +272,9 @@ test.describe('desktop 1440x900', () => {
       await page.waitForTimeout(1200);
       await page.locator('img[alt="Page 1"]').first().click({ button: 'right' });
       await page.waitForTimeout(500);
-      await a.state('page menu', { Cut: 'enabled', Copy: 'enabled', Paste: 'disabled', Reset: 'disabled', Delete: 'disabled', Rotate: 'enabled' });
-      await a.inert('page menu', 'Paste');
+      await a.state('page menu', { Cut: 'enabled', Copy: 'enabled', 'Paste above': 'disabled', 'Paste below': 'disabled', Reset: 'disabled', Delete: 'disabled', 'Rotate left': 'enabled', 'Rotate right': 'enabled' });
+      await a.inert('page menu', 'Paste above');
+      await a.inert('page menu', 'Paste below');
       await page.keyboard.press('Escape');
       await page.mouse.click(700, 880);
       await page.waitForTimeout(300);
@@ -302,8 +305,11 @@ test.describe('desktop 1440x900', () => {
         await page.waitForTimeout(300);
         await page.mouse.click(top.x, top.y, { button: 'right' });
         await page.waitForTimeout(500);
-        await a.state('top mark menu', { Paste: 'disabled', 'Bring to front': 'disabled', 'Bring forward': 'disabled', 'Send to back': 'enabled', Copy: 'enabled' });
+        await a.state('top mark menu', { Paste: 'disabled', Arrange: 'enabled', Copy: 'enabled' });
+        await visible(page.getByRole('menuitem', { name: 'Arrange', exact: true })).click();
+        await a.state('arrange menu', { 'Bring to front': 'disabled', 'Bring forward': 'disabled', 'Send to back': 'enabled' });
         await a.inert('top mark menu', 'Bring forward');
+        await page.keyboard.press('Escape');
         await page.keyboard.press('Escape');
         await page.waitForTimeout(300);
         await btn(page, 'Pan').click();
@@ -311,8 +317,8 @@ test.describe('desktop 1440x900', () => {
 
       // The survey: no items yet, so Export has nothing; categories select mode.
       await openSurvey(page, false);
-      await a.state('survey no items', { 'Export to Excel': 'disabled' });
-      await a.inert('survey no items', 'Export to Excel');
+      await a.state('survey no items', { 'Export data': 'disabled' });
+      await a.inert('survey no items', 'Export data');
       const rail = page.locator('.survey-rail');
       await visible(rail.getByRole('button', { name: 'Select', exact: true })).click();
       await page.waitForTimeout(400);
@@ -358,14 +364,16 @@ test.describe('phone 390x844', () => {
         await more.tap();
         await page.waitForTimeout(500);
         if (await page.locator('[role="menu"]').filter({ visible: true }).count()) {
-          await a.state('page menu', { 'Move up': 'disabled', 'Move down': 'disabled', Paste: 'disabled', Reset: 'disabled', Delete: 'disabled', Copy: 'enabled' });
+          await a.state('page menu', { 'Paste above': 'disabled', 'Paste below': 'disabled', Delete: 'disabled', Copy: 'enabled' });
+          await visible(page.getByRole('menuitem', { name: 'More', exact: true })).tap();
+          await a.state('page menu more', { 'Move up': 'disabled', 'Move down': 'disabled', Reset: 'disabled' });
           await a.inert('page menu', 'Move up');
         }
       }
       await page.goto('about:blank');
       await openViewer(page, true);
       await openSurvey(page, true);
-      await a.state('survey no items', { 'Export to Excel': 'disabled' });
+      await a.state('survey no items', { 'Export data': 'disabled' });
     } finally { await a.finish(); }
   });
 });

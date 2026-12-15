@@ -1109,7 +1109,7 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
         // viewer refreshes the same cached thumbnail the list shows.
         file.contentSha256 = resolvedDoc.content_sha256 ?? null;
         file.uploadStartTime = performance.now();
-        if (openAfterUpload) { recordDocumentOpened(resolvedDoc.id); onDocumentSelect(file, filePath); }
+        if (openAfterUpload) { recordDocumentOpened(resolvedDoc.id, { userId: user?.id }); onDocumentSelect(file, filePath); }
 
         // OPTIMISTIC LIST UPDATE — carry both key spellings so the file shows
         // immediately in the project-grouped views (which read project_id).
@@ -1303,7 +1303,7 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
     // Home's Last opened (#1380) notes the open; Back or Cancel during New stops both.
     const openUploaded = () => {
       if (!wantsOpen()) return;
-      recordDocumentOpened(resolvedDoc.id);
+      recordDocumentOpened(resolvedDoc.id, { userId: user?.id });
       onDocumentSelect(file);
     };
     const openWhenStored = waitForStorage && onError;
@@ -2915,7 +2915,7 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
   const handleDocumentClick = async (doc, options = undefined) => {
     // Home's Last opened (flag home-columns): every open from Home, Projects,
     // an upload or New lands here.
-    recordDocumentOpened(doc?.id);
+    recordDocumentOpened(doc?.id, { userId: user?.id });
     try {
       if (doc?.device_file) {
         const file = await openDeviceFile(doc);
@@ -3161,14 +3161,8 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
      pre-KAL-44 hard-delete path for unsigned-in users. The TemplatesEditor
      awaits this promise inside its async delete handler. */
   const hubGetChecklistItemUsageCount = useCallback(async (itemId) => {
-    if (!itemId || typeof itemId !== 'string') return 0;
     if (!user) return 0;
-    try {
-      return await countSurveyMarkersReferencingChecklistItem(itemId);
-    } catch (err) {
-      console.warn('[ChecklistArchive] hub count failed:', err);
-      return 0;
-    }
+    return countSurveyMarkersReferencingChecklistItem(itemId);
   }, [user]);
 
   // Persist edits made in the Survey Hub's Templates editor. Logged-in / guest
@@ -3323,88 +3317,123 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
     return authoritative;
   };
 
-  // Delete the given documents everywhere: hard-deletes each row (cascading its
-  // annotation log, snapshot, and child rows), removes the stored PDF, and purges
-  // the local durable copy.
-  // UX: this is the ONE and ONLY delete confirmation for documents — the hub's
-  // toolbar bulk delete and the row "..." menu delete both land here, so the
-  // user is asked exactly once. Never add a second confirm at a call site.
-  // Returns false when nothing was deleted (cancelled / signed out / empty) so
-  // callers can keep the user's selection intact after a cancel.
-  // UX (KAL-432): Delete no longer destroys anything. It moves the documents
-  // into the user's Archive, where they stay recoverable for 30 days before the
-  // purge job removes them for good. The copy says so explicitly — promising
-  // "cannot be undone" when the item is in fact recoverable would train users to
-  // fear a safe action. Permanent deletion now lives only on the Archive screen.
-  // Shell audit 2026-10-13 (Drawboard feel): Archive is reversible for 30
-  // days, so Delete no longer asks first. The rows leave the list at once and
-  // an "Undo" toast (the viewer's UndoToast, 5 s / 6 s for several) puts them
-  // back through the Archive screen's own restore. Every document delete on
-  // Home lands here (row menu, right-click, the bulk pane, the phone's Select
-  // mode, a project's files), so none of them confirms any more.
+  // Home removes rows at once. Offer Undo only for confirmed archives and
+  // Retry only for failed files, independent of a newer selection.
+  const documentArchivesInFlight = useRef(new Set());
+  const activeDocumentUndo = useRef(null);
+  useLayoutEffect(() => {
+    // Expiry, dismissal or an unrelated Undo ends the current batch.
+    if (activeDocumentUndo.current?.onUndo !== archiveUndoToast?.onUndo) activeDocumentUndo.current = null;
+  }, [archiveUndoToast]);
+  useLayoutEffect(() => { activeDocumentUndo.current = null; }, [user?.id, selectedProjectId]);
+  const archiveScope = useRef(null);
+  useLayoutEffect(() => {
+    archiveScope.current = { userId: user?.id, projectId: selectedProjectId, documents };
+    return () => { archiveScope.current = null; };
+  }, [user?.id, selectedProjectId, documents]);
+
   const hubDeleteDocuments = async (docs) => {
     const list = Array.isArray(docs) ? docs.filter(Boolean) : [];
     if (list.length === 0) return false;
     if (!user) { showToast('Please sign in to archive documents', 'warn'); return false; }
-    // Unsaved local-only rows have no server row to archive; drop them as before.
-    const archivable = list.filter(d => !(typeof d.id === 'string' && d.id.startsWith('temp-')));
-    const ids = list.map(d => d.id);
-    setDocuments(prev => prev.filter(d => !ids.includes(d.id)));
-    const archiveRun = (async () => {
-      try {
-        const { succeeded, failed } = await archiveItems(
-          archivable.map(doc => ({ type: 'document', id: doc.id, name: doc.name || doc.title || 'Document' }))
-        );
-        if (failed.length) {
-          console.error('[DocumentArchive] survey-hub:partial', JSON.stringify(failed.map(f => f.error)));
-          if (!succeeded.length) dismissArchiveUndo();
-          showToast(failed[0].error, 'error');
-        }
-        await refetchDocuments();
-        notifyLibraryChanged();
-        return succeeded;
-      } catch (err) {
-        console.error('[DocumentArchive] survey-hub:error', serializeError(err));
-        dismissArchiveUndo();
-        showToast('Failed to archive documents: ' + (err.message || 'Unknown error'), 'error');
-        await refetchDocuments();
-        return [];
-      }
-    })();
-    if (archivable.length) {
-      enqueueArchiveUndo({
-        kind: archivable.length > 1 ? 'bulk' : 'single',
-        message: archivedMessage(archivable.length),
-        count: archivable.length,
-        onUndo: () => { void undoArchivedDocuments(archiveRun, archivable); },
+    // An upload placeholder has no server row to archive.
+    const archivable = list.filter((doc) => !String(doc.id).startsWith('temp-'));
+    const ids = new Set(list.map((doc) => doc.id));
+    const pending = documentArchivesInFlight.current;
+    if (list.some((doc) => pending.has(doc.id))) {
+      showToast('An Archive action is already in progress for these files.', 'info');
+      return false;
+    }
+    const sameLibrary = () => archiveScope.current?.userId === user.id
+      && archiveScope.current?.projectId === selectedProjectId;
+    setDocuments((prev) => prev.filter((doc) => !ids.has(doc.id)));
+    if (!archivable.length) return true;
+    ids.forEach((id) => pending.add(id));
+    let succeeded = [];
+    let failure;
+    try {
+      const result = await archiveItems(
+        archivable.map((doc) => ({ type: 'document', id: doc.id, name: doc.name || doc.title || 'Document' }))
+      );
+      succeeded = result.succeeded;
+      failure = result.failed[0]?.error;
+    } catch (err) {
+      console.error('[DocumentArchive] survey-hub:error', serializeError(err));
+      failure = err?.message;
+    } finally {
+      // Retry can start even if refreshing the library is still pending.
+      ids.forEach((id) => pending.delete(id));
+    }
+    if (!sameLibrary()) return false;
+    const archivedIds = new Set(succeeded.map((item) => item.id));
+    const retry = archivable.filter((doc) => !archivedIds.has(doc.id));
+    if (retry.length) {
+      // Restore failures even if the subsequent library read is offline.
+      setDocuments((prev) => {
+        const have = new Set(prev.map((doc) => doc.id));
+        return [...retry.filter((doc) => !have.has(doc.id)), ...prev];
+      });
+      const first = retry[0].name || 'this file';
+      const subject = retry.length === 1 ? first : `${retry.length} files including ${first}`;
+      showToast(`Could not archive ${subject}. ${failure || 'Try again.'}`, 'error', {
+        action: { id: 'archive-' + JSON.stringify(retry.map((doc) => doc.id).sort()), label: 'Retry', onClick: () => {
+          const current = new Map(archiveScope.current?.documents?.map((doc) => [doc.id, doc]));
+          if (!sameLibrary() || retry.some((doc) => !current.has(doc.id))) {
+            showToast('The document list changed. Select the files again.', 'info');
+            return;
+          }
+          void hubDeleteDocuments(retry.map((doc) => current.get(doc.id)));
+        } },
       });
     }
-    await archiveRun;
-    return true;
+    if (succeeded.length) {
+      // Requests can finish out of order. A new completion extends the live
+      // Undo rather than silently replacing the previous files.
+      const previous = activeDocumentUndo.current;
+      const items = [...(previous?.items || []), ...succeeded];
+      const rows = [...(previous?.rows || []), ...archivable.filter((doc) => archivedIds.has(doc.id))];
+      const undo = () => {
+        if (!sameLibrary() || activeDocumentUndo.current?.onUndo !== undo) return;
+        activeDocumentUndo.current = null;
+        void undoArchivedDocuments(items, rows, sameLibrary);
+      };
+      activeDocumentUndo.current = { items, rows, onUndo: undo };
+      enqueueArchiveUndo({
+        kind: items.length > 1 ? 'bulk' : 'single',
+        message: archivedMessage(items.length),
+        count: items.length,
+        onUndo: undo,
+      });
+    }
+    // A failed refresh must not erase a successful archive or its Undo.
+    try { await refetchDocuments(); }
+    catch (err) { console.error('[DocumentArchive] refresh failed', serializeError(err)); }
+    if (succeeded.length) notifyLibraryChanged();
+    return !retry.length;
   };
 
-  // Undo for the toast above: waits for the archive to finish, shows the rows
-  // again at once, then restores them (restore_document) and re-reads.
-  const undoArchivedDocuments = async (archiveRun, list) => {
-    const succeeded = await archiveRun;
-    if (!succeeded.length) return;
-    const restoredIds = new Set(succeeded.map((item) => item.id));
-    setDocuments((prev) => {
-      const have = new Set(prev.map((d) => d.id));
-      return [...list.filter((d) => restoredIds.has(d.id) && !have.has(d.id)), ...prev];
-    });
+  const undoArchivedDocuments = async (succeeded, rows, sameLibrary) => {
+    const pending = documentArchivesInFlight.current;
+    succeeded.forEach((item) => pending.add(item.id));
     try {
-      const { failed } = await restoreArchiveItems(succeeded);
-      if (failed.length) {
-        console.error('[DocumentArchive] survey-hub:undo-partial', JSON.stringify(failed.map(f => f.error)));
-        showToast(failed[0].error, 'error');
-      }
+      const { succeeded: restored, failed } = await restoreArchiveItems(succeeded);
+      if (!sameLibrary()) return;
+      // A failed restore must stay in Archive even if the refresh fails too.
+      const restoredIds = new Set(restored.map((item) => item.id));
+      setDocuments((prev) => {
+        const have = new Set(prev.map((doc) => doc.id));
+        return [...rows.filter((doc) => restoredIds.has(doc.id) && !have.has(doc.id)), ...prev];
+      });
+      if (failed.length) showToast(failed[0].error, 'error');
     } catch (err) {
       console.error('[DocumentArchive] survey-hub:undo-error', serializeError(err));
-      showToast('Couldn’t restore from Archive: ' + (err.message || 'Unknown error'), 'error');
+      if (sameLibrary()) showToast('Couldn’t restore from Archive: ' + (err?.message || 'Unknown error'), 'error');
+    } finally {
+      succeeded.forEach((item) => pending.delete(item.id));
     }
-    await refetchDocuments();
-    await refetchAllDocuments();
+    if (!sameLibrary()) return;
+    try { await Promise.all([refetchDocuments(), refetchAllDocuments()]); }
+    catch (err) { console.error('[DocumentArchive] undo refresh failed', serializeError(err)); }
     notifyLibraryChanged();
   };
 

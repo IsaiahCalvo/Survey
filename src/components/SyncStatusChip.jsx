@@ -9,7 +9,7 @@
  * attempts and dispatches a `crdt:manual-retry-failed` window event on
  * exhaustion. Returns null when `enabled` is false (local-only/free tier).
  */
-import { useMemo, useState, useRef } from 'react';
+import { useEffect, useMemo, useState, useRef } from 'react';
 import { getCompactSyncStatusMessage, getSyncStatusViewModel } from '../utils/syncStatusViewModel.js';
 import Spinner from './Spinner';
 import Icon from '../Icons';
@@ -56,7 +56,11 @@ export default function SyncStatusChip({ status, queueSize = 0, enabled = true, 
   const [manualSyncing, setManualSyncing] = useState(false);
   const [detailsOpen, setDetailsOpen] = useState(false);
   const tip = useTooltip();
-  const manualTimerRef = useRef(null);
+  const manualRun = useRef(null);
+  useEffect(() => {
+    if (!enabled) setManualSyncing(false);
+    return () => manualRun.current?.abort();
+  }, [enabled]);
   const rootRef = useRef(null);
   const dismissInsideRefs = useMemo(() => [rootRef], []);
   const offline = !useBrowserOnline();
@@ -95,7 +99,7 @@ export default function SyncStatusChip({ status, queueSize = 0, enabled = true, 
 
   // UX: retry for up to ~6 seconds with exponential backoff (immediate, +1s, +2s,
   // +3s = max 4 attempts). Spinner stays orange the whole time. On success the
-  // spinner clears immediately and the chip flips back to "Up to date". On final
+  // spinner stays visible for at least 1.2s from the last click. On final
   // failure the spinner clears and the chip reflects whatever state the auto-saver
   // is in (typically red/offline). Each attempt logs its outcome so we can
   // diagnose why a sync is failing in production.
@@ -103,15 +107,28 @@ export default function SyncStatusChip({ status, queueSize = 0, enabled = true, 
     if (!canRetry) return;
     // 2026-04-29 — user wants to be able to keep clicking; do NOT lock out new
     // clicks while a retry loop is in flight. Each click starts a fresh attempt
-    // sequence; the existing one keeps running and the spinner stays on.
+    // sequence. Retire the old timer so it cannot clear newer feedback.
     setManualSyncing(true);
-    if (manualTimerRef.current) clearTimeout(manualTimerRef.current);
+    manualRun.current?.abort();
+    const run = new AbortController();
+    manualRun.current = run;
+    const started = Date.now();
+    const wait = (ms) => new Promise((resolve) => {
+      const timer = setTimeout(finish, ms);
+      function finish() {
+        clearTimeout(timer);
+        run.signal.removeEventListener('abort', finish);
+        resolve();
+      }
+      run.signal.addEventListener('abort', finish, { once: true });
+    });
 
     const delays = [0, 1000, 2000, 3000];
     let succeeded = false;
     for (let i = 0; i < delays.length; i++) {
       if (delays[i] > 0) {
-        await new Promise((resolve) => { manualTimerRef.current = setTimeout(resolve, delays[i]); });
+        await wait(delays[i]);
+        if (run.signal.aborted) return;
       }
       try {
         console.warn(`[SyncChip] manual retry attempt ${i + 1}/${delays.length}`);
@@ -119,10 +136,12 @@ export default function SyncStatusChip({ status, queueSize = 0, enabled = true, 
         if (result && typeof result.then === 'function') {
           await result;
         }
+        if (run.signal.aborted) return;
         console.warn(`[SyncChip] manual retry attempt ${i + 1} succeeded`);
         succeeded = true;
         break;
       } catch (err) {
+        if (run.signal.aborted) return;
         console.warn(`[SyncChip] manual retry attempt ${i + 1} failed`, err?.message || err);
       }
     }
@@ -139,11 +158,17 @@ export default function SyncStatusChip({ status, queueSize = 0, enabled = true, 
         /* swallow */
       }
     }
-    setManualSyncing(false);
+    // A fast flush may resolve before React paints even one frame.
+    const remaining = 1200 - (Date.now() - started);
+    if (succeeded && remaining > 0) await wait(remaining);
+    if (!run.signal.aborted) {
+      manualRun.current = null;
+      setManualSyncing(false);
+    }
   };
 
   const handlePrimaryAction = () => {
-    if (state === 'synced') {
+    if (state === 'synced' || manualSyncing) {
       setDetailsOpen(false);
       void handleManualClick();
       return;

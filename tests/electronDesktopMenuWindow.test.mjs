@@ -56,3 +56,16 @@ test('#2351 the page closes the front document tab on Close Document (source pin
   const shell = readFileSync(path.join(repo, 'src', 'AppShell.jsx'), 'utf8');
   assert.match(shell, /window\.electronAPI\.onCloseDocumentMenu\(\(\) => \{\s*const tabId = activeTabIdRef\.current;\s*if \(tabId && tabId !== HOME_TAB_ID\) requestCloseTabsRef\.current\(\[tabId\], 'close'\);/);
 });
+
+test('macOS puts Quit in the application menu and keeps the app running on window close', () => {
+  const mac = spawnSync(process.execPath, [path.join(repo, 'tests', 'helpers', 'electronMenuWindowHarness.cjs'), repo, base, 'darwin'], { encoding: 'utf8', env, timeout: 60_000 });
+  assert.equal(mac.status, 0, mac.stderr);
+  const data = Object.fromEntries(mac.stdout.split('\n').filter(line => line.startsWith('{')).map(line => {
+    const { name, value } = JSON.parse(line);
+    return [name, value];
+  }));
+  assert.deepEqual(data.quitMenus, [0]);
+  assert.deepEqual(data.file.at(-1), { label: 'Close Document', accelerator: 'CmdOrCtrl+W' });
+  assert.deepEqual(data['closeDocument:sent'], ['menu:close-document']);
+  assert.deepEqual(data['close:first'], { prevented: false, hidden: 0, quits: 0 });
+});

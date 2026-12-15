@@ -149,7 +149,7 @@ test('(3) every renderer stops the fill at the stroke under a see-through border
   assert.match(painterSource, /paintKnockedOutFill\(context, tracePoints/, 'canvas polygon');
   assert.match(pdfSource, /drawFillOutsideStrokeBand\(page, points,/, 'pdf polygon');
   assert.match(pdfSource, /drawFillOutsideStrokeBand\(page, outline,/, 'pdf ellipse');
-  assert.match(pdfSource, /const inner = insetRectForFill\(\{ x: left, y: top, width, height \}, strokeWidth\);/, 'pdf rect');
+  assert.match(pdfSource, /const inner = insetRectForFill\(\{ x, y, width: w, height: h \}, strokeWidth\);/, 'pdf rect');
 });
 
 test('(B) a just-drawn callout keeps its caret when the tool flips back to Select', () => {

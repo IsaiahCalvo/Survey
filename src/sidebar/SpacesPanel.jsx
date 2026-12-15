@@ -16,7 +16,7 @@ import { isPurchaseUiHidden } from '../utils/accountPlatform.js';
 import React, { useState, useCallback, useRef } from 'react';
 import { createPortal, flushSync } from 'react-dom';
 import Icon from '../Icons';
-import { parsePageRangeInput, sanitizePageRangeInput } from '../utils/pageRangeParser';
+import { parsePageRangeInput } from '../utils/pageRangeParser';
 import DragRearrangeHandle from '../reorder/DragRearrangeHandle';
 import { SortableRearrangeList, SortableRearrangeRow } from '../reorder/SortableRearrangeList';
 import { moveItem } from '../reorder/flatReorderUtils.js';
@@ -456,9 +456,10 @@ const SpaceSortableCard = React.memo(function SpaceSortableCard({
                   value={pageInputValue}
                   placeholder="Add pages (e.g. 3, 6-9, 12)"
                   aria-label="Add pages (e.g. 3, 6-9, 12)"
-                  onChange={(e) => onPageInputChange(space.id, sanitizePageRangeInput(e.target.value))}
-                  inputMode="numeric"
-                  pattern="[0-9,\-]*"
+                  onChange={(e) => onPageInputChange(space.id, e.target.value.replace(/[–—]/g, '-'))}
+                  inputMode="text"
+                  autoCorrect="off"
+                  spellCheck={false}
                   onKeyDown={(e) => {
                     if (e.key === 'Enter') {
                       e.preventDefault();
@@ -833,6 +834,15 @@ function SpacesExportPanel({ spaces, spaceId, onSpaceChange, onExportCSV, onExpo
  */
 const TRANSFER_SPACE_MENU_CLASS = 'spaces-transfer-space-menu';
 
+// A transfer moves marks as well as the region. Never turn a pasted
+// range ("1-3") or list into an unrelated destination (page 13).
+function transferPageNumber(value, numPages) {
+  const text = String(value ?? '').trim();
+  if (!/^\d+$/.test(text) || !Number.isSafeInteger(numPages)) return null;
+  const page = Number(text);
+  return page >= 1 && page <= numPages ? page : null;
+}
+
 function SpacesTransferPanel({ spaces, transfer, numPages, onChange, onMove, onCopy, onClose }) {
   const tip = useTooltip();
   const phone = Boolean(onClose);
@@ -846,19 +856,19 @@ function SpacesTransferPanel({ spaces, transfer, numPages, onChange, onMove, onC
       contains: (target) => Boolean(target?.closest?.(`.${TRANSFER_SPACE_MENU_CLASS}`)),
     });
   }, [spaceMenuOpen]);
-  const pageNumber = Number(transfer.targetPageId);
-  const maxPage = typeof numPages === 'number' && numPages > 0 ? numPages : Infinity;
-  const pageValid = Number.isInteger(pageNumber) && pageNumber >= 1 && pageNumber <= maxPage;
-  const samePlace = transfer.targetSpaceId === transfer.sourceSpaceId && pageNumber === transfer.sourcePageId;
+  const pageNumber = transferPageNumber(transfer.targetPageId, numPages);
+  const maxPage = Number.isSafeInteger(numPages) && numPages > 0 ? numPages : Infinity;
+  const pageValid = pageNumber !== null;
+  const samePlace = transfer.targetSpaceId === transfer.sourceSpaceId && pageNumber === Number(transfer.sourcePageId);
   const canGo = pageValid && !samePlace;
-  const base = Number.isInteger(pageNumber) ? pageNumber : transfer.sourcePageId;
+  const base = pageNumber ?? Number(transfer.sourcePageId);
   const step = (delta) => {
     const next = Math.min(maxPage, Math.max(1, base + delta));
     onChange({ targetPageId: String(next) });
   };
   const targetName = spaces.find((space) => space.id === transfer.targetSpaceId)?.name || 'Space';
   const status = !pageValid
-    ? (Number.isFinite(maxPage) ? `Pick a page from 1 to ${maxPage}` : 'Pick a page')
+    ? (Number.isFinite(maxPage) ? `Pick a page from 1 to ${maxPage}` : 'Wait for the page count to load')
     : (samePlace ? 'Pick another page or space' : `To ${targetName}, page ${pageNumber}`);
   // Touch shows no tooltips, so the phone's glyphs carry their word too.
   const actions = (
@@ -925,7 +935,8 @@ function SpacesTransferPanel({ spaces, transfer, numPages, onChange, onMove, onC
             value={transfer.targetPageId}
             style={{ width: `${String(Number.isFinite(maxPage) ? maxPage : 999).length + 0.5}ch` }}
             onFocus={(e) => e.target.select()}
-            onChange={(e) => onChange({ targetPageId: e.target.value.replace(/[^0-9]/g, '') })}
+            aria-invalid={!pageValid}
+            onChange={(e) => onChange({ targetPageId: e.target.value })}
             onKeyDown={(e) => {
               if (e.key === 'ArrowUp') { e.preventDefault(); step(1); }
               else if (e.key === 'ArrowDown') { e.preventDefault(); step(-1); }
@@ -1244,10 +1255,16 @@ const SpacesPanel = ({
 
   const handleAssignPages = useCallback((spaceId) => {
     if (!requireSpaceManagement()) return;
+    // Validate the complete range before assigning. Dropping punctuation
+    // on input turns lists like "1;3" into an unrelated page 13.
+    if (!Number.isSafeInteger(numPages) || numPages < 1) {
+      setPageErrors(prev => ({ ...prev, [spaceId]: 'Wait for the page count to load, then try again.' }));
+      return;
+    }
     const rawInput = (pageInputs[spaceId] || '').trim();
     const { pages, errors } = parsePageRangeInput(rawInput, {
       min: 1,
-      max: typeof numPages === 'number' && numPages > 0 ? numPages : Infinity
+      max: numPages
     });
 
     if (errors.length > 0) {
@@ -1423,8 +1440,8 @@ const SpacesPanel = ({
 
   const runTransfer = (copy) => {
     if (!transfer) return;
-    const targetPageId = Number(transfer.targetPageId);
-    if (!Number.isInteger(targetPageId) || targetPageId < 1 || (typeof numPages === 'number' && targetPageId > numPages)) return;
+    const targetPageId = transferPageNumber(transfer.targetPageId, numPages);
+    if (targetPageId === null) return;
     const { label: _label, ...request } = transfer;
     if (onSpaceTransferRegion?.({ ...request, targetPageId, copy }) === true) setTransfer(null);
   };

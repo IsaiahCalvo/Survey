@@ -152,7 +152,7 @@ function SaveChoiceButtons({ disabled, confirmLabel, saveLabel, onConfirm, onSav
   );
 }
 
-export function ConfirmModal({ open, onClose, title = 'Are you sure?', message = '', confirmLabel = 'Confirm', busyLabel = null, danger = false, onConfirm, saveLabel = null, onSave = null, zIndex }) {
+export function ConfirmModal({ open, onClose, children, title = 'Are you sure?', message = '', confirmLabel = 'Confirm', busyLabel = null, danger = false, onConfirm, saveLabel = null, onSave = null, zIndex }) {
   // KAL-73: when onConfirm returns a promise (bulk delete etc.), the modal
   // stays up with a ring + participle label until it settles. Synchronous
   // confirms keep the old close-immediately behavior — no one-frame spinner.
@@ -207,7 +207,9 @@ export function ConfirmModal({ open, onClose, title = 'Are you sure?', message =
           )}
         </>
       )}
-    />
+    >
+      {children}
+    </DialogCard>
   );
 }
 

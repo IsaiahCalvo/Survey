@@ -83,12 +83,16 @@ export default function SurveyMarkerPlace({
             }}
             onBlur={(event) => commitField(key, event.target.value)}
             onKeyDown={(event) => {
-              if (event.key === 'Enter' && !event.nativeEvent?.isComposing) {
+              if (event.nativeEvent?.isComposing) return;
+              if (event.key === 'Enter') {
                 event.preventDefault();
                 event.currentTarget.blur();
               } else if (event.key === 'Escape') {
                 event.stopPropagation();
-                setDrafts((prev) => ({ ...prev, [key]: clean(marker?.[key]) }));
+                // Blur commits the DOM value before React applies the state update.
+                const saved = clean(marker?.[key]);
+                event.currentTarget.value = saved;
+                setDrafts((prev) => ({ ...prev, [key]: saved }));
                 event.currentTarget.blur();
               }
             }}

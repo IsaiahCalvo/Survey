@@ -18,7 +18,7 @@ import UsageIndicator from './UsageIndicator';
 import './AccountSettings.css';
 import PasswordRequirements from './PasswordRequirements';
 import Spinner from './Spinner';
-import { passwordMeetsRequirements } from './authFlow';
+import { AUTH_SERVER_HICCUP_MESSAGE, authErrorMessage, passwordMeetsRequirements } from './authFlow';
 import TurnstileWidget, { TURNSTILE_ENABLED } from './TurnstileWidget';
 import Icon from '../Icons';
 import { useConfirmDialog, usePromptDialog } from './dialogPrompts';
@@ -68,7 +68,14 @@ import { linkedAccountRows } from './linkedAccountsModel.js';
 
 const SUBSCRIPTION_TIMEOUT_MS = 10_000;
 
-export const AccountSettings = ({ isOpen, onClose, initialTab = null }) => {
+// A session refresh can replace the user object. Keep the current draft for
+// the same person, but never carry names, passwords or providers across users.
+export const AccountSettings = (props) => {
+  const { user } = useAuth();
+  return props.isOpen && user ? <AccountSettingsForm {...props} key={user.id} /> : null;
+};
+
+const AccountSettingsForm = ({ isOpen, onClose, initialTab = null }) => {
   const tip = useTooltip();
   const {
     user,
@@ -99,8 +106,21 @@ export const AccountSettings = ({ isOpen, onClose, initialTab = null }) => {
   const [identitiesLoaded, setIdentitiesLoaded] = useState(false);
   const [identityBusy, setIdentityBusy] = useState(false);
   const [identityError, setIdentityError] = useState('');
+  const [identityRetry, setIdentityRetry] = useState(0);
+  const contentRef = useRef(null);
   useEffect(() => {
-    if (activeTab !== 'connected-services' || !user?.id) return undefined;
+    if (contentRef.current) contentRef.current.scrollTop = 0;
+    setError('');
+    setMessage('');
+  }, [activeTab]);
+  useEffect(() => {
+    if ((error || message || identityError) && contentRef.current) contentRef.current.scrollTop = 0;
+  }, [error, message, identityError]);
+  useEffect(() => {
+    if (activeTab !== 'connected-services' || !user?.id) {
+      setIdentitiesLoaded(false);
+      return undefined;
+    }
     let current = true;
     setIdentityError('');
     setIdentitiesLoaded(false);
@@ -113,7 +133,7 @@ export const AccountSettings = ({ isOpen, onClose, initialTab = null }) => {
       if (current) setIdentityError(error.message || 'Could not load sign-in methods.');
     });
     return () => { current = false; };
-  }, [activeTab, user?.id, getLinkedIdentities]);
+  }, [activeTab, user?.id, getLinkedIdentities, identityRetry]);
   // Read once per open, like every flag: a /flags change shows on reload.
   const [companyOn] = useState(() => isFeatureOn(COMPANY_FLAG));
   const [subscriptionViewTab, setSubscriptionViewTab] = useState('manage'); // 'manage' or 'usage'
@@ -239,13 +259,13 @@ export const AccountSettings = ({ isOpen, onClose, initialTab = null }) => {
 
   // Update form fields when user data changes
   useEffect(() => {
-    if (user) {
+    if (user && !isEditing) {
       const name = profileNameParts(user?.user_metadata);
       setFirstName(name.first);
       setLastName(name.last);
       setEmail(user?.email || '');
     }
-  }, [user]);
+  }, [user, isEditing]);
 
   // Fetch subscription data
   const fetchSubscription = async () => {
@@ -317,7 +337,7 @@ export const AccountSettings = ({ isOpen, onClose, initialTab = null }) => {
   // Sync Microsoft account data if user profile is incomplete
   // Note: Microsoft connection persistence is now handled by MSGraphContext using the connected_services table
   useEffect(() => {
-    if (isMSAuthenticated && msAccount && user) {
+    if (!isEditing && isMSAuthenticated && msAccount && user) {
       const hasName = user.user_metadata?.first_name || user.user_metadata?.last_name;
 
       if (!hasName) {
@@ -333,9 +353,6 @@ export const AccountSettings = ({ isOpen, onClose, initialTab = null }) => {
               first_name: newFirstName,
               last_name: newLastName,
               full_name: msName
-            }).then(() => {
-              setFirstName(newFirstName);
-              setLastName(newLastName);
             }).catch(err => {
               console.error('Failed to sync Microsoft profile:', err);
             });
@@ -343,7 +360,7 @@ export const AccountSettings = ({ isOpen, onClose, initialTab = null }) => {
         }
       }
     }
-  }, [isMSAuthenticated, msAccount, user, updateProfile]);
+  }, [isMSAuthenticated, msAccount, user, updateProfile, isEditing]);
 
   const [askConfirm, accountConfirmDialog] = useConfirmDialog();
   const [askPrompt, accountDeletePrompt] = usePromptDialog();
@@ -359,6 +376,10 @@ export const AccountSettings = ({ isOpen, onClose, initialTab = null }) => {
 
   const handleSaveChanges = async (e) => {
     e.preventDefault();
+    if (loading || !hasProfileChanges) return;
+    // Validation can produce the same error twice. React batches equal
+    // messages, so bring the note back into view on each attempt.
+    if (error && contentRef.current) contentRef.current.scrollTop = 0;
     setError('');
     setMessage('');
     setLoading(true);
@@ -368,6 +389,12 @@ export const AccountSettings = ({ isOpen, onClose, initialTab = null }) => {
     try {
       // Check if name changed
       const nameChanged = nameDiffers;
+      const first = firstName.trim();
+      const last = lastName.trim();
+      if (nameChanged && (!first || !last)) {
+        setError('Enter a first and last name.');
+        return;
+      }
 
       // Check if password fields are filled
       const passwordChanging = newPassword || confirmPassword || currentPassword;
@@ -416,12 +443,17 @@ export const AccountSettings = ({ isOpen, onClose, initialTab = null }) => {
         // unattended machine). A correct password just refreshes the session.
         try {
           await signIn(user.email, currentPassword, captchaToken);
+          resetCaptcha(); // reauthentication spent the token, even if the update fails
         } catch (reauthErr) {
           resetCaptcha(); // single-use token is now spent
           const rmsg = (reauthErr?.message || '').toLowerCase();
           setError(/captcha|verification|human/.test(rmsg)
             ? 'Verification failed — please redo the "I\'m human" check and save again.'
-            : 'Current password is incorrect');
+            : reauthErr?.code === 'invalid_credentials' || /invalid login credentials|incorrect password/.test(rmsg)
+              ? 'Current password is incorrect'
+              : /failed to fetch|network|offline/.test(rmsg)
+                ? AUTH_SERVER_HICCUP_MESSAGE
+                : authErrorMessage(reauthErr, 'Could not verify your current password. Try again.'));
           setLoading(false);
           return;
         }
@@ -430,9 +462,9 @@ export const AccountSettings = ({ isOpen, onClose, initialTab = null }) => {
       // Update name if changed
       if (nameChanged) {
         await updateProfile({
-          first_name: firstName,
-          last_name: lastName,
-          full_name: `${firstName} ${lastName}`
+          first_name: first,
+          last_name: last,
+          full_name: `${first} ${last}`
         });
         changedFields.push('name');
       }
@@ -491,7 +523,8 @@ export const AccountSettings = ({ isOpen, onClose, initialTab = null }) => {
       setConfirmPassword('');
       resetCaptcha();
     } catch (err) {
-      setError(err.message || 'Failed to update profile');
+      const problem = authErrorMessage(err, 'Failed to update profile');
+      setError(changedFields.includes('name') ? `Your name was saved. Your password was not changed. ${problem}` : problem);
     } finally {
       setLoading(false);
     }
@@ -692,15 +725,15 @@ export const AccountSettings = ({ isOpen, onClose, initialTab = null }) => {
           </div>
 
           {/* Content */}
-          <div className="account-settings-content">
+          <div className="account-settings-content" ref={contentRef}>
             {/* The notes fold open and shut (Expander, --motion-collapse)
                 rather than pushing the section down in one frame; the last
                 words stay while one folds shut. */}
             <Expander open={Boolean(error)}>
-              <div className="account-error">{error || lastNoteRef.current.error}</div>
+              <div className="account-error" role="alert">{error || lastNoteRef.current.error}</div>
             </Expander>
             <Expander open={Boolean(message)}>
-              <div className="account-message">{message || lastNoteRef.current.message}</div>
+              <div className="account-message" role="status">{message || lastNoteRef.current.message}</div>
             </Expander>
 
             {activeTab === 'general' && (
@@ -716,7 +749,7 @@ export const AccountSettings = ({ isOpen, onClose, initialTab = null }) => {
                         <h3>Profile</h3>
                         <button
                           type="button"
-                          onClick={() => setIsEditing(true)}
+                          onClick={() => { setError(''); setMessage(''); setIsEditing(true); }}
                           className="account-btn-secondary account-btn-sm"
                         >
                           Edit profile
@@ -752,7 +785,7 @@ export const AccountSettings = ({ isOpen, onClose, initialTab = null }) => {
                             type="text"
                             value={firstName}
                             onChange={(e) => setFirstName(e.target.value)}
-                            required
+                            required={nameDiffers}
                             disabled={loading}
                             autoComplete="given-name"
                           />
@@ -765,7 +798,7 @@ export const AccountSettings = ({ isOpen, onClose, initialTab = null }) => {
                             type="text"
                             value={lastName}
                             onChange={(e) => setLastName(e.target.value)}
-                            required
+                            required={nameDiffers}
                             disabled={loading}
                             autoComplete="family-name"
                           />
@@ -946,12 +979,14 @@ export const AccountSettings = ({ isOpen, onClose, initialTab = null }) => {
                 {/* Subscription View Tabs - Always visible when subscription tab is active */}
                 <div className="account-subscription-tabs" style={{ marginBottom: '16px' }}>
                   <button
+                    aria-pressed={subscriptionViewTab === 'manage'}
                     onClick={() => setSubscriptionViewTab('manage')}
                     className={`account-subscription-tab ${subscriptionViewTab === 'manage' ? 'active' : ''}`}
                   >
                     Manage subscription
                   </button>
                   <button
+                    aria-pressed={subscriptionViewTab === 'usage'}
                     onClick={() => setSubscriptionViewTab('usage')}
                     className={`account-subscription-tab ${subscriptionViewTab === 'usage' ? 'active' : ''}`}
                   >
@@ -1052,6 +1087,7 @@ export const AccountSettings = ({ isOpen, onClose, initialTab = null }) => {
                               setPortalOpening(false);
                             }
                           }}
+                          className="account-billing-portal"
                           disabled={portalOpening}
                           style={{
                             padding: '10px 20px',
@@ -1444,29 +1480,33 @@ export const AccountSettings = ({ isOpen, onClose, initialTab = null }) => {
                   The accounts linked to your Kal Voe account.
                 </p>
                 {identityError && <p role="alert" className="account-connected-error">{identityError}</p>}
-                {linkedAccountRows({
+                {!identitiesLoaded && (identityError
+                  ? <button type="button" className="account-btn-secondary" onClick={() => setIdentityRetry(n => n + 1)}>Retry</button>
+                  : <p role="status">Loading sign-in methods…</p>)}
+                {identitiesLoaded && linkedAccountRows({
                   user,
                   identities,
                   ms: { isAuthenticated: isMSAuthenticated, needsReconnect: msNeedsReconnect, account: msAccount },
                   showGoogle: (!isGoogleSignInHidden() || user?.app_metadata?.provider === 'google'),
                 }).map((row) => {
-                  const busy = loading || identityBusy || (row.action === 'unlink' && !identitiesLoaded);
+                  const busy = loading || identityBusy;
                   const run = async () => {
                     setIdentityBusy(true);
                     setIdentityError('');
                     try {
                       if (row.action === 'reconnect' || (row.key === 'microsoft' && row.action === 'link')) {
                         if (proLocked('onedrive')) return;
-                        await msLogin();
+                        if (await msLogin() === false) setIdentityError('Microsoft sign-in did not finish. Try again.');
                       } else if (row.action === 'link') {
                         await linkGoogleAccount();
                       } else if (row.action === 'unlink') {
                         if (row.key === 'microsoft' && isMSAuthenticated) await msLogout();
                         let rows = identities;
                         for (const identity of row.identities || []) {
-                          if (rows.length > 1) rows = await unlinkIdentityAccount(identity);
+                          if (rows.length <= 1) break;
+                          rows = await unlinkIdentityAccount(identity);
+                          setIdentities(rows);
                         }
-                        setIdentities(rows);
                       }
                     } catch (err) {
                       setIdentityError(err?.message || `Could not update ${row.label}.`);
@@ -1490,6 +1530,7 @@ export const AccountSettings = ({ isOpen, onClose, initialTab = null }) => {
                           >
                             {row.state === 'reconnect' ? <><Icon name="warningTriangle" size={12} color="var(--warning)" /> </> : null}
                             {row.status}
+                            {row.unlinkBlocked && <div>Link another sign-in method before unlinking this one.</div>}
                           </div>
                         </div>
                       </div>

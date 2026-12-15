@@ -4,6 +4,18 @@
 // two buttons when it is open (the template menus), so pick its picker row,
 // or check it is the active template.
 import { expect } from '@playwright/test';
+import { AI_NOTICE_VERSION } from '../../src/legal/legalVersions.js';
+
+// The dev PDF route has no real account or profile writes. These scenarios
+// exercise the agent after consent. First use has its own unseeded test.
+export async function seedAgentConsent({ page }) {
+  await page.addInitScript(version => {
+    window.__devTestUser = {
+      id: 'dev-test-user',
+      user_metadata: { ai_assistant_consent: { version, at: new Date().toISOString() } },
+    };
+  }, AI_NOTICE_VERSION);
+}
 
 export async function useDoorAgentTemplate(page) {
   const row = page.locator('.survey-rail__template-row, .mobile-survey-template-row')

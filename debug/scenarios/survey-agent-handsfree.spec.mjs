@@ -18,10 +18,12 @@
 // Needs VITE_SUPABASE_URL / VITE_SUPABASE_ANON_KEY set to any value, as in
 // survey-agent-chat.spec.mjs.
 import { test, expect } from '@playwright/test';
-import { useDoorAgentTemplate } from './surveyAgentTemplate.mjs';
+import { seedAgentConsent, useDoorAgentTemplate } from './surveyAgentTemplate.mjs';
 import { existsSync } from 'node:fs';
 import { stat } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
+
+test.beforeEach(seedAgentConsent);
 
 // A tool result the model asked for; the app puts the survey context in
 // (tool call id ctx-...) before the first step on its own.
@@ -179,7 +181,8 @@ const reader = (markers, id) => markers[id]?.checklistResponses?.['cl-reader']?.
 // open the chat again.
 async function clearFixtureNotice(page, panel) {
   await page.getByRole('button', { name: 'Dismiss' }).first().click({ timeout: 5_000 }).catch(() => {});
-  if (!(await panel.isVisible())) await page.getByRole('button', { name: 'Open Survey agent chat' }).click();
+  // During the exit fade the panel is visible but no longer interactive.
+  if (await panel.getAttribute('hidden') !== null) await page.getByRole('button', { name: 'Open Survey agent chat' }).click();
 }
 
 test('hands-free: talk, hear the reply, talk again, and a spoken correction moves the answer', async ({ page }) => {
@@ -220,7 +223,15 @@ test('hands-free: talk, hear the reply, talk again, and a spoken correction move
   await expect(mic).toHaveAttribute('aria-pressed', 'true');
   await expect(mic).toHaveClass(/is-recording/);
   await expect(panel).toBeHidden();
-  await expect.poll(() => mic.evaluate((el) => getComputedStyle(el).backgroundColor)).toBe('rgb(106, 166, 246)');
+  const accent = await mic.evaluate((el) => {
+    const probe = document.createElement('span');
+    probe.style.color = 'var(--accent)';
+    el.append(probe);
+    const color = getComputedStyle(probe).color;
+    probe.remove();
+    return color;
+  });
+  await expect.poll(() => mic.evaluate((el) => getComputedStyle(el).backgroundColor)).toBe(accent);
 
   // The typing dots swap the Survey panel for the chat, in its place.
   await page.getByRole('button', { name: 'Open Survey agent chat' }).click();
@@ -241,6 +252,14 @@ test('hands-free: talk, hear the reply, talk again, and a spoken correction move
   // A tap outside the chat goes back to the Survey panel, still listening.
   await page.locator('.survey-pdfjs-page-div[data-page-number="1"]').click({ position: { x: 20, y: 20 } });
   await expect(panel).toBeHidden();
+  // A tap on the plan also places a draft when a marker is armed.
+  // Cancel the draft before pressing the mic behind its modal.
+  const draft = page.getByRole('dialog', { name: 'New Survey Marker' });
+  if (await draft.isVisible()) {
+    await page.keyboard.press('Escape');
+    await expect(draft).toBeHidden();
+    await expect.poll(async () => Object.keys(await readMarkers(page)).length).toBe(2);
+  }
   await expect(mic).toHaveAttribute('aria-pressed', 'true');
   await mic.click();
   await expect(page.getByRole('button', { name: 'Survey agent: talk hands-free' })).toHaveAttribute('aria-pressed', 'false');
@@ -514,7 +533,8 @@ test('chat mic: hold to talk, slide away to cancel, tap still toggles', async ({
   // The fixture's "Redactions are not applied" notice sits over the chat's
   // foot. Dismissing it is a tap outside the chat, so open the chat again.
   await page.getByRole('button', { name: 'Dismiss' }).first().click({ timeout: 5_000 }).catch(() => {});
-  if (!(await panel.isVisible())) await page.getByRole('button', { name: 'Open Survey agent chat' }).click();
+  // During the exit fade the panel is visible but no longer interactive.
+  if (await panel.getAttribute('hidden') !== null) await page.getByRole('button', { name: 'Open Survey agent chat' }).click();
   const mic = panel.locator('.survey-agent__mic');
   await expect(mic).toBeEnabled();
   // hover() waits for the chat to finish sliding in. The hint is the app's

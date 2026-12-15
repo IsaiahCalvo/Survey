@@ -1,5 +1,6 @@
 // Home > Documents, desktop list like Drawboard's (shell audit 2026-10-13,
-// Chunk B): always-on checkboxes, Shift/Ctrl-click, the "N selected" pane,
+// Chunk B, updated to the explicit Select mode in documentSelection.test.mjs):
+// single-click preview, Shift/Ctrl-click, the "N selected" pane,
 // right-click menu, Delete = Archive with Undo (no confirm), drag rows onto a
 // project in the rail, Rename preselects the name without ".pdf". Plus the
 // phone's Select mode still works (and its Undo toast clears the tab bar).
@@ -12,7 +13,7 @@
 //   PLAYWRIGHT_BASE_URL=http://127.0.0.1:5611 PW_CHROMIUM_PATH=/opt/pw-browsers/chromium \
 //     npx playwright test --config debug/playwright.config.mjs debug/scenarios/documents-multiselect.spec.mjs
 import { test, expect } from '@playwright/test';
-import { mkdirSync } from 'node:fs';
+import { mkdirSync, readFileSync } from 'node:fs';
 import { FakeBackend } from './test-plan/tp-fake-backend.mjs';
 import { IPHONE_UA, prepareLocalContext, viewerUrl } from './test-plan/tp-local-doc.mjs';
 
@@ -45,10 +46,13 @@ function seed(backend) {
       created_at: '2026-10-01T10:00:00.000Z', updated_at: '2026-10-01T10:00:00.000Z',
     });
   }
+  const pdf = readFileSync(new URL('../fixtures/clickable-link-test.pdf', import.meta.url));
   for (const s of SHEETS) {
+    const filePath = `dev-test-user/${s.id}.pdf`;
+    backend.putStorageObject(filePath, pdf, 'application/pdf');
     backend.table('documents').push({
       id: s.id, user_id: 'dev-test-user', name: s.name, project_id: null, archived: false,
-      user_archived_at: null, file_size: 120_000, file_path: null,
+      user_archived_at: null, file_size: pdf.length, file_path: filePath,
       created_at: '2026-10-01T10:00:00.000Z', updated_at: s.updated_at,
     });
   }
@@ -76,6 +80,9 @@ async function openApp(browser, device = DESKTOP, { phone = false } = {}) {
   await page.goto(viewerUrl('clickable-link-test.pdf', { cloudLibrary: true, phone }));
   await page.locator('.survey-pdfjs-page-div[data-page-number="1"]').first().waitFor({ timeout: 90_000 });
   await page.waitForTimeout(1500);
+  if (process.env.SURVEY_REQUIRE_GOLD) await expect.poll(() => page.evaluate(() => [
+    document.documentElement.dataset.look, getComputedStyle(document.documentElement).getPropertyValue('--accent').trim(),
+  ])).toEqual(['suite', '#d8a84e']);
   return { backend, context, page, errors };
 }
 
@@ -110,16 +117,20 @@ test('desktop: click, Shift-click range, Ctrl-click toggle, checkbox, header box
   const { page, errors } = await openApp(browser);
   await goHomeDesktop(page);
   expect(await rows(page).count()).toBeGreaterThanOrEqual(5);
-  // Checkboxes are always there; the desktop Select-mode button is gone.
-  expect(await page.locator('.documents-desktop-card [data-document-id] [role="checkbox"]').count()).toBe(await rows(page).count());
-  await expect(page.locator('.survey-hub.hub-tab-documents .mobile-header-select-button')).toBeHidden();
+  // A plain click previews. The Select toolbar and modifier keys opt into bulk actions.
+  expect(await page.locator('.documents-desktop-card [data-document-id] [role="checkbox"]').count()).toBe(0);
+  const selectMode = page.locator('.survey-hub.hub-tab-documents .mobile-header-select-button[data-section-action="select"]');
+  await expect(selectMode).toBeVisible();
 
   await row(page, 'Sheet A-105').click();
+  expect(await checked(page)).toEqual([]);
+  await expect(page.locator('.documents-desktop-card aside').getByText('Sheet A-105.pdf')).toBeVisible();
+  await row(page, 'Sheet A-105').click({ modifiers: ['ControlOrMeta'] });
   expect(await checked(page)).toEqual(['Sheet A-105']);
   await row(page, 'Sheet A-103').click({ modifiers: ['Shift'] });
   expect(await checked(page)).toEqual(['Sheet A-105', 'Sheet A-104', 'Sheet A-103']);
   await expect(page.locator('.documents-bulk-pane__count')).toHaveText('3 documents selected');
-  await expect(page.locator('[role="checkbox"][aria-label="Select all documents"]')).toHaveAttribute('aria-checked', 'mixed');
+  await expect(rows(page).locator('[role="checkbox"]')).toHaveCount(await rows(page).count());
   const selectedText = await page.evaluate(() => String(window.getSelection()));
   expect(selectedText, 'Shift-click paints no text selection').toBe('');
   await page.screenshot({ path: `${OUT}/after-desktop-range.png` });
@@ -144,11 +155,18 @@ test('desktop: click, Shift-click range, Ctrl-click toggle, checkbox, header box
   await expect(page.locator('.documents-bulk-pane')).toHaveCount(0);
   await expect(page.locator('.documents-desktop-card aside').getByText('Sheet A-102.pdf')).toBeVisible();
 
-  // Header box: all, then none.
+  // Header checkbox belongs to explicit Select mode. Preserve the partial
+  // selection when entering it, select every row, then clear them all.
+  await selectMode.click();
+  await expect(rows(page).locator('[role="checkbox"]')).toHaveCount(await rows(page).count());
+  await expect(page.locator('[role="checkbox"][aria-label="Select all documents"]')).toHaveAttribute('aria-checked', 'mixed');
   await page.locator('[role="checkbox"][aria-label="Select all documents"]').click();
   expect((await checked(page)).length).toBe(await rows(page).count());
   await page.locator('[role="checkbox"][aria-label="Select none"]').click();
   expect(await checked(page)).toEqual([]);
+
+  await selectMode.click();
+  await expect(rows(page).locator('[role="checkbox"]')).toHaveCount(0);
 
   // Ctrl/Cmd+A selects all, Esc clears.
   await row(page, 'Sheet A-103').click();
@@ -159,8 +177,8 @@ test('desktop: click, Shift-click range, Ctrl-click toggle, checkbox, header box
 
   // Double-click still opens.
   await row(page, 'Sheet A-104').dblclick();
-  await page.waitForTimeout(800);
-  log('after dblclick hub visible', await page.locator('.survey-hub').first().isVisible());
+  await expect(page.getByRole('button', { name: 'Sheet A-104.pdf', exact: true })).toBeVisible();
+  await expect(page.locator('.survey-pdfjs-page-div[data-page-number="1"]:visible').first()).toBeVisible();
   expect(errors).toEqual([]);
 });
 
@@ -184,7 +202,7 @@ test('desktop: Delete moves to Archive at once (no confirm), Undo brings it back
   expect(backend.table('documents').find((r) => r.name === 'Sheet A-104.pdf').user_archived_at).toBe(null);
 
   // Bulk, from the "N selected" pane.
-  await row(page, 'Sheet A-105').click();
+  await row(page, 'Sheet A-105').click({ modifiers: ['ControlOrMeta'] });
   await row(page, 'Sheet A-103').click({ modifiers: ['Shift'] });
   await page.locator('.documents-bulk-pane__actions').getByRole('button', { name: 'Delete' }).click();
   await expect(page.getByRole('dialog')).toHaveCount(0);
@@ -218,7 +236,9 @@ test('desktop: right-click menu at the cursor, keyboard, bulk menu; rename prese
   await expect(menu).toBeVisible();
   const items = await menu.getByRole('menuitem').allInnerTexts();
   log('single menu', items);
-  expect(items).toEqual(['Preview & details', 'Rename', 'Copy', 'Paste', 'Delete', 'Share', 'Lock document']);
+  // Desktop already has its preview panel. Hub menus group destructive actions last.
+  expect(items).toEqual(['Rename', 'Copy', 'Paste', 'PDF tools…', 'Send to Walkthru', 'Send to Plot', 'Share', 'Lock document', 'Delete']);
+  await expect(menu.getByRole('menuitem', { name: 'Paste' })).toBeDisabled();
   const mbox = await menu.boundingBox();
   expect(Math.abs(mbox.x - at.x) <= 4 && Math.abs(mbox.y - at.y) <= 4, `menu at the cursor ${JSON.stringify([mbox.x, mbox.y, at])}`).toBe(true);
   expect(await checked(page)).toEqual(['Sheet A-103']);
@@ -227,13 +247,15 @@ test('desktop: right-click menu at the cursor, keyboard, bulk menu; rename prese
   await page.waitForTimeout(150);
   expect(await page.evaluate(() => document.activeElement?.getAttribute('role'))).toBe('menu');
   await page.keyboard.press('ArrowDown');
-  expect(await page.evaluate(() => document.activeElement?.textContent)).toBe('Preview & details');
-  await page.keyboard.press('ArrowDown');
   expect(await page.evaluate(() => document.activeElement?.textContent)).toBe('Rename');
-  await page.keyboard.press('End');
-  expect(await page.evaluate(() => document.activeElement?.textContent)).toBe('Lock document');
   await page.keyboard.press('ArrowDown');
-  expect(await page.evaluate(() => document.activeElement?.textContent), 'wraps to the top').toBe('Preview & details');
+  expect(await page.evaluate(() => document.activeElement?.textContent)).toBe('Copy');
+  await page.keyboard.press('ArrowDown');
+  expect(await page.evaluate(() => document.activeElement?.textContent), 'disabled Paste skipped').toBe('PDF tools…');
+  await page.keyboard.press('End');
+  expect(await page.evaluate(() => document.activeElement?.textContent)).toBe('Delete');
+  await page.keyboard.press('ArrowDown');
+  expect(await page.evaluate(() => document.activeElement?.textContent), 'wraps to the top').toBe('Rename');
   await page.screenshot({ path: `${OUT}/after-desktop-context-menu.png` });
   await page.keyboard.press('Escape');
   await expect(menu).toHaveCount(0);
@@ -243,14 +265,13 @@ test('desktop: right-click menu at the cursor, keyboard, bulk menu; rename prese
   await row(page, 'Sheet A-103').locator('button[aria-label="More"]').focus();
   await page.keyboard.press('Enter');
   await page.waitForTimeout(150);
-  expect(await page.evaluate(() => document.activeElement?.textContent)).toBe('Preview & details');
+  expect(await page.evaluate(() => document.activeElement?.textContent)).toBe('Rename');
   await page.keyboard.press('Escape');
   expect(await page.evaluate(() => document.activeElement?.getAttribute('aria-label'))).toBe('More');
 
   // Enter on Rename from the menu: name preselected without ".pdf".
   await page.mouse.click(at.x, at.y, { button: 'right' });
   await page.waitForTimeout(150);
-  await page.keyboard.press('ArrowDown');
   await page.keyboard.press('ArrowDown');
   await page.keyboard.press('Enter');
   const input = page.getByRole('dialog', { name: 'Rename document' }).getByLabel('Name');
@@ -266,14 +287,18 @@ test('desktop: right-click menu at the cursor, keyboard, bulk menu; rename prese
   expect(await waitFor(() => backend.table('documents').find((r) => r.name === 'Roof plan.pdf'))).toBeTruthy();
   await expect(row(page, 'Roof plan.pdf')).toHaveCount(1);
 
+  // Start a fresh selection after the previous context menu selected the renamed file.
+  await page.keyboard.press('Escape');
+  expect(await checked(page)).toEqual([]);
   // Right-click inside a selection of two: bulk menu.
-  await row(page, 'Sheet A-105').click();
+  await row(page, 'Sheet A-105').click({ modifiers: ['ControlOrMeta'] });
   await row(page, 'Sheet A-104').click({ modifiers: ['Shift'] });
   const b2 = await row(page, 'Sheet A-104').boundingBox();
   await page.mouse.click(b2.x + 300, b2.y + b2.height / 2, { button: 'right' });
   const bulkItems = await menu.getByRole('menuitem').allInnerTexts();
   log('bulk menu', bulkItems);
-  expect(bulkItems).toEqual(['Move to project…', 'Copy to project…', 'Duplicate', 'Share', 'Delete 2 documents']);
+  expect(bulkItems).toEqual(['Move to project…', 'Copy to project…', 'Duplicate', 'Merge into one PDF', 'Share', 'Delete 2 documents']);
+  await expect(menu.getByRole('menuitem', { name: 'Share' })).toBeDisabled();
   expect(await checked(page)).toEqual(['Sheet A-105', 'Sheet A-104']);
   await page.screenshot({ path: `${OUT}/after-desktop-bulk-context-menu.png` });
   await page.keyboard.press('Escape');
@@ -281,7 +306,7 @@ test('desktop: right-click menu at the cursor, keyboard, bulk menu; rename prese
   const b3 = await row(page, 'Sheet A-101').boundingBox();
   await page.mouse.click(b3.x + 300, b3.y + b3.height / 2, { button: 'right' });
   expect(await checked(page)).toEqual(['Sheet A-101']);
-  expect((await menu.getByRole('menuitem').allInnerTexts())[0]).toBe('Preview & details');
+  expect((await menu.getByRole('menuitem').allInnerTexts())[0]).toBe('Rename');
   await page.keyboard.press('Escape');
   expect(errors).toEqual([]);
 });
@@ -313,15 +338,21 @@ test('desktop: drag one row, then a selection, onto a project in the rail to mov
   await expect(page.getByText('Moved 1 document to Roof Survey')).toBeVisible();
   await expect(dropList).toHaveCount(0);
   await expect(row(page, 'Sheet A-102')).toContainText('Roof Survey');
+  await dragTo('Sheet A-102', 'Roof Survey');
+  await expect(page.getByText('Already in Roof Survey')).toBeVisible();
+  await page.keyboard.press('Escape');
+  expect(await checked(page)).toEqual([]);
 
-  await row(page, 'Sheet A-105').click();
+  await row(page, 'Sheet A-105').click({ modifiers: ['ControlOrMeta'] });
   await row(page, 'Sheet A-104').click({ modifiers: ['ControlOrMeta'] });
   await row(page, 'Sheet A-101').click({ modifiers: ['ControlOrMeta'] });
+  expect(await checked(page)).toEqual(['Sheet A-105', 'Sheet A-104', 'Sheet A-101']);
   await dragTo('Sheet A-104', 'Lobby Fitout', { shot: 'after-desktop-drag-selection.png' });
   expect(await waitFor(() => ['Sheet A-105.pdf', 'Sheet A-104.pdf', 'Sheet A-101.pdf']
     .every((n) => backend.table('documents').find((r) => r.name === n)?.project_id === LOBBY.id))).toBeTruthy();
   await expect(page.getByText('Moved 3 documents to Lobby Fitout')).toBeVisible();
   expect(backend.table('documents').find((r) => r.name === 'Sheet A-103.pdf').project_id ?? null).toBe(null);
+  expect(backend.table('documents').find((r) => r.name === 'Sheet A-102.pdf').project_id).toBe(ROOF.id);
   await page.screenshot({ path: `${OUT}/after-desktop-drag-done.png` });
 
   // A drag that ends anywhere else moves nothing and closes the list.
@@ -351,7 +382,7 @@ test('phone 390x844: Select mode still works, Delete has no confirm, Undo toast 
   await page.locator('.documents-mobile-list .mobile-doc-card').first().waitFor();
   await page.waitForTimeout(500);
   await expect(page.locator('.documents-desktop-card')).toBeHidden();
-  const select = page.locator('.survey-hub.hub-tab-documents .mobile-header-select-button');
+  const select = page.locator('.survey-hub.hub-tab-documents .mobile-header-select-button[data-section-action="select"]');
   await expect(select).toBeVisible();
   await page.screenshot({ path: `${OUT}/after-phone-documents.png` });
   await select.tap();

@@ -222,6 +222,9 @@ test('a cold open stores the snapshot bytes in the empty local copy without re-e
     assert.equal(duringOpen, 0, 'no update was encoded for the local copy during the open');
 
     const snapshot = await snapshotBytes(cloud);
+    // Open schedules persistence on the next idle turn. Node falls back
+    // to a zero-delay timer, which an immediate IndexedDB read can beat.
+    await new Promise(resolve => setTimeout(resolve, 0));
     const stored = await readStoredUpdates(dbName);
     assert.equal(
       stored.filter((u) => Buffer.from(u).equals(Buffer.from(snapshot))).length,

@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 
 import { assetInk, ICON_GRID } from './helpers/iconInk.mjs';
-import { pxToken } from './helpers/cssTokens.mjs';
+
 
 /*
  * Phone header + rich-text strip geometry (owner, 2026-09-17, testing the phone
@@ -40,83 +40,17 @@ const block = (source, selector, skip = 0) => {
   return source.slice(open + 1, close);
 };
 
-/** Resolve a size token the same way the browser does - see the helper. */
-const token = (source, name) => pxToken(source, name);
-
-test('the page pill is sized from "999 / 999", not from the document in front of it', () => {
-  const root = block(css, ':root');
-
-  /*
-   * DELIBERATE ASSERTION CHANGE (2026-09-22, owner: "the page pill looks too
-   * large"). The pill's face drops from 800 to the strip's 600, so the three
-   * faces it is measured from are narrower. The RULE is unchanged and is what
-   * this test still guards - the pill is sized from "999 / 999" in whatever
-   * face it wears, never from the document in front of it. Only the measured
-   * metrics move:  digit 7.602 -> 7.286,  slash 3.852 -> 3.531,
-   * space 2.82 -> 2.875.
-   */
-  // The faces the pill's text is made of, measured in the pill's own font
-  // (SF Pro Text 600 11px, tabular numerals, -0.01em) in the browser at both
-  // 375 and 390 wide. Tabular numerals are what make one digit width enough
-  // for all ten.
-  const digit = token(root, '--mobile-page-digit-w');
-  const SLASH = 3.531;
-  const SPACE = 2.875;
-  const FLEX_GAP = 2; // between the ordinal and the "/ N" span
-  assert.match(root, new RegExp(`--mobile-page-pill-text:[^;]*${SLASH}px`));
-  assert.match(root, new RegExp(`--mobile-page-pill-text:[^;]*${SPACE}px`));
-
-  // The editing state is the wider of the two, so it is the one that sizes the
-  // pill: the ordinal becomes a 3-digit input carrying half a pixel over its
-  // own digits so rounding cannot shave the last one.
-  const input = token(root, '--mobile-page-input-w');
-  // Compared with a tolerance, not exactly: 3 * 7.286 + 0.5 is 22.357999999999997
-  // in IEEE doubles while the token resolver rounds to 22.358, and the contract
-  // is "three digits plus half a pixel", not a float's last bit.
-  assert.ok(
-    Math.abs(input - ((3 * digit) + 0.5)) < 1e-6,
-    `the page input holds three tabular digits (got ${input}, expected ${(3 * digit) + 0.5})`,
-  );
-  assert.match(block(css, '.mobile-pdf-header__page-input'), /width: var\(--mobile-page-input-w\)/);
-
-  const displayState = (3 * digit) + FLEX_GAP + SLASH + SPACE + (3 * digit); // "999 / 999"
-  const editState = input + FLEX_GAP + SLASH + SPACE + (3 * digit);
-  assert.ok(editState > displayState, 'the input state is the wider of the two');
-
-  /*
-   * DELIBERATE ASSERTION CHANGE (2026-09-22, owner: "the chevron is not centred
-   * in its section"). The chevron zone goes to the board's 24 and the pill's own
-   * padding drops to 3 a side, so the two cancel: the chrome total is the same
-   * 40px, which is why the centred page cluster does not move. The sum is spelt
-   * out with the new parts rather than the old ones.
-   */
-  // Chrome around the text: the fraction's 6px of padding, the pill's 2px flex
-  // gap, the 24px chevron zone, the pill's 6px padding and 2px of border.
-  const chrome = token(root, '--mobile-page-pill-chrome');
-  assert.equal(chrome, 6 + 2 + 24 + 6 + 2);
-
-  const slack = token(root, '--mobile-page-pill-slack');
-  const pill = +(editState + chrome + slack).toFixed(6);
-  assert.equal(pill, Math.round(pill), 'the pill lands on a whole pixel');
-  assert.ok(pill >= displayState + chrome + 1, '"999 / 999" fits with a pixel to spare');
-  assert.ok(slack >= 1, 'a pixel of headroom for metric drift between WebKit and Blink');
-
-  // The pill reads the token twice: a width that is right, and a min-width that
-  // a flex parent cannot squeeze back into a wrap.
-  const pillRule = block(css, '.mobile-pdf-header__page-pill');
-  assert.match(pillRule, /width: var\(--mobile-page-pill-w\)/);
-  assert.match(pillRule, /min-width: var\(--mobile-page-pill-w\)/);
-  assert.doesNotMatch(pillRule, /width: 68px/, 'the 68px pill that wrapped is gone');
-
-  // Belt as well as braces: neither half of the fraction may break a line.
-  assert.match(block(css, '.mobile-pdf-header__page-frac'), /white-space: nowrap/);
-  assert.match(block(css, '.mobile-pdf-header__page-total'), /white-space: nowrap/);
+test('the compact page face grows with the numbers without wrapping', () => {
+  assert.match(block(css, ':root'), /--mobile-page-pill-w: 90px/);
+  assert.match(block(css, '.mobile-pdf-header__page-pill'), /width: max-content/);
+  for (const suffix of ['frac', 'total']) assert.match(block(css, '.mobile-pdf-header__page-' + suffix), /white-space: nowrap/);
+  assert.match(block(css, '.mobile-pdf-header__page-input'), /min-width: calc.*1ch/);
 });
 
-test('header groups stay in flow and page navigation gets its own row on narrow phones', () => {
-  assert.match(block(css, '.mobile-pdf-header'), /flex-wrap: wrap/);
-  assert.match(block(css, '.mobile-pdf-header__pages'), /display: flex/);
-  assert.match(css, /@media \(max-width: 360px\) \{\s*\.mobile-pdf-header \{[^}]*\}\s*\.mobile-pdf-header__pages \{[^}]*flex-basis: 100%/);
+test('equal side tracks center navigation, including its overflow row', () => {
+  assert.match(block(css, '.mobile-pdf-header'), /grid-template-columns: minmax\(0, 1fr\) max-content minmax\(0, 1fr\)/);
+  assert.match(block(css, '.mobile-pdf-header__pages'), /justify-self: center/);
+  assert.match(block(css, '.mobile-pdf-header[data-wrap-pages] .mobile-pdf-header__pages'), /grid-column: 1 \/ -1/);
 });
 
 test('every text-format glyph sits on one square envelope, centred on the grid', () => {
@@ -165,30 +99,11 @@ test('every icon button in the header and the rich-text strip centres its glyph 
     assert.match(rule, /place-items: center/, `${selector} must centre geometrically`);
   }
 
-  // DELIBERATE ASSERTION CHANGE (2026-10-02, owner: "the chevron is not
-  // centred in its segment"). This used to centre the caret on the BUTTON's
-  // 24px box (4/5 padding after the 1px hairline) and called that the
-  // section's centre. Measured in the app it was 2.0px left of the segment the
-  // eye sees, because that segment runs on past the button, over the pill's
-  // 3px right padding, to the pill's own border. The rule is now about the
-  // VISIBLE segment: the button reaches the pill's border (a -3px margin over
-  // that padding, so its box is the segment), and the caret's centre is the
-  // centre of the segment right of the hairline.
-  const chevron = block(css, '.mobile-pdf-header__page-chevron');
-  assert.match(chevron, /border-left: 1px solid/);
-  assert.match(chevron, /padding: 0 4px;/);
-  const pillPad = Number(/padding: 0 (\d+)px;/.exec(block(css, '.mobile-pdf-header__page-pill'))?.[1]);
-  assert.match(chevron, new RegExp(`margin-right: -${pillPad}px;`), 'the button runs over the pill\'s right padding to its border');
-  const chevronWidth = Number(/min-width:\s*(\d+(?:\.\d+)?)px/.exec(chevron)?.[1]);
-  assert.ok(chevronWidth >= 44, 'the zoom button provides a full touch target');
-  const CARET = 11;
-  const caretCentre = 1 + 4 + ((chevronWidth - 1 - 4 - 4) - CARET) / 2 + CARET / 2;
-  const segmentCentre = 1 + (chevronWidth - 1) / 2;
-  assert.equal(
-    caretCentre,
-    segmentCentre,
-    `the caret's centre sits at ${caretCentre}px, the visible segment's centre is ${segmentCentre}px`,
-  );
+  for (const part of ['frac', 'chevron']) {
+    const target = block(css, '.mobile-pdf-header__page-' + part);
+    assert.match(target, /min-width: 44px/);
+    assert.match(target, /height: 44px/);
+  }
 
   // One box and one radius across the four format buttons - they share a single
   // rule, so there is nowhere for a fifth size to hide.

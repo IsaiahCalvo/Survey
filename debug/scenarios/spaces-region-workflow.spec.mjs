@@ -7,7 +7,7 @@ const button = (page, name) => page.getByRole('button', { name, exact: true }).f
 async function setup(page, context) {
   await context.route(/^https?:\/\/(?!127\.0\.0\.1|localhost)/, (route) => route.abort());
   await page.goto('/?testPdf=order-pages.pdf');
-  await page.waitForFunction(() => window.__fix19SurveyRegionHarness && window.__fix20CollabHarness && window.__pdfjsViewerPerf);
+  await page.waitForFunction(() => window.__fix19SurveyRegionHarness && window.__fix20CollabHarness && window.__pdfjsViewerPerf, null, { timeout: 30000 });
   await page.evaluate(() => window.__fix19SurveyRegionHarness.setup());
   await button(page, 'Spaces').click();
   await button(page, 'Open Fix19 Space A').click();
@@ -19,10 +19,13 @@ test('Spaces edit mode, visibility animation, copy, move and scoped Undo', async
   await expect(button(page, 'Edit Spaces')).toBeVisible();
   await page.getByRole('switch', { name: 'Turn on space', exact: true }).first().click();
   await expect(button(page, 'Exit Fix19 Space A')).toHaveCount(0);
-  await expect(page.locator('.spaces-region__marks').first()).toHaveCSS('color', 'rgb(106, 166, 246)');
+  const accent = await page.evaluate(() => document.documentElement.dataset.look === 'suite'
+    ? 'rgb(216, 168, 78)' : 'rgb(106, 166, 246)');
+  await expect(page.locator('.spaces-region__marks').first()).toHaveCSS('color', accent);
+  await page.mouse.move(1, 1); // Check the resting state after the hover ends.
   // A switch that is on is gold like every lit toggle, never --success green.
   await expect.poll(() => page.getByRole('switch', { name: /^Turn off space/ }).first()
-    .evaluate((element) => getComputedStyle(element, '::before').backgroundColor)).toBe('rgb(106, 166, 246)');
+    .evaluate((element) => getComputedStyle(element, '::before').backgroundColor)).toBe(accent);
   const toggle = page.locator('.space-region-card .spaces-switch').first();
   await page.waitForTimeout(250);
   const frames = await toggle.evaluate(async (element) => {

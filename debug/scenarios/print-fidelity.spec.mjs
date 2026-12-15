@@ -90,26 +90,31 @@ test('every supported annotation matches the real browser print path', async ({ 
 
   const eraseTarget = page.locator(eraseSelector).first();
   await eraseTarget.scrollIntoViewIfNeeded();
-  const eraseBox = await eraseTarget.boundingBox();
-  expect(eraseBox).toBeTruthy();
   const pen = page.getByRole('button', { name: 'Pen', exact: true });
   if (await pen.count() === 0) await page.getByRole('button', { name: 'Draw', exact: true }).click();
   await expect(pen).toBeVisible();
   // Whole-stroke erase removes the imported ink in one pass (the batch-2 fix
   // records that removal for print/export). Switch the eraser type if needed.
-  // Activate the eraser first ("Eraser type" only shows once it is active),
-  // then switch it to whole-stroke mode.
-  await page.getByRole('button', { name: 'Partial erase', exact: true }).click();
-  if (await page.getByRole('button', { name: 'Full stroke erase', exact: true }).count() === 0) {
-    await page.getByRole('button', { name: 'Eraser type', exact: true }).click();
-    await page.getByRole('option', { name: 'Full stroke erase', exact: true }).click();
-  }
-  await expect(page.getByRole('button', { name: 'Full stroke erase', exact: true })).toHaveCount(1);
-  // The toolbar's one size input is labelled "Size" while the eraser is active.
+  await page.getByRole('button', { name: 'Eraser', exact: true }).click();
+  const whole = page.getByRole('group', { name: 'Eraser type' })
+    .getByRole('button', { name: /^Full (stroke erase|Eraser)$/ });
+  await whole.click();
+  await expect(whole).toHaveAttribute('aria-pressed', 'true');
+  // In the suite layout the Size field opens from the current value.
+  const sizeButton = page.getByRole('button', { name: /^Size: / });
+  if (await sizeButton.isVisible()) await sizeButton.click();
   const sizeInput = page.getByRole('textbox', { name: 'Size', exact: true });
   await expect(sizeInput).toHaveCount(1);
   await sizeInput.fill('40');
-  await sizeInput.press('Tab');
+  await sizeInput.press('Enter');
+  if (await sizeButton.isVisible()) {
+    await expect(sizeButton).toHaveAccessibleName('Size: 40 pt');
+    if (await sizeInput.isVisible()) await sizeButton.click();
+    await expect(sizeInput).toBeHidden();
+  }
+  await eraseTarget.scrollIntoViewIfNeeded();
+  const eraseBox = await eraseTarget.boundingBox();
+  expect(eraseBox).toBeTruthy();
   await page.mouse.move(eraseBox.x - 15, eraseBox.y + eraseBox.height / 2);
   await page.mouse.down();
   await page.mouse.move(eraseBox.x + eraseBox.width + 15, eraseBox.y + eraseBox.height / 2, { steps: 20 });
@@ -130,9 +135,11 @@ test('every supported annotation matches the real browser print path', async ({ 
   const surveyModeErrors = [];
   if (surveyPages.length > 0) {
     try {
-      await page.getByRole('button', { name: 'Survey', exact: true }).click();
-      await expect(page.getByRole('heading', { name: 'Choose survey template' })).toBeVisible();
-      await page.getByRole('button', { name: /KAL-436 Preservation Template/ }).click();
+      await page.getByRole('toolbar', { name: 'Survey panel', exact: true }).getByRole('button', { name: 'Survey', exact: true }).click();
+      const template = page.getByRole('button', { name: /KAL-436 Preservation Template/ }).first();
+      await expect(template).toBeVisible();
+      if (!await page.getByRole('tab', { name: 'Existing Survey Data' }).isVisible()) await template.click();
+      await page.locator('.survey-pdfjs-page-div[data-page-number="6"]').scrollIntoViewIfNeeded();
       await expect(page.locator('[data-survey-marker-id="survey-marker-1"]')).toHaveCount(1, { timeout: 15_000 });
     } catch (error) {
       surveyModeErrors.push(`survey mode did not paint the seeded marker: ${error?.message?.split('\n')[0]}`);

@@ -1,8 +1,11 @@
+import CloudBumpInput from '../components/CloudBumpInput.jsx';
 import { CounterSeriesPicker } from '../components/CounterSeriesMenu.jsx';
 import { EQUATION_OPEN_EVENT } from '../utils/equation.js';
 import { AUDIO_NOTE_OPEN_EVENT } from '../utils/audioNote.js';
 import { useBackLayer } from '../utils/backNavigation.js';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { useMenuFocus } from '../hooks/useMenuFocus.js';
+import { lastInputWasKeyboard } from '../utils/keyboardModality.js';
 import { createPortal } from 'react-dom';
 import useBrowserOnline from '../hooks/useBrowserOnline.js';
 import Icon from '../Icons';
@@ -32,6 +35,7 @@ import { resolveFontSizeDraft } from '../utils/selectedTextFormatting.js';
 import { QuickColourDots, QuickPaintSwatch } from '../components/QuickStyleControls';
 import { isPaintSelectionMixed } from '../utils/paintSelectionMixed.js';
 import { SheetOpacitySlider, SheetPreview, SheetRow, SheetScaleSlider, SheetSection, SheetSegmented, SheetSizeField, SheetSwatchRow } from './MobileToolSheetControls';
+import MeasureToolMenu from '../components/MeasureToolMenu';
 import DismissBarrier from '../components/DismissBarrier';
 import { usePencilMode } from '../components/PencilModeControl.jsx';
 import { DRAW_MODE_OPTIONS, setDrawMode } from '../utils/pencilMode.js';
@@ -1094,7 +1098,29 @@ export function MobilePdfViewerHeader({ id, documentName, onBack, topToolbarApi,
   const [shareExportOne] = useState(() => isFeatureOn('share-export-one'));
   const pagesRef = useRef(null);
   const dismissInsideRefs = useMemo(() => [pagesRef], []);
+  // Drive, Share and page count all affect the width. If the controls wrap,
+  // keep Undo/Redo beside Back and center page navigation on the next row.
+  useLayoutEffect(() => {
+    const pages = pagesRef.current;
+    if (!pages || typeof ResizeObserver === 'undefined') return;
+    const header = pages.parentElement;
+    const groups = [pages.previousElementSibling, pages, pages.nextElementSibling];
+    const measure = () => {
+      const style = getComputedStyle(header);
+      const available = header.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight);
+      // Equal gutters keep the page control on the screen axis even when
+      // there is a single Back button opposite both history buttons.
+      const [left, middle, right] = groups.map(group => group.getBoundingClientRect().width);
+      const needed = middle + 2 * Math.max(left, right);
+      header.toggleAttribute('data-wrap-pages', needed > available);
+    };
+    measure();
+    const observer = new ResizeObserver(measure);
+    [header, ...groups].forEach(group => observer.observe(group));
+    return () => observer.disconnect();
+  }, []);
   const title = documentName || 'Document';
+  const pageDigits = formatPageTotal(bottomToolbarApi?.numPages).length;
   // Live scale, straight off the same state the desktop zoom field shows.
   const rawZoomPercent = Math.round(bottomToolbarApi?.zoomScale * 100);
   const zoomPercent = Number.isFinite(rawZoomPercent) && rawZoomPercent > 0 ? rawZoomPercent : 100;
@@ -1185,7 +1211,7 @@ export function MobilePdfViewerHeader({ id, documentName, onBack, topToolbarApi,
         )}
         {/* Nightly (flag 'viewer-share'): share this document; AppShell owns
             the dialog, as for Export's choices. */}
-        {!shareExportOne && isFeatureOn('viewer-share') && (
+        {!shareExportOne && isFeatureOn('viewer-share') && (canShare && (
           <button
             type="button"
             className="mobile-pdf-header__icon"
@@ -1198,7 +1224,7 @@ export function MobilePdfViewerHeader({ id, documentName, onBack, topToolbarApi,
           >
             <Icon name="share" size={HEADER_GLYPH} color="currentColor" />
           </button>
-        )}
+        ))}
       </div>
 
       <div className="mobile-pdf-header__pages" ref={pagesRef}>
@@ -1213,14 +1239,16 @@ export function MobilePdfViewerHeader({ id, documentName, onBack, topToolbarApi,
           <Icon name="chevronLeft" size={HEADER_GLYPH} color="currentColor" />
         </button>
 
-        <div className={`mobile-pdf-header__page-pill${(pageEditing || zoomOpen) ? ' is-open' : ''}${zoomOpen ? ' is-zoom-open' : ''}`}>
+        <div
+          className={`mobile-pdf-header__page-pill${(pageEditing || zoomOpen) ? ' is-open' : ''}${zoomOpen ? ' is-zoom-open' : ''}${pageDigits > 3 ? ' is-long' : ''}`}
+          style={{ '--mobile-page-digits': pageDigits }}
+        >
           {pageEditing ? (
             <span className="mobile-pdf-header__page-frac">
               <input
                 className="mobile-pdf-header__page-input"
                 aria-label="Page number"
                 inputMode="numeric"
-                maxLength={3}
                 autoFocus
                 /* Uncontrolled while open (2026-09-23 rail audit): the value
                    returns from PDFViewer a render late, so a controlled field
@@ -2547,7 +2575,7 @@ function MobileActiveToolProperties({ api, showSurveyPlacement }) {
         <button
           type="button"
           className="mobile-pdf-sheet-backdrop"
-          aria-label="Close text formatting"
+          aria-label={`Close ${sheetTitle} settings`}
           onClick={requestTextSheetClose}
           style={textSheetBackdropStyle}
         />
@@ -2813,17 +2841,13 @@ function MobileActiveToolProperties({ api, showSurveyPlacement }) {
                           onRelease={(value) => api.setCloudIntensity(value)}
                         />
                         <label className="mobile-tool-sheet__field">
-                          <input
+                          <CloudBumpInput
                             aria-label="Cloud bump size"
-                            inputMode="numeric"
                             // UX 2026-09-10: numeric chrome field - yields
                             // Enter / Escape to a click-to-place draft.
                             data-draft-yields-keys="true"
                             value={api.cloudIntensity ?? 2}
-                            onChange={(event) => {
-                              const value = Number.parseInt(event.target.value, 10);
-                              if (Number.isFinite(value)) api.setCloudIntensity(Math.max(1, Math.min(20, value)));
-                            }}
+                            onCommit={api.setCloudIntensity}
                           />
                         </label>
                       </SheetRow>
@@ -2963,9 +2987,13 @@ export function MobilePdfViewerToolRail({ bottomToolbarApi, leftRailApi, signedI
   // Owner 2026-12-08: the rail foot reads Share, More, History and your
   // picture. Share sits where the drawing-preferences hand was and opens
   // beside it; More sits where the sync dot was. Each menu stands on its own
-  // button's bottom edge (railMenuBottom).
+  // button's bottom edge when there is room.
   const [shareOpen, setShareOpen] = useState(false);
-  const [railMenuBottom, setRailMenuBottom] = useState(null);
+  const railMenuButton = useRef(null);
+  const shareMenuRef = useRef(null);
+  const moreMenuRef = useRef(null);
+  useMenuFocus(shareMenuRef, shareOpen);
+  useMenuFocus(moreMenuRef, moreOpen);
   const { drawMode } = usePencilMode();
   const [holdToShape, setHoldToShape] = useState(isHoldToShapeEnabled);
   // Back (browser / Android) closes an open rail flyout first ('back-button').
@@ -2987,11 +3015,48 @@ export function MobilePdfViewerToolRail({ bottomToolbarApi, leftRailApi, signedI
   const usersSheetFocusRef = useSheetFocus(presenceOpen, requestUsersSheetClose, usersSheetProps.ref);
   const popoverRef = useRef(null);
   const popoverInsideRefs = useMemo(() => [popoverRef], []);
-  // A rail menu opens beside the button that opened it, its bottom edge on
-  // that button's bottom edge, so it reads as coming out of it.
+  // useMenuFocus keeps the page still. Scroll only the menu if an arrow
+  // key moved focus outside its visible rows.
+  const revealRailMenuItem = ({ currentTarget, target }) => {
+    if (!lastInputWasKeyboard()) return;
+    // The opening transition scales screen rectangles, but scrollTop uses
+    // layout pixels. Convert back and leave room for the focus ring.
+    const menu = currentTarget.getBoundingClientRect();
+    const item = target.getBoundingClientRect();
+    const scale = menu.height && currentTarget.offsetHeight ? menu.height / currentTarget.offsetHeight : 1;
+    const inset = currentTarget.clientTop + (parseFloat(window.getComputedStyle(currentTarget).paddingTop) || 0);
+    const above = (item.top - menu.top) / scale - inset;
+    const below = (item.bottom - menu.bottom) / scale + inset;
+    if (above < 0) currentTarget.scrollTop += Math.floor(above);
+    else if (below > 0) currentTarget.scrollTop += Math.ceil(below);
+  };
+  // The entire rail can scroll in landscape. Keep the first action below
+  // the header and tool strip, even if the trigger is near the top.
+  useLayoutEffect(() => {
+    const menu = shareOpen ? shareMenuRef.current : moreOpen ? moreMenuRef.current : null;
+    const button = railMenuButton.current;
+    const rail = popoverRef.current?.parentElement;
+    if (!menu || !button || !rail) return undefined;
+    const place = () => {
+      const top = rail.getBoundingClientRect().top + (parseFloat(window.getComputedStyle(rail).paddingTop) || 0);
+      menu.style.setProperty('--rail-menu-top', `${top}px`);
+      const bottom = Math.max(button.getBoundingClientRect().bottom, top + menu.offsetHeight);
+      menu.style.setProperty('--rail-menu-bottom', `${window.innerHeight - bottom}px`);
+    };
+    place();
+    const observer = typeof ResizeObserver === 'function' ? new ResizeObserver(place) : null;
+    observer?.observe(menu);
+    observer?.observe(rail);
+    rail.addEventListener('scroll', place, { passive: true });
+    window.addEventListener('resize', place);
+    return () => {
+      observer?.disconnect();
+      rail.removeEventListener('scroll', place);
+      window.removeEventListener('resize', place);
+    };
+  }, [shareOpen, moreOpen]);
   const openRailMenu = (event, which) => {
-    const rect = event?.currentTarget?.getBoundingClientRect?.();
-    if (rect) setRailMenuBottom(Math.max(8, Math.round(window.innerHeight - rect.bottom)));
+    railMenuButton.current = event.currentTarget;
     setPresenceOpen(false);
     if (which === 'share') {
       setMoreOpen(false);
@@ -3219,7 +3284,8 @@ export function MobilePdfViewerToolRail({ bottomToolbarApi, leftRailApi, signedI
   });
   const markerArmed = activeTool === 'survey-marker';
 
-  const [measureMenuRect, setMeasureMenuRect] = useState(null);
+  const [measureMenuAnchor, setMeasureMenuAnchor] = useState(null);
+  useEffect(() => { setMeasureMenuAnchor(null); }, [activeTool, openCategory]);
   const stampPickerOpen = useStampPickerOpen();
   const signatureCardOpen = useSignatureCardOpen();
   const [imageCameraOn] = useState(() => isFeatureOn('image-camera'));
@@ -3439,7 +3505,7 @@ export function MobilePdfViewerToolRail({ bottomToolbarApi, leftRailApi, signedI
                     data-tool-switch="true"
                     data-measure-tool={tool.measure ? 'menu' : tool.measureKind}
                     aria-haspopup={tool.measure ? 'menu' : undefined}
-                    aria-expanded={tool.measure ? !!measureMenuRect : undefined}
+                    aria-expanded={tool.measure ? !!measureMenuAnchor : undefined}
                     disabled={railToolViewOnly(tool)}
                     onClick={(e) => {
                       if (railToolViewOnly(tool)) return;
@@ -3449,8 +3515,7 @@ export function MobilePdfViewerToolRail({ bottomToolbarApi, leftRailApi, signedI
                         return;
                       }
                       if (tool.measure) {
-                        const r = e.currentTarget.getBoundingClientRect();
-                        setMeasureMenuRect((open) => (open ? null : { left: r.right + 6, top: r.top }));
+                        setMeasureMenuAnchor(e.currentTarget);
                         return;
                       }
                       selectTool(applyMobileShapePick(tool.id, bottomToolbarApi));
@@ -3483,55 +3548,28 @@ export function MobilePdfViewerToolRail({ bottomToolbarApi, leftRailApi, signedI
                   />
                 )))}
                 {imageMenu.element}
-                {measureMenuRect && createPortal(
-                  <div
-                    style={{ position: 'fixed', inset: 0, zIndex: 999998 }}
-                    onPointerDown={(e) => { if (e.target === e.currentTarget) setMeasureMenuRect(null); }}
-                  >
-                    <div
-                      role="menu"
-                      data-measure-menu="true"
-                      style={{
-                        position: 'fixed',
-                        left: Math.max(8, Math.min(measureMenuRect.left, window.innerWidth - 188)),
-                        // Clamp by the real menu height (7 rows with the
-                        // depth tools, not 4) plus the home-bar inset, so the
-                        // last row is never off the bottom of the screen.
-                        top: Math.max(8, Math.min(measureMenuRect.top, window.innerHeight - (mobileMeasureItems(isFeatureOn('measure-depth'), { angle: isFeatureOn('measure-angle') }).length * 44 + 10) - 42)),
-                        maxHeight: 'calc(100dvh - 16px)',
-                        overflowY: 'auto',
-                        width: 180,
-                        background: 'var(--surface-2)',
-                        border: '1px solid var(--border)',
-                        borderRadius: 8,
-                        boxShadow: '0 4px 16px rgba(0,0,0,0.6)',
-                        padding: 4,
-                        display: 'flex',
-                        flexDirection: 'column',
-                        color: 'var(--text-2)',
-                      }}
-                    >
-                      {mobileMeasureItems(isFeatureOn('measure-depth'), { angle: isFeatureOn('measure-angle') }).map((m) => (
-                        <button
-                          key={m.key}
-                          type="button"
-                          role="menuitem"
-                          data-measure-tool={m.key}
-                          className={`btn ${bottomToolbarApi?.measureMode === m.key ? 'btn-active' : 'btn-ghost'}`}
-                          style={{ display: 'flex', alignItems: 'center', gap: 8, minHeight: 44, justifyContent: 'flex-start', padding: '0 12px' }}
-                          onClick={() => {
-                            setMeasureMenuRect(null);
-                            applyMobileMeasurePick(m.key, bottomToolbarApi);
-                            bottomToolbarApi?.setActiveCategoryDropdown?.(null);
-                          }}
-                        >
-                          <Icon name={m.icon} size={SUBTOOL_GLYPH} color="currentColor" />
-                          {m.label}
-                        </button>
-                      ))}
-                    </div>
-                  </div>,
-                  document.body,
+                {measureMenuAnchor && (
+                  <MeasureToolMenu anchor={measureMenuAnchor} onDismiss={() => setMeasureMenuAnchor(null)} phone>
+                    {mobileMeasureItems(isFeatureOn('measure-depth'), { angle: isFeatureOn('measure-angle') }).map((m) => (
+                      <button
+                        key={m.key}
+                        type="button"
+                        role="menuitem"
+                        aria-current={bottomToolbarApi?.measureMode === m.key || undefined}
+                        data-measure-tool={m.key}
+                        className={`btn ${bottomToolbarApi?.measureMode === m.key ? 'btn-active' : 'btn-ghost'}`}
+                        style={{ display: 'flex', alignItems: 'center', gap: 8, minHeight: 44, justifyContent: 'flex-start', padding: '0 12px' }}
+                        onClick={() => {
+                          setMeasureMenuAnchor(null);
+                          applyMobileMeasurePick(m.key, bottomToolbarApi);
+                          bottomToolbarApi?.setActiveCategoryDropdown?.(null);
+                        }}
+                      >
+                        <Icon name={m.icon} size={SUBTOOL_GLYPH} color="currentColor" />
+                        {m.label}
+                      </button>
+                    ))}
+                  </MeasureToolMenu>
                 )}
               </div>
               <div ref={setGroupGhostLayerEl} className="mobile-pdf-tools__group-ghosts" data-loadout-ghost-layer="true" aria-hidden="true" />
@@ -3641,7 +3679,7 @@ export function MobilePdfViewerToolRail({ bottomToolbarApi, leftRailApi, signedI
 
           <MotionPresence open={shareOpen} kind="menu">
           {shareOpen ? (
-            <div className="mobile-pdf-tools__popover is-share" role="menu" aria-label="Share or export" style={railMenuBottom != null ? { bottom: railMenuBottom } : undefined}>
+            <div className="mobile-pdf-tools__popover is-share" role="menu" aria-label="Share or export" ref={shareMenuRef} onFocus={revealRailMenuItem}>
               {shareItems.map((item, index) => [
                 item.separatorBefore && index > 0
                   ? <hr key={`${item.label}-rule`} className="mobile-pdf-tools__popover-rule" />
@@ -3667,7 +3705,7 @@ export function MobilePdfViewerToolRail({ bottomToolbarApi, leftRailApi, signedI
               keeps it for its exit (owner 2026-12-02). */}
           <MotionPresence open={moreOpen} kind="menu">
           {moreOpen ? (
-            <div className="mobile-pdf-tools__popover is-more" role="group" aria-label="More document options" style={railMenuBottom != null ? { bottom: railMenuBottom } : undefined}>
+            <div className="mobile-pdf-tools__popover is-more" role="group" aria-label="More document options" ref={moreMenuRef} onFocus={revealRailMenuItem}>
               {/* A file kept only on this device has no picture on the rail
                   to carry the sync dot, so its save state leads this menu. */}
               {isDeviceDocumentId(leftRailApi?.documentId) && sync.state !== 'unavailable' && (
@@ -3682,164 +3720,175 @@ export function MobilePdfViewerToolRail({ bottomToolbarApi, leftRailApi, signedI
               {/* Owner 2026-12-08: the drawing-preferences hand left the rail;
                   its choices live here (docs/GESTURE-CONTRACT.md). */}
               <p className="mobile-pdf-tools__popover-heading">Annotate with</p>
-              {DRAW_MODE_OPTIONS.map((option) => (
-                <button
-                  key={option.mode}
-                  type="button"
-                  role="menuitemradio"
-                  aria-checked={option.mode === drawMode}
-                  data-pencil-mode-option={option.mode}
-                  onClick={() => {
-                    setMoreOpen(false);
-                    setDrawMode(option.mode);
-                  }}
-                >
-                  <Icon name={option.icon} size={16} color="currentColor" />
-                  <span className="mobile-pdf-tools__popover-word" aria-label={option.label}>{option.short}</span>
-                  {option.mode === drawMode && <Icon name="check" size={16} color="currentColor" className="mobile-pdf-tools__popover-tick" />}
-                </button>
-              ))}
-              <button
-                type="button"
-                role="menuitemcheckbox"
-                aria-checked={holdToShape}
-                data-hold-to-shape="true"
-                onClick={() => {
-                  setMoreOpen(false);
-                  setHoldToShapeEnabled(!holdToShape);
-                  setHoldToShape(!holdToShape);
-                }}
-              >
-                <Icon name="shapes" size={16} color="currentColor" />
-                <span className="mobile-pdf-tools__popover-word">Hold to shape</span>
-                {holdToShape && <Icon name="check" size={16} color="currentColor" className="mobile-pdf-tools__popover-tick" />}
-              </button>
-              <hr className="mobile-pdf-tools__popover-rule" />
-              {!exportsInShare && (
-              <>
-              <button
-                type="button"
-                disabled={!bottomToolbarApi?.exportAnnotatedPdf}
-                onClick={() => {
-                  setMoreOpen(false);
-                  bottomToolbarApi?.exportAnnotatedPdf?.();
-                }}
-              >
-                <Icon name="download" size={16} color="currentColor" />
-                Export annotated PDF
-              </button>
-              {/* KAL-393: the marks alone as an XFDF file; the PDF stays the same. */}
-              <button
-                type="button"
-                disabled={!bottomToolbarApi?.exportXfdf}
-                onClick={() => {
-                  setMoreOpen(false);
-                  bottomToolbarApi?.exportXfdf?.();
-                }}
-              >
-                <Icon name="download" size={16} color="currentColor" />
-                Export annotations (XFDF)
-              </button>
-              {/* KAL-410: marks, change log and page pictures in one ZIP. */}
-              <button
-                type="button"
-                disabled={!bottomToolbarApi?.exportReviewBundle}
-                onClick={() => {
-                  setMoreOpen(false);
-                  bottomToolbarApi?.exportReviewBundle?.();
-                }}
-              >
-                <Icon name="download" size={16} color="currentColor" />
-                Export review package (ZIP)
-              </button>
-              </>
-              )}
-              {/* Merge, split, compress, OCR... on this document; AppShell
-                  listens and opens the Documents dialog (PdfToolsDialog). */}
-              <button
-                type="button"
-                onClick={() => {
-                  setMoreOpen(false);
-                  window.dispatchEvent(new CustomEvent('survey-open-pdf-tools'));
-                }}
-              >
-                <Icon name="document" size={16} color="currentColor" />
-                PDF tools…
-              </button>
-              {/* Hide all marks (Nightly 'hide-marks'): the phone has no
-                  right rail, so its eye lives here. The chip over the page
-                  brings them back. */}
-              {isFeatureOn('hide-marks') && (
+              <div role="menu" aria-label="More document options">
+                <div role="group" aria-label="Drawing preferences">
+                  {DRAW_MODE_OPTIONS.map((option) => (
+                    <button
+                      key={option.mode}
+                      type="button"
+                      role="menuitemradio"
+                      aria-checked={option.mode === drawMode}
+                      data-pencil-mode-option={option.mode}
+                      onClick={() => {
+                        setMoreOpen(false);
+                        setDrawMode(option.mode);
+                      }}
+                    >
+                      <Icon name={option.icon} size={16} color="currentColor" />
+                      <span className="mobile-pdf-tools__popover-word" aria-label={option.label}>{option.short}</span>
+                      {option.mode === drawMode && <Icon name="check" size={16} color="currentColor" className="mobile-pdf-tools__popover-tick" />}
+                    </button>
+                  ))}
+                  <button
+                    type="button"
+                    role="menuitemcheckbox"
+                    aria-checked={holdToShape}
+                    data-hold-to-shape="true"
+                    onClick={() => {
+                      setMoreOpen(false);
+                      setHoldToShapeEnabled(!holdToShape);
+                      setHoldToShape(!holdToShape);
+                    }}
+                  >
+                    <Icon name="shapes" size={16} color="currentColor" />
+                    <span className="mobile-pdf-tools__popover-word">Hold to shape</span>
+                    {holdToShape && <Icon name="check" size={16} color="currentColor" className="mobile-pdf-tools__popover-tick" />}
+                  </button>
+                </div>
+                <hr className="mobile-pdf-tools__popover-rule" />
+                {!exportsInShare && (
+                <>
                 <button
                   type="button"
-                  data-mobile-hide-marks=""
-                  aria-pressed={allMarksHidden}
+                  role="menuitem"
+                  disabled={!bottomToolbarApi?.exportAnnotatedPdf}
                   onClick={() => {
                     setMoreOpen(false);
-                    setMarksHidden(!allMarksHidden);
+                    bottomToolbarApi?.exportAnnotatedPdf?.();
                   }}
                 >
-                  <EyeGlyph open={!allMarksHidden} size={16} />
-                  {allMarksHidden ? 'Show marks' : 'Hide marks'}
+                  <Icon name="download" size={16} color="currentColor" />
+                  Export annotated PDF
                 </button>
-              )}
-              {/* The phone has no tab strip to right-click, so the open
-                  document is renamed from here (owner 2026-10-29: everything
-                  with a name can be renamed). AppShell opens the same dialog
-                  the tab menu does. */}
-              <button
-                type="button"
-                data-mobile-rename-document="true"
-                disabled={!leftRailApi?.documentId}
-                onClick={() => {
-                  setMoreOpen(false);
-                  window.dispatchEvent(new CustomEvent(RENAME_OPEN_DOCUMENT_EVENT));
-                }}
-              >
-                <Icon name="edit" size={16} color="currentColor" />
-                Rename document…
-              </button>
-              {/* Version history (Nightly, flag 'document-versions'): the
-                  desktop's "v3" button, for the phone. Opens the same list,
-                  and from there an older version or the overlay compare. */}
-              {versions && (
+                {/* KAL-393: the marks alone as an XFDF file; the PDF stays the same. */}
                 <button
                   type="button"
-                  data-mobile-document-versions="true"
+                  role="menuitem"
+                  disabled={!bottomToolbarApi?.exportXfdf}
                   onClick={() => {
                     setMoreOpen(false);
-                    versions.onOpen();
+                    bottomToolbarApi?.exportXfdf?.();
                   }}
                 >
-                  <Icon name="history" size={16} color="currentColor" />
-                  {versions.label}
+                  <Icon name="download" size={16} color="currentColor" />
+                  Export annotations (XFDF)
                 </button>
-              )}
-              {/* RULED 2026-09-22 (owner): "More = Export + Save log". Save log
-                  used to be gated on window.Capacitor.isNativePlatform(), so the
-                  menu on web mobile held ONE row and the ruling's second item
-                  simply was not there — and web mobile is the only place a phone
-                  user can hit Cmd+Shift+L from, which is to say nowhere. The row
-                  fires the same event that shortcut does (see AppShell's
-                  keyHandler), so the two paths are one path and it works wherever
-                  the app runs. */}
-              <button
-                type="button"
-                onClick={() => {
-                  setMoreOpen(false);
-                  const buffer = window.__consoleLogBuffer;
-                  window.dispatchEvent(new CustomEvent('save-log-banner-start', {
-                    detail: {
-                      consoleText: Array.isArray(buffer) && buffer.length > 0
-                        ? buffer.join('\n')
-                        : '(no console output captured)',
-                    },
-                  }));
-                }}
-              >
-                <Icon name="document" size={16} color="currentColor" />
-                Save log
-              </button>
+                {/* KAL-410: marks, change log and page pictures in one ZIP. */}
+                <button
+                  type="button"
+                  role="menuitem"
+                  disabled={!bottomToolbarApi?.exportReviewBundle}
+                  onClick={() => {
+                    setMoreOpen(false);
+                    bottomToolbarApi?.exportReviewBundle?.();
+                  }}
+                >
+                  <Icon name="download" size={16} color="currentColor" />
+                  Export review package (ZIP)
+                </button>
+                </>
+                )}
+                {/* Merge, split, compress, OCR... on this document; AppShell
+                    listens and opens the Documents dialog (PdfToolsDialog). */}
+                <button
+                  type="button"
+                  role="menuitem"
+                  onClick={() => {
+                    setMoreOpen(false);
+                    window.dispatchEvent(new CustomEvent('survey-open-pdf-tools'));
+                  }}
+                >
+                  <Icon name="document" size={16} color="currentColor" />
+                  PDF tools…
+                </button>
+                {/* Hide all marks (Nightly 'hide-marks'): the phone has no
+                    right rail, so its eye lives here. The chip over the page
+                    brings them back. */}
+                {isFeatureOn('hide-marks') && (
+                  <button
+                    type="button"
+                    role="menuitem"
+                    data-mobile-hide-marks=""
+                    onClick={() => {
+                      setMoreOpen(false);
+                      setMarksHidden(!allMarksHidden);
+                    }}
+                  >
+                    <EyeGlyph open={!allMarksHidden} size={16} />
+                    {allMarksHidden ? 'Show marks' : 'Hide marks'}
+                  </button>
+                )}
+                {/* The phone has no tab strip to right-click, so the open
+                    document is renamed from here (owner 2026-10-29: everything
+                    with a name can be renamed). AppShell opens the same dialog
+                    the tab menu does. */}
+                <button
+                  type="button"
+                  role="menuitem"
+                  data-mobile-rename-document="true"
+                  disabled={!leftRailApi?.documentId}
+                  onClick={() => {
+                    setMoreOpen(false);
+                    window.dispatchEvent(new CustomEvent(RENAME_OPEN_DOCUMENT_EVENT));
+                  }}
+                >
+                  <Icon name="edit" size={16} color="currentColor" />
+                  Rename document…
+                </button>
+                {/* Version history (Nightly, flag 'document-versions'): the
+                    desktop's "v3" button, for the phone. Opens the same list,
+                    and from there an older version or the overlay compare. */}
+                {versions && (
+                  <button
+                    type="button"
+                    role="menuitem"
+                    data-mobile-document-versions="true"
+                    onClick={() => {
+                      setMoreOpen(false);
+                      versions.onOpen();
+                    }}
+                  >
+                    <Icon name="history" size={16} color="currentColor" />
+                    {versions.label}
+                  </button>
+                )}
+                {/* RULED 2026-09-22 (owner): "More = Export + Save log". Save log
+                    used to be gated on window.Capacitor.isNativePlatform(), so the
+                    menu on web mobile held ONE row and the ruling's second item
+                    simply was not there — and web mobile is the only place a phone
+                    user can hit Cmd+Shift+L from, which is to say nowhere. The row
+                    fires the same event that shortcut does (see AppShell's
+                    keyHandler), so the two paths are one path and it works wherever
+                    the app runs. */}
+                <button
+                  type="button"
+                  role="menuitem"
+                  onClick={() => {
+                    setMoreOpen(false);
+                    const buffer = window.__consoleLogBuffer;
+                    window.dispatchEvent(new CustomEvent('save-log-banner-start', {
+                      detail: {
+                        consoleText: Array.isArray(buffer) && buffer.length > 0
+                          ? buffer.join('\n')
+                          : '(no console output captured)',
+                      },
+                    }));
+                  }}
+                >
+                  <Icon name="document" size={16} color="currentColor" />
+                  Save log
+                </button>
+              </div>
               {/* UX (owner ruling 2026-09-17): zoom lives in exactly ONE place on
                   phone — the header's zoom menu behind the % pill. The two
                   duplicate zoom rows that used to sit here were removed so the

@@ -23,6 +23,7 @@ import { useFocusTrap } from '../hooks/useFocusTrap.js';
 import ValueSelect from '../components/ValueSelect.jsx';
 import SectionIconButton from '../components/SectionIconButton.jsx';
 import { presenceInitials } from '../components/presenceIdentity.js';
+import { useVisibleProjectSelection } from '../home/useVisibleProjectSelection';
 import { checkboxProps } from '../utils/keyActivate';
 import { keyboardControlProps } from '../utils/keyboardActivation.js';
 import { isPhoneLayout } from '../utils/layoutMode.js';
@@ -127,6 +128,15 @@ function CommitText({ value, onCommit, multiline = false, placeholder, label, di
   const initial = value == null ? '' : String(value);
   const [draft, setDraft] = useState(initial);
   const focused = useRef(false);
+  const cancel = useRef(false);
+  const cancelEdit = (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    // blur runs before React applies setDraft. Never commit the canceled edit.
+    cancel.current = true;
+    setDraft(initial);
+    e.currentTarget.blur();
+  };
   useEffect(() => { if (!focused.current) setDraft(value == null ? '' : String(value)); }, [value]);
   const commit = () => { if ((draft || '') !== initial) onCommit(draft); };
   const common = {
@@ -136,19 +146,21 @@ function CommitText({ value, onCommit, multiline = false, placeholder, label, di
     'data-testid': testId,
     disabled,
     className,
-    onFocus: () => { focused.current = true; },
-    onBlur: () => { focused.current = false; commit(); },
+    onFocus: () => { focused.current = true; cancel.current = false; },
+    maxLength: multiline ? 10000 : 200,
+    'data-cancel-edit-on-escape': '',
+    onBlur: () => { focused.current = false; if (!cancel.current) commit(); },
     onChange: (e) => setDraft(e.target.value),
   };
   if (multiline) {
-    return <textarea {...common} rows={4} onKeyDown={(e) => { if (e.key === 'Escape') { setDraft(initial); e.currentTarget.blur(); } }} />;
+    return <textarea {...common} rows={4} onKeyDown={(e) => { if (e.key === 'Escape' && !e.nativeEvent.isComposing) cancelEdit(e); }} />;
   }
   return (
     <input
       {...common}
       onKeyDown={(e) => {
-        if (e.key === 'Enter') { e.preventDefault(); e.currentTarget.blur(); }
-        if (e.key === 'Escape') { setDraft(initial); e.currentTarget.blur(); }
+        if (e.key === 'Enter' && !e.nativeEvent.isComposing) { e.preventDefault(); e.currentTarget.blur(); }
+        if (e.key === 'Escape' && !e.nativeEvent.isComposing) cancelEdit(e);
       }}
     />
   );
@@ -163,6 +175,8 @@ function ItemDetail({
   const [menu, setMenu] = useState(null);
   const [events, setEvents] = useState([]);
   const [comments, setComments] = useState([]);
+  const [commentStatus, setCommentStatus] = useState('loading');
+  const [activityFailed, setActivityFailed] = useState(false);
   const [commentDraft, setCommentDraft] = useState('');
   const [tagDraft, setTagDraft] = useState('');
   const [sending, setSending] = useState(false);
@@ -178,7 +192,10 @@ function ItemDetail({
   const eventsReadRef = useRef(0);
   const refreshEvents = useCallback(async () => {
     const read = ++eventsReadRef.current;
-    const raw = await loadItemEvents(item.id).catch(() => ({ events: [] }));
+    const raw = await loadItemEvents(item.id).catch(() => ({ error: true }));
+    if (read !== eventsReadRef.current) return;
+    setActivityFailed(Boolean(raw?.error));
+    if (raw?.error) return;
     const res = { events: safeArray(raw?.events) };
     if (read === eventsReadRef.current) setEvents(res.events);
   }, [item.id]);
@@ -187,8 +204,11 @@ function ItemDetail({
   const commentsReadRef = useRef(0);
   const refreshComments = useCallback(async () => {
     const read = ++commentsReadRef.current;
-    const res = await loadItemComments(item.id).catch(() => ({ comments: [] }));
-    if (read === commentsReadRef.current) setComments(safeArray(res?.comments));
+    setCommentStatus('loading');
+    const res = await loadItemComments(item.id).catch(() => ({ error: true }));
+    if (read !== commentsReadRef.current) return;
+    setCommentStatus(res?.error ? 'error' : 'ready');
+    if (!res?.error) setComments(safeArray(res?.comments));
   }, [item.id]);
 
   useEffect(() => {
@@ -248,8 +268,8 @@ function ItemDetail({
     const res = await addItemComment(item.id, body);
     setSending(false);
     if (res.error) { showToast('Survey could not send that comment. Try again.', 'error'); return; }
-    setCommentDraft('');
-    if (res.comment) setComments((cur) => [...cur, res.comment]);
+    setCommentDraft((current) => current === commentDraft ? '' : current);
+    if (res.comment) setComments((cur) => cur.some(c => c.id === res.comment.id) ? cur : [...cur, res.comment]);
   };
 
   const archived = Boolean(item.archived_at);
@@ -395,7 +415,9 @@ function ItemDetail({
         </div>
         {tab === 'discussion' ? (
           <div className="item-discussion" data-item-discussion>
-            {comments.length === 0 && <span className="meta item-empty-line">No comments yet.</span>}
+            {commentStatus === 'loading' && <span role="status" className="meta">Loading comments…</span>}
+            {commentStatus === 'error' && <div role="alert">Could not load comments. <button className="btn" type="button" onClick={refreshComments}>Retry</button></div>}
+            {commentStatus === 'ready' && comments.length === 0 && <span className="meta item-empty-line">No comments yet.</span>}
             {comments.map((c, idx) => (
               <div key={c.id ?? idx} className="item-comment">
                 <Avatar initials={presenceInitials(lookup(c.author_id)?.name || 'Teammate')} id={c.author_id} size={22} />
@@ -403,7 +425,7 @@ function ItemDetail({
                   <div className="item-comment__meta"><b>{lookup(c.author_id)?.name || 'Teammate'}</b> · {timeAgo(c.created_at)}</div>
                   <div className="item-comment__body">{c.body}</div>
                 </div>
-                {c.author_id === userId && (
+                {canEdit && commentStatus === 'ready' && c.author_id === userId && (
                   <button
                     type="button"
                     className="hub-icon-btn"
@@ -428,7 +450,7 @@ function ItemDetail({
                 value={commentDraft}
                 onChange={(e) => setCommentDraft(e.target.value)}
               />
-              <button type="button" className="btn primary" data-testid="item-comment-send" disabled={!commentDraft.trim() || sending} onClick={send}>Send</button>
+              <button type="button" className="btn primary" data-testid="item-comment-send" disabled={!commentDraft.trim() || sending || commentStatus !== 'ready'} onClick={send}>Send</button>
             </div>}
           </div>
         ) : (
@@ -439,7 +461,8 @@ function ItemDetail({
                 <span className="meta"> · {timeAgo(ev.created_at)}</span>
               </div>
             ))}
-            {events.length === 0 && <span className="meta item-empty-line">Nothing yet.</span>}
+            {activityFailed && <div role="alert">Could not load activity. <button className="btn" type="button" onClick={refreshEvents}>Retry</button></div>}
+            {!activityFailed && events.length === 0 && <span className="meta item-empty-line">Nothing yet.</span>}
           </div>
         )}
       </div>
@@ -518,7 +541,7 @@ export default function ProjectItemsPanel({
   // A photo's link chip opens its item here (Nightly 'project-photos').
   useEffect(() => { if (openItemId) setOpenId(openItemId); }, [openItemId]);
   const [selecting, setSelecting] = useState(false);
-  const [sel, setSel] = useState(() => new Set());
+  const [picks, setSel] = useState(() => new Set());
   const [menu, setMenu] = useState(null); // { rect, items }
   const [createDraft, setCreateDraft] = useState(null); // { title: string } | null (#1743)
   const [createBusy, setCreateBusy] = useState(false);
@@ -582,6 +605,7 @@ export default function ProjectItemsPanel({
     if (!title) return;
     setCreateBusy(true);
     const res = await data.create(kind, { title });
+    if (res.stale) return;
     setCreateBusy(false);
     if (res.error) { showToast(`Survey could not add the ${k.one.toLowerCase()}. ${res.error}`, 'error'); return; }
     if (res.queued) showToast(SAVED_ON_DEVICE, 'info', { id: SAVED_TOAST_ID });
@@ -590,22 +614,30 @@ export default function ProjectItemsPanel({
     setOpenId(res.item.id);
   };
 
-  const archiveIds = async (ids) => {
-    const res = await data.archive(ids);
-    if (res.error) { showToast(`Survey could not archive that. ${res.error}`, 'error'); return; }
-    if (ids.includes(openId)) setOpenId(null);
-    setSel(new Set());
-    showToast(ids.length === 1 ? `${k.one} archived` : `${ids.length} ${k.many.toLowerCase()} archived`, 'info', {
-      action: { label: 'Undo', onClick: () => { data.unarchive(ids); } },
-    });
-  };
-  const unarchiveIds = async (ids) => {
-    const res = await data.unarchive(ids);
-    if (res.error) { showToast(`Survey could not unarchive that. ${res.error}`, 'error'); return; }
-    if (ids.includes(openId)) setOpenId(null);
-    setSel(new Set());
-    showToast(ids.length === 1 ? `${k.one} unarchived` : `${ids.length} ${k.many.toLowerCase()} unarchived`, 'info', {
-      action: { label: 'Undo', onClick: () => { data.archive(ids); } },
+  const archiveIds = (ids) => changeArchive(ids, true);
+  const unarchiveIds = (ids) => changeArchive(ids, false);
+  const changeArchive = async (ids, archive) => {
+    const { confirmed, error, stale } = await (archive ? data.archive(ids) : data.unarchive(ids));
+    const verb = archive ? 'archive' : 'unarchive';
+    if (error) {
+      const failed = ids.length - confirmed.length;
+      showToast(`Survey could not ${verb} ${failed === 1 ? '1 item' : failed + ' items'}. ${error}`, 'error');
+    }
+    if (!confirmed.length) return;
+    if (!stale) {
+      if (confirmed.includes(openId)) setOpenId(null);
+      setSel((current) => {
+        const remaining = new Set(current);
+        confirmed.forEach(id => remaining.delete(id));
+        return remaining;
+      });
+    }
+    const label = confirmed.length === 1 ? k.one : `${confirmed.length} ${k.many.toLowerCase()}`;
+    showToast(`${label} ${verb}d`, 'info', {
+      action: { label: 'Undo', id: confirmed.join(','), onClick: async () => {
+        const result = await (archive ? data.unarchive(confirmed) : data.archive(confirmed));
+        if (result.error) showToast('Survey could not undo that change. Please try again.', 'error');
+      } },
     });
   };
   /* Delete cannot be undone on the server, so it waits 5 s for Undo. The
@@ -628,18 +660,18 @@ export default function ProjectItemsPanel({
       });
       return n;
     });
+    // The queue may evict a repeat synchronously. Hide first so that
+    // Undo (including eviction) always restores the intended rows.
+    setHiddenIds((cur) => new Set([...cur, ...ids]));
+    const undo = () => {
+      undone = true;
+      unhide();
+    };
     const toastId = showToast(ids.length === 1 ? `${k.one} deleted` : `${ids.length} ${k.many.toLowerCase()} deleted`, 'info', {
-      action: {
-        label: 'Undo',
-        onClick: () => {
-          undone = true;
-          // The rows come back at once, not when the 5 s are up.
-          unhide();
-        },
-      },
+      action: { label: 'Undo', id: ids.join(','), onClick: undo },
+      onEvict: undo,
       duration: 5000,
     });
-    setHiddenIds((cur) => new Set([...cur, ...ids]));
     setTimeout(async () => {
       dismissToast(toastId);
       if (undone) return;
@@ -651,6 +683,7 @@ export default function ProjectItemsPanel({
 
   const duplicateItem = async (item) => {
     const res = await data.duplicate(item);
+    if (res.stale) return;
     if (res.error) { showToast(`Survey could not duplicate that. ${res.error}`, 'error'); return; }
     setArchived(false);
     setOpenId(res.item.id);
@@ -659,7 +692,13 @@ export default function ProjectItemsPanel({
   };
 
   const exportCsv = async (list) => {
-    const latest = await loadLatestComments(project.id);
+    let latest;
+    try {
+      latest = await loadLatestComments(project.id);
+    } catch {
+      showToast('Could not load the latest comments. Please retry the export.', 'error');
+      return;
+    }
     const csv = itemsCsv(list, {
       memberName,
       docName: (id) => documents.find((d) => d.id === id)?.name || '',
@@ -694,6 +733,7 @@ export default function ProjectItemsPanel({
   ];
 
   const visible = shown.filter((i) => !hiddenIds.has(i.id));
+  const sel = useVisibleProjectSelection(visible, picks, setSel);
   const selItems = visible.filter((i) => sel.has(i.id));
   const allSel = selItems.length === visible.length && visible.length > 0;
 
@@ -729,6 +769,7 @@ export default function ProjectItemsPanel({
 
   const detail = open && (
     <ItemDetail
+      key={open.id}
       item={open} kind={kind} lookup={lookup} members={members} documents={documents} userId={userId}
       canEdit={canEdit} canDelete={canDelete} phone={!split} project={project} photosOn={photosOn}
       onUpdate={data.update} onClose={closeDetails} onDuplicate={duplicateItem}
@@ -823,11 +864,20 @@ export default function ProjectItemsPanel({
         )}
         {selecting && (
           <div className="project-items__bulk" data-item-bulk>
-            <span
-              {...checkboxProps(allSel, () => setSel(allSel ? new Set() : new Set(visible.map((i) => i.id))), 'Select all')}
-              className={`item-check${allSel ? ' is-on' : ''}`}
-            >{allSel && <Icon name="check" size={10} color="var(--accent-text)" />}</span>
-            <span className="meta">{selItems.length} selected</span>
+            <button
+              type="button"
+              className="item-select-all"
+              role="checkbox"
+              aria-label="Select all"
+              aria-checked={allSel ? true : selItems.length ? 'mixed' : false}
+              disabled={!visible.length}
+              onClick={() => setSel(allSel ? new Set() : new Set(visible.map((i) => i.id)))}
+            >
+              <span className={`item-check${selItems.length ? ' is-on' : ''}`} aria-hidden="true">
+                {selItems.length > 0 && <Icon name={allSel ? 'check' : 'minus'} size={10} color="var(--accent-text)" />}
+              </span>
+              <span className="meta">{selItems.length} selected</span>
+            </button>
             <span style={{ flex: 1 }} />
             {canDelete && !archived && <button type="button" className="btn" disabled={!selItems.length} onClick={() => archiveIds(selItems.map((i) => i.id))}>Archive</button>}
             {canDelete && archived && <button type="button" className="btn" disabled={!selItems.length} onClick={() => unarchiveIds(selItems.map((i) => i.id))}>Unarchive</button>}
@@ -847,8 +897,14 @@ export default function ProjectItemsPanel({
             <span />
           </div>
         )}
+        {data.error && (
+          <div role="alert" className="item-empty-line">
+            Could not load {k.many.toLowerCase()}.{listItems.length > 0 ? ' Showing the last loaded list.' : ''}
+            <button type="button" className="btn" onClick={data.reload}>Retry</button>
+          </div>
+        )}
         <div className="project-items__rows slim-scroll" role="list" data-item-rows>
-          {data.loading && !listItems.length ? (
+          {data.error && !listItems.length ? null : data.loading && !listItems.length ? (
             <div className="meta item-empty-line">Loading {k.many.toLowerCase()}…</div>
           ) : visible.length === 0 ? (
             listItems.length === 0 && !archived ? (

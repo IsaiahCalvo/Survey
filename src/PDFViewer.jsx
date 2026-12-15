@@ -89,6 +89,7 @@ import SurveyCategoryChips from './components/SurveyCategoryChips';
 import SurveyEntityBar from './components/SurveyEntityBar';
 import SurveyTemplateMenu from './components/SurveyTemplateMenu';
 import Icon from './Icons';
+import MeasureToolMenu from './components/MeasureToolMenu';
 import MeasureScaleDialog from './components/MeasureScaleDialog';
 import MeasureDepthDialog from './components/MeasureDepthDialog';
 import {
@@ -135,7 +136,7 @@ import {
 } from './utils/searchMatchNavigation';
 import PdfjsLinkLayer from './components/PdfjsLinkLayer';
 import PdfjsRedactionMarkLayer from './components/PdfjsRedactionMarkLayer';
-import TextMarkupLinkLayer from './components/TextMarkupLinkLayer';
+import TextMarkupLinkLayer, { ANNOTATION_GRABBER_SELECTOR } from './components/TextMarkupLinkLayer';
 import PdfjsFormLayer from './components/PdfjsFormLayer';
 import TextSelectionActionBar from './components/TextSelectionActionBar';
 import TextSelectionQuickMenu from './components/TextSelectionQuickMenu';
@@ -294,6 +295,7 @@ import { drainRowIdWritebackQueueLocal } from './services/rowIdLocalWriteback';
 import { clearDebugState, debugLog, emitDebugEvent as emitPdfDebugEvent, getDebugSnapshot, setDebugData, setDebugEnabled as setPdfDebugEnabled, setLastDebugError, setPresenceDebugStatus } from './utils/pdfDebug';
 import { computeExcelSyncFingerprint, computeHasPendingExcelSyncChanges } from './utils/excelSyncDirtyState';
 import { createPortal, flushSync } from 'react-dom';
+import { isCurrentMarkerDelete } from './utils/markerDeleteUndo.js';
 import { deferUntilEraseCommitsFinish } from './utils/pendingEraseCommits.js';
 
 import { debugMark } from './utils/debugBridge';
@@ -470,7 +472,7 @@ import { getArmedLibraryItem, subscribeLibraryPlacement } from './markLibrary/ma
 import { LIBRARY_PAYLOAD_MAX_BYTES, libraryPayloadBytes, libraryPayloadFromClipboard, planLibraryPlacement } from './markLibrary/markLibraryModel.js';
 import { fitPlacedTextBoxes, resolveLibraryDrop } from './markLibrary/markLibraryViewer.js';
 import { PAGE_GRID_SETTINGS_EVENT, applyPageGridPageSteps, applyPageGridSettings, loadPageGridSettings } from './utils/pageGrid';
-import { LAYERS_META_KEY, DEFAULT_LAYER_ID, DEFAULT_LAYER_STATE, normalizeLayerState, hiddenLayerIdSet, resolveActiveLayerId, withoutHiddenLayers, calloutsWithoutHiddenLayers, stampNewObjectsOnLayer, stampNewMarksByPage, hasNewObjects, hasNewMarksByPage, selectableMarkIndices, hiddenActiveLayer, setLayerVisible } from './utils/layers.js';
+import { LAYERS_META_KEY, DEFAULT_LAYER_ID, DEFAULT_LAYER_STATE, normalizeLayerState, hiddenLayerIdSet, isOnHiddenLayer, resolveActiveLayerId, withoutHiddenLayers, calloutsWithoutHiddenLayers, stampNewObjectsOnLayer, stampNewMarksByPage, hasNewObjects, hasNewMarksByPage, selectableMarkIndices, hiddenActiveLayer, setLayerVisible } from './utils/layers.js';
 import { planMarkupVisibilityReveal } from './utils/markupVisibilityReveal.js';
 import { PAGE_PRESENTATION_META_KEY, PDF_FILE_VERSION_META_KEY, normalizePagePresentations, pagePresentationFrame, clientPointInPageFrame, clientPastePointInPageFrame } from './utils/pagePresentation.js';
 import { normalizePresentationPdf, pdfBytesHavePresentationTag } from './utils/pdfPagePresentation.js';
@@ -3289,7 +3291,8 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
   const measureScaleMetaWithDefaultRef = useRef(measureScaleMeta);
   measureScaleMetaWithDefaultRef.current = measureScaleMeta;
   const [measureScaleDialog, setMeasureScaleDialog] = useState(null);
-  const [measureMenuRect, setMeasureMenuRect] = useState(null);
+  const [measureMenuAnchor, setMeasureMenuAnchor] = useState(null);
+  useEffect(() => { setMeasureMenuAnchor(null); }, [activeTool]);
   useEffect(() => {
     if (measureMode && activeTool !== measureBaseTool(measureMode)) setMeasureMode(null);
   }, [activeTool, measureMode]);
@@ -4807,10 +4810,9 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
       if ((event.shiftKey || event.altKey || event.ctrlKey || event.metaKey)
         && !event.target?.closest?.('.survey-pdfjs-page-div')) return;
       if (event.target?.closest?.('[data-toolbar], button, input, textarea, select, a[href]')) return;
-      if (event.target?.closest?.('[data-resize-handle]')) return;
-      // UX 2026-09-16: same rule for the invisible pad behind each grabber —
-      // a press there is a press on the handle, not the start of a text drag.
-      if (event.target?.closest?.('[data-handle-hit-pad]')) return;
+      // The visible handle and its wider hit pad own the whole drag. Starting
+      // a native text gesture here would clear the mark on pointerup.
+      if (event.target?.closest?.(ANNOTATION_GRABBER_SELECTOR)) return;
       // UX: keep the prior selection until this text gesture commits so
       // Escape can cancel it without discarding the selected annotation.
       textSelectGestureActiveRef.current = true;
@@ -14744,11 +14746,15 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
   // YDocProvider's per-user UndoManager mount effect resolves the Supabase
   // session. During that brief window (and when CRDT is off) Cmd+Z is a no-op,
   // matching the empty-stack-silent contract.
+  const markerUndoOnlyRef = useRef(false);
   const handleUndo = useCallback(() => {
+    const markerOnly = markerUndoOnlyRef.current;
     // The Undo buttons (phone header, toolbar) step back a polygon / polyline
     // point too, like Ctrl/Cmd+Z (Nightly 'poly-back-step', utils/polyDraft.js).
-    if (stepBackPolyDraftForUndo(polyDraftOwner)) return;
-    if (deferUntilEraseCommitsFinish(handleUndo)) return;
+    if (!markerOnly) {
+      if (stepBackPolyDraftForUndo(polyDraftOwner)) return;
+      if (deferUntilEraseCommitsFinish(handleUndo)) return;
+    }
     recordAnnotationUndoRedo('undo', {
       localUndoDepth: localAnnotationUndoRef.current.length,
       localRedoDepth: localAnnotationRedoRef.current.length,
@@ -15139,7 +15145,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
       yMapAnnotationsSize: (() => { try { return yjsDoc?.getMap?.('annotations')?.size ?? null; } catch (_e) { return null; } })(),
     });
     return 'applied';
-    });
+    }, markerOnly ? 1 : undefined);
 	  }, [applyLocalAnnotationHistoryAction, getHistoryOrder, getHistorySnapshot, getYjsHistoryTarget, isLegacyAnnotationHistoryMeta, pushHistoryDebugEvent, refreshYjsHistoryTargetFromDoc, restoreHistoryState, shouldUndoLocalBeforeLegacy, user?.id, yjsDoc, yjsUndoManager, yjsUndoCtx]);
 
   // Redo function — Phase 29 narrow waiver (Plan 29-04).
@@ -24580,6 +24586,9 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
         pdfjsNavigateResetTimerRef.current = null;
       }, 1500);
       setTimeout(() => {
+        // A later jump or a manual scroll supersedes this retry. Replaying
+        // an older target here can skip a page on quick Next/Previous taps.
+        if (targetPageRef.current !== desiredPage || pdfjsViewerRef.current !== viewer) return;
         const currentAfterNavigate = coercePageNumber(
           viewer?.getCurrentPage?.() ?? viewer?.currentPageNumber,
           Number.POSITIVE_INFINITY
@@ -25872,7 +25881,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
       const source = await getExportSourcePdf();
       let bytes;
       if (mode === 'plain') {
-        bytes = await bytesKit.stripMarkupAnnotations(source, { pageTransformations });
+        bytes = await bytesKit.stripMarkupAnnotations(source, { pageTransformations, annotationsByPage });
       } else if (mode === 'flattened') {
         const [{ buildPrintableRegularAnnotationPayload, savePDFWithFlattenedRegularAnnotationsForPrint }, { buildFlattenedExportMarks }] =
           await Promise.all([
@@ -29019,6 +29028,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
       lastReviewTool,
       showSurveyPanel,
       surveyMarkerPicked,
+      surveyModeToolsOn,
       surveyToolbar: selectedTemplate ? {
         modules: mobileSurveyModules,
         categories: mobileSurveyCategories,
@@ -34951,16 +34961,67 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
       handleDeleteSurveyMarker(ids[0]);
       return;
     }
-    const pageNumber = surveyMarkersRef.current[ids[0]]?.pageNumber;
-    if (pageNumber == null) return;
-    const page = annotationsByPageRef.current?.[pageNumber] || { objects: [] };
-    handleSaveAnnotations(pageNumber, page, {
+    const context = {
       source: 'object:modified',
       action: 'delete',
       checkpointPolicy: 'normal',
       surveyMarkerFamily: { deletes: ids },
+    };
+    const placedId = ids.find(id => surveyMarkersRef.current[id].pageNumber != null);
+    if (!placedId) {
+      // Cut leaves the survey answers in the rail without a page to save.
+      if (isUndoingRef.current) return;
+      const action = commitSurveyMarkerFamilyPatchRef.current?.(context.surveyMarkerFamily);
+      if (action) pushLocalAnnotationHistoryAction(action);
+      return;
+    }
+    const pageNumber = surveyMarkersRef.current[placedId].pageNumber;
+    const page = annotationsByPageRef.current?.[pageNumber] || { objects: [] };
+    handleSaveAnnotations(pageNumber, page, context);
+  }, [handleDeleteSurveyMarker, handleSaveAnnotations, pushLocalAnnotationHistoryAction]);
+
+  // A rail toast belongs to one history entry, not the current toolbar
+  // command. Check it on render and again on click (including after an erase).
+  const [markerOffer, setMarkerOffer] = useState(null);
+  const deleteRailMarkers = useCallback((ids, label) => {
+    // A lock or removal can arrive after the rail rendered its selection.
+    if (documentLocked || yjsDocRole === 'viewer' || !ids.every(id => canCommitSurveyMarkerErase({
+      surveyMarker: surveyMarkersRef.current?.[id], viewerId: user?.id, documentOwnerId,
+    }))) return;
+    const before = historyCheckpointSeqRef.current;
+    handleDeleteSurveyMarkers(ids);
+    const checkpointId = historyCheckpointSeqRef.current;
+    if (checkpointId > before) setMarkerOffer({ ids, label, checkpointId, documentId: pdfFile?.id });
+  }, [handleDeleteSurveyMarkers, pdfFile?.id, documentLocked, yjsDocRole, user?.id, documentOwnerId]);
+
+  const markerStepCurrent = useCallback((offer, markers = surveyMarkersRef.current) => isCurrentMarkerDelete(offer, {
+    sequence: historyCheckpointSeqRef.current,
+    local: localAnnotationUndoRef.current.at(-1),
+    legacy: undoHistoryMetaRef.current.at(-1),
+    markers,
+  }), []);
+  const offerVisible = markerOffer && isActive !== false && !documentLocked && yjsDocRole !== 'viewer'
+    && !showRegionSelection && !polyDraftUndoable && markerOffer.documentId === pdfFile?.id
+    && markerStepCurrent(markerOffer, surveyMarkers);
+  useLayoutEffect(() => {
+    if (!markerOffer) return undefined;
+    if (!offerVisible) { setMarkerOffer(null); return undefined; }
+    let live = true;
+    const undo = () => {
+      if (!live || !markerStepCurrent(markerOffer) || hasPolyDraftUndo(polyDraftOwner)) return;
+      if (deferUntilEraseCommitsFinish(undo)) return;
+      live = false;
+      setMarkerOffer(null);
+      markerUndoOnlyRef.current = true;
+      try { handleUndoRef.current?.(); }
+      finally { markerUndoOnlyRef.current = false; }
+    };
+    const toastId = showToast(`Deleted ${markerOffer.label}`, 'info', {
+      action: { label: 'Undo', id: `marker:${markerOffer.checkpointId}`, onClick: undo },
+      duration: 5000,
     });
-  }, [handleDeleteSurveyMarker, handleSaveAnnotations]);
+    return () => { live = false; dismissToast(toastId); };
+  }, [markerOffer, offerVisible, markerStepCurrent, polyDraftOwner]);
 
   // ---------------------------------------------------------------------------
   // w53 (2026-09-28) — one clipboard + Duplicate for any family selection
@@ -37687,13 +37748,13 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
     const objects = Array.isArray(pageAnnotations?.objects) ? pageAnnotations.objects : [];
     for (let index = objects.length - 1; index >= 0; index -= 1) {
       const obj = objects[index];
-      if (obj?.isPdfImported !== true) continue;
+      if (obj?.isPdfImported !== true || isOnHiddenLayer(obj, hiddenLayerIds)) continue;
       if (isPointOnSelectDeleteOnlyTextMarkup(obj, point, tolerance)) {
         return { pageNumber: Number(pageNumber), annotationIndex: index, annotation: obj };
       }
     }
     return null;
-  }, [annotationsByPage]);
+  }, [annotationsByPage, hiddenLayerIds]);
 
   const selectImportedSelectDeleteOnlyTextMarkup = useCallback((hit, event) => {
     if (!hit || typeof hit.annotationIndex !== 'number' || !hit.pageNumber) return false;
@@ -39783,7 +39844,7 @@ ${pageBlocks}
       DEFAULT_SURVEY_MARKER_OPACITY,
       deleteAnnotations,
       deleteCategory: handleDeleteSurveyCategoriesWithUndo,
-      deleteSurveyMarkers: handleDeleteSurveyMarkers,
+      deleteRailMarkers,
       handleMoveSurveyCategories,
       transferSurveyMarkers: handleTransferSurveyMarkers,
       surveyTemplateVersionForDocument,
@@ -39948,7 +40009,7 @@ ${pageBlocks}
     DEFAULT_SURVEY_MARKER_OPACITY,
     deleteAnnotations,
     handleDeleteSurveyCategoriesWithUndo,
-    handleDeleteSurveyMarkers,
+    deleteRailMarkers,
     handleMoveSurveyCategories,
     handleTransferSurveyMarkers,
     surveyTemplateVersionForDocument,
@@ -41279,18 +41340,33 @@ ${pageBlocks}
                             />
                           )}
                           {!pageTinyOnScreen && <TextMarkupLinkLayer
-                            annotations={pageAnnotationObjects}
+                            // Preserve original indices for selection and Delete. A hidden
+                            // link must not leave a clickable region over the PDF text.
+                            annotations={hiddenLayerIds
+                              ? pageAnnotationObjects.map(obj => isOnHiddenLayer(obj, hiddenLayerIds) ? null : obj)
+                              : pageAnnotationObjects}
                             pageSize={resolvedPageSize}
                             interactionMode={activeTool === 'pan' ? 'open' : activeTool === 'select' || activeTool === 'text-select' ? 'select' : 'disabled'}
                             nativeTextSelection={activeTool === 'text-select'}
                             onPageNavigate={(targetPage) => goToPage(targetPage, { fallback: 'nearest' })}
-                            onSelectLink={(region) => {
-                              const annotation = pageAnnotationObjects[region.annotationIndex];
+                            onSelectLink={(region, event) => {
+                              // The HTML link sits above the canvas. A plain tap still
+                              // picks the painted mark at that point. Keyboard activation
+                              // targets the focused link directly.
+                              const hit = event && resolveAnnotationAt(event);
+                              if (hit?.pageNumber === pageNumber && hit.kind === 'callout') {
+                                setAnnotationSelectionClearToken(token => token + 1);
+                                setSelectedCalloutIds(new Set([hit.calloutId]));
+                                return;
+                              }
+                              const annotationIndex = hit?.pageNumber === pageNumber && hit.kind === 'annotation'
+                                ? hit.annotationIndex : region.annotationIndex;
+                              const annotation = pageAnnotationObjects[annotationIndex];
                               if (!annotation) return;
-                              const nextSelection = { pageNumber, annotationIndex: region.annotationIndex, annotation };
+                              const nextSelection = { pageNumber, annotationIndex, annotation };
                               selectedToolbarAnnotationRef.current = nextSelection;
                               setSelectedToolbarAnnotation(nextSelection);
-                              setPendingSvgSelection({ pageNumber, annotationIndex: region.annotationIndex, tick: Date.now() });
+                              setPendingSvgSelection({ pageNumber, annotationIndex, tick: Date.now() });
                             }}
                           />}
                           {true && pdfDoc && !pageTinyOnScreen && (
@@ -43018,7 +43094,7 @@ ${pageBlocks}
                     const pressed = !!measureMode || !!measureScaleDialog;
                     const activeItem = measureItems.find((m) => m.key === measureMode);
                     const pick = (item) => {
-                      setMeasureMenuRect(null);
+                      setMeasureMenuAnchor(null);
                       if (item === 'scale') {
                         setMeasureScaleDialog({ pageNumber: pageNum });
                         return;
@@ -43032,65 +43108,42 @@ ${pageBlocks}
                           data-measure-tool="menu"
                           data-tool-switch="true"
                           onClick={(e) => {
-                            const r = e.currentTarget.getBoundingClientRect();
-                            setMeasureMenuRect((open) => (open ? null : { left: r.left, top: r.bottom + 6, right: r.right }));
+                            setMeasureMenuAnchor(e.currentTarget);
                           }}
                           {...chromeTip(t.label, 'below')}
                           className={`btn chrome-subcontrol ${pressed ? 'btn-active' : 'btn-ghost'}`}
                           aria-pressed={pressed}
                           aria-haspopup="menu"
-                          aria-expanded={!!measureMenuRect}
+                          aria-expanded={!!measureMenuAnchor}
                           aria-label={t.label}
                         >
                           <Icon name={activeItem?.iconName || t.iconName} size={CHROME_GLYPH} />
                         </button>
-                        {measureMenuRect && createPortal(
-                          <div
-                            style={{ position: 'fixed', inset: 0, zIndex: 999998 }}
-                            onPointerDown={(e) => { if (e.target === e.currentTarget) setMeasureMenuRect(null); }}
-                          >
-                            <div
-                              role="menu"
-                              data-measure-menu="true"
-                              style={{
-                                position: 'fixed',
-                                top: measureMenuRect.top,
-                                left: Math.max(8, Math.min(measureMenuRect.left, window.innerWidth - (measureKeysOn ? 238 : 188))),
-                                width: measureKeysOn ? 230 : 180,
-                                background: 'var(--surface-2)',
-                                border: '1px solid var(--border)',
-                                borderRadius: '6px',
-                                boxShadow: '0 4px 16px rgba(0,0,0,0.6)',
-                                padding: 4,
-                                display: 'flex',
-                                flexDirection: 'column',
-                                color: 'var(--text-2)',
-                              }}
-                            >
-                              {measureItems.map((m) => (
-                                <button
-                                  key={m.key}
-                                  role="menuitem"
-                                  data-measure-tool={m.key}
-                                  className={`btn ${measureMode === m.key ? 'btn-active' : 'btn-ghost'}`}
-                                  style={{ display: 'flex', alignItems: 'center', gap: 8, minHeight: 40, justifyContent: 'flex-start', padding: '0 10px' }}
-                                  onClick={(e) => {
-                                    pick(m.key);
-                                    if (m.key !== 'scale' && measureBaseTool(m.key) !== 'line') releaseFocusForDraftTool(e.currentTarget);
-                                  }}
-                                >
-                                  <Icon name={m.iconName} size={CHROME_GLYPH} />
-                                  {m.label}
-                                  {measureKeysOn && measureKeyBadge(m.key, { depth: measureDepthEnabled }) && (
-                                    <span data-measure-key="" style={{ marginLeft: 'auto', fontSize: 11, color: 'var(--text-3)' }}>
-                                      {measureKeyBadge(m.key, { depth: measureDepthEnabled })}
-                                    </span>
-                                  )}
-                                </button>
-                              ))}
-                            </div>
-                          </div>,
-                          document.body,
+                        {measureMenuAnchor && (
+                          <MeasureToolMenu anchor={measureMenuAnchor} onDismiss={() => setMeasureMenuAnchor(null)} width={measureKeysOn ? 230 : 180}>
+                            {measureItems.map((m) => (
+                              <button
+                                key={m.key}
+                                role="menuitem"
+                                aria-current={measureMode === m.key || undefined}
+                                data-measure-tool={m.key}
+                                className={`btn ${measureMode === m.key ? 'btn-active' : 'btn-ghost'}`}
+                                style={{ display: 'flex', alignItems: 'center', gap: 8, minHeight: 40, justifyContent: 'flex-start', padding: '0 10px' }}
+                                onClick={(e) => {
+                                  pick(m.key);
+                                  if (m.key !== 'scale' && measureBaseTool(m.key) !== 'line') releaseFocusForDraftTool(e.currentTarget);
+                                }}
+                              >
+                                <Icon name={m.iconName} size={CHROME_GLYPH} />
+                                {m.label}
+                                {measureKeysOn && measureKeyBadge(m.key, { depth: measureDepthEnabled }) && (
+                                  <span data-measure-key="" style={{ marginLeft: 'auto', fontSize: 11, color: 'var(--text-3)' }}>
+                                    {measureKeyBadge(m.key, { depth: measureDepthEnabled })}
+                                  </span>
+                                )}
+                              </button>
+                            ))}
+                          </MeasureToolMenu>
                         )}
                       </span>
                     );
@@ -44779,9 +44832,12 @@ ${pageBlocks}
                       Copy Items to Which Space?
                     </h3>
                     <button
+                      type="button"
+                      aria-label="Close space picker"
                       onClick={() => setTransferState(null)}
                       className="btn btn-icon btn-icon-sm"
                       style={{
+                        minWidth: 44, minHeight: 44,
                         background: 'transparent',
                         border: 'none',
                         color: 'var(--text-3)'
@@ -45101,9 +45157,12 @@ ${pageBlocks}
                       Missing categories detected
                     </h3>
                     <button
+                      type="button"
+                      aria-label="Close missing categories"
                       onClick={() => setTransferState(null)}
                       className="btn btn-icon btn-icon-sm"
                       style={{
+                        minWidth: 44, minHeight: 44,
                         background: 'transparent',
                         border: 'none',
                         color: 'var(--text-3)'
@@ -45320,9 +45379,12 @@ ${pageBlocks}
                   Locate item
                 </h2>
                 <button
+                  type="button"
+                  aria-label="Close item location"
                   onClick={() => setShowLocateModal(false)}
                   className="btn btn-icon btn-icon-sm"
                   style={{
+                    minWidth: 44, minHeight: 44,
                     background: 'transparent',
                     border: 'none',
                     color: 'var(--text-3)'

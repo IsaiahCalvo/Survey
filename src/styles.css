@@ -716,6 +716,13 @@ html[data-look="suite"] .btn:active {
   transition: opacity var(--toolbar-insert-duration) var(--toolbar-insert-easing),
     scale var(--toolbar-insert-duration) var(--toolbar-insert-easing);
 }
+/* The suite's general icon transition replaces the insertion scale.
+   Preserve its hover colors and animate the whole button only on entry/exit. */
+html[data-look="suite"] [data-survey-tool-slot] > button {
+  transition: var(--state-all),
+    opacity var(--toolbar-insert-duration) var(--toolbar-insert-easing),
+    scale var(--toolbar-insert-duration) var(--toolbar-insert-easing) !important;
+}
 [data-survey-tool-slot][data-shown="true"] > button {
   opacity: 1;
   scale: 1;
@@ -726,8 +733,9 @@ html[data-look="suite"] .btn:active {
 @media (prefers-reduced-motion: reduce) {
   [data-survey-tool-slot],
   [data-survey-tool-slot] > button,
-  [data-toolbar-subtools] {
-    transition: none;
+  [data-toolbar-subtools],
+  html[data-look="suite"] [data-survey-tool-slot] > button {
+    transition: none !important;
   }
 }
 
@@ -3785,7 +3793,13 @@ svg[data-svg-annotation-layer][data-selection-hover="move"] {
    at the new zoom. Each scales about its own centre, so it stays on its
    point. None of these carry an SVG transform attribute (CSS would replace
    it); their groups do, and compose as usual. */
-[data-svg-annotation-layer] :is([data-resize-handle], [data-handle-hit-pad], [data-rotation-handle] > :is(circle, image), [data-handle="midpoint"], [data-add-vertex] > *) {
+[data-svg-annotation-layer] :is(
+  [data-resize-handle], [data-handle-hit-pad], [data-rotation-handle] > :is(circle, image),
+  [data-handle="midpoint"], [data-add-vertex] > *, [data-line-grabber],
+  [data-handle="leader"], [data-handle="dim-caption-turn"], [data-selection-lock-badge],
+  [data-counter-rotate-grabber] > circle, [data-callout-grabber],
+  [data-callout-part="arrowTip"], [data-callout-part="knee"]
+) {
   transform-box: fill-box;
   transform-origin: center;
   transform: scale(var(--handle-zoom-k, 1));
@@ -4208,7 +4222,7 @@ html[data-backdrop-blur="off"] *::after {
   display: inline-flex;
   align-items: center;
   gap: 2px;
-  height: var(--chrome-control-h, 28px);
+  height: 36px;
   margin-left: 6px;
   padding: 2px;
   box-sizing: border-box;
@@ -4274,7 +4288,7 @@ html[data-backdrop-blur="off"] *::after {
   width: auto;
   min-width: 0;
   max-width: 200px;
-  height: 24px;
+  height: 32px;
   padding: 0 6px 0 8px;
   color: var(--accent-text);
   background: transparent;
@@ -4315,7 +4329,7 @@ html[data-backdrop-blur="off"] *::after {
 
 .survey-mode-chip__exit {
   appearance: none;
-  height: 24px;
+  height: 32px;
   margin: 0 0 0 2px;
   padding: 0 10px;
   border: 0;
