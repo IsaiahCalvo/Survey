@@ -199,10 +199,13 @@ test('the skeleton card splits and sizes like the loaded Documents card', () => 
 
 test('the skeleton holds the review and register chip rows that will show', () => {
   // Shown on load only under their flags, over the list header.
-  assert.match(LEDGER, /\{reviewOn && mapped\.length > 0 && !viewIsEmpty && \(\s*<ReviewChips/);
-  assert.match(LEDGER, /\{registerOn && mapped\.length > 0 && !viewIsEmpty && \(\s*<RegisterChips/);
+  // The rows are hidden by default (owner 2026-12-12, 'home-filter-chips'),
+  // and then the skeleton holds no room for them either.
+  assert.match(LEDGER, /\{filterChipsOn && reviewOn && mapped\.length > 0 && !viewIsEmpty && \(\s*<ReviewChips/);
+  assert.match(LEDGER, /\{filterChipsOn && registerOn && mapped\.length > 0 && !viewIsEmpty && \(\s*<RegisterChips/);
   assert.match(LOADING, /const reviewChips = tab === 'documents' && isFeatureOn\('document-review'\);/);
-  assert.match(LOADING, /const chipRows = \[reviewChips && 'review', registerOn && 'register'\]\.filter\(Boolean\);/);
+  assert.match(LOADING, /const filterChipsOn = tab === 'documents' && isFeatureOn\('home-filter-chips'\);/);
+  assert.match(LOADING, /const chipRows = filterChipsOn \? \[reviewChips && 'review', registerOn && 'register'\]\.filter\(Boolean\) : \[\];/);
   assert.match(SKELETON, /chipRowNames\(chipRows\)\.map/);
   // The grey pills wrap where the real chips do (Bugbot, PR 2518).
   assert.match(rule(REVIEW_CSS, '.doc-review-chips'), /flex-wrap: wrap/);

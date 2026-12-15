@@ -125,7 +125,9 @@ export default function HubLoading({ tab, onNav, user, templatesLocked = false, 
      review / register chip rows over the list (KAL-907). */
   const reviewChips = tab === 'documents' && isFeatureOn('document-review');
   const registerOn = tab === 'documents' && isFeatureOn('sheet-register');
-  const chipRows = [reviewChips && 'review', registerOn && 'register'].filter(Boolean);
+  // The chip rows are hidden by default (owner 2026-12-12), so hold no room for them.
+  const filterChipsOn = tab === 'documents' && isFeatureOn('home-filter-chips');
+  const chipRows = filterChipsOn ? [reviewChips && 'review', registerOn && 'register'].filter(Boolean) : [];
 
   return (
     <HubShell

@@ -45,7 +45,7 @@ test('flags: nightly turns every beta flag on (but a hidden one), and a browser 
       assert.equal(isFeatureOn(key, { storage: memoryStorage({ [`survey.flag.${key}`]: '1' }), env: { MODE: 'production' } }), false, key);
     }
   }
-  assert.deepEqual(Object.keys(FEATURE_FLAGS).filter((key) => FEATURE_FLAGS[key].hidden === true), ['tape-tool', 'laser-pointer']);
+  assert.deepEqual(Object.keys(FEATURE_FLAGS).filter((key) => FEATURE_FLAGS[key].hidden === true), ['tape-tool', 'home-filter-chips', 'laser-pointer']);
   assert.deepEqual(Object.keys(FEATURE_FLAGS).filter((key) => FEATURE_FLAGS[key].nightlyOn === false), ['conditional-lines']);
   assert.equal(isFeatureOn('smart-fill', { storage: memoryStorage({ 'survey.flag.smart-fill': '0' }), env }), false);
 });

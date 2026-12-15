@@ -624,6 +624,17 @@ export const FEATURE_FLAGS = Object.freeze({
     stage: 'beta',
     hidden: true,
   }),
+  // Owner 2026-12-12 ("I don't want this stuff on any of the apps... we never
+  // built that stuff out. Just hide it behind a flag"): the Home documents
+  // filter chip rows (review status, Mine, marks; discipline, open items) are
+  // off everywhere, Nightly too. Review status, sheet numbers and disciplines
+  // stay on each document and in its details; only the chip rows go. A test
+  // build can still turn them on with localStorage.
+  'home-filter-chips': Object.freeze({
+    label: 'Home filter chips: review status, discipline and open-items chip rows over the documents list',
+    stage: 'beta',
+    hidden: true,
+  }),
   'turn-scale-keys': Object.freeze({
     label: 'Keys: Ctrl / Cmd + Left / Right turn the picked mark 1° (5° with Shift), Ctrl / Cmd + Up / Down scale it',
     stage: 'rollout',
