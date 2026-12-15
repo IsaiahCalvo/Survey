@@ -3886,11 +3886,13 @@ html[data-look="suite"] .survey-hub :is(.nav button, .who > button):active {
     padding: 0;
     font: inherit;
     line-height: 1;
-    transform: rotate(0deg);
   }
 
+  /* Rotate only the icon. Rotating its 26×44 button also moved the tap
+     target over the grip and the first letters of the editable name. */
   .survey-hub .templates-mobile-category-toggle > svg {
     display: block;
+    transition: transform var(--motion-collapse) var(--ease-glide);
   }
 
   .survey-hub .templates-mobile-category-toggle::after {
@@ -3899,8 +3901,11 @@ html[data-look="suite"] .survey-hub :is(.nav button, .who > button):active {
     inset: -4px 0;
   }
 
-  .survey-hub .templates-mobile-category-toggle.open {
+  .survey-hub .templates-mobile-category-toggle.open > svg {
     transform: rotate(90deg);
+  }
+
+  .survey-hub .templates-mobile-category-toggle.open {
     /* Not gold (2026-10-01): an open row is not the page's primary action. */
     color: var(--text-2);
   }
@@ -3925,12 +3930,19 @@ html[data-look="suite"] .survey-hub :is(.nav button, .who > button):active {
     box-sizing: border-box;
     min-height: var(--sheet-row-h);
     padding: 0;
-    border-top: 1px solid color-mix(in srgb, var(--border) 58%, transparent);
+    box-shadow: inset 0 1px color-mix(in srgb, var(--border) 58%, transparent);
+  }
+
+  /* Reach the field from the whole line between the grip and delete.
+     Draw the divider inside the row so the full 44px stays usable. */
+  .survey-hub .templates-mobile-item-row > input.templates-mobile-inline-input {
+    box-sizing: border-box;
+    min-height: var(--sheet-row-h);
   }
 
   .survey-hub .templates-mobile-item-row > button {
     width: 44px;
-    height: calc(var(--sheet-row-h) - 1px);
+    height: var(--sheet-row-h);
     border: 0;
     background: transparent;
     color: var(--ink-200);
@@ -4709,6 +4721,10 @@ html[data-look="suite"] .survey-hub :is(.nav button, .who > button):active {
        margin the way the categories section is — the heading and the Select
        control take the 10px back below instead. */
     padding: 10px 0 0;
+  }
+
+  .survey-hub .templates-mobile-entity-search {
+    padding: 4px 10px 8px;
   }
 
   .survey-hub .templates-mobile-entity-panel > .templates-mobile-section-head,
@@ -5543,11 +5559,7 @@ button[aria-label="Edit color"]:active > span,
   width: 26px;
   height: var(--sheet-row-h);
   color: var(--text-3);
-  /* The chevron turns with the checklist folding under it (Expander), on
-     the same clock, instead of snapping a quarter turn in one frame. */
-  transition:
-    transform var(--motion-collapse) var(--ease-glide),
-    color var(--motion-state) var(--ease-out);
+  transition: color var(--motion-state) var(--ease-out);
 }
 /* The whole row is the toggle's target now; the chevron needs no pad. */
 .survey-hub .templates-mobile-category-row > .templates-mobile-category-toggle::after { display: none; }
