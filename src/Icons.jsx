@@ -1053,7 +1053,7 @@ const ICON_RENDERERS = {
     ]),
     textRedactTool: (size, color, style, className) => strokeGlyph(size, color, style, className, [
       'M5.5 20 12 4l6.5 16',
-      { d: 'M4 11.25h16a.75.75 0 0 1 .75.75v2.5a.75.75 0 0 1-.75.75H4a.75.75 0 0 1-.75-.75V12a.75.75 0 0 1 .75-.75Z', fill: true },
+      'M4 13h16',
     ]),
     // Redact area (Drawboard Review > Redaction): Lucide "scan" corners (ISC) round a solid box.
     areaRedactTool: (size, color, style, className) => strokeGlyph(size, color, style, className, [

@@ -81,7 +81,10 @@ test('project writes a viewer can reach ask for their rows back and check them',
 
   const photos = read('src/projectPhotos/projectPhotosData.js');
   assert.equal((photos.match(/writeRefusedError\(answer\)/g) || []).length, 2);
-  assert.match(photos, /project_photo_links'\)\.delete\(\)[^\n]*\.select\('photo_id'\)/);
+  assert.match(photos, /const table = client\.from\('project_photo_links'\)/);
+  assert.match(photos, /table\.delete\(\)\.eq\('project_id', projectId\)\.eq\('photo_id', photos\[0\]\)\.eq\('item_id', itemId\)\s*\.select\('photo_id, item_id'\)/);
+  assert.match(photos, /adding \? result\.error : writeRefusedError\(result\)/);
+  assert.match(photos, /row\.photo_id === photos\[0\] && row\.item_id === itemId/);
 
   // A refused unlink is shown, not just rolled back (Bugbot on #2514).
   assert.match(read('src/projectPhotos/ProjectPhotosPanel.jsx'), /const res = await data\.unlink\(p\.id, item\.id\); if \(res\?\.error\) showToast\(/);

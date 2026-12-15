@@ -10,7 +10,9 @@ const Module = require('module');
 const path = require('path');
 const fs = require('fs');
 
-const [repo, base] = process.argv.slice(2);
+// Keep the Linux contract independent of the computer running this child.
+const [repo, base, platform = 'linux'] = process.argv.slice(2);
+Object.defineProperty(process, 'platform', { value: platform, configurable: true });
 const appPath = path.join(base, 'app');
 fs.mkdirSync(appPath, { recursive: true });
 

@@ -982,49 +982,27 @@ export const useTemplates = ({ listCache = false } = {}) => {
  * @returns {Promise<Array<{id: string, name: string}>>} - Array of other surveys using this template
  */
 export async function getOtherSurveysUsingTemplate(templateId, currentSurveyId) {
-  if (!isSupabaseAvailable()) {
-    return [];
-  }
-
-  if (!templateId) {
-    return [];
-  }
-
-  // Validate that templateId is a valid UUID format (Supabase requires UUID)
-  // Skip local template IDs like "tpl-xxx" which aren't synced to Supabase
+  // Local template ids (tpl-...) have no shared database row.
   const uuidRegex = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-  if (!uuidRegex.test(templateId)) {
-    // Not a UUID - this is a local-only template, no other surveys can be using it
-    return [];
+  if (!templateId || !uuidRegex.test(templateId)) return [];
+
+  // Both callers use an empty list to authorize editing in place.
+  if (!isSupabaseAvailable()) throw new Error('Template usage is unavailable.');
+
+  // KAL-285: only the first few names are shown in the dialog.
+  let query = supabase
+    .from('documents')
+    .select('id, name')
+    .eq('template_id', templateId)
+    .limit(100);
+  if (currentSurveyId && uuidRegex.test(currentSurveyId)) {
+    query = query.neq('id', currentSurveyId);
   }
 
-  try {
-    // KAL-285: bounded — callers only need "is anyone else using this
-    // template?" plus a few names for the confirm dialog; an unbounded
-    // select could pull thousands of rows on a widely-used template.
-    let query = supabase
-      .from('documents')
-      .select('id, name')
-      .eq('template_id', templateId)
-      .limit(100);
-
-    // Exclude current survey if provided
-    if (currentSurveyId) {
-      query = query.neq('id', currentSurveyId);
-    }
-
-    const { data, error } = await query;
-
-    if (error) {
-      console.error('Error checking template usage:', error);
-      throw error;
-    }
-
-    return data || [];
-  } catch (err) {
-    console.error('Error in getOtherSurveysUsingTemplate:', err);
-    return [];
-  }
+  const { data, error } = await query;
+  if (error) throw error;
+  if (!Array.isArray(data)) throw new Error('Could not check template usage.');
+  return data;
 }
 
 // ============================================

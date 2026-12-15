@@ -24,7 +24,7 @@ export const BOX_DRAG_MOVE_FLAG = 'box-drag-move';
 /** On-screen size of the phone move grip (px) and its gap below the box. */
 export const BOX_MOVE_GRIP_PX = 36;
 // Clears a bottom-middle grabber's finger pad (44 pt, so 22 px past the edge).
-export const BOX_MOVE_GRIP_GAP_PX = 24;
+export const BOX_MOVE_GRIP_GAP_PX = 28;
 
 /**
  * Which affordance the pick gets for the pointer in use: a finger gets the
@@ -40,7 +40,7 @@ export function boxDragMoveKind(inputKind) {
  *
  * `zone` is resolveModifierMoveZone's result ({ left, top, width, height,
  * angle, cx, cy }); `inverseScale` is page units per screen pixel.
- * Returns { cx, cy, r } or null.
+ * Returns { cx, cy, r, anchorY } or null.
  */
 export function boxMoveGripPlacement(zone, {
   inverseScale = 1,
@@ -63,6 +63,7 @@ export function boxMoveGripPlacement(zone, {
   const r = (sizePx / 2) * inv;
   return {
     cx,
+    anchorY: cy + halfDrop,
     cy: cy + halfDrop + gapPx * inv + r,
     r,
   };

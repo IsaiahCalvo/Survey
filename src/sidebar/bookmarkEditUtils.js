@@ -1,5 +1,13 @@
 import { hasNameConflict } from '../viewerShared.js';
 
+// Never turn a pasted range, decimal, or exponent into a different page.
+export const parseBookmarkPage = (value, numPages) => {
+  const text = String(value ?? '').trim();
+  if (!/^\d+$/.test(text)) return null;
+  const page = Number(text);
+  return Number.isSafeInteger(page) && page >= 1 && (!numPages || page <= numPages) ? page : null;
+};
+
 export const prepareAtomicBookmarkEdit = ({
   bookmarks,
   bookmark,
@@ -12,8 +20,8 @@ export const prepareAtomicBookmarkEdit = ({
     return { ok: false, error: 'Please enter a bookmark name.' };
   }
 
-  const nextPage = Number.parseInt(typeof page === 'string' ? page.trim() : page, 10);
-  if (!Number.isInteger(nextPage) || nextPage < 1 || (numPages && nextPage > numPages)) {
+  const nextPage = parseBookmarkPage(page, numPages);
+  if (nextPage == null) {
     return {
       ok: false,
       error: numPages

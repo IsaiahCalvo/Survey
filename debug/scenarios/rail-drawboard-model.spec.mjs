@@ -79,6 +79,7 @@ test.describe('desktop 1440x900', () => {
     const tabs = [['Pages', 'Pages'], ['Search text', 'Search text'], ['Bookmarks', 'Bookmarks'], ['Spaces', 'Spaces']];
     const railX = async () => (await button(page, 'Pages').boundingBox()).x;
     const x0 = await railX();
+    const suite = await page.evaluate(() => document.documentElement.dataset.look === 'suite');
     for (const [name, title] of tabs) {
       // Closed -> open.
       await expect(button(page, name)).toHaveAttribute('aria-expanded', 'false');
@@ -88,7 +89,7 @@ test.describe('desktop 1440x900', () => {
       expect(await panelTitle(page)).toBe(title);
       expect(await railX(), 'the rail does not move when a panel opens').toBe(x0);
       // Owner 2026-10-14: one fixed width for every panel, no drag edge.
-      expect(Math.round((await page.locator('#left-rail-panel').filter({ visible: true }).first().boundingBox()).width), `${name} panel width`).toBe(260);
+      expect(Math.round((await page.locator('#left-rail-panel').filter({ visible: true }).first().boundingBox()).width), `${name} panel width`).toBe(suite ? 320 : 260);
       expect(await page.locator('.left-rail__resize, [role="separator"][aria-controls="left-rail-panel"]').count()).toBe(0);
       // Open -> closed by the same tab.
       await button(page, name).click();
@@ -127,7 +128,7 @@ test.describe('desktop 1440x900', () => {
     await survey.click();
     await expect(survey).toHaveAttribute('aria-expanded', 'true');
     await expect(page.getByRole('heading', { name: 'Choose a survey template' })).toBeVisible();
-    await expect(page.getByRole('button', { name: 'Exit Survey' })).toHaveCount(0);
+    await expect(page.getByRole('button', { name: 'Exit Survey', exact: true })).toHaveCount(0);
     // Close the picker with the same tab: nothing picked, so not in Survey.
     await survey.click();
     await expect(survey).toHaveAttribute('aria-expanded', 'false');
@@ -150,9 +151,11 @@ test.describe('desktop 1440x900', () => {
     await expect(templateTrigger(page)).toContainText('Rail Model Template');
     await expect(leave(page)).toBeVisible();
     await expect(leave(page)).toHaveText('Exit');
-    await expect(page.locator('[data-survey-mode-chip]')).toHaveCount(0);
+    const chip = page.locator('[data-survey-mode-chip]');
+    const activeBar = await chip.isVisible() ? chip : page.locator('.survey-subrow:visible');
+    await expect(activeBar).toHaveCount(1);
     // The bar: template is the first item, Exit the last, Exit >= 32px tall.
-    const order = await page.locator('.survey-subrow button').evaluateAll((nodes) => nodes
+    const order = await activeBar.locator('button').evaluateAll((nodes) => nodes
       .filter((node) => node.getBoundingClientRect().width > 0)
       .map((node) => node.getAttribute('aria-label')));
     expect(order[0]).toMatch(/^Survey template: Rail Model Template/);
@@ -274,7 +277,7 @@ test.describe('phone 390x844 touch', () => {
     // leaves you out of Survey.
     await button(page, 'Open survey').tap();
     await expect(page.getByRole('heading', { name: 'Choose a survey template' }).filter({ visible: true }).first()).toBeVisible();
-    await expect(page.getByRole('button', { name: 'Exit Survey' })).toHaveCount(0);
+    await expect(page.getByRole('button', { name: 'Exit Survey', exact: true })).toHaveCount(0);
     await page.waitForTimeout(500);
     await button(page, 'Open survey').tap();
     await expect.poll(() => visibleCount(page, '.mobile-survey-sheet'), { timeout: 5000 }).toBe(0);

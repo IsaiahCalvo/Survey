@@ -102,8 +102,8 @@ test('#1769: PDFViewer Flattened export is mode-independent while on-screen Surv
   assert.match(flattenedBranch[0], /buildFlattenedExportMarks\(\{\s*annotationsByPage,\s*callouts,\s*surveyMarkers,\s*hiddenLayerIds,\s*normalizeSurveyMarkerColor,\s*\}\)/);
   assert.doesNotMatch(flattenedBranch[0], /printableAnnotationsByPageRef|printableSurveyMarkers|isAnnotationVisibleInSurveyMode/);
 
-  // Plain PDF remains untouched.
-  assert.match(viewer, /if \(mode === 'plain'\) \{\s*bytes = await bytesKit\.stripMarkupAnnotations\(source, \{ pageTransformations \}\);/);
+  // Plain PDF strips marks and retains the current form answers.
+  assert.match(viewer, /if \(mode === 'plain'\) \{\s*bytes = await bytesKit\.stripMarkupAnnotations\(source, \{ pageTransformations, annotationsByPage \}\);/);
 
   // Browser Print still uses printableAnnotationsByPageRef & printableSurveyMarkersRef (mirrors screen).
   assert.match(viewer, /actionType: 'pdf-print-flattened-regular-annotations'/);

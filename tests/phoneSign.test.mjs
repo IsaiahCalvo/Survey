@@ -48,6 +48,7 @@ test('the link: own site on the web, surveytool.app from the apps; only uuids pa
   assert.equal(phoneSignTokenFromPath(`/sign/${SAMPLE_ID}`), SAMPLE_ID);
   assert.equal(phoneSignTokenFromPath(`/sign/${SAMPLE_ID.toUpperCase()}/`), SAMPLE_ID);
   assert.equal(phoneSignTokenFromPath('/sign/not-a-token'), null);
+  assert.equal(phoneSignTokenFromPath('/sign/%'), null);
   assert.equal(phoneSignTokenFromPath(`/sign/${SAMPLE_ID}/more`), null);
 });
 

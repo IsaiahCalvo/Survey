@@ -695,6 +695,7 @@
    touch rule, so on a phone they stayed 28 tall. */
 @media (pointer: coarse) {
   .account-btn-secondary.account-btn-sm,
+  .account-settings-modal .account-text-link,
   .account-btn-danger.account-btn-sm { min-height: 44px; }
 }
 
@@ -806,10 +807,20 @@
 
 .account-connected-account-details {
   min-width: 0;
+  overflow-wrap: anywhere;
 }
 
 .account-connected-account-actions {
   flex: none;
+}
+
+/* Give the service name and address the full row on narrow phones. */
+@media (max-width: 375px) {
+  .account-connected-account {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .account-connected-account-actions button { width: 100%; }
 }
 
 .account-connected-account-icon {
@@ -1112,6 +1123,18 @@
 .account-subscription-tab.active {
   color: var(--text-1);
   border-bottom-color: var(--accent);
+}
+
+.account-subscription-tab:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: -2px;
+}
+
+@media (pointer: coarse) {
+  .account-subscription-tab,
+  .account-billing-portal,
+  .account-subscription-actions button,
+  .account-period .button-group > button { min-height: 44px; }
 }
 
 /* Mobile: a narrow window, or the phone layout in any orientation (a

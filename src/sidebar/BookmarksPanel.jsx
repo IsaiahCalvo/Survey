@@ -23,7 +23,7 @@ import { showToast } from '../utils/toast';
 import { readMobileBookmarkDraft, writeMobileBookmarkDraft } from './bookmarkDrafts.js';
 import Icon from '../Icons';
 import DismissBarrier from '../components/DismissBarrier';
-import { prepareAtomicBookmarkEdit } from './bookmarkEditUtils.js';
+import { parseBookmarkPage, prepareAtomicBookmarkEdit } from './bookmarkEditUtils.js';
 import {
   BOOKMARK_INDENTATION_WIDTH,
   applyBookmarkTreeProjection,
@@ -217,6 +217,7 @@ const BookmarkTreeRow = ({
   // Escape blurs the field, and the blur's save would read the typed text
   // before the reset reaches state: this tells that blur not to save.
   const nameCancelRef = React.useRef(false);
+  const pageCancelRef = React.useRef(false);
   const showNameField = (isEditMode || renamingHere) && !isClone;
 
   React.useEffect(() => {
@@ -273,35 +274,23 @@ const BookmarkTreeRow = ({
     onDelete && { label: 'Delete', danger: true, onClick: () => onDelete(item.id) },
   ];
 
-  const handlePageInputChange = (value) => {
-    const sanitized = value.replace(/[^\d]/g, '');
-    if (!sanitized) {
-      setEditPage('');
-      return;
-    }
-    const numericValue = parseInt(sanitized, 10);
-    if (Number.isNaN(numericValue) || numericValue < 1) {
-      setEditPage('');
-      return;
-    }
-    setEditPage(numPages && numericValue > numPages ? numPages.toString() : numericValue.toString());
-  };
-
   const commitPage = () => {
     const originalPage = item.pageIds?.[0]?.toString() ?? '';
     const trimmedValue = editPage.trim();
-    if (!trimmedValue) {
+    if (pageCancelRef.current || !trimmedValue) {
+      pageCancelRef.current = false;
       setEditPage(originalPage);
       return;
     }
 
-    const pageNumber = parseInt(trimmedValue, 10);
-    if (Number.isNaN(pageNumber) || pageNumber < 1 || (numPages && pageNumber > numPages)) {
+    const pageNumber = parseBookmarkPage(trimmedValue, numPages);
+    if (pageNumber == null) {
       showToast(numPages ? `Please enter a page number between 1 and ${numPages}.` : 'Please enter a valid page number.', 'warn');
       setEditPage(originalPage);
       return;
     }
 
+    setEditPage(String(pageNumber));
     if (item.pageIds?.[0] !== pageNumber) {
       onPageChange?.(item.id, pageNumber);
     }
@@ -469,12 +458,12 @@ const BookmarkTreeRow = ({
         {showNameField ? (
           <input
             ref={nameInputRef}
+            aria-label={isFolder ? 'Folder name' : 'Bookmark name'}
             value={editName}
             onChange={(event) => setEditName(event.target.value)}
             onBlur={commitName}
             onKeyDown={(event) => {
               if (event.key === 'Enter') {
-                commitName();
                 event.currentTarget.blur();
               } else if (event.key === 'Escape') {
                 event.stopPropagation();
@@ -521,15 +510,16 @@ const BookmarkTreeRow = ({
         {!isFolder && (
           isEditMode && !isClone ? (
             <input
+              aria-label="Bookmark page"
               value={editPage}
-              onChange={(event) => handlePageInputChange(event.target.value)}
+              onChange={(event) => setEditPage(event.target.value)}
               onBlur={commitPage}
               onKeyDown={(event) => {
                 if (event.key === 'Enter') {
-                  commitPage();
                   event.currentTarget.blur();
                 } else if (event.key === 'Escape') {
-                  setEditPage(item.pageIds?.[0]?.toString() ?? '');
+                  event.stopPropagation();
+                  pageCancelRef.current = true;
                   event.currentTarget.blur();
                 }
               }}
@@ -871,6 +861,14 @@ const BookmarksPanel = ({
   const [addToGroupBookmarks, setAddToGroupBookmarks] = useState([]);
   const menuRef = useRef(null);
   const createMenuRef = useRef(null);
+  const addButtonRef = useRef(null);
+  // Refocusing Add synchronously lets the submitting Enter reopen the form.
+  const restoreAddFocus = useCallback(() => {
+    const opener = addButtonRef.current;
+    afterMenuCloses(() => {
+      if (opener?.isConnected && document.activeElement === document.body) opener.focus({ preventScroll: true });
+    });
+  }, []);
   const createMenuInsideRefs = useMemo(() => [menuRef, createMenuRef], []);
 
   // Drag-and-drop state
@@ -1608,7 +1606,8 @@ const BookmarksPanel = ({
     setNewFolderName('');
     setShowMobileFolderEditor(false);
     setShowCreateMenu(false);
-  }, [bookmarks, newFolderName, onBookmarkCreate]);
+    restoreAddFocus();
+  }, [bookmarks, newFolderName, onBookmarkCreate, restoreAddFocus]);
 
   // Existing create/modal handlers remain the same
   const handleCreateBookmark = useCallback(() => {
@@ -1621,14 +1620,9 @@ const BookmarksPanel = ({
       return;
     }
 
-    const pageNumber = parseInt(trimmedPage, 10);
-    if (isNaN(pageNumber) || pageNumber < 1) {
-      showToast('Please enter a valid page number.', 'warn');
-      return;
-    }
-
-    if (numPages && pageNumber > numPages) {
-      showToast(`Please enter a page number between 1 and ${numPages}.`, 'warn');
+    const pageNumber = parseBookmarkPage(trimmedPage, numPages);
+    if (pageNumber == null) {
+      showToast(numPages ? `Please enter a page number between 1 and ${numPages}.` : 'Please enter a valid page number.', 'warn');
       return;
     }
 
@@ -1643,7 +1637,8 @@ const BookmarksPanel = ({
     setNewBookmarkName('');
     setNewBookmarkPages('');
     setShowCreateMenu(false);
-  }, [newBookmarkName, newBookmarkPages, onBookmarkCreate, numPages]);
+    restoreAddFocus();
+  }, [newBookmarkName, newBookmarkPages, onBookmarkCreate, numPages, restoreAddFocus]);
 
   const beginMobileBookmarkEdit = useCallback((item) => {
     setMobileEditingBookmarkId(item.id);
@@ -1672,24 +1667,6 @@ const BookmarksPanel = ({
     setMobileEditingBookmarkId(null);
   }, [bookmarks, mobileEditName, mobileEditPage, numPages, onBookmarkUpdate]);
 
-  const handleNewBookmarkPageChange = useCallback((value) => {
-    const sanitized = value.replace(/[^\d]/g, '');
-    if (!sanitized) {
-      setNewBookmarkPages('');
-      return;
-    }
-    const numericValue = parseInt(sanitized, 10);
-    if (isNaN(numericValue) || numericValue < 1) {
-      setNewBookmarkPages('');
-      return;
-    }
-    if (numPages && numericValue > numPages) {
-      setNewBookmarkPages(numPages.toString());
-      return;
-    }
-    setNewBookmarkPages(numericValue.toString());
-  }, [numPages]);
-
   const handleCreateFolder = useCallback(() => {
     setShowBookmarkGroupModal(true);
     setGroupName('');
@@ -1711,11 +1688,7 @@ const BookmarksPanel = ({
     const invalidBookmarks = groupBookmarks.filter(b => {
       if (b.isExisting) return false;
       if (!b.name || !b.name.trim()) return true;
-      if (!b.pageIds || b.pageIds.length === 0) return true;
-      const pageValue = b.pageIds[0];
-      if (pageValue < 1) return true;
-      if (numPages && pageValue > numPages) return true;
-      return false;
+      return parseBookmarkPage(b.pageIds?.[0], numPages) == null;
     });
 
     if (invalidBookmarks.length > 0) {
@@ -1727,20 +1700,11 @@ const BookmarksPanel = ({
 
     const newBookmarks = groupBookmarks
       .filter(b => !b.isExisting)
-      .filter(b => {
-        if (!b.name || !b.name.trim() || !b.pageIds || b.pageIds.length === 0) {
-          return false;
-        }
-        const pageValue = b.pageIds[0];
-        if (pageValue < 1) return false;
-        if (numPages && pageValue > numPages) return false;
-        return true;
-      })
       .map(b => ({
         id: generateId(),
         name: b.name.trim(),
         type: 'bookmark',
-        pageIds: b.pageIds || [],
+        pageIds: [parseBookmarkPage(b.pageIds[0], numPages)],
         parentId: folderId
       }));
 
@@ -1872,11 +1836,7 @@ const BookmarksPanel = ({
     const invalidBookmarks = addToGroupBookmarks.filter(b => {
       if (b.isExisting) return false;
       if (!b.name || !b.name.trim()) return true;
-      if (!b.pageIds || b.pageIds.length === 0) return true;
-      const pageValue = b.pageIds[0];
-      if (pageValue < 1) return true;
-      if (numPages && pageValue > numPages) return true;
-      return false;
+      return parseBookmarkPage(b.pageIds?.[0], numPages) == null;
     });
 
     if (invalidBookmarks.length > 0) {
@@ -1886,20 +1846,11 @@ const BookmarksPanel = ({
 
     const newBookmarks = addToGroupBookmarks
       .filter(b => !b.isExisting)
-      .filter(b => {
-        if (!b.name || !b.name.trim() || !b.pageIds || b.pageIds.length === 0) {
-          return false;
-        }
-        const pageValue = b.pageIds[0];
-        if (pageValue < 1) return false;
-        if (numPages && pageValue > numPages) return false;
-        return true;
-      })
       .map(b => ({
         id: generateId(),
         name: b.name.trim(),
         type: 'bookmark',
-        pageIds: b.pageIds || [],
+        pageIds: [parseBookmarkPage(b.pageIds[0], numPages)],
         parentId: targetGroupId
       }));
 
@@ -1990,7 +1941,8 @@ const BookmarksPanel = ({
               icon={isAddOpen ? 'close' : 'plus'}
               label={isAddOpen ? 'Cancel new bookmark' : 'Add bookmark'}
               aria-expanded={isAddOpen}
-              onClick={() => {
+              onClick={(event) => {
+                addButtonRef.current = event.currentTarget;
                 const next = !isAddOpen;
                 setShowCreateMenu(next);
                 setShowMobileFolderEditor(false);
@@ -2201,7 +2153,8 @@ const BookmarksPanel = ({
             action="add"
             label="Add bookmark"
             aria-expanded={showCreateMenu}
-            onClick={() => {
+            onClick={(event) => {
+              addButtonRef.current = event.currentTarget;
               const hasPageDraft = newBookmarkPages && newBookmarkPages !== autoBookmarkPagesRef.current;
               if (!showCreateMenu && !hasPageDraft && pageNum > 0) {
                 const autoPage = String(numPages ? Math.min(pageNum, numPages) : pageNum);
@@ -2265,7 +2218,12 @@ const BookmarksPanel = ({
                   <div style={{ padding: '8px 12px', borderTop: '1px solid var(--border)' }}>
                     <input
                       type="text"
+                      autoFocus
+                      aria-label="Bookmark name"
                       placeholder="Bookmark name"
+                      onKeyDown={(event) => {
+                        if (event.key === 'Enter' && !event.nativeEvent.isComposing) handleCreateBookmark();
+                      }}
                       value={newBookmarkName}
                       onChange={(e) => setNewBookmarkName(e.target.value)}
                       style={{
@@ -2288,9 +2246,13 @@ const BookmarksPanel = ({
                     />
                     <input
                       type="text"
+                      aria-label="Bookmark page"
                       placeholder="Page number"
                       value={newBookmarkPages}
-                      onChange={(e) => handleNewBookmarkPageChange(e.target.value)}
+                      onChange={(event) => setNewBookmarkPages(event.target.value)}
+                      onKeyDown={(event) => {
+                        if (event.key === 'Enter' && !event.nativeEvent.isComposing) handleCreateBookmark();
+                      }}
                       style={{
                         width: '100%',
                         padding: '8px 10px',
@@ -2314,7 +2276,7 @@ const BookmarksPanel = ({
                         if (pageNum) {
                           const clampedPage = numPages ? Math.min(pageNum, numPages) : pageNum;
                           if (clampedPage > 0) {
-                            handleNewBookmarkPageChange(clampedPage.toString());
+                            setNewBookmarkPages(clampedPage.toString());
                           }
                         }
                       }}
@@ -2698,20 +2660,7 @@ const BookmarksPanel = ({
                             <input
                               type="text"
                               value={bookmark.pageIds && bookmark.pageIds.length > 0 ? bookmark.pageIds[0] : ''}
-                              onChange={(e) => {
-                                const sanitized = e.target.value.replace(/[^\d]/g, '');
-                                if (!sanitized) {
-                                  handleUpdateGroupBookmark(index, { pageIds: [] });
-                                  return;
-                                }
-                                const numericValue = parseInt(sanitized, 10);
-                                if (isNaN(numericValue) || numericValue < 1) {
-                                  handleUpdateGroupBookmark(index, { pageIds: [] });
-                                  return;
-                                }
-                                const clampedValue = numPages && numericValue > numPages ? numPages : numericValue;
-                                handleUpdateGroupBookmark(index, { pageIds: [clampedValue] });
-                              }}
+                              onChange={(event) => handleUpdateGroupBookmark(index, { pageIds: [event.target.value] })}
                               placeholder="Page number"
                               style={{
                                 width: '100%',
@@ -3097,20 +3046,7 @@ const BookmarksPanel = ({
                             <input
                               type="text"
                               value={bookmark.pageIds && bookmark.pageIds.length > 0 ? bookmark.pageIds[0] : ''}
-                              onChange={(e) => {
-                                const sanitized = e.target.value.replace(/[^\d]/g, '');
-                                if (!sanitized) {
-                                  handleUpdateAddToGroupBookmark(index, { pageIds: [] });
-                                  return;
-                                }
-                                const numericValue = parseInt(sanitized, 10);
-                                if (isNaN(numericValue) || numericValue < 1) {
-                                  handleUpdateAddToGroupBookmark(index, { pageIds: [] });
-                                  return;
-                                }
-                                const clampedValue = numPages && numericValue > numPages ? numPages : numericValue;
-                                handleUpdateAddToGroupBookmark(index, { pageIds: [clampedValue] });
-                              }}
+                              onChange={(event) => handleUpdateAddToGroupBookmark(index, { pageIds: [event.target.value] })}
                               placeholder="Page number"
                               style={{
                                 width: '100%',

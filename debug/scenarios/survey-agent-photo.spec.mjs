@@ -3,10 +3,12 @@
 // takes the shot, and the photo goes to that item's upload path. The
 // survey-agent edge function is mocked, as in survey-agent-chat.spec.mjs.
 import { test, expect } from '@playwright/test';
-import { useDoorAgentTemplate } from './surveyAgentTemplate.mjs';
+import { seedAgentConsent, useDoorAgentTemplate } from './surveyAgentTemplate.mjs';
 import { existsSync } from 'node:fs';
 import { stat } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
+
+test.beforeEach(seedAgentConsent);
 
 // A tool result the model asked for; the app puts the survey context in
 // (tool call id ctx-...) before the first step on its own.

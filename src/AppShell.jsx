@@ -1,3 +1,4 @@
+import CloudBumpInput from './components/CloudBumpInput.jsx';
 import CounterSeriesMenu, { counterSeriesMenuWidth } from './components/CounterSeriesMenu.jsx';
 // AppShell — application root: tab management, auth/entity state, chrome host
 // divs, the top-right zoom/page pill (reads bottomToolbarApi), and the router
@@ -221,7 +222,7 @@ const RAIL_PAGE_DOT_STYLE = Object.freeze({
   transform: 'translateY(0.5px)',
 });
 
-function RailLiveZoomText({ fallback, viewerId }) {
+function RailLiveZoomText({ fallback, viewerId, children }) {
   // The live value belongs to the viewer that sent it. After a tab switch the
   // previous tab's value is never drawn, not even for the one frame before an
   // effect could clear it (it used to show the old tab's zoom for a frame).
@@ -238,7 +239,7 @@ function RailLiveZoomText({ fallback, viewerId }) {
     return () => window.removeEventListener(LIVE_ZOOM_EVENT, onLiveZoom);
   }, [viewerId]);
 
-  return <>{live?.viewerId === viewerId ? live.percentage : fallback}%</>;
+  return children(live?.viewerId === viewerId ? live.percentage : fallback);
 }
 
 // Owner 2026-10-02 (footer lock: "these numbers need to be able to add digits
@@ -1795,7 +1796,7 @@ export default function App({ devPreviewReturnTab = null }) {
       documentToOpen.filePath || documentToOpen.file_path || null,
     );
     // Last opened (Nightly 'home-columns') counts a share link's open too.
-    recordDocumentOpened(documentToOpen.id);
+    recordDocumentOpened(documentToOpen.id, { userId: user?.id });
 
     const url = new URL(window.location.href);
     // A mention email links to one comment (Nightly, 'mark-comments').
@@ -2790,7 +2791,10 @@ export default function App({ devPreviewReturnTab = null }) {
   const [pinnedToolsEnabled] = useState(() => isFeatureOn('pinned-tools'));
   // Nightly 'survey-mode-tools' (owner 2026-11-23): the Survey chip beside
   // Undo / Redo says you are in Survey mode and leaves it.
-  const [surveyModeChipEnabled] = useState(() => isFeatureOn('survey-mode-tools'));
+  const [initialSurveyChip] = useState(() => isFeatureOn('survey-mode-tools'));
+  // The lazy viewer may mount after the rollout flags refresh. Its choice
+  // also controls the old Exit button. Keep exactly one way out of Survey.
+  const surveyModeChipEnabled = bottomToolbarApi?.surveyModeToolsOn ?? initialSurveyChip;
   // When the active tab last changed: the Survey mode chip's coming and going
   // in the next moment follows the tab, not the person, so it doesn't move.
   const chipTabSwitchRef = useRef({ tab: activeTabId, at: -Infinity });
@@ -3709,29 +3713,29 @@ export default function App({ devPreviewReturnTab = null }) {
       <DismissBarrier active insideRefs={railFieldRefs} mode="typing" onDismiss={dismissRailFields} dismissOnEscape={false} />
       </>
     ) : (
-      <button
-        type="button"
-        onClick={() => setIsEditingRailZoom(true)}
-        onDoubleClick={() => setIsEditingRailZoom(true)}
-        data-rail-zoom-button
-        /* Named outright: its text also holds the hidden width
-           sizer, which screen readers would read as "4000%101%". */
-        aria-label={`Zoom ${api.zoomInputValue || Math.round((api.manualZoomScale || 1) * 100)}%`}
-        {...chromeTip('Zoom level — click to type a percentage', 'left')}
-        /* UX 2026-09-22 (desktop critic round): a value you can click
-           into is a FIELD, so it is the chrome's field height (20)
-           and the house radius (6). It measured 12px tall with a 3px
-           corner — a hit target half the size of every other field in
-           the app, in a column that also held a 13px one. */
-        style={{ ...footerFieldBoxStyle, background: 'transparent', border: 'none', color: 'var(--text-2)', fontFamily: FONT_FAMILY, fontWeight: '500', cursor: 'pointer', textAlign: 'center' }}
+      <RailLiveZoomText
+        fallback={api.zoomInputValue || Math.round((api.manualZoomScale || 1) * 100)}
+        viewerId={getLiveZoomViewerId(activeTabId)}
       >
-        <FooterSlot widest={FOOTER_ZOOM_WIDEST}>
-          <RailLiveZoomText
-            fallback={api.zoomInputValue || Math.round((api.manualZoomScale || 1) * 100)}
-            viewerId={getLiveZoomViewerId(activeTabId)}
-          />
-        </FooterSlot>
-      </button>
+        {(percentage) => (
+          <button
+            type="button"
+            onClick={() => setIsEditingRailZoom(true)}
+            onDoubleClick={() => setIsEditingRailZoom(true)}
+            data-rail-zoom-button
+            aria-label={`Zoom ${percentage}%`}
+            {...chromeTip('Zoom level — click to type a percentage', 'left')}
+            /* UX 2026-09-22 (desktop critic round): a value you can click
+               into is a FIELD, so it is the chrome's field height (20)
+               and the house radius (6). It measured 12px tall with a 3px
+               corner — a hit target half the size of every other field in
+               the app, in a column that also held a 13px one. */
+            style={{ ...footerFieldBoxStyle, background: 'transparent', border: 'none', color: 'var(--text-2)', fontFamily: FONT_FAMILY, fontWeight: '500', cursor: 'pointer', textAlign: 'center' }}
+          >
+            <FooterSlot widest={FOOTER_ZOOM_WIDEST}>{percentage}%</FooterSlot>
+          </button>
+        )}
+      </RailLiveZoomText>
     );
     // Editable current page — plain accent-colored number by
     // default (Walkthru style), click or double-click to jump.
@@ -6106,20 +6110,11 @@ export default function App({ devPreviewReturnTab = null }) {
                 {bottomToolbarApi.supportsCloudStyle && bottomToolbarApi.lineBorderStyle === 'cloud' && bottomToolbarApi.setCloudIntensity && toolbarSlot('bump', () => (
                   <label style={{ display: 'inline-flex', alignItems: 'center', gap: '4px', color: 'var(--text-3)', fontSize: '11px', fontFamily: FONT_FAMILY }}>
                     Bump
-                    <input
+                    <CloudBumpInput
                       type="text"
-                      inputMode="numeric"
-                      pattern="[0-9]*"
                       className="no-spin-buttons"
                       value={bottomToolbarApi.cloudIntensity ?? 2}
-                      onChange={(e) => {
-                        const raw = e.target.value;
-                        if (raw === '' || /^\d+$/.test(raw)) {
-                          const next = raw === '' ? 1 : Math.max(1, Math.min(20, parseInt(raw, 10)));
-                          bottomToolbarApi.setCloudIntensity(next);
-                        }
-                      }}
-                      onKeyDown={(e) => { if (e.key === 'Enter') e.target.blur(); }}
+                      onCommit={bottomToolbarApi.setCloudIntensity}
                       style={{
                         width: '36px',
                         height: '20px',

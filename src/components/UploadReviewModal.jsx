@@ -8,6 +8,7 @@
    rows / onChange are owned by the caller (Dashboard), which reads each row
    (and each page of a split file). */
 import { useMemo, useState } from 'react';
+import { useVisibleProjectSelection } from '../home/useVisibleProjectSelection.js';
 import DialogCard, { DIALOG_FIELD_STYLE, DIALOG_LABEL_STYLE } from './DialogCard.jsx';
 import ValueSelect from './ValueSelect.jsx';
 import Spinner from './Spinner';
@@ -49,17 +50,20 @@ export default function UploadReviewModal({
   rows, existing = [], onChange, onUpload, onCancel, onSplit, onJoin, allowSplit = true, allowRemove = true,
 }) {
   const tip = useTooltip();
-  const [picked, setPicked] = useState(() => new Set());
+  const [picks, setPicked] = useState(() => new Set());
   const [show, setShow] = useState('all');
   const [bulkRevision, setBulkRevision] = useState('');
   const problems = useMemo(() => reviewProblems(rows || [], existing), [rows, existing]);
+  // A filter or title-block read can hide picked sheets. Keep the count and
+  // all three bulk actions on the same visible sheets, even after Show all.
+  const shown = (rows || []).filter((row) => rowShown(row, show, problems));
+  const picked = useVisibleProjectSelection(shown.map(({ key }) => ({ id: key })), picks, setPicked);
   if (!rows) return null;
   const counts = showCounts(rows, problems);
-  const shown = rows.filter((row) => rowShown(row, show, problems));
   const blocked = rows.length === 0 || Object.keys(problems.errors).length > 0;
   const reading = rows.some((r) => r.reading);
   const set = (key, field, value) => onChange(rows.map((r) => (r.key === key ? { ...r, [field]: value } : r)));
-  const pickedKeys = rows.filter((r) => picked.has(r.key)).map((r) => r.key);
+  const pickedKeys = shown.filter((r) => picked.has(r.key)).map((r) => r.key);
   const allShownPicked = shown.length > 0 && shown.every((r) => picked.has(r.key));
   const togglePick = (key) => setPicked((cur) => { const n = new Set(cur); if (n.has(key)) n.delete(key); else n.add(key); return n; });
   const toggleAll = () => setPicked(allShownPicked ? new Set() : new Set(shown.map((r) => r.key)));
@@ -92,7 +96,7 @@ export default function UploadReviewModal({
     >
       <div className="upload-review__bar" data-upload-review-bar="">
         <label className="upload-review__all">
-          <input type="checkbox" checked={allShownPicked} onChange={toggleAll} aria-label={allShownPicked ? 'Pick none' : 'Pick all shown'} />
+          <input type="checkbox" checked={allShownPicked} disabled={!shown.length} onChange={toggleAll} aria-label={allShownPicked ? 'Pick none' : 'Pick all shown'} />
           <span>{pickedKeys.length ? `${pickedKeys.length} picked` : 'Pick all'}</span>
         </label>
         <div className="doc-review-chips upload-review__shows" role="group" aria-label="Show">

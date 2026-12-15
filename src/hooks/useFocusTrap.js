@@ -166,6 +166,8 @@ export const useFocusTrap = (containerRef, isOpen, { onEscape, autoFocus = true,
     const handleKey = (e) => {
       if (openTraps.length && openTraps[openTraps.length - 1] !== trapTokenRef.current) return;
       if (e.key === 'Escape') {
+        // A field with its own cancel action consumes the first Escape.
+        if (e.isComposing || (containerRef.current?.contains(e.target) && e.target?.hasAttribute?.('data-cancel-edit-on-escape'))) return;
         // stopImmediatePropagation: a dialog underneath listens on this same
         // window/capture phase and must not close with it (R5).
         e.stopPropagation();

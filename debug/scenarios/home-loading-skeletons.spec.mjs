@@ -1,5 +1,10 @@
 import { test, expect } from '@playwright/test';
 
+test.beforeEach(async ({ page, baseURL }) => {
+  await page.route(url => url.origin !== new URL(baseURL).origin, route => route.abort());
+  await page.routeWebSocket(url => url.host !== new URL(baseURL).host, socket => socket.close());
+});
+
 const closeTo = (actual, expected, tolerance = 0.75, label = 'geometry') => {
   expect(Math.abs(actual - expected), `${label}: ${actual} vs ${expected}`).toBeLessThanOrEqual(tolerance);
 };
@@ -24,13 +29,18 @@ const box = async (locator) => locator.evaluate((element) => {
 // the list area shows skeleton rows shaped like the real tab, and neither the
 // header nor the card/pane frames move when the data lands.
 test('first load keeps the desktop Home header still and shows tab-shaped skeletons', async ({ page }) => {
-  for (const viewport of [{ width: 1440, height: 900 }, { width: 820, height: 1180 }]) {
+  // Compare the same set of controls on both visits, even if the first
+  // flag refresh arrives between them. The register adds Export list.
+  await page.addInitScript(() => localStorage.setItem('survey.flag.sheet-register', '1'));
+  for (const viewport of [{ width: 1440, height: 900 }, { width: 820, height: 1180 }, { width: 744, height: 1133 }]) {
     await page.setViewportSize(viewport);
     for (const tab of ['documents', 'projects', 'templates']) {
       await openHub(page, tab);
+      await page.evaluate(() => document.fonts.ready);
       const real = await box(page.locator('.actions'));
       await openHub(page, tab, true);
       await page.locator('.hub-loading-region [data-skeleton]').waitFor();
+      await page.evaluate(() => document.fonts.ready);
       const loading = await box(page.locator('.actions'));
       for (const dimension of ['x', 'y', 'width', 'height']) {
         closeTo(loading[dimension], real[dimension], 0.75, `${tab}.actions.${dimension}`);
@@ -117,7 +127,9 @@ test('focused mobile search consumes the first outside document tap', async ({ p
   await expect(page).toHaveURL(/testPdf=/);
 });
 
-test('mobile document More menu consumes the first outside document tap', async ({ page }) => {
+// docs/DISMISS-RULES.md R1. Unlike typing or a blocking scrim, a More menu
+// dismisses and activates the uncovered row on the same press.
+test('mobile document More menu dismisses and passes through the first outside document tap', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await openHub(page, 'documents', false, true);
 
@@ -126,16 +138,14 @@ test('mobile document More menu consumes the first outside document tap', async 
   await rows.first().getByLabel('More', { exact: true }).click();
   await expect(page.locator('body > [role="menu"]')).toBeVisible();
 
-  await target.click();
+  // The menu covers the row center but leaves its right side exposed.
+  const { width, height } = await box(target);
+  await target.click({ position: { x: width * 0.75, y: height / 2 } });
   await expect(page.locator('body > [role="menu"]')).toHaveCount(0);
-  await expect(page).toHaveURL(/hubPreview=1/);
-  await expect(target).toBeVisible();
-
-  await target.click();
   await expect(page).toHaveURL(/testPdf=/);
 });
 
-test('mobile project More menu consumes the first outside project tap', async ({ page }) => {
+test('mobile project More menu dismisses and passes through the first outside project tap', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await openHub(page, 'projects', false, true);
 
@@ -145,16 +155,14 @@ test('mobile project More menu consumes the first outside project tap', async ({
   await rows.last().getByLabel('More', { exact: true }).click();
   await expect(page.locator('body > [role="menu"]')).toBeVisible();
 
+  expect(initialCount).toBeGreaterThan(1);
+  await expect(target).toBeVisible();
   await target.click();
   await expect(page.locator('body > [role="menu"]')).toHaveCount(0);
-  await expect(rows).toHaveCount(initialCount);
-  await expect(target).toBeVisible();
-
-  await target.click();
   await expect(rows).toHaveCount(0);
 });
 
-test('mobile template More menu consumes the first outside template tap', async ({ page }) => {
+test('mobile template More menu dismisses and passes through the first outside template tap', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await openHub(page, 'templates', false, true);
 
@@ -164,17 +172,15 @@ test('mobile template More menu consumes the first outside template tap', async 
   await rows.last().getByLabel('More', { exact: true }).click();
   await expect(page.locator('body > [role="menu"]')).toBeVisible();
 
+  expect(initialCount).toBeGreaterThan(1);
+  await expect(target).toBeVisible();
   await target.click();
   await expect(page.locator('body > [role="menu"]')).toHaveCount(0);
-  await expect(rows).toHaveCount(initialCount);
-  await expect(target).toBeVisible();
-
-  await target.click();
   await expect(rows).toHaveCount(0);
   await expect(page.locator('.templates-mobile-detail')).toBeVisible();
 });
 
-test('mobile New category remains actionable while template search is focused', async ({ page }) => {
+test('mobile Add category remains actionable while template search is focused', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await openHub(page, 'templates', false, true);
 
@@ -189,7 +195,7 @@ test('mobile New category remains actionable while template search is focused', 
   await expect(search).toBeFocused();
   await expect(categories).toHaveCount(0);
 
-  await page.locator('.templates-mobile-categories-section').getByRole('button', { name: 'New category' }).click();
+  await page.locator('.templates-mobile-categories-section').getByRole('button', { name: 'Add category' }).click();
 
   await expect(search).toHaveValue('');
   await expect(categories).toHaveCount(initialCount + 1);
@@ -198,7 +204,7 @@ test('mobile New category remains actionable while template search is focused', 
   await expect(createdName).toBeFocused();
 });
 
-test('mobile New category seeds the first module in an empty template', async ({ page }) => {
+test('mobile Add category seeds the first module in an empty template', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/?hubPreview=1&tab=templates&mobileNav=tabs&nativeShell=expo&workflowE2E=1');
   await page.locator('.templates-mobile-row.reorderable').first().waitFor();
@@ -206,15 +212,25 @@ test('mobile New category seeds the first module in an empty template', async ({
   const templates = page.locator('.templates-mobile-row.reorderable');
   const initialTemplateCount = await templates.count();
   await page.getByRole('button', { name: 'New template' }).first().click();
-  await expect(templates).toHaveCount(initialTemplateCount + 1);
-  await templates.first().click();
+  // New template now opens its own editor immediately.
+  await expect(page.locator('.templates-mobile-detail')).toBeVisible();
+  await expect(page.locator('.templates-mobile-detail input[data-template-title]')).toHaveValue(`Template ${initialTemplateCount + 1}`);
 
-  await page.locator('.templates-mobile-categories-section').getByRole('button', { name: 'New category' }).click();
+  await page.locator('.templates-mobile-categories-section').getByRole('button', { name: 'Add category' }).click();
 
   await expect(page.locator('.templates-mobile-module-tabs')).toContainText('Module 1');
   const createdName = page.locator('.templates-mobile-categories-section input[data-mobile-category-id]').last();
   await expect(createdName).toHaveValue('Category 1');
   await expect(createdName).toBeFocused();
+  await createdName.fill('New category on phone');
+  await createdName.press('Enter');
+  await page.getByRole('button', { name: 'Save', exact: true }).click();
+  await page.locator('.templates-mobile-back-button').click();
+  await expect(templates).toHaveCount(initialTemplateCount + 1);
+  await page.reload();
+  await expect(templates).toHaveCount(initialTemplateCount + 1);
+  await templates.filter({ hasText: `Template ${initialTemplateCount + 1}` }).click();
+  await expect(createdName).toHaveValue('New category on phone');
 });
 
 test('mobile document details trap focus, close on Escape, and restore More', async ({ page }) => {
@@ -223,14 +239,20 @@ test('mobile document details trap focus, close on Escape, and restore More', as
 
   const opener = page.locator('.mobile-doc-card').first().getByLabel('More', { exact: true });
   await opener.click();
-  await page.getByRole('menuitem', { name: 'Preview & details' }).click();
+  await page.getByRole('menuitem', { name: 'Details', exact: true }).click();
 
   const dialog = page.getByRole('dialog', { name: /details$/ });
   const close = dialog.getByLabel('Close details', { exact: true });
   await expect(dialog).toBeVisible();
   await expect(close).toBeFocused();
 
-  await dialog.getByRole('button', { name: 'Open file' }).focus();
+  // Share and, when available, Download now follow Open file.
+  await expect(dialog.getByRole('button', { name: 'Open file' })).toBeVisible();
+  await dialog.evaluate(async el => Promise.allSettled(el.getAnimations({subtree:true})
+    .filter(a => Number.isFinite(a.effect?.getTiming().iterations)).map(a => a.finished)));
+  const last = dialog.getByRole('button').last();
+  await page.keyboard.press('Shift+Tab');
+  await expect(last).toBeFocused();
   await page.keyboard.press('Tab');
   await expect(close).toBeFocused();
 
@@ -267,7 +289,7 @@ test('Entities yields focus and Escape to real Share, Move/Copy, and color layer
 
   const entities = page.getByRole('dialog', { name: 'Entities' });
   await entities.getByRole('button', { name: 'Select' }).click();
-  await entities.getByRole('button', { name: 'All' }).click();
+  await entities.getByRole('button', { name: 'Select all', exact: true }).click();
 
   const shareOpener = entities.getByLabel('Share', { exact: true });
   await shareOpener.click();
@@ -278,12 +300,17 @@ test('Entities yields focus and Escape to real Share, Move/Copy, and color layer
   await expect(entities).toBeVisible();
   await expect(shareOpener).toBeFocused();
 
-  await entities.getByRole('button', { name: 'Move/Copy' }).click();
-  const move = page.getByRole('dialog', { name: 'Move or copy items' });
-  await expect(move.getByLabel('Close', { exact: true })).toBeFocused();
-  await page.keyboard.press('Escape');
-  await expect(move).toHaveCount(0);
-  await expect(entities).toBeVisible();
+  // Since 2026-10-02 both actions open the destination dialog in their own mode.
+  for (const action of ['Move', 'Copy']) {
+    const opener = entities.getByRole('button', { name: action, exact: true });
+    await opener.click();
+    const move = page.getByRole('dialog', { name: `${action} items` });
+    await expect(move.getByLabel('Close', { exact: true })).toBeFocused();
+    await page.keyboard.press('Escape');
+    await expect(move).toHaveCount(0);
+    await expect(entities).toBeVisible();
+    await expect(opener).toBeFocused();
+  }
 
   await entities.getByRole('button', { name: 'Done' }).click();
   await entities.getByLabel('Edit color', { exact: true }).first().click();
@@ -299,7 +326,11 @@ test('Entities yields focus and Escape to real Share, Move/Copy, and color layer
 test('named mobile controls provide at least 44px hit geometry', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
 
-  const effectiveHitBox = (locator) => locator.evaluate((element) => {
+  const effectiveHitBox = (locator) => locator.evaluate(async (element) => {
+    await document.fonts.ready;
+    for (let node = element; node; node = node.parentElement) {
+      await Promise.allSettled(node.getAnimations().filter(a => Number.isFinite(a.effect?.getTiming().iterations)).map(a => a.finished));
+    }
     const rect = element.getBoundingClientRect();
     const pseudo = getComputedStyle(element, '::after');
     const hasHitPseudo = pseudo.display !== 'none' && pseudo.content !== 'none';
@@ -326,11 +357,20 @@ test('named mobile controls provide at least 44px hit geometry', async ({ page }
       }
     }
     const sampleX = (hit.left + hit.right) / 2;
-    const topTarget = document.elementFromPoint(sampleX, hit.top + 1);
-    const bottomTarget = document.elementFromPoint(sampleX, hit.bottom - 1);
+    // A pseudo-element can be decorative, or padded under a neighbour.
+    // Check a real contiguous tap target, including its first and last pixel.
+    const owns = (x, y) => element.contains(document.elementFromPoint(x, y));
+    // Walk whole pixels relative to the control. A centred sheet can
+    // start on a fractional pixel, including inside the first row.
+    let hitTop = rect.y + Math.floor(rect.height / 2);
+    let hitBottom = hitTop;
+    while (hitTop > 0 && owns(sampleX, hitTop - 1)) hitTop--;
+    while (hitBottom < innerHeight && owns(sampleX, hitBottom)) hitBottom++;
+    const topTarget = document.elementFromPoint(sampleX, hitTop);
+    const bottomTarget = document.elementFromPoint(sampleX, hitBottom - 1);
     return {
       width: Math.max(0, hit.right - hit.left),
-      height: Math.max(0, hit.bottom - hit.top),
+      height: Math.min(hit.bottom - hit.top, hitBottom - hitTop),
       topHittable: topTarget === element || element.contains(topTarget),
       bottomHittable: bottomTarget === element || element.contains(bottomTarget),
     };
@@ -341,13 +381,27 @@ test('named mobile controls provide at least 44px hit geometry', async ({ page }
     const controlBox = await control.boundingBox();
     expect(rowBox).not.toBeNull();
     expect(controlBox).not.toBeNull();
-    expect(controlBox.x - rowBox.x).toBeCloseTo(3, 0);
-    expect(controlBox.width).toBeGreaterThanOrEqual(44);
+    const grip = await control.evaluate((el) => el.hasAttribute('data-drag-rearrange-handle'));
+    // The 24px grip and the 44px More button have different visible
+    // offsets. Both need 44 usable pixels before the next column.
+    expect(controlBox.x - rowBox.x).toBeCloseTo(grip ? 12 : 4, 0);
+    const targets = await control.evaluate((el) => {
+      const box = el.getBoundingClientRect();
+      const y = box.y + box.height / 2;
+      const owns = (x) => el.contains(document.elementFromPoint(x, y));
+      let left = Math.floor(box.x + box.width / 2);
+      let end = left;
+      while (left > 0 && owns(left - 1)) left--;
+      while (end < innerWidth && owns(end)) end++;
+      return { width: end - left, end, next: el.nextElementSibling?.getBoundingClientRect().left };
+    });
+    expect(targets.width).toBeGreaterThanOrEqual(44);
+    if (grip) expect(targets.end).toBeLessThanOrEqual(targets.next);
   };
 
   await openHub(page, 'documents', false, true);
   for (const control of [
-    page.getByRole('button', { name: 'Upload' }).first(),
+    page.locator('.documents-mobile-search-actions .hub-mobile-primary-action'),
     page.locator('.mobile-header-select-button'),
     page.locator('.documents-mobile-filter'),
     page.getByRole('button', { name: 'Open account menu' }),
@@ -402,13 +456,18 @@ test('named mobile controls provide at least 44px hit geometry', async ({ page }
     page.locator('.templates-mobile-back-button:visible'),
     page.getByRole('button', { name: 'Entities' }),
     page.locator('[data-drag-rearrange-handle]:visible').first(),
-    page.locator('.templates-mobile-category-toggle:visible').first(),
+    // The whole category row expands, including the name when closed.
+    page.locator('.templates-mobile-category-row:visible').first(),
   ]) {
     const detailHit = await effectiveHitBox(control);
     expect(detailHit.width).toBeGreaterThanOrEqual(44);
-    expect(detailHit.height).toBeGreaterThanOrEqual(44);
+    expect(detailHit.height, String(control)).toBeGreaterThanOrEqual(44);
   }
 
+  const category = page.locator('.templates-mobile-category-row:visible').first();
+  const before = await category.getAttribute('aria-expanded');
+  await category.locator('.templates-mobile-category-toggle').click();
+  await expect(category).toHaveAttribute('aria-expanded', before === 'true' ? 'false' : 'true');
   await page.getByRole('button', { name: 'Entities' }).click();
   const entitiesDialog = page.getByRole('dialog', { name: 'Entities' });
   for (const control of [
@@ -418,7 +477,7 @@ test('named mobile controls provide at least 44px hit geometry', async ({ page }
   ]) {
     const entityHit = await effectiveHitBox(control);
     expect(entityHit.width).toBeGreaterThanOrEqual(44);
-    expect(entityHit.height).toBeGreaterThanOrEqual(44);
+    expect(entityHit.height, String(control)).toBeGreaterThanOrEqual(44);
   }
 });
 
@@ -466,21 +525,37 @@ test('completed edge swipe navigates once while a second gesture is ignored duri
 test('desktop and mobile document Share controls preserve document semantics', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await openHub(page, 'documents');
+  // SurveyHub opens Document access for owners, then Invite opens Share.
+  const checkDocumentInvite = async (name) => {
+    const access = page.getByRole('dialog', { name: `Document access: ${name}`, exact: true });
+    await expect(access.getByText(name, { exact: true })).toBeVisible();
+    await access.getByRole('button', { name: 'Invite', exact: true }).click();
+    const share = page.getByRole('dialog', { name: 'Share document', exact: true });
+    await expect(share.getByText(name, { exact: true })).toBeVisible();
+    await share.getByRole('button', { name: 'Close', exact: true }).click();
+    await access.getByRole('button', { name: 'Close', exact: true }).click();
+    await expect(access).toHaveCount(0);
+  };
+  const ownerName = 'Package 2 — Rev 4 — IC.pdf';
+  const viewerName = 'RFI-014 Lobby Camera Coverage.pdf';
   const previewAside = page.locator('aside').filter({ has: page.getByLabel('Share', { exact: true }) });
-  const selectedName = await previewAside.locator(':scope > div').nth(1).textContent();
+  const desktopRow = name => page.locator('.documents-desktop-card [data-document-id]', { hasText: name });
+  await desktopRow(viewerName).click();
+  await expect(previewAside.getByLabel('Share', { exact: true })).toBeDisabled();
+  await desktopRow(ownerName).click();
+  await expect(previewAside.getByText(ownerName, { exact: true })).toBeVisible();
   await previewAside.getByLabel('Share', { exact: true }).click();
-  await expect(page.getByText('Share document', { exact: true })).toBeVisible();
-  const desktopShareClose = page.getByLabel('Close', { exact: true }).last();
-  await expect(desktopShareClose.locator('..').getByText(selectedName, { exact: true })).toBeVisible();
-  await desktopShareClose.click();
+  await checkDocumentInvite(ownerName);
 
   await page.setViewportSize({ width: 390, height: 844 });
   await openHub(page, 'documents', false, true);
-  const mobileRow = page.locator('.mobile-doc-card').first();
+  await page.locator('.mobile-doc-card', { hasText: viewerName }).getByLabel('More', { exact: true }).click();
+  await expect(page.getByRole('menuitem', { name: 'Share' })).toBeDisabled();
+  await page.keyboard.press('Escape');
+  const mobileRow = page.locator('.mobile-doc-card', { hasText: ownerName });
   const mobileName = await mobileRow.locator('.mobile-card-title').textContent();
   await mobileRow.getByLabel('More', { exact: true }).click();
   await page.getByRole('menuitem', { name: 'Share' }).click();
-  await expect(page.getByText('Share document', { exact: true })).toBeVisible();
-  const mobileShareClose = page.getByLabel('Close', { exact: true }).last();
-  await expect(mobileShareClose.locator('..').getByText(mobileName, { exact: true })).toBeVisible();
+  expect(mobileName).toBe(ownerName);
+  await checkDocumentInvite(mobileName);
 });

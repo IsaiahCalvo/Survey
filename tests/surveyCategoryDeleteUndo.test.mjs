@@ -67,9 +67,16 @@ test('every rail category delete (swipe, right-click, select mode) acts at once'
 
 test('several Survey Markers at once (select mode, copy mode) go in one Undo step, no question', () => {
   assert.doesNotMatch(RAIL, /Are you sure you want to delete/);
-  const helper = RAIL.slice(RAIL.indexOf('const deleteSurveyMarkersNow = (ids) => {'), RAIL.indexOf('const surveyMarkerSwipeActions'));
-  assert.match(helper, /deleteSurveyMarkers\(list\);/);
-  assert.match(helper, /action: \{ label: 'Undo', onClick: \(\) => onUndoLastChange\(\) \}/);
+  const helper = RAIL.slice(RAIL.indexOf('const deleteSurveyMarkersNow = async (ids, name) => {'), RAIL.indexOf('const surveyMarkerSwipeActions'));
+  assert.match(helper, /if \(!mayDeleteMarkers\(list\)\)/);
+  assert.match(helper, /deleteRailMarkers\(list, label\);\s*return;/);
+  assert.match(RAIL, /delete: mayDeleteMarkers\(Object.keys\(selectedItemsForCategory\)/);
+  assert.match(RAIL, /disabled=\{!Object.values\(copiedItemSelection\).some\(Boolean\) \|\| !canDeleteCopiedMarkers\}/);
+  const offer = VIEWER.slice(VIEWER.indexOf('const deleteRailMarkers = useCallback('), VIEWER.indexOf('}, [markerOffer, offerVisible'));
+  assert.match(offer, /handleDeleteSurveyMarkers\(ids\);/);
+  assert.match(offer, /!markerStepCurrent\(markerOffer\)/);
+  assert.match(offer, /action: \{ label: 'Undo', id: .*onClick: undo \}/);
+  assert.match(offer, /handleUndoRef.current\?\.\(\)/);
   assert.equal((RAIL.match(/deleteSurveyMarkersNow\((selectedIds|selectedItemIds)\);/g) || []).length, 2);
   // The viewer's family delete is one step for markers on any page.
   assert.match(VIEWER, /deleteSurveyMarkers: handleDeleteSurveyMarkers,\n/);

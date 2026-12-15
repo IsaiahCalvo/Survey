@@ -7,9 +7,11 @@
 // one is fine) so the app has a functions client to call; the route below
 // answers instead of the server.
 import { test, expect } from '@playwright/test';
-import { useDoorAgentTemplate } from './surveyAgentTemplate.mjs';
+import { seedAgentConsent, useDoorAgentTemplate } from './surveyAgentTemplate.mjs';
 import { stat } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
+
+test.beforeEach(seedAgentConsent);
 
 // A tool result the model asked for; the app puts the survey context in
 // (tool call id ctx-...) before the first step on its own.
@@ -104,7 +106,8 @@ async function readMarker(page) {
 // open the chat again.
 async function clearFixtureNotice(page, panel) {
   await page.getByRole('button', { name: 'Dismiss' }).first().click({ timeout: 5_000 }).catch(() => {});
-  if (!(await panel.isVisible())) await page.getByRole('button', { name: 'Open Survey agent chat' }).click();
+  // During the exit fade the panel is visible but no longer interactive.
+  if (await panel.getAttribute('hidden') !== null) await page.getByRole('button', { name: 'Open Survey agent chat' }).click();
 }
 
 test('Survey agent fills an item from a typed message and undoes it', async ({ page }) => {
@@ -740,7 +743,8 @@ test('Send voice log stores the turn timeline, with no audio or keys', async ({ 
   // The fixture's "Redactions are not applied" notice sits over the panel's
   // foot. Dismissing it is a tap outside the chat, so open the chat again.
   await page.getByRole('button', { name: 'Dismiss' }).first().click({ timeout: 5_000 }).catch(() => {});
-  if (!(await panel.isVisible())) await page.getByRole('button', { name: 'Open Survey agent chat' }).click();
+  // During the exit fade the panel is visible but no longer interactive.
+  if (await panel.getAttribute('hidden') !== null) await page.getByRole('button', { name: 'Open Survey agent chat' }).click();
   await panel.getByRole('button', { name: 'Send voice log' }).click();
   await expect(panel.getByRole('button', { name: 'Voice log sent' })).toBeVisible();
   expect(logs).toHaveLength(1);

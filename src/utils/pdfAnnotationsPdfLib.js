@@ -133,6 +133,9 @@ import {
   getTextMarkupPageGeometry,
   viewportPointToPdfPoint,
 } from './pdfNativeExport/adapters/textMarkup.js';
+import { dropUnreachableObjects } from './exportPdfBytes.js';
+import { PENDING_REDACTION_OUTLINE_PDF_RGB } from './pdfRedactionAppearance.js';
+import { DRAWN_CENTERED_STROKE_CONTRACT } from './shapeCommitGeometry.js';
 import { sanitizeUnappliedRedactionsForExport } from './pdfRedactionSafety.js';
 // Linear min/max: a spread over a sampled point list overflows the call stack
 // and used to make a big cloud vanish from the export (see arrayExtrema.js).
@@ -4956,9 +4959,21 @@ const applyNativePdfAnnotationRemovalPlan = ({
   }
 
   for (const { annots, indices } of removalsByPage.values()) {
-    [...indices.keys()]
-      .sort((left, right) => right - left)
-      .forEach((index) => annots.remove(index));
+    // Popups and replies point back to their parent. Leaving either link
+    // intact keeps the removed contents reachable in the exported PDF.
+    const removed = new Set([...indices.keys()].map(index => annots.get(index)));
+    for (let index = annots.size() - 1; index >= 0; index -= 1) {
+      const entry = pdfDoc.context.lookup(annots.get(index));
+      if (indices.has(index) || (entry instanceof PDFDict
+        && entry.get(PDFName.of('Subtype')) === PDFName.of('Popup')
+        && removed.has(entry.get(PDFName.of('Parent'))))) {
+        annots.remove(index);
+      } else if (entry instanceof PDFDict && removed.has(entry.get(PDFName.of('IRT')))) {
+        // A surviving reply becomes a standalone comment.
+        entry.delete(PDFName.of('IRT'));
+        entry.delete(PDFName.of('RT'));
+      }
+    }
   }
 };
 
@@ -6966,8 +6981,8 @@ const drawFlattenedSymbolStamp = (page, obj, pageHeight) => {
   return 1;
 };
 
-const drawFlattenedObject = (page, obj, pageHeight, fonts, offset = { x: 0, y: 0 }, stampImages = new Map(), pageSize = null) => {
-  const drawn = drawFlattenedObjectInk(page, obj, pageHeight, fonts, offset, stampImages, pageSize);
+const drawFlattenedObject = (page, obj, pageHeight, fonts, offset = { x: 0, y: 0 }, stampImages = new Map(), pageSize = null, target = 'appearance') => {
+  const drawn = drawFlattenedObjectInk(page, obj, pageHeight, fonts, offset, stampImages, pageSize, target);
   if (drawn && obj?.data?.hatch) drawFlattenedHatch(page, obj, pageHeight, offset);
   return drawn ? drawn + drawFlattenedMeasureReadings(page, obj, pageHeight, fonts, offset) : drawn;
 };
@@ -6994,7 +7009,7 @@ const drawFlattenedHatch = (page, obj, pageHeight, offset = { x: 0, y: 0 }) => {
   return paint.segments.length;
 };
 
-const drawFlattenedObjectInk = (page, obj, pageHeight, fonts, offset = { x: 0, y: 0 }, stampImages = new Map(), pageSize = null) => {
+const drawFlattenedObjectInk = (page, obj, pageHeight, fonts, offset = { x: 0, y: 0 }, stampImages = new Map(), pageSize = null, target = 'appearance') => {
   if (!obj || typeof obj !== 'object') return 0;
   // Nightly 'link-tool': a link prints its border only (no fill).
   if (isLinkMark(obj)) {
@@ -7013,7 +7028,11 @@ const drawFlattenedObjectInk = (page, obj, pageHeight, fonts, offset = { x: 0, y
     // Imported links have no app-side paint. Count the no-op as handled so the
     // native border can be removed without sending it through the underline path.
     if (markupType === 'link' && obj.isPdfImported) return 1;
-    if (markupType === 'redact' && obj.data.applied !== true) return 1;
+    // An imported replacement suppresses its native appearance once drawn.
+    // Keep a pending redaction hollow so the page underneath remains readable.
+    const pending = markupType === 'redact' && obj.data.applied !== true;
+    // Locally marked, unapplied areas stay out of print until applied.
+    if (pending && !isPdfImportedObject(obj)) return 1;
     let count = 0;
     obj.data.quads.forEach((quad) => {
       const left = Math.min(Number(quad.x1), Number(quad.x2), Number(quad.x3), Number(quad.x4));
@@ -7032,9 +7051,14 @@ const drawFlattenedObjectInk = (page, obj, pageHeight, fonts, offset = { x: 0, y
         drawSvgPathLinear(page, path, {
           x: 0,
           y: pageHeight,
-          color: markupType === 'redact' ? rgb(0, 0, 0) : color.color,
-          opacity: markupType === 'redact' ? 1 : opacity,
-          blendMode: markupType === 'highlight' ? BlendMode.Multiply : undefined,
+          ...(pending ? {
+            borderColor: rgb(...PENDING_REDACTION_OUTLINE_PDF_RGB),
+            borderWidth: Number.isFinite(obj.data.lineWidth) ? Math.max(0, obj.data.lineWidth) : 1.2,
+          } : {
+            color: markupType === 'redact' ? rgb(0, 0, 0) : color.color,
+            opacity: markupType === 'redact' ? 1 : opacity,
+            blendMode: markupType === 'highlight' ? BlendMode.Multiply : undefined,
+          }),
         });
       } else if (markupType === 'squiggly') {
         const y = bottom - Math.max(0.6, (bottom - top) * 0.08);
@@ -7093,7 +7117,7 @@ const drawFlattenedObjectInk = (page, obj, pageHeight, fonts, offset = { x: 0, y
         shiftedChild.width = 0;
         shiftedChild.height = 0;
       }
-      return sum + drawFlattenedObject(page, shiftedChild, pageHeight, fonts, offset, stampImages);
+      return sum + drawFlattenedObject(page, shiftedChild, pageHeight, fonts, offset, stampImages, null, target);
     }, 0);
   }
   const type = String(obj.type || '').toLowerCase();
@@ -7182,6 +7206,14 @@ const drawFlattenedObjectInk = (page, obj, pageHeight, fonts, offset = { x: 0, y
     page.pushOperators(popGraphicsState());
     return 1;
   }
+  // The SVG and canvas renderers put legacy borders inside their bounds.
+  // New shapes store their path centreline. Cloud outlines have their own geometry.
+  // An editable PDF appearance also supplies the path on re-import. Insetting
+  // that path would shrink the mark again on every save and reopen.
+  const borderInset = target === 'print' && Number(shifted?.strokeWidth) > 0
+    && shifted.globalCompositeOperation !== 'multiply'
+    && shifted.data?.strokeRenderContract !== DRAWN_CENTERED_STROKE_CONTRACT
+    ? strokeWidth / 2 : 0;
   if (type === 'rect') {
     if (isStickyNoteGlyphObject(shifted)) {
       const angle = Number(shifted?.angle) || 0;
@@ -7249,6 +7281,11 @@ const drawFlattenedObjectInk = (page, obj, pageHeight, fonts, offset = { x: 0, y
     if (drawFlattenedCloud(page, shifted, pageHeight)) {
       return 1;
     }
+    const off = hasBorder ? borderInset : 0;
+    const x = left + off;
+    const y = top + off;
+    const w = Math.max(0, width - off * 2);
+    const h = Math.max(0, height - off * 2);
     // Owner Test 15 (2026-10-02): a see-through border never shows the fill
     // under its inner half - the fill is the box pulled in by half the
     // stroke width (shapeFillKnockout.js), painted first; the border is then
@@ -7259,7 +7296,7 @@ const drawFlattenedObjectInk = (page, obj, pageHeight, fonts, offset = { x: 0, y
       strokeWidth,
       opacity: objectOpacity,
     })) {
-      const inner = insetRectForFill({ x: left, y: top, width, height }, strokeWidth);
+      const inner = insetRectForFill({ x, y, width: w, height: h }, strokeWidth);
       const fillOnly = { color: common.color, opacity: common.opacity, borderWidth: 0, blendMode: common.blendMode };
       const strokeOnly = {
         color: undefined,
@@ -7269,7 +7306,7 @@ const drawFlattenedObjectInk = (page, obj, pageHeight, fonts, offset = { x: 0, y
         blendMode: common.blendMode,
       };
       if (angle) {
-        const center = { x: left + width / 2, y: top + height / 2 };
+        const center = { x: x + w / 2, y: y + h / 2 };
         const pathOf = (box) => {
           const points = [
             { x: box.x, y: box.y }, { x: box.x + box.width, y: box.y },
@@ -7280,7 +7317,7 @@ const drawFlattenedObjectInk = (page, obj, pageHeight, fonts, offset = { x: 0, y
         if (inner.width > 0 && inner.height > 0) {
           drawSvgPathLinear(page, pathOf(inner), { x: 0, y: pageHeight, ...fillOnly });
         }
-        drawSvgPathLinear(page, pathOf({ x: left, y: top, width, height }), { x: 0, y: pageHeight, ...strokeOnly });
+        drawSvgPathLinear(page, pathOf({ x, y, width: w, height: h }), { x: 0, y: pageHeight, ...strokeOnly });
       } else {
         if (inner.width > 0 && inner.height > 0) {
           page.drawRectangle({
@@ -7288,23 +7325,23 @@ const drawFlattenedObjectInk = (page, obj, pageHeight, fonts, offset = { x: 0, y
           });
         }
         page.drawRectangle({
-          x: left, y: getPdfY(pageHeight, top + height), width, height, ...strokeOnly,
+          x, y: getPdfY(pageHeight, y + h), width: w, height: h, ...strokeOnly,
           ...(rectDash ? { borderDashArray: rectDash, borderDashPhase: 0 } : {}),
         });
       }
       return 1;
     }
     if (angle) {
-      const center = { x: left + width / 2, y: top + height / 2 };
+      const center = { x: x + w / 2, y: y + h / 2 };
       const points = [
-        { x: left, y: top }, { x: left + width, y: top },
-        { x: left + width, y: top + height }, { x: left, y: top + height },
+        { x, y }, { x: x + w, y },
+        { x: x + w, y: y + h }, { x, y: y + h },
       ].map((point) => rotateAppPoint(point, center, angle));
       const d = `${points.map((point, index) => `${index ? 'L' : 'M'} ${point.x} ${point.y}`).join(' ')} Z`;
       drawSvgPathLinear(page, d, { x: 0, y: pageHeight, ...common });
     } else {
       page.drawRectangle({
-        x: left, y: getPdfY(pageHeight, top + height), width, height, ...common,
+        x, y: getPdfY(pageHeight, y + h), width: w, height: h, ...common,
         ...(rectDash ? { borderDashArray: rectDash, borderDashPhase: 0 } : {}),
       });
     }
@@ -7312,9 +7349,11 @@ const drawFlattenedObjectInk = (page, obj, pageHeight, fonts, offset = { x: 0, y
   }
   if (type === 'circle' || type === 'ellipse') {
     const radius = Number(shifted?.radius) || Math.max(width, height) / 2 || 10;
-    const xRadius = (Number(shifted?.rx) || radius) * scaleX;
-    const yRadius = (Number(shifted?.ry) || radius) * scaleY;
-    const cx = left + xRadius; const cy = top + yRadius;
+    const rx = (Number(shifted?.rx) || radius) * scaleX;
+    const ry = (Number(shifted?.ry) || radius) * scaleY;
+    const cx = left + rx; const cy = top + ry;
+    const xRadius = Math.max(0, rx - borderInset);
+    const yRadius = Math.max(0, ry - borderInset);
     const angle = Number(shifted?.angle) || 0;
     const common = { borderColor: stroke?.color, borderWidth: strokeWidth, color: fill?.color, opacity: fill?.opacity ?? 1, borderOpacity: stroke?.opacity, blendMode: shifted?.globalCompositeOperation === 'multiply' ? BlendMode.Multiply : undefined };
     // UX 2026-09-09: an ellipse/circle carrying the Cloud style prints its
@@ -8211,7 +8250,7 @@ export const savePDFWithFlattenedRegularAnnotationsForPrint = async (
           return;
         }
         const drawnCount = drawFlattenedSafely('object', obj, () => drawFlattenedObject(
-          page, obj, pageHeight, fonts, { x: 0, y: 0 }, stampImages, pageSize,
+          page, obj, pageHeight, fonts, { x: 0, y: 0 }, stampImages, pageSize, 'print',
         ));
         flattenedPrintAnnotationsAdded += drawnCount;
         trackEditedImportDraw(pageNumber, obj, drawnCount);
@@ -8320,6 +8359,7 @@ export const savePDFWithFlattenedRegularAnnotationsForPrint = async (
   // See the export path: appearances are already regenerated by the writer.
   sanitizeUnappliedRedactionsForExport(pdfDoc);
   await reflectPdfPagePresentations(pdfDoc, options?.pageTransformations || source.presentations || {});
+  dropUnreachableObjects(pdfDoc);
   const pdfBytes = await pdfDoc.save({ updateFieldAppearances: false, useObjectStreams: !Object.values(options?.pageTransformations || source.presentations || {}).some(state => state?.mirrorH || state?.mirrorV) });
   console.log('[PDFPrintFlatten] pdf bytes generated ' + JSON.stringify({
     actionType,
@@ -8804,12 +8844,30 @@ export const savePDFWithAnnotationsPdfLib = async (pdfFile, annotationsByPage, p
       collectFormFieldValues(annotationsByPage),
     );
 
+    // Project ZIPs cannot show the per-document review UI. Omit a file
+    // if a failed replacement could expose an old comment or lose edits.
+    if (options?.requireCompleteAnnotations) {
+      const expectedSkips = new Set([
+        'form-field-value-written-to-acroform', 'imported-pdf-native-preserved',
+        'legacy-survey-marker-rendered-from-marker-state', 'survey-marker-export-excluded',
+        'scoped-annotation-export-excluded',
+      ]);
+      if (exportDiagnostics.deletedImportedNativeCopiesRemoveMisses
+        || exportDiagnostics.editedImportedNativeCopiesRemoveMisses
+        || formFieldDiagnostics.formFieldValuesSkipped
+        || formFieldDiagnostics.formFieldAppearanceError
+        || Object.keys(exportDiagnostics.skippedByReason).some(reason => !expectedSkips.has(reason))) {
+        throw new Error('Could not apply every saved change to the PDF.');
+      }
+    }
+
     // Save the PDF. updateFieldAppearances is off because the form writer above
     // already regenerated appearances inside its own try/catch — letting save()
     // redo it would let one awkward field throw the whole export away.
     const redactionsSanitized = actionType === 'pdf-apply-redactions-source' ? 0 : sanitizeUnappliedRedactionsForExport(pdfDoc);
     if (redactionsSanitized > 0) options?.onRedactionsSanitized?.(redactionsSanitized);
     await reflectPdfPagePresentations(pdfDoc, options?.pageTransformations || source.presentations || {});
+    dropUnreachableObjects(pdfDoc);
     const pdfBytes = await pdfDoc.save({ updateFieldAppearances: false, useObjectStreams: !Object.values(options?.pageTransformations || source.presentations || {}).some(state => state?.mirrorH || state?.mirrorV) });
     pdfExportDebug('[PDFImportedEditExport] summary ' + JSON.stringify({
       actionType,

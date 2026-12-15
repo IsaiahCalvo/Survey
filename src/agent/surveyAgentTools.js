@@ -467,6 +467,7 @@ export function createSurveyAgentToolbox({
   // What the person said this turn (runSurveyAgentTurn, live talk), for the
   // add rule in create_item. null: not known, so the rule stays out.
   let turnText = null;
+  let correction = null;
   let markupOpenedThisTurn = false;
   const extras = new Map((extraTools || []).map((t) => [String(t.name).replace(/^survey_/, ''), t]));
 
@@ -960,6 +961,19 @@ export function createSurveyAgentToolbox({
       // Only lines the person spoke about (#2302): the rest is left as it
       // was, and said back so the model can ask or keep it in the note.
       const heardNow = typeof heard === 'function' ? heard() : heard;
+      // “No, D-118” after Undo changes only the target of the preceding
+      // answer. Never infer other lines or values, or overwrite an answer.
+      const previous = correction;
+      correction = null;
+      const target = typeof heardNow === 'string'
+        ? heardNow.trim().match(/^no[, ]+([a-z0-9-]+)[.!]?$/i)?.[1] : null;
+      const source = previous && b.markers[previous.itemId];
+      const canMove = source && previous.itemId !== itemId && target && sameName(marker.name, target)
+        && source.moduleId === marker.moduleId && source.categoryId === marker.categoryId
+        && Object.values(b.markers).filter(m => sameName(m?.name, target)).length === 1
+        && named.length === 1 && !allLines && !addition && !entitySaid
+        && named[0]?.checklist_item_id === previous.id && named[0]?.value === previous.after
+        && !marker.checklistResponses?.[previous.id]?.selection;
       const notSaid = [];
       // Words that cover every line ("all done"; "installed" in an
       // installation module) hold nothing back. A fault ("no power" in a
@@ -982,7 +996,7 @@ export function createSurveyAgentToolbox({
           // A line named only inside a fault ("no power" and "Power at door")
           // takes a fail answer, never a pass.
           const words = fault && !fails ? withoutFaults(heardNow) : heardNow;
-          if (!line || lineWasSaid(itemText(line), words, { shared })) return true;
+          if (canMove || !line || lineWasSaid(itemText(line), words, { shared })) return true;
           if (failOnly && fails) return true;
           if (fault && !fails && lineWasSaid(itemText(line), heardNow, { shared })) {
             faultOnly.push(itemText(line));
@@ -1633,7 +1647,13 @@ export function createSurveyAgentToolbox({
     // The chat's own Undo, by voice: "no, that was D-118" or "undo that".
     undo_last_turn() {
       bridge();
+      correction = null;
       const result = undoLastTurn?.();
+      const prior = result?.previousChange;
+      const fields = prior?.fields?.filter(field => field.type !== 'autoEntity');
+      if (result?.reverted === 1 && !result.kept && fields?.length === 1 && fields[0].type === 'answer') {
+        correction = { itemId: prior.itemId, id: fields[0].id, after: fields[0].after };
+      }
       if (!result) throw new ToolError('There is nothing of yours to take back in this chat.');
       const kept = result.kept ? `, ${result.kept} kept because they were changed again since` : '';
       return { content: `Took back the last changes: ${result.reverted} reverted${kept}.` };
@@ -1644,11 +1664,13 @@ export function createSurveyAgentToolbox({
     /** What the person said this turn; create_item's add rule reads it. */
     setTurnText(text) {
       markupOpenedThisTurn = false;
+      correction = null;
       turnText = typeof text === 'string' ? text : null;
     },
     /** Live talk: the person is speaking and their words aren't in yet. */
     setTurnPending() {
       markupOpenedThisTurn = false;
+      correction = null;
       turnText = TURN_PENDING;
     },
     async run(name, input) {

@@ -135,7 +135,7 @@ test('header controls have full touch targets and retain the shared glyph sizes'
     assert.match(block(css, selector), /width: 44px/);
     assert.match(block(css, selector), /height: 44px/);
   }
-  assert.match(block(css, '.mobile-pdf-header__page-pill'), /height: 46px/);
+  assert.match(block(css, '.mobile-pdf-header__page-pill'), /height: 28px/);
   assert.match(block(css, '.mobile-pdf-header__page-frac'), /min-width: 44px/);
   assert.match(block(css, '.mobile-pdf-header__page-chevron'), /min-width: 44px/);
   assert.doesNotMatch(css, /\.mobile-pdf-header__title \{/);

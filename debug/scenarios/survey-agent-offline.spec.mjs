@@ -5,9 +5,11 @@
 // Needs VITE_SUPABASE_URL / VITE_SUPABASE_ANON_KEY set to any value (a fake
 // one is fine) so the app has a functions client.
 import { test, expect } from '@playwright/test';
-import { useDoorAgentTemplate } from './surveyAgentTemplate.mjs';
+import { seedAgentConsent, useDoorAgentTemplate } from './surveyAgentTemplate.mjs';
 import { stat } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
+
+test.beforeEach(seedAgentConsent);
 
 const root = resolve(import.meta.dirname, '..', '..');
 const PDF_FILE = 'print-fidelity.pdf';
