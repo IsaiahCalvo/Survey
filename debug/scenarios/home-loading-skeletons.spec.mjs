@@ -585,3 +585,26 @@ test('Documents search stays readable beside Sort and New / Import', async ({ pa
     })).toBeGreaterThanOrEqual(0);
   }
 });
+
+for (const mobile of [false, true]) {
+  test(`Documents creates only cloud copies in a mixed selection (${mobile ? 'phone' : 'desktop'})`, async ({ page }) => {
+    await page.setViewportSize(mobile ? { width: 390, height: 844 } : { width: 1440, height: 900 });
+    await page.addInitScript(() => {
+      const doc = { user_id: 'u1', pages: 1, file_size: 1024, updated_at: new Date().toISOString() };
+      localStorage.setItem('mobileWorkflowDocuments', JSON.stringify([
+        { ...doc, id: 'device-one', name: 'Local.pdf', device_file: true },
+        { ...doc, id: 'cloud', name: 'Cloud.pdf' },
+      ]));
+    });
+    await page.goto('/?hubPreview=1&tab=documents&workflowE2E=1' + (mobile ? '&mobileNav=tabs&nativeShell=expo' : ''));
+    const button = name => page.getByRole('button', { name, exact: true }).filter({ visible: true }).first();
+    if (mobile) await button('Select').click();
+    for (const name of ['Local.pdf', 'Cloud.pdf']) {
+      await page.getByText(name, { exact: true }).filter({ visible: true }).first().click({ modifiers: mobile ? [] : ['ControlOrMeta'] });
+      if (mobile && name === 'Local.pdf') await expect(button('Duplicate')).toBeDisabled();
+    }
+    await button('Duplicate').click();
+    await expect(page.getByText('Cloud-copy.pdf', { exact: true }).filter({ visible: true }).first()).toBeVisible();
+    await expect(page.getByText('Local-copy.pdf', { exact: true })).toHaveCount(0);
+  });
+}
