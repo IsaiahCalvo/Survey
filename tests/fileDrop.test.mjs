@@ -163,7 +163,7 @@ test('phone layout (the shared screen rule) takes no drops; desktop does', () =>
 
 test('wiring: drops reuse the Upload button path, never a second one', () => {
   const dashboard = read('src/Dashboard.jsx');
-  assert.match(dashboard, /const uploadBrowserPdf = async \(file, \{ projectId = null, openAfterUpload = true, waitForStorage = false, askDuplicates = true, checkedSheet = null, onDocument = null, onError = null \} = \{\}\) =>/);
+  assert.match(dashboard, /const uploadBrowserPdf = async \(file, \{ projectId = null, openAfterUpload = true, waitForStorage = false, askDuplicates = true, checkedSheet = null, onDocument = null, onError = null, replaceDocId = null \} = \{\}\) =>/);
   assert.match(dashboard, /await uploadBrowserPdf\(file, \{ projectId, openAfterUpload \}\);/, 'the file picker goes through the shared path');
   // The upload check / review (Nightly) may hand back several files (one
   // document per page) or fewer (a row removed): each goes through it too.

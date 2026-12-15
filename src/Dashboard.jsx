@@ -732,7 +732,8 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
   // Version history (Nightly): the old copy is kept as an older version of the
   // new one instead, which also takes it out of the lists.
   const archiveReplacedDocument = async (archiveDocId, replacementId = null) => {
-    if (!archiveDocId) return;
+    // Same bytes came back as the very document being replaced: nothing to archive.
+    if (!archiveDocId || archiveDocId === replacementId) return;
     if (replacementId && replacementId !== archiveDocId && isFeatureOn('document-versions')) {
       try {
         if (await supersedeDocument(supabase, archiveDocId, replacementId) === 'superseded') {
@@ -1182,7 +1183,7 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
   // file-input bookkeeping stays in handleFileUpload. Resolves to what
   // happened: 'added' | 'existing' (deduped to a document already there) |
   // 'skipped' (the user canceled the duplicate ask) | 'failed'.
-  const uploadBrowserPdf = async (file, { projectId = null, openAfterUpload = true, waitForStorage = false, askDuplicates = true, checkedSheet = null, onDocument = null, onError = null } = {}) => {
+  const uploadBrowserPdf = async (file, { projectId = null, openAfterUpload = true, waitForStorage = false, askDuplicates = true, checkedSheet = null, onDocument = null, onError = null, replaceDocId = null } = {}) => {
     const report = onError || setDashboardError;
     if (!user) {
       if (deviceFilesOn() && await openOnDevice(file, { open: openAfterUpload })) return 'added';
@@ -1221,7 +1222,9 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
     }
 
     // Decision 6 gate: same name + different contents -> ask first.
-    const duplicateGate = !askDuplicates ? { proceed: true, sheet: checkedSheet } : await confirmSameNameDifferentContent({
+    // replaceDocId: the caller already knows this file is that document's
+    // new version (a job sent again from Plot or Walkthru, #2632).
+    const duplicateGate = !askDuplicates ? { proceed: true, sheet: checkedSheet, archiveDocId: replaceDocId || undefined } : await confirmSameNameDifferentContent({
       fileName: file.name,
       contentSha,
       projectId,
@@ -2365,10 +2368,15 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
       outlines: (blob, nodes) => readJobOutlines(blob, nodes, loadPdfjs),
       addPdfToProject: async (sentFile) => {
         let doc = null;
-        const { withFreeProjectName } = await import('./suite/projectFileName.js');
-        const file = project ? await withFreeProjectName(sentFile, { supabase, projectId: project.id }) : sentFile;
+        const { withFreeProjectName, currentProjectFile } = await import('./suite/projectFileName.js');
+        // A job sent again (Plot's Send to Survey, #2632): its sheet replaces
+        // the same-named one as a new version, so the marks come across and
+        // each device is updated by its shared id instead of a "(2)" copy.
+        const replaced = direct && project ? await currentProjectFile(sentFile.name, { supabase, projectId: project.id }) : null;
+        const file = replaced || !project ? sentFile : await withFreeProjectName(sentFile, { supabase, projectId: project.id });
         const outcome = await uploadBrowserPdf(file, {
           projectId: project?.id || null, openAfterUpload: false, askDuplicates: false, waitForStorage: direct,
+          replaceDocId: replaced?.id || null,
           onDocument: (d) => { doc = d || null; },
         });
         if (!doc || outcome === 'failed' || outcome === 'skipped') return null;
