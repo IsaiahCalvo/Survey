@@ -30,11 +30,13 @@ for (const width of [320, 390]) {
       const rect = selector => row.querySelector(selector).getBoundingClientRect();
       const toggle = rect('.templates-mobile-category-toggle');
       return {
+        stationary: getComputedStyle(row.querySelector('.templates-mobile-category-toggle')).transform === 'none',
+        arrowTurned: new DOMMatrixReadOnly(getComputedStyle(row.querySelector('.templates-mobile-category-toggle > svg')).transform).b === 1,
         clearOfGrip: toggle.left >= rect('[data-drag-rearrange-handle]').right,
         clearOfName: toggle.right <= rect('[data-category-name-id]').left,
       };
     });
-    expect.soft(layout).toEqual({ clearOfGrip: true, clearOfName: true });
+    expect.soft(layout).toEqual({ stationary: true, arrowTurned: true, clearOfGrip: true, clearOfName: true });
     const line = detail.locator('.templates-mobile-item-row').first();
     const bounds = await line.boundingBox();
     expect(bounds.height).toBe(44);
