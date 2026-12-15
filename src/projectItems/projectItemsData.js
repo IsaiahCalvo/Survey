@@ -10,6 +10,7 @@ import {
 import { useProjectLive } from './useProjectLive.js';
 import { supabase as defaultClient, isSupabaseAvailable } from '../supabaseClient';
 import { duplicateFields } from './projectItems.js';
+import { writeRefusedError } from '../lib/writeRefused.js';
 import {
   applyOutbox, flushOutbox, isWaitForSignalError, mergeSentRows, newerOrSame, outboxKey, queueCreate, queueUpdate,
   readOutbox, safeStorage, settleOutbox, writeOutbox,
@@ -245,7 +246,10 @@ export function useProjectItems({ projectId, userId = null, enabled = true, clie
     const settled = sent.then(() => undefined, () => undefined);
     saveChains.current.set(id, settled);
     settled.then(() => { if (saveChains.current.get(id) === settled) saveChains.current.delete(id); });
-    const { data, error: err } = await sent.catch((e) => ({ data: null, error: e }));
+    const answer = await sent.catch((e) => ({ data: null, error: e }));
+    const { data } = answer;
+    // No row back means the row rules refused it (#2492): take it back.
+    const err = writeRefusedError(answer);
     const mine = fields.filter((f) => fieldSaves.current.get(`${id}:${f}`) === seq);
     for (const f of mine) fieldSaves.current.delete(`${id}:${f}`);
     // The request never reached the database: the change stays on screen
@@ -284,13 +288,16 @@ export function useProjectItems({ projectId, userId = null, enabled = true, clie
     const stamp = archived ? new Date().toISOString() : null;
     const before = new Map(itemsRef.current.filter((i) => ids.includes(i.id)).map((i) => [i.id, i]));
     setItems((cur) => cur.map((i) => (ids.includes(i.id) ? { ...i, archived_at: stamp } : i)));
-    const { error: err } = await client.from('project_items').update({ archived_at: stamp }).in('id', ids);
+    const answer = await client.from('project_items').update({ archived_at: stamp }).in('id', ids).select('id');
+    const err = writeRefusedError(answer, { expected: ids.length });
     if (err) {
       setItems((cur) => cur.map((i) => before.get(i.id) || i));
+      // Some rows may have changed before the rest were refused: read back.
+      if (!answer.error) reload();
       return { error: err.message || 'archive failed' };
     }
     return { error: null };
-  }, [client, live]);
+  }, [client, live, reload]);
 
   const remove = useCallback(async (ids) => {
     if (!live || !ids?.length) return { error: null };
@@ -384,7 +391,7 @@ export async function addItemComment(itemId, body, { client = defaultClient } = 
 export async function deleteItemComment(commentId, { client = defaultClient } = {}) {
   if (!client || !commentId) return { error: 'offline' };
   try {
-    const { error } = await client.from('project_item_comments').delete().eq('id', commentId);
+    const error = writeRefusedError(await client.from('project_item_comments').delete().eq('id', commentId).select('id'));
     return { error: error?.message || null };
   } catch (err) {
     return { error: err?.message || 'delete failed' };
