@@ -18,6 +18,19 @@ export function cloudDocumentSelectionBlock(docs, userId) {
     : 'Sign in and save the files on this device to your account first.';
 }
 
+// Duplicate creates new cloud copies without changing the originals.
+export function duplicateSelection(docs, userId) {
+  const files = docs.filter((doc) => !doc.device_file);
+  const skipped = docs.length - files.length;
+  return {
+    files,
+    reason: files.length && userId ? null : cloudDocumentSelectionBlock(docs, userId),
+    notice: skipped === 0 ? null : skipped === 1
+      ? 'Skipped 1 file stored only on this device.'
+      : `Skipped ${skipped} files stored only on this device.`,
+  };
+}
+
 export function documentMoreItems({ docs, reason, addLabels, registerItems, merge }) {
   if (!docs.length) return [];
   return [

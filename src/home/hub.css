@@ -6439,3 +6439,12 @@ html[data-look='suite'] .survey-hub .templates-mobile-back-button { background: 
     transition: none;
   }
 }
+
+/* The smallest phones have 70px left after Sort and New / Import. */
+@media (max-width: 360px) {
+  .survey-hub .documents-mobile-search-actions > .hub-search {
+    padding-inline: 7px !important;
+    gap: 0 !important;
+  }
+  .survey-hub .documents-mobile-search-actions > .hub-search > svg { display: none; }
+}

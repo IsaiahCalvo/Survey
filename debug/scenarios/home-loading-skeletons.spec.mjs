@@ -113,7 +113,7 @@ test('focused mobile search consumes the first outside document tap', async ({ p
   await page.setViewportSize({ width: 390, height: 844 });
   await openHub(page, 'documents', false, true);
 
-  const search = page.locator('input[placeholder="Search documents..."]').first();
+  const search = page.getByRole('textbox', { name: 'Search documents', exact: true });
   const firstDocument = page.locator('.mobile-doc-card').first();
   await search.focus();
   await expect(search).toBeFocused();
@@ -559,3 +559,52 @@ test('desktop and mobile document Share controls preserve document semantics', a
   expect(mobileName).toBe(ownerName);
   await checkDocumentInvite(mobileName);
 });
+
+test('Documents search stays readable beside Sort and New / Import', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 720 });
+  await page.addInitScript(() => {
+    localStorage.setItem("survey:look", "1");
+    for (const flag of ['one-look', 'home-tags', 'sheet-register']) localStorage.setItem('survey.flag.' + flag, '1');
+  });
+  await page.goto('/?hubPreview=1&tab=documents&mobileNav=tabs&nativeShell=expo&suiteImport=1');
+  await page.locator(".survey-hub").waitFor({ timeout: 30000 });
+  await expect(page.locator('html')).toHaveAttribute('data-look', 'suite');
+  await expect(page.locator('[data-home-new="phone"]')).toHaveText('New / Import');
+  const field = page.getByRole('textbox', { name: /^Search documents/ });
+  await expect(field).toHaveAttribute('placeholder', 'Search');
+  await page.evaluate(() => document.fonts.ready);
+  for (const width of [320, 360, 390, 430]) {
+    await page.setViewportSize({ width, height: 720 });
+    await expect.poll(() => field.evaluate(input => {
+      const style = getComputedStyle(input, '::placeholder');
+      const ctx = document.createElement('canvas').getContext('2d');
+      ctx.font = style.fontWeight + ' ' + style.fontSize + ' ' + style.fontFamily;
+      const css = getComputedStyle(input);
+      return input.clientWidth - parseFloat(css.paddingLeft) - parseFloat(css.paddingRight)
+        - ctx.measureText(input.placeholder).width;
+    })).toBeGreaterThanOrEqual(0);
+  }
+});
+
+for (const mobile of [false, true]) {
+  test(`Documents creates only cloud copies in a mixed selection (${mobile ? 'phone' : 'desktop'})`, async ({ page }) => {
+    await page.setViewportSize(mobile ? { width: 390, height: 844 } : { width: 1440, height: 900 });
+    await page.addInitScript(() => {
+      const doc = { user_id: 'u1', pages: 1, file_size: 1024, updated_at: new Date().toISOString() };
+      localStorage.setItem('mobileWorkflowDocuments', JSON.stringify([
+        { ...doc, id: 'device-one', name: 'Local.pdf', device_file: true },
+        { ...doc, id: 'cloud', name: 'Cloud.pdf' },
+      ]));
+    });
+    await page.goto('/?hubPreview=1&tab=documents&workflowE2E=1' + (mobile ? '&mobileNav=tabs&nativeShell=expo' : ''));
+    const button = name => page.getByRole('button', { name, exact: true }).filter({ visible: true }).first();
+    if (mobile) await button('Select').click();
+    for (const name of ['Local.pdf', 'Cloud.pdf']) {
+      await page.getByText(name, { exact: true }).filter({ visible: true }).first().click({ modifiers: mobile ? [] : ['ControlOrMeta'] });
+      if (mobile && name === 'Local.pdf') await expect(button('Duplicate')).toBeDisabled();
+    }
+    await button('Duplicate').click();
+    await expect(page.getByText('Cloud-copy.pdf', { exact: true }).filter({ visible: true }).first()).toBeVisible();
+    await expect(page.getByText('Local-copy.pdf', { exact: true })).toHaveCount(0);
+  });
+}

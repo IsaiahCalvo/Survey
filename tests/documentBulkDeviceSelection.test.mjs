@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { cloudDocumentSelectionBlock, documentMoreItems, documentRegisterItems, confirmedTransferFiles } from '../src/home/documentSelectionShare.js';
+import { cloudDocumentSelectionBlock, duplicateSelection, documentMoreItems, documentRegisterItems, confirmedTransferFiles } from '../src/home/documentSelectionShare.js';
 import { selectModeActionState } from '../src/utils/disabledActions.js';
 import { activateOrExplain } from '../src/utils/disabledReasonToast.js';
 
@@ -12,20 +12,33 @@ const local = { id: 'device-one', device_file: true, name: 'Only here.pdf' };
 const local2 = { ...local, id: 'device-two' };
 const unsupported = [[local], [local, local2], [local, a], [a, local], [b, local, a]];
 
-test('Select, drag and desktop actions never act on only the cloud subset', () => {
+test('Duplicate copies only cloud files, explains skips and blocks device-only selections', () => {
+  for (const docs of [...unsupported, [a], [a, b], [local, b, local2, a]]) {
+    const { files, reason, notice } = duplicateSelection(docs, 'me');
+    assert.deepEqual(files, docs.filter((file) => !file.device_file));
+    assert.equal(selectModeActionState('duplicate', 'Duplicate', { count: docs.length, can: reason }).enabled, files.length > 0);
+    if (files.length === docs.length) assert.equal(notice, null);
+    else assert.ok(notice.startsWith(`Skipped ${docs.length - files.length} file`));
+  }
+  assert.match(duplicateSelection([local, a], null).reason, /sign in/i);
+  assert.match(source, /onDuplicate=\{duplicateSelected\}/);
+  assert.match(source, /cloudActionProps\(duplicateSelected, duplicate.reason\)/);
+  assert.match(source, /label: 'Duplicate', reason: duplicate.reason, onClick: duplicateSelected/);
+});
+
+test('Move, copy to project and drag never act on only the cloud subset', () => {
   for (const docs of [...unsupported, [a], [a, b]]) {
     const reason = cloudDocumentSelectionBlock(docs, 'me');
     const enabled = !docs.some((d) => d.device_file);
-    for (const verb of ['move', 'copy', 'duplicate']) {
+    for (const verb of ['move', 'copy']) {
       const state = selectModeActionState(verb, verb, { count: docs.length, can: reason });
       assert.equal(state.enabled, enabled);
       if (!enabled) assert.match(state.tooltip, /save .*account.*deselect/i);
     }
   }
   assert.match(cloudDocumentSelectionBlock([local], null), /sign in and save/i);
-  assert.match(source, /move: cloudBlock, copy: cloudBlock, duplicate: cloudBlock/);
-  assert.match(source, /cloudActionProps\(\(\) => \{ onDuplicate && onDuplicate\(selectedRaw\)/);
-  for (const label of ['Move to project…', 'Copy to project…', 'Duplicate', 'Merge into one PDF', 'Add labels…']) {
+  assert.match(source, /move: cloudBlock, copy: cloudBlock, duplicate: duplicate.reason/);
+  for (const label of ['Move to project…', 'Copy to project…', 'Merge into one PDF', 'Add labels…']) {
     assert.ok(source.includes("label: '" + label + "', reason: cloudBlock"));
   }
   assert.match(source, /cloudDocumentSelectionBlock\(ids.length > 1 \? selectedRaw : \[d.raw\]/);

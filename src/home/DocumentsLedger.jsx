@@ -38,7 +38,7 @@ import { clickableProps } from '../utils/keyActivate';
 import useModalFocusTrap from './useModalFocusTrap';
 import { isPhoneLayout } from '../utils/layoutMode.js';
 import {
-  cloudDocumentSelectionBlock, confirmedTransferFiles, deleteDocumentSelection,
+  cloudDocumentSelectionBlock, duplicateSelection, confirmedTransferFiles, deleteDocumentSelection,
   documentDeleteBlock, documentMoreItems, documentRegisterItems, documentSelectionShareBlock,
 } from './documentSelectionShare.js';
 import { canManageDocument, manageSelectionBlock, shareBlockReason } from './documentPermissions.js';
@@ -796,6 +796,13 @@ export default function DocumentsLedger({
   });
 
   const cloudBlock = cloudDocumentSelectionBlock(selectedRaw, user?.id);
+  const duplicate = duplicateSelection(selectedRaw, user?.id);
+  const duplicateSelected = () => activateOrExplain(duplicate.reason, () => {
+    if (!onDuplicate) return;
+    if (duplicate.notice) showToast(duplicate.notice, 'info');
+    onDuplicate(duplicate.files);
+    clearDesktopSelection();
+  });
   const localOnly = selectedRaw.length > 0 && selectedRaw.every((doc) => doc.device_file);
   const clearSel = () => setSelDocs(new Set());
   const canManageDoc = (raw) => canManageDocument(raw, user?.id);
@@ -955,10 +962,10 @@ export default function DocumentsLedger({
                   allSelected={allSel}
                   total={docs.length}
                   onToggleAll={() => setSelDocs(allSel ? new Set() : new Set(docs.map((d) => d.id)))}
-                  onDuplicate={() => { onDuplicate && onDuplicate(selectedRaw); clearSel(); }}
+                  onDuplicate={duplicateSelected}
                   onMove={() => startTransfer('move')}
                   onCopy={() => startTransfer('copy')}
-                  can={{ share: selectionBlock('share'), delete: selectionBlock('delete'), move: cloudBlock, copy: cloudBlock, duplicate: cloudBlock }}
+                  can={{ share: selectionBlock('share'), delete: selectionBlock('delete'), move: cloudBlock, copy: cloudBlock, duplicate: duplicate.reason }}
                   onShare={() => onShare && onShare(selectedRaw)}
                   onDelete={deleteSelected}
                   deleteProps={localOnly ? { label: 'Delete from this device', tooltip: 'Delete from this device' } : undefined}
@@ -1107,10 +1114,11 @@ export default function DocumentsLedger({
   const uploadButtonBody = uploadBusy
     ? (<><Spinner size={14} color="currentColor" />Uploading…</>)
     : (<><Icon name="upload" size={12} />Upload</>);
+  const searchLabel = tagsReady ? 'Search documents and labels' : 'Search documents';
   const actions = (
     <>
       <div className="documents-mobile-search-actions hub-mobile-search-actions">
-        <Search placeholder={tagsReady ? 'Search documents and labels...' : 'Search documents...'} value={search} onChange={setSearch} dismissActionSelector=".hub-empty-state button" width="100%" />
+        <Search label={searchLabel} placeholder="Search" value={search} onChange={setSearch} dismissActionSelector=".hub-empty-state button" width="100%" />
         {mobileSortControl}
         {(onSuiteImport || onUpload) && (
           <button className="btn primary hub-mobile-primary-action" data-home-new="phone" disabled={uploadBusy} aria-haspopup={onSuiteImport ? 'dialog' : undefined} onClick={() => onSuiteImport ? onSuiteImport({ actions: createItems }) : onUpload()}>
@@ -1119,7 +1127,7 @@ export default function DocumentsLedger({
         )}
       </div>
       <div className="documents-desktop-search">
-        <Search placeholder={tagsReady ? 'Search documents and labels...' : 'Search documents...'} value={search} onChange={setSearch} dismissActionSelector=".hub-empty-state button" />
+        <Search label={searchLabel} placeholder="Search documents" value={search} onChange={setSearch} dismissActionSelector=".hub-empty-state button" />
       </div>
       {registerOn && !sharedViewEmpty && (
         <button className="btn documents-desktop-new" data-sheet-register-export="desktop" disabled={docs.length === 0} aria-label="Export list" onClick={() => exportRegisterCsv(docs)} {...tip('Export the drawing list as a CSV')}>
@@ -1721,7 +1729,7 @@ export default function DocumentsLedger({
                 <button type="button" className="hub-menu__item" {...cloudActionProps(() => startTransfer('copy'))}>
                   <Icon name="copy" size={15} color="var(--ink-200)" />Copy to project…
                 </button>
-                <button type="button" className="hub-menu__item" {...cloudActionProps(() => { onDuplicate && onDuplicate(selectedRaw); clearDesktopSelection(); })}>
+                <button type="button" className="hub-menu__item" {...cloudActionProps(duplicateSelected, duplicate.reason)}>
                   <Icon name="duplicate" size={15} color="var(--ink-200)" />Duplicate
                 </button>
                 {tagsReady && (
@@ -2008,7 +2016,7 @@ export default function DocumentsLedger({
             // Right-click inside a selection of two or more: the bulk actions.
             { label: 'Move to project…', reason: cloudBlock, onClick: () => startTransfer('move') },
             { label: 'Copy to project…', reason: cloudBlock, onClick: () => startTransfer('copy') },
-            { label: 'Duplicate', reason: cloudBlock, onClick: () => { onDuplicate && onDuplicate(selectedRaw); clearDesktopSelection(); } },
+            { label: 'Duplicate', reason: duplicate.reason, onClick: duplicateSelected },
             ...(tagsReady ? [{ label: 'Add labels…', reason: cloudBlock, onClick: () => openTags(selectedDocs, docMenu.rect || (docMenu.point ? { left: docMenu.point.x, right: docMenu.point.x, top: docMenu.point.y, bottom: docMenu.point.y } : null)) }] : []),
             ...registerBulkItems,
             ...(onPdfTools ? [{ label: 'Merge into one PDF', reason: cloudBlock, onClick: () => onPdfTools(selectedRaw, 'merge') }] : []),

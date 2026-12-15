@@ -135,7 +135,7 @@ for (const layout of LAYOUTS) {
         await shot(page, layout, '2-tag-filter');
         await expect(page.getByText(names.shared, { exact: true }).filter({ visible: true })).toHaveCount(0);
         await pick(tag);
-        const search = visible(page.getByPlaceholder('Search documents and labels...'));
+        const search = visible(page.getByRole('textbox', { name: 'Search documents and labels', exact: true }));
         await search.fill(tag);
         await expect(visible(page.getByText(names.mine, { exact: true }))).toBeVisible();
         await expect(page.getByText(names.shared, { exact: true }).filter({ visible: true })).toHaveCount(0);
