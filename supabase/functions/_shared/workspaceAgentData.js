@@ -34,7 +34,7 @@ async function requireTemplatePlan(db, userId) {
 // agent sees what it sent that the app will not show.
 const withWarnings = (result, warnings) => (warnings.length ? { ...result, warnings } : result);
 
-export async function createWorkspaceTemplate(db, userId, { dry_run: dryRun, ...input }) {
+export async function createWorkspaceTemplate(db, userId, { dry_run: dryRun = false, ...input }) {
   await requireTemplatePlan(db, userId);
   const warnings = [];
   const patch = templatePatch(input, undefined, warnings);
@@ -47,7 +47,7 @@ export async function createWorkspaceTemplate(db, userId, { dry_run: dryRun, ...
   return withWarnings(publicTemplate(data), warnings);
 }
 
-export async function updateWorkspaceTemplate(db, userId, { template_id, expected_updated_at, dry_run: dryRun, ...input }) {
+export async function updateWorkspaceTemplate(db, userId, { template_id, expected_updated_at, dry_run: dryRun = false, ...input }) {
   const warnings = [];
   const patch = templatePatch(input, undefined, warnings);
   if (!Object.keys(patch).length) throw new WorkspaceToolError('Provide a name, modules, entities or answer_set to update.');
