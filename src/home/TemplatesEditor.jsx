@@ -950,6 +950,7 @@ export default function TemplatesEditor({
   const mobileEntitiesModalRef = useRef(null);
   const mobileEntitiesCloseRef = useRef(null);
   const [templateContentSearch, setTemplateContentSearch] = useState('');
+  const [entitySearch, setEntitySearch] = useState('');
   const [openCat, setOpenCat] = useState(-1);
   const [tplEdit, setTplEdit] = useState(false);
   const [templatePicks, setSelTpls] = useState(() => new Set());
@@ -2235,6 +2236,7 @@ export default function TemplatesEditor({
   /* --- entity-level --- */
   const addEntity = () => {
     if (!tpl) return;
+    setEntitySearch('');
     const existing = tpl.roster.map((r) => r.role);
     let n = 1, role;
     do { role = `Entity ${n++}`; } while (existing.includes(role));
@@ -2247,6 +2249,7 @@ export default function TemplatesEditor({
   // "Add Complete" under the Auto-mark switch: a green Complete entity.
   const addCompleteEntity = () => {
     if (!tpl || findCompleteEntity(tpl.roster)) return;
+    setEntitySearch('');
     mutateTpl(tpl.id, (t) => ({ ...t, roster: [...t.roster, { id: newId('e'), role: 'Complete', color: ENTITY_COLORS[3] }] }));
   };
   const renameEntity = (eid, role) => {
@@ -2627,9 +2630,12 @@ export default function TemplatesEditor({
       ...(cat.items || []).map((item) => item.text || item.lastKnownLabel),
     ].some((value) => String(value || '').toLowerCase().includes(templateQuery)))
     : visibleCats;
+  // The template field sits behind the modal. Never filter the entity list
+  // by a query the user can't see or clear from this sheet.
+  const entityQuery = entitySearch.trim().toLowerCase();
   const mobileVisibleEntities = tpl
-    ? (templateQuery
-      ? tpl.roster.filter((entity) => String(entity.role || '').toLowerCase().includes(templateQuery))
+    ? (entityQuery
+      ? tpl.roster.filter((entity) => String(entity.role || '').toLowerCase().includes(entityQuery))
       : tpl.roster)
     : [];
 
@@ -3649,6 +3655,7 @@ export default function TemplatesEditor({
                   type="button"
                   className="templates-mobile-entities-button"
                   onClick={() => {
+                    setEntitySearch('');
                     setMobileEntitiesOpen(true);
                     setOpenColor(null);
                     setEntityEdit(false);
@@ -3790,7 +3797,9 @@ export default function TemplatesEditor({
                   </div>
                 </div>
                 {mobileVisibleCats.length === 0 ? (
-                  <div className="templates-mobile-empty">No categories match this view.</div>
+                  <div className="templates-mobile-empty">
+                    {templateQuery ? 'No categories match your search.' : 'No categories yet. Tap + to add one.'}
+                  </div>
                 ) : (
                   <SortableRearrangeList ids={mobileVisibleCats.map((c) => c.id)} onReorder={reorderCategories} variableHeight gap={7}>
                     {mobileVisibleCats.map((c) => {
@@ -3896,6 +3905,7 @@ export default function TemplatesEditor({
                                             <input
                                               className="templates-mobile-inline-input hub-rename"
                                               data-checklist-item-id={it.id}
+                                              aria-label={`Checklist item in ${c.name}: ${it.text || 'new item'}`}
                                               defaultValue={it.text}
                                               placeholder="Add checklist item"
                                               maxLength={CHECKLIST_ITEM_MAX_LENGTH}
@@ -3992,7 +4002,7 @@ export default function TemplatesEditor({
                       onClick={() => { const next = !entityEdit; setEntityEdit(next); if (!next) setSelEntities(new Set()); }}
                     />
                     {!entityEdit && (
-                      <SectionIconButton phone action="add" label="Add entity" className="templates-mobile-new-entity" onClick={addEntity} />
+                      <SectionIconButton phone action="add" label="Add entity" data-search-dismiss-action className="templates-mobile-new-entity" onClick={addEntity} />
                     )}
                   </SectionIconActions>
                   {entityEdit && (() => {
@@ -4023,8 +4033,16 @@ export default function TemplatesEditor({
                     );
                   })()}
                 </div>
+                {(tpl.roster.length > 5 || entitySearch) && (
+                  <div className="templates-mobile-entity-search">
+                    <Search label="Search entities" placeholder="Search entities..." value={entitySearch}
+                      onChange={setEntitySearch} width="100%" dismissActionSelector="[data-search-dismiss-action]" />
+                  </div>
+                )}
                 {mobileVisibleEntities.length === 0 ? (
-                  <div className="templates-mobile-empty">No entities match this view.</div>
+                  <div className="templates-mobile-empty">
+                    {entityQuery ? 'No entities match your search.' : 'No entities yet. Tap + to add one.'}
+                  </div>
                 ) : (
                   <SortableRearrangeList ids={mobileVisibleEntities.map((r) => r.id)} onReorder={reorderEntities} gap={7}>
                     {mobileVisibleEntities.map((r) => {
