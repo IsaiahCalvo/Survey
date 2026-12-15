@@ -9,6 +9,10 @@ import { writeRefusedError } from '../lib/writeRefused.js';
 import { onSurveyMediaQueueChange } from '../services/surveyMediaUploadQueue.js';
 import { showToast } from '../utils/toast';
 import {
+  PHOTO_LIVE_TABLES, applyLivePhoto, applyLivePhotoLink, applySavedMarkup,
+} from '../projectItems/projectLiveSync.js';
+import { useProjectLive } from '../projectItems/useProjectLive.js';
+import {
   PHOTO_MAX_BYTES, PROJECT_PHOTOS_BUCKET, isUuid, markedPhotoPath, photoMimeAllowed, shownPath,
 } from './projectPhotos.js';
 import {
@@ -195,6 +199,27 @@ export function useProjectPhotos({ projectId, enabled = true, client = defaultCl
     };
   }, [live, reload, refreshWaiting, flushWaiting, projectId, signFor]);
 
+  // Photos other people add, mark up or delete show live (projectLiveSync.js).
+  // A photo deleted here while it was still waiting is never put back by its
+  // own late insert. A picture this screen already shows (a photo added here
+  // shows its own blob) is not signed again.
+  const urlsRef = useRef(urls);
+  urlsRef.current = urls;
+  useProjectLive({
+    client, projectId, enabled: live, tables: PHOTO_LIVE_TABLES, reload,
+    onChange: (table, payload) => {
+      if (table === 'project_photos') {
+        const id = payload?.new?.id;
+        if (id && isWaitingPhotoDeleted(id)) return;
+        const { sign } = applyLivePhoto(photosRef.current, payload, { projectId });
+        setPhotos((cur) => applyLivePhoto(cur, payload, { projectId }).photos);
+        const need = sign.filter((p) => !urlsRef.current.has(shownPath(p)));
+        if (need.length) signFor(need).catch(() => {});
+      }
+      setLinks((cur) => applyLivePhotoLink(cur, table, payload, { projectId }));
+    },
+  });
+
   /** Shrink (max edge per survey media rules, GPS stripped), upload, add the
      row; when itemId is given, link it too. With no signal the photo waits on
      this device and uploads later. Returns { photo, queued? } or { error }. */
@@ -264,7 +289,9 @@ export function useProjectPhotos({ projectId, enabled = true, client = defaultCl
     if (before.marked_path && before.marked_path !== next) {
       client.storage.from(PROJECT_PHOTOS_BUCKET).remove([before.marked_path]).catch(() => {});
     }
-    setPhotos((cur) => cur.map((p) => (p.id === photoId ? data : p)));
+    // Laid on only while the row still shows the copy this save replaced
+    // (applySavedMarkup), so the old file deleted above never stays on screen.
+    setPhotos((cur) => applySavedMarkup(cur, data, { was: before.marked_path }));
     try { setUrls((cur) => new Map(cur).set(next, URL.createObjectURL(pngBlob))); } catch (_e) { signFor([data]); }
     return { photo: data };
   }, [client, live, projectId, signFor]);
@@ -279,7 +306,7 @@ export function useProjectPhotos({ projectId, enabled = true, client = defaultCl
     const err = writeRefusedError(answer);
     if (err) return { error: err.message || 'save failed' };
     client.storage.from(PROJECT_PHOTOS_BUCKET).remove([before.marked_path]).catch(() => {});
-    setPhotos((cur) => cur.map((p) => (p.id === photoId ? data : p)));
+    setPhotos((cur) => applySavedMarkup(cur, data, { was: before.marked_path }));
     signFor([data]);
     return { photo: data };
   }, [client, live, signFor]);

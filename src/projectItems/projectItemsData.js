@@ -4,11 +4,15 @@
    when the server refuses them. A save with no signal waits on this device
    (projectItemsOutbox.js) and goes when the signal is back. */
 import { useCallback, useEffect, useRef, useState } from 'react';
+import {
+  ITEM_LIVE_TABLES, applyLiveItem, heldLiveItem, liveServerCopy, queuedField,
+} from './projectLiveSync.js';
+import { useProjectLive } from './useProjectLive.js';
 import { supabase as defaultClient, isSupabaseAvailable } from '../supabaseClient';
 import { duplicateFields } from './projectItems.js';
 import { writeRefusedError } from '../lib/writeRefused.js';
 import {
-  applyOutbox, flushOutbox, isWaitForSignalError, mergeSentRows, outboxKey, queueCreate, queueUpdate,
+  applyOutbox, flushOutbox, isWaitForSignalError, mergeSentRows, newerOrSame, outboxKey, queueCreate, queueUpdate,
   readOutbox, safeStorage, settleOutbox, writeOutbox,
 } from './projectItemsOutbox.js';
 
@@ -19,9 +23,6 @@ const KEEP_FAILED = 'This change could not be kept on this device.';
 
 const newId = () => (globalThis.crypto?.randomUUID ? globalThis.crypto.randomUUID()
   : 'xxxxxxxx-xxxx-4xxx-8xxx-xxxxxxxxxxxx'.replace(/x/g, () => Math.floor(Math.random() * 16).toString(16)));
-// updated_at only moves forward: an older copy never replaces a newer one.
-const newerOrSame = (row, known) => !known?.updated_at || !row?.updated_at
-  || Date.parse(row.updated_at) >= Date.parse(known.updated_at);
 const deviceOnline = () => (typeof navigator === 'undefined' ? true : navigator.onLine !== false);
 
 // One send per queue at a time, shared by every screen showing the list (the
@@ -36,7 +37,11 @@ export function useProjectItems({ projectId, userId = null, enabled = true, clie
   const [items, setItems] = useState([]);
   const [loading, setLoading] = useState(live);
   const [error, setError] = useState(null);
-  const [pending, setPending] = useState([]); // this device's waiting work (outbox ops)
+  const [pending, setPendingState] = useState([]); // this device's waiting work (outbox ops)
+  // The same, at once (a live change can arrive before the next render), so
+  // live changes need not read the whole saved queue back from storage.
+  const pendingRef = useRef(pending);
+  const setPending = useCallback((ops) => { pendingRef.current = ops; setPendingState(ops); }, []);
   const itemsRef = useRef(items);
   itemsRef.current = items;
   const projectRef = useRef(projectId);
@@ -160,7 +165,7 @@ export function useProjectItems({ projectId, userId = null, enabled = true, clie
       window.removeEventListener('online', onOnline);
       clearInterval(timer);
     };
-  }, [flush, key, live, reload, storage, syncs]);
+  }, [flush, key, live, reload, setPending, storage, syncs]);
 
   // Keeps a save on this device. Returns false when storage refused it.
   const keepOps = useCallback((nextOps) => {
@@ -169,7 +174,7 @@ export function useProjectItems({ projectId, userId = null, enabled = true, clie
     // Sent soon if the failure was a dropped request rather than no signal.
     if (deviceOnline()) setTimeout(() => { flush(); }, 5_000);
     return true;
-  }, [flush, storage]);
+  }, [flush, setPending, storage]);
 
   const create = useCallback(async (kind, fields = {}) => {
     if (!live) return { error: 'offline' };
@@ -306,6 +311,37 @@ export function useProjectItems({ projectId, userId = null, enabled = true, clie
     }
     return { error: null };
   }, [client, live, reload]);
+
+  // Other people's saves show live (projectLiveSync.js). Which copy wins is
+  // the same rule as everywhere here: newerOrSame against serverRef, which
+  // the live change then joins (so a list read or a send never goes back
+  // behind it, and a change kept later takes it as its base). A field this
+  // screen is still saving, or has waiting in the outbox, keeps what this
+  // screen shows; a waiting change still goes to the server as it is and the
+  // send finds any clash. Once a save in flight settles the same copy is
+  // applied again, so a remote save that landed after ours still shows
+  // (heldLiveItem).
+  useProjectLive({
+    client, projectId, enabled: live, tables: ITEM_LIVE_TABLES, reload,
+    onChange: (_table, payload) => {
+      const isSaving = (id, field) => fieldSaves.current.has(`${id}:${field}`);
+      const known = (id) => serverRef.current.get(id);
+      // The project open now: a late re-apply after a switch matches nothing.
+      const apply = () => {
+        const keepMine = (id, field) => isSaving(id, field) || queuedField(pendingRef.current, id, field);
+        setItems((cur) => applyLiveItem(cur, payload, { projectId: projectRef.current, isSaving: keepMine, known }));
+      };
+      apply();
+      const id = payload?.new?.id || payload?.old?.id;
+      if (id) {
+        const next = liveServerCopy(serverRef.current.get(id), payload, { projectId: projectRef.current });
+        if (next === undefined) serverRef.current.delete(id);
+        else if (next) serverRef.current.set(id, next);
+      }
+      const held = heldLiveItem(payload, isSaving);
+      if (held) (saveChains.current.get(held) || Promise.resolve()).then(() => setTimeout(apply, 0));
+    },
+  });
 
   const duplicate = useCallback(async (item) => create(item.kind, duplicateFields(item)), [create]);
 

@@ -84,6 +84,15 @@ export function isWaitForSignalError(error, { online = deviceOnline() } = {}) {
   return true;
 }
 
+/** updated_at only moves forward: an older copy never replaces a newer one.
+   True when `row` is as new as `known` or newer (or either has no time). The
+   one rule for which copy of an item wins: list reads, sends, saves and live
+   changes (projectLiveSync.js) all use it against the newest server copy. */
+export function newerOrSame(row, known) {
+  return !known?.updated_at || !row?.updated_at
+    || Date.parse(row.updated_at) >= Date.parse(known.updated_at);
+}
+
 export function sameValue(a, b) {
   return JSON.stringify(a ?? null) === JSON.stringify(b ?? null);
 }
