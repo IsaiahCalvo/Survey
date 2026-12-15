@@ -1,3 +1,4 @@
+import { annotationTools } from '../src/suite/annotationTools.js';
 // Nightly 'suite-match' (owner 2026-11-29): opacity menus for the pen, the
 // highlighter and shapes (Border opacity, Fill opacity), as Walkthru has them.
 import test from 'node:test';
@@ -48,8 +49,7 @@ test("highlighter: with the flag off a new stroke's opacity is exactly today's",
 
 test("highlighter: with the flag on the default still draws today's 50%, and the menu's value is what it draws", () => {
   // The highlighter's own default opacity (useDatabase DEFAULT_TOOL_PREFERENCES).
-  const database = read('src/hooks/useDatabase.js');
-  assert.match(database, /highlighter: \{ strokeColor: '#ffff00', strokeWidth: 20, strokeOpacity: 50 \}/);
+  assert.deepEqual(annotationTools.highlighter, { strokeColor: '#ffff00', strokeWidth: 20, strokeOpacity: 50 });
   assert.equal(highlighterInkOpacity(50, true), highlighterInkOpacity(50, false));
   // Up to 60% nothing changes either way.
   for (const value of [10, 25, 50, 60]) assert.equal(highlighterInkOpacity(value, true), highlighterInkOpacity(value, false));

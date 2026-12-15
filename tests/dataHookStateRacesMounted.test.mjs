@@ -77,6 +77,7 @@ async function mount(t, hookName, { deferredReads = false, args = [], tablesForU
   globalThis[key] = state;
   const moduleSource = `
     import { useMemo, useState, useEffect, useCallback, useRef } from ${JSON.stringify(pathToFileURL(require.resolve('react')).href)};
+    import { annotationTools } from ${JSON.stringify(new URL('../src/suite/annotationTools.js', import.meta.url).href)};
     import { coalesceRead } from ${JSON.stringify(new URL('../src/hooks/requestCoalescer.js', import.meta.url).href)};
     import { isScopedRequestCurrent } from ${JSON.stringify(new URL('../src/hooks/scopedRequestGuard.js', import.meta.url).href)};
     import { useLibraryListCache } from ${JSON.stringify(new URL('../src/hooks/useLibraryListCache.js', import.meta.url).href)};

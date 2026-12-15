@@ -113,7 +113,7 @@ test('focused mobile search consumes the first outside document tap', async ({ p
   await page.setViewportSize({ width: 390, height: 844 });
   await openHub(page, 'documents', false, true);
 
-  const search = page.locator('input[placeholder="Search documents..."]').first();
+  const search = page.getByRole('textbox', { name: 'Search documents', exact: true });
   const firstDocument = page.locator('.mobile-doc-card').first();
   await search.focus();
   await expect(search).toBeFocused();
@@ -558,4 +558,30 @@ test('desktop and mobile document Share controls preserve document semantics', a
   await page.getByRole('menuitem', { name: 'Share' }).click();
   expect(mobileName).toBe(ownerName);
   await checkDocumentInvite(mobileName);
+});
+
+test('Documents search stays readable beside Sort and New / Import', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 720 });
+  await page.addInitScript(() => {
+    localStorage.setItem("survey:look", "1");
+    for (const flag of ['one-look', 'home-tags', 'sheet-register']) localStorage.setItem('survey.flag.' + flag, '1');
+  });
+  await page.goto('/?hubPreview=1&tab=documents&mobileNav=tabs&nativeShell=expo&suiteImport=1');
+  await page.locator(".survey-hub").waitFor({ timeout: 30000 });
+  await expect(page.locator('html')).toHaveAttribute('data-look', 'suite');
+  await expect(page.locator('[data-home-new="phone"]')).toHaveText('New / Import');
+  const field = page.getByRole('textbox', { name: /^Search documents/ });
+  await expect(field).toHaveAttribute('placeholder', 'Search');
+  await page.evaluate(() => document.fonts.ready);
+  for (const width of [320, 360, 390, 430]) {
+    await page.setViewportSize({ width, height: 720 });
+    await expect.poll(() => field.evaluate(input => {
+      const style = getComputedStyle(input, '::placeholder');
+      const ctx = document.createElement('canvas').getContext('2d');
+      ctx.font = style.fontWeight + ' ' + style.fontSize + ' ' + style.fontFamily;
+      const css = getComputedStyle(input);
+      return input.clientWidth - parseFloat(css.paddingLeft) - parseFloat(css.paddingRight)
+        - ctx.measureText(input.placeholder).width;
+    })).toBeGreaterThanOrEqual(0);
+  }
 });

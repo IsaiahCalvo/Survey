@@ -123,7 +123,7 @@ export const PdfThumb = ({ height = 110, marks = [], stamp = '' }) => (
 
 
 /* Search field — visual only at this layer; callers wire value/onChange. */
-export const Search = ({ placeholder = 'Search…', width = 240, value, onChange, dismissActionSelector = '' }) => {
+export const Search = ({ placeholder = 'Search…', label, width = 240, value, onChange, dismissActionSelector = '' }) => {
   const rootRef = useRef(null);
   const inputRef = useRef(null);
   const [focused, setFocused] = useState(false);
@@ -178,6 +178,7 @@ export const Search = ({ placeholder = 'Search…', width = 240, value, onChange
           onChange={(e) => onChange && onChange(e.target.value)}
           onFocus={() => setFocused(true)}
           onBlur={() => setFocused(false)}
+          aria-label={label}
           placeholder={placeholder}
           style={{ background: 'transparent', border: 0, outline: 'none', color: 'var(--bone-100)', font: 'inherit', flex: 1, minWidth: 0, textOverflow: 'ellipsis' }}
         />

@@ -7,6 +7,7 @@
  * plus getOtherSurveysUsingTemplate and DEFAULT_TOOL_PREFERENCES / tool capability
  * tables. Each hook returns data + loading/error + create/update/delete + refetch.
  */
+import { annotationTools } from '../suite/annotationTools.js';
 import { useMemo, useState, useEffect, useCallback, useRef } from 'react';
 import { supabase, isSupabaseAvailable, isSchemaError, isConnectedServicesAvailable, setConnectedServicesAvailable } from '../supabaseClient';
 import { useAuth } from '../contexts/AuthContext';
@@ -1484,31 +1485,11 @@ export const useConnectedServices = () => {
 
 // Default preferences for each tool type
 const DEFAULT_TOOL_PREFERENCES = {
-  pen: { strokeColor: '#ff0000', strokeWidth: 3, strokeOpacity: 100 },
-  highlighter: { strokeColor: '#ffff00', strokeWidth: 20, strokeOpacity: 50 },
+  ...annotationTools,
   'text-highlight': { strokeColor: '#ffff00', strokeOpacity: 50 },
   // Tape (beta 'tape-tool'): Drawboard's lilac band, 20 pt, fully opaque.
   tape: { strokeColor: '#ddc3ff', strokeWidth: 20, strokeOpacity: 100 },
   eraser: { strokeWidth: 10 },
-  rect: { strokeColor: '#ff0000', strokeWidth: 2, fillColor: '#ffffff', fillOpacity: 0, strokeOpacity: 100 },
-  ellipse: { strokeColor: '#ff0000', strokeWidth: 2, fillColor: '#ffffff', fillOpacity: 0, strokeOpacity: 100 },
-  // Owner 2026-10-26 ("polyline shows colour but not stroke width"): Polygon
-  // and Polyline carry their own line defaults like every other shape. With
-  // none they borrowed whatever the last tool left in the bar (Counter's 14 px
-  // badge radius became a 14 pt line) and a pinned Polyline / Polygon saved
-  // no width at all, so its pin showed a colour and no width.
-  polygon: { strokeColor: '#ff0000', strokeWidth: 2, fillColor: '#ffffff', fillOpacity: 0, strokeOpacity: 100 },
-  polyline: { strokeColor: '#ff0000', strokeWidth: 2, strokeOpacity: 100 },
-  // UX 2026-09-09: the Cloud border style carries its OWN line defaults — the
-  // approved revision-cloud studio's 2.5-unit crimson line — and remembers the
-  // user's later line edits under this key while Cloud is armed, independent
-  // of the plain rect/ellipse/polygon/polyline defaults above. Fill still
-  // comes from the shape tool (the studio has no fill; the app's shape tools
-  // default to none).
-  cloud: { strokeColor: '#c42747', strokeWidth: 2.5, strokeOpacity: 100 },
-  line: { strokeColor: '#ff0000', strokeWidth: 2, strokeOpacity: 100 },
-  arrow: { strokeColor: '#ff0000', strokeWidth: 2, strokeOpacity: 100 },
-  callout: { strokeColor: '#ff0000', strokeWidth: 2, fillColor: '#ffffff', fillOpacity: 90, strokeOpacity: 100 },
   // Counter (Shottr-style numbered badge) — the pin takes the FILL (fillColor);
   // strokeWidth is repurposed as the badge radius (px in page-space) so it shares the bottom toolbar Size input wiring
   // with all other shape tools. The fill must be set here: without it the pin

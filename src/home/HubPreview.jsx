@@ -475,6 +475,7 @@ export default function HubPreview() {
             initialMobileDetailOpen={initialMobileDetailOpen}
             onOpenDocument={handleOpenDocument}
             onUpload={handleUpload}
+            onSuiteImport={params.get('suiteImport') === '1' ? () => handleUpload() : undefined}
             onCreateProject={handleCreateProject}
             onRenameProject={handleRenameProject}
             onDeleteProjects={handleDeleteProjects}

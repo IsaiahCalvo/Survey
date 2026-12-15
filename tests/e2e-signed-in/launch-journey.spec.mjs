@@ -6,7 +6,8 @@ import { PDFDict, PDFDocument, PDFName } from 'pdf-lib';
 import { dragPage, tool } from '../../debug/scenarios/test-plan/tp-actions.mjs';
 import { DESKTOP, PHONE } from '../../debug/scenarios/test-plan/tp-local-doc.mjs';
 import { adminClient, clientFromPageSession, expect, profileChip, test } from './helpers.mjs';
-import { chooseFileFromHome, homeNewButton } from './homeNewImport.mjs';
+import { uploadJourneyPdf } from '../../scripts/live-journey-upload.mjs';
+import { homeNewButton } from './homeNewImport.mjs';
 
 const FIXTURE = 'debug/fixtures/clickable-link-test.pdf';
 const FILE_NAME = 'clickable-link-test.pdf';
@@ -87,9 +88,12 @@ test('a new person signs up, marks up, exports and shares; the invitee signs up 
   const owner = { email: `e2e-journey-owner-${stamp}@example.com`, firstName: 'Jo', lastName: 'Journey', label: 'Jo Journey' };
   const invitee = { email: `e2e-journey-invitee-${stamp}@example.com`, firstName: 'Sam', lastName: 'Shared', label: 'Sam Shared' };
 
-  // upload-check and upload-review (stable) ask before the upload; their own
-  // specs walk them, so this journey keeps them off (flag state only).
-  await page.addInitScript(() => { localStorage.setItem('survey.flag.upload-check', '0'); localStorage.setItem('survey.flag.upload-review', '0'); });
+  // Test builds leave rollout flags off. Exercise the stable review step.
+  await page.addInitScript(() => {
+    localStorage.setItem('survey.flag.upload-check', '1');
+    localStorage.setItem('survey.flag.upload-review', '1');
+  });
+
   // 1. Sign up.
   await page.goto('/', { waitUntil: 'domcontentloaded' });
   await signUp(page, owner);
@@ -97,8 +101,8 @@ test('a new person signs up, marks up, exports and shares; the invitee signs up 
   const ownerId = await userIdFor(admin, owner.email);
   expect(ownerId).toBeTruthy();
 
-  // 2. Upload a PDF; it opens.
-  await chooseFileFromHome(page, FIXTURE);
+  // 2. Use the live monitor's picker and review path on both layouts.
+  await uploadJourneyPdf(page, FIXTURE);
   await expectPageDrawn(page);
   const { data: docs } = await admin.from('documents').select('id').eq('user_id', ownerId);
   expect(docs).toHaveLength(1);
