@@ -30,20 +30,27 @@ async function requireTemplatePlan(db, userId) {
   if (error || data !== true) throw new WorkspaceToolError('Saving templates needs the Pro plan.');
 }
 
-export async function createWorkspaceTemplate(db, userId, input) {
+// A save's reply, with the settings templatePatch left out (warnings) so the
+// agent sees what it sent that the app will not show.
+const withWarnings = (result, warnings) => (warnings.length ? { ...result, warnings } : result);
+
+export async function createWorkspaceTemplate(db, userId, { dry_run: dryRun, ...input }) {
   await requireTemplatePlan(db, userId);
-  const patch = templatePatch(input);
+  const warnings = [];
+  const patch = templatePatch(input, undefined, warnings);
   const stamp = new Date().toISOString();
   const config = { modules: [], entities: [], ...patch, id: `tpl-${crypto.randomUUID()}`, createdAt: stamp, updatedAt: stamp };
+  if (dryRun === true) return withWarnings({ dry_run: true, saved: false, ...publicTemplate({ id: null, name: patch.name, config, updated_at: null }) }, warnings);
   const { data, error } = await db.from('templates').insert({ user_id: userId, name: patch.name, config })
     .select(TEMPLATE_FIELDS).single();
   if (error || !data) throw new WorkspaceToolError('Could not save the template.');
-  return publicTemplate(data);
+  return withWarnings(publicTemplate(data), warnings);
 }
 
-export async function updateWorkspaceTemplate(db, userId, { template_id, expected_updated_at, ...input }) {
-  const patch = templatePatch(input);
-  if (!Object.keys(patch).length) throw new WorkspaceToolError('Provide a name, modules or entities to update.');
+export async function updateWorkspaceTemplate(db, userId, { template_id, expected_updated_at, dry_run: dryRun, ...input }) {
+  const warnings = [];
+  const patch = templatePatch(input, undefined, warnings);
+  if (!Object.keys(patch).length) throw new WorkspaceToolError('Provide a name, modules, entities or answer_set to update.');
   const current = await getWorkspaceTemplate(db, template_id);
   if (current.user_id === userId) await requireTemplatePlan(db, userId);
   if (current.updated_at !== expected_updated_at) throw new WorkspaceToolError('The template changed. Fetch it again and retry with its current updated_at.');
@@ -53,11 +60,14 @@ export async function updateWorkspaceTemplate(db, userId, { template_id, expecte
   // present because several app paths still look for them.
   if (patch.modules && Object.hasOwn(config, 'spaces')) config.spaces = patch.modules;
   if (patch.entities && Object.hasOwn(config, 'ballInCourtEntities')) config.ballInCourtEntities = patch.entities;
+  if (dryRun === true) {
+    return withWarnings({ dry_run: true, saved: false, ...publicTemplate({ ...current, name: patch.name ?? current.name, config }) }, warnings);
+  }
   const query = db.from('templates').update({ name: patch.name ?? current.name, config, updated_at: stamp })
     .eq('id', template_id).eq('updated_at', expected_updated_at);
   const { data, error } = await active(query).select(TEMPLATE_FIELDS).maybeSingle();
   if (error || !data) throw new WorkspaceToolError('The template changed or you do not have permission to edit it.');
-  return publicTemplate(data);
+  return withWarnings(publicTemplate(data), warnings);
 }
 
 export async function archiveWorkspaceTemplate(db, id, confirm) {
