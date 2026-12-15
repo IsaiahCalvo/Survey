@@ -6150,6 +6150,8 @@ const layoutFlattenedText = (obj, fonts) => {
   };
 
   const padding = 6;
+  // A callout's text has no inset above or below (renderCallout).
+  const paddingY = obj?.textPaddingY != null && Number.isFinite(Number(obj.textPaddingY)) ? Math.max(0, Number(obj.textPaddingY)) : padding;
   const innerWidth = Math.max(1, width - padding * 2);
   const lineHeight = fontSize * (Number(obj?.lineHeight) || 1.16) * 1.13;
   const fits = (value) => {
@@ -6234,10 +6236,10 @@ const layoutFlattenedText = (obj, fonts) => {
       : appendByCluster(lines, '', clusters);
     lines.push(tail);
   });
-  const maxLines = Math.max(1, Math.floor((height - padding * 2 + fontSize * 0.35) / lineHeight));
+  const maxLines = Math.max(1, Math.floor((height - paddingY * 2 + fontSize * 0.35) / lineHeight));
   const visibleLines = lines.slice(0, maxLines);
   const blockHeight = visibleLines.length * lineHeight;
-  const freeSpace = Math.max(0, height - padding * 2 + fontSize * 0.35 - blockHeight);
+  const freeSpace = Math.max(0, height - paddingY * 2 + fontSize * 0.35 - blockHeight);
   const verticalOffset = obj?.verticalAlign === 'middle'
     ? freeSpace / 2
     : obj?.verticalAlign === 'bottom' ? freeSpace : 0;
@@ -6270,7 +6272,7 @@ const layoutFlattenedText = (obj, fonts) => {
         runs,
         lineWidth,
         textX,
-        appBaseline: top + padding + verticalOffset + fontSize + index * lineHeight,
+        appBaseline: top + paddingY + verticalOffset + fontSize + index * lineHeight,
       };
     }),
   };
@@ -7518,12 +7520,21 @@ const calloutFlattenParts = (calloutObj, fonts = null) => {
     opacity: Math.max(0.2, Math.min(1, Number(style.borderOpacity ?? 1))),
   });
   const fontSize = style.fontSize || 14;
+  // The text is laid out the way the screen lays it out (renderCallout): the
+  // 6pt side inset, no inset above or below, centred in the box plus its
+  // descender room, the callout's own line step and wrap mode. It was inset
+  // 4pt more on every side and stepped like a plain text box, so a callout
+  // that wraps on screen came out as one line cut mid-word (Survey #2629).
   const textObject = {
     type: 'textbox',
-    left: textBox.left + 4,
-    top: textBox.top + 4,
-    width: Math.max(1, textBox.width - 8),
-    height: Math.max(1, textBox.height - 8),
+    left: textBox.left,
+    top: textBox.top,
+    width: Math.max(1, textBox.width),
+    height: Math.max(1, textBox.height),
+    textPaddingY: 0,
+    verticalAlign: 'middle',
+    lineHeight: Number(style.lineHeight) || 1,
+    splitByGrapheme: style.wrapWords !== true,
     text: calloutObj.text || '',
     fill: style.fontColor || '#1e293b',
     fontSize,
