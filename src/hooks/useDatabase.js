@@ -24,6 +24,7 @@ import { pdfByteCache, readPdfThroughCache, bindPdfCacheToAuth, seedPdfCacheFrom
 import { signedUrlCache, bindSignedUrlCacheToAuth } from '../services/signedUrlCache.js';
 import { isNetworkFailure, OFFLINE_DOCS_CHANGED_EVENT, offlineDocuments, readPdfWithOfflineCopy, bindOfflineDocumentsToAuth, isHeldOfflinePath, OFFLINE_COPY_OPENED_EVENT, CURRENT_SHA_TIMEOUT } from '../services/offlineDocuments.js';
 import { isFeatureOn } from '../featureFlags.js';
+import { noEditAccessError, writeRefusedError } from '../lib/writeRefused.js';
 import { STREAM_SIGNED_URL_SECONDS, chooseCloudPdfOpenPath } from '../services/cloudPdfStream.js';
 import { resolveOpenDocumentSource } from '../services/openDocumentStreamSource.js';
 import { isPdfUploadPending, trackPdfUpload, waitForPdfUpload } from '../services/pendingPdfUploads.js';
@@ -317,11 +318,19 @@ export const useProjects = ({ listCache = false } = {}) => {
         .update(updates)
         .eq('id', id);
       if (typeof expectedName === 'string') query = query.eq('name', expectedName);
-      const { data, error } = typeof expectedName === 'string'
+      const answer = typeof expectedName === 'string'
         ? await query.select().maybeSingle()
         : await query.select().single();
+      const { data, error } = answer;
 
-      if (error) throw error;
+      if (error) throw writeRefusedError(answer);
+      if (!data && typeof expectedName === 'string') {
+        // No row back: either the name moved on, or the row rules refused
+        // this person's write (a viewer, #2492). The name still matching
+        // means it was refused.
+        const { data: current } = await supabase.from('projects').select('name').eq('id', id).maybeSingle();
+        if (current && current.name === expectedName) throw noEditAccessError('project');
+      }
       if (!data) {
         const changed = new Error('This project was renamed somewhere else.');
         changed.code = 'PROJECT_NAME_CHANGED';
@@ -674,14 +683,16 @@ export const useDocuments = (projectId = null, { enabled = true, listCache = fal
 
   const updateDocument = async (id, updates) => {
     try {
-      const { data, error } = await supabase
+      const answer = await supabase
         .from('documents')
         .update(updates)
         .eq('id', id)
         .select()
         .single();
-
-      if (error) throw error;
+      const { data } = answer;
+      // No row back: the row rules refused it (#2492).
+      const refused = writeRefusedError(answer, { thing: 'document' });
+      if (refused) throw refused;
       setDocuments((current) => current.map((d) => (d.id === id ? data : d)));
       return data;
     } catch (err) {
