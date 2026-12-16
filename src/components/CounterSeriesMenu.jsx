@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react';
+import { lazy, Suspense, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import AnnotationDropdown from './AnnotationDropdown.jsx';
 import Icon from '../Icons.jsx';
 import { useTooltip } from './Tooltip.jsx';
@@ -21,6 +21,21 @@ const EDIT_ERROR = {
   locked: 'Unlock all pins in this count before changing it.',
   default: 'This count could not be changed. Check your permission and try again.',
 };
+
+// Removing the inline name field on Enter or Escape drops focus on the page.
+// Return to this row unless the user chose another control or switched PDFs.
+function useRenameFocus(editing, owner) {
+  const list = useRef(null);
+  const previous = useRef(null);
+  useLayoutEffect(() => {
+    const last = previous.current;
+    previous.current = editing ? { id: editing, owner } : null;
+    if (!last || editing || last.owner !== owner || document.activeElement !== document.body) return;
+    const button = list.current?.querySelector(`[data-rename-count="${CSS.escape(String(last.id))}"]`);
+    button?.focus({ preventScroll: true });
+  }, [editing, owner]);
+  return list;
+}
 
 // The count's own pin shape (owner 2026-11-09: "it's just a circle, not the
 // actual shape"): the page's counter geometry, pointing the way a new pin
@@ -67,6 +82,7 @@ function CounterSeriesList({ api, onClose }) {
   const tip = useTooltip();
   const liveRows = api.counterSeriesList || [];
   const [renaming, setRenaming] = useState(null);
+  const listRef = useRenameFocus(renaming, api.__ownerToken);
   const [name, setName] = useState('');
   const [error, setError] = useState('');
   const [colorRow, setColorRow] = useState(null); // { seriesId, layer: 'fill' | 'number' }
@@ -186,7 +202,7 @@ function CounterSeriesList({ api, onClose }) {
 
   const canReorder = typeof api.onReorderCounterSeries === 'function' && rows.length > 1;
 
-  return <div className="counter-list" data-counter-caret-popup="true" data-counter-list="true" aria-label="Counts">
+  return <div ref={listRef} className="counter-list" data-counter-caret-popup="true" data-counter-list="true" aria-label="Counts">
     {error && <p className="counter-list__error" role="alert">{error}</p>}
     {rows.length === 0
       ? <p className="counter-list__empty">Place a pin to start this count.</p>
@@ -261,7 +277,7 @@ function CounterSeriesList({ api, onClose }) {
                   <button
                     type="button"
                     className="counter-list__icon"
-                    aria-label={`Rename ${series.label}`}
+                    data-rename-count={series.seriesId} aria-label={`Rename ${series.label}`}
                     {...tip('Rename', 'below')}
                     onMouseDown={(event) => { if (renaming === series.seriesId) event.preventDefault(); }}
                     onClick={() => (renaming === series.seriesId ? saveRename() : startRename(series))}
@@ -335,6 +351,7 @@ function CounterSeriesList({ api, onClose }) {
 
 function ClassicCounterSeriesMenu({ api, onClose }) {
   const [editing, setEditing] = useState(null);
+  const listRef = useRenameFocus(editing, api.__ownerToken);
   const [name, setName] = useState('');
   const [error, setError] = useState('');
   const editingOwner = useRef(null);
@@ -349,12 +366,12 @@ function ClassicCounterSeriesMenu({ api, onClose }) {
     if (result?.ok === false) { setError(result.reason === 'locked' ? 'Unlock all pins in this count before renaming it.' : 'This count could not be renamed. Check your permission and try again.'); return; }
     setEditing(null); setError('');
   };
-  return <div className="counter-series-menu" data-counter-caret-popup="true" aria-label="Counts">
+  return <div ref={listRef} className="counter-series-menu" data-counter-caret-popup="true" aria-label="Counts">
     {error && !editing && <p role="alert">{error}</p>}
     {rows.length === 0 && <p className="counter-series-menu__empty">Place a pin to start this count.</p>}
     {rows.map(series => <div className="counter-series-menu__row" key={series.seriesId}>
       {editing === series.seriesId ? <form onSubmit={save} className="counter-series-menu__rename">
-        <input autoFocus aria-label="Count name" data-own-escape="" maxLength={80} value={name} onChange={event => { setName(event.target.value); setError(''); }} onKeyDown={event => {
+        <input autoFocus onFocus={event => event.currentTarget.select()} aria-label="Count name" data-own-escape="" maxLength={80} value={name} onChange={event => { setName(event.target.value); setError(''); }} onKeyDown={event => {
           if (event.key === 'Escape') { event.preventDefault(); event.stopPropagation(); setEditing(null); }
         }} />
         <div className="counter-series-menu__actions"><button type="submit">Save</button><button type="button" onClick={() => setEditing(null)}>Cancel</button></div>
@@ -364,7 +381,7 @@ function ClassicCounterSeriesMenu({ api, onClose }) {
           api.onSwitchCounterSeries?.(series.seriesId); api.setActiveTool?.('counter'); onClose?.();
         }}><span>{series.label}</span><small>Continue · {series.count} {series.count === 1 ? 'pin' : 'pins'}</small></button>
         <div className="counter-series-menu__actions">
-          <button type="button" aria-label={`Rename ${series.label}`} onClick={() => { editingOwner.current = api.__ownerToken; setEditing(series.seriesId); setName(series.label); setError(''); }}>Rename</button>
+          <button type="button" data-rename-count={series.seriesId} aria-label={`Rename ${series.label}`} onClick={() => { editingOwner.current = api.__ownerToken; setEditing(series.seriesId); setName(series.label); setError(''); }}>Rename</button>
           <button type="button" className="counter-series-menu__delete" aria-label={`Delete ${series.label}`} onClick={() => { const result = api.onDeleteCounterSeries?.(series.seriesId); if (result?.ok === false) { setError('This count could not be deleted. Unlock its pins and check your permission.'); return; } onClose?.(); }}>Delete</button>
         </div>
       </>}

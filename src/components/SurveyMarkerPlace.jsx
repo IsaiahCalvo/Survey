@@ -58,20 +58,20 @@ export default function SurveyMarkerPlace({
 
   return (
     <div
-      className={`survey-place survey-place--${variant}`}
+      className={`survey-marker-place survey-marker-place--${variant}`}
       data-testid="survey-marker-place"
       onClick={(e) => e.stopPropagation()}
     >
       {PLACE_FIELDS.map(({ key, label, placeholder, wide }) => (
         <label
           key={key}
-          className={`survey-place__field${wide ? ' is-wide' : ''}`}
+          className={`survey-marker-place__field${wide ? ' is-wide' : ''}`}
           data-place-field={key}
         >
-          <span className="survey-place__label">{label}</span>
+          <span className="survey-marker-place__label">{label}</span>
           <input
             type="text"
-            className="survey-place__input"
+            className="survey-marker-place__input"
             aria-label={label}
             placeholder={canEdit ? placeholder : '—'}
             value={drafts[key]}
@@ -83,12 +83,16 @@ export default function SurveyMarkerPlace({
             }}
             onBlur={(event) => commitField(key, event.target.value)}
             onKeyDown={(event) => {
-              if (event.key === 'Enter' && !event.nativeEvent?.isComposing) {
+              if (event.nativeEvent?.isComposing) return;
+              if (event.key === 'Enter') {
                 event.preventDefault();
                 event.currentTarget.blur();
               } else if (event.key === 'Escape') {
                 event.stopPropagation();
-                setDrafts((prev) => ({ ...prev, [key]: clean(marker?.[key]) }));
+                // Blur commits the DOM value before React applies the state update.
+                const saved = clean(marker?.[key]);
+                event.currentTarget.value = saved;
+                setDrafts((prev) => ({ ...prev, [key]: saved }));
                 event.currentTarget.blur();
               }
             }}

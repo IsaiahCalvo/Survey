@@ -167,17 +167,23 @@ function prepareWorkdir() {
   const googleDir = path.join(functionsDir, FAKE_GOOGLE_FUNCTION);
   fs.mkdirSync(googleDir, { recursive: true });
   fs.copyFileSync(path.join(ROOT, 'scripts/e2e-fake-google.mjs'), path.join(googleDir, 'fake.mjs'));
+  // Both fakes keep their store in the stack's Storage, so it outlives the
+  // edge worker that made it (scripts/e2e-fake-persist.mjs).
+  fs.copyFileSync(path.join(ROOT, 'scripts/e2e-fake-persist.mjs'), path.join(googleDir, 'persist.mjs'));
   fs.writeFileSync(path.join(googleDir, 'index.ts'), [
-    "import { fakeGoogleHandler } from './fake.mjs';",
-    'Deno.serve(fakeGoogleHandler);',
+    "import { fakeGoogleHandler, dumpFakeGoogle, loadFakeGoogle } from './fake.mjs';",
+    "import { persisted } from './persist.mjs';",
+    "Deno.serve(persisted('google', fakeGoogleHandler, dumpFakeGoogle, loadFakeGoogle));",
     '',
   ].join('\n'));
   const msgraphDir = path.join(functionsDir, FAKE_MSGRAPH_FUNCTION);
   fs.mkdirSync(msgraphDir, { recursive: true });
   fs.copyFileSync(path.join(ROOT, 'scripts/e2e-fake-msgraph.mjs'), path.join(msgraphDir, 'fake.mjs'));
+  fs.copyFileSync(path.join(ROOT, 'scripts/e2e-fake-persist.mjs'), path.join(msgraphDir, 'persist.mjs'));
   fs.writeFileSync(path.join(msgraphDir, 'index.ts'), [
-    "import { fakeMsgraphHandler } from './fake.mjs';",
-    'Deno.serve(fakeMsgraphHandler);',
+    "import { fakeMsgraphHandler, dumpFakeMsgraph, loadFakeMsgraph } from './fake.mjs';",
+    "import { persisted } from './persist.mjs';",
+    "Deno.serve(persisted('msgraph', fakeMsgraphHandler, dumpFakeMsgraph, loadFakeMsgraph));",
     '',
   ].join('\n'));
   fs.writeFileSync(path.join(functionsDir, '.env'), [
@@ -217,6 +223,21 @@ function readStatus() {
   }
 }
 
+// With E2E_EDGE_RUNTIME=off the functions run on their own port
+// (scripts/e2e-serve-functions.ts) and E2E_FUNCTIONS_URL names it. The specs
+// reroute their own calls there; the app itself (Download my data, Delete
+// account, checkout) needs VITE_SUPABASE_FUNCTIONS_URL, or every call waits on
+// the stack's empty /functions/v1 until the browser gives up (#2469, #2471).
+export function functionsUrlLines(env = {}) {
+  const url = String(env.E2E_FUNCTIONS_URL || '').trim();
+  if (!url) return [];
+  return [
+    '# The edge functions, served outside the stack (scripts/e2e-serve-functions.ts).',
+    `VITE_SUPABASE_FUNCTIONS_URL=${url}`,
+    `E2E_FUNCTIONS_URL=${url}`,
+  ];
+}
+
 function writeEnvFile(status) {
   const url = status.API_URL;
   const anonKey = status.ANON_KEY;
@@ -236,6 +257,7 @@ function writeEnvFile(status) {
     'VITE_GOOGLE_PICKER_API_KEY=e2e-fake-picker-key',
     '# The MinIO standing in for Cloudflare R2 (scripts/e2e-minio.mjs).',
     ...Object.entries(E2E_R2).map(([k, v]) => `E2E_${k}=${v}`),
+    ...functionsUrlLines(process.env),
     '',
   ].join('\n');
   fs.writeFileSync(ENV_FILE, body, { mode: 0o600 });

@@ -29,10 +29,31 @@ export function resendCooldownRemainingMs(lastSentAt, now, cooldownMs = RESEND_C
 //   'checking' → 'invalid' (boot finished, grace elapsed, still no session)
 // Submit-side transitions ('ready' → 'success', 'invalid' → 'link-sent')
 // happen directly in the component on the async call results.
-export function resolveRecoveryPhase({ hasSession, bootFinished, graceElapsed }) {
+// #2381: with no reset link in the address at all (no code, no token), there
+// is nothing to wait for: once boot shows no session, the page says the link
+// doesn't work at once instead of waiting out the grace time.
+export function resolveRecoveryPhase({ hasSession, bootFinished, graceElapsed, linkInUrl = true }) {
   if (hasSession) return 'ready';
-  if (bootFinished && graceElapsed) return 'invalid';
+  if (bootFinished && (graceElapsed || !linkInUrl)) return 'invalid';
   return 'checking';
+}
+
+// True when an address carries a Supabase sign-in link: a PKCE `code`, an
+// implicit `access_token` or a `token_hash`. An `#error=` bounce is not a link
+// that can still work.
+export function recoveryLinkIn(searchAndHash = '') {
+  return /(?:^|[?&#])(?:code|access_token|token_hash)=/.test(String(searchAndHash || ''));
+}
+
+// The address as the app booted. AuthContext imports this file, so it is read
+// before supabase-js swaps the link's code for a session and wipes it from
+// the address bar.
+const ADDRESS_AT_BOOT = typeof window !== 'undefined' && window.location
+  ? `${window.location.search || ''}${window.location.hash || ''}`
+  : '';
+
+export function recoveryLinkAtBoot() {
+  return recoveryLinkIn(ADDRESS_AT_BOOT);
 }
 
 // Password policy — kept in sync with the Supabase auth config (min length +

@@ -15,7 +15,7 @@ import { useState, useEffect } from 'react';
 import DialogCard from './DialogCard.jsx';
 import { keyboardControlProps } from '../utils/keyboardActivation.js';
 import { COLORS, TYPOGRAPHY, BORDERS } from '../theme';
-import { getOtherSurveysUsingTemplate } from '../hooks/useDatabase';
+import { useTemplateUsage } from '../hooks/useTemplateUsage.js';
 import { showToast } from '../utils/toast';
 
 const CreateCategoryModal = ({
@@ -34,9 +34,7 @@ const CreateCategoryModal = ({
   const [selectedOption, setSelectedOption] = useState(null); // 'modifyTemplate' | 'newTemplate'
   const [newTemplateName, setNewTemplateName] = useState('');
   const [nameError, setNameError] = useState('');
-  const [otherSurveys, setOtherSurveys] = useState([]);
-  const [isCheckingUsage, setIsCheckingUsage] = useState(false);
-
+  const { otherSurveys, canModifyTemplate, checkingUsage, usageFailed } = useTemplateUsage(isOpen, templateId, currentSurveyId);
 
   // Reset state when modal opens
   useEffect(() => {
@@ -46,33 +44,8 @@ const CreateCategoryModal = ({
       setSelectedOption(null);
       setNewTemplateName(`${templateName} (Updated)`);
       setNameError('');
-      setOtherSurveys([]);
-
-      // Check if other surveys are using this template
-      if (templateId) {
-        checkTemplateUsage();
-      }
     }
-  }, [isOpen, templateName, templateId]);
-
-  // Check template usage
-  const checkTemplateUsage = async () => {
-    if (!templateId) return;
-
-    setIsCheckingUsage(true);
-    try {
-      const surveys = await getOtherSurveysUsingTemplate(templateId, currentSurveyId);
-      setOtherSurveys(surveys);
-    } catch (err) {
-      console.error('Error checking template usage:', err);
-      setOtherSurveys([]);
-    } finally {
-      setIsCheckingUsage(false);
-    }
-  };
-
-  // Whether the template can be modified (no other surveys using it)
-  const canModifyTemplate = otherSurveys.length === 0;
+  }, [isOpen, templateName, templateId, currentSurveyId]);
 
   // Duplicate checks (case-insensitive, trimmed)
   const isDuplicateCategoryName = (name) => {
@@ -116,6 +89,7 @@ const CreateCategoryModal = ({
   const categoryNameValid = Boolean(categoryName.trim()) && !categoryError;
   const canConfirm = categoryNameValid
     && Boolean(selectedOption)
+    && (selectedOption !== 'modifyTemplate' || canModifyTemplate)
     && (selectedOption !== 'newTemplate' || (Boolean(newTemplateName.trim()) && !nameError));
 
   const handleConfirm = () => {
@@ -127,6 +101,7 @@ const CreateCategoryModal = ({
       setCategoryError('A category with this name already exists in this module. Please choose a different name.');
       return;
     }
+    if (selectedOption === 'modifyTemplate' && !canModifyTemplate) return;
     if (!selectedOption) {
       showToast('Please select an option.', 'warn');
       return;
@@ -260,9 +235,10 @@ const CreateCategoryModal = ({
               color: COLORS.text.muted,
               fontFamily: TYPOGRAPHY.fontFamily.default,
             }}>
-              {canModifyTemplate
-                ? 'Adds the category to this template.'
-                : 'Cannot modify - this template is used by other surveys.'}
+              {checkingUsage ? 'Checking template usage…'
+                : usageFailed ? 'Could not check template usage. Save as a new template or try again.'
+                : canModifyTemplate ? 'Adds the category to this template.'
+                : 'Other surveys use this template. Save as a new template.'}
             </div>
 
             {/* Show warning when other surveys use this template */}
@@ -303,19 +279,6 @@ const CreateCategoryModal = ({
                     </div>
                   )}
                 </div>
-              </div>
-            )}
-
-            {/* Show loading state */}
-            {isCheckingUsage && (
-              <div style={{
-                marginTop: '8px',
-                fontSize: TYPOGRAPHY.fontSize.sm,
-                color: COLORS.text.muted,
-                fontFamily: TYPOGRAPHY.fontFamily.default,
-                fontStyle: 'italic',
-              }}>
-                Checking template usage...
               </div>
             )}
           </div>

@@ -17,7 +17,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 
 // Directories whose files are all static (no HTML pages to route).
-const STATIC_DIRS = ['assets', 'ocr', 'brand-gold', 'nightly'];
+const STATIC_DIRS = ['assets', 'ocr', 'brand-gold', 'nightly', 'kal-voe/brand'];
 // Files Pages treats specially or that must keep running through the function.
 // robots.txt, sitemap.xml and favicon.ico differ by host: kalvoe.com gets the
 // suite's copies from public/kal-voe/ through the middleware.
@@ -32,7 +32,7 @@ function listStaticFiles(distDir) {
       if (entry.name.startsWith('.')) continue;
       const relPath = rel ? `${rel}/${entry.name}` : entry.name;
       if (entry.isDirectory()) {
-        if (!rel && STATIC_DIRS.includes(entry.name)) continue;
+        if (STATIC_DIRS.includes(relPath)) continue;
         walk(path.join(dir, entry.name), relPath);
       } else if (!entry.name.endsWith('.html') && !NEVER_EXCLUDE.has(relPath)) {
         out.push(`/${relPath}`);

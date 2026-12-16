@@ -25,7 +25,7 @@ import { isFeatureOn } from '../featureFlags.js';
 import { typedFieldJustLeft } from '../utils/typingTarget.js';
 import { showToast } from '../utils/toast.js';
 import { publishChromeInset } from '../utils/chromeInsets.js';
-import { exitMs } from '../utils/motion.js';
+import { exitMs, prefersReducedMotion } from '../utils/motion.js';
 import { useViewerSideOccluderRef } from '../utils/viewerSideOverlay.js';
 import { holdViewersForLayoutMotion } from '../utils/viewerMotion.js';
 import useStaysForExit from '../hooks/useStaysForExit.js';
@@ -73,6 +73,13 @@ const LEAVING_PROPS = Object.freeze({
   'data-properties-panel-docked': undefined,
 });
 
+// A box in the copy that is playing the panel's exit (MotionPresence: inert,
+// data-motion-state="closing"). The panel closed under the person (the mark
+// deleted elsewhere, the pick cleared), so a blur or a pending pause-save
+// there must not write to a mark that is no longer picked. Before the exit
+// glide the box unmounted and saved nothing; it still saves nothing.
+const inLeavingPanel = (el) => Boolean(el?.closest?.('[inert], [data-motion-state="closing"]'));
+
 const THICKNESS_TICKS = [1, 2, 3, 6, 10, 50];
 const OPACITY_TICKS = [25, 50, 75, 100];
 // Drawboard's Text section: Size slider ticks, as measured 2026-11-10.
@@ -97,6 +104,7 @@ function NumberBox({ label, value, placeholder, disabled, onCommit, step = 1 }) 
   }, [value]);
   const commit = () => {
     editingRef.current = false;
+    if (inLeavingPanel(ref.current)) return;
     const typed = parseTyped(ref.current?.value);
     if (typed == null) {
       if (ref.current) ref.current.value = value ?? '';
@@ -153,6 +161,7 @@ function SubjectBox({ value, mixed, placeholder, disabled, onCommit }) {
   const commit = () => {
     if (!editingRef.current) return;
     editingRef.current = false;
+    if (inLeavingPanel(ref.current)) return;
     const typed = ref.current?.value ?? '';
     // A mixed pick left blank keeps each mark's own subject.
     if (mixed && !typed.trim()) return;
@@ -215,6 +224,7 @@ function NoteBox({ value, mixed, disabled, onCommit }) {
   const save = () => {
     clearTimeout(timerRef.current);
     timerRef.current = null;
+    if (inLeavingPanel(ref.current)) { editingRef.current = false; return; }
     const typed = ref.current?.value ?? '';
     // A mixed pick left blank keeps each mark's own note.
     if (mixed && !typed.trim()) return;
@@ -529,6 +539,9 @@ export default function SelectionPropertiesPanel({
     </>
   );
 
+  // Home or a phone layout: the panel goes at once, as the viewer does. Its
+  // exit would play over the home screen or the phone viewer.
+  if (!enabled || phone) return null;
   if (!active || (!docked && !frame) || typeof document === 'undefined') return presences(null);
 
   // Nightly 'mark-subject': only page marks carry one (a callout or Survey
@@ -927,13 +940,22 @@ export function PropertiesPanelDockHost({ enabled }) {
   // The panel's slide and the page's glide get the frames: text layers and
   // thumbnails wait, and the page's scroll bars stay hidden (viewerMotion.js),
   // as for the left rail's panels. Not on the first render (a reload).
+  // Only a pin or unpin inside the viewer moves the page: going Home or to a
+  // phone layout (enabled turns false) moves nothing, and under reduced
+  // motion nothing slides or glides (as PDFSidebar.jsx).
   const shownBeforeRef = useRef(shown);
+  const enabledBeforeRef = useRef(enabled);
   useLayoutEffect(() => {
-    if (shownBeforeRef.current === shown) return;
+    const wasShown = shownBeforeRef.current;
+    const wasEnabled = enabledBeforeRef.current;
     shownBeforeRef.current = shown;
+    enabledBeforeRef.current = enabled;
+    if (wasShown === shown || !enabled || !wasEnabled || prefersReducedMotion()) return;
     holdViewersForLayoutMotion();
-  }, [shown]);
-  if (!drawn) return null;
+  }, [shown, enabled]);
+  // Home hides the right rail and a phone layout has none: the dock goes at
+  // once instead of sliding its panel out over the home screen.
+  if (!drawn || !enabled) return null;
   return (
     <div
       ref={ref}

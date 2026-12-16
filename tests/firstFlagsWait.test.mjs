@@ -49,5 +49,6 @@ test('main.jsx holds the app\'s first render on the first flag answer', () => {
   assert.match(main, /return refresh\(\);/);
   // KAL-899: the render also waits for the surveytool.app address move, and
   // skips it when the page is leaving for survey.kalvoe.com.
-  assert.match(main, /if \(!devRouteActive\) Promise\.all\(\[waitForFirstFlags\(firstFlagsAnswer\), addressMove\]\)\.then\(\(\[, moved\]\) => \{[^}]*if \(moved\) return;\s*createRoot/);
+  assert.match(main, /if \(!devRouteActive\) Promise\.all\(\[\s*waitForFirstFlags\(firstFlagsAnswer\),\s*addressMove,/);
+  assert.match(main, /\]\)\.then\(\(\[, moved, invitePage\]\) => \{[^}]*if \(moved\) return;[^}]*createRoot/);
 });

@@ -51,6 +51,7 @@ import { customLayoutAskUrl } from '../services/supportContact.js';
 import { lazy, Suspense, useState, useMemo, useEffect, useRef, useCallback, useSyncExternalStore } from 'react';
 import { hoverOnly, useTooltip, withOwnHandlers } from '../components/Tooltip';
 import { createPortal, flushSync } from 'react-dom';
+import { showToast } from '../utils/toast.js';
 import { reloadTemplatesAfterPendingSave, templateSaveErrorText } from './templatePersistence.js';
 import { useTemplatesNeedPro, useTemplatesPlanLocked } from './useTemplatesNeedPro.js';
 import { useSampleDrawing } from './useSampleDrawing.js';
@@ -58,6 +59,7 @@ import { startProCheckout } from '../hooks/useProLock.js';
 import { PRO_LOCK_FLAG, proLockPrompt } from '../utils/proLock.js';
 import useMobileEdgeSwipeBack from './useMobileEdgeSwipeBack';
 import useModalFocusTrap from './useModalFocusTrap';
+import { useVisibleProjectSelection as useVisibleSelection } from './useVisibleProjectSelection.js';
 import {
   closestCenter,
   DndContext,
@@ -131,6 +133,7 @@ import { autoCompleteOn, findCompleteEntity } from '../utils/surveyAutoEntity.js
 import { keyboardControlProps } from '../utils/keyboardActivation.js';
 import CategoryTypesRow from './CategoryTypesRow.jsx';
 import { categoryTypesOf, normalizeEntryName } from '../library/libraryModel.js';
+import useMenuExit from '../hooks/useMenuExit.js';
 
 // Nightly 'own-excel-layouts': the dialog and its store load when first opened.
 const OwnExcelLayoutDialog = lazy(() => Promise.all([
@@ -798,6 +801,8 @@ const MODULE_TAB_MORE_STYLE = {
    ============================================================ */
 function MoreMenu({ anchorRect, items, onClose }) {
   const ref = useRef(null);
+  // #2365: fades out on the menu exit time instead of vanishing.
+  useMenuExit(ref);
   const [pos, setPos] = useState(null);
 
   /* Scrolling invalidates the anchor rectangle. Outside press / Escape are
@@ -945,16 +950,17 @@ export default function TemplatesEditor({
   const mobileEntitiesModalRef = useRef(null);
   const mobileEntitiesCloseRef = useRef(null);
   const [templateContentSearch, setTemplateContentSearch] = useState('');
+  const [entitySearch, setEntitySearch] = useState('');
   const [openCat, setOpenCat] = useState(-1);
   const [tplEdit, setTplEdit] = useState(false);
-  const [selTpls, setSelTpls] = useState(() => new Set());
+  const [templatePicks, setSelTpls] = useState(() => new Set());
   const toggleTplSel = (id) => setSelTpls((prev) => { const n = new Set(prev); n.has(id) ? n.delete(id) : n.add(id); return n; });
   const [tplMenu, setTplMenu] = useState(null);       // { id, rect }
   const [entityMenu, setEntityMenu] = useState(null); // { id, rect }
   const [catMenu, setCatMenu] = useState(null);       // { id, rect } category row "more" menu
   const [modMenu, setModMenu] = useState(null);       // { id, rect } module tab menu (touch / right-click)
   const [entityEdit, setEntityEdit] = useState(false);
-  const [selEntities, setSelEntities] = useState(() => new Set());
+  const [entityPicks, setSelEntities] = useState(() => new Set());
   const toggleEntitySel = (id) => setSelEntities((prev) => { const n = new Set(prev); n.has(id) ? n.delete(id) : n.add(id); return n; });
   const [openColor, setOpenColor] = useState(null);   // entity id whose picker is open
   // UX 2026-09-23 (owner: the collapse was "too abrupt"). A user fold keeps the
@@ -1003,6 +1009,8 @@ export default function TemplatesEditor({
      open that entity's panel) must not fold the open one first. A press on a
      row's name, grip or More is an ordinary outside press. */
   const isEntitySwitchPress = (event) => {
+    // Escape targets the focused swatch too, but no switching click follows it.
+    if (event?.key === 'Escape') return false;
     const target = event?.target;
     if (!target?.closest) return false;
     if (target.closest('button[aria-label="Edit color"]')) return true;
@@ -1052,10 +1060,10 @@ export default function TemplatesEditor({
   // Module bulk selection is keyed by module ID (never array index) so a
   // working-copy rebuild or module insertion/removal between selecting and
   // acting can't retarget Delete/Duplicate. Actions resolve ids at use time.
-  const [selMods, setSelMods] = useState(() => new Set());
+  const [modulePicks, setSelMods] = useState(() => new Set());
   const toggleModSel = (id) => setSelMods((prev) => { const n = new Set(prev); n.has(id) ? n.delete(id) : n.add(id); return n; });
   const [catEdit, setCatEdit] = useState(false);
-  const [selCats, setSelCats] = useState(() => new Set());
+  const [categoryPicks, setSelCats] = useState(() => new Set());
   const pendingCategoryFocusRef = useRef(null);
   const toggleCatSel = (id) => setSelCats((prev) => { const n = new Set(prev); n.has(id) ? n.delete(id) : n.add(id); return n; });
   const [moveError, setMoveError] = useState('');
@@ -1373,6 +1381,7 @@ export default function TemplatesEditor({
     const q = search.trim().toLowerCase();
     return rich.filter((template) => templateMatchesSearch(template, q));
   }, [rich, search]);
+  const selTpls = useVisibleSelection(visibleTemplates, templatePicks, setSelTpls);
 
   useEffect(() => {
     if (!visibleTemplates.length || selectedId == null) return;
@@ -1562,6 +1571,7 @@ export default function TemplatesEditor({
             categories: m.categories.map((c) => ({
               ...c, id: newId('c'),
               items: copyLines(c.items, () => newId('i')),
+              ...(c.types?.length ? { types: c.types.map((type) => ({ ...type, id: newId('ct') })) } : {}),
             })),
           })),
           roster: t.roster.map((r) => {
@@ -1840,6 +1850,7 @@ export default function TemplatesEditor({
         categories: m.categories.map((c) => ({
           ...c, id: newId('c'),
           items: copyLines(c.items, () => newId('i')),
+          ...(c.types?.length ? { types: c.types.map((type) => ({ ...type, id: newId('ct') })) } : {}),
         })),
       })),
     }));
@@ -2175,12 +2186,14 @@ export default function TemplatesEditor({
     let usage = 0;
     if (typeof getChecklistItemUsageCount === 'function') {
       try {
-        const result = getChecklistItemUsageCount(itemId);
-        const resolved = (result && typeof result.then === 'function') ? await result : result;
-        usage = Number(resolved) || 0;
+        usage = await getChecklistItemUsageCount(itemId);
       } catch (err) {
         console.warn('[ChecklistArchive] usage probe failed:', err);
-        usage = 0;
+        usage = null;
+      }
+      if (!Number.isSafeInteger(usage) || usage < 0) {
+        showToast('Couldn’t check for saved answers. The item is still here. Check your connection and try again.', 'warn');
+        return;
       }
     }
     if (usage > 0 && !item.archived) {
@@ -2223,6 +2236,7 @@ export default function TemplatesEditor({
   /* --- entity-level --- */
   const addEntity = () => {
     if (!tpl) return;
+    setEntitySearch('');
     const existing = tpl.roster.map((r) => r.role);
     let n = 1, role;
     do { role = `Entity ${n++}`; } while (existing.includes(role));
@@ -2235,6 +2249,7 @@ export default function TemplatesEditor({
   // "Add Complete" under the Auto-mark switch: a green Complete entity.
   const addCompleteEntity = () => {
     if (!tpl || findCompleteEntity(tpl.roster)) return;
+    setEntitySearch('');
     mutateTpl(tpl.id, (t) => ({ ...t, roster: [...t.roster, { id: newId('e'), role: 'Complete', color: ENTITY_COLORS[3] }] }));
   };
   const renameEntity = (eid, role) => {
@@ -2615,11 +2630,24 @@ export default function TemplatesEditor({
       ...(cat.items || []).map((item) => item.text || item.lastKnownLabel),
     ].some((value) => String(value || '').toLowerCase().includes(templateQuery)))
     : visibleCats;
+  // The template field sits behind the modal. Never filter the entity list
+  // by a query the user can't see or clear from this sheet.
+  const entityQuery = entitySearch.trim().toLowerCase();
   const mobileVisibleEntities = tpl
-    ? (templateQuery
-      ? tpl.roster.filter((entity) => String(entity.role || '').toLowerCase().includes(templateQuery))
+    ? (entityQuery
+      ? tpl.roster.filter((entity) => String(entity.role || '').toLowerCase().includes(entityQuery))
       : tpl.roster)
     : [];
+
+  // The dialog, toolbar and final transfer must use the same rows. Forget
+  // hidden picks when searching or switching modules, even after clearing search.
+  const selCats = useVisibleSelection(mobileVisibleCats, categoryPicks, setSelCats);
+  const selEntities = useVisibleSelection(mobileVisibleEntities, entityPicks, setSelEntities);
+  const moduleQuery = modSearch.trim().toLowerCase();
+  const visibleMods = moduleQuery
+    ? orderedMods.filter((mod) => (mod.name || '').toLowerCase().includes(moduleQuery))
+    : orderedMods;
+  const selMods = useVisibleSelection(visibleMods, modulePicks, setSelMods);
 
   /* New Category is an explicit action, not an ambiguous background tap.
      Reveal the new row even when a template filter was active, then focus its
@@ -3627,6 +3655,7 @@ export default function TemplatesEditor({
                   type="button"
                   className="templates-mobile-entities-button"
                   onClick={() => {
+                    setEntitySearch('');
                     setMobileEntitiesOpen(true);
                     setOpenColor(null);
                     setEntityEdit(false);
@@ -3768,7 +3797,9 @@ export default function TemplatesEditor({
                   </div>
                 </div>
                 {mobileVisibleCats.length === 0 ? (
-                  <div className="templates-mobile-empty">No categories match this view.</div>
+                  <div className="templates-mobile-empty">
+                    {templateQuery ? 'No categories match your search.' : 'No categories yet. Tap + to add one.'}
+                  </div>
                 ) : (
                   <SortableRearrangeList ids={mobileVisibleCats.map((c) => c.id)} onReorder={reorderCategories} variableHeight gap={7}>
                     {mobileVisibleCats.map((c) => {
@@ -3874,6 +3905,7 @@ export default function TemplatesEditor({
                                             <input
                                               className="templates-mobile-inline-input hub-rename"
                                               data-checklist-item-id={it.id}
+                                              aria-label={`Checklist item in ${c.name}: ${it.text || 'new item'}`}
                                               defaultValue={it.text}
                                               placeholder="Add checklist item"
                                               maxLength={CHECKLIST_ITEM_MAX_LENGTH}
@@ -3970,7 +4002,7 @@ export default function TemplatesEditor({
                       onClick={() => { const next = !entityEdit; setEntityEdit(next); if (!next) setSelEntities(new Set()); }}
                     />
                     {!entityEdit && (
-                      <SectionIconButton phone action="add" label="Add entity" className="templates-mobile-new-entity" onClick={addEntity} />
+                      <SectionIconButton phone action="add" label="Add entity" data-search-dismiss-action className="templates-mobile-new-entity" onClick={addEntity} />
                     )}
                   </SectionIconActions>
                   {entityEdit && (() => {
@@ -4001,8 +4033,16 @@ export default function TemplatesEditor({
                     );
                   })()}
                 </div>
+                {(tpl.roster.length > 5 || entitySearch) && (
+                  <div className="templates-mobile-entity-search">
+                    <Search label="Search entities" placeholder="Search entities..." value={entitySearch}
+                      onChange={setEntitySearch} width="100%" dismissActionSelector="[data-search-dismiss-action]" />
+                  </div>
+                )}
                 {mobileVisibleEntities.length === 0 ? (
-                  <div className="templates-mobile-empty">No entities match this view.</div>
+                  <div className="templates-mobile-empty">
+                    {entityQuery ? 'No entities match your search.' : 'No entities yet. Tap + to add one.'}
+                  </div>
                 ) : (
                   <SortableRearrangeList ids={mobileVisibleEntities.map((r) => r.id)} onReorder={reorderEntities} gap={7}>
                     {mobileVisibleEntities.map((r) => {
@@ -4055,11 +4095,7 @@ export default function TemplatesEditor({
                                 {entityEdit ? (
                                   <i className={`templates-mobile-check ${isSel ? 'checked' : ''}`}>{isSel ? <Icon name="check" size={11} /> : null}</i>
                                 ) : (
-                                  /* Named "More" like every other row menu: it
-                                     reads out loud now, and the app-wide rule
-                                     for a More button paints it 36px with a
-                                     44px pad, which is what holds the entity
-                                     row to the 36px the owner asked for. */
+                                  /* Match the whole height of the entity row. */
                                   <button
                                     aria-haspopup="menu"
                                     type="button"
@@ -4307,14 +4343,7 @@ export default function TemplatesEditor({
     {/* Edit modules modal */}
     {modEdit && tpl && (() => {
       const mods = orderedMods;
-      const moduleQuery = modSearch.trim().toLowerCase();
-      const visibleMods = moduleQuery
-        ? mods.filter((mod) => (mod.name || '').toLowerCase().includes(moduleQuery))
-        : mods;
-      // Effective selection is DERIVED from the current modules — never the
-      // raw id set, which may hold stale ids after a working-copy rebuild.
-      const selectedMods = mods.filter((m) => selMods.has(m.id));
-      const selCount = selectedMods.length;
+      const selCount = selMods.size;
       return (
         <div
           onClick={() => setModEdit(false)}
@@ -4400,8 +4429,8 @@ export default function TemplatesEditor({
                 phone={mobileLayoutActive()}
                 tooltipPlacement="above"
                 count={selCount}
-                allSelected={selectedMods.length === mods.length && mods.length > 0}
-                onToggleAll={() => { const allSel = selectedMods.length === mods.length; setSelMods(allSel ? new Set() : new Set(mods.map((m) => m.id))); }}
+                allSelected={selCount === visibleMods.length && visibleMods.length > 0}
+                onToggleAll={() => { const allSel = selCount === visibleMods.length; setSelMods(allSel ? new Set() : new Set(visibleMods.map((m) => m.id))); }}
                 onDuplicate={() => duplicateModules(selMods)}
                 onMove={() => setMoveModal({ count: selCount, kind: 'module', mode: 'move' })}
                 onCopy={() => setMoveModal({ count: selCount, kind: 'module', mode: 'copy' })}
@@ -4481,6 +4510,10 @@ export default function TemplatesEditor({
             <button onClick={closeMoveModal} className="hub-btn">Cancel</button>
             <button onClick={() => {
               const ids = moveModal.kind === 'category' ? selCats : moveModal.kind === 'module' ? selMods : selEntities;
+              if (ids.size !== moveModal.count) {
+                setMoveError('The list changed. Close this window and select the items again.');
+                return;
+              }
               const result = transferTemplateItems(rich, { kind: moveModal.kind, mode: moveModal.mode, sourceTemplateId: tpl.id, sourceModuleId: orderedMods[openMod]?.id, destinationTemplateId: moveDestTpl, destinationModuleId: moveDestMod, ids: [...ids] }, newId, liveEntityStyle);
               if (!result.ok) { setMoveError(result.reason); return; }
               setRich(result.templates); markEdited();

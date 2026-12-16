@@ -1,0 +1,26 @@
+{
+  "app": "survey",
+  "source": "IsaiahCalvo/Survey brand/icons/icons.mjs",
+  "sourceSha256": "f7535fb3bc446e816faf9a135559fe20415c9d7d54f999bb4a3b75080e15d64f",
+  "baseUrl": "https://kalvoe.com/kal-voe/brand/icons/survey/",
+  "files": {
+    "favicon.svg": "fcd0fed7a8266b968fd06396f614acbdcad89e3c13f7c2620d1646f006d02256",
+    "light.svg": "e9f4301c76feb32f4396ac8fa71395556ec177903fff413864d65953130f446c",
+    "dark.svg": "969a8b31e235da1a4678940a54de7c3444fac236acfd9b31cf1bcf9f55a46891",
+    "favicon-16.png": "56534060ebb7ba00faafc522e0970e25e64bbc16bf1f38f148582214a80e0d67",
+    "favicon-32.png": "f244fce2c475d40685f3b1603c7ad702f465746df85ccf823c5041c56e7efb8d",
+    "favicon-48.png": "af891a1dff2bfa5efccb608405feccb55feaf3f93a4a88f1ce51041730823bec",
+    "favicon.ico": "1e45f6d5ef1a14048b99b58ca56ab5b6ac7c7d3883ec6167621fb1c65931868f",
+    "icon-64.png": "f8aa2a418c567b0d241d0e1e26375bafec8f0f129ce4bad5493e7210e53538e5",
+    "icon-64-light.png": "a8d769eadbb7aab247be92f5733b6a7dcbffa7d70e13eae2d62547847bba4871",
+    "icon-192.png": "d5de4cb88e9ccaf1a75ae2512fc320b867c4456510587913e5ac1d21f37b9412",
+    "icon-192-light.png": "726a409c7bbc71b8c0f9a6a42cb7325de0247a879eb3b3b1c78072985605f8a0",
+    "icon-512.png": "295ecae045d193b61d348cdc66b87c2a59134ba1ef24e058fa33a6ced65a1d54",
+    "icon-512-light.png": "74b728cd1327e5efb80140a89b737b8b56bec3d55ba0646c3573ab6dac0d0b00",
+    "apple-touch-icon.png": "26b3954ed6d429db74af3e29c3bd66a4f2789f8fb12879a403a0b5d12a4c65a5",
+    "maskable-512.png": "a97fbd5706158831f9eeeb41ee8cd18594190dc9e2c844315e06a1b7eaafd77c",
+    "store-1024.png": "006a2d02b1e701c913854b01271f454df3920f37a2b8dacee597f5e1552805a8",
+    "adaptive-foreground-1024.png": "b424563f8ccbcb5a93e0abfe491b4af9316ca0b0b5fb1c79624793b0193a29e7",
+    "adaptive-monochrome-1024.png": "ad73d53c7f0a192edfc980f489626a792f9abc69a051007ca7d947a068d5dc14"
+  }
+}

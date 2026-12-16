@@ -55,3 +55,38 @@
   .line-endings__more { width: 24px; }
   .line-endings-popover { padding: 6px; }
 }
+
+/* The phone sheet has room for full touch targets. Wrap on narrow
+   screens instead of shrinking the buttons or clipping the last one. */
+.mobile-tool-sheet .line-endings {
+  min-width: 0;
+  width: 100%;
+}
+.mobile-tool-sheet .line-endings__row,
+.mobile-tool-sheet .line-endings__grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.mobile-tool-sheet .line-endings__grid { max-width: 236px; }
+.mobile-tool-sheet .line-endings__side,
+.mobile-tool-sheet .line-endings__tile,
+.mobile-tool-sheet .line-endings__more {
+  min-width: 44px;
+  height: 44px;
+}
+
+[data-look="suite"] .line-endings__switch {
+  background: var(--surface-1);
+  color: var(--text-3);
+}
+[data-look="suite"] .line-endings__side.is-current {
+  background: var(--surface-3);
+  color: var(--text-1);
+  box-shadow: none;
+}
+[data-look="suite"] .line-endings__tile.is-current {
+  color: var(--accent);
+  background: rgba(127, 127, 127, 0.1);
+  border-color: transparent;
+}

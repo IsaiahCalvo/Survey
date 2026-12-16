@@ -5,9 +5,14 @@ name: Native app check (iOS + Android)
 # launches it and checks it stays up. So native changes can be tested without
 # the owner's Mac. Screenshots and logs are uploaded as the run artifact.
 #
-# Runs on any PR that can change the native app (web UI included: the app
-# ships the same bundle), plus manual runs. The repo is public, so macOS
-# runner minutes are free.
+# 2026-12-10 (KAL-922) — on a pull request it runs only when the PR changes
+# the native shell itself (ios/, android/, Capacitor config, the native flows,
+# dependencies). A web-only PR no longer pays ~25 runner-minutes and a scarce
+# macOS slot here (12% of all Survey runner time, Dec 3-10, and the iOS job
+# often sat with no macOS runner). The app ships the same web bundle, so the
+# three app checks also run on main after every green "Build and tests", and a
+# web PR that needs them before merging can start this workflow by hand on its
+# branch (Actions -> Native app check -> Run workflow).
 
 on:
   pull_request:
@@ -15,10 +20,6 @@ on:
       - 'ios/**'
       - 'android/**'
       - 'capacitor.config.ts'
-      - 'src/**'
-      - 'public/**'
-      - 'index.html'
-      - 'vite.config.js'
       - 'package.json'
       - 'package-lock.json'
       - '.github/workflows/ios-native.yml'
@@ -47,7 +48,9 @@ defaults:
 
 jobs:
   native:
-    if: github.event_name == 'pull_request' || github.event_name == 'workflow_dispatch'
+    if: >-
+      github.event_name == 'pull_request' || github.event_name == 'workflow_dispatch' ||
+      (github.event_name == 'workflow_run' && github.event.workflow_run.conclusion == 'success')
     name: Build and launch iOS app
     runs-on: macos-26
     timeout-minutes: 45
@@ -132,7 +135,9 @@ jobs:
           retention-days: 7
 
   android:
-    if: github.event_name == 'pull_request' || github.event_name == 'workflow_dispatch'
+    if: >-
+      github.event_name == 'pull_request' || github.event_name == 'workflow_dispatch' ||
+      (github.event_name == 'workflow_run' && github.event.workflow_run.conclusion == 'success')
     name: Build and launch Android app (Pixel emulator)
     runs-on: ubuntu-latest
     timeout-minutes: 45
@@ -197,7 +202,9 @@ jobs:
           retention-days: 7
 
   android-signed-in:
-    if: github.event_name == 'pull_request' || github.event_name == 'workflow_dispatch'
+    if: >-
+      github.event_name == 'pull_request' || github.event_name == 'workflow_dispatch' ||
+      (github.event_name == 'workflow_run' && github.event.workflow_run.conclusion == 'success')
     name: Android signed-in walk (local Supabase, export to share sheet)
     runs-on: ubuntu-latest
     # ~20 min of setup, then up to two walks (the second only after an emulator crash).

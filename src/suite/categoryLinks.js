@@ -128,12 +128,17 @@ export function templatesNeedLinking(links, templates, templateId, moduleId) {
  *   template save
  * @param {() => Promise<void>} input.flushLibrary  send queued library entries
  * @param {(entryId:string) => boolean} input.entryOnServer
+ * @param {() => Promise<void>} [input.libraryReady]  resolves once the library's server rows are in (capped by the caller)
  * @param {(nodeTypeId:string, entryId:string) => Promise<{data?:Array,error?:object}>} input.setNodeTypeEntry
+ * @param {boolean} [input.canSaveTemplates]  false on a plan that can't save
+ *   templates (Free): no save is tried, and a link that needs one is kept
+ *   for this walk only (#2309)
  * @returns {Promise<{saved:Array, notSaved:Array<{link:object,reason:string}>}>}
  */
 export async function saveCategoryLinks({
   links = [], templates = [], templateId, moduleId,
   linkTemplates, saveTemplates, flushLibrary, entryOnServer, setNodeTypeEntry,
+  libraryReady, canSaveTemplates = true,
 }) {
   const saved = [];
   const notSaved = [];
@@ -141,7 +146,8 @@ export async function saveCategoryLinks({
 
   let current = templates;
   let templateSaveFailed = false;
-  if (templatesNeedLinking(links, current, templateId, moduleId)) {
+  const planBlocked = !canSaveTemplates && templatesNeedLinking(links, current, templateId, moduleId);
+  if (!planBlocked && templatesNeedLinking(links, current, templateId, moduleId)) {
     try {
       const linked = await linkTemplates(current);
       if (Array.isArray(linked) && linked !== current) {
@@ -155,6 +161,10 @@ export async function saveCategoryLinks({
       console.warn('[suite] category links: template save failed', error);
     }
   }
+  // entryOnServer reads the library's server rows, which load after it is
+  // ready. Wait here on every path: a plan that skips linkTemplates (Free)
+  // must still see a Category that is already in the library.
+  try { await libraryReady?.(); } catch { /* checked per link below */ }
   try { await flushLibrary?.(); } catch { /* offline: checked per link below */ }
 
   for (const link of links) {
@@ -162,7 +172,8 @@ export async function saveCategoryLinks({
     if (!entryId) {
       notSaved.push({
         link,
-        reason: templateSaveFailed ? 'the template could not be saved' : 'the Survey Category is not in the library yet',
+        reason: planBlocked ? 'saving it needs the Pro plan'
+          : templateSaveFailed ? 'the template could not be saved' : 'the Survey Category is not in the library yet',
       });
       continue;
     }

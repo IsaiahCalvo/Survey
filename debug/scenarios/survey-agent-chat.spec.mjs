@@ -7,8 +7,11 @@
 // one is fine) so the app has a functions client to call; the route below
 // answers instead of the server.
 import { test, expect } from '@playwright/test';
+import { seedAgentConsent, useDoorAgentTemplate } from './surveyAgentTemplate.mjs';
 import { stat } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
+
+test.beforeEach(seedAgentConsent);
 
 // A tool result the model asked for; the app puts the survey context in
 // (tool call id ctx-...) before the first step on its own.
@@ -103,7 +106,8 @@ async function readMarker(page) {
 // open the chat again.
 async function clearFixtureNotice(page, panel) {
   await page.getByRole('button', { name: 'Dismiss' }).first().click({ timeout: 5_000 }).catch(() => {});
-  if (!(await panel.isVisible())) await page.getByRole('button', { name: 'Open Survey agent chat' }).click();
+  // During the exit fade the panel is visible but no longer interactive.
+  if (await panel.getAttribute('hidden') !== null) await page.getByRole('button', { name: 'Open Survey agent chat' }).click();
 }
 
 test('Survey agent fills an item from a typed message and undoes it', async ({ page }) => {
@@ -121,7 +125,7 @@ test('Survey agent fills an item from a typed message and undoes it', async ({ p
   await page.locator('.survey-pdfjs-page-div[data-page-number="1"]').waitFor({ state: 'visible', timeout: 60_000 });
 
   await page.getByRole('button', { name: 'Survey', exact: true }).click();
-  await page.getByRole('button', { name: /Door Agent Template/ }).click();
+  await useDoorAgentTemplate(page);
 
   await page.getByRole('button', { name: 'Open Survey agent chat' }).click();
   const panel = page.getByRole('region', { name: 'Survey agent' });
@@ -186,7 +190,7 @@ test('Survey agent sets an answer by item name with no separate search', async (
   await page.goto(`/?testPdf=${encodeURIComponent(PDF_FILE)}&surveyTemplateWorkflowE2E=1`);
   await page.locator('.survey-pdfjs-page-div[data-page-number="1"]').waitFor({ state: 'visible', timeout: 60_000 });
   await page.getByRole('button', { name: 'Survey', exact: true }).click();
-  await page.getByRole('button', { name: /Door Agent Template/ }).click();
+  await useDoorAgentTemplate(page);
   await page.getByRole('button', { name: 'Open Survey agent chat' }).click();
   const panel = page.getByRole('region', { name: 'Survey agent' });
   const input = panel.getByRole('textbox', { name: 'Message the Survey agent' });
@@ -231,7 +235,7 @@ test('Survey agent box: English only, voice buttons inside the box, waveform whi
   await page.goto(`/?testPdf=${encodeURIComponent(PDF_FILE)}&surveyTemplateWorkflowE2E=1`);
   await page.locator('.survey-pdfjs-page-div[data-page-number="1"]').waitFor({ state: 'visible', timeout: 60_000 });
   await page.getByRole('button', { name: 'Survey', exact: true }).click();
-  await page.getByRole('button', { name: /Door Agent Template/ }).click();
+  await useDoorAgentTemplate(page);
   await page.getByRole('button', { name: 'Open Survey agent chat' }).click();
   const panel = page.getByRole('region', { name: 'Survey agent' });
   const input = panel.getByRole('textbox', { name: 'Message the Survey agent' });
@@ -282,7 +286,7 @@ test('Survey agent box: hands-free sits in the box and turns into Send while typ
   await page.goto(`/?testPdf=${encodeURIComponent(PDF_FILE)}&surveyTemplateWorkflowE2E=1`);
   await page.locator('.survey-pdfjs-page-div[data-page-number="1"]').waitFor({ state: 'visible', timeout: 60_000 });
   await page.getByRole('button', { name: 'Survey', exact: true }).click();
-  await page.getByRole('button', { name: /Door Agent Template/ }).click();
+  await useDoorAgentTemplate(page);
   await page.getByRole('button', { name: 'Open Survey agent chat' }).click();
   const panel = page.getByRole('region', { name: 'Survey agent' });
   const box = panel.locator('.survey-agent__box');
@@ -345,7 +349,7 @@ test('Survey agent adds an item from a tag on a rotated plan page, and Undo remo
   await page.goto(`/?testPdf=${encodeURIComponent(PDF_FILE)}&surveyTemplateWorkflowE2E=1`);
   await page.locator('.survey-pdfjs-page-div[data-page-number="1"]').waitFor({ state: 'visible', timeout: 60_000 });
   await page.getByRole('button', { name: 'Survey', exact: true }).click();
-  await page.getByRole('button', { name: /Door Agent Template/ }).click();
+  await useDoorAgentTemplate(page);
   await page.getByRole('button', { name: 'Open Survey agent chat' }).click();
   const panel = page.getByRole('region', { name: 'Survey agent' });
   const input = panel.getByRole('textbox', { name: 'Message the Survey agent' });
@@ -414,7 +418,7 @@ test('With no signal a message waits, then sends when the signal is back; the al
   await page.goto(`/?testPdf=${encodeURIComponent(PDF_FILE)}&surveyTemplateWorkflowE2E=1`);
   await page.locator('.survey-pdfjs-page-div[data-page-number="1"]').waitFor({ state: 'visible', timeout: 60_000 });
   await page.getByRole('button', { name: 'Survey', exact: true }).click();
-  await page.getByRole('button', { name: /Door Agent Template/ }).click();
+  await useDoorAgentTemplate(page);
   await page.getByRole('button', { name: 'Open Survey agent chat' }).click();
   const panel = page.getByRole('region', { name: 'Survey agent' });
   await expect(panel.getByRole('status')).toContainText('about 40 requests left');
@@ -453,7 +457,7 @@ test('With no signal a message is kept on the device: closing the chat keeps it,
   await page.goto(`/?testPdf=${encodeURIComponent(PDF_FILE)}&surveyTemplateWorkflowE2E=1`);
   await page.locator('.survey-pdfjs-page-div[data-page-number="1"]').waitFor({ state: 'visible', timeout: 60_000 });
   await page.getByRole('button', { name: 'Survey', exact: true }).click();
-  await page.getByRole('button', { name: /Door Agent Template/ }).click();
+  await useDoorAgentTemplate(page);
   const open = page.getByRole('button', { name: 'Open Survey agent chat' });
   await open.click();
   const panel = page.getByRole('region', { name: 'Survey agent' });
@@ -526,7 +530,7 @@ test('A message that hits the per-minute limit waits and sends a moment later, i
   await page.goto(`/?testPdf=${encodeURIComponent(PDF_FILE)}&surveyTemplateWorkflowE2E=1`);
   await page.locator('.survey-pdfjs-page-div[data-page-number="1"]').waitFor({ state: 'visible', timeout: 60_000 });
   await page.getByRole('button', { name: 'Survey', exact: true }).click();
-  await page.getByRole('button', { name: /Door Agent Template/ }).click();
+  await useDoorAgentTemplate(page);
   await page.getByRole('button', { name: 'Open Survey agent chat' }).click();
   const panel = page.getByRole('region', { name: 'Survey agent' });
   const input = panel.getByRole('textbox', { name: 'Message the Survey agent' });
@@ -587,7 +591,7 @@ test('With markup tools on, the agent puts a text note next to an item', async (
   await page.goto(`/?testPdf=${encodeURIComponent(PDF_FILE)}&surveyTemplateWorkflowE2E=1`);
   await page.locator('.survey-pdfjs-page-div[data-page-number="1"]').waitFor({ state: 'visible', timeout: 60_000 });
   await page.getByRole('button', { name: 'Survey', exact: true }).click();
-  await page.getByRole('button', { name: /Door Agent Template/ }).click();
+  await useDoorAgentTemplate(page);
   await page.getByRole('button', { name: 'Open Survey agent chat' }).click();
   const panel = page.getByRole('region', { name: 'Survey agent' });
   const input = panel.getByRole('textbox', { name: 'Message the Survey agent' });
@@ -660,7 +664,7 @@ test('With markup tools on, the agent circles an item and clouds the area on scr
   await page.goto(`/?testPdf=${encodeURIComponent(PDF_FILE)}&surveyTemplateWorkflowE2E=1`);
   await page.locator('.survey-pdfjs-page-div[data-page-number="1"]').waitFor({ state: 'visible', timeout: 60_000 });
   await page.getByRole('button', { name: 'Survey', exact: true }).click();
-  await page.getByRole('button', { name: /Door Agent Template/ }).click();
+  await useDoorAgentTemplate(page);
   await page.getByRole('button', { name: 'Open Survey agent chat' }).click();
   const panel = page.getByRole('region', { name: 'Survey agent' });
   const input = panel.getByRole('textbox', { name: 'Message the Survey agent' });
@@ -727,7 +731,7 @@ test('Send voice log stores the turn timeline, with no audio or keys', async ({ 
   await page.goto(`/?testPdf=${encodeURIComponent(PDF_FILE)}&surveyTemplateWorkflowE2E=1`);
   await page.locator('.survey-pdfjs-page-div[data-page-number="1"]').waitFor({ state: 'visible', timeout: 60_000 });
   await page.getByRole('button', { name: 'Survey', exact: true }).click();
-  await page.getByRole('button', { name: /Door Agent Template/ }).click();
+  await useDoorAgentTemplate(page);
   await page.getByRole('button', { name: 'Open Survey agent chat' }).click();
   const panel = page.getByRole('region', { name: 'Survey agent' });
   const input = panel.getByRole('textbox', { name: 'Message the Survey agent' });
@@ -739,7 +743,8 @@ test('Send voice log stores the turn timeline, with no audio or keys', async ({ 
   // The fixture's "Redactions are not applied" notice sits over the panel's
   // foot. Dismissing it is a tap outside the chat, so open the chat again.
   await page.getByRole('button', { name: 'Dismiss' }).first().click({ timeout: 5_000 }).catch(() => {});
-  if (!(await panel.isVisible())) await page.getByRole('button', { name: 'Open Survey agent chat' }).click();
+  // During the exit fade the panel is visible but no longer interactive.
+  if (await panel.getAttribute('hidden') !== null) await page.getByRole('button', { name: 'Open Survey agent chat' }).click();
   await panel.getByRole('button', { name: 'Send voice log' }).click();
   await expect(panel.getByRole('button', { name: 'Voice log sent' })).toBeVisible();
   expect(logs).toHaveLength(1);

@@ -87,12 +87,14 @@ test('a Home tap hands the library row to the viewer without downloading it firs
       onDocumentOpenStart() {},
       onDocumentOpenEnd() {},
       // Home extras (flag home-columns): a tap stamps Last opened first.
-      recordDocumentOpened: (id) => { calls.recorded = id; },
+      user: { id: 'reader' },
+      recordDocumentOpened: (id, options) => { calls.recorded = id; calls.reader = options.userId; },
       deleteDocumentEverywhere: () => { calls.deletes++; },
       handleFileNotFound: () => { calls.deletes++; },
       setDocuments: () => { calls.listUpdates++; },
     });
   await handler(doc);
+  assert.equal(calls.reader, 'reader');
   assert.deepEqual(doc, original, 'the library row is not mutated');
   assert.equal(calls.downloads, 0);
   assert.equal(calls.toasts, 0);
@@ -129,6 +131,7 @@ for (const error of [
         // The open itself fails (the viewer could not take the document).
         onDocumentSelect: () => { throw error; },
         onDocumentOpenStart() {},
+        user: { id: 'reader' },
         recordDocumentOpened() {},
         onDocumentOpenEnd: () => { calls.openEnds++; },
         deleteDocumentEverywhere: () => { calls.deletes++; },

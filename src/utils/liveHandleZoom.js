@@ -46,27 +46,32 @@ let detach = null;
 // While the factor is in play the svg also carries data-handle-zooming, which
 // turns off the grabbers' hover easing (styles.css). It stays until the page
 // has been quiet for SETTLE_FRAMES, past the frame the re-render lands in.
-const writeFactor = (svgEl, k) => {
+const GRIP_ZOOM_VAR = '--move-grip-zoom-k';
+const writeFactor = (svgEl, property, k) => {
   const value = Math.abs(k - 1) < 0.002 ? '' : String(Math.round(k * 10000) / 10000);
-  if (svgEl.style.getPropertyValue(HANDLE_ZOOM_VAR) === value) return false;
+  if (svgEl.style.getPropertyValue(property) === value) return false;
   if (value) {
-    svgEl.style.setProperty(HANDLE_ZOOM_VAR, value);
+    svgEl.style.setProperty(property, value);
     svgEl.setAttribute('data-handle-zooming', '');
   } else {
-    svgEl.style.removeProperty(HANDLE_ZOOM_VAR);
+    svgEl.style.removeProperty(property);
   }
   return true;
 };
 
 const clearZooming = (svgEl) => {
-  if (!svgEl.style.getPropertyValue(HANDLE_ZOOM_VAR)) svgEl.removeAttribute('data-handle-zooming');
+  if (!svgEl.style.getPropertyValue(HANDLE_ZOOM_VAR) && !svgEl.style.getPropertyValue(GRIP_ZOOM_VAR)) svgEl.removeAttribute('data-handle-zooming');
 };
 
 const syncLayer = (svgEl) => {
   const entry = layers.get(svgEl);
   if (!entry || !svgEl.isConnected) return false;
   const live = getLiveInverseScale(svgEl, entry.pageWidth);
-  return writeFactor(svgEl, getHandleZoomCompensation(live, entry.renderedInverseScale));
+  const rendered = entry.renderedInverseScale;
+  const handlesChanged = writeFactor(svgEl, HANDLE_ZOOM_VAR, getHandleZoomCompensation(live, rendered));
+  // Move stays finger-sized even beyond the dots' zoom-out cap.
+  const gripChanged = writeFactor(svgEl, GRIP_ZOOM_VAR, live > 0 && rendered > 0 ? live / rendered : 1);
+  return handlesChanged || gripChanged;
 };
 
 const tick = () => {
@@ -144,7 +149,8 @@ export function untrackHandleZoom(svgEl) {
   if (!svgEl || !layers.has(svgEl)) return;
   layers.delete(svgEl);
   detach?.resize?.unobserve?.(svgEl);
-  writeFactor(svgEl, 1);
+  writeFactor(svgEl, HANDLE_ZOOM_VAR, 1);
+  writeFactor(svgEl, GRIP_ZOOM_VAR, 1);
   svgEl.removeAttribute('data-handle-zooming');
   detach?.watchAncestors();
   if (!layers.size && detach) {

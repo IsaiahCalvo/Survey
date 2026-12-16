@@ -26,8 +26,14 @@ test('the mobile text-mark toolbar is positioned from the header edge', () => {
   assert.match(css, /\.mobile-pdf-work-area #chrome-sub-toolbar-host \{[^}]*top: var\(--app-chrome-top,/);
 });
 
-test('narrow phones use a smaller page pill and coarse pointers get taller View choices', () => {
-  assert.match(source('mobile/mobilePdfViewer.css'), /@media \(max-width: 360px\) \{\s*\.mobile-pdf-header \{\s*--mobile-page-pill-w: 96px/);
+test('phone page controls stay compact with full-height touch targets and View choices', () => {
+  const css = source('mobile/mobilePdfViewer.css');
+  assert.match(css, /--mobile-page-pill-w: 90px/);
+  for (const part of ['nav', 'frac', 'chevron']) {
+    const rule = css.split('.mobile-pdf-header__page-' + part + ' {')[1].split('}')[0];
+    assert.match(rule, /height: 44px/);
+    assert.match(rule, /width: 44px/);
+  }
   assert.match(source('components/ViewStripMenu.css'), /@media \(pointer: coarse\) \{\s*\.view-drawer__cell \{ min-height: 44px/);
 });
 

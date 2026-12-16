@@ -37,6 +37,7 @@ import { startNativeHandsFree } from '../agent/nativeHandsFree.js';
 import { loadNativeSpeech } from '../agent/nativeSpeechLoader.js';
 import { hearLocally, isSureHearing, prepareLocalHearing, sharesMicSafely, startDeviceHearing } from '../agent/deviceHearing.js';
 import { runOfflineTurn } from '../agent/offlineHelper.js';
+import { heardForLines } from '../agent/saidLines.js';
 import { deviceModelInfo, downloadDeviceModel, readyDeviceModel } from '../agent/deviceModel.js';
 import { keepScreenAwake } from '../agent/keepAwake.js';
 import { getMicLevel, levelFromRms, setMicLevel, startStreamMeter, subscribeMicLevel } from '../agent/micLevel.js';
@@ -347,6 +348,9 @@ export default function SurveyAgentPanel({
   const [hearing, setHearing] = useState(false);
   const hearingRef = useRef(false);
   const micRef = useRef(null);
+  // Permission can resolve after Exit, a tab switch or Stop. Only the
+  // session that asked for a stream may start listening to it.
+  const micSessionRef = useRef(null);
   const recentItemsRef = useRef([]);
   // Every item worked on in this chat: what an end-of-walk summary covers.
   const walkItemsRef = useRef(new Set());
@@ -421,6 +425,8 @@ export default function SurveyAgentPanel({
   useEffect(() => () => {
     try { speechRef.current?.abort?.(); } catch { /* already stopped */ }
     handsFreeRef.current = false;
+    micSessionRef.current = null;
+    letGoOfWarmMic();
     micRef.current?.stop();
     deviceHearingRef.current?.stop();
     pttHearingRef.current?.stop();
@@ -653,7 +659,7 @@ export default function SurveyAgentPanel({
   // if the person opens another one mid-turn, the remaining tools refuse
   // instead of writing there.
   const turnToolboxRef = useRef(null);
-  turnToolboxRef.current = (bridge, { annotations, offersOn, photosOn }) => createSurveyAgentToolbox({
+  turnToolboxRef.current = (bridge, { annotations, offersOn, photosOn, heard = null }) => createSurveyAgentToolbox({
     attachments: attachmentsRef.current,
     documentId: bridge.documentId || null,
     undoLastTurn: () => undoLastRef.current(),
@@ -663,6 +669,7 @@ export default function SurveyAgentPanel({
     walkItems: () => [...walkItemsRef.current],
     memory: agentMemory,
     offered: offersOn ? offeredRef.current : null,
+    heard,
     askPhoto: photosOn ? async ({ blob, question }) => {
       const jpeg = await shrinkPhoto(blob);
       const res = await call({ action: 'look', image: await blobToBase64(jpeg), mime: 'image/jpeg', question, ...(AGENT_LANG !== 'en' ? { lang: AGENT_LANG } : {}) });
@@ -697,8 +704,20 @@ export default function SurveyAgentPanel({
     const photosOn = isFeatureOn(PHOTO_QUESTIONS_FLAG) && statusRef.current?.photos === true;
     const offerNote = offerNotesRef.current.length ? `\n[${offerNotesRef.current.join(' ')}]` : '';
     offerNotesRef.current = [];
-    const turnToolbox = turnToolboxRef.current(bridge, { annotations, offersOn, photosOn });
+    // set_answers writes only lines these words speak about (#2302): the
+    // message, and the agent's last question when this answers it.
+    const turnToolbox = turnToolboxRef.current(bridge, { annotations, offersOn, photosOn, heard: heardForLines(job.said, historyRef.current) });
     try {
+      // No signal at all: the device reads it first, before the turn gathers
+      // the plan's context for a server it can't reach (#2290: ~15 s).
+      if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+        const done = await tryOfflineRef.current(job);
+        if (done !== null) return done;
+        waitReasonRef.current = 'offline';
+        retryAfterRef.current = null;
+        enqueueRef.current(job);
+        return null;
+      }
       const result = await runSurveyAgentTurn({
         history: historyRef.current,
         userText: `${job.said || 'Attach these files.'}${fileNote}${selectedNote}${offerNote}${job.note ? `\n[${job.note}]` : ''}`,
@@ -779,26 +798,13 @@ export default function SurveyAgentPanel({
       if (activeTurnRef.current === turn) activeTurnRef.current = null;
       turnRef.current = false;
       setBusy(false);
+      // A message sent while this turn worked goes next (#2290).
+      if (afterTurnRef.current.length) setTimeout(() => drainAfterTurnRef.current(), 0);
     }
   }, [call, toolbox]);
 
-  // spoken: said hands-free, so it may be talked over or cut off mid-thought;
-  // onCarry(words) then takes the words back to lead the next turn. note:
-  // a line for the agent only, not shown.
-  const send = useCallback(async (text, { spoken = false, onCarry = null, note = null } = {}) => {
-    const said = String(text || '').trim();
-    const files = pendingFiles;
-    if ((!said && !files.length) || turnRef.current) return null;
-    if (!surveyAgentBridge.current?.template) {
-      push({ role: 'error', text: 'Open Survey mode with a template first.' });
-      return null;
-    }
-    setDraft('');
-    setPendingFiles([]);
-    const entryId = newId('e');
-    setEntries((list) => [...list, { id: entryId, role: 'user', text: said || 'Attach these.', files: files.map((f) => f.name), at: Date.now() }]);
-    // Messages wait their turn behind ones still waiting for signal.
-    const job = { said, files, entryId, docKey: surveyAgentBridge.current?.waitKey || null, spoken, onCarry, note };
+  // A message's own run: behind ones still waiting for signal, else now.
+  const sendJob = useCallback(async (job) => {
     if (queueRef.current.length) {
       // With no signal, what the rules can read is done now; the rest waits.
       const done = await tryOfflineRef.current(job);
@@ -807,13 +813,46 @@ export default function SurveyAgentPanel({
       return null;
     }
     return runJob(job);
-  }, [pendingFiles, runJob]);
+  }, [runJob]);
+  const afterTurnRef = useRef([]);
+  const drainAfterTurnRef = useRef(() => {});
+  drainAfterTurnRef.current = () => {
+    if (turnRef.current || !afterTurnRef.current.length) return;
+    const { job, resolve } = afterTurnRef.current.shift();
+    markEntry(job.entryId, { waiting: false });
+    resolve(sendJob(job));
+  };
+
+  // spoken: said hands-free, so it may be talked over or cut off mid-thought;
+  // onCarry(words) then takes the words back to lead the next turn. note:
+  // a line for the agent only, not shown.
+  const send = useCallback(async (text, { spoken = false, onCarry = null, note = null } = {}) => {
+    const said = String(text || '').trim();
+    const files = pendingFiles;
+    if (!said && !files.length) return null;
+    // Spoken words over a running turn are joined to the draft by the mic.
+    if (turnRef.current && spoken) return null;
+    if (!surveyAgentBridge.current?.template) {
+      push({ role: 'error', text: 'Open Survey mode with a template first.' });
+      return null;
+    }
+    setDraft('');
+    setPendingFiles([]);
+    const entryId = newId('e');
+    const behindTurn = turnRef.current;
+    setEntries((list) => [...list, { id: entryId, role: 'user', text: said || 'Attach these.', files: files.map((f) => f.name), at: Date.now(), ...(behindTurn ? { waiting: 'turn' } : {}) }]);
+    const job = { said, files, entryId, docKey: surveyAgentBridge.current?.waitKey || null, spoken, onCarry, note };
+    // Sent while a turn is still working: it shows at once and goes next,
+    // never dropped (#2290).
+    if (behindTurn) return new Promise((resolve) => { afterTurnRef.current.push({ job, resolve }); });
+    return sendJob(job);
+  }, [pendingFiles, sendJob]);
 
   // Signal back: send what waited, oldest first, and stop at the first
   // message that has to wait again. A message waits for its own document.
   const flushingRef = useRef(false);
   const flushQueue = useCallback(async () => {
-    if (flushingRef.current || turnRef.current) return;
+    if (!aiConsented || flushingRef.current || turnRef.current) return;
     flushingRef.current = true;
     try {
       while (queueRef.current.length) {
@@ -850,7 +889,7 @@ export default function SurveyAgentPanel({
     } finally {
       flushingRef.current = false;
     }
-  }, [runJob]);
+  }, [aiConsented, runJob]);
 
   const flushQueueRef = useRef(flushQueue);
   flushQueueRef.current = flushQueue;
@@ -930,7 +969,7 @@ export default function SurveyAgentPanel({
   // closed or the page reloaded with no signal): show them and send them.
   useEffect(() => {
     const docKey = surveyAgentBridge.current?.waitKey || null;
-    if (!docKey) return undefined;
+    if (!aiConsented || !docKey) return undefined;
     let live = true;
     loadWaiting(docKey).then((rows) => {
       if (!live || !rows.length) return;
@@ -945,7 +984,7 @@ export default function SurveyAgentPanel({
       flushQueueRef.current();
     });
     return () => { live = false; };
-  }, []);
+  }, [aiConsented]);
 
   const applyUndo = (entry) => {
     const result = toolbox.undo(entry.changes || []);
@@ -957,7 +996,15 @@ export default function SurveyAgentPanel({
   undoLastRef.current = () => {
     const entry = [...entriesRef.current].reverse().find((e) => e.role === 'agent' && e.changes?.length && !e.undone);
     if (entry) sendFeedbackRef.current('voice_undo', entry.promptVersion);
-    return entry ? applyUndo(entry) : null;
+    if (!entry) return null;
+    const result = applyUndo(entry);
+    // A correction may carry over only the last reply's single change.
+    // Undo of an older reply, or a partial Undo, carries nothing forward.
+    const latest = [...entriesRef.current].reverse().find(e => e.role === 'agent' || e.role === 'error');
+    if (latest === entry && entry.changes.length === 1 && result.reverted === 1 && !result.kept) {
+      return { ...result, previousChange: entry.changes[0] };
+    }
+    return result;
   };
 
   const undoEntry = (entry) => {
@@ -1060,6 +1107,7 @@ export default function SurveyAgentPanel({
     clearTimeout(carryRef.current?.timer);
     carryRef.current = null;
     handsFreeRef.current = false;
+    micSessionRef.current = null;
     setHandsFree(false);
     setHearing(false);
     micRef.current?.stop();
@@ -1319,6 +1367,9 @@ export default function SurveyAgentPanel({
   onHandsFreeClipRef.current = onHandsFreeClip;
 
   const startHandsFree = async () => {
+    if (micSessionRef.current) return;
+    const session = {};
+    micSessionRef.current = session;
     voiceLog.tap('hands_free_tap');
     unlockPlayback();
     if (recorder.state !== 'idle') recorder.stop();
@@ -1327,7 +1378,8 @@ export default function SurveyAgentPanel({
       // In the phone apps, the phone's own speech to text hears the person;
       // the web mic and the server only when it can't.
       const speech = await loadNativeSpeech();
-      micRef.current = speech
+      if (micSessionRef.current !== session) return;
+      const nativeMic = speech
         ? await startNativeHandsFree({
           speech,
           lang: agentLocale(),
@@ -1339,16 +1391,20 @@ export default function SurveyAgentPanel({
           onFatal: () => { if (handsFreeRef.current) restartHandsFreeRef.current(); },
         }).catch(() => null)
         : null;
-      micRef.current = micRef.current || await startHandsFreeMic({
+      if (micSessionRef.current !== session) { nativeMic?.stop(); return; }
+      const mic = nativeMic || await startHandsFreeMic({
         onClip: (clip, ms, info) => onHandsFreeClipRef.current(clip, ms, info),
         onHearing: (on) => onHearingChange(on),
         onBargeIn: () => stopSpeaking(),
         onLevel: (v) => setMicLevel(levelFromRms(v)),
       });
-      voiceLog.event('mic_started', { native: Boolean(micRef.current.native) });
+      if (micSessionRef.current !== session) { mic.stop(); return; }
+      micRef.current = mic;
+      voiceLog.event('mic_started', { native: Boolean(mic.native) });
       if (!micRef.current.native) {
         // Offline speech pack (Chrome/Edge): fetched once, then heard with no signal.
         if (isFeatureOn(OFFLINE_FLAG)) await prepareLocalHearing(agentLocale());
+        if (micSessionRef.current !== session) return;
         deviceHearingRef.current = startDeviceHearing({ lang: agentLocale() });
       }
       awakeRef.current?.release();
@@ -1357,6 +1413,9 @@ export default function SurveyAgentPanel({
       setHandsFree(true);
       setPhase('listening');
     } catch (err) {
+      if (micSessionRef.current !== session) return;
+      stopHandsFree();
+      onShowChatRef.current();
       voiceLog.error('mic_failed', { name: err?.name || null, message: err?.message || null });
       push({ role: 'error', text: err?.name === 'NotAllowedError' ? 'Allow the microphone to talk hands-free.' : 'The microphone could not start.' });
     }
@@ -1368,16 +1427,22 @@ export default function SurveyAgentPanel({
   // language not offered): carry on with the web mic and the server.
   const restartHandsFreeRef = useRef(null);
   restartHandsFreeRef.current = async () => {
+    const session = micSessionRef.current;
+    if (!session) return;
     micRef.current?.stop();
     try {
-      micRef.current = await startHandsFreeMic({
+      const mic = await startHandsFreeMic({
         onClip: (clip, ms, info) => onHandsFreeClipRef.current(clip, ms, info),
         onHearing: (on) => onHearingChange(on),
         onBargeIn: () => stopSpeaking(),
         onLevel: (v) => setMicLevel(levelFromRms(v)),
       });
+      if (micSessionRef.current !== session) { mic.stop(); return; }
+      micRef.current = mic;
     } catch {
+      if (micSessionRef.current !== session) return;
       stopHandsFree();
+      onShowChatRef.current();
       push({ role: 'error', text: 'The microphone could not start.' });
     }
   };
@@ -1705,7 +1770,7 @@ export default function SurveyAgentPanel({
               <div className="survey-agent__bubble">
                 {entry.role === 'error' && <Icon name="warningCircle" size={14} color="currentColor" />}
                 <span>{entry.text}</span>
-                {entry.waiting ? <div className="survey-agent__files">Waiting for signal</div> : null}
+                {entry.waiting ? <div className="survey-agent__files" data-testid="survey-agent-waiting">{entry.waiting === 'turn' ? 'Sends after the reply above' : 'Waiting for signal'}</div> : null}
                 {entry.offline ? <div className="survey-agent__files" data-testid="survey-agent-offline-done">{entry.byModel ? 'Read by the model on this device, no signal needed. Check it.' : entry.changes?.length ? 'Done on this device, no signal needed' : 'Answered on this device, no signal needed'}</div> : null}
                 {entry.files?.length ? <div className="survey-agent__files">{entry.files.join(', ')}</div> : null}
               </div>
@@ -1992,7 +2057,7 @@ export default function SurveyAgentPanel({
                 className="survey-agent__send"
                 aria-label="Send"
                 {...tip('Send', 'left')}
-                disabled={!ready || thinking || (!draft.trim() && !pendingFiles.length)}
+                disabled={!ready || transcribing || (!draft.trim() && !pendingFiles.length)}
               >
                 <ArrowUpIcon />
               </button>

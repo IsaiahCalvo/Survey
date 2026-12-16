@@ -152,7 +152,7 @@ export default function useMobileEdgeSwipeBack({ enabled, onBack, surfaceRef }) 
       gesture = null;
       settleTimer = window.setTimeout(() => {
         settleTimer = 0;
-        if (complete) {
+        if (complete && !modalOpen()) {
           onBackRef.current?.();
           requestAnimationFrame(restoreSurface);
         } else {
@@ -162,9 +162,13 @@ export default function useMobileEdgeSwipeBack({ enabled, onBack, surfaceRef }) 
     };
     const pointFrom = (touch) => ({ x: touch.clientX, y: touch.clientY });
 
+    // Dialogs may live in a portal outside the project or template surface.
+    const modalOpen = () => Boolean(document.querySelector(
+      'dialog[open], [aria-modal="true"]:is([role="dialog"], [role="alertdialog"]):not([hidden], [aria-hidden="true"])',
+    ));
     const onTouchStart = (event) => {
       if (surfaceSnapshot) return;
-      if (event.touches.length !== 1) { reset(); return; }
+      if (event.touches.length !== 1 || modalOpen()) { reset(); return; }
       const point = pointFrom(event.touches[0]);
       if (point.x > MOBILE_EDGE_SWIPE_START_PX) { reset(); return; }
       gesture = {
@@ -214,7 +218,7 @@ export default function useMobileEdgeSwipeBack({ enabled, onBack, surfaceRef }) 
         gesture.y = point.y;
       }
       const distance = Math.max(0, gesture.x - gesture.startX);
-      const shouldGoBack = gesture.claimed && shouldCompleteMobileEdgeSwipe({
+      const shouldGoBack = gesture.claimed && !modalOpen() && shouldCompleteMobileEdgeSwipe({
         distance,
         velocityX: gesture.velocityX,
         viewportWidth: window.innerWidth,

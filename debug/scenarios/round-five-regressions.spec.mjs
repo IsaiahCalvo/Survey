@@ -105,8 +105,18 @@ test('Survey tab tooltip appears and clears on press', async ({ page }) => {
 });
 
 async function exportedUnderlineCount(page) {
+  const share = page.getByRole('button', { name: 'Share or export', exact: true });
+  if (await share.isVisible()) {
+    await share.click();
+    await page.getByRole('menuitem', { name: 'Export PDF…', exact: true }).click();
+    await page.getByRole('radio', { name: /^Annotated/ }).click();
+  }
   const download = page.waitForEvent('download');
-  await page.getByRole('button', { name: 'Export annotated PDF', exact: true }).click();
+  if (await share.isVisible()) {
+    await page.getByRole('dialog', { name: 'Export PDF' }).getByRole('button', { name: 'Export', exact: true }).click();
+  } else {
+    await page.getByRole('button', { name: 'Export annotated PDF', exact: true }).click();
+  }
   const document = await PDFDocument.load(await readFile(await (await download).path()));
   const annotations = document.getPage(0).node.Annots();
   return Array.from({ length: annotations?.size() || 0 }, (_, i) => annotations.lookup(i))

@@ -17,6 +17,19 @@ export const test = base.extend({
     );
     await use(context);
   },
+  // Fixed waits are the suite's biggest cost after sign-in (KAL-922): each
+  // test with a second or more of them prints the total, so the job log shows
+  // where to look next. It changes nothing a test does.
+  page: async ({ page }, use, testInfo) => {
+    let waited = 0;
+    const wait = page.waitForTimeout.bind(page);
+    page.waitForTimeout = (ms) => { waited += Number(ms) || 0; return wait(ms); };
+    await use(page);
+    if (waited >= 1000) {
+      const where = `${testInfo.file.split('/').pop()}:${testInfo.line}`;
+      console.log(`[fixed-waits] ${where} ${Math.round(waited)}ms of ${Math.round(testInfo.duration)}ms ${testInfo.title}`);
+    }
+  },
 });
 export { expect };
 

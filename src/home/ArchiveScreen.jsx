@@ -20,6 +20,8 @@ import { MOTION_MS, prefersReducedMotion } from '../utils/motion.js';
 import { useTooltip } from '../components/Tooltip';
 import { HubShell, Icon, EmptyState, PdfThumb, AvatarStack, Search } from './HubShell';
 import { countLabel } from './countLabel.js';
+import { useVisibleProjectSelection } from './useVisibleProjectSelection.js';
+import { archiveDeleteSummary, sameArchiveTargets } from './archiveDeleteSelection.js';
 import SectionIconButton from '../components/SectionIconButton.jsx';
 /* The app-wide icon set. Aliased because HubShell exports its own `Icon` for
    the hub's type glyphs; this one carries the shared chevrons. */
@@ -54,7 +56,6 @@ import {
   nextSelectAll,
   nextSortState,
   normalizeBulkResult,
-  pruneSelection,
   resolveArchivePreviewItem,
   resolveSelection,
   teamAvatarSlots,
@@ -164,7 +165,7 @@ export default function ArchiveScreen({
   const [filter, setFilter] = useState('all');
   const [sortKey, setSortKey] = useState(DEFAULT_ARCHIVE_SORT.sortKey);
   const [sortDir, setSortDir] = useState(DEFAULT_ARCHIVE_SORT.sortDir);
-  const [selectedIds, setSelectedIds] = useState(() => new Set());
+  const [archivePicks, setSelectedIds] = useState(() => new Set());
   /* Selection is OFF until the user asks for it, exactly like the Documents
      ledger: clicking a row previews it, and only "Select" turns rows into
      checkboxes. Archive holds things you are deciding about — making every row
@@ -179,7 +180,7 @@ export default function ArchiveScreen({
      2026-08-07). Collapsed-ids semantics, so the pane opens already expanded:
      selecting a thing to look inside it should not need a second click. */
   const [previewCollapsedIds, setPreviewCollapsedIds] = useState(defaultPreviewCollapsedIds);
-  const [confirmDelete, setConfirmDelete] = useState(false);
+  const [confirmDelete, setConfirmDelete] = useState(null);
   const [busy, setBusy] = useState(false);
   /* Name search, matching the Documents ledger's. */
   const [search, setSearch] = useState('');
@@ -231,6 +232,7 @@ export default function ArchiveScreen({
     [previewItem],
   );
 
+  const selectedIds = useVisibleProjectSelection(rows, archivePicks, setSelectedIds);
   const selectedItems = useMemo(() => resolveSelection(rows, selectedIds), [rows, selectedIds]);
   const selectedCount = selectedItems.length;
   const allSelected = isAllSelected(selectedIds, rows);
@@ -268,12 +270,17 @@ export default function ArchiveScreen({
       if (outcome) showToast(outcome.message, outcome.type);
     } finally {
       setBusy(false);
-      setSelectedIds((prev) => pruneSelection(prev, items));
     }
-  }, [rows, selectedIds, items]);
+  }, [rows, selectedIds]);
 
   const doRestore = () => runBulk('restore', onRestore);
-  const doDeleteForever = () => runBulk('delete', onDeleteForever);
+  const doDeleteForever = () => {
+    if (!sameArchiveTargets(confirmDelete, selectedItems)) {
+      showToast('Archive changed. Review the selected items and try again.', 'warn');
+      return;
+    }
+    return runBulk('delete', onDeleteForever);
+  };
 
   const actionsDisabled = busy || selectedCount === 0;
 
@@ -287,7 +294,9 @@ export default function ArchiveScreen({
      layout, so its count and buttons ran off the end of the title line. */
   const subtitle = (
     <span className="archive-mobile-summary" style={{ display: 'inline-flex', alignItems: 'center', gap: 10 }}>
-      <span className="archive-mobile-count"><b>{rows.length}</b> {rows.length === 1 ? 'item' : 'items'}</span>
+      <span className="archive-mobile-count" aria-live="polite">{selectMode
+        ? <><b>{selectedCount}</b> selected</>
+        : <><b>{rows.length}</b> {rows.length === 1 ? 'item' : 'items'}</>}</span>
       <span className="archive-mobile-select-row mobile-header-select-row" style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}>
         <SectionIconButton
           action="select"
@@ -314,7 +323,7 @@ export default function ArchiveScreen({
             >Restore</button>
             <button
               disabled={actionsDisabled}
-              onClick={() => setConfirmDelete(true)}
+              onClick={() => setConfirmDelete(selectedItems)}
               className="hub-btn is-danger"
             >Delete forever</button>
           </span>
@@ -1180,15 +1189,17 @@ export default function ArchiveScreen({
       {/* Permanent deletion always confirms — this is the one action in the
           app with no undo. ConfirmModal closes itself after onConfirm. */}
       <ConfirmModal
-        open={confirmDelete}
-        onClose={() => setConfirmDelete(false)}
+        open={Boolean(confirmDelete)}
+        onClose={() => setConfirmDelete(null)}
         title={DELETE_FOREVER_COPY.title}
         message={DELETE_FOREVER_COPY.message}
         confirmLabel={DELETE_FOREVER_COPY.confirmLabel}
         busyLabel="Deleting…"
         danger
         onConfirm={() => doDeleteForever()}
-      />
+      >
+        {confirmDelete && <strong>{archiveDeleteSummary(confirmDelete)}</strong>}
+      </ConfirmModal>
     </>
   );
 }

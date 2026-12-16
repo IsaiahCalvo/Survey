@@ -51,7 +51,7 @@ test('no Team, review or people face for a file kept on this device', () => {
   assert.match(ledger, /\{reviewOn && !previewDoc\.raw\?\.device_file && \(/);
   assert.match(ledger, /\{reviewOn && !mobileDetailDoc\.raw\?\.device_file && \(/);
   const phone = read('../src/mobile/MobilePdfViewerChrome.jsx');
-  assert.match(phone, /\{!isDeviceDocumentId\(leftRailApi\?\.documentId\) && \(\s*<RailButton\s+label=\{`\$\{presenceCount\} active user/);
+  assert.match(phone, /\{!isDeviceDocumentId\(leftRailApi\?\.documentId\) && \(\s*<RailButton\s+label=\{`\$\{syncWord\}\$\{presenceCount\} active user/);
 });
 
 test('a signed-in tester at the project limit hears it before the dialog, and errors show inside it', () => {

@@ -49,8 +49,16 @@ name: android-signed-in
     timeout: 60000
 - tapOn: "Share or export"
 - takeScreenshot: 04-share-menu
+# Export PDF went stable on 2026-12-07 (#2267, flag 'export-modes'): the
+# menu row opens the Export PDF dialog (Annotated, All pages, Download PDF by
+# default) instead of exporting at once.
+- tapOn: "Export PDF.*"
+- extendedWaitUntil:
+    visible: "Export as"
+    timeout: 30000
+- takeScreenshot: 04b-export-dialog
 - tapOn:
-    text: "Export annotated PDF"
+    text: "Export"
     retryTapIfNoChange: false
 # Match the chooser's labels without matching the app's Share or export button.
 - extendedWaitUntil:
@@ -65,7 +73,7 @@ name: android-signed-in
 # "Export data" Excel file reaches the share sheet (the native download shim)
 # like the PDF does. Each panel button toggles its sheet. Export is off while a
 # survey has no items, so the export runs on the seeded agent drawing (it has
-# E2E Doors items); "Done" (Leave Survey) puts the Survey tool down and the
+# E2E Doors items); "Exit" (Exit Survey mode) puts the Survey tool down and the
 # flow reopens the sample drawing, so the scripts after it find the plain
 # viewer with Pan armed.
 - tapOn: "Open spaces"
@@ -100,9 +108,9 @@ name: android-signed-in
 - takeScreenshot: 09-survey-export-share-sheet
 - pressKey: Back
 - extendedWaitUntil:
-    visible: "Leave Survey"
+    visible: "Exit Survey mode"
     timeout: 30000
-- tapOn: "Leave Survey"
+- tapOn: "Exit Survey mode"
 - extendedWaitUntil:
     notVisible: "Export data"
     timeout: 30000

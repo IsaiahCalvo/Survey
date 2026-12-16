@@ -18,7 +18,7 @@ import UsageIndicator from './UsageIndicator';
 import './AccountSettings.css';
 import PasswordRequirements from './PasswordRequirements';
 import Spinner from './Spinner';
-import { passwordMeetsRequirements } from './authFlow';
+import { AUTH_SERVER_HICCUP_MESSAGE, authErrorMessage, passwordMeetsRequirements } from './authFlow';
 import TurnstileWidget, { TURNSTILE_ENABLED } from './TurnstileWidget';
 import Icon from '../Icons';
 import { useConfirmDialog, usePromptDialog } from './dialogPrompts';
@@ -64,10 +64,18 @@ import ButtonGroup from './ButtonGroup.jsx';
 import Expander from './Expander.jsx';
 import { SURVEY_SUPPORT_EMAIL } from '../services/supportContact.js';
 import { profileNameParts } from './profileNameParts.js';
+import { linkedAccountRows } from './linkedAccountsModel.js';
 
 const SUBSCRIPTION_TIMEOUT_MS = 10_000;
 
-export const AccountSettings = ({ isOpen, onClose, initialTab = null }) => {
+// A session refresh can replace the user object. Keep the current draft for
+// the same person, but never carry names, passwords or providers across users.
+export const AccountSettings = (props) => {
+  const { user } = useAuth();
+  return props.isOpen && user ? <AccountSettingsForm {...props} key={user.id} /> : null;
+};
+
+const AccountSettingsForm = ({ isOpen, onClose, initialTab = null }) => {
   const tip = useTooltip();
   const {
     user,
@@ -77,7 +85,6 @@ export const AccountSettings = ({ isOpen, onClose, initialTab = null }) => {
     signOut,
     getLinkedIdentities,
     linkGoogleAccount,
-    linkMicrosoftAccount,
     unlinkIdentityAccount,
     deleteAccount,
     resetPassword,
@@ -99,8 +106,21 @@ export const AccountSettings = ({ isOpen, onClose, initialTab = null }) => {
   const [identitiesLoaded, setIdentitiesLoaded] = useState(false);
   const [identityBusy, setIdentityBusy] = useState(false);
   const [identityError, setIdentityError] = useState('');
+  const [identityRetry, setIdentityRetry] = useState(0);
+  const contentRef = useRef(null);
   useEffect(() => {
-    if (activeTab !== 'connected-services' || !user?.id) return undefined;
+    if (contentRef.current) contentRef.current.scrollTop = 0;
+    setError('');
+    setMessage('');
+  }, [activeTab]);
+  useEffect(() => {
+    if ((error || message || identityError) && contentRef.current) contentRef.current.scrollTop = 0;
+  }, [error, message, identityError]);
+  useEffect(() => {
+    if (activeTab !== 'connected-services' || !user?.id) {
+      setIdentitiesLoaded(false);
+      return undefined;
+    }
     let current = true;
     setIdentityError('');
     setIdentitiesLoaded(false);
@@ -113,7 +133,7 @@ export const AccountSettings = ({ isOpen, onClose, initialTab = null }) => {
       if (current) setIdentityError(error.message || 'Could not load sign-in methods.');
     });
     return () => { current = false; };
-  }, [activeTab, user?.id, getLinkedIdentities]);
+  }, [activeTab, user?.id, getLinkedIdentities, identityRetry]);
   // Read once per open, like every flag: a /flags change shows on reload.
   const [companyOn] = useState(() => isFeatureOn(COMPANY_FLAG));
   const [subscriptionViewTab, setSubscriptionViewTab] = useState('manage'); // 'manage' or 'usage'
@@ -239,13 +259,13 @@ export const AccountSettings = ({ isOpen, onClose, initialTab = null }) => {
 
   // Update form fields when user data changes
   useEffect(() => {
-    if (user) {
+    if (user && !isEditing) {
       const name = profileNameParts(user?.user_metadata);
       setFirstName(name.first);
       setLastName(name.last);
       setEmail(user?.email || '');
     }
-  }, [user]);
+  }, [user, isEditing]);
 
   // Fetch subscription data
   const fetchSubscription = async () => {
@@ -317,7 +337,7 @@ export const AccountSettings = ({ isOpen, onClose, initialTab = null }) => {
   // Sync Microsoft account data if user profile is incomplete
   // Note: Microsoft connection persistence is now handled by MSGraphContext using the connected_services table
   useEffect(() => {
-    if (isMSAuthenticated && msAccount && user) {
+    if (!isEditing && isMSAuthenticated && msAccount && user) {
       const hasName = user.user_metadata?.first_name || user.user_metadata?.last_name;
 
       if (!hasName) {
@@ -333,9 +353,6 @@ export const AccountSettings = ({ isOpen, onClose, initialTab = null }) => {
               first_name: newFirstName,
               last_name: newLastName,
               full_name: msName
-            }).then(() => {
-              setFirstName(newFirstName);
-              setLastName(newLastName);
             }).catch(err => {
               console.error('Failed to sync Microsoft profile:', err);
             });
@@ -343,7 +360,7 @@ export const AccountSettings = ({ isOpen, onClose, initialTab = null }) => {
         }
       }
     }
-  }, [isMSAuthenticated, msAccount, user, updateProfile]);
+  }, [isMSAuthenticated, msAccount, user, updateProfile, isEditing]);
 
   const [askConfirm, accountConfirmDialog] = useConfirmDialog();
   const [askPrompt, accountDeletePrompt] = usePromptDialog();
@@ -359,6 +376,10 @@ export const AccountSettings = ({ isOpen, onClose, initialTab = null }) => {
 
   const handleSaveChanges = async (e) => {
     e.preventDefault();
+    if (loading || !hasProfileChanges) return;
+    // Validation can produce the same error twice. React batches equal
+    // messages, so bring the note back into view on each attempt.
+    if (error && contentRef.current) contentRef.current.scrollTop = 0;
     setError('');
     setMessage('');
     setLoading(true);
@@ -368,6 +389,12 @@ export const AccountSettings = ({ isOpen, onClose, initialTab = null }) => {
     try {
       // Check if name changed
       const nameChanged = nameDiffers;
+      const first = firstName.trim();
+      const last = lastName.trim();
+      if (nameChanged && (!first || !last)) {
+        setError('Enter a first and last name.');
+        return;
+      }
 
       // Check if password fields are filled
       const passwordChanging = newPassword || confirmPassword || currentPassword;
@@ -416,12 +443,17 @@ export const AccountSettings = ({ isOpen, onClose, initialTab = null }) => {
         // unattended machine). A correct password just refreshes the session.
         try {
           await signIn(user.email, currentPassword, captchaToken);
+          resetCaptcha(); // reauthentication spent the token, even if the update fails
         } catch (reauthErr) {
           resetCaptcha(); // single-use token is now spent
           const rmsg = (reauthErr?.message || '').toLowerCase();
           setError(/captcha|verification|human/.test(rmsg)
             ? 'Verification failed — please redo the "I\'m human" check and save again.'
-            : 'Current password is incorrect');
+            : reauthErr?.code === 'invalid_credentials' || /invalid login credentials|incorrect password/.test(rmsg)
+              ? 'Current password is incorrect'
+              : /failed to fetch|network|offline/.test(rmsg)
+                ? AUTH_SERVER_HICCUP_MESSAGE
+                : authErrorMessage(reauthErr, 'Could not verify your current password. Try again.'));
           setLoading(false);
           return;
         }
@@ -430,9 +462,9 @@ export const AccountSettings = ({ isOpen, onClose, initialTab = null }) => {
       // Update name if changed
       if (nameChanged) {
         await updateProfile({
-          first_name: firstName,
-          last_name: lastName,
-          full_name: `${firstName} ${lastName}`
+          first_name: first,
+          last_name: last,
+          full_name: `${first} ${last}`
         });
         changedFields.push('name');
       }
@@ -491,7 +523,8 @@ export const AccountSettings = ({ isOpen, onClose, initialTab = null }) => {
       setConfirmPassword('');
       resetCaptcha();
     } catch (err) {
-      setError(err.message || 'Failed to update profile');
+      const problem = authErrorMessage(err, 'Failed to update profile');
+      setError(changedFields.includes('name') ? `Your name was saved. Your password was not changed. ${problem}` : problem);
     } finally {
       setLoading(false);
     }
@@ -516,7 +549,7 @@ export const AccountSettings = ({ isOpen, onClose, initialTab = null }) => {
     try {
       const typed = await askPrompt({
         title: 'Delete account',
-        message: 'This permanently removes your account, your documents, projects, survey photos and audio. Documents other people own stay with them.',
+        message: 'This permanently removes your account, your documents, projects, issues, survey photos and audio, and the Walkthru walks you own. Documents other people own stay with them, and walks in a shared Walkthru organization go to its next member.',
         label: `Type ${ACCOUNT_DELETION_CONFIRMATION} to continue`,
         confirmLabel: 'Continue',
         danger: true,
@@ -553,6 +586,7 @@ export const AccountSettings = ({ isOpen, onClose, initialTab = null }) => {
     try {
       const result = await downloadMyData({
         functionsClient: supabase.functions,
+        storageBase: import.meta.env.VITE_SUPABASE_URL,
         onProgress: (progress) => setExportProgress(progress),
       });
       if (result.canceled) return;
@@ -691,15 +725,15 @@ export const AccountSettings = ({ isOpen, onClose, initialTab = null }) => {
           </div>
 
           {/* Content */}
-          <div className="account-settings-content">
+          <div className="account-settings-content" ref={contentRef}>
             {/* The notes fold open and shut (Expander, --motion-collapse)
                 rather than pushing the section down in one frame; the last
                 words stay while one folds shut. */}
             <Expander open={Boolean(error)}>
-              <div className="account-error">{error || lastNoteRef.current.error}</div>
+              <div className="account-error" role="alert">{error || lastNoteRef.current.error}</div>
             </Expander>
             <Expander open={Boolean(message)}>
-              <div className="account-message">{message || lastNoteRef.current.message}</div>
+              <div className="account-message" role="status">{message || lastNoteRef.current.message}</div>
             </Expander>
 
             {activeTab === 'general' && (
@@ -715,7 +749,7 @@ export const AccountSettings = ({ isOpen, onClose, initialTab = null }) => {
                         <h3>Profile</h3>
                         <button
                           type="button"
-                          onClick={() => setIsEditing(true)}
+                          onClick={() => { setError(''); setMessage(''); setIsEditing(true); }}
                           className="account-btn-secondary account-btn-sm"
                         >
                           Edit profile
@@ -751,7 +785,7 @@ export const AccountSettings = ({ isOpen, onClose, initialTab = null }) => {
                             type="text"
                             value={firstName}
                             onChange={(e) => setFirstName(e.target.value)}
-                            required
+                            required={nameDiffers}
                             disabled={loading}
                             autoComplete="given-name"
                           />
@@ -764,7 +798,7 @@ export const AccountSettings = ({ isOpen, onClose, initialTab = null }) => {
                             type="text"
                             value={lastName}
                             onChange={(e) => setLastName(e.target.value)}
-                            required
+                            required={nameDiffers}
                             disabled={loading}
                             autoComplete="family-name"
                           />
@@ -890,7 +924,7 @@ export const AccountSettings = ({ isOpen, onClose, initialTab = null }) => {
                     <div className="account-pref-copy">
                       <div className="account-pref-title">Your data</div>
                       <p className="account-pref-description">
-                        One ZIP file with your documents, annotations, survey photos and audio, and account details.
+                        One ZIP file with your documents, annotations, issues, survey photos and audio, your Walkthru walks, and account details.
                       </p>
                     </div>
                     <button
@@ -945,12 +979,14 @@ export const AccountSettings = ({ isOpen, onClose, initialTab = null }) => {
                 {/* Subscription View Tabs - Always visible when subscription tab is active */}
                 <div className="account-subscription-tabs" style={{ marginBottom: '16px' }}>
                   <button
+                    aria-pressed={subscriptionViewTab === 'manage'}
                     onClick={() => setSubscriptionViewTab('manage')}
                     className={`account-subscription-tab ${subscriptionViewTab === 'manage' ? 'active' : ''}`}
                   >
                     Manage subscription
                   </button>
                   <button
+                    aria-pressed={subscriptionViewTab === 'usage'}
                     onClick={() => setSubscriptionViewTab('usage')}
                     className={`account-subscription-tab ${subscriptionViewTab === 'usage' ? 'active' : ''}`}
                   >
@@ -1051,6 +1087,7 @@ export const AccountSettings = ({ isOpen, onClose, initialTab = null }) => {
                               setPortalOpening(false);
                             }
                           }}
+                          className="account-billing-portal"
                           disabled={portalOpening}
                           style={{
                             padding: '10px 20px',
@@ -1440,110 +1477,79 @@ export const AccountSettings = ({ isOpen, onClose, initialTab = null }) => {
               <section className="account-section">
                 <h3>Connected services</h3>
                 <p className="account-section-description">
-                  Manage your connections to external services.
+                  The accounts linked to your Kal Voe account.
                 </p>
-
-                {/* Microsoft OneDrive */}
-                <div className="account-connected-account">
-                  <div className="account-connected-account-info">
-                    <div className="account-connected-account-icon">
-                      <Icon name="oneDrive" size={24} />
-                    </div>
-                    <div className="account-connected-account-details">
-                      <div className="account-connected-account-name">Microsoft</div>
-                      {isMSAuthenticated ? (
-                        <div className="account-connected-account-status account-connected-account-status-connected">
-                          Connected as {msAccount?.username || msAccount?.email || msAccount?.name}
+                {identityError && <p role="alert" className="account-connected-error">{identityError}</p>}
+                {!identitiesLoaded && (identityError
+                  ? <button type="button" className="account-btn-secondary" onClick={() => setIdentityRetry(n => n + 1)}>Retry</button>
+                  : <p role="status">Loading sign-in methods…</p>)}
+                {identitiesLoaded && linkedAccountRows({
+                  user,
+                  identities,
+                  ms: { isAuthenticated: isMSAuthenticated, needsReconnect: msNeedsReconnect, account: msAccount },
+                  showGoogle: (!isGoogleSignInHidden() || user?.app_metadata?.provider === 'google'),
+                }).map((row) => {
+                  const busy = loading || identityBusy;
+                  const run = async () => {
+                    setIdentityBusy(true);
+                    setIdentityError('');
+                    try {
+                      if (row.action === 'reconnect' || (row.key === 'microsoft' && row.action === 'link')) {
+                        if (proLocked('onedrive')) return;
+                        if (await msLogin() === false) setIdentityError('Microsoft sign-in did not finish. Try again.');
+                      } else if (row.action === 'link') {
+                        await linkGoogleAccount();
+                      } else if (row.action === 'unlink') {
+                        if (row.key === 'microsoft' && isMSAuthenticated) await msLogout();
+                        let rows = identities;
+                        for (const identity of row.identities || []) {
+                          if (rows.length <= 1) break;
+                          rows = await unlinkIdentityAccount(identity);
+                          setIdentities(rows);
+                        }
+                      }
+                    } catch (err) {
+                      setIdentityError(err?.message || `Could not update ${row.label}.`);
+                    } finally {
+                      setIdentityBusy(false);
+                    }
+                  };
+                  return (
+                    <div className="account-connected-account" key={row.key} data-linked-account={row.key} data-state={row.state}>
+                      <div className="account-connected-account-info">
+                        <div className="account-connected-account-icon">
+                          {row.key === 'kalvoe'
+                            ? <span className="account-connected-account-mark" aria-hidden="true" />
+                            : <Icon name={row.key === 'microsoft' ? 'oneDrive' : 'google'} size={24} />}
                         </div>
-                      ) : msNeedsReconnect ? (
-                        <div className="account-connected-account-status" style={{ color: 'var(--warning)' }}>
-                          Your sign-in ran out. Reconnect to keep syncing.
+                        <div className="account-connected-account-details">
+                          <div className="account-connected-account-name">{row.label}</div>
+                          <div
+                            className={`account-connected-account-status${row.state === 'linked' || row.state === 'signed-in' ? ' account-connected-account-status-connected' : ''}`}
+                            style={row.state === 'reconnect' ? { color: 'var(--warning)' } : undefined}
+                          >
+                            {row.state === 'reconnect' ? <><Icon name="warningTriangle" size={12} color="var(--warning)" /> </> : null}
+                            {row.status}
+                            {row.unlinkBlocked && <div>Link another sign-in method before unlinking this one.</div>}
+                          </div>
                         </div>
-                      ) : (
-                        <div className="account-connected-account-status">
-                          Not connected. Connect to sync exports to OneDrive.
+                      </div>
+                      {row.action && (
+                        <div className="account-connected-account-actions">
+                          <button
+                            type="button"
+                            className={row.action === 'reconnect' ? 'account-btn-primary' : 'account-btn-secondary'}
+                            disabled={busy || row.unlinkBlocked}
+                            {...(row.unlinkBlocked ? tip('This is how you sign in. Link another account first.', 'below') : {})}
+                            onClick={run}
+                          >
+                            {row.action === 'reconnect' ? 'Reconnect' : row.action === 'unlink' ? 'Unlink' : `Link ${row.label}`}
+                          </button>
                         </div>
                       )}
                     </div>
-                  </div>
-                  <div className="account-connected-account-actions">
-                    {isMSAuthenticated ? (
-                      <button
-                        className="account-btn-secondary"
-                        onClick={async () => {
-                          try {
-                            await msLogout();
-                          } catch (err) {
-                            setError('Failed to disconnect Microsoft account');
-                          }
-                        }}
-                        disabled={loading}
-                      >
-                        Disconnect
-                      </button>
-                    ) : (
-                      // Connect is a plain grey button: two coral Connects
-                      // on one screen were two main actions. Reconnect is
-                      // the one thing to do, so it keeps the coral.
-                      <button
-                        className={msNeedsReconnect ? "account-btn-primary" : "account-btn-secondary"}
-                        onClick={async () => {
-                          if (proLocked('onedrive')) return;
-                          try {
-                            await msLogin();
-                          } catch (err) {
-                            setError('Failed to connect Microsoft account');
-                          }
-                        }}
-                        disabled={loading}
-                      >
-                        {msNeedsReconnect ? 'Reconnect' : 'Connect'}
-                      </button>
-                    )}
-                  </div>
-                </div>
-
-                <h3 style={{ marginTop: '24px' }}>Connected Sign-In Methods</h3>
-                {identityBusy && <p role="status">Updating sign-in methods…</p>}
-                {identityError && <p role="alert">{identityError}</p>}
-                {[
-                  ['google', 'Google', linkGoogleAccount, 'google'],
-                  ['azure', 'Microsoft', linkMicrosoftAccount, 'oneDrive'],
-                ].filter(([provider]) => provider !== 'google' || (!isGoogleSignInHidden() || user?.app_metadata?.provider === 'google'
-                  || identities.some((identity) => identity.provider === 'google')))
-                  .flatMap(([provider, label, link, icon]) => {
-                    const matches = identities.filter((identity) => identity.provider === provider);
-                    return (matches.length ? matches : [null]).map((identity) => (
-                      <div className="account-connected-account" key={identity?.identity_id || provider}>
-                        <div className="account-connected-account-info">
-                          <div className="account-connected-account-icon"><Icon name={icon} size={24} /></div>
-                          <div>
-                            <div className="account-connected-account-name">{label}</div>
-                            <div className="account-connected-account-status">
-                              {identity ? (identity.identity_data?.email || 'Connected') : 'Available to link'}
-                            </div>
-                          </div>
-                        </div>
-                        <button type="button" className="account-btn-secondary"
-                          disabled={identityBusy || !identitiesLoaded || (identity && identities.length <= 1)}
-                          onClick={async () => {
-                            setIdentityBusy(true);
-                            setIdentityError('');
-                            try {
-                              if (identity) setIdentities(await unlinkIdentityAccount(identity));
-                              else await link();
-                            } catch (error) {
-                              setIdentityError(error.message || 'Could not update sign-in methods.');
-                            } finally {
-                              setIdentityBusy(false);
-                            }
-                          }}
-                        >
-                          {identity ? 'Unlink' : `Link ${label}`}
-                        </button>
-                      </div>
-                    ));
-                  })}
+                  );
+                })}
               </section>
             )}
           </div>

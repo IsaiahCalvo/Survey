@@ -16,6 +16,8 @@
    heading: bright and bold, no fill. Two stacked fills looked like two
    things were chosen. */
 .survey-hub .nav button.active:has(+ * .home-nav-item.active) { background: transparent; font-weight: 600; }
+.survey-hub .home-nav-item.is-pending { pointer-events: none; }
+.survey-hub .home-nav-pending-bar { display: inline-block; vertical-align: middle; height: 8px; border-radius: var(--radius-xs); background: currentColor; opacity: .18; }
 .survey-hub .home-nav-empty { padding: 4px 8px 4px 30px; font-size: 11px; color: var(--text-3); }
 
 .survey-hub :is(.nav .home-nav-item, .nav .home-nav-group, [data-home-col]) {
@@ -36,6 +38,14 @@
 .home-tag-chip.is-more { color: var(--text-3); }
 .home-tag-chip.is-toggle { cursor: pointer; height: 26px; padding: 0 10px; font-size: 12px; }
 .home-tag-chip.is-toggle.is-on { background: var(--accent); border-color: var(--accent); color: var(--accent-text); }
+/* #2397: a picked chip is a coloured control with its own three steps, so a
+   press darkens the gold (accent-press) and never takes the app's grey press
+   fill, which matched its dark words. Hover lightens it on a mouse. The grey
+   press rules in src/styles/states.css skip .home-tag-chip.is-on for this. */
+@media (hover: hover) and (pointer: fine) {
+  .home-tag-chip.is-toggle.is-on:hover:not(:active) { background: var(--accent-light); border-color: var(--accent-light); color: var(--accent-text); }
+}
+.home-tag-chip.is-toggle.is-on:is(:active, [data-press]) { background: var(--accent-press) !important; border-color: var(--accent-press); color: var(--accent-text); transition-duration: 0s; }
 
 .survey-hub .home-tag-cell {
   display: inline-flex; align-items: center; gap: 4px; min-width: 0; max-width: 100%;
@@ -67,23 +77,24 @@
 .home-tag-popover__field:focus-within { border-color: var(--accent); }
 .home-tag-popover__chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; max-height: 180px; overflow-y: auto; }
 .home-tag-popover__empty { margin-top: 10px; font-size: 12px; color: var(--text-3); }
+/* #2396: the popover opens like Survey's other menus (it slides in 8px over
+   --motion-menu); MotionPresence fades it out (motion.css). */
+@media (prefers-reduced-motion: no-preference) {
+  .home-tag-popover:not([data-motion-state]) { animation: sv-menu-in var(--motion-menu) var(--ease-out); }
+}
+/* #2400: finger-size targets on touch: the field and its Add button are
+   44px, and so are the chips. */
+@media (pointer: coarse) {
+  .home-tag-popover__field { height: 44px; }
+  .home-tag-popover__field input { align-self: stretch; height: auto; font-size: 16px; }
+  .home-tag-popover__field .hub-icon-btn { width: 44px; height: 44px; margin-right: -2px; }
+  .home-tag-popover__chips { gap: 8px; }
+  .home-tag-chip.is-toggle { height: 44px; padding: 0 14px; font-size: 13px; border-radius: var(--radius-pill); }
+}
 
-/* Phone filter chips: one row that scrolls sideways. */
-.survey-hub .home-filter-chips {
-  display: flex; gap: 6px; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none;
-  padding: 2px 0 10px;
-}
-.survey-hub .home-filter-chips::-webkit-scrollbar { display: none; }
-.survey-hub .home-filter-chip {
-  flex: none; display: inline-flex; align-items: center; gap: 6px; min-height: 34px; padding: 0 12px;
-  border-radius: 999px; border: 1px solid var(--border); background: var(--surface-2); color: var(--text-2);
-  font: 500 13px var(--font-ui); cursor: pointer; white-space: nowrap;
-}
-.survey-hub .home-filter-chip.is-on { background: var(--accent); border-color: var(--accent); color: var(--accent-text); }
-@media (hover: hover) {
-  .survey-hub .home-filter-chip.is-on:hover:not(:active) { background: var(--accent-light); border-color: var(--accent-light); }
-}
-.survey-hub .home-filter-chip__count { font-size: 11px; opacity: .75; font-variant-numeric: tabular-nums; }
+/* #2399: a count still loading is a grey bar of a digit's size, not a 0.
+   currentColor at low strength reads on any fill, picked or not. */
+.survey-hub [data-count-pending] { display: inline-block; width: 1ch; height: .75em; border-radius: var(--radius-xs); background: currentColor; opacity: .25; vertical-align: -0.05em; }
 
 /* Desktop: the list's own view bar above the rows (view label + count,
    list size button). */
@@ -130,10 +141,6 @@
 
 @media screen and (max-device-width: 599px), screen and (max-device-height: 599px) {
   .survey-hub .home-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); padding: 2px 10px 12px; gap: 10px; }
-  /* flex: none — on a short screen (a phone held sideways) the list is a
-     short column, and a row that may shrink was squashed to half its chips'
-     height and cut off; the list scrolls instead. */
-  .survey-hub .home-filter-chips { flex: none; padding: 10px 10px 8px; scroll-padding-inline: 10px; }
   .survey-hub .home-tile__thumb { height: 130px; }
   .survey-hub .home-tile__more { top: 136px; }
   .survey-hub .home-tile__name { font-size: 14px; }
@@ -143,7 +150,12 @@
 
 /* Phone sort menu: a line between the sorts and the list sizes. */
 .survey-hub .home-sort-menu-separator { height: 1px; margin: 4px 0; background: var(--border); }
+/* KAL-926: the menu's Show and Sort groups (the desktop rail's views and
+   labels live in this menu on the phone). */
+.survey-hub .home-sort-menu-heading { padding: 8px 9px 4px; font: 600 11px var(--font-ui); color: var(--text-3); letter-spacing: .02em; }
+.survey-hub .home-sort-menu-label { display: inline-flex; align-items: center; gap: 6px; min-width: 0; }
+.survey-hub .home-sort-menu-tag > span:not(.home-sort-menu-count) { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.survey-hub .home-sort-menu-count { flex: none; font-size: 11px; font-weight: 400; color: var(--text-3); font-variant-numeric: tabular-nums; }
 
-.survey-hub .home-filter-chip,
 .survey-hub .home-tag-cell,
 .home-tag-chip.is-toggle { -webkit-tap-highlight-color: transparent; }

@@ -316,6 +316,11 @@ test('the viewer wires the rules in (source contract)', async () => {
   const shell = await readFile(new URL('../src/AppShell.jsx', import.meta.url), 'utf8');
   const phone = await readFile(new URL('../src/mobile/MobilePdfViewerChrome.jsx', import.meta.url), 'utf8');
   assert.match(shell, /<PencilModeControl\s+surface="desktop"/);
-  assert.match(phone, /<PencilModeControl\s+surface="phone"/);
+  // Owner 2026-12-08: the phone's hand button left the rail; its choices
+  // (Annotate with Pencil or touch, Hold to shape) live in the More menu.
+  assert.doesNotMatch(phone, /<PencilModeControl\s+surface="phone"/);
+  assert.match(phone, /DRAW_MODE_OPTIONS\.map\(/);
+  assert.match(phone, /role="menuitemradio"/);
+  assert.match(phone, /data-hold-to-shape/);
   assert.equal(DRAW_MODES.PEN, 'pen');
 });

@@ -4,8 +4,11 @@
 // back. The survey-agent edge function is mocked, as in
 // survey-agent-chat.spec.mjs; debug/fixtures/make-door-tags.mjs builds the plan.
 import { test, expect } from '@playwright/test';
+import { seedAgentConsent, useDoorAgentTemplate } from './surveyAgentTemplate.mjs';
 import { stat } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
+
+test.beforeEach(seedAgentConsent);
 
 // A tool result the model asked for; the app puts the survey context in
 // (tool call id ctx-...) before the first step on its own.
@@ -83,7 +86,7 @@ test('"Add all doors on this sheet" adds every new door tag on the page, and Und
   await page.goto(`/?testPdf=${encodeURIComponent(PDF_FILE)}&surveyTemplateWorkflowE2E=1`);
   await page.locator('.survey-pdfjs-page-div[data-page-number="1"]').waitFor({ state: 'visible', timeout: 60_000 });
   await page.getByRole('button', { name: 'Survey', exact: true }).click();
-  await page.getByRole('button', { name: /Door Agent Template/ }).click();
+  await useDoorAgentTemplate(page);
   await page.getByRole('button', { name: 'Open Survey agent chat' }).click();
   const panel = page.getByRole('region', { name: 'Survey agent' });
   const input = panel.getByRole('textbox', { name: 'Message the Survey agent' });
@@ -138,7 +141,7 @@ test('"What\'s left on this sheet?" reads the page\'s progress back', async ({ p
   await page.goto(`/?testPdf=${encodeURIComponent(PDF_FILE)}&surveyTemplateWorkflowE2E=1`);
   await page.locator('.survey-pdfjs-page-div[data-page-number="1"]').waitFor({ state: 'visible', timeout: 60_000 });
   await page.getByRole('button', { name: 'Survey', exact: true }).click();
-  await page.getByRole('button', { name: /Door Agent Template/ }).click();
+  await useDoorAgentTemplate(page);
   await page.getByRole('button', { name: 'Open Survey agent chat' }).click();
   const panel = page.getByRole('region', { name: 'Survey agent' });
   const input = panel.getByRole('textbox', { name: 'Message the Survey agent' });
@@ -194,7 +197,7 @@ test('"Sum up the walk" gives a summary with the items that have issues, and Sav
   await page.goto(`/?testPdf=${encodeURIComponent(PDF_FILE)}&surveyTemplateWorkflowE2E=1`);
   await page.locator('.survey-pdfjs-page-div[data-page-number="1"]').waitFor({ state: 'visible', timeout: 60_000 });
   await page.getByRole('button', { name: 'Survey', exact: true }).click();
-  await page.getByRole('button', { name: /Door Agent Template/ }).click();
+  await useDoorAgentTemplate(page);
   await page.getByRole('button', { name: 'Open Survey agent chat' }).click();
   const panel = page.getByRole('region', { name: 'Survey agent' });
   const input = panel.getByRole('textbox', { name: 'Message the Survey agent' });

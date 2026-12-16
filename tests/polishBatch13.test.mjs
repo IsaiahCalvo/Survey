@@ -8,11 +8,26 @@ const states = read('src/styles/states.css');
 // The two app-wide press rules (plain and chosen) end with the same list.
 const pressEnds = (cls) => (states.match(new RegExp(`:not\\(${cls}\\)[^{]*\\{\\n\\s*background-color: var\\(--pressed`, 'g')) || []).length;
 
-test('phone pass: the chosen coral filter chip presses to the darker coral, never a grey', () => {
-  assert.equal(pressEnds('\\.home-filter-chip\\.is-on'), 2);
-  assert.match(states, /\.mobile-survey-notes-save, \.home-filter-chip\.is-on\):active:not\(:disabled\)/);
+test('the phone Home has no view chip row: its views and labels head the Show menu, picked ones in the one selected fill (#2333, KAL-926)', () => {
   const css = read('src/home/homeLibrary.css');
-  assert.match(css, /\.home-filter-chip\.is-on:hover:not\(:active\) \{ background: var\(--accent-light\);/);
+  const hub = read('src/home/hub.css');
+  const ledger = read('src/home/DocumentsLedger.jsx');
+  // The All / Shared by me / Shared with me / label chips are gone (the
+  // desktop shows them in its side list, never as tabs over the list).
+  assert.doesNotMatch(ledger, /HomeFilterChips/);
+  assert.doesNotMatch(css, /home-filter-chip/);
+  assert.doesNotMatch(read('src/home/HomeLibraryBits.jsx'), /home-filter-chip/);
+  assert.doesNotMatch(states, /home-filter-chip/);
+  // The phone's sort button opens them as a Show group, one radio row each.
+  assert.match(ledger, /data-home-show-button=""/);
+  assert.match(ledger, /<div className="home-sort-menu-heading" role="presentation">Show<\/div>/);
+  assert.match(ledger, /role="menuitemradio"\s+aria-checked=\{on\}\s+className=\{on \? 'active' : ''\}\s+data-home-view=\{key\}/);
+  assert.match(ledger, /data-home-tag=\{row\.tag\}/);
+  // A narrowed list says so on the button, in the one selected fill.
+  assert.match(hub, /\.documents-mobile-filter\.is-filtered \.documents-mobile-filter-visual \{\s*background: var\(--surface-3\);\s*border-color: var\(--surface-3\);\s*color: var\(--text-1\);/);
+  assert.match(states, /:is\(\[aria-selected='true'\], \[aria-pressed='true'\][^{\n]*?\):active:not\(:disabled\)[^{]*\{\s*background-color: var\(--pressed-2, var\(--pressed\)\) !important;/);
+  // Notes Save keeps its accent press.
+  assert.match(states, /\.mobile-survey-notes-save\):active:not\(:disabled\)/);
 });
 
 test('phone pass: document review chips rest on raised and press a step past hover', () => {

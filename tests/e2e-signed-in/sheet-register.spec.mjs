@@ -13,7 +13,8 @@ import { E2E_ACCOUNTS } from './accounts.mjs';
 import { RUN, must } from './accountFixtures.mjs';
 import { adminClient, apiClientFor, expect, test } from './helpers.mjs';
 
-const FLAGS = ['sheet-register', 'document-review'];
+// home-filter-chips: the chip rows are hidden by default (owner 2026-12-12).
+const FLAGS = ['sheet-register', 'document-review', 'home-filter-chips'];
 
 const LAYOUTS = [
   { name: 'desktop', use: { viewport: { width: 1400, height: 900 } }, phone: false, app: false },
@@ -110,7 +111,7 @@ for (const [i, layout] of LAYOUTS.entries()) {
       await page.addInitScript((flags) => { for (const f of flags) localStorage.setItem(`survey.flag.${f}`, '1'); }, FLAGS);
       try {
         await signInAt(page, E2E_ACCOUNTS.owner, layout.app ? '/?mobileNav=tabs&nativeShell=capacitor' : '/');
-        const search = visible(page.getByPlaceholder('Search documents...'));
+        const search = visible(page.getByRole('textbox', { name: /^Search documents/ }));
         await expect(search).toBeVisible({ timeout: 45_000 });
         await search.fill(s.tag);
         await search.evaluate((el) => el.blur());

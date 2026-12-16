@@ -40,8 +40,8 @@ async function pdfjsText(bytes, password) {
   }
 }
 
-test('the flag is a Nightly beta flag with its row', () => {
-  assert.equal(FEATURE_FLAGS['restrict-editing']?.stage, 'beta');
+test('the flag is a stable (rollout) flag with its row', () => {
+  assert.equal(FEATURE_FLAGS['restrict-editing']?.stage, 'rollout');
   assert.match(read('supabase/migrations/20261113007000_restrict_editing_flag.sql'), /'restrict-editing', 'off'/);
 });
 

@@ -1,6 +1,7 @@
 // src/main.jsx
 import './utils/randomUUIDPolyfill';
 import './utils/blobArrayBuffer';
+import './utils/readableStreamAsyncIterator';
 import { sanitizeConsoleLogText, shouldCaptureConsoleLine } from './utils/consoleLogFilter';
 import { installSurveyAnalytics } from './utils/surveyAnalytics';
 import { installCrashLog, setCrashLogBuild } from './utils/crashLog';
@@ -485,9 +486,12 @@ import { installBackdropBlurTier } from './utils/backdropBlur.js';
 // (launch polish 2026-11-02; styles.css).
 if (typeof window !== 'undefined') installBackdropBlurTier(window);
 import { installKeepOnScreen } from './utils/keepOnScreen.js';
+import { installMenuExit } from './utils/menuExitWatcher.js';
 // Every floating menu and list stays inside the window, capped and scrolling
 // when the window is too small for it (KAL-793; see the module's note).
 if (typeof document !== 'undefined' && document.body) installKeepOnScreen();
+// #2365: every floating menu fades out on the menu exit time.
+if (typeof document !== 'undefined' && document.body) installMenuExit();
 
 // Suppress PDF.js "TT: undefined function" warnings
 // Suppress PDF.js "TT: undefined function" warnings
@@ -592,29 +596,14 @@ if (!devRouteActive && typeof window !== 'undefined') {
   }
 }
 
-// KAL-31 Phase D: `/invite/<token>` landing page. Rendered inside AuthProvider
-// so the page can read the current user and call the accept RPC. Mounted at
-// the same root, replacing the App until the user is done with the invite.
+// KAL-31 Phase D: the invite page uses the same root and auth boot as Survey.
 const isInviteRoute = typeof window !== 'undefined'
   && /^\/invite\/[^/?#]+/.test(window.location.pathname || '');
-
-if (!devRouteActive && isInviteRoute) {
-  devRouteActive = true;
-  import('./home/InviteAcceptPage').then(({ default: InviteAcceptPage }) => {
-    createRoot(document.getElementById('root')).render(
-      <ErrorBoundary>
-        <AuthProvider>
-          <InviteAcceptPage />
-        </AuthProvider>
-      </ErrorBoundary>
-    );
-  });
-}
 
 // Account-flow: `/reset-password` landing page for Supabase recovery links
 // (AuthContext.resetPassword redirects here). Rendered inside AuthProvider so
 // the page can read the recovery session established by detectSessionInUrl
-// and call updatePassword. Same standalone-mount pattern as /invite above.
+// and call updatePassword.
 const isResetPasswordRoute = typeof window !== 'undefined'
   && /^\/reset-password(?:\/|$)/.test(window.location.pathname || '');
 
@@ -640,7 +629,7 @@ const isAgentLinkRoute = typeof window !== 'undefined'
   && (/^\/(?:agent-link|oauth\/consent|agentid\/callback)(?:\/|$)/.test(window.location.pathname || '')
     || (() => { try { return Boolean(agentLinkResumeUrl(window.location, window.localStorage)); } catch { return false; } })());
 
-if (!devRouteActive && isAgentLinkRoute) {
+if (!devRouteActive && !isInviteRoute && isAgentLinkRoute) {
   devRouteActive = true;
   import('./home/AgentLinkPage').then(({ default: AgentLinkPage }) => {
     createRoot(document.getElementById('root')).render(
@@ -705,20 +694,22 @@ if (!devRouteActive && isKitsRoute) {
 
 // Features read their flag once at load: a brand-new browser waits (briefly)
 // for the server's first flag answer before the first render.
-if (!devRouteActive) Promise.all([waitForFirstFlags(firstFlagsAnswer), addressMove]).then(([, moved]) => {
+if (!devRouteActive) Promise.all([
+  waitForFirstFlags(firstFlagsAnswer),
+  addressMove,
+  isInviteRoute ? import('./home/InviteAcceptPage') : null,
+]).then(([, moved, invitePage]) => {
   // The page is on its way to survey.kalvoe.com: don't start the app here.
   if (moved) return;
+  const InviteAcceptPage = invitePage?.default;
   createRoot(document.getElementById('root')).render(
     <ErrorBoundary>
       <AuthProvider>
-        <MSGraphProvider>
-          <App />
-          {/* UX 2026-05-13: KeyboardShortcutsOverlay was previously mounted here at
-              root so its "Press ? for keyboard shortcuts" hint floated on every
-              screen — including the PDF viewer, where it covered the zoom / page
-              fit controls in the bottom right after the status bar was removed.
-              Moved inside App so it only renders on the home tab. */}
-        </MSGraphProvider>
+        {InviteAcceptPage ? <InviteAcceptPage /> : (
+          <MSGraphProvider>
+            <App />
+          </MSGraphProvider>
+        )}
       </AuthProvider>
     </ErrorBoundary>
   );

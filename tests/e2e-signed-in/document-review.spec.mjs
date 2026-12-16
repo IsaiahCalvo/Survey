@@ -64,7 +64,8 @@ test('document review: markup count, status and owner, filter chips', async ({ p
     expect((await stranger.rpc('set_document_review', { p_document_id: docs.plain.id, p_status: 'approved' })).error?.message).toContain('Document not found');
     expect((await owner.rpc('set_document_review', { p_document_id: docs.plain.id, p_status: 'done' })).error?.message).toContain('Unknown review status');
 
-    await page.addInitScript(() => localStorage.setItem('survey.flag.document-review', '1'));
+    // The chip rows are hidden by default (owner 2026-12-12); this test turns them on.
+    await page.addInitScript(() => { localStorage.setItem('survey.flag.document-review', '1'); localStorage.setItem('survey.flag.home-filter-chips', '1'); });
     await signIn(page, E2E_ACCOUNTS.owner);
     await expect(rowOf('marked')).toBeVisible({ timeout: 30_000 });
     await expect(page.locator('[data-doc-review-chips]').first()).toBeVisible();

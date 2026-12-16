@@ -7,7 +7,7 @@
   color: var(--text-2); font-size: 13px; pointer-events: none; opacity: 0.92;
 }
 .project-photos__bar { display: flex; align-items: center; gap: 8px; padding: 10px 14px 6px; min-width: 0; flex-wrap: wrap; }
-.project-photos__bulk { display: flex; align-items: center; gap: 8px; padding: 2px 14px 8px; font-size: 12px; color: var(--text-2); }
+.project-photos__bulk { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 2px 14px 8px; font-size: 12px; color: var(--text-2); }
 .project-photos__body { flex: 1; min-height: 0; overflow: auto; padding: 4px 14px 24px; }
 .photo-count { font-size: 12px; color: var(--text-3); }
 .photo-empty-note { padding: 24px 0; font-size: 12px; color: var(--text-3); text-align: center; }
@@ -46,14 +46,17 @@
   .photo-tile:hover .photo-tile-check, .photo-tile:hover .photo-tile-download { opacity: 1; }
 }
 @media (hover: none) {
-  .photo-tile-check { opacity: 1; }
+  .photo-tile-check, .photo-tile-download { opacity: 1; }
 }
 .photo-tile-links, .photo-tile-marked {
-  position: absolute; bottom: 5px; height: 18px; padding: 0 6px; border-radius: 999px; background: var(--surface-1);
+  pointer-events: none; position: absolute; bottom: 5px; height: 18px; padding: 0 6px; border-radius: 999px; background: var(--surface-1);
   color: var(--text-2); font-size: 10px; display: inline-flex; align-items: center; gap: 3px;
 }
 .photo-tile-links { left: 5px; }
 .photo-tile-marked { right: 5px; }
+/* A photo added with no signal, waiting on this device (#2457). */
+.photo-tile-waiting { color: var(--text-1); white-space: nowrap; }
+.project-photos.is-phone .photo-tile-waiting-text { display: none; }
 .photo-tile--pick { cursor: pointer; }
 
 /* Filter card */
@@ -112,7 +115,7 @@
 /* Markup editor */
 .photo-markup { display: flex; flex-direction: column; gap: 10px; min-height: 0; flex: 1; }
 .photo-markup-bar { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
-.photo-markup-group { display: inline-flex; gap: 2px; padding: 2px; border-radius: 8px; background: var(--surface-2); border: 1px solid var(--border); }
+.photo-markup-group { display: inline-flex; flex-wrap: wrap; justify-content: center; gap: 2px; padding: 2px; border-radius: 8px; background: var(--surface-2); border: 1px solid var(--border); }
 .photo-markup-tool, .photo-markup-swatch {
   height: 30px; min-width: 32px; padding: 0 10px; border: 0; border-radius: 6px; background: transparent;
   color: var(--text-2); font: inherit; font-size: 12px; font-weight: 600; cursor: pointer;
@@ -120,9 +123,9 @@
 }
 .photo-markup-swatch { padding: 0 6px; }
 .photo-markup-tool.is-on, .photo-markup-swatch.is-on { background: var(--surface-3); color: var(--text-1); box-shadow: inset 0 0 0 1px var(--border-strong); }
-.photo-markup-swatch:disabled { opacity: 0.45; cursor: default; }
+.photo-markup-tool:disabled, .photo-markup-swatch:disabled { opacity: 0.45; cursor: default; }
 @media (hover: hover) and (pointer: fine) {
-  .photo-markup-tool:not(.is-on):hover:not(:is(:active, [data-press])), .photo-markup-swatch:not(.is-on):not(:disabled):hover:not(:is(:active, [data-press])) { background: var(--hover); color: var(--text-1); }
+  .photo-markup-tool:not(.is-on):not(:disabled):hover:not(:is(:active, [data-press])), .photo-markup-swatch:not(.is-on):not(:disabled):hover:not(:is(:active, [data-press])) { background: var(--hover); color: var(--text-1); }
 }
 :is(.photo-markup-tool, [data-photo-width], [data-photo-filter-open]) {
   transition: background-color var(--motion-state) var(--ease-out), color var(--motion-state) var(--ease-out);
@@ -144,6 +147,16 @@
 }
 .photo-markup-actions { display: flex; justify-content: center; gap: 8px; }
 
+@media (max-width: 640px), (pointer: coarse) {
+  .photo-viewer .photo-viewer-nav, .photo-markup-tool, .photo-markup-swatch, .photo-markup-actions .hub-btn { min-width: 44px; min-height: 44px; }
+  .photo-markup-tool { padding-inline: 6px; gap: 4px; }
+  .photo-markup-group { max-width: 100%; }
+  .photo-markup-stage { min-height: 180px; }
+}
+@media (max-width: 359px) {
+  .photo-markup-tool svg { display: none; }
+}
+
 /* Item photos (inside an Issue or Task) */
 .item-photos { margin-top: 12px; }
 .item-photos-head { font-size: 11px; color: var(--text-3); margin-bottom: 6px; }
@@ -153,6 +166,10 @@
 .item-photo-remove {
   position: absolute; top: 2px; right: 2px; width: 18px; height: 18px; border-radius: 50%; border: 0; padding: 0;
   background: var(--surface-1); color: var(--text-1); display: inline-flex; align-items: center; justify-content: center; cursor: pointer;
+}
+.item-photo-waiting {
+  position: absolute; left: 2px; bottom: 2px; width: 18px; height: 18px; border-radius: 50%;
+  background: var(--surface-1); color: var(--text-1); display: inline-flex; align-items: center; justify-content: center;
 }
 .item-photo-add {
   width: 64px; height: 64px; border-radius: 6px; border: 1px dashed var(--border-strong); background: transparent;

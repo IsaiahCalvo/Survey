@@ -184,6 +184,8 @@ test.describe('Project activity, flag off', () => {
     const ownerId = await userIdOf(admin, E2E_ACCOUNTS.owner);
     const editorId = await userIdOf(admin, E2E_ACCOUNTS.editor);
     const seed = await ownerDoesThings(admin, ownerId, editorId, 'off');
+    // Stable since Dec 7 (on for everyone), so this turns it off by hand.
+    await page.addInitScript(() => localStorage.setItem('survey.flag.project-activity', '0'));
     try {
       await signInAt(page, LAYOUTS[0]);
       await openProject(page, LAYOUTS[0], seed.projectId, seed.renamed);

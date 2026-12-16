@@ -11,7 +11,7 @@ import { useState, useEffect, useMemo } from 'react';
 import DialogCard from './DialogCard.jsx';
 import { keyboardControlProps } from '../utils/keyboardActivation.js';
 import { COLORS, TYPOGRAPHY, BORDERS } from '../theme';
-import { getOtherSurveysUsingTemplate } from '../hooks/useDatabase';
+import { useTemplateUsage } from '../hooks/useTemplateUsage.js';
 import { showToast } from '../utils/toast';
 
 const NewColumnsModal = ({
@@ -27,9 +27,7 @@ const NewColumnsModal = ({
   const [selectedOption, setSelectedOption] = useState(null); // 'newTemplate' | 'modifyTemplate'
   const [newTemplateName, setNewTemplateName] = useState('');
   const [nameError, setNameError] = useState('');
-  const [otherSurveys, setOtherSurveys] = useState([]);
-  const [isCheckingUsage, setIsCheckingUsage] = useState(false);
-
+  const { otherSurveys, canModifyTemplate, checkingUsage, usageFailed } = useTemplateUsage(isOpen, templateId, currentSurveyId);
 
   // Calculate totals for different change types
   const changeSummary = useMemo(() => {
@@ -52,33 +50,8 @@ const NewColumnsModal = ({
       setSelectedOption(null);
       setNewTemplateName(`${templateName} (Updated)`);
       setNameError('');
-      setOtherSurveys([]);
-
-      // Check if other surveys are using this template
-      if (templateId) {
-        checkTemplateUsage();
-      }
     }
-  }, [isOpen, templateName, templateId]);
-
-  // Check template usage
-  const checkTemplateUsage = async () => {
-    if (!templateId) return;
-
-    setIsCheckingUsage(true);
-    try {
-      const surveys = await getOtherSurveysUsingTemplate(templateId, currentSurveyId);
-      setOtherSurveys(surveys);
-    } catch (err) {
-      console.error('Error checking template usage:', err);
-      setOtherSurveys([]);
-    } finally {
-      setIsCheckingUsage(false);
-    }
-  };
-
-  // Whether the template can be modified (no other surveys using it)
-  const canModifyTemplate = otherSurveys.length === 0;
+  }, [isOpen, templateName, templateId, currentSurveyId]);
 
   // Check for duplicate name whenever template name changes
   const isDuplicateName = (name) => {
@@ -133,6 +106,7 @@ const NewColumnsModal = ({
   };
 
   const handleConfirm = () => {
+    if (selectedOption === 'modifyTemplate' && !canModifyTemplate) return;
     if (!selectedOption) {
       showToast('Please select an option.', 'warn');
       return;
@@ -167,7 +141,7 @@ const NewColumnsModal = ({
       footer={(
         <>
           <button type="button" className="hub-btn dialog-touch-pad" onClick={handleSkip}>Skip import</button>
-          <button type="button" className="hub-btn hub-btn--primary dialog-touch-pad" onClick={handleConfirm} disabled={!selectedOption || (selectedOption === 'newTemplate' && (!newTemplateName.trim() || nameError))}>Continue import</button>
+          <button type="button" className="hub-btn hub-btn--primary dialog-touch-pad" onClick={handleConfirm} disabled={!selectedOption || (selectedOption === 'modifyTemplate' && !canModifyTemplate) || (selectedOption === 'newTemplate' && (!newTemplateName.trim() || nameError))}>Continue import</button>
         </>
       )}
     >
@@ -414,9 +388,10 @@ const NewColumnsModal = ({
               color: COLORS.text.muted,
               fontFamily: TYPOGRAPHY.fontFamily.default,
             }}>
-              {canModifyTemplate
-                ? 'Updates the current template with the new column structure.'
-                : 'Cannot modify - this template is used by other surveys.'}
+              {checkingUsage ? 'Checking template usage…'
+                : usageFailed ? 'Could not check template usage. Save as a new template or try again.'
+                : canModifyTemplate ? 'Updates the current template with the new column structure.'
+                : 'Other surveys use this template. Save as a new template.'}
             </div>
 
             {/* Show warning when other surveys use this template */}
@@ -455,19 +430,6 @@ const NewColumnsModal = ({
                     </div>
                   )}
                 </div>
-              </div>
-            )}
-
-            {/* Show loading state */}
-            {isCheckingUsage && (
-              <div style={{
-                marginTop: '8px',
-                fontSize: TYPOGRAPHY.fontSize.sm,
-                color: COLORS.text.muted,
-                fontFamily: TYPOGRAPHY.fontFamily.default,
-                fontStyle: 'italic',
-              }}>
-                Checking template usage...
               </div>
             )}
           </div>

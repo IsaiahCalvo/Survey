@@ -129,15 +129,13 @@ function walker(page, testInfo, label) {
 // ------------------------------------------------------------------- helpers
 
 const button = (page, name) => page.getByRole('button', { name, exact: true }).filter({ visible: true }).first();
-// The account menu's Settings entry is a menuitem since KAL-66 (a plain button before).
-const settingsItem = (page) => page.getByRole('menuitem', { name: 'Settings', exact: true })
-  .or(page.getByRole('button', { name: 'Settings', exact: true })).filter({ visible: true }).first();
 const shown = (page, selector) => page.locator(selector).filter({ visible: true }).count().then((n) => n > 0);
 const hidden = async (page, selector) => !(await shown(page, selector));
 const focusedMatches = (page, selector) => page.evaluate((s) => Boolean(document.activeElement?.matches?.(s)), selector);
 const hasClass = (locator, cls) => locator.evaluate((e, c) => e.classList.contains(c), cls, { timeout: 2000 });
 const zoomText = (page) => page.evaluate(() => (
-  document.querySelector('[aria-label="Edit zoom percentage"]')?.textContent
+  document.querySelector('[data-rail-zoom-button]')?.getAttribute('aria-label')
+  || document.querySelector('[aria-label="Edit zoom percentage"]')?.textContent
   || document.querySelector('.mobile-pdf-header__zoom-percent')?.textContent
   || ''
 ).replace(/^.*?(\d+%)$/, '$1'));
@@ -214,7 +212,9 @@ async function walkToolRows(page, step, { phone, closeSheet = null }) {
   };
   for (const group of TOOL_GROUPS) {
     await arm(group, null);
-    const subs = [...new Set(await labels(subToolSel, false))];
+    // The pinned dock shares chrome styles with tools, but its drag handle
+    // and its add button are not sub-tools. Exercise them separately.
+    const subs = [...new Set(await labels(subToolSel, false))].filter(name => !['Pin a tool', 'Move pinned tools'].includes(name));
     for (const sub of subs.length ? subs : [null]) {
       if (sub) {
         await arm(group, null);
@@ -335,7 +335,7 @@ test.describe('desktop 1440x900', () => {
     await page.waitForTimeout(300);
 
     // The survey bar (owner 2026-10-07): in with a template, its template
-    // menu, "Done" out with a toast, Undo back in, Done again.
+    // menu, then leave Survey without adding an edit to Undo.
     await button(page, 'Survey').click({ timeout: 5000 }).catch(() => {});
     await step('Survey: pick a template', () => page.getByRole('button', { name: /Walk Template/ }).filter({ visible: true }).first().click({ timeout: 5000 }),
       () => shown(page, '.survey-subrow'));
@@ -345,13 +345,8 @@ test.describe('desktop 1440x900', () => {
       () => shown(page, '[data-survey-template-menu] [role="option"]'));
     await step('survey bar: template menu closes (Escape stays in Survey)', () => page.keyboard.press('Escape'),
       async () => (await hidden(page, '[data-survey-template-menu] [role="option"]')) && shown(page, '.survey-subrow'));
-    await step('survey bar: Done leaves Survey', () => button(page, 'Leave Survey').click({ timeout: 5000 }),
-      async () => (await hidden(page, '.survey-subrow')) && shown(page, '.undo-toast'));
-    await step('toast: Undo goes back into Survey', () => page.locator('.undo-toast').getByRole('button', { name: 'Undo' }).click({ timeout: 5000 }),
-      () => shown(page, '.survey-subrow'));
-    await step('survey bar: Done again', () => button(page, 'Leave Survey').click({ timeout: 5000 }),
-      () => hidden(page, '.survey-subrow'));
-    await page.locator('.undo-toast').waitFor({ state: 'detached', timeout: 8000 }).catch(() => {});
+    await step('survey bar: Exit leaves Survey', () => button(page, 'Exit Survey mode').click({ timeout: 5000 }),
+      async () => (await hidden(page, '.survey-subrow')) && hidden(page, '.undo-toast'));
 
     // Zoom.
     for (const [name, act] of [
@@ -363,14 +358,19 @@ test.describe('desktop 1440x900', () => {
       const z = await zoomText(page);
       await step(name, act, async () => (await zoomText(page)) !== z);
     }
-    await step('Fit options menu opens', () => button(page, 'Fit options').click({ timeout: 5000 }),
-      () => page.getByText('Fit width', { exact: true }).filter({ visible: true }).count());
+    const view = button(page, 'View');
+    const strip = await view.isVisible();
+    const fitButton = strip ? view : button(page, 'Fit options');
+    const fitChoice = (name) => page.getByRole(strip ? 'radio' : 'menuitemradio', { name, exact: true });
+    await step('Fit options menu opens', () => fitButton.click({ timeout: 5000 }),
+      () => fitChoice('Fit width').isVisible());
     {
       const z = await zoomText(page);
-      await step('Fit width changes the zoom', () => page.getByText('Fit width', { exact: true }).filter({ visible: true }).first().click({ timeout: 5000 }),
+      await step('Fit width changes the zoom', () => fitChoice('Fit width').click({ timeout: 5000 }),
         async () => (await zoomText(page)) !== z);
     }
-    await step('Edit zoom percentage', () => button(page, 'Edit zoom percentage').click({ timeout: 5000 }),
+    await page.keyboard.press('Escape');
+    await step('Edit zoom percentage', () => page.locator('[data-rail-zoom-button]:visible').first().click({ timeout: 5000 }),
       () => focusedMatches(page, 'input[aria-label="Zoom percentage"]'));
     await page.keyboard.press('Escape');
     await step('Edit page number', () => button(page, 'Edit page number').click({ timeout: 5000 }),
@@ -378,8 +378,12 @@ test.describe('desktop 1440x900', () => {
     await page.keyboard.press('Escape');
 
     // Status and people.
-    await step('sync status details', () => page.locator('.chrome-icon-btn[aria-label^="Sync"], [aria-label^="Syncing"], [aria-label^="Synced"], [aria-label^="Saved"]').filter({ visible: true }).first().click({ timeout: 5000 }),
-      () => shown(page, '.sync-status-details'));
+    const sync = page.locator('[data-sync-status-chip]:visible').first();
+    const synced = await sync.getAttribute('data-sync-badge') === 'synced'
+      || /^Up to date/.test(await sync.getAttribute('aria-label'));
+    await step(synced ? 'manual sync shows progress' : 'sync status details',
+      () => sync.click({ timeout: 5000 }),
+      () => synced ? shown(page, '[data-sync-status-chip][aria-label^="Syncing now"]') : shown(page, '.sync-status-details'));
     await page.keyboard.press('Escape');
     await page.mouse.click(30, 600);
     await step('people on this document', () => page.getByRole('button', { name: /on this document|active user/i }).filter({ visible: true }).first().click({ timeout: 5000 }),
@@ -389,15 +393,23 @@ test.describe('desktop 1440x900', () => {
 
     // Export downloads a file.
     await step('Export annotated PDF downloads', async () => {
-      const download = page.waitForEvent('download', { timeout: 15_000 });
-      await button(page, 'Export annotated PDF').click({ timeout: 5000 });
-      await download;
+      const share = button(page, 'Share or export');
+      if (await share.isVisible()) {
+        await share.click();
+        await page.getByRole('menuitem', { name: 'Export PDF…', exact: true }).click();
+        await page.getByRole('radio', { name: /^Annotated/ }).click();
+      }
+      const target = await share.isVisible()
+        ? page.getByRole('dialog', { name: 'Export PDF' }).getByRole('button', { name: 'Export', exact: true })
+        : button(page, 'Export annotated PDF');
+      await Promise.all([page.waitForEvent('download', { timeout: 15_000 }), target.click()]);
     }, () => true);
 
     // Draw a stroke, then undo / redo by button and by keyboard. Back to Fit
     // page first so the blank corner of the page is on screen.
-    await button(page, 'Fit options').click().catch(() => {});
-    await page.getByText('Fit page', { exact: true }).filter({ visible: true }).first().click().catch(() => {});
+    await fitButton.click();
+    await fitChoice('Fit page').click();
+    await page.keyboard.press('Escape');
     await page.waitForTimeout(800);
     await page.mouse.click(30, 600);
     await page.keyboard.press('p');
@@ -475,60 +487,126 @@ test.describe('desktop 1440x900', () => {
 
   test('home: tabs, rows, search, account menu, Settings', async ({ page, context }, testInfo) => {
     await prepare(context);
-    const { step, walk } = walker(page, testInfo, 'desktop home');
-    await walk(async () => {
-    await openHome(page, false);
+    await walkHome(page, testInfo, false);
+  });
+});
 
-    for (const tab of ['Projects', 'Templates', 'Archive', 'Documents']) {
-      await step(`Home tab: ${tab}`, () => page.getByRole('button', { name: tab, exact: true }).filter({ visible: true }).first().click({ timeout: 5000 }),
+async function walkHome(page, testInfo, phone) {
+  const { step, walk } = walker(page, testInfo, phone ? 'phone home' : 'desktop home');
+  const press = (target) => phone ? target.tap({ timeout: 5000 }) : target.click({ timeout: 5000 });
+  const rows = page.locator(phone ? '.mobile-doc-card' : '.documents-desktop-card [data-document-id]').filter({ visible: true });
+  const selectedCount = () => rows.evaluateAll((items, mobile) => items.filter((item) => (
+    mobile ? item.classList.contains('is-selected') : item.dataset.selected === 'true'
+  )).length, phone);
+
+  await walk(async () => {
+    await openHome(page, phone);
+    const tabs = phone ? ['Projects', 'Templates', 'Documents'] : ['Projects', 'Templates', 'Archive', 'Documents'];
+    const nav = phone ? page.getByRole('navigation', { name: 'Home sections' }) : page;
+    for (const tab of tabs) {
+      await step(`Home tab: ${tab}`, () => press(button(nav, tab)),
         () => shown(page, `.survey-hub.hub-tab-${tab.toLowerCase()}`));
     }
-    // Desktop Documents has always-on checkboxes (shell B, 2026-10-13): the
-    // header box replaces the old Select / Done mode, which is phone-only now.
-    const headerBox = (name) => page.getByRole('checkbox', { name, exact: true }).filter({ visible: true }).first();
-    await step('header box: select all', () => headerBox('Select all documents').click({ timeout: 5000 }),
-      () => shown(page, '.documents-bulk-pane'));
-    await step('header box: select none', () => headerBox('Select none').click({ timeout: 5000 }),
-      () => hidden(page, '.documents-bulk-pane'));
-    await step('Upload opens the file picker', async () => {
-      const chooser = page.waitForEvent('filechooser', { timeout: 8000 });
-      await page.getByRole('button', { name: 'Upload', exact: true }).filter({ visible: true }).first().click({ timeout: 5000 });
-      await chooser;
-    }, () => true);
-    {
-      const rows = () => page.locator('.survey-hub [role="row"], .survey-hub .hub-icon-btn[aria-label="More"]').filter({ visible: true }).count();
-      const before = await rows();
-      const search = page.locator('.documents-desktop-search input').first();
-      await step('search filters the list', () => search.fill('zzz-no-such-document'), async () => (await rows()) < before);
-      await search.fill('');
+    // HubPreview supplies six files, including both owned and shared files.
+    await expect(rows).toHaveCount(6, { timeout: 20000 });
+    if (!phone) {
+      // The bulk pane belongs to modifier selection. Explicit Select uses a toolbar.
+      await step('Ctrl/Cmd+A: bulk preview', () => page.keyboard.press('ControlOrMeta+a'),
+        async () => await selectedCount() === 6 && await shown(page, '.documents-bulk-pane'));
+      await step('Escape clears the bulk preview', () => page.keyboard.press('Escape'),
+        async () => await selectedCount() === 0 && await hidden(page, '.documents-bulk-pane'));
     }
-    await step('row More menu', () => button(page, 'More').click({ timeout: 5000 }), () => shown(page, '.hub-menu[role="menu"]'));
-    await step('Escape closes the row menu', () => page.keyboard.press('Escape'), () => hidden(page, '.hub-menu[role="menu"]'));
-    await step('preview Share', () => button(page, 'Share').click({ timeout: 5000 }), () => shown(page, '[role="dialog"][aria-label^="Share"]'));
-    await step('Share: Close', () => page.locator('[role="dialog"][aria-label^="Share"]').getByRole('button', { name: 'Close' }).click({ timeout: 5000 }),
-      () => hidden(page, '[role="dialog"][aria-label^="Share"]'));
+    const all = (clear) => phone
+      ? button(page, clear ? 'Select none' : 'Select all')
+      : page.getByRole('checkbox', { name: clear ? 'Select none' : 'Select all documents', exact: true });
+    await step('Select', () => press(button(page, 'Select')), async () => await button(page, 'Done').isVisible() && await all(false).isVisible());
+    await step('Select all: mixed ownership blocks Share and Delete', () => press(all(false)), async () => (
+      await selectedCount() === 6 && await all(true).isVisible()
+      && await page.locator('[data-section-action="share"]:visible').isDisabled()
+      && await page.locator('[data-section-action="delete"]:visible').isDisabled()
+    ));
+    await step('Select none', () => press(all(true)), async () => await selectedCount() === 0 && await all(false).isVisible());
+    await step('Done', () => press(button(page, 'Done')), async () => await button(page, 'Select').isVisible() && await all(false).isHidden());
+    if (phone) {
+      const sort = page.locator('.documents-mobile-filter:visible');
+      await step('sort menu', () => press(sort), () => shown(page, '.documents-mobile-sort-menu'));
+      await step('sort menu closes', () => page.keyboard.press('Escape'), () => hidden(page, '.documents-mobile-sort-menu'));
+    }
+    let chooser;
+    await step('Upload opens the PDF file picker', async () => {
+      [chooser] = await Promise.all([
+        page.waitForEvent('filechooser', { timeout: 8000 }),
+        press(button(page, phone ? 'New' : 'Upload')),
+      ]);
+    }, async () => chooser.isMultiple() && await chooser.element().getAttribute('accept') === 'application/pdf');
+    if (!phone) {
+      const search = page.locator('.documents-desktop-search input');
+      await step('search filters the list', () => search.fill('zzz-no-such-document'), async () => await rows.count() === 0);
+      await step('clearing search restores the list', async () => {
+        await search.fill('');
+        await search.blur();
+      }, async () => await rows.count() === 6);
+    }
 
-    await step('account menu', () => button(page, 'Open account menu').click({ timeout: 5000 }), () => shown(page, '.profile-menu-popup'));
-    await step('Settings', () => settingsItem(page).click({ timeout: 5000 }), () => shown(page, '.account-settings-modal'));
-    for (const tab of ['Annotations', 'Connected services', 'Subscription', 'General']) {
-      await step(`Settings tab: ${tab}`, () => page.getByRole('tab', { name: tab }).click({ timeout: 5000 }),
-        () => page.getByRole('tab', { name: tab }).getAttribute('aria-selected').then((v) => v === 'true'));
-      if (tab === 'Annotations') {
-        // KAL-397: the "Fit text boxes to their text" switch flips and flips back.
-        const fit = page.locator('.account-switch[data-pref="textbox-auto-fit"]');
+    const preview = page.locator(phone ? '.documents-mobile-detail-modal' : '.documents-desktop-card aside');
+    const owner = 'SE-011 Security Shop Drawings.pdf';
+    const shared = 'RFI-014 Lobby Camera Coverage.pdf';
+    const row = (name) => rows.filter({ hasText: name });
+    const showPreview = async (name) => {
+      const hasTitle = () => preview.getByText(name, { exact: true }).isVisible();
+      if (!phone) {
+        await step(`preview: ${name}`, () => press(row(name)), hasTitle);
+      } else {
+        await step(`row More: ${name}`, () => press(button(row(name), 'More')), () => shown(page, '.hub-menu[role="menu"]'));
+        await step(`row menu: Details: ${name}`, () => press(page.getByRole('menuitem', { name: 'Details', exact: true })), hasTitle);
+      }
+    };
+    if (!phone) {
+      await step('row More menu', () => press(button(row(shared), 'More')), () => shown(page, '.hub-menu[role="menu"]'));
+      await step('Escape closes the row menu', () => page.keyboard.press('Escape'), () => hidden(page, '.hub-menu[role="menu"]'));
+    }
+    await showPreview(shared);
+    const share = button(preview, 'Share');
+    const invite = page.getByRole('dialog', { name: 'Share document', exact: true });
+    await step('non-owner Share explains why sharing is unavailable', async () => {
+      await expect(share).toBeDisabled();
+      // A real tap on this aria-disabled action gives the reason. Locator.click
+      // deliberately waits for enabled state, so hit its visible center instead.
+      await share.scrollIntoViewIfNeeded();
+      const { x, y, width, height } = await share.boundingBox();
+      if (phone) await page.touchscreen.tap(x + width / 2, y + height / 2);
+      else await page.mouse.click(x + width / 2, y + height / 2);
+    }, async () => await page.getByRole('status').getByText('Only the owner can share this', { exact: true }).isVisible()
+      && await invite.isHidden() && await page.getByRole('dialog', { name: /^Document access:/ }).isHidden());
+    if (phone) await step('Close details', () => press(button(preview, 'Close details')), () => preview.isHidden());
+
+    await showPreview(owner);
+    const access = page.getByRole('dialog', { name: `Document access: ${owner}`, exact: true });
+    await step('owner Share opens document access', () => press(share), () => access.isVisible());
+    await step('Invite opens Share', () => press(button(access, 'Invite')), () => invite.isVisible());
+    const cancel = phone ? 'Cancel' : 'Close';
+    await step(`Share: ${cancel}`, () => press(button(invite, cancel)), async () => await invite.isHidden() && await access.isVisible());
+    await step('Close document access', () => press(button(access, 'Close')), () => access.isHidden());
+
+    await step('account menu', () => press(button(page, 'Open account menu')), () => shown(page, '.profile-menu-popup'));
+    const settings = page.locator('.account-settings-modal');
+    await step('Settings', () => press(page.getByRole('menuitem', { name: 'Settings / Account', exact: true })), () => settings.isVisible());
+    for (const name of ['Annotations', 'Connected services', 'Subscription', 'Crash reports', 'Privacy', 'General']) {
+      const tab = settings.getByRole('tab', { name, exact: true });
+      await step(`Settings tab: ${name}`, () => press(tab), async () => await tab.getAttribute('aria-selected') === 'true');
+      if (name === 'Annotations') {
+        // KAL-397: flip Fit text boxes to their text, then restore its default.
+        const fit = settings.locator('.account-switch[data-pref="textbox-auto-fit"]');
         for (const want of ['false', 'true']) {
-          await step(`Annotations: Fit text boxes -> ${want}`, () => fit.click({ timeout: 5000 }),
-            () => fit.getAttribute('aria-checked').then((v) => v === want));
+          await step(`Annotations: Fit text boxes -> ${want}`, () => press(fit), async () => await fit.getAttribute('aria-checked') === want);
         }
       }
     }
-    await step('Settings: Close', () => page.locator('.account-settings-close').click({ timeout: 5000 }), () => hidden(page, '.account-settings-modal'));
-    await step('Open file opens the viewer', () => page.getByRole('button', { name: 'Open file', exact: true }).filter({ visible: true }).first().click({ timeout: 5000 }),
-      () => button(page, 'Pan').isVisible(), { timeout: 30_000 });
-
-    });
+    await step('Settings: Close', () => press(settings.locator('.account-settings-close')), () => settings.isHidden());
+    await step('Open file opens the viewer', () => press(phone ? row(owner) : button(preview, 'Open file')),
+      async () => await button(page, 'Pan').isVisible() && await shown(page, '.survey-pdfjs-page-div, [data-pal-root]'), { timeout: 30000 });
   });
-});
+}
 
 // -------------------------------------------------------------- phone (touch)
 
@@ -578,13 +656,8 @@ test.describe('phone 390x844 touch', () => {
       () => shown(page, '.mobile-styled-select__menu'));
     await step('survey strip: template menu closes', () => surveyTemplateButton().tap({ timeout: 5000 }),
       () => hidden(page, '.mobile-styled-select__menu'));
-    await step('survey strip: Done leaves Survey', () => button(page, 'Leave Survey').tap({ timeout: 5000 }),
-      async () => (await hidden(page, '.mobile-pdf-properties--survey')) && shown(page, '.undo-toast'));
-    await step('toast: Undo goes back into Survey', () => page.locator('.undo-toast').getByRole('button', { name: 'Undo' }).tap({ timeout: 5000 }),
-      () => shown(page, '.mobile-pdf-properties--survey'));
-    await step('survey strip: Done again', () => button(page, 'Leave Survey').tap({ timeout: 5000 }),
-      () => hidden(page, '.mobile-pdf-properties--survey'));
-    await page.locator('.undo-toast').waitFor({ state: 'detached', timeout: 8000 }).catch(() => {});
+    await step('survey strip: Exit leaves Survey', () => button(page, 'Exit Survey mode').tap({ timeout: 5000 }),
+      async () => (await hidden(page, '.mobile-pdf-properties--survey')) && hidden(page, '.undo-toast'));
 
     // Tool rail.
     for (const name of ['Rectangle Select', 'Draw', 'Shapes', 'Text', 'Pan']) {
@@ -600,15 +673,18 @@ test.describe('phone 390x844 touch', () => {
       () => focusedMatches(page, '.mobile-pdf-header__page-input'));
     await page.locator('.mobile-pdf-header__page-input').blur().catch(() => {});
     await page.waitForTimeout(400);
-    await step('header: Zoom and fit options', () => button(page, 'Zoom and fit options').tap({ timeout: 5000 }),
-      () => shown(page, '.mobile-pdf-header__zoom-menu.is-open'));
+    const viewMenu = await button(page, 'View').isVisible();
+    const toggle = button(page, viewMenu ? 'View' : 'Zoom and fit options');
+    const menu = viewMenu ? '[data-view-card]' : '.mobile-pdf-header__zoom-menu.is-open';
+    await step('header: Zoom and fit options', () => toggle.tap({ timeout: 5000 }),
+      () => shown(page, menu));
     {
       const z = await zoomText(page);
       await step('zoom menu: zoom in', () => page.locator('.mobile-pdf-header__zoom-steppers button').filter({ visible: true }).last().tap({ timeout: 5000 }),
         async () => (await zoomText(page)) !== z);
     }
-    await step('zoom menu closes', () => button(page, 'Zoom and fit options').tap({ timeout: 5000 }),
-      () => hidden(page, '.mobile-pdf-header__zoom-menu.is-open'));
+    await step('zoom menu closes', () => toggle.tap({ timeout: 5000 }),
+      () => hidden(page, menu));
 
     // Rail extras.
     await step('More document options', () => button(page, 'More document options').tap({ timeout: 5000 }),
@@ -621,12 +697,9 @@ test.describe('phone 390x844 touch', () => {
     await step('Save log banner: Cancel', () => button(page, 'Cancel submission').tap({ timeout: 5000 }),
       () => page.evaluate(() => ![...document.querySelectorAll('[role="status"]')].some((e) => /Submitting log/.test(e.textContent) && e.getBoundingClientRect().height > 0)));
     await page.waitForTimeout(500);
-    await step('sync status details', () => page.locator('.mobile-pdf-tools__sync').tap({ timeout: 5000 }),
-      () => shown(page, '.mobile-pdf-tools__sync-details'));
-    await page.locator('.mobile-pdf-tools__sync').tap().catch(() => {});
-    await page.waitForTimeout(400);
-    await step('active users sheet', () => page.getByRole('button', { name: /active user/ }).filter({ visible: true }).first().tap({ timeout: 5000 }),
-      () => shown(page, '.mobile-pdf-users-sheet'));
+    // The avatar shows presence and the current cloud sync state together.
+    await step('active users sheet and sync status details', () => page.getByRole('button', { name: /active user/ }).filter({ visible: true }).first().tap({ timeout: 5000 }),
+      async () => (await shown(page, '.mobile-pdf-users-sheet')) && shown(page, '.mobile-pdf-users-sheet__sync'));
     await step('active users sheet closes', () => closeSheet('.mobile-pdf-users-sheet'), () => hidden(page, '.mobile-pdf-users-sheet'));
 
     // Long-press a mark: its menu opens and stays above the dock.
@@ -663,61 +736,6 @@ test.describe('phone 390x844 touch', () => {
 
   test('home: tabs, rows, share, account menu, Settings', async ({ page, context }, testInfo) => {
     await prepare(context);
-    const { step, walk } = walker(page, testInfo, 'phone home');
-    await walk(async () => {
-    await openHome(page, true);
-
-    for (const tab of ['Projects', 'Templates', 'Documents']) {
-      await step(`Home tab: ${tab}`, () => page.getByRole('button', { name: tab, exact: true }).filter({ visible: true }).last().tap({ timeout: 5000 }),
-        () => shown(page, `.survey-hub.hub-tab-${tab.toLowerCase()}`));
-    }
-    await step('Select', () => button(page, 'Select').tap({ timeout: 5000 }), () => button(page, 'Done').isVisible());
-    await step('Done', () => button(page, 'Done').tap({ timeout: 5000 }), () => button(page, 'Select').isVisible());
-    await step('sort menu', () => page.locator('.documents-mobile-filter').filter({ visible: true }).first().tap({ timeout: 5000 }),
-      () => shown(page, '.documents-mobile-sort-menu'));
-    await step('sort menu closes', () => page.keyboard.press('Escape').then(() => page.waitForTimeout(200)).then(async () => {
-      if (await shown(page, '.documents-mobile-sort-menu')) await page.locator('.documents-mobile-filter').filter({ visible: true }).first().tap();
-    }), () => hidden(page, '.documents-mobile-sort-menu'));
-    await step('Upload opens the file picker', async () => {
-      const chooser = page.waitForEvent('filechooser', { timeout: 8000 });
-      await page.getByRole('button', { name: 'Upload', exact: true }).filter({ visible: true }).first().tap({ timeout: 5000 });
-      await chooser;
-    }, () => true);
-
-    await step('row More menu', () => page.locator('.documents-mobile-list').getByRole('button', { name: 'More', exact: true }).first().tap({ timeout: 5000 }),
-      () => shown(page, '[role="menu"]'));
-    await step('row menu: Preview', () => page.getByRole('menuitem', { name: /Preview/ }).filter({ visible: true }).first().tap({ timeout: 5000 }),
-      () => shown(page, '.documents-mobile-detail-modal'));
-    await step('details: Share', () => page.locator('.documents-mobile-detail-modal').getByRole('button', { name: 'Share' }).tap({ timeout: 5000 }),
-      () => shown(page, '[role="dialog"][aria-label^="Share"]'));
-    await step('Share: Cancel', () => page.locator('[role="dialog"][aria-label^="Share"]').getByRole('button', { name: 'Cancel' }).tap({ timeout: 5000 }),
-      () => hidden(page, '[role="dialog"][aria-label^="Share"]'));
-    await page.keyboard.press('Escape');
-    await page.waitForTimeout(400);
-    if (await shown(page, '.documents-mobile-detail-modal')) {
-      await page.locator('.documents-mobile-detail-modal').getByRole('button', { name: /Close/ }).first().tap().catch(() => {});
-      await page.waitForTimeout(400);
-    }
-
-    await step('account menu', () => button(page, 'Open account menu').tap({ timeout: 5000 }), () => shown(page, '.profile-menu-popup'));
-    await step('Settings', () => settingsItem(page).tap({ timeout: 5000 }), () => shown(page, '.account-settings-modal'));
-    for (const tab of ['Annotations', 'Connected services', 'Subscription', 'General']) {
-      await step(`Settings tab: ${tab}`, () => page.getByRole('tab', { name: tab }).tap({ timeout: 5000 }),
-        () => page.getByRole('tab', { name: tab }).getAttribute('aria-selected').then((v) => v === 'true'));
-      if (tab === 'Annotations') {
-        // KAL-397: the "Fit text boxes to their text" switch flips and flips back.
-        const fit = page.locator('.account-switch[data-pref="textbox-auto-fit"]');
-        for (const want of ['false', 'true']) {
-          await step(`Annotations: Fit text boxes -> ${want}`, () => fit.tap({ timeout: 5000 }),
-            () => fit.getAttribute('aria-checked').then((v) => v === want));
-        }
-      }
-    }
-    await step('Settings: Close', () => page.locator('.account-settings-close').tap({ timeout: 5000 }), () => hidden(page, '.account-settings-modal'));
-
-    await step('open a document', () => page.locator('.mobile-doc-card').first().tap({ timeout: 5000 }),
-      () => button(page, 'Pan').isVisible(), { timeout: 30_000 });
-
-    });
+    await walkHome(page, testInfo, true);
   });
 });

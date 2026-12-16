@@ -306,12 +306,13 @@ test('recent lists the newest PDFs first with a sorted search, and still lists t
   assert.equal(asked.at(-1).sort, null);
 });
 
-test('the beta and a Microsoft sign-in are needed to browse and open', async () => {
+test('browse and open need a Microsoft sign-in, not the beta (KAL-916)', async () => {
   const { graph, call } = setup({ roles: ROLES, flags: {} });
   graph.add('PDF1', { name: 'A.pdf' });
-  await rejects(call('owner-1', { action: 'driveBrowse' }), 'beta');
-  const withBeta = setup({ roles: ROLES, flags: { 'viewer-1': { 'drive-sync-back': true } } });
-  await rejects(withBeta.call('viewer-1', { action: 'driveBrowse' }), 'not_connected');
+  // Walkthru's stable OneDrive and Plot's Google Drive ride these actions.
+  assert.ok(await call('owner-1', { action: 'driveBrowse' }));
+  await rejects(call('viewer-1', { action: 'driveBrowse' }), 'not_connected');
+  await rejects(call('viewer-1', { action: 'driveOpen', driveId: DRIVE, itemId: 'PDF1' }), 'not_connected');
 });
 
 test('open gives a download link; link records the version downloaded; push and pushed save back', async () => {
@@ -480,7 +481,7 @@ test('driveCreate opens an upload for a new file in a folder or a shared place, 
   await rejects(call('owner-1', { action: 'driveCreate', title: 'run.exe' }), 'bad_name');
   await rejects(call('owner-1', { action: 'driveCreate', title: '../x.xlsx' }), 'bad_name');
   await rejects(call('owner-1', { action: 'driveCreate', title: 'x.xlsx', provider: 'google' }), 'msgraph_only');
-  await rejects(call('nobody', { action: 'driveCreate', title: 'x.xlsx' }), 'beta');
+  await rejects(call('nobody', { action: 'driveCreate', title: 'x.xlsx' }), 'not_connected');
 });
 
 test('a workbook opens with kind xlsx and is replaced only with the eTag the app read', async () => {
@@ -501,7 +502,7 @@ test('a workbook opens with kind xlsx and is replaced only with the eTag the app
   graph.editAtSource('XL1', 'xlsx-by-hand');
   await rejects(call('owner-1', { action: 'driveReplace', driveId: DRIVE, itemId: 'XL1', eTag: opened.eTag }), 'conflict');
   await rejects(call('owner-1', { action: 'driveReplace', driveId: DRIVE, itemId: 'XL1', provider: 'google' }), 'msgraph_only');
-  await rejects(call('nobody', { action: 'driveReplace', driveId: DRIVE, itemId: 'XL1' }), 'beta');
+  await rejects(call('nobody', { action: 'driveReplace', driveId: DRIVE, itemId: 'XL1' }), 'not_connected');
 });
 
 test('a plan PDF is replaced with kind pdf, only with the eTag the app read', async () => {
@@ -597,7 +598,7 @@ test('driveSites uses the caller token and sends one encoded search parameter', 
     });
   }
   assert.deepEqual(queries, [[['search', '*']], [['search', '*']], [['search', 'Field Ops & next=/foo# ☃']]]);
-  await rejects(call('nobody', { action: 'driveSites' }), 'beta');
+  await rejects(call('nobody', { action: 'driveSites' }), 'not_connected');
   await rejects(call('editor-1', { action: 'driveSites', provider: 'google' }), 'msgraph_only');
 });
 

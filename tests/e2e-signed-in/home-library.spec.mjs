@@ -88,17 +88,21 @@ for (const layout of LAYOUTS) {
         await expect(visible(page.getByText(names.mine, { exact: true }))).toBeVisible({ timeout: 45_000 });
 
         // 1. Shared by me / Shared with me.
-        const viewButton = (label) => (layout.phone
-          ? visible(page.locator('[data-home-chips] button', { hasText: label }))
-          : visible(page.locator('[data-home-nav] button', { hasText: label })));
-        await press(layout, viewButton('Shared by me'));
+        // KAL-926: the phone keeps these in its Show menu (the sort button),
+        // the desktop in the side list. The phone menu closes on a pick.
+        const pick = async (label) => {
+          if (!layout.phone) return press(layout, visible(page.locator('[data-home-nav] button', { hasText: label })));
+          await press(layout, visible(page.locator('[data-home-show-button]')));
+          return press(layout, visible(page.getByRole('menuitemradio').filter({ hasText: label })));
+        };
+        await pick('Shared by me');
         await expect(visible(page.getByText(names.shared, { exact: true }))).toBeVisible();
         await expect(page.getByText(names.mine, { exact: true }).filter({ visible: true })).toHaveCount(0);
         await expect(page.getByText(names.theirs, { exact: true }).filter({ visible: true })).toHaveCount(0);
-        await press(layout, viewButton('Shared with me'));
+        await pick('Shared with me');
         await expect(visible(page.getByText(names.theirs, { exact: true }))).toBeVisible();
         await expect(page.getByText(names.shared, { exact: true }).filter({ visible: true })).toHaveCount(0);
-        await press(layout, viewButton(layout.phone ? 'All' : 'All files'));
+        await pick('All files');
         await expect(visible(page.getByText(names.mine, { exact: true }))).toBeVisible();
 
         // 2. A tag from the row's More menu.
@@ -124,16 +128,14 @@ for (const layout of LAYOUTS) {
           .toEqual([tag]);
         await expect(row.locator('.home-tag-chip', { hasText: tag })).toBeVisible();
 
-        // The Tags list (side bar, or a phone chip) filters to it; search finds it too.
-        const tagButton = layout.phone
-          ? visible(page.locator('[data-home-chips] button', { hasText: tag }))
-          : visible(page.locator('[data-home-nav] button', { hasText: tag }));
-        await press(layout, tagButton);
+        // The labels list (side bar, or the phone's Show menu) filters to it;
+        // search finds it too.
+        await pick(tag);
         await expect(visible(page.getByText(names.mine, { exact: true }))).toBeVisible();
         await shot(page, layout, '2-tag-filter');
         await expect(page.getByText(names.shared, { exact: true }).filter({ visible: true })).toHaveCount(0);
-        await press(layout, tagButton);
-        const search = visible(page.getByPlaceholder('Search documents and labels...'));
+        await pick(tag);
+        const search = visible(page.getByRole('textbox', { name: 'Search documents and labels', exact: true }));
         await search.fill(tag);
         await expect(visible(page.getByText(names.mine, { exact: true }))).toBeVisible();
         await expect(page.getByText(names.shared, { exact: true }).filter({ visible: true })).toHaveCount(0);
@@ -209,7 +211,13 @@ test.describe('Home extras, shared views only', () => {
   test.use({ viewport: { width: 1400, height: 900 } });
   test('the list layout is the original one', async ({ page }) => {
     test.setTimeout(120_000);
-    await page.addInitScript(() => { localStorage.setItem('survey.flag.home-shared-views', '1'); });
+    // home-tags and home-columns are stable since Dec 7 (on for everyone), so
+    // this turns them off by hand to keep shared views alone.
+    await page.addInitScript(() => {
+      localStorage.setItem('survey.flag.home-shared-views', '1');
+      localStorage.setItem('survey.flag.home-tags', '0');
+      localStorage.setItem('survey.flag.home-columns', '0');
+    });
     await signInAt(page, E2E_ACCOUNTS.owner, '/');
     await expect(visible(page.locator('[data-home-nav] button', { hasText: 'Shared by me' }))).toBeVisible({ timeout: 45_000 });
     await expect(visible(page.locator('.documents-ledger-row'))).toBeVisible();

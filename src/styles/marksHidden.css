@@ -107,6 +107,15 @@ html[data-marks-hidden] [data-lightweight-annotation-overlay] {
   html:not([data-marks-hidden]) body:has(.pinned-dock-shell.is-phone) .measure-no-scale-chip {
     bottom: calc(var(--mobile-dock-bar-height, 46px) + 54px);
   }
+  /* #2405: the sheet pill (sheetSet.css, 52px tall at bar + 8px, or bar +
+     64px over the pinned row) covered the chip, and a tap on Set scale opened
+     the sheet picker. The chip stands 8px above the pill. */
+  html:not([data-marks-hidden]) body:has(.sheet-set-bar.is-phone) .measure-no-scale-chip {
+    bottom: calc(var(--mobile-dock-bar-height, 46px) + 68px);
+  }
+  html:not([data-marks-hidden]) body:has(.pinned-dock-shell.is-phone):has(.sheet-set-bar.is-phone) .measure-no-scale-chip {
+    bottom: calc(var(--mobile-dock-bar-height, 46px) + 124px);
+  }
 }
 
 .measure-no-scale-chip button {

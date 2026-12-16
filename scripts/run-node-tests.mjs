@@ -135,6 +135,7 @@ const mainTestFiles = testFiles.filter(
 function parseArgs(argv) {
   const options = {
     shard: null, onlyTimingSensitive: false, onlyPerf: false, list: false,
+    jobs: Number(process.env.TEST_JOBS) || 1,
   };
 
   for (let index = 0; index < argv.length; index += 1) {
@@ -151,6 +152,15 @@ function parseArgs(argv) {
     }
     if (arg === '--list') {
       options.list = true;
+      continue;
+    }
+    if (arg.startsWith('--jobs=')) {
+      const jobs = Number(arg.slice('--jobs='.length));
+      if (!Number.isInteger(jobs) || jobs < 1) {
+        console.error(`--jobs expects a whole number of 1 or more, got: ${arg}`);
+        process.exit(1);
+      }
+      options.jobs = jobs;
       continue;
     }
     if (arg.startsWith('--shard=')) {
@@ -337,10 +347,52 @@ async function runTestFile(file, label) {
   return exitCode;
 }
 
+// 2026-12-10 — `--jobs=N` runs N main-suite files side by side, each still in
+// its own guarded process, and prints each file's output whole when it ends.
+// CI's 4-core runners sat ~75% idle running one file at a time (a shard took
+// 3-4 minutes; four side by side take about one). The guard judges each file
+// by its own CPU time, so a busy machine still cannot red a working file.
+// Files that write into, or list, the test tree run alone afterwards: the
+// wall-clock guard tests drop a generated probe file into tests/ that the
+// blocking-path scan would otherwise pick up mid-write.
+const RUN_ALONE_TEST_FILES = new Set([
+  'tests/ciWallClockGuardDetector.test.mjs',
+  'tests/ciWallClockGuardHelperFlow.test.mjs',
+  'tests/ciBlockingPathWallClockBudgets.test.mjs',
+]);
+
+async function runFilesSideBySide(files, jobs) {
+  const queue = [...files];
+  let failed = 0;
+  const worker = async () => {
+    while (queue.length > 0 && failed === 0) {
+      const file = queue.shift();
+      const nodeArgs = file.endsWith('.mocked.test.mjs') ? ['--experimental-test-module-mocks'] : [];
+      const result = await runGuardedTestFile(file, { nodeArgs, capture: true });
+      process.stdout.write(`\n[tests] file: ${file}\n${result.output ?? ''}`);
+      if (result.exitCode !== 0 && failed === 0) failed = result.exitCode;
+    }
+  };
+  await Promise.all(Array.from({ length: Math.min(jobs, files.length) }, worker));
+  return failed;
+}
+
 let exitCode = 0;
-for (const file of selectedMainFiles) {
-  exitCode = await runTestFile(file, `file: ${file}`);
-  if (exitCode !== 0) break;
+if (options.jobs > 1) {
+  console.log(`[tests] running ${options.jobs} files at a time`);
+  exitCode = await runFilesSideBySide(
+    selectedMainFiles.filter((file) => !RUN_ALONE_TEST_FILES.has(file)),
+    options.jobs,
+  );
+  for (const file of selectedMainFiles.filter((name) => RUN_ALONE_TEST_FILES.has(name))) {
+    if (exitCode !== 0) break;
+    exitCode = await runTestFile(file, `file (run alone): ${file}`);
+  }
+} else {
+  for (const file of selectedMainFiles) {
+    exitCode = await runTestFile(file, `file: ${file}`);
+    if (exitCode !== 0) break;
+  }
 }
 for (const file of selectedIsolatedFiles) {
   if (exitCode !== 0) break;

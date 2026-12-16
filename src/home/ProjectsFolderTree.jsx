@@ -43,10 +43,12 @@ import SwipeActionsRow, { buildSwipeActions } from '../components/SwipeActionsRo
 import { preloadedComponent } from '../utils/preloadedComponent';
 import { listProjectCollaboratorsForProjects, listProjectPeopleNames } from '../services/projectInviteService';
 import { MoveCopyModal, RenameModal } from './BulkModals';
+import { PROJECT_NAME_MAX } from './projectNameRules.js';
 import { manageSelectionBlock } from './documentPermissions.js';
 import DragRearrangeHandle from '../reorder/DragRearrangeHandle';
 import { SortableRearrangeList, SortableRearrangeRow } from '../reorder/SortableRearrangeList';
 import { pickByIds } from './selectionById';
+import { useVisibleProjectSelection } from './useVisibleProjectSelection.js';
 import useMobileEdgeSwipeBack from './useMobileEdgeSwipeBack';
 import DismissBarrier from '../components/DismissBarrier';
 import { checkboxProps } from '../utils/keyActivate';
@@ -66,6 +68,7 @@ import { keyboardControlProps } from '../utils/keyboardActivation.js';
 import { ITEM_LINK_EVENT, takePendingItemLink } from '../projectItems/itemLink.js';
 import { SHEET_VIEW_EVENT, openAllChoice, projectSheets, storedProjectOrder } from '../sheets/sheetSet.js';
 import { SheetViewGlyph } from '../sheets/SheetSetBar.jsx';
+import useMenuExit from '../hooks/useMenuExit.js';
 // Nightly 'project-photos': the Photos tab loads only when opened.
 const ProjectPhotosPanelLazy = lazy(() => import('../projectPhotos/ProjectPhotosPanel.jsx'));
 // Nightly project-access: settings card + cover picture, loaded on demand.
@@ -158,7 +161,7 @@ const orderByStoredIds = (rows, storedIds = []) => {
 const manageCan = (files, project, userId) => {
   const ok = files.every((f) => canManageProjectFile(f, project, userId));
   const reason = ok ? true : 'Only the uploader or project owner can do this';
-  return { delete: reason, share: reason };
+  return { delete: reason, share: files.length > 1 ? 'Share one document at a time' : reason };
 };
 
 // A line between groups of rows in a long desktop menu (the project and file
@@ -170,6 +173,8 @@ function menuGroupLine(key) {
 function PopupMenu({ anchorRect, onClose, items, align = 'right', minWidth = 160 }) {
   const tip = useTooltip();
   const ref = useRef(null);
+  // #2365: fades out on the menu exit time instead of vanishing.
+  useMenuExit(ref);
 
   // The width below is a floor, not the menu's real width: long rows such as
   // "Make available offline" at the phone's 15px make it wider, and a menu
@@ -229,6 +234,8 @@ export default function ProjectsFolderTree({
   onNav,
   onOpenDocument,
   onCreateProject,
+  onSuiteImport,
+  onImportPlot,
   createdProjectId,
   onCreatedProjectOpened,
   onRenameProject,
@@ -282,9 +289,9 @@ export default function ProjectsFolderTree({
   ));
   const [mobileRailOpen, setMobileRailOpen] = useState(false);
   const [jobsEdit, setJobsEdit] = useState(false);
-  const [selProj, setSelProj] = useState(() => new Set());
+  const [projectPicks, setSelProj] = useState(() => new Set());
   const [fileSelect, setFileSelect] = useState(false);
-  const [selFiles, setSelFiles] = useState(() => new Set());
+  const [filePicks, setSelFiles] = useState(() => new Set());
 
   // Pasteboard for the file-row Copy/Paste menu — Copy stows a document here,
   // Paste clones it into the open project.
@@ -346,7 +353,6 @@ export default function ProjectsFolderTree({
     next.has(id) ? next.delete(id) : next.add(id);
     return next;
   });
-  const selCount = selProj.size;
 
   // Nightly project-access: closed projects swap places with the open list
   // ("Show closed"), and a project being left hides at once.
@@ -378,6 +384,8 @@ export default function ProjectsFolderTree({
       })
       .map((x) => x.p)
   ), [filteredProjects, pinnedIds]);
+  const selProj = useVisibleProjectSelection(filtered, projectPicks, setSelProj);
+  const selCount = selProj.size;
 
   useEffect(() => {
     if (filtered.length && !filtered.some((p) => p.id === openId)) setOpenId(filtered[0].id);
@@ -450,6 +458,9 @@ export default function ProjectsFolderTree({
     if (!q) return mobileDrillAllFiles;
     return mobileDrillAllFiles.filter((d) => (d.name || '').toLowerCase().includes(q));
   }, [mobileDrillAllFiles, fileSearch]);
+  const selFiles = useVisibleProjectSelection(
+    isPhoneLayout() && mobileDrillProject ? mobileDrillFiles : openFiles, filePicks, setSelFiles,
+  );
   const recentFiles = useMemo(
     () => [...localDocs].sort((a, b) => editedMs(b) - editedMs(a)).slice(0, 6),
     [localDocs],
@@ -579,13 +590,12 @@ export default function ProjectsFolderTree({
   const [activityOn] = useState(() => isFeatureOn('project-activity'));
   // Drawboard's project Photos page (Nightly, 'project-photos').
   const [photosOn] = useState(() => isFeatureOn('project-photos'));
-  // Kal Voe suite (KAL-595, Nightly 'suite'): a Walkthru tab once a walk
-  // was added to the project. The phone's drilled-in project reads its own.
+  // The phone detail reads its own walks if it shows a different project.
   const deskWalks = useProjectWalks({ projectId: open?.id, enabled: walkthruTabOn });
   const phoneWalksOwn = useProjectWalks({ projectId: mobileDrillProject?.id, enabled: walkthruTabOn && mobileDrillProject?.id !== open?.id });
   const phoneWalks = mobileDrillProject?.id === open?.id ? deskWalks : phoneWalksOwn;
-  const deskWalksOn = walkthruTabOn && deskWalks.walks.length > 0;
-  const phoneWalksOn = walkthruTabOn && phoneWalks.walks.length > 0;
+  const deskWalksOn = !onSuiteImport && walkthruTabOn && deskWalks.walks.length > 0;
+  const phoneWalksOn = !onSuiteImport && walkthruTabOn && phoneWalks.walks.length > 0;
   const tabsOn = issuesOn || activityOn || photosOn;
   // A photo's link chip jumps to that item in its list.
   const [openItemId, setOpenItemId] = useState(null);
@@ -846,6 +856,8 @@ export default function ProjectsFolderTree({
   }, [draftOwnerIds]);
   const projectNameField = (project) => ({
     value: nameDraft && nameDraft.id === project.id ? nameDraft.value : project.name,
+    // #2487: the database keeps 255 characters; the field stops there.
+    maxLength: PROJECT_NAME_MAX,
     onChange: (e) => editProjectName(project.id, e.target.value),
     onKeyDown: (e) => {
       if (e.key === 'Enter') { e.preventDefault(); saveProjectName(); e.currentTarget.blur(); }
@@ -879,6 +891,7 @@ export default function ProjectsFolderTree({
   const addFiles = useCallback((forProject) => {
     const target = forProject || open;
     if (!target) return;
+    if (onSuiteImport) { onSuiteImport({ project: target }); return; }
     // Real upload path: hand the destination project id to the host so the
     // file is uploaded and saved INTO that project, surviving tab switches
     // and reloads. `open: false` — a file added to a project is just saved
@@ -890,7 +903,7 @@ export default function ProjectsFolderTree({
       fileInputRef.current.value = ''; // allow re-picking the same file
       fileInputRef.current.click();
     }
-  }, [open, onUpload]);
+  }, [open, onSuiteImport, onUpload]);
 
   // Receives the real File objects chosen in the OS picker and maps each into
   // the document shape, attaching them to the pending project.
@@ -934,11 +947,9 @@ export default function ProjectsFolderTree({
     // Supabase and STAY deleted across tab switches and reloads. The host
     // refreshes the document list, which re-syncs this view. Falls back to a
     // local-only removal when no host handler is wired (dev preview).
-    if (onDeleteDocuments) {
-      onDeleteDocuments(targets);
-      setSelFiles(new Set());
-      return;
-    }
+    // The visible-selection hook drops archived files. Don't clear a
+    // different selection when a row action or rejected request returns.
+    if (onDeleteDocuments) return onDeleteDocuments(targets);
     const ids = new Set(targets.map((d) => d.id).filter((x) => x != null));
     setLocalDocs((prev) => prev.filter((d) => !ids.has(d.id)));
     setSelFiles(new Set());
@@ -1011,6 +1022,15 @@ export default function ProjectsFolderTree({
   }, [clipboard, canTransferOpenFiles, open, onDuplicateDocuments]);
 
   /* ---- Render ---------------------------------------------------------- */
+
+  const projectAccountItems = (project, walks, files, phone = false) => onSuiteImport && walkthruTabOn && (
+    <ProjectPlotDrawings
+      project={project}
+      onImport={projectRoleFor(project) !== 'viewer' ? onImportPlot : null}
+      grouped
+      walkthru={walks.walks.length > 0 && <ProjectWalkthruPanel project={project} walks={walks.walks} documents={files} phone={phone} />}
+    />
+  );
 
   const closedToggle = accessOn && (closedTotal > 0 || showClosed) ? (
     <button type="button" className="projects-closed-toggle" data-projects-closed-toggle onClick={() => setShowClosed((v) => !v)}>
@@ -1110,7 +1130,7 @@ export default function ProjectsFolderTree({
               onMove={canTransferOpenFiles ? () => openMoveCopy(selectedFiles, 'move') : undefined}
               onCopy={canTransferOpenFiles ? () => openMoveCopy(selectedFiles, 'copy') : undefined}
               can={manageCan(selectedFiles, mobileDrillProject, user?.id)}
-              onShare={() => onShare && onShare(mobileDrillProject)}
+              onShare={onShareDocument ? () => onShareDocument(selectedFiles) : undefined}
               onDelete={() => deleteFiles(selectedFiles.map((f) => f.id))}
             />
           </span>
@@ -1120,7 +1140,7 @@ export default function ProjectsFolderTree({
   ) : null;
   const mobileFileActions = open ? (
     <div className="projects-mobile-action-row two">
-      {projectRoleFor(open) !== 'viewer' ? <button className="btn" onClick={() => addFiles(open)}><Icon name="upload" size={12} />Add files</button> : null}
+      {projectRoleFor(open) !== 'viewer' ? <button className={onSuiteImport ? "btn primary" : "btn"} aria-haspopup={onSuiteImport ? "dialog" : undefined} onClick={() => addFiles(open)}><Icon name={onSuiteImport ? 'plus' : 'upload'} size={12} />{onSuiteImport ? 'New / Import' : 'Add files'}</button> : null}
       <button className="btn" onClick={() => setTeamModalProject(open)}><Icon name="users" size={12} />Team</button>
     </div>
   ) : null;
@@ -1152,14 +1172,21 @@ export default function ProjectsFolderTree({
   const patchProject = (id, patch) => setLocalProjects((cur) => cur.map((p) => (p.id === id ? { ...p, ...patch } : p)));
   const setClosed = async (proj, closed, { quiet = false } = {}) => {
     const before = { closed_at: proj.closed_at || null };
-    patchProject(proj.id, { closed_at: closed ? new Date().toISOString() : null });
-    const { setProjectClosed } = await loadProjectSettings();
-    const res = await setProjectClosed(proj.id, closed);
-    if (res.error) { patchProject(proj.id, before); showToast(res.error, 'error'); return; }
+    const after = { closed_at: closed ? new Date().toISOString() : null };
+    patchProject(proj.id, after);
+    try {
+      const { setProjectClosed } = await loadProjectSettings();
+      const res = await setProjectClosed(proj.id, closed);
+      if (res.error) { patchProject(proj.id, before); showToast(res.error, 'error'); return; }
+    } catch {
+      patchProject(proj.id, before);
+      showToast('Could not update the project. Check your connection and try again.', 'error');
+      return;
+    }
     onProjectsChanged?.();
     if (quiet) return;
     showToast(closed ? `Closed ${proj.name || 'project'}` : `Reopened ${proj.name || 'project'}`, 'info', {
-      action: { label: 'Undo', onClick: () => { void setClosed(proj, !closed, { quiet: true }); } },
+      action: { label: 'Undo', id: `project:${proj.id}`, onClick: () => setClosed({ ...proj, ...after }, !closed, { quiet: true }) },
       duration: 5000,
     });
   };
@@ -1167,18 +1194,25 @@ export default function ProjectsFolderTree({
     let undone = false;
     const unhide = () => setLeavingIds((cur) => { const n = new Set(cur); n.delete(proj.id); return n; });
     setLeavingIds((cur) => new Set(cur).add(proj.id));
+    const undo = () => { undone = true; unhide(); };
     const toastId = showToast(`You left ${proj.name || 'the project'}`, 'info', {
-      action: { label: 'Undo', onClick: () => { undone = true; unhide(); } },
+      action: { label: 'Undo', id: `leave:${proj.id}`, onClick: undo },
+      onEvict: undo,
       duration: 5000,
     });
     setTimeout(async () => {
       dismissToast(toastId);
       if (undone) return;
-      const { leaveProject } = await loadProjectSettings();
-      const res = await leaveProject(proj.id, user?.id);
-      if (res.error) { unhide(); showToast(res.error, 'error'); return; }
-      await onProjectsChanged?.();
-      unhide();
+      try {
+        const { leaveProject } = await loadProjectSettings();
+        const res = await leaveProject(proj.id, user?.id);
+        if (res.error) { showToast(res.error, 'error'); return; }
+        await onProjectsChanged?.();
+      } catch {
+        showToast('Could not confirm whether you left the project. Refresh and try again.', 'error');
+      } finally {
+        unhide();
+      }
     }, 5000);
   };
   const accessMenuItems = (proj) => {
@@ -1216,7 +1250,7 @@ export default function ProjectsFolderTree({
       onDuplicate: canTransfer ? () => duplicateFiles([f.id]) : undefined,
       onMove: canTransfer ? () => openMoveCopy([f], 'move') : undefined,
       onCopy: canTransfer ? () => openMoveCopy([f], 'copy') : undefined,
-      onShare: onShareDocument ? () => onShareDocument([f]) : (onShare ? () => onShare(project || open) : undefined),
+      onShare: onShareDocument ? () => onShareDocument([f]) : undefined,
       onDelete: inOpen ? () => deleteFiles([f.id]) : (onDeleteDocuments ? () => onDeleteDocuments([f]) : undefined),
       can: { share: manage, delete: manage },
     });
@@ -1484,21 +1518,21 @@ export default function ProjectsFolderTree({
                   {/* Add files — opens the OS file picker; picked PDFs are
                       added to this project's document list. */}
                   {projectRoleFor(open) !== 'viewer' ? (
-                    <button className="btn" onClick={() => addFiles(open)}><Icon name="upload" size={12} />Add files</button>
+                    <button className={onSuiteImport ? "btn primary" : "btn"} aria-haspopup={onSuiteImport ? "dialog" : undefined} onClick={() => addFiles(open)}><Icon name={onSuiteImport ? 'plus' : 'upload'} size={12} />{onSuiteImport ? 'New / Import' : 'Add files'}</button>
                   ) : null}
-                  {onAddFromDrive && projectRoleFor(open) !== 'viewer' ? (
+                  {!onSuiteImport && onAddFromDrive && projectRoleFor(open) !== 'viewer' ? (
                     <button className="btn" data-project-add-onedrive onClick={() => onAddFromDrive(open)}><Icon name="oneDrive" size={12} />Link PDF from OneDrive</button>
                   ) : null}
-                  {onImportOffice && projectRoleFor(open) !== 'viewer' ? (
+                  {!onSuiteImport && onImportOffice && projectRoleFor(open) !== 'viewer' ? (
                     <button type="button" className="btn" onClick={() => onImportOffice(open)}><Icon name="oneDrive" size={12} />From OneDrive / SharePoint</button>
                   ) : null}
                   {/* Kal Voe suite (KAL-594, Nightly flag 'suite'): a Walkthru
                       walk's plan and nodes, as Survey Markers. */}
-                  {onAddFromWalkthru && projectRoleFor(open) !== 'viewer' ? (
+                  {!onSuiteImport && onAddFromWalkthru && projectRoleFor(open) !== 'viewer' ? (
                     <button className="btn" data-project-add-walkthru onClick={() => onAddFromWalkthru(open)}><Icon name="pagePin" size={12} />From Walkthru</button>
                   ) : null}
                   {/* KAL-617 (Nightly 'suite'): a job file (.kvjob) from Plot. */}
-                  {onAddFromJobFile && projectRoleFor(open) !== 'viewer' ? (
+                  {!onSuiteImport && onAddFromJobFile && projectRoleFor(open) !== 'viewer' ? (
                     <button className="btn" data-project-add-job onClick={() => onAddFromJobFile(open)}><Icon name="upload" size={12} />From a job file</button>
                   ) : null}
                   {/* KAL-758 (Nightly 'suite'): field changes back to Plot. In
@@ -1539,7 +1573,7 @@ export default function ProjectsFolderTree({
                 </div>
               </div>
 
-              {walkthruTabOn && !isPhoneLayout() && <ProjectPlotDrawings projectId={open.id} />}
+              {!onSuiteImport && walkthruTabOn && !isPhoneLayout() && <ProjectPlotDrawings project={open} onImport={projectRoleFor(open) !== 'viewer' ? onImportPlot : null} />}
               {(tabsOn || deskWalksOn) && <ProjectItemsTabs value={listTab} onChange={(t) => { setOpenItemId(null); setListTab(t); }} issues={issuesOn} activity={activityOn} photos={photosOn} walkthru={deskWalksOn} />}
               {deskWalksOn && listTab === 'walkthru' ? (isPhoneLayout() ? <div style={{ flex: 1 }} /> : (
                 <ProjectWalkthruPanel project={open} walks={deskWalks.walks} documents={openFiles} loading={deskWalks.loading} />
@@ -1587,7 +1621,7 @@ export default function ProjectsFolderTree({
                         /* Duplicate clones each selected file in place;
                            Move / Copy open the picker already set to that
                            mode, so the user only chooses the destination
-                           project; Share opens this project's share flow;
+                           project; Share targets the selected document;
                            Delete removes each selected file locally. */
                         return (
                           <SelectModeButtons
@@ -1599,7 +1633,7 @@ export default function ProjectsFolderTree({
                             onMove={canTransferOpenFiles ? () => openMoveCopy(selectedFiles, 'move') : undefined}
                             onCopy={canTransferOpenFiles ? () => openMoveCopy(selectedFiles, 'copy') : undefined}
                             can={manageCan(selectedFiles, open, user?.id)}
-                            onShare={() => onShare && onShare(open)}
+                            onShare={onShareDocument ? () => onShareDocument(selectedFiles) : undefined}
                             onDelete={() => deleteFiles(selectedFiles.map((f) => f.id))}
                           />
                         );
@@ -1712,6 +1746,7 @@ export default function ProjectsFolderTree({
                     </div>
                     </SortableRearrangeList>
                   )}
+                  {!isPhoneLayout() && projectAccountItems(open, deskWalks, openFiles)}
                 </div>
 
                 {/* Team — project members resolved against the member
@@ -1811,7 +1846,14 @@ export default function ProjectsFolderTree({
                     <span>{mobileDrillAllFiles.length} {mobileDrillAllFiles.length === 1 ? 'file' : 'files'} · {projectLastEditedLabel(mobileDrillProject.id)}{accessOn && mobileDrillProject.closed_at ? <span className="project-closed-chip" data-project-closed>Closed</span> : null}</span>
                     {accessOn && mobileDrillProject.description ? <div className="project-description-line" data-project-description>{mobileDrillProject.description}</div> : null}
                   </div>
-                  {walkthruTabOn && <ProjectPlotDrawings projectId={mobileDrillProject.id} />}
+                  {onSuiteImport && projectRoleFor(mobileDrillProject) !== 'viewer' && (
+                    <div className="projects-mobile-handoff-actions">
+                      <button type="button" className="btn primary" aria-haspopup="dialog" onClick={() => addFiles(mobileDrillProject)}>
+                        <Icon name="plus" size={12} />New / Import
+                      </button>
+                    </div>
+                  )}
+                  {!onSuiteImport && walkthruTabOn && <ProjectPlotDrawings project={mobileDrillProject} onImport={projectRoleFor(mobileDrillProject) !== 'viewer' ? onImportPlot : null} />}
                   {(tabsOn || phoneWalksOn) && <ProjectItemsTabs value={listTab} onChange={(t) => { setOpenItemId(null); setListTab(t); }} issues={issuesOn} activity={activityOn} photos={photosOn} walkthru={phoneWalksOn} />}
                   {phoneWalksOn && listTab === 'walkthru' ? (
                     <ProjectWalkthruPanel project={mobileDrillProject} walks={phoneWalks.walks} documents={mobileDrillAllFiles} loading={phoneWalks.loading} phone />
@@ -1845,30 +1887,30 @@ export default function ProjectsFolderTree({
                       {sheetSetOn && mobileDrillFiles.length > 1 ? (
                         <SectionIconButton phone action="open-all" icon="pages" label={openAllChoice(mobileDrillFiles, fileSelect ? selFiles : null).label} data-open-all-sheets onClick={() => openAllSheets(mobileDrillProject, openAllChoice(mobileDrillFiles, fileSelect ? selFiles : null).files)} />
                       ) : null}
-                      {projectRoleFor(mobileDrillProject) !== 'viewer' ? <SectionIconButton phone action="add" label="Add files" onClick={() => addFiles(mobileDrillProject)} /> : null}
+                      {!onSuiteImport && projectRoleFor(mobileDrillProject) !== 'viewer' ? <SectionIconButton phone action="add" label="Add files" onClick={() => addFiles(mobileDrillProject)} /> : null}
                     </SectionIconActions>
                   </div>
                   {(
-                    (projectRoleFor(mobileDrillProject) !== 'viewer' && (onAddFromWalkthru || onAddFromJobFile || onAddFromDrive || onImportOffice || onSendProjectTransfer
+                    (projectRoleFor(mobileDrillProject) !== 'viewer' && ((!onSuiteImport && (onAddFromWalkthru || onAddFromJobFile || onAddFromDrive || onImportOffice)) || onSendProjectTransfer
                       || (onSendBackToPlot && isJobProject(mobileDrillProject?.id))))
                   ) ? (
                     <div className="projects-mobile-handoff-actions" data-mobile-project-handoff="">
-                      {projectRoleFor(mobileDrillProject) !== 'viewer' && onAddFromWalkthru ? (
+                      {!onSuiteImport && projectRoleFor(mobileDrillProject) !== 'viewer' && onAddFromWalkthru ? (
                         <button type="button" className="btn" data-project-add-walkthru onClick={() => onAddFromWalkthru(mobileDrillProject)}>
                           <Icon name="pagePin" size={12} />From Walkthru
                         </button>
                       ) : null}
-                      {projectRoleFor(mobileDrillProject) !== 'viewer' && onAddFromJobFile ? (
+                      {!onSuiteImport && projectRoleFor(mobileDrillProject) !== 'viewer' && onAddFromJobFile ? (
                         <button type="button" className="btn" data-project-add-job onClick={() => onAddFromJobFile(mobileDrillProject)}>
                           <Icon name="upload" size={12} />From a job file
                         </button>
                       ) : null}
-                      {projectRoleFor(mobileDrillProject) !== 'viewer' && onAddFromDrive ? (
+                      {!onSuiteImport && projectRoleFor(mobileDrillProject) !== 'viewer' && onAddFromDrive ? (
                         <button type="button" className="btn" data-project-add-onedrive onClick={() => onAddFromDrive(mobileDrillProject)}>
                           <Icon name="oneDrive" size={12} />Link PDF from OneDrive
                         </button>
                       ) : null}
-                      {projectRoleFor(mobileDrillProject) !== 'viewer' && onImportOffice ? (
+                      {!onSuiteImport && projectRoleFor(mobileDrillProject) !== 'viewer' && onImportOffice ? (
                         <button type="button" className="btn" onClick={() => onImportOffice(mobileDrillProject)}>
                           <Icon name="oneDrive" size={12} />From OneDrive / SharePoint
                         </button>
@@ -1886,7 +1928,7 @@ export default function ProjectsFolderTree({
                       <div className="projects-mobile-empty-card">
                         <Icon name="doc" size={18} contentType="document" />
                         <span>{mobileDrillAllFiles.length === 0 ? 'No files in this project yet.' : 'No files match your search.'}</span>
-                        {mobileDrillAllFiles.length === 0 && projectRoleFor(mobileDrillProject) !== 'viewer' ? (
+                        {!onSuiteImport && mobileDrillAllFiles.length === 0 && projectRoleFor(mobileDrillProject) !== 'viewer' ? (
                           <button type="button" onClick={() => addFiles(mobileDrillProject)}>Add files</button>
                         ) : null}
                       </div>
@@ -1910,6 +1952,7 @@ export default function ProjectsFolderTree({
                       </SortableRearrangeList>
                     )}
                   </div>
+                  {projectAccountItems(mobileDrillProject, phoneWalks, mobileDrillAllFiles, true)}
                   </>)}
                 </div>
               </>
@@ -2299,6 +2342,7 @@ export default function ProjectsFolderTree({
             <input
               key={`mobile-focus-${open.id}`}
               defaultValue={open.name}
+              maxLength={PROJECT_NAME_MAX}
               onFocus={(e) => { e.currentTarget.dataset.baseName = open.name || ''; }}
               onKeyDown={(e) => { if (e.key === 'Enter') e.currentTarget.blur(); }}
               onBlur={(e) => {
@@ -2375,7 +2419,7 @@ export default function ProjectsFolderTree({
               />
             </div>
             <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8, marginBottom: 14 }}>
-              {projectRoleFor(open) !== 'viewer' ? <button className="btn" style={{ justifyContent: 'center' }} onClick={() => addFiles(open)}><Icon name="upload" size={12} />Add files</button> : null}
+              {projectRoleFor(open) !== 'viewer' ? <button className="btn" style={{ justifyContent: 'center' }} onClick={() => addFiles(open)}><Icon name={onSuiteImport ? 'plus' : 'upload'} size={12} />{onSuiteImport ? 'New / Import' : 'Add files'}</button> : null}
               <button className="btn" style={{ justifyContent: 'center' }} onClick={() => setTeamModalProject(open)}><Icon name="users" size={12} />Team</button>
             </div>
 
@@ -2532,7 +2576,7 @@ export default function ProjectsFolderTree({
               { label: 'Share', reason: ownerOnly, onClick: () => onShare?.(proj) },
               { label: 'Delete', danger: true, reason: ownerOnly, onClick: () => { void deleteProjects([proj.id]); } },
               { icon: 'users', label: 'Add member', reason: ownerOnly, onClick: () => onShare && onShare(proj) },
-              { label: 'Get link to project', onClick: () => onShare && onShare(proj) },
+              { label: 'Get link to project', reason: ownerOnly, onClick: () => onShare && onShare(proj) },
               menuGroupLine('files'),
               { icon: 'upload', label: 'Upload files', reason: viewerBlocked, onClick: () => { setOpenId(proj.id); addFiles(proj); } },
               // Nightly drive-sync-back: a OneDrive / SharePoint PDF into this
@@ -2540,8 +2584,8 @@ export default function ProjectsFolderTree({
               // New drawing > OneDrive).
               ...(onAddFromDrive ? [{ icon: 'oneDrive', label: 'Add from OneDrive', reason: viewerBlocked, onClick: () => onAddFromDrive(proj) }] : []),
               ...(onImportOffice ? [{ icon: 'oneDrive', label: 'Import from OneDrive / SharePoint', reason: viewerBlocked, onClick: () => onImportOffice(proj) }] : []),
-              ...(onAddFromWalkthru ? [{ icon: 'pagePin', label: 'Add a Walkthru walk', reason: viewerBlocked, onClick: () => onAddFromWalkthru(proj) }] : []),
-              ...(onAddFromJobFile ? [{ icon: 'upload', label: 'Add a job file', reason: viewerBlocked, onClick: () => onAddFromJobFile(proj) }] : []),
+              ...(onAddFromWalkthru ? [{ icon: 'pagePin', label: 'Add from Walkthru', reason: viewerBlocked, onClick: () => onAddFromWalkthru(proj) }] : []),
+              ...(onAddFromJobFile ? [{ icon: 'upload', label: 'Add from a job file', reason: viewerBlocked, onClick: () => onAddFromJobFile(proj) }] : []),
               ...(onSendBackToPlot ? [{ icon: 'download', label: 'Send back to Plot', reason: viewerBlocked, onClick: () => onSendBackToPlot(proj) }] : []),
               menuGroupLine('keep'),
               {
@@ -2593,7 +2637,7 @@ export default function ProjectsFolderTree({
                 { label: 'Send to Walkthru', onClick: () => onSendProjectTransfer(open, 'walkthru', { documentId: f.id }) },
               ] : []),
               { label: 'Delete', danger: true, reason: canManage ? null : noManageTitle, onClick: () => deleteFiles([fileMenu.id]) },
-              { label: 'Share', reason: canManage ? null : noManageTitle, onClick: () => onShareDocument ? onShareDocument([f]) : onShare && onShare(open) },
+              ...(onShareDocument ? [{ label: 'Share', reason: canManage ? null : noManageTitle, onClick: () => onShareDocument([f]) }] : []),
               menuGroupLine('keep'),
               {
                 label: locked ? 'Unlock document' : 'Lock document',
@@ -2611,6 +2655,7 @@ export default function ProjectsFolderTree({
           project={exportProject}
           documents={localDocs.filter((d) => d.project_id === exportProject.id)}
           lookupMember={lookupMember}
+          onSend={onSendProjectTransfer && projectRoleFor(exportProject) !== 'viewer' ? (app) => onSendProjectTransfer(exportProject, app) : null}
           onClose={() => setExportProject(null)}
         />
       )}
@@ -2664,6 +2709,7 @@ export default function ProjectsFolderTree({
         onClose={() => setRenameTarget(null)}
         title={renameTarget?.kind === 'file' ? 'Rename document' : 'Rename project'}
         initialName={renameTarget?.name || ''}
+        maxLength={renameTarget?.kind === 'file' ? undefined : PROJECT_NAME_MAX}
         onConfirm={(name) => {
           const target = renameTarget;
           const next = String(name || '').trim();

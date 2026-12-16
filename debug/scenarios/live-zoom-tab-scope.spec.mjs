@@ -4,7 +4,7 @@ test('right rail ignores live zoom events from a background viewer', async ({ pa
   await page.goto('/?testPdf=e2e/prog-02-text-markup.pdf');
   await page.locator('.survey-pdfjs-page-div[data-page-number="1"]').waitFor();
 
-  const rail = page.getByRole('button', { name: 'Edit zoom percentage' });
+  const rail = page.getByRole('button', { name: /^(?:Edit zoom percentage|Zoom \d+%)$/ });
   const activeViewerId = await page.locator('.survey-pdfjs-viewer').getAttribute('id');
   const initialText = await rail.textContent();
 
@@ -20,5 +20,6 @@ test('right rail ignores live zoom events from a background viewer', async ({ pa
       detail: { viewerId, percentage: 143 },
     }));
   }, activeViewerId);
-  await expect(rail).toHaveText('143%');
+  if (await rail.getAttribute('aria-label') === 'Edit zoom percentage') await expect(rail).toHaveText('143%');
+  else await expect(rail).toHaveAccessibleName('Zoom 143%');
 });
