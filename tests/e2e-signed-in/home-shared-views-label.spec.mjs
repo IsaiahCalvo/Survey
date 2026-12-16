@@ -58,6 +58,8 @@ for (const layout of LAYOUTS) {
       const docId = await addDoc(admin, ownerId, name);
       await must('share out', admin.from('document_collaborators').insert({ document_id: docId, user_id: editorId, role: 'viewer', status: 'active' }));
       // A new device: no saved Home extras, and the shared list held back.
+      // KAL-907 round 3: the views and labels fold under Documents, shut by default.
+      await page.addInitScript(() => { localStorage.setItem('kalvoe.home.docsNavOpen', '1'); });
       await page.addInitScript((flags) => {
         for (const f of flags) localStorage.setItem(`survey.flag.${f}`, '1');
         for (const key of Object.keys(localStorage)) if (key.startsWith('survey.home.extras.')) localStorage.removeItem(key);
@@ -99,6 +101,8 @@ for (const layout of LAYOUTS) {
       const ids = [];
       for (const n of names) ids.push(await addDoc(admin, ownerId, n));
       await must('labels', admin.from('document_tags').insert(ids.map((id) => ({ user_id: ownerId, document_id: id, tag: label }))));
+      // KAL-907 round 3: the views and labels fold under Documents, shut by default.
+      await page.addInitScript(() => { localStorage.setItem('kalvoe.home.docsNavOpen', '1'); });
       await page.addInitScript((flags) => { for (const f of flags) localStorage.setItem(`survey.flag.${f}`, '1'); }, FLAGS);
       // KAL-926: on the phone the views and labels head the Show menu (it
       // closes on a pick), on the desktop they are the side list.

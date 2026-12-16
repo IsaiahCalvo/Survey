@@ -227,3 +227,58 @@ export function readListView(storage) {
 export function writeListView(storage, view) {
   try { storage?.setItem(HOME_VIEW_KEY, JSON.stringify({ density: view.density })); } catch { /* private mode */ }
 }
+
+/* KAL-907 round 3 (Dec 16): the rail's Documents fold. All files, Shared by
+   me, Shared with me and the Labels group fold under the Documents row,
+   folded by default, remembered per device. It opens by itself when a shared
+   view or a label is picked, so the picked row is never folded away (that
+   opening is not remembered: only the chevron writes the key). Walkthru and
+   Plot use the same key and rule. */
+export const DOCS_NAV_OPEN_KEY = 'kalvoe.home.docsNavOpen';
+
+export function readDocsNavOpen(storage) {
+  try { return storage?.getItem(DOCS_NAV_OPEN_KEY) === '1'; } catch { return false; }
+}
+
+export function writeDocsNavOpen(storage, open) {
+  try { storage?.setItem(DOCS_NAV_OPEN_KEY, open ? '1' : '0'); } catch { /* private mode */ }
+}
+
+/* Something under Documents is picked: a shared view or a label. */
+export function docsNavHasActive({ view = 'all', tag = null } = {}) {
+  return Boolean(tag) || (view != null && view !== 'all');
+}
+
+/* The fold's next state: it opens when something under it becomes picked,
+   and otherwise stays as the person left it. */
+export function nextDocsNavOpen({ open, wasActive = false, active = false }) {
+  if (active && !wasActive) return true;
+  return Boolean(open);
+}
+
+/* Where the All files count shows: on the Documents row while folded, on
+   All files (and only there) while open. */
+export function docsNavCountPlacement(open) {
+  return open ? 'all-files' : 'documents';
+}
+
+/* KAL-907 6(b): the preview pane beside the list. The card splits 2.2 : 1
+   (the pane is a third of 3.2 parts). The pane needs 190 px: 18 px padding
+   each side round its footer (Open file 66 + Share 28 + Download 28 + two
+   8 px gaps) with room for the dates; the list needs its fixed columns and a
+   160 px name (check 32, thumbnail 54, More 36, 2 px edge). Below that the
+   pane hides and the list takes the card (hub.css @container docs-body). */
+export const PREVIEW_PANE_MIN = 190;
+export const LEDGER_LIST_MIN = 32 + 54 + NAME_MIN + 36 + 2;
+const PREVIEW_PARTS = 3.2;
+/* The card's content width under which the pane hides: 608 px. */
+export const PREVIEW_HIDE_BELOW = Math.ceil(Math.max(
+  PREVIEW_PANE_MIN * PREVIEW_PARTS,
+  (LEDGER_LIST_MIN * PREVIEW_PARTS) / (PREVIEW_PARTS - 1),
+));
+
+export function previewPaneFits(cardWidth) {
+  const w = Number(cardWidth);
+  if (!(w > 0)) return true;
+  return w >= PREVIEW_HIDE_BELOW;
+}
