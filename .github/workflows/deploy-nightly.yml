@@ -19,16 +19,21 @@ name: Deploy nightly
 # Cloudflare build out of the free 500 a month, so the branch moves only when
 # production's commit changes.
 #
-# GitHub runs this repo's cron schedules only now and then, so every finished
-# "Deploy production" run also starts it. The schedule stays as a backup. Run
-# by hand to move nightly again anyway.
+# Deploy production starts it (`gh workflow run`, after_deploy=true) each time
+# a production deploy puts a new frontend live, and Roll back production starts
+# it after a rollback, so nightly follows production either way. 2026-12-16
+# (KAL-944) — until then every finish of "Deploy production" started it
+# (`workflow_run`), ~30 a day, nearly all of them shipping nothing and skipping
+# here. The schedule stays as a backup. Run by hand to move nightly again anyway.
 on:
   schedule:
     - cron: '0 10 * * *'
-  workflow_run:
-    workflows: ["Deploy production"]
-    types: [completed]
   workflow_dispatch:
+    inputs:
+      after_deploy:
+        description: 'Set by Deploy production and Roll back production: skip when nightly is already on the live commit'
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -36,9 +41,10 @@ permissions:
 # 2026-12-08 — at most one running and one pending: every run checks the commit
 # surveytool.app serves when it starts, so a pending run that a newer one
 # replaces loses nothing (26 sat queued at once that day, each finished
-# "Deploy production" run adding one). A run started by hand gets its own group.
+# "Deploy production" run adding one). A run started by hand gets its own group;
+# one started by a deploy (after_deploy) is automatic and joins `auto`.
 concurrency:
-  group: deploy-nightly-${{ github.event_name == 'workflow_dispatch' && github.run_id || 'auto' }}
+  group: deploy-nightly-${{ github.event_name == 'workflow_dispatch' && !inputs.after_deploy && github.run_id || 'auto' }}
   cancel-in-progress: false
 
 jobs:
@@ -52,6 +58,8 @@ jobs:
     timeout-minutes: 30
     permissions:
       contents: write
+      # Start the Nightly phone app build after moving the branch.
+      actions: write
     env:
       NIGHTLY_HOST: survey-nightly.kalvoe.com
       # Old address, still listed so sign-in links from older phone builds
@@ -78,11 +86,12 @@ jobs:
         shell: bash
         env:
           SHA: ${{ steps.live.outputs.sha }}
+          AFTER_DEPLOY: ${{ inputs.after_deploy }}
         run: |
           have="$(gh api "repos/$GITHUB_REPOSITORY/branches/nightly" --jq '.commit.sha' 2>/dev/null || true)"
           echo "have=$have" >> "$GITHUB_OUTPUT"
           echo "The nightly branch is at ${have:-nothing yet}; production serves $SHA."
-          if [ "$have" = "$SHA" ] && [ "$GITHUB_EVENT_NAME" != "workflow_dispatch" ]; then
+          if [ "$have" = "$SHA" ] && { [ "$GITHUB_EVENT_NAME" != "workflow_dispatch" ] || [ "$AFTER_DEPLOY" = true ]; }; then
             echo "same=true" >> "$GITHUB_OUTPUT"
           fi
 
@@ -149,3 +158,11 @@ jobs:
           done
           echo "$NIGHTLY_HOST did not reach revision $SHA within 15 minutes" >&2
           exit 1
+
+      # 2026-12-16 (KAL-944) — Mobile app builds used to start on every finish
+      # of this workflow (`workflow_run`) and skip when the Nightly app already
+      # had the commit. Now it starts only when the branch moved.
+      - name: Build the Nightly phone app from this revision
+        if: success() && steps.current.outputs.same != 'true'
+        shell: bash
+        run: gh workflow run mobile-app-builds.yml --ref main -f channel=nightly -f after_deploy=true

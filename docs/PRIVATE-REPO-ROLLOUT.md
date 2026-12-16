@@ -4,35 +4,41 @@ The source repository can be private. App users do not need GitHub access.
 
 ## Public files
 
-Only compiled installers, Android APKs, update manifests and a stripped status
-snapshot belong in the `app-public` Supabase Storage bucket. Its public root is:
+Since KAL-944 (`docs/STORAGE-COSTS.md`) the compiled installers, blockmaps
+and Android APKs are GitHub release files, and only the update feeds and a
+stripped status snapshot are in the `app-public` Supabase Storage bucket. Its
+public root is:
 
 https://cvamwtpsuvxvjdnotbeg.supabase.co/storage/v1/object/public/app-public
 
 - Windows feed: `desktop/latest.yml`
 - Mac feed: `desktop/latest-mac.yml`
-- Desktop files: `desktop/vX.Y.Z/<installer or blockmap>`
-- Android files: `android/survey-stable.apk` and `android/survey-nightly.apk`
+- Desktop files: GitHub release `vX.Y.Z`; the feeds name their absolute urls
+- Android files: GitHub releases `app-stable` and `app-nightly`
 - Status: `status.json`, served by the site at `/api/public-status.json`
 
+**This changes the plan below.** Release files in a private repo need a
+GitHub sign-in, so hiding this repo would break downloads and in-app updates.
+Before changing visibility, make a public releases-only repo (no source),
+publish the app files there and set `SURVEY_RELEASES_REPO` (owner/repo) for
+`release.yml`, `mobile-app-builds.yml` and the scripts, then point the feeds
+at it with `scripts/move-installers-to-github.mjs`.
+
 Customer PDF, media, brand and backup buckets are separate. No storage policy
-grants app users write access to `app-public`. Only the service role publishes.
-The project upload ceiling is 1 GiB for app installers; customer upload buckets
-keep their own 50 MiB caps. App downloads count toward the Supabase plan's storage
-and file-download allowances; keep an eye on those before adding old versions.
+grants app users write access to `app-public`. Only the service role publishes,
+and `scripts/lib/public-distribution.mjs` writes nothing there but the two
+feeds and `status.json`.
 
 ## Publishing
 
-The release and Android workflows retain GitHub releases as build archives and
-copy compiled files to public storage. They use the existing
-`SUPABASE_ACCESS_TOKEN` secret to read the project's service key at run time.
-They never place that key or a GitHub token in the app or public bucket.
-
-`scripts/publish-app-downloads.mjs <directory> vX.Y.Z` checks the installer size
-and SHA-512 against the update manifest before publishing. Versioned files go
-first, feeds last. It refuses to overwrite different bytes at the same version
-or replace a newer feed. Bump the version before rebuilding an app release.
-For Android use `app-stable` or `app-nightly` as the tag.
+The release workflow uploads the desktop files to the GitHub release, then
+`scripts/publish-app-downloads.mjs <directory> vX.Y.Z` checks each installer's
+size and SHA-512 against the update manifest, checks the release holds it, and
+writes only the feeds, pointing at the release. It refuses to replace a newer
+feed. It uses the existing `SUPABASE_ACCESS_TOKEN` secret to read the
+project's service key at run time and never places that key or a GitHub token
+in the app or public bucket. For `app-stable` / `app-nightly` it does nothing:
+the APK is already on its release.
 
 Mac builds include a ZIP because electron-updater needs it for in-app updates.
 The generic public provider comes first in package.json so it is written into
