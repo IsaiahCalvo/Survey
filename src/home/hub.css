@@ -499,7 +499,10 @@
 .survey-hub .pill.slate { background: rgba(154,163,178,0.14); color: var(--slate); }
 
 .survey-hub .meta { color: var(--ink-200); font-size: 12px; }
-.survey-hub .kbd { font-family: "JetBrains Mono", ui-monospace, Menlo, monospace; font-size: 11px; background: var(--ink-700); border: 1px solid var(--ink-500); padding: 1px 5px; border-radius: 4px; color: var(--bone-300); }
+/* KAL-907 round 5 (audit S9): the suite's bundled mono (Geist Mono under the
+   suite look). "JetBrains Mono" is not shipped, so the hint drew in whatever
+   mono the computer had. */
+.survey-hub .kbd { font-family: var(--font-mono, ui-monospace, Menlo, monospace); font-size: 11px; background: var(--ink-700); border: 1px solid var(--ink-500); padding: 1px 5px; border-radius: 4px; color: var(--bone-300); }
 
 /* PDF page placeholder thumbnail */
 .survey-hub .pdf-thumb {
@@ -5912,19 +5915,10 @@ html[data-mobile-viewport="locked"] .hub-autowidth::after {
 }
 
 
-/* The row menu (⋮ or right-click) grows out of its button like every action
-   menu (motion.css sv-menu-grow, owner 2026-10-28); opening upward it grows
-   from its lower corner. */
-.hub-menu.documents-row-menu {
-  animation: sv-menu-grow var(--motion-menu-open) var(--ease-glide) both;
-  transform-origin: top right;
-}
-.hub-menu.documents-row-menu.opens-up {
-  transform-origin: bottom right;
-}
-@media (prefers-reduced-motion: reduce) {
-  .hub-menu.documents-row-menu { animation: none; }
-}
+/* The row menu (⋮ or right-click) opens with the suite's menu motion (the
+   8 px slide in hub.css's html[data-look="suite"] .hub-menu rule). Its own
+   grow rule, outranked under the suite look and so never seen, is gone
+   (KAL-907 round 5, audit S6), so no app copies it. */
 .hub-menu.documents-row-menu:focus {
   outline: none;
 }

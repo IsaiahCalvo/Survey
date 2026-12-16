@@ -26,6 +26,10 @@ const ICON_BY_LABEL = [
   [/^reopen\b/i, 'undo'],
   [/^leave\b/i, 'signout'],
   [/^(make|making) available offline\b/i, 'download'],
+  // KAL-907 round 5 (audit S5): a device file's Open and Save to my account
+  // rows sat bare among rows with icons.
+  [/^open\b/i, 'document'],
+  [/^(save to|sign in to save)\b/i, 'upload'],
   [/^upload\b/i, 'upload'],
   [/^download\b|^export\b/i, 'download'],
   [/^restore\b/i, 'undo'],

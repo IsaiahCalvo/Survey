@@ -2614,7 +2614,7 @@ export default function TemplatesEditor({
         ) : null}
       </div>
       <div className="templates-desktop-search">
-        <Search placeholder="Search templates..." value={search} onChange={setSearch} />
+        <Search placeholder="Search templates" value={search} onChange={setSearch} />
       </div>
     </>
   );
@@ -2836,7 +2836,7 @@ export default function TemplatesEditor({
                         <span
                           {...checkboxProps(isSel, () => toggleTplSel(t.id), `Select ${t.name}`)}
                           onClick={(e) => { e.stopPropagation(); toggleTplSel(t.id); }}
-                          data-drag-keep-fill style={{ width: 14, height: 14, border: `1.4px solid ${isSel ? 'var(--accent)' : 'var(--rule-strong)'}`, background: isSel ? 'var(--accent)' : 'transparent', borderRadius: 2, cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', marginRight: 4 }}
+                          data-drag-keep-fill style={{ width: 14, height: 14, border: `1.4px solid ${isSel ? 'var(--accent)' : 'var(--rule-strong)'}`, background: isSel ? 'var(--accent)' : 'transparent', borderRadius: 3, cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', marginRight: 4 }}
                         >
                           {isSel && <Icon name="check" size={10} color="var(--paper)" />}
                         </span>
@@ -3126,7 +3126,7 @@ export default function TemplatesEditor({
                             className="tpl-cat-check"
                             {...checkboxProps(isSel, () => toggleCatSel(c.id), `Select ${c.name}`)}
                           onClick={(e) => { e.stopPropagation(); toggleCatSel(c.id); }}
-                            data-drag-keep-fill style={{ width: 14, height: 14, border: `1.4px solid ${isSel ? 'var(--accent)' : 'var(--rule-strong)'}`, background: isSel ? 'var(--accent)' : 'transparent', borderRadius: 2, cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center' }}
+                            data-drag-keep-fill style={{ width: 14, height: 14, border: `1.4px solid ${isSel ? 'var(--accent)' : 'var(--rule-strong)'}`, background: isSel ? 'var(--accent)' : 'transparent', borderRadius: 3, cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center' }}
                           >
                             {isSel && <Icon name="check" size={10} color="var(--paper)" />}
                           </span>
@@ -3424,7 +3424,7 @@ export default function TemplatesEditor({
                               className="tpl-entity-check"
                               {...checkboxProps(isSel, () => toggleEntitySel(r.id), `Select ${r.role}`)}
                           onClick={(e) => { e.stopPropagation(); toggleEntitySel(r.id); }}
-                              data-drag-keep-fill style={{ width: 14, height: 14, border: `1.4px solid ${isSel ? 'var(--accent)' : 'var(--rule-strong)'}`, background: isSel ? 'var(--accent)' : 'transparent', borderRadius: 2, cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', justifySelf: 'center' }}
+                              data-drag-keep-fill style={{ width: 14, height: 14, border: `1.4px solid ${isSel ? 'var(--accent)' : 'var(--rule-strong)'}`, background: isSel ? 'var(--accent)' : 'transparent', borderRadius: 3, cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', justifySelf: 'center' }}
                             >
                               {isSel && <Icon name="check" size={10} color="var(--paper)" />}
                             </span>
@@ -4401,7 +4401,7 @@ export default function TemplatesEditor({
                           {...listeners}
                           isDragging={isDragging}
                         />
-                        <span {...checkboxProps(isSel, () => toggleModSel(mod.id), `Select ${mod.name}`)} onClick={() => toggleModSel(mod.id)} data-drag-keep-fill style={{ width: 14, height: 14, border: `1.4px solid ${isSel ? 'var(--accent)' : 'var(--border-strong)'}`, background: isSel ? 'var(--accent)' : 'transparent', borderRadius: 2, cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                        <span {...checkboxProps(isSel, () => toggleModSel(mod.id), `Select ${mod.name}`)} onClick={() => toggleModSel(mod.id)} data-drag-keep-fill style={{ width: 14, height: 14, border: `1.4px solid ${isSel ? 'var(--accent)' : 'var(--border-strong)'}`, background: isSel ? 'var(--accent)' : 'transparent', borderRadius: 3, cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
                           {isSel && <Icon name="check" size={10} color="var(--accent-text)" />}
                         </span>
                         <input

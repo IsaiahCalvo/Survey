@@ -77,7 +77,9 @@
   height: 32px; padding: 0 2px 0 9px; border: 1px solid var(--border-strong); border-radius: 6px; background: var(--surface-1);
 }
 .home-tag-popover__field input { flex: 1; min-width: 0; border: 0; outline: 0; background: transparent; color: var(--text-1); font: 13px var(--font-ui); }
-.home-tag-popover__field:focus-within { border-color: var(--accent); }
+/* KAL-907 round 5 (audit S5): the grey focus ring every field wears (the
+   Home search's, hub.css), not a gold edge: gold means picked, never a field. */
+.home-tag-popover__field:focus-within { outline: 2px solid var(--focus); outline-offset: 1px; }
 .home-tag-popover__chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; max-height: 180px; overflow-y: auto; }
 .home-tag-popover__empty { margin-top: 10px; font-size: 12px; color: var(--text-3); }
 /* #2396: the popover opens like Survey's other menus (it slides in 8px over
@@ -106,6 +108,12 @@
 .survey-hub .home-list-bar__clear { margin-left: 2px; }
 .survey-hub .home-list-bar__spacer { flex: 1; }
 .survey-hub .home-view-button { position: relative; display: inline-flex; }
+/* KAL-907 round 5 (audit S6): the 24 px List view button sits in the list's
+   column head without making it taller than its labels: it pulls back 5 px
+   above and below (14 px of row), so the head is 8 + 15.4 (the 11 px label
+   line) + 8 + its 1 px line = 32.4 px, Walkthru's head, in list, Select and
+   Tiles alike. It was 41 px. */
+.survey-hub .documents-desktop-card .home-view-button { margin-block: -5px; }
 .survey-hub .home-view-menu { position: absolute; top: calc(100% + 4px); right: 0; min-width: 160px; }
 
 /* List sizes: Large and Compact change the row's height and thumbnail. */
@@ -165,7 +173,9 @@
 
 /* KAL-907 round 4 (Dec 16): the Filter button on the count row and its
    popover (HomeLibraryBits.jsx HomeFilterButton). Walkthru and Plot copy
-   these numbers. The button: a 24 x 24 icon box, 14 px funnel, --text-3.
+   these numbers. The button: a 24 x 24 icon box, 16 px filter glyph,
+   --text-2 (round 5, audit S4: the same glyph size and ink as Select beside
+   it; it was 14 px --text-3).
    It wears .section-icon-btn, so its hover and press are Select's exactly
    (states.css section 5: the glyph inks --text-1 and grows to 108 % on
    hover, 92 % on press, no plate). With a filter on, the funnel is --text-1
@@ -177,13 +187,13 @@
   display: inline-flex; align-items: center; justify-content: center; gap: 3px; flex: none;
   width: auto; min-width: 24px; height: 24px; min-height: 0; padding: 0; margin: 0;
   border: 0; border-radius: 6px; background: transparent;
-  color: var(--text-3); font: inherit; line-height: 0; cursor: pointer;
+  color: var(--text-2); font: inherit; line-height: 0; cursor: pointer;
   -webkit-tap-highlight-color: transparent;
 }
 .survey-hub .home-filter .home-filter-btn.home-filter-btn.is-on { padding: 0 4px 0 5px; color: var(--text-1); }
-.survey-hub .home-filter .home-filter-btn.home-filter-btn > svg { flex: none; width: 14px; height: 14px; }
+.survey-hub .home-filter .home-filter-btn.home-filter-btn > svg { flex: none; width: 16px; height: 16px; }
 .survey-hub .home-filter .home-filter-btn.home-filter-btn:focus-visible { outline: 2px solid var(--focus); outline-offset: 1px; }
-/* The resting --text-3 above outranks section 5's hover ink, so the hover
+/* The resting --text-2 above outranks section 5's hover ink, so the hover
    ink is restated here at the same strength. */
 @media (hover: hover) and (pointer: fine) {
   .survey-hub .home-filter .home-filter-btn.home-filter-btn:not(:disabled):hover { color: var(--text-1); }

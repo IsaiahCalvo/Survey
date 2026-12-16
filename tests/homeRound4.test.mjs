@@ -54,15 +54,16 @@ test('count row: every box is 24 px and centred on the count line (no pull-back)
   const btn = rule(LIB_CSS, '.survey-hub .home-filter .home-filter-btn.home-filter-btn');
   assert.match(btn, /min-width: 24px; height: 24px;/);
   assert.match(btn, /align-items: center; justify-content: center;/);
-  assert.match(btn, /color: var\(--text-3\)/);
+  // Round 5 (audit S4): Select's ink, --text-2.
+  assert.match(btn, /color: var\(--text-2\)/);
 });
 
-test('Filter button: 14 px funnel, --text-1 and a 14 px pill when a filter is on', () => {
-  assert.match(BITS, /<Icon name="filter" size=\{14\} color="currentColor" \/>/);
+test('Filter button: 16 px glyph (Select\'s size since round 5), --text-1 and a 14 px pill when a filter is on', () => {
+  assert.match(BITS, /<Icon name="filter" size=\{16\} color="currentColor" \/>/);
   assert.match(BITS, /aria-haspopup="dialog"/);
   assert.match(BITS, /data-home-filter-count="">\{activeCount\}/);
   assert.match(rule(LIB_CSS, '.survey-hub .home-filter .home-filter-btn.home-filter-btn.is-on'), /color: var\(--text-1\)/);
-  assert.match(LIB_CSS, /\.home-filter \.home-filter-btn\.home-filter-btn > svg \{ flex: none; width: 14px; height: 14px; \}/);
+  assert.match(LIB_CSS, /\.home-filter \.home-filter-btn\.home-filter-btn > svg \{ flex: none; width: 16px; height: 16px; \}/);
   // Select's hover and press (states.css section 5).
   assert.match(BITS, /className=\{`section-icon-btn home-filter-btn\$\{on \? ' is-on' : ''\}`\}/);
   const pill = rule(LIB_CSS, '.survey-hub .home-filter-btn__count');

@@ -417,7 +417,7 @@ export default function ArchiveScreen({
 
   const searchField = (width) => (
     // The empty state's buttons work on the first press while typing.
-    <Search placeholder="Search archive..." value={search} onChange={setSearch} width={width} dismissActionSelector=".hub-empty-state button" />
+    <Search placeholder="Search archive" value={search} onChange={setSearch} width={width} dismissActionSelector=".hub-empty-state button" />
   );
 
   const headerActions = (
@@ -449,7 +449,7 @@ export default function ArchiveScreen({
       width: 14, height: 14,
       border: `1.4px solid ${checked ? 'var(--gold)' : 'var(--border-strong)'}`,
       background: checked ? 'var(--gold)' : 'transparent',
-      borderRadius: 2, display: 'flex', alignItems: 'center', justifyContent: 'center',
+      borderRadius: 3, display: 'flex', alignItems: 'center', justifyContent: 'center',
     }}>
       {checked && <AppIcon name="check" size={10} color="var(--accent-text)" />}
     </span>

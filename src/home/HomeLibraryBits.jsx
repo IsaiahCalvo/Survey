@@ -4,6 +4,7 @@
    Tiles. Styles: homeLibrary.css. */
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import Expander from '../components/Expander.jsx';
+import MotionPresence from '../components/MotionPresence.jsx';
 import { createPortal } from 'react-dom';
 import { Icon } from './HubShell';
 import DismissBarrier from '../components/DismissBarrier';
@@ -247,9 +248,13 @@ export function ListViewButton({ density, onChange, phone = false }) {
         {...tip('List view')}
         onClick={() => setOpen((v) => !v)}
       >
-        <Icon name={density === 'tiles' ? 'pages' : 'listChecks'} size={14} color="currentColor" />
+        {/* Round 5 (audit S7): its own list glyph, not Select's listChecks. */}
+        <Icon name={density === 'tiles' ? 'pages' : 'listRows'} size={14} color="currentColor" />
       </button>
-      {open && (
+      {/* Round 5 (audit S1): the menu fades out over the menu exit time
+          (80 ms) as every Home menu does, where it used to vanish at once. */}
+      <MotionPresence open={open} kind="menu">
+      {open ? (
         <div className="hub-menu home-view-menu" role="menu" aria-label="List view">
           {LIST_DENSITIES.map(([key, label]) => (
             <button
@@ -265,7 +270,8 @@ export function ListViewButton({ density, onChange, phone = false }) {
             </button>
           ))}
         </div>
-      )}
+      ) : null}
+      </MotionPresence>
     </span>
   );
 }
@@ -328,7 +334,8 @@ export function HomeTiles({ docs, selectedIds, previewId, downloadDocument, meta
 
 /* KAL-907 round 4 (Dec 16): the Filter button and its popover. It sits on
    the count row between "N files" and Select, a 24 x 24 icon button with
-   the 14 px funnel in --text-3; with a filter on, the funnel turns --text-1
+   the 16 px filter glyph in --text-2 (Select's size and ink, round 5); with
+   a filter on, the glyph turns --text-1
    and a 14 px pill beside it gives how many are on. The popover hangs under
    it, 300 px wide, in Survey's popover look (surface-2, 1 px border, radius
    8, the popover shadow, 12 px padding); Escape or a press outside closes
@@ -422,12 +429,17 @@ export function HomeFilterButton({
         {...tip('Filter', 'below')}
         onClick={() => (open ? close() : setOpen(true))}
       >
-        <Icon name="filter" size={14} color="currentColor" />
+        <Icon name="filter" size={16} color="currentColor" />
         {on ? <span className="home-filter-btn__count" data-home-filter-count="">{activeCount}</span> : null}
       </button>
-      {open ? createPortal(
+      {/* Round 5 (audit S1): the popover fades out over the menu exit time
+          (80 ms, MotionPresence) as the label popover does, where it used to
+          vanish at once. */}
+      {typeof document !== 'undefined' ? createPortal(
         <>
-          <DismissBarrier insideRefs={[popRef, buttonRef]} onDismiss={() => close(false)} blurFieldOnEscape={false} />
+          {open ? <DismissBarrier insideRefs={[popRef, buttonRef]} onDismiss={() => close(false)} blurFieldOnEscape={false} /> : null}
+          <MotionPresence open={open} kind="menu" closingProps={{ 'data-home-filter-popover': undefined }}>
+          {open ? (
           <div
             ref={popRef}
             role="dialog"
@@ -496,6 +508,8 @@ export function HomeFilterButton({
               <button type="button" className="hub-btn hub-btn--tertiary home-filter__clear" disabled={!on} data-home-filter-clear="" onClick={onClear}>Clear filters</button>
             </div>
           </div>
+          ) : null}
+          </MotionPresence>
         </>,
         document.body,
       ) : null}

@@ -126,7 +126,7 @@ export const PdfThumb = ({ height = 110, marks = [], stamp = '' }) => (
 
 
 /* Search field — visual only at this layer; callers wire value/onChange. */
-export const Search = ({ placeholder = 'Search…', label, width = 240, value, onChange, dismissActionSelector = '' }) => {
+export const Search = ({ placeholder = 'Search', label, width = 240, value, onChange, dismissActionSelector = '' }) => {
   const rootRef = useRef(null);
   const inputRef = useRef(null);
   const [focused, setFocused] = useState(false);

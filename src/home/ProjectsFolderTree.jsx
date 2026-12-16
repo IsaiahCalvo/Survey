@@ -1068,7 +1068,7 @@ export default function ProjectsFolderTree({
         ) : null}
       </div>
       <div className="projects-desktop-search">
-        <Search placeholder="Search projects..." value={search} onChange={setSearch} />
+        <Search placeholder="Search projects" value={search} onChange={setSearch} />
       </div>
     </>
   );
@@ -1446,7 +1446,7 @@ export default function ProjectsFolderTree({
                       <span
                         {...checkboxProps(isSel, () => toggleProjSel(p.id), `Select ${p.name}`)}
                         onClick={(e) => { e.stopPropagation(); toggleProjSel(p.id); }}
-                        data-drag-keep-fill style={{ width: 14, height: 14, border: `1.4px solid ${isSel ? 'var(--gold)' : 'var(--border-strong)'}`, background: isSel ? 'var(--gold)' : 'transparent', borderRadius: 2, padding: 0, cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', marginRight: 4 }}
+                        data-drag-keep-fill style={{ width: 14, height: 14, border: `1.4px solid ${isSel ? 'var(--gold)' : 'var(--border-strong)'}`, background: isSel ? 'var(--gold)' : 'transparent', borderRadius: 3, padding: 0, cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', marginRight: 4 }}
                       >
                         {isSel && <Icon name="check" size={10} color="var(--accent-text)" />}
                       </span>
@@ -1718,7 +1718,7 @@ export default function ProjectsFolderTree({
                               <span
                                 {...checkboxProps(isChecked, () => toggleFileSel(f.id), `Select ${f.name}`)}
                         onClick={(e) => { e.stopPropagation(); toggleFileSel(f.id); }}
-                                style={{ width: 14, height: 14, border: `1.4px solid ${isChecked ? 'var(--gold)' : 'var(--border-strong)'}`, background: isChecked ? 'var(--gold)' : 'transparent', borderRadius: 2, cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', justifySelf: 'center' }}
+                                style={{ width: 14, height: 14, border: `1.4px solid ${isChecked ? 'var(--gold)' : 'var(--border-strong)'}`, background: isChecked ? 'var(--gold)' : 'transparent', borderRadius: 3, cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', justifySelf: 'center' }}
                               >
                                 {isChecked && <Icon name="check" size={10} color="var(--accent-text)" />}
                               </span>

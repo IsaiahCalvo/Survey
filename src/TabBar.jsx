@@ -52,7 +52,10 @@ import useDropSettle from './reorder/useDropSettle.js';
 // non-quarantined queue entry. CONTEXT.md AC-13 / 30-UI-SPEC.md Surface 3.
 import { useDocsPendingDualWrite } from './hooks/useTabPendingDualWrite.js';
 
-const FONT_FAMILY = '-apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Helvetica Neue", "Segoe UI", Roboto, Ubuntu, "Noto Sans", Arial, sans-serif';
+// KAL-907 round 5 (audit S3): the suite font (Geist under the suite look),
+// as every other piece of the interface and Walkthru's and Plot's tabs. The
+// strip used its own system stack, so its words were the only ones not Geist.
+const FONT_FAMILY = 'var(--font-ui)';
 const TAB_HEIGHT = 32;
 // The same width as the home page's left bar (hub.css `.survey-hub .shell`).
 const HOME_TAB_WIDTH = 168;

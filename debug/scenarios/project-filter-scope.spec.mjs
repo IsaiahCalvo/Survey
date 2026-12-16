@@ -10,7 +10,7 @@ for (const [width,height,touch] of [[390,844,true],[1440,900,false]]) {
       const press = locator => touch ? locator.tap() : locator.click();
       const visible = selector => page.locator(selector).filter({ visible: true }).first();
       await press(page.getByRole('button', { name: 'Projects', exact: true }).filter({ visible: true }).first());
-      const search = visible('input[placeholder="Search projects..."]');
+      const search = visible('input[placeholder="Search projects"]');
       // The phone replaces search with its selection actions.
       if (touch) {
         await search.fill('Tower 5');
