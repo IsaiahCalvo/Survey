@@ -184,8 +184,15 @@ export async function loadHomeExtras(client, { tags, opened, shared }) {
 }
 
 /* The hook DocumentsLedger uses. Each part loads only when its flag is on. */
+/* Whether the Home extras can load for this person at all (signed in, with
+   the cloud reachable). The loading frame (HubLoading) asks the same, so it
+   draws the side bar's Documents fold exactly when the loaded page will. */
+export function homeExtrasAvailable(userId, client = defaultClient) {
+  return Boolean(userId && client && isSupabaseAvailable());
+}
+
 export function useHomeExtras({ userId, tags = false, opened = false, shared = false, client = defaultClient } = {}) {
-  const enabled = Boolean(userId && (tags || opened || shared) && client && isSupabaseAvailable());
+  const enabled = Boolean((tags || opened || shared) && homeExtrasAvailable(userId, client));
   const scope = useMemo(() => ({
     initial: enabled ? readCache(userId) || EMPTY : EMPTY,
     edits: [], revision: 0, read: 0, tail: Promise.resolve(), flushing: null,

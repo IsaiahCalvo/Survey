@@ -19,6 +19,8 @@ import { NIGHTLY_COLOR } from '../nightlyBrand.js';
 import './suiteImport.css';
 import { walkthruAppUrl } from '../suite/suiteApps.js';
 import { exitMs } from '../utils/motion.js';
+import Expander from '../components/Expander.jsx';
+import { docsNavCountPlacement, nextDocsNavOpen, readDocsNavOpen, writeDocsNavOpen } from './homeLibrary.js';
 
 const IS_MAC = typeof navigator !== 'undefined'
   && /(Mac|iPhone|iPod|iPad)/i.test(`${navigator.platform || ''} ${navigator.userAgent || ''}`);
@@ -685,12 +687,46 @@ const ProjectDropList = ({ projects = [], onDrop }) => {
 // are dragged; the rail then lists the projects as drop targets.
 // documentsNav (optional): a node shown under Documents in the side bar (the
 // Home views and Tags list, Nightly flags home-shared-views / home-tags).
+// It folds under the Documents row (KAL-907 round 3): a chevron at the row's
+// right end opens and shuts it, folded by default and remembered per device
+// (kalvoe.home.docsNavOpen). documentsCount is the All files count, shown on
+// the Documents row while folded (null while it loads: a grey digit);
+// documentsNavActive (a shared view or a label is picked) opens the fold by
+// itself so the picked row is never hidden.
 // Read once at load, like every feature flag (a /flags change shows on reload).
 const SUITE_LIBRARY_ON = (() => { try { return isFeatureOn('suite'); } catch { return false; } })();
 
-export const HubShell = ({ tab, onNav, title, mobileTitle = null, subtitle, actions, children, userName = 'You', userMeta = undefined, templatesLocked = false, mobileSwipeSurfaceRef = undefined, dropProps = undefined, projectDrop = null, documentsNav = null }) => {
+/* The Documents fold's open state: the remembered choice, opened by itself
+   when something under it becomes picked (not remembered), and the chevron's
+   toggle, which is remembered. Worked out during render, so the frame that
+   picks a label already draws the fold open. */
+function useDocsNavOpen(active) {
+  const [open, setOpen] = useState(() => readDocsNavOpen(globalThis.localStorage));
+  const [wasActive, setWasActive] = useState(false);
+  if (Boolean(active) !== wasActive) {
+    setWasActive(Boolean(active));
+    const next = nextDocsNavOpen({ open, wasActive, active: Boolean(active) });
+    if (next !== open) setOpen(next);
+  }
+  const toggle = () => {
+    const next = !open;
+    setOpen(next);
+    writeDocsNavOpen(globalThis.localStorage, next);
+  };
+  return [open, toggle];
+}
+
+/* The All files count on the Documents row (and on All files): a grey
+   digit-size bar while it loads (#2399), never a 0 that changes. */
+const NavCount = ({ value }) => (value == null
+  ? <span className="nav-count is-pending" aria-hidden="true" data-count-pending="" />
+  : <span className="nav-count">{value}</span>);
+
+export const HubShell = ({ tab, onNav, title, mobileTitle = null, subtitle, actions, children, userName = 'You', userMeta = undefined, templatesLocked = false, mobileSwipeSurfaceRef = undefined, dropProps = undefined, projectDrop = null, documentsNav = null, documentsCount = undefined, documentsNavActive = false }) => {
   const tip = useTooltip();
   const expoNativeShell = isExpoNativeShell();
+  const [docsNavOpen, toggleDocsNav] = useDocsNavOpen(documentsNavActive);
+  const docsNavId = 'hub-documents-nav';
 
   // These classes define the mobile viewport itself. A passive effect can run
   // after the browser paints, exposing one unframed page between tab shells.
@@ -733,7 +769,7 @@ export const HubShell = ({ tab, onNav, title, mobileTitle = null, subtitle, acti
      `?mobileNav=rail` drawer), so Archive leaves both at once. */
   const navItems = primaryNavItems;
   const mobileNavMode = mobileNavModeFromUrl();
-  const navBtn = (key, icon, label, disabled = false) => (
+  const navBtn = (key, icon, label, disabled = false, trailing = null) => (
     <button
       key={key}
       className={tab === key ? 'active' : ''}
@@ -750,8 +786,35 @@ export const HubShell = ({ tab, onNav, title, mobileTitle = null, subtitle, acti
       <span className="ico"><Icon name={icon} size={14} color="currentColor" /></span>
       {label}
       {disabled ? <span style={{ marginLeft: 'auto' }}><Icon name="lock" size={11} color="var(--ink-200)" /></span> : null}
+      {trailing}
     </button>
   );
+  /* Documents with its fold: the row (its count while folded), the chevron
+     over the row's right end (a sibling, as a button cannot hold a button),
+     then the fold, which glides open and shut with the shared Expander. The
+     wrapper is always there, so aria-controls always names something. */
+  const documentsRow = (key, icon, label, disabled) => {
+    const countHere = docsNavCountPlacement(docsNavOpen) === 'documents' && documentsCount !== undefined;
+    return [
+      <div key={key} className="nav-docs-row" data-docs-nav-row="">
+        {navBtn(key, icon, label, disabled, countHere ? <NavCount value={documentsCount} /> : null)}
+        <button
+          type="button"
+          className="nav-fold-toggle"
+          data-docs-nav-toggle=""
+          aria-expanded={docsNavOpen}
+          aria-controls={docsNavId}
+          aria-label={docsNavOpen ? 'Hide document filters' : 'Show document filters'}
+          onClick={toggleDocsNav}
+        >
+          <Icon name={docsNavOpen ? 'chevronDown' : 'chevronRight'} size={12} color="currentColor" />
+        </button>
+      </div>,
+      <div key="documents-nav" id={docsNavId} className="nav-docs-fold" data-docs-nav-fold="">
+        <Expander open={docsNavOpen}>{documentsNav}</Expander>
+      </div>,
+    ];
+  };
   return (
     // The hub-tab-* class lets mobile CSS size the fixed header per tab
     // (Documents carries an extra select/bulk row; the others don't).
@@ -766,7 +829,7 @@ export const HubShell = ({ tab, onNav, title, mobileTitle = null, subtitle, acti
               key === 'projects' && projectDrop
                 ? [navBtn(key, icon, label, disabled), <ProjectDropList key="project-drop" projects={projectDrop.projects} onDrop={projectDrop.onDrop} />]
                 : key === 'documents' && documentsNav
-                  ? [navBtn(key, icon, label, disabled), <div key="documents-nav">{documentsNav}</div>]
+                  ? documentsRow(key, icon, label, disabled)
                   : navBtn(key, icon, label, disabled)
             ))}
           </nav>

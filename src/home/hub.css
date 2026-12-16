@@ -117,6 +117,24 @@
 .survey-hub .nav button.active { background: var(--ink-600); color: var(--bone-100); }
 .survey-hub .nav button:disabled { color: var(--text-disabled); cursor: not-allowed; }
 .survey-hub .nav button .ico { width: 14px; height: 14px; opacity: .9; }
+/* KAL-907 round 3 (Dec 16): the Documents fold. All files, Shared by me,
+   Shared with me and Labels fold under the Documents row (HubShell). The
+   row keeps its look; its right end holds the All files count while folded
+   (11px, --text-3, even digits, as the rows under it) and a 24px chevron
+   button (12px glyph, --text-3) laid over the row's 30px right padding.
+   The fold pulls up by the rail's 2px gap and puts it back inside, so the
+   rows below sit where they would with no fold, open or shut. */
+.survey-hub .nav-docs-row { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); }
+.survey-hub .nav .nav-docs-row > button:first-child { padding-right: 30px; }
+.survey-hub .nav .nav-count { margin-left: auto; flex: none; font-size: 11px; color: var(--text-3); font-variant-numeric: tabular-nums; }
+.survey-hub .nav button.active .nav-count { color: var(--ink-200); }
+.survey-hub .nav .nav-fold-toggle {
+  position: absolute; top: 50%; right: 3px; width: 24px; height: 24px; margin-top: -12px;
+  padding: 0; justify-content: center; gap: 0; border-radius: 4px; color: var(--text-3);
+}
+.survey-hub .nav .nav-fold-toggle:hover { color: var(--text-1); }
+.survey-hub .nav-docs-fold { min-width: 0; margin-top: -2px; }
+.survey-hub .nav-docs-fold .home-nav-section { padding-top: 2px; }
 /* KAL-280 — the Archive group takes the rail's flexible space so it settles at
    the bottom, directly above the profile chip. `.who` keeps margin-top:auto as a
    fallback for layouts that don't render this group (mobile). */
@@ -6284,6 +6302,22 @@ html[data-mobile-viewport="locked"] .hub-autowidth::after {
 }
 @media (prefers-reduced-motion: reduce) {
   .survey-hub :is(.documents-desktop-card, .archive-desktop-card) { transition: none; }
+}
+/* KAL-907 6(b): a card too narrow for the list and the pane side by side
+   drops the pane and gives the list the card, as Plot does (at a 500 px
+   window the pane was 90 px wide with one word to a line). The pane needs
+   190 px and takes a third of 3.2 parts, so it fits from a 608 px card
+   (content box) up: the body is the card plus its 8 px sides and the card's
+   1 px border, so 610 px (homeLibrary.js PREVIEW_HIDE_BELOW; the loading
+   card follows the same rule in skeleton.css). Desktop layout only: the
+   phone has no pane. */
+@media screen and (min-device-width: 600px) and (min-device-height: 600px) {
+  .survey-hub .documents-ledger-body { container: docs-body / inline-size; }
+}
+@container docs-body (width < 610px) {
+  .survey-hub .documents-desktop-card { grid-template-columns: minmax(0, 1fr) minmax(0, 0fr) !important; }
+  .survey-hub .documents-desktop-card > aside { display: none; }
+  .survey-hub .documents-desktop-card > .documents-ledger-scroll { border-right: 0 !important; }
 }
 .survey-hub .documents-ledger-grid.is-preview { grid-template-columns: 32px 54px minmax(150px, 1fr) 124px 124px 72px 36px; }
 @container (max-width: 620px) {

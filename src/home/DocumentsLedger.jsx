@@ -62,7 +62,7 @@ import {
 import { keyboardControlProps } from '../utils/keyboardActivation.js';
 import { preloadPdfViewerNow } from '../utils/pdfViewerPrefetch.js';
 import {
-  DENSITY_ROW, HOME_SORTS, contentBoxWidth, LIST_DENSITIES, firstSortDir, homeLedgerColumns, homeViewCounts, inHomeView,
+  DENSITY_ROW, HOME_SORTS, contentBoxWidth, docsNavHasActive, LIST_DENSITIES, firstSortDir, homeLedgerColumns, homeViewCounts, inHomeView,
   matchesHomeSearch, readListView, relativeTime, sortHomeRows, tagCounts, writeListView,
 } from './homeLibrary.js';
 import { useHomeExtras } from './homeLibraryData.js';
@@ -1436,6 +1436,8 @@ export default function DocumentsLedger({
       templatesLocked={templatesLocked}
       dropProps={dropProps}
       documentsNav={documentsNav}
+      documentsCount={documentsNav ? viewCounts.all : undefined}
+      documentsNavActive={Boolean(documentsNav) && docsNavHasActive({ view: homeView, tag: tagFilter })}
       projectDrop={docDrag ? {
         projects,
         onDrop: (ids, project) => dropDocumentsOnProject(ids.length ? ids : docDrag.ids, project),

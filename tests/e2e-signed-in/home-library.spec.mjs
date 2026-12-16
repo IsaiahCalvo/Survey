@@ -82,6 +82,8 @@ for (const layout of LAYOUTS) {
       await must('share out', admin.from('document_collaborators').insert({ document_id: sharedId, user_id: editorId, role: 'viewer', status: 'active' }));
       await must('share in', admin.from('document_collaborators').insert({ document_id: theirsId, user_id: ownerId, role: 'editor', status: 'active' }));
 
+      // KAL-907 round 3: the views and labels fold under Documents, shut by default.
+      await page.addInitScript(() => { localStorage.setItem('kalvoe.home.docsNavOpen', '1'); });
       await page.addInitScript((flags) => { for (const f of flags) localStorage.setItem(`survey.flag.${f}`, '1'); }, FLAGS);
       try {
         await signInAt(page, E2E_ACCOUNTS.owner, layout.app ? '/?mobileNav=tabs&nativeShell=capacitor' : '/');
@@ -213,6 +215,8 @@ test.describe('Home extras, shared views only', () => {
     test.setTimeout(120_000);
     // home-tags and home-columns are stable since Dec 7 (on for everyone), so
     // this turns them off by hand to keep shared views alone.
+    // KAL-907 round 3: the views and labels fold under Documents, shut by default.
+    await page.addInitScript(() => { localStorage.setItem('kalvoe.home.docsNavOpen', '1'); });
     await page.addInitScript(() => {
       localStorage.setItem('survey.flag.home-shared-views', '1');
       localStorage.setItem('survey.flag.home-tags', '0');
@@ -237,6 +241,8 @@ test.describe('Home extras, a new share', () => {
     const editorId = await userIdOf(admin, E2E_ACCOUNTS.editor);
     const name = `HL new share ${RUN}.pdf`;
     const docId = await addDoc(admin, ownerId, name);
+    // KAL-907 round 3: the views and labels fold under Documents, shut by default.
+    await page.addInitScript(() => { localStorage.setItem('kalvoe.home.docsNavOpen', '1'); });
     await page.addInitScript(() => { localStorage.setItem('survey.flag.home-shared-views', '1'); });
     await signInAt(page, E2E_ACCOUNTS.owner, '/');
     const row = visible(page.locator('.documents-ledger-row', { hasText: name }));

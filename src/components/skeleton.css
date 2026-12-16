@@ -97,6 +97,15 @@
 .sk-aside-meta { flex: none; margin-top: 4px; font-size: 12px; }
 .sk-aside-preview { margin-top: 14px; max-height: 360px; flex: 0 1 auto; min-height: 0; display: flex; flex-direction: column; }
 .sk-docs-aside .sk-preview { width: 100%; aspect-ratio: 612 / 792; flex: 0 1 auto; min-height: 0; }
+/* KAL-907 6(b): the loaded card drops its preview pane under a 610 px body
+   (hub.css @container docs-body); the loading card does the same, so a
+   narrow window shows the list alone from the first frame. */
+.sk-hub { container: sk-hub / inline-size; }
+@container sk-hub (width < 610px) {
+  .sk-docs { grid-template-columns: minmax(0, 1fr); }
+  .sk-docs-aside { display: none; }
+  .sk-docs-list { border-right: 0; }
+}
 
 /* ── Home: Projects / Templates panes ───────────────────────────────── */
 .sk-pane-left { width: 260px; flex: none; }
