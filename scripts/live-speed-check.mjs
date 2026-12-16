@@ -114,6 +114,12 @@ async function runInto(item, i, fn) {
     log(`- ${item.name} #${i + 1}: ${run.ms} ms${run.note ? ` (${run.note})` : ''}`);
     return true;
   } catch (error) {
+    // Nothing to time (e.g. the account's walk has no floor plan): a skip, not a failure.
+    if (error?.skip) {
+      item.skipped = error.skip;
+      log(`- ${item.name}: skipped (${error.skip})`);
+      return false;
+    }
     const reason = String(error?.message || error).split('\n')[0].slice(0, 300);
     item.errors.push(`run ${i + 1}: ${reason}`);
     log(`- ${item.name} #${i + 1}: FAILED ${reason}`);
@@ -810,6 +816,7 @@ try {
           const screen = await page.evaluate(walkScreen).catch(() => '');
           throw failWith(page, `${error.message}${screen ? ` — ${screen}` : ''}`);
         }
+        if (drawn.kind === 'empty') throw Object.assign(new Error(drawn.end), { skip: `${drawn.end}; add a floor plan to the account's first walk to time this` });
         if (drawn.end) throw failWith(page, `${drawn.end} — ${await page.evaluate(walkScreen).catch(() => '')}`);
         await sleep(2000);
         await net.settle();
