@@ -293,7 +293,8 @@ export default function ArchiveScreen({
      used to be the one screen that shared this header without sharing its
      layout, so its count and buttons ran off the end of the title line. */
   const subtitle = (
-    <span className="archive-mobile-summary" style={{ display: 'inline-flex', alignItems: 'center', gap: 10 }}>
+    // KAL-907 round 4: the same count row as Documents (hub.css .home-count-row).
+    <span className="archive-mobile-summary home-count-row" style={{ display: 'inline-flex', alignItems: 'center', gap: 10 }}>
       <span className="archive-mobile-count" aria-live="polite">{selectMode
         ? <><b>{selectedCount}</b> selected</>
         : <><b>{rows.length}</b> {rows.length === 1 ? 'item' : 'items'}</>}</span>

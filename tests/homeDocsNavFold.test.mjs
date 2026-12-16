@@ -76,7 +76,7 @@ test('a picked shared view or label opens the fold by itself', () => {
   assert.equal(nextDocsNavOpen({ open: true, wasActive: true, active: false }), true);
   assert.equal(nextDocsNavOpen({ open: false, wasActive: false, active: false }), false);
 
-  assert.match(LEDGER, /documentsNavActive=\{Boolean\(documentsNav\) && docsNavHasActive\(\{ view: homeView, tag: tagFilter \}\)\}/);
+  assert.match(LEDGER, /documentsNavActive=\{Boolean\(documentsNav\) && docsNavHasActive\(\{ view: homeView, tag: tagFilters\[0\] \|\| null \}\)\}/);
   assert.match(SHELL, /useDocsNavOpen\(documentsNavActive\)/);
 });
 

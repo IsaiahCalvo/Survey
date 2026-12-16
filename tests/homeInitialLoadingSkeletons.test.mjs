@@ -123,7 +123,7 @@ test('primary tab navigation never waits on a first-visit code split', () => {
 test('first load shows tab-shaped skeleton rows and keeps the header still', () => {
   assert.match(LOADING, /<ProjectsSkeleton \/>/);
   assert.match(LOADING, /<TemplatesSkeleton \/>/);
-  assert.match(LOADING, /<DocumentsSkeleton chipRows=\{chipRows\} \/>/);
+  assert.match(LOADING, /<DocumentsSkeleton homeColumns=\{homeColumns\} \/>/);
   assert.match(LOADING, /className="hub-loading-region" aria-busy="true"/);
   assert.doesNotMatch(LOADING, /QuietLoading/);
   assert.match(LOADING, /hub-loading-space/);

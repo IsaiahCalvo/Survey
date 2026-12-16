@@ -10,6 +10,7 @@ import { DocumentsSkeleton, ProjectsSkeleton, TemplatesSkeleton } from '../compo
 import { isFeatureOn } from '../featureFlags.js';
 import { HomeNavSection } from './HomeLibraryBits.jsx';
 import { homeExtrasAvailable } from './homeLibraryData.js';
+import { homeColumnKeys, readHomeColumns, readListView } from './homeLibrary.js';
 
 const noop = () => {};
 const PENDING_COUNTS = Object.freeze({ all: null, 'shared-by-me': null, 'shared-with-me': null });
@@ -114,8 +115,15 @@ const LoadingSubtitle = ({ tab }) => {
     return (
       // Centred like the loaded header (DocumentsLedger), so "N files" does
       // not drop 3 px when the list arrives (owner 2026-10-28).
-      <span className="documents-mobile-summary" style={{ display: 'inline-flex', alignItems: 'center', gap: 10 }} aria-hidden="true">
+      <span className="documents-mobile-summary home-count-row" style={{ display: 'inline-flex', alignItems: 'center', gap: 10 }} aria-hidden="true">
         <span className="documents-file-count hub-loading-metric-cell"><b>0</b> files<Block style={{ width: 30, height: 9 }} /></span>
+        {/* KAL-907 round 4: the Filter button's 24 x 24 place, so Select does
+            not move right when the list arrives. */}
+        <span className="home-filter" aria-hidden="true">
+          <button className="home-filter-btn hub-loading-metric-cell hub-loading-metric-button" type="button" disabled tabIndex={-1}>
+            <Block className="hub-loading-select-glyph" style={{ width: 14, height: 14 }} />
+          </button>
+        </span>
         <span className="documents-select-row mobile-header-select-row documents-mobile-select-sort-row documents-select-toolbar">
           <span className="documents-mobile-select-main">
             <button className="mobile-header-select-button section-icon-btn hub-loading-metric-cell hub-loading-metric-button" type="button" disabled tabIndex={-1}>
@@ -148,14 +156,22 @@ const LoadingSubtitle = ({ tab }) => {
 
 export default function HubLoading({ tab, onNav, user, templatesLocked = false, primaryAction = 'upload' }) {
   const title = tab === 'projects' ? 'Projects' : tab === 'templates' ? 'Templates' : 'Documents';
-  /* The same flags DocumentsLedger reads: its Export list button and the
-     review / register chip rows over the list (KAL-907). */
-  const reviewChips = tab === 'documents' && isFeatureOn('document-review');
+  /* The same flags DocumentsLedger reads: its Export list button (KAL-907). */
   const registerOn = tab === 'documents' && isFeatureOn('sheet-register');
-  // The chip rows are hidden by default (owner 2026-12-12), so hold no room for them.
-  const filterChipsOn = tab === 'documents' && isFeatureOn('home-filter-chips');
-  const chipRows = filterChipsOn ? [reviewChips && 'review', registerOn && 'register'].filter(Boolean) : [];
+  // KAL-907 round 4: the review and register chip rows live in the Filter
+  // popover now (DocumentsLedger), never over the list, so the loading list
+  // holds no room for them.
   const documentsNav = tab === 'documents' ? loadingDocumentsNav(user) : null;
+  // The loaded list's columns and list size, as DocumentsLedger reads them.
+  const columnsOn = tab === 'documents' && isFeatureOn('home-columns');
+  const tagsReady = tab === 'documents' && isFeatureOn('home-tags') && homeExtrasAvailable(user?.id || null);
+  const homeColumns = columnsOn || tagsReady ? {
+    opened: columnsOn,
+    created: columnsOn,
+    tags: tagsReady,
+    show: homeColumnKeys(readHomeColumns(globalThis.localStorage)),
+    density: columnsOn ? readListView(globalThis.localStorage).density : 'medium',
+  } : null;
 
   return (
     <HubShell
@@ -172,7 +188,7 @@ export default function HubLoading({ tab, onNav, user, templatesLocked = false, 
       <section className="hub-loading-region" aria-busy="true">
         {tab === 'projects' ? <ProjectsSkeleton />
           : tab === 'templates' ? <TemplatesSkeleton />
-            : <DocumentsSkeleton chipRows={chipRows} />}
+            : <DocumentsSkeleton homeColumns={homeColumns} />}
       </section>
     </HubShell>
   );

@@ -110,3 +110,34 @@ test('Documents select mode keeps the file count still and Select All in line wi
   expect(row, JSON.stringify(after.boxes)).toBeTruthy();
   expect(Math.abs(all.x - row.x), 'Select All over the row checkboxes').toBeLessThan(1);
 });
+
+// KAL-907 round 4: "N files", Filter and Select share one line. Their boxes
+// are 24 px and share a top and a bottom (read from the computed boxes, not
+// by eye), and the Filter popover opens under its button.
+test('Documents count row: count, Filter and Select are centred on one line', async ({ page }) => {
+  await signIn(page, E2E_ACCOUNTS.owner);
+  await expect(page.getByText(E2E_DOCUMENT.name, { exact: true }).filter({ visible: true }).first()).toBeVisible({ timeout: 30_000 });
+  await page.waitForTimeout(500);
+  const boxes = await page.evaluate(() => {
+    const row = [...document.querySelectorAll('[data-home-count-row]')].find((e) => e.getClientRects().length);
+    const box = (el) => { const r = el.getBoundingClientRect(); return { top: r.top, bottom: r.bottom, mid: r.top + r.height / 2, height: r.height }; };
+    return {
+      count: box(row.querySelector('.documents-file-count')),
+      filter: box(row.querySelector('[data-home-filter-button]')),
+      select: box(row.querySelector('.mobile-header-select-button')),
+    };
+  });
+  for (const key of ['count', 'filter', 'select']) expect(Math.abs(boxes[key].height - 24), key).toBeLessThan(0.5);
+  expect(Math.abs(boxes.filter.mid - boxes.count.mid), 'Filter on the count line').toBeLessThan(0.5);
+  expect(Math.abs(boxes.select.mid - boxes.count.mid), 'Select on the count line').toBeLessThan(0.5);
+  const filter = page.locator('[data-home-filter-button]').filter({ visible: true });
+  await filter.click();
+  const popover = page.getByRole('dialog', { name: 'Filter documents' });
+  await expect(popover).toBeVisible();
+  for (const section of ['Show', 'Project', 'Edited', 'Columns']) await expect(popover.getByRole('heading', { name: section, exact: true })).toBeVisible();
+  const [b, p] = await Promise.all([filter.boundingBox(), popover.boundingBox()]);
+  expect(Math.round(p.width)).toBe(300);
+  expect(p.y).toBeGreaterThan(b.y + b.height);
+  await page.keyboard.press('Escape');
+  await expect(popover).toHaveCount(0);
+});

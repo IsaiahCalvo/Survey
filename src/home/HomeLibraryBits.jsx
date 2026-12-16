@@ -10,7 +10,7 @@ import DismissBarrier from '../components/DismissBarrier';
 import { useTooltip } from '../components/Tooltip';
 import PdfPageThumb from './PdfPageThumb';
 import { PdfThumb } from './HubShell';
-import { LIST_DENSITIES, allTags, hasTag, parseTagInput } from './homeLibrary.js';
+import { EDITED_RANGES, HOME_FILTER_TEXT, LIST_DENSITIES, allTags, hasTag, parseTagInput } from './homeLibrary.js';
 import './homeLibrary.css';
 
 export const HOME_VIEW_LABEL = Object.freeze({ all: 'All files', 'shared-by-me': 'Shared by me', 'shared-with-me': 'Shared with me' });
@@ -153,14 +153,19 @@ export function TagCell({ tags, onOpen, compact = false }) {
    like Drawboard's. */
 export function HomeNavSection({ views, view, counts, tags, tagsKnown = true, tag, onView, onTag }) {
   const [tagsOpen, setTagsOpen] = useState(true);
+  // `tag`: the picked label, or (KAL-907 round 4) the list of picked labels
+  // when the Filter popover picked several.
+  const picked = Array.isArray(tag) ? tag : (tag ? [tag] : []);
+  const isPicked = (name) => picked.some((t) => t.toLowerCase() === String(name).toLowerCase());
+  const anyPicked = picked.length > 0;
   return (
     <div className="home-nav-section" data-home-nav="">
       {views.map((key) => (
         <button
           key={key}
           type="button"
-          className={`home-nav-item${view === key && !tag ? ' active' : ''}`}
-          aria-current={view === key && !tag ? 'true' : undefined}
+          className={`home-nav-item${view === key && !anyPicked ? ' active' : ''}`}
+          aria-current={view === key && !anyPicked ? 'true' : undefined}
           onClick={() => onView(key)}
         >
           <span className="home-nav-item__label">{VIEW_LABEL[key]}</span>
@@ -185,8 +190,8 @@ export function HomeNavSection({ views, view, counts, tags, tagsKnown = true, ta
             <button
               key={row.tag}
               type="button"
-              className={`home-nav-item is-tag${tag && tag.toLowerCase() === row.tag.toLowerCase() ? ' active' : ''}`}
-              aria-current={tag && tag.toLowerCase() === row.tag.toLowerCase() ? 'true' : undefined}
+              className={`home-nav-item is-tag${isPicked(row.tag) ? ' active' : ''}`}
+              aria-current={isPicked(row.tag) ? 'true' : undefined}
               onClick={() => onTag(row.tag)}
             >
               <Icon name="tag" size={11} color="currentColor" />
@@ -318,5 +323,182 @@ export function HomeTiles({ docs, selectedIds, previewId, downloadDocument, meta
         );
       })}
     </div>
+  );
+}
+
+/* KAL-907 round 4 (Dec 16): the Filter button and its popover. It sits on
+   the count row between "N files" and Select, a 24 x 24 icon button with
+   the 14 px funnel in --text-3; with a filter on, the funnel turns --text-1
+   and a 14 px pill beside it gives how many are on. The popover hangs under
+   it, 300 px wide, in Survey's popover look (surface-2, 1 px border, radius
+   8, the popover shadow, 12 px padding); Escape or a press outside closes
+   it. Walkthru and Plot copy it size for size.
+
+   sections: Show, Project, Labels, Edited, then `extra` (Survey's Review
+   status and Sheet details where their flags are on), then Columns, then
+   Clear filters. A section the app cannot fill is left out. */
+function FilterSection({ id, title, hint, children }) {
+  return (
+    <section className="home-filter__section" data-home-filter-section={id} aria-labelledby={`home-filter-${id}`}>
+      <h3 className="home-filter__heading" id={`home-filter-${id}`}>{title}</h3>
+      {hint ? <p className="home-filter__hint">{hint}</p> : null}
+      <div className="home-filter__body">{children}</div>
+    </section>
+  );
+}
+
+function FilterOption({ type, checked, disabled = false, label, hint, onChange, data }) {
+  return (
+    <label className={`home-filter__option${disabled ? ' is-disabled' : ''}`} {...data}>
+      <input type={type} checked={checked} disabled={disabled} onChange={onChange} />
+      <span className="home-filter__mark" aria-hidden="true">
+        {checked ? (type === 'radio' ? <span className="home-filter__dot" /> : <Icon name="check" size={10} color="currentColor" />) : null}
+      </span>
+      <span className="home-filter__option-text">
+        <span className="home-filter__option-label">{label}</span>
+        {hint ? <span className="home-filter__option-hint">{hint}</span> : null}
+      </span>
+    </label>
+  );
+}
+
+export function HomeFilterButton({
+  activeCount = 0,
+  views = [], view = 'all', onView,
+  projects = null, pickedProjects = [], onToggleProject,
+  labels = null, pickedLabels = [], onToggleLabel,
+  edited = 'any', onEdited,
+  extra = [],
+  columns = null, shownColumns = [], onToggleColumn,
+  onClear,
+  label = 'Filter documents',
+}) {
+  const tip = useTooltip();
+  const [open, setOpen] = useState(false);
+  const [pos, setPos] = useState(null);
+  const buttonRef = useRef(null);
+  const popRef = useRef(null);
+  const close = (refocus = true) => {
+    setOpen(false);
+    if (refocus) requestAnimationFrame(() => buttonRef.current?.focus({ preventScroll: true }));
+  };
+  useLayoutEffect(() => {
+    if (!open) return;
+    const place = () => {
+      const r = buttonRef.current?.getBoundingClientRect();
+      if (!r) return;
+      const w = Math.min(300, window.innerWidth - 16);
+      const top = r.bottom + 6;
+      const left = Math.max(8, Math.min(r.left, window.innerWidth - w - 8));
+      setPos({ top, left, maxHeight: Math.max(160, window.innerHeight - top - 8) });
+    };
+    place();
+    window.addEventListener('resize', place);
+    return () => window.removeEventListener('resize', place);
+  }, [open]);
+  useEffect(() => {
+    if (!open) return undefined;
+    const frame = requestAnimationFrame(() => {
+      const first = popRef.current?.querySelector('input:not(:disabled), button:not(:disabled)');
+      (first || popRef.current)?.focus({ preventScroll: true });
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [open]);
+  const on = activeCount > 0;
+  const name = on ? `${label}, ${activeCount} on` : label;
+  return (
+    <span className="home-filter" data-home-filter="">
+      <button
+        ref={buttonRef}
+        type="button"
+        // section-icon-btn: Select's own hover and press (states.css
+        // section 5: ink --text-1, glyph 108 %, no plate), with or without
+        // the count pill; its size and colour come from homeLibrary.css.
+        className={`section-icon-btn home-filter-btn${on ? ' is-on' : ''}`}
+        aria-haspopup="dialog"
+        aria-expanded={open}
+        aria-label={name}
+        data-home-filter-button=""
+        {...tip('Filter', 'below')}
+        onClick={() => (open ? close() : setOpen(true))}
+      >
+        <Icon name="filter" size={14} color="currentColor" />
+        {on ? <span className="home-filter-btn__count" data-home-filter-count="">{activeCount}</span> : null}
+      </button>
+      {open ? createPortal(
+        <>
+          <DismissBarrier insideRefs={[popRef, buttonRef]} onDismiss={() => close(false)} blurFieldOnEscape={false} />
+          <div
+            ref={popRef}
+            role="dialog"
+            aria-label={label}
+            tabIndex={-1}
+            className="home-filter-popover slim-scroll"
+            data-home-filter-popover=""
+            style={pos ? { top: pos.top, left: pos.left, maxHeight: pos.maxHeight } : { top: -9999, left: -9999 }}
+            onKeyDown={(event) => { if (event.key === 'Escape') { event.stopPropagation(); close(); } }}
+          >
+            {views.length > 1 ? (
+              <FilterSection id="show" title="Show" hint={HOME_FILTER_TEXT.show}>
+                {views.map(([key, text]) => (
+                  <FilterOption key={key} type="radio" checked={view === key} label={text} onChange={() => onView(key)} data={{ 'data-home-filter-view': key }} />
+                ))}
+              </FilterSection>
+            ) : null}
+            {projects && projects.length ? (
+              <FilterSection id="project" title="Project" hint={HOME_FILTER_TEXT.project}>
+                {projects.map((p) => (
+                  <FilterOption key={p.key} type="checkbox" checked={pickedProjects.includes(p.key)} label={p.name} onChange={() => onToggleProject(p.key)} data={{ 'data-home-filter-project': p.key }} />
+                ))}
+              </FilterSection>
+            ) : null}
+            {labels ? (
+              <FilterSection id="labels" title="Labels" hint={HOME_FILTER_TEXT.labels}>
+                {labels.length ? (
+                  <div className="home-filter__chips" role="group" aria-label="Labels">
+                    {labels.map((tag) => {
+                      const picked = pickedLabels.some((t) => t.toLowerCase() === tag.toLowerCase());
+                      return (
+                        <button key={tag} type="button" aria-pressed={picked} className={`home-tag-chip is-toggle${picked ? ' is-on' : ''}`} data-home-filter-label={tag} onClick={() => onToggleLabel(tag)}>{tag}</button>
+                      );
+                    })}
+                  </div>
+                ) : <p className="home-filter__empty">No labels yet</p>}
+              </FilterSection>
+            ) : null}
+            {onEdited ? (
+              <FilterSection id="edited" title="Edited" hint={HOME_FILTER_TEXT.edited}>
+                {EDITED_RANGES.map(([key, text]) => (
+                  <FilterOption key={key} type="radio" checked={edited === key} label={text} onChange={() => onEdited(key)} data={{ 'data-home-filter-edited': key }} />
+                ))}
+              </FilterSection>
+            ) : null}
+            {extra.map((section) => (
+              <FilterSection key={section.id} id={section.id} title={section.title} hint={section.hint}>{section.node}</FilterSection>
+            ))}
+            {columns ? (
+              <FilterSection id="columns" title="Columns" hint={HOME_FILTER_TEXT.columns}>
+                {columns.map((c) => (
+                  <FilterOption
+                    key={c.key}
+                    type="checkbox"
+                    checked={c.always || shownColumns.includes(c.key)}
+                    disabled={Boolean(c.always)}
+                    label={c.label}
+                    hint={c.hint}
+                    onChange={() => onToggleColumn(c.key)}
+                    data={{ 'data-home-filter-column': c.key }}
+                  />
+                ))}
+              </FilterSection>
+            ) : null}
+            <div className="home-filter__foot">
+              <button type="button" className="hub-btn hub-btn--tertiary home-filter__clear" disabled={!on} data-home-filter-clear="" onClick={onClear}>Clear filters</button>
+            </div>
+          </div>
+        </>,
+        document.body,
+      ) : null}
+    </span>
   );
 }

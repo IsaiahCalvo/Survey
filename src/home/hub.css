@@ -5808,17 +5808,10 @@ html[data-mobile-viewport="locked"] .hub-autowidth::after {
 .survey-hub .projects-mobile-project-files-head .section-icon-btn.section-icon-btn.is-phone {
   margin-block: -4px;
 }
-/* Desktop: the page header's Select sits in the subtitle line ("6 files
-   [Select]"); its 28px box pulls back to that text line so the count does
-   not drop. A glyph has no text baseline, so the box would sit ON the text
-   baseline (its middle 4px above the words'); it steps down to centre on
-   them. */
-@media screen and (min-width: 861px) and (min-device-width: 600px) and (min-device-height: 600px) {
-  .survey-hub .section-icon-btn.section-icon-btn.mobile-header-select-button {
-    margin-block: -10px -8px;
-    top: 4px;
-  }
-}
+/* Desktop: the page header's Select sits on the count row ("6 files
+   [Filter] [Select]"). KAL-907 round 4: its box is 24 px there and the row
+   centres it on the count's line (see THE COUNT ROW at the end of this
+   file); the old pull-back (margin -10px -8px, top 4px) is gone. */
 
 /* ==========================================================================
    DOCUMENTS LIST: DESKTOP MULTI-SELECT, ROW MENU, DRAG TO PROJECT
@@ -6493,4 +6486,68 @@ html[data-look='suite'] .survey-hub .templates-mobile-back-button { background: 
     gap: 0 !important;
   }
   .survey-hub .documents-mobile-search-actions > .hub-search > svg { display: none; }
+}
+
+/* ==========================================================================
+   KAL-907 ROUND 4 (Dec 16): THE COUNT ROW
+   --------------------------------------------------------------------------
+   "N files", then Filter, then Select, on one line (Documents; Archive has
+   "N items" and Select). Every box on the line is 24 px tall and the line
+   centres them, so the count's line box and the two buttons share one top
+   and one bottom: the count is an inline block with a 24 px line, the
+   buttons are 24 x 24. They sit in the header's 22 px subtitle band, which
+   centres its child, so the row reaches 1 px past it above and below and
+   the header keeps its height. 10 px between the three.
+   This replaces the Select box's old pull-back (margin -10px -8px and
+   top: 4px), which left its middle 1-2 px off the words' middle.
+   ========================================================================== */
+@media screen and (min-device-width: 600px) and (min-device-height: 600px) {
+  .survey-hub .header .home-count-row {
+    display: inline-flex !important;
+    align-items: center;
+    gap: 10px;
+    height: 24px;
+    margin: 0;
+  }
+  .survey-hub .header .home-count-row > :is(.documents-file-count, .archive-mobile-count) {
+    display: inline-block;
+    height: 24px;
+    line-height: 24px;
+    white-space: nowrap;
+  }
+  .survey-hub .header .home-count-row > :is(.documents-select-toolbar, .archive-mobile-select-row),
+  .survey-hub .header .home-count-row .documents-mobile-select-main {
+    display: inline-flex !important;
+    align-items: center;
+    height: 24px;
+    margin: 0;
+    padding: 0;
+  }
+  .survey-hub .header .home-count-row .section-icon-btn.section-icon-btn.mobile-header-select-button {
+    width: 24px;
+    height: 24px;
+    min-width: 24px;
+    min-height: 24px;
+    margin: 0;
+    top: 0;
+  }
+  .survey-hub .header .home-count-row .section-icon-btn.mobile-header-select-button > svg {
+    width: 16px;
+    height: 16px;
+  }
+}
+/* A finger still gets 44 px round the 24 px Select box. */
+@media screen and (min-device-width: 600px) and (min-device-height: 600px) and (pointer: coarse) {
+  .survey-hub .header .home-count-row .section-icon-btn.section-icon-btn.mobile-header-select-button::after {
+    content: '';
+    position: absolute;
+    inset: -10px;
+    z-index: 1;
+    background: transparent;
+  }
+}
+/* The phone keeps its own header (Show / Sort menu); the Filter button is a
+   desktop and tablet control. */
+@media screen and (max-device-width: 599px), screen and (max-device-height: 599px) {
+  .survey-hub .home-count-row > .home-filter { display: none !important; }
 }

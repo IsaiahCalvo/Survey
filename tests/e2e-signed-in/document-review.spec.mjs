@@ -68,7 +68,9 @@ test('document review: markup count, status and owner, filter chips', async ({ p
     await page.addInitScript(() => { localStorage.setItem('survey.flag.document-review', '1'); localStorage.setItem('survey.flag.home-filter-chips', '1'); });
     await signIn(page, E2E_ACCOUNTS.owner);
     await expect(rowOf('marked')).toBeVisible({ timeout: 30_000 });
-    await expect(page.locator('[data-doc-review-chips]').first()).toBeVisible();
+    // KAL-907 round 4: on desktop the chips live in the Filter popover.
+    const filterButton = page.locator('[data-home-filter-button]').filter({ visible: true });
+    await expect(filterButton).toBeVisible();
 
     // Opening the marked document counts its marks for the list.
     await rowOf('marked').dblclick();
@@ -89,7 +91,9 @@ test('document review: markup count, status and owner, filter chips', async ({ p
     await expect(line.getByLabel('Owner Eddie Editor')).toHaveText('EE');
     await page.screenshot({ path: test.info().outputPath('document-review-list.png') });
 
-    // Chips.
+    // Chips, in the Filter popover's Review status section.
+    await filterButton.click();
+    await expect(page.locator('[data-home-filter-popover] [data-home-filter-section="review"] [data-doc-review-chips]')).toBeVisible();
     const chip = (id) => page.locator(`[data-doc-review-chips] [data-review-filter="${id}"]`).filter({ visible: true });
     await chip('approved').click();
     await expect(rowOf('plain')).toBeVisible();
@@ -103,6 +107,8 @@ test('document review: markup count, status and owner, filter chips', async ({ p
     await expect(rowOf('plain')).toHaveCount(0);
     await chip('mine').click();
     await expect(rowOf('plain')).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(page.locator('[data-home-filter-popover]')).toHaveCount(0);
 
     // Back to no status, nobody.
     await pickValue(page, panel, 'Review status', 'No status');
