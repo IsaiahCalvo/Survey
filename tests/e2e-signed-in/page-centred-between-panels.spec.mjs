@@ -141,3 +141,36 @@ test('Documents count row: count, Filter and Select are centred on one line', as
   await page.keyboard.press('Escape');
   await expect(popover).toHaveCount(0);
 });
+
+// KAL-907 round 5 (audit S1, S2, S6): the column head is its labels' height
+// (32.4 px with its line), the account chip's name is one line, and the
+// rail's Documents row keeps its count and fold chevron on Projects.
+test('Home round 5: column head height, one-line account name, the same rail on Projects', async ({ page }) => {
+  await page.addInitScript(() => {
+    for (const f of ['home-tags', 'home-shared-views', 'home-columns']) localStorage.setItem(`survey.flag.${f}`, '1');
+  });
+  await signIn(page, E2E_ACCOUNTS.owner);
+  await expect(page.getByText(E2E_DOCUMENT.name, { exact: true }).filter({ visible: true }).first()).toBeVisible({ timeout: 30_000 });
+  await page.waitForTimeout(500);
+  const read = () => page.evaluate(() => {
+    const shown = (sel) => [...document.querySelectorAll(sel)].find((e) => e.getClientRects().length);
+    const head = shown('.documents-desktop-card [data-home-view-button]')?.closest('[style*="sticky"]');
+    const name = shown('.side .who .name');
+    const docsRow = shown('[data-docs-nav-row]');
+    return {
+      head: head ? head.getBoundingClientRect().height : null,
+      nameLines: name ? Math.round(name.getBoundingClientRect().height / parseFloat(getComputedStyle(name).lineHeight)) : null,
+      count: docsRow ? Boolean(docsRow.querySelector('.nav-count')) : false,
+      chevron: docsRow ? Boolean(docsRow.querySelector('[data-docs-nav-toggle]')) : false,
+    };
+  });
+  const documents = await read();
+  if (documents.head != null) expect(Math.abs(documents.head - 32.4), `column head ${documents.head}`).toBeLessThan(0.6);
+  expect(documents.nameLines).toBe(1);
+  expect(documents.chevron).toBe(true);
+  await page.locator('.side .nav button', { hasText: 'Projects' }).first().click();
+  await expect(page.locator('.survey-hub.hub-tab-projects').first()).toBeVisible({ timeout: 15_000 });
+  const projects = await read();
+  expect(projects.chevron, 'the fold chevron stays on Projects').toBe(true);
+  expect(projects.count, 'the Documents count stays on Projects').toBe(documents.count);
+});

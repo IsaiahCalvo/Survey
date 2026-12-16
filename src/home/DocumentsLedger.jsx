@@ -1135,7 +1135,19 @@ export default function DocumentsLedger({
      collapsing to a glyph. */
   // KAL-926: the phone's Show choices (the desktop rail's views and labels).
   const phoneShowOn = (sharedViewsOn || tagsReady) && mapped.length > 0;
-  const phoneShowLabel = tagFilter || (homeView !== 'all' ? HOME_VIEW_LABEL[homeView] : null);
+  /* KAL-907 round 5 (phone audit S2, decision 13): the desktop Filter's
+     Project and Edited choices in this menu too (the phone has no Filter
+     button). Project is a tick list (any of them) that stays open for more
+     ticks; Edited is one pick that closes the menu, like Show and Sort. */
+  const phoneProjectsOn = mapped.length > 0 && filterProjects.length > 0;
+  const phoneEditedOn = mapped.length > 0;
+  const phoneFiltersOn = phoneShowOn || phoneProjectsOn || phoneEditedOn;
+  const pickedProjectLabel = projectFilter.length === 1
+    ? (filterProjects.find((p) => p.key === projectFilter[0])?.name || null)
+    : projectFilter.length > 1 ? `${projectFilter.length} projects` : null;
+  const phoneShowLabel = tagFilter || (homeView !== 'all' ? HOME_VIEW_LABEL[homeView] : null)
+    || pickedProjectLabel
+    || (editedFilter !== 'any' ? (EDITED_RANGES.find(([key]) => key === editedFilter)?.[1] || null) : null);
   const mobileSortControl = (
     <span className="documents-mobile-sort-control" ref={mobileSortRef}>
       <button
@@ -1196,9 +1208,55 @@ export default function DocumentsLedger({
                 );
               })}
               <div className="home-sort-menu-separator" role="separator" />
-              <div className="home-sort-menu-heading" role="presentation">Sort</div>
             </>
           ) : null}
+          {phoneProjectsOn ? (
+            <>
+              <div className="home-sort-menu-heading" role="presentation" data-home-phone-filter="project">Project</div>
+              {filterProjects.map((p) => {
+                const on = projectFilter.includes(p.key);
+                return (
+                  <button
+                    key={`p:${p.key}`}
+                    type="button"
+                    role="menuitemcheckbox"
+                    aria-checked={on}
+                    className={on ? 'active' : ''}
+                    data-home-phone-project={p.key}
+                    onClick={() => setProjectFilter((cur) => toggleInList(cur, p.key))}
+                  >
+                    <span className="home-sort-menu-label home-sort-menu-tag"><span>{p.name}</span></span>
+                    <span>{on ? '✓' : ''}</span>
+                  </button>
+                );
+              })}
+              <div className="home-sort-menu-separator" role="separator" />
+            </>
+          ) : null}
+          {phoneEditedOn ? (
+            <>
+              <div className="home-sort-menu-heading" role="presentation" data-home-phone-filter="edited">Edited</div>
+              {EDITED_RANGES.map(([key, text]) => {
+                const on = editedFilter === key;
+                return (
+                  <button
+                    key={`e:${key}`}
+                    type="button"
+                    role="menuitemradio"
+                    aria-checked={on}
+                    className={on ? 'active' : ''}
+                    data-home-phone-edited={key}
+                    onClick={() => { setEditedFilter(key); setMobileSortOpen(false); }}
+                  >
+                    <span>{text}</span>
+                    <span>{on ? '✓' : ''}</span>
+                  </button>
+                );
+              })}
+              <div className="home-sort-menu-separator" role="separator" />
+            </>
+          ) : null}
+          {phoneFiltersOn ? <div className="home-sort-menu-heading" role="presentation">Sort</div> : null}
           {sortOptions.map(([key, label]) => (
             <button
               key={key}

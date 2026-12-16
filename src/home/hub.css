@@ -1376,8 +1376,11 @@ html[data-look="suite"] .survey-hub :is(.nav button, .who > button):active {
     transition: opacity 140ms ease-out, transform 140ms ease-out, visibility 0s;
   }
 
+  /* KAL-907 round 5 (phone audit S1): 44 px rows, the phone's tap minimum
+     and every other phone menu row's height (--sheet-menu-item-h); they
+     were 32 px. */
   .survey-hub .hub-section-menu > button {
-    height: 32px;
+    height: var(--sheet-menu-item-h, 44px);
     padding: 0 10px 0 8px;
     display: flex;
     align-items: center;
