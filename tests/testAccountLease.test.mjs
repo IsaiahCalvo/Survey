@@ -663,6 +663,15 @@ test('every app-navigation Playwright harness has a machine-enforced auth classi
         source.includes('process.env')
         && source.includes('JOURNEY_EMAIL')
         && !/auth\.admin\.(?:createUser|deleteUser|updateUserById)|signInWithPassword|loadVerifiedTestAccounts/.test(source);
+    } else if (relativePath === 'scripts/live-speed-check.mjs') {
+      // Live speed check (KAL-944): the live journey's account and the agents'
+      // test account, both made by hand; it may only find them, never create
+      // or remove one.
+      classified =
+        source.includes('process.env')
+        && source.includes('SPEED_EMAIL')
+        && source.includes('SPEED_SUITE_EMAIL')
+        && !/auth\.admin\.(?:createUser|deleteUser|updateUserById)|signInWithPassword|loadVerifiedTestAccounts/.test(source);
     } else if (relativePath === 'agent-cli/mobile-annotations-e2e.mjs') {
       classified =
         source.includes('http://localhost:8091')
