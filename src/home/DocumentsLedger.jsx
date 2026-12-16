@@ -64,11 +64,12 @@ import { preloadPdfViewerNow } from '../utils/pdfViewerPrefetch.js';
 import {
   DENSITY_ROW, HOME_SORTS, contentBoxWidth, docsNavHasActive, LIST_DENSITIES, firstSortDir, homeLedgerColumns, homeViewCounts, inHomeView,
   matchesHomeSearch, readListView, relativeTime, sortHomeRows, tagCounts, writeListView,
-  HOME_COLUMN_OPTIONS, HOME_FILTER_TEXT, NO_PROJECT, homeColumnKeys, homeFilterActiveCount, passesEditedRange, passesLabelFilter,
+  EDITED_RANGES, HOME_COLUMN_OPTIONS, HOME_FILTER_TEXT, NO_PROJECT, homeColumnKeys, homeFilterActiveCount, passesEditedRange, passesLabelFilter,
   passesProjectFilter, projectFilterKey, readHomeColumns, toggleHomeColumn, toggleInList, writeHomeColumns,
 } from './homeLibrary.js';
 import { useHomeExtras } from './homeLibraryData.js';
 import { DocumentsSkeleton, ListRowsSkeleton } from '../components/Skeleton';
+import { clearDocumentsViewRequest, peekDocumentsViewRequest, publishDocumentsRail } from './documentsRail.js';
 import { HOME_VIEW_LABEL, HomeFilterButton, HomeNavSection, ViewCount, HomeTiles, ListViewButton, TagCell, TagPopover } from './HomeLibraryBits.jsx';
 import { ReviewChips, ReviewFields, ReviewLine, useDocumentReviews, useReviewPeople } from './DocumentReviewBits.jsx';
 import { EMPTY_REVIEW_FILTER, REVIEW_STATUSES, passesReviewFilter, reviewFilterIsEmpty, reviewStatusCounts, reviewStatus } from './documentReview.js';
@@ -390,11 +391,15 @@ export default function DocumentsLedger({
   const extrasOn = tagsOn || sharedViewsOn || columnsOn;
   const homeExtras = useHomeExtras({ userId: user?.id || null, tags: tagsOn, opened: columnsOn, shared: sharedViewsOn });
   const tagsReady = tagsOn && homeExtras.enabled;
-  const [homeView, setHomeView] = useState('all');
+  /* KAL-907 round 5 (S1): a view or label picked in the rail on another
+     Home page opens Documents on it (documentsRail.js). */
+  const [viewRequest] = useState(() => peekDocumentsViewRequest());
+  useEffect(() => { clearDocumentsViewRequest(viewRequest); }, [viewRequest]);
+  const [homeView, setHomeView] = useState(() => (sharedViewsOn && viewRequest?.view) || 'all');
   /* KAL-907 round 4: the picked labels (any of them), from the rail (one at
      a time) or the Filter popover (several). `tagFilter` is the one label
      the rail and the phone menu show as picked. */
-  const [tagFilters, setTagFilters] = useState([]);
+  const [tagFilters, setTagFilters] = useState(() => (tagsReady && viewRequest?.tag ? [viewRequest.tag] : []));
   const tagFilter = tagFilters.length === 1 ? tagFilters[0] : null;
   // The Filter popover's Project and Edited choices, and its Columns.
   const [projectFilter, setProjectFilter] = useState([]);
@@ -513,13 +518,26 @@ export default function DocumentsLedger({
     () => (tagsReady ? tagCounts(homeExtras.tagsByDoc, mapped.map((d) => d.id)) : []),
     [tagsReady, homeExtras.tagsByDoc, mapped],
   );
-  // A tag that no listed document carries any more stops filtering.
+  // A tag that no listed document carries any more stops filtering (once the
+  // labels are known: one picked on another page waits for them).
   useEffect(() => {
-    if (!tagFilters.length) return;
+    if (!tagFilters.length || !homeExtras.tagsKnown) return;
     const kept = tagFilters.filter((t) => tagRows.some((row) => row.tag.toLowerCase() === t.toLowerCase()));
     if (kept.length !== tagFilters.length) setTagFilters(kept);
-  }, [tagFilters, tagRows]);
+  }, [tagFilters, tagRows, homeExtras.tagsKnown]);
   const homeViews = sharedViewsOn ? ['all', 'shared-by-me', 'shared-with-me'] : [];
+  // KAL-907 round 5 (S1): what the rail's Documents fold shows, for the
+  // other Home pages (documentsRail.js, DocumentsRailNav.jsx).
+  useEffect(() => {
+    if (!sharedViewsOn && !tagsReady) return;
+    publishDocumentsRail({
+      userId: user?.id || null,
+      views: sharedViewsOn ? ['all', 'shared-by-me', 'shared-with-me'] : [],
+      counts: viewCounts,
+      tags: tagsReady ? tagRows : null,
+      tagsKnown: homeExtras.tagsKnown,
+    });
+  }, [sharedViewsOn, tagsReady, user?.id, viewCounts, tagRows, homeExtras.tagsKnown]);
   const pickHomeView = (next) => { setHomeView(next); setTagFilters([]); };
   // #2394: a label shows every document with it, so picking one leaves the
   // shared views for All (only the label shows as picked, and nothing else

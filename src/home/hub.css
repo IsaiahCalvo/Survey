@@ -141,8 +141,10 @@
 .survey-hub .nav-bottom { margin-top: auto; }
 .survey-hub .nav-bottom + .who { margin-top: 10px; }
 .survey-hub .who { margin-top: auto; display: flex; align-items: center; gap: 7px; padding-top: 10px; border-top: 1px solid var(--ink-500); }
-.survey-hub .who .name { font-size: 12px; font-weight: 600; line-height: 1.15; }
-.survey-hub .who .who-meta { font-size: 11px; color: var(--ink-200); }
+/* KAL-907 round 5 (S2): one line each, cut with an ellipsis, so a long
+   name never wraps and runs past the rail (the chip stays 1 line + meta). */
+.survey-hub .who .name { font-size: 12px; font-weight: 600; line-height: 1.15; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.survey-hub .who .who-meta { font-size: 11px; color: var(--ink-200); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .survey-hub .profile-signin {
   width: 100%;
   min-height: 32px;

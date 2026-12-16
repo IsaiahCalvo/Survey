@@ -1477,6 +1477,21 @@ const ICON_RENDERERS = {
         <path d="M4 7H20M4 12H20M4 17H20" stroke={color} strokeWidth="1.5" strokeLinecap="round" />
       </svg>
     ),
+    // KAL-907 round 5 (audit S7): the Home List view button's own glyph, a
+    // list of rows, so it no longer wears Select's listChecks beside Select.
+    listRows: (size, color, style, className) => (
+      <svg width={size} height={size} viewBox="0 0 24 24" fill="none" style={style} className={className}>
+        <path d="M4 6H4.01M4 12H4.01M4 18H4.01M9 6H20M9 12H20M9 18H20" stroke={color} strokeWidth="1.5" strokeLinecap="round" />
+      </svg>
+    ),
+    // KAL-907 round 5 (audits S3 / S10, decision 4): Connected Storage's one
+    // neutral cloud in every suite account menu (the dialog offers OneDrive
+    // and Google Drive, so no one brand's mark). House 1.5 on the 24 grid.
+    cloud: (size, color, style, className) => (
+      <svg width={size} height={size} viewBox="0 0 24 24" fill="none" style={style} className={className}>
+        <path d="M7 18.5H17.5C19.9853 18.5 22 16.4853 22 14C22 11.5147 19.9853 9.5 17.5 9.5C17.3605 9.5 17.2225 9.50634 17.0862 9.51876C16.3412 6.63168 13.7193 4.5 10.6 4.5C6.90589 4.5 3.9 7.50589 3.9 11.2C3.9 11.4067 3.90936 11.611 3.92767 11.8129C2.76549 12.6278 2 13.9774 2 15.5C2 17.1569 3.34315 18.5 5 18.5H7Z" stroke={color} strokeWidth="1.5" strokeLinejoin="round" />
+      </svg>
+    ),
     clock: (size, color, style, className) => (
       <svg width={size} height={size} viewBox="0 0 24 24" fill="none" style={style} className={className}>
         <circle cx="12" cy="12" r="9" stroke={color} strokeWidth="1.5" />

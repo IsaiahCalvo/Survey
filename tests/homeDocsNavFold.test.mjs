@@ -120,7 +120,9 @@ test('the rows below sit where they would with no fold, open or shut', () => {
 });
 
 test('the loading frame draws the same fold, so the rail does not jump', () => {
-  assert.match(LOADING, /const documentsNav = tab === 'documents' \? loadingDocumentsNav\(user\) : null;/);
+  // KAL-907 round 5: Projects and Templates take the hub's fold (undefined =
+  // "draw the hub's copy"), so the rail is the same on every page.
+  assert.match(LOADING, /const documentsNav = tab === 'documents' \? loadingDocumentsNav\(user\) : undefined;/);
   assert.match(LOADING, /documentsNav=\{documentsNav\}\s*documentsCount=\{documentsNav \? null : undefined\}/);
   // Same flags as DocumentsLedger: shared views, or labels the person can load.
   assert.match(LOADING, /isFeatureOn\('home-shared-views'\)/);

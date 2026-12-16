@@ -82,6 +82,13 @@ function readCache(userId) {
   }
 }
 
+/* KAL-907 round 5 (S1): the labels and shared list kept on this device, for
+   the rail on a page other than Documents before Documents has loaded them
+   (documentsRail.js). null when nothing is kept. */
+export function readCachedHomeExtras(userId) {
+  return userId ? readCache(userId) : null;
+}
+
 function writeCache(userId, state) {
   try {
     safeStorage()?.setItem(cacheKey(userId), JSON.stringify({

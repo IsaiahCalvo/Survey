@@ -29,6 +29,15 @@
   font-family: var(--font-ui);
 }
 
+/* KAL-907 round 5 (audit S1): when Settings closes, SurveyHub keeps it a
+   moment (MotionPresence marks its wrapper closing): the dim fades out over
+   the dialog exit time while the card fades to 0.98 (motion.css). */
+@media (prefers-reduced-motion: no-preference) {
+  [data-motion-state="closing"] > .account-settings-overlay {
+    animation: sv-fade-out var(--motion-dialog-exit) var(--ease-in) forwards;
+  }
+}
+
 .account-settings-modal {
   background: var(--surface-1);
   border-radius: var(--radius-dialog);

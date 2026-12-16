@@ -161,7 +161,9 @@ export default function HubLoading({ tab, onNav, user, templatesLocked = false, 
   // KAL-907 round 4: the review and register chip rows live in the Filter
   // popover now (DocumentsLedger), never over the list, so the loading list
   // holds no room for them.
-  const documentsNav = tab === 'documents' ? loadingDocumentsNav(user) : null;
+  // Projects and Templates take the hub's Documents fold (HubShell, KAL-907
+  // round 5), so the rail is the same on every page while they load.
+  const documentsNav = tab === 'documents' ? loadingDocumentsNav(user) : undefined;
   // The loaded list's columns and list size, as DocumentsLedger reads them.
   const columnsOn = tab === 'documents' && isFeatureOn('home-columns');
   const tagsReady = tab === 'documents' && isFeatureOn('home-tags') && homeExtrasAvailable(user?.id || null);

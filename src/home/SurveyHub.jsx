@@ -30,6 +30,8 @@ import { templateShareTarget } from './templateShareTarget';
 import { preloadedComponent } from '../utils/preloadedComponent';
 import { HubChromeContext, HubShell } from './HubShell';
 import HubLoading from './HubLoading';
+import MotionPresence from '../components/MotionPresence.jsx';
+import { useRailDocumentsNav } from './DocumentsRailNav.jsx';
 import useAutoRetryLoad from './useAutoRetryLoad';
 import { installOverlayScrollbars } from '../utils/overlayScrollbars';
 import { TEMPLATE_EDITOR_REQUEST_EVENT, hasTemplateEditorRequest } from './templateEditorRequest';
@@ -233,6 +235,10 @@ export default function SurveyHub({
     startTransition(() => setTab(nextTab));
   };
 
+  // KAL-907 round 5 (audit S1): the rail's Documents fold for the pages that
+  // draw none of their own, so the Documents row is the same on every page.
+  const documentsRail = useRailDocumentsNav({ user, documents, loading: documentsInitialLoading, onNav: navigateToTab });
+
   const shareDocuments = (docs) => {
     if (!docs || !docs.length) return;
     const single = docs.length === 1 ? docs[0] : null;
@@ -314,7 +320,7 @@ export default function SurveyHub({
   );
 
   return (
-    <HubChromeContext.Provider value={{ user, onSettings: openSettings, onConnectedStorage: openConnectedStorage, onSignOut, onSignIn, openProfileMenu, setOpenProfileMenu }}>
+    <HubChromeContext.Provider value={{ user, onSettings: openSettings, onConnectedStorage: openConnectedStorage, onSignOut, onSignIn, openProfileMenu, setOpenProfileMenu, documentsRail }}>
       {tab === 'documents' && (
         documentsInitialLoading ? (
           <HubLoading {...common} tab="documents" primaryAction={documentsPrimaryAction} />
@@ -449,15 +455,23 @@ export default function SurveyHub({
       {/* Settings page — shown full-screen over the hub. AccountSettings
           renders its own fixed overlay with a close (×) button in its
           header, which is the way back to the hub. */}
-      {settingsOpen && user && (
-        <Suspense fallback={null}>
-          <AccountSettings
-            isOpen
-            initialTab={settingsTab}
-            onClose={() => { setSettingsOpen(false); setSettingsTab(null); }}
-          />
-        </Suspense>
-      )}
+      {/* KAL-907 round 5 (audit S1): Settings leaves as it came, the card
+          fading to 0.98 and the dim fading out (120 ms, MotionPresence), where
+          it used to vanish in one frame. The wrapper is the element the
+          presence marks; it draws no box of its own. */}
+      <Suspense fallback={null}>
+        <MotionPresence open={Boolean(settingsOpen && user)} kind="dialog">
+          {settingsOpen && user ? (
+            <div className="account-settings-presence" data-account-settings-presence="" style={{ display: 'contents' }}>
+              <AccountSettings
+                isOpen
+                initialTab={settingsTab}
+                onClose={() => { setSettingsOpen(false); setSettingsTab(null); }}
+              />
+            </div>
+          ) : null}
+        </MotionPresence>
+      </Suspense>
       {teamsConfig && user && (
         <Suspense fallback={null}>
           <TeamsPinPanel projects={projects} documents={documents} loading={projectsInitialLoading} />

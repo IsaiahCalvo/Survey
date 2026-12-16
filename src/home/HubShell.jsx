@@ -21,6 +21,7 @@ import { walkthruAppUrl } from '../suite/suiteApps.js';
 import { exitMs } from '../utils/motion.js';
 import Expander from '../components/Expander.jsx';
 import { docsNavCountPlacement, nextDocsNavOpen, readDocsNavOpen, writeDocsNavOpen } from './homeLibrary.js';
+import { accountDisplayName } from './accountName.js';
 
 const IS_MAC = typeof navigator !== 'undefined'
   && /(Mac|iPhone|iPod|iPad)/i.test(`${navigator.platform || ''} ${navigator.userAgent || ''}`);
@@ -363,7 +364,8 @@ export const ProfileMenu = ({ userName, userMeta, showArchive = false, showShort
     );
   }
 
-  const name = user?.name || user?.email?.split('@')[0] || userName;
+  // KAL-907 round 5 (S2): never the email as the name (accountName.js).
+  const name = accountDisplayName(user, userName);
   const email = user?.email || '';
   const initials = initialsOf(name);
   const menuLayer = (
@@ -378,7 +380,7 @@ export const ProfileMenu = ({ userName, userMeta, showArchive = false, showShort
               setConfirmSignOut(false);
             }}
           />}
-          <div ref={closing ? undefined : menuRef} {...(closing ? { 'data-motion-state': 'closing', 'data-motion-kind': 'menu', 'aria-hidden': 'true', inert: true } : {})} className="profile-menu-popup" role="menu" aria-label="Account menu" data-side={placement === 'down' ? 'bottom' : 'top'} style={{ position: 'absolute', ...(placement === 'down' ? { position: 'fixed', top: anchor?.top ?? 0, right: anchor?.right ?? 8, visibility: anchor ? 'visible' : 'hidden' } : { bottom: 'calc(100% + 6px)', left: 0 }), width: 270, background: 'var(--ink-700)', border: '1px solid var(--ink-500)', borderRadius: 10, boxShadow: '0 16px 40px rgba(0,0,0,0.5)', overflow: 'hidden', zIndex: 50 }}>
+          <div ref={closing ? undefined : menuRef} {...(closing ? { 'data-motion-state': 'closing', 'data-motion-kind': 'menu', 'aria-hidden': 'true', inert: true } : {})} className="profile-menu-popup" role="menu" aria-label="Account menu" data-side={placement === 'down' ? 'bottom' : 'top'} style={{ position: 'absolute', ...(placement === 'down' ? { position: 'fixed', top: anchor?.top ?? 0, right: anchor?.right ?? 8, visibility: anchor ? 'visible' : 'hidden' } : { bottom: 'calc(100% + 6px)', left: 0 }), width: 270, background: 'var(--surface-2)', border: '1px solid var(--border)', borderRadius: 'var(--radius-md)', boxShadow: 'var(--shadow-popover)', overflow: 'hidden', zIndex: 50 }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: 10, padding: 12 }}>
               <Avatar initials={initials} id={user?.id || email || name} size={34} />
               <div style={{ minWidth: 0 }}>
@@ -386,7 +388,7 @@ export const ProfileMenu = ({ userName, userMeta, showArchive = false, showShort
                 {email ? <div style={{ fontSize: 11, color: 'var(--ink-200)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{email}</div> : null}
               </div>
             </div>
-            <div style={{ height: 1, background: 'var(--ink-500)' }} />
+            <div style={{ height: 1, background: 'var(--border)' }} />
             <div className="profile-menu-actions" style={{ padding: 4 }}>
               {showArchive && (
                 <button
@@ -396,15 +398,15 @@ export const ProfileMenu = ({ userName, userMeta, showArchive = false, showShort
                   style={tab === 'archive' ? { color: 'var(--text-1)', fontWeight: 600 } : undefined}
                   onClick={() => { setOpen(false); setConfirmSignOut(false); onNav && onNav('archive'); }}
                 >
-                  <Icon name="clock" size={15} color={tab === 'archive' ? 'var(--gold)' : 'var(--ink-200)'} />Archive
+                  <Icon name="clock" size={14} color={tab === 'archive' ? 'var(--gold)' : 'var(--ink-200)'} />Archive
                 </button>
               )}
               <button type="button" role="menuitem" className="hub-menu__item" onClick={() => { setOpen(false); setConfirmSignOut(false); onSettings && onSettings(); }}>
-                <Icon name="settings" size={15} color="var(--ink-200)" />Settings / Account
+                <Icon name="settings" size={14} color="var(--ink-200)" />Settings / Account
               </button>
               {onConnectedStorage && (
                 <button type="button" role="menuitem" className="hub-menu__item" onClick={() => { setOpen(false); setConfirmSignOut(false); onConnectedStorage(); }}>
-                  <Icon name="oneDrive" size={15} color="var(--ink-200)" />Connected Storage
+                  <Icon name="cloud" size={14} color="var(--ink-200)" />Connected Storage
                 </button>
               )}
               {/* KAL-444: Home's visible way into the shortcuts sheet (the
@@ -412,12 +414,12 @@ export const ProfileMenu = ({ userName, userMeta, showArchive = false, showShort
                   only — the phone instance has no keyboard to describe. */}
               {showShortcuts && (
                 <button type="button" role="menuitem" className="hub-menu__item" onClick={() => { setOpen(false); setConfirmSignOut(false); openKeyboardShortcuts(); }}>
-                  <Icon name="keyboard" size={15} color="var(--ink-200)" />Keyboard shortcuts
+                  <Icon name="keyboard" size={14} color="var(--ink-200)" />Keyboard shortcuts
                 </button>
               )}
               {helpOn && (
                 <button type="button" role="menuitem" className="hub-menu__item" data-help-menu-item onClick={() => { setOpen(false); setConfirmSignOut(false); setHelpOpen(true); }}>
-                  <Icon name="infoCircle" size={15} color="var(--ink-200)" />Help &amp; support
+                  <Icon name="infoCircle" size={14} color="var(--ink-200)" />Help &amp; support
                 </button>
               )}
               {confirmSignOut ? (
@@ -430,7 +432,7 @@ export const ProfileMenu = ({ userName, userMeta, showArchive = false, showShort
                 </div>
               ) : (
                 <button type="button" role="menuitem" className="hub-menu__item is-danger profile-menu-signout" onClick={() => setConfirmSignOut(true)}>
-                  <Icon name="signout" size={15} color="var(--danger)" />Sign out
+                  <Icon name="signout" size={14} color="var(--danger)" />Sign out
                 </button>
               )}
             </div>
@@ -722,9 +724,18 @@ const NavCount = ({ value }) => (value == null
   ? <span className="nav-count is-pending" aria-hidden="true" data-count-pending="" />
   : <span className="nav-count">{value}</span>);
 
-export const HubShell = ({ tab, onNav, title, mobileTitle = null, subtitle, actions, children, userName = 'You', userMeta = undefined, templatesLocked = false, mobileSwipeSurfaceRef = undefined, dropProps = undefined, projectDrop = null, documentsNav = null, documentsCount = undefined, documentsNavActive = false }) => {
+export const HubShell = ({ tab, onNav, title, mobileTitle = null, subtitle, actions, children, userName = 'You', userMeta = undefined, templatesLocked = false, mobileSwipeSurfaceRef = undefined, dropProps = undefined, projectDrop = null, documentsNav: ownDocumentsNav = undefined, documentsCount: ownDocumentsCount = undefined, documentsNavActive: ownDocumentsNavActive = false }) => {
   const tip = useTooltip();
   const expoNativeShell = isExpoNativeShell();
+  /* KAL-907 round 5 (audit S1): a page that draws no Documents fold of its
+     own (Projects, Templates, Archive, Library) takes the hub's copy
+     (SurveyHub, DocumentsRailNav.jsx), so the Documents row keeps its count
+     and chevron on every Home page. null from a page means "no fold". */
+  const { documentsRail = null } = useContext(HubChromeContext);
+  const borrowed = ownDocumentsNav === undefined;
+  const documentsNav = borrowed ? (documentsRail?.nav ?? null) : ownDocumentsNav;
+  const documentsCount = borrowed ? (documentsRail ? documentsRail.count : undefined) : ownDocumentsCount;
+  const documentsNavActive = borrowed ? false : ownDocumentsNavActive;
   const [docsNavOpen, toggleDocsNav] = useDocsNavOpen(documentsNavActive);
   const docsNavId = 'hub-documents-nav';
 
