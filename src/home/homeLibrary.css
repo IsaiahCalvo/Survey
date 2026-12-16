@@ -15,7 +15,10 @@
    one, it carries the highlight and "Documents" above it reads as the open
    heading: bright and bold, no fill. Two stacked fills looked like two
    things were chosen. */
-.survey-hub .nav button.active:has(+ * .home-nav-item.active) { background: transparent; font-weight: 600; }
+/* KAL-907 round 3: Documents sits in .nav-docs-row and its views in the
+   fold beside it (HubShell). Folded shut, the fold leaves the page and
+   Documents takes the fill again, so the pick still shows. */
+.survey-hub .nav .nav-docs-row:has(+ .nav-docs-fold .home-nav-item.active) > button.active { background: transparent; font-weight: 600; }
 .survey-hub .home-nav-item.is-pending { pointer-events: none; }
 .survey-hub .home-nav-pending-bar { display: inline-block; vertical-align: middle; height: 8px; border-radius: var(--radius-xs); background: currentColor; opacity: .18; }
 .survey-hub .home-nav-empty { padding: 4px 8px 4px 30px; font-size: 11px; color: var(--text-3); }

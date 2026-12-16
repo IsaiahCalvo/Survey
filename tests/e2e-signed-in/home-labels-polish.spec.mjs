@@ -58,6 +58,8 @@ test.describe('Home labels, desktop', () => {
     const name = `HLP desk ${RUN}.pdf`;
     const docId = await addDoc(admin, ownerId, name);
     const label = `offline-${RUN}`.slice(0, 30);
+    // KAL-907 round 3: the views and labels fold under Documents, shut by default.
+    await page.addInitScript(() => { localStorage.setItem('kalvoe.home.docsNavOpen', '1'); });
     await page.addInitScript((flags) => { for (const f of flags) localStorage.setItem(`survey.flag.${f}`, '1'); }, FLAGS);
     try {
       await signIn(page, E2E_ACCOUNTS.owner);
@@ -160,6 +162,8 @@ test.describe('Home labels, loading', () => {
     await must('share out', admin.from('document_collaborators').insert({ document_id: docId, user_id: editorId, role: 'viewer', status: 'active' }));
     await must('label', admin.from('document_tags').insert({ user_id: ownerId, document_id: docId, tag: label }));
     // A new device, with the shared list and the labels held back.
+    // KAL-907 round 3: the views and labels fold under Documents, shut by default.
+    await page.addInitScript(() => { localStorage.setItem('kalvoe.home.docsNavOpen', '1'); });
     await page.addInitScript((flags) => {
       for (const f of flags) localStorage.setItem(`survey.flag.${f}`, '1');
       for (const key of Object.keys(localStorage)) if (key.startsWith('survey.home.extras.')) localStorage.removeItem(key);
@@ -219,6 +223,8 @@ test.describe('Home labels, phone', () => {
     const docId = await addDoc(admin, ownerId, name);
     const label = `phone-${RUN}`.slice(0, 30);
     await must('label', admin.from('document_tags').insert({ user_id: ownerId, document_id: docId, tag: label }));
+    // KAL-907 round 3: the views and labels fold under Documents, shut by default.
+    await page.addInitScript(() => { localStorage.setItem('kalvoe.home.docsNavOpen', '1'); });
     await page.addInitScript((flags) => {
       for (const f of flags) localStorage.setItem(`survey.flag.${f}`, '1');
       for (const key of Object.keys(localStorage)) if (key.startsWith('survey.home.extras.')) localStorage.removeItem(key);

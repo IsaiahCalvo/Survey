@@ -177,7 +177,9 @@ test('stylesheets switch layouts on the shared phone/desktop media queries only'
     assert.doesNotMatch(text, /@media[^{]*\((?:max-width:\s*720px|min-width:\s*721px)\)/, `${file} still switches at a 720px window`);
   }
   assert.ok(phoneBlocks >= 14, `expected the phone blocks to use PHONE_LAYOUT_MEDIA (found ${phoneBlocks})`);
-  assert.equal(read('src/home/hub.css').split(`@media ${DESKTOP_LAYOUT_MEDIA} {`).length - 1, 2);
+  // 3: KAL-907 6(b) adds the desktop-only container on the Documents body
+  // (the preview pane hides on a narrow card; the phone has no pane).
+  assert.equal(read('src/home/hub.css').split(`@media ${DESKTOP_LAYOUT_MEDIA} {`).length - 1, 3);
 });
 
 function walk(dir, out = []) {

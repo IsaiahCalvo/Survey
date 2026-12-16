@@ -8,6 +8,33 @@
 import { HubShell, Icon, SEARCH_SHORTCUT_LABEL } from './HubShell';
 import { DocumentsSkeleton, ProjectsSkeleton, TemplatesSkeleton } from '../components/Skeleton';
 import { isFeatureOn } from '../featureFlags.js';
+import { HomeNavSection } from './HomeLibraryBits.jsx';
+import { homeExtrasAvailable } from './homeLibraryData.js';
+
+const noop = () => {};
+const PENDING_COUNTS = Object.freeze({ all: null, 'shared-by-me': null, 'shared-with-me': null });
+
+/* KAL-907 round 3: the side bar's Documents fold, as DocumentsLedger draws it
+   (same flags, same remembered open state in HubShell), its counts grey until
+   the list lands. Folded by default, so a new visitor's rail is the loaded
+   rail from the first frame; opened, its rows hold their places. */
+const loadingDocumentsNav = (user) => {
+  const sharedViewsOn = isFeatureOn('home-shared-views');
+  const tagsReady = isFeatureOn('home-tags') && homeExtrasAvailable(user?.id || null);
+  if (!sharedViewsOn && !tagsReady) return null;
+  return (
+    <HomeNavSection
+      views={sharedViewsOn ? ['all', 'shared-by-me', 'shared-with-me'] : []}
+      view="all"
+      counts={PENDING_COUNTS}
+      tags={tagsReady ? [] : null}
+      tagsKnown={false}
+      tag={null}
+      onView={noop}
+      onTag={noop}
+    />
+  );
+};
 
 const Block = ({ className = '', style }) => (
   <span className={`hub-loading-space ${className}`} style={style} aria-hidden="true" />
@@ -128,6 +155,7 @@ export default function HubLoading({ tab, onNav, user, templatesLocked = false, 
   // The chip rows are hidden by default (owner 2026-12-12), so hold no room for them.
   const filterChipsOn = tab === 'documents' && isFeatureOn('home-filter-chips');
   const chipRows = filterChipsOn ? [reviewChips && 'review', registerOn && 'register'].filter(Boolean) : [];
+  const documentsNav = tab === 'documents' ? loadingDocumentsNav(user) : null;
 
   return (
     <HubShell
@@ -138,6 +166,8 @@ export default function HubLoading({ tab, onNav, user, templatesLocked = false, 
       actions={<LoadingHeader tab={tab} primaryAction={primaryAction} exportList={registerOn} />}
       userName={user?.name || user?.email?.split('@')[0] || 'You'}
       templatesLocked={templatesLocked}
+      documentsNav={documentsNav}
+      documentsCount={documentsNav ? null : undefined}
     >
       <section className="hub-loading-region" aria-busy="true">
         {tab === 'projects' ? <ProjectsSkeleton />
