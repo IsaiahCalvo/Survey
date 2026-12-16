@@ -1,0 +1,7 @@
+nightly (https://survey-nightly.kalvoe.com/) Dec 16 2026, times UTC
+-- /api/analytics/track requests:
+2026-12-16T21:12:44.380Z POST https://surveytool.app/api/analytics/track FAILED net::ERR_FAILED
+-- console errors/warnings:
+2026-12-16T21:12:44.380Z error Access to fetch at 'https://surveytool.app/api/analytics/track' from origin 'https://survey-nightly.kalvoe.com' has been blocked by CORS policy: Response to preflight request doesn't pass access control check: No 'Access-Control-Allow-Origin' header is present on the requested resource.
+2026-12-16T21:12:44.380Z error Failed to load resource: net::ERR_FAILED
+2026-12-16T21:12:44.381Z warning [Survey analytics] Collector unavailable {reason: network_error, status: 0}
