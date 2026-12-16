@@ -541,7 +541,12 @@ function uniqueCopy(fixture, name) {
 }
 
 async function openSurveyHome(page) {
-  await page.goto(`${SURVEY}/`, { waitUntil: 'domcontentloaded', timeout: STEP_TIMEOUT_MS });
+  // The app can start its own navigation (a reload after a tab closes) while
+  // this one runs, which aborts it; going again once is the same page load.
+  await page.goto(`${SURVEY}/`, { waitUntil: 'domcontentloaded', timeout: STEP_TIMEOUT_MS }).catch(async (error) => {
+    if (!/ERR_ABORTED|interrupted by another navigation/.test(String(error?.message))) throw error;
+    await page.goto(`${SURVEY}/`, { waitUntil: 'domcontentloaded', timeout: STEP_TIMEOUT_MS });
+  });
   if (!(await surveySignedIn(page, STEP_TIMEOUT_MS))) throw failWith(page, 'Survey Home is not signed in', true);
 }
 
