@@ -71,6 +71,13 @@ on:
       - 'package.json'
       - 'package-lock.json'
       - '.github/workflows/e2e-signed-in.yml'
+      # 2026-12-16 (KAL-944) — notes and unit tests kept beside the code in
+      # src/ change nothing the browser runs, so a PR that touches only those
+      # (and nothing listed above) skips the eight shards. Negations must stay
+      # last: GitHub applies the list in order.
+      - '!src/**/*.md'
+      - '!src/**/__tests__/**'
+      - '!src/**/*.test.*'
 
 concurrency:
   group: e2e-signed-in-${{ github.ref }}

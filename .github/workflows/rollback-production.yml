@@ -34,6 +34,10 @@ jobs:
       cancel-in-progress: false
     runs-on: ubuntu-latest
     timeout-minutes: 5
+    permissions:
+      contents: read
+      # Start Deploy nightly and the stable phone app build afterwards.
+      actions: write
     env:
       VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
       TEAM: team_uLSMMTmD4LhtDBm9qJ8DV59v
@@ -87,3 +91,19 @@ jobs:
           [ "$now" = "$target" ] || { echo "::error::$DOMAIN still points at $now"; exit 1; }
           echo "$DOMAIN now serves $target. The next normal production deploy takes it back." | tee -a "$GITHUB_STEP_SUMMARY"
           curl --silent "https://$DOMAIN/release.json?t=$(date +%s)" || true
+
+      # 2026-12-16 (KAL-944) — Deploy nightly and Mobile app builds used to
+      # follow every finish of "Deploy production" (up to every 15 minutes), so
+      # they caught up with a rollback on their own. They are now started only
+      # after a real deploy, so a rollback starts them itself: nightly moves to
+      # the commit production now serves, and the stable phone app is rebuilt
+      # from it if it differs.
+      - name: Bring Nightly and the stable phone app in step
+        if: success() && inputs.dry_run != true
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          gh workflow run deploy-nightly.yml --ref main -f after_deploy=true
+          gh workflow run mobile-app-builds.yml --ref main -f channel=stable -f after_deploy=true
