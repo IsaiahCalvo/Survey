@@ -236,14 +236,15 @@ test('S9: the Ctrl K hint draws in the suite mono (Geist Mono), not an unshipped
 
 /* ---- S12: every 14 px tick box on Home is rounded 3 px ---- */
 
-test('S12: project, template and archive tick boxes are rounded 3 px like the document rows\'', () => {
+test('S12: every 14 px tick box on Home reads one 3 px corner, --radius-check', () => {
+  assert.match(read('../src/styles/tokens.css'), /--radius-check: 3px;/);
+  assert.match(rule(HUB_CSS, '.survey-hub .documents-row-check__box'), /border-radius: var\(--radius-check, 3px\);/);
   for (const path of ['../src/home/ProjectsFolderTree.jsx', '../src/home/TemplatesEditor.jsx', '../src/home/ArchiveScreen.jsx']) {
     const src = read(path);
-    const boxes = src.split('\n').filter((line) => /width: 14, height: 14/.test(line) && /borderRadius: \d/.test(line));
-    for (const line of boxes) assert.doesNotMatch(line, /borderRadius: 2\b/, `${path}: ${line.trim().slice(0, 80)}`);
+    const boxes = src.split('\n').filter((line) => /width: 14, height: 14/.test(line) && /1\.4px solid/.test(line) && /borderRadius:/.test(line));
+    for (const line of boxes) assert.match(line, /borderRadius: 'var\(--radius-check\)'/, `${path}: ${line.trim().slice(0, 80)}`);
   }
-  assert.match(read('../src/home/ArchiveScreen.jsx'), /borderRadius: 3, display: 'flex', alignItems: 'center', justifyContent: 'center',/);
-  assert.match(rule(HUB_CSS, '.survey-hub .documents-row-check__box'), /border-radius: 3px;/);
+  assert.match(read('../src/home/ArchiveScreen.jsx'), /borderRadius: 'var\(--radius-check\)', display: 'flex', alignItems: 'center', justifyContent: 'center',/);
 });
 
 /* ---- Interaction S1: exits ---- */

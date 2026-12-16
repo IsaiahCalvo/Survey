@@ -5850,7 +5850,7 @@ html[data-mobile-viewport="locked"] .hub-autowidth::after {
   height: 14px;
   box-sizing: border-box;
   border: 1.4px solid var(--border-strong);
-  border-radius: 3px;
+  border-radius: var(--radius-check, 3px);
   background: transparent;
   display: grid;
   place-items: center;

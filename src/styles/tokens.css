@@ -418,6 +418,10 @@
      Sign in, Share, Redact, the prompt dialogs, theme.js BORDERS.radius.xl),
      so it is the one value now. Phone sheets keep --radius-lg. */
   --radius-dialog: 10px;
+  /* KAL-907 round 5 (audit S12): one corner for every 14 px tick box on Home
+     (document, project, template and archive rows), the document rows' 3 px.
+     The other suite apps copy it. */
+  --radius-check: 3px;
 
   /* --- ONE CALM ALERT (owner 2026-10-02) ------------------------------- */
   /* An error box is a soft red tint inside a thin red edge all the way

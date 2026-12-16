@@ -449,7 +449,7 @@ export default function ArchiveScreen({
       width: 14, height: 14,
       border: `1.4px solid ${checked ? 'var(--gold)' : 'var(--border-strong)'}`,
       background: checked ? 'var(--gold)' : 'transparent',
-      borderRadius: 3, display: 'flex', alignItems: 'center', justifyContent: 'center',
+      borderRadius: 'var(--radius-check)', display: 'flex', alignItems: 'center', justifyContent: 'center',
     }}>
       {checked && <AppIcon name="check" size={10} color="var(--accent-text)" />}
     </span>
