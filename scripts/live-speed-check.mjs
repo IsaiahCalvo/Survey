@@ -37,7 +37,7 @@
 // never touched. Exit 0 = every item measured, 1 = something failed (the
 // report still lists every number it got).
 
-import { chooseFileFromHome } from '../tests/e2e-signed-in/homeNewImport.mjs';
+import { chooseFileFromHome, homeNewButton } from '../tests/e2e-signed-in/homeNewImport.mjs';
 import { dragPage, tool } from '../debug/scenarios/test-plan/tp-actions.mjs';
 import { randomUUID } from 'node:crypto';
 import { appendFileSync, mkdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
@@ -142,16 +142,17 @@ async function measure(id, app, name, runs, fn) {
 // stored PDFs) and then reloaded warm, 3 times each. `predicate` answers
 // { t, kind, ... } once the page is drawn; t0 is taken just before the
 // navigation starts.
-async function coldAndWarm({ id, app, name, state, url, predicate, what, check }) {
+async function coldAndWarm({ id, app, name, state, url, predicate, arg = null, what, check, prepare }) {
   const cold = newItem(`${id}-cold`, app, `${name} (cold)`);
   const warm = newItem(`${id}-warm`, app, `${name} (warm reload)`);
   for (let i = 0; i < RUNS && !cold.skipped; i += 1) {
     const context = await browser.newContext({ storageState: state, viewport: VIEWPORT });
+    await prepare?.(context);
     const page = await context.newPage();
     const load = async (go) => {
       const t0 = Date.now();
       await go();
-      const { t, ...drawn } = await waitInPage(page, predicate, null, STEP_TIMEOUT_MS, what);
+      const { t, ...drawn } = await waitInPage(page, predicate, arg, STEP_TIMEOUT_MS, what);
       check?.(drawn, page);
       return { ms: t - t0, ...drawn, note: drawn.kind };
     };
@@ -209,6 +210,14 @@ function trackNetwork(context) {
       const timing = request.timing();
       const sizes = failed ? null : await request.sizes().catch(() => null);
       const response = failed ? null : await request.response().catch(() => null);
+      // A File or FormData body (Storage uploads) is not visible to the
+      // browser's network log, so sizes() says 0; the sent Content-Length
+      // header still says how many bytes went out.
+      let requestBytes = sizes?.requestBodySize ?? 0;
+      if (!requestBytes && !['GET', 'HEAD', 'OPTIONS'].includes(request.method())) {
+        const length = Number(await request.headerValue('content-length').catch(() => null));
+        requestBytes = length > 0 ? length : (request.postDataBuffer()?.length ?? 0);
+      }
       const start = timing.startTime;
       const end = timing.responseEnd >= 0 ? start + timing.responseEnd : Date.now();
       entries.push({
@@ -220,7 +229,7 @@ function trackNetwork(context) {
         contentType: (await response?.headerValue('content-type').catch(() => null)) || '',
         start,
         end,
-        requestBytes: sizes?.requestBodySize ?? 0,
+        requestBytes,
         responseBytes: sizes?.responseBodySize ?? 0,
       });
     } catch {
@@ -254,8 +263,15 @@ const isPdfBytes = (entry) => entry.method === 'GET' && (
   || /\/storage\/v1\/object\/(sign\/|authenticated\/|public\/)?documents\//.test(entry.url)
   || entry.host === 'r2.cloudflarestorage.com'
 );
-const isPdfUpload = (entry) => ['POST', 'PUT', 'PATCH'].includes(entry.method)
-  && (/\/storage\/v1\/object\/documents\//.test(entry.url) || /\/storage\/v1\/upload\/resumable/.test(entry.url));
+// Survey stores a PDF with supabase-js storage.upload (useStorage().uploadDocument
+// in src/hooks/useDatabase.js): one POST of the whole file to
+// /storage/v1/object/documents/<user>/<document id>.pdf. A signed upload URL,
+// a resumable (TUS) upload or an R2 PUT is counted too, should it change.
+const isPdfUpload = (entry) => ['POST', 'PUT', 'PATCH'].includes(entry.method) && (
+  /\/storage\/v1\/object\/(upload\/sign\/)?documents\//.test(entry.url)
+  || /\/storage\/v1\/upload\/resumable/.test(entry.url)
+  || entry.host === 'r2.cloudflarestorage.com'
+);
 const isFloorImage = (entry) => entry.method === 'GET' && (
   entry.type === 'image'
   || /^image\//i.test(entry.contentType)
@@ -286,7 +302,10 @@ async function waitInPage(page, predicate, arg, timeoutMs = STEP_TIMEOUT_MS, wha
 }
 
 // Survey Home: a document row (list or tiles), or the empty list's line.
-const surveyListDrawn = () => {
+// `expectRows`: the account lists documents, so the empty line is only a
+// frame before the list (src/home/DocumentsLedger.jsx paints "No documents
+// yet" while `documents` is []) and the wait goes on to the rows.
+const surveyListDrawn = ({ expectRows = 0 } = {}) => {
   const shown = (el) => {
     const box = el.getBoundingClientRect();
     return box.width > 0 && box.height > 0 && !el.closest('[inert], [aria-hidden="true"], .survey-pdfjs-page-div');
@@ -294,7 +313,7 @@ const surveyListDrawn = () => {
   const rows = [...document.querySelectorAll('[data-document-id]')].filter(shown);
   if (rows.length) return { t: Date.now(), kind: 'rows', rows: rows.length };
   const empty = document.evaluate("//*[normalize-space(text())='No documents yet']", document, null, 9, null).singleNodeValue;
-  if (empty && shown(empty)) return { t: Date.now(), kind: 'empty', rows: 0 };
+  if (empty && shown(empty) && !expectRows) return { t: Date.now(), kind: 'empty', rows: 0 };
   return false;
 };
 
@@ -318,16 +337,50 @@ const walkListDrawn = () => {
   return false;
 };
 
-// Walkthru walk: the first floor drawn — its first-page preview picture, the
-// PDF page canvas, or a picture floor.
+// Walkthru walk: the first floor drawn. Walkthru's /walkthroughs/<id> route
+// (apps/web/src/app/walkthroughs/[id]/page.tsx) mounts WalkthroughMount, which
+// shows the first-page preview picture (tab-shell/walkthrough-loading.tsx,
+// data-testid="pdf-first-page-preview") and hands the payload to TabShell; the
+// viewer layer then draws page 1 on a canvas under [data-page-index="0"]
+// (viewer/pdf-base-scale-page.tsx, inside data-testid="pdf-renderer") or a
+// picture floor in data-testid="asset-canvas". The same two marks are the
+// app's own "first page is on screen" check (deferred-walkthrough-viewer.tsx).
+// Every match is looked at (a hidden copy can come first), only on the layer
+// on screen. States after which nothing will draw end the wait with a reason.
 const floorDrawn = () => {
-  const ready = (img) => img && img.complete && img.naturalWidth > 0 && img.getBoundingClientRect().width > 0;
-  if (ready(document.querySelector('[data-testid="pdf-first-page-preview"]'))) return { t: Date.now(), kind: 'pdf preview picture' };
-  const canvas = document.querySelector('[data-testid="pdf-renderer"] canvas');
-  if (canvas && canvas.width > 0 && canvas.getBoundingClientRect().width > 0) return { t: Date.now(), kind: 'pdf canvas' };
-  if (ready(document.querySelector('[data-testid="asset-canvas"] img'))) return { t: Date.now(), kind: 'picture' };
-  if (document.querySelector('[data-testid="asset-canvas"][data-state="missing-url"]')) return { t: Date.now(), kind: 'missing' };
+  const onScreen = (el) => {
+    if (el.closest('[inert], [hidden], [data-tab-layer][aria-hidden="true"]')) return false;
+    const box = el.getBoundingClientRect();
+    const style = getComputedStyle(el);
+    return box.width > 0 && box.height > 0 && style.display !== 'none' && style.visibility !== 'hidden';
+  };
+  const picture = (img) => img.complete && img.naturalWidth > 0 && onScreen(img);
+  const any = (selector, ok) => [...document.querySelectorAll(selector)].some(ok);
+  const t = Date.now();
+  if (any('[data-testid="pdf-first-page-preview"], [data-pdf-first-page-preview="true"]', picture)) return { t, kind: 'pdf preview picture' };
+  if (any('[data-page-index="0"] canvas, [data-testid="pdf-renderer"] [data-pdf-base-raster] canvas',
+    (canvas) => canvas.width > 0 && canvas.height > 0 && onScreen(canvas))) return { t, kind: 'pdf canvas' };
+  if (any('[data-testid="asset-canvas"] img, [data-page-index="0"] [data-pdf-page-preview]', picture)) return { t, kind: 'picture' };
+  // Nothing will draw after these.
+  const shown = (selector) => any(selector, onScreen);
+  if (shown('[data-testid="viewer-empty-state"]')) return { t, kind: 'empty', end: 'the walk has no floor plan (empty state)' };
+  if (shown('[data-testid="asset-canvas"][data-state="missing-url"]')) return { t, kind: 'missing', end: 'the first floor has no file link' };
+  if (shown('[data-wrong-account]')) return { t, kind: 'wrong-account', end: 'the walk belongs to another account' };
+  const failure = [...document.querySelectorAll('[role="alert"]')].find((el) => onScreen(el)
+    && !el.closest('[data-load-failure="compact"]')
+    && /Couldn.t load|not found|isn.t available/i.test(el.textContent || ''));
+  if (failure) return { t, kind: 'error', end: `the page shows: ${failure.textContent.replace(/\s+/g, ' ').trim().slice(0, 120)}` };
+  if (/^\/auth(\/|$)/.test(location.pathname)) return { t, kind: 'signed-out', end: 'Walkthru sent the walk to its sign-in page' };
   return false;
+};
+
+// What a walk page shows, for a miss: the path and the marks on screen.
+const walkScreen = () => {
+  const marks = [...new Set([...document.querySelectorAll('[data-testid]')]
+    .filter((el) => el.getBoundingClientRect().width > 0)
+    .map((el) => el.getAttribute('data-testid')))].slice(0, 12);
+  const alerts = [...document.querySelectorAll('[role="alert"]')].map((el) => el.textContent.replace(/\s+/g, ' ').trim()).filter(Boolean).slice(0, 2);
+  return `${location.pathname}; on screen: ${marks.join(', ') || 'nothing marked'}${alerts.length ? `; alerts: ${alerts.join(' | ')}` : ''}`;
 };
 
 // Plot: past the boot frame, with the app's own frame or Home on screen.
@@ -391,10 +444,45 @@ async function signIn(browser, email, check) {
         if (!(await surveySignedIn(page, STEP_TIMEOUT_MS))) throw failWith(page, 'Survey never showed Home signed in');
       }
     }
-    return await context.storageState();
+    return withoutSurveyDeviceState(await context.storageState());
   } finally {
     await context.close();
   }
+}
+
+// Survey keeps two things on the device that would change what a later page
+// shows: the Home list it painted last (src/hooks/libraryListCache.js) and the
+// open drawing tabs it reopens on start (src/tabs/tabStrip.js). The saved
+// sign-in drops both, so "cold" starts with nothing cached (the list saved at
+// sign-in was the account before this run's uploads, and painted "No
+// documents yet" first).
+const SURVEY_DEVICE_KEYS = ['survey.libraryList.v1:', 'survey.openTabs.v1:'];
+function withoutSurveyDeviceState(state) {
+  return {
+    ...state,
+    origins: (state.origins || []).map((origin) => ({
+      ...origin,
+      localStorage: (origin.localStorage || []).filter(({ name }) => !SURVEY_DEVICE_KEYS.some((prefix) => name.startsWith(prefix))),
+    })),
+  };
+}
+
+// A Survey window that never reopens drawing tabs from an earlier page of the
+// same window: an upload opens its document, and a reload would bring it back
+// over Home (Home goes inert and its New button stops counting).
+async function surveyContext(state) {
+  const context = await browser.newContext({ storageState: state, viewport: VIEWPORT });
+  await forgetSurveyTabs(context);
+  return context;
+}
+async function forgetSurveyTabs(context) {
+  await context.addInitScript(() => {
+    try {
+      for (const key of Object.keys(localStorage)) if (key.startsWith('survey.openTabs.v1:')) localStorage.removeItem(key);
+    } catch {
+      // No storage: nothing to reopen either.
+    }
+  });
 }
 
 // ---------- Survey documents ----------
@@ -403,6 +491,14 @@ async function documentIds(userId) {
   const { data, error } = await admin.from('documents').select('id, file_path').eq('user_id', userId);
   if (error) throw new Error(`list documents: ${error.message}`);
   return data;
+}
+
+// Documents Home lists for the account (the same filters as useDocuments in
+// src/hooks/useDatabase.js), so the Home check knows rows must show.
+async function listedDocumentCount(userId) {
+  const { count, error } = await admin.from('documents').select('id', { count: 'exact', head: true })
+    .eq('user_id', userId).eq('archived', false).is('user_archived_at', null).is('superseded_by', null);
+  return error ? 0 : count || 0;
 }
 
 // Deletes only documents this run made: the row (its markups cascade), then
@@ -422,10 +518,12 @@ async function deleteDocuments(userId, ids) {
   }
 }
 
-async function storedObjectExists(path) {
+// The stored object's size in bytes once it is in Storage, else null.
+async function storedObjectSize(path) {
   const cut = path.lastIndexOf('/');
   const { data } = await admin.storage.from('documents').list(path.slice(0, cut), { search: path.slice(cut + 1), limit: 5 });
-  return (data || []).some((object) => object.name === path.slice(cut + 1));
+  const object = (data || []).find((entry) => entry.name === path.slice(cut + 1));
+  return object ? Number(object.metadata?.size) || 0 : null;
 }
 
 // A copy of a fixture with a few unique bytes after %%EOF (a PDF comment), so
@@ -441,10 +539,50 @@ async function openSurveyHome(page) {
   if (!(await surveySignedIn(page, STEP_TIMEOUT_MS))) throw failWith(page, 'Survey Home is not signed in', true);
 }
 
+// Home on screen with exactly one New / Import button that can be pressed:
+// the one tests/e2e-signed-in/homeNewImport.mjs presses. It is disabled while
+// an upload is still storing bytes and inert while a drawing is open; a
+// drawing still open after the wait is closed by reloading without its tab.
+async function waitForHomeNew(page, timeoutMs = STEP_TIMEOUT_MS) {
+  const trigger = homeNewButton(page);
+  let reloaded = false;
+  for (const started = Date.now(); ;) {
+    if ((await trigger.count()) === 1) return;
+    const state = await page.evaluate(() => ({
+      buttons: [...document.querySelectorAll('[data-home-new]')].map((button) => [
+        button.getAttribute('data-home-new') || 'new',
+        button.disabled ? 'disabled' : 'enabled',
+        button.closest('[inert]') ? 'inert' : null,
+        button.getBoundingClientRect().width > 0 ? 'shown' : 'hidden',
+      ].filter(Boolean).join(' ')),
+      drawingOpen: Boolean(document.querySelector('.survey-pdfjs-page-div')),
+    })).catch(() => ({ buttons: [], drawingOpen: false }));
+    const waited = Date.now() - started;
+    if (state.drawingOpen && !reloaded && waited > 10_000) {
+      reloaded = true;
+      await page.evaluate(() => {
+        for (const key of Object.keys(localStorage)) if (key.startsWith('survey.openTabs.v1:')) localStorage.removeItem(key);
+      }).catch(() => {});
+      await openSurveyHome(page);
+      continue;
+    }
+    if (waited > timeoutMs) {
+      throw failWith(page, `Home's New / Import button is not ready: ${state.buttons.join('; ') || 'none on the page'}${state.drawingOpen ? '; a drawing is open' : ''}`);
+    }
+    await sleep(200);
+  }
+}
+
+// What the page says when an upload stalls (a plan limit, an error toast).
+const pageMessages = (page) => page.evaluate(() => [...document.querySelectorAll('[role="alert"], [role="status"]')]
+  .filter((el) => el.getBoundingClientRect().width > 0)
+  .map((el) => el.textContent.replace(/\s+/g, ' ').trim()).filter(Boolean).slice(0, 2).join(' | ')).catch(() => '');
+
 // Upload press to the row in the database and its bytes in Storage.
 async function uploadOnce(page, net, userId, known, fixture, name) {
   const file = uniqueCopy(fixture, name);
   await openSurveyHome(page);
+  await waitForHomeNew(page);
   await chooseFileFromHome(page, file.path, { timeout: STEP_TIMEOUT_MS });
   const upload = page.locator('[data-upload-check]').getByRole('button', { name: 'Upload', exact: true });
   await upload.waitFor({ timeout: 120_000 });
@@ -455,9 +593,12 @@ async function uploadOnce(page, net, userId, known, fixture, name) {
   const t0 = Date.now();
   await upload.click();
   let doc = null;
-  let stored = false;
-  for (let until = t0 + 180_000; !(doc && stored);) {
-    if (Date.now() > until) throw failWith(page, doc ? 'the PDF never reached Storage' : 'the upload never reached the database');
+  let storedBytes = null;
+  for (let until = t0 + 180_000; !(doc && storedBytes !== null);) {
+    if (Date.now() > until) {
+      const said = await pageMessages(page);
+      throw failWith(page, `${doc ? 'the PDF never reached Storage' : 'the upload never reached the database'}${said ? ` (page says: ${said})` : ''}`);
+    }
     if (!doc) {
       doc = (await documentIds(userId)).find((row) => !known.has(row.id)) || null;
       if (doc) {
@@ -465,16 +606,20 @@ async function uploadOnce(page, net, userId, known, fixture, name) {
         created.push(doc.id);
       }
     }
-    if (doc && doc.file_path) stored = await storedObjectExists(doc.file_path);
-    if (!(doc && stored)) await sleep(250);
+    if (doc && doc.file_path) storedBytes = await storedObjectSize(doc.file_path);
+    if (!(doc && storedBytes !== null)) await sleep(250);
   }
   const ms = Date.now() - t0;
+  // The app finishes the upload after the bytes land (page count, list
+  // refresh); the New button is disabled until then. Not part of the time.
+  await page.locator('[data-home-new]:disabled').first().waitFor({ state: 'detached', timeout: 30_000 }).catch(() => {});
   await net.settle();
   const sends = net.since(t0).filter(isPdfUpload);
   return {
     ms,
     docId: doc.id,
     fileBytes: file.bytes,
+    storedBytes,
     uploadRequests: sends.length,
     uploadBytes: sends.reduce((sum, entry) => sum + entry.requestBytes, 0),
     uploadRequestMs: span(sends),
@@ -484,7 +629,7 @@ async function uploadOnce(page, net, userId, known, fixture, name) {
 
 // Double-click on Home to page 1 drawn, in a new (cold) context.
 async function openOnce(browser, state, docId) {
-  const context = await browser.newContext({ storageState: state, viewport: VIEWPORT });
+  const context = await surveyContext(state);
   const net = trackNetwork(context);
   const page = await context.newPage();
   try {
@@ -500,7 +645,10 @@ async function openOnce(browser, state, docId) {
     await sleep(2000);
     await net.settle();
     const after = net.since(t0);
-    const pdf = after.filter(isPdfBytes);
+    // Home's preview of the row can read the file before the double-click;
+    // the open then reuses those bytes. They are this open's bytes too.
+    const early = after.some(isPdfBytes) ? [] : net.entries.filter((entry) => entry.start < t0 - 5 && isPdfBytes(entry) && entry.url.includes(docId));
+    const pdf = [...early, ...after.filter(isPdfBytes)];
     const link = after.find((entry) => entry.url.includes('/functions/v1/pdf-file-url'));
     const hosts = byHost(pdf, (entry) => entry.responseBytes);
     return {
@@ -510,7 +658,7 @@ async function openOnce(browser, state, docId) {
       pdfDownloadMs: span(pdf),
       pdfHosts: hosts,
       r2Link: link ? { status: link.status, ms: Math.round(link.end - link.start) } : null,
-      note: Object.keys(hosts).join(' + ') || 'no PDF request seen',
+      note: `${Object.keys(hosts).join(' + ') || 'no PDF request seen'}${early.length ? ' (read by Home before the open)' : ''}`,
     };
   } finally {
     await context.close();
@@ -536,6 +684,14 @@ try {
   let suiteState = null;
   await section('Survey sign-in', async () => { surveyState = await signIn(browser, SURVEY_EMAIL, 'survey'); });
   await section('Walkthru sign-in', async () => { suiteState = await signIn(browser, SUITE_EMAIL, 'walkthru'); });
+  // Copies an earlier run left behind (it stopped before its cleanup) only
+  // by their own file names, so a Free plan's document limit is not reached.
+  const { data: stale } = await admin.from('documents').select('id, name').eq('user_id', surveyUserId);
+  const leftovers = (stale || []).filter((doc) => /^speed-(small-[0-9a-f]{8}-\d+|large-[0-9a-f]{8})(\.pdf)?$/.test(String(doc.name || ''))).map((doc) => doc.id);
+  if (leftovers.length) {
+    log(`removing ${leftovers.length} copy(ies) an earlier run left behind`);
+    await deleteDocuments(surveyUserId, leftovers);
+  }
   initial = new Set((await documentIds(surveyUserId)).map((doc) => doc.id));
   const known = new Set(initial);
 
@@ -545,11 +701,14 @@ try {
   let smallDocId = null;
   let largeDocId = null;
   if (surveyState) await section('Survey upload', async () => {
-    const context = await browser.newContext({ storageState: surveyState, viewport: VIEWPORT });
+    const context = await surveyContext(surveyState);
     try {
       const net = trackNetwork(context);
       const page = await context.newPage();
       page.on('dialog', (dialog) => dialog.dismiss().catch(() => {}));
+      // Each extra copy is deleted right after it is measured, and the next
+      // upload starts from Home again (uploadOnce reloads it and waits for
+      // its New / Import button).
       await measure('survey-upload-small', 'Survey', `Upload ${basename(SMALL_FIXTURE)}`, RUNS, async (i) => {
         const run = await uploadOnce(page, net, surveyUserId, known, SMALL_FIXTURE, `speed-small-${runId}-${i + 1}.pdf`);
         if (smallDocId) await deleteDocuments(surveyUserId, [run.docId]);
@@ -568,9 +727,10 @@ try {
 
   // Survey Home, cold then warm, signed in (the account now holds the PDFs
   // uploaded above, so the list has rows).
-  if (surveyState) await section('Survey Home', () => coldAndWarm({
+  if (surveyState) await section('Survey Home', async () => coldAndWarm({
     id: 'survey-home', app: 'Survey', name: 'Home to document list', state: surveyState,
-    url: `${SURVEY}/`, predicate: surveyListDrawn, what: 'the Survey document list',
+    url: `${SURVEY}/`, predicate: surveyListDrawn, arg: { expectRows: await listedDocumentCount(surveyUserId) },
+    what: 'the Survey document list', prepare: forgetSurveyTabs,
   }));
 
   if (smallDocId) {
@@ -588,7 +748,7 @@ try {
     try {
       const pages = [];
       for (let i = 0; i < 2; i += 1) {
-        const context = await browser.newContext({ storageState: surveyState, viewport: VIEWPORT });
+        const context = await surveyContext(surveyState);
         contexts.push(context);
         const page = await context.newPage();
         await openSurveyHome(page);
@@ -643,8 +803,14 @@ try {
       try {
         const t0 = Date.now();
         await page.goto(`${WALKTHRU}/walkthroughs/${encodeURIComponent(firstWalk)}`, { waitUntil: 'commit', timeout: STEP_TIMEOUT_MS });
-        const drawn = await waitInPage(page, floorDrawn, null, 90_000, 'the first floor');
-        if (drawn.kind === 'missing') throw failWith(page, 'the first floor has no file link');
+        let drawn;
+        try {
+          drawn = await waitInPage(page, floorDrawn, null, 90_000, 'the first floor');
+        } catch (error) {
+          const screen = await page.evaluate(walkScreen).catch(() => '');
+          throw failWith(page, `${error.message}${screen ? ` — ${screen}` : ''}`);
+        }
+        if (drawn.end) throw failWith(page, `${drawn.end} — ${await page.evaluate(walkScreen).catch(() => '')}`);
         await sleep(2000);
         await net.settle();
         const images = net.since(t0).filter(isFloorImage).filter((entry) => entry.start <= drawn.t + 2000);
@@ -703,7 +869,7 @@ function details(item) {
   switch (item.id) {
     case 'survey-upload-small':
     case 'survey-upload-large':
-      return `${kb(runs[0].fileBytes)} file; upload request ${medianOf(runs, 'uploadRequestMs') ?? '?'} ms, ${kb(medianOf(runs, 'uploadBytes') || 0)} sent to ${runs[0].hosts.join(', ') || '?'}`;
+      return `${kb(runs[0].fileBytes)} file; upload request ${medianOf(runs, 'uploadRequestMs') ?? '?'} ms, ${kb(medianOf(runs, 'uploadBytes') || 0)} sent to ${runs[0].hosts.join(', ') || '?'} in ${medianOf(runs, 'uploadRequests') ?? 0} request(s); ${kb(medianOf(runs, 'storedBytes') || 0)} stored`;
     case 'survey-open-small':
     case 'survey-open-large': {
       const perRun = runs.map((run) => hostsText(run.pdfHosts) || 'none').join(' / ');
