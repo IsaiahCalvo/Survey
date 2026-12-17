@@ -293,7 +293,8 @@ export default function ArchiveScreen({
      used to be the one screen that shared this header without sharing its
      layout, so its count and buttons ran off the end of the title line. */
   const subtitle = (
-    <span className="archive-mobile-summary" style={{ display: 'inline-flex', alignItems: 'center', gap: 10 }}>
+    // KAL-907 round 4: the same count row as Documents (hub.css .home-count-row).
+    <span className="archive-mobile-summary home-count-row" style={{ display: 'inline-flex', alignItems: 'center', gap: 10 }}>
       <span className="archive-mobile-count" aria-live="polite">{selectMode
         ? <><b>{selectedCount}</b> selected</>
         : <><b>{rows.length}</b> {rows.length === 1 ? 'item' : 'items'}</>}</span>
@@ -416,7 +417,7 @@ export default function ArchiveScreen({
 
   const searchField = (width) => (
     // The empty state's buttons work on the first press while typing.
-    <Search placeholder="Search archive..." value={search} onChange={setSearch} width={width} dismissActionSelector=".hub-empty-state button" />
+    <Search placeholder="Search archive" value={search} onChange={setSearch} width={width} dismissActionSelector=".hub-empty-state button" />
   );
 
   const headerActions = (
@@ -448,7 +449,7 @@ export default function ArchiveScreen({
       width: 14, height: 14,
       border: `1.4px solid ${checked ? 'var(--gold)' : 'var(--border-strong)'}`,
       background: checked ? 'var(--gold)' : 'transparent',
-      borderRadius: 2, display: 'flex', alignItems: 'center', justifyContent: 'center',
+      borderRadius: 'var(--radius-check)', display: 'flex', alignItems: 'center', justifyContent: 'center',
     }}>
       {checked && <AppIcon name="check" size={10} color="var(--accent-text)" />}
     </span>

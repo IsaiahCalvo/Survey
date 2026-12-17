@@ -197,24 +197,16 @@ test('the skeleton card splits and sizes like the loaded Documents card', () => 
   assert.match(THUMB, /\{ width: '100%', aspectRatio: String\(aspect\), flex: '0 1 auto', minHeight: 0, borderRadius: 2 \}/);
 });
 
-test('the skeleton holds the review and register chip rows that will show', () => {
-  // Shown on load only under their flags, over the list header.
-  // The rows are hidden by default (owner 2026-12-12, 'home-filter-chips'),
-  // and then the skeleton holds no room for them either.
-  assert.match(LEDGER, /\{filterChipsOn && reviewOn && mapped\.length > 0 && !viewIsEmpty && \(\s*<ReviewChips/);
-  assert.match(LEDGER, /\{filterChipsOn && registerOn && mapped\.length > 0 && !viewIsEmpty && \(\s*<RegisterChips/);
-  assert.match(LOADING, /const reviewChips = tab === 'documents' && isFeatureOn\('document-review'\);/);
-  assert.match(LOADING, /const filterChipsOn = tab === 'documents' && isFeatureOn\('home-filter-chips'\);/);
-  assert.match(LOADING, /const chipRows = filterChipsOn \? \[reviewChips && 'review', registerOn && 'register'\]\.filter\(Boolean\) : \[\];/);
+test('the review and register chip rows hold no room over the list (KAL-907 round 4: they live in the Filter popover)', () => {
+  // The rows moved into the Filter popover (Review status, Sheet details), so
+  // neither the loaded list nor the loading list draws them over the header.
+  assert.doesNotMatch(LEDGER, /!viewIsEmpty && \(\s*<ReviewChips/);
+  assert.doesNotMatch(LEDGER, /!viewIsEmpty && \(\s*<RegisterChips/);
+  assert.match(LEDGER, /id: 'review', title: 'Review status', hint: HOME_FILTER_TEXT\.review,\s*node: <ReviewChips/);
+  assert.match(LEDGER, /id: 'register', title: 'Sheet details', hint: HOME_FILTER_TEXT\.register,\s*node: <RegisterChips/);
+  assert.doesNotMatch(LOADING, /chipRows/);
+  // The skeleton can still draw them for a caller that asks.
   assert.match(SKELETON, /chipRowNames\(chipRows\)\.map/);
-  // The grey pills wrap where the real chips do (Bugbot, PR 2518).
-  assert.match(rule(REVIEW_CSS, '.doc-review-chips'), /flex-wrap: wrap/);
   assert.match(rule(SKELETON_CSS, '.sk-docs-chips'), /flex-wrap: wrap/);
   assert.match(SKELETON, /review: \[98, 85, 90, 146, 87, 44, 80, 73\]/);
-  assert.match(SKELETON, /register: \[100, 81, 100\]/);
-  // Same height: 8 px above and below, 24 px chips.
-  assert.match(rule(REVIEW_CSS, '.doc-review-chips'), /padding: 8px 10px/);
-  assert.match(rule(REVIEW_CSS, '.doc-review-chip'), /height: 24px/);
-  assert.match(rule(SKELETON_CSS, '.sk-docs-chips'), /padding: 8px 10px/);
-  assert.match(SKELETON, /w=\{w\} h=\{24\}/);
 });

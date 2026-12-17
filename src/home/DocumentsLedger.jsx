@@ -64,10 +64,13 @@ import { preloadPdfViewerNow } from '../utils/pdfViewerPrefetch.js';
 import {
   DENSITY_ROW, HOME_SORTS, contentBoxWidth, docsNavHasActive, LIST_DENSITIES, firstSortDir, homeLedgerColumns, homeViewCounts, inHomeView,
   matchesHomeSearch, readListView, relativeTime, sortHomeRows, tagCounts, writeListView,
+  EDITED_RANGES, HOME_COLUMN_OPTIONS, HOME_FILTER_TEXT, NO_PROJECT, homeColumnKeys, homeFilterActiveCount, passesEditedRange, passesLabelFilter,
+  passesProjectFilter, projectFilterKey, readHomeColumns, toggleHomeColumn, toggleInList, writeHomeColumns,
 } from './homeLibrary.js';
 import { useHomeExtras } from './homeLibraryData.js';
 import { DocumentsSkeleton, ListRowsSkeleton } from '../components/Skeleton';
-import { HOME_VIEW_LABEL, HomeNavSection, ViewCount, HomeTiles, ListViewButton, TagCell, TagPopover } from './HomeLibraryBits.jsx';
+import { clearDocumentsViewRequest, peekDocumentsViewRequest, publishDocumentsRail } from './documentsRail.js';
+import { HOME_VIEW_LABEL, HomeFilterButton, HomeNavSection, ViewCount, HomeTiles, ListViewButton, TagCell, TagPopover } from './HomeLibraryBits.jsx';
 import { ReviewChips, ReviewFields, ReviewLine, useDocumentReviews, useReviewPeople } from './DocumentReviewBits.jsx';
 import { EMPTY_REVIEW_FILTER, REVIEW_STATUSES, passesReviewFilter, reviewFilterIsEmpty, reviewStatusCounts, reviewStatus } from './documentReview.js';
 import { BulkChoiceDialog, RegisterChips, SheetDetailsDialog, SheetLine, disciplineChoices } from './SheetRegisterBits.jsx';
@@ -353,6 +356,30 @@ export default function DocumentsLedger({
   ].filter(Boolean);
   // An upload still in flight (temp- id) has no saved row to open yet.
   const canDownloadDoc = (raw) => Boolean(raw?.id) && !String(raw.id).startsWith('temp-');
+  /* KAL-907 round 4: Download for a selection. One document opens and the
+     viewer's Download with marks runs (as the row menu); two or more go in
+     one zip, each with its marks (homeBulkDownload.js). */
+  const bulkDownloadBusyRef = useRef(false);
+  const downloadDocuments = async (list) => {
+    const files = (list || []).filter(canDownloadDoc);
+    if (!files.length || !onOpenDocument) return;
+    if (files.length === 1) { requestHomeDownload(files[0].id); onOpenDocument(files[0]); return; }
+    if (bulkDownloadBusyRef.current) return;
+    bulkDownloadBusyRef.current = true;
+    showToast(`Getting ${countLabel(files.length, 'file')} ready to download…`, 'info');
+    try {
+      const { downloadDocumentsZip } = await import('./homeBulkDownload.js');
+      const result = await downloadDocumentsZip({ client: supabase, documents: files, download: downloadDocument });
+      if (!result.count) showToast('Survey could not download those files. Try again.', 'error');
+      else if (result.left.length) showToast(`Downloaded ${countLabel(result.count, 'file')}. ${countLabel(result.left.length, 'file')} could not be added.`, 'warn');
+      else if (result.saved) showToast(`Downloaded ${countLabel(result.count, 'file')}`, 'success');
+    } catch (err) {
+      console.warn('[DocumentsLedger] bulk download failed', err);
+      showToast('Survey could not download those files. Try again.', 'error');
+    } finally {
+      bulkDownloadBusyRef.current = false;
+    }
+  };
 
   /* Drawboard Home extras (Nightly, homeLibrary.js): personal tags, Shared
      by me / Shared with me, Last opened + Created columns, more sorts and
@@ -364,8 +391,25 @@ export default function DocumentsLedger({
   const extrasOn = tagsOn || sharedViewsOn || columnsOn;
   const homeExtras = useHomeExtras({ userId: user?.id || null, tags: tagsOn, opened: columnsOn, shared: sharedViewsOn });
   const tagsReady = tagsOn && homeExtras.enabled;
-  const [homeView, setHomeView] = useState('all');
-  const [tagFilter, setTagFilter] = useState(null);
+  /* KAL-907 round 5 (S1): a view or label picked in the rail on another
+     Home page opens Documents on it (documentsRail.js). */
+  const [viewRequest] = useState(() => peekDocumentsViewRequest());
+  useEffect(() => { clearDocumentsViewRequest(viewRequest); }, [viewRequest]);
+  const [homeView, setHomeView] = useState(() => (sharedViewsOn && viewRequest?.view) || 'all');
+  /* KAL-907 round 4: the picked labels (any of them), from the rail (one at
+     a time) or the Filter popover (several). `tagFilter` is the one label
+     the rail and the phone menu show as picked. */
+  const [tagFilters, setTagFilters] = useState(() => (tagsReady && viewRequest?.tag ? [viewRequest.tag] : []));
+  const tagFilter = tagFilters.length === 1 ? tagFilters[0] : null;
+  // The Filter popover's Project and Edited choices, and its Columns.
+  const [projectFilter, setProjectFilter] = useState([]);
+  const [editedFilter, setEditedFilter] = useState('any');
+  const [shownColumns, setShownColumns] = useState(() => readHomeColumns(globalThis.localStorage));
+  const toggleColumn = (key) => setShownColumns((cur) => {
+    const next = toggleHomeColumn(cur, key);
+    writeHomeColumns(globalThis.localStorage, next);
+    return next;
+  });
   const [density, setDensity] = useState(() => (columnsOn ? readListView(globalThis.localStorage).density : 'medium'));
   const changeDensity = (next) => { setDensity(next); writeListView(globalThis.localStorage, { density: next }); };
   const [tagPopover, setTagPopover] = useState(null);
@@ -474,18 +518,33 @@ export default function DocumentsLedger({
     () => (tagsReady ? tagCounts(homeExtras.tagsByDoc, mapped.map((d) => d.id)) : []),
     [tagsReady, homeExtras.tagsByDoc, mapped],
   );
-  // A tag that no listed document carries any more stops filtering.
+  // A tag that no listed document carries any more stops filtering (once the
+  // labels are known: one picked on another page waits for them).
   useEffect(() => {
-    if (tagFilter && !tagRows.some((row) => row.tag.toLowerCase() === tagFilter.toLowerCase())) setTagFilter(null);
-  }, [tagFilter, tagRows]);
+    if (!tagFilters.length || !homeExtras.tagsKnown) return;
+    const kept = tagFilters.filter((t) => tagRows.some((row) => row.tag.toLowerCase() === t.toLowerCase()));
+    if (kept.length !== tagFilters.length) setTagFilters(kept);
+  }, [tagFilters, tagRows, homeExtras.tagsKnown]);
   const homeViews = sharedViewsOn ? ['all', 'shared-by-me', 'shared-with-me'] : [];
-  const pickHomeView = (next) => { setHomeView(next); setTagFilter(null); };
+  // KAL-907 round 5 (S1): what the rail's Documents fold shows, for the
+  // other Home pages (documentsRail.js, DocumentsRailNav.jsx).
+  useEffect(() => {
+    if (!sharedViewsOn && !tagsReady) return;
+    publishDocumentsRail({
+      userId: user?.id || null,
+      views: sharedViewsOn ? ['all', 'shared-by-me', 'shared-with-me'] : [],
+      counts: viewCounts,
+      tags: tagsReady ? tagRows : null,
+      tagsKnown: homeExtras.tagsKnown,
+    });
+  }, [sharedViewsOn, tagsReady, user?.id, viewCounts, tagRows, homeExtras.tagsKnown]);
+  const pickHomeView = (next) => { setHomeView(next); setTagFilters([]); };
   // #2394: a label shows every document with it, so picking one leaves the
   // shared views for All (only the label shows as picked, and nothing else
   // filters). Picking the picked label again clears it.
   const pickTag = (tag) => {
     setHomeView('all');
-    setTagFilter((cur) => (cur && tag && cur.toLowerCase() === tag.toLowerCase() ? null : tag));
+    setTagFilters((cur) => (cur.length === 1 && tag && cur[0].toLowerCase() === tag.toLowerCase() ? [] : (tag ? [tag] : [])));
   };
   const allDocNames = useMemo(() => mapped.map((d) => d.name), [mapped]);
   const statusOrder = useMemo(() => new Map(REVIEW_STATUSES.map((st, i) => [st.id, i])), []);
@@ -498,13 +557,16 @@ export default function DocumentsLedger({
     const reviewOk = (d) => (!reviewOn || passesReviewFilter(reviews.get(d.id), reviewFilter, user?.id))
       && (!registerOn || passesRegisterFilter(infoById.get(d.id), openItemsOf(d.id), registerFilter));
     const registerHit = (d) => registerOn && matchesRegisterSearch(infoById.get(d.id), search);
+    // KAL-907 round 4: the Filter popover's Project and Edited choices.
+    const popoverOk = (d) => passesProjectFilter(d.raw?.device_file ? null : d.raw?.project_id, projectFilter)
+      && passesEditedRange(d.editedMs, editedFilter);
     if (extrasOn) {
-      const tagKey = tagFilter ? tagFilter.toLowerCase() : null;
       arr = mapped.filter((d) => (
         (!sharedViewsOn || inHomeView(d.raw, { view: homeView, ...viewScope }))
-        && (!tagKey || d.tags.some((t) => t.toLowerCase() === tagKey))
+        && passesLabelFilter(d.tags, tagFilters)
         && (matchesHomeSearch(d.name, tagsReady ? d.tags : null, search) || registerHit(d))
         && reviewOk(d)
+        && popoverOk(d)
       ));
       if (registerOn && (sortKey === 'sheet' || sortKey === 'status')) return sortRegisterRows(arr, sortKey, sortDir, registerSortHelpers);
       // The extra sorts (Last opened, Created, Pages) come with home-columns;
@@ -512,7 +574,7 @@ export default function DocumentsLedger({
       if (columnsOn) return sortHomeRows(arr, sortKey, sortDir);
     } else {
       const q = search.trim().toLowerCase();
-      arr = mapped.filter((d) => (!q || (d.name || '').toLowerCase().includes(q) || registerHit(d)) && reviewOk(d));
+      arr = mapped.filter((d) => (!q || (d.name || '').toLowerCase().includes(q) || registerHit(d)) && reviewOk(d) && popoverOk(d));
       if (registerOn && (sortKey === 'sheet' || sortKey === 'status')) return sortRegisterRows(arr, sortKey, sortDir, registerSortHelpers);
     }
     const sign = sortDir === 'asc' ? 1 : -1;
@@ -522,7 +584,7 @@ export default function DocumentsLedger({
     else if (sortKey === 'size') arr.sort((a, b) => sign * (a.sizeBytes - b.sizeBytes));
     return arr;
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [mapped, search, sortKey, sortDir, extrasOn, columnsOn, homeView, tagFilter, sharedViewsOn, tagsReady, homeExtras.sharedByMeIds, reviewOn, reviews, reviewFilter, user?.id, registerOn, infoById, register.extras, registerFilter]);
+  }, [mapped, search, sortKey, sortDir, extrasOn, columnsOn, homeView, tagFilters, projectFilter, editedFilter, sharedViewsOn, tagsReady, homeExtras.sharedByMeIds, reviewOn, reviews, reviewFilter, user?.id, registerOn, infoById, register.extras, registerFilter]);
   const mobileDetailDoc = docs.find((d) => d.id === mobileDetailId) || null;
 
   /* Idle thumbnail backfill (2026-09-23): fills missing thumbnails one at a
@@ -776,9 +838,14 @@ export default function DocumentsLedger({
   const densityRow = DENSITY_ROW[density] || DENSITY_ROW.medium;
   // Shared by me / with me adds no column, so on its own it keeps the
   // original list layout.
+  // KAL-907 round 4: the Filter popover's Columns pick which show.
   const homeCols = (tagsReady || columnsOn)
-    ? homeLedgerColumns({ width: listWidth, opened: columnsOn, created: columnsOn, tags: tagsReady, thumb: densityRow.thumb })
+    ? homeLedgerColumns({ width: listWidth, opened: columnsOn, created: columnsOn, tags: tagsReady, thumb: densityRow.thumb, show: homeColumnKeys(shownColumns) })
     : null;
+  // Survey's Sheet and Status "columns" are its sheet number line and review
+  // line under the name; the popover turns them off like any column.
+  const showSheetLine = registerOn && (!homeCols || shownColumns.includes('sheet'));
+  const showReviewLine = reviewOn && (!homeCols || shownColumns.includes('status'));
   const showTiles = columnsOn && density === 'tiles';
   const grid = homeCols ? homeCols.template : (showPreview ? undefined : '32px 54px 2fr 1fr 1fr 1fr 36px');
   const gridClass = homeCols
@@ -882,9 +949,11 @@ export default function DocumentsLedger({
     open: (kind, ids) => setBulkChoice({ kind, ids }),
     exportCsv: () => exportRegisterCsv(selectedDocs),
   }) : [];
+  const canDownloadSelection = homeDownloadOn && Boolean(onOpenDocument) && selectedRaw.some(canDownloadDoc);
   const moreItems = documentMoreItems({
     docs: selectedRaw,
     reason: cloudBlock,
+    download: canDownloadSelection ? () => downloadDocuments(selectedRaw) : null,
     addLabels: tagsReady ? () => openTags(selectedDocs, bulkMenu.rect, bulkMenu.trigger) : null,
     registerItems: registerBulkItems,
     merge: onPdfTools ? () => onPdfTools(selectedRaw, 'merge') : null,
@@ -923,6 +992,71 @@ export default function DocumentsLedger({
   const sharedViewEmpty = sharedViewsOn && homeView !== 'all' && viewCounts[homeView] === 0;
   // #2399: Shared by me before its list has loaded: no empty notice yet.
   const sharedViewPending = sharedViewsOn && homeView !== 'all' && viewCounts[homeView] == null;
+  /* KAL-907 round 4: the Filter button between the count and Select, and
+     its popover (HomeLibraryBits.jsx). Desktop and tablet; the phone keeps
+     its Show / Sort menu. */
+  const reviewChipsOn = filterChipsOn && reviewOn && mapped.length > 0;
+  const registerChipsOn = filterChipsOn && registerOn && mapped.length > 0;
+  const filterProjects = useMemo(() => {
+    const list = [...projects]
+      .filter((p) => p?.id)
+      .sort((a, b) => String(a.name || '').localeCompare(String(b.name || ''), undefined, { sensitivity: 'base', numeric: true }))
+      .map((p) => ({ key: projectFilterKey(p.id), name: p.name || 'Untitled project' }));
+    if (mapped.some((d) => d.raw?.device_file || d.raw?.project_id == null)) list.push({ key: NO_PROJECT, name: 'Not in a project' });
+    return list;
+  }, [projects, mapped]);
+  const filterActiveCount = homeFilterActiveCount({
+    view: sharedViewsOn ? homeView : 'all',
+    projects: projectFilter,
+    labels: tagFilters,
+    edited: editedFilter,
+    review: reviewChipsOn && !reviewFilterIsEmpty(reviewFilter),
+    register: registerChipsOn && !registerFilterIsEmpty(registerFilter),
+  });
+  const clearFilters = () => {
+    setHomeView('all');
+    setTagFilters([]);
+    setProjectFilter([]);
+    setEditedFilter('any');
+    setReviewFilter(EMPTY_REVIEW_FILTER);
+    setRegisterFilter(EMPTY_REGISTER_FILTER);
+  };
+  const filterColumns = (tagsReady || columnsOn)
+    ? HOME_COLUMN_OPTIONS.filter((c) => (
+      (c.key !== 'sheet' || registerOn) && (c.key !== 'status' || reviewOn)
+      && ((c.key !== 'opened' && c.key !== 'created') || columnsOn) && (c.key !== 'labels' || tagsReady)
+    ))
+    : null;
+  const filterButton = (
+    <HomeFilterButton
+      activeCount={filterActiveCount}
+      views={homeViews.map((key) => [key, HOME_VIEW_LABEL[key]])}
+      view={homeView}
+      onView={setHomeView}
+      projects={filterProjects}
+      pickedProjects={projectFilter}
+      onToggleProject={(key) => setProjectFilter((cur) => toggleInList(cur, key))}
+      labels={tagsReady ? tagRows.map((row) => row.tag) : null}
+      pickedLabels={tagFilters}
+      onToggleLabel={(tag) => setTagFilters((cur) => toggleInList(cur, tag, { caseless: true }))}
+      edited={editedFilter}
+      onEdited={setEditedFilter}
+      extra={[
+        reviewChipsOn && {
+          id: 'review', title: 'Review status', hint: HOME_FILTER_TEXT.review,
+          node: <ReviewChips filter={reviewFilter} onChange={setReviewFilter} counts={reviewCounts} />,
+        },
+        registerChipsOn && {
+          id: 'register', title: 'Sheet details', hint: HOME_FILTER_TEXT.register,
+          node: <RegisterChips filter={registerFilter} onChange={setRegisterFilter} disciplines={disciplineRows} openCounts={{ with: openWithCount }} />,
+        },
+      ].filter(Boolean)}
+      columns={filterColumns}
+      shownColumns={shownColumns}
+      onToggleColumn={toggleColumn}
+      onClear={clearFilters}
+    />
+  );
   const subtitle = (
     <>
     <DismissBarrier
@@ -934,13 +1068,16 @@ export default function DocumentsLedger({
     {/* Centred, not baseline (owner 2026-10-28): Select mode's taller row
         moved the baseline and pushed "N files" down 3 px. Centred in the
         header's fixed 22 px band, the count stays put in both modes. */}
-    <span className="documents-mobile-summary" style={{ display: 'inline-flex', alignItems: 'center', gap: 10, visibility: sharedViewEmpty ? 'hidden' : undefined }} aria-hidden={sharedViewEmpty || undefined}>
+    {/* KAL-907 round 4: "N files", Filter, Select on one line, every box
+        24 px and centred on the count's line (hub.css .home-count-row). */}
+    <span className="documents-mobile-summary home-count-row" data-home-count-row="" style={{ display: 'inline-flex', alignItems: 'center', gap: 10, visibility: sharedViewEmpty ? 'hidden' : undefined }} aria-hidden={sharedViewEmpty || undefined}>
       {/* #2416: a shared view still loading shows the grey count, never "0 files". */}
       <span className="documents-file-count" aria-live="polite">{sharedViewPending
         ? <><b><span className="is-pending" data-count-pending="" aria-hidden="true" /></b> files</>
         : docSelectMode
           ? <><b>{selectedRaw.length}</b> selected</>
           : <><b>{docs.length}</b> {docs.length === 1 ? 'file' : 'files'}</>}</span>
+      {filterButton}
       <span className="documents-select-row mobile-header-select-row documents-mobile-select-sort-row documents-select-toolbar">
         <span className="documents-mobile-select-main">
           <SectionIconButton
@@ -998,7 +1135,19 @@ export default function DocumentsLedger({
      collapsing to a glyph. */
   // KAL-926: the phone's Show choices (the desktop rail's views and labels).
   const phoneShowOn = (sharedViewsOn || tagsReady) && mapped.length > 0;
-  const phoneShowLabel = tagFilter || (homeView !== 'all' ? HOME_VIEW_LABEL[homeView] : null);
+  /* KAL-907 round 5 (phone audit S2, decision 13): the desktop Filter's
+     Project and Edited choices in this menu too (the phone has no Filter
+     button). Project is a tick list (any of them) that stays open for more
+     ticks; Edited is one pick that closes the menu, like Show and Sort. */
+  const phoneProjectsOn = mapped.length > 0 && filterProjects.length > 0;
+  const phoneEditedOn = mapped.length > 0;
+  const phoneFiltersOn = phoneShowOn || phoneProjectsOn || phoneEditedOn;
+  const pickedProjectLabel = projectFilter.length === 1
+    ? (filterProjects.find((p) => p.key === projectFilter[0])?.name || null)
+    : projectFilter.length > 1 ? `${projectFilter.length} projects` : null;
+  const phoneShowLabel = tagFilter || (homeView !== 'all' ? HOME_VIEW_LABEL[homeView] : null)
+    || pickedProjectLabel
+    || (editedFilter !== 'any' ? (EDITED_RANGES.find(([key]) => key === editedFilter)?.[1] || null) : null);
   const mobileSortControl = (
     <span className="documents-mobile-sort-control" ref={mobileSortRef}>
       <button
@@ -1059,9 +1208,55 @@ export default function DocumentsLedger({
                 );
               })}
               <div className="home-sort-menu-separator" role="separator" />
-              <div className="home-sort-menu-heading" role="presentation">Sort</div>
             </>
           ) : null}
+          {phoneProjectsOn ? (
+            <>
+              <div className="home-sort-menu-heading" role="presentation" data-home-phone-filter="project">Project</div>
+              {filterProjects.map((p) => {
+                const on = projectFilter.includes(p.key);
+                return (
+                  <button
+                    key={`p:${p.key}`}
+                    type="button"
+                    role="menuitemcheckbox"
+                    aria-checked={on}
+                    className={on ? 'active' : ''}
+                    data-home-phone-project={p.key}
+                    onClick={() => setProjectFilter((cur) => toggleInList(cur, p.key))}
+                  >
+                    <span className="home-sort-menu-label home-sort-menu-tag"><span>{p.name}</span></span>
+                    <span>{on ? '✓' : ''}</span>
+                  </button>
+                );
+              })}
+              <div className="home-sort-menu-separator" role="separator" />
+            </>
+          ) : null}
+          {phoneEditedOn ? (
+            <>
+              <div className="home-sort-menu-heading" role="presentation" data-home-phone-filter="edited">Edited</div>
+              {EDITED_RANGES.map(([key, text]) => {
+                const on = editedFilter === key;
+                return (
+                  <button
+                    key={`e:${key}`}
+                    type="button"
+                    role="menuitemradio"
+                    aria-checked={on}
+                    className={on ? 'active' : ''}
+                    data-home-phone-edited={key}
+                    onClick={() => { setEditedFilter(key); setMobileSortOpen(false); }}
+                  >
+                    <span>{text}</span>
+                    <span>{on ? '✓' : ''}</span>
+                  </button>
+                );
+              })}
+              <div className="home-sort-menu-separator" role="separator" />
+            </>
+          ) : null}
+          {phoneFiltersOn ? <div className="home-sort-menu-heading" role="presentation">Sort</div> : null}
           {sortOptions.map(([key, label]) => (
             <button
               key={key}
@@ -1384,7 +1579,7 @@ export default function DocumentsLedger({
       counts={viewCounts}
       tags={tagsReady ? tagRows : null}
       tagsKnown={homeExtras.tagsKnown}
-      tag={tagFilter}
+      tag={tagFilters}
       onView={pickHomeView}
       onTag={pickTag}
     />
@@ -1393,14 +1588,16 @@ export default function DocumentsLedger({
   // It used to be one small grey line at the top left, under filter chips and
   // column heads that had nothing to filter or sort (polish pass, KAL-652).
   const chipFiltersOn = (reviewOn && !reviewFilterIsEmpty(reviewFilter)) || (registerOn && !registerFilterIsEmpty(registerFilter));
+  // The Filter popover's own choices (Project, Edited, two or more labels).
+  const popoverFiltersOn = projectFilter.length > 0 || editedFilter !== 'any' || tagFilters.length > 1;
   const viewIsEmpty = sharedViewEmpty;
   const showAll = { secondaryLabel: 'Show all files', onSecondary: () => pickHomeView('all') };
   const emptyNotice = (() => {
-    if (chipFiltersOn) {
+    if (chipFiltersOn || popoverFiltersOn) {
       return {
         icon: 'search', line: 'No documents match these filters',
         secondaryLabel: 'Clear filters',
-        onSecondary: () => { setReviewFilter(EMPTY_REVIEW_FILTER); setRegisterFilter(EMPTY_REGISTER_FILTER); },
+        onSecondary: clearFilters,
       };
     }
     if (search.trim()) {
@@ -1437,7 +1634,7 @@ export default function DocumentsLedger({
       dropProps={dropProps}
       documentsNav={documentsNav}
       documentsCount={documentsNav ? viewCounts.all : undefined}
-      documentsNavActive={Boolean(documentsNav) && docsNavHasActive({ view: homeView, tag: tagFilter })}
+      documentsNavActive={Boolean(documentsNav) && docsNavHasActive({ view: homeView, tag: tagFilters[0] || null })}
       projectDrop={docDrag ? {
         projects,
         onDrop: (ids, project) => dropDocumentsOnProject(ids.length ? ids : docDrag.ids, project),
@@ -1448,12 +1645,8 @@ export default function DocumentsLedger({
           <div ref={listScrollRef} className="slim-scroll documents-ledger-scroll" style={{ overflow: 'auto', borderRight: previewPaneShown ? '1px solid var(--ink-500)' : 0 }}>
             {deviceNotice}
             <div>
-              {filterChipsOn && reviewOn && mapped.length > 0 && !viewIsEmpty && (
-                <ReviewChips filter={reviewFilter} onChange={setReviewFilter} counts={reviewCounts} />
-              )}
-              {filterChipsOn && registerOn && mapped.length > 0 && !viewIsEmpty && (
-                <RegisterChips filter={registerFilter} onChange={setRegisterFilter} disciplines={disciplineRows} openCounts={{ with: openWithCount }} />
-              )}
+              {/* KAL-907 round 4: the review and register chip rows moved
+                  into the Filter popover (Review status, Sheet details). */}
               {!viewIsEmpty && <div className={gridClass} style={{ ...ledgerHeader, display: 'grid', gridTemplateColumns: grid, position: 'sticky', top: 0, zIndex: 3 }}>
                 {!showTiles && <span className="documents-ledger-head-check" style={{ display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
                   {docSelectMode && docs.length > 0 && (
@@ -1485,7 +1678,7 @@ export default function DocumentsLedger({
                        than running into Project (tester walk, Nov 17). */
                     <span style={{ padding: '0 14px', display: 'flex', alignItems: 'center', gap: 12, minWidth: 0, whiteSpace: 'nowrap', overflow: 'hidden' }}>
                       <span {...fileSort} style={{ ...fileLook, flexShrink: 0 }}>File{arrow('name')}</span>
-                      {sortOptions.filter(([key]) => key === 'sheet' || key === 'status').map(([key, label]) => (
+                      {sortOptions.filter(([key]) => (key === 'sheet' && showSheetLine) || (key === 'status' && showReviewLine)).map(([key, label]) => (
                         <span key={key} data-register-sort={key} {...clickableProps(() => onHeaderClick(key))} style={{ cursor: 'pointer', userSelect: 'none', minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', flexShrink: key === 'sheet' ? 0 : 1, color: sortKey === key ? 'var(--bone-100)' : 'inherit' }}>{key === 'sheet' ? 'Sheet' : label}{arrow(key)}</span>
                       ))}
                     </span>
@@ -1653,11 +1846,11 @@ export default function DocumentsLedger({
                       )}
                     </div>
                     <div className="documents-ledger-name-cell" style={stickyCell(isFilled)}>
-                      {reviewOn || registerOn ? (
+                      {showReviewLine || showSheetLine ? (
                         <div style={{ minWidth: 0, display: 'flex', flexDirection: 'column' }}>
                           <span style={{ fontWeight: 600, fontSize: 13, whiteSpace: 'nowrap', textOverflow: 'ellipsis', overflow: 'hidden' }}>{d.name}</span>
-                          {registerOn && <SheetLine info={infoById.get(d.id)} openItems={openItemsOf(d.id)} />}
-                          {reviewOn && <ReviewLine review={reviews.get(d.id)} />}
+                          {showSheetLine && <SheetLine info={infoById.get(d.id)} openItems={openItemsOf(d.id)} />}
+                          {showReviewLine && <ReviewLine review={reviews.get(d.id)} />}
                         </div>
                       ) : (
                         <span style={{ fontWeight: 600, fontSize: 13, whiteSpace: 'nowrap', textOverflow: 'ellipsis', overflow: 'hidden' }}>{d.name}</span>
@@ -1725,6 +1918,11 @@ export default function DocumentsLedger({
               </ul>
               <div style={{ flex: 1, minHeight: 0 }} />
               <div className="documents-bulk-pane__actions">
+                {canDownloadSelection && (
+                  <button type="button" className="hub-menu__item" data-home-bulk-download="" {...cloudActionProps(() => downloadDocuments(selectedRaw))}>
+                    <Icon name="download" size={15} color="var(--ink-200)" />Download
+                  </button>
+                )}
                 <button type="button" className="hub-menu__item" {...cloudActionProps(() => startTransfer('move'))}>
                   <Icon name="moveTo" size={15} color="var(--ink-200)" />Move to project…
                 </button>
@@ -2016,6 +2214,7 @@ export default function DocumentsLedger({
             { label: 'Delete from this device', danger: true, onClick: () => deleteDeviceFile(doc.raw) },
           ] : (docMenu.ids?.length || 0) > 1 ? [
             // Right-click inside a selection of two or more: the bulk actions.
+            ...(canDownloadSelection ? [{ label: 'Download', reason: cloudBlock, onClick: () => downloadDocuments(selectedRaw) }] : []),
             { label: 'Move to project…', reason: cloudBlock, onClick: () => startTransfer('move') },
             { label: 'Copy to project…', reason: cloudBlock, onClick: () => startTransfer('copy') },
             { label: 'Duplicate', reason: duplicate.reason, onClick: duplicateSelected },

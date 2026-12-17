@@ -180,12 +180,17 @@ const DROP_ORDER = ['size', 'created', 'project', 'edited', 'tags', 'opened'];
 const FIXED = 32 + 36 + 2;
 const NAME_MIN = 160;
 
-export function homeLedgerColumns({ width = 0, opened = false, created = false, tags = false, thumb = 54 } = {}) {
-  const keys = ['project'];
-  if (opened) keys.push('opened');
-  if (created) keys.push('created');
-  keys.push('edited', 'size');
-  if (tags) keys.push('tags');
+export function homeLedgerColumns({ width = 0, opened = false, created = false, tags = false, thumb = 54, show = null } = {}) {
+  // KAL-907 round 4: `show` is the Filter popover's Columns choice (a Set of
+  // column keys, homeColumnKeys); null shows every column the flags allow.
+  const on = (key) => !show || show.has(key);
+  const keys = [];
+  if (on('project')) keys.push('project');
+  if (opened && on('opened')) keys.push('opened');
+  if (created && on('created')) keys.push('created');
+  if (on('edited')) keys.push('edited');
+  if (on('size')) keys.push('size');
+  if (tags && on('tags')) keys.push('tags');
   const shown = new Set(keys);
   const need = () => FIXED + thumb + 24 + NAME_MIN + [...shown].reduce((sum, key) => sum + COLUMN_WIDTH[key], 0);
   if (width > 0) {
@@ -281,4 +286,143 @@ export function previewPaneFits(cardWidth) {
   const w = Number(cardWidth);
   if (!(w > 0)) return true;
   return w >= PREVIEW_HIDE_BELOW;
+}
+
+/* KAL-907 round 4 (Dec 16): the Filter button between the file count and
+   Select, the same in Survey, Walkthru and Plot. Its popover narrows the
+   list (Show, Project, Labels, Edited; Survey's Review status and Sheet
+   details where their flags are on) and picks the list's columns. */
+
+/* Columns, in the order the popover lists them. `key` is what the device
+   keeps in kalvoe.home.columns (the same words in all three apps); `col` is
+   the ledger's own column key (Labels is 'tags' in Survey's code). File is
+   always on. Sheet and Status are Survey's (sheet-register and
+   document-review): its sheet number line and review line under the name. */
+export const HOME_COLUMNS_KEY = 'kalvoe.home.columns';
+export const HOME_COLUMN_OPTIONS = Object.freeze([
+  Object.freeze({ key: 'file', label: 'File', always: true }),
+  Object.freeze({ key: 'sheet', label: 'Sheet', hint: 'The sheet number from the title block', only: 'sheet' }),
+  Object.freeze({ key: 'status', label: 'Status', hint: 'Review status', only: 'status' }),
+  Object.freeze({ key: 'project', label: 'Project', col: 'project' }),
+  Object.freeze({ key: 'created', label: 'Created', hint: 'When the file was added', col: 'created' }),
+  Object.freeze({ key: 'opened', label: 'Last opened', hint: 'When you last opened it', col: 'opened' }),
+  Object.freeze({ key: 'edited', label: 'Last edited', col: 'edited' }),
+  Object.freeze({ key: 'size', label: 'Size', col: 'size' }),
+  Object.freeze({ key: 'labels', label: 'Labels', col: 'tags' }),
+]);
+/* The same default in all three apps: File, Project, Last opened, Last
+   edited, Size, Labels (Created off). Survey's own Sheet and Status lines
+   stay on until someone turns them off (they were always shown). */
+export const DEFAULT_HOME_COLUMNS = Object.freeze(['file', 'project', 'opened', 'edited', 'size', 'labels']);
+const SURVEY_DEFAULT_EXTRAS = Object.freeze(['sheet', 'status']);
+const COLUMN_KEYS = new Set(HOME_COLUMN_OPTIONS.map((o) => o.key));
+
+export function defaultHomeColumns() {
+  return [...DEFAULT_HOME_COLUMNS, ...SURVEY_DEFAULT_EXTRAS];
+}
+
+export function readHomeColumns(storage) {
+  try {
+    const parsed = JSON.parse(storage?.getItem(HOME_COLUMNS_KEY) || 'null');
+    if (!Array.isArray(parsed)) return defaultHomeColumns();
+    const keys = parsed.filter((k) => typeof k === 'string' && COLUMN_KEYS.has(k));
+    return keys.includes('file') ? keys : ['file', ...keys];
+  } catch {
+    return defaultHomeColumns();
+  }
+}
+
+export function writeHomeColumns(storage, keys) {
+  try { storage?.setItem(HOME_COLUMNS_KEY, JSON.stringify(keys)); } catch { /* private mode */ }
+}
+
+/* Turn one column on or off. File never goes; order follows the popover. */
+export function toggleHomeColumn(keys, key) {
+  if (key === 'file' || !COLUMN_KEYS.has(key)) return keys;
+  const set = new Set(keys);
+  if (set.has(key)) set.delete(key); else set.add(key);
+  set.add('file');
+  return HOME_COLUMN_OPTIONS.map((o) => o.key).filter((k) => set.has(k));
+}
+
+/* The ledger's column keys (project, opened, created, edited, size, tags)
+   a saved list turns on, for homeLedgerColumns({ show }). */
+export function homeColumnKeys(keys) {
+  const set = new Set(keys || []);
+  return new Set(HOME_COLUMN_OPTIONS.filter((o) => o.col && set.has(o.key)).map((o) => o.col));
+}
+
+/* Edited: Any time / Today / Last 7 days / Last 30 days. Today starts at the
+   device's midnight. */
+export const EDITED_RANGES = Object.freeze([
+  ['any', 'Any time'],
+  ['today', 'Today'],
+  ['7d', 'Last 7 days'],
+  ['30d', 'Last 30 days'],
+]);
+
+export function editedSince(range, now = Date.now()) {
+  if (range === 'today') {
+    const d = new Date(now);
+    d.setHours(0, 0, 0, 0);
+    return d.getTime();
+  }
+  if (range === '7d') return now - 7 * 86400000;
+  if (range === '30d') return now - 30 * 86400000;
+  return 0;
+}
+
+export function passesEditedRange(editedMs, range, now = Date.now()) {
+  const since = editedSince(range, now);
+  if (!since) return true;
+  return (Number(editedMs) || 0) >= since;
+}
+
+/* Project: no box ticked = every project. NO_PROJECT stands for files in no
+   project ("Not in a project"). */
+export const NO_PROJECT = '__none__';
+
+export function projectFilterKey(projectId) {
+  return projectId == null || projectId === '' ? NO_PROJECT : String(projectId);
+}
+
+export function passesProjectFilter(projectId, picked) {
+  if (!picked || !picked.length) return true;
+  return picked.includes(projectFilterKey(projectId));
+}
+
+/* Labels: any of the picked labels (any case). */
+export function passesLabelFilter(tags, picked) {
+  if (!picked || !picked.length) return true;
+  const want = new Set(picked.map((t) => String(t).toLowerCase()));
+  return (tags || []).some((t) => want.has(String(t).toLowerCase()));
+}
+
+export function toggleInList(list, value, { caseless = false } = {}) {
+  const same = (a) => (caseless ? String(a).toLowerCase() === String(value).toLowerCase() : a === value);
+  return (list || []).some(same) ? list.filter((a) => !same(a)) : [...(list || []), value];
+}
+
+/* The section explainers, word for word the same in the three apps. */
+export const HOME_FILTER_TEXT = Object.freeze({
+  show: 'Which files: everything, or only what is shared.',
+  project: 'Only files in the projects you tick.',
+  labels: 'Files with any of the labels you pick.',
+  edited: 'When the file was last changed.',
+  review: 'Where each drawing is in review.',
+  register: 'Discipline and open items read from the sheet number and title block.',
+  columns: 'What the list shows. Kept on this device.',
+});
+
+/* How many filters are on, for the button's pill. Columns are a view
+   choice, not a filter, so they never count. */
+export function homeFilterActiveCount({ view = 'all', projects = [], labels = [], edited = 'any', review = false, register = false } = {}) {
+  let n = 0;
+  if (view && view !== 'all') n += 1;
+  if (projects?.length) n += 1;
+  if (labels?.length) n += 1;
+  if (edited && edited !== 'any') n += 1;
+  if (review) n += 1;
+  if (register) n += 1;
+  return n;
 }

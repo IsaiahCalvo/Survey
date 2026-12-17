@@ -77,7 +77,9 @@
   height: 32px; padding: 0 2px 0 9px; border: 1px solid var(--border-strong); border-radius: 6px; background: var(--surface-1);
 }
 .home-tag-popover__field input { flex: 1; min-width: 0; border: 0; outline: 0; background: transparent; color: var(--text-1); font: 13px var(--font-ui); }
-.home-tag-popover__field:focus-within { border-color: var(--accent); }
+/* KAL-907 round 5 (audit S5): the grey focus ring every field wears (the
+   Home search's, hub.css), not a gold edge: gold means picked, never a field. */
+.home-tag-popover__field:focus-within { outline: 2px solid var(--focus); outline-offset: 1px; }
 .home-tag-popover__chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; max-height: 180px; overflow-y: auto; }
 .home-tag-popover__empty { margin-top: 10px; font-size: 12px; color: var(--text-3); }
 /* #2396: the popover opens like Survey's other menus (it slides in 8px over
@@ -106,6 +108,12 @@
 .survey-hub .home-list-bar__clear { margin-left: 2px; }
 .survey-hub .home-list-bar__spacer { flex: 1; }
 .survey-hub .home-view-button { position: relative; display: inline-flex; }
+/* KAL-907 round 5 (audit S6): the 24 px List view button sits in the list's
+   column head without making it taller than its labels: it pulls back 5 px
+   above and below (14 px of row), so the head is 8 + 15.4 (the 11 px label
+   line) + 8 + its 1 px line = 32.4 px, Walkthru's head, in list, Select and
+   Tiles alike. It was 41 px. */
+.survey-hub .documents-desktop-card .home-view-button { margin-block: -5px; }
 .survey-hub .home-view-menu { position: absolute; top: calc(100% + 4px); right: 0; min-width: 160px; }
 
 /* List sizes: Large and Compact change the row's height and thumbnail. */
@@ -162,3 +170,94 @@
 
 .survey-hub .home-tag-cell,
 .home-tag-chip.is-toggle { -webkit-tap-highlight-color: transparent; }
+
+/* KAL-907 round 4 (Dec 16): the Filter button on the count row and its
+   popover (HomeLibraryBits.jsx HomeFilterButton). Walkthru and Plot copy
+   these numbers. The button: a 24 x 24 icon box, 16 px filter glyph,
+   --text-2 (round 5, audit S4: the same glyph size and ink as Select beside
+   it; it was 14 px --text-3).
+   It wears .section-icon-btn, so its hover and press are Select's exactly
+   (states.css section 5: the glyph inks --text-1 and grows to 108 % on
+   hover, 92 % on press, no plate). With a filter on, the funnel is --text-1
+   and a 14 px pill gives the count beside it (the box widens to fit). The
+   doubled class outranks hub.css's 28 px .section-icon-btn box. */
+.survey-hub .home-filter { position: relative; display: inline-flex; align-items: center; flex: none; }
+.survey-hub .home-filter .home-filter-btn.home-filter-btn {
+  position: relative; box-sizing: border-box;
+  display: inline-flex; align-items: center; justify-content: center; gap: 3px; flex: none;
+  width: auto; min-width: 24px; height: 24px; min-height: 0; padding: 0; margin: 0;
+  border: 0; border-radius: 6px; background: transparent;
+  color: var(--text-2); font: inherit; line-height: 0; cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.survey-hub .home-filter .home-filter-btn.home-filter-btn.is-on { padding: 0 4px 0 5px; color: var(--text-1); }
+.survey-hub .home-filter .home-filter-btn.home-filter-btn > svg { flex: none; width: 16px; height: 16px; }
+.survey-hub .home-filter .home-filter-btn.home-filter-btn:focus-visible { outline: 2px solid var(--focus); outline-offset: 1px; }
+/* The resting --text-2 above outranks section 5's hover ink, so the hover
+   ink is restated here at the same strength. */
+@media (hover: hover) and (pointer: fine) {
+  .survey-hub .home-filter .home-filter-btn.home-filter-btn:not(:disabled):hover { color: var(--text-1); }
+}
+.survey-hub .home-filter-btn__count {
+  display: inline-grid; place-items: center; box-sizing: border-box;
+  min-width: 14px; height: 14px; padding: 0 4px; border-radius: 999px;
+  background: var(--surface-3); color: var(--text-1);
+  font: 600 10px/1 var(--font-ui); font-variant-numeric: tabular-nums;
+}
+/* A finger gets a 44 px target round the 24 px box. */
+@media (pointer: coarse) {
+  .survey-hub .home-filter .home-filter-btn.home-filter-btn::after { content: ''; position: absolute; inset: -10px; }
+}
+
+/* The popover (portalled to <body>): 300 px, Survey's popover look. */
+.home-filter-popover {
+  position: fixed; z-index: 4100; width: 300px; max-width: calc(100vw - 16px);
+  padding: 12px; box-sizing: border-box; overflow-y: auto;
+  background: var(--surface-2); border: 1px solid var(--border); border-radius: 8px;
+  box-shadow: var(--shadow-popover); color: var(--text-1); font-family: var(--font-ui);
+  display: flex; flex-direction: column; gap: 12px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .home-filter-popover { animation: sv-menu-in var(--motion-menu) var(--ease-out); }
+}
+.home-filter-popover:focus { outline: none; }
+.home-filter__section { display: flex; flex-direction: column; min-width: 0; padding-bottom: 12px; border-bottom: 1px solid var(--border); }
+.home-filter__heading { margin: 0; font: 600 11px/1.35 var(--font-ui); color: var(--text-1); letter-spacing: 0; }
+.home-filter__hint { margin: 2px 0 0; font: 400 11px/1.35 var(--font-ui); color: var(--text-3); }
+.home-filter__body { display: flex; flex-direction: column; gap: 2px; margin-top: 8px; min-width: 0; }
+.home-filter__empty { margin: 0; font: 400 12px/1.35 var(--font-ui); color: var(--text-3); }
+/* One option: a 16 px box (square for a tick, round for a pick) in a 28 px
+   row, the words 12 px, an optional 11 px hint under them. */
+.home-filter__option {
+  position: relative; display: flex; align-items: center; gap: 8px; min-height: 28px; padding: 0 6px; margin: 0 -6px;
+  border-radius: 6px; cursor: pointer; font: 400 12px/1.35 var(--font-ui); color: var(--text-1);
+}
+.home-filter__option:has(.home-filter__option-hint) { padding-block: 4px; }
+.home-filter__option > input { position: absolute; opacity: 0; width: 1px; height: 1px; margin: 0; pointer-events: none; }
+.home-filter__mark {
+  flex: none; display: inline-grid; place-items: center; box-sizing: border-box;
+  width: 16px; height: 16px; border: 1.4px solid var(--border-strong); border-radius: 4px;
+  color: var(--accent-text); background: transparent;
+}
+.home-filter__option > input[type='radio'] + .home-filter__mark { border-radius: 50%; }
+.home-filter__option > input:checked + .home-filter__mark { border-color: var(--gold); background: var(--gold); }
+.home-filter__dot { width: 6px; height: 6px; border-radius: 50%; background: var(--accent-text); }
+.home-filter__option > input:focus-visible + .home-filter__mark { outline: 2px solid var(--focus); outline-offset: 1px; }
+.home-filter__option-text { display: flex; flex-direction: column; min-width: 0; }
+.home-filter__option-label { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.home-filter__option-hint { font-size: 11px; color: var(--text-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.home-filter__option.is-disabled { cursor: default; color: var(--text-2); }
+.home-filter__option.is-disabled > input:checked + .home-filter__mark { opacity: .55; }
+@media (hover: hover) and (pointer: fine) {
+  .home-filter__option:not(.is-disabled):hover { background: var(--hover); }
+}
+.home-filter__chips { display: flex; flex-wrap: wrap; gap: 6px; }
+/* Survey's review and register chips sit in the popover as they sat over
+   the list, without the list's row padding. */
+.home-filter-popover .doc-review-chips { padding: 0; }
+.home-filter__foot { display: flex; justify-content: flex-end; }
+.home-filter-popover > .home-filter__section:last-of-type { padding-bottom: 0; border-bottom: 0; }
+.home-filter-popover .home-filter__foot { margin-top: -4px; }
+@media (pointer: coarse) {
+  .home-filter__option { min-height: 44px; font-size: 14px; }
+}

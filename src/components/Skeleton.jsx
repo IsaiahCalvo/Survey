@@ -3,6 +3,8 @@
 // soft sweep; supersedes the 2026-10-04 "one quiet line" decision). Every
 // loading list in the app builds from these pieces so the look is the same
 // everywhere; styles live in ./skeleton.css (prefers-reduced-motion aware).
+import { useLayoutEffect, useRef, useState } from 'react';
+import { DENSITY_ROW, contentBoxWidth, homeLedgerColumns } from '../home/homeLibrary.js';
 import './skeleton.css';
 
 export const SKELETON_SHOW_AFTER_MS = 300;
@@ -68,11 +70,81 @@ const CHIP_WIDTHS = {
 };
 const chipRowNames = (chipRows) => (Array.isArray(chipRows) ? chipRows : range(chipRows).map((r) => (r === 0 ? 'review' : 'register')));
 
-export function DocumentsSkeleton({ rows = 8, label = 'Loading documents…', chipRows = 0 }) {
+/* KAL-907 round 4: with the Home columns on, the loading list draws the
+   loaded list's own columns (homeLedgerColumns: the device's saved Columns
+   choice, the Labels column, the narrow-list drops), its list size (row
+   height and thumbnail; Tiles draws tiles) and the header's 24 px view
+   button, so nothing moves when the documents land. `homeColumns`:
+   { opened, created, tags, show, density } or null for the original list. */
+const HOME_HEAD_WIDTH = { project: 44, opened: 56, created: 44, edited: 60, size: 28, tags: 36 };
+const HOME_CELL_WIDTH = { project: '60%', opened: 52, created: 52, edited: 52, size: 44, tags: 58 };
+
+function HomeColumnsList({ rows, homeColumns }) {
+  const ref = useRef(null);
+  const [width, setWidth] = useState(0);
+  useLayoutEffect(() => {
+    const el = ref.current;
+    if (!el) return undefined;
+    setWidth(Math.round(contentBoxWidth(el)));
+    if (typeof ResizeObserver === 'undefined') return undefined;
+    const observer = new ResizeObserver(([entry]) => setWidth(Math.round(entry.contentRect.width)));
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
+  const density = DENSITY_ROW[homeColumns.density] ? homeColumns.density : (homeColumns.density === 'tiles' ? 'tiles' : 'medium');
+  if (density === 'tiles') {
+    return (
+      <div className="sk-docs-list" ref={ref}>
+        <div className="sk-docs-head sk-home-head" style={{ gridTemplateColumns: 'minmax(0, 1fr) 36px' }}>
+          <span className="sk-docs-head-label" style={{ paddingLeft: 14 }}><SkeletonBlock w={180} h={8} /></span>
+          <span className="sk-home-view"><SkeletonBlock w={14} h={14} /></span>
+        </div>
+        <div className="sk-home-tiles">
+          {range(Math.min(rows, 6)).map((i) => (
+            <div className="sk-home-tile" key={i}>
+              <SkeletonBlock className="sk-home-tile__thumb" w="100%" h={150} paper style={{ borderRadius: 0 }} />
+              <span className="sk-home-tile__foot">
+                <SkeletonBlock w={skeletonWidth(i)} h={11} />
+                <SkeletonBlock w={skeletonWidth(i + 3, 0.7)} h={9} />
+              </span>
+            </div>
+          ))}
+        </div>
+      </div>
+    );
+  }
+  const row = DENSITY_ROW[density];
+  const cols = homeLedgerColumns({ width, opened: homeColumns.opened, created: homeColumns.created, tags: homeColumns.tags, thumb: row.thumb, show: homeColumns.show || null });
+  const grid = { gridTemplateColumns: cols.template };
+  return (
+    <div className="sk-docs-list" ref={ref}>
+      <div className="sk-docs-head sk-home-head" style={grid}>
+        <span /><span />
+        <span className="sk-docs-head-label" style={{ paddingLeft: 14 }}><SkeletonBlock w={30} h={8} /></span>
+        {cols.keys.map((key) => <span key={key} className="sk-docs-head-label" data-sk-col={key}><SkeletonBlock w={HOME_HEAD_WIDTH[key]} h={8} /></span>)}
+        <span className="sk-home-view"><SkeletonBlock w={14} h={14} /></span>
+      </div>
+      {range(rows).map((i) => (
+        <div className={`sk-docs-row sk-home-row is-density-${density}`} key={i} style={grid}>
+          <span />
+          <SkeletonBlock w={Math.round(row.thumb * 0.77)} h={row.thumb} paper />
+          <SkeletonBlock w={skeletonWidth(i)} h={11} style={{ marginLeft: 14 }} />
+          {cols.keys.map((key) => (key === 'edited' && density !== 'compact'
+            ? <span key={key} className="sk-stack"><SkeletonBlock w={52} h={9} /><SkeletonBlock w={78} h={8} /></span>
+            : <SkeletonBlock key={key} w={key === 'project' && i % 3 === 1 ? 0 : HOME_CELL_WIDTH[key]} h={key === 'tags' ? 20 : 9} style={key === 'tags' ? { borderRadius: 999 } : undefined} />))}
+          <span />
+        </div>
+      ))}
+    </div>
+  );
+}
+
+export function DocumentsSkeleton({ rows = 8, label = 'Loading documents…', chipRows = 0, homeColumns = null }) {
   return (
     <Skeleton label={label} className="sk-root" style={{ display: 'flex', flex: 1, minHeight: 0 }}>
       <div className="sk-hub" aria-hidden="true">
         <div className="sk-card sk-docs">
+          {homeColumns ? <HomeColumnsList rows={rows} homeColumns={homeColumns} /> : (
           <div className="sk-docs-list">
             {chipRowNames(chipRows).map((name) => (
               <div className="sk-docs-chips" key={`chips-${name}`}>
@@ -102,6 +174,7 @@ export function DocumentsSkeleton({ rows = 8, label = 'Loading documents…', ch
               </div>
             ))}
           </div>
+          )}
           <div className="sk-docs-aside">
             <div className="sk-aside-head"><SkeletonBlock w={52} h={8} /></div>
             <div className="sk-aside-title"><SkeletonBlock w="78%" h={14} /></div>

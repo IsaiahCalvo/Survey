@@ -133,7 +133,12 @@ for (const [i, layout] of LAYOUTS.entries()) {
         await search.evaluate((el) => el.blur());
         await expect(rowOf('arch')).toBeVisible();
 
-        // 3. Chips: a discipline, then open items.
+        // 3. Chips: a discipline, then open items. On desktop they live in
+        // the Filter popover's Sheet details section (KAL-907 round 4).
+        if (!layout.phone) {
+          await press(layout, visible(page.locator('[data-home-filter-button]')));
+          await expect(page.locator('[data-home-filter-popover] [data-home-filter-section="register"] [data-sheet-register-chips]')).toBeVisible();
+        }
         const chip = (attr, value) => visible(page.locator(`[data-sheet-register-chips] [${attr}="${value}"]`));
         await press(layout, chip('data-discipline-filter', 'Structural'));
         await expect(rowOf('struct')).toBeVisible();
@@ -149,6 +154,10 @@ for (const [i, layout] of LAYOUTS.entries()) {
         await hidden('arch');
         await press(layout, chip('data-open-items-filter', 'without'));
         await expect(rowOf('notes')).toBeVisible();
+        if (!layout.phone) {
+          await page.keyboard.press('Escape');
+          await expect(page.locator('[data-home-filter-popover]')).toHaveCount(0);
+        }
 
         // 4. Edit details from the row's More menu: number and revision.
         await press(layout, rowOf('notes').getByRole('button', { name: 'More' }));

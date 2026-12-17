@@ -147,3 +147,15 @@
   position: absolute; inset: 0; pointer-events: none;
   background: rgba(20, 24, 32, 0.04);
 }
+
+/* KAL-907 round 4: the loading list with the Home columns on (Skeleton.jsx
+   HomeColumnsList): the loaded header's 24 px view button sets its height
+   (8 px above and below), and each list size keeps its row height. */
+.sk-home-head { min-height: calc(16px + 24px + 1px); box-sizing: border-box; }
+.sk-home-view { display: flex; align-items: center; justify-content: center; height: 24px; }
+.sk-home-row.is-density-medium { height: calc(1px + 12px + 2 * 1.35 * 11px); }
+.sk-home-row.is-density-large { height: 77px; }
+.sk-home-row.is-density-compact { height: calc(1px + 12px + 1.4 * 13px); }
+.sk-home-tiles { display: grid; gap: 12px; padding: 12px; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); }
+.sk-home-tile { display: flex; flex-direction: column; min-width: 0; border: 1px solid var(--border); border-radius: var(--radius-md); overflow: hidden; }
+.sk-home-tile__foot { display: flex; flex-direction: column; gap: 6px; padding: 10px 34px 10px 10px; }

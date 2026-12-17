@@ -179,7 +179,8 @@ test('stylesheets switch layouts on the shared phone/desktop media queries only'
   assert.ok(phoneBlocks >= 14, `expected the phone blocks to use PHONE_LAYOUT_MEDIA (found ${phoneBlocks})`);
   // 3: KAL-907 6(b) adds the desktop-only container on the Documents body
   // (the preview pane hides on a narrow card; the phone has no pane).
-  assert.equal(read('src/home/hub.css').split(`@media ${DESKTOP_LAYOUT_MEDIA} {`).length - 1, 3);
+  // 4: KAL-907 round 4 adds the desktop count row (N files, Filter, Select).
+  assert.equal(read('src/home/hub.css').split(`@media ${DESKTOP_LAYOUT_MEDIA} {`).length - 1, 4);
 });
 
 function walk(dir, out = []) {

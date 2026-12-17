@@ -141,8 +141,10 @@
 .survey-hub .nav-bottom { margin-top: auto; }
 .survey-hub .nav-bottom + .who { margin-top: 10px; }
 .survey-hub .who { margin-top: auto; display: flex; align-items: center; gap: 7px; padding-top: 10px; border-top: 1px solid var(--ink-500); }
-.survey-hub .who .name { font-size: 12px; font-weight: 600; line-height: 1.15; }
-.survey-hub .who .who-meta { font-size: 11px; color: var(--ink-200); }
+/* KAL-907 round 5 (S2): one line each, cut with an ellipsis, so a long
+   name never wraps and runs past the rail (the chip stays 1 line + meta). */
+.survey-hub .who .name { font-size: 12px; font-weight: 600; line-height: 1.15; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.survey-hub .who .who-meta { font-size: 11px; color: var(--ink-200); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .survey-hub .profile-signin {
   width: 100%;
   min-height: 32px;
@@ -497,7 +499,10 @@
 .survey-hub .pill.slate { background: rgba(154,163,178,0.14); color: var(--slate); }
 
 .survey-hub .meta { color: var(--ink-200); font-size: 12px; }
-.survey-hub .kbd { font-family: "JetBrains Mono", ui-monospace, Menlo, monospace; font-size: 11px; background: var(--ink-700); border: 1px solid var(--ink-500); padding: 1px 5px; border-radius: 4px; color: var(--bone-300); }
+/* KAL-907 round 5 (audit S9): the suite's bundled mono (Geist Mono under the
+   suite look). "JetBrains Mono" is not shipped, so the hint drew in whatever
+   mono the computer had. */
+.survey-hub .kbd { font-family: var(--font-mono, ui-monospace, Menlo, monospace); font-size: 11px; background: var(--ink-700); border: 1px solid var(--ink-500); padding: 1px 5px; border-radius: 4px; color: var(--bone-300); }
 
 /* PDF page placeholder thumbnail */
 .survey-hub .pdf-thumb {
@@ -1371,8 +1376,11 @@ html[data-look="suite"] .survey-hub :is(.nav button, .who > button):active {
     transition: opacity 140ms ease-out, transform 140ms ease-out, visibility 0s;
   }
 
+  /* KAL-907 round 5 (phone audit S1): 44 px rows, the phone's tap minimum
+     and every other phone menu row's height (--sheet-menu-item-h); they
+     were 32 px. */
   .survey-hub .hub-section-menu > button {
-    height: 32px;
+    height: var(--sheet-menu-item-h, 44px);
     padding: 0 10px 0 8px;
     display: flex;
     align-items: center;
@@ -5808,17 +5816,10 @@ html[data-mobile-viewport="locked"] .hub-autowidth::after {
 .survey-hub .projects-mobile-project-files-head .section-icon-btn.section-icon-btn.is-phone {
   margin-block: -4px;
 }
-/* Desktop: the page header's Select sits in the subtitle line ("6 files
-   [Select]"); its 28px box pulls back to that text line so the count does
-   not drop. A glyph has no text baseline, so the box would sit ON the text
-   baseline (its middle 4px above the words'); it steps down to centre on
-   them. */
-@media screen and (min-width: 861px) and (min-device-width: 600px) and (min-device-height: 600px) {
-  .survey-hub .section-icon-btn.section-icon-btn.mobile-header-select-button {
-    margin-block: -10px -8px;
-    top: 4px;
-  }
-}
+/* Desktop: the page header's Select sits on the count row ("6 files
+   [Filter] [Select]"). KAL-907 round 4: its box is 24 px there and the row
+   centres it on the count's line (see THE COUNT ROW at the end of this
+   file); the old pull-back (margin -10px -8px, top 4px) is gone. */
 
 /* ==========================================================================
    DOCUMENTS LIST: DESKTOP MULTI-SELECT, ROW MENU, DRAG TO PROJECT
@@ -5849,7 +5850,7 @@ html[data-mobile-viewport="locked"] .hub-autowidth::after {
   height: 14px;
   box-sizing: border-box;
   border: 1.4px solid var(--border-strong);
-  border-radius: 3px;
+  border-radius: var(--radius-check, 3px);
   background: transparent;
   display: grid;
   place-items: center;
@@ -5917,19 +5918,10 @@ html[data-mobile-viewport="locked"] .hub-autowidth::after {
 }
 
 
-/* The row menu (⋮ or right-click) grows out of its button like every action
-   menu (motion.css sv-menu-grow, owner 2026-10-28); opening upward it grows
-   from its lower corner. */
-.hub-menu.documents-row-menu {
-  animation: sv-menu-grow var(--motion-menu-open) var(--ease-glide) both;
-  transform-origin: top right;
-}
-.hub-menu.documents-row-menu.opens-up {
-  transform-origin: bottom right;
-}
-@media (prefers-reduced-motion: reduce) {
-  .hub-menu.documents-row-menu { animation: none; }
-}
+/* The row menu (⋮ or right-click) opens with the suite's menu motion (the
+   8 px slide in hub.css's html[data-look="suite"] .hub-menu rule). Its own
+   grow rule, outranked under the suite look and so never seen, is gone
+   (KAL-907 round 5, audit S6), so no app copies it. */
 .hub-menu.documents-row-menu:focus {
   outline: none;
 }
@@ -6493,4 +6485,68 @@ html[data-look='suite'] .survey-hub .templates-mobile-back-button { background: 
     gap: 0 !important;
   }
   .survey-hub .documents-mobile-search-actions > .hub-search > svg { display: none; }
+}
+
+/* ==========================================================================
+   KAL-907 ROUND 4 (Dec 16): THE COUNT ROW
+   --------------------------------------------------------------------------
+   "N files", then Filter, then Select, on one line (Documents; Archive has
+   "N items" and Select). Every box on the line is 24 px tall and the line
+   centres them, so the count's line box and the two buttons share one top
+   and one bottom: the count is an inline block with a 24 px line, the
+   buttons are 24 x 24. They sit in the header's 22 px subtitle band, which
+   centres its child, so the row reaches 1 px past it above and below and
+   the header keeps its height. 10 px between the three.
+   This replaces the Select box's old pull-back (margin -10px -8px and
+   top: 4px), which left its middle 1-2 px off the words' middle.
+   ========================================================================== */
+@media screen and (min-device-width: 600px) and (min-device-height: 600px) {
+  .survey-hub .header .home-count-row {
+    display: inline-flex !important;
+    align-items: center;
+    gap: 10px;
+    height: 24px;
+    margin: 0;
+  }
+  .survey-hub .header .home-count-row > :is(.documents-file-count, .archive-mobile-count) {
+    display: inline-block;
+    height: 24px;
+    line-height: 24px;
+    white-space: nowrap;
+  }
+  .survey-hub .header .home-count-row > :is(.documents-select-toolbar, .archive-mobile-select-row),
+  .survey-hub .header .home-count-row .documents-mobile-select-main {
+    display: inline-flex !important;
+    align-items: center;
+    height: 24px;
+    margin: 0;
+    padding: 0;
+  }
+  .survey-hub .header .home-count-row .section-icon-btn.section-icon-btn.mobile-header-select-button {
+    width: 24px;
+    height: 24px;
+    min-width: 24px;
+    min-height: 24px;
+    margin: 0;
+    top: 0;
+  }
+  .survey-hub .header .home-count-row .section-icon-btn.mobile-header-select-button > svg {
+    width: 16px;
+    height: 16px;
+  }
+}
+/* A finger still gets 44 px round the 24 px Select box. */
+@media screen and (min-device-width: 600px) and (min-device-height: 600px) and (pointer: coarse) {
+  .survey-hub .header .home-count-row .section-icon-btn.section-icon-btn.mobile-header-select-button::after {
+    content: '';
+    position: absolute;
+    inset: -10px;
+    z-index: 1;
+    background: transparent;
+  }
+}
+/* The phone keeps its own header (Show / Sort menu); the Filter button is a
+   desktop and tablet control. */
+@media screen and (max-device-width: 599px), screen and (max-device-height: 599px) {
+  .survey-hub .home-count-row > .home-filter { display: none !important; }
 }
