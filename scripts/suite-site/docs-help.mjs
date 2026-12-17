@@ -45,13 +45,14 @@ export function accountGuide(apps) {
         b('Walkthru', 'Open <strong>Settings → Subscription</strong> and choose <strong>Manage billing</strong>. For a company workspace, only the owner can manage billing.'),
       ]) + p('After you cancel, your plan stays on until the end of the period you paid for. Survey then moves to Free. Anything over the Free limits is archived, not deleted, and comes back if you subscribe again.'), 'cancel refund card invoice portal downgrade billing manage'],
       ['export-data', 'Download your data', list([
-        b('Survey', 'Open <strong>Settings</strong> and choose <strong>Download my data</strong> for one ZIP file with your documents, marks, survey photos and audio, and account details.'),
-        b('Walkthru', 'Export each walkthrough from its Share menu as a PDF, PowerPoint, Excel node list or .kvjob job file.'),
-        b('Plot', 'Use <strong>Export → Save backup</strong> for a job’s .plt file, or <strong>Settings → Download my jobs as a file</strong> for every job kept in this browser.'),
-      ]), 'export download backup data portability zip'],
-      ['delete-account', 'Delete your account', list([
-        b('Survey', `Open <strong>Settings → General</strong>, choose <strong>Delete account</strong>, type ${code('DELETE')} and confirm. Survey cancels billing, then deletes your files, projects and login. Documents other people own go back to them. ${link(`${apps.survey.url}/delete-account`, 'Read Survey’s delete account page')}.`),
+        b('Survey', 'Open <strong>Settings → General</strong> and, under <strong>Your data</strong>, choose <strong>Download my data</strong>. You get one ZIP file with your documents, marks, issues, survey photos and audio, the Walkthru walks you own, and your account details.'),
+        b('Walkthru', 'Open <strong>Settings → General → Account</strong> and, under <strong>Your data</strong>, choose <strong>Download my data</strong>. It’s the same ZIP file as Survey’s, with your Walkthru and Survey data. To export one walkthrough as a PDF, PowerPoint, Excel node list or .kvjob job file, use its Share menu.'),
+        b('Plot', 'Open <strong>Settings</strong> and, under <strong>Your data</strong>, choose <strong>Download my jobs as a file</strong>. The file has every job saved in this browser. For one job’s .plt file, use <strong>Export → Save backup</strong>.'),
+      ]) + note('The ZIP file doesn’t include Plot jobs. Download them from Plot in each browser you use it in.'), 'export download backup data portability zip'],
+      ['delete-account', 'Delete your account', p('Survey, Walkthru and Plot share one account. Deleting it in any of them deletes it for all three.') + list([
+        b('Survey', `Open <strong>Settings → General</strong>, choose <strong>Delete account</strong>, type ${code('DELETE')} and confirm. Survey cancels billing, then deletes your files, projects, issues, the Walkthru walks you own, the Plot jobs in your Projects with their files, and your login. Documents other people own go back to them. ${link(`${apps.survey.url}/delete-account`, 'Read Survey’s delete account page')}.`),
         b('Walkthru', 'Open <strong>Settings</strong> and find the <strong>Danger zone</strong>. Type your full email to confirm. Shared company content passes to another member of the company.'),
+        b('Plot', 'Open <strong>Settings</strong>, choose <strong>Delete account</strong> and confirm. To keep your jobs, download them first with <strong>Download my jobs as a file</strong>.'),
       ]) + p(`Deleted data leaves live storage right away. Backups are kept for up to 7 days for the database and 6 weeks for files. If you can’t sign in, ${link(MAIL, 'email us')} from the address on the account.`), 'delete remove close account erase privacy'],
     ],
   };
