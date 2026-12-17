@@ -178,7 +178,7 @@
   background: var(--surface-1); border: 1px solid var(--border-strong); border-radius: 6px; color: var(--text-1);
   font: inherit; font-size: 12px; box-sizing: border-box;
 }
-.item-date { height: 30px; padding: 0 8px; flex: 1; min-width: 0; color-scheme: dark; }
+.item-date { height: 30px; padding: 0 8px; flex: 1; min-width: 0; color-scheme: inherit; }
 .item-date.is-overdue { color: var(--danger-text); }
 .item-native-select { height: 36px; padding: 0 8px; width: 100%; }
 /* View only (#2492): Status, Assignee and Due date read as fixed values with

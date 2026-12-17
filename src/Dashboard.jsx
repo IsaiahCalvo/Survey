@@ -4255,7 +4255,7 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
             display: 'flex',
             alignItems: 'flex-start',
             gap: 12,
-            boxShadow: '0 10px 30px rgba(0,0,0,0.45)',
+            boxShadow: 'var(--shadow-popover)',
             zIndex: 2000,
             fontFamily: FONT_FAMILY,
             fontSize: 13,

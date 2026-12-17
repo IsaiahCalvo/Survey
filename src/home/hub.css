@@ -51,6 +51,12 @@
   --lilac:   #a97bcc;
   --slate:   var(--text-3);
 }
+/* Light mode (Settings -> Appearance): the two tag hues deepen so their 11px
+   labels still pass 4.5:1 on white (5.7 and 5.9), as the gold does. */
+html[data-theme="light"] .survey-hub {
+  --blue:    #2f6aa3;
+  --lilac:   #7d4fa8;
+}
 
 .survey-hub, .survey-hub * { box-sizing: border-box; }
 /* #2346: an open document's top bar ends with the account menu. It reuses
@@ -1179,7 +1185,7 @@ html[data-look="suite"] .survey-hub :is(.nav button, .who > button):active {
 
   .survey-hub .main.mobile-edge-swipe-active,
   .survey-hub .main.mobile-edge-swipe-settling {
-    box-shadow: -16px 0 30px rgba(0, 0, 0, 0.34);
+    box-shadow: -16px 0 30px var(--shadow-color);
   }
 
   .survey-hub .header {
@@ -1988,7 +1994,7 @@ html[data-look="suite"] .survey-hub :is(.nav button, .who > button):active {
     border: 1px solid var(--ink-500);
     border-radius: 8px;
     background: var(--ink-700);
-    box-shadow: 0 18px 54px rgba(0,0,0,0.52);
+    box-shadow: var(--shadow-dialog);
     padding: 12px;
     overscroll-behavior: contain;
     -webkit-overflow-scrolling: touch;
@@ -2800,7 +2806,7 @@ html[data-look="suite"] .survey-hub :is(.nav button, .who > button):active {
     display: grid;
     place-items: center;
     color: var(--blue);
-    background: rgba(122,183,230,0.13);
+    background: color-mix(in srgb, var(--blue) 14%, transparent);
   }
 
   .survey-hub .projects-mobile-file-copy {
@@ -3036,7 +3042,7 @@ html[data-look="suite"] .survey-hub :is(.nav button, .who > button):active {
     position: absolute;
     inset: 0;
     border: 0;
-    background: rgba(8,10,15,0.24);
+    background: color-mix(in srgb, var(--overlay-scrim) 45%, transparent);
     backdrop-filter: blur(1px);
     pointer-events: auto;
   }
@@ -3049,8 +3055,8 @@ html[data-look="suite"] .survey-hub :is(.nav button, .who > button):active {
     overflow: auto;
     border: 1px solid color-mix(in srgb, var(--border) 86%, transparent);
     border-radius: 0 9px 9px 0;
-    background: rgba(12,15,21,0.96);
-    box-shadow: 14px 0 34px rgba(0,0,0,0.34);
+    background: var(--panel-bg);
+    box-shadow: 14px 0 34px var(--shadow-color);
     display: grid;
     align-content: start;
     gap: 8px;
@@ -4131,7 +4137,7 @@ html[data-look="suite"] .survey-hub :is(.nav button, .who > button):active {
     background: var(--ink-700);
     border: 1px solid var(--ink-500);
     border-radius: 12px;
-    box-shadow: 0 24px 70px rgba(0,0,0,0.5);
+    box-shadow: var(--shadow-dialog);
   }
 
   .survey-hub .templates-mobile-entity-modal-head {
@@ -5960,7 +5966,7 @@ html[data-mobile-viewport="locked"] .hub-autowidth::after {
   border: 1px solid var(--border);
   border-radius: 4px;
   background: var(--surface-1, var(--ink-800));
-  box-shadow: 0 6px 18px rgba(0, 0, 0, .35);
+  box-shadow: 0 6px 18px var(--shadow-color);
   overflow: hidden;
 }
 .survey-hub .documents-bulk-pane__names {
@@ -6016,7 +6022,7 @@ html[data-mobile-viewport="locked"] .hub-autowidth::after {
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-  box-shadow: 0 6px 16px rgba(0, 0, 0, .35);
+  box-shadow: 0 6px 16px var(--shadow-color);
 }
 .documents-drag-ghost__count {
   position: absolute;

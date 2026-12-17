@@ -231,8 +231,10 @@ token, then use it everywhere. When an app adds one, fill it in here.
 ## One colour set: shared greys, one accent per app
 
 Owner, 2026-11-23: all three apps use the same greys. Only the accent
-differs, one per app. Owner, 2026-11-24: Survey and Walkthru are dark only;
-Plot alone has a light mode and a dark mode.
+differs, one per app. Owner, 2026-11-24: Survey and Walkthru were made dark
+only. Owner, 2026-12-17 (KAL-907): the theme choices match across all three
+apps, so each has a light mode and a dark mode and the same Appearance
+setting (see "Light and dark").
 
 - **Plot: blue**, close to Rayon's.
 - **Walkthru: coral**, as it has always been.
@@ -248,8 +250,9 @@ Gold is Survey's accent alone.
 The light greys are Plot's own. The dark greys are Walkthru's own. Each
 accent has a bright tone with dark words for dark mode and a deeper tone with
 white words for light mode, because a bright accent is too pale to read on
-white. Survey and Walkthru use their light rows only where the page is white
-outside the app: their public web pages and their emails.
+white. Every app uses the light rows in light mode; Survey and Walkthru also
+use them where the page is white outside the app: their public web pages and
+their emails.
 
 ### The colours
 
@@ -333,11 +336,14 @@ alone.
 
 ### Light and dark
 
-- Survey and Walkthru are dark only (owner 2026-11-24). They have no
-  light mode and no Appearance setting. The rest of this list is for Plot.
-- Plot has one setting, **Appearance**: Light, Dark, or Match system.
-  It is saved on the device, not on the account. Until the user picks, Plot
-  opens light.
+- Owner 2026-12-17 (KAL-907): the three apps offer the same choices, in
+  the same place. Settings -> General has one row, **Appearance**, a
+  segmented control: Light, Dark, Match system.
+- It is saved on the device, not on the account, under the localStorage key
+  `kalvoe.appearance` (`"light"`, `"dark"` or `"system"`). Until the user
+  picks, the app opens dark.
+- Match system follows the device's `prefers-color-scheme` while the app is
+  open, not only at launch.
 - The choice sits on `<html>` as `data-theme="light"` or
   `data-theme="dark"`, with `color-scheme` set to match. Colour names take
   their values from that one attribute. A component never asks which mode
@@ -346,7 +352,7 @@ alone.
   wrong one.
 - Shadows are lighter in light mode. A floating thing in light mode also
   takes a `line` hairline, since a shadow alone is weak on white.
-- Every Plot screen is checked on screen in both modes before it ships.
+- Every screen is checked on screen in both modes before it ships.
 
 ### One font
 
@@ -380,16 +386,19 @@ fills a "to add" cell, or its theme ships, write it here.
 
 Survey: built (KAL-663, PR 1505). The look sits behind the Nightly flag
 `one-look`, and wears gold there (green from 2026-11-23, gold again from
-2026-11-24), dark only. The tab icon, public pages
+2026-11-24). The tab icon, public pages
 and emails still wear coral for everyone (PR 1510); they turn gold in one
 step when the look leaves Nightly (`docs/suite/survey-gold-flip.md`).
+Light mode and the Appearance setting came back on 2026-12-17 (KAL-907):
+`src/appearance.js`, the light values in `src/styles/tokens.css` under
+`html[data-theme="light"]`, dark until the user picks.
 
-Walkthru: built (KAL-663, PR 218), dark only. Its light mode and the
-Nightly flag `appearance` were removed on 2026-11-24, on the web and the
-phone.
+Walkthru: built (KAL-663, PR 218). Its light mode and the Nightly flag
+`appearance` were removed on 2026-11-24; the shared Appearance setting
+brings light mode back (KAL-907, 2026-12-17).
 
-Plot: built and shipped, no flag (KAL-663, PR 420). Plot opens light until
-the user picks. Its accent went back to blue on 2026-11-23, tab icon too.
+Plot: built and shipped, no flag (KAL-663, PR 420). Under the shared rule
+(KAL-907, 2026-12-17) it opens dark until the user picks. Its accent went back to blue on 2026-11-23, tab icon too.
 
 ## Where things sit
 

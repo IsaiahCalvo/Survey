@@ -58,6 +58,7 @@ import {
   SUBSCRIPTION_LOAD_FAILED_TEXT,
 } from '../utils/accountPlatform';
 import { readUsageStatsOff, writeUsageStatsOff } from '../utils/surveyAnalytics';
+import { readAppearance, writeAppearance } from '../appearance.js';
 import { IMPROVE_SURVEY_POLICY_VERSION } from '../legal/legalVersions';
 import { useTooltip } from './Tooltip';
 import ButtonGroup from './ButtonGroup.jsx';
@@ -166,6 +167,10 @@ const AccountSettingsForm = ({ isOpen, onClose, initialTab = null }) => {
   // Privacy tab. Usage statistics are per device; the learning opt-in lives on
   // the account so the server can check it before using anything.
   const [usageStatsOn, setUsageStatsOn] = useState(() => !readUsageStatsOff());
+  // Settings -> General -> Appearance (KAL-907 follow-up): Light, Dark or
+  // Match system, saved on this device (src/appearance.js). The same three
+  // choices, in the same place, as Walkthru and Plot.
+  const [appearance, setAppearance] = useState(() => readAppearance());
   const improveSurveyOptIn = user?.user_metadata?.improve_survey_opt_in?.on === true;
   // KAL-532: what is left of this month's Survey agent allowance, from the
   // agent's own status (it holds the caps). null while unknown.
@@ -914,6 +919,27 @@ const AccountSettingsForm = ({ isOpen, onClose, initialTab = null }) => {
 
                 {!isEditing && (
                   <>
+                <section className="account-section" aria-labelledby="account-display-heading">
+                  <h3 id="account-display-heading">Display</h3>
+                  <div className="account-pref-row" data-pref-row="appearance">
+                    <div className="account-pref-copy">
+                      <div className="account-pref-title" id="account-pref-appearance">Appearance</div>
+                      <p className="account-pref-description">Light, dark, or the same as this device. Saved on this device.</p>
+                    </div>
+                    <ButtonGroup
+                      size="sm"
+                      labelledBy="account-pref-appearance"
+                      className="account-pref-appearance"
+                      value={appearance}
+                      options={[
+                        { value: 'light', label: 'Light' },
+                        { value: 'dark', label: 'Dark' },
+                        { value: 'system', label: 'Match system' },
+                      ]}
+                      onChange={(choice) => setAppearance(writeAppearance(choice))}
+                    />
+                  </div>
+                </section>
                 <ConnectedAgentsPanel key={user.id} />
                 {/* Account actions: one row each, words on the left and the
                     button on the right, as the Annotations tab lays out its
