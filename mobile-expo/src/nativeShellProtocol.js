@@ -44,3 +44,20 @@ export function parseNativeShellMessage(rawData) {
     return null;
   }
 }
+
+// KAL-947: only Supabase's own sign-in page may open in the phone's sign-in
+// sheet, and only when it returns to this shell's own address. A local
+// Supabase stack (http on 127.0.0.1 or localhost) is allowed for development.
+export function isAllowedOAuthStartUrl(rawUrl, redirectTo) {
+  if (typeof redirectTo !== 'string' || !redirectTo) return false;
+  try {
+    const url = new URL(rawUrl);
+    const localStack = url.protocol === 'http:' && (url.hostname === '127.0.0.1' || url.hostname === 'localhost');
+    if (url.protocol !== 'https:' && !localStack) return false;
+    if (!localStack && !url.hostname.endsWith('.supabase.co')) return false;
+    if (url.pathname !== '/auth/v1/authorize') return false;
+    return url.searchParams.get('redirect_to') === redirectTo;
+  } catch {
+    return false;
+  }
+}

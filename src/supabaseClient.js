@@ -100,6 +100,23 @@ const isDevTestPdfRoute = () => (
 // Helper to check if Supabase is available
 export const isSupabaseAvailable = () => supabase !== null && !isDevTestPdfRoute();
 
+// KAL-947: a throwaway client for one Google or Microsoft sign-in in the Expo
+// phone shell (src/utils/nativeOAuthSession.js). PKCE mode, so the sign-in
+// sheet returns a one-time code rather than tokens; the PKCE secret stays in
+// this object's memory. It never saves, refreshes or reads the page address;
+// the finished session moves to `supabase` with setSession.
+export const createPkceSignInClient = () => (supabaseUrl && supabaseAnonKey
+  ? createClient(supabaseUrl, supabaseAnonKey, {
+      auth: {
+        flowType: 'pkce',
+        persistSession: false,
+        autoRefreshToken: false,
+        detectSessionInUrl: false,
+        storageKey: 'survey-native-oauth',
+      },
+    })
+  : null);
+
 export const isAuthRefreshTokenError = (error) => {
   const message = String(error?.message || error || '').toLowerCase();
   const code = String(error?.code || '').toLowerCase();
