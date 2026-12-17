@@ -848,7 +848,7 @@ const PdfPageCanvas = memo(function PdfPageCanvas({ pdf, pageIndex, pageW, pageH
     <canvas
       ref={canvasRef}
       className="survey-pdfjs-page-canvas"
-      style={{ display: 'block', width: '100%', height: '100%', background: '#fff', boxShadow: '0 2px 14px rgba(0,0,0,0.45)' }}
+      style={{ display: 'block', width: '100%', height: '100%', background: '#fff', boxShadow: 'var(--page-shadow, 0 2px 14px rgba(0,0,0,0.45))' }}
     />
   );
 });

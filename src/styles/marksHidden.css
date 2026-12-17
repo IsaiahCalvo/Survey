@@ -22,7 +22,7 @@ html[data-marks-hidden] [data-lightweight-annotation-overlay] {
   background: var(--surface-2);
   border: var(--alert-neutral-border);
   border-radius: var(--alert-radius);
-  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.5);
+  box-shadow: var(--shadow-popover);
   color: var(--text-1);
   font: 500 13px/1.45 var(--font-ui);
   animation: sv-toast-in-up var(--motion-toast) var(--ease-out);
