@@ -141,6 +141,15 @@ jobs:
       - name: Link production database
         run: supabase link --project-ref "$SUPABASE_PROJECT_ID"
 
+      # A migration applied straight to the live database (by hand, or from
+      # the Walkthru or Plot repo) used to stop every deploy here until the
+      # repo caught up (2026-12-16, KAL-947). This brings any such version into
+      # this checkout so `db push` skips it, and warns. It never touches the
+      # database. The Migration drift workflow opens an alert until the repo
+      # has the file.
+      - name: Bring migrations applied straight to the live database into this checkout
+        run: node scripts/reconcile-live-migrations.mjs --apply
+
       - name: Apply every pending database migration
         run: supabase db push --linked --yes
 
