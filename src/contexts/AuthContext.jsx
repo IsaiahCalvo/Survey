@@ -17,6 +17,7 @@ import {
   isSupabaseAvailable,
   readStartupSession,
   recoverSupabaseAuthSession,
+  createPkceSignInClient,
 } from '../supabaseClient';
 import { watchKalvoeAccount } from '../utils/kalvoeSharedAuthStorage.js';
 import { readStoredAuthUser } from '../utils/storedAuthUser.js';
@@ -28,6 +29,7 @@ import { loadAccountExportKits } from '../services/exportFormats/accountKits.js'
 import { isFeatureOn } from '../featureFlags.js';
 import { clearCompanySignInRequired, markCompanySignInRequired } from '../utils/companySignIn.js';
 import { createBackoffState } from '../utils/pollingBackoff.js';
+import { nativeShellAuth, signInThroughNativeSession } from '../utils/nativeOAuthSession.js';
 
 // Where Supabase sends the browser back after a Google or company sign-in.
 // In Electron window.location.origin may be file://, which can't take a
@@ -782,6 +784,19 @@ export const AuthProvider = ({ children }) => {
       throw new Error('Supabase is not configured');
     }
 
+    // KAL-947: in the Expo phone shell without a working native Google client
+    // (Expo Go), sign in through the phone's sign-in sheet instead.
+    const shell = nativeShellAuth();
+    if (shell?.oauthSession && !shell.googleIdToken) {
+      return signInThroughNativeSession({
+        supabase,
+        createSignInClient: createPkceSignInClient,
+        provider: 'google',
+        redirectTo: shell.oauthRedirectTo,
+        queryParams: { prompt: 'select_account' },
+      });
+    }
+
     const nativeCredential = requestNativeGoogleIdToken();
     if (nativeCredential) {
       const result = await nativeCredential;
@@ -826,6 +841,20 @@ export const AuthProvider = ({ children }) => {
   const signInWithMicrosoft = async () => {
     if (!isSupabaseAvailable()) {
       throw new Error('Supabase is not configured');
+    }
+    // KAL-947: in the Expo phone shell, Microsoft opens in the phone's
+    // sign-in sheet (it shares the phone's accounts and passkeys) instead of
+    // inside the app's web view.
+    const shell = nativeShellAuth();
+    if (shell?.oauthSession) {
+      return signInThroughNativeSession({
+        supabase,
+        createSignInClient: createPkceSignInClient,
+        provider: 'azure',
+        redirectTo: shell.oauthRedirectTo,
+        scopes: 'email',
+        queryParams: { prompt: 'select_account' },
+      });
     }
     const { data, error } = await supabase.auth.signInWithOAuth({
       provider: 'azure',

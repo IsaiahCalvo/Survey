@@ -1,0 +1,128 @@
+// KAL-947: Google and Microsoft sign-in inside Survey's Expo phone shell.
+//
+// Google refuses sign-in inside an embedded WebView, and Expo Go cannot use
+// the shell's native Google client. So the shell offers one more bridge
+// message: the page asks Supabase for a sign-in address (PKCE), the shell opens
+// it in the phone's own sign-in sheet, and the sheet's return address comes
+// back to the page, which trades the one-time code for a session.
+//
+// The shell says what it can do with window.__surveyNativeShell (set by
+// mobile-expo/App.tsx before the page loads):
+//   oauthSession    true when the shell takes 'survey:oauth-session'
+//   oauthRedirectTo the return address Supabase must send the code to
+//   googleIdToken   true when the shell's native Google client works here
+//                   (an installed build; false in Expo Go)
+// An older shell sets none of this and keeps its old behaviour.
+
+export const NATIVE_OAUTH_REQUEST = 'survey:oauth-session';
+export const NATIVE_OAUTH_RESULT_EVENT = 'survey-native-oauth-result';
+const SESSION_TIMEOUT_MS = 5 * 60_000;
+
+const defaultWindow = () => (typeof window === 'undefined' ? null : window);
+
+export function nativeShellAuth(win = defaultWindow()) {
+  const caps = win?.__surveyNativeShell;
+  if (!caps || typeof caps !== 'object') return null;
+  if (typeof win.ReactNativeWebView?.postMessage !== 'function') return null;
+  const redirectTo = typeof caps.oauthRedirectTo === 'string' ? caps.oauthRedirectTo.trim() : '';
+  return {
+    oauthSession: caps.oauthSession === true && Boolean(redirectTo),
+    oauthRedirectTo: redirectTo,
+    googleIdToken: caps.googleIdToken === true,
+  };
+}
+
+// Reads the sign-in answer from the sheet's return address: a code, an
+// error, or null when the address carries neither.
+export function parseOAuthReturn(rawUrl) {
+  if (typeof rawUrl !== 'string' || !rawUrl) return null;
+  let url;
+  try {
+    url = new URL(rawUrl);
+  } catch {
+    return null;
+  }
+  const params = new URLSearchParams(url.search);
+  const hash = new URLSearchParams(url.hash.replace(/^#/, ''));
+  const pick = (key) => params.get(key) || hash.get(key) || '';
+  const error = pick('error_description') || pick('error');
+  if (error) return { error: error.replace(/\+/g, ' ') };
+  const code = pick('code');
+  return code ? { code } : null;
+}
+
+export function openNativeOAuthSession(url, { win = defaultWindow(), timeoutMs = SESSION_TIMEOUT_MS } = {}) {
+  const requestId = typeof win?.crypto?.randomUUID === 'function'
+    ? win.crypto.randomUUID()
+    : `oauth-${Date.now()}-${Math.random().toString(36).slice(2)}`;
+
+  return new Promise((resolve, reject) => {
+    let timeoutId;
+    const cleanup = () => {
+      win.clearTimeout(timeoutId);
+      win.removeEventListener(NATIVE_OAUTH_RESULT_EVENT, handleResult);
+    };
+    const handleResult = (event) => {
+      const result = event?.detail;
+      if (!result || result.requestId !== requestId) return;
+      cleanup();
+      if (result.cancelled) resolve({ cancelled: true });
+      else if (result.ok && typeof result.url === 'string' && result.url) resolve({ url: result.url });
+      else reject(new Error(result.error || 'Sign-in failed. Try again.'));
+    };
+    win.addEventListener(NATIVE_OAUTH_RESULT_EVENT, handleResult);
+    timeoutId = win.setTimeout(() => {
+      cleanup();
+      reject(new Error('Sign-in timed out. Try again.'));
+    }, timeoutMs);
+    win.ReactNativeWebView.postMessage(JSON.stringify({ type: NATIVE_OAUTH_REQUEST, requestId, url }));
+  });
+}
+
+// Signs in with Google or Microsoft through the shell's sign-in sheet.
+// `createSignInClient` makes a throwaway Supabase client in PKCE mode: it holds
+// the PKCE secret in memory for this one sign-in, and the finished session is
+// handed to the app's own client with setSession.
+export async function signInThroughNativeSession({
+  supabase,
+  createSignInClient,
+  provider,
+  redirectTo,
+  scopes,
+  queryParams,
+  win = defaultWindow(),
+}) {
+  const client = createSignInClient();
+  if (!client) throw new Error('Supabase is not configured');
+  const { data, error } = await client.auth.signInWithOAuth({
+    provider,
+    options: {
+      redirectTo,
+      skipBrowserRedirect: true,
+      ...(scopes ? { scopes } : {}),
+      ...(queryParams ? { queryParams } : {}),
+    },
+  });
+  if (error) throw error;
+  if (!data?.url) throw new Error('Could not open the sign-in page. Try again.');
+
+  const opened = await openNativeOAuthSession(data.url, { win });
+  if (opened.cancelled) return { cancelled: true };
+
+  const answer = parseOAuthReturn(opened.url);
+  if (!answer) throw new Error('Sign-in did not come back to Survey. Try again.');
+  if (answer.error) throw new Error(`Sign-in failed: ${answer.error}`);
+
+  const exchanged = await client.auth.exchangeCodeForSession(answer.code);
+  if (exchanged.error) throw exchanged.error;
+  const tokens = exchanged.data?.session;
+  if (!tokens?.access_token || !tokens?.refresh_token) {
+    throw new Error('Sign-in did not return a session. Try again.');
+  }
+  const { data: signedIn, error: setError } = await supabase.auth.setSession({
+    access_token: tokens.access_token,
+    refresh_token: tokens.refresh_token,
+  });
+  if (setError) throw setError;
+  return signedIn;
+}

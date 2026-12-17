@@ -184,6 +184,9 @@ export const FEATURE_FLAGS = Object.freeze({
   'microsoft-sign-in': Object.freeze({
     label: 'Sign in with Microsoft (work, school or personal account)',
     stage: 'rollout',
+    // KAL-947: its /flags row is on for everyone, so a phone that has never
+    // opened Survey shows the button from the first paint too.
+    defaultOn: true,
   }),
   'export-modes': Object.freeze({
     label: 'Export PDF choices: annotated, flattened or plain, and which pages',
