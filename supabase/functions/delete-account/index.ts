@@ -3,6 +3,9 @@ import { createClient } from 'npm:@supabase/supabase-js@2.110.8';
 import { deleteStripeCustomer, runAccountDeletionStages } from '../_shared/accountDeletion.ts';
 import { isAgentSession, AGENT_REFUSED_MESSAGE } from '../_shared/agentSession.ts';
 import { parseBody, s } from '../_shared/inputSchema.js';
+import { plotR2Env } from '../_shared/plotJobFile.js';
+import { removePlotFiles } from '../_shared/plotAccountDeletion.js';
+import { r2ConfigFromEnv } from '../_shared/r2.js';
 
 type AdminClient = ReturnType<typeof createClient<any>>;
 
@@ -20,6 +23,7 @@ const json = (status: number, body: Record<string, unknown>) => new Response(JSO
 
 type StoredObject = { bucket_id: string; name: string };
 type SidecarMove = { name: string; document_id: string };
+type PlotFile = { job_id: string; key: string };
 
 // PostgREST caps each response at max_rows, which may be below the asked
 // range, so page until a response comes back empty.
@@ -83,6 +87,33 @@ async function removeOwnedStorage(admin: AdminClient, objects: StoredObject[]) {
   }
 }
 
+// Plot job files in R2 (bucket plot-files): every file of every job in a
+// Project the person owns. The jobs go with the projects in the last stage,
+// so until then a retry still finds the files that are left.
+const listPlotFiles = (admin: AdminClient, userId: string) =>
+  readAllRows<PlotFile>(admin, 'account_deletion_plot_files', userId);
+
+// Counts only: never a key, a name or a user id.
+const logPlotFiles = (event: string, fields: Record<string, unknown> = {}) => {
+  try {
+    console.log(JSON.stringify({ fn: 'delete-account', event, ...fields }));
+  } catch {
+    /* logging must never throw */
+  }
+};
+
+async function removeOwnedPlotFiles(admin: AdminClient, userId: string, config: ReturnType<typeof r2ConfigFromEnv>) {
+  await removePlotFiles({
+    rows: await listPlotFiles(admin, userId),
+    config,
+    forget: async (keys: string[]) => {
+      const { error } = await admin.rpc('account_deletion_forget_plot_files', { target_user_id: userId, p_keys: keys });
+      if (error) throw new Error(`Could not update Plot's file list: ${error.message}`);
+    },
+    log: logPlotFiles,
+  });
+}
+
 // Walkthru shares this auth user. Its delete guard refuses anyone with a walk
 // or an organization until walkthru.prepare_account_deletion has handed shared
 // organizations to the next member; without this the Auth delete failed after
@@ -142,6 +173,13 @@ Deno.serve(async (req) => {
       httpClient: Stripe.createFetchHttpClient(),
     }) : null;
 
+    // Like billing above: when Plot files exist but R2 is not configured here,
+    // say so before anything is removed instead of failing halfway.
+    const plotConfig = r2ConfigFromEnv(plotR2Env((name: string) => Deno.env.get(name)));
+    if (!plotConfig && (await listPlotFiles(admin, user.id)).length) {
+      return json(503, { error: 'Account deletion cannot remove your Plot files right now. Please try again later.' });
+    }
+
     let storedObjects: StoredObject[] = [];
     let sidecarMoves: SidecarMove[] = [];
     await runAccountDeletionStages({
@@ -160,6 +198,7 @@ Deno.serve(async (req) => {
       removeStorage: async () => {
         await moveKeptSidecars(admin, sidecarMoves);
         await removeOwnedStorage(admin, storedObjects);
+        await removeOwnedPlotFiles(admin, user.id, plotConfig);
       },
       deleteAuthUser: async () => {
         // The emptied projects outlive the rows stage so a retry can still

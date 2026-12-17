@@ -2,11 +2,15 @@ import { createClient } from 'npm:@supabase/supabase-js@2.110.8';
 import { isAgentSession, AGENT_REFUSED_MESSAGE } from '../_shared/agentSession.ts';
 import { parseBody } from '../_shared/inputSchema.js';
 import { groupWalkthruRows, isMissingTable } from '../_shared/accountExportRows.ts';
+import { collectPlotFiles } from '../_shared/accountExportPlot.js';
+import { plotR2Env } from '../_shared/plotJobFile.js';
+import { presignGet, r2ConfigFromEnv } from '../_shared/r2.js';
 
 // "Download my data": everything the person owns, as rows plus short-lived
 // links to their stored files. The app zips it on the device, so no file
 // passes through this function. Files are the same set account deletion
-// removes (account_deletion_storage_objects), so export and delete agree.
+// removes (account_deletion_storage_objects), so export and delete agree,
+// plus their Plot job files, which live in R2 (bucket plot-files), not Storage.
 type AdminClient = ReturnType<typeof createClient<any>>;
 
 const corsHeaders = {
@@ -72,6 +76,13 @@ function uniqueById(rows: any[]) {
 // the REST API on every stack.
 async function collectWalkthruRows(admin: AdminClient, userId: string) {
   const rows = await readAll(() => admin.rpc('account_export_walkthru_rows', { target_user_id: userId }));
+  return groupWalkthruRows(rows);
+}
+
+// Every Plot row the person owns (jobs in their Projects, their labels and
+// opens), grouped by table. One RPC: schema plot is not exposed to the REST API.
+async function collectPlotRows(admin: AdminClient, userId: string) {
+  const rows = await readAll(() => admin.rpc('account_export_plot_rows', { target_user_id: userId }));
   return groupWalkthruRows(rows);
 }
 
@@ -146,6 +157,7 @@ async function collectRows(admin: AdminClient, userId: string) {
       .select('id, project_id, source_app, target_app, kind, title, bytes, status, created_at, expires_at')
       .eq('created_by', userId).order('id')),
     walkthru: await collectWalkthruRows(admin, userId),
+    plot: await collectPlotRows(admin, userId),
   };
 }
 
@@ -178,6 +190,25 @@ async function collectFiles(admin: AdminClient, userId: string) {
   return files;
 }
 
+// Plot's job files, as plot-job-file signs them: R2 links, each read charged
+// to Plot's share first (public.plot_r2_reserve). R2 off or the share used up:
+// the files are listed with no link, and the app says so in errors.txt.
+function collectPlotJobFiles(admin: AdminClient, jobs: any[]) {
+  return collectPlotFiles({
+    jobs,
+    config: r2ConfigFromEnv(plotR2Env((name: string) => Deno.env.get(name))),
+    reserve: async (jobId: string, reads: number) => {
+      const { data, error } = await admin.rpc('plot_r2_reserve', {
+        p_key: null, p_job_id: jobId, p_bytes: 0, p_class_a: 0, p_class_b: reads,
+      });
+      if (error) throw new Error(error.message);
+      return data === true;
+    },
+    presignGet,
+    expiresIn: LINK_SECONDS,
+  });
+}
+
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') return new Response(null, { headers: corsHeaders });
   if (req.method !== 'POST') return json(405, { error: 'Method not allowed' });
@@ -208,13 +239,17 @@ Deno.serve(async (req) => {
       auth: { autoRefreshToken: false, persistSession: false },
     });
 
+    const tables = await collectRows(admin, user.id);
     return json(200, {
       format: 1,
       exported_at: new Date().toISOString(),
       account: { id: user.id, email: user.email, created_at: user.created_at },
       links_expire_in_seconds: LINK_SECONDS,
-      tables: await collectRows(admin, user.id),
-      files: await collectFiles(admin, user.id),
+      tables,
+      files: [
+        ...await collectFiles(admin, user.id),
+        ...await collectPlotJobFiles(admin, (tables.plot as { jobs?: any[] }).jobs ?? []),
+      ],
     });
   } catch (error) {
     console.error('export-account failed', error instanceof Error ? error.message : String(error));
