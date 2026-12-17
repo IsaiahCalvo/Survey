@@ -21,16 +21,26 @@
       })();
     </script>
     <script>
-      // The suite look (src/suiteLook.js, Nightly flag 'one-look'): put the
-      // look on <html> before the first paint, from the key the app saved
-      // last time, so a reload never flashes the old colours. Survey is dark
-      // only. The app sets it again once it has loaded.
+      // The suite look (src/suiteLook.js, flag 'one-look') and the light /
+      // dark choice (src/appearance.js, Settings -> General -> Appearance):
+      // put both on <html> before the first paint, from the keys the app
+      // saved last time, so a reload never flashes the other colours. The
+      // choice is 'light', 'dark' or 'system' (Match system); dark until the
+      // user picks. The app sets them again once it has loaded.
       (function () {
+        var root = document.documentElement;
+        var mode = 'dark';
         try {
-          if (window.localStorage.getItem('survey:look') !== '1') return;
-          var root = document.documentElement;
-          root.setAttribute('data-look', 'suite');
-          root.setAttribute('data-theme', 'dark');
+          var choice = window.localStorage.getItem('kalvoe.appearance');
+          if (choice === 'light') mode = 'light';
+          else if (choice === 'system' && window.matchMedia) {
+            mode = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+          }
+        } catch (e) {}
+        root.setAttribute('data-theme', mode);
+        root.style.colorScheme = mode;
+        try {
+          if (window.localStorage.getItem('survey:look') === '1') root.setAttribute('data-look', 'suite');
         } catch (e) {}
       })();
     </script>
@@ -70,6 +80,9 @@
       /* The suite look's ground colour (tokens.css
          html[data-look="suite"]), written out for the same reason. */
       html[data-look="suite"] body { background: #131315; }
+      /* Light mode's ground (tokens.css html[data-theme="light"]), for the
+         same reason: the first frame is the right colour. */
+      html[data-theme="light"] body { background: #f4f4f6; color-scheme: light; }
       #root {
         /* UX 2026-04-22: Apply iPad/iPhone safe-area ONLY on the root
            element so padding isn't tripled across html+body+root. Zero on
@@ -144,6 +157,9 @@
           box-sizing: border-box;
           border-right: 1px solid #2c2c2f;
         }
+        /* Light mode's line colour (tokens.css --border). */
+        html[data-theme="light"] .boot-frame,
+        html[data-theme="light"][data-boot-rail] .boot-frame::after { border-color: #ececec; }
       }
       /* #2377: on a phone the native launch screen (the gold mark on the
          ground colour, ios/App/App/Assets.xcassets/Splash.imageset) gave way

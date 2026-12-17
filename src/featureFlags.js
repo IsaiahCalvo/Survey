@@ -826,8 +826,9 @@ export const FEATURE_FLAGS = Object.freeze({
   }),
   // One look for Survey, Walkthru and Plot (KAL-663, owner 2026-11-16; one
   // accent per app since 2026-11-23): the suite's greys and Survey's gold in
-  // place of the blue-grey and blue. Dark only (owner 2026-11-24): no light
-  // mode, no Appearance setting. src/suiteLook.js. When it leaves
+  // place of the blue-grey and blue. Light or dark is the Appearance setting
+  // (src/appearance.js, KAL-907 2026-12-17; dark until the user picks).
+  // src/suiteLook.js. When it leaves
   // Nightly, follow docs/suite/survey-gold-flip.md.
   'one-look': Object.freeze({
     label: 'Suite look: dark grey and gold',
