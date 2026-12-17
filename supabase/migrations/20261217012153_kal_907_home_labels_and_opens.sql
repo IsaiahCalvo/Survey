@@ -1,3 +1,7 @@
+-- Copy of Walkthru's supabase/migrations/20261216120000_kal_907_home_labels_and_opens.sql,
+-- applied to this shared database as version 20261217012153 (walkthru schema).
+-- Kept here under that version so `supabase db push` in the production deploy
+-- finds every applied version (KAL-947: the deploy stopped on the missing one).
 -- KAL-907 round 4: Home's labels and Last opened, as Survey's
 -- (Survey supabase/migrations/20261110171000_home_library.sql: document_tags
 -- and document_opens).
