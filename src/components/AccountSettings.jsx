@@ -950,7 +950,7 @@ const AccountSettingsForm = ({ isOpen, onClose, initialTab = null }) => {
                     <div className="account-pref-copy">
                       <div className="account-pref-title">Your data</div>
                       <p className="account-pref-description">
-                        One ZIP file with your documents, annotations, issues, survey photos and audio, your Walkthru walks, and account details.
+                        One ZIP file with your documents, annotations, issues, survey photos and audio, your Walkthru walks, your Plot jobs, and account details.
                       </p>
                     </div>
                     <button

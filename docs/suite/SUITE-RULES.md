@@ -83,6 +83,16 @@ or a chat. The Walkthru and Plot repos are public.
 - Suite parts in Survey and Walkthru sit behind the `suite` beta flag, shown
   only in Nightly. Plot needs no flag.
 - Database changes that add things are fine. Never lose customer data.
+- **A migration goes live by merge.** All three apps share Survey's
+  database, so a new migration reaches it only as a file merged into
+  Survey's `supabase/migrations` (Deploy production applies it). If you
+  apply one by hand (MCP `apply_migration`, the SQL editor), commit its
+  file to Survey's repo the same day under the version the database
+  recorded (`supabase_migrations.schema_migrations`), not the one you
+  wrote: the two differ. On 2026-12-16 two hand-applied ones stopped every
+  Survey deploy for hours. Survey's deploy now steps round such a file, and
+  its hourly monitor keeps an `alert` issue open until the repo has it
+  (KAL-947).
 - Use each app's real words (below). Matching is plain rules, never a best
   guess: library id first, else an exact name the user confirms.
 
