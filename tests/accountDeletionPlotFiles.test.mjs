@@ -129,7 +129,7 @@ test('migration: Plot file keys come only from the person\'s own Projects, for t
 });
 
 test('Plot\'s per-person tables need no step: they cascade from the auth user', () => {
-  const sql = read('supabase/migrations/20261217120000_plot_kal_907_job_labels_and_opens.sql');
+  const sql = read('supabase/migrations/20261217022639_plot_kal_907_job_labels_and_opens.sql');
   for (const table of ['job_labels', 'job_opens']) {
     const body = sql.match(new RegExp(`create table if not exists plot\\.${table} \\([\\s\\S]*?\\n\\);`))[0];
     assert.match(body, /user_id uuid not null default auth\.uid\(\) references auth\.users\(id\) on delete cascade/, table);
