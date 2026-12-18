@@ -1,34 +1,50 @@
 name: TEMP KAL-954 update-depth probe
 
-# Temporary (KAL-954): runs the text + Annotations panel probe on the dev
-# build in a real Chromium and prints what React logged. Removed before merge.
+# Temporary (KAL-954): drives text boxes, the Annotations panel and Page
+# comment many times in a real Chromium, signed in against a local Supabase,
+# and prints what React logged. Removed before merge.
 on:
   push:
     branches: [claude/project-thread-9w8e5r]
     paths:
       - '.github/workflows/tmp-kal954-probe.yml'
-      - 'debug/scenarios/kal954-text-panel-loop.spec.mjs'
+      - 'tests/e2e-signed-in/kal954-probe.spec.mjs'
       - 'src/**'
 
 jobs:
   probe:
-    runs-on: ubuntu-latest
-    timeout-minutes: 40
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        serve: [build, dev]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: 24
           cache: npm
-      - run: npm ci --no-audit --no-fund
-      - run: npx playwright install --with-deps chromium
+      - run: npm install --include=optional --no-audit --no-fund
+        env:
+          NODE_OPTIONS: --max-old-space-size=8192
+      - uses: supabase/setup-cli@689adcfb80d947100a1eab127289b97d1fb07b13 # v3.2.0
+        with:
+          version: 2.111.0
+      - name: Local Supabase + Chromium
+        run: |
+          npx playwright install --with-deps chromium > "$RUNNER_TEMP/chromium-install.log" 2>&1 &
+          chromium=$!
+          npm run e2e:stack:up
+          wait "$chromium" || { cat "$RUNNER_TEMP/chromium-install.log"; exit 1; }
+        env:
+          SUPABASE_INTERNAL_IMAGE_REGISTRY: ghcr.io
       - name: Probe
         env:
-          VITE_RELEASE_CHANNEL: nightly
-          KAL954_CYCLES: '24'
-        run: |
-          export KAL954_FLAGS="$(node --no-warnings -e "import('./src/featureFlags.js').then(m=>{const F=m.FEATURE_FLAGS;const on=Object.entries(F).filter(([k,d])=>!d.hidden&&(d.stage==='beta'?d.nightlyOn!==false:(d.stage==='rollout'&&(d.defaultOn===true||k==='markup-list')))).map(([k])=>k);console.log(JSON.stringify(on))})")"
-          npx playwright test --config debug/playwright.config.mjs debug/scenarios/kal954-text-panel-loop.spec.mjs --reporter=line || echo "PROBE_FAILED"
+          CI: '1'
+          E2E_SERVE: ${{ matrix.serve }}
+          KAL954_CYCLES: '30'
+        run: npm run test:e2e:signed-in -- kal954-probe.spec.mjs --reporter=line || echo PROBE_FAILED
       - name: Print log
         if: always()
-        run: cat test-results/kal954-log.json || echo "no log"
+        run: cat test-results/kal954-signed-in-*.json || echo "no log"
