@@ -20,39 +20,25 @@ test('KAL-954 probe: text + panels + Page comment', async ({ page }) => {
     }
     window.__kal954 = [];
 
-    // Count React commits and which components' state changed in each, so
-    // a near-loop (a burst of nested commits) shows even when it stops short
-    // of the limit.
-    const commits = [];
-    window.__kal954Commits = commits;
-    const nameOf = (f) => (f.type && (f.type.displayName || f.type.name)) || (f.elementType && f.elementType.displayName) || '?';
-    const changedIn = (root) => {
-      const out = [];
-      const stack = [root.current];
-      let n = 0;
-      while (stack.length && n < 200000) {
-        const f = stack.pop(); n += 1;
-        if ((f.tag === 0 || f.tag === 11 || f.tag === 15) && f.alternate && f.memoizedState !== f.alternate.memoizedState) {
-          let a = f.memoizedState; let b = f.alternate.memoizedState; let i = 0; const idx = [];
-          while (a && b && i < 2000) { if (a.memoizedState !== b.memoizedState && !(a.queue === null)) idx.push(i); a = a.next; b = b.next; i += 1; }
-          out.push(`${nameOf(f)}[${idx.slice(0, 4).join(',')}]`);
-        }
-        if (f.sibling) stack.push(f.sibling);
-        if (f.child) stack.push(f.child);
-      }
-      return out;
-    };
+    // Estimate React's nested-update counter: React 19 adds one each time a
+    // commit ends with Sync/Continuous/Default work (lanes & 42) still
+    // pending, and resets it when a commit ends with none. #185 throws past 50.
+    const stats = { streak: 0, max: 0, maxStep: null, maxAt: 0, commits: 0, peaks: [] };
+    window.__kal954Stats = stats;
+    window.__kal954Step = 'load';
     window.__REACT_DEVTOOLS_GLOBAL_HOOK__ = {
       isDisabled: false, supportsFiber: true, renderers: new Map(),
       inject() { return 1; }, checkDCE() {}, onCommitFiberUnmount() {}, onPostCommitFiberRoot() {},
       onCommitFiberRoot(_id, root) {
-        const t = performance.now();
-        const recent = commits.length ? commits[commits.length - 1].t : -1e9;
-        const entry = { t };
-        // Walk only when commits come close together (a possible chain).
-        if (t - recent < 30) { try { entry.changed = changedIn(root); } catch { /* ignore */ } }
-        commits.push(entry);
-        if (commits.length > 20000) commits.splice(0, 5000);
+        stats.commits += 1;
+        const pending = root.pendingLanes & 42;
+        if (pending) {
+          stats.streak += 1;
+          if (stats.streak > stats.max) { stats.max = stats.streak; stats.maxStep = window.__kal954Step; stats.maxAt = Math.round(performance.now()); stats.maxStack = new Error().stack.slice(0, 2500); }
+        } else {
+          if (stats.streak >= 8) stats.peaks.push({ n: stats.streak, step: window.__kal954Step, at: Math.round(performance.now()) });
+          stats.streak = 0;
+        }
       },
     };
     const watch = /Maximum update depth|#185|flushSync was called|Cannot update a component|getSnapshot should be cached/;
@@ -70,7 +56,7 @@ test('KAL-954 probe: text + panels + Page comment', async ({ page }) => {
       window.__kal954.push({ level: 'uncaught', t: Math.round(performance.now()), text: String(event.message), stack: String(event.error?.stack || '').slice(0, 4000) });
     });
   });
-  const sheet = await seedSheet('KAL954 probe', { pages: 4, size: [1224, 792] });
+  const sheet = await seedSheet('KAL954 probe', { pages: 16, size: [2448, 1584] });
   await signIn(page, E2E_ACCOUNTS.owner);
   await page.getByText(sheet.name, { exact: true }).filter({ visible: true }).first().click();
   await page.getByRole('button', { name: 'Open file' }).click();
@@ -79,6 +65,7 @@ test('KAL-954 probe: text + panels + Page comment', async ({ page }) => {
   await page.waitForTimeout(2000);
 
   const crashes = [];
+  const mark = (step) => page.evaluate((v) => { window.__kal954Step = v; }, step).catch(() => {});
   const checkCrash = async (step) => {
     progress.push(step);
     fs.mkdirSync('test-results', { recursive: true });
@@ -106,17 +93,20 @@ test('KAL-954 probe: text + panels + Page comment', async ({ page }) => {
     if (!box) break;
     const fx = 0.12 + ((i * 0.07) % 0.6);
     const fy = 0.15 + ((i * 0.11) % 0.6);
+    await mark(`cycle ${i} text`);
     await railButton('Text').click().catch(() => {});
     await page.waitForTimeout(120);
     await page.mouse.click(box.x + box.width * fx, box.y + box.height * fy);
     await page.waitForTimeout(200);
     await page.keyboard.type(`Cycle ${i} panel text`, { delay: 12 });
     const editing = await page.locator('[contenteditable="plaintext-only"]').count();
+    await mark(`cycle ${i} annotations-while-typing`);
     await railButton('Annotations').click().catch(() => {});
     await page.waitForTimeout(100 + (i % 4) * 80);
     const panelOpen = await page.getByRole('region', { name: 'Annotations' }).count();
     if (await checkCrash(`cycle ${i}: Annotations while typing (editing=${editing}, panel=${panelOpen})`)) continue;
     if (i % 2 === 0) {
+      await mark(`cycle ${i} comments+page-comment`);
       await railButton('Comments').click().catch(() => {});
       await page.waitForTimeout(250);
       const pageComment = page.getByRole('button', { name: 'Page comment', exact: true }).filter({ visible: true });
@@ -130,6 +120,7 @@ test('KAL-954 probe: text + panels + Page comment', async ({ page }) => {
     }
     if (i % 3 === 1) {
       await page.keyboard.press('Escape');
+      await mark(`cycle ${i} rectangle`);
       await railButton('Shapes').click().catch(() => {});
       const rect = page.getByRole('button', { name: 'Rectangle', exact: true });
       if (await rect.count()) await rect.first().click().catch(() => {});
@@ -147,23 +138,7 @@ test('KAL-954 probe: text + panels + Page comment', async ({ page }) => {
   }
 
   const warnings = await page.evaluate(() => window.__kal954 || []).catch(() => []);
-  const bursts = await page.evaluate(() => {
-    const c = window.__kal954Commits || [];
-    const out = [];
-    let start = 0;
-    for (let k = 1; k <= c.length; k += 1) {
-      if (k === c.length || c[k].t - c[k - 1].t > 30) {
-        const len = k - start;
-        if (len >= 6) {
-          const tally = {};
-          for (let m = start; m < k; m += 1) for (const name of (c[m].changed || [])) tally[name] = (tally[name] || 0) + 1;
-          out.push({ at: Math.round(c[start].t), commits: len, ms: Math.round(c[k - 1].t - c[start].t), top: Object.entries(tally).sort((a, b) => b[1] - a[1]).slice(0, 12) });
-        }
-        start = k;
-      }
-    }
-    return { total: c.length, bursts: out.sort((a, b) => b.commits - a.commits).slice(0, 15) };
-  }).catch((e) => ({ error: String(e) }));
+  const bursts = await page.evaluate(() => window.__kal954Stats).catch((e) => ({ error: String(e) }));
   console.log(`KAL954 bursts ${JSON.stringify(bursts)}`);
   fs.mkdirSync('test-results', { recursive: true });
   fs.writeFileSync(`test-results/kal954-signed-in-${process.env.E2E_SERVE || 'dev'}.json`, JSON.stringify({ crashes, warnings }, null, 2));
