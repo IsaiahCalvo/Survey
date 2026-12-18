@@ -6515,6 +6515,20 @@ Local Nightly 5173. No new issue.
 
 Comments: [#2139](https://github.com/IsaiahCalvo/Survey/issues/2139#issuecomment-7851690057) [#2230](https://github.com/IsaiahCalvo/Survey/issues/2230#issuecomment-7851690061) [#2142](https://github.com/IsaiahCalvo/Survey/issues/2142#issuecomment-7851690048) [#2246](https://github.com/IsaiahCalvo/Survey/issues/2246#issuecomment-7851690037) [#2162](https://github.com/IsaiahCalvo/Survey/issues/2162#issuecomment-7851690381) [#2159](https://github.com/IsaiahCalvo/Survey/issues/2159#issuecomment-7851690375) [#2249](https://github.com/IsaiahCalvo/Survey/issues/2249#issuecomment-7851690456) [#2198](https://github.com/IsaiahCalvo/Survey/issues/2198#issuecomment-7851690395). Evidence `qa-evidence` `57fa1d556`. Next tick 20:15 close-out.
 
+## End of watch 17:15–20:15 UTC (closed 2026-12-18 20:15 UTC)
+
+Timer `survey-web-audit-watch-2015` (`sub_db85b306-6499-40f8-8235-f1cf6d757b0d`) unsubscribed. No product code. No new issues this watch. Probes 1–5 plus cycle retests at 19:07, 19:30, 19:52.
+
+| Probe | Result | Timing | Issue |
+| --- | --- | --- | --- |
+| 1 Pens/handles/zoom vs Walkthru/Plot | Handles 5.5/20/44 same. Ctrl+1 Fit width 1304×1688. Zoom range still split | Open 3562/3590 ms; Ctrl-wheel 289 ms to 303%; Ctrl+= 759% | **#2110** **#2230** |
+| 2 vs Bluebeam / Drawboard | Layers + stamp control. No compare, empty Library, no Status | Open 3088/3187 ms | **#2142** **#2162** **#2159** **#2198** **#2249** |
+| 3 Keyboard | 91-row sheet; Ctrl+F in-app; sheet see-through | `?` 32 ms | **#2246** |
+| 4 Empty/error/loading | After Continue/Projects/Templates/Bookmarks/Search helpful. First paint blank | Guest home 1936 ms; editor 1930 ms | **#2139** **#2178** |
+| 5 220-page PDF | Open 3.4 s; jump 150 1433 ms; markup 273 ms; 154→168 MB | First canvas 3249 ms | **#2230** |
+
+Last retest 19:52 still-open: **#2139** **#2230** **#2142** **#2246** **#2162** **#2159** **#2249** **#2198**. Evidence `qa-evidence` `57fa1d556`. Next watch starts 2026-12-18 20:15 UTC.
+
 
 
 
