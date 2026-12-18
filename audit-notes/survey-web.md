@@ -5929,4 +5929,4 @@ Live Nightly `?testPdf=clickable-link-test.pdf`. Open **4558 / 4594 ms** (slower
 | Zoom limits | Code 1–4000%. Live Ctrl+= to **786%**, Ctrl-wheel 96→**303%** in 267 ms | 5–1400% | 4–3000% | Split — **#2110** |
 | Zoom-to-fit | Fit options 311 ms. Menu Fit width flake. **Ctrl+1** 1304×1688 | Fit Page/Width/Height | + extents/window/previous | Fit three same; Plot extra |
 
-Evidence `qa-evidence` `evidence/audit-parity-1115/`. Comments [#2230](https://github.com/IsaiahCalvo/Survey/issues/2230#issuecomment-7834682211) [#2110](https://github.com/IsaiahCalvo/Survey/issues/2110#issuecomment-7834682222).
+Evidence `qa-evidence` `448b5d1d0` `evidence/audit-parity-1115/`. Comments [#2230](https://github.com/IsaiahCalvo/Survey/issues/2230#issuecomment-7834682211) [#2110](https://github.com/IsaiahCalvo/Survey/issues/2110#issuecomment-7834682222).
