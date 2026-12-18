@@ -1,0 +1,34 @@
+name: TEMP KAL-954 update-depth probe
+
+# Temporary (KAL-954): runs the text + Annotations panel probe on the dev
+# build in a real Chromium and prints what React logged. Removed before merge.
+on:
+  push:
+    branches: [claude/project-thread-9w8e5r]
+    paths:
+      - '.github/workflows/tmp-kal954-probe.yml'
+      - 'debug/scenarios/kal954-text-panel-loop.spec.mjs'
+      - 'src/**'
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - run: npx playwright install --with-deps chromium
+      - name: Probe
+        env:
+          VITE_RELEASE_CHANNEL: nightly
+          KAL954_CYCLES: '24'
+        run: |
+          export KAL954_FLAGS="$(node --no-warnings -e "import('./src/featureFlags.js').then(m=>{const F=m.FEATURE_FLAGS;const on=Object.entries(F).filter(([k,d])=>!d.hidden&&(d.stage==='beta'?d.nightlyOn!==false:(d.stage==='rollout'&&(d.defaultOn===true||k==='markup-list')))).map(([k])=>k);console.log(JSON.stringify(on))})")"
+          npx playwright test --config debug/playwright.config.mjs debug/scenarios/kal954-text-panel-loop.spec.mjs --reporter=line || echo "PROBE_FAILED"
+      - name: Print log
+        if: always()
+        run: cat test-results/kal954-log.json || echo "no log"
