@@ -6585,6 +6585,26 @@ Sheet lists Tools (Pan M, Rect V, Lasso Alt+V, Text Select Shift+V, Pen P, Highl
 
 Evidence `qa-evidence` `e0f3d78f4` `evidence/audit-kbd-2315/`. Comments [#2246](https://github.com/IsaiahCalvo/Survey/issues/2246#issuecomment-7853238191) [#2230](https://github.com/IsaiahCalvo/Survey/issues/2230#issuecomment-7853240038).
 
+### Probe 4 — empty, error, and loading states (21:22 UTC)
+
+Live Nightly 5173. Guest `/` first paint still blank (**#2139**); Continue without an account visible. After continue: Documents empty “No documents yet” (helpful). Guest home **2464 ms**. Editor open **1926 ms**.
+
+| Surface | Copy | Helpful? |
+| --- | --- | --- |
+| Guest first paint | (blank) | no — #2139 |
+| Guest Documents | No documents yet | yes |
+| Guest Projects | No projects yet. Create a project to group related documents. | yes |
+| Guest Templates | No templates yet. Create a template to define your survey structure. | yes |
+| hubPreview empty/loading/error | NIGHTLY / blank this tick (not Documents) | no |
+| upload txt | “Upload takes a PDF or a photo.” | yes |
+| upload png / corrupt / 65 MB | guest sign-in modal, not size/type error | no — #2178 |
+| Bookmarks | No bookmarks yet. Create one to get started. | yes |
+| Search no match | No matches for “ZZZ-NO-MATCH-AUDIT” | yes |
+
+Upload waits ~5.2 s are file-chooser timeouts, not product. No new issue.
+
+Evidence `qa-evidence` `3fd42bfc7` `evidence/audit-empty-2315/`. Comments [#2139](https://github.com/IsaiahCalvo/Survey/issues/2139#issuecomment-7853743731) [#2178](https://github.com/IsaiahCalvo/Survey/issues/2178#issuecomment-7853743717).
+
 
 
 
