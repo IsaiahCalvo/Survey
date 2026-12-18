@@ -1,0 +1,93 @@
+Keyboard shortcuts
+
+To change a shortcut, click it, then press the new keys.
+
+Tools
+Pan
+Rectangle Select
+Lasso Select
+Text Select
+Pen
+Highlighter
+Eraser
+Partial erase
+Rectangle
+Ellipse
+Polygon
+Polyline
+Line
+Arrow
+Counter
+Text
+Callout
+View
+Zoom in
+Zoom out
+Fit page
+Fit width
+Fit height
+Keep this zoom (stop fitting)
+Hold to pan
+Space
+Scroll up one screen
+Page Up
+Scroll down one screen
+Page Down
+First page
+Last page
+Turn snapping on or off
+Search
+Search text
+Next match
+Enter
+Previous match
+Shift + Enter
+Edit
+Undo
+Redo
+Copy
+Cut
+Paste at the pointer
+Duplicate
+Drag a copy
+Delete
+Delete
+Backspace
+Nudge
+Arrow keys
+Nudge 10×
+Shift + Arrow keys
+Bring forward
+Bring to front
+Send backward
+Send to back
+Deselect, or put the tool down
+Esc
+Selecting
+Add to the selection
+Shift + Click
+Remove from the selection
+Alt + Click
+While dragging: switch Window / Crossing
+Space
+Move, resize or turn without snapping
+Drawing
+Width (sideways) or opacity (up / down)
+Polygon & Polyline
+Place the next point
+Click
+Lock the next segment to 15°, 45° or 90° (set in Settings)
+Shift + Click
+Finish the shape
+Enter
+Discard the unfinished shape
+Esc
+Pages panel
+Select every page
+Document
+Save
+Print
+Print a flattened copy
+Help
+Show or hide this list
+?
