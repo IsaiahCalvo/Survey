@@ -5998,3 +5998,20 @@ Live Nightly 5173. Fixture `debug/fixtures/_audit-220.pdf` (126 KB, 220 pages). 
 | markup page 150 | 269 | 160 MB |
 
 Evidence `qa-evidence` `c03e6c472` `evidence/audit-large-1115/`. Comment [#2230](https://github.com/IsaiahCalvo/Survey/issues/2230#issuecomment-7836664353). Next ticks ~10:07 / 10:30 / 10:52 cycle retests, 11:15 close-out.
+
+### 10:07 UTC cycle retest (watch 08:15–11:15)
+
+Local Nightly 5173. No new issue.
+
+| Issue | Still? | Time | Evidence |
+| --- | --- | --- | --- |
+| **#2139** blank first paint | Yes | — | `evidence/audit-retest-1115-1007/guest-first.png` |
+| **#2230** open slowness | Yes | First canvas **3678 ms**, ready **3801 ms** | `report.json` |
+| **#2142** no Compare | Yes | aria Compare/Overlay false | — |
+| **#2246** see-through shortcuts | Yes | `?` **35 ms** | `sheet.png` |
+| **#2162** empty Library | Yes | “My library / Categories 0” | `library.png` |
+| **#2159** no dynamic stamps | Yes | stamp btn 1; no date/user tokens | `stamp.png` |
+| **#2249** measure/calibrate | Yes | Measure group present; Calibrate **0** | `measure.png` |
+| **#2198** no markup Status | Yes | Export list click; no Accepted/Rejected/Open | `export-list.png` |
+
+Comments: [#2139](https://github.com/IsaiahCalvo/Survey/issues/2139#issuecomment-7837212195) [#2230](https://github.com/IsaiahCalvo/Survey/issues/2230#issuecomment-7837212194) [#2142](https://github.com/IsaiahCalvo/Survey/issues/2142#issuecomment-7837212191) [#2246](https://github.com/IsaiahCalvo/Survey/issues/2246#issuecomment-7837212201) [#2162](https://github.com/IsaiahCalvo/Survey/issues/2162#issuecomment-7837212574) [#2159](https://github.com/IsaiahCalvo/Survey/issues/2159#issuecomment-7837212562) [#2249](https://github.com/IsaiahCalvo/Survey/issues/2249#issuecomment-7837212570) [#2198](https://github.com/IsaiahCalvo/Survey/issues/2198#issuecomment-7837212567). Evidence `qa-evidence` `46e0b63bf`. Next ticks ~10:30, 10:52 cycle retests, 11:15 close-out.
