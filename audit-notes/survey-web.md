@@ -5894,3 +5894,39 @@ Live Nightly `?testPdf=clickable-link-test.pdf`. Open **2493 / 2588 ms**. Menu F
 | Zoom-to-fit | Fit options 295 ms. Menu Fit width flake. **Ctrl+1** 1304×1688 | Fit Page/Width/Height | + extents/window/previous | Fit three same; Plot extra |
 
 Evidence `qa-evidence` `6f3e8ac7c` `evidence/audit-parity-1137/`. Comments [#2230](https://github.com/IsaiahCalvo/Survey/issues/2230#issuecomment-7692562518) [#2110](https://github.com/IsaiahCalvo/Survey/issues/2110#issuecomment-7692562516).
+
+## End of watch 08:37–11:37 UTC (closed late 2026-12-18 08:15 UTC)
+
+Timer `survey-web-audit-watch-1137` (`sub_12f51654-9379-46f2-ab83-25a78a6981db`) unsubscribed after 255 unprocessed deliveries. Agent went dormant after Probe 1 (2026-12-14 08:37). Probes 2–5 and cycle retests 10:30 / 10:52 / 11:15 did not run. No product code. No new issues this watch.
+
+| Probe | Result | Timing | Issue |
+| --- | --- | --- | --- |
+| 1 Pens/handles/zoom vs Walkthru/Plot | Handles 5.5/20/44 same. Ctrl+1 Fit width 1304×1688. Zoom range still split | Open 2493/2588 ms; Ctrl-wheel 257 ms to 303%; Ctrl+= 771% | **#2110** **#2230** |
+| 2 vs Bluebeam / Drawboard | Not run (agent dormant) | — | — |
+| 3 Keyboard | Not run (agent dormant) | — | — |
+| 4 Empty/error/loading | Not run (agent dormant) | — | — |
+| 5 220-page PDF | Not run (agent dormant) | — | — |
+
+Last live data: Probe 1 2026-12-14. Standing still-open from prior watch: **#2139** **#2230** **#2142** **#2246** **#2162** **#2159** **#2249** **#2198** **#2110** **#2178**. Evidence `qa-evidence` `6f3e8ac7c`. Next watch starts 2026-12-18 08:15 UTC.
+
+## Watch 08:15 UTC 2026-12-18 (24/7 continuation)
+
+Started after late close of 08:37–11:37. Timer `survey-web-audit-watch-1115` (`sub_5eba4297-066c-448d-93a7-45bec079e5bf`) until **11:15 UTC**. Local Nightly 5173 still up. No product code. Walkthru/Plot clones not on this VM; suite numbers from prior watch code (Walkthru 5.5/20/44, 5–1400%; Plot 5.5/20/44 + pin, 4–3000%).
+
+### Probe 1 — pens / handles / zoom vs Walkthru and Plot
+
+Live Nightly `?testPdf=clickable-link-test.pdf`. Open **4558 / 4594 ms** (slower than the ~2.5 s cluster on 2026-12-14; still **#2230**). Menu Fit width/page/height stayed 590×763 this tick (same flake). **Ctrl+1** Fit width **272 ms** (1304×1688). Ctrl+2 Fit height 590×763. Text 1373 ms includes typing delay, not product. No new issue.
+
+| Item | Survey live | Walkthru (prior code) | Plot (prior code) | Same? |
+| --- | --- | --- | --- | --- |
+| Pen | Stroke 646 ms; paths 26→28; Basic picker | Same 3 pens | CAD ink | Walkthru same |
+| Highlighter | 613 ms; yellow bar | Ported | n/a | Same vs Walkthru |
+| Rect | 669 ms | Suite handles | handle-kit copies Survey | Same |
+| Text | “AUDIT TEXT” | Ported | Notes box | Same idea |
+| Eraser | 699 ms; paths 40→30 | Ported | n/a | Same vs Walkthru |
+| Handles | `selection-quick-bar` + Rectangle Select pressed; DOM handle count 0 this tick. Code `HANDLE_RADIUS` 5.5, pads 20/44/32 | 5.5 / 20 / 44 | Same + pin | Sizes same in code |
+| Snap | Shift+S 3 ms | Mark snap | CAD osnap | Survey/Walkthru mark snap |
+| Zoom limits | Code 1–4000%. Live Ctrl+= to **786%**, Ctrl-wheel 96→**303%** in 267 ms | 5–1400% | 4–3000% | Split — **#2110** |
+| Zoom-to-fit | Fit options 311 ms. Menu Fit width flake. **Ctrl+1** 1304×1688 | Fit Page/Width/Height | + extents/window/previous | Fit three same; Plot extra |
+
+Evidence `qa-evidence` `evidence/audit-parity-1115/`. Comments [#2230](https://github.com/IsaiahCalvo/Survey/issues/2230#issuecomment-7834682211) [#2110](https://github.com/IsaiahCalvo/Survey/issues/2110#issuecomment-7834682222).
