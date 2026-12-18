@@ -19,6 +19,42 @@ test('KAL-954 probe: text + panels + Page comment', async ({ page }) => {
       try { localStorage.setItem(`survey.flag.${key}`, '1'); } catch { /* ignore */ }
     }
     window.__kal954 = [];
+
+    // Count React commits and which components' state changed in each, so
+    // a near-loop (a burst of nested commits) shows even when it stops short
+    // of the limit.
+    const commits = [];
+    window.__kal954Commits = commits;
+    const nameOf = (f) => (f.type && (f.type.displayName || f.type.name)) || (f.elementType && f.elementType.displayName) || '?';
+    const changedIn = (root) => {
+      const out = [];
+      const stack = [root.current];
+      let n = 0;
+      while (stack.length && n < 200000) {
+        const f = stack.pop(); n += 1;
+        if ((f.tag === 0 || f.tag === 11 || f.tag === 15) && f.alternate && f.memoizedState !== f.alternate.memoizedState) {
+          let a = f.memoizedState; let b = f.alternate.memoizedState; let i = 0; const idx = [];
+          while (a && b && i < 2000) { if (a.memoizedState !== b.memoizedState && !(a.queue === null)) idx.push(i); a = a.next; b = b.next; i += 1; }
+          out.push(`${nameOf(f)}[${idx.slice(0, 4).join(',')}]`);
+        }
+        if (f.sibling) stack.push(f.sibling);
+        if (f.child) stack.push(f.child);
+      }
+      return out;
+    };
+    window.__REACT_DEVTOOLS_GLOBAL_HOOK__ = {
+      isDisabled: false, supportsFiber: true, renderers: new Map(),
+      inject() { return 1; }, checkDCE() {}, onCommitFiberUnmount() {}, onPostCommitFiberRoot() {},
+      onCommitFiberRoot(_id, root) {
+        const t = performance.now();
+        const recent = commits.length ? commits[commits.length - 1].t : -1e9;
+        const entry = { t };
+        // Walk only when commits come close together (a possible chain).
+        if (t - recent < 30) { try { entry.changed = changedIn(root); } catch { /* ignore */ } }
+        commits.push(entry);
+        if (commits.length > 20000) commits.splice(0, 5000);
+      },
+    };
     const watch = /Maximum update depth|#185|flushSync was called|Cannot update a component|getSnapshot should be cached/;
     for (const level of ['error', 'warn']) {
       const original = console[level].bind(console);
@@ -75,9 +111,11 @@ test('KAL-954 probe: text + panels + Page comment', async ({ page }) => {
     await page.mouse.click(box.x + box.width * fx, box.y + box.height * fy);
     await page.waitForTimeout(200);
     await page.keyboard.type(`Cycle ${i} panel text`, { delay: 12 });
+    const editing = await page.locator('[contenteditable="plaintext-only"]').count();
     await railButton('Annotations').click().catch(() => {});
     await page.waitForTimeout(100 + (i % 4) * 80);
-    if (await checkCrash(`cycle ${i}: Annotations while typing`)) continue;
+    const panelOpen = await page.getByRole('region', { name: 'Annotations' }).count();
+    if (await checkCrash(`cycle ${i}: Annotations while typing (editing=${editing}, panel=${panelOpen})`)) continue;
     if (i % 2 === 0) {
       await railButton('Comments').click().catch(() => {});
       await page.waitForTimeout(250);
@@ -109,6 +147,24 @@ test('KAL-954 probe: text + panels + Page comment', async ({ page }) => {
   }
 
   const warnings = await page.evaluate(() => window.__kal954 || []).catch(() => []);
+  const bursts = await page.evaluate(() => {
+    const c = window.__kal954Commits || [];
+    const out = [];
+    let start = 0;
+    for (let k = 1; k <= c.length; k += 1) {
+      if (k === c.length || c[k].t - c[k - 1].t > 30) {
+        const len = k - start;
+        if (len >= 6) {
+          const tally = {};
+          for (let m = start; m < k; m += 1) for (const name of (c[m].changed || [])) tally[name] = (tally[name] || 0) + 1;
+          out.push({ at: Math.round(c[start].t), commits: len, ms: Math.round(c[k - 1].t - c[start].t), top: Object.entries(tally).sort((a, b) => b[1] - a[1]).slice(0, 12) });
+        }
+        start = k;
+      }
+    }
+    return { total: c.length, bursts: out.sort((a, b) => b.commits - a.commits).slice(0, 15) };
+  }).catch((e) => ({ error: String(e) }));
+  console.log(`KAL954 bursts ${JSON.stringify(bursts)}`);
   fs.mkdirSync('test-results', { recursive: true });
   fs.writeFileSync(`test-results/kal954-signed-in-${process.env.E2E_SERVE || 'dev'}.json`, JSON.stringify({ crashes, warnings }, null, 2));
   console.log(`KAL954 serve=${process.env.E2E_SERVE || 'dev'} crashes=${crashes.length} warnings=${warnings.length}`);
