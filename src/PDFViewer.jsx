@@ -74,6 +74,7 @@ import ExcelLockedModal from './components/ExcelLockedModal';
 import ExcelSyncConfirmModal from './components/ExcelSyncConfirmModal';
 import SpaceSelectionDialog from './components/SpaceSelectionDialog';
 import TextEditOverlay from './components/TextEditOverlay';
+import { closeEditIfCurrent } from './utils/closeEditIfCurrent.js';
 import { resolveNewMarkStyle, resolvePickBarTool, resolveToolbarCallout } from './utils/toolbarCalloutTarget.js';
 import { pickedLineEndsKey } from './utils/lineEndingDefaults.js';
 import { resolvePickBarValues } from './utils/pickBarValues.js';
@@ -42622,7 +42623,7 @@ ${pageBlocks}
                                         });
                                         editModeCooldownRef.current = Date.now();
                                         newlyCreatedCalloutIdsRef.current.delete(editingAnnotation.reactCalloutId);
-                                        setEditingAnnotation(null);
+                                        setEditingAnnotation(closeEditIfCurrent(editingAnnotation));
                                         return;
                                       }
                                       // R2.2 Slice 3: text-edit commit lands as ONE fabric:update
@@ -42654,7 +42655,7 @@ ${pageBlocks}
                                       });
                                       editModeCooldownRef.current = Date.now();
                                       newlyCreatedCalloutIdsRef.current.delete(editingAnnotation.reactCalloutId);
-                                      setEditingAnnotation(null);
+                                      setEditingAnnotation(closeEditIfCurrent(editingAnnotation));
                                       // Drawboard rule 10: Escape commits and keeps it selected.
                                       if (commitMeta?.via === 'escape') setSelectedCalloutIds(new Set([editingAnnotation.reactCalloutId]));
                                       return;
@@ -42665,7 +42666,7 @@ ${pageBlocks}
                                       checkpointPolicy: 'normal',
                                     });
                                     editModeCooldownRef.current = Date.now();
-                                    setEditingAnnotation(null);
+                                    setEditingAnnotation(closeEditIfCurrent(editingAnnotation));
                                     // Drawboard rule 10 (utils/selectModes.js): Escape commits
                                     // the text and keeps the box selected (the tool stays);
                                     // the next Escape deselects, the one after puts the tool down.
@@ -42701,7 +42702,7 @@ ${pageBlocks}
                                       }
                                     }
                                     editModeCooldownRef.current = Date.now();
-                                    setEditingAnnotation(null);
+                                    setEditingAnnotation(closeEditIfCurrent(editingAnnotation));
                                   }}
                                   onLivePreview={(json) => {
                                     // UX: Phase 14 CALL-10 — live previews during callout

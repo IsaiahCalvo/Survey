@@ -12,6 +12,9 @@
 import { DEDUPE_MS, markCrashReportsSent, onCrashRecorded, readCrashReports } from './crashLog.js';
 
 export const MAX_PER_PAGE = 5;
+// What a test robot still sends: real crashes, not the notes its own way of
+// driving the page causes (pages closed mid-use, long waits).
+const ROBOT_KINDS = new Set(['react', 'error']);
 // Records written before the reporter existed, or while offline, are sent on
 // the next load if they are this recent.
 const BACKLOG_MAX_AGE_MS = 24 * 60 * 60 * 1000;
@@ -64,15 +67,19 @@ export function browserOf(userAgent = (typeof navigator !== 'undefined' ? naviga
   return 'other';
 }
 
-export function toReport(record, { win, userAgent } = {}) {
+export function toReport(record, { win, userAgent, robot = false } = {}) {
+  // The screen's component stack says which part of the app fell over; the
+  // JS stack alone often names only React's own functions.
+  const stack = [record.stack, record.componentStack ? `Component:\n${record.componentStack}` : null]
+    .filter(Boolean).join('\n');
   return {
     p_kind: record.kind,
     p_message: scrubCrashText(record.message, 300) || 'Unknown error',
-    p_stack: scrubCrashText(record.stack, 1500),
+    p_stack: scrubCrashText(stack, 1500),
     p_route: scrubCrashText(record.route, 120),
     p_build: record.build ? String(record.build).slice(0, 64) : null,
     p_platform: platformOf(win),
-    p_browser: browserOf(userAgent),
+    p_browser: robot ? `${browserOf(userAgent)} (automated)` : browserOf(userAgent),
     p_occurred_at: record.at || null,
     p_repeats: record.count || 1,
     // Random per record (crashLog.js), so another tab sending it too is a no-op.
@@ -92,25 +99,30 @@ export function installCrashReporter(supabase, {
   if (!supabase?.rpc) return () => {};
   // Test robots (Playwright, other WebDriver runs) close pages mid-use on
   // purpose, which reads as "the page closed by itself" on their next load:
-  // most of the live table's crash reports in Nov 2026 were those runs. They
-  // keep their own logs, so their reports stay on the device.
+  // most of the live table's crash reports in Nov 2026 were those runs, so
+  // those notes stay on the device.
+  // KAL-954: a robot's real crashes (the "Something went wrong" screen, an
+  // uncaught error) still go out, marked "(automated)": an AI tester hit
+  // React's update-depth crash four times on the live site and none of it
+  // reached this table. The closed / freeze / request notes stay on the device.
   const nav = (win || (typeof window !== 'undefined' ? window : null))?.navigator;
-  if (nav?.webdriver === true) return () => {};
+  const robot = nav?.webdriver === true;
   let sent = 0;
   let stopped = false;
   const timers = [];
   const send = async (id) => {
     const record = readCrashReports(storage).find((r) => r.id === id);
     if (stopped || !record || record.sentAt || sent >= MAX_PER_PAGE) return;
+    if (robot && !ROBOT_KINDS.has(record.kind)) return;
     sent += 1;
     try {
-      const { data, error } = await supabase.rpc('report_client_error', toReport(record, { win, userAgent }));
+      const { data, error } = await supabase.rpc('report_client_error', toReport(record, { win, userAgent, robot }));
       // false: the server's flood guard refused it; try again on a later load.
       if (!error && data === true) markCrashReportsSent([record.id], { storage });
     } catch { /* offline: it goes out with the next load's backlog */ }
   };
   const queue = (record) => {
-    if (!record || record.sentAt) return;
+    if (!record || record.sentAt || (robot && !ROBOT_KINDS.has(record.kind))) return;
     const wait = Math.max(0, Date.parse(record.at) + DEDUPE_MS + 1000 - now());
     timers.push(schedule(() => { send(record.id); }, wait));
   };
