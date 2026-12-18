@@ -12,6 +12,8 @@ const CYCLES = Number(process.env.KAL954_CYCLES || 20);
 test('KAL-954 probe: text + panels + Page comment', async ({ page }) => {
   test.setTimeout(900_000);
   await page.setViewportSize({ width: 1440, height: 900 });
+  page.setDefaultTimeout(8000);
+  const progress = [];
   await page.addInitScript(() => {
     for (const key of ['markup-list', 'comment-pins', 'page-comments-one', 'properties-panel']) {
       try { localStorage.setItem(`survey.flag.${key}`, '1'); } catch { /* ignore */ }
@@ -42,10 +44,16 @@ test('KAL-954 probe: text + panels + Page comment', async ({ page }) => {
 
   const crashes = [];
   const checkCrash = async (step) => {
+    progress.push(step);
+    fs.mkdirSync('test-results', { recursive: true });
+    fs.writeFileSync('test-results/kal954-progress.txt', progress.join('\n'));
     if (!(await page.getByText('Something went wrong').count())) return false;
+    await page.screenshot({ path: `test-results/kal954-crash-${crashes.length}.png` }).catch(() => {});
     const summary = page.locator('summary', { hasText: 'Error details' });
     if (await summary.count()) await summary.first().click().catch(() => {});
-    const details = await page.locator('details').allInnerTexts().catch(() => []);
+    const details = await page.locator('details').allInnerTexts({ timeout: 3000 }).catch(() => []);
+    const warningsNow = await page.evaluate(() => window.__kal954 || []).catch(() => []);
+    fs.writeFileSync(`test-results/kal954-crash-${crashes.length}.json`, JSON.stringify({ step, details, warningsNow }, null, 2));
     const log = await page.evaluate(() => {
       try { return localStorage.getItem('survey.crashReports.v1'); } catch { return null; }
     }).catch(() => null);
@@ -55,7 +63,7 @@ test('KAL-954 probe: text + panels + Page comment', async ({ page }) => {
     await page.waitForTimeout(2000);
     return true;
   };
-  const railButton = (name) => page.getByRole('button', { name, exact: true }).first();
+  const railButton = (name) => page.getByRole('button', { name, exact: true }).filter({ visible: true }).first();
 
   for (let i = 0; i < CYCLES; i += 1) {
     const box = await page1.boundingBox();
@@ -73,7 +81,7 @@ test('KAL-954 probe: text + panels + Page comment', async ({ page }) => {
     if (i % 2 === 0) {
       await railButton('Comments').click().catch(() => {});
       await page.waitForTimeout(250);
-      const pageComment = page.getByRole('button', { name: 'Page comment', exact: true });
+      const pageComment = page.getByRole('button', { name: 'Page comment', exact: true }).filter({ visible: true });
       if (await pageComment.count()) await pageComment.first().click().catch(() => {});
       await page.waitForTimeout(250);
       if (await checkCrash(`cycle ${i}: Page comment`)) continue;

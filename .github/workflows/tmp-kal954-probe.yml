@@ -43,8 +43,17 @@ jobs:
         env:
           CI: '1'
           E2E_SERVE: ${{ matrix.serve }}
-          KAL954_CYCLES: '30'
+          KAL954_CYCLES: '24'
         run: npm run test:e2e:signed-in -- kal954-probe.spec.mjs --reporter=line || echo PROBE_FAILED
       - name: Print log
         if: always()
-        run: cat test-results/kal954-signed-in-*.json || echo "no log"
+        run: |
+          cat test-results/kal954-progress.txt || true
+          cat test-results/kal954-crash-*.json || true
+          cat test-results/kal954-signed-in-*.json || echo "no log"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: kal954-${{ matrix.serve }}
+          path: test-results/
+          retention-days: 3
