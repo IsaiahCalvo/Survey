@@ -7236,6 +7236,23 @@ Throwaway `_audit-220.pdf` (126 KB, 220 pages) on Nightly `?testPdf=_audit-220.p
 
 Evidence `qa-evidence` `3a7797805` `evidence/audit-large-1115/`. Comment [#2230](https://github.com/IsaiahCalvo/Survey/issues/2230#issuecomment-7864862911). Next ticks ~10:07 / 10:30 / 10:52 cycle retests, 11:15 close-out.
 
+### 10:07 UTC cycle retest (watch 08:15–11:15)
+
+Live Nightly 5173. All eight still open. Open **2778 / 2896 ms**. `?` 27 ms. No new issue.
+
+| Issue | Still? | Timing | Evidence |
+| --- | --- | --- | --- |
+| **#2139** blank first paint | Yes | — | `evidence/audit-retest-1115-1007/guest-first.png` |
+| **#2230** open slowness | Yes | 2778 / 2896 ms | `editor.png` |
+| **#2142** no Compare/Overlay | Yes | — | aria scan |
+| **#2246** cheat sheet see-through | Yes | 27 ms | `sheet.png` |
+| **#2162** Library Categories 0 | Yes | — | `library.png` |
+| **#2159** no dynamic stamps | Yes | — | `stamp.png` |
+| **#2249** Calibrate 0 | Yes | — | `measure.png` |
+| **#2198** no Status in Export list | Yes | — | `export-list.png` |
+
+Comments: [#2139](https://github.com/IsaiahCalvo/Survey/issues/2139#issuecomment-7865143401) [#2230](https://github.com/IsaiahCalvo/Survey/issues/2230#issuecomment-7865143427) [#2142](https://github.com/IsaiahCalvo/Survey/issues/2142#issuecomment-7865143413) [#2246](https://github.com/IsaiahCalvo/Survey/issues/2246#issuecomment-7865143402) [#2162](https://github.com/IsaiahCalvo/Survey/issues/2162#issuecomment-7865143555) [#2159](https://github.com/IsaiahCalvo/Survey/issues/2159#issuecomment-7865143569) [#2249](https://github.com/IsaiahCalvo/Survey/issues/2249#issuecomment-7865143563) [#2198](https://github.com/IsaiahCalvo/Survey/issues/2198#issuecomment-7865143568). Evidence `qa-evidence` `399940f19`. Next ticks ~10:30 / 10:52 cycle retests, 11:15 close-out.
+
 
 
 
