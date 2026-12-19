@@ -6926,7 +6926,24 @@ Throwaway `_audit-220.pdf` (126 KB, 220 pages) on Nightly `?testPdf=_audit-220.p
 | Markup page 150 | 263 ms |
 | Heap | 145 → 174 MB |
 
-Evidence `qa-evidence` `7486dfdf8` `evidence/audit-large-0515/`. Comment [#2230](https://github.com/IsaiahCalvo/Survey/issues/2230#issuecomment-7860290408).
+Evidence `qa-evidence` `7486dfdf8` `evidence/audit-large-0515/`. Comment [#2230](https://github.com/IsaiahCalvo/Survey/issues/2230#issuecomment-7860290408). Next ticks ~04:07 / 04:30 / 04:52 cycle retests, 05:15 close-out.
+
+### 04:07 UTC cycle retest (watch 02:15–05:15)
+
+Live Nightly 5173. All eight still open. Open **2816 / 2905 ms**. `?` 26 ms. No new issue.
+
+| Issue | Still? | Timing | Evidence |
+| --- | --- | --- | --- |
+| **#2139** blank first paint | Yes | — | `evidence/audit-retest-0515-0407/guest-first.png` |
+| **#2230** open slowness | Yes | 2816 / 2905 ms | `editor.png` |
+| **#2142** no Compare/Overlay | Yes | — | aria scan |
+| **#2246** cheat sheet see-through | Yes | 26 ms | `sheet.png` |
+| **#2162** Library Categories 0 | Yes | — | `library.png` |
+| **#2159** no dynamic stamps | Yes | — | `stamp.png` |
+| **#2249** Calibrate 0 | Yes | — | `measure.png` |
+| **#2198** no Status in Export list | Yes | — | `export-list.png` |
+
+Comments: [#2139](https://github.com/IsaiahCalvo/Survey/issues/2139#issuecomment-7860577469) [#2230](https://github.com/IsaiahCalvo/Survey/issues/2230#issuecomment-7860577477) [#2142](https://github.com/IsaiahCalvo/Survey/issues/2142#issuecomment-7860577459) [#2246](https://github.com/IsaiahCalvo/Survey/issues/2246#issuecomment-7860577473) [#2162](https://github.com/IsaiahCalvo/Survey/issues/2162#issuecomment-7860577614) [#2159](https://github.com/IsaiahCalvo/Survey/issues/2159#issuecomment-7860577618) [#2249](https://github.com/IsaiahCalvo/Survey/issues/2249#issuecomment-7860577648) [#2198](https://github.com/IsaiahCalvo/Survey/issues/2198#issuecomment-7860577621). Evidence `qa-evidence` `6575aee04`. Next ticks ~04:30 / 04:52 cycle retests, 05:15 close-out.
 
 
 
