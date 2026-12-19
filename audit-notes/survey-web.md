@@ -6879,6 +6879,22 @@ Live Nightly 5173. Open **3054 / 3102 ms**. Layers 520 ms. Search “Interactive
 
 Evidence `qa-evidence` `8b8b0ce88` `evidence/audit-compete-0515/`. Comments [#2230](https://github.com/IsaiahCalvo/Survey/issues/2230#issuecomment-7859400329) [#2142](https://github.com/IsaiahCalvo/Survey/issues/2142#issuecomment-7859400443) [#2162](https://github.com/IsaiahCalvo/Survey/issues/2162#issuecomment-7859400245) [#2159](https://github.com/IsaiahCalvo/Survey/issues/2159#issuecomment-7859400240) [#2249](https://github.com/IsaiahCalvo/Survey/issues/2249#issuecomment-7859400653) [#2198](https://github.com/IsaiahCalvo/Survey/issues/2198#issuecomment-7859400710).
 
+### Probe 3 — keyboard shortcuts and power-user flow (03:00 UTC)
+
+Live Nightly 5173. Open **3018 / 3050 ms**. Rail “Keyboard shortcuts” button present. `?` opens sheet in **39 ms** (91 rows). Dialog node style `bg rgb(33, 37, 46)` / opacity 1, but the panel is still see-through — PDF title, link, checkboxes, and markups show through (**#2246**). No on-screen “Press ?” pill. No new issue.
+
+| Chord | Browser conflict? | Result |
+| --- | --- | --- |
+| `?` | none | Cheat sheet 39 ms |
+| Ctrl+/ | none | Same cheat sheet 379 ms |
+| Ctrl+F | stays in-app | Search text field; URL unchanged |
+| Ctrl+S | stays in-app | URL unchanged; no native save |
+| Ctrl+P | stays in-app | URL unchanged; no native print dialog in this headless run |
+
+Sheet lists Tools (Pan M, Rect V, Lasso Alt+V, Text Select Shift+V, Pen P, Highlighter H, Eraser E, Partial erase Shift+E, shapes R/O/G/K/L/A, Counter C), View, Search, Edit, Drawing, Pages, Document, Help. Customizable: “To change a shortcut, click it, then press the new keys.”
+
+Evidence `qa-evidence` `ddba1e1db` `evidence/audit-kbd-0515/`. Comments [#2246](https://github.com/IsaiahCalvo/Survey/issues/2246#issuecomment-7859703777) [#2230](https://github.com/IsaiahCalvo/Survey/issues/2230#issuecomment-7859703776).
+
 
 
 
