@@ -57,6 +57,8 @@ contextBridge.exposeInMainWorld('electronAPI', {
   openFile: (options) => ipcRenderer.invoke('dialog:openFile', options),
   saveFile: (options) => ipcRenderer.invoke('dialog:saveFile', options),
   openPath: (path) => ipcRenderer.invoke('shell:openPath', path),
+  // #2339: dialog-picked files stay trusted only for this Survey account.
+  setFileAccount: (userId) => ipcRenderer.invoke('fs:setAccount', userId ?? null),
   readFile: (path) => ipcRenderer.invoke('fs:readFile', path),
   writeFile: (path, data) => ipcRenderer.invoke('fs:writeFile', { path, data }),
   writeFileAtomic: (path, data) => ipcRenderer.invoke('fs:writeFileAtomic', { path, data }),

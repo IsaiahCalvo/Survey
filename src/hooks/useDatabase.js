@@ -34,6 +34,7 @@ import { requestR2PdfLink, downloadPdfFromR2 } from '../services/pdfR2Source.js'
 import { retryStorageRead } from '../services/storageRetry.js';
 import { bindLibraryListCacheToAuth } from './libraryListCache.js';
 import { bindLocalFileLinksToAuth } from '../services/localFileLink.js';
+import { bindDesktopFileAccount } from '../services/desktopFileAccount.js';
 import { pageThumbStore } from '../services/pageThumbStore.js';
 import { useLibraryListCache } from './useLibraryListCache.js';
 import { readLibraryRows, readLibraryIdChunks, sortLibraryRows } from './libraryPagination.js';
@@ -52,6 +53,8 @@ if (supabase) bindOfflineDocumentsToAuth(supabase, offlineDocuments());
 if (supabase) bindLibraryListCacheToAuth(supabase);
 // Desktop file links (#2319) are kept per account; another account signing in clears them.
 if (supabase) bindLocalFileLinksToAuth(supabase);
+// Desktop: dialog-picked files stay trusted only for the signed-in account (#2339).
+if (supabase) bindDesktopFileAccount(supabase);
 
 const DOCUMENTS_BUCKET = 'documents';
 const PDF_SIGNED_URL_MARGIN_SECONDS = 60;

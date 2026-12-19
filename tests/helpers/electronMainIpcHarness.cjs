@@ -12,7 +12,10 @@ const os = require('os');
 const repo = process.argv[2];
 const appPath = fs.mkdtempSync(path.join(os.tmpdir(), 'k369-app-'));
 const userData = fs.mkdtempSync(path.join(os.tmpdir(), 'k369-userdata-'));
-// Outside every trusted root (app, userData, tmp, OneDrive, CloudStorage).
+// A plain folder in a trusted root (tmp). userData is the app's own folder and
+// is refused even though the test copy sits in tmp (#2339).
+const plainRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'k369-plain-'));
+// Outside every trusted root (app, tmp, OneDrive, CloudStorage).
 const outside = fs.mkdtempSync(path.join(os.homedir(), '.k369-outside-'));
 
 const noop = () => {};
@@ -103,19 +106,19 @@ async function outcome(fn) {
   report('clearDir:userData', await outcome(() => handlers.get('fs:clearDir')(appPage, userData)));
 
   fs.writeFileSync(path.join(outside, 'secret.txt'), 'secret');
-  fs.symlinkSync(outside, path.join(userData, 'escape'), 'dir');
-  report('readFile:viaLink', await outcome(() => handlers.get('fs:readFile')(appPage, path.join(userData, 'escape', 'secret.txt'))));
-  report('writeFile:viaLink', await outcome(() => handlers.get('fs:writeFile')(appPage, { path: path.join(userData, 'escape', 'planted.txt'), data: [1] })));
+  fs.symlinkSync(outside, path.join(plainRoot, 'escape'), 'dir');
+  report('readFile:viaLink', await outcome(() => handlers.get('fs:readFile')(appPage, path.join(plainRoot, 'escape', 'secret.txt'))));
+  report('writeFile:viaLink', await outcome(() => handlers.get('fs:writeFile')(appPage, { path: path.join(plainRoot, 'escape', 'planted.txt'), data: [1] })));
   report('writeFile:viaLink:created', fs.existsSync(path.join(outside, 'planted.txt')));
-  fs.writeFileSync(path.join(userData, 'ok.txt'), 'fine');
-  report('readFile:plain', await outcome(() => handlers.get('fs:readFile')(appPage, path.join(userData, 'ok.txt'))));
-  report('writeFile:plain', await outcome(() => handlers.get('fs:writeFile')(appPage, { path: path.join(userData, 'sub', 'new.txt'), data: [104, 105] })));
-  report('writeFile:plain:content', fs.readFileSync(path.join(userData, 'sub', 'new.txt'), 'utf8'));
+  fs.writeFileSync(path.join(plainRoot, 'ok.txt'), 'fine');
+  report('readFile:plain', await outcome(() => handlers.get('fs:readFile')(appPage, path.join(plainRoot, 'ok.txt'))));
+  report('writeFile:plain', await outcome(() => handlers.get('fs:writeFile')(appPage, { path: path.join(plainRoot, 'sub', 'new.txt'), data: [104, 105] })));
+  report('writeFile:plain:content', fs.readFileSync(path.join(plainRoot, 'sub', 'new.txt'), 'utf8'));
 })().catch((error) => {
   quiet.error(error);
   process.exitCode = 1;
 }).finally(() => {
-  for (const dir of [appPath, userData, outside]) {
+  for (const dir of [appPath, userData, plainRoot, outside]) {
     try { fs.rmSync(dir, { recursive: true, force: true }); } catch (error) { quiet.error(`cleanup ${dir}: ${error.message}`); }
   }
   process.exit();
