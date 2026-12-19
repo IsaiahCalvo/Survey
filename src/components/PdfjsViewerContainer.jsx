@@ -121,7 +121,7 @@ import {
   subscribeViewerTopOverlays,
 } from '../utils/viewerTopOverlay.js';
 import { buildVisiblePageStack, pagedRowIndex, pagedRows, pagedRowSpread } from '../utils/visiblePageLayout.js';
-import { gridColumns, isGridMode, rowMembers, steppedSpreadPage, stripColumnBox, stripColumnPageCount, stripSpreadMode } from '../utils/pageSpreads.js';
+import { gridColumns, isGridMode, rowMembers, steppedSpreadPage, stripColumnBox, stripColumnPageCount, stripFullColumnBox, stripSpreadMode } from '../utils/pageSpreads.js';
 import { usePageContinuous, usePageDirection, usePageSpreadMode } from '../utils/pageSpreadSetting.js';
 import { computeFitScale, pickCurrentPage, pickCurrentPageInColumns, resolveFitPageLanding } from '../utils/pageNavigationMath.js';
 import { createPageRasterQueue } from '../utils/pageRasterQueue.js';
@@ -6041,7 +6041,10 @@ const PdfjsViewerContainer = forwardRef(function PdfjsViewerContainer({
       const rowDim = spreadPlaceRef.current && !spreadPlaceRef.current.strip ? stackPtRef.current[rowLeader(pageIndex)] : null;
       const columnDim = stripColumnBox(spreadPlaceRef.current, dimsPtRef.current, pageIndex);
       const pageDim = columnDim || (rowDim && !rowDim.hidden ? rowDim : dimsPtRef.current[pageIndex]) || { w: 612, h: 792 };
-      const d = { ...pageDim, w: resolveFitPageWidth({ phone: phoneLayout, mode: target, pageWidth: pageDim.w, widestPageWidth: widestPagePtRef.current }) };
+      // Every column fits at one zoom: a page alone in a short column must
+      // not fit by itself and lose the grid (#2282).
+      const fitDim = (columnDim && stripFullColumnBox(spreadPlaceRef.current, dimsPtRef.current)) || pageDim;
+      const d = { ...fitDim, w: resolveFitPageWidth({ phone: phoneLayout, mode: target, pageWidth: fitDim.w, widestPageWidth: widestPagePtRef.current }) };
       const fitRecord = {
         mode: target,
         viewW: el.clientWidth,
