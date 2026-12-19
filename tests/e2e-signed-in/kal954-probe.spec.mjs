@@ -61,27 +61,39 @@ test('KAL-954 probe 2', async ({ page }) => {
     const stats = { streak: 0, max: 0, maxStep: null, commits: 0, peaks: [], who: {} };
     window.__kal954Stats = stats;
     window.__kal954Step = 'load';
+    // React counts a commit as nested when, after it and (for a sync
+    // commit) after its passive effects ran, Sync/Continuous/Default work is
+    // still pending. Decide at the post-commit hook when it comes in the same
+    // tick, else at a microtask.
+    let open = null;
+    const decide = (root) => {
+      const pending = root.pendingLanes & 42;
+      if (pending) {
+        stats.streak += 1;
+        if (stats.streak >= 8) {
+          const counts = pendingNames(root);
+          for (const [k, v] of Object.entries(counts)) stats.who[k] = (stats.who[k] || 0) + v;
+        }
+        if (stats.streak > stats.max) {
+          stats.max = stats.streak;
+          stats.maxStep = window.__kal954Step;
+        }
+      } else {
+        if (stats.streak >= 8) stats.peaks.push({ n: stats.streak, step: window.__kal954Step, at: Math.round(performance.now()) });
+        stats.streak = 0;
+      }
+    };
     window.__REACT_DEVTOOLS_GLOBAL_HOOK__ = {
       isDisabled: false, supportsFiber: true, renderers: new Map(),
-      inject() { return 1; }, checkDCE() {}, onCommitFiberUnmount() {}, onPostCommitFiberRoot() {},
+      inject() { return 1; }, checkDCE() {}, onCommitFiberUnmount() {},
       onCommitFiberRoot(_id, root) {
         stats.commits += 1;
-        const pending = root.pendingLanes & 42;
-        if (pending) {
-          stats.streak += 1;
-          if (stats.streak >= 6) {
-            const counts = pendingNames(root);
-            for (const [k, v] of Object.entries(counts)) stats.who[k] = (stats.who[k] || 0) + v;
-          }
-          if (stats.streak > stats.max) {
-            stats.max = stats.streak;
-            stats.maxStep = window.__kal954Step;
-            stats.maxStack = new Error().stack.slice(0, 2500);
-          }
-        } else {
-          if (stats.streak >= 6) stats.peaks.push({ n: stats.streak, step: window.__kal954Step, at: Math.round(performance.now()) });
-          stats.streak = 0;
-        }
+        if (open) { decide(open); open = null; }
+        open = root;
+        queueMicrotask(() => { if (open === root) { decide(root); open = null; } });
+      },
+      onPostCommitFiberRoot(_id, root) {
+        if (open === root) { decide(root); open = null; }
       },
     };
     const watch = /Maximum update depth|#185|flushSync was called|Cannot update a component|getSnapshot should be cached/;
