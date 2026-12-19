@@ -1,7 +1,7 @@
 [
   {
     "chord": "Control+f",
-    "ms": 938,
+    "ms": 934,
     "urlSame": true,
     "url": "http://127.0.0.1:5173/?testPdf=clickable-link-test.pdf",
     "search": 1,
@@ -10,7 +10,7 @@
   },
   {
     "chord": "Control+s",
-    "ms": 901,
+    "ms": 917,
     "urlSame": true,
     "url": "http://127.0.0.1:5173/?testPdf=clickable-link-test.pdf",
     "search": 1,
@@ -19,7 +19,7 @@
   },
   {
     "chord": "Control+p",
-    "ms": 871,
+    "ms": 861,
     "urlSame": true,
     "url": "http://127.0.0.1:5173/?testPdf=clickable-link-test.pdf",
     "search": 1,
@@ -28,7 +28,7 @@
   },
   {
     "chord": "Control+/",
-    "ms": 391,
+    "ms": 382,
     "urlSame": true,
     "url": "http://127.0.0.1:5173/?testPdf=clickable-link-test.pdf",
     "search": 1,
