@@ -36,7 +36,7 @@ import { googleEndpoints, refreshGoogleToken } from '../sheetSync/providers/goog
 export const DRIVE_SYNC_FLAG = 'drive-sync-back';
 export const DRIVE_ACTIONS = Object.freeze([
   'driveBrowse', 'driveOpen', 'driveLink', 'driveStatus', 'drivePush', 'drivePushed', 'driveSettings', 'driveUnlink',
-  'drivePickerToken', 'driveCreate', 'driveReplace', 'driveSites', 'driveSiteLibraries',
+  'drivePickerToken', 'driveCreate', 'driveReplace', 'driveSites', 'driveSiteLibraries', 'driveLinkedDocument',
 ]);
 // A Google Drive file has no drive id to keep; its link row stores this.
 export const GOOGLE_DRIVE_ID = 'google';
@@ -560,6 +560,36 @@ async function pickerToken(ctx) {
   return { accessToken, appId };
 }
 
+/**
+ * The live document already linked to this drive file that the caller can
+ * open, or null. Opening the same OneDrive file again opens it instead of
+ * adding a copy. The drive and item ids are hidden from the browser, so the
+ * link is found here; the document read runs as the caller, so it only finds
+ * documents they can see. Archived or replaced ones don't count; newest link wins.
+ */
+async function linkedDocument(ctx) {
+  await requireBeta(ctx);
+  const { driveId, itemId, provider } = needIds(ctx.body);
+  const { data: links, error } = await ctx.service.from('document_drive_links')
+    .select('document_id, updated_at')
+    .eq('provider', provider)
+    .eq('drive_id', driveId)
+    .eq('item_id', itemId)
+    .order('updated_at', { ascending: false })
+    .limit(10);
+  if (error) throw new DriveError('Could not check for a linked document.', 500, 'db');
+  const ids = (links || []).map((row) => row.document_id).filter(Boolean);
+  if (!ids.length) return { document: null };
+  const { data: docs, error: docError } = await ctx.userDb.from('documents')
+    .select('id, name, file_path, content_sha256, archived, project_id, user_id, created_at, superseded_by')
+    .in('id', ids)
+    .eq('archived', false)
+    .is('superseded_by', null);
+  if (docError) throw new DriveError('Could not check for a linked document.', 500, 'db');
+  const document = ids.map((id) => (docs || []).find((row) => row.id === id)).find(Boolean) || null;
+  return { document };
+}
+
 async function open(ctx) {
   const { driveId, itemId, provider } = needIds(ctx.body);
   const client = await driveClientFor(ctx, ctx.user.id, provider);
@@ -826,6 +856,7 @@ export async function driveAction(ctx) {
     case 'driveSiteLibraries': return discoverSites(ctx);
     case 'driveBrowse': return browse(ctx);
     case 'driveOpen': return open(ctx);
+    case 'driveLinkedDocument': return linkedDocument(ctx);
     case 'driveLink': return link(ctx);
     case 'driveStatus': return status(ctx);
     case 'drivePush': return push(ctx);
