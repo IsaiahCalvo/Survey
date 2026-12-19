@@ -6979,6 +6979,42 @@ Live Nightly 5173. All eight still open. Open **3077 / 3085 ms**. `?` 28 ms. No 
 
 Comments: [#2139](https://github.com/IsaiahCalvo/Survey/issues/2139#issuecomment-7861136725) [#2230](https://github.com/IsaiahCalvo/Survey/issues/2230#issuecomment-7861136713) [#2142](https://github.com/IsaiahCalvo/Survey/issues/2142#issuecomment-7861136714) [#2246](https://github.com/IsaiahCalvo/Survey/issues/2246#issuecomment-7861136717) [#2162](https://github.com/IsaiahCalvo/Survey/issues/2162#issuecomment-7861136856) [#2159](https://github.com/IsaiahCalvo/Survey/issues/2159#issuecomment-7861136852) [#2249](https://github.com/IsaiahCalvo/Survey/issues/2249#issuecomment-7861136853) [#2198](https://github.com/IsaiahCalvo/Survey/issues/2198#issuecomment-7861136855). Evidence `qa-evidence` `7cd8fd1ca`. Next tick 05:15 close-out.
 
+## End of watch 02:15–05:15 UTC (closed 2026-12-19 05:15 UTC)
+
+Timer `survey-web-audit-watch-0515` (`sub_ed69432e-1b38-453d-bc42-24966e33f796`) unsubscribed. No product code. No new issues this watch. Probes 1–5 plus cycle retests at 04:07, 04:30, 04:52.
+
+| Probe | Result | Timing | Issue |
+| --- | --- | --- | --- |
+| 1 Pens/handles/zoom vs Walkthru/Plot | Handles 5.5/20/44 same. Ctrl+1 Fit width 1304×1688. Zoom range still split | Open 3018/3052 ms; Ctrl-wheel 269 ms to 303%; Ctrl+= 788% | **#2110** **#2230** |
+| 2 vs Bluebeam / Drawboard | Layers + stamp control. No compare, empty Library, no Status | Open 3054/3102 ms | **#2142** **#2162** **#2159** **#2198** **#2249** |
+| 3 Keyboard | 91-row sheet; Ctrl+F in-app; sheet see-through | `?` 39 ms | **#2246** |
+| 4 Empty/error/loading | After Continue/Projects/Templates/Bookmarks/Search helpful. First paint blank | Guest home 1827 ms; editor 1948 ms | **#2139** **#2178** |
+| 5 220-page PDF | Open 3.2 s; jump 150 1093 ms; markup 263 ms; 145→174 MB | First canvas 3075 ms | **#2230** |
+
+Last retest 04:52 still-open: **#2139** **#2230** **#2142** **#2246** **#2162** **#2159** **#2249** **#2198**. Evidence `qa-evidence` `7cd8fd1ca`. Next watch starts 2026-12-19 05:15 UTC.
+
+## Watch 05:15 UTC 2026-12-19 (24/7 continuation)
+
+Started after close of 02:15–05:15. Timer `survey-web-audit-watch-0815` (`sub_c63a2895-7567-46ab-9494-5c1e945e513c`) until **08:15 UTC**. Local Nightly 5173 still up. No product code. Walkthru/Plot clones not on this VM; suite numbers from prior watch code (Walkthru 5.5/20/44, 5–1400%; Plot 5.5/20/44 + pin, 4–3000%).
+
+### Probe 1 — pens / handles / zoom vs Walkthru and Plot
+
+Live Nightly `?testPdf=clickable-link-test.pdf`. Open **3043 / 3095 ms**. Menu Fit width/page/height stayed 590×763 this tick (same flake). **Ctrl+1** Fit width **267 ms** (1304×1688). Ctrl+2 Fit height 590×763. Text 1292 ms includes typing delay, not product. No new issue.
+
+| Item | Survey live | Walkthru (prior code) | Plot (prior code) | Same? |
+| --- | --- | --- | --- | --- |
+| Pen | Stroke 640 ms; paths 26→28; Basic picker | Same 3 pens | CAD ink | Walkthru same |
+| Highlighter | 593 ms; yellow bar | Ported | n/a | Same vs Walkthru |
+| Rect | 644 ms | Suite handles | handle-kit copies Survey | Same |
+| Text | “AUDIT TEXT” | Ported | Notes box | Same idea |
+| Eraser | 624 ms; paths 40→30 | Ported | n/a | Same vs Walkthru |
+| Handles | `selection-quick-bar` + Rectangle Select pressed; DOM handle count 0 this tick. Code `HANDLE_RADIUS` 5.5, pads 20/44/32 | 5.5 / 20 / 44 | Same + pin | Sizes same in code |
+| Snap | Shift+S 4 ms | Mark snap | CAD osnap | Survey/Walkthru mark snap |
+| Zoom limits | Code 1–4000%. Live Ctrl+= to **776%**, Ctrl-wheel 96→**302%** in 260 ms | 5–1400% | 4–3000% | Split — **#2110** |
+| Zoom-to-fit | Fit options 301 ms. Menu Fit width flake. **Ctrl+1** 1304×1688 | Fit Page/Width/Height | + extents/window/previous | Fit three same; Plot extra |
+
+Evidence `qa-evidence` `94e33537c` `evidence/audit-parity-0815/`. Comments [#2230](https://github.com/IsaiahCalvo/Survey/issues/2230#issuecomment-7861440865) [#2110](https://github.com/IsaiahCalvo/Survey/issues/2110#issuecomment-7861440851).
+
 
 
 
