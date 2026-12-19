@@ -1,3 +1,4 @@
+import CloudBumpInput from './components/CloudBumpInput.jsx';
 import CounterSeriesMenu, { counterSeriesMenuWidth } from './components/CounterSeriesMenu.jsx';
 // AppShell — application root: tab management, auth/entity state, chrome host
 // divs, the top-right zoom/page pill (reads bottomToolbarApi), and the router
@@ -83,6 +84,7 @@ import SurveyModeChip from './components/SurveyModeChip';
 import MotionPresence from './components/MotionPresence.jsx';
 import TabBar from './TabBar';
 import { RenameModal } from './home/BulkModals';
+import { HubChromeContext, ProfileMenu } from './home/HubShell.jsx';
 import { useConfirmDialog } from './components/dialogPrompts';
 import { DISCARD_LOCAL_DRAFT_EVENT, LOCAL_FILE_BEHIND_EVENT, RENAME_OPEN_DOCUMENT_EVENT, SAVE_LOCAL_FILES_EVENT, canRenameTab, closeConfirmFor, keepsMarksInSurvey, persistableDocumentId, pickActiveTabAfterClose, tabIdsForCloseAction, tabIdsToDiscardOnClose, unsavedLocalTabs } from './tabs/tabStrip.js';
 import { useTabSession } from './tabs/useTabSession.js';
@@ -220,7 +222,7 @@ const RAIL_PAGE_DOT_STYLE = Object.freeze({
   transform: 'translateY(0.5px)',
 });
 
-function RailLiveZoomText({ fallback, viewerId }) {
+function RailLiveZoomText({ fallback, viewerId, children }) {
   // The live value belongs to the viewer that sent it. After a tab switch the
   // previous tab's value is never drawn, not even for the one frame before an
   // effect could clear it (it used to show the old tab's zoom for a frame).
@@ -237,7 +239,7 @@ function RailLiveZoomText({ fallback, viewerId }) {
     return () => window.removeEventListener(LIVE_ZOOM_EVENT, onLiveZoom);
   }, [viewerId]);
 
-  return <>{live?.viewerId === viewerId ? live.percentage : fallback}%</>;
+  return children(live?.viewerId === viewerId ? live.percentage : fallback);
 }
 
 // Owner 2026-10-02 (footer lock: "these numbers need to be able to add digits
@@ -383,6 +385,7 @@ const CompactColorPicker = lazy(() => import('./components/CompactColorPicker'))
 // Guest links (Nightly): the join card and badge load only for a guest link
 // or a guest session, never on a normal first load.
 const GuestLinkGate = lazy(() => import('./guest/GuestLinkGate.jsx'));
+const AccountSettings = lazy(() => import('./components/AccountSettings').then((m) => ({ default: m.AccountSettings })));
 const GuestBadge = lazy(() => import('./guest/GuestLinkGate.jsx').then((m) => ({ default: m.GuestBadge })));
 
 /* Dev build stamp (git hash · dev-server start time, injected by vite.config's
@@ -1497,6 +1500,16 @@ export default function App({ devPreviewReturnTab = null }) {
 
   // Authentication state
   const { user, isAuthenticated, loading: authLoading, signOut: authSignOut } = useAuth();
+  // #2346: the account menu at the right end of an open document's top bar
+  // (Home's ProfileMenu). Settings opens over the document from here, since
+  // Home's own Settings sits under the viewer.
+  const [docSettingsOpen, setDocSettingsOpen] = useState(false);
+  const docAccountChrome = useMemo(() => ({
+    user: user ? { id: user.id, name: user.user_metadata?.full_name || user.name || user.email, email: user.email } : null,
+    onSettings: () => setDocSettingsOpen(true),
+    onSignOut: () => { setDocSettingsOpen(false); return authSignOut && authSignOut(); },
+    docTopBar: true,
+  }), [user, authSignOut]);
   // Guest links (flag 'guest-links'): /?guest=<secret>
   // opens one shared document without an account (guest/GuestLinkGate.jsx).
   const [guestLinksEnabled, setGuestLinksEnabled] = useState(() => isFeatureOn('guest-links'));
@@ -1783,7 +1796,7 @@ export default function App({ devPreviewReturnTab = null }) {
       documentToOpen.filePath || documentToOpen.file_path || null,
     );
     // Last opened (Nightly 'home-columns') counts a share link's open too.
-    recordDocumentOpened(documentToOpen.id);
+    recordDocumentOpened(documentToOpen.id, { userId: user?.id });
 
     const url = new URL(window.location.href);
     // A mention email links to one comment (Nightly, 'mark-comments').
@@ -2778,7 +2791,10 @@ export default function App({ devPreviewReturnTab = null }) {
   const [pinnedToolsEnabled] = useState(() => isFeatureOn('pinned-tools'));
   // Nightly 'survey-mode-tools' (owner 2026-11-23): the Survey chip beside
   // Undo / Redo says you are in Survey mode and leaves it.
-  const [surveyModeChipEnabled] = useState(() => isFeatureOn('survey-mode-tools'));
+  const [initialSurveyChip] = useState(() => isFeatureOn('survey-mode-tools'));
+  // The lazy viewer may mount after the rollout flags refresh. Its choice
+  // also controls the old Exit button. Keep exactly one way out of Survey.
+  const surveyModeChipEnabled = bottomToolbarApi?.surveyModeToolsOn ?? initialSurveyChip;
   // When the active tab last changed: the Survey mode chip's coming and going
   // in the next moment follows the tab, not the person, so it doesn't move.
   const chipTabSwitchRef = useRef({ tab: activeTabId, at: -Infinity });
@@ -2984,6 +3000,7 @@ export default function App({ devPreviewReturnTab = null }) {
     formatRowRef,
     enabled: Boolean(isViewerVisible && !isMobileViewer && bottomToolbarApi),
     overflowSlotsRef: toolbarOverflowSlotsRef,
+    widestLoadoutTools: bottomToolbarApi?.widestLoadoutTools,
   });
   // Which group's tools the tool bar shows right of the group icons, and
   // whether the formatting row is on screen (utils/toolbarRows.js).
@@ -3191,6 +3208,13 @@ export default function App({ devPreviewReturnTab = null }) {
 
   const openMobileSurveyPanel = useCallback(() => {
     if (!mobileSurveyPanelOpen && !rightRailApi?.showSurveyPanel && proLocked('survey')) return;
+    // #2332: on Free the sheet stays shut and the one Pro toast says why
+    // (the viewer's toggle shows it). Unknown until the viewer registers.
+    if (!mobileSurveyPanelOpen && !rightRailApi?.showSurveyPanel && rightRailApi?.features
+      && !rightRailApi.features.advancedSurvey && rightRailApi.pdfFile === activeTab?.file) {
+      rightRailApi.handleSurveyToggle?.();
+      return;
+    }
     // The dock is visible while PDFViewer still loads. Keep that tap for this
     // document only; a second tap cancels it before the viewer registers.
     if (rightRailApi?.pdfFile !== activeTab?.file || typeof rightRailApi?.handleSurveyToggle !== 'function') {
@@ -3234,6 +3258,10 @@ export default function App({ devPreviewReturnTab = null }) {
     }
     if (typeof rightRailApi?.handleSurveyToggle !== 'function') return;
     pendingMobilePanelRequestRef.current = null;
+    if (!rightRailApi.showSurveyPanel && rightRailApi.features && !rightRailApi.features.advancedSurvey) {
+      rightRailApi.handleSurveyToggle(); // #2332: the Pro toast; the sheet stays shut
+      return;
+    }
     leftRailApi?.ref?.current?.closePanel?.({ handover: true });
     setMobileAuxCloseRequestKey((key) => key + 1);
     setMobileSurveyRequestKey((key) => key + 1);
@@ -3685,29 +3713,29 @@ export default function App({ devPreviewReturnTab = null }) {
       <DismissBarrier active insideRefs={railFieldRefs} mode="typing" onDismiss={dismissRailFields} dismissOnEscape={false} />
       </>
     ) : (
-      <button
-        type="button"
-        onClick={() => setIsEditingRailZoom(true)}
-        onDoubleClick={() => setIsEditingRailZoom(true)}
-        data-rail-zoom-button
-        /* Named outright: its text also holds the hidden width
-           sizer, which screen readers would read as "4000%101%". */
-        aria-label={`Zoom ${api.zoomInputValue || Math.round((api.manualZoomScale || 1) * 100)}%`}
-        {...chromeTip('Zoom level — click to type a percentage', 'left')}
-        /* UX 2026-09-22 (desktop critic round): a value you can click
-           into is a FIELD, so it is the chrome's field height (20)
-           and the house radius (6). It measured 12px tall with a 3px
-           corner — a hit target half the size of every other field in
-           the app, in a column that also held a 13px one. */
-        style={{ ...footerFieldBoxStyle, background: 'transparent', border: 'none', color: 'var(--text-2)', fontFamily: FONT_FAMILY, fontWeight: '500', cursor: 'pointer', textAlign: 'center' }}
+      <RailLiveZoomText
+        fallback={api.zoomInputValue || Math.round((api.manualZoomScale || 1) * 100)}
+        viewerId={getLiveZoomViewerId(activeTabId)}
       >
-        <FooterSlot widest={FOOTER_ZOOM_WIDEST}>
-          <RailLiveZoomText
-            fallback={api.zoomInputValue || Math.round((api.manualZoomScale || 1) * 100)}
-            viewerId={getLiveZoomViewerId(activeTabId)}
-          />
-        </FooterSlot>
-      </button>
+        {(percentage) => (
+          <button
+            type="button"
+            onClick={() => setIsEditingRailZoom(true)}
+            onDoubleClick={() => setIsEditingRailZoom(true)}
+            data-rail-zoom-button
+            aria-label={`Zoom ${percentage}%`}
+            {...chromeTip('Zoom level — click to type a percentage', 'left')}
+            /* UX 2026-09-22 (desktop critic round): a value you can click
+               into is a FIELD, so it is the chrome's field height (20)
+               and the house radius (6). It measured 12px tall with a 3px
+               corner — a hit target half the size of every other field in
+               the app, in a column that also held a 13px one. */
+            style={{ ...footerFieldBoxStyle, background: 'transparent', border: 'none', color: 'var(--text-2)', fontFamily: FONT_FAMILY, fontWeight: '500', cursor: 'pointer', textAlign: 'center' }}
+          >
+            <FooterSlot widest={FOOTER_ZOOM_WIDEST}>{percentage}%</FooterSlot>
+          </button>
+        )}
+      </RailLiveZoomText>
     );
     // Editable current page — plain accent-colored number by
     // default (Walkthru style), click or double-click to jump.
@@ -4565,6 +4593,15 @@ export default function App({ devPreviewReturnTab = null }) {
                 ]}
               />
               </>
+              )}
+              {/* #2346: your picture and account menu, at the top bar's right
+                  end as in Walkthru and Plot (suite rules, Where things sit). */}
+              {user?.id && !user.is_anonymous && !isNarrowShell && (
+                <HubChromeContext.Provider value={docAccountChrome}>
+                  <div className="survey-hub doc-account-menu">
+                    <ProfileMenu showShortcuts />
+                  </div>
+                </HubChromeContext.Provider>
               )}
             </div>
           )}
@@ -6073,20 +6110,11 @@ export default function App({ devPreviewReturnTab = null }) {
                 {bottomToolbarApi.supportsCloudStyle && bottomToolbarApi.lineBorderStyle === 'cloud' && bottomToolbarApi.setCloudIntensity && toolbarSlot('bump', () => (
                   <label style={{ display: 'inline-flex', alignItems: 'center', gap: '4px', color: 'var(--text-3)', fontSize: '11px', fontFamily: FONT_FAMILY }}>
                     Bump
-                    <input
+                    <CloudBumpInput
                       type="text"
-                      inputMode="numeric"
-                      pattern="[0-9]*"
                       className="no-spin-buttons"
                       value={bottomToolbarApi.cloudIntensity ?? 2}
-                      onChange={(e) => {
-                        const raw = e.target.value;
-                        if (raw === '' || /^\d+$/.test(raw)) {
-                          const next = raw === '' ? 1 : Math.max(1, Math.min(20, parseInt(raw, 10)));
-                          bottomToolbarApi.setCloudIntensity(next);
-                        }
-                      }}
-                      onKeyDown={(e) => { if (e.key === 'Enter') e.target.blur(); }}
+                      onCommit={bottomToolbarApi.setCloudIntensity}
                       style={{
                         width: '36px',
                         height: '20px',
@@ -6363,6 +6391,7 @@ export default function App({ devPreviewReturnTab = null }) {
                 onOpenPanel={openMobileDocumentPanel}
                 onAuxPanelStateChange={setMobileAuxPanel}
                 auxCloseRequestKey={mobileAuxCloseRequestKey}
+                canShare={Boolean(activeShareDocId && user?.id && !user.is_anonymous)}
                 versions={documentVersions.shown
                   ? { label: `Versions (v${documentVersions.open.versionNumber} of ${documentVersions.versions.length})`, onOpen: documentVersions.showList }
                   : null}
@@ -6942,6 +6971,14 @@ export default function App({ devPreviewReturnTab = null }) {
             the top-bar tools consume the same state and handlers. */}
       </div>
 
+      {/* #2346: Settings from the document's account menu. AccountSettings
+          draws its own fixed page with a close button. */}
+      {docSettingsOpen && user && !user.is_anonymous && (
+        <Suspense fallback={null}>
+          <AccountSettings isOpen onClose={() => setDocSettingsOpen(false)} />
+        </Suspense>
+      )}
+
       {/* Authentication Modal */}
       {guestLinksEnabled && (guestLinkToken || user?.is_anonymous) ? (
         <Suspense fallback={null}>
@@ -7028,6 +7065,7 @@ export default function App({ devPreviewReturnTab = null }) {
           graphClient={graphClient}
           ensureFreshToken={ensureFreshToken}
           connectMicrosoft={msLogin}
+          googleDrive={Boolean(user?.id && !user.is_anonymous)}
           fileName={activeTab?.name || activeTab?.file?.name || ''}
           onSend={user?.id && !user.is_anonymous && documents.some((row) => row.id === persistableDocumentId(activeTab)) ? (app) => {
             const row = documents.find((doc) => doc.id === persistableDocumentId(activeTab));

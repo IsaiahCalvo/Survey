@@ -16,7 +16,7 @@ const INITIAL_STATE = {
 export default function MobileTextFormattingHarness() {
   const mode = new URLSearchParams(window.location.search).get('mobileTextFormattingHarness') || 'text';
   const [formatting, setFormatting] = useState(INITIAL_STATE);
-  const [strip, setStrip] = useState({ eraserMode: 'partial', borderStyle: 'solid', arrowheadStyle: 'solidTriangle' });
+  const [strip, setStrip] = useState({ eraserMode: 'partial', borderStyle: mode === 'cloud' ? 'cloud' : 'solid', cloudIntensity: 2, bumpWrites: 0, arrowheadStyle: 'solidTriangle' });
   const update = (patch) => setFormatting((current) => ({ ...current, ...patch }));
   const api = useMemo(() => {
     if (mode === '1' || mode === 'text') {
@@ -40,8 +40,11 @@ export default function MobileTextFormattingHarness() {
       };
     }
     return {
-      activeTool: mode,
-      contextTool: mode,
+      activeTool: mode === 'cloud' ? 'rect' : mode,
+      contextTool: mode === 'cloud' ? 'rect' : mode,
+      supportsCloudStyle: mode === 'cloud',
+      cloudIntensity: strip.cloudIntensity,
+      setCloudIntensity: (cloudIntensity) => setStrip((current) => ({ ...current, cloudIntensity, bumpWrites: current.bumpWrites + 1 })),
       eraserMode: strip.eraserMode,
       eraserSizeInputValue: '24',
       setEraserMode: (eraserMode) => setStrip((current) => ({ ...current, eraserMode })),
@@ -62,9 +65,9 @@ export default function MobileTextFormattingHarness() {
   }, [formatting, mode, strip]);
 
   return (
-    <main style={{ width: 390, minHeight: 180, marginTop: 24, position: 'relative', background: '#0d0f14' }}>
+    <main style={{ width: '100%', minHeight: 180, marginTop: 24, position: 'relative', background: '#0d0f14' }}>
       <MobileToolProperties api={api} />
-      <output data-testid="formatting-state" style={{ position: 'absolute', top: 70, left: 12, color: 'white' }}>
+      <output data-testid="formatting-state" style={{ position: 'absolute', top: 70, left: 12, right: 12, overflowWrap: 'anywhere', color: 'white' }}>
         {JSON.stringify(mode === '1' || mode === 'text' ? formatting : strip)}
       </output>
     </main>

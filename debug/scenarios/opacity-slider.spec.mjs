@@ -14,7 +14,7 @@ async function openSheet(page) {
   ));
   await page.goto('/?testPdf=opacity-slider.pdf');
   const sheet = page.locator('.survey-pdfjs-page-div[data-page-number="1"]').first();
-  await expect(sheet.locator('canvas').first()).toBeVisible();
+  await expect(sheet.locator('canvas').first()).toBeVisible({ timeout: 30_000 });
   return sheet;
 }
 

@@ -8,7 +8,7 @@
    store yet (page count, revision, per-event activity) fall back gracefully
    without changing the layout.
 */
-import { useState, useMemo, useEffect, useRef, useCallback } from 'react';
+import { useState, useMemo, useEffect, useLayoutEffect, useRef, useCallback } from 'react';
 import useStaysForExit from '../hooks/useStaysForExit.js';
 import { MOTION_MS, prefersReducedMotion } from '../utils/motion.js';
 import { isFeatureOn } from '../featureFlags.js';
@@ -26,7 +26,7 @@ import PdfPageThumb from './PdfPageThumb';
 import { useThumbnailBackfill } from '../hooks/useThumbnailBackfill';
 import { useStorage } from '../hooks/useDatabase';
 import { useOfflineDocumentActions } from './offlineDocumentActions.js';
-import { useDeviceFileRows, deleteDeviceFile, renameDeviceFile } from './deviceFileActions.js';
+import { useDeviceFileRows, deleteDeviceFile, deleteDeviceFiles, renameDeviceFile } from './deviceFileActions.js';
 import useBrowserOnline from '../hooks/useBrowserOnline.js';
 import { getDocumentCollaborators, getDocumentOwnerProfile } from '../services/documentAnnotationService';
 import { supabase } from '../supabaseClient';
@@ -37,9 +37,14 @@ import DismissBarrier from '../components/DismissBarrier';
 import { clickableProps } from '../utils/keyActivate';
 import useModalFocusTrap from './useModalFocusTrap';
 import { isPhoneLayout } from '../utils/layoutMode.js';
+import {
+  cloudDocumentSelectionBlock, duplicateSelection, confirmedTransferFiles, deleteDocumentSelection,
+  documentDeleteBlock, documentMoreItems, documentRegisterItems, documentSelectionShareBlock,
+} from './documentSelectionShare.js';
 import { canManageDocument, manageSelectionBlock, shareBlockReason } from './documentPermissions.js';
 import { activateOrExplain } from '../utils/disabledReasonToast.js';
 import MenuRows from '../components/MenuRows.jsx';
+import MotionPresence from '../components/MotionPresence.jsx';
 import NewDocumentDialog from './NewDocumentDialog.jsx';
 import PaperTemplatesDialog, { createNotebookPaperFile } from './PaperTemplatesDialog.jsx';
 import { useSampleDrawing } from './useSampleDrawing.js';
@@ -57,11 +62,15 @@ import {
 import { keyboardControlProps } from '../utils/keyboardActivation.js';
 import { preloadPdfViewerNow } from '../utils/pdfViewerPrefetch.js';
 import {
-  DENSITY_ROW, HOME_SORTS, LIST_DENSITIES, firstSortDir, homeLedgerColumns, homeViewCounts, inHomeView,
+  DENSITY_ROW, HOME_SORTS, contentBoxWidth, docsNavHasActive, LIST_DENSITIES, firstSortDir, homeLedgerColumns, homeViewCounts, inHomeView,
   matchesHomeSearch, readListView, relativeTime, sortHomeRows, tagCounts, writeListView,
+  EDITED_RANGES, HOME_COLUMN_OPTIONS, HOME_FILTER_TEXT, NO_PROJECT, homeColumnKeys, homeFilterActiveCount, passesEditedRange, passesLabelFilter,
+  passesProjectFilter, projectFilterKey, readHomeColumns, toggleHomeColumn, toggleInList, writeHomeColumns,
 } from './homeLibrary.js';
 import { useHomeExtras } from './homeLibraryData.js';
-import { HomeFilterChips, HomeNavSection, HomeTiles, ListViewButton, TagCell, TagPopover } from './HomeLibraryBits.jsx';
+import { DocumentsSkeleton, ListRowsSkeleton } from '../components/Skeleton';
+import { clearDocumentsViewRequest, peekDocumentsViewRequest, publishDocumentsRail } from './documentsRail.js';
+import { HOME_VIEW_LABEL, HomeFilterButton, HomeNavSection, ViewCount, HomeTiles, ListViewButton, TagCell, TagPopover } from './HomeLibraryBits.jsx';
 import { ReviewChips, ReviewFields, ReviewLine, useDocumentReviews, useReviewPeople } from './DocumentReviewBits.jsx';
 import { EMPTY_REVIEW_FILTER, REVIEW_STATUSES, passesReviewFilter, reviewFilterIsEmpty, reviewStatusCounts, reviewStatus } from './documentReview.js';
 import { BulkChoiceDialog, RegisterChips, SheetDetailsDialog, SheetLine, disciplineChoices } from './SheetRegisterBits.jsx';
@@ -70,6 +79,7 @@ import {
   EMPTY_REGISTER_FILTER, REGISTER_SORTS, disciplineCounts, matchesRegisterSearch, passesRegisterFilter,
   registerCsv, registerCsvName, registerFilterIsEmpty, sheetInfo, sortRegisterRows,
 } from '../sheets/sheetRegister.js';
+import useMenuExit from '../hooks/useMenuExit.js';
 
 const ledgerHeader = {
   background: 'var(--ink-700)',
@@ -105,6 +115,8 @@ const isPhoneWidth = () => isPhoneLayout();
    what opened it. */
 function DocumentActionMenu({ anchorRect, point = null, items, onClose, returnFocusTo = null, focusFirst = false, minWidth = 168 }) {
   const ref = useRef(null);
+  // #2365: fades out on the menu exit time instead of vanishing.
+  useMenuExit(ref);
   const tip = useTooltip();
 
   useEffect(() => {
@@ -274,8 +286,7 @@ export default function DocumentsLedger({
   const [docSelectMode, setDocSelectMode] = useState(false);
   const [selDocs, setSelDocs] = useState(() => new Set());
   const [search, setSearch] = useState('');
-  const [moveOpen, setMoveOpen] = useState(false);
-  const [moveMode, setMoveMode] = useState('move');
+  const [transfer, setTransfer] = useState(null);
   const [renameTarget, setRenameTarget] = useState(null);
   const [docMenu, setDocMenu] = useState(null);
   const [clipboardDoc, setClipboardDoc] = useState(null);
@@ -330,7 +341,8 @@ export default function DocumentsLedger({
   const makeNotebookPaper = async () => {
     try {
       const file = await createNotebookPaperFile(documents.map((d) => d?.name));
-      await onDropFiles([file], { projectId: null, open: true });
+      // Made here, so no upload check or sheet ask, as Blank document.
+      await onDropFiles([file], { projectId: null, open: true, newDocument: true });
     } catch (err) {
       console.error('[DocumentsLedger] notebook paper failed', err);
       showToast('Could not make the notebook paper. Try again.', 'error');
@@ -344,6 +356,30 @@ export default function DocumentsLedger({
   ].filter(Boolean);
   // An upload still in flight (temp- id) has no saved row to open yet.
   const canDownloadDoc = (raw) => Boolean(raw?.id) && !String(raw.id).startsWith('temp-');
+  /* KAL-907 round 4: Download for a selection. One document opens and the
+     viewer's Download with marks runs (as the row menu); two or more go in
+     one zip, each with its marks (homeBulkDownload.js). */
+  const bulkDownloadBusyRef = useRef(false);
+  const downloadDocuments = async (list) => {
+    const files = (list || []).filter(canDownloadDoc);
+    if (!files.length || !onOpenDocument) return;
+    if (files.length === 1) { requestHomeDownload(files[0].id); onOpenDocument(files[0]); return; }
+    if (bulkDownloadBusyRef.current) return;
+    bulkDownloadBusyRef.current = true;
+    showToast(`Getting ${countLabel(files.length, 'file')} ready to download…`, 'info');
+    try {
+      const { downloadDocumentsZip } = await import('./homeBulkDownload.js');
+      const result = await downloadDocumentsZip({ client: supabase, documents: files, download: downloadDocument });
+      if (!result.count) showToast('Survey could not download those files. Try again.', 'error');
+      else if (result.left.length) showToast(`Downloaded ${countLabel(result.count, 'file')}. ${countLabel(result.left.length, 'file')} could not be added.`, 'warn');
+      else if (result.saved) showToast(`Downloaded ${countLabel(result.count, 'file')}`, 'success');
+    } catch (err) {
+      console.warn('[DocumentsLedger] bulk download failed', err);
+      showToast('Survey could not download those files. Try again.', 'error');
+    } finally {
+      bulkDownloadBusyRef.current = false;
+    }
+  };
 
   /* Drawboard Home extras (Nightly, homeLibrary.js): personal tags, Shared
      by me / Shared with me, Last opened + Created columns, more sorts and
@@ -355,16 +391,38 @@ export default function DocumentsLedger({
   const extrasOn = tagsOn || sharedViewsOn || columnsOn;
   const homeExtras = useHomeExtras({ userId: user?.id || null, tags: tagsOn, opened: columnsOn, shared: sharedViewsOn });
   const tagsReady = tagsOn && homeExtras.enabled;
-  const [homeView, setHomeView] = useState('all');
-  const [tagFilter, setTagFilter] = useState(null);
+  /* KAL-907 round 5 (S1): a view or label picked in the rail on another
+     Home page opens Documents on it (documentsRail.js). */
+  const [viewRequest] = useState(() => peekDocumentsViewRequest());
+  useEffect(() => { clearDocumentsViewRequest(viewRequest); }, [viewRequest]);
+  const [homeView, setHomeView] = useState(() => (sharedViewsOn && viewRequest?.view) || 'all');
+  /* KAL-907 round 4: the picked labels (any of them), from the rail (one at
+     a time) or the Filter popover (several). `tagFilter` is the one label
+     the rail and the phone menu show as picked. */
+  const [tagFilters, setTagFilters] = useState(() => (tagsReady && viewRequest?.tag ? [viewRequest.tag] : []));
+  const tagFilter = tagFilters.length === 1 ? tagFilters[0] : null;
+  // The Filter popover's Project and Edited choices, and its Columns.
+  const [projectFilter, setProjectFilter] = useState([]);
+  const [editedFilter, setEditedFilter] = useState('any');
+  const [shownColumns, setShownColumns] = useState(() => readHomeColumns(globalThis.localStorage));
+  const toggleColumn = (key) => setShownColumns((cur) => {
+    const next = toggleHomeColumn(cur, key);
+    writeHomeColumns(globalThis.localStorage, next);
+    return next;
+  });
   const [density, setDensity] = useState(() => (columnsOn ? readListView(globalThis.localStorage).density : 'medium'));
   const changeDensity = (next) => { setDensity(next); writeListView(globalThis.localStorage, { density: next }); };
   const [tagPopover, setTagPopover] = useState(null);
   const [listWidth, setListWidth] = useState(0);
   const listScrollRef = useRef(null);
-  useEffect(() => {
+  /* KAL-907: read the list's width before the first paint. It used to start
+     at 0 and wait for the ResizeObserver, so the first frame drew every
+     column and then dropped the ones that do not fit. */
+  useLayoutEffect(() => {
     const el = listScrollRef.current;
-    if (!extrasOn || !el || typeof ResizeObserver === 'undefined') return undefined;
+    if (!extrasOn || !el) return undefined;
+    setListWidth(Math.round(contentBoxWidth(el)));
+    if (typeof ResizeObserver === 'undefined') return undefined;
     const observer = new ResizeObserver(([entry]) => setListWidth(Math.round(entry.contentRect.width)));
     observer.observe(el);
     return () => observer.disconnect();
@@ -409,6 +467,9 @@ export default function DocumentsLedger({
   const [reviewOn] = useState(() => isFeatureOn('document-review'));
   const documentIds = useMemo(() => documents.map((d) => d.id), [documents]);
   const { reviews, save: saveReview } = useDocumentReviews(reviewOn, documentIds);
+  // The chip rows that set these filters are hidden by default (owner
+  // 2026-12-12); the filters only apply while the chips can be seen.
+  const [filterChipsOn] = useState(() => isFeatureOn('home-filter-chips'));
   const [reviewFilter, setReviewFilter] = useState(EMPTY_REVIEW_FILTER);
   const reviewCounts = useMemo(() => (reviewOn ? reviewStatusCounts(documentIds, reviews) : null), [reviewOn, documentIds, reviews]);
 
@@ -457,10 +518,34 @@ export default function DocumentsLedger({
     () => (tagsReady ? tagCounts(homeExtras.tagsByDoc, mapped.map((d) => d.id)) : []),
     [tagsReady, homeExtras.tagsByDoc, mapped],
   );
-  // A tag that no listed document carries any more stops filtering.
+  // A tag that no listed document carries any more stops filtering (once the
+  // labels are known: one picked on another page waits for them).
   useEffect(() => {
-    if (tagFilter && !tagRows.some((row) => row.tag.toLowerCase() === tagFilter.toLowerCase())) setTagFilter(null);
-  }, [tagFilter, tagRows]);
+    if (!tagFilters.length || !homeExtras.tagsKnown) return;
+    const kept = tagFilters.filter((t) => tagRows.some((row) => row.tag.toLowerCase() === t.toLowerCase()));
+    if (kept.length !== tagFilters.length) setTagFilters(kept);
+  }, [tagFilters, tagRows, homeExtras.tagsKnown]);
+  const homeViews = sharedViewsOn ? ['all', 'shared-by-me', 'shared-with-me'] : [];
+  // KAL-907 round 5 (S1): what the rail's Documents fold shows, for the
+  // other Home pages (documentsRail.js, DocumentsRailNav.jsx).
+  useEffect(() => {
+    if (!sharedViewsOn && !tagsReady) return;
+    publishDocumentsRail({
+      userId: user?.id || null,
+      views: sharedViewsOn ? ['all', 'shared-by-me', 'shared-with-me'] : [],
+      counts: viewCounts,
+      tags: tagsReady ? tagRows : null,
+      tagsKnown: homeExtras.tagsKnown,
+    });
+  }, [sharedViewsOn, tagsReady, user?.id, viewCounts, tagRows, homeExtras.tagsKnown]);
+  const pickHomeView = (next) => { setHomeView(next); setTagFilters([]); };
+  // #2394: a label shows every document with it, so picking one leaves the
+  // shared views for All (only the label shows as picked, and nothing else
+  // filters). Picking the picked label again clears it.
+  const pickTag = (tag) => {
+    setHomeView('all');
+    setTagFilters((cur) => (cur.length === 1 && tag && cur[0].toLowerCase() === tag.toLowerCase() ? [] : (tag ? [tag] : [])));
+  };
   const allDocNames = useMemo(() => mapped.map((d) => d.name), [mapped]);
   const statusOrder = useMemo(() => new Map(REVIEW_STATUSES.map((st, i) => [st.id, i])), []);
   const registerSortHelpers = {
@@ -472,13 +557,16 @@ export default function DocumentsLedger({
     const reviewOk = (d) => (!reviewOn || passesReviewFilter(reviews.get(d.id), reviewFilter, user?.id))
       && (!registerOn || passesRegisterFilter(infoById.get(d.id), openItemsOf(d.id), registerFilter));
     const registerHit = (d) => registerOn && matchesRegisterSearch(infoById.get(d.id), search);
+    // KAL-907 round 4: the Filter popover's Project and Edited choices.
+    const popoverOk = (d) => passesProjectFilter(d.raw?.device_file ? null : d.raw?.project_id, projectFilter)
+      && passesEditedRange(d.editedMs, editedFilter);
     if (extrasOn) {
-      const tagKey = tagFilter ? tagFilter.toLowerCase() : null;
       arr = mapped.filter((d) => (
         (!sharedViewsOn || inHomeView(d.raw, { view: homeView, ...viewScope }))
-        && (!tagKey || d.tags.some((t) => t.toLowerCase() === tagKey))
+        && passesLabelFilter(d.tags, tagFilters)
         && (matchesHomeSearch(d.name, tagsReady ? d.tags : null, search) || registerHit(d))
         && reviewOk(d)
+        && popoverOk(d)
       ));
       if (registerOn && (sortKey === 'sheet' || sortKey === 'status')) return sortRegisterRows(arr, sortKey, sortDir, registerSortHelpers);
       // The extra sorts (Last opened, Created, Pages) come with home-columns;
@@ -486,7 +574,7 @@ export default function DocumentsLedger({
       if (columnsOn) return sortHomeRows(arr, sortKey, sortDir);
     } else {
       const q = search.trim().toLowerCase();
-      arr = mapped.filter((d) => (!q || (d.name || '').toLowerCase().includes(q) || registerHit(d)) && reviewOk(d));
+      arr = mapped.filter((d) => (!q || (d.name || '').toLowerCase().includes(q) || registerHit(d)) && reviewOk(d) && popoverOk(d));
       if (registerOn && (sortKey === 'sheet' || sortKey === 'status')) return sortRegisterRows(arr, sortKey, sortDir, registerSortHelpers);
     }
     const sign = sortDir === 'asc' ? 1 : -1;
@@ -496,7 +584,7 @@ export default function DocumentsLedger({
     else if (sortKey === 'size') arr.sort((a, b) => sign * (a.sizeBytes - b.sizeBytes));
     return arr;
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [mapped, search, sortKey, sortDir, extrasOn, columnsOn, homeView, tagFilter, sharedViewsOn, tagsReady, homeExtras.sharedByMeIds, reviewOn, reviews, reviewFilter, user?.id, registerOn, infoById, register.extras, registerFilter]);
+  }, [mapped, search, sortKey, sortDir, extrasOn, columnsOn, homeView, tagFilters, projectFilter, editedFilter, sharedViewsOn, tagsReady, homeExtras.sharedByMeIds, reviewOn, reviews, reviewFilter, user?.id, registerOn, infoById, register.extras, registerFilter]);
   const mobileDetailDoc = docs.find((d) => d.id === mobileDetailId) || null;
 
   /* Idle thumbnail backfill (2026-09-23): fills missing thumbnails one at a
@@ -546,13 +634,14 @@ export default function DocumentsLedger({
     setSelDocs((prev) => (prev.size ? pruneSelection(prev, docOrder) : prev));
   }, [docOrder]);
   const selectedDocs = docs.filter((d) => selDocs.has(d.id));
+  const selectedRaw = selectedDocs.map((d) => d.raw);
   const bulkSelected = !docSelectMode && selectedDocs.length >= 2;
   const previewDoc = !docSelectMode && selectedDocs.length === 1 ? selectedDocs[0] : sel;
   // Who can own the review of the document in the preview (or phone details).
-  const reviewPeople = useReviewPeople(reviewOn ? (mobileDetailDoc?.id || previewDoc?.id || null) : null);
-  // Team for the open preview (desktop panel or phone detail): owner + collaborators.
   const teamDocRaw = (mobileDetailDoc || previewDoc)?.raw || null;
   const teamDocId = teamDocRaw?.id || null;
+  const reviewPeople = useReviewPeople(reviewOn && !teamDocRaw?.device_file ? teamDocId : null);
+  // Team for the open preview (desktop panel or phone detail): owner + collaborators.
   const [teamCollab, setTeamCollab] = useState({ id: null, rows: [], owner: null });
   const teamOwnerIsMe = Boolean(user?.id && teamDocRaw?.user_id === user.id);
   // A share made from the Share dialog changes this list; read it again then.
@@ -622,15 +711,13 @@ export default function DocumentsLedger({
     applySelection(selectionModeFromEvent(event), d);
   };
   const clearDesktopSelection = () => { setSelDocs(new Set()); anchorRef.current = null; };
-  // Delete = move to Archive (Dashboard: no confirm, an Undo toast instead).
-  const archiveSelected = async (allRaws) => {
-    // device-files: those are deleted from this device (with Undo), not archived.
-    const raws = allRaws.filter((raw) => !raw?.device_file);
-    allRaws.filter((raw) => raw?.device_file).forEach(deleteDeviceFile);
-    if (raws.length < allRaws.length && !raws.length) { clearDesktopSelection(); return; }
-    if (!onDelete || !raws.length) return;
-    const ran = await onDelete(raws);
-    if (ran !== false) clearDesktopSelection();
+  const deleteSelected = async () => {
+    const ran = await deleteDocumentSelection(selectedRaw, user?.id, deleteDeviceFiles, onDelete);
+    // A cloud archive can finish after the user has made a new selection.
+    if (ran) {
+      setSelDocs((current) => current === selDocs ? new Set() : current);
+      if (anchorRef.current && selDocs.has(anchorRef.current)) anchorRef.current = null;
+    }
   };
   const headerCheck = selectAllCheckState(selectedDocs.length, docs.length);
   const toggleAllDesktop = () => {
@@ -681,6 +768,12 @@ export default function DocumentsLedger({
       anchorRef.current = d.id;
       setSelId(d.id);
     }
+    const reason = cloudDocumentSelectionBlock(ids.length > 1 ? selectedRaw : [d.raw], user?.id);
+    if (reason) {
+      event.preventDefault();
+      showToast(reason, 'info');
+      return;
+    }
     const names = ids.map((id) => docs.find((doc) => doc.id === id)?.name || 'Document');
     try {
       event.dataTransfer.effectAllowed = 'move';
@@ -706,6 +799,12 @@ export default function DocumentsLedger({
     setDocDrag(null);
     if (!project?.id || !onMoveCopy) return;
     const list = ids.map((id) => docs.find((d) => d.id === id)).filter(Boolean);
+    if (list.length !== ids.length) {
+      showToast('The document list changed. Select the files again.', 'info');
+      return;
+    }
+    const reason = cloudDocumentSelectionBlock(list.map((d) => d.raw), user?.id);
+    if (reason) { showToast(reason, 'info'); return; }
     const moving = list.filter((d) => d.raw?.project_id !== project.id);
     if (!moving.length) {
       showToast(`Already in ${project.name}`, 'info');
@@ -739,9 +838,14 @@ export default function DocumentsLedger({
   const densityRow = DENSITY_ROW[density] || DENSITY_ROW.medium;
   // Shared by me / with me adds no column, so on its own it keeps the
   // original list layout.
+  // KAL-907 round 4: the Filter popover's Columns pick which show.
   const homeCols = (tagsReady || columnsOn)
-    ? homeLedgerColumns({ width: listWidth, opened: columnsOn, created: columnsOn, tags: tagsReady, thumb: densityRow.thumb })
+    ? homeLedgerColumns({ width: listWidth, opened: columnsOn, created: columnsOn, tags: tagsReady, thumb: densityRow.thumb, show: homeColumnKeys(shownColumns) })
     : null;
+  // Survey's Sheet and Status "columns" are its sheet number line and review
+  // line under the name; the popover turns them off like any column.
+  const showSheetLine = registerOn && (!homeCols || shownColumns.includes('sheet'));
+  const showReviewLine = reviewOn && (!homeCols || shownColumns.includes('status'));
   const showTiles = columnsOn && density === 'tiles';
   const grid = homeCols ? homeCols.template : (showPreview ? undefined : '32px 54px 2fr 1fr 1fr 1fr 36px');
   const gridClass = homeCols
@@ -758,16 +862,30 @@ export default function DocumentsLedger({
     minWidth: 0,
   });
 
-  const selectedAllRaw = () => docs.filter((d) => selDocs.has(d.id)).map((d) => d.raw);
-  // device-files rows are not cloud documents: Move, Copy, Duplicate, Merge
-  // and Share skip them; Delete removes them from this device.
-  const selectedRaw = () => selectedAllRaw().filter((raw) => !raw?.device_file);
+  const cloudBlock = cloudDocumentSelectionBlock(selectedRaw, user?.id);
+  const duplicate = duplicateSelection(selectedRaw, user?.id);
+  const duplicateSelected = () => activateOrExplain(duplicate.reason, () => {
+    if (!onDuplicate) return;
+    if (duplicate.notice) showToast(duplicate.notice, 'info');
+    onDuplicate(duplicate.files);
+    clearDesktopSelection();
+  });
+  const localOnly = selectedRaw.length > 0 && selectedRaw.every((doc) => doc.device_file);
   const clearSel = () => setSelDocs(new Set());
-  // Rename, delete and share are owner-only on the server (RLS); a shared
-  // viewer/editor gets them greyed out instead of a raw error afterwards.
   const canManageDoc = (raw) => canManageDocument(raw, user?.id);
-  // Multi-select: Share / Delete are off when any selected doc is not ours.
-  const selectionBlock = (verb) => manageSelectionBlock(selectedRaw(), user?.id, verb);
+  const selectionBlock = (verb) => verb === 'share'
+    ? documentSelectionShareBlock(selectedRaw, user?.id)
+    : documentDeleteBlock(selectedRaw, user?.id);
+  const startTransfer = (mode, files = selectedRaw) => {
+    activateOrExplain(cloudDocumentSelectionBlock(files, user?.id), () => setTransfer({ mode, files }));
+  };
+  const transferFiles = transfer?.files || [];
+  const transferProjects = new Set(transferFiles.map((file) => file.project_id ?? null));
+  const cloudActionProps = (onClick, reason = cloudBlock) => ({
+    'aria-disabled': reason ? true : undefined,
+    ...tip(reason || '', 'above'),
+    onClick: (event) => activateOrExplain(reason, () => onClick(event)),
+  });
   /* Sheet register actions: Edit details, the bulk picks and the list CSV. */
   const friendlyRegisterError = (err, fallback) => (
     /Document not found/i.test(err?.message || '') ? 'You need edit access to change these details.' : (err?.message || fallback)
@@ -787,7 +905,6 @@ export default function DocumentsLedger({
     }
     if (value.name !== d.name && canManageDoc(d.raw) && onRename) await onRename(d.raw, value.name);
   };
-  const cloudIds = (list) => list.filter((d) => !d.raw?.device_file).map((d) => d.id);
   const myName = user?.name || user?.email?.split('@')[0] || 'You';
   const bulkChoices = (kind) => {
     if (kind === 'status') return [{ value: '', label: 'No status' }, ...REVIEW_STATUSES.map((st) => ({ value: st.id, label: st.label }))];
@@ -807,7 +924,8 @@ export default function DocumentsLedger({
     await Promise.all(ids.map((id) => saveReview(id, patch)));
   };
   const exportRegisterCsv = (list) => {
-    const rows = list.filter((d) => !d.raw?.device_file).map((d) => {
+    // CSV is built locally and can include device files, even without a server ID.
+    const rows = list.map((d) => {
       const info = infoById.get(d.id) || {};
       const review = reviews.get(d.id);
       const extra = register.extras.get(d.id);
@@ -824,19 +942,30 @@ export default function DocumentsLedger({
   };
   // The register's bulk picks for a list of documents (bulk pane, right-click
   // menu, phone Select mode).
-  const registerBulkItems = (list) => {
-    if (!registerOn || !list.length) return [];
-    const ids = cloudIds(list);
-    const open = (kind) => () => { setBulkMenu(null); setDocMenu(null); setBulkChoice({ kind, ids }); };
-    return [
-      ...(reviewOn ? [
-        { key: 'status', icon: 'check', label: 'Set status…', onClick: open('status') },
-        { key: 'assign', icon: 'users', label: 'Assign…', onClick: open('assign') },
-      ] : []),
-      { key: 'discipline', icon: 'layers', label: 'Set discipline…', onClick: open('discipline') },
-      { key: 'csv', icon: 'download', label: 'Export list (CSV)', onClick: () => { setBulkMenu(null); setDocMenu(null); exportRegisterCsv(list); } },
-    ];
-  };
+  const registerBulkItems = registerOn ? documentRegisterItems({
+    docs: selectedRaw,
+    reason: cloudBlock,
+    reviewOn,
+    open: (kind, ids) => setBulkChoice({ kind, ids }),
+    exportCsv: () => exportRegisterCsv(selectedDocs),
+  }) : [];
+  const canDownloadSelection = homeDownloadOn && Boolean(onOpenDocument) && selectedRaw.some(canDownloadDoc);
+  const moreItems = documentMoreItems({
+    docs: selectedRaw,
+    reason: cloudBlock,
+    download: canDownloadSelection ? () => downloadDocuments(selectedRaw) : null,
+    addLabels: tagsReady ? () => openTags(selectedDocs, bulkMenu.rect, bulkMenu.trigger) : null,
+    registerItems: registerBulkItems,
+    merge: onPdfTools ? () => onPdfTools(selectedRaw, 'merge') : null,
+  });
+  // Never let a change to the list turn an open menu into a partial action.
+  const matchesSelection = (ids) => ids.length === selectedRaw.length && ids.every((id) => selDocs.has(id));
+  const staleBulkMenu = bulkMenu && (!moreItems.length || !matchesSelection(bulkMenu.ids));
+  const staleDocMenu = docMenu && (docMenu.ids.length > 1 ? !matchesSelection(docMenu.ids) : !docOrder.includes(docMenu.id));
+  useEffect(() => {
+    if (staleBulkMenu) setBulkMenu(null);
+    if (staleDocMenu) setDocMenu(null);
+  }, [staleBulkMenu, staleDocMenu]);
   const showDocumentDetails = (doc) => {
     if (isPhoneLayout()) {
       mobileDetailOpenerRef.current = docMenu?.trigger || document.activeElement;
@@ -863,6 +992,71 @@ export default function DocumentsLedger({
   const sharedViewEmpty = sharedViewsOn && homeView !== 'all' && viewCounts[homeView] === 0;
   // #2399: Shared by me before its list has loaded: no empty notice yet.
   const sharedViewPending = sharedViewsOn && homeView !== 'all' && viewCounts[homeView] == null;
+  /* KAL-907 round 4: the Filter button between the count and Select, and
+     its popover (HomeLibraryBits.jsx). Desktop and tablet; the phone keeps
+     its Show / Sort menu. */
+  const reviewChipsOn = filterChipsOn && reviewOn && mapped.length > 0;
+  const registerChipsOn = filterChipsOn && registerOn && mapped.length > 0;
+  const filterProjects = useMemo(() => {
+    const list = [...projects]
+      .filter((p) => p?.id)
+      .sort((a, b) => String(a.name || '').localeCompare(String(b.name || ''), undefined, { sensitivity: 'base', numeric: true }))
+      .map((p) => ({ key: projectFilterKey(p.id), name: p.name || 'Untitled project' }));
+    if (mapped.some((d) => d.raw?.device_file || d.raw?.project_id == null)) list.push({ key: NO_PROJECT, name: 'Not in a project' });
+    return list;
+  }, [projects, mapped]);
+  const filterActiveCount = homeFilterActiveCount({
+    view: sharedViewsOn ? homeView : 'all',
+    projects: projectFilter,
+    labels: tagFilters,
+    edited: editedFilter,
+    review: reviewChipsOn && !reviewFilterIsEmpty(reviewFilter),
+    register: registerChipsOn && !registerFilterIsEmpty(registerFilter),
+  });
+  const clearFilters = () => {
+    setHomeView('all');
+    setTagFilters([]);
+    setProjectFilter([]);
+    setEditedFilter('any');
+    setReviewFilter(EMPTY_REVIEW_FILTER);
+    setRegisterFilter(EMPTY_REGISTER_FILTER);
+  };
+  const filterColumns = (tagsReady || columnsOn)
+    ? HOME_COLUMN_OPTIONS.filter((c) => (
+      (c.key !== 'sheet' || registerOn) && (c.key !== 'status' || reviewOn)
+      && ((c.key !== 'opened' && c.key !== 'created') || columnsOn) && (c.key !== 'labels' || tagsReady)
+    ))
+    : null;
+  const filterButton = (
+    <HomeFilterButton
+      activeCount={filterActiveCount}
+      views={homeViews.map((key) => [key, HOME_VIEW_LABEL[key]])}
+      view={homeView}
+      onView={setHomeView}
+      projects={filterProjects}
+      pickedProjects={projectFilter}
+      onToggleProject={(key) => setProjectFilter((cur) => toggleInList(cur, key))}
+      labels={tagsReady ? tagRows.map((row) => row.tag) : null}
+      pickedLabels={tagFilters}
+      onToggleLabel={(tag) => setTagFilters((cur) => toggleInList(cur, tag, { caseless: true }))}
+      edited={editedFilter}
+      onEdited={setEditedFilter}
+      extra={[
+        reviewChipsOn && {
+          id: 'review', title: 'Review status', hint: HOME_FILTER_TEXT.review,
+          node: <ReviewChips filter={reviewFilter} onChange={setReviewFilter} counts={reviewCounts} />,
+        },
+        registerChipsOn && {
+          id: 'register', title: 'Sheet details', hint: HOME_FILTER_TEXT.register,
+          node: <RegisterChips filter={registerFilter} onChange={setRegisterFilter} disciplines={disciplineRows} openCounts={{ with: openWithCount }} />,
+        },
+      ].filter(Boolean)}
+      columns={filterColumns}
+      shownColumns={shownColumns}
+      onToggleColumn={toggleColumn}
+      onClear={clearFilters}
+    />
+  );
   const subtitle = (
     <>
     <DismissBarrier
@@ -874,8 +1068,16 @@ export default function DocumentsLedger({
     {/* Centred, not baseline (owner 2026-10-28): Select mode's taller row
         moved the baseline and pushed "N files" down 3 px. Centred in the
         header's fixed 22 px band, the count stays put in both modes. */}
-    <span className="documents-mobile-summary" style={{ display: 'inline-flex', alignItems: 'center', gap: 10, visibility: sharedViewEmpty ? 'hidden' : undefined }} aria-hidden={sharedViewEmpty || undefined}>
-      <span className="documents-file-count"><b>{docs.length}</b> {docs.length === 1 ? 'file' : 'files'}</span>
+    {/* KAL-907 round 4: "N files", Filter, Select on one line, every box
+        24 px and centred on the count's line (hub.css .home-count-row). */}
+    <span className="documents-mobile-summary home-count-row" data-home-count-row="" style={{ display: 'inline-flex', alignItems: 'center', gap: 10, visibility: sharedViewEmpty ? 'hidden' : undefined }} aria-hidden={sharedViewEmpty || undefined}>
+      {/* #2416: a shared view still loading shows the grey count, never "0 files". */}
+      <span className="documents-file-count" aria-live="polite">{sharedViewPending
+        ? <><b><span className="is-pending" data-count-pending="" aria-hidden="true" /></b> files</>
+        : docSelectMode
+          ? <><b>{selectedRaw.length}</b> selected</>
+          : <><b>{docs.length}</b> {docs.length === 1 ? 'file' : 'files'}</>}</span>
+      {filterButton}
       <span className="documents-select-row mobile-header-select-row documents-mobile-select-sort-row documents-select-toolbar">
         <span className="documents-mobile-select-main">
           <SectionIconButton
@@ -887,7 +1089,7 @@ export default function DocumentsLedger({
             onClick={() => { const next = !docSelectMode; setDocSelectMode(next); if (!next) setSelDocs(new Set()); }}
           />
           {docSelectMode && (() => {
-            const docSelCount = selDocs.size;
+            const docSelCount = selectedRaw.length;
             const allSel = docSelCount === docs.length && docs.length > 0;
             return (
               <span className="documents-select-actions mobile-header-select-actions" style={{ display: 'inline-flex', alignItems: 'center', gap: 4, marginLeft: 8 }}>
@@ -897,22 +1099,15 @@ export default function DocumentsLedger({
                   allSelected={allSel}
                   total={docs.length}
                   onToggleAll={() => setSelDocs(allSel ? new Set() : new Set(docs.map((d) => d.id)))}
-                  onDuplicate={() => { onDuplicate && onDuplicate(selectedRaw()); clearSel(); }}
-                  onMove={() => { setMoveMode('move'); setMoveOpen(true); }}
-                  onCopy={() => { setMoveMode('copy'); setMoveOpen(true); }}
-                  can={{ share: selectionBlock('share'), delete: selectionBlock('delete') }}
-                  onShare={() => onShare && onShare(selectedRaw())}
-                  onDelete={async () => {
-                    const all = selectedAllRaw();
-                    all.filter((raw) => raw?.device_file).forEach(deleteDeviceFile);
-                    const raws = all.filter((raw) => !raw?.device_file);
-                    if (!raws.length) { clearSel(); return; }
-                    if (!onDelete) return;
-                    const ran = await onDelete(raws);
-                    if (ran !== false) clearSel();
-                  }}
+                  onDuplicate={duplicateSelected}
+                  onMove={() => startTransfer('move')}
+                  onCopy={() => startTransfer('copy')}
+                  can={{ share: selectionBlock('share'), delete: selectionBlock('delete'), move: cloudBlock, copy: cloudBlock, duplicate: duplicate.reason }}
+                  onShare={() => onShare && onShare(selectedRaw)}
+                  onDelete={deleteSelected}
+                  deleteProps={localOnly ? { label: 'Delete from this device', tooltip: 'Delete from this device' } : undefined}
                 />
-                {registerOn && (
+                {moreItems.length > 0 && (
                   <button
                     type="button"
                     className="hub-icon-btn"
@@ -921,7 +1116,7 @@ export default function DocumentsLedger({
                     data-sheet-bulk-more=""
                     disabled={docSelCount === 0}
                     {...tip('More actions')}
-                    onClick={(e) => { const trigger = e.currentTarget; setBulkMenu(bulkMenu ? null : { rect: trigger.getBoundingClientRect(), trigger, fromKeyboard: e.detail === 0 }); }}
+                    onClick={(e) => { const trigger = e.currentTarget; setBulkMenu(bulkMenu ? null : { ids: selectedRaw.map((d) => d.id), rect: trigger.getBoundingClientRect(), trigger, fromKeyboard: e.detail === 0 }); }}
                   ><Icon name="more" size={14} /></button>
                 )}
               </span>
@@ -938,22 +1133,130 @@ export default function DocumentsLedger({
      actions slot below rather than beside "Select" on a row of its own. Its
      label IS the live sort, which is why it keeps a visible label instead of
      collapsing to a glyph. */
+  // KAL-926: the phone's Show choices (the desktop rail's views and labels).
+  const phoneShowOn = (sharedViewsOn || tagsReady) && mapped.length > 0;
+  /* KAL-907 round 5 (phone audit S2, decision 13): the desktop Filter's
+     Project and Edited choices in this menu too (the phone has no Filter
+     button). Project is a tick list (any of them) that stays open for more
+     ticks; Edited is one pick that closes the menu, like Show and Sort. */
+  const phoneProjectsOn = mapped.length > 0 && filterProjects.length > 0;
+  const phoneEditedOn = mapped.length > 0;
+  const phoneFiltersOn = phoneShowOn || phoneProjectsOn || phoneEditedOn;
+  const pickedProjectLabel = projectFilter.length === 1
+    ? (filterProjects.find((p) => p.key === projectFilter[0])?.name || null)
+    : projectFilter.length > 1 ? `${projectFilter.length} projects` : null;
+  const phoneShowLabel = tagFilter || (homeView !== 'all' ? HOME_VIEW_LABEL[homeView] : null)
+    || pickedProjectLabel
+    || (editedFilter !== 'any' ? (EDITED_RANGES.find(([key]) => key === editedFilter)?.[1] || null) : null);
   const mobileSortControl = (
     <span className="documents-mobile-sort-control" ref={mobileSortRef}>
       <button
-        className="btn documents-mobile-filter"
+        className={`btn documents-mobile-filter${phoneShowLabel ? ' is-filtered' : ''}`}
         type="button"
         aria-haspopup="menu"
         aria-expanded={mobileSortOpen}
+        data-home-show-button=""
         onClick={() => setMobileSortOpen((open) => !open)}
       >
         <span className="documents-mobile-filter-visual">
           <Icon name="filter" size={12} />
-          <span>{activeSortLabel}</span>
+          <span>{phoneShowLabel || activeSortLabel}</span>
         </span>
       </button>
       {mobileSortOpen && (
         <div className="documents-mobile-sort-menu" role="menu">
+          {/* KAL-926 (owner 2026-12-12: the phone app matches the web one to
+              one): All files, Shared by me, Shared with me and the labels sit
+              in the desktop's left rail, never as a row of tabs over the list.
+              The phone has no rail, so they head this menu instead of the
+              chip row it used to show. */}
+          {phoneShowOn ? (
+            <>
+              <div className="home-sort-menu-heading" role="presentation">Show</div>
+              {homeViews.map((key) => {
+                const on = homeView === key && !tagFilter;
+                return (
+                  <button
+                    key={`v:${key}`}
+                    type="button"
+                    role="menuitemradio"
+                    aria-checked={on}
+                    className={on ? 'active' : ''}
+                    data-home-view={key}
+                    onClick={() => { pickHomeView(key); setMobileSortOpen(false); }}
+                  >
+                    <span className="home-sort-menu-label">{HOME_VIEW_LABEL[key]}<ViewCount className="home-sort-menu-count" value={viewCounts[key]} /></span>
+                    <span>{on ? '✓' : ''}</span>
+                  </button>
+                );
+              })}
+              {tagRows.map((row) => {
+                const on = Boolean(tagFilter && tagFilter.toLowerCase() === row.tag.toLowerCase());
+                return (
+                  <button
+                    key={`t:${row.tag}`}
+                    type="button"
+                    role="menuitemradio"
+                    aria-checked={on}
+                    className={on ? 'active' : ''}
+                    data-home-tag={row.tag}
+                    onClick={() => { pickTag(row.tag); setMobileSortOpen(false); }}
+                  >
+                    <span className="home-sort-menu-label home-sort-menu-tag"><Icon name="tag" size={11} color="currentColor" /><span>{row.tag}</span><span className="home-sort-menu-count">{row.count}</span></span>
+                    <span>{on ? '✓' : ''}</span>
+                  </button>
+                );
+              })}
+              <div className="home-sort-menu-separator" role="separator" />
+            </>
+          ) : null}
+          {phoneProjectsOn ? (
+            <>
+              <div className="home-sort-menu-heading" role="presentation" data-home-phone-filter="project">Project</div>
+              {filterProjects.map((p) => {
+                const on = projectFilter.includes(p.key);
+                return (
+                  <button
+                    key={`p:${p.key}`}
+                    type="button"
+                    role="menuitemcheckbox"
+                    aria-checked={on}
+                    className={on ? 'active' : ''}
+                    data-home-phone-project={p.key}
+                    onClick={() => setProjectFilter((cur) => toggleInList(cur, p.key))}
+                  >
+                    <span className="home-sort-menu-label home-sort-menu-tag"><span>{p.name}</span></span>
+                    <span>{on ? '✓' : ''}</span>
+                  </button>
+                );
+              })}
+              <div className="home-sort-menu-separator" role="separator" />
+            </>
+          ) : null}
+          {phoneEditedOn ? (
+            <>
+              <div className="home-sort-menu-heading" role="presentation" data-home-phone-filter="edited">Edited</div>
+              {EDITED_RANGES.map(([key, text]) => {
+                const on = editedFilter === key;
+                return (
+                  <button
+                    key={`e:${key}`}
+                    type="button"
+                    role="menuitemradio"
+                    aria-checked={on}
+                    className={on ? 'active' : ''}
+                    data-home-phone-edited={key}
+                    onClick={() => { setEditedFilter(key); setMobileSortOpen(false); }}
+                  >
+                    <span>{text}</span>
+                    <span>{on ? '✓' : ''}</span>
+                  </button>
+                );
+              })}
+              <div className="home-sort-menu-separator" role="separator" />
+            </>
+          ) : null}
+          {phoneFiltersOn ? <div className="home-sort-menu-heading" role="presentation">Sort</div> : null}
           {sortOptions.map(([key, label]) => (
             <button
               key={key}
@@ -1006,10 +1309,11 @@ export default function DocumentsLedger({
   const uploadButtonBody = uploadBusy
     ? (<><Spinner size={14} color="currentColor" />Uploading…</>)
     : (<><Icon name="upload" size={12} />Upload</>);
+  const searchLabel = tagsReady ? 'Search documents and labels' : 'Search documents';
   const actions = (
     <>
       <div className="documents-mobile-search-actions hub-mobile-search-actions">
-        <Search placeholder={tagsReady ? 'Search documents and labels...' : 'Search documents...'} value={search} onChange={setSearch} dismissActionSelector=".hub-empty-state button" width="100%" />
+        <Search label={searchLabel} placeholder="Search" value={search} onChange={setSearch} dismissActionSelector=".hub-empty-state button" width="100%" />
         {mobileSortControl}
         {(onSuiteImport || onUpload) && (
           <button className="btn primary hub-mobile-primary-action" data-home-new="phone" disabled={uploadBusy} aria-haspopup={onSuiteImport ? 'dialog' : undefined} onClick={() => onSuiteImport ? onSuiteImport({ actions: createItems }) : onUpload()}>
@@ -1018,7 +1322,7 @@ export default function DocumentsLedger({
         )}
       </div>
       <div className="documents-desktop-search">
-        <Search placeholder={tagsReady ? 'Search documents and labels...' : 'Search documents...'} value={search} onChange={setSearch} dismissActionSelector=".hub-empty-state button" />
+        <Search label={searchLabel} placeholder="Search documents" value={search} onChange={setSearch} dismissActionSelector=".hub-empty-state button" />
       </div>
       {registerOn && !sharedViewEmpty && (
         <button className="btn documents-desktop-new" data-sheet-register-export="desktop" disabled={docs.length === 0} aria-label="Export list" onClick={() => exportRegisterCsv(docs)} {...tip('Export the drawing list as a CSV')}>
@@ -1040,7 +1344,7 @@ export default function DocumentsLedger({
       {templatesOpen && (
         <PaperTemplatesDialog
           existingNames={documents.map((d) => d?.name)}
-          onCreate={(file) => onDropFiles([file], { projectId: null, open: true })}
+          onCreate={(file) => onDropFiles([file], { projectId: null, open: true, newDocument: true })}
           onClose={() => setTemplatesOpen(false)}
         />
       )}
@@ -1140,8 +1444,8 @@ export default function DocumentsLedger({
     return buildSwipeActions({
       lead: 'share',
       onDuplicate: onDuplicate ? () => onDuplicate([d.raw]) : undefined,
-      onMove: onMoveCopy ? () => { pickOnly(); setMoveMode('move'); setMoveOpen(true); } : undefined,
-      onCopy: onMoveCopy ? () => { pickOnly(); setMoveMode('copy'); setMoveOpen(true); } : undefined,
+      onMove: onMoveCopy ? () => { pickOnly(); startTransfer('move', [d.raw]); } : undefined,
+      onCopy: onMoveCopy ? () => { pickOnly(); startTransfer('copy', [d.raw]); } : undefined,
       onShare: onShare ? () => onShare([d.raw]) : undefined,
       onDelete: onDelete ? () => onDelete([d.raw]) : undefined,
       can: {
@@ -1208,10 +1512,21 @@ export default function DocumentsLedger({
   ) : null;
 
   /* Home extras: the Add tag popover, the extra columns and their header. */
-  const openTags = (list, rect) => {
+  // #2396: the popover hands focus back to what opened it (a Labels cell, or
+  // the More button whose menu held "Add label…").
+  const openTags = (list, rect, opener = null) => {
     if (!tagsReady || !list.length) return;
+    const reason = cloudDocumentSelectionBlock(list.map((d) => d.raw), user?.id);
+    if (reason) { showToast(reason, 'info'); return; }
+    const back = opener || docMenu?.trigger || bulkMenu?.trigger
+      || (document.activeElement instanceof HTMLElement && document.activeElement !== document.body ? document.activeElement : null);
     setDocMenu(null);
-    setTagPopover({ ids: list.map((d) => d.id), rect });
+    setTagPopover({ ids: list.map((d) => d.id), rect, opener: back });
+  };
+  const closeTags = () => {
+    const opener = tagPopover?.opener;
+    setTagPopover(null);
+    if (opener?.isConnected) requestAnimationFrame(() => { if (opener.isConnected) opener.focus({ preventScroll: true }); });
   };
   const HOME_HEAD_LABEL = { project: 'Project', opened: 'Last opened', created: 'Created', edited: 'Last edited', size: 'Size', tags: 'Labels' };
   const homeHeaderCell = (key) => {
@@ -1246,7 +1561,7 @@ export default function DocumentsLedger({
     if (key === 'tags') {
       return (
         <span key={key} style={{ minWidth: 0, display: 'flex', paddingRight: 8 }}>
-          <TagCell tags={d.tags} compact={density === 'compact'} onOpen={(rect) => openTags([d], rect)} />
+          <TagCell tags={d.tags} compact={density === 'compact'} onOpen={(rect, el) => openTags([d], rect, el)} />
         </span>
       );
     }
@@ -1257,22 +1572,14 @@ export default function DocumentsLedger({
     if (sortKey === 'created' && d.createdMs) return `Created ${relativeTime(d.createdMs).toLowerCase()}`;
     return [d.project === 'Sandbox' ? null : d.project, d.touchedAbs || d.lastEditedAbs].filter(Boolean).join(' · ');
   };
-  const homeViews = sharedViewsOn ? ['all', 'shared-by-me', 'shared-with-me'] : [];
-  const pickHomeView = (next) => { setHomeView(next); setTagFilter(null); };
-  // #2394: a label shows every document with it, so picking one leaves the
-  // shared views for All (only the label shows as picked, and nothing else
-  // filters). Picking the picked label again clears it.
-  const pickTag = (tag) => {
-    setHomeView('all');
-    setTagFilter((cur) => (cur && tag && cur.toLowerCase() === tag.toLowerCase() ? null : tag));
-  };
   const documentsNav = (sharedViewsOn || tagsReady) ? (
     <HomeNavSection
       views={homeViews}
       view={homeView}
       counts={viewCounts}
       tags={tagsReady ? tagRows : null}
-      tag={tagFilter}
+      tagsKnown={homeExtras.tagsKnown}
+      tag={tagFilters}
       onView={pickHomeView}
       onTag={pickTag}
     />
@@ -1281,21 +1588,24 @@ export default function DocumentsLedger({
   // It used to be one small grey line at the top left, under filter chips and
   // column heads that had nothing to filter or sort (polish pass, KAL-652).
   const chipFiltersOn = (reviewOn && !reviewFilterIsEmpty(reviewFilter)) || (registerOn && !registerFilterIsEmpty(registerFilter));
+  // The Filter popover's own choices (Project, Edited, two or more labels).
+  const popoverFiltersOn = projectFilter.length > 0 || editedFilter !== 'any' || tagFilters.length > 1;
   const viewIsEmpty = sharedViewEmpty;
   const showAll = { secondaryLabel: 'Show all files', onSecondary: () => pickHomeView('all') };
   const emptyNotice = (() => {
-    if (chipFiltersOn) {
+    if (chipFiltersOn || popoverFiltersOn) {
       return {
         icon: 'search', line: 'No documents match these filters',
         secondaryLabel: 'Clear filters',
-        onSecondary: () => { setReviewFilter(EMPTY_REVIEW_FILTER); setRegisterFilter(EMPTY_REGISTER_FILTER); },
+        onSecondary: clearFilters,
       };
     }
     if (search.trim()) {
       return { icon: 'search', line: 'No documents match your search', secondaryLabel: 'Clear search', onSecondary: () => setSearch('') };
     }
     if (extrasOn && tagFilter) {
-      return { icon: 'tag', line: `No documents tagged "${tagFilter}"`, ...showAll };
+      // #2400: "label", as everywhere in this feature (Tag is a device's name).
+      return { icon: 'tag', line: `No documents with the label "${tagFilter}"`, ...showAll };
     }
     if (extrasOn && homeView === 'shared-by-me') {
       return {
@@ -1323,6 +1633,8 @@ export default function DocumentsLedger({
       templatesLocked={templatesLocked}
       dropProps={dropProps}
       documentsNav={documentsNav}
+      documentsCount={documentsNav ? viewCounts.all : undefined}
+      documentsNavActive={Boolean(documentsNav) && docsNavHasActive({ view: homeView, tag: tagFilters[0] || null })}
       projectDrop={docDrag ? {
         projects,
         onDrop: (ids, project) => dropDocumentsOnProject(ids.length ? ids : docDrag.ids, project),
@@ -1333,12 +1645,8 @@ export default function DocumentsLedger({
           <div ref={listScrollRef} className="slim-scroll documents-ledger-scroll" style={{ overflow: 'auto', borderRight: previewPaneShown ? '1px solid var(--ink-500)' : 0 }}>
             {deviceNotice}
             <div>
-              {reviewOn && mapped.length > 0 && !viewIsEmpty && (
-                <ReviewChips filter={reviewFilter} onChange={setReviewFilter} counts={reviewCounts} />
-              )}
-              {registerOn && mapped.length > 0 && !viewIsEmpty && (
-                <RegisterChips filter={registerFilter} onChange={setRegisterFilter} disciplines={disciplineRows} openCounts={{ with: openWithCount }} />
-              )}
+              {/* KAL-907 round 4: the review and register chip rows moved
+                  into the Filter popover (Review status, Sheet details). */}
               {!viewIsEmpty && <div className={gridClass} style={{ ...ledgerHeader, display: 'grid', gridTemplateColumns: grid, position: 'sticky', top: 0, zIndex: 3 }}>
                 {!showTiles && <span className="documents-ledger-head-check" style={{ display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
                   {docSelectMode && docs.length > 0 && (
@@ -1370,7 +1678,7 @@ export default function DocumentsLedger({
                        than running into Project (tester walk, Nov 17). */
                     <span style={{ padding: '0 14px', display: 'flex', alignItems: 'center', gap: 12, minWidth: 0, whiteSpace: 'nowrap', overflow: 'hidden' }}>
                       <span {...fileSort} style={{ ...fileLook, flexShrink: 0 }}>File{arrow('name')}</span>
-                      {sortOptions.filter(([key]) => key === 'sheet' || key === 'status').map(([key, label]) => (
+                      {sortOptions.filter(([key]) => (key === 'sheet' && showSheetLine) || (key === 'status' && showReviewLine)).map(([key, label]) => (
                         <span key={key} data-register-sort={key} {...clickableProps(() => onHeaderClick(key))} style={{ cursor: 'pointer', userSelect: 'none', minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', flexShrink: key === 'sheet' ? 0 : 1, color: sortKey === key ? 'var(--bone-100)' : 'inherit' }}>{key === 'sheet' ? 'Sheet' : label}{arrow(key)}</span>
                       ))}
                     </span>
@@ -1406,6 +1714,9 @@ export default function DocumentsLedger({
                   </>
                 )}
               </div>}
+              {/* A shared view whose list is still loading shows placeholder
+                  rows, never a blank list the rows pop into (2404 follow-up). */}
+              {docs.length === 0 && sharedViewPending && <ListRowsSkeleton rows={5} bare label="Loading shared files…" />}
               {docs.length === 0 && !sharedViewPending && (
                 mapped.length === 0 ? (
                   <div style={{ paddingTop: 96 }}>
@@ -1535,11 +1846,11 @@ export default function DocumentsLedger({
                       )}
                     </div>
                     <div className="documents-ledger-name-cell" style={stickyCell(isFilled)}>
-                      {reviewOn || registerOn ? (
+                      {showReviewLine || showSheetLine ? (
                         <div style={{ minWidth: 0, display: 'flex', flexDirection: 'column' }}>
                           <span style={{ fontWeight: 600, fontSize: 13, whiteSpace: 'nowrap', textOverflow: 'ellipsis', overflow: 'hidden' }}>{d.name}</span>
-                          {registerOn && <SheetLine info={infoById.get(d.id)} openItems={openItemsOf(d.id)} />}
-                          {reviewOn && <ReviewLine review={reviews.get(d.id)} />}
+                          {showSheetLine && <SheetLine info={infoById.get(d.id)} openItems={openItemsOf(d.id)} />}
+                          {showReviewLine && <ReviewLine review={reviews.get(d.id)} />}
                         </div>
                       ) : (
                         <span style={{ fontWeight: 600, fontSize: 13, whiteSpace: 'nowrap', textOverflow: 'ellipsis', overflow: 'hidden' }}>{d.name}</span>
@@ -1607,35 +1918,40 @@ export default function DocumentsLedger({
               </ul>
               <div style={{ flex: 1, minHeight: 0 }} />
               <div className="documents-bulk-pane__actions">
-                <button type="button" className="hub-menu__item" onClick={() => { setMoveMode('move'); setMoveOpen(true); }}>
+                {canDownloadSelection && (
+                  <button type="button" className="hub-menu__item" data-home-bulk-download="" {...cloudActionProps(() => downloadDocuments(selectedRaw))}>
+                    <Icon name="download" size={15} color="var(--ink-200)" />Download
+                  </button>
+                )}
+                <button type="button" className="hub-menu__item" {...cloudActionProps(() => startTransfer('move'))}>
                   <Icon name="moveTo" size={15} color="var(--ink-200)" />Move to project…
                 </button>
-                <button type="button" className="hub-menu__item" onClick={() => { setMoveMode('copy'); setMoveOpen(true); }}>
+                <button type="button" className="hub-menu__item" {...cloudActionProps(() => startTransfer('copy'))}>
                   <Icon name="copy" size={15} color="var(--ink-200)" />Copy to project…
                 </button>
-                <button type="button" className="hub-menu__item" onClick={() => { onDuplicate && onDuplicate(selectedRaw()); clearDesktopSelection(); }}>
+                <button type="button" className="hub-menu__item" {...cloudActionProps(duplicateSelected, duplicate.reason)}>
                   <Icon name="duplicate" size={15} color="var(--ink-200)" />Duplicate
                 </button>
                 {tagsReady && (
-                  <button type="button" className="hub-menu__item" data-home-bulk-tags="" onClick={(event) => openTags(selectedDocs, event.currentTarget.getBoundingClientRect())}>
+                  <button type="button" className="hub-menu__item" data-home-bulk-tags="" {...cloudActionProps((event) => openTags(selectedDocs, event.currentTarget.getBoundingClientRect()))}>
                     <Icon name="tag" size={15} color="var(--ink-200)" />Add labels…
                   </button>
                 )}
-                {registerBulkItems(selectedDocs).map((it) => (
-                  <button key={it.key} type="button" className="hub-menu__item" data-sheet-bulk={it.key} onClick={it.onClick}>
+                {registerBulkItems.map((it) => (
+                  <button key={it.key} type="button" className="hub-menu__item" data-sheet-bulk={it.key} {...cloudActionProps(it.onClick, it.reason ?? null)}>
                     <Icon name={it.icon} size={15} color="var(--ink-200)" />{it.label}
                   </button>
                 ))}
                 {onPdfTools && (
-                  <button type="button" className="hub-menu__item" onClick={() => onPdfTools(selectedRaw(), 'merge')}>
+                  <button type="button" className="hub-menu__item" {...cloudActionProps(() => onPdfTools(selectedRaw, 'merge'))}>
                     <Icon name="copy" size={15} color="var(--ink-200)" />Merge into one PDF
                   </button>
                 )}
-                <button type="button" className="hub-menu__item" aria-disabled={selectionBlock('share') ? true : undefined} {...tip(selectionBlock('share') || '', 'above')} onClick={() => activateOrExplain(selectionBlock('share'), () => onShare && onShare(selectedRaw()))}>
+                <button type="button" className="hub-menu__item" aria-disabled={selectionBlock('share') ? true : undefined} {...tip(selectionBlock('share') || '', 'above')} onClick={() => activateOrExplain(selectionBlock('share'), () => onShare && onShare(selectedRaw))}>
                   <Icon name="share" size={15} color="var(--ink-200)" />Share
                 </button>
-                <button type="button" className="hub-menu__item is-danger" aria-disabled={selectionBlock('delete') ? true : undefined} {...tip(selectionBlock('delete') || '', 'above')} onClick={() => activateOrExplain(selectionBlock('delete'), () => archiveSelected(selectedAllRaw()))}>
-                  <Icon name="trash" size={15} color="currentColor" />Delete
+                <button type="button" className="hub-menu__item is-danger" aria-disabled={selectionBlock('delete') ? true : undefined} {...tip(selectionBlock('delete') || '', 'above')} onClick={() => activateOrExplain(selectionBlock('delete'), deleteSelected)}>
+                  <Icon name="trash" size={15} color="currentColor" />{localOnly ? 'Delete from this device' : 'Delete'}
                 </button>
               </div>
             </aside>
@@ -1715,7 +2031,7 @@ export default function DocumentsLedger({
                 {tagsReady ? (
                   <div>
                     <div className="section-label">Labels</div>
-                    <div style={{ marginTop: 3 }}><TagCell tags={previewDoc.tags} onOpen={(rect) => openTags([previewDoc], rect)} /></div>
+                    <div style={{ marginTop: 3 }}><TagCell tags={previewDoc.tags} onOpen={(rect, el) => openTags([previewDoc], rect, el)} /></div>
                   </div>
                 ) : null}
               </div>
@@ -1737,23 +2053,13 @@ export default function DocumentsLedger({
         </div>
         <div className="documents-mobile-list slim-scroll">
           {deviceNotice}
-          {(sharedViewsOn || tagsReady) && mapped.length > 0 ? (
-            <HomeFilterChips
-              views={homeViews}
-              view={homeView}
-              counts={viewCounts}
-              tags={tagsReady ? tagRows : null}
-              tag={tagFilter}
-              onView={pickHomeView}
-              onTag={pickTag}
-            />
-          ) : null}
-          {reviewOn && mapped.length > 0 && (
+          {filterChipsOn && reviewOn && mapped.length > 0 && (
             <ReviewChips filter={reviewFilter} onChange={setReviewFilter} counts={reviewCounts} phone />
           )}
-          {registerOn && mapped.length > 0 && (
+          {filterChipsOn && registerOn && mapped.length > 0 && (
             <RegisterChips filter={registerFilter} onChange={setRegisterFilter} disciplines={disciplineRows} openCounts={{ with: openWithCount }} phone />
           )}
+          {docs.length === 0 && sharedViewPending && <ListRowsSkeleton rows={5} bare label="Loading shared files…" />}
           {docs.length === 0 && !sharedViewPending && (
             mapped.length === 0 ? (
               <EmptyState
@@ -1783,8 +2089,16 @@ export default function DocumentsLedger({
               onContextMenu={() => {}}
               onMore={(event, d) => openDocMenu(event, d)}
             />
-          ) : docs.map(renderMobileCard))}
+          ) : (tagsReady && !homeExtras.tagsKnown
+            // #2398: a first visit has no copy of the labels yet; the cards
+            // wait for them under the loading rows, so a card never grows by
+            // a label row and pushes the ones under it down.
+            ? <DocumentsSkeleton rows={Math.min(8, docs.length)} label="Loading labels…" />
+            : docs.map(renderMobileCard)))}
         </div>
+        {/* The sheet leaves on the dialog exit (120 ms fade, card to 0.98),
+            as it came in, instead of vanishing in one frame. */}
+        <MotionPresence open={Boolean(mobileDetailDoc)} kind="dialog">
         {mobileDetailDoc ? (
           <div className="documents-mobile-detail-scrim" onClick={closeMobileDetail}>
             <section
@@ -1839,7 +2153,7 @@ export default function DocumentsLedger({
                 <div><span>{columnsOn ? 'Created' : 'Uploaded'}</span><strong>{mobileDetailDoc.uploadedAbs}</strong></div>
                 {columnsOn ? <div><span>Last opened</span><strong>{mobileDetailDoc.openedMs ? relativeTime(mobileDetailDoc.openedMs) : 'Not opened yet'}</strong></div> : null}
                 {tagsReady ? (
-                  <div><span>Labels</span><TagCell tags={mobileDetailDoc.tags} onOpen={(rect) => openTags([mobileDetailDoc], rect)} /></div>
+                  <div><span>Labels</span><TagCell tags={mobileDetailDoc.tags} onOpen={(rect, el) => openTags([mobileDetailDoc], rect, el)} /></div>
                 ) : null}
               </div>
               {/* Same pair as the desktop preview panel: a wide Open file,
@@ -1855,19 +2169,21 @@ export default function DocumentsLedger({
             </section>
           </div>
         ) : null}
+        </MotionPresence>
       </div>
     </HubShell>
     <FileDropOverlay overlay={dropOverlay} />
     <MoveCopyModal
-      open={moveOpen}
-      initialMode={moveMode}
-      onClose={() => setMoveOpen(false)}
+      open={Boolean(transfer)}
+      initialMode={transfer?.mode}
+      onClose={() => setTransfer(null)}
       projects={projects}
-      itemName={selDocs.size === 1 ? (selectedRaw()[0]?.name || '') : ''}
-      currentProjectId={(() => { const ids = [...new Set(selectedRaw().map((d) => d?.project_id ?? null))]; return ids.length === 1 ? ids[0] : null; })()}
-      count={selDocs.size}
+      itemName={transferFiles.length === 1 ? transferFiles[0].name : ''}
+      currentProjectId={transferProjects.size === 1 ? transferFiles[0].project_id : null}
+      count={transferFiles.length}
       onConfirm={async (destId, mode) => {
-        await onMoveCopy?.(selectedRaw(), destId, mode);
+        const files = confirmedTransferFiles(transferFiles, docOrder);
+        await onMoveCopy?.(files, destId, mode);
         clearSel();
       }}
     />
@@ -1878,7 +2194,7 @@ export default function DocumentsLedger({
       initialName={renameTarget?.name || ''}
       onConfirm={(name) => (renameTarget?.device_file ? renameDeviceFile(renameTarget, name) : onRename?.(renameTarget, name))}
     />
-    {docMenu && (() => {
+    {docMenu && !staleDocMenu && (() => {
       const doc = docs.find((d) => d.id === docMenu.id);
       if (!doc) return null;
       const locked = doc.raw?.locked_at != null;
@@ -1890,7 +2206,7 @@ export default function DocumentsLedger({
           returnFocusTo={docMenu.trigger}
           focusFirst={Boolean(docMenu.fromKeyboard)}
           onClose={() => setDocMenu(null)}
-          items={doc.raw?.device_file ? [
+          items={doc.raw?.device_file && docMenu.ids.length === 1 ? [
             // device-files: only on this device, so only what works here.
             { label: 'Open', onClick: () => onOpenDocument && onOpenDocument(doc.raw) },
             { label: 'Rename', onClick: () => setRenameTarget(doc.raw) },
@@ -1898,15 +2214,20 @@ export default function DocumentsLedger({
             { label: 'Delete from this device', danger: true, onClick: () => deleteDeviceFile(doc.raw) },
           ] : (docMenu.ids?.length || 0) > 1 ? [
             // Right-click inside a selection of two or more: the bulk actions.
-            { label: 'Move to project…', onClick: () => { setMoveMode('move'); setMoveOpen(true); } },
-            { label: 'Copy to project…', onClick: () => { setMoveMode('copy'); setMoveOpen(true); } },
-            { label: 'Duplicate', onClick: () => { onDuplicate && onDuplicate(selectedRaw()); clearDesktopSelection(); } },
-            ...(tagsReady ? [{ label: 'Add labels…', onClick: () => openTags(docs.filter((x) => docMenu.ids.includes(x.id)), docMenu.rect || (docMenu.point ? { left: docMenu.point.x, right: docMenu.point.x, top: docMenu.point.y, bottom: docMenu.point.y } : null)) }] : []),
-            ...registerBulkItems(docs.filter((x) => docMenu.ids.includes(x.id))).map(({ label, onClick }) => ({ label, onClick })),
-            ...(onPdfTools ? [{ label: 'Merge into one PDF', onClick: () => onPdfTools(selectedRaw(), 'merge') }] : []),
-            { label: 'Share', reason: selectionBlock('share'), onClick: () => onShare && onShare(selectedRaw()) },
-            { label: `Delete ${docMenu.ids.length} documents`, danger: true, reason: selectionBlock('delete'), onClick: () => archiveSelected(selectedAllRaw()) },
+            ...(canDownloadSelection ? [{ label: 'Download', reason: cloudBlock, onClick: () => downloadDocuments(selectedRaw) }] : []),
+            { label: 'Move to project…', reason: cloudBlock, onClick: () => startTransfer('move') },
+            { label: 'Copy to project…', reason: cloudBlock, onClick: () => startTransfer('copy') },
+            { label: 'Duplicate', reason: duplicate.reason, onClick: duplicateSelected },
+            ...(tagsReady ? [{ label: 'Add labels…', reason: cloudBlock, onClick: () => openTags(selectedDocs, docMenu.rect || (docMenu.point ? { left: docMenu.point.x, right: docMenu.point.x, top: docMenu.point.y, bottom: docMenu.point.y } : null)) }] : []),
+            ...registerBulkItems,
+            ...(onPdfTools ? [{ label: 'Merge into one PDF', reason: cloudBlock, onClick: () => onPdfTools(selectedRaw, 'merge') }] : []),
+            { label: 'Share', reason: selectionBlock('share'), onClick: () => onShare && onShare(selectedRaw) },
+            { label: `Delete ${docMenu.ids.length} documents${localOnly ? ' from this device' : ''}`, danger: true, reason: selectionBlock('delete'), onClick: deleteSelected },
           ] : [
+            // A phone has no preview panel: Details opens the phone's details
+            // sheet (team, review status and owner, dates, labels), which
+            // nothing opened before (2318 tester pass).
+            ...(isPhoneLayout() ? [{ label: 'Details', onClick: () => showDocumentDetails(doc) }] : []),
             ...(registerOn ? [{ label: 'Edit details…', onClick: () => { setDocMenu(null); setDetailsTarget(doc.id); } }] : []),
             { label: 'Rename', reason: manageSelectionBlock([doc.raw], user?.id, 'rename'), onClick: () => setRenameTarget(doc.raw) },
             { label: 'Copy', onClick: () => setClipboardDoc(doc.raw) },
@@ -1933,13 +2254,13 @@ export default function DocumentsLedger({
         />
       );
     })()}
-    {bulkMenu && (
+    {bulkMenu && !staleBulkMenu && (
       <DocumentActionMenu
         anchorRect={bulkMenu.rect}
         returnFocusTo={bulkMenu.trigger}
         focusFirst={bulkMenu.fromKeyboard}
         minWidth={200}
-        items={registerBulkItems(selectedDocs).map(({ label, onClick }) => ({ label, onClick }))}
+        items={moreItems}
         onClose={() => setBulkMenu(null)}
       />
     )}
@@ -1967,16 +2288,24 @@ export default function DocumentsLedger({
         />
       );
     })()}
-    {tagPopover && (
+    <MotionPresence open={Boolean(tagPopover)} kind="menu">
+    {tagPopover ? (
       <TagPopover
         anchorRect={tagPopover.rect || { left: 16, right: 16, top: 80, bottom: 80 }}
         docs={mapped.filter((d) => tagPopover.ids.includes(d.id))}
         tagsByDoc={homeExtras.tagsByDoc}
-        onAdd={(ids, tags) => homeExtras.addTags(ids, tags).then((ok) => { if (!ok) showToast('Survey could not save that label. Try again.', 'error'); })}
-        onRemove={(ids, tag) => homeExtras.removeTag(ids, tag).then((ok) => { if (!ok) showToast('Survey could not remove that label. Try again.', 'error'); })}
-        onClose={() => setTagPopover(null)}
+        onAdd={(ids, tags) => homeExtras.addTags(ids, tags).then((ok) => {
+          if (!ok) showToast('Survey could not save that label. Try again.', 'error');
+          else if (ok === 'queued') showToast('Offline: the label is kept on this device and syncs when you are back online.', 'info');
+        })}
+        onRemove={(ids, tag) => homeExtras.removeTag(ids, tag).then((ok) => {
+          if (!ok) showToast('Survey could not remove that label. Try again.', 'error');
+          else if (ok === 'queued') showToast('Offline: the change is kept on this device and syncs when you are back online.', 'info');
+        })}
+        onClose={closeTags}
       />
-    )}
+    ) : null}
+    </MotionPresence>
     </>
   );
 }

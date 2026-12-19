@@ -48,15 +48,15 @@ async function pickSelect(page) {
 
 async function ctrlDrag(page, x, y, dx, dy, { releaseCtrlBeforeDrop = false } = {}) {
   await page.mouse.move(x, y);
-  await page.keyboard.down('Control');
+  await page.keyboard.down('ControlOrMeta');
   await page.mouse.down();
   for (let i = 1; i <= 12; i += 1) await page.mouse.move(x + (dx * i) / 12, y + (dy * i) / 12);
   if (releaseCtrlBeforeDrop) {
-    await page.keyboard.up('Control');
+    await page.keyboard.up('ControlOrMeta');
     await page.mouse.up();
   } else {
     await page.mouse.up();
-    await page.keyboard.up('Control');
+    await page.keyboard.up('ControlOrMeta');
   }
   await page.waitForTimeout(400);
 }
@@ -100,8 +100,8 @@ test('Ctrl + drag copies a lone callout', async ({ page }) => {
   await ctrlDrag(page, thirdBox.x + thirdBox.width / 2, thirdBox.y + thirdBox.height / 2, 0, 80, { releaseCtrlBeforeDrop: true });
   expect((await calloutIds(page)).length, 'Ctrl let go before the drop moves').toBe(3);
 
-  await page.keyboard.press('Control+z');
-  await page.keyboard.press('Control+z');
+  await page.keyboard.press('ControlOrMeta+z');
+  await page.keyboard.press('ControlOrMeta+z');
   await expect.poll(async () => (await calloutIds(page)).length, { timeout: 5_000 }).toBe(2);
   expect(errors, errors.join(' | ')).toEqual([]);
 });
@@ -139,14 +139,14 @@ test('Ctrl + drag copies a mark onto the next page', async ({ page }) => {
   await pickSelect(page);
   // Copy: Ctrl down at the drop, over page 2.
   await page.mouse.move(grab.x, grab.y);
-  await page.keyboard.down('Control');
+  await page.keyboard.down('ControlOrMeta');
   await page.mouse.down();
   for (let i = 1; i <= 12; i += 1) await page.mouse.move(grab.x, grab.y + i * 22);
   // While over page 2 the original is still drawn on page 1.
   await page.screenshot({ path: 'debug/out/copy-drag-cross-page.png' }).catch(() => {});
   expect(await page.locator(`${pageSel(1)} [data-copy-drag-original="true"]`).count()).toBeGreaterThan(0);
   await page.mouse.up();
-  await page.keyboard.up('Control');
+  await page.keyboard.up('ControlOrMeta');
   await expect.poll(() => markCount(page, 2), { timeout: 5_000 }).toBe(base2 + 1);
   expect(await markCount(page, 1), 'the original stays on page 1').toBe(base1 + 1);
 
@@ -159,8 +159,8 @@ test('Ctrl + drag copies a mark onto the next page', async ({ page }) => {
   expect(errors, errors.join(' | ')).toEqual([]);
 });
 
-test('Ctrl + drag copies a lone Survey Marker', async ({ browser }) => {
-  const page = await browser.newPage({ viewport: { width: 1400, height: 1100 } });
+test('Ctrl + drag copies a lone Survey Marker', async ({ page }) => {
+  await page.setViewportSize({ width: 1400, height: 1100 });
   const errors = collectConsoleErrors(page);
   await page.goto(`/?testPdf=${encodeURIComponent('print-fidelity.pdf')}&surveyTransitionE2E=1`);
   await page.locator(pageSel(1)).waitFor({ state: 'visible', timeout: 60_000 });
@@ -187,17 +187,19 @@ test('Ctrl + drag copies a lone Survey Marker', async ({ browser }) => {
   await expect.poll(async () => (await markers()).length, { timeout: 10_000 }).toBe(1);
 
   await pickSelect(page);
-  const cx = box.x + 130 * sx;
-  const cy = box.y + 160 * sy;
+  // Opening the Survey panel can shift the document during placement.
+  const marker = await layer.locator('[data-survey-marker-id]').first().boundingBox();
+  expect(marker).toBeTruthy();
+  const cx = marker.x + marker.width / 2;
+  const cy = marker.y + marker.height / 2;
   await page.mouse.move(cx, cy);
-  await page.keyboard.down('Control');
+  await page.keyboard.down('ControlOrMeta');
   await page.mouse.down();
   for (let i = 1; i <= 12; i += 1) await page.mouse.move(cx + i * 10, cy + i * 20);
   await page.screenshot({ path: 'debug/out/copy-drag-marker.png' }).catch(() => {});
   expect(await layer.locator('[data-copy-drag-original="true"]').count(), 'original drawn in place').toBeGreaterThan(0);
   await page.mouse.up();
-  await page.keyboard.up('Control');
+  await page.keyboard.up('ControlOrMeta');
   await expect.poll(async () => (await markers()).length, { timeout: 10_000 }).toBe(2);
   expect(errors, errors.join(' | ')).toEqual([]);
-  await page.close();
 });

@@ -16,8 +16,8 @@ import {
 const read = (path) => readFileSync(new URL(path, import.meta.url), 'utf8');
 const SAMPLE_ID = '1b4e28ba-2fa1-41d2-883f-0016d3cca427';
 
-test('phone-sign is a Nightly beta flag with an off-by-default row', () => {
-  assert.equal(FEATURE_FLAGS['phone-sign']?.stage, 'beta');
+test('phone-sign is a stable (rollout) flag; its row was seeded off', () => {
+  assert.equal(FEATURE_FLAGS['phone-sign']?.stage, 'rollout');
   assert.match(read('../supabase/migrations/20261113004000_phone_signatures.sql'), /\('phone-sign', 'off'/);
 });
 
@@ -48,6 +48,7 @@ test('the link: own site on the web, surveytool.app from the apps; only uuids pa
   assert.equal(phoneSignTokenFromPath(`/sign/${SAMPLE_ID}`), SAMPLE_ID);
   assert.equal(phoneSignTokenFromPath(`/sign/${SAMPLE_ID.toUpperCase()}/`), SAMPLE_ID);
   assert.equal(phoneSignTokenFromPath('/sign/not-a-token'), null);
+  assert.equal(phoneSignTokenFromPath('/sign/%'), null);
   assert.equal(phoneSignTokenFromPath(`/sign/${SAMPLE_ID}/more`), null);
 });
 

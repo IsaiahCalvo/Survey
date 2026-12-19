@@ -94,8 +94,8 @@ test('Open all takes the list; two or more ticked rows make it Open N selected',
   assert.equal(narrowSheets(set, null, 'a10').length, 3);
 });
 
-test('flag is a Nightly beta', () => {
-  assert.equal(FEATURE_FLAGS['sheet-set-view']?.stage, 'beta');
+test('flag is a stable (rollout)', () => {
+  assert.equal(FEATURE_FLAGS['sheet-set-view']?.stage, 'rollout');
 });
 
 test('Open all asks for List only for the sheet it opens (a failed open leaves no List behind)', () => {

@@ -86,6 +86,9 @@ for (const [i, layout] of LAYOUTS.entries()) {
       const uploaded = async () => (await admin.from('documents').select('id, name, sheet_number, sheet_revision, page_count').eq('user_id', ownerId).in('name', [...names, fileName])).data || [];
 
       await page.addInitScript((flags) => { for (const f of flags) localStorage.setItem(`survey.flag.${f}`, '1'); }, FLAGS);
+      // sheet-revisions (stable) would ask again after Upload; this spec checks
+      // upload review on its own, so keep that offer off here.
+      await page.addInitScript(() => localStorage.setItem('survey.flag.sheet-revisions', '0'));
       try {
         await signInAt(page, E2E_ACCOUNTS.owner, layout.app ? '/?mobileNav=tabs&nativeShell=capacitor' : '/');
         await expect(page.getByRole('button', { name: /upload|new/i }).filter({ visible: true }).first()).toBeVisible({ timeout: 45_000 });

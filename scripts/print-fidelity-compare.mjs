@@ -112,8 +112,13 @@ const analyseCrop = ({ data, info }) => {
       }
     }
   };
-  const maxHorizontalRun = Math.max(12, Math.round(info.width * 0.18));
-  const maxVerticalRun = Math.max(12, Math.round(info.height * 0.18));
+  // On a long, wide stroke the cross section can fill most of the short
+  // axis. A cap of 18% there samples only the rounded tips, missing the
+  // entire body. Retain the short-run filter along the length of the mark.
+  const longHorizontal = maxX - minX > 3 * (maxY - minY);
+  const longVertical = maxY - minY > 3 * (maxX - minX);
+  const maxHorizontalRun = longVertical ? info.width : Math.max(12, Math.round(info.width * 0.18));
+  const maxVerticalRun = longHorizontal ? info.height : Math.max(12, Math.round(info.height * 0.18));
   for (let y = 0; y < info.height; y += 1) {
     recordRuns(info.width, (x) => strokeMask[y * info.width + x], maxHorizontalRun);
   }

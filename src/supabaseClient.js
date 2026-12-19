@@ -16,6 +16,7 @@ import {
 import { computeRealtimeReconnectDelayMs } from './utils/realtimePolicy.js';
 
 import { createKalvoeSharedAuthStorage, KALVOE_AUTH_KEY } from './utils/kalvoeSharedAuthStorage.js';
+import { applyFunctionsUrlOverride } from './utils/functionsUrlOverride.js';
 
 const env = import.meta.env || {};
 
@@ -64,8 +65,10 @@ if (!supabaseUrl || !supabaseAnonKey) {
 // 2026-11-27: `realtime.reconnectAfterMs` uses jittered exponential backoff so
 // an outage or DB restart does not trigger lockstep 10s reconnect storms across
 // every open browser tab.
+// VITE_SUPABASE_FUNCTIONS_URL (test stacks only) sends functions.invoke to
+// functions served on their own port; see utils/functionsUrlOverride.js.
 export const supabase = supabaseUrl && supabaseAnonKey
-  ? enableCheckpointBodySubstitution(createClient(supabaseUrl, supabaseAnonKey, {
+  ? applyFunctionsUrlOverride(enableCheckpointBodySubstitution(createClient(supabaseUrl, supabaseAnonKey, {
       auth: {
         autoRefreshToken: true,
         persistSession: true,
@@ -78,7 +81,7 @@ export const supabase = supabaseUrl && supabaseAnonKey
         reconnectAfterMs: (tries) => computeRealtimeReconnectDelayMs(tries),
       },
       global: { fetch: checkpointBodyFetch },
-    }))
+    })), env)
   : null;
 
 // The dev-only fixture route intentionally exercises the full local editor
@@ -96,6 +99,23 @@ const isDevTestPdfRoute = () => (
 
 // Helper to check if Supabase is available
 export const isSupabaseAvailable = () => supabase !== null && !isDevTestPdfRoute();
+
+// KAL-947: a throwaway client for one Google or Microsoft sign-in in the Expo
+// phone shell (src/utils/nativeOAuthSession.js). PKCE mode, so the sign-in
+// sheet returns a one-time code rather than tokens; the PKCE secret stays in
+// this object's memory. It never saves, refreshes or reads the page address;
+// the finished session moves to `supabase` with setSession.
+export const createPkceSignInClient = () => (supabaseUrl && supabaseAnonKey
+  ? createClient(supabaseUrl, supabaseAnonKey, {
+      auth: {
+        flowType: 'pkce',
+        persistSession: false,
+        autoRefreshToken: false,
+        detectSessionInUrl: false,
+        storageKey: 'survey-native-oauth',
+      },
+    })
+  : null);
 
 export const isAuthRefreshTokenError = (error) => {
   const message = String(error?.message || error || '').toLowerCase();

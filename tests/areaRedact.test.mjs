@@ -35,7 +35,7 @@ test('the host maps the box through the page layer and wires into the Text row',
   assert.match(handler, /applied: false/);
   assert.match(handler, /commitTextMarkupDocumentTransaction\(transaction,[\s\S]*queuePermanentRedactionConfirmation\(transaction\)/);
   assert.match(viewer, /selectedTextMarkupActionSelection\?\.pendingRedaction && selectedMarkup/);
-  assert.match(src('featureFlags.js'), /'area-redact': Object\.freeze\(\{[^}]*stage: 'beta'/);
+  assert.match(src('featureFlags.js'), /'area-redact': Object\.freeze\(\{[^}]*stage: 'rollout'/);
   assert.equal(resolveToolBarGroup({ activeTool: 'area-redact' }), 'review');
   const migration = readFileSync(new URL('../supabase/migrations/20261114041000_area_redact_flag.sql', import.meta.url), 'utf8');
   assert.match(migration, /'area-redact', 'off'/);

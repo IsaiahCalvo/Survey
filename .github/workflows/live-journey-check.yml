@@ -1,9 +1,10 @@
 name: Live journey check
 
-# Every hour, a dedicated test account walks the signed-in path on
-# surveytool.app: sign in, upload a PDF, draw a rectangle, see it saved,
-# export it, delete it (scripts/live-journey-check.mjs). A failure keeps one
-# open `alert` issue (the status page reads those); the next pass closes it.
+# Every 6 hours and after each production deploy, a dedicated test account
+# walks the signed-in path on surveytool.app: sign in, upload a PDF, draw a
+# rectangle, see it saved, export it, delete it (scripts/live-journey-check.mjs).
+# A failure keeps one open `alert` issue (the status page reads those); the
+# next pass closes it.
 #
 # ON since 2026-11-01 (owner's OK): the account live-check@surveytool.app was
 # made on production by hand. It has no usable password; the only way in is the
@@ -13,18 +14,17 @@ name: Live journey check
 # The script never creates an account and deletes every document the account
 # owns before and after each run.
 
-# GitHub runs this repo's cron schedules only now and then (one scheduled run
-# of any workflow on 2026-10-21 while ~350 others ran), so every finished
-# "Build and tests" run also starts it. The first run in each UTC hour walks
-# the path; the rest of that hour skip (they look for an earlier run this hour
-# whose journey job ran). Not a cache mark: runs started by workflow_run can
-# get a read-only Actions cache, so marks don't always save.
+# 2026-12-16 (KAL-944) — every hour, plus a wake-up on every finished "Build
+# and tests" run (pull requests included), became every 6 hours plus once
+# after each production deploy that put a new frontend live (Deploy
+# production's `after` job starts it with `gh workflow run`). Each walk signs
+# in to production and uploads, exports and deletes a PDF, so every walk is
+# live Supabase egress that has to fit the free plan's 5 GB a month. The walk
+# that matters most is the one right after a deploy, and that one still runs.
+# A scheduled run still skips when an earlier run walked the path this UTC hour.
 on:
   schedule:
-    - cron: '23 * * * *'
-  workflow_run:
-    workflows: ["Build and tests"]
-    types: [completed]
+    - cron: '23 */6 * * *'
   workflow_dispatch:
 
 permissions:
@@ -120,7 +120,7 @@ jobs:
           gh label create alert --color B60205 --description "Production monitor" 2>/dev/null || true
           open="$(gh issue list --label alert --state open --search "in:title \"$title\"" --json number --jq '.[0].number // empty')"
           if [ "$RESULT" != success ]; then
-            body="$(printf 'The hourly signed-in check failed:\n```\n%s\n```\nRun: %s\nWhat to do: docs/ROLLBACK.md' "$(tail -n 20 journey.log 2>/dev/null)" "$RUN_URL")"
+            body="$(printf 'The live signed-in check failed:\n```\n%s\n```\nRun: %s\nWhat to do: docs/ROLLBACK.md' "$(tail -n 20 journey.log 2>/dev/null)" "$RUN_URL")"
             if [ -n "$open" ]; then gh issue comment "$open" --body "$body"
             else gh issue create --title "$title" --label alert --body "$body"; fi
             exit 1

@@ -8,19 +8,24 @@ const states = read('src/styles/states.css');
 // The two app-wide press rules (plain and chosen) end with the same list.
 const pressEnds = (cls) => (states.match(new RegExp(`:not\\(${cls}\\)[^{]*\\{\\n\\s*background-color: var\\(--pressed`, 'g')) || []).length;
 
-test('the picked Home filter chip wears the one selected fill and presses like every chosen control (#2333)', () => {
+test('the phone Home has no view chip row: its views and labels head the Show menu, picked ones in the one selected fill (#2333, KAL-926)', () => {
   const css = read('src/home/homeLibrary.css');
-  assert.match(css, /\.home-filter-chip\.is-on \{ background: var\(--surface-3\); border-color: var\(--surface-3\); color: var\(--text-1\); \}/);
-  // Hover keeps the same fill (a selected control is not repainted by hover):
-  // no hover copy of the fill (a dead rule); checked on screen in
-  // tests/e2e-signed-in/home-filter-chip-hover.spec.mjs.
-  assert.doesNotMatch(css, /\.home-filter-chip\.is-on:hover/);
-  // Mouse and touch: the neutral selected press, not an accent one.
-  assert.match(read('src/home/HomeLibraryBits.jsx'), /aria-pressed=\{on\} className=\{`home-filter-chip\$\{on \? ' is-on' : ''\}`\}/);
-  assert.equal(pressEnds('\\.home-filter-chip\\.is-on'), 0);
+  const hub = read('src/home/hub.css');
+  const ledger = read('src/home/DocumentsLedger.jsx');
+  // The All / Shared by me / Shared with me / label chips are gone (the
+  // desktop shows them in its side list, never as tabs over the list).
+  assert.doesNotMatch(ledger, /HomeFilterChips/);
+  assert.doesNotMatch(css, /home-filter-chip/);
+  assert.doesNotMatch(read('src/home/HomeLibraryBits.jsx'), /home-filter-chip/);
   assert.doesNotMatch(states, /home-filter-chip/);
+  // The phone's sort button opens them as a Show group, one radio row each.
+  assert.match(ledger, /data-home-show-button=""/);
+  assert.match(ledger, /<div className="home-sort-menu-heading" role="presentation">Show<\/div>/);
+  assert.match(ledger, /role="menuitemradio"\s+aria-checked=\{on\}\s+className=\{on \? 'active' : ''\}\s+data-home-view=\{key\}/);
+  assert.match(ledger, /data-home-tag=\{row\.tag\}/);
+  // A narrowed list says so on the button, in the one selected fill.
+  assert.match(hub, /\.documents-mobile-filter\.is-filtered \.documents-mobile-filter-visual \{\s*background: var\(--surface-3\);\s*border-color: var\(--surface-3\);\s*color: var\(--text-1\);/);
   assert.match(states, /:is\(\[aria-selected='true'\], \[aria-pressed='true'\][^{\n]*?\):active:not\(:disabled\)[^{]*\{\s*background-color: var\(--pressed-2, var\(--pressed\)\) !important;/);
-  assert.match(states, /:is\(\[aria-selected='true'\], \[aria-pressed='true'\][^{\n]*?\)\[data-press\]:not\(:disabled\)[^{]*\{\s*transition-duration: 0s;\s*background-color: var\(--pressed-2, var\(--pressed\)\) !important;/);
   // Notes Save keeps its accent press.
   assert.match(states, /\.mobile-survey-notes-save\):active:not\(:disabled\)/);
 });

@@ -49,7 +49,9 @@ test('action menus grow from their button; rows arrive one after another', () =>
   assert.match(motion, /animation-delay: calc\(min\(var\(--menu-row, 0\), 10\) \* var\(--motion-menu-stagger\)\);/);
   assert.match(read('src/components/MenuRows.jsx'), /style=\{\{ '--menu-row': index \}\}/);
   assert.match(read('src/components/AnnotationDropdown.jsx'), /style=\{\{ '--menu-row': index, \.\.\.option\.style \}\}/);
-  assert.match(read('src/home/hub.css'), /\.hub-menu\.documents-row-menu \{\s*animation: sv-menu-grow/);
+  // KAL-907 round 5 (audit S6): the row menu's own grow rule was outranked by
+  // the suite look's menu motion, so it is gone; the shared rule above stays.
+  assert.doesNotMatch(read('src/home/hub.css'), /\.hub-menu\.documents-row-menu \{\s*animation: sv-menu-grow/);
 });
 
 test('a value list unrolls under its field and its chevron turns over', () => {

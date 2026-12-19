@@ -83,8 +83,7 @@ test('the Select chip is a plain rail chip - no wrapper, no caret, no gold box',
 });
 
 test('document controls and page navigation take separate space in the header', () => {
-  assert.equal(declared('.mobile-pdf-header', 'display'), 'flex');
-  assert.equal(declared('.mobile-pdf-header', 'flex-wrap'), 'wrap');
+  assert.equal(declared('.mobile-pdf-header', 'display'), 'grid');
   assert.equal(declared('.mobile-pdf-header__document', 'position'), null);
   assert.equal(declared('.mobile-pdf-header__pages', 'position'), null);
 });

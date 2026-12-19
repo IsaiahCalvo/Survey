@@ -110,6 +110,18 @@ export const EMAIL_LIST_STYLE =
   `margin:0 0 14px;padding:0 0 0 20px;font-family:${EMAIL_FONT};font-size:14px;line-height:1.6;color:${EMAIL_TEXT};`;
 
 /**
+ * An invite's end date in words, the way the apps show it: "Dec 15, 2026".
+ * Invite rows store a full timestamp; an email never prints it raw. UTC, so
+ * every reader sees the date the row holds. Null when it isn't a date.
+ */
+export function emailDate(value: unknown): string | null {
+  if (value === null || value === undefined || value === '') return null;
+  const date = new Date(String(value));
+  if (Number.isNaN(date.getTime())) return null;
+  return date.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' });
+}
+
+/**
  * Bulletproof CTA button (coral, left-aligned) + plain-URL fallback line.
  * bgcolor on the td AND background on the a so Outlook desktop and webmail
  * both fill it; the inner <span> re-declares the text color so Gmail's

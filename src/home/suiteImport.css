@@ -29,8 +29,7 @@
 .suite-import-drop:not(:disabled):active { background: var(--pressed); transition-duration: 0s; }
 .suite-import-drop[data-dragging="true"] { background: var(--hover); border-color: var(--accent); outline: 2px solid var(--accent); }
 .suite-import :is(button, input, a):focus-visible,
-:is(.suite-plot-drawings, .suite-project-account) :is(button, a, summary):focus-visible,
-.suite-app-switcher-menu .hub-menu__item:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+:is(.suite-plot-drawings, .suite-project-account) :is(button, a, summary):focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .suite-import-feedback { flex: 1; }
 .suite-import-progress { display: flex; align-items: center; gap: 8px; }
 .suite-import-error { color: var(--danger-text); overflow-wrap: anywhere; }
@@ -39,10 +38,6 @@
   .suite-import .hub-btn, .suite-import-link input { min-height: 44px; }
   .suite-import-drop-hint { display: none; }
 }
-
-.suite-app-switcher-menu { display: flex; gap: 4px; padding: 6px; }
-.suite-app-switcher-menu .hub-menu__item { flex: 1; min-width: 0; width: auto; justify-content: center; padding-inline: 4px; text-decoration: none; }
-.suite-app-switcher-menu [aria-current] { color: var(--accent); }
 
 .suite-project-account {
   margin-top: 10px;

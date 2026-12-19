@@ -20,11 +20,3 @@ export function plotJobUrl(channel, { projectId, jobId }) {
   if (jobId) url.searchParams.set('job', jobId);
   return url.href;
 }
-
-export function suiteAppLinks(channel) {
-  return [
-    { name: 'Survey', href: channel === 'nightly' ? 'https://survey-nightly.kalvoe.com' : 'https://survey.kalvoe.com' },
-    { name: 'Walkthru', href: walkthruAppUrl(channel) },
-    { name: 'Plot', href: plotAppUrl(channel) },
-  ];
-}

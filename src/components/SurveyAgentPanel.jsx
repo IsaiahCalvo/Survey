@@ -348,6 +348,9 @@ export default function SurveyAgentPanel({
   const [hearing, setHearing] = useState(false);
   const hearingRef = useRef(false);
   const micRef = useRef(null);
+  // Permission can resolve after Exit, a tab switch or Stop. Only the
+  // session that asked for a stream may start listening to it.
+  const micSessionRef = useRef(null);
   const recentItemsRef = useRef([]);
   // Every item worked on in this chat: what an end-of-walk summary covers.
   const walkItemsRef = useRef(new Set());
@@ -422,6 +425,8 @@ export default function SurveyAgentPanel({
   useEffect(() => () => {
     try { speechRef.current?.abort?.(); } catch { /* already stopped */ }
     handsFreeRef.current = false;
+    micSessionRef.current = null;
+    letGoOfWarmMic();
     micRef.current?.stop();
     deviceHearingRef.current?.stop();
     pttHearingRef.current?.stop();
@@ -847,7 +852,7 @@ export default function SurveyAgentPanel({
   // message that has to wait again. A message waits for its own document.
   const flushingRef = useRef(false);
   const flushQueue = useCallback(async () => {
-    if (flushingRef.current || turnRef.current) return;
+    if (!aiConsented || flushingRef.current || turnRef.current) return;
     flushingRef.current = true;
     try {
       while (queueRef.current.length) {
@@ -884,7 +889,7 @@ export default function SurveyAgentPanel({
     } finally {
       flushingRef.current = false;
     }
-  }, [runJob]);
+  }, [aiConsented, runJob]);
 
   const flushQueueRef = useRef(flushQueue);
   flushQueueRef.current = flushQueue;
@@ -964,7 +969,7 @@ export default function SurveyAgentPanel({
   // closed or the page reloaded with no signal): show them and send them.
   useEffect(() => {
     const docKey = surveyAgentBridge.current?.waitKey || null;
-    if (!docKey) return undefined;
+    if (!aiConsented || !docKey) return undefined;
     let live = true;
     loadWaiting(docKey).then((rows) => {
       if (!live || !rows.length) return;
@@ -979,7 +984,7 @@ export default function SurveyAgentPanel({
       flushQueueRef.current();
     });
     return () => { live = false; };
-  }, []);
+  }, [aiConsented]);
 
   const applyUndo = (entry) => {
     const result = toolbox.undo(entry.changes || []);
@@ -991,7 +996,15 @@ export default function SurveyAgentPanel({
   undoLastRef.current = () => {
     const entry = [...entriesRef.current].reverse().find((e) => e.role === 'agent' && e.changes?.length && !e.undone);
     if (entry) sendFeedbackRef.current('voice_undo', entry.promptVersion);
-    return entry ? applyUndo(entry) : null;
+    if (!entry) return null;
+    const result = applyUndo(entry);
+    // A correction may carry over only the last reply's single change.
+    // Undo of an older reply, or a partial Undo, carries nothing forward.
+    const latest = [...entriesRef.current].reverse().find(e => e.role === 'agent' || e.role === 'error');
+    if (latest === entry && entry.changes.length === 1 && result.reverted === 1 && !result.kept) {
+      return { ...result, previousChange: entry.changes[0] };
+    }
+    return result;
   };
 
   const undoEntry = (entry) => {
@@ -1094,6 +1107,7 @@ export default function SurveyAgentPanel({
     clearTimeout(carryRef.current?.timer);
     carryRef.current = null;
     handsFreeRef.current = false;
+    micSessionRef.current = null;
     setHandsFree(false);
     setHearing(false);
     micRef.current?.stop();
@@ -1353,6 +1367,9 @@ export default function SurveyAgentPanel({
   onHandsFreeClipRef.current = onHandsFreeClip;
 
   const startHandsFree = async () => {
+    if (micSessionRef.current) return;
+    const session = {};
+    micSessionRef.current = session;
     voiceLog.tap('hands_free_tap');
     unlockPlayback();
     if (recorder.state !== 'idle') recorder.stop();
@@ -1361,7 +1378,8 @@ export default function SurveyAgentPanel({
       // In the phone apps, the phone's own speech to text hears the person;
       // the web mic and the server only when it can't.
       const speech = await loadNativeSpeech();
-      micRef.current = speech
+      if (micSessionRef.current !== session) return;
+      const nativeMic = speech
         ? await startNativeHandsFree({
           speech,
           lang: agentLocale(),
@@ -1373,16 +1391,20 @@ export default function SurveyAgentPanel({
           onFatal: () => { if (handsFreeRef.current) restartHandsFreeRef.current(); },
         }).catch(() => null)
         : null;
-      micRef.current = micRef.current || await startHandsFreeMic({
+      if (micSessionRef.current !== session) { nativeMic?.stop(); return; }
+      const mic = nativeMic || await startHandsFreeMic({
         onClip: (clip, ms, info) => onHandsFreeClipRef.current(clip, ms, info),
         onHearing: (on) => onHearingChange(on),
         onBargeIn: () => stopSpeaking(),
         onLevel: (v) => setMicLevel(levelFromRms(v)),
       });
-      voiceLog.event('mic_started', { native: Boolean(micRef.current.native) });
+      if (micSessionRef.current !== session) { mic.stop(); return; }
+      micRef.current = mic;
+      voiceLog.event('mic_started', { native: Boolean(mic.native) });
       if (!micRef.current.native) {
         // Offline speech pack (Chrome/Edge): fetched once, then heard with no signal.
         if (isFeatureOn(OFFLINE_FLAG)) await prepareLocalHearing(agentLocale());
+        if (micSessionRef.current !== session) return;
         deviceHearingRef.current = startDeviceHearing({ lang: agentLocale() });
       }
       awakeRef.current?.release();
@@ -1391,6 +1413,9 @@ export default function SurveyAgentPanel({
       setHandsFree(true);
       setPhase('listening');
     } catch (err) {
+      if (micSessionRef.current !== session) return;
+      stopHandsFree();
+      onShowChatRef.current();
       voiceLog.error('mic_failed', { name: err?.name || null, message: err?.message || null });
       push({ role: 'error', text: err?.name === 'NotAllowedError' ? 'Allow the microphone to talk hands-free.' : 'The microphone could not start.' });
     }
@@ -1402,16 +1427,22 @@ export default function SurveyAgentPanel({
   // language not offered): carry on with the web mic and the server.
   const restartHandsFreeRef = useRef(null);
   restartHandsFreeRef.current = async () => {
+    const session = micSessionRef.current;
+    if (!session) return;
     micRef.current?.stop();
     try {
-      micRef.current = await startHandsFreeMic({
+      const mic = await startHandsFreeMic({
         onClip: (clip, ms, info) => onHandsFreeClipRef.current(clip, ms, info),
         onHearing: (on) => onHearingChange(on),
         onBargeIn: () => stopSpeaking(),
         onLevel: (v) => setMicLevel(levelFromRms(v)),
       });
+      if (micSessionRef.current !== session) { mic.stop(); return; }
+      micRef.current = mic;
     } catch {
+      if (micSessionRef.current !== session) return;
       stopHandsFree();
+      onShowChatRef.current();
       push({ role: 'error', text: 'The microphone could not start.' });
     }
   };

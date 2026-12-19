@@ -27,9 +27,14 @@ async function startMotionCapture(page) {
       const top = document.querySelector('#chrome-top-host');
       const button = top.querySelector('[data-survey-tool]');
       const style = getComputedStyle(button);
+      // At 900px the mode chip takes 86px from the left of the tool
+      // cluster. The cluster shifts as a unit, so measure insertion within
+      // it. In the wide layout keep checking the absolute screen position.
+      const origin = innerWidth === 900
+        ? top.querySelector('[data-tool-toolbar]').getBoundingClientRect().x : 0;
       capture.frames.push({
-        textX: top.querySelector('[aria-label="Text"]').getBoundingClientRect().x,
-        toolsX: top.querySelector('[data-toolbar-subtools]').getBoundingClientRect().x,
+        textX: top.querySelector('[aria-label="Text"]').getBoundingClientRect().x - origin,
+        toolsX: top.querySelector('[data-toolbar-subtools]').getBoundingClientRect().x - origin,
         opacity: Number(style.opacity),
         scale: parseFloat(style.scale),
       });
@@ -67,8 +72,10 @@ for (const width of [1400, 900]) {
     const errors = [];
     page.on('pageerror', (error) => errors.push(error.message));
     await page.goto('/?testPdf=clickable-link-test.pdf&surveyTemplateWorkflowE2E=1');
+    await page.locator('.survey-pdfjs-page-div[data-page-number="1"]').waitFor({ state: 'visible', timeout: 60_000 });
     const top = page.locator('#chrome-top-host');
     const surveyButton = top.getByRole('button', { name: 'Survey', exact: true });
+    const modeControls = page.locator('[data-survey-mode-chip], .survey-subrow');
     const surveyRow = page.locator('.survey-subrow');
     // Owner 2026-10-26: the swatches sit in the survey bar itself.
     const entityRow = page.getByRole('group', { name: 'Survey entities', exact: true });
@@ -91,7 +98,7 @@ for (const width of [1400, 900]) {
 
     const checkChoices = async () => {
       await expect(surveyButton).toHaveAttribute('aria-pressed', 'true');
-      await expect(surveyRow.getByRole('button', { name: /^Survey template: Work Survey/ })).toBeVisible();
+      await expect(modeControls.getByRole('button', { name: /^Survey template: Work Survey/ })).toBeVisible();
       // Wait for the narrow-window plan before deciding whether settings moved.
       // Otherwise a resize can fold the module menu just after the visibility check.
       if (width === 900) await expect(surveyRow).toHaveAttribute('data-survey-bar-step', /^(fold|tight|fewer)$/);
@@ -99,8 +106,19 @@ for (const width of [1400, 900]) {
       if (await more.isVisible()) await more.click();
       await expect(page.locator('.survey-subrow__fit > span:not(.is-ghost)')).toHaveText('Proposed');
       await expect(surveyRow.getByRole('button', { name: 'Doors', exact: true })).toHaveAttribute('aria-pressed', 'true');
-      await expect(entityRow.getByRole('button', { name: 'Entity Existing', exact: true })).toHaveAttribute('aria-pressed', 'true');
       if (await more.isVisible()) await more.click();
+      // When the rail leaves room for just the All button, the selected
+      // swatch is shown in the list instead of inline.
+      const all = entityRow.getByRole('button', { name: 'All 2 entities', exact: true });
+      if (await all.isVisible()) {
+        await all.click();
+        const list = page.getByRole('listbox', { name: 'All entities' });
+        await expect(list.getByRole('option', { name: 'Existing', exact: true })).toHaveAttribute('aria-selected', 'true');
+        await page.keyboard.press('Escape');
+        await expect(list).toBeHidden();
+      } else {
+        await expect(entityRow.getByRole('button', { name: 'Entity Existing', exact: true })).toHaveAttribute('aria-pressed', 'true');
+      }
       await expect(top.getByRole('button', { name: 'Freehand marker', exact: true })).toHaveAttribute('aria-pressed', 'true');
       await expect(formatting).toBeHidden();
     };
@@ -155,7 +173,7 @@ for (const width of [1400, 900]) {
     await page.screenshot({ path: testInfo.outputPath('annotation-controls.png') });
     await surveyButton.click();
     await startMotionCapture(page);
-    await surveyRow.getByRole('button', { name: 'Exit Survey mode', exact: true }).click();
+    await modeControls.getByRole('button', { name: 'Exit Survey mode', exact: true }).click();
     await expect(surveyButton).toHaveCount(0);
     await expect(surveyRow).toBeHidden();
     await checkMotion(page, 'out');

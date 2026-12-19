@@ -37,7 +37,7 @@ test('print pages stay out of the DOM until the user asks to print', async ({ pa
 
 test('Cmd or Ctrl+P prepares marked-up pages before calling print', async ({ page }) => {
   await page.goto(LARGE_FIXTURE);
-  await expect(page.getByText('Loading PDF...').first()).toBeVisible();
+  await expect(page.locator('[data-browser-print-document]')).toHaveAttribute('data-browser-print-ready', 'false');
   const printDocument = page.locator('[data-browser-print-document]');
   await expect(printDocument).toBeAttached();
 
@@ -63,7 +63,7 @@ test('Cmd or Ctrl+P prepares marked-up pages before calling print', async ({ pag
 
 test('raw print has a clear retry sheet when pages are not ready', async ({ page }) => {
   await page.goto(LARGE_FIXTURE);
-  await expect(page.getByText('Loading PDF...').first()).toBeVisible();
+  await expect(page.locator('[data-browser-print-document]')).toHaveAttribute('data-browser-print-ready', 'false');
   await page.emulateMedia({ media: 'print' });
 
   await expect(page.getByText('Document is still preparing for print — please cancel and retry.')).toBeVisible();
@@ -82,7 +82,10 @@ test('an edit drops prepared pages and the next print uses a fresh render', asyn
 
   const pageOne = page.locator('.survey-pdfjs-page-div[data-page-number="1"]');
   await expect(pageOne).toBeVisible();
-  await page.getByRole('button', { name: 'Draw' }).click();
+  const pen = page.getByRole('button', { name: 'Pen', exact: true });
+  if (!await pen.isVisible()) await page.getByRole('button', { name: 'Draw', exact: true }).click();
+  if (await pen.getAttribute('aria-pressed') !== 'true') await pen.click();
+  await expect(pen).toHaveAttribute('aria-pressed', 'true');
   const box = await pageOne.boundingBox();
   const y = box.y + box.height * 0.4;
   await page.mouse.move(box.x + box.width * 0.35, y);

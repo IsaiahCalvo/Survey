@@ -416,6 +416,11 @@ async function driveClientFor(ctx, userId, provider = 'msgraph') {
   return createDriveClient({ getAccessToken, fetch: ctx.fetchImpl, baseUrl: ms.graphBase });
 }
 
+// Only a Survey document that saves back to its drive file (driveLink) is
+// still in beta. Opening, browsing and saving plain files are on for every
+// signed-in account (KAL-916): Walkthru's stable OneDrive and Google Drive and
+// Plot's Google Drive ride these actions, so a Nightly-only gate here refused
+// everyone who was not a tester.
 async function requireBeta(ctx) {
   const [{ data: flags }, { data: nightly }] = await Promise.all([
     ctx.userDb.rpc('get_my_feature_flags'),
@@ -482,7 +487,6 @@ function noOwnDrive(err, folder) {
 
 async function discoverSites(ctx) {
   const { action, provider, search, siteId } = ctx.body;
-  await requireBeta(ctx);
   if (provider === 'google') throw new DriveError('SharePoint sites work with Microsoft only.', 400, 'msgraph_only');
   if (action === 'driveSiteLibraries' && (typeof siteId !== 'string' || !SITE_ID.test(siteId))) {
     throw new DriveError('Choose a valid SharePoint site.', 400, 'bad_site_id');
@@ -503,7 +507,6 @@ async function discoverSites(ctx) {
 }
 
 async function browse(ctx) {
-  await requireBeta(ctx);
   if (providerOf(ctx.body.provider) === 'google') throw new DriveError('Pick Google Drive files with Google’s picker.', 400, 'use_picker');
   const client = await driveClientFor(ctx, ctx.user.id);
   let folder = String(ctx.body.folder || '');
@@ -550,7 +553,6 @@ function needIds(body) {
 
 /** Google only: a short-lived token and app id for Google's Picker in the app. */
 async function pickerToken(ctx) {
-  await requireBeta(ctx);
   const appId = googleProjectNumber(ctx.env || {});
   const client = await driveClientFor(ctx, ctx.user.id, 'google');
   let accessToken;
@@ -559,7 +561,6 @@ async function pickerToken(ctx) {
 }
 
 async function open(ctx) {
-  await requireBeta(ctx);
   const { driveId, itemId, provider } = needIds(ctx.body);
   const client = await driveClientFor(ctx, ctx.user.id, provider);
   let it;
@@ -772,7 +773,6 @@ const NEW_FILE_NAME = /^[^\\/:*?"<>|\u0000-\u001f]{1,180}\.(xlsx|csv|pdf|pptx)$/
 
 /** An upload link for a new file in the person's own OneDrive or a shared place. */
 async function create(ctx) {
-  await requireBeta(ctx);
   if (providerOf(ctx.body.provider) === 'google') throw new DriveError('Saving new files works with OneDrive only.', 400, 'msgraph_only');
   const name = String(ctx.body.title || '').trim();
   if (!NEW_FILE_NAME.test(name) || /^\.|\.$/.test(name)) throw new DriveError('Give the file a plain name ending in .xlsx, .csv, .pdf or .pptx.', 400, 'bad_name');
@@ -799,7 +799,6 @@ const isPdfFile = (it) => Boolean(it?.file) && !it?.folder && /\.pdf$/i.test(Str
  * reads it again. No `eTag` saves over whatever is there.
  */
 async function replace(ctx) {
-  await requireBeta(ctx);
   if (ctx.body.kind === 'vsdx') throw new DriveError('Visio drawings can only be opened.', 400, 'invalid_kind');
   const pdf = ctx.body.kind === 'pdf';
   if (providerOf(ctx.body.provider) === 'google') {

@@ -273,6 +273,30 @@ export function mayAddNamed(turnText, itemName) {
   return !tag || !squash(turnText).includes(tag);
 }
 
+/**
+ * set_answers' `answers`, as a list of { checklist_item_id, value } (#2276).
+ * The realtime voice model doesn't always follow the schema: it can send the
+ * list as a JSON string, one answer on its own, or a map of line id to
+ * value. Those are read as the list. Anything else is refused, never
+ * dropped: a dropped list let all_lines alone write every line.
+ */
+export function readAnswers(answers) {
+  if (answers == null || answers === '') return [];
+  let list = answers;
+  if (typeof list === 'string') {
+    try { list = JSON.parse(list); } catch { list = undefined; }
+  }
+  if (list && !Array.isArray(list) && typeof list === 'object') {
+    list = 'checklist_item_id' in list
+      ? [list]
+      : Object.entries(list).map(([id, value]) => ({ checklist_item_id: id, value }));
+  }
+  if (!Array.isArray(list) || list.some((a) => !a || typeof a !== 'object' || typeof a.checklist_item_id !== 'string')) {
+    throw new ToolError('answers must be a list of { checklist_item_id, value }, or null. Nothing changed.');
+  }
+  return list.map((a) => ({ ...a }));
+}
+
 // What set_answers held back and why (#2302), said back so the model asks or
 // keeps it in the note.
 function heldText(notSaid, faultOnly, faultHeld, fault, set) {
@@ -443,6 +467,7 @@ export function createSurveyAgentToolbox({
   // What the person said this turn (runSurveyAgentTurn, live talk), for the
   // add rule in create_item. null: not known, so the rule stays out.
   let turnText = null;
+  let correction = null;
   let markupOpenedThisTurn = false;
   const extras = new Map((extraTools || []).map((t) => [String(t.name).replace(/^survey_/, ''), t]));
 
@@ -930,10 +955,25 @@ export function createSurveyAgentToolbox({
       const marker = markerOf(b, itemId);
       const entry = categoryIndex(b.template).find(marker.moduleId, marker.categoryId);
       const addition = String(note || '').trim();
-      let named = (Array.isArray(answers) ? answers : []).map((a) => ({ ...a }));
+      // #2276: a list sent as a string, one answer or a map is read as the
+      // list; anything else is refused, never dropped.
+      let named = readAnswers(answers);
       // Only lines the person spoke about (#2302): the rest is left as it
       // was, and said back so the model can ask or keep it in the note.
       const heardNow = typeof heard === 'function' ? heard() : heard;
+      // “No, D-118” after Undo changes only the target of the preceding
+      // answer. Never infer other lines or values, or overwrite an answer.
+      const previous = correction;
+      correction = null;
+      const target = typeof heardNow === 'string'
+        ? heardNow.trim().match(/^no[, ]+([a-z0-9-]+)[.!]?$/i)?.[1] : null;
+      const source = previous && b.markers[previous.itemId];
+      const canMove = source && previous.itemId !== itemId && target && sameName(marker.name, target)
+        && source.moduleId === marker.moduleId && source.categoryId === marker.categoryId
+        && Object.values(b.markers).filter(m => sameName(m?.name, target)).length === 1
+        && named.length === 1 && !allLines && !addition && !entitySaid
+        && named[0]?.checklist_item_id === previous.id && named[0]?.value === previous.after
+        && !marker.checklistResponses?.[previous.id]?.selection;
       const notSaid = [];
       // Words that cover every line ("all done"; "installed" in an
       // installation module) hold nothing back. A fault ("no power" in a
@@ -956,7 +996,7 @@ export function createSurveyAgentToolbox({
           // A line named only inside a fault ("no power" and "Power at door")
           // takes a fail answer, never a pass.
           const words = fault && !fails ? withoutFaults(heardNow) : heardNow;
-          if (!line || lineWasSaid(itemText(line), words, { shared })) return true;
+          if (canMove || !line || lineWasSaid(itemText(line), words, { shared })) return true;
           if (failOnly && fails) return true;
           if (fault && !fails && lineWasSaid(itemText(line), heardNow, { shared })) {
             faultOnly.push(itemText(line));
@@ -1029,8 +1069,26 @@ export function createSurveyAgentToolbox({
       if (allLines && !allowed.includes(allLines)) throw new ToolError(`"${allLines}" is not an allowed answer. Allowed: ${allowed.join(', ')}.`);
       const own = named.filter((a) => checklist.has(a.checklist_item_id));
       const given = new Set(own.map((a) => a.checklist_item_id));
+      const responses = marker.checklistResponses || {};
+      // #2276 (plain rule): all_lines sent on its own (no named line, no
+      // note, no entity) only fills lines that have no answer yet; it never
+      // changes an answered line. Live sent all_lines "N" with an empty or
+      // null list and wiped earlier Y's. With named lines or a note the
+      // person spoke about the whole item ("installed but no power"), so
+      // all_lines still answers every other line, as before.
+      const alone = allLines && !named.length && !addition && !entity;
+      // A line named only inside a fault never takes a pass from all_lines (#2302).
       const skipAll = (l) => faultLines.has(l.id) && !isFailAnswer(setValues, allLines);
-      const list = [...own, ...(allLines ? lines.filter((l) => !given.has(l.id) && itemKind(l) === 'choice' && !skipAll(l)).map((l) => ({ checklist_item_id: l.id, value: allLines })) : [])];
+      const rest = allLines ? lines.filter((l) => !given.has(l.id) && itemKind(l) === 'choice' && !skipAll(l)) : [];
+      const kept = alone ? rest.filter((l) => responses[l.id]?.selection) : [];
+      const keptIds = new Set(kept.map((l) => l.id));
+      const list = [...own, ...rest.filter((l) => !keptIds.has(l.id)).map((l) => ({ checklist_item_id: l.id, value: allLines }))];
+      if (alone && !list.length) {
+        throw new ToolError(`Every line of ${nameOf(marker)} already has an answer, and all_lines alone never changes one. Name each line to change. Nothing changed.`);
+      }
+      const keptText = kept.length
+        ? `Kept the answered line${kept.length === 1 ? '' : 's'} (all_lines alone never changes one; name it to change it): ${kept.map((l) => `${itemText(l)} = ${responses[l.id].selection}`).join('; ')}.`
+        : '';
       // Every other module is checked before anything is written, so a turn
       // never half-writes and then reports only the failure.
       for (const { entry: other } of elsewhere.values()) siblingFor(b, itemId, marker, other);
@@ -1049,7 +1107,6 @@ export function createSurveyAgentToolbox({
           };
         }
       }
-      const responses = marker.checklistResponses || {};
       const fields = list.map((a) => ({ type: 'answer', id: a.checklist_item_id, before: clone(responses[a.checklist_item_id]), after: a.value }));
       const said = [];
       if (list.length) {
@@ -1084,6 +1141,7 @@ export function createSurveyAgentToolbox({
       return {
         content: [
           what ? `Set ${what} on ${nameOf(marker)}${idNote}.` : '',
+          keptText,
           notSaid.length || faultOnly.length ? `Not set: ${heldText(notSaid, faultOnly, faultHeld, fault, setValues)}` : '',
           elsewhereText,
           entitySet ? (what ? entitySet.content : entitySet.content.replace(/\.$/, `${idNote}.`)) : '',
@@ -1589,7 +1647,13 @@ export function createSurveyAgentToolbox({
     // The chat's own Undo, by voice: "no, that was D-118" or "undo that".
     undo_last_turn() {
       bridge();
+      correction = null;
       const result = undoLastTurn?.();
+      const prior = result?.previousChange;
+      const fields = prior?.fields?.filter(field => field.type !== 'autoEntity');
+      if (result?.reverted === 1 && !result.kept && fields?.length === 1 && fields[0].type === 'answer') {
+        correction = { itemId: prior.itemId, id: fields[0].id, after: fields[0].after };
+      }
       if (!result) throw new ToolError('There is nothing of yours to take back in this chat.');
       const kept = result.kept ? `, ${result.kept} kept because they were changed again since` : '';
       return { content: `Took back the last changes: ${result.reverted} reverted${kept}.` };
@@ -1600,11 +1664,13 @@ export function createSurveyAgentToolbox({
     /** What the person said this turn; create_item's add rule reads it. */
     setTurnText(text) {
       markupOpenedThisTurn = false;
+      correction = null;
       turnText = typeof text === 'string' ? text : null;
     },
     /** Live talk: the person is speaking and their words aren't in yet. */
     setTurnPending() {
       markupOpenedThisTurn = false;
+      correction = null;
       turnText = TURN_PENDING;
     },
     async run(name, input) {

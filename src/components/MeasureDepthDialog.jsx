@@ -4,6 +4,7 @@ import { MEASURE_UNITS, normalizeMeasureDepth } from '../utils/measure/measureSc
 import { Icon } from '../home/HubShell';
 import { useFocusTrap } from '../hooks/useFocusTrap';
 import MotionPresence from './MotionPresence.jsx';
+import { useDialogExit } from '../hooks/useMenuExit.js';
 import { useTooltip } from './Tooltip';
 import './MeasureScaleDialog.css';
 
@@ -16,6 +17,9 @@ const KIND_LABEL = { wallArea: 'Wall area', volume: 'Volume' };
 export default function MeasureDepthDialog({ kind, initialDepth = 1, scale = null, onApply, onCancel }) {
   const tip = useTooltip();
   const cardRef = useRef(null);
+  // #2409: its caller unmounts it, so MotionPresence never plays the exit.
+  const scrimRef = useRef(null);
+  useDialogExit(scrimRef);
   const [value, setValue] = useState(String(initialDepth ?? ''));
   const depth = normalizeMeasureDepth(value);
   const unitLabel = scale?.unit && MEASURE_UNITS[scale.unit] ? MEASURE_UNITS[scale.unit].label : 'in';
@@ -28,6 +32,7 @@ export default function MeasureDepthDialog({ kind, initialDepth = 1, scale = nul
   return createPortal(
     <MotionPresence open>
       <div
+        ref={scrimRef}
         className="measure-scale__scrim"
         data-measure-depth-dialog="true"
         // A press beside the card keeps it open (tester report #1638: a page

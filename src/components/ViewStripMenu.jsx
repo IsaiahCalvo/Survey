@@ -56,7 +56,20 @@ export default function ViewStripMenu({ renderButton, children, calm = false, ph
     if (phone) {
       const bar = buttonRef.current?.closest('header') || buttonRef.current;
       if (!card || !bar) return undefined;
-      const placeUnder = () => { card.style.top = `${Math.round(bar.getBoundingClientRect().bottom + 6)}px`; };
+      // Owner 2026-12-08 ("when it expands, it's super wide"): the card is
+      // no longer the width of the screen. It hangs under the page pill that
+      // opened it, centred on it, and slides sideways only to stay on screen.
+      const pill = buttonRef.current?.closest('.mobile-pdf-header__page-pill') || buttonRef.current;
+      const placeUnder = () => {
+        card.style.top = `${Math.round(bar.getBoundingClientRect().bottom + 6)}px`;
+        const pillRect = pill?.getBoundingClientRect();
+        const width = card.offsetWidth;
+        if (!pillRect || !width) return;
+        const centre = pillRect.left + pillRect.width / 2;
+        const left = Math.min(Math.max(8, centre - width / 2), window.innerWidth - width - 8);
+        card.style.left = `${Math.round(left)}px`;
+        card.style.setProperty('--menu-origin', `${Math.round(centre - left)}px top`);
+      };
       placeUnder();
       window.addEventListener('resize', placeUnder);
       return () => window.removeEventListener('resize', placeUnder);

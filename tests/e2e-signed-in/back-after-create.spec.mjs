@@ -4,6 +4,7 @@
 import crypto from 'node:crypto';
 import { E2E_ACCOUNTS } from './accounts.mjs';
 import { adminClient, expect, signIn, test } from './helpers.mjs';
+import { chooseHomeAction } from './homeNewImport.mjs';
 
 async function removeByPrefix(prefix) {
   const admin = adminClient();
@@ -28,8 +29,8 @@ for (const layout of ['desktop', 'phone']) {
       try {
         await signIn(page, E2E_ACCOUNTS.owner);
         for (const delay of [0, 150, 300]) {
-          await press(page.locator(`[data-home-new="${layout}"]`).filter({ visible: true }).first());
-          if (layout === 'phone') await press(page.locator('[data-home-new-sheet]').getByRole('menuitem', { name: 'Blank document' }));
+          // New / Import (#2280, #2419), then New document, on both layouts.
+          await chooseHomeAction(page, 'New document', { press });
           const dialog = page.locator('[data-new-document-dialog]');
           await expect(dialog).toBeVisible();
           await dialog.getByLabel('Name').fill(`${prefix} ${delay}`);

@@ -51,7 +51,7 @@ test('no Team, review or people face for a file kept on this device', () => {
   assert.match(ledger, /\{reviewOn && !previewDoc\.raw\?\.device_file && \(/);
   assert.match(ledger, /\{reviewOn && !mobileDetailDoc\.raw\?\.device_file && \(/);
   const phone = read('../src/mobile/MobilePdfViewerChrome.jsx');
-  assert.match(phone, /\{!isDeviceDocumentId\(leftRailApi\?\.documentId\) && \(\s*<RailButton\s+label=\{`\$\{presenceCount\} active user/);
+  assert.match(phone, /\{!isDeviceDocumentId\(leftRailApi\?\.documentId\) && \(\s*<RailButton\s+label=\{`\$\{syncWord\}\$\{presenceCount\} active user/);
 });
 
 test('a signed-in tester at the project limit hears it before the dialog, and errors show inside it', () => {
@@ -89,7 +89,8 @@ test('a file kept on this device asks the server nothing about comments, people 
   assert.match(ledger, /teamOwnerIsMe \|\| !supabase \|\| teamDocRaw\?\.device_file\) return undefined;/);
 });
 
-// Survey is dark only since 2026-11-24, so the light-look paper edges went.
+// The phone page frame in dark; light mode swaps in a hairline through
+// --phone-page-frame (tokens.css html[data-theme="light"]).
 test('the open page on a phone keeps its frame in dark', () => {
   const viewer = read('../src/components/PdfjsViewerContainer.jsx');
   assert.match(viewer, /'var\(--phone-page-frame, 0 0 0 1px var\(--text-2\), 0 10px 28px rgba\(0,0,0,0\.35\)\)'/);

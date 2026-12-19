@@ -32,6 +32,13 @@ async function seed(context) {
   await context.addInitScript((t) => { if (!localStorage.getItem('mobileWorkflowTemplates')) localStorage.setItem('mobileWorkflowTemplates', JSON.stringify(t)); }, TEMPLATES);
 }
 
+async function installLockLayout(page) {
+  await page.evaluate(async () => {
+    const { registerExportKit, getExportKit } = await import('/src/services/exportFormats/registry.js');
+    registerExportKit({ ...getExportKit('wireless-lock-schedule'), id: 'fixture-lock-schedule' });
+  });
+}
+
 // Pick the layout and answers for "Lock Survey" in the template editor, then save.
 async function pickInEditor(page) {
   await page.goto('/?hubPreview=1&workflowE2E=1&signedIn=1');
@@ -43,20 +50,24 @@ async function pickInEditor(page) {
     await page.getByRole('button', { name, exact: true }).filter({ visible: true }).first().click();
     await page.getByRole('listbox', { name }).getByRole('option', { name: label, exact: true }).click();
   };
+  // Built-in trade layouts are retired for new selections. Give this
+  // offline account its own copy, as the account kit loader would.
+  await installLockLayout(page);
   await pick('Excel layout', 'Wireless lock schedule');
   await pick('Checklist answers', 'Pass / Fail / N/A');
   await page.getByRole('button', { name: 'Save', exact: true }).first().click();
   await expect.poll(async () => page.evaluate(() => {
     const t = JSON.parse(localStorage.getItem('mobileWorkflowTemplates') || '[]').find((x) => x.name === 'Lock Survey');
     return t ? `${t.exportKitId}|${(t.answerSet || []).map((a) => a.value).join(',')}` : null;
-  }), { timeout: 15_000 }).toBe('wireless-lock-schedule|Pass,Fail,N/A');
+  }), { timeout: 15_000 }).toBe('fixture-lock-schedule|Pass,Fail,N/A');
 }
 
 // Open the viewer on `templateName`, place one marker on GW-1, answer both items, export.
 async function surveyAndExport(page, templateName, answers, { downloadTimeout = 30_000 } = {}) {
   await page.goto('/?testPdf=clickable-link-test.pdf&surveyTemplateWorkflowE2E=1');
+  if (templateName === 'Lock Survey') await installLockLayout(page);
   await page.getByRole('toolbar', { name: 'Survey panel', exact: true }).getByRole('button', { name: 'Survey', exact: true }).click();
-  await page.getByRole('button', { name: new RegExp(templateName) }).click();
+  await page.locator('.survey-rail').getByRole('button', { name: new RegExp(templateName) }).click();
   const layer = page.locator('[data-svg-annotation-layer]').first();
   await expect(layer).toBeVisible({ timeout: 60_000 });
   const box = await layer.boundingBox();
@@ -75,7 +86,7 @@ async function surveyAndExport(page, templateName, answers, { downloadTimeout = 
   }
   const [download] = await Promise.all([
     page.waitForEvent('download', { timeout: downloadTimeout }),
-    rail.getByRole('button', { name: 'Export to Excel' }).click(),
+    rail.getByRole('button', { name: 'Export data', exact: true }).click(),
   ]);
   const wb = new ExcelJS.Workbook();
   await wb.xlsx.load(await (await download.createReadStream()).toArray().then((c) => Buffer.concat(c)));
@@ -116,7 +127,8 @@ test('with the Survey agent on, a Summary sheet goes last: counts per category a
   const summary = wb.getWorksheet('Summary');
   const rows = [];
   summary.eachRow((row) => rows.push(row.values.slice(1)));
-  expect(rows[0]).toEqual(['Standard Survey: summary']);
+  // #1714 takes the project or document name before the template name.
+  expect(rows[0]).toEqual(['clickable-link-test: summary']);
   expect(rows[2]).toEqual(['1 item: 1 done, 0 partly done, 0 not started, 1 with issues.']);
   expect(rows.slice(3, 6)).toEqual([
     ['Category', 'Items', 'Done', 'Partly done', 'Not started', 'With issues'],

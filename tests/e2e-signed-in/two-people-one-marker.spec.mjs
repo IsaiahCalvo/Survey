@@ -8,11 +8,15 @@ import { E2E_ACCOUNTS, E2E_PROJECT } from './accounts.mjs';
 import { adminClient, expect, signIn, test } from './helpers.mjs';
 
 const FIXTURE = 'debug/fixtures/clickable-link-test.pdf';
+// Survey templates are part of Pro: a Free editor's Survey button only shows
+// the upgrade note, so the second person answering Survey Markers is on Pro.
+const SURVEYOR = E2E_ACCOUNTS.pro;
 
 async function seed(admin) {
   const { data } = await admin.auth.admin.listUsers({ perPage: 200 });
   const ownerId = data.users.find((u) => u.email === E2E_ACCOUNTS.owner.email).id;
   const editorId = data.users.find((u) => u.email === E2E_ACCOUNTS.editor.email).id;
+  const surveyorId = data.users.find((u) => u.email === SURVEYOR.email).id;
   const docId = randomUUID();
   const templateId = randomUUID();
   const stamp = Date.now();
@@ -35,6 +39,10 @@ async function seed(admin) {
     document_id: docId, user_id: editorId, invited_by: ownerId, role: 'editor', email: E2E_ACCOUNTS.editor.email, status: 'active',
   });
   if (share.error) throw share.error;
+  const surveyorShare = await admin.from('document_collaborators').insert({
+    document_id: docId, user_id: surveyorId, invited_by: ownerId, role: 'editor', email: SURVEYOR.email, status: 'active',
+  });
+  if (surveyorShare.error) throw surveyorShare.error;
   const link = await admin.from('document_templates').insert({ document_id: docId, template_id: templateId, linked_by: ownerId });
   if (link.error) throw link.error;
   return { docId, docName, filePath, templateId, templateName };
@@ -72,12 +80,23 @@ async function openMarker(page, seeded) {
   if (await openFile.isVisible().catch(() => false)) await openFile.click();
   await expect(page.locator('.survey-pdfjs-page-div[data-page-number="1"] canvas').first()).toBeVisible({ timeout: 60_000 });
   await expect(page.getByRole('button', { name: /^Up to date/ }).filter({ visible: true }).first()).toBeVisible({ timeout: 30_000 });
+  // Survey opens the drawing's own template, often with its one Category and
+  // Survey Marker already open; the picker shows only when it can't tell
+  // which template (as in answer-kinds.spec).
+  const show = page.getByRole('button', { name: 'Show Survey Markers in Camera' });
+  const hide = page.getByRole('button', { name: 'Hide Survey Markers in Camera' });
+  const chooser = page.getByText('Choose a survey template', { exact: true });
   await page.getByRole('button', { name: 'Survey', exact: true }).click();
-  await page.getByText(seeded.templateName, { exact: true }).filter({ visible: true }).first().click();
-  await page.getByRole('button', { name: 'Show Survey Markers in Camera' }).click();
-  const row = page.locator('.survey-rail__marker-line').filter({ has: page.locator('input[value="Camera 1"]') });
-  await row.getByRole('button', { name: 'Expand marker details' }).click();
-  await expect(page.getByLabel('Survey Marker notes')).toBeVisible({ timeout: 15_000 });
+  await expect(chooser.or(show).or(hide).first()).toBeVisible({ timeout: 30_000 });
+  if (await chooser.isVisible()) await page.getByText(seeded.templateName, { exact: true }).last().click();
+  await expect(show.or(hide).first()).toBeVisible({ timeout: 15_000 });
+  if (await show.isVisible()) await show.click();
+  const notes = page.getByLabel('Survey Marker notes');
+  if (!(await notes.isVisible().catch(() => false))) {
+    const row = page.locator('.survey-rail__marker-line').filter({ has: page.locator('input[value="Camera 1"]') });
+    await row.getByRole('button', { name: 'Expand marker details' }).click();
+  }
+  await expect(notes).toBeVisible({ timeout: 15_000 });
 }
 
 const answers = (page) => page.getByRole('group', { name: 'Cable run' });
@@ -93,7 +112,7 @@ test('two people answer one Survey Marker at once: both notes kept, the changed 
   try {
     await signIn(a, E2E_ACCOUNTS.owner);
     await addMarker(a, seeded.docId);
-    await signIn(b, E2E_ACCOUNTS.editor);
+    await signIn(b, SURVEYOR);
     await openMarker(a, seeded);
     await openMarker(b, seeded);
 
@@ -146,7 +165,7 @@ test('two people save one note at the same instant: both words kept', async ({ b
   try {
     await signIn(a, E2E_ACCOUNTS.owner);
     await addMarker(a, seeded.docId);
-    await signIn(b, E2E_ACCOUNTS.editor);
+    await signIn(b, SURVEYOR);
     await openMarker(a, seeded);
     await openMarker(b, seeded);
     const ownerNote = a.getByLabel('Survey Marker notes');

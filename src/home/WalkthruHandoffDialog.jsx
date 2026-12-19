@@ -220,7 +220,7 @@ export default function WalkthruHandoffDialog({
 
   return (
     <DialogCard
-      title={fromJob ? 'Add a job file' : 'Add a Walkthru walk'}
+      title={fromJob ? 'Add from a job file' : 'Add from Walkthru'}
       message={fromJob
         ? `Into ${project?.name || 'this Project'}. Each device with a Category becomes a Survey Marker on its Tag.`
         : `Into ${project?.name || 'this Project'}. Each node with a Category becomes a Survey Marker where it was dropped.`}
@@ -338,7 +338,7 @@ export default function WalkthruHandoffDialog({
                       </span>
                       <span className="wt-preview__stat" data-preview-nodes="">
                         <strong>{plural(preview.nodes, 'node')}</strong>
-                        {preview.plainNodes > 0 ? <span className="wt-preview__stat-label">({preview.plainNodes} plain)</span> : null}
+                        {preview.plainNodes > 0 ? <span className="wt-preview__stat-label">({plural(preview.plainNodes, 'Default node')})</span> : null}
                       </span>
                       <span className="wt-preview__stat" data-preview-notes="">
                         <strong>{plural(preview.notes, 'note')}</strong>

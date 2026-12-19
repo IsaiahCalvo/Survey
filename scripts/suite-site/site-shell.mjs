@@ -76,9 +76,10 @@ export function footer(current, origin = SITE) {
       : '/buy';
   return `<footer class="foot"><div class="wrap">
   <div class="foot-grid">
-    <div><a class="brand" href="${hrefFor('/')}">${appIcon('kalvoe', 28)}<span>Kal Voe</span></a><p>Three apps for building systems teams, from the first site walk to closeout. One account for Walkthru and Survey; Plot accounts are coming soon.</p></div>
+    <div><a class="brand" href="${hrefFor('/')}">${appIcon('kalvoe', 28)}<span>Kal Voe</span></a><p>Three apps for building systems teams, from the first site walk to closeout. One Kal Voe account across all three apps.</p></div>
     <div><p class="foot-h">Apps</p>${ORDER.map((k) => `<a href="${hrefFor('/' + k)}">${appIcon(k, 20)}${APPS[k].name}</a>`).join('')}</div>
-    <div><p class="foot-h">Resources</p><a href="${hrefFor('/docs')}">Docs</a><a href="${hrefFor('/tools')}">Free Tools</a><a href="${hrefFor('/compare')}">Compare</a><a href="${hrefFor('/pricing')}">Pricing</a><a href="${hrefFor('/buy?app=suite')}">Get the suite</a><a href="${hrefFor(oneAppHref)}">Buy one app</a><a href="${MAIL}?subject=Kal%20Voe%20Enterprise">Enterprise</a></div>
+    <div><p class="foot-h">Resources</p><a href="${hrefFor('/docs')}">Docs</a><a href="${hrefFor('/changelog')}">Changelog</a><a href="${hrefFor('/compare')}">Compare</a><a href="${hrefFor('/security')}">Security</a><a href="${hrefFor('/support')}">Support</a><a href="${hrefFor('/tools')}">Free Tools</a></div>
+    <div><p class="foot-h">Buy</p><a href="${hrefFor('/pricing')}">Pricing</a><a href="${hrefFor('/buy?app=suite')}">Get the suite</a><a href="${hrefFor(oneAppHref)}">Buy one app</a><a href="${MAIL}?subject=Kal%20Voe%20Enterprise">Enterprise</a></div>
     <div><p class="foot-h">Open</p>${ORDER.map((k) => `<a href="${APPS[k].url}">${APPS[k].name} app</a>`).join('')}</div>
   </div>
   <div class="legal"><span>&copy; ${YEAR} Kal Voe LLC, New Jersey, United States.</span><span><a href="${hrefFor('/privacy.html')}">Privacy</a><a href="${hrefFor('/terms.html')}">Terms</a><a href="${MAIL}">Contact</a><a href="${APPS.survey.url}/status">Status</a><a href="${APPS.survey.url}/delete-account">Delete account</a></span></div>

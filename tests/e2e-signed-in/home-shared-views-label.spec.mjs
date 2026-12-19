@@ -58,6 +58,8 @@ for (const layout of LAYOUTS) {
       const docId = await addDoc(admin, ownerId, name);
       await must('share out', admin.from('document_collaborators').insert({ document_id: docId, user_id: editorId, role: 'viewer', status: 'active' }));
       // A new device: no saved Home extras, and the shared list held back.
+      // KAL-907 round 3: the views and labels fold under Documents, shut by default.
+      await page.addInitScript(() => { localStorage.setItem('kalvoe.home.docsNavOpen', '1'); });
       await page.addInitScript((flags) => {
         for (const f of flags) localStorage.setItem(`survey.flag.${f}`, '1');
         for (const key of Object.keys(localStorage)) if (key.startsWith('survey.home.extras.')) localStorage.removeItem(key);
@@ -68,8 +70,11 @@ for (const layout of LAYOUTS) {
       try {
         await signIn(page, E2E_ACCOUNTS.owner, '/');
         await expect(visible(page.getByText(name, { exact: true }))).toBeVisible({ timeout: 45_000 });
+        // KAL-926: the phone keeps the views in its Show menu, as the desktop
+        // keeps them in the side list.
+        if (layout.phone) await visible(page.locator('[data-home-show-button]')).tap();
         const view = layout.phone
-          ? visible(page.locator('[data-home-chips] button', { hasText: 'Shared by me' }))
+          ? visible(page.locator('[role="menu"] [data-home-view="shared-by-me"]'))
           : visible(page.locator('[data-home-nav] button', { hasText: 'Shared by me' }));
         const pending = view.locator('[data-count-pending]');
         await expect(pending).toBeVisible();
@@ -96,32 +101,63 @@ for (const layout of LAYOUTS) {
       const ids = [];
       for (const n of names) ids.push(await addDoc(admin, ownerId, n));
       await must('labels', admin.from('document_tags').insert(ids.map((id) => ({ user_id: ownerId, document_id: id, tag: label }))));
+      // KAL-907 round 3: the views and labels fold under Documents, shut by default.
+      await page.addInitScript(() => { localStorage.setItem('kalvoe.home.docsNavOpen', '1'); });
       await page.addInitScript((flags) => { for (const f of flags) localStorage.setItem(`survey.flag.${f}`, '1'); }, FLAGS);
-      const press = (locator) => (layout.phone ? locator.tap() : locator.click());
+      // KAL-926: on the phone the views and labels head the Show menu (it
+      // closes on a pick), on the desktop they are the side list.
+      const showMenu = () => page.locator('[role="menu"]').filter({ has: page.locator('[data-home-view]') });
+      // Tracked here, not read off the page: a menu that just closed stays
+      // on screen for its exit motion, so "visible" can mean "closing".
+      let showOpen = false;
+      const openShow = async () => {
+        if (showOpen) return;
+        await expect(showMenu()).toBeHidden();
+        await visible(page.locator('[data-home-show-button]')).tap();
+        await expect(showMenu()).toBeVisible();
+        showOpen = true;
+      };
+      const closeShow = async () => {
+        if (showOpen) await visible(page.locator('[data-home-show-button]')).tap();
+        showOpen = false;
+        await expect(showMenu()).toBeHidden();
+      };
       const button = (text) => (layout.phone
-        ? visible(page.locator('[data-home-chips] button', { hasText: text }))
+        ? showMenu().getByRole('menuitemradio').filter({ hasText: text })
         : visible(page.locator('[data-home-nav] button', { hasText: text })));
-      // The phone chips say picked with aria-pressed, the side list with aria-current.
-      const picked = async (locator, on) => {
-        if (layout.phone) await expect(locator).toHaveAttribute('aria-pressed', on ? 'true' : 'false');
-        else if (on) await expect(locator).toHaveAttribute('aria-current', 'true');
-        else await expect(locator).not.toHaveAttribute('aria-current', /.*/);
+      const press = async (text) => {
+        if (!layout.phone) return button(text).click();
+        await openShow();
+        await button(text).tap();
+        // A pick closes the menu.
+        showOpen = false;
+        return expect(showMenu()).toBeHidden();
+      };
+      // The phone menu says picked with aria-checked, the side list with aria-current.
+      const picked = async (text, on) => {
+        if (layout.phone) {
+          await openShow();
+          await expect(button(text)).toHaveAttribute('aria-checked', on ? 'true' : 'false');
+        } else if (on) await expect(button(text)).toHaveAttribute('aria-current', 'true');
+        else await expect(button(text)).not.toHaveAttribute('aria-current', /.*/);
       };
       try {
         await signIn(page, E2E_ACCOUNTS.owner, '/');
         await expect(visible(page.getByText(names[0], { exact: true }))).toBeVisible({ timeout: 45_000 });
         // Shared with me holds neither (the owner made both).
-        await press(button('Shared with me'));
+        await press('Shared with me');
         await expect(page.getByText(names[0], { exact: true }).filter({ visible: true })).toHaveCount(0);
         // The label shows both, and is the one picked thing.
-        await press(button(label));
+        await press(label);
         for (const n of names) await expect(visible(page.getByText(n, { exact: true }))).toBeVisible();
-        await picked(button(label), true);
-        for (const v of ['Shared with me', 'Shared by me']) await picked(button(v), false);
+        await picked(label, true);
+        for (const v of ['Shared with me', 'Shared by me']) await picked(v, false);
+        if (layout.phone) await closeShow();
         // Picking it again clears it: back on All, nothing filters.
-        await press(button(label));
-        await picked(button(label), false);
-        await picked(button(layout.phone ? 'All' : 'All files'), true);
+        await press(label);
+        await picked(label, false);
+        await picked('All files', true);
+        if (layout.phone) await closeShow();
         for (const n of names) await expect(visible(page.getByText(n, { exact: true }))).toBeVisible();
       } finally {
         await admin.from('document_tags').delete().in('document_id', ids);

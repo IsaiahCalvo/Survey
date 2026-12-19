@@ -125,6 +125,8 @@ export function createLiveTalk({ call, makeToolbox, onEvent = () => {}, open = o
     for (const c of calls) {
       if (turnCall !== callNo) return;
       const args = parseArgs(c.arguments);
+      // What the voice model asked for, so a tester can see it (#2276).
+      console.info('[survey-agent] live call', c.name, c.arguments);
       const result = args
         ? await toolbox.run(c.name, args)
         : { content: 'The tool input was not valid JSON. Try again.', isError: true };

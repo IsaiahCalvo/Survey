@@ -87,6 +87,10 @@ export default function PhotoMarkupEditor({ src, onSave, onCancel, busy = false 
   const canvasRef = useRef(null);
   const imageRef = useRef(null);
   const [ready, setReady] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const [saveError, setSaveError] = useState(false);
+  const locked = busy || saving;
+  const activePointer = useRef(null);
   const [loadError, setLoadError] = useState(null);
   const [tool, setTool] = useState('pen');
   const [width, setWidth] = useState(4);
@@ -157,22 +161,30 @@ export default function PhotoMarkupEditor({ src, onSave, onCancel, busy = false 
   };
 
   const finishText = useCallback(() => {
-    if (textAt && textValue.trim()) {
-      commit([...marks, { kind: 'text', x: textAt.x, y: textAt.y, text: textValue.replace(/\s+$/, ''), colour, width, size: TEXT_SIZE[width] * imgScale }]);
-    }
+    const next = textAt && textValue.trim()
+      ? [...marks, { kind: 'text', x: textAt.x, y: textAt.y, text: textValue.replace(/\s+$/, ''), colour, width, size: TEXT_SIZE[width] * imgScale }]
+      : marks;
+    if (next !== marks) commit(next);
     setTextAt(null);
     setTextValue('');
+    return next;
   }, [colour, commit, imgScale, marks, textAt, textValue, width]);
 
   const onPointerDown = (e) => {
-    if (busy || !ready || (e.pointerType === 'mouse' && e.button !== 0)) return;
+    if (locked || activePointer.current !== null || !ready || (e.pointerType === 'mouse' && e.button !== 0)) return;
     const [x, y] = toImage(e);
     if (textAt) { finishText(); return; }
+    activePointer.current = e.pointerId;
     e.currentTarget.setPointerCapture?.(e.pointerId);
     const w = width * imgScale;
     if (tool === 'pen') setDraft({ kind: 'pen', points: [[x, y]], colour, width: w });
     else if (tool === 'arrow') setDraft({ kind: 'arrow', x1: x, y1: y, x2: x, y2: y, colour, width: w });
-    else if (tool === 'text') { setTextAt({ x, y }); setTextValue(''); }
+    else if (tool === 'text') {
+      // A default mouse press would blur the textarea immediately after autofocus.
+      e.preventDefault();
+      setTextAt({ x, y });
+      setTextValue('');
+    }
     else if (tool === 'select') {
       const hit = hitMark(marks, x, y);
       setPicked(hit);
@@ -181,7 +193,7 @@ export default function PhotoMarkupEditor({ src, onSave, onCancel, busy = false 
   };
 
   const onPointerMove = (e) => {
-    if (!ready) return;
+    if (!ready || activePointer.current !== e.pointerId) return;
     const [x, y] = toImage(e);
     if (draft?.kind === 'pen') {
       const last = draft.points[draft.points.length - 1];
@@ -196,7 +208,9 @@ export default function PhotoMarkupEditor({ src, onSave, onCancel, busy = false 
     }
   };
 
-  const onPointerUp = () => {
+  const onPointerUp = (e) => {
+    if (activePointer.current !== e.pointerId) return;
+    activePointer.current = null;
     if (draft) {
       const keep = draft.kind === 'pen' || Math.hypot(draft.x2 - draft.x1, draft.y2 - draft.y1) * view.scale > 4;
       if (keep) commit([...marks, draft]);
@@ -220,7 +234,7 @@ export default function PhotoMarkupEditor({ src, onSave, onCancel, busy = false 
 
   useEffect(() => {
     const onKey = (e) => {
-      if (textAt) return;
+      if (locked || textAt || activePointer.current !== null) return;
       if ((e.ctrlKey || e.metaKey) && !e.shiftKey && e.key.toLowerCase() === 'z') { e.preventDefault(); undo(); }
       else if ((e.key === 'Delete' || e.key === 'Backspace') && tool === 'select' && picked >= 0) {
         e.preventDefault();
@@ -230,19 +244,28 @@ export default function PhotoMarkupEditor({ src, onSave, onCancel, busy = false 
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [commit, marks, picked, textAt, tool, undo]);
+  }, [commit, locked, marks, picked, textAt, tool, undo]);
 
   const save = async () => {
-    if (!imageRef.current || busy) return;
-    if (textAt) finishText();
-    const blob = await renderMarkedPng(imageRef.current, marks);
-    onSave?.(blob);
+    if (!imageRef.current || locked || activePointer.current !== null) return;
+    setSaving(true);
+    setSaveError(false);
+    try {
+      // Voice and switch activation can press Save without a textarea blur.
+      const next = textAt ? finishText() : marks;
+      const blob = await renderMarkedPng(imageRef.current, next);
+      await onSave?.(blob);
+    } catch {
+      setSaveError(true);
+    } finally {
+      setSaving(false);
+    }
   };
 
   const cursor = tool === 'select' ? 'default' : tool === 'text' ? 'text' : 'crosshair';
   return (
     <div className="photo-markup" data-photo-markup>
-      <div className="photo-markup-bar" role="toolbar" aria-label="Photo annotations">
+      <div className="photo-markup-bar" inert={locked} role="toolbar" aria-label="Photo annotations">
         <div className="photo-markup-group">
           {TOOL_LIST.map((t) => (
             <button
@@ -286,16 +309,31 @@ export default function PhotoMarkupEditor({ src, onSave, onCancel, busy = false 
               <span className="photo-markup-dot" style={{ background: c.value }} />
             </button>
           ))}
+        </div>
+        <div className="photo-markup-group">
+          <button type="button" className="photo-markup-tool" data-photo-undo disabled={!history.length} onClick={undo}>
+            <Icon name="undo" size={13} />Undo
+          </button>
+          {tool === 'select' && (
+            <button
+              type="button"
+              className="photo-markup-tool"
+              data-photo-delete-mark
+              disabled={picked < 0}
+              onClick={() => { commit(marks.filter((_, i) => i !== picked)); setPicked(-1); }}
+            >
+              <Icon name="trash" size={13} />Delete
+            </button>
+          )}
           <button
             type="button"
-            className="photo-markup-swatch"
+            className="photo-markup-tool"
             aria-label="Clear all"
             data-photo-clear
             disabled={!marks.length}
             onClick={() => { commit([]); setPicked(-1); }}
-            {...tip('Clear all', 'below')}
           >
-            <Icon name="rotateCcw" size={13} />
+            Clear all
           </button>
         </div>
       </div>
@@ -310,6 +348,7 @@ export default function PhotoMarkupEditor({ src, onSave, onCancel, busy = false 
               onPointerMove={onPointerMove}
               onPointerUp={onPointerUp}
               onPointerCancel={onPointerUp}
+              onLostPointerCapture={onPointerUp}
             />
             {textAt && (
               <textarea
@@ -337,11 +376,12 @@ export default function PhotoMarkupEditor({ src, onSave, onCancel, busy = false 
           </div>
         )}
       </div>
+      {saveError && <div role="alert">Could not save the annotations. Your changes are still here. Try again.</div>}
       <div className="photo-markup-actions">
-        <button type="button" className="hub-btn hub-btn--primary dialog-touch-pad" data-photo-save disabled={busy || !ready || (!marks.length && !textValue.trim())} onClick={save}>
-          {busy ? 'Saving…' : 'Save annotations'}
+        <button type="button" className="hub-btn hub-btn--primary dialog-touch-pad" data-photo-save disabled={locked || !ready || (!marks.length && !textValue.trim())} onClick={save}>
+          {locked ? 'Saving…' : 'Save annotations'}
         </button>
-        <button type="button" className="hub-btn dialog-touch-pad" data-photo-cancel disabled={busy} onClick={onCancel}>Cancel</button>
+        <button type="button" className="hub-btn dialog-touch-pad" data-photo-cancel disabled={locked} onClick={onCancel}>Cancel</button>
       </div>
     </div>
   );

@@ -13,7 +13,8 @@ import { E2E_ACCOUNTS } from './accounts.mjs';
 import { RUN, must } from './accountFixtures.mjs';
 import { adminClient, apiClientFor, expect, test } from './helpers.mjs';
 
-const FLAGS = ['sheet-register', 'document-review'];
+// home-filter-chips: the chip rows are hidden by default (owner 2026-12-12).
+const FLAGS = ['sheet-register', 'document-review', 'home-filter-chips'];
 
 const LAYOUTS = [
   { name: 'desktop', use: { viewport: { width: 1400, height: 900 } }, phone: false, app: false },
@@ -110,7 +111,7 @@ for (const [i, layout] of LAYOUTS.entries()) {
       await page.addInitScript((flags) => { for (const f of flags) localStorage.setItem(`survey.flag.${f}`, '1'); }, FLAGS);
       try {
         await signInAt(page, E2E_ACCOUNTS.owner, layout.app ? '/?mobileNav=tabs&nativeShell=capacitor' : '/');
-        const search = visible(page.getByPlaceholder('Search documents...'));
+        const search = visible(page.getByRole('textbox', { name: /^Search documents/ }));
         await expect(search).toBeVisible({ timeout: 45_000 });
         await search.fill(s.tag);
         await search.evaluate((el) => el.blur());
@@ -132,7 +133,12 @@ for (const [i, layout] of LAYOUTS.entries()) {
         await search.evaluate((el) => el.blur());
         await expect(rowOf('arch')).toBeVisible();
 
-        // 3. Chips: a discipline, then open items.
+        // 3. Chips: a discipline, then open items. On desktop they live in
+        // the Filter popover's Sheet details section (KAL-907 round 4).
+        if (!layout.phone) {
+          await press(layout, visible(page.locator('[data-home-filter-button]')));
+          await expect(page.locator('[data-home-filter-popover] [data-home-filter-section="register"] [data-sheet-register-chips]')).toBeVisible();
+        }
         const chip = (attr, value) => visible(page.locator(`[data-sheet-register-chips] [${attr}="${value}"]`));
         await press(layout, chip('data-discipline-filter', 'Structural'));
         await expect(rowOf('struct')).toBeVisible();
@@ -148,6 +154,10 @@ for (const [i, layout] of LAYOUTS.entries()) {
         await hidden('arch');
         await press(layout, chip('data-open-items-filter', 'without'));
         await expect(rowOf('notes')).toBeVisible();
+        if (!layout.phone) {
+          await page.keyboard.press('Escape');
+          await expect(page.locator('[data-home-filter-popover]')).toHaveCount(0);
+        }
 
         // 4. Edit details from the row's More menu: number and revision.
         await press(layout, rowOf('notes').getByRole('button', { name: 'More' }));

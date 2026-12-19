@@ -7,6 +7,11 @@
 
 export const ALREADY_INVITED_WORDS = "They're already invited. Press Resend invite to email them again";
 
+/* Templates have no Resend invite: their Share window lists no pending
+ * invites and Manage access is for documents only (#2374). So the words point
+ * at what is really there: the invite email they already have. */
+export const TEMPLATE_ALREADY_INVITED_WORDS = "They're already invited. Ask them to open the invite email they already have";
+
 /**
  * True when `email` has a live pending invite on this item.
  * A failed read answers false: the insert then decides, as before.

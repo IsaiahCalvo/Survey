@@ -250,6 +250,7 @@ export default function MarkLibraryPanel({ phone = false, headActionsHost = null
     showToast(removed.length === 1 ? `Deleted “${removed[0].name}”` : `Deleted ${removed.length} items`, 'info', {
       action: {
         label: 'Undo',
+        id: `library:${removed.map((it) => it.id).join(',')}`,
         onClick: () => run(() => markLibraryStore.addItems(removed.map((it) => ({
           library: it.library, projectId: it.projectId ?? null, name: it.name, tags: it.tags, payload: it.payload,
         })))),

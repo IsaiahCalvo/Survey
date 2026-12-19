@@ -1,5 +1,8 @@
 export type AccountDeletionStages = {
   cancelBilling: () => Promise<void>;
+  // Lets the other suite apps get their data ready (Walkthru hands shared
+  // organizations on). Runs before anything of the person's is removed.
+  prepareSuite?: () => Promise<void>;
   deleteDatabaseRows: () => Promise<void>;
   removeStorage: () => Promise<void>;
   deleteAuthUser: () => Promise<void>;
@@ -10,6 +13,7 @@ export type AccountDeletionStages = {
 // leave only orphaned blobs, never live document rows pointing at missing PDFs.
 export async function runAccountDeletionStages(stages: AccountDeletionStages) {
   await stages.cancelBilling();
+  await stages.prepareSuite?.();
   await stages.deleteDatabaseRows();
   await stages.removeStorage();
   await stages.deleteAuthUser();

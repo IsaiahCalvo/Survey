@@ -47,3 +47,15 @@
   color: var(--text-3);
 }
 .keyboard-shortcuts-sheet :is(h2, h3, p, .shortcut-row-label) { user-select: none; }
+
+@media (pointer: coarse) {
+  .keyboard-shortcuts-sheet .shortcut-key-field,
+  .keyboard-shortcuts-sheet .hub-icon-btn {
+    min-height: 44px;
+    min-width: 44px;
+  }
+  .keyboard-shortcuts-sheet .shortcut-row-label {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+}

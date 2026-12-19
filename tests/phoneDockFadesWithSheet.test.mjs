@@ -5,10 +5,12 @@
  * blink back on once the sheet had fully gone. Now:
  *   - they fade out on the dialog exit time as the sheet starts to rise, and
  *     take no taps from that moment;
- *   - they fade back in on the dialog time as soon as the sheet starts to
- *     slide away (a closing sheet is aria-hidden, useMobileSheetMotion);
- *   - only opacity and visibility change (visibility waits for the fade), so
- *     reduced motion (0ms tokens) makes it instant.
+ *   - owner 2026-12-08: they come back only once the closing sheet has
+ *     nearly left (a 140ms wait on the dialog time; a closing sheet is
+ *     aria-hidden, useMobileSheetMotion), rising 8px as they fade in, so they
+ *     never show through under the sheet on its way down;
+ *   - only opacity, translate and visibility change (visibility waits for the
+ *     fade), and reduced motion turns the motion off.
  */
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -41,16 +43,48 @@ for (const [name, css, target] of [
     assert.ok(hidden.length >= 1, `${name}: a hidden rule`);
     for (const rule of hidden) {
       assert.match(rule.selector, /\.mobile-pdf-sheet:not\(\.is-collapsed\):not\(\[aria-hidden="true"\]\)/, `${name}: a closing sheet no longer hides it`);
+      assert.match(rule.selector, /:not\(\[aria-hidden="true"\]\):not\(\[style\*="translateY\(100%\)"\]\)/, `${name}: a parked sheet (not yet sliding) does not hide it yet`);
       assert.match(rule.body, /opacity:\s*0/);
       assert.match(rule.body, /pointer-events:\s*none/);
-      assert.match(rule.body, /transition:\s*opacity var\(--motion-dialog-exit\) var\(--ease-in\),\s*visibility 0s linear var\(--motion-dialog-exit\)/);
+      // PR 2441 iPhone check: the sheet covers the row in a frame or two,
+      // so the fade is short and front-loaded (most of it shows first).
+      assert.match(rule.body, /transition:\s*opacity var\(--motion-menu-exit\) var\(--ease-out\),\s*translate var\(--motion-menu-exit\) var\(--ease-out\),\s*visibility 0s linear var\(--motion-menu-exit\)/);
+      assert.match(rule.body, /translate:\s*0 8px/);
       assert.doesNotMatch(rule.body, /\b(top|bottom|left|right|width|height|all)\b\s*[:]/);
     }
   });
 
-  test(`the phone ${name} fades back in on the dialog time`, () => {
+  test(`the phone ${name} fades back in on the dialog time once the sheet has nearly left`, () => {
     const base = rulesFor(css, target).find((r) => r.selector === target);
     assert.ok(base, `${name}: base rule`);
-    assert.match(base.body, /transition:\s*opacity var\(--motion-dialog\) var\(--ease-out\),\s*visibility 0s/);
+    assert.match(base.body, /transition:\s*opacity var\(--motion-dialog\) var\(--ease-out\) 140ms,\s*translate var\(--motion-dialog\) var\(--ease-out\) 140ms,\s*visibility 0s linear 140ms/);
+  });
+
+  test(`reduced motion turns the phone ${name}'s step aside off`, () => {
+    const blocks = css.split('@media').filter((b) => /^\s*\(prefers-reduced-motion: reduce\)/.test(b));
+    assert.ok(blocks.some((b) => b.includes(target) && /translate:\s*none;\s*transition:\s*none/.test(b)), `${name}: reduced motion rule`);
   });
 }
+
+// iOS check on PR 2441: the sheet was mostly up on its first frame. The slide
+// starts one frame after the parked frame paints, from a read start value.
+test('the sheet slide starts after the parked frame is on screen', () => {
+  const hook = readFileSync(new URL('../src/mobile/useMobileSheetMotion.js', import.meta.url), 'utf8');
+  assert.match(hook, /let raf = window\.requestAnimationFrame\(\(\) => \{\s*raf = window\.requestAnimationFrame\(settle\);\s*\}\);/);
+  assert.match(hook, /void sheet\.getBoundingClientRect\(\);\s*sheet\.style\.transition = `transform \$\{SHEET_OPEN_MS\}ms/);
+});
+
+// PR 2441 iPhone check: closing the Survey sheet with no template leaves
+// Survey after the sheet has gone, so the row came back with Survey's pins and
+// then swapped. While Survey's set shows, the row waits out the close and the
+// exit; the set swap inside a hidden or returning row adds no second fade.
+test('the phone row waits longer to return while it wears Survey\'s pins', () => {
+  const rule = rulesFor(dockCss, '.pinned-dock-shell.is-phone.is-survey-set').find((r) => r.selector === '.pinned-dock-shell.is-phone.is-survey-set');
+  assert.ok(rule, 'survey-set rule');
+  const wait = Number(rule.body.match(/opacity var\(--motion-dialog\) var\(--ease-out\) (\d+)ms/)?.[1]);
+  const close = Number(sheetMotion.match(/export const SHEET_CLOSE_MS = (\d+);/)?.[1]);
+  assert.ok(wait >= close + 60, `waits ${wait}ms, past the ${close}ms close and the exit`);
+  const dock = read('src/components/PinnedToolsDock.jsx');
+  assert.match(dock, /phone && state\.pinSet === 'survey' \? ' is-survey-set' : ''/);
+  assert.match(dock, /if \(shown <= 0\.01\) \{ setHeldSet\(null\); return; \}/);
+});

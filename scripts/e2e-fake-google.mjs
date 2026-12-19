@@ -24,6 +24,20 @@ export function resetFakeGoogle() {
   store.revoked.clear();
 }
 
+// The whole store as text, and back (kept between edge workers by
+// scripts/e2e-fake-persist.mjs, as for the fake Microsoft).
+export function dumpFakeGoogle() {
+  return JSON.stringify({ files: [...store.files], codes: [...store.codes], next: store.next, revoked: [...store.revoked] });
+}
+
+export function loadFakeGoogle(text) {
+  const saved = JSON.parse(text);
+  store.files = new Map(saved.files);
+  store.codes = new Map(saved.codes);
+  store.next = saved.next;
+  store.revoked = new Set(saved.revoked);
+}
+
 const plain = (cell) => {
   const v = cell?.userEnteredValue;
   if (!v) return null;
