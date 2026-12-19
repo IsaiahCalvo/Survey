@@ -7528,6 +7528,22 @@ Live Nightly 5173. Guest first paint still blank (**#2139**). After Continue: Do
 
 Evidence `qa-evidence` `0a9d10bea` `evidence/audit-empty-1715/`. Comments [#2139](https://github.com/IsaiahCalvo/Survey/issues/2139#issuecomment-7869611404) [#2178](https://github.com/IsaiahCalvo/Survey/issues/2178#issuecomment-7869611411) [#2230](https://github.com/IsaiahCalvo/Survey/issues/2230#issuecomment-7869611407).
 
+### Probe 5 — 220-page PDF (15:45 UTC)
+
+Throwaway `_audit-220.pdf` (126 KB, 220 pages) on Nightly `?testPdf=_audit-220.pdf`. First canvas **3123 ms**, ready **3230 ms** (**#2230**). Jump page 2 612 ms. Jump page 150 **1010 ms** (chrome landed 148). Markup 267 ms. Heap 154→176 MB. No new issue.
+
+| Step | Timing |
+| --- | --- |
+| DOMContentLoaded | 91 ms |
+| First canvas | **3123 ms** |
+| Ready (Pan) | **3230 ms** |
+| Jump page 2 | 612 ms |
+| Jump page 150 | **1010 ms** |
+| Markup page 150 | 267 ms |
+| Heap | 154 → 176 MB |
+
+Evidence `qa-evidence` `b6b7d92d4` `evidence/audit-large-1715/`. Comment [#2230](https://github.com/IsaiahCalvo/Survey/issues/2230#issuecomment-7869923283). Next ticks ~16:07 / 16:30 / 16:52 cycle retests, 17:15 close-out.
+
 
 
 
