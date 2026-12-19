@@ -17,8 +17,8 @@ test('Help & support opens the guide, its links go to the site, Escape closes it
   const dialog = page.getByRole('dialog', { name: 'Help & support' });
   await expect(dialog).toBeVisible();
   await expect(dialog.locator('[data-help-steps] li')).toHaveCount(5);
-  await expect(dialog.locator('[data-help-link="faq"]')).toHaveAttribute('href', 'https://surveytool.app/faq');
-  await expect(dialog.locator('[data-help-link="status"]')).toHaveAttribute('href', 'https://surveytool.app/status');
+  await expect(dialog.locator('[data-help-link="faq"]')).toHaveAttribute('href', 'https://survey.kalvoe.com/faq');
+  await expect(dialog.locator('[data-help-link="status"]')).toHaveAttribute('href', 'https://survey.kalvoe.com/status');
   await expect(dialog.locator('[data-help-link="whats-new"]')).toHaveAttribute('target', '_blank');
   await expect(dialog.locator('[data-help-version]')).toContainText('Survey');
   await expect(dialog.getByRole('button', { name: 'Reload Survey' })).toBeVisible();

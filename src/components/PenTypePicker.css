@@ -13,7 +13,26 @@
   font: inherit;
   cursor: pointer;
 }
-.pen-types__tile:hover { background: rgba(127, 127, 127, 0.12); }
+/* The suite states (#2320): the tiles sit on the menu card, so they hover to
+   the menu rows' --hover and press to --pressed, which never matches it. The
+   hover glides in and out on the state time; a press shows at once. A finger
+   press is marked data-press (glyphOnlyButtons.js installFingerPress). The
+   disc is a pen sample, not a colour the user picked, so the tile takes the
+   fill; the picked pen keeps its ring on the disc. */
+.pen-types__tile {
+  transition: background-color var(--motion-state, 150ms) var(--ease-out, cubic-bezier(0.33, 1, 0.68, 1));
+}
+@media (hover: hover) and (pointer: fine) {
+  .pen-types__tile:hover:not(:is(:active, [data-press])) { background-color: var(--hover); }
+}
+.pen-types__tile:is(:active, [data-press]) {
+  background-color: var(--pressed);
+  transition: none;
+}
+.pen-types__tile:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: -2px;
+}
 .pen-types__disc {
   display: inline-flex;
   align-items: center;

@@ -64,6 +64,9 @@ export function createAgentMemoryStore(client) {
     async list(projectId, { fresh = false } = {}) {
       if (!projectId || !client?.from) return [];
       if (!fresh && cache.has(projectId)) return cache.get(projectId);
+      // No signal: the device's copy, at once. Asking the server here failed
+      // only after ~7 s, on every tool call of an offline turn (#2290).
+      if (!fresh && globalThis.navigator?.onLine === false) return store.cached(projectId);
       if (!fresh && loading.has(projectId)) return loading.get(projectId);
       const run = (async () => {
         const { data, error } = await table()

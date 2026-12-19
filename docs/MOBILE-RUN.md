@@ -3,8 +3,8 @@
 ## Permanent Expo Go UI preview — no Mac server
 
 This is the always-available UI preview. It opens Survey inside Expo Go and does not need
-Metro, Vite, Tailscale, a cable, shared Wi-Fi, or this Mac to remain online. Do not use it
-to certify Google sign-in: Expo Go cannot own Survey's OAuth return scheme.
+Metro, Vite, Tailscale, a cable, shared Wi-Fi, or this Mac to remain online. Google and
+Microsoft sign-in work here through the phone's sign-in sheet (KAL-947, mobile-expo/README.md).
 Metro is only the temporary local code server used for live, uncommitted development.
 
 1. Install Expo Go and sign in once as Expo user `isaiahcalvo`.

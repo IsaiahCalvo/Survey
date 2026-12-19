@@ -28,7 +28,7 @@
     "android": {
       "package": "com.kalvoe.survey.expo",
       "adaptiveIcon": {
-        "backgroundColor": "#171a21",
+        "backgroundColor": "#131315",
         "foregroundImage": "./assets/android-icon-foreground.png",
         "backgroundImage": "./assets/android-icon-background.png",
         "monochromeImage": "./assets/android-icon-monochrome.png"

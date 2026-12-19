@@ -7,6 +7,7 @@
  * plus getOtherSurveysUsingTemplate and DEFAULT_TOOL_PREFERENCES / tool capability
  * tables. Each hook returns data + loading/error + create/update/delete + refetch.
  */
+import { annotationTools } from '../suite/annotationTools.js';
 import { useMemo, useState, useEffect, useCallback, useRef } from 'react';
 import { supabase, isSupabaseAvailable, isSchemaError, isConnectedServicesAvailable, setConnectedServicesAvailable } from '../supabaseClient';
 import { useAuth } from '../contexts/AuthContext';
@@ -24,6 +25,7 @@ import { pdfByteCache, readPdfThroughCache, bindPdfCacheToAuth, seedPdfCacheFrom
 import { signedUrlCache, bindSignedUrlCacheToAuth } from '../services/signedUrlCache.js';
 import { isNetworkFailure, OFFLINE_DOCS_CHANGED_EVENT, offlineDocuments, readPdfWithOfflineCopy, bindOfflineDocumentsToAuth, isHeldOfflinePath, OFFLINE_COPY_OPENED_EVENT, CURRENT_SHA_TIMEOUT } from '../services/offlineDocuments.js';
 import { isFeatureOn } from '../featureFlags.js';
+import { noEditAccessError, writeRefusedError } from '../lib/writeRefused.js';
 import { STREAM_SIGNED_URL_SECONDS, chooseCloudPdfOpenPath } from '../services/cloudPdfStream.js';
 import { resolveOpenDocumentSource } from '../services/openDocumentStreamSource.js';
 import { isPdfUploadPending, trackPdfUpload, waitForPdfUpload } from '../services/pendingPdfUploads.js';
@@ -317,11 +319,19 @@ export const useProjects = ({ listCache = false } = {}) => {
         .update(updates)
         .eq('id', id);
       if (typeof expectedName === 'string') query = query.eq('name', expectedName);
-      const { data, error } = typeof expectedName === 'string'
+      const answer = typeof expectedName === 'string'
         ? await query.select().maybeSingle()
         : await query.select().single();
+      const { data, error } = answer;
 
-      if (error) throw error;
+      if (error) throw writeRefusedError(answer);
+      if (!data && typeof expectedName === 'string') {
+        // No row back: either the name moved on, or the row rules refused
+        // this person's write (a viewer, #2492). The name still matching
+        // means it was refused.
+        const { data: current } = await supabase.from('projects').select('name').eq('id', id).maybeSingle();
+        if (current && current.name === expectedName) throw noEditAccessError('project');
+      }
       if (!data) {
         const changed = new Error('This project was renamed somewhere else.');
         changed.code = 'PROJECT_NAME_CHANGED';
@@ -674,14 +684,16 @@ export const useDocuments = (projectId = null, { enabled = true, listCache = fal
 
   const updateDocument = async (id, updates) => {
     try {
-      const { data, error } = await supabase
+      const answer = await supabase
         .from('documents')
         .update(updates)
         .eq('id', id)
         .select()
         .single();
-
-      if (error) throw error;
+      const { data } = answer;
+      // No row back: the row rules refused it (#2492).
+      const refused = writeRefusedError(answer, { thing: 'document' });
+      if (refused) throw refused;
       setDocuments((current) => current.map((d) => (d.id === id ? data : d)));
       return data;
     } catch (err) {
@@ -971,49 +983,27 @@ export const useTemplates = ({ listCache = false } = {}) => {
  * @returns {Promise<Array<{id: string, name: string}>>} - Array of other surveys using this template
  */
 export async function getOtherSurveysUsingTemplate(templateId, currentSurveyId) {
-  if (!isSupabaseAvailable()) {
-    return [];
-  }
-
-  if (!templateId) {
-    return [];
-  }
-
-  // Validate that templateId is a valid UUID format (Supabase requires UUID)
-  // Skip local template IDs like "tpl-xxx" which aren't synced to Supabase
+  // Local template ids (tpl-...) have no shared database row.
   const uuidRegex = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-  if (!uuidRegex.test(templateId)) {
-    // Not a UUID - this is a local-only template, no other surveys can be using it
-    return [];
+  if (!templateId || !uuidRegex.test(templateId)) return [];
+
+  // Both callers use an empty list to authorize editing in place.
+  if (!isSupabaseAvailable()) throw new Error('Template usage is unavailable.');
+
+  // KAL-285: only the first few names are shown in the dialog.
+  let query = supabase
+    .from('documents')
+    .select('id, name')
+    .eq('template_id', templateId)
+    .limit(100);
+  if (currentSurveyId && uuidRegex.test(currentSurveyId)) {
+    query = query.neq('id', currentSurveyId);
   }
 
-  try {
-    // KAL-285: bounded — callers only need "is anyone else using this
-    // template?" plus a few names for the confirm dialog; an unbounded
-    // select could pull thousands of rows on a widely-used template.
-    let query = supabase
-      .from('documents')
-      .select('id, name')
-      .eq('template_id', templateId)
-      .limit(100);
-
-    // Exclude current survey if provided
-    if (currentSurveyId) {
-      query = query.neq('id', currentSurveyId);
-    }
-
-    const { data, error } = await query;
-
-    if (error) {
-      console.error('Error checking template usage:', error);
-      throw error;
-    }
-
-    return data || [];
-  } catch (err) {
-    console.error('Error in getOtherSurveysUsingTemplate:', err);
-    return [];
-  }
+  const { data, error } = await query;
+  if (error) throw error;
+  if (!Array.isArray(data)) throw new Error('Could not check template usage.');
+  return data;
 }
 
 // ============================================
@@ -1495,31 +1485,11 @@ export const useConnectedServices = () => {
 
 // Default preferences for each tool type
 const DEFAULT_TOOL_PREFERENCES = {
-  pen: { strokeColor: '#ff0000', strokeWidth: 3, strokeOpacity: 100 },
-  highlighter: { strokeColor: '#ffff00', strokeWidth: 20, strokeOpacity: 50 },
+  ...annotationTools,
   'text-highlight': { strokeColor: '#ffff00', strokeOpacity: 50 },
   // Tape (beta 'tape-tool'): Drawboard's lilac band, 20 pt, fully opaque.
   tape: { strokeColor: '#ddc3ff', strokeWidth: 20, strokeOpacity: 100 },
   eraser: { strokeWidth: 10 },
-  rect: { strokeColor: '#ff0000', strokeWidth: 2, fillColor: '#ffffff', fillOpacity: 0, strokeOpacity: 100 },
-  ellipse: { strokeColor: '#ff0000', strokeWidth: 2, fillColor: '#ffffff', fillOpacity: 0, strokeOpacity: 100 },
-  // Owner 2026-10-26 ("polyline shows colour but not stroke width"): Polygon
-  // and Polyline carry their own line defaults like every other shape. With
-  // none they borrowed whatever the last tool left in the bar (Counter's 14 px
-  // badge radius became a 14 pt line) and a pinned Polyline / Polygon saved
-  // no width at all, so its pin showed a colour and no width.
-  polygon: { strokeColor: '#ff0000', strokeWidth: 2, fillColor: '#ffffff', fillOpacity: 0, strokeOpacity: 100 },
-  polyline: { strokeColor: '#ff0000', strokeWidth: 2, strokeOpacity: 100 },
-  // UX 2026-09-09: the Cloud border style carries its OWN line defaults — the
-  // approved revision-cloud studio's 2.5-unit crimson line — and remembers the
-  // user's later line edits under this key while Cloud is armed, independent
-  // of the plain rect/ellipse/polygon/polyline defaults above. Fill still
-  // comes from the shape tool (the studio has no fill; the app's shape tools
-  // default to none).
-  cloud: { strokeColor: '#c42747', strokeWidth: 2.5, strokeOpacity: 100 },
-  line: { strokeColor: '#ff0000', strokeWidth: 2, strokeOpacity: 100 },
-  arrow: { strokeColor: '#ff0000', strokeWidth: 2, strokeOpacity: 100 },
-  callout: { strokeColor: '#ff0000', strokeWidth: 2, fillColor: '#ffffff', fillOpacity: 90, strokeOpacity: 100 },
   // Counter (Shottr-style numbered badge) — the pin takes the FILL (fillColor);
   // strokeWidth is repurposed as the badge radius (px in page-space) so it shares the bottom toolbar Size input wiring
   // with all other shape tools. The fill must be set here: without it the pin

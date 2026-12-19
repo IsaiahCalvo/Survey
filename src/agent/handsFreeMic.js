@@ -64,7 +64,8 @@ export function warmUpHandsFreeMic() {
     };
     return mine;
   }).catch((err) => {
-    if (warm === mine) warm = null;
+    // Keep the rejection for takeWarmMic. Dropping it before the status
+    // check finishes would ask for permission again on the same tap.
     ctx.close().catch(() => {});
     mine.error = err;
     return null;

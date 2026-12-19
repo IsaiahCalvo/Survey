@@ -48,6 +48,12 @@ on:
       - 'package.json'
       - 'package-lock.json'
 
+# 2026-12-16 (KAL-944) — only a pull request's newest push matters; main runs
+# are never cancelled.
+concurrency:
+  group: license-gate-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+
 jobs:
   license-check:
     name: Check every dependency's license

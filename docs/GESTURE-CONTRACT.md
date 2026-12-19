@@ -78,13 +78,11 @@ and it never overrides a mode already stored there (a hand-made choice);
 later pens never switch again, so a manual switch back to "Pencil or Touch"
 sticks. Storage blocked = defaults, the in-memory switch still works.
 
-**P5 Where the control is.** Drawboard keeps it in its bottom utility bar,
-beside the page controls. Survey's equivalent spot is the utility end of each
-rail: the foot of the desktop right rail (below zoom / page / fit) and the
-foot of the phone tool rail (above More). One icon button (a pointing finger
-= Pencil or Touch, a pencil = Pencil only) opens Drawing preferences on both rails. Pick "Annotate with Pencil or
-Touch" or "Stylus / Apple Pencil only". Hold to shape is on by default and
-can be turned off in the same menu. `components/PencilModeControl.jsx`.
+**P5 Where the control is.** On desktop and tablet, open Drawing preferences
+at the foot of the right rail. On a phone, open More on the tool rail.
+Choose Pencil or Touch or Stylus only. Hold to shape starts on and can be
+turned off in the same menu. An explicit choice of the highlighted default
+also prevents the first pen press from switching modes.
 
 **P6 Pencil or Touch (the starting mode until a pen is used, P4).** One
 finger runs the tool, exactly like a pen.

@@ -57,3 +57,8 @@ test('a beta flag with its migration; Stamp in the desktop and phone Text group;
   assert.match(read('src/mobile/MobilePdfViewerChrome.jsx'), /\{ id: 'stamp', label: 'Stamp', icon: 'stamp', flag: 'stamp-tool', picker: true \}/);
   assert.match(read('src/AppShell.jsx'), /<StampPickerCard enabled=\{Boolean\(isViewerVisible && isFeatureOn\('stamp-tool'\)\)\}/);
 });
+
+test('#2630: a tile tap on a phone or touch screen places the stamp and closes the card', () => {
+  const card = read('src/components/StampPickerCard.jsx');
+  assert.match(card, /if \(pointerTypeRef\.current === 'touch' \|\| phone\) \{\s*if \(placeLibraryItem\(item, \{ center: true \}\)\) setStampPickerOpen\(false\);\s*return;/);
+});

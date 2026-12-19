@@ -807,7 +807,7 @@ test('the header is built on the Documents / Projects structure', () => {
   assert.doesNotMatch(CSS, /\.archive-filter-row/);
 
   // Search is a real Search field wired to the row list.
-  assert.match(SCREEN, /<Search placeholder="Search archive\.\.\." value=\{search\} onChange=\{setSearch\} width=\{width\} dismissActionSelector="\.hub-empty-state button" \/>/);
+  assert.match(SCREEN, /<Search placeholder="Search archive" value=\{search\} onChange=\{setSearch\} width=\{width\} dismissActionSelector="\.hub-empty-state button" \/>/);
   assert.match(SCREEN, /visibleArchiveItems\(items, \{ filter, sortKey, sortDir, search \}\)/);
   assert.match(SCREEN, /\[items, filter, sortKey, sortDir, search\]/, 'search is in the memo deps');
   // Empty-result copy names the reason, mirroring Documents' wording.
@@ -823,7 +823,10 @@ test('the header is built on the Documents / Projects structure', () => {
   // Desktop keeps the sorts no column header offers (Project, Size).
   assert.match(SCREEN, /const HEADER_SORT_KEYS = \['name', 'archived'\];/);
   assert.match(SCREEN, /\{sortOptions\.map\(/);
-  assert.match(DOCS, /<Icon name="filter" size=\{12\} \/>\s*\n\s*<span>\{activeSortLabel\}<\/span>/);
+  // KAL-926: Documents' phone button names the picked Show choice (a shared
+  // view or a label) when one narrows the list, else the sort, as Archive's
+  // menu folds its type filter in rather than a chip row.
+  assert.match(DOCS, /<Icon name="filter" size=\{12\} \/>\s*\n\s*<span>\{phoneShowLabel \|\| activeSortLabel\}<\/span>/);
   // Type filtering survives, folded into that one menu rather than a chip row.
   assert.match(SCREEN, /const filterMenu = \(sortOptions\) => \([\s\S]*?ARCHIVE_FILTERS\.map[\s\S]*?sortOptions\.map/);
   // The menu is styled at base scope, because Archive renders it on desktop too.

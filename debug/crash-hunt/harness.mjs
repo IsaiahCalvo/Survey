@@ -401,7 +401,7 @@ A.survey = async () => {
   for (let i = 0; i < Math.floor(between(1, 5)); i += 1) { await tap(await pagePoint()); await wait(between(100, 400)); }
   const r = rnd();
   if (r < 0.4) {
-    await press(btn('Leave Survey')).catch(() => {}); await wait(500);
+    await press(btn('Exit Survey mode')).catch(() => {}); await wait(500);
     if (rnd() < 0.5) await page.locator('.undo-toast').getByRole('button', { name: 'Undo' }).first().click({ timeout: 1500 }).catch(() => {});
   } else if (r < 0.6) {
     const tb = page.getByRole('button', { name: /^Survey template: / }).filter({ visible: true }).first();

@@ -102,23 +102,30 @@ transaction. Drop `GRANT SET ON PARAMETER` lines from the roles file and empty
 
 ### Storage backup
 
-Actions > "Storage backup" (`scripts/storage-backup.mjs`) copies every stored
-file once a week into the private `storage-backup` bucket of the same project,
-as `<bucket>/<path>`. The copy happens inside Supabase, so it costs no egress;
-the extra space is about the size of the files (181 MB on 2026-10-21, well
-inside the Pro plan's 100 GB). A file removed from its bucket moves to
-`_removed/<date>/<bucket>/<path>` and is purged 30 days later, so a deleted
-account's files leave the backup within about five weeks. It guards against
-deleted or overwritten files, not against losing the whole project.
+Actions > "Storage backup" (`scripts/storage-backup.mjs`) backs up every
+stored file once a week into the private Cloudflare R2 bucket `suite-backups`
+(repo variable `R2_BACKUP_BUCKET`), under `survey/storage/objects/<bucket>/<path>`
+(KAL-944, `docs/STORAGE-COSTS.md`). Only new or changed files (by size and
+eTag, against `survey/storage/manifest.json`) are downloaded from Supabase;
+`app-public` and the old `storage-backup` bucket are skipped. A file removed
+from its bucket is kept 30 days, marked removed in the manifest, then deleted,
+so a deleted account's files leave the backup within about five weeks. It
+guards against deleted or overwritten files, and now also against losing the
+Supabase project's storage. R2 use is reserved under Survey's share of the free
+tier, like the PDF mirror (`docs/PDF-R2.md`).
 
-It runs only when the repo variable `STORAGE_BACKUP_ENABLED` is `true`.
+It runs only when the repo variable `STORAGE_BACKUP_ENABLED` is `true`, and
+needs the GitHub secrets `R2_ENDPOINT`, `R2_ACCESS_KEY_ID` and
+`R2_SECRET_ACCESS_KEY`; without them it fails and names the missing ones. The
+weekly drill checks the backup is under 8 days old (`--check`).
 
-To put files back (a whole person, one document, or one file):
+To put files back (a whole person, one document, or one file), removed ones
+included while they are kept:
 
 ```bash
 SUPABASE_URL=https://cvamwtpsuvxvjdnotbeg.supabase.co SUPABASE_SERVICE_ROLE_KEY=... \
+R2_ENDPOINT=... R2_ACCESS_KEY_ID=... R2_SECRET_ACCESS_KEY=... \
   node scripts/storage-backup.mjs --restore documents/<user id>/
-# or a removed one: --restore _removed/2026-10-21/documents/<user id>/<file>.pdf
 ```
 
 Files that exist in their bucket now are left alone. The database rows that

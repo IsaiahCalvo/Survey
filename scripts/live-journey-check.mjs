@@ -13,6 +13,7 @@
 // account owns is deleted before and after the run, so a failed run never
 // piles up files. Exit 0 = healthy, 1 = a step failed (the reason is printed).
 
+import { uploadJourneyPdf } from './live-journey-upload.mjs';
 import { exportMarkedUpPdf } from './live-journey-export.mjs';
 import { readFileSync } from 'node:fs';
 import { createClient } from '@supabase/supabase-js';
@@ -94,12 +95,9 @@ async function journey(page, userId) {
   });
   if (linkError) throw new Error(`sign-in link: ${linkError.message}`);
   await page.goto(link.properties.action_link, { waitUntil: 'domcontentloaded' });
-  const upload = page.getByRole('button', { name: 'Upload', exact: true });
-  await upload.waitFor({ timeout: STEP_TIMEOUT_MS });
 
   step('upload a PDF');
-  const [chooser] = await Promise.all([page.waitForEvent('filechooser'), upload.click()]);
-  await chooser.setFiles(FIXTURE);
+  await uploadJourneyPdf(page, FIXTURE, { timeout: STEP_TIMEOUT_MS });
   const pageDiv = page.locator('.survey-pdfjs-page-div[data-page-number="1"]').first();
   await pageDiv.locator('canvas').first().waitFor({ timeout: STEP_TIMEOUT_MS });
   // The drag lands on the markup layer, which mounts after the page canvas.

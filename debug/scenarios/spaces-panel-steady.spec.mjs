@@ -10,7 +10,7 @@ const SHOTS = process.env.SPACES_SHOTS_DIR || '';
 async function setup(page, context) {
   await context.route(/^https?:\/\/(?!127\.0\.0\.1|localhost)/, (route) => route.abort());
   await page.goto('/?testPdf=order-pages.pdf');
-  await page.waitForFunction(() => window.__fix19SurveyRegionHarness && window.__pdfjsViewerPerf);
+  await page.waitForFunction(() => window.__fix19SurveyRegionHarness && window.__pdfjsViewerPerf, null, { timeout: 30000 });
   await page.evaluate(() => window.__fix19SurveyRegionHarness.setup());
   await button(page, 'Spaces').click();
   await button(page, 'Open Fix19 Space A').click();

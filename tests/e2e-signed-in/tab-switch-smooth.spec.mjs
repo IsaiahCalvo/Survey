@@ -103,7 +103,9 @@ async function switchTo(page, tabName, ms = 900) {
     const onDown = () => { downAt = performance.now(); };
     window.addEventListener('pointerdown', onDown, { capture: true, once: true });
     const frames = [];
-    const t0 = performance.now();
+    // Playwright may spend longer than the recording window waiting for
+    // the tab to be stable. Keep sampling, but time the switch from input.
+    const inputDeadline = performance.now() + 15_000;
     const tick = () => {
       for (const a of document.getAnimations()) {
         if (seenAnimations.has(a)) continue;
@@ -116,8 +118,10 @@ async function switchTo(page, tabName, ms = 900) {
         if (chrome.some((host) => target.closest(host))) started.add(`${a.animationName} on ${target.id || target.className || target.tagName}`);
       }
       frames.push({ t: performance.now(), ...probe() });
-      if (performance.now() - t0 < duration) requestAnimationFrame(tick);
+      const now = performance.now();
+      if (downAt === null ? now < inputDeadline : now - downAt < duration) requestAnimationFrame(tick);
       else {
+        window.removeEventListener('pointerdown', onDown, true);
         resolve({
           frames,
           downAt,
@@ -129,7 +133,9 @@ async function switchTo(page, tabName, ms = 900) {
     requestAnimationFrame(tick);
   }), { duration: ms, probeSrc: frameProbe.toString() });
   await page.locator('.tab-bar').getByText(tabName, { exact: true }).click();
-  return recording;
+  const result = await recording;
+  expect(result.downAt, 'the frame probe captured the tab press').not.toBeNull();
+  return result;
 }
 
 test('switching PDF tabs swaps the document and the rails in one frame and keeps each tab as it was left', async ({ page }) => {

@@ -284,11 +284,14 @@ async function readProcessRows(treeRootPid) {
 
 /**
  * Run one test file in a fresh `node --test` process under the guard.
- * Resolves { exitCode, killed, reason, detail }.
+ * Resolves { exitCode, killed, reason, detail }. With `capture: true` the
+ * file's stdout and stderr (and the guard's own notes) are held back and
+ * returned as `output`, so files run side by side can print one at a time.
  */
 export function runGuardedTestFile(file, {
   stdio = 'inherit',
-  log = console.error,
+  capture = false,
+  log: logOption = console.error,
   sampleEveryMs = SAMPLE_EVERY_MS,
   readRows = readProcessRows,
   nodeArgs = [],
@@ -302,7 +305,17 @@ export function runGuardedTestFile(file, {
     // NODE_TEST_CONTEXT is dropped so a file run from inside another
     // `node --test` (the guard's own tests) still reports as a top-level run.
     const { NODE_TEST_CONTEXT: _nested, ...env } = process.env;
-    const child = spawn(process.execPath, [...nodeArgs, '--test', file], { stdio, env });
+    const chunks = [];
+    const log = capture ? (line) => { chunks.push(`${line}\n`); } : logOption;
+    const child = spawn(process.execPath, [...nodeArgs, '--test', file], {
+      stdio: capture ? ['ignore', 'pipe', 'pipe'] : stdio,
+      env,
+    });
+    if (capture) {
+      child.stdout.on('data', (chunk) => chunks.push(chunk));
+      child.stderr.on('data', (chunk) => chunks.push(chunk));
+    }
+    const withOutput = (result) => (capture ? { ...result, output: chunks.map(String).join('') } : result);
     const samples = [];
     // Last CPU reading of every process ever seen in the tree. A child that
     // exits takes its CPU time out of the process table; keeping its last
@@ -367,21 +380,25 @@ export function runGuardedTestFile(file, {
     child.once('error', (error) => {
       clearInterval(timer);
       log(`${file} failed to start: ${error.message}`);
-      resolveResult({ exitCode: 1, killed: false });
+      resolveResult(withOutput({ exitCode: 1, killed: false }));
     });
-    child.once('exit', (code, signal) => {
+    // 'close', not 'exit': with captured output, 'close' waits until both
+    // pipes are drained, so no last line of a failing file is lost.
+    child.once(capture ? 'close' : 'exit', (code, signal) => {
       clearInterval(timer);
       if (verdict) {
         log(`${file} was stopped by the test gate: it ${verdict.detail}.`);
-        resolveResult({ exitCode: 1, killed: true, reason: verdict.reason, detail: verdict.detail });
+        resolveResult(withOutput({
+          exitCode: 1, killed: true, reason: verdict.reason, detail: verdict.detail,
+        }));
         return;
       }
       if (signal) {
         log(`${file} terminated by ${signal}.`);
-        resolveResult({ exitCode: 1, killed: false });
+        resolveResult(withOutput({ exitCode: 1, killed: false }));
         return;
       }
-      resolveResult({ exitCode: code ?? 1, killed: false });
+      resolveResult(withOutput({ exitCode: code ?? 1, killed: false }));
     });
   });
 }

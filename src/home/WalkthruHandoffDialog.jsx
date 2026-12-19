@@ -24,7 +24,7 @@ import { matchCategories, summarizeWalkPreview } from '../suite/walkthruHandoff.
 import { formatDuration } from '../suite/projectWalks.js';
 import {
   canAddToModule, categoryForPicks, keepPicks, linkedRows, linkRows, linksToSave,
-  loadSavedJobCategoryLinks, moduleCategories, startingPicks,
+  loadSavedJobCategoryLinks, moduleCategories, startingPicks, templatesNeedLinking,
 } from '../suite/categoryLinks.js';
 import '../components/PdfToolsDialog.css';
 import '../components/ExportPdfDialog.css';
@@ -73,6 +73,10 @@ export default function WalkthruHandoffDialog({
   project, templates = [], supabase, initialWalkId = null,
   listWalks, readWalk, onSend, onAddCategory = null, onClose,
   source = 'walkthru', openJob = null,
+  // #2309: false on a plan that can't save templates (Free). A walk's link
+  // that needs the template saved is then used for this walk only, and the
+  // dialog says so before Add walk instead of failing after it.
+  canSaveTemplates = true,
 }) {
   const fromJob = source === 'job';
   const [walks, setWalks] = useState(fromJob ? [] : null);
@@ -181,6 +185,10 @@ export default function WalkthruHandoffDialog({
       if (alive.current) setAdding(null);
     }
   };
+  // #2309: a kept link whose Category has no library entry needs the
+  // template saved, which this plan can't do.
+  const planHoldsLinks = !fromJob && !canSaveTemplates
+    && templatesNeedLinking(linksToSave(rows, picks, template, moduleId), templates, templateId, moduleId);
   const categoryFor = useMemo(
     () => (match ? categoryForPicks(match, picks, template, moduleId) : {}),
     [match, picks, template, moduleId],
@@ -212,7 +220,7 @@ export default function WalkthruHandoffDialog({
 
   return (
     <DialogCard
-      title={fromJob ? 'Add a job file' : 'Add a Walkthru walk'}
+      title={fromJob ? 'Add from a job file' : 'Add from Walkthru'}
       message={fromJob
         ? `Into ${project?.name || 'this Project'}. Each device with a Category becomes a Survey Marker on its Tag.`
         : `Into ${project?.name || 'this Project'}. Each node with a Category becomes a Survey Marker where it was dropped.`}
@@ -330,7 +338,7 @@ export default function WalkthruHandoffDialog({
                       </span>
                       <span className="wt-preview__stat" data-preview-nodes="">
                         <strong>{plural(preview.nodes, 'node')}</strong>
-                        {preview.plainNodes > 0 ? <span className="wt-preview__stat-label">({preview.plainNodes} plain)</span> : null}
+                        {preview.plainNodes > 0 ? <span className="wt-preview__stat-label">({plural(preview.plainNodes, 'Default node')})</span> : null}
                       </span>
                       <span className="wt-preview__stat" data-preview-notes="">
                         <strong>{plural(preview.notes, 'note')}</strong>
@@ -395,7 +403,7 @@ export default function WalkthruHandoffDialog({
                             onChange={(value) => setPicks((p) => ({ ...p, [row.nodeTypeId]: value === SKIP ? null : value }))}
                             disabled={busy || Boolean(adding)}
                           />
-                          {onAddCategory && picks[row.nodeTypeId] == null && canAddToModule(row.name, template, moduleId) && (
+                          {onAddCategory && canSaveTemplates && picks[row.nodeTypeId] == null && canAddToModule(row.name, template, moduleId) && (
                             <button
                               type="button"
                               className="hub-btn wt-link__add"
@@ -410,9 +418,11 @@ export default function WalkthruHandoffDialog({
                         </span>
                       </div>
                     ))}
-                    <p className="wt-link__note">{fromJob
+                    <p className="wt-link__note" data-walkthru-link-note="">{fromJob
                       ? 'Links you keep are remembered for this Module, so the next job file uses them without asking.'
-                      : 'A link you keep is saved to the library, so the next walk uses it without asking.'}</p>
+                      : planHoldsLinks
+                        ? 'This plan uses the links you keep for this walk only. Saving them for the next walk needs the Pro plan.'
+                        : 'A link you keep is saved to the library, so the next walk uses it without asking.'}</p>
                   </div>
                 )}
                 {notIn.length > 0 && (

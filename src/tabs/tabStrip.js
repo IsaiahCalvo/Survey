@@ -64,13 +64,23 @@ export function closeConfirmFor({ tabs, closingIds, action }) {
   const askAll = action === 'closeAll' && count > 1;
   if (!askAll && unsaved.length === 0) return null;
 
+  // #2351: a file whose marks are kept in Survey only has its PDF on this
+  // computer left behind, so its words never say anything is lost.
+  const lost = unsaved.filter((tab) => !keepsMarksInSurvey(tab));
+  const kept = unsaved.filter(keepsMarksInSurvey);
   let message = '';
-  if (unsaved.length === 1) {
-    message = `"${unsaved[0].name}" has changes that are not saved. Closing loses them.`;
-  } else if (unsaved.length > 1) {
-    message = `${unsaved.length} documents have changes that are not saved. Closing loses them.`;
-  } else {
+  if (lost.length === 1) {
+    message = `"${lost[0].name}" has changes that are not saved. Closing loses them.`;
+  } else if (lost.length > 1) {
+    message = `${lost.length} documents have changes that are not saved. Closing loses them.`;
+  } else if (!kept.length) {
     message = 'They stay in Documents.';
+  }
+  if (kept.length) {
+    const keptWords = kept.length === 1
+      ? `"${kept[0].name}" has marks that are not written to its PDF on this computer. They stay in Survey.`
+      : `${kept.length} documents have marks that are not written to their PDFs on this computer. They stay in Survey.`;
+    message = message ? `${message} ${keptWords}` : keptWords;
   }
 
   let title;
@@ -82,7 +92,10 @@ export function closeConfirmFor({ tabs, closingIds, action }) {
     title,
     message,
     confirmLabel: unsaved.length ? 'Close without saving' : 'Close all',
-    danger: unsaved.length > 0,
+    danger: lost.length > 0,
+    // #2351: Save writes each unsaved file first (as Ctrl+S), then closes.
+    saveLabel: unsaved.length ? 'Save' : null,
+    unsavedIds: unsaved.map((tab) => tab.id),
   };
 }
 
@@ -96,6 +109,32 @@ export function closeConfirmFor({ tabs, closingIds, action }) {
  * changes are synced as they are made), so they never get it.
  */
 export const DISCARD_LOCAL_DRAFT_EVENT = 'survey:discard-local-draft';
+
+/**
+ * #2351: closing tabs or quitting the desktop app with unsaved local files,
+ * the person chose Save. AppShell sends this with the tabs to save and an
+ * empty `waits` list; each of those tabs' viewers pushes a promise that
+ * resolves true once its file is written (the same as Ctrl+S), false when it
+ * could not be.
+ */
+export const SAVE_LOCAL_FILES_EVENT = 'survey:save-local-files';
+
+/**
+ * #2351: a viewer says whether its document's PDF on this computer is behind
+ * its marks (`{ tabId, behind }`). Only a document with an id uses it (a Ctrl+O
+ * file): its marks are kept in Survey's own copy, so the only thing a close
+ * leaves behind is the disk file. AppShell keeps it on the tab as
+ * `localFileBehind`.
+ */
+export const LOCAL_FILE_BEHIND_EVENT = 'survey:local-file-behind';
+
+/** A tab whose marks are safe in Survey and only its disk file is behind. */
+export const keepsMarksInSurvey = (tab) => Boolean(tab?.file?.id);
+
+/** The open tabs whose local file has marks that are not saved. */
+export function unsavedLocalTabs(tabs) {
+  return (Array.isArray(tabs) ? tabs : []).filter((tab) => shouldWarnBeforeUnloadForTab(tab));
+}
 
 /** The tabs whose local copy a confirmed close drops: the unsaved ones. */
 export function tabIdsToDiscardOnClose(tabs, closingIds) {

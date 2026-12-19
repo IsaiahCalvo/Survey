@@ -24,6 +24,8 @@
  * shortcut keys only, never typed text), memory figures and the build.
  */
 
+import { readUpdateLoopTrace } from './updateLoopTrace.js';
+
 export const CRASH_LOG_KEY = 'survey.crashReports.v1';
 export const CRASH_LIVE_KEY = 'survey.crashReports.live.v1';
 export const CRASH_LOG_MAX = 20;
@@ -194,6 +196,7 @@ export function recordCrash(input = {}, { storage = store(), now = Date.now() } 
     message,
     stack: stackTop(input.stack || error?.stack || ''),
     ...(input.componentStack ? { componentStack: stackTop(input.componentStack, 5) } : {}),
+    ...(input.updateTrace ? { updateTrace: clip(input.updateTrace, 600) } : {}),
     route: input.route ?? safeRoute(),
     actions: input.actions || recentActions(),
     memory: input.memory || memoryFigures(),
@@ -241,6 +244,7 @@ export function formatCrashReports(records) {
       `What: ${r.message}`,
       r.stack ? `Stack:\n  ${r.stack.split('\n').join('\n  ')}` : null,
       r.componentStack ? `Component:\n  ${r.componentStack.split('\n').join('\n  ')}` : null,
+      r.updateTrace ? `Updating: ${r.updateTrace}` : null,
       `Where: ${r.route || '-'}  Build: ${r.build || '-'}  Screen: ${r.viewport || '-'}`,
       memLine ? `Memory: ${memLine}` : null,
       r.actions?.length ? `Last actions: ${r.actions.join(' | ')}` : null,
@@ -529,9 +533,19 @@ export function installCrashLog({ build = 'unknown', storage = null } = {}) {
   takeShellNotes();
 }
 
-/** For the ErrorBoundary. */
-export function recordReactCrash(error, componentStack) {
-  return recordCrash({ kind: 'react', error, componentStack });
+const UPDATE_LOOP = /Maximum update depth|error #185\b/;
+
+/**
+ * For the ErrorBoundary. A render loop (#185) also notes which components
+ * still had updates waiting at the loop's height (updateLoopTrace.js): the
+ * crash's own stacks name whichever update was the last straw (KAL-954).
+ */
+export function recordReactCrash(error, componentStack, { updateTrace = readUpdateLoopTrace } = {}) {
+  let trace = null;
+  try {
+    if (UPDATE_LOOP.test(String(error?.message || error || ''))) trace = updateTrace();
+  } catch { trace = null; }
+  return recordCrash({ kind: 'react', error, componentStack, ...(trace ? { updateTrace: trace } : {}) });
 }
 
 // Test seam.

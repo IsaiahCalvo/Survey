@@ -189,3 +189,29 @@ test('crash reporter: a test robot (navigator.webdriver) sends nothing', async (
   await tick();
   assert.equal(calls.length, 1);
 });
+
+test('crash reporter: a test robot still sends real crashes, marked automated, with the component stack (KAL-954)', async () => {
+  __resetCrashLogForTests();
+  const now = Date.parse('2026-12-18T12:00:00Z');
+  const storage = memoryStorage();
+  recordCrash({ kind: 'closed', message: 'The page closed by itself while in use' }, { storage, now: now - 90000 });
+  recordCrash({
+    kind: 'react',
+    message: 'Minified React error #185',
+    stack: 'Error: Minified React error #185\n    at vi (https://survey.kalvoe.com/assets/main-x.js:9:1)',
+    componentStack: '    at Boe (https://survey.kalvoe.com/assets/PDFViewer-x.js:271:69514)',
+  }, { storage, now: now - 60000 });
+  const calls = [];
+  const supabase = { rpc: async (name, args) => { calls.push(args); return { data: true, error: null }; } };
+  installCrashReporter(supabase, {
+    now: () => now, storage, schedule: (fn) => { fn(); return 0; },
+    win: { navigator: { webdriver: true } },
+    userAgent: 'Mozilla/5.0 HeadlessChrome/156.0.0.0 Chrome/156.0.0.0 Safari/537.36',
+  })();
+  await tick();
+  assert.equal(calls.length, 1, 'only the crash, not the closed-page note');
+  assert.equal(calls[0].p_kind, 'react');
+  assert.equal(calls[0].p_browser, 'Chrome 156 (automated)');
+  assert.match(calls[0].p_stack, /Component:\nat Boe \(https:\/\/survey\.kalvoe\.com\/assets\/PDFViewer-x\.js:271:69514\)/);
+  assert.ok(calls[0].p_browser.length <= 32);
+});

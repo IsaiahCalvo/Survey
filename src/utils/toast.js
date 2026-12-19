@@ -14,8 +14,11 @@
 // the positive ones.
 //
 // options (all optional, added 2026-10-13):
-//   action   { label, onClick }  one button on the toast (e.g. Undo). Pressing
-//                                it runs onClick once and dismisses the toast.
+//   action   { label, onClick, id? }  one button (e.g. Undo). Give actions
+//                                on distinct targets different ids if their
+//                                messages can be identical.
+//   onEvict  function            called if the queue drops the toast, never
+//                                on expiry, dismissal or an action click.
 //   duration ms                  overrides the per-type time; <= 0 or Infinity
 //                                keeps it until dismissToast(id) or a click.
 //   id       string              your own id (to dismiss it later).
@@ -34,7 +37,9 @@ export function showToast(message, type = 'error', options = {}) {
     const detail = { message: String(message), type, id };
     if (opts.action && typeof opts.action.onClick === 'function') {
       detail.action = { label: String(opts.action.label || 'Undo'), onClick: opts.action.onClick };
+      if (opts.action.id != null) detail.action.id = String(opts.action.id);
     }
+    if (typeof opts.onEvict === 'function') detail.onEvict = opts.onEvict;
     if (opts.duration !== undefined) detail.duration = opts.duration;
     if (opts.keep != null && opts.keep !== '') detail.keep = String(opts.keep);
     // passThrough: a prompt that points at the page (Page comment) lets taps

@@ -24,11 +24,93 @@
 // motion there is no exit, it goes at once. While it is up, <html> carries
 // data-undo-toast-open so the app-toast stack (ToastHost) stands above it on
 // desktop instead of overlapping it.
+//
+// Its place comes from CSS that follows the page (UndoToast.css: lifted 56px
+// over an open phone sheet, 48px over the Survey panel's footer). When that
+// place changes while it is up, it glides there instead of jumping (KAL-863,
+// watchFixedPlace below).
 
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { exitMs } from '../../utils/motion.js';
+import { exitMs, MOTION_MS, prefersReducedMotion } from '../../utils/motion.js';
 import './UndoToast.css';
+
+/*
+ * KAL-863 (owner 2026-12-02: "nothing gets pushed or shoved abruptly"): the
+ * toast's place used to jump 56px in one frame when a phone sheet opened or
+ * closed under it. This watches its layout place while it is on screen and,
+ * whenever it moves, draws it from where it was and eases it to the new place
+ * with a transform (FLIP), over --motion-toast. The CSS keeps owning the place.
+ *
+ * It checks right after any class / aria-hidden change or node added in the
+ * page (a MutationObserver runs before the next paint, so the moved place is
+ * never painted first) and once a frame as a backstop. offsetTop ignores
+ * transforms, so the glide never feeds back into the reading. A window resize
+ * (or a phone turning) only takes the new place. Reduced motion: no glide.
+ * `baseTransform` is the element's own resting transform, kept under the
+ * glide's translateY.
+ */
+export const FIXED_PLACE_GLIDE_ID = 'fixed-place-glide';
+const GLIDE_EASE_OUT = 'cubic-bezier(0.33, 1, 0.68, 1)';
+
+export function watchFixedPlace(el, { baseTransform = '', win = typeof window !== 'undefined' ? window : undefined } = {}) {
+  if (!el || !win) return () => {};
+  const base = baseTransform ? `${baseTransform} ` : '';
+  let lastTop = el.offsetTop;
+  let resized = false;
+  let frame = 0;
+
+  const check = () => {
+    const top = el.offsetTop;
+    const moved = lastTop - top;
+    lastTop = top;
+    if (resized) { resized = false; return; }
+    if (Math.abs(moved) < 0.5) return;
+    if (prefersReducedMotion(win) || typeof el.animate !== 'function') return;
+    // A glide still running hands over from where the element is drawn now.
+    let shown = 0;
+    (el.getAnimations?.() || []).forEach((anim) => {
+      if (anim.id !== FIXED_PLACE_GLIDE_ID) return;
+      try {
+        const matrix = new win.DOMMatrixReadOnly(win.getComputedStyle(el).transform);
+        shown = matrix.m42 || 0;
+      } catch { shown = 0; }
+      anim.cancel();
+    });
+    const from = moved + shown;
+    if (Math.abs(from) < 0.5) return;
+    const anim = el.animate(
+      [{ transform: `${base}translateY(${from}px)` }, { transform: `${base}translateY(0px)` }],
+      { duration: MOTION_MS.toast, easing: GLIDE_EASE_OUT },
+    );
+    anim.id = FIXED_PLACE_GLIDE_ID;
+  };
+
+  const tick = () => {
+    check();
+    frame = win.requestAnimationFrame(tick);
+  };
+  const onResize = () => { resized = true; };
+  win.addEventListener('resize', onResize);
+  let observer = null;
+  if (typeof win.MutationObserver === 'function' && win.document?.body) {
+    observer = new win.MutationObserver(check);
+    observer.observe(win.document.body, {
+      subtree: true,
+      childList: true,
+      attributes: true,
+      attributeFilter: ['class', 'aria-hidden'],
+    });
+  }
+  if (typeof win.requestAnimationFrame === 'function') frame = win.requestAnimationFrame(tick);
+
+  return () => {
+    if (frame && typeof win.cancelAnimationFrame === 'function') win.cancelAnimationFrame(frame);
+    win.removeEventListener('resize', onResize);
+    observer?.disconnect();
+  };
+}
+
 
 // More than one UndoToast can be mounted (viewer + Home); count the visible
 // ones so the <html> flag clears only when the last one goes.
@@ -77,6 +159,13 @@ export function UndoToast({ toast, onDismiss, className = '' }) {
     return () => markOpen(-1);
   }, [visible]);
 
+  const nodeRef = useRef(null);
+  // translateX(-50%) is the toast's own centring (UndoToast.css).
+  useLayoutEffect(() => {
+    if (!visible) return undefined;
+    return watchFixedPlace(nodeRef.current, { baseTransform: 'translateX(-50%)' });
+  }, [visible]);
+
   if (!shown) return null;
 
   // UX: Undo button is the single action — 5/6s timer auto-dismisses on
@@ -98,6 +187,7 @@ export function UndoToast({ toast, onDismiss, className = '' }) {
   // sheet: a delete made in an open sheet showed its Undo behind the sheet.
   const node = (
     <div
+      ref={nodeRef}
       // `className` lets a host style its own toast (the home's: hub.css
       // .undo-toast.hub-undo-toast) — a wrapper class cannot reach it in <body>.
       className={`undo-toast${className ? ` ${className}` : ''}${leaving ? ' undo-toast--leaving' : ''}`}

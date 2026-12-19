@@ -4,17 +4,17 @@ const calloutHandles = (page) => page.locator(
   '[data-callout-part^="textBox-t"], [data-callout-part^="textBox-b"]',
 );
 
-async function chooseSelectionMode(page, label) {
-  await page.locator('[data-select-mode-trigger="true"]').click();
-  await page.getByRole('menuitemradio', { name: new RegExp(`^${label}`) }).click();
-}
-
 async function selectCalloutWithTextSelect(page) {
-  await chooseSelectionMode(page, 'Text Select');
+  // A second click at the same point starts editing. Test distinct selections.
+  await page.waitForTimeout(550);
+  await page.keyboard.press('Shift+v');
+  await expect(page.getByRole('button', { name: 'Text Select', exact: true }).first()).toHaveAttribute('aria-pressed', 'true');
   const box = await page.locator('[data-callout-part="textBox"]').first().boundingBox();
   expect(box).not.toBeNull();
   await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
-  await expect(calloutHandles(page)).toHaveCount(4);
+  // Each corner has separate paint and hit targets at touch sizes.
+  await expect.poll(() => calloutHandles(page).evaluateAll(nodes =>
+    new Set(nodes.map(node => node.dataset.calloutPart)).size)).toBe(4);
 }
 
 test.describe('Text Select callout deselection', () => {

@@ -1,0 +1,221 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { JSDOM } from 'jsdom';
+import { act, createElement as h } from 'react';
+import * as React from 'react';
+import * as runtime from 'react/jsx-runtime';
+import { createRoot } from 'react-dom/client';
+import { transformWithOxc } from 'vite';
+import * as colors from '../src/utils/userColors.js';
+import * as identity from '../src/components/presenceIdentity.js';
+import * as shared from '../src/services/sharedTemplates.js';
+import * as activity from '../src/projectItems/projectActivity.js';
+import * as items from '../src/projectItems/projectItems.js';
+import * as suiteApps from '../src/suite/suiteApps.js';
+import * as access from '../src/projectAccess/projectAccess.js';
+
+// Use the real components and state. Resolve only local models, replacing
+// network clients and shell widgets so no test can contact a service.
+async function load(file, deps) {
+  const source = readFileSync(new URL('../src/' + file + '.jsx', import.meta.url), 'utf8');
+  const { code } = await transformWithOxc(source, file + '.jsx', { lang: 'jsx' });
+  const mocks = { react: React, 'react/jsx-runtime': runtime, ...deps };
+  const js = code
+    .replace(/^import\s+['"][^'"]+\.css['"];?$/gm, '')
+    .replace(/^import\s+([^;]+?)\s+from\s+['"]([^'"]+)['"];?/gm, (_, names, path) => {
+      const binding = names.startsWith('{') ? names.replace(/\s+as\s+/g, ': ') : '{default: ' + names + '}';
+      return 'const ' + binding + ' = deps[' + JSON.stringify(path) + '] || {};';
+    })
+    .replace(/^export async function /gm, 'async function ')
+    .replace(/^export default /gm, 'out.default = ')
+    .replace(/^export function (\w+)/gm, 'const $1 = out.$1 = function $1');
+  const out = {};
+  new Function('deps', 'out', js)(mocks, out);
+  return out;
+}
+
+function mount(t, phone) {
+  const dom = new JSDOM('<main></main>', {url:'https://survey.invalid'});
+  Object.defineProperty(dom.window, 'innerWidth', { value: phone ? 390 : 1440 });
+  const before = Object.getOwnPropertyDescriptors(globalThis);
+  const globals = { window: dom.window, document: dom.window.document, IS_REACT_ACT_ENVIRONMENT: true };
+  for (const [key,value] of Object.entries(globals)) Object.defineProperty(globalThis,key,{value,configurable:true});
+  const root = createRoot(document.querySelector('main'));
+  t.after(async () => {
+    await act(async () => root.unmount());
+    dom.window.close();
+    for (const key of Object.keys(globals)) {
+      if (before[key]) Object.defineProperty(globalThis,key,before[key]);
+      else delete globalThis[key];
+    }
+  });
+  return (Component,props) => act(async () => root.render(h(Component,props)));
+}
+const project = {id:'f1100000-1000-4000-b000-000000000001', name:'West'};
+const click = node => act(async () => node.click());
+const query = s => document.querySelector(s);
+const button = name => [...document.querySelectorAll('button')].find(n=>n.textContent===name);
+const dialog = ({title,children,footer})=>h('section',null,h('h2',null,title),children,footer);
+const shell = { Avatar:()=>null, EmptyState:()=>null, Icon:()=>null };
+
+for (const phone of [true,false]) {
+  const mode=phone?'Phone':'Web';
+  test(mode+' Project activity loads every tied timestamp across a full page and retries errors',async t=>{
+    const render=mount(t,phone);
+    const rows=Array.from({length:activity.ACTIVITY_PAGE+3},(_,i)=>({
+      id:String(400-i), actor_id:'me', action:'document_added',subject_name:'Plan '+i,
+      created_at:i===activity.ACTIVITY_PAGE+2?'2026-03-14T14:59:00Z':'2026-03-14T15:00:00Z',
+    }));
+    let fail=false;
+    const supabase={from(table){
+      assert.equal(table,'project_events');
+      let available=rows, limit;
+      return {
+        select(){return this;},
+        eq(key,value){assert.equal(key,'project_id'); assert.equal(value,project.id); return this;},
+        order(){return this;},
+        limit(n){limit=n;return this;},
+        lt(field,value){available=rows.filter(r=>r[field]<value);return this;},
+        or(filter){
+          const last=rows[activity.ACTIVITY_PAGE-1];
+          assert.equal(filter,'created_at.lt.'+last.created_at+',and(created_at.eq.'+last.created_at+',id.lt.'+last.id+')');
+          available=rows.filter(r=>r.created_at<last.created_at||(r.created_at===last.created_at&&r.id<last.id));
+          return this;
+        },
+        then(resolve){resolve(fail?{error:{message:'offline'}}:{data:available.slice(0,limit)});},
+      };
+    }};
+    const Panel=(await load('projectItems/ProjectActivityPanel',{
+      '../home/HubShell':shell, '../components/presenceIdentity.js':{presenceInitials:()=>''},
+      '../supabaseClient':{supabase,isSupabaseAvailable:()=>true}, './projectActivity.js':activity,'./projectItems.js':items,
+    })).default;
+    await render(Panel,{project,phone});
+    const labels=()=>[...document.querySelectorAll('[data-activity-event]')].map(n=>n.querySelector('.project-activity__text').textContent);
+    assert.equal(labels().length,activity.ACTIVITY_PAGE);
+    fail=true;
+    await click(query('[data-activity-more]'));
+    assert.ok(query('[role=alert]'));
+    assert.equal(labels().length,activity.ACTIVITY_PAGE);
+    fail=false;
+    await click(query('[data-activity-more]'));
+    assert.deepEqual(labels(),rows.map(r=>'Teammate added '+r.subject_name));
+    assert.equal(query('[role=alert]'),null);
+    assert.equal(query('[data-activity-more]'),null);
+  });
+
+  test(mode+' Project Plot drawings group, link, import and switch project safely', async t=>{
+    const render=mount(t,phone);
+    const drawings=[{id:'b',name:'Drawing B'}], imports=[];
+    const Plot=(await load('projectItems/ProjectPlotDrawings',{
+      '../supabaseClient.js':{supabase:{}},'../featureFlags.js':{releaseChannel:()=>'nightly'},'../suite/suiteApps.js':suiteApps,
+      '../suite/plotImports.js':{listPlotImports:async(_client,_list,id)=>({rows:id===project.id?drawings:[]}),plotImportLabel:()=> 'Import source PDFs'},
+      '../home/SuiteImportModal.jsx':{PlotImportActions:({row,onImport})=>h('button',{onClick:()=>onImport(row)},'Import')},
+    })).default;
+    const props={project,grouped:true,walkthru:h('p',null,'Walk A'),onImport:async row=>imports.push(row)};
+    await render(Plot,props);
+    assert.equal(query('h2').textContent,'From your Kal Voe account');
+    assert.deepEqual([...document.querySelectorAll('h3')].map(x=>x.textContent),['Walkthru','Plot']);
+    assert.match(query('main').textContent,/Walk A.*Drawing B/);
+    assert.equal(query('a').textContent,'Open Plot');
+    assert.equal(query('a').href,'https://plot.kalvoe.com/?nightly=1&project='+project.id);
+    assert.equal(query('a').rel,'noreferrer');
+    assert.match(query('main').textContent,/original plans/);
+    await render(Plot,{...props,grouped:false});
+    assert.equal(query('summary').textContent,'Plot drawings (1)');
+    await click(query('summary'));
+    assert.ok(query('details').open);
+    await click(button('Import'));
+    assert.deepEqual(imports,drawings);
+    await render(Plot,{...props,project:{id:'other',name:'Other'}});
+    assert.equal(query('a'),null);
+    assert.doesNotMatch(query('main').textContent,/Drawing B/);
+  });
+
+  test(mode+' Role guide cells reflect the permission matrix and Done closes',async t=>{
+    const render=mount(t,phone);
+    let done=0;
+    const guide=(await load('projectAccess/ProjectSettings',{'../components/DialogCard.jsx':{default:dialog},'../home/HubShell':shell,'./projectAccess.js':access})).RoleGuideDialog;
+    await render(guide,{onClose:()=>done++});
+    assert.equal(query('h2').textContent,'What can each role do?');
+    const labels=[...document.querySelectorAll('tbody [aria-label]')].map(n=>n.getAttribute('aria-label'));
+    assert.deepEqual(labels,access.ROLE_GUIDE.flatMap(r=>[r.owner,r.editor,r.viewer].map(v=>v?'Yes':'No')));
+    assert.ok(labels.includes('Yes')&&labels.includes('No'));
+    await click(button('Done'));
+    assert.equal(done,1);
+  });
+
+  test(mode+' Project export defaults to Current, routes sends only with files',async t=>{
+    const render=mount(t,phone), sends=[];
+    const Export=(await load('home/ProjectExportDialog',{
+      '../components/DialogCard.jsx':{default:dialog},'./HubShell':shell,'../theme':{Z_INDEX:{}},
+      '../components/ButtonGroup.jsx':{default:({options,value,onChange})=>options.map(o=>h('button',{key:o.value,'aria-pressed':value===o.value,onClick:()=>onChange(o.value)},o.label))},
+      '../hooks/useDatabase':{useStorage:()=>({})},'../featureFlags.js':{isFeatureOn:()=>false},'./projectExport.js':{exportProgressText:()=>''},
+    })).default;
+    const props={project,onSend:app=>sends.push(app),documents:[]};
+    await render(Export,props);
+    for(const app of ['Plot','Walkthru']) assert.equal(button('Send to '+app).disabled,true);
+    await render(Export,{...props,documents:[{id:'sample'}]});
+    assert.equal(button('Current').getAttribute('aria-pressed'),'true');
+    await click(button('All revisions'));
+    assert.equal(button('Current').getAttribute('aria-pressed'),'false');
+    await click(button('Current'));
+    assert.equal(button('Current').getAttribute('aria-pressed'),'true');
+    assert.deepEqual(sends,[]);
+    for(const app of ['Plot','Walkthru']) await click(button('Send to '+app));
+    assert.deepEqual(sends,['plot','walkthru']);
+  });
+}
+
+for(const phone of [true,false]){
+  const mode=phone?'Phone':'Web';
+  test(mode+' Project settings locks fields for viewers and opens role guide',async t=>{
+    const render=mount(t,phone);
+    const Settings=(await load('projectAccess/ProjectSettings',{
+      '../components/DialogCard.jsx':{default:dialog},'../home/HubShell':shell,'./projectAccess.js':access,
+      '../components/Tooltip':{useTooltip:()=>()=>({})},'../supabaseClient':{isSupabaseAvailable:()=>false},
+    })).default;
+    await render(Settings,{project,role:'viewer'});
+    assert.ok(query('[data-project-settings-name]').disabled);
+    assert.ok(query('[data-project-settings-description]').disabled);
+    assert.equal(query('[data-project-settings-save]'),null);
+    await click(query('[data-role-guide-open]'));
+    assert.ok(query('[data-role-guide]'));
+    await click(button('Done'));
+    assert.equal(query('[data-role-guide]'),null);
+    await render(Settings,{project,role:'editor'});
+    assert.equal(query('[data-project-settings-name]').disabled,false);
+    assert.ok(query('[data-project-settings-save]'));
+  });
+
+  test(mode+' Shared template owner badge names the sender and disappears for private templates',async t=>{
+    const render=mount(t,phone);
+    const Badge=(await load('components/SharedTemplateBadge',{
+      '../utils/userColors.js':colors,'./presenceIdentity.js':identity,
+      '../services/sharedTemplates.js':shared,'./Tooltip':{useTooltip:()=>()=>({})},
+    })).default;
+    await render(Badge,{sharedFrom:{ownerId:'w',ownerName:'West Test',role:'viewer'}});
+    const badge=query('[data-shared-template-owner=w]');
+    assert.equal(badge.textContent,'WT');
+    assert.equal(badge.getAttribute('data-shared-template-role'),'viewer');
+    assert.match(badge.getAttribute('aria-label'),/West Test/);
+    await render(Badge,{});
+    assert.equal(query('[data-shared-template-owner]'),null);
+  });
+}
+
+test('Web Subscribe now defers checkout to the click, using a fake destination only', async t=>{
+  const render=mount(t,false), calls=[];
+  const Checkout=(await load('components/StripeCheckout',{
+    '../supabaseClient':{supabase:{functions:{invoke:async(name,params)=>{
+      calls.push([name,params.body]);return {data:{url:'https://example.invalid/mock'}};
+    }}}},
+    '../utils/accountPlatform':{buildBillingReturnUrl:()=>'https://survey.invalid/',isPurchaseUiHidden:()=>false,
+      openDeferredExternalDestination:()=>({navigate:url=>calls.push(url)})},
+  })).default;
+  await render(Checkout,{tier:'test',billingPeriod:'yearly'});
+  assert.deepEqual(calls,[]);
+  await click(button('Subscribe now'));
+  assert.deepEqual(calls,[['create-checkout-session',{tier:'test',billingPeriod:'yearly',returnUrl:'https://survey.invalid/'}],'https://example.invalid/mock']);
+  assert.equal(button('Subscribe now').disabled,false);
+});

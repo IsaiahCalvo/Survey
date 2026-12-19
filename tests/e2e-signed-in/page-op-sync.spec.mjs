@@ -91,7 +91,14 @@ function expectSameMark(a, b, why) {
 
 async function newWindow(browser) {
   const ctx = await browser.newContext({ viewport: { width: 1400, height: 900 } });
-  await ctx.addInitScript(() => { try { localStorage.setItem('survey.flag.page-op-sync', '1'); } catch { /* none */ } });
+  // page-records (stable since Dec 7) replaces this reload path when it is
+  // on, so it is turned off by hand to test the reload path itself.
+  await ctx.addInitScript(() => {
+    try {
+      localStorage.setItem('survey.flag.page-op-sync', '1');
+      localStorage.setItem('survey.flag.page-records', '0');
+    } catch { /* none */ }
+  });
   await ctx.route((url) => !['data:', 'blob:'].includes(url.protocol) && !LOCAL_HOSTS.has(url.hostname), (route) => route.abort('blockedbyclient'));
   return ctx;
 }

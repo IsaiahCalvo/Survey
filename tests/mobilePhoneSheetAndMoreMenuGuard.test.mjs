@@ -159,7 +159,9 @@ test('phone sheets have no close X and take a swipe from anywhere', () => {
   assert.doesNotMatch(sidebar, /mobile-pdf-hub-close|mobile-history-close/);
   assert.doesNotMatch(mobileCss, /\.mobile-pdf-hub-close|\.mobile-history-close/);
   assert.doesNotMatch(mobileChrome, /<button type="button" aria-label="Close (annotation settings|active users)"/);
-  assert.match(mobileCss, /\.mobile-survey-sheet \.mobile-survey-close\[aria-label='Close Survey panel'\] \{\s*display: none !important;/);
+  assert.match(mobileCss, /\.mobile-survey-sheet \.mobile-survey-close\[aria-label='Close Survey'\] \{\s*display: none !important;/);
+  // The phone sheet's own close button carries that name, so the rule still hides it (#2334).
+  assert.match(survey, /className="mobile-survey-close"\s*aria-label="Close Survey"/);
 
   // Every sheet spreads the hook's sheetProps (ref + data-mobile-sheet) on its
   // root instead of wiring touch handlers to the grab handle only.

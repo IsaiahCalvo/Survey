@@ -19,43 +19,48 @@ export function useProjectActivity({ projectId, client = defaultClient } = {}) {
   const [loading, setLoading] = useState(live);
   const [more, setMore] = useState(false);
   const [error, setError] = useState(null);
-  const projectRef = useRef(projectId);
-  projectRef.current = projectId;
+  const request = useRef(null);
 
-  const read = useCallback(async (before = null) => {
-    let query = client.from('project_events').select(COLUMNS).eq('project_id', projectId)
-      .order('created_at', { ascending: false }).order('id', { ascending: false }).limit(ACTIVITY_PAGE + 1);
-    if (before) query = query.lt('created_at', before.created_at);
-    const { data, error: err } = await query;
-    return { rows: data || [], err };
-  }, [client, projectId]);
-
-  const reload = useCallback(async () => {
-    if (!live) return;
-    const forProject = projectId;
-    const { rows, err } = await read();
-    if (projectRef.current !== forProject) return;
-    setLoading(false);
-    if (err) { setError(err.message || 'load failed'); return; }
+  const load = useCallback(async (before = null) => {
+    if (!live || (before && request.current)) return;
+    const ticket = Symbol();
+    request.current = ticket;
+    setLoading(true);
     setError(null);
-    setMore(rows.length > ACTIVITY_PAGE);
-    setEvents(rows.slice(0, ACTIVITY_PAGE));
-  }, [live, projectId, read]);
+    try {
+      let query = client.from('project_events').select(COLUMNS).eq('project_id', projectId)
+        .order('created_at', { ascending: false }).order('id', { ascending: false }).limit(ACTIVITY_PAGE + 1);
+      // A single bulk edit can create more than one page at the same time.
+      // Continue after both sort keys so those events still appear.
+      if (before) query = query.or(`created_at.lt.${before.created_at},and(created_at.eq.${before.created_at},id.lt.${before.id})`);
+      const { data, error: err } = await query;
+      if (request.current !== ticket) return;
+      if (err) throw err;
+      const rows = data || [];
+      setMore(rows.length > ACTIVITY_PAGE);
+      setEvents((cur) => {
+        const page = rows.slice(0, ACTIVITY_PAGE);
+        if (!before) return page;
+        const seen = new Set(cur.map((e) => e.id));
+        return [...cur, ...page.filter((e) => !seen.has(e.id))];
+      });
+    } catch {
+      if (request.current === ticket) setError(before ? 'more' : 'reload');
+    } finally {
+      if (request.current === ticket) {
+        request.current = null;
+        setLoading(false);
+      }
+    }
+  }, [client, live, projectId]);
 
-  const loadMore = useCallback(async () => {
-    if (!live || !events.length) return;
-    const forProject = projectId;
-    const last = events[events.length - 1];
-    const { rows, err } = await read(last);
-    if (projectRef.current !== forProject || err) return;
-    setMore(rows.length > ACTIVITY_PAGE);
-    setEvents((cur) => {
-      const seen = new Set(cur.map((e) => e.id));
-      return [...cur, ...rows.slice(0, ACTIVITY_PAGE).filter((e) => !seen.has(e.id))];
-    });
-  }, [events, live, projectId, read]);
+  const reload = useCallback(() => load(), [load]);
+  const loadMore = useCallback(() => {
+    if (events.length && more) return load(events[events.length - 1]);
+  }, [events, more, load]);
 
   useEffect(() => {
+    setError(null);
     setEvents([]);
     setMore(false);
     if (!live) { setLoading(false); return undefined; }
@@ -63,7 +68,10 @@ export function useProjectActivity({ projectId, client = defaultClient } = {}) {
     reload();
     const onVisible = () => { if (document.visibilityState === 'visible') reload(); };
     document.addEventListener('visibilitychange', onVisible);
-    return () => document.removeEventListener('visibilitychange', onVisible);
+    return () => {
+      request.current = null;
+      document.removeEventListener('visibilitychange', onVisible);
+    };
   }, [live, reload]);
 
   return { live, events, loading, more, error, reload, loadMore };
@@ -92,7 +100,7 @@ export default function ProjectActivityPanel({ project, lookupMember, documents 
     <div className={`project-activity${phone ? ' is-phone' : ''}`} data-project-activity>
       <div className="project-activity__scroll slim-scroll">
         {data.loading && !data.events.length ? <div className="project-activity__note">Loading activity…</div> : null}
-        {!data.loading && !data.events.length ? (
+        {!data.loading && !data.error && !data.events.length ? (
           <EmptyState icon="clock" line="No activity yet" description="Files added, renamed or archived, new revisions, issue and task changes and team changes show here." />
         ) : null}
         {groups.map((group) => (
@@ -120,10 +128,17 @@ export default function ProjectActivityPanel({ project, lookupMember, documents 
             })}
           </section>
         ))}
-        {data.more ? (
-          <button type="button" className="btn project-activity__more" data-activity-more onClick={data.loadMore}>Load more</button>
+        {data.error ? (
+          <div role="alert" className="project-activity__note">
+            {data.error === 'more' ? 'Could not load older activity.' : 'Could not load activity.'}
+          </div>
         ) : null}
-        {data.error ? <div className="project-activity__note">Activity could not load. It will try again when you come back.</div> : null}
+        {data.more || data.error ? (
+          <button type="button" className="btn project-activity__more" data-activity-more
+            disabled={data.loading} onClick={data.error === 'reload' ? data.reload : data.loadMore}>
+            {data.loading ? 'Loading…' : data.error ? 'Retry' : 'Load more'}
+          </button>
+        ) : null}
       </div>
     </div>
   );

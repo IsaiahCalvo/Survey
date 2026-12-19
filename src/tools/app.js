@@ -147,7 +147,7 @@ const TOOLS = {
     async run([file], opts, progress) {
       let groups;
       if (opts.mode === 'each') groups = everyN(file.pages, 1);
-      else if (opts.mode === 'every') groups = everyN(file.pages, Math.max(1, Math.floor(Number(opts.every) || 1)));
+      else if (opts.mode === 'every') groups = everyN(file.pages, Number(opts.every));
       else groups = parseRangeGroups(opts.ranges, file.pages);
       const parts = await splitPdf(file.bytes, groups, (g, n) => progress(`File ${g + 1} of ${n}`));
       return parts.map((bytes, i) => pdfOut(`${base(file.name)}-pages-${formatPageSet(groups[i]).replace(/, /g, '_')}.pdf`, bytes));
@@ -443,7 +443,7 @@ const custom = T.makeView?.({ h });
 
 const S = { files: [], opts: {}, busy: false, error: '', result: null, moreOpen: false };
 let surveyHandoffError = '';
-let sendingToSurvey = false;
+let sendingFile = false;
 let keySeq = 0;
 // The text box an 'insert' option types into.
 let lastText = null;
@@ -499,6 +499,18 @@ const ACCEPTS = {
 }[ACCEPT];
 
 async function addFiles(list) {
+  if (S.busy || sendingFile) return;
+  surveyHandoffError = '';
+  try {
+    await openFiles(list);
+  } catch (err) {
+    console.error(err);
+    S.error = err instanceof ToolError ? err.message : 'Could not open the file. Check that it’s available on this device and try again.';
+    setBusy(null);
+  }
+}
+
+async function openFiles(list) {
   const wanted = [...list].filter(ACCEPTS.test);
   if (!wanted.length) {
     S.error = ACCEPTS.wrong;
@@ -550,7 +562,12 @@ async function addFiles(list) {
     } else if (ACCEPT === 'image' && !isTiffFile(file)) {
       item.url = URL.createObjectURL(file);
     }
-    if (T.prepare) await T.prepare(item, setBusy);
+    try {
+      if (T.prepare) await T.prepare(item, setBusy);
+    } catch (err) {
+      dispose(item);
+      throw err;
+    }
     S.files.push(item);
   }
   if (S.files.length && (!MULTIPLE || !Object.keys(S.opts).length)) S.opts = defaults(S.files[0]);
@@ -761,7 +778,7 @@ function organizeView() {
     const tile = h('div', { class: 'ptile', draggable: 'true' }, slot, h('span', { class: 'pnum' }, String(n)), h('div', { class: 'pturn' },
       h('button', { type: 'button', class: 'ibtn', 'aria-label': `Move page ${n} earlier`, disabled: k === 0, onclick: () => move(k, k - 1), html: ICON.back }),
       h('button', { type: 'button', class: 'ibtn', 'aria-label': `Turn page ${n} right`, onclick: () => { o.turns += 1; slot.style.setProperty('--turn', `${o.turns * 90}deg`); }, html: ICON.right }),
-      h('button', { type: 'button', class: 'ibtn', 'aria-label': `Remove page ${n}`, onclick: () => { order.splice(k, 1); render(); }, html: ICON.x }),
+      h('button', { type: 'button', class: 'ibtn', 'aria-label': `Remove page ${n}`, disabled: order.length === 1, onclick: () => { order.splice(k, 1); render(); }, html: ICON.x }),
       h('button', { type: 'button', class: 'ibtn', 'aria-label': `Move page ${n} later`, disabled: k === order.length - 1, onclick: () => move(k, k + 1), html: ICON.fwd })));
     tile.addEventListener('dragstart', (e) => { e.dataTransfer.setData('text/x-tool-row', String(k)); tile.classList.add('dragging'); });
     tile.addEventListener('dragend', () => tile.classList.remove('dragging'));
@@ -938,13 +955,6 @@ async function run() {
         // These all go in one ZIP, so hand each to the browser as it's made.
         outputs.push(...got.map(({ bytes, ...o }) => (bytes ? { ...o, ...blobOut(o.name, bytes, o.type) } : o)));
       }
-      // Two inputs with the same name would overwrite each other in the ZIP.
-      const seen = new Map();
-      for (const o of outputs) {
-        const n = seen.get(o.name) || 0;
-        seen.set(o.name, n + 1);
-        if (n) o.name = o.name.replace(/(\.[a-z0-9]+)?$/i, ` (${n + 1})$1`);
-      }
     } else {
       outputs = await T.run(S.files, S.opts, progress, { batch: false });
     }
@@ -1001,29 +1011,35 @@ function resultView() {
     h('p', { class: 'rname' }, r.name, h('span', {}, ` · ${fmtSize(sizeOf(r))}`)),
     h('div', { class: 'ract' },
       h('button', { type: 'button', class: 'btn primary lg', onclick: () => saveFile(r.blob || r.bytes, r.name, r.type) }, r.saveLabel || 'Download'),
-      h('button', { type: 'button', class: 'btn ghost lg', onclick: () => { S.result = null; render(); } }, 'Back'),
-      h('button', { type: 'button', class: 'btn ghost lg', onclick: () => { disposeAll(); S.result = null; render(); } }, 'Start over')),
+      h('button', { type: 'button', class: 'btn ghost lg', disabled: sendingFile, onclick: () => { surveyHandoffError = ''; S.result = null; render(); } }, 'Back'),
+      h('button', { type: 'button', class: 'btn ghost lg', disabled: sendingFile, onclick: () => { disposeAll(); S.result = null; render(); } }, 'Start over')),
     r.type === PDF_TYPE && r.bytes
       ? h('div', { class: 'rapp' },
         h('p', {}, 'Want to mark it up? Survey adds pens, shapes, clouds and counts, free.'),
-        h('button', { type: 'button', class: 'btn ghost', onclick: () => openInSurvey(r), disabled: sendingToSurvey }, 'Open in Survey'))
+        h('button', { type: 'button', class: 'btn ghost', onclick: () => openInSurvey(r), disabled: sendingFile }, 'Open in Survey'))
       : h('p', { class: 'fine' }, 'Want to mark up PDFs? ', h('a', { href: `${surveyApp}/?open=app` }, 'Open Survey free'), '.'),
     r.type === PDF_TYPE && NEXT.length
       ? h('div', { class: 'rnext' }, h('p', {}, 'Continue with'),
-        h('div', { class: 'rnext-btns' }, NEXT.map(([id, name]) => h('button', { type: 'button', class: 'btn ghost', onclick: () => continueWith(r, id) }, name))))
+        h('div', { class: 'rnext-btns' }, NEXT.map(([id, name]) => h('button', { type: 'button', class: 'btn ghost', disabled: sendingFile, onclick: () => continueWith(r, id) }, name))))
       : '');
 }
 
 // Send the result straight to another tool page, no download and pick again.
 // It waits in this browser's storage and the next page takes it on load.
 async function continueWith(r, id) {
+  if (sendingFile) return;
+  sendingFile = true;
+  surveyHandoffError = '';
+  render();
   try {
     const { putHandoff, NEXT_TOOL } = await import('./handoff.js');
     await putHandoff(r.bytes, r.name, NEXT_TOOL);
     window.location.assign(`/tools/${id}?from=handoff`);
   } catch {
-    S.error = 'This browser blocked passing the file on. Download it, then choose it on the next tool.';
-    S.result = null;
+    surveyHandoffError = 'Could not pass the file to the next tool. Download it and choose it there.';
+  } finally {
+    // The browser can restore this exact page when the user goes back.
+    sendingFile = false;
     render();
   }
 }
@@ -1041,30 +1057,27 @@ async function takeHandedFile() {
 
 // Pass the PDF to Survey without uploading it.
 async function openInSurvey(r) {
-  if (onSuite) {
-    if (sendingToSurvey) return;
-    sendingToSurvey = true;
-    surveyHandoffError = '';
-    render();
-    try {
+  if (sendingFile) return;
+  sendingFile = true;
+  surveyHandoffError = '';
+  render();
+  try {
+    if (onSuite) {
       const file = new File([r.bytes], r.name, { type: PDF_TYPE });
       await sendToolPdf(file, TOOL_ID, S.result === r);
-    } catch {
-      surveyHandoffError = 'Survey could not open the file. Allow pop-ups and try again, or download the PDF and open it in Survey.';
-    } finally {
-      sendingToSurvey = false;
-      render();
+    } else {
+      const { putHandoff } = await import('./handoff.js');
+      await putHandoff(r.bytes, r.name);
+      noteFreeToolStep('opened', TOOL_ID);
+      window.location.assign('/?open=tools');
     }
-    return;
-  }
-  try {
-    const { putHandoff } = await import('./handoff.js');
-    await putHandoff(r.bytes, r.name);
-    noteFreeToolStep('opened', TOOL_ID);
-    window.location.assign('/?open=tools');
   } catch {
-    // Private windows can block storage; the app still opens, just empty.
-    window.location.assign('/?open=app');
+    surveyHandoffError = onSuite
+      ? 'Survey could not open the file. Allow pop-ups and try again, or download the PDF and open it in Survey.'
+      : 'Could not pass this file to Survey. Download the PDF and open it in Survey.';
+  } finally {
+    sendingFile = false;
+    render();
   }
 }
 
@@ -1100,12 +1113,12 @@ function render() {
     h('button', { type: 'button', class: 'btn ghost', onclick: pickFiles, disabled: !!S.busy }, MULTIPLE ? 'Add more' : 'Change file'));
   const hint = T.hint && h('p', { class: 'thint' }, T.hint);
   const action = h('div', { class: 'tbar' },
-    h('button', { type: 'button', class: 'btn primary lg', onclick: T.act ? () => T.act(S.files[0], { openInSurvey }) : run, disabled: !!S.busy || sendingToSurvey }, S.busy ? 'Working…' : root.dataset.action),
+    h('button', { type: 'button', class: 'btn primary lg', onclick: T.act ? () => T.act(S.files[0], { openInSurvey }) : run, disabled: !!S.busy || sendingFile }, S.busy ? 'Working…' : root.dataset.action),
     surveyHandoffError && T.act && h('button', {
       type: 'button', class: 'btn ghost', onclick: () => saveFile(S.files[0].bytes, S.files[0].name, PDF_TYPE),
     }, 'Download PDF'),
     h('span', { class: 'tprog', 'data-progress': true, 'aria-live': 'polite' }, S.busy && S.busy !== 'Working…' ? S.busy : ''));
-  root.replaceChildren(h('div', { class: 'work' }, head, hint || '', h('div', { class: 'wbody' }, h('div', { class: 'wview' }, view), optionsView() || ''), err || '', action));
+  root.replaceChildren(h('div', { class: 'work' }, head, hint || '', h('div', { class: 'wbody', inert: !!S.busy }, h('div', { class: 'wview' }, view), optionsView() || ''), err || '', action));
 }
 
 

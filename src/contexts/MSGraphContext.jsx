@@ -10,6 +10,7 @@ import { createContext, useContext, useState, useEffect, useCallback, useRef } f
 import { useAuth } from './AuthContext';
 import { authenticateTeamsMicrosoft, isTeamsTab } from '../teams/teamsHost';
 import { supabase, isSupabaseAvailable } from '../supabaseClient';
+import { disconnectMicrosoft } from '../services/disconnectMicrosoft';
 import { buildConnectionMarkerRow, buildMainAuthAccount } from '../services/microsoftConnectionMarker';
 import {
     cleanMicrosoftReturnUrl,
@@ -362,21 +363,6 @@ export const MSGraphProvider = ({ children }) => {
         state.inFlight = runRefresh();
         return state.inFlight;
     }, [setGraphClient, setIsAuthenticated, setNeedsReconnect, user]);
-
-    // Remove connection
-    const removeConnection = useCallback(async () => {
-        if (!user || !isSupabaseAvailable()) return;
-
-        try {
-            await supabase
-                .from('connected_services')
-                .delete()
-                .eq('user_id', user.id)
-                .eq('service_name', 'microsoft');
-        } catch (err) {
-            // Silently fail
-        }
-    }, [user]);
 
     // Update last_used timestamp
     const updateLastUsed = useCallback(async () => {
@@ -923,15 +909,13 @@ export const MSGraphProvider = ({ children }) => {
 
     const logout = async () => {
         try {
-            if (isMainAuthAvailable()) {
-                try {
-                    await window.electronAPI.microsoftSignOut(); // clears the main-process MSAL cache
-                } catch {
-                    // Best-effort; the marker row below is removed regardless.
-                }
-            }
+            setError(null);
+            await disconnectMicrosoft(
+                isSupabaseAvailable() ? supabase : null,
+                user?.id,
+                isMainAuthAvailable() ? () => window.electronAPI.microsoftSignOut() : null
+            );
             custodyRef.current = null;
-            await removeConnection();
             setAccount(null);
             setIsAuthenticated(false);
             setGraphClient(null);
@@ -944,6 +928,7 @@ export const MSGraphProvider = ({ children }) => {
             writeRefreshBlockUntil(0);
         } catch (err) {
             setError(err.message);
+            throw err;
         }
     };
 

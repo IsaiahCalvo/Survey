@@ -250,10 +250,8 @@ export async function upsertAnnotations(annotations) {
  * whether deleting a checklist item should hard-delete (count === 0) or
  * trigger the archive confirmation flow (count > 0).
  *
- * Uses the Postgres jsonb `?` (key-exists) operator on the
- * `annotation_data->'checklistResponses'` path. We only count rows where
- * the key is actually present — markers that never recorded a response
- * for that item won't show up.
+ * Check both the current checklist_responses map and the legacy copy in
+ * annotation_data. A marker with both fields still counts only once.
  *
  * THE MISSING `document_id` FILTER IS DELIBERATE — do not "fix" it (KAL-282,
  * re-confirmed 2026-08-19). A checklist item belongs to a TEMPLATE, and a
@@ -267,58 +265,66 @@ export async function upsertAnnotations(annotations) {
  * concern — RLS already restricts these rows to documents the caller can
  * access.
  *
- * Returns 0 on error (fail-open to hard-delete confirm path keeps the UI
- * usable when Supabase is unreachable). Non-fatal — callers should treat
- * a 0 count as "safe to hard-delete without confirm".
+ * Only a verified zero permits permanent deletion. An unavailable count
+ * leaves the item in the template until the user can retry.
  *
  * @param {string} itemId
- * @returns {Promise<number>}
+ * @returns {Promise<number|null>}
  */
 export async function countSurveyMarkersReferencingChecklistItem(itemId) {
-  if (!itemId || typeof itemId !== 'string') return 0;
-  try {
-    const { count, error } = await supabase
-      .from('document_annotations')
-      .select('annotation_id', { count: 'exact', head: true })
-      .in('annotation_type', SURVEY_MARKER_TYPE_VALUES)
-      .not('annotation_data->checklistResponses', 'is', null)
-      .filter('annotation_data->checklistResponses', 'cs', JSON.stringify({ [itemId]: {} }));
-    if (error) {
-      // The `cs` (contains) operator with an empty-object stub may be over-strict
-      // against rows where the response has extra fields — fall back to a fetch +
-      // count-in-memory pass that's accurate but more bytes over the wire.
-      console.warn('[ChecklistArchive] count via cs filter failed, falling back:', error);
-      return await countSurveyMarkersReferencingChecklistItemFallback(itemId);
+  if (!itemId || typeof itemId !== 'string') return null;
+  // PostgREST parses the OR expression. Imported keys with punctuation or
+  // numeric-only keys (which can mean array offsets) use the page scan.
+  if (/^[A-Za-z_][A-Za-z0-9_-]*$/.test(itemId)) {
+    try {
+      const { count, error } = await supabase
+        .from('document_annotations')
+        .select('annotation_id', { count: 'exact', head: true })
+        .in('annotation_type', SURVEY_MARKER_TYPE_VALUES)
+        .or(`checklist_responses->${itemId}.not.is.null,annotation_data->checklistResponses->${itemId}.not.is.null`);
+      if (!error && Number.isSafeInteger(count) && count >= 0) return count;
+    } catch (err) {
+      console.warn('[ChecklistArchive] count failed, falling back:', err);
     }
-    return typeof count === 'number' ? count : 0;
-  } catch (err) {
-    console.warn('[ChecklistArchive] count threw, falling back:', err);
-    return await countSurveyMarkersReferencingChecklistItemFallback(itemId);
   }
+  return countSurveyMarkersReferencingChecklistItemFallback(itemId);
 }
 
 async function countSurveyMarkersReferencingChecklistItemFallback(itemId) {
+  let cursor = null;
+  let count = 0;
   try {
-    const { data, error } = await supabase
-      .from('document_annotations')
-      .select('annotation_data')
-      .in('annotation_type', SURVEY_MARKER_TYPE_VALUES)
-      .not('annotation_data', 'is', null)
-      .limit(5000);
-    if (error || !Array.isArray(data)) return 0;
-    let n = 0;
-    for (const row of data) {
-      const resp = row?.annotation_data?.checklistResponses;
-      if (resp && typeof resp === 'object' && Object.prototype.hasOwnProperty.call(resp, itemId)) {
-        n += 1;
+    // Read just the response maps. A server cap can make even a non-final
+    // page shorter than requested, so only an empty page ends the scan.
+    for (;;) {
+      let query = supabase
+        .from('document_annotations')
+        .select('id,checklist_responses,legacy:annotation_data->checklistResponses')
+        .in('annotation_type', SURVEY_MARKER_TYPE_VALUES)
+        .order('id', { ascending: true })
+        .limit(SUPABASE_PAGE_SIZE);
+      if (cursor !== null) query = query.gt('id', cursor);
+      const { data, error } = await query;
+      if (error || !Array.isArray(data)) return null;
+      if (!data.length) return count;
+      for (const row of data) {
+        // A missing projection or malformed import cannot prove zero usage.
+        if (!row || (!Object.hasOwn(row, 'checklist_responses') && !Object.hasOwn(row, 'legacy'))) return null;
+        for (const answers of [row.checklist_responses, row.legacy]) {
+          if (answers != null && (typeof answers !== 'object' || Array.isArray(answers))) return null;
+        }
+        if (Object.hasOwn(row.checklist_responses ?? {}, itemId) || Object.hasOwn(row.legacy ?? {}, itemId)) {
+          count += 1;
+        }
       }
+      const last = data[data.length - 1].id;
+      if (last == null || last === cursor) return null;
+      cursor = last;
     }
-    return n;
   } catch {
-    return 0;
+    return null;
   }
 }
-
 
 /**
  * Delete multiple annotations by annotation_ids.

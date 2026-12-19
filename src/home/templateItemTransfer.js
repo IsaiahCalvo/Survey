@@ -1,3 +1,5 @@
+import { copyLines } from '../services/conditionalLines.js';
+
 // The destination dialog operates on the editor's rich model. Keep a moved
 // item's IDs; a copied item's entire child tree gets new IDs.
 export function transferTemplateItems(templates, { kind, mode, sourceTemplateId, sourceModuleId, destinationTemplateId, destinationModuleId, ids }, mintId, resolveEntityStyle) {
@@ -16,7 +18,12 @@ export function transferTemplateItems(templates, { kind, mode, sourceTemplateId,
   if (!picked.length || picked.length !== selected.size) return { ok: false, reason: 'The selected items are no longer here.' };
   const name = (item) => String(kind === 'entity' ? item.role : item.name || '').trim().toLowerCase();
   if (mode === 'move' && picked.some((item) => (targetItems || []).some((other) => other.id === item.id || name(other) === name(item)))) return { ok: false, reason: 'The destination already has an item with this name.' };
-  const copyCategory = (item) => ({ ...item, id: mintId('c'), items: (item.items || []).map((child) => ({ ...child, id: mintId('i') })) });
+  const copyCategory = (item) => ({
+    ...item,
+    id: mintId('c'),
+    items: copyLines(item.items, () => mintId('i')),
+    ...(item.types?.length ? { types: item.types.map((type) => ({ ...type, id: mintId('ct') })) } : {}),
+  });
   const usedNames = new Set((targetItems || []).map(name));
   const added = picked.map((original) => {
     // Picker edits stay outside the roster until save. Carry the live style

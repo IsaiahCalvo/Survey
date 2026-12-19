@@ -107,8 +107,14 @@ function leasePaths({ leaseRoot, taskId, accounts = [], worktreePath }) {
   };
 }
 
+// The designated suite agent signs in by single-use link. A reservation
+// records the identity only. Never put a link or an OTP into the journal.
+const SUITE_AGENT = 'kalvoe-claude@agentmail.to';
+
 function publicAccounts(accounts) {
-  return accounts.map(({ baseline, email, userId }) => ({ baseline, email, userId }));
+  return accounts.map(({ baseline, email, userId, authMethod }) => ({
+    baseline, email, userId, ...(authMethod ? { authMethod } : {}),
+  }));
 }
 
 function resolveAccountBundle(credentials, accountAssignments) {
@@ -131,7 +137,12 @@ function resolveAccountBundle(credentials, accountAssignments) {
     if (emailMatch !== userMatch) {
       throw new Error(`${email} and ${userId} do not identify the same credential`);
     }
-    if (!emailMatch.password) {
+    const agentLink = emailMatch.authMethod === 'agent-link';
+    if (agentLink && (email !== SUITE_AGENT || 'password' in emailMatch ||
+        !/^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i.test(userId))) {
+      throw new Error('Only the designated passwordless suite agent can use agent-link');
+    }
+    if (!agentLink && !emailMatch.password) {
       throw new Error(`Credential for ${email} is missing a password`);
     }
     if (seenEmails.has(email) || seenUserIds.has(userId)) {
@@ -139,7 +150,9 @@ function resolveAccountBundle(credentials, accountAssignments) {
     }
     seenEmails.add(email);
     seenUserIds.add(userId);
-    return { baseline, email, password: emailMatch.password, userId };
+    return agentLink
+      ? { baseline, email, authMethod: 'agent-link', userId }
+      : { baseline, email, password: emailMatch.password, userId };
   });
 }
 
@@ -329,6 +342,7 @@ export function assertTestAccountLease({ taskId, worktreePath, leaseRoot, token 
       || lock.leaseToken !== token
       || lock.account?.email !== expected.email
       || lock.account?.userId !== expected.userId
+      || lock.account?.authMethod !== expected.authMethod
     ) {
       throw new Error(`Account lease lock mismatch: ${path}`);
     }
@@ -343,6 +357,7 @@ export function assertTestAccountLease({ taskId, worktreePath, leaseRoot, token 
 export function loadVerifiedTestAccounts({
   env = process.env,
   minimumAccounts = 1,
+  authMethod = 'password',
 } = {}) {
   const required = [
     'SURVEY_TEST_LEASE_TASK',
@@ -368,6 +383,9 @@ export function loadVerifiedTestAccounts({
     throw new Error(
       `Harness requires ${minimumAccounts} leased accounts; task has only ${assignment.accounts.length}`,
     );
+  }
+  if (assignment.accounts.some(account => (account.authMethod || 'password') !== authMethod)) {
+    throw new Error('Leased authentication method does not match the harness');
   }
   return assignment.accounts;
 }

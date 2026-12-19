@@ -35,10 +35,15 @@ shared Wi-Fi, and it keeps working when this Mac is offline.
 
 Safari fallback, same hosted UI, no install: `https://surveytool.app/mobile`.
 
-**Expo Go cannot certify Google sign-in.** Expo Go does not own Survey's custom
-OAuth return scheme, so `App.tsx` deliberately refuses the native Google flow
-when `Constants.executionEnvironment === ExecutionEnvironment.StoreClient`. Use
-the Survey development app (below) to test identity.
+**Google and Microsoft sign-in work in Expo Go (KAL-947).** The page asks
+the shell to open the sign-in page in the phone's own sign-in sheet, and the
+code comes back to the page. In Expo Go, Supabase returns straight to Expo
+Go's own address (`exp://u.expo.dev/...` and `exp://*.exp.direct/...` are on
+Supabase's list of return addresses; a Metro address on the local Wi-Fi such
+as `exp://192.168.x.x:8081` is not, so use `--tunnel`). The installed app
+returns through `https://survey.kalvoe.com/auth/native-return`, which forwards
+the code to `com.kalvoe.survey.expo://auth-callback`. The installed app keeps
+the native Google client for Google.
 
 ## Push the next update
 

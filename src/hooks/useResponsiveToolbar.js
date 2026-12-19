@@ -197,8 +197,12 @@ function usableRowSpan(rowRect) {
   return { left, right };
 }
 
-export default function useResponsiveToolbar({ hostRef, formatRowRef, enabled, overflowSlotsRef }) {
+export default function useResponsiveToolbar({ hostRef, formatRowRef, enabled, overflowSlotsRef, widestLoadoutTools = 8 }) {
   const [plan, setPlan] = useState(DEFAULT_TOOLBAR_PLAN);
+  // How many tools the longest loadout of this layout holds; read at plan
+  // time so a new count re-plans on the next render without a new callback.
+  const widestToolsRef = useRef(widestLoadoutTools);
+  widestToolsRef.current = widestLoadoutTools;
   const planRef = useRef(plan);
   planRef.current = plan;
   const cacheRef = useRef(new Map());
@@ -266,7 +270,11 @@ export default function useResponsiveToolbar({ hostRef, formatRowRef, enabled, o
       // The tool gutter drawn now (wider on a touch-first screen).
       // Reserve Survey's room even while hidden, so its appearance shifts
       // only the loadout, never Draw / Shapes / Text, at narrow widths too.
-      loadoutReserve: widestSubtoolsWidth(toolGap) + surveyRoom,
+      // The longest loadout of this layout (owner 2026-12-08: the Text row
+      // fits at 1440 with your picture at the bar's right end): the icons
+      // sit left of centre for the whole session rather than that row
+      // running into More with room to spare on the left.
+      loadoutReserve: widestSubtoolsWidth(toolGap, widestToolsRef.current) + surveyRoom,
       spanLeft: canvasLeft,
       spanRight: canvasRight,
       clusterNaturalLeft: clusterRect.left - hostRect.left + hostScrollLeft + drawnShift,

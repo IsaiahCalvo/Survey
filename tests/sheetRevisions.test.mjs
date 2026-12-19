@@ -111,8 +111,8 @@ test('a real PDF title block reads, upright or sideways, and the file name fills
   assert.deepEqual(named, { sheetNumber: 'E201', sheetLabel: 'E-201', revision: '4', source: 'file-name' });
 });
 
-test('the flag is beta and seeded, the columns exist, and the upload asks in sheet mode', () => {
-  assert.equal(FEATURE_FLAGS['sheet-revisions'].stage, 'beta');
+test('the flag is stable (rollout) and seeded, the columns exist, and the upload asks in sheet mode', () => {
+  assert.equal(FEATURE_FLAGS['sheet-revisions'].stage, 'rollout');
   const migration = readFileSync(new URL('../supabase/migrations/20261109203000_sheet_revisions.sql', import.meta.url), 'utf8');
   assert.match(migration, /add column if not exists sheet_number text/);
   assert.match(migration, /add column if not exists sheet_revision text/);

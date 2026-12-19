@@ -3,6 +3,9 @@ import { createClient } from 'npm:@supabase/supabase-js@2.110.8';
 import { deleteStripeCustomer, runAccountDeletionStages } from '../_shared/accountDeletion.ts';
 import { isAgentSession, AGENT_REFUSED_MESSAGE } from '../_shared/agentSession.ts';
 import { parseBody, s } from '../_shared/inputSchema.js';
+import { plotR2Env } from '../_shared/plotJobFile.js';
+import { removePlotFiles } from '../_shared/plotAccountDeletion.js';
+import { r2ConfigFromEnv } from '../_shared/r2.js';
 
 type AdminClient = ReturnType<typeof createClient<any>>;
 
@@ -20,6 +23,7 @@ const json = (status: number, body: Record<string, unknown>) => new Response(JSO
 
 type StoredObject = { bucket_id: string; name: string };
 type SidecarMove = { name: string; document_id: string };
+type PlotFile = { job_id: string; key: string };
 
 // PostgREST caps each response at max_rows, which may be below the asked
 // range, so page until a response comes back empty.
@@ -36,10 +40,12 @@ async function readAllRows<T>(admin: AdminClient, fn: string, userId: string): P
   return rows;
 }
 
-// Names PDFs, sidecars, avatars, survey media and thumbnails. Media is keyed
-// by document id, so this must run while the document rows still exist.
+// Names PDFs, sidecars, avatars, survey media, thumbnails and the person's
+// own Walkthru files (not the ones Walkthru just handed to another member of a
+// shared organization). Media is keyed by document id, so this must run while
+// the document rows still exist.
 const listOwnedStorage = (admin: AdminClient, userId: string) =>
-  readAllRows<StoredObject>(admin, 'account_deletion_storage_objects', userId);
+  readAllRows<StoredObject>(admin, 'account_deletion_storage_objects_suite', userId);
 
 const listSidecarMoves = (admin: AdminClient, userId: string) =>
   readAllRows<SidecarMove>(admin, 'account_deletion_sidecar_moves', userId);
@@ -79,6 +85,42 @@ async function removeOwnedStorage(admin: AdminClient, objects: StoredObject[]) {
       if (error) throw new Error(`Could not remove stored files: ${error.message}`);
     }
   }
+}
+
+// Plot job files in R2 (bucket plot-files): every file of every job in a
+// Project the person owns. The jobs go with the projects in the last stage,
+// so until then a retry still finds the files that are left.
+const listPlotFiles = (admin: AdminClient, userId: string) =>
+  readAllRows<PlotFile>(admin, 'account_deletion_plot_files', userId);
+
+// Counts only: never a key, a name or a user id.
+const logPlotFiles = (event: string, fields: Record<string, unknown> = {}) => {
+  try {
+    console.log(JSON.stringify({ fn: 'delete-account', event, ...fields }));
+  } catch {
+    /* logging must never throw */
+  }
+};
+
+async function removeOwnedPlotFiles(admin: AdminClient, userId: string, config: ReturnType<typeof r2ConfigFromEnv>) {
+  await removePlotFiles({
+    rows: await listPlotFiles(admin, userId),
+    config,
+    forget: async (keys: string[]) => {
+      const { error } = await admin.rpc('account_deletion_forget_plot_files', { target_user_id: userId, p_keys: keys });
+      if (error) throw new Error(`Could not update Plot's file list: ${error.message}`);
+    },
+    log: logPlotFiles,
+  });
+}
+
+// Walkthru shares this auth user. Its delete guard refuses anyone with a walk
+// or an organization until walkthru.prepare_account_deletion has handed shared
+// organizations to the next member; without this the Auth delete failed after
+// every Survey row and file was already gone (#2491).
+async function prepareSuiteDeletion(admin: AdminClient, userId: string) {
+  const { error } = await admin.rpc('account_deletion_prepare_suite', { target_user_id: userId });
+  if (error) throw new Error(`Could not prepare Walkthru data for deletion: ${error.message}`);
 }
 
 async function deleteOwnedRows(admin: AdminClient, userId: string) {
@@ -131,6 +173,13 @@ Deno.serve(async (req) => {
       httpClient: Stripe.createFetchHttpClient(),
     }) : null;
 
+    // Like billing above: when Plot files exist but R2 is not configured here,
+    // say so before anything is removed instead of failing halfway.
+    const plotConfig = r2ConfigFromEnv(plotR2Env((name: string) => Deno.env.get(name)));
+    if (!plotConfig && (await listPlotFiles(admin, user.id)).length) {
+      return json(503, { error: 'Account deletion cannot remove your Plot files right now. Please try again later.' });
+    }
+
     let storedObjects: StoredObject[] = [];
     let sidecarMoves: SidecarMove[] = [];
     await runAccountDeletionStages({
@@ -139,6 +188,8 @@ Deno.serve(async (req) => {
       cancelBilling: async () => {
         if (stripe) await deleteStripeCustomer(stripe, subscription?.stripe_customer_id);
       },
+      // Before anything is removed, so a refusal leaves the account whole.
+      prepareSuite: () => prepareSuiteDeletion(admin, user.id),
       deleteDatabaseRows: async () => {
         storedObjects = await listOwnedStorage(admin, user.id);
         sidecarMoves = await listSidecarMoves(admin, user.id);
@@ -147,12 +198,15 @@ Deno.serve(async (req) => {
       removeStorage: async () => {
         await moveKeptSidecars(admin, sidecarMoves);
         await removeOwnedStorage(admin, storedObjects);
+        await removeOwnedPlotFiles(admin, user.id, plotConfig);
       },
       deleteAuthUser: async () => {
         // The emptied projects outlive the rows stage so a retry can still
-        // find unmoved sidecars. Delete them here: left to cascade from the
-        // auth user, their metric trigger writes a usage row for the user
-        // being deleted and the delete fails.
+        // find unmoved sidecars. Delete them here, which takes their issues
+        // and walk links with them. (Left to cascade from the auth user, their
+        // metric trigger used to write a usage row for the user being deleted
+        // and fail the delete; record_usage_metric now skips that row.)
+        // Walks the person owns cascade from the auth user.
         const { error: projectsError } = await admin.from('projects').delete().eq('user_id', user.id);
         if (projectsError) throw new Error(`Could not remove projects: ${projectsError.message}`);
         const { error } = await admin.auth.admin.deleteUser(user.id);
