@@ -3,15 +3,10 @@ import { test, expect } from '@playwright/test';
 // KBD-01 E2E: Delete/Backspace with single-selected callout removes it
 // from the store with undo support. Focus-guarded when text input focused.
 //
-// Plan 14-02 Task 3 un-skipped the input-focus-guard test. Plan 14-03
-// Task 3 un-skips the four callout-selection tests now that the
-// selectedCalloutIds state + callout-part drag + dispatch are wired.
-// Tests runtime-skip gracefully if the SVG isn't mounted.
-
 test.describe('KBD-01 delete callout keyboard', () => {
   test.beforeEach(async ({ page }) => {
-    await page.goto('/');
-    await page.waitForLoadState('networkidle').catch(() => {});
+    await page.goto('/?testPdf=order-pages.pdf');
+    await expect(page.locator('.survey-pdfjs-page-div[data-page-number="1"] canvas').first()).toBeVisible({ timeout: 30_000 });
   });
 
   test('Delete is suppressed while typing in an INPUT', async ({ page }) => {
@@ -34,102 +29,54 @@ test.describe('KBD-01 delete callout keyboard', () => {
     expect(stillFocused).toBe('test-input');
   });
 
-  // UX: helper — create a callout via the Q tool drag. Returns true if
-  // the callout was successfully created, false if the environment
-  // didn't have a mounted SVG.
+  const callouts = page => page.locator('[data-callout-id] [data-callout-part="textBox"]');
+  const ids = page => callouts(page).evaluateAll(nodes => [
+    ...new Set(nodes.map(node => node.closest('[data-callout-id]').dataset.calloutId)),
+  ]);
+
   async function createOneCallout(page) {
-    const svgLocator = page.locator('svg[data-svg-annotation-layer]').first();
-    const svgBox = await svgLocator.boundingBox().catch(() => null);
-    if (!svgBox) return false;
-    await page.keyboard.press('q').catch(() => {});
-    await page.mouse.move(svgBox.x + 200, svgBox.y + 300);
+    const box = await page.locator('.survey-pdfjs-page-div[data-page-number="1"]').boundingBox();
+    await page.keyboard.press('q');
+    await page.mouse.move(box.x + 100, box.y + 140);
     await page.mouse.down();
-    await page.mouse.move(svgBox.x + 400, svgBox.y + 350, { steps: 10 });
+    await page.mouse.move(box.x + 320, box.y + 220, { steps: 10 });
     await page.mouse.up();
-    const count = await page.locator('[data-callout-id]').count();
-    return count > 0;
+    await expect.poll(() => ids(page)).toHaveLength(1);
+    await expect(page.locator('textarea:focus, [contenteditable="plaintext-only"]:focus, [contenteditable="true"]:focus')).toHaveCount(1);
+    await page.keyboard.type('Keep this note');
   }
 
-  test('Delete key removes selected callout', async ({ page }) => {
-    const created = await createOneCallout(page);
-    if (!created) {
-      test.skip(true, 'Could not create a test callout in this env');
-      return;
-    }
-    // UX: switch to select tool, click the callout to select it,
-    // then press Delete and verify it's gone.
-    await page.keyboard.press('v').catch(() => {});
-    const calloutEl = page.locator('[data-callout-id]').first();
-    await calloutEl.locator('[data-callout-part="textBox"]').click().catch(() => {});
-    const before = await page.locator('[data-callout-id]').count();
+  async function selectCallout(page) {
+    await createOneCallout(page);
+    await page.getByRole('button', { name: 'Rectangle Select', exact: true }).first().click();
+    const box = await callouts(page).first().boundingBox();
+    await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
+    await expect(page.getByRole('button', { name: 'Delete', exact: true }).first()).toBeVisible();
+  }
+
+  for (const key of ['Delete', 'Backspace']) {
+    test(key + ' removes the selected callout', async ({ page }) => {
+      await selectCallout(page);
+      await page.keyboard.press(key);
+      await expect(callouts(page)).toHaveCount(0);
+    });
+  }
+
+  test('Delete edits the text without removing the callout', async ({ page }) => {
+    await createOneCallout(page);
+    await page.keyboard.press('ControlOrMeta+a');
+    await page.keyboard.press('ArrowLeft');
     await page.keyboard.press('Delete');
-    const after = await page.locator('[data-callout-id]').count();
-    expect(after).toBeLessThan(before);
+    await expect.poll(() => ids(page)).toHaveLength(1);
+    await expect(page.locator('textarea:focus, [contenteditable="plaintext-only"]:focus, [contenteditable="true"]:focus')).toHaveCount(1);
   });
 
-  test('Backspace key removes selected callout', async ({ page }) => {
-    const created = await createOneCallout(page);
-    if (!created) {
-      test.skip(true, 'Could not create a test callout in this env');
-      return;
-    }
-    await page.keyboard.press('v').catch(() => {});
-    const calloutEl = page.locator('[data-callout-id]').first();
-    await calloutEl.locator('[data-callout-part="textBox"]').click().catch(() => {});
-    const before = await page.locator('[data-callout-id]').count();
-    await page.keyboard.press('Backspace');
-    const after = await page.locator('[data-callout-id]').count();
-    expect(after).toBeLessThan(before);
-  });
-
-  test('Delete is suppressed while editing callout text in Fabric hidden textarea', async ({ page }) => {
-    const created = await createOneCallout(page);
-    if (!created) {
-      test.skip(true, 'Could not create a test callout in this env');
-      return;
-    }
-    await page.keyboard.press('v').catch(() => {});
-    // UX: double-click the text hit area to enter edit mode — Plan 14-03
-    // Task 2's handleAnnotationDoubleClick callout branch dispatches
-    // onRequestEditMode(calloutId, 'callout') which routes through
-    // handleRequestCalloutEditMode → FabricEditCanvas. The hidden textarea
-    // has class .fabric-hidden-textarea and should consume Delete keys.
-    const calloutTextEl = page.locator('[data-callout-id] [data-callout-part="text"]').first();
-    await calloutTextEl.dblclick().catch(() => {});
-    // Give Fabric.js time to attach the hidden textarea
-    const hiddenTextarea = page.locator('.fabric-hidden-textarea').first();
-    const textareaExists = await hiddenTextarea.count();
-    if (textareaExists === 0) {
-      test.skip(true, 'Fabric hidden textarea not attached in this env');
-      return;
-    }
-    const before = await page.locator('[data-callout-id]').count();
+  test('Undo restores the deleted callout', async ({ page }) => {
+    await selectCallout(page);
     await page.keyboard.press('Delete');
-    const after = await page.locator('[data-callout-id]').count();
-    // UX: count should be unchanged — the focus guard
-    // (.fabric-hidden-textarea closest() check in Plan 14-02) swallows
-    // Delete while editing, preventing annotation delete.
-    expect(after).toBe(before);
-  });
-
-  test('Delete creates an undo checkpoint (Cmd+Z restores the callout)', async ({ page }) => {
-    const created = await createOneCallout(page);
-    if (!created) {
-      test.skip(true, 'Could not create a test callout in this env');
-      return;
-    }
-    await page.keyboard.press('v').catch(() => {});
-    const calloutEl = page.locator('[data-callout-id]').first();
-    await calloutEl.locator('[data-callout-part="textBox"]').click().catch(() => {});
-    const before = await page.locator('[data-callout-id]').count();
-    await page.keyboard.press('Delete');
-    const afterDelete = await page.locator('[data-callout-id]').count();
-    expect(afterDelete).toBeLessThan(before);
-    // UX: undo via Cmd+Z (or Ctrl+Z). addHistoryCheckpoint in
-    // handleDeleteSelectedCallouts (Plan 14-03 Task 1 App.jsx) captures
-    // the pre-delete state so the callout comes back.
-    await page.keyboard.press('Meta+z').catch(() => page.keyboard.press('Control+z'));
-    const afterUndo = await page.locator('[data-callout-id]').count();
-    expect(afterUndo).toBe(before);
+    await expect(callouts(page)).toHaveCount(0);
+    await page.keyboard.press('ControlOrMeta+z');
+    await expect.poll(() => ids(page)).toHaveLength(1);
+    await expect(page.getByText('Keep this note', { exact: true }).first()).toBeVisible();
   });
 });

@@ -14,6 +14,7 @@ export function hubGuide() {
     ['plot', '/docs/plot', 'Plot', 'Build plan sets, use Typicals and run the Plot CLI.'],
     ['kalvoe', '/docs/agents', 'AI agents', 'Connect through WebMCP, remote MCP or the local Plot CLI.'],
     ['kalvoe', '#suite-workflow', 'Suite workflow (.kvjob)', 'Carry a walk into design and bring field changes back.'],
+    ['kalvoe', '/docs/troubleshooting', 'Get help', 'Account and billing help, shortcuts and fixes for common messages.'],
   ];
   return {
     nav: 'Overview',
@@ -30,6 +31,14 @@ export function hubGuide() {
         bullet('Verify the install in Survey', 'Use the items on the issued plans to record checklist answers, status and field notes. Export the field return from Survey using the original package.'),
         bullet('Review and apply the return in Plot', 'Preview numbered field changes. Resolve any ambiguous Device matches and accept only the changes you want to keep. Plot records accepted changes as one undo step.'),
       ], 'ol') + p(`See ${link('/docs/plot#job-handoff', 'Plot commands for the handoff')} or ${link('/docs/agents#prompt-recipes', 'ask an agent to help')}.`), 'field changes package import export handoff as built stage field return'],
+      ['help-and-reference', 'Help and reference', list([
+        `${link('/docs/account', 'Accounts and billing')}: sign in, plan limits, cancel, export and delete.`,
+        `${link('/docs/requirements', 'Requirements')}: devices, browsers, offline work and file size limits.`,
+        `${link('/docs/shortcuts', 'Keyboard shortcuts')} for all three apps.`,
+        `${link('/docs/troubleshooting', 'Troubleshooting')}: find the message you see and what to do.`,
+        `${link('/docs/glossary', 'Glossary')}: app terms and trade terms such as IDF, home run and riser.`,
+        `${link('/docs/developers', 'Developer documentation')}: architecture, the .kvjob and .plt formats, and APIs.`,
+      ]) + p(`Also see the ${link('/changelog', 'changelog')}, ${link('/security', 'security overview')} and ${link('/support', 'support')}.`), 'help account billing shortcuts troubleshooting glossary developers changelog security support'],
       ['choose-an-app', 'Choose an app', p(`Each app can be used on its own. See ${link('/pricing', 'plans and free tiers')} or ${link('/compare', 'how the suite compares')} with PDF, field and CAD tools.`)],
     ],
   };
@@ -76,7 +85,7 @@ export function surveyGuide(app) {
         'Use the live sync status to check whether edits have reached both sides. Keep the sheet connected and online for the exchange.',
       ], 'ol'), 'Excel Microsoft 365 OneDrive Google Sheets two way live spreadsheets sync workbook export'],
       ['devices-and-shortcuts', 'Devices and keyboard shortcuts', p(`Survey is available on the web on phones, tablets and computers. Native iOS and Android builds and Electron desktop builds for macOS and Windows have separate release channels. The ${link('https://survey.kalvoe.com/devices', 'public device guide')} points to the browser for general access.`) + table('Common Survey shortcuts', ['Action', 'Default key'], shortcuts.map(([name, key]) => [name, `<kbd>${esc(key)}</kbd>`])), 'native iOS Android desktop Mac Windows phones ipad keyboard shortcuts hotkeys'],
-      ['agent-access', 'Survey WebMCP and hosted MCP', p(`Use WebMCP with your signed-in Survey tab, or connect a remote client through Streamable HTTP at ${link('https://survey.kalvoe.com/mcp', 'survey.kalvoe.com/mcp')} or ${link('https://survey.kalvoe.com/mcp', 'survey.kalvoe.com/mcp')}. Use the same host throughout OAuth sign-in. An approved read-only ${code('sat_')} token also works. Read ${agents}.`), 'agent API connector WebMCP MCP OAuth remote hosted token'],
+      ['agent-access', 'Survey WebMCP and hosted MCP', p(`Use WebMCP with your signed-in Survey tab, or connect a remote client through Streamable HTTP at ${link('https://survey.kalvoe.com/mcp', 'survey.kalvoe.com/mcp')}. An approved read-only ${code('sat_')} token also works. Read ${agents}.`), 'agent API connector WebMCP MCP OAuth remote hosted token'],
       ['alternatives', 'Survey compared with PDF review tools', guideCompare('Survey', [
         [link(SOURCES.adobe, 'Adobe Acrobat'), 'Choose Acrobat for PDF editing, redaction, scan conversion and e-signature workflows. Choose Survey when the work is measured plans and field checklist data tied to each marker.'],
         [link(SOURCES.drawboard, 'Drawboard Projects'), 'Choose Projects for drawing revision review, issue tracking and coordinated markup. Choose Survey when verification uses reusable item checklists and spreadsheet outputs.'],
@@ -115,6 +124,7 @@ export function walkthruGuide(app) {
       ['alternatives', 'Walkthru compared with field tools', guideCompare('Walkthru', [
         [link(SOURCES.autodeskField, 'Autodesk Construction Cloud / PlanGrid'), 'Autodesk Forma Build covers project-wide construction workflows and is Autodesk’s path for PlanGrid users. Walkthru focuses on a site visit and its handoff to the systems design team.'],
         [link(SOURCES.fieldwire, 'Fieldwire'), 'Fieldwire has plan-based task management, checklists and reporting. Walkthru is a fit when the core job is capturing conversations and evidence at points on a floor plan.'],
+        [link(SOURCES.companycam, 'CompanyCam'), 'CompanyCam is built for job photo documentation, with reports and checklists across many jobs. Walkthru ties each photo, note and recording to a point on the floor plan and hands the walk to design.'],
         ['Camera roll and spreadsheet', 'Manual capture works for a small visit. Walkthru keeps the floor, point, media and export together so the office can trace each finding to the plan.'],
       ]) + p(`See the ${comparison}.`)],
     ],

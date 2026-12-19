@@ -168,11 +168,18 @@ for (const [layout, use] of Object.entries(LAYOUTS)) {
 
         // Empty space: no menu at all, and not the browser's either.
         await page.evaluate(() => { window.__lastContextMenu = null; });
-        const panelBox = await visible(page.locator('.spaces-panel')).boundingBox();
+        // The phone sheet settles to its empty size after the delete (and the
+        // Undo toast comes in): measure the spot once the sheet has settled,
+        // and it must be the panel's own empty space.
         const viewportHeight = page.viewportSize().height;
-        const emptyX = panelBox.x + panelBox.width / 2;
-        const emptyY = Math.min(panelBox.y + panelBox.height, viewportHeight) - 40;
-        expect(await page.evaluate(([x, y]) => Boolean(document.elementFromPoint(x, y)?.closest('.spaces-panel')), [emptyX, emptyY])).toBe(true);
+        let emptyX = 0;
+        let emptyY = 0;
+        await expect.poll(async () => {
+          const panelBox = await visible(page.locator('.spaces-panel')).boundingBox();
+          emptyX = panelBox.x + panelBox.width / 2;
+          emptyY = Math.min(panelBox.y + panelBox.height, viewportHeight) - 40;
+          return page.evaluate(([x, y]) => Boolean(document.elementFromPoint(x, y)?.closest('.spaces-panel')), [emptyX, emptyY]);
+        }, { timeout: 5_000 }).toBe(true);
         await page.mouse.click(emptyX, emptyY, { button: 'right' });
         await expect.poll(() => page.evaluate(() => window.__lastContextMenu)).toEqual({ prevented: true });
         await expect(page.getByRole('menu').filter({ visible: true })).toHaveCount(0);

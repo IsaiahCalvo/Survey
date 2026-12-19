@@ -13,21 +13,29 @@ const pageMenu = async (page, index) => {
   return page.getByRole('menu', { name: `Page ${index + 1} actions`, exact: true });
 };
 
-test('page deletion uses app confirmation; Cut pastes and saves', async ({ page }) => {
+test('page deletion saves immediately and offers Undo; Cut pastes and saves', async ({ page }) => {
   const nativeDialogs = [];
   page.on('dialog', dialog => { nativeDialogs.push(dialog.type()); dialog.dismiss(); });
   await page.getByRole('button', { name: 'Pages', exact: true }).click();
   await pageMenu(page, 0);
   await page.getByRole('menuitem', { name: 'Delete', exact: true }).click();
-  await expect(page.getByRole('dialog', { name: 'Delete page 1?' })).toBeVisible();
-  await page.getByRole('button', { name: 'Cancel', exact: true }).click();
+  // Page deletion is immediate. The app's Undo action must restore the page
+  // before the next operation, with a successful save at each step.
+  const savedCount = () => page.evaluate(() => window.__surveyPageOps?.savedCount || 0);
+  const toast = page.getByRole('alert').filter({ hasText: 'Deleted page 1' });
+  await expect(toast).toBeVisible();
+  await expect(page.getByRole('dialog', { name: 'Delete page 1?' })).toHaveCount(0);
+  await expect(page.locator('[data-page-card]')).toHaveCount(7);
+  await expect.poll(savedCount).toBe(1);
+  await toast.getByRole('button', { name: 'Undo', exact: true }).click();
+  await expect.poll(savedCount).toBe(2);
   expect(nativeDialogs).toEqual([]);
   await expect(page.locator('[data-page-card]')).toHaveCount(8);
   await pageMenu(page, 0);
   await page.getByRole('menuitem', { name: 'Cut', exact: true }).click();
   await pageMenu(page, 2);
   await page.getByRole('menuitem', { name: 'Paste below', exact: true }).click();
-  await expect.poll(() => page.evaluate(() => window.__surveyPageOps?.savedCount || 0)).toBe(1);
+  await expect.poll(savedCount).toBe(3);
   expect(await page.evaluate(() => window.__surveyPageOps.failedCount)).toBe(0);
   await expect(page.locator('[data-page-card]')).toHaveCount(8);
 });
@@ -180,7 +188,12 @@ const drawSelectedPolygon = async (page) => {
   for (const [x, y] of [[.30, .25], [.70, .25], [.70, .50], [.30, .50]]) await page.mouse.click(box.x + width * x, box.y + height * y);
   await page.keyboard.press('Enter');
   await page.keyboard.press('v');
+  // A hollow polygon is picked on its stroke. Its empty interior clears
+  // the initial selection. Re-select away from the midpoint grabber.
+  await expect(page.locator('[data-add-vertex]')).toHaveCount(4);
   await page.mouse.click(box.x + width * .5, box.y + height * .375);
+  await expect(page.locator('[data-add-vertex]')).toHaveCount(0);
+  await page.mouse.click(box.x + width * .4, box.y + height * .25);
   await expect(page.locator('[data-add-vertex]')).toHaveCount(4);
 };
 const screenCenter = async (locator) => { const b = await locator.boundingBox(); return { x: b.x + b.width / 2, y: b.y + b.height / 2, r: b.width / 2 }; };
@@ -251,3 +264,46 @@ test('polygon grabbers keep one screen size and stay on their corners through a 
   expect(Math.max(...radii) - Math.min(...radii)).toBeLessThan(0.75);
   expect(Math.max(...samples.map(s => s.off))).toBeLessThan(1);
 });
+
+for (const zoom of [50, 400]) {
+  test(`line bend and endpoint snap within ten screen pixels at ${zoom}%`, async ({ page }) => {
+    const value = page.locator('[data-rail-zoom-button]:visible').first();
+    await value.click();
+    const field = page.getByRole('textbox', { name: 'Zoom percentage' });
+    await field.fill(String(zoom));
+    await field.press('Enter');
+    await expect(value).toHaveAttribute('aria-label', new RegExp(`\\b${zoom}%`));
+    const svg = page.locator('[data-svg-annotation-layer="1"]');
+    await expect.poll(async () => (await svg.boundingBox()).width).toBeCloseTo(600 * zoom / 100, 0);
+    const { x, y } = await screenCenter(svg);
+    const drag = async (at, dx, dy) => {
+      await page.mouse.move(at.x, at.y);
+      await page.mouse.down();
+      await page.mouse.move(at.x + dx, at.y + dy, { steps: 8 });
+      await page.mouse.up();
+    };
+    await page.keyboard.press('l');
+    await drag({ x: x - 85, y }, 170, 0);
+    await page.keyboard.press('v');
+    const bend = page.locator('circle[data-handle="midpoint"]');
+    const end = page.locator('circle[data-line-grabber="p2"]');
+    await expect(bend).toBeVisible();
+    const before = await screenCenter(bend);
+    const offset = async () => (await screenCenter(bend)).y - before.y;
+    // Outside the snap band the bend must follow even a small screen drag.
+    await drag(before, 0, 14);
+    await expect.poll(offset).toBeCloseTo(14, 0);
+    // Moving an endpoint along the chord must preserve that bend.
+    await drag(await screenCenter(end), 10, 0);
+    await expect.poll(offset).toBeGreaterThan(11);
+    // Bring the baseline within the snap band by moving just the endpoint.
+    // The straight line's center is now half the endpoint's 14 px offset.
+    await drag(await screenCenter(end), 0, 14);
+    await expect.poll(offset).toBeCloseTo(7, 0);
+    await page.getByRole('button', { name: 'Undo', exact: true }).click();
+    await expect.poll(offset).toBeGreaterThan(11);
+    // Back within the band the line straightens, even when zoomed out.
+    await drag(await screenCenter(bend), 0, -6);
+    await expect.poll(offset).toBeCloseTo(0, 0);
+  });
+}

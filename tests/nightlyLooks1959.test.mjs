@@ -25,22 +25,18 @@ test('#1960: menu rows ease hover and press under the suite look, never with `al
   assert.doesNotMatch(read('../src/styles/tokens.css').match(/html\[data-look="suite"\] \{[\s\S]*?\n\}/)[0], /\ball\b/);
 });
 
-test('#1961: with share-export-one the phone header shows one Share or export menu', () => {
+// Owner 2026-12-08: the one Share or export menu moved from the phone top bar
+// to the rail foot (where the hand was); its rows are the same.
+test('#1961: with share-export-one the phone shows one Share or export menu', () => {
   const src = read('../src/mobile/MobilePdfViewerChrome.jsx');
   assert.match(src, /const \[shareExportOne\] = useState\(\(\) => isFeatureOn\('share-export-one'\)\);/);
-  const start = src.indexOf('{shareExportOne ? (');
+  const start = src.indexOf('const shareItems = [');
   assert.ok(start > 0);
-  const menu = src.slice(start, src.indexOf(') : (', start));
-  assert.match(menu, /<ExportMenu/);
-  assert.match(menu, /triggerLabel="Share or export"/);
-  assert.match(menu, /triggerClassName="mobile-pdf-header__icon mobile-pdf-header__export"/);
+  const menu = src.slice(start, src.indexOf('].filter(Boolean);', start));
   // Share first, then the exports below a rule.
   assert.ok(menu.indexOf("label: 'Share…'") < menu.indexOf('separatorBefore: true'));
   for (const label of ['Export annotations (XFDF)', 'Export review package (ZIP)']) assert.ok(menu.includes(label), label);
+  assert.match(src, /label="Share or export"/);
   // The old separate Share button only shows with the flag off.
   assert.match(src, /\{!shareExportOne && isFeatureOn\('viewer-share'\) && \(/);
-  // The trigger wears the phone bar's own class, without the desktop inline look.
-  const em = read('../src/components/ExportMenu.jsx');
-  assert.match(em, /className=\{triggerClassName \|\| 'chrome-control'\}/);
-  assert.match(em, /style=\{triggerClassName \? undefined :/);
 });

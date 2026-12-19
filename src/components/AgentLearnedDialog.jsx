@@ -9,7 +9,14 @@ import { C } from '../uiPalette';
  * wording the Survey agent saved for this project, with a remove button on
  * each. Removing acts at once; Undo puts the last one back.
  */
-export default function AgentLearnedDialog({ store, projectId, canEdit = true, onClose }) {
+export default function AgentLearnedDialog(props) {
+  // A removed row belongs to one project. Remount before showing a new
+  // project or permission level so even a late removal cannot offer Undo there.
+  const key = [props.projectId, props.canEdit !== false].join(':');
+  return <ProjectLearnedDialog key={key} {...props} />;
+}
+
+function ProjectLearnedDialog({ store, projectId, canEdit = true, onClose }) {
   const tip = useTooltip();
   const [rows, setRows] = useState(() => store.cached(projectId));
   const [state, setState] = useState('loading');
@@ -92,7 +99,7 @@ export default function AgentLearnedDialog({ store, projectId, canEdit = true, o
           ))}
         </>
       ) : null}
-      {removed ? (
+      {canEdit && removed ? (
         <p className="agent-learned__undo" role="status">
           Removed "{removed.heard}".
           <button type="button" className="agent-learned__undo-btn" onClick={undo}>Undo</button>

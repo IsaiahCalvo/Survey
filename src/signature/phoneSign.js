@@ -70,8 +70,13 @@ export function unpackStrokes(payload) {
 export function phoneSignTokenFromPath(pathname) {
   const match = /^\/sign\/([^/?#]+)\/?$/.exec(pathname || '');
   if (!match) return null;
-  const token = decodeURIComponent(match[1]);
-  return UUID_RE.test(token) ? token.toLowerCase() : null;
+  try {
+    const token = decodeURIComponent(match[1]);
+    return UUID_RE.test(token) ? token.toLowerCase() : null;
+  } catch {
+    // A truncated escape sequence must still show the invalid-link screen.
+    return null;
+  }
 }
 
 /**

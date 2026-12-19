@@ -1,3 +1,4 @@
+import { setInkSize } from './inkControls.mjs';
 import { test, expect } from '@playwright/test';
 
 const TEST_PDF = '/?testPdf=clickable-link-test.pdf';
@@ -34,7 +35,7 @@ function polygonCenter(polygons) {
 }
 
 async function annotationIds(page) {
-  return page.locator('svg[data-svg-annotation-layer] [data-annotation-id]').evaluateAll(
+  return page.locator('svg[data-svg-annotation-layer="1"] g[data-annotation-id][data-pdf-annotation-id=""]').evaluateAll(
     (elements) => [...new Set(elements
       .map((element) => element.getAttribute('data-annotation-id'))
       .filter(Boolean))],
@@ -43,7 +44,7 @@ async function annotationIds(page) {
 
 async function waitForLocalEditor(page) {
   await page.goto(TEST_PDF);
-  await page.getByRole('button', { name: 'Draw' }).waitFor({ state: 'visible', timeout: 60_000 });
+  await page.getByRole('button', { name: 'Draw', exact: true }).waitFor({ state: 'visible', timeout: 60_000 });
   await expect.poll(
     () => page.evaluate(() => typeof window.__phase35GetAnnotationById),
     { timeout: 30_000 },
@@ -68,9 +69,7 @@ test('local-only partial erase uses the save fallback and survives a full reload
   const strokeEndX = pageBox.x + pageBox.width * 0.72;
 
   await page.keyboard.press('p');
-  const widthInput = page.locator('input[title="Width"]');
-  await widthInput.fill('20');
-  await widthInput.press('Enter');
+  await setInkSize(page, 20);
   await page.mouse.move(strokeStartX, strokeY);
   await page.mouse.down();
   await page.mouse.move(strokeEndX, strokeY, { steps: 30 });
@@ -78,7 +77,8 @@ test('local-only partial erase uses the save fallback and survives a full reload
 
   let annotationId = null;
   await expect.poll(async () => {
-    annotationId = (await annotationIds(page)).find((id) => !beforeIds.includes(id)) || null;
+    const ids = (await annotationIds(page)).filter(id => !beforeIds.includes(id));
+    annotationId = await page.evaluate(list => list.find(id => window.__phase35GetAnnotationById(id)?.polygons) || null, ids);
     return annotationId;
   }, { timeout: 15_000 }).not.toBeNull();
   const original = await page.evaluate(
@@ -89,8 +89,7 @@ test('local-only partial erase uses the save fallback and survives a full reload
   expect(pointInPolygonSet(crossingPoint, original.polygons)).toBe(true);
 
   await page.keyboard.press('Shift+E');
-  await widthInput.fill('24');
-  await widthInput.press('Enter');
+  await setInkSize(page, 24);
   const eraseX = pageBox.x + pageBox.width * 0.50;
   await page.mouse.move(eraseX, strokeY - 28);
   await page.mouse.down();
@@ -109,7 +108,7 @@ test('local-only partial erase uses the save fallback and survives a full reload
   expect(await page.evaluate(() => window.__lastEraseTransaction ?? null)).toBeNull();
 
   await page.reload();
-  await page.getByRole('button', { name: 'Draw' }).waitFor({ state: 'visible', timeout: 60_000 });
+  await page.getByRole('button', { name: 'Draw', exact: true }).waitFor({ state: 'visible', timeout: 60_000 });
   await expect.poll(
     () => page.evaluate(() => typeof window.__phase35GetAnnotationById),
     { timeout: 30_000 },

@@ -47,6 +47,35 @@ Do these in order, every time.
 - First hand-off to build and prove: Walkthru to Survey, on the Collier NYC
   walk (KAL-594 to KAL-597).
 
+## Signing in as an agent
+
+Agents test the live apps as their own account,
+`kalvoe-claude@agentmail.to`, never as the owner. Don't ask the owner to sign
+you in. The account has no password, and no password or token for it is kept
+anywhere. You sign in with a one-time link mailed to the agents' AgentMail
+inbox (KAL-928):
+
+1. Open `https://cvamwtpsuvxvjdnotbeg.supabase.co/functions/v1/agent-sign-in-link?app=walkthru`
+   in your browser (GET), or POST to it. It answers
+   `{"sent":true,...}` and never shows the link. It sends at most one link a
+   minute across all agents; a 429 means wait a minute.
+2. Read the newest mail in the `kalvoe-claude@agentmail.to` inbox with the
+   AgentMail tools. Its subject is "Walkthru sign-in link for the agent test
+   account".
+3. Open the link in your browser. It goes to the app's
+   `/auth/callback?token_hash=…&type=magiclink` and you land signed in.
+   A link works once, stops working after an hour, and stops working when
+   a newer link is sent, so always use the newest mail.
+
+One link signs you in to all three apps. Walkthru (walkthru.kalvoe.com),
+Survey (survey.kalvoe.com) and Plot (plot.kalvoe.com) share one sign-in on
+kalvoe.com, so after Walkthru's link opens, the other two open signed in as
+the same account (checked 2026-12-12). Ask with `app=walkthru` whichever app
+you are testing. Sign out when you are done.
+
+Never write the link, a token or a password into a repo, a PR, Linear, Slack
+or a chat. The Walkthru and Plot repos are public.
+
 ## Standing rules
 
 - Each app can be bought and used alone. Every app works offline and syncs
@@ -54,6 +83,16 @@ Do these in order, every time.
 - Suite parts in Survey and Walkthru sit behind the `suite` beta flag, shown
   only in Nightly. Plot needs no flag.
 - Database changes that add things are fine. Never lose customer data.
+- **A migration goes live by merge.** All three apps share Survey's
+  database, so a new migration reaches it only as a file merged into
+  Survey's `supabase/migrations` (Deploy production applies it). If you
+  apply one by hand (MCP `apply_migration`, the SQL editor), commit its
+  file to Survey's repo the same day under the version the database
+  recorded (`supabase_migrations.schema_migrations`), not the one you
+  wrote: the two differ. On 2026-12-16 two hand-applied ones stopped every
+  Survey deploy for hours. Survey's deploy now steps round such a file, and
+  its hourly monitor keeps an `alert` issue open until the repo has it
+  (KAL-947).
 - Use each app's real words (below). Matching is plain rules, never a best
   guess: library id first, else an exact name the user confirms.
 
@@ -162,13 +201,16 @@ Rayon exactly over time.
   icon and words, in every action menu and popover list (Survey's
   `--menu-font`, `--menu-item-pad-x`, `--menu-item-gap`). Plot's other
   chrome words stay 12px.
-- **Save status:** Survey's sync chip (`src/components/SyncStatusChip.jsx`):
-  a dot and a short word, with the details on click. Where there is no
-  room for the word (a narrow rail, a panel header), the dot shows alone
-  and the word is its tooltip, as in Survey's left rail. Its words where the
-  meaning is the same: "Up to date", "Saving...", "Offline", "Not saved".
-  Each app keeps its own spot for it (see "Where things sit") and its own
-  `ok`, `warn` and `danger` colours.
+- **Save status:** owner 2026-12-08: no separate sync chip or "Saved" word
+  in any app, on a desk or a phone. The dot on your own picture is the save
+  status, on its edge at 4:30, with a ring of the bar's own fill. A click
+  on the dot opens the details (the words, the sentence, Retry now); its
+  tooltip is the word. On a phone the dot is not a button of its own: the
+  picture opens Active users, which shows the words and Retry now. Its
+  words where the meaning is the same: "Up to date", "Saving...",
+  "Offline", "Not saved". Each app keeps its own `ok`, `warn` and `danger`
+  colours. Survey: `src/components/SyncStatusChip.jsx` (`badge`), on the
+  face from `src/components/PresenceAvatars.jsx` (`ownBadge`).
 
 ### Test reports on looks
 
@@ -199,8 +241,10 @@ token, then use it everywhere. When an app adds one, fill it in here.
 ## One colour set: shared greys, one accent per app
 
 Owner, 2026-11-23: all three apps use the same greys. Only the accent
-differs, one per app. Owner, 2026-11-24: Survey and Walkthru are dark only;
-Plot alone has a light mode and a dark mode.
+differs, one per app. Owner, 2026-11-24: Survey and Walkthru were made dark
+only. Owner, 2026-12-17 (KAL-907): the theme choices match across all three
+apps, so each has a light mode and a dark mode and the same Appearance
+setting (see "Light and dark").
 
 - **Plot: blue**, close to Rayon's.
 - **Walkthru: coral**, as it has always been.
@@ -216,8 +260,9 @@ Gold is Survey's accent alone.
 The light greys are Plot's own. The dark greys are Walkthru's own. Each
 accent has a bright tone with dark words for dark mode and a deeper tone with
 white words for light mode, because a bright accent is too pale to read on
-white. Survey and Walkthru use their light rows only where the page is white
-outside the app: their public web pages and their emails.
+white. Every app uses the light rows in light mode; Survey and Walkthru also
+use them where the page is white outside the app: their public web pages and
+their emails.
 
 ### The colours
 
@@ -301,11 +346,14 @@ alone.
 
 ### Light and dark
 
-- Survey and Walkthru are dark only (owner 2026-11-24). They have no
-  light mode and no Appearance setting. The rest of this list is for Plot.
-- Plot has one setting, **Appearance**: Light, Dark, or Match system.
-  It is saved on the device, not on the account. Until the user picks, Plot
-  opens light.
+- Owner 2026-12-17 (KAL-907): the three apps offer the same choices, in
+  the same place. Settings -> General has one row, **Appearance**, a
+  segmented control: Light, Dark, Match system.
+- It is saved on the device, not on the account, under the localStorage key
+  `kalvoe.appearance` (`"light"`, `"dark"` or `"system"`). Until the user
+  picks, the app opens dark.
+- Match system follows the device's `prefers-color-scheme` while the app is
+  open, not only at launch.
 - The choice sits on `<html>` as `data-theme="light"` or
   `data-theme="dark"`, with `color-scheme` set to match. Colour names take
   their values from that one attribute. A component never asks which mode
@@ -314,7 +362,7 @@ alone.
   wrong one.
 - Shadows are lighter in light mode. A floating thing in light mode also
   takes a `line` hairline, since a shadow alone is weak on white.
-- Every Plot screen is checked on screen in both modes before it ships.
+- Every screen is checked on screen in both modes before it ships.
 
 ### One font
 
@@ -348,16 +396,19 @@ fills a "to add" cell, or its theme ships, write it here.
 
 Survey: built (KAL-663, PR 1505). The look sits behind the Nightly flag
 `one-look`, and wears gold there (green from 2026-11-23, gold again from
-2026-11-24), dark only. The tab icon, public pages
+2026-11-24). The tab icon, public pages
 and emails still wear coral for everyone (PR 1510); they turn gold in one
 step when the look leaves Nightly (`docs/suite/survey-gold-flip.md`).
+Light mode and the Appearance setting came back on 2026-12-17 (KAL-907):
+`src/appearance.js`, the light values in `src/styles/tokens.css` under
+`html[data-theme="light"]`, dark until the user picks.
 
-Walkthru: built (KAL-663, PR 218), dark only. Its light mode and the
-Nightly flag `appearance` were removed on 2026-11-24, on the web and the
-phone.
+Walkthru: built (KAL-663, PR 218). Its light mode and the Nightly flag
+`appearance` were removed on 2026-11-24; the shared Appearance setting
+brings light mode back (KAL-907, 2026-12-17).
 
-Plot: built and shipped, no flag (KAL-663, PR 420). Plot opens light until
-the user picks. Its accent went back to blue on 2026-11-23, tab icon too.
+Plot: built and shipped, no flag (KAL-663, PR 420). Under the shared rule
+(KAL-907, 2026-12-17) it opens dark until the user picks. Its accent went back to blue on 2026-11-23, tab icon too.
 
 ## Where things sit
 
@@ -367,12 +418,17 @@ first, in all three repos.
 
 | Thing | Where | Survey | Walkthru | Plot |
 | --- | --- | --- | --- | --- |
-| Share, with Export inside it | Top bar, right side, one button | Nightly flag `share-export-one` | Built | Built. Plot has no top bar, so it sits in the right panel's header, left of Issue, where Rayon puts it. |
+| Share, with Export inside it | Top bar, right side, one button. On a phone, at the foot of the left tool rail, above More (owner 2026-12-08) | Built. Phone: the rail foot, where the hand button was; the hand's choices (Annotate with, Hold to shape) are in More | Built | Built: one Share button, sharing first, then every export (Plot audit, 2026-12-07). At the right end of the tab strip across the top, left of Issue (KAL-908). File's Export… keeps the format picker. |
 | Pinned tools: show or hide the pinned bar | Top bar, right side, left of Share. The pin icon below. | Built | Built | No pinned tools |
-| Pin the tool in use | A + at the end of the pinned bar | Built | Built | No pinned tools |
-| Your picture and account menu | The top bar, right end | Built | Built (tab strip) | Built. Right end of the right panel's header, after Issue. |
-| Sync status, History | Left rail, at the foot | Built | Sync status: Nightly flag `sync-status`. No History yet: the `drawing_history_events` table has no writer. | History is a left rail panel; Saved shows in the right panel's header |
-| View tools (Page fit, Paper, Grid, Dark pages, Full screen) | The Page fit button on the right rail opens one View card: fit, page layout, then the view buttons | Nightly flag `view-strip`: Page fit opens the View card (Fit, Pages, Scroll, then Paper, Thin PDF lines, Page grid, Snapping, Dark pages, Hide marks). Full screen stays on the rail. | Nightly flag `view-strip`: Page fit opens the View card (Fit, Pages, Page grid, Dark pages). No Full screen. | No view tools |
+| Pin a tool (Survey), Pin the tool in use (Walkthru) | A + at the end of the pinned bar | Built: "Pin a tool" opens a picker of every tool | Built: "Pin the tool in use" pins the armed tool, with no picker. The two differ on purpose: each button's words say what it does. | No pinned tools |
+| Your picture and account menu | The top bar, right end | Built | Built (tab strip) | Built. Right end of the tab strip across the top, after Issue (KAL-908). |
+| Home: the rail | Left: Documents, Projects, Templates; Archive and your picture at the foot. Your picture opens Survey's account menu: picture, name and email on top, then one row per place with its icon (Settings / Account, Connected Storage, Sign out). | Built | Built (KAL-917) | Built (KAL-917). Plot's Blocks and Typicals are tabs on its Templates page, beside Job templates. |
+| Home: make one | A "New" button at the top of each list card (New project, New template) | Built | New project (KAL-917) | New project, New template (KAL-917). A Block or Typical is still made inside a job. |
+| App switch (Survey / Walkthru / Plot tabs) | None, in any app (owner 2026-12-08, KAL-917). An app's own links to another app stay where the work goes there (Send to Survey). | None | None | None |
+| Properties panel: opens on a pick, Collapse menu, Pin to side panel | Floats on the right of the viewer; a pick opens it, Collapse menu shuts it until Expand menu, the pin docks it | Nightly flag `properties-panel` | Node side panel | Docked beside a strip of icons at the right edge, as Survey's and Walkthru's right rails (KAL-908, `src/shell/props-fold.ts`). The strip's Properties button, the panel's Collapse and the selection bar's Expand menu open and shut it; a pick never does. Shut, only the strip shows and the plan takes the room. |
+| Sync status | The dot on your picture (see "Save status" above). No chip of its own. | On the face at the left rail foot; phone: the face at the rail foot | On your picture in the tab strip | On your picture at the right end of the tab strip |
+| History | Left rail, at the foot | Built | No History yet: the `drawing_history_events` table has no writer. | A left rail panel |
+| View tools (Page fit, Paper, Grid, Dark pages, Full screen) | The Page fit button on the right rail opens one View card: fit, page layout, then the view buttons | Built: Page fit opens the View card (Fit, Pages, Scroll, then Paper, Thin PDF lines, Page grid, Snapping, Dark pages, Hide marks). Full screen stays on the rail. | Built: Page fit opens the same View card as Survey (Fit, Pages, Scroll, then Paper, Thin PDF lines, Page grid, Dark pages, Hide marks). Snapping shows in it on a phone only. No Full screen. | No view tools |
 
 ### Settings
 
@@ -383,7 +439,15 @@ not need is left out, not left empty.
 
 | Survey | Walkthru | Plot |
 | --- | --- | --- |
-| General, Annotations, Connected services, Subscription, Company, Crash reports, Privacy | General, Nodes, Capture & Audio, Subscription | General, Drawing. Opens from your picture or the File menu's Settings…. No Subscription: Plot has no plans. |
+| General, Annotations, Connected services, Subscription, Company, Crash reports, Privacy | General, Nodes, Capture & Audio, Connected services, Subscription | General, Drawing, Connected services. Opens from your picture or the File menu's Settings…. No Subscription: Plot has no plans. |
+
+Settings opens as a dialog over Home in every app, 900px wide with one
+fixed height, so it never jumps between sections (KAL-917). Connected
+services lists the Kal Voe account, Microsoft and Google, one row each,
+each with one state and one button: a company's sign-in and its file link
+(OneDrive, Google Drive) are one row, never a "Link" and an "Unlink" for
+the same company at once. Unlink is held back, with the reason in words,
+when that account is the only way to sign in.
 
 ## One icon for one thing
 
@@ -398,7 +462,8 @@ same round. Survey's icon wins unless another app's is clearly better.
 | Pinned tools | Lucide `pin` | Built | `PinIcon` in `pinned-tools-toggle.tsx` | none |
 | Line, Arrow, Polyline, Polygon, Rectangle, Circle, Cloud | Survey's own tool glyphs | Survey's own | `public/survey-icons/tools/` | `src/shell/icons.ts` |
 | Share (with Export) | Lucide `share-2`: three dots joined by two lines | Nightly | Built | `share` in `src/shell/icons.ts` |
-| Expand menu: open the picked thing's full panel on the right | A box with a column of three short lines on its right. The word is "Expand menu" | `expandMenu` in `src/Icons.jsx`, on the selection quick bar and the marker tap card | `ExpandMenuIcon` in `popup-header.tsx`, on the Node pop-up (opens the Node's side panel) | none: Plot's right panel is always open |
+| Expand menu: open the picked thing's full panel on the right | A box with a column of three short lines on its right. The word is "Expand menu" | `expandMenu` in `src/Icons.jsx`, on the selection quick bar and the marker tap card | `ExpandMenuIcon` in `popup-header.tsx`, on the Node pop-up (opens the Node's side panel) | `expandMenu` in `src/shell/icons.ts`, at the end of the selection bar while the panel is shut. The strip's Properties button and the panel's Collapse are `panelRight` |
+| Send to Survey, Send to Walkthru, Send to Plot | The app it goes to: Lucide `clipboard-check` (Survey), `footprints` (Walkthru), `drafting-compass` (Plot) | Words only where its menus show no icons | `walkthrough-card-menu.tsx` (Home card menu), `share-menu-icons.tsx` (Share menu) | To change: Send to Survey and Send to Walkthru in `src/shell/head-menus.ts` still use `share` |
 
 ## Shared words
 

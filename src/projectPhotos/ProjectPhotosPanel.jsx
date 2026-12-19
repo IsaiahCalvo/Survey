@@ -11,6 +11,7 @@
    marked photo can go back to its original. */
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
+import { useVisibleProjectSelection } from '../home/useVisibleProjectSelection.js';
 import { useTooltip } from '../components/Tooltip';
 import { Icon, EmptyState } from '../home/HubShell';
 import ButtonGroup from '../components/ButtonGroup.jsx';
@@ -73,10 +74,15 @@ export function imageFilesFrom(dataTransfer) {
   return out;
 }
 
+// A photo still waiting to upload (#2457) is read from this device.
+const photoBlob = (p) => (p?._blob ? Promise.resolve({ blob: p._blob }) : downloadPhotoBlob(shownPath(p)));
+
+const WAITING_NOTE = 'Saved on this device. It uploads when the signal is back.';
+
 async function downloadPhotos(list, projectName) {
   if (!list.length) return;
   if (list.length === 1) {
-    const res = await downloadPhotoBlob(shownPath(list[0]));
+    const res = await photoBlob(list[0]);
     if (res.error) { showToast('Survey could not download that photo.', 'error'); return; }
     saveFile(res.blob, photoFileName(projectName, list[0]), res.blob.type || 'image/jpeg');
     return;
@@ -85,7 +91,7 @@ async function downloadPhotos(list, projectName) {
   const zip = new JSZip();
   let n = 0;
   for (const [i, p] of list.entries()) {
-    const res = await downloadPhotoBlob(shownPath(p));
+    const res = await photoBlob(p);
     if (res.error) continue;
     zip.file(photoFileName(projectName, p, i), res.blob);
     n += 1;
@@ -155,6 +161,18 @@ function FilterCard({ anchorRect, filter, setFilter, uploaders, onClose }) {
   );
 }
 
+// Uploads and foreground refreshes can insert photos before the one being
+// edited. Follow its ID, while Previous and Next use the current order.
+function useViewedPhoto(photos) {
+  const [id, setId] = useState(null);
+  const index = id == null ? -1 : photos.findIndex((photo) => photo.id === id);
+  const select = useCallback((next) => setId(photos[next]?.id ?? null), [photos]);
+  useEffect(() => {
+    if (id != null && index < 0) setId(null);
+  }, [id, index]);
+  return [index, select];
+}
+
 /* The viewer: photo (or the markup editor) on the left, facts on the right. */
 function PhotoViewer({ photos, index, setIndex, urls, data, lookupMember, itemLabel, onOpenItem, canEdit, canDeletePhoto, onDelete, projectName, onClose }) {
   const tip = useTooltip();
@@ -179,11 +197,14 @@ function PhotoViewer({ photos, index, setIndex, urls, data, lookupMember, itemLa
 
   const saveMarkup = async (blob) => {
     setBusy(true);
-    const res = await data.saveMarkup(photo.id, blob);
-    setBusy(false);
-    if (res.error) { showToast(`Survey could not save the markup. ${res.error}`, 'error'); return; }
-    setEditing(false);
-    showToast('Annotations saved', 'success');
+    try {
+      const res = await data.saveMarkup(photo.id, blob);
+      if (res.error) { showToast(`Survey could not save the markup. ${res.error}`, 'error'); return; }
+      setEditing(false);
+      showToast('Annotations saved', 'success');
+    } finally {
+      setBusy(false);
+    }
   };
   const backToOriginal = async () => {
     const res = await data.clearMarkup(photo.id);
@@ -191,7 +212,7 @@ function PhotoViewer({ photos, index, setIndex, urls, data, lookupMember, itemLa
   };
 
   return (
-    <DialogCard title={`Photo ${index + 1} of ${photos.length}`} onClose={onClose} width={Math.min(980, window.innerWidth - 24)} atRoot>
+    <DialogCard title={`Photo ${index + 1} of ${photos.length}`} onClose={onClose} busy={busy} onScrim={editing ? () => {} : onClose} width={Math.min(980, window.innerWidth - 24)} atRoot>
       <div className={`photo-viewer${isPhoneLayout() ? ' is-phone' : ''}`} data-photo-viewer={photo.id}>
         <div className="photo-viewer-main">
           {editing && src ? (
@@ -207,7 +228,7 @@ function PhotoViewer({ photos, index, setIndex, urls, data, lookupMember, itemLa
                   <button type="button" className="hub-icon-btn photo-viewer-nav is-next" aria-label="Next photo" onClick={() => setIndex(index + 1)} {...tip('Next photo')}><Icon name="chevronRight" size={16} /></button>
                 )}
               </div>
-              {canEdit && (
+              {canEdit && !photo.pending && (
                 <div className="photo-viewer-edit">
                   <button type="button" className="hub-btn hub-btn--primary dialog-touch-pad" data-photo-edit disabled={!src} onClick={() => setEditing(true)}>Edit image</button>
                   {photo.marked_path && <button type="button" className="hub-btn dialog-touch-pad" data-photo-original onClick={backToOriginal}>Back to original</button>}
@@ -216,10 +237,12 @@ function PhotoViewer({ photos, index, setIndex, urls, data, lookupMember, itemLa
             </>
           )}
         </div>
-        <aside className="photo-viewer-info">
+        <aside className="photo-viewer-info" inert={busy}>
           <dl>
             <dt>Uploaded by</dt><dd>{name(photo.uploaded_by)}</dd>
-            <dt>Uploaded on</dt><dd>{uploadedOn(photo.created_at)}</dd>
+            {photo.pending
+              ? (<><dt>Added on</dt><dd>{uploadedOn(photo.created_at)}</dd><dt>Status</dt><dd data-photo-waiting>Waiting to upload. {WAITING_NOTE}</dd></>)
+              : (<><dt>Uploaded on</dt><dd>{uploadedOn(photo.created_at)}</dd></>)}
             {photo.marked_at && (<><dt>Marked up</dt><dd>{name(photo.marked_by)}, {uploadedOn(photo.marked_at)}</dd></>)}
             <dt>Links</dt>
             <dd data-photo-links>
@@ -244,7 +267,9 @@ export default function ProjectPhotosPanel({ project, user, role, lookupMember, 
   const tip = useTooltip();
   const data = useProjectPhotos({ projectId: project?.id });
   // Link names ("ISS-3 Duct clash") come from the Issues and Tasks lists.
-  const { items } = useProjectItems({ projectId: project?.id, enabled: itemsOn });
+  // With the person's id it reads the same device queue as the Issues list,
+  // so an issue made or renamed offline shows here too (it never sends).
+  const { items } = useProjectItems({ projectId: project?.id, userId: user?.id || null, enabled: itemsOn });
   const canEdit = canEditRole(role);
   const userId = user?.id;
   const [grouping, setGrouping] = useState(() => {
@@ -253,9 +278,8 @@ export default function ProjectPhotosPanel({ project, user, role, lookupMember, 
   const pickGrouping = (g) => { setGrouping(g); try { window.localStorage.setItem('survey.photoGrouping', g); } catch (_e) { /* private mode */ } };
   const [filter, setFilter] = useState({ ...EMPTY_FILTER });
   const [filterRect, setFilterRect] = useState(null);
-  const [sel, setSel] = useState(() => new Set());
+  const [picks, setSel] = useState(() => new Set());
   const [hidden, setHidden] = useState(() => new Set());
-  const [viewIndex, setViewIndex] = useState(-1);
   const [uploading, setUploading] = useState(0);
   const [dragOver, setDragOver] = useState(false);
   const fileRef = useRef(null);
@@ -276,6 +300,8 @@ export default function ProjectPhotosPanel({ project, user, role, lookupMember, 
   );
   const groups = useMemo(() => groupPhotos(shown, grouping), [shown, grouping]);
   const ordered = useMemo(() => groups.flatMap((g) => g.photos), [groups]);
+  const sel = useVisibleProjectSelection(ordered, picks, setSel);
+  const [viewIndex, setViewIndex] = useViewedPhoto(ordered);
   const itemLabel = useCallback((id) => {
     const it = items.find((i) => i.id === id);
     return it ? `${itemCode(it.kind, it.number)}${it.title ? ` ${it.title}` : ''}` : 'Item';
@@ -284,17 +310,26 @@ export default function ProjectPhotosPanel({ project, user, role, lookupMember, 
 
   const addFiles = useCallback(async (files) => {
     if (!canEdit) { showToast('Only editors can add photos.', 'info'); return; }
-    const list = Array.from(files || []).slice(0, 50);
+    const list = Array.from(files || []);
+    if (list.length > 50) { showToast('Choose up to 50 photos at a time.', 'info'); return; }
     if (!list.length) return;
     setUploading((n) => n + list.length);
     let ok = 0;
+    let waiting = 0;
     for (const f of list) {
-      const res = await data.add(f);
-      setUploading((n) => n - 1);
-      if (res.error) showToast(`Survey could not add a photo. ${res.error}`, 'error');
-      else ok += 1;
+      try {
+        const res = await data.add(f);
+        if (res.error) showToast(`Survey could not add a photo. ${res.error}`, 'error');
+        else if (res.queued) waiting += 1;
+        else ok += 1;
+      } catch {
+        showToast('Survey could not add a photo. Check your connection and try again.', 'error');
+      } finally {
+        setUploading((n) => n - 1);
+      }
     }
     if (ok) showToast(ok === 1 ? 'Photo added' : `${ok} photos added`, 'success');
+    if (waiting) showToast(`${waiting === 1 ? 'Photo' : `${waiting} photos`} waiting to upload. ${WAITING_NOTE}`, 'info');
   }, [canEdit, data]);
 
   // Paste a picture anywhere on the tab (Survey extra).
@@ -316,16 +351,23 @@ export default function ProjectPhotosPanel({ project, user, role, lookupMember, 
     let undone = false;
     setHidden((cur) => new Set([...cur, ...ids]));
     const unhide = () => setHidden((cur) => { const n = new Set(cur); ids.forEach((id) => n.delete(id)); return n; });
+    const undo = () => { undone = true; unhide(); };
     const toastId = showToast(ids.length === 1 ? 'Photo deleted' : `${ids.length} photos deleted`, 'info', {
-      action: { label: 'Undo', onClick: () => { undone = true; unhide(); } },
+      action: { label: 'Undo', id: ids.join(','), onClick: undo },
+      onEvict: undo,
       duration: 5000,
     });
     setTimeout(async () => {
       dismissToast(toastId);
       if (undone) return;
-      const res = await data.remove(ids);
-      unhide();
-      if (res.error) showToast(res.error, 'error');
+      try {
+        const res = await data.remove(ids);
+        if (res.error) showToast(res.error, 'error');
+      } catch {
+        showToast('Survey could not confirm the deletion. Refresh the gallery and try again.', 'error');
+      } finally {
+        unhide();
+      }
     }, 5000);
   };
 
@@ -383,7 +425,12 @@ export default function ProjectPhotosPanel({ project, user, role, lookupMember, 
         </div>
       )}
       <div className="project-photos__body slim-scroll">
-        {data.loading ? <div className="photo-empty-note">Loading photos…</div> : empty ? (
+        {data.error && (
+          <div role="alert" className="photo-empty-note">
+            Survey could not load the latest photos. <button type="button" className="hub-btn" onClick={data.reload}>Retry</button>
+          </div>
+        )}
+        {data.loading ? <div className="photo-empty-note">Loading photos…</div> : empty && data.error ? null : empty ? (
           <EmptyState
             icon="image"
             line="No photos yet"
@@ -416,6 +463,7 @@ export default function ProjectPhotosPanel({ project, user, role, lookupMember, 
                       <button type="button" className="photo-tile-download" aria-label="Download photo" onClick={() => downloadPhotos([p], project?.name)} {...tip('Download')}><Icon name="download" size={12} /></button>
                       {(linkCounts.get(p.id) || 0) > 0 && <span className="photo-tile-links" aria-label={`${linkCounts.get(p.id)} links`}><Icon name="paperclip" size={10} />{linkCounts.get(p.id)}</span>}
                       {p.marked_path && <span className="photo-tile-marked" aria-label="Marked up"><Icon name="pen" size={10} /></span>}
+                      {p.pending && <span className="photo-tile-marked photo-tile-waiting" data-photo-waiting={p.id} role="img" aria-label="Waiting to upload" {...tip(WAITING_NOTE)}><Icon name="clock" size={10} /><span className="photo-tile-waiting-text">Waiting to upload</span></span>}
                     </div>
                   );
                 })}
@@ -448,24 +496,53 @@ export default function ProjectPhotosPanel({ project, user, role, lookupMember, 
 
 /* The gallery picker an item opens with "Browse gallery". */
 function GalleryPicker({ photos, urls, already, onPick, onClose }) {
-  const [sel, setSel] = useState(() => new Set());
-  const list = photos.filter((p) => !already.has(p.id));
+  const [picks, setSel] = useState(() => new Set());
+  const list = useMemo(() => photos.filter((p) => !already.has(p.id) && !p.pending), [photos, already]);
+  const sel = useVisibleProjectSelection(list, picks, setSel);
+  const [busy, setBusy] = useState(false);
+  const [failure, setFailure] = useState('');
+  const request = useRef(null);
+  useEffect(() => () => { request.current = null; }, []);
+  async function attach() {
+    if (request.current || !sel.size) return;
+    const id = Symbol();
+    request.current = id;
+    setBusy(true);
+    setFailure('');
+    try {
+      const result = await onPick([...sel]);
+      if (request.current !== id) return;
+      if (result.error) setFailure('Could not attach photos. ' + result.error);
+      else onClose();
+    } catch {
+      if (request.current === id) setFailure('Could not attach photos. Check your connection and try again.');
+    } finally {
+      if (request.current === id) {
+        request.current = null;
+        setBusy(false);
+      }
+    }
+  }
   return (
     <DialogCard
       title="Add from project photos"
+      message={failure && <span role="alert" style={{ overflowWrap: 'anywhere' }}>{failure}</span>}
+      busy={busy}
       onClose={onClose}
       width={Math.min(640, window.innerWidth - 24)}
       atRoot
       footer={(
         <>
-          <button type="button" className="hub-btn dialog-touch-pad" onClick={onClose}>Cancel</button>
-          <button type="button" className="hub-btn hub-btn--primary dialog-touch-pad" data-photo-gallery-add disabled={!sel.size} onClick={() => onPick([...sel])}>Add {sel.size || ''}</button>
+          <button type="button" className="hub-btn dialog-touch-pad" disabled={busy} onClick={onClose}>Cancel</button>
+          <button type="button" className="hub-btn hub-btn--primary dialog-touch-pad" data-photo-gallery-add disabled={busy || !sel.size} onClick={attach}>
+            {busy ? 'Adding…' : sel.size ? `Add ${sel.size}` : 'Add'}
+          </button>
         </>
       )}
     >
       {list.length ? (
         <div className="photo-grid photo-grid--picker" data-photo-gallery>
-          {list.map((p) => {
+          {list.map((p, index) => {
             const on = sel.has(p.id);
             const url = urls.get(shownPath(p));
             return (
@@ -473,6 +550,8 @@ function GalleryPicker({ photos, urls, already, onPick, onClose }) {
                 key={p.id}
                 type="button"
                 aria-pressed={on}
+                aria-label={`Photo ${index + 1} of ${list.length}${p.caption ? ': ' + p.caption : ''}`}
+                disabled={busy}
                 data-photo-gallery-tile={p.id}
                 className={`photo-tile photo-tile--pick${on ? ' is-selected' : ''}`}
                 onClick={() => setSel((cur) => { const n = new Set(cur); if (n.has(p.id)) n.delete(p.id); else n.add(p.id); return n; })}
@@ -496,7 +575,6 @@ export function ItemPhotos({ project, item, canEdit, lookupMember }) {
   const [menu, setMenu] = useState(null);
   const menuRef = useRef(null);
   const [picker, setPicker] = useState(false);
-  const [viewIndex, setViewIndex] = useState(-1);
   const fileRef = useRef(null);
   const rootRef = useRef(null);
   const itemId = item?.id || null;
@@ -507,14 +585,24 @@ export function ItemPhotos({ project, item, canEdit, lookupMember }) {
     const ids = new Set(safeLinks.filter((l) => l && l.item_id === itemId).map((l) => l.photo_id));
     return safePhotos.filter((p) => p && ids.has(p.id));
   }, [data.links, data.photos, itemId]);
+  const [viewIndex, setViewIndex] = useViewedPhoto(linked);
   const linkedIds = useMemo(() => new Set(linked.map((p) => p.id)), [linked]);
 
   const upload = useCallback(async (files) => {
     if (!itemId) return;
-    for (const f of Array.from(files || []).slice(0, 20)) {
-      const res = await data.add(f, { itemId });
-      if (res.error) showToast(`Survey could not add a photo. ${res.error}`, 'error');
+    let waiting = 0;
+    const list = Array.from(files || []);
+    if (list.length > 20) { showToast('Choose up to 20 photos at a time.', 'info'); return; }
+    for (const f of list) {
+      try {
+        const res = await data.add(f, { itemId });
+        if (res.error) showToast(`Survey could not add a photo. ${res.error}`, 'error');
+        else if (res.queued) waiting += 1;
+      } catch {
+        showToast('Survey could not add a photo. Check your connection and try again.', 'error');
+      }
     }
+    if (waiting) showToast(`${waiting === 1 ? 'Photo' : `${waiting} photos`} waiting to upload. ${WAITING_NOTE}`, 'info');
   }, [data, itemId]);
 
   useEffect(() => {
@@ -529,6 +617,9 @@ export function ItemPhotos({ project, item, canEdit, lookupMember }) {
   }, [canEdit, upload]);
 
   if (!data.live) return null;
+  const menuHeight = isPhoneLayout() ? 106 : 80;
+  const menuTop = menu && (menu.bottom + menuHeight + 12 <= window.innerHeight
+    ? menu.bottom + 4 : Math.max(8, menu.top - menuHeight - 4));
   return (
     <div ref={rootRef} className="item-photos" data-item-photos={item.id}>
       <div className="item-photos-head">Photos ({linked.length})</div>
@@ -540,8 +631,17 @@ export function ItemPhotos({ project, item, canEdit, lookupMember }) {
               <button type="button" className="photo-tile-open" aria-label="Open photo" onClick={() => setViewIndex(i)}>
                 <PhotoThumb src={url} eager={i < 8} />
               </button>
+              {p.pending && <span className="item-photo-waiting" data-photo-waiting={p.id} role="img" aria-label="Waiting to upload" {...tip(`Waiting to upload. ${WAITING_NOTE}`)}><Icon name="clock" size={10} /></span>}
               {canEdit && (
-                <button type="button" className="item-photo-remove" aria-label="Remove photo from this item" onClick={() => data.unlink(p.id, item.id)} {...tip('Remove from item')}><Icon name="close" size={9} /></button>
+                <button
+                  type="button"
+                  className="item-photo-remove"
+                  aria-label={p.pending ? 'Remove waiting photo' : 'Remove photo from this item'}
+                  onClick={async () => { const res = await data.unlink(p.id, item.id); if (res?.error) showToast(`Survey could not remove that photo from the item. ${res.error}`, 'error'); }}
+                  {...tip(p.pending ? 'Remove photo' : 'Remove from item')}
+                >
+                  <Icon name="close" size={9} />
+                </button>
               )}
             </div>
           );
@@ -565,7 +665,10 @@ export function ItemPhotos({ project, item, canEdit, lookupMember }) {
       {menu && createPortal(
         <>
           <DismissBarrier insideRefs={[menuRef]} onDismiss={() => setMenu(null)} menu />
-          <div ref={menuRef} role="menu" className="hub-menu" data-item-photo-menu style={{ top: menu.bottom + 4, left: Math.max(8, Math.min(menu.left, window.innerWidth - 200)), minWidth: 180 }}>
+          <div ref={menuRef} role="menu" className="hub-menu" data-item-photo-menu style={{
+            top: menuTop, left: Math.max(8, Math.min(menu.left, window.innerWidth - 224)), minWidth: 180,
+            maxWidth: 'min(216px, calc(100vw - 16px))', maxHeight: window.innerHeight - menuTop - 8, overflowY: 'auto',
+          }}>
             <MenuRows
               tip={tip}
               onClose={() => setMenu(null)}
@@ -578,17 +681,14 @@ export function ItemPhotos({ project, item, canEdit, lookupMember }) {
         </>,
         document.body,
       )}
-      {picker && (
+      {picker && canEdit && (
         <GalleryPicker
+          key={item.id}
           photos={data.photos}
           urls={data.urls}
           already={linkedIds}
           onClose={() => setPicker(false)}
-          onPick={async (ids) => {
-            setPicker(false);
-            const res = await data.link(ids, item.id);
-            if (res.error) showToast(`Survey could not add those photos. ${res.error}`, 'error');
-          }}
+          onPick={(ids) => data.link(ids, item.id)}
         />
       )}
       {viewIndex >= 0 && linked[viewIndex] && (

@@ -7,7 +7,7 @@
  * default layer), and Add layer (the + in the rail head; inline on phone). All edits go out as one whole next state through
  * onLayersChange; the pure rules live in utils/layers.js.
  */
-import React, { useCallback, useState } from 'react';
+import React, { useCallback, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import Icon from '../Icons';
 import './LayersPanel.css';
@@ -23,6 +23,7 @@ import {
   deleteLayer,
   normalizeLayerState,
   renameLayer,
+  restoreLayer,
   setLayerVisible,
   setPdfOpacity,
 } from '../utils/layers.js';
@@ -52,7 +53,12 @@ export default function LayersPanel({ layerState, activeLayerId, onLayersChange,
   const [focusOn] = useState(() => isFeatureOn('layer-focus'));
   const focus = useLayerFocus();
 
-  const commit = useCallback((next) => { onLayersChange?.(next); }, [onLayersChange]);
+  const current = useRef(null);
+  current.current = { state, activeLayerId, readOnly };
+  const commit = useCallback((next) => {
+    current.current.state = next;
+    onLayersChange?.(next);
+  }, [onLayersChange]);
 
   const startRename = (layer) => {
     if (readOnly) return;
@@ -73,7 +79,7 @@ export default function LayersPanel({ layerState, activeLayerId, onLayersChange,
   };
 
   // Act first, Undo after (the app's rule instead of a confirm). The layer's
-  // marks keep their layer id, so putting the old state back restores them.
+  // marks keep their layer id, so restoring that layer reconnects them.
   const handleDelete = (layer) => {
     const before = state;
     const wasActive = activeLayerId === layer.id;
@@ -82,9 +88,11 @@ export default function LayersPanel({ layerState, activeLayerId, onLayersChange,
     showToast(`Deleted ${layer.name}`, 'info', {
       action: {
         label: 'Undo',
+        id: `layer:${layer.id}`,
         onClick: () => {
-          commit(before);
-          if (wasActive) onActiveLayerChange?.(layer.id);
+          if (current.current.readOnly) return;
+          commit(restoreLayer(current.current.state, before, layer.id));
+          if (wasActive && current.current.activeLayerId === DEFAULT_LAYER_ID) onActiveLayerChange?.(layer.id);
         },
       },
     });

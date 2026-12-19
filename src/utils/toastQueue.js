@@ -22,6 +22,12 @@ import { MOTION_MS, toastDurationMs } from './motion.js';
 
 const TYPES = new Set(['info', 'success', 'error', 'warn']);
 
+// A caller can cancel pending work if the queue itself drops its action.
+// Ordinary expiry and deliberate dismissal go through dismiss() alone.
+function notifyEviction(toast) {
+  try { toast.onEvict?.(); } catch { /* a caller must not break the queue */ }
+}
+
 export function createToastStore({
   setTimeout: setT = (fn, ms) => setTimeout(fn, ms),
   clearTimeout: clearT = (h) => clearTimeout(h),
@@ -91,8 +97,14 @@ export function createToastStore({
     // keep: text shown after the message that never splits across lines (a
     // password). It counts in the repeat check: a new password is a new toast.
     const keep = detail.keep != null && detail.keep !== '' ? String(detail.keep) : '';
-    const existing = toasts.find((t) => !t.leaving && t.message === message && (t.keep || '') === keep);
-    if (existing) return existing.id; // de-dupe rapid repeats
+    // Equal labels and messages can represent Retry on different files.
+    const actionId = detail.action?.id != null ? String(detail.action.id) : undefined;
+    const existing = toasts.find((t) => !t.leaving && t.message === message
+      && (t.keep || '') === keep && t.action?.id === actionId);
+    if (existing) {
+      notifyEviction(detail); // The existing toast keeps its original action.
+      return existing.id;
+    }
     const type = TYPES.has(detail.type) ? detail.type : 'info';
     // A toast that is only playing its exit must not keep its id: otherwise
     // the new toast gets a random id and a later dismiss(id) can't reach it
@@ -104,14 +116,20 @@ export function createToastStore({
     const action = detail.action && typeof detail.action.onClick === 'function'
       ? { label: String(detail.action.label || 'Undo'), onClick: detail.action.onClick }
       : null;
+    if (action && actionId !== undefined) action.id = actionId;
     const passThrough = detail.passThrough === true && !action;
-    toasts = [...toasts, { id, key: detail.id != null ? String(detail.id) : id, message, ...(keep ? { keep } : {}), ...(passThrough ? { passThrough } : {}), type, action, leaving: false }];
+    const eviction = typeof detail.onEvict === 'function' ? { onEvict: detail.onEvict } : {};
+    toasts = [...toasts, { id, key: detail.id != null ? String(detail.id) : id, message, ...(keep ? { keep } : {}), ...(passThrough ? { passThrough } : {}), type, action, ...eviction, leaving: false }];
     startTimer(id, toastDurationMs(type, detail.duration));
     // Cap the stack so a runaway loop can't paper over the screen.
     const standing = toasts.filter((t) => !t.leaving);
     notify();
     if (standing.length > max) {
-      standing.slice(0, standing.length - max).forEach((t) => dismiss(t.id));
+      standing.slice(0, standing.length - max).forEach((toast) => {
+        if (!toasts.includes(toast)) return; // a subscriber already dismissed it
+        dismiss(toast.id);
+        notifyEviction(toast);
+      });
     }
     return id;
   }
@@ -164,8 +182,10 @@ export function createToastStore({
       removals.forEach((h) => clearT(h));
       timers.clear();
       removals.clear();
+      const standing = toasts.filter((toast) => !toast.leaving);
       toasts = [];
       listeners.clear();
+      standing.forEach(notifyEviction);
     },
     pendingTimers: () => [...timers.values()].filter((t) => t.handle != null).length + removals.size,
   };

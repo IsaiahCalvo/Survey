@@ -21,7 +21,7 @@ const marks = (page, type) => page.locator(`[data-shape-kind="text-markup-${type
 async function openDesktop(page) {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto(`/?testPdf=${FIXTURE}`);
-  await page.locator('.survey-pdfjs-page-div[data-page-number="1"]').waitFor();
+  await page.locator('.survey-pdfjs-page-div[data-page-number="1"]').waitFor({ timeout: 30_000 });
   await page.getByRole('button', { name: 'Draw', exact: true }).waitFor();
   await page.waitForTimeout(1200);
   await page.keyboard.press('Shift+v');
@@ -53,8 +53,18 @@ const selectionRect = (page) => page.evaluate(() => {
 const overlaps = (a, b) => a.x < b.right && a.x + a.width > b.left && a.y < b.bottom && a.y + a.height > b.top;
 
 async function exportedMarkups(page) {
+  const share = page.getByRole('button', { name: 'Share or export', exact: true });
+  if (await share.isVisible()) {
+    await share.click();
+    await page.getByRole('menuitem', { name: 'Export PDF…', exact: true }).click();
+    await page.getByRole('radio', { name: /^Annotated/ }).click();
+  }
   const download = page.waitForEvent('download');
-  await page.getByRole('button', { name: 'Export annotated PDF', exact: true }).click();
+  if (await share.isVisible()) {
+    await page.getByRole('dialog', { name: 'Export PDF' }).getByRole('button', { name: 'Export', exact: true }).click();
+  } else {
+    await page.getByRole('button', { name: 'Export annotated PDF', exact: true }).click();
+  }
   const pdf = await PDFDocument.load(await readFile(await (await download).path()));
   return pdf.getPages().flatMap((pdfPage, pageIndex) => {
     const annots = pdfPage.node.Annots();
@@ -211,7 +221,7 @@ test.describe('phone', () => {
 
   test('touch: the menu sits under the selection, clear of it, and its marks work', async ({ page }) => {
     await page.goto(`/?testPdf=${FIXTURE}&mobileNav=tabs&nativeShell=expo`);
-    await page.locator('.survey-pdfjs-page-div[data-page-number="1"]').waitFor();
+    await page.locator('.survey-pdfjs-page-div[data-page-number="1"]').waitFor({ timeout: 30_000 });
     await page.getByRole('button', { name: 'Rectangle Select', exact: true }).first().waitFor();
     await page.waitForTimeout(1500);
     await page.getByRole('button', { name: 'Rectangle Select', exact: true }).first().tap();

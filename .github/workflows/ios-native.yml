@@ -5,34 +5,47 @@ name: Native app check (iOS + Android)
 # launches it and checks it stays up. So native changes can be tested without
 # the owner's Mac. Screenshots and logs are uploaded as the run artifact.
 #
-# Runs on any PR that can change the native app (web UI included: the app
-# ships the same bundle), plus manual runs. The repo is public, so macOS
-# runner minutes are free.
-
+# 2026-12-10 (KAL-922) — on a pull request it runs only when the PR changes
+# the native shell itself (ios/, android/, Capacitor config, the native flows,
+# dependencies). A web-only PR no longer pays ~25 runner-minutes and a scarce
+# macOS slot here (12% of all Survey runner time, Dec 3-10, and the iOS job
+# often sat with no macOS runner). A web PR that needs these checks before
+# merging can start this workflow by hand on its branch (Actions -> Native
+# app check -> Run workflow).
+#
+# 2026-12-16 (KAL-944) — on main too, it now runs only when a push changes
+# those same native paths, plus once a week, instead of after every green
+# "Build and tests" on main (15 runs and ~726 runner-minutes in 3.7 days, the
+# single biggest item, most of it macOS) and a daily cron (~300 more). The
+# app wraps the same web bundle that "Build and tests" and the Signed-in E2E
+# suite already check on every change; the weekly run still catches a web
+# change that breaks the native shell, within a week. The iOS signed-in walk
+# keeps its once-a-day cap (ios-walk-due).
 on:
   pull_request:
     paths:
       - 'ios/**'
       - 'android/**'
       - 'capacitor.config.ts'
-      - 'src/**'
-      - 'public/**'
-      - 'index.html'
-      - 'vite.config.js'
+      - 'package.json'
+      - 'package-lock.json'
+      - '.github/workflows/ios-native.yml'
+      - '.github/native-flows/**'
+  push:
+    branches: [main]
+    # Same list as pull_request above; keep the two equal.
+    paths:
+      - 'ios/**'
+      - 'android/**'
+      - 'capacitor.config.ts'
       - 'package.json'
       - 'package-lock.json'
       - '.github/workflows/ios-native.yml'
       - '.github/native-flows/**'
   workflow_dispatch:
-  # The iOS signed-in walk is too slow for every PR (see that job). It runs at
-  # most once a day after a green "Build and tests" on main (timed jobs are
-  # often skipped in this repo, so the cron is only a backup), or on demand.
-  workflow_run:
-    workflows: ["Build and tests"]
-    types: [completed]
-    branches: [main]
+  # Mondays 05:30 UTC: one full pass a week, the iOS signed-in walk included.
   schedule:
-    - cron: '30 5 * * *'
+    - cron: '30 5 * * 1'
 
 permissions:
   contents: read
@@ -47,7 +60,6 @@ defaults:
 
 jobs:
   native:
-    if: github.event_name == 'pull_request' || github.event_name == 'workflow_dispatch'
     name: Build and launch iOS app
     runs-on: macos-26
     timeout-minutes: 45
@@ -132,7 +144,6 @@ jobs:
           retention-days: 7
 
   android:
-    if: github.event_name == 'pull_request' || github.event_name == 'workflow_dispatch'
     name: Build and launch Android app (Pixel emulator)
     runs-on: ubuntu-latest
     timeout-minutes: 45
@@ -197,7 +208,6 @@ jobs:
           retention-days: 7
 
   android-signed-in:
-    if: github.event_name == 'pull_request' || github.event_name == 'workflow_dispatch'
     name: Android signed-in walk (local Supabase, export to share sheet)
     runs-on: ubuntu-latest
     # ~20 min of setup, then up to two walks (the second only after an emulator crash).
@@ -323,12 +333,11 @@ jobs:
     name: iOS signed-in walk (local Supabase, export to share sheet)
     # Needs Docker for the local Supabase, which GitHub's fast Apple-silicon
     # runners cannot run (no nested VMs), so this uses an Intel runner with
-    # Colima and takes ~2h. Too slow to gate every PR: nightly + manual only.
+    # Colima and takes ~2h. Too slow to gate every PR: weekly, after a native
+    # change reaches main (at most once a day), and by hand.
     needs: ios-walk-due
     if: >-
-      github.event_name == 'workflow_dispatch' ||
-      (needs.ios-walk-due.outputs.done != 'true' &&
-       (github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'))
+      github.event_name == 'workflow_dispatch' || needs.ios-walk-due.outputs.done != 'true'
     # Intel runner: the local Supabase needs Docker, which runs here through
     # Colima; Apple-silicon runners cannot nest a VM for it.
     runs-on: macos-15-intel

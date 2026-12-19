@@ -15,12 +15,18 @@ name: Daily crash summary
 # carries the day (crash-summary-day: YYYYMMDD). Not a cache mark: runs
 # started by workflow_run can get a read-only Actions cache (2026-10-22), so
 # marks did not always save.
+#
+# 2026-12-16 (KAL-944) — the wake-up on every finished "Build and tests" run
+# (pull requests included, ~10 a day, all but one skipping) is replaced by
+# three backup crons later the same day. The day mark above makes each backup
+# skip in seconds once the 07:15 run has posted, and a dropped 07:15 run is
+# caught by the next one.
 on:
   schedule:
     - cron: '15 7 * * *'
-  workflow_run:
-    workflows: ["Build and tests"]
-    types: [completed]
+    - cron: '45 10 * * *'
+    - cron: '15 14 * * *'
+    - cron: '45 18 * * *'
   workflow_dispatch:
 
 permissions:
@@ -62,7 +68,7 @@ jobs:
   summary:
     needs: due
     # Not before 07:00 UTC, so the day's summary still covers the night.
-    if: needs.due.outputs.checked != 'true' && (github.event_name != 'workflow_run' || needs.due.outputs.early != 'true')
+    if: needs.due.outputs.checked != 'true' && (github.event_name != 'schedule' || needs.due.outputs.early != 'true')
     runs-on: ubuntu-latest
     timeout-minutes: 5
     env:

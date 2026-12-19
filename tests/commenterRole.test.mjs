@@ -10,10 +10,10 @@ import { FEATURE_FLAGS } from '../src/featureFlags.js';
 
 const read = (path) => readFileSync(new URL(`../${path}`, import.meta.url), 'utf8');
 
-test('pickers offer Commenter only with the Nightly flag', () => {
+test('pickers offer Commenter only with the flag (stable since Dec 7)', () => {
   assert.deepEqual(roleNamesHighToLow(false), ['Owner', 'Editor', 'Viewer']);
   assert.deepEqual(roleNamesHighToLow(true), ['Owner', 'Editor', 'Commenter', 'Viewer']);
-  assert.equal(FEATURE_FLAGS['commenter-role']?.stage, 'beta');
+  assert.equal(FEATURE_FLAGS['commenter-role']?.stage, 'rollout');
   assert.match(read('supabase/migrations/20261125180500_commenter_role_flag.sql'), /'commenter-role', 'off'/);
 });
 

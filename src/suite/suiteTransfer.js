@@ -20,7 +20,7 @@ async function call(client, body) {
   return data;
 }
 
-function validatedStorageUrl(value, supabaseUrl) {
+export function validatedSuiteStorageUrl(value, supabaseUrl) {
   const invalidUrl = 'The project transfer returned an untrusted storage URL.';
   let url;
   try {
@@ -63,7 +63,7 @@ export function clearSuiteTransferLink(browser, expected) {
 }
 
 export function suiteTransferUrl(targetApp, projectId, transferId) {
-  const origins = { survey: 'https://survey.kalvoe.com', walkthru: walkthruAppUrl(), plot: plotAppUrl };
+  const origins = { survey: 'https://survey.kalvoe.com', walkthru: walkthruAppUrl(), plot: new URL(plotAppUrl()).origin };
   const url = new URL(targetApp === 'walkthru' ? '/import' : '/', origins[targetApp]);
   url.search = new URLSearchParams({ project: projectId, transfer: transferId });
   return url.href;
@@ -74,7 +74,7 @@ export async function uploadSuiteTransfer({ client, projectId, targetApp, title,
   const { transferId, uploadUrl } = await call(client, {
     op: 'upload', projectId, sourceApp: 'survey', targetApp, title: title?.slice(0, 200), bytes: blob.size, metadata,
   });
-  const response = await fetchImpl(validatedStorageUrl(uploadUrl, client.supabaseUrl), {
+  const response = await fetchImpl(validatedSuiteStorageUrl(uploadUrl, client.supabaseUrl), {
     redirect: 'error',
     method: 'PUT', headers: { 'Content-Type': 'application/zip' }, body: blob,
   });
@@ -85,12 +85,12 @@ export async function uploadSuiteTransfer({ client, projectId, targetApp, title,
 
 export async function downloadSuiteTransfer({ client, projectId, transferId, fetchImpl = fetch }) {
   const transfer = await call(client, { op: 'download', transferId });
-  if (transfer.projectId !== projectId || transfer.targetApp !== 'survey'
+  if (transfer.transferId !== transferId || transfer.projectId !== projectId || transfer.targetApp !== 'survey'
     || transfer.kind !== 'kvjob' || !Number.isSafeInteger(transfer.bytes)
     || transfer.bytes <= 0 || transfer.bytes > maxBytes) {
     throw new Error('This job file was sent to a different project or app.');
   }
-  const response = await fetchImpl(validatedStorageUrl(transfer.downloadUrl, client.supabaseUrl), { redirect: 'error' });
+  const response = await fetchImpl(validatedSuiteStorageUrl(transfer.downloadUrl, client.supabaseUrl), { redirect: 'error' });
   if (!response.ok) throw new Error('The job file could not be downloaded.');
   const bytes = await response.arrayBuffer();
   if (bytes.byteLength !== transfer.bytes) throw new Error('The downloaded job file is incomplete.');

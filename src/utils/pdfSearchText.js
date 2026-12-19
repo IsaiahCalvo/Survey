@@ -86,7 +86,8 @@ export function loadSearchPageData(pdfDoc, pageNumber) {
     entry.done.set(pageNumber, data);
     return data;
   })().catch((error) => {
-    console.error(`Error loading page ${pageNumber} text data:`, error);
+    // Name and message as words: a phone's console shows an Error object as {}.
+    console.error(`Error loading page ${pageNumber} text data:`, error?.name, error?.message, error);
     return null;
   }).finally(() => {
     entry.pending.delete(pageNumber);

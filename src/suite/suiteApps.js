@@ -9,4 +9,14 @@ export function walkthruAppUrl(channel) {
   return WALKTHRU_URLS[channel] || WALKTHRU_URLS.stable;
 }
 
-export const plotAppUrl = 'https://plot.kalvoe.com';
+// Plot uses one host. Its Nightly setting is sticky, so set it in both directions.
+export function plotAppUrl(channel) {
+  return `https://plot.kalvoe.com/?nightly=${channel === 'nightly' ? '1' : '0'}`;
+}
+
+export function plotJobUrl(channel, { projectId, jobId }) {
+  const url = new URL(plotAppUrl(channel));
+  if (projectId) url.searchParams.set('project', projectId);
+  if (jobId) url.searchParams.set('job', jobId);
+  return url.href;
+}

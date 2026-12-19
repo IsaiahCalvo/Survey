@@ -77,6 +77,7 @@ async function mount(t, hookName, { deferredReads = false, args = [], tablesForU
   globalThis[key] = state;
   const moduleSource = `
     import { useMemo, useState, useEffect, useCallback, useRef } from ${JSON.stringify(pathToFileURL(require.resolve('react')).href)};
+    import { annotationTools } from ${JSON.stringify(new URL('../src/suite/annotationTools.js', import.meta.url).href)};
     import { coalesceRead } from ${JSON.stringify(new URL('../src/hooks/requestCoalescer.js', import.meta.url).href)};
     import { isScopedRequestCurrent } from ${JSON.stringify(new URL('../src/hooks/scopedRequestGuard.js', import.meta.url).href)};
     import { useLibraryListCache } from ${JSON.stringify(new URL('../src/hooks/useLibraryListCache.js', import.meta.url).href)};
@@ -85,6 +86,7 @@ async function mount(t, hookName, { deferredReads = false, args = [], tablesForU
     import { documentNameSequence, renameRows, subscribeDocumentNames, withRenamesSince } from ${JSON.stringify(new URL('../src/hooks/documentNameBus.js', import.meta.url).href)};
     import { isNetworkFailure, OFFLINE_DOCS_CHANGED_EVENT, offlineDocuments } from ${JSON.stringify(new URL('../src/services/offlineDocuments.js', import.meta.url).href)};
     import { isFeatureOn } from ${JSON.stringify(new URL('../src/featureFlags.js', import.meta.url).href)};
+    import { noEditAccessError, writeRefusedError } from ${JSON.stringify(new URL('../src/lib/writeRefused.js', import.meta.url).href)};
     const state = globalThis[${JSON.stringify(key)}];
     const supabase = state.supabase;
     const useAuth = () => ({ user: state.user });

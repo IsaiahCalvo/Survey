@@ -94,7 +94,7 @@ export const COLORS = {
     scrollbarTrack: 'var(--surface-1)',
     scrollbarThumb: 'var(--border-strong)',
     scrollbarThumbHover: 'var(--text-disabled)',
-    shadow: 'rgba(0, 0, 0, 0.45)',
+    shadow: 'var(--shadow-color)',
     shadowLight: 'rgba(0, 0, 0, 0.2)',
     hoverBg: 'var(--hover)',
     pressedBg: 'var(--pressed)',
@@ -191,7 +191,9 @@ export const BORDERS = {
 export const SHADOWS = {
   sm: '0 1px 2px rgba(0, 0, 0, 0.05)',
   md: '0 4px 12px rgba(0, 0, 0, 0.15)',
-  lg: '0 12px 30px rgba(0, 0, 0, 0.5)',
+  // A floating card (tokens.css --shadow-popover): lighter, with a hairline,
+  // in light mode.
+  lg: 'var(--shadow-popover)',
   // The dialog card shadow (tokens.css --shadow-dialog, same value).
   xl: 'var(--shadow-dialog)',
   inner: 'inset 0 2px 4px rgba(0, 0, 0, 0.06)',

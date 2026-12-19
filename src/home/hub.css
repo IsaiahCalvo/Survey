@@ -51,8 +51,36 @@
   --lilac:   #a97bcc;
   --slate:   var(--text-3);
 }
+/* Light mode (Settings -> Appearance): the two tag hues deepen so their 11px
+   labels still pass 4.5:1 on white (5.7 and 5.9), as the gold does. */
+html[data-theme="light"] .survey-hub {
+  --blue:    #2f6aa3;
+  --lilac:   #7d4fa8;
+}
 
 .survey-hub, .survey-hub * { box-sizing: border-box; }
+/* #2346: an open document's top bar ends with the account menu. It reuses
+   Home's ProfileMenu, so it wears .survey-hub for the menu's colours and rows,
+   and takes only the size of its button. */
+.survey-hub.doc-account-menu {
+  width: auto;
+  height: auto;
+  overflow: visible;
+  background: transparent;
+  display: flex;
+  align-items: center;
+}
+/* The open menu's layer on <body>: above the viewer (z-index 5000 in
+   AppShell), so the menu and its tap-to-close scrim cover the document. */
+.survey-hub.doc-account-menu--layer {
+  position: relative;
+  z-index: 6000;
+}
+.survey-hub.doc-account-menu .who {
+  margin-top: 0;
+  padding-top: 0;
+  border-top: 0;
+}
 .survey-hub {
   width: 100%;
   height: 100%;
@@ -95,14 +123,34 @@
 .survey-hub .nav button.active { background: var(--ink-600); color: var(--bone-100); }
 .survey-hub .nav button:disabled { color: var(--text-disabled); cursor: not-allowed; }
 .survey-hub .nav button .ico { width: 14px; height: 14px; opacity: .9; }
+/* KAL-907 round 3 (Dec 16): the Documents fold. All files, Shared by me,
+   Shared with me and Labels fold under the Documents row (HubShell). The
+   row keeps its look; its right end holds the All files count while folded
+   (11px, --text-3, even digits, as the rows under it) and a 24px chevron
+   button (12px glyph, --text-3) laid over the row's 30px right padding.
+   The fold pulls up by the rail's 2px gap and puts it back inside, so the
+   rows below sit where they would with no fold, open or shut. */
+.survey-hub .nav-docs-row { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); }
+.survey-hub .nav .nav-docs-row > button:first-child { padding-right: 30px; }
+.survey-hub .nav .nav-count { margin-left: auto; flex: none; font-size: 11px; color: var(--text-3); font-variant-numeric: tabular-nums; }
+.survey-hub .nav button.active .nav-count { color: var(--ink-200); }
+.survey-hub .nav .nav-fold-toggle {
+  position: absolute; top: 50%; right: 3px; width: 24px; height: 24px; margin-top: -12px;
+  padding: 0; justify-content: center; gap: 0; border-radius: 4px; color: var(--text-3);
+}
+.survey-hub .nav .nav-fold-toggle:hover { color: var(--text-1); }
+.survey-hub .nav-docs-fold { min-width: 0; margin-top: -2px; }
+.survey-hub .nav-docs-fold .home-nav-section { padding-top: 2px; }
 /* KAL-280 — the Archive group takes the rail's flexible space so it settles at
    the bottom, directly above the profile chip. `.who` keeps margin-top:auto as a
    fallback for layouts that don't render this group (mobile). */
 .survey-hub .nav-bottom { margin-top: auto; }
 .survey-hub .nav-bottom + .who { margin-top: 10px; }
 .survey-hub .who { margin-top: auto; display: flex; align-items: center; gap: 7px; padding-top: 10px; border-top: 1px solid var(--ink-500); }
-.survey-hub .who .name { font-size: 12px; font-weight: 600; line-height: 1.15; }
-.survey-hub .who .who-meta { font-size: 11px; color: var(--ink-200); }
+/* KAL-907 round 5 (S2): one line each, cut with an ellipsis, so a long
+   name never wraps and runs past the rail (the chip stays 1 line + meta). */
+.survey-hub .who .name { font-size: 12px; font-weight: 600; line-height: 1.15; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.survey-hub .who .who-meta { font-size: 11px; color: var(--ink-200); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .survey-hub .profile-signin {
   width: 100%;
   min-height: 32px;
@@ -149,6 +197,8 @@
   /* The search field gives up width first (down to 150px). */
   .survey-hub .documents-desktop-search,
   .survey-hub .projects-desktop-search { flex: 0 1 240px; min-width: 120px; max-width: 100%; }
+  .survey-hub .documents-desktop-search .hub-loading-search-metric,
+  .survey-hub .projects-desktop-search .hub-loading-search-metric,
   .survey-hub .documents-desktop-search .hub-search,
   .survey-hub .projects-desktop-search .hub-search { width: 100% !important; }
 }
@@ -234,6 +284,10 @@
 .survey-hub .btn:not(:disabled):hover { background: var(--hover); transform: none; box-shadow: none; }
 .hub-btn:not(:disabled):active,
 .survey-hub .btn:not(:disabled):active { background: var(--pressed); transform: none; box-shadow: none; }
+/* #2393: a press shows at once (suite rules, Timing); release eases back to
+   hover over the state time. Covers every variant's :active fill below. */
+.hub-btn:not(:disabled):active,
+.survey-hub .btn:not(:disabled):active { transition-duration: 0s; }
 
 /* Polish round 2 (2026-10-04): the New project dialog's file picker drew the
    browser's own light-grey "Choose Files" button, the one bright native
@@ -360,14 +414,30 @@
 /* Owner 2026-09-23: no visible box on a lone-icon button, ever. Hover
    brightens and grows the glyph; the button itself stays clear. */
 .hub-icon-btn:not(:disabled):hover { background: transparent; }
-.hub-icon-btn:not(:disabled):hover:not(:active) > svg { transform: scale(1.12); }
+/* Mouse only (suite rule: no hover on touch). On a phone a tap left the
+   glyph sitting at 1.12 after the finger lifted (2318 recheck). */
+@media (hover: hover) and (pointer: fine) {
+  .hub-icon-btn:not(:disabled):hover:not(:active):not([data-press]) > svg { transform: scale(1.12); }
+}
 /* A destructive glyph already rests at --danger, so only a NEUTRAL icon button
    brightens its glyph on hover — otherwise the red × would turn grey under the
    pointer, and a hover rule that repaints a colour with itself is dead CSS. */
 .hub-icon-btn:not(.is-danger):not(:disabled):hover { color: var(--text-1); }
 .hub-icon-btn:not(:disabled):active { background: transparent; }
-.hub-icon-btn:not(:disabled):active > svg { transform: scale(0.88); }
+/* A finger press shows at once too: browsers set :active on a touch late or
+   never, so glyphOnlyButtons.js marks the pressed control with data-press
+   (2318 recheck: the phone row's More showed no press). */
+.hub-icon-btn:not(:disabled):is(:active, [data-press]) > svg { transform: scale(0.88); }
 .hub-icon-btn > svg { transition: transform 100ms var(--ease-out); }
+/* Reduce motion stops every hub glyph's grow and shrink motion. !important
+   because later, narrower rules set their own: the phone More glyph
+   (button[aria-label="More"] > svg, below) and states.css's glyph-only
+   grow (.survey-hub [data-glyph-only] > *, 120ms). */
+@media (prefers-reduced-motion: reduce) {
+  .hub-icon-btn > svg,
+  button[aria-label="More"] > svg,
+  .survey-hub [data-glyph-only] > * { transition: none !important; }
+}
 /* Polish round 5 (2026-10-04): a dialog's × — Share, Rename, Move / Copy, New
    project, Manage access, the phone Document details — keeps its 24px look
    but is 44px to a finger on a touch screen (it measured 24). */
@@ -435,7 +505,10 @@
 .survey-hub .pill.slate { background: rgba(154,163,178,0.14); color: var(--slate); }
 
 .survey-hub .meta { color: var(--ink-200); font-size: 12px; }
-.survey-hub .kbd { font-family: "JetBrains Mono", ui-monospace, Menlo, monospace; font-size: 11px; background: var(--ink-700); border: 1px solid var(--ink-500); padding: 1px 5px; border-radius: 4px; color: var(--bone-300); }
+/* KAL-907 round 5 (audit S9): the suite's bundled mono (Geist Mono under the
+   suite look). "JetBrains Mono" is not shipped, so the hint drew in whatever
+   mono the computer had. */
+.survey-hub .kbd { font-family: var(--font-mono, ui-monospace, Menlo, monospace); font-size: 11px; background: var(--ink-700); border: 1px solid var(--ink-500); padding: 1px 5px; border-radius: 4px; color: var(--bone-300); }
 
 /* PDF page placeholder thumbnail */
 .survey-hub .pdf-thumb {
@@ -702,6 +775,17 @@ html[data-look="suite"] .hub-menu__item {
   transition: var(--state-all);
 }
 html[data-look="suite"] .hub-menu__item:active {
+  transition-duration: 0s;
+}
+
+/* #2355: the left rail's rows (Documents, Projects, Templates, Archive) and
+   the account button at its foot snapped to their hover grey, while Upload and
+   New beside them faded. Same rule as the menu rows: hover in and out over the
+   suite state time, a press at once. */
+html[data-look="suite"] .survey-hub :is(.nav button, .who > button) {
+  transition: var(--state-all);
+}
+html[data-look="suite"] .survey-hub :is(.nav button, .who > button):active {
   transition-duration: 0s;
 }
 
@@ -1101,7 +1185,7 @@ html[data-look="suite"] .hub-menu__item:active {
 
   .survey-hub .main.mobile-edge-swipe-active,
   .survey-hub .main.mobile-edge-swipe-settling {
-    box-shadow: -16px 0 30px rgba(0, 0, 0, 0.34);
+    box-shadow: -16px 0 30px var(--shadow-color);
   }
 
   .survey-hub .header {
@@ -1298,8 +1382,11 @@ html[data-look="suite"] .hub-menu__item:active {
     transition: opacity 140ms ease-out, transform 140ms ease-out, visibility 0s;
   }
 
+  /* KAL-907 round 5 (phone audit S1): 44 px rows, the phone's tap minimum
+     and every other phone menu row's height (--sheet-menu-item-h); they
+     were 32 px. */
   .survey-hub .hub-section-menu > button {
-    height: 32px;
+    height: var(--sheet-menu-item-h, 44px);
     padding: 0 10px 0 8px;
     display: flex;
     align-items: center;
@@ -1803,6 +1890,15 @@ html[data-look="suite"] .hub-menu__item:active {
     gap: 6px;
   }
 
+  /* KAL-926: a Show choice other than All files is picked: the button names
+     it and wears the one selected fill, so a narrowed list never looks like
+     the whole library. */
+  .survey-hub .documents-mobile-filter.is-filtered .documents-mobile-filter-visual {
+    background: var(--surface-3);
+    border-color: var(--surface-3);
+    color: var(--text-1);
+  }
+
   .survey-hub .documents-mobile-filter-visual span {
     min-width: 0;
     overflow: hidden;
@@ -1826,6 +1922,16 @@ html[data-look="suite"] .hub-menu__item:active {
     max-height: calc(100dvh - var(--mobile-header-h) - 12px - var(--native-safe-area-bottom, env(safe-area-inset-bottom, 0px)));
     overflow-y: auto;
     overscroll-behavior: contain;
+  }
+
+  /* KAL-926: with the bottom tab bar (the phone app's mobileNav=tabs) the
+     menu stops above the bar, not at the screen's edge: its Show group made
+     it tall enough that its last rows (Export list) sat under the bar, where
+     a finger can't reach them. */
+  .survey-hub:not(.hub-mobile-nav-rail) .documents-mobile-sort-menu {
+    /* The fixed header sits below the top safe area (a phone browser's notch),
+       so that comes off too, or the last rows still reach the bar. */
+    max-height: calc(100dvh - env(safe-area-inset-top, 0px) - var(--mobile-header-h) - 12px - var(--mobile-tabs-h));
   }
 
   .survey-hub .documents-mobile-sort-menu button {
@@ -1888,7 +1994,7 @@ html[data-look="suite"] .hub-menu__item:active {
     border: 1px solid var(--ink-500);
     border-radius: 8px;
     background: var(--ink-700);
-    box-shadow: 0 18px 54px rgba(0,0,0,0.52);
+    box-shadow: var(--shadow-dialog);
     padding: 12px;
     overscroll-behavior: contain;
     -webkit-overflow-scrolling: touch;
@@ -2689,6 +2795,7 @@ html[data-look="suite"] .hub-menu__item:active {
   }
 
   .survey-hub .projects-mobile-file-row.reorderable {
+    column-gap: 10px;
     grid-template-columns: 24px 28px minmax(0, 1fr) 28px;
   }
 
@@ -2699,7 +2806,7 @@ html[data-look="suite"] .hub-menu__item:active {
     display: grid;
     place-items: center;
     color: var(--blue);
-    background: rgba(122,183,230,0.13);
+    background: color-mix(in srgb, var(--blue) 14%, transparent);
   }
 
   .survey-hub .projects-mobile-file-copy {
@@ -2935,7 +3042,7 @@ html[data-look="suite"] .hub-menu__item:active {
     position: absolute;
     inset: 0;
     border: 0;
-    background: rgba(8,10,15,0.24);
+    background: color-mix(in srgb, var(--overlay-scrim) 45%, transparent);
     backdrop-filter: blur(1px);
     pointer-events: auto;
   }
@@ -2948,8 +3055,8 @@ html[data-look="suite"] .hub-menu__item:active {
     overflow: auto;
     border: 1px solid color-mix(in srgb, var(--border) 86%, transparent);
     border-radius: 0 9px 9px 0;
-    background: rgba(12,15,21,0.96);
-    box-shadow: 14px 0 34px rgba(0,0,0,0.34);
+    background: var(--panel-bg);
+    box-shadow: 14px 0 34px var(--shadow-color);
     display: grid;
     align-content: start;
     gap: 8px;
@@ -3811,11 +3918,13 @@ html[data-look="suite"] .hub-menu__item:active {
     padding: 0;
     font: inherit;
     line-height: 1;
-    transform: rotate(0deg);
   }
 
+  /* Rotate only the icon. Rotating its 26×44 button also moved the tap
+     target over the grip and the first letters of the editable name. */
   .survey-hub .templates-mobile-category-toggle > svg {
     display: block;
+    transition: transform var(--motion-collapse) var(--ease-glide);
   }
 
   .survey-hub .templates-mobile-category-toggle::after {
@@ -3824,8 +3933,11 @@ html[data-look="suite"] .hub-menu__item:active {
     inset: -4px 0;
   }
 
-  .survey-hub .templates-mobile-category-toggle.open {
+  .survey-hub .templates-mobile-category-toggle.open > svg {
     transform: rotate(90deg);
+  }
+
+  .survey-hub .templates-mobile-category-toggle.open {
     /* Not gold (2026-10-01): an open row is not the page's primary action. */
     color: var(--text-2);
   }
@@ -3850,12 +3962,19 @@ html[data-look="suite"] .hub-menu__item:active {
     box-sizing: border-box;
     min-height: var(--sheet-row-h);
     padding: 0;
-    border-top: 1px solid color-mix(in srgb, var(--border) 58%, transparent);
+    box-shadow: inset 0 1px color-mix(in srgb, var(--border) 58%, transparent);
+  }
+
+  /* Reach the field from the whole line between the grip and delete.
+     Draw the divider inside the row so the full 44px stays usable. */
+  .survey-hub .templates-mobile-item-row > input.templates-mobile-inline-input {
+    box-sizing: border-box;
+    min-height: var(--sheet-row-h);
   }
 
   .survey-hub .templates-mobile-item-row > button {
     width: 44px;
-    height: calc(var(--sheet-row-h) - 1px);
+    height: var(--sheet-row-h);
     border: 0;
     background: transparent;
     color: var(--ink-200);
@@ -4018,7 +4137,7 @@ html[data-look="suite"] .hub-menu__item:active {
     background: var(--ink-700);
     border: 1px solid var(--ink-500);
     border-radius: 12px;
-    box-shadow: 0 24px 70px rgba(0,0,0,0.5);
+    box-shadow: var(--shadow-dialog);
   }
 
   .survey-hub .templates-mobile-entity-modal-head {
@@ -4636,6 +4755,10 @@ html[data-look="suite"] .hub-menu__item:active {
     padding: 10px 0 0;
   }
 
+  .survey-hub .templates-mobile-entity-search {
+    padding: 4px 10px 8px;
+  }
+
   .survey-hub .templates-mobile-entity-panel > .templates-mobile-section-head,
   .survey-hub .templates-mobile-entity-panel > .templates-mobile-select-inline {
     padding-left: 10px;
@@ -4646,9 +4769,20 @@ html[data-look="suite"] .hub-menu__item:active {
     gap: 0 !important;
   }
 
-  .survey-hub .templates-mobile-categories-section > [data-sortable-rearrange-list] > [data-sortable-rearrange-item],
-  .survey-hub .templates-mobile-entity-panel > [data-sortable-rearrange-list] > [data-sortable-rearrange-item] {
-    border-top: 1px solid var(--border);
+  /* Paint the divider inside the row so the swipe container leaves
+     all 44px available to the controls, including the first pixel. */
+  .survey-hub .templates-mobile-category-row,
+  .survey-hub .templates-mobile-entity-row {
+    position: relative;
+  }
+  .survey-hub .templates-mobile-category-row::before,
+  .survey-hub .templates-mobile-entity-row::before {
+    content: '';
+    position: absolute;
+    inset: 0 0 auto;
+    height: 1px;
+    background: var(--border);
+    pointer-events: none;
   }
 
   /* The colour editor opens under the entity row it belongs to, so it reads as
@@ -4915,9 +5049,11 @@ html[data-look="suite"] .hub-menu__item:active {
   .survey-hub .templates-mobile-entity-panel {
     padding-top: 0 !important;
   }
+  /* Keep the full Add target above the first row's More button. */
   .survey-hub .templates-mobile-entity-toolbar {
     margin: 0 !important;
-    height: 36px !important;
+    height: var(--sheet-row-h) !important;
+    min-height: var(--sheet-row-h) !important;
     padding: 0 10px !important;
     display: flex;
     align-items: center;
@@ -4931,7 +5067,7 @@ html[data-look="suite"] .hub-menu__item:active {
      drag library's two invisible helper nodes — the "invisible row" under the
      last entity. The rows are parted by lines, so the grid needs no gap. */
   .survey-hub .templates-mobile-entity-panel { row-gap: 0 !important; gap: 0 !important; }
-  .survey-hub .templates-mobile-entity-toolbar { min-height: 36px !important; }
+
   .survey-hub .templates-mobile-entity-modal-head .hub-icon-btn {
     position: relative;
     width: 28px !important;
@@ -5219,14 +5355,16 @@ button[aria-label="Edit color"]:active > span,
    grip spilled 20px into the next column, so pointing at the file icon or
    the first letters of a title woke the grip and grabbed the tap. The grip
    now paints 24px inside its own column, its dots stay where the other lists
-   put them, and its 44px finger pad reaches LEFT into the card margin only. */
+   put them, and its 44px finger pad uses the margin and gap. Only 12px of
+   padding fits to the left before the list clips it. The next column
+   starts 44px from the edge, including the file icon. */
 @media screen and (max-device-width: 599px), screen and (max-device-height: 599px) {
   .survey-hub :is(.projects-mobile-folder-row, .projects-mobile-file-row, .templates-mobile-row).reorderable > [data-drag-rearrange-handle] {
     width: 24px !important;
     transform: translateX(2px);
   }
   .survey-hub :is(.projects-mobile-folder-row, .projects-mobile-file-row, .templates-mobile-row).reorderable > [data-drag-rearrange-handle]::after {
-    inset: -4px 0 -4px -20px;
+    inset: -4px -8px -4px -12px;
   }
 }
 
@@ -5428,19 +5566,19 @@ button[aria-label="Edit color"]:active > span,
 
 /* ---------- PHONE: category rows ----------
    [grip 32][chevron 26][name][........][count "2 items"][⋮ 36], 44px tall
-   with the hairline above it (owner 2026-10-02: every one-line phone row is
+   including the hairline (owner 2026-10-02: every one-line phone row is
    44 in all; it was 48 + 1). The grip, chevron and ⋮ paint inside their
    columns; the grip and ⋮ keep a finger target through a pad. */
 .survey-hub .templates-mobile-category-row {
   grid-template-columns: 32px 26px minmax(0, 1fr) auto 36px !important;
   gap: 0 !important;
-  min-height: calc(var(--sheet-row-h) - 1px) !important;
+  min-height: var(--sheet-row-h) !important;
   padding: 0 4px 0 6px !important;
   cursor: pointer;
 }
 .survey-hub .templates-mobile-category-row > [data-drag-rearrange-handle] {
   width: 32px !important;
-  height: calc(var(--sheet-row-h) - 1px) !important;
+  height: var(--sheet-row-h) !important;
   opacity: 0.45;
 }
 .survey-hub .templates-mobile-category-row > [data-drag-rearrange-handle]::after {
@@ -5451,13 +5589,9 @@ button[aria-label="Edit color"]:active > span,
 }
 .survey-hub .templates-mobile-category-row > .templates-mobile-category-toggle {
   width: 26px;
-  height: calc(var(--sheet-row-h) - 1px);
+  height: var(--sheet-row-h);
   color: var(--text-3);
-  /* The chevron turns with the checklist folding under it (Expander), on
-     the same clock, instead of snapping a quarter turn in one frame. */
-  transition:
-    transform var(--motion-collapse) var(--ease-glide),
-    color var(--motion-state) var(--ease-out);
+  transition: color var(--motion-state) var(--ease-out);
 }
 /* The whole row is the toggle's target now; the chevron needs no pad. */
 .survey-hub .templates-mobile-category-row > .templates-mobile-category-toggle::after { display: none; }
@@ -5498,10 +5632,10 @@ button[aria-label="Edit color"]:active > span,
 }
 .survey-hub .templates-mobile-category-row .templates-mobile-more {
   width: 36px !important;
-  height: calc(var(--sheet-row-h) - 1px) !important;
+  height: var(--sheet-row-h) !important;
 }
 .survey-hub .templates-mobile-category-row .templates-mobile-more::after {
-  inset: 0 -4px 0 0 !important;
+  inset: 0 -4px !important;
 }
 .survey-hub .templates-mobile-category-row > .templates-mobile-check {
   justify-self: center;
@@ -5517,11 +5651,17 @@ button[aria-label="Edit color"]:active > span,
 }
 
 /* ---------- PHONE: entity rows (dot instead of chevron) ----------
-   44 in all with the hairline above it, like the category rows (was 36 + 1);
+   44 in all including the hairline, like the category rows (was 36 + 1);
    the dot, grip and More stay centred in it. */
 .survey-hub .templates-mobile-entity-row {
-  min-height: calc(var(--sheet-row-h) - 1px);
+  min-height: var(--sheet-row-h);
   cursor: pointer;
+}
+.survey-hub .templates-mobile-entity-row > button.templates-mobile-more {
+  height: var(--sheet-row-h) !important;
+}
+.survey-hub .templates-mobile-entity-row > button.templates-mobile-more::after {
+  inset: 0;
 }
 .survey-hub .templates-mobile-entity-row > .templates-mobile-entity-name {
   justify-self: start;
@@ -5548,6 +5688,12 @@ button[aria-label="Edit color"]:active > span,
   line-height: 22px;
   letter-spacing: -0.01em;
   overflow: visible;
+}
+.survey-hub .templates-mobile-entity-row > button.templates-mobile-more {
+  height: var(--sheet-row-h) !important;
+}
+.survey-hub .templates-mobile-entity-row > button.templates-mobile-more::after {
+  inset: 0;
 }
 .survey-hub .templates-mobile-entity-row > .templates-mobile-entity-name {
   font-size: 13px;
@@ -5676,17 +5822,10 @@ html[data-mobile-viewport="locked"] .hub-autowidth::after {
 .survey-hub .projects-mobile-project-files-head .section-icon-btn.section-icon-btn.is-phone {
   margin-block: -4px;
 }
-/* Desktop: the page header's Select sits in the subtitle line ("6 files
-   [Select]"); its 28px box pulls back to that text line so the count does
-   not drop. A glyph has no text baseline, so the box would sit ON the text
-   baseline (its middle 4px above the words'); it steps down to centre on
-   them. */
-@media screen and (min-width: 861px) and (min-device-width: 600px) and (min-device-height: 600px) {
-  .survey-hub .section-icon-btn.section-icon-btn.mobile-header-select-button {
-    margin-block: -10px -8px;
-    top: 4px;
-  }
-}
+/* Desktop: the page header's Select sits on the count row ("6 files
+   [Filter] [Select]"). KAL-907 round 4: its box is 24 px there and the row
+   centres it on the count's line (see THE COUNT ROW at the end of this
+   file); the old pull-back (margin -10px -8px, top 4px) is gone. */
 
 /* ==========================================================================
    DOCUMENTS LIST: DESKTOP MULTI-SELECT, ROW MENU, DRAG TO PROJECT
@@ -5717,7 +5856,7 @@ html[data-mobile-viewport="locked"] .hub-autowidth::after {
   height: 14px;
   box-sizing: border-box;
   border: 1.4px solid var(--border-strong);
-  border-radius: 3px;
+  border-radius: var(--radius-check, 3px);
   background: transparent;
   display: grid;
   place-items: center;
@@ -5785,19 +5924,10 @@ html[data-mobile-viewport="locked"] .hub-autowidth::after {
 }
 
 
-/* The row menu (⋮ or right-click) grows out of its button like every action
-   menu (motion.css sv-menu-grow, owner 2026-10-28); opening upward it grows
-   from its lower corner. */
-.hub-menu.documents-row-menu {
-  animation: sv-menu-grow var(--motion-menu-open) var(--ease-glide) both;
-  transform-origin: top right;
-}
-.hub-menu.documents-row-menu.opens-up {
-  transform-origin: bottom right;
-}
-@media (prefers-reduced-motion: reduce) {
-  .hub-menu.documents-row-menu { animation: none; }
-}
+/* The row menu (⋮ or right-click) opens with the suite's menu motion (the
+   8 px slide in hub.css's html[data-look="suite"] .hub-menu rule). Its own
+   grow rule, outranked under the suite look and so never seen, is gone
+   (KAL-907 round 5, audit S6), so no app copies it. */
 .hub-menu.documents-row-menu:focus {
   outline: none;
 }
@@ -5836,7 +5966,7 @@ html[data-mobile-viewport="locked"] .hub-autowidth::after {
   border: 1px solid var(--border);
   border-radius: 4px;
   background: var(--surface-1, var(--ink-800));
-  box-shadow: 0 6px 18px rgba(0, 0, 0, .35);
+  box-shadow: 0 6px 18px var(--shadow-color);
   overflow: hidden;
 }
 .survey-hub .documents-bulk-pane__names {
@@ -5892,7 +6022,7 @@ html[data-mobile-viewport="locked"] .hub-autowidth::after {
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-  box-shadow: 0 6px 16px rgba(0, 0, 0, .35);
+  box-shadow: 0 6px 16px var(--shadow-color);
 }
 .documents-drag-ghost__count {
   position: absolute;
@@ -6171,6 +6301,22 @@ html[data-mobile-viewport="locked"] .hub-autowidth::after {
 @media (prefers-reduced-motion: reduce) {
   .survey-hub :is(.documents-desktop-card, .archive-desktop-card) { transition: none; }
 }
+/* KAL-907 6(b): a card too narrow for the list and the pane side by side
+   drops the pane and gives the list the card, as Plot does (at a 500 px
+   window the pane was 90 px wide with one word to a line). The pane needs
+   190 px and takes a third of 3.2 parts, so it fits from a 608 px card
+   (content box) up: the body is the card plus its 8 px sides and the card's
+   1 px border, so 610 px (homeLibrary.js PREVIEW_HIDE_BELOW; the loading
+   card follows the same rule in skeleton.css). Desktop layout only: the
+   phone has no pane. */
+@media screen and (min-device-width: 600px) and (min-device-height: 600px) {
+  .survey-hub .documents-ledger-body { container: docs-body / inline-size; }
+}
+@container docs-body (width < 610px) {
+  .survey-hub .documents-desktop-card { grid-template-columns: minmax(0, 1fr) minmax(0, 0fr) !important; }
+  .survey-hub .documents-desktop-card > aside { display: none; }
+  .survey-hub .documents-desktop-card > .documents-ledger-scroll { border-right: 0 !important; }
+}
 .survey-hub .documents-ledger-grid.is-preview { grid-template-columns: 32px 54px minmax(150px, 1fr) 124px 124px 72px 36px; }
 @container (max-width: 620px) {
   .survey-hub .documents-ledger-grid.is-preview { grid-template-columns: 32px 54px minmax(0, 1fr) 110px 116px 36px; }
@@ -6289,3 +6435,124 @@ html[data-look='suite'] .survey-hub .templates-mobile-back-button { background: 
   }
 }
 
+
+/* #2275: phone Home and Projects lists.
+   - A chip row wider than the screen (Home's filter chips and review chips)
+     scrolls sideways. Its edges FADE only while there is more to scroll that
+     way; useEdgeFade (src/hooks/useEdgeFade.js) marks them on scroll, resize
+     and content change, so a row that fits never keeps a fade.
+   - A finger press on a list row, or on its row menu, shows at once: the
+     [data-press] mark (glyphOnlyButtons.js installFingerPress) repeats each
+     :active press rule, since a phone sets :active late or not at all.
+     The press shows with no transition (suite rule: pressed, at once); the
+     rest rule below eases the release back over --motion-state. (The row menu's 44px press zone was already here, above.) */
+.survey-hub [data-edge-fade][data-fade-start][data-fade-end] {
+  -webkit-mask-image: linear-gradient(to right, transparent 0, #000 36px, #000 calc(100% - 36px), transparent 100%);
+  mask-image: linear-gradient(to right, transparent 0, #000 36px, #000 calc(100% - 36px), transparent 100%);
+}
+.survey-hub [data-edge-fade][data-fade-start]:not([data-fade-end]) {
+  -webkit-mask-image: linear-gradient(to right, transparent 0, #000 36px);
+  mask-image: linear-gradient(to right, transparent 0, #000 36px);
+}
+.survey-hub [data-edge-fade][data-fade-end]:not([data-fade-start]) {
+  -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 36px), transparent 100%);
+  mask-image: linear-gradient(to right, #000 calc(100% - 36px), transparent 100%);
+}
+@media screen and (max-device-width: 599px), screen and (max-device-height: 599px) {
+  .survey-hub .mobile-doc-card,
+  .survey-hub .mobile-project-card {
+    transition: background-color var(--motion-state) var(--ease-out);
+  }
+  .survey-hub .mobile-doc-card[data-press],
+  .survey-hub .mobile-project-card[data-press] {
+    background: var(--pressed);
+    transition: none;
+  }
+  .survey-hub :is(.mobile-doc-card, .mobile-project-card, .projects-mobile-folder-row, .projects-mobile-file-row) [data-glyph-only]:not(:disabled)[data-press] > * {
+    transform: scale(0.88);
+  }
+}
+@media (max-width: 860px), screen and (max-device-width: 599px), screen and (max-device-height: 599px) {
+  .survey-hub .projects-mobile-folder-row.drill,
+  .survey-hub .projects-mobile-file-row {
+    transition: background-color var(--motion-state) var(--ease-out);
+  }
+  .survey-hub .projects-mobile-folder-row.drill[data-press],
+  .survey-hub .projects-mobile-file-row[data-press] {
+    background: var(--pressed);
+    transition: none;
+  }
+}
+
+/* The smallest phones have 70px left after Sort and New / Import. */
+@media (max-width: 360px) {
+  .survey-hub .documents-mobile-search-actions > .hub-search {
+    padding-inline: 7px !important;
+    gap: 0 !important;
+  }
+  .survey-hub .documents-mobile-search-actions > .hub-search > svg { display: none; }
+}
+
+/* ==========================================================================
+   KAL-907 ROUND 4 (Dec 16): THE COUNT ROW
+   --------------------------------------------------------------------------
+   "N files", then Filter, then Select, on one line (Documents; Archive has
+   "N items" and Select). Every box on the line is 24 px tall and the line
+   centres them, so the count's line box and the two buttons share one top
+   and one bottom: the count is an inline block with a 24 px line, the
+   buttons are 24 x 24. They sit in the header's 22 px subtitle band, which
+   centres its child, so the row reaches 1 px past it above and below and
+   the header keeps its height. 10 px between the three.
+   This replaces the Select box's old pull-back (margin -10px -8px and
+   top: 4px), which left its middle 1-2 px off the words' middle.
+   ========================================================================== */
+@media screen and (min-device-width: 600px) and (min-device-height: 600px) {
+  .survey-hub .header .home-count-row {
+    display: inline-flex !important;
+    align-items: center;
+    gap: 10px;
+    height: 24px;
+    margin: 0;
+  }
+  .survey-hub .header .home-count-row > :is(.documents-file-count, .archive-mobile-count) {
+    display: inline-block;
+    height: 24px;
+    line-height: 24px;
+    white-space: nowrap;
+  }
+  .survey-hub .header .home-count-row > :is(.documents-select-toolbar, .archive-mobile-select-row),
+  .survey-hub .header .home-count-row .documents-mobile-select-main {
+    display: inline-flex !important;
+    align-items: center;
+    height: 24px;
+    margin: 0;
+    padding: 0;
+  }
+  .survey-hub .header .home-count-row .section-icon-btn.section-icon-btn.mobile-header-select-button {
+    width: 24px;
+    height: 24px;
+    min-width: 24px;
+    min-height: 24px;
+    margin: 0;
+    top: 0;
+  }
+  .survey-hub .header .home-count-row .section-icon-btn.mobile-header-select-button > svg {
+    width: 16px;
+    height: 16px;
+  }
+}
+/* A finger still gets 44 px round the 24 px Select box. */
+@media screen and (min-device-width: 600px) and (min-device-height: 600px) and (pointer: coarse) {
+  .survey-hub .header .home-count-row .section-icon-btn.section-icon-btn.mobile-header-select-button::after {
+    content: '';
+    position: absolute;
+    inset: -10px;
+    z-index: 1;
+    background: transparent;
+  }
+}
+/* The phone keeps its own header (Show / Sort menu); the Filter button is a
+   desktop and tablet control. */
+@media screen and (max-device-width: 599px), screen and (max-device-height: 599px) {
+  .survey-hub .home-count-row > .home-filter { display: none !important; }
+}

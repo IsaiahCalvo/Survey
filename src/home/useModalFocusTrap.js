@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react';
 import { openModalStack } from '../hooks/modalStack.js';
 import { notifyBackLayersChanged } from '../utils/backNavigation.js';
+import { nextTabStop, tabbableOrder } from '../hooks/trapTabStep.js';
 
 const FOCUSABLE_SELECTOR = [
   'a[href]',
@@ -51,7 +52,10 @@ export default function useModalFocusTrap({ active, containerRef, initialFocusRe
     // "Go to" section menu (role="menu") mounted but display:none, and
     // counting it made every hub dialog (Share, Documents details) yield
     // forever: Tab walked out onto the page and Escape did nothing (KAL-66).
-    const isRendered = (layer) => layer.getClientRects().length > 0
+    // A dismissed dialog can remain painted while its inert scrim fades out.
+    // It no longer owns Tab or Escape, including when another dialog opens immediately.
+    const isRendered = (layer) => !layer.closest('[inert]')
+      && layer.getClientRects().length > 0
       && window.getComputedStyle(layer).visibility !== 'hidden';
     const hasActiveNestedLayer = () => Array.from(document.querySelectorAll(NESTED_LAYER_SELECTOR))
       .some((layer) => layer !== containerRef.current && isRendered(layer) && isLayerAboveTrap(layer));
@@ -88,15 +92,11 @@ export default function useModalFocusTrap({ active, containerRef, initialFocusRe
         containerRef.current?.focus?.({ preventScroll: true });
         return;
       }
-      const first = focusable[0];
-      const last = focusable[focusable.length - 1];
-      if (event.shiftKey && document.activeElement === first) {
-        event.preventDefault();
-        last.focus({ preventScroll: true });
-      } else if (!event.shiftKey && document.activeElement === last) {
-        event.preventDefault();
-        first.focus({ preventScroll: true });
-      }
+      // Every Tab moves focus here, not only at the ends (#2402): Safari's
+      // own Tab skips buttons and walked out of the dialog from a field.
+      event.preventDefault();
+      nextTabStop(tabbableOrder(focusable), document.activeElement, event.shiftKey, containerRef.current)
+        ?.focus({ preventScroll: true });
     };
 
     const onFocusIn = (event) => {

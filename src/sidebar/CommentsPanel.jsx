@@ -492,7 +492,7 @@ export default function CommentsPanel({
       if (!quiet) {
         showToast(resolved ? 'Thread resolved' : 'Thread reopened', 'success', {
           duration: 6000,
-          action: { label: 'Undo', onClick: () => { setResolved(thread, !resolved, { quiet: true }); } },
+          action: { label: 'Undo', id: `thread:${thread.root.id}`, onClick: () => { setResolved(thread, !resolved, { quiet: true }); } },
         });
       }
     } catch (err) {

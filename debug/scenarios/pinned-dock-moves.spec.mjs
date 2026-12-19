@@ -1,10 +1,7 @@
 import { test, expect } from '@playwright/test';
 
-// Pinned tools dock moves (beta 'pinned-tools', owner 2026-11-09: "buttery
-// smooth ... every permutation"). A move that changes the dock's shape
-// (column <-> row) morphs a stand-in box from where the dock was to where it
-// lands, and the drop veil fades out instead of vanishing.
-
+// While held over a zone the real dock changes orientation. On release it
+// glides into place. Menu placement uses a separate animated stand-in.
 const seed = (placement) => {
   localStorage.setItem('survey.flag.pinned-tools', '1');
   const pins = ['pen', 'highlighter', 'rect', 'ellipse', 'polyline', 'cloud'].map((kind, i) => ({ id: `p${i}`, kind, style: { color: '#e11d48' } }));
@@ -36,13 +33,18 @@ for (const [from, to] of [['left', 'bottom'], ['bottom', 'right'], ['right', 'le
     await page.mouse.down();
     for (let i = 1; i <= 20; i += 1) await page.mouse.move(sx + ((target[0] - sx) * i) / 20, sy + ((target[1] - sy) * i) / 20);
     await page.waitForTimeout(400);
+    const carried = page.locator('.pinned-dock.is-dragging');
+    await expect(carried).toHaveAttribute('aria-orientation', to === 'bottom' ? 'horizontal' : 'vertical');
+    const bounds = await carried.boundingBox();
+    expect(bounds.width > bounds.height).toBe(to === 'bottom');
     await page.mouse.up();
     const shapeChange = (from === 'bottom') !== (to === 'bottom');
-    // Right after the drop: the veil is still fading, and a shape change
-    // shows the stand-in box with the real dock hidden under it.
+    // A held drag uses the real dock for its return animation.
     await expect(page.locator('[data-pinned-dock-zones]')).toHaveCount(1);
     if (shapeChange) {
-      await expect(page.locator('[data-pinned-dock-morph]')).toHaveCount(1);
+      const moving = await page.locator('.pinned-dock').first().evaluate(el =>
+        el.getAnimations().some(animation => animation.playState === 'running'));
+      expect(moving, 'the dock glides into place').toBe(true);
       const veil = await page.locator('[data-pinned-dock-zones]').evaluate((el) => Number(getComputedStyle(el).opacity));
       expect(veil).toBeGreaterThan(0);
     }

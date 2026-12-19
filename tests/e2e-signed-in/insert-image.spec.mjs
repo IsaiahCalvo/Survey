@@ -50,6 +50,8 @@ test('Image places a picture at the click at 150 x 75 pt; it moves like a shape;
     await page.getByRole('button', { name: 'Insert', exact: true }).click();
     const chooser = page.waitForEvent('filechooser');
     await page.getByRole('button', { name: 'Image', exact: true }).filter({ visible: true }).first().click();
+    // Owner 2026-12-08: one Image button; its menu offers Upload image and Take photo.
+    await page.getByRole('menuitem', { name: 'Upload image' }).click();
     await (await chooser).setFiles({ name: 'valve.png', mimeType: 'image/png', buffer: png });
     // Nothing lands until the page is clicked: the picture follows the pointer.
     const scale = box.width / 612;
@@ -145,6 +147,7 @@ for (const layout of [{ name: 'phone web', native: false }, { name: 'phone app',
         await page.getByRole('button', { name: 'Insert', exact: true }).filter({ visible: true }).first().tap();
         const chooser = page.waitForEvent('filechooser');
         await page.getByRole('button', { name: 'Image', exact: true }).filter({ visible: true }).last().tap();
+        await page.getByRole('menuitem', { name: 'Upload image' }).tap();
         await (await chooser).setFiles({ name: 'photo.png', mimeType: 'image/png', buffer: png });
         await expect(marks).toHaveCount(1);
         const placed = await imageBox(marks, 0);

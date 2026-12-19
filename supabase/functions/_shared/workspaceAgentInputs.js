@@ -1,5 +1,6 @@
 import { categoriesOf, checklistOf, entitiesOf, itemText, modulesOf } from './services/templateConfigShape.js';
 import { AGENT_FILE_LIMIT } from './workspaceAgentSpec.js';
+import { ITEM_ANSWER_KEYS, ITEM_KINDS, itemAnswerFields, validateAnswerSet } from './kitShape.js';
 
 export class WorkspaceToolError extends Error {}
 
@@ -13,12 +14,20 @@ const record = (value) => Boolean(value && typeof value === 'object' && !Array.i
 export function validateWorkspaceInput(schema, value, path = 'arguments') {
   const invalid = () => { throw new WorkspaceToolError(`Invalid ${path}.`); };
   if (schema.anyOf) {
+    const errors = [];
     const matches = schema.anyOf.some((candidate) => {
       try { validateWorkspaceInput(candidate, value, path); return true; }
-      catch (error) { if (error instanceof WorkspaceToolError) return false; throw error; }
+      catch (error) { if (error instanceof WorkspaceToolError) { errors.push([candidate, error]); return false; } throw error; }
     });
-    if (!matches) invalid();
-    return;
+    if (matches) return;
+    // A value of the right type that fails inside (a line object with a bad
+    // kind) gets that branch's own message, which says what to fix.
+    const sameType = errors.filter(([candidate]) => candidate.type === (record(value) ? 'object' : Array.isArray(value) ? 'array' : typeof value));
+    if (sameType.length === 1) throw sameType[0][1];
+    invalid();
+  }
+  if (Array.isArray(schema.enum) && !schema.enum.includes(value)) {
+    throw new WorkspaceToolError(`${path} must be one of: ${schema.enum.join(', ')}.`);
   }
   if (own(schema, 'const') && value !== schema.const) {
     if (path === 'arguments.confirm') throw new WorkspaceToolError('Ask the user to confirm archiving this template, then pass confirm: true.');
@@ -48,6 +57,9 @@ export function validateWorkspaceInput(schema, value, path = 'arguments') {
     case 'integer':
       if (!Number.isInteger(value) || value < schema.minimum || value > schema.maximum) invalid();
       break;
+    case 'number':
+      if (typeof value !== 'number' || !Number.isFinite(value) || value < schema.minimum || value > schema.maximum) invalid();
+      break;
     case 'boolean':
       if (typeof value !== 'boolean') invalid();
       break;
@@ -70,13 +82,21 @@ function checkAliases(value, current, legacy) {
   }
 }
 
-export function templatePatch(input, newId = () => crypto.randomUUID()) {
+// warnings collects, in plain words, each answer setting that did not fit its
+// line and was left out, so the agent learns it instead of the app quietly
+// showing a different line.
+export function templatePatch(input, newId = () => crypto.randomUUID(), warnings = []) {
   const fields = {};
-  const { name, modules, spaces, entities } = input;
-  const supplied = { name, modules, spaces, entities };
+  const { name, modules, spaces, entities, answer_set: answerSet } = input;
+  const supplied = { name, modules, spaces, entities, answerSet };
   if (JSON.stringify(supplied).length > 300_000) throw new WorkspaceToolError('Template settings exceed 300 KB.');
   safeTemplateTree(supplied);
   if (name != null) fields.name = name.trim();
+  if (answerSet !== undefined) {
+    const problems = validateAnswerSet(answerSet);
+    if (problems.length) throw new WorkspaceToolError(`answer_set: ${problems.join('; ')}.`);
+    fields.answerSet = answerSet.map(answerOf);
+  }
   checkAliases(input, 'modules', 'spaces');
   const ids = new Set();
   const stableId = (id, kind) => {
@@ -90,12 +110,12 @@ export function templatePatch(input, newId = () => crypto.randomUUID()) {
       checkAliases(entry, 'categories', 'cats');
       const { cats: _cats, ...module } = entry;
       return {
-        ...module, id: stableId(module.id, 'mod'), name: module.name.trim(),
+        ...module, id: stableId(module.id, 'mod'), name: nameOf(module, 'module'),
         categories: categoriesOf(entry).map((entry) => {
           checkAliases(entry, 'checklist', 'items');
           const { items: _items, ...category } = entry;
           return {
-            ...category, id: stableId(category.id, 'cat'), name: category.name.trim(),
+            ...category, id: stableId(category.id, 'cat'), name: nameOf(category, 'category'),
             checklist: checklistOf(entry).map(normalizeLine),
           };
         }),
@@ -104,17 +124,53 @@ export function templatePatch(input, newId = () => crypto.randomUUID()) {
   }
   if (entities) {
     fields.entities = entitiesOf(input).map((entity) => ({
-      ...entity, id: stableId(entity.id, 'entity'), name: entity.name.trim(),
+      ...entity, id: stableId(entity.id, 'entity'), name: nameOf(entity, 'entity'),
     }));
   }
   return fields;
 
   function normalizeLine(line) {
-    const text = itemText(line).trim();
+    if (typeof line !== 'string' && !record(line)) throw new WorkspaceToolError('Every checklist line is text or an object.');
+    const raw = itemText(line);
+    const text = typeof raw === 'string' ? raw.trim() : '';
     if (!text) throw new WorkspaceToolError('Every checklist line needs text.');
-    const item = typeof line === 'string' ? {} : line;
-    return { ...item, id: stableId(item.id, 'item'), text };
+    if (typeof line === 'string') return { id: stableId(undefined, 'item'), text };
+    // answer_kind is the name the read tools use for kind. Save kind, the
+    // key the app reads, so a line copied from get_survey_context keeps its
+    // answer type instead of turning into a pick-one line.
+    const { answer_kind: answerKind, ...item } = line;
+    if (answerKind != null && item.kind != null && answerKind !== item.kind) {
+      throw new WorkspaceToolError(`"${text}" has kind ${item.kind} and answer_kind ${answerKind}. Give one.`);
+    }
+    const kind = item.kind ?? answerKind;
+    if (kind != null && !ITEM_KINDS.includes(kind)) {
+      throw new WorkspaceToolError(`"${text}" has kind "${kind}". Use one of: ${ITEM_KINDS.join(', ')}.`);
+    }
+    if (kind === 'many' && item.options !== undefined) {
+      const problems = validateAnswerSet(item.options);
+      if (problems.length) throw new WorkspaceToolError(`"${text}" options: ${problems.join('; ')}.`);
+    }
+    const answer = itemAnswerFields({ ...item, kind });
+    for (const key of ITEM_ANSWER_KEYS) {
+      if (key !== 'kind' && item[key] !== undefined && answer[key] === undefined) {
+        warnings.push(`Left out ${key} on "${text}": it does not fit a ${kind ?? 'choice'} line or is out of range.`);
+      }
+    }
+    const rest = Object.fromEntries(Object.entries(item).filter(([key]) => !ITEM_ANSWER_KEYS.includes(key)));
+    return { ...rest, id: stableId(item.id, 'item'), text, ...answer };
   }
+}
+
+function nameOf(entry, what) {
+  if (!record(entry) || typeof entry.name !== 'string' || !entry.name.trim()) {
+    throw new WorkspaceToolError(`Every ${what} needs a name.`);
+  }
+  return entry.name.trim();
+}
+
+function answerOf({ value, tone, means }) {
+  const trimmed = typeof means === 'string' ? means.trim() : '';
+  return { value: value.trim(), tone, ...(trimmed ? { means: trimmed } : {}) };
 }
 
 export function decodeAgentFile(value) {

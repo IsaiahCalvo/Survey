@@ -9,6 +9,7 @@ import Icon from '../Icons';
 import MenuGlide from './MenuGlide.jsx';
 import { useTooltip } from './Tooltip';
 import { exitMs } from '../utils/motion.js';
+import { useMenuFocus } from '../hooks/useMenuFocus.js';
 
 // Nightly 'share-export-one': with `triggerIcon`, the trigger is the top
 // bar's one Share button (a full-size glyph, its own label) instead of the
@@ -33,6 +34,11 @@ export default function ExportMenu({ items = [], tooltip = {}, glyphSize = 10, t
     return () => clearTimeout(timer);
   }, [presence]);
   const closing = !open && presence === 'closing';
+  // #2349: opened from the keyboard, focus goes to the first row, the arrows
+  // move between rows, and focus comes back to the button when it closes
+  // (useMenuFocus, as the account menu and the row More menus do). The card
+  // mounts a frame late (AnchoredPopover measures first); the hook retries.
+  useMenuFocus(menuRef, open);
 
   useEffect(() => {
     if (!open) return undefined;
@@ -46,11 +52,17 @@ export default function ExportMenu({ items = [], tooltip = {}, glyphSize = 10, t
         event.stopPropagation();
         setOpen(false);
         buttonRef.current?.focus();
+        return;
+      }
+      // Tab out of the menu closes it; focus moves on from the button, so the
+      // menu never stays open behind the next control (#2349).
+      if (event.key === 'Tab' && menuRef.current?.contains(event.target)) {
+        setOpen(false);
+        buttonRef.current?.focus();
       }
     };
     document.addEventListener('pointerdown', onPointerDown, true);
     document.addEventListener('keydown', onKeyDown, true);
-    menuRef.current?.querySelector('button')?.focus();
     return () => {
       document.removeEventListener('pointerdown', onPointerDown, true);
       document.removeEventListener('keydown', onKeyDown, true);
