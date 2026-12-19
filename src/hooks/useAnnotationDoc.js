@@ -563,9 +563,14 @@ export function useAnnotationDoc({
     // current file (#1997, Codex PR 2004). Until then nothing is sent. A
     // reload opens that file and sends the marks; erasing marks first drops
     // them.
+    // Set when the held copy is gone and the marks are hidden (read-only):
+    // nothing can be erased then, so the ask must not say to erase first.
+    let heldMarksHidden = false;
     const askMoveHeldMarks = () => {
       if (cancelled) return;
-      showToast('Put your offline marks on the newer version for everyone on this document? Erase any you don’t want first.', 'warn', {
+      showToast(heldMarksHidden
+        ? 'Put your offline marks on the newer version for everyone on this document? They are hidden here, so you can erase any you don’t want once they are on.'
+        : 'Put your offline marks on the newer version for everyone on this document? Erase any you don’t want first.', 'warn', {
         duration: 0,
         action: {
           label: 'Put them on',
@@ -668,6 +673,7 @@ export function useAnnotationDoc({
           heldCopyGone = heldOfflineCopy(documentId) && !offlineDocuments().isPinned(userId, documentId);
         } catch { heldCopyGone = false; }
         if (heldCopyGone) {
+          heldMarksHidden = true;
           openInProgressRef.current = false;
           settleOpenWaiters(false);
           setAnnotationsByPage({});
