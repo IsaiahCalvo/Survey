@@ -6760,6 +6760,20 @@ Upload waits ~5.2 s are file-chooser timeouts, not product. No new issue.
 
 Evidence `qa-evidence` `45731ae6b` `evidence/audit-empty-0215/`. Comments [#2139](https://github.com/IsaiahCalvo/Survey/issues/2139#issuecomment-7857280710) [#2178](https://github.com/IsaiahCalvo/Survey/issues/2178#issuecomment-7857280713).
 
+### Probe 5 — 220-page throwaway PDF (00:45 UTC)
+
+Live Nightly 5173. Fixture `debug/fixtures/_audit-220.pdf` (126 KB, 220 pages). Open first canvas **3141 ms**, ready **3221 ms** (**#2230**). Jump page 2 **488 ms** (landed page 1). Jump page 150 **1122 ms** (landed page 148). Markup page 150 **265 ms**. Heap used 146 → 169 → 175 MB (total 175 → 187 → 208 MB). No new issue.
+
+| Step | ms | Heap used |
+| --- | --- | --- |
+| first canvas | 3141 | 146 MB |
+| ready | 3221 | — |
+| jump page 2 | 488 | — |
+| jump page 150 | 1122 | 169 MB |
+| markup page 150 | 265 | 175 MB |
+
+Evidence `qa-evidence` `b8100f487` `evidence/audit-large-0215/`. Comment [#2230](https://github.com/IsaiahCalvo/Survey/issues/2230#issuecomment-7857699659). Next ticks ~01:07 / 01:30 / 01:52 cycle retests, 02:15 close-out.
+
 
 
 
