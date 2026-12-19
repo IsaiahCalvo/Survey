@@ -1,40 +1,40 @@
 {
-  "utc": "2026-12-18T21:00:46.461Z",
+  "utc": "2026-12-19T21:00:45.868Z",
   "checked": [
-    "time first canvas: 3579ms",
-    "SLOW first canvas: 3579ms > 1s",
-    "time open: 3674ms",
-    "SLOW open: 3674ms > 1s",
+    "time first canvas: 3106ms",
+    "SLOW first canvas: 3106ms > 1s",
+    "time open: 3155ms",
+    "SLOW open: 3155ms > 1s",
     "kbd rail button: 1",
-    "time ? opens sheet: 41ms",
+    "time ? opens sheet: 26ms",
     "? opens: true",
     "sheet rows: 91",
     "sheet preview: Keyboard shortcuts | To change a shortcut, click it, then press the new keys. | Tools | Pan | Rectangle Select | Lasso Select | Text Select | Pen | Highlighter | Eraser | Partial erase | Rectangle | Ellipse | Polygon | Polyline | Line | Arrow | Counter | Text | Callout | View | Zoom in | Zoom out | Fit page | Fit width | Fit height | Keep this zoom (stop fitting) | Hold to pan | Space | Scroll up one screen | Page Up | Scroll down one screen | Page Down | First page | Last page | Turn snapping on or off | Search | Search text | Next match | Enter | Previous match | Shift + Enter | Edit | Undo | Redo | Copy | Cut | Paste at the pointer | Duplicate | Drag a copy | Delete | Delete | Backspace | Nudge | Arrow keys | Nudge 10× | Shift + Arrow keys | Bring forward | Bring to front | Send backward | Send to back | Deselect, or put the tool down | Esc | Selecting | Add to the selection | Shift + Click | Remove from the selection | Alt + Click | While dragging: switch Window / Crossing | Space | Move, resize or turn without snapping | Drawing | Width (sideways) or opacity (up / down) | Polygon & Polyline | Place the next point | Click | Lock the next segment to 15°, 45° or 90° (set in Settings) | Shift + Click | Finish the shape | Enter | Discard the unfinished shape | Esc | Pages panel | Select every page | Document | Save | Print | Print a flattened copy | Help | Show or hide this list | ?",
     "sheet style: {\"bg\":\"rgb(33, 37, 46)\",\"opacity\":\"1\",\"filter\":\"none\"}",
     "on-screen Press ? pill: false",
-    "chord Control+f: {\"urlSame\":true,\"search\":1,\"dialog\":0,\"dialogName\":null,\"ms\":929}",
-    "chord Control+s: {\"urlSame\":true,\"search\":1,\"dialog\":0,\"dialogName\":null,\"ms\":895}",
-    "chord Control+p: {\"urlSame\":true,\"search\":1,\"dialog\":0,\"dialogName\":null,\"ms\":861}",
-    "chord Control+/: {\"urlSame\":true,\"search\":1,\"dialog\":1,\"dialogName\":\"Keyboard shortcuts\",\"ms\":377}"
+    "chord Control+f: {\"urlSame\":true,\"search\":1,\"dialog\":0,\"dialogName\":null,\"ms\":936}",
+    "chord Control+s: {\"urlSame\":true,\"search\":1,\"dialog\":0,\"dialogName\":null,\"ms\":893}",
+    "chord Control+p: {\"urlSame\":true,\"search\":1,\"dialog\":0,\"dialogName\":null,\"ms\":860}",
+    "chord Control+/: {\"urlSame\":true,\"search\":1,\"dialog\":1,\"dialogName\":\"Keyboard shortcuts\",\"ms\":380}"
   ],
   "timings": [
     {
       "name": "first canvas",
-      "ms": 3579
+      "ms": 3106
     },
     {
       "name": "open",
-      "ms": 3674
+      "ms": 3155
     },
     {
       "name": "? opens sheet",
-      "ms": 41
+      "ms": 26
     }
   ],
   "conflicts": [
     {
       "chord": "Control+f",
-      "ms": 929,
+      "ms": 936,
       "urlSame": true,
       "url": "http://127.0.0.1:5173/?testPdf=clickable-link-test.pdf",
       "search": 1,
@@ -43,7 +43,7 @@
     },
     {
       "chord": "Control+s",
-      "ms": 895,
+      "ms": 893,
       "urlSame": true,
       "url": "http://127.0.0.1:5173/?testPdf=clickable-link-test.pdf",
       "search": 1,
@@ -52,7 +52,7 @@
     },
     {
       "chord": "Control+p",
-      "ms": 861,
+      "ms": 860,
       "urlSame": true,
       "url": "http://127.0.0.1:5173/?testPdf=clickable-link-test.pdf",
       "search": 1,
@@ -61,7 +61,7 @@
     },
     {
       "chord": "Control+/",
-      "ms": 377,
+      "ms": 380,
       "urlSame": true,
       "url": "http://127.0.0.1:5173/?testPdf=clickable-link-test.pdf",
       "search": 1,
