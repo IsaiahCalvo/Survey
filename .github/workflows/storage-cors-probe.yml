@@ -12,6 +12,10 @@ on:
       - '.github/workflows/storage-cors-probe.yml'
 permissions:
   contents: read
+# 2026-12-16 (KAL-944) — only a pull request's newest push matters.
+concurrency:
+  group: storage-cors-probe-${{ github.ref }}
+  cancel-in-progress: true
 jobs:
   probe:
     if: github.event_name == 'workflow_dispatch'

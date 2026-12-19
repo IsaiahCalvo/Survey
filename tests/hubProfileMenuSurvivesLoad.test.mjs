@@ -17,7 +17,7 @@ test('ProfileMenu reads its open state from HubChromeContext when SurveyHub prov
 
 test('SurveyHub holds the account menu state and provides it to every shell', () => {
   assert.match(hub, /const \[openProfileMenu, setOpenProfileMenu\] = useState\(null\)/);
-  assert.match(hub, /HubChromeContext\.Provider value=\{\{[^}]*openProfileMenu, setOpenProfileMenu \}\}/);
+  assert.match(hub, /HubChromeContext\.Provider value=\{\{[^}]*openProfileMenu, setOpenProfileMenu, documentsRail \}\}/);
   // A tab switch or a different user still closes it.
   assert.match(hub, /useEffect\(\(\) => \{ setOpenProfileMenu\(null\); \}, \[tab, userId\]\)/);
 });

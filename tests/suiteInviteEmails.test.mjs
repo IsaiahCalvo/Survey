@@ -257,7 +257,7 @@ test('suite templates wear each app\'s own name and From name', async () => {
     expiresAt: '2026-12-17T00:00:00Z',
   });
   ok(company.includes('Kal Voe'));
-  ok(company.includes('2026-12-17'));
+  ok(company.includes('The invite ends on Dec 17, 2026.'));
 
   const plot = SUITE_TEMPLATES['plot-invite']({
     inviterName: 'Dana',

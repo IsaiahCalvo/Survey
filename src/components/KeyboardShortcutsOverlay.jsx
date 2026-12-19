@@ -109,7 +109,8 @@ const KeyboardShortcutsOverlay = () => {
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'center',
-        zIndex: 10001,
+        // Keep the guest sample notice behind the modal and its close button.
+        zIndex: 100001,
       }}
       onClick={() => setIsOpen(false)}
     >
@@ -122,7 +123,7 @@ const KeyboardShortcutsOverlay = () => {
         style={{
           background: COLORS.background.elevated,
           borderRadius: BORDERS.radius.dialog,
-          padding: '24px',
+          padding: 'clamp(14px, 4vw, 24px)',
           width: 'min(620px, calc(100vw - 32px))',
           boxSizing: 'border-box',
           maxHeight: '80vh',

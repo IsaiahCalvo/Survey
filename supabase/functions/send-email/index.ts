@@ -5,6 +5,7 @@ import {
     emailFileCard,
     emailQuote,
     emailDetailRows,
+    emailDate,
     EMAIL_DANGER,
     EMAIL_P_STYLE as P,
     EMAIL_MUTED_STYLE as MUTED,
@@ -161,6 +162,7 @@ function policyDeps(authHeader: string) {
                 walkthroughId: row.walkthrough_id,
                 walkthroughName: row.walkthrough_name,
                 role: row.role,
+                expiresAt: row.expires_at ?? null,
             };
         },
         findWalkthruCompanyInviteForMail: async (inviteId: string) => {
@@ -424,7 +426,7 @@ Deno.serve(async (req) => {
                     emailQuote(data.inviterName || 'A Survey user', data.message) +
                     emailFileCard(data.documentName || 'Shared document', `Invited by ${data.inviterName || 'a Survey user'}`) +
                     emailButton('Accept invitation', data.inviteUrl) +
-                    `<p style="${MUTED}" class="em-mut">This invite expires on ${data.expiresAt || '7 days from now'}.</p>` +
+                    `<p style="${MUTED}" class="em-mut">${emailDate(data.expiresAt) ? `This invite expires on ${emailDate(data.expiresAt)}.` : 'This invite expires in 7 days.'}</p>` +
                     `<p style="${FINE}" class="em-mut">If you weren't expecting this invite, you can safely ignore this email.</p>`,
             }),
 
@@ -459,7 +461,7 @@ Deno.serve(async (req) => {
                     `<p style="${P}"><strong>${data.inviterName || 'A Survey user'}</strong> invited you to join <strong>${data.companyName || 'their company'}</strong> on Survey as ${data.role || 'a member'}.</p>` +
                     `<p style="${P}">Sign in (or create an account) with this email address, then choose <strong>Join</strong> in Settings, Company.</p>` +
                     emailButton('Open Survey', data.inviteUrl || data.appUrl || '#') +
-                    (data.expiresAt ? `<p style="${MUTED}" class="em-mut">The invite ends on ${String(data.expiresAt).slice(0, 10)}.</p>` : '') +
+                    (emailDate(data.expiresAt) ? `<p style="${MUTED}" class="em-mut">The invite ends on ${emailDate(data.expiresAt)}.</p>` : '') +
                     `<p style="${FINE}" class="em-mut">If you weren't expecting this invite, you can safely ignore this email.</p>`,
             }),
 

@@ -379,13 +379,18 @@ async function optionalRows(makeQuery) {
   }
 }
 
-/** The walks this person can open in Walkthru, newest first. */
+/**
+ * The walks this person can open in Walkthru, newest first. A walk in
+ * Walkthru's Archive (archived_at set) is left out, as Walkthru's own Home
+ * leaves it out (#2486).
+ */
 export async function listWalks(supabase, { limit = 50 } = {}) {
   const db = walkthru(supabase);
   if (!db) return [];
   return rows(
     db.from('walkthroughs').select('id, name, address, updated_at')
-      .is('deleted_at', null).order('updated_at', { ascending: false }).limit(limit),
+      .is('deleted_at', null).is('archived_at', null)
+      .order('updated_at', { ascending: false }).limit(limit),
     'list',
   );
 }
@@ -664,7 +669,9 @@ export async function applyWalkFloorPageOrder({
   }
   if (!plan.length) return { blob, nodes, pageLocations };
 
-  const outDoc = await PDFDocument.create();
+  // No creation or change dates: the same walk must give the same bytes each
+  // send, so the document dedupe (content_sha256) reuses the first copy (#2316).
+  const outDoc = await PDFDocument.create({ updateMetadata: false });
   const pageIndexMap = new Map();
   for (const item of plan) {
     let addedPage;

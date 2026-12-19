@@ -21,16 +21,26 @@
       })();
     </script>
     <script>
-      // The suite look (src/suiteLook.js, Nightly flag 'one-look'): put the
-      // look on <html> before the first paint, from the key the app saved
-      // last time, so a reload never flashes the old colours. Survey is dark
-      // only. The app sets it again once it has loaded.
+      // The suite look (src/suiteLook.js, flag 'one-look') and the light /
+      // dark choice (src/appearance.js, Settings -> General -> Appearance):
+      // put both on <html> before the first paint, from the keys the app
+      // saved last time, so a reload never flashes the other colours. The
+      // choice is 'light', 'dark' or 'system' (Match system); dark until the
+      // user picks. The app sets them again once it has loaded.
       (function () {
+        var root = document.documentElement;
+        var mode = 'dark';
         try {
-          if (window.localStorage.getItem('survey:look') !== '1') return;
-          var root = document.documentElement;
-          root.setAttribute('data-look', 'suite');
-          root.setAttribute('data-theme', 'dark');
+          var choice = window.localStorage.getItem('kalvoe.appearance');
+          if (choice === 'light') mode = 'light';
+          else if (choice === 'system' && window.matchMedia) {
+            mode = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+          }
+        } catch (e) {}
+        root.setAttribute('data-theme', mode);
+        root.style.colorScheme = mode;
+        try {
+          if (window.localStorage.getItem('survey:look') === '1') root.setAttribute('data-look', 'suite');
         } catch (e) {}
       })();
     </script>
@@ -70,6 +80,9 @@
       /* The suite look's ground colour (tokens.css
          html[data-look="suite"]), written out for the same reason. */
       html[data-look="suite"] body { background: #131315; }
+      /* Light mode's ground (tokens.css html[data-theme="light"]), for the
+         same reason: the first frame is the right colour. */
+      html[data-theme="light"] body { background: #f4f4f6; color-scheme: light; }
       #root {
         /* UX 2026-04-22: Apply iPad/iPhone safe-area ONLY on the root
            element so padding isn't tripled across html+body+root. Zero on
@@ -114,17 +127,39 @@
         }
       }
       /* KAL-819: until the app's code has run (about half a second on a
-         reload), the suite look draws the one line every desktop screen
-         starts with, under the 32px tab bar, so the window is not an empty
-         field that the app then pops into. React replaces #root's children
-         on its first render, so this goes away on its own. */
+         reload), the window draws Home's frame, so it is not an empty field
+         that the app then pops into. React replaces #root's children on its
+         first render, so this goes away on its own.
+         #2353 (suite rule "Show the frame at once"): the frame is the 32px
+         tab bar with its line AND Home's 168px left rail, in the suite
+         ground the first paint already wears, on a first start too (no saved
+         look yet), not only the one line under the bar. Desktop sizes only.
+         The rail is Home's alone, so it is drawn only when Home is the
+         screen coming (html[data-boot-rail], set by the script below): the
+         site root with no ?docId= and no saved document tab to reopen. A
+         public card page (/sign/, /invite/, /reset-password, ...) or a
+         restored document gets the bar alone, as before. */
       .boot-frame { display: none; }
       @media screen and (min-device-width: 600px) and (min-device-height: 600px) {
+        .boot-frame,
         html[data-look="suite"] .boot-frame {
           display: block;
           height: 32px;
           border-bottom: 1px solid #2c2c2f;
         }
+        html[data-boot-rail] .boot-frame::after {
+          content: '';
+          position: fixed;
+          top: 33px;
+          bottom: 0;
+          left: 0;
+          width: 168px;
+          box-sizing: border-box;
+          border-right: 1px solid #2c2c2f;
+        }
+        /* Light mode's line colour (tokens.css --border). */
+        html[data-theme="light"] .boot-frame,
+        html[data-theme="light"][data-boot-rail] .boot-frame::after { border-color: #ececec; }
       }
       /* #2377: on a phone the native launch screen (the gold mark on the
          ground colour, ios/App/App/Assets.xcassets/Splash.imageset) gave way
@@ -182,6 +217,32 @@
             }
           }
         } catch (e) { /* never block boot on URL parsing */ }
+      })();
+    </script>
+    <script>
+      /* #2353: draw Home's rail in the boot frame only when Home is what
+         loads. Any other path is a page of its own; ?docId= opens a
+         document; a saved tab session (src/tabs/tabStrip.js,
+         survey.openTabs.v1:<user>) with an active document reopens that
+         document. Unsure means no rail: the bar alone never shows a wrong
+         screen. */
+      (function () {
+        try {
+          var loc = window.location;
+          // The desktop app loads file://.../index.html: that is Home too.
+          var home = loc.pathname === '/' || loc.pathname === '/index.html'
+            || (loc.protocol === 'file:' && /\/index\.html$/.test(loc.pathname));
+          if (!home) return;
+          if (new URLSearchParams(loc.search).get('docId')) return;
+          var store = window.localStorage;
+          for (var i = 0; i < store.length; i += 1) {
+            var key = store.key(i);
+            if (!key || key.indexOf('survey.openTabs.v1:') !== 0) continue;
+            var saved = JSON.parse(store.getItem(key) || 'null');
+            if (saved && saved.active) return;
+          }
+          document.documentElement.setAttribute('data-boot-rail', '');
+        } catch (e) { /* no rail when unsure */ }
       })();
     </script>
     <!-- UX 2026-05-15: JetBrains Mono powers the monospace text in the home

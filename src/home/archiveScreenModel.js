@@ -464,9 +464,11 @@ const ACTION_COPY = Object.freeze({
 export function normalizeBulkResult(result, items = []) {
   if (result && Array.isArray(result.succeeded)) {
     const failed = Array.isArray(result.failed) ? result.failed : [];
+    const notes = Array.isArray(result.notes) ? result.notes.filter(Boolean) : [];
     return {
       succeeded: result.succeeded,
       failed: failed.map((entry) => (entry && entry.item ? entry.item : entry)).filter(Boolean),
+      ...(notes.length ? { notes } : {}),
     };
   }
   return { succeeded: [...items], failed: [] };
@@ -477,17 +479,19 @@ export function normalizeBulkResult(result, items = []) {
  * 1 could not be restored: Site plan." — because a silent partial success is
  * how a user loses track of what is still in Archive.
  */
-export function buildBulkOutcomeMessage(action, { succeeded = [], failed = [] } = {}) {
+export function buildBulkOutcomeMessage(action, { succeeded = [], failed = [], notes = [] } = {}) {
   const copy = ACTION_COPY[action] || ACTION_COPY.restore;
   if (!succeeded.length && !failed.length) return null;
+  // A restored project that took a new name (#2488) says so after the count.
+  const extra = (notes || []).filter(Boolean).map((note) => ` ${note}`).join('');
   if (!failed.length) {
-    return { message: `${copy.done} ${pluralItems(succeeded.length)}.`, type: 'success' };
+    return { message: `${copy.done} ${pluralItems(succeeded.length)}.${extra}`, type: 'success' };
   }
   if (!succeeded.length) {
     return { message: `${copy.failedLead} ${pluralItems(failed.length)}: ${nameList(failed)}.`, type: 'error' };
   }
   return {
-    message: `${copy.done} ${pluralItems(succeeded.length)}. ${failed.length} ${copy.failed}: ${nameList(failed)}.`,
+    message: `${copy.done} ${pluralItems(succeeded.length)}. ${failed.length} ${copy.failed}: ${nameList(failed)}.${extra}`,
     type: 'error',
   };
 }

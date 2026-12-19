@@ -772,7 +772,7 @@ async function testDocuments(page, touch, device) {
 
 async function testProjects(page, touch, device) {
   await switchTab(page, touch, device, 'projects');
-  const search = await fillVisibleSearch(page, 'Search projects...', 'Lab Reno');
+  const search = await fillVisibleSearch(page, 'Search projects', 'Lab Reno');
   assert.deepEqual(await page.locator('[data-project-id]:visible').evaluateAll((rows) => [...new Set(rows.map((row) => row.getAttribute('data-project-id')))]), ['p2']);
   await search.fill('nothing-can-match-this-project');
   await waitForVisibleCopy(page, 'No projects match your search.');
@@ -799,7 +799,7 @@ async function testProjects(page, touch, device) {
 
 async function testTemplates(page, touch, device) {
   await switchTab(page, touch, device, 'templates');
-  const search = await fillVisibleSearch(page, 'Search templates...', 'MEP As-Built');
+  const search = await fillVisibleSearch(page, 'Search templates', 'MEP As-Built');
   const match = page.getByText('MEP As-Built Markup', { exact: true }).filter({ visible: true });
   assert.ok(await match.count() >= 1, `${device}: template search exposes matching template`);
   await search.fill('nothing-can-match-this-template');

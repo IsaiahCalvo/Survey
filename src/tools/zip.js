@@ -33,8 +33,22 @@ function zipParts(files, now) {
   const chunks = [];
   const central = [];
   let offset = 0;
+  // Some extractors silently replace same-named entries. Repeated split
+  // ranges and batch inputs can also clash with a generated " (2)" suffix.
+  const counts = new Map();
   for (const f of files) {
-    const name = enc.encode(f.name);
+    let filename = f.name;
+    const key = filename.toLowerCase();
+    let n = counts.get(key) || 1;
+    if (counts.has(key)) {
+      do {
+        n += 1;
+        filename = f.name.replace(/(\.[^./]+)?$/, ` (${n})$1`);
+      } while (counts.has(filename.toLowerCase()));
+      counts.set(filename.toLowerCase(), 1);
+    }
+    counts.set(key, n);
+    const name = enc.encode(filename);
     const crc = f.blob ? f.crc : crc32(f.bytes);
     const size = f.blob ? f.size : f.bytes.length;
     const local = new DataView(new ArrayBuffer(30));

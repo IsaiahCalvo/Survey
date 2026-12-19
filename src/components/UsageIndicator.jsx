@@ -35,8 +35,8 @@ export const freeNudgeTitle = ({ storagePercentage = 0, projectsPercentage = 0, 
   return countTop >= 100 ? `You've used all your free ${what}` : `You're close to your free ${what} limit`;
 };
 
-const ProgressBar = ({ percentage, color }) => (
-  <div style={{
+const ProgressBar = ({ label, percentage, color }) => (
+  <div role="progressbar" aria-label={label} aria-valuenow={percentage} style={{
     width: '100%',
     height: '6px',
     // UX 2026-09-22: the track is the FIELD the bar is drawn in, so it takes the
@@ -78,20 +78,26 @@ const MetricRow = ({ label, current, limit, unlimited, percentage, showBar = tru
       </span>
     </div>
     {showBar && !unlimited && (
-      <ProgressBar percentage={percentage} color={getProgressBarColor(percentage)} />
+      <ProgressBar label={label} percentage={percentage} color={getProgressBarColor(percentage)} />
     )}
   </div>
 );
 
 const UsageIndicator = () => {
-  const { usage, limits, loading, formatBytes, getUsagePercentage, tier } = useSubscriptionLimits();
+  const { usage, limits, loading, error, refetch, formatBytes, getUsagePercentage, tier } = useSubscriptionLimits();
   const { user } = useAuth();
 
-  if (!user || loading) return null;
+  if (!user) return null;
+  if (loading) return <p role="status">Loading usage…</p>;
+  if (error) return (
+    <div role="alert" className="account-error">
+      Could not load usage.{' '}
+      <button type="button" className="account-btn-secondary" onClick={refetch}>Retry</button>
+    </div>
+  );
 
   const projectsUnlimited = limits.projects >= 999999;
   const documentsUnlimited = limits.documents >= 999999;
-  const storageUnlimited = limits.storage >= 1024 * 1024 * 1024 * 1024; // 1TB or more
 
   const storagePercentage = getUsagePercentage('storage');
   const projectsPercentage = getUsagePercentage('projects');
@@ -176,9 +182,7 @@ const UsageIndicator = () => {
         label="Storage"
         current={formatBytes(usage.storage)}
         limit={formatBytes(limits.storage)}
-        unlimited={storageUnlimited}
         percentage={storagePercentage}
-        showBar={!storageUnlimited}
       />
 
       {!isPurchaseUiHidden() && tier === 'free' && (storagePercentage >= 75 || projectsPercentage >= 75 || documentsPercentage >= 75) && (

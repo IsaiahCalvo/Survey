@@ -79,6 +79,8 @@ export function useAudioRecorder({ onRecorded, onStream = null, bitsPerSecond = 
     try {
       session.stream = await navigator.mediaDevices.getUserMedia({ audio: true });
     } catch (error) {
+      // A previous permission prompt can close after the next take has begun.
+      if (session.cancelled || sessionRef.current !== session) return;
       sessionRef.current = null;
       setState('idle');
       const blocked = error?.name === 'NotAllowedError' || error?.name === 'SecurityError';
@@ -108,7 +110,8 @@ export function useAudioRecorder({ onRecorded, onStream = null, bitsPerSecond = 
     recorder.onstop = () => {
       const durationMs = Date.now() - session.startedAt;
       release(session);
-      if (sessionRef.current === session) sessionRef.current = null;
+      if (sessionRef.current !== session) return;
+      sessionRef.current = null;
       setState('idle');
       if (session.cancelled || !session.chunks.length) return;
       // The bucket allows plain media types: drop the codecs parameter.
@@ -117,7 +120,16 @@ export function useAudioRecorder({ onRecorded, onStream = null, bitsPerSecond = 
       onRecordedRef.current?.(file, durationMs);
     };
     session.startedAt = Date.now();
-    recorder.start(1000);
+    recorder.onerror = () => {
+      if (sessionRef.current !== session) return;
+      session.cancelled = true;
+      sessionRef.current = null;
+      release(session);
+      setState('idle');
+      showToast('Could not record audio. Try again.', 'warn');
+    };
+    try { recorder.start(1000); }
+    catch { recorder.onerror(); return; }
     session.streamShown = true;
     onStreamRef.current?.(session.stream);
     session.timer = window.setInterval(() => setElapsedMs(Date.now() - session.startedAt), 250);
@@ -126,26 +138,28 @@ export function useAudioRecorder({ onRecorded, onStream = null, bitsPerSecond = 
 
   const stop = useCallback(() => {
     const session = sessionRef.current;
-    if (session?.recorder && session.recorder.state !== 'inactive') session.recorder.stop();
+    if (session?.recorder && session.recorder.state !== 'inactive') {
+      try { session.recorder.stop(); }
+      catch { session.recorder.onerror(); }
+    }
   }, []);
 
   const cancel = useCallback(() => {
     const session = sessionRef.current;
     if (!session) return;
     session.cancelled = true;
-    if (session.recorder && session.recorder.state !== 'inactive') {
-      session.recorder.stop();
-    } else {
-      release(session);
-      sessionRef.current = null;
-      setState('idle');
-    }
+    sessionRef.current = null;
+    try { if (session.recorder && session.recorder.state !== 'inactive') session.recorder.stop(); }
+    catch { /* The tracks are released below even if Stop failed. */ }
+    release(session);
+    setState('idle');
   }, [release]);
 
   useEffect(() => () => {
     const session = sessionRef.current;
     if (!session) return;
     session.cancelled = true;
+    sessionRef.current = null;
     try { if (session.recorder && session.recorder.state !== 'inactive') session.recorder.stop(); } catch { /* ignore */ }
     release(session);
   }, [release]);

@@ -45,6 +45,14 @@ const mockAuthValue = {
   updatePassword: asyncNoop,
   updateProfile: asyncNoop,
   refreshSubscriptionTier: asyncNoop,
+  // Settings > Connected services reads these; the preview links Microsoft
+  // for sign-in so the one-row-per-account list has something to show.
+  getLinkedIdentities: async () => [
+    { provider: 'email', identity_id: 'preview-email', identity_data: { email: 'isaiah@example.com' } },
+    { provider: 'azure', identity_id: 'preview-azure', identity_data: { email: 'isaiah@kalvoe.com' } },
+  ],
+  linkGoogleAccount: asyncNoop,
+  unlinkIdentityAccount: async () => [],
   isAuthenticated: false,
   isSupabaseAvailable: false,
   plan: 'developer',
@@ -68,7 +76,8 @@ const mockMSGraphValue = {
   logout: asyncNoop,
   updateLastUsed: asyncNoop,
   connectionRestored: true,
-  needsReconnect: false,
+  // ?msReconnect=1 shows the "sign-in ran out" state in Settings.
+  needsReconnect: typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('msReconnect') === '1',
   handleOAuthCallback: asyncNoop,
   ensureFreshToken: async () => true,
 };
@@ -95,13 +104,14 @@ const MOCK_PROJECTS = [
   { id: 'p3', name: 'MEP Phase 2', user_id: 'u1', created_at: iso(20), members: ['RD', 'IC'] },
 ];
 
+// Use the same owner IDs as the cloud rows. The initials are display-only.
 const INITIAL_DOCUMENTS = [
-  { id: 'd1', name: 'SE-011 Security Shop Drawings.pdf', file_size: 25_050_000, project_id: 'p1', owner: 'IC', pages: 48, created_at: iso(9), updated_at: iso(2, 9, 14), shared: false },
-  { id: 'd2', name: 'Package 2 — Rev 4 — IC.pdf', file_size: 7_930_000, project_id: null, owner: 'IC', pages: 22, created_at: iso(8), updated_at: iso(1, 16, 48), shared: true },
-  { id: 'd3', name: 'RFI-014 Lobby Camera Coverage.pdf', file_size: 1_820_000, project_id: 'p1', owner: 'JM', pages: 9, created_at: iso(1), updated_at: iso(0, 11, 2), shared: false },
-  { id: 'd4', name: 'Door Hardware Schedule — A.601.pdf', file_size: 3_400_000, project_id: 'p2', owner: 'AS', pages: 14, created_at: iso(15), updated_at: iso(15, 17, 25), shared: false },
-  { id: 'd5', name: 'MEP Coordination — Level 3.pdf', file_size: 12_400_000, project_id: 'p3', owner: 'RD', pages: 31, created_at: iso(5), updated_at: iso(1, 10, 6), shared: true },
-  { id: 'd6', name: 'test.pdf', file_size: 2_400, project_id: null, owner: 'IC', pages: 1, created_at: iso(12), updated_at: iso(5, 13, 51), shared: false },
+  { id: 'd1', name: 'SE-011 Security Shop Drawings.pdf', file_size: 25_050_000, project_id: 'p1', user_id: 'u1', owner: 'IC', pages: 48, created_at: iso(9), updated_at: iso(2, 9, 14), shared: false },
+  { id: 'd2', name: 'Package 2 — Rev 4 — IC.pdf', file_size: 7_930_000, project_id: null, user_id: 'u1', owner: 'IC', pages: 22, created_at: iso(8), updated_at: iso(1, 16, 48), shared: true },
+  { id: 'd3', name: 'RFI-014 Lobby Camera Coverage.pdf', file_size: 1_820_000, project_id: 'p1', user_id: 'u2', owner: 'JM', pages: 9, created_at: iso(1), updated_at: iso(0, 11, 2), shared: false },
+  { id: 'd4', name: 'Door Hardware Schedule — A.601.pdf', file_size: 3_400_000, project_id: 'p2', user_id: 'u3', owner: 'AS', pages: 14, created_at: iso(15), updated_at: iso(15, 17, 25), shared: false },
+  { id: 'd5', name: 'MEP Coordination — Level 3.pdf', file_size: 12_400_000, project_id: 'p3', user_id: 'u4', owner: 'RD', pages: 31, created_at: iso(5), updated_at: iso(1, 10, 6), shared: true },
+  { id: 'd6', name: 'test.pdf', file_size: 2_400, project_id: null, user_id: 'u1', owner: 'IC', pages: 1, created_at: iso(12), updated_at: iso(5, 13, 51), shared: false },
 ];
 
 const makeLongDocumentFixture = () => Array.from({ length: 3 }).flatMap((_, batch) => (
@@ -427,22 +437,8 @@ export default function HubPreview() {
     setDocuments((prev) => [...rows, ...prev]);
   };
 
-  const handleCreateTemplate = () => {
-    if (!workflowE2E) {
-      console.log('[hub preview] new template');
-      return null;
-    }
-    const template = {
-      id: `workflow-template-${Date.now()}`,
-      name: `Untitled Template ${templates.length + 1}`,
-      created_at: new Date().toISOString(),
-      entities: [],
-      modules: [],
-    };
-    setTemplates((prev) => [template, ...prev]);
-    return template;
-  };
-
+  // TemplatesEditor creates its own draft, as in Dashboard. Only Save writes
+  // it to the workflow fixture. Seeding a second template here duplicated it.
   return (
     <AuthContext.Provider value={mockAuthValue}>
       <MSGraphContext.Provider value={mockMSGraphValue}>
@@ -479,11 +475,11 @@ export default function HubPreview() {
             initialMobileDetailOpen={initialMobileDetailOpen}
             onOpenDocument={handleOpenDocument}
             onUpload={handleUpload}
+            onSuiteImport={params.get('suiteImport') === '1' ? () => handleUpload() : undefined}
             onCreateProject={handleCreateProject}
             onRenameProject={handleRenameProject}
             onDeleteProjects={handleDeleteProjects}
             onDuplicateProjects={handleDuplicateProjects}
-            onCreateTemplate={handleCreateTemplate}
             onSaveTemplates={setTemplates}
             onDuplicateDocuments={handleDuplicate}
             onDeleteDocuments={handleDelete}

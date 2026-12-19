@@ -5,7 +5,7 @@
 //    home Templates page; the order is the template's, so both places match.
 import { useCallback, useMemo, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
-import { DndContext, KeyboardSensor, MouseSensor, closestCenter, useSensor, useSensors } from '@dnd-kit/core';
+import { DndContext, KeyboardSensor, MouseSensor, TouchSensor, closestCenter, useSensor, useSensors } from '@dnd-kit/core';
 import { SortableContext, horizontalListSortingStrategy, sortableKeyboardCoordinates, useSortable } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
 import { CALM_STRIP_AUTO_SCROLL } from '../reorder/dragAutoScroll.js';
@@ -133,6 +133,88 @@ export default function SurveyModuleTabs({ modules, activeId, onSelect, onReorde
           items={hidden.map((id) => ({ label: nameOf(byId.get(id)), icon: false, onClick: () => onSelect(id) }))}
         />
       )}
+    </div>
+  );
+}
+
+/* KAL-926 (owner 2026-12-12: the phone app matches the web one to one): the
+   phone's module tabs reorder by drag too. The row scrolls sideways, so a
+   quick swipe still scrolls it; holding a tab (the home Templates tabs'
+   160ms) lifts it, then it follows the finger. Same order handler as the
+   desktop tabs. */
+function PhoneModuleTab({ module, isActive, canDrag, onSelect }) {
+  const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({ id: module.id, disabled: !canDrag, transition: dragGlide() });
+  return (
+    <button
+      ref={setNodeRef}
+      type="button"
+      {...attributes}
+      {...listeners}
+      role="tab"
+      aria-disabled={undefined}
+      aria-selected={isActive}
+      aria-roledescription={canDrag ? 'draggable tab' : undefined}
+      data-survey-module-tab={module.id}
+      data-drag-lifted={isDragging ? '' : undefined}
+      className={isActive ? 'is-active' : undefined}
+      onClick={(event) => {
+        // Bring a half-hidden tab into the row by scrolling the ROW sideways
+        // only (scrollIntoView would also scroll the phone sheet, which can't
+        // be scrolled back; owner 2026-10-01, "elements are colliding").
+        const tab = event.currentTarget;
+        const row = tab.parentElement;
+        if (row) {
+          const tabBox = tab.getBoundingClientRect();
+          const rowBox = row.getBoundingClientRect();
+          if (tabBox.left < rowBox.left) row.scrollLeft -= rowBox.left - tabBox.left;
+          else if (tabBox.right > rowBox.right) row.scrollLeft += tabBox.right - rowBox.right;
+        }
+        onSelect(module.id);
+      }}
+      style={{
+        transform: CSS.Translate.toString(transform),
+        transition: isDragging ? undefined : transition,
+        position: 'relative',
+        zIndex: isDragging ? 2 : undefined,
+        // A swipe still scrolls the row; only a held tab drags (dnd-kit's
+        // advice for a sortable inside a scrolling list).
+        touchAction: 'manipulation',
+      }}
+    >
+      <span>{nameOf(module)}</span>
+    </button>
+  );
+}
+
+export function PhoneSurveyModuleTabs({ modules, activeId, onSelect, onReorder }) {
+  const ids = useMemo(() => modules.map((module) => module.id), [modules]);
+  const canDrag = typeof onReorder === 'function' && modules.length > 1;
+  const sensors = useSensors(
+    useSensor(TouchSensor, { activationConstraint: { delay: 160, tolerance: 5 } }),
+    useSensor(MouseSensor, { activationConstraint: { distance: 6 } }),
+    useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates }),
+  );
+  const noteDrop = useDropSettle('data-survey-module-tab');
+  const handleDragEnd = useCallback(({ active, over }) => {
+    noteDrop(active.id);
+    if (!over || active.id === over.id) return;
+    flushSync(() => onReorder?.(active.id, over.id));
+  }, [noteDrop, onReorder]);
+  return (
+    <div className="mobile-survey-module-tabs" role="tablist" aria-label="Modules" data-phone-module-tabs="">
+      <DndContext
+        sensors={sensors}
+        collisionDetection={closestCenter}
+        modifiers={[restrictToHorizontalAxis]}
+        autoScroll={CALM_STRIP_AUTO_SCROLL}
+        onDragEnd={handleDragEnd}
+      >
+        <SortableContext items={ids} strategy={horizontalListSortingStrategy}>
+          {modules.map((module) => (
+            <PhoneModuleTab key={module.id} module={module} isActive={module.id === activeId} canDrag={canDrag} onSelect={onSelect} />
+          ))}
+        </SortableContext>
+      </DndContext>
     </div>
   );
 }

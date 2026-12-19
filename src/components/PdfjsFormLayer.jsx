@@ -3,6 +3,7 @@ import * as pdfjsLib from 'pdfjs-dist/legacy/build/pdf.mjs';
 import { shouldApplyPersistedFormValue } from './pdfjsFormLocalValueGuard.js';
 import { fitMultilineFontSize, getPdfjsFormTextSizing, multilineFitSignature } from './pdfjsFormTextSizing.js';
 import { planWidgetChrome } from './pdfjsFormWidgetChrome.js';
+import { pdfFormFieldAccessibleName } from './pdfjsFormFieldName.js';
 import { getPdfWidgetVisualStyle } from '../utils/pdfAnnotationImporter.js';
 
 /**
@@ -154,6 +155,26 @@ function ensureFormLayerCss() {
     .pdfjsFormLayer .pdfWidgetChrome {
       position: absolute; left: 0; top: 0; width: 100%; height: 100%;
       pointer-events: none; overflow: visible;
+    }
+    /* #2221: a typing field takes no ring on its own (styles.css: a click
+       must never draw one), so a keyboard user reaching a PDF text field saw
+       only its thin blue edge. While focus moves by keyboard
+       (focusRingSource.js), the field's section draws the same 2px ring as
+       the checkbox beside it. On the section, not the control: the control is
+       scaled by the zoom transform, which would thin the ring when zoomed out.
+       #2387: a form field sits on the page's paper, not on the dark chrome,
+       and the app's light grey ring measured 1.5:1 on white. On a PDF control
+       the ring is two-tone: a dark 2px line (reads on white) inside a light
+       band (reads on a dark page). The checkbox, radio and dropdown keep the
+       app-wide ring on the control itself, recoloured to match. */
+    .pdfjsFormLayer section > :is(input[type='checkbox'], input[type='radio'], select):focus-visible {
+      outline-color: var(--surface-0) !important;
+      box-shadow: 0 0 0 6px var(--text-1);
+    }
+    html[data-focus-ring='keyboard'] .pdfjsFormLayer section:has(> :is(input:not([type='checkbox'], [type='radio']), textarea):focus-visible) {
+      outline: 2px solid var(--surface-0);
+      outline-offset: 2px;
+      box-shadow: 0 0 0 6px var(--text-1);
     }
     .pdfjsFormLayer .pdfWidgetTick { display: none; }
     .pdfjsFormLayer input:checked ~ .pdfWidgetChrome .pdfWidgetTick { display: block; }
@@ -425,6 +446,7 @@ export default function PdfjsFormLayer({
           widgetMetaById.set(w.id, {
             fieldName: w.fieldName ?? null,
             fieldType: w.fieldType ?? null,
+            accessibleName: pdfFormFieldAccessibleName(w),
             rect: Array.isArray(w.rect) ? w.rect : null,
             visualStyle: getPdfWidgetVisualStyle(w),
             textSizing: getPdfjsFormTextSizing(w),
@@ -480,6 +502,11 @@ export default function PdfjsFormLayer({
           const section = el.closest('section');
           const fieldId = section?.getAttribute('data-annotation-id') || el.id || null;
           const meta = widgetMetaById.get(fieldId) || {};
+          // #2221: pdf.js gives the control no name of its own (the /TU goes
+          // on the section's title only), so a screen reader said nothing.
+          if (meta.accessibleName && !el.hasAttribute('aria-label')) {
+            el.setAttribute('aria-label', meta.accessibleName);
+          }
           if (meta.textSizing && el.tagName === 'TEXTAREA') {
             const startFontSize = meta.textSizing.fontSize;
             // PAGE UNITS, no calc: the control is laid out at its page box and

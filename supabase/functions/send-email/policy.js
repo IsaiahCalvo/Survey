@@ -98,7 +98,7 @@ export function pickBindingInviteRow(rows, nowMs = Date.now()) {
  *   findInviteRowForRecipient: (email: string) => Promise<{ revokedAt: string|null, acceptedAt: string|null, expiresAt: string|null }|null>,
  *   findActiveCollaboratorForRecipient: (email: string) => Promise<object|null>,
  *   findCompanyInviteForRecipient?: (email: string) => Promise<object|null>,
- *   findWalkthruInviteForMail?: (inviteId: string) => Promise<{ email: string, walkthroughId: string, walkthroughName: string, role: string }|null>,
+ *   findWalkthruInviteForMail?: (inviteId: string) => Promise<{ email: string, walkthroughId: string, walkthroughName: string, role: string, expiresAt?: string|null }|null>,
  *   findWalkthruCompanyInviteForMail?: (inviteId: string) => Promise<{ email: string, organizationName: string, role: string, token: string, expiresAt: string|null }|null>,
  *   claimSendBudget: (template: string, recipient: string, isInvite: boolean) => Promise<'allowed'|'rate_limited'|'invite_blocked_free_tier'|'error'>,
  *   now?: () => number,
@@ -222,6 +222,8 @@ export function walkthruMailData(template, record, data = {}) {
       walkthroughName: record.walkthroughName || 'a walk',
       role: record.role === 'editor' ? 'Editor' : 'Viewer',
       inviteUrl: `${origin}/walkthroughs/${encodeURIComponent(record.walkthroughId)}`,
+      // Only an unopened invite ends; the database hands back null once opened.
+      ...(record.expiresAt ? { expiresAt: record.expiresAt } : {}),
     };
   }
   return {

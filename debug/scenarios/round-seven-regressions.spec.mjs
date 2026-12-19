@@ -1,3 +1,4 @@
+import { choosePartialEraser, setInkSize } from './inkControls.mjs';
 import { test, expect } from '@playwright/test';
 import { PNG } from 'pngjs';
 
@@ -16,7 +17,7 @@ async function pointOn(page, kind) {
     return { x: q.x, y: q.y };
   });
 }
-const vertexHandles = 'circle[style*="cursor: grab"][fill="#ffffff"][stroke="#4a90e2"]';
+const vertexHandles = 'circle[data-poly-vertex-index]:not([data-handle-hit-pad])';
 for (const tool of ['v', 'Alt+v', 'Shift+v']) {
   for (const kind of ['polygon', 'polyline', 'cloud-polygon']) {
     test(`${tool} selects and edits imported ${kind}`, async ({ page }) => {
@@ -92,7 +93,7 @@ test('redaction warning follows delete, undo and redo', async ({ page }) => {
 test('empty erase settles its audit status', async ({ page }) => {
   await open(page, 'clickable-link-test.pdf');
   await page.getByRole('button', { name: 'Draw', exact: true }).click();
-  await page.getByRole('button', { name: 'Partial erase', exact: true }).click();
+  await choosePartialEraser(page);
   const box = await page.locator(pageOne).boundingBox();
   await page.mouse.move(box.x + 30, box.y + 30);
   await page.mouse.down();
@@ -152,21 +153,20 @@ for (const action of ['undo', 'reload']) {
     const box = await page.locator(pageOne).boundingBox();
     await page.getByRole('button', { name: 'Draw', exact: true }).click();
     await page.getByRole('button', { name: 'Pen', exact: true }).click();
-    const width = page.getByRole('textbox', { name: /^(Width|Size)$/ });
-    await width.fill('60'); await width.press('Tab');
+    await setInkSize(page, 50); // Maximum pen width.
     async function gesture(points) {
       await page.mouse.move(box.x + points[0][0], box.y + points[0][1]);
       await page.mouse.down();
       for (const [x, y] of points.slice(1)) await page.mouse.move(box.x + x, box.y + y);
       await page.mouse.up();
     }
-    const stored = () => page.evaluate(() => Array.from(document.querySelectorAll('[data-svg-annotation-layer="1"] > g[data-anno-id]'), g => window.__phase35GetAnnotationById(g.getAttribute('data-anno-id'))));
+    const stored = () => page.evaluate(() => Array.from(document.querySelectorAll('[data-svg-annotation-layer="1"] g[data-anno-id]'), g => window.__phase35GetAnnotationById(g.getAttribute('data-anno-id'))));
     await gesture(Array.from({ length: 61 }, (_, i) => [60 + i * 7.5, 320 + 55 * Math.sin(i / 5)]));
     await expect.poll(async () => (await stored()).length).toBe(1);
     const original = (await stored())[0];
-    await page.getByRole('button', { name: 'Partial erase', exact: true }).click();
+    await choosePartialEraser(page);
     await page.locator('[data-diag-eraser-wrapper="1"]').waitFor();
-    await width.fill('4'); await width.press('Tab');
+    await setInkSize(page, 4);
     await gesture(Array.from({ length: 121 }, (_, i) => [110 + (i % 2 ? 150 : 0) + i * 1.2, 260 + i * 0.9]));
     await page.waitForTimeout(action === 'undo' ? 100 : 200);
     if (action === 'undo') {
@@ -238,7 +238,7 @@ for (const fixture of ['unapplied-redaction-leak.pdf', 'e2e/prog-09-unapplied-re
     const count = await marks.count();
     expect(count).toBe(fixture.includes('prog-09') ? 6 : 1);
     await page.getByRole('button', { name: 'Draw', exact: true }).click();
-    await page.getByRole('button', { name: 'Partial erase', exact: true }).click();
+    await choosePartialEraser(page);
     await page.locator('[data-diag-eraser-wrapper="1"]').waitFor();
     for (let i = count; i > 0; i--) {
       const box = await marks.first().boundingBox();

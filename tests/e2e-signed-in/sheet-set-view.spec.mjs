@@ -253,6 +253,8 @@ test.describe('Sheet set view, flag off', () => {
     const ownerId = await userIdOf(admin, E2E_ACCOUNTS.owner);
     const names = ['B-1 off.pdf', 'B-2 off.pdf'];
     const seed = await seedProject(admin, ownerId, 'off', names);
+    // Stable since Dec 7 (on for everyone), so this turns it off by hand.
+    await page.addInitScript(() => localStorage.setItem('survey.flag.sheet-set-view', '0'));
     try {
       await signInAt(page, E2E_ACCOUNTS.owner, '/');
       await openProject(page, LAYOUTS[0], seed.projectId, names[0]);

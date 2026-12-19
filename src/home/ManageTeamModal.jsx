@@ -28,7 +28,9 @@ import { useFocusTrap } from '../hooks/useFocusTrap';
 import { checkboxProps } from '../utils/keyActivate';
 import { keyboardControlProps } from '../utils/keyboardActivation.js';
 import DismissBarrier from '../components/DismissBarrier';
+import MotionPresence from '../components/MotionPresence.jsx';
 import { copyTextToClipboard } from '../utils/clipboard';
+import { useVisibleProjectSelection } from './useVisibleProjectSelection.js';
 import { visibleOpenInvites } from './accessRows';
 import { mergeRetryResult, summarizeInviteSend } from './inviteSendSummary';
 import InviteSendNotice from './InviteSendNotice';
@@ -440,7 +442,22 @@ const TeamMenuIcon = ({ label }) => {
   return name ? <Icon name={name} size={14} color="currentColor" /> : <span className="hub-menu__icon-gap" aria-hidden="true" />;
 };
 
-export default function ManageTeamModal({ open, onClose, project, members }) {
+// #2365: the dialog vanished in one frame on close. MotionPresence keeps the
+// last open card for the dialog exit (motion.css: --motion-dialog-exit,
+// 120 ms ease in), lifeless, then drops it.
+export default function ManageTeamModal(props) {
+  return (
+    <MotionPresence open={Boolean(props.open)}>
+      {props.open ? <ManageTeamModalCard {...props} /> : null}
+    </MotionPresence>
+  );
+}
+
+function ManageTeamModalCard({
+  open, onClose, project, members,
+  'data-motion-state': motionState, 'data-motion-kind': motionKind, 'aria-hidden': motionHidden, inert: motionInert,
+}) {
+  const closing = motionState === 'closing';
   const tip = useTooltip();
   // Tolerant of missing provider — direct context read so tests/standalone
   // renders don't throw the way `useAuth` does.
@@ -472,7 +489,7 @@ export default function ManageTeamModal({ open, onClose, project, members }) {
 
   const [search, setSearch] = React.useState("");
   const [editMode, setEditMode] = React.useState(false);
-  const [selectedIds, setSelectedIds] = React.useState(() => new Set());
+  const [picks, setSelectedIds] = React.useState(() => new Set());
   const [openMenu, setOpenMenu] = React.useState(null);
   // A row's More menu is fixed to the window at its button (the list scrolls
   // and used to clip it).
@@ -502,7 +519,7 @@ export default function ManageTeamModal({ open, onClose, project, members }) {
   const mainCardRef = React.useRef(null);
   // avoidTextFields: focusing "Find a teammate…" on open made its typing
   // barrier swallow the first tap and popped the phone keyboard.
-  useFocusTrap(mainCardRef, Boolean(open), {
+  useFocusTrap(mainCardRef, Boolean(open) && !closing, {
     avoidTextFields: true,
     onEscape: () => { if (!transientDismissActiveRef.current) onClose?.(); },
   });
@@ -610,11 +627,12 @@ export default function ManageTeamModal({ open, onClose, project, members }) {
 
   /* ---- Real mutations (project_collaborators via RLS-gated helpers) ---- */
 
-  const guardMember = (m, nextRole) => {
+  const guardMember = (m, nextRole, remainingOwners = ownerCount) => {
+    if (!canManageMembers) return 'Only a project owner can change the team.';
     if (m.isCreator) return 'The project creator is always an owner and cannot be changed here.';
     const isOwner = String(m.role).toLowerCase() === 'owner';
     const demoting = nextRole != null && String(nextRole).toLowerCase() !== 'owner';
-    if (isOwner && (nextRole == null || demoting) && ownerCount <= 1) {
+    if (isOwner && (nextRole == null || demoting) && remainingOwners <= 1) {
       return nextRole == null
         ? 'You cannot remove the last owner. Promote another collaborator first.'
         : 'You cannot demote the last owner. Promote another collaborator first.';
@@ -622,67 +640,60 @@ export default function ManageTeamModal({ open, onClose, project, members }) {
     return '';
   };
 
-  const setRole = async (id, role) => {
-    setError(""); setStatus("");
-    const m = memberList.find((x) => x.id === id);
-    if (!m || m.role === role) return;
-    const blocked = guardMember(m, role);
-    if (blocked) { setError(blocked); return; }
-    setBusy(true);
-    const res = await updateProjectCollaboratorRole(projectId, m.userId, role.toLowerCase());
-    setBusy(false);
-    if (!res?.success) { setError(res?.error?.message || res?.error || 'Could not update role.'); return; }
-    setStatus(`Updated ${m.email || m.name} to ${role}.`);
-    if (m.email) {
-      sendPermissionChangedEmail({
-        email: m.email,
-        documentName: `the project "${projectName}"`,
-        changedByName: inviterName,
-        newRole: role,
-        oldRole: m.role,
-      }).catch(() => {});
+  // Stop on the first refusal. A later success must never hide an error,
+  // and retry must not send duplicate changes to the people already updated.
+  const changeMembers = async (ids, role = null) => {
+    if (busy || !ids.size) return;
+    setError(""); setStatus(""); setBusy(true);
+    let changed = 0;
+    let owners = ownerCount;
+    try {
+      for (const id of ids) {
+        const m = memberList.find((x) => x.id === id);
+        if (!m) break;
+        const blocked = guardMember(m, role, owners);
+        if (blocked) { setError(blocked); break; }
+        if (m.role !== role) {
+          const res = role
+            ? await updateProjectCollaboratorRole(projectId, m.userId, role.toLowerCase())
+            : await removeProjectCollaborator(projectId, m.userId);
+          if (!res?.success) {
+            setError(res?.error?.message || res?.error || (role ? 'Could not update role.' : 'Could not remove collaborator.'));
+            break;
+          }
+          changed++;
+          if (m.role === 'Owner') owners--;
+          if (role === 'Owner') owners++;
+          if (m.email) {
+            const target = { email: m.email, documentName: `the project "${projectName}"` };
+            const notice = role
+              ? sendPermissionChangedEmail({ ...target, changedByName: inviterName, newRole: role, oldRole: m.role })
+              : sendAccessRemovedEmail({ ...target, removedByName: inviterName });
+            notice.catch(() => {});
+          }
+          if (ids.size === 1) setStatus(role ? `Updated ${m.email || m.name} to ${role}.` : `Removed ${m.email || m.name}.`);
+        }
+        setSelectedIds((prev) => { const next = new Set(prev); next.delete(id); return next; });
+      }
+    } catch (err) {
+      setError(err?.message || 'Could not update the team. Try again.');
+    } finally {
+      if (ids.size > 1 && changed) {
+        const summary = `${role ? 'Updated' : 'Removed'} ${changed} ${changed === 1 ? 'person' : 'people'}.`;
+        setStatus(summary);
+        setError((reason) => reason ? `${summary} Stopped before finishing. ${reason}` : '');
+      }
+      if (changed) await refresh();
+      setBusy(false);
     }
-    refresh();
   };
 
-  const removeMember = async (id) => {
-    setError(""); setStatus("");
-    const m = memberList.find((x) => x.id === id);
-    if (!m) return;
-    const blocked = guardMember(m, null);
-    if (blocked) { setError(blocked); return; }
-    setBusy(true);
-    const res = await removeProjectCollaborator(projectId, m.userId);
-    setBusy(false);
-    if (!res?.success) { setError(res?.error?.message || res?.error || 'Could not remove collaborator.'); return; }
-    setStatus(`Removed ${m.email || m.name}.`);
-    if (m.email) {
-      sendAccessRemovedEmail({
-        email: m.email,
-        documentName: `the project "${projectName}"`,
-        removedByName: inviterName,
-      }).catch(() => {});
-    }
-    setSelectedIds((prev) => { const n = new Set(prev); n.delete(id); return n; });
-    refresh();
-  };
-
-  const removeSelected = async () => {
-    for (const id of Array.from(selectedIds)) {
-      // Sequential on purpose: each step re-checks guards against the latest
-      // list, and the first error stops the batch visibly.
-      // eslint-disable-next-line no-await-in-loop
-      await removeMember(id);
-    }
-    setSelectedIds(new Set());
-  };
-
-  const setRoleBulk = async (role) => {
+  const setRole = (id, role) => changeMembers(new Set([id]), role);
+  const removeMember = (id) => changeMembers(new Set([id]));
+  const removeSelected = () => changeMembers(selectedIds);
+  const setRoleBulk = (role) => {
     setBulkRoleOpen(false);
-    for (const id of Array.from(selectedIds)) {
-      // eslint-disable-next-line no-await-in-loop
-      await setRole(id, role);
-    }
+    return changeMembers(selectedIds, role);
   };
 
   const revokeInvite = async (inv) => {
@@ -713,7 +724,8 @@ export default function ManageTeamModal({ open, onClose, project, members }) {
   const toggleSel = (id) => setSelectedIds(prev => { const n = new Set(prev); n.has(id) ? n.delete(id) : n.add(id); return n; });
 
   const sm = sortedMembers();
-  const selectable = sm.filter((m) => !m.isCreator);
+  const selectable = canManageMembers ? sm.filter((m) => !m.isCreator) : [];
+  const selectedIds = useVisibleProjectSelection(selectable, picks, setSelectedIds);
   const allSel = selectable.length > 0 && selectable.every(m => selectedIds.has(m.id));
   const someSel = selectedIds.size > 0;
 
@@ -728,6 +740,7 @@ export default function ManageTeamModal({ open, onClose, project, members }) {
     <>
       {/* R3 (dismiss rules, owner 2026-09-23): typing in the search box — the
           first press elsewhere only ends the typing. */}
+      {!closing && (<>
       <DismissBarrier
         active={searchFocused}
         mode="typing"
@@ -747,7 +760,13 @@ export default function ManageTeamModal({ open, onClose, project, members }) {
           setBulkRoleOpen(false);
         }}
       />
-      <div onClick={onClose} style={{ position: "fixed", inset: 0, background: "var(--overlay-scrim)", backdropFilter: "blur(8px)", WebkitBackdropFilter: "blur(8px)", display: "flex", alignItems: "center", justifyContent: "center", zIndex: 110, fontFamily: "var(--font-ui)" }}>
+      </>)}
+      <div
+        data-motion-state={motionState}
+        data-motion-kind={motionKind}
+        aria-hidden={motionHidden}
+        inert={motionInert}
+        onClick={closing ? undefined : onClose} style={{ position: "fixed", inset: 0, background: "var(--overlay-scrim)", backdropFilter: "blur(8px)", WebkitBackdropFilter: "blur(8px)", display: "flex", alignItems: "center", justifyContent: "center", zIndex: 110, fontFamily: "var(--font-ui)" }}>
         <div ref={mainCardRef} role="dialog" aria-modal="true" aria-label="Manage team" data-kal31-manage-team="true" onClick={(e) => e.stopPropagation()} style={{ width: 560, background: INK_700, border: `1px solid ${INK_500}`, borderRadius: "var(--radius-dialog)", boxShadow: "var(--shadow-dialog)", color: BONE_100, overflow: "hidden", display: "flex", flexDirection: "column", maxHeight: "84vh" }}>
           {/* Header */}
           <div style={{ padding: "16px 18px 14px", borderBottom: `1px solid ${INK_500}`, display: "flex", alignItems: "center", gap: 12 }}>
@@ -791,7 +810,7 @@ export default function ManageTeamModal({ open, onClose, project, members }) {
                     !someSel || busy
                   )}
                   {bulkRoleOpen && someSel && (
-                    <div data-manage-team-dismiss-surface="true" onClick={(e) => e.stopPropagation()} style={{ position: "absolute", right: 0, top: "calc(100% + 4px)", zIndex: 200, background: INK_700, border: `1px solid ${INK_500}`, borderRadius: 6, padding: 4, minWidth: 130, boxShadow: "0 12px 30px rgba(0,0,0,0.5)" }}>
+                    <div data-manage-team-dismiss-surface="true" onClick={(e) => e.stopPropagation()} style={{ position: "absolute", right: 0, top: "calc(100% + 4px)", zIndex: 200, background: INK_700, border: `1px solid ${INK_500}`, borderRadius: 6, padding: 4, minWidth: 130, boxShadow: "var(--shadow-popover)" }}>
                       {ROLES_NOW().map(r => (
                         <button key={r} onClick={() => setRoleBulk(r)} style={{ display: "block", width: "100%", textAlign: "left", background: "transparent", border: 0, color: BONE_100, padding: "6px 10px", fontSize: 12, borderRadius: 4, cursor: "pointer", fontFamily: "inherit" }}>{r}</button>
                       ))}
@@ -871,7 +890,7 @@ export default function ManageTeamModal({ open, onClose, project, members }) {
                         <button data-kal31-role-trigger="true" onClick={(e) => { e.stopPropagation(); setOpenRoleSel(openRoleSel === m.id ? null : m.id); }}
                           className="hub-btn hub-btn--field" style={{ maxWidth: "100%" }}>{m.role}<Icon name="chevronDown" size={14} color="var(--text-3)" style={{ display: "block", flex: "none" }} /></button>
                         {openRoleSel === m.id && (
-                          <div data-kal31-role-menu="true" data-manage-team-dismiss-surface="true" onClick={(e) => e.stopPropagation()} style={{ position: "absolute", left: 0, top: "calc(100% + 4px)", zIndex: 50, background: INK_700, border: `1px solid ${INK_500}`, borderRadius: 6, padding: 4, minWidth: 110, boxShadow: "0 12px 30px rgba(0,0,0,0.5)" }}>
+                          <div data-kal31-role-menu="true" data-manage-team-dismiss-surface="true" onClick={(e) => e.stopPropagation()} style={{ position: "absolute", left: 0, top: "calc(100% + 4px)", zIndex: 50, background: INK_700, border: `1px solid ${INK_500}`, borderRadius: 6, padding: 4, minWidth: 110, boxShadow: "var(--shadow-popover)" }}>
                             {ROLES_NOW().map(r => (
                               <button key={r} data-kal31-role-option={r.toLowerCase()} disabled={busy || (lastOwnerLocked && r !== 'Owner')} onClick={() => { setRole(m.id, r); setOpenRoleSel(null); }} style={{ display: "block", width: "100%", textAlign: "left", background: "transparent", border: 0, color: r === m.role ? GOLD : (lastOwnerLocked && r !== 'Owner' ? INK_300 : BONE_100), padding: "6px 10px", fontSize: 12, borderRadius: 4, cursor: busy || (lastOwnerLocked && r !== 'Owner') ? "not-allowed" : "pointer", fontFamily: "inherit" }}>{r}</button>
                             ))}

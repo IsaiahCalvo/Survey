@@ -3,9 +3,12 @@
 // takes the shot, and the photo goes to that item's upload path. The
 // survey-agent edge function is mocked, as in survey-agent-chat.spec.mjs.
 import { test, expect } from '@playwright/test';
+import { seedAgentConsent, useDoorAgentTemplate } from './surveyAgentTemplate.mjs';
 import { existsSync } from 'node:fs';
 import { stat } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
+
+test.beforeEach(seedAgentConsent);
 
 // A tool result the model asked for; the app puts the survey context in
 // (tool call id ctx-...) before the first step on its own.
@@ -80,7 +83,7 @@ async function openAgent(page) {
     await notice.locator('xpath=../..').getByRole('button', { name: 'Dismiss' }).click();
   }
   await page.getByRole('button', { name: 'Survey', exact: true }).click();
-  await page.getByRole('button', { name: /Door Agent Template/ }).click();
+  await useDoorAgentTemplate(page);
   await page.getByRole('button', { name: 'Open Survey agent chat' }).click();
   const panel = page.getByRole('region', { name: 'Survey agent' });
   const input = panel.getByRole('textbox', { name: 'Message the Survey agent' });

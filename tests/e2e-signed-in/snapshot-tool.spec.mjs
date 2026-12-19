@@ -63,7 +63,7 @@ test.describe('desktop', () => {
       const marksBefore = await page.locator('[data-overlay-page="1"] [data-annotation-id]').count();
 
       await page.getByRole('button', { name: 'Insert', exact: true }).click();
-      await page.getByRole('button', { name: 'Snapshot', exact: true }).filter({ visible: true }).first().click();
+      await page.getByRole('button', { name: 'Copy area as image', exact: true }).filter({ visible: true }).first().click();
       await expect(page.locator('[data-snapshot-tool="true"]')).toHaveCount(1);
 
       // Drag an area: a box with 8 handles, and a picture of that shape on the clipboard.
@@ -114,7 +114,7 @@ test.describe('desktop', () => {
       await page.keyboard.press('t');
       await expect(page.getByRole('button', { name: 'Callout', exact: true }).filter({ visible: true }).first()).toBeVisible();
       await page.getByRole('button', { name: 'Insert', exact: true }).click();
-      await expect(page.getByRole('button', { name: 'Snapshot', exact: true })).toHaveCount(0);
+      await expect(page.getByRole('button', { name: 'Copy area as image', exact: true })).toHaveCount(0);
     } finally {
       await sheet.remove();
     }

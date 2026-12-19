@@ -200,6 +200,10 @@ test('act first: template delete no longer asks, it offers Undo like documents a
   assert.match(body, /restoreArchiveItems\(succeeded\)/);
   // A Survey Marker swipe-delete is one Undo step: delete, then an Undo toast.
   const rail = read('src/SurveySpacesRail.jsx');
-  assert.match(rail, /handleDeleteSurveyMarkerItem\(id\);\s*showToast\(`Deleted \$\{label\}`, 'info', \{ action: \{ label: 'Undo', onClick: \(\) => onUndoLastChange\(\) \}/);
-  assert.match(read('src/AppShell.jsx'), /onUndoLastChange=\{active \? \(topToolbarApi\?\.onUndo \|\| null\) : null\}/);
+  assert.match(rail, /deleteRailMarkers\(list, label\)/);
+  assert.doesNotMatch(rail, /onUndoLastChange\(\)/);
+  const viewer = read('src/PDFViewer.jsx');
+  assert.match(viewer, /handleDeleteSurveyMarkers\(ids\);[\s\S]*?setMarkerOffer\(/);
+  assert.match(viewer, /!markerStepCurrent\(markerOffer\)/);
+  assert.match(viewer, /action: \{ label: 'Undo', id: `marker:\$\{markerOffer\.checkpointId\}`, onClick: undo/);
 });

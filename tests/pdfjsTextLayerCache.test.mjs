@@ -146,7 +146,16 @@ test('every slice waits while the viewer says it is moving', async () => {
   assert.ok(log.length > 3);
 });
 
-test('whenViewerStill waits for a quiet viewer, or its limit', async () => {
+test('whenViewerStill waits for a quiet viewer, or its limit', async (t) => {
+  // Keep the scroll and quiet intervals exact even on a busy test runner.
+  t.mock.timers.enable({ apis: ['setTimeout'] });
+  let time = 0;
+  t.mock.method(performance, 'now', () => time);
+  const advance = async (ms) => {
+    time += ms;
+    t.mock.timers.tick(ms);
+    await Promise.resolve();
+  };
   assert.equal(whenViewerStill(null), null);
   const listeners = {};
   const scroller = {
@@ -159,10 +168,13 @@ test('whenViewerStill waits for a quiet viewer, or its limit', async () => {
   const wait = whenViewerStill(scroller, { quietMs: 40 }).then(() => { done = true; });
   // Keep scrolling for a while: the wait holds.
   for (let i = 0; i < 4; i += 1) {
-    await new Promise((resolve) => setTimeout(resolve, 20));
+    await advance(20);
     listeners.scroll();
   }
   assert.equal(done, false, 'still scrolling');
+  await advance(39);
+  assert.equal(done, false, 'not yet quiet for 40 ms');
+  await advance(16);
   await wait;
   assert.equal(done, true, 'resolves once the scrolling stops');
 
@@ -170,8 +182,11 @@ test('whenViewerStill waits for a quiet viewer, or its limit', async () => {
   assert.ok(whenViewerStill(scroller, { quietMs: 10 }), 'the moving flag alone holds it');
   let limited = false;
   const capped = whenViewerStill(scroller, { quietMs: 10, maxMs: 60 }).then(() => { limited = true; });
-  await new Promise((resolve) => setTimeout(resolve, 20));
+  await advance(20);
   assert.equal(limited, false, 'held while the flag is up');
+  await advance(39);
+  assert.equal(limited, false, 'before the limit');
+  await advance(16);
   await capped;
   assert.equal(limited, true, 'a flag that never clears stops holding after the limit');
 });

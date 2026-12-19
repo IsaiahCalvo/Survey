@@ -116,6 +116,8 @@ test('styled select keyboard model focuses, navigates, selects, escapes, and res
 
 test('eraser, shape, and arrow strips keep compact visuals with unclipped 44px select targets', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
+  // Keep testing the legacy arrowhead control when the new picker is off.
+  await page.addInitScript(() => localStorage.setItem('survey.flag.line-endings', '0'));
   for (const [tool, labels] of [
     ['eraser', ['Eraser size']],
     ['rect', ['Line style']],
@@ -154,3 +156,42 @@ test('eraser, shape, and arrow strips keep compact visuals with unclipped 44px s
     }
   }
 });
+
+for (const [width, height] of [[320, 700], [390, 700], [740, 320]]) {
+  test.describe('Phone arrow endings at ' + width, () => {
+    test.use({ viewport: { width, height }, hasTouch: true, isMobile: true });
+    test('both ends are independently editable, with ten reachable choices', async ({page}) => {
+      await page.addInitScript(() => localStorage.setItem('survey.flag.line-endings', '1'));
+      await page.goto('/?mobileTextFormattingHarness=arrow');
+      await page.getByRole('button', {name: 'More Arrow settings', exact: true}).tap();
+      const picker = page.locator('[data-line-endings]');
+      const button = name => picker.getByRole('button', {name, exact: true});
+      const arrow = () => page.evaluate(() => JSON.parse(localStorage.getItem('survey.lineEndings')).arrow);
+      await button('Square').tap();
+      await expect(button('Square')).toHaveAttribute('aria-pressed', 'true');
+      expect(await arrow()).toEqual({start:'none', end:'square'});
+      await button('Start').tap();
+      await button('Slash').tap();
+      expect(await arrow()).toEqual({start:'slash', end:'square'});
+      await button('All endings').tap();
+      const grid = picker.getByRole('group', {name: 'All endings'});
+      await expect(grid.getByRole('button')).toHaveCount(10);
+      // During the sheet's translation, subtracting two fractional screen
+      // positions can report 43.99997 for a 44px button. Measure all buttons
+      // in a single frame and require full-size targets once it settles.
+      await expect.poll(() => picker.getByRole('button').evaluateAll((items, viewportWidth) =>
+        items.flatMap((item) => {
+          const box = item.getBoundingClientRect();
+          return box.width >= 44 && box.height >= 44 && box.left >= 0 && box.right <= viewportWidth
+            ? [] : [[item.getAttribute('aria-label') || item.textContent, box.toJSON()]];
+        }), width)).toEqual([]);
+      const last = grid.getByRole('button').last();
+      await last.tap();
+      await expect(last).toHaveAttribute('aria-pressed', 'true');
+      await button('End').tap();
+      await expect(grid.getByRole('button', {name: 'Square'})).toHaveAttribute('aria-pressed', 'true');
+      await page.getByRole('button', {name: 'Close Arrow settings'}).tap({ position: { x: 5, y: 5 } });
+      await expect(picker).toBeHidden();
+    });
+  });
+}

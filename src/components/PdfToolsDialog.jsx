@@ -60,21 +60,23 @@ function usePageThumbs(getBytes, wanted) {
     if (!wanted) return undefined;
     let dead = false;
     (async () => {
+      let pdf;
       try {
         const { openPdfjs, renderPage, releaseCanvas } = await import('../tools/browser.js');
-        const pdf = await openPdfjs((await getBytes()).slice());
+        pdf = await openPdfjs((await getBytes()).slice());
         const list = [];
         for (let i = 0; i < pdf.numPages && !dead; i += 1) {
           const canvas = await renderPage(pdf, i, { width: 120 });
           list.push(canvas.toDataURL('image/jpeg', 0.7));
           releaseCanvas(canvas);
-          if (i % 6 === 5 || i === pdf.numPages - 1) setThumbs([...list]);
+          if (!dead && (i % 6 === 5 || i === pdf.numPages - 1)) setThumbs([...list]);
         }
-        (pdf.loadingTask || pdf).destroy?.();
         if (!dead) setDone(true);
       } catch (err) {
         console.error('[PdfTools] page pictures failed', err);
         if (!dead) setError({ text: 'The pages could not be shown. The file may be damaged.', detail: String(err?.message || err) });
+      } finally {
+        (pdf?.loadingTask || pdf)?.destroy?.();
       }
     })();
     return () => { dead = true; };
@@ -198,6 +200,7 @@ export default function PdfToolsDialog({ open, onClose, sources = [], others = [
 
   const asFiles = () => result.map((r) => new File([r.bytes], r.name, { type: 'application/pdf' }));
   const save = async () => {
+    setError('');
     setBusy('Saving…');
     try {
       await onSave(asFiles());
@@ -210,9 +213,23 @@ export default function PdfToolsDialog({ open, onClose, sources = [], others = [
     }
   };
   const download = async () => {
-    const { saveFile } = await import('../tools/browser.js');
-    result.forEach((r) => saveFile(r.bytes, r.name, 'application/pdf'));
-    trackSurveyAnalyticsEvent('pdf_tool_downloaded', { tool, outputs: result.length });
+    setError('');
+    setBusy('Preparing download…');
+    try {
+      const { saveFile } = await import('../tools/browser.js');
+      if (result.length > 1) {
+        // Browsers can block all but the first of several automatic downloads.
+        const { makeZipBlob } = await import('../tools/zip.js');
+        saveFile(makeZipBlob(result), `${main.name.replace(/\.pdf$/i, '')}-split.zip`, 'application/zip');
+      } else {
+        saveFile(result[0].bytes, result[0].name, 'application/pdf');
+      }
+      trackSurveyAnalyticsEvent('pdf_tool_downloaded', { tool, outputs: result.length });
+    } catch {
+      setError('Could not prepare the download. Try again.');
+    } finally {
+      setBusy('');
+    }
   };
 
   const options = () => {
@@ -305,7 +322,7 @@ export default function PdfToolsDialog({ open, onClose, sources = [], others = [
             </div>
             <button type="button" className="hub-icon-btn dialog-touch-pad" aria-label="Close" onClick={onClose} disabled={Boolean(busy)}><Icon name="close" size={13} /></button>
           </div>
-          <div className="pdft-body">
+          <div className="pdft-body" inert={Boolean(busy)}>
             {!tool && (
               <>
                 <ul className="pdft-tools">
@@ -328,9 +345,9 @@ export default function PdfToolsDialog({ open, onClose, sources = [], others = [
               {!result && <button type="button" className="hub-btn hub-btn--primary dialog-touch-pad" disabled={Boolean(busy) || (wantsPages && !order.length) || (tool === 'merge' && mergeList.length < 2 && sources.length < 2)} onClick={run}>{RUN_LABELS[def?.id] || 'Run'}</button>}
               {result && !saved && (
                 <>
-                  <button type="button" className="hub-btn dialog-touch-pad" disabled={Boolean(busy)} onClick={download}>Download</button>
+                  <button type="button" className="hub-btn dialog-touch-pad" disabled={Boolean(busy)} onClick={download}>{result.length > 1 ? 'Download ZIP' : 'Download'}</button>
                   {canSaveHere && <button type="button" className="hub-btn hub-btn--primary dialog-touch-pad" disabled={Boolean(busy)} onClick={save}>{result.length > 1 ? 'Save as new documents' : 'Save as new document'}</button>}
-                  {!canSaveHere && onOpen && tool !== 'protect' && <button type="button" className="hub-btn hub-btn--primary dialog-touch-pad" onClick={() => { asFiles().forEach(onOpen); onClose(); }}>Open</button>}
+                  {!canSaveHere && onOpen && tool !== 'protect' && <button type="button" className="hub-btn hub-btn--primary dialog-touch-pad" disabled={Boolean(busy)} onClick={() => { asFiles().forEach(onOpen); onClose(); }}>Open</button>}
                 </>
               )}
               {result && saved && <button type="button" className="hub-btn hub-btn--primary dialog-touch-pad" onClick={onClose}>Done</button>}

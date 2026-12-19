@@ -1,6 +1,6 @@
 // Walkthru walks inside a Survey Project (KAL-595, Nightly flag 'suite').
 //
-// "Add a Walkthru walk" (KAL-594) records the walk on the Project in
+// "Add from Walkthru" (KAL-594) records the walk on the Project in
 // public.project_walkthroughs. The Project then shows a Walkthru tab: each walk
 // with its photos, audio, video, notes and next actions, read only, and a link
 // that opens the whole walk in Walkthru's read-only viewer. Everyone in the
@@ -184,6 +184,10 @@ function pagesFromProjectDocuments(walk, documents) {
     for (const item of floorMatches) {
       if (!uniqueByName.has(item.base)) uniqueByName.set(item.base, item.pageCount);
     }
+    // Each of the walk's drawings is one "<walk> - <drawing>" file. More such
+    // files than drawings means they are another app's sheets (Plot sends its
+    // whole set under the walk's name), not the walk's pages (#2631).
+    if (floors > 0 && uniqueByName.size > floors) return 0;
     let total = 0;
     for (const count of uniqueByName.values()) total += count;
     if (total > 0) return total;

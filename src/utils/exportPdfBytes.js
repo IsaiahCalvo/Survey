@@ -1,6 +1,7 @@
 // The byte work behind Export PDF choices (see exportPdfModes.js). Loaded on
 // demand at export time, since pdf-lib is large.
 import { PDFArray, PDFDict, PDFDocument, PDFName, PDFNull, PDFRef, PDFStream, PDFString, PDFHexString } from 'pdf-lib';
+import { applyFormFieldValuesToPdfDoc, collectFormFieldValues } from './pdfFormFieldExport.js';
 import { PDF_APP_LAYER_STATE_KEY } from './pdfAppAnnotationMetadata.js';
 import { readPdfLibText } from './pdfLibValueReaders.js';
 import { pdfTextString } from './pdfUnicodeText.js';
@@ -26,9 +27,11 @@ const PLAIN_KEEPS = new Set(['/Link', '/Widget']);
  * like the other choices: a mirror Survey baked into the source is undone
  * first, then `pageTransformations` (or that baked mirror) is applied.
  */
-export async function stripMarkupAnnotations(src, { pageTransformations = null } = {}) {
+export async function stripMarkupAnnotations(src, { pageTransformations = null, annotationsByPage = {} } = {}) {
   const source = await normalizePresentationPdf(await toBytes(src));
   const doc = await PDFDocument.load(source.bytes, { ignoreEncryption: true, updateMetadata: false });
+  // Form widgets stay editable. Write the current answers before mirroring.
+  applyFormFieldValuesToPdfDoc(doc, collectFormFieldValues(annotationsByPage));
   const { context } = doc;
   for (const page of doc.getPages()) {
     const annots = page.node.lookupMaybe(PDFName.of('Annots'), PDFArray);
@@ -44,7 +47,9 @@ export async function stripMarkupAnnotations(src, { pageTransformations = null }
   }
   doc.catalog.delete(PDFName.of(PDF_APP_LAYER_STATE_KEY));
   await reflectPdfPagePresentations(doc, pageTransformations || source.presentations || {});
-  return doc.save();
+  // Detaching annotations alone leaves their contents in the saved file.
+  dropUnreachableObjects(doc);
+  return doc.save({ updateFieldAppearances: false });
 }
 
 /**

@@ -30,7 +30,7 @@
 
      PASS 7 (owner-approved boards 1-7, 2026-09-21) restates every phone number,
      and where a board differs from the 2026-09-16 pass the board wins: rail 36
-     wide with 28px chips, header controls 28 at a 17px glyph, page pill 96x28,
+     wide with 28px chips, header controls 28 at a 17px glyph, page pill 90x28,
      and a settings strip of 20px controls (16px colour discs in 22px buttons)
      at 11px type, 4px apart, CENTRED, which never scrolls and never clips.
      Reference: boards/1-pen.html .. boards/7-select.html. */
@@ -107,55 +107,14 @@
   --mobile-panel-standard: calc(448px + var(--mobile-bottom-inset));
   --mobile-panel-full: calc(100dvh - var(--app-chrome-top, 34px) - 18px);
 
-  /* HEADER PAGE PILL (owner ruling 2026-09-17, phone build: "The page
-     navigation, '2 / 99', doesn't fit properly; it needs to fit 3 digits, a
-     slash, and 3 digits perfectly"). On a 99-page document the pill's 68px
-     WRAPPED - the "/ 99" span broke after the slash and painted "2 /" over
-     "99", two 11px lines in a 26px control.
-     So the pill is sized from the widest string it can ever show, "999 / 999",
-     never from the document in front of it.
-
-     RULED CHANGE 2026-09-22 (owner, testing the phone build: "the page pill
-     looks too large"). The pill's own face drops from the header's 800 to the
-     STRIP's scale - 600 11px, tabular numerals, the strip's -0.01em - so the
-     numbers stop shouting next to a 17px rail glyph. Its box is untouched at
-     96x28 (DESIGN-SYSTEM.md). Re-measured in that face at both 375 and 390
-     wide: every digit 7.286px (was 7.602 at 800), the slash 3.531px (was
-     3.852), the one space inside the "/ N" span 2.875px (was 2.82).
-     The fraction is a flex row of two children - the ordinal and that span -
-     so a 2px gap sits between them:
-        6 digits + slash + space + gap = 43.716 + 3.531 + 2.875 + 2 = 52.122px.
-     Tapping the fraction swaps the ordinal for a 3-digit input, and THAT is the
-     wider of the two states, so it is the one the pill is sized from: the input
-     carries half a pixel over its own three digits so a sub-pixel rounding can
-     never shave the last one.
-     Around the text: the fraction's own 6px of padding, the pill's 2px flex
-     gap, the 24px chevron zone (2026-09-22: 22 before - the board draws 24 and
-     the owner asked for the caret to sit exactly centred in it), the pill's 6px
-     of padding (3 a side, 4 before - the two swaps cancel, so the chrome is the
-     same 40px it was and the centred cluster never moves) and 2px of border
-     = 40px of chrome. 52.622 + 40 = 92.622px, and the slack below rounds that
-     to a whole 96px - 3.4px of headroom for metric drift between WebKit and
-     Blink, verified in the pane at 375 and 390. */
+  /* Tabular page digits at 11px. The input reserves a little extra
+     width for the caret, including on plans longer than 999 pages. */
   --mobile-page-digit-w: 7.286px;
-  --mobile-page-input-w: calc((3 * var(--mobile-page-digit-w)) + 0.5px);
-  --mobile-page-pill-text: calc(var(--mobile-page-input-w) + 2px + 3.531px + 2.875px + (3 * var(--mobile-page-digit-w)));
   --mobile-page-pill-chrome: 40px;
-  --mobile-page-pill-slack: 3.378px;
-  /* Owner 2026-10-02 (third verdict on the zoom menu: "the dropdown doesn't
-     look integrated with the page navigation and chevron. It's bigger than
-     it ... Put it back"): the zoom menu is EXACTLY the pill's width, edges
-     flush, so it reads as the pill growing down. The menu's widest row is
-     [-] 4000% [+]: two 28px header steppers + "4000%" in the rows' 14px face
-     (~46px in the iPhone's SF digits, 49.8 in Chromium's fallback) + 1px a
-     side + the menu's 3px padding a side + its 1px border a side
-     = 28 + 48 + 28 + 6 + 2 = 112px. At the fraction's own 96 the reading
-     would get 38px, too little for "4000%" at any calm spacing, so the PILL
-     takes the menu's width instead (the extra 16px goes to the fraction's tap
-     zone) and the two can never differ: the pill is the wider of what the
-     fraction needs and what the menu needs, and the menu is the pill. */
+  /* The closed control only reserves room for its two touch targets.
+     The expanded zoom menu needs space for the percentage and steppers. */
   --mobile-page-menu-w: 112px;
-  --mobile-page-pill-w: max(calc(var(--mobile-page-pill-text) + var(--mobile-page-pill-chrome) + var(--mobile-page-pill-slack)), var(--mobile-page-menu-w));
+  --mobile-page-pill-w: 90px;
 
 }
 
@@ -269,9 +228,9 @@ html.survey-viewer-open #root {
     var(--native-safe-area-right, env(safe-area-inset-right, 0px))
     0 var(--native-safe-area-left, env(safe-area-inset-left, 0px));
   box-sizing: border-box;
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) max-content minmax(0, 1fr);
+  justify-items: start;
   align-items: center;
   flex: 0 0 auto;
   color: var(--text-1);
@@ -364,9 +323,27 @@ html[data-native-shell="expo"] .mobile-pdf-header {
 .mobile-pdf-header__pages {
   display: flex;
   align-items: center;
-  margin-inline: auto;
+  justify-self: center;
+  width: max-content;
+  grid-column: 2;
+  grid-row: 1;
   z-index: 3;
 }
+
+.mobile-pdf-header[data-wrap-pages] .mobile-pdf-header__pages {
+  grid-column: 1 / -1;
+  grid-row: 2;
+}
+
+.mobile-pdf-header__history {
+  grid-column: 3;
+  grid-row: 1;
+  justify-self: end;
+}
+
+/* Bring the ink closer together without overlapping adjacent hit boxes. */
+.mobile-pdf-header__history > :first-child { padding-left: 8px; }
+.mobile-pdf-header__history > :last-child { padding-right: 8px; }
 
 .mobile-pdf-header__page-nav {
   width: 44px;
@@ -382,43 +359,44 @@ html[data-native-shell="expo"] .mobile-pdf-header {
   border-radius: 5px;
 }
 
+/* A one-page plan has nowhere to navigate. Keep the jump and View
+   controls in the first row even on the smallest phones. */
+@media (max-width: 353px) {
+  .mobile-pdf-header__pages:not(:has(.mobile-pdf-header__page-nav:enabled)) .mobile-pdf-header__page-nav {
+    display: none;
+  }
+}
+
 .mobile-pdf-header__page-nav:disabled { color: var(--text-disabled); }
 /* Press: section 5 of src/styles/states.css (glyph tightens, no plate). */
 
-/* Demo pill geometry: 68 wide, radius 5, tabular-nums, gold active border.
-   Its height comes from the shared header control token so the pill lines up
-   with the back button, the title and undo/redo. */
+/* A compact visible face inside the 44px navigation row. */
 .mobile-pdf-header__page-pill {
-  /* Sized from "999 / 999" - see --mobile-page-pill-w. min-width as well as
-     width so a future flex parent cannot squeeze the fraction back into a
-     wrap. */
+  /* Reserve the full fraction even at page 1, so a jump to the end
+     or opening the input cannot move navigation to another row. */
+  --mobile-page-input-w: calc(var(--mobile-page-digits, 3) * var(--mobile-page-digit-w) + 0.5px);
   position: relative;
-  width: var(--mobile-page-pill-w);
-  height: 46px;
-  min-width: var(--mobile-page-pill-w);
-  padding: 0 3px;
+  width: max-content;
+  flex: none;
+  height: 28px;
+  min-width: max(var(--mobile-page-pill-w), calc(60px + var(--mobile-page-digits, 1) * 16px));
+  padding: 0;
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 2px;
   color: var(--text-1);
   background: var(--panel-bg);
   border: 1px solid var(--border);
-  /* RULED CHANGE 2026-09-22 (owner): the pill takes the STRIP pill's radius,
-     10, so it reads as one of the app's pills rather than a boxier control
-     sitting above them. 5px before. */
-  border-radius: 10px;
-  /* The bottom corners round again only after the zoom menu has rolled all
-     the way back up into the pill (see .is-zoom-open below): the delay is
-     the close's full length (--motion-menu-exit), the mirror of the open
-     squaring them at 0. */
-  transition: border-radius 0s linear var(--motion-menu-exit);
-  /* RULED CHANGE 2026-09-22 (owner: "the page pill looks too large"). The
-     strip's own face - 600 11px with the strip's tabular numerals and -0.01em -
-     in place of the header's 800. Same box, quieter numbers. */
+  border-radius: var(--radius-md);
   font: 600 11px/1 var(--font-ui);
   font-variant-numeric: tabular-nums;
   letter-spacing: -0.01em;
+}
+
+/* Keep long totals readable when the current page becomes an input. */
+.mobile-pdf-header__page-pill.is-long {
+  --mobile-page-input-w: calc(var(--mobile-page-digits) * var(--mobile-page-digit-w) + 0.5px);
+  --mobile-page-pill-w: max(var(--mobile-page-menu-w), calc(2 * var(--mobile-page-input-w) + var(--mobile-page-pill-chrome) + 12px));
 }
 
 /* UX 2026-09-17 (owner ruling): no wash and no gold outline on an open pill.
@@ -434,10 +412,10 @@ html[data-native-shell="expo"] .mobile-pdf-header {
    comfortable (owner decision 2), not just the ordinal digit. */
 .mobile-pdf-header__page-frac {
   position: relative;
-  flex: 1;
-  height: 100%;
+  flex: 1 0 auto;
+  height: 44px;
   min-width: 44px;
-  padding: 0 2px 0 4px;
+  padding: 0 3px;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -455,10 +433,14 @@ html[data-native-shell="expo"] .mobile-pdf-header {
 }
 
 .mobile-pdf-header__page-input {
-  /* Three tabular digits, plus half a pixel so rounding cannot clip the last
+  /* Tabular digits, plus half a pixel so rounding cannot clip the last
      one. 22px held two: typing a third page number into a 99-page document
      used to run the digit under the "/". */
   width: var(--mobile-page-input-w);
+  /* Touch browsers raise the field to 16px to avoid focus zoom. Measure
+     in its own typeface so every digit and the caret still fit. */
+  min-width: calc(var(--mobile-page-digits, 3) * 1ch + 2px);
+  flex: none;
   height: 20px;
   padding: 0;
   color: var(--text-1);
@@ -480,54 +462,27 @@ html[data-native-shell="expo"] .mobile-pdf-header {
    down from the ordinal the strip uses between a label and its unit. */
 .mobile-pdf-header__page-total { color: var(--text-2); white-space: nowrap; }
 
-/* Tap zone 2 — chevron → zoom/fit dropdown only. Widened hit area (min 24px)
-   so it isn't a cramped edge target next to the fraction zone.
-   RULED CHANGE 2026-09-22 (owner: "the chevron is not centred in its section";
-   board 1-pen draws this button at min-width 24). 22 left the 11px caret's
-   centre half a pixel adrift of the section the eye sees, because the 1px
-   hairline on the left is part of the box. At 24 the 4px/5px padding puts the
-   caret's centre exactly on 12 - the section's own centre line.
-   Owner 2026-10-02 (second verdict on the zoom pill: "Put the chevron back"):
-   the zoom % that briefly replaced this chevron is gone from the pill again;
-   the number lives in the menu, between minus and plus.
-   Owner 2026-10-02 ("the chevron is not centred in its segment"): measured,
-   the caret's ink centre sat 2.0px LEFT of the segment the eye sees. The
-   segment runs from the hairline to the pill's own right border, but the
-   button stopped 3px short of that border (the pill's padding), and the old
-   4/5 padding centred the caret on the button only. The button now reaches
-   the pill's border (27px, -3px margin over the pill's padding), so its box
-   IS the visible segment, and an even 4/4 padding after the 1px hairline
-   puts the caret's centre on the segment's centre: 1 + 4 + (18 - 11) / 2 +
-   11 / 2 = 14 = 1 + 26 / 2. The hit area (::after) follows the box. */
+/* The hairline stays inside the face. The caret still owns 44 × 44. */
 .mobile-pdf-header__page-chevron {
   position: relative;
-  height: 100%;
+  height: 44px;
   min-width: 44px;
-  margin-right: -3px;
   padding: 0 4px;
   display: grid;
   place-items: center;
   color: inherit;
   background: transparent;
   border: 0;
+}
+.mobile-pdf-header__page-chevron::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  height: 12px;
   border-left: 1px solid var(--border);
 }
 
-/* UX 2026-09-17 (owner ruling): the divider inside the pill used to turn gold
-   in sympathy with the pill's gold outline. Both are gone; the hairline stays
-   --border whether the pill is open or shut. */
-
-/* The menu GROWS OUT OF THE PILL (owner 2026-10-02). It is the pill's child
-   and EXACTLY the pill's width (owner, third verdict: "It's bigger than it.
-   You had it working before. Put it back"): it starts right under the pill's
-   bottom border, spans the pill edge to edge (left -1px and a width of
-   100% + 2px reach over the pill's own 1px border on each side), and wears
-   the pill's surface, border and 10px radius with its top edge square. The
-   pill's bottom border is the hairline between the page reading and the
-   menu, and the two read as one object - the pill grown downward. The pill
-   is sized so every row fits (--mobile-page-menu-w), so the menu never needs
-   to be wider than it.
-
+/*
    Motion (suite Motion table, 2026-12-02: a menu opens on --motion-menu,
    100ms ease out, and closes on --motion-menu-exit, 80ms ease in; it was a
    180ms clock of its own). Open: the menu unrolls DOWN out of the pill (a
@@ -543,9 +498,10 @@ html[data-native-shell="expo"] .mobile-pdf-header {
    cut. prefers-reduced-motion: instant, both ways. */
 .mobile-pdf-header__zoom-menu {
   position: absolute;
-  top: calc(100% + 1px);
-  left: -1px;
-  width: calc(100% + 2px);
+  top: calc(100% + 9px);
+  left: 50%;
+  width: max(var(--mobile-page-menu-w), 100%);
+  margin-left: min(calc(var(--mobile-page-menu-w) / -2), -50%);
   box-sizing: border-box;
   padding: 2px 3px 3px;
   display: flex;
@@ -556,8 +512,7 @@ html[data-native-shell="expo"] .mobile-pdf-header {
      surface - --panel-bg since the 2026-10-02 surface rule. */
   background: var(--panel-bg);
   border: 1px solid var(--border);
-  border-top: 0;
-  border-radius: 0 0 10px 10px;
+  border-radius: 10px;
   box-shadow: 0 10px 18px -8px rgba(0, 0, 0, 0.5);
   z-index: 7200;
   /* A phone held sideways leaves ~250px between the pill and the bottom bar,
@@ -607,22 +562,9 @@ html[data-native-shell="expo"] .mobile-pdf-header {
   width: min(248px, calc(100vw - 24px));
   left: 50%;
   margin-left: calc(min(248px, calc(100vw - 24px)) / -2);
-  top: calc(100% + 4px);
+  top: calc(100% + 9px);
   border-top: 1px solid var(--border);
   border-radius: 10px;
-}
-
-/* While the menu is out, the pill's bottom corners square off so pill and
-   menu join edge to edge; they round again only after the menu has rolled
-   back up (the pill's own delay above matches the close). */
-.mobile-pdf-header__page-pill.is-zoom-open {
-  border-bottom-left-radius: 0;
-  border-bottom-right-radius: 0;
-  transition: border-radius 0s;
-}
-.mobile-pdf-header__page-pill.is-zoom-open:has(.page-grid-settings) {
-  border-bottom-left-radius: 10px;
-  border-bottom-right-radius: 10px;
 }
 
 /* UX 2026-09-16: minus / live percentage / plus, above the fit modes.
@@ -995,10 +937,10 @@ html[data-native-shell="expo"] .mobile-pdf-header {
   gap: 3px;
   padding: 4px;
   color: var(--text-2);
-  background: rgba(24, 27, 32, 0.96);
+  background: var(--panel-bg);
   border: 1px solid var(--border);
   border-radius: 8px;
-  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.38);
+  box-shadow: var(--shadow-popover);
 }
 
 .mobile-pdf-lasso-controls > button {
@@ -1348,81 +1290,6 @@ html[data-native-shell="expo"] .mobile-pdf-header {
   transform: translateY(-3px);
 }
 
-.mobile-pdf-tools__sync {
-  width: var(--mobile-rail-chip);
-  height: var(--mobile-rail-chip);
-  padding: 0;
-  display: grid;
-  place-items: center;
-  /* UX 2026-09-22: the one rail control that named no colour, so it fell back to
-     the browser's own button text - pure white in a dark scheme - where More,
-     Version history, the active-users chip and every tool chip are --text-2.
-     Nothing in it paints with currentColor today (the state dot carries its own
-     --success / --warning / --danger, owner ruling 2026-09-17, and that is NOT
-     changed here), but a control whose colour is the UA default is one edit away
-     from painting the wrong white. */
-  color: var(--text-2);
-  background: transparent;
-  border: 0;
-}
-
-.mobile-pdf-tools__sync span {
-  width: 12px;
-  height: 12px;
-  border: 1px solid var(--border);
-  border-radius: 50%;
-  box-shadow: 0 0 0 2px var(--surface-2);
-}
-
-.mobile-pdf-tools__sync-details {
-  position: fixed;
-  width: min(320px, calc(100vw - 64px));
-  min-width: 0;
-  padding: 7px 8px 7px 10px;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  transform: translateY(-50%);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-md);
-  background: var(--surface-2);
-  color: var(--text-2);
-  box-shadow: var(--shadow-popover);
-  text-align: left;
-  /* Above the phone viewer's own layer (5000, AppShell) like the rail's other
-     popovers (7200): at 3100 it opened UNDER the page and never showed. */
-  z-index: 7200;
-}
-
-.mobile-pdf-tools__sync-details [data-sync-message] {
-  min-width: 0;
-  flex: 1;
-  color: var(--text-2);
-  font-size: 12px;
-  /* Wraps: a cut-off sentence ("…save it to yo…") said nothing. */
-  line-height: 1.3;
-}
-
-.mobile-pdf-tools__sync-details button {
-  width: 28px;
-  height: 28px;
-  flex: 0 0 28px;
-  padding: 0;
-  display: grid;
-  place-items: center;
-  border: 0;
-  border-radius: 50%;
-  background: transparent;
-  position: relative;
-}
-/* KAL-653: the retry glyph stays 28px; the pad fills the popover's own 8px
-   gap and padding, so the touch box is 44px. */
-.mobile-pdf-tools__sync-details button::after {
-  content: '';
-  position: absolute;
-  inset: -8px;
-}
-
 /* Owner 2026-10-02: the people faces match the desktop sidebar footer
    (components/presenceIdentity.js, after the Astryx Avatar docs), and a
    status dot on the edge at 4:30. Owner 2026-10-07: fill and ink are set
@@ -1461,6 +1328,13 @@ html[data-native-shell="expo"] .mobile-pdf-header {
   border-radius: 50%;
   background: var(--success);
 }
+
+/* Owner 2026-12-08: your own picture on the rail carries the save state in
+   its dot - green up to date, amber saving or only on this device, red not
+   saved - in place of the separate sync dot that sat above it. */
+.mobile-presence-dot[data-sync-dot="saving"] { background: var(--warning); }
+.mobile-presence-dot[data-sync-dot="not-saved"] { background: var(--danger); }
+.mobile-presence-dot[data-sync-dot] { transition: background-color var(--motion-state) var(--ease-out); }
 
 .mobile-presence-dot[data-presence-dot="idle"] {
   background: var(--presence-ring, var(--surface-1));
@@ -1509,14 +1383,64 @@ html[data-native-shell="expo"] .mobile-pdf-header {
   z-index: 7200;
 }
 
-.mobile-pdf-tools__popover.is-more {
-  bottom: calc(var(--mobile-viewer-dock-height) + 80px);
-  /* Landscape is short: pinned from the bottom with no cap, the top rows ran
-     under the header. Cap it below the header and let it scroll. */
-  max-height: calc(100dvh - var(--mobile-viewer-dock-height) - 80px - var(--app-chrome-top, 34px) - 8px);
-  overflow-y: auto;
-}
 .mobile-pdf-tools__popover.is-presence { bottom: calc(var(--mobile-viewer-dock-height) + 8px); }
+/* The rail measures the space above the tools and the button's position.
+   On a short screen use the full gap between the tools strip and dock. */
+.mobile-pdf-tools__popover.is-more,
+.mobile-pdf-tools__popover.is-share {
+  box-sizing: border-box;
+  bottom: max(var(--mobile-viewer-dock-height), var(--rail-menu-bottom, 0px));
+  max-height: calc(100dvh - var(--rail-menu-top, var(--app-chrome-top, 34px)) - var(--mobile-viewer-dock-height));
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.mobile-pdf-tools__popover-rule {
+  height: 1px;
+  margin: 4px 6px;
+  border: 0;
+  background: var(--border);
+}
+.mobile-pdf-tools__popover-word { flex: 1; min-width: 0; }
+.mobile-pdf-tools__popover-heading {
+  margin: 0;
+  padding: 6px 12px 2px;
+  color: var(--text-3);
+  font: 500 12px/16px var(--font-ui);
+}
+.mobile-pdf-tools__popover-tick { flex: none; color: var(--text-1); }
+/* A file kept only on this device: its save state leads the More menu. */
+.mobile-pdf-tools__popover-status {
+  margin: 0 0 4px;
+  padding: 8px 12px 10px;
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  color: var(--text-2);
+  font: 400 13px/18px var(--font-ui);
+  border-bottom: 1px solid var(--border);
+}
+.mobile-pdf-tools__popover-status > span:first-child {
+  width: 10px;
+  height: 10px;
+  margin-top: 4px;
+  flex: none;
+  border-radius: 50%;
+}
+/* iOS check (PR 2441): the sentence ran off the menu's right edge. As a flex
+   item it would not shrink below its text; it wraps inside the menu now. */
+.mobile-pdf-tools__popover-status > span:last-child {
+  flex: 1 1 auto;
+  min-width: 0;
+  white-space: normal;
+  overflow-wrap: break-word;
+}
+.mobile-pdf-tools__popover-status strong {
+  display: block;
+  padding: 0;
+  color: var(--text-1);
+  font-size: 14px;
+  font-weight: 600;
+}
 
 /* A phone menu item (owner 2026-10-02, UI consistency audit): 44 tall at
    15/400, like the home "..." menus (.hub-menu__item). It was 36 at 12/650. */
@@ -1538,7 +1462,7 @@ html[data-native-shell="expo"] .mobile-pdf-header {
 .mobile-pdf-tools__popover button:active { background: var(--pressed); }
 .mobile-pdf-tools__popover strong { display: block; padding: 5px 7px 8px; font-size: 12px; }
 
-.mobile-pdf-tools__popover > div {
+.mobile-pdf-tools__popover > div:not([role="menu"]) {
   min-height: 34px;
   padding: 3px 7px;
   display: flex;
@@ -1997,6 +1921,13 @@ html[data-native-shell="expo"] .mobile-pdf-work-area #chrome-sub-toolbar-host {
    wide as its longest module). */
 .mobile-pdf-properties--survey {
   padding-inline: var(--sheet-pad-x, 16px);
+}
+
+/* The Survey backdrop begins below its toolbar so the controls still
+   work. While the sheet is open, a gap in that strip must not let an
+   armed marker tool place a pin on the PDF underneath. */
+.mobile-pdf-work-area:has(.mobile-survey-sheet) .mobile-pdf-properties--survey {
+  pointer-events: auto;
 }
 
 .mobile-pdf-properties--survey > .mobile-styled-select {
@@ -3632,7 +3563,7 @@ html[data-keyboard-open='true'] [data-mobile-sheet]:not([data-sheet-keyboard='pa
 /* No close button on a bottom sheet (owner 2026-09-30): a tap outside it or a
    swipe down closes it. The Survey sheet's header X is hidden here rather than
    removed from SurveySpacesRail.jsx, whose header another pass is reworking. */
-.mobile-survey-sheet .mobile-survey-close[aria-label='Close Survey panel'] {
+.mobile-survey-sheet .mobile-survey-close[aria-label='Close Survey'] {
   display: none !important;
 }
 
@@ -3724,6 +3655,48 @@ html[data-keyboard-open='true'] [data-mobile-sheet]:not([data-sheet-keyboard='pa
 .mobile-pdf-users-sheet > header strong { font: var(--sheet-title); }
 .mobile-pdf-users-sheet > header span { color: var(--text-3); font: var(--sheet-subtitle); }
 .mobile-pdf-users-sheet > header button { width: 32px; height: 32px; padding: 0; display: grid; place-items: center; color: var(--text-1); background: transparent; border: 0; border-radius: 6px; }
+
+/* Owner 2026-12-08: the save state, under the title. A dot (a spinner while
+   saving) in the status colour, the short word, the details when something
+   needs saying, and Retry where a retry can help. */
+.mobile-pdf-users-sheet__sync {
+  min-height: 44px;
+  margin: 0 calc(-1 * var(--sheet-pad-x));
+  padding: 8px var(--sheet-pad-x);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  border-top: var(--sheet-divider);
+}
+.mobile-pdf-users-sheet__sync > span[aria-hidden] {
+  width: 10px;
+  height: 10px;
+  flex: none;
+  border-radius: 50%;
+}
+.mobile-pdf-users-sheet__sync p {
+  margin: 0;
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  gap: 2px;
+  color: var(--text-2);
+  font: 400 13px/18px var(--font-ui);
+}
+.mobile-pdf-users-sheet__sync strong { color: var(--text-1); font-weight: 600; }
+.mobile-pdf-users-sheet__sync button {
+  width: 44px;
+  height: 44px;
+  flex: none;
+  padding: 0;
+  display: grid;
+  place-items: center;
+  color: var(--text-2);
+  background: transparent;
+  border: 0;
+  border-radius: 50%;
+}
+.mobile-pdf-users-sheet__sync button:active { background: var(--pressed); }
 
 .mobile-pdf-users-sheet__list {
   min-height: 0;
@@ -4190,8 +4163,7 @@ html[data-keyboard-open='true'] [data-mobile-sheet]:not([data-sheet-keyboard='pa
 @media (prefers-reduced-motion: reduce) {
   .mobile-pdf-header__zoom-menu,
   .mobile-pdf-header__zoom-menu.is-open,
-  .mobile-pdf-header__zoom-menu > *,
-  .mobile-pdf-header__page-pill {
+  .mobile-pdf-header__zoom-menu > * {
     transition: visibility 0s !important;
   }
   .mobile-pdf-tools__subtools {
@@ -4207,17 +4179,6 @@ html[data-keyboard-open='true'] [data-mobile-sheet]:not([data-sheet-keyboard='pa
 @keyframes mobilePdfStripIn {
   from { opacity: 0; translate: -6px 0; }
   to { opacity: 1; translate: 0 0; }
-}
-
-@media (max-width: 360px) {
-  .mobile-pdf-header {
-    --mobile-page-pill-w: 96px;
-  }
-  .mobile-pdf-header__pages {
-    order: 1;
-    flex-basis: 100%;
-    justify-content: center;
-  }
 }
 
 @media (max-width: 340px) {

@@ -7,9 +7,11 @@
  * Rules come from authFlow.passwordRequirements so the tooltip and the submit
  * validators can never drift apart.
  */
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { PASSWORD_MIN_LENGTH, passwordRequirements } from './authFlow';
+import { watchLightPopover } from './dismissRules';
 import Icon from '../Icons';
+import './PasswordRequirements.css';
 
 // Short forms for the open checklist, where two columns must fit a phone.
 const SHORT_LABELS = {
@@ -37,6 +39,20 @@ export default function PasswordRequirements({
   inline = false,
 }) {
   const [open, setOpen] = useState(false);
+  // #2392: on a touch screen a tap toggles the checklist. Touch sends click
+  // and then mouseleave at once, so only a real mouse opens it on hover and
+  // closes it on leave; a tap outside or Escape closes it.
+  const iconRef = useRef(null);
+  const touchDown = useRef(false);
+  // The shared light-popover rule closes it on a press outside, and Escape
+  // closes only the checklist: it runs before a dialog's focus trap, so in
+  // account settings Escape no longer shuts the whole Settings window.
+  useEffect(() => (open
+    ? watchLightPopover({
+      contains: (el) => Boolean(iconRef.current?.contains(el)),
+      close: () => setOpen(false),
+    })
+    : undefined), [open]);
   const t = { ...DEFAULT_THEME, ...theme };
   const reqs = passwordRequirements(password, { email, firstName, lastName });
   const allMet = reqs.every((r) => r.met);
@@ -72,10 +88,20 @@ export default function PasswordRequirements({
         role="button"
         tabIndex={0}
         aria-label="Password requirements"
-        onMouseEnter={() => setOpen(true)}
-        onMouseLeave={() => setOpen(false)}
-        onFocus={() => setOpen(true)}
+        className="password-requirements-icon"
+        ref={iconRef}
+        onPointerDown={(e) => { touchDown.current = e.pointerType !== 'mouse'; }}
+        onPointerEnter={(e) => { if (e.pointerType === 'mouse') setOpen(true); }}
+        onPointerLeave={(e) => { if (e.pointerType === 'mouse') setOpen(false); }}
+        onClick={() => {
+          if (touchDown.current) setOpen((was) => !was);
+          touchDown.current = false;
+        }}
+        onFocus={() => { if (!touchDown.current) setOpen(true); }}
         onBlur={() => setOpen(false)}
+        onKeyDown={(e) => {
+          if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setOpen((was) => !was); }
+        }}
         style={{
           display: 'inline-flex', alignItems: 'center', justifyContent: 'center',
           width: 18, height: 18, borderRadius: '50%',

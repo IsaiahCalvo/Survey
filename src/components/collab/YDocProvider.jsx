@@ -112,7 +112,7 @@ import {
 // surface (per checker W5: ship an actual surface, not paper-over).
 import { auditResidue } from '../../lib/collab/cleanupResidueAudit.js';
 import { isOwner } from '../../lib/collab/permissionScope.js';
-import { createDocumentRoleRefresh, fetchMyDocumentRole } from '../../lib/collab/documentRole.js';
+import { createDocumentRoleRefresh, DOCUMENT_ROLE_SETTLED_EVENT, fetchMyDocumentRole, focusEventRoleToken } from '../../lib/collab/documentRole.js';
 import { canCommentRole, drawingRole } from '../../utils/collaboratorRoles.js';
 import { createBackoffState } from '../../utils/pollingBackoff.js';
 import { CleanupResidueReviewPanel } from './CleanupResidueReviewPanel.jsx';
@@ -1627,7 +1627,7 @@ function YDocProviderInner({ docId, children, closeDocument, isActive }) {
             table: 'document_collaborators',
             filter: `document_id=eq.${docId}`,
           }, () => {
-            void refreshRoleRef.current?.();
+            void refreshRoleRef.current?.('realtime');
             void refreshSharedState({ force: true });
           })
           .subscribe();
@@ -1674,28 +1674,39 @@ function YDocProviderInner({ docId, children, closeDocument, isActive }) {
     const roleRefresh = createDocumentRoleRefresh(() => fetchMyDocumentRole(supabase, docId), (role) => {
       setDocRole(role);
       setViewerBannerDismissed(false);
-    });
-    const refreshVisible = () => {
+    }, (settled) => {
+      // Says which role this document now acts on, after each newest read
+      // (the signed-in E2E waits on it instead of watching network traffic).
+      try {
+        window.dispatchEvent(new CustomEvent(DOCUMENT_ROLE_SETTLED_EVENT, { detail: { docId, ...settled } }));
+      } catch { /* no window events: nothing to tell */ }
+    }, () => (typeof performance !== 'undefined' ? performance.now() : Date.now()));
+    const refreshVisible = (reason, token = null) => {
       if (isActiveRef.current && document.visibilityState !== 'hidden' && roleRefresh.role !== 'owner') {
-        void roleRefresh.refresh();
+        void roleRefresh.refresh(reason, token);
       }
     };
+    const onPoll = () => refreshVisible('poll');
+    // A number minted for this focus event rides along (and is written back
+    // onto the event), so the read it started can be told from any other.
+    const onFocus = (event) => refreshVisible('focus', focusEventRoleToken(event));
+    const onVisible = () => refreshVisible('visible');
     refreshRoleRef.current = roleRefresh.refresh;
     // Realtime delivery can lag or miss project-level changes.
-    const timer = setInterval(refreshVisible, 5000);
-    window.addEventListener('focus', refreshVisible);
-    document.addEventListener('visibilitychange', refreshVisible);
+    const timer = setInterval(onPoll, 5000);
+    window.addEventListener('focus', onFocus);
+    document.addEventListener('visibilitychange', onVisible);
     return () => {
       roleRefresh.dispose();
       refreshRoleRef.current = null;
       clearInterval(timer);
-      window.removeEventListener('focus', refreshVisible);
-      document.removeEventListener('visibilitychange', refreshVisible);
+      window.removeEventListener('focus', onFocus);
+      document.removeEventListener('visibilitychange', onVisible);
     };
   }, [docId]);
 
   useEffect(() => {
-    if (isActive !== false) void refreshRoleRef.current?.();
+    if (isActive !== false) void refreshRoleRef.current?.('active');
   }, [docId, isActive]);
 
   // Banner gates: must have a non-ok storage state AND the user has not dismissed it this session.

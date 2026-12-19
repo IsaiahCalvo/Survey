@@ -186,9 +186,32 @@ test.describe('sideways iPhone notch', () => {
         const r = el.getBoundingClientRect();
         if (!r.width || !r.height || r.width >= window.innerWidth - 1 || r.right < 0 || r.left > window.innerWidth) continue;
         if (getComputedStyle(el).visibility === 'hidden' || el.closest('[aria-hidden="true"]')) continue;
+        // Home stays mounted under an open document, covered by the viewer and
+        // inert (AppShell.jsx), so its chips are neither seen nor reached
+        // (#2293). Only that wrapper is left out; any other inert part counts.
+        if (el.closest('[data-sheet-set-host] > [inert]')) continue;
         if (el.matches('h2, span') && (el.childElementCount || !el.textContent.trim())) continue;
-        if (r.left < notch - 1 || r.right > window.innerWidth - notch + 1) {
-          out.push(`${el.tagName.toLowerCase()} "${(el.getAttribute('aria-label') || el.textContent || '').trim().slice(0, 24)}" ${Math.round(r.left)}..${Math.round(r.right)}`);
+        // The phone review chips sit in one row that scrolls sideways; only the
+        // part of an in-flow chip, or its text, inside that row's scrollport can
+        // sit under the notch (#2347). A fixed or absolute part, and every
+        // other control, keeps its own rect.
+        let left = r.left;
+        let right = r.right;
+        const chipRow = el.closest('.doc-review-chips--phone[data-doc-review-chips]');
+        let inFlow = !!chipRow && chipRow !== el;
+        for (let node = el; inFlow && node !== chipRow; node = node.parentElement) {
+          const pos = getComputedStyle(node).position;
+          if (pos === 'fixed' || pos === 'absolute' || pos === 'sticky') inFlow = false;
+        }
+        if (inFlow) {
+          const row = chipRow.getBoundingClientRect();
+          const portLeft = row.left + chipRow.clientLeft;
+          left = Math.max(left, portLeft);
+          right = Math.min(right, portLeft + chipRow.clientWidth);
+          if (right <= left) continue;
+        }
+        if (left < notch - 1 || right > window.innerWidth - notch + 1) {
+          out.push(`${el.tagName.toLowerCase()} "${(el.getAttribute('aria-label') || el.textContent || '').trim().slice(0, 24)}" ${Math.round(left)}..${Math.round(right)}`);
         }
       }
       return out;

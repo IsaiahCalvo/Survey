@@ -182,6 +182,8 @@ test.describe('Share extras, flag off', () => {
     const ownerId = await userIdOf(admin, E2E_ACCOUNTS.owner);
     const name = `SX off ${RUN}.pdf`;
     const doc = await addDoc(admin, ownerId, name);
+    // Stable since Dec 7 (on for everyone), so this turns it off by hand.
+    await page.addInitScript(() => localStorage.setItem('survey.flag.share-extras', '0'));
     try {
       await signInAt(page, E2E_ACCOUNTS.owner, '/');
       const dialog = await openShare(page, LAYOUTS[0], name);

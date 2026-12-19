@@ -7,6 +7,7 @@
 import crypto from 'node:crypto';
 import { E2E_ACCOUNTS } from './accounts.mjs';
 import { adminClient, expect, test } from './helpers.mjs';
+import { openHomeNew } from './homeNewImport.mjs';
 
 const LAYOUTS = [
   { name: 'desktop', use: { viewport: { width: 1400, height: 900 } }, phone: false, app: false },
@@ -44,11 +45,10 @@ const press = (layout, locator) => (layout.use.hasTouch ? locator.tap() : locato
 const SHOTS = process.env.E2E_TEMPLATE_SHOTS || '';
 const shot = (page, layout, step) => (SHOTS ? page.screenshot({ path: `${SHOTS}/${layout.name.replace(/[^a-z0-9]+/gi, '-')}-${step}.png` }) : null);
 
+// New / Import (#2280, #2419) opens one sheet on every layout.
 async function openNew(page, layout, label) {
-  await press(layout, visible(page.locator(`[data-home-new="${layout.phone ? 'phone' : 'desktop'}"]`)));
-  const item = layout.phone
-    ? page.locator('[data-home-new-sheet]').getByRole('menuitem', { name: label, exact: true })
-    : visible(page.locator('.documents-row-menu').getByRole('menuitem', { name: label, exact: true }));
+  const sheet = await openHomeNew(page, { press: (target) => press(layout, target) });
+  const item = sheet.getByRole('button', { name: label, exact: true });
   await expect(item).toBeVisible();
   await press(layout, item);
 }
@@ -69,13 +69,12 @@ for (const layout of LAYOUTS) {
         await signInAt(page, E2E_ACCOUNTS.owner, layout.app ? '/?mobileNav=tabs&nativeShell=capacitor' : '/');
         await expect(visible(page.locator(`[data-home-new="${layout.phone ? 'phone' : 'desktop'}"]`))).toBeVisible({ timeout: 45_000 });
 
-        // 1. New lists both; with only this flag on there is no Blank document.
-        await press(layout, visible(page.locator(`[data-home-new="${layout.phone ? 'phone' : 'desktop'}"]`)));
-        const menu = layout.phone ? page.locator('[data-home-new-sheet]') : visible(page.locator('.documents-row-menu'));
-        await expect(menu.getByRole('menuitem', { name: 'Notebook paper', exact: true })).toBeVisible();
-        await expect(menu.getByRole('menuitem', { name: 'Other templates', exact: true })).toBeVisible();
-        await expect(menu.getByRole('menuitem', { name: 'Blank document', exact: true })).toHaveCount(0);
-        if (layout.phone) await expect(menu.getByRole('menuitem', { name: 'Upload PDF', exact: true })).toBeVisible();
+        // 1. New / Import lists both; with only this flag on there is no New document.
+        const menu = await openHomeNew(page, { press: (target) => press(layout, target) });
+        await expect(menu.getByRole('button', { name: 'Notebook paper', exact: true })).toBeVisible();
+        await expect(menu.getByRole('button', { name: 'Other templates', exact: true })).toBeVisible();
+        await expect(menu.getByRole('button', { name: 'New document', exact: true })).toHaveCount(0);
+        await expect(menu.getByRole('button', { name: 'Choose a file', exact: true })).toBeVisible();
         await shot(page, layout, '1-new-menu');
         await page.keyboard.press('Escape');
         await expect(menu).toBeHidden();
@@ -139,7 +138,11 @@ test.describe('Home templates, flag off', () => {
     await signInAt(page, E2E_ACCOUNTS.owner, '/');
     const button = visible(page.locator('[data-home-new="desktop"]'));
     await expect(button).toHaveAttribute('aria-haspopup', 'dialog');
-    await button.click();
+    // New / Import (#2280, #2419): New document as before, and no templates.
+    const sheet = await openHomeNew(page);
+    await expect(sheet.getByRole('button', { name: 'Notebook paper', exact: true })).toHaveCount(0);
+    await expect(sheet.getByRole('button', { name: 'Other templates', exact: true })).toHaveCount(0);
+    await sheet.getByRole('button', { name: 'New document', exact: true }).click();
     await expect(page.locator('[data-new-document-dialog]')).toBeVisible();
     await expect(page.locator('.documents-row-menu')).toHaveCount(0);
   });

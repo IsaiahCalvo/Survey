@@ -1,36 +1,37 @@
 /* Building / Wing / Floor / Location fields on an expanded Survey Marker
-   (SurveyMarkerPlace.jsx), aligned with SurveyMarkerTracking and SurveyMarkerNotes. */
+   (SurveyMarkerPlace.jsx), aligned with SurveyMarkerTracking and SurveyMarkerNotes.
+   Its own class name: the placement card owns .survey-place (#2330). */
 
-.survey-place {
+.survey-marker-place {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 6px;
   padding: 6px var(--sv-detail-right, 8px) 2px var(--sv-detail-indent, 64px);
 }
 
-.survey-place--phone {
+.survey-marker-place--phone {
   grid-template-columns: 1fr;
   gap: 8px;
   padding: 8px 14px 4px 24px;
   border-top: 1px solid var(--border);
 }
 
-.survey-place__field {
+.survey-marker-place__field {
   display: grid;
   gap: 2px;
   min-width: 0;
 }
 
-.survey-place__field.is-wide {
+.survey-marker-place__field.is-wide {
   grid-column: 1 / -1;
 }
 
-.survey-place--phone .survey-place__field {
+.survey-marker-place--phone .survey-marker-place__field {
   grid-template-columns: 110px minmax(0, 1fr);
   align-items: center;
 }
 
-.survey-place__label {
+.survey-marker-place__label {
   font-size: var(--font-size-sm);
   color: var(--text-3);
   white-space: nowrap;
@@ -38,11 +39,11 @@
   text-overflow: ellipsis;
 }
 
-.survey-place--phone .survey-place__label {
+.survey-marker-place--phone .survey-marker-place__label {
   font-size: var(--font-size-lg);
 }
 
-.survey-place__input {
+.survey-marker-place__input {
   width: 100%;
   min-width: 0;
   height: 28px;
@@ -56,21 +57,21 @@
   border-radius: var(--radius-sm);
 }
 
-.survey-place__input::placeholder {
+.survey-marker-place__input::placeholder {
   color: var(--text-3);
 }
 
-.survey-place__input:focus {
+.survey-marker-place__input:focus {
   outline: none;
   border-color: var(--focus, var(--accent));
 }
 
-.survey-place__input:read-only {
+.survey-marker-place__input:read-only {
   background: transparent;
   padding-left: 0;
 }
 
-.survey-place--phone .survey-place__input {
+.survey-marker-place--phone .survey-marker-place__input {
   height: 40px;
   font-size: 16px;
 }

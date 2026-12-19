@@ -1,6 +1,7 @@
 // "Download my data" (Account settings): the export-account function returns
-// every row the person owns plus one-hour links to their stored files; this
-// zips both on the device, so file bytes never pass through the function.
+// every row the person owns plus one-hour links to their stored files (Survey
+// and Walkthru files in Storage, Plot job files in R2); this zips both on the
+// device, so file bytes never pass through the function.
 import { deliverGeneratedFile } from '../utils/xfdfExport/deliverFile.js';
 
 export const ACCOUNT_EXPORT_ERROR_TEXT = {
@@ -22,7 +23,15 @@ export function rebaseStorageLink(url, base) {
   }
 }
 
-export async function requestAccountExport(functionsClient) {
+// Where the stored-file links are fetched from: the Supabase URL the app was
+// built with. The functions URL can differ (a test stack whose functions run
+// on their own port), so it is only the fallback.
+function storageBaseFor(functionsClient, storageBase) {
+  if (storageBase) return String(storageBase).replace(/\/+$/, '');
+  return String(functionsClient.url || '').replace(/\/functions\/v1\/?$/, '');
+}
+
+export async function requestAccountExport(functionsClient, { storageBase } = {}) {
   const { data, error } = await functionsClient.invoke('export-account', { body: {} });
   if (error) {
     const status = error?.context?.status;
@@ -35,8 +44,12 @@ export async function requestAccountExport(functionsClient) {
     throw new Error(ACCOUNT_EXPORT_NETWORK_ERROR_TEXT);
   }
   if (!data || data.format !== 1 || !Array.isArray(data.files)) throw new Error(ACCOUNT_EXPORT_ERROR_TEXT[500]);
-  const base = String(functionsClient.url || '').replace(/\/functions\/v1\/?$/, '');
-  return { ...data, files: data.files.map((file) => ({ ...file, url: rebaseStorageLink(file.url, base) })) };
+  const base = storageBaseFor(functionsClient, storageBase);
+  // R2 links (Plot job files) are signed for R2's own host: kept as they are.
+  return {
+    ...data,
+    files: data.files.map((file) => (file.source === 'r2' ? file : { ...file, url: rebaseStorageLink(file.url, base) })),
+  };
 }
 
 // Windows and macOS refuse some characters in file names; zips keep "/" as a folder.
@@ -61,15 +74,26 @@ function uniquePath(taken, path) {
   }
 }
 
-/** Where each stored file goes in the zip: PDFs by project and name, media by document. */
+/**
+ * Where each stored file goes in the zip: PDFs by project and name, media by
+ * document, Plot jobs by Project and job name.
+ */
 export function planExportPaths(manifest) {
   const documents = manifest.tables?.documents || [];
   const projects = new Map((manifest.tables?.projects || []).map((p) => [p.id, p]));
   const docByPath = new Map(documents.filter((d) => d.file_path).map((d) => [d.file_path, d]));
   const docById = new Map(documents.map((d) => [String(d.id), d]));
+  const plotJobs = manifest.tables?.plot?.jobs || [];
+  const plotJobByKey = new Map(plotJobs.filter((j) => j.file_key).map((j) => [j.file_key, j]));
   const taken = new Set();
 
   return manifest.files.map((file) => {
+    const plotJob = file.bucket === 'plot-files' ? plotJobByKey.get(file.path) : null;
+    if (plotJob) {
+      const folder = safeName(plotJob.project_name || projects.get(plotJob.project_id)?.name, 'Project');
+      const name = safeName(plotJob.name, plotJob.id).replace(/(\.plt)?$/i, '.plt');
+      return { ...file, zipPath: uniquePath(taken, `Plot jobs/${folder}/${name}`) };
+    }
     const doc = file.bucket === 'documents' ? docByPath.get(file.path) : null;
     if (doc) {
       const folder = projects.get(doc.project_id)?.name;
@@ -90,10 +114,17 @@ const README = (manifest) => `Your Survey data, exported ${manifest.exported_at}
 
 data.json      Every record of yours: account, plan, projects, templates,
                documents, markups (document_annotations), spaces, survey
-               sessions and items, sharing, connected services, agents and
-               usage. Sign-in tokens are left out.
+               sessions and items, issues (project_items) and their comments,
+               the Walkthru walks linked to your projects
+               (project_walkthroughs), files sent between the apps
+               (suite_transfers), sharing, connected services, agents and
+               usage. Your Walkthru walks, pages, notes and recordings are
+               under "walkthru", and your Plot jobs, labels and opens under
+               "plot", by table. Sign-in tokens are left out.
 Documents/     Your PDFs, in folders by project.
 Survey media/  Photos, video and audio from survey markers, by document.
+Plot jobs/     The Plot job files (.plt) in your projects, in folders by
+               project.
 Other files/   Anything else stored for your account.
 `;
 
@@ -172,8 +203,10 @@ export function accountExportFileName(now = new Date(), part = 0) {
 }
 
 /** Account settings entry point. */
-export async function downloadMyData({ functionsClient, onProgress, deliver = deliverGeneratedFile }) {
-  const manifest = await requestAccountExport(functionsClient);
+export async function downloadMyData({
+  functionsClient, storageBase, onProgress, deliver = deliverGeneratedFile,
+}) {
+  const manifest = await requestAccountExport(functionsClient, { storageBase });
   const now = new Date();
   let result = { canceled: false };
   const { parts, failures } = await buildAccountExportZips(manifest, {

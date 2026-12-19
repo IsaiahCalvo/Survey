@@ -7,15 +7,17 @@ import { phoneActiveGroup, phoneFiveGroups, phoneMeasureKinds, toolToGroup } fro
 const read = (path) => readFileSync(new URL(`../${path}`, import.meta.url), 'utf8');
 const chrome = read('src/mobile/MobilePdfViewerChrome.jsx');
 
-test('#1984: phone Share sits at the top bar right end, in its own group; More drops the exports', () => {
-  const at = chrome.indexOf('<div className="mobile-pdf-header__share">');
-  assert.ok(at > chrome.indexOf('className="mobile-pdf-header__history"'), 'after undo and redo');
-  assert.match(chrome.slice(at, at + 400), /<ExportMenu\s+triggerIcon="share"/);
-  assert.match(chrome, /data-share-right=\{shareExportOne \? 'true' : undefined\}/);
-  const css = read('src/mobile/mobilePdfViewer.css');
-  assert.match(css, /\.mobile-pdf-header__share \{\s*margin-left: auto;/);
+// Owner 2026-12-08: Share moved off the top bar to the rail foot, where the
+// hand button was; the header keeps no Share.
+test('#1984: phone Share sits at the rail foot as its own button; More drops the exports', () => {
+  assert.doesNotMatch(chrome, /<div className="mobile-pdf-header__share">/);
+  assert.doesNotMatch(chrome, /data-share-right=/);
+  const at = chrome.indexOf('label="Share or export"');
+  assert.ok(at > 0, 'a rail Share button');
+  assert.ok(at < chrome.indexOf('className="mobile-pdf-tools__footer-stack"'), 'above More, History and your picture');
+  assert.match(chrome.slice(at - 300, at + 300), /icon="share"/);
   assert.match(chrome, /const \[exportsInShare\] = useState\(\(\) => isFeatureOn\('share-export-one'\)\);/);
-  const more = chrome.slice(chrome.indexOf('aria-label="More document options">'));
+  const more = chrome.slice(chrome.indexOf('className="mobile-pdf-tools__popover is-more"'));
   assert.ok(more.indexOf('{!exportsInShare && (') < more.indexOf('Export annotated PDF'));
 });
 
@@ -37,7 +39,7 @@ test('#1985: the phone page pill chevron opens the View card from the same body 
 const GROUPS = {
   draw: { label: 'Draw', tools: [{ id: 'pen' }, { id: 'highlighter' }, { id: 'eraser' }, { id: 'ruler', toggle: true }] },
   shape: { label: 'Shapes', tools: ['rect', 'ellipse', 'polygon', 'cloud', 'polyline', 'line', 'arrow', 'counter', 'measure'].map((id) => ({ id })) },
-  review: { label: 'Text', tools: ['text', 'callout', 'stamp', 'image', 'camera', 'hyperlink', 'area-redact', 'pin', 'snapshot', 'signature', 'sticky-note', 'equation', 'audio-note', 'mystery'].map((id) => ({ id })) },
+  review: { label: 'Text', tools: ['text', 'callout', 'stamp', 'image', 'hyperlink', 'area-redact', 'pin', 'snapshot', 'signature', 'sticky-note', 'equation', 'audio-note', 'mystery'].map((id) => ({ id })) },
 };
 
 test('#1986: the phone rail gets the desktop five groups, every tool kept', () => {
@@ -45,7 +47,7 @@ test('#1986: the phone rail gets the desktop five groups, every tool kept', () =
   assert.deepEqual(Object.keys(five), ['draw', 'shape', 'review', 'measure', 'insert']);
   assert.deepEqual(five.shape.tools.map((t) => t.id), ['rect', 'ellipse', 'polygon', 'cloud', 'polyline', 'line', 'arrow']);
   assert.deepEqual(five.review.tools.map((t) => t.id), ['text', 'callout', 'area-redact', 'mystery']);
-  assert.deepEqual(five.insert.tools.map((t) => t.id), ['sticky-note', 'pin', 'camera', 'image', 'hyperlink', 'audio-note', 'equation', 'snapshot', 'signature', 'stamp']);
+  assert.deepEqual(five.insert.tools.map((t) => t.id), ['sticky-note', 'pin', 'image', 'hyperlink', 'audio-note', 'snapshot', 'signature', 'stamp']);
   assert.deepEqual(five.measure.tools.map((t) => t.id), ['measure-scale', 'measure-length', 'measure-perimeter', 'measure-area', 'counter']);
   assert.equal(five.measure.armsGroup, true);
   assert.deepEqual(phoneMeasureKinds({ depth: true, angle: true }).map((k) => k.measureKind), ['scale', 'length', 'polylength', 'perimeter', 'area', 'wallArea', 'volume', 'angle']);

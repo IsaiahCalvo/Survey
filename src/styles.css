@@ -716,6 +716,13 @@ html[data-look="suite"] .btn:active {
   transition: opacity var(--toolbar-insert-duration) var(--toolbar-insert-easing),
     scale var(--toolbar-insert-duration) var(--toolbar-insert-easing);
 }
+/* The suite's general icon transition replaces the insertion scale.
+   Preserve its hover colors and animate the whole button only on entry/exit. */
+html[data-look="suite"] [data-survey-tool-slot] > button {
+  transition: var(--state-all),
+    opacity var(--toolbar-insert-duration) var(--toolbar-insert-easing),
+    scale var(--toolbar-insert-duration) var(--toolbar-insert-easing) !important;
+}
 [data-survey-tool-slot][data-shown="true"] > button {
   opacity: 1;
   scale: 1;
@@ -726,8 +733,9 @@ html[data-look="suite"] .btn:active {
 @media (prefers-reduced-motion: reduce) {
   [data-survey-tool-slot],
   [data-survey-tool-slot] > button,
-  [data-toolbar-subtools] {
-    transition: none;
+  [data-toolbar-subtools],
+  html[data-look="suite"] [data-survey-tool-slot] > button {
+    transition: none !important;
   }
 }
 
@@ -823,6 +831,8 @@ html[data-look="suite"] .btn:active {
   font-variant-numeric: tabular-nums;
   letter-spacing: -0.01em;
   cursor: pointer;
+  /* Hover fades in and out on the state time; a press shows at once (#2406). */
+  transition: background-color var(--motion-state) var(--ease-out), color var(--motion-state) var(--ease-out);
 }
 
 /* Hover is a SURFACE STEP, never a gold wash (owner ruling 2026-09-17).
@@ -839,6 +849,7 @@ html[data-look="suite"] .btn:active {
 
 .chrome-pill:not(:disabled):not([aria-disabled='true']):active {
   background: var(--pressed);
+  transition: none;
 }
 /* The press is one step past the hover: --pressed-2 (the app-wide press
    rule in states.css leaves the pill to this rule). The old look has no
@@ -854,6 +865,10 @@ html[data-look="suite"] .btn:active {
 html[data-look='suite'] .chrome-pill { background: var(--hover); }
 @media (hover: hover) {
   html[data-look='suite'] .chrome-pill:not(:disabled):hover { background: var(--surface-3); }
+  /* #2406: the old-look hover above (one class, :hover, three :not()) beat the
+     line before and the pill stayed on raised under the mouse. One more :not()
+     outweighs it, and stays below a Templates swipe-row pill's own hover. */
+  html[data-look='suite'] .chrome-pill:not(:disabled):not([aria-disabled='true']):hover { background: var(--surface-3); }
 }
 html[data-look='suite'] .chrome-pill[data-state='open'] { background: var(--surface-3); }
 
@@ -3778,7 +3793,13 @@ svg[data-svg-annotation-layer][data-selection-hover="move"] {
    at the new zoom. Each scales about its own centre, so it stays on its
    point. None of these carry an SVG transform attribute (CSS would replace
    it); their groups do, and compose as usual. */
-[data-svg-annotation-layer] :is([data-resize-handle], [data-handle-hit-pad], [data-rotation-handle] > :is(circle, image), [data-handle="midpoint"], [data-add-vertex] > *) {
+[data-svg-annotation-layer] :is(
+  [data-resize-handle], [data-handle-hit-pad], [data-rotation-handle] > :is(circle, image),
+  [data-handle="midpoint"], [data-add-vertex] > *, [data-line-grabber],
+  [data-handle="leader"], [data-handle="dim-caption-turn"], [data-selection-lock-badge],
+  [data-counter-rotate-grabber] > circle, [data-callout-grabber],
+  [data-callout-part="arrowTip"], [data-callout-part="knee"]
+) {
   transform-box: fill-box;
   transform-origin: center;
   transform: scale(var(--handle-zoom-k, 1));
@@ -4011,17 +4032,32 @@ svg[data-svg-annotation-layer][data-selection-hover="move"] {
   html[data-native-shell="expo"].survey-viewer-open .app-toast-host {
     --app-toast-chrome-fallback: 34px;
   }
+  /* #2403 (Safari pass, 2026-12-08): the guest try-out notice sat over the
+     top bar's zoom menu for its 12 s, so Fit page and Fit width could not be
+     tapped. While a top bar menu is open (its trigger in the header says
+     aria-haspopup and aria-expanded: the zoom menu, the View card), the
+     stack drops under the chrome's layers (the header is 5900, the rails'
+     hosts 5600): a menu the person just opened draws over the notice, as
+     Material puts menus above snackbars. Nothing moves; the notice is back
+     on top the moment the menu shuts. Sheets with a dimmed backdrop (Pages)
+     keep the notice on top, so its Sign in stays tappable (2408 tester
+     pass). */
+  html.survey-viewer-open:has(.mobile-pdf-header [aria-haspopup][aria-expanded="true"]) .app-toast-host {
+    z-index: 5500 !important;
+  }
 }
 
 /* PHONE: the "Document locked" banner is `top: 0` (inline, for desktop), which
    on the phone covered the viewer header (back / undo / redo, and it swallowed
    their taps) and, outside the Expo shell, sat under the status bar. Hang it
    from the bottom of the top chrome instead (--app-chrome-top, measured by
-   AppShell; it already includes the header's safe-area padding). */
+   AppShell; it already includes the header's safe-area padding). It starts
+   right of the tool rail, as on desktop (#2415: at left 0 the rail hid
+   "Do" of "Document locked."). */
 @media screen and (max-device-width: 599px), screen and (max-device-height: 599px) {
   html.survey-viewer-open .document-lock-banner {
     top: var(--app-chrome-top, 34px) !important;
-    left: 0 !important;
+    left: var(--mobile-rail-w, 36px) !important;
     right: 0 !important;
   }
 }
@@ -4186,7 +4222,7 @@ html[data-backdrop-blur="off"] *::after {
   display: inline-flex;
   align-items: center;
   gap: 2px;
-  height: var(--chrome-control-h, 28px);
+  height: 36px;
   margin-left: 6px;
   padding: 2px;
   box-sizing: border-box;
@@ -4227,6 +4263,10 @@ html[data-backdrop-blur="off"] *::after {
   .survey-mode-chip-motion[data-motion-state="closing"] {
     animation: survey-mode-chip-out var(--motion-toast-exit, 120ms) var(--ease-in, cubic-bezier(0.32, 0, 0.67, 0)) forwards;
   }
+  /* Came in with a tab switch: the window swaps in one frame. */
+  .survey-mode-chip-motion[data-motion-instant="true"]:not([data-motion-state="closing"]) {
+    animation: none;
+  }
 }
 
 .survey-mode-chip__name {
@@ -4248,7 +4288,7 @@ html[data-backdrop-blur="off"] *::after {
   width: auto;
   min-width: 0;
   max-width: 200px;
-  height: 24px;
+  height: 32px;
   padding: 0 6px 0 8px;
   color: var(--accent-text);
   background: transparent;
@@ -4289,7 +4329,7 @@ html[data-backdrop-blur="off"] *::after {
 
 .survey-mode-chip__exit {
   appearance: none;
-  height: 24px;
+  height: 32px;
   margin: 0 0 0 2px;
   padding: 0 10px;
   border: 0;

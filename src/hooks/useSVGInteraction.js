@@ -236,6 +236,8 @@ const clearDragTextSelection = () => {
 // Drawboard rule 7: a mark picked less than this long before a double-click
 // was picked BY that double-click's first click (it was not selected before).
 const DOUBLE_CLICK_PICK_MS = 600;
+// The curve math works in page units. Its snap band stays in screen pixels.
+const STRAIGHTEN_SNAP_PX = 10;
 
 const diagLog = (...args) => {
   if (!isAnnotationPreviewDiagEnabled()) return;
@@ -2473,6 +2475,11 @@ export function useSVGInteraction({
         startSVGPoint: svgPoint,
         ctmInverse,
         originalCalloutPositions: originalSnapshot,
+        // cx/cy are the routed elbow in page units. Retain the original
+        // snapshot for cancellation and preserve off-center finger presses.
+        kneeOrigin: partType === 'knee' && partEl?.hasAttribute('cx') && partEl.hasAttribute('cy')
+          ? { x: Number(partEl.getAttribute('cx')), y: Number(partEl.getAttribute('cy')) }
+          : null,
         // UX: seed the last-safe snapshot with the drag-start positions so
         // the first frame that violates a rule rolls back to the known-good
         // starting state instead of an undefined fallback.
@@ -3881,7 +3888,7 @@ export function useSVGInteraction({
       const naiveP1M = rotAroundM(W1oldM.x, W1oldM.y, pivotOldM.x, pivotOldM.y, mpCosA, -mpSinA);
       const naiveP2M = rotAroundM(W2oldM.x, W2oldM.y, pivotOldM.x, pivotOldM.y, mpCosA, -mpSinA);
       const naiveHandleM = rotAroundM(WMtarget.x, WMtarget.y, pivotOldM.x, pivotOldM.y, mpCosA, -mpSinA);
-      const snappedToLinear = shouldSnapToLinear(naiveHandleM, naiveP1M, naiveP2M, 10);
+      const snappedToLinear = shouldSnapToLinear(naiveHandleM, naiveP1M, naiveP2M, STRAIGHTEN_SNAP_PX * inverseScale);
       const naiveMidM = snappedToLinear ? naiveHandleM : midpointForCurveHandle(naiveP1M, naiveP2M, naiveHandleM);
       // Step 2: naive new bbox center.
       const pivotNaiveM = computeLineBboxCenter(
@@ -4476,8 +4483,8 @@ export function useSVGInteraction({
           break;
         case 'knee':
           proposed.knee = {
-            x: original.knee.x + dxNorm,
-            y: original.knee.y + dyNorm,
+            x: ds.kneeOrigin ? (ds.kneeOrigin.x + dxPage) / W : original.knee.x + dxNorm,
+            y: ds.kneeOrigin ? (ds.kneeOrigin.y + dyPage) / H : original.knee.y + dyNorm,
           };
           break;
         case 'textBox':
@@ -5178,7 +5185,7 @@ export function useSVGInteraction({
       if (midpoint) {
         const newStart = { x: newEpC.x1, y: newEpC.y1 };
         const newEnd = { x: newEpC.x2, y: newEpC.y2 };
-        if (shouldRevertEndpointCurve(midpoint, newStart, newEnd, 10)) {
+        if (shouldRevertEndpointCurve(midpoint, newStart, newEnd, STRAIGHTEN_SNAP_PX * inverseScale)) {
           clearMidpointFromAnnotation(targetObj);
         } else {
           applyMidpointToAnnotation(targetObj, midpoint);

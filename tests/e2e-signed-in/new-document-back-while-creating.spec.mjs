@@ -4,6 +4,7 @@
 import crypto from 'node:crypto';
 import { E2E_ACCOUNTS } from './accounts.mjs';
 import { adminClient, expect, signIn, test } from './helpers.mjs';
+import { chooseHomeAction } from './homeNewImport.mjs';
 
 async function removeByPrefix(prefix) {
   const admin = adminClient();
@@ -33,7 +34,8 @@ test('Back or Cancel while New is making the file closes it and leaves Home in f
     await signIn(page, E2E_ACCOUNTS.owner);
     for (const how of ['back', 'cancel']) {
       const newButton = page.locator('[data-home-new="desktop"]').filter({ visible: true }).first();
-      await newButton.click();
+      // New / Import (#2280, #2419), then New document.
+      await chooseHomeAction(page, 'New document');
       const dialog = page.locator('[data-new-document-dialog]');
       await expect(dialog).toBeVisible();
       await dialog.getByLabel('Name').fill(`${prefix} ${how}`);

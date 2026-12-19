@@ -1,10 +1,23 @@
 name: Publish public status
 
+# Republishes status.json (scripts/publish-public-status.mjs), which lists only
+# issues labelled `alert`.
+#
+# 2026-12-16 (KAL-944) — the `issues` trigger started a runner for every issue
+# event in the repo (172 runs in 3.7 days), almost none about an alert. The
+# alert issues are opened, commented and closed by Monitor production, Backend
+# alerts and the Live journey check with GITHUB_TOKEN, which starts no
+# workflow run, and each of those publishes status.json itself after it acts.
+# So the trigger is only for a person editing an alert issue by hand, and the
+# job now runs only for an issue that carries (or just lost) the `alert`
+# label; any other issue event ends before a runner starts. Monitor
+# production's hourly uptime check publishes too, so the cron here is only a
+# backstop, every 6 hours instead of hourly.
 on:
   issues:
     types: [opened, closed, reopened, edited, labeled, unlabeled, deleted]
   schedule:
-    - cron: '17 * * * *'
+    - cron: '17 */6 * * *'
   workflow_dispatch:
 
 permissions:
@@ -18,6 +31,10 @@ concurrency:
 jobs:
   publish:
     # Titles and issue bodies never run as commands or become public data.
+    if: >-
+      github.event_name != 'issues'
+      || github.event.label.name == 'alert'
+      || contains(github.event.issue.labels.*.name, 'alert')
     runs-on: ubuntu-latest
     timeout-minutes: 5
     env:

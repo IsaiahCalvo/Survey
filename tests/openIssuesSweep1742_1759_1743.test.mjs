@@ -16,10 +16,16 @@ test('#1759: every Insert row tool (including Signature and Stamp) defines a lab
   assert.ok(end > start, 'review/insert sub-row block end must exist');
   const block = viewer.slice(start, end);
 
-  // Every ID in FIVE_GROUP_INSERT_IDS must have a non-empty label in the row definition.
+  // Every ID in FIVE_GROUP_INSERT_IDS must have a non-empty label in the row
+  // definition. Since 2026-12-08 the list sits in reviewRowList (the tool bar
+  // counts it) and the block draws from it.
+  assert.match(block, /reviewRowFor\(reviewRowList, subRowCategory, toolGroupsFiveOn\)/);
+  const listStart = viewer.indexOf('const reviewRowList = useMemo(() => [');
+  assert.ok(listStart > 0, 'the Text / Insert row list must exist');
+  const list = viewer.slice(listStart, viewer.indexOf('const widestLoadoutToolCount', listStart));
   for (const id of FIVE_GROUP_INSERT_IDS) {
     const pattern = new RegExp(`id:\\s*'${id}'[^}]*label:\\s*'([^']+)'`);
-    const match = block.match(pattern);
+    const match = list.match(pattern);
     assert.ok(match && match[1].trim().length > 0, `Insert tool '${id}' must define a non-empty label`);
   }
 
