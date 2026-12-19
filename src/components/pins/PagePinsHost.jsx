@@ -735,7 +735,7 @@ export default function PagePinsHost({
                 if (!quiet) {
                   showToast(next ? 'Comment resolved' : 'Comment reopened', 'success', {
                     duration: 6000,
-                    action: { label: 'Undo', onClick: () => { run(!next, true); } },
+                    action: { label: 'Undo', id: `pin:${pinId}`, onClick: () => { run(!next, true); } },
                   });
                 }
               } catch (err) {

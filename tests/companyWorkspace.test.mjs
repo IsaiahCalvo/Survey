@@ -57,10 +57,11 @@ test('Manage team activity: one row per file, newest edit first', () => {
   assert.equal(out[0].at, Date.parse('2026-10-27T13:00:00Z'));
 });
 
-test('company-admin is a beta flag: Nightly only', () => {
-  assert.equal(FEATURE_FLAGS[COMPANY_FLAG].stage, 'beta');
+test('company-admin is a stable (rollout) flag since Dec 8', () => {
+  assert.equal(FEATURE_FLAGS[COMPANY_FLAG].stage, 'rollout');
   assert.equal(isFeatureOn(COMPANY_FLAG, { storage: { getItem: () => null }, env: { VITE_RELEASE_CHANNEL: 'nightly' } }), true);
-  assert.equal(isFeatureOn(COMPANY_FLAG, { storage: { getItem: () => '1' }, env: {} }), false);
+  // Stable now follows the flag (rollout), so an override turns it on there too.
+  assert.equal(isFeatureOn(COMPANY_FLAG, { storage: { getItem: () => '1' }, env: {} }), true);
   assert.match(MIGRATION, /insert into public\.feature_flags[^;]*'company-admin', 'off'/);
 });
 

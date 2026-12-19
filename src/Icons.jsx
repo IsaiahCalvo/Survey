@@ -185,11 +185,8 @@ const ICON_RENDERERS = {
     // Document/File icons
     document: (size, color, style, className) => (
       <svg width={size} height={size} viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" style={style} className={className}>
-        <path d="M14 2H6C5.46957 2 4.96086 2.21071 4.58579 2.58579C4.21071 2.96086 4 3.46957 4 4V20C4 20.5304 4.21071 21.0391 4.58579 21.4142C4.96086 21.7893 5.46957 22 6 22H18C18.5304 22 19.0391 21.7893 19.4142 21.4142C19.7893 21.0391 20 20.5304 20 20V8L14 2Z" stroke={color} strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" fill="none" />
-        <path d="M14 2V8H20" stroke={color} strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
-        <path d="M8 13H16" stroke={color} strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
-        <path d="M8 16H16" stroke={color} strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
-        <path d="M8 19H13" stroke={color} strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+        <path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z" stroke={color} strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+        <path d="M14 2v5h5" stroke={color} strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
       </svg>
     ),
 
@@ -214,7 +211,7 @@ const ICON_RENDERERS = {
     // Folder/Project icon
     folder: (size, color, style, className) => (
       <svg width={size} height={size} viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" style={style} className={className}>
-        <path d="M3 7C3 6.46957 3.21071 5.96086 3.58579 5.58579C3.96086 5.21071 4.46957 5 5 5H9L11 7H19C19.5304 7 20.0391 7.21071 20.4142 7.58579C20.7893 7.96086 21 8.46957 21 9V17C21 17.5304 20.7893 18.0391 20.4142 18.4142C20.0391 18.7893 19.5304 19 19 19H5C4.46957 19 3.96086 18.7893 3.58579 18.4142C3.21071 18.0391 3 17.5304 3 17V7Z" stroke={color} strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+        <path d="M4 20h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.5L10 4H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2Z" stroke={color} strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
       </svg>
     ),
 
@@ -1030,9 +1027,20 @@ const ICON_RENDERERS = {
     // Text group drag tools (Drawboard Review: Text highlight, Underline,
     // Squiggle, Strikethrough). Stroked, so they sit in the tool row with the
     // rest; the selection bar keeps its filled letterforms.
-    textHighlightTool: (size, color, style, className) => strokeGlyph(size, color, style, className, [
-      'm6 15 4.5-11 4.5 11', 'M7.6 11h5.8', 'M4 18.5h16a.5.5 0 0 1 .5.5v1.5a.5.5 0 0 1-.5.5H4a.5.5 0 0 1-.5-.5V19a.5.5 0 0 1 .5-.5Z',
-    ]),
+    // Owner 2026-12-08: Highlight and Redact went back to the drawings they
+    // had (Highlight a T cut out of a slanted marker block, Redact a letter
+    // under a bar), in the same 4-20 band as the U and S letters beside them,
+    // so the five read as one set. The block is solid (the T an even-odd
+    // hole, no mask id to clash) so it never reads as the Text box's T.
+    textHighlightTool: (size, color, style, className) => (
+      <svg width={size} height={size} viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" style={style} className={className}>
+        <path
+          fill={color}
+          fillRule="evenodd"
+          d="M7.1 3.25h13.1a1.75 1.75 0 0 1 1.7 2.13l-3.1 14a1.75 1.75 0 0 1-1.7 1.37H4a1.75 1.75 0 0 1-1.7-2.13l3.1-14A1.75 1.75 0 0 1 7.1 3.25Z M8.15 7.75h8.1v1.5h-3.3v7.5h-1.5v-7.5h-3.3Z"
+        />
+      </svg>
+    ),
     textUnderlineTool: (size, color, style, className) => strokeGlyph(size, color, style, className, [
       'M6 4v6a6 6 0 0 0 12 0V4', 'M4 20h16',
     ]),
@@ -1044,9 +1052,8 @@ const ICON_RENDERERS = {
       'M16 4H9a3 3 0 0 0-2.83 4', 'M14 12a4 4 0 0 1 0 8H6', 'M4 12h16',
     ]),
     textRedactTool: (size, color, style, className) => strokeGlyph(size, color, style, className, [
-      'M4 5h16', 'M4 19h9',
-      'M4 9.5h16a1 1 0 0 1 1 1v3a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1v-3a1 1 0 0 1 1-1Z',
-      { d: 'M5.5 11.25h13v1.5h-13z', fill: true },
+      'M5.5 20 12 4l6.5 16',
+      'M4 13h16',
     ]),
     // Redact area (Drawboard Review > Redaction): Lucide "scan" corners (ISC) round a solid box.
     areaRedactTool: (size, color, style, className) => strokeGlyph(size, color, style, className, [
@@ -1468,6 +1475,21 @@ const ICON_RENDERERS = {
     menu: (size, color, style, className) => (
       <svg width={size} height={size} viewBox="0 0 24 24" fill="none" style={style} className={className}>
         <path d="M4 7H20M4 12H20M4 17H20" stroke={color} strokeWidth="1.5" strokeLinecap="round" />
+      </svg>
+    ),
+    // KAL-907 round 5 (audit S7): the Home List view button's own glyph, a
+    // list of rows, so it no longer wears Select's listChecks beside Select.
+    listRows: (size, color, style, className) => (
+      <svg width={size} height={size} viewBox="0 0 24 24" fill="none" style={style} className={className}>
+        <path d="M4 6H4.01M4 12H4.01M4 18H4.01M9 6H20M9 12H20M9 18H20" stroke={color} strokeWidth="1.5" strokeLinecap="round" />
+      </svg>
+    ),
+    // KAL-907 round 5 (audits S3 / S10, decision 4): Connected Storage's one
+    // neutral cloud in every suite account menu (the dialog offers OneDrive
+    // and Google Drive, so no one brand's mark). House 1.5 on the 24 grid.
+    cloud: (size, color, style, className) => (
+      <svg width={size} height={size} viewBox="0 0 24 24" fill="none" style={style} className={className}>
+        <path d="M7 18.5H17.5C19.9853 18.5 22 16.4853 22 14C22 11.5147 19.9853 9.5 17.5 9.5C17.3605 9.5 17.2225 9.50634 17.0862 9.51876C16.3412 6.63168 13.7193 4.5 10.6 4.5C6.90589 4.5 3.9 7.50589 3.9 11.2C3.9 11.4067 3.90936 11.611 3.92767 11.8129C2.76549 12.6278 2 13.9774 2 15.5C2 17.1569 3.34315 18.5 5 18.5H7Z" stroke={color} strokeWidth="1.5" strokeLinejoin="round" />
       </svg>
     ),
     clock: (size, color, style, className) => (

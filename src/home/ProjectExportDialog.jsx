@@ -36,7 +36,7 @@ function Check({ on, label, onToggle, attr }) {
   );
 }
 
-export default function ProjectExportDialog({ project, documents = [], lookupMember, onClose }) {
+export default function ProjectExportDialog({ project, documents = [], lookupMember, onSend, onClose }) {
   const { downloadDocument } = useStorage();
   const [marks, setMarks] = useState('marks');
   const [revisions, setRevisions] = useState('current');
@@ -47,11 +47,17 @@ export default function ProjectExportDialog({ project, documents = [], lookupMem
   const [progress, setProgress] = useState(null);
   const [error, setError] = useState('');
   const cancelled = useRef(false);
-  useEffect(() => () => { cancelled.current = true; }, []);
+  const [omissions, setOmissions] = useState([]);
+  useEffect(() => {
+    cancelled.current = false;
+    return () => { cancelled.current = true; };
+  }, []);
   const busy = Boolean(progress);
   const files = documents.length;
 
   const run = async () => {
+    if (busy || cancelled.current) return;
+    setOmissions([]);
     setError('');
     setProgress({ done: 0, total: files, phase: 'files' });
     try {
@@ -67,8 +73,15 @@ export default function ProjectExportDialog({ project, documents = [], lookupMem
         isCancelled: () => cancelled.current,
       });
       if (!result || cancelled.current) return;
-      if (!result.count) { setProgress(null); setError('Nothing to export yet. Add files to the project first.'); return; }
+      const left = [...result.failed, ...result.skipped.map(name => `${name} (no stored copy)`)];
+      if (!result.count) {
+        setProgress(null);
+        setOmissions(left);
+        setError(left.length ? 'No ZIP was saved. Check the missing items and try again.' : 'Nothing to export yet. Add files to the project first.');
+        return;
+      }
       const { deliverGeneratedFile } = await import('../utils/xfdfExport/deliverFile.js');
+      if (cancelled.current) return;
       const saved = await deliverGeneratedFile({
         data: result.bytes,
         fileName: result.fileName,
@@ -78,16 +91,17 @@ export default function ProjectExportDialog({ project, documents = [], lookupMem
         extensions: ['zip'],
       });
       if (saved?.canceled) { setProgress(null); return; }
-      const left = [...result.failed, ...result.skipped];
       if (result.password) {
         const { showRestrictedExportToast } = await import('../utils/restrictPdfEditing.js');
-        showRestrictedExportToast(left.length ? `${result.fileName} (not all files went in: ${left.slice(0, 3).join(', ')}${left.length > 3 ? ` and ${left.length - 3} more` : ''})` : result.fileName, result.password);
-        onClose();
+        showRestrictedExportToast(result.fileName, result.password, { partial: left.length > 0 });
+      }
+      if (left.length) {
+        setProgress(null);
+        setError(`Saved a partial ZIP. ${result.fileName} is missing the items listed below.`);
+        setOmissions(left);
         return;
       }
-      showToast(left.length
-        ? `Exported ${result.fileName}. Not all went in: ${left.slice(0, 3).join(', ')}${left.length > 3 ? ` and ${left.length - 3} more` : ''}.`
-        : `Exported ${result.fileName}`, left.length ? 'warn' : 'success');
+      if (!result.password) showToast(`Exported ${result.fileName}`, 'success');
       onClose();
     } catch (err) {
       console.warn('[projectExport] failed', err);
@@ -109,15 +123,25 @@ export default function ProjectExportDialog({ project, documents = [], lookupMem
       footer={(
         <>
           {busy && <span className="pdft-busy" role="status" data-project-export-progress=""><Spinner size={14} color="currentColor" /> {exportProgressText(progress)}</span>}
-          <button type="button" className="hub-btn dialog-touch-pad" onClick={cancel}>Cancel</button>
+          <button type="button" className="hub-btn dialog-touch-pad" onClick={cancel}>{omissions.length ? 'Close' : 'Cancel'}</button>
           <button type="button" data-autofocus="" className="hub-btn hub-btn--primary dialog-touch-pad xpdf-go" onClick={run} disabled={busy || files === 0}>
             <Icon name="download" size={14} />
-            <span>Export</span>
+            <span>{omissions.length ? 'Retry export' : 'Export'}</span>
           </button>
         </>
       )}
     >
       <div className="xpdf-body project-export__body">
+        {error && <p className="pdft-error" role="alert">{error}</p>}
+        {omissions.length > 0 && (
+          <ul className="project-export__missing" aria-label="Missing items">
+            {omissions.map((item, index) => <li key={index}>{item}</li>)}
+          </ul>
+        )}
+        {onSend && <div className="suite-import-actions">
+          <button type="button" className="hub-btn dialog-touch-pad" disabled={busy || !files} onClick={() => onSend('walkthru')}>Send to Walkthru</button>
+          <button type="button" className="hub-btn dialog-touch-pad" disabled={busy || !files} onClick={() => onSend('plot')}>Send to Plot</button>
+        </div>}
         <div className="xpdf-section">
           <span className="xpdf-label" id="project-export-marks">Files</span>
           <ButtonGroup labelledBy="project-export-marks" fill className="xpdf-modes" value={marks} options={MARKS.map((o) => ({ ...o, disabled: busy }))} onChange={setMarks} />
@@ -144,7 +168,6 @@ export default function ProjectExportDialog({ project, documents = [], lookupMem
         {busy && (
           <div className="project-export__bar" aria-hidden="true"><span style={{ width: `${pct}%` }} /></div>
         )}
-        {error && <p className="pdft-error" role="alert">{error}</p>}
       </div>
     </DialogCard>
   );

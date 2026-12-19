@@ -98,9 +98,9 @@ const px = (value, what) => {
 
 const VIEWPORT = { width: 390, height: 812 };
 
-// At 390px the basic header holds one row, with a 46px page pill and a 1px border.
-const HEADER = px(decl(ruleBody('.mobile-pdf-header__page-pill'), 'height'), 'page pill height') + 1;
-assert.equal(HEADER, 47);
+// At 390px the basic header holds one row, with a 44px navigation row and a 1px border.
+const HEADER = px(decl(ruleBody('.mobile-pdf-header__page-nav'), 'height'), 'page nav height') + 1;
+assert.equal(HEADER, 45);
 
 // --mobile-viewer-dock-height: calc(52px + max(10px, <safe area>)); with no
 // device inset the max() floor of 10px applies.
@@ -315,7 +315,7 @@ const states = () => {
 };
 
 test('the phone tool rail fits a 390x812 screen in every bounded state', () => {
-  assert.equal(BUDGET, 540, `the tool column has ${BUDGET}px on a 390x812 screen`);
+  assert.equal(BUDGET, 542, `the tool column has ${BUDGET}px on a 390x812 screen`);
   const overflowing = [];
   for (const [name, height, measured] of states()) {
     if (measured !== null) {

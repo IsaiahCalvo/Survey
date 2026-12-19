@@ -28,12 +28,14 @@ test('signed-out hub chrome renders Sign in instead of a fake profile menu', () 
 test('the shared Dashboard-to-Hub path opens authentication for guests', () => {
   assert.match(DASHBOARD, /onSignIn=\{onShowAuthModal\}/);
   assert.match(SURVEY_HUB, /onSignIn,/);
-  assert.match(SURVEY_HUB, /HubChromeContext\.Provider value=\{\{ user, onSettings: openSettings, onSignOut, onSignIn,/);
+  assert.match(SURVEY_HUB, /HubChromeContext\.Provider\s+value=\{\{[^}]*,\s*onSignIn\s*[,}]/);
 });
 
 test('settings and subscription UI cannot mount without an authenticated user', () => {
   assert.match(SURVEY_HUB, /const openSettings = \(\) => \{\s*if \(!user\) return;/);
-  assert.match(SURVEY_HUB, /\{settingsOpen && user && \(/);
+  // KAL-907 round 5: Settings sits in MotionPresence (its exit), still only
+  // with a user.
+  assert.match(SURVEY_HUB, /<MotionPresence open=\{Boolean\(settingsOpen && user\)\} kind="dialog">\s*\{settingsOpen && user \? \(/);
   assert.match(ACCOUNT_SETTINGS, /if \(!isOpen \|\| !user\) return null;/);
 });
 

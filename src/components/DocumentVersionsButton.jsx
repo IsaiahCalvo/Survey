@@ -232,6 +232,7 @@ export function useDocumentVersions(documentId, onOpenVersion, onSuperseded = nu
       duration: 8000,
       action: {
         label: 'Undo',
+        id: `version:${receipt.documentId}`,
         onClick: async () => {
           try {
             await restoreDocumentVersion(supabase, receipt);

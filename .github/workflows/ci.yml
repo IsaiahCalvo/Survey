@@ -251,9 +251,9 @@ jobs:
   #
   # Four is both the cheapest parallel split and the fastest one; the table in
   # the budget block above shows two, three and five all coming out worse on
-  # minutes, wall clock, or both. Files still run one process at a time INSIDE a
-  # shard — the parallelism is across runners, so each machine carries roughly a
-  # quarter of today's load and nothing runs beside anything else.
+  # minutes, wall clock, or both. Inside a shard, four files run side by side
+  # (2026-12-10, `--jobs=4`), each in its own process; the few files that write
+  # into the test tree run alone at the end (RUN_ALONE_TEST_FILES).
   test:
     name: Tests (shard ${{ matrix.shard }})
     needs: changes
@@ -279,8 +279,11 @@ jobs:
         env:
           NODE_OPTIONS: --max-old-space-size=8192
 
+      # 2026-12-10 — four files at a time: the runner has four cores and sat
+      # three-quarters idle running one file at a time (3-4 minutes a shard;
+      # about one minute now). Each file is still its own guarded process.
       - name: Run test shard ${{ matrix.shard }} of ${{ strategy.job-total }}
-        run: node scripts/run-node-tests.mjs --shard=${{ matrix.shard }}/${{ strategy.job-total }}
+        run: node scripts/run-node-tests.mjs --shard=${{ matrix.shard }}/${{ strategy.job-total }} --jobs=4
 
   # The suites that must not share a machine, one runner, one process at a time.
   #

@@ -62,11 +62,20 @@ function useSheetSync({ documentId, template, markers, enabled }) {
   const inFlight = useRef(false);
   const again = useRef(false); // a change came in while a round was running
   const retryTimer = useRef(null);
+  const mounted = useRef(true);
+  useEffect(() => {
+    mounted.current = true;
+    return () => {
+      mounted.current = false;
+      clearTimeout(retryTimer.current);
+    };
+  }, []);
   const layoutInput = useMemo(() => sheetLayoutInput(template), [template]);
   const ids = useMemo(() => ({ documentId, templateId }), [documentId, templateId]);
 
   const refreshRef = useRef(null);
   const apply = useCallback((res) => {
+    if (!mounted.current) return res;
     if (res?.error) {
       setError(res.error);
       // The sign-in ended and the server forgot it: show Connect again now.
@@ -95,6 +104,7 @@ function useSheetSync({ documentId, template, markers, enabled }) {
   // must still read the sheet fully once it can: the force rides along.
   const forceNext = useRef(false);
   const sync = useCallback(async ({ force = false } = {}) => {
+    if (!mounted.current) return null;
     if (force) forceNext.current = true;
     if (inFlight.current) { again.current = true; return null; }
     inFlight.current = true;
@@ -112,7 +122,7 @@ function useSheetSync({ documentId, template, markers, enabled }) {
       // Another device's round just ran or is running: ask again once it is
       // done, so an edit here reaches the sheet in seconds, not at the next tick.
       const wait = res?.round?.retryInMs;
-      if (again.current || wait || (forceNext.current && !res?.error)) {
+      if (mounted.current && (again.current || wait || (forceNext.current && !res?.error))) {
         again.current = false;
         clearTimeout(retryTimer.current);
         retryTimer.current = setTimeout(() => { syncRef.current?.(); }, Math.min(Math.max(wait || 1000, 500), 10000));
@@ -121,7 +131,6 @@ function useSheetSync({ documentId, template, markers, enabled }) {
   }, [apply, ids, layoutInput]);
   const syncRef = useRef(null);
   syncRef.current = sync;
-  useEffect(() => () => clearTimeout(retryTimer.current), []);
 
   useEffect(() => {
     if (!enabled || !documentId || !templateId) return;
@@ -363,7 +372,7 @@ function useSheetSync({ documentId, template, markers, enabled }) {
   // nothing, because it was folded into whatever round was running).
   const syncNow = useCallback(() => run('sync', async () => {
     const until = Date.now() + 20000;
-    while (Date.now() < until) {
+    while (mounted.current && Date.now() < until) {
       if (inFlight.current) { await new Promise((r) => setTimeout(r, 250)); continue; }
       const res = await sync({ force: true });
       const ran = res?.round?.status;
@@ -633,7 +642,14 @@ function FolderPicker({ start, startName, load, onPick, onCancel }) {
   );
 }
 
-export default function SheetSyncButton({ className, phone = false, documentId, template, markers, documentName }) {
+export default function SheetSyncButton(props) {
+  // The active link, its polling and Stop confirmation must always belong
+  // to the document and template named in the next request.
+  const scope = JSON.stringify([props.documentId, sheetTemplateId(props.template)]);
+  return <ScopedSheetSyncButton key={scope} {...props} />;
+}
+
+function ScopedSheetSyncButton({ className, phone = false, documentId, template, markers, documentName }) {
   const tip = useTooltip();
   const [open, setOpen] = useState(false);
   // 'main' | 'menu' (the ⋯ list) | 'stop' (confirm) | 'folders' (Save in)

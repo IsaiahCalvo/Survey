@@ -5,7 +5,14 @@ import { useState } from 'react';
 import SignaturePad from '../signature/SignaturePad.jsx';
 import { phoneSignTokenFromPath, submitPhoneSignature } from '../signature/phoneSign.js';
 import { SIGNATURE_INKS, SIGNATURE_WIDTHS } from '../signature/signaturePicture.js';
+import { buildAppDestination } from '../utils/accountPlatform';
 import '../components/SignatureCard.css';
+
+// #2381: a bad link gets the same centered card as every other bad Survey
+// link (the invite page), with a way back to Survey.
+function goHome() {
+  window.location.assign(buildAppDestination());
+}
 
 export default function PhoneSignPage() {
   const [token] = useState(() => phoneSignTokenFromPath(window.location.pathname));
@@ -21,12 +28,23 @@ export default function PhoneSignPage() {
   };
 
   return (
-    <main className="phone-sign-page" data-phone-sign-page={status}>
+    <main className={`phone-sign-page${status === 'bad-link' ? ' phone-sign-page--card' : ''}`} data-phone-sign-page={status}>
       {status === 'bad-link' && (
-        <>
-          <h1>This link doesn&apos;t work</h1>
-          <p>Open Add signature on your computer, pick Phone and scan the new code.</p>
-        </>
+        <section className="phone-sign-card" aria-labelledby="phone-sign-bad-title">
+          <div className="phone-sign-card__head">
+            <span className="phone-sign-card__bar" aria-hidden="true" />
+            <div>
+              <div className="phone-sign-card__eyebrow">Survey · Signature</div>
+              <h1 id="phone-sign-bad-title">This link doesn&apos;t work</h1>
+            </div>
+          </div>
+          <div className="phone-sign-card__body">
+            <p>Open Add signature on your computer, pick Phone and scan the new code.</p>
+            <div className="phone-sign-page__actions">
+              <button type="button" className="hub-btn" data-phone-sign-home="true" onClick={goHome}>Back to Survey</button>
+            </div>
+          </div>
+        </section>
       )}
       {status === 'sent' && (
         <>

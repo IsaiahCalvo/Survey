@@ -202,10 +202,15 @@ function parseMarkerNote(raw) {
   return {};
 }
 
-function mergeIncomingMarkerNote(priorRawNote, incomingText, incomingAudioRefs) {
+function mergeIncomingMarkerNote(priorRawNote, incomingText, incomingAudioRefs, baselineText = undefined) {
   const prev = parseMarkerNote(priorRawNote);
   const prevText = extractWalkthruNoteText(prev.text ?? '');
-  const nextText = prevText || incomingText || '';
+  // The note the last send brought (baselineText): while the marker still
+  // holds it, a newer note from the sending app replaces it (Plot #956). A
+  // note changed in Survey since stays, as does any note on a marker from
+  // before the baseline was kept (baselineText undefined).
+  const untouched = baselineText !== undefined && prevText === (baselineText || '');
+  const nextText = (untouched && incomingText) ? incomingText : (prevText || incomingText || '');
   const prevMedia = Array.isArray(prev.media) ? prev.media : [];
   const existingIds = new Set(prevMedia.map((m) => m?.id).filter(Boolean));
   const existingPaths = new Set(prevMedia.map((m) => m?.path).filter(Boolean));
@@ -615,16 +620,32 @@ const fractionOrNull = (value) => {
   return value == null || !Number.isFinite(n) ? null : n;
 };
 
-const WALK_EDITABLE_FIELDS = ['name', 'building', 'wing', 'floor', 'location'];
+const WALK_EDITABLE_FIELDS = ['name', 'building', 'wing', 'floor', 'location', 'description'];
 
-function walkBaselineOf(fromWalk) {
+function walkBaselineOf(fromWalk, noteText = '') {
   return {
     name: clean(fromWalk.name),
     building: clean(fromWalk.building),
     wing: clean(fromWalk.wing),
     floor: clean(fromWalk.floor),
     location: clean(fromWalk.location),
+    description: clean(fromWalk.description),
+    note: noteText || '',
   };
+}
+
+// A marker still where the job put it (within a point of suiteOrigin's
+// centre) was not moved in Survey, so a new spot from the sending app wins:
+// Plot owns each device's spot (suite rules). A marker moved in the field keeps
+// its spot.
+function untouchedJobSpot(marker) {
+  const origin = marker?.suiteOrigin;
+  const then = origin && typeof origin === 'object' ? origin.center : null;
+  const b = marker?.bounds;
+  if (!then || !b) return false;
+  const now = { x: Number(b.x) + Number(b.width) / 2, y: Number(b.y) + Number(b.height) / 2 };
+  if (![now.x, now.y, Number(then.x), Number(then.y)].every(Number.isFinite)) return false;
+  return Math.hypot(now.x - Number(then.x), now.y - Number(then.y)) <= 1;
 }
 
 function mergeFieldEditedText(priorMarker, fromWalk) {
@@ -660,6 +681,8 @@ function mergeFieldEditedText(priorMarker, fromWalk) {
       nextBaseline[field] = clean(incoming);
     }
   }
+  // A blank description stays off the marker (it was never written there).
+  if (merged.description == null) delete merged.description;
 
   return { merged, suiteWalkBaseline: nextBaseline };
 }
@@ -766,21 +789,31 @@ export function buildWalkMarkers(input) {
       // Keep what the field has done: answers, Entity, note, spot, and any
       // Tag or place fields edited in Survey (#1593). Backfill empty notes and
       // any newly carried Walkthru audio clips (#1872, #1873).
-      const keepSpot = prior.marker.bounds && prior.marker.pageNumber != null;
+      const movedByJob = Boolean(bounds && clean(node.origin_page_id) && untouchedJobSpot(prior.marker));
+      const keepSpot = !movedByJob && prior.marker.bounds && prior.marker.pageNumber != null;
       const { merged, suiteWalkBaseline } = mergeFieldEditedText(prior.marker, fromWalk);
+      const priorBaseline = prior.marker.suiteWalkBaseline;
+      const baselineNote = priorBaseline && typeof priorBaseline === 'object' && Object.prototype.hasOwnProperty.call(priorBaseline, 'note')
+        ? String(priorBaseline.note ?? '')
+        : undefined;
       const nextNote = (incomingNoteText || incomingAudioRefs.length)
-        ? mergeIncomingMarkerNote(prior.marker.note, incomingNoteText, incomingAudioRefs)
+        ? mergeIncomingMarkerNote(prior.marker.note, incomingNoteText, incomingAudioRefs, baselineNote)
         : prior.marker.note;
+      // Without a stored description baseline (a marker from before #956), a
+      // description already on the marker stays, as before.
+      const keepDescription = prior.marker.description != null
+        && !(priorBaseline && typeof priorBaseline === 'object' && Object.prototype.hasOwnProperty.call(priorBaseline, 'description'));
       markers[prior.key] = {
         ...prior.marker,
         ...fromWalk,
         ...merged,
-        ...(prior.marker.description != null ? { description: prior.marker.description } : {}),
+        ...(keepDescription ? { description: prior.marker.description } : {}),
         ...(nextNote !== undefined ? { note: nextNote } : {}),
-        suiteWalkBaseline,
+        suiteWalkBaseline: { ...suiteWalkBaseline, note: incomingNoteText || baselineNote || '' },
         checklistResponses: prior.marker.checklistResponses || {},
         pageNumber: keepSpot ? prior.marker.pageNumber : (bounds ? pageNumber : prior.marker.pageNumber ?? null),
         bounds: keepSpot ? prior.marker.bounds : (bounds || prior.marker.bounds || null),
+        ...(movedByJob ? { suiteOrigin: originOf(node, page, bounds) } : {}),
       };
       updated += 1;
       continue;
@@ -794,7 +827,7 @@ export function buildWalkMarkers(input) {
     markers[id] = {
       id,
       ...fromWalk,
-      suiteWalkBaseline: walkBaselineOf(fromWalk),
+      suiteWalkBaseline: walkBaselineOf(fromWalk, incomingNoteText),
       checklistResponses: {},
       entityId: entity?.id ?? null,
       entityName: entity?.name ?? null,

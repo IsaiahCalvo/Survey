@@ -501,7 +501,7 @@ test('width readout: the Width control, shells and viewer handlers all carry the
   assert.doesNotMatch(blur, /parseInt/, 'committing 2.5 must not truncate to 2');
   assert.match(blur, /ANNOTATION_WIDTH_DECIMALS/);
   // The Cloud style default that motivated this is still 2.5.
-  const database = read('../src/hooks/useDatabase.js');
+  const database = read('../src/suite/annotationTools.js');
   assert.match(database, /cloud: \{ strokeColor: '#c42747', strokeWidth: 2\.5, strokeOpacity: 100 \}/);
 });
 

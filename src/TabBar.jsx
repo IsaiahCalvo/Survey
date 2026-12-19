@@ -52,7 +52,10 @@ import useDropSettle from './reorder/useDropSettle.js';
 // non-quarantined queue entry. CONTEXT.md AC-13 / 30-UI-SPEC.md Surface 3.
 import { useDocsPendingDualWrite } from './hooks/useTabPendingDualWrite.js';
 
-const FONT_FAMILY = '-apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Helvetica Neue", "Segoe UI", Roboto, Ubuntu, "Noto Sans", Arial, sans-serif';
+// KAL-907 round 5 (audit S3): the suite font (Geist under the suite look),
+// as every other piece of the interface and Walkthru's and Plot's tabs. The
+// strip used its own system stack, so its words were the only ones not Geist.
+const FONT_FAMILY = 'var(--font-ui)';
 const TAB_HEIGHT = 32;
 // The same width as the home page's left bar (hub.css `.survey-hub .shell`).
 const HOME_TAB_WIDTH = 168;
@@ -262,24 +265,38 @@ function TabItem({
           size={13}
           style={{ marginRight: compactHome ? 0 : '7px', flexShrink: 0 }}
         />
-      ) : tab.hasUnsavedAnnotations ? (
+      ) : (
+        // The unsaved dot sits in the same 12px slot the saved tab keeps
+        // empty, and fades: a bare 5px dot pulled the name 7px left and back
+        // on every save (KAL-863).
         <span
           style={{
-            width: '5px',
-            height: '5px',
-            borderRadius: '50%',
-            background: TAB_ACCENT,
-            display: 'inline-block',
+            width: '12px',
             marginRight: '7px',
-            flexShrink: 0
+            flexShrink: 0,
+            display: 'inline-flex',
+            alignItems: 'center',
+            justifyContent: 'center'
           }}
-          role="img"
-          aria-label="Unsaved changes (Cmd/Ctrl+S to save)"
-          {...tip('Unsaved changes (Cmd/Ctrl+S to save)', 'below')}
-          data-drag-keep-fill
-        />
-      ) : (
-        <div style={{ width: '12px', marginRight: '7px', flexShrink: 0 }} />
+        >
+          <span
+            style={{
+              width: '5px',
+              height: '5px',
+              borderRadius: '50%',
+              background: TAB_ACCENT,
+              display: 'inline-block',
+              opacity: tab.hasUnsavedAnnotations ? 1 : 0,
+              transition: 'opacity var(--motion-state, 150ms) var(--ease-out, ease-out)'
+            }}
+            {...(tab.hasUnsavedAnnotations ? {
+              role: 'img',
+              'aria-label': 'Unsaved changes (Cmd/Ctrl+S to save)',
+              ...tip('Unsaved changes (Cmd/Ctrl+S to save)', 'below'),
+              'data-drag-keep-fill': true
+            } : { 'aria-hidden': 'true' })}
+          />
+        </span>
       )}
 
       <span

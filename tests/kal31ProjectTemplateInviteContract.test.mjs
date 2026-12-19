@@ -185,8 +185,9 @@ test('InviteAcceptPage resolves tokens across document → project → template'
   ok(iDoc >= 0 && iProj > iDoc && iTpl > iProj, 'accept order must be document, project, template');
   // Success copy names the thing that was shared.
   match(src, /access to this \$\{kindNoun\}/);
-  // Project/template land back on the hub root; documents deep-open.
-  match(src, /docId=/);
+  // Documents and projects deep-open; templates land on the hub.
+  match(src, /params: \{ docId: result\.documentId \}/);
+  match(src, /params: \{ project: result\.projectId \}/);
   match(src, /goHome\(\)/);
 });
 

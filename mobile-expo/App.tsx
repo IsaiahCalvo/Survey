@@ -15,7 +15,7 @@ import {
   loadNativeDiagnosticState,
   mergeNativeDiagnosticStates,
 } from './src/nativeDiagnosticStore.js';
-import { isSurveyOrigin, parseNativeShellMessage, resolveSurveyDeepLink } from './src/nativeShellProtocol.js';
+import { isAllowedOAuthStartUrl, isSurveyOrigin, parseNativeShellMessage, resolveSurveyDeepLink } from './src/nativeShellProtocol.js';
 
 export { resolveSurveyDeepLink } from './src/nativeShellProtocol.js';
 
@@ -24,6 +24,24 @@ const GOOGLE_IOS_CLIENT_ID = '88293580204-481ecgudu1qgmlh2nvdhip13jtqj0iku.apps.
 const GOOGLE_REDIRECT_URI = 'com.googleusercontent.apps.88293580204-481ecgudu1qgmlh2nvdhip13jtqj0iku:/oauthredirect';
 
 WebBrowser.maybeCompleteAuthSession();
+
+// KAL-947: Google and Microsoft sign-in through the phone's own sign-in sheet
+// (see src/utils/nativeOAuthSession.js in the web app). Expo Go cannot use the
+// native Google client below, and Google refuses sign-in inside a WebView.
+// The sheet closes on OAUTH_APP_RETURN and hands that address back.
+//  - Expo Go: Supabase returns straight to Expo Go's own address
+//    (exp://u.expo.dev/..., exp://*.exp.direct/... are on Supabase's list).
+//  - Installed app: com.kalvoe.survey.expo:// is not on Supabase's list, so
+//    Supabase returns to survey.kalvoe.com/auth/native-return
+//    (functions/auth/native-return.js), which forwards the code to the app.
+const IS_EXPO_GO = Constants.executionEnvironment === ExecutionEnvironment.StoreClient;
+const NATIVE_APP_RETURN = 'com.kalvoe.survey.expo://auth-callback';
+const OAUTH_APP_RETURN = IS_EXPO_GO
+  ? AuthSession.makeRedirectUri({ path: 'auth-callback' })
+  : NATIVE_APP_RETURN;
+const OAUTH_REDIRECT_TO = IS_EXPO_GO
+  ? OAUTH_APP_RETURN
+  : 'https://survey.kalvoe.com/auth/native-return';
 
 function resolveSurveyUrl(configuredUrl = process.env.EXPO_PUBLIC_SURVEY_URL) {
   try {
@@ -119,6 +137,7 @@ function SurveyApp() {
   const shellSessionIdRef = useRef(`expo-${Date.now()}-${Math.random().toString(16).slice(2)}`);
   const surveyLaunchUrlRef = useRef(withLaunchCacheBust(SURVEY_URL, shellSessionIdRef.current));
   const googleAuthInFlightRef = useRef(false);
+  const oauthSessionInFlightRef = useRef(false);
   const loadTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const lastLoadProgressAtRef = useRef(0);
   const autoRetryTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -186,6 +205,11 @@ function SurveyApp() {
       root.style.setProperty('--native-safe-area-left', '${nativeLeftInset}px');
       root.style.setProperty('--native-safe-area-right', '${nativeRightInset}px');
       root.dataset.nativeShell = 'expo';
+      window.__surveyNativeShell = {
+        oauthSession: true,
+        oauthRedirectTo: ${JSON.stringify(OAUTH_REDIRECT_TO)},
+        googleIdToken: ${IS_EXPO_GO ? 'false' : 'true'},
+      };
       root.dataset.mobileViewport = 'locked';
       window.__surveyShellSessionId = '${shellSessionIdRef.current}';
       window.dispatchEvent(new CustomEvent('survey-native-safe-area-change', {
@@ -486,6 +510,49 @@ function SurveyApp() {
     }
   };
 
+  const sendOAuthSessionResult = (payload: Record<string, unknown>) => {
+    const serialized = JSON.stringify(payload)
+      .replace(/</g, '\\u003c')
+      .replace(/\u2028/g, '\\u2028')
+      .replace(/\u2029/g, '\\u2029');
+    webViewRef.current?.injectJavaScript(`
+      window.dispatchEvent(new CustomEvent('survey-native-oauth-result', {
+        detail: ${serialized}
+      }));
+      true;
+    `);
+  };
+
+  const handleOAuthSession = async (requestId: string, url: string) => {
+    if (oauthSessionInFlightRef.current) {
+      sendOAuthSessionResult({ requestId, ok: false, error: 'Sign-in is already open.' });
+      return;
+    }
+    if (!isAllowedOAuthStartUrl(url, OAUTH_REDIRECT_TO)) {
+      sendOAuthSessionResult({ requestId, ok: false, error: 'Survey could not open this sign-in page.' });
+      return;
+    }
+    oauthSessionInFlightRef.current = true;
+    try {
+      const result = await WebBrowser.openAuthSessionAsync(url, OAUTH_APP_RETURN);
+      if (result.type === 'success') {
+        sendOAuthSessionResult({ requestId, ok: true, url: result.url });
+      } else if (result.type === 'cancel' || result.type === 'dismiss') {
+        sendOAuthSessionResult({ requestId, ok: false, cancelled: true });
+      } else {
+        sendOAuthSessionResult({ requestId, ok: false, error: 'Sign-in did not finish. Try again.' });
+      }
+    } catch (error) {
+      sendOAuthSessionResult({
+        requestId,
+        ok: false,
+        error: error instanceof Error ? error.message : 'Sign-in failed.',
+      });
+    } finally {
+      oauthSessionInFlightRef.current = false;
+    }
+  };
+
   const handleWebMessage = (event: WebViewMessageEvent) => {
     try {
       if (!isSurveyOrigin(new URL(event.nativeEvent.url).origin, SURVEY_ORIGIN)) return;
@@ -493,6 +560,12 @@ function SurveyApp() {
       if (!message) return;
       if (message?.type === 'survey:google-sign-in' && typeof message.requestId === 'string') {
         void handleGoogleSignIn(message.requestId);
+      } else if (
+        message?.type === 'survey:oauth-session'
+        && typeof message.requestId === 'string'
+        && typeof message.url === 'string'
+      ) {
+        void handleOAuthSession(message.requestId, message.url);
       } else if (message?.type === 'survey:shell-ready') {
         if (shellReadyMessageHandledRef.current) return;
         shellReadyMessageHandledRef.current = true;

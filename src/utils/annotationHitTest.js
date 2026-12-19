@@ -287,19 +287,6 @@ export function resolveAnnotationAt(e, { acceptMark = null } = {}) {
     if (editEntryKind == null) readFrom(el.closest?.('[data-edit-entry-kind]'));
   };
 
-  // Imported links have no painted SVG path. Their transparent HTML region
-  // remains a hit-test target even while native text owns pointer events.
-  if (pageNumber != null && annotationIndex == null && !calloutId && !isCounter) {
-    const page = matchedPageDiv || queryFrontTab(`[id$="_pageDiv_${pageNumber - 1}"]`);
-    for (const link of page?.querySelectorAll('[data-text-markup-link-index]') || []) {
-      if (rectContainsPoint(link)) {
-        annotationIndex = Number(link.getAttribute('data-text-markup-link-index'));
-        if (rejectsMark()) { dropMark(); continue; }
-        break;
-      }
-    }
-  }
-
   // w52: the Counter tool's placement overlay covers the whole page, so a
   // right-click on a placed pin (or any mark) used to resolve to the overlay
   // and open a dead "counter" menu. Look for a real mark under the overlay
@@ -359,6 +346,20 @@ export function resolveAnnotationAt(e, { acceptMark = null } = {}) {
         console.log(`[HitTest pan-svg-fallback] page=${pageNumber} wrappers=${wrappers.length} inspected=${inspected} result=${annotationIndex != null ? `annotation:${annotationIndex}` : calloutId ? `callout:${calloutId}` : isCounter ? 'counter' : 'none'} cursor=(${Math.round(e.clientX)},${Math.round(e.clientY)})`);
       } catch {
         /* ignore */
+      }
+    }
+  }
+
+  // A transparent imported link is a fallback behind painted marks. A line
+  // over a link must be selectable, and the rest of the link still works
+  // while native text owns pointer events.
+  if (pageNumber != null && annotationIndex == null && !calloutId && !isCounter) {
+    const page = matchedPageDiv || queryFrontTab(`[id$="_pageDiv_${pageNumber - 1}"]`);
+    for (const link of Array.from(page?.querySelectorAll('[data-text-markup-link-index]') || []).reverse()) {
+      if (rectContainsPoint(link)) {
+        annotationIndex = Number(link.getAttribute('data-text-markup-link-index'));
+        if (rejectsMark()) { dropMark(); continue; }
+        break;
       }
     }
   }

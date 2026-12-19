@@ -62,8 +62,8 @@ test('team list CSV quotes what needs it; file name is safe and dated', () => {
   assert.equal(teamCsvFileName('', new Date(2026, 0, 9)), 'Project team 2026-01-09.csv');
 });
 
-test('flag is a Nightly beta flag with a starting-off row', () => {
-  assert.equal(FEATURE_FLAGS['team-plus']?.stage, 'beta');
+test('flag is a stable (rollout) flag; its row was seeded off', () => {
+  assert.equal(FEATURE_FLAGS['team-plus']?.stage, 'rollout');
   const sql = readFileSync(new URL('../supabase/migrations/20261114140000_team_plus_flag.sql', import.meta.url), 'utf8');
   assert.match(sql, /'team-plus',\s*'off'/);
 });

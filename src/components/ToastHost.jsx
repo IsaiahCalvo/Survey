@@ -144,7 +144,16 @@ export default function ToastHost() {
     };
     updatePlacement();
     window.addEventListener('resize', updatePlacement);
-    return () => window.removeEventListener('resize', updatePlacement);
+    // The header can wrap after resize or when a PDF's page count arrives.
+    // Measure the final row so a notice never intercepts a navigation tap.
+    const header = document.querySelector('.mobile-pdf-header');
+    const observer = header && typeof ResizeObserver !== 'undefined'
+      ? new ResizeObserver(updatePlacement) : null;
+    observer?.observe(header);
+    return () => {
+      observer?.disconnect();
+      window.removeEventListener('resize', updatePlacement);
+    };
   }, [toasts]);
 
   // The toasts that stay glide to their new places (owner 2026-12-02: nothing

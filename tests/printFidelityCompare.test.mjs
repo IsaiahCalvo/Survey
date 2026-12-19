@@ -103,3 +103,32 @@ test('print comparator allows at most three anti-aliased pixels and still catche
   assert.equal(report.results.find((item) => item.id === 'five-pixel-move').status, 'print-failure');
   assert.equal(report.results.find((item) => item.id === 'known-raster-drift').status, 'pass');
 });
+
+test('long strokes measure their body in both directions and reject doubled weight', async () => {
+  const root = await mkdtemp(join(tmpdir(), 'print-stroke-weight-'));
+  const screenDir = join(root, 'screen');
+  const printDir = join(root, 'print');
+  await Promise.all([mkdir(screenDir), mkdir(printDir)]);
+  const render = (weight) => whitePage(320, 320).composite([{
+    input: Buffer.from(`<svg width="320" height="320"><g stroke="#184591" stroke-linecap="round" stroke-width="${weight}">
+      <path d="M32 40 H222"/><path d="M280 96 V286"/></g></svg>`),
+  }]).png().toBuffer();
+  const manifestPath = join(root, 'manifest.json');
+  await writeFile(manifestPath, JSON.stringify({
+    pages: [{ page: 1, rotation: 0, width: 320, height: 320 }],
+    regions: [
+      { id: 'horizontal', type: 'line', page: 1, bounds: [5, 10, 248, 70], checks: ['strokeWeight'] },
+      { id: 'vertical', type: 'line', page: 1, bounds: [250, 71, 310, 315], checks: ['strokeWeight'] },
+    ],
+  }));
+  await writeFile(join(screenDir, 'page-1.png'), await render(16));
+  for (const weight of [16, 32]) {
+    await writeFile(join(printDir, 'page-1.png'), await fittedLetterPage(await render(weight), 320, 320));
+    const { results } = await comparePrintFidelity({ manifestPath, screenDir, printDir, outputDir: join(root, String(weight)) });
+    assert.equal(results.length, 2);
+    for (const result of results) {
+      assert.equal(result.status, weight === 16 ? 'pass' : 'print-failure', result.id);
+      if (weight === 32) assert.match(result.failures.join(' '), /stroke delta/);
+    }
+  }
+});

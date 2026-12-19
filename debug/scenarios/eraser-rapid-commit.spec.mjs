@@ -117,6 +117,8 @@ test('real atomic path serializes rapid partial erases and lane Undo/Redo is exa
     scaleY: 1,
     angle: 0,
     pathOffset: null,
+    originX: null,
+    originY: null,
     skewX: 0,
     skewY: 0,
     flipX: false,

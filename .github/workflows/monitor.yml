@@ -2,27 +2,45 @@ name: Monitor production
 
 # Watches surveytool.app and raises a GitHub issue (labelled `alert`) when
 # something is wrong, so the owner gets one email per problem:
-#   - uptime: every 15 minutes, the site, release.json and Supabase Auth must
+#   - uptime: every hour, the site, release.json and Supabase Auth must
 #     answer. Three failed tries in a row count as down.
 #   - deploy: when "Deploy production" fails, or when it succeeds but the
 #     signed-out smoke test (scripts/prod-smoke.mjs) fails against the live site.
+#
+# 2026-12-16 (KAL-944) — uptime went from every 15 minutes to hourly: 96 runs a
+# day became 24, and each one also touches the live Supabase project (Auth
+# health, the public status upload), which must fit the free plan. The deploy
+# check is no longer a `workflow_run` on every "Deploy production" finish (most
+# of those shipped nothing, and this workflow finishing started Deploy
+# production again: a loop). Deploy production's `after` job now starts it by
+# hand (`gh workflow run`, with the deploy_* inputs) only when a deploy ran or
+# failed.
 # Each kind of problem keeps one open issue; repeats become comments on it, and
 # the issue closes itself on the next healthy check. Runbook: docs/ROLLBACK.md.
 
 on:
   schedule:
-    - cron: '*/15 * * * *'
-  workflow_run:
-    workflows: ["Deploy production"]
-    types: [completed]
+    - cron: '11 * * * *'
+  # Run by hand with no inputs: an uptime check. Deploy production fills the
+  # inputs: the smoke test of that deploy.
   workflow_dispatch:
+    inputs:
+      deploy_result:
+        description: 'Set by Deploy production: success, failure or cancelled. Leave empty for an uptime check.'
+        default: ''
+      deploy_sha:
+        description: 'Set by Deploy production: the commit it deployed'
+        default: ''
+      deploy_url:
+        description: 'Set by Deploy production: its run'
+        default: ''
 
 permissions:
   contents: read
   issues: write
 
 concurrency:
-  group: monitor-${{ github.event_name }}
+  group: monitor-${{ inputs.deploy_result && 'deploy' || 'uptime' }}
   cancel-in-progress: false
 
 env:
@@ -31,7 +49,7 @@ env:
 
 jobs:
   uptime:
-    if: github.event_name != 'workflow_run'
+    if: github.event_name != 'workflow_dispatch' || inputs.deploy_result == ''
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
@@ -75,6 +93,49 @@ jobs:
             gh issue close "$open" --comment "Back up: every check answered at $(date -u +%FT%TZ)."
           fi
 
+      # 2026-12-17 (KAL-947) — a migration applied straight to the live
+      # database (by hand, or from the Walkthru or Plot repo) that the repo
+      # lacked stopped every production deploy for hours on 2026-12-16, and
+      # nobody was told. Deploy production now steps round such a migration,
+      # but the repo still has to get the file, so say so here until it does.
+      - name: Setup Node.js for the migration check
+        if: always()
+        uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+
+      - name: Check the live database's migrations against the repo
+        id: drift
+        if: always()
+        continue-on-error: true
+        env:
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+          SUPABASE_PROJECT_ID: ${{ vars.SUPABASE_PROJECT_ID }}
+          DRIFT_REPORT_FILE: drift.md
+        run: node scripts/reconcile-live-migrations.mjs --check
+
+      - name: Raise or clear the migration drift issue
+        if: always()
+        shell: bash
+        env:
+          OUTCOME: ${{ steps.drift.outcome }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          title="Alert: live database and repo migrations differ"
+          gh label create alert --color B60205 --description "Production monitor" 2>/dev/null || true
+          open="$(gh issue list --label alert --state open --search "in:title \"$title\"" --json number --jq '.[0].number // empty')"
+          if [ -s drift.md ]; then
+            # One comment per change in what differs, not one an hour.
+            mark="drift: $(sha256sum drift.md | cut -c1-16)"
+            body="$(printf '%s\n\nDeploy production steps round these, but the repo still needs the files: add or rename them on main so it matches the live database. Apply a migration to the live database only by merging its file; if one was applied by hand, commit its file under the version the database recorded, the same day (docs/suite/SUITE-RULES.md).\n\nChecked %s. Run: %s\n<!-- %s -->' "$(cat drift.md)" "$(date -u +%FT%TZ)" "$RUN_URL" "$mark")"
+            if [ -z "$open" ]; then gh issue create --title "$title" --label alert --body "$body"
+            elif ! gh issue view "$open" --json body,comments --jq '[.body] + [.comments[].body] | last' | grep -qF "$mark"; then
+              gh issue comment "$open" --body "$body"
+            fi
+          elif [ "$OUTCOME" = success ] && [ -n "$open" ]; then
+            gh issue close "$open" --comment "The repo and the live database agree again ($(date -u +%FT%TZ))."
+          fi
+
       - name: Publish public incident snapshot
         if: always()
         env:
@@ -82,22 +143,26 @@ jobs:
         run: node scripts/publish-public-status.mjs
 
   deploy:
-    if: github.event_name == 'workflow_run' && github.event.workflow_run.head_branch == 'main'
+    if: github.event_name == 'workflow_dispatch' && inputs.deploy_result != ''
     # Playwright 1.59 has no browsers for ubuntu-26.04, which ubuntu-latest
     # became in October 2026.
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
+      # 2026-12-10 (KAL-922) — runs that shipped nothing used to stop at a
+      # first step here. Since 2026-12-16 (KAL-944) they never start: Deploy
+      # production starts this job only when its deploy job ran or `pick`
+      # failed.
       - name: Checkout the shipped revision
         uses: actions/checkout@v7
         with:
-          ref: ${{ github.event.workflow_run.head_sha }}
+          ref: ${{ inputs.deploy_sha || 'main' }}
           # Full history, so the release notes can list every commit since
           # the last one noted.
           fetch-depth: 0
 
       - name: Setup Node.js
-        if: github.event.workflow_run.conclusion == 'success'
+        if: inputs.deploy_result == 'success'
         uses: actions/setup-node@v7
         with:
           node-version: '24'
@@ -105,9 +170,11 @@ jobs:
 
       - name: Smoke test the live site
         id: smoke
-        if: github.event.workflow_run.conclusion == 'success'
+        if: inputs.deploy_result == 'success'
         continue-on-error: true
         shell: bash
+        env:
+          DEPLOY_SHA: ${{ inputs.deploy_sha }}
         run: |
           npm ci --ignore-scripts
           npx playwright install --with-deps chromium
@@ -115,16 +182,16 @@ jobs:
           # another commit live, so check the commit only when this one shipped.
           live="$(curl --silent https://surveytool.app/release.json | jq -r '.commit // empty' || true)"
           expect=()
-          [ "$live" = "${{ github.event.workflow_run.head_sha }}" ] && expect=(--expect-commit "$live")
+          [ "$live" = "$DEPLOY_SHA" ] && expect=(--expect-commit "$live")
           node scripts/prod-smoke.mjs "${expect[@]}" 2>&1 | tee smoke.log
 
       - name: Raise or clear the deploy issue
         shell: bash
         env:
-          DEPLOY_RESULT: ${{ github.event.workflow_run.conclusion }}
-          DEPLOY_URL: ${{ github.event.workflow_run.html_url }}
+          DEPLOY_RESULT: ${{ inputs.deploy_result }}
+          DEPLOY_URL: ${{ inputs.deploy_url }}
           SMOKE: ${{ steps.smoke.outcome }}
-          SHA: ${{ github.event.workflow_run.head_sha }}
+          SHA: ${{ inputs.deploy_sha }}
         run: |
           title="Alert: production deploy or smoke test failed"
           gh label create alert --color B60205 --description "Production monitor" 2>/dev/null || true
@@ -152,7 +219,7 @@ jobs:
       # issue: the merged PRs since the last commit noted there. The last
       # comment ends with a marker holding that commit.
       - name: Post release notes
-        if: github.event.workflow_run.conclusion == 'success' && steps.smoke.outcome == 'success'
+        if: inputs.deploy_result == 'success' && steps.smoke.outcome == 'success'
         shell: bash
         run: |
           live="$(curl --silent "https://surveytool.app/release.json?t=$(date +%s)" | jq -r '.commit // empty' || true)"

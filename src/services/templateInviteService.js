@@ -15,6 +15,7 @@
  *   - Invites expire after 7 days; resend refreshes the window.
  */
 import { supabase } from '../supabaseClient';
+import { TEMPLATE_ALREADY_INVITED_WORDS, hasPendingInvite } from './pendingInviteCheck.js';
 import { buildInviteUrl } from './documentInviteService';
 import {
   inviteEmailFailureMessage,
@@ -72,6 +73,10 @@ export async function createTemplateInvite({ templateId, role, email = null, cur
     created_by: currentUser.id,
     expires_at: expiresAt,
   };
+
+  if (row.target_email && await hasPendingInvite(supabase, { table: 'template_invites', column: 'template_id', id: templateId, email: row.target_email })) {
+    return { success: false, alreadyInvited: true, error: TEMPLATE_ALREADY_INVITED_WORDS };
+  }
 
   const { data, error } = await supabase
     .from('template_invites')

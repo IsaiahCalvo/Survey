@@ -7,7 +7,9 @@
 //     centred on the click, and the tile stays picked, so each further click
 //     drops another, as Drawboard's tool stays on. Esc or another tool lets go.
 //   - A finger only pans (house rule), so on a touch screen a tap on a tile
-//     drops the stamp in the middle of the page in view.
+//     drops the stamp in the middle of the page in view and closes the card,
+//     so the stamp shows and a second tap can't stack one under the card
+//     (tester report Survey #2630).
 // Placement is the mark library's own (markLibraryPlacement.js): one save,
 // one Undo step, and the new stamp becomes the selection.
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
@@ -120,7 +122,7 @@ export default function StampPickerCard({ enabled = false, phone = false, tip = 
   const chip = typeof tip === 'function' ? tip : () => ({});
   const pick = (item) => {
     if (pointerTypeRef.current === 'touch' || phone) {
-      placeLibraryItem(item, { center: true });
+      if (placeLibraryItem(item, { center: true })) setStampPickerOpen(false);
       return;
     }
     if (armedId === item.id) disarmLibraryItem();

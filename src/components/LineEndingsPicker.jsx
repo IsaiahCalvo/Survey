@@ -56,8 +56,10 @@ function headShapes(spec, color, keyPrefix) {
 /** A short line with its two heads, drawn with Drawboard's sizes. */
 export function LineEndsSample({ start = 'none', end = 'none', width = 32, height = 20, w = 1.4, color = 'currentColor' }) {
   const y = height / 2;
-  const left = 3;
-  const right = width - 3;
+  // Slash crosses the endpoint by 3.59 stroke widths plus its round cap.
+  const inset = style => style === 'slash' ? Math.ceil(4.1 * w) : 3;
+  const left = inset(start);
+  const right = width - inset(end);
   const geometry = LINE_ENDING_SET_DRAWBOARD;
   const startSpec = buildArrowheadRenderSpec(start, left, y, 180, color, w, { geometry });
   const endSpec = buildArrowheadRenderSpec(end, right, y, 0, color, w, { geometry });

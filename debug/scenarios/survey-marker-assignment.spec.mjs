@@ -1,5 +1,9 @@
 import { test, expect } from '@playwright/test';
 
+// The persistent mode chip owns Template and Exit when the Survey tools
+// experiment is enabled. The original layout keeps them in the subrow.
+const surveyModeControls = (page) => page.locator('[data-survey-mode-chip], .survey-subrow');
+
 const templates = [{ id: 'work', name: 'Work Survey', entities: [
   { id: 'existing', name: 'Existing', color: '#2563eb' },
   { id: 'new', name: 'New', color: '#ef4444' },
@@ -46,7 +50,7 @@ test('Survey placement chooses module, category and entity and the category stay
   // marker's card names it; Enter places it.
   await draw(240);
   await expect(modal).toBeVisible();
-  await expect(modal.getByRole('textbox', { name: 'Survey Marker name' })).toHaveValue(/^Doors \d+$/);
+  await expect(modal.getByRole('textbox', { name: 'Survey Marker tag' })).toHaveValue(/^Doors \d+$/);
   await page.keyboard.press('Enter');
   await expect(modal).toBeHidden();
   await expect(rail.getByRole('button', { name: 'New. Change entity' })).toHaveCount(2);
@@ -75,7 +79,7 @@ test('Survey placement chooses module, category and entity and the category stay
   await expect(row.locator('.survey-subrow__fit > span:not(.is-ghost)')).toHaveText('Existing');
   await checkAnswer();
   await expect(rail.getByRole('button', { name: 'New. Change entity' })).toHaveCount(3);
-  await row.getByRole('button', { name: 'Leave Survey' }).click();
+  await surveyModeControls(page).getByRole('button', { name: 'Exit Survey mode' }).click();
   await expect(page.getByText('Left Survey', { exact: true })).toBeHidden();
   await page.evaluate(() => {
     const templates = JSON.parse(localStorage.getItem('mobileWorkflowTemplates'));
@@ -88,7 +92,7 @@ test('Survey placement chooses module, category and entity and the category stay
   const version = page.getByRole('dialog', { name: 'Survey template updated', exact: true });
   await expect(version).toBeVisible();
   await version.getByRole('button', { name: 'Keep previous version' }).click();
-  await expect(page.locator('.survey-subrow').getByRole('button', { name: /^Survey template: Work Survey/ })).toBeVisible();
+  await expect(surveyModeControls(page).getByRole('button', { name: /^Survey template: Work Survey/ })).toBeVisible();
   const panelToggle = page.getByRole('toolbar', { name: 'Survey panel', exact: true }).getByRole('button', { name: 'Survey', exact: true });
   if (await panelToggle.getAttribute('aria-expanded') === 'false') await panelToggle.click();
   await page.locator('.survey-rail .survey-marker-category-row').filter({ hasText: 'Walls' }).click({ button: 'right' });
@@ -97,17 +101,17 @@ test('Survey placement chooses module, category and entity and the category stay
   await page.keyboard.press('Escape');
   // Keeping an old version is reversible from the template menu, even when
   // this revision was already reviewed.
-  await page.locator('.survey-subrow').getByRole('button', { name: /^Survey template: Work Survey/ }).click();
+  await surveyModeControls(page).getByRole('button', { name: /^Survey template: Work Survey/ }).click();
   await page.getByRole('option', { name: 'Updated Work Survey', exact: true }).click();
   await expect(version).toBeVisible();
   await version.getByRole('button', { name: 'Keep previous version' }).click();
 
-  await page.locator('.survey-subrow').getByRole('button', { name: 'Leave Survey' }).click();
+  await surveyModeControls(page).getByRole('button', { name: 'Exit Survey mode' }).click();
   await page.evaluate(() => { const value = JSON.parse(localStorage.getItem('mobileWorkflowTemplates')); value[0].name = 'Latest Work Survey'; localStorage.setItem('mobileWorkflowTemplates', JSON.stringify(value)); });
   await page.reload();
   await page.getByRole('toolbar', { name: 'Survey panel', exact: true }).getByRole('button', { name: 'Survey', exact: true }).click();
   await page.getByRole('dialog', { name: 'Survey template updated' }).getByRole('button', { name: 'Use latest version' }).click();
-  await expect(page.locator('.survey-subrow').getByRole('button', { name: /^Survey template: Latest Work Survey/ })).toBeVisible();
+  await expect(surveyModeControls(page).getByRole('button', { name: /^Survey template: Latest Work Survey/ })).toBeVisible();
   expect(errors).toEqual([]);
 });
 
@@ -140,11 +144,11 @@ test('unused template edits enter latest without a version prompt', async ({ pag
   await page.goto('/?testPdf=clickable-link-test.pdf&surveyTemplateWorkflowE2E=1');
   const toggle = () => page.getByRole('toolbar', { name: 'Survey panel', exact: true }).getByRole('button', { name: 'Survey', exact: true }).click();
   await toggle(); await page.getByRole('button', { name: /Work Survey.*2 modules/ }).click();
-  await page.locator('.survey-subrow').getByRole('button', { name: 'Leave Survey' }).click();
+  await surveyModeControls(page).getByRole('button', { name: 'Exit Survey mode' }).click();
   await page.evaluate(() => { const value = JSON.parse(localStorage.getItem('mobileWorkflowTemplates')); value[0].name = 'Unused revision'; localStorage.setItem('mobileWorkflowTemplates', JSON.stringify(value)); });
   await page.reload(); await toggle();
   await expect(page.getByRole('dialog', { name: 'Survey template updated' })).toBeHidden();
-  await expect(page.locator('.survey-subrow').getByRole('button', { name: /^Survey template: Unused revision/ })).toBeVisible();
+  await expect(surveyModeControls(page).getByRole('button', { name: /^Survey template: Unused revision/ })).toBeVisible();
 });
 
 test('template list right-click opens the existing item actions without Select mode', async ({ page, context }) => {

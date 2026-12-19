@@ -22,7 +22,7 @@ html[data-marks-hidden] [data-lightweight-annotation-overlay] {
   background: var(--surface-2);
   border: var(--alert-neutral-border);
   border-radius: var(--alert-radius);
-  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.5);
+  box-shadow: var(--shadow-popover);
   color: var(--text-1);
   font: 500 13px/1.45 var(--font-ui);
   animation: sv-toast-in-up var(--motion-toast) var(--ease-out);
@@ -106,6 +106,15 @@ html[data-marks-hidden] [data-lightweight-annotation-overlay] {
      button: the chip stands 8px above that row. */
   html:not([data-marks-hidden]) body:has(.pinned-dock-shell.is-phone) .measure-no-scale-chip {
     bottom: calc(var(--mobile-dock-bar-height, 46px) + 54px);
+  }
+  /* #2405: the sheet pill (sheetSet.css, 52px tall at bar + 8px, or bar +
+     64px over the pinned row) covered the chip, and a tap on Set scale opened
+     the sheet picker. The chip stands 8px above the pill. */
+  html:not([data-marks-hidden]) body:has(.sheet-set-bar.is-phone) .measure-no-scale-chip {
+    bottom: calc(var(--mobile-dock-bar-height, 46px) + 68px);
+  }
+  html:not([data-marks-hidden]) body:has(.pinned-dock-shell.is-phone):has(.sheet-set-bar.is-phone) .measure-no-scale-chip {
+    bottom: calc(var(--mobile-dock-bar-height, 46px) + 124px);
   }
 }
 
