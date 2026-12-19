@@ -7665,6 +7665,23 @@ Sheet lists Tools (Pan M, Rect V, Lasso Alt+V, Text Select Shift+V, Pen P, Highl
 
 Evidence `qa-evidence` `43fd4342e` `evidence/audit-kbd-2015/`. Comments [#2246](https://github.com/IsaiahCalvo/Survey/issues/2246#issuecomment-7871984805) [#2230](https://github.com/IsaiahCalvo/Survey/issues/2230#issuecomment-7871984801).
 
+### Probe 4 — empty / error / loading (18:22 UTC)
+
+Live Nightly 5173. Guest first paint still blank (**#2139**). After Continue: Documents “No documents yet” in **1800 ms**. Projects “No projects yet Create a project…”. Templates “No templates yet…”. Bookmarks “No bookmarks yet.” Search no match “No matches for “ZZZ-NO-MATCH-AUDIT””. Editor open **1978 ms**. 65 MB throwaway PDF still opens sign-in modal (**#2178**). Upload waits ~5.2 s are file-chooser timeouts, not product. Hub preview empty/loading/error routes not helpful this tick (script flake / blank). No new issue.
+
+| Surface | Copy | Helpful? |
+| --- | --- | --- |
+| Guest first paint | (blank) | No — **#2139** |
+| Guest Documents | No documents yet | Yes |
+| Guest Projects | No projects yet Create a project… | Yes |
+| Guest Templates | No templates yet… | Yes |
+| Upload txt | Upload takes a PDF or a photo | Yes |
+| Upload png / corrupt / 65 MB | Please sign in to upload documents | Size-limit missing — **#2178** |
+| Bookmarks | No bookmarks yet | Yes |
+| Search no match | No matches for “ZZZ-NO-MATCH-AUDIT” | Yes |
+
+Evidence `qa-evidence` `3ab28ba09` `evidence/audit-empty-2015/`. Comments [#2139](https://github.com/IsaiahCalvo/Survey/issues/2139#issuecomment-7872398794) [#2178](https://github.com/IsaiahCalvo/Survey/issues/2178#issuecomment-7872398779) [#2230](https://github.com/IsaiahCalvo/Survey/issues/2230#issuecomment-7872398790).
+
 
 
 
