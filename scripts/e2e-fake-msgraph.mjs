@@ -113,6 +113,22 @@ export function resetFakeMsgraph() {
   store.driveType = 'business';
 }
 
+// The whole store as text, and back. The signed-in E2E stack keeps it in its
+// own Storage between edge workers (scripts/e2e-fake-persist.mjs), since the
+// edge runtime retires a worker, and the Maps in it, every few minutes.
+export function dumpFakeMsgraph() {
+  return JSON.stringify({ files: [...store.files], codes: [...store.codes], sessions: [...store.sessions], next: store.next, driveType: store.driveType });
+}
+
+export function loadFakeMsgraph(text) {
+  const saved = JSON.parse(text);
+  store.files = new Map(saved.files);
+  store.codes = new Map(saved.codes);
+  store.sessions = new Set(saved.sessions);
+  store.next = saved.next;
+  store.driveType = saved.driveType;
+}
+
 // What Excel stores for a value written through the API.
 function typed(value) {
   if (typeof value !== 'string') return value ?? '';

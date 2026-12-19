@@ -15,6 +15,7 @@
  *   - Invites expire after 7 days; resend refreshes the window.
  */
 import { supabase } from '../supabaseClient';
+import { ALREADY_INVITED_WORDS, hasPendingInvite } from './pendingInviteCheck.js';
 import { withTimeout } from '../utils/accountPlatform.js';
 import { buildInviteUrl } from './documentInviteService';
 import {
@@ -74,6 +75,10 @@ export async function createProjectInvite({ projectId, role, email = null, curre
     created_by: currentUser.id,
     expires_at: expiresAt,
   };
+
+  if (row.target_email && await hasPendingInvite(supabase, { table: 'project_invites', column: 'project_id', id: projectId, email: row.target_email })) {
+    return { success: false, alreadyInvited: true, error: ALREADY_INVITED_WORDS };
+  }
 
   const controller = new AbortController();
   let data;

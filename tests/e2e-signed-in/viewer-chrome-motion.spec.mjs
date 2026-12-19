@@ -105,6 +105,10 @@ test('the Survey bar makes room as it comes down, and a tab switch leaves the do
   test.setTimeout(180_000);
   const admin = adminClient();
   const seeded = await seed(admin);
+  // sheet-set-view (stable) labels its bottom bar with the drawing's name,
+  // which is the template's name here; keep it off so the template click
+  // lands in the template list (flag-state only).
+  await page.addInitScript(() => localStorage.setItem('survey.flag.sheet-set-view', '0'));
   try {
     await signIn(page, E2E_ACCOUNTS.owner);
     await page.getByText(seeded.docName, { exact: true }).first().click();

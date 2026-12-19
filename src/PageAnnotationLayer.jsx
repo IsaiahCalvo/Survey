@@ -9363,6 +9363,8 @@ const PageAnnotationLayer = memo(({
           >
             <h3 style={{ margin: 0, fontSize: 14, fontWeight: 600, color: '#ddd' }}>Edit property</h3>
             <button
+              type="button"
+              aria-label="Close property editor"
               onClick={cancelEdit}
               onMouseDown={(e) => {
                 // Stop propagation to prevent drag from starting when clicking close button
@@ -9372,6 +9374,7 @@ const PageAnnotationLayer = memo(({
                 background: 'none',
                 border: 'none',
                 cursor: 'pointer',
+                minWidth: 44, minHeight: 44,
                 padding: 4,
                 fontSize: 18,
                 color: '#999',

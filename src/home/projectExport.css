@@ -18,3 +18,11 @@
   background: var(--accent, var(--gold));
   transition: width 200ms ease;
 }
+
+.project-export__missing {
+  margin: 0 0 12px;
+  padding-left: 18px;
+  max-height: 25vh;
+  overflow-y: auto;
+  overflow-wrap: anywhere;
+}

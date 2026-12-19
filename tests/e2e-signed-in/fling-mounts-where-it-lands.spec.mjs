@@ -89,7 +89,11 @@ test('a fast phone fling mounts only where it lands, and every page there is dra
       const surface = await p.evaluate(() => {
         const el = document.querySelector('[data-touch-pdf-surface="true"]') || document.querySelector('.survey-pdfjs-page-div')?.parentElement?.parentElement;
         const r = el.getBoundingClientRect();
-        return { x: Math.round(r.left + r.width / 2), y: Math.round(r.top + r.height * 0.85) };
+        // Start on the page, clear of the floating sheet bar (sheet-set-view),
+        // which sits over the lower part of the page on a phone.
+        const bar = document.querySelector('[data-sheet-set-bar]')?.getBoundingClientRect();
+        const low = r.top + r.height * 0.85;
+        return { x: Math.round(r.left + r.width / 2), y: Math.round(bar && bar.height > 0 ? Math.min(low, bar.top - 24) : low) };
       });
       await p.evaluate(installMountProbe);
       // A hard upward flick: six moves of 110 px a frame, then let go.

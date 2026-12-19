@@ -20,7 +20,8 @@
 //   - The only ways out are successful sign-in OR closing the document via
 //     "Sign in with a different account"
 
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { resendCooldownRemainingMs } from '../authFlow.js';
 import { useAuth } from '../../contexts/AuthContext.jsx';
 import { useFocusTrap } from '../../hooks/useFocusTrap';
 import TurnstileWidget, { TURNSTILE_ENABLED } from '../TurnstileWidget';
@@ -35,16 +36,23 @@ import './ReSignInModal.css';
  * @param {() => void} [props.onCloseDocument] Fires when user picks "Sign in with a different account"
  * @param {string|null} [props.prefillEmail]   Pre-fills the email input (current auth.user.email if available)
  */
-export function ReSignInModal({ isOpen, onSignedIn, onCloseDocument, prefillEmail }) {
-  const { signIn } = useAuth();
+export function ReSignInModal(props) {
+  // Leave no password, pending callback or single-use challenge behind on close.
+  if (!props.isOpen) return null;
+  return <ReSignInForm key={props.prefillEmail || ''} {...props} />;
+}
+
+function ReSignInForm({ isOpen, onSignedIn, onCloseDocument, prefillEmail }) {
+  const { signIn, resetPassword, user } = useAuth();
+  const accountId = user?.id;
+  const [recovering, setRecovering] = useState(false);
+  const [sentAt, setSentAt] = useState(0);
+  const [remaining, setRemaining] = useState(0);
+  const pending = useRef(null);
   const [email, setEmail] = useState(prefillEmail || '');
   const [password, setPassword] = useState('');
   const [submitting, setSubmitting] = useState(false);
-  // 'bad_password' | 'network' | 'account_locked' | null — error code drives copy below.
   const [errorCode, setErrorCode] = useState(null);
-  // Informational inline banner (e.g. "Forgot password?" explainer). Rendered
-  // in-modal instead of a native alert() — master plan decision 3: one unified
-  // feedback system, no browser system dialogs.
   const [notice, setNotice] = useState(null);
   // Cloudflare Turnstile — token for this attempt, nonce to remount for a fresh
   // single-use token, fail-open flag if the widget can't load.
@@ -55,13 +63,50 @@ export function ReSignInModal({ isOpen, onSignedIn, onCloseDocument, prefillEmai
   const emailRef = useRef(null);
   const dialogRef = useRef(null);
 
-  // UX: initial focus per UI-SPEC — email input UNLESS prefilled, then password.
-  // Avoids a useless tab into an already-filled field; saves the user one keystroke.
+  const refreshChallenge = () => {
+    setCaptchaToken('');
+    setCaptchaBroken(false);
+    setCaptchaNonce(n => n + 1);
+  };
+
+  const changeMode = (recover) => {
+    setRecovering(recover);
+    setPassword('');
+    setNotice(null);
+    setErrorCode(null);
+    refreshChallenge();
+  };
+
+  useLayoutEffect(() => () => { pending.current = null; }, []);
+
+  // A reset request must never post its status into another account's form.
+  // A successful sign-in can itself update the session before signIn resolves.
+  const account = useRef(accountId);
+  useLayoutEffect(() => {
+    if (account.current === accountId) return;
+    account.current = accountId;
+    if (pending.current?.login) return;
+    pending.current = null;
+    setSubmitting(false);
+    setSentAt(0);
+    setRemaining(0);
+    setEmail('');
+    changeMode(false);
+  }, [accountId]);
+
   useEffect(() => {
-    if (!isOpen) return;
-    const target = prefillEmail ? passwordRef.current : emailRef.current;
-    target?.focus();
-  }, [isOpen, prefillEmail]);
+    (recovering || !emailRef.current?.value ? emailRef : passwordRef).current?.focus();
+  }, [recovering, accountId]);
+
+  useEffect(() => {
+    if (!sentAt) return;
+    const id = setInterval(() => {
+      const seconds = Math.ceil(resendCooldownRemainingMs(sentAt, Date.now()) / 1000);
+      setRemaining(seconds);
+      if (!seconds) clearInterval(id);
+    }, 1000);
+    return () => clearInterval(id);
+  }, [sentAt]);
 
   // Accessibility: Tab stays inside the dialog and focus returns to whatever was
   // focused before the session expired. autoFocus is off — the effect above owns
@@ -83,37 +128,49 @@ export function ReSignInModal({ isOpen, onSignedIn, onCloseDocument, prefillEmai
     return () => window.removeEventListener('keydown', noOpEsc);
   }, [isOpen]);
 
-  if (!isOpen) return null;
-
-  // UX: CTA enables only when both fields have content AND a previous submit
-  // is not in flight. Disabled state uses opacity 0.5 + cursor:not-allowed
-  // (defined in ReSignInModal.css) so the user gets a visible cue that the
-  // button isn't actionable yet.
-  const canSubmit = email.length > 0 && password.length > 0 && !submitting;
+  const canSubmit = !!email.trim() && !submitting && (recovering ? !remaining : !!password);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    if (!canSubmit) return;
+    if (!canSubmit || pending.current) return;
     // Gate on a completed captcha; fail open if Turnstile itself couldn't load.
     if (TURNSTILE_ENABLED && !captchaToken && !captchaBroken) {
       setErrorCode('captcha');
       return;
     }
+    const request = { login: !recovering };
+    pending.current = request;
     setSubmitting(true);
     setErrorCode(null);
     setNotice(null);
     try {
-      // useAuth().signIn signature throws on error in this project (see
-      // AuthContext.jsx:226 — signInWithPassword, throws on error). The
-      // surrounding try/catch is the canonical error gate; we never see
-      // a {error: ...} return shape from this hook. Branch on err.message
-      // tags to map onto the UI-SPEC error copy.
-      await signIn(email, password, captchaToken);
-      onSignedIn?.();
+      if (recovering) {
+        const address = email.trim();
+        await resetPassword(address, captchaToken);
+        if (pending.current !== request) return;
+        const now = Date.now();
+        setSentAt(now);
+        setRemaining(Math.ceil(resendCooldownRemainingMs(now, now) / 1000));
+        setNotice(`If an account exists for ${address}, a reset link is on its way. Check your email, then sign back in here.`);
+        refreshChallenge();
+      } else {
+        const result = await signIn(email.trim(), password, captchaToken);
+        if (pending.current !== request) return;
+        if (account.current !== accountId && account.current !== result?.user?.id) {
+          setEmail('');
+          changeMode(false);
+          return;
+        }
+        onSignedIn?.();
+      }
     } catch (err) {
-      // Turnstile tokens are single-use — refresh the widget before a retry.
-      setCaptchaToken('');
-      setCaptchaNonce((n) => n + 1);
+      if (pending.current !== request) return;
+      if (account.current !== accountId) {
+        setEmail('');
+        changeMode(false);
+        return;
+      }
+      refreshChallenge();
       const msg = (err?.message || '').toLowerCase();
       if (msg.includes('captcha') || msg.includes('verification') || msg.includes('human')) {
         setErrorCode('captcha');
@@ -121,6 +178,8 @@ export function ReSignInModal({ isOpen, onSignedIn, onCloseDocument, prefillEmai
         // UX: network failure — the server is unreachable. Tells the user to
         // check their connection rather than blaming their credentials.
         setErrorCode('network');
+      } else if (recovering) {
+        setErrorCode('reset');
       } else if (msg.includes('locked') || msg.includes('disabled')) {
         // UX: account locked — admin contact path; user can't self-recover.
         setErrorCode('account_locked');
@@ -131,13 +190,17 @@ export function ReSignInModal({ isOpen, onSignedIn, onCloseDocument, prefillEmai
         setErrorCode('bad_password');
       }
     } finally {
-      setSubmitting(false);
+      if (pending.current === request) {
+        pending.current = null;
+        setSubmitting(false);
+      }
     }
   };
 
   // UX: error message is decoupled from raw error so the copy is editable
   // here (not at every catch site). All three strings come from UI-SPEC verbatim.
   const errorMessage = (() => {
+    if (errorCode === 'reset') return "We couldn't send the reset link. Check the email address and try again.";
     if (errorCode === 'bad_password') return "That email and password don't match. Try again.";
     if (errorCode === 'network') return "We couldn't reach the server. Check your connection and try again.";
     if (errorCode === 'account_locked') return "This account is locked. Contact your administrator.";
@@ -155,9 +218,11 @@ export function ReSignInModal({ isOpen, onSignedIn, onCloseDocument, prefillEmai
       aria-modal="true"
       aria-labelledby="re-signin-heading"
     >
-      <h2 id="re-signin-heading" className="re-signin-modal__heading">Sign back in</h2>
+      <h2 id="re-signin-heading" className="re-signin-modal__heading">{recovering ? 'Reset password' : 'Sign back in'}</h2>
       <p className="re-signin-modal__subtitle">
-        We'll bring you right back to where you left off — your edits are safe on this device.
+        {recovering
+          ? 'Enter your account email to get a reset link. Your document will stay open.'
+          : "We'll bring you right back to where you left off — your edits are safe on this device."}
       </p>
       {errorMessage && (
         // UX: role="alert" so screen readers announce the error immediately
@@ -177,30 +242,32 @@ export function ReSignInModal({ isOpen, onSignedIn, onCloseDocument, prefillEmai
           type="email"
           className="re-signin-modal__input"
           value={email}
-          onChange={(e) => setEmail(e.target.value)}
+          onChange={(e) => { setEmail(e.target.value); setNotice(null); setErrorCode(null); }}
           disabled={submitting}
           // autoComplete cue: the password manager should treat this as a current
           // sign-in (not a new account / signup). Browser's saved credential
           // suggestions appear under the email field.
           autoComplete="email"
         />
-        <label className="re-signin-modal__label" htmlFor="re-signin-password">Password</label>
-        <input
-          id="re-signin-password"
-          ref={passwordRef}
-          type="password"
-          className="re-signin-modal__input"
-          value={password}
-          onChange={(e) => setPassword(e.target.value)}
-          disabled={submitting}
-          autoComplete="current-password"
-        />
+        {!recovering && (<>
+          <label className="re-signin-modal__label" htmlFor="re-signin-password">Password</label>
+          <input
+            id="re-signin-password"
+            ref={passwordRef}
+            type="password"
+            className="re-signin-modal__input"
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+            disabled={submitting}
+            autoComplete="current-password"
+          />
+        </>)}
         {TURNSTILE_ENABLED && (
           <TurnstileWidget
             key={captchaNonce}
             onToken={setCaptchaToken}
             onError={() => setCaptchaBroken(true)}
-            action="resignin"
+            action={recovering ? 'recover' : 'resignin'}
           />
         )}
         <button
@@ -208,36 +275,28 @@ export function ReSignInModal({ isOpen, onSignedIn, onCloseDocument, prefillEmai
           className="re-signin-modal__cta"
           disabled={!canSubmit}
         >
-          {/* UX: loading-state label per UI-SPEC — "Signing in…" with the ellipsis
-              character (single glyph U+2026). Confirms to the user the click
-              registered without a separate spinner element. */}
-          {submitting ? 'Signing in…' : 'Sign in'}
+          {recovering
+            ? (submitting ? 'Sending…' : remaining ? `Resend available in ${remaining}s` : 'Send reset link')
+            : (submitting ? 'Signing in…' : 'Sign in')}
         </button>
       </form>
       <div className="re-signin-modal__secondary">
-        <a
-          href="#forgot"
+        <button
+          type="button"
           className="re-signin-modal__link-primary"
-          onClick={(e) => {
-            e.preventDefault();
-            // UX: Phase 33 wires this to the password reset flow. Until then,
-            // tell the user the only path: close the document and use the
-            // dashboard sign-in. Honest-over-silent — don't pretend the link
-            // works when it doesn't. Shown as an inline banner (not a native
-            // alert) per the unified feedback system.
-            // TODO(Phase 33): wire to AuthContext.resetPassword(email) once
-            // the inline reset surface is designed.
-            setNotice(
-              'Password reset is not wired up yet — close the document and use the dashboard sign-in to reset your password.'
-            );
-          }}
+          style={{ background: 'none', border: 0, padding: 0, cursor: 'pointer' }}
+          disabled={submitting}
+          onClick={() => changeMode(!recovering)}
         >
-          Forgot password?
-        </a>
+          {recovering ? 'Back to sign in' : 'Forgot password?'}
+        </button>
         <button
           type="button"
           className="re-signin-modal__link-secondary"
-          onClick={() => onCloseDocument?.()}
+          onClick={() => {
+            pending.current = null;
+            onCloseDocument?.();
+          }}
         >
           {/* UX: last-resort exit. Closes the document so the user can pick a
               different account from the dashboard. Closing here is fine — the

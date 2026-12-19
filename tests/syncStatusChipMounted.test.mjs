@@ -24,8 +24,8 @@ async function loadSyncStatusChip() {
     // The shared tooltip needs its host; these mounts test the control, not the chip.
     .replace(/import \{[^}]*\} from '(?:\.\.?\/)+(?:components\/)?Tooltip';/, 'const useTooltip = () => () => ({}); const withOwnHandlers = (b, own = {}) => ({ ...b, ...own }); const attachTooltip = () => () => {};')
     .replace(
-      "import { useMemo, useState, useRef } from 'react';",
-      `import { useMemo, useState, useRef } from ${JSON.stringify(reactUrl)};`,
+      "import { useEffect, useMemo, useState, useRef } from 'react';",
+      `import { useEffect, useMemo, useState, useRef } from ${JSON.stringify(reactUrl)};`,
     )
     .replace(
       "import { getCompactSyncStatusMessage, getSyncStatusViewModel } from '../utils/syncStatusViewModel.js';",
@@ -132,6 +132,29 @@ test('red sync status opens one sentence with an icon-only retry control', async
     assert.ok(retry);
     assert.equal(retry.textContent.trim(), '');
   } finally {
+    await mounted.teardown();
+  }
+});
+
+test('instant manual sync gives feedback and a second click restarts it', async (t) => {
+  const mounted = await mountChip({ stage: 'idle' });
+  t.mock.timers.enable({ apis: ['setTimeout', 'Date'], now: 100 });
+  try {
+    const control = mounted.host.querySelector('[role="button"]');
+    const click = () => act(async () => control.dispatchEvent(new MouseEvent('click', { bubbles: true })));
+    const advance = (ms) => act(async () => t.mock.timers.tick(ms));
+    await click();
+    assert.match(control.getAttribute('aria-label'), /Syncing now/);
+    await advance(800);
+    await click();
+    await advance(500);
+    assert.equal(mounted.retries.length, 2);
+    assert.match(control.getAttribute('aria-label'), /Syncing now/);
+    await advance(700);
+    assert.match(control.getAttribute('aria-label'), /Up to date/);
+    assert.equal(mounted.host.querySelector('#sync-status-details'), null);
+  } finally {
+    t.mock.timers.reset();
     await mounted.teardown();
   }
 });

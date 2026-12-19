@@ -19,8 +19,8 @@ const fakeClient = (answers) => {
   };
 };
 
-test('the flag is a Nightly beta flag with its row', () => {
-  assert.equal(FEATURE_FLAGS['version-delete']?.stage, 'beta');
+test('the flag is a stable (rollout) flag with its row', () => {
+  assert.equal(FEATURE_FLAGS['version-delete']?.stage, 'rollout');
   assert.match(sql, /'version-delete', 'off'/);
 });
 

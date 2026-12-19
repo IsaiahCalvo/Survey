@@ -62,7 +62,7 @@ async function openViewer(browser, { kind, pdf = SPIKE, penSeen = false }) {
   await context.addInitScript(({ t, seen }) => {
     try {
       localStorage.setItem('mobileWorkflowTemplates', JSON.stringify(t));
-      if (seen === false) { localStorage.removeItem('surveyPenSeen'); localStorage.removeItem('surveyDrawMode'); }
+      if (seen === false) { localStorage.removeItem('surveyPenAutoSwitched'); localStorage.removeItem('surveyPenSeen'); localStorage.removeItem('surveyDrawMode'); }
     } catch { /* private mode */ }
   }, { t: [TEMPLATE], seen: penSeen });
   const page = await context.newPage();
@@ -125,6 +125,14 @@ async function openViewer(browser, { kind, pdf = SPIKE, penSeen = false }) {
   H.escape = async () => { await page.keyboard.press('Escape').catch(() => {}); await sleep(250); };
   H.closeNamePrompt = async () => {
     await sleep(400);
+    const card = page.getByRole('dialog', {name:'New Survey Marker'});
+    if (await card.isVisible()) {
+      if (kind === 'phone') await page.locator('.survey-place-scrim').tap({position: {x:4, y:4}});
+      else await page.keyboard.press('Enter');
+      await expect(card).toBeHidden();
+      // The outside tap above lands over Back. It must not leave the PDF.
+      await expect(page.locator('[data-touch-pdf-surface="true"]').first()).toBeInViewport();
+    }
     const prompt = page.getByPlaceholder('Enter name').filter({ visible: true });
     if (await prompt.count()) {
       await prompt.fill('Gesture');
@@ -140,7 +148,7 @@ const visibleButton = (page, name) => page.getByRole('button', { name, exact: tr
 /** Survey mode keeps its category armed: leave it before arming another tool. */
 async function leaveSurveyUnless(page, tool, how) {
   if (tool === 'survey') return;
-  const leave = page.getByRole('button', { name: 'Leave Survey' }).filter({ visible: true }).first();
+  const leave = page.getByRole('button', { name: 'Exit Survey mode' }).filter({ visible: true }).first();
   if (await leave.count()) { await leave[how](); await sleep(500); }
 }
 
@@ -150,7 +158,7 @@ async function armDesk(H, tool) {
   await H.escape();
   await leaveSurveyUnless(page, tool, 'click');
   if (tool === 'survey') {
-    if (!(await page.getByRole('button', { name: 'Leave Survey' }).filter({ visible: true }).count())) {
+    if (!(await page.getByRole('button', { name: 'Exit Survey mode' }).filter({ visible: true }).count())) {
       await visibleButton(page, 'Survey').click();
       await page.getByRole('button', { name: /Gesture Contract Template/ }).filter({ visible: true }).first().click();
       await sleep(800);
@@ -176,7 +184,7 @@ async function armPhone(H, tool) {
   await H.escape();
   await leaveSurveyUnless(page, tool, 'tap');
   if (tool === 'survey') {
-    if (!(await page.getByRole('button', { name: 'Leave Survey' }).filter({ visible: true }).count())) {
+    if (!(await page.getByRole('button', { name: 'Exit Survey mode' }).filter({ visible: true }).count())) {
       await tap(/^Open survey$/);
       // The first time asks for the template; later the last one is reused.
       // (Not the survey bar's template switch, which also carries the name.)
@@ -186,7 +194,9 @@ async function armPhone(H, tool) {
       // Close the survey sheet so the page is reachable.
       if (await page.locator('.mobile-survey-sheet').filter({ visible: true }).count()) await tap(/^Open survey$/);
     }
-    await tap(/^Survey category Doors$/);
+    const category = visibleButton(page, 'Survey category Doors');
+    if (await category.getAttribute('aria-pressed') !== 'true') await category.tap();
+    await expect(category).toHaveAttribute('aria-pressed', 'true');
     return;
   }
   if (tool === 'pan') return tap(/^Pan$/);
@@ -531,33 +541,36 @@ async function touchSuite(kind) {
     }
   });
 
-  test('Pencil only: the switch appears after a pen; a finger pans and adds nothing; the pen draws; a resting finger is ignored', async () => {
+  test('Pencil only: first pen switches, finger pans, pen draws and resting finger is ignored', async () => {
     const { page } = H;
-    const toggle = page.locator('[data-pencil-mode-toggle]').filter({ visible: true });
-    expect(await toggle.count(), 'no switch before a pen was used').toBe(0);
+    const toggle = kind === 'phone'
+      ? visibleButton(page, 'More document options')
+      : page.locator('[data-pencil-mode-toggle]').filter({ visible: true });
+    const openModes = async () => {
+      if (kind === 'phone') await toggle.tap(); else await toggle.click();
+    };
+    const option = mode => page.locator(`[data-pencil-mode-option="${mode}"]`).filter({ visible: true });
+    const storedMode = () => page.evaluate(() => localStorage.getItem('surveyDrawMode'));
+    await expect(toggle).toHaveCount(1);
     await arm('pen');
     await H.toTop();
     let p = await pagePoint(0.3, 0.3);
     let m0 = await H.marks();
-    await H.pdrag(p.x, p.y, p.x + 120, p.y + 40);
-    await sleep(700);
-    expect(await H.marks(), 'the pen draws').toBe(m0 + 1);
-    await expect(toggle).toHaveCount(1);
-    expect(await toggle.getAttribute('data-draw-mode')).toBe('touch');
-    // Still 'Pencil or Touch': a finger draws.
-    m0 = await H.marks();
+    // Fresh install: touch draws until the first pen stroke on the page (P4).
     await H.fdrag(p.x, p.y + 80, p.x + 120, p.y + 120);
     await sleep(700);
     expect(await H.marks(), 'Pencil or Touch: the finger draws').toBe(m0 + 1);
-    // Switch to Pencil only.
-    if (kind === 'phone') await toggle.tap(); else await toggle.click();
-    const only = page.locator('[data-pencil-mode-option="pen"]').filter({ visible: true });
-    await expect(only).toHaveCount(1);
-    await page.screenshot({ path: test.info().outputPath(`gesture-contract-${kind}-menu.png`) }).catch(() => {});
-    if (kind === 'phone') await only.tap(); else await only.click();
+    m0 = await H.marks();
+    await H.pdrag(p.x, p.y, p.x + 120, p.y + 40);
+    await sleep(700);
+    expect(await H.marks(), 'the pen draws').toBe(m0 + 1);
+    expect(await storedMode()).toBe('pen');
+    await openModes();
+    await expect(option('pen')).toHaveAttribute('aria-checked', 'true');
+    await page.screenshot({ path: test.info().outputPath(`gesture-contract-${kind}-menu.png`) });
+    if (kind === 'phone') await option('pen').tap(); else await option('pen').click();
     await sleep(400);
-    expect(await toggle.getAttribute('data-draw-mode')).toBe('pen');
-    expect(await page.evaluate(() => localStorage.getItem('surveyDrawMode'))).toBe('pen');
+    expect(await storedMode()).toBe('pen');
     for (const tool of TOOLS) {
       await arm(tool);
       await H.toTop();
@@ -621,12 +634,16 @@ async function touchSuite(kind) {
     const s1 = await H.page.evaluate(() => window.__gc.sc().querySelector('.survey-pdfjs-page-div').getBoundingClientRect().width);
     record(`${kind}.pencilOnlyPinch.ratio`, +(s1 / s0).toFixed(2));
     expect(s1 / s0, 'two fingers pinch').toBeLessThan(0.7);
-    // Back to Pencil or Touch for the next run on this device.
-    if (kind === 'phone') await toggle.tap(); else await toggle.click();
-    const both = page.locator('[data-pencil-mode-option="touch"]').filter({ visible: true });
-    if (kind === 'phone') await both.tap(); else await both.click();
+    // A manual return to touch survives later pen strokes.
+    await openModes();
+    if (kind === 'phone') await option('touch').tap(); else await option('touch').click();
     await sleep(300);
-    expect(await toggle.getAttribute('data-draw-mode')).toBe('touch');
+    expect(await storedMode()).toBe('touch');
+    await H.toTop();
+    p = await pagePoint();
+    await H.pdrag(p.x, p.y, p.x + 60, p.y + 30);
+    await H.settle();
+    expect(await storedMode()).toBe('touch');
   });
 }
 

@@ -1,6 +1,18 @@
-# Survey — PDF Annotation App
+# Survey — PDF markup and site surveys
 
-An Electron + React desktop app for marking up engineering and construction PDFs. Survey provides high-fidelity annotation tools (highlight, pen, callouts, counter chains, shapes, text, sticky notes) on an owned **pdf.js** viewer, with a Supabase cloud database as the live source of truth so annotations sync across devices.
+Survey is the PDF markup, site survey and install tracking app of the [Kal Voe Suite](https://kalvoe.com), with [Walkthru](https://github.com/IsaiahCalvo/Walkthu) and [Plot](https://github.com/IsaiahCalvo/Plot). It runs on the web at [survey.kalvoe.com](https://survey.kalvoe.com). Electron (macOS, Windows) and Capacitor (iOS, Android) builds wrap the same bundle. Survey provides high-fidelity annotation tools (highlight, pen, callouts, counter chains, shapes, text, sticky notes) on an owned **pdf.js** viewer, with a Supabase cloud database as the live source of truth so annotations sync across devices.
+
+| | |
+|---|---|
+| User guide | [kalvoe.com/docs/survey](https://kalvoe.com/docs/survey) |
+| Developer guide (architecture, `.kvjob`, APIs) | [kalvoe.com/docs/developers](https://kalvoe.com/docs/developers) |
+| AI agents and MCP | [kalvoe.com/docs/agents](https://kalvoe.com/docs/agents) |
+| Changelog | [kalvoe.com/changelog](https://kalvoe.com/changelog) |
+| Security | [kalvoe.com/security](https://kalvoe.com/security) |
+| Support | [kalvoe.com/support](https://kalvoe.com/support) |
+| Status | [survey.kalvoe.com/status](https://survey.kalvoe.com/status) |
+
+The kalvoe.com site, docs included, is built from this repo: edit `scripts/build-suite-site.mjs` and `scripts/suite-site/`, then run `node scripts/build-suite-site.mjs`.
 
 ## Quick Start
 

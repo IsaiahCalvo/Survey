@@ -99,6 +99,21 @@ export function deleteLayer(state, id) {
   return { ...current, layers: current.layers.filter((l) => l.id !== id) };
 }
 
+// Restore only the deleted row. Other layer edits, visibility and PDF
+// opacity may have changed while the Undo button was visible.
+export function restoreLayer(state, before, id) {
+  const current = normalizeLayerState(state);
+  const original = normalizeLayerState(before).layers;
+  const index = original.findIndex(layer => layer.id === id);
+  if (index < 0 || current.layers.some(layer => layer.id === id)) return current;
+  const layer = original[index];
+  const next = original.slice(index + 1).find(l => current.layers.some(now => now.id === l.id));
+  const position = next ? current.layers.findIndex(l => l.id === next.id) : Math.min(index, current.layers.length);
+  const name = distinctName(current.layers, layer.name);
+  current.layers.splice(position, 0, { ...layer, name });
+  return current;
+}
+
 export function setPdfOpacity(state, opacity) {
   return { ...normalizeLayerState(state), pdfOpacity: clampOpacity(opacity) };
 }

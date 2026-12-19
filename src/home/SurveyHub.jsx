@@ -30,6 +30,8 @@ import { templateShareTarget } from './templateShareTarget';
 import { preloadedComponent } from '../utils/preloadedComponent';
 import { HubChromeContext, HubShell } from './HubShell';
 import HubLoading from './HubLoading';
+import MotionPresence from '../components/MotionPresence.jsx';
+import { useRailDocumentsNav } from './DocumentsRailNav.jsx';
 import useAutoRetryLoad from './useAutoRetryLoad';
 import { installOverlayScrollbars } from '../utils/overlayScrollbars';
 import { TEMPLATE_EDITOR_REQUEST_EVENT, hasTemplateEditorRequest } from './templateEditorRequest';
@@ -233,6 +235,10 @@ export default function SurveyHub({
     startTransition(() => setTab(nextTab));
   };
 
+  // KAL-907 round 5 (audit S1): the rail's Documents fold for the pages that
+  // draw none of their own, so the Documents row is the same on every page.
+  const documentsRail = useRailDocumentsNav({ user, documents, loading: documentsInitialLoading, onNav: navigateToTab });
+
   const shareDocuments = (docs) => {
     if (!docs || !docs.length) return;
     const single = docs.length === 1 ? docs[0] : null;
@@ -257,6 +263,9 @@ export default function SurveyHub({
   };
 
   const common = { onNav: navigateToTab, user, templatesLocked: false };
+  // The Documents header's gold button, as DocumentsLedger words it, so its
+  // loading header holds the same room (KAL-907).
+  const documentsPrimaryAction = onSuiteImport ? 'new-import' : onUpload ? 'upload' : null;
 
   /* Clicking "Settings" in the profile menu opens the settings page as a
      full-screen view over the hub. We still forward to the parent's
@@ -311,10 +320,10 @@ export default function SurveyHub({
   );
 
   return (
-    <HubChromeContext.Provider value={{ user, onSettings: openSettings, onConnectedStorage: openConnectedStorage, onSignOut, onSignIn, openProfileMenu, setOpenProfileMenu }}>
+    <HubChromeContext.Provider value={{ user, onSettings: openSettings, onConnectedStorage: openConnectedStorage, onSignOut, onSignIn, openProfileMenu, setOpenProfileMenu, documentsRail }}>
       {tab === 'documents' && (
         documentsInitialLoading ? (
-          <HubLoading {...common} tab="documents" />
+          <HubLoading {...common} tab="documents" primaryAction={documentsPrimaryAction} />
         ) : documentsLoadError && documents.length === 0 ? (
           <HubLoadError tabName="documents" error={documentsLoadError} onRetry={onRetryDocuments} />
         ) : (
@@ -407,20 +416,25 @@ export default function SurveyHub({
         )
       )}
 
-      {tab === 'library' && (
-        <Suspense fallback={<HubLoading {...common} tab="templates" />}>
+      {/* One boundary, always mounted, round both code-split tabs: a tab
+          change (navigateToTab, a transition) that waits for Library's or
+          Archive's code keeps the current tab on screen until it is ready.
+          With a boundary of their own, mounted by the change itself, the
+          first visit flashed another tab's loading frame ("Loading
+          templates..." for Library) for ~300 ms (KAL-863). The fallback only
+          shows when the tab is opened outright, not by a transition. */}
+      <Suspense fallback={<HubLoading {...common} tab={tab === 'library' ? 'templates' : 'documents'} />}>
+        {tab === 'library' && (
           <LibraryScreen {...common} templates={templates} onSaveTemplates={onSaveTemplates} />
-        </Suspense>
-      )}
+        )}
 
-      {/* KAL-280 — Archive owns its own data: it reads the archived slice
-          directly rather than filtering the hub's live lists, because those
-          lists deliberately exclude archived rows. */}
-      {tab === 'archive' && (
-        <Suspense fallback={<HubLoading {...common} tab="documents" />}>
+        {/* KAL-280 — Archive owns its own data: it reads the archived slice
+            directly rather than filtering the hub's live lists, because those
+            lists deliberately exclude archived rows. */}
+        {tab === 'archive' && (
           <ArchiveScreenContainer {...common} />
-        </Suspense>
-      )}
+        )}
+      </Suspense>
 
       <ShareModal
         open={!!share && !share.manage}
@@ -441,15 +455,23 @@ export default function SurveyHub({
       {/* Settings page — shown full-screen over the hub. AccountSettings
           renders its own fixed overlay with a close (×) button in its
           header, which is the way back to the hub. */}
-      {settingsOpen && user && (
-        <Suspense fallback={null}>
-          <AccountSettings
-            isOpen
-            initialTab={settingsTab}
-            onClose={() => { setSettingsOpen(false); setSettingsTab(null); }}
-          />
-        </Suspense>
-      )}
+      {/* KAL-907 round 5 (audit S1): Settings leaves as it came, the card
+          fading to 0.98 and the dim fading out (120 ms, MotionPresence), where
+          it used to vanish in one frame. The wrapper is the element the
+          presence marks; it draws no box of its own. */}
+      <Suspense fallback={null}>
+        <MotionPresence open={Boolean(settingsOpen && user)} kind="dialog">
+          {settingsOpen && user ? (
+            <div className="account-settings-presence" data-account-settings-presence="" style={{ display: 'contents' }}>
+              <AccountSettings
+                isOpen
+                initialTab={settingsTab}
+                onClose={() => { setSettingsOpen(false); setSettingsTab(null); }}
+              />
+            </div>
+          ) : null}
+        </MotionPresence>
+      </Suspense>
       {teamsConfig && user && (
         <Suspense fallback={null}>
           <TeamsPinPanel projects={projects} documents={documents} loading={projectsInitialLoading} />

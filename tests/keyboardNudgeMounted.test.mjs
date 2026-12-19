@@ -371,3 +371,32 @@ test('a shape + callout burst: callout frames first, then the one normal save, t
   assert.equal(calls[0][2], 0.3 + 2 / 400);
   assert.deepEqual(calls[1], ['save', 'nudge', 'normal']);
 });
+
+test('dragging a rerouted callout bend starts on its painted elbow and keeps the saved box', async () => {
+  const commits = [];
+  const callout = {
+    id: 'routed', pageNumber: 1, text: 'Door', style: { fontSize: 12 },
+    arrowTip: { x: 175 / 400, y: 30 / 400 }, knee: { x: .45, y: .30 },
+    textBoxPosition: { x: .30, y: .25 }, textBoxWidth: .30, textBoxHeight: .10,
+  };
+  const { svg } = await mountLayer([], {
+    callouts: [callout], selectedCalloutIds: new Set(['routed']),
+    onUpdateCallout: (id, patch) => commits.push({ id, patch }),
+  });
+  const pad = svg.querySelector('[data-callout-handle-overlay] [data-callout-part="knee"]');
+  const check = (x, y) => {
+    assert.equal(Number(pad.getAttribute('cx')), x);
+    assert.equal(Number(pad.getAttribute('cy')), y);
+    const dots = [...svg.querySelectorAll('[data-callout-grabber]')];
+    assert.ok(dots.some(dot => Number(dot.getAttribute('cx')) === x && Number(dot.getAttribute('cy')) === y));
+  };
+  check(175, 65);
+  await act(async () => pad.dispatchEvent(pointer('pointerdown', 175, 65)));
+  check(175, 65);
+  await act(async () => pad.dispatchEvent(pointer('pointermove', 195, 65)));
+  check(195, 65);
+  await act(async () => pad.dispatchEvent(pointer('pointerup', 195, 65)));
+  assert.equal(commits.length, 1);
+  assert.deepEqual(commits[0], { id: 'routed', patch: { knee: { x: 195 / 400, y: 65 / 400 } } });
+  assert.deepEqual(callout.knee, { x: .45, y: .30 });
+});

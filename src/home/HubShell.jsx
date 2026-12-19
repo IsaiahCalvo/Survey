@@ -2,6 +2,7 @@
    Ported from the Claude Design prototype (survey-hub/shell.jsx). All markup is
    rendered inside a `.survey-hub` root so hub.css stays fully scoped. */
 import { useState, useRef, useEffect, useLayoutEffect, useContext, useMemo, createContext } from 'react';
+import { createPortal } from 'react-dom';
 import { useAuth } from '../contexts/AuthContext';
 import AppIcon from '../Icons';
 import DismissBarrier from '../components/DismissBarrier';
@@ -15,8 +16,12 @@ import useBrowserOnline from '../hooks/useBrowserOnline.js';
 import { isDocumentDrag, readDocumentDragIds } from './documentSelection.js';
 import { isFeatureOn, releaseChannel } from '../featureFlags.js';
 import { NIGHTLY_COLOR } from '../nightlyBrand.js';
-import { suiteAppLinks } from '../suite/suiteApps.js';
 import './suiteImport.css';
+import { walkthruAppUrl } from '../suite/suiteApps.js';
+import { exitMs } from '../utils/motion.js';
+import Expander from '../components/Expander.jsx';
+import { docsNavCountPlacement, nextDocsNavOpen, readDocsNavOpen, writeDocsNavOpen } from './homeLibrary.js';
+import { accountDisplayName } from './accountName.js';
 
 const IS_MAC = typeof navigator !== 'undefined'
   && /(Mac|iPhone|iPod|iPad)/i.test(`${navigator.platform || ''} ${navigator.userAgent || ''}`);
@@ -121,7 +126,7 @@ export const PdfThumb = ({ height = 110, marks = [], stamp = '' }) => (
 
 
 /* Search field — visual only at this layer; callers wire value/onChange. */
-export const Search = ({ placeholder = 'Search…', width = 240, value, onChange, dismissActionSelector = '' }) => {
+export const Search = ({ placeholder = 'Search', label, width = 240, value, onChange, dismissActionSelector = '' }) => {
   const rootRef = useRef(null);
   const inputRef = useRef(null);
   const [focused, setFocused] = useState(false);
@@ -176,6 +181,7 @@ export const Search = ({ placeholder = 'Search…', width = 240, value, onChange
           onChange={(e) => onChange && onChange(e.target.value)}
           onFocus={() => setFocused(true)}
           onBlur={() => setFocused(false)}
+          aria-label={label}
           placeholder={placeholder}
           style={{ background: 'transparent', border: 0, outline: 'none', color: 'var(--bone-100)', font: 'inherit', flex: 1, minWidth: 0, textOverflow: 'ellipsis' }}
         />
@@ -256,15 +262,17 @@ const isExpoNativeShell = () => {
    that's where they'll be able to see their archives"). Desktop keeps Archive
    pinned at the bottom of the left rail, so putting it in the desktop menu too
    would be the same destination offered twice. */
-const SuiteAppLinks = ({ inMenu = false }) => suiteAppLinks(releaseChannel()).map(({ name, href }) => (
-  <a key={name} href={href} role={inMenu ? 'menuitem' : undefined}
-    className={inMenu ? 'hub-menu__item' : undefined} aria-current={name === 'Survey' ? 'page' : undefined}>
-    {name}
-  </a>
-));
 
-const ProfileMenu = ({ userName, userMeta, showArchive = false, showShortcuts = false, tab, onNav }) => {
+/* `docTopBar` in HubChromeContext (#2346): the same menu at the right end of
+   an open document's top bar (AppShell). The button is the picture alone and
+   the menu drops down from it, as the account menu sits in Walkthru and Plot. */
+export const ProfileMenu = ({ userName, userMeta, showArchive = false, showShortcuts = false, tab, onNav }) => {
   const { user, onSettings, onConnectedStorage, onSignOut, onSignIn, openProfileMenu, setOpenProfileMenu } = useContext(HubChromeContext);
+  // Set only by an open document's top bar (AppShell): a small picture whose
+  // menu drops down.
+  const docTopBar = useContext(HubChromeContext).docTopBar === true;
+  const compact = docTopBar;
+  const placement = docTopBar ? 'down' : 'up';
   // Nightly 'help-menu': "Help & support" in this menu.
   const helpOn = useMemo(() => isFeatureOn('help-menu'), []);
   const [helpOpen, setHelpOpen] = useState(false);
@@ -280,7 +288,7 @@ const ProfileMenu = ({ userName, userMeta, showArchive = false, showShortcuts = 
   // loading screen and the loaded list are two different shells, so a menu
   // opened while the list was still loading closed the moment it arrived.
   // Each shell has a desktop and a phone menu; only the one opened shows.
-  const menuId = showArchive ? 'mobile' : 'desktop';
+  const menuId = compact ? 'document' : (showArchive ? 'mobile' : 'desktop');
   const [localOpen, setLocalOpen] = useState(false);
   const shared = typeof setOpenProfileMenu === 'function';
   const open = shared ? openProfileMenu === menuId : localOpen;
@@ -295,9 +303,41 @@ const ProfileMenu = ({ userName, userMeta, showArchive = false, showShortcuts = 
   // KAL-66: keyboard focus goes into the menu as it opens and back to this
   // button when it closes (useMenuFocus; mouse/touch unchanged).
   useMenuFocus(menuRef, open);
+  // The down-opening menu sits on <body>, so it is placed under its button
+  // by the button's own box, and again if the window changes size.
+  const [anchor, setAnchor] = useState(null);
+  useLayoutEffect(() => {
+    if (!open || placement !== 'down' || !ref.current) return undefined;
+    const place = () => {
+      const r = ref.current?.getBoundingClientRect();
+      if (r) setAnchor({ top: r.bottom + 6, right: Math.max(8, window.innerWidth - r.right) });
+    };
+    place();
+    window.addEventListener('resize', place);
+    return () => window.removeEventListener('resize', place);
+  }, [open, placement]);
+  // The menu fades out over --motion-menu-exit (80 ms) when it closes, as
+  // ExportMenu's does: the last open copy stays, marked closing, then goes.
+  const [presence, setPresence] = useState(open ? 'open' : 'closed');
+  if (open && presence !== 'open') setPresence('open');
+  else if (!open && presence === 'open') setPresence(exitMs('menu') > 0 ? 'closing' : 'closed');
+  useEffect(() => {
+    if (presence !== 'closing') return undefined;
+    const timer = setTimeout(() => setPresence('closed'), exitMs('menu'));
+    return () => clearTimeout(timer);
+  }, [presence]);
+  const closing = !open && presence === 'closing';
   useEffect(() => {
     if (!open) return undefined;
     const onKeyDown = (event) => {
+      // Tab out of the menu closes it and goes on from the button, as the
+      // Share menu does; Tab in the page behind it is left alone.
+      if (event.key === 'Tab' && menuRef.current?.contains(document.activeElement)) {
+        setOpen(false);
+        setConfirmSignOut(false);
+        ref.current?.querySelector('button[aria-haspopup], button[aria-expanded]')?.focus();
+        return;
+      }
       if (event.key !== 'Escape') return;
       setOpen(false);
       setConfirmSignOut(false);
@@ -324,11 +364,109 @@ const ProfileMenu = ({ userName, userMeta, showArchive = false, showShortcuts = 
     );
   }
 
-  const name = user?.name || user?.email?.split('@')[0] || userName;
+  // KAL-907 round 5 (S2): never the email as the name (accountName.js).
+  const name = accountDisplayName(user, userName);
   const email = user?.email || '';
   const initials = initialsOf(name);
+  const menuLayer = (
+        <>
+          {closing ? null : <div
+            className="profile-menu-scrim"
+            aria-hidden="true"
+            onClick={(event) => {
+              event.preventDefault();
+              event.stopPropagation();
+              setOpen(false);
+              setConfirmSignOut(false);
+            }}
+          />}
+          <div ref={closing ? undefined : menuRef} {...(closing ? { 'data-motion-state': 'closing', 'data-motion-kind': 'menu', 'aria-hidden': 'true', inert: true } : {})} className="profile-menu-popup" role="menu" aria-label="Account menu" data-side={placement === 'down' ? 'bottom' : 'top'} style={{ position: 'absolute', ...(placement === 'down' ? { position: 'fixed', top: anchor?.top ?? 0, right: anchor?.right ?? 8, visibility: anchor ? 'visible' : 'hidden' } : { bottom: 'calc(100% + 6px)', left: 0 }), width: 270, background: 'var(--surface-2)', border: '1px solid var(--border)', borderRadius: 'var(--radius-md)', boxShadow: 'var(--shadow-popover)', overflow: 'hidden', zIndex: 50 }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 10, padding: 12 }}>
+              <Avatar initials={initials} id={user?.id || email || name} size={34} />
+              <div style={{ minWidth: 0 }}>
+                <div style={{ fontSize: 13, fontWeight: 600, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{name}</div>
+                {email ? <div style={{ fontSize: 11, color: 'var(--ink-200)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{email}</div> : null}
+              </div>
+            </div>
+            <div style={{ height: 1, background: 'var(--border)' }} />
+            <div className="profile-menu-actions" style={{ padding: 4 }}>
+              {showArchive && (
+                <button
+                  type="button"
+                  role="menuitem"
+                  className={`hub-menu__item${tab === 'archive' ? ' active' : ''}`}
+                  style={tab === 'archive' ? { color: 'var(--text-1)', fontWeight: 600 } : undefined}
+                  onClick={() => { setOpen(false); setConfirmSignOut(false); onNav && onNav('archive'); }}
+                >
+                  <Icon name="clock" size={14} color={tab === 'archive' ? 'var(--gold)' : 'var(--ink-200)'} />Archive
+                </button>
+              )}
+              <button type="button" role="menuitem" className="hub-menu__item" onClick={() => { setOpen(false); setConfirmSignOut(false); onSettings && onSettings(); }}>
+                <Icon name="settings" size={14} color="var(--ink-200)" />Settings / Account
+              </button>
+              {onConnectedStorage && (
+                <button type="button" role="menuitem" className="hub-menu__item" onClick={() => { setOpen(false); setConfirmSignOut(false); onConnectedStorage(); }}>
+                  <Icon name="cloud" size={14} color="var(--ink-200)" />Connected Storage
+                </button>
+              )}
+              {/* KAL-444: Home's visible way into the shortcuts sheet (the
+                  viewer's is the keyboard button on its left rail). Desktop
+                  only — the phone instance has no keyboard to describe. */}
+              {showShortcuts && (
+                <button type="button" role="menuitem" className="hub-menu__item" onClick={() => { setOpen(false); setConfirmSignOut(false); openKeyboardShortcuts(); }}>
+                  <Icon name="keyboard" size={14} color="var(--ink-200)" />Keyboard shortcuts
+                </button>
+              )}
+              {helpOn && (
+                <button type="button" role="menuitem" className="hub-menu__item" data-help-menu-item onClick={() => { setOpen(false); setConfirmSignOut(false); setHelpOpen(true); }}>
+                  <Icon name="infoCircle" size={14} color="var(--ink-200)" />Help &amp; support
+                </button>
+              )}
+              {confirmSignOut ? (
+                <div className="profile-signout-confirm" role="group" aria-label="Sign out of Survey?">
+                  <div className="profile-signout-copy">Sign out of Survey?</div>
+                  <div className="profile-signout-buttons">
+                    <button type="button" onClick={() => setConfirmSignOut(false)}>Cancel</button>
+                    <button type="button" className="danger" onClick={() => { setOpen(false); onSignOut && onSignOut(); }}>Sign out</button>
+                  </div>
+                </div>
+              ) : (
+                <button type="button" role="menuitem" className="hub-menu__item is-danger profile-menu-signout" onClick={() => setConfirmSignOut(true)}>
+                  <Icon name="signout" size={14} color="var(--danger)" />Sign out
+                </button>
+              )}
+            </div>
+            <div className="profile-menu-build-footer">
+              <span>{HUB_APP_VERSION ? `Survey ${HUB_APP_VERSION}` : 'Survey'}</span>
+              <span>Build {HUB_BUILD_STAMP}</span>
+            </div>
+          </div>
+        </>
+  );
   return (
     <div className="who" ref={ref} style={{ position: 'relative' }}>
+      {compact ? (
+        <button
+          type="button"
+          // An icon button (.chrome-icon-btn: its initials are a picture, not
+          // a word), so it takes the top bar's hover and press, the same as
+          // Share beside it (states.css). data-glyph-only would be taken off
+          // again by glyphOnlyButtons.js, which sees the initials as text.
+          className={`chrome-control chrome-icon-btn${open ? ' is-active' : ''}`}
+          data-doc-account-menu=""
+          aria-label="Open account menu"
+          aria-haspopup="menu"
+          aria-expanded={open}
+          onClick={() => {
+            if (open) setConfirmSignOut(false);
+            setOpen(!open);
+          }}
+          {...tip(email || name, 'below')}
+          style={{ border: 'none', background: 'transparent', cursor: 'pointer', padding: 0, color: 'inherit' }}
+        >
+          <Avatar initials={initials} id={user?.id || email || name} size={24} />
+        </button>
+      ) : (
       <button
         type="button"
         aria-label="Open account menu"
@@ -347,84 +485,18 @@ const ProfileMenu = ({ userName, userMeta, showArchive = false, showShortcuts = 
           <div className="who-meta">{resolvedMeta}</div>
         </div>
       </button>
-      {open && (
-        <>
-          <div
-            className="profile-menu-scrim"
-            aria-hidden="true"
-            onClick={(event) => {
-              event.preventDefault();
-              event.stopPropagation();
-              setOpen(false);
-              setConfirmSignOut(false);
-            }}
-          />
-          <div ref={menuRef} className="profile-menu-popup" role="menu" aria-label="Account menu" style={{ position: 'absolute', bottom: 'calc(100% + 6px)', left: 0, width: 270, background: 'var(--ink-700)', border: '1px solid var(--ink-500)', borderRadius: 10, boxShadow: '0 16px 40px rgba(0,0,0,0.5)', overflow: 'hidden', zIndex: 50 }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 10, padding: 12 }}>
-              <Avatar initials={initials} id={user?.id || email || name} size={34} />
-              <div style={{ minWidth: 0 }}>
-                <div style={{ fontSize: 13, fontWeight: 600, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{name}</div>
-                {email ? <div style={{ fontSize: 11, color: 'var(--ink-200)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{email}</div> : null}
-              </div>
-            </div>
-            <div style={{ height: 1, background: 'var(--ink-500)' }} />
-            {showArchive && <div className="suite-app-switcher-menu" role="group" aria-label="Kal Voe apps">
-              <SuiteAppLinks inMenu />
-            </div>}
-            <div className="profile-menu-actions" style={{ padding: 4 }}>
-              {showArchive && (
-                <button
-                  type="button"
-                  role="menuitem"
-                  className={`hub-menu__item${tab === 'archive' ? ' active' : ''}`}
-                  style={tab === 'archive' ? { color: 'var(--text-1)', fontWeight: 600 } : undefined}
-                  onClick={() => { setOpen(false); setConfirmSignOut(false); onNav && onNav('archive'); }}
-                >
-                  <Icon name="clock" size={15} color={tab === 'archive' ? 'var(--gold)' : 'var(--ink-200)'} />Archive
-                </button>
-              )}
-              <button type="button" role="menuitem" className="hub-menu__item" onClick={() => { setOpen(false); setConfirmSignOut(false); onSettings && onSettings(); }}>
-                <Icon name="settings" size={15} color="var(--ink-200)" />Settings / Account
-              </button>
-              {onConnectedStorage && (
-                <button type="button" role="menuitem" className="hub-menu__item" onClick={() => { setOpen(false); setConfirmSignOut(false); onConnectedStorage(); }}>
-                  <Icon name="oneDrive" size={15} color="var(--ink-200)" />Connected Storage
-                </button>
-              )}
-              {/* KAL-444: Home's visible way into the shortcuts sheet (the
-                  viewer's is the keyboard button on its left rail). Desktop
-                  only — the phone instance has no keyboard to describe. */}
-              {showShortcuts && (
-                <button type="button" role="menuitem" className="hub-menu__item" onClick={() => { setOpen(false); setConfirmSignOut(false); openKeyboardShortcuts(); }}>
-                  <Icon name="keyboard" size={15} color="var(--ink-200)" />Keyboard shortcuts
-                </button>
-              )}
-              {helpOn && (
-                <button type="button" role="menuitem" className="hub-menu__item" data-help-menu-item onClick={() => { setOpen(false); setConfirmSignOut(false); setHelpOpen(true); }}>
-                  <Icon name="infoCircle" size={15} color="var(--ink-200)" />Help &amp; support
-                </button>
-              )}
-              {confirmSignOut ? (
-                <div className="profile-signout-confirm" role="group" aria-label="Sign out of Survey?">
-                  <div className="profile-signout-copy">Sign out of Survey?</div>
-                  <div className="profile-signout-buttons">
-                    <button type="button" onClick={() => setConfirmSignOut(false)}>Cancel</button>
-                    <button type="button" className="danger" onClick={() => { setOpen(false); onSignOut && onSignOut(); }}>Sign out</button>
-                  </div>
-                </div>
-              ) : (
-                <button type="button" role="menuitem" className="hub-menu__item is-danger profile-menu-signout" onClick={() => setConfirmSignOut(true)}>
-                  <Icon name="signout" size={15} color="var(--danger)" />Sign out
-                </button>
-              )}
-            </div>
-            <div className="profile-menu-build-footer">
-              <span>{HUB_APP_VERSION ? `Survey ${HUB_APP_VERSION}` : 'Survey'}</span>
-              <span>Build {HUB_BUILD_STAMP}</span>
-            </div>
-          </div>
-        </>
       )}
+      {(open || closing) && (placement === 'down' && typeof document !== 'undefined'
+        // In an open document's top bar the menu goes to <body>: the bar
+        // clips and its cluster is transformed, so a fixed menu inside it
+        // was cut off. It keeps .survey-hub for its colours and rows.
+        ? createPortal(
+          <div className="survey-hub doc-account-menu doc-account-menu--layer">
+            {menuLayer}
+          </div>,
+          document.body,
+        )
+        : menuLayer)}
       {helpOn && (
         <HelpSupportDialog open={helpOpen} onClose={() => setHelpOpen(false)} onShortcuts={showShortcuts ? openKeyboardShortcuts : null} />
       )}
@@ -617,12 +689,55 @@ const ProjectDropList = ({ projects = [], onDrop }) => {
 // are dragged; the rail then lists the projects as drop targets.
 // documentsNav (optional): a node shown under Documents in the side bar (the
 // Home views and Tags list, Nightly flags home-shared-views / home-tags).
+// It folds under the Documents row (KAL-907 round 3): a chevron at the row's
+// right end opens and shuts it, folded by default and remembered per device
+// (kalvoe.home.docsNavOpen). documentsCount is the All files count, shown on
+// the Documents row while folded (null while it loads: a grey digit);
+// documentsNavActive (a shared view or a label is picked) opens the fold by
+// itself so the picked row is never hidden.
 // Read once at load, like every feature flag (a /flags change shows on reload).
 const SUITE_LIBRARY_ON = (() => { try { return isFeatureOn('suite'); } catch { return false; } })();
 
-export const HubShell = ({ tab, onNav, title, mobileTitle = null, subtitle, actions, children, userName = 'You', userMeta = undefined, templatesLocked = false, mobileSwipeSurfaceRef = undefined, dropProps = undefined, projectDrop = null, documentsNav = null }) => {
+/* The Documents fold's open state: the remembered choice, opened by itself
+   when something under it becomes picked (not remembered), and the chevron's
+   toggle, which is remembered. Worked out during render, so the frame that
+   picks a label already draws the fold open. */
+function useDocsNavOpen(active) {
+  const [open, setOpen] = useState(() => readDocsNavOpen(globalThis.localStorage));
+  const [wasActive, setWasActive] = useState(false);
+  if (Boolean(active) !== wasActive) {
+    setWasActive(Boolean(active));
+    const next = nextDocsNavOpen({ open, wasActive, active: Boolean(active) });
+    if (next !== open) setOpen(next);
+  }
+  const toggle = () => {
+    const next = !open;
+    setOpen(next);
+    writeDocsNavOpen(globalThis.localStorage, next);
+  };
+  return [open, toggle];
+}
+
+/* The All files count on the Documents row (and on All files): a grey
+   digit-size bar while it loads (#2399), never a 0 that changes. */
+const NavCount = ({ value }) => (value == null
+  ? <span className="nav-count is-pending" aria-hidden="true" data-count-pending="" />
+  : <span className="nav-count">{value}</span>);
+
+export const HubShell = ({ tab, onNav, title, mobileTitle = null, subtitle, actions, children, userName = 'You', userMeta = undefined, templatesLocked = false, mobileSwipeSurfaceRef = undefined, dropProps = undefined, projectDrop = null, documentsNav: ownDocumentsNav = undefined, documentsCount: ownDocumentsCount = undefined, documentsNavActive: ownDocumentsNavActive = false }) => {
   const tip = useTooltip();
   const expoNativeShell = isExpoNativeShell();
+  /* KAL-907 round 5 (audit S1): a page that draws no Documents fold of its
+     own (Projects, Templates, Archive, Library) takes the hub's copy
+     (SurveyHub, DocumentsRailNav.jsx), so the Documents row keeps its count
+     and chevron on every Home page. null from a page means "no fold". */
+  const { documentsRail = null } = useContext(HubChromeContext);
+  const borrowed = ownDocumentsNav === undefined;
+  const documentsNav = borrowed ? (documentsRail?.nav ?? null) : ownDocumentsNav;
+  const documentsCount = borrowed ? (documentsRail ? documentsRail.count : undefined) : ownDocumentsCount;
+  const documentsNavActive = borrowed ? false : ownDocumentsNavActive;
+  const [docsNavOpen, toggleDocsNav] = useDocsNavOpen(documentsNavActive);
+  const docsNavId = 'hub-documents-nav';
 
   // These classes define the mobile viewport itself. A passive effect can run
   // after the browser paints, exposing one unframed page between tab shells.
@@ -665,7 +780,7 @@ export const HubShell = ({ tab, onNav, title, mobileTitle = null, subtitle, acti
      `?mobileNav=rail` drawer), so Archive leaves both at once. */
   const navItems = primaryNavItems;
   const mobileNavMode = mobileNavModeFromUrl();
-  const navBtn = (key, icon, label, disabled = false) => (
+  const navBtn = (key, icon, label, disabled = false, trailing = null) => (
     <button
       key={key}
       className={tab === key ? 'active' : ''}
@@ -682,8 +797,35 @@ export const HubShell = ({ tab, onNav, title, mobileTitle = null, subtitle, acti
       <span className="ico"><Icon name={icon} size={14} color="currentColor" /></span>
       {label}
       {disabled ? <span style={{ marginLeft: 'auto' }}><Icon name="lock" size={11} color="var(--ink-200)" /></span> : null}
+      {trailing}
     </button>
   );
+  /* Documents with its fold: the row (its count while folded), the chevron
+     over the row's right end (a sibling, as a button cannot hold a button),
+     then the fold, which glides open and shut with the shared Expander. The
+     wrapper is always there, so aria-controls always names something. */
+  const documentsRow = (key, icon, label, disabled) => {
+    const countHere = docsNavCountPlacement(docsNavOpen) === 'documents' && documentsCount !== undefined;
+    return [
+      <div key={key} className="nav-docs-row" data-docs-nav-row="">
+        {navBtn(key, icon, label, disabled, countHere ? <NavCount value={documentsCount} /> : null)}
+        <button
+          type="button"
+          className="nav-fold-toggle"
+          data-docs-nav-toggle=""
+          aria-expanded={docsNavOpen}
+          aria-controls={docsNavId}
+          aria-label={docsNavOpen ? 'Hide document filters' : 'Show document filters'}
+          onClick={toggleDocsNav}
+        >
+          <Icon name={docsNavOpen ? 'chevronDown' : 'chevronRight'} size={12} color="currentColor" />
+        </button>
+      </div>,
+      <div key="documents-nav" id={docsNavId} className="nav-docs-fold" data-docs-nav-fold="">
+        <Expander open={docsNavOpen}>{documentsNav}</Expander>
+      </div>,
+    ];
+  };
   return (
     // The hub-tab-* class lets mobile CSS size the fixed header per tab
     // (Documents carries an extra select/bulk row; the others don't).
@@ -693,15 +835,12 @@ export const HubShell = ({ tab, onNav, title, mobileTitle = null, subtitle, acti
           {releaseChannel() === 'nightly'
             ? <div className="brand"><span className="brand-dot" style={{ background: NIGHTLY_COLOR }}></span>Survey Nightly</div>
             : <div className="brand"><span className="brand-dot"></span>Survey</div>}
-          <nav className="suite-app-switcher" aria-label="Kal Voe apps">
-            <SuiteAppLinks />
-          </nav>
           <nav className="nav">
             {primaryNavItems.map(([key, icon, label, disabled]) => (
               key === 'projects' && projectDrop
                 ? [navBtn(key, icon, label, disabled), <ProjectDropList key="project-drop" projects={projectDrop.projects} onDrop={projectDrop.onDrop} />]
                 : key === 'documents' && documentsNav
-                  ? [navBtn(key, icon, label, disabled), <div key="documents-nav">{documentsNav}</div>]
+                  ? documentsRow(key, icon, label, disabled)
                   : navBtn(key, icon, label, disabled)
             ))}
           </nav>

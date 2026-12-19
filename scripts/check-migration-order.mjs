@@ -26,6 +26,8 @@ export const BASELINE_MIGRATION = '20241220000000_baseline.sql';
 const SHARED_MIGRATIONS = {
   '20261204010000_walkthru_invite_confirmed_email_and_r2_ns.sql': '22678d655eb18d2d6f19c38d7e6aea3425b157213c1baf86d167deb58a1ef939',
   '20261204010100_walkthru_agent_write_tools.sql': 'fcbbb1dc5a6fd585fbb6feed5399bebfb17a75556c39bde1c8ad956e67dbb476',
+  // KAL-947: Walkthru's KAL-907 Home labels, applied here as 20261217012153.
+  '20261217012153_kal_907_home_labels_and_opens.sql': 'fccec4809fd2a27b9b04550a50ad7a3ab2ce40ce5f2ca20c3bff304ce311e3cb',
 };
 
 export function isSharedMigration(file, contents) {

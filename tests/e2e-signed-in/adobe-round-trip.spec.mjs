@@ -11,6 +11,7 @@ import { DESKTOP, PHONE } from '../../debug/scenarios/test-plan/tp-local-doc.mjs
 import { E2E_ACCOUNTS } from './accounts.mjs';
 import { RUN } from './accountFixtures.mjs';
 import { adminClient, apiClientFor, expect, signIn, test } from './helpers.mjs';
+import { chooseFileFromHome } from './homeNewImport.mjs';
 
 // Only the shown viewer counts: on a phone a closed document can stay
 // mounted, hidden, next to the one on screen.
@@ -44,38 +45,9 @@ async function expectPageDrawn(page) {
   await expect(pageDiv.locator('[data-svg-annotation-layer="1"]').first()).toBeAttached();
 }
 
-async function upload(page, name, buffer, phone = false) {
-  if (!phone) {
-    const [chooser] = await Promise.all([
-      page.waitForEvent('filechooser'),
-      page.getByRole('button', { name: 'Upload', exact: true }).filter({ visible: true }).first().click(),
-    ]);
-    await chooser.setFiles({ name, mimeType: 'application/pdf', buffer });
-    return;
-  }
-  // Phone (#2046): the Documents header shows New, with Upload PDF first in
-  // its sheet, when the person can create or open from Drive; otherwise a
-  // bare Upload. The header can switch while it loads, so the click takes
-  // whichever is there at that moment, then follows what opened.
-  const header = page.locator('.documents-mobile-search-actions').filter({ visible: true }).first();
-  const entry = header.getByRole('button', { name: 'Upload', exact: true })
-    .or(header.locator('[data-home-new="phone"]'))
-    .filter({ visible: true })
-    .first();
-  await expect(entry).toBeVisible({ timeout: 60_000 });
-  const sheetRow = page.locator('[data-home-new-sheet]').getByRole('menuitem', { name: 'Upload PDF', exact: true });
-  const chooserWait = page.waitForEvent('filechooser');
-  // Handled now so a failed click never leaves it unhandled; the awaits
-  // below still see its result.
-  chooserWait.catch(() => {});
-  await entry.click();
-  // A sheet that never shows resolves 'none' (not a failure): the direct
-  // Upload path then waits on the chooser alone, as on main.
-  const sheetWait = sheetRow.waitFor({ state: 'visible', timeout: 60_000 }).then(() => 'sheet', () => 'none');
-  const opened = await Promise.race([chooserWait.then(() => 'chooser'), sheetWait]);
-  if (opened === 'sheet') await sheetRow.click();
-  const chooser = await chooserWait;
-  await chooser.setFiles({ name, mimeType: 'application/pdf', buffer });
+// Desktop and phone (#2280, #2419): New / Import, then Choose a file.
+async function upload(page, name, buffer) {
+  await chooseFileFromHome(page, { name, mimeType: 'application/pdf', buffer });
 }
 
 // The new version (or a reload) may land on the documents list instead of
@@ -108,6 +80,9 @@ test('Acrobat colour change and delete come back with "Upload as new version"', 
   try {
     await page.addInitScript(() => {
       try { localStorage.setItem('survey.flag.outside-edits', '1'); } catch { /* */ }
+      // upload-check and upload-review (stable) ask first; this spec checks the
+      // new-version offer, so they stay off here.
+      try { localStorage.setItem('survey.flag.upload-check', '0'); localStorage.setItem('survey.flag.upload-review', '0'); } catch { /* */ }
     });
     await signIn(page, E2E_ACCOUNTS.owner);
     await upload(page, name, await sourcePdf(`Round trip ${size}`), phone);
@@ -136,9 +111,14 @@ test('Acrobat colour change and delete come back with "Upload as new version"', 
 
     // Export: readable in Acrobat, with Survey's fingerprint on each mark.
     await page.getByRole('button', { name: 'Share or export', exact: true }).click();
+    // Export PDF… opens the export dialog (stable since #2267); Annotated is
+    // its default.
+    await page.getByRole('menuitem', { name: 'Export PDF…', exact: true }).click();
+    const exportDialog = page.getByRole('dialog', { name: 'Export PDF' });
+    await expect(exportDialog).toBeVisible();
     const [download] = await Promise.all([
       page.waitForEvent('download'),
-      page.getByRole('menuitem', { name: 'Export annotated PDF', exact: true }).click(),
+      exportDialog.locator('.xpdf-go').click(),
     ]);
     const exported = readFileSync(await download.path());
     const doc = await PDFDocument.load(exported);

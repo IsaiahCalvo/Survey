@@ -69,16 +69,18 @@ const DEFAULT_MOCK_PAGES = Array.from({ length: 12 }, (_, i) => {
 
 function parseRange(str, totalPages) {
   const out = new Set();
-  if (!str || typeof str !== 'string') return out;
+  if (!str || typeof str !== 'string' || !(totalPages > 0) || !Number.isFinite(totalPages)) return out;
   const parts = str.split(',').map((s) => s.trim()).filter(Boolean);
   for (const part of parts) {
     const m = part.match(/^(\d+)\s*-\s*(\d+)$/);
     if (m) {
-      let a = Math.max(1, parseInt(m[1], 10));
-      let b = Math.min(totalPages, parseInt(m[2], 10));
+      let a = Math.min(totalPages, Math.max(1, parseInt(m[1], 10)));
+      let b = Math.min(totalPages, Math.max(1, parseInt(m[2], 10)));
       if (a > b) [a, b] = [b, a];
       for (let i = a; i <= b; i++) out.add(i);
     } else {
+      // Reject the whole request instead of printing a plausible subset.
+      if (!/^\d+$/.test(part)) return new Set();
       const n = parseInt(part, 10);
       if (Number.isFinite(n) && n >= 1 && n <= totalPages) out.add(n);
     }
@@ -87,15 +89,15 @@ function parseRange(str, totalPages) {
 }
 
 // UX 2026-04-24: two-stage input hygiene for every range input.
-//  - `filterRangeChars` runs on every keystroke and strips anything that
-//    isn't a digit / comma / dash / whitespace, so the user can never
-//    type letters or punctuation into a page range field.
+//  - Keep unknown separators visible so they cannot silently join digits.
 //  - `sanitizeRangeInput` runs on blur and normalizes the whole string:
 //    reversed ranges like "12-9" are flipped to "9-12" and whitespace
 //    around commas is tidied up. Applied everywhere the user types a
 //    page range so behavior is consistent across the panel.
 function filterRangeChars(raw) {
-  return (raw || '').replace(/[^0-9,\-\s]/g, '');
+  // Preserve pasted page ranges and lists instead of merging digits:
+  // "1–3" is three pages and "1;3" is two, never page 13.
+  return (raw || '').replace(/[–—]/g, '-').replace(/;/g, ',');
 }
 // UX 2026-04-24: clamp every typed number in the field to the document's
 // total page count so the user physically cannot enter a page that
@@ -136,7 +138,7 @@ function sanitizeRangeInput(raw, max) {
     }
     return trimmed;
   }).filter((s) => s !== '');
-  return segments.join(', ');
+  return segments.join(', ') || cleaned;
 }
 
 function compactRange(set) {
@@ -606,6 +608,9 @@ export default function PrintPanel({
     return parseRange(pagesToPrint, totalPages);
   }, [pagesToPrint, totalPages]);
   const includedCount = includedSet.size;
+  const invalidRange = (text) => !!text.trim() && text.trim() !== '0' && !parseRange(text, totalPages).size;
+  const printRangeInvalid = invalidRange(pagesToPrint);
+  const customRangeInvalid = kScope === 'select' && invalidRange(kSelectRange);
 
   // Clamp the current-page pointer to the included set.
   useEffect(() => {
@@ -1077,7 +1082,9 @@ export default function PrintPanel({
             <span className="pp-scope-label">Pages</span>
             <input
               type="text"
-              className={kOutOfRange ? 'has-error' : ''}
+              aria-label="Pages to customize"
+              aria-invalid={customRangeInvalid || kOutOfRange}
+              className={customRangeInvalid || kOutOfRange ? 'has-error' : ''}
               placeholder="e.g. 2, 7-9"
               value={kSelectRange}
               onChange={(e) => setKSelectRange(clampRangeToMax(filterRangeChars(e.target.value), totalPages))}
@@ -1329,6 +1336,8 @@ export default function PrintPanel({
             <div className="pp-topbar-row">
               <span className="pp-label">Pages to print</span>
               <input
+                aria-label="Pages to print"
+                aria-invalid={printRangeInvalid}
                 className="pp-range-input"
                 value={pagesToPrint}
                 onChange={(e) => setPagesToPrint(clampRangeToMax(filterRangeChars(e.target.value), totalPages))}
@@ -1485,11 +1494,13 @@ export default function PrintPanel({
             />
           </div>
           <div className="pp-footer-totals">
-            <strong>{includedCount}</strong> pages · <strong>{copies}</strong> {copies === 1 ? 'copy' : 'copies'}
+            {printRangeInvalid || customRangeInvalid
+              ? <span role="alert">Use page numbers or ranges, like 2, 7-9.</span>
+              : <><strong>{includedCount}</strong> pages · <strong>{copies}</strong> {copies === 1 ? 'copy' : 'copies'}</>}
           </div>
           <div className="pp-footer-cta">
             <button type="button" className="pp-btn-cancel" onClick={() => handleCancel('button')}>Cancel</button>
-            <button type="button" className="pp-btn-print" disabled={!includedCount} onClick={handlePrint}>
+            <button type="button" className="pp-btn-print" disabled={!includedCount || customRangeInvalid} onClick={handlePrint}>
               Print {includedCount} {includedCount === 1 ? 'page' : 'pages'}
             </button>
           </div>

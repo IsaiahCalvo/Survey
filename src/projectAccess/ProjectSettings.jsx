@@ -12,6 +12,7 @@ import { Icon } from '../home/HubShell';
 import { supabase, isSupabaseAvailable } from '../supabaseClient';
 import { normalizeMediaMime, preparePhotoForUpload } from '../services/surveyMediaService';
 import { signPhotoUrls } from '../projectPhotos/projectPhotosData.js';
+import { writeRefusedError } from '../lib/writeRefused.js';
 import {
   ACCESS_COMPANY, ACCESS_PRIVATE, COMPANY_ROLES, DESCRIPTION_MAX, NAME_MAX, ROLE_GUIDE,
   accessOf, accessSummary, coverPath, settingsChanges, settingsProblem,
@@ -58,8 +59,9 @@ export async function saveProjectSettings(project, changes) {
     if ('description' in changes) patch.description = changes.description || null;
     if (Object.keys(patch).length) {
       patch.updated_at = new Date().toISOString();
-      const { error } = await supabase.from('projects').update(patch).eq('id', project.id);
-      if (error) throw new Error(error.message || 'The settings could not be saved.');
+      // Ask for the row back: a refused write answers no rows, not an error (#2492).
+      const refused = writeRefusedError(await supabase.from('projects').update(patch).eq('id', project.id).select('id'));
+      if (refused) throw new Error(refused.message || 'The settings could not be saved.');
       const old = project.cover_path;
       if (old && old !== patch.cover_path && 'cover_path' in patch) {
         supabase.storage.from(BUCKET).remove([old]).catch(() => {});

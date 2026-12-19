@@ -152,7 +152,7 @@ export async function createDocumentInvite({ documentId, role, email = null, cur
     if (error.code === '23505') {
       return {
         success: false,
-        error: 'An invite for this email is already pending on this document. Resend or revoke the existing invite instead.',
+        error: "They're already invited. Press Resend invite in Document access to email them again.",
       };
     }
     console.error('[KAL-31] createDocumentInvite failed:', error);

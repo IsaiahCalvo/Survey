@@ -65,8 +65,9 @@ export function restrictedExportText(fileName) {
 export const RESTRICTED_TOAST_MS = 30_000;
 
 /** The toast with the password and a Copy button (Drawboard shows it in its toast). */
-export function showRestrictedExportToast(fileName, password) {
-  return showToast(restrictedExportText(fileName), 'success', {
+export function showRestrictedExportToast(fileName, password, { partial = false } = {}) {
+  const label = partial ? `${fileName} (partial ZIP)` : fileName;
+  return showToast(restrictedExportText(label), partial ? 'warn' : 'success', {
     keep: password,
     duration: RESTRICTED_TOAST_MS,
     action: {

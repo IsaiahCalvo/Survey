@@ -44,7 +44,7 @@ export function versionCarryWriterId(fromDocumentId) {
 }
 
 /** A document's annotation Y.Doc as stored in the cloud (the caller destroys it). Throws on a failed read. */
-export async function loadStoredAnnotationDoc(client, documentId) {
+export async function loadStoredAnnotationDoc(client, documentId, { complete = false } = {}) {
   const doc = createDetachedYDoc(`version-carry:${documentId}`);
   const { data: snap, error: snapError } = await client
     .from('annotation_snapshots')
@@ -68,12 +68,15 @@ export async function loadStoredAnnotationDoc(client, documentId) {
       .order('seq', { ascending: true })
       .limit(WAL_PAGE);
     if (error) throw new Error(`update read failed: ${error.message}`);
+    if (complete && !Array.isArray(rows)) throw new Error('Missing annotation updates.');
     if (!rows || rows.length === 0) break;
     for (const row of rows) {
+      if (complete && !(Number(row.seq) > fromSeq)) throw new Error('Annotation cursor did not advance.');
       Y.applyUpdate(doc, pgHexToBytes(row.data));
       fromSeq = Math.max(fromSeq, Number(row.seq));
     }
-    if (rows.length < WAL_PAGE) break;
+    // A short response may be capped before the final delete.
+    if (!complete && rows.length < WAL_PAGE) break;
   }
   return doc;
 }

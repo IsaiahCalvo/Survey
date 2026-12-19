@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Security and privacy | Kal Voe</title>
+<meta name="description" content="How the Kal Voe Suite stores your data, signs you in, controls sharing and handles AI features, and what it doesn’t offer yet." />
+<link rel="canonical" href="https://kalvoe.com/security" />
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
+<meta name="theme-color" content="#131315" media="(prefers-color-scheme: dark)" />
+<link rel="preload" href="/kal-voe/static/figtree-latin.woff2" as="font" type="font/woff2" crossorigin />
+<link rel="stylesheet" href="/kal-voe/static/site-shell.css?v=e893f212bb" />
+<script src="/kal-voe/static/suite.js?v=69628a6db9" defer></script>
+<link rel="icon" href="/kal-voe/static/kalvoe.svg" type="image/svg+xml" />
+<link rel="icon" href="/kal-voe/static/favicon.ico" sizes="32x32" />
+<link rel="apple-touch-icon" href="/kal-voe/static/apple-touch-icon.png" />
+<meta property="og:type" content="website" />
+<meta property="og:site_name" content="Kal Voe" />
+<meta property="og:title" content="Security and privacy | Kal Voe" />
+<meta property="og:description" content="How the Kal Voe Suite stores your data, signs you in, controls sharing and handles AI features, and what it doesn’t offer yet." />
+<meta property="og:url" content="https://kalvoe.com/security" />
+<meta property="og:image" content="https://kalvoe.com/kal-voe/static/og.png" />
+<meta name="twitter:card" content="summary_large_image" />
+<link rel="stylesheet" href="/kal-voe/static/suite.css?v=eae436e3b9" />
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://kalvoe.com/#org","name":"Kal Voe","url":"https://kalvoe.com/","logo":"https://kalvoe.com/kal-voe/logo-512.png","email":"isaiahcalvo123@gmail.com"}]}</script>
+
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top"><div class="wrap">
+  <nav class="nav" aria-label="Main">
+    <a class="brand" href="/"><img src="/kal-voe/static/kalvoe.svg" width="30" height="30" alt="" /><span>Kal Voe</span></a>
+    <div class="nav-links">
+      <div class="menu" data-menu><button type="button" aria-expanded="false" aria-controls="products-menu">Products <svg class="chev" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5l3 3 3-3" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+        <div class="menu-pop" id="products-menu"><a href="/walkthru"><img src="/kal-voe/static/walkthru.svg" width="40" height="40" alt="" /><b>Walkthru</b><small>Record site photos, notes and measurements.</small></a><a href="/plot"><img src="/kal-voe/static/plot.svg" width="40" height="40" alt="" /><b>Plot</b><small>Turn the walk into shop drawings, schedules and issued PDFs.</small></a><a href="/survey"><img src="/kal-voe/static/survey.svg" width="40" height="40" alt="" /><b>Survey</b><small>Mark up drawings, run surveys and track installs.</small></a></div>
+      </div>
+      <a href="/pricing">Pricing</a><a href="/tools">Free Tools</a><a href="/docs">Docs</a>
+    </div>
+    <div class="mobile-links"><a href="/pricing">Pricing</a><a href="/tools">Free Tools</a></div>
+    <div class="nav-end">
+      <a class="btn ghost sm hide-sm" href="https://survey.kalvoe.com/?signin=1">Sign in</a>
+      <a class="btn primary sm hide-sm" href="/buy">Buy</a>
+      <button class="burger" type="button" aria-expanded="false" aria-label="Menu" aria-controls="mobile-nav"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
+    </div>
+  </nav>
+  <nav class="mnav" id="mobile-nav" aria-label="Mobile"><a href="/walkthru"><img src="/kal-voe/static/walkthru.svg" width="28" height="28" alt="" />Walkthru</a><a href="/plot"><img src="/kal-voe/static/plot.svg" width="28" height="28" alt="" />Plot</a><a href="/survey"><img src="/kal-voe/static/survey.svg" width="28" height="28" alt="" />Survey</a><a href="/docs">Docs</a><a href="https://survey.kalvoe.com/?signin=1">Sign in</a><a class="btn primary" href="/buy">Buy</a></nav>
+</div></header>
+<main id="main">
+<section class="hero center" style="padding-bottom:16px"><div class="wrap"><h1>Security and privacy</h1><p class="lede">How Survey, Walkthru and Plot keep your drawings, recordings and site data safe, and what we don’t offer yet.</p></div></section>
+<section class="sec" style="padding-top:24px"><div class="wrap prose">
+<section class="prose-sec" aria-labelledby="where"><h2 id="where">Where your data lives</h2><p>The apps run on Cloudflare, and your account data lives in Supabase: the database, sign-in and stored files. Survey’s privacy policy says this data is encrypted in transit and at rest, and stored mainly in the United States. Survey and Walkthru also serve copies of plans from Cloudflare R2, and check your access before each copy is handed out.</p>
+<p>Payments run on Stripe’s checkout page, so your card number goes to Stripe, not to us. The <a href="/privacy.html">privacy policy</a> lists every service provider.</p></section>
+<section class="prose-sec" aria-labelledby="device"><h2 id="device">Work that stays on your device</h2><ul><li>The <a href="/tools">free PDF tools</a> work in your browser. Your files aren’t uploaded.</li><li>Survey’s <strong>Continue without an account</strong> and Walkthru’s try page keep the PDF and your marks in your browser.</li><li>Plot keeps jobs in your browser until you sign in and share a Project.</li></ul></section>
+<section class="prose-sec" aria-labelledby="sign-in"><h2 id="sign-in">Signing in</h2><ul><li>One Kal Voe account works across the suite. Sign in with email and password, Google, or your company’s single sign-on.</li><li>Passwords need at least 12 characters, with mixed case, a number and a symbol.</li><li>The Kal Voe sign-in form uses Cloudflare Turnstile to stop automated attempts.</li><li>Two-factor sign-in isn’t available yet.</li></ul></section>
+<section class="prose-sec" aria-labelledby="access"><h2 id="access">Who can see your work</h2><ul><li>The database uses row-level security, so each request is checked against your account before any data comes back.</li><li>You choose who to invite to a document or walkthrough, and with what access.</li><li>Walkthru’s public share links are long random links. We store only a fingerprint of each link, every link expires within 30 days, and you can turn a link off at any time.</li></ul></section>
+<section class="prose-sec" aria-labelledby="web"><h2 id="web">Protection in the browser</h2><p>Every app is served over HTTPS with HSTS. Each one sends a strict Content Security Policy, blocks other sites from framing it (apart from the Microsoft Teams tabs), and stops browsers from guessing file types.</p></section>
+<section class="prose-sec" aria-labelledby="ai"><h2 id="ai">AI features</h2><ul><li>Walkthru sends a recording to a transcription service (OpenAI, Deepgram or AssemblyAI) when you transcribe it, and the transcript to Google Gemini or OpenAI for the summary. Walkthru’s privacy policy says these providers don’t train on your data.</li><li>AI agents connect to Survey only after you sign in and approve them, and you can remove one at any time. No agent can pay, change your plan, delete your account, or change your email or password.</li></ul></section>
+<section class="prose-sec" aria-labelledby="retention"><h2 id="retention">Keeping and deleting data</h2><ul><li>A deleted Survey document stays in the Archive for 30 days. A deleted Walkthru recording can be restored for 30 days.</li><li>When you delete your account, your data leaves live storage right away. Backups are kept for up to 7 days for the database and 6 weeks for files.</li><li>You can download your Survey data as one ZIP file at any time. <a href="/docs/account#export-data">See how to export from each app</a>.</li></ul></section>
+<section class="prose-sec" aria-labelledby="compliance"><h2 id="compliance">Certifications</h2><p>Kal Voe doesn’t have a SOC 2 or ISO 27001 report yet. If your company needs a security questionnaire filled in, <a href="mailto:isaiahcalvo123@gmail.com?subject=Kal%20Voe%20security%20questionnaire">email us</a>.</p></section>
+<section class="prose-sec" aria-labelledby="report"><h2 id="report">Report a security problem</h2><p>If you find a security problem in any Kal Voe app, <a href="mailto:isaiahcalvo123@gmail.com?subject=Kal%20Voe%20security%20report">email us</a> with the steps to reproduce it. Please don’t access other people’s data while testing.</p></section>
+</div></section>
+</main>
+<footer class="foot"><div class="wrap">
+  <div class="foot-grid">
+    <div><a class="brand" href="/"><img src="/kal-voe/static/kalvoe.svg" width="28" height="28" alt="" /><span>Kal Voe</span></a><p>Three apps for building systems teams, from the first site walk to closeout. One Kal Voe account across all three apps.</p></div>
+    <div><p class="foot-h">Apps</p><a href="/walkthru"><img src="/kal-voe/static/walkthru.svg" width="20" height="20" alt="" />Walkthru</a><a href="/plot"><img src="/kal-voe/static/plot.svg" width="20" height="20" alt="" />Plot</a><a href="/survey"><img src="/kal-voe/static/survey.svg" width="20" height="20" alt="" />Survey</a></div>
+    <div><p class="foot-h">Resources</p><a href="/docs">Docs</a><a href="/changelog">Changelog</a><a href="/compare">Compare</a><a href="/security">Security</a><a href="/support">Support</a><a href="/tools">Free Tools</a></div>
+    <div><p class="foot-h">Buy</p><a href="/pricing">Pricing</a><a href="/buy?app=suite">Get the suite</a><a href="/buy">Buy one app</a><a href="mailto:isaiahcalvo123@gmail.com?subject=Kal%20Voe%20Enterprise">Enterprise</a></div>
+    <div><p class="foot-h">Open</p><a href="https://walkthru.kalvoe.com">Walkthru app</a><a href="https://plot.kalvoe.com">Plot app</a><a href="https://survey.kalvoe.com">Survey app</a></div>
+  </div>
+  <div class="legal"><span>&copy; 2026 Kal Voe LLC, New Jersey, United States.</span><span><a href="/privacy.html">Privacy</a><a href="/terms.html">Terms</a><a href="mailto:isaiahcalvo123@gmail.com">Contact</a><a href="https://survey.kalvoe.com/status">Status</a><a href="https://survey.kalvoe.com/delete-account">Delete account</a></span></div>
+</div></footer>
+</body>
+</html>

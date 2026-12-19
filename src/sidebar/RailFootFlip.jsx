@@ -16,6 +16,10 @@
  * size changes a lot on the way (the sync dot growing into the sync pill,
  * the faces turning from a column into a row) also fades in. Transforms and
  * opacity only; nothing under reduced motion.
+ *
+ * `also` is a second thing that changes the foot without a panel (the "Show
+ * pinned tools" button coming or going): the buttons glide the same way and
+ * the one that arrives fades in, but the panel's band is left alone.
  */
 import { Component } from 'react';
 import { prefersReducedMotion } from '../surveyRailMorph.js';
@@ -35,7 +39,7 @@ function cancelFlips(node) {
 
 export default class RailFootFlip extends Component {
   getSnapshotBeforeUpdate(prevProps) {
-    if (prevProps.watch === this.props.watch || !this.props.enabled) return null;
+    if ((prevProps.watch === this.props.watch && prevProps.also === this.props.also) || !this.props.enabled) return null;
     if (prefersReducedMotion()) return null;
     const root = this.props.rootRef?.current;
     const boxes = measureRailFlipBoxes(root);
@@ -56,11 +60,18 @@ export default class RailFootFlip extends Component {
       else this.leavingBand = null;
     }
     if (!before || before.size === 0) return;
+    const watchChanged = prevProps.watch !== this.props.watch;
     const root = this.props.rootRef?.current;
     if (!root?.querySelectorAll) return;
     root.querySelectorAll('[data-rail-flip]').forEach((node) => {
       const from = before.get(node.getAttribute('data-rail-flip'));
-      if (!from || typeof node.animate !== 'function') return;
+      if (typeof node.animate !== 'function') return;
+      // A button that came with `also` (Show pinned tools) fades in where
+      // it lands while the others glide aside for it.
+      if (!from) {
+        if (!watchChanged) node.animate([{ opacity: 0 }, { opacity: 1 }], { duration: RAIL_FOOT_FLIP_MS, easing: RAIL_FOOT_FLIP_EASE, id: FLIP_ID });
+        return;
+      }
       // A glide still running (the panel turned back mid-slide): `from` was
       // read where it is drawn now; drop it before reading where it rests,
       // so the new glide starts from the drawn spot instead of jumping.
@@ -69,6 +80,8 @@ export default class RailFootFlip extends Component {
       if (!frames) return;
       node.animate(keepFlipStartOnScreen(frames, node.getBoundingClientRect(), 0), { duration: RAIL_FOOT_FLIP_MS, easing: RAIL_FOOT_FLIP_EASE, id: FLIP_ID });
     });
+    // Only `also` changed: the panel and its band stay as they are.
+    if (!watchChanged) return;
     // The one-row band arrives with the panel: it opens out from the rail's
     // edge as the panel slides out from under the rail.
     // Only its width is clipped: sync and History glide into the band from

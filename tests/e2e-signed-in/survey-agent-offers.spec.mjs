@@ -85,6 +85,15 @@ test('"no power" on a door: a Yes / No card adds the line and answers it on that
       if (await latest.waitFor({ timeout: 3_000 }).then(() => true, () => false)) await latest.click();
     }
   }
+  // Survey can open straight on the drawing's own template (#1588), at a
+  // version an earlier spec left on the drawing, and Yes checks the template
+  // is current (#1534). Pick the template again so a newer version is asked
+  // about, and take it (#2293).
+  await page.getByRole('button', { name: /^Survey template: .*Switch template$/ }).filter({ visible: true }).first().click();
+  await page.getByRole('menuitem', { name: E2E_SURVEY.templateName }).or(page.getByRole('menuitemradio', { name: E2E_SURVEY.templateName })).or(page.getByRole('option', { name: E2E_SURVEY.templateName })).first().click();
+  const useLatest = page.getByRole('button', { name: 'Use latest version' });
+  if (await useLatest.waitFor({ timeout: 3_000 }).then(() => true, () => false)) await useLatest.click();
+  await expect(category).toBeVisible();
 
   await page.getByRole('button', { name: 'Open Survey agent chat' }).click();
   const panel = page.getByRole('region', { name: 'Survey agent' });

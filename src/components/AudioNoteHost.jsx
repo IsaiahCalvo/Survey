@@ -6,7 +6,7 @@
  *   - Play on the picked bar (AUDIO_NOTE_PLAY_EVENT) plays the picked note;
  *     pressing it again stops it.
  * The mark and its rules: utils/audioNote.js. */
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import DialogCard from './DialogCard.jsx';
 import Icon from '../Icons';
 import { SurveyAudioRecorderBar, useAudioRecorder } from './SurveyMediaCapture.jsx';
@@ -48,28 +48,43 @@ async function badgePng() {
 // A clip's length, read from the file when the recorder did not time it.
 const clipDuration = (src) => new Promise((resolve) => {
   const audio = new Audio();
-  const done = (ms) => { audio.src = ''; resolve(ms); };
+  const timer = setTimeout(() => done(0), 3000);
+  const done = (ms) => {
+    clearTimeout(timer);
+    audio.onloadedmetadata = audio.onerror = null;
+    audio.src = '';
+    resolve(ms);
+  };
   audio.preload = 'metadata';
   audio.onloadedmetadata = () => done(Number.isFinite(audio.duration) ? Math.round(audio.duration * 1000) : 0);
   audio.onerror = () => done(0);
   audio.src = src;
-  setTimeout(() => done(0), 3000);
 });
 
 export function AudioNoteDialog({ open, onSubmit, onCancel }) {
   const [clip, setClip] = useState(null); // { src, durationMs, name }
   const [error, setError] = useState('');
   const fileRef = useRef(null);
+  const readId = useRef(0);
+  const [reading, setReading] = useState(false);
   const take = useCallback(async (blob, durationMs, name) => {
+    const id = ++readId.current;
+    setClip(null);
+    setError('');
+    setReading(true);
     try {
       const src = await readAsDataUrl(blob);
+      if (id !== readId.current) return;
       const ms = durationMs || await clipDuration(src);
+      if (id !== readId.current) return;
       const problem = audioNoteProblem({ src, durationMs: ms });
       if (problem) { setError(problem); return; }
       setError('');
       setClip({ src, durationMs: ms, name: name || 'Audio note' });
     } catch {
-      setError('That clip could not be read.');
+      if (id === readId.current) setError('That clip could not be read.');
+    } finally {
+      if (id === readId.current) setReading(false);
     }
   }, []);
   const recorder = useAudioRecorder({
@@ -81,8 +96,9 @@ export function AudioNoteDialog({ open, onSubmit, onCancel }) {
   useEffect(() => {
     if (recState === 'recording' && elapsedMs >= AUDIO_NOTE_MAX_MS) stopRec();
   }, [recState, elapsedMs, stopRec]);
-  useEffect(() => {
-    if (open) return;
+  useLayoutEffect(() => {
+    if (open) return () => { readId.current += 1; };
+    setReading(false);
     setClip(null);
     setError('');
     cancelRec();
@@ -104,7 +120,7 @@ export function AudioNoteDialog({ open, onSubmit, onCancel }) {
             type="button"
             className="hub-btn hub-btn--primary dialog-touch-pad"
             data-audio-note-submit=""
-            disabled={!clip || recording}
+            disabled={!clip || recording || reading}
             onClick={() => clip && onSubmit?.(clip)}
           >
             Insert
@@ -116,7 +132,7 @@ export function AudioNoteDialog({ open, onSubmit, onCancel }) {
         <SurveyAudioRecorderBar recorder={recorder} />
       ) : (
         <div className="audio-note-dialog__actions">
-          <button type="button" className="hub-btn dialog-touch-pad" data-audio-note-record="" onClick={() => { setError(''); recorder.start(); }}>
+          <button type="button" className="hub-btn dialog-touch-pad" data-audio-note-record="" disabled={reading} onClick={() => { setError(''); recorder.start(); }}>
             <Icon name="mic" size={16} color="currentColor" />
             <span>{clip ? 'Record again' : 'Record'}</span>
           </button>
@@ -145,7 +161,8 @@ export function AudioNoteDialog({ open, onSubmit, onCancel }) {
           <span className="audio-note-dialog__length">{formatAudioDuration(clip.durationMs)}</span>
         </div>
       )}
-      {!clip && !recording && !error && (
+      {reading && <p role="status" className="audio-note-dialog__hint">Reading audio…</p>}
+      {!clip && !recording && !error && !reading && (
         <p className="audio-note-dialog__hint">Record up to 2 minutes, or choose an audio file.</p>
       )}
       {error && <div role="alert" className="audio-note-dialog__error">{error}</div>}
@@ -200,15 +217,26 @@ export default function AudioNoteHost({
     return () => window.removeEventListener(AUDIO_NOTE_PLAY_EVENT, onPlay);
   }, [isActive, stopPlaying]);
 
+  // Placement is global to the active viewer. A different tab must never
+  // receive this clip while the badge image is still being decoded.
+  const placement = useRef(0);
+  useLayoutEffect(() => {
+    if (readOnly) setOpen(false);
+    return () => { placement.current += 1; };
+  }, [isActive, readOnly]);
   const submit = useCallback(async (clip) => {
+    if (!isActive || readOnly) return;
+    const id = ++placement.current;
     setOpen(false);
     try {
-      const item = audioNoteItem({ badgeSrc: await badgePng(), ...clip });
+      const badgeSrc = await badgePng();
+      if (id !== placement.current) return;
+      const item = audioNoteItem({ badgeSrc, ...clip });
       if (!item || !placeLibraryItem(item, { center: true })) showToast('The audio note could not be placed.', 'error');
     } catch {
-      showToast('The audio note could not be placed.', 'error');
+      if (id === placement.current) showToast('The audio note could not be placed.', 'error');
     }
-  }, []);
+  }, [isActive, readOnly]);
 
   return <AudioNoteDialog open={open} onSubmit={submit} onCancel={() => setOpen(false)} />;
 }

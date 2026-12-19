@@ -60,12 +60,14 @@ export default function ApplyToPagesDialog({ pageCount = 0, sourcePage = null, m
             autoFocus
             className="dialog-prompt-input"
             type="text"
-            inputMode="numeric"
+            inputMode="text"
+            autoCorrect="off"
+            spellCheck={false}
             aria-label="Pages"
             data-apply-to-pages-field="true"
             value={text}
             placeholder={pageCount > 1 ? `1-${pageCount}` : '1'}
-            onChange={(e) => { setText(e.target.value); setTried(false); }}
+            onChange={(e) => { setText(e.target.value.replace(/[–—]/g, '-')); setTried(false); }}
             style={DIALOG_FIELD_STYLE}
           />
         </label>

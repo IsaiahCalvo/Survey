@@ -161,12 +161,16 @@ export default function InviteAcceptPage() {
     if (!result) return '';
     switch (result.status) {
       case 'accepted':
+        // A Plot job's invite always keeps the Open Plot step: it is what
+        // makes the job show up (#2364). The upgrade note sits under it.
+        if (fromPlot && kindNoun === 'project') {
+          const plotStep = `Open Plot on your computer and sign in with ${user?.email || 'this email'}: the job shows on Plot's Projects page.`;
+          if (result.upgradeRequired) return `You have Viewer access to this Plot job for now. ${plotStep}`;
+          return `You now have ${(result.effectiveRole || 'viewer')} access to this Plot job. ${plotStep}`;
+        }
         if (result.upgradeRequired) {
           const intended = (result.intendedRole || 'editor').toLowerCase();
           return withUpgradeHint('You have Viewer access for now.', `Upgrade to Pro or higher to unlock ${intended.charAt(0).toUpperCase() + intended.slice(1)} access.`);
-        }
-        if (fromPlot && kindNoun === 'project') {
-          return `You now have ${(result.effectiveRole || 'viewer')} access to this Plot job. Open Plot on your computer and sign in with ${user?.email || 'this email'}: the job shows on Plot's Projects page.`;
         }
         return `You now have ${(result.effectiveRole || 'viewer')} access to this ${kindNoun}.`;
       case 'already_accepted':
