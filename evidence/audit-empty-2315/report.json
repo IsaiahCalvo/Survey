@@ -1,53 +1,53 @@
 {
-  "utc": "2026-12-18T21:23:38.987Z",
+  "utc": "2026-12-19T21:23:50.578Z",
   "checked": [
     "#2139 first paint: (blank)",
     "continue visible: true",
-    "time guest home: 2464ms",
-    "SLOW guest home: 2464ms > 1s",
+    "time guest home: 1808ms",
+    "SLOW guest home: 1808ms > 1s",
     "after continue: Home Survey Nightly Documents All files 0 Shared by me 0 Shared with me 0 Projects Templates Library Archive Sign in Documents 0 files Ctrl K Export list Upload File Sheet Status Project Last opened Created Last edited ↓ Size No documents y",
-    "time preview-empty: 739ms",
-    "time preview-loading: 747ms",
-    "time preview-error: 746ms",
-    "time upload txt: 5223ms",
-    "SLOW upload txt: 5223ms > 1s",
-    "time upload png: 5214ms",
-    "SLOW upload png: 5214ms > 1s",
-    "time upload corrupt: 5212ms",
-    "SLOW upload corrupt: 5212ms > 1s",
+    "time preview-empty: 743ms",
+    "time preview-loading: 774ms",
+    "time preview-error: 766ms",
+    "time upload txt: 5219ms",
+    "SLOW upload txt: 5219ms > 1s",
+    "time upload png: 5216ms",
+    "SLOW upload png: 5216ms > 1s",
+    "time upload corrupt: 5217ms",
+    "SLOW upload corrupt: 5217ms > 1s",
     "time upload huge65mb: 5215ms",
     "SLOW upload huge65mb: 5215ms > 1s",
-    "time editor open: 1926ms",
-    "SLOW editor open: 1926ms > 1s"
+    "time editor open: 1931ms",
+    "SLOW editor open: 1931ms > 1s"
   ],
   "timings": [
     {
       "name": "guest home",
-      "ms": 2464
+      "ms": 1808
     },
     {
       "name": "preview-empty",
-      "ms": 739
+      "ms": 743
     },
     {
       "name": "preview-loading",
-      "ms": 747
+      "ms": 774
     },
     {
       "name": "preview-error",
-      "ms": 746
+      "ms": 766
     },
     {
       "name": "upload txt",
-      "ms": 5223
+      "ms": 5219
     },
     {
       "name": "upload png",
-      "ms": 5214
+      "ms": 5216
     },
     {
       "name": "upload corrupt",
-      "ms": 5212
+      "ms": 5217
     },
     {
       "name": "upload huge65mb",
@@ -55,7 +55,7 @@
     },
     {
       "name": "editor open",
-      "ms": 1926
+      "ms": 1931
     }
   ],
   "rows": [
@@ -81,12 +81,12 @@
     },
     {
       "surface": "hubPreview=1&empty=1",
-      "copy": "NIGHTLY",
+      "copy": "",
       "helpful": false
     },
     {
       "surface": "hubPreview=1&hubLoading=documents",
-      "copy": "NIGHTLY",
+      "copy": "",
       "helpful": false
     },
     {
