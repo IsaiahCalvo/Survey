@@ -67,11 +67,23 @@ export function browserOf(userAgent = (typeof navigator !== 'undefined' ? naviga
   return 'other';
 }
 
+function loopStack(stack) {
+  const lines = String(stack || '').split('\n').filter(Boolean);
+  return lines.length > 2 ? [lines[0], lines[lines.length - 1]].join('\n') : lines.join('\n');
+}
+
 export function toReport(record, { win, userAgent, robot = false } = {}) {
   // The screen's component stack says which part of the app fell over; the
   // JS stack alone often names only React's own functions.
-  const stack = [record.stack, record.componentStack ? `Component:\n${record.componentStack}` : null]
-    .filter(Boolean).join('\n');
+  // A render loop's trace (KAL-954) names the loop; it must fit in the 1,500
+  // characters the server keeps, so its JS stack keeps only the message and
+  // the last frame (the rest are React's own functions).
+  const jsStack = record.updateTrace ? loopStack(record.stack) : record.stack;
+  const stack = [
+    jsStack,
+    record.componentStack ? `Component:\n${record.componentStack}` : null,
+    record.updateTrace ? `Updating: ${record.updateTrace}` : null,
+  ].filter(Boolean).join('\n');
   return {
     p_kind: record.kind,
     p_message: scrubCrashText(record.message, 300) || 'Unknown error',

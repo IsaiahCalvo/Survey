@@ -1,4 +1,6 @@
 // src/main.jsx
+// First, before anything loads react-dom (KAL-954: Nightly's update-loop trace).
+import './utils/updateLoopTraceBoot';
 import './utils/randomUUIDPolyfill';
 import './utils/blobArrayBuffer';
 import './utils/readableStreamAsyncIterator';
