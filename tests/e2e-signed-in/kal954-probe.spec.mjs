@@ -4,13 +4,14 @@
 // React #185 and, during long commit streaks, which components hold the
 // pending updates.
 import fs from 'node:fs';
-import { FEATURE_FLAGS } from '../../src/featureFlags.js';
 import { E2E_ACCOUNTS } from './accounts.mjs';
 import { seedSheet } from './seedSheet.mjs';
 import { expect, signIn, test } from './helpers.mjs';
 
 const CYCLES = Number(process.env.KAL954_CYCLES || 20);
-const FLAG_KEYS = Object.entries(FEATURE_FLAGS).filter(([, d]) => !d.hidden).map(([k]) => k);
+// Every flag in src/featureFlags.js that is not hidden (listed here: the
+// spec runner cannot import that module).
+const FLAG_KEYS = ["smart-fill","survey-agent","annotation-agent","agent-photo-questions","onedrive-file-handler","agent-template-offers","survey-agent-offline","survey-agent-device-voice","survey-agent-live","survey-connector-writes","pro-lock","tester-pro","legacy-collab-retired","survey-marker-fields","pdf-r2","custom-answers","survey-report","layers","pinned-tools","counter-list","company-admin","microsoft-sign-in","export-modes","grid-settings","spline-polyline","own-excel-layouts","conditional-lines","document-versions","version-delete","mark-library","mark-comments","marker-tracking","tracking-filters","guest-links","sheet-team-sync","sheet-revisions","layer-focus","thin-lines","native-bounce","view-strip","tool-groups-five","page-comments-one","share-export-one","paper-overlays","author-chip","toolbar-settings","help-menu","mark-subject","measure-depth","review-stamps","export-filters","upload-check","project-export","restrict-editing","upload-review","document-review","open-in-survey","photo-upload","dark-pages","markup-list","measure-scale-chip","eraser-keeps-shapes","tool-quick-colours","measure-keys","calibrate-entry","measure-edit","align-marks","word-wrap","paste-across-documents","shift-square","phone-mark-more","poly-back-step","home-download","new-document","default-units","menu-keys","zoom-to-area","guest-sample","viewer-share","focus-mode","search-options","hide-marks","tab-keys","lazy-accepted-shadow","open-visible-first","back-button","home-tags","home-shared-views","home-columns","project-issues","share-extras","home-templates","sheet-set-view","drawboard-keys","sheet-register","project-activity","project-photos","project-access","team-plus","item-assign-email","spotlight","page-op-sync","snap-content","box-drag-move","offline-docs","device-files","line-dashes","eraser-look","mark-bar-by-kind","properties-panel","text-fit-height","poly-click-starts","commenter-role","marker-tap-card","stamp-tool","line-endings","pen-types","typing-undo","drag-auto-scroll","insert-image","turn-scale-keys","link-tool","comment-pins","measure-plus","page-menu-extras","paste-in-place-key","selection-count","ctrl-lasso","tool-style-preview","page-templates","snapshot-tool","signature-tool","text-highlight-tool","measure-angle","text-markup-tools","text-review-remove","image-camera","ruler-tool","area-redact","hatch-fill","equation-tool","audio-note","note-tool","page-turn-keys","page-spreads","page-direction-all","phone-sign","copy-format","apply-to-pages","mark-note","measure-draw-readout","markup-group-by","flip-marks","group-marks","page-records","drive-sync-back","outside-edits","suite","one-look","survey-mode-tools","suite-match"];
 
 function lines(n) {
   const out = [];
