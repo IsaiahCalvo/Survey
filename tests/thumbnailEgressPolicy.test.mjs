@@ -12,6 +12,7 @@ const cloudDoc = { id: 'cloud', file_path: 'owner/source.pdf' };
 
 function setup(overrides = {}) {
   const calls = { downloads: 0, renders: 0, slots: 0, releases: 0, writes: 0 };
+  const aspects = [];
   const dependencies = {
     thumbnailRequests: createThumbnailRequestPool(),
     thumbCacheKey: doc => doc.file_path ? `${doc.id}:${doc.file_path}` : null,
@@ -21,10 +22,13 @@ function setup(overrides = {}) {
     resolvePdfBytes: async doc => { if (!doc.file) calls.downloads++; return new ArrayBuffer(1); },
     renderFirstPage: async () => { calls.renders++; return image; },
     releaseSlot: () => { calls.releases++; },
+    // KAL-907: the page's shape is kept beside the picture.
+    rememberThumbAspect: (key, aspect) => { aspects.push([key, aspect]); },
+    thumbAspectKey: doc => (doc?.file_path ? `${doc.id}:${doc.file_path}` : `id:${doc?.id}`),
     ...overrides,
   };
   const load = new Function(...Object.keys(dependencies), `${loaderSource}\nreturn loadThumb;`)(...Object.values(dependencies));
-  return { calls, load };
+  return { calls, load, aspects };
 }
 
 test('only selected previews or bytes already on-device may resolve a source', () => {
@@ -107,4 +111,15 @@ test('a failed transfer releases its slot and does not poison the in-flight pool
   await assert.rejects(load('cloud', cloudDoc, null, true), /offline/);
   assert.equal(await load('cloud', cloudDoc, null, true), image);
   assert.equal(calls.releases, 2);
+});
+
+test('the page shape is remembered from a cache hit and from a new render (KAL-907)', async () => {
+  const hit = setup({ thumbnailStore: () => ({ get: async () => image }) });
+  await hit.load('cloud', cloudDoc, null, false);
+  assert.deepEqual(hit.aspects, [['cloud:owner/source.pdf', 0.75]]);
+
+  const fresh = setup();
+  await fresh.load('cloud', cloudDoc, async () => new Blob(['x']), true);
+  assert.deepEqual(fresh.aspects, [['cloud:owner/source.pdf', 0.75]]);
+  assert.equal(fresh.calls.renders, 1);
 });

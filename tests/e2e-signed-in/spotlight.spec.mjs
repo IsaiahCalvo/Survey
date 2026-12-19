@@ -235,6 +235,8 @@ for (const layout of LAYOUTS) {
 test.describe('Spotlight, flag off', () => {
   test.use(LAYOUTS[0].use);
   test('no Spotlight me in the people list', async ({ page }) => {
+    // Stable since Dec 7 (on for everyone), so this turns it off by hand.
+    await page.addInitScript(() => localStorage.setItem('survey.flag.spotlight', '0'));
     await page.goto('/', { waitUntil: 'domcontentloaded' });
     const dialog = page.getByRole('dialog', { name: 'Welcome back' });
     await expect(dialog).toBeVisible({ timeout: 60_000 });

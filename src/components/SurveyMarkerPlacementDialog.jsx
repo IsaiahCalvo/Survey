@@ -1,3 +1,4 @@
+import { consumeEvent, swallowRestOfPress } from './dismissRules.js';
 import { queryFrontTab } from '../utils/tabBehind.js';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
@@ -138,7 +139,14 @@ export default function SurveyMarkerPlacementDialog({ marker, template, category
       className={`survey-place-scrim${mobile ? ' is-sheet' : ''}`}
       // A press off the card places the marker as it stands (owner
       // 2026-10-26); with no category to place it in, it is taken back.
-      onPointerDown={(event) => { if (event.target === event.currentTarget) placeCurrent(); }}
+      onPointerDown={(event) => {
+        if (event.target !== event.currentTarget) return;
+        // Closing on press exposes the UI underneath before the release.
+        // A tap here must place just this marker, never also press Back.
+        consumeEvent(event);
+        swallowRestOfPress(event.nativeEvent);
+        placeCurrent();
+      }}
     >
       <div
         ref={ref}

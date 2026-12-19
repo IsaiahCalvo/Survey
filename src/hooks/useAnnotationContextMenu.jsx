@@ -751,7 +751,10 @@ export function renderAnnotationContextMenu(annotationContextMenu, closeAnnotati
     const focusPanelBox = (selector, selectAll) => {
       setPropertiesPanelOpen(true);
       const focusBox = (tries) => {
-        const box = typeof document !== 'undefined' ? document.querySelector(selector) : null;
+        // The live panel only: a panel copy still playing its exit (unpinned a
+        // moment ago) keeps its boxes, inert, and sits earlier in the page,
+        // so an unscoped look-up focused that copy and nothing happened.
+        const box = typeof document !== 'undefined' ? document.querySelector(`[data-properties-panel="true"] ${selector}`) : null;
         if (box) {
           box.focus();
           if (selectAll) box.select?.();

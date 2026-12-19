@@ -41,6 +41,7 @@ export function formatPageSet(indexes) {
 }
 
 export function everyN(pageCount, n) {
+  if (!Number.isSafeInteger(n) || n < 1) throw new ToolError('Enter a whole number of pages, starting at 1.');
   const groups = [];
   for (let s = 0; s < pageCount; s += n) {
     groups.push(Array.from({ length: Math.min(n, pageCount - s) }, (_, k) => s + k));

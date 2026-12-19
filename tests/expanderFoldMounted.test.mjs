@@ -146,5 +146,8 @@ test('phone Templates: a category checklist folds, and its chevron turns with it
   assert.match(editor, /<Expander open=\{open\}>\s*<div className="templates-mobile-items">/);
   assert.doesNotMatch(editor, /\{open \? \(\s*<div className="templates-mobile-items">/);
   const css = read('src/home/hub.css');
-  assert.match(css, /\.templates-mobile-category-row > \.templates-mobile-category-toggle \{[^}]*transform var\(--motion-collapse\) var\(--ease-glide\)/);
+  // Keep the hit area stationary beside the drag grip and editable name.
+  assert.match(css, /\.templates-mobile-category-toggle\.open > svg \{[^}]*transform: rotate\(90deg\)/);
+  assert.doesNotMatch(css, /\.templates-mobile-category-toggle\.open \{[^}]*transform:\s*rotate/);
+  assert.match(css, /\.templates-mobile-category-toggle > svg \{[^}]*transform var\(--motion-collapse\) var\(--ease-glide\)/);
 });

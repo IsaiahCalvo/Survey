@@ -24,8 +24,11 @@ import { companySignInForEmail, ssoRequiredForEmail } from '../services/companyS
 import { termsAcceptance } from '../legal/legalVersions';
 import { SUITE_ACCOUNT_NAME, SUITE_APPS_LINE } from '../suite/suiteName.js';
 
-export const AuthModal = ({ isOpen, onClose, onDismiss, initialMode = 'login' }) => {
-  const [mode, setMode] = useState(initialMode); // 'login', 'signup', 'confirm', 'sso', 'reset'
+// Each opening gets a fresh form, including the password fields and challenge.
+export const AuthModal = props => props.isOpen ? <AuthForm {...props} /> : null;
+
+const AuthForm = ({ isOpen, onClose, onDismiss, initialMode = 'login' }) => {
+  const [mode, changeMode] = useState(initialMode); // 'login', 'signup', 'confirm', 'sso', 'reset'
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
@@ -84,6 +87,19 @@ export const AuthModal = ({ isOpen, onClose, onDismiss, initialMode = 'login' })
     setCaptchaNonce((n) => n + 1);
   };
 
+  // A new password and consent belong to one signup attempt. Never
+  // carry either into another form or reuse a challenge for another action.
+  const setMode = useCallback((next) => {
+    changeMode(next);
+    setPassword('');
+    setConfirmPassword('');
+    setAgreedToTerms(false);
+    setMessage('');
+    setError('');
+    setCaptchaToken('');
+    setCaptchaBroken(false);
+  }, []);
+
   useEffect(() => {
     if (!resendLastSentAt) return undefined;
     const update = () => {
@@ -107,7 +123,7 @@ export const AuthModal = ({ isOpen, onClose, onDismiss, initialMode = 'login' })
     setMode('sso');
     if (failure.domain) setSsoDomain(failure.domain);
     setError(failure.message);
-  }, [isOpen]);
+  }, [isOpen, setMode]);
 
   // Signed out because the company requires its own sign-in: open on
   // company sign-in and say why.
@@ -119,12 +135,11 @@ export const AuthModal = ({ isOpen, onClose, onDismiss, initialMode = 'login' })
     if (domain) setSsoDomain(domain);
     setError(companySignInRequiredMessage(domain));
     return () => clearCompanySignInRequired();
-  }, [isOpen]);
-
-  if (!isOpen) return null;
+  }, [isOpen, setMode]);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    if (loading || (mode === 'reset' && resendRemaining > 0)) return;
     setError('');
     setMessage('');
 
@@ -158,8 +173,6 @@ export const AuthModal = ({ isOpen, onClose, onDismiss, initialMode = 'login' })
             const domain = companyDomainFrom(email);
             setMode('sso');
             setSsoDomain(domain);
-            setPassword('');
-            // The failed password try used up this Turnstile token.
             resetCaptcha();
             setError(companySignInOfferMessage(domain));
             return;
@@ -212,11 +225,9 @@ export const AuthModal = ({ isOpen, onClose, onDismiss, initialMode = 'login' })
         // SSO will redirect, so no need to close modal
       } else if (mode === 'reset') {
         await resetPassword(email, captchaToken);
-        setMessage('Password reset link sent! Check your email.');
-        setTimeout(() => {
-          setMode('login');
-          setMessage('');
-        }, 3000);
+        setMessage('If this account exists, check your email for a reset link.');
+        setResendLastSentAt(Date.now());
+        resetCaptcha();
       }
     } catch (err) {
       const msg = authErrorMessage(err);
@@ -319,8 +330,8 @@ export const AuthModal = ({ isOpen, onClose, onDismiss, initialMode = 'login' })
           </p>
         </div>
 
-        {error && <div className="auth-error">{error}</div>}
-        {message && <div className="auth-message">{message}</div>}
+        {error && <div role="alert" className="auth-error">{error}</div>}
+        {message && <div role="status" className="auth-message">{message}</div>}
 
         {mode === 'confirm' && (
           <div className="auth-form">
@@ -425,11 +436,8 @@ export const AuthModal = ({ isOpen, onClose, onDismiss, initialMode = 'login' })
                 // password before it.
                 <button
                   type="button"
-                  onClick={() => {
-                    setMode('reset');
-                    setError('');
-                  }}
-                  className="auth-forgot-link"
+                  onClick={() => setMode('reset')}
+                  disabled={loading} className="auth-forgot-link"
                 >
                   Forgot password?
                 </button>
@@ -509,7 +517,7 @@ export const AuthModal = ({ isOpen, onClose, onDismiss, initialMode = 'login' })
 
           {captchaMode && (
             <TurnstileWidget
-              key={captchaNonce}
+              key={mode + ":" + captchaNonce}
               onToken={setCaptchaToken}
               onError={() => setCaptchaBroken(true)}
               action={mode}
@@ -520,10 +528,11 @@ export const AuthModal = ({ isOpen, onClose, onDismiss, initialMode = 'login' })
               shows the shared loading treatment — a 14px ring left of the label
               and the label in its present-participle form, so the user reads
               which action is in flight rather than a generic "Please wait". */}
-          <button type="submit" className="auth-submit-btn" disabled={loading}>
+          <button type="submit" className="auth-submit-btn" disabled={loading || (mode === 'reset' && resendRemaining > 0)}>
             {loading && <Spinner size={14} color="var(--accent-text)" trackColor="var(--accent-text-track)" style={{ marginRight: 8 }} />}
             {loading
               ? (mode === 'login' ? 'Signing in…' : mode === 'signup' ? 'Creating account…' : mode === 'sso' ? 'Continuing…' : 'Sending link…')
+              : mode === 'reset' && resendRemaining > 0 ? `Resend available in ${resendRemaining}s`
               : (mode === 'login' ? 'Sign in' : mode === 'signup' ? 'Create account' : mode === 'sso' ? 'Continue with SSO' : 'Send reset link')}
           </button>
         </form>
@@ -588,11 +597,8 @@ export const AuthModal = ({ isOpen, onClose, onDismiss, initialMode = 'login' })
                 Don't have an account?{' '}
                 <button
                   type="button"
-                  onClick={() => {
-                    setMode('signup');
-                    setError('');
-                  }}
-                  className="auth-link-btn"
+                  onClick={() => setMode('signup')}
+                  disabled={loading} className="auth-link-btn"
                 >
                   Create an account
                 </button>
@@ -605,11 +611,8 @@ export const AuthModal = ({ isOpen, onClose, onDismiss, initialMode = 'login' })
               Already have an account?{' '}
               <button
                 type="button"
-                onClick={() => {
-                  setMode('login');
-                  setError('');
-                }}
-                className="auth-link-btn"
+                onClick={() => setMode('login')}
+                disabled={loading} className="auth-link-btn"
               >
                 Sign in
               </button>
@@ -625,24 +628,16 @@ export const AuthModal = ({ isOpen, onClose, onDismiss, initialMode = 'login' })
                   onClick={() => {
                     setMode('signup');
                     setEmail('');
-                    setPassword('');
-                    setConfirmPassword('');
-                    setError('');
-                    setMessage('');
                   }}
-                  className="auth-link-btn"
+                  disabled={loading} className="auth-link-btn"
                 >
                   Use a different email
                 </button>
               </p>
               <button
                 type="button"
-                onClick={() => {
-                  setMode('login');
-                  setError('');
-                  setMessage('');
-                }}
-                className="auth-link-btn"
+                onClick={() => setMode('login')}
+                disabled={loading} className="auth-link-btn"
               >
                 ← Back to sign in
               </button>
@@ -653,12 +648,8 @@ export const AuthModal = ({ isOpen, onClose, onDismiss, initialMode = 'login' })
             <p>
               <button
                 type="button"
-                onClick={() => {
-                  setMode('login');
-                  setError('');
-                  setMessage('');
-                }}
-                className="auth-link-btn"
+                onClick={() => setMode('login')}
+                disabled={loading} className="auth-link-btn"
               >
                 ← Back to sign in
               </button>

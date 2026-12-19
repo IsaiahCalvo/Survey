@@ -663,6 +663,15 @@ test('every app-navigation Playwright harness has a machine-enforced auth classi
         source.includes('process.env')
         && source.includes('JOURNEY_EMAIL')
         && !/auth\.admin\.(?:createUser|deleteUser|updateUserById)|signInWithPassword|loadVerifiedTestAccounts/.test(source);
+    } else if (relativePath === 'scripts/live-speed-check.mjs') {
+      // Live speed check (KAL-944): the live journey's account and the agents'
+      // test account, both made by hand; it may only find them, never create
+      // or remove one.
+      classified =
+        source.includes('process.env')
+        && source.includes('SPEED_EMAIL')
+        && source.includes('SPEED_SUITE_EMAIL')
+        && !/auth\.admin\.(?:createUser|deleteUser|updateUserById)|signInWithPassword|loadVerifiedTestAccounts/.test(source);
     } else if (relativePath === 'agent-cli/mobile-annotations-e2e.mjs') {
       classified =
         source.includes('http://localhost:8091')
@@ -718,4 +727,38 @@ test('leased command supervisor is recorded before it can spawn the target', () 
   assert.ok(record > spawnSupervisor);
   assert.ok(authorize > record);
   assert.match(source, /process\.once\('disconnect'.*target\.kill\('SIGTERM'\)/s);
+});
+
+test('the passwordless suite agent holds an exclusive identity lease without storing a sign-in link', () => {
+  const setup = fixture();
+  const email = 'kalvoe-claude@agentmail.to';
+  const userId = '12345678-1234-4123-8123-123456789123';
+  const baseline = { tier: 'free', status: 'active' };
+  const options = { accountAssignments: [{ email, userId, baseline }] };
+  writeFileSync(setup.credentialsPath, JSON.stringify({ bots: [{ email, id: userId, authMethod: 'agent-link' }] }));
+  acquire(setup, options);
+  const env = {
+    SURVEY_TEST_LEASE_WORKTREE: setup.worktreeA, SURVEY_TEST_LEASE_TASK: 'KAL-500',
+    SURVEY_TEST_LEASE_ROOT: setup.leaseRoot, SURVEY_TEST_LEASE_TOKEN: 'lease-token-500',
+  };
+  assert.throws(() => loadVerifiedTestAccounts({ env }), /authentication method/);
+  assert.deepEqual(loadVerifiedTestAccounts({ env, authMethod: 'agent-link' }), [
+    { email, userId, baseline, authMethod: 'agent-link' },
+  ]);
+  assert.throws(() => acquire(setup, { ...options, taskId: 'KAL-501', token: 'other', worktreePath: setup.worktreeB }), /leased|locked|already/i);
+  attestTestAccountCleanup({ ...owner(setup), attestedBy: 'coordinator', artifactsCleared: true,
+    restoredAccounts: [{ email, userId, ...baseline }] });
+  releaseTestAccountLease(owner(setup));
+});
+
+test('agent-link cannot waive credentials for a password account or an unverified identity', () => {
+  const setup = fixture();
+  const id = '12345678-1234-4123-8123-123456789123';
+  const agent = 'kalvoe-claude@agentmail.to';
+  for (const bot of [{ email: 'other@example.test', id }, { email: agent, id: 'index' },
+    { email: agent, id, password: 'unexpected' }]) {
+    writeFileSync(setup.credentialsPath, JSON.stringify({ bots: [{ ...bot, authMethod: 'agent-link' }] }));
+    assert.throws(() => acquire(setup, { accountAssignments: [{ email: bot.email, userId: bot.id,
+      baseline: { tier: 'free', status: 'active' } }] }), /designated passwordless/);
+  }
 });

@@ -23,6 +23,7 @@ import { useFocusTrap } from '../hooks/useFocusTrap.js';
 import ValueSelect from '../components/ValueSelect.jsx';
 import SectionIconButton from '../components/SectionIconButton.jsx';
 import { presenceInitials } from '../components/presenceIdentity.js';
+import { useVisibleProjectSelection } from '../home/useVisibleProjectSelection';
 import { checkboxProps } from '../utils/keyActivate';
 import { keyboardControlProps } from '../utils/keyboardActivation.js';
 import { isPhoneLayout } from '../utils/layoutMode.js';
@@ -37,12 +38,17 @@ import {
   useProjectItems, loadItemEvents, loadItemComments, addItemComment, deleteItemComment, loadLatestComments,
   notifyItemAssignee,
 } from './projectItemsData.js';
+import { clashToastText } from './projectItemsOutbox.js';
 import {
   createSafeLazyExport, ItemDetailErrorBoundary, ItemSectionErrorBoundary,
 } from './ItemDetailBoundary.jsx';
 import { safeArray, safeItemLinks, safeItemTags, safeKindInfo } from './itemDetailSafetyLogic.js';
 import { isFeatureOn } from '../featureFlags.js';
 import './projectItems.css';
+
+// #2481: a change made with no signal waits on this device.
+const SAVED_ON_DEVICE = 'Saved on this device. It syncs when you are back online.';
+const SAVED_TOAST_ID = 'project-items-saved-on-device';
 
 // Nightly 'project-photos': loads only when an item opens with the flag on.
 // Wrapped so a stale post-deploy chunk or undefined module never crashes the
@@ -65,7 +71,9 @@ function PopMenu({ anchorRect, items, onClose, minWidth = 180 }) {
   return createPortal(
     <>
       <DismissBarrier insideRefs={[ref]} onDismiss={onClose} menu />
-      <div ref={ref} role="menu" className="hub-menu" data-item-menu style={{ top, left, minWidth: width }}>
+      {/* A short screen (a phone held sideways) scrolls the rows instead of
+          cutting off the bottom ones (the phone list menu's sort rows). */}
+      <div ref={ref} role="menu" className="hub-menu" data-item-menu style={{ top, left, minWidth: width, maxHeight: Math.max(120, window.innerHeight - top - 8), overflowY: 'auto', overscrollBehavior: 'contain' }}>
         <MenuRows items={items} tip={tip} onClose={onClose} />
       </div>
     </>,
@@ -120,6 +128,15 @@ function CommitText({ value, onCommit, multiline = false, placeholder, label, di
   const initial = value == null ? '' : String(value);
   const [draft, setDraft] = useState(initial);
   const focused = useRef(false);
+  const cancel = useRef(false);
+  const cancelEdit = (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    // blur runs before React applies setDraft. Never commit the canceled edit.
+    cancel.current = true;
+    setDraft(initial);
+    e.currentTarget.blur();
+  };
   useEffect(() => { if (!focused.current) setDraft(value == null ? '' : String(value)); }, [value]);
   const commit = () => { if ((draft || '') !== initial) onCommit(draft); };
   const common = {
@@ -129,19 +146,21 @@ function CommitText({ value, onCommit, multiline = false, placeholder, label, di
     'data-testid': testId,
     disabled,
     className,
-    onFocus: () => { focused.current = true; },
-    onBlur: () => { focused.current = false; commit(); },
+    onFocus: () => { focused.current = true; cancel.current = false; },
+    maxLength: multiline ? 10000 : 200,
+    'data-cancel-edit-on-escape': '',
+    onBlur: () => { focused.current = false; if (!cancel.current) commit(); },
     onChange: (e) => setDraft(e.target.value),
   };
   if (multiline) {
-    return <textarea {...common} rows={4} onKeyDown={(e) => { if (e.key === 'Escape') { setDraft(initial); e.currentTarget.blur(); } }} />;
+    return <textarea {...common} rows={4} onKeyDown={(e) => { if (e.key === 'Escape' && !e.nativeEvent.isComposing) cancelEdit(e); }} />;
   }
   return (
     <input
       {...common}
       onKeyDown={(e) => {
-        if (e.key === 'Enter') { e.preventDefault(); e.currentTarget.blur(); }
-        if (e.key === 'Escape') { setDraft(initial); e.currentTarget.blur(); }
+        if (e.key === 'Enter' && !e.nativeEvent.isComposing) { e.preventDefault(); e.currentTarget.blur(); }
+        if (e.key === 'Escape' && !e.nativeEvent.isComposing) cancelEdit(e);
       }}
     />
   );
@@ -156,6 +175,8 @@ function ItemDetail({
   const [menu, setMenu] = useState(null);
   const [events, setEvents] = useState([]);
   const [comments, setComments] = useState([]);
+  const [commentStatus, setCommentStatus] = useState('loading');
+  const [activityFailed, setActivityFailed] = useState(false);
   const [commentDraft, setCommentDraft] = useState('');
   const [tagDraft, setTagDraft] = useState('');
   const [sending, setSending] = useState(false);
@@ -171,7 +192,10 @@ function ItemDetail({
   const eventsReadRef = useRef(0);
   const refreshEvents = useCallback(async () => {
     const read = ++eventsReadRef.current;
-    const raw = await loadItemEvents(item.id).catch(() => ({ events: [] }));
+    const raw = await loadItemEvents(item.id).catch(() => ({ error: true }));
+    if (read !== eventsReadRef.current) return;
+    setActivityFailed(Boolean(raw?.error));
+    if (raw?.error) return;
     const res = { events: safeArray(raw?.events) };
     if (read === eventsReadRef.current) setEvents(res.events);
   }, [item.id]);
@@ -180,8 +204,11 @@ function ItemDetail({
   const commentsReadRef = useRef(0);
   const refreshComments = useCallback(async () => {
     const read = ++commentsReadRef.current;
-    const res = await loadItemComments(item.id).catch(() => ({ comments: [] }));
-    if (read === commentsReadRef.current) setComments(safeArray(res?.comments));
+    setCommentStatus('loading');
+    const res = await loadItemComments(item.id).catch(() => ({ error: true }));
+    if (read !== commentsReadRef.current) return;
+    setCommentStatus(res?.error ? 'error' : 'ready');
+    if (!res?.error) setComments(safeArray(res?.comments));
   }, [item.id]);
 
   useEffect(() => {
@@ -203,13 +230,15 @@ function ItemDetail({
   const save = async (patch) => {
     const res = await onUpdate(item.id, patch);
     if (res?.error) showToast(`Survey could not save that change. ${res.error}`, 'error');
+    else if (res?.queued) showToast(SAVED_ON_DEVICE, 'info', { id: SAVED_TOAST_ID });
     return res;
   };
   // Nightly 'item-assign-email': the new assignee gets an email with a link.
   const [assignEmailOn] = useState(() => isFeatureOn('item-assign-email'));
   const assign = async (id) => {
     const res = await save({ assignee_id: id });
-    if (!assignEmailOn || res?.error || !id || id === userId) return;
+    // A change still waiting on this device is not on the server's log yet.
+    if (!assignEmailOn || res?.error || res?.queued || !id || id === userId) return;
     const out = await notifyItemAssignee(item.id);
     if (out.sent) {
       const name = safeMembers.find((m) => m.id === id)?.name || 'They';
@@ -239,8 +268,8 @@ function ItemDetail({
     const res = await addItemComment(item.id, body);
     setSending(false);
     if (res.error) { showToast('Survey could not send that comment. Try again.', 'error'); return; }
-    setCommentDraft('');
-    if (res.comment) setComments((cur) => [...cur, res.comment]);
+    setCommentDraft((current) => current === commentDraft ? '' : current);
+    if (res.comment) setComments((cur) => cur.some(c => c.id === res.comment.id) ? cur : [...cur, res.comment]);
   };
 
   const archived = Boolean(item.archived_at);
@@ -386,7 +415,9 @@ function ItemDetail({
         </div>
         {tab === 'discussion' ? (
           <div className="item-discussion" data-item-discussion>
-            {comments.length === 0 && <span className="meta item-empty-line">No comments yet.</span>}
+            {commentStatus === 'loading' && <span role="status" className="meta">Loading comments…</span>}
+            {commentStatus === 'error' && <div role="alert">Could not load comments. <button className="btn" type="button" onClick={refreshComments}>Retry</button></div>}
+            {commentStatus === 'ready' && comments.length === 0 && <span className="meta item-empty-line">No comments yet.</span>}
             {comments.map((c, idx) => (
               <div key={c.id ?? idx} className="item-comment">
                 <Avatar initials={presenceInitials(lookup(c.author_id)?.name || 'Teammate')} id={c.author_id} size={22} />
@@ -394,7 +425,7 @@ function ItemDetail({
                   <div className="item-comment__meta"><b>{lookup(c.author_id)?.name || 'Teammate'}</b> · {timeAgo(c.created_at)}</div>
                   <div className="item-comment__body">{c.body}</div>
                 </div>
-                {c.author_id === userId && (
+                {canEdit && commentStatus === 'ready' && c.author_id === userId && (
                   <button
                     type="button"
                     className="hub-icon-btn"
@@ -419,7 +450,7 @@ function ItemDetail({
                 value={commentDraft}
                 onChange={(e) => setCommentDraft(e.target.value)}
               />
-              <button type="button" className="btn primary" data-testid="item-comment-send" disabled={!commentDraft.trim() || sending} onClick={send}>Send</button>
+              <button type="button" className="btn primary" data-testid="item-comment-send" disabled={!commentDraft.trim() || sending || commentStatus !== 'ready'} onClick={send}>Send</button>
             </div>}
           </div>
         ) : (
@@ -430,7 +461,8 @@ function ItemDetail({
                 <span className="meta"> · {timeAgo(ev.created_at)}</span>
               </div>
             ))}
-            {events.length === 0 && <span className="meta item-empty-line">Nothing yet.</span>}
+            {activityFailed && <div role="alert">Could not load activity. <button className="btn" type="button" onClick={refreshEvents}>Retry</button></div>}
+            {!activityFailed && events.length === 0 && <span className="meta item-empty-line">Nothing yet.</span>}
           </div>
         )}
       </div>
@@ -449,7 +481,54 @@ export default function ProjectItemsPanel({
   const userId = user?.id || null;
   const canEdit = role === 'owner' || role === 'editor';
   const canDelete = role === 'owner';
-  const data = useProjectItems({ projectId: project?.id });
+  // How a send of offline work went (#2481, #2457): a clash keeps the other
+  // person's value and offers "Keep mine"; a refused change says so.
+  const dataRef = useRef(null);
+  const lookupRef = useRef(lookupMember);
+  lookupRef.current = lookupMember;
+  const userIdRef = useRef(userId);
+  userIdRef.current = userId;
+  const onSyncResult = useCallback((result) => {
+    const memberName = (id) => lookupRef.current?.(id)?.name || '';
+    for (const c of result.conflicts) {
+      for (const clash of c.fields) {
+        showToast(clashToastText(c, clash, { memberName }), 'info', {
+          id: `item-clash-${c.op.id}-${clash.field}`,
+          duration: Infinity,
+          action: {
+            label: 'Keep mine',
+            onClick: async () => {
+              const res = await dataRef.current?.update(c.op.id, { [clash.field]: clash.mine });
+              if (res?.error) showToast(`Survey could not save that change. ${res.error}`, 'error');
+            },
+          },
+        });
+      }
+    }
+    for (const r of result.refused) {
+      const msg = r.error?.message || 'The server refused it.';
+      if (r.op.type === 'create') {
+        const one = (ITEM_KINDS[r.op.row?.kind] || ITEM_KINDS.issue).one.toLowerCase();
+        showToast(`Survey could not add the ${one} "${r.op.row?.title || ''}" made offline. ${msg}`, 'error', { duration: Infinity });
+      } else {
+        const it = dataRef.current?.items.find((i) => i.id === r.op.id);
+        showToast(`Survey could not save a change made offline${it ? ` to ${itemCode(it.kind, it.number)}` : ''}. ${msg}`, 'error');
+      }
+    }
+    // Nightly 'item-assign-email': an assignment kept offline emails its
+    // assignee once it is on the server (the email reads the server's log).
+    if (isFeatureOn('item-assign-email')) {
+      for (const x of [...result.sent, ...result.conflicts]) {
+        const to = x.written?.includes('assignee_id') ? x.item?.assignee_id : null;
+        if (to && to !== userIdRef.current) notifyItemAssignee(x.item.id).catch(() => {});
+      }
+    }
+    if (result.sent.length && !result.conflicts.length && !result.refused.length && !result.remaining.length) {
+      showToast('Changes made offline are synced.', 'success', { id: SAVED_TOAST_ID });
+    }
+  }, []);
+  const data = useProjectItems({ projectId: project?.id, userId, onSyncResult });
+  dataRef.current = data;
   const { items } = data;
   const [q, setQ] = useState('');
   const [quick, setQuick] = useState(() => new Set());
@@ -462,7 +541,7 @@ export default function ProjectItemsPanel({
   // A photo's link chip opens its item here (Nightly 'project-photos').
   useEffect(() => { if (openItemId) setOpenId(openItemId); }, [openItemId]);
   const [selecting, setSelecting] = useState(false);
-  const [sel, setSel] = useState(() => new Set());
+  const [picks, setSel] = useState(() => new Set());
   const [menu, setMenu] = useState(null); // { rect, items }
   const [createDraft, setCreateDraft] = useState(null); // { title: string } | null (#1743)
   const [createBusy, setCreateBusy] = useState(false);
@@ -526,29 +605,39 @@ export default function ProjectItemsPanel({
     if (!title) return;
     setCreateBusy(true);
     const res = await data.create(kind, { title });
+    if (res.stale) return;
     setCreateBusy(false);
     if (res.error) { showToast(`Survey could not add the ${k.one.toLowerCase()}. ${res.error}`, 'error'); return; }
+    if (res.queued) showToast(SAVED_ON_DEVICE, 'info', { id: SAVED_TOAST_ID });
     setCreateDraft(null);
     setArchived(false);
     setOpenId(res.item.id);
   };
 
-  const archiveIds = async (ids) => {
-    const res = await data.archive(ids);
-    if (res.error) { showToast(`Survey could not archive that. ${res.error}`, 'error'); return; }
-    if (ids.includes(openId)) setOpenId(null);
-    setSel(new Set());
-    showToast(ids.length === 1 ? `${k.one} archived` : `${ids.length} ${k.many.toLowerCase()} archived`, 'info', {
-      action: { label: 'Undo', onClick: () => { data.unarchive(ids); } },
-    });
-  };
-  const unarchiveIds = async (ids) => {
-    const res = await data.unarchive(ids);
-    if (res.error) { showToast(`Survey could not unarchive that. ${res.error}`, 'error'); return; }
-    if (ids.includes(openId)) setOpenId(null);
-    setSel(new Set());
-    showToast(ids.length === 1 ? `${k.one} unarchived` : `${ids.length} ${k.many.toLowerCase()} unarchived`, 'info', {
-      action: { label: 'Undo', onClick: () => { data.archive(ids); } },
+  const archiveIds = (ids) => changeArchive(ids, true);
+  const unarchiveIds = (ids) => changeArchive(ids, false);
+  const changeArchive = async (ids, archive) => {
+    const { confirmed, error, stale } = await (archive ? data.archive(ids) : data.unarchive(ids));
+    const verb = archive ? 'archive' : 'unarchive';
+    if (error) {
+      const failed = ids.length - confirmed.length;
+      showToast(`Survey could not ${verb} ${failed === 1 ? '1 item' : failed + ' items'}. ${error}`, 'error');
+    }
+    if (!confirmed.length) return;
+    if (!stale) {
+      if (confirmed.includes(openId)) setOpenId(null);
+      setSel((current) => {
+        const remaining = new Set(current);
+        confirmed.forEach(id => remaining.delete(id));
+        return remaining;
+      });
+    }
+    const label = confirmed.length === 1 ? k.one : `${confirmed.length} ${k.many.toLowerCase()}`;
+    showToast(`${label} ${verb}d`, 'info', {
+      action: { label: 'Undo', id: confirmed.join(','), onClick: async () => {
+        const result = await (archive ? data.unarchive(confirmed) : data.archive(confirmed));
+        if (result.error) showToast('Survey could not undo that change. Please try again.', 'error');
+      } },
     });
   };
   /* Delete cannot be undone on the server, so it waits 5 s for Undo. The
@@ -571,18 +660,18 @@ export default function ProjectItemsPanel({
       });
       return n;
     });
+    // The queue may evict a repeat synchronously. Hide first so that
+    // Undo (including eviction) always restores the intended rows.
+    setHiddenIds((cur) => new Set([...cur, ...ids]));
+    const undo = () => {
+      undone = true;
+      unhide();
+    };
     const toastId = showToast(ids.length === 1 ? `${k.one} deleted` : `${ids.length} ${k.many.toLowerCase()} deleted`, 'info', {
-      action: {
-        label: 'Undo',
-        onClick: () => {
-          undone = true;
-          // The rows come back at once, not when the 5 s are up.
-          unhide();
-        },
-      },
+      action: { label: 'Undo', id: ids.join(','), onClick: undo },
+      onEvict: undo,
       duration: 5000,
     });
-    setHiddenIds((cur) => new Set([...cur, ...ids]));
     setTimeout(async () => {
       dismissToast(toastId);
       if (undone) return;
@@ -594,14 +683,22 @@ export default function ProjectItemsPanel({
 
   const duplicateItem = async (item) => {
     const res = await data.duplicate(item);
+    if (res.stale) return;
     if (res.error) { showToast(`Survey could not duplicate that. ${res.error}`, 'error'); return; }
     setArchived(false);
     setOpenId(res.item.id);
-    showToast(`${itemCode(res.item.kind, res.item.number)} added`, 'success');
+    if (res.queued) showToast(SAVED_ON_DEVICE, 'info', { id: SAVED_TOAST_ID });
+    else showToast(`${itemCode(res.item.kind, res.item.number)} added`, 'success');
   };
 
   const exportCsv = async (list) => {
-    const latest = await loadLatestComments(project.id);
+    let latest;
+    try {
+      latest = await loadLatestComments(project.id);
+    } catch {
+      showToast('Could not load the latest comments. Please retry the export.', 'error');
+      return;
+    }
     const csv = itemsCsv(list, {
       memberName,
       docName: (id) => documents.find((d) => d.id === id)?.name || '',
@@ -617,12 +714,26 @@ export default function ProjectItemsPanel({
     ...(canDelete && item.archived_at ? [{ label: 'Delete', danger: true, onClick: () => deleteIds([item.id]) }] : []),
   ];
 
+  const sortBy = (key) => setSort((s) => (s.key === key ? { key, dir: s.dir === 'asc' ? 'desc' : 'asc' } : { key, dir: key === 'number' ? 'desc' : 'asc' }));
+  // KAL-926: the phone has no column heads to tap, so its list menu sorts
+  // by the same fields the desktop's heads do (tap the picked one again to
+  // turn it round).
+  const phoneSortRows = phone ? [
+    { separator: true, key: 'sort-separator' },
+    ...[['number', 'ID'], ['title', 'Summary'], ['status', 'Status'], ['assignee', 'Assignee'], ['due', 'Due']].map(([key, label]) => ({
+      label: `Sort by ${label}${sort.key === key ? (sort.dir === 'asc' ? ' ↑' : ' ↓') : ''}`,
+      icon: sort.key === key ? 'check' : false,
+      onClick: () => sortBy(key),
+    })),
+  ] : [];
   const listMenu = [
     { label: archived ? `Show unarchived ${k.many.toLowerCase()}` : `Show archived ${k.many.toLowerCase()} (${archivedCount})`, icon: 'history', onClick: () => { setArchived((a) => !a); setSel(new Set()); setOpenId(null); } },
     ...(canEdit ? [{ label: 'Export CSV', icon: 'download', onClick: () => exportCsv(shown) }] : []),
+    ...phoneSortRows,
   ];
 
   const visible = shown.filter((i) => !hiddenIds.has(i.id));
+  const sel = useVisibleProjectSelection(visible, picks, setSel);
   const selItems = visible.filter((i) => sel.has(i.id));
   const allSel = selItems.length === visible.length && visible.length > 0;
 
@@ -633,7 +744,7 @@ export default function ProjectItemsPanel({
         type="button"
         className={`item-th ${className}${on ? ' is-sorted' : ''}`}
         aria-label={`Sort by ${label}`}
-        onClick={() => setSort((s) => (s.key === key ? { key, dir: s.dir === 'asc' ? 'desc' : 'asc' } : { key, dir: key === 'number' ? 'desc' : 'asc' }))}
+        onClick={() => sortBy(key)}
       >
         {label}{on && <Icon name={sort.dir === 'asc' ? 'chevronUp' : 'chevronDown'} size={10} />}
       </button>
@@ -658,6 +769,7 @@ export default function ProjectItemsPanel({
 
   const detail = open && (
     <ItemDetail
+      key={open.id}
       item={open} kind={kind} lookup={lookup} members={members} documents={documents} userId={userId}
       canEdit={canEdit} canDelete={canDelete} phone={!split} project={project} photosOn={photosOn}
       onUpdate={data.update} onClose={closeDetails} onDuplicate={duplicateItem}
@@ -752,11 +864,20 @@ export default function ProjectItemsPanel({
         )}
         {selecting && (
           <div className="project-items__bulk" data-item-bulk>
-            <span
-              {...checkboxProps(allSel, () => setSel(allSel ? new Set() : new Set(visible.map((i) => i.id))), 'Select all')}
-              className={`item-check${allSel ? ' is-on' : ''}`}
-            >{allSel && <Icon name="check" size={10} color="var(--accent-text)" />}</span>
-            <span className="meta">{selItems.length} selected</span>
+            <button
+              type="button"
+              className="item-select-all"
+              role="checkbox"
+              aria-label="Select all"
+              aria-checked={allSel ? true : selItems.length ? 'mixed' : false}
+              disabled={!visible.length}
+              onClick={() => setSel(allSel ? new Set() : new Set(visible.map((i) => i.id)))}
+            >
+              <span className={`item-check${selItems.length ? ' is-on' : ''}`} aria-hidden="true">
+                {selItems.length > 0 && <Icon name={allSel ? 'check' : 'minus'} size={10} color="var(--accent-text)" />}
+              </span>
+              <span className="meta">{selItems.length} selected</span>
+            </button>
             <span style={{ flex: 1 }} />
             {canDelete && !archived && <button type="button" className="btn" disabled={!selItems.length} onClick={() => archiveIds(selItems.map((i) => i.id))}>Archive</button>}
             {canDelete && archived && <button type="button" className="btn" disabled={!selItems.length} onClick={() => unarchiveIds(selItems.map((i) => i.id))}>Unarchive</button>}
@@ -776,8 +897,14 @@ export default function ProjectItemsPanel({
             <span />
           </div>
         )}
+        {data.error && (
+          <div role="alert" className="item-empty-line">
+            Could not load {k.many.toLowerCase()}.{listItems.length > 0 ? ' Showing the last loaded list.' : ''}
+            <button type="button" className="btn" onClick={data.reload}>Retry</button>
+          </div>
+        )}
         <div className="project-items__rows slim-scroll" role="list" data-item-rows>
-          {data.loading && !listItems.length ? (
+          {data.error && !listItems.length ? null : data.loading && !listItems.length ? (
             <div className="meta item-empty-line">Loading {k.many.toLowerCase()}…</div>
           ) : visible.length === 0 ? (
             listItems.length === 0 && !archived ? (

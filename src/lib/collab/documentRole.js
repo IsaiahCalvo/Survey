@@ -60,19 +60,71 @@ export function resolveReadOnlyReason({ accessRevoked, docRole } = {}) {
   return null;
 }
 
-/** Refresh a mounted document's role, keeping the last answer through errors. */
-export function createDocumentRoleRefresh(readRole, onRoleChange) {
+/**
+ * Refresh a mounted document's role, keeping the last answer through errors.
+ *
+ * `refresh(reason, token)` names why it was asked (focus, poll, ...) and
+ * carries the asker's own token back (the focus event's timeStamp, so a
+ * caller can match the read its own event started). When given,
+ * `onSettled({ request, reason, token, startedAt, answer, role, current })` is called
+ * as each read replies, AFTER its answer is applied: `answer` is what the read
+ * said (null on an error), `role` the role the document now has, `current`
+ * whether this read was still the newest (an overtaken read's answer is not
+ * applied). `startedAt` is `now()` when the read began. A throwing onSettled
+ * never breaks refresh(). Nothing is reported after dispose(), including a
+ * dispose() made inside onRoleChange.
+ *
+ * @param {() => Promise<string|null>} readRole
+ * @param {(role: string) => void} onRoleChange
+ * @param {(settled: { request: number, reason: string, token: unknown, startedAt: number, answer: string|null, role: string|null, current: boolean }) => void} [onSettled]
+ * @param {() => number} [now]
+ */
+export function createDocumentRoleRefresh(readRole, onRoleChange, onSettled, now = () => Date.now()) {
   let currentRole = null;
   let generation = 0;
+  let disposed = false;
   return {
     get role() { return currentRole; },
-    async refresh() {
+    async refresh(reason = 'call', token = null) {
       const request = ++generation;
-      const role = await readRole();
-      if (request !== generation || !role || role === currentRole) return;
-      currentRole = role;
-      onRoleChange(role);
+      const startedAt = now();
+      const answer = await readRole();
+      if (disposed) return;
+      const current = request === generation;
+      if (current && answer && answer !== currentRole) {
+        currentRole = answer;
+        onRoleChange(answer);
+        // onRoleChange may tear the document down (dispose) on the spot.
+        if (disposed) return;
+      }
+      if (typeof onSettled === 'function') {
+        try {
+          onSettled({ request, reason: String(reason), token, startedAt, answer: answer || null, role: currentRole, current });
+        } catch { /* a listener's own error is not the role read's */ }
+      }
     },
-    dispose() { generation += 1; },
+    dispose() { disposed = true; generation += 1; },
   };
+}
+
+/** The window event a mounted document sends when a role read has settled. */
+export const DOCUMENT_ROLE_SETTLED_EVENT = 'survey:document-role-settled';
+
+// One number per focus event, the same for every open document that hears it,
+// and never reused (two focus events can share a timeStamp). It is also
+// written onto the event as `surveyRoleRefreshToken`, so whoever sent the event
+// can tell which role read it started.
+const focusEventTokens = new WeakMap();
+let lastFocusEventToken = 0;
+
+export function focusEventRoleToken(event) {
+  if (!event || typeof event !== 'object') return null;
+  let token = focusEventTokens.get(event);
+  if (token == null) {
+    lastFocusEventToken += 1;
+    token = lastFocusEventToken;
+    focusEventTokens.set(event, token);
+    try { event.surveyRoleRefreshToken = token; } catch { /* frozen event: the WeakMap still has it */ }
+  }
+  return token;
 }

@@ -105,10 +105,10 @@ test('markup model: widths scale with the photo, hits pick the top mark, moves k
   assert.deepEqual(moveMark(text, 1, 2), { ...text, x: 201, y: 202 });
 });
 
-test('flag is a Nightly beta flag and the database keeps its rules', () => {
+test('flag is a stable (rollout) flag and the database keeps its rules', () => {
   const flag = FEATURE_FLAGS['project-photos'];
   assert.ok(flag, 'project-photos flag');
-  assert.equal(flag.stage, 'beta');
+  assert.equal(flag.stage, 'rollout');
   const sql = readFileSync(new URL('../supabase/migrations/20261114120000_project_photos.sql', import.meta.url), 'utf8');
   assert.match(sql, /'project-photos',\s*'off'/);
   assert.match(sql, /bad photo path/);

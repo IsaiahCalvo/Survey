@@ -1,11 +1,6 @@
 /**
- * The Pencil-only switch (drawboardAudit C2; docs/GESTURE-CONTRACT.md).
- *
- * Drawboard puts "Annotate with Pencil or Touch / Annotate with Pencil only"
- * as one icon button in its bottom utility bar, beside the page controls, and
- * shows it only once a pen has been used. Survey's equivalent spot is the
- * utility end of each rail: the desktop right rail's footer (zoom / page / fit)
- * and the phone rail's footer (More / sync / history).
+ * Desktop drawing preferences. On phones these choices live in the tool
+ * rail's More menu. See docs/GESTURE-CONTRACT.md, P4 and P5.
  */
 import React, { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { createPortal } from 'react-dom';

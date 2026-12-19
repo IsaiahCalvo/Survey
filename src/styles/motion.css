@@ -81,7 +81,7 @@
     .survey-marker-entity-options,
     .mobile-survey-detail-menu,
     .sync-status-details,
-    .mobile-pdf-tools__sync-details,
+    .mobile-pdf-tools__popover.is-share,
     .mobile-pdf-tools__popover.is-more,
     .mobile-pdf-lasso-controls,
     [data-presence-list]
@@ -93,8 +93,9 @@
   :where(
     [role="menu"].opens-up,
     [role="menu"][data-side="top"],
-    .profile-menu-popup,
+    .profile-menu-popup:not([data-side="bottom"]),
     .mobile-styled-select__menu[style*=" bottom:"],
+    .mobile-pdf-tools__popover.is-share,
     .mobile-pdf-tools__popover.is-more,
     .mobile-pdf-lasso-controls
   ) {

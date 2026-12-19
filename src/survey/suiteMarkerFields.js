@@ -109,11 +109,16 @@ export function suiteFieldsFromRowData(annotationData) {
   if (walkBaseline && typeof walkBaseline === 'object' && !Array.isArray(walkBaseline)) {
     const picked = {};
     let hasAny = false;
-    for (const key of ['name', ...SUITE_PLACE_FIELDS]) {
+    for (const key of ['name', ...SUITE_PLACE_FIELDS, 'description']) {
       if (Object.prototype.hasOwnProperty.call(walkBaseline, key)) {
         picked[key] = nonEmpty(walkBaseline[key]) ? walkBaseline[key].trim() : null;
         hasAny = true;
       }
+    }
+    // The note the last send brought, kept as written (Plot #956).
+    if (Object.prototype.hasOwnProperty.call(walkBaseline, 'note')) {
+      picked.note = typeof walkBaseline.note === 'string' ? walkBaseline.note : '';
+      hasAny = true;
     }
     if (hasAny) out.suiteWalkBaseline = picked;
   }

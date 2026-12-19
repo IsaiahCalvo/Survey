@@ -6,9 +6,30 @@
   font: inherit; font-size: 12px; font-weight: 600; cursor: pointer; border-bottom: 2px solid transparent;
   margin-bottom: -1px; display: inline-flex; align-items: center;
 }
+/* The suite states (#2308): hover glides in and out on the state time, a
+   press shows at once and never matches hover. The tabs rest on the ground,
+   so they take ground-hover and ground-pressed. A finger press is marked
+   data-press (glyphOnlyButtons.js installFingerPress). The chosen tab keeps
+   its look under hover; a press still shows on it. */
+.project-items-tabs button {
+  border-radius: 6px 6px 0 0;
+  transition: color var(--motion-state) var(--ease-out), background-color var(--motion-state) var(--ease-out);
+}
 .project-items-tabs button.is-on { color: var(--text-1); border-bottom-color: var(--accent); }
 @media (hover: hover) and (pointer: fine) {
-  .project-items-tabs button:not(.is-on):hover { color: var(--text-1); }
+  .project-items-tabs button:not(.is-on):hover:not(:is(:active, [data-press])) {
+    color: var(--text-1);
+    background-color: var(--hover-ground);
+  }
+}
+.project-items-tabs button:is(:active, [data-press]) {
+  color: var(--text-1);
+  background-color: var(--pressed-ground);
+  transition: none;
+}
+.project-items-tabs button:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: -2px;
 }
 
 .project-items { display: flex; flex: 1; min-height: 0; min-width: 0; overflow: hidden; }
@@ -39,6 +60,13 @@
 .item-archived-note { margin: 0 14px 6px; font-size: 12px; color: var(--text-3); display: flex; align-items: center; gap: 4px; }
 .item-archived-note .item-archived-back { height: 24px; padding: 0 8px; font-size: 12px; }
 .project-items__bulk { display: flex; align-items: center; gap: 8px; padding: 4px 14px 8px; }
+
+.item-select-all {
+  display: inline-flex; align-items: center; gap: 8px; min-height: 44px;
+  border: 0; background: transparent; color: inherit; padding: 0; font: inherit;
+  cursor: pointer; border-radius: 4px;
+}
+.item-select-all:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
 .item-row {
   display: grid; align-items: center; gap: 10px; padding: 0 14px; height: 42px; box-sizing: border-box;
@@ -150,9 +178,16 @@
   background: var(--surface-1); border: 1px solid var(--border-strong); border-radius: 6px; color: var(--text-1);
   font: inherit; font-size: 12px; box-sizing: border-box;
 }
-.item-date { height: 30px; padding: 0 8px; flex: 1; min-width: 0; color-scheme: dark; }
+.item-date { height: 30px; padding: 0 8px; flex: 1; min-width: 0; color-scheme: inherit; }
 .item-date.is-overdue { color: var(--danger-text); }
 .item-native-select { height: 36px; padding: 0 8px; width: 100%; }
+/* View only (#2492): Status, Assignee and Due date read as fixed values with
+   dimmed ink, not as live lists. No chevron or date button to press. */
+.item-fields :is(.chrome-pill, .item-native-select, .item-date):disabled,
+.item-fields .chrome-pill:disabled .chrome-pill__label { color: var(--text-disabled); cursor: not-allowed; }
+.item-fields .chrome-pill:disabled .chrome-pill__chevron { visibility: hidden; }
+.item-fields .item-native-select:disabled { appearance: none; }
+.item-fields .item-date:disabled::-webkit-calendar-picker-indicator { display: none; }
 .item-tags-field { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; min-width: 0; }
 /* 30px, the height of the Due date field and the Status and Assignee lists above it. */
 .item-tag-input { height: 30px; padding: 0 8px; flex: 1; min-width: 110px; }

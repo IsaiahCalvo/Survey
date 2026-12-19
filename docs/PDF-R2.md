@@ -101,6 +101,10 @@ split 80% of it: Survey 5 GB / 500,000 / 5,000,000, Walkthru and Plot 1.5 GB /
   503 `r2_budget` and the app opens from Supabase, the same as any other
   answer that is not a link. Existing copies keep their links when only
   storage is full. `scripts/r2-copy-pdfs.mjs` uses the same reservations.
+- The weekly storage backup (`scripts/storage-backup.mjs`, bucket
+  `suite-backups`, KAL-944) reserves its operations the same way and keeps its
+  total bytes in one `pdf_r2_copies` row, path `_storage-backup`, so the
+  mirror and the backup share Survey's 5 GB (`docs/STORAGE-COSTS.md`).
 - `scripts/backend-alerts.mjs` opens an alert issue at 80% of each of Survey's
   caps (4 GB, 400,000, 4,000,000).
 

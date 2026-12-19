@@ -154,7 +154,7 @@ export const useSubscriptionLimits = () => {
       setError(null);
     } catch (err) {
       console.error('Error fetching usage:', err);
-      setError(err.message);
+      setError(err?.message || 'Could not load usage.');
     } finally {
       setLoading(false);
     }
@@ -251,7 +251,9 @@ export const useSubscriptionLimits = () => {
    * @returns {number} Percentage (0-100)
    */
   const getUsagePercentage = useCallback((metric) => {
-    if (!limits[metric] || limits[metric] >= 999999) return 0; // Unlimited
+    // Only project and document counts use the unlimited sentinel.
+    // The smallest storage limit is already 104,857,600 bytes.
+    if (!limits[metric] || (metric !== 'storage' && limits[metric] >= 999999)) return 0;
     return Math.min(100, (usage[metric] / limits[metric]) * 100);
   }, [usage, limits]);
 
@@ -274,7 +276,7 @@ export const useSubscriptionLimits = () => {
    * @returns {number}
    */
   const getRemainingQuota = useCallback((metric) => {
-    if (limits[metric] >= 999999) return 999999; // Unlimited
+    if (metric !== 'storage' && limits[metric] >= 999999) return 999999; // Unlimited
     return Math.max(0, limits[metric] - usage[metric]);
   }, [usage, limits]);
 

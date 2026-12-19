@@ -22,6 +22,9 @@ import { esc, renderDocs } from './suite-site/docs-layout.mjs';
 import { hubGuide, plotGuide, surveyGuide, walkthruGuide } from './suite-site/docs-guides.mjs';
 import { agentGuide } from './suite-site/docs-agents.mjs';
 import { compareGuide } from './suite-site/docs-compare.mjs';
+import { accountGuide, glossaryGuide, requirementsGuide, shortcutsGuide, troubleshootingGuide } from './suite-site/docs-help.mjs';
+import { developersGuide } from './suite-site/docs-developers.mjs';
+import { SITE_PAGES } from './suite-site/site-pages.mjs';
 import { SUITE_PRICE, ENTERPRISE_PRICE, TRIAL_DAYS, CHECKOUT_ENDPOINT, money, appYearSave, SEPARATE_MONTHLY, SEPARATE_YEARLY, SUITE_SAVE_MONTHLY, SUITE_SAVE_YEARLY, SUITE_YEAR_SAVE } from './pricing.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', 'public', 'kal-voe');
@@ -45,6 +48,9 @@ export { esc };
 const CHECK = '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4.5 10.5l3.5 3.5 7.5-8" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 const ARROW = '<svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 const checks = (items) => `<ul class="checks">${items.map((t) => `<li>${CHECK}<span>${t}</span></li>`).join('')}</ul>`;
+// The three app icons at the top of a page. Each one links to that app's own
+// page on kalvoe.com, so a visitor can click straight into Walkthru, Plot or Survey.
+const suiteIcons = () => `<nav class="suite-icons" aria-label="Apps">${ORDER.map((k) => `<a href="/${k}" aria-label="${APPS[k].name}">${appIcon(k, 52)}</a>`).join('')}</nav>`;
 const li = (items) => items.map((t) => `<li>${CHECK}<span>${t}</span></li>`).join('');
 
 function page({ path, title, desc, body, current = path, schema = [], config, docs = false }) {
@@ -101,7 +107,7 @@ function suitePlan() {
     <a class="btn primary lg" ${buyHref('suite')}>Get the suite</a>
   </div>
   <div>
-    <ul>${li(['Walkthru, Plot and Survey, all included', 'One Kal Voe account for Walkthru and Survey (Plot accounts coming soon)', `${SUITE.storage} across all three apps`, 'Hand jobs from Walkthru to Plot to Survey', 'Everything in each app’s Pro plan', 'Live team editing and OneDrive sync'])}</ul>
+    <ul>${li(['Walkthru, Plot and Survey, all included', 'One Kal Voe account across all three apps', `${SUITE.storage} across all three apps`, 'Hand jobs from Walkthru to Plot to Survey', 'Everything in each app’s Pro plan', 'Live team editing and OneDrive sync'])}</ul>
     <div class="math">Walkthru Pro (${money(APPS.walkthru.monthly)}/mo) and Survey Pro (${money(APPS.survey.monthly)}/mo) total ${money(paidTwoMonthly)}/mo on their own, while Plot is free in early access. The suite puts all three on one subscription for ${money(SUITE.monthly)}/mo (${money(SUITE.yearly)}/yr) and <b>locks in Plot Pro when paid plans launch</b> — saving ${money(suiteSaveMonthly)}/mo against ${money(separateMonthly)}/mo (${money(SUITE_SAVE_YEARLY)}/yr against ${money(SEPARATE_YEARLY)}/yr) once all three are paid.</div>
   </div>
 </article>`;
@@ -127,8 +133,8 @@ const LADDER = {
   plot: {
     none: ['The whole app runs in your browser', 'Projects saved on your device as .plt files', 'No card and no sign-up'],
     noneCta: [APPS.plot.url, 'Open Plot'],
-    account: ['Plot accounts are coming', 'Until then, Plot is free in full'],
-    accountCta: null,
+    account: ['Sign in with your Kal Voe account', 'Share Projects with your team', 'Everything in Plot stays free in early access'],
+    accountCta: [APPS.plot.url, 'Open Plot and sign in'],
   },
   survey: {
     none: ['Open a PDF from your device and mark it up', 'Choose “Continue without an account”', `${PDF_TOOLS.length} free browser PDF tools`],
@@ -193,7 +199,7 @@ function home() {
     ['survey', 'Take the drawings to site in Survey. Mark them up and check off each device as it goes in.', ['Markup and counts on the drawings', 'Installed, tested, commissioned', 'Excel reports and as-built notes']],
   ].map(([k, p, items]) => `<div class="flow-step app-${APPS[k].color}"><header>${appIcon(k, 34)}<b>${APPS[k].name}</b></header><p>${p}</p><ul>${items.map((t) => `<li>${t}</li>`).join('')}</ul></div>`).join(`<div class="flow-arrow">${ARROW}</div>`);
   const body = `<section class="hero center"><div class="wrap">
-  <div class="suite-icons">${ORDER.map((k) => appIcon(k, 52, APPS[k].name)).join('')}</div>
+  ${suiteIcons()}
   <h1>Site walks, shop drawings and field verification</h1>
   <p class="lede">Record site conditions in Walkthru, draw and schedule devices in Plot, then track installation and testing in Survey.</p>
   <div class="ctas"><a class="btn primary lg" href="/buy?app=suite">Get the suite</a><a class="btn ghost lg" href="#apps">Explore the apps</a></div>
@@ -225,7 +231,7 @@ function home() {
 
 <section class="sec tight" id="account"><div class="wrap" style="max-width:820px">
   <h2>One Kal Voe account</h2>
-  <p>Sign in to Walkthru and Survey with Google, Microsoft or your email. It is the same account across both apps, on the web and on your phone. Plot runs in your browser with no account while in early access — Plot accounts are coming soon. Each app can also be used on its own.</p>
+  <p>Sign in to Walkthru, Plot and Survey with Google, Microsoft or your email. It is the same account across all three apps, on the web and on your phone. Plot also works in your browser with no account, and you sign in when you want to share a Project. Each app can also be used on its own.</p>
   <p>Signing in with Google gives us your name, email address and profile picture, for your account. Read the <a href="/privacy.html">privacy policy</a> and <a href="/terms.html">terms</a>.</p>
   <p class="fine">Kal Voe LLC, New Jersey, United States. Questions? <a href="${MAIL}">Email us</a>.</p>
 </div></section>
@@ -298,7 +304,7 @@ const APP_PAGES = {
       ['What can I export?', 'Issued PDF sets with title blocks, and device schedules and a bill of materials as Excel spreadsheets.'],
       ['Does it handle more than one floor?', 'Yes. Devices are organized by floor, and the riser diagram shows how the floors connect.'],
       ['Is Plot free?', 'Yes, while Plot is in early access. It runs in your browser with no account, and your projects are saved on your device as .plt files.'],
-      ['How much does it cost?', `Plot is free in full while it is in early access, and it is included in the Kal Voe Suite for ${money(SUITE.monthly)} a month. Plot accounts are coming soon.`],
+      ['How much does it cost?', `Plot is free in full while it is in early access, and it is included in the Kal Voe Suite for ${money(SUITE.monthly)} a month. Sign in with your Kal Voe account to share Projects.`],
     ],
   },
   survey: {
@@ -412,7 +418,7 @@ function appPage(k) {
 const PRICING_FAQ = [
   ['Can I try the apps before I pay?', `Yes. Each app can be used free with no sign-up, then with a free account (Plot needs no account while in early access). You pay only when you want Pro or the suite, and checkout starts with a ${TRIAL}.`],
   ['Can I buy just one app?', `Yes. Walkthru and Survey are each ${money(APPS.survey.monthly)} a month or ${money(APPS.survey.yearly)} a year on their own. Plot is free while it is in early access. You can add the others later, or move to the suite.`],
-  ['What does the suite include?', `All three apps under one subscription, one Kal Voe account for Walkthru and Survey (Plot accounts are coming soon), ${SUITE.storage} of storage across all three apps, and hand-offs from Walkthru to Plot to Survey.`],
+  ['What does the suite include?', `All three apps under one subscription, one Kal Voe account across all three apps, ${SUITE.storage} of storage across all three apps, and hand-offs from Walkthru to Plot to Survey.`],
   ['How much does the suite save?', `Today, Walkthru Pro (${money(APPS.walkthru.monthly)}/mo) and Survey Pro (${money(APPS.survey.monthly)}/mo) add up to ${money(APPS.walkthru.monthly + APPS.survey.monthly)}/mo while Plot is free in early access. The suite bundles Walkthru, Plot and Survey under one subscription for ${money(SUITE.monthly)} a month (${money(SUITE.yearly)} a year, saving ${money(SUITE_YEAR_SAVE)} on yearly billing) and locks in Plot Pro when Plot paid plans launch — saving ${money(suiteSaveMonthly)}/mo against ${money(separateMonthly)}/mo (${money(SUITE_SAVE_YEARLY)}/yr against ${money(SEPARATE_YEARLY)}/yr).`],
   ['Is there a free plan?', 'Yes, in every app. Use it with no sign-up first, then make a free account. Survey’s free account has one project, five documents and every markup tool. No card needed.'],
   ['Is there a yearly plan?', `Yes. Every paid plan can be billed yearly, which gives you two months free: ${money(APPS.survey.yearly)} a year for one app, or ${money(SUITE.yearly)} a year for the suite.`],
@@ -525,32 +531,41 @@ function thanks() {
   const links = ORDER.map((k) => `<a class="btn ghost" href="${APPS[k].url}">Open ${APPS[k].name}</a>`).join('');
   return page({
     path: '/buy/thanks', title: 'You’re all set | Kal Voe', desc: 'Your Kal Voe plan is ready.',
-    body: `<section class="nf"><div class="wrap"><div class="suite-icons">${ORDER.map((k) => appIcon(k, 52, APPS[k].name)).join('')}</div><h1>You’re all set</h1><p class="lede" style="margin:0 auto 28px">Sign in to each app with the email you paid with and your plan is on. Plot needs no sign-in yet while in early access.</p><div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap">${links}</div><p class="note" style="margin-top:28px">Something not right? <a href="${MAIL}">Email us</a>.</p></div></section>`,
+    body: `<section class="nf"><div class="wrap">${suiteIcons()}<h1>You’re all set</h1><p class="lede" style="margin:0 auto 28px">Sign in to each app with the email you paid with and your plan is on. Plot also works with no sign-in while in early access.</p><div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap">${links}</div><p class="note" style="margin-top:28px">Something not right? <a href="${MAIL}">Email us</a>.</p></div></section>`,
   }).replace(/<link rel="canonical"[^>]*>/, '<meta name="robots" content="noindex" />');
 }
 
 function notFound() {
   return page({
     path: '/404', title: 'Page not found | Kal Voe', desc: 'This page does not exist.',
-    body: `<section class="nf"><div class="wrap"><div class="suite-icons">${ORDER.map((k) => appIcon(k, 52, APPS[k].name)).join('')}</div><h1>Page not found</h1><p class="lede" style="margin:0 auto 28px">That page doesn’t exist. Try one of the apps, or go back to the suite.</p><div style="display:flex;gap:12px;justify-content:center"><a class="btn primary" href="/">Kal Voe home</a><a class="btn ghost" href="/pricing">Pricing</a></div></div></section>`,
+    body: `<section class="nf"><div class="wrap">${suiteIcons()}<h1>Page not found</h1><p class="lede" style="margin:0 auto 28px">That page doesn’t exist. Try one of the apps, or go back to the suite.</p><div style="display:flex;gap:12px;justify-content:center"><a class="btn primary" href="/">Kal Voe home</a><a class="btn ghost" href="/pricing">Pricing</a></div></div></section>`,
   }).replace(/<link rel="canonical"[^>]*>/, '<meta name="robots" content="noindex" />');
 }
 
+// Docs pages in rail order. The group names the rail heading each page sits under.
+const grouped = (group, guide) => ({ group, ...guide });
 const DOCS = {
-  '/docs': hubGuide(),
-  '/docs/survey': surveyGuide(APPS.survey),
-  '/docs/walkthru': walkthruGuide(APPS.walkthru),
-  '/docs/plot': plotGuide(APPS.plot),
-  '/docs/agents': agentGuide(APPS),
-  '/compare': compareGuide(SUITE, money),
+  '/docs': grouped('Start', hubGuide()),
+  '/docs/survey': grouped('Apps', surveyGuide(APPS.survey)),
+  '/docs/walkthru': grouped('Apps', walkthruGuide(APPS.walkthru)),
+  '/docs/plot': grouped('Apps', plotGuide(APPS.plot)),
+  '/docs/account': grouped('Help', accountGuide(APPS)),
+  '/docs/requirements': grouped('Help', requirementsGuide(APPS)),
+  '/docs/shortcuts': grouped('Help', shortcutsGuide()),
+  '/docs/troubleshooting': grouped('Help', troubleshootingGuide(APPS)),
+  '/docs/glossary': grouped('Help', glossaryGuide()),
+  '/docs/agents': grouped('Build', agentGuide(APPS)),
+  '/docs/developers': grouped('Build', developersGuide()),
+  '/compare': grouped('Choose', compareGuide(SUITE, money)),
 };
 export const DOCS_PAGES = Object.keys(DOCS);
-export const PAGES = ['/', '/walkthru', '/plot', '/survey', '/pricing', '/buy', ...DOCS_PAGES];
+export const INFO_PAGES = Object.keys(SITE_PAGES);
+export const PAGES = ['/', '/walkthru', '/plot', '/survey', '/pricing', '/buy', ...DOCS_PAGES, ...INFO_PAGES];
 // Pages that exist but stay out of the sitemap (noindex).
 export const HIDDEN_PAGES = ['/buy/thanks'];
 // Public indexable URLs included in sitemap.xml (excludes transactional /buy and /buy/thanks).
-export const SITEMAP_PAGES = ['/', '/walkthru', '/plot', '/survey', '/pricing', ...DOCS_PAGES, ...TOOL_PATHS, '/privacy', '/terms'];
-export const SITEMAP_LASTMOD = '2026-11-28';
+export const SITEMAP_PAGES = ['/', '/walkthru', '/plot', '/survey', '/pricing', ...DOCS_PAGES, ...INFO_PAGES, ...TOOL_PATHS, '/privacy', '/terms'];
+export const SITEMAP_LASTMOD = '2026-12-12';
 
 export function buildAll() {
   return {
@@ -568,6 +583,10 @@ export function buildAll() {
       body: renderDocs(path, DOCS),
       docs: true,
     })])),
+    ...Object.fromEntries(INFO_PAGES.map((path) => {
+      const info = SITE_PAGES[path]();
+      return [`${path.slice(1)}/index.html`, page({ path, title: info.title, desc: info.desc, body: info.body })];
+    })),
     '404.html': notFound(),
     'robots.txt': `User-agent: *\nAllow: /\n\nSitemap: ${SITE}/sitemap.xml\n`,
     'sitemap.xml': `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${SITEMAP_PAGES.map((p) => `  <url><loc>${SITE}${p}</loc><lastmod>${SITEMAP_LASTMOD}</lastmod></url>`).join('\n')}\n</urlset>\n`,

@@ -40,7 +40,12 @@ export const DRAW_MODE_OPTIONS = Object.freeze([
 
 const isDrawMode = (mode) => mode === DRAW_MODES.TOUCH || mode === DRAW_MODES.PEN;
 
-export function loadPencilModeState(storage = globalThis?.localStorage) {
+function deviceStorage() {
+  // Some private webviews throw even when reading the property.
+  try { return globalThis.localStorage; } catch (_) { return null; }
+}
+
+export function loadPencilModeState(storage = deviceStorage()) {
   let drawMode = DRAW_MODES.TOUCH;
   let penSeen = false;
   let autoSwitchDone = false;
@@ -53,7 +58,7 @@ export function loadPencilModeState(storage = globalThis?.localStorage) {
   return { drawMode, penSeen, autoSwitchDone };
 }
 
-const write = (key, value, storage = globalThis?.localStorage) => {
+const write = (key, value, storage = deviceStorage()) => {
   try { storage?.setItem?.(key, value); } catch (_) { /* in-memory only */ }
 };
 
@@ -71,13 +76,16 @@ export function subscribePencilMode(listener) {
 }
 
 export function setDrawMode(mode) {
-  if (!isDrawMode(mode) || state.drawMode === mode) return;
-  state = { ...state, drawMode: mode };
+  if (!isDrawMode(mode)) return;
+  // Choosing the highlighted default is still an explicit preference. Keep
+  // the choice for this session even when the device blocks storage.
   write(DRAW_MODE_STORAGE_KEY, mode);
+  if (state.drawMode === mode && state.autoSwitchDone) return;
+  state = { ...state, drawMode: mode, autoSwitchDone: true };
   emit();
 }
 
-const hasStoredDrawMode = (storage = globalThis?.localStorage) => {
+const hasStoredDrawMode = (storage = deviceStorage()) => {
   try { return isDrawMode(storage?.getItem?.(DRAW_MODE_STORAGE_KEY)); } catch (_) { return false; }
 };
 

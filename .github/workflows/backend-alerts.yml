@@ -17,12 +17,16 @@ name: Backend alerts
 # of any workflow on 2026-10-21 while ~350 others ran), so every finished
 # "Build and tests" run also starts it. The first run in each UTC hour checks;
 # the rest of that hour skip (an hour-keyed cache entry marks it done).
+# 2026-12-16 (KAL-944) — only runs on main wake it now. Every pull request
+# push used to start one more run that found the hour already checked; main's
+# runs (and the cron) are enough to keep one check an hour.
 on:
   schedule:
     - cron: '7 * * * *'
   workflow_run:
     workflows: ["Build and tests"]
     types: [completed]
+    branches: [main]
   workflow_dispatch:
 
 permissions:

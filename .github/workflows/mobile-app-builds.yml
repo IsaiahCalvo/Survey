@@ -7,11 +7,14 @@ name: Mobile app builds
 # release (app-stable / app-nightly) so testers always grab the latest APK.
 # iOS needs an Apple developer account to install outside the simulator, so
 # it gets built and walked in ios-native.yml only, until store accounts exist.
+#
+# 2026-12-16 (KAL-944) — started by Deploy production (channel stable) when a
+# deploy put a new frontend live, and by Deploy nightly (channel nightly) when
+# it moved the nightly branch, both with after_deploy=true. It used to listen
+# for every finish of both (`workflow_run`), ~45 runs a day that nearly all
+# found nothing new and skipped.
 
 on:
-  workflow_run:
-    workflows: ['Deploy production', 'Deploy nightly']
-    types: [completed]
   # A PR that changes this file builds the Nightly app without publishing it.
   pull_request:
     paths: ['.github/workflows/mobile-app-builds.yml', 'android/app/build.gradle']
@@ -21,30 +24,35 @@ on:
         type: choice
         options: [stable, nightly]
         default: nightly
+      after_deploy:
+        description: 'Set by the deploy workflows: skip when the release already has the live commit'
+        type: boolean
+        default: false
 
 permissions:
   contents: write
 
 concurrency:
-  group: mobile-app-builds-${{ github.event.workflow_run.name || inputs.channel || github.ref }}
+  group: mobile-app-builds-${{ inputs.channel || github.ref }}
   cancel-in-progress: true
 
 jobs:
   android:
-    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-latest
     timeout-minutes: 40
     env:
-      CHANNEL: ${{ github.event_name == 'workflow_dispatch' && inputs.channel || github.event_name == 'pull_request' && 'nightly' || (github.event.workflow_run.name == 'Deploy nightly' && 'nightly' || 'stable') }}
+      CHANNEL: ${{ github.event_name == 'workflow_dispatch' && inputs.channel || 'nightly' }}
     steps:
       # Build what the site actually serves (its release.json), not the
-      # commit that triggered us: the prod workflow runs every 15 minutes and
-      # most runs ship nothing. Skip when the release already has that commit.
+      # commit that triggered us: a deploy can leave an older frontend live.
+      # When a deploy started us, skip if the release already has that commit;
+      # a run by hand always builds.
       - name: Find the live commit
         id: live
         env:
           GH_TOKEN: ${{ github.token }}
           REPO: ${{ github.repository }}
+          AFTER_DEPLOY: ${{ inputs.after_deploy }}
         run: |
           if [ "$GITHUB_EVENT_NAME" = pull_request ]; then echo "sha=$GITHUB_SHA" >> "$GITHUB_OUTPUT"; echo "build=true" >> "$GITHUB_OUTPUT"; exit 0; fi
           # Nightly is built from the commit prod serves too (deploy-nightly.yml),
@@ -54,7 +62,7 @@ jobs:
           [ -n "$sha" ] || { echo "::error::$host/release.json gave no commit"; exit 1; }
           echo "sha=$sha" >> "$GITHUB_OUTPUT"
           built="$(gh release view "app-$CHANNEL" -R "$REPO" --json body -q .body 2>/dev/null | grep -oE 'built from [0-9a-f]{40}' | cut -d' ' -f3 || true)"
-          if [ "$built" = "$sha" ] && [ "$GITHUB_EVENT_NAME" != workflow_dispatch ]; then
+          if [ "$built" = "$sha" ] && [ "$AFTER_DEPLOY" = true ]; then
             echo "app-$CHANNEL already has $sha; nothing to build"; echo "build=false" >> "$GITHUB_OUTPUT"
           else
             echo "build=true" >> "$GITHUB_OUTPUT"

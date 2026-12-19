@@ -5,7 +5,7 @@
 // list and the upload paths use.
 import { useCallback, useEffect, useState } from 'react';
 import { isFeatureOn, FLAGS_CHANGED_EVENT } from '../featureFlags.js';
-import { showToast } from '../utils/toast';
+import { createDeviceFileDelete } from './deviceFileDelete.js';
 import {
   deviceFiles,
   DEVICE_FILES_CHANGED_EVENT,
@@ -136,28 +136,14 @@ export async function saveDeviceFileToAccount({ row, user, supabase, upload }) {
   return { ok: true, documentId, closedTabs, deviceCopyLeft: removed === false };
 }
 
-/* Delete acts at once with an Undo (the app's rule): the row hides now and
-   the file goes after the toast's time, unless Undo is pressed. */
-const DELETE_UNDO_MS = 6_000;
-const hiddenIds = new Set();
-const announce = () => {
-  try { globalThis.dispatchEvent?.(new CustomEvent(DEVICE_FILES_CHANGED_EVENT)); } catch { /* no DOM */ }
-};
-export function deleteDeviceFile(row) {
-  if (!row?.id || hiddenIds.has(row.id)) return;
-  hiddenIds.add(row.id);
-  announce();
-  const timer = setTimeout(() => {
-    deviceFiles().remove(row.id).finally(() => { hiddenIds.delete(row.id); announce(); });
-  }, DELETE_UNDO_MS);
-  showToast(`${row.name || 'Document'} deleted from this device`, 'info', {
-    duration: DELETE_UNDO_MS,
-    action: {
-      label: 'Undo',
-      onClick: () => { clearTimeout(timer); hiddenIds.delete(row.id); announce(); },
-    },
-  });
-}
+const { hiddenIds, deleteFiles } = createDeviceFileDelete({
+  remove: (id) => deviceFiles().remove(id),
+  announce: () => {
+    try { globalThis.dispatchEvent?.(new CustomEvent(DEVICE_FILES_CHANGED_EVENT)); } catch { /* no DOM */ }
+  },
+});
+export const deleteDeviceFile = (row) => deleteFiles([row]);
+export const deleteDeviceFiles = deleteFiles;
 
 export const renameDeviceFile = (row, name) => deviceFiles().update(row?.id, { name });
 

@@ -37,6 +37,9 @@ test('marks land on the picked layer and hide with it', async ({ browser }) => {
   // Open Layers and add a layer: it becomes the picked one.
   await page.getByRole('button', { name: 'Layers', exact: true }).first().click();
   await page.getByRole('button', { name: 'Add layer', exact: true }).first().click();
+  const name = page.getByRole('textbox', { name: 'Layer name' });
+  await expect(name).toHaveValue('Layer 1');
+  await name.press('Enter');
   const layerRadio = page.getByRole('radio', { name: /Layer 1/ }).first();
   await expect(layerRadio).toBeVisible();
   await layerRadio.click();
@@ -57,7 +60,9 @@ test('marks land on the picked layer and hide with it', async ({ browser }) => {
   const layerId = rect.layerId;
 
   // 2. A count pin.
-  await page.getByRole('button', { name: 'Counter', exact: true }).click();
+  const counter = page.getByRole('button', { name: 'Counter', exact: true });
+  if (!(await counter.isVisible())) await page.getByRole('button', { name: 'Measure', exact: true }).click();
+  await counter.click();
   await page.waitForTimeout(250);
   b = await box();
   await page.mouse.click(b.x + b.width * 0.3, b.y + b.height * 0.55);
@@ -69,23 +74,24 @@ test('marks land on the picked layer and hide with it', async ({ browser }) => {
   const rectNode = page.locator(`[data-anno-id="${rect.id}"]`).first();
   const rb = await rectNode.boundingBox();
   await page.mouse.click(rb.x + 2, rb.y + rb.height / 2);
-  await page.keyboard.press('Control+c');
-  await page.keyboard.press('Control+v');
+  const mod = process.platform === 'darwin' ? 'Meta' : 'Control';
+  await page.keyboard.press(mod + '+c');
+  await page.keyboard.press(mod + '+v');
   await expect.poll(async () => (await marks()).length).toBe(3);
   const all = await marks();
   for (const m of all) expect(m.layerId, `${m.type} lands on the picked layer`).toBe(layerId);
 
   // Undo the paste, Redo: the pasted mark keeps the layer.
-  await page.keyboard.press('Control+z');
+  await page.keyboard.press(mod + '+z');
   await expect.poll(async () => (await marks()).length).toBe(2);
-  await page.keyboard.press('Control+Shift+z');
+  await page.keyboard.press(mod + '+Shift+z');
   await expect.poll(async () => (await marks()).length).toBe(3);
   for (const m of await marks()) expect(m.layerId).toBe(layerId);
 
   // Ctrl+A with the layer shown picks this page's marks (never the
   // browser's select-all of the panel text).
   await page.keyboard.press('Escape');
-  await page.keyboard.press('Control+a');
+  await page.keyboard.press(mod + '+a');
   // The ids Select all handed to the page (its real selection request).
   const pickedIds = () => page.evaluate(() => {
     const p = window.lastPick; if (!p?.annotationIndices) return [];
@@ -104,7 +110,7 @@ test('marks land on the picked layer and hide with it', async ({ browser }) => {
   await expect.poll(drawn).toEqual([]);
   b = await box();
   await page.mouse.click(b.x + b.width * 0.9, b.y + b.height * 0.9);
-  await page.keyboard.press('Control+a');
+  await page.keyboard.press(mod + '+a');
   await page.waitForTimeout(300);
   await expect.poll(async () => (await pickedIds()).length, 'Select all still picks the shown marks').toBeGreaterThan(0);
   { const m = await mineIds(); expect((await pickedIds()).filter((id) => m.has(id)), 'hidden marks are not picked').toEqual([]); }

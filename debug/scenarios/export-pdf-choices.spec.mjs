@@ -19,8 +19,8 @@ async function markupCounts(path) {
 }
 
 async function exportWith(page, { mode, pages, custom }) {
-  await page.getByRole('button', { name: 'More export options' }).click();
-  await page.getByRole('menuitem', { name: 'PDF…' }).click();
+  await page.getByRole('button', { name: /^(Share or export|More export options)$/ }).click();
+  await page.getByRole('menuitem', { name: /^(Export )?PDF…$/ }).click();
   const dialog = page.getByRole('dialog', { name: 'Export PDF' });
   await expect(dialog).toBeVisible();
   await dialog.getByRole('radio', { name: new RegExp(`^${mode}`) }).click();
@@ -41,8 +41,8 @@ test('Export PDF choices: plain, flattened, annotated, and which pages', async (
   await page.waitForTimeout(1500);
 
   // The dialog, for a look.
-  await page.getByRole('button', { name: 'More export options' }).click();
-  await page.getByRole('menuitem', { name: 'PDF…' }).click();
+  await page.getByRole('button', { name: /^(Share or export|More export options)$/ }).click();
+  await page.getByRole('menuitem', { name: /^(Export )?PDF…$/ }).click();
   const dialog = page.getByRole('dialog', { name: 'Export PDF' });
   await expect(dialog.getByRole('radio', { name: /^Annotated/ })).toHaveAttribute('aria-checked', 'true');
   await expect(dialog.getByRole('radio', { name: 'All 12 pages' })).toBeVisible();

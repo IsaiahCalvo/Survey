@@ -7,6 +7,7 @@ import { PDFDocument, StandardFonts, rgb } from 'pdf-lib';
 import { E2E_ACCOUNTS } from './accounts.mjs';
 import { RUN, must } from './accountFixtures.mjs';
 import { adminClient, apiClientFor, expect, signIn, test } from './helpers.mjs';
+import { chooseFileFromHome } from './homeNewImport.mjs';
 
 async function sheetPdf(label, { extraBox = false, oldBox = false } = {}) {
   const pdf = await PDFDocument.create();
@@ -160,10 +161,11 @@ test('versions: "Upload as new version" keeps the old copy as v1 instead of arch
 
   try {
     await page.addInitScript(() => localStorage.setItem('survey.flag.document-versions', '1'));
+    // upload-check and upload-review (stable) ask first; this spec checks the
+    // new-version offer, so they stay off here.
+    await page.addInitScript(() => { localStorage.setItem('survey.flag.upload-check', '0'); localStorage.setItem('survey.flag.upload-review', '0'); });
     await signIn(page, E2E_ACCOUNTS.owner);
-    const chooser = page.waitForEvent('filechooser');
-    await page.locator('button.documents-desktop-upload').filter({ visible: true }).first().click();
-    await (await chooser).setFiles({ name, mimeType: 'application/pdf', buffer: await sheetPdf('Upload B', { extraBox: true }) });
+    await chooseFileFromHome(page, { name, mimeType: 'application/pdf', buffer: await sheetPdf('Upload B', { extraBox: true }) });
     const ask = page.getByRole('dialog', { name: 'You already have this file name' });
     await ask.getByRole('button', { name: 'Upload as new version' }).click();
     await expect(page.getByText('Upload B page 1')).toBeVisible({ timeout: 60_000 });
@@ -181,9 +183,7 @@ test('versions: "Upload as new version" keeps the old copy as v1 instead of arch
     // Uploading v1's bytes again "as a new version" finds the older version:
     // nothing is replaced and the current copy stays in the list.
     await page.getByRole('button', { name: `Close ${name}` }).click();
-    const again = page.waitForEvent('filechooser');
-    await page.locator('button.documents-desktop-upload').filter({ visible: true }).first().click();
-    await (await again).setFiles({ name, mimeType: 'application/pdf', buffer: v1Bytes });
+    await chooseFileFromHome(page, { name, mimeType: 'application/pdf', buffer: v1Bytes });
     await ask.getByRole('button', { name: 'Upload as new version' }).click();
     await expect(page.getByText('older version already kept in version history')).toBeVisible({ timeout: 60_000 });
     await page.waitForTimeout(3000);

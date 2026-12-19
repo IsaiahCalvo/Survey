@@ -5,14 +5,58 @@
    real controls' room with invisible spacers, so nothing moves when the list
    arrives. Shown only while a tab's list is empty on its first load, never
    over rows already on screen. */
-import { HubShell, SEARCH_SHORTCUT_LABEL } from './HubShell';
+import { HubShell, Icon, SEARCH_SHORTCUT_LABEL } from './HubShell';
 import { DocumentsSkeleton, ProjectsSkeleton, TemplatesSkeleton } from '../components/Skeleton';
+import { isFeatureOn } from '../featureFlags.js';
+import { HomeNavSection } from './HomeLibraryBits.jsx';
+import { homeExtrasAvailable } from './homeLibraryData.js';
+import { homeColumnKeys, readHomeColumns, readListView } from './homeLibrary.js';
+
+const noop = () => {};
+const PENDING_COUNTS = Object.freeze({ all: null, 'shared-by-me': null, 'shared-with-me': null });
+
+/* KAL-907 round 3: the side bar's Documents fold, as DocumentsLedger draws it
+   (same flags, same remembered open state in HubShell), its counts grey until
+   the list lands. Folded by default, so a new visitor's rail is the loaded
+   rail from the first frame; opened, its rows hold their places. */
+const loadingDocumentsNav = (user) => {
+  const sharedViewsOn = isFeatureOn('home-shared-views');
+  const tagsReady = isFeatureOn('home-tags') && homeExtrasAvailable(user?.id || null);
+  if (!sharedViewsOn && !tagsReady) return null;
+  return (
+    <HomeNavSection
+      views={sharedViewsOn ? ['all', 'shared-by-me', 'shared-with-me'] : []}
+      view="all"
+      counts={PENDING_COUNTS}
+      tags={tagsReady ? [] : null}
+      tagsKnown={false}
+      tag={null}
+      onView={noop}
+      onTag={noop}
+    />
+  );
+};
 
 const Block = ({ className = '', style }) => (
   <span className={`hub-loading-space ${className}`} style={style} aria-hidden="true" />
 );
 
-const LoadingHeader = ({ tab }) => {
+/* KAL-907: a real button, unseen and inert, holds the room of the one the
+   loaded header draws, at its exact width (the gold one used to be a fixed
+   73 px space sized for "Upload", narrower than "New / Import"). */
+const HeldButton = ({ className, children }) => (
+  <button type="button" className={className} disabled tabIndex={-1} aria-hidden="true" style={{ visibility: 'hidden' }}>
+    {children}
+  </button>
+);
+
+/* The Documents header's buttons, worded as DocumentsLedger words them. */
+const primaryBody = (primaryAction, phone) => {
+  if (primaryAction === 'new-import') return <><Icon name="plus" size={12} />New / Import</>;
+  return phone ? <><Icon name="plus" size={12} />New</> : <><Icon name="upload" size={12} />Upload</>;
+};
+
+const LoadingHeader = ({ tab, primaryAction = 'upload', exportList = false }) => {
   const desktopSearch = (className, label) => (
     <div className={className}>
       <span className="hub-loading-search-metric">
@@ -34,10 +78,19 @@ const LoadingHeader = ({ tab }) => {
         <div className="documents-mobile-search-actions hub-mobile-search-actions hub-loading-mobile-actions">
           <div style={{ flex: '1 1 0', minWidth: 0 }}><Block style={{ width: '100%', height: 28 }} /></div>
           <Block style={{ width: 96, height: 28 }} />
-          <Block style={{ width: 78, height: 28 }} />
+          {primaryAction && (
+            <HeldButton className="btn primary hub-mobile-primary-action">{primaryBody(primaryAction, true)}</HeldButton>
+          )}
         </div>
         {desktopSearch('documents-desktop-search', 'Search documents')}
-        <Block className="hub-loading-primary-action documents-desktop-upload" style={{ width: 73.2, height: 28 }} />
+        {exportList && (
+          <HeldButton className="btn documents-desktop-new">
+            <Icon name="download" size={12} /><span className="documents-desktop-label">Export list</span>
+          </HeldButton>
+        )}
+        {primaryAction && (
+          <HeldButton className="btn primary hub-loading-primary-action documents-desktop-upload">{primaryBody(primaryAction, false)}</HeldButton>
+        )}
       </>
     );
   }
@@ -62,9 +115,16 @@ const LoadingSubtitle = ({ tab }) => {
     return (
       // Centred like the loaded header (DocumentsLedger), so "N files" does
       // not drop 3 px when the list arrives (owner 2026-10-28).
-      <span className="documents-mobile-summary" style={{ display: 'inline-flex', alignItems: 'center', gap: 10 }} aria-hidden="true">
+      <span className="documents-mobile-summary home-count-row" style={{ display: 'inline-flex', alignItems: 'center', gap: 10 }} aria-hidden="true">
         <span className="documents-file-count hub-loading-metric-cell"><b>0</b> files<Block style={{ width: 30, height: 9 }} /></span>
-        <span className="documents-select-row mobile-header-select-row documents-mobile-select-sort-row">
+        {/* KAL-907 round 4: the Filter button's 24 x 24 place, so Select does
+            not move right when the list arrives. */}
+        <span className="home-filter" aria-hidden="true">
+          <button className="home-filter-btn hub-loading-metric-cell hub-loading-metric-button" type="button" disabled tabIndex={-1}>
+            <Block className="hub-loading-select-glyph" style={{ width: 14, height: 14 }} />
+          </button>
+        </span>
+        <span className="documents-select-row mobile-header-select-row documents-mobile-select-sort-row documents-select-toolbar">
           <span className="documents-mobile-select-main">
             <button className="mobile-header-select-button section-icon-btn hub-loading-metric-cell hub-loading-metric-button" type="button" disabled tabIndex={-1}>
               <Block className="hub-loading-select-glyph" />
@@ -94,8 +154,26 @@ const LoadingSubtitle = ({ tab }) => {
   );
 };
 
-export default function HubLoading({ tab, onNav, user, templatesLocked = false }) {
+export default function HubLoading({ tab, onNav, user, templatesLocked = false, primaryAction = 'upload' }) {
   const title = tab === 'projects' ? 'Projects' : tab === 'templates' ? 'Templates' : 'Documents';
+  /* The same flags DocumentsLedger reads: its Export list button (KAL-907). */
+  const registerOn = tab === 'documents' && isFeatureOn('sheet-register');
+  // KAL-907 round 4: the review and register chip rows live in the Filter
+  // popover now (DocumentsLedger), never over the list, so the loading list
+  // holds no room for them.
+  // Projects and Templates take the hub's Documents fold (HubShell, KAL-907
+  // round 5), so the rail is the same on every page while they load.
+  const documentsNav = tab === 'documents' ? loadingDocumentsNav(user) : undefined;
+  // The loaded list's columns and list size, as DocumentsLedger reads them.
+  const columnsOn = tab === 'documents' && isFeatureOn('home-columns');
+  const tagsReady = tab === 'documents' && isFeatureOn('home-tags') && homeExtrasAvailable(user?.id || null);
+  const homeColumns = columnsOn || tagsReady ? {
+    opened: columnsOn,
+    created: columnsOn,
+    tags: tagsReady,
+    show: homeColumnKeys(readHomeColumns(globalThis.localStorage)),
+    density: columnsOn ? readListView(globalThis.localStorage).density : 'medium',
+  } : null;
 
   return (
     <HubShell
@@ -103,14 +181,16 @@ export default function HubLoading({ tab, onNav, user, templatesLocked = false }
       onNav={onNav}
       title={title}
       subtitle={<LoadingSubtitle tab={tab} />}
-      actions={<LoadingHeader tab={tab} />}
+      actions={<LoadingHeader tab={tab} primaryAction={primaryAction} exportList={registerOn} />}
       userName={user?.name || user?.email?.split('@')[0] || 'You'}
       templatesLocked={templatesLocked}
+      documentsNav={documentsNav}
+      documentsCount={documentsNav ? null : undefined}
     >
       <section className="hub-loading-region" aria-busy="true">
         {tab === 'projects' ? <ProjectsSkeleton />
           : tab === 'templates' ? <TemplatesSkeleton />
-            : <DocumentsSkeleton />}
+            : <DocumentsSkeleton homeColumns={homeColumns} />}
       </section>
     </HubShell>
   );

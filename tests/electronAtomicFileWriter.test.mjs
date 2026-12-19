@@ -192,18 +192,22 @@ test('writes through a symlinked folder queue behind writes to the real folder',
   t.after(() => fs.rm(alias, { force: true }));
   let release;
   const held = new Promise((resolve) => { release = resolve; });
+  // Wait for the older write to reach its rename, not a fixed 20 ms: on a busy
+  // CI runner the write and flush took longer and the check saw [].
+  let reachedRename;
+  const olderAtRename = new Promise((resolve) => { reachedRename = resolve; });
   const order = [];
   const writer = createAtomicFileWriter({ filesystem: {
     ...fs,
     async rename(from, to) {
       const contents = await fs.readFile(from, 'utf8');
       order.push(contents);
-      if (contents === 'older') await held;
+      if (contents === 'older') { reachedRename(); await held; }
       return fs.rename(from, to);
     },
   } });
   const older = writer(target, 'older');
-  await new Promise((resolve) => setTimeout(resolve, 20));
+  await olderAtRename;
   const newer = writer(path.join(alias, 'plan.pdf'), 'newer');
   await new Promise((resolve) => setTimeout(resolve, 20));
   assert.deepEqual(order, ['older'], 'the newer write waits for the older one');

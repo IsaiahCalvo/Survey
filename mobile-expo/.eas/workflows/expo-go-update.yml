@@ -1,0 +1,23 @@
+# Publishes the Survey phone shell to the permanent `expo-go` branch from the
+# cloud, for when no Mac with an Expo login is at hand (KAL-947). The normal
+# way is still `npm run mobile:phone` from the repo root.
+#
+# The release gate (`npm run release:mobile:readiness`) checks the
+# `shell:<sha256>` in the message, so before each run set it to the output of
+#   node scripts/verify-mobile-rollout-readiness.mjs --print-expo-hash
+# on the commit being published.
+name: Expo Go update
+
+on:
+  workflow_dispatch: {}
+
+jobs:
+  publish_expo_go_update:
+    name: Publish the phone shell to expo-go (iOS)
+    type: update
+    env:
+      EXPO_PUBLIC_SURVEY_URL: https://survey.kalvoe.com/mobile
+    params:
+      branch: expo-go
+      platform: ios
+      message: "shell:30cc682c0d45e27c5f6c5c56d07a74efc868ad048dbaee698b81a00dd6c62d61 KAL-947 Google and Microsoft sign-in in Expo Go"

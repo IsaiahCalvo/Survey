@@ -68,7 +68,7 @@
   --pp-radius: var(--radius-dialog);
   --pp-radius-sm: 6px;
   --pp-font: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Helvetica Neue", "Segoe UI", Roboto, Arial, sans-serif;
-  color-scheme: dark;
+  color-scheme: inherit;
 }
 
 /* Backdrop so the floating panel has a visible separation from the app. */

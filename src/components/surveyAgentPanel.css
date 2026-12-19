@@ -444,7 +444,32 @@
 /* One window (owner 2026-10-21): the chat takes the Survey panel's place
    instead of floating over the plan, and hides (still listening) when the
    person goes back to the Survey panel. */
-.survey-agent[hidden] { display: none; }
+/* It opens and closes in one 200 ms glide (--motion-panel, #2289): a fade
+   and an 8px slide, never a width change. Hidden, it stays laid out but
+   invisible, so no one can tab into it or click it. */
+.survey-agent {
+  transition:
+    opacity var(--motion-panel, 200ms) var(--ease-out, ease-out),
+    transform var(--motion-panel, 200ms) var(--ease-out, ease-out),
+    visibility 0s linear 0s;
+}
+.survey-agent[hidden] {
+  display: flex;
+  visibility: hidden;
+  opacity: 0;
+  transform: translateX(8px);
+  pointer-events: none;
+  transition:
+    opacity var(--motion-panel, 200ms) var(--ease-in, ease-in),
+    transform var(--motion-panel, 200ms) var(--ease-in, ease-in),
+    visibility 0s linear var(--motion-panel, 200ms);
+}
+.survey-agent.is-phone[hidden] { transform: translateY(8px); }
+/* The first open mounts it already shown: start it from the hidden pose. */
+@starting-style {
+  .survey-agent:not([hidden]) { opacity: 0; transform: translateX(8px); }
+  .survey-agent.is-phone:not([hidden]) { transform: translateY(8px); }
+}
 .survey-agent.is-inline {
   position: absolute;
   inset: 0;
@@ -607,3 +632,33 @@
 }
 .survey-agent__report:hover:not(:disabled) { color: var(--text-1); text-decoration: underline; }
 .survey-agent__report:disabled { cursor: default; }
+
+/* Every chat control's states (#2289, suite rules "One look for every
+   control"): hover in and out in 150 ms, never `transition: all`; pressed at
+   once and darker than rest. A finger press is marked data-press
+   (glyphOnlyButtons.js), since a touch's :active is unreliable. The app-wide glyph rule in states.css wipes a
+   text-less button's press plate, so these repeat the class to out-rank it,
+   as the panel mic above does. A coloured button keeps its own pressed tone. */
+.survey-agent__icon,
+.survey-agent__suggestion,
+.survey-agent__send,
+.survey-agent__undo {
+  transition:
+    background-color var(--motion-state, 150ms) var(--ease-out, ease-out),
+    border-color var(--motion-state, 150ms) var(--ease-out, ease-out),
+    color var(--motion-state, 150ms) var(--ease-out, ease-out);
+}
+.survey-agent.survey-agent.survey-agent.survey-agent :is(.survey-agent__icon, .survey-agent__suggestion, .survey-agent__send, .survey-agent__undo):is(:active, [data-press]):not(:disabled) {
+  transition-duration: 0s;
+}
+.survey-agent.survey-agent.survey-agent.survey-agent :is(.survey-agent__icon, .survey-agent__suggestion:not(.is-primary), .survey-agent__undo):not(.is-on):is(:active, [data-press]):not(:disabled) {
+  background-color: var(--pressed) !important;
+}
+.survey-agent.survey-agent.survey-agent.survey-agent :is(.survey-agent__send:not(.is-on), .survey-agent__suggestion.is-primary):is(:active, [data-press]):not(:disabled) {
+  background-color: var(--accent-press) !important;
+  border-color: var(--accent-press);
+  filter: none;
+}
+.survey-agent.survey-agent.survey-agent.survey-agent :is(.survey-agent__handsfree, .survey-agent__live, .survey-agent__mic).is-on:is(:active, [data-press]):not(:disabled) {
+  background-color: var(--danger-press) !important;
+}

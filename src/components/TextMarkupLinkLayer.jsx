@@ -16,6 +16,26 @@ const activateLink = (region, onPageNavigate) => {
 // of the page, so it neither opens nor selects.
 export const LINK_TAP_SLOP_PX = 8;
 const pressStarts = new WeakMap();
+
+// Neither a link nor native text selection should claim a grabber press.
+export const ANNOTATION_GRABBER_SELECTOR = [
+  '[data-resize-handle]', '[data-handle-hit-pad]', '[data-rotation-handle]',
+  '[data-handle]', '[data-line-grabber]', '[data-callout-grabber]', '[data-add-vertex]', '[data-box-move-grip]',
+].join(', ');
+
+// A transparent link can cover a visible grabber. Like useSelectionGrabHandoff,
+// send the original press to the SVG control so it captures the same pointer.
+function handOffGrabberPress(event) {
+  const page = event.currentTarget.closest('.survey-pdfjs-page-div');
+  if (!page) return false;
+  const handle = document.elementsFromPoint(event.clientX, event.clientY).find(el =>
+    page.contains(el) && el.closest('[data-svg-annotation-layer]')
+    && el.closest(ANNOTATION_GRABBER_SELECTOR));
+  if (!handle) return false;
+  handle.dispatchEvent(new PointerEvent('pointerdown', event.nativeEvent));
+  return true;
+}
+
 export const isLinkTap = (start, event) => !start
   || Math.hypot((event?.clientX ?? 0) - start.x, (event?.clientY ?? 0) - start.y) <= LINK_TAP_SLOP_PX;
 
@@ -45,6 +65,11 @@ export default function TextMarkupLinkLayer({ annotations, pageSize, interaction
             if (!interactive || event.button !== 0) return;
             event.preventDefault();
             event.stopPropagation();
+            if (interactionMode === LINK_MODE_SELECT && !shouldOpenLinkOnClick(interactionMode, event)
+              && handOffGrabberPress(event)) {
+              pressStarts.set(event.currentTarget, { handedOff: true });
+              return;
+            }
             pressStarts.set(event.currentTarget, { x: event.clientX ?? 0, y: event.clientY ?? 0 });
             event.currentTarget.setPointerCapture?.(event.pointerId);
           }}
@@ -55,12 +80,12 @@ export default function TextMarkupLinkLayer({ annotations, pageSize, interaction
             event.currentTarget.releasePointerCapture?.(event.pointerId);
             const start = pressStarts.get(event.currentTarget);
             pressStarts.delete(event.currentTarget);
-            if (!isLinkTap(start, event)) return;
+            if (start?.handedOff || !isLinkTap(start, event)) return;
             if (shouldOpenLinkOnClick(interactionMode, event)) {
               activateLink(region, onPageNavigate);
               return;
             }
-            onSelectLink?.(region);
+            onSelectLink?.(region, event.nativeEvent);
           }}
           onDoubleClickCapture={(event) => {
             if (!interactive || interactionMode !== LINK_MODE_SELECT) return;

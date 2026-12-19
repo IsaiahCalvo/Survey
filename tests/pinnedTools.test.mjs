@@ -1,3 +1,4 @@
+import { annotationTools } from '../src/suite/annotationTools.js';
 // Pinned tools (beta 'pinned-tools'): the pin list, what a pin holds, the
 // dock's placement maths and arming a pin against a fake viewer
 // (src/pinnedTools/pinnedTools.js, src/pinnedTools/pinSession.js).
@@ -380,6 +381,10 @@ test('pin starting widths match the viewer\'s tool defaults', () => {
   for (const kind of PINNABLE_TOOLS) {
     if (kind.id === 'eraser') continue; // the eraser's Size box (eraserSize) starts at 20
     const key = kind.lineStyle === 'cloud' ? 'cloud' : kind.tool;
+    if (annotationTools[key]) {
+      assert.equal(PIN_DEFAULT_WIDTH[kind.id], annotationTools[key].strokeWidth, kind.id);
+      continue;
+    }
     const m = new RegExp(`\\n  ${key}: \\{[^}]*strokeWidth: ([\\d.]+)`).exec(block);
     assert.ok(m, `default for ${key}`);
     assert.equal(PIN_DEFAULT_WIDTH[kind.id], Number(m[1]), kind.id);

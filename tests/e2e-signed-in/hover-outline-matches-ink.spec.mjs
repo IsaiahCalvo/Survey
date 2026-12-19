@@ -36,6 +36,14 @@ async function open(page, label) {
   await openFile.waitFor({ timeout: 3_000 }).then(() => openFile.click()).catch(() => {});
   const pageDiv = page.locator('.survey-pdfjs-page-div[data-page-number="1"]').filter({ visible: true }).first();
   await expect(pageDiv.locator('canvas').first()).toBeVisible({ timeout: 60_000 });
+  // The pinned bar (on by default since #2265) floats over the page; at
+  // tablet width it covers the Counter's cell, so the frames would compare
+  // the bar, not the mark. Hide it the way a person does.
+  const pinnedOn = page.locator('[data-pinned-tools-toggle="true"][aria-pressed="true"]').filter({ visible: true }).first();
+  if (await pinnedOn.count()) {
+    await pinnedOn.click();
+    await expect(page.locator('[data-pinned-tools-toggle="true"]').filter({ visible: true }).first()).toHaveAttribute('aria-pressed', 'false');
+  }
   await page.waitForTimeout(1200);
   // Only marks on a white page: the sheet's own drawing (its title) and any
   // page-tile repaint can never pass for ink or outline.
