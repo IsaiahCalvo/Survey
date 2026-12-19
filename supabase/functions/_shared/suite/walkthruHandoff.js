@@ -202,6 +202,14 @@ function parseMarkerNote(raw) {
   return {};
 }
 
+const noteTextOf = (raw) => extractWalkthruNoteText(parseMarkerNote(raw).text ?? '');
+
+// The marker's note with its words taken off; any audio clips stay.
+function withoutNoteText(raw) {
+  const { text: _text, ...rest } = parseMarkerNote(raw);
+  return rest;
+}
+
 function mergeIncomingMarkerNote(priorRawNote, incomingText, incomingAudioRefs, baselineText = undefined) {
   const prev = parseMarkerNote(priorRawNote);
   const prevText = extractWalkthruNoteText(prev.text ?? '');
@@ -796,9 +804,14 @@ export function buildWalkMarkers(input) {
       const baselineNote = priorBaseline && typeof priorBaseline === 'object' && Object.prototype.hasOwnProperty.call(priorBaseline, 'note')
         ? String(priorBaseline.note ?? '')
         : undefined;
+      // A job file (Plot) sends every device's words each time, so a note it
+      // no longer sends was cleared there: a marker still holding the note the
+      // last send brought drops it (KAL-958). A note changed in Survey stays.
+      const clearedByJob = !incomingNoteText && Boolean(clean(node.origin_page_id))
+        && Boolean(baselineNote) && noteTextOf(prior.marker.note) === baselineNote;
       const nextNote = (incomingNoteText || incomingAudioRefs.length)
         ? mergeIncomingMarkerNote(prior.marker.note, incomingNoteText, incomingAudioRefs, baselineNote)
-        : prior.marker.note;
+        : clearedByJob ? withoutNoteText(prior.marker.note) : prior.marker.note;
       // Without a stored description baseline (a marker from before #956), a
       // description already on the marker stays, as before.
       const keepDescription = prior.marker.description != null
@@ -809,7 +822,7 @@ export function buildWalkMarkers(input) {
         ...merged,
         ...(keepDescription ? { description: prior.marker.description } : {}),
         ...(nextNote !== undefined ? { note: nextNote } : {}),
-        suiteWalkBaseline: { ...suiteWalkBaseline, note: incomingNoteText || baselineNote || '' },
+        suiteWalkBaseline: { ...suiteWalkBaseline, note: incomingNoteText || (clearedByJob ? '' : baselineNote) || '' },
         checklistResponses: prior.marker.checklistResponses || {},
         pageNumber: keepSpot ? prior.marker.pageNumber : (bounds ? pageNumber : prior.marker.pageNumber ?? null),
         bounds: keepSpot ? prior.marker.bounds : (bounds || prior.marker.bounds || null),

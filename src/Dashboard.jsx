@@ -78,6 +78,7 @@ import { OPEN_SETTINGS_EVENT } from './home/openSettings.js';
 import DriveFilePicker, { DriveConnectDialog } from './components/DriveFilePicker.jsx';
 import WalkthruHandoffDialog from './home/WalkthruHandoffDialog.jsx';
 import { announceDriveLinkChanged, chooseGoogleDrivePdf, driveCall, fetchDrivePdf, googlePickerApiKey } from './services/driveFilesClient.js';
+import { findLinkedDocument } from './services/driveLinkedDocument.js';
 import { drivePlace } from './utils/driveLinks.js';
 import { archiveItems, restoreArchiveItems } from './services/archiveService';
 import { useUndoToast } from './hooks/useUndoToast.js';
@@ -90,7 +91,7 @@ import { addedToProjectMessage, asPdfFile, isUploadableProjectId, rejectedFilesM
 import { freeDocumentName } from './tools/inApp.js';
 import { canReachServer } from './utils/serverReachable.js';
 import { ToolError } from './tools/errors.js';
-import { LOCAL_FILE_REOPEN_EVENT } from './services/localFileLink.js';
+import { LOCAL_FILE_REOPEN_EVENT, linkPickedFile } from './services/localFileLink.js';
 import { FONT_FAMILY, hexToRgba, hasNameConflict } from './viewerShared.js';
 
 // Stable for the dialog's effects; the work module loads on first use.
@@ -636,7 +637,7 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
       .then(({ error }) => { if (error) console.warn('[sheet-revisions] could not save the sheet number:', error.message); }, () => {});
   };
 
-  const confirmSameNameDifferentContent = async ({ fileName, contentSha, projectId, openAfterUpload, bytes = null, checkedSheet = null, onError = null }) => {
+  const confirmSameNameDifferentContent = async ({ fileName, contentSha, projectId, openAfterUpload, bytes = null, checkedSheet = null, diskPath = null, onError = null }) => {
     try {
       let query = supabase
         .from('documents')
@@ -660,6 +661,9 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
       }
       const choice = await askDuplicateUpload('version', fileName, decision.doc.name, decision.knownDifferent);
       if (choice === 'open-existing') {
+        // Desktop (#2319): the existing document takes the picked file as its
+        // own, so Cmd/Ctrl+S saves back to it as before.
+        if (diskPath && isFeatureOn('outside-edits')) linkPickedFile(decision.doc.id, diskPath, { userId: user?.id });
         if (openAfterUpload) await handleDocumentClick(decision.doc);
         return { proceed: false };
       }
@@ -1035,6 +1039,7 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
           openAfterUpload,
           bytes: fileData,
           checkedSheet,
+          diskPath: filePath,
         });
         if (!duplicateGate.proceed) {
           perfUpload.end(file.name);
@@ -1091,6 +1096,8 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
           if (!(duplicateGate.archiveDocId && replacesWithOlderVersion(resolvedDoc))) {
             await archiveReplacedDocument(duplicateGate.archiveDocId, resolvedDoc.id);
           }
+          // The picked bytes are this document's own: link it to the file (#2319).
+          if (isFeatureOn('outside-edits')) linkPickedFile(resolvedDoc.id, filePath, { userId: user?.id, pickedSha: contentSha });
           if (openAfterUpload) await handleDocumentClick(resolvedDoc);
           refetchAllDocuments();
           perfUpload.end(file.name);
@@ -2642,6 +2649,15 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
     showToast(`Imported ${file.name}.`, 'success');
   };
   const openFromDrive = async (picked, { project = null, onNotConnected = null, onError = null } = {}) => {
+    // Already in Survey and linked to this file: open that document, never a copy.
+    if (!project) {
+      const existing = await findLinkedDocument(picked, { call: driveCall });
+      if (existing) {
+        await handleDocumentClick(existing);
+        showToast(`Opened ${existing.name}. It's already in Survey and saves back to ${drivePlace(picked || {})}.`, 'success');
+        return true;
+      }
+    }
     const got = await fetchDrivePdf(picked);
     if (got.error && onNotConnected && (got.code === 'not_connected' || got.code === 'reconnect')) { onNotConnected(got); return false; }
     if (got.error) {

@@ -75,7 +75,9 @@ test('a photo added in the chat: the agent asks the photo model and says what it
   expect(turn.photos).toBe(true);
   const look = seen.find((b) => b.action === 'look');
   expect(look.mime).toBe('image/jpeg');
-  expect(look.question).toBe('What is in the photo?');
+  // #2286: a question with a photo attached is looked at first, with the
+  // person's own words, before the model's turn.
+  expect(look.question).toBe('what is in this photo?');
   expect(look.image.length).toBeGreaterThan(100);
   const result = seen.filter((b) => b.action === 'turn').at(-1).messages.find((m) => m.tool_call_id === 'q1');
   expect(JSON.parse(result.content)).toEqual({ photo: 'site.png', answer: 'A small orange square with a white mark.' });

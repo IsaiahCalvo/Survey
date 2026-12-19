@@ -71,6 +71,29 @@ test('a marker from before the note baseline keeps its note, as before', () => {
   assert.equal(again.note.text, 'Walk note.');
 });
 
+test('a note cleared in Plot comes off the marker that still shows it (KAL-958)', () => {
+  const first = send(jobNode()).markers;
+  const { notes: _gone, ...noNote } = jobNode();
+  const again = send(noNote, first).markers['new-1'];
+  assert.equal(again.note.text, undefined);
+  assert.equal(again.suiteWalkBaseline.note, '');
+  // A new note from Plot after that arrives as usual.
+  assert.equal(send(jobNode({ notes: 'Back again.' }), { 'new-1': again }).markers['new-1'].note.text, 'Back again.');
+});
+
+test('a note changed in Survey stays when Plot clears its own (KAL-958)', () => {
+  const first = send(jobNode()).markers;
+  const fieldEdited = { ...first['new-1'], note: { text: 'Field: lens cracked.' } };
+  const { notes: _gone, ...noNote } = jobNode();
+  assert.equal(send(noNote, { 'new-1': fieldEdited }).markers['new-1'].note.text, 'Field: lens cracked.');
+});
+
+test('a walk sent again with no note leaves the marker note alone (only job files clear it)', () => {
+  const first = send(jobNode({ origin_page_id: null })).markers;
+  const { notes: _gone, ...noNote } = jobNode({ origin_page_id: null });
+  assert.equal(send(noNote, first).markers['new-1'].note.text, 'Walk note.');
+});
+
 test('a description changed in Plot reaches the marker unless Survey changed it', () => {
   const first = send(jobNode({ description: 'Old' })).markers;
   assert.equal(send(jobNode({ description: 'New' }), first).markers['new-1'].description, 'New');
