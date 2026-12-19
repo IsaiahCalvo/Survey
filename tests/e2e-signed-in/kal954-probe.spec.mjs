@@ -109,10 +109,28 @@ test('KAL-954 probe 2', async ({ page }) => {
       };
     }
   }, FLAG_KEYS);
-  const sheet = await seedSheet('KAL954 probe2', { pages: 12, size: [2448, 1584], lines: lines(4000) });
+  // Grok had five sheets of one job open in tabs (screenshot, pass 1217E):
+  // every open tab keeps a mounted viewer that re-renders with the shell.
+  const others = [];
+  for (let n = 0; n < 4; n += 1) others.push(await seedSheet(`KAL954 tab${n}`, { pages: 4, size: [2448, 1584], lines: lines(1500) }));
+  const sheet = await seedSheet('KAL954 probe2', { pages: 16, size: [2448, 1584], lines: lines(4000) });
   await signIn(page, E2E_ACCOUNTS.owner);
-  await page.getByText(sheet.name, { exact: true }).filter({ visible: true }).first().click();
-  await page.getByRole('button', { name: 'Open file' }).click();
+  const openDoc = async (name) => {
+    await page.getByText(name, { exact: true }).filter({ visible: true }).first().click();
+    await page.getByRole('button', { name: 'Open file' }).click();
+    await page.waitForTimeout(2500);
+  };
+  for (const other of others) {
+    try {
+      await openDoc(other.name);
+      await page.getByText('Home', { exact: true }).filter({ visible: true }).first().click();
+      await page.waitForTimeout(1200);
+    } catch (error) { progress.push(`open tab failed: ${String(error).slice(0, 200)}`); }
+  }
+  await openDoc(sheet.name);
+  const tabCount = await page.locator('[data-viewer-tab]').count();
+  progress.push(`viewer tabs mounted: ${tabCount}`);
+  console.log(`KAL954 viewer tabs mounted: ${tabCount}`);
   const page1 = page.locator('.survey-pdfjs-page-div[data-page-number="1"]').filter({ visible: true }).first();
   await expect(page1.locator('canvas').first()).toBeVisible({ timeout: 60_000 });
   await page.waitForTimeout(2000);
