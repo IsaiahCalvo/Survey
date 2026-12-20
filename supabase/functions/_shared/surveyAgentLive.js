@@ -22,11 +22,14 @@ export const SURVEY_AGENT_LIVE_LIMITS = Object.freeze({
 export const SURVEY_AGENT_LIVE_DEFAULT = Object.freeze({
   model: 'gpt-realtime-2.1-mini',
   voice: 'marin',
-  transcribeModel: 'gpt-4o-mini-transcribe',
+  // gpt-4o-mini-transcribe, used before, shuts down Feb 26, 2027.
+  transcribeModel: 'gpt-transcribe',
   prices: Object.freeze({
     audioIn: 10, audioOut: 20, audioCached: 0.3,
     textIn: 0.6, textOut: 2.4, textCached: 0.06,
-    // The transcript shown in the chat (gpt-4o-mini-transcribe).
+    // The transcript shown in the chat: gpt-4o-mini-transcribe's token
+    // rates, kept until OpenAI lists token rates for gpt-transcribe (it
+    // lists $0.0045 a minute).
     transcribeIn: 1.25, transcribeOut: 5,
   }),
 });
