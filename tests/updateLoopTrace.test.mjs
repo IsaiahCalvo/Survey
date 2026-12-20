@@ -9,7 +9,7 @@ import {
   PENDING_LANES, SAMPLE_AT, installUpdateLoopTrace, noteCommitOutcome, pendingOwners,
   readUpdateLoopTrace, __resetUpdateLoopTraceForTests,
 } from '../src/utils/updateLoopTrace.js';
-import { recordReactCrash, formatCrashReports } from '../src/utils/crashLog.js';
+import { loopTraceFor, recordReactCrash, formatCrashReports } from '../src/utils/crashLog.js';
 import { toReport } from '../src/utils/crashReporter.js';
 
 // A small fiber tree: AppShell > ValueSelect > button, AppShell > Toolbar.
@@ -40,7 +40,7 @@ test('a long run of nested commits leaves a note; a short one does not', () => {
   __resetUpdateLoopTraceForTests({ now: () => now });
   const busy = tree({ toolbarLanes: 2 });
   for (let i = 0; i < SAMPLE_AT - 1; i += 1) noteCommitOutcome(busy);
-  assert.equal(readUpdateLoopTrace(), null, 'under the threshold: nothing');
+  assert.match(readUpdateLoopTrace(), /^29 commits in a row; waiting updates in: Toolbar/, 'under the threshold: only what is waiting now');
   noteCommitOutcome(busy);
   assert.match(readUpdateLoopTrace(), /^30 commits in a row; waiting updates in: Toolbar < AppShell \(1\)$/);
   // The run ends (React threw, or the work settled): the note stays a while
@@ -48,7 +48,7 @@ test('a long run of nested commits leaves a note; a short one does not', () => {
   noteCommitOutcome(tree());
   assert.ok(readUpdateLoopTrace());
   now += 16000;
-  assert.equal(readUpdateLoopTrace(), null);
+  assert.equal(readUpdateLoopTrace(), 'at the crash; waiting updates in: none found', 'an old note gives way to what is waiting now');
 });
 
 test('the hook counts a sync commit after its passive effects, as React does', async () => {
@@ -95,6 +95,24 @@ test('a #185 crash record carries the note; other crashes do not', () => {
   assert.match(formatCrashReports([loop]), /Updating: 42 commits in a row/);
   const other = recordReactCrash(new Error('x is undefined'), 'at Boe', { updateTrace: trace });
   assert.equal(other.updateTrace, undefined);
+});
+
+test('short of the run height, the note names what is waiting at the crash', () => {
+  __resetUpdateLoopTraceForTests();
+  assert.equal(readUpdateLoopTrace(), null, 'React never seen: no note');
+  noteCommitOutcome(tree({ buttonLanes: 32 }));
+  assert.match(readUpdateLoopTrace(), /^1 commits in a row; waiting updates in: button < ValueSelect < AppShell \(1\)$/);
+  noteCommitOutcome(tree());
+  assert.equal(readUpdateLoopTrace(), 'at the crash; waiting updates in: none found');
+});
+
+test('an uncaught update loop (thrown from a frame callback) gets the note too', () => {
+  const trace = () => 'at the crash; waiting updates in: AppShell (1)';
+  assert.equal(loopTraceFor(new Error('Uncaught Error: Minified React error #185; visit'), trace), trace());
+  assert.equal(loopTraceFor('Uncaught Error: Minified React error #185', trace), trace());
+  assert.equal(loopTraceFor(new Error('Cannot read properties of null'), trace), null);
+  const src = readFileSync(new URL('../src/utils/crashLog.js', import.meta.url), 'utf8');
+  assert.match(src, /const trace = loopTraceFor\(event\.error \|\| event\.message\);\n\s+recordCrash\(\{ kind: 'error'.*updateTrace: trace/);
 });
 
 test('the report keeps the note inside the 1,500 characters the server stores', () => {

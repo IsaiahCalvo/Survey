@@ -25,7 +25,7 @@ const MAX_FIBERS = 60000;
 const KEEP_MS = 15000;
 const MAX_TEXT = 520;
 
-const state = { streak: 0, sample: null, sampleAt: 0, open: null, installed: false, now: () => Date.now() };
+const state = { streak: 0, sample: null, sampleAt: 0, open: null, lastRoot: null, installed: false, now: () => Date.now() };
 
 function nameOf(fiber) {
   const type = fiber?.type;
@@ -68,6 +68,7 @@ export function pendingOwners(root, { maxFibers = MAX_FIBERS } = {}) {
 
 /** One commit's outcome for the run of back-to-back nested commits. */
 export function noteCommitOutcome(root) {
+  if (root) state.lastRoot = root;
   if (root && (root.pendingLanes & PENDING_LANES)) {
     state.streak += 1;
     if (state.streak >= SAMPLE_AT && (state.streak - SAMPLE_AT) % SAMPLE_EVERY === 0) {
@@ -81,13 +82,28 @@ export function noteCommitOutcome(root) {
   }
 }
 
-/** Plain text for a #185 report, or null when no long run was seen lately. */
+function describe(streak, owners) {
+  const lead = streak > 0 ? `${streak} commits in a row` : 'at the crash';
+  const text = `${lead}; waiting updates in: `
+    + (owners.length ? owners.map(([path, n]) => `${path} (${n})`).join('; ') : 'none found');
+  return text.length > MAX_TEXT ? `${text.slice(0, MAX_TEXT - 1)}…` : text;
+}
+
+/**
+ * Plain text for a #185 report: the note from the run's height, or, when this
+ * watcher's count fell short of React's, the components with updates waiting
+ * right now (the crash is thrown as one more update is asked for). Null when
+ * React was never seen.
+ */
 export function readUpdateLoopTrace() {
   const sample = state.sample;
-  if (!sample || state.now() - state.sampleAt > KEEP_MS) return null;
-  const text = `${sample.streak} commits in a row; waiting updates in: `
-    + sample.owners.map(([path, n]) => `${path} (${n})`).join('; ');
-  return text.length > MAX_TEXT ? `${text.slice(0, MAX_TEXT - 1)}…` : text;
+  if (sample && state.now() - state.sampleAt <= KEEP_MS) return describe(sample.streak, sample.owners);
+  if (!state.lastRoot) return null;
+  try {
+    return describe(state.streak, pendingOwners(state.lastRoot).slice(0, 6));
+  } catch {
+    return null;
+  }
 }
 
 /**
@@ -146,6 +162,7 @@ export function __resetUpdateLoopTraceForTests({ now } = {}) {
   state.sample = null;
   state.sampleAt = 0;
   state.open = null;
+  state.lastRoot = null;
   state.installed = false;
   state.now = now || (() => Date.now());
 }
