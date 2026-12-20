@@ -90,7 +90,7 @@ function appName(app) {
  *   nodeTypes: Array<{id:string,name:string,library_entry_id:string|null}>,
  *   floors: Array<{id:string,name:string,asset:{storage_path:string,format:string}|null,nodes:Array<object>}>,
  *   source: string|null,
- *   extras: {media:number, schedules:number, riser:boolean, noPage:number}
+ *   extras: {media:number, photos:number, schedules:number, riser:boolean, noPage:number}
  * }}
  */
 const LEGACY_PLOT_FLOOR_LABELS = Object.freeze({
@@ -209,18 +209,57 @@ export function jobToWalk(manifest, library = []) {
   }
 
   const schedules = list(manifest?.plot?.schedules).length;
+  const photoKeys = new Set(jobPhotos(manifest).map((photo) => photo.key));
   return {
     walk: { id: clean(job.suiteJobId), name: clean(job.name) || 'Job file' },
     nodeTypes: [...nodeTypes.values()],
     floors,
     source: appName(manifest?.sourceApp || job.source),
     extras: {
-      media: list(manifest?.media).length,
+      // Photos go to the Project's Photos tab (KAL-960); videos and audio don't yet.
+      media: list(manifest?.media).filter((m) => !photoKeys.has(clean(m?.mediaId) || clean(m?.id))).length,
+      photos: photoKeys.size,
       schedules,
       riser: Boolean(manifest?.plot?.riser),
       noPage,
     },
   };
+}
+
+const PHOTO_FILE = /\.(jpe?g|png|webp|heic|heif|gif|bmp|avif)$/i;
+
+/**
+ * The photos a job file holds, in its order: each media entry of kind
+ * "photo" (or with no kind and a picture file) whose file is in media/. The
+ * caption is the Tag of the device it belongs to (KAL-960).
+ * @returns {Array<{key:string, file:string, caption:string}>}
+ */
+export function jobPhotos(manifest) {
+  const tagBySuiteId = new Map();
+  const tagByMediaId = new Map();
+  for (const item of list(manifest?.items)) {
+    const tag = clean(item?.tag);
+    if (!tag) continue;
+    const suiteId = clean(item?.suiteId);
+    if (suiteId && !tagBySuiteId.has(suiteId)) tagBySuiteId.set(suiteId, tag);
+    for (const id of list(item?.mediaIds)) {
+      const mediaId = clean(id);
+      if (mediaId && !tagByMediaId.has(mediaId)) tagByMediaId.set(mediaId, tag);
+    }
+  }
+  const out = [];
+  const seen = new Set();
+  for (const media of list(manifest?.media)) {
+    const key = clean(media?.mediaId) || clean(media?.id);
+    const file = clean(media?.file);
+    if (!key || !file || seen.has(key) || !/^media\//.test(file) || file.includes('..')) continue;
+    const kind = clean(media?.kind)?.toLowerCase();
+    if (kind ? kind !== 'photo' && kind !== 'image' : !PHOTO_FILE.test(file)) continue;
+    seen.add(key);
+    const caption = [tagByMediaId.get(key), tagBySuiteId.get(clean(media?.suiteId)), clean(media?.caption)].find(Boolean) || '';
+    out.push({ key, file, caption: caption.slice(0, 500) });
+  }
+  return out;
 }
 
 /** download(path) for sendWalkToProject, reading from the job file. */

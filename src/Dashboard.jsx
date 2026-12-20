@@ -2296,6 +2296,29 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
         ? (documentId) => linkDocumentTemplates({ client: supabase, documentId, userId: user.id, templateRowIds: [templateRowId] })
         : null,
     });
+    // KAL-960: the photos on the walk's Category nodes go to the Project's
+    // Photos tab, as they do from a job file.
+    let photos = null;
+    if (project?.id) {
+      const [{ walkPhotos }, { addPhotosToProject }, { downloadWalkthruMedia }] = await Promise.all([
+        import('./suite/handoffPhotos.js'),
+        import('./suite/handoffPhotosRun.js'),
+        import('./suite/walkthruHandoffRun.js'),
+      ]);
+      const list = walkPhotos(walk);
+      if (list.length) {
+        photos = await addPhotosToProject({
+          supabase,
+          projectId: project.id,
+          jobId: walk.walk?.id,
+          photos: list,
+          read: async (path) => {
+            const { data, error } = await downloadWalkthruMedia(supabase, path);
+            return error ? null : data;
+          },
+        });
+      }
+    }
     // KAL-595: the Project keeps the walk, so its Walkthru tab can show it.
     // The markers are already in; a failed note here only hides the tab.
     try {
@@ -2339,16 +2362,23 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
       }
     }
     refetchDocuments?.();
-    return linkOutcome ? { ...result, links: linkOutcome } : result;
+    const withPhotos = photos ? { ...result, photos } : result;
+    return linkOutcome ? { ...withPhotos, links: linkOutcome } : withPhotos;
   };
   // KAL-617 (Nightly 'suite'): a job file (.kvjob, from Plot before it joins
   // the shared database) into a Project. Same arrival rule as a walk; each
   // device's tag outline is looked up on its sheet (jobOutlines.js).
   const [jobTargetProject, setJobTargetProject] = useState(null);
   const openJobFile = async (file) => {
-    const { openJobFile: open, jobToWalk, jobFileDownload } = await import('./suite/jobPackage.js');
+    const { openJobFile: open, jobToWalk, jobFileDownload, jobPhotos } = await import('./suite/jobPackage.js');
     const { manifest, library, zip } = await open(file);
-    return { ...jobToWalk(manifest, library), download: jobFileDownload(zip) };
+    return {
+      ...jobToWalk(manifest, library),
+      download: jobFileDownload(zip),
+      // KAL-960: the job's photos go to the Project's Photos tab.
+      photos: jobPhotos(manifest),
+      readPhoto: async (path) => (zip.file(path) ? zip.file(path).async('blob') : null),
+    };
   };
   const sendJobFile = async ({ walk, template, moduleId, categoryFor, links = [], project = jobTargetProject, direct = false }) => {
     if (!user?.id || user.is_anonymous) throw new Error('Sign in to import a job file.');
@@ -2397,11 +2427,21 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
     const linkOutcome = links.length > 0
       ? saveJobCategoryLinks(template?.id, moduleId, links)
       : null;
+    // KAL-960: the job's photos (a node photo Plot prints on P01) go to the
+    // Project's Photos tab. Sending the job again adds none twice.
+    let photos = null;
+    if (project?.id && walk.photos?.length && typeof walk.readPhoto === 'function') {
+      const { addPhotosToProject } = await import('./suite/handoffPhotosRun.js');
+      photos = await addPhotosToProject({
+        supabase, projectId: project.id, jobId: walk.walk?.id || walk.walk?.name, photos: walk.photos, read: walk.readPhoto,
+      });
+    }
     refetchDocuments?.();
     if (project?.id) rememberJobProject(project.id);
     return {
       ...result,
       source: walk.source || null,
+      ...(photos ? { photos } : {}),
       ...(linkOutcome ? { links: linkOutcome } : {}),
     };
   };

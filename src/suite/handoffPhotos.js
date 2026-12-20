@@ -1,0 +1,92 @@
+// KAL-960: the photos a hand-off carries go into the Project's Photos tab.
+//
+// A job file (.kvjob, from Plot or Walkthru) lists its photos in `media`,
+// each with its file under media/ and the device it belongs to. A Walkthru
+// walk sent straight from the shared database has them as media_assets.
+// Before this, Survey only counted them ("Not brought in yet: 1 media file")
+// and the Photos tab stayed empty (Grok's tester pass 1218D).
+//
+// Each photo gets an id made from the Project, the job and the photo's own
+// id, so sending the same job again finds the photo it already added instead
+// of adding a copy. The caption is the device's Tag (CAM1), so the photo can
+// be told apart in the tab.
+//
+// jobPhotos (which photos a job file holds) lives with the job reader, so
+// the "Not brought in yet" line and this agree.
+//
+// Pure apart from crypto.subtle and the callers' read/prepare/send, so the
+// Node tests run it as it is.
+
+export { jobPhotos } from '../../supabase/functions/_shared/suite/jobPackage.js';
+
+const clean = (value) => (typeof value === 'string' && value.trim() ? value.trim() : null);
+const list = (value) => (Array.isArray(value) ? value : []);
+
+const CAPTION_MAX = 500;
+
+const caption = (...words) => (words.map(clean).find(Boolean) || '').slice(0, CAPTION_MAX);
+
+/**
+ * The photos of a Walkthru walk's nodes that come across as Survey Markers
+ * (a node with a Category), as jobPhotos gives them; `file` is the
+ * walkthrough-assets path. A plain node's photo stays in Walkthru, the same
+ * rule a walk's job file follows.
+ */
+export function walkPhotos(walk) {
+  const nodes = new Map();
+  for (const floor of list(walk?.floors)) {
+    for (const node of list(floor?.nodes)) if (clean(node?.id)) nodes.set(node.id, node);
+  }
+  const out = [];
+  const seen = new Set();
+  for (const asset of list(walk?.mediaAssets ?? walk?.media_assets)) {
+    const key = clean(asset?.id);
+    const file = clean(asset?.storage_path);
+    const node = nodes.get(clean(asset?.node_id));
+    if (!key || !file || seen.has(key) || clean(asset?.kind)?.toLowerCase() !== 'photo') continue;
+    if (!node || node.node_type_id == null) continue;
+    seen.add(key);
+    out.push({ key, file, caption: caption(node.title) });
+  }
+  return out;
+}
+
+/** A UUID (version 8, RFC 9562) from SHA-256 of the words: the same words, the same id. */
+export async function stablePhotoId(...words) {
+  const subtle = globalThis.crypto?.subtle;
+  if (!subtle) throw new Error('This device cannot make photo ids.');
+  const bytes = new Uint8Array(await subtle.digest('SHA-256', new TextEncoder().encode(words.join('\u001f'))));
+  bytes[6] = (bytes[6] & 0x0f) | 0x80;
+  bytes[8] = (bytes[8] & 0x3f) | 0x80;
+  const hex = [...bytes.slice(0, 16)].map((b) => b.toString(16).padStart(2, '0')).join('');
+  return `${hex.slice(0, 8)}-${hex.slice(8, 12)}-${hex.slice(12, 16)}-${hex.slice(16, 20)}-${hex.slice(20, 32)}`;
+}
+
+/**
+ * Puts the photos in the Project's Photos tab, one at a time.
+ *   read(file)            -> Blob (null when the file is missing)
+ *   prepare(blob, file)   -> {blob, mime, width, height} ready to store
+ *   send({photoId, blob, mime, width, height, caption}) -> {row} | {error}
+ * A photo that can't be read or stored is counted, never thrown: the
+ * drawings and markers are already in.
+ * @returns {Promise<{added:number, failed:number}>}
+ */
+export async function addHandoffPhotos({ projectId, jobId, photos, read, prepare, send }) {
+  const result = { added: 0, failed: 0 };
+  if (!projectId || !list(photos).length) return result;
+  for (const photo of photos) {
+    try {
+      const blob = await read(photo.file);
+      if (!blob) { result.failed += 1; continue; }
+      const ready = await prepare(blob, photo.file);
+      const photoId = await stablePhotoId('kalvoe-handoff-photo', projectId, jobId || '', photo.key);
+      const sent = await send({ photoId, ...ready, caption: photo.caption });
+      if (sent?.error) result.failed += 1;
+      else result.added += 1;
+    } catch (error) {
+      console.warn('[suite] could not add a hand-off photo', error);
+      result.failed += 1;
+    }
+  }
+  return result;
+}

@@ -103,8 +103,9 @@ test('items become nodes with their shared id, Tag and places; one floor per PDF
   // A Block with no Category rides along with no Category, never tracked.
   const desk = walk.floors[0].nodes.find((n) => n.node_type_id == null);
   assert.equal(desk.suite_device_id, null);
-  assert.deepEqual(walk.extras, { media: 1, schedules: 1, riser: true, noPage: 1 });
-  assert.equal(jobLeftOut(walk.extras), '1 media file, the Schedule, the Riser, 1 item with no page');
+  // The photo goes to the Project's Photos tab now (KAL-960), so it isn't left out.
+  assert.deepEqual(walk.extras, { media: 0, photos: 1, schedules: 1, riser: true, noPage: 1 });
+  assert.equal(jobLeftOut(walk.extras), 'the Schedule, the Riser, 1 item with no page');
 });
 
 test('a page is placed by its order in its own PDF, whatever pageIndex counts', () => {
