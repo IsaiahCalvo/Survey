@@ -454,7 +454,11 @@ export function installCrashLog({ build = 'unknown', storage = null } = {}) {
     if (!(event instanceof ErrorEvent)) return; // a failed image / script load
     if (!event.error && /^Script error\.?$/.test(event.message || '')) return;
     if (isBrowserNotice(event.message)) return;
-    recordCrash({ kind: 'error', error: event.error, message: event.message });
+    // An update loop thrown outside React's own phases (a frame or timer
+    // callback asking for the 51st update) lands here, not on the error
+    // screen: it gets the same note (KAL-954).
+    const trace = loopTraceFor(event.error || event.message);
+    recordCrash({ kind: 'error', error: event.error, message: event.message, ...(trace ? { updateTrace: trace } : {}) });
   });
   window.addEventListener('unhandledrejection', (event) => {
     const reason = event.reason;
@@ -540,11 +544,16 @@ const UPDATE_LOOP = /Maximum update depth|error #185\b/;
  * still had updates waiting at the loop's height (updateLoopTrace.js): the
  * crash's own stacks name whichever update was the last straw (KAL-954).
  */
-export function recordReactCrash(error, componentStack, { updateTrace = readUpdateLoopTrace } = {}) {
-  let trace = null;
+export function loopTraceFor(error, updateTrace = readUpdateLoopTrace) {
   try {
-    if (UPDATE_LOOP.test(String(error?.message || error || ''))) trace = updateTrace();
-  } catch { trace = null; }
+    return UPDATE_LOOP.test(String(error?.message || error || '')) ? updateTrace() : null;
+  } catch {
+    return null;
+  }
+}
+
+export function recordReactCrash(error, componentStack, { updateTrace = readUpdateLoopTrace } = {}) {
+  const trace = loopTraceFor(error, updateTrace);
   return recordCrash({ kind: 'react', error, componentStack, ...(trace ? { updateTrace: trace } : {}) });
 }
 
