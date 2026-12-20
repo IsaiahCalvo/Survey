@@ -174,9 +174,9 @@ test.describe('phone', () => {
       const grip = page.locator('[data-box-move-grip="true"]');
       await expect(grip).toHaveCount(1);
       const g = await grip.locator('circle').boundingBox();
-      // About 36 px, just under the box.
-      expect(g.width).toBeGreaterThan(30);
-      expect(g.width).toBeLessThan(42);
+      // The rotate grabber's 20 px disc (owner 2026-12-20), just under the box.
+      expect(g.width).toBeGreaterThan(16);
+      expect(g.width).toBeLessThan(26);
       expect(g.y).toBeGreaterThan(before.y + before.height);
       // Clear of the quick bar.
       const bar = page.locator('[data-selection-quick-bar][data-visible="true"]');

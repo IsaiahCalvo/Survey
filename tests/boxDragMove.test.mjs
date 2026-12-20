@@ -6,14 +6,16 @@ import { readFileSync } from 'node:fs';
 
 import {
   BOX_DRAG_MOVE_FLAG,
-  BOX_MOVE_GRIP_GAP_PX,
+  BOX_MOVE_GRIP_HIT_PX,
+  BOX_MOVE_GRIP_ICON_PX,
+  BOX_MOVE_GRIP_OFFSET_PX,
   BOX_MOVE_GRIP_PX,
   boxDragMoveKind,
-  boxMoveGripGlyphPath,
   boxMoveGripPlacement,
 } from '../src/utils/boxDragMove.js';
 import { classifySelectionGrabTarget } from '../src/utils/toolPressRouting.js';
 import { FEATURE_FLAGS } from '../src/featureFlags.js';
+import { getSelectionHandleVisualMetrics } from '../src/utils/selectionHandleVisibility.js';
 
 const read = (rel) => readFileSync(new URL(`../${rel}`, import.meta.url), 'utf8');
 const near = (a, b, msg) => assert.ok(Math.abs(a - b) < 1e-9, `${msg}: ${a} vs ${b}`);
@@ -39,22 +41,55 @@ test('the grip sits centred just under the box, sized in screen pixels', () => {
   const at100 = boxMoveGripPlacement(zone, { inverseScale: 1 });
   near(at100.cx, 140, 'centred');
   near(at100.r, BOX_MOVE_GRIP_PX / 2, 'radius');
-  // Its top edge is the gap below the box's bottom (90).
-  near(at100.cy - at100.r, 90 + BOX_MOVE_GRIP_GAP_PX, 'gap below the box');
+  near(at100.icon, BOX_MOVE_GRIP_ICON_PX, 'glyph');
+  near(at100.hit, BOX_MOVE_GRIP_HIT_PX, 'catch area');
+  near(at100.anchorY, 90, 'anchored on the box bottom');
+  // Its centre is the offset below the box's bottom (90).
+  near(at100.cy, 90 + BOX_MOVE_GRIP_OFFSET_PX, 'offset below the box');
   // Zoomed out to 50 % (2 page units per px) the grip keeps its screen size.
   const at50 = boxMoveGripPlacement(zone, { inverseScale: 2 });
   near(at50.r, BOX_MOVE_GRIP_PX, 'radius at 50 %');
-  near(at50.cy - at50.r, 90 + BOX_MOVE_GRIP_GAP_PX * 2, 'gap at 50 %');
+  near(at50.cy, 90 + BOX_MOVE_GRIP_OFFSET_PX * 2, 'offset at 50 %');
+  // Past the grabbers' zoom-out cap the disc follows the rotate grabber; its
+  // offset and catch area keep the page's scale, as the rotate grabber's
+  // offset does (getAdaptiveSelectionHandleSpec gets the raw scale).
+  const capped = boxMoveGripPlacement(zone, { inverseScale: 4, handleScale: 2 });
+  near(capped.r, BOX_MOVE_GRIP_PX, 'disc at the cap');
+  near(capped.icon, BOX_MOVE_GRIP_ICON_PX * 2, 'glyph at the cap');
+  near(capped.cy, 90 + BOX_MOVE_GRIP_OFFSET_PX * 4, 'offset past the cap');
+  near(capped.hit, BOX_MOVE_GRIP_HIT_PX * 4, 'catch area past the cap');
+});
+
+test('owner 2026-12-20: the grip is the rotate grabber\'s twin, not a big blue-arrow disc', () => {
+  const metrics = getSelectionHandleVisualMetrics(1);
+  near(BOX_MOVE_GRIP_PX / 2, metrics.rotationR, 'same disc as rotate');
+  near(BOX_MOVE_GRIP_ICON_PX, metrics.rotationIconSize, 'same glyph size as rotate');
+  assert.equal(BOX_MOVE_GRIP_OFFSET_PX, 36, 'as far below the box as rotate sits above it');
+  // The catch area never reaches past the bottom grabbers' 44 pt pads (22 px
+  // below the edge) by more than rotate's does above, and never under the disc.
+  assert.ok(BOX_MOVE_GRIP_HIT_PX >= BOX_MOVE_GRIP_PX);
+  assert.ok(BOX_MOVE_GRIP_HIT_PX <= BOX_MOVE_GRIP_OFFSET_PX);
+  const src = read('src/components/SVGAnnotationLayer.jsx');
+  const at = src.indexOf('data-box-move-grip="true"');
+  const grip = src.slice(at, at + 2000);
+  assert.match(grip, /fill=\{HANDLE_FILL\}/);
+  assert.match(grip, /stroke=\{HANDLE_RING\}/);
+  assert.match(grip, /href=\{moveIconSvg\}/);
+  // One visible circle (the E2E measures it); the catch area is a rect.
+  assert.equal((grip.slice(0, grip.indexOf('</g>')).match(/<circle/g) || []).length, 1);
+  const icon = read('src/assets/move-icon.svg');
+  assert.match(icon, /stroke="#000000"/);
+  assert.match(icon, /M2 12h20/);
 });
 
 test('a turned box puts the grip under its lowest corner', () => {
   // 80 x 40 turned 90 degrees: it now reaches 40 below its centre.
   const zone = { left: 100, top: 50, width: 80, height: 40, angle: 90, cx: 140, cy: 70 };
   const grip = boxMoveGripPlacement(zone, { inverseScale: 1 });
-  near(grip.cy - grip.r, 70 + 40 + BOX_MOVE_GRIP_GAP_PX, 'below the turned box');
+  near(grip.cy, 70 + 40 + BOX_MOVE_GRIP_OFFSET_PX, 'below the turned box');
   // 45 degrees: half of (80 + 40) / sqrt(2).
   const tilted = boxMoveGripPlacement({ ...zone, angle: 45 }, { inverseScale: 1 });
-  near(tilted.cy - tilted.r, 70 + (120 / Math.SQRT2) / 2 + BOX_MOVE_GRIP_GAP_PX, 'below the tilted box');
+  near(tilted.cy, 70 + (120 / Math.SQRT2) / 2 + BOX_MOVE_GRIP_OFFSET_PX, 'below the tilted box');
 });
 
 test('no zone, no grip; a bad scale falls back to 1', () => {
@@ -63,13 +98,6 @@ test('no zone, no grip; a bad scale falls back to 1', () => {
   const grip = boxMoveGripPlacement({ left: 0, top: 0, width: 10, height: 10 }, { inverseScale: -3 });
   near(grip.cx, 5, 'centre from the box when cx is missing');
   near(grip.r, BOX_MOVE_GRIP_PX / 2, 'scale 1');
-});
-
-test('the glyph is four arrows around the centre, inside the disc', () => {
-  const d = boxMoveGripGlyphPath(50, 50, 18);
-  assert.equal((d.match(/M /g) || []).length, 6);
-  const nums = d.replace(/[ML]/g, ' ').trim().split(/\s+/).map(Number);
-  for (const n of nums) assert.ok(n >= 50 - 18 && n <= 50 + 18, `inside the disc: ${n}`);
 });
 
 test('the zone and the grip count as the selection for the grab hand-off', () => {

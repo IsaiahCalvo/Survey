@@ -3788,6 +3788,20 @@ svg[data-svg-annotation-layer][data-selection-hover="move"] {
 [data-svg-annotation-layer] [data-add-vertex]:is(:hover, :active) > * {
   transform: scale(calc(1.1 * var(--handle-zoom-k, 1)));
 }
+/* The phone move grip (box-drag-move) is the rotate grabber's twin, so it
+   grows the same 1.1x under a finger. Its group already carries the live zoom
+   factor (--move-grip-zoom-k), so the disc and glyph take only the 1.1. */
+[data-box-move-grip] > :is(circle, image) {
+  transform-box: fill-box;
+  transform-origin: center;
+  transition: transform 100ms ease-in-out;
+}
+[data-box-move-grip]:is(:hover, :active) > :is(circle, image) {
+  transform: scale(1.1);
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-box-move-grip] > :is(circle, image) { transition: none; }
+}
 /* Grabbers keep one screen size while the page zooms: utils/liveHandleZoom.js
    writes --handle-zoom-k on the layer's svg until the layer re-renders them
    at the new zoom. Each scales about its own centre, so it stays on its
