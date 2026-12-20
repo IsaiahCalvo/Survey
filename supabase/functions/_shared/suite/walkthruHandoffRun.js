@@ -47,6 +47,11 @@ function downloadWalkthruAsset(supabase, path) {
   return supabase.storage.from(WALKTHRU_BUCKET).download(path, {}, WALKTHRU_DOWNLOAD_FETCH_PARAMS);
 }
 
+/** A walk's photo (KAL-960), from the same bucket as its drawings. */
+export function downloadWalkthruMedia(supabase, path) {
+  return downloadWalkthruAsset(supabase, path);
+}
+
 function storageApiFor(supabase) {
   return typeof supabase?.storage?.from === 'function'
     ? supabase.storage.from(WALKTHRU_BUCKET)

@@ -51,7 +51,7 @@ const alreadyStored = (error) => String(error?.statusCode ?? error?.status ?? ''
  * file or row the first try already made counts as done.
  * Returns { row } or { error, noSignal }.
  */
-export async function sendProjectPhoto(client, { projectId, photoId, blob, mime, width = null, height = null, again = false }) {
+export async function sendProjectPhoto(client, { projectId, photoId, blob, mime, width = null, height = null, caption = '', again = false }) {
   const path = photoPath(projectId, photoId, mime);
   if (!path) return { error: 'This photo could not be read on this device. Try a JPEG or PNG.', noSignal: false };
   let up;
@@ -66,7 +66,7 @@ export async function sendProjectPhoto(client, { projectId, photoId, blob, mime,
   let ins;
   try {
     ins = await client.from('project_photos')
-      .insert({ id: photoId, project_id: projectId, path, width: width || null, height: height || null, bytes: blob?.size ?? null })
+      .insert({ id: photoId, project_id: projectId, path, width: width || null, height: height || null, bytes: blob?.size ?? null, ...(caption ? { caption } : {}) })
       .select(PHOTO_COLUMNS).single();
   } catch (error) {
     ins = { error };
