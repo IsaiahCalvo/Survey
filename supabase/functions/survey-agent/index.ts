@@ -27,7 +27,8 @@
 //   provider's monthly cap (public.ai_credit_budgets) would be passed.
 //   SURVEY_AGENT_TTS: 'off' turns the server voice off (the app then uses
 //     the device's own voice). With OPENAI_API_KEY set the voice is
-//     gpt-4o-mini-tts (voice 'marin'), on the credit cap; 'groq' keeps Orpheus. SURVEY_AGENT_TTS_MODEL
+//     gpt-realtime-2.1-mini (voice 'marin') over the Realtime API, on the
+//     credit cap; 'groq' keeps Orpheus. SURVEY_AGENT_TTS_MODEL
 //     / _VOICE / _INSTRUCTIONS pick the voice (Groq Orpheus by default);
 //     SURVEY_AGENT_TTS_PRICE is USD per million characters for Orpheus
 //     (default 0, free tier; Orpheus lists 22).
@@ -40,7 +41,9 @@
 //     realtime model over WebRTC with a short-lived key from 'live', and
 //     'live_end' settles the session's hold on the credit cap.
 //     SURVEY_AGENT_LIVE_MODEL / _VOICE / _TRANSCRIBE_MODEL pick the model
-//     (gpt-realtime-2.1-mini, voice marin, gpt-4o-mini-transcribe).
+//     (gpt-realtime-2.1-mini, voice marin, gpt-transcribe).
+//   Models OpenAI has retired are moved to their replacements in code
+//   (_shared/openAiModels.js), even when a setting still names them.
 // Actions: status | turn | transcribe | speak | look | feedback | live | live_end.
 import { createClient } from 'npm:@supabase/supabase-js@2.110.8';
 import {
@@ -60,6 +63,8 @@ import {
   surveyAgentCostMicros,
 } from '../_shared/surveyAgentSpec.js';
 import { parseBody, s } from '../_shared/inputSchema.js';
+import { OPENAI_CHAT_MODEL, OPENAI_TRANSCRIBE_MODEL, OPENAI_VOICE_MODEL, currentOpenAiModel } from '../_shared/openAiModels.js';
+import { REALTIME_SPEECH_SAMPLE_RATE, saidTheLine, speakWithRealtime, wavFromPcm16 } from '../_shared/realtimeSpeech.js';
 import { ANNOTATION_AGENT_FLAG } from '../_shared/annotationAgentSpec.js';
 import {
   createModelRest,
@@ -73,6 +78,7 @@ import { chatBodyFor, chatHoldMicros, creditProviderFor, holdCredit, refusesTemp
 import {
   SURVEY_AGENT_LIVE_DEFAULT,
   SURVEY_AGENT_LIVE_LIMITS,
+  addLiveUsage,
   cleanLiveUsage,
   liveHoldMicros,
   livePricesFor,
@@ -130,17 +136,20 @@ function creditFor(url: string) {
 // capped by the shared credit budget. With OPENAI_API_KEY set and no other
 // provider named, OpenAI is the default. SURVEY_AGENT_PROVIDER=groq goes
 // back to Groq's free tier; the E2E stack (GROQ_BASE_URL) stays on its fake.
-const OPENAI_DEFAULT = { baseUrl: 'https://api.openai.com/v1', model: 'gpt-4.1-mini', priceIn: 0.4, priceOut: 1.6 };
+// 2026-12-20: OpenAI shuts gpt-4.1-mini down on Jan 14,
+// 2027; its named replacement gpt-6-luna scored 11/12 and 12/12 on the agent
+// test set (KAL-860, Dec 1) at about a quarter of the cost, and reads photos.
+const OPENAI_DEFAULT = { baseUrl: 'https://api.openai.com/v1', model: OPENAI_CHAT_MODEL, priceIn: 0.1, priceOut: 0.5 };
 // USD per million tokens (in, out) for other OpenAI models the agent may be
-// set to with SURVEY_AGENT_MODEL (list prices 2026-12-01). Others are priced
-// as the default.
+// set to with SURVEY_AGENT_MODEL (list prices 2026-12-01).
 const OPENAI_PRICES: Record<string, [number, number]> = {
-  'gpt-4.1-mini': [0.4, 1.6],
   'gpt-6-luna': [0.1, 0.5],
   'gpt-5.6-luna': [0.2, 1.2],
   'gpt-5.4-mini': [0.75, 4.5],
 };
-const openAiPrices = (model: string) => OPENAI_PRICES[model] || [OPENAI_DEFAULT.priceIn, OPENAI_DEFAULT.priceOut];
+// A model not listed is priced as the dearest listed one, so the cap never
+// under-counts.
+const openAiPrices = (model: string) => OPENAI_PRICES[model] || OPENAI_PRICES['gpt-5.4-mini'];
 // OpenAI's thinking models only call tools on Chat Completions with
 // reasoning effort none (agent test set, 2026-12-01).
 const reasoningFor = (model: string) => (onOpenAi() && /^(gpt-5|gpt-6|o\d)/.test(model) ? { reasoning_effort: 'none' } : {});
@@ -166,7 +175,8 @@ function modelProvider() {
   const custom = Boolean(Deno.env.get('SURVEY_AGENT_API_KEY') || openAiKey);
   const named = Deno.env.get('SURVEY_AGENT_BASE_URL') || (openAiByDefault() ? OPENAI_DEFAULT.baseUrl : '');
   const baseUrl = (named || (custom ? '' : groqBase())).replace(/\/$/, '');
-  const model = Deno.env.get('SURVEY_AGENT_MODEL') || (openAi ? OPENAI_DEFAULT.model : SURVEY_AGENT_DEFAULT_PROVIDER.model);
+  const namedModel = Deno.env.get('SURVEY_AGENT_MODEL');
+  const model = openAi ? currentOpenAiModel(namedModel || OPENAI_DEFAULT.model) : (namedModel || SURVEY_AGENT_DEFAULT_PROVIDER.model);
   return {
     key,
     baseUrl,
@@ -193,14 +203,15 @@ function visionModel() {
   const provider = modelProvider();
   if (!provider?.baseUrl) return null;
   const openAi = onOpenAi();
-  const model = named || (openAi ? OPENAI_DEFAULT.model : Deno.env.get('SURVEY_AGENT_API_KEY') ? '' : DEFAULT_VISION_MODEL);
+  const picked = named || (openAi ? OPENAI_DEFAULT.model : Deno.env.get('SURVEY_AGENT_API_KEY') ? '' : DEFAULT_VISION_MODEL);
+  const model = openAi ? currentOpenAiModel(picked) : picked;
   if (!model) return null;
   return {
     ...provider,
     model,
     prices: {
-      input: envNumber('SURVEY_AGENT_VISION_PRICE_IN', openAi ? OPENAI_DEFAULT.priceIn : 0),
-      output: envNumber('SURVEY_AGENT_VISION_PRICE_OUT', openAi ? OPENAI_DEFAULT.priceOut : 0),
+      input: envNumber('SURVEY_AGENT_VISION_PRICE_IN', openAi ? openAiPrices(model)[0] : 0),
+      output: envNumber('SURVEY_AGENT_VISION_PRICE_OUT', openAi ? openAiPrices(model)[1] : 0),
     },
   };
 }
@@ -219,9 +230,9 @@ function liveConfig() {
   return {
     key,
     base: 'https://api.openai.com/v1',
-    model: Deno.env.get('SURVEY_AGENT_LIVE_MODEL') || SURVEY_AGENT_LIVE_DEFAULT.model,
+    model: currentOpenAiModel(Deno.env.get('SURVEY_AGENT_LIVE_MODEL') || SURVEY_AGENT_LIVE_DEFAULT.model, 'realtime'),
     voice: Deno.env.get('SURVEY_AGENT_LIVE_VOICE') || SURVEY_AGENT_LIVE_DEFAULT.voice,
-    transcribeModel: Deno.env.get('SURVEY_AGENT_LIVE_TRANSCRIBE_MODEL') || SURVEY_AGENT_LIVE_DEFAULT.transcribeModel,
+    transcribeModel: currentOpenAiModel(Deno.env.get('SURVEY_AGENT_LIVE_TRANSCRIBE_MODEL') || SURVEY_AGENT_LIVE_DEFAULT.transcribeModel, 'transcribe'),
   };
 }
 
@@ -235,15 +246,19 @@ function transcriber() {
   const groq = Deno.env.get('GROQ_API_KEY');
   const openai = Deno.env.get('OPENAI_API_KEY');
   const viaOpenai = openai
-    ? { url: 'https://api.openai.com/v1/audio/transcriptions', key: openai, model: Deno.env.get('SURVEY_AGENT_STT_MODEL') || 'gpt-4o-mini-transcribe', microsPerSecond: 50 }
+    // gpt-transcribe: $0.0045 a minute (OpenAI list price, 2026-12-01).
+    ? { url: 'https://api.openai.com/v1/audio/transcriptions', key: openai, model: currentOpenAiModel(Deno.env.get('SURVEY_AGENT_STT_MODEL') || OPENAI_TRANSCRIBE_MODEL, 'transcribe'), microsPerSecond: 75 }
     : null;
   if (viaOpenai && Deno.env.get('SURVEY_AGENT_STT') === 'openai') return viaOpenai;
   if (groq) return { url: `${groqBase()}/audio/transcriptions`, key: groq, model: 'whisper-large-v3-turbo', microsPerSecond: 12 };
   return viaOpenai;
 }
 
-// The server voice: OpenAI's gpt-4o-mini-tts when OPENAI_API_KEY is set
-// (natural, about $0.015 a minute, on the shared credit cap); otherwise, or
+// The server voice: OpenAI's gpt-realtime-2.1-mini over the Realtime API
+// when OPENAI_API_KEY is set (natural, about $0.025 a minute of speech, on
+// the shared credit cap; gpt-4o-mini-tts, which this replaces, shuts down on
+// Jan 6, 2027 and its replacement does not work on /v1/audio/speech);
+// otherwise, or
 // with SURVEY_AGENT_TTS='groq', Groq Orpheus on its free tier, which allows
 // only about 100 replies a day for everyone and takes at most 200 characters.
 const OPENAI_TTS_INSTRUCTIONS = 'Speak like a friendly, quick coworker on a job site: natural and relaxed, '
@@ -256,16 +271,19 @@ function speaker() {
   // dashboard, so the default lives here); 'groq' keeps Orpheus.
   if (mode !== 'groq' && openai) {
     return {
-      url: 'https://api.openai.com/v1/audio/speech',
+      realtime: true,
+      url: 'https://api.openai.com/v1/realtime',
       key: openai,
-      model: Deno.env.get('SURVEY_AGENT_TTS_MODEL') || 'gpt-4o-mini-tts',
+      model: currentOpenAiModel(Deno.env.get('SURVEY_AGENT_TTS_MODEL') || OPENAI_VOICE_MODEL, 'voice'),
       voice: Deno.env.get('SURVEY_AGENT_TTS_VOICE') || 'marin',
       instructions: Deno.env.get('SURVEY_AGENT_TTS_INSTRUCTIONS') || OPENAI_TTS_INSTRUCTIONS,
-      format: 'mp3',
+      format: 'wav',
       maxChars: 600,
-      // $0.60 per million text tokens in (about 4 characters a token) plus
-      // about $0.015 a minute of speech out (about 14 characters a second).
-      costMicros: (chars: number) => Math.ceil(chars / 4 * 0.6 + (chars / 14) * 250),
+      // The hold: the rule and the line in as text ($0.60 per million, about
+      // 4 characters a token) plus speech out at $20 per million audio
+      // tokens, about 21 tokens a second at about 14 characters a second,
+      // doubled for a slow reader. Settled to the real use after.
+      costMicros: (chars: number) => Math.ceil((chars + 600) / 4 * 0.6 + (chars / 14) * 21 * 20 * 2),
     };
   }
   const groq = Deno.env.get('GROQ_API_KEY');
@@ -486,6 +504,33 @@ Deno.serve(async (req) => {
     const speakCost = v.costMicros(input.length);
     const settle = await holdCredit(admin, { provider: creditFor(v.url), micros: speakCost, app: 'survey-agent' });
     if (!settle) return json(429, { error: 'credit_used_up' });
+    if (v.realtime) {
+      let spoken: { pcm: Uint8Array; transcript: string; usage: unknown };
+      try {
+        spoken = await speakWithRealtime({ key: v.key, text: input, model: v.model, voice: v.voice, style: v.instructions || '' });
+      } catch (err) {
+        // A refused or failed reply still bills what the model spent.
+        const used = (err as { usage?: unknown })?.usage;
+        const spent = used ? Math.min(speakCost, surveyAgentLiveCostMicros(addLiveUsage({}, used), livePricesFor(v.model))) : 0;
+        await settle(spent);
+        const code = String((err as { code?: string })?.code || '');
+        console.error('[survey-agent] speech failed', code, String((err as Error)?.message || err).slice(0, 300));
+        // A busy voice: the app uses the device's voice for the rest of the session.
+        if (/rate_limit|insufficient_quota/.test(code)) return json(429, { error: 'speech_limit_reached' });
+        return json(502, { error: 'speech_unavailable' });
+      }
+      const used = spoken.usage ? surveyAgentLiveCostMicros(addLiveUsage({}, spoken.usage), livePricesFor(v.model)) : speakCost;
+      const realCost = Math.min(speakCost, used);
+      await settle(realCost);
+      if (!saidTheLine(input, spoken.transcript)) {
+        console.warn('[survey-agent] voice strayed from the line', input.length, String(spoken.transcript || '').slice(0, 200));
+      }
+      await admin.rpc('record_survey_agent_usage', {
+        p_user_id: user.id, p_input_tokens: 0, p_output_tokens: 0, p_cost_micros: realCost,
+      });
+      await countDaily('speak', input.length, spoken.pcm.length / 2 / REALTIME_SPEECH_SAMPLE_RATE, realCost);
+      return json(200, { audio: encodeBase64(wavFromPcm16(spoken.pcm)), mime: 'audio/wav', usage_left: usageLeft(1) });
+    }
     let res: Response;
     try {
       res = await fetch(v.url, {
@@ -801,17 +846,26 @@ Deno.serve(async (req) => {
     let lookSpent = 0;
     try {
       let res: Response;
+      // A thinking model (gpt-6-luna) answers with no reasoning, as on a
+      // turn, so the answer is quick and its tokens go to words.
+      const lookRequest: Record<string, unknown> = {
+        model: v.model,
+        messages: surveyAgentPhotoMessages(question, `data:${mime};base64,${String(body.image)}`, body.lang),
+        temperature: 0.1,
+        max_tokens: SURVEY_AGENT_PHOTO_LIMITS.maxOutputTokens,
+        ...reasoningFor(v.model),
+      };
+      const askLook = () => fetch(`${v.baseUrl}/chat/completions`, {
+        method: 'POST',
+        headers: { Authorization: `Bearer ${v.key}`, 'Content-Type': 'application/json' },
+        body: JSON.stringify(chatBodyFor(lookCredit, lookRequest)),
+      });
       try {
-        res = await fetch(`${v.baseUrl}/chat/completions`, {
-          method: 'POST',
-          headers: { Authorization: `Bearer ${v.key}`, 'Content-Type': 'application/json' },
-          body: JSON.stringify(chatBodyFor(lookCredit, {
-            model: v.model,
-            messages: surveyAgentPhotoMessages(question, `data:${mime};base64,${String(body.image)}`, body.lang),
-            temperature: 0.1,
-            max_tokens: SURVEY_AGENT_PHOTO_LIMITS.maxOutputTokens,
-          })),
-        });
+        res = await askLook();
+        if (res.status === 400 && refusesTemperature(400, await res.clone().text())) {
+          delete lookRequest.temperature;
+          res = await askLook();
+        }
       } catch (err) {
         console.error('[survey-agent] photo call failed', err);
         return json(502, { error: 'model_unavailable' });
