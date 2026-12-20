@@ -236,7 +236,8 @@ import {
 } from '../utils/annotationFamilyRules.js';
 // w58: hold Cmd (Mac) / Ctrl (Windows) to move the selection from anywhere in its box.
 import { useMoveModifierHeld, resolveModifierMoveZone, isPointInBoxes, isCopyDragEvent } from '../utils/moveModifier.js';
-import { BOX_DRAG_MOVE_FLAG, boxDragMoveKind, boxMoveGripGlyphPath, boxMoveGripPlacement } from '../utils/boxDragMove.js';
+import { BOX_DRAG_MOVE_FLAG, boxDragMoveKind, boxMoveGripPlacement } from '../utils/boxDragMove.js';
+import moveIconSvg from '../assets/move-icon.svg';
 import { getPdfStampProxySvgProps, isPdfStampProxy } from '../utils/pdfStampProxy.js';
 import { isSymbolStamp } from '../utils/symbolLibrary.js';
 import { isInsertedImage } from '../utils/insertedImage.js';
@@ -10995,12 +10996,13 @@ const SVGAnnotationLayerBody = memo(({
           })()}
         </>
       )}
-      {/* Nightly 'box-drag-move': a finger's move grip, just under the pick. */}
+      {/* Nightly 'box-drag-move': a finger's move grip, just under the pick,
+          drawn as the rotate grabber's twin (SVGSelectionOverlay's mtr). */}
       {boxDragMoveActive && boxDragKind === 'grip' && modifierMoveZone && (() => {
         // Anchor to the actual selection. The mouse zone includes a minimum
         // size and padding that would grow with the page during a pinch.
         const bounds = resolveModifierMoveZone(modifierMoveZone.markBoxes, { padScreenPx: 0, minScreenPx: 0 });
-        const grip = boxMoveGripPlacement(bounds, { inverseScale });
+        const grip = boxMoveGripPlacement(bounds, { inverseScale, handleScale: clampInverseScale(inverseScale) });
         if (!grip) return null;
         return (
           <g
@@ -11009,21 +11011,38 @@ const SVGAnnotationLayerBody = memo(({
             aria-label="Move"
             style={{
               cursor: 'move', pointerEvents: 'all', touchAction: 'none',
-              filter: 'drop-shadow(0 1px 3px rgba(0,0,0,0.2))',
               transformOrigin: `${grip.cx}px ${grip.anchorY}px`,
               transform: 'scale(var(--move-grip-zoom-k, 1))',
             }}
             onPointerDown={handleModifierMoveZonePointerDown}
           >
-            <circle cx={grip.cx} cy={grip.cy} r={grip.r} fill={HANDLE_FILL} stroke={HANDLE_RING} strokeWidth={1.5} vectorEffect="non-scaling-stroke" />
-            <path
-              d={boxMoveGripGlyphPath(grip.cx, grip.cy, grip.r)}
-              fill="none"
+            {/* Invisible catch area, drawn first so the disc wins where they meet. */}
+            <rect
+              x={grip.cx - grip.hit / 2}
+              y={grip.cy - grip.hit / 2}
+              width={grip.hit}
+              height={grip.hit}
+              rx={grip.hit / 2}
+              fill="transparent"
+              stroke="none"
+            />
+            <circle
+              cx={grip.cx}
+              cy={grip.cy}
+              r={grip.r}
+              fill={HANDLE_FILL}
               stroke={HANDLE_RING}
-              strokeWidth={2}
-              strokeLinecap="round"
-              strokeLinejoin="round"
+              strokeWidth={1}
               vectorEffect="non-scaling-stroke"
+              // The rotate grabber's shadow, in page units like the disc.
+              style={{ filter: `drop-shadow(0 ${grip.r / 5}px ${grip.r / 2}px rgba(0,0,0,0.1))` }}
+            />
+            <image
+              href={moveIconSvg}
+              x={grip.cx - grip.icon / 2}
+              y={grip.cy - grip.icon / 2}
+              width={grip.icon}
+              height={grip.icon}
               pointerEvents="none"
             />
           </g>
