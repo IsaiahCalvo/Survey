@@ -89,3 +89,22 @@ export function slideScreens(direction, update, win = typeof window !== 'undefin
   // An error in `update` must still be seen, as it would be with no slide.
   Promise.resolve(transition.updateCallbackDone).catch((error) => console.error(error));
 }
+
+/** An iPhone or iPad (iPadOS reports itself as a Mac with touch). */
+export function isAppleTouch(win = typeof window !== 'undefined' ? window : undefined) {
+  const nav = win?.navigator;
+  const ua = String(nav?.userAgent || '');
+  return /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && Number(nav?.maxTouchPoints) > 1);
+}
+
+/**
+ * Back that came through history (Android's back button, the browser's own
+ * back): the document slides out as its back arrow makes it. Not on an
+ * iPhone or iPad, where back through history is the edge swipe, which
+ * already slides the page under the finger; a second slide after it would
+ * play the motion twice.
+ */
+export function slideBackFromHistory(update, win = typeof window !== 'undefined' ? window : undefined) {
+  if (isAppleTouch(win)) { update(); return; }
+  slideScreens('pop', update, win);
+}
