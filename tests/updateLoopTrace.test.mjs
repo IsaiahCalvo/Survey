@@ -29,20 +29,30 @@ function tree({ buttonLanes = 0, toolbarLanes = 0 } = {}) {
   return { current: root, pendingLanes: (buttonLanes | toolbarLanes) & PENDING_LANES };
 }
 
-test('pendingOwners names the components holding waiting updates, with their parents', () => {
-  const owners = pendingOwners(tree({ buttonLanes: 2, toolbarLanes: 32 }));
-  assert.deepEqual(owners.map(([path]) => path).sort(), ['Toolbar < AppShell', 'button < ValueSelect < AppShell']);
+test('pendingOwners names the components holding waiting updates, asked-for ones first', () => {
+  const owners = pendingOwners(tree({ buttonLanes: 32, toolbarLanes: 2 }));
+  assert.deepEqual(owners, [
+    ['Toolbar < AppShell', { n: 1, sync: 1 }],
+    ['button < ValueSelect < AppShell', { n: 1, sync: 0 }],
+  ]);
   assert.deepEqual(pendingOwners(tree({ buttonLanes: 128 })), [], 'transition work is not what React counts');
 });
 
-test('a long run of nested commits leaves a note; a short one does not', () => {
+test("an alternate's leftover lanes are not waiting work", () => {
+  const t = tree();
+  t.current.child.child.alternate = { lanes: 2 };
+  assert.deepEqual(pendingOwners(t), []);
+});
+
+test('a long run of nested commits leaves a note on who asked and who waited', () => {
   let now = 1000;
   __resetUpdateLoopTraceForTests({ now: () => now });
-  const busy = tree({ toolbarLanes: 2 });
+  const busy = tree({ toolbarLanes: 2, buttonLanes: 32 });
   for (let i = 0; i < SAMPLE_AT - 1; i += 1) noteCommitOutcome(busy);
-  assert.match(readUpdateLoopTrace(), /^29 commits in a row; waiting updates in: Toolbar/, 'under the threshold: only what is waiting now');
-  noteCommitOutcome(busy);
-  assert.match(readUpdateLoopTrace(), /^30 commits in a row; waiting updates in: Toolbar < AppShell \(1\)$/);
+  assert.match(readUpdateLoopTrace(), /^19 commits in a row; waiting updates in: Toolbar < AppShell \(asked in 1 of 1\)/, 'under the threshold: only what is waiting now');
+  for (let i = 0; i < 30; i += 1) noteCommitOutcome(busy);
+  assert.equal(readUpdateLoopTrace(),
+    '49 commits in a row; waiting updates in: Toolbar < AppShell (asked in 30 of 30); button < ValueSelect < AppShell (waiting 30)');
   // The run ends (React threw, or the work settled): the note stays a while
   // for the crash screen, then goes.
   noteCommitOutcome(tree());
@@ -69,7 +79,7 @@ test('the hook counts a sync commit after its passive effects, as React does', a
     root.pendingLanes = 0;
   }
   await Promise.resolve();
-  assert.match(readUpdateLoopTrace() || '', /^30 commits in a row; waiting updates in: Toolbar < AppShell/);
+  assert.match(readUpdateLoopTrace() || '', /^20 commits in a row; waiting updates in: Toolbar < AppShell \(waiting 1\)/);
 });
 
 test('React DevTools keeps its own hook: the trace wraps it', () => {
@@ -101,7 +111,7 @@ test('short of the run height, the note names what is waiting at the crash', () 
   __resetUpdateLoopTraceForTests();
   assert.equal(readUpdateLoopTrace(), null, 'React never seen: no note');
   noteCommitOutcome(tree({ buttonLanes: 32 }));
-  assert.match(readUpdateLoopTrace(), /^1 commits in a row; waiting updates in: button < ValueSelect < AppShell \(1\)$/);
+  assert.match(readUpdateLoopTrace(), /^1 commits in a row; waiting updates in: button < ValueSelect < AppShell \(waiting 1\)$/);
   noteCommitOutcome(tree());
   assert.equal(readUpdateLoopTrace(), 'at the crash; waiting updates in: none found');
 });
