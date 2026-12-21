@@ -2861,6 +2861,8 @@ function MobileActiveToolProperties({ api, showSurveyPlacement }) {
                         <SheetScaleSlider
                           ariaLabel={tool === 'counter' ? 'Counter size' : 'Line width'}
                           stops={tool === 'counter' ? ANNOTATION_SIZE_PRESETS.counter : ANNOTATION_SIZE_PRESETS.width}
+                          // Owner 2026-12-21: a line width slides to any size.
+                          continuous={tool === 'counter' ? null : { decimals: ANNOTATION_WIDTH_DECIMALS }}
                           value={widthMixed ? null : api.strokeWidthInputValue}
                           unit={tool === 'counter' ? '' : 'pt'}
                           onSlide={(width) => api.handleStrokeWidthInputChange?.({ target: { value: String(width) } })}

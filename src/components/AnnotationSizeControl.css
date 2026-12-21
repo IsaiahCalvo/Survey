@@ -200,8 +200,8 @@
 
 /* 2026-10-22 (owner: the old 12-row list "looks like shit"; keep the dropdown
    and the typed number): the pill's menu is a SIZE CARD. Owner 2026-10-28 ("a
-   little simpler"): the paper sample and the slider are gone - the typed number
-   on top, the quick picks under it. */
+   little simpler"): the paper sample is gone. Owner 2026-12-21: the typed
+   number on top, a slider, then the quick picks. */
 .annotation-size-control__popover[data-size-card='true'] {
   width: 232px;
   padding: 8px;
@@ -309,6 +309,57 @@
   color: var(--text-1);
   background: var(--hover);
   outline: 0;
+}
+
+/* Owner 2026-12-21: a slider under the typed number, for any size between the
+   picks. The phone sheet's wedge: it grows left to right, filled to the thumb. */
+.annotation-size-card__slider {
+  height: 28px;
+  display: flex;
+  align-items: center;
+  touch-action: none;
+  cursor: ew-resize;
+  outline: none;
+}
+
+.annotation-size-card__slider:focus-visible .annotation-size-card__track {
+  box-shadow: 0 0 0 2px var(--surface-2, transparent), 0 0 0 4px var(--focus, var(--text-2));
+}
+
+.annotation-size-card__track {
+  position: relative;
+  width: 100%;
+  height: 12px;
+  border-radius: 999px;
+  pointer-events: none;
+}
+
+.annotation-size-card__track > svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.annotation-size-card__wedge { fill: var(--surface-3); }
+
+.annotation-size-card__wedge-fill {
+  fill: var(--border-strong, var(--text-3));
+  clip-path: inset(0 calc(100% - var(--size-slider-at, 0%)) 0 0);
+}
+
+.annotation-size-card__thumb {
+  position: absolute;
+  top: 50%;
+  width: 16px;
+  height: 16px;
+  margin: -8px 0 0 -8px;
+  box-sizing: border-box;
+  border-radius: 50%;
+  background: var(--text-1);
+  border: 1px solid rgba(255, 255, 255, 0.9);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.45);
 }
 
 /* The current pick: white words on the raised surface, like every chrome menu. */

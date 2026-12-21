@@ -71,3 +71,32 @@ export const getAnnotationSizePreviewThickness = (
 export const canSnapshotToolSettings = (loadedTool, activeTool) => (
   loadedTool != null && loadedTool === activeTool
 );
+
+/**
+ * Size slider (owner 2026-12-21: "we should be able to use a slider" for the
+ * stroke width, not only fixed picks). A log scale from `min` to `max`, so
+ * the thin widths people use most get most of the track, as Drawboard's
+ * 0.5-32pt slider does. Values land on a clean step: halves under 10 when
+ * the field keeps a decimal, whole numbers otherwise.
+ */
+export const sizeSliderValueAt = (fraction, min = 1, max = 100, decimals = 0) => {
+  const lo = Math.max(0.1, Number(min) || 1);
+  const hi = Math.max(lo, Number(max) || lo);
+  const t = Math.min(1, Math.max(0, Number(fraction) || 0));
+  const raw = lo * (hi / lo) ** t;
+  const step = decimalsOf(decimals) > 0 && raw < 10 ? 0.5 : 1;
+  const snapped = Math.round(raw / step) * step;
+  return Math.min(hi, Math.max(lo, snapped));
+};
+
+/** Where a size sits on the slider (0..1), or null for no value. */
+export const sizeSliderFractionOf = (value, min = 1, max = 100) => {
+  if (value === null || value === undefined || String(value).trim() === '') return null;
+  const parsed = Number(value);
+  if (!Number.isFinite(parsed)) return null;
+  const lo = Math.max(0.1, Number(min) || 1);
+  const hi = Math.max(lo, Number(max) || lo);
+  if (hi === lo) return 0;
+  const clamped = Math.min(hi, Math.max(lo, parsed));
+  return Math.log(clamped / lo) / Math.log(hi / lo);
+};
