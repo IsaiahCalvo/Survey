@@ -108,8 +108,8 @@ test('one motion source: the hook owns open, drag and close; no sheet keyframe',
   // real declarations only — the comments above still name the retired keyframe.
   assert.doesNotMatch(mobileCss, /^\s*animation: mobilePdfSheetIn/m);
 
-  // Entrance timing sits in the owner's 240-280ms window and decelerates.
-  assert.match(sheetMotion, /export const SHEET_OPEN_MS = 2[4-8]\d;/);
+  // Entrance matches Drawboard's ~450ms settle (owner 2026-12-21) and decelerates.
+  assert.match(sheetMotion, /export const SHEET_OPEN_MS = 4[5-9]\d;/);
   assert.match(sheetMotion, /export const SHEET_OPEN_EASING = 'cubic-bezier\(/);
   // The close finishes before the real unmount fires.
   assert.match(sheetMotion, /export const SHEET_CLOSE_UNMOUNT_MS = SHEET_CLOSE_MS \+ \d+;/);
