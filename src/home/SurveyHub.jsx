@@ -15,6 +15,8 @@
      onCreateTemplate()    — start the new-template flow
 */
 import { useState, useEffect, lazy, Suspense, startTransition } from 'react';
+// KAL-963: on a phone, an opened document slides in over the list.
+import { slideScreens } from '../mobile/screenSlide.js';
 import { OPEN_SETTINGS_EVENT } from './openSettings.js';
 import { ITEM_LINK_EVENT, readItemLink, requestItemLink, withoutItemLink } from '../projectItems/itemLink.js';
 import { useTooltip } from '../components/Tooltip';
@@ -331,7 +333,7 @@ export default function SurveyHub({
           {...common}
           documents={documents}
           projects={projects}
-          onOpenDocument={(document) => onOpenDocument?.(document, 'documents')}
+          onOpenDocument={(document) => slideScreens('push', () => onOpenDocument?.(document, 'documents'))}
           onUpload={onUpload}
           onCreateProject={onCreateProject}
           onSuiteImport={onSuiteImport}
@@ -363,7 +365,7 @@ export default function SurveyHub({
             documents={documents}
             members={members}
             initialMobileOpen={initialMobileDetailOpen}
-            onOpenDocument={(document) => onOpenDocument?.(document, 'projects')}
+            onOpenDocument={(document) => slideScreens('push', () => onOpenDocument?.(document, 'projects'))}
             onCreateProject={onCreateProject}
             onSuiteImport={onSuiteImport}
             onImportPlot={onImportPlot}

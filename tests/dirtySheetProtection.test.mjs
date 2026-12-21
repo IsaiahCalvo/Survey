@@ -80,7 +80,9 @@ test('the app going to the background and Back to documents save panel typing', 
   assert.match(kb, /removeEventListener\?\.\('visibilitychange', onAppHidden\)/);
   const chrome = read('src/mobile/MobilePdfViewerChrome.jsx');
   const back = chrome.slice(chrome.indexOf('aria-label="Back to documents"'), chrome.indexOf('aria-label="Back to documents"') + 300);
-  assert.match(back, /commitPanelTyping\(\);\s*onBack\?\.\(event\)/);
+  // KAL-963: back slides the document out (screenSlide.js); the typing is
+  // still saved first, before the slide starts.
+  assert.match(back, /commitPanelTyping\(\);[\s\S]*?slideScreens\('pop', \(\) => onBack\?\.\(event\)\)/);
 });
 
 test('a half-typed bookmark line is kept per document until created or cancelled', () => {

@@ -174,3 +174,42 @@
 ) {
   animation-duration: 0s !important;
 }
+
+/* KAL-963: a phone screen opening over the home list slides in from the
+   right; back slides it out to the right (src/mobile/screenSlide.js). The
+   screen below drifts a third of the way and dims, as on an iPhone. Only
+   while the attribute is on, so no other view transition is touched.
+   Translate and opacity only. */
+@keyframes sv-screen-in-right { from { translate: 100% 0; } to { translate: 0 0; } }
+@keyframes sv-screen-out-left { from { translate: 0 0; opacity: 1; } to { translate: -30% 0; opacity: 0.7; } }
+@keyframes sv-screen-in-left { from { translate: -30% 0; opacity: 0.7; } to { translate: 0 0; opacity: 1; } }
+@keyframes sv-screen-out-right { from { translate: 0 0; } to { translate: 100% 0; } }
+
+:root[data-screen-slide]::view-transition-group(root) {
+  animation-duration: var(--motion-screen);
+}
+/* The default cross-fade adds the two pictures' light together where they
+   overlap; a slide lays one over the other. */
+:root[data-screen-slide]::view-transition-old(root),
+:root[data-screen-slide]::view-transition-new(root) {
+  mix-blend-mode: normal;
+}
+:root[data-screen-slide="push"]::view-transition-old(root) {
+  animation: sv-screen-out-left var(--motion-screen) var(--ease-out) both;
+}
+:root[data-screen-slide="push"]::view-transition-new(root) {
+  animation: sv-screen-in-right var(--motion-screen) var(--ease-out) both;
+  box-shadow: -8px 0 24px rgb(0 0 0 / 0.28);
+}
+:root[data-screen-slide="pop"]::view-transition-group(root) {
+  animation-duration: var(--motion-screen-exit);
+}
+:root[data-screen-slide="pop"]::view-transition-new(root) {
+  animation: sv-screen-in-left var(--motion-screen-exit) var(--ease-out) both;
+}
+/* Back: the screen you leave is the one on top. */
+:root[data-screen-slide="pop"]::view-transition-old(root) {
+  z-index: 1;
+  animation: sv-screen-out-right var(--motion-screen-exit) var(--ease-out) both;
+  box-shadow: -8px 0 24px rgb(0 0 0 / 0.28);
+}
