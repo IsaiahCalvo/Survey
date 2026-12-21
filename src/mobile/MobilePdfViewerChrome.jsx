@@ -2802,6 +2802,14 @@ function MobileActiveToolProperties({ api, showSurveyPlacement }) {
               </>
             ) : (
               <>
+                {/* 'pen-types': Drawboard's Basic / Pro / Calligraphy pens,
+                    a setting of the armed Pen. First under the sample, as
+                    Drawboard's phone Pen sheet has them (KAL-965). */}
+                {tool === 'pen' && api.activeTool === 'pen' && isFeatureOn('pen-types') && (
+                  <SheetSection>
+                    <PenTypeTiles tip={tip} />
+                  </SheetSection>
+                )}
                 {/* COLOR. A line tool has one colour (its stroke) and the row
                     is just "Color" - a pen has no border. A shape, text box,
                     callout or counter has two, picked with Fill / Border (Fill
@@ -2938,13 +2946,6 @@ function MobileActiveToolProperties({ api, showSurveyPlacement }) {
                 {/* Arrowhead (arrow, callout) and, for the arrow, its ends -
                     End / Both / None, the IDENTICAL control the desktop bar
                     carries. Every head is on show, drawn, not listed. */}
-                {/* Nightly 'pen-types': Drawboard's Basic / Pro /
-                    Calligraphy pens, a setting of the armed Pen. */}
-                {tool === 'pen' && api.activeTool === 'pen' && isFeatureOn('pen-types') && (
-                  <SheetSection>
-                    <PenTypeTiles tip={tip} />
-                  </SheetSection>
-                )}
                 {/* Nightly 'line-endings': Drawboard's Endings (Start | End,
                     ten heads) for the Line and Arrow, as on the desktop. */}
                 {lineEndingsOn && (
