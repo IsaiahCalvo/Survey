@@ -12,7 +12,7 @@
  *
  * Phase 9 Plan 01: Selection overlay foundation.
  */
-import { memo } from 'react';
+import { memo, useLayoutEffect, useState } from 'react';
 import { clampInverseScale } from '../utils/svgTransformMath';
 import { resizeHandleCursor, ROTATE_HANDLE_CURSOR } from '../utils/handleCursors.js';
 import { getHandlePositions } from '../utils/svgBoundingBox';
@@ -22,7 +22,9 @@ import {
   getSelectionHandleVisualMetrics,
 } from '../utils/selectionHandleVisibility.js';
 import rotateIconSvg from '../assets/rotate-icon.svg';
-import { HANDLE_FILL, HANDLE_RING } from '../utils/handleStyle';
+import { HANDLE_FILL, HANDLE_RING, PICK_FRAME_FILL, HANDLE_EDGE } from '../utils/handleStyle';
+import usePhoneLayout from '../hooks/usePhoneLayout.js';
+import { grabberSpotFree, resolveRotateAbove } from '../utils/rotateGrabberRoom.js';
 import { loneCornerHitPadRect, loneCornerPressMovesMark, resolveHandleHitPadPageSize } from '../utils/handleHitPad.js';
 import useInputModality from '../hooks/useInputModality.js';
 
@@ -102,7 +104,57 @@ const SVGSelectionOverlay = memo(({
   // mouse gets 20. Read before the bbox early-return because hooks cannot run
   // conditionally.
   const inputKind = useInputModality();
+  // KAL-968 (owner 2026-12-21, "copy it everywhere"): every pick wears
+  // Drawboard's look - a light blue wash in the frame, white grabbers with a
+  // soft grey edge and shadow instead of the blue ring, and rotate BELOW the
+  // frame. Only the sizes differ: a phone's grabbers are larger.
+  const phone = usePhoneLayout();
+  // The rotate grabber flips above the frame while the view's chrome (the
+  // sheet bar at the view's foot) covers its spot below (rotateGrabberRoom.js).
+  // A state ref, so the check reruns when the grabber first mounts.
+  const [rotateCircle, setRotateCircle] = useState(null);
+  const [rotateAbove, setRotateAbove] = useState(false);
+  const rotateRoomKey = bbox ? `${bbox.left},${bbox.top},${bbox.width},${bbox.height},${inverseScale}` : '';
+  useLayoutEffect(() => {
+    const circle = rotateCircle;
+    const doc = circle?.ownerDocument;
+    const viewer = circle?.closest?.('.survey-pdfjs-viewer');
+    if (!circle || !doc || !viewer || typeof circle.getScreenCTM !== 'function') return undefined;
+    const check = () => {
+      const ctm = circle.getScreenCTM();
+      const turn = circle.parentElement;
+      if (!ctm || !turn) return;
+      const toScreen = (x, y) => ({ x: ctm.a * x + ctm.c * y + ctm.e, y: ctm.b * x + ctm.d * y + ctm.f });
+      const current = toScreen(Number(circle.getAttribute('cx')), Number(circle.getAttribute('cy')));
+      const centre = toScreen(Number(turn.getAttribute('data-turn-cx')), Number(turn.getAttribute('data-turn-cy')));
+      const radius = circle.getBoundingClientRect().height / 2;
+      const next = resolveRotateAbove({
+        isAbove: rotateAbove,
+        current,
+        centre,
+        radius,
+        spotFree: (x, y, r) => grabberSpotFree(doc, viewer, x, y, r),
+      });
+      if (next !== rotateAbove) setRotateAbove(next);
+    };
+    check();
+    // Once more after the frame settles: on the first paint of a pick the
+    // page's screen transform can still be moving into place.
+    let frame = requestAnimationFrame(() => { frame = 0; check(); });
+    const settle = setTimeout(check, 250);
+    const onScroll = () => {
+      if (frame) return;
+      frame = requestAnimationFrame(() => { frame = 0; check(); });
+    };
+    viewer.addEventListener('scroll', onScroll, { passive: true });
+    return () => {
+      viewer.removeEventListener('scroll', onScroll);
+      if (frame) cancelAnimationFrame(frame);
+      clearTimeout(settle);
+    };
+  }, [rotateCircle, rotateRoomKey, rotateAbove]);
   if (!bbox) return null;
+  const handleRing = HANDLE_EDGE;
   const partAttrs = (id) => (typeof handlePartAttributes === 'function' ? (handlePartAttributes(id) || {}) : {});
   const pressHandler = (id) => (delegateHandlePress ? undefined : (e) => {
     e.stopPropagation();
@@ -123,7 +175,7 @@ const SVGSelectionOverlay = memo(({
   // zoom (the old sqrt curve grew them 1.4x per zoom doubling). The clamp
   // above still caps them on extreme zoom-out.
   const is = getHandleZoomScale(inverseScale);
-  const handleMetrics = getSelectionHandleVisualMetrics(visualInverseScale);
+  const handleMetrics = getSelectionHandleVisualMetrics(visualInverseScale, { phone });
   // The frame the grabbers are actually DRAWN on. For every ordinary shape it
   // IS the bbox; a revision cloud passes the padded outer hull of its humps
   // (frameRect), which is a crown depth plus the pad bigger on every side.
@@ -139,6 +191,7 @@ const SVGSelectionOverlay = memo(({
     inverseScale,
     padding,
     alwaysAllHandles: alwaysShowResizeHandles,
+    phone,
   });
   const visibleResizeHandles = new Set(handleSpec.resizeHandles);
   // 'dot' = this frame cannot hold the 28-unit edge pills, so the edge
@@ -147,10 +200,9 @@ const SVGSelectionOverlay = memo(({
   const baseHandles = { ...getHandlePositions(bbox, padding), ...(handleAnchors || {}) };
   const handles = {
     ...baseHandles,
-    mtr: {
-      x: baseHandles.mt.x,
-      y: baseHandles.mt.y - handleSpec.rotationOffset,
-    },
+    mtr: rotateAbove
+      ? { x: baseHandles.mt.x, y: baseHandles.mt.y - handleSpec.rotationOffset }
+      : { x: baseHandles.mb.x, y: baseHandles.mb.y + handleSpec.rotationOffset },
   };
 
   // Center of the bounding box for rotation transform. `rotationCenter`
@@ -170,9 +222,9 @@ const SVGSelectionOverlay = memo(({
   const boxH = frame.height + padding * 2;
 
   // Shadow filter strings
-  const cornerShadow = `drop-shadow(0 ${1 * is}px ${3 * is}px rgba(0,0,0,0.15))`;
-  const pillShadow = `drop-shadow(0 ${2 * is}px ${4 * is}px rgba(0,0,0,0.15))`;
-  const rotationShadow = `drop-shadow(0 ${2 * is}px ${5 * is}px rgba(0,0,0,0.1))`;
+  const cornerShadow = `drop-shadow(0 ${1 * is}px ${4 * is}px rgba(0,0,0,0.28))`;
+  const pillShadow = `drop-shadow(0 ${1 * is}px ${4 * is}px rgba(0,0,0,0.28))`;
+  const rotationShadow = `drop-shadow(0 ${1 * is}px ${5 * is}px rgba(0,0,0,0.25))`;
 
   // Corner handle IDs
   const cornerHandles = ['tl', 'tr', 'bl', 'br'];
@@ -358,6 +410,20 @@ const SVGSelectionOverlay = memo(({
         event.stopPropagation();
       }}
     >
+      {/* A border-flush mark (rectangle, text box) shows no dashed frame, but
+          still gets the light blue wash inside its box. */}
+      {hideBoundingBox && (
+        <rect
+          data-pick-wash="true"
+          x={boxX}
+          y={boxY}
+          width={boxW}
+          height={boxH}
+          fill={PICK_FRAME_FILL}
+          stroke="none"
+          style={{ pointerEvents: 'none' }}
+        />
+      )}
       {/* --- Bounding box rect --- */}
       {!hideBoundingBox && (
         <rect
@@ -365,7 +431,7 @@ const SVGSelectionOverlay = memo(({
           y={boxY}
           width={boxW}
           height={boxH}
-          fill="none"
+          fill={PICK_FRAME_FILL}
           stroke="#4a90e2"
           strokeOpacity={strokeOpacity}
           strokeWidth={2}
@@ -409,7 +475,7 @@ const SVGSelectionOverlay = memo(({
                 cy={pos.y}
                 r={handleMetrics.cornerR}
                 fill={HANDLE_FILL}
-                stroke={HANDLE_RING}
+                stroke={handleRing}
                 strokeWidth={handleMetrics.cornerStrokeWidth}
                 style={{
                   filter: cornerShadow,
@@ -437,7 +503,7 @@ const SVGSelectionOverlay = memo(({
                 height={geom.height}
                 rx={geom.rx}
                 fill={HANDLE_FILL}
-                stroke={HANDLE_RING}
+                stroke={handleRing}
                 strokeWidth={geom.strokeWidth}
                 style={{
                   filter: geom.shadow,
@@ -491,7 +557,7 @@ const SVGSelectionOverlay = memo(({
                   height={geom.height}
                   rx={geom.rx}
                   fill={HANDLE_FILL}
-                  stroke={HANDLE_RING}
+                  stroke={handleRing}
                   strokeWidth={geom.strokeWidth}
                   style={{
                     filter: geom.shadow,
@@ -509,6 +575,7 @@ const SVGSelectionOverlay = memo(({
           <g
             className="rotation-handle"
             data-rotation-handle="mtr"
+            data-rotate-side={rotateAbove ? 'above' : 'below'}
             // The turning point, so the selection quick bar can tell which
             // side the grabber (and its degree box) is on.
             data-turn-cx={cx}
@@ -521,11 +588,12 @@ const SVGSelectionOverlay = memo(({
                 grabber floats on its own; position and hit pad unchanged. */}
             {/* Rotation circle */}
             <circle
+              ref={setRotateCircle}
               cx={handles.mtr.x}
               cy={handles.mtr.y}
               r={handleMetrics.rotationR}
               fill={HANDLE_FILL}
-              stroke={HANDLE_RING}
+              stroke={handleRing}
               strokeWidth={1 * is}
               style={{
                 filter: rotationShadow,

@@ -174,10 +174,12 @@ test.describe('phone', () => {
       const grip = page.locator('[data-box-move-grip="true"]');
       await expect(grip).toHaveCount(1);
       const g = await grip.locator('circle').boundingBox();
-      // The rotate grabber's 20 px disc (owner 2026-12-20), just under the box.
+      // The rotate grabber's twin (owner 2026-12-20); KAL-968: on a phone it
+      // is the phone rotate grabber's 24 px disc, and it sits just ABOVE the
+      // box, since Drawboard's rotate grabber went below.
       expect(g.width).toBeGreaterThan(16);
-      expect(g.width).toBeLessThan(26);
-      expect(g.y).toBeGreaterThan(before.y + before.height);
+      expect(g.width).toBeLessThan(30);
+      expect(g.y + g.height).toBeLessThan(before.y);
       // Clear of the quick bar.
       const bar = page.locator('[data-selection-quick-bar][data-visible="true"]');
       if (await bar.count()) {

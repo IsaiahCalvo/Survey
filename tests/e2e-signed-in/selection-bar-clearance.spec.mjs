@@ -124,8 +124,9 @@ test('the bar keeps clear of a shape\'s rotate grabber and its degree box, uprig
   };
 
   const upright = await check('upright');
-  expect(upright.handle.y, 'upright: the grabber is on top').toBeLessThan(y0);
-  expect(upright.bar.y, 'upright: the bar takes the bottom').toBeGreaterThan(y0 + 90);
+  // KAL-968 (Drawboard): the rotate grabber hangs below an upright frame.
+  expect(upright.handle.y, 'upright: the grabber is underneath').toBeGreaterThan(y0 + 90);
+  expect(upright.bar.y + upright.bar.height, 'upright: the bar takes the top').toBeLessThan(y0);
 
   // Turn it upside down with the degree box.
   const input = page.locator('[data-rotation-input-field] input');
@@ -138,8 +139,8 @@ test('the bar keeps clear of a shape\'s rotate grabber and its degree box, uprig
   await page.mouse.move(box.x + 20, box.y + box.height - 20);
   await page.waitForTimeout(900);
   const flipped = await check('upside down');
-  expect(flipped.handle.y, 'upside down: the grabber is underneath').toBeGreaterThan(y0 + 90);
-  expect(flipped.bar.y + flipped.bar.height, 'upside down: the bar takes the top').toBeLessThan(y0);
+  expect(flipped.handle.y, 'upside down: the grabber is on top').toBeLessThan(y0);
+  expect(flipped.bar.y, 'upside down: the bar takes the bottom').toBeGreaterThan(y0 + 90);
 
   await page.mouse.click(x0 + 160, y0 + 45);
   await deleteSelected(page, id);

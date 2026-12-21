@@ -1,5 +1,5 @@
 // Owner 2026-11-02: a picked shape near the top of the page had its rotate
-// grabber cut off by the page edge. Copy Drawboard (utils/pageEdgeRules.js):
+// grabber cut off by the page edge (it hangs below since KAL-968). Copy Drawboard (utils/pageEdgeRules.js):
 // - grabbers draw past the page edge and can be grabbed there;
 // - drawing a shape stops at the page edge;
 // - resizing stops at the page edge;
@@ -46,21 +46,34 @@ async function deleteSelected(page, id) {
   await page.waitForTimeout(600);
 }
 
-test('a shape near the top keeps its rotate grabber past the page edge, seen and grabbable', async ({ page }) => {
+test('a shape near the bottom keeps its rotate grabber past the page edge, seen and grabbable', async ({ page }) => {
+  // KAL-968 (owner 2026-12-21, Drawboard): the rotate grabber hangs below
+  // the frame, so it is the bottom edge it reaches past.
   await signIn(page, E2E_ACCOUNTS.owner);
   await openSampleDocument(page);
   await page.waitForTimeout(1500);
+  // Bring the page's foot up off the bottom of the view, with room under it.
+  await page.locator(PAGE).evaluate((el) => {
+    el.scrollIntoView({ block: 'end' });
+    let s = el.parentElement;
+    while (s && !(s.scrollHeight > s.clientHeight && /auto|scroll/.test(getComputedStyle(s).overflowY))) s = s.parentElement;
+    if (s) s.scrollTop += 220;
+  });
+  await page.waitForTimeout(600);
   const box = await page.locator(PAGE).boundingBox();
-  const x0 = box.x + box.width * 0.4;
-  const y0 = box.y + 26;
-  const id = await drawBox(page, { x: x0, y: y0 }, { x: x0 + 160, y: y0 + 90 });
+  // Near the left side: the sheet bar floats over the middle of the view's
+  // foot, so a grabber under the page's middle would sit beneath it.
+  const x0 = box.x + 14;
+  const y1 = box.y + box.height - 26;
+  const y0 = y1 - 50;
+  const id = await drawBox(page, { x: x0, y: y0 }, { x: x0 + 90, y: y1 });
   await page.keyboard.press('v');
-  await page.mouse.click(x0, y0 + 45);
+  await page.mouse.click(x0, y0 + 25);
   const mtr = page.locator(`${LAYER} [data-rotation-handle="mtr"] circle`).last();
   await expect(mtr).toBeVisible();
   const g = await mtr.boundingBox();
   const centre = { x: g.x + g.width / 2, y: g.y + g.height / 2 };
-  expect(centre.y, 'the grabber sits above the page edge').toBeLessThan(box.y);
+  expect(centre.y, 'the grabber sits below the page edge').toBeGreaterThan(box.y + box.height);
 
   // Nothing clips it: the browser finds the grabber under its own centre.
   const hit = await page.evaluate(({ x, y }) => Boolean(document.elementFromPoint(x, y)?.closest?.('[data-rotation-handle="mtr"]')), centre);
@@ -68,11 +81,13 @@ test('a shape near the top keeps its rotate grabber past the page edge, seen and
 
   // Grab it there and turn the shape a quarter.
   const before = await shapeBox(page, id);
-  const mid = { x: x0 + 80, y: y0 + 45 };
+  // A quarter turn: from straight below the middle round to straight left.
+  const mid = { x: x0 + 45, y: y0 + 25 };
+  const r = centre.y - mid.y;
   await page.mouse.move(centre.x, centre.y);
   await page.mouse.down();
-  await page.mouse.move(mid.x + 60, mid.y - 30, { steps: 6 });
-  await page.mouse.move(mid.x + 120, mid.y, { steps: 6 });
+  await page.mouse.move(mid.x - r * 0.7, mid.y + r * 0.7, { steps: 6 });
+  await page.mouse.move(mid.x - r, mid.y, { steps: 6 });
   await page.mouse.up();
   await page.waitForTimeout(600);
   const after = await shapeBox(page, id);

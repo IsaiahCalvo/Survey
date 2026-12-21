@@ -40,6 +40,14 @@ export const HANDLE_RING_WIDTH = 1.5;
 // so the on-screen size is the same at every zoom (Drawboard audit 2026-10-13).
 export const HANDLE_RADIUS = 5.5;
 
+// Drawboard's pick (owner, 2026-12-21, KAL-968: "copy it everywhere"): the
+// picked frame takes a light blue wash, and the frame's grabbers (corners,
+// edge pills, rotate, the finger move grip) are white with a soft grey edge
+// and a shadow instead of the blue ring. The rotate grabber sits below the
+// frame. On a phone the grabbers are also larger (selectionHandleVisibility).
+export const PICK_FRAME_FILL = 'rgba(74, 144, 226, 0.16)';
+export const HANDLE_EDGE = 'rgba(0, 0, 0, 0.16)';
+
 // Radius for secondary handles that should read as deliberately smaller than
 // the primary ones — currently only the line / arrow curve-bend handle.
 export const HANDLE_RADIUS_SECONDARY = 4;

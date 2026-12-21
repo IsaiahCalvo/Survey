@@ -213,7 +213,8 @@ async function rotateSelected(page, id, degrees, blank) {
   const handle = await page.locator(`${PAGE} [data-rotation-handle="mtr"]`).first().boundingBox();
   const grab = { x: handle.x + handle.width / 2, y: handle.y + handle.height / 2 };
   const r = Math.hypot(grab.x - centre.x, grab.y - centre.y);
-  const a = (-90 + degrees) * (Math.PI / 180);
+  // KAL-968: the turn counts from where the grabber was taken (it sits below).
+  const a = Math.atan2(grab.y - centre.y, grab.x - centre.x) + degrees * (Math.PI / 180);
   await dragWith(page, 'mouse', grab, { x: centre.x + r * Math.cos(a), y: centre.y + r * Math.sin(a) });
   await page.waitForTimeout(400);
   await page.mouse.click(blank.x, blank.y);
@@ -521,8 +522,10 @@ test('a group turns about its centre with the rotate grabber, mouse and pen', as
     const handle = await page.locator(`${FRAME} [data-rotation-handle="mtr"]`).boundingBox();
     const grab = { x: handle.x + handle.width / 2, y: handle.y + handle.height / 2 };
     const r = Math.hypot(grab.x - pivot.x, grab.y - pivot.y);
-    // A quarter turn clockwise: the grabber goes from above the centre to its right.
-    await dragWith(page, pointerType, grab, { x: pivot.x + r, y: pivot.y });
+    // A quarter turn clockwise from wherever the grabber sits (KAL-968: below
+    // the frame, or above it while the sheet bar covers the spot below).
+    const a0 = Math.atan2(grab.y - pivot.y, grab.x - pivot.x) + Math.PI / 2;
+    await dragWith(page, pointerType, grab, { x: pivot.x + r * Math.cos(a0), y: pivot.y + r * Math.sin(a0) });
     await page.waitForTimeout(600);
 
     for (const id of ids) {
