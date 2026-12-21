@@ -83,8 +83,8 @@
   --kv-motion-panel: 200ms;
   --kv-motion-collapse: 300ms;
   --kv-motion-drag: 200ms;
-  --kv-motion-screen: 320ms;
-  --kv-motion-screen-exit: 260ms;
+  --kv-motion-screen: 280ms;
+  --kv-motion-screen-exit: 380ms;
   --kv-ease-out: cubic-bezier(0.33, 1, 0.68, 1);
   --kv-ease-in: cubic-bezier(0.32, 0, 0.67, 0);
 
