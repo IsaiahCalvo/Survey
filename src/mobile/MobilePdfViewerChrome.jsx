@@ -37,6 +37,7 @@ import { isPaintSelectionMixed } from '../utils/paintSelectionMixed.js';
 import { SheetOpacitySlider, SheetPreview, SheetRow, SheetScaleSlider, SheetSection, SheetSegmented, SheetSizeField, SheetSwatchRow } from './MobileToolSheetControls';
 import MeasureToolMenu from '../components/MeasureToolMenu';
 import DismissBarrier from '../components/DismissBarrier';
+import { watchLightPopover } from '../components/dismissRules';
 import { usePencilMode } from '../components/PencilModeControl.jsx';
 import { DRAW_MODE_OPTIONS, setDrawMode } from '../utils/pencilMode.js';
 import { isHoldToShapeEnabled, setHoldToShapeEnabled } from '../utils/holdToShape.js';
@@ -731,6 +732,71 @@ function MobileStripSegmented({ ariaLabel, value, options, onChange, width, larg
         );
       })}
     </div>
+  );
+}
+
+/**
+ * The lasso's touch choices behind the Select strip's "...", as every other
+ * tool strip keeps its extras (owner 2026-12-21, KAL-962: copy Drawboard's
+ * phone select). Touch has no Shift, Alt or Space, so these give a finger the
+ * same choices before it draws: Add to the pick, Take from it, and Window,
+ * Crossing or Fence. They used to float over the foot of the page, on top of
+ * the pinned bar and the picked-mark bar.
+ */
+function MobileLassoMore({ api }) {
+  const [open, setOpen] = useState(false);
+  const wrapRef = useRef(null);
+  useEffect(() => {
+    if (!open) return undefined;
+    return watchLightPopover({
+      contains: (target) => Boolean(wrapRef.current?.contains(target)),
+      close: () => setOpen(false),
+    });
+  }, [open]);
+  const operation = api?.lassoTouchOperation;
+  const mode = api?.lassoTouchMode === 'crossing' ? 'Crossing' : api?.lassoTouchMode === 'fence' ? 'Fence' : 'Window';
+  return (
+    <span className="mobile-pdf-lasso-more" ref={wrapRef}>
+      <MobileStripDivider />
+      <button
+        type="button"
+        className={`mobile-pdf-properties__more${open || operation === 'add' || operation === 'subtract' ? ' is-active' : ''}`}
+        aria-label="More Lasso Select settings"
+        aria-expanded={open}
+        onClick={() => setOpen((was) => !was)}
+      >
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <circle cx="5" cy="12" r="1.6" fill="currentColor" />
+          <circle cx="12" cy="12" r="1.6" fill="currentColor" />
+          <circle cx="19" cy="12" r="1.6" fill="currentColor" />
+        </svg>
+      </button>
+      <MotionPresence open={open} kind="menu">
+        {open ? (
+          <div className="mobile-pdf-lasso-controls" role="group" aria-label="Lasso options" data-mobile-lasso-controls="true">
+            <button
+              type="button"
+              aria-pressed={operation === 'add'}
+              className={operation === 'add' ? 'is-active' : ''}
+              onClick={() => api?.setLassoTouchOperation?.(operation === 'add' ? 'replace' : 'add')}
+            >
+              Add
+            </button>
+            <button
+              type="button"
+              aria-pressed={operation === 'subtract'}
+              className={operation === 'subtract' ? 'is-active' : ''}
+              onClick={() => api?.setLassoTouchOperation?.(operation === 'subtract' ? 'replace' : 'subtract')}
+            >
+              Subtract
+            </button>
+            <button type="button" onClick={() => api?.cycleLassoTouchMode?.()}>
+              {mode}
+            </button>
+          </div>
+        ) : null}
+      </MotionPresence>
+    </span>
   );
 }
 
@@ -1944,6 +2010,7 @@ function MobileActiveToolProperties({ api, showSurveyPlacement }) {
             { value: 'text', label: 'Text', ariaLabel: SELECT_MODE_OPTIONS[2].label, icon: getSelectModeIconName('text') },
           ]}
         />
+        {selectMode === 'lasso' && <MobileLassoMore api={api} />}
       </div>
     );
   }
@@ -2409,7 +2476,9 @@ function MobileActiveToolProperties({ api, showSurveyPlacement }) {
       {isEraser && api.setEraserMode && (
         <MobileStripSegmented
           ariaLabel="Eraser mode"
-          width={100}
+          // 60px a half: "Partial" with its glyph is 52px, so at 50px a half
+          // its glyph ran into "Full" (KAL-962 phone check).
+          width={120}
           value={api.eraserMode === 'entire' ? 'entire' : 'partial'}
           onChange={(mode) => api.setEraserMode(mode)}
           options={eraserModeOptions}
@@ -3005,7 +3074,6 @@ export function MobilePdfViewerToolRail({ bottomToolbarApi, leftRailApi, signedI
   useBackLayer(Boolean(openCategory), () => setOpenCategory(null));
   useBackLayer(moreOpen, () => setMoreOpen(false));
   useBackLayer(shareOpen, () => setShareOpen(false));
-  const [hasTouchPointer, setHasTouchPointer] = useState(false);
   // Phase F (motion & feel): the active-users sheet gets the shared bottom-sheet
   // motion — finger-follow drag off the handle + dy>82/vy>0.65 dismiss + spring-
   // back + 170ms slide-down exit before unmount (inv-demo §17).
@@ -3096,16 +3164,6 @@ export function MobilePdfViewerToolRail({ bottomToolbarApi, leftRailApi, signedI
     leftRailApi?.cloudSyncEnabled !== false,
     { offline: !deviceOnline },
   ), [leftRailApi?.cloudSyncStatus, leftRailApi?.cloudSyncQueueSize, leftRailApi?.cloudSyncEnabled, deviceOnline]);
-
-  useEffect(() => {
-    const coarseQuery = window.matchMedia?.('(pointer: coarse)');
-    const update = () => setHasTouchPointer(
-      !!coarseQuery?.matches || (navigator.maxTouchPoints || 0) > 0,
-    );
-    update();
-    coarseQuery?.addEventListener?.('change', update);
-    return () => coarseQuery?.removeEventListener?.('change', update);
-  }, []);
 
   // Owner 2026-12-08: no separate sync dot on the rail any more. Your
   // picture's own dot (bottom right, 4:30) carries the sync colour, its name
@@ -3915,39 +3973,6 @@ export function MobilePdfViewerToolRail({ bottomToolbarApi, leftRailApi, signedI
 
         </div>
       </aside>
-      <MotionPresence open={Boolean(hasTouchPointer && activeTool === 'select' && bottomToolbarApi?.selectionMode === 'lasso')} kind="menu">
-      {hasTouchPointer && activeTool === 'select' && bottomToolbarApi?.selectionMode === 'lasso' ? (
-        // UX: touch has no Shift, Alt, or Space key. This small group gives
-        // phone and tablet users the same lasso choices before they draw.
-        <div className="mobile-pdf-lasso-controls" role="group" aria-label="Lasso options" data-mobile-lasso-controls="true">
-          <button
-            type="button"
-            aria-pressed={bottomToolbarApi?.lassoTouchOperation === 'add'}
-            className={bottomToolbarApi?.lassoTouchOperation === 'add' ? 'is-active' : ''}
-            onClick={() => bottomToolbarApi?.setLassoTouchOperation?.(
-              bottomToolbarApi?.lassoTouchOperation === 'add' ? 'replace' : 'add',
-            )}
-          >
-            Add
-          </button>
-          <button
-            type="button"
-            aria-pressed={bottomToolbarApi?.lassoTouchOperation === 'subtract'}
-            className={bottomToolbarApi?.lassoTouchOperation === 'subtract' ? 'is-active' : ''}
-            onClick={() => bottomToolbarApi?.setLassoTouchOperation?.(
-              bottomToolbarApi?.lassoTouchOperation === 'subtract' ? 'replace' : 'subtract',
-            )}
-          >
-            Subtract
-          </button>
-          <button type="button" onClick={() => bottomToolbarApi?.cycleLassoTouchMode?.()}>
-            {bottomToolbarApi?.lassoTouchMode === 'crossing'
-              ? 'Crossing'
-              : bottomToolbarApi?.lassoTouchMode === 'fence' ? 'Fence' : 'Window'}
-          </button>
-        </div>
-      ) : null}
-      </MotionPresence>
       {presenceOpen && (
         <>
           <button

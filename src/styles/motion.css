@@ -96,8 +96,7 @@
     .profile-menu-popup:not([data-side="bottom"]),
     .mobile-styled-select__menu[style*=" bottom:"],
     .mobile-pdf-tools__popover.is-share,
-    .mobile-pdf-tools__popover.is-more,
-    .mobile-pdf-lasso-controls
+    .mobile-pdf-tools__popover.is-more
   ) {
     animation-name: sv-menu-in-up;
   }

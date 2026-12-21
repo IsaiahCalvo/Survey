@@ -13657,6 +13657,9 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
   // current viewer. Local-only files use their own explicit fallback lane.
   const eraseDocumentOwnerId = useMemo(() => {
     if (!pdfFile?.id) return null;
+    // A file kept on this device (no account) is the opener's own: its marks
+    // are written as DEVICE_ACTOR_ID, so the eraser may change them (KAL-962).
+    if (isDeviceDocumentId(pdfFile.id)) return DEVICE_ACTOR_ID;
     if (import.meta.env.MODE !== 'production' && typeof window !== 'undefined') {
       if (window.__phase35TestRoleOverride) return documentOwnerId;
     }
@@ -35880,7 +35883,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
     );
     const permissionContext = {
       mode: 'registered',
-      viewerId: user?.id ?? null,
+      viewerId: annotationActorId,
       documentOwnerId: eraseDocumentOwnerId,
     };
     const validateTarget = ({ target, current }) => {
@@ -36036,6 +36039,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
     applyEraseHistoryTransitionFromToast,
     commitDurableEraseIntent,
     enqueueUndoToast,
+    annotationActorId,
     eraseDocumentOwnerId,
     getHistoryQuarantineGeneration,
     pdfFile?.id,
@@ -41597,7 +41601,7 @@ ${pageBlocks}
                                 activeSpaceId={activeSpaceId}
                                 spaces={spaces}
                                 zoomGeneration={zoomGeneration}
-                                viewerId={user?.id ?? null}
+                                viewerId={annotationActorId}
                                 documentOwnerId={eraseDocumentOwnerId}
                                 isLocalOnlyDocument={!pdfFile?.id}
                               />
@@ -42147,7 +42151,7 @@ ${pageBlocks}
                                   interruptionPolicy={eraserInterruptionPolicy}
                                   interruptionPolicyRef={eraserInterruptionPolicyRef}
                                   // Phase 35 Plan 03 — per-user delete authority gate.
-                                  viewerId={user?.id ?? null}
+                                  viewerId={annotationActorId}
                                   documentOwnerId={eraseDocumentOwnerId}
                                   isLocalOnlyDocument={!pdfFile?.id}
                                 />
