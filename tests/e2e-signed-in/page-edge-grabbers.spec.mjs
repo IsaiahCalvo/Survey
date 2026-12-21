@@ -61,12 +61,14 @@ test('a shape near the bottom keeps its rotate grabber past the page edge, seen 
   });
   await page.waitForTimeout(600);
   const box = await page.locator(PAGE).boundingBox();
-  const x0 = box.x + box.width * 0.4;
+  // Near the left side: the sheet bar floats over the middle of the view's
+  // foot, so a grabber under the page's middle would sit beneath it.
+  const x0 = box.x + 14;
   const y1 = box.y + box.height - 26;
-  const y0 = y1 - 90;
-  const id = await drawBox(page, { x: x0, y: y0 }, { x: x0 + 160, y: y1 });
+  const y0 = y1 - 50;
+  const id = await drawBox(page, { x: x0, y: y0 }, { x: x0 + 90, y: y1 });
   await page.keyboard.press('v');
-  await page.mouse.click(x0, y0 + 45);
+  await page.mouse.click(x0, y0 + 25);
   const mtr = page.locator(`${LAYER} [data-rotation-handle="mtr"] circle`).last();
   await expect(mtr).toBeVisible();
   const g = await mtr.boundingBox();
@@ -79,11 +81,13 @@ test('a shape near the bottom keeps its rotate grabber past the page edge, seen 
 
   // Grab it there and turn the shape a quarter.
   const before = await shapeBox(page, id);
-  const mid = { x: x0 + 80, y: y0 + 45 };
+  // A quarter turn: from straight below the middle round to straight left.
+  const mid = { x: x0 + 45, y: y0 + 25 };
+  const r = centre.y - mid.y;
   await page.mouse.move(centre.x, centre.y);
   await page.mouse.down();
-  await page.mouse.move(mid.x - 60, mid.y + 30, { steps: 6 });
-  await page.mouse.move(mid.x - 120, mid.y, { steps: 6 });
+  await page.mouse.move(mid.x - r * 0.7, mid.y + r * 0.7, { steps: 6 });
+  await page.mouse.move(mid.x - r, mid.y, { steps: 6 });
   await page.mouse.up();
   await page.waitForTimeout(600);
   const after = await shapeBox(page, id);
