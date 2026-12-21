@@ -5,7 +5,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 
-import { canSlideScreens, slideScreens, SCREEN_SLIDE_ATTR } from '../src/mobile/screenSlide.js';
+import { canSlideScreens, isAppleTouch, slideBackFromHistory, slideScreens, SCREEN_SLIDE_ATTR } from '../src/mobile/screenSlide.js';
 
 const read = (p) => readFileSync(new URL(`../${p}`, import.meta.url), 'utf8');
 
@@ -86,4 +86,24 @@ test('wired to Home opens and the viewer back arrow; the slide moves translate a
   assert.match(motion, /:root\[data-screen-slide="push"\]::view-transition-new\(root\) \{\s*animation: sv-screen-in-right var\(--motion-screen\)/);
   assert.match(motion, /:root\[data-screen-slide="pop"\]::view-transition-old\(root\) \{\s*z-index: 1;\s*animation: sv-screen-out-right var\(--motion-screen-exit\)/);
   assert.match(motion, /mix-blend-mode: normal;/);
+});
+
+test('back through history slides out on Android, not on an iPhone (its edge swipe already slides)', () => {
+  const android = fakeWindow({ homeOnTop: false });
+  android.win.navigator = { userAgent: 'Mozilla/5.0 (Linux; Android 14; Pixel 8) Mobile', maxTouchPoints: 5 };
+  let left = 0;
+  slideBackFromHistory(() => { left += 1; android.win.homeOnTop = true; }, android.win);
+  assert.equal(left, 1);
+  assert.deepEqual(android.calls, ['pop']);
+
+  const iphone = fakeWindow({ homeOnTop: false });
+  iphone.win.navigator = { userAgent: 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_2 like Mac OS X)', maxTouchPoints: 5 };
+  let leftIos = 0;
+  slideBackFromHistory(() => { leftIos += 1; }, iphone.win);
+  assert.equal(leftIos, 1);
+  assert.deepEqual(iphone.calls, []);
+  // iPadOS reports a Mac with touch.
+  assert.equal(isAppleTouch({ navigator: { userAgent: 'Macintosh; Intel Mac OS X', maxTouchPoints: 5 } }), true);
+  assert.equal(isAppleTouch({ navigator: { userAgent: 'Macintosh; Intel Mac OS X', maxTouchPoints: 0 } }), false);
+  assert.match(read('src/AppShell.jsx'), /installViewerBack\(window, \(\) => slideBackFromHistory\(\(\) => stableBack\(\)\)\)/);
 });

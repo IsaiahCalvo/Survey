@@ -159,6 +159,7 @@ import { PinIcon, getPinnedToolsStore, usePinnedTools } from './pinnedTools/pinn
 import { FLAGS_CHANGED_EVENT, isFeatureOn } from './featureFlags.js';
 import { quickColoursForTool } from './utils/quickStylePresets.js';
 import { installHomeBack, installViewerBack, useBackLayer } from './utils/backNavigation.js';
+import { slideBackFromHistory } from './mobile/screenSlide.js';
 import { steppedTabId, tabStepForKey } from './utils/tabKeys.js';
 import { setMarksHidden, useMarksHidden } from './utils/marksHidden.js';
 import MarksHiddenChip from './components/MarksHiddenChip.jsx';
@@ -2748,7 +2749,8 @@ export default function App({ devPreviewReturnTab = null }) {
   const [toolStylePreviewOn] = useState(() => isFeatureOn('tool-style-preview'));
   useEffect(() => {
     if (!backButtonEnabled || !isViewerVisible) return undefined;
-    return installViewerBack(window, () => stableBack());
+    // KAL-963: Android's back slides the document out, as its back arrow does.
+    return installViewerBack(window, () => slideBackFromHistory(() => stableBack()));
   }, [backButtonEnabled, Boolean(isViewerVisible)]); // eslint-disable-line react-hooks/exhaustive-deps
   // On home, back closes an open sheet or dialog (Settings, Share...) first.
   useEffect(() => {
