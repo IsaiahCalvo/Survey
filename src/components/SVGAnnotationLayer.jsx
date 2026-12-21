@@ -140,6 +140,7 @@ import {
   composeAnnotationColor,
 } from '../utils/annotationCreationCommit.js';
 import { SMART_INK_HOLD_MS, SMART_INK_STILL_PX, fitStroke, fittedPreviewPoints, isHoldToShapeEnabled } from '../utils/holdToShape.js';
+import { adjustHeldShape } from '../utils/heldShapeAdjust.js';
 import { highlighterInkOpacity } from '../utils/suiteOpacity.js';
 import { getRulerPlace, projectOntoEdge, rulerEdgeNear } from '../utils/ruler.js';
 import {
@@ -1717,8 +1718,10 @@ const SVGAnnotationLayerBody = memo(({
   useEffect(() => () => endLiveStroke(false), [endLiveStroke]);
   // Smart ink (Nightly, flag 'smart-ink'; src/utils/smartInk.js): a pen or
   // highlighter stroke that rests for SMART_INK_HOLD_MS snaps to the shape it
-  // looks like. fit: the snapped shape (cleared when the pen moves on).
-  const smartInkRef = useRef({ fit: null, timer: 0, anchor: null });
+  // looks like. fit: the shape drawn now; base and grab: the shape as it
+  // snapped and where the pen was then. Moving on after the snap reshapes it
+  // (heldShapeAdjust.js, as Drawboard) instead of turning it back into ink.
+  const smartInkRef = useRef({ fit: null, timer: 0, anchor: null, base: null, grab: null });
   // The Arrow tool's head and width, read by the drag preview (its effect does
   // not re-run on a toolbar change) to keep the head on the page.
   const arrowEndStyleRef = useRef(null);
@@ -1726,7 +1729,7 @@ const SVGAnnotationLayerBody = memo(({
   const resetSmartInk = useCallback(() => {
     const ink = smartInkRef.current;
     if (ink.timer) clearTimeout(ink.timer);
-    smartInkRef.current = { fit: null, timer: 0, anchor: null };
+    smartInkRef.current = { fit: null, timer: 0, anchor: null, base: null, grab: null };
   }, []);
   useEffect(() => resetSmartInk, [resetSmartInk]);
 
@@ -3108,6 +3111,8 @@ const SVGAnnotationLayerBody = memo(({
         }
         if (shapeJson) {
           if (highlighter) shapeJson.globalCompositeOperation = 'multiply';
+          // A box turned while held keeps its turn, about its centre (as the rotate grabber saves it).
+          if (snapped.angle && (snapped.kind === 'rect' || snapped.kind === 'ellipse')) shapeJson.angle = snapped.angle;
           endLiveStroke(true, points);
           dispatchCommit(shapeJson, snapped.kind === 'triangle' ? 'polygon' : snapped.kind);
           return;
@@ -3650,7 +3655,13 @@ const SVGAnnotationLayerBody = memo(({
           // Smart ink: each real move (past SMART_INK_STILL_PX) un-snaps and
           // restarts the rest timer; a rest that lasts snaps the stroke.
           const ink = smartInkRef.current;
-          if (!ink.anchor || Math.hypot(e.clientX - ink.anchor.x, e.clientY - ink.anchor.y) >= SMART_INK_STILL_PX) {
+          if (ink.base) {
+            const pen = freehandPointsRef.current[freehandPointsRef.current.length - 1];
+            const next = adjustHeldShape(ink.base, ink.grab, pen);
+            // Owner 2026-11-02 (as Drawboard): a drawn shape stops at the page edge.
+            const outline = fittedPreviewPoints(next) || [];
+            if (outline.every((p) => p.x >= 0 && p.y >= 0 && p.x <= width && p.y <= height)) ink.fit = next;
+          } else if (!ink.anchor || Math.hypot(e.clientX - ink.anchor.x, e.clientY - ink.anchor.y) >= SMART_INK_STILL_PX) {
             if (ink.timer) clearTimeout(ink.timer);
             ink.anchor = { x: e.clientX, y: e.clientY };
             ink.fit = null;
@@ -3660,7 +3671,10 @@ const SVGAnnotationLayerBody = memo(({
                 || !isHoldToShapeEnabled()) return;
               const fit = fitStroke(freehandPointsRef.current);
               if (!fit) return;
+              const pen = freehandPointsRef.current[freehandPointsRef.current.length - 1];
               ink.fit = fit;
+              ink.base = fit;
+              ink.grab = pen ? { x: pen.x, y: pen.y } : null;
               setShapeCreation((prev) => (prev ? { ...prev, tick: (prev.tick || 0) + 1 } : prev));
             }, SMART_INK_HOLD_MS);
           }
@@ -3765,7 +3779,8 @@ const SVGAnnotationLayerBody = memo(({
       if (!isGesturePointer(e)) return;
       if (isFreehand) {
         const anchor = smartInkRef.current.anchor;
-        if (anchor && Math.hypot(e.clientX - anchor.x, e.clientY - anchor.y) >= SMART_INK_STILL_PX) {
+        if (!smartInkRef.current.base && anchor
+          && Math.hypot(e.clientX - anchor.x, e.clientY - anchor.y) >= SMART_INK_STILL_PX) {
           smartInkRef.current.fit = null;
         }
         appendCoalescedPagePoints(e);
