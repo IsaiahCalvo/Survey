@@ -86,9 +86,9 @@ test('drag-to-dismiss thresholds hold and the sheet has one motion source', () =
   assert.match(sheetMotion, /export const SHEET_DISMISS_DY = 82/);
   assert.match(sheetMotion, /export const SHEET_DISMISS_VY = 0\.65/);
   assert.match(sheetMotion, /export const SHEET_SPRING_MS = 260/);
-  // Open and close are now the hook's, in the owner's 240-280ms window for the
-  // entrance and a close that finishes before the unmount fires.
-  assert.match(sheetMotion, /export const SHEET_OPEN_MS = 260/);
+  // Open and close are now the hook's: the entrance matches Drawboard's ~450ms
+  // settle (owner 2026-12-21) and the close finishes before the unmount fires.
+  assert.match(sheetMotion, /export const SHEET_OPEN_MS = 450/);
   assert.match(sheetMotion, /export const SHEET_CLOSE_MS = 220/);
   assert.match(sheetMotion, /export const SHEET_CLOSE_UNMOUNT_MS = SHEET_CLOSE_MS \+ \d+/);
   // No second engine: the retired keyframe must not come back.
