@@ -150,6 +150,7 @@ kind of motion is added here first, in all three repos.
 | `--motion-panel` | A side panel or a second toolbar row opens or closes | 200ms | ease out |
 | `--motion-collapse` | A section folds open or shut | 300ms | ease out |
 | `--motion-drag` | Drag and drop (above) | 200ms | ease out |
+| `--motion-screen`, `--motion-screen-exit` | On a phone, a screen opens over the one before it (Home to a document or a walk) and goes back. It slides in from the right while the one under it drifts left and dims; back slides it out to the right (KAL-963, as Drawboard) | 320ms, 260ms | ease out |
 | set in code (Survey: `src/utils/zoomGlide.js`, `src/utils/pageScrollGlide.js`) | The view glides to a page, a mark or a zoom step | 220ms to 250ms | ease out |
 
 Ease in is `cubic-bezier(0.32, 0, 0.67, 0)`. Leaving is a little faster than
