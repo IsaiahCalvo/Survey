@@ -3,6 +3,7 @@ import { CounterSeriesPicker } from '../components/CounterSeriesMenu.jsx';
 import { EQUATION_OPEN_EVENT } from '../utils/equation.js';
 import { AUDIO_NOTE_OPEN_EVENT } from '../utils/audioNote.js';
 import { useBackLayer } from '../utils/backNavigation.js';
+import { slideScreens } from './screenSlide.js';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { useMenuFocus } from '../hooks/useMenuFocus.js';
 import { lastInputWasKeyboard } from '../utils/keyboardModality.js';
@@ -1170,7 +1171,8 @@ export function MobilePdfViewerHeader({ id, documentName, onBack, topToolbarApi,
         <button type="button" className="mobile-pdf-header__icon" aria-label="Back to documents" onClick={(event) => {
           // KAL-461: what you were typing in a panel is saved before you leave.
           commitPanelTyping();
-          onBack?.(event);
+          // KAL-963: the document slides out to the right, back to the list.
+          slideScreens('pop', () => onBack?.(event));
         }}>
           <Icon name="chevronLeft" size={HEADER_GLYPH} color="currentColor" />
         </button>

@@ -553,6 +553,11 @@ button {
      every list, tab row, bookmark tree and page grid opens the gap and
      settles the dropped item on this one glide (src/reorder/dragMotion.js). */
   --motion-drag: 200ms;
+  /* A phone screen opening over the home list, and going back (KAL-963,
+     Drawboard phone audit 2026-12-21): the opened screen slides in from the
+     right edge, and back slides it out to the right, a little faster. */
+  --motion-screen: 320ms;
+  --motion-screen-exit: 260ms;
 
   --motion-menu-shift: 8px;      /* how far a menu slides in */
   --motion-toast-shift: 8px;
@@ -584,6 +589,8 @@ button {
     --motion-menu-stagger: 0ms;
     --motion-glide: 0ms;
     --motion-drag: 0ms;
+    --motion-screen: 0ms;
+    --motion-screen-exit: 0ms;
   }
 }
 
