@@ -169,6 +169,24 @@ export function viewerBounds(phone = false) {
   return { left, top, right, bottom };
 }
 
+/**
+ * The phone's docked bar stands on whatever sits at the foot of the page: the
+ * pinned dock when it shows, else the bottom bar (Pages). The page runs on
+ * under the bottom bar, so without this the docked bar hid behind it.
+ */
+export function aboveOwnPinnedDock(bounds) {
+  if (!bounds) return bounds;
+  let next = bounds;
+  for (const selector of ['.mobile-pdf-dock', '.pinned-dock-shell.is-phone']) {
+    const node = shownElement(selector);
+    const rect = node?.getBoundingClientRect?.();
+    if (!rect || !(rect.height > 0) || Number(getComputedStyle(node).opacity) < 0.01) continue;
+    if (!(rect.top < next.bottom && rect.bottom > next.top)) continue;
+    next = { ...next, bottom: Math.max(next.top, rect.top) };
+  }
+  return next;
+}
+
 /** A grabber's turning point (data-turn-cx/cy, page units) on screen. */
 function turnCentre(grabber) {
   const x = Number(grabber.getAttribute('data-turn-cx'));
@@ -360,10 +378,16 @@ export default function SelectionQuickBar({
       protectedRects.current = [selection.frame, ...selection.keepOut].filter(Boolean);
       next.locked = selection.locked;
       if (selection.frame && !selection.gesture && !turningRef.current && !shiftHeldRef.current && !selection.inert) {
-        const dockedNow = dockOnRef.current && !phoneRef.current && isSelectionBarDocked();
-        const bounds = viewerBounds(phoneRef.current);
+        // KAL-962 (owner 2026-12-21, "copy Drawboard's phone selection"):
+        // Drawboard's phone app keeps its selection bar in one place, centred
+        // at the foot of the page area, so it never covers the mark or jumps
+        // with it. The phone bar docks there always; the desktop keeps the
+        // VT-52 choice.
+        const phoneNow = phoneRef.current;
+        const dockedNow = phoneNow || (dockOnRef.current && isSelectionBarDocked());
+        const bounds = viewerBounds(phoneNow);
         const placed = computeSelectionQuickBarPosition({
-          dock: dockedNow ? dockedBarPosition(bounds, bar.offsetWidth, bar.offsetHeight) : null,
+          dock: dockedNow ? dockedBarPosition(phoneNow ? aboveOwnPinnedDock(bounds) : bounds, bar.offsetWidth, bar.offsetHeight) : null,
           selectionRect: selection.frame,
           keepOut: selection.keepOut,
           preferBelow: selection.preferBelow,
@@ -724,10 +748,12 @@ export default function SelectionQuickBar({
       </span>,
     );
   }
-  if (selectionCountOn && items.length > 1) {
+  // The phone always shows the count, as Drawboard's phone bar leads with it
+  // ("1" for one mark).
+  if ((selectionCountOn && items.length > 1) || (phone && items.length > 0)) {
     groups.push(
       <span key="count" className="selection-quick-bar__group">
-        <span className="selection-quick-bar__count" data-selection-count={items.length} role="status" aria-label={`${items.length} marks picked`}>
+        <span className="selection-quick-bar__count" data-selection-count={items.length} role="status" aria-label={`${items.length} ${items.length === 1 ? 'mark' : 'marks'} picked`}>
           {items.length}
         </span>
       </span>,

@@ -271,6 +271,12 @@ test('every strip control is hit at 44px, not at the 20px it paints', () => {
     /inset-block:\s*-7px -21px/,
     'a 16px segment reaches 44px',
   );
+  // KAL-962: the Select strip's large toggle has 24px segments 2px higher up.
+  assert.match(
+    padBody('.mobile-pdf-properties__segmented--large > button::after'),
+    /inset-block:\s*-3px -17px/,
+    'a large 24px segment reaches the same 44px band',
+  );
 });
 
 test('the strip carries only the controls its board draws', () => {

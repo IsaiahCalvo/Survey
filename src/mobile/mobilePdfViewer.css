@@ -782,6 +782,27 @@ html[data-native-shell="expo"] .mobile-pdf-header {
 
 .mobile-pdf-tools__main::-webkit-scrollbar { display: none; }
 
+/* KAL-962 (owner 2026-12-21, copy Drawboard): Pan, Select and the rule under
+   them stay at the top of the rail. When an open group makes the column
+   scroll, the tools slide under this block on the rail's own fill instead of
+   taking Pan and Select out of sight. Same pitch as the column, so nothing
+   moves while the column fits. */
+.mobile-pdf-tools__pinned {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  flex: none;
+  align-self: stretch;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--rail-pitch-gap, var(--mobile-rail-gap));
+  background: var(--surface-2);
+  /* Covers the column's 3px top padding too, so no scrolled glyph peeks
+     out above Pan. */
+  box-shadow: 0 -4px 0 var(--surface-2);
+}
+
 /* A phone on its side (iPhone 14 landscape: 390px tall) leaves the rail about
    300px. The footer (More, sync, History, people) kept its full height at the
    bottom, so the tool column above it scrolled inside a ~100px window: Draw,
@@ -884,6 +905,7 @@ html[data-native-shell="expo"] .mobile-pdf-header {
    chip inside a 34.7pt pitch). Without this the smaller chip would also be a
    smaller target, which is the one thing the phone research said not to do. */
 .mobile-pdf-tools__main > .mobile-pdf-tools__button::after,
+.mobile-pdf-tools__pinned > .mobile-pdf-tools__button::after,
 .mobile-pdf-tools__footer > .mobile-pdf-tools__button::after,
 .mobile-pdf-tools__footer-stack > .mobile-pdf-tools__button::after {
   content: '';
@@ -1692,6 +1714,25 @@ html[data-native-shell="expo"] .mobile-pdf-work-area #chrome-sub-toolbar-host {
   background: var(--surface-3);
 }
 
+/* KAL-962 (owner 2026-12-21): the Select strip's Box / Lasso / Text toggle was
+   11px words on 16px segments with no side padding, so the chosen pill hugged
+   its word. It stands alone in its band, so it takes a 28px well (the band is
+   36px, so 4px of air above and below and the top bar keeps its height), 13px
+   words (the suite's menu size), and 10px of air each side of each segment.
+   Segments size to their words; the well sizes to its segments. */
+.mobile-pdf-properties__segmented--large {
+  height: 28px;
+  gap: 2px;
+}
+
+.mobile-pdf-properties__segmented--large > button {
+  flex: 0 0 auto;
+  padding: 0 10px;
+  gap: 5px;
+  border-radius: 8px;
+  font-size: 13px;
+}
+
 /* The "..." button. 22px wide so it reads as one of the strip's own controls
    rather than a pill, and gold while its sheet is open - the same selected
    state every other chip uses. */
@@ -1817,6 +1858,12 @@ html[data-native-shell="expo"] .mobile-pdf-work-area #chrome-sub-toolbar-host {
   position: absolute;
   inset-block: -7px -21px;
   inset-inline: 0;
+}
+
+/* The large toggle's 24px segment starts 2px above the small one's 16px
+   segment would, so the same 37..81 band is -3px / -17px from it. */
+.mobile-pdf-properties__segmented--large > button::after {
+  inset-block: -3px -17px;
 }
 
 /* The dropdown pills and the picker pass's discs and swatch take the same pad
