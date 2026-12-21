@@ -1293,6 +1293,11 @@ html[data-native-shell="expo"] .mobile-pdf-header {
   min-width: var(--mobile-rail-chip);
   height: var(--mobile-rail-chip);
   min-height: var(--mobile-rail-chip);
+  /* Share sits above the stack, which is lifted 8px (-5px, then -3px on each
+     chip). Unlifted, Share and More overlapped by 4px while More and History
+     stood 5px apart. Lifting Share by the stack's 8px plus the 4px margin's
+     missing 1px gives the whole foot the rail's one 5px gap. */
+  transform: translateY(calc(-8px - (var(--mobile-rail-gap) - 4px)));
 }
 
 .mobile-pdf-tools__footer-stack {
@@ -1425,15 +1430,19 @@ html[data-native-shell="expo"] .mobile-pdf-header {
 .mobile-pdf-tools__popover-word { flex: 1; min-width: 0; }
 .mobile-pdf-tools__popover-heading {
   margin: 0;
-  padding: 6px 12px 2px;
+  padding: 6px var(--menu-item-pad-x) 2px;
   color: var(--text-3);
   font: 500 12px/16px var(--font-ui);
 }
 .mobile-pdf-tools__popover-tick { flex: none; color: var(--text-1); }
-/* A file kept only on this device: its save state leads the More menu. */
-.mobile-pdf-tools__popover-status {
-  margin: 0 0 4px;
-  padding: 8px 12px 10px;
+/* A file kept only on this device: its save state leads the More menu.
+   Its line under it is inset 6px like the menu's other rules
+   (.mobile-pdf-tools__popover-rule); the words keep the rows' 10px inset.
+   Two classes, so the later `.mobile-pdf-tools__popover p` (margin 0, 12px)
+   can't undo the inset rule or shrink the sentence. */
+.mobile-pdf-tools__popover .mobile-pdf-tools__popover-status {
+  margin: 0 6px 4px;
+  padding: 8px calc(var(--menu-item-pad-x) - 6px) 10px;
   display: flex;
   align-items: flex-start;
   gap: 10px;
@@ -1456,7 +1465,10 @@ html[data-native-shell="expo"] .mobile-pdf-header {
   white-space: normal;
   overflow-wrap: break-word;
 }
-.mobile-pdf-tools__popover-status strong {
+/* Two classes, so the later `.mobile-pdf-tools__popover strong` (a 12px
+   title padded 5px 7px 8px for the pickers) can't reach this one: it pushed
+   the word 7px right of its sentence and 4px below its dot. */
+.mobile-pdf-tools__popover .mobile-pdf-tools__popover-status strong {
   display: block;
   padding: 0;
   color: var(--text-1);
@@ -1464,20 +1476,23 @@ html[data-native-shell="expo"] .mobile-pdf-header {
   font-weight: 600;
 }
 
-/* A phone menu item (owner 2026-10-02, UI consistency audit): 44 tall at
-   15/400, like the home "..." menus (.hub-menu__item). It was 36 at 12/650. */
+/* A phone menu item (owner 2026-10-02, UI consistency audit): 44 tall, like
+   the home "..." menus (.hub-menu__item). Words, inset and gap are the suite's
+   menu row (SUITE-RULES "Menu rows", owner 2026-11-25): 13/16, 10px in, 10px
+   to the icon, as Home's menus and Walkthru's phone menus already are. At
+   15/20 with 12px this one menu read a size larger than every other. */
 .mobile-pdf-tools__popover button {
   width: 100%;
   min-height: var(--sheet-menu-item-h);
-  padding: 0 12px;
+  padding: 0 var(--menu-item-pad-x);
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: var(--menu-item-gap);
   color: var(--text-1);
   background: transparent;
   border: 0;
   border-radius: var(--radius-xs);
-  font: 400 15px/20px var(--font-ui);
+  font: var(--menu-font);
   text-align: left;
 }
 
