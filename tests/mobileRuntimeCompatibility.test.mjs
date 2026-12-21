@@ -524,7 +524,10 @@ test('mobile pinch settles at the latest centroid and suppresses a staggered rel
   assert.match(PDFJS_VIEWER_SOURCE, /gestureRef\.current\.currentCursorX = center\.x/);
   // (2026-10-13) palms are not counted as fingers left on the glass.
   assert.match(PDFJS_VIEWER_SOURCE, /resolvePinchEndTransition\(touchState\.mode, touches\.length\)/);
-  assert.match(PDFJS_VIEWER_SOURCE, /mode === 'pinch-release'/);
+  // (2026-12-21) a finger left after a pinch keeps moving the page (iOS),
+  // and letting go of a moving pinch glides on.
+  assert.match(PDFJS_VIEWER_SOURCE, /rebasePinchFingers\(touchState, touches\)/);
+  assert.match(PDFJS_VIEWER_SOURCE, /glideAfterPinch\(release\.vx, release\.vy\)/);
 });
 
 test('Expo forwards narrow PDF diagnostics and reports WebView process termination', () => {
