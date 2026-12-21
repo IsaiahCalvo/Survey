@@ -12,7 +12,7 @@
  *
  * Phase 9 Plan 01: Selection overlay foundation.
  */
-import { memo } from 'react';
+import { memo, useLayoutEffect, useState } from 'react';
 import { clampInverseScale } from '../utils/svgTransformMath';
 import { resizeHandleCursor, ROTATE_HANDLE_CURSOR } from '../utils/handleCursors.js';
 import { getHandlePositions } from '../utils/svgBoundingBox';
@@ -24,6 +24,7 @@ import {
 import rotateIconSvg from '../assets/rotate-icon.svg';
 import { HANDLE_FILL, HANDLE_RING, PICK_FRAME_FILL, HANDLE_EDGE } from '../utils/handleStyle';
 import usePhoneLayout from '../hooks/usePhoneLayout.js';
+import { grabberSpotFree, resolveRotateAbove } from '../utils/rotateGrabberRoom.js';
 import { loneCornerHitPadRect, loneCornerPressMovesMark, resolveHandleHitPadPageSize } from '../utils/handleHitPad.js';
 import useInputModality from '../hooks/useInputModality.js';
 
@@ -108,6 +109,50 @@ const SVGSelectionOverlay = memo(({
   // soft grey edge and shadow instead of the blue ring, and rotate BELOW the
   // frame. Only the sizes differ: a phone's grabbers are larger.
   const phone = usePhoneLayout();
+  // The rotate grabber flips above the frame while the view's chrome (the
+  // sheet bar at the view's foot) covers its spot below (rotateGrabberRoom.js).
+  // A state ref, so the check reruns when the grabber first mounts.
+  const [rotateCircle, setRotateCircle] = useState(null);
+  const [rotateAbove, setRotateAbove] = useState(false);
+  const rotateRoomKey = bbox ? `${bbox.left},${bbox.top},${bbox.width},${bbox.height},${inverseScale}` : '';
+  useLayoutEffect(() => {
+    const circle = rotateCircle;
+    const doc = circle?.ownerDocument;
+    const viewer = circle?.closest?.('.survey-pdfjs-viewer');
+    if (!circle || !doc || !viewer || typeof circle.getScreenCTM !== 'function') return undefined;
+    const check = () => {
+      const ctm = circle.getScreenCTM();
+      const turn = circle.parentElement;
+      if (!ctm || !turn) return;
+      const toScreen = (x, y) => ({ x: ctm.a * x + ctm.c * y + ctm.e, y: ctm.b * x + ctm.d * y + ctm.f });
+      const current = toScreen(Number(circle.getAttribute('cx')), Number(circle.getAttribute('cy')));
+      const centre = toScreen(Number(turn.getAttribute('data-turn-cx')), Number(turn.getAttribute('data-turn-cy')));
+      const radius = circle.getBoundingClientRect().height / 2;
+      const next = resolveRotateAbove({
+        isAbove: rotateAbove,
+        current,
+        centre,
+        radius,
+        spotFree: (x, y, r) => grabberSpotFree(doc, viewer, x, y, r),
+      });
+      if (next !== rotateAbove) setRotateAbove(next);
+    };
+    check();
+    // Once more after the frame settles: on the first paint of a pick the
+    // page's screen transform can still be moving into place.
+    let frame = requestAnimationFrame(() => { frame = 0; check(); });
+    const settle = setTimeout(check, 250);
+    const onScroll = () => {
+      if (frame) return;
+      frame = requestAnimationFrame(() => { frame = 0; check(); });
+    };
+    viewer.addEventListener('scroll', onScroll, { passive: true });
+    return () => {
+      viewer.removeEventListener('scroll', onScroll);
+      if (frame) cancelAnimationFrame(frame);
+      clearTimeout(settle);
+    };
+  }, [rotateCircle, rotateRoomKey, rotateAbove]);
   if (!bbox) return null;
   const handleRing = HANDLE_EDGE;
   const partAttrs = (id) => (typeof handlePartAttributes === 'function' ? (handlePartAttributes(id) || {}) : {});
@@ -155,7 +200,9 @@ const SVGSelectionOverlay = memo(({
   const baseHandles = { ...getHandlePositions(bbox, padding), ...(handleAnchors || {}) };
   const handles = {
     ...baseHandles,
-    mtr: { x: baseHandles.mb.x, y: baseHandles.mb.y + handleSpec.rotationOffset },
+    mtr: rotateAbove
+      ? { x: baseHandles.mt.x, y: baseHandles.mt.y - handleSpec.rotationOffset }
+      : { x: baseHandles.mb.x, y: baseHandles.mb.y + handleSpec.rotationOffset },
   };
 
   // Center of the bounding box for rotation transform. `rotationCenter`
@@ -528,6 +575,7 @@ const SVGSelectionOverlay = memo(({
           <g
             className="rotation-handle"
             data-rotation-handle="mtr"
+            data-rotate-side={rotateAbove ? 'above' : 'below'}
             // The turning point, so the selection quick bar can tell which
             // side the grabber (and its degree box) is on.
             data-turn-cx={cx}
@@ -540,6 +588,7 @@ const SVGSelectionOverlay = memo(({
                 grabber floats on its own; position and hit pad unchanged. */}
             {/* Rotation circle */}
             <circle
+              ref={setRotateCircle}
               cx={handles.mtr.x}
               cy={handles.mtr.y}
               r={handleMetrics.rotationR}
