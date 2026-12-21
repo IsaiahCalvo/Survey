@@ -3607,6 +3607,25 @@ html[data-keyboard-open='true'] [data-mobile-sheet]:not([data-sheet-keyboard='pa
   overscroll-behavior-y: none;
 }
 
+/* FLOATING SHEETS (owner 2026-12-21, Drawboard audit KAL-969: "the drawer
+   should be similar"). Drawboard's phone drawers are cards that float 8px in
+   from the screen's sides and stand 8px above what is below them, with every
+   corner round. Every phone bottom sheet here does the same, still standing
+   on the dock. The gap is a transparent border, not a margin or an inset, so:
+   - the sheet's box (and so translateY(100%), which parks it and closes it)
+     still reaches the dock's top edge: shut, the card is fully behind the
+     dock, with no 8px sliver left showing;
+   - Standard and Full keep their heights; the card is the box less the gap.
+   The background stops at the gap (background-clip), and the hairline that
+   was the top border goes round the whole card (inset shadow). No outer
+   shadow: it would be drawn round the transparent gap, not the card. */
+:is(.mobile-pdf-sheet, .mobile-pdf-text-defaults, .mobile-pdf-colorpicker-surface)[data-mobile-sheet] {
+  border: 8px solid transparent !important;
+  border-radius: 32px !important;
+  background-clip: padding-box !important;
+  box-shadow: inset 0 0 0 1px var(--border-strong) !important;
+}
+
 /* No close button on a bottom sheet (owner 2026-09-30): a tap outside it or a
    swipe down closes it. The Survey sheet's header X is hidden here rather than
    removed from SurveySpacesRail.jsx, whose header another pass is reworking. */
