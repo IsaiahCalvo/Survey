@@ -11,6 +11,7 @@
  * Pure JS — Node test runner imports this directly.
  */
 import { penWidthFactors, smoothPenInputPoints } from './penTypes.js';
+import { smoothInkCenterline } from './inkSmoothing.js';
 import {
   computeDrawnBoundaryShapePreviewGeometry,
   tagDrawnCenteredStrokeGeometry,
@@ -406,7 +407,11 @@ export function buildFreehandCommitJSON({
   // direction changes; smooth it first (the live preview does the same).
   const penPoints = variablePen || stylusHighlight ? smoothPenInputPoints(points) : points;
   const factors = variablePen || stylusHighlight ? penWidthFactors(penPoints, penType, width) : null;
-  const inkPoints = factors ? penPoints.map((p, i) => ({ x: p.x, y: p.y, f: factors[i] })) : points;
+  // A fixed-width stroke is saved as the same curve the live preview drew
+  // (inkSmoothing.js), not as straight runs between finger samples.
+  const inkPoints = factors
+    ? penPoints.map((p, i) => ({ x: p.x, y: p.y, f: factors[i] }))
+    : smoothInkCenterline(points);
   // Tape (beta 'tape-tool') is pen ink in an opaque pastel at its own width,
   // marked data.tape so it draws with a shadow, a Pan tap reveals what is
   // under it, and the partial eraser leaves it whole (Drawboard).
