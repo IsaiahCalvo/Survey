@@ -1356,7 +1356,8 @@ export default function DocumentsLedger({
     [d.project === 'Sandbox' ? null : d.project,
       columnsOn && sortKey === 'opened' && d.openedMs ? `Opened ${relativeTime(d.openedMs).toLowerCase()}`
         : columnsOn && sortKey === 'created' && d.createdMs ? `Created ${relativeTime(d.createdMs).toLowerCase()}`
-          : (d.touchedAbs || d.lastEditedAbs),
+          // KAL-963: "8 mins ago", as Drawboard's phone list reads.
+          : (relativeTime(d.editedMs) || d.touchedAbs || d.lastEditedAbs),
       d.size]
       .filter(Boolean)
       .join(' · ') || 'No details'
@@ -1582,7 +1583,7 @@ export default function DocumentsLedger({
   const tileMeta = (d) => {
     if (sortKey === 'opened' && d.openedMs) return `Opened ${relativeTime(d.openedMs).toLowerCase()}`;
     if (sortKey === 'created' && d.createdMs) return `Created ${relativeTime(d.createdMs).toLowerCase()}`;
-    return [d.project === 'Sandbox' ? null : d.project, d.touchedAbs || d.lastEditedAbs].filter(Boolean).join(' · ');
+    return [d.project === 'Sandbox' ? null : d.project, relativeTime(d.editedMs) || d.touchedAbs || d.lastEditedAbs].filter(Boolean).join(' · ');
   };
   const documentsNav = (sharedViewsOn || tagsReady) ? (
     <HomeNavSection
