@@ -152,6 +152,7 @@ kind of motion is added here first, in all three repos.
 | `--motion-drag` | Drag and drop (above) | 200ms | ease out |
 | `--motion-screen`, `--motion-screen-exit` | On a phone, a screen opens over the one before it (Home to a document or a walk) and goes back. It slides in from the right while the one under it drifts left and dims; back slides it out to the right (KAL-963, as Drawboard) | 320ms, 260ms | ease out |
 | set in code (Survey: `src/utils/zoomGlide.js`, `src/utils/pageScrollGlide.js`) | The view glides to a page, a mark or a zoom step | 220ms to 250ms | ease out |
+| set in code (Survey: `KEYBOARD_MOTION_MS` in `src/mobile/keyboardViewport.js`; Walkthru: `apps/web/src/lib/keyboard-reveal.ts`) | What makes room for the phone keyboard moves with it, up and back down (see "The phone keyboard" below) | 500ms | `cubic-bezier(0.38, 0.7, 0.125, 1)` |
 
 Ease in is `cubic-bezier(0.32, 0, 0.67, 0)`. Leaving is a little faster than
 coming in, so a closed thing gets out of the way.
@@ -170,6 +171,37 @@ coming in, so a closed thing gets out of the way.
   2px ring. A field whose input draws no outline puts the ring on the box
   around it.
 - "Reduce motion" sets every time here to 0.
+
+### The phone keyboard
+
+Owner, 2026-12-21 (KAL-970): the keyboard must never cover what you type,
+on the page or anywhere else. What you type moves out of its way, the way
+Apple's guide says (Human Interface Guidelines: Virtual keyboards, Scroll
+views; WWDC23 "Keep up with the keyboard"):
+
+1. **The field stays in view, and so does its button.** The field you type
+   in sits fully above the keyboard, with the button that finishes it (Sign
+   in, Save, the tick) when they fit together. A field in a form keeps the
+   form's button in view.
+2. **The keyboard slides over the app.** The app never shrinks to the strip
+   above the keys: bars and rails stay put, and the plan keeps its zoom.
+3. **Only what holds the field moves, and only as much as it must.** A list
+   scrolls, a sheet stands on the keyboard, the page pans. A text box low on
+   a page pans the page up until the box sits 12 to 16px above the keys.
+4. **It moves with the keyboard.** 500ms on `cubic-bezier(0.38, 0.7, 0.125,
+   1)`, the real speed of the iPhone keyboard, starting when the field takes
+   focus. When typing ends, the page pans back down by what it took.
+5. **Nothing jumps or flickers.** On an iPhone a field takes focus without
+   the browser's own scroll (`preventScroll`), or WebKit pans the whole app,
+   header and all, then snaps back.
+6. **A hardware keyboard moves nothing** (an iPad with its keyboard).
+7. **Check every new field** at phone size with the keyboard up: low on the
+   screen, low on a page, and on a small phone (375 by 667).
+
+Survey: `src/mobile/keyboardViewport.js` does all of it. Walkthru:
+`apps/web/src/lib/keyboard-reveal.ts`, `components/app-viewport.tsx` and
+`components/viewer/use-keyboard-pan.ts`; it does not yet take over iPhone
+taps on fields for step 5 the way Survey does. Plot has no phone typing.
 
 ### Drag and drop
 
