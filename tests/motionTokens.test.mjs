@@ -68,7 +68,8 @@ test('motion.css: keyframes move translate / scale (never transform), shared rul
   const shared = block(motion, /@media \(prefers-reduced-motion: no-preference\) \{/);
   assert.match(shared, /:where\(\[role="menu"\]:not\(\.hub-section-menu\)\)/);
   assert.match(shared, /animation: sv-menu-in var\(--motion-menu\) var\(--ease-out\);/);
-  assert.match(shared, /:where\(\[role="dialog"\]\[aria-modal="true"\], \[role="alertdialog"\]\[aria-modal="true"\]\) \{\s*animation: sv-dialog-in var\(--motion-dialog\) var\(--ease-out\);/);
+  // A phone bottom sheet slides; it never takes the dialog's fade and scale.
+  assert.match(shared, /:where\(\[role="dialog"\]\[aria-modal="true"\]:not\(\[data-mobile-sheet\]\), \[role="alertdialog"\]\[aria-modal="true"\]:not\(\[data-mobile-sheet\]\)\) \{\s*animation: sv-dialog-in var\(--motion-dialog\) var\(--ease-out\);/);
   assert.match(shared, /\[style\*="position: fixed"\]:has\(> \[role="dialog"\]\[aria-modal="true"\]\)/, 'the scrim fades with the card');
   assert.match(shared, /\[data-motion-state="closing"\] \{\s*animation: sv-fade-out var\(--motion-dialog-exit\) var\(--ease-in\) forwards;/);
   // Entries carry no fill, so a persistent element is back on its own styles afterwards.

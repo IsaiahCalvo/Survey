@@ -581,8 +581,11 @@ function MobileStyledSelect({ value, options, onChange, ariaLabel, disabled = fa
         ) : <span>{currentLabel}</span>}
         <Icon name="chevronDown" size={9} color="currentColor" />
       </button>
-      {open && typeof document !== 'undefined' && pos && createPortal(
-        <div
+      {/* The list fades out on the menu clock as it closes, like the More and
+          zoom menus (it used to vanish in one frame). */}
+      {typeof document !== 'undefined' && createPortal(
+        <MotionPresence open={Boolean(open && pos)} kind="menu">
+        {open && pos ? <div
           ref={menuRef}
           className="mobile-styled-select__menu"
           role="listbox"
@@ -634,7 +637,8 @@ function MobileStyledSelect({ value, options, onChange, ariaLabel, disabled = fa
               </button>
             );
           })}
-        </div>,
+        </div> : null}
+        </MotionPresence>,
         document.body,
       )}
     </div>

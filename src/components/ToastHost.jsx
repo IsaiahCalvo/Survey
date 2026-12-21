@@ -92,7 +92,11 @@ export default function ToastHost() {
     const isElementVisible = (el) => {
       try {
         const style = window.getComputedStyle(el);
-        return style.visibility !== 'hidden' && style.display !== 'none' && Number(style.opacity) !== 0;
+        if (style.visibility === 'hidden' || style.display === 'none') return false;
+        // A tool strip that is sliding in starts at opacity 0 (mobile-strip-in):
+        // it is coming, so the stack makes room for where it will rest.
+        if (Number(style.opacity) === 0) return Boolean(el.getAnimations?.().some((anim) => anim.animationName === 'mobile-strip-in'));
+        return true;
       } catch {
         return true;
       }
@@ -150,8 +154,22 @@ export default function ToastHost() {
     const observer = header && typeof ResizeObserver !== 'undefined'
       ? new ResizeObserver(updatePlacement) : null;
     observer?.observe(header);
+    // A tool strip, the Survey strip or a banner can come or go under the
+    // header while a toast is up (pick Draw with the try-out notice showing):
+    // re-measure on the next frame, so the notice never covers the strip.
+    // Only while a toast is up, and at most once a frame.
+    let frame = 0;
+    const schedule = () => {
+      if (frame) return;
+      frame = window.requestAnimationFrame(() => { frame = 0; updatePlacement(); });
+    };
+    const chromeObserver = toasts.length > 0 && isPhoneLayout() && typeof MutationObserver !== 'undefined'
+      ? new MutationObserver(schedule) : null;
+    chromeObserver?.observe(document.body, { childList: true, subtree: true });
     return () => {
       observer?.disconnect();
+      chromeObserver?.disconnect();
+      if (frame) window.cancelAnimationFrame(frame);
       window.removeEventListener('resize', updatePlacement);
     };
   }, [toasts]);
