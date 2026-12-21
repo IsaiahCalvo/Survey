@@ -7050,7 +7050,11 @@ export function useSVGInteraction({
         scaleY: (imported || absolutePath || isInkPath) ? 1 : (obj.scaleY ?? 1),
       })
       : null;
-    const rotateGrabOffsetValue = (cloudGrabShape && mode === 'rotate' && svgPoint)
+    // KAL-968 (owner 2026-12-21, Drawboard): the rotate grabber hangs BELOW
+    // the frame now, so every shape keeps the grab-time offset - grabbing
+    // the grabber never flips the mark to the pointer's bearing. A counter
+    // pin's turn reads its nub's own bearing and stays as it was.
+    const rotateGrabOffsetValue = (!isCounterPin && mode === 'rotate' && svgPoint)
       ? rotationGrabOffsetDeg({
         pointerAngleDeg: normalizeAngle(Math.atan2(svgPoint.y - rotationCy, svgPoint.x - rotationCx)),
         originalAngleDeg: obj.angle ?? 0,

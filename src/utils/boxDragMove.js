@@ -71,8 +71,8 @@ export function boxMoveGripPlacement(zone, {
   iconPx = BOX_MOVE_GRIP_ICON_PX,
   offsetPx = BOX_MOVE_GRIP_OFFSET_PX,
   hitPx = BOX_MOVE_GRIP_HIT_PX,
-  // KAL-968: in the phone layout the rotate grabber sits below the box (as on
-  // Drawboard's phone), so the grip takes its old place above the box.
+  // KAL-968: the rotate grabber now sits below the box (as on Drawboard), so
+  // the grip takes its old place above the box.
   above = false,
 } = {}) {
   if (!zone) return null;

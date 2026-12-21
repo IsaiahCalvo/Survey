@@ -31,11 +31,12 @@ test('the eraser treats a device file as the opener\'s own', () => {
   assert.equal(eraserViewerIds.length, 2);
 });
 
-// KAL-968 round 2 (owner 2026-12-21, Drawboard phone stills): on a phone a
-// pick wears Drawboard's look: a light blue wash in the frame (border-flush
-// marks too), larger white grabbers with a grey edge and shadow, not the blue
-// ring, and the rotate grabber BELOW the frame. Desk sizes are unchanged.
-test('the phone pick: blue wash, big white grabbers, rotate below', async () => {
+// KAL-968 round 2 (owner 2026-12-21, Drawboard stills; "copy it everywhere"):
+// every pick, on phone, web and desktop, wears Drawboard's look: a light blue
+// wash in the frame (border-flush marks too), white grabbers with a soft grey
+// edge and shadow, not the blue ring, and the rotate grabber BELOW the frame.
+// Only the sizes differ: a phone's grabbers are larger; desk sizes unchanged.
+test('every pick: blue wash, white grabbers, rotate below; larger on a phone', async () => {
   const { getSelectionHandleVisualMetrics, getAdaptiveSelectionHandleSpec } = await import('../src/utils/selectionHandleVisibility.js');
   const desk = getSelectionHandleVisualMetrics(1);
   const phone = getSelectionHandleVisualMetrics(1, { phone: true });
@@ -46,10 +47,23 @@ test('the phone pick: blue wash, big white grabbers, rotate below', async () => 
   assert.ok(spec.rotationOffset >= 36);
   const overlay = read('../src/components/SVGSelectionOverlay.jsx');
   assert.match(overlay, /const phone = usePhoneLayout\(\);/);
-  assert.match(overlay, /mtr: phone\n\s+\? \{ x: baseHandles\.mb\.x, y: baseHandles\.mb\.y \+ handleSpec\.rotationOffset \}/);
-  assert.match(overlay, /fill=\{phone \? PHONE_FRAME_FILL : 'none'\}/);
-  assert.match(overlay, /data-phone-pick-wash="true"/);
+  assert.match(overlay, /mtr: \{ x: baseHandles\.mb\.x, y: baseHandles\.mb\.y \+ handleSpec\.rotationOffset \}/);
+  assert.match(overlay, /fill=\{PICK_FRAME_FILL\}\n\s+stroke="#4a90e2"/);
+  assert.match(overlay, /\{hideBoundingBox && \(\n\s+<rect\n\s+data-pick-wash="true"/);
+  assert.match(overlay, /const handleRing = HANDLE_EDGE;/);
   const head = overlay.slice(0, overlay.indexOf('export function SelectionLockBadge'));
   assert.equal((head.match(/stroke=\{HANDLE_RING\}/g) || []).length, 0);
   assert.equal((head.match(/stroke=\{handleRing\}/g) || []).length, 4);
+});
+
+// With rotate below the frame, a turn counts from where the grabber was
+// taken: grabbing it never flips the mark half a turn to the pointer's
+// bearing (it used to assume the grabber sat straight above the centre).
+test('every shape turns from the grab, not from the pointer\'s bearing', async () => {
+  const { rotationGrabOffsetDeg } = await import('../src/utils/offsetPreservingResize.js');
+  // Grabber straight below an upright mark: bearing 180, so the offset is 180
+  // and the first move turns it by the pointer's travel only.
+  assert.equal(Math.abs(rotationGrabOffsetDeg({ pointerAngleDeg: 180, originalAngleDeg: 0 })), 180);
+  const hook = read('../src/hooks/useSVGInteraction.js');
+  assert.match(hook, /const rotateGrabOffsetValue = \(!isCounterPin && mode === 'rotate' && svgPoint\)/);
 });

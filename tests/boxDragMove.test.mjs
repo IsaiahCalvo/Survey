@@ -75,9 +75,9 @@ test('owner 2026-12-20: the grip is the rotate grabber\'s twin, not a big blue-a
   const at = src.indexOf('data-box-move-grip="true"');
   const grip = src.slice(at, at + 2000);
   assert.match(grip, /fill=\{HANDLE_FILL\}/);
-  // KAL-968: in the phone layout the grip wears the phone grabbers' grey edge,
-  // as the phone rotate grabber does; elsewhere the blue ring.
-  assert.match(grip, /stroke=\{phoneLook \? PHONE_HANDLE_EDGE : HANDLE_RING\}/);
+  // KAL-968 (owner 2026-12-21, "copy it everywhere"): the grip wears the
+  // grabbers' soft grey edge, as the rotate grabber does, not the blue ring.
+  assert.match(grip, /stroke=\{HANDLE_EDGE\}/);
   assert.match(grip, /href=\{moveIconSvg\}/);
   // One visible circle (the E2E measures it); the catch area is a rect.
   assert.equal((grip.slice(0, grip.indexOf('</g>')).match(/<circle/g) || []).length, 1);
@@ -86,7 +86,7 @@ test('owner 2026-12-20: the grip is the rotate grabber\'s twin, not a big blue-a
   assert.match(icon, /M2 12h20/);
 });
 
-test('KAL-968: in the phone layout the grip sits above the box, the phone rotate grabber\'s twin', () => {
+test('KAL-968: the grip sits above the box (rotate went below), larger on a phone', () => {
   const phone = getSelectionHandleVisualMetrics(1, { phone: true });
   near(BOX_MOVE_GRIP_PHONE_PX / 2, phone.rotationR, 'same disc as the phone rotate');
   near(BOX_MOVE_GRIP_PHONE_ICON_PX, phone.rotationIconSize, 'same glyph as the phone rotate');
@@ -96,7 +96,7 @@ test('KAL-968: in the phone layout the grip sits above the box, the phone rotate
   near(grip.cy, 50 - BOX_MOVE_GRIP_OFFSET_PX, 'above the box');
   near(grip.r, BOX_MOVE_GRIP_PHONE_PX / 2, 'phone disc');
   const src = read('src/components/SVGAnnotationLayer.jsx');
-  assert.match(src, /phoneLook \? \{ above: true, sizePx: BOX_MOVE_GRIP_PHONE_PX, iconPx: BOX_MOVE_GRIP_PHONE_ICON_PX \}/);
+  assert.match(src, /above: true,\n\s+\.\.\.\(phoneLook \? \{ sizePx: BOX_MOVE_GRIP_PHONE_PX, iconPx: BOX_MOVE_GRIP_PHONE_ICON_PX \} : null\)/);
 });
 
 test('a turned box puts the grip under its lowest corner', () => {

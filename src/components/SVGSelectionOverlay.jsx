@@ -22,7 +22,7 @@ import {
   getSelectionHandleVisualMetrics,
 } from '../utils/selectionHandleVisibility.js';
 import rotateIconSvg from '../assets/rotate-icon.svg';
-import { HANDLE_FILL, HANDLE_RING, PHONE_FRAME_FILL, PHONE_HANDLE_EDGE } from '../utils/handleStyle';
+import { HANDLE_FILL, HANDLE_RING, PICK_FRAME_FILL, HANDLE_EDGE } from '../utils/handleStyle';
 import usePhoneLayout from '../hooks/usePhoneLayout.js';
 import { loneCornerHitPadRect, loneCornerPressMovesMark, resolveHandleHitPadPageSize } from '../utils/handleHitPad.js';
 import useInputModality from '../hooks/useInputModality.js';
@@ -103,12 +103,13 @@ const SVGSelectionOverlay = memo(({
   // mouse gets 20. Read before the bbox early-return because hooks cannot run
   // conditionally.
   const inputKind = useInputModality();
-  // KAL-968 (owner 2026-12-21): on a phone the pick wears Drawboard's phone
-  // look - a light blue wash in the frame, larger white grabbers with a soft
-  // grey edge and shadow instead of the blue ring, and rotate BELOW the frame.
+  // KAL-968 (owner 2026-12-21, "copy it everywhere"): every pick wears
+  // Drawboard's look - a light blue wash in the frame, white grabbers with a
+  // soft grey edge and shadow instead of the blue ring, and rotate BELOW the
+  // frame. Only the sizes differ: a phone's grabbers are larger.
   const phone = usePhoneLayout();
   if (!bbox) return null;
-  const handleRing = phone ? PHONE_HANDLE_EDGE : HANDLE_RING;
+  const handleRing = HANDLE_EDGE;
   const partAttrs = (id) => (typeof handlePartAttributes === 'function' ? (handlePartAttributes(id) || {}) : {});
   const pressHandler = (id) => (delegateHandlePress ? undefined : (e) => {
     e.stopPropagation();
@@ -154,9 +155,7 @@ const SVGSelectionOverlay = memo(({
   const baseHandles = { ...getHandlePositions(bbox, padding), ...(handleAnchors || {}) };
   const handles = {
     ...baseHandles,
-    mtr: phone
-      ? { x: baseHandles.mb.x, y: baseHandles.mb.y + handleSpec.rotationOffset }
-      : { x: baseHandles.mt.x, y: baseHandles.mt.y - handleSpec.rotationOffset },
+    mtr: { x: baseHandles.mb.x, y: baseHandles.mb.y + handleSpec.rotationOffset },
   };
 
   // Center of the bounding box for rotation transform. `rotationCenter`
@@ -176,15 +175,9 @@ const SVGSelectionOverlay = memo(({
   const boxH = frame.height + padding * 2;
 
   // Shadow filter strings
-  const cornerShadow = phone
-    ? `drop-shadow(0 ${1 * is}px ${4 * is}px rgba(0,0,0,0.28))`
-    : `drop-shadow(0 ${1 * is}px ${3 * is}px rgba(0,0,0,0.15))`;
-  const pillShadow = phone
-    ? `drop-shadow(0 ${1 * is}px ${4 * is}px rgba(0,0,0,0.28))`
-    : `drop-shadow(0 ${2 * is}px ${4 * is}px rgba(0,0,0,0.15))`;
-  const rotationShadow = phone
-    ? `drop-shadow(0 ${1 * is}px ${5 * is}px rgba(0,0,0,0.25))`
-    : `drop-shadow(0 ${2 * is}px ${5 * is}px rgba(0,0,0,0.1))`;
+  const cornerShadow = `drop-shadow(0 ${1 * is}px ${4 * is}px rgba(0,0,0,0.28))`;
+  const pillShadow = `drop-shadow(0 ${1 * is}px ${4 * is}px rgba(0,0,0,0.28))`;
+  const rotationShadow = `drop-shadow(0 ${1 * is}px ${5 * is}px rgba(0,0,0,0.25))`;
 
   // Corner handle IDs
   const cornerHandles = ['tl', 'tr', 'bl', 'br'];
@@ -370,16 +363,16 @@ const SVGSelectionOverlay = memo(({
         event.stopPropagation();
       }}
     >
-      {/* Phone: a border-flush mark (rectangle, text box) shows no dashed
-          frame, but still gets the light blue wash inside its box. */}
-      {phone && hideBoundingBox && (
+      {/* A border-flush mark (rectangle, text box) shows no dashed frame, but
+          still gets the light blue wash inside its box. */}
+      {hideBoundingBox && (
         <rect
-          data-phone-pick-wash="true"
+          data-pick-wash="true"
           x={boxX}
           y={boxY}
           width={boxW}
           height={boxH}
-          fill={PHONE_FRAME_FILL}
+          fill={PICK_FRAME_FILL}
           stroke="none"
           style={{ pointerEvents: 'none' }}
         />
@@ -391,7 +384,7 @@ const SVGSelectionOverlay = memo(({
           y={boxY}
           width={boxW}
           height={boxH}
-          fill={phone ? PHONE_FRAME_FILL : 'none'}
+          fill={PICK_FRAME_FILL}
           stroke="#4a90e2"
           strokeOpacity={strokeOpacity}
           strokeWidth={2}
