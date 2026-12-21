@@ -17,7 +17,9 @@ const read = (path) => readFileSync(new URL(path, import.meta.url), 'utf8');
 const mobileChrome = read('../src/mobile/MobilePdfViewerChrome.jsx');
 const mobileCss = read('../src/mobile/mobilePdfViewer.css');
 const sidebar = read('../src/PDFSidebar.jsx');
-const sheetMotion = read('../src/mobile/useMobileSheetMotion.js');
+// The sheet's numbers and release rule live in sheetMotionMath.js (KAL-966),
+// which the hook imports; read both as one.
+const sheetMotion = read('../src/mobile/useMobileSheetMotion.js') + read('../src/mobile/sheetMotionMath.js');
 
 test('the rail More menu carries no zoom controls', () => {
   const start = mobileChrome.indexOf("className=\"mobile-pdf-tools__popover is-more\"");
