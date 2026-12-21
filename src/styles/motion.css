@@ -123,8 +123,12 @@
 
   /* DIALOGS: 150 ms, fade in from 0.98 scale. The scrim behind fades in on
      the same clock: the inline-styled full-screen scrims (the usual shape,
-     a fixed div whose child is the dialog card) and the named ones. */
-  :where([role="dialog"][aria-modal="true"], [role="alertdialog"][aria-modal="true"]) {
+     a fixed div whose child is the dialog card) and the named ones.
+     A phone bottom sheet ([data-mobile-sheet], useMobileSheetMotion) is not
+     a dialog card: it slides up at full opacity like Pages. The fade and
+     scale made the tool settings sheet, the colour picker, Active users and
+     the Survey "All" sheet fade in mid-slide (2026-12-21 Drawboard audit). */
+  :where([role="dialog"][aria-modal="true"]:not([data-mobile-sheet]), [role="alertdialog"][aria-modal="true"]:not([data-mobile-sheet])) {
     animation: sv-dialog-in var(--motion-dialog) var(--ease-out);
   }
   :where(
