@@ -41,10 +41,13 @@ import {
 // demo SurveySetupSheet.tsx:51-96 — drag-dismiss thresholds
 export const SHEET_DISMISS_DY = 82; // px of downward travel
 export const SHEET_DISMISS_VY = 0.65; // px/ms flick velocity
-// Entrance: one slide from fully offscreen. 260ms sits in the owner's
-// 240-280ms window; the curve is the iOS sheet ease (fast out of the gate, long
-// gentle settle) so it lands instead of stopping dead like the old ease-out.
-export const SHEET_OPEN_MS = 260;
+// Entrance: one slide from fully offscreen on the iOS sheet ease (fast out of
+// the gate, long gentle settle), so it lands instead of stopping dead.
+// OWNER 2026-12-21 (KAL-969, picked on a card): match Drawboard's phone
+// sheets, filmed settling in 450-500ms on the iOS spring. This replaces the
+// 2026-10-01 240-280ms window. Closing stays at SHEET_CLOSE_MS, which already
+// matches Drawboard's ~250ms.
+export const SHEET_OPEN_MS = 450;
 export const SHEET_OPEN_EASING = 'cubic-bezier(0.32, 0.72, 0, 1)';
 // Exit: slightly quicker than the entrance so dismissing feels responsive.
 // OWNER 2026-10-01 ("open and close equally polished, same curve family"): the
