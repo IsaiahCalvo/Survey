@@ -181,7 +181,14 @@ test.describe('Home labels, loading', () => {
       // The Labels list: grey rows, not "No labels yet".
       await expect(nav.locator('[data-home-nav-tags-pending]')).toBeVisible();
       await expect(nav.getByText('No labels yet')).toHaveCount(0);
-      const pendingRowHeight = (await nav.locator('.home-nav-item.is-pending').first().boundingBox()).height;
+      // The first-load rail (HubLoading) draws the same grey rows, then the
+      // loaded rail takes its place; a box read in that swap is null. Read
+      // it again until a row is on screen.
+      let pendingRowHeight = 0;
+      await expect.poll(async () => {
+        pendingRowHeight = (await nav.locator('.home-nav-item.is-pending').first().boundingBox())?.height || 0;
+        return pendingRowHeight;
+      }).toBeGreaterThan(0);
       // Shared by me picked before its list loads: placeholder rows and a
       // grey count, never a blank list or "0 files".
       await nav.getByRole('button', { name: /Shared by me/ }).click();

@@ -154,5 +154,7 @@ test('wiring: desktop rows and phone cards press-load the viewer', () => {
   // type (a tablet tap opens the file) and then press-loads the viewer.
   assert.match(ledger, /onPointerDown=\{onRowPointerDown\}\s*onClick=\{\(event\) => onDesktopRowClick\(event, d\)\}/);
   assert.match(ledger, /const onRowPointerDown = \(event\) => \{[^}]*preloadPdfViewerNow\(event\);/);
-  assert.match(ledger, /onPointerDown=\{preloadPdfViewerNow\}\s*onClick=\{\(\) => openMobileDoc\(d\)\}/);
+  // Phone cards press-load too, then arm the hold that opens the row menu
+  // (KAL-963), and a tap opens the document.
+  assert.match(ledger, /onPointerDown=\{\(event\) => \{\s*preloadPdfViewerNow\(event\);\s*if \(!docSelectMode\) rowHold\.props\(d\)\.onPointerDown\(event\);\s*\}\}\s*onClick=\{\(\) => openMobileDoc\(d\)\}/);
 });

@@ -61,6 +61,7 @@ import {
 } from './documentSelection.js';
 import { keyboardControlProps } from '../utils/keyboardActivation.js';
 import { preloadPdfViewerNow } from '../utils/pdfViewerPrefetch.js';
+import { useRowHold } from './rowLongPress.js';
 import {
   DENSITY_ROW, HOME_SORTS, contentBoxWidth, docsNavHasActive, LIST_DENSITIES, firstSortDir, homeLedgerColumns, homeViewCounts, inHomeView,
   matchesHomeSearch, readListView, relativeTime, sortHomeRows, tagCounts, writeListView,
@@ -1355,7 +1356,8 @@ export default function DocumentsLedger({
     [d.project === 'Sandbox' ? null : d.project,
       columnsOn && sortKey === 'opened' && d.openedMs ? `Opened ${relativeTime(d.openedMs).toLowerCase()}`
         : columnsOn && sortKey === 'created' && d.createdMs ? `Created ${relativeTime(d.createdMs).toLowerCase()}`
-          : (d.touchedAbs || d.lastEditedAbs),
+          // KAL-963: "8 mins ago", as Drawboard's phone list reads.
+          : (relativeTime(d.editedMs) || d.touchedAbs || d.lastEditedAbs),
       d.size]
       .filter(Boolean)
       .join(' · ') || 'No details'
@@ -1398,6 +1400,13 @@ export default function DocumentsLedger({
     }
     setDocMenu({ id: d.id, ids, point, trigger: moreButton, fromKeyboard });
   };
+  /* KAL-963 (Drawboard phone audit): press and hold a document to open its
+     menu where the finger is, as Drawboard's Dashboard does. The More
+     button stays for the same menu by a tap. */
+  const rowHold = useRowHold(({ x, y, row, element }) => {
+    const moreButton = element?.querySelector?.('button[aria-haspopup="menu"]') || null;
+    setDocMenu({ id: row.id, ids: [row.id], point: { x, y }, trigger: moreButton, fromKeyboard: false });
+  });
   const renderMobileMore = (d) => (
     <button
       aria-haspopup="menu"
@@ -1462,7 +1471,11 @@ export default function DocumentsLedger({
       <div
         data-document-id={d.id}
         className={`mobile-doc-card${docSelectMode && isChecked ? ' is-selected' : ''}`}
-        onPointerDown={preloadPdfViewerNow}
+        {...rowHold.props(d, !docSelectMode)}
+        onPointerDown={(event) => {
+          preloadPdfViewerNow(event);
+          if (!docSelectMode) rowHold.props(d).onPointerDown(event);
+        }}
         onClick={() => openMobileDoc(d)}
         role="button"
         tabIndex={0}
@@ -1570,7 +1583,7 @@ export default function DocumentsLedger({
   const tileMeta = (d) => {
     if (sortKey === 'opened' && d.openedMs) return `Opened ${relativeTime(d.openedMs).toLowerCase()}`;
     if (sortKey === 'created' && d.createdMs) return `Created ${relativeTime(d.createdMs).toLowerCase()}`;
-    return [d.project === 'Sandbox' ? null : d.project, d.touchedAbs || d.lastEditedAbs].filter(Boolean).join(' · ');
+    return [d.project === 'Sandbox' ? null : d.project, relativeTime(d.editedMs) || d.touchedAbs || d.lastEditedAbs].filter(Boolean).join(' · ');
   };
   const documentsNav = (sharedViewsOn || tagsReady) ? (
     <HomeNavSection

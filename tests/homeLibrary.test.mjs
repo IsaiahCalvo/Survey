@@ -75,7 +75,12 @@ test('relative times read like Drawboard', () => {
   assert.equal(relativeTime(now - 2 * 3600_000, now), '2 hours ago');
   assert.equal(relativeTime(now - 30 * 3600_000, now), 'Yesterday');
   assert.equal(relativeTime(now - 4 * 86400_000, now), '4 days ago');
-  assert.match(relativeTime(now - 40 * 86400_000, now), /2026/);
+  // Weeks, then months, as Drawboard's phone Dashboard (KAL-963).
+  assert.equal(relativeTime(now - 7 * 86400_000, now), '1 week ago');
+  assert.equal(relativeTime(now - 22 * 86400_000, now), '3 weeks ago');
+  assert.equal(relativeTime(now - 40 * 86400_000, now), '1 month ago');
+  assert.equal(relativeTime(now - 200 * 86400_000, now), '6 months ago');
+  assert.match(relativeTime(now - 400 * 86400_000, now), /2025/);
   assert.equal(relativeTime(0, now), '');
 });
 
