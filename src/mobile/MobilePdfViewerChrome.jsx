@@ -2461,6 +2461,51 @@ function MobileActiveToolProperties({ api, showSurveyPlacement }) {
         }
         : null;
 
+  // Drawboard's phone Pen and Highlighter sheets put Width first, then
+  // Colour and Opacity (KAL-969, eval D6). Every other tool keeps Colour
+  // first, so this one section is placed by tool below.
+  const inkWidthFirst = tool === 'pen' || tool === 'highlighter';
+  // COLOR. A line tool has one colour (its stroke) and the row is just
+  // "Color" - a pen has no border. A shape, text box, callout or counter has
+  // two, picked with Fill / Border (Fill / Number on a counter) at the end of
+  // the label line.
+  const colorSection = (
+    <SheetSection
+      label="Color"
+      aside={hasFillSheet ? (
+        <SheetSegmented
+          kind="tab"
+          className="is-compact"
+          ariaLabel="Shape color section"
+          value={textShapeColorSection}
+          options={['fill', 'stroke'].map((section) => ({
+            value: section,
+            label: shapeSectionLabel(section),
+            ariaLabel: `${shapeSectionLabel(section)} color`,
+          }))}
+          onChange={setTextShapeColorSection}
+        />
+      ) : null}
+    >
+      <SheetSwatchRow
+        colors={MOBILE_ANNOTATION_COLORS}
+        value={shapeColor}
+        ariaLabel={channelWord ? `${channelWord} color` : 'Color'}
+        swatchLabel={(color) => `Set ${channelWord ? `${channelWord} color` : 'color'} ${color}`}
+        customLabel={`Open ${channelWord ? `${channelWord} color` : 'color'} picker`}
+        onPick={applyShapeColor}
+        onCustom={() => setColorPicker(shapeSection)}
+      />
+      {typeof channelOpacityHandler === 'function' && (
+        <SheetOpacitySlider
+          color={shapeColor}
+          value={channelOpacity}
+          onChange={(percent, meta) => channelOpacityHandler(percent, meta)}
+        />
+      )}
+    </SheetSection>
+  );
+
   return (
     <>
     {/* PASS 7 STRIP — the composition is per tool and comes straight off the
@@ -2810,44 +2855,7 @@ function MobileActiveToolProperties({ api, showSurveyPlacement }) {
                     <PenTypeTiles tip={tip} />
                   </SheetSection>
                 )}
-                {/* COLOR. A line tool has one colour (its stroke) and the row
-                    is just "Color" - a pen has no border. A shape, text box,
-                    callout or counter has two, picked with Fill / Border (Fill
-                    / Number on a counter) at the end of the label line. */}
-                <SheetSection
-                  label="Color"
-                  aside={hasFillSheet ? (
-                    <SheetSegmented
-                      kind="tab"
-                      className="is-compact"
-                      ariaLabel="Shape color section"
-                      value={textShapeColorSection}
-                      options={['fill', 'stroke'].map((section) => ({
-                        value: section,
-                        label: shapeSectionLabel(section),
-                        ariaLabel: `${shapeSectionLabel(section)} color`,
-                      }))}
-                      onChange={setTextShapeColorSection}
-                    />
-                  ) : null}
-                >
-                  <SheetSwatchRow
-                    colors={MOBILE_ANNOTATION_COLORS}
-                    value={shapeColor}
-                    ariaLabel={channelWord ? `${channelWord} color` : 'Color'}
-                    swatchLabel={(color) => `Set ${channelWord ? `${channelWord} color` : 'color'} ${color}`}
-                    customLabel={`Open ${channelWord ? `${channelWord} color` : 'color'} picker`}
-                    onPick={applyShapeColor}
-                    onCustom={() => setColorPicker(shapeSection)}
-                  />
-                  {typeof channelOpacityHandler === 'function' && (
-                    <SheetOpacitySlider
-                      color={shapeColor}
-                      value={channelOpacity}
-                      onChange={(percent, meta) => channelOpacityHandler(percent, meta)}
-                    />
-                  )}
-                </SheetSection>
+                {!inkWidthFirst && colorSection}
 
                 {(showWidth || showBorderStyle) && (
                   <SheetSection>
@@ -2942,6 +2950,8 @@ function MobileActiveToolProperties({ api, showSurveyPlacement }) {
                     )}
                   </SheetSection>
                 )}
+
+                {inkWidthFirst && colorSection}
 
                 {/* Arrowhead (arrow, callout) and, for the arrow, its ends -
                     End / Both / None, the IDENTICAL control the desktop bar
