@@ -22,7 +22,8 @@ import {
   getSelectionHandleVisualMetrics,
 } from '../utils/selectionHandleVisibility.js';
 import rotateIconSvg from '../assets/rotate-icon.svg';
-import { HANDLE_FILL, HANDLE_RING } from '../utils/handleStyle';
+import { HANDLE_FILL, HANDLE_RING, PHONE_FRAME_FILL, PHONE_HANDLE_EDGE } from '../utils/handleStyle';
+import usePhoneLayout from '../hooks/usePhoneLayout.js';
 import { loneCornerHitPadRect, loneCornerPressMovesMark, resolveHandleHitPadPageSize } from '../utils/handleHitPad.js';
 import useInputModality from '../hooks/useInputModality.js';
 
@@ -102,7 +103,12 @@ const SVGSelectionOverlay = memo(({
   // mouse gets 20. Read before the bbox early-return because hooks cannot run
   // conditionally.
   const inputKind = useInputModality();
+  // KAL-968 (owner 2026-12-21): on a phone the pick wears Drawboard's phone
+  // look - a light blue wash in the frame, larger white grabbers with a soft
+  // grey edge and shadow instead of the blue ring, and rotate BELOW the frame.
+  const phone = usePhoneLayout();
   if (!bbox) return null;
+  const handleRing = phone ? PHONE_HANDLE_EDGE : HANDLE_RING;
   const partAttrs = (id) => (typeof handlePartAttributes === 'function' ? (handlePartAttributes(id) || {}) : {});
   const pressHandler = (id) => (delegateHandlePress ? undefined : (e) => {
     e.stopPropagation();
@@ -123,7 +129,7 @@ const SVGSelectionOverlay = memo(({
   // zoom (the old sqrt curve grew them 1.4x per zoom doubling). The clamp
   // above still caps them on extreme zoom-out.
   const is = getHandleZoomScale(inverseScale);
-  const handleMetrics = getSelectionHandleVisualMetrics(visualInverseScale);
+  const handleMetrics = getSelectionHandleVisualMetrics(visualInverseScale, { phone });
   // The frame the grabbers are actually DRAWN on. For every ordinary shape it
   // IS the bbox; a revision cloud passes the padded outer hull of its humps
   // (frameRect), which is a crown depth plus the pad bigger on every side.
@@ -139,6 +145,7 @@ const SVGSelectionOverlay = memo(({
     inverseScale,
     padding,
     alwaysAllHandles: alwaysShowResizeHandles,
+    phone,
   });
   const visibleResizeHandles = new Set(handleSpec.resizeHandles);
   // 'dot' = this frame cannot hold the 28-unit edge pills, so the edge
@@ -147,10 +154,9 @@ const SVGSelectionOverlay = memo(({
   const baseHandles = { ...getHandlePositions(bbox, padding), ...(handleAnchors || {}) };
   const handles = {
     ...baseHandles,
-    mtr: {
-      x: baseHandles.mt.x,
-      y: baseHandles.mt.y - handleSpec.rotationOffset,
-    },
+    mtr: phone
+      ? { x: baseHandles.mb.x, y: baseHandles.mb.y + handleSpec.rotationOffset }
+      : { x: baseHandles.mt.x, y: baseHandles.mt.y - handleSpec.rotationOffset },
   };
 
   // Center of the bounding box for rotation transform. `rotationCenter`
@@ -170,9 +176,15 @@ const SVGSelectionOverlay = memo(({
   const boxH = frame.height + padding * 2;
 
   // Shadow filter strings
-  const cornerShadow = `drop-shadow(0 ${1 * is}px ${3 * is}px rgba(0,0,0,0.15))`;
-  const pillShadow = `drop-shadow(0 ${2 * is}px ${4 * is}px rgba(0,0,0,0.15))`;
-  const rotationShadow = `drop-shadow(0 ${2 * is}px ${5 * is}px rgba(0,0,0,0.1))`;
+  const cornerShadow = phone
+    ? `drop-shadow(0 ${1 * is}px ${4 * is}px rgba(0,0,0,0.28))`
+    : `drop-shadow(0 ${1 * is}px ${3 * is}px rgba(0,0,0,0.15))`;
+  const pillShadow = phone
+    ? `drop-shadow(0 ${1 * is}px ${4 * is}px rgba(0,0,0,0.28))`
+    : `drop-shadow(0 ${2 * is}px ${4 * is}px rgba(0,0,0,0.15))`;
+  const rotationShadow = phone
+    ? `drop-shadow(0 ${1 * is}px ${5 * is}px rgba(0,0,0,0.25))`
+    : `drop-shadow(0 ${2 * is}px ${5 * is}px rgba(0,0,0,0.1))`;
 
   // Corner handle IDs
   const cornerHandles = ['tl', 'tr', 'bl', 'br'];
@@ -358,6 +370,20 @@ const SVGSelectionOverlay = memo(({
         event.stopPropagation();
       }}
     >
+      {/* Phone: a border-flush mark (rectangle, text box) shows no dashed
+          frame, but still gets the light blue wash inside its box. */}
+      {phone && hideBoundingBox && (
+        <rect
+          data-phone-pick-wash="true"
+          x={boxX}
+          y={boxY}
+          width={boxW}
+          height={boxH}
+          fill={PHONE_FRAME_FILL}
+          stroke="none"
+          style={{ pointerEvents: 'none' }}
+        />
+      )}
       {/* --- Bounding box rect --- */}
       {!hideBoundingBox && (
         <rect
@@ -365,7 +391,7 @@ const SVGSelectionOverlay = memo(({
           y={boxY}
           width={boxW}
           height={boxH}
-          fill="none"
+          fill={phone ? PHONE_FRAME_FILL : 'none'}
           stroke="#4a90e2"
           strokeOpacity={strokeOpacity}
           strokeWidth={2}
@@ -409,7 +435,7 @@ const SVGSelectionOverlay = memo(({
                 cy={pos.y}
                 r={handleMetrics.cornerR}
                 fill={HANDLE_FILL}
-                stroke={HANDLE_RING}
+                stroke={handleRing}
                 strokeWidth={handleMetrics.cornerStrokeWidth}
                 style={{
                   filter: cornerShadow,
@@ -437,7 +463,7 @@ const SVGSelectionOverlay = memo(({
                 height={geom.height}
                 rx={geom.rx}
                 fill={HANDLE_FILL}
-                stroke={HANDLE_RING}
+                stroke={handleRing}
                 strokeWidth={geom.strokeWidth}
                 style={{
                   filter: geom.shadow,
@@ -491,7 +517,7 @@ const SVGSelectionOverlay = memo(({
                   height={geom.height}
                   rx={geom.rx}
                   fill={HANDLE_FILL}
-                  stroke={HANDLE_RING}
+                  stroke={handleRing}
                   strokeWidth={geom.strokeWidth}
                   style={{
                     filter: geom.shadow,
@@ -525,7 +551,7 @@ const SVGSelectionOverlay = memo(({
               cy={handles.mtr.y}
               r={handleMetrics.rotationR}
               fill={HANDLE_FILL}
-              stroke={HANDLE_RING}
+              stroke={handleRing}
               strokeWidth={1 * is}
               style={{
                 filter: rotationShadow,

@@ -40,6 +40,13 @@ export const HANDLE_RING_WIDTH = 1.5;
 // so the on-screen size is the same at every zoom (Drawboard audit 2026-10-13).
 export const HANDLE_RADIUS = 5.5;
 
+// The phone look (owner, 2026-12-21, KAL-968: copy Drawboard's phone pick).
+// On a phone the picked frame takes a light blue wash, the grabbers are white
+// with a soft grey edge and a shadow instead of the blue ring, the corner dots
+// are larger, and the rotate grabber sits below the frame.
+export const PHONE_FRAME_FILL = 'rgba(74, 144, 226, 0.16)';
+export const PHONE_HANDLE_EDGE = 'rgba(0, 0, 0, 0.16)';
+
 // Radius for secondary handles that should read as deliberately smaller than
 // the primary ones — currently only the line / arrow curve-bend handle.
 export const HANDLE_RADIUS_SECONDARY = 4;

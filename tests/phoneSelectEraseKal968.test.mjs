@@ -30,3 +30,26 @@ test('the eraser treats a device file as the opener\'s own', () => {
   const eraserViewerIds = viewer.match(/viewerId=\{annotationActorId\}\n\s+documentOwnerId=\{eraseDocumentOwnerId\}/g) || [];
   assert.equal(eraserViewerIds.length, 2);
 });
+
+// KAL-968 round 2 (owner 2026-12-21, Drawboard phone stills): on a phone a
+// pick wears Drawboard's look: a light blue wash in the frame (border-flush
+// marks too), larger white grabbers with a grey edge and shadow, not the blue
+// ring, and the rotate grabber BELOW the frame. Desk sizes are unchanged.
+test('the phone pick: blue wash, big white grabbers, rotate below', async () => {
+  const { getSelectionHandleVisualMetrics, getAdaptiveSelectionHandleSpec } = await import('../src/utils/selectionHandleVisibility.js');
+  const desk = getSelectionHandleVisualMetrics(1);
+  const phone = getSelectionHandleVisualMetrics(1, { phone: true });
+  assert.equal(desk.cornerR, 5.5);
+  assert.equal(phone.cornerR, 8);
+  assert.ok(phone.rotationR > desk.rotationR);
+  const spec = getAdaptiveSelectionHandleSpec({ bboxWidth: 40, bboxHeight: 40, inverseScale: 1, phone: true });
+  assert.ok(spec.rotationOffset >= 36);
+  const overlay = read('../src/components/SVGSelectionOverlay.jsx');
+  assert.match(overlay, /const phone = usePhoneLayout\(\);/);
+  assert.match(overlay, /mtr: phone\n\s+\? \{ x: baseHandles\.mb\.x, y: baseHandles\.mb\.y \+ handleSpec\.rotationOffset \}/);
+  assert.match(overlay, /fill=\{phone \? PHONE_FRAME_FILL : 'none'\}/);
+  assert.match(overlay, /data-phone-pick-wash="true"/);
+  const head = overlay.slice(0, overlay.indexOf('export function SelectionLockBadge'));
+  assert.equal((head.match(/stroke=\{HANDLE_RING\}/g) || []).length, 0);
+  assert.equal((head.match(/stroke=\{handleRing\}/g) || []).length, 4);
+});

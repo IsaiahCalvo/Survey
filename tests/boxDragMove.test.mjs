@@ -9,6 +9,8 @@ import {
   BOX_MOVE_GRIP_HIT_PX,
   BOX_MOVE_GRIP_ICON_PX,
   BOX_MOVE_GRIP_OFFSET_PX,
+  BOX_MOVE_GRIP_PHONE_ICON_PX,
+  BOX_MOVE_GRIP_PHONE_PX,
   BOX_MOVE_GRIP_PX,
   boxDragMoveKind,
   boxMoveGripPlacement,
@@ -73,13 +75,28 @@ test('owner 2026-12-20: the grip is the rotate grabber\'s twin, not a big blue-a
   const at = src.indexOf('data-box-move-grip="true"');
   const grip = src.slice(at, at + 2000);
   assert.match(grip, /fill=\{HANDLE_FILL\}/);
-  assert.match(grip, /stroke=\{HANDLE_RING\}/);
+  // KAL-968: in the phone layout the grip wears the phone grabbers' grey edge,
+  // as the phone rotate grabber does; elsewhere the blue ring.
+  assert.match(grip, /stroke=\{phoneLook \? PHONE_HANDLE_EDGE : HANDLE_RING\}/);
   assert.match(grip, /href=\{moveIconSvg\}/);
   // One visible circle (the E2E measures it); the catch area is a rect.
   assert.equal((grip.slice(0, grip.indexOf('</g>')).match(/<circle/g) || []).length, 1);
   const icon = read('src/assets/move-icon.svg');
   assert.match(icon, /stroke="#000000"/);
   assert.match(icon, /M2 12h20/);
+});
+
+test('KAL-968: in the phone layout the grip sits above the box, the phone rotate grabber\'s twin', () => {
+  const phone = getSelectionHandleVisualMetrics(1, { phone: true });
+  near(BOX_MOVE_GRIP_PHONE_PX / 2, phone.rotationR, 'same disc as the phone rotate');
+  near(BOX_MOVE_GRIP_PHONE_ICON_PX, phone.rotationIconSize, 'same glyph as the phone rotate');
+  const zone = { left: 100, top: 50, width: 80, height: 40 };
+  const grip = boxMoveGripPlacement(zone, { inverseScale: 1, above: true, sizePx: BOX_MOVE_GRIP_PHONE_PX });
+  near(grip.anchorY, 50, 'anchored on the top edge');
+  near(grip.cy, 50 - BOX_MOVE_GRIP_OFFSET_PX, 'above the box');
+  near(grip.r, BOX_MOVE_GRIP_PHONE_PX / 2, 'phone disc');
+  const src = read('src/components/SVGAnnotationLayer.jsx');
+  assert.match(src, /phoneLook \? \{ above: true, sizePx: BOX_MOVE_GRIP_PHONE_PX, iconPx: BOX_MOVE_GRIP_PHONE_ICON_PX \}/);
 });
 
 test('a turned box puts the grip under its lowest corner', () => {

@@ -104,7 +104,7 @@ import { broadcastPageSelection } from '../utils/historyMarkFilter.js';
 // rendered through the generic path. w52 (2026-09-28): the dedicated loop only
 // BUILDS each callout; it is drawn in its slot of the page's one stacking order
 // (stackedMarks), interleaved with every other mark.
-import { HANDLE_FILL, HANDLE_RING, HANDLE_RING_INVALID, HANDLE_RADIUS, HANDLE_RADIUS_SECONDARY } from '../utils/handleStyle';
+import { HANDLE_FILL, HANDLE_RING, HANDLE_RING_INVALID, HANDLE_RADIUS, HANDLE_RADIUS_SECONDARY, PHONE_HANDLE_EDGE } from '../utils/handleStyle';
 import { getMarkHitBandWidth, getSvgMatrixMaxScale, resolveHandleHitPadPageSize } from '../utils/handleHitPad.js';
 import { clampResizeScale, signedLineResizeScale } from '../utils/resizeMinimum.js';
 import { shouldAutoSelectAfterCommit } from '../utils/autoSelectAfterCommit.js';
@@ -238,7 +238,7 @@ import {
 } from '../utils/annotationFamilyRules.js';
 // w58: hold Cmd (Mac) / Ctrl (Windows) to move the selection from anywhere in its box.
 import { useMoveModifierHeld, resolveModifierMoveZone, isPointInBoxes, isCopyDragEvent } from '../utils/moveModifier.js';
-import { BOX_DRAG_MOVE_FLAG, boxDragMoveKind, boxMoveGripPlacement } from '../utils/boxDragMove.js';
+import { BOX_DRAG_MOVE_FLAG, BOX_MOVE_GRIP_PHONE_ICON_PX, BOX_MOVE_GRIP_PHONE_PX, boxDragMoveKind, boxMoveGripPlacement } from '../utils/boxDragMove.js';
 import moveIconSvg from '../assets/move-icon.svg';
 import { getPdfStampProxySvgProps, isPdfStampProxy } from '../utils/pdfStampProxy.js';
 import { isSymbolStamp } from '../utils/symbolLibrary.js';
@@ -11022,7 +11022,13 @@ const SVGAnnotationLayerBody = memo(({
         // Anchor to the actual selection. The mouse zone includes a minimum
         // size and padding that would grow with the page during a pinch.
         const bounds = resolveModifierMoveZone(modifierMoveZone.markBoxes, { padScreenPx: 0, minScreenPx: 0 });
-        const grip = boxMoveGripPlacement(bounds, { inverseScale, handleScale: clampInverseScale(inverseScale) });
+        // Phone layout: rotate sits below the pick (KAL-968), so the grip goes above.
+        const phoneLook = isPhoneLayout();
+        const grip = boxMoveGripPlacement(bounds, {
+          inverseScale,
+          handleScale: clampInverseScale(inverseScale),
+          ...(phoneLook ? { above: true, sizePx: BOX_MOVE_GRIP_PHONE_PX, iconPx: BOX_MOVE_GRIP_PHONE_ICON_PX } : null),
+        });
         if (!grip) return null;
         return (
           <g
@@ -11051,11 +11057,11 @@ const SVGAnnotationLayerBody = memo(({
               cy={grip.cy}
               r={grip.r}
               fill={HANDLE_FILL}
-              stroke={HANDLE_RING}
+              stroke={phoneLook ? PHONE_HANDLE_EDGE : HANDLE_RING}
               strokeWidth={1}
               vectorEffect="non-scaling-stroke"
               // The rotate grabber's shadow, in page units like the disc.
-              style={{ filter: `drop-shadow(0 ${grip.r / 5}px ${grip.r / 2}px rgba(0,0,0,0.1))` }}
+              style={{ filter: `drop-shadow(0 ${grip.r / 5}px ${grip.r / 2}px rgba(0,0,0,${phoneLook ? 0.25 : 0.1}))` }}
             />
             <image
               href={moveIconSvg}

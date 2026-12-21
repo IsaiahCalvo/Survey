@@ -32,6 +32,10 @@ export const BOX_DRAG_MOVE_FLAG = 'box-drag-move';
  */
 export const BOX_MOVE_GRIP_PX = 20;
 export const BOX_MOVE_GRIP_ICON_PX = 14;
+// The phone layout's rotate grabber is larger (selectionHandleVisibility:
+// phone rotationR 12, rotationIconSize 15), and the grip stays its twin.
+export const BOX_MOVE_GRIP_PHONE_PX = 24;
+export const BOX_MOVE_GRIP_PHONE_ICON_PX = 15;
 // Centre of the grip below the box's lowest point.
 export const BOX_MOVE_GRIP_OFFSET_PX = 36;
 // Its invisible catch area: as far as it can reach without crossing a
@@ -49,7 +53,7 @@ export function boxDragMoveKind(inputKind) {
 
 /**
  * Where the phone move grip goes, in page units: centred under the move
- * zone's lowest point (a turned box is measured by its turned corners).
+ * zone's lowest point (over its highest point with `above`) (a turned box is measured by its turned corners).
  *
  * `zone` is resolveModifierMoveZone's result ({ left, top, width, height,
  * angle, cx, cy }); `inverseScale` is page units per screen pixel.
@@ -67,6 +71,9 @@ export function boxMoveGripPlacement(zone, {
   iconPx = BOX_MOVE_GRIP_ICON_PX,
   offsetPx = BOX_MOVE_GRIP_OFFSET_PX,
   hitPx = BOX_MOVE_GRIP_HIT_PX,
+  // KAL-968: in the phone layout the rotate grabber sits below the box (as on
+  // Drawboard's phone), so the grip takes its old place above the box.
+  above = false,
 } = {}) {
   if (!zone) return null;
   const left = Number(zone.left);
@@ -83,11 +90,11 @@ export function boxMoveGripPlacement(zone, {
   // Lowest point of the (possibly turned) box: half its turned height below
   // the centre.
   const halfDrop = (Math.abs(Math.sin(rad)) * width + Math.abs(Math.cos(rad)) * height) / 2;
-  const anchorY = cy + halfDrop;
+  const anchorY = above ? cy - halfDrop : cy + halfDrop;
   return {
     cx,
     anchorY,
-    cy: anchorY + offsetPx * inv,
+    cy: anchorY + (above ? -1 : 1) * offsetPx * inv,
     r: (sizePx / 2) * k,
     icon: iconPx * k,
     hit: Math.max(hitPx, sizePx) * inv,

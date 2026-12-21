@@ -59,9 +59,28 @@ export function getHandleZoomScale(inverseScale) {
   return clampInverseScale(inverseScale);
 }
 
-export function getSelectionHandleVisualMetrics(inverseScale) {
+// Phone sizes, from Drawboard's phone (stills, 2026-12-21): a 16 px corner
+// dot, 28 x 10 edge pills and a 24 px rotate dot.
+const PHONE_CORNER_R_PX = 8;
+
+export function getSelectionHandleVisualMetrics(inverseScale, { phone = false } = {}) {
   const inv = safePositiveNumber(inverseScale, 1);
   const is = inv;
+  if (phone) {
+    return {
+      scale: is,
+      cornerR: PHONE_CORNER_R_PX * is,
+      cornerStrokeWidth: 1 * is,
+      hPillW: 28 * is,
+      hPillH: 10 * is,
+      vPillW: 10 * is,
+      vPillH: 28 * is,
+      pillRx: 5 * is,
+      rotationR: 12 * is,
+      rotationIconSize: 15 * is,
+      minGap: 4 * is,
+    };
+  }
   return {
     scale: is,
     cornerR: HANDLE_RADIUS * is,
@@ -98,11 +117,13 @@ export function getAdaptiveSelectionHandleSpec({
   padding = 2,
   // Revision clouds in bbox mode: never cull a grabber, fall back to dots.
   alwaysAllHandles = false,
+  // The phone's larger grabbers (getSelectionHandleVisualMetrics).
+  phone = false,
 }) {
   const width = Math.max(0, Number(bboxWidth) || 0);
   const height = Math.max(0, Number(bboxHeight) || 0);
   const pad = Math.max(0, Number(padding) || 0);
-  const metrics = getSelectionHandleVisualMetrics(inverseScale);
+  const metrics = getSelectionHandleVisualMetrics(inverseScale, { phone });
 
   const boxW = width + pad * 2;
   const boxH = height + pad * 2;
