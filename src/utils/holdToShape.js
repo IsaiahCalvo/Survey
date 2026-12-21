@@ -3,6 +3,8 @@ export const SMART_INK_HOLD_MS = 450;
 /** How far (screen px) the pen may drift while resting. */
 export const SMART_INK_STILL_PX = 6;
 
+import { turnHeldShapeOutline } from './heldShapeAdjust.js';
+
 const MIN_LINE_LENGTH = 20; // page units
 const MIN_BOX_SIDE = 12;
 const ELLIPSE_STEPS = 64;
@@ -192,7 +194,7 @@ export function fittedPreviewPoints(fit) {
   if (fit.kind === 'line') return [s, e];
   if (fit.kind === 'arrow') return [s, e, fit.wings[0], e, fit.wings[1]];
   if (fit.kind === 'triangle') return [...fit.vertices, fit.vertices[0]];
-  if (fit.kind === 'rect') return [s, { x: e.x, y: s.y }, e, { x: s.x, y: e.y }, s];
+  if (fit.kind === 'rect') return turnHeldShapeOutline([s, { x: e.x, y: s.y }, e, { x: s.x, y: e.y }, s], fit);
   const cx = (s.x + e.x) / 2;
   const cy = (s.y + e.y) / 2;
   const a = Math.abs(e.x - s.x) / 2;
@@ -202,5 +204,5 @@ export function fittedPreviewPoints(fit) {
     const t = (i / ELLIPSE_STEPS) * Math.PI * 2;
     out.push({ x: cx + a * Math.cos(t), y: cy + c * Math.sin(t) });
   }
-  return out;
+  return turnHeldShapeOutline(out, fit);
 }

@@ -609,6 +609,9 @@ export const FEATURE_FLAGS = Object.freeze({
   'pen-types': Object.freeze({
     label: "Pen types: Drawboard's Basic (fixed), Pro (pressure or speed) and Calligraphy (direction) pens",
     stage: 'rollout',
+    // On for everyone (live table); without this a first visit and the
+    // try-out showed the Pen sheet with no pen types (KAL-965).
+    defaultOn: true,
   }),
   'typing-undo': Object.freeze({
     label: 'Undo while typing steps back one word at a time, not the whole typing session',

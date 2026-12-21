@@ -145,3 +145,51 @@ test('hold to shape: with the preference off a resting stroke stays ink', async 
     await admin.storage.from('documents').remove([doc.path]);
   }
 });
+
+// Drawboard ("Advanced ink"): keep holding after the snap and drag. The line
+// pivots on its start to the finger; a box grows about its centre.
+test('hold to shape, then drag: the line follows the pen and the box grows', async ({ page }) => {
+  test.setTimeout(180_000);
+  const admin = adminClient();
+  const owner = await apiClientFor(E2E_ACCOUNTS.owner);
+  const doc = await seedDoc(admin, owner, 'Smart ink drag');
+  try {
+    await page.setViewportSize({ width: 1400, height: 900 });
+    await signIn(page, E2E_ACCOUNTS.owner);
+    await openDoc(page, doc);
+    await page.keyboard.press('p');
+    const box = await page.locator('.survey-pdfjs-page-div[data-page-number="1"]').boundingBox();
+    const at = ([x, y]) => ({ x: box.x + (box.width * x) / 612, y: box.y + (box.height * y) / 792 });
+    const held = async (pts, to) => {
+      await page.mouse.move(at(pts[0]).x, at(pts[0]).y);
+      await page.mouse.down();
+      for (const p of pts.slice(1)) await page.mouse.move(at(p).x, at(p).y, { steps: 10 });
+      await page.waitForTimeout(800);
+      await expect(page.locator('.freehand-creation-preview[data-smart-ink]')).toHaveCount(1);
+      await page.mouse.move(at(to).x, at(to).y, { steps: 12 });
+      await expect(page.locator('.freehand-creation-preview[data-smart-ink]')).toHaveCount(1);
+      await page.mouse.up();
+    };
+    await held([[100, 450], [500, 450]], [400, 650]);
+    await expect.poll(() => markKinds(page)).toEqual(['line']);
+    // Where a mark sits, in page units (612 x 792).
+    const pageBox = async (selector) => {
+      const b = await page.locator(selector).first().boundingBox();
+      const k = 612 / box.width;
+      return { left: (b.x - box.x) * k, top: (b.y - box.y) * k, width: b.width * k, height: b.height * k };
+    };
+    const line = await pageBox(`${MARKS} line`);
+    expect(Math.abs(line.left - 100)).toBeLessThan(10);
+    expect(Math.abs(line.left + line.width - 400)).toBeLessThan(10);
+    expect(Math.abs(line.top + line.height - 650)).toBeLessThan(10);
+
+    // Grabbed at the top-left corner and pulled out: about 1.6 times as big.
+    await held([[120, 100], [320, 100], [320, 220], [120, 220], [122, 106]], [60, 70]);
+    await expect.poll(() => markKinds(page)).toEqual(['line', 'rect']);
+    const rect = await pageBox(`${MARKS} rect:not([fill="none"][stroke="none"])`);
+    expect(rect.width).toBeGreaterThan(280);
+  } finally {
+    await admin.from('documents').delete().eq('id', doc.id);
+    await admin.storage.from('documents').remove([doc.path]);
+  }
+});
