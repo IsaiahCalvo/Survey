@@ -19,6 +19,7 @@ import {
   glideDistance,
   isGlideSlowEnoughToSharpen,
   panEventTime,
+  TOUCH_PAN_MOMENTUM,
 } from '../src/utils/panMomentum.js';
 
 const TAU = PAN_MOMENTUM_DEFAULTS.decayTauMs;
@@ -571,9 +572,11 @@ test('pages may sharpen once a glide is under GLIDE_SHARPEN_SPEED', () => {
   assert.ok(slowFor > 450 && slowFor < 650, `slow tail ${slowFor} ms`);
 });
 
-test('the viewer gives finger and mouse the same glide and lets a slowing finger glide sharpen', async () => {
+test('the viewer gives finger and mouse one glide runner (a finger on the iPhone curve) and lets a slowing finger glide sharpen', async () => {
   const source = await readFile(new URL('../src/components/PdfjsViewerContainer.jsx', import.meta.url), 'utf8');
-  assert.match(source, /getPanMomentumRunner\(\)\.start\(fingerVelocityX, fingerVelocityY\)/);
+  assert.match(source, /getPanMomentumRunner\(\)\.start\(fingerVelocityX, fingerVelocityY, touch \? TOUCH_PAN_MOMENTUM : undefined\)/);
+  // Both finger releases (one-finger pan, two fingers off a pinch) launch on the iPhone curve.
+  assert.equal(source.match(/release\(panEventTime\(event\), TOUCH_PAN_MOMENTUM\)/g)?.length, 2);
   assert.match(source, /\{ elastic: release\.elastic, touch: true \}/);
   assert.match(source, /return !\(kind === 'sharpen' && glideSettlingRef\.current\);/);
   // The quiet pump (which clears data-pdfjs-moving) still waits for the page to be still.
@@ -609,7 +612,7 @@ test('the first glide frame moves a whole frame even when the release lands just
 
 // A whole drag at a steady `speed` px/ms on a 120 Hz (8 ms) clock, then a lift
 // `liftMs` after the last move; returns the glide the runner then plays.
-function flick({ speed, ms = 150, liftMs = 8, ease = false, frameMs = 16 }) {
+function flick({ speed, ms = 150, liftMs = 8, ease = false, frameMs = 16, touch = false }) {
   const tracker = createPanVelocityTracker();
   tracker.start(0, 0, 0);
   let t = 0;
@@ -618,11 +621,11 @@ function flick({ speed, ms = 150, liftMs = 8, ease = false, frameMs = 16 }) {
     const k = ease ? 1 - (1 - u) ** 3 : u;
     tracker.move(0, -speed * ms * k, t + 8);
   }
-  const { vx, vy } = tracker.release(t + liftMs);
+  const { vx, vy } = tracker.release(t + liftMs, touch ? TOUCH_PAN_MOMENTUM : undefined);
   const surface = createFakeSurface({ top: 200000, maxTop: 900000 });
   surface.state.frameMs = frameMs;
   const runner = makeRunner(surface);
-  const started = runner.start(vx, vy);
+  const started = runner.start(vx, vy, touch ? TOUCH_PAN_MOMENTUM : undefined);
   const frames = started ? surface.pump(100000) : 0;
   return { distance: surface.state.top - 200000, ms: frames * frameMs, vy };
 }
@@ -642,6 +645,31 @@ test('flick glide distance and duration land within 15% of Drawboard for every f
     assert.ok(Math.abs(g.distance / px - 1) <= 0.15, `${speed} px/ms: ${Math.round(g.distance)} px vs Drawboard ${px}`);
     assert.ok(Math.abs(g.ms / ms - 1) <= 0.15, `${speed} px/ms: ${g.ms} ms vs Drawboard ${ms}`);
   }
+});
+
+test('a finger flick glides like Drawboard PDF on the iPhone: plain iOS, no boost, a long soft stop', () => {
+  // Drawboard PDF 5.16 on Isaiah's iPhone, filmed frame by frame 2026-12-21
+  // (phone-polish-eval/zoom-flick/drawboard/flicks.csv, session5-series.txt):
+  // [finger pt/ms at release, glide pt after release, glide ms].
+  const drawboard = [
+    [0.65, 370, 2200],
+    [1.3, 630, 2600],
+  ];
+  for (const [speed, px, ms] of drawboard) {
+    const g = flick({ speed, touch: true });
+    // 20%: the filmed time constant itself spread 460-575 ms across flicks.
+    assert.ok(Math.abs(g.distance / px - 1) <= 0.2, `${speed} pt/ms: ${Math.round(g.distance)} vs Drawboard ${px}`);
+    assert.ok(Math.abs(g.ms / ms - 1) <= 0.2, `${speed} pt/ms: ${g.ms} ms vs Drawboard ${ms}`);
+  }
+  // No boost on a finger: the glide is the release speed x the iOS time
+  // constant, so a hard flick goes twice as far as one half as fast, not
+  // the 2.3x the boosted mouse curve gives.
+  const hard = flick({ speed: 4, touch: true });
+  assert.ok(Math.abs(hard.distance / (4 * IOS_DECELERATION_TAU_MS) - 1) <= 0.05, `4 pt/ms: ${Math.round(hard.distance)}`);
+  const ratio = hard.distance / flick({ speed: 2, touch: true }).distance;
+  assert.ok(ratio > 1.9 && ratio < 2.1, `4 vs 2 pt/ms: x${ratio.toFixed(2)}`);
+  // The mouse keeps the curve measured on Drawboard's web app.
+  assert.ok(flick({ speed: 4 }).distance > hard.distance * 1.8);
 });
 
 test('a drag that slows to a stop, a slow placement or a rest before lifting does not glide', () => {

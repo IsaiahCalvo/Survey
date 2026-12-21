@@ -469,7 +469,7 @@ test('mobile pan keeps two-axis velocity and coasts after release', () => {
   // 2026-10-27 (pan axis rules): the glide keeps the rail the drag ended on.
   assert.match(PDFJS_VIEWER_SOURCE, /const railed = panAxisSnapRef\.current\.release\(velocityX, velocityY\);\s*const release = releaseElasticPan\(railed\.vx, railed\.vy\);\s*releaseLayoutShift\(\);\s*startPanInertia\(release\.vx, release\.vy, \{ elastic: release\.elastic, touch: true \}\);/);
   assert.match(PDFJS_VIEWER_SOURCE, /resolveEdgeRelease\(\{/);
-  assert.match(PDFJS_VIEWER_SOURCE, /panVelocityRef\.current\.release\(panEventTime\(event\)\)/);
+  assert.match(PDFJS_VIEWER_SOURCE, /panVelocityRef\.current\.release\(panEventTime\(event\), TOUCH_PAN_MOMENTUM\)/);
   assert.match(PDFJS_VIEWER_SOURCE, /PDF pan coast distance/);
   assert.match(PAN_MOMENTUM_SOURCE, /samples\.push\(\{ x, y, at \}\)/);
   assert.match(PAN_MOMENTUM_SOURCE, /Math\.hypot\(x, y\)/);
