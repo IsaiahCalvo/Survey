@@ -491,7 +491,9 @@ test('width readout: the Width control, shells and viewer handlers all carry the
   // a dropdown of the same preset list, so it never takes a typed draft and has
   // no decimal contract to carry; the sheet's field, where a width IS typed, is
   // unchanged. 3 -> 2: the import plus the one remaining typed control.
-  assert.equal((mobile.match(/ANNOTATION_WIDTH_DECIMALS/g) || []).length, 2, 'the mobile sheet Width control');
+  // 2 -> 3 (owner 2026-12-21, a width slides to any size): the sheet's Width
+  // slider now lands on the same decimal steps as the typed field.
+  assert.equal((mobile.match(/ANNOTATION_WIDTH_DECIMALS/g) || []).length, 3, 'the mobile sheet Width control and its slider');
   const viewer = read('../src/PDFViewer.jsx');
   const change = viewer.slice(viewer.indexOf('const handleStrokeWidthInputChange'), viewer.indexOf('const handleStrokeWidthInputBlur'));
   const blur = viewer.slice(viewer.indexOf('const handleStrokeWidthInputBlur'), viewer.indexOf('// Handle eraser size input changes'));

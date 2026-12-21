@@ -22,7 +22,12 @@ import {
   swatchCheckInk,
   swatchRingColour,
 } from '../utils/quickStylePresets';
-import { normalizeAnnotationSize, sanitizeAnnotationSizeDraft } from '../utils/annotationSize';
+import {
+  normalizeAnnotationSize,
+  sanitizeAnnotationSizeDraft,
+  sizeSliderFractionOf,
+  sizeSliderValueAt,
+} from '../utils/annotationSize';
 
 const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
 
@@ -249,18 +254,37 @@ const fractionOf = (stops, value) => {
  * grows left to right, a thumb that snaps to the presets, `onSlide(value)` on
  * every step and `onRelease(value)` once at the end. `value` null = mixed
  * (picked marks of different sizes): no thumb until one is chosen.
+ * `continuous` ({ decimals }) - owner 2026-12-21: a line width slides to any
+ * size from the first stop to the last, not only the presets, on the same
+ * log scale as the desktop size card (utils/annotationSize.js).
  */
-export function SheetScaleSlider({ ariaLabel, stops, value, unit = '', onSlide, onRelease }) {
+export function SheetScaleSlider({ ariaLabel, stops, value, unit = '', continuous = null, onSlide, onRelease }) {
   const sorted = [...new Set(stops.map(Number))].sort((a, b) => a - b);
   const last = sorted.length - 1;
-  const fraction = value === null || value === undefined || value === '' ? null : fractionOf(sorted, value);
+  const lo = sorted[0];
+  const hi = sorted[last];
+  const fraction = value === null || value === undefined || value === ''
+    ? null
+    : (continuous ? sizeSliderFractionOf(value, lo, hi) : fractionOf(sorted, value));
   const { ref, handlers } = useSliderDrag({
-    fractionToValue: (t) => sorted[clamp(Math.round(t * last), 0, last)],
+    fractionToValue: (t) => (continuous
+      ? sizeSliderValueAt(t, lo, hi, continuous.decimals ?? 0)
+      : sorted[clamp(Math.round(t * last), 0, last)]),
     onMove: (next) => onSlide?.(next),
     onRelease: (next) => onRelease?.(next),
   });
   const index = fraction === null ? -1 : Math.round(fraction * last);
   const stepTo = (i) => { const next = sorted[clamp(i, 0, last)]; onSlide?.(next); onRelease?.(next); };
+  // A continuous slider steps by its own unit (half a point under 10 when
+  // the width keeps a decimal), not preset to preset.
+  const stepBy = (direction) => {
+    const base = Number.isFinite(Number(value)) && value !== '' && value !== null ? Number(value) : lo;
+    const decimals = continuous?.decimals ?? 0;
+    const step = decimals > 0 && (direction > 0 ? base : base - 0.5) < 10 ? 0.5 : 1;
+    const next = normalizeAnnotationSize(base + direction * step, lo, hi, decimals);
+    onSlide?.(next);
+    onRelease?.(next);
+  };
   return (
     <div
       ref={ref}
@@ -274,7 +298,7 @@ export function SheetScaleSlider({ ariaLabel, stops, value, unit = '', onSlide, 
       aria-valuetext={fraction === null ? 'Mixed' : `${value}${unit ? ` ${unit}` : ''}`}
       onKeyDown={(event) => {
         const delta = { ArrowLeft: -1, ArrowDown: -1, ArrowRight: 1, ArrowUp: 1 }[event.key];
-        if (delta) { event.preventDefault(); stepTo((index < 0 ? 0 : index) + delta); }
+        if (delta) { event.preventDefault(); if (continuous) stepBy(delta); else stepTo((index < 0 ? 0 : index) + delta); }
         else if (event.key === 'Home') { event.preventDefault(); stepTo(0); }
         else if (event.key === 'End') { event.preventDefault(); stepTo(last); }
       }}

@@ -5,6 +5,8 @@ import {
   getAnnotationSizePreviewThickness,
   normalizeAnnotationSize,
   sanitizeAnnotationSizeDraft,
+  sizeSliderFractionOf,
+  sizeSliderValueAt,
 } from '../utils/annotationSize';
 import Icon from '../Icons';
 import { useTooltip } from './Tooltip';
@@ -256,6 +258,7 @@ export default function AnnotationSizeControl({
               previewShape={previewShape}
               inputProps={inputProps}
               allowsDecimals={allowsDecimals}
+              onDraft={(next) => updateDraft(String(next))}
               onCommit={commit}
             />
           ) : (
@@ -307,8 +310,10 @@ export default function AnnotationSizeControl({
 /**
  * The pill's menu (owner 2026-10-22: the old 12-row list "looks like shit";
  * keep the dropdown and the typed number). Owner 2026-10-28: "a little
- * simpler" - the paper sample and the slider are gone. The card is the typed
- * number and the quick picks under it, nothing else.
+ * simpler" - the paper sample is gone. Owner 2026-12-21: "we only have toggle
+ * options, but we should be able to use a slider" - so the card is the typed
+ * number, a slider under it (any size, not only the picks), then the quick
+ * picks.
  */
 function SizeCard({
   label,
@@ -322,6 +327,7 @@ function SizeCard({
   previewShape,
   inputProps,
   allowsDecimals,
+  onDraft,
   onCommit,
 }) {
   const [focusedChip, setFocusedChip] = useState(() => Math.max(0, presets.findIndex((p) => p === Number(valueText))));
@@ -366,6 +372,17 @@ function SizeCard({
         {unit ? <span className="annotation-size-card__unit" aria-hidden="true">{unit}</span> : null}
       </label>
 
+      <SizeSlider
+        label={label}
+        unit={unit}
+        min={Math.max(min, presets[0] ?? min)}
+        max={Math.min(max, presets[presets.length - 1] ?? max)}
+        decimals={decimals}
+        value={mixed ? null : valueText}
+        onSlide={onDraft}
+        onRelease={(next) => onCommit(String(next))}
+      />
+
       <div className="annotation-size-card__chips" role="listbox" aria-label={`${label} presets`}>
         {presets.map((preset, index) => {
           const active = !mixed && Number(valueText) === preset;
@@ -401,6 +418,95 @@ function SizeCard({
           );
         })}
       </div>
+    </div>
+  );
+}
+
+/**
+ * The size card's slider: a wedge that grows left to right, filled to the
+ * thumb (the phone sheet's look), on a log scale (utils/annotationSize.js
+ * sizeSliderValueAt). Each move previews (`onSlide`, a draft); letting go
+ * commits once (`onRelease`), so one drag is one undo step.
+ */
+function SizeSlider({ label, unit, min, max, decimals, value, onSlide, onRelease }) {
+  const ref = useRef(null);
+  const drag = useRef({ id: null, last: null });
+  const [local, setLocal] = useState(null);
+  const shown = local ?? value;
+  const fraction = sizeSliderFractionOf(shown, min, max);
+  const valueAt = (clientX) => {
+    const rect = ref.current.getBoundingClientRect();
+    const inset = 9;
+    const t = (clientX - rect.left - inset) / Math.max(1, rect.width - 2 * inset);
+    return sizeSliderValueAt(t, min, max, decimals);
+  };
+  const end = (event) => {
+    if (drag.current.id === null || (event && event.pointerId !== drag.current.id)) return;
+    const { last } = drag.current;
+    drag.current = { id: null, last: null };
+    setLocal(null);
+    if (last !== null) onRelease?.(last);
+  };
+  const stepBy = (direction) => {
+    const current = Number(value);
+    const base = Number.isFinite(current) ? current : min;
+    const step = decimals > 0 && (direction > 0 ? base : base - 0.5) < 10 ? 0.5 : 1;
+    const next = normalizeAnnotationSize(base + direction * step, min, max, decimals);
+    onSlide?.(next);
+    onRelease?.(next);
+  };
+  return (
+    <div
+      ref={ref}
+      className="annotation-size-card__slider"
+      role="slider"
+      tabIndex={0}
+      aria-label={`${label} slider`}
+      aria-valuemin={min}
+      aria-valuemax={max}
+      aria-valuenow={fraction === null ? undefined : Number(shown)}
+      aria-valuetext={fraction === null ? 'Mixed' : `${shown}${unit ? ` ${unit}` : ''}`}
+      data-size-slider="true"
+      onKeyDown={(event) => {
+        const direction = { ArrowLeft: -1, ArrowDown: -1, ArrowRight: 1, ArrowUp: 1 }[event.key];
+        if (direction) { event.preventDefault(); stepBy(direction); }
+        else if (event.key === 'Home') { event.preventDefault(); onSlide?.(min); onRelease?.(min); }
+        else if (event.key === 'End') { event.preventDefault(); onSlide?.(max); onRelease?.(max); }
+      }}
+      onPointerDown={(event) => {
+        if (event.button !== undefined && event.button !== 0) return;
+        event.currentTarget.setPointerCapture?.(event.pointerId);
+        const next = valueAt(event.clientX);
+        drag.current = { id: event.pointerId, last: next };
+        setLocal(next);
+        onSlide?.(next);
+      }}
+      onPointerMove={(event) => {
+        if (drag.current.id !== event.pointerId) return;
+        const next = valueAt(event.clientX);
+        if (next === drag.current.last) return;
+        drag.current.last = next;
+        setLocal(next);
+        onSlide?.(next);
+      }}
+      onPointerUp={end}
+      onPointerCancel={end}
+      onLostPointerCapture={end}
+    >
+      <span
+        className="annotation-size-card__track"
+        style={{ '--size-slider-at': fraction === null ? '0%' : `calc(9px + (100% - 18px) * ${fraction})` }}
+      >
+        <svg viewBox="0 0 100 12" preserveAspectRatio="none" aria-hidden="true">
+          <path className="annotation-size-card__wedge" d="M0 5.3 L100 0 L100 12 L0 6.7 Z" />
+        </svg>
+        <svg className="annotation-size-card__wedge-fill" viewBox="0 0 100 12" preserveAspectRatio="none" aria-hidden="true">
+          <path d="M0 5.3 L100 0 L100 12 L0 6.7 Z" />
+        </svg>
+        {fraction !== null && (
+          <span className="annotation-size-card__thumb" style={{ left: `calc(9px + (100% - 18px) * ${fraction})` }} />
+        )}
+      </span>
     </div>
   );
 }
