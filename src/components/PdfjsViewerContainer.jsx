@@ -46,7 +46,7 @@ import { extractPdfOutlineBookmarks } from '../utils/bookmarkOutline';
 import { resolvePinchCommitCursor, resolvePinchEndTransition } from '../utils/mobilePinchGesture';
 import { isSpaceTap, isSpaceTapBlockedTarget } from '../utils/spaceTapToggle';
 import { createFocusModalityTracker, spaceBelongsToFocusedControl } from '../utils/spaceKeyControls';
-import { createPanMomentumRunner, createPanVelocityTracker, decayFactor, isGlideSlowEnoughToSharpen, PAN_MOMENTUM_DEFAULTS, panEventTime, shouldStartPanMomentum } from '../utils/panMomentum';
+import { createPanMomentumRunner, createPanVelocityTracker, decayFactor, isGlideSlowEnoughToSharpen, PAN_MOMENTUM_DEFAULTS, panEventTime, shouldStartPanMomentum, TOUCH_PAN_MOMENTUM } from '../utils/panMomentum';
 import {
   ELASTIC_ZOOM_EASE_MS,
   WHEEL_OVERSCROLL_IDLE_MS,
@@ -4908,8 +4908,9 @@ const PdfjsViewerContainer = forwardRef(function PdfjsViewerContainer({
     const el = scrollerRef.current;
     panCoastOriginRef.current = { left: el?.scrollLeft || 0, top: el?.scrollTop || 0 };
     markPanCoast(panCoastOriginRef.current.left, panCoastOriginRef.current.top);
-    // Finger and mouse share one glide (utils/panMomentum.js).
-    const started = getPanMomentumRunner().start(fingerVelocityX, fingerVelocityY);
+    // Finger and mouse share one glide (utils/panMomentum.js); a finger's
+    // runs on to iOS's stop (TOUCH_PAN_MOMENTUM, Drawboard's iPhone app).
+    const started = getPanMomentumRunner().start(fingerVelocityX, fingerVelocityY, touch ? TOUCH_PAN_MOMENTUM : undefined);
     if (started) setPanInteraction(true);
     else restorePanInteraction();
     return started;
@@ -5841,7 +5842,7 @@ const PdfjsViewerContainer = forwardRef(function PdfjsViewerContainer({
           return;
         }
         const release = transition.glide
-          ? panVelocityRef.current.release(panEventTime(event))
+          ? panVelocityRef.current.release(panEventTime(event), TOUCH_PAN_MOMENTUM)
           : { vx: 0, vy: 0 };
         panVelocityRef.current.reset();
         mobileTouchRef.current = transition.nextMode ? { mode: transition.nextMode } : null;
@@ -5855,7 +5856,7 @@ const PdfjsViewerContainer = forwardRef(function PdfjsViewerContainer({
       }
 
       if (touchState.mode === 'pan' && touches.length === 0) {
-        const { vx: velocityX, vy: velocityY } = panVelocityRef.current.release(panEventTime(event));
+        const { vx: velocityX, vy: velocityY } = panVelocityRef.current.release(panEventTime(event), TOUCH_PAN_MOMENTUM);
         endTouchPan(velocityX, velocityY);
       }
     };

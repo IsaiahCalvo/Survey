@@ -71,6 +71,20 @@ export const PAN_MOMENTUM_DEFAULTS = Object.freeze({
   externalScrollEpsilonPx: 1.5,
 });
 
+// A finger on a phone or tablet glides the way Drawboard PDF's own iPhone app
+// does (filmed frame by frame on Isaiah's iPhone, 2026-12-21, KAL-964:
+// phone-polish-eval/zoom-flick/drawboard/flicks.csv): plain iOS. The page
+// keeps 0.998 of its speed per ms (tau 460-575 ms on every clean flick), a
+// flick is NOT carried further than the finger moved (0.65 pt/ms -> 370 pt,
+// 1.3 pt/ms -> ~630 pt: glide = speed x tau), and the glide runs on until it
+// is barely moving (~0.01 pt/ms, 2.2-2.6 s), not cut off at 0.09 px/ms.
+// The mouse keeps the boosted curve measured on Drawboard's web app.
+export const TOUCH_PAN_MOMENTUM = Object.freeze({
+  ...PAN_MOMENTUM_DEFAULTS,
+  flickBoostKnee: Infinity,
+  minRestSpeed: 0.015,
+});
+
 // Pages on screen that show a softer bitmap sharpen DURING a glide once it
 // has slowed under this speed (px/ms; 0.25 = 4 px a frame at 60 Hz), the way
 // iOS does, instead of only after it has fully stopped. Faster than this a
@@ -220,8 +234,11 @@ export function createPanVelocityTracker(config) {
      * faded by a rest before lifting (releaseIdleScale) and carried further
      * for a fast flick (flickLaunchSpeed). Zero when it is not a flick.
      */
-    release(at) {
+    release(at, releaseConfig) {
       if (!state) return { vx: 0, vy: 0 };
+      // The hand that let go picks the launch curve (TOUCH_PAN_MOMENTUM for a
+      // finger); the window and idle rules stay the tracker's own.
+      const launch = releaseConfig ? withDefaults(releaseConfig) : cfg;
       const gesture = state;
       reset();
       const idleScale = releaseIdleScale(at - gesture.lastTime, cfg);
@@ -248,7 +265,7 @@ export function createPanVelocityTracker(config) {
       const vy = ((last.y - anchor.y) / dt) * idleScale;
       if (!shouldStartPanMomentum(vx, vy, cfg)) return { vx: 0, vy: 0 };
       const speed = Math.hypot(vx, vy);
-      const boost = flickLaunchSpeed(speed, cfg) / speed;
+      const boost = flickLaunchSpeed(speed, launch) / speed;
       return { vx: vx * boost, vy: vy * boost };
     },
   };
@@ -278,6 +295,9 @@ export function createPanMomentumRunner({
   let vy = 0;
   let last = 0;
   let firstTick = false;
+  // The speed this glide stops at; a finger's glide runs on longer than a
+  // mouse's (start options).
+  let restSpeed = cfg.minRestSpeed;
   // Where the surface stood after the runner's own last write. Used to notice
   // that somebody else moved the scroller between frames.
   let written = null;
@@ -316,7 +336,7 @@ export function createPanMomentumRunner({
     vx *= decay;
     vy *= decay;
     onFrame?.({ left: after.left, top: after.top, vx, vy });
-    if (isPanMomentumAtRest(vx, vy, cfg)) {
+    if (Math.hypot(vx, vy) < restSpeed) {
       stop('settled');
       return;
     }
@@ -329,12 +349,13 @@ export function createPanMomentumRunner({
      * Start a glide at the launch velocity (px/ms, pointer direction).
      * @returns {boolean} true when a coast actually started.
      */
-    start(releaseVx, releaseVy) {
+    start(releaseVx, releaseVy, { minRestSpeed } = {}) {
       if (handle) cancelFrame(handle);
       handle = 0;
       vx = Number(releaseVx) || 0;
       vy = Number(releaseVy) || 0;
       written = null;
+      restSpeed = Number.isFinite(minRestSpeed) && minRestSpeed > 0 ? minRestSpeed : cfg.minRestSpeed;
       // A launch that is already at rest is no glide (an elastic release may
       // hand over any speed, so this is the runner's own floor).
       if (isPanMomentumAtRest(vx, vy, cfg)) {
