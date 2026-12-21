@@ -5,6 +5,18 @@
 -- format.cloudIntensity (apps/web/src/lib/text-format.ts normalizeTextFormat).
 -- This check refused both keys, so every mark with a dashed, dotted or cloud
 -- frame failed to save on the server and sat in the phone's retry queue.
+--
+-- A database without schema walkthru_private (Survey's local test stack)
+-- skips this file cleanly. It can run twice.
+do $walkthru_text_frame_line_style$
+begin
+  if to_regnamespace('walkthru_private') is null
+     or to_regprocedure('walkthru_private.annotation_text_format_valid(jsonb)') is null then
+    raise notice 'Walkthru text frame line style skipped: schema walkthru_private is not in this database';
+    return;
+  end if;
+
+  execute $sql$
 -- Same check as before, plus the two keys with the app's own limits.
 create or replace function walkthru_private.annotation_text_format_valid(p_format jsonb)
 returns boolean
@@ -45,3 +57,6 @@ begin
 exception when others then return false;
 end;
 $function$;
+  $sql$;
+end
+$walkthru_text_frame_line_style$;
