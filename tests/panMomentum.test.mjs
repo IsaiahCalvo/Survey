@@ -727,5 +727,6 @@ test('Pan tool: a press the selection grab claimed drags only the mark, and any 
   assert.match(source, /if \(touchState\?\.mode === 'pan' && isSelectionGrabPress\(event\)\) \{\s*panVelocityRef\.current\.reset\(\);\s*endTouchPan\(0, 0\);/);
   // Pinch is untouched: two fingers still reach startPinch.
   assert.match(touchStart, /const touches = acceptedTouches\(event\.touches\);/);
-  assert.match(touchStart, /if \(touches\.length >= 2\) \{\s*event\.stopPropagation\(\);\s*startPinch\(touches\);/);
+  // (A finger landing on a pinch already under way rejoins it.)
+  assert.match(touchStart, /if \(touches\.length >= 2\) \{\s*event\.stopPropagation\(\);[\s\S]{0,160}?else startPinch\(touches\);/);
 });

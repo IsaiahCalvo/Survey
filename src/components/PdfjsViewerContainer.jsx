@@ -46,7 +46,7 @@ import { extractPdfOutlineBookmarks } from '../utils/bookmarkOutline';
 import { resolvePinchCommitCursor, resolvePinchEndTransition } from '../utils/mobilePinchGesture';
 import { isSpaceTap, isSpaceTapBlockedTarget } from '../utils/spaceTapToggle';
 import { createFocusModalityTracker, spaceBelongsToFocusedControl } from '../utils/spaceKeyControls';
-import { createPanMomentumRunner, createPanVelocityTracker, isGlideSlowEnoughToSharpen, PAN_MOMENTUM_DEFAULTS, panEventTime } from '../utils/panMomentum';
+import { createPanMomentumRunner, createPanVelocityTracker, decayFactor, isGlideSlowEnoughToSharpen, PAN_MOMENTUM_DEFAULTS, panEventTime, shouldStartPanMomentum } from '../utils/panMomentum';
 import {
   ELASTIC_ZOOM_EASE_MS,
   WHEEL_OVERSCROLL_IDLE_MS,
@@ -5371,8 +5371,16 @@ const PdfjsViewerContainer = forwardRef(function PdfjsViewerContainer({
         rawScale: scaleRef.current,
         lastCenterX: center.x,
         lastCenterY: center.y,
+        // Where the fingers' point sits from the fingers' true centre. A finger
+        // lifting or landing mid-gesture moves the true centre in one step;
+        // this offset takes that step back out, so the page never jumps.
+        cursorOffsetX: 0,
+        cursorOffsetY: 0,
         minPresentedLiveZoom: 1,
       };
+      // The fingers' point is tracked like a one-finger pan, so letting go
+      // while it moves glides on (iOS).
+      panVelocityRef.current.start(center.x, center.y, performance.now());
       gestureRef.current = {
         elastic,
         originScale: scaleRef.current,
@@ -5473,6 +5481,50 @@ const PdfjsViewerContainer = forwardRef(function PdfjsViewerContainer({
       startPanInertia(release.vx, release.vy, { elastic: release.elastic, touch: true });
     };
 
+    // A finger lifts or lands while a pinch runs (iOS UIScrollView): the
+    // gesture goes on with the fingers left on the glass. One finger left
+    // keeps the zoom and moves the page; a finger landing again picks the
+    // zoom up from where it is. The fingers' point carries on from where it
+    // was, so nothing jumps.
+    const rebasePinchFingers = (touchState, touches) => {
+      if (!touchState || !touches?.length) return;
+      const rect = el.getBoundingClientRect();
+      const lastX = Number.isFinite(touchState.lastCenterX) ? touchState.lastCenterX : 0;
+      const lastY = Number.isFinite(touchState.lastCenterY) ? touchState.lastCenterY : 0;
+      if (touches.length >= 2) {
+        const center = getTouchCenter(touches, rect);
+        touchState.startDistance = Math.max(1, getTouchDistance(touches));
+        touchState.rawBaseScale = gestureRef.current?.elastic && Number.isFinite(touchState.rawScale)
+          ? touchState.rawScale
+          : scaleRef.current * liveZoomRef.current;
+        touchState.cursorOffsetX = lastX - center.x;
+        touchState.cursorOffsetY = lastY - center.y;
+        return;
+      }
+      touchState.cursorOffsetX = lastX - (touches[0].clientX - rect.left);
+      touchState.cursorOffsetY = lastY - (touches[0].clientY - rect.top);
+    };
+
+    // Both fingers lifted while the fingers' point was moving: the page
+    // glides on like a one-finger flick. A zoom change lays the page out
+    // again first (pendingAnchorRef), so the glide waits for that layout
+    // and starts at the speed it would have by then. A zoom that went past a
+    // limit or an edge springs home instead (no glide).
+    const glideAfterPinch = (vx, vy) => {
+      if (elasticRef.current || !shouldStartPanMomentum(vx, vy, PAN_MOMENTUM_DEFAULTS)) return;
+      const liftedAt = performance.now();
+      const go = () => {
+        if (mobileTouchRef.current || gestureRef.current) return; // a new touch took over
+        const waited = performance.now() - liftedAt;
+        if (pendingAnchorRef.current && waited < 400) { requestAnimationFrame(go); return; }
+        const k = decayFactor(waited);
+        startPanInertia(vx * k, vy * k, { elastic: !prefersReducedMotion(), touch: true });
+      };
+      // Same zoom (a two-finger pan): the scroll is already placed, so the
+      // glide starts now, with no still frame between the lift and the glide.
+      go();
+    };
+
     // Keep rejected contacts out of pan and pinch until they leave the glass.
     const rejectedTouches = new Set();
     const acceptedTouches = (list) => Array.from(list || []).filter((touch) => !rejectedTouches.has(touch.identifier));
@@ -5549,7 +5601,8 @@ const PdfjsViewerContainer = forwardRef(function PdfjsViewerContainer({
       event.preventDefault();
       if (touches.length >= 2) {
         event.stopPropagation();
-        startPinch(touches);
+        if (mobileTouchRef.current?.mode === 'pinch') rebasePinchFingers(mobileTouchRef.current, touches);
+        else startPinch(touches);
         return;
       }
       // A pen drag the pointer path already pans (Pan tool, the grey margin)
@@ -5630,6 +5683,9 @@ const PdfjsViewerContainer = forwardRef(function PdfjsViewerContainer({
 
         const rect = el.getBoundingClientRect();
         const center = getTouchCenter(touches, rect);
+        center.x += touchState.cursorOffsetX || 0;
+        center.y += touchState.cursorOffsetY || 0;
+        panVelocityRef.current.move(center.x, center.y, panEventTime(event));
         const committedScale = scaleRef.current;
         const maxScale = getMaximumScaleForLayout(dimsPtRef.current, isMobileSurface);
         const distance = Math.max(1, getTouchDistance(touches));
@@ -5703,6 +5759,23 @@ const PdfjsViewerContainer = forwardRef(function PdfjsViewerContainer({
       }
 
       const touchState = mobileTouchRef.current;
+      if (touchState?.mode === 'pinch' && touches.length === 1) {
+        // One finger left on the glass after a pinch keeps moving the page at
+        // the zoom the pinch reached (iOS); it was frozen before.
+        event.stopPropagation();
+        const rect = el.getBoundingClientRect();
+        const x = touches[0].clientX - rect.left + (touchState.cursorOffsetX || 0);
+        const y = touches[0].clientY - rect.top + (touchState.cursorOffsetY || 0);
+        touchState.lastCenterX = x;
+        touchState.lastCenterY = y;
+        if (gestureRef.current) {
+          gestureRef.current.currentCursorX = x;
+          gestureRef.current.currentCursorY = y;
+        }
+        panVelocityRef.current.move(x, y, panEventTime(event));
+        if (!wheelRafRef.current) wheelRafRef.current = requestAnimationFrame(applyWheelZoom);
+        return;
+      }
       if (touchState?.mode === 'pinch' || touchState?.mode === 'pinch-release') {
         event.stopPropagation();
         return;
@@ -5762,14 +5835,22 @@ const PdfjsViewerContainer = forwardRef(function PdfjsViewerContainer({
 
       event.stopPropagation();
       if (touchState.mode === 'pinch' || touchState.mode === 'pinch-release') {
-        panVelocityRef.current.reset();
         const transition = resolvePinchEndTransition(touchState.mode, touches.length);
+        if (transition.rebase) {
+          rebasePinchFingers(touchState, touches);
+          return;
+        }
+        const release = transition.glide
+          ? panVelocityRef.current.release(panEventTime(event))
+          : { vx: 0, vy: 0 };
+        panVelocityRef.current.reset();
         mobileTouchRef.current = transition.nextMode ? { mode: transition.nextMode } : null;
         suppressMobileTouchUntilRef.current = performance.now() + 450;
         setMobileTouchMode(transition.nextMode);
         setPanInteraction(false);
         if (transition.commit) commitGesture();
         releaseLayoutShift();
+        if (transition.glide) glideAfterPinch(release.vx, release.vy);
         return;
       }
 

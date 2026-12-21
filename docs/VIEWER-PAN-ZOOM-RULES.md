@@ -59,6 +59,15 @@ the live app driven headless with mouse, touchpad (wheel) and drag input.
    notches stop hard. Code: `getWidthFitMinimumScale` in
    `src/utils/pdfZoomMath.js`.
 
+6. **A pinch goes on with the fingers left** (owner 2026-12-21, KAL-964, as
+   iOS and Drawboard on the iPhone). Lift one finger mid-pinch and the other
+   keeps moving the page at the zoom reached; put a finger back down and the
+   pinch picks up again. Neither step moves the page. Letting go of a pinch
+   or a two-finger drag while the fingers still move glides on like a
+   one-finger flick (`resolvePinchEndTransition` in
+   `src/utils/mobilePinchGesture.js`). Measured with real touch events:
+   project files `phone-polish-eval/zoom-flick/`.
+
 ## Where Survey differs from Drawboard, and why
 
 | Drawboard | Survey | Why |
