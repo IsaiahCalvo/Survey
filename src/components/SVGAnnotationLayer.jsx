@@ -193,6 +193,7 @@ import { resolveMidpointHandlePosition } from '../utils/lineDragMath.js';
 import { buildArrowheadRenderSpec, resolveLineEndingStyles, arrowheadShapePathD } from '../utils/lineRenderHelpers.js';
 import { lineEndingCreateOptions } from '../utils/lineEndingDefaults.js';
 import { activePenType, penWidthFactors, smoothPenInputPoints } from '../utils/penTypes.js';
+import { smoothInkCenterline } from '../utils/inkSmoothing.js';
 import { variableWidthPreviewD } from '../utils/penWidthInk.js';
 import { getCurvedPath, distanceToLineSegment, getCurveEndAngle } from '../utils/lineGeometry.js';
 import { ARROWHEAD_STYLES } from './Callout/types';
@@ -9441,7 +9442,11 @@ const SVGAnnotationLayerBody = memo(({
           className="freehand-creation-preview"
           data-preview-tick={shapeCreation.tick}
           data-smart-ink={smartInkRef.current.fit ? smartInkRef.current.fit.kind : undefined}
-          points={(fittedPreviewPoints(smartInkRef.current.fit) || freehandPointsRef.current).map((point) => `${point.x},${point.y}`).join(' ')}
+          points={(fittedPreviewPoints(smartInkRef.current.fit)
+            || (shapeCreation.tool === 'survey-marker-freehand'
+              ? freehandPointsRef.current
+              : smoothInkCenterline(freehandPointsRef.current))
+          ).map((point) => `${point.x},${point.y}`).join(' ')}
           fill="none"
           stroke={shapeCreation.tool === 'highlighter' ? highlightColor
             : shapeCreation.tool === 'survey-marker-freehand' ? (surveyMarkerDrawColor || MARKER_FREEHAND_PREVIEW_COLOR)

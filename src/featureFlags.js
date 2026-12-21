@@ -359,6 +359,10 @@ export const FEATURE_FLAGS = Object.freeze({
   'tool-quick-colours': Object.freeze({
     label: 'Highlighter quick colours are highlighter colours (yellow, green, pink)',
     stage: 'rollout',
+    // On for everyone in /flags since 2026-11-17. Before the server answers
+    // (a try-out with no account, a first open on the phone) the highlighter
+    // strip showed the pen's red, blue and black (KAL-965).
+    defaultOn: true,
   }),
   'measure-keys': Object.freeze({
     label: 'Alt+Shift+L / P / A (and Q / V) pick a measure tool',

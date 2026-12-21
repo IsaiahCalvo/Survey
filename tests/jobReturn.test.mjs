@@ -405,7 +405,20 @@ test('#1602: getByPage() { objects } page shape, live pen strokes, and drawn rin
   const penMark = fromPageObj[0];
   assert.equal(penMark.kind, 'markup');
   assert.equal(penMark.color, '#d32f2f');
-  assert.deepEqual(penMark.points, [{ x: 0.1, y: 0.2 }, { x: 0.2, y: 0.3 }, { x: 0.3, y: 0.2 }]);
+  // The saved centerline is the smoothed curve through the samples
+  // (inkSmoothing.js): every sample is on it, in order, and it is one open
+  // line, not the ribbon's closed loop back to the start.
+  const samples = [{ x: 0.1, y: 0.2 }, { x: 0.2, y: 0.3 }, { x: 0.3, y: 0.2 }];
+  let from = 0;
+  for (const sample of samples) {
+    const at = penMark.points.findIndex((pt, i) => i >= from
+      && Math.abs(pt.x - sample.x) < 1e-6 && Math.abs(pt.y - sample.y) < 1e-6);
+    assert.ok(at >= 0, `sample ${JSON.stringify(sample)} is on the pen centerline`);
+    from = at + 1;
+  }
+  assert.deepEqual(penMark.points[0], samples[0]);
+  assert.deepEqual(penMark.points[penMark.points.length - 1], samples[2]);
+  assert.ok(penMark.points.every((pt) => pt.x >= 0.1 - 1e-9 && pt.x <= 0.3 + 1e-9 && pt.y >= 0.2 - 1e-9 && pt.y <= 0.32));
 
   // Drawn ring converts rgba() stroke to #d32f2f and stays near [0.4, 0.2] -> [0.6, 0.4].
   const ringMark = fromPageObj[1];
