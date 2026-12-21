@@ -950,11 +950,21 @@ html[data-native-shell="expo"] .mobile-pdf-header {
    every other tool — the gold glyph and nothing else — and the three modes live
    in the strip's Box / Lasso / Text toggle instead of behind a pop-up. */
 
+/* The Select strip's "..." for Lasso (KAL-962): its choices drop down from it,
+   under the strip, so nothing floats over the pinned bar or the picked-mark
+   bar at the foot of the page. */
+.mobile-pdf-lasso-more {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  height: 100%;
+}
+
 .mobile-pdf-lasso-controls {
-  position: fixed;
-  left: calc(var(--mobile-rail-w) + 12px);
-  bottom: calc(var(--mobile-viewer-dock-height) + 12px);
-  z-index: 5751;
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  z-index: 5761;
   display: flex;
   gap: 3px;
   padding: 4px;
