@@ -698,13 +698,18 @@ const MobileStripDivider = () => (
  * gold. Deliberately NOT a raised thumb: the owner's selected-state ruling is
  * "the glyph turns gold, no fill and no border", and a sliding thumb is a fill.
  */
-function MobileStripSegmented({ ariaLabel, value, options, onChange, width }) {
+// `large` (owner 2026-12-21, KAL-962: "so small on my phone ... the pill is
+// hugging the edges of the text"): the Select strip's toggle stands alone in its
+// band, so it takes the band's room - a 28px well, 13px words, a 14px glyph and
+// 10px of air each side of every segment - and sizes to its words. The band
+// itself (and so the top bar) keeps its height.
+function MobileStripSegmented({ ariaLabel, value, options, onChange, width, large = false }) {
   return (
     <div
-      className="mobile-pdf-properties__segmented"
+      className={`mobile-pdf-properties__segmented${large ? ' mobile-pdf-properties__segmented--large' : ''}`}
       role="group"
       aria-label={ariaLabel}
-      style={{ width }}
+      style={width ? { width } : undefined}
     >
       {options.map((option) => {
         const active = option.value === value;
@@ -719,7 +724,7 @@ function MobileStripSegmented({ ariaLabel, value, options, onChange, width }) {
             data-press-label=""
           >
             <span>
-              {option.icon ? <Icon name={option.icon} size={12} color="currentColor" /> : null}
+              {option.icon ? <Icon name={option.icon} size={large ? 14 : 12} color="currentColor" /> : null}
               {option.label}
             </span>
           </button>
@@ -1926,7 +1931,7 @@ function MobileActiveToolProperties({ api, showSurveyPlacement }) {
             "Rectangle Select / Lasso Select / Text Select" on both. */}
         <MobileStripSegmented
           ariaLabel="Selection mode"
-          width={150}
+          large
           value={selectMode}
           onChange={(mode) => {
             const next = getSelectFamilyTransition(mode);
@@ -3257,7 +3262,11 @@ export function MobilePdfViewerToolRail({ bottomToolbarApi, leftRailApi, signedI
       if (!box || box === document.body) return;
       const m = box.getBoundingClientRect();
       const w = wrap.getBoundingClientRect();
-      const delta = Math.min(w.bottom - m.bottom, w.top - 40 - m.top);
+      // Pan and Select stay pinned over the column's top (KAL-962), so the
+      // open group's chip must land below them, not under them.
+      const pinned = main.querySelector('.mobile-pdf-tools__pinned');
+      const topEdge = pinned ? Math.max(m.top, pinned.getBoundingClientRect().bottom) : m.top;
+      const delta = Math.min(w.bottom - m.bottom, w.top - 40 - topEdge);
       if (delta > 1) box.scrollTo({ top: box.scrollTop + delta, behavior: 'smooth' });
     }, 230);
     return () => clearTimeout(timer);
@@ -3373,6 +3382,10 @@ export function MobilePdfViewerToolRail({ bottomToolbarApi, leftRailApi, signedI
       />
       <aside className="mobile-pdf-tools" aria-label="Document tools">
         <div ref={setRailMainEl} className="mobile-pdf-tools__main">
+          {/* KAL-962 (owner 2026-12-21, copy Drawboard): Pan and Select stay
+              in sight at the top of the rail. When an open group makes the
+              column scroll, the tools scroll under them; they never leave. */}
+          <div className="mobile-pdf-tools__pinned">
           <RailButton active={activeTool === 'pan'} icon="pan" label="Pan" data-tool-switch="true" onClick={() => { setOpenCategory(null); selectTool('pan'); }} />
           {/* PASS 7 (board 7, owner ruling 2026-09-22): Select is a PLAIN rail
               chip, the same 28px square as Pan and the group buttons. Tapping it
@@ -3406,6 +3419,7 @@ export function MobilePdfViewerToolRail({ bottomToolbarApi, leftRailApi, signedI
             <Icon name="selectGroup" size={RAIL_GLYPH} color="currentColor" />
           </RailButton>
           <div className="mobile-pdf-tools__divider" />
+          </div>
           {Object.entries(railGroupsBase).map(([groupId, group]) => (
             <RailButton
               key={groupId}
