@@ -4,7 +4,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { sizeSliderFractionOf, sizeSliderValueAt } from '../src/utils/annotationSize.js';
+import { sizeSliderFractionOf, sizeSliderMarks, sizeSliderValueAt } from '../src/utils/annotationSize.js';
 
 const read = (p) => readFileSync(new URL(p, import.meta.url), 'utf8');
 
@@ -59,4 +59,16 @@ test('the phone sheet Width slides on the same scale; Counter size keeps its sto
   assert.match(chrome, /continuous=\{tool === 'counter' \? null : \{ decimals: ANNOTATION_WIDTH_DECIMALS \}\}/);
   const controls = read('../src/mobile/MobileToolSheetControls.jsx');
   assert.match(controls, /sizeSliderValueAt\(t, lo, hi, continuous\.decimals \?\? 0\)/);
+});
+
+test('the width slider marks are Drawboard\'s 1 2 5 10 20 50, placed on the log scale (KAL-965)', () => {
+  const marks = sizeSliderMarks(1, 50);
+  assert.deepEqual(marks.map((mark) => mark.value), [1, 2, 5, 10, 20, 50]);
+  assert.equal(marks[0].fraction, 0);
+  assert.equal(marks[5].fraction, 1);
+  for (const mark of marks) {
+    assert.equal(sizeSliderValueAt(mark.fraction, 1, 50, 1), mark.value);
+  }
+  // A narrower slider shows only the marks inside it.
+  assert.deepEqual(sizeSliderMarks(0.5, 12).map((mark) => mark.value), [1, 2, 5, 10]);
 });
