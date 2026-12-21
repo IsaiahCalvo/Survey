@@ -4,7 +4,7 @@
 // stalled it. Pages it reaches while still fast now stay plain white sheets
 // (no drawing, no marks) and the pages where it slows get mounted. This walk
 // flings through a long set and checks both halves: pages in the middle of
-// the fling were never mounted, and every page on screen when it stops is
+// the fling were never mounted by the glide, and every page on screen when it stops is
 // mounted and drawn.
 import { randomUUID } from 'node:crypto';
 import { PDFDocument, StandardFonts, rgb } from 'pdf-lib';
@@ -96,16 +96,20 @@ test('a fast phone fling mounts only where it lands, and every page there is dra
         return { x: Math.round(r.left + r.width / 2), y: Math.round(bar && bar.height > 0 ? Math.min(low, bar.top - 24) : low) };
       });
       await p.evaluate(installMountProbe);
-      // A hard upward flick: six moves of 110 px a frame, then let go.
+      // A hard upward flick: seven moves of 85 px every 8 ms (~10 px/ms, a
+      // hard iPhone flick), then let go. A finger glides at plain iOS speed
+      // with no boost (KAL-964), so the fling itself must be a hard one.
       const cdp = await phone.newCDPSession(p);
       const point = (x, y) => [{ x, y, id: 1, radiusX: 4, radiusY: 4, force: 1 }];
-      // Stamped 16 ms apart: a slow dev server must not turn the flick into a drag.
+      // Stamped 8 ms apart: a slow dev server must not turn the flick into a drag.
       const t0 = Date.now() / 1000;
       await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: point(surface.x, surface.y), timestamp: t0 });
-      for (let i = 1; i <= 6; i += 1) {
-        await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: point(surface.x, surface.y - i * 110), timestamp: t0 + i * 0.016 });
+      for (let i = 1; i <= 7; i += 1) {
+        await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: point(surface.x, surface.y - i * 85), timestamp: t0 + i * 0.008 });
       }
-      await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [], timestamp: t0 + 7 * 0.016 });
+      await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [], timestamp: t0 + 8 * 0.008 });
+      // Pages the finger's own drag already mounted were not mounted by the glide.
+      const mountedAtLift = await p.evaluate(() => [...document.querySelectorAll('.survey-pdfjs-page-div[data-page-mounted="true"]')].map((el) => Number(el.dataset.pageNumber)));
 
       // Wait for the glide to stop.
       let lastTop = -1;
@@ -126,7 +130,7 @@ test('a fast phone fling mounts only where it lands, and every page there is dra
       // Pages the glide only flew past were never mounted.
       const flownPast = [];
       for (let n = 4; n < landedFirst - 2; n += 1) flownPast.push(n);
-      const mountedInFlight = flownPast.filter((n) => mountedEver.includes(n));
+      const mountedInFlight = flownPast.filter((n) => mountedEver.includes(n) && !mountedAtLift.includes(n));
       expect(mountedInFlight.length, `pages mounted mid-fling: ${mountedInFlight.join(', ')} (landed on ${landedFirst})`).toBeLessThan(Math.max(2, Math.ceil(flownPast.length / 2)));
       // Every page on screen where it stopped is mounted and drawn.
       await expect.poll(() => p.evaluate(onScreenPages).then((pages) => pages.every((x) => x.mounted && x.drawn)), { timeout: 15_000, message: 'pages on screen after the fling are drawn' }).toBe(true);
