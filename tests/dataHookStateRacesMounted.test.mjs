@@ -83,6 +83,7 @@ async function mount(t, hookName, { deferredReads = false, args = [], tablesForU
     import { useLibraryListCache } from ${JSON.stringify(new URL('../src/hooks/useLibraryListCache.js', import.meta.url).href)};
     import { readLibraryRows, readLibraryIdChunks, sortLibraryRows } from ${JSON.stringify(new URL('../src/hooks/libraryPagination.js', import.meta.url).href)};
     import { mergeOwnAndSharedTemplateRows, isSharedTemplateRow } from ${JSON.stringify(new URL('../src/services/sharedTemplates.js', import.meta.url).href)};
+    import { followDocumentPageCounts } from ${JSON.stringify(new URL('../src/services/documentPageCount.js', import.meta.url).href)};
     import { documentNameSequence, renameRows, subscribeDocumentNames, withRenamesSince } from ${JSON.stringify(new URL('../src/hooks/documentNameBus.js', import.meta.url).href)};
     import { isNetworkFailure, OFFLINE_DOCS_CHANGED_EVENT, offlineDocuments } from ${JSON.stringify(new URL('../src/services/offlineDocuments.js', import.meta.url).href)};
     import { isFeatureOn } from ${JSON.stringify(new URL('../src/featureFlags.js', import.meta.url).href)};

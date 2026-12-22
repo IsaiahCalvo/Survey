@@ -66,6 +66,7 @@ import {
 } from './utils/productionAnnotationBenchmark.js';
 import { showToast, dismissToast } from './utils/toast';
 import { isDeviceDocumentId, DEVICE_ACTOR_ID } from './services/deviceFiles.js';
+import { saveDocumentPageCount } from './services/documentPageCount.js';
 import { heldOfflineCopy, openedFromUnverifiedCopy } from './services/offlineDocuments.js';
 import { openExternalDestination, withUpgradeHint } from './utils/accountPlatform.js';
 import { showSurveyNeedsPro } from './utils/surveyNeedsPro.js';
@@ -15814,6 +15815,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
     }), 'local');
     // A page change is a change for drive save-back too, though no mark moved.
     if (file?.id) announceLocalMarkEdit(file.id);
+    if (pagesBefore?.length !== pages.length && !isDeviceDocumentId(file?.id)) saveDocumentPageCount(supabase, file?.id, pages.length);
   }, [pageRecordsBase]);
   // #2044: a mark this window drew that another device had not seen when it
   // changed the pages keeps its old page number. Each new mark notes its
