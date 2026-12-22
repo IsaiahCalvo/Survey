@@ -490,6 +490,8 @@ function graphProblem(err, { where = 'push', provider = 'msgraph' } = {}) {
   const company = companyName(provider);
   if (err?.code === 'reconnect' || status === 401) return new DriveError(`The ${company} sign-in used for this file has ended. Connect ${company} again.`, 401, 'reconnect');
   if (status === 412) return new DriveError(`Someone changed this file in ${place} since Survey last saved it.`, 409, 'conflict');
+  // OneDrive answers 507; Google Drive a 403 that is not about access.
+  if (status === 507 || /^(insufficientStorage|quotaLimitReached|storageQuotaExceeded)$/i.test(String(err?.graphCode))) return new DriveError(`There is no room left in ${place} for this file.`, 507, 'full');
   // Making a new file in a folder the person picked: there is no file yet.
   if (where === 'create' && (status === 404 || status === 410)) return new DriveError(`That ${place} folder was moved or deleted. Pick another folder.`, 404, 'gone');
   if (where === 'create' && status === 403) return new DriveError(`You cannot save files in that ${place} folder. Pick another folder.`, 403, 'read_only');

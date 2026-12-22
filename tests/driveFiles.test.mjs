@@ -756,4 +756,5 @@ test('browse and open problems say to try again, not that Survey will; a folder 
   assert.equal(await answer(429, { action: 'driveOpen', driveId: DRIVE, itemId: 'A' }), 'Microsoft is busy. Try again in a moment.');
   assert.equal(await answer(403, { action: 'driveCreate', title: 'Plan.pdf', folder: placeToken('b!sp', 'LIB') }), 'You cannot save files in that OneDrive folder. Pick another folder.');
   assert.equal(await answer(404, { action: 'driveCreate', title: 'Plan.pdf', folder: placeToken('b!sp', 'LIB') }), 'That OneDrive folder was moved or deleted. Pick another folder.');
+  assert.equal(await answer(507, { action: 'driveCreate', title: 'Plan.pdf', folder: placeToken('b!sp', 'LIB') }), 'There is no room left in OneDrive for this file.');
 });
