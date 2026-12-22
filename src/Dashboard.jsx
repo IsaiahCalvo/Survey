@@ -2586,11 +2586,13 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
     if (file) {
       blob = await makePlotReturn(project, file);
     } else {
-      const [{ exportSurveyJob }, { readSurveyMedia }, { openAnnotationDoc }, { readPdfPageSizes }] = await Promise.all([
+      const [{ exportSurveyJob }, { checklistLabelsFrom }, { readSurveyMedia }, { openAnnotationDoc }, { readPdfPageSizes }, { SUITE_PAGE_LOCATIONS_META_KEY }] = await Promise.all([
         import('./suite/surveyJobExport.js'),
+        import('./suite/jobReturn.js'),
         import('./services/surveyMediaService.js'),
         import('./services/annotationDocSync.js'),
         import('./suite/walkthruHandoffRun.js'),
+        import('./suite/walkthruHandoff.js'),
       ]);
       let query = supabase.from('documents').select('id,name,file_path')
         .eq('archived', false).order('name');
@@ -2602,6 +2604,7 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
       blob = await exportSurveyJob({
         project, documents: rows || [], categoryOf: transferCategory,
         pageSizes: (pdf) => readPdfPageSizes(pdf, loadPdfjs),
+        checklistLabelOf: checklistLabelsFrom(templates),
         readMedia: readSurveyMedia,
         onMediaLeftOut: (sentence) => showToast(sentence, 'warn'),
         readDocument: async (row) => {
@@ -2609,7 +2612,7 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
           if (!pdf) throw new Error(`Could not download ${row.name}.`);
           const handle = await openAnnotationDoc({ documentId: row.id, supabase, actorUserId: user.id, enableRealtime: false });
           try {
-            return { pdf, markers: handle.getSurveyMarkers(), annotationsByPage: handle.getByPage() };
+            return { pdf, markers: handle.getSurveyMarkers(), annotationsByPage: handle.getByPage(), pageLocations: handle.getMeta(SUITE_PAGE_LOCATIONS_META_KEY) };
           } finally {
             await handle.destroy?.();
           }
