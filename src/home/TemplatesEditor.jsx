@@ -4270,7 +4270,8 @@ export default function TemplatesEditor({
           onClose={() => setTplMenu(null)}
           items={[
             // One order in every ⋮ menu here: Rename, then the selection bar's
-            // Duplicate, Move, Copy, Share, then Delete.
+            // Duplicate, Move, Copy, Share, then Delete. (A template has no other
+            // place to be copied to, so it has Duplicate only.)
             { label: 'Rename', onClick: () => {
               setTplEdit(false);
               if (t.id === tpl?.id && (!mobileLayoutActive() || mobileTemplateOpen)) { focusVisibleField('input[data-template-title]'); return; }
@@ -4283,7 +4284,6 @@ export default function TemplatesEditor({
               focusVisibleField('input[data-template-title]');
             } },
             { label: 'Duplicate', onClick: () => duplicateTemplates(new Set([t.id])) },
-            { label: 'Copy', onClick: () => duplicateTemplates(new Set([t.id])) },
             { label: 'Share', onClick: () => onShare && onShare(t) },
             { label: 'Delete', danger: true, onClick: () => deleteTemplates(new Set([t.id])) },
           ]}
