@@ -11,6 +11,7 @@
 
 import { presenceInitials } from '../components/presenceIdentity.js';
 import { searchKey } from '../utils/searchText.js';
+import { formatSize } from './homeLibrary.js';
 
 /* Filter chips, in display order. 'all' is first and is the default because
    Archive is a small, mixed list — the user usually wants to see everything
@@ -379,9 +380,7 @@ export function timeRemainingLabel(expiresAt, now = Date.now()) {
 export function fileSizeLabel(bytes) {
   const n = Number(bytes);
   if (!Number.isFinite(n) || n <= 0) return '—';
-  if (n < 1024) return `${n} B`;
-  if (n < 1024 * 1024) return `${(n / 1024).toFixed(1)} KB`;
-  return `${(n / (1024 * 1024)).toFixed(2)} MB`;
+  return formatSize(n);
 }
 
 /* ------------------------------------------------------------------------

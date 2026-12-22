@@ -67,6 +67,7 @@ import {
   matchesHomeSearch, readListView, relativeTime, sortHomeRows, tagCounts, writeListView,
   EDITED_RANGES, HOME_COLUMN_OPTIONS, HOME_FILTER_TEXT, NO_PROJECT, homeColumnKeys, homeFilterActiveCount, passesEditedRange, passesLabelFilter,
   passesProjectFilter, projectFilterKey, readHomeColumns, toggleHomeColumn, toggleInList, writeHomeColumns,
+  formatSize,
 } from './homeLibrary.js';
 import { useHomeExtras } from './homeLibraryData.js';
 import { DocumentsSkeleton, ListRowsSkeleton } from '../components/Skeleton';
@@ -234,14 +235,6 @@ const longDate = (value) => {
   return ms
     ? new Date(ms).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' })
     : '—';
-};
-
-const formatSize = (bytes) => {
-  const n = Number(bytes) || 0;
-  if (n >= 1e9) return (n / 1e9).toFixed(2) + ' GB';
-  if (n >= 1e6) return (n / 1e6).toFixed(2) + ' MB';
-  if (n >= 1e3) return (n / 1e3).toFixed(1) + ' KB';
-  return n + ' B';
 };
 
 /* Nightly offline-docs: a small mark beside the name of a document kept on
