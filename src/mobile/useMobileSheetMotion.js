@@ -350,10 +350,13 @@ function prefersReducedMotion() {
  */
 export const SHEET_SLOP_PX = 8;
 // Starts at slope 3, so a close of `ms = 3 * distance / velocity` leaves the
-// finger at exactly the velocity it was released with.
+// finger at exactly the velocity it was released with. KAL-969 (Drawboard
+// filmed 2026-12-21): a swipe close is gone ~170ms after the finger lifts, so
+// the slide is held to 140-200ms; a slow release leaves a little faster than
+// the finger, as an iOS sheet does.
 export const SHEET_FLING_EASING = 'cubic-bezier(0.2, 0.6, 0.35, 1)';
-const SHEET_FLING_MIN_MS = 150;
-const SHEET_FLING_MAX_MS = 320;
+const SHEET_FLING_MIN_MS = 140;
+const SHEET_FLING_MAX_MS = 200;
 // A finger that stopped before lifting has no velocity to carry.
 const SHEET_VELOCITY_STALE_MS = 90;
 
