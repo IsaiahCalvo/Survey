@@ -2696,6 +2696,13 @@ input[type="text"].spaces-transfer__input {
   font-weight: 500;
 }
 
+/* A narrow window (an iPad upright) keeps that room for the tools (KAL-971):
+   the page count stays in the Spaces panel. */
+@media (min-width: 600px) and (max-width: 900px) {
+  #chrome-top-host .active-space-chip { max-width: 150px; }
+  #chrome-top-host .active-space-chip__meta { display: none; }
+}
+
 .active-space-chip__off {
   flex: 0 0 auto;
   padding: 0 7px 0 4px;

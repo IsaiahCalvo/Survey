@@ -3,9 +3,11 @@ import { EDGE_CLEARANCE } from '../utils/responsiveToolbar.js';
 import { loadoutItemKey, planLoadoutOverflow } from '../utils/loadoutOverflow.js';
 
 const HIDDEN_ATTR = 'data-loadout-overflow';
-// The rows of tools the slot can hold: a drawing group's (PDFViewer), or the
-// Survey Marker modes (SurveyMarkerModeTools), which AppShell draws beside it.
-const STRIPS = '#chrome-subtools-host [data-chrome-subtools-row], [data-marker-draw-modes]';
+// The rows of tools the slot can hold: a drawing group's (PDFViewer), or one
+// that AppShell draws beside it: the Survey Marker modes, Select's modes and
+// a space's area tools (KAL-971).
+const STRIPS = '#chrome-subtools-host [data-chrome-subtools-row], [data-marker-draw-modes], [data-select-mode-toggle], [data-area-tools]';
+const isRule = (item) => Boolean(item.classList?.contains('chrome-divider'));
 
 /**
  * Keeps the tool bar's loadout (the chosen group's tools, drawn by PDFViewer
@@ -60,7 +62,12 @@ export default function useLoadoutOverflow(slotEl, enabled, anchor = 0) {
         // Layout width, not the drawn box: a tool growing in (the loadout
         // morph scales it) must still count at its full size.
         const shownNow = !item.hasAttribute(HIDDEN_ATTR);
-        const w = shownNow ? item.offsetWidth : 0;
+        let w = shownNow ? item.offsetWidth : 0;
+        // A rule stands off its neighbours by its own margins.
+        if (w > 0 && isRule(item)) {
+          const own = window.getComputedStyle(item);
+          w += (parseFloat(own.marginLeft) || 0) + (parseFloat(own.marginRight) || 0);
+        }
         if (w > 0) widthsRef.current.set(keys[i], w);
         return widthsRef.current.get(keys[i]) ?? controlW;
       });
@@ -77,6 +84,12 @@ export default function useLoadoutOverflow(slotEl, enabled, anchor = 0) {
       const moreWidth = moreButton?.offsetWidth || widths[0] || controlW;
       const { hidden: hiddenIdx } = planLoadoutOverflow({ widths, gap, room, moreWidth, keep });
       const hide = new Set(hiddenIdx);
+      // A rule with no tool left after it goes too: More follows the tools.
+      for (let i = items.length - 1; i > 0; i -= 1) {
+        if (hide.has(i)) continue;
+        if (!isRule(items[i])) break;
+        hide.add(i);
+      }
       items.forEach((item, i) => {
         if (hide.has(i)) {
           if (!item.hasAttribute(HIDDEN_ATTR)) {
@@ -88,7 +101,7 @@ export default function useLoadoutOverflow(slotEl, enabled, anchor = 0) {
           item.style.display = '';
         }
       });
-      const next = hiddenIdx.map((i) => {
+      const next = hiddenIdx.filter((i) => !isRule(items[i])).map((i) => {
         const item = items[i];
         const button = item.matches?.('button') ? item : item.querySelector?.('button');
         const svg = item.querySelector?.('svg');
