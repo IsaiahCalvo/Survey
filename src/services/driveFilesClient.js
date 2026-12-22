@@ -16,17 +16,31 @@ export const DRIVE_LINK_CHANGED_EVENT = 'survey:drive-link-changed';
 const ONE_PIECE_MAX = 60 * 1024 * 1024;
 const PIECE = 32 * 320 * 1024;
 
+export const drivePlaceName = (provider) => (provider === 'google' ? 'Google Drive' : 'OneDrive');
+
 /** One drive action; resolves to the server's answer, or { error, code? }. */
-export function driveCall(action, body = {}, client) {
-  return sheetSyncCall(action, body, client);
+export async function driveCall(action, body = {}, client) {
+  const answer = await sheetSyncCall(action, body, client);
+  // sheetSyncCall's own words are about sheets.
+  if (answer?.trouble === 'offline') return { ...answer, error: `Could not reach ${drivePlaceName(body?.provider)}. Check your connection and try again.` };
+  if (answer?.trouble === 'server') return { ...answer, error: 'Survey hit a problem on our side. Try again in a moment.' };
+  return answer;
 }
 
-export const drivePlaceName = (provider) => (provider === 'google' ? 'Google Drive' : 'OneDrive');
+/** fetch, but a lost connection says so ("Failed to fetch" helps nobody). */
+async function reach(fetchImpl, url, init, provider) {
+  try {
+    return await fetchImpl(url, init);
+  } catch {
+    throw Object.assign(new Error(`Could not reach ${drivePlaceName(provider)}. Check your connection and try again.`), { code: 'offline' });
+  }
+}
 
 /** The PDF behind a short-lived download link (Graph's, or Google's with its token), as a File. */
 export async function downloadDriveFile({ downloadUrl, name, accessToken = null, provider = 'msgraph' }, fetchImpl = globalThis.fetch) {
-  const response = await fetchImpl(downloadUrl, accessToken ? { headers: { Authorization: `Bearer ${accessToken}` } } : undefined);
-  if (!response.ok) throw new Error(`${drivePlaceName(provider)} did not send the file (${response.status}).`);
+  const response = await reach(fetchImpl, downloadUrl, accessToken ? { headers: { Authorization: `Bearer ${accessToken}` } } : undefined, provider);
+  if (response.status === 404 || response.status === 410) throw new Error('That file was moved or deleted.');
+  if (!response.ok) throw new Error(`${drivePlaceName(provider)} did not send the file. Try again in a moment.`);
   const bytes = await response.arrayBuffer();
   return new File([bytes], name || `${drivePlaceName(provider)} file.pdf`, { type: 'application/pdf' });
 }
@@ -45,14 +59,16 @@ export async function uploadToDrive(uploadUrl, bytes, fetchImpl = globalThis.fet
   let last = null;
   for (let start = 0; start < total || (total === 0 && start === 0); start += step) {
     const end = Math.min(total, start + step);
-    const response = await fetchImpl(uploadUrl, {
+    const response = await reach(fetchImpl, uploadUrl, {
       method: 'PUT',
       headers: { 'Content-Range': `bytes ${start}-${Math.max(end - 1, 0)}/${total}` },
       body: data.subarray(start, end),
-    });
+    }, wholeFile ? 'google' : 'msgraph');
     const morePlease = response.status === 202 && end < total;
     if (!response.ok && !morePlease) {
-      const err = new Error(`The drive did not take the file (${response.status}).`);
+      const err = new Error(response.status === 507 || response.status === 413
+        ? `There is no room left in ${drivePlaceName(wholeFile ? 'google' : 'msgraph')} for this file.`
+        : `${drivePlaceName(wholeFile ? 'google' : 'msgraph')} did not take the file. Try again in a moment.`);
       err.status = response.status;
       throw err;
     }
@@ -78,7 +94,12 @@ export const connectForDrive = (provider = 'msgraph', opts = {}) => runDriveConn
 export async function fetchDrivePdf({ driveId, itemId, provider = 'msgraph' }, { call = driveCall, fetchImpl = globalThis.fetch } = {}) {
   const opened = await call('driveOpen', { driveId, itemId, ...(provider === 'google' ? { provider } : {}) });
   if (!opened || opened.error) return { error: opened?.error || `Could not open that ${drivePlaceName(provider)} file.`, code: opened?.code || null };
-  const file = await downloadDriveFile({ ...opened, provider }, fetchImpl);
+  let file;
+  try {
+    file = await downloadDriveFile({ ...opened, provider }, fetchImpl);
+  } catch (err) {
+    return { error: err.message, code: err.code || null };
+  }
   return { file, provider, eTag: opened.eTag || null, cTag: opened.cTag || null, driveId: opened.driveId || driveId, itemId: opened.itemId || itemId };
 }
 
