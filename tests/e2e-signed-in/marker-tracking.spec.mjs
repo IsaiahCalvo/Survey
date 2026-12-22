@@ -22,7 +22,7 @@ function dayKey(offsetDays) {
 }
 
 async function seed(admin) {
-  const { data } = await admin.auth.admin.listUsers({ perPage: 200 });
+  const { data } = await admin.auth.admin.listUsers({ perPage: 1000 });
   const ownerId = data.users.find((u) => u.email === E2E_ACCOUNTS.owner.email).id;
   const editorId = data.users.find((u) => u.email === E2E_ACCOUNTS.editor.email).id;
   const docId = randomUUID();

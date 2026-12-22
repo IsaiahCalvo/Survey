@@ -6,7 +6,7 @@ import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { E2E_ACCOUNTS, E2E_SURVEY } from './accounts.mjs';
-import { adminClient, clientFromPageSession, documentsRow, expect, signIn, test } from './helpers.mjs';
+import { adminClient, clientFromPageSession, documentsTab, expect, signIn, test } from './helpers.mjs';
 
 let original = null;
 
@@ -107,7 +107,7 @@ test('make a layout from your own sheet, pick it, and Export data uses it', asyn
   // Other specs may leave templates behind; pick this one again.
   await page.getByText(E2E_SURVEY.templateName, { exact: true }).filter({ visible: true }).first().click();
   await expect(layout).toHaveText(/Acme door schedule/, { timeout: 30_000 });
-  await documentsRow(page).click();
+  await documentsTab(page).click();
   await page.getByText(E2E_SURVEY.documentName, { exact: true }).first().click();
   await page.getByRole('button', { name: 'Open file' }).click();
   await page.locator('.survey-pdfjs-page-div[data-page-number="1"]:visible').first().waitFor({ timeout: 60_000 });

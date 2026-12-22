@@ -17,7 +17,7 @@ async function openCompanyTab(page, account) {
 
 async function clearCompanies(admin) {
   const emails = Object.values(E2E_ACCOUNTS).map((a) => a.email);
-  const { data: users } = await admin.auth.admin.listUsers({ perPage: 200 });
+  const { data: users } = await admin.auth.admin.listUsers({ perPage: 1000 });
   const ids = (users?.users || []).filter((u) => emails.includes(u.email)).map((u) => u.id);
   const { data: rows } = await admin.from('organization_members').select('organization_id').in('user_id', ids);
   const orgs = [...new Set((rows || []).map((r) => r.organization_id))];
@@ -124,7 +124,7 @@ test('the database refuses direct writes and outsiders', async () => {
 test('Manage team: View activity shows the files a person edited', async ({ page }) => {
   const admin = adminClient();
   const editor = E2E_ACCOUNTS.editor;
-  const { data: users } = await admin.auth.admin.listUsers({ perPage: 200 });
+  const { data: users } = await admin.auth.admin.listUsers({ perPage: 1000 });
   const editorId = users.users.find((u) => u.email === editor.email).id;
   const eventId = `e2e-team-activity-${Date.now()}`;
   await admin.from('document_history_events').insert({

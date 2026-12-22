@@ -12,7 +12,7 @@ const METADATA = readFileSync(new URL('./fixtures/company-idp-metadata.xml', imp
 const DOMAIN = 'e2e-company-sign-in.test';
 
 async function cleanup(admin) {
-  const { data: users } = await admin.auth.admin.listUsers({ perPage: 200 });
+  const { data: users } = await admin.auth.admin.listUsers({ perPage: 1000 });
   const owner = users.users.find((u) => u.email === E2E_ACCOUNTS.owner.email);
   const { data: rows } = await admin.from('organization_members').select('organization_id').eq('user_id', owner.id);
   const orgs = (rows || []).map((r) => r.organization_id);
