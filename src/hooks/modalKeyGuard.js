@@ -30,13 +30,25 @@ export function modalKeyVerdict({ key, mod = false, typing = false, focused = fa
   return mod && APP_COMBOS.has(String(key).toLowerCase()) ? 'block' : 'hold';
 }
 
+// A dialog on its way out is still in the stack while it slides or fades away.
+// The page is live again by then, so it holds no keys (the viewer's own check
+// in PDFViewer skips the same ones).
+const LEAVING = '[data-motion-state="closing"], [aria-hidden="true"], [inert]';
+
+/** The front dialog that is still open, or null when it is not a modal one. */
+export function topOpenModal(stack) {
+  for (let i = stack.length - 1; i >= 0; i -= 1) {
+    const container = stack[i]?.containerRef?.current;
+    if (!container?.isConnected || container.closest?.(LEAVING)) continue;
+    return container.closest?.('[aria-modal="true"]') || null;
+  }
+  return null;
+}
+
 function topModal() {
-  const container = openModalStack[openModalStack.length - 1]?.containerRef?.current;
-  if (!container?.isConnected) return null;
-  const dialog = container.closest?.('[aria-modal="true"]');
+  const dialog = topOpenModal(openModalStack);
   // The shortcuts sheet records the keys you press, so it takes them all.
-  if (!dialog || dialog.closest('[data-keyboard-shortcuts-modal]')) return null;
-  return dialog;
+  return !dialog || dialog.closest('[data-keyboard-shortcuts-modal]') ? null : dialog;
 }
 
 export function onModalKeyDown(event) {
