@@ -156,7 +156,7 @@ import OcrTextLayer from './components/OcrTextLayer';
 import SpaceRegionOverlay from './SpaceRegionOverlay';
 import PdfjsViewerContainer from './components/PdfjsViewerContainer';
 import SurveyTemplateVersionDialog from './components/SurveyTemplateVersionDialog';
-import { acceptTemplateVersion, bindUsedTemplate, followModuleOrder, needsTemplateVersionChoice, isRetainedSurveyTemplate, isSurveyTemplateRestorationReady, hasSurveyTemplateMarks, startSurveyTemplateObservation, observeUnusedSurveyTemplateUpdate, readTemplateBinding, templateBindingKey, templateFingerprint, templateFromStoredRow, templateRowMovedFrom, withLibraryLinksFrom, writeTemplateBinding } from './utils/surveyTemplateBinding';
+import { acceptTemplateVersion, bindUsedTemplate, followModuleOrder, needsTemplateVersionChoice, isRetainedSurveyTemplate, isSurveyTemplateRestorationReady, hasSurveyTemplateMarks, startSurveyTemplateObservation, observeUnusedSurveyTemplateUpdate, readTemplateBinding, templateBindingKey, templateFingerprint, templateFromStoredRow, templateRowMovedFrom, withExcelLinkFrom, withLibraryLinksFrom, writeTemplateBinding } from './utils/surveyTemplateBinding';
 import { planSurveyCategoryTransferRestore, surveyCategoryTransferCheckpoint, surveyCategoryTransferStepId } from './utils/surveyCategoryTransferHistory';
 import { planSurveyMarkerTransfer } from './utils/surveyMarkerTransfer.js';
 import { notifyTemplatesChanged } from './hooks/libraryChangeBus.js';
@@ -6706,7 +6706,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
     if (!template) return null;
     const binding = readSurveyTemplateBinding(template.id);
     if (!binding?.used) return template;
-    return followModuleOrder(binding.snapshot, template) || binding.snapshot;
+    return withExcelLinkFrom(followModuleOrder(binding.snapshot, template) || binding.snapshot, template);
   }, [readSurveyTemplateBinding]);
   const handleSelectSurveyTemplate = useCallback((template, options = {}) => {
     if (!template) return;
@@ -6722,7 +6722,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
       setPendingTemplateVersion({ binding, latest: template });
       return;
     }
-    enterSurveyTemplateVersion(binding?.used ? binding.snapshot : template);
+    enterSurveyTemplateVersion(binding?.used ? withExcelLinkFrom(binding.snapshot, template) : template);
   }, [readSurveyTemplateBinding, storeSurveyTemplateBinding, enterSurveyTemplateVersion]);
 
   // A library link added to the template since this drawing took its
@@ -44809,7 +44809,7 @@ ${pageBlocks}
           onChoose={(useLatest) => {
             const binding = acceptTemplateVersion(pendingTemplateVersion.binding, pendingTemplateVersion.latest, useLatest);
             storeSurveyTemplateBinding(pendingTemplateVersion.latest.id, binding);
-            enterSurveyTemplateVersion(binding.snapshot);
+            enterSurveyTemplateVersion(withExcelLinkFrom(binding.snapshot, pendingTemplateVersion.latest));
             setPendingTemplateVersion(null);
           }}
         />}
