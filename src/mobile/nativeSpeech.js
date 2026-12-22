@@ -26,16 +26,20 @@ const fakePlugin = {
   addListener: async () => ({ remove: async () => {} }),
 };
 
-async function plugin() {
-  if (fakeSpeech()) return fakePlugin;
+// Handed over inside an object, never bare: a Capacitor plugin answers to
+// every name, "then" too, so an async function that returns one never settles
+// and the mic never starts.
+async function loadPlugin() {
+  if (fakeSpeech()) return { sr: fakePlugin };
   const { SpeechRecognition } = await import('@capgo/capacitor-speech-recognition');
-  return SpeechRecognition;
+  return { sr: SpeechRecognition };
 }
 
 export async function isAvailable() {
   if (!isNative() && !fakeSpeech()) return false;
   try {
-    const { available } = await (await plugin()).available();
+    const { sr } = await loadPlugin();
+    const { available } = await sr.available();
     return Boolean(available);
   } catch {
     return false;
@@ -45,7 +49,7 @@ export async function isAvailable() {
 export async function requestPermission() {
   if (!isNative() && !fakeSpeech()) return 'denied';
   try {
-    const sr = await plugin();
+    const { sr } = await loadPlugin();
     const now = await sr.checkPermissions();
     if (now.speechRecognition === 'granted') return 'granted';
     const asked = await sr.requestPermissions();
@@ -89,7 +93,7 @@ export async function start({ lang = 'en-US', onFinal, onPartial, onSpeechStart,
     onError?.('unavailable');
     throw Object.assign(new Error('Native speech is unavailable'), { code: 'unavailable' });
   }
-  const sr = await plugin();
+  const { sr } = await loadPlugin();
   let stopped = false;
   let text = '';
   let speaking = false;
