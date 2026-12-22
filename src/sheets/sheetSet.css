@@ -19,6 +19,27 @@
   box-shadow: var(--shadow-popover);
   color: var(--text-2);
 }
+/* The open Survey panel (320px, SurveySpacesRail) lies over the page area's
+   right side, a left panel (up to 320px, PDFSidebar) over its left side, and
+   in a narrow window either hid part of the bar (KAL-971). The bar centres on
+   the page beside them, in the panel's own time, as the pinned dock does
+   (PinnedToolsDock.css). */
+.sheet-set-bar:not(.is-phone) { transition: translate var(--motion-panel, 200ms) var(--ease-out, ease-out); }
+#root:has(#survey-rail-panel:not(.is-collapsed)) .sheet-set-bar:not(.is-phone) {
+  translate: -160px 0;
+  max-width: calc(100% - 344px);
+}
+#root:has(.left-rail[data-viewer-occluder="side"]) .sheet-set-bar:not(.is-phone) {
+  translate: 160px 0;
+  max-width: calc(100% - 344px);
+}
+#root:has(.left-rail[data-viewer-occluder="side"]):has(#survey-rail-panel:not(.is-collapsed)) .sheet-set-bar:not(.is-phone) {
+  translate: none;
+  max-width: calc(100% - 664px);
+}
+@media (prefers-reduced-motion: reduce) {
+  .sheet-set-bar:not(.is-phone) { transition: none; }
+}
 /* The pinned tools dock, when it sits along the bottom, keeps its place;
    the bar stands on it. */
 [data-sheet-set-host]:has(.pinned-dock-shell.is-bottom) .sheet-set-bar { bottom: 60px; }
@@ -47,6 +68,17 @@ body:has(.mobile-pdf-sheet:not(.is-collapsed):not([aria-hidden="true"]):not([sty
   transition:
     opacity var(--motion-menu-exit) var(--ease-out),
     translate var(--motion-menu-exit) var(--ease-out),
+    visibility 0s linear var(--motion-menu-exit);
+}
+/* A picked mark's bar docks in this same spot (SelectionQuickBar, KAL-962):
+   the sheet bar steps aside, or its edge shows all round it (KAL-971). It is
+   back when nothing is picked. */
+body:has(.selection-quick-bar[data-phone='true'][data-visible='true']) .sheet-set-bar.is-phone {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition:
+    opacity var(--motion-menu-exit) var(--ease-out),
     visibility 0s linear var(--motion-menu-exit);
 }
 @media (prefers-reduced-motion: reduce) {

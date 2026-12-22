@@ -89,6 +89,15 @@ test('a taught tag shape wins over a smaller symbol under the tap', () => {
   assert.deepEqual(box(pick.ring), [40, 40, 60, 60]);
 });
 
+test('a tag drawn over the plan wins over a small chair or room label under it', () => {
+  const under = opList([{ op: 'path', data: rectPath(52, 44, 6, 6) }, { op: 'path', data: circlePath(50, 50, 10) }]);
+  const shapes = extractClosedShapes(under, OPS, [1, 0, 0, 1, 0, 0]);
+  assert.deepEqual(box(pickShapeAtPoint(shapes, { x: 55, y: 47 }).ring), [40, 40, 60, 60]);
+  // A room outline is too big to be a tag, whichever is drawn last.
+  const room = opList([{ op: 'path', data: circlePath(50, 50, 10) }, { op: 'path', data: rectPath(0, 0, 200, 100) }]);
+  assert.deepEqual(box(pickShapeAtPoint(extractClosedShapes(room, OPS, [1, 0, 0, 1, 0, 0]), { x: 55, y: 47 }).ring), [40, 40, 60, 60]);
+});
+
 test('a big vector answer gives way to a smaller pixel outline inside it', () => {
   const room = { minX: 0, minY: 0, maxX: 80, maxY: 60, width: 80, height: 60 };
   assert.equal(vectorAnswerIsTagSized(room), false);

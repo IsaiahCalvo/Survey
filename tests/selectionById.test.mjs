@@ -6,7 +6,7 @@
 
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { pickByIds, removeByIds, duplicateAfterByIds } from '../src/home/selectionById.js';
+import { countPickedBefore, pickByIds, removeByIds, duplicateAfterByIds } from '../src/home/selectionById.js';
 
 const item = (id) => ({ id, name: `item-${id}` });
 const ids = (list) => list.map((x) => x.id);
@@ -92,4 +92,16 @@ test('ids accepted as Set or array', () => {
   const list = [item('a'), item('b'), item('c')];
   assert.deepEqual(ids(pickByIds(list, ['b', 'a'])), ['a', 'b']);
   assert.deepEqual(ids(removeByIds(list, ['c'])), ['a', 'b']);
+});
+
+test('the open row stays the same row when rows before it are copied or removed', () => {
+  const list = [item('a'), item('b'), item('c')];
+  const open = 2; // c
+  const sel = new Set(['a', 'c']);
+  const after = duplicateAfterByIds(list, sel, (x) => ({ ...x, id: `${x.id}-copy` }));
+  assert.equal(after[open + countPickedBefore(list, sel, open)].id, 'c');
+  const left = removeByIds(list, new Set(['a']));
+  assert.equal(left[open - countPickedBefore(list, new Set(['a']), open)].id, 'c');
+  assert.equal(countPickedBefore(list, sel, -1), 0);
+  assert.equal(countPickedBefore(undefined, sel, 1), 0);
 });

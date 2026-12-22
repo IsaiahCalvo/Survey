@@ -903,8 +903,9 @@ export const AuthProvider = ({ children }) => {
     setDevAuthAutoLoginSuppressed(true);
 
     try {
-      // Try to sign out on the server
-      await supabase.auth.signOut();
+      // This device only. The default scope ends every session the account
+      // has, so signing out at a desk would stop a walk on a phone.
+      await supabase.auth.signOut({ scope: 'local' });
     } catch (error) {
       // If sign out fails (e.g., session already expired), log it but continue
       // We'll still clear the local session and reload

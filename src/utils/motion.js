@@ -24,8 +24,8 @@ export const MOTION_MS = Object.freeze({
   // Drag to reorder: the gap opening and the dropped item settling.
   drag: 200,
   // A phone screen sliding in over the home list, and back out (KAL-963).
-  screen: 320,
-  screenExit: 260,
+  screen: 280,
+  screenExit: 380,
 });
 
 // How long a toast stays (Drawboard: info / success 3 s, error / warning 9 s).

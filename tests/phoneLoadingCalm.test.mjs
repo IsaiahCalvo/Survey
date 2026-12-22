@@ -87,7 +87,8 @@ test('the human check keeps its room from the first frame and follows the app mo
   assert.match(TURNSTILE, /theme: currentTheme\(\)/);
   assert.doesNotMatch(TURNSTILE, /theme: 'auto'/);
   assert.match(TURNSTILE, /size: narrow \? 'compact' : 'normal'/);
-  assert.match(TURNSTILE, /minHeight: unavailable \? 0 : \(compact \? 140 : 65\)/);
+  // Room only while there is a check to show; a failed one leaves nothing behind.
+  assert.match(TURNSTILE, /unavailable \? \{ display: 'none' \} : \{ marginTop: 12, minHeight: compact \? 140 : 65 \}/);
 });
 
 test('a tapped document answers at once: the viewer opens it (streaming) or the quiet "Opening <file>…" covers the wait', () => {

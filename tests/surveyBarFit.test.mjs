@@ -105,15 +105,14 @@ test('nothing overlaps or runs under a panel, at any width and panel state', () 
   for (let window = 721; window <= 2200; window += 13) {
     for (const combo of COMBOS) {
       const p = at(window, combo);
-      const { barWidth, centre } = bar(window);
+      const { barWidth } = bar(window);
+      const { centre } = p;
       const l = combo.left ? 272 : 0;
       const r = combo.right ? 320 : 0;
       const half = p.centreWidth / 2;
-      // No room even for "All N" alone beside the open panels (under ~800px).
-      if (p.step === 'fewer' && p.rowMax === 1 && p.centreWidth + P.slack > 2 * Math.min(
-        centre - l - P.inset - P.templateGlyph - P.moreGap - P.more - P.gap,
-        barWidth - r - P.inset - P.doneGlyph - P.gap - centre,
-      )) continue;
+      // No room even for "All N" alone between two open panels (under ~800px).
+      const visible = barWidth - l - r - 2 * P.inset - P.templateGlyph - P.moreGap - P.more - P.doneGlyph - 2 * P.gap;
+      if (p.step === 'fewer' && p.rowMax === 1 && p.centreWidth + P.slack > visible) continue;
       // The centre stays inside the visible span, clear of the end pieces' smallest looks.
       const startMin = P.templateGlyph + (surveyBarLook(p.step).more ? P.moreGap + P.more : 0);
       assert.ok(centre - half >= l + P.inset + startMin + P.gap - 0.5, `${window} ${JSON.stringify(combo)} left`);
@@ -121,6 +120,15 @@ test('nothing overlaps or runs under a panel, at any width and panel state', () 
       if (p.done === 'word') assert.ok(centre + half + P.gap + P.done <= barWidth - r - P.inset + 0.5);
     }
   }
+});
+
+test('KAL-971: at 768 with the Survey panel open the group moves into view, whole, and only then', () => {
+  const sizes = { ...SAMPLE, entityCount: 3 };
+  const open = at(768, { right: true }, sizes);
+  assert.deepEqual([open.rowMax, open.entityRowMax], [8, 8]);
+  assert.ok(open.centre + open.centreWidth / 2 <= bar(768).barWidth - 320);
+  assert.equal(at(768, {}, sizes).centre, bar(768).centre, 'panels shut: the tool bar\'s centre');
+  for (const combo of COMBOS) assert.equal(at(1024, combo, sizes).centre, bar(1024).centre);
 });
 
 test('long rows: 7 chips and "All N" fit at 1100 with both panels open, never a hidden scroll', () => {

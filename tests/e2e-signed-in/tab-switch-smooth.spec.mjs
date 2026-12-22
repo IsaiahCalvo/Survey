@@ -22,7 +22,7 @@ import { E2E_ACCOUNTS, E2E_PROJECT } from './accounts.mjs';
 import { adminClient, expect, signIn, test } from './helpers.mjs';
 
 async function seed(admin) {
-  const { data } = await admin.auth.admin.listUsers({ perPage: 200 });
+  const { data } = await admin.auth.admin.listUsers({ perPage: 1000 });
   const ownerId = data.users.find((u) => u.email === E2E_ACCOUNTS.owner.email).id;
   const stamp = Date.now();
   const docs = [];

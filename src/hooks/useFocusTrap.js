@@ -27,6 +27,10 @@
  * on the first control that is NOT a text field, else on the container itself
  * (give it tabIndex={-1}) — on a phone, focusing a field throws the keyboard
  * up over the sheet before the person asked to type.
+ *
+ * `returnFocus: false`: for a card that a press on the page opened. A press on
+ * the page leaves focus on whatever button was used last, so giving it back
+ * would ring that button and the next Enter would press it.
  */
 import { useEffect, useRef } from 'react';
 import { openModalStack } from './modalStack.js';
@@ -105,7 +109,7 @@ const openTraps = openModalStack;
 
 const TEXT_FIELD = /^(INPUT|TEXTAREA|SELECT)$/;
 
-export const useFocusTrap = (containerRef, isOpen, { onEscape, autoFocus = true, avoidTextFields = false } = {}) => {
+export const useFocusTrap = (containerRef, isOpen, { onEscape, autoFocus = true, avoidTextFields = false, returnFocus = true } = {}) => {
   const trapTokenRef = useRef(null);
   if (!trapTokenRef.current) trapTokenRef.current = { containerRef };
   // Callers commonly pass an inline arrow for onEscape, so the key effect below
@@ -146,6 +150,7 @@ export const useFocusTrap = (containerRef, isOpen, { onEscape, autoFocus = true,
       const index = openTraps.indexOf(token);
       if (index !== -1) openTraps.splice(index, 1); notifyBackLayersChanged();
       if (retryTimer) clearTimeout(retryTimer);
+      if (!returnFocus) { openerRef.current = null; return; }
       // #2407 / #2409: the opener may be gone by now (a menu row), or focus
       // may already have been inside the dialog when it opened (an autoFocus
       // field): then go back to the last control outside it that can still
@@ -155,7 +160,7 @@ export const useFocusTrap = (containerRef, isOpen, { onEscape, autoFocus = true,
       focusQuietly(openerRef.current);
       openerRef.current = null;
     };
-  }, [containerRef, isOpen, autoFocus, avoidTextFields]);
+  }, [containerRef, isOpen, autoFocus, avoidTextFields, returnFocus]);
 
   useEffect(() => {
     if (!isOpen) return undefined;

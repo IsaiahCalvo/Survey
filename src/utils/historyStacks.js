@@ -178,6 +178,37 @@ export function foldIntoCreateStep(stack, action, storageKey, latestOrder) {
 const SURVEY_MARKER_REASON = /^(highlight|survey-marker):/;
 const SPACE_REASON = /^space:/;
 
+// A Survey Marker's details changed in the panel, by checkpoint reason: the
+// step puts back these fields of that marker only, never the whole marker.
+// (An answer step leaves the Complete entity an answer set by itself: owner
+// ruling 2026-10-01. It also lives on the linked item and the box colour,
+// which Undo keeps.)
+const SURVEY_MARKER_STEP_FIELDS = {
+  'survey-marker:answer': ['checklistResponses'],
+  'survey-marker:rename': ['name'],
+  'survey-marker:entity': ['entityId', 'entityName', 'entityColor'],
+  'survey-marker:tracking': ['tracking'],
+  'survey-marker:place': ['building', 'wing', 'floor', 'location'],
+  'survey-marker:note': ['note'],
+  // Every marker of the category whose place changed (context.annotationIds).
+  'survey-marker:reorder': ['surveyMarkerOrder'],
+};
+
+function withStepFields(marker, target, reason) {
+  const next = { ...marker };
+  for (const field of SURVEY_MARKER_STEP_FIELDS[reason]) {
+    if (hasOwnKey(target, field)) next[field] = target[field];
+    else delete next[field];
+  }
+  // A note step is its text: photos and recordings added since stay.
+  if (reason === 'survey-marker:note') {
+    const media = marker.note?.media;
+    if (media) next.note = { ...next.note, media };
+    else if (next.note?.media) { next.note = { ...next.note }; delete next.note.media; }
+  }
+  return next;
+}
+
 export function legacyRestoreKeepsCurrentMarks(meta) {
   const reason = String(meta?.reason || '');
   return SURVEY_MARKER_REASON.test(reason) || SPACE_REASON.test(reason);
@@ -257,14 +288,13 @@ export function scopeLegacyRestoreToOwnSlices(meta, currentState, target, { dire
   if (SURVEY_MARKER_REASON.test(reason)) {
     const id = context.annotationId != null ? String(context.annotationId) : null;
     const targetMarkers = target.surveyMarkers || {};
-    if (id && reason === 'survey-marker:answer' && hasOwnKey(out.surveyMarkers, id) && hasOwnKey(targetMarkers, id)) {
-      // An answer step puts back the answers only. The Complete entity an
-      // answer set by itself is never undone (owner ruling 2026-10-01), and it
-      // also lives on the linked item and the box colour, which Undo keeps.
-      const marker = { ...out.surveyMarkers[id] };
-      if (hasOwnKey(targetMarkers[id], 'checklistResponses')) marker.checklistResponses = targetMarkers[id].checklistResponses;
-      else delete marker.checklistResponses;
-      out.surveyMarkers = { ...out.surveyMarkers, [id]: marker };
+    if (id && hasOwnKey(SURVEY_MARKER_STEP_FIELDS, reason) && hasOwnKey(out.surveyMarkers, id) && hasOwnKey(targetMarkers, id)) {
+      const ids = Array.isArray(context.annotationIds) ? context.annotationIds.map(String) : [id];
+      out.surveyMarkers = { ...out.surveyMarkers };
+      for (const markerId of ids) {
+        if (!hasOwnKey(out.surveyMarkers, markerId) || !hasOwnKey(targetMarkers, markerId)) continue;
+        out.surveyMarkers[markerId] = withStepFields(out.surveyMarkers[markerId], targetMarkers[markerId], reason);
+      }
       if (hasOwnKey(current, 'pendingSurveyMarkerUi')) out.pendingSurveyMarkerUi = current.pendingSurveyMarkerUi;
       else delete out.pendingSurveyMarkerUi;
     } else if (id) {

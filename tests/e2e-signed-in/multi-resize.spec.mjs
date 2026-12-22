@@ -359,7 +359,7 @@ test('a callout in the selection resizes with it; one Undo puts it back', async 
 // A Survey Marker resizes with the group too: its box scales like a
 // rectangle's, in the same Undo step as the marks.
 async function seedSurveyDoc(admin) {
-  const { data } = await admin.auth.admin.listUsers({ perPage: 200 });
+  const { data } = await admin.auth.admin.listUsers({ perPage: 1000 });
   const ownerId = data.users.find((u) => u.email === E2E_ACCOUNTS.owner.email).id;
   const docId = randomUUID();
   const templateId = randomUUID();

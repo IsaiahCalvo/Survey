@@ -11,7 +11,7 @@ import { adminClient, expect, signIn, test } from './helpers.mjs';
 test('Exit plays the Survey mode chip exit, then the chip is gone', async ({ page }) => {
   test.setTimeout(180_000);
   const admin = adminClient();
-  const { data } = await admin.auth.admin.listUsers({ perPage: 200 });
+  const { data } = await admin.auth.admin.listUsers({ perPage: 1000 });
   const ownerId = data.users.find((u) => u.email === E2E_ACCOUNTS.owner.email).id;
   const stamp = Date.now();
   const docId = randomUUID();
@@ -41,6 +41,16 @@ test('Exit plays the Survey mode chip exit, then the chip is gone', async ({ pag
     await page.getByText(templateName, { exact: true }).first().click().catch(() => {});
     const chip = page.locator('.survey-mode-chip-motion');
     await expect(chip).toHaveCount(1, { timeout: 15_000 });
+    // KAL-971: on a portrait iPad the full chip pushed the Survey tools into Pin and Share.
+    await page.locator('.survey-rail__template-row').filter({ hasText: templateName }).click();
+    const wide = page.viewportSize();
+    await page.setViewportSize({ width: 768, height: 1024 });
+    await expect.poll(() => page.evaluate(() => {
+      const tools = document.querySelector('[data-toolbar-subtools]').getBoundingClientRect();
+      const firstRight = [...document.querySelectorAll('[data-toolbar-export]')].map((el) => el.getBoundingClientRect()).find((r) => r.width > 0);
+      return tools.width > 0 && tools.right <= firstRight.left;
+    }), { timeout: 5_000 }).toBe(true);
+    await page.setViewportSize(wide);
     // Watch the chip from inside the page, so a 120 ms exit can't slip by.
     await page.evaluate(() => {
       window.__chipClosing = false;

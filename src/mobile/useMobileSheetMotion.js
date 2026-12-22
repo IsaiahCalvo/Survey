@@ -838,6 +838,8 @@ export function useMobileSheetMotion(onClose, options = {}) {
       g.lastT = nowMs(event);
       g.vy = 0;
       g.scrollers = scrollersBetween(event.target, sheet);
+      // Only a real list stops its rubber-band (mobilePdfViewer.css).
+      g.scrollers.forEach((el) => el.setAttribute('data-sheet-scroller', ''));
     };
 
     const engage = (y) => {

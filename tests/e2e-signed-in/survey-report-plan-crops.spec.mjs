@@ -13,7 +13,7 @@ const FIXTURE = 'debug/fixtures/clickable-link-test.pdf';
 test('the PDF report shows where each issue is on the plan', async ({ page }) => {
   test.setTimeout(180_000);
   const admin = adminClient();
-  const { data } = await admin.auth.admin.listUsers({ perPage: 200 });
+  const { data } = await admin.auth.admin.listUsers({ perPage: 1000 });
   const ownerId = data.users.find((u) => u.email === E2E_ACCOUNTS.owner.email).id;
   const docId = randomUUID();
   const templateId = randomUUID();

@@ -150,12 +150,13 @@ kind of motion is added here first, in all three repos.
 | `--motion-panel` | A side panel or a second toolbar row opens or closes | 200ms | ease out |
 | `--motion-collapse` | A section folds open or shut | 300ms | ease out |
 | `--motion-drag` | Drag and drop (above) | 200ms | ease out |
-| `--motion-screen`, `--motion-screen-exit` | On a phone, a screen opens over the one before it (Home to a document or a walk) and goes back. It slides in from the right while the one under it drifts left and dims; back slides it out to the right (KAL-963, as Drawboard) | 320ms, 260ms | ease out |
+| `--motion-screen`, `--motion-screen-exit` | On a phone, a screen opens over the one before it (Home to a document or a walk) and goes back. It slides in from the right while the one under it drifts left and dims; back slides it out to the right (KAL-963, as Drawboard). Back takes longer than open here, as on an iPhone: timed from films of Drawboard on a phone | 280ms, 380ms | ease out |
 | set in code (Survey: `src/utils/zoomGlide.js`, `src/utils/pageScrollGlide.js`) | The view glides to a page, a mark or a zoom step | 220ms to 250ms | ease out |
 | set in code (Survey: `KEYBOARD_MOTION_MS` in `src/mobile/keyboardViewport.js`; Walkthru: `apps/web/src/lib/keyboard-reveal.ts`) | What makes room for the phone keyboard moves with it, up and back down (see "The phone keyboard" below) | 500ms | `cubic-bezier(0.38, 0.7, 0.125, 1)` |
 
 Ease in is `cubic-bezier(0.32, 0, 0.67, 0)`. Leaving is a little faster than
-coming in, so a closed thing gets out of the way.
+coming in, so a closed thing gets out of the way. The phone screen
+slide is the one exception: it copies the iPhone, where back is slower.
 
 - **One motion, never hold then snap.** When a panel opens or closes, the
   page beside it moves to its new place at the same time, in one glide. It

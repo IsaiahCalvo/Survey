@@ -45,6 +45,16 @@ export async function signIn(page, account) {
   await expect(profileChip(page, account)).toBeVisible();
 }
 
+// Home's Documents row (rail) or tab (phone). The row carries its file count
+// ("Documents 2"), so an exact name match finds it only until the count loads.
+export function documentsTab(page) {
+  const name = /^Documents(\s*\d+)?$/;
+  return page.getByRole('button', { name })
+    .or(page.getByRole('tab', { name }))
+    .filter({ visible: true })
+    .first();
+}
+
 /** The bottom-left profile chip ("<name>" + "Synced · <plan>"). */
 export function profileChip(page, account) {
   // The hub renders the chip once per shell; only one is on screen.

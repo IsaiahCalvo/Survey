@@ -102,13 +102,61 @@ function progressSlide(pptx, plan) {
   return slide;
 }
 
+// How many lines a cell's text takes at this width (0.1 in of cell margin on
+// each side; an Arial character is about half its size wide).
+function linesIn(value, inches, size) {
+  const room = Math.max(1, Math.floor(((inches - 0.2) * 72) / (size * 0.5)));
+  let lines = 0;
+  for (const para of String(value ?? '').split('\n')) {
+    let used = 0;
+    lines += 1;
+    for (const word of para.split(/\s+/).filter(Boolean)) {
+      if (used && used + 1 + word.length > room) { lines += 1; used = 0; }
+      used += (used ? 1 : 0) + word.length;
+      while (used > room) { lines += 1; used -= room; }
+    }
+  }
+  return lines;
+}
+
+// A table over as many slides as it needs, each with the heading and the
+// header row, like the PDF. Rows stay whole: PptxGenJS's own paging cuts a
+// row in two and lets the last ones run off the slide, so it only pages a row
+// taller than a whole slide.
+function tableSlides(pptx, title, head, rows, colW, size) {
+  const header = head.map((h) => ({ text: h, options: { bold: true, color: MUTED } }));
+  const heightOf = (cells) => (Math.max(...cells.map((c, i) => linesIn(c, colW[i], size))) * size * 1.2) / 72 + 0.1;
+  const room = 7.1 - 1.2 - heightOf(head);
+  const pages = [[]];
+  let used = 0;
+  for (const row of rows) {
+    const h = heightOf(row);
+    if (used && used + h > room) { pages.push([]); used = 0; }
+    pages[pages.length - 1].push(row);
+    used += h;
+  }
+  pages.forEach((page, i) => {
+    const slide = pptx.addSlide();
+    heading(slide, i ? `${title} (continued)` : title);
+    const tooTall = page.length === 1 && heightOf(page[0]) > room;
+    // No `h`: PptxGenJS would share it out and stretch every row to fill it.
+    slide.addTable([header, ...page.map((r) => r.map((v) => ({ text: String(v) })))], {
+      x: 0.6, y: 1.2, w: 12.1, colW,
+      fontFace: FONT, fontSize: size, color: INK, border: { type: 'solid', pt: 0.5, color: RULE }, valign: 'top',
+      ...(tooTall ? { autoPage: true, autoPageRepeatHeader: true, autoPageHeaderRows: 1, autoPageSlideStartY: 0.6 } : {}),
+    });
+  });
+}
+
 // Each block draws itself; `shared` is the Progress slide the totals block
 // just drew, so a chart right after it sits under the tiles.
 const BLOCKS = {
   cover(pptx, plan) {
     const slide = pptx.addSlide();
-    text(slide, plan.title, { x: 0.8, y: 2.6, w: 11.7, h: 1, fontSize: 40, bold: true });
-    text(slide, plan.subtitle, { x: 0.8, y: 3.7, w: 11.7, h: 0.5, fontSize: 18, color: MUTED });
+    // The title grows up and the line under it grows down, so a long name of
+    // either never prints over the other.
+    text(slide, plan.title, { x: 0.8, y: 0.6, w: 11.7, h: 2.9, fontSize: 40, bold: true, valign: 'bottom' });
+    text(slide, plan.subtitle, { x: 0.8, y: 3.75, w: 11.7, h: 1.5, fontSize: 18, color: MUTED, valign: 'top' });
   },
 
   totals(pptx, plan) {
@@ -150,6 +198,10 @@ const BLOCKS = {
     slide.addChart(pptx.ChartType.bar, plan.chart.series.map((s) => ({ name: s.name, labels, values: [...s.values].reverse() })), {
       ...box,
       ...axisFonts,
+      // Every category keeps its name, however many there are: PowerPoint
+      // leaves some out when they don't fit, so they shrink instead.
+      catAxisLabelFrequency: 1,
+      catAxisLabelFontSize: Math.max(5, Math.min(11, Math.floor(((box.h - 0.9) * 72) / labels.length / 1.25))),
       barDir: 'bar',
       barGrouping: 'stacked',
       barGapWidthPct: 60,
@@ -167,33 +219,22 @@ const BLOCKS = {
   // The numbers per category as a table (the chart's readable twin).
   table(pptx, plan) {
     if (!plan.categoryRows.length) return;
-    const slide = pptx.addSlide();
-    heading(slide, 'By category');
-    const head = ['Category', 'Items', 'Done', 'Partly done', 'Not started', 'With issues'].map((h) => ({ text: h, options: { bold: true, color: MUTED } }));
-    slide.addTable([head, ...plan.categoryRows.map((r) => r.map((v) => ({ text: String(v) })))], {
-      x: 0.6, y: 1.2, w: 12.1, colW: [4.6, 1.5, 1.5, 1.5, 1.5, 1.5],
-      fontFace: FONT, fontSize: 12, color: INK, border: { type: 'solid', pt: 0.5, color: RULE }, autoPage: true,
-    });
+    tableSlides(pptx, 'By category', ['Category', 'Items', 'Done', 'Partly done', 'Not started', 'With issues'],
+      plan.categoryRows, [4.6, 1.5, 1.5, 1.5, 1.5, 1.5], 12);
   },
 
-  // Items with issues. One cell can hold many problem lines, so the table
-  // splits by its drawn height (a tall row can carry on to the next slide)
-  // and repeats its header on each continuation slide.
+  // Items with issues.
   issues(pptx, plan) {
-    const slide = pptx.addSlide();
-    heading(slide, 'Issues');
     if (!plan.issueRows.length) {
+      const slide = pptx.addSlide();
+      heading(slide, 'Issues');
       note(slide, 'No issues found.', 1.2);
       return;
     }
     const follow = plan.hasFollowUp;
-    const head = ['Category', 'Item', 'Lines with a problem answer', ...(follow ? ['Follow-up'] : [])].map((h) => ({ text: h, options: { bold: true, color: MUTED } }));
-    const rows = plan.issueRows.map((r) => [{ text: r.category }, { text: r.item }, { text: r.lines }, ...(follow ? [{ text: r.followUp }] : [])]);
-    slide.addTable([head, ...rows], {
-      x: 0.6, y: 1.2, w: 12.1, h: 5.9, colW: follow ? [2.1, 1.8, 4.6, 3.6] : [2.6, 2.4, 7.1],
-      fontFace: FONT, fontSize: 11, color: INK, border: { type: 'solid', pt: 0.5, color: RULE }, valign: 'top',
-      autoPage: true, autoPageRepeatHeader: true, autoPageHeaderRows: 1, autoPageSlideStartY: 0.6,
-    });
+    tableSlides(pptx, 'Issues', ['Category', 'Item', 'Lines with a problem answer', ...(follow ? ['Follow-up'] : [])],
+      plan.issueRows.map((r) => [r.category, r.item, r.lines, ...(follow ? [r.followUp] : [])]),
+      follow ? [2.1, 1.8, 4.6, 3.6] : [2.6, 2.4, 7.1], 11);
   },
 };
 
@@ -239,4 +280,5 @@ export async function downloadSurveyReport(input) {
   link.click();
   document.body.removeChild(link);
   setTimeout(() => URL.revokeObjectURL(url), 0);
+  return link.download;
 }
