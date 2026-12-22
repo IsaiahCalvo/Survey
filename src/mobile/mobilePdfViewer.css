@@ -242,6 +242,13 @@ html.survey-viewer-open #root {
   z-index: 5900;
 }
 
+/* SaveLogBanner.jsx: under the top bar, right of the tool rail. */
+body:has(.mobile-pdf-header) {
+  --save-log-banner-top: calc(var(--native-safe-area-top, env(safe-area-inset-top, 0px)) + 52px);
+  --save-log-banner-left: calc(var(--native-safe-area-left, env(safe-area-inset-left, 0px)) + 44px);
+}
+html[data-native-shell="expo"] body:has(.mobile-pdf-header) { --save-log-banner-top: 52px; }
+
 html[data-native-shell="expo"] .mobile-pdf-header {
   padding-top: 0;
 }
