@@ -3333,13 +3333,13 @@ export default function TemplatesEditor({
                                   >
                                     <span style={{ color: 'var(--text-3)', fontSize: 11 }}>—</span>
                                     <span
-                                      {...tip(`Archived${it.archivedAt ? ` ${new Date(it.archivedAt).toLocaleString()}` : ''} — historical responses preserved`)}
+                                      {...tip(`Archived${it.archivedAt ? ` ${new Date(it.archivedAt).toLocaleString()}` : ''}. Saved answers are kept.`)}
                                       style={{ fontSize: 12, color: 'var(--ink-muted)', fontStyle: 'italic', textDecoration: 'line-through' }}
                                     >
                                       {archivedItemLabel(it)}
                                     </span>
                                     <button
-                                      aria-label="Permanently delete (orphans historical responses)" {...tip('Permanently delete (orphans historical responses)')}
+                                      aria-label="Delete for good (its saved answers no longer show)" {...tip('Delete for good (its saved answers no longer show)')}
                                       onClick={(e) => { e.stopPropagation(); hardDeleteItem(i, it.id); }}
                                       className="hub-icon-btn is-danger"
                                     ><Icon name="close" size={11} /></button>
