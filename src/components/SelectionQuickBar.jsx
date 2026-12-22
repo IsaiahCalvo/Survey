@@ -31,10 +31,11 @@
 import { isFeatureOn } from '../featureFlags.js';
 import { authorChipText, authorGroups } from '../utils/authorChip.js';
 import { getAnnotationRenderIdentity } from '../utils/annotationStorageIdentity.js';
+import { getPlayingAudioNote, subscribePlayingAudioNote } from '../utils/audioNote.js';
 import { dockedBarPosition, isSelectionBarDocked, useSelectionBarDocked } from '../utils/selectionBarDock.js';
 import { isInTabBehind } from '../utils/tabBehind.js';
 import { resolveViewerOcclusionInsets } from '../utils/searchMatchNavigation.js';
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { createPortal } from 'react-dom';
 import Icon from '../Icons';
 import { useTooltip } from './Tooltip';
@@ -309,6 +310,8 @@ export default function SelectionQuickBar({
   const contextTip = useTooltip();
   const chromeTip = tip || contextTip;
   const items = useSelectedItems();
+  const playingAudioId = useSyncExternalStore(subscribePlayingAudioNote, getPlayingAudioNote, getPlayingAudioNote);
+  const audioPlaying = playingAudioId != null && api?.selectedAudio?.id === playingAudioId;
   const barRef = useRef(null);
   const protectedRects = useRef([]);
   const lineButtonRef = useRef(null);
@@ -976,11 +979,11 @@ export default function SelectionQuickBar({
       </span>,
     );
   }
-  // Audio note (Nightly 'audio-note'): Play plays the picked clip (again stops it).
+  // Audio note (Nightly 'audio-note'): Play plays the picked clip, and reads Stop until it ends.
   if (plan?.audio) {
     groups.push(
       <span key="audio" className="selection-quick-bar__group" data-selection-quick-audio>
-        {button('Play audio note', 'play', () => api.playSelectedAudio(), { 'data-selection-quick-audio-play': '' })}
+        {button(audioPlaying ? 'Stop audio note' : 'Play audio note', audioPlaying ? 'stop' : 'play', () => api.playSelectedAudio(), { 'data-selection-quick-audio-play': '' })}
       </span>,
     );
   }

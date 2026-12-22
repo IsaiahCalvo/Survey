@@ -43,6 +43,9 @@ const recordingFileName = (mime) => {
   return `Audio ${stamp}.${mime.startsWith('audio/mp4') ? 'm4a' : 'webm'}`;
 };
 
+// The device's main pointer is a finger.
+const isPhoneOrTablet = () => Boolean(window.matchMedia?.('(pointer: coarse)')?.matches);
+
 /**
  * The in-app recorder. `onRecorded(file, durationMs)` gets the finished clip;
  * cancel() discards it. The microphone is released on stop, cancel and unmount.
@@ -64,6 +67,14 @@ export function useAudioRecorder({ onRecorded, onStream = null, bitsPerSecond = 
     window.clearInterval(session.timer);
     if (session.streamShown) { session.streamShown = false; onStreamRef.current?.(null); }
     session.stream?.getTracks?.().forEach((track) => { try { track.stop(); } catch { /* already stopped */ } });
+  }, []);
+
+  const stop = useCallback(() => {
+    const session = sessionRef.current;
+    if (session?.recorder && session.recorder.state !== 'inactive') {
+      try { session.recorder.stop(); }
+      catch { session.recorder.onerror(); }
+    }
   }, []);
 
   const start = useCallback(async () => {
@@ -107,7 +118,11 @@ export function useAudioRecorder({ onRecorded, onStream = null, bitsPerSecond = 
     }
     session.recorder = recorder;
     recorder.ondataavailable = (event) => { if (event.data?.size) session.chunks.push(event.data); };
-    recorder.onstop = () => {
+    const finish = () => {
+      if (session.finished) return;
+      session.finished = true;
+      // A mic cut off by a call ends the recorder too, before its own event.
+      if (session.stream?.getTracks?.().some((track) => track.readyState === 'ended')) session.interrupted = true;
       const durationMs = Date.now() - session.startedAt;
       release(session);
       if (sessionRef.current !== session) return;
@@ -118,10 +133,22 @@ export function useAudioRecorder({ onRecorded, onStream = null, bitsPerSecond = 
       const type = (recorder.mimeType || mimeType || 'audio/webm').split(';')[0];
       const file = new File(session.chunks, recordingFileName(type), { type });
       onRecordedRef.current?.(file, durationMs);
+      if (session.interrupted) showToast('Recording stopped. The part you recorded is kept.', 'info');
     };
+    recorder.onstop = finish;
+    // #2259: a phone call takes the mic, or the app goes to the background.
+    // The take ends there and is kept, and the person is told.
+    session.stream.getTracks?.().forEach((track) => {
+      track.addEventListener?.('ended', () => {
+        if (session.finished || session.cancelled || sessionRef.current !== session) return;
+        session.interrupted = true;
+        stop();
+      });
+    });
     session.startedAt = Date.now();
     recorder.onerror = () => {
       if (sessionRef.current !== session) return;
+      if (session.chunks.length) { session.interrupted = true; finish(); return; }
       session.cancelled = true;
       sessionRef.current = null;
       release(session);
@@ -134,15 +161,20 @@ export function useAudioRecorder({ onRecorded, onStream = null, bitsPerSecond = 
     onStreamRef.current?.(session.stream);
     session.timer = window.setInterval(() => setElapsedMs(Date.now() - session.startedAt), 250);
     setState('recording');
-  }, [release, bitsPerSecond]);
+  }, [release, stop, bitsPerSecond]);
 
-  const stop = useCallback(() => {
-    const session = sessionRef.current;
-    if (session?.recorder && session.recorder.state !== 'inactive') {
-      try { session.recorder.stop(); }
-      catch { session.recorder.onerror(); }
-    }
-  }, []);
+  // A phone freezes or mutes a page put in the background: end the take there
+  // rather than run a timer over silence. A computer keeps recording.
+  useEffect(() => {
+    if (state !== 'recording' || !isPhoneOrTablet()) return undefined;
+    const onHide = () => {
+      if (document.visibilityState !== 'hidden' || !sessionRef.current) return;
+      sessionRef.current.interrupted = true;
+      stop();
+    };
+    document.addEventListener('visibilitychange', onHide);
+    return () => document.removeEventListener('visibilitychange', onHide);
+  }, [state, stop]);
 
   const cancel = useCallback(() => {
     const session = sessionRef.current;

@@ -855,6 +855,12 @@ const ICON_RENDERERS = {
       </svg>
     ),
 
+    stop: (size, color, style, className) => (
+      <svg width={size} height={size} viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" style={style} className={className}>
+        <rect x="7.5" y="7.5" width="9" height="9" rx="1" fill={color} stroke={color} strokeWidth={ICON_STROKE_WIDTH} strokeLinejoin="round" />
+      </svg>
+    ),
+
     // Survey note: add a photo, video or audio clip.
     paperclip: (size, color, style, className) => (
       <svg width={size} height={size} viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" style={style} className={className}>
