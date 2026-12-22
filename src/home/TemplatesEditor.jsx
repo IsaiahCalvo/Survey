@@ -478,6 +478,20 @@ const applyTemplateOrderPreference = (templates, user) => {
   });
 };
 
+/* Where the saved list will show templates just made here: newest first, or, once
+   the user has dragged the list into an order of their own, where that order has
+   them. Placing them there at once means the save never moves them. */
+const placeNewTemplates = (templates, newIds, user) => {
+  if (loadTemplateOrderPreference(user).length) {
+    saveTemplateOrderPreference(user, templates.map((template) => template.id));
+    return templates;
+  }
+  return [
+    ...templates.filter((template) => newIds.has(template.id)),
+    ...templates.filter((template) => !newIds.has(template.id)),
+  ];
+};
+
 function SortableModuleTab({
   mod,
   index,
@@ -1596,14 +1610,17 @@ export default function TemplatesEditor({
   };
   const duplicateTemplates = (ids) => {
     if (templatesNeedPro()) return;
-    const next = [];
+    const list = [];
+    const copyIds = new Set();
     const clonedEntities = [];
     rich.forEach((t) => {
-      next.push(t);
+      list.push(t);
       if (ids.has(t.id)) {
-        next.push({
+        const copyId = newId('t');
+        copyIds.add(copyId);
+        list.push({
           ...t,
-          id: newId('t'),
+          id: copyId,
           name: `${t.name} copy`,
           modules: t.modules.map((m) => ({
             ...m, id: newId('m'),
@@ -1622,6 +1639,7 @@ export default function TemplatesEditor({
         });
       }
     });
+    const next = placeNewTemplates(list, copyIds, user);
     markEdited();
     setRich(next);
     seedClonedEntityStyles(clonedEntities);
@@ -1688,7 +1706,7 @@ export default function TemplatesEditor({
     let n = rich.length + 1, name;
     do { name = `Template ${n++}`; } while (existing.includes(name));
     const id = newId('t');
-    setRich((prev) => [...prev, {
+    const created = {
       id,
       name,
       accent: ACCENTS[rich.length % ACCENTS.length],
@@ -1698,12 +1716,13 @@ export default function TemplatesEditor({
         role,
         color: ENTITY_COLORS[i % ENTITY_COLORS.length],
       })),
-    }]);
+    };
+    setRich(placeNewTemplates([...rich, created], new Set([id]), user));
     markEdited();
     /* Open the new template so it reads as "created", matching how a new module
        opens itself, with its name selected so typing names it at once. */
     // On the phone the list stays up unless the new template's page opens
-    // (it was added out of sight at the bottom of the list).
+    // (its row can be out of sight in the list).
     const phone = mobileLayoutActive();
     if (phone) captureMobileTemplateList();
     setTimeout(() => {
