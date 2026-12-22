@@ -144,6 +144,23 @@ for (const layout of LAYOUTS) {
         await detail.getByTestId('item-comment-input').fill('Hinge screws stripped.');
         await press(layout, detail.getByTestId('item-comment-send'));
         await expect(detail.locator('[data-item-discussion]')).toContainText('Hinge screws stripped.');
+        // Delete comment hides it with an Undo (#2551). Undo brings it back;
+        // without one it leaves the server when the Undo has gone.
+        await press(layout, detail.getByRole('button', { name: 'Delete comment' }));
+        await expect(detail.locator('[data-item-discussion]')).not.toContainText('Hinge screws stripped.');
+        await press(layout, visible(page.getByRole('button', { name: 'Undo' })));
+        await expect(detail.locator('[data-item-discussion]')).toContainText('Hinge screws stripped.');
+        if (layout.name === 'desktop') {
+          const bodies = async () => ((await admin.from('project_item_comments').select('body').eq('project_id', projectId)).data || []).map((c) => c.body).sort();
+          await detail.getByTestId('item-comment-input').fill('Sent by mistake.');
+          await press(layout, detail.getByTestId('item-comment-send'));
+          const wrong = detail.locator('.item-comment', { hasText: 'Sent by mistake.' });
+          await press(layout, wrong.getByRole('button', { name: 'Delete comment' }));
+          await expect(wrong).toHaveCount(0);
+          expect(await bodies()).toEqual(['Hinge screws stripped.', 'Sent by mistake.']);
+          await expect.poll(bodies, { timeout: 15_000 }).toEqual(['Hinge screws stripped.']);
+          await expect(wrong).toHaveCount(0);
+        }
         await expect.poll(async () => (await admin.from('project_items').select('status, assignee_id, due_date, tags, links').eq('project_id', projectId)).data?.[0])
           .toEqual({ status: 'open', assignee_id: editorId, due_date: '2026-12-01', tags: ['Fire', 'Level 2'], links: [{ document_id: docId }] });
         await press(layout, detail.getByRole('tab', { name: 'Activity' }));

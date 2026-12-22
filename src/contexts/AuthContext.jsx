@@ -18,6 +18,7 @@ import {
   readStartupSession,
   recoverSupabaseAuthSession,
   createPkceSignInClient,
+  usesSharedKalvoeSignIn,
 } from '../supabaseClient';
 import { watchKalvoeAccount } from '../utils/kalvoeSharedAuthStorage.js';
 import { readStoredAuthUser } from '../utils/storedAuthUser.js';
@@ -642,7 +643,9 @@ export const AuthProvider = ({ children }) => {
   }, []);
 
   useEffect(() => {
-    if (loading || restoringStoredSession || !isSupabaseAvailable()) return undefined;
+    // A sign-in kept anywhere else never matches the shared cookie, and the
+    // page would reload once a second (#2452).
+    if (loading || restoringStoredSession || !isSupabaseAvailable() || !usesSharedKalvoeSignIn) return undefined;
     return watchKalvoeAccount(window, () => userRef.current?.id ?? null, () => {
       // Reopen from the new cookie through normal boot. This drops the old
       // account's in-memory documents and tabs without clearing the shared cookie.

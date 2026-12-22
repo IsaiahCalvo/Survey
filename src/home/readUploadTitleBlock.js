@@ -2,12 +2,12 @@
 // 'sheet-revisions'). Loaded only when that flag is on. Owns a short-lived
 // pdf.js task, like the page-count probe, never a viewer document.
 import { displaySheetNumber, readSheetFromFileName, readTitleBlock } from '../utils/titleBlock.js';
-import { unreadablePdfReason } from './pdfPickCheck.js';
+import { STORED_PDF_SIZE_ERROR, unreadablePdfReason } from './pdfPickCheck.js';
 
 // Past this size the file name alone decides: parsing a huge set just for
 // one sheet number would hold up the upload.
 export const UPLOAD_REVIEW_MAX_BYTES = 60 * 1024 * 1024;
-export const UPLOAD_REVIEW_SIZE_ERROR = 'This PDF exceeds the 60 MB upload review limit.';
+export const UPLOAD_REVIEW_SIZE_ERROR = STORED_PDF_SIZE_ERROR; // one limit, one sentence (#2525)
 export { UNREADABLE_PDF_ERROR } from './pdfPickCheck.js';
 const TIME_LIMIT_MS = 4000;
 

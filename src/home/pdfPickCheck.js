@@ -11,6 +11,12 @@ export const NOT_PDF_ERROR = 'This file is not a PDF.';
 export const LOCKED_PDF_ERROR = 'This PDF is locked with a password, and Survey can’t open it yet. Remove the password, then add it again.';
 export const UNREADABLE_PDF_ERROR = 'Survey could not read this PDF. It may be damaged or incomplete.';
 
+// The most the `documents` storage bucket takes in one file (its
+// file_size_limit). Checked before anything is sent (#2525).
+export const STORED_PDF_MAX_BYTES = 50 * 1024 * 1024;
+export const STORED_PDF_SIZE_ERROR = 'This PDF is over 50 MB, the most Survey can store in one file. Split it or make it smaller.';
+export const tooBigToStore = (file) => Number(file?.size) > STORED_PDF_MAX_BYTES;
+
 // A PDF starts with "%PDF-"; readers accept it anywhere in the first 1024 bytes.
 const PDF_HEADER = [0x25, 0x50, 0x44, 0x46, 0x2d];
 const HEADER_WINDOW = 1024;
@@ -58,6 +64,7 @@ export function unreadablePdfReason(bytes, error = null) {
 export async function checkPickedPdf(file, { readBytes, countPages }) {
   if (!looksLikePdfName(file)) return { ok: false, error: NOT_PDF_ERROR };
   if (!(Number(file?.size) > 0)) return { ok: false, error: EMPTY_PDF_ERROR };
+  if (tooBigToStore(file)) return { ok: false, error: STORED_PDF_SIZE_ERROR };
   let bytes;
   try {
     const data = await readBytes(file);

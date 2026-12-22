@@ -6,7 +6,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import {
   canSplit, joinRows, patchRows, removeRows, reviewProblems, reviewResult, reviewRows, rowDiscipline, rowShown,
-  showCounts, splitRows, titleBlockCropBox, withReviewReading,
+  showCounts, splitRows, titleBlockCropBox, withEarlierSheet, withReviewReading,
 } from '../src/home/uploadReview.js';
 import { FEATURE_FLAGS } from '../src/featureFlags.js';
 
@@ -122,7 +122,7 @@ test('corrupt and oversized PDFs get a blocking row error, while a readable blan
     .map((row, index) => withReviewReading(row, [invalid, large, valid][index]));
   const { errors } = reviewProblems(rows);
   assert.match(errors[rows[0].key], /could not read this PDF/);
-  assert.match(errors[rows[1].key], /60 MB/);
+  assert.match(errors[rows[1].key], /over 50 MB/);
   assert.equal(errors[rows[2].key], undefined);
   assert.equal(rows[2].crop, null);
 });
@@ -140,4 +140,33 @@ test('New / Import names why a file is refused, as Create project does (#2579)',
   assert.equal(unreadablePdfReason(new TextEncoder().encode('%PDF-1.7 cut').buffer), 'Survey could not read this PDF. It may be damaged or incomplete.');
   const dashboard = readFileSync(new URL('../src/Dashboard.jsx', import.meta.url), 'utf8');
   assert.match(dashboard, /report\(unreadablePdfReason\(bytes, openError\)\);/);
+});
+
+test('a new version of a drawing keeps the sheet number saved on the copy with its name (#2616)', () => {
+  const [blank] = reviewRows([{ name: 'P134.pdf' }]);
+  const guessed = withReviewReading(blank, { sheetNumber: 'P134', sheetLabel: 'P-134', source: 'file-name', pageCount: 1 });
+  const saved = [{ name: 'P134.pdf', sheet_number: 'A101' }];
+  assert.equal(withEarlierSheet(guessed, saved).sheet, 'A-101');
+  assert.equal(withEarlierSheet(withReviewReading(blank, { pageCount: 1 }), saved).sheet, 'A-101', 'no reading at all');
+  // The page's own number, a typed one, another file and a row still reading all stay.
+  const printed = withReviewReading(blank, { sheetNumber: 'A102', sheetLabel: 'A-102', source: 'title-block', pageCount: 1 });
+  assert.equal(withEarlierSheet(printed, saved).sheet, 'A-102');
+  assert.equal(withEarlierSheet({ ...guessed, sheet: 'E-1' }, saved).sheet, 'E-1');
+  assert.equal(withEarlierSheet(withReviewReading({ ...blank, sheet: 'E-1' }, { sheetNumber: 'P134', source: 'file-name' }), saved).sheet, 'E-1');
+  assert.equal(withEarlierSheet(guessed, [{ name: 'Other.pdf', sheet_number: 'A101' }]).sheet, 'P-134');
+  assert.equal(withEarlierSheet(blank, saved), blank);
+});
+
+test('a PDF too big for storage is refused before it is sent, with the real limit (#2525)', async () => {
+  const { checkPickedPdf, STORED_PDF_MAX_BYTES, STORED_PDF_SIZE_ERROR, tooBigToStore } = await import('../src/home/pdfPickCheck.js');
+  const bucket = readFileSync(new URL('../supabase/migrations/20241220000000_baseline.sql', import.meta.url), 'utf8').match(/'documents', 'documents', false, (\d+)/);
+  assert.equal(STORED_PDF_MAX_BYTES, Number(bucket[1]), 'the same number as the bucket');
+  assert.match(STORED_PDF_SIZE_ERROR, /over 50 MB/);
+  assert.equal(tooBigToStore({ size: STORED_PDF_MAX_BYTES }), false);
+  assert.deepEqual(await checkPickedPdf({ name: 'Big.pdf', size: STORED_PDF_MAX_BYTES + 1 }, {}), { ok: false, error: STORED_PDF_SIZE_ERROR });
+  const dashboard = readFileSync(new URL('../src/Dashboard.jsx', import.meta.url), 'utf8');
+  assert.equal(dashboard.match(/if \(tooBigToStore\(file\)\) \{/g).length, 2, 'both upload paths');
+  assert.match(dashboard, /if \(!page && !reading\.error && tooBigToStore\(file\)\)/);
+  const [page] = splitRows([{ ...reviewRows([{ name: 'Big.pdf' }])[0], pageCount: 2, error: STORED_PDF_SIZE_ERROR }], 0);
+  assert.equal(page.error, null, 'split into pages, it can still go');
 });

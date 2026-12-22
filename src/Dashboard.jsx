@@ -39,7 +39,7 @@ const PdfToolsDialog = preloadedComponent(() => import('./components/PdfToolsDia
 import { resolveHubInitialLoading } from './home/hubInitialLoadingState.js';
 import { retryCompensatingCleanup, runCompensatingBatch } from './home/compensatingBatch.js';
 import { readPdfPageCount, mapUploadsBounded } from './home/pdfUploadWork.js';
-import { checkPickedPdfs, createProjectOutcomeNote, makeAliasSaver, refusedFilesMessage, unreadablePdfReason } from './home/pdfPickCheck.js';
+import { checkPickedPdfs, createProjectOutcomeNote, makeAliasSaver, refusedFilesMessage, STORED_PDF_SIZE_ERROR, tooBigToStore, unreadablePdfReason } from './home/pdfPickCheck.js';
 import { DOCUMENT_VERSIONS_CHANGED_EVENT, supersedeDocument } from './services/documentVersionService.js';
 import { isNetworkFailure } from './services/offlineDocuments.js';
 import { uploadUntilStored } from './services/uploadUntilStored.js';
@@ -53,7 +53,8 @@ import { deviceFilesOn, keepFileOnDevice, openDeviceFile, saveDeviceFileToAccoun
 import { moveOrCopyDocumentsAtomically, parseDocumentBatchRecovery } from './home/documentBatchOperations.js';
 import { isTemplatePlanError, mapAuthoritativeTemplateRows, persistTemplateSnapshot, templatePlanError } from './home/templatePersistence.js';
 import { recordDocumentOpened } from './home/homeLibraryData.js';
-import { ownerDisplayName, parkForeignLocalExcelPath, sameTemplateConfig, sharedFromRow, splitTemplatesForSave, stripSharedFields } from './services/sharedTemplates.js';
+import { sameTemplateContent } from './services/templateMerge.js';
+import { ownerDisplayName, parkForeignLocalExcelPath, sharedFromRow, splitTemplatesForSave, stripSharedFields } from './services/sharedTemplates.js';
 import { useAuth } from './contexts/AuthContext';
 import { useMSGraph } from './contexts/MSGraphContext';
 import OfficeDriveImportDialog from './components/OfficeDriveImportDialog.jsx';
@@ -254,6 +255,7 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
     updateTemplate: updateSupabaseTemplate,
     deleteTemplate: deleteSupabaseTemplate,
     replaceTemplates: replaceSupabaseTemplates,
+    readTemplateRows: readSupabaseTemplateRows,
     refetch: refetchTemplates
   } = useTemplates({ listCache: true });
 
@@ -467,6 +469,8 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
           if (!session.bytes.has(fileIndex)) session.bytes.set(fileIndex, readBlobAsArrayBuffer(file).then((buf) => new Uint8Array(buf)));
           const bytes = await session.bytes.get(fileIndex);
           reading = await readUploadPage({ bytes, fileName: file.name, loadPdfjs, page: page || 1 });
+          // Too big as one file; one document per page may still fit.
+          if (!page && !reading.error && tooBigToStore(file)) reading.error = STORED_PDF_SIZE_ERROR;
         }
       } catch (err) {
         console.warn('[upload-review] could not read the title block:', err?.message || err);
@@ -474,7 +478,7 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
       if (uploadCheckRef.current !== session) return;
       setUploadCheck((current) => (current ? {
         ...current,
-        rows: current.rows.map((row) => (row.key === key ? session.review.withReviewReading(row, reading) : row)),
+        rows: current.rows.map((row) => (row.key === key ? session.review.withEarlierSheet(session.review.withReviewReading(row, reading), current.existing) : row)),
       } : current));
     }))
     .catch(() => {
@@ -499,7 +503,7 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
           q = projectId ? q.eq('project_id', projectId) : q.is('project_id', null).eq('user_id', user.id);
           q.then(({ data, error }) => {
             if (error || uploadCheckRef.current !== session) return;
-            setUploadCheck((current) => (current ? { ...current, existing: data || [] } : current));
+            setUploadCheck((current) => (current ? { ...current, existing: data || [], rows: current.rows.map((row) => review.withEarlierSheet(row, data)) } : current));
           }, () => {});
         }
       });
@@ -632,7 +636,13 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
 
   // Save the sheet reading on the new row (Nightly). Best effort: an older
   // server without the columns just answers an error.
-  const saveSheetReading = (documentId, sheet) => {
+  // `replacedId`: nobody was asked for a sheet (a job sent again from Plot or
+  // Walkthru), so the new version keeps the old copy's number (#2616).
+  const saveSheetReading = async (documentId, sheet, replacedId = null) => {
+    if (!sheet && documentId && replacedId) {
+      const { data } = await supabase.from('documents').select('sheet_number').eq('id', replacedId).maybeSingle();
+      if (data?.sheet_number) sheet = { sheetNumber: data.sheet_number, revision: null };
+    }
     // Upload review: a discipline picked there (sheet register's column).
     if (documentId && sheet?.discipline) {
       supabase.rpc('set_document_discipline', { p_document_id: documentId, p_discipline: sheet.discipline })
@@ -1025,6 +1035,11 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
         // always opens with a real document id (so the save shortcut and durable
         // annotation store work on a brand-new upload), and identical bytes dedup
         // to one document instead of spawning a duplicate/blank copy.
+        if (tooBigToStore(file)) {
+          setDashboardError(STORED_PDF_SIZE_ERROR);
+          perfUpload.end(file.name);
+          return;
+        }
         let contentSha;
         try {
           contentSha = await computeContentSha256(fileData);
@@ -1078,7 +1093,7 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
           perfUpload.end(file.name);
           return;
         }
-        if (resolvedDoc?.id === newDocId) saveSheetReading(newDocId, duplicateGate.sheet);
+        if (resolvedDoc?.id === newDocId) saveSheetReading(newDocId, duplicateGate.sheet, duplicateGate.archiveDocId);
 
         // Decision 6: identical bytes deduped to a doc with a different name ->
         // offer to keep the new name as an alias, then open the EXISTING
@@ -1224,6 +1239,10 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
       if (!onError) onShowAuthModal();
       return 'failed';
     }
+    if (tooBigToStore(file)) {
+      report(STORED_PDF_SIZE_ERROR);
+      return 'failed';
+    }
 
     // 2026-04-30 fix: stamp the uploader's identity onto the in-memory File
     // so the per-user delete authority gate can resolve documentOwnerId
@@ -1287,7 +1306,7 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
       await reportDocumentCreateFailure(createErr, onError, projectId);
       return 'failed';
     }
-    if (resolvedDoc?.id === newDocId) saveSheetReading(newDocId, duplicateGate.sheet);
+    if (resolvedDoc?.id === newDocId) saveSheetReading(newDocId, duplicateGate.sheet, duplicateGate.archiveDocId);
     // Whether this upload made the row (false when same bytes came back as an
     // existing document), so a caller's rollback never deletes someone's file.
     file.createdNew = resolvedDoc?.id === newDocId;
@@ -2019,14 +2038,17 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
   // Save the changes made to templates shared with me, each to its own row
   // (the database lets an editor collaborator update it; useTemplates keeps
   // the saved row marked as shared).
-  const persistSharedTemplateEdits = async (sharedTemplates) => {
+  const persistSharedTemplateEdits = async (sharedTemplates, bases = {}) => {
     const viewOnlyChanged = [];
     for (const template of sharedTemplates || []) {
       const row = (supabaseRowsRef.current || []).find((r) => r?.id === template.supabaseId);
       if (!row) continue;
       const storedConfig = row.config && typeof row.config === 'object' ? row.config : {};
       const nextConfig = { ...storedConfig, ...stripSharedFields(template) };
-      if (sameTemplateConfig(storedConfig, nextConfig)) continue;
+      // What my edit started from: only my changes since then are written, so
+      // the owner's work in the meantime stays.
+      const base = bases[template.id]?.base ? { ...storedConfig, ...stripSharedFields(bases[template.id].base) } : storedConfig;
+      if (sameTemplateContent(base, nextConfig)) continue;
       if (!template.sharedFrom?.canEdit) {
         viewOnlyChanged.push(template.name || 'A shared template');
         continue;
@@ -2035,7 +2057,7 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
         name: template.name || row.name,
         config: nextConfig,
         updated_at: new Date().toISOString(),
-      });
+      }, { base });
     }
     if (viewOnlyChanged.length) {
       showToast(
@@ -2047,8 +2069,10 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
     }
   };
 
-  // Persist templates to Supabase
-  const persistTemplates = async (templatesToSave) => {
+  // Persist templates to Supabase. `editBases`: what each template was when
+  // the editor started from it ({ [id]: { base, raw } }); a caller that builds
+  // on the list on screen passes none and that list is the base.
+  const persistTemplates = async (templatesToSave, editBases = null) => {
     if (!user) {
       return;
     }
@@ -2061,7 +2085,11 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
       // The snapshot's answer keeps the shared rows (useTemplates), with any
       // edit saved just above already in them.
       const { own, shared } = splitTemplatesForSave(templatesToSave);
-      await persistSharedTemplateEdits(shared);
+      const bases = {
+        ...Object.fromEntries(mapAuthoritativeTemplateRows(supabaseRowsRef.current).map((t) => [t.id, { base: t }])),
+        ...editBases,
+      };
+      await persistSharedTemplateEdits(shared, bases);
       // The people I share a template with see my name on it.
       const ownerName = ownerDisplayName(user);
       const withResolvedRows = own.map((template) => ({
@@ -2073,7 +2101,12 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
         ownerId: user.id,
         templates: withResolvedRows,
         persist: replaceSupabaseTemplates,
-      });
+        bases,
+        readRows: readSupabaseTemplateRows,
+        onMerged: (names) => showToast(names.length === 1
+          ? `Someone else changed ${names[0]} too. Both changes are kept.`
+          : `Someone else changed ${names.length} of these templates too. All the changes are kept.`, 'info'),
+      }) || supabaseRowsRef.current || [];
       supabaseRowsRef.current = freshRows;
       return freshRows;
     } catch (err) {
@@ -3390,13 +3423,13 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
     notifyLibraryChanged();
   };
 
-  const hubSaveTemplates = async (nextTemplates) => {
+  const hubSaveTemplates = async (nextTemplates, editBases = null) => {
     if (!Array.isArray(nextTemplates)) return;
     try {
       if (user) {
         // Kal Voe suite (KAL-585, flag 'suite'): every named Category saves
         // itself into the library and keeps a link to its entry.
-        const freshRows = await persistTemplates(await linkTemplatesForSave(nextTemplates, { userId: user.id }));
+        const freshRows = await persistTemplates(await linkTemplatesForSave(nextTemplates, { userId: user.id }), editBases);
         updateTemplates(mapAuthoritativeTemplateRows(freshRows));
       } else {
         localStorage.setItem('templates', JSON.stringify(nextTemplates));

@@ -741,3 +741,38 @@ html[data-focus-ring='keyboard'] .auth-form-group input:focus-visible {
     opacity: 0.5;
   }
 }
+
+/* #2602: in a short window (a small laptop, or a zoomed browser) the card ran
+   past its cap and ended right after the SSO link, looking whole, with "Create
+   an account" and "Continue without an account" out of sight below it. Its
+   gaps close up so every row of the sign-in card shows at once. */
+@media (min-width: 768px) and (max-height: 740px) and (pointer: fine) {
+  .auth-modal {
+    padding: 20px 28px;
+    max-height: calc(100dvh - 16px);
+  }
+  .auth-modal-header { margin-bottom: 14px; }
+  .auth-form { gap: 10px; }
+  .auth-divider { margin: 12px 0; }
+  .auth-sso-link { margin-top: 0; }
+  .auth-footer { margin-top: 8px; padding-top: 8px; }
+  .auth-dismiss { margin-top: 4px; }
+}
+/* Shorter still: Google and Microsoft share one row. */
+@media (min-width: 768px) and (max-height: 580px) and (pointer: fine) {
+  .auth-modal { padding-block: 12px; }
+  .auth-modal-header { margin-bottom: 10px; }
+  .auth-divider { margin: 8px 0; }
+  .auth-google-btn:has(+ .auth-google-btn),
+  .auth-google-btn + .auth-google-btn {
+    display: inline-flex;
+    width: calc(50% - 4px);
+    padding: 0;
+    gap: 6px;
+    white-space: nowrap;
+    vertical-align: top;
+  }
+  .auth-google-btn + .auth-google-btn { margin: 0 0 0 8px; }
+  .auth-footer { margin-top: 4px; padding-top: 4px; }
+  .auth-dismiss { margin-top: 0; }
+}

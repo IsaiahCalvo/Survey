@@ -192,3 +192,24 @@ export const workingCopyDiffers = (current, baseline) => {
   if (ids.length !== Object.keys(baseline).length) return true;
   return ids.some((id) => !Object.prototype.hasOwnProperty.call(baseline, id) || baseline[id] !== current[id]);
 };
+
+/* What a save has to know about where the working copy started (KAL-971, see
+   services/templateMerge.js). `rich` is the copy as loaded, `raw` the template
+   it was built from. */
+export const loadedBases = (richTemplates, sourceTemplates) => {
+  const sources = new Map((sourceTemplates || []).map((t) => [t?.id, t]));
+  return new Map((richTemplates || []).map((r) => [r.id, { rich: r, raw: sources.get(r.id) || null }]));
+};
+
+/* The editor changes only these. The rest of a template (its Excel link, who
+   it belongs to) rides along from the live list, so it never counts as an edit. */
+const EDITOR_FIELDS = ['name', 'modules', 'spaces', 'entities', 'exportKitId', 'ownExportKit',
+  'reportKitId', 'answerSet', 'autoComplete', 'smartFillShapes'];
+export const withEditorFieldsOf = (template, from) => {
+  const out = { ...template };
+  EDITOR_FIELDS.forEach((key) => {
+    if (from?.[key] === undefined) delete out[key];
+    else out[key] = from[key];
+  });
+  return out;
+};

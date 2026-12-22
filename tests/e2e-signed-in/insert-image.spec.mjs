@@ -48,6 +48,12 @@ test('Image places a picture at the click at 150 x 75 pt; it moves like a shape;
     const { box, marks } = await openSheet(page, sheet);
     const png = Buffer.from(await picturePng(page), 'base64');
     await page.getByRole('button', { name: 'Insert', exact: true }).click();
+    // A file that is no picture is refused in words.
+    const wrong = page.waitForEvent('filechooser');
+    await page.getByRole('button', { name: 'Image', exact: true }).filter({ visible: true }).first().click();
+    await page.getByRole('menuitem', { name: 'Upload image' }).click();
+    await (await wrong).setFiles({ name: 'broken.png', mimeType: 'image/png', buffer: Buffer.from('not a picture') });
+    await expect(page.getByText('Survey can\'t read “broken.png”. Try a JPG or PNG.')).toBeVisible();
     const chooser = page.waitForEvent('filechooser');
     await page.getByRole('button', { name: 'Image', exact: true }).filter({ visible: true }).first().click();
     // Owner 2026-12-08: one Image button; its menu offers Upload image and Take photo.

@@ -131,6 +131,32 @@ test('a counter pin pressed on its tail follows the mouse on every frame', async
   await deleteMark(page, id, at);
 });
 
+test('Undo right after turning a counter pin takes back the turn, not the pin', async ({ page }) => {
+  await signIn(page, E2E_ACCOUNTS.owner);
+  await openSampleDocument(page);
+  await page.waitForTimeout(1500);
+  const { id, centre } = await placeCounter(page, 0.5, 0.86);
+  const mark = page.locator(`[data-overlay-page="1"] [data-annotation-id="${id}"]`);
+
+  await page.mouse.click(centre.x, centre.y);
+  const grabber = page.locator('[data-handle-hit-pad="counter-rotate"]');
+  await expect(grabber).toBeVisible();
+  const at = async () => { const b = await grabber.boundingBox(); return { x: b.x + b.width / 2, y: b.y + b.height / 2 }; };
+  const home = await at();
+  const fromHome = async () => { const now = await at(); return Math.hypot(now.x - home.x, now.y - home.y); };
+
+  await page.mouse.move(home.x, home.y);
+  await page.mouse.down();
+  await page.mouse.move(home.x + 60, home.y, { steps: 10 });
+  await page.mouse.up();
+  await expect.poll(fromHome, { message: 'the pin turned' }).toBeGreaterThan(20);
+  await page.keyboard.press('Control+z');
+  await expect.poll(fromHome, { message: 'Undo turned it back' }).toBeLessThan(2);
+  await expect(mark.first()).toBeVisible();
+  await page.keyboard.press('Escape');
+  await deleteMark(page, id, centre);
+});
+
 test('after a move and Undo, Pan mode paints the pin back home on every frame', async ({ page }) => {
   await signIn(page, E2E_ACCOUNTS.owner);
   await openSampleDocument(page);

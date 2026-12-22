@@ -12,6 +12,7 @@ import { spawnSync } from 'node:child_process';
 const root = resolve(import.meta.dirname, '..');
 const accessPath = join(root, 'supabase/migrations/20261222130000_kal_980_walkthru_access_and_home.sql');
 const openPath = join(root, 'supabase/migrations/20261222131000_kal_980_open_floor_file.sql');
+const homePath = join(root, 'supabase/migrations/20261222160000_kal_982_walkthru_home_list.sql');
 const beforePath = join(root, 'tests/fixtures/kal980-walkthru-access-before.sql');
 
 const pgBinDirs = ['/usr/lib/postgresql/17/bin', '/usr/lib/postgresql/16/bin', '/usr/lib/postgresql/15/bin']
@@ -21,8 +22,8 @@ const hasPostgres = ['initdb', 'pg_ctl', 'psql'].every(
   (bin) => spawnSync('which', [bin], { env }).status === 0,
 );
 
-test('KAL-980 migrations change no rows and drop nothing', () => {
-  for (const path of [accessPath, openPath]) {
+test('KAL-980 and KAL-982 migrations change no rows and drop nothing', () => {
+  for (const path of [accessPath, openPath, homePath]) {
     const text = readFileSync(path, 'utf8');
     assert.doesNotMatch(text, /\b(delete from|update \w+\.|insert into|truncate|drop)\b/i);
     assert.match(text, /to_regprocedure/);
@@ -159,6 +160,7 @@ test(`KAL-980 migrations on a disposable Postgres, tables in ${main}`, { skip: !
     // No schema walkthru: both skip.
     ok(psql(null, accessPath));
     ok(psql(null, openPath));
+    ok(psql(null, homePath));
 
     ok(psql(`${STUB} set check_function_bodies = off;`));
     ok(psql(readFileSync(beforePath, 'utf8')));
@@ -192,6 +194,38 @@ test(`KAL-980 migrations on a disposable Postgres, tables in ${main}`, { skip: !
     // Nobody signed out can call it, and the helper that lists walks is not callable at all.
     assert.notEqual(psql(as('nobody', 'select * from walkthru.get_walkthrough_home_summary();')).status, 0);
     assert.notEqual(psql(as('owner', 'select walkthru_private.current_user_walkthrough_candidates();')).status, 0);
+
+    // KAL-982: the lighter Home list gives the same answers, with deleted
+    // pages (#690) in the walks: one of the current file, one of an older
+    // file, ids in capitals, and a page list that is not a list.
+    const page = (floor, asset, index, hidden) => ({ floorId: floor, assetId: asset, pageIndex: index, ...(hidden ? { hidden: true } : {}) });
+    const setPages = (walk, pages) => ok(psql(`update walkthru.walkthroughs set page_order = '${JSON.stringify(pages)}' where id = '${walk}'`));
+    ok(psql(`update walkthru.nodes n set page_index = o.rn % 3 from (select id, row_number() over (partition by walkthrough_id order by id) rn from walkthru.nodes) o where o.id = n.id`));
+    const nodesOf = (all, name, walk) => Number(all[name].split('\n').find((line) => line.startsWith(`home|${walk}|`)).split('|')[8]);
+    const shown = nodesOf(answers(), 'member', WALKS.company);
+    setPages(WALKS.mine, [page(id(300), id(400), 0, true), page(id(300), id(999), 1, true)]);
+    setPages(WALKS.company, [page(id(301).toUpperCase(), id(401).toUpperCase(), 1, true), page(id(301), id(401), 2, false)]);
+    setPages(WALKS.pending, { hidden: true });
+    const withDeletedPages = answers();
+    assert.ok(nodesOf(withDeletedPages, 'member', WALKS.company) < shown, 'a deleted page is left out of the count');
+
+    // A list someone changed by hand stays as it is.
+    ok(psql(`create table walkthru.kept as select pg_get_functiondef(to_regprocedure('walkthru_private.walkthrough_home_summary(integer,timestamptz,uuid)')) as sql`));
+    ok(psql(`do $x$ begin execute replace((select sql from walkthru.kept), 'cross join lateral', 'cross  join lateral'); end $x$`));
+    assert.match(ok(psql(null, homePath)).stderr, /KAL-982 left schema \S+ alone/);
+    ok(psql(`do $x$ begin execute (select sql from walkthru.kept); end $x$`));
+
+    const grants = `select proacl, prosecdef, provolatile, array_to_string(proconfig, ' ') like '%search_path%' from pg_proc where proname = 'walkthrough_home_summary'`;
+    const mayCall = psql(grants).stdout;
+    for (let i = 0; i < 2; i += 1) assert.doesNotMatch(ok(psql(null, homePath)).stderr, /left schema/);
+    assert.equal(psql(`select l.lanname || (p.prosrc like '%hidden_pages as materialized%') from pg_proc p join pg_language l on l.oid = p.prolang where p.proname = 'walkthrough_home_summary'`).stdout.trim(), 'plpgsqltrue');
+    assert.equal(psql(grants).stdout, mayCall);
+    assert.deepEqual(answers(), withDeletedPages);
+    // Seven calls on one connection: the kept plan must not change the answer.
+    const seven = ok(psql(as('owner', 'select count(*), sum(h.nodes_count) from walkthru.get_walkthrough_home_summary() h;'.repeat(7)))).stdout.trim().split('\n');
+    assert.equal(new Set(seven).size, 1);
+    assert.equal(seven.length, 7);
+    assert.notEqual(psql(as('nobody', 'select * from walkthru_private.walkthrough_home_summary();')).status, 0);
 
     // One call opens a file for the people who may read its walk.
     const plan = id(400);

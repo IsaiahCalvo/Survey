@@ -52,6 +52,8 @@ const supabaseProjectRef = (() => {
 const sharedAuthStorage = supabaseProjectRef === 'cvamwtpsuvxvjdnotbeg'
   ? createKalvoeSharedAuthStorage()
   : null;
+/** True when the sign-in lives in the one cookie Survey, Walkthru and Plot share. */
+export const usesSharedKalvoeSignIn = Boolean(sharedAuthStorage);
 const SUPABASE_AUTH_STORAGE_KEY = sharedAuthStorage ? KALVOE_AUTH_KEY : (
   supabaseProjectRef ? `sb-${supabaseProjectRef}-auth-token` : null
 );
