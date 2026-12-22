@@ -13616,9 +13616,10 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
 
   // A checklist answer is its own Undo step (Ctrl+Z after a wrong answer took
   // the whole Survey Marker away). An answer never touches the pages, so it
-  // takes the light Survey Marker checkpoint.
-  const checkpointSurveyAnswer = useCallback((annotationId) => {
-    addHistoryCheckpoint('survey-marker:answer', { annotationId, checkpointMode: 'survey-marker-create' });
+  // takes the light Survey Marker checkpoint. So is each other detail changed
+  // in the panel (`what`: utils/historyStacks.js SURVEY_MARKER_STEP_FIELDS).
+  const checkpointSurveyAnswer = useCallback((annotationId, what = 'answer') => {
+    addHistoryCheckpoint(`survey-marker:${what}`, { annotationId, checkpointMode: 'survey-marker-create' });
   }, [addHistoryCheckpoint]);
 
   // Phase 35 Plan 03 — per-user delete authority. documentOwnerId comes from

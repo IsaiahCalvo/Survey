@@ -1500,6 +1500,7 @@ const SurveySpacesRail = ({
     if (!annotationId || nextName === oldName) return;
 
     const currentMarker = surveyMarkers[annotationId] || {};
+    checkpointSurveyAnswer?.(annotationId, 'rename');
     setSurveyMarkers(prev => ({
       ...prev,
       [annotationId]: {
@@ -1551,6 +1552,7 @@ const SurveySpacesRail = ({
     const entity = entityId ? entities.find(e => e.id === entityId) : null;
     // A user's pick is what the next desktop Survey Marker starts with.
     if (!automatic && typeof rememberSurveyEntity === 'function') rememberSurveyEntity(entity?.id || null);
+    if (!automatic && (surveyMarkers[annotationId]?.entityId || null) !== (entity?.id || null)) checkpointSurveyAnswer?.(annotationId, 'entity');
 
     setSurveyMarkers(prev => ({
       ...prev,
@@ -2008,7 +2010,11 @@ const SurveySpacesRail = ({
       people={trackingPeople}
       userId={user?.id || null}
       canEdit={canEditSurveyMarkers !== false}
-      onChange={(patch) => updateSurveyMarkerTracking(annotationId, patch)}
+      onChange={(patch) => {
+        const marker = surveyMarkers?.[annotationId];
+        if (nextTracking(marker, patch, {}) !== marker?.tracking) checkpointSurveyAnswer?.(annotationId, 'tracking');
+        updateSurveyMarkerTracking(annotationId, patch);
+      }}
       tip={tip}
     />
   ) : null);
@@ -2039,7 +2045,10 @@ const SurveySpacesRail = ({
       variant={variant}
       marker={surveyMarkers?.[annotationId]}
       canEdit={canEditSurveyMarkers !== false}
-      onChange={(patch) => updateSurveyMarkerPlace(annotationId, patch)}
+      onChange={(patch) => {
+        checkpointSurveyAnswer?.(annotationId, 'place');
+        updateSurveyMarkerPlace(annotationId, patch);
+      }}
     />
   );
   const renderSurveyMarkerNotes = (annotationId, variant) => (
@@ -2050,7 +2059,11 @@ const SurveySpacesRail = ({
       markerId={annotationId}
       documentId={pdfFile?.id || null}
       canEdit={canEditSurveyMarkers !== false}
-      onUpdateNote={(updater, options) => updateSurveyMarkerNote(annotationId, updater, options)}
+      onUpdateNote={(updater, options) => {
+        const note = markerNoteObject(surveyMarkers?.[annotationId]?.note);
+        if ((updater(note)?.text || '') !== (note?.text || '')) checkpointSurveyAnswer?.(annotationId, 'note');
+        updateSurveyMarkerNote(annotationId, updater, options);
+      }}
       autoFocusNote={noteFocusRequestId === annotationId}
       onAutoFocused={clearNoteFocusRequest}
     />
