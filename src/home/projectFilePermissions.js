@@ -15,11 +15,20 @@ export function canManageProject(project, userId) {
   return project.user_id != null && project.user_id === userId;
 }
 
+// A copy would be the viewer's own project, with every file in it theirs to
+// edit. Copying a file out of the project is refused to them the same way.
+export const VIEWER_CANNOT_COPY = 'Viewers can look but not copy this project';
+
 // Projects select bar: Share and Delete need every selected project to be
 // yours, the same rule as the row menu. A string is the reason a tap shows.
-export function projectSelectionCan(projects, userId) {
+export function projectSelectionCan(projects, userId, roleFor = null) {
   const list = Array.isArray(projects) ? projects : [];
   const owned = list.length > 0 && list.every((p) => canManageProject(p, userId));
   const reason = owned ? true : 'Only the project owner can do this';
-  return { delete: reason, share: list.length > 1 ? 'Share one project at a time' : reason };
+  const viewing = roleFor ? list.some((p) => roleFor(p) === 'viewer') : false;
+  return {
+    ...(viewing ? { duplicate: VIEWER_CANNOT_COPY } : {}),
+    delete: reason,
+    share: list.length > 1 ? 'Share one project at a time' : reason,
+  };
 }

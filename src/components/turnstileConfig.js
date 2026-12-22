@@ -8,6 +8,13 @@ export function resolveTurnstileSiteKey(env = {}) {
   return channel === 'nightly' ? NIGHTLY_TURNSTILE_SITE_KEY : DEFAULT_TURNSTILE_SITE_KEY;
 }
 
-export function isTurnstileEnabled(siteKey) {
-  return Boolean(siteKey);
+// The web addresses Cloudflare has on file for the site key above. Anywhere
+// else (survey.kalvoe.com, a desktop build's file://) the check can only draw a
+// red "Unable to connect to website" box (error 110200) over a form that works.
+const DEFAULT_KEY_HOSTS = ['surveytool.app', 'localhost', '127.0.0.1'];
+
+export function isTurnstileEnabled(siteKey, hostname) {
+  if (!siteKey) return false;
+  if (siteKey !== DEFAULT_TURNSTILE_SITE_KEY || hostname === undefined) return true;
+  return DEFAULT_KEY_HOSTS.some((host) => hostname === host || hostname.endsWith(`.${host}`));
 }
