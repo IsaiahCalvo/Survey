@@ -14,7 +14,7 @@
  */
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 
 const read = (path) => readFileSync(new URL(`../${path}`, import.meta.url), 'utf8');
 const code = (css) => css.replace(/\/\*[\s\S]*?\*\//g, '');
@@ -47,7 +47,7 @@ for (const [name, css, target] of [
     assert.ok(hidden.length >= 1, `${name}: a hidden rule`);
     for (const rule of hidden) {
       assert.match(rule.selector, /\.mobile-pdf-sheet:not\(\.is-collapsed\):not\(\[aria-hidden="true"\]\)/, `${name}: a closing sheet no longer hides it`);
-      assert.match(rule.selector, /:not\(\[aria-hidden="true"\]\):not\(\[style\*="translateY\(100%\)"\]\)/, `${name}: a parked sheet (not yet sliding) does not hide it yet`);
+      assert.match(rule.selector, /:not\(\[aria-hidden="true"\]\):not\(\[data-sheet-parked\]\)/, `${name}: a parked sheet (not yet sliding) does not hide it yet`);
       assert.match(rule.body, /opacity:\s*0/);
       assert.match(rule.body, /pointer-events:\s*none/);
       // PR 2441 iPhone check: the sheet covers the row in a frame or two,
@@ -91,4 +91,26 @@ test('the phone row waits longer to return while it wears Survey\'s pins', () =>
   const dock = read('src/components/PinnedToolsDock.jsx');
   assert.match(dock, /phone && state\.pinSet === 'survey' \? ' is-survey-set' : ''/);
   assert.match(dock, /if \(shown <= 0\.01\) \{ setHeldSet\(null\); return; \}/);
+});
+
+// #2553: `body:has(… [style*="translateY(100%)"] …)` made the browser check the
+// whole page again on every inline style write: each frame of a zoom, a drag or
+// a drawn stroke restyled about 100 elements instead of about 10.
+test('no :has() rule looks inside a style attribute', () => {
+  assert.match(sheetMotion, /'data-sheet-parked': enterPhase === 'parked' && !closing \? '' : undefined/);
+  const root = new URL('../src/', import.meta.url);
+  const files = readdirSync(root, { recursive: true }).map(String).filter((f) => f.endsWith('.css'));
+  assert.ok(files.length > 20);
+  // What a selector's :has(…) brackets hold, nested brackets and all.
+  const insideHas = (selector) => selector.split(':has(').slice(1).map((rest) => {
+    let depth = 1;
+    let end = 0;
+    while (end < rest.length && depth > 0) { depth += { '(': 1, ')': -1 }[rest[end]] || 0; end += 1; }
+    return rest.slice(0, end);
+  }).join(' ');
+  for (const file of files) {
+    for (const [, selector] of code(read(`src/${file}`)).matchAll(/([^{}]+)\{/g)) {
+      if (selector.includes(':has(')) assert.doesNotMatch(insideHas(selector), /\[style/, `${file}: ${selector.trim().slice(0, 120)}`);
+    }
+  }
 });

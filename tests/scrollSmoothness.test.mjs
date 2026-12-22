@@ -43,3 +43,10 @@ test('a page text read waits while the viewer moves (it shares the worker with p
   const at = source.indexOf('await whenViewerStill(scroller);');
   assert.ok(at > 0 && at < source.indexOf('const textContent = await readPdfjsTextContent(page);'), 'waits before reading the text');
 });
+
+test('the page number that follows a scroll gives way to the scroll', () => {
+  const viewer = read('src/PDFViewer.jsx');
+  const at = viewer.indexOf('const handlePdfjsPageChange = useCallback(');
+  const handler = viewer.slice(at, viewer.indexOf('const handlePdfjsZoomChange', at));
+  assert.match(handler, /pageNumRef\.current = currentPage;\s*startTransition\(\(\) => \{\s*setPageNum\(currentPage\);/);
+});

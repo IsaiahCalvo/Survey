@@ -170,7 +170,7 @@ jobs:
         if: ${{ !cancelled() && (steps.migrate.outcome == 'success' || steps.migrate.outcome == 'failure') }}
         env:
           SUPABASE_ANON_KEY: ${{ secrets.VITE_SUPABASE_ANON_KEY }}
-          DB_AUTO_RESTART: ${{ vars.DB_AUTO_RESTART }}
+          DB_AUTO_RESTART: ${{ vars.DB_AUTO_RESTART || 'on' }}
         run: node scripts/live-database-gate.mjs after
 
       - name: Deploy shared email renderer first

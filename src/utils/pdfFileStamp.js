@@ -1,3 +1,5 @@
+import { settleWithin } from './settleWithin.js';
+
 // The SHA-256 of an open file's bytes, per pdf.js base document. The page
 // preview session (utils/pagePreviewSession.js) computes it for every open
 // file; other per-file device caches (utils/searchTextKeep.js) reuse it
@@ -32,5 +34,5 @@ export function pdfFileStamp(base, { waitMs = 0 } = {}) {
   if (!stamp) return Promise.resolve(null);
   const settled = Promise.resolve(stamp).then((value) => value || null, () => null);
   if (!(waitMs > 0)) return known ? settled : Promise.resolve(null);
-  return Promise.race([settled, new Promise((resolve) => setTimeout(() => resolve(null), waitMs))]);
+  return settleWithin(settled, waitMs, null);
 }

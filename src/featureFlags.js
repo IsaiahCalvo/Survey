@@ -981,12 +981,24 @@ function read(storage, key) {
 // (blocked storage, private browsing), so this visit still follows it.
 let unsavedAnswer = null;
 
+// The viewer asks for flags on every redraw: parse the saved text only when it
+// has changed.
+let parsedCacheText = null;
+let parsedCacheValue = null;
+function parseCache(text) {
+  if (text !== parsedCacheText) {
+    parsedCacheValue = JSON.parse(text || 'null');
+    parsedCacheText = text;
+  }
+  return parsedCacheValue;
+}
+
 function readCache(storage) {
   // A newer server answer that could not be saved beats an older saved one
   // (Codex, PR 1994: a stale cache kept a rolled-back flag on).
   if (unsavedAnswer) return unsavedAnswer;
   try {
-    const parsed = JSON.parse(read(storage, FLAG_CACHE_KEY) || 'null');
+    const parsed = parseCache(read(storage, FLAG_CACHE_KEY));
     if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) return parsed;
   } catch {
     // fall through to the unsaved answer

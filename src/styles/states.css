@@ -138,7 +138,6 @@
      rule reaches them. Listed explicitly because each measured no hover. */
   .mobile-doc-card:not(.is-selected):hover:not(:active),
   .mobile-header-select-button:hover:not(:active),
-  .documents-mobile-filter:hover:not(:active),
   .mobile-pdf-header__page-frac:hover:not(:active) {
     background-color: var(--hover);
   }

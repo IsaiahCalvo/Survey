@@ -1037,7 +1037,7 @@ export default function ArchiveScreen({
     <EmptyState
       icon="clock"
       line="Nothing in Archive"
-      description="Things you archive wait here for 30 days, so you can restore them."
+      description="Things you delete wait here for 30 days, so you can restore them."
       actionIcon="doc"
       actionLabel="Go to documents"
       onAction={() => onNav && onNav('documents')}

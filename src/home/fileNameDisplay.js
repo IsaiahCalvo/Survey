@@ -154,3 +154,14 @@ export function splitFileNameMiddle(rawName, siblingNames = null) {
   }
   return { head: single.head, tail: single.tail };
 }
+
+/**
+ * The same split for a phone row, where a name too long for one line puts
+ * `tail` on a second line instead of cutting the middle (#2709). The space
+ * before the tail stays with `head`, so the second line starts flush.
+ */
+export function splitFileNameLines(rawName, siblingNames = null) {
+  const { head, tail } = splitFileNameMiddle(rawName, siblingNames);
+  const start = tail.length - tail.trimStart().length;
+  return { head: head + tail.slice(0, start), tail: tail.slice(start) };
+}

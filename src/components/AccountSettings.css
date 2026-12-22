@@ -401,6 +401,7 @@
 /* The smaller Settings button: 28px, for buttons that sit in a row or a
    heading line. Touch screens still get 44 (the coarse rule below). Two
    classes, so it wins over each button's own padding further down. */
+.account-btn-primary.account-btn-sm,
 .account-btn-secondary.account-btn-sm,
 .account-btn-danger.account-btn-sm {
   min-height: 28px;
@@ -714,6 +715,7 @@
    out, Delete account). The two-class 28px rule above outranked the one-class
    touch rule, so on a phone they stayed 28 tall. */
 @media (pointer: coarse) {
+  .account-btn-primary.account-btn-sm,
   .account-btn-secondary.account-btn-sm,
   .account-settings-modal .account-text-link,
   .account-btn-danger.account-btn-sm { min-height: 44px; }
@@ -876,13 +878,6 @@
 .account-connected-account-status {
   font-size: 12px;
   color: var(--text-3);
-}
-
-/* UX 2026-09-17 (revision-2 palette): "Connected as ..." was green, the only
-   green text in the app. Gold says "this is fine" without a second brand
-   colour appearing. */
-.account-connected-account-status-connected {
-  color: var(--accent);
 }
 
 /* Subscription Grid. The three cards share their rows (subgrid), so the

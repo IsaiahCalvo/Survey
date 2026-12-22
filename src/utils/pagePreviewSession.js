@@ -13,6 +13,7 @@
 import { pageThumbStamp, pageThumbStore } from '../services/pageThumbStore.js';
 import { openPageThumbRenderer, PAGE_THUMB_WORKER_MAX_BYTES } from './pageThumbRenderer.js';
 import { setPdfFileStamp } from './pdfFileStamp.js';
+import { settleWithin } from './settleWithin.js';
 
 // A streamed file must be all here within this long for the session.
 export const PAGE_PREVIEW_BYTES_WAIT_MS = 30_000;
@@ -30,10 +31,11 @@ async function fileBytes(base, source, { waitMs, isStopped }) {
   // getData() before the whole file is here would ask for every missing chunk
   // at once (services/cloudPdfStream.js): wait for the download.
   if (typeof base.getDownloadInfo === 'function') {
-    const here = await Promise.race([
+    const here = await settleWithin(
       base.getDownloadInfo().then((info) => !(info?.length > PAGE_THUMB_WORKER_MAX_BYTES), () => false),
-      new Promise((resolve) => setTimeout(() => resolve(false), waitMs)),
-    ]);
+      waitMs,
+      false,
+    );
     if (!here || isStopped()) return null;
   }
   try { return await base.getData(); } catch { return null; }

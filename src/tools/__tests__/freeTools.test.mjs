@@ -4,7 +4,7 @@ import { PDFDocument, PDFName, PDFRawStream, degrees } from 'pdf-lib';
 import {
   addHeaderFooter, organizePages, flattenPdf, cropPdf, readDetails, editDetails, removeAnnotations, textToPdf, mergePdfs, pickPages, deletePages, splitPdf, rotatePages, addPageNumbers, addWatermark, imagesToPdf, visualFrame, loadPdf, signPdf,
 } from '../ops.js';
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import UTIF from 'utif2';
 import createQpdf from '@neslinesli93/qpdf-wasm';
@@ -365,4 +365,20 @@ test('word: complex parts are listed; non-docx and empty files are refused', asy
   assert.deepEqual(await inspectDocx(await makeDocx(para('plain'))), []);
   await assert.rejects(readDocx(new TextEncoder().encode('{\\rtf1 old doc')), /\.docx/);
   await assert.rejects(readDocx(await makeDocx('')), /empty/);
+});
+
+test('every page title reads as a sentence: "How to" and a verb, capitals kept', () => {
+  const dir = new URL('../../../tools/', import.meta.url);
+  const pages = readdirSync(dir, { recursive: true }).filter((f) => /[\\/]index\.html$/.test(f));
+  assert.ok(pages.length > 50);
+  const bad = pages.flatMap((f) => [...readFileSync(new URL(f.replaceAll('\\', '/'), dir), 'utf8').matchAll(/How to [^<"]*/g)].map((m) => m[0]))
+    .filter((title) => /^How to ([a-z][A-Z]|\S+ to PDF$)/.test(title));
+  assert.deepEqual(bad, []);
+});
+
+// iPhones up to iOS 26 have no async iterator on ReadableStream, and pdf.js
+// reads a page's words through one. The tool pages don't run main.jsx.
+test('the tool pages load pdf.js with the iPhone stream fix', () => {
+  const loader = readFileSync(new URL('../../utils/pdfWorkerConfig.js', import.meta.url), 'utf8');
+  assert.match(loader, /^import '\.\/readableStreamAsyncIterator\.js';$/m);
 });
