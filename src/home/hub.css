@@ -1608,40 +1608,16 @@ html[data-look="suite"] .survey-hub :is(.nav button, .who > button):active {
     inset-block: -5px -13px;
   }
 
-  /* Issue #1825: on a phone project drill-in, give "‹ Projects" a full 44px
-     tap target box and clear separation (12px gap) from "Search files…", and
-     match the search field height + header height so nothing crowds or clips. */
-  .survey-hub:has(.projects-mobile-search-actions > .projects-mobile-back-button):not(:has(.mobile-header-select-actions)) {
-    --mobile-header-h: calc(
-      (var(--mobile-header-pad-y) * 2)
-      + var(--mobile-header-row-h)
-      + 44px
-      + var(--mobile-header-row-gap)
-      + 1px
-    );
-  }
-
+  /* Issue #1825: on a phone project drill-in, "‹ Projects" keeps a 44px tap
+     band (the pad above) and stands clear of "Search files…". KAL-976: it is
+     painted 28px, as every row 2, so opening a project no longer makes the
+     header 16px taller and pushes the page down. */
   .survey-hub .projects-mobile-search-actions:has(> .projects-mobile-back-button) {
     gap: 12px;
   }
 
   .survey-hub .projects-mobile-search-actions > .projects-mobile-back-button {
     min-width: 44px;
-    min-height: 44px;
-    height: 44px;
-    padding: 0 12px;
-  }
-
-  .survey-hub .projects-mobile-search-actions > .projects-mobile-back-button::after {
-    inset-block: 0;
-  }
-
-  .survey-hub .projects-mobile-search-actions:has(> .projects-mobile-back-button) > .hub-search {
-    height: 44px !important;
-  }
-
-  .survey-hub .projects-mobile-search-actions:has(> .projects-mobile-back-button) > .hub-search::after {
-    inset: 0;
   }
 
   .survey-hub .documents-mobile-filter::after {
