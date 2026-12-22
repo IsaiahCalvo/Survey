@@ -519,6 +519,19 @@ export function createSurveyAgentToolbox({
     return false;
   };
   const NOTED_TEXT = 'That note is already on the item from this message, so it was not added twice.';
+  // "D-118 has no power" kept only as a note left "Power at the door" blank,
+  // and the model then offered to add that very line. Name the blank lines a
+  // fault in the note is about, so it answers them in the same turn.
+  const blankFaultText = (b, marker, entry, note, answered = []) => {
+    const fail = answerSetFor(b.template).find((a) => isFailAnswer(answerSetFor(b.template), a.value))?.value;
+    if (!entry || !note || !fail) return '';
+    const shared = [nameOf(marker), entry.category?.name, entry.module?.name].filter(Boolean);
+    const lines = shownLines(entry.category, marker.checklistResponses || {}).filter((l) => itemKind(l) === 'choice'
+      && !marker.checklistResponses?.[l.id]?.selection && !answered.includes(l.id)
+      && lineWasSaid(itemText(l), note, { shared }) && !lineWasSaid(itemText(l), withoutFaults(note), { shared }));
+    if (!lines.length) return '';
+    return `Still blank on this checklist: ${lines.map((l) => `"${itemText(l)}" (id ${l.id})`).join(', ')}. If they reported that fault, set it to "${fail}" now with set_answers; if they asked only for a note, leave it. The line exists: do not offer to add it.`;
+  };
   // On a plan without templates (Free) the agent says that plainly, not
   // "the template is not editable" (#2287 tester note).
   const PLAN_NO_TEMPLATES = "This plan can't save template changes; Pro, Enterprise and Developer plans can. Tell the person that in those words, do not offer, and keep it in the note.";
@@ -1311,6 +1324,7 @@ export function createSurveyAgentToolbox({
           fineHeld,
           echoed ? ECHO_NOTE : '',
           noteAgain ? NOTED_TEXT : '',
+          addition && !allLines ? blankFaultText(b, marker, entry, addition, list.map((a) => a.checklist_item_id)) : '',
           elsewhereText,
           entitySet ? (what ? entitySet.content : entitySet.content.replace(/\.$/, `${idNote}.`)) : '',
         ].filter(Boolean).join(' '),
@@ -1340,7 +1354,7 @@ export function createSurveyAgentToolbox({
         return { ...prev, text: before ? `${before}\n${addition}` : addition };
       });
       return {
-        content: `Added to the note on ${nameOf(marker)}.`,
+        content: [`Added to the note on ${nameOf(marker)}.`, blankFaultText(b, marker, categoryIndex(b.template).find(marker.moduleId, marker.categoryId), addition)].filter(Boolean).join(' '),
         change: { itemId, documentId: b.documentId || null, label: `${nameOf(marker)}: note "${addition.length > 80 ? `${addition.slice(0, 77)}...` : addition}"`, fields: [field] },
       };
     },

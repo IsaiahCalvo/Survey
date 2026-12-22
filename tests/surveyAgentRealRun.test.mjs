@@ -152,3 +152,22 @@ test('the same note twice in one message is written once', async () => {
   await box.run('add_note', { item_id: 'd118', text: 'No power.' });
   assert.equal(notes.length, 2);
 });
+
+test('a fault kept only as a note names the blank line it is about', async () => {
+  const { box, writes } = setup();
+  box.setTurnText('D-118 has no power');
+  const out = await box.run('set_answers', { item_id: 'd118', note: 'No power.' });
+  assert.match(out.content, /Still blank on this checklist: "Power at the door" \(id power\)/);
+  assert.match(out.content, /set it to "N"/);
+  assert.deepEqual(writes, [], 'only the note was written');
+  const noted = setup();
+  assert.match((await noted.box.run('add_note', { item_id: 'd118', text: 'No power.' })).content, /"Power at the door"/);
+  // Answered in the same call, already answered, or no fault: nothing to say.
+  const both = setup();
+  both.box.setTurnText('D-118 has no power');
+  assert.doesNotMatch((await both.box.run('set_answers', { item_id: 'd118', note: 'No power.', answers: [{ checklist_item_id: 'power', value: 'N' }] })).content, /Still blank/);
+  const done = setup({ checklistResponses: { power: { selection: 'N' } } });
+  assert.doesNotMatch((await done.box.run('add_note', { item_id: 'd118', text: 'No power.' })).content, /Still blank/);
+  const plain = setup();
+  assert.doesNotMatch((await plain.box.run('add_note', { item_id: 'd118', text: 'Power comes from panel 3.' })).content, /Still blank/);
+});
