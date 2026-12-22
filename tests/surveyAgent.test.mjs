@@ -578,7 +578,7 @@ test('the caller gives up on a hanging call, and tells a weak signal from a fail
   const seen = [];
   const fake = (result) => ({ functions: { invoke: async (name, opts) => { seen.push(opts); return result; } } });
   await makeSurveyAgentCaller(fake({ data: { ok: true }, error: null }))({ action: 'transcribe' });
-  assert.equal(seen[0].timeout, 30_000);
+  assert.equal(seen[0].timeout, 20_000);
   await makeSurveyAgentCaller(fake({ data: {}, error: null }))({ action: 'turn' });
   assert.equal(seen[1].timeout, 45_000);
   const dropped = makeSurveyAgentCaller(fake({ data: null, error: Object.assign(new Error('fetch failed'), { context: new TypeError('Failed to fetch') }) }));
@@ -684,4 +684,33 @@ test('the Talk delete request requires markup tools to be opened in its current 
   assert.equal(prompts, 1);
   assert.ok(buildSurveyAgentTools([], { annotations: true, markupOpen: true, live: true })
     .some((tool) => tool.function.name === 'open_markup_tools'));
+});
+
+test('a turn stopped for too many steps points at changes only when there are some', async () => {
+  const run = async (name, args) => {
+    const { bridge } = fakeBridge();
+    return runSurveyAgentTurn({
+      call: async () => ({ message: { content: '', tool_calls: [{ id: `c${Math.random()}`, type: 'function', function: { name, arguments: JSON.stringify(args) } }] } }),
+      toolbox: toolboxFor(bridge), history: [], userText: 'go', maxSteps: 2,
+    });
+  };
+  const none = await run('find_items', { query: 'D-117' });
+  assert.equal(none.reply, 'I stopped there; that took too many steps. Nothing changed.');
+  const some = await run('add_note', { item_id: 'm117', text: 'Dent.' });
+  assert.match(some.reply, /Check what I changed below\.$/);
+  assert.ok(some.changes.length);
+});
+
+test('a kind said for a name ("the door") asks which when there are several, and writes nothing (#2150)', async () => {
+  const { bridge, calls, markers } = fakeBridge();
+  markers.m42 = { name: 'Door 4.2', moduleId: 'mod-1', categoryId: 'cat-door', checklistResponses: {} };
+  for (const said of ['door', 'the door', 'Doors']) {
+    const out = await toolboxFor(bridge).run('set_answers', { item_name: said, all_lines: 'Y' });
+    assert.ok(out.isError, said);
+  }
+  assert.match((await toolboxFor(bridge).run('set_answers', { item_name: 'door', all_lines: 'Y' })).content, /Several items match door: D-117, D-118, D-201, Door 4\.2\. Ask which one; nothing changed/);
+  assert.deepEqual(calls, []);
+  const ok = await toolboxFor(bridge).run('set_answers', { item_name: 'door 4.2', all_lines: 'Y' });
+  assert.ok(!ok.isError);
+  assert.equal(calls[0][1], 'm42');
 });

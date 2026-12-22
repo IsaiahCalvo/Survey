@@ -113,15 +113,19 @@ test('drag end reorders only the intended space or category and ignores stale dr
   drop('a','c');
   assert.deepEqual(calls,[[0,2]]);
   assert.deepEqual(order,['b','c','a']);
+  const steps = [];
   let markers = {a:{},b:{},c:{},other:{surveyMarkerOrder:9}};
-  const move = compile(section(rail,'const reorderSurveyMarkersInCategory =','}, [setSurveyMarkers]);') +
-    '}, [setSurveyMarkers]); return reorderSurveyMarkersInCategory;', {
-    moveItemById, useCallback: fn=>fn, setSurveyMarkers: fn=>{ markers = fn(markers); },
+  const move = compile(section(rail,'const reorderSurveyMarkersInCategory =','}, [checkpointSurveyAnswer, setSurveyMarkers]);') +
+    '}, [checkpointSurveyAnswer, setSurveyMarkers]); return reorderSurveyMarkersInCategory;', {
+    moveItemById, useCallback: fn=>fn, setSurveyMarkers: fn=>{ markers = fn(markers); }, checkpointSurveyAnswer: (...args) => steps.push(args),
   });
   move(items, 'a', 'gone');
+  assert.deepEqual(steps, []);
   assert.deepEqual(markers.a,{});
   move(items,'a','c');
   assert.deepEqual([...ids,'other'].map(id=>markers[id].surveyMarkerOrder),[3,1,2,9]);
+  // One Undo step for the whole category (KAL-971).
+  assert.deepEqual(steps, [['a', 'reorder', ['b', 'c', 'a']]]);
 });
 
 test('item Select all, Clear, Move and Copy preserve the other category', () => {
@@ -186,7 +190,7 @@ test('new Excel workbook keeps the folder and template, existing workbook never 
 
 test('Create category targets the chosen template and module, Rename focuses only the matching input', t => {
   const calls = [];
-  const empty = rail.slice(rail.indexOf('No categories available for this space.'));
+  const empty = rail.slice(rail.indexOf('No categories in this module.'));
   const action = section(empty, 'if (!selectedTemplate?.id', '}}');
   for (const selectedModuleId of [null,'second']) {
     compile(action, { selectedModuleId, selectedTemplate:{id:'template'}, onRequestCreateTemplate: arg=>calls.push(arg), showToast:()=>calls.push('warn') });

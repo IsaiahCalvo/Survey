@@ -109,7 +109,7 @@ export default function useSurveyBarFit({ enabled, insetLeft = 0, insetRight = 0
       swatchGap: Number.isFinite(swatchGap) ? swatchGap : undefined,
       markerWidth: Boolean(widthPill),
     });
-    const centreX = `${Math.round(centre * 2) / 2}px`;
+    const centreX = `${Math.round(next.centre * 2) / 2}px`;
     bar.style.setProperty('--survey-template-room', `${next.templateRoom}px`);
     bar.style.setProperty('--survey-module-short', `${next.moduleShort}px`);
     const slot = bar.closest('#chrome-survey-row-slot') || bar;

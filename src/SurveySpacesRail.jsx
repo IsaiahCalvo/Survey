@@ -693,13 +693,17 @@ const SurveySpacesRail = ({
     try {
       // people: names the assignee in each item's follow-up (marker tracking).
       const input = { template: selectedTemplate, markers: surveyMarkers, documentName: pdfFile?.name || '', kit: reportKitOf(), people: trackingPeople };
+      let fileName;
       // The PDF puts a crop of the plan beside each issue.
-      if (format === 'pdf') await (await import('./services/surveyReportPdf.js')).downloadSurveyReportPdf({ ...input, planFile: pdfFile });
-      else if (format === 'xlsx') await (await import('./services/surveyReportXlsx.js')).downloadSurveyReportXlsx(input);
-      else if (format === 'csv') (await import('./services/surveyReportCsv.js')).downloadSurveyReportCsv(input);
-      else await (await import('./services/surveyReportPptx.js')).downloadSurveyReport(input);
+      if (format === 'pdf') fileName = await (await import('./services/surveyReportPdf.js')).downloadSurveyReportPdf({ ...input, planFile: pdfFile });
+      else if (format === 'xlsx') fileName = await (await import('./services/surveyReportXlsx.js')).downloadSurveyReportXlsx(input);
+      else if (format === 'csv') fileName = (await import('./services/surveyReportCsv.js')).downloadSurveyReportCsv(input);
+      else fileName = await (await import('./services/surveyReportPptx.js')).downloadSurveyReport(input);
+      // Say where it went, as Export data does.
+      showToast(`Downloaded ${fileName}`, 'success');
     } catch (error) {
       console.error('Failed to create the survey report', error);
+      showToast('Unable to create the report. Please try again.', 'error');
     } finally {
       setIsReporting(false);
     }
@@ -1500,6 +1504,7 @@ const SurveySpacesRail = ({
     if (!annotationId || nextName === oldName) return;
 
     const currentMarker = surveyMarkers[annotationId] || {};
+    checkpointSurveyAnswer?.(annotationId, 'rename');
     setSurveyMarkers(prev => ({
       ...prev,
       [annotationId]: {
@@ -1551,6 +1556,7 @@ const SurveySpacesRail = ({
     const entity = entityId ? entities.find(e => e.id === entityId) : null;
     // A user's pick is what the next desktop Survey Marker starts with.
     if (!automatic && typeof rememberSurveyEntity === 'function') rememberSurveyEntity(entity?.id || null);
+    if (!automatic && (surveyMarkers[annotationId]?.entityId || null) !== (entity?.id || null)) checkpointSurveyAnswer?.(annotationId, 'entity');
 
     setSurveyMarkers(prev => ({
       ...prev,
@@ -2008,7 +2014,11 @@ const SurveySpacesRail = ({
       people={trackingPeople}
       userId={user?.id || null}
       canEdit={canEditSurveyMarkers !== false}
-      onChange={(patch) => updateSurveyMarkerTracking(annotationId, patch)}
+      onChange={(patch) => {
+        const marker = surveyMarkers?.[annotationId];
+        if (nextTracking(marker, patch, {}) !== marker?.tracking) checkpointSurveyAnswer?.(annotationId, 'tracking');
+        updateSurveyMarkerTracking(annotationId, patch);
+      }}
       tip={tip}
     />
   ) : null);
@@ -2039,7 +2049,10 @@ const SurveySpacesRail = ({
       variant={variant}
       marker={surveyMarkers?.[annotationId]}
       canEdit={canEditSurveyMarkers !== false}
-      onChange={(patch) => updateSurveyMarkerPlace(annotationId, patch)}
+      onChange={(patch) => {
+        checkpointSurveyAnswer?.(annotationId, 'place');
+        updateSurveyMarkerPlace(annotationId, patch);
+      }}
     />
   );
   const renderSurveyMarkerNotes = (annotationId, variant) => (
@@ -2050,7 +2063,11 @@ const SurveySpacesRail = ({
       markerId={annotationId}
       documentId={pdfFile?.id || null}
       canEdit={canEditSurveyMarkers !== false}
-      onUpdateNote={(updater, options) => updateSurveyMarkerNote(annotationId, updater, options)}
+      onUpdateNote={(updater, options) => {
+        const note = markerNoteObject(surveyMarkers?.[annotationId]?.note);
+        if ((updater(note)?.text || '') !== (note?.text || '')) checkpointSurveyAnswer?.(annotationId, 'note');
+        updateSurveyMarkerNote(annotationId, updater, options);
+      }}
       autoFocusNote={noteFocusRequestId === annotationId}
       onAutoFocused={clearNoteFocusRequest}
     />
@@ -2481,6 +2498,7 @@ const SurveySpacesRail = ({
 
     const reorderedMarkers = moveItemById(orderedMarkers, activeId, overId);
     if (reorderedMarkers === orderedMarkers) return;
+    checkpointSurveyAnswer?.(activeId, 'reorder', reorderedMarkers.map((marker) => marker.id));
 
     setSurveyMarkers(prev => {
       let changed = false;
@@ -2503,7 +2521,7 @@ const SurveySpacesRail = ({
 
       return changed ? next : prev;
     });
-  }, [setSurveyMarkers]);
+  }, [checkpointSurveyAnswer, setSurveyMarkers]);
 
   /* Owner 2026-10-27: slide a category or Survey Marker row left for its
      actions - the same ones, rules and delete paths as its right-click menu.
@@ -2571,20 +2589,12 @@ const SurveySpacesRail = ({
             {mobileMode && !isSurveyPanelCollapsed && (
               <button
                 type="button"
-                className="mobile-pdf-sheet-backdrop"
+                className="mobile-pdf-sheet-backdrop is-survey"
                 aria-label="Close Survey"
                 // Slide down like a swipe, then collapse (owner 2026-09-30:
                 // a tap outside is how a phone sheet closes).
                 onClick={() => requestSurveySheetClose()}
                 style={surveyBackdropStyle}
-                // Starts under the survey strip (template / module / Reuse /
-                // Done), so those stay usable on the first tap while the
-                // sheet is open instead of the tap only closing the sheet.
-                ref={(el) => {
-                  if (!el) return;
-                  const strip = document.querySelector('.mobile-pdf-properties--survey');
-                  el.style.top = strip ? `${Math.round(strip.getBoundingClientRect().bottom)}px` : '';
-                }}
               />
             )}
             {/* Desktop: the Survey tab's rail - always on screen, the right-hand
@@ -4522,7 +4532,7 @@ const SurveySpacesRail = ({
                               </SortableRearrangeList>
                             ) : (
                               <div style={{ color: 'var(--text-3)', fontSize: '14px', padding: '20px', textAlign: 'center' }}>
-                                <div>No categories available for this space.</div>
+                                <div>No categories in this module.</div>
                                 {selectedTemplate && selectedModuleId && (
                                   <button
                                     type="button"

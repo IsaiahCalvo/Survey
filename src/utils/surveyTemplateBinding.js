@@ -54,6 +54,22 @@ export function withLibraryLinksFrom(template, latest) {
   return { ...template, modules, ...(template.spaces ? { spaces: modules } : {}) };
 }
 
+// The linked workbook is not part of a template's version either. A drawing
+// that kept its version from before the workbook was linked (or relinked, or
+// unlinked) opens with today's link, or its sync stops without a word and its
+// next save writes the old link back over the template.
+const EXCEL_LINK_KEYS = ['linkedExcelPath', 'parkedOwnerExcelPath', 'isOneDrive', 'oneDriveApiPath', 'oneDriveFileId',
+  'isSharePoint', 'sharePointDriveId', 'graphDriveId', 'graphDriveType', 'lastSyncTime', 'excelSyncPreference'];
+export function withExcelLinkFrom(template, latest) {
+  if (!template || !latest || EXCEL_LINK_KEYS.every((key) => template[key] === latest[key])) return template;
+  const next = { ...template };
+  for (const key of EXCEL_LINK_KEYS) {
+    if (latest[key] === undefined) delete next[key];
+    else next[key] = latest[key];
+  }
+  return next;
+}
+
 export function templateFingerprint(template) {
   const settings = versionedSettings(template);
   if (Object.values(settings).every((v) => v === undefined)) return legacyFingerprint(template);

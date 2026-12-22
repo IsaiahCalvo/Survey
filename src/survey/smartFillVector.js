@@ -401,12 +401,13 @@ function bboxContains(outer, inner, slack) {
  */
 export function pickShapeAtPoint(shapes, point, { prefer = null } = {}) {
   const { x, y } = point;
-  const holding = [];
+  const holding = []; // in paint order
   for (const s of shapes) {
     if (x < s.minX || x > s.maxX || y < s.minY || y > s.maxY) continue;
     if (pointInRing(x, y, s.ring)) holding.push(s);
   }
   if (!holding.length) return null;
+  const painted = holding.slice();
   const pool = prefer ? (holding.filter((s) => prefer(s)).length ? holding.filter((s) => prefer(s)) : holding) : holding;
   const dist = (s) => Math.hypot((s.minX + s.maxX) / 2 - x, (s.minY + s.maxY) / 2 - y);
   pool.sort((a, b) => {
@@ -423,6 +424,13 @@ export function pickShapeAtPoint(shapes, point, { prefer = null } = {}) {
         || Math.abs(s.minY - best.minY) < 1 || Math.abs(s.maxY - best.maxY) < 1));
     if (!parent) break;
     best = parent;
+  }
+  // The building plan is drawn under the tags: a chair or a room label that
+  // shows through a tag is smaller, but the tag drawn over it is what the tap hit.
+  if (!best.cloud && !(prefer && prefer(best))) {
+    const over = painted.slice(painted.indexOf(best) + 1)
+      .filter((s) => !s.cloud && s.area > best.area * 1.05 && Math.max(s.width, s.height) <= VECTOR_CHECK_SIZE);
+    if (over.length) best = over.reduce((a, s) => (s.area < a.area ? s : a));
   }
   return best;
 }

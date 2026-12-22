@@ -67,6 +67,14 @@ export async function buildSurveyReportPdf(PDFLib, input) {
     }
     return lines;
   };
+  // One line, ending in "..." when there is more.
+  const oneLine = (value, size, maxWidth, f = font) => {
+    const lines = wrap(value, size, maxWidth, f);
+    if (lines.length < 2) return lines[0] || '';
+    let line = `${lines[0]} ${lines[1]}`;
+    while (line && width(`${line}...`, size, f) > maxWidth) line = line.slice(0, -1).trimEnd();
+    return `${line}...`;
+  };
   const text = (page, value, x, y, { size = 12, f = font, color = INK } = {}) => page.drawText(safe(value), { x, y, size, font: f, color });
 
   const newPage = (title) => {
@@ -158,9 +166,10 @@ export async function buildSurveyReportPdf(PDFLib, input) {
         text(page, 'No plan view', box.x + 10, box.y + box.height / 2, { size: 10, color: MUTED });
       }
       let y = box.y - 14;
-      text(page, wrap(card.item, 11, cardW, bold)[0] || '', x, y, { size: 11, f: bold });
+      text(page, oneLine(card.item, 11, cardW, bold), x, y, { size: 11, f: bold });
       y -= 13;
-      text(page, wrap(`${card.category} · Page ${card.marker.pageNumber}`, 9, cardW)[0] || '', x, y, { size: 9, color: MUTED });
+      const where = ` · Page ${card.marker.pageNumber}`;
+      text(page, `${oneLine(card.category, 9, cardW - width(where, 9))}${where}`, x, y, { size: 9, color: MUTED });
       const lines = wrap(card.lines, 9, cardW);
       lines.slice(0, 3).forEach((l, j) => {
         const last = j === 2 && lines.length > 3;
@@ -174,7 +183,8 @@ export async function buildSurveyReportPdf(PDFLib, input) {
       const page = newPage();
       const lines = wrap(plan.title, 34, PAGE[0] - 2 * M - 20, bold);
       lines.forEach((l, i) => text(page, l, M + 10, 360 - i * 40, { size: 34, f: bold }));
-      text(page, plan.subtitle, M + 10, 360 - lines.length * 40 - 6, { size: 15, color: MUTED });
+      wrap(plan.subtitle, 15, PAGE[0] - 2 * M - 20)
+        .forEach((l, i) => text(page, l, M + 10, 360 - lines.length * 40 - 6 - i * 20, { size: 15, color: MUTED }));
     },
     totals() {
       const page = progressPage();
@@ -231,15 +241,15 @@ export async function buildSurveyReportPdf(PDFLib, input) {
         text(page, s.name, lx + 14, top - 9, { size: 10, color: MUTED });
         lx += 26 + width(s.name, 10);
       }
-      const labelW = 170;
+      // Room for the longest category name, up to a third of the page.
+      const labelW = Math.min(250, Math.max(170, ...plan.chart.categories.map((c) => width(safe(c), 10) + 10)));
       const n = plan.chart.categories.length;
       const rowH = Math.min(30, (top - 24 - bottom) / n);
       const max = Math.max(1, ...plan.chart.categories.map((_, i) => series.reduce((sum, s) => sum + s.values[i], 0)));
       const barW = PAGE[0] - 2 * M - labelW - 40;
       plan.chart.categories.forEach((name, i) => {
         const y = top - 24 - (i + 1) * rowH;
-        const label = wrap(name, 10, labelW - 8)[0] || '';
-        text(page, label, M, y + rowH / 2 - 4, { size: 10 });
+        text(page, oneLine(name, 10, labelW - 8), M, y + rowH / 2 - 4, { size: 10 });
         let x = M + labelW;
         let sum = 0;
         for (const s of series) {
@@ -319,4 +329,5 @@ export async function downloadSurveyReportPdf(input) {
   link.click();
   document.body.removeChild(link);
   setTimeout(() => URL.revokeObjectURL(url), 0);
+  return link.download;
 }

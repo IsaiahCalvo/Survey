@@ -3343,8 +3343,9 @@ const RegionSelectionTool = ({
       }
       // Owner 2026-10-01 (Spaces toolbar): the area tools and actions now live
       // in the app's tool bar and its row 2, and Pan and zoom stay usable, so
-      // pressing those must not end the session either.
-      if (event.target.closest('[data-tool-toolbar="true"], #chrome-sub-toolbar-host, #chrome-right-host [aria-label*="zoom" i]')) {
+      // pressing those must not end the session either. In a narrow window some
+      // of them wait in the bar's More menu, drawn on <body> (KAL-971).
+      if (event.target.closest('[data-tool-toolbar="true"], [data-loadout-more-menu], #chrome-sub-toolbar-host, #chrome-right-host [aria-label*="zoom" i]')) {
         return;
       }
       if (event.target.closest('.survey-pdfjs-viewer')) {

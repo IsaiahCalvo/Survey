@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { acceptTemplateVersion, bindUsedTemplate, needsTemplateVersionChoice, templateFingerprint, templateBindingKey, isRetainedSurveyTemplate, isSurveyTemplateRestorationReady, hasSurveyTemplateMarks, startSurveyTemplateObservation, observeUnusedSurveyTemplateUpdate } from '../src/utils/surveyTemplateBinding.js';
+import { acceptTemplateVersion, bindUsedTemplate, needsTemplateVersionChoice, templateFingerprint, templateBindingKey, withExcelLinkFrom, isRetainedSurveyTemplate, isSurveyTemplateRestorationReady, hasSurveyTemplateMarks, startSurveyTemplateObservation, observeUnusedSurveyTemplateUpdate } from '../src/utils/surveyTemplateBinding.js';
 const original = { id:'t', name:'Test', modules:[{id:'m', categories:[{id:'c',name:'Wall',checklist:[]}]}], entities:[] };
 const revised = { ...original, name: 'Revised' };
 test('never used templates do not prompt, meaningful used versions do',()=>{
@@ -130,4 +130,13 @@ test('the Excel layout and the Auto-mark as Complete switch are part of the vers
   // A template with its own answers keeps the fingerprint it always had.
   const answers = [{ value: 'Y', tone: 'good' }];
   assert.equal(templateFingerprint({ ...base, answerSet: answers }), JSON.stringify({ answerSet: [{ tone: 'good', value: 'Y' }], entities: [], modules: [], name: 'Doors' }));
+});
+
+test('a kept version opens with the workbook the template is linked to now, or none',()=>{
+  const linked={...original,linkedExcelPath:'/Users/a/walk.xlsx',isOneDrive:false};
+  const kept=bindUsedTemplate(original).snapshot;
+  assert.deepEqual(withExcelLinkFrom(kept,{...linked,name:'Revised'}),linked);
+  assert.equal(templateFingerprint(withExcelLinkFrom(kept,linked)),templateFingerprint(original));
+  assert.deepEqual(withExcelLinkFrom(linked,original),original);
+  assert.strictEqual(withExcelLinkFrom(kept,original),kept);
 });
