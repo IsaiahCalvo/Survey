@@ -578,7 +578,7 @@ test('the caller gives up on a hanging call, and tells a weak signal from a fail
   const seen = [];
   const fake = (result) => ({ functions: { invoke: async (name, opts) => { seen.push(opts); return result; } } });
   await makeSurveyAgentCaller(fake({ data: { ok: true }, error: null }))({ action: 'transcribe' });
-  assert.equal(seen[0].timeout, 30_000);
+  assert.equal(seen[0].timeout, 20_000);
   await makeSurveyAgentCaller(fake({ data: {}, error: null }))({ action: 'turn' });
   assert.equal(seen[1].timeout, 45_000);
   const dropped = makeSurveyAgentCaller(fake({ data: null, error: Object.assign(new Error('fetch failed'), { context: new TypeError('Failed to fetch') }) }));

@@ -3,7 +3,7 @@
 // answers it through the Survey panel's own writes (the "bridge" the panel
 // publishes), so sync, Excel rows, auto-entity and role checks behave exactly
 // as if the person had tapped. Every write returns a change with an undo.
-import { isFailAnswer, lineWasSaid, linesCover, withoutFaults } from './saidLines.js';
+import { isFailAnswer, lineWasSaid, linesCover, saidFine, withoutFaults } from './saidLines.js';
 import { APP_ONLY_KINDS, answerSetFor, itemAnswerHint, itemAnswerSpec, itemKind, typedAnswer } from '../services/answerSets.js';
 import { categoriesOf, checklistOf, entitiesOf, itemText, modulesOf } from '../services/templateConfigShape.js';
 import { MARK_COLOR_HEX, normalizeItemName, scoreItemName } from '../../supabase/functions/_shared/surveyAgentSpec.js';
@@ -339,8 +339,9 @@ export function createSurveyAgentToolbox({
   // that can see. null: no photo questions here.
   askPhoto = null,
   // The person's words this turn (and the question they answer), or null
-  // where there are none (taps, WebMCP, offline rules, live talk): with
-  // them, set_answers writes only lines they spoke about (#2302).
+  // where there are none (taps, WebMCP, offline rules): with them,
+  // set_answers writes only lines they spoke about (#2302). A function in
+  // live talk, where one toolbox serves many turns (#2276).
   heard = null,
 } = {}) {
   const bridge = () => {
@@ -458,6 +459,16 @@ export function createSurveyAgentToolbox({
     throw new ToolError(`No item named ${heard}. Check with find_items, find_described or find_on_plan; nothing changed.`);
   };
   const nameOf = (marker) => marker?.name || 'Unnamed item';
+  const wordsNow = () => (typeof heard === 'function' ? heard() : heard);
+  // A note that only repeats a checklist line's words, which the person did
+  // not say: "VAV-12 is noisy" kept as "No unusual noise." (#2276).
+  const echoesLine = (note, entry) => {
+    const words = wordsNow();
+    if (words == null || !entry) return false;
+    const key = offerKey(note);
+    return activeChecklist(entry.category).some((l) => offerKey(itemText(l)) === key) && !offerKey(words).includes(key);
+  };
+  const ECHO_NOTE = 'That note is only a checklist line\'s own words, which the person did not say, so it was not written. Write what they said in their words, or answer the line.';
   // On a plan without templates (Free) the agent says that plainly, not
   // "the template is not editable" (#2287 tester note).
   const PLAN_NO_TEMPLATES = "This plan can't save template changes; Pro, Enterprise and Developer plans can. Tell the person that in those words, do not offer, and keep it in the note.";
@@ -986,13 +997,23 @@ export function createSurveyAgentToolbox({
       const itemId = givenId || await itemIdFor(b, itemName);
       const marker = markerOf(b, itemId);
       const entry = categoryIndex(b.template).find(marker.moduleId, marker.categoryId);
-      const addition = String(note || '').trim();
+      let addition = String(note || '').trim();
+      const echoed = addition && echoesLine(addition, entry);
+      if (echoed) {
+        addition = '';
+        if (!String(answers || '') && !allLines && !entitySaid) throw new ToolError(`Nothing set: ${ECHO_NOTE}`);
+      }
       // #2276: a list sent as a string, one answer or a map is read as the
       // list; anything else is refused, never dropped.
       let named = readAnswers(answers);
+      // Live talk: an answer nobody can check against the words is not
+      // written (#2276); create_item holds back the same way.
+      if (turnText === TURN_PENDING && (named.length || allLines)) {
+        throw new ToolError('What was just said isn\'t written down yet, so nothing was set. Ask them to say it again.');
+      }
       // Only lines the person spoke about (#2302): the rest is left as it
       // was, and said back so the model can ask or keep it in the note.
-      const heardNow = typeof heard === 'function' ? heard() : heard;
+      const heardNow = wordsNow();
       // “No, D-118” after Undo changes only the target of the preceding
       // answer. Never infer other lines or values, or overwrite an answer.
       const previous = correction;
@@ -1010,17 +1031,19 @@ export function createSurveyAgentToolbox({
       // Words that cover every line ("all done"; "installed" in an
       // installation module) hold nothing back. A fault ("no power" in a
       // commissioning module) covers every line with a fail answer only.
-      const { cover, fault } = heardNow != null ? linesCover(heardNow, entry?.module?.name) : { cover: 'any', fault: null };
+      const ownTexts = entry ? activeChecklist(entry.category).map((l) => itemText(l)) : [];
+      const everyLine = ownTexts.length > 1
+        ? ownTexts[0].split(/[^A-Za-z0-9]+/).filter((w) => w && ownTexts.every((l) => lineWasSaid(l, w)))
+        : [];
+      const itemWords = [nameOf(marker), entry?.category?.name, ...everyLine].filter(Boolean);
+      const { cover, fault } = heardNow != null ? linesCover(heardNow, entry?.module?.name, { lines: ownTexts, shared: itemWords }) : { cover: 'any', fault: null };
       const failOnly = cover === 'bad';
       let faultHeld = false;
+      let fineHeld = '';
       const faultOnly = [];
       const setValues = answerSetFor(b.template);
       if (heardNow != null && (named.length || allLines) && cover !== 'any') {
-        const own = entry ? activeChecklist(entry.category) : [];
-        const everyLine = own.length > 1
-          ? itemText(own[0]).split(/[^A-Za-z0-9]+/).filter((w) => w && own.every((l) => lineWasSaid(itemText(l), w)))
-          : [];
-        const shared = [nameOf(marker), entry?.category?.name, entry?.module?.name, ...answerSetFor(b.template).map((a) => a.value), ...everyLine].filter(Boolean);
+        const shared = [...itemWords, entry?.module?.name, ...answerSetFor(b.template).map((a) => a.value)].filter(Boolean);
         const anyLine = new Map(categoryIndex(b.template).list.flatMap(({ category }) => activeChecklist(category)).map((l) => [l.id, l]));
         named = named.filter((a) => {
           const line = anyLine.get(a?.checklist_item_id);
@@ -1064,6 +1087,28 @@ export function createSurveyAgentToolbox({
         });
         if (allLines && !isFailAnswer(setValues, allLines) && faultLines.size) {
           faultOnly.push(...activeChecklist(entry.category).filter((l) => faultLines.has(l.id)).map((l) => itemText(l)));
+        }
+      }
+      // "Lock installed, yes" is never an N, whatever the model sent (#2276).
+      if (heardNow != null && !canMove && (named.length || allLines)) {
+        const fineLines = new Map(categoryIndex(b.template).list.flatMap(({ category }) => activeChecklist(category)).map((l) => [l.id, itemText(l)]));
+        const held = [];
+        const slip = [allLines, ...named.map((a) => a?.value)].find((v) => v && isFailAnswer(setValues, v));
+        named = named.filter((a) => {
+          const line = fineLines.get(a?.checklist_item_id);
+          if (!line || !isFailAnswer(setValues, a?.value) || !saidFine(heardNow, { line, lines: ownTexts, shared: itemWords })) return true;
+          held.push(`"${line}"`);
+          return false;
+        });
+        if (allLines && isFailAnswer(setValues, allLines) && saidFine(heardNow)) {
+          held.push('the item');
+          allLines = null;
+        }
+        if (held.length) {
+          fineHeld = `Their words say ${held.join(', ')} is fine, so "${slip}" was not set.`;
+          if (!named.length && !allLines && !addition && !entitySaid) {
+            throw new ToolError(`Nothing set: ${fineHeld} Set the answer they said on the lines they named, or ask.`);
+          }
         }
       }
       const entity = entityFor(b, entitySaid);
@@ -1191,6 +1236,8 @@ export function createSurveyAgentToolbox({
           what ? `Set ${what} on ${nameOf(marker)}${idNote}.` : '',
           keptText,
           notSaid.length || faultOnly.length ? `Not set: ${heldText(notSaid, faultOnly, faultHeld, fault, setValues)}` : '',
+          fineHeld,
+          echoed ? ECHO_NOTE : '',
           elsewhereText,
           entitySet ? (what ? entitySet.content : entitySet.content.replace(/\.$/, `${idNote}.`)) : '',
         ].filter(Boolean).join(' '),
@@ -1206,6 +1253,7 @@ export function createSurveyAgentToolbox({
       const marker = markerOf(b, itemId);
       const addition = String(text || '').trim();
       if (!addition) throw new ToolError('The note text is empty.');
+      if (echoesLine(addition, categoryIndex(b.template).find(marker.moduleId, marker.categoryId))) throw new ToolError(ECHO_NOTE);
       const beforeText = noteTextOf(marker.note).trimEnd();
       const field = {
         type: 'note',

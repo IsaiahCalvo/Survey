@@ -98,6 +98,7 @@ const json = (status: number, body: Record<string, unknown>) => new Response(JSO
   headers: { ...corsHeaders, 'Content-Type': 'application/json', 'Cache-Control': 'no-store' },
 });
 
+const TRANSCRIBE_TIMEOUT_MS = 15_000;
 const MAX_AUDIO_BYTES = 4 * 1024 * 1024;
 const AUDIO_TYPES = new Set(['audio/webm', 'audio/mp4', 'audio/mpeg', 'audio/ogg', 'audio/wav', 'audio/x-m4a', 'audio/aac']);
 
@@ -592,7 +593,9 @@ Deno.serve(async (req) => {
     if (!settle) return json(429, { error: 'credit_used_up' });
     let res: Response;
     try {
-      res = await fetch(t.url, { method: 'POST', headers: { Authorization: `Bearer ${t.key}` }, body: form });
+      // The app stops waiting after 20 seconds: stop before it does, so the
+      // person's second try is not a second hearing on their allowance (#2151).
+      res = await fetch(t.url, { method: 'POST', headers: { Authorization: `Bearer ${t.key}` }, body: form, signal: AbortSignal.timeout(TRANSCRIBE_TIMEOUT_MS) });
     } catch (err) {
       await settle(0);
       console.error('[survey-agent] transcription call failed', err);
@@ -604,8 +607,12 @@ Deno.serve(async (req) => {
       console.error('[survey-agent] transcription failed', res.status, (await res.text()).slice(0, 300));
       return json(502, { error: 'transcription_failed' });
     }
+    const out = await res.json().catch(() => null);
+    if (!out) {
+      await settle(0);
+      return json(502, { error: 'transcription_failed' });
+    }
     await settle(heardCost);
-    const out = await res.json();
     await admin.rpc('record_survey_agent_usage', {
       p_user_id: user.id, p_input_tokens: 0, p_output_tokens: 0, p_cost_micros: heardCost,
     });

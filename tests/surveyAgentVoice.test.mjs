@@ -197,6 +197,15 @@ test('replies are spoken short and plain', () => {
   assert.equal(spokenReply(''), '');
 });
 
+test('read aloud: a dot inside a name, a number or an email does not end the reply (#2228)', () => {
+  assert.equal(spokenReply('Follow up on Rev. A drawings for Door 4.2.'), 'Follow up on Rev. A drawings for Door 4.2.');
+  assert.equal(spokenReply('Confirm power with Maria Lopez (maria.lopez@example.test) at D-117.'), 'Confirm power with Maria Lopez at D 117.');
+  assert.equal(spokenReply('Maria Lopez at maria.lopez@example.test still needs power.'), 'Maria Lopez still needs power.');
+  assert.equal(spokenReply('Panel 1.5 is on. Is Door 4.2 done? Yes.'), 'Panel 1.5 is on. Is Door 4.2 done?');
+  // "No." alone is an answer, not "number".
+  assert.equal(spokenReply('No. D-117 has no reader. Add one?'), 'No. D 117 has no reader.');
+});
+
 test('speech to text hints: template words first, item names last', () => {
   const hints = transcriptionHints({
     template: {
@@ -265,6 +274,32 @@ test('a dropped or busy call is tried again; no signal and refusals are not', as
     await assert.rejects(once({}), (e) => e.code === code);
     assert.equal(calls, 1, code);
   }
+});
+
+test('hearing a clip is tried once more, not twice, and the server stops before the app does (#2151, #2153)', async () => {
+  let calls = 0;
+  const call = withRetries(async () => { calls += 1; throw new SurveyAgentError('network'); }, { wait: async () => {} });
+  await assert.rejects(call({ action: 'transcribe' }));
+  assert.equal(calls, 2);
+  calls = 0;
+  await assert.rejects(call({ action: 'turn' }));
+  assert.equal(calls, 3);
+
+  const client = readFileSync(new URL('../src/agent/surveyAgentClient.js', import.meta.url), 'utf8');
+  const server = readFileSync(new URL('../supabase/functions/survey-agent/index.ts', import.meta.url), 'utf8');
+  const ms = (m) => Number(m[1].replaceAll('_', ''));
+  assert.ok(ms(server.match(/TRANSCRIBE_TIMEOUT_MS = ([\d_]+)/)) < ms(client.match(/transcribe: ([\d_]+)/)));
+  assert.match(server, /body: form, signal: AbortSignal\.timeout\(TRANSCRIBE_TIMEOUT_MS\)/);
+});
+
+test('every refusal the server can give has its own words, not "check your connection" (#2182)', () => {
+  const server = readFileSync(new URL('../supabase/functions/survey-agent/index.ts', import.meta.url), 'utf8');
+  const codes = new Set([...server.matchAll(/error: (?:[^'\n]*\? )?'([a-z_]+)'(?: : '([a-z_]+)')?/g)].flatMap((m) => [m[1], m[2]]).filter(Boolean));
+  // The app itself never sends a request that earns these.
+  for (const code of ['bad_json', 'bad_request', 'method_not_allowed', 'unknown_action', 'settle_failed']) codes.delete(code);
+  assert.ok(codes.size >= 20, [...codes].join());
+  for (const code of codes) assert.doesNotMatch(new SurveyAgentError(code).message, /Check your connection/, code);
+  assert.match(new SurveyAgentError('network').message, /Check your connection/);
 });
 
 test('the monthly allowance warns near the end and says when it is used up', () => {

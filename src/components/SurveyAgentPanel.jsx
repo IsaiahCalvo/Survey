@@ -46,7 +46,7 @@ import { AGENT_LANG, CANCEL_WORDS, SHUTTER_WORDS, agentLocale, agentSays } from 
 import { dropWaiting, keepWaiting, loadWaiting } from '../agent/waitingStore.js';
 import { useAudioRecorder } from './SurveyMediaCapture';
 import SurveyAgentCamera from './SurveyAgentCamera';
-import { useTooltip } from './Tooltip';
+import { useTooltip, withOwnHandlers } from './Tooltip';
 import AgentLearnedDialog from './AgentLearnedDialog.jsx';
 import { createAgentMemoryStore } from '../agent/agentMemory.js';
 import { SHEET_KINDS, placementWords } from '../agent/sheetKind.js';
@@ -1192,7 +1192,7 @@ export default function SurveyAgentPanel({
     const offersOn = isFeatureOn(TEMPLATE_OFFERS_FLAG);
     liveRef.current = createLiveTalk({
       call,
-      makeToolbox: () => turnToolboxRef.current(surveyAgentBridge.current || bridge, { annotations, offersOn, photosOn: false }),
+      makeToolbox: ({ heard }) => turnToolboxRef.current(surveyAgentBridge.current || bridge, { annotations, offersOn, photosOn: false, heard }),
       onEvent: (event) => onLiveEventRef.current(event),
     });
     await liveRef.current.start({
@@ -1887,7 +1887,7 @@ export default function SurveyAgentPanel({
         {thinking && (
           <div className="survey-agent__msg is-agent is-thinking" role="status">
             <span className="survey-agent__badge is-spinning" aria-hidden="true"><SparkleIcon /></span>
-            <span className="survey-agent__shimmer">{transcribing ? 'Listening back...' : 'Working...'}</span>
+            <span className="survey-agent__shimmer">{transcribing ? 'Writing that down...' : 'Working...'}</span>
           </div>
         )}
       </div>
@@ -1996,7 +1996,7 @@ export default function SurveyAgentPanel({
                     data-voice-engine={voiceEngine}
                     data-voice-state={deviceVoiceState.state}
                     aria-label={voiceEngine === 'device' ? 'Voice on this device' : 'Cloud voice'}
-                    {...tip(deviceVoiceTip(), 'right')}
+                    {...tip(deviceVoiceTip(), 'above')}
                     onClick={toggleVoiceEngine}
                   >
                     <VoiceEngineIcon device={voiceEngine === 'device'} />
@@ -2020,7 +2020,7 @@ export default function SurveyAgentPanel({
             {liveAllowed && (
               <button
                 type="button"
-                className={`survey-agent__icon survey-agent__live${liveState === 'on' ? ' is-on' : ''}`}
+                className={`survey-agent__icon survey-agent__live-button${liveState === 'on' ? ' is-on' : ''}`}
                 aria-pressed={liveState === 'on'}
                 aria-busy={liveState === 'connecting'}
                 data-live-state={liveState}
@@ -2037,29 +2037,30 @@ export default function SurveyAgentPanel({
                 type="button"
                 className={`survey-agent__icon survey-agent__mic${recording ? ' is-on' : ''}${micHearing ? ' is-hearing' : ''}${holdUi.cancelling ? ' is-cancel' : ''}`}
                 aria-label={recording ? 'Stop and send' : 'Talk'}
-                {...tip(holdable && !recording ? 'Tap to talk (it sends when you stop), or hold' : undefined, 'left')}
                 aria-pressed={recording}
                 disabled={!ready || handsFree || liveState !== 'off' || (thinking && !recording)}
-                onPointerDown={holdable ? (e) => {
-                  if (e.button !== 0) return;
-                  e.preventDefault();
-                  if (holdPointerRef.current !== null) return;
-                  holdPointerRef.current = e.pointerId;
-                  try { e.currentTarget.setPointerCapture?.(e.pointerId); } catch { /* pointer already gone */ }
-                  unlockPlayback();
-                  holdRef.current.down(e.clientX, e.clientY, e.timeStamp);
-                } : undefined}
-                onPointerMove={holdable ? (e) => { if (ownPointer(e)) holdRef.current.move(e.clientX, e.clientY, e.timeStamp); } : undefined}
-                onPointerUp={holdable ? (e) => {
-                  if (!ownPointer(e)) return;
-                  holdPointerRef.current = null;
-                  holdRef.current.up(e.timeStamp);
-                } : undefined}
-                onPointerCancel={holdable ? (e) => {
-                  if (!ownPointer(e)) return;
-                  holdPointerRef.current = null;
-                  holdRef.current.abort();
-                } : undefined}
+                {...withOwnHandlers(tip(recording ? 'Stop and send' : holdable ? 'Tap to talk (it sends when you stop), or hold' : 'Talk', 'left'), holdable ? {
+                  onPointerDown: (e) => {
+                    if (e.button !== 0) return;
+                    e.preventDefault();
+                    if (holdPointerRef.current !== null) return;
+                    holdPointerRef.current = e.pointerId;
+                    try { e.currentTarget.setPointerCapture?.(e.pointerId); } catch { /* pointer already gone */ }
+                    unlockPlayback();
+                    holdRef.current.down(e.clientX, e.clientY, e.timeStamp);
+                  },
+                  onPointerMove: (e) => { if (ownPointer(e)) holdRef.current.move(e.clientX, e.clientY, e.timeStamp); },
+                  onPointerUp: (e) => {
+                    if (!ownPointer(e)) return;
+                    holdPointerRef.current = null;
+                    holdRef.current.up(e.timeStamp);
+                  },
+                  onPointerCancel: (e) => {
+                    if (!ownPointer(e)) return;
+                    holdPointerRef.current = null;
+                    holdRef.current.abort();
+                  },
+                } : undefined)}
                 onContextMenu={holdable ? (e) => e.preventDefault() : undefined}
                 // A pointer press is handled above; a keyboard press (detail 0)
                 // or the browser's own speech still toggles here.
