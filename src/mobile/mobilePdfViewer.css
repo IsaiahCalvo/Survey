@@ -3469,6 +3469,14 @@ html[data-native-shell="expo"] .mobile-pdf-work-area #chrome-sub-toolbar-host {
   --mobile-sheet-height: var(--mobile-panel-full);
 }
 
+/* The Survey strip (template, module, Exit) stays usable while its sheet is
+   open, so Full stops 8px under that strip instead of cutting its controls in
+   half. The keyboard cap below still wins while typing. */
+html:has(.mobile-pdf-properties--survey) .mobile-survey-sheet {
+  --mobile-panel-full: calc(100dvh - var(--app-chrome-top, 34px) - var(--mobile-strip-band-h) - 8px);
+  max-height: calc(100dvh - var(--app-chrome-top, 34px) - var(--mobile-strip-band-h) - 8px - var(--mobile-dock-bar-height)) !important;
+}
+
 .mobile-pdf-sheet.is-collapsed { display: none !important; }
 
 /* ON-SCREEN KEYBOARD, BOTTOM SHEETS (owner 2026-09-30: "the keyboard must

@@ -2598,6 +2598,9 @@ const SurveySpacesRail = ({
                   if (!el) return;
                   const strip = document.querySelector('.mobile-pdf-properties--survey');
                   el.style.top = strip ? `${Math.round(strip.getBoundingClientRect().bottom)}px` : '';
+                  // The strip's box hangs 8px below the bar it paints (room for
+                  // 44px taps). Dim the page there too, without taking the tap.
+                  el.style.boxShadow = strip ? '0 -8px 0 rgba(0, 0, 0, 0.3)' : '';
                 }}
               />
             )}
