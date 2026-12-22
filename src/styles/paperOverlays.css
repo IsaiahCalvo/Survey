@@ -49,7 +49,8 @@ html[data-paper-overlay] .survey-pdfjs-page-div > .survey-pdfjs-page-canvas + di
 }
 .paper-overlay-card__tiles {
     display: grid;
-    grid-template-columns: repeat(5, minmax(0, 1fr));
+    /* As many as fit: five across squeezed the pictures into each other on a phone. */
+    grid-template-columns: repeat(auto-fill, minmax(70px, 1fr));
     gap: 8px 6px;
 }
 .paper-overlay-swatch {
@@ -80,11 +81,8 @@ html[data-paper-overlay] .survey-pdfjs-page-div > .survey-pdfjs-page-canvas + di
     background-color: #fff;
     box-shadow: 0 0 0 1px var(--border);
 }
-.paper-overlay-swatch[aria-checked="true"] .paper-overlay-swatch__page { box-shadow: 0 0 0 2px var(--accent, #3b82f6); }
+.paper-overlay-swatch[aria-checked="true"] .paper-overlay-swatch__page { box-shadow: 0 0 0 2px var(--accent); }
 .paper-overlay-swatch__name {
-    display: -webkit-box;
-    -webkit-line-clamp: 2;
-    -webkit-box-orient: vertical;
-    overflow: hidden;
     max-width: 100%;
+    overflow-wrap: anywhere;
 }
