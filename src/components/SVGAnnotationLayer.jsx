@@ -9583,7 +9583,10 @@ const SVGAnnotationLayerBody = memo(({
         // nubbin tip. No dashed bbox, no resize handles — Shottr-style minimal chrome.
         // Drag updates `data.pointerAngle` live with checkpointPolicy:'skip', then commits
         // a single normal checkpoint on pointerup so the rotation is one undo entry.
-        if (editIsCounter && !counterInBboxMode) {
+        // A locked line, polygon or counter takes the default frame below, which
+        // shows the lock and no grips, as every other locked mark does.
+        const pickLocked = isUserLocked(obj);
+        if (editIsCounter && !counterInBboxMode && !pickLocked) {
           // Apply visualTransform translate so the rotation handle follows the counter
           // during a live drag (otherwise the handle stays anchored to the stored
           // position while the SVG counter visually moves with visualTransform.dx/dy).
@@ -9904,7 +9907,7 @@ const SVGAnnotationLayerBody = memo(({
         // UX 2026-04-19: when the line is in bbox edit mode (user double-clicked
         // it), fall through to the default SVGSelectionOverlay so the uniform
         // resize + rotate chrome appears instead of the endpoint handles.
-        const isLineType = String(selectionObj.type || '').toLowerCase() === 'line';
+        const isLineType = !pickLocked && String(selectionObj.type || '').toLowerCase() === 'line';
         const lineInBboxMode = isLineType && isBeingEditedNow && editingAnnotationEditType === 'bbox';
         // w58: Cmd / Ctrl held -> no end or bend grabbers (a line has no
         // rotate grabber here); the line moves from anywhere in its box.
@@ -10170,7 +10173,7 @@ const SVGAnnotationLayerBody = memo(({
         // per vertex (the shape's proprietary handles), NOT the default
         // dashed-box overlay. Double-click (bbox edit mode) keeps the
         // uniform resize + rotate chrome per the handoff contract.
-        const isPolyShape = (objType === 'polygon' || objType === 'polyline')
+        const isPolyShape = !pickLocked && (objType === 'polygon' || objType === 'polyline')
           && Array.isArray(obj.points) && obj.points.length > 0;
         const polyInBboxMode = isPolyShape && isBeingEditedNow && editingAnnotationEditType === 'bbox';
         if (isPolyShape && !polyInBboxMode) {

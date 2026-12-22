@@ -76,7 +76,7 @@ import ExcelSyncConfirmModal from './components/ExcelSyncConfirmModal';
 import SpaceSelectionDialog from './components/SpaceSelectionDialog';
 import TextEditOverlay from './components/TextEditOverlay';
 import { closeEditIfCurrent } from './utils/closeEditIfCurrent.js';
-import { resolveNewMarkStyle, resolvePickBarTool, resolveToolbarCallout } from './utils/toolbarCalloutTarget.js';
+import { resolveNewMarkStyle, resolvePickBarTool, resolveToolAfterPaste, resolveToolbarCallout } from './utils/toolbarCalloutTarget.js';
 import { pickedLineEndsKey } from './utils/lineEndingDefaults.js';
 import { resolvePickBarValues } from './utils/pickBarValues.js';
 import FabricEraserCanvas from './components/FabricEraserCanvas';
@@ -5318,6 +5318,14 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
   const pasteScopeRef = useRef(null);
   // w52: documentOwnerId is declared further down (TDZ); read via a ref.
   const cutGateOwnerIdRef = useRef(null);
+  // A paste under a tool that may not hold what it pasted ends on Select. The
+  // switch is part of the paste, so it must not drop the pick it makes.
+  const settleToolAfterPaste = useCallback((pastedGroups) => {
+    const next = resolveToolAfterPaste({ activeTool: activeToolRef.current, pastedGroups });
+    if (next === activeToolRef.current) return;
+    previousSelectionToolRef.current = next;
+    setActiveTool(next);
+  }, []);
   const handleCutCallout = useCallback((calloutId) => {
     const callout = callouts.find(c => c.id === calloutId);
     // RULED 2026-09-28 owner: open editing + lock — Cut takes anyone's
@@ -5462,6 +5470,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
     });
     // w63 (Figma / Acrobat): the pasted callout becomes the whole selection so
     // it can be nudged or dragged straight away.
+    settleToolAfterPaste([CALLOUT_MARK_GROUP]);
     setSelectedCalloutIds(new Set([newId]));
     setPendingSvgSelection({ pageNumber, annotationIndices: [], surveyMarkerIds: [], exclusive: true, tick: Date.now() });
 
@@ -28895,7 +28904,16 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
         return { id: 'group', pattern: patterns.size === 1 ? [...patterns][0] : null, mixed: patterns.size > 1 };
       })()
       : null;
-    const contextTool = (pickBarTool === 'select' && selectionMappedTool)
+    // A pick that is all locked offers no settings, like the quick bar: its
+    // changes were refused while the bar and the panel showed them as made.
+    const pickedMarks = pickBarTool !== 'select' ? [] : [
+      ...(selectedToolbarIndices?.indices?.length
+        ? selectedToolbarIndices.indices.map((index) => annotationsByPage?.[selectedToolbarIndices.pageNumber]?.objects?.[index])
+        : [selectedAnnot]).filter((mark) => mark && mark.data?.type !== 'callout'),
+      ...(selectedCalloutIds?.size ? (callouts || []).filter((callout) => selectedCalloutIds.has(callout.id)) : []),
+    ];
+    const pickLocked = pickedMarks.length > 0 && pickedMarks.every(isUserLocked);
+    const contextTool = (pickBarTool === 'select' && selectionMappedTool && !pickLocked)
       ? selectionMappedTool
       : activeTool;
     // The quick colour discs of a picked highlighter stroke are the
@@ -28920,7 +28938,9 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
     // stroke has no rebuildable width, a group only offers what at least one
     // member has. Null while nothing is picked (the tool's own controls).
     const multiSelectionCount = (selectedToolbarIndices?.indices?.length || 0) + (selectedCalloutIds?.size || 0);
-    const selectionCapabilities = groupSummary
+    const selectionCapabilities = pickLocked
+      ? { stroke: false, fill: false, width: false, lineStyle: false, cloud: false, arrowheads: false }
+      : groupSummary
       ? groupSummary.capabilities
       : (pickBarTool === 'select' && multiSelectionCount > 1
         ? { stroke: false, fill: false, width: false, lineStyle: false, cloud: false, arrowheads: false }
@@ -33141,6 +33161,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
       });
       // w63 (Figma / Acrobat): the pasted marks become the selection, so the
       // next arrow key or drag moves the copies, not the originals.
+      settleToolAfterPaste(clones.map(getMarkGroup));
       selectPastedMarks(pageNumber, clones.map((_, offset) => firstPastedIndex + offset));
       if (clipboardAnnotation.mode === 'cut') {
         setClipboardAnnotation(null);
@@ -33208,6 +33229,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
       checkpointPolicy: 'normal',
     });
     // w63: the pasted mark becomes the selection (see the group branch above).
+    settleToolAfterPaste([getMarkGroup(pasted)]);
     selectPastedMarks(pageNumber, [pastedIndex]);
     if (clipboardAnnotation.mode === 'cut') {
       setClipboardAnnotation(null);
@@ -35322,6 +35344,10 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
     next.objects.forEach((object, index) => {
       if (newIds.has(String(object?.data?.id ?? ''))) annotationIndices.push(index);
     });
+    settleToolAfterPaste([
+      ...annotationIndices.map((index) => getMarkGroup(next.objects[index])),
+      ...plan.callouts.map(() => CALLOUT_MARK_GROUP),
+    ]);
     setSelectedCalloutIds(new Set(plan.callouts.map((callout) => callout.id)));
     setPendingSvgSelection({
       pageNumber,

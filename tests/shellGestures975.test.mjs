@@ -8,6 +8,8 @@ import { grabberSpotFree, guardRotateFlip, MAX_FLIPS_PER_PLACE, resolveRotateAbo
 import { isPressOnOverhangingGrip } from '../src/utils/toolPressRouting.js';
 import { createToolKeyBurst } from '../src/utils/toolKeyBurst.js';
 import { SHAPE_KEY_TOOLS } from '../src/utils/cloudShapeTool.js';
+import { isPickLocked, pickTakesPaint } from '../src/utils/selectionProperties.js';
+import { resolveToolAfterPaste } from '../src/utils/toolbarCalloutTarget.js';
 import { hasPolyDraftUndo, setPolyDraftUndo, stepBackPolyDraftForUndo, touchPolyDraftUndo } from '../src/utils/polyDraft.js';
 
 const read = (file) => readFileSync(new URL(`../${file}`, import.meta.url), 'utf8');
@@ -105,4 +107,32 @@ test('two pages with a draft each: Undo takes from the one touched last, then th
 test('a half-placed run is dropped when the tool or the kind of measure changes', () => {
   const src = read('src/components/SVGAnnotationLayer.jsx');
   assert.match(src, /polyDraftRef\.current = null;\s*setPolyDraft\(null\);\s*setDrawSnapEndpoint\(null\);\s*\}, \[activeTool, measureMode\]\);/);
+});
+
+test('a paste ends on Select when the armed tool may not hold what it pasted', () => {
+  assert.equal(resolveToolAfterPaste({ activeTool: 'pen', pastedGroups: ['shape'] }), 'select');
+  assert.equal(resolveToolAfterPaste({ activeTool: 'eraser', pastedGroups: ['draw'] }), 'select');
+  assert.equal(resolveToolAfterPaste({ activeTool: 'rect', pastedGroups: ['shape', 'draw'] }), 'select');
+  assert.equal(resolveToolAfterPaste({ activeTool: 'rect', pastedGroups: ['shape'] }), 'rect');
+  assert.equal(resolveToolAfterPaste({ activeTool: 'pan', pastedGroups: ['draw'] }), 'pan');
+  assert.equal(resolveToolAfterPaste({ activeTool: 'survey-marker', pastedGroups: [] }), 'survey-marker');
+});
+
+test('the Properties panel: images offer no paint, an all-locked pick is off', () => {
+  assert.equal(pickTakesPaint(['image', 'audioNote']), false);
+  assert.equal(pickTakesPaint(['image', 'rect']), true);
+  assert.equal(pickTakesPaint(['stamp']), true);
+  const lockedRect = { type: 'rect', data: { id: 'a', lockedBy: 'u1' } };
+  assert.equal(isPickLocked([lockedRect]), true);
+  assert.equal(isPickLocked([lockedRect, { type: 'rect', data: { id: 'b' } }]), false);
+  assert.equal(isPickLocked([lockedRect, undefined]), false);
+  assert.equal(isPickLocked([]), false);
+});
+
+test('a locked line, polygon or counter falls to the frame with the lock badge', () => {
+  const src = read('src/components/SVGAnnotationLayer.jsx');
+  assert.match(src, /const pickLocked = isUserLocked\(obj\);/);
+  assert.match(src, /if \(editIsCounter && !counterInBboxMode && !pickLocked\)/);
+  assert.match(src, /const isLineType = !pickLocked && /);
+  assert.match(src, /const isPolyShape = !pickLocked && /);
 });
