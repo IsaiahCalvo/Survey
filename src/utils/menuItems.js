@@ -12,6 +12,10 @@ const ICON_BY_LABEL = [
   [/^rename\b/i, 'edit'],
   // Phone pass (KAL-652): these rows sat bare among rows with icons.
   [/^edit details\b/i, 'editList'],
+  [/^details\b/i, 'infoCircle'],
+  // The app the file goes to (SUITE-RULES, "One icon for one thing").
+  [/^send to walkthru\b/i, 'sendToWalkthru'],
+  [/^send to plot\b/i, 'sendToPlot'],
   [/^(add|edit) labels?\b/i, 'tag'],
   [/^pdf tools\b/i, 'document'],
   [/^merge\b/i, 'pages'],
@@ -25,7 +29,7 @@ const ICON_BY_LABEL = [
   [/^close\b/i, 'lock'],
   [/^reopen\b/i, 'undo'],
   [/^leave\b/i, 'signout'],
-  [/^(make|making) available offline\b/i, 'download'],
+  [/^(make|making) available offline\b/i, 'availableOffline'],
   // KAL-907 round 5 (audit S5): a device file's Open and Save to my account
   // rows sat bare among rows with icons.
   [/^open\b/i, 'document'],

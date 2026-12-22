@@ -121,7 +121,10 @@ const KeyboardShortcutsOverlay = () => {
         aria-label="Keyboard shortcuts"
         className="keyboard-shortcuts-sheet"
         style={{
-          background: COLORS.background.elevated,
+          // The panel every dialog wears; it was one step raised, with bare
+          // black or white words, and looked like no other dialog.
+          background: COLORS.background.tertiary,
+          color: 'var(--text-1)',
           borderRadius: BORDERS.radius.dialog,
           padding: 'clamp(14px, 4vw, 24px)',
           width: 'min(620px, calc(100vw - 32px))',

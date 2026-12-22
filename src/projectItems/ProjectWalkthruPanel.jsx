@@ -236,7 +236,7 @@ function WalkCard({ walk, projectId, documents = [], client, phone, now }) {
               {isOpen ? (
                 <div className="project-walk__items" data-project-walk-items={f.key}>
                   {state === 'loading' ? <div className="project-activity__note">Loading…</div> : null}
-                  {state === 'failed' ? <div className="project-activity__note">The walk could not load. Try again when you are online.</div> : null}
+                  {state === 'failed' ? <div className="project-activity__note">The walk could not load. {navigator.onLine === false ? 'Try again when you are online.' : 'Try again later.'}</div> : null}
                   {state === 'ready' && !items.length ? <div className="project-activity__note">Nothing here.</div> : null}
                   {state === 'ready' && items.map((item) => {
                     const line = folderLine(f.key, item, now);

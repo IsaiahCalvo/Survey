@@ -1,4 +1,5 @@
-/* Home > New > Other templates (flag home-templates). */
+/* Home > New > Other templates (flag home-templates). NewDocumentDialog's
+   Orientation and Paper buttons share .paper-template-choice. */
 .paper-template-groups { display: grid; gap: 12px; }
 .paper-template-tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); gap: 6px; }
 .paper-template-tile {
@@ -7,7 +8,6 @@
   color: var(--text-2); font: inherit; font-size: 12px; line-height: 1.25; text-align: center; min-height: 44px;
 }
 .paper-template-tile svg { box-shadow: 0 0 0 1px var(--border-strong); }
-.paper-template-tile:hover { background: var(--surface-2); color: var(--text-1); }
 /* Picked: a lifted surface and a strong border, never gold (gold is ink). */
 .paper-template-tile.is-picked { background: var(--surface-3); border-color: var(--border-strong); color: var(--text-1); font-weight: 600; }
 .paper-template-choice {
@@ -16,6 +16,19 @@
   font: inherit; font-size: 12px; font-weight: 500;
 }
 .paper-template-choice.is-picked { background: var(--surface-3); color: var(--text-1); font-weight: 600; }
+/* The suite's steps: hover, press at once, and a pick that hover leaves alone. */
+.paper-template-tile, .paper-template-choice {
+  transition: background-color var(--motion-state) var(--ease-out), color var(--motion-state) var(--ease-out);
+}
+@media (hover: hover) {
+  .paper-template-tile:not(.is-picked):not(:disabled):hover,
+  .paper-template-choice:not(.is-picked):not(:disabled):hover { background: var(--hover); color: var(--text-1); }
+}
+.paper-template-tile:not(.is-picked):not(:disabled):active,
+.paper-template-choice:not(.is-picked):not(:disabled):active { background: var(--pressed); transition: none; }
+.paper-template-tile.is-picked:not(:disabled):active,
+.paper-template-choice.is-picked:not(:disabled):active { background: var(--pressed-2, var(--pressed)); transition: none; }
+.paper-template-tile:disabled, .paper-template-choice:disabled { cursor: not-allowed; }
 @media (max-width: 600px) {
   .paper-template-tiles { grid-template-columns: repeat(4, minmax(0, 1fr)); }
   .paper-template-tile { font-size: 11px; }

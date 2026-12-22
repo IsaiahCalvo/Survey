@@ -68,3 +68,10 @@ test('flag is a stable (rollout) flag; the claim table is for the server only', 
   assert.match(fn, /prepareItemAssignEmail/);
   assert.match(fn, /'Access-Control-Allow-Origin': '\*'/);
 });
+
+test('a link to an archived or unshared project says so once the server has answered (#2194)', () => {
+  const hub = readFileSync(new URL('../src/home/SurveyHub.jsx', import.meta.url), 'utf8');
+  assert.match(hub, /if \(!id \|\| !projectsLoaded\) return;[\s\S]{0,200}projects\.some\(\(project\) => project\.id === id\)\) return;\s*requestItemLink\(null\);\s*showToast\('That link’s project is not in your list/);
+  const dashboard = readFileSync(new URL('../src/Dashboard.jsx', import.meta.url), 'utf8');
+  assert.match(dashboard, /projectsLoaded=\{Boolean\(user\) && !projectsInitialLoading && !projectsLoadError\}/);
+});

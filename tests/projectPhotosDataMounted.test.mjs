@@ -16,7 +16,7 @@ const source = readFileSync(url, 'utf8')
   .replace(/from '(\.{1,2}\/[^']+\.js)'/g, (_, relative) => "from '" + new URL(relative, url).href + "'")
   .replace(/^import .*supabaseClient';$/m, 'const defaultClient = null, isSupabaseAvailable = () => true;')
   .replace(/^import .*surveyMediaService';$/m,
-    'const normalizeMediaMime = t => t, preparePhotoForUpload = async blob => ({ blob, mime: blob.type });');
+    'const normalizeMediaMime = t => t, preparePhotoForUpload = async blob => { if (blob.broken) throw blob.broken; return { blob, mime: blob.type, width: blob.width ?? 4, height: 3 }; };');
 const { useProjectPhotos } = await import('data:text/javascript;base64,' + Buffer.from(source).toString('base64'));
 
 async function mount(t, initial = []) {
@@ -141,4 +141,14 @@ test('a failed attachment keeps the uploaded photo in the gallery and reports th
   assert.match(result.error, /gallery/i);
   assert.equal(fx.api.photos[0].id, result.photo.id);
   assert.deepEqual(fx.api.links, []);
+});
+
+test('a file no device can read as a picture is refused in plain words (#2558, #2580)', async t => {
+  const fx = await mount(t);
+  const said = '"p.jpg" could not be read on this device. Try a JPEG or PNG.';
+  const blank = Object.assign(new Blob(['text'], { type: 'image/jpeg' }), { name: 'p.jpg', width: 0 });
+  assert.deepEqual(await fx.run(() => fx.api.add(blank)), { error: said });
+  const taint = Object.assign(new Blob(['x'], { type: 'image/svg+xml' }), { name: 'p.jpg', broken: new Error("Failed to execute 'convertToBlob' on 'OffscreenCanvas'") });
+  assert.deepEqual(await fx.run(() => fx.api.add(taint)), { error: said });
+  assert.deepEqual(fx.api.photos, []);
 });

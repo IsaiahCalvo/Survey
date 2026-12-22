@@ -155,6 +155,7 @@ export default function ArchiveScreen({
   items = [],
   loading = false,
   error = null,
+  onRetry,
   onRestore,
   onDeleteForever,
   onNav,
@@ -297,7 +298,8 @@ export default function ArchiveScreen({
     <span className="archive-mobile-summary home-count-row" style={{ display: 'inline-flex', alignItems: 'center', gap: 10 }}>
       <span className="archive-mobile-count" aria-live="polite">{selectMode
         ? <><b>{selectedCount}</b> selected</>
-        : <><b>{rows.length}</b> {rows.length === 1 ? 'item' : 'items'}</>}</span>
+        : loading && items.length === 0 ? '\u00a0' /* not "0 items" before the first read */
+          : <><b>{rows.length}</b> {rows.length === 1 ? 'item' : 'items'}</>}</span>
       <span className="archive-mobile-select-row mobile-header-select-row" style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}>
         <SectionIconButton
           action="select"
@@ -1042,9 +1044,17 @@ export default function ArchiveScreen({
     />
   );
 
+  /* The same words and button as a Documents, Projects or Templates list that
+     could not load (SurveyHub's HubLoadError). The server's own text goes in
+     the console, not on the screen. */
   const errorLine = (
-    <div className="meta" style={{ padding: '24px 16px', fontSize: 12, color: DANGER }}>
-      {typeof error === 'string' ? error : (error?.message || 'Archive could not be loaded.')}
+    <div role="alert" style={{ display: 'grid', placeItems: 'center', minHeight: 220, padding: 24, textAlign: 'center' }}>
+      <div>
+        <p style={{ margin: '0 0 12px', color: 'var(--ink-100)' }}>
+          Couldn&apos;t load your archive. Check your connection and try again.
+        </p>
+        <button type="button" className="btn primary" onClick={() => onRetry && onRetry()}>Try again</button>
+      </div>
     </div>
   );
 
@@ -1057,9 +1067,9 @@ export default function ArchiveScreen({
   ) : (
     <EmptyState icon="filter" line="No archived items of this type" secondaryLabel="Show all types" onSecondary={() => setFilter('all')} />
   );
-  // An empty Archive shows only its empty state: no column heads to sort,
-  // no type filter and no search over nothing.
-  const archiveEmpty = !error && !loading && items.length === 0;
+  // An Archive with nothing to list (empty, or it could not load) shows only
+  // that: no column heads to sort, no type filter and no search over nothing.
+  const archiveEmpty = !loading && items.length === 0;
 
   return (
     <>
@@ -1073,7 +1083,8 @@ export default function ArchiveScreen({
         tab="archive"
         onNav={onNav}
         title="Archive"
-        subtitle={subtitle}
+        // A list that could not load has no count to show.
+        subtitle={error && !loading ? undefined : subtitle}
         actions={archiveEmpty ? null : headerActions}
         userName={user?.name || user?.email?.split('@')[0] || 'You'}
         // Left undefined on purpose: HubShell's profile badge then falls back
