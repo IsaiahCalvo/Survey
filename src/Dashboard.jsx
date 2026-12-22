@@ -36,9 +36,8 @@ import BodyPortal from './components/BodyPortal';
 const PdfToolsDialog = preloadedComponent(() => import('./components/PdfToolsDialog')).Component;
 import { resolveHubInitialLoading } from './home/hubInitialLoadingState.js';
 import { retryCompensatingCleanup, runCompensatingBatch } from './home/compensatingBatch.js';
-import { UNREADABLE_PDF_ERROR } from './home/readUploadTitleBlock.js';
 import { readPdfPageCount, mapUploadsBounded } from './home/pdfUploadWork.js';
-import { checkPickedPdfs, createProjectOutcomeNote, makeAliasSaver, refusedFilesMessage } from './home/pdfPickCheck.js';
+import { checkPickedPdfs, createProjectOutcomeNote, makeAliasSaver, refusedFilesMessage, unreadablePdfReason } from './home/pdfPickCheck.js';
 import { DOCUMENT_VERSIONS_CHANGED_EVENT, supersedeDocument } from './services/documentVersionService.js';
 import { isNetworkFailure } from './services/offlineDocuments.js';
 import { isNoEditAccessError } from './lib/writeRefused.js';
@@ -1028,9 +1027,11 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
           return;
         }
 
-        const pageCount = await readPdfPageCount(fileData, { readBlobAsArrayBuffer: (data) => data, loadPdfjs }).catch(() => null);
+        let openError = null;
+        const pageCount = await readPdfPageCount(fileData, { readBlobAsArrayBuffer: (data) => data, loadPdfjs })
+          .catch((error) => { openError = error; return null; });
         if (!pageCount) {
-          setDashboardError(UNREADABLE_PDF_ERROR);
+          setDashboardError(unreadablePdfReason(fileData, openError));
           perfUpload.end(file.name);
           return;
         }
@@ -1226,9 +1227,11 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
       return 'failed';
     }
 
-    const pageCount = await readPdfPageCount(bytes, { readBlobAsArrayBuffer: (data) => data, loadPdfjs }).catch(() => null);
+    let openError = null;
+    const pageCount = await readPdfPageCount(bytes, { readBlobAsArrayBuffer: (data) => data, loadPdfjs })
+      .catch((error) => { openError = error; return null; });
     if (!pageCount) {
-      report(UNREADABLE_PDF_ERROR);
+      report(unreadablePdfReason(bytes, openError));
       return 'failed';
     }
 

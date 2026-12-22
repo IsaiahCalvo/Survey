@@ -2,12 +2,13 @@
 // 'sheet-revisions'). Loaded only when that flag is on. Owns a short-lived
 // pdf.js task, like the page-count probe, never a viewer document.
 import { displaySheetNumber, readSheetFromFileName, readTitleBlock } from '../utils/titleBlock.js';
+import { unreadablePdfReason } from './pdfPickCheck.js';
 
 // Past this size the file name alone decides: parsing a huge set just for
 // one sheet number would hold up the upload.
 export const UPLOAD_REVIEW_MAX_BYTES = 60 * 1024 * 1024;
 export const UPLOAD_REVIEW_SIZE_ERROR = 'This PDF exceeds the 60 MB upload review limit.';
-export const UNREADABLE_PDF_ERROR = 'Survey could not read this PDF. It may be damaged, encrypted, or incomplete.';
+export { UNREADABLE_PDF_ERROR } from './pdfPickCheck.js';
 const TIME_LIMIT_MS = 4000;
 
 /** pdf.js text items of one page, as { str, x, y, w, h } in display space (y down). */
@@ -138,6 +139,7 @@ export async function readUploadPage({ bytes, fileName, loadPdfjs, page: pageNum
   let pageCount = null;
   let picture = null;
   let readable = false;
+  let openError = null;
   if (bytes?.byteLength && bytes.byteLength <= UPLOAD_REVIEW_MAX_BYTES && loadPdfjs) {
     let task;
     let timer;
@@ -171,6 +173,7 @@ export async function readUploadPage({ bytes, fileName, loadPdfjs, page: pageNum
         new Promise((resolve) => { timer = setTimeout(resolve, TIME_LIMIT_MS + (crop ? CROP_TIME_LIMIT_MS : 0)); }),
       ]);
     } catch (err) {
+      openError = err;
       console.warn('[upload-review] could not read the page:', err?.message || err);
     } finally {
       clearTimeout(timer);
@@ -185,6 +188,6 @@ export async function readUploadPage({ bytes, fileName, loadPdfjs, page: pageNum
     source: fromPage.sheetNumber ? 'title-block' : (fromName.sheetNumber ? 'file-name' : null),
     pageCount,
     crop: picture,
-    ...(readable ? {} : { error: bytes?.byteLength > UPLOAD_REVIEW_MAX_BYTES ? UPLOAD_REVIEW_SIZE_ERROR : UNREADABLE_PDF_ERROR }),
+    ...(readable ? {} : { error: bytes?.byteLength > UPLOAD_REVIEW_MAX_BYTES ? UPLOAD_REVIEW_SIZE_ERROR : unreadablePdfReason(bytes, openError) }),
   };
 }
