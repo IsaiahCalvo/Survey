@@ -208,6 +208,12 @@ const ICON_RENDERERS = {
       </svg>
     ),
 
+    // Kept on this device (Make available offline). Lucide "circle-arrow-down":
+    // Download saves a file outside Survey, so the two never share a glyph.
+    availableOffline: (size, color, style, className) => strokeGlyph(size, color, style, className, [
+      'M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z', 'M12 8v8', 'M8.5 12.5 12 16l3.5-3.5',
+    ]),
+
     // Folder/Project icon
     folder: (size, color, style, className) => (
       <svg width={size} height={size} viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" style={style} className={className}>
