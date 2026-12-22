@@ -34,3 +34,26 @@ test('Space CSV appends category summary rows', () => {
   assert.match(csv, /category/);
   assert.match(csv, /Doors/);
 });
+
+test('Space CSV lists the Survey Markers in the space with their Tag and Category', () => {
+  const marker = (x, extra = {}) => ({
+    pageNumber: 1, moduleId: 'm', categoryId: 'c', bounds: { x, y: 10, width: 20, height: 20 }, ...extra,
+  });
+  const space = {
+    id: 's1', name: 'Lobby',
+    assignedPages: [{ pageId: 1, wholePageIncluded: false, regions: [{ shapeType: 'rectangular', coordinates: [0, 0, 100, 0, 100, 100, 0, 100] }] }],
+  };
+  const csv = buildSpaceCSVContent(space, {}, {
+    surveyMarkers: {
+      in1: marker(10, { name: 'C-101, east', tracking: { status: 'done' } }),
+      out1: marker(500, { name: 'C-900' }),
+      other: { ...marker(10, { name: 'C-200' }), pageNumber: 2 },
+      unplaced: { pageNumber: 1, name: 'C-300' },
+    },
+    templates: [null, { modules: [{ id: 'other' }] }, { modules: [{ id: 'm', categories: [{ id: 'c', name: 'Camera' }] }] }],
+  });
+  const lines = csv.split('\n');
+  assert.equal(lines.length, 2);
+  assert.match(lines[0], /Tag,Category$/);
+  assert.match(lines[1], /^Lobby,1,region,1,Survey Marker,in1,10\.00,10\.00,20\.00,20\.00,.*Done,,"C-101, east",Camera$/);
+});
