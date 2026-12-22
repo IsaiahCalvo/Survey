@@ -86,6 +86,26 @@ const ON_PAGE_TARGET_SELECTOR = [
 ].join(', ');
 
 /**
+ * Another app that runs this file (Walkthru, by the nightly copy) can name
+ * marks the selector list above can't: marks found by a hit test, or by its
+ * own attributes. A probe gets the press and its element and answers "a mark
+ * is here"; a press a probe claims is not bare. Survey registers none.
+ * Returns the cleanup.
+ */
+const barePageProbes = new Set();
+export function registerBarePageProbe(probe) {
+  barePageProbes.add(probe);
+  return () => { barePageProbes.delete(probe); };
+}
+
+function probedMark(event, el) {
+  for (const probe of barePageProbes) {
+    try { if (probe(event, el)) return true; } catch { /* one bad probe never blocks the rest */ }
+  }
+  return false;
+}
+
+/**
  * R2 — is this press on the bare PDF viewing area (nothing under it)?
  *
  * The viewing area is the pdf.js scroller (`[data-mobile-pdf-surface]`, on
@@ -114,6 +134,7 @@ export function isBarePagePress(event) {
     // at the widget (R1: focus the field), not at the page.
     if (liveFormWidgetAtPoint(event.clientX, event.clientY)) return false;
   }
+  if (probedMark(event, el)) return false;
   return true;
 }
 
