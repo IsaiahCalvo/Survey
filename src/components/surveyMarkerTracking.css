@@ -16,7 +16,8 @@
 .survey-tracking--phone {
   grid-template-columns: 1fr;
   gap: 8px;
-  padding: 8px 14px 4px 24px;
+  /* The checklist's and the note's own edges (KAL-971). */
+  padding: 8px 16px 4px;
   border-top: 1px solid var(--border);
 }
 
