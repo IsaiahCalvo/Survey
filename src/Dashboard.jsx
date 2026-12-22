@@ -474,7 +474,7 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
       if (uploadCheckRef.current !== session) return;
       setUploadCheck((current) => (current ? {
         ...current,
-        rows: current.rows.map((row) => (row.key === key ? session.review.withReviewReading(row, reading) : row)),
+        rows: current.rows.map((row) => (row.key === key ? session.review.withEarlierSheet(session.review.withReviewReading(row, reading), current.existing) : row)),
       } : current));
     }))
     .catch(() => {
@@ -499,7 +499,7 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
           q = projectId ? q.eq('project_id', projectId) : q.is('project_id', null).eq('user_id', user.id);
           q.then(({ data, error }) => {
             if (error || uploadCheckRef.current !== session) return;
-            setUploadCheck((current) => (current ? { ...current, existing: data || [] } : current));
+            setUploadCheck((current) => (current ? { ...current, existing: data || [], rows: current.rows.map((row) => review.withEarlierSheet(row, data)) } : current));
           }, () => {});
         }
       });
@@ -632,7 +632,13 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
 
   // Save the sheet reading on the new row (Nightly). Best effort: an older
   // server without the columns just answers an error.
-  const saveSheetReading = (documentId, sheet) => {
+  // `replacedId`: nobody was asked for a sheet (a job sent again from Plot or
+  // Walkthru), so the new version keeps the old copy's number (#2616).
+  const saveSheetReading = async (documentId, sheet, replacedId = null) => {
+    if (!sheet && documentId && replacedId) {
+      const { data } = await supabase.from('documents').select('sheet_number').eq('id', replacedId).maybeSingle();
+      if (data?.sheet_number) sheet = { sheetNumber: data.sheet_number, revision: null };
+    }
     // Upload review: a discipline picked there (sheet register's column).
     if (documentId && sheet?.discipline) {
       supabase.rpc('set_document_discipline', { p_document_id: documentId, p_discipline: sheet.discipline })
@@ -1078,7 +1084,7 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
           perfUpload.end(file.name);
           return;
         }
-        if (resolvedDoc?.id === newDocId) saveSheetReading(newDocId, duplicateGate.sheet);
+        if (resolvedDoc?.id === newDocId) saveSheetReading(newDocId, duplicateGate.sheet, duplicateGate.archiveDocId);
 
         // Decision 6: identical bytes deduped to a doc with a different name ->
         // offer to keep the new name as an alias, then open the EXISTING
@@ -1287,7 +1293,7 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
       await reportDocumentCreateFailure(createErr, onError, projectId);
       return 'failed';
     }
-    if (resolvedDoc?.id === newDocId) saveSheetReading(newDocId, duplicateGate.sheet);
+    if (resolvedDoc?.id === newDocId) saveSheetReading(newDocId, duplicateGate.sheet, duplicateGate.archiveDocId);
     // Whether this upload made the row (false when same bytes came back as an
     // existing document), so a caller's rollback never deletes someone's file.
     file.createdNew = resolvedDoc?.id === newDocId;

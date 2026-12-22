@@ -10,6 +10,7 @@
 
 import { UNREADABLE_PDF_ERROR } from './readUploadTitleBlock.js';
 import { disciplineFromNumber } from '../sheets/sheetRegister.js';
+import { displaySheetNumber } from '../utils/titleBlock.js';
 import { uploadCheckProblems, uploadFileName, uploadSheet, withSheetReading } from './uploadCheck.js';
 
 export const MAX_SPLIT_PAGES = 200;
@@ -38,12 +39,29 @@ export function reviewRows(files) {
 /** Fill a row from readUploadPage's answer, keeping anything already typed. */
 export function withReviewReading(row, reading) {
   if (!row) return row;
+  const read = withSheetReading(row, reading);
   return {
-    ...withSheetReading(row, reading),
+    ...read,
+    sheetRead: row.sheet ? null : read.sheet,
     pageCount: row.page ? row.pageCount : (Number(reading?.pageCount) || row.pageCount || null),
     crop: reading?.crop || row.crop || null,
     error: reading?.error || (reading ? null : UNREADABLE_PDF_ERROR),
   };
+}
+
+/**
+ * A new version of a drawing keeps its sheet number (#2616). When the page has
+ * no number of its own, the one saved on the copy with the same file name
+ * (`existing`) beats a guess from that name. A typed number always stays.
+ */
+export function withEarlierSheet(row, existing) {
+  if (!row || row.reading || row.page || row.source === 'title-block') return row;
+  if (row.source !== 'file-name' && row.sheet) return row;
+  if (row.source === 'file-name' && row.sheet !== row.sheetRead) return row;
+  const file = uploadFileName(row);
+  const saved = file && (existing || []).filter((doc) => doc?.name === file && doc.sheet_number);
+  if (saved?.length !== 1) return row;
+  return { ...row, sheet: displaySheetNumber(saved[0].sheet_number), source: 'same-name' };
 }
 
 /** The discipline a row saves with: the one picked, else the sheet number's. */
