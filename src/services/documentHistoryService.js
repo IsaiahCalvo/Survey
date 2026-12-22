@@ -9,6 +9,7 @@
  * callout/space/survey-marker actions for the activity feed.
  */
 import { supabase } from '../supabaseClient.js';
+import { isDeviceDocumentId } from './deviceFiles.js';
 import { markKindNoun, markKindOf } from '../utils/markKind.js';
 import { slimHistoryPreviewBefore } from '../utils/historyPreviewAnnotation.js';
 import { LIVE_EDIT_FLAG, LIVE_PREVIEW_FLAG } from './annotationLiveOverlay.js';
@@ -458,7 +459,8 @@ export async function recordDocumentHistoryEvent(rawRow) {
   if (!rawRow?.document_id || !rawRow?.client_event_id) return { data: null, error: null };
   const row = historyRowForStorage(rawRow);
   cacheLocalHistoryRow(row);
-  if (!supabase) return { data: null, error: null };
+  // A file kept on this device keeps its history on this device.
+  if (!supabase || isDeviceDocumentId(row.document_id)) return { data: null, error: null };
   // w55: created_at is left to the server (column default NOW()) so it is the
   // time the row ARRIVED; the panel's refresh asks for rows by arrival time,
   // which catches late uploads (offline work, retries, a slow clock) that an
