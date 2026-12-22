@@ -170,10 +170,15 @@ export function placeBesideMark({
     // the mark's width — see TextEditOverlay), so even this one rides a
     // sideways scroll with no JavaScript; `left` is where sticky puts it now.
     const slide = (x) => Math.max(area.left, Math.min(area.right - width, x));
-    const span = { left: mark.left, width: Math.max(width, mark.right - mark.left) };
+    const left = slide(cx - width / 2);
+    // Sticky can only slide inside the mark's own width. A mark narrower than
+    // the control by the page's edge needs a spot outside it: a fixed one.
+    const span = left >= mark.left && left + width <= mark.right
+      ? { left: mark.left, width: mark.right - mark.left }
+      : null;
     candidates.push(
-      { side: 'below-slid', left: slide(cx - width / 2), top: below, span },
-      { side: 'above-slid', left: slide(cx - width / 2), top: above, span },
+      { side: 'below-slid', left, top: below, span },
+      { side: 'above-slid', left, top: above, span },
     );
   }
   for (const c of candidates) c.rect = rectOf(c.left, c.top, width, height);
