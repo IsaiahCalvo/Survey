@@ -724,7 +724,7 @@ function syncPagesInput(file) {
 function pickCount(file) {
   const n = file.selected.size;
   if (T.select === 'delete') return n ? `${n} of ${file.pages} pages will be deleted` : 'Tap the pages to delete';
-  if (TOOL_ID.startsWith('pdf-to-')) return n ? `${n} of ${file.pages} pages picked` : `All ${file.pages} pages`;
+  if (TOOL_ID.startsWith('pdf-to-')) return n ? `${n} of ${file.pages} pages picked` : file.pages === 1 ? '1 page' : `All ${file.pages} pages`;
   return n ? `${n} of ${file.pages} pages picked` : 'Tap the pages to keep';
 }
 
@@ -1109,7 +1109,7 @@ function render() {
   const kind = batching() ? 'files' : T.view;
   const view = kind === 'files' ? filesView() : kind === 'organize' ? organizeView() : kind === 'sign' ? sign.view(S.files[0]) : custom ? custom.view(S.files[0]) : pagesView();
   const head = h('div', { class: 'thead' },
-    h('p', { class: 'ttitle' }, kind === 'files' ? `${S.files.length} file${S.files.length === 1 ? '' : 's'}` : S.files[0].name, (kind === 'pages' || custom) && h('span', {}, ` · ${S.files[0].pages} pages`)),
+    h('p', { class: 'ttitle' }, kind === 'files' ? `${S.files.length} file${S.files.length === 1 ? '' : 's'}` : S.files[0].name, (kind === 'pages' || custom) && h('span', {}, ` · ${S.files[0].pages} page${S.files[0].pages === 1 ? '' : 's'}`)),
     h('button', { type: 'button', class: 'btn ghost', onclick: pickFiles, disabled: !!S.busy }, MULTIPLE ? 'Add more' : 'Change file'));
   const hint = T.hint && h('p', { class: 'thint' }, T.hint);
   const action = h('div', { class: 'tbar' },

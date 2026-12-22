@@ -27,9 +27,10 @@ function run(mode, fn) {
   }));
 }
 
-export function putHandoff(bytes, name, key = KEY) {
-  const blob = new Blob([bytes], { type: 'application/pdf' });
-  return run('readwrite', (s) => s.put({ blob, name, at: Date.now() }, key));
+// Kept as bytes, not a Blob: a private tab in Safari can't store a Blob.
+export async function putHandoff(bytes, name, key = KEY) {
+  const data = await new Blob([bytes]).arrayBuffer();
+  return run('readwrite', (s) => s.put({ data, name, at: Date.now() }, key));
 }
 
 // The waiting file as a File, or null. Taking it removes it.
@@ -44,6 +45,6 @@ export async function takeHandoff(key = KEY) {
   } catch {
     return null;
   }
-  if (!entry?.blob || Date.now() - entry.at > MAX_AGE_MS) return null;
-  return new File([entry.blob], entry.name || 'document.pdf', { type: 'application/pdf' });
+  if (!entry?.data || Date.now() - entry.at > MAX_AGE_MS) return null;
+  return new File([entry.data], entry.name || 'document.pdf', { type: 'application/pdf' });
 }
