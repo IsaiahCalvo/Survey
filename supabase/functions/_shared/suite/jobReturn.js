@@ -475,18 +475,19 @@ function markShape(a, type) {
 // A PDF link box (Plot prints each Typical code as a link to its detail
 // Sheet; Survey loads it as an imported Link annotation) is not a mark anyone
 // drew in the field, so it never goes back as a red line (#2369).
-function isLinkBox(a) {
-  const pdfType = String(a?.pdfAnnotationType || a?.data?.pdfAnnotationType || '').toLowerCase();
-  const kind = String(a?.exportType || a?.data?.markupType || '').toLowerCase();
+// A highlight over text is a box of the same kind; highlights stay out.
+function isLinkOrTextHighlight(a) {
+  const kinds = [a?.pdfAnnotationType, a?.data?.pdfAnnotationType, a?.exportType, a?.data?.markupType]
+    .map((kind) => String(kind || '').toLowerCase());
   const link = a?.data?.link;
-  return pdfType === 'link' || kind === 'link' || (Boolean(link) && typeof link === 'object');
+  return kinds.includes('link') || kinds.includes('highlight') || (Boolean(link) && typeof link === 'object');
 }
 
 export function markupsFromPage(annotations, { pageId, page, author = null }) {
   const out = [];
   const items = Array.isArray(annotations) ? annotations : list(annotations?.objects);
   for (const a of items) {
-    if (!a || a.deleted || a.hidden || isLinkBox(a)) continue;
+    if (!a || a.deleted || a.hidden || isLinkOrTextHighlight(a)) continue;
     const type = typeOf(a);
     const tool = toolOf(a);
     if (!type || type.includes('surveymarker') || type.includes('marker') || type.includes('highlight') || tool.includes('highlight') || type.includes('image') || type.includes('measure')) continue;

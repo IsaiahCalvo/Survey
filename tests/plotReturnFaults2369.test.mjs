@@ -1,6 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import * as Y from 'yjs';
+import { docToByPage, syncByPageToDoc } from '../src/services/annotationDocStore.js';
+import { createTextMarkupAnnotation } from '../src/utils/pdfTextMarkup.js';
 import { checklistLabelsFrom, fieldEvidence, markupsFromPage } from '../src/suite/jobReturn.js';
 
 // Survey #2369: Plot's own PDF link boxes (Typical codes linked to detail
@@ -14,6 +17,28 @@ test('PDF link boxes never go back to Plot as red lines (#2369)', () => {
     { id: 'cloud-1', type: 'rect', left: 200, top: 200, width: 80, height: 40, stroke: '#ff0000' },
   ], { pageId: 'B01', page: PAGE_LINKS });
   assert.deepEqual(marks.map((m) => m.id), ['cloud-1']);
+});
+
+// Survey #2447: the shape a Plot page's links have once Survey opened the page
+// (pdfAnnotationImporter.js), read back from the saved marks, as the project
+// page's Send to Plot reads them.
+test('a stored Plot page sends back only what a person drew (#2447)', () => {
+  const box = (id, x, markupType, extra) => createTextMarkupAnnotation({
+    id, pageNumber: 1, markupType, selectedText: 'N1',
+    quads: [{ x1: x, y1: 10, x2: x + 12, y2: 10, x3: x, y3: 18, x4: x + 12, y4: 18 }], ...extra,
+  });
+  const pageLink = box('34R', 10, 'link', { linkPageNumber: 1 });
+  const webLink = box('60R', 40, 'link', { linkUrl: 'https://example.com' });
+  // A mark saved by an older build kept only its data.
+  const { pdfAnnotationType: _type, exportType: _export, ...olderLink } = box('61R', 70, 'link', { linkPageNumber: 1 });
+  const highlight = box('my-highlight', 100, 'highlight');
+  const rectangle = { id: 'my-rect', type: 'rect', left: 200, top: 200, width: 80, height: 40, stroke: '#2563eb', data: { id: 'my-rect' } };
+  const doc = new Y.Doc();
+  syncByPageToDoc(doc, { 1: { objects: [pageLink, webLink, olderLink, highlight, rectangle] } });
+  const stored = docToByPage(doc)[1];
+  assert.equal(stored.objects.length, 5);
+  const marks = markupsFromPage(stored, { pageId: 'B02', page: { width: 1224, height: 792 } });
+  assert.deepEqual(marks.map((m) => [m.id, m.shape]), [['my-rect', 'rectangle']]);
 });
 
 // Survey #2370: checklist answers go back with the item's words.
