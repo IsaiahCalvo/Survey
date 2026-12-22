@@ -40276,7 +40276,9 @@ ${pageBlocks}
   // KAL-21: in-app failure state — replaces the old browser alerts when the
   // PDF parse path or Pdfjs render path cannot recover. Pre-empts the
   // loading/spinner branch so we never leave the viewer blank.
-  const browserPrintDocument = (
+  // Only the front tab has print sheets. Each open tab used to portal its own
+  // into the page, and one print carried them all.
+  const browserPrintDocument = isActive === false ? null : (
     <BrowserPrintDocument
       key="browser-print-document"
       ref={browserPrintDocumentRef}
