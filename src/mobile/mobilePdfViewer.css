@@ -3653,9 +3653,13 @@ html[data-keyboard-open='true'] [data-mobile-sheet]:not([data-sheet-keyboard='pa
 
 /* Swipe down anywhere on a sheet (owner 2026-09-30, like Drawboard): the
    sheet's lists hand a pull that starts at their top straight to the sheet
-   (useMobileSheetMotion), so they must not rubber-band it away first. */
+   (useMobileSheetMotion), so they must not rubber-band it away first.
+   Only on the lists themselves (the hook marks them as a finger lands), never
+   on everything in the sheet: Chrome counts a box that only clips (overflow:
+   hidden, such as a Survey Marker row) as a scroller too, so `none` on that
+   box stopped a swipe that began on a row from scrolling the list at all. */
 [data-mobile-sheet],
-[data-mobile-sheet] * {
+[data-mobile-sheet] [data-sheet-scroller] {
   overscroll-behavior-y: none;
 }
 

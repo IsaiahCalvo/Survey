@@ -242,3 +242,11 @@ test('dock closes slide, dock switches hand over, and height changes glide', () 
   assert.match(sheetMotion, /live\.enterPhase === 'parked' \|\| prefersReducedMotion\(\)/);
   assert.match(sheetMotion, /if \(!tracksOpen \|\| prefersReducedMotion\(\)\) return false;/);
 });
+
+test('a swipe that starts on a row scrolls the list in a phone sheet (KAL-971)', () => {
+  // Chrome counts a box that only clips (overflow: hidden) as a scroller, so
+  // `overscroll-behavior: none` on every element stopped the list under it.
+  assert.doesNotMatch(mobileCss, /\[data-mobile-sheet\] \*\s*[,{]/);
+  assert.match(mobileCss, /\[data-mobile-sheet\],\s*\[data-mobile-sheet\] \[data-sheet-scroller\] \{\s*overscroll-behavior-y: none;/);
+  assert.match(sheetMotion, /g\.scrollers\.forEach\(\(el\) => el\.setAttribute\('data-sheet-scroller', ''\)\);/);
+});
