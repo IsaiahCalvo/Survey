@@ -30,6 +30,7 @@
  */
 import { useEffect, useRef } from 'react';
 import { openModalStack } from './modalStack.js';
+import './modalKeyGuard.js';
 import { notifyBackLayersChanged } from '../utils/backNavigation.js';
 import { focusQuietly } from '../utils/quietFocus.js';
 import { nextTabStop, tabbableOrder } from './trapTabStep.js';

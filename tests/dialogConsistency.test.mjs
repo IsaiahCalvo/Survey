@@ -86,13 +86,17 @@ test('Rename and the prompt use the shell and the one dialog field', () => {
 
 // Phone walk 2026-10-28: "Survey template updated" opened inside the viewer's
 // work-area layer, under the phone's Survey sheet, so tapping a changed
-// template looked like it did nothing. It mounts at the screen root; root
-// mounting stays opt-in, since a panel that closes on an outside tap counts a
-// tap in a root-mounted card as outside (the agent's "What Survey learned").
-test('the template version question mounts at the screen root, open and closing', () => {
+// template looked like it did nothing. KAL-975: every card mounts at the screen
+// root now, over the rails, bars and docks (New hyperlink's words were cut by
+// the phone rail, Rename left the bottom bar lit). The one panel that closes
+// on a press outside itself and opens a card leaves presses in a card alone.
+test('every dialog card mounts at the screen root, open and closing', () => {
   const shell = read('src/components/DialogCard.jsx');
   assert.match(shell, /import \{ createPortal \} from 'react-dom';/);
-  assert.match(shell, /atRoot = false,/);
+  assert.match(shell, /atRoot = true,/);
+  assert.match(shell, /zIndex: 10000,/);
+  assert.match(shell, /zIndex > DIALOG_OVERLAY_STYLE\.zIndex/, 'a caller can raise a card, never sink it');
+  assert.match(read('src/components/SurveyAgentPanel.jsx'), /isModalDialogPress\(t\)\) return;/);
   assert.match(shell, /const mount = \(node\) => \(atRoot && [^\n]*createPortal\(node, document\.body\)/);
   assert.match(shell, /if \(!open\) return mount\(<MotionPresence open=\{false\} \/>\);/);
   assert.match(shell, /return mount\(card\);/);

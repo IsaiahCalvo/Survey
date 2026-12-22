@@ -33,9 +33,13 @@ import { useTooltip } from './Tooltip';
 export const DIALOG_OVERLAY_STYLE = Object.freeze({
   position: 'fixed', inset: 0, background: C.scrim,
   backdropFilter: 'blur(8px)', WebkitBackdropFilter: 'blur(8px)',
-  display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 1300,
+  display: 'flex', alignItems: 'center', justifyContent: 'center',
+  zIndex: 10000, // Z_INDEX.modalOverlay (theme.js): over the viewer and every phone bar
   fontFamily: 'var(--font-ui)',
 });
+
+/** A press inside a dialog card (its scrim too), wherever the card is mounted. */
+export const isModalDialogPress = (target) => Boolean(target?.closest?.('[data-dialog-overlay]'));
 
 export const DIALOG_CARD_STYLE = Object.freeze({
   maxWidth: '92vw', maxHeight: 'calc(100dvh - 32px)', display: 'flex', flexDirection: 'column',
@@ -94,11 +98,13 @@ function playUnmountExit(overlay, parent) {
  *   from onClose (the prompt keeps typed text on a stray tap)
  * @param {boolean} [props.busy] while true nothing closes it
  * @param {number} [props.width=380]
- * @param {number} [props.zIndex] over the viewer's own layers when needed
- * @param {boolean} [props.atRoot] mount at the screen root: a card the viewer
- *   opens while a phone sheet is up, which inside the viewer sits in the work
- *   area's layer, under the sheet and the dock. Opt-in, because a panel that
- *   closes on a tap outside itself counts a tap in a root-mounted card as one.
+ * @param {number} [props.zIndex] higher than the dialog layer when needed (a
+ *   card over a card); never lower, or the bars and docks show over the scrim
+ * @param {boolean} [props.atRoot=true] mount at the screen root. Inside the
+ *   viewer a card sat in the work area's layer: under the rail, the bars and
+ *   the docks, which stayed lit and live round a modal question (KAL-975). A
+ *   panel that closes on a press outside itself must leave a press in a
+ *   dialog alone (isModalDialogPress).
  * @param {import('react').ReactNode} [props.children] the body, under the message
  * @param {import('react').ReactNode} [props.footer] the buttons, right-aligned
  * @param {'div'|'form'} [props.as='div'] a form submits on Enter
@@ -115,7 +121,7 @@ export default function DialogCard({
   busy = false,
   width = 380,
   zIndex,
-  atRoot = false,
+  atRoot = true,
   children,
   footer,
   as: Card = 'div',
@@ -143,7 +149,7 @@ export default function DialogCard({
 
   const card = (
     <MotionPresence open>
-      <div ref={overlayRef} onClick={busy ? undefined : (onScrim || onClose)} style={zIndex ? { ...DIALOG_OVERLAY_STYLE, zIndex } : DIALOG_OVERLAY_STYLE}>
+      <div ref={overlayRef} data-dialog-overlay="" onClick={busy ? undefined : (onScrim || onClose)} style={zIndex > DIALOG_OVERLAY_STYLE.zIndex ? { ...DIALOG_OVERLAY_STYLE, zIndex } : DIALOG_OVERLAY_STYLE}>
         <Card
           ref={cardRef}
           role={role}

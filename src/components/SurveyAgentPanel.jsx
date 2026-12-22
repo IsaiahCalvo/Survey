@@ -48,6 +48,7 @@ import { useAudioRecorder } from './SurveyMediaCapture';
 import SurveyAgentCamera from './SurveyAgentCamera';
 import { useTooltip } from './Tooltip';
 import AgentLearnedDialog from './AgentLearnedDialog.jsx';
+import { isModalDialogPress } from './DialogCard.jsx';
 import { createAgentMemoryStore } from '../agent/agentMemory.js';
 import { SHEET_KINDS, placementWords } from '../agent/sheetKind.js';
 import './surveyAgentPanel.css';
@@ -1655,7 +1656,7 @@ export default function SurveyAgentPanel({
     if (view !== 'chat' || !host) return undefined;
     const outside = (e) => {
       const t = e.target;
-      if (!(t instanceof Element) || sectionRef.current?.contains(t) || t.closest('[data-survey-agent-dots]')) return;
+      if (!(t instanceof Element) || sectionRef.current?.contains(t) || t.closest('[data-survey-agent-dots]') || isModalDialogPress(t)) return;
       onClose();
     };
     document.addEventListener('pointerdown', outside, true);

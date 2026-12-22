@@ -100,7 +100,7 @@ export function StickyNoteDialog({ open, mode = 'create', initial = null, readOn
       />
       {!readOnly && (
         <>
-          <span style={DIALOG_LABEL_STYLE} id="sticky-note-colour-label">Colour</span>
+          <span style={DIALOG_LABEL_STYLE} id="sticky-note-colour-label">Color</span>
           <div className="sticky-note-dialog__colours" role="radiogroup" aria-labelledby="sticky-note-colour-label">
             {NOTE_COLORS.map((c) => (
               <button

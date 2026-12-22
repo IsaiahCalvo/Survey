@@ -218,7 +218,8 @@ export default function AnswerSetEditor({ set, onCommit, onClose, phone = false,
             </>
           )}
         >
-          {body}
+          {/* The card is outside .ed-scope, whose colours the rows use. */}
+          <div className="ed-scope" style={{ background: 'none' }}>{body}</div>
         </DialogCard>
       </div>
     </BodyPortal>
