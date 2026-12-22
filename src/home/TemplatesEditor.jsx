@@ -2249,8 +2249,8 @@ export default function TemplatesEditor({
   });
   const entitySwipeActions = (ent) => buildSwipeActions({
     onDuplicate: () => duplicateEntities(new Set([ent.id])),
-    onMove: () => { setSelEntities(new Set([ent.id])); setMoveModal({ count: 1, kind: 'entity', mode: 'move', name: ent.name }); },
-    onCopy: () => { setSelEntities(new Set([ent.id])); setMoveModal({ count: 1, kind: 'entity', mode: 'copy', name: ent.name }); },
+    onMove: () => { setSelEntities(new Set([ent.id])); setMoveModal({ count: 1, kind: 'entity', mode: 'move', name: ent.role }); },
+    onCopy: () => { setSelEntities(new Set([ent.id])); setMoveModal({ count: 1, kind: 'entity', mode: 'copy', name: ent.role }); },
     onDelete: () => deleteEntities(new Set([ent.id])),
   });
 
@@ -4248,8 +4248,8 @@ export default function TemplatesEditor({
           items={[
             { label: 'Rename', onClick: () => { focusVisibleField(`input[data-entity-name-id="${ent.id}"]`); } },
             { label: 'Duplicate', onClick: () => duplicateEntities(new Set([ent.id])) },
-            { label: 'Move', onClick: () => { setSelEntities(new Set([ent.id])); setMoveModal({ count: 1, kind: 'entity', mode: 'move', name: ent.name }); } },
-            { label: 'Copy', onClick: () => { setSelEntities(new Set([ent.id])); setMoveModal({ count: 1, kind: 'entity', mode: 'copy', name: ent.name }); } },
+            { label: 'Move', onClick: () => { setSelEntities(new Set([ent.id])); setMoveModal({ count: 1, kind: 'entity', mode: 'move', name: ent.role }); } },
+            { label: 'Copy', onClick: () => { setSelEntities(new Set([ent.id])); setMoveModal({ count: 1, kind: 'entity', mode: 'copy', name: ent.role }); } },
             { label: 'Share', onClick: () => { if (tpl) onShare && onShare(tpl); } },
             { label: 'Delete', danger: true, onClick: () => deleteEntities(new Set([ent.id])) },
           ]}
