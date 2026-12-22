@@ -115,6 +115,18 @@ export function classifySelectionGrabTarget(el, svg, { selectedIds, selectedCall
   return null;
 }
 
+/**
+ * A press on a callout's forgiving band (the ring outside its box): the mark
+ * element of a text box really lying there, or null.
+ */
+export function textMarkUnderCalloutBand(target, x, y, objects) {
+  if (!target?.hasAttribute?.('data-callout-band')) return null;
+  const mark = document.elementsFromPoint(x, y)
+    .map((el) => (el.closest('[data-callout-id]') ? null : el.closest('[data-annotation-index]')))
+    .find(Boolean);
+  return isTextLikeAnnotation(objects?.[Number(mark?.getAttribute('data-annotation-index'))]) ? mark : null;
+}
+
 const GRIP_SELECTOR = '[data-resize-handle], [data-handle-hit-pad], [data-rotation-handle], [data-text-range-handle-hit-target], [data-box-move-grip]';
 
 /**

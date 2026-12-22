@@ -352,6 +352,28 @@ test('pan fallback: a text box in the empty part of a callout box above it still
   assert.equal(onCalloutBox.kind, 'callout');
 });
 
+test("a text box right beside a callout wins over the callout's outer band; the band alone picks the callout", () => {
+  const callout = new MockElement(
+    { 'data-callout-id': 'callout-below', 'data-callout-hit-targets': 'true' },
+    { left: 288, top: 328, right: 412, bottom: 392, width: 124, height: 64 }
+  );
+  const band = new MockElement(
+    { 'data-callout-part': 'textBox', 'data-callout-band': 'true' },
+    { left: 288, top: 328, right: 412, bottom: 392, width: 124, height: 64 }
+  );
+  band.parent = callout;
+  callout.children.push(band);
+  const textBox = new MockElement(
+    { 'data-annotation-index': '4' },
+    { left: 320, top: 330, right: 350, bottom: 339, width: 30, height: 9 }
+  );
+  const env = makeEnv({ wrapperChildren: [textBox, callout] });
+  assert.equal(runResolve(env, 335, 334).annotationIndex, 4);
+  const onBand = runResolve(env, 295, 334);
+  assert.equal(onBand.kind, 'callout');
+  assert.equal(onBand.calloutId, 'callout-below');
+});
+
 test('counter tool overlay: right-click on a placed mark resolves the mark, bare page stays counter (w52)', () => {
   const pin = new MockElement(
     { 'data-annotation-index': '7' },

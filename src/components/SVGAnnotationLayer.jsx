@@ -111,7 +111,7 @@ import { shouldAutoSelectAfterCommit } from '../utils/autoSelectAfterCommit.js';
 import { canToolGrabSelection, isSelectFamilyTool, isSelectionGestureActive } from '../utils/selectModes.js';
 import { liftedMoveIndices as liftedMoveIndicesFor, liftTranslate } from '../utils/dragLift.js';
 import { createMarkWrapperCache, mapMarkWrappers, markWrapperIsLive } from '../utils/markWrapperCache.js';
-import { classifySelectionGrabTarget, isPageCalloutSelected, pageSelectionMarkGroups, resolvePagePress } from '../utils/toolPressRouting.js';
+import { classifySelectionGrabTarget, isPageCalloutSelected, pageSelectionMarkGroups, resolvePagePress, textMarkUnderCalloutBand } from '../utils/toolPressRouting.js';
 import {
   clearOtherPageSelections, dropStashedSelection, hasOtherPageSelection, onOtherPageClear, peekStashedSelection,
   stashPageSelection,
@@ -6210,6 +6210,7 @@ const SVGAnnotationLayerBody = memo(({
           return (
             <path
               data-callout-part="textBox"
+              data-callout-band="true"
               d={ring(visBox.x - out, visBox.y - out, visBox.width + 2 * out, visBox.height + 2 * out)
                 + ring(visBox.x + inset, visBox.y + inset, Math.max(0, visBox.width - 2 * inset), Math.max(0, visBox.height - 2 * inset))}
               fillRule="evenodd"
@@ -8835,7 +8836,11 @@ const SVGAnnotationLayerBody = memo(({
             }
             return;
           }
-          const annotationWrapper = e.target?.closest?.('[data-annotation-index]');
+          // A callout's box takes presses a little past its border; a text box
+          // sitting right there is what was aimed at (a small one on a phone
+          // could not be picked at all).
+          const annotationWrapper = e.target?.closest?.('[data-annotation-index]')
+            || textMarkUnderCalloutBand(e.target, e.clientX, e.clientY, annotations?.objects);
           if (annotationWrapper && svgRef.current?.contains?.(annotationWrapper)) {
             const annotationIndex = Number(annotationWrapper.getAttribute('data-annotation-index'));
             if (Number.isInteger(annotationIndex)) {
