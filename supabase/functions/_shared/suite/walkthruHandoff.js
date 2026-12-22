@@ -332,6 +332,7 @@ export function summarizeWalkPreview(walk) {
     return {
       drawings: 0,
       skippedDrawings: 0,
+      skippedNames: [],
       pages: 0,
       nodes: 0,
       categoryNodes: 0,
@@ -350,6 +351,7 @@ export function summarizeWalkPreview(walk) {
     : (Array.isArray(walk.walk?.page_order) ? walk.walk.page_order : []);
   let drawings = 0;
   let skippedDrawings = 0;
+  const skippedNames = [];
   let maxPageIndex = -1;
   let pdfPagesSum = 0;
   const allNodes = [];
@@ -362,7 +364,10 @@ export function summarizeWalkPreview(walk) {
     const format = String(floor.asset?.format || '').toLowerCase();
     const isPdf = Boolean(floor.asset?.storage_path && format === 'pdf');
     if (isPdf) drawings += 1;
-    else skippedDrawings += 1;
+    else {
+      skippedDrawings += 1;
+      skippedNames.push(String(floor.name || '').trim() || 'Unnamed');
+    }
 
     const floorNodes = Array.isArray(floor.nodes) ? floor.nodes : [];
     for (const node of floorNodes) {
@@ -468,6 +473,7 @@ export function summarizeWalkPreview(walk) {
   return {
     drawings,
     skippedDrawings,
+    skippedNames,
     pages,
     nodes: allNodes.length,
     categoryNodes,
