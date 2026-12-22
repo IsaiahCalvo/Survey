@@ -886,6 +886,8 @@ export default function SurveyAgentPanel({
           if (queueRef.current.includes(job)) { job.flushing = false; break; }
         }
         dropWaiting(job.waitId);
+        // That one got through, so the rest are not waiting for signal.
+        waitReasonRef.current = 'sending';
         if (reply) await speakOutRef.current(reply);
       }
       if (!queueRef.current.length) savedNoticeRef.current = false;
@@ -1639,6 +1641,7 @@ export default function SurveyAgentPanel({
     : !status.enabled || status.over_cap ? surveyAgentErrorText(status.reason)
       : queued ? (waitReasonRef.current === 'busy_try_again'
         ? `Busy for a moment. ${queued === 1 ? '1 message is' : `${queued} messages are`} waiting and will send shortly.`
+        : waitReasonRef.current === 'sending' ? `Sending what was waiting: ${queued} more to go.`
         : `No signal. ${queued === 1 ? '1 message is' : `${queued} messages are`} waiting and will send when you are back online.`)
         : usageWarning(usageLeft);
   const livePhase = hearing ? 'hearing' : phase === 'speaking' ? 'speaking' : transcribing || busy || phase === 'working' ? 'working' : 'listening';
@@ -1784,7 +1787,7 @@ export default function SurveyAgentPanel({
               <div className="survey-agent__bubble">
                 {entry.role === 'error' && <Icon name="warningCircle" size={14} color="currentColor" />}
                 <span>{entry.text}</span>
-                {entry.waiting ? <div className="survey-agent__files" data-testid="survey-agent-waiting">{entry.waiting === 'turn' ? 'Sends after the reply above' : waitReasonRef.current === 'busy_try_again' ? 'Waiting to send' : 'Waiting for signal'}</div> : null}
+                {entry.waiting ? <div className="survey-agent__files" data-testid="survey-agent-waiting">{entry.waiting === 'turn' ? 'Sends after the reply above' : waitReasonRef.current !== 'offline' && waitReasonRef.current !== 'network' ? 'Waiting to send' : 'Waiting for signal'}</div> : null}
                 {entry.offline ? <div className="survey-agent__files" data-testid="survey-agent-offline-done">{entry.byModel ? 'Read by the model on this device, no signal needed. Check it.' : entry.changes?.length ? 'Done on this device, no signal needed' : 'Answered on this device, no signal needed'}</div> : null}
                 {entry.files?.length ? <div className="survey-agent__files">{entry.files.join(', ')}</div> : null}
               </div>
