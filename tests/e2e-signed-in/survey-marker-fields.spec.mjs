@@ -15,7 +15,7 @@ import { adminClient, expect, signIn, test } from './helpers.mjs';
 const BASE = { id: 'm1', name: 'Door', notes: '', categoryId: 'c1', bounds: { x: 10, y: 20, width: 30, height: 40 } };
 
 async function userId(admin, email) {
-  const { data, error } = await admin.auth.admin.listUsers({ perPage: 200 });
+  const { data, error } = await admin.auth.admin.listUsers({ perPage: 1000 });
   if (error) throw error;
   return data.users.find((u) => u.email === email).id;
 }

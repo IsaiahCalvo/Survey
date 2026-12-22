@@ -2001,8 +2001,8 @@ export default function TemplatesEditor({
      is how blank rows used to survive Escape, a click on the page and a click on
      the sidebar alike. */
   const focusChecklistItem = (itemId) => {
-    if (typeof document === 'undefined' || typeof requestAnimationFrame !== 'function') return;
-    requestAnimationFrame(() => {
+    if (typeof document === 'undefined') return;
+    const focusNow = () => {
       /* The desktop tree and the phone tree are BOTH in the DOM — one of them is
          just hidden by CSS — so every row exists twice under the same id. Focus
          the copy the user can actually see; focusing the hidden one is a silent
@@ -2010,7 +2010,9 @@ export default function TemplatesEditor({
       const el = [...document.querySelectorAll(`input[data-checklist-item-id="${itemId}"]`)]
         .find((candidate) => candidate.offsetParent !== null);
       el?.focus();
-    });
+      return Boolean(el);
+    };
+    if (!focusNow() && typeof requestAnimationFrame === 'function') requestAnimationFrame(focusNow);
   };
   // UX 2026-09-22 (owner): "I should not be allowed to add an infinite amount
   // of empty checklist items." One blank row per category at a time: if the
@@ -2023,12 +2025,15 @@ export default function TemplatesEditor({
     if (blank) { focusChecklistItem(blank.id); return; }
     const id = newId('i');
     freshBlankItemsRef.current.add(id);
-    mutateCategoryInModule(moduleIndex, ci, (c) => {
+    // Drawn before the focus below: a frame later, a fast typist's first letter
+    // after Enter went nowhere ("ested"), and a phone's keyboard shut and
+    // opened again between lines.
+    flushSync(() => mutateCategoryInModule(moduleIndex, ci, (c) => {
       const items = c.items.slice();
       const at = after ? items.findIndex((item) => item.id === after) : -1;
       items.splice(at >= 0 ? at + 1 : items.length, 0, { id, text: '' });
       return { ...c, items };
-    }, { quiet: true });
+    }, { quiet: true }));
     focusChecklistItem(id);
   };
   const addItem = (ci, options) => addItemToModule(openMod, ci, options);
@@ -2036,9 +2041,10 @@ export default function TemplatesEditor({
      checklist is typed in one go; Enter on an empty new line ends the list
      (the blank line goes away on blur). */
   const checklistEnter = (e, ci, itemId) => {
-    const hasText = !isBlank(e.currentTarget.value);
-    e.currentTarget.blur();
-    if (hasText) addItem(ci, { after: itemId });
+    const input = e.currentTarget;
+    // Moving the caret to the new line blurs this one, which saves it.
+    if (!isBlank(input.value)) addItem(ci, { after: itemId });
+    if (document.activeElement === input) input.blur();
   };
   const renameItemInModule = (moduleIndex, ci, itemId, text) => {
     const current = tpl?.modules?.[moduleIndex]?.categories?.[ci]?.items?.find((it) => it.id === itemId);
