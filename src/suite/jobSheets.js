@@ -1,0 +1,163 @@
+// A job file sent into a Project again (#2632): which file in the Project each
+// of its sheets already is, and whether the drawing changed.
+//
+//   - an unchanged sheet is reused: Plot writes new dates into every PDF it
+//     exports, so "unchanged" compares the PDFs with those left out;
+//   - a changed sheet becomes the new version of its earlier file, which
+//     brings the marks and answers across (Dashboard's replaceDocId);
+//   - only a sheet the Project doesn't have yet is added.
+//
+// A sheet is found by its file name ("<job> - B01 First Floor Plan.pdf").
+// Plot renumbers sheets when one is put in between, and its page ids are those
+// numbers, so a sheet with no file of its name is looked for by its title
+// without the number, then by its number (a sheet that got a new title).
+
+import { freeFileName } from './projectFileName.js';
+
+const pdfBase = (name) => String(name || '').trim().replace(/\.pdf$/i, '');
+const SHEET_NUMBER = /^[A-Z]{1,3}\d{1,3}(?:\.\d+)?(?=\s|$)/i;
+
+function sheetWords(label) {
+  const number = SHEET_NUMBER.exec(label)?.[0] || '';
+  return { number: number.toLowerCase(), title: label.slice(number.length).trim().toLowerCase() };
+}
+
+/** Entries whose key is used once, by that key. */
+function byUnique(list, keyOf) {
+  const seen = new Map();
+  for (const entry of list) {
+    const key = keyOf(entry);
+    if (key) seen.set(key, seen.has(key) ? null : entry);
+  }
+  return seen;
+}
+
+/**
+ * @param {string[]} names  the job's sheet file names
+ * @param {Array<{id:string,name:string}>} files  the Project's current files, newest first
+ * @param {string} jobName
+ * @returns {Map<string, {id:string,name:string}>}  sheet name -> the file it already is
+ */
+export function matchJobSheets(names, files, jobName) {
+  const found = new Map();
+  const taken = new Set();
+  const take = (name, file) => { found.set(name, file); taken.add(file.id); };
+  const newest = new Map();
+  for (const file of files) if (!newest.has(file.name)) newest.set(file.name, file);
+  for (const name of names) if (newest.has(name)) take(name, newest.get(name));
+
+  const labelled = (entry, name) => {
+    const base = pdfBase(name);
+    return base.startsWith(`${jobName} - `) ? { entry, ...sheetWords(base.slice(jobName.length + 3)) } : null;
+  };
+  for (const key of ['title', 'number']) {
+    const sheets = names.filter((name) => !found.has(name)).map((name) => labelled(name, name)).filter(Boolean);
+    const left = files.filter((file) => !taken.has(file.id)).map((file) => labelled(file, file.name)).filter(Boolean);
+    const leftBy = byUnique(left, (sheet) => sheet[key]);
+    for (const [value, sheet] of byUnique(sheets, (entry) => entry[key])) {
+      const file = sheet && leftBy.get(value);
+      if (file) take(sheet.entry, file.entry);
+    }
+  }
+  return found;
+}
+
+const hex = (buffer) => [...new Uint8Array(buffer)].map((b) => b.toString(16).padStart(2, '0')).join('');
+
+/** What a PDF draws, as one hash: the file without its dates, writer and file id. Null when unreadable. */
+export async function pdfDrawingHash(bytes, loadPdfLib = () => import('pdf-lib')) {
+  try {
+    const { PDFDocument, PDFName } = await loadPdfLib();
+    const doc = await PDFDocument.load(bytes, { updateMetadata: false });
+    const { trailerInfo } = doc.context;
+    if (trailerInfo.Info) doc.context.delete(trailerInfo.Info);
+    delete trailerInfo.Info;
+    delete trailerInfo.ID;
+    const key = PDFName.of('Metadata');
+    const metadata = doc.catalog.get(key);
+    if (metadata) {
+      doc.context.delete(metadata);
+      doc.catalog.delete(key);
+    }
+    const plain = await doc.save({ useObjectStreams: false, updateFieldAppearances: false, addDefaultPage: false });
+    return hex(await crypto.subtle.digest('SHA-256', plain));
+  } catch {
+    return null;
+  }
+}
+
+export async function sameDrawing(a, b, loadPdfLib) {
+  const [one, two] = await Promise.all([pdfDrawingHash(a, loadPdfLib), pdfDrawingHash(b, loadPdfLib)]);
+  return Boolean(one) && one === two;
+}
+
+/** The Project's current files (not archived, not an older version), newest first. */
+async function currentFiles(supabase, projectId) {
+  const { data, error } = await supabase.from('documents').select('id, name, file_path')
+    .eq('project_id', projectId).eq('archived', false).is('user_archived_at', null).is('superseded_by', null)
+    .order('created_at', { ascending: false });
+  if (error) throw new Error('Could not read the Project\'s files. Check your connection and try again.');
+  return data || [];
+}
+
+const bytesOf = async (blob) => new Uint8Array(await blob.arrayBuffer());
+
+/**
+ * Where each sheet of a job lands in the Project.
+ * @param {object} input
+ * @param {Array<{name:string, floor:object}>} input.sheets  each file name with its walk floor
+ * @param {(documentId:string)=>Promise<{markers:Record<string,object>, markupJobs:string[]}>} input.readMarks
+ * @param {(path:string)=>Promise<Blob|null>} input.readFile
+ * @param {boolean} [input.sure]  the job was sent into this Project, so its one sheet with the name of a file here is that file
+ * @returns {Promise<(floor:object, blob:Blob)=>Promise<{document:object|null, same:boolean}>>}
+ */
+export async function openJobSheets({ supabase, projectId, jobId = null, jobName, sheets, readMarks, readFile, sure = false, loadPdfLib }) {
+  const files = await currentFiles(supabase, projectId);
+  const devicesOn = (floor) => new Set((floor?.nodes || []).map((node) => node.suite_device_id).filter(Boolean));
+  // A file that holds a device or mark this job put there.
+  const fromThisJob = async (file, floor) => {
+    const { markers, markupJobs } = await readMarks(file.id);
+    const devices = devicesOn(floor);
+    return Boolean(jobId && markupJobs.includes(jobId))
+      || Object.values(markers).some((marker) => marker?.suiteOrigin && devices.has(marker.suiteId));
+  };
+
+  // Two sheets with one title were filed as "X.pdf" and "X (2).pdf".
+  const nameOf = new Map();
+  for (const { name, floor } of sheets) nameOf.set(floor, freeFileName(name, nameOf.values()));
+  const names = [...nameOf.values()];
+  let found = matchJobSheets(names, files, jobName);
+  if (names.length === 1 && found.size && !sure
+    && !(await fromThisJob(found.get(names[0]), sheets[0].floor))) {
+    // One drawing named like the job may be anyone's file: keep both.
+    found = new Map();
+  }
+  if (!found.size && names.length > 1) {
+    // The job has a new name: the file that holds one of its devices says
+    // what it was called.
+    for (const [floor, name] of nameOf) {
+      if (!devicesOn(floor).size) continue;
+      const label = ` - ${pdfBase(name).slice(jobName.length + 3)}`;
+      let filedAs = null;
+      for (const file of files) {
+        const base = pdfBase(file.name);
+        if (base.endsWith(label) && await fromThisJob(file, floor)) { filedAs = base.slice(0, -label.length); break; }
+      }
+      if (filedAs) {
+        const renamed = matchJobSheets(names.map((n) => `${filedAs}${n.slice(jobName.length)}`), files, filedAs);
+        found = new Map([...renamed].map(([n, file]) => [`${jobName}${n.slice(filedAs.length)}`, file]));
+        break;
+      }
+    }
+  }
+
+  return async (floor, blob) => {
+    const name = nameOf.get(floor);
+    const document = found.get(name) || null;
+    if (!document) return { document: null, same: false };
+    // A file that can't be read is treated as changed: the new sheet goes in
+    // as its next version and nothing on the old one is lost.
+    const old = document.name === name ? await readFile(document.file_path).catch(() => null) : null;
+    return { document, same: Boolean(old) && await sameDrawing(await bytesOf(old), await bytesOf(blob), loadPdfLib) };
+  };
+}

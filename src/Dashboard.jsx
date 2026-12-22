@@ -2401,7 +2401,7 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
   };
   const sendJobFile = async ({ walk, template, moduleId, categoryFor, links = [], project = jobTargetProject, direct = false }) => {
     if (!user?.id || user.is_anonymous) throw new Error('Sign in to import a job file.');
-    const [{ sendWalkToProject, readPdfPageSizes }, { readJobOutlines }, { openAnnotationDoc }, { linkDocumentTemplates }, { loadPdfjs }, { saveJobCategoryLinks }, { importJobMarkups }] = await Promise.all([
+    const [{ sendWalkToProject, readPdfPageSizes, pdfName }, { readJobOutlines }, { openAnnotationDoc }, { linkDocumentTemplates }, { loadPdfjs }, { saveJobCategoryLinks }, { importJobMarkups }, { openJobSheets }, { JOB_MARKUPS_META }] = await Promise.all([
       import('./suite/walkthruHandoffRun.js'),
       import('./suite/jobOutlines.js'),
       import('./services/annotationDocSync.js'),
@@ -2409,7 +2409,32 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
       import('./utils/pdfWorkerConfig.js'),
       import('./suite/categoryLinks.js'),
       import('./suite/jobMarkupImport.js'),
+      import('./suite/jobSheets.js'),
+      import('./suite/jobReturn.js'),
     ]);
+    // A job sent again (#2632): an unchanged sheet is reused, a changed one
+    // becomes the new version of its earlier file, so the marks come across
+    // and each device is updated by its shared id instead of a "(2)" copy.
+    const findSheet = project ? await openJobSheets({
+      supabase,
+      projectId: project.id,
+      jobId: walk.walk?.id || null,
+      jobName: walk.walk?.name || '',
+      sheets: walk.floors.map((floor) => ({ name: pdfName(walk.walk?.name, floor, walk.floors.length), floor })),
+      sure: direct,
+      readFile: downloadFromStorage,
+      readMarks: async (documentId) => {
+        const handle = await openAnnotationDoc({ documentId, supabase, actorUserId: user.id, enableRealtime: false });
+        try {
+          return {
+            markers: handle.getSurveyMarkers() || {},
+            markupJobs: (handle.getMeta(JOB_MARKUPS_META) || []).map((entry) => entry.jobId),
+          };
+        } finally {
+          await handle.destroy?.();
+        }
+      },
+    }) : null;
     const templateRowId = resolveSupabaseTemplateId(template);
     const result = await sendWalkToProject({
       supabase,
@@ -2422,16 +2447,14 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
       newId: () => crypto.randomUUID(),
       pageSizes: (blob) => readPdfPageSizes(blob, loadPdfjs),
       outlines: (blob, nodes) => readJobOutlines(blob, nodes, loadPdfjs),
-      addPdfToProject: async (sentFile) => {
+      addPdfToProject: async (sentFile, _name, floor) => {
         let doc = null;
-        const { withFreeProjectName, currentProjectFile } = await import('./suite/projectFileName.js');
-        // A job sent again (Plot's Send to Survey, #2632): its sheet replaces
-        // the same-named one as a new version, so the marks come across and
-        // each device is updated by its shared id instead of a "(2)" copy.
-        const replaced = direct && project ? await currentProjectFile(sentFile.name, { supabase, projectId: project.id }) : null;
+        const { document: replaced, same } = findSheet ? await findSheet(floor, sentFile) : {};
+        if (same) return replaced;
+        const { withFreeProjectName } = await import('./suite/projectFileName.js');
         const file = replaced || !project ? sentFile : await withFreeProjectName(sentFile, { supabase, projectId: project.id });
         const outcome = await uploadBrowserPdf(file, {
-          projectId: project?.id || null, openAfterUpload: false, askDuplicates: false, waitForStorage: direct,
+          projectId: project?.id || null, openAfterUpload: false, askDuplicates: false, waitForStorage: direct || Boolean(replaced),
           replaceDocId: replaced?.id || null,
           onDocument: (d) => { doc = d || null; },
         });

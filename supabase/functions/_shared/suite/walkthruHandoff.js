@@ -656,6 +656,16 @@ function untouchedJobSpot(marker) {
   return Math.hypot(now.x - Number(then.x), now.y - Number(then.y)) <= 1;
 }
 
+// Plot renumbers its sheets, so a marker that keeps its own spot still takes
+// the sheet's new page id: a send back finds its page by it (#2632).
+function renumberedOrigin(marker, node, pageNumber) {
+  const origin = marker?.suiteOrigin;
+  const pageId = clean(node.origin_page_id);
+  if (!origin || !pageId || origin.pageId === pageId) return {};
+  const samePage = marker.pageNumber === pageNumber && (origin.surveyPageNumber ?? pageNumber) === pageNumber;
+  return samePage ? { suiteOrigin: { ...origin, pageId } } : {};
+}
+
 function mergeFieldEditedText(priorMarker, fromWalk) {
   const priorBaseline = priorMarker.suiteWalkBaseline && typeof priorMarker.suiteWalkBaseline === 'object'
     ? priorMarker.suiteWalkBaseline
@@ -826,7 +836,7 @@ export function buildWalkMarkers(input) {
         checklistResponses: prior.marker.checklistResponses || {},
         pageNumber: keepSpot ? prior.marker.pageNumber : (bounds ? pageNumber : prior.marker.pageNumber ?? null),
         bounds: keepSpot ? prior.marker.bounds : (bounds || prior.marker.bounds || null),
-        ...(movedByJob ? { suiteOrigin: originOf(node, page, bounds) } : {}),
+        ...(movedByJob ? { suiteOrigin: originOf(node, page, bounds) } : renumberedOrigin(prior.marker, node, pageNumber)),
       };
       updated += 1;
       continue;
