@@ -231,6 +231,11 @@ export default function AccessManagementModal({ open, onClose, kind = 'document'
     refresh();
   }, [open, refresh]);
 
+  // Opened again while it is still fading out, the dialog keeps its parts, so
+  // guest links would go on showing the old list. A new key loads them again.
+  const [timesClosed, setTimesClosed] = useState(0);
+  useEffect(() => { if (!open) setTimesClosed((n) => n + 1); }, [open]);
+
   const ownerCount = members.filter((m) => String(m.role).toLowerCase() === 'owner').length;
   const isOwner = Boolean(currentUser?.id) && (item?.user_id === currentUser.id
     || members.some((m) => m.user_id === currentUser.id && String(m.role).toLowerCase() === 'owner'));
@@ -535,7 +540,7 @@ export default function AccessManagementModal({ open, onClose, kind = 'document'
             {/* Guest links (Nightly): owners only; the server checks too. */}
             {showGuestLinks && (
               <Suspense fallback={null}>
-                <GuestLinksSection client={supabase} documentId={documentId} onLiveCount={setGuestLinkCount} />
+                <GuestLinksSection key={timesClosed} client={supabase} documentId={documentId} onLiveCount={setGuestLinkCount} />
               </Suspense>
             )}
           </div>

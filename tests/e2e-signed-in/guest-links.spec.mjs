@@ -74,8 +74,14 @@ test('owner makes a guest link; a guest with no account joins and opens the docu
     await expect(guest.getByText('View-only access', { exact: true })).toHaveCount(0);
 
     // The owner sees who came in.
-    await access.getByRole('button', { name: 'Done' }).click();
-    await page.getByRole('button', { name: 'Share', exact: true }).filter({ visible: true }).first().click();
+    // Opened again at once, while the dialog still fades out: it must load the
+    // list again, not show the one from before.
+    await page.evaluate(async () => {
+      const see = (n) => [...document.querySelectorAll('button')].find((b) => (b.getAttribute('aria-label') || b.textContent).trim() === n && b.offsetParent && !b.closest('[inert]'));
+      see('Done').click();
+      await new Promise((r) => setTimeout(r, 40));
+      see('Share').click();
+    });
     await expect(access.getByTestId('guest-links').locator('[data-guest-link]')).toContainText('Gus Guest');
 
     // Turning it off cuts the guest off on the server at once.
