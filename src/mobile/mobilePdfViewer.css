@@ -834,6 +834,9 @@ html[data-native-shell="expo"] .mobile-pdf-header {
     flex: none;
     overflow: visible;
   }
+  /* Here the rail itself scrolls, under its 36px settings-strip allowance:
+     cover that too, or half a scrolled icon showed above Pan. */
+  .mobile-pdf-tools__pinned { box-shadow: 0 -44px 0 var(--surface-2); }
   .mobile-pdf-tools__footer {
     flex: none;
     margin-top: 12px;

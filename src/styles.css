@@ -4074,13 +4074,13 @@ svg[data-svg-annotation-layer][data-selection-hover="move"] {
 /* PHONE: the "Document locked" banner is `top: 0` (inline, for desktop), which
    on the phone covered the viewer header (back / undo / redo, and it swallowed
    their taps) and, outside the Expo shell, sat under the status bar. Hang it
-   from the bottom of the top chrome instead (--app-chrome-top, measured by
-   AppShell; it already includes the header's safe-area padding). It starts
+   from the bottom of the top chrome instead (--app-banner-top: the header and
+   the tool-settings strip when one shows; the strip used to cover it). It starts
    right of the tool rail, as on desktop (#2415: at left 0 the rail hid
    "Do" of "Document locked."). */
 @media screen and (max-device-width: 599px), screen and (max-device-height: 599px) {
   html.survey-viewer-open .document-lock-banner {
-    top: var(--app-chrome-top, 34px) !important;
+    top: var(--app-banner-top, var(--app-chrome-top, 34px)) !important;
     left: var(--mobile-rail-w, 36px) !important;
     right: 0 !important;
   }
