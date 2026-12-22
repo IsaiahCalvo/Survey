@@ -30,7 +30,7 @@
  */
 import { useState, useEffect, useMemo, useRef } from 'react';
 import DismissBarrier from './DismissBarrier';
-import { loadRecentColors, rememberRecentColor, normaliseRecentColor, RECENT_COLORS_MAX } from '../utils/recentColors';
+import { loadRecentColors, rememberRecentColor, normaliseRecentColor, hexDigits, RECENT_COLORS_MAX } from '../utils/recentColors';
 import { swatchCheckInk, swatchRingColour, needsSwatchHairline, normaliseQuickColour } from '../utils/quickStylePresets';
 import { useTooltip } from './Tooltip';
 
@@ -1505,12 +1505,14 @@ const CompactColorPicker = ({
                         spellCheck="false"
                         value={localHex.replace('#', '')}
                         onChange={(e) => {
-                            const val = e.target.value;
+                            const val = hexDigits(e.target.value);
                             setLocalHex(`#${val}`);
                             if (val.length === 6) {
                                 applyHex(`#${val}`);
                             }
                         }}
+                        // Left half typed: the box goes back to the colour in use.
+                        onBlur={() => { if (hexDigits(localHex).length < 6) setLocalHex(color || '#000000'); }}
                         style={{
                             flex: '1 1 0',
                             minWidth: 0,

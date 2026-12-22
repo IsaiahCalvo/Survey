@@ -17,6 +17,7 @@ import BodyPortal from '../components/BodyPortal';
 import DialogCard from '../components/DialogCard.jsx';
 import ValueSelect from '../components/ValueSelect.jsx';
 import { hoverOnly, useTooltip } from '../components/Tooltip';
+import { flagRequiredInput } from '../components/requiredInput.js';
 import {
   ANSWER_MEANS_MAX, EXCEL_LIST_MAX, ITEM_UNIT_MAX, SCORE_SCALES, excelAnswerListFormula, itemAnswerFields, MIN_ANSWERS, answerSetProblem, cleanAnswerSet,
   sameAnswerSet,
@@ -41,7 +42,7 @@ const toneDot = (tone) => (
 
 const fieldStyle = {
   font: 'inherit', fontSize: 12, color: 'var(--ink)', background: 'transparent',
-  border: '1px solid var(--rule)', borderRadius: 4, padding: '3px 6px', minWidth: 0,
+  border: '1px solid var(--rule)', borderRadius: 4, padding: '3px 6px', minWidth: 0, textOverflow: 'ellipsis',
 };
 
 const stopEvent = (e) => e.stopPropagation();
@@ -79,6 +80,15 @@ export default function AnswerSetEditor({ set, onCommit, onClose, phone = false,
     if (!sameAnswerSet(clean, set)) onCommit(clean);
     onClose();
   };
+  // A just-added answer takes the caret, like every new row in the editor.
+  const newRowRef = useRef(null);
+  const focusNewRow = useRef(false);
+  useEffect(() => {
+    if (!focusNewRow.current) return;
+    focusNewRow.current = false;
+    newRowRef.current?.focus({ preventScroll: true });
+    newRowRef.current?.scrollIntoView?.({ block: 'nearest' });
+  }, [draft.length]);
   const problem = answerSetProblem(draft);
   const pad = modal ? 0 : phone ? '8px 16px 12px' : '8px 18px 10px';
 
@@ -101,6 +111,7 @@ export default function AnswerSetEditor({ set, onCommit, onClose, phone = false,
       {draft.map((a, i) => (
         <div key={i} style={{ display: 'flex', flexWrap: phone ? 'wrap' : 'nowrap', gap: 6, alignItems: 'center' }}>
           <input
+            ref={i === draft.length - 1 ? newRowRef : undefined}
             aria-label={`Answer ${i + 1}`}
             value={a.value}
             maxLength={20}
@@ -153,7 +164,10 @@ export default function AnswerSetEditor({ set, onCommit, onClose, phone = false,
       <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
         <button
           type="button"
-          onClick={() => update([...draft, { value: '', tone: 'neutral', means: '' }])}
+          onClick={() => {
+            focusNewRow.current = true;
+            update([...draft, { value: '', tone: 'neutral', means: '' }]);
+          }}
           style={{
             padding: '4px 10px', border: '1px dashed var(--rule-strong)', background: 'transparent',
             color: 'var(--ink-muted)', borderRadius: 2, fontSize: 12, cursor: 'pointer', fontFamily: 'inherit',
@@ -238,7 +252,9 @@ const KIND_OPTIONS = [
 const OLD_KIND_LABELS = { score: 'Score', count: 'Count', photo: 'Photo', signature: 'Signature' };
 
 // A small box that commits on blur / Enter: a number (blank = not set) or text.
-function SettingBox({ label, value, onCommit, width, size, placeholder, text = false, maxLength }) {
+// `refuse(n)` says why a number can't be kept: the box then goes back to the
+// value it had and shows the reason under it.
+function SettingBox({ label, value, onCommit, width, size, placeholder, text = false, maxLength, refuse = null }) {
   const shown = value === undefined || value === null ? '' : String(value);
   const tip = useTooltip();
   return (
@@ -255,13 +271,23 @@ function SettingBox({ label, value, onCommit, width, size, placeholder, text = f
         if (text) { if (raw !== shown) onCommit(raw); return; }
         const n = raw === '' ? undefined : Number(raw.replace(/,/g, ''));
         if (n !== undefined && !Number.isFinite(n)) { e.currentTarget.value = shown; return; }
-        if (String(n ?? '') !== shown) onCommit(n);
+        if (String(n ?? '') === shown) return;
+        const reason = n === undefined ? null : refuse?.(n);
+        if (reason) {
+          e.currentTarget.value = shown;
+          flagRequiredInput(e.currentTarget, reason);
+          return;
+        }
+        onCommit(n);
       }}
       onKeyDown={(e) => { if (e.key === 'Enter') e.currentTarget.blur(); }}
       style={{ ...fieldStyle, ...size, width, padding: '1px 4px' }}
     />
   );
 }
+
+/** The kinds with boxes of their own beside the kind; a phone row gives those a second line. */
+export const ITEM_KINDS_WITH_SETTINGS = new Set(['number', 'count', 'score', 'many', 'date']);
 
 /**
  * How one checklist item is answered: the template's buttons (Pick one), a
@@ -279,14 +305,17 @@ export function ItemKindPicker({ item, onChange, phone = false, children = null 
   const set = (patch) => onChange(itemAnswerFields({ ...fields, kind, ...patch }));
   const small = phone ? 48 : 36;
   const selectStyle = { ...fieldStyle, ...size, padding: '1px 4px', color: 'var(--text-2)' };
+  // itemAnswerFields drops these, so say so instead of showing a number that isn't saved.
+  const wholeOnly = (n) => (kind === 'count' && itemAnswerFields({ kind, min: n }).min !== n ? 'A count is a whole number, 0 or more.' : null);
+  const refuseMax = (n) => wholeOnly(n) || (n < fields.min ? `The highest can't be under the lowest (${fields.min}).` : null);
   const range = (kind === 'number' || kind === 'count') && (
     <>
-      <SettingBox label={`Lowest fine value for "${name}"`} placeholder="min" value={fields.min} width={small} size={size} onCommit={(min) => set({ min })} />
-      <SettingBox label={`Highest fine value for "${name}"`} placeholder="max" value={fields.max} width={small} size={size} onCommit={(max) => set({ max })} />
+      <SettingBox label={`Lowest fine value for "${name}"`} placeholder="min" value={fields.min} width={small} size={size} refuse={wholeOnly} onCommit={(min) => set({ min })} />
+      <SettingBox label={`Highest fine value for "${name}"`} placeholder="max" value={fields.max} width={small} size={size} refuse={refuseMax} onCommit={(max) => set({ max })} />
     </>
   );
   return (
-    <span style={{ display: 'inline-flex', gap: 4, alignItems: 'center', flexWrap: 'wrap', justifyContent: 'flex-end' }}>
+    <span className="item-kind-picker" style={{ display: 'inline-flex', gap: 4, alignItems: 'center', flexWrap: 'wrap', justifyContent: phone && ITEM_KINDS_WITH_SETTINGS.has(kind) ? 'flex-start' : 'flex-end' }}>
       {/* Desktop takes the app's drop-down pill, like the score settings
           beside it (owner 2026-10-27: a browser list "looks nothing like any
           of our other dropdowns"); phones keep the browser's own wheel. */}

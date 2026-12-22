@@ -44,7 +44,7 @@ import { listExportKits, subscribeExportKits, getExportKit, DEFAULT_EXPORT_KIT_I
 import { DEFAULT_REPORT_KIT_ID, listReportKits } from '../services/reportKits/index.js';
 import { DEFAULT_ANSWER_SET, ITEM_ANSWER_KEYS, answerPresetIdOf, answerSetPresets, itemAnswerFields, starterAnswerSets } from '../services/answerSets.js';
 import { isFeatureOn } from '../featureFlags.js';
-import AnswerSetEditor, { ItemKindPicker, ShowIfPicker } from './AnswerSetEditor.jsx';
+import AnswerSetEditor, { ITEM_KINDS_WITH_SETTINGS, ItemKindPicker, ShowIfPicker } from './AnswerSetEditor.jsx';
 import { copyLines, showIfOf } from '../services/conditionalLines.js';
 import { BUILT_IN_KIT_IDS, checklistItemKind, manyOptionsOf } from '../../supabase/functions/_shared/kitShape.js';
 import { customLayoutAskUrl } from '../services/supportContact.js';
@@ -115,7 +115,7 @@ import { moveItemById } from '../reorder/flatReorderUtils.js';
 import { CALM_STRIP_AUTO_SCROLL } from '../reorder/dragAutoScroll.js';
 import { restrictToHorizontalAxis } from '../reorder/axisLock.js';
 import useTabOverflow from '../reorder/useTabOverflow.js';
-import { pickByIds, removeByIds, duplicateAfterByIds } from './selectionById.js';
+import { countPickedBefore, pickByIds, removeByIds, duplicateAfterByIds } from './selectionById.js';
 import { countLabel } from './countLabel.js';
 import { flagRequiredInput, isBlank } from '../components/requiredInput';
 import AnswerSetPicker, { AnswerChips } from './AnswerSetPicker.jsx';
@@ -476,6 +476,20 @@ const applyTemplateOrderPreference = (templates, user) => {
     if (ai !== bi) return ai - bi;
     return 0;
   });
+};
+
+/* Where the saved list will show templates just made here: newest first, or, once
+   the user has dragged the list into an order of their own, where that order has
+   them. Placing them there at once means the save never moves them. */
+const placeNewTemplates = (templates, newIds, user) => {
+  if (loadTemplateOrderPreference(user).length) {
+    saveTemplateOrderPreference(user, templates.map((template) => template.id));
+    return templates;
+  }
+  return [
+    ...templates.filter((template) => newIds.has(template.id)),
+    ...templates.filter((template) => !newIds.has(template.id)),
+  ];
 };
 
 function SortableModuleTab({
@@ -1269,6 +1283,36 @@ export default function TemplatesEditor({
     initialFocusRef: moveModalCloseRef,
     onClose: closeMoveModal,
   });
+  /* KAL-44 archive flow state. When the user clicks the "×" delete button on
+     a checklist item that has marker responses, we open this confirmation
+     modal instead of stripping the item — confirming archives the item so
+     historical responses survive. The modal carries `categoryIndex`,
+     `itemId`, label snapshot, and the marker count for the copy. */
+  const [archiveConfirm, setArchiveConfirm] = useState(null);
+  const modEditModalRef = useRef(null);
+  useModalFocusTrap({
+    active: modEdit,
+    containerRef: modEditModalRef,
+    // The card itself, not its search field: a phone would raise its keyboard.
+    initialFocusRef: modEditModalRef,
+    onClose: () => {
+      // Escape in a half-typed name takes the typing back first, as on the tabs.
+      const field = document.activeElement;
+      if (field?.dataset?.moduleNameId && field.value !== field.defaultValue) {
+        field.value = field.defaultValue;
+        field.blur();
+        return;
+      }
+      setModEdit(false);
+    },
+  });
+  const archiveModalRef = useRef(null);
+  useModalFocusTrap({
+    active: Boolean(archiveConfirm),
+    containerRef: archiveModalRef,
+    initialFocusRef: archiveModalRef,
+    onClose: () => setArchiveConfirm(null),
+  });
   const mobileSwipeSurfaceRef = useRef(null);
   const captureMobileTemplateList = useMobileEdgeSwipeBack({
     enabled: mobileTemplateOpen && !mobileEntitiesOpen,
@@ -1417,6 +1461,13 @@ export default function TemplatesEditor({
   const tpl = rich.find((t) => t.id === selectedId) || visibleTemplates[0] || rich[0] || null;
   const orderedMods = tpl ? tpl.modules : [];
 
+  /* Cancel can take away the module that was open (one just added). With no
+     such module the first one's Categories showed, no tab was marked open, and
+     every edit to them was dropped without a word. */
+  useEffect(() => {
+    if (openMod > 0 && openMod >= orderedMods.length) { setOpenMod(0); setOpenCat(-1); }
+  }, [openMod, orderedMods.length]);
+
   /* When the Move/Copy modal opens, seed its destination picks: default
      the destination template to the current one, and (for a Category
      move) the destination module to the current module. Cleared on close. */
@@ -1512,6 +1563,8 @@ export default function TemplatesEditor({
   const templateTitleField = (template) => ({
     value: titleDraft && titleDraft.id === template.id ? titleDraft.value : template.name,
     onChange: (e) => setTitleDraft({ id: template.id, value: e.target.value }),
+    // An emptied title can't be saved, so it goes back to the name it had.
+    onBlur: () => setTitleDraft((draft) => (draft && isBlank(draft.value) ? null : draft)),
     onKeyDown: (e) => {
       if (e.key === 'Enter') { e.preventDefault(); commitTitleDraft(); e.currentTarget.blur(); }
       else if (e.key === 'Escape') { e.preventDefault(); cancelTitleDraft(); e.currentTarget.blur(); }
@@ -1557,14 +1610,17 @@ export default function TemplatesEditor({
   };
   const duplicateTemplates = (ids) => {
     if (templatesNeedPro()) return;
-    const next = [];
+    const list = [];
+    const copyIds = new Set();
     const clonedEntities = [];
     rich.forEach((t) => {
-      next.push(t);
+      list.push(t);
       if (ids.has(t.id)) {
-        next.push({
+        const copyId = newId('t');
+        copyIds.add(copyId);
+        list.push({
           ...t,
-          id: newId('t'),
+          id: copyId,
           name: `${t.name} copy`,
           modules: t.modules.map((m) => ({
             ...m, id: newId('m'),
@@ -1583,6 +1639,7 @@ export default function TemplatesEditor({
         });
       }
     });
+    const next = placeNewTemplates(list, copyIds, user);
     markEdited();
     setRich(next);
     seedClonedEntityStyles(clonedEntities);
@@ -1649,21 +1706,25 @@ export default function TemplatesEditor({
     let n = rich.length + 1, name;
     do { name = `Template ${n++}`; } while (existing.includes(name));
     const id = newId('t');
-    setRich((prev) => [...prev, {
+    const created = {
       id,
       name,
+      accent: ACCENTS[rich.length % ACCENTS.length],
       modules: [],
       roster: DEFAULT_ROLES.map((role, i) => ({
         id: newId('e'),
         role,
         color: ENTITY_COLORS[i % ENTITY_COLORS.length],
       })),
-    }]);
+    };
+    // A search left in the field would hide the new template and open another.
+    setSearch('');
+    setRich(placeNewTemplates([...rich, created], new Set([id]), user));
     markEdited();
     /* Open the new template so it reads as "created", matching how a new module
        opens itself, with its name selected so typing names it at once. */
     // On the phone the list stays up unless the new template's page opens
-    // (it was added out of sight at the bottom of the list).
+    // (its row can be out of sight in the list).
     const phone = mobileLayoutActive();
     if (phone) captureMobileTemplateList();
     setTimeout(() => {
@@ -1675,7 +1736,8 @@ export default function TemplatesEditor({
         setMobileTemplateOpen(true);
       }
     }, 0);
-    focusVisibleInput('input[data-template-title]');
+    // By id: the title of the template open before is still on screen for a frame.
+    focusVisibleInput(`input[data-template-title="${id}"]`);
     if (onCreateTemplate) onCreateTemplate();
   };
 
@@ -1798,7 +1860,11 @@ export default function TemplatesEditor({
     mutateTpl(tpl.id, (t) => ({ ...t, modules: [...t.modules, { id, name, categories: [] }] }));
     /* Focus + open the brand-new tab and drop it straight into rename mode. */
     const newIndex = orderedMods.length;
-    setTimeout(() => { setOpenMod(newIndex); setOpenCat(-1); setModRename(id); }, 0);
+    // From the Edit modules dialog the name to type in is the dialog's own row:
+    // the tab is behind it.
+    if (modEdit) setModSearch('');
+    setTimeout(() => { setOpenMod(newIndex); setOpenCat(-1); if (!modEdit) setModRename(id); }, 0);
+    if (modEdit) focusVisibleInput(`input[data-module-name-id="${id}"]`);
   };
   /* Commits by module ID at blur time — the module list may have been
      rebuilt/reordered since the rename input opened; a missing id is a
@@ -1837,8 +1903,8 @@ export default function TemplatesEditor({
     if (pickByIds(tpl.modules, ids).length === 0) return;
     mutateTpl(tpl.id, (t) => ({ ...t, modules: removeByIds(t.modules, ids) }));
     setSelMods(new Set());
-    setOpenMod(0);
-    setOpenCat(-1);
+    if (ids.has(tpl.modules[openMod]?.id)) { setOpenMod(0); setOpenCat(-1); }
+    else setOpenMod(openMod - countPickedBefore(tpl.modules, ids, openMod));
   };
   const duplicateModules = (ids) => {
     if (!tpl || !ids.size) return;
@@ -1854,6 +1920,7 @@ export default function TemplatesEditor({
         })),
       })),
     }));
+    setOpenMod(openMod + countPickedBefore(tpl.modules, ids, openMod));
     setSelMods(new Set());
   };
 
@@ -1925,12 +1992,15 @@ export default function TemplatesEditor({
   const renameCategory = (ci, name) => renameCategoryInModule(openMod, ci, name);
   const deleteCategories = (ids) => {
     if (!ids.size) return;
+    const categories = orderedMods[openMod]?.categories || [];
     mutateOpenModule((m) => ({ ...m, categories: m.categories.filter((c) => !ids.has(c.id)) }));
     setSelCats(new Set());
-    setOpenCat(-1);
+    if (ids.has(categories[openCat]?.id)) setOpenCat(-1);
+    else setOpenCat(openCat - countPickedBefore(categories, ids, openCat));
   };
   const duplicateCategories = (ids) => {
     if (!ids.size) return;
+    setOpenCat(openCat + countPickedBefore(orderedMods[openMod]?.categories, ids, openCat));
     mutateOpenModule((m) => {
       const out = [];
       m.categories.forEach((c) => {
@@ -2149,13 +2219,6 @@ export default function TemplatesEditor({
   };
   const reorderItems = (ci, activeId, overId) => reorderItemsInModule(openMod, ci, activeId, overId);
 
-  /* KAL-44 archive flow state. When the user clicks the "×" delete button on
-     a checklist item that has marker responses, we open this confirmation
-     modal instead of stripping the item — confirming archives the item so
-     historical responses survive. The modal carries `categoryIndex`,
-     `itemId`, label snapshot, and the marker count for the copy. */
-  const [archiveConfirm, setArchiveConfirm] = useState(null);
-
   /* Hard-delete an item from the rich tree. Used when the item has zero
      marker references, or as the resolved action from the archive modal's
      "Permanently delete" path (currently unused — the modal only offers
@@ -2234,8 +2297,8 @@ export default function TemplatesEditor({
   });
   const entitySwipeActions = (ent) => buildSwipeActions({
     onDuplicate: () => duplicateEntities(new Set([ent.id])),
-    onMove: () => { setSelEntities(new Set([ent.id])); setMoveModal({ count: 1, kind: 'entity', mode: 'move', name: ent.name }); },
-    onCopy: () => { setSelEntities(new Set([ent.id])); setMoveModal({ count: 1, kind: 'entity', mode: 'copy', name: ent.name }); },
+    onMove: () => { setSelEntities(new Set([ent.id])); setMoveModal({ count: 1, kind: 'entity', mode: 'move', name: ent.role }); },
+    onCopy: () => { setSelEntities(new Set([ent.id])); setMoveModal({ count: 1, kind: 'entity', mode: 'copy', name: ent.role }); },
     onDelete: () => deleteEntities(new Set([ent.id])),
   });
 
@@ -2251,6 +2314,8 @@ export default function TemplatesEditor({
     mutateTpl(tpl.id, (t) => ({ ...t, roster: [...t.roster, { id, role, color }] }));
     /* Open the new entity's colour picker so it reads as "freshly added". */
     setTimeout(() => setOpenColor(id), 0);
+    // Named at once by typing, like a new Module or Category.
+    if (!mobileLayoutActive()) focusVisibleInput(`input[data-entity-name-id="${id}"]`);
   };
   // "Add Complete" under the Auto-mark switch: a green Complete entity.
   const addCompleteEntity = () => {
@@ -2576,6 +2641,8 @@ export default function TemplatesEditor({
         <span><b>{visibleTemplates.length}</b> {visibleTemplates.length === 1 ? 'template' : 'templates'}</span>
         {templatesPlanLocked ? planNote : null}
         {saveRow('templates-desktop-save-row')}
+        {/* Beside the Save it is about, so it covers nothing. */}
+        {persistenceError ? <span role="alert" className="templates-save-error">{persistenceError}</span> : null}
       </span>
       <span className="templates-mobile-summary" style={{ display: 'inline-flex', alignItems: 'center', gap: 10 }}>
         <span className="templates-mobile-count">
@@ -2691,7 +2758,7 @@ export default function TemplatesEditor({
         {/* KAL-72: unified error-banner pattern (docs/ui/colors.md) — red is
             the accent edge, not the text colour. */}
         {persistenceError ? (
-          <div role="alert" style={{ position: 'absolute', zIndex: 20, top: 6, left: '50%', transform: 'translateX(-50%)', maxWidth: 'calc(100% - 24px)', padding: '6px 10px', borderRadius: 'var(--alert-radius)', border: 'var(--alert-danger-border)', background: 'var(--alert-danger-bg)', color: 'var(--text-1)', fontSize: 12, lineHeight: 1.35, textAlign: 'center' }}>
+          <div role="alert" className="templates-mobile-save-error">
             {persistenceError}
           </div>
         ) : null}
@@ -2894,7 +2961,7 @@ export default function TemplatesEditor({
                     size={1}
                     key={tpl.id}
                     className="inline-edit cat-title hub-rename"
-                    data-template-title
+                    data-template-title={tpl.id}
                     {...templateTitleField(tpl)}
                     aria-label="Template name"
                     {...hoverOnly(tip('Click to rename'))}
@@ -3008,7 +3075,7 @@ export default function TemplatesEditor({
                     label={catEdit ? 'Done' : 'Select'}
                     nothingToSelect={visibleCats.length === 0}
                     active={catEdit}
-                    onClick={() => { const next = !catEdit; setCatEdit(next); if (!next) setSelCats(new Set()); }}
+                    onClick={() => { const next = !catEdit; setCatEdit(next); setSelCats(new Set()); }}
                   />
                     {catEdit && (() => {
                       const c = selCats.size;
@@ -3266,13 +3333,13 @@ export default function TemplatesEditor({
                                   >
                                     <span style={{ color: 'var(--text-3)', fontSize: 11 }}>—</span>
                                     <span
-                                      {...tip(`Archived${it.archivedAt ? ` ${new Date(it.archivedAt).toLocaleString()}` : ''} — historical responses preserved`)}
+                                      {...tip(`Archived${it.archivedAt ? ` ${new Date(it.archivedAt).toLocaleString()}` : ''}. Saved answers are kept.`)}
                                       style={{ fontSize: 12, color: 'var(--ink-muted)', fontStyle: 'italic', textDecoration: 'line-through' }}
                                     >
                                       {archivedItemLabel(it)}
                                     </span>
                                     <button
-                                      aria-label="Permanently delete (orphans historical responses)" {...tip('Permanently delete (orphans historical responses)')}
+                                      aria-label="Delete for good (its saved answers no longer show)" {...tip('Delete for good (its saved answers no longer show)')}
                                       onClick={(e) => { e.stopPropagation(); hardDeleteItem(i, it.id); }}
                                       className="hub-icon-btn is-danger"
                                     ><Icon name="close" size={11} /></button>
@@ -3312,7 +3379,7 @@ export default function TemplatesEditor({
                   label={entityEdit ? 'Done' : 'Select'}
                   nothingToSelect={!tpl || (tpl.roster || []).length === 0}
                   active={entityEdit}
-                  onClick={() => { const next = !entityEdit; setEntityEdit(next); if (!next) setSelEntities(new Set()); }}
+                  onClick={() => { const next = !entityEdit; setEntityEdit(next); setSelEntities(new Set()); }}
                 />
                 {entityEdit && tpl && (() => {
                   const c = selEntities.size;
@@ -3649,7 +3716,7 @@ export default function TemplatesEditor({
                       size={1}
                       key={`mobile-template-title-${tpl.id}`}
                       className="templates-mobile-title-input hub-rename"
-                      data-template-title
+                      data-template-title={tpl.id}
                       {...templateTitleField(tpl)}
                       aria-label="Template name"
                       {...hoverOnly(tip('Tap to rename'))}
@@ -3794,7 +3861,7 @@ export default function TemplatesEditor({
                           action="select"
                           label="Select"
                           className="templates-mobile-section-select"
-                          onClick={() => { setCatEdit(true); }}
+                          onClick={() => { setCatEdit(true); setSelCats(new Set()); }}
                           nothingToSelect={mobileVisibleCats.length === 0}
                         />
                         <SectionIconButton phone action="add" label="Add category" data-search-dismiss-action onClick={addCategory} />
@@ -3906,7 +3973,7 @@ export default function TemplatesEditor({
                                           /* Owner 2026-10-02: swipe left for Delete
                                              behind the row - the same delete as its x. */
                                           <SwipeActionsRow label={it.text || 'Checklist item'} actions={buildSwipeActions({ onDelete: () => deleteItem(ci, it.id) })}>
-                                          <div data-drag-rearrange-row className="templates-mobile-item-row" style={customAnswers ? { gridTemplateColumns: '44px minmax(0, 1fr) auto 44px' } : undefined}>
+                                          <div data-drag-rearrange-row className={`templates-mobile-item-row${customAnswers ? (ITEM_KINDS_WITH_SETTINGS.has(checklistItemKind(it)) ? ' has-kind-settings' : ' has-kind') : ''}`}>
                                             <DragRearrangeHandle {...attributes} {...listeners} isDragging={isDragging} style={{ width: 20, height: 20 }} />
                                             <input
                                               className="templates-mobile-inline-input hub-rename"
@@ -3939,7 +4006,7 @@ export default function TemplatesEditor({
                                           <span>{archivedItemLabel(it)}</span>
                                           <button
                                             type="button"
-                                            aria-label="Permanently delete" {...tip('Permanently delete')}
+                                            aria-label="Delete for good (its saved answers no longer show)" {...tip('Delete for good (its saved answers no longer show)')}
                                             onClick={(e) => { e.stopPropagation(); hardDeleteItem(ci, it.id); }}
                                           ><Icon name="close" size={11} /></button>
                                         </div>
@@ -4005,7 +4072,7 @@ export default function TemplatesEditor({
                       label={entityEdit ? 'Done' : 'Select'}
                       nothingToSelect={mobileVisibleEntities.length === 0}
                       active={entityEdit}
-                      onClick={() => { const next = !entityEdit; setEntityEdit(next); if (!next) setSelEntities(new Set()); }}
+                      onClick={() => { const next = !entityEdit; setEntityEdit(next); setSelEntities(new Set()); }}
                     />
                     {!entityEdit && (
                       <SectionIconButton phone action="add" label="Add entity" data-search-dismiss-action className="templates-mobile-new-entity" onClick={addEntity} />
@@ -4203,7 +4270,8 @@ export default function TemplatesEditor({
           onClose={() => setTplMenu(null)}
           items={[
             // One order in every ⋮ menu here: Rename, then the selection bar's
-            // Duplicate, Move, Copy, Share, then Delete.
+            // Duplicate, Move, Copy, Share, then Delete. (A template has no other
+            // place to be copied to, so it has Duplicate only.)
             { label: 'Rename', onClick: () => {
               setTplEdit(false);
               if (t.id === tpl?.id && (!mobileLayoutActive() || mobileTemplateOpen)) { focusVisibleField('input[data-template-title]'); return; }
@@ -4216,7 +4284,6 @@ export default function TemplatesEditor({
               focusVisibleField('input[data-template-title]');
             } },
             { label: 'Duplicate', onClick: () => duplicateTemplates(new Set([t.id])) },
-            { label: 'Copy', onClick: () => duplicateTemplates(new Set([t.id])) },
             { label: 'Share', onClick: () => onShare && onShare(t) },
             { label: 'Delete', danger: true, onClick: () => deleteTemplates(new Set([t.id])) },
           ]}
@@ -4233,8 +4300,8 @@ export default function TemplatesEditor({
           items={[
             { label: 'Rename', onClick: () => { focusVisibleField(`input[data-entity-name-id="${ent.id}"]`); } },
             { label: 'Duplicate', onClick: () => duplicateEntities(new Set([ent.id])) },
-            { label: 'Move', onClick: () => { setSelEntities(new Set([ent.id])); setMoveModal({ count: 1, kind: 'entity', mode: 'move', name: ent.name }); } },
-            { label: 'Copy', onClick: () => { setSelEntities(new Set([ent.id])); setMoveModal({ count: 1, kind: 'entity', mode: 'copy', name: ent.name }); } },
+            { label: 'Move', onClick: () => { setSelEntities(new Set([ent.id])); setMoveModal({ count: 1, kind: 'entity', mode: 'move', name: ent.role }); } },
+            { label: 'Copy', onClick: () => { setSelEntities(new Set([ent.id])); setMoveModal({ count: 1, kind: 'entity', mode: 'copy', name: ent.role }); } },
             { label: 'Share', onClick: () => { if (tpl) onShare && onShare(tpl); } },
             { label: 'Delete', danger: true, onClick: () => deleteEntities(new Set([ent.id])) },
           ]}
@@ -4299,6 +4366,11 @@ export default function TemplatesEditor({
         style={{ position: 'fixed', inset: 0, background: 'var(--overlay-scrim)', backdropFilter: 'blur(8px)', WebkitBackdropFilter: 'blur(8px)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 5100 }}
       >
         <div
+          ref={archiveModalRef}
+          role="dialog"
+          aria-modal="true"
+          aria-label="Archive checklist item?"
+          tabIndex={-1}
           onClick={(e) => e.stopPropagation()}
           style={{
             width: 440, maxWidth: 'calc(100vw - 32px)',
@@ -4356,13 +4428,18 @@ export default function TemplatesEditor({
           style={{ position: 'fixed', inset: 0, background: 'var(--overlay-scrim)', backdropFilter: 'blur(8px)', WebkitBackdropFilter: 'blur(8px)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 100 }}
         >
           <div
+            ref={modEditModalRef}
             className="templates-module-edit-modal"
+            role="dialog"
+            aria-modal="true"
+            aria-label="Edit modules"
+            tabIndex={-1}
             onClick={(e) => e.stopPropagation()}
             style={{ width: 400, maxWidth: 'calc(100vw - 24px)', maxHeight: 'calc(100dvh - 32px)', overflow: 'hidden', display: 'flex', flexDirection: 'column', background: 'var(--surface-2)', border: '1px solid var(--border)', borderRadius: 'var(--radius-dialog)' }}
           >
             <div style={{ padding: '10px 12px', borderBottom: '1px solid var(--border)', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10 }}>
               <h3 style={{ margin: 0, fontSize: 13, fontWeight: 700, letterSpacing: '-0.025em', flex: 'none', color: 'var(--text-1)', fontFamily: 'var(--font-ui)' }}>Edit modules</h3>
-              <div style={{ display: 'flex', alignItems: 'center', gap: 8, background: 'var(--surface-0)', border: '1px solid var(--border-strong)', borderRadius: 6, padding: '4px 8px', height: 26, boxSizing: 'border-box', flex: 1, maxWidth: 220 }}>
+              <div className="templates-module-edit-search" style={{ display: 'flex', alignItems: 'center', gap: 8, background: 'var(--surface-0)', border: '1px solid var(--border-strong)', borderRadius: 6, padding: '4px 8px', height: 26, boxSizing: 'border-box', flex: 1, maxWidth: 220 }}>
                 <Icon name="search" size={12} color="var(--text-3)" />
                 <input
                   value={modSearch}
@@ -4411,11 +4488,14 @@ export default function TemplatesEditor({
                           {isSel && <Icon name="check" size={10} color="var(--accent-text)" />}
                         </span>
                         <input
+                          className="templates-module-edit-name"
+                          data-module-name-id={mod.id}
+                          aria-label={`Module name, ${mod.name}`}
                           defaultValue={mod.name}
                           key={mod.id + ':' + mod.name}
-                          onBlur={(e) => renameModule(mod.id, e.currentTarget.value)}
+                          onBlur={(e) => { if (isBlank(e.currentTarget.value)) e.currentTarget.value = mod.name; renameModule(mod.id, e.currentTarget.value); }}
                           onKeyDown={(e) => { if (e.key === 'Enter') e.currentTarget.blur(); else if (e.key === 'Escape') { e.currentTarget.value = mod.name; e.currentTarget.blur(); } }}
-                          style={{ background: 'transparent', border: 0, borderBottom: '1px solid transparent', borderTop: '1px solid transparent' /* matches the underline so the name sits on the row's centre line, 2026-09-23 */, color: 'var(--text-1)', font: 'inherit', fontSize: 13, fontWeight: 500, padding: '4px 0', width: '100%', outline: 'none' }}
+                          style={{ background: 'transparent', color: 'var(--text-1)', font: 'inherit', fontSize: 13, fontWeight: 500, padding: '4px 0', width: '100%', outline: 'none' }}
                         />
                         <span style={{ fontSize: 10, color: 'var(--text-3)', fontFamily: '"JetBrains Mono", ui-monospace, monospace' }}>{(mod.categories || []).length}</span>
                       </div>
@@ -4427,7 +4507,7 @@ export default function TemplatesEditor({
             </div>
             <div style={{ padding: '0 10px 8px', flex: 'none' }}>
               <button onClick={addModule} style={{ width: '100%', padding: '6px 10px', border: '1px dashed var(--border-strong)', background: 'transparent', color: 'var(--text-3)', borderRadius: 2, fontSize: 12, cursor: 'pointer', fontFamily: 'inherit', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6 }}>
-                <Icon name="plus" size={13} /> New module
+                <Icon name="plus" size={13} /> <span>New module</span>
               </button>
             </div>
             <div className="templates-module-edit-actions" style={{ padding: '10px 12px', borderTop: '1px solid var(--border)', background: 'var(--surface-1)', display: 'flex', gap: 6, alignItems: 'center', flex: 'none' }}>
@@ -4466,7 +4546,7 @@ export default function TemplatesEditor({
           data-modal-focus-layer="true"
           tabIndex={-1}
           onClick={(e) => e.stopPropagation()}
-          style={{ width: 420, overflow: 'hidden', background: 'var(--surface-2)', border: '1px solid var(--border)', borderRadius: 'var(--radius-dialog)' }}
+          style={{ width: 420, maxWidth: 'calc(100vw - 24px)', overflow: 'hidden', background: 'var(--surface-2)', border: '1px solid var(--border)', borderRadius: 'var(--radius-dialog)' }}
         >
           <div style={{ padding: '14px 16px', borderBottom: '1px solid var(--border)', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
             <div>
@@ -4522,10 +4602,13 @@ export default function TemplatesEditor({
               }
               const result = transferTemplateItems(rich, { kind: moveModal.kind, mode: moveModal.mode, sourceTemplateId: tpl.id, sourceModuleId: orderedMods[openMod]?.id, destinationTemplateId: moveDestTpl, destinationModuleId: moveDestMod, ids: [...ids] }, newId, liveEntityStyle);
               if (!result.ok) { setMoveError(result.reason); return; }
+              const openModuleId = orderedMods[openMod]?.id;
+              setOpenMod(Math.max(0, (result.templates.find((t) => t.id === tpl.id)?.modules || []).findIndex((m) => m.id === openModuleId)));
               setRich(result.templates); markEdited();
               seedClonedEntityStyles(result.entities.map((entity) => ({ id: entity.id, style: entity })));
               setSelCats(new Set()); setSelMods(new Set()); setSelEntities(new Set());
-              setOpenCat(-1); closeMoveModal();
+              if (moveModal.kind !== 'entity') setOpenCat(-1);
+              closeMoveModal();
             }} className="hub-btn hub-btn--primary">{moveModal.mode === 'copy' ? 'Copy' : 'Move'}</button>
           </div>
         </div>

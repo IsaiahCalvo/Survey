@@ -60,6 +60,10 @@
   background: var(--danger-fill);
   color: var(--on-danger);
 }
+/* Every trash icon is red (styles.css); on this red block it takes the block's ink. */
+.swipe-row__layer[data-tone='danger']:not([aria-disabled='true']) .app-trash-icon {
+  color: inherit;
+}
 .swipe-row__layer:focus {
   outline: none;
 }
