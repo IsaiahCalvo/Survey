@@ -7,12 +7,12 @@
 // the sign-in reaches ("Recent"), as Microsoft's own picker does.
 // The server lists the folders with the person's Microsoft sign-in
 // (services/driveFilesClient.js); nothing here sees a Microsoft token.
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import DialogCard from './DialogCard';
 import Icon from '../Icons';
 import Spinner from './Spinner';
 import { Z_INDEX } from '../theme';
-import { connectForDrive, connectMicrosoftForDrive, driveCall } from '../services/driveFilesClient.js';
+import { connectForDrive, driveCall } from '../services/driveFilesClient.js';
 import { ClaimCodeBox } from './SheetSyncButton.jsx';
 import './SheetSyncButton.css';
 
@@ -23,6 +23,35 @@ function sizeText(bytes) {
   if (n >= 1024 * 1024) return `${(n / (1024 * 1024)).toFixed(1)} MB`;
   if (n >= 1024) return `${Math.round(n / 1024)} KB`;
   return `${n} B`;
+}
+
+/**
+ * One Connect press at a time: `start` runs the sign-in and keeps its page's
+ * address for ConnectWaiting; `stop` ends the wait (the dialog closed, or a
+ * typed code finished it), so an old wait never speaks up later.
+ */
+function useDriveConnect(connect) {
+  const [page, setPage] = useState(null); // { url, blocked }
+  const wait = useRef(null);
+  const stop = useCallback(() => { wait.current?.abort(); wait.current = null; }, []);
+  useEffect(() => stop, [stop]);
+  const start = async (provider) => {
+    stop();
+    const mine = new AbortController();
+    wait.current = mine;
+    setPage(null);
+    const res = await connect(provider, { signal: mine.signal, onPage: (next) => { if (!mine.signal.aborted) setPage(next); } });
+    return mine.signal.aborted ? null : res;
+  };
+  return { page, start, stop };
+}
+
+// Under "Waiting for …": what to do, and a way back to the sign-in page when
+// the browser blocked its tab or the person closed it.
+function ConnectWaiting({ who, page }) {
+  const link = page?.url ? <a className="sheet-sync-link" href={page.url} target="_blank" rel="noopener noreferrer">{page.blocked ? `Open ${who} sign-in` : 'Open it again'}</a> : null;
+  if (page?.blocked) return <p className="sheet-sync-note" role="alert">Your browser stopped the sign-in window. {link}</p>;
+  return <p className="sheet-sync-note">Say yes on the {who} page. Survey finishes on its own.{link ? <> Closed it? {link}</> : null}</p>;
 }
 
 const COMPANY = { google: 'Google', msgraph: 'Microsoft' };
@@ -37,10 +66,12 @@ export function DriveConnectDialog({ provider = 'google', purpose = 'open', onDo
   const who = COMPANY[provider] || 'Google';
   const [waiting, setWaiting] = useState(false);
   const [error, setError] = useState('');
+  const { page, start, stop } = useDriveConnect(connect);
   const connectNow = async () => {
     setWaiting(true);
     setError('');
-    const res = await connect(provider);
+    const res = await start(provider);
+    if (!res) return; // stopped: the dialog closed, or a code finished it
     setWaiting(false);
     if (res?.ok) onDone({ ok: true });
     else setError(res?.error || `${who} was not connected.`);
@@ -49,6 +80,7 @@ export function DriveConnectDialog({ provider = 'google', purpose = 'open', onDo
     setError('');
     const res = await call('claim', { provider, code });
     if (!res || res.error) { setError(res?.error || 'That code did not work. Try again.'); return false; }
+    stop();
     onDone({ ok: true });
     return true;
   };
@@ -68,7 +100,7 @@ export function DriveConnectDialog({ provider = 'google', purpose = 'open', onDo
             {waiting ? (<><Spinner size={14} color="currentColor" />Waiting for {who}…</>) : (<><Icon name={provider === 'google' ? 'google' : 'microsoft'} size={14} />Connect {who}</>)}
           </button>
         </div>
-        {waiting && <p className="sheet-sync-note">Say yes on the {who} page. Survey finishes on its own.</p>}
+        {waiting && <ConnectWaiting who={who} page={page} />}
         {error && <p className="sheet-sync-paste-error" role="alert">{error}</p>}
         <ClaimCodeBox provider={provider} onClaim={claimCode} />
       </div>
@@ -84,9 +116,10 @@ export function DriveConnectDialog({ provider = 'google', purpose = 'open', onDo
  * @param {() => void} props.onClose
  * @param {string|null} [props.intoName] the project a pick is added to (title only)
  * @param {object} [props.call] driveCall, for tests
- * @param {object} [props.connect] connectMicrosoftForDrive, for tests
+ * @param {object} [props.connect] connectForDrive, for tests
  */
-export default function DriveFilePicker({ onPick, onClose, intoName = null, call = driveCall, connect = connectMicrosoftForDrive }) {
+export default function DriveFilePicker({ onPick, onClose, intoName = null, call = driveCall, connect = connectForDrive }) {
+  const { page, start, stop } = useDriveConnect(connect);
   const [at, setAt] = useState('');
   const [placeName, setPlaceName] = useState('');
   const [listing, setListing] = useState(null); // { folders, places, files } | null while loading
@@ -118,6 +151,7 @@ export default function DriveFilePicker({ onPick, onClose, intoName = null, call
         folders: Array.isArray(res.folders) ? res.folders : [],
         places: Array.isArray(res.places) ? res.places : [],
         files: Array.isArray(res.files) ? res.files : [],
+        more: res.more === true,
       });
     });
     return () => { live = false; };
@@ -181,6 +215,8 @@ export default function DriveFilePicker({ onPick, onClose, intoName = null, call
   const claimCode = async (provider, code) => {
     const res = await call('claim', { provider, code });
     if (!res || res.error) { setProblem({ error: res?.error || 'That code did not work. Try again.', code: 'not_connected' }); return false; }
+    stop();
+    setBusy(null);
     setProblem(null);
     setListing(null);
     setRound((n) => n + 1);
@@ -189,7 +225,8 @@ export default function DriveFilePicker({ onPick, onClose, intoName = null, call
 
   const connectNow = async () => {
     setBusy('connect');
-    const res = await connect();
+    const res = await start('msgraph');
+    if (!res) return; // stopped: the picker closed, or a code finished it
     setBusy(null);
     if (!res?.ok) { setProblem({ error: res?.error || 'Microsoft was not connected.', code: 'not_connected' }); return; }
     setRound((n) => n + 1);
@@ -200,7 +237,7 @@ export default function DriveFilePicker({ onPick, onClose, intoName = null, call
   const crumbs = place ? parts.slice(1) : parts;
   const head = place ? [parts[0]] : [];
   const needsConnect = problem?.code === 'not_connected' || problem?.code === 'reconnect';
-  const empty = listing && !listing.folders.length && !listing.places.length && !listing.files.length;
+  const empty = listing && !listing.folders.length && !listing.places.length && !listing.files.length && !listing.more;
   const fileRow = (f, meta) => (
     <button
       key={f.itemId}
@@ -213,7 +250,7 @@ export default function DriveFilePicker({ onPick, onClose, intoName = null, call
     >
       {busy === f.itemId ? <Spinner size={14} color="currentColor" /> : <Icon name="document" size={14} color="currentColor" />}
       <span>{f.name}</span>
-      <span className="sheet-sync-folder__meta" style={{ marginLeft: 'auto', opacity: 0.6, flex: '0 1 auto', maxWidth: '45%', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{meta}</span>
+      <span className="sheet-sync-folder__meta" style={{ marginLeft: 'auto', opacity: 0.6, flex: meta === sizeText(f.size) ? 'none' : '0 1 auto', maxWidth: '45%', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{meta}</span>
     </button>
   );
   let searchBody = null;
@@ -248,8 +285,8 @@ export default function DriveFilePicker({ onPick, onClose, intoName = null, call
               {busy === 'connect' ? (<><Spinner size={14} color="currentColor" />Waiting for Microsoft…</>) : (<><Icon name="microsoft" size={14} />Connect Microsoft</>)}
             </button>
           </div>
-          {busy === 'connect' && <p className="sheet-sync-note">Say yes on the Microsoft page. Survey finishes on its own.</p>}
-          {problem.error && problem.code === 'not_connected' && !/^Connect Microsoft first/i.test(problem.error) && (
+          {busy === 'connect' && <ConnectWaiting who="Microsoft" page={page} />}
+          {busy !== 'connect' && problem.error && problem.code === 'not_connected' && !/^Connect Microsoft first/i.test(problem.error) && (
             <p className="sheet-sync-paste-error" role="alert">{problem.error}</p>
           )}
           <ClaimCodeBox provider="msgraph" onClaim={claimCode} />
@@ -324,6 +361,7 @@ export default function DriveFilePicker({ onPick, onClose, intoName = null, call
                   </button>
                 ))}
                 {listing.files.map((f) => fileRow(f, sizeText(f.size)))}
+                {listing.more && <p className="sheet-sync-empty">This folder has more files than Survey can list. Find yours by name above.</p>}
               </>
             )}
           </div>

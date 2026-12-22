@@ -340,9 +340,12 @@ test('desktop: after "Use another account" the same window\'s finish still reach
 test('web: the sign-in tab opens on the click, before any await (pop-up blockers)', () => {
   const src = readFileSync(new URL('../src/components/SheetSyncButton.jsx', import.meta.url), 'utf8');
   const connect = src.slice(src.indexOf('const connect = useCallback'), src.indexOf('// The code typed from the consent page'));
-  const open = connect.indexOf("window.open('', '_blank')");
+  const open = connect.indexOf('openConsentTab(who)');
   const firstAwait = connect.indexOf('await ');
-  assert.ok(open > 0 && open < firstAwait, 'window.open comes before the first await');
+  assert.ok(open > 0 && open < firstAwait, 'the tab opens before the first await');
+  const helper = readFileSync(new URL('../src/services/consentTab.js', import.meta.url), 'utf8');
+  const opens = helper.slice(helper.indexOf('export function openConsentTab'), helper.indexOf('export function sendConsentTab'));
+  assert.ok(opens.includes("window.open('', '_blank')") && !/await|async/.test(opens), 'and it opens it right there');
   assert.match(connect, /setConsentLink\(\{ provider, url: res\.url \}\)/, 'a blocked window gets a tap-to-open link');
 });
 

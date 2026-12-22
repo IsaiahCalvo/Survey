@@ -682,3 +682,79 @@ test('sheet-sync validates site and Visio fields before dispatching drive action
   assert.equal(visio.status, 200);
   assert.equal((await visio.json()).name, 'Floor.vsdx');
 });
+
+// KAL-977: a sign-in Microsoft or Google no longer honours used to stay
+// "connected" in `status`, so an app that waited for "connected" after a
+// reconnect stopped at once with the old, dead sign-in.
+for (const [provider, action] of [['msgraph', 'driveBrowse'], ['google', 'drivePickerToken']]) {
+  const env = {
+    SUPABASE_URL: 'https://unit.test', SHEET_SYNC_TOKEN_KEY: 'test-encryption-key', MS_GRAPH_CLIENT_SECRET: 's', MS_GRAPH_TOKEN_URL: 'https://login.test/token', MS_GRAPH_API_BASE: BASE,
+    GOOGLE_SHEETS_CLIENT_ID: '123456789012-abc.apps.googleusercontent.com', GOOGLE_SHEETS_CLIENT_SECRET: 's',
+  };
+  const run = async (answer, body = {}, meanwhile = null) => {
+    const db = fakeDb({ userId: 'owner-1' });
+    const row = { user_id: 'owner-1', provider, refresh_token_enc: await encryptToken('old', env.SHEET_SYNC_TOKEN_KEY) };
+    db.tables.sheet_sync_connections = new Map([['owner-1', row]]);
+    const forgotten = [];
+    let err = null;
+    try {
+      await driveAction({
+        user: { id: 'owner-1' }, body: { action, provider, ...body }, service: db.service, userDb: db.userDbFor('owner-1'), env,
+        fetchImpl: async () => { meanwhile?.(row); return answer(); },
+        forgetSignIn: async (...args) => { forgotten.push(args); },
+      });
+    } catch (e) { err = e; }
+    return { err, forgotten };
+  };
+  const over = () => Response.json({ error: 'invalid_grant' }, { status: 400 });
+
+  test(`${provider}: a sign-in that has ended is forgotten, so the apps offer Connect`, async () => {
+    const { err, forgotten } = await run(over);
+    assert.equal(err.code, 'reconnect');
+    assert.deepEqual(forgotten, [['owner-1', provider]]);
+  });
+
+  test(`${provider}: a sign-in is kept when someone connected again meanwhile, or the app's own setup is at fault`, async () => {
+    assert.deepEqual((await run(over, {}, (row) => { row.refresh_token_enc = 'newer'; })).forgotten, []);
+    assert.deepEqual((await run(() => Response.json({ error: 'invalid_client' }, { status: 401 }))).forgotten, []);
+    assert.deepEqual((await run(() => new Response('', { status: 503 }))).forgotten, []);
+  });
+  if (provider === 'msgraph') {
+    test('a no to the SharePoint sites permission does not end the Microsoft sign-in', async () => {
+      const { err, forgotten } = await run(() => Response.json({ error: 'consent_required' }, { status: 400 }), { action: 'driveSites' });
+      assert.equal(err.code, 'reconnect');
+      assert.deepEqual(forgotten, []);
+    });
+  }
+}
+
+test('browse reads past 1,000 entries, and says so when a folder is too big to list whole', async () => {
+  const folderOf = (pages) => async (url) => {
+    const page = Number(new URL(url).searchParams.get('page') || 0);
+    return Response.json({
+      value: [{ id: `P${page}`, name: `Plan ${page}.pdf`, file: {}, size: 1, parentReference: { driveId: DRIVE } }],
+      ...(page + 1 < pages ? { '@odata.nextLink': `https://graph.microsoft.com/v1.0/me/drive/root/children?page=${page + 1}` } : {}),
+    });
+  };
+  const list = (pages) => createDriveClient({ getAccessToken: async () => 'tok', fetch: folderOf(pages), baseUrl: BASE }).browse('');
+  const seven = await list(7);
+  assert.equal(seven.files.length, 7);
+  assert.equal(seven.more, undefined);
+  const huge = await list(50);
+  assert.equal(huge.files.length, 10);
+  assert.equal(huge.more, true);
+});
+
+test('browse and open problems say to try again, not that Survey will; a folder you cannot save in says that', async () => {
+  const { graph, call } = setup();
+  const answer = async (status, body) => {
+    graph.fetch = async () => Response.json({ error: { code: 'x' } }, { status });
+    try { await call('owner-1', body); } catch (err) { return err.message; }
+    return null;
+  };
+  assert.equal(await answer(500, { action: 'driveBrowse', folder: 'Plans' }), 'Microsoft could not be reached. Try again in a moment.');
+  assert.equal(await answer(429, { action: 'driveOpen', driveId: DRIVE, itemId: 'A' }), 'Microsoft is busy. Try again in a moment.');
+  assert.equal(await answer(403, { action: 'driveCreate', title: 'Plan.pdf', folder: placeToken('b!sp', 'LIB') }), 'You cannot save files in that OneDrive folder. Pick another folder.');
+  assert.equal(await answer(404, { action: 'driveCreate', title: 'Plan.pdf', folder: placeToken('b!sp', 'LIB') }), 'That OneDrive folder was moved or deleted. Pick another folder.');
+  assert.equal(await answer(507, { action: 'driveCreate', title: 'Plan.pdf', folder: placeToken('b!sp', 'LIB') }), 'There is no room left in OneDrive for this file.');
+});

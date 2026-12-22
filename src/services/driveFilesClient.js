@@ -6,7 +6,7 @@
 // picked with Survey), and moves the PDF bytes itself (so a 200 MB drawing set
 // never passes through an edge function).
 import { sheetSyncCall } from './sheetSyncClient.js';
-import { forgetClaim, readClaim, tellClaimResult } from './sheetSyncClaim.js';
+import { runDriveConnect } from './driveConnect.js';
 import { isNativeApp } from '../utils/proLock.js';
 import { isElectronApp } from '../utils/layoutMode.js';
 
@@ -16,17 +16,31 @@ export const DRIVE_LINK_CHANGED_EVENT = 'survey:drive-link-changed';
 const ONE_PIECE_MAX = 60 * 1024 * 1024;
 const PIECE = 32 * 320 * 1024;
 
+export const drivePlaceName = (provider) => (provider === 'google' ? 'Google Drive' : 'OneDrive');
+
 /** One drive action; resolves to the server's answer, or { error, code? }. */
-export function driveCall(action, body = {}, client) {
-  return sheetSyncCall(action, body, client);
+export async function driveCall(action, body = {}, client) {
+  const answer = await sheetSyncCall(action, body, client);
+  // sheetSyncCall's own words are about sheets.
+  if (answer?.trouble === 'offline') return { ...answer, error: `Could not reach ${drivePlaceName(body?.provider)}. Check your connection and try again.` };
+  if (answer?.trouble === 'server') return { ...answer, error: 'Survey hit a problem on our side. Try again in a moment.' };
+  return answer;
 }
 
-export const drivePlaceName = (provider) => (provider === 'google' ? 'Google Drive' : 'OneDrive');
+/** fetch, but a lost connection says so ("Failed to fetch" helps nobody). */
+async function reach(fetchImpl, url, init, provider) {
+  try {
+    return await fetchImpl(url, init);
+  } catch {
+    throw Object.assign(new Error(`Could not reach ${drivePlaceName(provider)}. Check your connection and try again.`), { code: 'offline' });
+  }
+}
 
 /** The PDF behind a short-lived download link (Graph's, or Google's with its token), as a File. */
 export async function downloadDriveFile({ downloadUrl, name, accessToken = null, provider = 'msgraph' }, fetchImpl = globalThis.fetch) {
-  const response = await fetchImpl(downloadUrl, accessToken ? { headers: { Authorization: `Bearer ${accessToken}` } } : undefined);
-  if (!response.ok) throw new Error(`${drivePlaceName(provider)} did not send the file (${response.status}).`);
+  const response = await reach(fetchImpl, downloadUrl, accessToken ? { headers: { Authorization: `Bearer ${accessToken}` } } : undefined, provider);
+  if (response.status === 404 || response.status === 410) throw new Error('That file was moved or deleted.');
+  if (!response.ok) throw new Error(`${drivePlaceName(provider)} did not send the file. Try again in a moment.`);
   const bytes = await response.arrayBuffer();
   return new File([bytes], name || `${drivePlaceName(provider)} file.pdf`, { type: 'application/pdf' });
 }
@@ -45,14 +59,16 @@ export async function uploadToDrive(uploadUrl, bytes, fetchImpl = globalThis.fet
   let last = null;
   for (let start = 0; start < total || (total === 0 && start === 0); start += step) {
     const end = Math.min(total, start + step);
-    const response = await fetchImpl(uploadUrl, {
+    const response = await reach(fetchImpl, uploadUrl, {
       method: 'PUT',
       headers: { 'Content-Range': `bytes ${start}-${Math.max(end - 1, 0)}/${total}` },
       body: data.subarray(start, end),
-    });
+    }, wholeFile ? 'google' : 'msgraph');
     const morePlease = response.status === 202 && end < total;
     if (!response.ok && !morePlease) {
-      const err = new Error(`The drive did not take the file (${response.status}).`);
+      const err = new Error(response.status === 507 || response.status === 413
+        ? `There is no room left in ${drivePlaceName(wholeFile ? 'google' : 'msgraph')} for this file.`
+        : `${drivePlaceName(wholeFile ? 'google' : 'msgraph')} did not take the file. Try again in a moment.`);
       err.status = response.status;
       throw err;
     }
@@ -67,51 +83,10 @@ export async function sha256Hex(bytes) {
   return [...new Uint8Array(digest)].map((b) => b.toString(16).padStart(2, '0')).join('');
 }
 
-const CONNECT_POLL_MS = 2000;
-const CONNECT_FOR_MS = 5 * 60 * 1000;
-
 const clientKind = () => (isElectronApp() ? 'desktop' : isNativeApp() ? 'phone' : 'web');
 
-/**
- * Microsoft or Google sign-in, the same one live Excel / Sheets sync uses:
- * opens the consent page (the desktop app's own window, the system browser on
- * phones), claims the code it hands back, and resolves { ok } once the server
- * has the sign-in.
- */
-export async function connectForDrive(provider = 'msgraph', { open = (url) => window.open(url, '_blank', 'noopener') } = {}) {
-  const company = provider === 'google' ? 'Google' : 'Microsoft';
-  const res = await sheetSyncCall('connect', { appOrigin: window.location.origin, provider, client: clientKind() });
-  if (res?.error || !res?.url) return { ok: false, error: res?.error || `Could not start ${company} sign-in.` };
-  const started = Date.now();
-  open(res.url);
-  let refused = null;
-  const stopListening = window.electronAPI?.onSheetSyncConsent?.((finish) => {
-    if (finish?.provider === provider && finish.result && finish.result !== 'finish' && finish.result !== 'connected') refused = finish.result;
-  });
-  try {
-    while (Date.now() < started + CONNECT_FOR_MS) {
-      await new Promise((r) => setTimeout(r, CONNECT_POLL_MS));
-      if (refused) return { ok: false, error: refused === 'cancelled' ? `${company} was not connected: you stopped before saying yes.` : `${company} did not finish connecting. Try again.` };
-      const code = readClaim(provider, started);
-      let claimed = null;
-      if (code) claimed = await sheetSyncCall('claim', { provider, code });
-      const status = await sheetSyncCall('status', {});
-      const connected = Boolean((provider === 'google' ? status?.google : status?.microsoft)?.connected);
-      // The code goes only once the server has answered, and the consent
-      // tab's last page is told how it ended. Another tab may have used the
-      // code first: connected is connected.
-      if (code && (connected || claimed?.code)) { tellClaimResult(provider, connected); forgetClaim(); }
-      if (connected) return { ok: true };
-      if (claimed?.error && claimed.code) return { ok: false, error: claimed.error };
-    }
-    return { ok: false, error: `${company} sign-in did not finish. Try again.` };
-  } finally {
-    stopListening?.();
-  }
-}
-
-export const connectMicrosoftForDrive = (opts) => connectForDrive('msgraph', opts);
-
+/** Connect Microsoft or Google; see runDriveConnect for `opts`. Call it straight from the click. */
+export const connectForDrive = (provider = 'msgraph', opts = {}) => runDriveConnect(provider, { call: sheetSyncCall, kind: clientKind(), ...opts });
 /**
  * A picked OneDrive PDF as a File, plus what linking it needs: the eTag of the
  * very bytes downloaded (a change at the source after this is a conflict).
@@ -119,7 +94,12 @@ export const connectMicrosoftForDrive = (opts) => connectForDrive('msgraph', opt
 export async function fetchDrivePdf({ driveId, itemId, provider = 'msgraph' }, { call = driveCall, fetchImpl = globalThis.fetch } = {}) {
   const opened = await call('driveOpen', { driveId, itemId, ...(provider === 'google' ? { provider } : {}) });
   if (!opened || opened.error) return { error: opened?.error || `Could not open that ${drivePlaceName(provider)} file.`, code: opened?.code || null };
-  const file = await downloadDriveFile({ ...opened, provider }, fetchImpl);
+  let file;
+  try {
+    file = await downloadDriveFile({ ...opened, provider }, fetchImpl);
+  } catch (err) {
+    return { error: err.message, code: err.code || null };
+  }
   return { file, provider, eTag: opened.eTag || null, cTag: opened.cTag || null, driveId: opened.driveId || driveId, itemId: opened.itemId || itemId };
 }
 

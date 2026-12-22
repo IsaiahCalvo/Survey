@@ -10,10 +10,13 @@ import { createContext, useContext, useState, useEffect, useCallback, useRef } f
 import { useAuth } from './AuthContext';
 import { authenticateTeamsMicrosoft, isTeamsTab } from '../teams/teamsHost';
 import { supabase, isSupabaseAvailable } from '../supabaseClient';
+import { microsoftProblem } from '../services/microsoftProblem.js';
+import { showToast } from '../utils/toast.js';
 import { disconnectMicrosoft } from '../services/disconnectMicrosoft';
 import { buildConnectionMarkerRow, buildMainAuthAccount } from '../services/microsoftConnectionMarker';
 import {
     cleanMicrosoftReturnUrl,
+    microsoftAnswerIn,
     microsoftGraphAccessToken,
     microsoftOAuthErrorMessage,
     microsoftRedirectUriFor,
@@ -129,6 +132,7 @@ export const MSGraphProvider = ({ children }) => {
                     readToken: () => tokenRef.current,
                     readExpiry: () => tokenMetadataRef.current?.expires_at,
                     refresh: () => ensureFreshTokenRef.current?.(),
+                    ended: () => refreshStateRef.current.hardBlockedUntil > Date.now() || !tokenRef.current,
                 }).then((token) => done(null, token), (error) => done(error, null));
             }
         });
@@ -489,6 +493,18 @@ export const MSGraphProvider = ({ children }) => {
 
                 if (!expires_at || expires_at < now + 300) {
                     const newTokens = await refreshAccessToken(refresh_token, { reason: 'restore' });
+
+                    // Microsoft was not reached (offline, a blip): the sign-in is
+                    // still good. Graph calls refresh it themselves when they run.
+                    if (!newTokens && refreshStateRef.current.hardBlockedUntil <= Date.now()) {
+                        if (isMounted) {
+                            setAccount({ username: account_email, name: account_name, homeAccountId: account_id });
+                            setIsAuthenticated(true);
+                            setNeedsReconnect(false);
+                            await initializeGraphClient(access_token);
+                        }
+                        return;
+                    }
 
                     if (!newTokens) {
                         if (isMounted) {
@@ -877,7 +893,9 @@ export const MSGraphProvider = ({ children }) => {
         const returnUrl = sessionStorage.getItem(MS_OAUTH_RETURN_URL_KEY) || microsoftReturnUrlFor();
 
         if (errorParam) {
-            setError(microsoftOAuthErrorMessage(errorParam));
+            const message = microsoftOAuthErrorMessage(errorParam);
+            setError(message);
+            showToast(message, 'warn');
             clearOAuthSession();
             restoreMicrosoftReturnUrl(returnUrl);
             return false;
@@ -887,11 +905,14 @@ export const MSGraphProvider = ({ children }) => {
 
         oauthProcessing.current = true;
 
+        // Only a sign-in this tab started: another sign-in's code is not ours to report on.
+        const ours = Boolean(state) && state === sessionStorage.getItem('ms_oauth_state');
         try {
             const success = await completeOAuthLogin(code, state);
             return success;
         } catch (err) {
             setError(err.message);
+            if (ours) showToast(microsoftProblem(err, 'Microsoft sign-in could not finish. Try connecting again.'), 'warn');
             return false;
         } finally {
             clearOAuthSession();
@@ -902,7 +923,7 @@ export const MSGraphProvider = ({ children }) => {
 
     // Check for OAuth callback on mount
     useEffect(() => {
-        if (user && window.location.search.includes('code=')) {
+        if (user && microsoftAnswerIn(window.location.search, sessionStorage.getItem('ms_oauth_state'))) {
             handleOAuthCallback();
         }
     }, [user, handleOAuthCallback]);

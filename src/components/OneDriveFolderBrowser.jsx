@@ -18,12 +18,17 @@ import {
   listSiteDocumentLibraries
 } from '../services/excelGraphService';
 
+import { microsoftProblem } from '../services/microsoftProblem.js';
+
 // Navigation source types
 const SOURCE_TYPES = {
   MY_DRIVE: 'myDrive',
   SHAREPOINT: 'sharepoint',
   SHARED: 'shared'
 };
+
+// The top of the person's own OneDrive, picked until another folder is.
+export const MY_FILES = Object.freeze({ type: SOURCE_TYPES.MY_DRIVE, driveId: null, folderId: null, folderPath: '/', folderName: 'My files' });
 
 // Icons and back button live at module scope so they keep a stable component
 // identity across OneDriveFolderBrowser renders (defining them inside the body
@@ -117,7 +122,7 @@ const OneDriveFolderBrowser = ({
     } catch (err) {
       if (id !== requestId.current) return;
       console.error('Error loading folders:', err);
-      setError('Failed to load folders. Please try again.');
+      setError(microsoftProblem(err, 'Could not list these folders. Try again.'));
     } finally {
       if (id === requestId.current) setLoading(false);
     }
@@ -145,7 +150,7 @@ const OneDriveFolderBrowser = ({
       } else if (err.message?.includes('Access') || err.message?.includes('403') || err.message?.includes('denied')) {
         setError('SharePoint access not available. This feature requires a Microsoft 365 Business account.');
       } else {
-        setError('Failed to load SharePoint sites. You may not have access to any sites.');
+        setError(microsoftProblem(err, 'Could not list SharePoint sites. You may not have access to any.'));
       }
       setSharePointSites([]);
     } finally {
@@ -173,7 +178,7 @@ const OneDriveFolderBrowser = ({
     } catch (err) {
       if (id !== requestId.current) return;
       console.error('Error loading document libraries:', err);
-      setError('Failed to load document libraries. Please try again.');
+      setError(microsoftProblem(err, 'Could not list the document libraries. Try again.'));
     } finally {
       if (id === requestId.current) setLoading(false);
     }
@@ -196,7 +201,7 @@ const OneDriveFolderBrowser = ({
     } catch (err) {
       if (id !== requestId.current) return;
       console.error('Error loading library folders:', err);
-      setError('Failed to load folders. Please try again.');
+      setError(microsoftProblem(err, 'Could not list these folders. Try again.'));
     } finally {
       if (id === requestId.current) setLoading(false);
     }
@@ -229,6 +234,8 @@ const OneDriveFolderBrowser = ({
     setSelectedSite(null);
     setSelectedLibrary(null);
     setActiveSource(source);
+    // The list shows the top of the person's own files: that is the pick.
+    if (source === SOURCE_TYPES.MY_DRIVE) onFolderSelect?.(MY_FILES);
   };
 
   // Handle folder click in My Drive
