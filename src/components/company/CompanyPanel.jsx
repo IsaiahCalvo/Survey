@@ -94,6 +94,7 @@ function NoCompany({ onChanged, setError, setMessage }) {
         <p className="account-section-description">
           A company workspace keeps all your people in one list, with roles, seats on one bill,
           one shared storage pool and a log of who did what. It is part of the Enterprise plan.
+          You can be in one company at a time.
         </p>
         {invites && invites.length > 0 && (
           <ul className="company-list" aria-label="Company invites for you">

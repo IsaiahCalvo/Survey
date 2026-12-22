@@ -554,7 +554,7 @@ const AccountSettingsForm = ({ isOpen, onClose, initialTab = null }) => {
     try {
       const typed = await askPrompt({
         title: 'Delete account',
-        message: 'This permanently removes your account, your documents, projects, issues, survey photos and audio, and the Walkthru walks you own. Documents other people own stay with them, and walks in a shared Walkthru organization go to its next member.',
+        message: 'This permanently removes your account, your documents, projects, issues, survey photos and audio, and the Walkthru walks you own, also for everyone you shared them with. Documents other people own stay with them, and walks in a shared Walkthru organization go to its next member.',
         label: `Type ${ACCOUNT_DELETION_CONFIRMATION} to continue`,
         confirmLabel: 'Continue',
         danger: true,
