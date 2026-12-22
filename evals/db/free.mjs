@@ -105,7 +105,9 @@ function dumpLocal(work) {
   dump('schema.sql', []);
   dump('data.sql', ['--use-copy', '--data-only']);
   fs.writeFileSync(file('roles.sql'), restorableRoles(fs.readFileSync(file('roles.sql'), 'utf8')));
-  fs.writeFileSync(file('data.sql'), withoutEmptyCopies(fs.readFileSync(file('data.sql'), 'utf8')));
+  // Hosted projects have no supabase_functions schema until they use webhooks.
+  fs.writeFileSync(file('data.sql'), withoutEmptyCopies(fs.readFileSync(file('data.sql'), 'utf8'))
+    .split('\n').filter((line) => !line.startsWith("SELECT pg_catalog.setval('\"supabase_functions\"")).join('\n'));
   // walkthru-schema.mjs makes its tables as the local superuser; hosted has
   // them, as everything here, under postgres.
   fs.writeFileSync(file('schema.sql'), fs.readFileSync(file('schema.sql'), 'utf8').replaceAll('"supabase_admin"', '"postgres"'));
