@@ -686,8 +686,9 @@ const TabBar = ({ tabs, activeTabId, onTabClick, onTabClose, onTabReorder, onTab
   }, [tabs.length]);
 
   // The active tab is always in view: picking one from the list, opening a
-  // document or closing a neighbour scrolls the strip to it.
-  useEffect(() => {
+  // document or closing a neighbour scrolls the strip to it. Before paint, and
+  // before the glide below measures, so the scroll is part of that one glide.
+  useLayoutEffect(() => {
     const scroller = scrollerRef.current;
     if (!scroller || !activeTabId) return;
     const node = Array.from(scroller.querySelectorAll('[data-pdf-tab-id]'))
