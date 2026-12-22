@@ -411,6 +411,7 @@ export default function ProjectsFolderTree({
         rowProjectId: row?.getAttribute('data-project-id') ?? null,
         openProject: open,
         projects: localProjects,
+        canAdd: (project) => projectRoleFor(project) !== 'viewer',
       });
       if (!target) return null;
       const pane = openPaneRef.current;
