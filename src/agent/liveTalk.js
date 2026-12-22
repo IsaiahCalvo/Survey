@@ -7,6 +7,8 @@
 // turn; when the session stops, its token use goes back to the server, which
 // settles the hold.
 import { addLiveUsage, emptyLiveUsage } from '../../supabase/functions/_shared/surveyAgentLive.js';
+import { heardForLines } from './saidLines.js';
+import { CLAIM_CHECK, DENIES, SHOW_TOOLS, unbackedClaim } from './surveyAgentClient.js';
 
 export const canTalkLive = () => typeof window !== 'undefined'
   && typeof window.RTCPeerConnection === 'function'
@@ -69,6 +71,29 @@ const parseArgs = (raw) => {
   try { return JSON.parse(raw || '{}'); } catch { return null; }
 };
 
+// Tools that keep something but hand back no change to undo.
+const KEEPS = /^(remember|forget|undo_last_turn|offer_|attach_|take_photo)/;
+const ASKS = /\?\s*$|^\s*(what|which|is|are|did|does|do|how|where|when|who|can|could|has|have|tell|read|show)\b/i;
+// Live replies are told to be short: "Door 117: lock yes.", "CAM-12 is marked
+// installed." Such a line says it was written, with no "I recorded".
+const SHORT_CLAIM = /^[^:?]{1,40}:\s*(?:.*\W)?(yes|no|y|n|done|good|installed|mounted|pulled|works?|working|tested|set|recorded)\b|\bis (?:now )?(?:marked|recorded|noted|saved|set)\b/i;
+
+/** What a live reply claims that no tool did this turn: 'show', 'write' or null (#2149). */
+export function liveClaim(reply, { did = {}, wrote = false, words = '' } = {}) {
+  const kept = wrote || did.kept;
+  const claim = unbackedClaim(reply, { shown: did.shown, wrote: kept });
+  if (claim || kept) return claim;
+  // With a look-up this turn, or a question, the same line may be the answer
+  // to it, unless a write was tried and refused.
+  if (!did.refused && (did.ran || ASKS.test(words))) return null;
+  const text = String(reply || '');
+  if (!text || DENIES.test(text)) return null;
+  // After a refused write, any plain statement leaves the person thinking it
+  // went in, unless it says what is in the way ("There is no D-9 here.").
+  return SHORT_CLAIM.test(text) || (did.refused && !/\bno\b/i.test(text)) ? 'write' : null;
+}
+const CLAIM_TRUTH = { show: 'I did not show it.', write: 'I did not change anything.' };
+
 /**
  * One live session. onEvent receives:
  *   { type: 'state', state: 'connecting' | 'on' | 'off' }
@@ -76,7 +101,8 @@ const parseArgs = (raw) => {
  *   { type: 'heard', text }                what the person said, written out
  *   { type: 'reply', text, changes, summary, offers, choice }
  *   { type: 'error', code, message }
- * call is the survey-agent caller; makeToolbox() gives the turn's toolbox.
+ * call is the survey-agent caller; makeToolbox({ heard }) gives the toolbox,
+ * with heard() the person's words the answers must come from (#2276).
  */
 export function createLiveTalk({ call, makeToolbox, onEvent = () => {}, open = openLiveMic, connect = connectLive, setTimer = setTimeout, clearTimer = clearTimeout }) {
   let state = 'off';
@@ -102,14 +128,37 @@ export function createLiveTalk({ call, makeToolbox, onEvent = () => {}, open = o
     onEvent({ type: 'state', state });
   };
 
-  // Whether the person's latest words are still being written down.
-  const heard = { waiting: false, waiters: [] };
+  // What the person said since the agent's last finished reply, one entry a
+  // stretch of speech: a thought said in two goes is one turn, and a "yes"
+  // answers the question before it.
+  let spoken = [];
+  // The last reply, with the words before it while it is still asking.
+  let past = [];
+  let lastWords = '';
+  // The stretches a reply in the making is for; those are done with it.
+  let answering = null;
+  const answered = new Set();
+  const words = () => spoken.map((w) => w.text).join('\n');
+  const heardWords = () => heardForLines(words(), past);
+  const replied = (text, wrote) => {
+    past = [...(wrote ? [] : [...past, { role: 'user', content: words() }]), { role: 'assistant', content: text }];
+    const done = answering || new Set([...heard.pending, ...spoken.map((w) => w.id)]);
+    for (const id of done) { answered.add(id); heard.pending.delete(id); }
+    spoken = spoken.filter((w) => !done.has(w.id));
+    answering = null;
+  };
+  // What the tools did this turn, for the reply's claims (#2149).
+  let did = {};
+  let checked = false;
+
+  // Which stretches of speech are still being written down.
+  const heard = { pending: new Set(), waiters: [] };
   const heardNow = () => {
-    heard.waiting = false;
+    heard.pending.clear();
     const waiters = heard.waiters.splice(0);
     for (const done of waiters) done();
   };
-  const waitForWords = () => (heard.waiting
+  const waitForWords = () => (heard.pending.size
     ? new Promise((resolve) => {
       const t = setTimer(() => { heard.waiters = heard.waiters.filter((w) => w !== finish); resolve(); }, WORDS_WAIT_MS);
       function finish() { clearTimer(t); resolve(); }
@@ -130,6 +179,10 @@ export function createLiveTalk({ call, makeToolbox, onEvent = () => {}, open = o
       const result = args
         ? await toolbox.run(c.name, args)
         : { content: 'The tool input was not valid JSON. Try again.', isError: true };
+      did.ran = did.ran || !result.isError;
+      if (result.isError) did.refused = did.refused || /^(set_|add_|create_|update_|edit_)/.test(c.name);
+      else if (SHOW_TOOLS.has(c.name)) did.shown = true;
+      else if (KEEPS.test(c.name)) did.kept = true;
       if (result.change) pending.changes.push(result.change);
       if (result.changes) pending.changes.push(...result.changes);
       if (result.summary) pending.summary = result.summary;
@@ -148,18 +201,35 @@ export function createLiveTalk({ call, makeToolbox, onEvent = () => {}, open = o
       case 'input_audio_buffer.speech_started':
         // New words are coming: until their transcript lands, the last
         // turn's words must not decide what may be added (#1910).
-        heard.waiting = true;
+        heard.pending.add(event.item_id || '');
         toolbox?.setTurnPending?.();
         onEvent({ type: 'hearing' });
+        break;
+      case 'response.created':
+        answering = new Set([...heard.pending, ...spoken.map((w) => w.id)]);
+        break;
+      case 'conversation.item.input_audio_transcription.failed':
+        // These words will never come: the turn stays unknown, so nothing is
+        // written from it, but it need not wait the full time.
+        heard.pending.delete(event.item_id || '');
+        lastWords = '';
+        if (!heard.pending.size) heardNow();
         break;
       case 'conversation.item.input_audio_transcription.completed': {
         usage = addLiveUsage(usage, event.usage, 'transcribe');
         const text = String(event.transcript || '').trim();
+        const id = event.item_id || '';
+        heard.pending.delete(id);
         if (text) {
-          toolbox?.setTurnText?.(text);
+          lastWords = text;
+          if (!answered.has(id) || !id) spoken.push({ id, text });
           onEvent({ type: 'heard', text });
         }
-        heardNow();
+        // A bang that turned out to be no words leaves the last words standing.
+        if (!heard.pending.size) {
+          if (lastWords) toolbox?.setTurnText?.(lastWords);
+          heardNow();
+        }
         break;
       }
       case 'response.output_audio_transcript.done':
@@ -171,6 +241,8 @@ export function createLiveTalk({ call, makeToolbox, onEvent = () => {}, open = o
       case 'response.done': {
         const response = event.response || {};
         usage = addLiveUsage(usage, response.usage);
+        // The truth said out loud below; the chat already shows it.
+        if (response.metadata?.survey === 'truth') { said = ''; break; }
         const calls = (Array.isArray(response.output) ? response.output : [])
           .filter((item) => item?.type === 'function_call' && item.call_id && item.name);
         if (calls.length && response.status !== 'cancelled') {
@@ -183,9 +255,32 @@ export function createLiveTalk({ call, makeToolbox, onEvent = () => {}, open = o
           await runCalls(calls, turnCall);
           break;
         }
+        const cancelled = response.status === 'cancelled';
+        // The voice said it wrote or showed something no tool did (#2149):
+        // one check, as a typed turn gets, then the plain truth out loud.
+        const claim = cancelled ? null : liveClaim(said, { did, wrote: pending.changes.length > 0, words: words() });
+        if (claim && !checked) {
+          checked = true;
+          said = '';
+          send({ type: 'conversation.item.create', item: { type: 'message', role: 'system', content: [{ type: 'input_text', text: CLAIM_CHECK[claim] }] } });
+          send({ type: 'response.create' });
+          break;
+        }
+        if (claim) {
+          said = CLAIM_TRUTH[claim];
+          send({ type: 'response.create', response: { metadata: { survey: 'truth' }, tool_choice: 'none', instructions: `Say exactly this and nothing else: "${said}"` } });
+        }
+        checked = false;
+        if (cancelled) {
+          // Talked over: the next reply may still speak of what was written.
+          if (pending.changes.length) did.kept = true;
+        } else {
+          if (said) replied(said, pending.changes.length > 0);
+          did = {};
+        }
         // The answer in words: one chat entry for what was said and done.
         if (said || pending.changes.length || pending.summary || pending.offers.length || pending.choice) {
-          onEvent({ type: 'reply', text: said, ...pending, cancelled: response.status === 'cancelled' });
+          onEvent({ type: 'reply', text: said, ...pending, cancelled });
         }
         said = '';
         pending = { changes: [], summary: null, offers: [], choice: null };
@@ -218,6 +313,14 @@ export function createLiveTalk({ call, makeToolbox, onEvent = () => {}, open = o
       usage = emptyLiveUsage();
       pending = { changes: [], summary: null, offers: [], choice: null };
       said = '';
+      spoken = [];
+      past = [];
+      lastWords = '';
+      answering = null;
+      answered.clear();
+      heard.pending.clear();
+      did = {};
+      checked = false;
       try {
         // The mic first: a refused mic costs nothing on the server.
         // Hung up while connecting: stop() already ran, so tidy what came after.
@@ -228,7 +331,7 @@ export function createLiveTalk({ call, makeToolbox, onEvent = () => {}, open = o
         const session = await call({ action: 'live', ...options });
         if (hungUp()) { await call({ action: 'live_end', live_id: session.live_id, usage }).catch(() => {}); return; }
         liveId = session.live_id;
-        toolbox = makeToolbox();
+        toolbox = makeToolbox({ heard: heardWords });
         const joined = await connect({ key: session.key, callsUrl: session.calls_url, mic });
         if (hungUp()) { joined.close(); return; }
         link = joined;

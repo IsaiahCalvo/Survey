@@ -175,8 +175,8 @@ const CLAIMS_SHOWN = /\b(showing|shown|here it is|pulled (it )?up|took you|zoome
 // read-only answer ("D-117 is marked N") is not taken for a claim.
 const CLAIMS_WRITE = /(?:^|[.!]\s+|\bI(?:'ve| have)?\s+(?:also\s+)?)(?:recorded|marked|set|added|noted|saved|updated|attached|logged|changed|cleared)\b/i;
 // Not "not" alone: an entity can be "Not Started".
-const DENIES = /\b(did not|didn't|could not|couldn't|cannot|can't|unable|nothing|no changes?|have not|haven't|was not|wasn't|not (?:find|found|sure|able))\b|\?\s*$/i;
-const SHOW_TOOLS = new Set(['show_item', 'show_on_plan']);
+export const DENIES = /\b(did not|didn't|could not|couldn't|cannot|can't|unable|nothing|no changes?|have not|haven't|was not|wasn't|not (?:find|found|sure|able))\b|\?\s*$/i;
+export const SHOW_TOOLS = new Set(['show_item', 'show_on_plan']);
 
 // The model's way of saying a spoken message stopped mid-thought: wait for the rest.
 const UNFINISHED_REPLY = /^\s*(\.\.\.|…)\s*$/;
@@ -192,7 +192,7 @@ export function unbackedClaim(reply, { shown = false, wrote = false } = {}) {
   return null;
 }
 
-const CLAIM_CHECK = {
+export const CLAIM_CHECK = {
   show: 'Check: your reply says you showed it, but no show tool ran this turn. Call show_item or show_on_plan now, or say plainly you did not show it.',
   write: 'Check: your reply says you recorded something, but nothing changed this turn. Call the tool now, or say plainly that nothing changed.',
 };

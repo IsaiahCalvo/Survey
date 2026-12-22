@@ -1179,7 +1179,7 @@ export default function SurveyAgentPanel({
     const offersOn = isFeatureOn(TEMPLATE_OFFERS_FLAG);
     liveRef.current = createLiveTalk({
       call,
-      makeToolbox: () => turnToolboxRef.current(surveyAgentBridge.current || bridge, { annotations, offersOn, photosOn: false }),
+      makeToolbox: ({ heard }) => turnToolboxRef.current(surveyAgentBridge.current || bridge, { annotations, offersOn, photosOn: false, heard }),
       onEvent: (event) => onLiveEventRef.current(event),
     });
     await liveRef.current.start({
