@@ -3329,6 +3329,9 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
   // own edits get Undo steps (the history keeps nothing for an unknown viewer).
   const deviceHistoryViewerIdRef = useRef(null);
   deviceHistoryViewerIdRef.current = isDeviceDocumentId(pdfFile?.id) ? DEVICE_ACTOR_ID : null;
+  // Who the viewer is for "may I change this mark?" checks. A device file has no
+  // account, and its marks are written as DEVICE_ACTOR_ID.
+  const markViewerId = deviceHistoryViewerIdRef.current ?? user?.id ?? null;
   const [measureDepth, setMeasureDepth] = useState(() => loadMeasureDepth());
   const [measureDepthDialog, setMeasureDepthDialog] = useState(null);
   // Nightly 'suite-match' (owner 2026-11-29): draw tools in order, the Ruler
@@ -13688,6 +13691,8 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
       viewerId: user?.id,
     });
   }, [pdfFile?.id, pdfFile?.user_id, user?.id]);
+  // On a device file (no account) the opener owns every mark on it.
+  const markDocumentOwnerId = isDeviceDocumentId(pdfFile?.id) ? DEVICE_ACTOR_ID : documentOwnerId;
 
   // Registered documents must never manufacture delete authority from the
   // current viewer. Local-only files use their own explicit fallback lane.
@@ -13781,18 +13786,18 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
     // callout with no confirmation; user-locked callouts are dropped here
     // (canDelete / filterEraserCommitIds refuse them). Eraser commits also
     // require resolved identity.
-    const viewerId = user?.id ?? null;
+    const viewerId = markViewerId;
     const permittedIds = eraseRequest
       ? filterEraserCommitIds({
         annotationIds: calloutIdsToDelete,
         annotations: callouts,
         viewerId,
-        documentOwnerId,
+        documentOwnerId: markDocumentOwnerId,
       })
       : calloutIdsToDelete.filter((id) => {
         const callout = callouts.find((c) => c.id === id);
         if (!callout) return false;
-        return canDelete({ annotation: callout, viewerId, documentOwnerId });
+        return canDelete({ annotation: callout, viewerId, documentOwnerId: markDocumentOwnerId });
       });
     if (permittedIds.length === 0) {
       settleEraseRequest(false);
@@ -13882,7 +13887,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
       });
     }
     if (!requestedDelete) settleEraseRequest(false);
-  }, [callouts, documentOwnerId, user, commitCalloutMutation, resolveCalloutPageNumber]);
+  }, [callouts, markDocumentOwnerId, markViewerId, user, commitCalloutMutation, resolveCalloutPageNumber]);
 
   // UX 2026-04-21 / R2.2 Slice 4: opener for marquee delete of a mixed
   // shape+callout selection. The SVGAnnotationLayer delete handler calls this
@@ -13907,16 +13912,16 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
     // Same ownership gate as keyboard handleDeleteSelectedCallouts — only
     // permitted callouts may be folded
     // into the combined shape-half delete.
-    const viewerId = user?.id ?? null;
+    const viewerId = markViewerId;
     const permittedIds = scopedCalloutIds.filter((id) => {
       const callout = callouts.find((c) => c.id === id);
       if (!callout) return false;
-      return canDelete({ annotation: callout, viewerId, documentOwnerId });
+      return canDelete({ annotation: callout, viewerId, documentOwnerId: markDocumentOwnerId });
     });
     mixedDeleteBatchRef.current = permittedIds.length > 0
       ? { calloutIds: permittedIds, claimed: new Set(), armedAt: Date.now() }
       : null;
-  }, [callouts, documentOwnerId, user?.id]);
+  }, [callouts, markDocumentOwnerId, markViewerId, user?.id]);
 
   // UX: when a freshly-created callout lands in state, auto-open its text
   // in edit mode so the user can start typing immediately (matches
@@ -22663,8 +22668,8 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
       const plan = buildBulkDeletePlan({
         candidateIds,
         annotations: pageAnnotations,
-        viewerId: user?.id ?? null,
-        documentOwnerId,
+        viewerId: markViewerId,
+        documentOwnerId: markDocumentOwnerId,
         resolveAuthorName,
       });
 
@@ -22752,7 +22757,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
       runDelete();
       emitBulkTrashRows();
     },
-    [annotationsByPage, user, documentOwnerId, pdfFile?.id, registerBulkJournaledAnnotationIds],
+    [annotationsByPage, user, markDocumentOwnerId, markViewerId, pdfFile?.id, registerBulkJournaledAnnotationIds],
   );
   // R2.2 Slice 4: keep the TDZ ref bridge current so handleDeleteSelectedCallouts
   // (declared ~7k lines above) always routes through this render's bulk-delete
@@ -22792,7 +22797,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
     const plan = buildBulkDeletePlan({
       candidateIds,
       annotations: pageAnnotations,
-      viewerId: user?.id ?? null,
+      viewerId: markViewerId,
       documentOwnerId: eraseDocumentOwnerId,
       resolveAuthorName: (authorId) => rosterNameByUserId.get(authorId) ?? null,
     });
@@ -22803,7 +22808,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
     // person's callout never asks; only user-locked callouts are refused
     // (the planner drops them, so an all-locked hit list is 'no-op').
     return Promise.resolve({ approved: true, plan });
-  }, [eraseDocumentOwnerId, pdfFile?.id, user?.id]);
+  }, [eraseDocumentOwnerId, pdfFile?.id, user?.id, markViewerId]);
 
   // Core geometry and recoverable external side effects have separate failure
   // boundaries. The Y.Doc transaction commits first; this durable outbox
@@ -30366,8 +30371,8 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
       const lockGuard = guardLockedMarksOnSave({
         previousObjects: annotationsByPageRef.current?.[pageNumber]?.objects || [],
         nextObjects: json.objects,
-        viewerId: user?.id ?? null,
-        documentOwnerId,
+        viewerId: markViewerId,
+        documentOwnerId: markDocumentOwnerId,
       });
       if (lockGuard.changed) {
         json = { ...json, objects: lockGuard.objects };
@@ -31059,7 +31064,8 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
     summarizeAnnotationPageTransitionForDebug,
     enqueueUndoToast,
     user?.id,
-    documentOwnerId,
+    markDocumentOwnerId,
+    markViewerId,
     notifyLockedMarkBlocked,
     yjsDoc,
     yjsUndoManager,
@@ -31206,8 +31212,8 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
       guardLockedMarksOnSave({
         previousObjects: annotationsByPageRef.current?.[pageKey]?.objects || [],
         nextObjects: transaction.nextByPage[pageKey]?.objects || [],
-        viewerId: user?.id ?? null,
-        documentOwnerId,
+        viewerId: markViewerId,
+        documentOwnerId: markDocumentOwnerId,
       }).changed
     ))) {
       notifyLockedMarkBlocked();
@@ -31225,7 +31231,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
       return { atomicTextMarkupGroup: true };
     }
     return handleSaveAnnotations(pageNumber, json, saveContext);
-  }, [commitTextMarkupDocumentTransaction, documentOwnerId, handleSaveAnnotations, notifyLockedMarkBlocked, user?.id]);
+  }, [commitTextMarkupDocumentTransaction, markDocumentOwnerId, markViewerId, handleSaveAnnotations, notifyLockedMarkBlocked, user?.id]);
 
   // KAL-313: Space restore — re-inserts a deleted space into live spaces state
   // exactly as captured at delete time (full object incl. assignedPages).
@@ -32814,11 +32820,11 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
     const seriesName = String(name || '').trim().slice(0, 80);
     if (!seriesName || !getCounterSeriesList(annotationsByPageRef.current).some(series => series.seriesId === seriesId)) return { ok: false, reason: 'invalid-series' };
     const viewerId = yjsUndoCtx?.userId || user?.id || deviceHistoryViewerIdRef.current || null;
-    const permission = checkCounterSeriesEdit(annotationsByPageRef.current, seriesId, { viewerId, documentOwnerId });
+    const permission = checkCounterSeriesEdit(annotationsByPageRef.current, seriesId, { viewerId, documentOwnerId: markDocumentOwnerId });
     if (!permission.ok) return permission;
     handleCounterGroupUpdateRef.current?.(seriesId, { seriesName });
     return { ok: true };
-  }, [user?.id, documentOwnerId, yjsUndoCtx?.userId]);
+  }, [user?.id, markDocumentOwnerId, yjsUndoCtx?.userId]);
   handleRenameCounterSeriesRef.current = handleRenameCounterSeries;
 
   // A count's start number (owner 2026-11-09: "start it from number 2 ...
@@ -32834,11 +32840,11 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
     if (!series) return { ok: false, reason: 'invalid-series' };
     if (series.start === seriesStart) return { ok: true };
     const viewerId = yjsUndoCtx?.userId || user?.id || deviceHistoryViewerIdRef.current || null;
-    const permission = checkCounterSeriesEdit(annotationsByPageRef.current, seriesId, { viewerId, documentOwnerId });
+    const permission = checkCounterSeriesEdit(annotationsByPageRef.current, seriesId, { viewerId, documentOwnerId: markDocumentOwnerId });
     if (!permission.ok) return permission;
     handleCounterGroupUpdateRef.current?.(seriesId, { seriesStart });
     return { ok: true };
-  }, [user?.id, documentOwnerId, yjsUndoCtx?.userId]);
+  }, [user?.id, markDocumentOwnerId, yjsUndoCtx?.userId]);
   handleSetCounterSeriesStartRef.current = handleSetCounterSeriesStart;
 
   // The counts list (beta 'counter-list', CounterSeriesMenu): recolour a
@@ -32850,7 +32856,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
     if (typeof paint?.numberColor === 'string' && paint.numberColor) patch.numberColor = paint.numberColor;
     if (!Object.keys(patch).length) return { ok: false, reason: 'invalid-paint' };
     const viewerId = yjsUndoCtx?.userId || user?.id || deviceHistoryViewerIdRef.current || null;
-    const permission = checkCounterSeriesEdit(annotationsByPageRef.current, seriesId, { viewerId, documentOwnerId });
+    const permission = checkCounterSeriesEdit(annotationsByPageRef.current, seriesId, { viewerId, documentOwnerId: markDocumentOwnerId });
     if (!permission.ok) return permission;
     handleCounterGroupUpdateRef.current?.(seriesId, patch);
     // The count new pins land in: the tool's own colours follow it.
@@ -32859,7 +32865,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
       if (patch.numberColor) setStrokeColor(patch.numberColor);
     }
     return { ok: true };
-  }, [user?.id, documentOwnerId, yjsUndoCtx?.userId]);
+  }, [user?.id, markDocumentOwnerId, yjsUndoCtx?.userId]);
   handleRecolorCounterSeriesRef.current = handleRecolorCounterSeries;
 
   // The counts list's drag to reorder: every pin carries its count's place
@@ -32869,7 +32875,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
     const allPages = annotationsByPageRef.current || {};
     const viewerId = yjsUndoCtx?.userId || user?.id || deviceHistoryViewerIdRef.current || null;
     for (const seriesId of Array.isArray(orderedIds) ? orderedIds : []) {
-      const permission = checkCounterSeriesEdit(allPages, seriesId, { viewerId, documentOwnerId });
+      const permission = checkCounterSeriesEdit(allPages, seriesId, { viewerId, documentOwnerId: markDocumentOwnerId });
       if (!permission.ok) return permission;
     }
     const plan = buildCounterSeriesOrderUpdates(allPages, orderedIds);
@@ -32883,7 +32889,8 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
     const scoped = filterAnnotationHistoryActionByOwner(
       { type: 'fabric:document-batch', actions: pageActions },
       viewerId,
-      documentOwnerId,
+      markDocumentOwnerId,
+      markViewerId,
     );
     plan.updates.forEach(({ pageKey, json }) => {
       const numericKey = Number(pageKey);
@@ -32898,7 +32905,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
     if (scoped?.actions?.length) pushLocalAnnotationHistoryAction(scoped);
     setCounterUITick((tick) => tick + 1);
     return { ok: true };
-  }, [documentOwnerId, handleSaveAnnotations, pushLocalAnnotationHistoryAction, user?.id, yjsUndoCtx?.userId]);
+  }, [markDocumentOwnerId, markViewerId, handleSaveAnnotations, pushLocalAnnotationHistoryAction, user?.id, yjsUndoCtx?.userId]);
   handleReorderCounterSeriesRef.current = handleReorderCounterSeries;
 
   // Request deletion of one complete counter series. The existing shared
@@ -32942,7 +32949,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
       candidateIds: requestedIds,
       annotations: requestedPins.map((entry) => entry.annotation),
       viewerId,
-      documentOwnerId,
+      documentOwnerId: markDocumentOwnerId,
       resolveAuthorName: (authorId) => rosterNameByUserId.get(authorId) ?? null,
     });
     if (permissionPlan.mode === 'no-op' || permissionPlan.count !== requestedPins.length) {
@@ -32970,7 +32977,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
         return { ok: false, reason: 'series-changed' };
       }
 
-      const livePermission = checkCounterSeriesEdit(liveByPage, seriesId, { viewerId, documentOwnerId });
+      const livePermission = checkCounterSeriesEdit(liveByPage, seriesId, { viewerId, documentOwnerId: markDocumentOwnerId });
       if (!livePermission.ok) {
         showToast(livePermission.reason === 'locked' ? 'Unlock all pins in this count before deleting it.' : 'This count can no longer be edited.', 'warn');
         return livePermission;
@@ -32997,7 +33004,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
       const scopedDocumentAction = filterAnnotationHistoryActionByOwner(
         documentAction,
         viewerId,
-        documentOwnerId,
+        markDocumentOwnerId,
       );
       if (!scopedDocumentAction || scopedDocumentAction.actions?.length !== updates.length) {
         showToast('This count could not be deleted. Check your permission and try again.', 'error');
@@ -33087,7 +33094,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
     return { ok: true, pending: true, count: requestedPins.length };
   }, [
     counterSeriesList,
-    documentOwnerId,
+    markDocumentOwnerId,
     handleSaveAnnotations,
     pdfFile?.id,
     pushLocalAnnotationHistoryAction,
@@ -33120,7 +33127,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
     activeRegionId,
   });
   pasteScopeRef.current = currentPasteScope;
-  cutGateOwnerIdRef.current = documentOwnerId;
+  cutGateOwnerIdRef.current = markDocumentOwnerId;
   // w63 (Figma / Acrobat / Drawboard): whatever a paste creates becomes the
   // selection — and ONLY that — so the next arrow-key nudge or drag moves the
   // copy you just made, never the original. The family paste and Duplicate
@@ -33350,8 +33357,8 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
       return;
     }
     const cutViewerId = user?.id ?? null;
-    if (cutViewerId && documentOwnerId
-      && !canModify({ annotation: obj, viewerId: cutViewerId, documentOwnerId })) return;
+    if (cutViewerId && markDocumentOwnerId
+      && !canModify({ annotation: obj, viewerId: cutViewerId, documentOwnerId: markDocumentOwnerId })) return;
     setClipboardAnnotation({
       object: deepClone(obj),
       sourcePageNumber: pageNumber,
@@ -33374,7 +33381,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
       annotationIndex: null,
       tick: Date.now(),
     });
-  }, [handleSaveAnnotations, user?.id, documentOwnerId, notifyLockedMarkBlocked]);
+  }, [handleSaveAnnotations, user?.id, markDocumentOwnerId, markViewerId, notifyLockedMarkBlocked]);
 
   const { handlePdfjsFormFieldChange, handlePdfjsFormFieldBlur } = usePdfjsFormFieldPersistence({
     handleSaveAnnotations,
@@ -34092,11 +34099,11 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
       return;
     }
     if (existingSurveyMarker) {
-      const viewerId = user?.id ?? null;
+      const viewerId = markViewerId;
       if (
         viewerId &&
-        documentOwnerId &&
-        !canModifySurveyMarker({ surveyMarker: existingSurveyMarker, viewerId, documentOwnerId })
+        markDocumentOwnerId &&
+        !canModifySurveyMarker({ surveyMarker: existingSurveyMarker, viewerId, documentOwnerId: markDocumentOwnerId })
       ) {
         console.warn('[App] handleSurveyMarkerBoundsChange blocked by ownership gate', {
           pageNumber,
@@ -34176,7 +34183,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
         )),
       };
     });
-  }, [addHistoryCheckpoint, user?.id, documentOwnerId, notifyLockedMarkBlocked]);
+  }, [addHistoryCheckpoint, user?.id, markDocumentOwnerId, markViewerId, notifyLockedMarkBlocked]);
 
   // UX: w53 (2026-09-28, owner: "annotations are annotations") — Survey
   // Markers take part in the family actions every other mark has: a group
@@ -34209,7 +34216,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
     const quietRemoval = (change) => isUndoingRef.current && !now[change.id]?.excelSync;
     // Owner ruling 2026-09-28: Undo / Redo never change a user-locked marker
     // either — only the lock toggle itself (by its author / the owner).
-    const viewerNow = user?.id ?? null;
+    const viewerNow = markViewerId;
     const onlyLockChanges = (change) => {
       const keys = new Set([...Object.keys(change.before || {}), ...Object.keys(change.after || {})]);
       keys.delete('lockedBy');
@@ -34219,7 +34226,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
       const live = now[change.id];
       if (!live || !isUserLocked(live)) return true;
       return change.before != null && change.after != null && onlyLockChanges(change)
-        && canToggleLock({ surveyMarker: live, viewerId: viewerNow, documentOwnerId });
+        && canToggleLock({ surveyMarker: live, viewerId: viewerNow, documentOwnerId: markDocumentOwnerId });
     });
     if (allowed.length < changes.length) notifyLockedMarkBlocked();
     // A survey item an Undo / Redo brings back is app-restored: its "received
@@ -34268,16 +34275,16 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
       }
     }
     return changedIds;
-  }, [selectedModuleId, documentOwnerId, notifyLockedMarkBlocked, user?.id]);
+  }, [selectedModuleId, markDocumentOwnerId, markViewerId, notifyLockedMarkBlocked, user?.id]);
   applySurveyMarkerFamilyActionRef.current = applySurveyMarkerFamilyAction;
 
   const commitSurveyMarkerFamilyPatch = useCallback((patch) => {
     if (!patch || typeof patch !== 'object') return null;
     const current = surveyMarkersRef.current || {};
-    const viewerId = user?.id ?? null;
+    const viewerId = markViewerId;
     const mayEdit = (record) => !isUserLocked(record) && (
-      !viewerId || !documentOwnerId
-      || canModifySurveyMarker({ surveyMarker: record, viewerId, documentOwnerId })
+      !viewerId || !markDocumentOwnerId
+      || canModifySurveyMarker({ surveyMarker: record, viewerId, documentOwnerId: markDocumentOwnerId })
     );
     // Restacking is not moving (same rule as marks): a locked marker may
     // change its place in the stack.
@@ -34364,7 +34371,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
       for (const [id, lockedBy] of Object.entries(patch.locks)) {
         const record = next[id];
         if (!record || changes.some((change) => change.id === id)) continue;
-        if (!canToggleLock({ surveyMarker: record, viewerId, documentOwnerId })) continue;
+        if (!canToggleLock({ surveyMarker: record, viewerId, documentOwnerId: markDocumentOwnerId })) continue;
         if ((record.lockedBy || null) === (lockedBy || null)) continue;
         const toggled = withSurveyMarkerLock(record, lockedBy || null);
         next[id] = toggled;
@@ -34390,7 +34397,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
         const id = String(rawId);
         const record = current[id];
         if (!record || changes.some((change) => change.id === id)) continue;
-        if (!canCommitSurveyMarkerErase({ surveyMarker: record, viewerId, documentOwnerId })) continue;
+        if (!canCommitSurveyMarkerErase({ surveyMarker: record, viewerId, documentOwnerId: markDocumentOwnerId })) continue;
         changes.push({ id, before: record, after: null });
       }
     }
@@ -34398,7 +34405,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
     if (!action) return null;
     applySurveyMarkerFamilyAction(action);
     return action;
-  }, [applySurveyMarkerFamilyAction, documentOwnerId, user?.id]);
+  }, [applySurveyMarkerFamilyAction, markDocumentOwnerId, markViewerId, user?.id]);
   commitSurveyMarkerFamilyPatchRef.current = commitSurveyMarkerFamilyPatch;
 
   // Survey panel Move / Copy (owner 2026-10-26): Survey Markers go to another
@@ -34418,12 +34425,12 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
     if (!(destinationModule?.categories || []).some((cat) => cat?.id === categoryId)) {
       return { ok: false, reason: 'That category is not in the version of the template this document uses.' };
     }
-    const viewerId = user?.id ?? null;
+    const viewerId = markViewerId;
     const plan = planSurveyMarkerTransfer({
       mode, ids, moduleId, categoryId,
       markers: surveyMarkersRef.current || {},
       mayEdit: (record) => !isUserLocked(record) && (
-        !viewerId || !documentOwnerId || canModifySurveyMarker({ surveyMarker: record, viewerId, documentOwnerId })
+        !viewerId || !markDocumentOwnerId || canModifySurveyMarker({ surveyMarker: record, viewerId, documentOwnerId: markDocumentOwnerId })
       ),
       mintId: () => `surveyMarker-${crypto.randomUUID()}`,
       userId: viewerId,
@@ -34441,7 +34448,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
     setSelectedModuleId(moduleId);
     setExpandedCategories((expanded) => ({ ...expanded, [categoryId]: true }));
     return { ok: true, ids: plan.ids };
-  }, [documentLocked, yjsDocRole, user?.id, documentOwnerId, templates, surveyTemplateVersionForDocument, applySurveyMarkerFamilyAction, pushLocalAnnotationHistoryAction, enterSurveyTemplateVersion]);
+  }, [documentLocked, yjsDocRole, user?.id, markDocumentOwnerId, markViewerId, templates, surveyTemplateVersionForDocument, applySurveyMarkerFamilyAction, pushLocalAnnotationHistoryAction, enterSurveyTemplateVersion]);
 
   // Set true by handleSurveyMarkerDeleted once a delete commits; the effect
   // below watches surveyMarkers and re-exports the linked Excel so the
@@ -34496,11 +34503,11 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
           // DENIES for non-owners (fail closed). The old inline chain here
           // failed OPEN on a missing author and lacked the owner override.
           // Saved-marker deletes require resolved viewer and owner identity.
-          const viewerId = user?.id ?? null;
+          const viewerId = markViewerId;
           return canCommitSurveyMarkerErase({
             surveyMarker,
             viewerId,
-            documentOwnerId,
+            documentOwnerId: markDocumentOwnerId,
           });
         });
 
@@ -34508,7 +34515,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
         console.warn('[App] handleSurveyMarkerDeleted blocked by ownership gate', {
           pageNumber,
           annotationId: annotationId || null,
-          viewerId: user?.id || null
+          viewerId: markViewerId
         });
         return;
       }
@@ -34718,7 +34725,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
         });
       }, 100);
     }
-  }, [addHistoryCheckpoint, selectedModuleId, selectedTemplate, surveyMarkers, items, boundsMatch, getCategoryName, getModuleName, getModuleDataKey, pdfFile?.id, user?.id, documentOwnerId, documentSyncEnabled]);
+  }, [addHistoryCheckpoint, selectedModuleId, selectedTemplate, surveyMarkers, items, boundsMatch, getCategoryName, getModuleName, getModuleDataKey, pdfFile?.id, user?.id, markDocumentOwnerId, markViewerId, documentSyncEnabled]);
 
   handleSurveyMarkerDeletedRef.current = handleSurveyMarkerDeleted;
 
@@ -34840,7 +34847,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
     if (documentLocked || yjsDocRole === 'viewer') return { ok: false, reason: 'This document is read-only.' };
     const selected = new Set(categoryIds || []);
     const affected = Object.values(surveyMarkers || {}).filter((marker) => marker.moduleId === selectedModuleId && selected.has(marker.categoryId));
-    if (affected.some((surveyMarker) => !canModifySurveyMarker({ surveyMarker, viewerId: user?.id, documentOwnerId }))) return { ok: false, reason: 'Unlock the affected Survey Markers before moving this category.' };
+    if (affected.some((surveyMarker) => !canModifySurveyMarker({ surveyMarker, viewerId: markViewerId, documentOwnerId: markDocumentOwnerId }))) return { ok: false, reason: 'Unlock the affected Survey Markers before moving this category.' };
     const result = moveSurveyCategories(selectedTemplate, surveyMarkers, selectedModuleId, destinationId, categoryIds);
     if (!result.ok) return result;
     const updatedTemplate = { ...result.template, updatedAt: new Date().toISOString() };
@@ -34877,14 +34884,14 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
     setCategorySelectModeActive(false);
     setSelectedCategories({});
     return { ok: true };
-  }, [requireCurrentSurveyTemplate, selectedTemplate, surveyMarkers, selectedModuleId, handleTemplatesChange, appTemplates, updateSupabaseTemplate, sanitizeTemplateConfig, documentLocked, yjsDocRole, user?.id, documentOwnerId, selectedCategoryId, recordSurveyCategoryTransfer, readSurveyTemplateBinding, storeSurveyTemplateBinding]);
+  }, [requireCurrentSurveyTemplate, selectedTemplate, surveyMarkers, selectedModuleId, handleTemplatesChange, appTemplates, updateSupabaseTemplate, sanitizeTemplateConfig, documentLocked, yjsDocRole, user?.id, markDocumentOwnerId, markViewerId, selectedCategoryId, recordSurveyCategoryTransfer, readSurveyTemplateBinding, storeSurveyTemplateBinding]);
 
   const applySurveyCategoryTransfer = useCallback((id, direction) => {
     if (documentLocked || yjsDocRole === 'viewer') return { ok: false };
     const transfer = surveyCategoryTransfersRef.current.get(id);
     if (!transfer) return { ok: false };
     const currentMarkers = surveyMarkersRef.current || {};
-    if (transfer.markerIds.some((markerId) => currentMarkers[markerId] && !canModifySurveyMarker({ surveyMarker: currentMarkers[markerId], viewerId: user?.id, documentOwnerId }))) return { ok: false };
+    if (transfer.markerIds.some((markerId) => currentMarkers[markerId] && !canModifySurveyMarker({ surveyMarker: currentMarkers[markerId], viewerId: markViewerId, documentOwnerId: markDocumentOwnerId }))) return { ok: false };
     const latest = appTemplates.find((template) => template.id === transfer.before.template.id);
     const plan = planSurveyCategoryTransferRestore({ transfer, direction, markers: currentMarkers, items: surveyCategoryTransferItemsRef.current, latestTemplate: latest });
     if (!plan.ok) return plan;
@@ -34907,7 +34914,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
       if (next.supabaseId) updateSupabaseTemplateRow(next.supabaseId, { config: sanitizeTemplateConfig(next), updated_at: next.updatedAt }).catch((error) => { console.warn('Could not save category history:', error); showToast('Category restored here. Could not save its shared template.', 'error'); });
     }
     return { ok: true };
-  }, [documentLocked, yjsDocRole, user?.id, documentOwnerId, appTemplates, onTemplatesChange, updateSupabaseTemplateRow, sanitizeTemplateConfig, storeSurveyTemplateBinding, readSurveyTemplateBinding]);
+  }, [documentLocked, yjsDocRole, user?.id, markDocumentOwnerId, markViewerId, appTemplates, onTemplatesChange, updateSupabaseTemplateRow, sanitizeTemplateConfig, storeSurveyTemplateBinding, readSurveyTemplateBinding]);
   applySurveyCategoryTransferRef.current = applySurveyCategoryTransfer;
 
   // Owner 2026-10-22: Smart fill tag shapes the user teaches are saved in the
@@ -35070,13 +35077,13 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
     if (!savedSurveyMarker && !pendingSurveyMarker) return false;
     if ((savedSurveyMarker || pendingSurveyMarker)?.locked === true) return false;
     if (!savedSurveyMarker) return true;
-    const viewerId = user?.id ?? null;
+    const viewerId = markViewerId;
     return canCommitSurveyMarkerErase({
       surveyMarker: savedSurveyMarker,
       viewerId,
       documentOwnerId: eraseDocumentOwnerId,
     });
-  }, [eraseDocumentOwnerId, newSurveyMarkersByPage, user?.id]);
+  }, [eraseDocumentOwnerId, newSurveyMarkersByPage, markViewerId]);
 
   const handleDeleteSurveyMarker = useCallback((annotationId) => {
     if (!annotationId) return;
@@ -35216,13 +35223,13 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
   const deleteRailMarkers = useCallback((ids, label) => {
     // A lock or removal can arrive after the rail rendered its selection.
     if (documentLocked || yjsDocRole === 'viewer' || !ids.every(id => canCommitSurveyMarkerErase({
-      surveyMarker: surveyMarkersRef.current?.[id], viewerId: user?.id, documentOwnerId,
+      surveyMarker: surveyMarkersRef.current?.[id], viewerId: markViewerId, documentOwnerId: markDocumentOwnerId,
     }))) return;
     const before = historyCheckpointSeqRef.current;
     handleDeleteSurveyMarkers(ids);
     const checkpointId = historyCheckpointSeqRef.current;
     if (checkpointId > before) setMarkerOffer({ ids, label, checkpointId, documentId: pdfFile?.id });
-  }, [handleDeleteSurveyMarkers, pdfFile?.id, documentLocked, yjsDocRole, user?.id, documentOwnerId]);
+  }, [handleDeleteSurveyMarkers, pdfFile?.id, documentLocked, yjsDocRole, user?.id, markDocumentOwnerId, markViewerId]);
 
   const markerStepCurrent = useCallback((offer, markers = surveyMarkersRef.current) => isCurrentMarkerDelete(offer, {
     sequence: historyCheckpointSeqRef.current,
@@ -35439,14 +35446,14 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
   const copyFamilySelection = useCallback((pageNumber, selection, mode = 'copy') => {
     if (mode === 'cut' && familyEditsBlocked()) return false;
     const collected = collectFamilySelection(pageNumber, selection);
-    const viewerId = user?.id ?? null;
+    const viewerId = markViewerId;
     // RULED 2026-09-28 owner: open editing + lock — Cut takes ANY mark (own
     // or someone else's, no confirmation); only user-locked items stay (a
     // lock holds even before the ids are known). The clipboard matches what
     // is removed.
     const mayCut = (annotation) => !isUserLocked(annotation) && (
-      !viewerId || !documentOwnerId
-      || canModify({ annotation, viewerId, documentOwnerId }));
+      !viewerId || !markDocumentOwnerId
+      || canModify({ annotation, viewerId, documentOwnerId: markDocumentOwnerId }));
     const indices = mode === 'cut'
       ? collected.indices.filter((index) => mayCut(collected.objects[index]))
       : collected.indices;
@@ -35456,8 +35463,8 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
     // shows it as "Not on page"); Paste puts the SAME item back on a page.
     const markers = mode === 'cut'
       ? collected.markers.filter((m) => !isUserLocked(m.record) && (
-        !viewerId || !documentOwnerId
-        || canModifySurveyMarker({ surveyMarker: m.record, viewerId, documentOwnerId })))
+        !viewerId || !markDocumentOwnerId
+        || canModifySurveyMarker({ surveyMarker: m.record, viewerId, documentOwnerId: markDocumentOwnerId })))
       : collected.markers;
     const lockedLeft = mode === 'cut'
       && (indices.length < collected.indices.length
@@ -35501,7 +35508,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
     setSelectedCalloutIds(new Set());
     setPendingSvgSelection({ pageNumber, annotationIndex: null, surveyMarkerIds: [], tick: Date.now() });
     return true;
-  }, [collectFamilySelection, documentOwnerId, handleSaveAnnotations, showToast, user?.id]);
+  }, [collectFamilySelection, markDocumentOwnerId, markViewerId, handleSaveAnnotations, showToast, user?.id]);
 
   // ---------------------------------------------------------------------------
   // Owner ruling 2026-09-28 — Lock / Unlock (right-click, one mark or a whole
@@ -35513,10 +35520,10 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
   // reloads like any other field. One save per page = one Undo step.
   // ---------------------------------------------------------------------------
   const handleToggleMarkLock = useCallback((pageNumber, selection = {}, lock = true) => {
-    const viewerId = user?.id ?? null;
+    const viewerId = markViewerId;
     if (!viewerId || pageNumber == null || familyEditsBlocked()) return false;
     const lockedBy = lock ? viewerId : null;
-    const mayToggle = (annotation) => canToggleLock({ annotation, viewerId, documentOwnerId });
+    const mayToggle = (annotation) => canToggleLock({ annotation, viewerId, documentOwnerId: markDocumentOwnerId });
     const wants = (object) => (lock ? !isUserLocked(object) : isUserLocked(object));
     const byPage = annotationsByPageRef.current || {};
     const indexSet = new Set((selection.indices || []).filter((i) => Number.isInteger(i)));
@@ -35561,7 +35568,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
       const id = String(rawId);
       const record = surveyMarkersRef.current?.[id];
       if (!record || !(lock ? !record.lockedBy : Boolean(record.lockedBy))) continue;
-      if (!canToggleLock({ surveyMarker: record, viewerId, documentOwnerId })) {
+      if (!canToggleLock({ surveyMarker: record, viewerId, documentOwnerId: markDocumentOwnerId })) {
         refusedCount += 1;
         continue;
       }
@@ -35593,7 +35600,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
         : 'Only its author or the document owner can unlock this.', 'info');
     }
     return changedCount > 0;
-  }, [documentOwnerId, handleSaveAnnotations, showToast, user?.id]);
+  }, [markDocumentOwnerId, markViewerId, handleSaveAnnotations, showToast, user?.id]);
 
   // Layers beta: "Move to layer" on the mark menu (Drawboard's Change layer).
   // Writes the picked marks' (and callouts') layerId; Survey Markers have no
@@ -36550,8 +36557,8 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
     surveyReady: Boolean(showSurveyPanel && selectedTemplate),
     pageSizes,
     getMarkers: () => surveyMarkersRef.current || {},
-    viewerId: user?.id ?? null,
-    documentOwnerId,
+    viewerId: markViewerId,
+    documentOwnerId: markDocumentOwnerId,
     pdfDoc,
     ocrStateByPage,
     commitMobileSurveyMarker,
@@ -40087,7 +40094,7 @@ ${pageBlocks}
       surveyTemplateVersionForDocument,
       reorderSurveyModules: handleReorderSurveyModules,
       canEditSurveyCategories: !documentLocked && yjsDocRole !== 'viewer' && !surveyTemplateIsRetained,
-      canModifySurveyMarkerItem: (id) => !documentLocked && yjsDocRole !== 'viewer' && canModifySurveyMarker({ surveyMarker: surveyMarkers[id], viewerId: user?.id, documentOwnerId }),
+      canModifySurveyMarkerItem: (id) => !documentLocked && yjsDocRole !== 'viewer' && canModifySurveyMarker({ surveyMarker: surveyMarkers[id], viewerId: markViewerId, documentOwnerId: markDocumentOwnerId }),
       duplicateSurveyMarker: (id) => { const marker = surveyMarkers[id]; if (marker?.pageNumber) duplicateFamilySelection(marker.pageNumber, { markerIds: [id] }); },
       documentSyncEnabled,
       expandedCategories,
@@ -40254,7 +40261,8 @@ ${pageBlocks}
     surveyTemplateIsRetained,
     documentLocked,
     yjsDocRole,
-    documentOwnerId,
+    markDocumentOwnerId,
+    markViewerId,
     duplicateFamilySelection,
     documentSyncEnabled,
     expandedCategories,
@@ -40852,8 +40860,8 @@ ${pageBlocks}
         familyClipboard,
         pasteFamilyAt,
         saveFamilyToLibrary: markLibraryEnabled ? saveFamilyToLibrary : null,
-        viewerId: user?.id ?? null,
-        documentOwnerId,
+        viewerId: markViewerId,
+        documentOwnerId: markDocumentOwnerId,
         selectedCalloutIds,
         // Owner 2026-10-07: right-click / long-press a bare page under Pan or
         // Select = the Pages tab's page menu (sidebar/pageMenuItems.js).
@@ -41754,8 +41762,8 @@ ${pageBlocks}
                                 setSelectedCalloutId={setSelectedCalloutId}
                                 onDeleteSelectedCallouts={handleDeleteSelectedCallouts}
                                 canEraseSurveyMarker={canEraseSurveyMarker}
-                                viewerId={user?.id ?? null}
-                                documentOwnerId={documentOwnerId}
+                                viewerId={markViewerId}
+                                documentOwnerId={markDocumentOwnerId}
                                 clipboardCallout={clipboardCallout}
                                 clipboardCalloutType={clipboardCalloutType}
                                 onCutCallout={handleCutCallout}
@@ -42268,8 +42276,8 @@ ${pageBlocks}
                                   // Phase 35 Plan 03 — per-user delete authority. viewerId
                                   // + documentOwnerId thread the marquee post-filter and
                                   // click hit-test gate inside useSVGInteraction.
-                                  viewerId={user?.id ?? null}
-                                  documentOwnerId={documentOwnerId}
+                                  viewerId={markViewerId}
+                                  documentOwnerId={markDocumentOwnerId}
                                   // Phase 35 Plan 04 — bulk-delete interceptor. Routes
                                   // deleteSelected through buildBulkDeletePlan so the
                                   // ConfirmDeleteModal/UndoToast layer can confirm and
