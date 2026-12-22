@@ -1,4 +1,4 @@
-// KAL-618 (Nightly flag 'suite'): a template Category carries Category Types.
+// KAL-618 (flag 'suite'): a template Category carries Category Types.
 // Add two Types to Camera, save, and they are on the template with library
 // links; a repeat name is refused in words; a Type can be removed.
 import { randomUUID } from 'node:crypto';
