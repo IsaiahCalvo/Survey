@@ -4537,10 +4537,18 @@ const SVGAnnotationLayerBody = memo(({
     const preview = counterHandlePreviewRef.current;
     if (!preview) return;
     if (selectedIds?.has?.(preview.annotationIndex)) return;
-    commitCounterHandlePreview(preview);
+    if (!preview.committed) commitCounterHandlePreview(preview);
     counterHandlePreviewRef.current = null;
     setCounterHandlePreview(null);
   }, [commitCounterHandlePreview, selectedIds]);
+
+  // A finished turn is saved on release; its preview stays only until the
+  // saved angle comes back, so the pin never blinks to its old angle.
+  useEffect(() => {
+    if (!counterHandlePreviewRef.current?.committed || counterRotateDragRef.current) return;
+    counterHandlePreviewRef.current = null;
+    setCounterHandlePreview(null);
+  }, [annotations]);
 
   // Issue 4 flicker fix: handleRotationInputHoverChange is a child callback,
   // so its identity matters — every reference change invalidates the child's
@@ -9708,10 +9716,16 @@ const SVGAnnotationLayerBody = memo(({
                   const drag = counterRotateDragRef.current;
                   counterRotateDragRef.current = null;
                   try { e.currentTarget.releasePointerCapture(e.pointerId); } catch {}
-                  if (!drag || drag.annotationIndex !== selectedIndex) return;
+                  const preview = counterHandlePreviewRef.current;
+                  if (!drag || !preview || drag.annotationIndex !== selectedIndex) return;
+                  // Saved on release, so Undo takes back the turn, not the pin.
+                  counterHandlePreviewRef.current = { ...preview, committed: true };
+                  commitCounterHandlePreview(preview);
                 },
                 onPointerCancel: () => {
                   counterRotateDragRef.current = null;
+                  counterHandlePreviewRef.current = null;
+                  setCounterHandlePreview(null);
                 },
           };
           return (
