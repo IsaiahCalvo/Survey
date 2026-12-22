@@ -4,7 +4,7 @@
 // publishes), so sync, Excel rows, auto-entity and role checks behave exactly
 // as if the person had tapped. Every write returns a change with an undo.
 import { isFailAnswer, lineWasSaid, linesCover, saidFine, withoutFaults } from './saidLines.js';
-import { APP_ONLY_KINDS, answerSetFor, itemAnswerHint, itemAnswerSpec, itemKind, typedAnswer } from '../services/answerSets.js';
+import { APP_ONLY_KINDS, answerSetFor, isItemIssue, itemAnswerHint, itemAnswerSpec, itemKind, typedAnswer } from '../services/answerSets.js';
 import { categoriesOf, checklistOf, entitiesOf, itemText, modulesOf } from '../services/templateConfigShape.js';
 import { MARK_COLOR_HEX, normalizeItemName, scoreItemName } from '../../supabase/functions/_shared/surveyAgentSpec.js';
 import { markBox, visiblePageBox } from './planView.js';
@@ -265,6 +265,41 @@ const squash = (text) => String(text || '').toLowerCase().replace(/[^a-z0-9]+/g,
 // Live talk: new words are being written down, so nothing is known yet.
 const TURN_PENDING = Symbol('turn words pending');
 
+// Whether the words take something back ("undo that", "no, D-118", "I meant
+// 118"). The real model once pressed Undo for "delete C-1-02", which would
+// have wiped the last answers on another item.
+const TAKES_BACK = /^\W*(no|nope|nah|not|wait|oops|sorry|actually)\b|\b(undo|undid|revert|roll ?back|take (it|that|this|them|those) back|take back|put (it|that|them) back|go back|back out|scratch|strike that|never ?mind|forget (it|that)|cancel|wrong|mistake|meant|mean|incorrect|not right|that'?s not|isn'?t|wasn'?t|didn'?t|should|instead|correction|that was|it was)\b/i;
+const DELETE_ASK = /^\W*(?:(?:please|can you|could you|ok|okay|hey|just|now)\W+)*(?:delete|remove|erase|get rid of)\b(.*)$/i;
+
+/**
+ * The item a message asks to delete ("delete C-1-02", "remove the camera
+ * C-1-02 please"), or null. Only when nothing but the item is named:
+ * "remove the note on D-117" and "remove the lock on D-117" are not this.
+ */
+export function deleteAskedFor(text, { names = [], kinds = [] } = {}) {
+  const rest = String(text || '').split('\n')[0].match(DELETE_ASK)?.[1];
+  if (!rest) return null;
+  const said = squash(rest);
+  const filler = ['the', 'this', 'that', 'item', 'marker', 'please', 'called', 'named', 'fromthe', 'from', 'plan', 'survey', 'it', ...kinds.map(squash)]
+    .filter(Boolean).sort((a, b) => b.length - a.length);
+  for (const name of [...names].sort((a, b) => String(b).length - String(a).length)) {
+    const tag = squash(name);
+    const at = tag ? said.indexOf(tag) : -1;
+    if (at < 0) continue;
+    // Longest word first, off the front, until only the item is left.
+    const onlyFiller = (part) => {
+      let left = part;
+      for (let word = ' '; left && word;) {
+        word = filler.find((w) => left.startsWith(w));
+        if (word) left = left.slice(word.length);
+      }
+      return !left;
+    };
+    return onlyFiller(said.slice(0, at)) && onlyFiller(said.slice(at + tag.length)) ? String(name) : null;
+  }
+  return null;
+}
+
 /**
  * The add rule, plain and the same for every model: a tag the person said
  * themselves ("D-119 cables are pulled") that isn't in the survey is not
@@ -314,6 +349,11 @@ function heldText(notSaid, faultOnly, faultHeld, fault, set) {
     faultOnly.length ? `${quote(faultOnly)} came up only in "${fault}", a fault.` : '',
     faultHeld || faultOnly.length ? `A fault never sets "${pass}".` : '',
   ].filter(Boolean).join(' ');
+}
+
+// Lines all_lines left open because the item's own note says they are faulty.
+function noteFaultText(lines) {
+  return `Left open: ${lines.map((t) => `"${t}"`).join(', ')}, because this item's note says there is a fault there. Tell them, and ask if it is fixed.`;
 }
 
 export function createSurveyAgentToolbox({
@@ -469,6 +509,16 @@ export function createSurveyAgentToolbox({
     return activeChecklist(entry.category).some((l) => offerKey(itemText(l)) === key) && !offerKey(words).includes(key);
   };
   const ECHO_NOTE = 'That note is only a checklist line\'s own words, which the person did not say, so it was not written. Write what they said in their words, or answer the line.';
+  // One message is one note: the model wrote "No power." on its own, then
+  // again beside the answer, and the item's note said it twice.
+  const notedThisTurn = new Set();
+  const notedAlready = (itemId, note) => {
+    const key = `${itemId} ${offerKey(note)}`;
+    if (notedThisTurn.has(key)) return true;
+    notedThisTurn.add(key);
+    return false;
+  };
+  const NOTED_TEXT = 'That note is already on the item from this message, so it was not added twice.';
   // On a plan without templates (Free) the agent says that plainly, not
   // "the template is not editable" (#2287 tester note).
   const PLAN_NO_TEMPLATES = "This plan can't save template changes; Pro, Enterprise and Developer plans can. Tell the person that in those words, do not offer, and keep it in the note.";
@@ -499,6 +549,7 @@ export function createSurveyAgentToolbox({
   // What the person said this turn (runSurveyAgentTurn, live talk), for the
   // add rule in create_item. null: not known, so the rule stays out.
   let turnText = null;
+  let english = true;
   let correction = null;
   let markupOpenedThisTurn = false;
   const extras = new Map((extraTools || []).map((t) => [String(t.name).replace(/^survey_/, ''), t]));
@@ -1089,6 +1140,22 @@ export function createSurveyAgentToolbox({
           faultOnly.push(...activeChecklist(entry.category).filter((l) => faultLines.has(l.id)).map((l) => itemText(l)));
         }
       }
+      // "Mark the door installed" on an item whose own note says "No power":
+      // that line stays open unless they name it now, or the item ends up
+      // complete against its note.
+      const noteFault = [];
+      const noteWords = noteTextOf(marker.note);
+      if (allLines && entry && !isFailAnswer(setValues, allLines)) {
+        const shared = [nameOf(marker), entry.category?.name, entry.module?.name].filter(Boolean);
+        const spoken = withoutFaults(noteWords);
+        for (const l of activeChecklist(entry.category)) {
+          if (faultLines.has(l.id) || marker.checklistResponses?.[l.id]?.selection || named.some((a) => a?.checklist_item_id === l.id)) continue;
+          if (!lineWasSaid(itemText(l), noteWords, { shared }) || lineWasSaid(itemText(l), spoken, { shared })) continue;
+          if (lineWasSaid(itemText(l), heardNow ?? (typeof turnText === 'string' ? turnText : ''), { shared })) continue;
+          faultLines.add(l.id);
+          noteFault.push(itemText(l));
+        }
+      }
       // "Lock installed, yes" is never an N, whatever the model sent (#2276).
       if (heardNow != null && !canMove && (named.length || allLines)) {
         const fineLines = new Map(categoryIndex(b.template).list.flatMap(({ category }) => activeChecklist(category)).map((l) => [l.id, itemText(l)]));
@@ -1176,6 +1243,9 @@ export function createSurveyAgentToolbox({
       const kept = alone ? rest.filter((l) => responses[l.id]?.selection) : [];
       const keptIds = new Set(kept.map((l) => l.id));
       const list = [...own, ...rest.filter((l) => !keptIds.has(l.id)).map((l) => ({ checklist_item_id: l.id, value: allLines }))];
+      if (alone && !list.length && noteFault.length) {
+        throw new ToolError(`Nothing set: ${noteFaultText(noteFault)}`);
+      }
       if (alone && !list.length) {
         throw new ToolError(`Every line of ${nameOf(marker)} already has an answer, and all_lines alone never changes one. Name each line to change. Nothing changed.`);
       }
@@ -1209,7 +1279,8 @@ export function createSurveyAgentToolbox({
         b.setAnswers(itemId, list.map((a) => ({ checklistItemId: a.checklist_item_id, value: a.value })));
         said.push(list.map((a) => `${itemText(checklist.get(a.checklist_item_id))} = ${a.value}`).join('; '));
       }
-      if (addition) {
+      const noteAgain = addition && notedAlready(itemId, addition);
+      if (addition && !noteAgain) {
         const beforeText = noteTextOf(marker.note).trimEnd();
         fields.push({ type: 'note', before: clone(marker.note), afterText: beforeText ? `${beforeText}\n${addition}` : addition, afterMedia: mediaCountOf(marker.note) });
         b.updateNote(itemId, (prev) => {
@@ -1218,8 +1289,8 @@ export function createSurveyAgentToolbox({
         });
         said.push(`note "${addition.length > 80 ? `${addition.slice(0, 77)}...` : addition}"`);
       }
-      const what = [list.length ? `${list.length} answer${list.length === 1 ? '' : 's'}` : '', addition ? 'a note' : ''].filter(Boolean).join(' and ');
-      const ownChange = list.length || addition
+      const what = [list.length ? `${list.length} answer${list.length === 1 ? '' : 's'}` : '', addition && !noteAgain ? 'a note' : ''].filter(Boolean).join(' and ');
+      const ownChange = list.length || (addition && !noteAgain)
         ? { itemId, documentId: b.documentId || null, label: `${nameOf(marker)}: ${said.join('; ')}`, fields }
         : null;
       const elsewhereText = siblingChanges.map((c) => c.text).join(' ');
@@ -1236,8 +1307,10 @@ export function createSurveyAgentToolbox({
           what ? `Set ${what} on ${nameOf(marker)}${idNote}.` : '',
           keptText,
           notSaid.length || faultOnly.length ? `Not set: ${heldText(notSaid, faultOnly, faultHeld, fault, setValues)}` : '',
+          noteFault.length ? noteFaultText(noteFault) : '',
           fineHeld,
           echoed ? ECHO_NOTE : '',
+          noteAgain ? NOTED_TEXT : '',
           elsewhereText,
           entitySet ? (what ? entitySet.content : entitySet.content.replace(/\.$/, `${idNote}.`)) : '',
         ].filter(Boolean).join(' '),
@@ -1254,6 +1327,7 @@ export function createSurveyAgentToolbox({
       const addition = String(text || '').trim();
       if (!addition) throw new ToolError('The note text is empty.');
       if (echoesLine(addition, categoryIndex(b.template).find(marker.moduleId, marker.categoryId))) throw new ToolError(ECHO_NOTE);
+      if (notedAlready(itemId, addition)) return { content: NOTED_TEXT };
       const beforeText = noteTextOf(marker.note).trimEnd();
       const field = {
         type: 'note',
@@ -1534,6 +1608,7 @@ export function createSurveyAgentToolbox({
       if (floorKey && !all.some((m) => floorKeyOf(m.floor))) {
         throw new ToolError('No item in this survey has a floor set, so I cannot tell floors apart. Ask which page that floor is on.');
       }
+      const answers = answerSetFor(b.template);
       const items = Object.entries(b.markers || {})
         .filter(([, m]) => m && (onPage == null || m.pageNumber === onPage))
         .filter(([, m]) => !kind || m.categoryId === kind.category.id)
@@ -1543,12 +1618,18 @@ export function createSurveyAgentToolbox({
           const responses = m.checklistResponses || {};
           const checklist = entry ? shownLines(entry.category, responses) : [];
           const missing = checklist.filter((c) => !responses[c.id]?.selection).map(itemText);
-          return { id, name: nameOf(m), total: checklist.length, missing };
+          // A fail answer is an answer, so the item counts as done; the
+          // issue is said beside it, as the walk summary does.
+          const issues = checklist
+            .filter((c) => isItemIssue(c, answers, responses[c.id]?.selection))
+            .map((c) => `${itemText(c)} = ${responses[c.id].selection}`);
+          return { id, name: nameOf(m), total: checklist.length, missing, issues };
         })
         .sort((x, y) => x.name.localeCompare(y.name, undefined, { numeric: true }));
       const done = items.filter((i) => !i.missing.length);
       const notStarted = items.filter((i) => i.total && i.missing.length === i.total);
       const partly = items.filter((i) => i.missing.length && i.missing.length < i.total);
+      const withIssues = items.filter((i) => i.issues.length);
       const names = (list) => list.slice(0, STATUS_LIST_MAX).map((i) => i.name);
       return {
         content: out({
@@ -1560,6 +1641,12 @@ export function createSurveyAgentToolbox({
             count: partly.length,
             items: partly.slice(0, STATUS_LIST_MAX).map((i) => ({ name: i.name, missing: i.missing.slice(0, 6) })),
           },
+          ...(withIssues.length ? {
+            with_issues: {
+              count: withIssues.length,
+              items: withIssues.slice(0, STATUS_LIST_MAX).map((i) => ({ name: i.name, issues: i.issues.slice(0, 4) })),
+            },
+          } : {}),
         }),
       };
     },
@@ -1750,6 +1837,10 @@ export function createSurveyAgentToolbox({
     // The chat's own Undo, by voice: "no, that was D-118" or "undo that".
     undo_last_turn() {
       bridge();
+      if (english && typeof turnText === 'string' && turnText.trim() && !TAKES_BACK.test(turnText)) {
+        throw new ToolError('Nothing was taken back: their words do not ask for that. Do what they said; if you think they are correcting you, ask first.');
+      }
+      notedThisTurn.clear();
       correction = null;
       const result = undoLastTurn?.();
       const prior = result?.previousChange;
@@ -1759,20 +1850,33 @@ export function createSurveyAgentToolbox({
       }
       if (!result) throw new ToolError('There is nothing of yours to take back in this chat.');
       const kept = result.kept ? `, ${result.kept} kept because they were changed again since` : '';
-      return { content: `Took back the last changes: ${result.reverted} reverted${kept}.` };
+      // Say which: "show me D-117" then "undo that" takes back an older
+      // change on another item, and the reply must name that one.
+      const what = (result.labels || []).filter(Boolean).slice(0, 6).join(' | ');
+      return { content: `Took back the last changes${what ? ` (${what})` : ''}: ${result.reverted} reverted${kept}.${what ? ' Name what was taken back.' : ''}` };
     },
   };
 
   return {
     /** What the person said this turn; create_item's add rule reads it. */
-    setTurnText(text) {
+    setTurnText(text, { lang = 'en' } = {}) {
       markupOpenedThisTurn = false;
       correction = null;
+      notedThisTurn.clear();
+      english = lang === 'en';
       turnText = typeof text === 'string' ? text : null;
+    },
+    /** A plain note for the model on a message it has no tool for, or ''. */
+    noteForWords(text) {
+      const b = getBridge();
+      const names = Object.values(b?.markers || {}).map((m) => m?.name).filter(Boolean);
+      const name = deleteAskedFor(text, { names, kinds: categoryIndex(b?.template).list.map(({ category }) => category.name) });
+      return name ? `[You have no tool that deletes an item. Change nothing and look nothing up. Tell them you cannot delete ${name}, and that they can pick it on the plan and delete it there.]` : '';
     },
     /** Live talk: the person is speaking and their words aren't in yet. */
     setTurnPending() {
       markupOpenedThisTurn = false;
+      notedThisTurn.clear();
       correction = null;
       turnText = TURN_PENDING;
     },
