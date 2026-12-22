@@ -133,11 +133,12 @@ export async function pickValue(page, scope, name, optionLabel) {
 
 export async function pickMeasureTool(page, tool, { touch = false } = {}) {
   const control = page.locator(`[data-measure-tool="${tool}"]`).filter({ visible: true });
-  if (!(await control.isVisible())) {
-    const group = page.getByRole('button', { name: 'Measure', exact: true });
-    if (touch) await group.tap();
-    else await group.click();
-  }
-  if (touch) await control.tap();
-  else await control.click();
+  const group = page.getByRole('button', { name: 'Measure', exact: true });
+  // One look is not enough: the group can still be closing (Escape) or opening
+  // when it is read, so the click opens nothing or shuts it (#2326). Look
+  // again until the tool stands still and takes the press.
+  await expect(async () => {
+    if (!(await control.isVisible())) await (touch ? group.tap({ timeout: 2_000 }) : group.click({ timeout: 2_000 }));
+    await (touch ? control.tap({ timeout: 2_000 }) : control.click({ timeout: 2_000 }));
+  }).toPass({ timeout: 20_000 });
 }
