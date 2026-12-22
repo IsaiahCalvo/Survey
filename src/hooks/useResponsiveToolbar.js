@@ -9,6 +9,7 @@ import {
   shouldWrapTopBar,
   textRowWidth,
   slotDefinition,
+  leastSubtoolsWidth,
   widestSubtoolsWidth,
   EDGE_CLEARANCE,
 } from '../utils/responsiveToolbar.js';
@@ -297,6 +298,8 @@ export default function useResponsiveToolbar({ hostRef, formatRowRef, enabled, o
       startWidth: startNaturalWidth,
       leftBlockWidth,
       clusterWidth: groupsWidth,
+      // Survey hangs off the icons, so the groups above do not count it.
+      loadoutWidth: surveyRoom + leastSubtoolsWidth(toolGap),
       exportWidth: exportNaturalWidth,
       edgeClearance: Math.max(EDGE_CLEARANCE, toolGap),
     });

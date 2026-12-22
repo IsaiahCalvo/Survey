@@ -9,7 +9,7 @@ import {
 } from '../src/utils/annotationVisibilityRules.js';
 import { planMarkupVisibilityReveal } from '../src/utils/markupVisibilityReveal.js';
 import { renderPathToSvgAttrs } from '../src/utils/svgPathAttrs.js';
-import { shouldWrapTopBar } from '../src/utils/responsiveToolbar.js';
+import { leastSubtoolsWidth, shouldWrapTopBar } from '../src/utils/responsiveToolbar.js';
 import {
   LEFT_PANEL_MIN_WIDTH,
   LEFT_RAIL_WIDTH,
@@ -278,6 +278,17 @@ test('#1859: shouldWrapTopBar stays false on normal desktop and turns true on na
   // Narrow desktop ~505px with Survey mode chip on: wraps cleanly
   assert.equal(shouldWrapTopBar({ barWidth: 505, startWidth: 382, leftBlockWidth: 79, clusterWidth: 164, exportWidth: 64 }), true);
   assert.equal(shouldWrapTopBar({ barWidth: 490, startWidth: 320, leftBlockWidth: 79, clusterWidth: 164, exportWidth: 64 }), true);
+});
+
+test('#2448: the bar wraps before the chosen group\'s tools run under Pin and Share', () => {
+  // Survey mode, measured: chip 400, Pan / Select 79, six groups 228, Pin +
+  // Share + picture 108.
+  const survey = { startWidth: 400, leftBlockWidth: 79, clusterWidth: 228, exportWidth: 108, loadoutWidth: leastSubtoolsWidth(12) };
+  for (const barWidth of [768, 834, 900, 975]) assert.equal(shouldWrapTopBar({ barWidth, ...survey }), true, `${barWidth}px`);
+  for (const barWidth of [1024, 1440]) assert.equal(shouldWrapTopBar({ barWidth, ...survey }), false, `${barWidth}px`);
+  assert.match(read('../src/hooks/useResponsiveToolbar.js'), /loadoutWidth: surveyRoom \+ leastSubtoolsWidth\(toolGap\)/);
+  // The pinned row keeps its 10px at the right edge over the inline padding.
+  assert.match(read('../src/styles.css'), /\[data-toolbar-wrapped="true"\] > \[data-toolbar-export-cluster="true"\] \{[^}]*padding-right: 10px !important;/);
 });
 
 test('#1859: AppShell and styles.css clip horizontal root overflow and isolate top-toolbar scrolling', () => {

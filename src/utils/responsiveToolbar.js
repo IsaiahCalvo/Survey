@@ -88,6 +88,15 @@ export const widestSubtoolsWidth = (toolGap = 6, tools = 8) => {
   return n * 28 + (n - 1) * gap + 17;
 };
 
+/** The least room a loadout can fold down to: its rule and three tools. A row
+ * folds to the armed tool and More (utils/loadoutOverflow.js), but Survey's
+ * three marker tools are one piece (SurveyMarkerModeTools.jsx). One number for
+ * every group, so the bar never wraps or unwraps as you change tools. */
+export const leastSubtoolsWidth = (toolGap = 6) => {
+  const gap = Number.isFinite(toolGap) && toolGap >= 0 ? toolGap : 6;
+  return 17 + 3 * 28 + 2 * gap;
+};
+
 /** The widest formatting row any tool draws: the Arrow tool's colours, rule,
  * width, line style, arrowhead and ends — 485px on the loose gutters,
  * measured live 2026-09-26 (Callout 351, Polyline / Line 287, Text 255, Pen
@@ -339,18 +348,21 @@ export function planTopBar({
  * without overflowing (#1859). At normal desktop widths this is false; on
  * narrow desktop windows (e.g. ~505px with Survey mode on) it wraps the bar
  * into a pinned action row above a horizontally scrollable tool row so
- * scrolling tools never shifts the whole app sideways.
+ * scrolling tools never shifts the whole app sideways. `loadoutWidth` is the
+ * least the chosen group's tools need (#2448: at 768 to 930px in Survey mode
+ * the marker tools ran under Pin and Share, and off the right edge).
  */
 export function shouldWrapTopBar({
   barWidth,
   startWidth = 0,
   leftBlockWidth = 0,
   clusterWidth = 0,
+  loadoutWidth = 0,
   exportWidth = 0,
   edgeClearance = EDGE_CLEARANCE,
 } = {}) {
   if (!Number.isFinite(barWidth) || barWidth <= 0) return false;
-  const needed = 10 + startWidth + START_GAP + leftBlockWidth + clusterWidth + edgeClearance + exportWidth + 10;
+  const needed = 10 + startWidth + START_GAP + leftBlockWidth + clusterWidth + loadoutWidth + edgeClearance + exportWidth + 10;
   return needed > barWidth;
 }
 

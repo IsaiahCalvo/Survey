@@ -4427,7 +4427,7 @@ html.survey-viewer-open #root {
   order: 2;
   flex: 0 0 auto;
   height: var(--chrome-bar-h);
-  padding-right: 10px;
+  padding-right: 10px !important;
 }
 
 #chrome-top-host[data-toolbar-wrapped="true"] .survey-mode-chip {
