@@ -10,6 +10,7 @@
  * (the group's box for several); R is one mark's turn in degrees, clockwise.
  */
 import { getAnnotationBBox, getAnnotationWorldAABB } from './svgBoundingBox.js';
+import { parseTypedNumber } from './typedNumber.js';
 
 export const PROPERTIES_PANEL_EVENT = 'survey:properties-panel';
 export const TRANSFORM_SELECTION_EVENT = 'survey:transform-selection';
@@ -36,9 +37,7 @@ export function wrapDegrees(value) {
 
 /** A typed number, or null when the box holds no number. */
 export function parseTyped(text) {
-  const trimmed = String(text ?? '').trim();
-  if (!trimmed || !/^[-+]?(\d+\.?\d*|\.\d+)$/.test(trimmed)) return null;
-  return Number(trimmed);
+  return parseTypedNumber(text);
 }
 
 export function headerCountText(count) {
