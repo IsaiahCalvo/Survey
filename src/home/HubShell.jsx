@@ -7,6 +7,7 @@ import { useAuth } from '../contexts/AuthContext';
 import AppIcon from '../Icons';
 import DismissBarrier from '../components/DismissBarrier';
 import { useMenuFocus } from '../hooks/useMenuFocus.js';
+import { lastInputWasKeyboard } from '../utils/keyboardModality.js';
 import { presenceInitials } from '../components/presenceIdentity.js';
 import { USER_INITIALS_INK, userColorFill } from '../utils/userColors.js';
 import { openKeyboardShortcuts } from '../utils/keyboardShortcuts.js';
@@ -299,6 +300,15 @@ export const ProfileMenu = ({ userName, userMeta, showArchive = false, showShort
     else setLocalOpen(next);
   };
   const [confirmSignOut, setConfirmSignOut] = useState(false);
+  const signOutRef = useRef(null);
+  // The Sign out row and the "Sign out of Survey?" buttons take each other's
+  // place, which left a keyboard user's focus nowhere (#2526).
+  const hadConfirmRef = useRef(false);
+  useEffect(() => {
+    const swapped = hadConfirmRef.current !== confirmSignOut;
+    hadConfirmRef.current = confirmSignOut;
+    if (swapped && open && lastInputWasKeyboard()) signOutRef.current?.focus({ preventScroll: true });
+  }, [confirmSignOut, open]);
   const ref = useRef(null);
   const menuRef = useRef(null);
   // Back (Android, or the browser's) closes this menu first (#2261).
@@ -430,11 +440,11 @@ export const ProfileMenu = ({ userName, userMeta, showArchive = false, showShort
                   <div className="profile-signout-copy">Sign out of Survey?</div>
                   <div className="profile-signout-buttons">
                     <button type="button" onClick={() => setConfirmSignOut(false)}>Cancel</button>
-                    <button type="button" className="danger" onClick={() => { setOpen(false); onSignOut && onSignOut(); }}>Sign out</button>
+                    <button ref={signOutRef} type="button" className="danger" onClick={() => { setOpen(false); onSignOut && onSignOut(); }}>Sign out</button>
                   </div>
                 </div>
               ) : (
-                <button type="button" role="menuitem" className="hub-menu__item is-danger profile-menu-signout" onClick={() => setConfirmSignOut(true)}>
+                <button ref={signOutRef} type="button" role="menuitem" className="hub-menu__item is-danger profile-menu-signout" onClick={() => setConfirmSignOut(true)}>
                   <Icon name="signout" size={14} color="var(--danger)" />Sign out
                 </button>
               )}
