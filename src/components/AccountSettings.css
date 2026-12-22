@@ -235,19 +235,15 @@
 }
 
 /* One line in a section that has nothing to list yet (or is still loading). */
-.account-panel-note {
-  margin: 0;
-  font-size: 12.5px;
-  line-height: 1.5;
-  color: var(--text-3);
-}
-
+.account-panel-note,
 .account-section-description {
   font-size: 12.5px;
   color: var(--text-3);
-  margin: -8px 0 16px 0;
+  margin: 0;
   line-height: 1.5;
 }
+
+.account-section-description { margin: -8px 0 16px; }
 
 /* UX (KAL-72, revised 2026-10-02): the app's one calm alert (tokens.css
    --alert-*) — a soft destructive tint inside a thin red edge all the way
