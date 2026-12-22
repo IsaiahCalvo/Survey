@@ -139,8 +139,23 @@ function CommitText({ value, onCommit, multiline = false, placeholder, label, di
     setDraft(initial);
     e.currentTarget.blur();
   };
-  useEffect(() => { if (!focused.current) setDraft(value == null ? '' : String(value)); }, [value]);
-  const commit = () => { if ((draft || '') !== initial) onCommit(draft); };
+  // A saved change gets a fresh box, so the browser's own Undo can't bring
+  // back older text and save it over someone else's (#2535).
+  const [saves, setSaves] = useState(0);
+  const saved = useRef(initial);
+  const showSaved = () => {
+    setDraft(initial);
+    if (saved.current !== initial) { saved.current = initial; setSaves((n) => n + 1); }
+  };
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  useEffect(() => { if (!focused.current) showSaved(); }, [initial]);
+  // What the box held when it took focus. Left as it was, it saves nothing,
+  // even if someone else saved new text meanwhile.
+  const before = useRef(initial);
+  const commit = () => {
+    if ((draft || '') === before.current) showSaved();
+    else if ((draft || '') !== initial) onCommit(draft);
+  };
   const common = {
     value: draft,
     placeholder,
@@ -148,17 +163,18 @@ function CommitText({ value, onCommit, multiline = false, placeholder, label, di
     'data-testid': testId,
     disabled,
     className,
-    onFocus: () => { focused.current = true; cancel.current = false; },
+    onFocus: () => { focused.current = true; cancel.current = false; before.current = draft; },
     maxLength: multiline ? 10000 : 200,
     'data-cancel-edit-on-escape': '',
     onBlur: () => { focused.current = false; if (!cancel.current) commit(); },
     onChange: (e) => setDraft(e.target.value),
   };
   if (multiline) {
-    return <textarea {...common} rows={4} onKeyDown={(e) => { if (e.key === 'Escape' && !e.nativeEvent.isComposing) cancelEdit(e); }} />;
+    return <textarea key={saves} {...common} rows={4} onKeyDown={(e) => { if (e.key === 'Escape' && !e.nativeEvent.isComposing) cancelEdit(e); }} />;
   }
   return (
     <input
+      key={saves}
       {...common}
       onKeyDown={(e) => {
         if (e.key === 'Enter' && !e.nativeEvent.isComposing) { e.preventDefault(); e.currentTarget.blur(); }
