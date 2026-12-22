@@ -58,6 +58,7 @@ export async function connectLive({ key, callsUrl, mic }) {
 // How long the voice link may take to open before live talk gives up (#2288).
 export const CONNECT_WAIT_MS = 15000;
 export const LIVE_NO_CONNECT_MESSAGE = 'Live talk could not connect. Try again, or type your question.';
+export const LIVE_MIC_REFUSED_MESSAGE = 'Allow the microphone to use Live talk.';
 export const LIVE_DROPPED_MESSAGE = 'Live talk lost its connection. Start it again, or type your question.';
 
 // How long a tool call waits for the person's words to be written down.
@@ -322,7 +323,10 @@ export function createLiveTalk({ call, makeToolbox, onEvent = () => {}, open = o
         // The mic first: a refused mic costs nothing on the server.
         // Hung up while connecting: stop() already ran, so tidy what came after.
         const hungUp = () => state !== 'connecting';
-        const opened = await open();
+        const opened = await open().catch((err) => {
+          // The browser's own words ("Permission denied") say nothing to do.
+          throw Object.assign(new Error(err?.name === 'NotAllowedError' ? LIVE_MIC_REFUSED_MESSAGE : 'The microphone could not start.'), { code: typeof err?.code === 'string' ? err.code : 'mic_denied' });
+        });
         if (hungUp()) { for (const track of opened.getTracks()) track.stop(); return; }
         mic = opened;
         const session = await call({ action: 'live', ...options });

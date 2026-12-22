@@ -2005,7 +2005,7 @@ export default function SurveyAgentPanel({
             {liveAllowed && (
               <button
                 type="button"
-                className={`survey-agent__icon survey-agent__live${liveState === 'on' ? ' is-on' : ''}`}
+                className={`survey-agent__icon survey-agent__live-button${liveState === 'on' ? ' is-on' : ''}`}
                 aria-pressed={liveState === 'on'}
                 aria-busy={liveState === 'connecting'}
                 data-live-state={liveState}
