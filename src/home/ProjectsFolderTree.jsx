@@ -38,6 +38,7 @@ import PdfPageThumb from './PdfPageThumb.jsx';
 import { presenceInitials } from '../components/presenceIdentity.js';
 import { userColorFill } from '../utils/userColors.js';
 import { countLabel } from './countLabel.js';
+import { searchKey } from '../utils/searchText.js';
 import SectionIconButton, { SectionIconActions, SelectModeButtons } from '../components/SectionIconButton.jsx';
 import SwipeActionsRow, { buildSwipeActions } from '../components/SwipeActionsRow.jsx';
 import { preloadedComponent } from '../utils/preloadedComponent';
@@ -368,8 +369,8 @@ export default function ProjectsFolderTree({
   useEffect(() => { if (showClosed && closedTotal === 0) setShowClosed(false); }, [showClosed, closedTotal]);
 
   const filteredProjects = useMemo(() => {
-    const q = search.trim().toLowerCase();
-    return listedProjects.filter((p) => !q || (p.name || '').toLowerCase().includes(q));
+    const q = searchKey(search).trim();
+    return listedProjects.filter((p) => !q || searchKey(p.name).includes(q));
   }, [listedProjects, search]);
 
   const filtered = useMemo(() => (
@@ -454,9 +455,9 @@ export default function ProjectsFolderTree({
     [openFiles],
   );
   const mobileDrillFiles = useMemo(() => {
-    const q = fileSearch.trim().toLowerCase();
+    const q = searchKey(fileSearch).trim();
     if (!q) return mobileDrillAllFiles;
-    return mobileDrillAllFiles.filter((d) => (d.name || '').toLowerCase().includes(q));
+    return mobileDrillAllFiles.filter((d) => searchKey(d.name).includes(q));
   }, [mobileDrillAllFiles, fileSearch]);
   const selFiles = useVisibleProjectSelection(
     isPhoneLayout() && mobileDrillProject ? mobileDrillFiles : openFiles, filePicks, setSelFiles,

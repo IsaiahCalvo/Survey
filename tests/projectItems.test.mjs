@@ -170,3 +170,17 @@ test('a slow, older save never rewinds updated_at; an old Activity read never re
   const panel = readFileSync(new URL('../src/projectItems/ProjectItemsPanel.jsx', import.meta.url), 'utf8');
   assert.match(panel, /if \(read === eventsReadRef\.current\) setEvents\(res\.events\)/);
 });
+
+test('search finds a whole ID alone and ignores accents (#2529)', () => {
+  const list = [
+    item({ id: 'a', number: 10, title: 'Door' }),
+    item({ id: 'b', number: 100, title: 'Lobby' }),
+    item({ id: 'c', number: 109, title: 'Café ceiling' }),
+    item({ id: 'd', number: 2, title: 'See ISS-10' }),
+  ];
+  const ids = (q) => filterItems(list, { q }).map((i) => i.number);
+  assert.deepEqual(ids('ISS-10'), [10, 2]);
+  assert.deepEqual(ids('iss-1'), [10, 100, 109, 2]);
+  assert.deepEqual(ids('cafe'), [109]);
+  assert.deepEqual(ids('CAFÉ'), [109]);
+});

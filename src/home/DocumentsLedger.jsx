@@ -578,8 +578,7 @@ export default function DocumentsLedger({
       // without it the list sorts exactly as before.
       if (columnsOn) return sortHomeRows(arr, sortKey, sortDir);
     } else {
-      const q = search.trim().toLowerCase();
-      arr = mapped.filter((d) => (!q || (d.name || '').toLowerCase().includes(q) || registerHit(d)) && reviewOk(d) && popoverOk(d));
+      arr = mapped.filter((d) => (matchesHomeSearch(d.name, null, search) || registerHit(d)) && reviewOk(d) && popoverOk(d));
       if (registerOn && (sortKey === 'sheet' || sortKey === 'status')) return sortRegisterRows(arr, sortKey, sortDir, registerSortHelpers);
     }
     const sign = sortDir === 'asc' ? 1 : -1;

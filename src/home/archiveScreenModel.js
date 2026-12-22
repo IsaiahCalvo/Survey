@@ -10,6 +10,7 @@
  */
 
 import { presenceInitials } from '../components/presenceIdentity.js';
+import { searchKey } from '../utils/searchText.js';
 
 /* Filter chips, in display order. 'all' is first and is the default because
    Archive is a small, mixed list — the user usually wants to see everything
@@ -179,9 +180,9 @@ export function sortArchiveItems(items = [], sortKey = 'archived', sortDir = 'de
  * matches, so opening it shows the hit rather than the whole group.
  */
 export function searchArchiveItems(items = [], query = '') {
-  const q = String(query || '').trim().toLowerCase();
+  const q = searchKey(query).trim();
   if (!q) return [...items];
-  const hits = (name) => String(name || '').toLowerCase().includes(q);
+  const hits = (name) => searchKey(name).includes(q);
   const out = [];
   for (const item of items) {
     if (!item) continue;
@@ -200,9 +201,9 @@ export function searchArchiveItems(items = [], query = '') {
  * actually visible instead of hidden behind a collapsed chevron.
  */
 export function matchedOnChildOnly(item, query = '') {
-  const q = String(query || '').trim().toLowerCase();
+  const q = searchKey(query).trim();
   if (!q || !item || item.type !== 'project') return false;
-  return !String(item.name || '').toLowerCase().includes(q);
+  return !searchKey(item.name).includes(q);
 }
 
 /** Search, then filter, then sort — the one list the screen renders and selects over. */

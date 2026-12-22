@@ -6,6 +6,8 @@
    and the screens in HomeLibraryBits.jsx. Each part has its own Nightly flag:
    home-tags, home-shared-views, home-columns. */
 
+import { searchKey } from '../utils/searchText.js';
+
 export const TAG_MAX_LENGTH = 40;
 
 /* Drawboard's tag field: "Separate tags with commas". Spaces round each tag
@@ -87,10 +89,10 @@ export function homeViewCounts(raws, { userId = null, sharedByMeIds = null } = {
 /* Search matches the name, or (with tags on) any of the document's tags,
    like Drawboard's "Keyword and tag search". */
 export function matchesHomeSearch(name, tags, query) {
-  const q = String(query || '').trim().toLowerCase();
+  const q = searchKey(query).trim();
   if (!q) return true;
-  if (String(name || '').toLowerCase().includes(q)) return true;
-  return (tags || []).some((tag) => tag.toLowerCase().includes(q));
+  if (searchKey(name).includes(q)) return true;
+  return (tags || []).some((tag) => searchKey(tag).includes(q));
 }
 
 /* Sorts. Drawboard has Name, Location, Author, Last opened, Created, Last
