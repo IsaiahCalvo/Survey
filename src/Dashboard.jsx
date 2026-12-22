@@ -41,6 +41,7 @@ import { readPdfPageCount, mapUploadsBounded } from './home/pdfUploadWork.js';
 import { checkPickedPdfs, createProjectOutcomeNote, makeAliasSaver, refusedFilesMessage } from './home/pdfPickCheck.js';
 import { DOCUMENT_VERSIONS_CHANGED_EVENT, supersedeDocument } from './services/documentVersionService.js';
 import { isNetworkFailure } from './services/offlineDocuments.js';
+import { uploadUntilStored } from './services/uploadUntilStored.js';
 import { isNoEditAccessError } from './lib/writeRefused.js';
 import { isFeatureOn } from './featureFlags.js';
 import { linkTemplatesForSave, suiteLibraryStore } from './library/suiteLibrary.js';
@@ -117,6 +118,9 @@ const serializeError = (error) => {
     hint: error.hint || null,
   };
 };
+
+// #2425: shown while an open document's upload waits for the signal.
+const UPLOAD_WAITING_TEXT = 'The connection dropped, so this document isn’t in the cloud yet. Keep Survey open: it uploads by itself when the connection is back.';
 
 const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOpenStart, onDocumentOpenEnd, onBack, documents, setDocuments, onLibraryUserChange = null, templates: externalTemplates = [], onTemplatesChange, onShowAuthModal, entities, setEntities }, ref) {
   const fileInputRef = useRef();
@@ -1143,7 +1147,7 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
           setActiveUploads((count) => count + 1);
           try {
             perfUpload.mark(file.name, 'Starting cloud upload');
-            await uploadToStorage(file, projectId || 'general', undefined, contentSha, { objectPath: resolvedDoc.file_path });
+            await storeUploadedBytes(() => uploadToStorage(file, projectId || 'general', undefined, contentSha, { objectPath: resolvedDoc.file_path }), { keepTrying: openAfterUpload });
             perfUpload.mark(file.name, 'Cloud upload complete');
 
             // "Upload as new version": archive the replaced copy only now that
@@ -1183,6 +1187,20 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
     }
   };
   handleUploadClickRef.current = handleUploadClick;
+
+  // Stores an upload's bytes. `keepTrying`: a tab has the file open, so its
+  // bytes are here to send again when the signal is back (#2425).
+  const storeUploadedBytes = async (store, { keepTrying }) => {
+    if (!keepTrying) {
+      await store();
+      return;
+    }
+    const waited = await uploadUntilStored(store, {
+      isNetworkFailure,
+      onWaiting: () => setDashboardError(UPLOAD_WAITING_TEXT),
+    });
+    if (waited) setDashboardError((shown) => (shown === UPLOAD_WAITING_TEXT ? '' : shown));
+  };
 
   // The one upload path for a browser File: the Upload button's file picker
   // and (owner request 2026-10-13) PDFs dropped in from the computer. Same
@@ -1343,7 +1361,7 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
     const stored = (async () => {
       setActiveUploads((count) => count + 1);
       try {
-        await uploadToStorage(file, projectId || 'general', undefined, contentSha, { objectPath: resolvedDoc.file_path });
+        await storeUploadedBytes(() => uploadToStorage(file, projectId || 'general', undefined, contentSha, { objectPath: resolvedDoc.file_path }), { keepTrying: openedBeforeStored });
 
         // "Upload as new version": archive the replaced copy only now that
         // the new bytes are DURABLE in storage — a failed upload must never
