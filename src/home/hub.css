@@ -1851,6 +1851,16 @@ html[data-look="suite"] .survey-hub :is(.nav button, .who > button):active {
     display: none;
   }
 
+  /* The button is a 44px tap box round a 28px outlined one: hover, press and
+     open fill the outlined part, never the tap box (KAL-976, S24). */
+  .survey-hub .documents-mobile-filter:is(:hover, :active, [aria-expanded='true']) {
+    background-color: transparent !important;
+  }
+
+  .survey-hub .documents-mobile-filter[aria-expanded='true'] .documents-mobile-filter-visual {
+    background: var(--surface-3);
+  }
+
   .survey-hub .documents-mobile-filter-visual {
     width: 100%;
     height: 28px;
@@ -1862,6 +1872,7 @@ html[data-look="suite"] .survey-hub :is(.nav button, .who > button):active {
     border: 1px solid var(--border-strong);
     border-radius: 6px;
     background: transparent;
+    transition: background-color var(--state-time, 90ms) var(--state-ease, ease-out);
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -1876,6 +1887,12 @@ html[data-look="suite"] .survey-hub :is(.nav button, .who > button):active {
     border-color: var(--surface-3);
     color: var(--text-1);
   }
+
+  @media (hover: hover) and (pointer: fine) {
+    .survey-hub .documents-mobile-filter:not(.is-filtered, [aria-expanded='true']):hover .documents-mobile-filter-visual { background: var(--hover); }
+  }
+
+  .survey-hub .documents-mobile-filter:active .documents-mobile-filter-visual { background: var(--pressed); }
 
   .survey-hub .documents-mobile-filter-visual span {
     min-width: 0;
@@ -2430,26 +2447,30 @@ html[data-look="suite"] .survey-hub :is(.nav button, .who > button):active {
   }
 
   /* Survey #1845: middle-truncate mobile Documents titles the same way as
-     Project Files so sheets sharing a long job prefix stay distinguishable at 390px. */
+     Project Files so sheets sharing a long job prefix stay distinguishable at 390px.
+     #2709: a name too long for one line puts its end on a second line, so a
+     320px phone shows the start and the end, not "Cha… - B01 First Floor". */
   .survey-hub .mobile-doc-file-name {
     min-width: 0;
     display: flex;
+    flex-wrap: wrap;
     align-items: baseline;
     overflow: hidden;
   }
 
   .survey-hub .mobile-doc-file-name-head {
     min-width: 0;
+    max-width: 100%;
     flex: 0 1 auto;
     overflow: hidden;
     text-overflow: ellipsis;
-    white-space: nowrap;
+    white-space: pre;
   }
 
   .survey-hub .mobile-doc-file-name-tail {
     min-width: 0;
     flex: 0 0 auto;
-    max-width: calc(100% - 1.5em);
+    max-width: 100%;
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: pre;
@@ -2819,18 +2840,21 @@ html[data-look="suite"] .survey-hub :is(.nav button, .who > button):active {
     line-height: 18px;
   }
 
+  .survey-hub .projects-mobile-file-name { flex-wrap: wrap; }
+
   .survey-hub .projects-mobile-file-name-head {
     min-width: 0;
+    max-width: 100%;
     flex: 0 1 auto;
     overflow: hidden;
     text-overflow: ellipsis;
-    white-space: nowrap;
+    white-space: pre;
   }
 
   .survey-hub .projects-mobile-file-name-tail {
     min-width: 0;
     flex: 0 0 auto;
-    max-width: calc(100% - 1.5em);
+    max-width: 100%;
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: pre;

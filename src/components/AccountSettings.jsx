@@ -1552,12 +1552,12 @@ const AccountSettingsForm = ({ isOpen, onClose, initialTab = null }) => {
                         <div className="account-connected-account-icon">
                           {row.key === 'kalvoe'
                             ? <span className="account-connected-account-mark" aria-hidden="true" />
-                            : <Icon name={row.key === 'microsoft' ? 'oneDrive' : 'google'} size={24} />}
+                            : <Icon name={row.key} size={24} />}
                         </div>
                         <div className="account-connected-account-details">
                           <div className="account-connected-account-name">{row.label}</div>
                           <div
-                            className={`account-connected-account-status${row.state === 'linked' || row.state === 'signed-in' ? ' account-connected-account-status-connected' : ''}`}
+                            className="account-connected-account-status"
                             style={row.state === 'reconnect' ? { color: 'var(--warning)' } : undefined}
                           >
                             {row.state === 'reconnect' ? <><Icon name="warningTriangle" size={12} color="var(--warning)" /> </> : null}
@@ -1570,7 +1570,7 @@ const AccountSettingsForm = ({ isOpen, onClose, initialTab = null }) => {
                         <div className="account-connected-account-actions">
                           <button
                             type="button"
-                            className={row.action === 'reconnect' ? 'account-btn-primary' : 'account-btn-secondary'}
+                            className={`${row.action === 'reconnect' ? 'account-btn-primary' : 'account-btn-secondary'} account-btn-sm`}
                             disabled={busy || row.unlinkBlocked}
                             {...(row.unlinkBlocked ? tip('This is how you sign in. Link another account first.', 'below') : {})}
                             onClick={run}

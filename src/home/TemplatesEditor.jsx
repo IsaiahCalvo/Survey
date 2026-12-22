@@ -2669,7 +2669,7 @@ export default function TemplatesEditor({
           </button>
         ) : null}
         <Search
-          placeholder={mobileTemplateOpen ? 'Search template...' : 'Search templates...'}
+          placeholder={mobileTemplateOpen ? 'Search template' : 'Search templates'}
           value={mobileTemplateOpen ? templateContentSearch : search}
           onChange={mobileTemplateOpen ? setTemplateContentSearch : setSearch}
           width="100%"

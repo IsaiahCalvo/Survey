@@ -23,7 +23,7 @@
 */
 import ProjectPlotDrawings from '../projectItems/ProjectPlotDrawings.jsx';
 import { isJobProject } from '../suite/jobProjects.js';
-import { splitFileNameMiddle } from './fileNameDisplay.js';
+import { splitFileNameLines } from './fileNameDisplay.js';
 import { canManageProject, canManageProjectFile, projectSelectionCan, VIEWER_CANNOT_COPY } from './projectFilePermissions.js';
 import { useStorage } from '../hooks/useDatabase';
 import { useOfflineDocumentActions } from './offlineDocumentActions.js';
@@ -1090,7 +1090,7 @@ export default function ProjectsFolderTree({
           </button>
         ) : null}
         <Search
-          placeholder={mobileDrillProject ? 'Search files...' : 'Search projects...'}
+          placeholder={mobileDrillProject ? 'Search files' : 'Search projects'}
           width="100%"
           value={mobileDrillProject ? fileSearch : search}
           onChange={mobileDrillProject ? setFileSearch : setSearch}
@@ -1298,7 +1298,7 @@ export default function ProjectsFolderTree({
     const isChecked = selFiles.has(f.id);
     const ownerId = f.user_id ?? f.owner ?? projectTeam(projectById.get(f.project_id))[0] ?? null;
     const owner = lookupMember(ownerId);
-    const nameParts = splitFileNameMiddle(f.name, siblingNames);
+    const nameParts = splitFileNameLines(f.name, siblingNames);
     /* Selected in the panel is a --surface-3 step and a gold left edge, the same
        cue the desktop file ledger uses. The check box on its own was the only
        mark a picked row carried. */

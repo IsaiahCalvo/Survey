@@ -8,7 +8,7 @@
 .suite-import-account { background: var(--surface-1); border: 1px solid var(--border); border-radius: var(--radius-sm); }
 .suite-import-account-nav { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; padding: 6px 10px; border-bottom: 1px solid var(--border); }
 .suite-import-sources { display: flex; gap: 4px; }
-.suite-import-sources button[aria-pressed="true"] { color: var(--text-1); background: var(--pressed); border-color: var(--border-strong); }
+.suite-import-sources button[aria-pressed="true"] { color: var(--text-1); background: var(--surface-3); border-color: var(--border-strong); }
 .suite-import-results { padding: 8px 10px; }
 .suite-import-list { list-style: none; margin: 0; padding: 0; }
 .suite-import-results .suite-import-list { max-height: 190px; overflow: auto; padding: 2px 3px; }
