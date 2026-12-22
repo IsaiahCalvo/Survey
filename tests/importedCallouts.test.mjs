@@ -104,3 +104,13 @@ test('Survey\'s own callout comes back from its export, and is replaced or remov
     deletedPdfAnnotations: [{ pageNumber: 1, pdfAnnotationId: root.pdfAnnotationId, pdfAnnotationType: root.pdfAnnotationType }],
   })), [], 'a deleted callout takes its leader with it');
 });
+
+test('an Acrobat text box keeps the border only its appearance draws', async () => {
+  const { readFileSync } = await import('node:fs');
+  const bytes = new Uint8Array(readFileSync(new URL('../debug/fixtures/e2e/acrobat-authored-annotations.pdf', import.meta.url)));
+  const doc = await pdfjsLib.getDocument({ data: bytes.slice(), disableWorker: true, verbosity: 0 }).promise;
+  const imported = await quiet(() => importAnnotationsFromPdf(doc, { rawPdfBytes: bytes }));
+  const box = imported.annotationsByPage[1].objects.find((o) => o.type === 'textbox');
+  assert.equal(box.strokeWidth, 1);
+  assert.equal(box.stroke, '#000000');
+});

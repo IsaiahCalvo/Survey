@@ -1260,7 +1260,9 @@ test('stamp with a normal appearance imports as a locked PNG proxy', async () =>
     { left: proxy.left, top: proxy.top, width: proxy.width, height: proxy.height },
     { left: 20, top: 20, width: 80, height: 40 },
   );
-  assert.equal(proxy.opacity, 0.6);
+  // KAL-975: the picture is the stamp's own appearance, which already carries
+  // its opacity. The PDF spec ignores /CA there, so it must not fade it twice.
+  assert.equal(proxy.opacity, 1);
   assert.equal(proxy.angle, 90);
   assert.equal(proxy.lockMovementX, true);
   assert.equal(proxy.lockMovementY, true);

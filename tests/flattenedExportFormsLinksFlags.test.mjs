@@ -124,3 +124,12 @@ test('marks of an older Survey export, with no Print flag, are still burned in a
     assert.ok(fnArray.includes(pdfjsLib.OPS.setStrokeRGBColor), `${actionType} draws the mark`);
   }
 });
+
+test('a dashed circle stays dashed in a flattened file', async () => {
+  const doc = await PDFDocument.create();
+  doc.addPage([200, 200]);
+  const marks = { 1: { objects: [{ id: 'c', type: 'ellipse', left: 40, top: 40, rx: 50, ry: 30, stroke: '#ff0000', strokeWidth: 2, strokeDashArray: [6, 3], fill: 'transparent' }] } };
+  const page = await open(await flatten(await doc.save(), marks, { 1: { width: 200, height: 200 } }));
+  const { fnArray, argsArray } = await page.getOperatorList();
+  assert.ok(fnArray.some((fn, i) => fn === pdfjsLib.OPS.setDash && String(argsArray[i][0]) === '6,3'));
+});

@@ -185,6 +185,7 @@ import {
   padTextHighlightQuad,
   textMarkupHitPath,
 } from '../utils/pdfTextMarkup.js';
+import { screenHighlightOpacity } from '../utils/textMarkupRenderSpec.js';
 import RotationInputField from './RotationInputField';
 import { TRANSFORM_SELECTION_EVENT, canTypeTurn, recolourObject, resizeObjectTo, scaleObjectBy, setLineEndingOn, turnScaleKeyStep, wrapDegrees } from '../utils/selectionProperties.js';
 import { withMarkSubject } from '../utils/markSubject.js';
@@ -8485,7 +8486,7 @@ const SVGAnnotationLayerBody = memo(({
         d={group.quads.map((q) => `M ${q.x1} ${q.y1} L ${q.x2} ${q.y2} L ${q.x4} ${q.y4} L ${q.x3} ${q.y3} Z`).join(' ')}
         fill={group.color}
         fillRule="nonzero"
-        opacity={Math.max(0, Math.min(1, group.opacity))}
+        opacity={screenHighlightOpacity(Math.max(0, Math.min(1, group.opacity)))}
         pointerEvents="none"
         data-uniform-text-markup-mask="true"
       />

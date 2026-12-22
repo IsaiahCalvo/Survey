@@ -7402,7 +7402,10 @@ const drawFlattenedObjectInk = (page, obj, pageHeight, fonts, offset = { x: 0, y
     const xRadius = Math.max(0, rx - borderInset);
     const yRadius = Math.max(0, ry - borderInset);
     const angle = Number(shifted?.angle) || 0;
-    const common = { borderColor: stroke?.color, borderWidth: strokeWidth, color: fill?.color, opacity: fill?.opacity ?? 1, borderOpacity: stroke?.opacity, blendMode: shifted?.globalCompositeOperation === 'multiply' ? BlendMode.Multiply : undefined };
+    const ellipseDash = Array.isArray(shifted?.strokeDashArray) && shifted.strokeDashArray.length > 0
+      ? { borderDashArray: shifted.strokeDashArray.map((v) => Number(v) || 0), borderDashPhase: 0 }
+      : {};
+    const common = { ...ellipseDash, borderColor: stroke?.color, borderWidth: strokeWidth, color: fill?.color, opacity: fill?.opacity ?? 1, borderOpacity: stroke?.opacity, blendMode: shifted?.globalCompositeOperation === 'multiply' ? BlendMode.Multiply : undefined };
     // UX 2026-09-09: an ellipse/circle carrying the Cloud style prints its
     // scalloped edge, exactly like a cloud rect - same shared resolver, same
     // outline and scalloped fill the screen shows.
@@ -7427,6 +7430,7 @@ const drawFlattenedObjectInk = (page, obj, pageHeight, fonts, offset = { x: 0, y
         borderWidth: common.borderWidth,
         borderOpacity: common.borderOpacity,
         blendMode: common.blendMode,
+        ...ellipseDash,
       };
       const drawEllipseWith = (paint) => {
         if (angle) {

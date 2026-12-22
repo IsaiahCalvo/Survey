@@ -2722,6 +2722,8 @@ function applyRawMetadataToAnnotation(annotation, rawMetadata) {
     // reason the borderStyle fix above handles. Falls back to pdf.js's
     // borderWidth only when raw isn't available.
     borderWidth: Number.isFinite(rawMetadata.borderWidth) ? rawMetadata.borderWidth : annotation.borderWidth,
+    // pdf.js says 0 both for "no border" and for "the file does not say".
+    borderWidthUnstated: !Number.isFinite(rawMetadata.borderWidth),
     opacity:
       rawMetadata.opacity
       ?? rawMetadata.CA
@@ -2943,7 +2945,9 @@ function convertStampToImageProxy(annotation, viewport, scale, appearanceDataUrl
   if (typeof appearanceDataUrl !== 'string') return null;
   const rect = convertPdfRectToViewportRect(annotation.rect, viewport, scale);
   if (!rect || rect.width <= 0 || rect.height <= 0) return null;
-  const opacity = Number(annotation.CA ?? annotation.opacity ?? 1);
+  // The picture is the stamp's own appearance, which already carries its
+  // opacity; /CA is only for a stamp drawn here from its name.
+  const opacity = drawnStamp ? Number(annotation.CA ?? annotation.opacity ?? 1) : 1;
   const explicitRotation = Number(annotation.rotation);
   const hasExplicitRotation = Number.isFinite(explicitRotation) && explicitRotation !== 0;
   return {
@@ -4544,7 +4548,9 @@ function convertFreeTextToFabricTextbox(annotation, viewport, scale = 1) {
     : null;
   const appearance = annotation._appearance;
   const fallbackAppearanceColor = appearance?.hasStroke === true
-    ? pdfColorToHex(appearance.strokeColor || annotation.color || [0, 0, 0])
+    // An appearance that strokes without picking a color strokes black. /C is
+    // the box's background there (Acrobat), so it would hide the border.
+    ? pdfColorToHex(appearance.strokeColor || [0, 0, 0])
     : null;
   // Text color: prefer /DS when it exists (Drawboard writes a distinct text
   // color there); fall through to /DA for Acrobat-style PDFs where /DS is
@@ -4596,7 +4602,12 @@ function convertFreeTextToFabricTextbox(annotation, viewport, scale = 1) {
     }
   }
   const fontSize = annotation.defaultAppearanceData?.fontSize || 12;
-  const strokeWidth = getBorderWidth(annotation, 0, { allowExplicitZero: true });
+  // Acrobat often leaves the width out and only draws the border in the
+  // appearance; without this the box loses its border on screen.
+  const paintedStrokeWidth = annotation.borderWidthUnstated && appearance?.hasStroke === true
+    ? getAppearanceStrokeWidth(annotation, viewport, scale) / scale
+    : 0;
+  const strokeWidth = getBorderWidth(annotation, 0, { allowExplicitZero: true }) || paintedStrokeWidth || 0;
   const dashArray = extractAnnotationDashArray(annotation);
   const fillHex = getShapeFillHex(annotation);
   // A callout's appearance also paints its filled arrowhead, so its generic

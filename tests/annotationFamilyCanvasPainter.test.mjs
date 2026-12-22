@@ -147,3 +147,21 @@ test('the painter spec keeps the SVG renderer formulas it twins (drift guard)', 
     assert.ok(spec.includes(line), `textMarkupRenderSpec still has: ${line}`);
   }
 });
+
+// KAL-975: marks sit in a layer that cannot blend with the page on screen, so a
+// full-strength highlight (Acrobat writes these) hid the words under it.
+test('a full-strength highlight never hides its words on screen, and a paler one is untouched', () => {
+  const highlight = (opacity, overlapMode) => ({
+    id: 'hl', type: 'group', fill: '#ffeb3b', opacity,
+    data: { type: 'text-markup', markupType: 'highlight', overlapMode, quads: [quad(10, 20, 50, 10)] },
+  });
+  const alphaOf = (mark) => paint([mark]).calls.find((c) => c.name === 'fill').alpha;
+  assert.equal(alphaOf(highlight(1, 'layered')), 0.5);
+  assert.equal(alphaOf(highlight(1, 'uniform')), 0.5);
+  assert.equal(alphaOf(highlight(0.4, 'layered')), 0.4);
+});
+
+test('a dashed circle keeps its dashes', () => {
+  const { calls } = paint([{ id: 'c', type: 'ellipse', left: 10, top: 10, rx: 30, ry: 20, stroke: '#ff0000', strokeWidth: 2, strokeDashArray: [6, 3] }]);
+  assert.ok(calls.some((c) => c.name === 'setLineDash' && String(c.args[0]) === '6,3'));
+});
