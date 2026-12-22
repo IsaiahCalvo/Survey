@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 
 import {
   buildAtomicTemplatePayload,
@@ -34,7 +34,7 @@ test('database hook forwards only explicit arrays and never normalizes malformed
   assert.doesNotMatch(replaceTemplates, /p_templates: Array\.isArray/);
 });
 
-test('empty template snapshots remain an intentional delete-all operation', async () => {
+test('an empty template snapshot is passed on as it is', async () => {
   let captured;
   await persistTemplateSnapshot({
     ownerId: OWNER_A,
@@ -104,6 +104,22 @@ test('atomic template migration validates ownership and replaces rows in one fun
   assert.match(sql, /DELETE FROM public\.templates/);
   assert.match(sql, /GRANT EXECUTE[^;]+authenticated/s);
   assert.doesNotMatch(sql, /SECURITY DEFINER/i);
+});
+
+// KAL-971: the save erased every template missing from the list it was sent,
+// archived ones and ones made on another device included.
+test('the newest save function never deletes a template and leaves archived ones out of its answer', () => {
+  const dir = new URL('../supabase/migrations/', import.meta.url);
+  const newest = readdirSync(dir).sort()
+    .map((name) => readFileSync(new URL(name, dir), 'utf8'))
+    .filter((sql) => /CREATE OR REPLACE FUNCTION public\.replace_my_templates/i.test(sql))
+    .at(-1);
+  const body = newest.slice(newest.indexOf('AS $$'));
+  assert.doesNotMatch(body, /DELETE\s+FROM/i);
+  assert.match(body, /user_archived_at IS NULL/);
+  assert.match(body, /WHERE id = requested_id AND user_id = caller_id/);
+  assert.match(newest, /SECURITY INVOKER/);
+  assert.match(newest, /REVOKE ALL ON FUNCTION public\.replace_my_templates\(jsonb\) FROM PUBLIC;/);
 });
 
 test('atomic template migration rejects malformed/null payloads before any delete', () => {

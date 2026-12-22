@@ -7,8 +7,13 @@
 // it does not count toward done or Complete. The flag is off on Nightly too
 // until someone turns it on (FEATURE_FLAGS nightlyOn: false).
 import { checklistItemKind, manyPicked } from '../../supabase/functions/_shared/kitShape.js';
+import { isFeatureOn } from '../featureFlags.js';
 
 export const SHOW_IF_VALUE_MAX = 60;
+
+// Read by everything that counts lines outside the card (the reports, the
+// agent, the tap card), so all of them agree with what the card shows.
+export const conditionalLinesOn = () => isFeatureOn('conditional-lines');
 
 /** A line's condition, cleaned: { itemId, value }, or null when it has none. */
 export function showIfOf(item) {
@@ -60,6 +65,13 @@ export function shownChecklist(checklist, responses, { on = true } = {}) {
   return active.filter((item) => shows(item));
 }
 
+/** The editor's words for a condition: the line's name wherever it sits now,
+ * and "an old line" only when it is gone or archived. */
+export function showIfLabel(checklist, cond) {
+  const line = (Array.isArray(checklist) ? checklist : []).find((item) => item && item.archived !== true && item.id === cond.itemId);
+  return line ? `When "${line.text || 'line'}" is ${cond.value}` : `When an old line is ${cond.value}`;
+}
+
 /**
  * What the template editor offers a line as its condition: every answer of
  * each pick-one or Pick many line above it. `answersOf(item)` gives a line's
@@ -70,7 +82,7 @@ export function showIfChoices(checklist, itemId, answersOf) {
   const at = active.findIndex((item) => item.id === itemId);
   return active.slice(0, Math.max(at, 0))
     .filter((item) => ['choice', 'many'].includes(checklistItemKind(item)))
-    .flatMap((item) => (answersOf(item) || []).map((a) => ({ itemId: item.id, value: a.value, label: `When "${item.text || 'line'}" is ${a.value}` })));
+    .flatMap((item) => (answersOf(item) || []).map((a) => ({ itemId: item.id, value: a.value, label: showIfLabel([item], { itemId: item.id, value: a.value }) })));
 }
 
 /**

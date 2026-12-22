@@ -538,7 +538,7 @@ test('A message that hits the per-minute limit waits and sends a moment later, i
   await input.fill('door 117 has no power');
   await input.press('Enter');
 
-  await expect(panel.getByText('Waiting for signal')).toBeVisible({ timeout: 20_000 });
+  await expect(panel.getByText('Waiting to send')).toBeVisible({ timeout: 20_000 });
   await expect(panel.getByRole('status')).toContainText('Busy for a moment. 1 message is waiting and will send shortly.');
   await expect.poll(() => page.evaluate(() => window.__said)).toContain('That was a lot at once. I saved it and will send it in a moment.');
   await expect(panel.getByText('D-117: power is N and I added a note.')).toBeVisible({ timeout: 40_000 });

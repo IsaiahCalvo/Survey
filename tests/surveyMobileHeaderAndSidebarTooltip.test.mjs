@@ -39,18 +39,11 @@ test('#1825: phone project back button has a 44px tap target and >= 8px gap from
     hubCss,
     /\.survey-hub \.projects-mobile-search-actions:has\(> \.projects-mobile-back-button\)\s*\{\s*gap:\s*(?:8|9|10|11|12|14|16)px;/,
   );
-  assert.match(
-    hubCss,
-    /\.survey-hub \.projects-mobile-search-actions > \.projects-mobile-back-button\s*\{[^}]*min-width:\s*44px;[^}]*min-height:\s*44px;[^}]*height:\s*44px;/s,
-  );
-  assert.match(
-    hubCss,
-    /\.survey-hub:has\(\.projects-mobile-search-actions > \.projects-mobile-back-button\):not\(:has\(\.mobile-header-select-actions\)\)\s*\{[^}]*--mobile-header-h:/s,
-  );
-  assert.match(
-    hubCss,
-    /\.survey-hub \.projects-mobile-search-actions:has\(> \.projects-mobile-back-button\) > \.hub-search\s*\{\s*height:\s*44px !important;/,
-  );
+  // The 44px tap band is the shared pad (5px up + 26px + 13px down), so the row
+  // stays as tall as Home's other rows and the header does not jump (KAL-976).
+  assert.match(hubCss, /\.projects-mobile-search-actions \.projects-mobile-back-button::after,\n[^{]*\{\s*inset-block: -5px -13px;/);
+  assert.match(hubCss, /\.projects-mobile-search-actions > \.projects-mobile-back-button \{\s*min-width: 44px;\s*\}/);
+  assert.doesNotMatch(hubCss, /:has\(> \.projects-mobile-back-button\) > \.hub-search/);
 });
 
 test('#1790: desktop sidebar project rows show full project name via shared Tooltip (never native title=)', () => {

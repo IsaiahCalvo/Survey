@@ -59,6 +59,7 @@ import {
   selectAllCheckState,
   selectionModeFromEvent,
 } from './documentSelection.js';
+import { DOCUMENT_NAME_MAX } from './documentNameRules.js';
 import { keyboardControlProps } from '../utils/keyboardActivation.js';
 import { preloadPdfViewerNow } from '../utils/pdfViewerPrefetch.js';
 import { useRowHold } from './rowLongPress.js';
@@ -67,20 +68,25 @@ import {
   matchesHomeSearch, readListView, relativeTime, sortHomeRows, tagCounts, writeListView,
   EDITED_RANGES, HOME_COLUMN_OPTIONS, HOME_FILTER_TEXT, NO_PROJECT, homeColumnKeys, homeFilterActiveCount, passesEditedRange, passesLabelFilter,
   passesProjectFilter, projectFilterKey, readHomeColumns, toggleHomeColumn, toggleInList, writeHomeColumns,
+  formatSize,
 } from './homeLibrary.js';
 import { useHomeExtras } from './homeLibraryData.js';
 import { DocumentsSkeleton, ListRowsSkeleton } from '../components/Skeleton';
 import { clearDocumentsViewRequest, peekDocumentsViewRequest, publishDocumentsRail } from './documentsRail.js';
 import { HOME_VIEW_LABEL, HomeFilterButton, HomeNavSection, ViewCount, HomeTiles, ListViewButton, TagCell, TagPopover } from './HomeLibraryBits.jsx';
 import { ReviewChips, ReviewFields, ReviewLine, useDocumentReviews, useReviewPeople } from './DocumentReviewBits.jsx';
-import { EMPTY_REVIEW_FILTER, REVIEW_STATUSES, passesReviewFilter, reviewFilterIsEmpty, reviewStatusCounts, reviewStatus } from './documentReview.js';
-import { BulkChoiceDialog, RegisterChips, SheetDetailsDialog, SheetLine, disciplineChoices } from './SheetRegisterBits.jsx';
+import { EMPTY_REVIEW_FILTER, ledgerRowHeight, REVIEW_STATUSES, passesReviewFilter, reviewFilterIsEmpty, reviewStatusCounts, reviewStatus } from './documentReview.js';
+import { BulkChoiceDialog, RegisterChips, SheetDetailsDialog, SheetLine, disciplineChoices, hasSheetLine } from './SheetRegisterBits.jsx';
 import { downloadCsv, useSheetRegister } from './sheetRegisterData.js';
 import {
   EMPTY_REGISTER_FILTER, REGISTER_SORTS, disciplineCounts, matchesRegisterSearch, passesRegisterFilter,
   registerCsv, registerCsvName, registerFilterIsEmpty, sheetInfo, sortRegisterRows,
 } from '../sheets/sheetRegister.js';
 import useMenuExit from '../hooks/useMenuExit.js';
+
+/* A whole-pixel line: at the page's 1.4 the row came to 61.58px, and the
+   opaque name cell then rounded over the 1px line under some rows. */
+const rowNameStyle = { fontWeight: 600, fontSize: 13, lineHeight: '18px', whiteSpace: 'nowrap', textOverflow: 'ellipsis', overflow: 'hidden' };
 
 const ledgerHeader = {
   background: 'var(--ink-700)',
@@ -232,14 +238,6 @@ const longDate = (value) => {
     : '—';
 };
 
-const formatSize = (bytes) => {
-  const n = Number(bytes) || 0;
-  if (n >= 1e9) return (n / 1e9).toFixed(2) + ' GB';
-  if (n >= 1e6) return (n / 1e6).toFixed(2) + ' MB';
-  if (n >= 1e3) return (n / 1e3).toFixed(1) + ' KB';
-  return n + ' B';
-};
-
 /* Nightly offline-docs: a small mark beside the name of a document kept on
    this device (Drawboard shows a downloaded badge the same way). */
 function OfflineBadge({ leading = false }) {
@@ -252,7 +250,7 @@ function OfflineBadge({ leading = false }) {
       {...tip('Available offline on this device', 'below')}
       style={{ display: 'inline-flex', alignItems: 'center', marginLeft: leading ? 0 : 6, marginRight: leading ? 5 : 0, flex: 'none', color: 'var(--text-secondary, #6b7280)', verticalAlign: 'middle' }}
     >
-      <Icon name="download" size={12} />
+      <Icon name="availableOffline" size={12} />
     </span>
   );
 }
@@ -467,7 +465,7 @@ export default function DocumentsLedger({
   // status, owner and markup count under each name, chips to filter by them.
   const [reviewOn] = useState(() => isFeatureOn('document-review'));
   const documentIds = useMemo(() => documents.map((d) => d.id), [documents]);
-  const { reviews, save: saveReview } = useDocumentReviews(reviewOn, documentIds);
+  const { reviews, save: saveReview } = useDocumentReviews(reviewOn, documentIds, user?.id);
   // The chip rows that set these filters are hidden by default (owner
   // 2026-12-12); the filters only apply while the chips can be seen.
   const [filterChipsOn] = useState(() => isFeatureOn('home-filter-chips'));
@@ -574,8 +572,7 @@ export default function DocumentsLedger({
       // without it the list sorts exactly as before.
       if (columnsOn) return sortHomeRows(arr, sortKey, sortDir);
     } else {
-      const q = search.trim().toLowerCase();
-      arr = mapped.filter((d) => (!q || (d.name || '').toLowerCase().includes(q) || registerHit(d)) && reviewOk(d) && popoverOk(d));
+      arr = mapped.filter((d) => (matchesHomeSearch(d.name, null, search) || registerHit(d)) && reviewOk(d) && popoverOk(d));
       if (registerOn && (sortKey === 'sheet' || sortKey === 'status')) return sortRegisterRows(arr, sortKey, sortDir, registerSortHelpers);
     }
     const sign = sortDir === 'asc' ? 1 : -1;
@@ -680,8 +677,11 @@ export default function DocumentsLedger({
   const renderTeam = (nameStyle) => teamRows.map((p) => (
     <div key={p.id} style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
       <Avatar initials={initialsOf(p.name)} id={p.id} size={22} />
-      <span style={nameStyle}>{p.isMe ? `${p.name} (you)` : p.name}</span>
-      {p.role === 'owner' && p.name !== 'Owner' ? <span className="meta" style={{ fontSize: 11 }}>Owner</span> : null}
+      {/* A long email takes the line and "Owner" drops under it, never off the pane. */}
+      <span style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', columnGap: 8, minWidth: 0 }}>
+        <span style={{ ...nameStyle, minWidth: 0, overflowWrap: 'anywhere' }}>{p.isMe ? `${p.name} (you)` : p.name}</span>
+        {p.role === 'owner' && p.name !== 'Owner' ? <span className="meta" style={{ fontSize: 11 }}>Owner</span> : null}
+      </span>
     </div>
   ));
   const applySelection = (mode, d) => {
@@ -1360,7 +1360,8 @@ export default function DocumentsLedger({
           : (relativeTime(d.editedMs) || d.touchedAbs || d.lastEditedAbs),
       d.size]
       .filter(Boolean)
-      .join(' · ') || 'No details'
+      // The dot stays with the words before it, so a second line never starts with one.
+      .join('\u00a0· ') || 'No details'
   );
   const openMobileDoc = (d) => {
     if (docSelectMode) { toggleDocSel(d.id); return; }
@@ -1701,7 +1702,7 @@ export default function DocumentsLedger({
                   /* Tiles: no columns to head, so the header is a row of
                      sorts (the same keys the list's headers sort by). */
                   <span className="home-tiles-sorts" style={{ gridColumn: '1 / -2', display: 'flex', alignItems: 'center', gap: 16, padding: '0 14px', overflow: 'hidden' }}>
-                    <span style={{ color: 'var(--text-3)' }}>Sort by</span>
+                    <span style={{ color: 'var(--text-3)', whiteSpace: 'nowrap', flex: 'none' }}>Sort by</span>
                     {HOME_SORTS.filter(([key]) => key !== 'project').map(([key, label]) => (
                       <span key={key} data-home-tile-sort={key} {...clickableProps(() => onHeaderClick(key))} style={{ cursor: 'pointer', userSelect: 'none', whiteSpace: 'nowrap', color: sortKey === key ? 'var(--bone-100)' : 'inherit' }}>{label}{arrow(key)}</span>
                     ))}
@@ -1787,7 +1788,11 @@ export default function DocumentsLedger({
                     onMouseDown={(event) => { if (event.shiftKey || event.metaKey || event.ctrlKey) event.preventDefault(); }}
                     onPointerDown={onRowPointerDown}
                     onClick={(event) => onDesktopRowClick(event, d)}
-                    {...keyboardControlProps()}
+                    // Enter opens the file, as a double-click does; Space picks the row (#2548).
+                    {...keyboardControlProps((event) => {
+                      if (event.key === 'Enter' && !docSelectMode && onOpenDocument) onOpenDocument(d.raw);
+                      else event.currentTarget.click();
+                    })}
                     onContextMenu={(event) => onDesktopRowContextMenu(event, d)}
                     onDoubleClick={(event) => {
                       if (docSelectMode || event.shiftKey || event.metaKey || event.ctrlKey) return;
@@ -1804,10 +1809,14 @@ export default function DocumentsLedger({
                       borderLeft: '2px solid transparent',
                       background: isFilled ? 'var(--ink-600)' : 'transparent',
                       cursor: 'pointer',
-                      // Skip layout/paint for off-screen rows. Intrinsic height ~50px:
-                      // the two-line "last edited" cell dominates the 30px thumbnail.
+                      // Skip layout/paint for off-screen rows. The height held for
+                      // one is its real height, or the rows settle as they draw.
                       contentVisibility: 'auto',
-                      containIntrinsicSize: `0 ${homeCols ? densityRow.height : 50}px`,
+                      containIntrinsicSize: `0 ${homeCols ? ledgerRowHeight({
+                        ...densityRow,
+                        sheetLine: showSheetLine && hasSheetLine(infoById.get(d.id), openItemsOf(d.id)),
+                        review: showReviewLine ? reviews.get(d.id) : null,
+                      }) : 50}px`,
                     }}
                   >
                     <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '0 8px' }}>
@@ -1861,12 +1870,12 @@ export default function DocumentsLedger({
                     <div className="documents-ledger-name-cell" style={stickyCell(isFilled)}>
                       {showReviewLine || showSheetLine ? (
                         <div style={{ minWidth: 0, display: 'flex', flexDirection: 'column' }}>
-                          <span style={{ fontWeight: 600, fontSize: 13, whiteSpace: 'nowrap', textOverflow: 'ellipsis', overflow: 'hidden' }}>{d.name}</span>
+                          <span style={rowNameStyle}>{d.name}</span>
                           {showSheetLine && <SheetLine info={infoById.get(d.id)} openItems={openItemsOf(d.id)} />}
                           {showReviewLine && <ReviewLine review={reviews.get(d.id)} />}
                         </div>
                       ) : (
-                        <span style={{ fontWeight: 600, fontSize: 13, whiteSpace: 'nowrap', textOverflow: 'ellipsis', overflow: 'hidden' }}>{d.name}</span>
+                        <span style={rowNameStyle}>{d.name}</span>
                       )}
                       {offline.isKept(d.id) && <OfflineBadge />}
                     </div>
@@ -2060,7 +2069,7 @@ export default function DocumentsLedger({
                 )}
               </div>
               {/* The row's double-click opens the file too; say so (mouse only). */}
-              <div className="documents-preview-open-hint">Double-click a row to open it</div>
+              <div className="documents-preview-open-hint">Double-click a row or press Enter to open it</div>
             </aside>
           )}
         </div>
@@ -2205,6 +2214,7 @@ export default function DocumentsLedger({
       onClose={() => setRenameTarget(null)}
       title="Rename document"
       initialName={renameTarget?.name || ''}
+      maxLength={DOCUMENT_NAME_MAX}
       onConfirm={(name) => (renameTarget?.device_file ? renameDeviceFile(renameTarget, name) : onRename?.(renameTarget, name))}
     />
     {docMenu && !staleDocMenu && (() => {

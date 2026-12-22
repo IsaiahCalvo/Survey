@@ -122,7 +122,7 @@ test('#1624: Shift / Ctrl / Cmd on an Annotations row adds to the pick or takes 
 test('#1636: the extra-name question comes before the bytes go back up', () => {
   const all = read('src/Dashboard.jsx');
   const src = all.slice(all.indexOf('const uploadBrowserPdf = async'));
-  const ask = src.indexOf('if (askDuplicates) await maybeOfferAlias(resolvedDoc, file.name, contentSha);');
+  const ask = src.indexOf('if (askDuplicates) await maybeOfferAlias(resolvedDoc, file.name, contentSha, wantsOpen());');
   const heal = src.indexOf(".upload(resolvedDoc.file_path, file, { upsert: true, contentType: 'application/pdf' })");
   assert.ok(ask > 0 && heal > 0 && ask < heal);
 });
@@ -131,4 +131,12 @@ test('#1635: the unsaved dot holds while "Up to date" waits to confirm', () => {
   const src = read('src/PDFViewer.jsx');
   assert.match(src, /const holdDot = Boolean\(confirmTimer\) \|\| opening;/);
   assert.match(src, /if \(unsaved && holdDot\) return unsaved;/);
+});
+
+test('the same-file dialog says a document opens only when it will (#2450)', () => {
+  const modal = readFileSync(new URL('../src/components/DuplicateUploadModal.jsx', import.meta.url), 'utf8');
+  assert.match(modal, /so \$\{willOpen \? 'that document will be opened' : 'Survey keeps one copy'\}\. Keep/);
+  const dash = readFileSync(new URL('../src/Dashboard.jsx', import.meta.url), 'utf8');
+  assert.match(dash, /willOpen=\{duplicateModal\?\.willOpen !== false\}/);
+  assert.match(dash, /pressed Open existing, so it opens[^\n]*\n\s*await handleDocumentClick\(decision\.doc\);/);
 });

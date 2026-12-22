@@ -153,3 +153,18 @@
 .typed-answer-select.is-bad .chrome-pill__label {
   color: var(--danger-text);
 }
+
+/* A phone keeps the browser's own list, so its box wears the same arrow as
+   the drop-down above, not the browser's. "View only" boxes show no arrow. */
+select:is(.access-sort-native, .item-native-select, .company-native-select, .doc-review-native, .photo-filter-select) {
+  -webkit-appearance: none;
+  appearance: none;
+  padding-right: 26px;
+  background-image: var(--select-arrow);
+  background-position: right 10px center;
+  background-repeat: no-repeat;
+  background-size: 10px;
+}
+select:is(.access-sort-native, .item-native-select, .company-native-select, .doc-review-native, .photo-filter-select):disabled {
+  background-image: none;
+}

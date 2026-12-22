@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import {
-    RECENT_COLORS_KEY, RECENT_COLORS_MAX, pushRecentColor, loadRecentColors, rememberRecentColor, normaliseRecentColor,
+    RECENT_COLORS_KEY, RECENT_COLORS_MAX, pushRecentColor, loadRecentColors, rememberRecentColor, normaliseRecentColor, hexDigits,
 } from '../src/utils/recentColors.js';
 
 const memoryStorage = () => {
@@ -39,4 +39,13 @@ test('the shared picker records and shows recent colours', () => {
     assert.match(src, /noteRecent\(hex\)/);
     assert.match(src, /noteRecent\(state\.latest\[0\]\)/);
     assert.match(src, /data-recent-colors="true"/);
+});
+
+test('the hex box keeps the hex digits of what was typed or pasted', () => {
+    assert.equal(hexDigits('#112299'), '112299');
+    assert.equal(hexDigits('zz12'), '12');
+    assert.equal(hexDigits('1122334455'), '112233');
+    assert.equal(hexDigits(null), '');
+    const picker = readFileSync(new URL('../src/components/CompactColorPicker.jsx', import.meta.url), 'utf8');
+    assert.match(picker, /const val = hexDigits\(e\.target\.value\)/);
 });

@@ -20,13 +20,20 @@ import {
   listDocumentReviews,
   markupCountLabel,
   mergeFetchedReviews,
+  readCachedReviews,
   reviewStatus,
   setDocumentReview,
+  writeCachedReviews,
 } from './documentReview.js';
 import './documentReview.css';
 
-export function useDocumentReviews(enabled, ids) {
-  const [reviews, setReviews] = useState(() => new Map());
+export function useDocumentReviews(enabled, ids, userId = null) {
+  const [reviews, setReviews] = useState(() => (enabled ? readCachedReviews(userId) : new Map()));
+  // Only a list that has heard from the server is worth keeping.
+  const answeredRef = useRef(false);
+  useEffect(() => {
+    if (enabled && answeredRef.current) writeCachedReviews(userId, reviews);
+  }, [enabled, userId, reviews]);
   const key = enabled ? [...ids].sort().join(',') : '';
   // Bumped on every local status / owner change, per document: a list read
   // that started before a change must not put the old values back.
@@ -41,6 +48,7 @@ export function useDocumentReviews(enabled, ids) {
       return listDocumentReviews(supabase, key.split(','))
         .then((next) => {
           if (!live) return;
+          answeredRef.current = true;
           setReviews((current) => mergeFetchedReviews(next, current, {
             changedSince: (id) => (touchedRef.current.get(id) || 0) > startTick || pendingRef.current.has(id),
           }));

@@ -6,8 +6,10 @@ import { readFileSync } from 'node:fs';
 const jsx = readFileSync(new URL('../src/components/KeyboardShortcutsOverlay.jsx', import.meta.url), 'utf8');
 const css = readFileSync(new URL('../src/components/KeyboardShortcutsOverlay.css', import.meta.url), 'utf8');
 
-test('the sheet uses the raised surface token', () => {
-  assert.match(jsx, /background: COLORS\.background\.elevated,\s*borderRadius: BORDERS\.radius\.dialog/);
+// The suite colour table (SUITE-RULES, KAL-663): a dialog is `panel`, which is
+// Survey's --surface-2, as every other dialog (KAL-976).
+test('the sheet uses the panel token, as every dialog does', () => {
+  assert.match(jsx, /background: COLORS\.background\.tertiary,\s*color: 'var\(--text-1\)',\s*borderRadius: BORDERS\.radius\.dialog/);
   assert.doesNotMatch(jsx, /background: COLORS\.background\.secondary/);
 });
 

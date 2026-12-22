@@ -66,10 +66,12 @@ test('#1986: the phone rail gets the desktop five groups, every tool kept', () =
 
 test('#1989: the phone shows the marker tap card with an answered count and Expand', () => {
   const bar = read('src/components/SelectionQuickBar.jsx');
-  assert.match(bar, /const markerLineMax = phone \? 0 : MARKER_CARD_LINE_MAX;/);
+  // KAL-971: the same folded card beside an open side panel in a narrow window.
+  assert.match(bar, /const markerLinesFolded = phone \|\| Boolean\(look\.tight\);/);
+  assert.match(bar, /const markerLineMax = markerLinesFolded \? 0 : MARKER_CARD_LINE_MAX;/);
   assert.match(bar, /const markerCard = markerTapCardOn && items\.length === 1 && markerIds\.length === 1/);
   assert.doesNotMatch(bar, /markerTapCardOn && !phone/);
-  assert.match(bar, /\{phone \? `\$\{markerCard\.answered\}\/\$\{markerCard\.lines\.length\}` :/);
+  assert.match(bar, /\{markerLinesFolded \? `\$\{markerCard\.answered\}\/\$\{markerCard\.lines\.length\}` :/);
 });
 
 test('#1988: a press outside an open pin card closes it; pins, cards and menus are left alone', () => {
