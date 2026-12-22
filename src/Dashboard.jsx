@@ -4197,6 +4197,7 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
         templates={templates}
         documentsInitialLoading={hubInitialLoading.documents}
         projectsInitialLoading={hubInitialLoading.projects}
+        projectsLoaded={Boolean(user) && !projectsInitialLoading && !projectsLoadError}
         templatesInitialLoading={hubInitialLoading.templates}
         projectPreferences={projectPreferences}
         documentsLoadError={documentsLoadError}
