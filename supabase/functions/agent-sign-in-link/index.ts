@@ -1,4 +1,5 @@
 import { createClient } from 'npm:@supabase/supabase-js@2.110.8';
+import { emailPlainText } from '../_shared/emailPlainText.js';
 import { edgeRateLimit } from '../_shared/requestRateLimit.js';
 import {
   AGENT_SIGN_IN_PER_MINUTE,
@@ -30,6 +31,7 @@ Deno.serve((request) => handleAgentSignInLink(request, {
           to: [{ email: to }],
           subject,
           htmlContent,
+          textContent: emailPlainText(htmlContent),
         }),
       });
       return response.ok;
