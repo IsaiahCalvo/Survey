@@ -546,6 +546,9 @@ export default function ProjectItemsPanel({
   const [menu, setMenu] = useState(null); // { rect, items }
   const [createDraft, setCreateDraft] = useState(null); // { title: string } | null (#1743)
   const [createBusy, setCreateBusy] = useState(false);
+  // Set before React draws the disabled button: a triple click made three
+  // issues (#2572).
+  const createInFlightRef = useRef(false);
   const [hiddenIds, setHiddenIds] = useState(() => new Set()); // deleted, Undo still open
   const hideOwnerRef = useRef(new Map()); // id -> the delete that hid it
   const [width, setWidth] = useState(1000);
@@ -571,7 +574,7 @@ export default function ProjectItemsPanel({
   useEffect(() => {
     setOpenId(openItemIdRef.current || null); setSel(new Set()); setSelecting(false); setQ(''); setQuick(new Set());
     setGroups(new Set()); setTagFilter(new Set()); setAssignee('all'); setArchived(false);
-    setCreateDraft(null); setCreateBusy(false);
+    setCreateDraft(null); setCreateBusy(false); createInFlightRef.current = false;
   }, [project?.id, kind]);
 
   const lookup = useCallback((id) => (lookupMember ? lookupMember(id) : null), [lookupMember]);
@@ -601,11 +604,13 @@ export default function ProjectItemsPanel({
 
   const submitCreateItem = async (event) => {
     event?.preventDefault?.();
-    if (createBusy || !createDraft) return;
+    if (createBusy || createInFlightRef.current || !createDraft) return;
     const title = createDraft.title.trim();
     if (!title) return;
+    createInFlightRef.current = true;
     setCreateBusy(true);
     const res = await data.create(kind, { title });
+    createInFlightRef.current = false;
     if (res.stale) return;
     setCreateBusy(false);
     if (res.error) { showToast(`Survey could not add the ${k.one.toLowerCase()}. ${res.error}`, 'error'); return; }
