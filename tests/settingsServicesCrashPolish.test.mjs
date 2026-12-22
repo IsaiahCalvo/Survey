@@ -42,3 +42,17 @@ test('Copy and Clear show only when there are crash reports; the status line sta
   assert.match(crash, /<span className="crash-reports-note" role="status" aria-live="polite">\{note\}<\/span>\s*<\/div>/);
   assert.match(css, /\.crash-reports-actions\.is-quiet \{ margin-bottom: 0; \}/);
 });
+
+test('Unlink asks first and says what stops working (#2564)', async () => {
+  const { linkedAccountRows, unlinkConfirmWords } = await import('../src/components/linkedAccountsModel.js');
+  const azure = { provider: 'azure', identity_id: 'a' };
+  const google = { provider: 'google', identity_id: 'g' };
+  const words = (identities, ms, key) => unlinkConfirmWords(linkedAccountRows({ user: {}, identities, ms }).find((row) => row.key === key)).message;
+  assert.equal(words([google, azure], { isAuthenticated: true }, 'microsoft'), 'You won’t be able to open your OneDrive files or sign in with Microsoft until you link it again.');
+  // The only sign-in stays when its OneDrive link goes.
+  assert.equal(words([azure], { isAuthenticated: true }, 'microsoft'), 'You won’t be able to open your OneDrive files until you link it again.');
+  assert.equal(words([google, azure], {}, 'google'), 'You won’t be able to sign in with Google until you link it again.');
+  // The question comes before anything is let go.
+  assert.ok(settings.indexOf('askConfirm(unlinkConfirmWords(row))') < settings.indexOf('await msLogout()'));
+  assert.ok(settings.includes('askConfirm(unlinkConfirmWords(row))'));
+});

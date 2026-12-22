@@ -65,7 +65,7 @@ import ButtonGroup from './ButtonGroup.jsx';
 import Expander from './Expander.jsx';
 import { SURVEY_SUPPORT_EMAIL } from '../services/supportContact.js';
 import { profileNameParts } from './profileNameParts.js';
-import { linkedAccountRows } from './linkedAccountsModel.js';
+import { linkedAccountRows, unlinkConfirmWords } from './linkedAccountsModel.js';
 
 const SUBSCRIPTION_TIMEOUT_MS = 10_000;
 
@@ -1517,6 +1517,12 @@ const AccountSettingsForm = ({ isOpen, onClose, initialTab = null }) => {
                 }).map((row) => {
                   const busy = loading || identityBusy;
                   const run = async () => {
+                    if (row.action === 'unlink') {
+                      setDeletionDialogOpen(true); // the confirm owns the keyboard, as Delete account's does
+                      try {
+                        if (!(await askConfirm(unlinkConfirmWords(row)))) return;
+                      } finally { setDeletionDialogOpen(false); }
+                    }
                     setIdentityBusy(true);
                     setIdentityError('');
                     try {

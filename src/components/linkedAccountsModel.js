@@ -44,6 +44,8 @@ export function linkedAccountRows({ user, identities = [], ms = {}, showGoogle =
       // unlinking it would leave no way back in.
       unlinkBlocked: !ms.isAuthenticated && azure.length > 0 && onlySignIn,
       identities: azure,
+      usesOneDrive: Boolean(ms.isAuthenticated),
+      usedToSignIn: azure.length > 0 && !onlySignIn,
     });
   } else {
     rows.push({ key: 'microsoft', label: 'Microsoft', state: 'none', status: 'Not linked', action: 'link' });
@@ -64,4 +66,16 @@ export function linkedAccountRows({ user, identities = [], ms = {}, showGoogle =
       : { key: 'google', label: 'Google', state: 'none', status: 'Not linked', action: 'link' });
   }
   return rows;
+}
+
+// Unlink asks first (#2564): one stray click used to drop the account at once.
+export function unlinkConfirmWords(row) {
+  const lost = row.key === 'microsoft'
+    ? [row.usesOneDrive ? 'open your OneDrive files' : null, row.usedToSignIn ? 'sign in with Microsoft' : null]
+    : [`sign in with ${row.label}`];
+  return {
+    title: `Unlink ${row.label}?`,
+    message: `You won\u2019t be able to ${lost.filter(Boolean).join(' or ')} until you link it again.`,
+    confirmLabel: 'Unlink',
+  };
 }
