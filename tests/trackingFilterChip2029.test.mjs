@@ -32,5 +32,5 @@ test('#2029: rail-wide hover and press rules leave the chip states in place', ()
   }
   const sharedHover = read('styles/states.css').split('\n').find((line) =>
     line.includes('#chrome-right-host button') && line.includes(':hover:not(:active)'));
-  assert.match(sharedHover, /:not\(\.survey-tracking-chip\)/);
+  assert.match(sharedHover, /:not\(:where\([^)]*\.survey-tracking-chip\)\)/);
 });
