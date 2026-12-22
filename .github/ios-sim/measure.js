@@ -6,6 +6,8 @@
 //   field  where the field being typed in sits once the keyboard is up, and
 //          whether the page behind it moved
 //   glide  how a flick ran on after the finger left, frame by frame
+//   pan    how the whole page moved after a field took focus, step by step
+//   tap    what a finger landed on, and whether the app took the tap over
 //   page   where page 1 sits, and whether it has any ink (a page opened a
 //          second time must show again, at the same height)
 (() => {
@@ -69,7 +71,29 @@
   addEventListener("focusin", ({ target }) => {
     if (!target.matches?.(typing)) return;
     for (const ms of [100, 300, 1200, 5000]) setTimeout(() => field(target, ms), ms);
+    pan(target);
   });
+  addEventListener("touchend", (event) => {
+    const { target, timeStamp } = event;
+    setTimeout(() => report("tap", { on: target.nodeName, held: Math.round(timeStamp - pressedAt), taken: event.defaultPrevented }));
+  });
+  let pressedAt = 0;
+  addEventListener("touchstart", ({ timeStamp }) => (pressedAt = timeStamp), true);
+
+  // Every step the whole page took in the 5 seconds after a field took focus:
+  // [ms, visual viewport's offset, page scroll, window height, room above the keys].
+  const pan = (el) => {
+    const from = performance.now();
+    const steps = [];
+    const look = () => {
+      const ms = Math.round(performance.now() - from);
+      const now = [visualViewport.offsetTop, scrollY, innerHeight, visualViewport.height].map(round);
+      if (String(now) !== String(steps.at(-1)?.slice(1))) steps.push([ms, ...now]);
+      if (ms < 5000 && document.activeElement === el) return requestAnimationFrame(look);
+      report("pan", { field: el.type || el.nodeName, document: document.documentElement.scrollHeight, steps: steps.slice(0, 60) });
+    };
+    look();
+  };
 
   // Where the pages sit, frame by frame, from the touch until they rest.
   let glide = null;

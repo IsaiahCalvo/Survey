@@ -18,3 +18,21 @@ name: polish-form
 - waitForAnimationToEnd:
     timeout: 3000
 - takeScreenshot: polish-02-password
+# measure.js writes how the page moved once 5 seconds are over.
+- extendedWaitUntil:
+    visible: "never shown, a plain wait"
+    timeout: 6000
+    optional: true
+# From Email to Password with the arrow above the keys.
+- tapOn: "you@example.com"
+- extendedWaitUntil:
+    visible: "never shown, a plain wait"
+    timeout: 6000
+    optional: true
+- tapOn:
+    point: 24%,57%
+- extendedWaitUntil:
+    visible: "never shown, a plain wait"
+    timeout: 6000
+    optional: true
+- takeScreenshot: polish-02b-next-arrow
