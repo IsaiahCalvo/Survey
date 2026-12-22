@@ -155,6 +155,12 @@ const mediaCountOf = (note) => {
 
 const clone = (value) => (value && typeof value === 'object' ? JSON.parse(JSON.stringify(value)) : (value ?? null));
 
+// Whether a renamed or moved value is still the one written. A box may be
+// clamped to the page or rounded by the move, so its numbers get some slack.
+const samePatched = (now, wrote) => (wrote && typeof wrote === 'object'
+  ? Object.entries(wrote).every(([key, value]) => Math.abs(Number(now?.[key]) - Number(value)) < 0.5)
+  : (now ?? null) === (wrote ?? null));
+
 const out = (value) => (typeof value === 'string' ? value : JSON.stringify(value));
 
 class ToolError extends Error {}
@@ -502,6 +508,17 @@ export function createSurveyAgentToolbox({
   const patchItem = (b, itemId, patch) => {
     if (!b.patchItem?.(itemId, patch)?.ok) throw new ToolError('This item cannot be changed here. Check its lock and edit access.');
   };
+  // A rename or a move, so its Undo can put the old values back (#2238).
+  const patchedChange = (b, itemId, marker, patches, label) => ({
+    itemId,
+    documentId: b.documentId || null,
+    label,
+    fields: patches.map((after) => ({
+      type: 'patch',
+      before: Object.fromEntries(Object.keys(after).map((key) => [key, clone(marker[key])])),
+      after,
+    })),
+  });
   const createdChange = (b, itemId, label) => ({ itemId, documentId: b.documentId || null, label, fields: [{ type: 'create' }] });
 
   // A spot just right of an item's box (or of a tag found on the plan), or
@@ -1346,7 +1363,11 @@ export function createSurveyAgentToolbox({
       if (typeof description === 'string') patch.description = description.trim().slice(0, 2000);
       if (!Object.keys(patch).length) throw new ToolError('Give a name, tag, or description.');
       patchItem(b, itemId, patch);
-      return { content: `Updated ${patch.name || nameOf(marker)}.` };
+      const what = [patch.name != null ? `renamed to ${patch.name}` : '', patch.description != null ? 'description changed' : ''].filter(Boolean).join('; ');
+      return {
+        content: `Updated ${patch.name || nameOf(marker)}.`,
+        change: patchedChange(b, itemId, marker, Object.entries(patch).map(([key, value]) => ({ [key]: value })), `${nameOf(marker)}: ${what}`),
+      };
     },
 
     move_item({ item_id: itemId, page, x, y } = {}) {
@@ -1355,7 +1376,10 @@ export function createSurveyAgentToolbox({
       const marker = markerOf(b, itemId);
       const bounds = coordinateBox(b, page, x, y, marker.bounds?.width, marker.bounds?.height);
       patchItem(b, itemId, { pageNumber: page, bounds });
-      return { content: `Moved ${nameOf(marker)} to page ${page}.` };
+      return {
+        content: `Moved ${nameOf(marker)} to page ${page}.`,
+        change: patchedChange(b, itemId, marker, [{ pageNumber: page, bounds }], `${nameOf(marker)}: moved${page === marker.pageNumber ? '' : ` to page ${page}`}`),
+      };
     },
 
     create_item({ name, category_id: categoryId, plan_match_id: matchId, entity_id: entityId = null, page, x, y } = {}) {
@@ -1795,6 +1819,10 @@ export function createSurveyAgentToolbox({
             const same = noteTextOf(item.note).trimEnd() === String(field.afterText || '').trimEnd()
               && (field.afterMedia == null || mediaCountOf(item.note) === field.afterMedia);
             if (same) { item.note = clone(field.before); result.reverted += 1; } else result.kept += 1;
+          } else if (field.type === 'patch') {
+            const now = item.patch || marker;
+            const same = Object.entries(field.after).every(([key, value]) => samePatched(now[key], value));
+            if (same) { item.patch = { ...now, ...field.before }; item.patches = [...(item.patches || []), field.before]; result.reverted += 1; } else result.kept += 1;
           } else if (field.type === 'create') {
             // Remove an added item only while nobody has filled anything in.
             const untouched = !Object.values(item.checklistResponses || {}).some((r) => r?.selection)
@@ -1804,8 +1832,10 @@ export function createSurveyAgentToolbox({
         }
       }
       for (const [itemId, snapshot] of work) {
-        if (removed.has(itemId)) b.deleteMarker(itemId);
-        else b.restoreMarker(itemId, snapshot);
+        if (removed.has(itemId)) { b.deleteMarker(itemId); continue; }
+        const { patch: _, patches, ...rest } = snapshot;
+        for (const patch of patches || []) b.patchItem?.(itemId, patch);
+        b.restoreMarker(itemId, rest);
       }
       return result;
     },
