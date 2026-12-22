@@ -14,7 +14,7 @@ import { adminClient, expect, signIn, test } from './helpers.mjs';
 const FIXTURE = 'debug/fixtures/package2-rev4.pdf';
 
 async function seed(admin) {
-  const { data } = await admin.auth.admin.listUsers({ perPage: 200 });
+  const { data } = await admin.auth.admin.listUsers({ perPage: 1000 });
   const ownerId = data.users.find((u) => u.email === E2E_ACCOUNTS.owner.email).id;
   const docId = randomUUID();
   const templateId = randomUUID();

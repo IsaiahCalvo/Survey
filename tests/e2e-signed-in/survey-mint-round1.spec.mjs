@@ -10,7 +10,7 @@ import { E2E_ACCOUNTS, E2E_PROJECT } from './accounts.mjs';
 import { adminClient, documentsTab, expect, signIn, test } from './helpers.mjs';
 
 async function ownerId(admin, email) {
-  const { data } = await admin.auth.admin.listUsers({ perPage: 200 });
+  const { data } = await admin.auth.admin.listUsers({ perPage: 1000 });
   return data.users.find((u) => u.email === email).id;
 }
 

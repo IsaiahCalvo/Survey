@@ -119,6 +119,15 @@ test('switch off: every line done leaves the entity alone; on: it turns Complete
   await expect(page.getByText('0/3', { exact: true })).toBeVisible();
   await clearEntity(page);
   await page.waitForTimeout(2000);
+
+  // And put the drawing back on the seeded template. A drawing keeps the
+  // version it was surveyed with, so without this it stays on the text lines
+  // above and survey-agent-offline-turns (same shard) finds no Y/N line.
+  await adminClient().from('templates').update({ config: original }).eq('id', E2E_SURVEY.templateId);
+  await page.reload();
+  await openSurveyItem(page, { reopened: true });
+  await expect(box(page, E2E_SURVEY.checklist[0].text)).toHaveCount(0);
+  await page.waitForTimeout(2000);
 });
 
 test('the template editor switch saves on and off', async ({ page }) => {

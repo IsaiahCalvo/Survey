@@ -14,7 +14,7 @@ const MARKS = '[data-overlay-page="1"] [data-annotation-id]';
 const markIds = (page) => page.locator(MARKS).evaluateAll((nodes) => [...new Set(nodes.map((n) => n.getAttribute('data-annotation-id')))]);
 
 async function seedDocument(admin) {
-  const { data } = await admin.auth.admin.listUsers({ perPage: 200 });
+  const { data } = await admin.auth.admin.listUsers({ perPage: 1000 });
   const ownerId = data.users.find((u) => u.email === E2E_ACCOUNTS.owner.email).id;
   const docId = randomUUID();
   const docName = `E2E Layer Move ${Date.now()}.pdf`;
