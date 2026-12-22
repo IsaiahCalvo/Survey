@@ -33788,7 +33788,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
         revealInOwnScroller(element, { margin: 24 });
         // Flash effect
         element.style.transition = 'box-shadow 0.5s';
-        element.style.boxShadow = '0 0 0 2px var(--accent)';
+        element.style.boxShadow = 'inset 0 0 0 2px var(--accent)';
         setTimeout(() => {
           element.style.boxShadow = 'none';
         }, 2000);
@@ -45589,7 +45589,7 @@ ${pageBlocks}
                             element.scrollIntoView({ behavior: 'smooth', block: 'center' });
                             // Flash effect
                             element.style.transition = 'box-shadow 0.5s';
-                            element.style.boxShadow = '0 0 0 2px var(--accent)';
+                            element.style.boxShadow = 'inset 0 0 0 2px var(--accent)';
                             setTimeout(() => {
                               element.style.boxShadow = 'none';
                             }, 2000);
