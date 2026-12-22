@@ -22,7 +22,7 @@ import {
   ANSWER_MEANS_MAX, EXCEL_LIST_MAX, ITEM_UNIT_MAX, SCORE_SCALES, excelAnswerListFormula, itemAnswerFields, MIN_ANSWERS, answerSetProblem, cleanAnswerSet,
   sameAnswerSet,
 } from '../services/answerSets.js';
-import { showIfChoices, showIfOf } from '../services/conditionalLines.js';
+import { showIfChoices, showIfLabel, showIfOf } from '../services/conditionalLines.js';
 import './AnswerSetPicker.css';
 
 // Named by colour and what it does (owner 2026-11-12: Good / Problem /
@@ -438,10 +438,10 @@ export function ShowIfPicker({ item, lines, answersOf, onChange }) {
   const current = showIfOf(item);
   const choices = showIfChoices(lines, item.id, answersOf);
   const value = current ? choiceKey(current) : SHOW_ALWAYS;
-  // A condition on a line that is gone or changed stays listed until it is replaced.
+  // A condition on a line that is gone, changed or moved below stays listed until it is replaced.
   const options = [
     { value: SHOW_ALWAYS, label: 'Always shown' },
-    ...(current && !choices.some((c) => choiceKey(c) === value) ? [{ value, label: `When an old line is ${current.value}` }] : []),
+    ...(current && !choices.some((c) => choiceKey(c) === value) ? [{ value, label: showIfLabel(lines, current) }] : []),
     ...choices.map((c) => ({ value: choiceKey(c), label: c.label })),
   ];
   const pick = (v) => {

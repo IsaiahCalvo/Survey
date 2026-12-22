@@ -65,6 +65,13 @@ export function shownChecklist(checklist, responses, { on = true } = {}) {
   return active.filter((item) => shows(item));
 }
 
+/** The editor's words for a condition: the line's name wherever it sits now,
+ * and "an old line" only when it is gone or archived. */
+export function showIfLabel(checklist, cond) {
+  const line = (Array.isArray(checklist) ? checklist : []).find((item) => item && item.archived !== true && item.id === cond.itemId);
+  return line ? `When "${line.text || 'line'}" is ${cond.value}` : `When an old line is ${cond.value}`;
+}
+
 /**
  * What the template editor offers a line as its condition: every answer of
  * each pick-one or Pick many line above it. `answersOf(item)` gives a line's
@@ -75,7 +82,7 @@ export function showIfChoices(checklist, itemId, answersOf) {
   const at = active.findIndex((item) => item.id === itemId);
   return active.slice(0, Math.max(at, 0))
     .filter((item) => ['choice', 'many'].includes(checklistItemKind(item)))
-    .flatMap((item) => (answersOf(item) || []).map((a) => ({ itemId: item.id, value: a.value, label: `When "${item.text || 'line'}" is ${a.value}` })));
+    .flatMap((item) => (answersOf(item) || []).map((a) => ({ itemId: item.id, value: a.value, label: showIfLabel([item], { itemId: item.id, value: a.value }) })));
 }
 
 /**
