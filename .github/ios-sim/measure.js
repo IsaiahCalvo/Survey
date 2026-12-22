@@ -68,7 +68,7 @@
   };
   addEventListener("focusin", ({ target }) => {
     if (!target.matches?.(typing)) return;
-    for (const ms of [100, 300, 1200]) setTimeout(() => field(target, ms), ms);
+    for (const ms of [100, 300, 1200, 5000]) setTimeout(() => field(target, ms), ms);
   });
 
   // Where the pages sit, frame by frame, from the touch until they rest.

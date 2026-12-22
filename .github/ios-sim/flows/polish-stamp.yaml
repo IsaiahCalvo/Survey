@@ -4,7 +4,7 @@ name: polish-stamp
 ---
 - openLink: ${HOME_URL}
 - extendedWaitUntil:
-    visible: "Continue without an account|Try a sample drawing|Sample floor plan.*"
+    visible: "Continue without an account|Try a sample drawing|.*Sample floor plan.*"
     timeout: 90000
 # The link sits under Safari's own bar until the form is scrolled to its end.
 - runFlow:
@@ -18,7 +18,7 @@ name: polish-stamp
       - waitForAnimationToEnd:
           timeout: 3000
       - tapOn: "Continue without an account"
-- tapOn: "Try a sample drawing|Sample floor plan.*"
+- tapOn: "Try a sample drawing|.*Sample floor plan.*"
 - extendedWaitUntil:
     visible: "Insert"
     timeout: 90000

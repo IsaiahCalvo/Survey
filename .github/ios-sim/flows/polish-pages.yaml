@@ -6,6 +6,21 @@ name: polish-pages
 ---
 - openLink: ${PAGES_URL}
 - extendedWaitUntil:
+    visible: "Continue without an account|Insert"
+    timeout: 90000
+# The link sits under Safari's own bar until the form is scrolled to its end.
+- runFlow:
+    when:
+      visible: "Continue without an account"
+    commands:
+      - swipe:
+          start: 50%,75%
+          end: 50%,30%
+          duration: 400
+      - waitForAnimationToEnd:
+          timeout: 3000
+      - tapOn: "Continue without an account"
+- extendedWaitUntil:
     visible: "Insert"
     timeout: 60000
 - waitForAnimationToEnd:
@@ -25,6 +40,11 @@ name: polish-pages
     duration: 400
 - waitForAnimationToEnd:
     timeout: 4000
+# A slow Mac brings the keyboard up late; measure.js looks after 5 seconds.
+- extendedWaitUntil:
+    visible: "never shown, a plain wait"
+    timeout: 5000
+    optional: true
 - takeScreenshot: polish-10-keyboard-up
 - inputText: "Low on the page"
 - takeScreenshot: polish-11-typed

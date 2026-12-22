@@ -6,7 +6,7 @@ name: polish-drawing
 ---
 - openLink: ${HOME_URL}
 - extendedWaitUntil:
-    visible: "Continue without an account|Try a sample drawing|Sample floor plan.*"
+    visible: "Continue without an account|Try a sample drawing|.*Sample floor plan.*"
     timeout: 90000
 # The link sits under Safari's own bar until the form is scrolled to its end.
 - runFlow:
@@ -30,7 +30,7 @@ name: polish-drawing
     timeout: 6000
 - takeScreenshot: polish-03-open
 - tapOn: "Back to documents"
-- tapOn: "Sample floor plan.*"
+- tapOn: ".*Sample floor plan.*"
 - extendedWaitUntil:
     visible: "Insert"
     timeout: 30000
@@ -39,7 +39,7 @@ name: polish-drawing
 - takeScreenshot: polish-04-open-again
 - tapOn: "Rectangle Select"
 - tapOn: "Back to documents"
-- tapOn: "Sample floor plan.*"
+- tapOn: ".*Sample floor plan.*"
 - extendedWaitUntil:
     visible: "Insert"
     timeout: 30000
