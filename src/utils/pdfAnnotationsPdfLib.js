@@ -4880,13 +4880,11 @@ const findMatchingNativePdfAnnotationIndices = (
   const matches = [];
   for (let index = refs.length - 1; index >= 0; index -= 1) {
     const ref = refs[index];
-    let dict = null;
-    try {
-      dict = lookupPdfValue(pdfDoc, ref);
-    } catch {
-      dict = null;
-    }
-    const name = decodePdfDictText(pdfDoc, dict, 'NM');
+    // Reading a name is slow and this runs for every mark against every
+    // annotation of its page, so only look when the id is a name.
+    const name = reference === null
+      ? decodePdfDictText(pdfDoc, lookupPdfValue(pdfDoc, ref), 'NM')
+      : '';
     const matchesReference = (
       reference !== null
       && ref instanceof PDFRef
@@ -8363,10 +8361,16 @@ export const savePDFWithFlattenedRegularAnnotationsForPrint = async (
     return { slots, objectRanks };
   };
 
-  Object.entries(printablePayload.annotationsByPage || {}).forEach(([pageKey, pageData]) => {
+  let lastYield = Date.now();
+  for (const [pageKey, pageData] of Object.entries(printablePayload.annotationsByPage || {})) {
+    // Let the app breathe between pages of a heavy drawing.
+    if (Date.now() - lastYield > 50) {
+      await new Promise((resolve) => { setTimeout(resolve, 0); });
+      lastYield = Date.now();
+    }
     const pageNumber = Number.parseInt(pageKey, 10);
     const pageIndex = pageNumber - 1;
-    if (pageIndex < 0 || pageIndex >= pdfDoc.getPageCount()) return;
+    if (pageIndex < 0 || pageIndex >= pdfDoc.getPageCount()) continue;
     const page = pdfDoc.getPage(pageIndex);
     const fallbackSize = page.getSize();
     const pageSize = pageSizes[String(pageNumber)] || pageSizes[pageNumber] || fallbackSize;
@@ -8413,7 +8417,7 @@ export const savePDFWithFlattenedRegularAnnotationsForPrint = async (
       // those masks beneath every mark.
       drawCalloutsBelowRank(Number.POSITIVE_INFINITY);
     });
-  });
+  }
 
   printCallouts.forEach((callout) => drawPrintCallout(callout));
 

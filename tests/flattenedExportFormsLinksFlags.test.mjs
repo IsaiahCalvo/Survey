@@ -4,7 +4,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { PDFDict, PDFDocument, PDFName, PDFNumber } from 'pdf-lib';
+import { PDFDict, PDFDocument, PDFName, PDFNumber, PDFString } from 'pdf-lib';
 import * as pdfjsLib from 'pdfjs-dist/legacy/build/pdf.mjs';
 import {
   savePDFWithAnnotationsPdfLib,
@@ -132,4 +132,22 @@ test('a dashed circle stays dashed in a flattened file', async () => {
   const page = await open(await flatten(await doc.save(), marks, { 1: { width: 200, height: 200 } }));
   const { fnArray, argsArray } = await page.getOperatorList();
   assert.ok(fnArray.some((fn, i) => fn === pdfjsLib.OPS.setDash && String(argsArray[i][0]) === '6,3'));
+});
+
+test('matching marks to annotations stays quick on a page with thousands of them', async () => {
+  // Each mark used to decode the name of every annotation on its page (18 s on a real set).
+  const doc = await PDFDocument.create();
+  const page = doc.addPage([600, 600]);
+  const refs = Array.from({ length: 1500 }, (_, i) => doc.context.register(doc.context.obj({
+    Type: 'Annot', Subtype: 'Square', F: 4, Rect: [i % 500, 10, (i % 500) + 20, 30], NM: PDFString.of(`mark-number-${i}-with-a-long-name`),
+  })));
+  page.node.set(PDFName.of('Annots'), doc.context.obj(refs));
+  const objects = refs.map((ref, i) => ({ id: `m${i}`, type: 'rect', left: 1, top: 1, width: 5, height: 5, isPdfImported: true, pdfAnnotationId: `${ref.objectNumber}R`, pdfAnnotationType: 'Square' }));
+  const decode = PDFString.prototype.decodeText;
+  let decoded = 0;
+  PDFString.prototype.decodeText = function counted() { decoded += 1; return decode.call(this); };
+  try {
+    await savePDFWithAnnotationsPdfLib(fileOf(await doc.save()), { 1: { objects } }, { 1: { width: 600, height: 600 } }, null, { returnBytes: true });
+  } finally { PDFString.prototype.decodeText = decode; }
+  assert.ok(decoded < 1500 * 10, `${decoded} names read`);
 });

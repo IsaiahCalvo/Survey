@@ -25904,16 +25904,14 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
           ]);
         // #1769: Flattened PDF burns in every checked layer's marks (both drawn
         // marks/callouts and Survey markers) regardless of active Survey mode.
-        const payload = buildPrintableRegularAnnotationPayload({
-          ...keep(buildFlattenedExportMarks({
-            annotationsByPage,
-            callouts,
-            surveyMarkers,
-            hiddenLayerIds,
-            normalizeSurveyMarkerColor,
-          })),
-          spaces,
-        });
+        const flattenedMarks = keep(buildFlattenedExportMarks({
+          annotationsByPage,
+          callouts,
+          surveyMarkers,
+          hiddenLayerIds,
+          normalizeSurveyMarkerColor,
+        }));
+        const payload = buildPrintableRegularAnnotationPayload({ ...flattenedMarks, spaces });
         bytes = await savePDFWithFlattenedRegularAnnotationsForPrint(source, payload.annotationsByPage, pageSizes, {
           returnBytes: true,
           pageTransformations,
@@ -25923,7 +25921,9 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
           surveyMarkers: payload.surveyMarkers,
           spaces,
           printableDiagnostics: payload.diagnostics,
-          screenAnnotationsByPage: annotationsByPage,
+          // Without hidden layers and filtered-out marks, or the file's own
+          // copy of an imported one would be burned in.
+          screenAnnotationsByPage: flattenedMarks.annotationsByPage,
           deletedPdfAnnotations,
         });
       } else {
@@ -39041,7 +39041,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
                   surveyMarkers: printableRegularPayload.surveyMarkers,
                   spaces,
                   printableDiagnostics: printableRegularPayload.diagnostics,
-                  screenAnnotationsByPage: annotationsByPageRef.current || {},
+                  screenAnnotationsByPage: withoutHiddenLayers(annotationsByPageRef.current || {}, hiddenLayerIdsRef.current),
                   deletedPdfAnnotations,
                 }
               );
