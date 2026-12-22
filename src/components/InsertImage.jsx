@@ -6,6 +6,7 @@
 // the middle of the page in view. See utils/insertedImage.js for the mark.
 import { useEffect } from 'react';
 import { armLibraryItem, placeLibraryItem } from '../markLibrary/markLibraryPlacement.js';
+import { decodePicture, isHeicFile } from '../utils/heicPhoto.js';
 import { showToast } from '../utils/toast.js';
 import { isTypingTarget } from '../utils/typingTarget.js';
 import {
@@ -18,7 +19,7 @@ import {
 
 async function decode(file) {
   if (typeof createImageBitmap === 'function') {
-    try { return await createImageBitmap(file); } catch { /* fall back to <img> */ }
+    try { return await decodePicture(file); } catch { /* fall back to <img> */ }
   }
   const url = URL.createObjectURL(file);
   try {
@@ -66,7 +67,7 @@ export async function imageFileToDataUrl(file, { maxPx = INSERTED_IMAGE_MAX_PX, 
 }
 
 async function imageItemFromFile(file) {
-  if (!file || !/^image\//i.test(file.type || '')) return null;
+  if (!file || !(/^image\//i.test(file.type || '') || isHeicFile(file))) return null;
   let picture = null;
   try { picture = await imageFileToDataUrl(file); } catch (error) { console.warn('[insert-image] could not read the picture', error); }
   if (!picture) {

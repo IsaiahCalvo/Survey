@@ -5,6 +5,8 @@
 // sideways), HEIC/WebP/GIF become JPEG, and a huge photo is cut down to a size
 // that stays sharp on screen without a 40 MB upload.
 
+import { decodePicture } from '../utils/heicPhoto.js';
+
 export const PHOTO_ACCEPT = 'application/pdf,image/*';
 const MAX_SIDE_PX = 4000;
 // The page's long side, in points: 11 in, the long side of a Letter sheet.
@@ -50,7 +52,7 @@ export function photoDpi(width, height) {
 async function redrawAsJpeg(file) {
   let bitmap;
   try {
-    bitmap = await createImageBitmap(file, { imageOrientation: 'from-image' });
+    bitmap = await decodePicture(file, { imageOrientation: 'from-image' });
   } catch {
     throw new Error(`Survey can't read ${file.name ? `“${file.name}”` : 'that photo'}. Try a JPG or PNG.`);
   }

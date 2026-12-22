@@ -98,7 +98,7 @@ export function openImageFilePicker(onFile, doc = typeof document === 'undefined
   }
   const input = doc.createElement('input');
   input.type = 'file';
-  input.accept = 'image/png,image/jpeg,image/gif,image/webp';
+  input.accept = 'image/png,image/jpeg,image/gif,image/webp,image/heic,image/heif,.heic,.heif';
   input.setAttribute('data-insert-image-input', 'true');
   input.setAttribute('aria-label', 'Insert image');
   Object.assign(input.style, {

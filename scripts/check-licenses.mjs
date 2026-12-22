@@ -84,6 +84,11 @@ const PACKAGE_VERSION_WAIVERS = new Set([
   // text word for word (Michael Williamson, 2013). Transitive dep of
   // mammoth → lop, used by the Word to PDF free tool.
   'duck@0.1.12',
+  // `libheif-js` is LGPL-3.0: it binds changes to the library itself, not the
+  // code that calls it. We ship it unmodified, in a worker of its own, and
+  // credit it with its license in public/licenses/libheif.txt. It reads iPhone
+  // photos where the browser can't (#2496). Walkthru ships it too.
+  'libheif-js@1.23.7',
 ]);
 
 function isLicenseAllowed(licenseString) {

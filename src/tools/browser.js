@@ -2,6 +2,7 @@
 // rendering, image preparation and saving files.
 import { loadPdfjs } from '../utils/pdfWorkerConfig.js';
 import { pdfjsAssetOptions } from '../utils/pdfjsAssets.js';
+import { decodePicture } from '../utils/heicPhoto.js';
 import { ToolError } from './errors.js';
 import { qpdfRunner } from './qpdf.js';
 import { jpegInfo } from './jpeg.js';
@@ -241,7 +242,7 @@ async function prepareOne(bytes, mime) {
   const kind = sniffImage(bytes);
   if (kind === 'png') return { bytes, type: 'png' };
   if (kind === 'jpg' && jpegOrientation(bytes) === 1) return { bytes, type: 'jpg' };
-  const bitmap = await createImageBitmap(new Blob([bytes], { type: mime || 'image/*' })).catch(() => null);
+  const bitmap = await decodePicture(new Blob([bytes], { type: mime || 'image/*' })).catch(() => null);
   if (!bitmap) throw new ToolError('This image type can\'t be opened in this browser.');
   const c = makeCanvas(bitmap.width, bitmap.height);
   c.getContext('2d').drawImage(bitmap, 0, 0);
