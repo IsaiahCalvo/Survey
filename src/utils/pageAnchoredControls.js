@@ -135,8 +135,9 @@ const inside = (r, area) => (
  * Order: centred below the mark (the house spot), centred above it, then
  * below / above aligned to the mark's left or right edge (to step off a
  * leader or a page edge), then beside it on the right / left. The first spot
- * fully inside `area` and clear of `avoid` wins; failing that, a clear spot
- * that shows the most of itself; failing that, centred below. Every candidate
+ * fully inside `area` and clear of `avoid` wins; failing that, one slid to the
+ * area's edge (a mark in a page corner); then a spot on the leader; then a
+ * clear spot that shows the most of itself; then centred below. Every candidate
  * is outside the mark by `gap`, so the control never covers the mark.
  */
 export function placeBesideMark({
@@ -195,6 +196,19 @@ export function placeBesideMark({
     const current = keepSide ? candidates.find((c) => c.side === keepSide) : null;
     if (current && inside(current.rect, area) && clearOf(current)) best = current;
     if (!best) best = candidates.find((c) => inside(c.rect, area) && clearOf(c));
+    if (!best) {
+      // A mark in a corner of the page, its leader on the free side (KAL-975):
+      // every spot above was off the page or on the leader, and the tick went
+      // off the screen. Slide above / below it to the edge of the area, still
+      // over the mark; failing that, sit on the leader. A button you can reach
+      // beats a line you can see.
+      const cornered = area.right - area.left < width ? [] : [
+        ['above-end', area.right - width, above], ['below-end', area.right - width, below],
+        ['above-start', area.left, above], ['below-start', area.left, below],
+      ].map(([side, left, top]) => ({ side, left, top, rect: rectOf(left, top, width, height) }))
+        .filter((c) => c.rect.left < mark.right && c.rect.right > mark.left && inside(c.rect, area));
+      best = cornered.find(clearOf) || candidates.find((c) => inside(c.rect, area)) || cornered[0] || null;
+    }
     if (!best) {
       let bestShown = 0;
       for (const c of candidates) {

@@ -74,10 +74,10 @@ export function classifyPagePress(nativeEvent, { pageNumber, objects, tool = nul
 }
 
 /** classifyPagePress + the rule table in one call. */
-export function resolvePagePress(nativeEvent, { tool, pageNumber, objects, hasSelection }) {
+export function resolvePagePress(nativeEvent, { tool, pageNumber, objects, hasSelection, measuresFromEnd = false }) {
   const where = classifyPagePress(nativeEvent, { pageNumber, objects, tool });
   const press = resolveToolPress({
-    tool, target: where.target, markGroup: where.markGroup, hasSelection, shiftKey: !!nativeEvent?.shiftKey,
+    tool, target: where.target, markGroup: where.markGroup, hasSelection, shiftKey: !!nativeEvent?.shiftKey, measuresFromEnd,
   });
   return { ...where, ...press };
 }
@@ -91,7 +91,7 @@ export function resolvePagePress(nativeEvent, { tool, pageNumber, objects, hasSe
 export function classifySelectionGrabTarget(el, svg, { selectedIds, selectedCalloutIds, selectedMarkerIds, objects } = {}) {
   if (!el || !svg || !svg.contains(el)) return null;
   // ('box-drag-move' adds the pick's move zone and a finger's move grip.)
-  if (el.closest('[data-resize-handle], [data-handle-hit-pad], [data-rotation-handle], [data-text-range-handle-hit-target], [data-box-drag-move-zone], [data-box-move-grip]')) {
+  if (el.closest(`${GRIP_SELECTOR}, [data-box-drag-move-zone]`)) {
     return { key: 'handle', text: false, index: null, calloutId: null, el };
   }
   const callout = el.closest('[data-callout-id]');
@@ -113,6 +113,34 @@ export function classifySelectionGrabTarget(el, svg, { selectedIds, selectedCall
     }
   }
   return null;
+}
+
+/**
+ * A press on a callout's forgiving band (the ring outside its box): the mark
+ * element of a text box really lying there, or null.
+ */
+export function textMarkUnderCalloutBand(target, x, y, objects) {
+  if (!target?.hasAttribute?.('data-callout-band')) return null;
+  const mark = document.elementsFromPoint(x, y)
+    .map((el) => (el.closest('[data-callout-id]') ? null : el.closest('[data-annotation-index]')))
+    .find(Boolean);
+  return isTextLikeAnnotation(objects?.[Number(mark?.getAttribute('data-annotation-index'))]) ? mark : null;
+}
+
+const GRIP_SELECTOR = '[data-resize-handle], [data-handle-hit-pad], [data-rotation-handle], [data-text-range-handle-hit-target], [data-box-move-grip]';
+
+/**
+ * Is a press outside this layer's page on one of its picked mark's grips,
+ * hanging over the neighbouring page or the gap between pages? Only a press
+ * that landed on the pages counts: a bar or panel over a grip keeps its own.
+ */
+export function isPressOnOverhangingGrip(svg, target, x, y) {
+  const viewer = svg?.closest?.('.survey-pdfjs-viewer');
+  if (!viewer?.contains(target)) return false;
+  return [...svg.querySelectorAll(GRIP_SELECTOR)].some((grip) => {
+    const r = grip.getBoundingClientRect();
+    return r.width > 0 && x >= r.left && x <= r.right && y >= r.top && y <= r.bottom;
+  });
 }
 
 /**

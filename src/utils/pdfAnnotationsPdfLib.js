@@ -4,17 +4,22 @@
  * Compatible with Adobe Acrobat and all PDF readers
  */
 
+import { markCreatedAt } from './markupList.js';
 import { HATCH_LINE_WIDTH, hatchColor, hatchPaint, hatchPatternOf, hatchSegments } from './hatchFill.js';
 import {
   BlendMode,
   PDFArray,
+  PDFBool,
   PDFDict,
   PDFDocument,
+  PDFDropdown,
   PDFName,
   PDFNumber,
   PDFOperator,
   PDFOperatorNames,
+  PDFOptionList,
   PDFRef,
+  PDFTextField,
   LineCapStyle,
   StandardFonts,
   appendBezierCurve,
@@ -72,8 +77,10 @@ import {
 import {
   PDF_CALLOUT_METADATA_KEY,
   PDF_CALLOUT_SUBJECT,
+  parsePdfCalloutMetadata,
   serializePdfCalloutMetadata,
 } from './pdfCalloutMetadata.js';
+import { importedCalloutWasEdited } from './calloutImportSignature.js';
 import {
   PDF_APP_ANNOTATION_METADATA_KEY,
   PDF_APP_ANNOTATION_SUBJECT,
@@ -134,6 +141,7 @@ import {
   viewportPointToPdfPoint,
 } from './pdfNativeExport/adapters/textMarkup.js';
 import { dropUnreachableObjects } from './exportPdfBytes.js';
+import { bakeNormalAppearance } from './pdfAppearanceBake.js';
 import { PENDING_REDACTION_OUTLINE_PDF_RGB } from './pdfRedactionAppearance.js';
 import { DRAWN_CENTERED_STROKE_CONTRACT } from './shapeCommitGeometry.js';
 import { sanitizeUnappliedRedactionsForExport } from './pdfRedactionSafety.js';
@@ -516,6 +524,7 @@ const stampExportedAppAnnotation = (pdfDoc, ref, { modified = null, created = nu
     subtype,
     appType: metadata.appType,
     hasCloudBorder,
+    markKind: metadata.flags?.markKind,
     // #1653: a tape is saved as pen ink; its subject is Tape, as Properties says.
     tape: metadata.data?.tape === true,
   })));
@@ -547,7 +556,7 @@ const markAuthorName = (obj, fallback = null) => {
 };
 
 const markCreatedDate = (obj) => {
-  const at = obj?.data?.createdAt || obj?.createdAt || null;
+  const at = markCreatedAt(obj);
   return at ? pdfDateString(at) : null;
 };
 
@@ -608,7 +617,7 @@ const SURVEY_STATUS_LABELS = {
 /**
  * Human-readable text for a Survey Marker's PDF/XFDF `/Contents` (#1712):
  * marker name, labeled Entity (not a bare ", GC" suffix), Status when set,
- * and Note when present.
+ * where it is (#2446) and Note when present.
  */
 export function formatSurveyMarkerContents(surveyMarker) {
   const parts = [];
@@ -620,6 +629,10 @@ export function formatSurveyMarkerContents(surveyMarker) {
   if (rawStatus && rawStatus !== 'open' && rawStatus !== 'not-started') {
     const label = SURVEY_STATUS_LABELS[rawStatus] || rawStatus.replace(/[-_]+/g, ' ').replace(/^\w/, (c) => c.toUpperCase());
     parts.push(`Status: ${label}`);
+  }
+  for (const [field, label] of [['building', 'Building'], ['wing', 'Wing'], ['floor', 'Floor'], ['location', 'Location']]) {
+    const place = String(surveyMarker?.[field] ?? '').trim();
+    if (place) parts.push(`${label}: ${place}`);
   }
   const rawNote = typeof surveyMarker?.note === 'string'
     ? surveyMarker.note
@@ -675,6 +688,9 @@ const calloutToExportObject = (callout, pageSize) => {
     regionId: callout.regionId ?? null,
     isPdfImported: callout.isPdfImported === true,
     pdfAnnotationId: callout.pdfAnnotationId || null,
+    pdfAnnotationType: callout.pdfAnnotationType || null,
+    pdfNativeAnnotationIdentity: callout.pdfNativeAnnotationIdentity || null,
+    ...(importedCalloutWasEdited(callout) ? { pdfImportedEditState: 'edited' } : {}),
     arrowTip: {
       x: Number(callout.arrowTip?.x ?? 0) * width,
       y: Number(callout.arrowTip?.y ?? 0) * height,
@@ -4854,16 +4870,27 @@ const findMatchingNativePdfAnnotationIndices = (
       : [];
   }
 
+  // A callout Survey wrote is two or three annotations (leader lines and text
+  // box) that share one callout id: they stand or fall together.
+  if (reference === null && normalizePdfAnnotationSubtype(pdfAnnotationType) === 'surveyappcallout') {
+    const parts = [];
+    for (let index = refs.length - 1; index >= 0; index -= 1) {
+      const dict = lookupPdfValue(pdfDoc, refs[index]);
+      if (parsePdfCalloutMetadata(decodePdfDictText(pdfDoc, dict, PDF_CALLOUT_METADATA_KEY))?.id === annotationId) {
+        parts.push(index);
+      }
+    }
+    return parts;
+  }
+
   const matches = [];
   for (let index = refs.length - 1; index >= 0; index -= 1) {
     const ref = refs[index];
-    let dict = null;
-    try {
-      dict = lookupPdfValue(pdfDoc, ref);
-    } catch {
-      dict = null;
-    }
-    const name = decodePdfDictText(pdfDoc, dict, 'NM');
+    // Reading a name is slow and this runs for every mark against every
+    // annotation of its page, so only look when the id is a name.
+    const name = reference === null
+      ? decodePdfDictText(pdfDoc, lookupPdfValue(pdfDoc, ref), 'NM')
+      : '';
     const matchesReference = (
       reference !== null
       && ref instanceof PDFRef
@@ -4982,11 +5009,21 @@ const PDF_ANNOTATION_FLAG_HIDDEN = 2;
 const PDF_ANNOTATION_FLAG_PRINT = 4;
 const PDF_ANNOTATION_FLAG_NO_VIEW = 32;
 
-const nativeAnnotationPrintsWithScreen = (pdfDoc, dict) => {
+// A mark Survey wrote itself. Until KAL-975 those went out with no /F at all.
+const isSurveyAuthoredNativeAnnotation = (dict) => (
+  [PDF_APP_ANNOTATION_METADATA_KEY, PDF_COUNTER_METADATA_KEY, PDF_CALLOUT_METADATA_KEY]
+    .some((key) => dict?.get?.(PDFName.of(key)) !== undefined)
+);
+
+// `onScreen`: Flattened export burns in what the page shows, so the Print flag
+// does not count there. Paper does follow it.
+const nativeAnnotationPrintsWithScreen = (pdfDoc, dict, onScreen = false) => {
   const rawFlags = dict?.get?.(PDFName.of('F'));
   const flags = rawFlags === undefined ? 0 : readPdfNativeNumber(pdfDoc, rawFlags);
   if (!Number.isInteger(flags)) return false;
-  return Boolean(flags & PDF_ANNOTATION_FLAG_PRINT)
+  return (onScreen
+    || Boolean(flags & PDF_ANNOTATION_FLAG_PRINT)
+    || (rawFlags === undefined && isSurveyAuthoredNativeAnnotation(dict)))
     && !(flags & PDF_ANNOTATION_FLAG_INVISIBLE)
     && !(flags & PDF_ANNOTATION_FLAG_HIDDEN)
     && !(flags & PDF_ANNOTATION_FLAG_NO_VIEW);
@@ -5007,7 +5044,7 @@ const nativeAnnotationMatchesForObject = (pdfDoc, pageIndex, obj) => {
   });
 };
 
-const importedObjectAllowsPrint = (pdfDoc, pageIndex, obj) => {
+const importedObjectAllowsPrint = (pdfDoc, pageIndex, obj, onScreen = false) => {
   if (!isPdfImportedObject(obj)) return true;
   const page = pdfDoc.getPage(pageIndex);
   const annots = page.node.lookup(PDFName.of('Annots'));
@@ -5016,14 +5053,18 @@ const importedObjectAllowsPrint = (pdfDoc, pageIndex, obj) => {
   if (indices.length === 0) return true;
   return indices.every((index) => {
     const dict = pdfDoc.context.lookupMaybe(annots.get(index), PDFDict);
-    return dict instanceof PDFDict && nativeAnnotationPrintsWithScreen(pdfDoc, dict);
+    return dict instanceof PDFDict && nativeAnnotationPrintsWithScreen(pdfDoc, dict, onScreen);
   });
 };
+
+const isLinkOrRedact = (dict) => [PDFName.of('Link'), PDFName.of('Redact')].includes(dict.get(PDFName.of('Subtype')));
 
 // Browser print starts with the source PDF. Keep only native dictionaries that
 // still back a screen object and are allowed by /F. Every other native annot is
 // absent from the app view, so leaving it for pdf.js would leak hidden content.
-const stripNativeAnnotationsNotOnScreen = (pdfDoc, annotationsByPage) => {
+// `flattenedExport` (a file, not paper): page links stay live, and whatever has
+// no app-side copy is burned in too, so no mark is left that can be moved.
+const stripNativeAnnotationsNotOnScreen = (pdfDoc, annotationsByPage, { flattenedExport = false } = {}) => {
   const diagnostics = { kept: 0, removed: 0, removedByFlags: 0 };
   pdfDoc.getPages().forEach((page, pageIndex) => {
     const annots = page.node.lookup(PDFName.of('Annots'));
@@ -5034,12 +5075,13 @@ const stripNativeAnnotationsNotOnScreen = (pdfDoc, annotationsByPage) => {
       || [];
     const keepIndices = new Set();
     for (const obj of objects) {
-      if (!isPdfImportedObject(obj) && !isFormFieldObject(obj)) continue;
+      // Form fields are drawn by flattenFormWidgetsForPrint before this runs.
+      if (!isPdfImportedObject(obj) || isFormFieldObject(obj)) continue;
       for (const index of nativeAnnotationMatchesForObject(pdfDoc, pageIndex, obj)) {
         const dict = pdfDoc.context.lookupMaybe(annots.get(index), PDFDict);
-        if (dict instanceof PDFDict && nativeAnnotationPrintsWithScreen(pdfDoc, dict)) {
-          keepIndices.add(index);
-        }
+        if (!(dict instanceof PDFDict) || !nativeAnnotationPrintsWithScreen(pdfDoc, dict, flattenedExport)) continue;
+        if (flattenedExport && !isLinkOrRedact(dict) && bakeNormalAppearance(page, dict, 'Mark')) continue;
+        keepIndices.add(index);
       }
     }
     for (let index = annots.size() - 1; index >= 0; index -= 1) {
@@ -5048,13 +5090,22 @@ const stripNativeAnnotationsNotOnScreen = (pdfDoc, annotationsByPage) => {
         continue;
       }
       const dict = pdfDoc.context.lookupMaybe(annots.get(index), PDFDict);
+      if (
+        flattenedExport
+        && dict instanceof PDFDict
+        && dict.get(PDFName.of('Subtype')) === PDFName.of('Link')
+        && nativeAnnotationPrintsWithScreen(pdfDoc, dict, true)
+      ) {
+        diagnostics.kept += 1;
+        continue;
+      }
       // Pending /Redact marks have no fabric object but ARE on screen (the
       // redaction mark layer draws their red outline); the export sanitiser
       // below turns them into the same hollow outline for paper. Keep them.
       if (
         dict instanceof PDFDict
         && dict.get(PDFName.of('Subtype')) === PDFName.of('Redact')
-        && nativeAnnotationPrintsWithScreen(pdfDoc, dict)
+        && nativeAnnotationPrintsWithScreen(pdfDoc, dict, flattenedExport)
       ) {
         keepIndices.add(index);
         diagnostics.kept += 1;
@@ -7355,7 +7406,10 @@ const drawFlattenedObjectInk = (page, obj, pageHeight, fonts, offset = { x: 0, y
     const xRadius = Math.max(0, rx - borderInset);
     const yRadius = Math.max(0, ry - borderInset);
     const angle = Number(shifted?.angle) || 0;
-    const common = { borderColor: stroke?.color, borderWidth: strokeWidth, color: fill?.color, opacity: fill?.opacity ?? 1, borderOpacity: stroke?.opacity, blendMode: shifted?.globalCompositeOperation === 'multiply' ? BlendMode.Multiply : undefined };
+    const ellipseDash = Array.isArray(shifted?.strokeDashArray) && shifted.strokeDashArray.length > 0
+      ? { borderDashArray: shifted.strokeDashArray.map((v) => Number(v) || 0), borderDashPhase: 0 }
+      : {};
+    const common = { ...ellipseDash, borderColor: stroke?.color, borderWidth: strokeWidth, color: fill?.color, opacity: fill?.opacity ?? 1, borderOpacity: stroke?.opacity, blendMode: shifted?.globalCompositeOperation === 'multiply' ? BlendMode.Multiply : undefined };
     // UX 2026-09-09: an ellipse/circle carrying the Cloud style prints its
     // scalloped edge, exactly like a cloud rect - same shared resolver, same
     // outline and scalloped fill the screen shows.
@@ -7380,6 +7434,7 @@ const drawFlattenedObjectInk = (page, obj, pageHeight, fonts, offset = { x: 0, y
         borderWidth: common.borderWidth,
         borderOpacity: common.borderOpacity,
         blendMode: common.blendMode,
+        ...ellipseDash,
       };
       const drawEllipseWith = (paint) => {
         if (angle) {
@@ -7837,10 +7892,37 @@ const wrapFieldText = (text, measureWidth, maxWidth) => {
   return lines;
 };
 
-// Bake form values with each widget's own appearance settings. This avoids
-// viewer-specific /NeedAppearances handling while keeping print true to /MK,
-// /BS, /DA, and the multiline field flag.
-const flattenFormWidgetsForPrint = (pdfDoc, fonts) => {
+// pdf-lib draws the look of any field that has none, was just answered, or
+// says its look is out of date. Returns the widgets it could not draw (an
+// answer in a script Helvetica lacks): those are drawn from their settings.
+const refreshFormAppearances = (pdfDoc) => {
+  const undrawn = new Set();
+  let fields = [];
+  let font = null;
+  let stale = false;
+  try {
+    const form = pdfDoc.getForm();
+    fields = form.getFields();
+    font = form.getDefaultFont();
+    stale = form.acroForm.dict.lookup(PDFName.of('NeedAppearances')) === PDFBool.True;
+  } catch { /* a broken form still draws the looks it carries */ }
+  fields.forEach((field) => {
+    const answerable = field instanceof PDFTextField || field instanceof PDFDropdown || field instanceof PDFOptionList;
+    try {
+      if ((stale && answerable) || field.needsAppearancesUpdate()) field.defaultUpdateAppearances(font);
+    } catch {
+      field.acroField.getWidgets().forEach((widget) => undrawn.add(widget.dict));
+    }
+  });
+  return undrawn;
+};
+
+// Bake every form field that shows, answered or not. The field's own
+// appearance is drawn (what PDF readers show: a radio stays a circle, a
+// dropdown shows its choice). A field with none is drawn from /MK, /BS, /DA
+// and the multiline flag. Drawn before the marks, which sit over the fields on
+// screen; stripNativeAnnotationsNotOnScreen then drops the live widgets.
+const flattenFormWidgetsForPrint = (pdfDoc, fonts, onScreen = false) => {
   const diagnostics = { widgetsFlattened: 0, checkboxesFlattened: 0, textFieldsFlattened: 0 };
   const black = rgb(17 / 255, 17 / 255, 17 / 255);
   const white = rgb(1, 1, 1);
@@ -7857,14 +7939,23 @@ const flattenFormWidgetsForPrint = (pdfDoc, fonts) => {
     { emojiStore: fonts?.emojiRasters || null, fontSize: size },
   ).runs;
 
+  const undrawn = refreshFormAppearances(pdfDoc);
   pdfDoc.getPages().forEach((page) => {
     const annots = page.node.lookup(PDFName.of('Annots'));
     if (!(annots instanceof PDFArray)) return;
-    for (let index = annots.size() - 1; index >= 0; index -= 1) {
+    for (let index = 0; index < annots.size(); index += 1) {
       const raw = annots.get(index);
       const widget = pdfDoc.context.lookupMaybe(raw, PDFDict);
       if (!(widget instanceof PDFDict)) continue;
       if (decodedPdfText(pdfDoc.context.lookup(widget.get(PDFName.of('Subtype')))) !== 'Widget') continue;
+      if (!nativeAnnotationPrintsWithScreen(pdfDoc, widget, onScreen)) continue;
+      const fieldType = decodedPdfText(inheritedWidgetValue(pdfDoc, widget, 'FT'));
+      if (!undrawn.has(widget) && bakeNormalAppearance(page, widget, 'Field')) {
+        diagnostics.widgetsFlattened += 1;
+        if (fieldType === 'Btn') diagnostics.checkboxesFlattened += 1;
+        else if (fieldType === 'Tx') diagnostics.textFieldsFlattened += 1;
+        continue;
+      }
       const rect = readPdfNativeNumberArray(pdfDoc, widget.get(PDFName.of('Rect')));
       if (!rect) continue;
       const [x1, y1, x2, y2] = rect;
@@ -7877,21 +7968,26 @@ const flattenFormWidgetsForPrint = (pdfDoc, fonts) => {
       const backgroundColor = widgetColor(pdfDoc, widget, 'BG');
       const borderColor = widgetColor(pdfDoc, widget, 'BC');
       const borderWidth = widgetBorderWidth(pdfDoc, widget);
-      page.drawRectangle({
-        x,
-        y,
-        width,
-        height,
+      const isRadio = fieldType === 'Btn' && Boolean(fieldFlags(pdfDoc, widget) & (1 << 15));
+      const paint = {
         color: backgroundColor || undefined,
         borderColor: borderWidth > 0 ? (borderColor || black) : undefined,
         borderWidth,
-      });
+      };
+      const center = { x: x + width / 2, y: y + height / 2 };
+      if (isRadio) {
+        const size = Math.max(0.5, (Math.min(width, height) - borderWidth) / 2);
+        if (paint.color || paint.borderColor) page.drawCircle({ ...center, size, ...paint });
+      } else {
+        page.drawRectangle({ x, y, width, height, ...paint });
+      }
 
-      const fieldType = decodedPdfText(inheritedWidgetValue(pdfDoc, widget, 'FT'));
       const value = inheritedWidgetValue(pdfDoc, widget, 'V');
       if (fieldType === 'Btn') {
         const state = decodedPdfText(widget.get(PDFName.of('AS')) || value);
-        if (state && state !== 'Off') {
+        if (isRadio && state && state !== 'Off') {
+          page.drawCircle({ ...center, size: Math.min(width, height) * 0.25, color: black });
+        } else if (state && state !== 'Off') {
           const pad = Math.max(1, Math.min(width, height) * 0.12);
           const checkColor = borderColor || black;
           page.drawRectangle({ x: x + pad, y: y + pad, width: width - 2 * pad, height: height - 2 * pad, color: checkColor });
@@ -7909,8 +8005,8 @@ const flattenFormWidgetsForPrint = (pdfDoc, fonts) => {
           });
         }
         diagnostics.checkboxesFlattened += 1;
-      } else if (fieldType === 'Tx') {
-        const text = decodedPdfText(value);
+      } else if (fieldType === 'Tx' || fieldType === 'Ch') {
+        const text = decodedPdfText(value instanceof PDFArray ? value.lookup(0) : value);
         if (text) {
           const multiline = Boolean(fieldFlags(pdfDoc, widget) & (1 << 12));
           let size = fieldDefaultFontSize(pdfDoc, widget)
@@ -7959,7 +8055,6 @@ const flattenFormWidgetsForPrint = (pdfDoc, fonts) => {
         }
         diagnostics.textFieldsFlattened += 1;
       }
-      annots.remove(index);
       diagnostics.widgetsFlattened += 1;
     }
   });
@@ -8052,6 +8147,47 @@ const embedFlattenFonts = async (pdfDoc, texts = []) => {
  */
 export const embedFlattenFontsForNativeExport = (pdfDoc, texts = []) => embedFlattenFonts(pdfDoc, texts);
 
+const isLinkTextMark = (obj) => obj?.data?.type === 'text-markup'
+  && String(obj.data.markupType || '').toLowerCase() === 'link';
+const isImportedLinkUntouched = (obj) => isPdfImportedObject(obj) && isLinkTextMark(obj) && !isEditedPdfImportedObject(obj);
+
+// Flattened export: a link made or changed in Survey stays a link too. Its
+// look is already burned in, so the live one carries no border of its own.
+const addFlattenedLinks = (pdfDoc, annotationsByPage, pageSizes) => {
+  Object.entries(annotationsByPage || {}).forEach(([pageKey, pageData]) => {
+    const pageIndex = Number.parseInt(pageKey, 10) - 1;
+    if (!(pageIndex >= 0 && pageIndex < pdfDoc.getPageCount())) return;
+    const page = pdfDoc.getPage(pageIndex);
+    const pageHeight = Number((pageSizes?.[pageKey] || {}).height) || page.getSize().height;
+    (pageData?.objects || []).forEach((obj) => {
+      const isBox = isLinkMark(obj);
+      if (!isBox && (!isLinkTextMark(obj) || isImportedLinkUntouched(obj))) return;
+      try {
+        const ref = isBox
+          ? adaptLinkBox(obj, {
+            pdfDoc,
+            page,
+            pageHeight,
+            destinationFor: (targetPageNumber, box) => linkDestinationFor(pdfDoc, pageSizes, targetPageNumber, box),
+          })
+          : adaptLink(obj, { pdfDoc, page, pageHeight });
+        if (!ref) return;
+        const matrix = isBox ? getAnnotationPageFrameMatrix(page, pageHeight) : null;
+        if (matrix) remapAnnotationRefToPageFrame(pdfDoc, ref, matrix);
+        const dict = pdfDoc.context.lookup(ref, PDFDict);
+        dict.delete(PDFName.of('AP'));
+        dict.delete(PDFName.of('BS'));
+        dict.set(PDFName.of('Border'), pdfDoc.context.obj([0, 0, 0]));
+        const annots = page.node.lookup(PDFName.of('Annots'));
+        if (annots instanceof PDFArray) annots.push(ref);
+        else page.node.set(PDFName.of('Annots'), pdfDoc.context.obj([ref]));
+      } catch (error) {
+        console.warn('[PDFPrintFlatten] skipped one link', error?.message || error);
+      }
+    });
+  });
+};
+
 export const savePDFWithFlattenedRegularAnnotationsForPrint = async (
   pdfFile,
   annotationsByPage,
@@ -8083,6 +8219,15 @@ export const savePDFWithFlattenedRegularAnnotationsForPrint = async (
     ...formWidgetTextSamples(pdfDoc),
   ]);
   const printableDiagnostics = options?.printableDiagnostics || printablePayload.diagnostics;
+  const flattenedExport = actionType === 'pdf-export-flattened';
+  // KAL-441: printing with markup also starts from the ORIGINAL PDF bytes, so
+  // without this the printed sheet showed empty form boxes even though the user
+  // had filled them in on screen.
+  const formFieldDiagnostics = applyFormFieldValuesToPdfDoc(
+    pdfDoc,
+    collectFormFieldValues(annotationsByPage),
+  );
+  const flattenedFormDiagnostics = flattenFormWidgetsForPrint(pdfDoc, fonts, flattenedExport);
   let flattenedPrintAnnotationsAdded = 0;
   // 2026-09-10 — ONE bad annotation must never cost the user the whole print.
   // Until today a throw anywhere in a drawer (getCloudPathBounds blew the call
@@ -8126,6 +8271,8 @@ export const savePDFWithFlattenedRegularAnnotationsForPrint = async (
   const editedImportTrackers = new Map();
   const trackEditedImportDraw = (pageNumber, obj, drawnCount) => {
     if (!isPdfImportedObject(obj)) return;
+    // An untouched page link stays live in a Flattened file.
+    if (flattenedExport && isImportedLinkUntouched(obj)) return;
     const compositeId = getPdfAppearanceCompositeId(obj);
     const key = compositeId
       ? `${pageNumber}:composite:${compositeId}`
@@ -8177,9 +8324,12 @@ export const savePDFWithFlattenedRegularAnnotationsForPrint = async (
     const calloutObj = calloutToExportObject(callout, pageSize);
     if (!calloutObj) return;
     const draw = () => {
-      flattenedPrintAnnotationsAdded += drawFlattenedSafely('callout', calloutObj, () => (
+      const drawnCount = drawFlattenedSafely('callout', calloutObj, () => (
         drawFlattenedCallout(page, calloutObj, pageHeight, fonts)
       ));
+      flattenedPrintAnnotationsAdded += drawnCount;
+      // The PDF's own copy of an imported callout must not print under it.
+      trackEditedImportDraw(pageNumber, calloutObj, drawnCount);
     };
     if (insidePageTransform) draw();
     else withPrintPageTransform(page, pageHeight, draw);
@@ -8217,10 +8367,16 @@ export const savePDFWithFlattenedRegularAnnotationsForPrint = async (
     return { slots, objectRanks };
   };
 
-  Object.entries(printablePayload.annotationsByPage || {}).forEach(([pageKey, pageData]) => {
+  let lastYield = Date.now();
+  for (const [pageKey, pageData] of Object.entries(printablePayload.annotationsByPage || {})) {
+    // Let the app breathe between pages of a heavy drawing.
+    if (Date.now() - lastYield > 50) {
+      await new Promise((resolve) => { setTimeout(resolve, 0); });
+      lastYield = Date.now();
+    }
     const pageNumber = Number.parseInt(pageKey, 10);
     const pageIndex = pageNumber - 1;
-    if (pageIndex < 0 || pageIndex >= pdfDoc.getPageCount()) return;
+    if (pageIndex < 0 || pageIndex >= pdfDoc.getPageCount()) continue;
     const page = pdfDoc.getPage(pageIndex);
     const fallbackSize = page.getSize();
     const pageSize = pageSizes[String(pageNumber)] || pageSizes[pageNumber] || fallbackSize;
@@ -8239,7 +8395,7 @@ export const savePDFWithFlattenedRegularAnnotationsForPrint = async (
     withPrintPageTransform(page, pageHeight, () => {
       pageObjects.forEach((obj, position) => {
         if (calloutPlan) drawCalloutsBelowRank(calloutPlan.objectRanks[position]);
-        if (!importedObjectAllowsPrint(pdfDoc, pageIndex, obj)) return;
+        if (!importedObjectAllowsPrint(pdfDoc, pageIndex, obj, flattenedExport)) return;
         const isUniformHighlight = obj?.data?.type === 'text-markup'
           && obj?.data?.markupType === 'highlight'
           && obj?.data?.overlapMode === 'uniform';
@@ -8256,7 +8412,7 @@ export const savePDFWithFlattenedRegularAnnotationsForPrint = async (
         trackEditedImportDraw(pageNumber, obj, drawnCount);
       });
       uniformHighlightGroups.forEach((objects) => {
-        const printableObjects = objects.filter((obj) => importedObjectAllowsPrint(pdfDoc, pageIndex, obj));
+        const printableObjects = objects.filter((obj) => importedObjectAllowsPrint(pdfDoc, pageIndex, obj, flattenedExport));
         const drawnCount = drawFlattenedSafely('uniform-highlight', printableObjects[0], () => (
           drawUniformHighlightMask(page, printableObjects, pageHeight)
         ));
@@ -8267,7 +8423,7 @@ export const savePDFWithFlattenedRegularAnnotationsForPrint = async (
       // those masks beneath every mark.
       drawCalloutsBelowRank(Number.POSITIVE_INFINITY);
     });
-  });
+  }
 
   printCallouts.forEach((callout) => drawPrintCallout(callout));
 
@@ -8339,7 +8495,11 @@ export const savePDFWithFlattenedRegularAnnotationsForPrint = async (
   const nativeScreenParityDiagnostics = stripNativeAnnotationsNotOnScreen(
     pdfDoc,
     screenAnnotationsByPage,
+    { flattenedExport },
   );
+  // Every widget is on the page now, so there is no form left to fill in.
+  pdfDoc.catalog.delete(PDFName.of('AcroForm'));
+  if (flattenedExport) addFlattenedLinks(pdfDoc, printablePayload.annotationsByPage, pageSizes);
 
   const regularAnnotationsIncluded =
     (Number(printablePayload.diagnostics?.included?.fabric) || 0)
@@ -8347,15 +8507,6 @@ export const savePDFWithFlattenedRegularAnnotationsForPrint = async (
     + (Number(printablePayload.diagnostics?.included?.surveyMarkers) || 0);
   const scopedAnnotationsExcluded = Object.values(printableDiagnostics?.excludedByScope || {})
     .reduce((sum, count) => sum + (Number(count) || 0), 0);
-  // KAL-441: printing with markup also starts from the ORIGINAL PDF bytes, so
-  // without this the printed sheet showed empty form boxes even though the user
-  // had filled them in on screen. The generated appearance streams are what a
-  // printer renders, so writing the values is enough — no separate flatten.
-  const formFieldDiagnostics = applyFormFieldValuesToPdfDoc(
-    pdfDoc,
-    collectFormFieldValues(annotationsByPage),
-  );
-  const flattenedFormDiagnostics = flattenFormWidgetsForPrint(pdfDoc, fonts);
   // See the export path: appearances are already regenerated by the writer.
   sanitizeUnappliedRedactionsForExport(pdfDoc);
   await reflectPdfPagePresentations(pdfDoc, options?.pageTransformations || source.presentations || {});
@@ -8698,11 +8849,21 @@ export const savePDFWithAnnotationsPdfLib = async (pdfFile, annotationsByPage, p
       if (refsToPush.length !== createdRefs.length) {
         recordSkip(exportDiagnostics, item, 'invalid-or-outside-page-geometry');
       }
+      // Without the Print flag Acrobat and browsers show the mark but leave it
+      // off the paper.
+      refsToPush.forEach((ref) => {
+        const dict = pdfDoc.context.lookup(ref);
+        if (dict instanceof PDFDict && dict.get(PDFName.of('F')) === undefined) dict.set(PDFName.of('F'), PDFNumber.of(4));
+      });
       if (appAnnotationMetadataJson && refsToPush.length > 0) {
         const snap = markSnapshotHash(obj);
+        const created = markCreatedDate(obj);
         const stampOptions = {
-          modified: exportModifiedDate,
-          created: markCreatedDate(obj),
+          // An exported PDF takes one /M for all its marks, so edits made in
+          // another app stand out when it comes back (pdfOutsideEdits.js). An
+          // XFDF file never comes back that way: it says when each was made.
+          modified: (actionType === 'xfdf-export' && created) || exportModifiedDate,
+          created,
           author: markAuthorName(obj, options?.authorNameFor?.(obj) || options?.authorName || null),
           snap,
         };
@@ -8713,6 +8874,16 @@ export const savePDFWithAnnotationsPdfLib = async (pdfFile, annotationsByPage, p
           ? exportedMarkEntry(appAnnotationOptions.appAnnotationMetadata?.id, item.pageNumber, snap)
           : null;
         if (entry) exportedMarkEntriesByItem.set(item, entry);
+      }
+      if (actionType === 'xfdf-export') {
+        // Counters and callout parts are not stamped above.
+        const created = markCreatedDate(obj);
+        refsToPush.forEach((ref) => {
+          const dict = pdfDoc.context.lookup(ref);
+          if (!created || !(dict instanceof PDFDict) || dict.get(PDFName.of('M')) !== undefined) return;
+          dict.set(PDFName.of('M'), pdfTextString(created));
+          dict.set(PDFName.of('CreationDate'), pdfTextString(created));
+        });
       }
       if (refsToPush.length > 0) {
         // Counters and callout parts are not stamped above (their dicts hold

@@ -56,7 +56,7 @@ test('Markups rows carry the note, search finds it, the CSV column is opt-in', (
   assert.deepEqual(filterMarkupRows(rows, { query: 'swings' }).map((r) => r.id), ['a']);
   assert.doesNotMatch(markupRowsToCsv(rows).split('\r\n')[0], /Note/);
   const csv = markupRowsToCsv(rows, { notes: true }).split('\r\n');
-  assert.match(csv[0], /^Page,Kind,Text,Note,Colour/);
+  assert.match(csv[0], /^Page,Kind,Text,Note,Color/);
   assert.match(csv[1], /,Door swings in,/);
 });
 

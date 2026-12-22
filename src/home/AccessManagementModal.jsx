@@ -47,7 +47,7 @@ import { C } from '../uiPalette';
 import { useTooltip } from '../components/Tooltip';
 import DismissBarrier from '../components/DismissBarrier';
 import MenuRows from '../components/MenuRows.jsx';
-import { menuAtButton, menuRowHeight } from '../utils/menuItems.js';
+import { menuAtButton, menuRowHeight, menuCardWidth } from '../utils/menuItems.js';
 import { isFeatureOn } from '../featureFlags.js';
 import { roleNamesHighToLow } from '../utils/collaboratorRoles.js';
 
@@ -122,11 +122,11 @@ function AccessRow({ rowProps, pending = false, avatar, primary, secondary, role
       </div>
       <div style={{ ...line, fontSize: 12, color: C.inkSoft }}>{role}</div>
       <div style={{ ...line, fontSize: 12, fontWeight: 600 }}>{status}</div>
-      <button type="button" aria-haspopup="menu" aria-expanded={menuOpen} aria-label="More" {...tip('More')} onClick={(e) => { e.stopPropagation(); setAt(menuAtButton(e.currentTarget.getBoundingClientRect(), { height: rows * menuRowHeight() + 16, viewport: { width: window.innerWidth, height: window.innerHeight } })); onMenu(); }} className="hub-icon-btn dialog-close-touch-pad" style={{ justifySelf: 'end' }}>
+      <button type="button" aria-haspopup="menu" aria-expanded={menuOpen} aria-label="More" {...tip('More')} onClick={(e) => { e.stopPropagation(); setAt(menuAtButton(e.currentTarget.getBoundingClientRect(), { width: menuCardWidth(), height: rows * menuRowHeight() + 16, viewport: { width: window.innerWidth, height: window.innerHeight } })); onMenu(); }} className="hub-icon-btn dialog-close-touch-pad" style={{ justifySelf: 'end' }}>
         <Icon name="more" size={14} />
       </button>
       {menuOpen && at && (
-        <div role="menu" aria-label={`${primary} actions`} data-access-menu-surface="true" className="hub-menu" onClick={(e) => e.stopPropagation()} style={{ left: at.left, top: at.top, zIndex: 1400, width: 180 }}>
+        <div role="menu" aria-label={`${primary} actions`} data-access-menu-surface="true" className="hub-menu" onClick={(e) => e.stopPropagation()} style={{ left: at.left, top: at.top, zIndex: 1400, width: menuCardWidth() }}>
           <MenuRows items={menuItems} tip={tip} tipSide="left" onClose={onCloseMenu} />
         </div>
       )}
@@ -180,7 +180,9 @@ export default function AccessManagementModal({ open, onClose, kind = 'document'
   // stack (src/hooks/modalStack.js), so while it is open Tab and Escape belong
   // to it and this dialog waits underneath.
   // Escape first closes an open row menu, then the dialog.
-  useFocusTrap(cardRef, Boolean(open), { onEscape: () => (openMenu ? setOpenMenu(null) : onClose?.()) });
+  // avoidTextFields: on a phone the Sort list is a native select, and opening
+  // the window with it focused drew a ring nobody asked for.
+  useFocusTrap(cardRef, Boolean(open), { avoidTextFields: true, onEscape: () => (openMenu ? setOpenMenu(null) : onClose?.()) });
 
   const refresh = useCallback(async () => {
     if (!documentId) { setList(NO_LIST); return; }
@@ -230,6 +232,11 @@ export default function AccessManagementModal({ open, onClose, kind = 'document'
     setStatus(''); setError('');
     refresh();
   }, [open, refresh]);
+
+  // Opened again while it is still fading out, the dialog keeps its parts, so
+  // guest links would go on showing the old list. A new key loads them again.
+  const [timesClosed, setTimesClosed] = useState(0);
+  useEffect(() => { if (!open) setTimesClosed((n) => n + 1); }, [open]);
 
   const ownerCount = members.filter((m) => String(m.role).toLowerCase() === 'owner').length;
   const isOwner = Boolean(currentUser?.id) && (item?.user_id === currentUser.id
@@ -535,7 +542,7 @@ export default function AccessManagementModal({ open, onClose, kind = 'document'
             {/* Guest links (Nightly): owners only; the server checks too. */}
             {showGuestLinks && (
               <Suspense fallback={null}>
-                <GuestLinksSection client={supabase} documentId={documentId} onLiveCount={setGuestLinkCount} />
+                <GuestLinksSection key={timesClosed} client={supabase} documentId={documentId} onLiveCount={setGuestLinkCount} />
               </Suspense>
             )}
           </div>

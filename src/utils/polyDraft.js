@@ -308,19 +308,28 @@ export function normalizePolyPointsToLocal(points) {
 // registers its step-back here and the viewer asks it first.
 // Each viewer passes its own owner token, so a draft left open in a tab
 // behind never takes (or lights) the front document's Undo.
+// A viewer keeps a list, newest last: two pages can each have a draft open, and
+// Undo takes points off the one touched last, then off the other.
 const draftUndos = new Map();
 const draftUndoListeners = new Set();
 const notifyDraftUndo = () => draftUndoListeners.forEach((listener) => listener());
+const withoutDraftUndo = (owner, stepBack) => (draftUndos.get(owner) || []).filter((entry) => entry !== stepBack);
 export function setPolyDraftUndo(stepBack, owner = null) {
   if (typeof stepBack !== 'function') return () => {};
-  draftUndos.set(owner, stepBack);
+  draftUndos.set(owner, [...withoutDraftUndo(owner, stepBack), stepBack]);
   notifyDraftUndo();
   return () => {
-    if (draftUndos.get(owner) === stepBack) {
-      draftUndos.delete(owner);
-      notifyDraftUndo();
-    }
+    if (!draftUndos.get(owner)?.includes(stepBack)) return;
+    const left = withoutDraftUndo(owner, stepBack);
+    if (left.length) draftUndos.set(owner, left); else draftUndos.delete(owner);
+    notifyDraftUndo();
   };
+}
+/** This page's draft just took a point: Undo and Backspace ask it first. */
+export function touchPolyDraftUndo(stepBack, owner = null) {
+  const entries = draftUndos.get(owner);
+  if (!entries?.includes(stepBack) || entries[entries.length - 1] === stepBack) return;
+  draftUndos.set(owner, [...withoutDraftUndo(owner, stepBack), stepBack]);
 }
 /** True while this viewer has a draft open that Undo would step back (its Undo buttons stay live). */
 export function hasPolyDraftUndo(owner = null) {
@@ -332,7 +341,7 @@ export function subscribePolyDraftUndo(listener) {
 }
 /** True when this viewer's draft took the Undo (its last point came off). */
 export function stepBackPolyDraftForUndo(owner = null) {
-  const stepBack = draftUndos.get(owner);
+  const stepBack = draftUndos.get(owner)?.at(-1);
   return stepBack ? stepBack() !== false : false;
 }
 

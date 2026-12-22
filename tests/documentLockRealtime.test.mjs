@@ -139,3 +139,13 @@ test('document lock Realtime subscription maps remote UPDATE and tears down', as
   unsubscribe();
   assert.equal(removed, channel);
 });
+
+// A file opened with no account has a 'device-' id. The server refuses it as
+// a uuid on every subscribe (40 errors in one evening, Dec 21 2026).
+test('a file on this device only never asks the server for lock updates', () => {
+  let asked = 0;
+  const client = { channel() { asked += 1; throw new Error('must not subscribe'); } };
+  const unsubscribe = subscribeDocumentLockState('device-d0585aec-7209-46a8-b628-33caea936dfb', () => {}, client);
+  assert.equal(asked, 0);
+  unsubscribe();
+});

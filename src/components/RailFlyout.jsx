@@ -1,5 +1,6 @@
 import { useLayoutEffect, useRef } from 'react';
 import './RailFlyout.css';
+import { phoneFlyoutTop } from '../utils/phoneFlyoutTop.js';
 
 /**
  * A pop-up that flies out of the desktop right rail: Page fit, Page grid
@@ -28,8 +29,7 @@ export default function RailFlyout({ title, headerEnd = null, cardRef = null, cl
     const railRect = rail.getBoundingClientRect();
     // #1985: on the phone the "rail" is the View card, which fills the
     // screen's width, so there is no room left of it. Then the card centres
-    // in the window and stands above its button (below it if the top would
-    // leave the window).
+    // in the window, at the height phoneFlyoutTop picks.
     const width = card.offsetWidth;
     if (railRect.left - gap - width < 8) {
       // Fixed to the window, so the View card's scrolling body doesn't clip
@@ -38,17 +38,19 @@ export default function RailFlyout({ title, headerEnd = null, cardRef = null, cl
       // dock's buttons (wave 1 recheck: Paper ran under Pages).
       const dockRect = document.querySelector('.mobile-pdf-dock')?.getBoundingClientRect();
       const floor = dockRect && dockRect.height > 0 ? Math.min(window.innerHeight, dockRect.top) : window.innerHeight;
-      const room = Math.max(0, floor - 16);
+      // Below the top bar, so Back and undo stay in reach.
+      const bar = document.querySelector('.mobile-pdf-header')?.getBoundingClientRect();
+      const ceiling = bar && bar.height > 0 ? Math.max(0, bar.bottom) : 0;
+      const room = Math.max(0, floor - ceiling - 16);
       card.style.maxHeight = card.scrollHeight > room ? `${Math.round(room)}px` : '';
       card.style.overflowY = card.scrollHeight > room ? 'auto' : '';
       const height = Math.min(card.offsetHeight, room);
       const left = Math.max(8, Math.min(window.innerWidth - width - 8, (window.innerWidth - width) / 2));
-      const above = hostRect.top - gap - height >= 8;
-      const top = above ? hostRect.top - gap - height : Math.min(hostRect.bottom + gap, floor - height - 8);
+      const top = phoneFlyoutTop({ host: hostRect, card: railRect, height, gap, ceiling, floor });
       card.style.position = 'fixed';
       card.style.zIndex = '6101';
       card.style.left = `${Math.round(left)}px`;
-      card.style.top = `${Math.round(Math.max(8, top))}px`;
+      card.style.top = `${Math.round(top)}px`;
       card.style.right = 'auto';
       card.style.bottom = 'auto';
       return;

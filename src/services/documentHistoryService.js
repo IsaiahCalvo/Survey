@@ -9,6 +9,8 @@
  * callout/space/survey-marker actions for the activity feed.
  */
 import { supabase } from '../supabaseClient.js';
+import { isDeviceDocumentId } from './deviceFiles.js';
+import { markKindNoun, markKindOf } from '../utils/markKind.js';
 import { slimHistoryPreviewBefore } from '../utils/historyPreviewAnnotation.js';
 import { LIVE_EDIT_FLAG, LIVE_PREVIEW_FLAG } from './annotationLiveOverlay.js';
 
@@ -82,23 +84,13 @@ function normalizeActionType(value) {
   return value || 'edit';
 }
 
-function labelAnnotationType(value) {
+function labelAnnotationType(value, annotation = null) {
   const text = String(value || '').toLowerCase();
-  if (text === 'path' || text === 'ink') return 'pen stroke';
-  // w56: "created a text box", never "created a text".
-  if (text === 'textbox' || text === 'text' || text === 'freetext') return 'text box';
-  if (text === 'rect' || text === 'square') return 'rectangle';
-  if (text === 'circle') return 'circle';
-  if (text === 'ellipse') return 'ellipse';
-  if (text === 'line') return 'line';
-  if (text === 'arrow') return 'arrow';
-  if (text === 'polygon') return 'polygon';
-  if (text === 'polyline') return 'polyline';
-  if (text === 'counter') return 'counter';
-  if (text === 'callout') return 'callout';
-  if (text.includes('survey')) return 'survey marker';
   if (text === 'fabric') return 'annotation';
-  return text || 'annotation';
+  if (text.includes('survey')) return 'survey marker';
+  const kind = markKindOf(annotation, value);
+  // A type this version does not know keeps its own word.
+  return kind === 'mark' ? (text || 'annotation') : markKindNoun(kind);
 }
 
 // w55: "an ellipse", "an arrow", "a rectangle" — never "a ellipse".
@@ -109,7 +101,7 @@ function withArticle(label) {
 
 function buildSummary({ actorName, event }) {
   const action = normalizeActionType(event.actionType || event.rawActionType || event.reason);
-  const annotationLabel = labelAnnotationType(event.annotationType);
+  const annotationLabel = labelAnnotationType(event.annotationType, event.previewAnnotation);
   const pageSuffix = event.pageNumber ? ` on page ${event.pageNumber}` : '';
   const count = Number(event.itemCount || event.annotationIds?.length || 0);
 
@@ -132,8 +124,8 @@ function buildSummary({ actorName, event }) {
   if (event.type?.endsWith?.('_undo_applied')) return `${actorName} undid an edit${pageSuffix}`;
   if (event.type?.endsWith?.('_redo_applied')) return `${actorName} redid an edit${pageSuffix}`;
 
-  if (action === 'ink' || (action === 'create' && annotationLabel === 'pen stroke')) {
-    return `${actorName} drew a pen stroke${pageSuffix}`;
+  if ((action === 'ink' && annotationLabel === 'annotation') || (['ink', 'create'].includes(action) && /stroke$/.test(annotationLabel))) {
+    return `${actorName} drew a ${annotationLabel === 'annotation' ? 'pen stroke' : annotationLabel}${pageSuffix}`;
   }
   // w55: a History-panel Restore is logged as a restore, not as the
   // create/move the re-save looks like.
@@ -151,6 +143,7 @@ function buildSummary({ actorName, event }) {
   if (action === 'lock') return `${actorName} locked ${count > 1 ? `${count} annotations` : withArticle(annotationLabel)}${pageSuffix}`;
   if (action === 'unlock') return `${actorName} unlocked ${count > 1 ? `${count} annotations` : withArticle(annotationLabel)}${pageSuffix}`;
   if (action === 'callout edit') return `${actorName} edited a callout${pageSuffix}`;
+  if (action === 'page scale') return `${actorName} changed the page scale${pageSuffix}`;
 
   return `${actorName} edited ${withArticle(annotationLabel)}${pageSuffix}`;
 }
@@ -466,7 +459,8 @@ export async function recordDocumentHistoryEvent(rawRow) {
   if (!rawRow?.document_id || !rawRow?.client_event_id) return { data: null, error: null };
   const row = historyRowForStorage(rawRow);
   cacheLocalHistoryRow(row);
-  if (!supabase) return { data: null, error: null };
+  // A file kept on this device keeps its history on this device.
+  if (!supabase || isDeviceDocumentId(row.document_id)) return { data: null, error: null };
   // w55: created_at is left to the server (column default NOW()) so it is the
   // time the row ARRIVED; the panel's refresh asks for rows by arrival time,
   // which catches late uploads (offline work, retries, a slow clock) that an

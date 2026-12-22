@@ -35,7 +35,7 @@ test('#1648: the Pages panel page menus get Template page below', async () => {
   const sidebar = readFileSync(new URL('../src/PDFSidebar.jsx', import.meta.url), 'utf8');
   const viewer = readFileSync(new URL('../src/PDFViewer.jsx', import.meta.url), 'utf8');
   assert.match(panel, /insertTemplate: onInsertTemplatePage,/);
-  assert.match(sidebar, /onInsertTemplatePage=\{onInsertTemplatePage\}/);
+  assert.match(sidebar, /onInsertTemplatePage=\{canEditPages \? onInsertTemplatePage : undefined\}/);
   assert.match(viewer, /onInsertTemplatePage: handleInsertTemplatePage,/);
   assert.match(viewer, /onInsertTemplatePage=\{handleInsertTemplatePage\}/);
   assert.equal(availableActions({ insertTemplate: () => {} }).insertTemplate, true);

@@ -65,9 +65,19 @@ export function importJobMarkups({ handle, floor, pageSize, jobId, newId }) {
   const imported = [...(handle.getMeta(JOB_MARKUPS_META) || [])];
   const seen = new Set(imported.filter((entry) => entry.jobId === jobId).map((entry) => entry.key));
   const target = new Set();
+  let renumbered = false;
   for (const { mark, pageNumber } of floor.markups) {
     const key = jobMarkupKey(mark);
     if (seen.has(key)) continue;
+    // The same red line on a sheet Plot renumbered: only its page id is new.
+    const earlier = mark.id ? imported.findIndex((entry) => entry.jobId === jobId
+      && entry.sourceId === mark.id && entry.pageNumber === pageNumber) : -1;
+    if (earlier >= 0) {
+      imported[earlier] = { ...imported[earlier], key, pageId: mark.pageId };
+      seen.add(key);
+      renumbered = true;
+      continue;
+    }
     const page = pageSize(pageNumber);
     if (!page) continue;
     const id = newId();
@@ -82,7 +92,7 @@ export function importJobMarkups({ handle, floor, pageSize, jobId, newId }) {
     seen.add(key);
     target.add(String(pageNumber));
   }
-  if (!target.size) return;
-  handle.applyByPage(byPage, { onlyPages: [...target] });
+  if (!target.size && !renumbered) return;
+  if (target.size) handle.applyByPage(byPage, { onlyPages: [...target] });
   handle.setMeta(JOB_MARKUPS_META, imported);
 }

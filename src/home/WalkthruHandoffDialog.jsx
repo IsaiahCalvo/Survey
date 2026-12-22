@@ -363,6 +363,11 @@ export default function WalkthruHandoffDialog({
                         ) : null}
                       </div>
                     )}
+                    {preview.skippedNames.length > 0 && (
+                      <div className="wt-preview__stat-label" data-preview-left-out="">
+                        No PDF drawing: {preview.skippedNames.join(', ')}. {preview.skippedNames.length === 1 ? 'Its' : 'Their'} nodes will not get a marker.
+                      </div>
+                    )}
                   </div>
                 </div>
               );

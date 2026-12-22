@@ -34,6 +34,9 @@ function fakeDrive({ folders = [] } = {}) {
     }
     if (init.headers?.Authorization !== 'Bearer good-token') return json(401, { error: { code: 401 } });
     if (url.pathname === '/drive/v3/files' && method === 'GET') {
+      // The names already in the app's folder, before a new file takes one.
+      const parent = /^name contains '.*' and '([^']*)' in parents and trashed = false$/.exec(url.searchParams.get('q'))?.[1];
+      if (parent) return json(200, { files: d.files.filter((f) => f.parents.includes(parent)).map(({ name }) => ({ name })) });
       const name = /name = '([^']*)'/.exec(url.searchParams.get('q'))?.[1];
       assert.match(url.searchParams.get('q'), /'root' in parents and trashed = false/);
       return json(200, { files: d.folders.filter((f) => f.name === name).map(({ id }) => ({ id })) });
@@ -108,4 +111,32 @@ test('an upload link that is not Google’s is refused', async () => {
     : drive.fetch(input, init));
   await assert.rejects(saveToGoogleDrive({ bytes: new Uint8Array(1), fileName: 'x.pdf', contentType: 'application/pdf' },
     { call: token({ accessToken: 'good-token' }), fetchImpl }), /did not start the upload/);
+});
+
+test('saving the same name twice numbers the second file, as OneDrive does', async () => {
+  const { saveToGoogleDrive } = await load();
+  const drive = fakeDrive();
+  const args = [{ bytes: new Uint8Array(1), fileName: "Bob's A-201.pdf", contentType: 'application/pdf' }, { call: token({ accessToken: 'good-token' }), fetchImpl: drive.fetch }];
+  const names = [];
+  for (let i = 0; i < 3; i += 1) names.push((await saveToGoogleDrive(...args)).name);
+  assert.deepEqual(names, ["Bob's A-201.pdf", "Bob's A-201 1.pdf", "Bob's A-201 2.pdf"]);
+  assert.deepEqual(drive.files.map((f) => f.name), names);
+});
+
+test('offline, a full Drive and a busy Google each say so, with no status number', async () => {
+  const { saveToGoogleDrive } = await load();
+  const args = { bytes: new Uint8Array(1), fileName: 'x.pdf', contentType: 'application/pdf' };
+  const save = (fetchImpl) => saveToGoogleDrive(args, { call: token({ accessToken: 'good-token' }), fetchImpl });
+  const refuse = (status, reason) => async () => json(status, { error: { message: 'raw google words', errors: [{ reason }] } });
+  await assert.rejects(save(async () => { throw new TypeError('Failed to fetch'); }), { message: 'Could not reach Google Drive. Check your connection and try again.' });
+  await assert.rejects(save(refuse(403, 'storageQuotaExceeded')), { message: 'Your Google Drive is full. Free some space and try again.' });
+  await assert.rejects(save(refuse(403, 'userRateLimitExceeded')), { message: 'Google Drive is busy. Try again in a moment.' });
+  await assert.rejects(save(refuse(500, '')), { message: 'Google Drive did not answer. Try again in a moment.' });
+  // The connection drops during the upload itself: nothing is kept in Drive.
+  const drive = fakeDrive();
+  await assert.rejects(save(async (input, init) => {
+    if (init?.method === 'PUT') throw new TypeError('Failed to fetch');
+    return drive.fetch(input, init);
+  }), { message: 'Could not reach Google Drive. Check your connection and try again.' });
+  assert.equal(drive.files.length, 0);
 });

@@ -1260,7 +1260,9 @@ test('stamp with a normal appearance imports as a locked PNG proxy', async () =>
     { left: proxy.left, top: proxy.top, width: proxy.width, height: proxy.height },
     { left: 20, top: 20, width: 80, height: 40 },
   );
-  assert.equal(proxy.opacity, 0.6);
+  // KAL-975: the picture is the stamp's own appearance, which already carries
+  // its opacity. The PDF spec ignores /CA there, so it must not fade it twice.
+  assert.equal(proxy.opacity, 1);
   assert.equal(proxy.angle, 90);
   assert.equal(proxy.lockMovementX, true);
   assert.equal(proxy.lockMovementY, true);
@@ -1803,10 +1805,13 @@ test('synthetic Line and PolyLine keep both LE ends and target the PolyLine last
     const lineSpec = buildLineRenderSpec(line);
     // Ruled 2026-09-04 (spec + Acrobat): OpenArrow is the open V with no base;
     // the old expectation (hollow closed triangle) drew a shape the file did not ask for.
-    assert.equal(lineSpec.startArrowhead.kind, 'vShape');
+    // KAL-975: heads come in at the size other apps draw them, not Survey's small classic one.
+    assert.equal(lineSpec.startArrowhead.style, 'vShape');
+    assert.equal(lineSpec.startArrowhead.shapes[0].closed, false);
     // Same ruling: this fixture line has no /IC, so its ClosedArrow is the hollow
     // triangle (a filled one needs an interior colour, PDF 32000 §12.5.6.7).
-    assert.equal(lineSpec.arrowhead.kind, 'openTriangle');
+    assert.equal(lineSpec.arrowhead.style, 'openTriangle');
+    assert.equal(lineSpec.arrowhead.shapes[0].fill, 'none');
     assert.deepEqual(polyline.data?.pdfLineEndings, ['None', 'OpenArrow']);
     assert.equal(pdfLineEndingToArrowheadStyle(polyline.data.pdfLineEndings[1]), 'vShape');
     const points = polyline.points;

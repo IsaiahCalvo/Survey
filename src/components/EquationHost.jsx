@@ -120,7 +120,7 @@ export function EquationDialog({ open, mode = 'create', initial = null, onSubmit
         {preview?.error && <span role="alert" className="equation-dialog__error">{preview.error}</span>}
         {!preview && <span className="equation-dialog__hint">The equation shows here as you type.</span>}
       </div>
-      <span style={DIALOG_LABEL_STYLE} id="equation-colour-label">Colour</span>
+      <span style={DIALOG_LABEL_STYLE} id="equation-colour-label">Color</span>
       <div className="equation-dialog__colours" role="radiogroup" aria-labelledby="equation-colour-label">
         {EQUATION_COLORS.map((c) => (
           <button

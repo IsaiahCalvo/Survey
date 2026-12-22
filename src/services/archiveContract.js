@@ -261,3 +261,14 @@ export const DELETE_FOREVER_COPY = Object.freeze({
   message: 'This cannot be undone. The selected items and everything they contain will be permanently deleted.',
   confirmLabel: 'Delete forever',
 });
+
+/**
+ * A project's linked walks are not part of what goes: they belong to Walkthru
+ * and stay there (#2455). Said only when a project is picked.
+ */
+export function deleteForeverMessage(items) {
+  const project = (items || []).some((item) => item?.type === 'project');
+  return project
+    ? `${DELETE_FOREVER_COPY.message} Any linked Walkthru walks stay in Walkthru.`
+    : DELETE_FOREVER_COPY.message;
+}

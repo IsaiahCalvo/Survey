@@ -1,6 +1,9 @@
 /* Nightly 'stamp-tool': Drawboard's Stamp picker. The card shell is the
    properties panel's (.props-panel); these are its tiles. */
 .stamp-card { max-height: calc(100vh - 140px); }
+/* A one-line title sits level with its Close button (the Signature card too). */
+.stamp-card .props-panel__header,
+.signature-card .props-panel__header { align-items: center; }
 .stamp-card__group { padding: 10px 12px 6px; font-weight: 600; }
 .stamp-card__grid {
   display: grid;

@@ -4,7 +4,8 @@
  * Uses document-based architecture (not template-based)
  */
 
-import { supabase } from '../supabaseClient';
+import { supabase } from '../supabaseClient.js';
+import { isDeviceDocumentId } from './deviceFiles.js';
 import { collectKeysetRows } from './annotationReadPagination.js';
 import { diffDeletedSurveyMarkerIds } from './surveyMarkerSyncDiff.js';
 import { deleteAnnotationRowsVerified } from './annotationDeleteOutcome.js';
@@ -537,6 +538,8 @@ function convertToLocalFormat(record) {
  */
 export async function updateDocumentPresence(documentId, userId, presenceData = {}) {
   if (!documentId || !userId || !supabase) return { success: false };
+  // A file kept on this device has no row (and no uuid) in the cloud.
+  if (isDeviceDocumentId(documentId)) return { success: false };
 
   const { error } = await supabase
     .from('document_presence')
@@ -605,6 +608,8 @@ export async function getDocumentPresence(documentId) {
  */
 export async function removeDocumentPresence(documentId, userId, clientType = 'app') {
   if (!documentId || !userId || !supabase) return { success: false };
+  // A file kept on this device has no row (and no uuid) in the cloud.
+  if (isDeviceDocumentId(documentId)) return { success: false };
 
   const { error } = await supabase
     .from('document_presence')
@@ -686,7 +691,27 @@ export async function getDocumentCollaborators(documentId) {
     return { data: [], error };
   }
 
-  return { data: data || [], error: null };
+  return { data: await withDocumentPeopleNames(documentId, data || []), error: null };
+}
+
+/**
+ * The rows with each person's account name, as Manage team names a project's
+ * people (KAL-974). The rows themselves only carry an email. Best effort:
+ * without the lookup they come back as they were.
+ */
+async function withDocumentPeopleNames(documentId, rows) {
+  if (!rows.length) return rows;
+  try {
+    const { data, error } = await supabase.rpc('mark_comment_people', { p_document_id: documentId });
+    if (error || !Array.isArray(data)) return rows;
+    const byUser = new Map(data.map((person) => [person.user_id, person]));
+    return rows.map((row) => {
+      const person = byUser.get(row.user_id);
+      return person ? { ...row, name: person.name || row.name || null, email: row.email || person.email || null } : row;
+    });
+  } catch {
+    return rows;
+  }
 }
 
 /**

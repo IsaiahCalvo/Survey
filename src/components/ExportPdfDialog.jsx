@@ -31,6 +31,7 @@ import './ExportPdfDialog.css';
 import DialogCard from './DialogCard.jsx';
 import OneDriveFileSaveModal from './OneDriveFileSaveModal.jsx';
 import { checkOfficeDestination, safeHttpsUrl, saveOfficeExport } from '../services/officeDriveExport.js';
+import { isMicrosoftConflict, microsoftProblem } from '../services/microsoftProblem.js';
 import { showToast } from '../utils/toast';
 import { DriveConnectDialog } from './DriveFilePicker.jsx';
 import { saveToGoogleDrive } from '../services/googleDriveSave.js';
@@ -263,7 +264,8 @@ export default function ExportPdfDialog({ open, api, fileName = '', onClose, onS
     if (busy) return;
     setBusy(true);
     try {
-      if (ensureFreshToken && !await ensureFreshToken()) throw new Error('Reconnect Microsoft and try again.');
+      // A sign-in that ended or a lost connection is told by the calls below.
+      await ensureFreshToken?.();
       if (!choice) {
         const existing = await checkOfficeDestination(graphClient, selection);
         if (existing.exists) {
@@ -280,7 +282,13 @@ export default function ExportPdfDialog({ open, api, fileName = '', onClose, onS
       setConflict(null);
       onClose();
     } catch (err) {
-      showToast(err?.message || 'The file could not be saved.', 'error');
+      // Changed, replaced or removed since it was looked at: look again, so
+      // Overwrite never retries with a version that is gone.
+      if (isMicrosoftConflict(err)) {
+        const existing = await checkOfficeDestination(graphClient, selection).catch(() => null);
+        if (existing) setConflict(existing.exists ? { selection, existing } : null);
+      }
+      showToast(microsoftProblem(err, 'The file could not be saved. Try again.'), 'error');
     } finally {
       setBusy(false);
     }
@@ -334,7 +342,7 @@ export default function ExportPdfDialog({ open, api, fileName = '', onClose, onS
   return (
     <MotionPresence open>
       <div ref={overlayRef} className="pdft-overlay" style={{ background: C.scrim }} onClick={busy ? undefined : onClose}>
-        <div ref={cardRef} role="dialog" aria-modal="true" aria-label="Export PDF" className="pdft-card" data-export-pdf-dialog="true" onClick={(e) => e.stopPropagation()}>
+        <div ref={cardRef} role="dialog" aria-modal="true" aria-label="Export PDF" className="pdft-card" onClick={(e) => e.stopPropagation()}>
           <div className="pdft-head">
             <span className="xpdf-head-icon" aria-hidden="true"><Icon name="document" size={16} /></span>
             <div className="pdft-title">

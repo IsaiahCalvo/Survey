@@ -14,6 +14,8 @@
  * inch), thousands with commas.
  */
 
+import { parseRealLength } from './realLength.js';
+
 const INCHES = Object.freeze({
   in: 1, ft: 12, yd: 36, mi: 63360, mm: 1 / 25.4, cm: 1 / 2.54, m: 1 / 0.0254, km: 1000 / 0.0254,
 });
@@ -142,28 +144,10 @@ export function displayUnitInches(display) {
 }
 
 /**
- * A typed feet-inches real length, Drawboard's rules (§1): 8', 8' 6", 96",
- * 1/2", 8'6 1/2". Refuses 8'6 (inches with no mark), 96 (no mark), 8 ft, 0
- * and anything negative. Returns inches, or null.
+ * The unit a plain number typed for this display stands for, shown beside
+ * the box: feet for feet-inches, inches for fractional inches.
  */
-export function parseFeetInches(text) {
-  const t = String(text ?? '')
-    .trim()
-    .replace(/[’′‘`]/g, "'")
-    .replace(/[”″“]|''/g, '"');
-  const m = t.match(/^(?:(\d+(?:\.\d+)?)\s*')?\s*-?\s*(?:(\d+\s+\d+\/\d+|\d+\/\d+|\d+(?:\.\d+)?)\s*")?$/);
-  if (!m || (m[1] == null && m[2] == null)) return null;
-  let inches = m[1] != null ? Number(m[1]) * 12 : 0;
-  if (m[2] != null) {
-    const part = m[2].trim();
-    const mixed = part.match(/^(\d+)\s+(\d+)\/(\d+)$/);
-    const frac = part.match(/^(\d+)\/(\d+)$/);
-    if (mixed) inches += Number(mixed[3]) ? Number(mixed[1]) + Number(mixed[2]) / Number(mixed[3]) : NaN;
-    else if (frac) inches += Number(frac[2]) ? Number(frac[1]) / Number(frac[2]) : NaN;
-    else inches += Number(part);
-  }
-  return Number.isFinite(inches) && inches > 0 ? inches : null;
-}
+export const typedUnitForDisplay = squareUnit;
 
 // The scale unit (MEASURE_UNITS) a display keeps its points-per-unit in, so
 // the depth box and the scale bar keep asking in a sensible unit.
@@ -177,25 +161,23 @@ export const CUSTOM_SCALE_TITLE_MAX = 40;
 
 /**
  * A custom scale: `paper` (in / mm / cm) on the sheet is `realText` in the
- * display. Fractional displays read feet-inches marks; decimals read a plain
- * number. Returns { ptPerUnit, unit, label, display, precision } or null.
+ * display. Both read as people write lengths (realLength.js): 8' 6", 8-6,
+ * 2,5, 10 m, 1/2, or a plain number in the unit beside the box. Returns
+ * { ptPerUnit, unit, label, display, precision } or null.
  */
 export function customMeasureScale({ paper, paperUnit = 'in', realText, display, precision, title = '' }) {
-  const paperValue = Number(paper);
-  if (!(paperValue > 0) || !Number.isFinite(paperValue) || !PAPER_INCHES[paperUnit] || !isMeasureDisplay(display)) return null;
-  let realInches;
-  if (isFractionalDisplay(display)) {
-    realInches = parseFeetInches(realText);
-  } else {
-    const n = Number(String(realText ?? '').trim());
-    realInches = Number.isFinite(n) && n > 0 && /^\d*\.?\d+$/.test(String(realText).trim()) ? n * INCHES[display] : null;
-  }
-  if (!realInches) return null;
+  if (!PAPER_INCHES[paperUnit] || !isMeasureDisplay(display)) return null;
+  const paperValue = parseRealLength(paper, paperUnit);
+  const typedUnit = typedUnitForDisplay(display);
+  const realValue = parseRealLength(realText, typedUnit);
+  if (!paperValue || !realValue) return null;
+  const realInches = realValue * INCHES[typedUnit];
   const unit = scaleUnitForDisplay(display);
   const unitInches = { ft: 12, in: 1, yd: 36, mm: 1 / 25.4, cm: 1 / 2.54, m: 1 / 0.0254 }[unit];
   const paperPt = paperValue * PAPER_INCHES[paperUnit] * 72;
   const p = normalizeMeasurePrecision(display, precision);
-  const paperLabel = paperUnit === 'in' ? `${paperValue}″` : `${paperValue} ${paperUnit}`;
+  const paperShown = Number(paperValue.toPrecision(6));
+  const paperLabel = paperUnit === 'in' ? `${paperShown}″` : `${paperShown} ${paperUnit}`;
   // A typed title names the scale (Drawboard's Title); without one the
   // label follows the numbers.
   const named = String(title ?? '').trim().slice(0, CUSTOM_SCALE_TITLE_MAX);
@@ -221,7 +203,7 @@ export function customMeasureScale({ paper, paperUnit = 'in', realText, display,
 export function customScaleInputs(scale) {
   if (!scale || !isMeasureDisplay(scale.display)) return null;
   const c = scale.custom;
-  if (c && Number(c.paper) > 0 && PAPER_INCHES[c.paperUnit] && String(c.real || '').trim()) {
+  if (c && PAPER_INCHES[c.paperUnit] && parseRealLength(c.paper, c.paperUnit) && String(c.real || '').trim()) {
     return { paper: String(c.paper), paperUnit: c.paperUnit, real: String(c.real), title: String(c.title || '') };
   }
   const unitInches = { ft: 12, in: 1, yd: 36, mm: 1 / 25.4, cm: 1 / 2.54, m: 1 / 0.0254 }[scale.unit];
@@ -256,6 +238,11 @@ export function readDefaultMeasureScale(storage = globalThis.localStorage) {
   }
 }
 export function saveDefaultMeasureScale(scale, storage = globalThis.localStorage) {
+  // Undo of "Set as default" when there was none.
+  if (scale === null) {
+    try { storage?.removeItem(DEFAULT_SCALE_KEY); } catch { /* storage blocked */ }
+    return;
+  }
   if (!validScale(scale)) return;
   try { storage?.setItem(DEFAULT_SCALE_KEY, JSON.stringify(scale)); } catch { /* kept for this visit only */ }
 }

@@ -332,6 +332,7 @@ export function summarizeWalkPreview(walk) {
     return {
       drawings: 0,
       skippedDrawings: 0,
+      skippedNames: [],
       pages: 0,
       nodes: 0,
       categoryNodes: 0,
@@ -350,6 +351,7 @@ export function summarizeWalkPreview(walk) {
     : (Array.isArray(walk.walk?.page_order) ? walk.walk.page_order : []);
   let drawings = 0;
   let skippedDrawings = 0;
+  const skippedNames = [];
   let maxPageIndex = -1;
   let pdfPagesSum = 0;
   const allNodes = [];
@@ -362,7 +364,10 @@ export function summarizeWalkPreview(walk) {
     const format = String(floor.asset?.format || '').toLowerCase();
     const isPdf = Boolean(floor.asset?.storage_path && format === 'pdf');
     if (isPdf) drawings += 1;
-    else skippedDrawings += 1;
+    else {
+      skippedDrawings += 1;
+      skippedNames.push(String(floor.name || '').trim() || 'Unnamed');
+    }
 
     const floorNodes = Array.isArray(floor.nodes) ? floor.nodes : [];
     for (const node of floorNodes) {
@@ -468,6 +473,7 @@ export function summarizeWalkPreview(walk) {
   return {
     drawings,
     skippedDrawings,
+    skippedNames,
     pages,
     nodes: allNodes.length,
     categoryNodes,
@@ -656,6 +662,16 @@ function untouchedJobSpot(marker) {
   return Math.hypot(now.x - Number(then.x), now.y - Number(then.y)) <= 1;
 }
 
+// Plot renumbers its sheets, so a marker that keeps its own spot still takes
+// the sheet's new page id: a send back finds its page by it (#2632).
+function renumberedOrigin(marker, node, pageNumber) {
+  const origin = marker?.suiteOrigin;
+  const pageId = clean(node.origin_page_id);
+  if (!origin || !pageId || origin.pageId === pageId) return {};
+  const samePage = marker.pageNumber === pageNumber && (origin.surveyPageNumber ?? pageNumber) === pageNumber;
+  return samePage ? { suiteOrigin: { ...origin, pageId } } : {};
+}
+
 function mergeFieldEditedText(priorMarker, fromWalk) {
   const priorBaseline = priorMarker.suiteWalkBaseline && typeof priorMarker.suiteWalkBaseline === 'object'
     ? priorMarker.suiteWalkBaseline
@@ -826,7 +842,7 @@ export function buildWalkMarkers(input) {
         checklistResponses: prior.marker.checklistResponses || {},
         pageNumber: keepSpot ? prior.marker.pageNumber : (bounds ? pageNumber : prior.marker.pageNumber ?? null),
         bounds: keepSpot ? prior.marker.bounds : (bounds || prior.marker.bounds || null),
-        ...(movedByJob ? { suiteOrigin: originOf(node, page, bounds) } : {}),
+        ...(movedByJob ? { suiteOrigin: originOf(node, page, bounds) } : renumberedOrigin(prior.marker, node, pageNumber)),
       };
       updated += 1;
       continue;

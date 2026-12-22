@@ -7,7 +7,7 @@ import { readFileSync } from 'node:fs';
 import {
   ITEM_STATUSES, STATUS_GROUPS, statusesFor, isDone, REGISTER_COLUMNS, itemCode, filterItems, sortItems, isOverdue, isDueSoon,
   itemsCsv, registerFileName, describeEvent, duplicateFields, groupCounts, parseItemTags, allItemTags,
-  formatDue, timeAgo, localDay,
+  formatDue, timeAgo, localDay, assigneeOptions,
 } from '../src/projectItems/projectItems.js';
 import { FEATURE_FLAGS } from '../src/featureFlags.js';
 
@@ -169,6 +169,18 @@ test('a slow, older save never rewinds updated_at; an old Activity read never re
   assert.match(data, /updated_at: newer \? data\.updated_at : i\.updated_at/);
   const panel = readFileSync(new URL('../src/projectItems/ProjectItemsPanel.jsx', import.meta.url), 'utf8');
   assert.match(panel, /if \(read === eventsReadRef\.current\) setEvents\(res\.events\)/);
+});
+
+test('two teammates with one name show their emails in the assignee list (#2605)', () => {
+  const options = assigneeOptions([
+    { id: 'a', name: 'Alex Kim', email: 'alex.k@example.test' },
+    { id: 'b', name: 'alex kim ', email: 'alex2@example.test' },
+    { id: 'c', name: 'Bo', email: 'bo@example.test' },
+    { id: ME, name: '', email: '' },
+  ], ME);
+  assert.deepEqual(options.map((o) => o.detail), ['alex.k@example.test', 'alex2@example.test', undefined, undefined]);
+  assert.equal(options[2].label, 'Bo');
+  assert.equal(options[3].label, 'Teammate (you)');
 });
 
 test('search finds a whole ID alone and ignores accents (#2529)', () => {

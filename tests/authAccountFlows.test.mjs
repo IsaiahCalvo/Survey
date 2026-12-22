@@ -17,6 +17,9 @@ import {
   passwordRequirements,
   passwordMeetsRequirements,
   PASSWORD_MIN_LENGTH,
+  EXPIRED_EMAIL_LINK_PATH,
+  cameFromOtherEmailLink,
+  expiredEmailLinkIn,
 } from '../src/components/authFlow.js';
 import {
   DEFAULT_TURNSTILE_SITE_KEY,
@@ -272,4 +275,15 @@ test('updatePassword asks the database first, so only the person can change it',
   const ask = body.indexOf("rpc('begin_auth_change', { p_action: 'password' })");
   const update = body.indexOf('supabase.auth.updateUser(');
   assert.ok(ask > -1 && update > -1 && ask < update, 'begin_auth_change must run before updateUser');
+});
+
+test('a late confirm link gets its own words, and Cancel at Google or Microsoft is no expired link (KAL-974)', () => {
+  assert.equal(expiredEmailLinkIn('#error=access_denied&error_code=otp_expired&error_description=Email+link+is+invalid+or+has+expired'), true);
+  assert.equal(expiredEmailLinkIn('#error=unauthorized_client&error_description=Email+link+is+invalid+or+has+expired'), true);
+  assert.equal(expiredEmailLinkIn('#error=access_denied&error_description=The+user+denied+the+request'), false);
+  assert.equal(expiredEmailLinkIn(''), false);
+  assert.equal(cameFromOtherEmailLink(new URL(EXPIRED_EMAIL_LINK_PATH, 'https://survey.test').search), true);
+  assert.equal(cameFromOtherEmailLink(''), false);
+  assert.match(MAIN_SOURCE, /expiredEmailLinkIn\(errHash\)[\s\S]{0,120}EXPIRED_EMAIL_LINK_PATH \+ errHash/);
+  assert.match(RESET_PAGE_SOURCE, /otherLink \? 'This link is no longer valid' : 'This reset link is no longer valid'/);
 });

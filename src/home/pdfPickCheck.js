@@ -6,12 +6,10 @@
 // person can act on, and the dialog names every file it did not add.
 // Pure: the readers are passed in, so the tests need no pdf.js.
 
-import { UNREADABLE_PDF_ERROR } from './readUploadTitleBlock.js';
-
 export const EMPTY_PDF_ERROR = 'This file is empty.';
 export const NOT_PDF_ERROR = 'This file is not a PDF.';
-export const LOCKED_PDF_ERROR = 'This PDF is password-protected. Remove the password, then add it again.';
-export { UNREADABLE_PDF_ERROR };
+export const LOCKED_PDF_ERROR = 'This PDF is locked with a password, and Survey can’t open it yet. Remove the password, then add it again.';
+export const UNREADABLE_PDF_ERROR = 'Survey could not read this PDF. It may be damaged or incomplete.';
 
 // A PDF starts with "%PDF-"; readers accept it anywhere in the first 1024 bytes.
 const PDF_HEADER = [0x25, 0x50, 0x44, 0x46, 0x2d];
@@ -39,6 +37,16 @@ export function hasPdfHeader(bytes) {
 /** pdf.js says "PasswordException" when a PDF needs a password to open. */
 export function isPasswordError(error) {
   return error?.name === 'PasswordException' || /password/i.test(String(error?.message || ''));
+}
+
+/**
+ * Why a file Survey could not open is refused, in the same words wherever it
+ * is added (#2579): empty, not a PDF, needs a password, or unreadable.
+ */
+export function unreadablePdfReason(bytes, error = null) {
+  if (!bytes?.byteLength) return EMPTY_PDF_ERROR;
+  if (!hasPdfHeader(bytes instanceof Uint8Array ? bytes : new Uint8Array(bytes))) return NOT_PDF_ERROR;
+  return isPasswordError(error) ? LOCKED_PDF_ERROR : UNREADABLE_PDF_ERROR;
 }
 
 /**

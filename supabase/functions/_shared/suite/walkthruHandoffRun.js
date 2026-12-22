@@ -3,7 +3,7 @@
 // writes the result with Survey's own pieces, which the caller passes in so
 // the steps are testable without a browser:
 //
-//   addPdfToProject(file, name) -> document row   Survey's upload path (dedupes
+//   addPdfToProject(file, name, floor) -> document row   Survey's upload path (dedupes
 //                                                 identical bytes, so sending a
 //                                                 walk again reuses the document)
 //   pageSizes(blob) -> (pageNumber) => {width, height, rotation} | null
@@ -555,7 +555,8 @@ export async function readWalk(supabase, walkthroughId, options = {}) {
   };
 }
 
-function pdfName(walkName, floor, floorCount) {
+/** The file name a walk's (or job's) drawing takes in the Project. */
+export function pdfName(walkName, floor, floorCount) {
   const base = String(walkName || 'Walkthru walk').trim();
   const name = floorCount > 1 && floor.name && floor.name !== base ? `${base} - ${floor.name}` : base;
   return /\.pdf$/i.test(name) ? name : `${name}.pdf`;
@@ -881,7 +882,7 @@ export async function sendWalkToProject({
         console.warn('[suite] could not read tag outlines', outlineError);
       }
     }
-    const doc = await addPdfToProject(file, name);
+    const doc = await addPdfToProject(file, name, floor);
     if (!doc?.id) throw new Error(`Could not add "${name}" to the Project.`);
 
     if (hasNodes || hasPageLocations || hasMarkups) {

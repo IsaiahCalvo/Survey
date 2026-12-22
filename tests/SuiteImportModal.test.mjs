@@ -39,7 +39,7 @@ async function withModal(overrides, visit) {
   const calls = [];
   const props = {
     actions: [], signedIn: true, accept: 'application/pdf,.kvjob', onClose: () => calls.push('close'),
-    loadAccount: async () => ({ walks: [walk], plot: [transfer, live, draft] }),
+    loadAccount: async (app) => ({ rows: app === 'Plot' ? [transfer, live, draft] : [walk] }),
     loadDrives: async () => ({ microsoft: { connected: true }, google: { connected: false } }),
     onWalk: async (row) => { calls.push(row); },
     onPlot: async (row) => { calls.push(row); },
@@ -66,6 +66,32 @@ async function withModal(overrides, visit) {
     await act(async () => root.unmount());
   }
 }
+
+test('Plot files load when the Plot tab shows, and shown rows keep their place (#2480)', async () => {
+  const asked = [];
+  let more;
+  let finish;
+  const loadAccount = (app, onRows) => {
+    asked.push(app);
+    if (app === 'Walkthru') return Promise.resolve({ rows: [walk] });
+    more = onRows;
+    return new Promise((resolve) => { finish = resolve; });
+  };
+  await withModal({ loadAccount }, async ({ click, dialog }) => {
+    const names = () => [...dialog().querySelectorAll('.suite-import-list li > span')].map((node) => node.firstChild.textContent);
+    assert.deepEqual(asked, ['Walkthru']);
+    await click('Plot');
+    assert.match(dialog().textContent, /Loading Plot files…/);
+    await act(async () => more([transfer]));
+    assert.deepEqual(names(), ['Sent job']);
+    await click('Walkthru');
+    await act(async () => finish({ rows: [live, transfer], error: false }));
+    await click('Plot');
+    assert.deepEqual(names(), ['Sent job', 'Live job']);
+    assert.doesNotMatch(dialog().textContent, /Loading/);
+    assert.deepEqual(asked, ['Walkthru', 'Plot']);
+  });
+});
 
 test('New / Import lists create, account, cloud, then local files without scrolling on open', async () => {
   const actions = [{ key: 'blank', label: 'New document' }, { key: 'project', label: 'New project' }];

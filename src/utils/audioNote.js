@@ -7,6 +7,21 @@ import { insertedImageItem, isInsertedImage } from './insertedImage.js';
 
 export const AUDIO_NOTE_OPEN_EVENT = 'survey:audio-note-open';
 export const AUDIO_NOTE_PLAY_EVENT = 'survey:audio-note-play';
+
+// The note playing now, so its Play button can read Stop.
+let playingId = null;
+const playingListeners = new Set();
+export const getPlayingAudioNote = () => playingId;
+export function setPlayingAudioNote(id) {
+  const next = id ?? null;
+  if (next === playingId) return;
+  playingId = next;
+  playingListeners.forEach((listener) => listener());
+}
+export function subscribePlayingAudioNote(listener) {
+  playingListeners.add(listener);
+  return () => { playingListeners.delete(listener); };
+}
 export const AUDIO_NOTE_MAX_MS = 2 * 60 * 1000;
 export const AUDIO_NOTE_MAX_BYTES = 900 * 1024; // the data URL, so a note stays light to sync
 export const AUDIO_NOTE_BITRATE = 32000;

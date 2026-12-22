@@ -32,19 +32,24 @@ const OFFLINE = 'Could not reach the sheet sync. Check your connection.';
 // The server answered, but not with its own words (it ran out of time or
 // memory, say): that is not the person's connection.
 const SERVER_TROUBLE = 'The sheet sync hit a problem on our side. Try again in a moment.';
+// Survey's own sign-in has ended, not the person's Microsoft or Google one.
+const SIGNED_OUT = 'Your Survey sign-in has ended. Sign in again.';
 
 async function errorOf(error) {
   try {
     const body = await error?.context?.json?.();
+    if (body?.error === 'unauthorized') return { error: SIGNED_OUT, trouble: 'signed_out' };
     if (body?.error) return { error: String(body.error), ...(body.code ? { code: String(body.code) } : {}) };
   } catch { /* not JSON */ }
   // supabase-js: FunctionsFetchError = never reached the server.
-  if (error?.name === 'FunctionsFetchError' || !error?.context) return { error: OFFLINE };
-  return { error: SERVER_TROUBLE };
+  if (error?.name === 'FunctionsFetchError' || !error?.context) return { error: OFFLINE, trouble: 'offline' };
+  return { error: SERVER_TROUBLE, trouble: 'server' };
 }
 
 /**
  * Call one sheet-sync action; resolves to the server's answer, or { error, code? }.
+ * No `code` means the server did not decide (the call may be tried again);
+ * `trouble` ('offline', 'server', 'signed_out') then says why.
  * code 'reconnect': the Microsoft or Google sign-in has ended (the server
  * forgot it), so the panel should fetch its status and offer Connect again.
  */
@@ -55,7 +60,7 @@ export async function sheetSyncCall(action, body = {}, client = supabase) {
     if (error) return errorOf(error);
     return data || {};
   } catch {
-    return { error: OFFLINE };
+    return { error: OFFLINE, trouble: 'offline' };
   }
 }
 

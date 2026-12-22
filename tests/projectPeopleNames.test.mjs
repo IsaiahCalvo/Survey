@@ -37,3 +37,11 @@ test('team lists read the looked-up name before the email', () => {
   const modal = read('src/home/ManageTeamModal.jsx');
   assert.match(modal, /name: r\.name \|\| \(r\.email \|\| ''\)\.split\('@'\)\[0\]/);
 });
+
+test('names and roles are read again when the tab comes back, and a failed repeat keeps them (#2575)', async () => {
+  const { readFileSync } = await import('node:fs');
+  const tree = readFileSync(new URL('../src/home/ProjectsFolderTree.jsx', import.meta.url), 'utf8');
+  assert.match(tree, /visibilityState !== 'visible' \|\| Date\.now\(\) - last < 60_000/);
+  assert.match(tree, /if \(cancelled \|\| \(error && peopleRead > 0\)\) return;/);
+  assert.match(tree, /\}, \[localProjects, peopleRead\]\);/);
+});

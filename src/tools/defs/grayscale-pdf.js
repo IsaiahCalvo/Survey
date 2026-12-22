@@ -22,7 +22,7 @@ async function decodeJpeg(bytes) {
 function keptNote(kept) {
   const n = kept.pictures + kept.shades + kept.inline + kept.other;
   if (!n) return null;
-  return `${n} part${n === 1 ? '' : 's'} of this PDF use a kind of colour this way can't change, so ${n === 1 ? 'it' : 'they'} may still show colour. To make sure everything is grey, choose "Turn pages into pictures".`;
+  return `${n} part${n === 1 ? '' : 's'} of this PDF use a kind of color this way can't change, so ${n === 1 ? 'it' : 'they'} may still show color. To make sure everything is gray, choose "Turn pages into pictures".`;
 }
 
 async function sharp(file, opts, progress) {

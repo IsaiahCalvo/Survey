@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { buildSpaceCSVContent } from '../spaceCSVExporter.js';
+import { buildFreehandCommitJSON } from '../annotationCreationCommit.js';
 
 const annotation = (overrides = {}) => ({
   id: 'a1', type: 'rect', left: 10, top: 20, width: 30, height: 40, ...overrides,
@@ -14,7 +15,7 @@ test('Space CSV always has a header and includes full-page annotations', () => {
     { 3: { objects: [annotation({ id: 'ann-9', type: 'circle' })] } },
   );
   assert.match(csv, /ann-9/);
-  assert.match(csv, /circle/);
+  assert.match(csv, /Ellipse/);
   assert.match(csv, /Space One/);
 });
 
@@ -33,6 +34,22 @@ test('Space CSV appends category summary rows', () => {
   }, {});
   assert.match(csv, /category/);
   assert.match(csv, /Doors/);
+});
+
+test('KAL-975: pen and highlighter marks in a region are listed, at their real place, by name', () => {
+  const ink = (tool, id) => buildFreehandCommitJSON({
+    tool, id, authorId: 'u', points: [{ x: 100, y: 200 }, { x: 150, y: 205 }, { x: 200, y: 200 }],
+    strokeColor: '#ff0000', highlightColor: '#ffff00', strokeWidth: 3,
+  });
+  const csv = buildSpaceCSVContent(
+    { id: 's1', name: 'S', assignedPages: [{ pageId: 1, wholePageIncluded: false, regions: [{ regionId: 'r', shapeType: 'rectangular', coordinates: [50, 150, 250, 150, 250, 250, 50, 250] }] }] },
+    { 1: { objects: [ink('pen', 'p1'), ink('highlighter', 'h1'), { ...annotation({ id: 'ar', type: 'line', tool: 'arrow', left: 100, top: 180, width: 40, height: 10, x1: -20, y1: -5, x2: 20, y2: 5 }) }, annotation({ id: 'out' })] } },
+  );
+  const rows = csv.split('\n').slice(1).map((line) => line.replace(/"/g, '').split(','));
+  assert.deepEqual(rows.map((r) => [r[4], r[5]]), [['Pen', 'p1'], ['Highlighter', 'h1'], ['Arrow', 'ar']]);
+  const left = Number(rows[0][6]);
+  const top = Number(rows[0][7]);
+  assert.ok(left > 95 && left < 101 && top > 195 && top < 201, `${left}, ${top}`);
 });
 
 test('Space CSV lists the Survey Markers in the space with their Tag and Category', () => {

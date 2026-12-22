@@ -368,8 +368,9 @@ function RotationInputField({
       // Navigation/edit keys — let the browser handle natively.
       const NAV = new Set(['Backspace', 'Delete', 'ArrowLeft', 'ArrowRight', 'Home', 'End', 'Tab']);
       if (NAV.has(e.key)) return;
-      // Single printable char — accept digits 0-9, block everything else.
-      if (e.key.length === 1 && !/^[0-9]$/.test(e.key)) {
+      // Single printable char: digits, a decimal mark and a minus. A blocked
+      // comma turned a typed 60,5 into 605 (KAL-975).
+      if (e.key.length === 1 && !e.ctrlKey && !e.metaKey && !/^[0-9.,-]$/.test(e.key)) {
         e.preventDefault();
       }
       // Multi-char keys (F1-F12, etc.) — let through.

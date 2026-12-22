@@ -96,7 +96,7 @@ test('the Markups list shows, opens, follows and saves the marks', async ({ page
     expect(download.suggestedFilename()).toMatch(/_markups\.csv$/);
     const text = await (await download.createReadStream()).toArray().then((parts) => Buffer.concat(parts).toString('utf8'));
     const lines = text.trim().split(/\r\n/);
-    expect(lines[0]).toBe('Page,Kind,Text,Note,Colour,Author,Created,Quantity,Unit,Layer');
+    expect(lines[0]).toBe('Page,Kind,Text,Note,Color,Author,Created,Quantity,Unit,Layer');
     expect(lines).toHaveLength(2);
     // A saved list goes to other people, so it names the author, never "You".
     expect(lines[1]).toMatch(/^1,Rectangle,,,("[^"]*"|[^,]*),(?!You,)[^,]+,/);

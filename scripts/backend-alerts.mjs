@@ -6,7 +6,7 @@
 //   - 5xx answers from edge functions in the last hour
 //   - voice agent calls in the last 24 hours, against the Groq free tier's
 //     1,000 requests a day for openai/gpt-oss-120b
-//   - crash spikes from the client_errors table (web and both apps): a crash
+//   - crash spikes from Survey's and Walkthru's client_errors tables: a crash
 //     not seen in the 7 days before that happened 10+ times in the last hour,
 //     or any crash 100+ times in the last hour
 //   - plan quotas at 80%: database size, stored files, storage egress
@@ -75,17 +75,25 @@ export const QUERIES = Object.freeze({
 
 // Database query (not logs): crash groups from the last hour, with whether
 // the same kind + message showed up in the 7 days before it.
-export const CRASH_SPIKE_SQL = `with recent as (
-    select kind, left(message, 160) as message, sum(repeats)::int as times,
+// Walkthru's crashes sit in their own schema of the same database; its own
+// hourly check watched the old, paused project (KAL-978). ResizeObserver
+// notices are browser chatter, not crashes (src/utils/crashLog.js).
+export const CRASH_SPIKE_SQL = `with crashes as (
+    select 'Survey' as app, kind, message, repeats, platform, build, received_at from public.client_errors
+    union all
+    select 'Walkthru', kind, message, repeats, platform, build, received_at from walkthru.client_errors
+    where message not like 'ResizeObserver loop %'),
+  recent as (
+    select app, kind, left(message, 160) as message, sum(repeats)::int as times,
       string_agg(distinct coalesce(platform, '?'), ', ') as platforms,
       max(build) as build
-    from public.client_errors where received_at > now() - interval '1 hour'
-    group by 1, 2
+    from crashes where received_at > now() - interval '1 hour'
+    group by 1, 2, 3
     having sum(repeats) >= ${THRESHOLDS.newCrashPerHour}),
   marked as (
     select r.*, exists (
-        select 1 from public.client_errors o
-        where o.kind = r.kind and left(o.message, 160) = r.message
+        select 1 from crashes o
+        where o.app = r.app and o.kind = r.kind and left(o.message, 160) = r.message
           and o.received_at <= now() - interval '1 hour'
           and o.received_at > now() - interval '7 days') as seen_before
     from recent r)
@@ -237,7 +245,7 @@ export function problemsFrom({ failedSignIns, edge5xx, agentCalls, crashGroups =
     const isNew = !group.seen_before && group.times >= limits.newCrashPerHour;
     if (!isNew && group.times < limits.anyCrashPerHour) continue;
     const what = String(group.message || '').replace(/[\r\n|`]+/g, ' ').slice(0, 160);
-    problems.push(`- ${isNew ? 'New crash' : 'Crash spike'}: ${group.times} times in the last hour (${group.kind}; ${group.platforms || '?'}; build ${group.build || '?'}): ${what}`);
+    problems.push(`- ${isNew ? 'New crash' : 'Crash spike'}: ${group.times} times in the last hour (${group.app ? `${group.app}; ` : ''}${group.kind}; ${group.platforms || '?'}; build ${group.build || '?'}): ${what}`);
   }
   return problems;
 }

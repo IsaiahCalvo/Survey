@@ -49,7 +49,6 @@ test('the dialog corner token exists and the dialog cards use it', () => {
     'home/ManageTeamModal.jsx',
     'home/ShareModal.jsx',
     'home/TemplatesEditor.jsx',
-    'sidebar/BookmarksPanel.jsx',
     'theme.js',
   ];
   for (const rel of users) {
@@ -72,7 +71,7 @@ test('the dialog shadow token exists and the drifted dialog cards use it', () =>
   const theme = files.find(({ path }) => path.endsWith('theme.js')).text;
   assert.match(theme, /xl: 'var\(--shadow-dialog\)'/);
   for (const rel of ['AccountSettings.css', 'ReSignInModal.css', 'CleanupResidueReviewPanel.css', 'DialogCard.jsx',
-    'SaveLogBanner.jsx', 'BookmarksPanel.jsx', 'RevisionsPanel.jsx', 'AccessManagementModal.jsx']) {
+    'SaveLogBanner.jsx', 'RevisionsPanel.jsx', 'AccessManagementModal.jsx']) {
     const file = files.find(({ path }) => path.endsWith(rel));
     assert.match(file.text, /var\(--shadow-dialog\)/, rel);
   }

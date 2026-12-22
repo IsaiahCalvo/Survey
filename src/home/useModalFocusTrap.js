@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { openModalStack } from '../hooks/modalStack.js';
+import '../hooks/modalKeyGuard.js';
 import { notifyBackLayersChanged } from '../utils/backNavigation.js';
 import { nextTabStop, tabbableOrder } from '../hooks/trapTabStep.js';
 

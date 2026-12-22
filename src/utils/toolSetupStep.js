@@ -65,7 +65,7 @@ export function planSetupCancel({ suiteMatch = false, activeCategoryDropdown = n
   };
 }
 
-const RESTING_TOOLS = Object.freeze(['pan', 'select', 'text-select']);
+export const RESTING_TOOLS = Object.freeze(['pan', 'select', 'text-select']);
 
 /**
  * The "close secondary toolbar when Pan or Select is active" rule, with the

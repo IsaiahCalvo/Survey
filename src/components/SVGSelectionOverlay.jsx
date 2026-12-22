@@ -12,7 +12,7 @@
  *
  * Phase 9 Plan 01: Selection overlay foundation.
  */
-import { memo, useLayoutEffect, useState } from 'react';
+import { memo, useLayoutEffect, useRef, useState } from 'react';
 import { clampInverseScale } from '../utils/svgTransformMath';
 import { resizeHandleCursor, ROTATE_HANDLE_CURSOR } from '../utils/handleCursors.js';
 import { getHandlePositions } from '../utils/svgBoundingBox';
@@ -24,7 +24,7 @@ import {
 import rotateIconSvg from '../assets/rotate-icon.svg';
 import { HANDLE_FILL, HANDLE_RING, PICK_FRAME_FILL, HANDLE_EDGE } from '../utils/handleStyle';
 import usePhoneLayout from '../hooks/usePhoneLayout.js';
-import { grabberSpotFree, resolveRotateAbove } from '../utils/rotateGrabberRoom.js';
+import { grabberSpotFree, guardRotateFlip, resolveRotateAbove } from '../utils/rotateGrabberRoom.js';
 import { loneCornerHitPadRect, loneCornerPressMovesMark, resolveHandleHitPadPageSize } from '../utils/handleHitPad.js';
 import useInputModality from '../hooks/useInputModality.js';
 
@@ -114,6 +114,7 @@ const SVGSelectionOverlay = memo(({
   // A state ref, so the check reruns when the grabber first mounts.
   const [rotateCircle, setRotateCircle] = useState(null);
   const [rotateAbove, setRotateAbove] = useState(false);
+  const rotateFlipGuardRef = useRef({ key: null, flips: 0 });
   const rotateRoomKey = bbox ? `${bbox.left},${bbox.top},${bbox.width},${bbox.height},${inverseScale}` : '';
   useLayoutEffect(() => {
     const circle = rotateCircle;
@@ -128,13 +129,15 @@ const SVGSelectionOverlay = memo(({
       const current = toScreen(Number(circle.getAttribute('cx')), Number(circle.getAttribute('cy')));
       const centre = toScreen(Number(turn.getAttribute('data-turn-cx')), Number(turn.getAttribute('data-turn-cy')));
       const radius = circle.getBoundingClientRect().height / 2;
-      const next = resolveRotateAbove({
+      const wanted = resolveRotateAbove({
         isAbove: rotateAbove,
         current,
         centre,
         radius,
         spotFree: (x, y, r) => grabberSpotFree(doc, viewer, x, y, r),
       });
+      const place = `${rotateRoomKey}|${Math.round(viewer.scrollLeft)},${Math.round(viewer.scrollTop)}`;
+      const next = guardRotateFlip(rotateFlipGuardRef.current, place, rotateAbove, wanted);
       if (next !== rotateAbove) setRotateAbove(next);
     };
     check();

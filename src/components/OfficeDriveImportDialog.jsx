@@ -1,7 +1,8 @@
-import { useEffect, useState } from 'react';
+import { Fragment, useEffect, useState } from 'react';
 import DialogCard from './DialogCard.jsx';
-import Spinner from './Spinner.jsx';
+import Icon from '../Icons';
 import { browseOfficeDrive, resolveOfficeDriveLink } from '../services/officeDriveImport.js';
+import { microsoftProblem } from '../services/microsoftProblem.js';
 import './SheetSyncButton.css';
 
 const SOURCES = [
@@ -12,23 +13,27 @@ const SOURCES = [
 
 export default function OfficeDriveImportDialog({ graph, connect, onClose, onImport, projectName }) {
   const [path, setPath] = useState([SOURCES[0]]);
-  const [items, setItems] = useState(null);
+  const [listed, setListed] = useState(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [link, setLink] = useState('');
   const location = path.at(-1);
+  // A list belongs to the folder it came from: the old one goes the moment
+  // another folder opens, so a double-click opens a folder once.
+  const items = listed?.location === location ? listed.items : null;
+  const openFolder = (item) => setPath((now) => (now.at(-1) === location ? [...now, item] : now));
 
   useEffect(() => {
     if (!graph) return undefined;
     let live = true;
-    setItems(null);
+    setListed(null);
     setError('');
     browseOfficeDrive(graph, location).then((next) => {
-      if (live) setItems(next.sort((a, b) => a.kind === b.kind ? a.name.localeCompare(b.name) : a.kind === 'file' ? 1 : -1));
+      if (live) setListed({ location, items: next.sort((a, b) => a.kind === b.kind ? a.name.localeCompare(b.name) : a.kind === 'file' ? 1 : -1) });
     }).catch((err) => {
       if (live) {
-        setError(err?.message || 'Microsoft could not list these files.');
-        setItems([]);
+        setError(microsoftProblem(err, 'Microsoft could not list these files. Try again.'));
+        setListed({ location, items: [] });
       }
     });
     return () => { live = false; };
@@ -40,7 +45,7 @@ export default function OfficeDriveImportDialog({ graph, connect, onClose, onImp
     try {
       await action();
     } catch (err) {
-      setError(err?.message || 'Could not import this file.');
+      setError(microsoftProblem(err, 'Could not import this file. Try again.'));
     } finally {
       setBusy(false);
     }
@@ -79,18 +84,19 @@ export default function OfficeDriveImportDialog({ graph, connect, onClose, onImp
         <div className="sheet-sync-body">
           <div className="sheet-sync-row" style={{ flexWrap: 'wrap' }} role="group" aria-label="Microsoft file source">
             {SOURCES.map((source) => (
-              <button key={source.kind} type="button" className="hub-btn" aria-pressed={path[0] === source} disabled={busy} onClick={() => setPath([source])}>{source.name}</button>
+              <button key={source.kind} type="button" className="hub-btn sheet-sync-source" aria-pressed={path[0] === source} disabled={busy} onClick={() => setPath([source])}>{source.name}</button>
             ))}
           </div>
-          {path.length > 1 && (
-            <nav aria-label="Folder" className="sheet-sync-crumbs">
-              {path.map((part, index) => (
-                <button key={index} type="button" className="sheet-sync-crumb" disabled={busy} onClick={() => setPath(path.slice(0, index + 1))}>{part.name}</button>
-              ))}
-            </nav>
-          )}
-          <div className="sheet-sync-folder-list" aria-busy={items === null || busy}>
-            {items === null && <Spinner size={16} color="currentColor" />}
+          <nav aria-label="Folder" className="sheet-sync-crumbs">
+            {path.map((part, index) => (
+              <Fragment key={index}>
+                {index > 0 && <span aria-hidden="true"> › </span>}
+                <button type="button" className="sheet-sync-crumb" disabled={busy} onClick={() => setPath(path.slice(0, index + 1))}>{part.name}</button>
+              </Fragment>
+            ))}
+          </nav>
+          <div className="sheet-sync-folder-list is-steady" aria-busy={items === null || busy}>
+            {items === null && <><span className="sheet-sync-skeleton" /><span className="sheet-sync-skeleton is-short" /></>}
             {items?.length === 0 && !error && <p className="sheet-sync-empty">No supported files or folders here.</p>}
             {items?.map((item) => (
               <button
@@ -100,9 +106,10 @@ export default function OfficeDriveImportDialog({ graph, connect, onClose, onImp
                 disabled={busy}
                 onClick={() => item.kind === 'file'
                   ? run(() => importFile(item))
-                  : setPath([...path, item])}
+                  : openFolder(item)}
               >
-                {item.name}
+                <Icon name={item.kind === 'file' ? 'document' : 'folder'} size={14} color="currentColor" />
+                <span>{item.name}</span>
               </button>
             ))}
           </div>

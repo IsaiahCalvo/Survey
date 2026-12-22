@@ -271,7 +271,7 @@ test('uploadToDrive sends Google the whole file in one request, and Graph pieces
   assert.equal(graph.sizes.reduce((a, b) => a + b, 0), big.byteLength);
   // A 308 mid-upload is not taken as "send more".
   const stray = recorder(308);
-  await assert.rejects(uploadToDrive('https://upload.session/m', big, stray.fetchImpl), /did not take the file \(308\)/);
+  await assert.rejects(uploadToDrive('https://upload.session/m', big, stray.fetchImpl), { status: 308, message: 'OneDrive did not take the file. Try again in a moment.' });
 });
 
 test('picking from Google Drive with no Google sign-in asks to connect first; closing that ask is not an error', async () => {

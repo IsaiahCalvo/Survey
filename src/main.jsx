@@ -15,6 +15,8 @@ import { readTeamsMicrosoftPopup, runTeamsMicrosoftPopup } from './teams/teamsMi
 import { installDialogDragGuard } from './utils/dialogDragGuard';
 import { installSuiteLook } from './suiteLook';
 import { moveToNewAddressIfSafe } from './utils/addressMove';
+import { EXPIRED_EMAIL_LINK_PATH, expiredEmailLinkIn } from './components/authFlow';
+import { canReachServer } from './utils/serverReachable.js';
 
 // KAL-899: a web visit to surveytool.app moves to survey.kalvoe.com when
 // nothing would be stranded here. Settles at once on every other address.
@@ -99,7 +101,7 @@ if (typeof window !== 'undefined') {
 // reload loops (won't re-reload within 20s of the last recovery).
 if (typeof window !== 'undefined') {
   const RELOAD_KEY = '__vite_preload_reloaded_at';
-  window.addEventListener('vite:preloadError', (event) => {
+  window.addEventListener('vite:preloadError', () => {
     try {
       // 2026-10-07 (phone loading): offline, a reload cannot fetch anything
       // either - it only swapped the app for the browser's "No internet" page.
@@ -109,8 +111,12 @@ if (typeof window !== 'undefined') {
       const last = Number(window.sessionStorage.getItem(RELOAD_KEY) || 0);
       if (!Number.isFinite(last) || Date.now() - last > 20000) {
         window.sessionStorage.setItem(RELOAD_KEY, String(Date.now()));
-        if (event && typeof event.preventDefault === 'function') event.preventDefault();
-        window.location.reload();
+        // KAL-977: onLine can say true with no signal (weak Wi-Fi), and that
+        // reload left a blank page. Reload only once the server answers.
+        canReachServer(import.meta.env.VITE_SUPABASE_URL, { timeoutMs: 4000 }).then((ok) => {
+          if (ok) window.location.reload();
+          else window.sessionStorage.removeItem(RELOAD_KEY);
+        }).catch(() => {});
       }
     } catch (_e) { /* never let recovery logic itself break boot */ }
   });
@@ -585,16 +591,17 @@ if (teamsMicrosoftPopup) {
   }
 }
 
-// Recovery/confirm links that expired or were already used bounce back to the
-// site root with an `#error=...&error_code=otp_expired` hash. Route those to the
-// reset-password page so the user sees a clear "request a new link" screen
-// instead of the bare app with an unexplained error in the URL.
+// Recovery/confirm links (any emailed link) that expired or were already used
+// bounce back to the site root with an `#error=...&error_code=otp_expired`
+// hash. Route those to the reset-password page so the user sees a clear
+// "request a new link" screen instead of the bare app with an unexplained
+// error in the URL.
 if (!devRouteActive && typeof window !== 'undefined') {
   const errHash = window.location.hash || '';
   const onAuthRoute = /^\/(invite|reset-password)/.test(window.location.pathname || '');
-  if (!onAuthRoute && /error_code=otp_expired|error=access_denied/.test(errHash)) {
+  if (!onAuthRoute && expiredEmailLinkIn(errHash)) {
     devRouteActive = true;
-    window.location.replace('/reset-password' + errHash);
+    window.location.replace(EXPIRED_EMAIL_LINK_PATH + errHash);
   }
 }
 

@@ -402,6 +402,15 @@ for (const layout of [
       await chooseFileFromHome(page, { name, mimeType: 'application/pdf', buffer: (await import('node:fs')).readFileSync(FIXTURE) }, { press: (target) => target.tap() });
       await expect(page.locator(`${PAGE} canvas`).first()).toBeVisible({ timeout: 60_000 });
       await page.waitForTimeout(1_500);
+      // Turning the phone on its side and back leaves the fitted page where it
+      // was; it came back 44 px low, its foot under the bar (KAL-975).
+      const { width, height } = page.viewportSize();
+      const upright = await page.locator(PAGE).boundingBox();
+      await page.setViewportSize({ width: height, height: width });
+      await expect.poll(async () => (await page.locator(PAGE).boundingBox()).height).toBeLessThan(width);
+      await page.waitForTimeout(800);
+      await page.setViewportSize({ width, height });
+      await expect.poll(async () => Math.abs((await page.locator(PAGE).boundingBox()).y - upright.y)).toBeLessThan(2);
       // Draw with the pen tool from the phone toolbar is covered elsewhere;
       // here the mark is a desktop-style drag on the page.
       const box = await page.locator(PAGE).boundingBox();

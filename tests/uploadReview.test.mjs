@@ -126,3 +126,18 @@ test('corrupt and oversized PDFs get a blocking row error, while a readable blan
   assert.equal(errors[rows[2].key], undefined);
   assert.equal(rows[2].crop, null);
 });
+
+test('New / Import names why a file is refused, as Create project does (#2579)', async () => {
+  const { getDocument, VerbosityLevel } = await import('pdfjs-dist/legacy/build/pdf.mjs');
+  const { readUploadPage } = await import('../src/home/readUploadTitleBlock.js');
+  const { EMPTY_PDF_ERROR, NOT_PDF_ERROR, LOCKED_PDF_ERROR, unreadablePdfReason } = await import('../src/home/pdfPickCheck.js');
+  const loadPdfjs = async () => ({ getDocument, VerbosityLevel });
+  const locked = async () => ({ VerbosityLevel, getDocument: () => ({ promise: Promise.reject(Object.assign(new Error('No password given'), { name: 'PasswordException' })), destroy: async () => {} }) });
+  const read = (bytes, load = loadPdfjs) => readUploadPage({ bytes, fileName: 'Plan.pdf', loadPdfjs: load, crop: false });
+  assert.equal((await read(new Uint8Array())).error, EMPTY_PDF_ERROR);
+  assert.equal((await read(new Uint8Array([0x89, 0x50, 0x4e, 0x47]))).error, NOT_PDF_ERROR);
+  assert.equal((await read(new TextEncoder().encode('%PDF-1.7 locked'), locked)).error, LOCKED_PDF_ERROR);
+  assert.equal(unreadablePdfReason(new TextEncoder().encode('%PDF-1.7 cut').buffer), 'Survey could not read this PDF. It may be damaged or incomplete.');
+  const dashboard = readFileSync(new URL('../src/Dashboard.jsx', import.meta.url), 'utf8');
+  assert.match(dashboard, /report\(unreadablePdfReason\(bytes, openError\)\);/);
+});

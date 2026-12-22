@@ -56,6 +56,22 @@ export function recoveryLinkAtBoot() {
   return recoveryLinkIn(ADDRESS_AT_BOOT);
 }
 
+// True when Supabase sent the person back because an emailed link expired or
+// was already used. A plain `error=access_denied` is not that: it also comes
+// back when somebody presses Cancel at Google or Microsoft.
+export function expiredEmailLinkIn(hash = '') {
+  const params = new URLSearchParams(String(hash || '').replace(/^#/, ''));
+  return params.get('error_code') === 'otp_expired'
+    || /link is invalid or has expired/i.test(params.get('error_description') || '');
+}
+
+// Where such a landing goes. `from=email-link` tells the page that the link
+// may have been one that confirms a new account, not a password reset.
+export const EXPIRED_EMAIL_LINK_PATH = '/reset-password?from=email-link';
+export function cameFromOtherEmailLink(search = '') {
+  return new URLSearchParams(String(search || '')).get('from') === 'email-link';
+}
+
 // Password policy — kept in sync with the Supabase auth config (min length +
 // required character classes) so the client blocks weak passwords with a
 // friendly message before the server ever returns its raw policy error.

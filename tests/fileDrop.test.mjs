@@ -105,6 +105,19 @@ test('projects: a row wins over the open project; unsaved projects take no files
   assert.equal(isUploadableProjectId(null), false);
 });
 
+test('a project you can only view never takes a drop, and says so (#2573)', () => {
+  const projects = [{ id: 'p1', name: 'Roof', role: 'viewer' }, { id: 'p2', name: 'Lobby', role: 'editor' }];
+  const canAdd = (project) => project.role !== 'viewer';
+  const open = resolveProjectDropTarget({ openProject: projects[0], projects, canAdd });
+  assert.equal(open.kind, 'project-view-only');
+  assert.equal(open.projectId, null);
+  assert.equal(dropOverlayCopy(open).accept, false);
+  assert.equal(dropOverlayCopy(open).label, 'You can only view this project');
+  assert.equal(resolveProjectDropTarget({ rowProjectId: 'p1', openProject: projects[1], projects, canAdd }).kind, 'project-view-only');
+  assert.equal(resolveProjectDropTarget({ rowProjectId: 'p2', openProject: projects[0], projects, canAdd }).projectId, 'p2');
+  assert.match(read('src/home/ProjectsFolderTree.jsx'), /canAdd: \(project\) => projectRoleFor\(project\) !== 'viewer'/);
+});
+
 test('overlay words say what the drop will do', () => {
   assert.deepEqual(dropOverlayCopy({ kind: 'documents' }), { label: 'Drop PDFs to upload', hint: 'They’ll be added to Documents', accept: true });
   assert.equal(dropOverlayCopy({ kind: 'project-row', projectName: 'Roof' }).label, 'Drop to add to Roof');

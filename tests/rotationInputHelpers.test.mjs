@@ -363,3 +363,8 @@ test('computeInputPosition LEGACY: omitting shapeCenter still returns the origin
   assert.equal(result.left, 182);
   assert.equal(result.top, 156);
 });
+
+test('normalizeTypedDegrees reads a decimal comma (KAL-975: 60,5 became 605)', () => {
+  assert.equal(normalizeTypedDegrees('60,5'), normalizeTypedDegrees('60.5'));
+  assert.equal(normalizeTypedDegrees('30,0'), 30);
+});

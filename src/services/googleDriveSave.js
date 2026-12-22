@@ -29,10 +29,43 @@ export async function googleDriveToken(call = driveCall) {
 
 const quoted = (text) => `'${String(text).replace(/\\/g, '\\\\').replace(/'/g, "\\'")}'`;
 
-async function googleJson(response, what) {
+/** One Google call. A failure throws in words that say what to do about it. */
+async function google(fetchImpl, url, init, what) {
+  let response;
+  try {
+    response = await fetchImpl(url, init);
+  } catch {
+    throw new GoogleDriveSaveError('Could not reach Google Drive. Check your connection and try again.', 'offline');
+  }
+  if (response.ok) return response;
   if (response.status === 401) throw new GoogleDriveSaveError('Google needs you to connect again.', 'reconnect');
-  if (!response.ok) throw new GoogleDriveSaveError(`Google Drive did not ${what} (${response.status}).`);
-  return response.json();
+  const reason = (await response.json().catch(() => null))?.error?.errors?.[0]?.reason || '';
+  if (reason === 'storageQuotaExceeded') throw new GoogleDriveSaveError('Your Google Drive is full. Free some space and try again.');
+  if (response.status === 429 || /rateLimitExceeded/i.test(reason)) throw new GoogleDriveSaveError('Google Drive is busy. Try again in a moment.');
+  throw new GoogleDriveSaveError(`Google Drive did not ${what}. Try again in a moment.`);
+}
+
+/**
+ * `fileName`, or "Name 1.pdf", "Name 2.pdf"... when the folder already has it.
+ * Google keeps two files with one name side by side; OneDrive numbers the
+ * second one, so Survey does the same here.
+ */
+async function freeName(accessToken, folder, fileName, fetchImpl) {
+  const dot = fileName.lastIndexOf('.');
+  const stem = dot > 0 ? fileName.slice(0, dot) : fileName;
+  const end = dot > 0 ? fileName.slice(dot) : '';
+  const list = new URL(FILES);
+  list.search = new URLSearchParams({
+    q: `name contains ${quoted(stem)} and ${quoted(folder)} in parents and trashed = false`,
+    fields: 'files(name)',
+    spaces: 'drive',
+    pageSize: '1000',
+  }).toString();
+  const found = await (await google(fetchImpl, list, { headers: { Authorization: `Bearer ${accessToken}` } }, 'answer')).json();
+  const taken = new Set((found?.files || []).map((file) => String(file.name).toLowerCase()));
+  let name = fileName;
+  for (let n = 1; taken.has(name.toLowerCase()); n += 1) name = `${stem} ${n}${end}`;
+  return name;
 }
 
 /** The id of the app's folder at the top of My Drive, made the first time. */
@@ -45,13 +78,13 @@ export async function appFolderId(accessToken, folderName, fetchImpl = globalThi
     spaces: 'drive',
     pageSize: '1',
   }).toString();
-  const found = await googleJson(await fetchImpl(find, { headers: auth }), 'answer');
+  const found = await (await google(fetchImpl, find, { headers: auth }, 'answer')).json();
   if (found?.files?.[0]?.id) return found.files[0].id;
-  const made = await googleJson(await fetchImpl(`${FILES}?fields=id`, {
+  const made = await (await google(fetchImpl, `${FILES}?fields=id`, {
     method: 'POST',
     headers: { ...auth, 'Content-Type': 'application/json' },
     body: JSON.stringify({ name: folderName, mimeType: FOLDER_TYPE, parents: ['root'] }),
-  }), 'make the folder');
+  }, 'make the folder')).json();
   if (!made?.id) throw new GoogleDriveSaveError('Google Drive did not make the folder.');
   return made.id;
 }
@@ -65,7 +98,8 @@ export async function saveToGoogleDrive({ bytes, fileName, contentType, folderNa
   const accessToken = await googleDriveToken(call);
   const folder = await appFolderId(accessToken, folderName, fetchImpl);
   const data = bytes instanceof Uint8Array ? bytes : new Uint8Array(bytes);
-  const start = await fetchImpl(`${UPLOAD}?uploadType=resumable&fields=id,name,webViewLink`, {
+  const name = await freeName(accessToken, folder, fileName, fetchImpl);
+  const start = await google(fetchImpl, `${UPLOAD}?uploadType=resumable&fields=id,name,webViewLink`, {
     method: 'POST',
     headers: {
       Authorization: `Bearer ${accessToken}`,
@@ -73,13 +107,12 @@ export async function saveToGoogleDrive({ bytes, fileName, contentType, folderNa
       'X-Upload-Content-Type': contentType,
       'X-Upload-Content-Length': String(data.byteLength),
     },
-    body: JSON.stringify({ name: fileName, parents: [folder], mimeType: contentType }),
-  });
-  if (start.status === 401) throw new GoogleDriveSaveError('Google needs you to connect again.', 'reconnect');
-  const uploadUrl = start.ok ? start.headers.get('Location') : null;
+    body: JSON.stringify({ name, parents: [folder], mimeType: contentType }),
+  }, 'start the upload');
+  const uploadUrl = start.headers.get('Location');
   if (!uploadUrl || !uploadUrl.startsWith('https://www.googleapis.com/')) {
-    throw new GoogleDriveSaveError(`Google Drive did not start the upload${start.ok ? '' : ` (${start.status})`}.`);
+    throw new GoogleDriveSaveError('Google Drive did not start the upload. Try again in a moment.');
   }
-  const saved = await googleJson(await fetchImpl(uploadUrl, { method: 'PUT', headers: { 'Content-Type': contentType }, body: data }), 'take the file');
-  return { id: saved?.id || null, name: saved?.name || fileName, webViewLink: saved?.webViewLink || null, folder: folderName };
+  const saved = await (await google(fetchImpl, uploadUrl, { method: 'PUT', headers: { 'Content-Type': contentType }, body: data }, 'take the file')).json();
+  return { id: saved?.id || null, name: saved?.name || name, webViewLink: saved?.webViewLink || null, folder: folderName };
 }

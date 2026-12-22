@@ -185,6 +185,11 @@ const UsageIndicator = () => {
         percentage={storagePercentage}
       />
 
+      {/* What get_actual_storage_usage adds up, so a missing file is no surprise (#2589). */}
+      <p style={{ margin: 0, fontSize: '12px', color: 'var(--text-3)', lineHeight: '1.5' }}>
+        Storage counts your documents, and survey photos and audio. Project photos and Walkthru files don’t count.
+      </p>
+
       {!isPurchaseUiHidden() && tier === 'free' && (storagePercentage >= 75 || projectsPercentage >= 75 || documentsPercentage >= 75) && (
         <div style={{
           marginTop: '12px',

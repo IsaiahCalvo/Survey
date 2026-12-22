@@ -78,7 +78,7 @@ const RENDER_CACHE_SIZE = 12;
 
 function InkPicker({ value, onChange, versionNumber, tip }) {
   return (
-    <div role="radiogroup" aria-label={`Colour of v${versionNumber}`} style={{ display: 'flex', gap: 4 }}>
+    <div role="radiogroup" aria-label={`Color of v${versionNumber}`} style={{ display: 'flex', gap: 4 }}>
       {OVERLAY_INKS.map((ink) => (
         <button
           key={ink.key}

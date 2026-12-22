@@ -48,6 +48,11 @@ export const cleanMicrosoftReturnUrl = (returnUrl, origin) => {
   return `${target.pathname}${target.search}${target.hash}`;
 };
 
+// Is this page load the way back from Microsoft? A finished link carries
+// `code`. A declined one carries `error`, which Kal Voe's own sign-in also
+// uses, so it counts only with the state this tab sent.
+export const isMicrosoftReturn = (search, sentState) => Boolean(microsoftAnswerIn(search || '', sentState));
+
 export function microsoftOAuthErrorMessage(code) {
   switch (code) {
     case 'access_denied':
@@ -63,8 +68,22 @@ export function microsoftOAuthErrorMessage(code) {
   }
 }
 
+/**
+ * Whether the address Survey was opened at is Microsoft answering a sign-in
+ * Survey started: 'code' (yes), 'error' (the person said no, or their company
+ * did), or null. An `error` only counts with the `state` Survey sent, since
+ * Survey's own sign-in links use the same word.
+ */
+export function microsoftAnswerIn(search, storedState) {
+  const params = new URLSearchParams(search);
+  if (params.get('error')) return storedState && params.get('state') === storedState ? 'error' : null;
+  return params.get('code') ? 'code' : null;
+}
+
 // Folder discovery and pagination need a fresh token even when no save is in progress.
-export async function microsoftGraphAccessToken({ readToken, readExpiry, refresh, now = () => Date.now() / 1000 }) {
+// `ended`: Microsoft refused the sign-in for good. Without that word, a
+// refresh that failed is a connection problem, not the person's sign-in.
+export async function microsoftGraphAccessToken({ readToken, readExpiry, refresh, ended = () => true, now = () => Date.now() / 1000 }) {
   const expiresAt = readExpiry();
   if (expiresAt && expiresAt <= now() + 60) {
     await refresh();
@@ -72,6 +91,7 @@ export async function microsoftGraphAccessToken({ readToken, readExpiry, refresh
   const token = readToken();
   const currentExpiry = readExpiry();
   if (!token || (currentExpiry && currentExpiry <= now())) {
+    if (!ended()) throw Object.assign(new Error('Could not reach Microsoft. Check your connection and try again.'), { offline: true });
     throw Object.assign(new Error('Microsoft session expired. Reconnect your Microsoft account.'), { statusCode: 401 });
   }
   return token;

@@ -9,7 +9,10 @@
  * turned mark's outer box); W and H are one mark's own size before its turn
  * (the group's box for several); R is one mark's turn in degrees, clockwise.
  */
+import { isUserLocked } from '../lib/collab/permissionScope.js';
 import { getAnnotationBBox, getAnnotationWorldAABB } from './svgBoundingBox.js';
+import { markKindOf, markKindTitle } from './markKind.js';
+import { parseTypedNumber } from './typedNumber.js';
 
 export const PROPERTIES_PANEL_EVENT = 'survey:properties-panel';
 export const TRANSFORM_SELECTION_EVENT = 'survey:transform-selection';
@@ -36,9 +39,7 @@ export function wrapDegrees(value) {
 
 /** A typed number, or null when the box holds no number. */
 export function parseTyped(text) {
-  const trimmed = String(text ?? '').trim();
-  if (!trimmed || !/^[-+]?(\d+\.?\d*|\.\d+)$/.test(trimmed)) return null;
-  return Number(trimmed);
+  return parseTypedNumber(text);
 }
 
 export function headerCountText(count) {
@@ -46,60 +47,24 @@ export function headerCountText(count) {
   return `${n} annotation${n === 1 ? '' : 's'} selected`;
 }
 
-const KIND_NAMES = Object.freeze({
-  rect: 'Rectangle',
-  ellipse: 'Ellipse',
-  circle: 'Ellipse',
-  polygon: 'Polygon',
-  polyline: 'Polyline',
-  line: 'Line',
-  arrow: 'Arrow',
-  pen: 'Pen',
-  highlighter: 'Highlighter',
-  tape: 'Tape',
-  text: 'Text',
-  callout: 'Callout',
-  counter: 'Counter',
-  stamp: 'Stamp',
-  image: 'Image',
-  signature: 'Signature',
-  equation: 'Equation',
-  audioNote: 'Audio note',
-  note: 'Note',
-  measure: 'Measurement',
-  surveyMarker: 'Survey Marker',
-  'text-markup': 'Text annotation',
-});
-
-/** The kind a picked object reads as in the header. */
+/** The kind a picked object reads as in the header (utils/markKind.js). */
 export function kindOfObject(object, typeKey = null) {
-  if (typeKey === 'callout') return 'callout';
-  if (typeKey === 'surveyMarker') return 'surveyMarker';
-  if (!object) return null;
-  const data = object.data || {};
-  if (data.type === 'text-markup') return 'text-markup';
-  if (data.type === 'note') return 'note';
-  if (data.type === 'counter') return 'counter';
-  if (data.measure || data.measurement || data.type === 'measurement') return 'measure';
-  if (data.type === 'stamp' || data.stamp || data.stampPreset) return 'stamp';
-  const type = String(object.type || '').toLowerCase();
-  if (type === 'path') {
-    if (data.tape === true) return 'tape';
-    return object.tool === 'highlighter' || data.tool === 'highlighter' ? 'highlighter' : 'pen';
-  }
-  if (type === 'line' || type === 'group') {
-    const head = data.arrowheadStyle;
-    return head && head !== 'none' ? 'arrow' : 'line';
-  }
-  if (type === 'textbox' || type === 'i-text' || type === 'text') return 'text';
-  if (type === 'image') {
-    // #1656 / #1649: equations, audio notes and signatures are inserted images underneath.
-    if (typeof data.equation?.tex === 'string') return 'equation';
-    if (data.audio?.src) return 'audioNote';
-    if (data.signature === true) return 'signature';
-    return 'image';
-  }
-  return KIND_NAMES[type] ? type : 'rect';
+  if (typeKey === 'callout' || typeKey === 'surveyMarker') return typeKey;
+  return object ? markKindOf(object) : null;
+}
+
+// Kinds with no line or fill of their own (a preset stamp is a text box, so it
+// is not one of them): the paint sections would only change the armed tool.
+const NO_PAINT_KINDS = new Set(['image', 'signature', 'equation', 'audioNote', 'surveyMarker']);
+
+/** Whether the pick holds a mark with paint to change. */
+export function pickTakesPaint(kinds) {
+  return (kinds || []).some((kind) => !NO_PAINT_KINDS.has(kind));
+}
+
+/** Whether every picked mark (page objects; a callout by its page object) is locked. */
+export function isPickLocked(marks) {
+  return Array.isArray(marks) && marks.length > 0 && marks.every((mark) => Boolean(mark) && isUserLocked(mark));
 }
 
 /** "Arrow", or "Mixed subjects" when the pick holds several kinds. */
@@ -107,7 +72,7 @@ export function kindLabel(kinds) {
   const list = [...new Set((kinds || []).filter(Boolean))];
   if (!list.length) return '';
   if (list.length > 1) return 'Mixed subjects';
-  return KIND_NAMES[list[0]] || 'Mark';
+  return list[0] === 'mark' ? 'Mark' : markKindTitle(list[0]);
 }
 
 /** The box round several page boxes, or null. */
@@ -162,7 +127,9 @@ export function readTransform(objects, extraBoxes = []) {
     };
   }
   const angles = list.map((object) => wrapDegrees(getAnnotationBBox(object).angle || 0) ?? 0);
-  const same = angles.length > 0 && angles.every((a) => a === angles[0]) && !(extraBoxes || []).length;
+  // A callout or Survey Marker (an extra box) never turns: it stands at 0.
+  if ((extraBoxes || []).length > 0) angles.push(0);
+  const same = angles.every((a) => a === angles[0]);
   return {
     x: outer.left,
     y: outer.top,
@@ -285,7 +252,22 @@ export function scaleObjectBy(object, factor) {
 
 // Drawboard's "Selected colors" (Expand menu): a swatch per colour used in
 // the pick; picking a new colour for one swatch recolours every use of it.
-const colourKey = (c) => (typeof c === 'string' ? c.trim().toLowerCase() : '');
+// One key per colour, however it was written: "#ff0000", "#F00" and
+// "rgba(255, 0, 0, 1)" are one swatch, and changing it changes all three.
+export function colourKey(c) {
+  if (typeof c !== 'string') return '';
+  const text = c.trim().toLowerCase();
+  const rgb = text.match(/^rgba?\(\s*([\d.]+)[\s,]+([\d.]+)[\s,]+([\d.]+)(?:[\s,/]+([\d.]+))?\s*\)$/);
+  if (rgb) {
+    const [r, g, b] = rgb.slice(1, 4).map((n) => Math.round(Number(n)));
+    return `${r},${g},${b},${Math.round((rgb[4] == null ? 1 : Number(rgb[4])) * 100)}`;
+  }
+  const hex = text.match(/^#([\da-f]{3}|[\da-f]{6}|[\da-f]{8})$/)?.[1];
+  if (!hex) return text;
+  const full = hex.length === 3 ? [...hex].map((d) => d + d).join('') : hex;
+  const at = (i) => parseInt(full.slice(i, i + 2), 16);
+  return `${at(0)},${at(2)},${at(4)},${full.length === 8 ? Math.round((at(6) / 255) * 100) : 100}`;
+}
 const isVisibleColour = (c) => typeof c === 'string' && c && c !== 'transparent' && !/rgba\([^)]*,\s*0\)$/.test(c);
 const isImageMark = (obj) => String(obj?.type || '').toLowerCase() === 'image';
 const isRedactTextMarkup = (obj) => obj?.data?.type === 'text-markup'
@@ -299,6 +281,8 @@ export function recolourableColoursOf(obj) {
     const color = isVisibleColour(obj.fill) ? obj.fill : (isVisibleColour(obj.stroke) ? obj.stroke : null);
     return color ? [color] : [];
   }
+  // A line paints no fill, but Fabric saves its default black one on it.
+  if (String(obj.type || '').toLowerCase() === 'line') return [obj.stroke].filter(isVisibleColour);
   return [obj.stroke, obj.fill].filter(isVisibleColour);
 }
 

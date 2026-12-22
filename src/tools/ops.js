@@ -2,10 +2,11 @@
 // tested) in Node as well as the browser. Every function takes and returns
 // bytes; nothing is uploaded anywhere.
 import {
-  PDFArray, PDFDict, PDFDocument, PDFName, PDFNumber, PDFObjectParser, PDFRawStream, PDFStream, StandardFonts, concatTransformationMatrix, degrees, drawObject,
-  popGraphicsState, pushGraphicsState, rgb,
+  PDFArray, PDFDict, PDFDocument, PDFName, PDFNumber, PDFObjectParser, PDFRawStream, StandardFonts, degrees,
+  rgb,
 } from 'pdf-lib';
 
+import { bakeNormalAppearance } from '../utils/pdfAppearanceBake.js';
 import { ToolError } from './errors.js';
 import { parsePageSet } from './ranges.js';
 
@@ -448,35 +449,6 @@ export async function organizePages(bytes, order) {
 const N = (n) => PDFName.of(n);
 const num = (v) => (v instanceof PDFNumber ? v.asNumber() : 0);
 
-function appearanceOf(annot, context) {
-  const ap = annot.lookup(N('AP'));
-  if (!(ap instanceof PDFDict)) return null;
-  let normal = ap.get(N('N'));
-  let resolved = context.lookup(normal);
-  if (resolved instanceof PDFDict && !(resolved instanceof PDFStream)) {
-    const state = annot.get(N('AS'));
-    normal = state ? resolved.get(state) : undefined;
-    resolved = context.lookup(normal);
-  }
-  return resolved instanceof PDFStream ? normal : null;
-}
-
-// Where an appearance stream lands on the page: its BBox, run through its own
-// Matrix, is scaled onto the annotation's Rect (PDF 32000 12.5.5).
-function appearanceMatrix(stream, rect) {
-  const bbox = stream.dict.lookup(N('BBox'), PDFArray)?.asArray().map(num) || [0, 0, 1, 1];
-  const m = stream.dict.lookup(N('Matrix'))?.asArray?.().map(num) || [1, 0, 0, 1, 0, 0];
-  const pts = [[bbox[0], bbox[1]], [bbox[2], bbox[1]], [bbox[0], bbox[3]], [bbox[2], bbox[3]]]
-    .map(([x, y]) => [m[0] * x + m[2] * y + m[4], m[1] * x + m[3] * y + m[5]]);
-  const xs = pts.map((p) => p[0]);
-  const ys = pts.map((p) => p[1]);
-  const [bx0, by0, bx1, by1] = [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)];
-  const [rx0, ry0, rx1, ry1] = [Math.min(rect[0], rect[2]), Math.min(rect[1], rect[3]), Math.max(rect[0], rect[2]), Math.max(rect[1], rect[3])];
-  const sx = bx1 - bx0 ? (rx1 - rx0) / (bx1 - bx0) : 1;
-  const sy = by1 - by0 ? (ry1 - ry0) / (by1 - by0) : 1;
-  return [sx, 0, 0, sy, rx0 - bx0 * sx, ry0 - by0 * sy];
-}
-
 // Flatten: form fields and markups become part of the page, so they print and
 // show everywhere and can no longer be edited. Links keep working.
 export async function flattenPdf(bytes) {
@@ -503,14 +475,7 @@ export async function flattenPdf(bytes) {
       changed += 1;
       const flags = num(annot.lookup(N('F')));
       const hidden = flags & 2 || flags & 32;
-      const apRef = !hidden && appearanceOf(annot, context);
-      const rect = annot.lookup(N('Rect'), PDFArray)?.asArray().map(num);
-      if (!apRef || !rect) return;
-      const stream = context.lookup(apRef);
-      if (!stream.dict.get(N('Subtype'))) stream.dict.set(N('Subtype'), N('Form'));
-      if (!stream.dict.get(N('Type'))) stream.dict.set(N('Type'), N('XObject'));
-      const name = page.node.newXObject(`Flat${p}_${k}`, apRef);
-      page.pushOperators(pushGraphicsState(), concatTransformationMatrix(...appearanceMatrix(stream, rect)), drawObject(name), popGraphicsState());
+      if (!hidden) bakeNormalAppearance(page, annot, `Flat${p}_${k}`);
     });
     if (keep.length) page.node.set(N('Annots'), context.obj(keep));
     else page.node.delete(N('Annots'));

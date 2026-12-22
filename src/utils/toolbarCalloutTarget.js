@@ -41,6 +41,18 @@ export function resolvePickBarTool({ activeTool, pickedGroups = [], justDrawn = 
 }
 
 /**
+ * The tool armed after a paste. The pasted marks become the pick, so a tool
+ * that may not hold them (the Pen, or Rectangle with a pasted text box) goes
+ * down to Select: the bar and the Properties panel then show and change the
+ * pasted marks, not the tool's settings for the next one.
+ * @param {{ activeTool: string, pastedGroups?: Array<string|null> }} input
+ */
+export function resolveToolAfterPaste({ activeTool, pastedGroups = [] } = {}) {
+  if (activeTool === 'pan' || pastedGroups.length === 0) return activeTool;
+  return resolvePickBarTool({ activeTool, pickedGroups: pastedGroups }) === 'select' ? activeTool : 'select';
+}
+
+/**
  * The style a NEW mark is drawn with (review round 9, 2026-10-04). While a
  * Shapes / Text tool holds a pick of its own group the bar shows and edits the
  * picked mark (resolvePickBarTool 'select'), so its values are that mark's. A

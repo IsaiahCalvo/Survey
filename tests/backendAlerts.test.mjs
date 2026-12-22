@@ -90,3 +90,10 @@ test('billing (KAL-447): any webhook 5xx, a run of refusals, and paid plans out 
   assert.match(BILLING_DRIFT_SQL, /from public\.user_subscriptions where tier <> 'free'/);
   assert.match(QUERIES.stripeWebhookErrors, /\/functions\/v1\/stripe-webhook%/);
 });
+
+test('crash spikes cover Walkthru, whose crashes sit in the same database', () => {
+  assert.match(CRASH_SPIKE_SQL, /from public\.client_errors/);
+  assert.match(CRASH_SPIKE_SQL, /from walkthru\.client_errors/);
+  const [line] = problemsFrom({ ...quiet, crashGroups: [{ app: 'Walkthru', kind: 'error', message: 'boom', times: 12, seen_before: false }] });
+  assert.match(line, /^- New crash: 12 times in the last hour \(Walkthru; error;/);
+});

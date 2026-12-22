@@ -215,3 +215,26 @@ test('without the flag the old controller is unchanged', () => {
   const a = replay(load('swipe-down-trackpad'), { mac: false });
   assert.ok(peakOf(a).y > D * ELASTIC_MAX_BOUNCE_FRACTION - 1);
 });
+
+test('Windows: the empty event that says the fingers lifted starts the way home, it does not snap the page there', () => {
+  for (const name of ['win-chrome-right-ptp', 'win-chrome-fast-right-ptp']) {
+    const events = load(name);
+    const c = createWheelOverscroll({ mac: true });
+    const shown = [];
+    let i = 0;
+    for (let t = 0; t <= 700; t += 1) {
+      while (i < events.length && events[i].t <= t) {
+        // The viewer sends the empty event with no size of its own (1).
+        const { d } = events[i];
+        c.wheel('y', { delta: d, room: 0, dimension: d ? D : 1, cancelable: true, now: t });
+        i += 1;
+      }
+      if (t % 16 === 0) shown.push(c.frame(t).y);
+    }
+    const peak = shown.indexOf(Math.max(...shown));
+    assert.ok(shown[peak] > 40, `${name}: the page stretched`);
+    for (let f = peak + 1; f < shown.length; f += 1) {
+      assert.ok(shown[f - 1] - shown[f] < shown[peak] * 0.35, `${name}: frame ${f} fell ${shown[f - 1]} to ${shown[f]}`);
+    }
+  }
+});

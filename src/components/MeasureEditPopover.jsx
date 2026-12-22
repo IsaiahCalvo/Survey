@@ -31,6 +31,7 @@ import {
   measureShownFields,
   normalizeMeasureCaptionSize,
   normalizeMeasureDepth,
+  parseMeasureDepth,
   normalizeMeasureLabelText,
   SEGMENT_CAPTION_KINDS,
   SEGMENT_CAPTION_PLACES,
@@ -119,13 +120,13 @@ export default function MeasureEditPopover({ measure, onPatch, onClose, side = '
     if (value === 'page') { onPatch?.({ ownScale: null, pageScale: scale }); return; }
     if (value.startsWith('custom:')) {
       const saved = customScales[Number(value.slice(7))];
-      if (saved) onPatch?.({ ownScale: { ...saved } });
+      if (saved) onPatch?.({ ownScale: { ...saved }, pageScale: scale });
       return;
     }
     const base = scaleFromPreset(value);
     if (!base) return;
     const display = displayForScaleUnit(base.unit);
-    onPatch?.({ ownScale: { ...base, display, precision: defaultMeasurePrecision(display) } });
+    onPatch?.({ ownScale: { ...base, display, precision: defaultMeasurePrecision(display) }, pageScale: scale });
   };
 
   const [labelDraft, setLabelDraft] = useState(savedLabel);
@@ -153,8 +154,8 @@ export default function MeasureEditPopover({ measure, onPatch, onClose, side = '
     if (document.activeElement !== ptRef.current) setPtDraft(depthText(savedPt));
   }, [savedPt]);
 
-  const draftsRef = useRef({ labelDraft, depthDraft, leaderDraft, ptDraft, savedLabel, savedDepth, savedLeader, savedPt });
-  draftsRef.current = { labelDraft, depthDraft, leaderDraft, ptDraft, savedLabel, savedDepth, savedLeader, savedPt };
+  const draftsRef = useRef({ labelDraft, depthDraft, leaderDraft, ptDraft, savedLabel, savedDepth, savedLeader, savedPt, readScale });
+  draftsRef.current = { labelDraft, depthDraft, leaderDraft, ptDraft, savedLabel, savedDepth, savedLeader, savedPt, readScale };
   // Set once the card is closing with Escape: what was typed is dropped, even
   // when the field's blur arrives as the card goes away.
   const discardRef = useRef(false);
@@ -178,7 +179,7 @@ export default function MeasureEditPopover({ measure, onPatch, onClose, side = '
   const commitDepth = useCallback(() => {
     if (discardRef.current) return;
     const drafts = draftsRef.current;
-    const next = normalizeMeasureDepth(String(drafts.depthDraft).replace(',', '.'));
+    const next = parseMeasureDepth(drafts.depthDraft, drafts.readScale);
     if (!next) {
       // Not a depth: the field goes back to the mark's.
       setDepthDraft(depthText(drafts.savedDepth));
@@ -289,11 +290,11 @@ export default function MeasureEditPopover({ measure, onPatch, onClose, side = '
   const preview = useMemo(() => {
     if (!mark) return null;
     const changes = { label: labelDraft };
-    const depth = normalizeMeasureDepth(String(depthDraft).replace(',', '.'));
+    const depth = parseMeasureDepth(depthDraft, readScale);
     if (usesDepth && depth) changes.depth = depth;
     const label = buildMeasureLabel(applyMeasureEdit(mark, changes), scale);
     return label ? (label.lines || [label.text]) : null;
-  }, [depthDraft, labelDraft, mark, scale, usesDepth]);
+  }, [depthDraft, labelDraft, mark, readScale, scale, usesDepth]);
 
   // Keep the whole card on screen: slide it sideways, flip it to the other
   // side of the bar when it does not fit, and scroll it when neither side does.
@@ -459,7 +460,7 @@ export default function MeasureEditPopover({ measure, onPatch, onClose, side = '
           onApply={(next) => {
             setScaleEditor(null);
             setCustomScales(loadCustomMeasureScales());
-            if (next) onPatch?.({ ownScale: { ...next } });
+            if (next) onPatch?.({ ownScale: { ...next }, pageScale: scale });
           }}
           onCalibrate={() => {}}
           onCancel={() => setScaleEditor(null)}
@@ -528,7 +529,7 @@ export default function MeasureEditPopover({ measure, onPatch, onClose, side = '
               <span className="measure-edit__unit" aria-hidden="true">pt</span>
             </span>
           </label>
-          <div className="measure-edit__sizes measure-edit__sizes--stack" role="group" aria-label="Caption colour">
+          <div className="measure-edit__sizes measure-edit__sizes--stack" role="group" aria-label="Caption color">
             <span className="measure-edit__name" aria-hidden="true">Text</span>
             <span className="measure-edit__swatches">
               <button

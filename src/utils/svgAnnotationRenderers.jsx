@@ -72,6 +72,7 @@ import { calloutBoxCloudStandIn, colorWithAlpha, textboxCloudStandIn } from './t
 import { getCounterLabelLayout } from './counterGeometry.js';
 import { polySplineStep, smoothPolylinePoints, splinePathD } from './polySpline.js';
 import { getTextMarkupUnderlineInset, padTextHighlightQuad } from './pdfTextMarkup.js';
+import { screenHighlightOpacity } from './textMarkupRenderSpec.js';
 import { calloutWrapsWords, textWrapsWords, wrapTextCss } from './textWrapMode.js';
 
 const __shapeClick = (e) => __captureShape(e.currentTarget, e);
@@ -835,7 +836,7 @@ export const renderTextMarkup = (obj, index) => {
         stroke={isUnappliedImportedRedaction ? UNAPPLIED_REDACTION_WARNING_COLOR : undefined}
         strokeWidth={isUnappliedImportedRedaction ? lineWidth : undefined}
         fillRule="nonzero"
-        opacity={type === 'redact' ? 1 : opacity}
+        opacity={type === 'redact' ? 1 : screenHighlightOpacity(opacity)}
         style={data.overlapMode === 'layered' ? { mixBlendMode: 'multiply' } : undefined}
         data-shape-id={shapeId}
         data-shape-kind={`text-markup-${type}`}

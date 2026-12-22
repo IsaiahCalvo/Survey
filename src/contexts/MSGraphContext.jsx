@@ -3,17 +3,27 @@
  *
  * Exports MSGraphProvider + useMSGraph(). Runs a direct PKCE OAuth flow against
  * Azure (login/logout, refresh-token rotation with cooldown/hard-block state),
- * persists tokens in the Supabase `connected_services` table, and exposes
- * graphClient + ensureFreshToken() for callers making Graph API calls.
+ * keeps web tokens on this device (the Supabase `connected_services` row only
+ * says Microsoft is linked), and exposes graphClient + ensureFreshToken() for
+ * callers making Graph API calls.
  */
 import { createContext, useContext, useState, useEffect, useCallback, useRef } from 'react';
 import { useAuth } from './AuthContext';
 import { authenticateTeamsMicrosoft, isTeamsTab } from '../teams/teamsHost';
 import { supabase, isSupabaseAvailable } from '../supabaseClient';
+import { microsoftProblem } from '../services/microsoftProblem.js';
+import { showToast } from '../utils/toast.js';
 import { disconnectMicrosoft } from '../services/disconnectMicrosoft';
-import { buildConnectionMarkerRow, buildMainAuthAccount } from '../services/microsoftConnectionMarker';
+import {
+    BROWSER_CUSTODY,
+    buildConnectionMarkerRow,
+    buildMainAuthAccount,
+    hasLegacyRendererTokens,
+} from '../services/microsoftConnectionMarker';
+import { clearBrowserTokens, readBrowserTokens, saveBrowserTokens } from '../services/microsoftBrowserTokens';
 import {
     cleanMicrosoftReturnUrl,
+    microsoftAnswerIn,
     microsoftGraphAccessToken,
     microsoftOAuthErrorMessage,
     microsoftRedirectUriFor,
@@ -89,7 +99,7 @@ export const useMSGraph = () => {
 };
 
 export const MSGraphProvider = ({ children }) => {
-    const { user } = useAuth();
+    const { user, loading: authLoading, restoringStoredSession } = useAuth();
     const [account, setAccount] = useState(null);
     const [graphClient, setGraphClient] = useState(null);
     const [isAuthenticated, setIsAuthenticated] = useState(false);
@@ -129,6 +139,7 @@ export const MSGraphProvider = ({ children }) => {
                     readToken: () => tokenRef.current,
                     readExpiry: () => tokenMetadataRef.current?.expires_at,
                     refresh: () => ensureFreshTokenRef.current?.(),
+                    ended: () => refreshStateRef.current.hardBlockedUntil > Date.now() || !tokenRef.current,
                 }).then((token) => done(null, token), (error) => done(error, null));
             }
         });
@@ -191,48 +202,36 @@ export const MSGraphProvider = ({ children }) => {
         return true;
     }, [user, initializeGraphClient]);
 
-    // Store tokens in Supabase database
+    // Keep the tokens on this device; the shared row only says Microsoft is linked.
     const storeTokens = useCallback(async (tokens, accountInfo) => {
         if (!user || !isSupabaseAvailable()) return false;
 
+        // Keep the in-memory cache in lockstep so ensureFreshToken() can read
+        // it without another DB round-trip.
+        setTokenMetadataCache(tokens, {
+            tenant_id: accountInfo.tenantId,
+            account_id: accountInfo.homeAccountId,
+            account_email: accountInfo.username,
+            account_name: accountInfo.name,
+        });
+        let stored = false;
         try {
             const { error } = await supabase
                 .from('connected_services')
-                .upsert({
-                    user_id: user.id,
-                    service_name: 'microsoft',
-                    is_connected: true,
-                    account_id: accountInfo.homeAccountId,
-                    account_email: accountInfo.username,
-                    account_name: accountInfo.name,
-                    metadata: {
-                        access_token: tokens.access_token,
-                        refresh_token: tokens.refresh_token,
-                        id_token: tokens.id_token,
-                        expires_at: tokens.expires_at,
-                        tenant_id: accountInfo.tenantId,
-                    },
-                    connected_at: new Date().toISOString(),
-                    last_used_at: new Date().toISOString(),
-                }, { onConflict: 'user_id,service_name' });
-
-            if (!error) {
-                // Keep the in-memory cache in lockstep with the persisted row so
-                // ensureFreshToken() can read it without another DB round-trip.
-                setTokenMetadataCache(tokens, {
-                    tenant_id: accountInfo.tenantId,
-                    account_id: accountInfo.homeAccountId,
-                    account_email: accountInfo.username,
-                    account_name: accountInfo.name,
-                });
-            }
-            return !error;
+                .upsert(
+                    buildConnectionMarkerRow({ userId: user.id, account: accountInfo, custody: BROWSER_CUSTODY }),
+                    { onConflict: 'user_id,service_name' },
+                );
+            stored = !error;
         } catch (err) {
-            return false;
+            stored = false;
         }
+        // After the row: a read that finds no row clears this device's tokens.
+        saveBrowserTokens(user.id, accountInfo.homeAccountId, tokens);
+        return stored;
     }, [user, setTokenMetadataCache]);
 
-    // Fetch stored tokens from database
+    // The linked row, with this device's tokens for it (if any) in metadata.
     const fetchStoredTokens = useCallback(async () => {
         if (!user || !isSupabaseAvailable()) return null;
 
@@ -244,12 +243,33 @@ export const MSGraphProvider = ({ children }) => {
                 .eq('service_name', 'microsoft')
                 .maybeSingle();
 
-            if (error || !data) return null;
-            return data;
+            if (error) return null;
+            if (!data) {
+                clearBrowserTokens(); // unlinked, here or on another device
+                return null;
+            }
+            const metadata = { tenant_id: data.metadata?.tenant_id ?? null };
+            if (hasLegacyRendererTokens(data)) {
+                // An older web build kept its tokens in the row. Move them here.
+                if (!readBrowserTokens(user.id, data.account_id)) {
+                    saveBrowserTokens(user.id, data.account_id, data.metadata);
+                }
+                await supabase
+                    .from('connected_services')
+                    .update({ metadata: { ...metadata, token_custody: BROWSER_CUSTODY } })
+                    .eq('user_id', user.id)
+                    .eq('service_name', 'microsoft');
+            }
+            return { ...data, metadata: { ...metadata, ...readBrowserTokens(user.id, data.account_id) } };
         } catch (err) {
             return null;
         }
     }, [user]);
+
+    // Signed out (here, or in another Kal Voe app): nothing stays behind.
+    useEffect(() => {
+        if (!user && !authLoading && !restoringStoredSession) clearBrowserTokens();
+    }, [user, authLoading, restoringStoredSession]);
 
     // Refresh access token using refresh token
     const refreshAccessToken = useCallback(async (refreshToken, options = {}) => {
@@ -319,20 +339,7 @@ export const MSGraphProvider = ({ children }) => {
                         setGraphClient(null);
                         tokenRef.current = null;
                         tokenMetadataRef.current = null;
-
-                        if (user && isSupabaseAvailable()) {
-                            try {
-                                await supabase
-                                    .from('connected_services')
-                                    .update({
-                                        metadata: {}
-                                    })
-                                    .eq('user_id', user.id)
-                                    .eq('service_name', 'microsoft');
-                            } catch {
-                                // Best-effort cleanup; reconnect UI state is still enforced above.
-                            }
-                        }
+                        clearBrowserTokens();
                     } else {
                         state.cooldownUntil = Date.now() + MS_REFRESH_COOLDOWN_MS;
                     }
@@ -362,7 +369,7 @@ export const MSGraphProvider = ({ children }) => {
 
         state.inFlight = runRefresh();
         return state.inFlight;
-    }, [setGraphClient, setIsAuthenticated, setNeedsReconnect, user]);
+    }, [setGraphClient, setIsAuthenticated, setNeedsReconnect]);
 
     // Update last_used timestamp
     const updateLastUsed = useCallback(async () => {
@@ -489,6 +496,18 @@ export const MSGraphProvider = ({ children }) => {
 
                 if (!expires_at || expires_at < now + 300) {
                     const newTokens = await refreshAccessToken(refresh_token, { reason: 'restore' });
+
+                    // Microsoft was not reached (offline, a blip): the sign-in is
+                    // still good. Graph calls refresh it themselves when they run.
+                    if (!newTokens && refreshStateRef.current.hardBlockedUntil <= Date.now()) {
+                        if (isMounted) {
+                            setAccount({ username: account_email, name: account_name, homeAccountId: account_id });
+                            setIsAuthenticated(true);
+                            setNeedsReconnect(false);
+                            await initializeGraphClient(access_token);
+                        }
+                        return;
+                    }
 
                     if (!newTokens) {
                         if (isMounted) {
@@ -745,9 +764,10 @@ export const MSGraphProvider = ({ children }) => {
             expires_at: Math.floor(Date.now() / 1000) + tokens.expires_in,
         };
 
-        // Store tokens in database
         const stored = await storeTokens(tokenData, accountInfo);
         if (!stored) {
+            clearBrowserTokens();
+            tokenMetadataRef.current = null;
             throw new Error('Failed to store Microsoft authentication tokens');
         }
 
@@ -877,7 +897,10 @@ export const MSGraphProvider = ({ children }) => {
         const returnUrl = sessionStorage.getItem(MS_OAUTH_RETURN_URL_KEY) || microsoftReturnUrlFor();
 
         if (errorParam) {
-            setError(microsoftOAuthErrorMessage(errorParam));
+            // Said no at Microsoft: nothing else on the page says so.
+            const message = microsoftOAuthErrorMessage(errorParam);
+            setError(message);
+            showToast(message, 'warn');
             clearOAuthSession();
             restoreMicrosoftReturnUrl(returnUrl);
             return false;
@@ -887,11 +910,14 @@ export const MSGraphProvider = ({ children }) => {
 
         oauthProcessing.current = true;
 
+        // Only a sign-in this tab started: another sign-in's code is not ours to report on.
+        const ours = Boolean(state) && state === sessionStorage.getItem('ms_oauth_state');
         try {
             const success = await completeOAuthLogin(code, state);
             return success;
         } catch (err) {
             setError(err.message);
+            if (ours) showToast(microsoftProblem(err, 'Microsoft sign-in could not finish. Try connecting again.'), 'warn');
             return false;
         } finally {
             clearOAuthSession();
@@ -902,9 +928,10 @@ export const MSGraphProvider = ({ children }) => {
 
     // Check for OAuth callback on mount
     useEffect(() => {
-        if (user && window.location.search.includes('code=')) {
-            handleOAuthCallback();
-        }
+        if (!user) return;
+        let sentState = null;
+        try { sentState = sessionStorage.getItem('ms_oauth_state'); } catch { /* storage blocked */ }
+        if (microsoftAnswerIn(window.location.search, sentState)) handleOAuthCallback();
     }, [user, handleOAuthCallback]);
 
     const logout = async () => {
@@ -915,6 +942,7 @@ export const MSGraphProvider = ({ children }) => {
                 user?.id,
                 isMainAuthAvailable() ? () => window.electronAPI.microsoftSignOut() : null
             );
+            clearBrowserTokens();
             custodyRef.current = null;
             setAccount(null);
             setIsAuthenticated(false);

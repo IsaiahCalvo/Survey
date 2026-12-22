@@ -69,6 +69,7 @@ const CLAIM_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const DEFAULT_APP_ORIGINS = [
   'https://walkthru.kalvoe.com', 'https://plot.kalvoe.com', 'https://survey.kalvoe.com',
+  'https://survey-nightly.kalvoe.com', 'https://walkthru-nightly.kalvoe.com',
   'https://surveytool.app', 'https://surveytool-nightly.vercel.app',
   'http://localhost:5173', 'http://127.0.0.1:5173', 'http://localhost:5199', 'http://127.0.0.1:5199',
   // Walkthru shares this database and its users, and opens plans from the same
@@ -321,7 +322,15 @@ export async function handleSheetSync(req, deps) {
       userDb: deps.createClient(supabaseUrl, anonKey, { global: { headers: { Authorization: authHeader } }, auth: { persistSession: false } }),
       service,
     };
-    if (DRIVE_ACTIONS.includes(parsed.value.action)) return json(await driveAction(ctx));
+    if (DRIVE_ACTIONS.includes(parsed.value.action)) {
+      return json(await driveAction({
+        ...ctx,
+        forgetSignIn: (userId, provider) => {
+          const who = provider === 'msgraph' ? 'Microsoft' : 'Google';
+          return forgetDeadSignIn(ctx, userId, provider, `The ${who} sign-in used for this sheet stopped working. The person who linked it can connect ${who} again, or another editor can keep it syncing with their own account.`);
+        },
+      }));
+    }
     switch (parsed.value.action) {
       case 'status': return json(await statusFor(ctx));
       case 'connect': return json(ctx.provider === 'msgraph' ? await connectMicrosoft(ctx) : await connectGoogle(ctx));

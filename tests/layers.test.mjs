@@ -201,16 +201,21 @@ test('text-markup transactions: a mark moved to another page keeps its (default)
   assert.match(viewer, /saveContext\?\.action !== 'move-to-page' && saveContext\?\.action !== 'move-region'/);
 });
 
-test('selectableMarkIndices skips hidden marks and marks on hidden layers', async () => {
-  const { selectableMarkIndices, hiddenLayerIdSet, addLayer, setLayerVisible } = await import('../src/utils/layers.js');
+test('selectableMarksOnPage skips hidden marks and marks on hidden layers', async () => {
+  const { selectableMarksOnPage, hiddenLayerIdSet, addLayer, setLayerVisible } = await import('../src/utils/layers.js');
   const { state, layer } = addLayer(null, { name: 'Walls', id: 'layer-w' });
   const objects = [{ id: 'a' }, { id: 'b', layerId: 'layer-w' }, { id: 'c', visible: false }, null, { id: 'd', layerId: 'gone' }];
-  assert.deepEqual(selectableMarkIndices(objects, hiddenLayerIdSet(state)), [0, 1, 4]);
+  assert.deepEqual(selectableMarksOnPage(objects, hiddenLayerIdSet(state)).annotationIndices, [0, 1, 4]);
   const hidden = hiddenLayerIdSet(setLayerVisible(state, layer.id, false));
-  assert.deepEqual(selectableMarkIndices(objects, hidden), [0, 4]);
+  assert.deepEqual(selectableMarksOnPage(objects, hidden).annotationIndices, [0, 4]);
   const defaultHidden = hiddenLayerIdSet(setLayerVisible(state, 'default', false));
-  assert.deepEqual(selectableMarkIndices(objects, defaultHidden), [1]);
-  assert.deepEqual(selectableMarkIndices(undefined, null), []);
+  assert.deepEqual(selectableMarksOnPage(objects, defaultHidden).annotationIndices, [1]);
+  assert.deepEqual(selectableMarksOnPage(undefined, null), { annotationIndices: [], calloutIds: [] });
+  // A callout is picked by its id (KAL-975): by slot it framed wrong and stayed behind on a move.
+  assert.deepEqual(
+    selectableMarksOnPage([{ id: 'a' }, { data: { type: 'callout', id: 'c1' } }, { data: { type: 'callout', id: 'c2' }, visible: false }], null),
+    { annotationIndices: [0], calloutIds: ['c1'] },
+  );
 });
 
 test('a layer name already in use counts up instead of repeating', () => {

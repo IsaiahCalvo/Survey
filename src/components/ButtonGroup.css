@@ -123,4 +123,10 @@ html[data-look="suite"] .button-group { background: var(--surface-2); }
     min-height: 44px;
     font-size: var(--font-size-lg);
   }
+  /* Words are bigger here: buttons share the row by their words, not evenly,
+     so "Underline" is not cut beside "Box" (New hyperlink, KAL-975). */
+  .button-group--fill.button-group--sm > button {
+    flex: 1 1 auto;
+    padding: 0 8px;
+  }
 }

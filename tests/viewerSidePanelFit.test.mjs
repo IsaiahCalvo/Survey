@@ -120,7 +120,10 @@ test('wiring: auto re-fits are marked and never land; user fits use the band', (
   // for refitForBand to check), which lands across the band beside a panel
   // that was open at load.
   assert.match(zoomTo, /const firstFit = auto && !band && !lastFit;/);
-  assert.match(zoomTo, /if \(!isFit \|\| \(auto && !band && !firstFit\) \|\| !dimsPtRef\.current\.length\) return;/, 'an automatic re-fit stops before landing');
+  // 2026-12-22 (KAL-975): and except when nobody scrolled since the last fit
+  // landed (a phone turned on its side), which lands again where it was put.
+  assert.match(zoomTo, /const atLastLanding = lastFit\?\.landedTop != null && !pendingAnchorRef\.current/);
+  assert.match(zoomTo, /if \(!isFit \|\| \(auto && !band && !firstFit && !atLastLanding\) \|\| !dimsPtRef\.current\.length\) return;/, 'an automatic re-fit of a scrolled page stops before landing');
   // 2026-10-04: the fit landing moved into pageNavigationMath.resolveFitPageLanding
   // (shared with the typed page jump), which centres through the same helper.
   assert.match(zoomTo, /resolveFitPageLanding\(\{[\s\S]{0,400}insets: side,/);

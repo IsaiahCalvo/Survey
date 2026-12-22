@@ -186,3 +186,14 @@ test('rows: unusable payloads are dropped, rows are built from items', () => {
   assert.equal(libraryItemFromRow({ id: 'i2', payload: { version: 9, items: [{}] } }), null);
   assert.equal(sanitizeLibraryPayload({ items: [{ kind: 'script', object: {} }] }), null);
 });
+
+test('Place is greyed out with a reason on a drawing you cannot change (#2617)', async () => {
+  const { placingBlockedReason } = await import('../src/markLibrary/markLibraryPlacement.js');
+  const body = (attrs) => ({ getAttribute: (name) => attrs[name] ?? null });
+  assert.equal(placingBlockedReason(body({})), null);
+  assert.equal(placingBlockedReason(body({ 'data-readonly': 'true' })), 'This document can’t be changed right now');
+  assert.equal(placingBlockedReason(body({ 'data-kal49-locked': 'true' })), 'This document can’t be changed right now');
+  const { readFileSync } = await import('node:fs');
+  const panel = readFileSync(new URL('../src/markLibrary/MarkLibraryPanel.jsx', import.meta.url), 'utf8');
+  assert.equal(panel.match(/label: 'Place in the middle of the page', icon: 'plus', disabled: Boolean\(noPlacing\), reason: noPlacing/g).length, 2);
+});

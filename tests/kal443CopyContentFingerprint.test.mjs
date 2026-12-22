@@ -18,6 +18,7 @@ import {
   describeReusedCopies,
   isReusedCopy,
 } from '../src/home/cloneDocument.js';
+import { freeCopyName } from '../src/home/projectNameRules.js';
 import { createOrReuseDocumentRow } from '../src/services/documentRowDedupe.js';
 import { computeContentSha256 } from '../src/services/contentHash.js';
 import { moveOrCopyDocumentsAtomically } from '../src/home/documentBatchOperations.js';
@@ -46,7 +47,8 @@ function appFor(backend, userId) {
   return {
     client,
     uploads,
-    copy: (source, projectId, operationId = nextOp()) => cloneDocumentIntoProject({
+    copy: (source, projectId, operationId = nextOp(), batch = {}) => cloneDocumentIntoProject({
+      ...batch,
       source,
       projectId,
       operationId,
@@ -265,6 +267,36 @@ test('the dashboard copy path no longer invents a fingerprint', () => {
   assert.match(clone, /cloneDocumentIntoProject\(/);
   assert.match(clone, /computeSha: computeContentSha256/);
   assert.doesNotMatch(clone, /randomUUID/);
+});
+
+test('Duplicate project keeps every file, even two with the same bytes (#2570)', async () => {
+  const backend = new FakeBackend({ documentId: 'unused-doc', ownerId: OWNER, storage: true });
+  const first = seedSource(backend);
+  const second = seedSource(backend, { id: '33333333-3333-4333-8333-333333333334', contentSha: null, path: `${OWNER}/second.pdf` });
+  const app = appFor(backend, OWNER);
+  const batch = { takenNames: new Set(), copiedShas: new Set() };
+
+  const a = await app.copy(first, PROJECT_2, undefined, batch);
+  const b = await app.copy(second, PROJECT_2, undefined, batch);
+
+  assert.equal(rowsIn(backend, PROJECT_2).length, 2);
+  assert.equal(isReusedCopy(b), false);
+  assert.notEqual(a.file_path, b.file_path);
+  assert.equal(a.content_sha256, sha(PDF));
+  assert.equal(b.content_sha256 ?? null, null, 'only one row per file may carry the fingerprint');
+  assert.deepEqual([a.name, b.name], ['Site plan (Copy).pdf', 'Site plan (Copy 2).pdf']);
+
+  const dashboard = readFileSync(new URL('../src/Dashboard.jsx', import.meta.url), 'utf8');
+  assert.match(dashboard, /const batch = \{ takenNames: new Set\(\), copiedShas: new Set\(\) \};/);
+  assert.match(dashboard, /cloneDocumentToProject\(doc, created\.id, null, batch\)/);
+});
+
+test('a copy of a copy counts on instead of nesting (#2570)', () => {
+  assert.equal(copyNameFor('Plan.pdf', ['Plan.pdf', 'plan (copy).pdf']), 'Plan (Copy 2).pdf');
+  assert.equal(copyNameFor('Plan (Copy).pdf', ['Plan (Copy).pdf']), 'Plan (Copy 2).pdf');
+  assert.equal(copyNameFor('Plan (Copy 2).pdf', ['Plan (Copy).pdf', 'Plan (Copy 2).pdf']), 'Plan (Copy 3).pdf');
+  assert.equal(freeCopyName('Site (copy)', ['Site', 'Site (copy)']), 'Site (copy 2)');
+  assert.equal(freeCopyName('Site (copy) (copy)', ['Site (copy) (copy)']), 'Site (copy)');
 });
 
 test('copy names and the plain-English note', () => {

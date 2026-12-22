@@ -129,7 +129,7 @@ for (const layout of LAYOUTS) {
         const lines = feed.locator('[data-activity-event]');
         // Newest first.
         await expect(lines).toHaveText([
-          /You\s+added e2e-editor@example\.com as editor/,
+          /You\s+added Eddie Editor as editor/,
           /You\s+changed the status of ISS-1 Leak from 'Draft' to 'Open'/,
           /You\s+created the issue ISS-1 Leak/,
           new RegExp(`You\\s+changed the revision of P-1 Plan ${slug}\\.pdf|You\\s+set the revision of P-1 Plan ${slug}\\.pdf to 'B'`),

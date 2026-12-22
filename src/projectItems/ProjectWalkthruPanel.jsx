@@ -10,6 +10,7 @@ import { supabase as defaultClient, isSupabaseAvailable } from '../supabaseClien
 import { releaseChannel } from '../featureFlags.js';
 import {
   PROJECT_WALKS_EVENT,
+  countWalkPages,
   formatDuration,
   getWalkthruMediaSignedUrl,
   listProjectWalks,
@@ -18,6 +19,7 @@ import {
   readProjectWalk,
   resolveWalkPageSummary,
 } from '../suite/projectWalks.js';
+import { loadPdfjs } from '../utils/pdfWorkerConfig.js';
 import { timeAgo } from './projectItems.js';
 import './projectItems.css';
 
@@ -176,7 +178,18 @@ function WalkCard({ walk, projectId, documents = [], client, phone, now }) {
 
   const folders = bundle ? projectWalkFolders(bundle) : null;
   const c = walk.counts || {};
-  const pageSummary = resolveWalkPageSummary({ walk, bundle, documents });
+  // Nothing in the Project is the walk's own PDF: ask the walk (#2631).
+  const [ownPages, setOwnPages] = useState(null);
+  const pagesUnknown = resolveWalkPageSummary({ walk, documents }).pages == null;
+  useEffect(() => {
+    if (!bundle || !pagesUnknown) return undefined;
+    let alive = true;
+    countWalkPages(client, bundle, loadPdfjs).then((pages) => { if (alive) setOwnPages(pages); });
+    return () => { alive = false; };
+  }, [client, bundle, pagesUnknown]);
+  const pageSummary = resolveWalkPageSummary({
+    walk: pagesUnknown && ownPages ? { ...walk, counts: { ...walk.counts, pages: ownPages } } : walk, bundle, documents,
+  });
   const summary = [
     pageSummary.label,
     `${c.nodes || 0} ${(c.nodes || 0) === 1 ? 'node' : 'nodes'}`,

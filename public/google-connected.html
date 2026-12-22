@@ -156,6 +156,12 @@ p{margin:0}
   });
 
   if (result !== 'finish') {
+    // Tell the Survey tab that waits for this sign-in how it ended, so it
+    // stops waiting at once (sheetSyncClaim.js readClaimResult). A personal
+    // account can pick another one right here, so that wait goes on.
+    if (result !== 'personal' && result.indexOf('admin_') !== 0) {
+      try { localStorage.setItem('survey-sheet-sync-claim-result', JSON.stringify({ provider: provider, ok: result === 'connected', result: result, at: Date.now() })); } catch (e) { /* the app stops waiting on its own */ }
+    }
     var c = copy[result] || ['Something went wrong', 'Close this tab and try again from Survey.', 'failed'];
     say(c[0], c[1], c[2]);
     if (ms && result === 'personal' && retry) {

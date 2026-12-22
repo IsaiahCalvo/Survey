@@ -63,6 +63,35 @@ test('a project shows jobs when its inbox is down and transfers when the catalog
   assert.equal(second.error, true);
 });
 
+test('75 projects are asked a few at a time, rows come as they arrive, and a second open asks none again (#2480)', async () => {
+  const many = Array.from({ length: 75 }, (_, i) => ({ id: `p${i}`, name: `P${i}` }));
+  const client = catalog(many.map((p) => job(`job-${p.id}`, p.id)), Object.fromEntries(many.map((p) => [p.id, { data: [transfer(`t-${p.id}`, p.id, `job-${p.id}`)] }])));
+  const { rpc } = client;
+  let out = 0;
+  let most = 0;
+  client.rpc = (name, params) => {
+    if (name !== 'suite_list_project_transfers') return rpc(name, params);
+    out += 1;
+    most = Math.max(most, out);
+    return new Promise((done) => { setTimeout(() => { out -= 1; done(rpc(name, params)); }, 1); });
+  };
+  const inboxes = new Map();
+  const steps = [];
+  const first = await listPlotImports(client, many, undefined, { inboxes, onRows: (rows) => steps.push(rows) });
+  assert.equal(first.rows.length, 75);
+  assert.ok(most <= 6, `${most} calls at once`);
+  assert.ok(steps[0].length < 10, 'the first rows waited for every project');
+  // A row shown early already does what it does at the end.
+  for (const row of steps.flat()) assert.equal(plotImportLabel(row), 'Import job');
+  const calls = () => client.requested.filter(([name]) => name === 'suite_list_project_transfers').length;
+  assert.equal(calls(), 75);
+  assert.deepEqual((await listPlotImports(client, many, undefined, { inboxes })).rows, first.rows);
+  assert.equal(calls(), 75);
+  for (const inbox of inboxes.values()) inbox.at -= 60_000;
+  await listPlotImports(client, many, undefined, { inboxes });
+  assert.equal(calls(), 150);
+});
+
 test('real Plot jobs download through the signed file endpoint with length and host checks', async () => {
   const url = 'https://test.r2.cloudflarestorage.com/jobs/job/revision.plt?signature=value';
   const payload = new Uint8Array([71, 72, 73]);

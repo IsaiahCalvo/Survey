@@ -13,6 +13,7 @@ import {
   checkpointBodyFetch,
   enableCheckpointBodySubstitution,
 } from './services/checkpointBodyFetch.js';
+import { withRateLimitRetry } from './utils/rateLimitRetry.js';
 import { computeRealtimeReconnectDelayMs } from './utils/realtimePolicy.js';
 
 import { createKalvoeSharedAuthStorage, KALVOE_AUTH_KEY } from './utils/kalvoeSharedAuthStorage.js';
@@ -62,6 +63,7 @@ if (!supabaseUrl || !supabaseAnonKey) {
 // annotation checkpoint's request body is assembled from bytes the checkpoint
 // worker prepared instead of from one huge string on the main thread (same
 // bytes on the wire; see services/checkpointBodyFetch.js).
+// A 429 waits a moment and is sent again (utils/rateLimitRetry.js).
 // 2026-11-27: `realtime.reconnectAfterMs` uses jittered exponential backoff so
 // an outage or DB restart does not trigger lockstep 10s reconnect storms across
 // every open browser tab.
@@ -80,7 +82,7 @@ export const supabase = supabaseUrl && supabaseAnonKey
       realtime: {
         reconnectAfterMs: (tries) => computeRealtimeReconnectDelayMs(tries),
       },
-      global: { fetch: checkpointBodyFetch },
+      global: { fetch: withRateLimitRetry(checkpointBodyFetch) },
     })), env)
   : null;
 

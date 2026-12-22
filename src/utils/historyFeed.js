@@ -17,10 +17,11 @@
  * Miro / Figma activity lists. Nothing here touches the DOM or React so the
  * whole feed shape is node-tested (tests/historyFeed.test.mjs).
  */
+import { markKindGlyph, markKindOf, markKindPhrase } from './markKind.js';
 
 // The trash rows (a deleted item's restore data). Mirrors
 // TRASH_HISTORY_EVENT_TYPES in services/documentHistoryService.js (kept
-// separate so this file has no imports; tests/historyFeed.test.mjs checks the
+// separate so this file stays free of services; tests/historyFeed.test.mjs checks the
 // two lists match).
 export const HISTORY_TRASH_EVENT_TYPES = Object.freeze([
   'annotation_deleted',
@@ -160,93 +161,22 @@ export function historyRowMarkIds(row) {
 // Words
 // ---------------------------------------------------------------------------
 
-const TYPE_WORDS = {
-  rect: 'a rectangle',
-  ellipse: 'an ellipse',
-  line: 'a line',
-  arrow: 'an arrow',
-  polyline: 'a polyline',
-  polygon: 'a polygon',
-  cloud: 'a cloud',
-  pen: 'a pen stroke',
-  highlighter: 'a highlighter stroke',
-  text: 'a text box',
-  callout: 'a callout',
-  counter: 'a counter',
-  surveyMarker: 'a Survey Marker',
-  image: 'an image',
-  markup: 'a text highlight',
-  space: 'a space',
-  region: 'a region',
-  formField: 'a form field',
-  mark: 'a mark',
-};
-
 // The app's own glyph (src/Icons.jsx) for each kind of mark.
-const TYPE_GLYPHS = {
-  rect: 'rect',
-  ellipse: 'ellipse',
-  line: 'line',
-  arrow: 'arrow',
-  polyline: 'polyline',
-  polygon: 'polygon',
-  cloud: 'shapeCloud',
-  pen: 'pen',
-  highlighter: 'highlighterTool',
-  text: 'textBox',
-  callout: 'callout',
-  counter: 'counter',
-  surveyMarker: 'survey',
-  image: 'image',
-  markup: 'textHighlightTool',
-  space: 'spaces',
-  region: 'spaces',
-  formField: 'textBox',
+const EXTRA_GLYPHS = {
   marks: 'shapes',
-  mark: 'shapes',
   excel: 'survey',
   undo: 'undo',
   redo: 'redo',
+  pageScale: 'tapeMeasure',
 };
 
-/** Normalize the many spellings of a mark type to one key. */
+/** The kind of mark behind a row's type word and preview (utils/markKind.js). */
 export function historyTypeKey(value, annotation = null) {
-  const text = String(value || '').toLowerCase();
-  const data = annotation?.data || {};
-  // The tool that drew it wins over the stored shape type: an arrow is a
-  // "line" with arrowheads, a highlighter stroke is a "path".
-  const tool = String(annotation?.tool || data.tool || '').toLowerCase();
-  if (tool === 'arrow') return 'arrow';
-  if (tool === 'highlighter') return 'highlighter';
-  if (data.lineStyle === 'cloud' || data.style?.lineStyle === 'cloud' || data.cloud === true || data.borderStyle === 'cloud') return 'cloud';
-  // The Cloud tool saves a rectangle, ellipse or polygon with a bump size
-  // (pdfCloudIntensity); a clouded text box is still a text box.
-  if (data.pdfCloudIntensity != null && !['textbox', 'text', 'i-text', 'freetext'].includes(text)) return 'cloud';
-  if (!text) return 'mark';
-  if (text.includes('survey') || text === 'highlight-survey') return 'surveyMarker';
-  if (text === 'rect' || text === 'rectangle' || text === 'square') return 'rect';
-  if (text === 'ellipse' || text === 'circle' || text === 'oval') return 'ellipse';
-  if (text === 'arrow') return 'arrow';
-  if (text === 'line') return 'line';
-  if (text === 'polyline') return 'polyline';
-  if (text === 'polygon') return 'polygon';
-  if (text === 'cloud' || text.includes('cloud')) return 'cloud';
-  if (text.includes('highlighter')) return 'highlighter';
-  if (text === 'path' || text === 'ink' || text === 'pen' || text === 'freehand') return 'pen';
-  if (text === 'textbox' || text === 'text' || text === 'freetext' || text === 'i-text') return 'text';
-  if (text.includes('callout')) return 'callout';
-  if (text.includes('counter')) return 'counter';
-  if (text === 'image' || text === 'stamp') return 'image';
-  if (['highlight', 'underline', 'strikeout', 'squiggly', 'text-markup', 'textmarkup'].includes(text)) return 'markup';
-  if (text === 'space') return 'space';
-  if (text === 'region') return 'region';
-  // A typed-in or ticked PDF form field is saved as a 'form-field' object.
-  if (text === 'form-field') return 'formField';
-  return 'mark';
+  return markKindOf(annotation, value);
 }
 
 export function historyGlyphFor(typeKey) {
-  return TYPE_GLYPHS[typeKey] || 'shapes';
+  return EXTRA_GLYPHS[typeKey] || markKindGlyph(typeKey);
 }
 
 function surveyMarkerName(row) {
@@ -274,7 +204,7 @@ function nounFor(typeKey, row, count = 1) {
     const name = payload.spaceName ?? payload.restoreAction?.spaceName;
     return name ? `a region in “${name}”` : 'a region';
   }
-  return TYPE_WORDS[typeKey] || 'a mark';
+  return markKindPhrase(typeKey);
 }
 
 // Verb for each kind. "added", not "created" (prototype wording, owner-approved).
@@ -391,6 +321,7 @@ export function classifyHistoryRow(row) {
   if (action === 'unplace') return finish('tookOff', baseType, row, multi);
   if (action === 'place') return finish('placed', baseType, row, multi);
   if (action === 'callout edit') return finish('edited', 'callout', row, multi);
+  if (action === 'page scale') return { kind: 'edited', verb: 'changed', gerund: 'changing', noun: 'the page scale', typeKey: 'pageScale', glyph: 'tapeMeasure', count: 0, suffix: '' };
   return finish('edited', baseType, row, multi);
 }
 
@@ -419,7 +350,7 @@ function undoRedoLine(kind, row) {
   const payload = row?.payload || {};
   const knowsStep = Boolean(payload.actionType || payload.previewAnnotation || payload.annotationType);
   const step = knowsStep ? classifyHistoryRow({ ...row, event_type: 'local_annotation_history_added' }) : null;
-  const gerund = step && UNDO_GERUNDS[step.kind];
+  const gerund = step && (step.gerund || UNDO_GERUNDS[step.kind]);
   // A step the row can't name ("edited a mark") stays "undid a change".
   if (!gerund || !step.noun || (step.kind === 'edited' && step.noun === 'a mark')) return { kind, verb: `${verb} a change`, noun: '', typeKey: kind, glyph: kind, count: 0, suffix: '', stepKind: null };
   return { kind, verb: `${verb} ${gerund}`, noun: step.noun, typeKey: kind, glyph: kind, count: step.count, suffix: '', stepKind: step.kind };

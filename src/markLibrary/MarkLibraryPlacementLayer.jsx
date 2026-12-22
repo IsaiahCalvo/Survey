@@ -180,6 +180,9 @@ export default function MarkLibraryPlacementLayer({ active = false, rootRef = nu
     };
     const onKey = (event) => {
       if (event.key !== 'Escape') return;
+      // This Esc is spent here. Unprevented, with Select on and nothing picked,
+      // it also went back to Pan, which closed the Stamp card (KAL-975).
+      event.preventDefault();
       event.stopPropagation();
       endLibraryDrag();
       disarmLibraryItem();

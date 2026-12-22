@@ -15,7 +15,7 @@ async function components() {
   const { code } = await transformWithOxc(`
     import {useState, useEffect, useLayoutEffect, useCallback, useRef} from '${import.meta.resolve('react')}';
     import {AUDIO_NOTE_BADGE_SVG, AUDIO_NOTE_BITRATE, AUDIO_NOTE_MAX_MS, AUDIO_NOTE_OPEN_EVENT, AUDIO_NOTE_PLAY_EVENT,
-      audioNoteItem, audioNoteProblem, formatAudioDuration} from '${new URL('../src/utils/audioNote.js', import.meta.url)}';
+      audioNoteItem, audioNoteProblem, formatAudioDuration, setPlayingAudioNote} from '${new URL('../src/utils/audioNote.js', import.meta.url)}';
     function DialogCard({open,children,footer}) { return open ? <div>{children}{footer}</div> : null; }
     const Icon = () => null;
     const showToast = message => window.warnings.push(message);

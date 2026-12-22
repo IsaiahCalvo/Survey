@@ -25,6 +25,15 @@ export const isUniformTextMarkupHighlight = (obj) => (
   && obj.data.overlapMode === 'uniform'
 );
 
+/**
+ * How strongly a highlight is painted on screen. Paper and exports multiply it
+ * with the page, so the words under it always read. On screen the marks sit in
+ * a layer of their own that cannot blend with the page, so a full-strength
+ * highlight (Acrobat writes these) would hide its words: stop at half.
+ */
+export const MAX_SCREEN_HIGHLIGHT_OPACITY = 0.5;
+export const screenHighlightOpacity = (opacity) => Math.min(MAX_SCREEN_HIGHLIGHT_OPACITY, opacity);
+
 const quadPolygon = (q) => [[q.x1, q.y1], [q.x2, q.y2], [q.x4, q.y4], [q.x3, q.y3]];
 
 /** SVG path data for a list of point runs (closed runs end with Z). */
@@ -70,7 +79,7 @@ export function buildTextMarkupRenderSpec(obj, index = 0) {
       fill: isUnappliedRedaction ? null : type === 'redact' ? '#000000' : color,
       stroke: isUnappliedRedaction ? UNAPPLIED_REDACTION_WARNING_COLOR : null,
       strokeWidth: isUnappliedRedaction ? lineWidth : null,
-      opacity: type === 'redact' ? 1 : opacity,
+      opacity: type === 'redact' ? 1 : screenHighlightOpacity(opacity),
       multiply: data.overlapMode === 'layered',
       overlapMode: data.overlapMode,
     };
@@ -141,7 +150,7 @@ export function groupUniformTextMarkupHighlights(objects) {
   }
   return Array.from(groups.values()).map((group) => ({
     color: group.color,
-    opacity: Math.max(0, Math.min(1, group.opacity)),
+    opacity: screenHighlightOpacity(Math.max(0, Math.min(1, group.opacity))),
     runs: group.quads.map(quadPolygon),
   }));
 }

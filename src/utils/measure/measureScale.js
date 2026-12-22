@@ -34,6 +34,7 @@ import {
   formatDisplayVolume,
   scaleUsesDisplay,
 } from './measureFormat.js';
+import { parseRealLength } from './realLength.js';
 
 export const MEASURE_UNITS = Object.freeze({
   in: { inches: 1, label: 'in', area: 'sq in', volume: 'cu in' },
@@ -91,12 +92,37 @@ export function isPolyMeasureFor(tool, kind) {
 }
 
 /** A usable depth: a finite number above zero, else null. */
-export const MEASURE_DEPTH_MAX = 10000;
+export const MEASURE_DEPTH_MAX = 10000000;
 export function normalizeMeasureDepth(value) {
   const n = Number(value);
-  // A depth past 10,000 drawing units is a typo (1e300 made the label
-  // unreadable), so it is refused like zero.
+  // A depth past ten million drawing units is a typo (1e300 made the label
+  // unreadable), so it is refused like zero. The cap was 10,000, which
+  // refused a 12 m wall on a page scaled in mm.
   return Number.isFinite(n) && n > 0 && n <= MEASURE_DEPTH_MAX ? n : null;
+}
+
+/**
+ * The same real height or depth in another scale's unit. A depth is kept in
+ * the unit its mark reads in (inches with no scale, as the label says), so a
+ * scale change must convert it: 8 ft read as 8 m made a wall 3.28 times too
+ * big (KAL-975).
+ */
+export function convertMeasureDepth(depth, fromScale, toScale) {
+  const d = normalizeMeasureDepth(depth);
+  if (!d) return depth;
+  const from = isValidMeasureScale(fromScale) ? fromScale.unit : 'in';
+  const to = isValidMeasureScale(toScale) ? toScale.unit : 'in';
+  if (from === to) return d;
+  // 8 digits, so feet to metres and back reads 8 again.
+  return Number(((d * MEASURE_UNITS[from].inches) / MEASURE_UNITS[to].inches).toPrecision(8));
+}
+
+/**
+ * A typed height or depth in the scale's unit, or null when it can't be read:
+ * 8,5 and 8' 6" mean what they say (a number field turned 8,5 into 85).
+ */
+export function parseMeasureDepth(text, scale) {
+  return normalizeMeasureDepth(parseRealLength(text, isValidMeasureScale(scale) ? scale.unit : 'in'));
 }
 
 export const MEASURE_DEPTH_STORAGE_KEY = 'survey:measure-depth';
@@ -506,6 +532,9 @@ export function applyMeasureEdit(obj, changes = {}) {
   if (!kind || !changes || typeof changes !== 'object') return obj;
   const before = obj.data.measure;
   const measure = { ...before };
+  // The scale the mark reads in now: its own, the page's when known, else the
+  // one stamped on it.
+  const readScale = markMeasureScale(obj, isValidMeasureScale(changes.pageScale) ? changes.pageScale : before.scale);
   if (hasOwn(changes, 'label')) {
     const label = normalizeMeasureLabelText(changes.label);
     if (label) measure.label = label; else delete measure.label;
@@ -536,6 +565,11 @@ export function applyMeasureEdit(obj, changes = {}) {
       delete measure.ownScale;
       if (isValidMeasureScale(changes.pageScale)) measure.scale = { ...changes.pageScale };
       else delete measure.scale;
+    }
+    // The wall keeps its real height in the new unit; a height typed in the
+    // same change is already in it.
+    if (measure.depth != null && !hasOwn(changes, 'depth')) {
+      measure.depth = convertMeasureDepth(measure.depth, readScale, measure.scale);
     }
   }
   if (hasOwn(changes, 'segmentCaptions') && SEGMENT_CAPTION_KINDS.includes(kind)
@@ -876,9 +910,14 @@ export function stampMeasure(json, kind, scale, { depth = null, dim = false } = 
   return { ...json, data: { ...(json.data || {}), measure } };
 }
 
-/** New page JSON with every measurement re-stamped to `scale` (+ extra objects appended). */
-export function applyPageScale(pageJson, scale, extraObjects = [], { resetOwn = false } = {}) {
+/**
+ * New page JSON with every measurement re-stamped to `scale` (+ extra objects
+ * appended). `fromScale` is what the page read in when no mark on it says.
+ */
+export function applyPageScale(pageJson, scale, extraObjects = [], { resetOwn = false, fromScale = null } = {}) {
   const objects = Array.isArray(pageJson?.objects) ? pageJson.objects : [];
+  // What the marks read in now: the page's own marks say, else the caller.
+  const pageScale = pageScaleFromObjects(objects) || fromScale;
   const restamp = (obj) => {
     if (!getMeasureKind(obj)) return obj;
     // A mark on its own scale keeps it unless the page scale is applied to
@@ -886,6 +925,9 @@ export function applyPageScale(pageJson, scale, extraObjects = [], { resetOwn = 
     if (isOwnScaleMeasure(obj) && !resetOwn) return obj;
     const measure = { ...obj.data.measure, scale: { ...scale } };
     delete measure.ownScale;
+    if (measure.depth != null) {
+      measure.depth = convertMeasureDepth(measure.depth, markMeasureScale(obj, pageScale), scale);
+    }
     return { ...obj, data: { ...obj.data, measure } };
   };
   // The kept calibration line is stamped too, or lists and exports that read

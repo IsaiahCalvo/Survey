@@ -3,8 +3,10 @@
 //
 //   node scripts/backup-drill.mjs --linked          # production (CI: backup-drill.yml)
 //   node scripts/backup-drill.mjs --db-url <url>    # any database, e.g. the E2E stack
+//   node scripts/backup-drill.mjs --files <folder>  # a copy database-backup.mjs --fetch unpacked
 //
-// Dumps roles, schema and data with the Supabase CLI, starts a throwaway local
+// Dumps roles, schema and data with the Supabase CLI (or takes them from
+// <folder>), starts a throwaway local
 // stack (its own project_id and 545xx ports, no migrations), restores the dump
 // into it the way Supabase's restore guide does, then checks that every table
 // came back with the row count the dump holds and that row-level security is on
@@ -109,11 +111,17 @@ export function drillConfig(source) {
   }).join('\n');
 }
 
+/** `schema.table` for every table the schema dump turns row-level security on for. */
+export function rlsTables(sql) {
+  return [...sql.matchAll(/^ALTER TABLE (?:ONLY )?"?([^\s".]+)"?\."?([^\s".]+)"? ENABLE ROW LEVEL SECURITY/gm)]
+    .map(([, schema, name]) => `${schema}.${name}`);
+}
+
 function main() {
   const args = process.argv.slice(2);
   const source = args[0] === '--db-url' ? ['--db-url', args[1]] : ['--linked'];
-  if (args[0] !== '--linked' && args[0] !== '--db-url') {
-    throw new Error('usage: backup-drill.mjs --linked | --db-url <url>');
+  if (!['--linked', '--db-url', '--files'].includes(args[0]) || (args[0] !== '--linked' && !args[1])) {
+    throw new Error('usage: backup-drill.mjs --linked | --db-url <url> | --files <folder>');
   }
 
   const work = fs.mkdtempSync(path.join(os.tmpdir(), 'backup-drill-'));
@@ -121,18 +129,23 @@ function main() {
   const files = { roles: path.join(work, 'roles.sql'), schema: path.join(work, 'schema.sql'), data: path.join(work, 'data.sql') };
   let started = false;
   try {
-    log('dumping roles, schema and data');
-    cli(['db', 'dump', ...source, '--role-only', '-f', files.roles]);
-    cli(['db', 'dump', ...source, '-f', files.schema]);
-    cli(['db', 'dump', ...source, '--use-copy', '--data-only', '-f', files.data]);
+    if (args[0] === '--files') {
+      log('taking roles, schema and data from the backup');
+      for (const file of Object.values(files)) fs.copyFileSync(path.join(args[1], path.basename(file)), file);
+    } else {
+      log('dumping roles, schema and data');
+      cli(['db', 'dump', ...source, '--role-only', '-f', files.roles]);
+      cli(['db', 'dump', ...source, '-f', files.schema]);
+      cli(['db', 'dump', ...source, '--use-copy', '--data-only', '-f', files.data]);
+    }
     fs.writeFileSync(files.roles, restorableRoles(fs.readFileSync(files.roles, 'utf8')));
     fs.writeFileSync(files.data, withoutEmptyCopies(fs.readFileSync(files.data, 'utf8')));
     const expected = countCopyRows(fs.readFileSync(files.data, 'utf8'));
     const schemaSql = fs.readFileSync(files.schema, 'utf8');
-    const expectedRls = (schemaSql.match(/ENABLE ROW LEVEL SECURITY/g) || []).length;
+    const expectedRls = rlsTables(schemaSql);
     const expectedPolicies = (schemaSql.match(/^CREATE POLICY /gm) || []).length;
     const totalRows = [...expected.values()].reduce((a, b) => a + b, 0);
-    log(`dump holds ${totalRows} rows in ${expected.size} tables, ${expectedRls} tables with RLS, ${expectedPolicies} policies`);
+    log(`dump holds ${totalRows} rows in ${expected.size} tables, ${expectedRls.length} tables with RLS, ${expectedPolicies} policies`);
 
     fs.mkdirSync(path.join(stackDir, 'supabase', 'migrations'), { recursive: true });
     fs.writeFileSync(
@@ -177,13 +190,16 @@ function main() {
       restoredRows += got;
       if (got !== rows) mismatched.push(table);
     }
-    const restoredRls = Number(query(
-      "select count(*) from pg_class c join pg_namespace n on n.oid = c.relnamespace where c.relrowsecurity and n.nspname = 'public'",
-    ));
+    // Every schema in the dump, by name: Walkthru's and Plot's tables sit beside
+    // Survey's, and counting only `public` failed every drill (KAL-978).
+    const restoredRls = new Set(query(
+      "select n.nspname || '.' || c.relname from pg_class c join pg_namespace n on n.oid = c.relnamespace where c.relrowsecurity",
+    ).split('\n'));
+    const withoutRls = expectedRls.filter((table) => !restoredRls.has(table));
     const restoredPolicies = Number(query('select count(*) from pg_policies'));
     log(`restored ${restoredRows} of ${totalRows} rows, ${restoredPolicies} policies`);
     if (mismatched.length) fail(`row counts differ in: ${mismatched.join(', ')}`);
-    if (restoredRls < expectedRls) fail(`row-level security is on for ${restoredRls} tables, dump had ${expectedRls}`);
+    if (withoutRls.length) fail(`row-level security did not come back on: ${withoutRls.join(', ')}`);
     if (restoredPolicies < expectedPolicies) fail(`${restoredPolicies} policies restored, dump had ${expectedPolicies}`);
     if (!process.exitCode) log('OK: every table restored with its rows, and RLS and its policies are back on');
   } finally {

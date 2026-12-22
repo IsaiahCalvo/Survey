@@ -93,6 +93,17 @@ export function placeLibraryItem(item, where = { center: true }) {
   return done;
 }
 
+/**
+ * Why nothing can be placed on the open document now (view-only or locked), or
+ * null. The same two signs PDFViewer's familyEditsBlocked reads, so the menu
+ * greys what the viewer would refuse.
+ */
+export function placingBlockedReason(body = typeof document !== 'undefined' ? document.body : null) {
+  return body?.getAttribute('data-readonly') === 'true' || body?.getAttribute('data-kal49-locked') === 'true'
+    ? 'This document can’t be changed right now'
+    : null;
+}
+
 /** The page element under a screen point, inside `root` (a viewer). */
 export function pageElementAt(root, clientX, clientY) {
   if (typeof document === 'undefined' || !Number.isFinite(clientX) || !Number.isFinite(clientY)) return null;

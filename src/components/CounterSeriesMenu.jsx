@@ -234,11 +234,11 @@ function CounterSeriesList({ api, onClose }) {
                   <button
                     type="button"
                     className="counter-list__pin"
-                    aria-label={`Colours of ${series.label}`}
+                    aria-label={`Colors of ${series.label}`}
                     aria-expanded={colorOpen}
                     data-counter-color-trigger="true"
                     data-drag-keep-fill=""
-                    {...tip('Colour and start number', 'below')}
+                    {...tip('Color and start number', 'below')}
                     onClick={() => {
                       setRenaming(null);
                       setStartDraft(String(series.start || 1));

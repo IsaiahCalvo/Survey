@@ -3,7 +3,7 @@
 // at once; it is shown only this one time), see who came in and turn a link
 // off. Guests need no account; the server rules are in
 // supabase/migrations/20261028070000_guest_links.sql.
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import ValueSelect from '../components/ValueSelect.jsx';
 import { copyTextToClipboard } from '../utils/clipboard';
 import {
@@ -32,6 +32,9 @@ export default function GuestLinksSection({ client, documentId, onLiveCount }) {
   // KAL-401: an optional password the guest types after opening the link.
   const [password, setPassword] = useState('');
   const [made, setMade] = useState(null); // { id, url, copied }
+  // The new link shows once, so it never lands out of sight below the fold.
+  const madeRef = useRef(null);
+  useEffect(() => { if (made?.id) madeRef.current?.scrollIntoView?.({ block: 'nearest' }); }, [made?.id]);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
 
@@ -115,7 +118,7 @@ export default function GuestLinksSection({ client, documentId, onLiveCount }) {
         <button type="button" className="hub-btn hub-btn--primary" onClick={make} disabled={busy} data-guest-make>Make link</button>
       </div>
       {made ? (
-        <div className="guest-links__made" role="status">
+        <div ref={madeRef} className="guest-links__made" role="status">
           <input className="guest-links__url" readOnly value={made.url} aria-label="Guest link" data-guest-url onFocus={(e) => e.target.select()} />
           <span>{made.copied ? 'Copied. This is the only time it shows.' : 'Copy it now: this is the only time it shows.'}{made.hasPassword ? ' Send the password separately.' : ''}</span>
         </div>

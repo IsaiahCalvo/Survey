@@ -17,3 +17,19 @@ export function focusQuietly(el) {
 }
 
 export const isQuietFocus = (el) => quiet.has(el);
+
+// Return on a phone's keyboard saves a name and moves focus on to a button.
+// The browser counts that as keyboard focus, so the button's tooltip came up
+// and stayed, though touch never shows one. Only Tab, from a real keyboard on
+// a tablet, is somebody asking for it.
+let lastPointer = null;
+let lastKey = null;
+if (typeof window !== 'undefined' && typeof window.addEventListener === 'function') {
+  window.addEventListener('keydown', (event) => { lastKey = event.key; }, true);
+  window.addEventListener('pointerdown', (event) => { lastPointer = event.pointerType; lastKey = null; }, true);
+}
+
+/** True when a finger is in use and focus did not move by the Tab key. */
+export function isTouchFocus(pointer = lastPointer, key = lastKey) {
+  return pointer === 'touch' && key !== 'Tab';
+}

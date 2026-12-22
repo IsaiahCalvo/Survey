@@ -26,7 +26,7 @@ export function documentLimitText(limit, tier) {
 /**
  * @returns {Promise<{ text: string, limit: boolean }>}
  */
-export async function documentCreateFailure(err, { client = null, userId = null, tier = 'free' } = {}) {
+export async function documentCreateFailure(err, { client = null, userId = null, tier = 'free', sharedProject = false } = {}) {
   if (!isRowRuleRefusal(err)) {
     return { text: `Couldn’t prepare the document in the cloud: ${err?.message || 'Unknown error'}`, limit: false };
   }
@@ -45,5 +45,10 @@ export async function documentCreateFailure(err, { client = null, userId = null,
       // Fall through to the plain words below.
     }
   }
-  return { text: 'Couldn’t add the document to your account. Reload Survey and try again.', limit: false };
+  // Trying again can't get past a refusal (#2566): in someone else's project it
+  // is the person's role; anywhere else, a sign-in the server no longer takes.
+  if (sharedProject) {
+    return { text: 'You don’t have permission to add files to this project. Ask its owner to make you an editor.', limit: false };
+  }
+  return { text: 'You don’t have permission to add this document. Sign out, sign in again, then add it once more.', limit: false };
 }

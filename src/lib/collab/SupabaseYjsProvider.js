@@ -48,16 +48,13 @@ const MESSAGE_SYNC = 0;
 const MESSAGE_AWARENESS = 1;
 
 // Soft cap for per-frame realtime broadcasts. base64 inflates payloads ~33%, so
-// the on-wire size is ~cap * 1.33. The real Supabase Realtime Broadcast ceiling is
-// 3,000 KB on Pro/Team plans (Free is 256 KB); the 1,024 KB figure sometimes cited
-// is the *Postgres Changes* limit, NOT Broadcast. (Corrected 2026-06-28 — the prior
-// 600 KB cap assumed a mistaken ~1 MB Broadcast ceiling.) 1.5 MB raw → ~2 MB on
-// wire leaves comfortable margin under the 3 MB Pro/Team ceiling while keeping far
-// more Yjs frames on the realtime path. Frames over the cap are skipped for
-// broadcast (cloud/Y.Doc snapshots + row hydration still carry them; Phase 32
-// compaction folds overflow into snapshots) and logged once per mount.
-// NOTE: on the Free plan (256 KB Broadcast) this cap must be lowered.
-const SOFT_PAYLOAD_CAP_BYTES = 1.5 * 1024 * 1024;
+// the on-wire size is ~cap * 1.33. Supabase Realtime Broadcast carries 256 KB a
+// message on the Free plan (3,000 KB on Pro), and Survey has to work on both
+// (KAL-980): 180 KB raw is ~240 KB on the wire. The 1,024 KB figure sometimes
+// cited is the *Postgres Changes* limit, NOT Broadcast. Frames over the cap are
+// skipped for broadcast (cloud/Y.Doc snapshots + row hydration still carry
+// them) and logged once per mount.
+const SOFT_PAYLOAD_CAP_BYTES = 180 * 1024;
 
 const sendBroadcast = (channel, event, payload, opts = {}) => {
   if (!channel) return Promise.resolve();

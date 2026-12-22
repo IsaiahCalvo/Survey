@@ -123,7 +123,15 @@ export async function presignPut(config, key, options = {}) {
 
 // One signed server-side call. A body that is not a string or bytes is sent
 // unsigned (UNSIGNED-PAYLOAD), which R2 and MinIO accept over HTTPS and HTTP.
+// A config with `bearer` (the backup Worker, scripts/storage-backup.mjs) has no
+// key to sign with: it sends that token instead.
 export async function r2Request(config, method, key, { query = {}, headers = {}, body, fetchImpl = fetch, now = new Date() } = {}) {
+  if (config.bearer) {
+    const qs = canonicalQuery(query);
+    return fetchImpl(`${config.serverEndpoint}/${encodeRfc3986(config.bucket)}/${encodeKey(key ?? '')}${qs ? `?${qs}` : ''}`, {
+      method, headers: { ...headers, Authorization: `Bearer ${await config.bearer()}` }, body,
+    });
+  }
   let payloadHash = EMPTY_SHA256;
   if (typeof body === 'string' || body instanceof Uint8Array || body instanceof ArrayBuffer) {
     payloadHash = await sha256Hex(body);
