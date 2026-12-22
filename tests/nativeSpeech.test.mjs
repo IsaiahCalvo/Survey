@@ -17,3 +17,23 @@ test('plugin errors map to the codes hands-free acts on', () => {
   assert.equal(errorCode("Didn't understand, please try again."), 'no-speech');
   assert.equal(errorCode('Something odd'), 'error');
 });
+
+test('in the phone app the real speech plugin answers instead of hanging', async () => {
+  // A Capacitor plugin answers to "then" too, so awaiting one bare never ends:
+  // the mic button did nothing on a phone.
+  const before = globalThis.window;
+  globalThis.window = { Capacitor: { isNativePlatform: () => true } };
+  let timer;
+  try {
+    const answer = await Promise.race([
+      Promise.all([isAvailable(), requestPermission()]),
+      new Promise((resolve) => { timer = setTimeout(resolve, 3000, 'hung'); }),
+    ]);
+    assert.notEqual(answer, 'hung');
+    assert.equal(typeof answer[0], 'boolean');
+    assert.ok(['granted', 'denied'].includes(answer[1]));
+  } finally {
+    clearTimeout(timer);
+    globalThis.window = before;
+  }
+});
