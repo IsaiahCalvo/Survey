@@ -5257,7 +5257,7 @@ export default function App({ devPreviewReturnTab = null }) {
                     data-text-row-step={textRowLookNow.step}
                     data-text-row-valign={bottomToolbarApi?.textVerticalAlignSupported !== false ? 'true' : 'false'}
                     style={{
-                      height: '100%', marginLeft: `${TEXT_ROW_CAPTION_ROOM}px`, cursor: 'default', display: 'flex', alignItems: 'center', justifyContent: 'flex-start', gap: 'var(--chrome-row-gap)', boxSizing: 'border-box',
+                      height: '100%', marginLeft: textRowLookNow.caption ? `${TEXT_ROW_CAPTION_ROOM}px` : 0, cursor: 'default', display: 'flex', alignItems: 'center', justifyContent: 'flex-start', gap: 'var(--chrome-row-gap)', boxSizing: 'border-box',
                       ...(textRowLookNow.tight ? {
                         '--chrome-row-gap': `${TIGHT_SPACING.gap}px`,
                         '--chrome-divider-inset': `${TIGHT_SPACING.inset}px`,

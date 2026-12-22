@@ -237,7 +237,22 @@ export function scaleObjectBy(object, factor) {
 
 // Drawboard's "Selected colors" (Expand menu): a swatch per colour used in
 // the pick; picking a new colour for one swatch recolours every use of it.
-const colourKey = (c) => (typeof c === 'string' ? c.trim().toLowerCase() : '');
+// One key per colour, however it was written: "#ff0000", "#F00" and
+// "rgba(255, 0, 0, 1)" are one swatch, and changing it changes all three.
+export function colourKey(c) {
+  if (typeof c !== 'string') return '';
+  const text = c.trim().toLowerCase();
+  const rgb = text.match(/^rgba?\(\s*([\d.]+)[\s,]+([\d.]+)[\s,]+([\d.]+)(?:[\s,/]+([\d.]+))?\s*\)$/);
+  if (rgb) {
+    const [r, g, b] = rgb.slice(1, 4).map((n) => Math.round(Number(n)));
+    return `${r},${g},${b},${Math.round((rgb[4] == null ? 1 : Number(rgb[4])) * 100)}`;
+  }
+  const hex = text.match(/^#([\da-f]{3}|[\da-f]{6}|[\da-f]{8})$/)?.[1];
+  if (!hex) return text;
+  const full = hex.length === 3 ? [...hex].map((d) => d + d).join('') : hex;
+  const at = (i) => parseInt(full.slice(i, i + 2), 16);
+  return `${at(0)},${at(2)},${at(4)},${full.length === 8 ? Math.round((at(6) / 255) * 100) : 100}`;
+}
 const isVisibleColour = (c) => typeof c === 'string' && c && c !== 'transparent' && !/rgba\([^)]*,\s*0\)$/.test(c);
 const isImageMark = (obj) => String(obj?.type || '').toLowerCase() === 'image';
 const isRedactTextMarkup = (obj) => obj?.data?.type === 'text-markup'

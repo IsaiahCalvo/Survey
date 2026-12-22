@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import DialogCard, { DIALOG_FIELD_STYLE, DIALOG_LABEL_STYLE } from './DialogCard.jsx';
+import { Z_INDEX } from '../theme';
 import { applyToPagesTargets } from '../utils/applyToPages.js';
 
 // Apply to pages (Nightly 'apply-to-pages', KAL-720, Drawboard's More menu):
@@ -23,6 +24,8 @@ export default function ApplyToPagesDialog({ pageCount = 0, sourcePage = null, m
       message={`A copy of ${what} goes in the same spot on each page.`}
       onClose={onCancel}
       width={380}
+      // Over the picked mark's quick bar, which lay across the buttons.
+      zIndex={Z_INDEX.modalOverlay}
       as="form"
       cardProps={{ onSubmit: submit, onKeyDown: (e) => e.stopPropagation(), 'data-apply-to-pages-dialog': 'true' }}
       footer={(
@@ -39,7 +42,7 @@ export default function ApplyToPagesDialog({ pageCount = 0, sourcePage = null, m
         </>
       )}
     >
-      <div className="chrome-segmented" role="group" aria-label="Which pages" style={{ width: '100%', marginBottom: 12 }}>
+      <div className="chrome-segmented" role="group" aria-label="Which pages" style={{ width: '100%', height: 36, marginBottom: 12 }}>
         {[['all', 'All pages'], ['pages', 'Pages']].map(([id, label]) => (
           <button
             key={id}

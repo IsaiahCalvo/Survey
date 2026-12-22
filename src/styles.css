@@ -116,7 +116,7 @@ button,
   --chrome-field-h: 20px;          /* setting pill height (board: 20) */
   --chrome-field-radius: 10px;     /* setting pill radius (board: 10) */
   --chrome-field-w: 72px;          /* width / size pill (board: 72) */
-  --chrome-field-w-style: 92px;    /* line-style pill */
+  --chrome-field-w-style: 104px;   /* line-style pill: fits "Dash-dot", its widest word */
   --chrome-field-w-arrowhead: 90px;/* arrowhead pill */
   --chrome-field-w-ends: 96px;     /* arrow-ends pill */
   --chrome-field-w-series: 80px;   /* counter-series pill */

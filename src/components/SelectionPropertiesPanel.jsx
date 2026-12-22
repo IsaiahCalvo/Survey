@@ -60,6 +60,7 @@ import {
   parseTyped,
   planTypedMove,
   readTransform,
+  colourKey,
   recolourableColoursOf,
   shiftRead,
   wrapDegrees,
@@ -586,7 +587,7 @@ export default function SelectionPropertiesPanel({
     : null) || null;
   const author = about ? authorLabel(getAnnotationAuthorId(about) || getAnnotationAuthorId(about.data?.legacyCallout), { viewerId, peopleById }) : null;
   const created = about ? formatDate(markCreatedAt(about)) : '';
-  const colours = [...new Set(picked.objects.flatMap(recolourableColoursOf))].slice(0, 12);
+  const colours = [...new Map(picked.objects.flatMap(recolourableColoursOf).map((c) => [colourKey(c), c])).values()].slice(0, 12);
   const styleValue = (api?.lineBorderStyle === 'cloud' && !api?.supportsCloudStyle) ? 'solid' : (api?.lineBorderStyle || 'solid');
   const textParts = splitTextColor(textFormat?.state?.fontColor);
   const fillNone = Boolean(paint?.fill) && !mixed.fillOpacity && paint.fill.opacity <= 0;
@@ -694,7 +695,7 @@ export default function SelectionPropertiesPanel({
                   className={`props-panel__colour${recolourFrom === c ? ' is-current' : ''}`}
                   style={{ background: c }}
                   data-props-colour={c}
-                  aria-label={`Recolour ${c}`}
+                  aria-label={`Recolor ${c}`}
                   aria-expanded={recolourFrom === c}
                   disabled={picked.pageNumber == null}
                   {...chromeTip('Change this color everywhere in the selection', 'below')}

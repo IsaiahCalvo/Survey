@@ -101,6 +101,11 @@ export const ROW_INSET = 10;
  * caption that hangs off them. */
 export const TEXT_ROW_CAPTION_ROOM = 34;
 
+/** Room the "Aa" that puts the text settings away takes after them: the rule
+ * before it (8 + 1 + 8) and the word (31). It is the way out of the row, so it
+ * must never be the part that is cut off. */
+export const TEXT_ROW_AA_ROOM = 48;
+
 /** Clear space kept between the widest loadout and Export. */
 export const EDGE_CLEARANCE = 8;
 
@@ -445,8 +450,8 @@ export function planTextRow({ usableLeft, usableRight, centre, width, caption = 
  *                   (its presets include the three);
  *   7 no-caption    last resort: the "Text" caption goes, so its room does.
  *
- * Steps 2-7 are only reached beside an open side panel: with none open the
- * row fits at "tight" all the way down to the phone switch (721px).
+ * Steps 3-7 are only reached beside an open side panel: with none open the
+ * row fits at "fold-vertical" all the way down to the phone switch (721px).
  *
  * Every number is a fixed CSS width (the colour discs, the pills, the 22px
  * toggles), so the row's width at each step is known without measuring, and
@@ -511,12 +516,12 @@ export function textRowWidth(step, { verticalAlign = true } = {}) {
 /**
  * Pick the text bar's step for a row whose uncovered span is `span` px wide
  * (row coordinates: usableRight - usableLeft). The first step whose controls,
- * the row's two insets and (while it shows) the caption room fit; the last
- * step when none does.
+ * the "Aa" after them, the row's two insets and (while it shows) the caption
+ * room fit; the last step when none does.
  * @returns {{ step: string, index: number, width: number, fits: boolean }}
  */
 export function planTextRowStep(span, { verticalAlign = true } = {}) {
-  const room = (index) => span - 2 * ROW_INSET - (textRowLook(index).caption ? TEXT_ROW_CAPTION_ROOM : 0);
+  const room = (index) => span - 2 * ROW_INSET - TEXT_ROW_AA_ROOM - (textRowLook(index).caption ? TEXT_ROW_CAPTION_ROOM : 0);
   for (let index = 0; index < TEXT_ROW_STEPS.length; index += 1) {
     const width = textRowWidth(index, { verticalAlign });
     if (width <= room(index)) return { step: TEXT_ROW_STEPS[index], index, width, fits: true };
