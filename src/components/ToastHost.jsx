@@ -61,6 +61,7 @@ export default function ToastHost() {
   }
   const [toasts, setToasts] = useState(() => storeRef.current.getToasts());
   const hostRef = useRef(null);
+  const overSheetRef = useRef(new Set());
 
   useEffect(() => {
     const store = storeRef.current;
@@ -68,7 +69,10 @@ export default function ToastHost() {
     const onToast = (event) => {
       const detail = event?.detail || {};
       if (!detail.message) return;
-      store.add(detail);
+      const id = store.add(detail);
+      // Raised by the open Export sheet itself (an export error): this one
+      // shows over the sheet; the page's own toasts wait behind it.
+      if (id && document.querySelector('.pdft-card')) overSheetRef.current.add(id);
     };
     const onDismiss = (event) => {
       const id = event?.detail?.id;
@@ -262,6 +266,7 @@ export default function ToastHost() {
           className={`app-toast app-toast--${TYPE_CLASS[t.type] || 'info'}${t.action ? ' app-toast--has-action' : ''}`}
           data-state={t.leaving ? 'closing' : 'open'}
           data-toast-id={t.id}
+          data-over-sheet={overSheetRef.current.has(t.id) ? 'true' : undefined}
           data-toast-pass-through={t.passThrough ? 'true' : undefined}
           // #1968: a prompt that points at the page takes no taps.
           style={t.passThrough ? { pointerEvents: 'none' } : undefined}

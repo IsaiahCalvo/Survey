@@ -4059,6 +4059,16 @@ svg[data-svg-annotation-layer][data-selection-hover="move"] {
   html.survey-viewer-open:has(.mobile-pdf-header [aria-haspopup][aria-expanded="true"]) .app-toast-host {
     z-index: 5500 !important;
   }
+  /* #2413, #2483: Export PDF (and the PDF tools) fill the phone, so a toast
+     under the top bar sat on "Export as". While one is open the page's toasts
+     wait out of sight (their time still runs), and the sheet's own toasts
+     stand just above its button row, over the part that scrolls. */
+  body:has(.pdft-card) .app-toast-host {
+    top: auto !important;
+    bottom: calc(max(12px, env(safe-area-inset-bottom, 0px)) + 60px) !important;
+    left: 16px !important;
+  }
+  body:has(.pdft-card) .app-toast:not([data-over-sheet]) { display: none; }
 }
 
 /* PHONE: the "Document locked" banner is `top: 0` (inline, for desktop), which
