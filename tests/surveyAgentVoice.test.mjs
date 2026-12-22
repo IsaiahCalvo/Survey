@@ -197,6 +197,15 @@ test('replies are spoken short and plain', () => {
   assert.equal(spokenReply(''), '');
 });
 
+test('read aloud: a dot inside a name, a number or an email does not end the reply (#2228)', () => {
+  assert.equal(spokenReply('Follow up on Rev. A drawings for Door 4.2.'), 'Follow up on Rev. A drawings for Door 4.2.');
+  assert.equal(spokenReply('Confirm power with Maria Lopez (maria.lopez@example.test) at D-117.'), 'Confirm power with Maria Lopez at D 117.');
+  assert.equal(spokenReply('Maria Lopez at maria.lopez@example.test still needs power.'), 'Maria Lopez still needs power.');
+  assert.equal(spokenReply('Panel 1.5 is on. Is Door 4.2 done? Yes.'), 'Panel 1.5 is on. Is Door 4.2 done?');
+  // "No." alone is an answer, not "number".
+  assert.equal(spokenReply('No. D-117 has no reader. Add one?'), 'No. D 117 has no reader.');
+});
+
 test('speech to text hints: template words first, item names last', () => {
   const hints = transcriptionHints({
     template: {
