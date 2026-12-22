@@ -151,6 +151,7 @@ function buildSummary({ actorName, event }) {
   if (action === 'lock') return `${actorName} locked ${count > 1 ? `${count} annotations` : withArticle(annotationLabel)}${pageSuffix}`;
   if (action === 'unlock') return `${actorName} unlocked ${count > 1 ? `${count} annotations` : withArticle(annotationLabel)}${pageSuffix}`;
   if (action === 'callout edit') return `${actorName} edited a callout${pageSuffix}`;
+  if (action === 'page scale') return `${actorName} changed the page scale${pageSuffix}`;
 
   return `${actorName} edited ${withArticle(annotationLabel)}${pageSuffix}`;
 }

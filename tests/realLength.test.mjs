@@ -51,3 +51,14 @@ test('metric and yard lengths with a unit are read and turned into the picked un
   assert.ok(Math.abs(parseRealLength('1 m', 'ft') - 3.2808398950131235) < 1e-9);
   assert.equal(parseRealLength('0 m', 'm'), null);
 });
+
+test('a decimal comma and thousands marks read as people mean them (KAL-975)', () => {
+  near(parseRealLength('2,5', 'ft'), 2.5);
+  near(parseRealLength('1,000', 'ft'), 1000);
+  near(parseRealLength('8,5 m', 'm'), 8.5);
+  near(parseRealLength("1,250'", 'ft'), 1250);
+  near(parseRealLength('8-1/2', 'in'), 8.5);
+  near(parseRealLength('8-6', 'in'), 102);
+  assert.equal(parseRealLength('1,2,3', 'ft'), null);
+  assert.equal(parseRealLength('1e3', 'm'), null);
+});

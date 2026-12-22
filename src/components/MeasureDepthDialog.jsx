@@ -1,6 +1,7 @@
 import { useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { MEASURE_UNITS, normalizeMeasureDepth } from '../utils/measure/measureScale.js';
+import { MEASURE_UNITS, parseMeasureDepth } from '../utils/measure/measureScale.js';
+import { lengthHint } from '../utils/measure/realLength.js';
 import { Icon } from '../home/HubShell';
 import { useFocusTrap } from '../hooks/useFocusTrap';
 import MotionPresence from './MotionPresence.jsx';
@@ -21,8 +22,9 @@ export default function MeasureDepthDialog({ kind, initialDepth = 1, scale = nul
   const scrimRef = useRef(null);
   useDialogExit(scrimRef);
   const [value, setValue] = useState(String(initialDepth ?? ''));
-  const depth = normalizeMeasureDepth(value);
   const unitLabel = scale?.unit && MEASURE_UNITS[scale.unit] ? MEASURE_UNITS[scale.unit].label : 'in';
+  const depth = parseMeasureDepth(value, scale);
+  const hint = depth ? null : lengthHint(value, unitLabel);
   useFocusTrap(cardRef, true, { onEscape: onCancel });
   const submit = (e) => {
     e.preventDefault();
@@ -77,15 +79,18 @@ export default function MeasureDepthDialog({ kind, initialDepth = 1, scale = nul
               data-autofocus
               data-measure-depth="true"
               className="measure-scale__field"
-              type="number"
+              // Not a number field: it turned 8,5 into 85 (KAL-975).
+              type="text"
               inputMode="decimal"
-              min="0"
-              step="any"
+              autoComplete="off"
+              aria-invalid={Boolean(hint)}
+              aria-describedby="measure-depth-hint"
               placeholder="0"
               value={value}
               onChange={(e) => setValue(e.target.value)}
               style={{ fontSize: 16 }}
             />
+            <div id="measure-depth-hint" role="status" className="measure-scale__hint" data-measure-hint="true">{hint}</div>
           </div>
           <div className="measure-scale__foot">
             <button type="button" className="hub-btn measure-scale__btn" onClick={onCancel}>Cancel</button>

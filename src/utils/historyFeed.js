@@ -391,6 +391,7 @@ export function classifyHistoryRow(row) {
   if (action === 'unplace') return finish('tookOff', baseType, row, multi);
   if (action === 'place') return finish('placed', baseType, row, multi);
   if (action === 'callout edit') return finish('edited', 'callout', row, multi);
+  if (action === 'page scale') return { kind: 'edited', verb: 'changed', gerund: 'changing', noun: 'the page scale', typeKey: 'pageScale', glyph: 'tapeMeasure', count: 0, suffix: '' };
   return finish('edited', baseType, row, multi);
 }
 
@@ -419,7 +420,7 @@ function undoRedoLine(kind, row) {
   const payload = row?.payload || {};
   const knowsStep = Boolean(payload.actionType || payload.previewAnnotation || payload.annotationType);
   const step = knowsStep ? classifyHistoryRow({ ...row, event_type: 'local_annotation_history_added' }) : null;
-  const gerund = step && UNDO_GERUNDS[step.kind];
+  const gerund = step && (step.gerund || UNDO_GERUNDS[step.kind]);
   // A step the row can't name ("edited a mark") stays "undid a change".
   if (!gerund || !step.noun || (step.kind === 'edited' && step.noun === 'a mark')) return { kind, verb: `${verb} a change`, noun: '', typeKey: kind, glyph: kind, count: 0, suffix: '', stepKind: null };
   return { kind, verb: `${verb} ${gerund}`, noun: step.noun, typeKey: kind, glyph: kind, count: step.count, suffix: '', stepKind: step.kind };

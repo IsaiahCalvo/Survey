@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react';
-import { paperLengthWords, parseRealLength } from '../utils/measure/realLength.js';
+import { lengthHint, paperLengthWords, parseRealLength } from '../utils/measure/realLength.js';
 import { createPortal } from 'react-dom';
 import {
   MEASURE_PRESETS,
@@ -33,6 +33,7 @@ import {
   isFractionalDisplay,
   isMeasureDisplay,
   normalizeMeasurePrecision,
+  typedUnitForDisplay,
 } from '../utils/measure/measureFormat.js';
 
 // Set page scale (Drawboard "Set page scale" / Calibrate). With a drawn
@@ -59,11 +60,6 @@ export default function MeasureScaleDialog({ pageNumber, pageCount = 1, lengthPt
   const tip = useTooltip();
   const cardRef = useRef(null);
   const [real, setReal] = useState('');
-  // Without 'calibrate-entry' the box is a number field, which drops ' and "
-  // without a word, so 12' 6" became 126, a scale ten times too big (round 3
-  // audit, r3b #8). A typed foot or inch mark turns the box into a text box
-  // read as feet and inches, so what was typed is what counts.
-  const [typedMark, setTypedMark] = useState(false);
   // With no scale yet, start from the default units (Settings > Annotations).
   // Nightly 'default-units': with the flag off a stored metric choice is ignored.
   const [metric] = useState(() => isFeatureOn('default-units') && readUnits() === 'metric');
@@ -79,8 +75,9 @@ export default function MeasureScaleDialog({ pageNumber, pageCount = 1, lengthPt
   // (20' 6", 20-6, 6") and says what the traced line is on paper.
   // 'measure-plus' takes it too: Drawboard's calibrate reads `40'` as typed.
   const [entryOn] = useState(() => isFeatureOn('calibrate-entry') || isFeatureOn('measure-plus'));
-  const textEntry = entryOn || typedMark;
-  const realValue = textEntry ? parseRealLength(real, unit) : real;
+  // Always a text box: a number field drops ' " and a decimal comma without a
+  // word, so 12' 6" became 126 and 2,5 became 25 (r3b #8, KAL-975).
+  const realValue = parseRealLength(real, unit);
   // Nightly 'measure-plus': a custom scale row, Drawboard's number formats
   // (units + precision) and "Set as default". Reopens on the live scale.
   const [plusOn] = useState(() => isFeatureOn('measure-plus'));
@@ -124,6 +121,12 @@ export default function MeasureScaleDialog({ pageNumber, pageCount = 1, lengthPt
     if (custom && !calibrating) scale = customMeasureScale({ paper, paperUnit, realText: customReal, display, precision, title: customTitle });
     else if (baseScale) scale = { ...baseScale, display, precision };
   }
+  // Why Apply is off, when something typed can't be read.
+  const customUnit = typedUnitForDisplay(display);
+  const hint = scale ? null
+    : calibrating ? lengthHint(real, unit)
+      : custom ? (lengthHint(paper, paperUnit) || lengthHint(customReal, customUnit)) : null;
+  const hintLine = <div id="measure-scale-hint" role="status" className="measure-scale__hint" data-measure-hint="true">{hint}</div>;
   useFocusTrap(cardRef, true, { onEscape: onCancel });
   const submit = (e) => {
     e.preventDefault();
@@ -190,25 +193,17 @@ export default function MeasureScaleDialog({ pageNumber, pageCount = 1, lengthPt
                   data-autofocus
                   data-measure-real-length="true"
                   className="measure-scale__field"
-                  type={textEntry ? 'text' : 'number'}
-                  inputMode={textEntry ? 'text' : 'decimal'}
+                  type="text"
+                  inputMode="text"
                   autoComplete="off"
-                  min={textEntry ? undefined : '0'}
-                  step={textEntry ? undefined : 'any'}
+                  aria-invalid={Boolean(hint)}
+                  aria-describedby="measure-scale-hint"
                   placeholder={entryOn ? (unit === 'ft' ? `e.g. 20' 6"` : '0') : '0'}
                   value={real}
                   onChange={(e) => setReal(e.target.value)}
-                  onKeyDown={textEntry ? undefined : (e) => {
-                    // A number field takes no mark; add it by hand and
-                    // switch to the text box (the caret is at the end).
-                    if (["'", '"', '’', '”', '′', '″'].includes(e.key)) {
-                      e.preventDefault();
-                      setTypedMark(true);
-                      setReal((prev) => `${prev}${e.key}`);
-                    }
-                  }}
                   style={{ fontSize: 16 }}
                 />
+                {hintLine}
                 <div className="measure-scale__label">Unit</div>
                 <div className="measure-scale__chips measure-scale__chips--units" role="radiogroup" onKeyDown={moveGroupFocus} aria-label="Unit" data-measure-unit="true">
                   {Object.keys(MEASURE_UNITS).map((u) => chip(u, MEASURE_UNITS[u].label, unit === u, () => setUnit(u), { 'data-measure-unit-option': u }))}
@@ -256,6 +251,7 @@ export default function MeasureScaleDialog({ pageNumber, pageCount = 1, lengthPt
                       inputMode="decimal"
                       value={paper}
                       onChange={(e) => setPaper(e.target.value)}
+                      aria-describedby="measure-scale-hint"
                       style={{ fontSize: 16, width: 64 }}
                     />
                     <span data-measure-custom-paper-unit="true" style={{ width: 72, flexShrink: 0 }}>
@@ -270,11 +266,13 @@ export default function MeasureScaleDialog({ pageNumber, pageCount = 1, lengthPt
                       placeholder={isFractionalDisplay(display) ? `8' 6"` : '10'}
                       value={customReal}
                       onChange={(e) => setCustomReal(e.target.value)}
+                      aria-describedby="measure-scale-hint"
                       style={{ fontSize: 16, flex: 1, minWidth: 0 }}
                     />
-                    {!isFractionalDisplay(display) && <span style={{ color: 'var(--text-3)', fontSize: 13 }}>{display}</span>}
+                    <span data-measure-custom-real-unit="true" style={{ color: 'var(--text-3)', fontSize: 13 }}>{customUnit}</span>
                   </div>
                 )}
+                {plusOn && custom && hintLine}
                 {plusOn && custom && (
                   <>
                     <label className="measure-scale__label" htmlFor="measure-custom-title">Title</label>
@@ -324,12 +322,12 @@ export default function MeasureScaleDialog({ pageNumber, pageCount = 1, lengthPt
               </>
             )}
             {plusOn && (
-              <div style={{ display: 'flex', gap: 8, marginTop: 14 }}>
-                <div style={{ flex: 2, minWidth: 0 }} data-measure-display="true">
+              <div className="measure-scale__formats">
+                <div className="measure-scale__format-units" data-measure-display="true">
                   <span className="measure-scale__label" aria-hidden="true" style={{ display: 'block', marginTop: 0 }}>Units</span>
                   <ValueSelect menuClassName="measure-scale__menu" label="Units" value={display} onChange={pickDisplay} options={MEASURE_DISPLAYS.map((d) => ({ value: d.id, label: d.label }))} />
                 </div>
-                <div style={{ flex: 1, minWidth: 0 }} data-measure-precision="true">
+                <div className="measure-scale__format-precision" data-measure-precision="true">
                   <span className="measure-scale__label" aria-hidden="true" style={{ display: 'block', marginTop: 0 }}>Precision</span>
                   <ValueSelect menuClassName="measure-scale__menu" label="Precision" value={precision} onChange={setPrecision} options={(isFractionalDisplay(display) ? FRACTION_PRECISIONS : DECIMAL_PRECISIONS).map((p) => ({ value: p.value, label: p.label }))} />
                 </div>

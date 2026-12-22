@@ -49,6 +49,7 @@ import {
   SURVEY_MARKER_HISTORY_TYPE,
   invertSurveyMarkerHistoryAction,
 } from './surveyMarkerFamily.js';
+import { MEASURE_SCALE_HISTORY_TYPE, invertMeasureScaleAction } from './measure/measureScaleHistory.js';
 
 export { getAnnotationHistoryId };
 export {
@@ -585,6 +586,8 @@ export function invertAnnotationHistoryAction(action) {
   // w53: a Survey Marker child of a family step (surveyMarkerFamily.js). The
   // viewer applies it to the marker store; pages are untouched.
   if (action.type === SURVEY_MARKER_HISTORY_TYPE) return invertSurveyMarkerHistoryAction(action);
+  // The page scale's own child, kept in the document meta (measureScaleHistory.js).
+  if (action.type === MEASURE_SCALE_HISTORY_TYPE) return invertMeasureScaleAction(action);
   if (action.type === 'fabric:document-batch') {
     const actions = [...(action.actions || [])]
       .reverse()
@@ -751,7 +754,7 @@ export function applyAnnotationHistoryAction(annotationsByPage, action, options 
   if (!action || typeof action !== 'object') return annotationsByPage || {};
   // w53: Survey Marker changes live in their own store (applied by the
   // viewer, applySurveyMarkerHistoryAction); they never touch a page.
-  if (action.type === SURVEY_MARKER_HISTORY_TYPE) return annotationsByPage || {};
+  if (action.type === SURVEY_MARKER_HISTORY_TYPE || action.type === MEASURE_SCALE_HISTORY_TYPE) return annotationsByPage || {};
   if (action.type === 'fabric:document-batch') {
     return (action.actions || []).reduce(
       (current, child) => applyAnnotationHistoryAction(current, child, options),
