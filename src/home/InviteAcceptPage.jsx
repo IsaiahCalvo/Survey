@@ -211,7 +211,7 @@ export default function InviteAcceptPage() {
     : kindNoun === 'project' ? 'Open project' : 'Go to Survey';
 
   const switchAccount = async () => {
-    try { await supabase.auth.signOut(); } catch (_e) { /* ignore */ }
+    try { await supabase.auth.signOut({ scope: 'local' }); } catch (_e) { /* ignore */ }
     if (typeof window !== 'undefined') window.location.reload();
   };
 

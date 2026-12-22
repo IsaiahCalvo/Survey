@@ -53,5 +53,9 @@ test('projects select bar: Share/Delete are owner-only (phone + desktop)', async
   assert.equal(projectSelectionCan([mine, theirs], 'me').delete, 'Only the project owner can do this');
   assert.equal(projectSelectionCan([mine, { id: 'c', user_id: 'me' }], 'me').share, 'Share one project at a time');
   const src = readFileSync(new URL('../src/home/ProjectsFolderTree.jsx', import.meta.url), 'utf8');
-  assert.equal(src.match(/can=\{projectSelectionCan\(filtered\.filter\(\(p\) => selProj\.has\(p\.id\)\), user\?\.id\)\}/g)?.length, 2);
+  assert.equal(src.match(/can=\{projectSelectionCan\(filtered\.filter\(\(p\) => selProj\.has\(p\.id\)\), user\?\.id, projectRoleFor\)\}/g)?.length, 2);
+  // #2569: a viewer's Duplicate made a project of their own out of a shared one.
+  const role = (p) => (p.user_id === 'me' ? 'owner' : 'viewer');
+  assert.equal(projectSelectionCan([mine, theirs], 'me', role).duplicate, 'Viewers can look but not copy this project');
+  assert.equal('duplicate' in projectSelectionCan([mine], 'me', role), false);
 });

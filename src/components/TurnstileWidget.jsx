@@ -23,7 +23,7 @@ export const TURNSTILE_SITE_KEY = resolveTurnstileSiteKey(import.meta.env);
 export const DEV_AUTH_RELAY_ENABLED = import.meta.env.DEV
   && typeof __DEV_AUTH_RELAY_ENABLED__ === 'boolean'
   && __DEV_AUTH_RELAY_ENABLED__;
-export const TURNSTILE_ENABLED = isTurnstileEnabled(TURNSTILE_SITE_KEY)
+export const TURNSTILE_ENABLED = isTurnstileEnabled(TURNSTILE_SITE_KEY, globalThis.location?.hostname)
   && !DEV_AUTH_RELAY_ENABLED;
 
 const SCRIPT_SRC =
@@ -82,15 +82,21 @@ export default function TurnstileWidget({ onToken, onError, action }) {
           size: narrow ? 'compact' : 'normal',
           callback: (token) => onToken?.(token),
           'expired-callback': () => onToken?.(''),
+          // The form goes ahead without the check, so its red box goes too.
+          // Should the server ask for one, the form mounts a fresh check.
           'error-callback': () => {
             onToken?.('');
             onError?.();
+            setUnavailable(true);
+            return true;
           },
         });
       })
       .catch(() => {
         // Script blocked/unreachable — fail open so the form can proceed.
+        if (cancelled) return;
         onError?.();
+        setUnavailable(true);
       });
     return () => {
       cancelled = true;
@@ -109,5 +115,5 @@ export default function TurnstileWidget({ onToken, onError, action }) {
   }, []);
 
   if (!TURNSTILE_ENABLED) return null;
-  return <div ref={containerRef} className="turnstile-widget" style={{ marginTop: 12, minHeight: unavailable ? 0 : (compact ? 140 : 65) }} />;
+  return <div ref={containerRef} className="turnstile-widget" style={unavailable ? { display: 'none' } : { marginTop: 12, minHeight: compact ? 140 : 65 }} />;
 }
