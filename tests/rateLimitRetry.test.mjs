@@ -51,5 +51,5 @@ test('a cancelled request is not sent again', async () => {
 });
 
 test('the Supabase client uses it', () => {
-  assert.match(readFileSync(new URL('../src/supabaseClient.js', import.meta.url), 'utf8'), /global: \{ fetch: withRateLimitRetry\(checkpointBodyFetch\) \}/);
+  assert.match(readFileSync(new URL('../src/supabaseClient.js', import.meta.url), 'utf8'), /fetch: withSignedInGuard\(withRateLimitRetry\(checkpointBodyFetch\), \{/);
 });
