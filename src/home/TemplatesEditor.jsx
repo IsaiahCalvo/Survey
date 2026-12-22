@@ -1717,6 +1717,8 @@ export default function TemplatesEditor({
         color: ENTITY_COLORS[i % ENTITY_COLORS.length],
       })),
     };
+    // A search left in the field would hide the new template and open another.
+    setSearch('');
     setRich(placeNewTemplates([...rich, created], new Set([id]), user));
     markEdited();
     /* Open the new template so it reads as "created", matching how a new module
