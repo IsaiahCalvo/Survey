@@ -3,9 +3,14 @@
 
 .survey-tracking {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 118px;
+  /* Fits "In progress", "Nobody" and a date; the name takes the rest. */
+  grid-template-columns: 96px minmax(0, 1fr) 104px;
   gap: 6px;
   padding: 6px var(--sv-detail-right, 8px) 2px var(--sv-detail-indent, 64px);
+}
+
+.survey-tracking .value-select--field .chrome-pill {
+  gap: 4px;
 }
 
 .survey-tracking--phone {
@@ -17,6 +22,9 @@
 
 .survey-tracking__field {
   display: grid;
+  /* Without it the column grows to its longest word and the pills run into
+     each other. */
+  grid-template-columns: minmax(0, 1fr);
   gap: 2px;
   min-width: 0;
 }
@@ -157,6 +165,10 @@
   --chrome-pill-w: 100%;
   width: 100%;
   min-width: 0;
+}
+
+.survey-tracking__due-pill > svg {
+  flex-shrink: 0;
 }
 
 .survey-tracking__due.has-date .survey-tracking__due-pill {
