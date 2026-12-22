@@ -34,10 +34,13 @@ const log = (text) => console.log(`[free] ${new Date().toISOString().slice(11, 1
 const hide = (secret) => { if (process.env.GITHUB_ACTIONS) console.log(`::add-mask::${secret}`); return secret; };
 
 async function api(method, route, body) {
-  const res = await fetch(`https://api.supabase.com/v1${route}`, {
+  const ask = () => fetch(`https://api.supabase.com/v1${route}`, {
     method, headers: { authorization: `Bearer ${process.env.SUPABASE_ACCESS_TOKEN}`, 'content-type': 'application/json' },
     body: body && JSON.stringify(body), signal: AbortSignal.timeout(60_000),
   });
+  // The copy blocks this program for minutes, and Supabase hangs up meanwhile.
+  // A POST is never sent twice: it could make a second project.
+  const res = await ask().catch((error) => { if (method === 'POST') throw error; return sleep(2000).then(ask); });
   const text = await res.text();
   if (!res.ok) throw new Error(`Supabase ${method} ${route.replace(/projects\/[a-z]{20}/, 'projects/…')}: ${res.status} ${text.slice(0, 300)}`);
   return text ? JSON.parse(text) : null;
