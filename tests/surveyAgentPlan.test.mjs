@@ -279,3 +279,29 @@ test('agent places by coordinates and can rename and move a marker', async () =>
   assert.equal(markers['new-1'].bounds.x, 50);
   assert.equal((await toolbox.run('move_item', { item_id: 'new-1', page: 2, x: 790, y: 60 })).isError, true);
 });
+
+test('#2238: a rename and a move come with a change, and Undo puts the old values back', async () => {
+  const { bridge, markers } = planBridge();
+  bridge.patchItem = (id, patch) => { markers[id] = { ...markers[id], ...patch }; return { ok: true }; };
+  bridge.restoreMarker = (id, snapshot) => { markers[id] = { ...markers[id], checklistResponses: snapshot.checklistResponses, note: snapshot.note }; };
+  const toolbox = createSurveyAgentToolbox({ getBridge: () => bridge });
+  await toolbox.run('create_item', { name: 'D-120', category_id: 'cat-door', page: 1, x: 30, y: 40 });
+  const start = structuredClone(markers['new-1']);
+
+  const renamed = await toolbox.run('rename_item', { item_id: 'new-1', name: 'D-121', description: 'North door' });
+  assert.equal(renamed.change.label, 'D-120: renamed to D-121; description changed');
+  const moved = await toolbox.run('move_item', { item_id: 'new-1', page: 2, x: 50, y: 60 });
+  assert.equal(moved.change.label, 'D-121: moved to page 2');
+  // Two renames in one turn go back to the first name.
+  const again = await toolbox.run('rename_item', { item_id: 'new-1', name: 'D-122' });
+  assert.deepEqual(toolbox.undo([renamed.change, moved.change, again.change]), { reverted: 4, kept: 0 });
+  assert.equal(markers['new-1'].name, start.name);
+  assert.equal(markers['new-1'].pageNumber, 1);
+  assert.deepEqual(markers['new-1'].bounds, start.bounds);
+
+  // Renamed by hand since: that name stays.
+  const third = await toolbox.run('rename_item', { item_id: 'new-1', name: 'D-130' });
+  markers['new-1'] = { ...markers['new-1'], name: 'Mine' };
+  assert.deepEqual(toolbox.undo([third.change]), { reverted: 0, kept: 1 });
+  assert.equal(markers['new-1'].name, 'Mine');
+});

@@ -487,8 +487,53 @@ html[data-look='suite'] .ed-scope .swipe-row .chrome-pill[data-state='open'] { b
 /* Checklist rows (polish pass, KAL-652): a red x sat on every line at rest,
    so a list of ten read as ten warnings. It is quiet until you point at the
    line or Tab to it, then red as every delete glyph is. */
+.te-item-words { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; min-width: 0; }
+.te-item-words > .inline-edit { flex: 1 1 140px; min-width: 0; }
+.te-item-words > .item-kind-picker { margin-left: auto; }
+.item-kind-picker .annotation-dropdown, .item-kind-picker .chrome-pill { max-width: 100%; min-width: 0; }
 .te-item-delete.hub-icon-btn.is-danger { color: var(--text-3); }
 @media (hover: hover) and (pointer: fine) {
   [data-drag-rearrange-row]:hover .te-item-delete.hub-icon-btn.is-danger { color: var(--danger); }
 }
 .te-item-delete.hub-icon-btn.is-danger:focus-visible { color: var(--danger); }
+
+/* The Edit modules dialog sits outside .survey-hub, so the rename line and the
+   search ring (hub.css .hub-rename, .hub-search) are said again here. The clear
+   top border keeps the name on the row's centre line. */
+.templates-module-edit-modal .templates-module-edit-name {
+  border: 0;
+  border-top: 1px dotted transparent;
+  border-bottom: 1px dotted transparent;
+}
+@media (hover: hover) {
+  .templates-module-edit-modal .templates-module-edit-name:hover { border-bottom-color: var(--border-strong); }
+}
+.templates-module-edit-modal .templates-module-edit-name:focus { border-bottom-color: var(--text-3); }
+.templates-module-edit-modal .templates-module-edit-search:focus-within {
+  outline: 2px solid var(--focus);
+  outline-offset: 1px;
+}
+.templates-module-edit-modal:focus { outline: none; }
+
+/* A name too long for its field ends in an ellipsis at rest, like every other
+   long name, instead of being cut mid-letter. Typing in it scrolls as normal. */
+.ed-scope input { text-overflow: ellipsis; }
+
+/* "Could not save templates": beside Save on the desktop; on a phone, where
+   that row has no room, a card over the page. Solid, so the template's name
+   does not show through its words. */
+/* No width of its own: on an upright tablet it would push the search field to a
+   second line, and the whole page down with it. */
+.survey-hub .templates-save-error { width: 0; white-space: nowrap; color: var(--danger-text); font-size: 12px; line-height: 1.35; }
+.ed-scope .templates-mobile-save-error {
+  display: none;
+  /* At the foot: the "Failed to save templates." toast lands at the top. */
+  position: fixed; z-index: 20; bottom: calc(12px + env(safe-area-inset-bottom, 0px)); left: 12px; right: 12px;
+  padding: 6px 10px; text-align: center;
+  color: var(--text-1); font-size: 12px; line-height: 1.35;
+  background: linear-gradient(var(--alert-danger-bg), var(--alert-danger-bg)), var(--surface-2);
+  border: var(--alert-danger-border); border-radius: var(--alert-radius);
+}
+@media screen and (max-device-width: 599px), screen and (max-device-height: 599px) {
+  .ed-scope .templates-mobile-save-error { display: block; }
+}

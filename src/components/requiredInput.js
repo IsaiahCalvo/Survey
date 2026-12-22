@@ -59,9 +59,11 @@ const mountHint = (inputEl, message) => {
   hintEl.setAttribute('role', 'status');
   hintEl.setAttribute('aria-live', 'polite');
   hintEl.style.position = 'fixed';
-  hintEl.style.left = `${Math.round(rect.left)}px`;
+  const maxWidth = Math.max(180, Math.round(rect.width));
+  // A narrow field at the right edge of a phone: the hint stays on screen.
+  hintEl.style.left = `${Math.max(8, Math.min(Math.round(rect.left), window.innerWidth - maxWidth - 8))}px`;
   hintEl.style.top = `${Math.round(rect.bottom + 4)}px`;
-  hintEl.style.maxWidth = `${Math.max(180, Math.round(rect.width))}px`;
+  hintEl.style.maxWidth = `${maxWidth}px`;
   hintEl.style.zIndex = '10050';
   document.body.appendChild(hintEl);
   return hintEl;

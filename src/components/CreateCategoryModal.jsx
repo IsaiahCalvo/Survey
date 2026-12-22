@@ -122,6 +122,14 @@ const CreateCategoryModal = ({
     });
   };
 
+  // Enter in a name field is the gold button, as in the app's other dialogs.
+  const confirmOnEnter = (event) => {
+    if (event.key !== 'Enter' || event.nativeEvent?.isComposing) return;
+    event.preventDefault();
+    event.stopPropagation();
+    if (canConfirm) handleConfirm();
+  };
+
   // The app's one dialog shell (src/components/DialogCard.jsx, owner
   // 2026-10-26: every dialog follows the same design).
   return (
@@ -155,6 +163,7 @@ const CreateCategoryModal = ({
             type="text"
             value={categoryName}
             onChange={handleCategoryNameChange}
+            onKeyDown={confirmOnEnter}
             placeholder="Enter category name..."
             style={{
               width: '100%',
@@ -342,6 +351,7 @@ const CreateCategoryModal = ({
                   type="text"
                   value={newTemplateName}
                   onChange={handleTemplateNameChange}
+                  onKeyDown={confirmOnEnter}
                   placeholder="Enter template name..."
                   style={{
                     width: '100%',

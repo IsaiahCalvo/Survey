@@ -153,3 +153,15 @@ test('the message shows before the session is settled on the server', async () =
   finishEnd({ ok: true });
   await started;
 });
+
+test('a refused microphone says to allow it, not the browser\'s own words', async () => {
+  const events = [];
+  const live = createLiveTalk({
+    call: async () => { throw new Error('the server is not asked'); },
+    makeToolbox: () => ({}),
+    onEvent: (e) => events.push(e),
+    open: async () => { throw Object.assign(new Error('Permission denied'), { name: 'NotAllowedError' }); },
+  });
+  await live.start({});
+  assert.equal(events.find((e) => e.type === 'error').message, 'Allow the microphone to use Live talk.');
+});

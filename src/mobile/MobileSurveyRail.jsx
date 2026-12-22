@@ -450,7 +450,7 @@ export function MobileMarkerShapeChip({ armed, onArm, glyph = 17 }) {
               }}
             >
               <Icon name={shape.icon} size={16} color="currentColor" />
-              <span>{shape.label}{shape.beta && <span className="chrome-beta-pill">Beta</span>}</span>
+              <span>{shape.beta ? shape.label.replace(/ \(beta\)$/, '') : shape.label}{shape.beta && <span className="chrome-beta-pill">Beta</span>}</span>
               <span className="mobile-pdf-tools__popover-check" aria-hidden="true">
                 {shape.mode === current.mode ? <Icon name="check" size={14} color="currentColor" /> : null}
               </span>

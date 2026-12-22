@@ -46,7 +46,7 @@ import { AGENT_LANG, CANCEL_WORDS, SHUTTER_WORDS, agentLocale, agentSays } from 
 import { dropWaiting, keepWaiting, loadWaiting } from '../agent/waitingStore.js';
 import { useAudioRecorder } from './SurveyMediaCapture';
 import SurveyAgentCamera from './SurveyAgentCamera';
-import { useTooltip } from './Tooltip';
+import { useTooltip, withOwnHandlers } from './Tooltip';
 import AgentLearnedDialog from './AgentLearnedDialog.jsx';
 import { isModalDialogPress } from './DialogCard.jsx';
 import { createAgentMemoryStore } from '../agent/agentMemory.js';
@@ -873,12 +873,12 @@ export default function SurveyAgentPanel({
             if (job.entryId) markEntry(job.entryId, { text: 'Voice message (could not hear it)', waiting: false });
           } else {
             if (job.entryId) markEntry(job.entryId, { text });
-            const said = { said: text, files: [], entryId: job.entryId, docKey: job.docKey, waitId: job.waitId };
+            const said = { said: text, files: [], entryId: job.entryId, docKey: job.docKey, waitId: job.waitId, createdAt: job.createdAt };
             reply = await runJob(said);
             if (queueRef.current.includes(said)) {
               // Heard, but the turn has to wait again: keep the words, not the audio.
               queueRef.current[queueRef.current.indexOf(said)] = { ...said, flushing: false };
-              if (job.waitId && job.docKey) keepWaiting({ id: job.waitId, docKey: job.docKey, said: text });
+              if (job.waitId && job.docKey) keepWaiting({ id: job.waitId, docKey: job.docKey, createdAt: job.createdAt, said: text });
               break;
             }
           }
@@ -887,6 +887,8 @@ export default function SurveyAgentPanel({
           if (queueRef.current.includes(job)) { job.flushing = false; break; }
         }
         dropWaiting(job.waitId);
+        // That one got through, so the rest are not waiting for signal.
+        waitReasonRef.current = 'sending';
         if (reply) await speakOutRef.current(reply);
       }
       if (!queueRef.current.length) savedNoticeRef.current = false;
@@ -949,10 +951,16 @@ export default function SurveyAgentPanel({
     if (retried) { job.flushing = false; queueRef.current.unshift(job); } else queueRef.current.push(job);
     setQueued(queueRef.current.length);
     if (job.entryId) markEntry(job.entryId, { waiting: true });
-    // Files stay in this session only; words and recorded audio survive a reload.
-    if (!job.files?.length && job.docKey) {
+    // Words, recorded audio and attached files survive a reload (#2209).
+    if (job.docKey) {
       job.waitId = job.waitId || waitIdOf();
-      keepWaiting({ id: job.waitId, docKey: job.docKey, said: job.said || null, clip: job.clip || null, durationMs: job.durationMs || null });
+      // A retry keeps its first time, so the order holds after a reload.
+      job.createdAt = job.createdAt || Date.now();
+      const row = { id: job.waitId, docKey: job.docKey, createdAt: job.createdAt, said: job.said || null, clip: job.clip || null, durationMs: job.durationMs || null };
+      const files = (job.files || []).map((f) => attachmentsRef.current.get(f.id)).filter(Boolean).map(({ file, kind, name }) => ({ file, kind, name }));
+      if (!files.length) keepWaiting(row);
+      // No room for the files on this device: the words alone.
+      else keepWaiting({ ...row, files }).then((kept) => { if (!kept && row.said && queueRef.current.includes(job)) keepWaiting(row); });
     }
     // Busy (the per-minute limit), not offline: try again as soon as the
     // limit says, not at the next 20 s check.
@@ -980,8 +988,13 @@ export default function SurveyAgentPanel({
       for (const row of rows) {
         if (queueRef.current.some((j) => j.waitId === row.id)) continue;
         const entryId = newId('e');
-        setEntries((list) => [...list, { id: entryId, role: 'user', text: row.said || 'Voice message', waiting: true, at: Date.now() }]);
-        queueRef.current.push({ said: row.said || '', files: [], clip: row.clip || null, durationMs: row.durationMs || null, entryId, docKey, waitId: row.id });
+        const files = (row.files || []).map(({ file, kind, name }) => {
+          const id = newId('a');
+          attachmentsRef.current.set(id, { file, kind, name });
+          return { id, kind, name };
+        });
+        setEntries((list) => [...list, { id: entryId, role: 'user', text: row.said || (files.length ? 'Attach these.' : 'Voice message'), files: files.map((f) => f.name), waiting: true, at: row.createdAt || Date.now() }]);
+        queueRef.current.push({ said: row.said || '', files, clip: row.clip || null, durationMs: row.durationMs || null, entryId, docKey, waitId: row.id, createdAt: row.createdAt });
       }
       savedNoticeRef.current = true;
       setQueued(queueRef.current.length);
@@ -1180,7 +1193,7 @@ export default function SurveyAgentPanel({
     const offersOn = isFeatureOn(TEMPLATE_OFFERS_FLAG);
     liveRef.current = createLiveTalk({
       call,
-      makeToolbox: () => turnToolboxRef.current(surveyAgentBridge.current || bridge, { annotations, offersOn, photosOn: false }),
+      makeToolbox: ({ heard }) => turnToolboxRef.current(surveyAgentBridge.current || bridge, { annotations, offersOn, photosOn: false, heard }),
       onEvent: (event) => onLiveEventRef.current(event),
     });
     await liveRef.current.start({
@@ -1629,6 +1642,7 @@ export default function SurveyAgentPanel({
     : !status.enabled || status.over_cap ? surveyAgentErrorText(status.reason)
       : queued ? (waitReasonRef.current === 'busy_try_again'
         ? `Busy for a moment. ${queued === 1 ? '1 message is' : `${queued} messages are`} waiting and will send shortly.`
+        : waitReasonRef.current === 'sending' ? `Sending what was waiting: ${queued} more to go.`
         : `No signal. ${queued === 1 ? '1 message is' : `${queued} messages are`} waiting and will send when you are back online.`)
         : usageWarning(usageLeft);
   const livePhase = hearing ? 'hearing' : phase === 'speaking' ? 'speaking' : transcribing || busy || phase === 'working' ? 'working' : 'listening';
@@ -1774,7 +1788,7 @@ export default function SurveyAgentPanel({
               <div className="survey-agent__bubble">
                 {entry.role === 'error' && <Icon name="warningCircle" size={14} color="currentColor" />}
                 <span>{entry.text}</span>
-                {entry.waiting ? <div className="survey-agent__files" data-testid="survey-agent-waiting">{entry.waiting === 'turn' ? 'Sends after the reply above' : 'Waiting for signal'}</div> : null}
+                {entry.waiting ? <div className="survey-agent__files" data-testid="survey-agent-waiting">{entry.waiting === 'turn' ? 'Sends after the reply above' : waitReasonRef.current !== 'offline' && waitReasonRef.current !== 'network' ? 'Waiting to send' : 'Waiting for signal'}</div> : null}
                 {entry.offline ? <div className="survey-agent__files" data-testid="survey-agent-offline-done">{entry.byModel ? 'Read by the model on this device, no signal needed. Check it.' : entry.changes?.length ? 'Done on this device, no signal needed' : 'Answered on this device, no signal needed'}</div> : null}
                 {entry.files?.length ? <div className="survey-agent__files">{entry.files.join(', ')}</div> : null}
               </div>
@@ -1874,7 +1888,7 @@ export default function SurveyAgentPanel({
         {thinking && (
           <div className="survey-agent__msg is-agent is-thinking" role="status">
             <span className="survey-agent__badge is-spinning" aria-hidden="true"><SparkleIcon /></span>
-            <span className="survey-agent__shimmer">{transcribing ? 'Listening back...' : 'Working...'}</span>
+            <span className="survey-agent__shimmer">{transcribing ? 'Writing that down...' : 'Working...'}</span>
           </div>
         )}
       </div>
@@ -1904,7 +1918,7 @@ export default function SurveyAgentPanel({
               {pendingFiles.map((f) => (
                 <span key={f.id} className="survey-agent__chip">
                   <Icon name={f.kind === 'video' ? 'video' : f.kind === 'audio' ? 'mic' : 'image'} size={12} color="currentColor" />
-                  {f.name}
+                  <span className="survey-agent__chip-name">{f.name}</span>
                   <button type="button" aria-label={`Remove ${f.name}`} onClick={() => removePending(f.id)}>
                     <Icon name="close" size={12} color="currentColor" />
                   </button>
@@ -1938,7 +1952,8 @@ export default function SurveyAgentPanel({
               disabled={!ready}
               onChange={(e) => setDraft(e.target.value)}
               onKeyDown={(e) => {
-                if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); unlockPlayback(); sendAndSpeak(draft); }
+                // While a word is being composed (Chinese, Japanese, Korean typing), Enter picks the word.
+                if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing) { e.preventDefault(); unlockPlayback(); sendAndSpeak(draft); }
               }}
             />
           )}
@@ -1982,7 +1997,7 @@ export default function SurveyAgentPanel({
                     data-voice-engine={voiceEngine}
                     data-voice-state={deviceVoiceState.state}
                     aria-label={voiceEngine === 'device' ? 'Voice on this device' : 'Cloud voice'}
-                    {...tip(deviceVoiceTip(), 'right')}
+                    {...tip(deviceVoiceTip(), 'above')}
                     onClick={toggleVoiceEngine}
                   >
                     <VoiceEngineIcon device={voiceEngine === 'device'} />
@@ -2006,7 +2021,7 @@ export default function SurveyAgentPanel({
             {liveAllowed && (
               <button
                 type="button"
-                className={`survey-agent__icon survey-agent__live${liveState === 'on' ? ' is-on' : ''}`}
+                className={`survey-agent__icon survey-agent__live-button${liveState === 'on' ? ' is-on' : ''}`}
                 aria-pressed={liveState === 'on'}
                 aria-busy={liveState === 'connecting'}
                 data-live-state={liveState}
@@ -2023,29 +2038,30 @@ export default function SurveyAgentPanel({
                 type="button"
                 className={`survey-agent__icon survey-agent__mic${recording ? ' is-on' : ''}${micHearing ? ' is-hearing' : ''}${holdUi.cancelling ? ' is-cancel' : ''}`}
                 aria-label={recording ? 'Stop and send' : 'Talk'}
-                {...tip(holdable && !recording ? 'Tap to talk (it sends when you stop), or hold' : undefined, 'left')}
                 aria-pressed={recording}
                 disabled={!ready || handsFree || liveState !== 'off' || (thinking && !recording)}
-                onPointerDown={holdable ? (e) => {
-                  if (e.button !== 0) return;
-                  e.preventDefault();
-                  if (holdPointerRef.current !== null) return;
-                  holdPointerRef.current = e.pointerId;
-                  try { e.currentTarget.setPointerCapture?.(e.pointerId); } catch { /* pointer already gone */ }
-                  unlockPlayback();
-                  holdRef.current.down(e.clientX, e.clientY, e.timeStamp);
-                } : undefined}
-                onPointerMove={holdable ? (e) => { if (ownPointer(e)) holdRef.current.move(e.clientX, e.clientY, e.timeStamp); } : undefined}
-                onPointerUp={holdable ? (e) => {
-                  if (!ownPointer(e)) return;
-                  holdPointerRef.current = null;
-                  holdRef.current.up(e.timeStamp);
-                } : undefined}
-                onPointerCancel={holdable ? (e) => {
-                  if (!ownPointer(e)) return;
-                  holdPointerRef.current = null;
-                  holdRef.current.abort();
-                } : undefined}
+                {...withOwnHandlers(tip(recording ? 'Stop and send' : holdable ? 'Tap to talk (it sends when you stop), or hold' : 'Talk', 'left'), holdable ? {
+                  onPointerDown: (e) => {
+                    if (e.button !== 0) return;
+                    e.preventDefault();
+                    if (holdPointerRef.current !== null) return;
+                    holdPointerRef.current = e.pointerId;
+                    try { e.currentTarget.setPointerCapture?.(e.pointerId); } catch { /* pointer already gone */ }
+                    unlockPlayback();
+                    holdRef.current.down(e.clientX, e.clientY, e.timeStamp);
+                  },
+                  onPointerMove: (e) => { if (ownPointer(e)) holdRef.current.move(e.clientX, e.clientY, e.timeStamp); },
+                  onPointerUp: (e) => {
+                    if (!ownPointer(e)) return;
+                    holdPointerRef.current = null;
+                    holdRef.current.up(e.timeStamp);
+                  },
+                  onPointerCancel: (e) => {
+                    if (!ownPointer(e)) return;
+                    holdPointerRef.current = null;
+                    holdRef.current.abort();
+                  },
+                } : undefined)}
                 onContextMenu={holdable ? (e) => e.preventDefault() : undefined}
                 // A pointer press is handled above; a keyboard press (detail 0)
                 // or the browser's own speech still toggles here.

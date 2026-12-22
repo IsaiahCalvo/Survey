@@ -28,7 +28,7 @@ test('parsePageRangeInput validates empty and malformed input', () => {
   });
   const bad = parsePageRangeInput('abc', { min: 1, max: 10 });
   assert.deepEqual(bad.pages, []);
-  assert.match(bad.errors[0], /Unable to parse "abc"/);
+  assert.match(bad.errors[0], /^"abc" is not a page/);
 });
 
 test('parsePageRangeInput accepts singles and ranges with clamping', () => {

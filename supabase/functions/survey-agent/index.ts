@@ -98,6 +98,7 @@ const json = (status: number, body: Record<string, unknown>) => new Response(JSO
   headers: { ...corsHeaders, 'Content-Type': 'application/json', 'Cache-Control': 'no-store' },
 });
 
+const TRANSCRIBE_TIMEOUT_MS = 15_000;
 const MAX_AUDIO_BYTES = 4 * 1024 * 1024;
 const AUDIO_TYPES = new Set(['audio/webm', 'audio/mp4', 'audio/mpeg', 'audio/ogg', 'audio/wav', 'audio/x-m4a', 'audio/aac']);
 
@@ -569,8 +570,10 @@ Deno.serve(async (req) => {
     try { bytes = decodeBase64(String(body.audio || '')); } catch { return json(400, { error: 'bad_audio' }); }
     if (!bytes.length || bytes.length > MAX_AUDIO_BYTES) return json(413, { error: 'audio_too_large' });
     if (!(await reserve())) return refused();
+    // 100 characters: the app sends a run of names as "first to last", each
+    // name cut to 40, and a cut inside one lost the last name (#2220).
     const hints = (Array.isArray(body.hints) ? body.hints : [])
-      .filter((h) => typeof h === 'string').map((h) => h.slice(0, 40)).slice(0, 60).join(', ');
+      .filter((h) => typeof h === 'string').map((h) => h.slice(0, 100)).slice(0, 60).join(', ');
     const form = new FormData();
     const ext = mime.split('/')[1].replace('x-', '').replace('mpeg', 'mp3');
     form.append('file', new Blob([bytes], { type: mime }), `clip.${ext}`);
@@ -590,7 +593,9 @@ Deno.serve(async (req) => {
     if (!settle) return json(429, { error: 'credit_used_up' });
     let res: Response;
     try {
-      res = await fetch(t.url, { method: 'POST', headers: { Authorization: `Bearer ${t.key}` }, body: form });
+      // The app stops waiting after 20 seconds: stop before it does, so the
+      // person's second try is not a second hearing on their allowance (#2151).
+      res = await fetch(t.url, { method: 'POST', headers: { Authorization: `Bearer ${t.key}` }, body: form, signal: AbortSignal.timeout(TRANSCRIBE_TIMEOUT_MS) });
     } catch (err) {
       await settle(0);
       console.error('[survey-agent] transcription call failed', err);
@@ -602,8 +607,12 @@ Deno.serve(async (req) => {
       console.error('[survey-agent] transcription failed', res.status, (await res.text()).slice(0, 300));
       return json(502, { error: 'transcription_failed' });
     }
+    const out = await res.json().catch(() => null);
+    if (!out) {
+      await settle(0);
+      return json(502, { error: 'transcription_failed' });
+    }
     await settle(heardCost);
-    const out = await res.json();
     await admin.rpc('record_survey_agent_usage', {
       p_user_id: user.id, p_input_tokens: 0, p_output_tokens: 0, p_cost_micros: heardCost,
     });

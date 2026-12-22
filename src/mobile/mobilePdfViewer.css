@@ -3392,6 +3392,16 @@ html[data-native-shell="expo"] .mobile-pdf-work-area #chrome-sub-toolbar-host {
   animation: mobilePdfBackdropIn var(--motion-dialog) var(--ease-out);
 }
 
+/* The Survey sheet's dim starts under the Survey strip (template, module,
+   Exit), so those work on the first tap while the sheet is open. In CSS, not
+   measured: the strip arrives after the sheet when a template has just been
+   picked. The strip's box hangs 8px below the bar it paints (room for 44px
+   taps); the shadow dims the page there without taking the tap. */
+html:has(.mobile-pdf-properties--survey) .mobile-pdf-sheet-backdrop.is-survey {
+  top: calc(var(--app-chrome-top, 34px) + var(--mobile-strip-band-h) + 8px);
+  box-shadow: 0 -8px 0 rgba(0, 0, 0, 0.3);
+}
+
 @keyframes mobilePdfBackdropIn {
   from { opacity: 0; }
   to { opacity: 1; }
@@ -3477,6 +3487,14 @@ html[data-native-shell="expo"] .mobile-pdf-work-area #chrome-sub-toolbar-host {
    gone. */
 .mobile-pdf-sheet.is-fullscreen {
   --mobile-sheet-height: var(--mobile-panel-full);
+}
+
+/* The Survey strip (template, module, Exit) stays usable while its sheet is
+   open, so Full stops 8px under that strip instead of cutting its controls in
+   half. The keyboard cap below still wins while typing. */
+html:has(.mobile-pdf-properties--survey) .mobile-survey-sheet {
+  --mobile-panel-full: calc(100dvh - var(--app-chrome-top, 34px) - var(--mobile-strip-band-h) - 8px);
+  max-height: calc(100dvh - var(--app-chrome-top, 34px) - var(--mobile-strip-band-h) - 8px - var(--mobile-dock-bar-height)) !important;
 }
 
 .mobile-pdf-sheet.is-collapsed { display: none !important; }
@@ -3655,9 +3673,13 @@ html[data-keyboard-open='true'] [data-mobile-sheet]:not([data-sheet-keyboard='pa
 
 /* Swipe down anywhere on a sheet (owner 2026-09-30, like Drawboard): the
    sheet's lists hand a pull that starts at their top straight to the sheet
-   (useMobileSheetMotion), so they must not rubber-band it away first. */
+   (useMobileSheetMotion), so they must not rubber-band it away first.
+   Only on the lists themselves (the hook marks them as a finger lands), never
+   on everything in the sheet: Chrome counts a box that only clips (overflow:
+   hidden, such as a Survey Marker row) as a scroller too, so `none` on that
+   box stopped a swipe that began on a row from scrolling the list at all. */
 [data-mobile-sheet],
-[data-mobile-sheet] * {
+[data-mobile-sheet] [data-sheet-scroller] {
   overscroll-behavior-y: none;
 }
 

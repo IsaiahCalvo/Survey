@@ -3042,7 +3042,7 @@ export default function App({ devPreviewReturnTab = null }) {
   useLoadoutTransition(loadoutSlotEl, loadoutGhostLayerEl, chromeMotion);
   // KAL-667: tools that do not fit before the right-hand buttons wait in a
   // More menu at the end of the loadout (utils/loadoutOverflow.js).
-  const loadoutOverflow = useLoadoutOverflow(loadoutSlotEl, Boolean(isViewerVisible && !isMobileViewer && !isNarrowShell && !toolbarPlan.wrapped));
+  const loadoutOverflow = useLoadoutOverflow(loadoutSlotEl, Boolean(isViewerVisible && !isMobileViewer && !isNarrowShell && !toolbarPlan.wrapped), toolbarPlan.shift);
   // RULED 2026-09-28 owner: one motion for row 2 (in-place crossfade), row 3
   // drops down. Row 2 no longer shares the tool bar's morph / grow / shrink:
   // when its set of controls changes the WHOLE row crossfades in place (old
