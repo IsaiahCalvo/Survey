@@ -4006,7 +4006,7 @@ export default function TemplatesEditor({
                                           <span>{archivedItemLabel(it)}</span>
                                           <button
                                             type="button"
-                                            aria-label="Permanently delete" {...tip('Permanently delete')}
+                                            aria-label="Delete for good (its saved answers no longer show)" {...tip('Delete for good (its saved answers no longer show)')}
                                             onClick={(e) => { e.stopPropagation(); hardDeleteItem(ci, it.id); }}
                                           ><Icon name="close" size={11} /></button>
                                         </div>
