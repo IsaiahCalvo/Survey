@@ -4,6 +4,8 @@
    ProjectItemsPanel.jsx; the tables are migration
    20261110172000_project_items.sql. */
 
+import { searchKey } from '../utils/searchText.js';
+
 export const ITEM_KINDS = Object.freeze({
   issue: Object.freeze({ key: 'issue', one: 'Issue', many: 'Issues', prefix: 'ISS' }),
   task: Object.freeze({ key: 'task', one: 'Task', many: 'Tasks', prefix: 'TSK' }),
@@ -135,7 +137,8 @@ export const QUICK_FILTERS = Object.freeze([
 ]);
 
 /* The list's filters, all at once (an item must pass every one that is set):
-   q          title or ID, any case, any part ("iss-1", "hinge", "12")
+   q          title or ID, any case, accents ignored, any part ("hinge",
+              "12"); a whole ID that exists ("iss-10") finds only that one
    quick      Set of QUICK_FILTERS keys
    groups     Set of status group keys (empty = every group)
    tags       Set of tags (an item with any of them passes)
@@ -145,14 +148,18 @@ export function filterItems(items, {
   q = '', quick = new Set(), groups = new Set(), tags = new Set(), assignees = new Set(),
   archived = false, userId = null, today = localDay(),
 } = {}) {
-  const needle = String(q || '').trim().toLowerCase();
+  const needle = searchKey(q).trim();
+  // A whole ID ("ISS-10") finds that one, not ISS-100 to ISS-109 too (#2529).
+  const wholeId = Boolean(needle) && (items || []).some((i) => (
+    i && typeof i === 'object' && Boolean(i.archived_at) === Boolean(archived) && itemCode(i.kind, i.number).toLowerCase() === needle
+  ));
   const tagKeys = new Set([...tags].map((t) => String(t).toLowerCase()));
   return (items || []).filter((item) => {
     if (!item || typeof item !== 'object') return false;
     if (Boolean(item.archived_at) !== Boolean(archived)) return false;
     if (needle) {
       const code = itemCode(item.kind, item.number).toLowerCase();
-      if (!code.includes(needle) && !String(item.title || '').toLowerCase().includes(needle)) return false;
+      if (!(wholeId ? code === needle : code.includes(needle)) && !searchKey(item.title).includes(needle)) return false;
     }
     if (quick.has('created') && item.created_by !== userId) return false;
     if (quick.has('assigned') && item.assignee_id !== userId) return false;
@@ -182,7 +189,6 @@ export function sortItems(items, key = 'number', dir = 'desc', { memberName = ()
   const sign = dir === 'asc' ? 1 : -1;
   const value = (item) => {
     switch (key) {
-      case 'title': return String(item?.title || '').toLowerCase();
       case 'status': return STATUS_ORDER.get(item?.status) ?? 0;
       case 'assignee': return item?.assignee_id ? String(memberName(item.assignee_id) || '').toLowerCase() : null;
       case 'due': return item?.due_date || null;
@@ -190,6 +196,11 @@ export function sortItems(items, key = 'number', dir = 'desc', { memberName = ()
     }
   };
   return [...(items || []).filter(Boolean)].sort((a, b) => {
+    // Numbers as numbers (Sheet 2 before Sheet 10), as Documents sorts (#2587).
+    if (key === 'title') {
+      return sign * String(a.title || '').localeCompare(String(b.title || ''), undefined, { sensitivity: 'base', numeric: true })
+        || (Number(b.number) || 0) - (Number(a.number) || 0);
+    }
     const va = value(a);
     const vb = value(b);
     if (va == null && vb == null) return (Number(b.number) || 0) - (Number(a.number) || 0);

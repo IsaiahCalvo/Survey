@@ -797,6 +797,7 @@ export const HubShell = ({ tab, onNav, title, mobileTitle = null, subtitle, acti
     <button
       key={key}
       className={tab === key ? 'active' : ''}
+      aria-current={tab === key ? 'page' : undefined}
       disabled={disabled}
       onClick={() => !disabled && onNav && onNav(key)}
       {...(disabled ? tip('Templates is a Pro feature', 'right') : {})}

@@ -321,7 +321,9 @@ function trimStart(runs, n) {
 
 const escXml = (s) => s
   .replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f￾￿]/g, '')
-  .replace(/[\ud800-\udbff](?![\udc00-\udfff])|(?<![\ud800-\udbff])[\udc00-\udfff]/g, '')
+  // Half a pair is dropped, a whole one kept. No lookbehind: Safari before 16.4
+  // can't read one, and the whole file would fail to load there.
+  .replace(/[\ud800-\udbff][\udc00-\udfff]|[\ud800-\udfff]/g, (m) => (m.length === 2 ? m : ''))
   .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 
 const halfPoints = (size) => Math.max(8, Math.min(144, Math.round(size * 2)));

@@ -13,6 +13,7 @@ import { useCallback, useEffect, useState } from 'react';
 import ArchiveScreen from './ArchiveScreen';
 import { loadArchive, restoreArchiveItems, deleteArchiveItemsForever } from '../services/archiveService';
 import { notifyLibraryChanged } from '../hooks/libraryChangeBus';
+import useAutoRetryLoad from './useAutoRetryLoad';
 import { readLibraryListCache, writeLibraryListCache } from '../hooks/libraryListCache';
 
 export default function ArchiveScreenContainer({ user, onNav, templatesLocked = false }) {
@@ -24,7 +25,7 @@ export default function ArchiveScreenContainer({ user, onNav, templatesLocked = 
   const [loading, setLoading] = useState(() => !initialCached);
   const [error, setError] = useState(null);
 
-  const refresh = useCallback(async ({ showSpinner = false } = {}) => {
+  const refresh = useCallback(async ({ showSpinner = false, gone = null } = {}) => {
     if (!userId) {
       setItems([]);
       setLoading(false);
@@ -39,7 +40,10 @@ export default function ArchiveScreenContainer({ user, onNav, templatesLocked = 
     } else if (showSpinner) setLoading(true);
     const { data, error: loadError } = await loadArchive(userId);
     setError(loadError || null);
-    setItems(loadError ? [] : data);
+    // A failed re-read keeps the rows already on screen, less the ones just
+    // restored or deleted. It used to empty the list and show the raw error.
+    if (!loadError) setItems(data);
+    else if (gone) setItems((current) => current.filter((item) => !gone.has(item.id)));
     if (!loadError) writeLibraryListCache(userId, 'archive', data);
     setLoading(false);
   }, [userId]);
@@ -61,9 +65,14 @@ export default function ArchiveScreenContainer({ user, onNav, templatesLocked = 
      so the Documents and Projects screens pick up restored rows. */
   const afterMutation = useCallback(async (result) => {
     if (result?.succeeded?.length) notifyLibraryChanged();
-    await refresh();
+    await refresh({ gone: new Set((result?.succeeded || []).map((item) => item.id)) });
     return result;
   }, [refresh]);
+
+  // Nothing to show and the read failed: say so, and keep trying quietly, as
+  // the Documents, Projects and Templates lists do.
+  const loadFailed = Boolean(error) && items.length === 0;
+  useAutoRetryLoad(loadFailed, refresh);
 
   const onRestore = useCallback(
     (selected) => restoreArchiveItems(selected).then(afterMutation),
@@ -79,7 +88,8 @@ export default function ArchiveScreenContainer({ user, onNav, templatesLocked = 
     <ArchiveScreen
       items={items}
       loading={loading}
-      error={error}
+      error={loadFailed ? error : null}
+      onRetry={refresh}
       onRestore={onRestore}
       onDeleteForever={onDeleteForever}
       onNav={onNav}

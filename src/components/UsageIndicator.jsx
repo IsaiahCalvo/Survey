@@ -88,7 +88,7 @@ const UsageIndicator = () => {
   const { user } = useAuth();
 
   if (!user) return null;
-  if (loading) return <p role="status">Loading usage…</p>;
+  if (loading) return <p role="status" className="account-panel-note">Loading usage…</p>;
   if (error) return (
     <div role="alert" className="account-error">
       Could not load usage.{' '}

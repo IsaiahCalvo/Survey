@@ -16,6 +16,7 @@ import { createPortal } from 'react-dom';
 import { useTooltip } from '../components/Tooltip';
 import { Icon, Avatar, EmptyState } from '../home/HubShell';
 import MenuRows from '../components/MenuRows.jsx';
+import { ListRowsSkeleton } from '../components/Skeleton.jsx';
 import DialogCard, { DIALOG_FIELD_STYLE, DIALOG_LABEL_STYLE } from '../components/DialogCard.jsx';
 import DismissBarrier from '../components/DismissBarrier';
 import MotionPresence from '../components/MotionPresence.jsx';
@@ -27,7 +28,11 @@ import { useVisibleProjectSelection } from '../home/useVisibleProjectSelection';
 import { checkboxProps } from '../utils/keyActivate';
 import { keyboardControlProps } from '../utils/keyboardActivation.js';
 import { isPhoneLayout } from '../utils/layoutMode.js';
+import { nextDocumentSelection } from '../home/documentSelection.js';
 import { dismissToast, showToast } from '../utils/toast';
+import { plainRequestError } from '../utils/plainRequestError.js';
+import { withoutTextFlips } from '../utils/searchText.js';
+import { useLeaveWarning } from '../utils/useLeaveWarning.js';
 import { saveFile } from '../tools/browser.js';
 import {
   ITEM_KINDS, ITEM_SORTS, QUICK_FILTERS, STATUS_GROUPS,
@@ -137,8 +142,24 @@ function CommitText({ value, onCommit, multiline = false, placeholder, label, di
     setDraft(initial);
     e.currentTarget.blur();
   };
-  useEffect(() => { if (!focused.current) setDraft(value == null ? '' : String(value)); }, [value]);
-  const commit = () => { if ((draft || '') !== initial) onCommit(draft); };
+  // A saved change gets a fresh box, so the browser's own Undo can't bring
+  // back older text and save it over someone else's (#2535).
+  const [saves, setSaves] = useState(0);
+  const saved = useRef(initial);
+  const showSaved = () => {
+    setDraft(initial);
+    if (saved.current !== initial) { saved.current = initial; setSaves((n) => n + 1); }
+  };
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  useEffect(() => { if (!focused.current) showSaved(); }, [initial]);
+  // What the box held when it took focus. Left as it was, it saves nothing,
+  // even if someone else saved new text meanwhile.
+  const before = useRef(initial);
+  const commit = () => {
+    if ((draft || '') === before.current) showSaved();
+    else if ((draft || '') !== initial) onCommit(withoutTextFlips(draft));
+  };
+  useLeaveWarning(draft !== initial && draft !== before.current);
   const common = {
     value: draft,
     placeholder,
@@ -146,17 +167,18 @@ function CommitText({ value, onCommit, multiline = false, placeholder, label, di
     'data-testid': testId,
     disabled,
     className,
-    onFocus: () => { focused.current = true; cancel.current = false; },
+    onFocus: () => { focused.current = true; cancel.current = false; before.current = draft; },
     maxLength: multiline ? 10000 : 200,
     'data-cancel-edit-on-escape': '',
     onBlur: () => { focused.current = false; if (!cancel.current) commit(); },
     onChange: (e) => setDraft(e.target.value),
   };
   if (multiline) {
-    return <textarea {...common} rows={4} onKeyDown={(e) => { if (e.key === 'Escape' && !e.nativeEvent.isComposing) cancelEdit(e); }} />;
+    return <textarea key={saves} {...common} rows={4} onKeyDown={(e) => { if (e.key === 'Escape' && !e.nativeEvent.isComposing) cancelEdit(e); }} />;
   }
   return (
     <input
+      key={saves}
       {...common}
       onKeyDown={(e) => {
         if (e.key === 'Enter' && !e.nativeEvent.isComposing) { e.preventDefault(); e.currentTarget.blur(); }
@@ -178,6 +200,7 @@ function ItemDetail({
   const [commentStatus, setCommentStatus] = useState('loading');
   const [activityFailed, setActivityFailed] = useState(false);
   const [commentDraft, setCommentDraft] = useState('');
+  useLeaveWarning(Boolean(commentDraft.trim()));
   const [tagDraft, setTagDraft] = useState('');
   const [sending, setSending] = useState(false);
   const today = localDay();
@@ -229,7 +252,7 @@ function ItemDetail({
 
   const save = async (patch) => {
     const res = await onUpdate(item.id, patch);
-    if (res?.error) showToast(`Survey could not save that change. ${res.error}`, 'error');
+    if (res?.error) showToast(`Survey could not save that change. ${plainRequestError(res.error)}`, 'error');
     else if (res?.queued) showToast(SAVED_ON_DEVICE, 'info', { id: SAVED_TOAST_ID });
     return res;
   };
@@ -262,7 +285,7 @@ function ItemDetail({
   const docName = (id) => safeDocs.find((d) => d.id === id)?.name || 'Removed document';
 
   const send = async () => {
-    const body = commentDraft.trim();
+    const body = withoutTextFlips(commentDraft).trim();
     if (!body || sending) return;
     setSending(true);
     const res = await addItemComment(item.id, body);
@@ -416,7 +439,7 @@ function ItemDetail({
         {tab === 'discussion' ? (
           <div className="item-discussion" data-item-discussion>
             {commentStatus === 'loading' && <span role="status" className="meta">Loading comments…</span>}
-            {commentStatus === 'error' && <div role="alert">Could not load comments. <button className="btn" type="button" onClick={refreshComments}>Retry</button></div>}
+            {commentStatus === 'error' && <div role="alert" className="list-load-error">Could not load comments. <button className="btn" type="button" onClick={refreshComments}>Retry</button></div>}
             {commentStatus === 'ready' && comments.length === 0 && <span className="meta item-empty-line">No comments yet.</span>}
             {comments.map((c, idx) => (
               <div key={c.id ?? idx} className="item-comment">
@@ -461,7 +484,7 @@ function ItemDetail({
                 <span className="meta"> · {timeAgo(ev.created_at)}</span>
               </div>
             ))}
-            {activityFailed && <div role="alert">Could not load activity. <button className="btn" type="button" onClick={refreshEvents}>Retry</button></div>}
+            {activityFailed && <div role="alert" className="list-load-error">Could not load activity. <button className="btn" type="button" onClick={refreshEvents}>Retry</button></div>}
             {!activityFailed && events.length === 0 && <span className="meta item-empty-line">Nothing yet.</span>}
           </div>
         )}
@@ -499,14 +522,14 @@ export default function ProjectItemsPanel({
             label: 'Keep mine',
             onClick: async () => {
               const res = await dataRef.current?.update(c.op.id, { [clash.field]: clash.mine });
-              if (res?.error) showToast(`Survey could not save that change. ${res.error}`, 'error');
+              if (res?.error) showToast(`Survey could not save that change. ${plainRequestError(res.error)}`, 'error');
             },
           },
         });
       }
     }
     for (const r of result.refused) {
-      const msg = r.error?.message || 'The server refused it.';
+      const msg = r.error?.message ? plainRequestError(r.error.message) : 'The server refused it.';
       if (r.op.type === 'create') {
         const one = (ITEM_KINDS[r.op.row?.kind] || ITEM_KINDS.issue).one.toLowerCase();
         showToast(`Survey could not add the ${one} "${r.op.row?.title || ''}" made offline. ${msg}`, 'error', { duration: Infinity });
@@ -546,12 +569,17 @@ export default function ProjectItemsPanel({
   const [picks, setSel] = useState(() => new Set());
   const [menu, setMenu] = useState(null); // { rect, items }
   const [createDraft, setCreateDraft] = useState(null); // { title: string } | null (#1743)
+  useLeaveWarning(Boolean(createDraft?.title.trim()));
   const [createBusy, setCreateBusy] = useState(false);
+  // Set before React draws the disabled button: a triple click made three
+  // issues (#2572).
+  const createInFlightRef = useRef(false);
   const [hiddenIds, setHiddenIds] = useState(() => new Set()); // deleted, Undo still open
   const hideOwnerRef = useRef(new Map()); // id -> the delete that hid it
   const [width, setWidth] = useState(1000);
   const rootRef = useRef(null);
   const listRef = useRef(null);
+  const pickAnchorRef = useRef(null); // the row a Shift-click range starts from
 
   // The list's own width (the details pane takes a share of the panel).
   useEffect(() => {
@@ -572,20 +600,22 @@ export default function ProjectItemsPanel({
   useEffect(() => {
     setOpenId(openItemIdRef.current || null); setSel(new Set()); setSelecting(false); setQ(''); setQuick(new Set());
     setGroups(new Set()); setTagFilter(new Set()); setAssignee('all'); setArchived(false);
-    setCreateDraft(null); setCreateBusy(false);
+    setCreateDraft(null); setCreateBusy(false); createInFlightRef.current = false;
   }, [project?.id, kind]);
 
   const lookup = useCallback((id) => (lookupMember ? lookupMember(id) : null), [lookupMember]);
   const memberName = useCallback((id) => lookup(id)?.name || '', [lookup]);
   const today = localDay();
   const listItems = useMemo(() => items.filter((i) => i.kind === kind), [items, kind]);
-  const counts = useMemo(() => groupCounts(listItems, { archived }), [archived, listItems]);
   const tags = useMemo(() => allItemTags(listItems), [listItems]);
   const archivedCount = useMemo(() => listItems.filter((i) => i.archived_at).length, [listItems]);
-  const shown = useMemo(() => sortItems(filterItems(listItems, {
-    q, quick, groups, tags: tagFilter, archived, userId, today,
+  // Every filter but the status chips; their counts follow it (#2612).
+  const matching = useMemo(() => filterItems(listItems, {
+    q, quick, tags: tagFilter, archived, userId, today,
     assignees: assignee === 'all' ? new Set() : new Set([assignee]),
-  }), sort.key, sort.dir, { memberName }), [archived, assignee, groups, listItems, memberName, q, quick, sort, tagFilter, today, userId]);
+  }), [archived, assignee, listItems, q, quick, tagFilter, today, userId]);
+  const counts = useMemo(() => groupCounts(matching, { archived }), [archived, matching]);
+  const shown = useMemo(() => sortItems(filterItems(matching, { groups, archived }), sort.key, sort.dir, { memberName }), [archived, groups, matching, memberName, sort]);
   const open = listItems.find((i) => i.id === openId) || null;
   const split = !phone && (rootRef.current?.clientWidth || width) >= 860;
   const compact = width < 640;
@@ -602,14 +632,16 @@ export default function ProjectItemsPanel({
 
   const submitCreateItem = async (event) => {
     event?.preventDefault?.();
-    if (createBusy || !createDraft) return;
-    const title = createDraft.title.trim();
+    if (createBusy || createInFlightRef.current || !createDraft) return;
+    const title = withoutTextFlips(createDraft.title).trim();
     if (!title) return;
+    createInFlightRef.current = true;
     setCreateBusy(true);
     const res = await data.create(kind, { title });
+    createInFlightRef.current = false;
     if (res.stale) return;
     setCreateBusy(false);
-    if (res.error) { showToast(`Survey could not add the ${k.one.toLowerCase()}. ${res.error}`, 'error'); return; }
+    if (res.error) { showToast(`Survey could not add the ${k.one.toLowerCase()}. ${plainRequestError(res.error)}`, 'error'); return; }
     if (res.queued) showToast(SAVED_ON_DEVICE, 'info', { id: SAVED_TOAST_ID });
     setCreateDraft(null);
     setArchived(false);
@@ -623,7 +655,7 @@ export default function ProjectItemsPanel({
     const verb = archive ? 'archive' : 'unarchive';
     if (error) {
       const failed = ids.length - confirmed.length;
-      showToast(`Survey could not ${verb} ${failed === 1 ? '1 item' : failed + ' items'}. ${error}`, 'error');
+      showToast(`Survey could not ${verb} ${failed === 1 ? '1 item' : failed + ' items'}. ${plainRequestError(error)}`, 'error');
     }
     if (!confirmed.length) return;
     if (!stale) {
@@ -679,14 +711,14 @@ export default function ProjectItemsPanel({
       if (undone) return;
       unhide();
       const res = await data.remove(ids);
-      if (res.error) showToast(res.error, 'error');
+      if (res.error) showToast(plainRequestError(res.error), 'error');
     }, 5000);
   };
 
   const duplicateItem = async (item) => {
     const res = await data.duplicate(item);
     if (res.stale) return;
-    if (res.error) { showToast(`Survey could not duplicate that. ${res.error}`, 'error'); return; }
+    if (res.error) { showToast(`Survey could not duplicate that. ${plainRequestError(res.error)}`, 'error'); return; }
     setArchived(false);
     setOpenId(res.item.id);
     if (res.queued) showToast(SAVED_ON_DEVICE, 'info', { id: SAVED_TOAST_ID });
@@ -824,7 +856,7 @@ export default function ProjectItemsPanel({
             label={selecting ? 'Done' : 'Select'}
             nothingToSelect={visible.length === 0}
             active={selecting}
-            onClick={() => { setSelecting((s) => !s); setSel(new Set()); }}
+            onClick={() => { setSelecting((s) => !s); setSel(new Set()); pickAnchorRef.current = null; }}
           />}
           <button
             type="button"
@@ -900,14 +932,14 @@ export default function ProjectItemsPanel({
           </div>
         )}
         {data.error && (
-          <div role="alert" className="item-empty-line">
+          <div role="alert" className="item-empty-line list-load-error">
             Could not load {k.many.toLowerCase()}.{listItems.length > 0 ? ' Showing the last loaded list.' : ''}
             <button type="button" className="btn" onClick={data.reload}>Retry</button>
           </div>
         )}
         <div className="project-items__rows slim-scroll" role="list" data-item-rows>
           {data.error && !listItems.length ? null : data.loading && !listItems.length ? (
-            <div className="meta item-empty-line">Loading {k.many.toLowerCase()}…</div>
+            <ListRowsSkeleton rows={4} bare label={`Loading ${k.many.toLowerCase()}…`} />
           ) : visible.length === 0 ? (
             listItems.length === 0 && !archived ? (
               canEdit ? (
@@ -951,7 +983,17 @@ export default function ProjectItemsPanel({
             const isSel = sel.has(item.id);
             const overdue = isOverdue(item, today);
             const soon = !overdue && isDueSoon(item, today);
-            const onRow = () => { if (selecting) { setSel((cur) => { const n = new Set(cur); if (n.has(item.id)) n.delete(item.id); else n.add(item.id); return n; }); } else setOpenId(item.id); };
+            // Shift takes every row from the last one picked, as Documents does (#2614).
+            const onRow = (e) => {
+              if (!selecting) { setOpenId(item.id); return; }
+              const order = visible.map((i) => i.id);
+              const anchor = pickAnchorRef.current;
+              const range = Boolean(e?.shiftKey) && order.includes(anchor);
+              pickAnchorRef.current = item.id;
+              setSel((cur) => (range
+                ? new Set([...cur, ...nextDocumentSelection({ order, anchor, id: item.id, mode: 'range' }).selected])
+                : nextDocumentSelection({ selected: cur, id: item.id, mode: 'toggle' }).selected));
+            };
             const menuItems = rowMenu(item);
             if (phone) {
               return (
@@ -985,11 +1027,12 @@ export default function ProjectItemsPanel({
                 data-item-row={item.id}
                 className={`item-row${selecting ? ' has-check' : ''}${isSel ? ' is-selected' : ''}${item.id === openId ? ' is-open' : ''}`}
                 onClick={onRow}
+                onMouseDown={(e) => { if (selecting && e.shiftKey) e.preventDefault(); /* no text selection */ }}
                 onContextMenu={(e) => { if (!menuItems.length) return; e.preventDefault(); setMenu({ rect: { left: e.clientX, right: e.clientX + 180, top: e.clientY, bottom: e.clientY }, items: menuItems }); }}
                 {...keyboardControlProps()}
               >
                 {selecting ? (
-                  <span className={`item-check${isSel ? ' is-on' : ''}`} {...checkboxProps(isSel, onRow, `Select ${itemCode(item.kind, item.number)}`)} onClick={(e) => { e.stopPropagation(); onRow(); }}>
+                  <span className={`item-check${isSel ? ' is-on' : ''}`} {...checkboxProps(isSel, onRow, `Select ${itemCode(item.kind, item.number)}`)} onClick={(e) => { e.stopPropagation(); onRow(e); }}>
                     {isSel && <Icon name="check" size={10} color="var(--accent-text)" />}
                   </span>
                 ) : null}

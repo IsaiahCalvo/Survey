@@ -54,7 +54,7 @@ test('page sizes: summary of one size or many', () => {
 
 test('page sizes: facts and CSV', () => {
   const facts = docFacts({
-    pages: 2, fileSize: 3 * 1024 * 1024, info: { Title: 'Plans, Rev "B"', Producer: 'Revit', Creator: 'Revit', PDFFormatVersion: '1.7' }, encrypted: false, fields: 3, scanned: 1,
+    pages: 2, fileSize: 3e6, info: { Title: 'Plans, Rev "B"', Producer: 'Revit', Creator: 'Revit', PDFFormatVersion: '1.7' }, encrypted: false, fields: 3, scanned: 1,
   });
   const get = (k) => facts.find(([label]) => label === k)[1];
   assert.equal(get('File size'), '3.0 MB');

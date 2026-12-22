@@ -42,20 +42,20 @@ export default function ConnectedAgentsPanel() {
     <section className="account-section" aria-labelledby="connected-agents-heading">
       <h3 id="connected-agents-heading">Connected AI Agents</h3>
       {error && <p role="alert" className="account-error">{error}</p>}
-      {!agents && !error && <p role="status" className="account-pref-description">Loading connected agents…</p>}
-      {agents?.length === 0 && <p className="account-pref-description">No connected AI agents.</p>}
+      {!agents && !error && <p role="status" className="account-panel-note">Loading connected agents…</p>}
+      {agents?.length === 0 && <p className="account-panel-note">No connected AI agents.</p>}
       {agents?.map((agent) => (
         <div key={agent.id} className="account-pref-row account-action-row">
           <div className="account-pref-copy">
             <strong className="account-pref-title">{agent.agent_name}</strong>
-            <div>{agent.scopes?.includes('write') ? 'Read and write' : 'Read only'}</div>
-            <div aria-label="Approved apps">
+            <div className="account-pref-description">{agent.scopes?.includes('write') ? 'Read and write' : 'Read only'}</div>
+            <div className="account-pref-description" aria-label="Approved apps">
               {agent.allowed_apps?.map((app) => (
                 <span key={app} className="account-agent-app">{AGENT_APP_LABELS[app]}</span>
               ))}
             </div>
-            <div>Created {dateLabel(agent.created_at)}</div>
-            <div>Last used {dateLabel(agent.last_used_at)}</div>
+            <div className="account-pref-description">Created {dateLabel(agent.created_at)}</div>
+            <div className="account-pref-description">Last used {dateLabel(agent.last_used_at)}</div>
           </div>
           <button
             type="button"

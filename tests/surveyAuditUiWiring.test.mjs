@@ -6,8 +6,8 @@ const source = (path) => readFileSync(new URL(`../src/${path}`, import.meta.url)
 
 test('the shortcuts sheet mounts at the screen root with an opaque theme fill', () => {
   const overlay = source('components/KeyboardShortcutsOverlay.jsx');
-  assert.match(overlay, /return createPortal\([\s\S]*role="dialog"[\s\S]*background: COLORS.background.elevated,[\s\S]*document.body/);
-  const fill = source('styles/tokens.css').match(/--surface-3:\s*([^;]+);/g);
+  assert.match(overlay, /return createPortal\([\s\S]*role="dialog"[\s\S]*background: COLORS.background.tertiary,[\s\S]*document.body/);
+  const fill = source('styles/tokens.css').match(/--surface-2:\s*([^;]+);/g);
   assert.ok(fill.length > 0);
   for (const declaration of fill) assert.match(declaration, /#[a-f\d]{6};$/i);
 });

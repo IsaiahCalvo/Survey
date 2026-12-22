@@ -93,6 +93,10 @@
 .company-inline-form > button {
   height: 34px;
 }
+/* On a touch screen the button grows to 44px; its field stands as tall. */
+@media (pointer: coarse) {
+  .company-inline-form input { min-height: 44px; }
+}
 .company-grow {
   flex: 1 1 220px;
   min-width: 0;

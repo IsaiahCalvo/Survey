@@ -20,6 +20,9 @@ test('From a job file Done summary calls Plot items devices instead of nodes (#1
 test('ProjectItemsPanel opens a New task / New issue dialog before calling data.create (#1743)', () => {
   const src = readFileSync(new URL('../src/projectItems/ProjectItemsPanel.jsx', import.meta.url), 'utf8');
   assert.match(src, /const createItem = \(\) => \{[\s\S]{0,180}setCreateDraft\(\{ title: '' \}\);/);
-  assert.match(src, /const submitCreateItem = async \(event\) => \{[\s\S]{0,250}await data\.create\(kind, \{ title \}\)/);
+  assert.match(src, /const submitCreateItem = async \(event\) => \{[\s\S]{0,320}await data\.create\(kind, \{ title \}\)/);
   assert.match(src, /data-testid': 'new-item-dialog'/);
+  // #2572: the state alone let a triple click in one tick make three issues.
+  assert.match(src, /if \(createBusy \|\| createInFlightRef\.current \|\| !createDraft\) return;/);
+  assert.match(src, /createInFlightRef\.current = true;\s+setCreateBusy\(true\);\s+const res = await data\.create/);
 });
