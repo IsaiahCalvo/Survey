@@ -25,9 +25,10 @@ tries again for ever. It does not come back alone (2026-12-22, seven hours).
    second.
 
 Deploy production runs no migration while the database is slow, and waits for
-the data API afterwards (`scripts/live-database-gate.mjs`). With the repository
-variable `DB_AUTO_RESTART` set to `on`, it and the hourly monitor do step 1
-alone, once, when the API answers nothing for five minutes.
+the data API afterwards (`scripts/live-database-gate.mjs`). It and the hourly
+monitor do step 1 alone, once, when the API answers nothing for five minutes
+(Isaiah, 2026-12-22). To stop that, set the repository variable
+`DB_AUTO_RESTART` to `off`.
 
 ## 2. A release broke the web app: revert the PR
 
