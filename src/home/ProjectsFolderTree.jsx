@@ -24,7 +24,7 @@
 import ProjectPlotDrawings from '../projectItems/ProjectPlotDrawings.jsx';
 import { isJobProject } from '../suite/jobProjects.js';
 import { splitFileNameMiddle } from './fileNameDisplay.js';
-import { canManageProject, canManageProjectFile, projectSelectionCan } from './projectFilePermissions.js';
+import { canManageProject, canManageProjectFile, projectSelectionCan, VIEWER_CANNOT_COPY } from './projectFilePermissions.js';
 import { useStorage } from '../hooks/useDatabase';
 import { useOfflineDocumentActions } from './offlineDocumentActions.js';
 import { activateOrExplain } from '../utils/disabledReasonToast.js';
@@ -1092,7 +1092,7 @@ export default function ProjectsFolderTree({
               count={selCount}
               allSelected={allSel}
               total={filtered.length}
-              can={projectSelectionCan(filtered.filter((p) => selProj.has(p.id)), user?.id)}
+              can={projectSelectionCan(filtered.filter((p) => selProj.has(p.id)), user?.id, projectRoleFor)}
               onToggleAll={() => setSelProj(allSel ? new Set() : new Set(filtered.map((p) => p.id)))}
               onDuplicate={() => { duplicateProjects([...selProj]); setSelProj(new Set()); }}
               onShare={() => { const first = filtered.find((p) => selProj.has(p.id)); if (first) onShare && onShare(first); }}
@@ -1232,12 +1232,13 @@ export default function ProjectsFolderTree({
      file outside the open project (Recent) only offers Share and Delete. */
   const projectSwipeActions = (p) => {
     const ownerOnly = canManageProject(p, user?.id) || 'Only the project owner can do this';
+    const canCopy = projectRoleFor(p) !== 'viewer' || VIEWER_CANNOT_COPY;
     return buildSwipeActions({
       lead: 'share',
       onDuplicate: () => duplicateProjects([p.id]),
       onShare: onShare ? () => onShare(p) : undefined,
       onDelete: () => deleteProjects([p.id]),
-      can: { share: ownerOnly, delete: ownerOnly },
+      can: { duplicate: canCopy, share: ownerOnly, delete: ownerOnly },
     });
   };
   const fileSwipeActions = (f) => {
@@ -1355,7 +1356,7 @@ export default function ProjectsFolderTree({
                   count={selCount}
                   allSelected={selCount === filtered.length && filtered.length > 0}
                   total={filtered.length}
-                  can={projectSelectionCan(filtered.filter((p) => selProj.has(p.id)), user?.id)}
+                  can={projectSelectionCan(filtered.filter((p) => selProj.has(p.id)), user?.id, projectRoleFor)}
                   onToggleAll={() => setSelProj(selCount === filtered.length && filtered.length > 0 ? new Set() : new Set(filtered.map((p) => p.id)))}
                   onDuplicate={() => { duplicateProjects([...selProj]); setSelProj(new Set()); }}
                   onShare={() => { const first = filtered.find((p) => selProj.has(p.id)); if (first) onShare && onShare(first); }}
@@ -2571,7 +2572,7 @@ export default function ProjectsFolderTree({
               // "Add member" opens the invite/share popup — same flow as
               // "Get link to project". Only "Manage project" opens the modal.
               { label: 'Rename', reason: viewerBlocked, onClick: () => setRenameTarget({ kind: 'project', id: proj.id, name: proj.name || '' }) },
-              { label: 'Duplicate', onClick: () => duplicateProjects([proj.id]) },
+              { label: 'Duplicate', reason: myRole === 'viewer' ? VIEWER_CANNOT_COPY : null, onClick: () => duplicateProjects([proj.id]) },
               menuGroupLine('people'),
               { label: 'Share', reason: ownerOnly, onClick: () => onShare?.(proj) },
               { label: 'Delete', danger: true, reason: ownerOnly, onClick: () => { void deleteProjects([proj.id]); } },

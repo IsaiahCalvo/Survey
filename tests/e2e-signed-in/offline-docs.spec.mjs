@@ -15,7 +15,7 @@ const PAGE_TEXT = 'Type your name in the box:';
 
 async function seedDocument(label, { sha = true } = {}) {
   const admin = adminClient();
-  const { data } = await admin.auth.admin.listUsers({ perPage: 200 });
+  const { data } = await admin.auth.admin.listUsers({ perPage: 1000 });
   const ownerId = data.users.find((u) => u.email === E2E_ACCOUNTS.owner.email).id;
   const id = randomUUID();
   // A trailing comment makes each seeded file's bytes (and hash) its own, so
