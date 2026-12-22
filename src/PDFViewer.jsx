@@ -333,7 +333,7 @@ import { hasOpenPolyDraft, hasPolyDraftUndo, stepBackPolyDraftForUndo, subscribe
 import { measureKeyBadge, measureKindForKey } from './utils/measure/measureKeys.js';
 import { getCalloutSyncFingerprint } from './utils/calloutSyncPayload';
 import { isPlacedSurveyMarker } from './services/surveyMarkerSyncDiff';
-import { forceUnplacedImportedMarker, freezeGeometryFromOriginal } from './services/importFieldWhitelist';
+import { copyMarkerForImport, forceUnplacedImportedMarker, freezeGeometryFromOriginal } from './services/importFieldWhitelist';
 import { stampExportAck, wasReceivedByExcel } from './services/excelExportAck';
 import { buildMarkerIdentityRecord, buildMarkerIdentityRecords, applyMarkerIdentityRecords, applyWritebackVerification } from './services/excelIdentityRecord';
 import { diffRowFields } from './services/rowFingerprint';
@@ -346,7 +346,7 @@ import { triageCandidateDelete, markPendingDelete, clearPendingDeleteMark } from
 import { RECENCY, classifyWorkbookRecency, latestAppExportStamp, readWorkbookExportStamp, staleAutoSkipMessage, staleManualConfirmText } from './services/excelImportRecencyGuard';
 import { buildMarkerRowValues, resolveMarkerModuleData } from './services/markerRowValues';
 import { excelLockFilePath, isOwnerFileFor, parentDir } from './services/excelLockFile';
-import { reviewReasonMessage, rowsNeedYourChoice, serverOutcomeReason } from './services/excelReviewMessages';
+import { heldRowReason, reviewReasonMessage, rowsNeedYourChoice, serverOutcomeReason } from './services/excelReviewMessages';
 import { selectUnplacedRows, isWholeChangeSetHeld, unplacedRowKey } from './services/excelUnplacedRows';
 import { applyExcelFieldsToMarker, applyExcelValuesToMarker, excelFieldsForConflictChoice } from './services/excelConflictResolve';
 import { makeTombstone, addTombstone, removeTombstone, purgeExpired } from './services/surveyMarkerTrash';
@@ -377,9 +377,10 @@ import {
 import { registerWorkbook, embedRegistrationIntoMetaSheet, readRegistrationFromMetaSheet, bindWorkbookLocation, workbookLinkDriveFields, exportCapabilityTier, workbookLocationFromDriveItem } from './services/workbookRegistration';
 import { EXPORT_REGISTRATION, resolveExportRegistration } from './services/excelExportRegistration';
 import { excelNameList, excelText, sheetNamer } from './services/excelSafeNames';
+import { importNotesMessage, matchRenamedSheets, namelessRowNotes, oddAnswerNotes, pushHoldMessage, unmatchedSheetNote, unreadColumnNotes, takeHeaderRow } from './services/excelImportNotes';
 import { blankPlaceHeaders, matchSheetToCategory, placeColumnsFor, readColumnMap, readSheetMap, renameMovedHeaders, writeSheetMap } from './services/excelSheetMap';
-import { belongsToAnotherSurvey, readWorkbookSurvey, writeWorkbookSurvey } from './services/excelWorkbookSurvey';
-import { PULL_BEFORE_PUSH, hasRowWaitingOnChoice, isVersionMismatch, pullAllowsPush, readWorkbookVersion, uploadIfMatch, workbookChangedSincePull } from './services/excelPushGate';
+import { belongsToAnotherSurvey, readWorkbookSurvey, workbookTemplateId, writeWorkbookSurvey } from './services/excelWorkbookSurvey';
+import { PULL_BEFORE_PUSH, hasRowWaitingOnChoice, isVersionMismatch, pullAllowsPush, readWorkbookVersion, refusedImportHoldsPush, uploadIfMatch, workbookChangedSincePull } from './services/excelPushGate';
 // KAL-309: server-authoritative Excel change-set transport + materialize reducer.
 import {
   submitChangeSet,
@@ -676,7 +677,7 @@ import { useBriefHold } from './hooks/useBriefHold.js';
 import { setMarkerShapePdfDocument } from './survey/markerShapeProviders.js';
 import { FloatingTooltip, makeTooltipBinding } from './components/Tooltip';
 import { getExportKit, DEFAULT_EXPORT_KIT_ID } from './services/exportFormats/registry.js';
-import { buildSheetLayout, buildSheetRow, excelCellAnswer, toStandardHeaders } from './services/exportFormats/sheetLayout.js';
+import { buildSheetLayout, buildSheetRow, excelCellAnswer } from './services/exportFormats/sheetLayout.js';
 import { APP_ONLY_KINDS, answerSetFor, excelAnswerFills, excelValidationFor, itemKind } from './services/answerSets.js';
 import { createTextMarkupAnnotation, getExcludedPdfTextMarkupIds, getSelectionPageRanges, normalizeTextLinkUrl, quadBounds, resolveTextMarkupEditPaint, restorePdfjsTextSelection, TEXT_MARKUP_DEFAULT_PAINT } from './utils/pdfTextMarkup.js';
 import { setActiveSmartFillTemplate } from './survey/smartFillTemplateShapes.js';
@@ -12804,6 +12805,8 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
       stamped = applyMarkerIdentityRecords(stamped, identityRecordsByMarkerId);
     }
     setSurveyMarkers(stamped);
+    // Every item has its row again, so none is "no longer in the sheet".
+    setPendingImportReview((prev) => (prev?.some((e) => e?.reason === 'candidate-delete') ? prev.filter((e) => e?.reason !== 'candidate-delete') : prev));
     return markExcelSyncCheckpoint(templateOverride, stamped);
   }, [markExcelSyncCheckpoint]);
 
@@ -18634,7 +18637,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
     // reducer then found the same conflict again: "Use Excel's" never took.)
     if (entry.opUuid) {
       const documentId = pdfFile?.id || null;
-      const templateId = selectedTemplate?.supabaseId || selectedTemplate?.id || null;
+      const templateId = entry.syncTemplateId || selectedTemplate?.supabaseId || selectedTemplate?.id || null;
       if (!documentId || !templateId) return;
       const reviewKey = `excelSyncReview:${templateId}`;
       const reviewMeta = { ...(excelSyncMetaGetStable(reviewKey) || {}) };
@@ -18664,7 +18667,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
       );
       // reconcile through a latest-ref (the reconcile fn is defined later in the
       // component; a direct forward reference would TDZ in this callback's dep array).
-      try { await reconcileExcelSyncRef.current?.(); } catch (err) { console.warn('[KAL-309] post-resolve reconcile failed', err?.message); }
+      try { await reconcileExcelSyncRef.current?.(templateId); } catch (err) { console.warn('[KAL-309] post-resolve reconcile failed', err?.message); }
       return;
     }
 
@@ -18728,7 +18731,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
     });
     if (!workbookId || !syncToken) return false;
 
-    const templateId = templateToUse?.supabaseId || templateToUse?.id || null;
+    const templateId = workbookTemplateId(templateToUse, workbookId);
     if (!templateId) return false;
 
     try {
@@ -18796,7 +18799,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
         // apply_failed or supabase-js's "Edge Function…" is not.
         const sentence = /\s/.test(result.error) && !/edge function/i.test(result.error) ? result.error : null;
         showToast(friendly || sentence || 'Couldn’t read the changes from Excel, so nothing changed in the survey. Check your connection and try again.', 'error');
-        return true;
+        return refusedImportHoldsPush(result.error) ? PULL_BEFORE_PUSH.REFUSED : true;
       }
 
       // Codex round-2 finding #2: if created-row Row-ID tokens are STILL not durably
@@ -18812,7 +18815,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
         // instead of minting a fresh id. Keyed on (documentId, templateId, workbookId).
         writePendingChangeset({ documentId, templateId, workbookId, clientChangeSetId });
         showToast('Excel sync incomplete — some new rows are still finalizing. Please sync again in a moment.', 'warn');
-        return true;
+        return PULL_BEFORE_PUSH.REFUSED;
       }
       // Writeback is complete (every created-row token is durable) → clear any prior pending
       // descriptor for this document so the next sync mints a fresh change-set normally.
@@ -18855,7 +18858,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
         const cId = ws?.matchedCategory?.id;
         if (mId == null || cId == null) continue;
         const header = Array.isArray(ws.headerRow) ? ws.headerRow : [];
-        reviewSheetIndex.set(`${mId}:${cId}`, { ws, itemColumnIndex: header.indexOf('Item') });
+        reviewSheetIndex.set(`${mId}:${cId}`, { ws, itemColumnIndex: header.indexOf('Item'), entityColumnIndex: header.indexOf('Entity') });
       }
       const describeOutcomeRow = (opId) => {
         if (typeof opId !== 'string' || opId.startsWith('del#')) return {};
@@ -18870,6 +18873,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
           sheetName: entry.ws.sheetName || null,
           sheetRowNumber: Number.isInteger(jsonRow.sheetRowNumber) ? jsonRow.sheetRowNumber : null,
           itemName: rawItem == null || rawItem === '' ? null : String(rawItem),
+          excelEntity: jsonRow[entry.entityColumnIndex],
         };
       };
 
@@ -18877,15 +18881,23 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
       // client-detected conflict-review ops to the EXISTING review surface.
       const reviewItems = (result.outcomes || [])
         .filter((o) => o && o.outcome && o.outcome !== 'applied' && o.outcome !== 'create')
-        .map((o) => ({
-          scopeKey: o.scopeId || null,
-          rowIndex: null,
-          itemName: null,
-          ...describeOutcomeRow(o.opId),      // sheetName / sheetRowNumber / itemName (KAL-292)
-          reason: serverOutcomeReason(o),     // 'candidate-delete' | 'stale' | ...
-          markerId: o.markerAnnotationId || null,
-          opUuid: o.opUuid || null,           // resolve action keys off this (R2#4)
-        }));
+        .map((o) => {
+          const { excelEntity, ...sheetRow } = describeOutcomeRow(o.opId);
+          return {
+            scopeKey: o.scopeId || null,
+            rowIndex: null,
+            itemName: null,
+            ...sheetRow,                      // sheetName / sheetRowNumber / itemName (KAL-292)
+            // 'candidate-delete' | 'stale' | 'unknown-entity' | ...
+            reason: isWholeChangeSetHeld(result) ? serverOutcomeReason(o) : heldRowReason(serverOutcomeReason(o), {
+              excelEntity,
+              appEntity: (surveyMarkersRef.current || surveyMarkers)[o.markerAnnotationId]?.entityName,
+              entities: templateToUse?.entities,
+            }),
+            markerId: o.markerAnnotationId || null,
+            opUuid: o.opUuid || null,         // resolve action keys off this (R2#4)
+          };
+        });
       // Surface client_conflict_review ops recorded durably by the reducer for THIS mirror.
       const reviewMeta = excelSyncMetaGetStable(`excelSyncReview:${templateId}`) || {};
       for (const [opUuid, entry] of Object.entries(reviewMeta)) {
@@ -18893,6 +18905,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
           reviewItems.push({
             scopeKey: null, rowIndex: null, itemName: null,
             reason: 'conflict', markerId: entry.markerAnnotationId || null, opUuid,
+            syncTemplateId: templateId,
           });
         }
       }
@@ -18954,16 +18967,18 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
     } catch (err) {
       console.error('[KAL-309] server Excel sync failed:', err);
       showToast('Excel sync failed. Please try again.', 'error');
-      return true; // handled (error surfaced) — do not double-apply via the inline path.
+      return PULL_BEFORE_PUSH.REFUSED; // handled (error surfaced) — do not double-apply via the inline path.
     }
   }, [pdfFile, surveyMarkers, excelSyncMetaGetStable, excelSyncMetaSetStable, makeMaterializeAccessors]);
 
   // Helper: Execute the actual Excel import after new columns are handled
   const executeExcelImport = useCallback(async (worksheetDataList, templateToUse, importMeta = null) => {
     // KAL-309: registered Supabase-backed docs go through the server-authoritative
-    // path (mirrors the KAL-308a split). It returns true when it handled the import;
+    // path (mirrors the KAL-308a split). It returns true when it handled the import
+    // (REFUSED when nothing was read, so a push must not go ahead);
     // local-only / unregistered docs fall through to today's inline apply UNCHANGED.
-    if (await runServerExcelSync(worksheetDataList, templateToUse, importMeta)) return;
+    const handled = await runServerExcelSync(worksheetDataList, templateToUse, importMeta);
+    if (handled) return handled;
     // Stale / export-clock guard (open item 9, STAGE1 Step 0): compare the workbook's
     // hidden export stamp against the newest export stamp our markers carry. An OLDER
     // file (restored/outdated copy) must never silently overwrite newer app work.
@@ -19069,6 +19084,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
       const itemColumnIndex = headerRow.indexOf('Item');
       const entityIndex = headerRow.indexOf('Entity');
       const notesIndex = headerRow.indexOf('Notes');
+      importMeta?.notes?.push(...namelessRowNotes({ sheetName, headerRow, jsonData })); // skipped below
 
       // Collect all item names from Excel for deletion detection
       const scopeKey = `${matchedModuleId}-${matchedCategory.id}`;
@@ -19159,7 +19175,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
         if (matchedSurveyMarkerKey) {
           // Update existing surveyMarker
           const key = matchedSurveyMarkerKey;
-          const ann = newSurveyMarkers[key];
+          const ann = copyMarkerForImport(newSurveyMarkers[key]);
           let changed = false;
           // True 3-way merge (Amendment #6): when the plan computed which fields EXCEL
           // changed since the baseline, only those fields may be written — app-only
@@ -19639,7 +19655,8 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
     // KAL-309: registered Supabase-backed docs go through the server-authoritative
     // path (mirrors the KAL-308a split). It returns true when it handled the import;
     // local-only / unregistered docs fall through to today's inline apply UNCHANGED.
-    if (await runServerExcelSync(worksheetDataList, templateToUse, importMeta)) return;
+    const handled = await runServerExcelSync(worksheetDataList, templateToUse, importMeta);
+    if (handled) return handled;
     // Stale / export-clock guard (open item 9, STAGE1 Step 0): an auto-triggered import
     // from a workbook that is OLDER than our latest export (or carries no readable
     // export stamp) is refused outright — no writes, no deletes. The user can still
@@ -19721,6 +19738,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
       const itemColumnIndex = headerRow.indexOf('Item');
       const entityIndex = headerRow.indexOf('Entity');
       const notesIndex = headerRow.indexOf('Notes');
+      importMeta?.notes?.push(...namelessRowNotes({ sheetName, headerRow, jsonData })); // skipped below
 
       // Collect all item names from Excel for deletion detection
       const scopeKey = `${matchedModuleId}-${matchedCategory.id}`;
@@ -19811,7 +19829,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
         if (matchedSurveyMarkerKey) {
           // Update existing surveyMarker
           const key = matchedSurveyMarkerKey;
-          const ann = newSurveyMarkers[key];
+          const ann = copyMarkerForImport(newSurveyMarkers[key]);
           let changed = false;
           // True 3-way merge (Amendment #6): when the plan computed which fields EXCEL
           // changed since the baseline, only those fields may be written — app-only
@@ -20327,7 +20345,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
   }, [surveyMarkers, items, setItems, setAnnotations, scale, setAnnotationsByPage, markExcelSyncCheckpoint, pdfFile, pdfId, runServerExcelSync, askConfirm]);
 
   // Helper: Create new template with added checklist items from new columns
-  const handleCreateNewTemplateFromColumns = useCallback(async (newColumnsByCategory, templateName) => {
+  const handleCreateNewTemplateFromColumns = useCallback(async (newColumnsByCategory, templateName, workbookId = null) => {
     const timestamp = new Date().toISOString();
     const newTemplateId = `tpl-${Date.now()}`;
 
@@ -20391,6 +20409,8 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
     const { supabaseId: _omitSupabaseId, ...templateWithoutSupabaseId } = selectedTemplate;
     const newTemplate = {
       ...templateWithoutSupabaseId,
+      // The workbook stays registered under the old template until the next push.
+      ...(workbookId ? { excelWorkbookFrom: { workbookId, templateId: workbookTemplateId(selectedTemplate, workbookId) } } : {}),
       id: newTemplateId,
       name: newName,
       modules: clonedModules,
@@ -20752,6 +20772,13 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
     return newTemplate;
   }, [selectedTemplate, templates, onTemplatesChange, onRefetchTemplates, createSupabaseTemplate, sanitizeTemplateConfig]);
 
+  // Say once what an import could not read, or kept although it looks wrong.
+  const toldImportNotesRef = useRef(new Set());
+  const tellImportNotes = useCallback((importMeta) => {
+    const message = importNotesMessage(importMeta?.notes, toldImportNotesRef.current);
+    if (message) showToast(message, 'warn');
+  }, []);
+
   // Handler for new columns modal decision
   const handleNewColumnsDecision = useCallback(async (decision, templateName) => {
     if (!pendingNewColumns) return;
@@ -20760,7 +20787,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
     let templateToUse = selectedTemplate;
 
     if (decision === 'newTemplate') {
-      templateToUse = await handleCreateNewTemplateFromColumns(newColumnsByCategory, templateName);
+      templateToUse = await handleCreateNewTemplateFromColumns(newColumnsByCategory, templateName, importMeta?.workbookId);
     } else if (decision === 'modifyTemplate') {
       // Modify the current template and persist to Supabase
       templateToUse = await handleModifyCurrentTemplate(newColumnsByCategory);
@@ -20780,11 +20807,12 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
     } else {
       await executeExcelImport(worksheetDataList, templateToUse, importMeta || null);
     }
+    tellImportNotes(importMeta);
 
     // Clean up
     setPendingNewColumns(null);
     setShowNewColumnsModal(false);
-  }, [pendingNewColumns, selectedTemplate, handleCreateNewTemplateFromColumns, handleModifyCurrentTemplate, executeExcelImport, executeAutoExcelImport]);
+  }, [pendingNewColumns, selectedTemplate, handleCreateNewTemplateFromColumns, handleModifyCurrentTemplate, executeExcelImport, executeAutoExcelImport, tellImportNotes]);
 
   const handleSyncFromExcel = useCallback(async (options = null) => {
     // The open-time silent import (loadLatestSurveyData) calls this with
@@ -20844,6 +20872,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
         const importMeta = {
           workbookExportStamp: readWorkbookExportStamp(workbook), trigger: importTrigger,
           workbookId: importReg.workbookId, syncToken: importReg.syncToken,
+          notes: [], // what could not be read, or looks wrong (excelImportNotes)
         };
         if (belongsToAnotherSurvey(readWorkbookSurvey(workbook), pdfFile?.id)) {
           if (!options?.silent) showToast('This Excel file belongs to another survey that uses the same template, so nothing was imported. Export this survey to its own file.', 'warn');
@@ -20851,6 +20880,9 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
         }
         const importSheetMap = readSheetMap(workbook);
         const importColumnMap = readColumnMap(workbook);
+        const renamedSheets = matchRenamedSheets({
+          worksheets: workbook.worksheets, modules: selectedTemplate.modules || selectedTemplate.spaces || [], sheetMap: importSheetMap
+        });
 
         // Phase 1: Parse worksheets and detect new columns
         const allNewColumns = {}; // { categoryId: { displayName, columns: [{ columnIndex, text }] } }
@@ -20878,18 +20910,27 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
           if (jsonData.length < 1) return; // No header row at all
 
           // A kit may rename system columns (Item -> Door); import reads the standard names.
-          jsonData[0] = toStandardHeaders(jsonData[0], getExportKit(selectedTemplate?.exportKitId), getExportKit(DEFAULT_EXPORT_KIT_ID));
+          jsonData[0] = takeHeaderRow(jsonData, getExportKit(selectedTemplate?.exportKitId), getExportKit(DEFAULT_EXPORT_KIT_ID));
           const headerRow = jsonData[0];
 
           // The hidden sheet list first (renamed categories still match), then the name rule.
           const sheetMatch = matchSheetToCategory({
             sheetName, modules: selectedTemplate.modules || selectedTemplate.spaces || [], sheetMap: importSheetMap
-          });
-          if (!sheetMatch) return;
+          }) || renamedSheets.get(sheetName);
+          if (!sheetMatch) {
+            const note = unmatchedSheetNote({ sheetName, jsonData, sheetMap: importSheetMap });
+            if (note) importMeta.notes.push(note);
+            return;
+          }
           const { category: matchedCategory, moduleId: matchedModuleId, moduleName: matchedModuleName } = sheetMatch;
           // A checklist item renamed in the app keeps its column (hidden column list).
-          renameMovedHeaders(headerRow, { sheetName, checklistItems: matchedCategory.checklist || [], columnMap: importColumnMap });
-          blankPlaceHeaders(headerRow, { sheetName, workbook });
+          renameMovedHeaders(headerRow, { sheetName: sheetMatch.exportedSheetName || sheetName, checklistItems: matchedCategory.checklist || [], columnMap: importColumnMap });
+          importMeta.notes.push(...unreadColumnNotes({ sheetName, headerRow, jsonData }), ...oddAnswerNotes({
+            sheetName, headerRow, jsonData, checklistItems: matchedCategory.checklist || [],
+            answerSet: answerSetFor(selectedTemplate), markers: surveyMarkersRef.current
+          }));
+          // Last, so the notes above still see these columns' names.
+          blankPlaceHeaders(headerRow, { sheetName: sheetMatch.exportedSheetName || sheetName, workbook });
 
           // Detect column changes: new columns, removed columns, and reordering
           const checklistItems = matchedCategory.checklist || [];
@@ -20978,7 +21019,15 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
         }
 
         // No new columns, proceed with normal import
-        await executeExcelImport(worksheetDataList, selectedTemplate, importMeta);
+        const imported = await executeExcelImport(worksheetDataList, selectedTemplate, importMeta);
+        if (imported === PULL_BEFORE_PUSH.REFUSED) return imported;
+        // A push rebuilds the workbook, so it would delete what was not read.
+        const holdMessage = options?.beforePush ? pushHoldMessage(importMeta.notes) : '';
+        if (holdMessage) {
+          showToast(holdMessage, 'warn');
+          return PULL_BEFORE_PUSH.REFUSED;
+        }
+        tellImportNotes(importMeta);
         return PULL_BEFORE_PUSH.DONE;
 
       } catch (error) {
@@ -20988,7 +21037,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
       }
     }
     return PULL_BEFORE_PUSH.FAILED;
-  }, [selectedTemplate, graphClient, ensureFreshToken, executeExcelImport, pdfFile?.id]);
+  }, [selectedTemplate, graphClient, ensureFreshToken, executeExcelImport, pdfFile?.id, tellImportNotes]);
 
   readLinkedWorkbookVersionRef.current = (targetPath) => readWorkbookVersion(selectedTemplate?.isOneDrive
     ? { oneDriveFileId: oneDriveFileId || selectedTemplate.oneDriveFileId || null, getDriveItem: (id) => getFileETag(graphClient, id, linkedWorkbookDriveId) }
@@ -21012,7 +21061,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
           showToast('Choose what to do with the new Excel columns, then push again.', 'warn');
         } else if (status === PULL_BEFORE_PUSH.FOREIGN) {
           showToast('This Excel file belongs to another survey that uses the same template, so nothing was pushed. Export this survey to its own file.', 'warn');
-        } else if (!silent) {
+        } else if (!silent && status !== PULL_BEFORE_PUSH.REFUSED) { // refused: its own message is on screen
           showToast('Couldn\u2019t read Excel\u2019s latest changes, so nothing was pushed. Try again.', 'warn');
         }
         return;
@@ -21121,6 +21170,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
         const importMeta = {
           workbookExportStamp: readWorkbookExportStamp(workbook), trigger: 'auto',
           workbookId: importReg.workbookId, syncToken: importReg.syncToken,
+          notes: [], // what could not be read, or looks wrong (excelImportNotes)
         };
         if (belongsToAnotherSurvey(readWorkbookSurvey(workbook), pdfFile?.id)) {
           setLastSyncMessage('This Excel file belongs to another survey');
@@ -21129,6 +21179,9 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
         }
         const importSheetMap = readSheetMap(workbook);
         const importColumnMap = readColumnMap(workbook);
+        const renamedSheets = matchRenamedSheets({
+          worksheets: workbook.worksheets, modules: selectedTemplate.modules || selectedTemplate.spaces || [], sheetMap: importSheetMap
+        });
 
         // Phase 1: Parse worksheets and detect new columns
         const allNewColumns = {};
@@ -21155,18 +21208,27 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
           if (jsonData.length < 1) return; // No header row at all
 
           // A kit may rename system columns (Item -> Door); import reads the standard names.
-          jsonData[0] = toStandardHeaders(jsonData[0], getExportKit(selectedTemplate?.exportKitId), getExportKit(DEFAULT_EXPORT_KIT_ID));
+          jsonData[0] = takeHeaderRow(jsonData, getExportKit(selectedTemplate?.exportKitId), getExportKit(DEFAULT_EXPORT_KIT_ID));
           const headerRow = jsonData[0];
 
           // The hidden sheet list first (renamed categories still match), then the name rule.
           const sheetMatch = matchSheetToCategory({
             sheetName, modules: selectedTemplate.modules || selectedTemplate.spaces || [], sheetMap: importSheetMap
-          });
-          if (!sheetMatch) return;
+          }) || renamedSheets.get(sheetName);
+          if (!sheetMatch) {
+            const note = unmatchedSheetNote({ sheetName, jsonData, sheetMap: importSheetMap });
+            if (note) importMeta.notes.push(note);
+            return;
+          }
           const { category: matchedCategory, moduleId: matchedModuleId, moduleName: matchedModuleName } = sheetMatch;
           // A checklist item renamed in the app keeps its column (hidden column list).
-          renameMovedHeaders(headerRow, { sheetName, checklistItems: matchedCategory.checklist || [], columnMap: importColumnMap });
-          blankPlaceHeaders(headerRow, { sheetName, workbook });
+          renameMovedHeaders(headerRow, { sheetName: sheetMatch.exportedSheetName || sheetName, checklistItems: matchedCategory.checklist || [], columnMap: importColumnMap });
+          importMeta.notes.push(...unreadColumnNotes({ sheetName, headerRow, jsonData }), ...oddAnswerNotes({
+            sheetName, headerRow, jsonData, checklistItems: matchedCategory.checklist || [],
+            answerSet: answerSetFor(selectedTemplate), markers: surveyMarkersRef.current
+          }));
+          // Last, so the notes above still see these columns' names.
+          blankPlaceHeaders(headerRow, { sheetName: sheetMatch.exportedSheetName || sheetName, workbook });
 
           // Detect column changes: new columns, removed columns, and reordering
           const checklistItems = matchedCategory.checklist || [];
@@ -21254,7 +21316,8 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
         }
 
         // No new columns, proceed with auto-sync import
-        await executeAutoExcelImport(worksheetDataList, selectedTemplate, importMeta);
+        const imported = await executeAutoExcelImport(worksheetDataList, selectedTemplate, importMeta);
+        if (imported !== PULL_BEFORE_PUSH.REFUSED) tellImportNotes(importMeta);
 
         // Ingest settled (local files only): if Excel is provably closed, flush
         // queued Row IDs into column A — fire-and-forget; the flush module
@@ -21269,7 +21332,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
         setTimeout(() => setLastSyncMessage(''), 5000);
       }
     }
-  }, [addHistoryCheckpoint, selectedTemplate, graphClient, executeAutoExcelImport, pdfFile?.id]);
+  }, [addHistoryCheckpoint, selectedTemplate, graphClient, executeAutoExcelImport, pdfFile?.id, tellImportNotes]);
 
   // Set up file watcher when Excel file is linked
   useEffect(() => {
@@ -23842,9 +23905,9 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
   // frontier cursor and runs the same per-marker field-level reducer the import
   // executors use — NEVER a full-map apply, NEVER the local matcher. A failed fetch
   // uses capped exponential backoff (F12 — no infinite loop).
-  const reconcileExcelSync = useCallback(async () => {
+  const reconcileExcelSync = useCallback(async (syncTemplateId = null) => {
     const documentId = pdfFile?.id || null;
-    const templateId = selectedTemplate?.supabaseId || selectedTemplate?.id || null;
+    const templateId = syncTemplateId || selectedTemplate?.supabaseId || selectedTemplate?.id || null;
     if (!documentId || !templateId) return;
     const sinceRevision = readFrontier({ getMeta: excelSyncMetaGet, templateId });
     const { ops, error } = await fetchSince({ supabaseClient: supabase, documentId, templateId, sinceRevision });

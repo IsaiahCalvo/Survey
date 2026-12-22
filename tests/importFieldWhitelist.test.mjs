@@ -9,10 +9,18 @@ import assert from 'node:assert/strict';
 import {
   IMPORTABLE_MARKER_FIELDS,
   GEOMETRY_FIELDS,
+  copyMarkerForImport,
   forceUnplacedImportedMarker,
   freezeGeometryFromOriginal,
   pickImportableFields,
 } from '../src/services/importFieldWhitelist.js';
+import * as Y from 'yjs';
+import {
+  createSurveyMarkerCaptureState,
+  docToSurveyMarkers,
+  recordSurveyMarkerDelivery,
+  syncSurveyMarkersToDoc,
+} from '../src/services/annotationDocStore.js';
 
 test('geometry fields are never in the importable set', () => {
   for (const g of GEOMETRY_FIELDS) {
@@ -66,4 +74,23 @@ test('pickImportableFields drops geometry and unknown keys', () => {
     bogusField: true,
   });
   assert.deepEqual(patch, { name: 'A', note: { text: 'hi' } });
+});
+
+test('an answer and note an import writes to its copy of a marker reach the saved document', () => {
+  const doc = new Y.Doc();
+  const viewer = createSurveyMarkerCaptureState();
+  const opts = { origin: 'local', fieldMaps: true, viewer };
+  syncSurveyMarkersToDoc(doc, { m1: { id: 'm1', name: 'Door 101', checklistResponses: { c1: { selection: 'Y' } }, note: { text: 'old' } } }, opts);
+  const screen = docToSurveyMarkers(doc);
+  recordSurveyMarkerDelivery(viewer, screen);
+
+  const copy = copyMarkerForImport(screen.m1);
+  copy.checklistResponses.c1 = { ...copy.checklistResponses.c1, selection: 'N' };
+  copy.note.text = 'new';
+  syncSurveyMarkersToDoc(doc, { ...screen, m1: { ...copy } }, opts);
+
+  const saved = docToSurveyMarkers(doc).m1;
+  assert.equal(saved.checklistResponses.c1.selection, 'N');
+  assert.equal(saved.note.text, 'new');
+  assert.equal(screen.m1.checklistResponses.c1.selection, 'Y');
 });

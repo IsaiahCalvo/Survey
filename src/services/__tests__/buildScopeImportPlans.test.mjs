@@ -308,3 +308,61 @@ test('resolveUpdatedCategory falls back when template no longer has the category
   });
   assert.ok(plans.size >= 1);
 });
+
+test('Notes, Entity and Item columns gone from the sheet → not read, never "cleared" (KAL-971)', async () => {
+  const token = await generateRowIdToken({ keyId: KEY_ID, secret: SECRET, documentId: DOC, scopeId: SCOPE, markerId: 'm1' });
+  const surveyMarkers = { m1: await markerWithRecord('m1', { item: 'Door 12', notes: 'Was locked' }) };
+  const shortHeader = ['Row ID', 'Locked?'];
+  const run = (appValues) => buildScopeImportPlans({
+    worksheetDataList: [{ jsonData: [shortHeader, [token, 'N']], headerRow: shortHeader, matchedCategory: { id: CATEGORY }, matchedModuleId: MODULE }],
+    surveyMarkers, templateToUse, documentId: DOC, resolveSecret, appValuesByMarkerId: appValues
+  });
+
+  const server = (await run(null)).get(scopeKeyFor(MODULE, CATEGORY)).byRowIndex.get(1);
+  assert.deepEqual(server.changedFields, ['answer:chk-1']);
+
+  // The app changed the note since the last sync: still no conflict with a missing column.
+  const local = (await run({ m1: rowValuesFor({ item: 'Door 12', notes: 'Now open' }) }))
+    .get(scopeKeyFor(MODULE, CATEGORY)).byRowIndex.get(1);
+  assert.equal(local.action, 'apply');
+  assert.deepEqual(local.excelChangedFields, ['answer:chk-1']);
+
+  // The last-sync memory of the unread fields stays, so the column coming back is no change.
+  const before = surveyMarkers.m1.excelSync.fieldFingerprints;
+  const after = server.identityRecord.fieldFingerprints;
+  for (const key of ['item', 'entity', 'notes', 'changedBy', 'changedDate']) assert.equal(after[key], before[key]);
+  assert.notEqual(after.answers['chk-1'], before.answers['chk-1']);
+});
+
+test('a checklist column gone from the sheet → its answers are not read as cleared (KAL-971)', async () => {
+  const token = await generateRowIdToken({ keyId: KEY_ID, secret: SECRET, documentId: DOC, scopeId: SCOPE, markerId: 'm1' });
+  const surveyMarkers = { m1: await markerWithRecord('m1', { item: 'Door 12' }) };
+  const shortHeader = headerRow.filter((h) => h !== 'Locked?');
+  const plans = await buildScopeImportPlans({
+    worksheetDataList: [{
+      jsonData: [shortHeader, [token, 'IC', '6/8/2026', 'Door 12', 'North', 'Changed note']],
+      headerRow: shortHeader, matchedCategory: { id: CATEGORY }, matchedModuleId: MODULE
+    }],
+    surveyMarkers, templateToUse, documentId: DOC, resolveSecret
+  });
+  const decision = plans.get(scopeKeyFor(MODULE, CATEGORY)).byRowIndex.get(1);
+  assert.deepEqual(decision.changedFields, ['notes']);
+});
+
+test('a line that left the template does not make its old answer a change (KAL-971)', async () => {
+  // "Create new template" / "Modify this template" after a header was renamed: the old
+  // line is gone, the new one takes the column.
+  const token = await generateRowIdToken({ keyId: KEY_ID, secret: SECRET, documentId: DOC, scopeId: SCOPE, markerId: 'm1' });
+  const surveyMarkers = { m1: await markerWithRecord('m1', { item: 'Door 12' }) };
+  const renamedHeader = headerRow.map((h) => (h === 'Locked?' ? 'Locked and tested?' : h));
+  const plans = await buildScopeImportPlans({
+    worksheetDataList: [{
+      jsonData: [renamedHeader, excelRowFor(token, { item: 'Door 12', answer: 'N' })],
+      headerRow: renamedHeader, matchedCategory: { id: CATEGORY }, matchedModuleId: MODULE
+    }],
+    surveyMarkers,
+    templateToUse: { modules: [{ id: MODULE, categories: [{ id: CATEGORY, checklist: [{ id: 'chk-new', text: 'Locked and tested?' }] }] }] },
+    documentId: DOC, resolveSecret
+  });
+  assert.deepEqual(plans.get(scopeKeyFor(MODULE, CATEGORY)).byRowIndex.get(1).changedFields, ['answer:chk-new']);
+});

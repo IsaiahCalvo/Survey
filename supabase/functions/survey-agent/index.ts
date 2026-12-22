@@ -74,7 +74,7 @@ import {
   restWhenNearCap,
 } from '../_shared/surveyAgentModels.js';
 import { GUEST_REFUSED_MESSAGE, isGuestUser } from '../_shared/guestSession.js';
-import { chatBodyFor, chatHoldMicros, creditProviderFor, holdCredit, refusesTemperature } from '../_shared/aiCredit.js';
+import { billedAudioSeconds, chatBodyFor, chatHoldMicros, creditProviderFor, holdCredit, refusesTemperature, transcribeSeconds } from '../_shared/aiCredit.js';
 import {
   SURVEY_AGENT_LIVE_DEFAULT,
   SURVEY_AGENT_LIVE_LIMITS,
@@ -587,9 +587,8 @@ Deno.serve(async (req) => {
         ? `Inspección de obra. Palabras y nombres: ${hints}.`
         : `Construction site survey. Words and item names: ${hints}.`);
     }
-    const seconds = Math.min(600, Math.max(1, Number(body.duration_ms || 0) / 1000 || bytes.length / 4000));
-    const heardCost = Math.ceil(seconds * t.microsPerSecond);
-    const settle = await holdCredit(admin, { provider: creditFor(t.url), micros: heardCost, app: 'survey-agent' });
+    const length = transcribeSeconds({ durationMs: body.duration_ms, bytes: bytes.length });
+    const settle = await holdCredit(admin, { provider: creditFor(t.url), micros: Math.ceil(length.hold * t.microsPerSecond), app: 'survey-agent' });
     if (!settle) return json(429, { error: 'credit_used_up' });
     let res: Response;
     try {
@@ -612,6 +611,8 @@ Deno.serve(async (req) => {
       await settle(0);
       return json(502, { error: 'transcription_failed' });
     }
+    const seconds = billedAudioSeconds(out.usage) ?? length.cost;
+    const heardCost = Math.ceil(seconds * t.microsPerSecond);
     await settle(heardCost);
     await admin.rpc('record_survey_agent_usage', {
       p_user_id: user.id, p_input_tokens: 0, p_output_tokens: 0, p_cost_micros: heardCost,
@@ -727,22 +728,23 @@ Deno.serve(async (req) => {
       const chain = modelRest.available(provider.models);
       let waited = false;
       let askedAgain = false;
-      let droppedTemperature = false;
+      // Per model: a fallback must not go to the default of 1 because the
+      // model before it takes no temperature (#2187).
+      const noTemperature = new Set<string>();
       for (let i = 0; i < chain.length; i += 1) {
         const model = chain[i];
         try {
           res = await fetch(`${provider.baseUrl}/chat/completions`, {
             method: 'POST',
             headers: { Authorization: `Bearer ${provider.key}`, 'Content-Type': 'application/json' },
-            body: JSON.stringify(chatBodyFor(credit, { model, ...request, ...reasoningFor(model) })),
+            body: JSON.stringify(chatBodyFor(credit, { model, ...request, ...reasoningFor(model) }, noTemperature)),
           });
         } catch (err) {
           console.error('[survey-agent] model call failed', err);
           return json(502, { error: 'model_unavailable' });
         }
-        if (!droppedTemperature && res.status === 400 && refusesTemperature(400, await res.clone().text())) {
-          droppedTemperature = true;
-          delete (request as { temperature?: number }).temperature;
+        if (!noTemperature.has(model) && res.status === 400 && refusesTemperature(400, await res.clone().text())) {
+          noTemperature.add(model);
           res = null;
           i -= 1;
           continue;

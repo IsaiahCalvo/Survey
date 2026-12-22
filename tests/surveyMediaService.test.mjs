@@ -15,6 +15,7 @@ import {
   migrateLegacyNoteMedia,
   noteHasLegacyMedia,
   normalizeNoteMedia,
+  notMediaMessage,
   removeSurveyMediaForDocument,
   sanitizeMarkerSegment,
   uploadSurveyMedia,
@@ -84,6 +85,14 @@ function imageTools(dims = {}) {
 afterEach(() => {
   __setSurveyMediaClientForTests(null);
   __setSurveyMediaImageToolsForTests(null);
+});
+
+describe('notMediaMessage', () => {
+  it('names the one file, or counts several, in one line', () => {
+    assert.equal(notMediaMessage([{ name: 'Door schedule.pdf' }]), '"Door schedule.pdf" is not a photo, video or audio recording.');
+    assert.equal(notMediaMessage([{ name: '' }]), '"That file" is not a photo, video or audio recording.');
+    assert.equal(notMediaMessage([{ name: 'a.pdf' }, { name: 'b.xlsx' }]), '2 files are not photos, videos or audio recordings.');
+  });
 });
 
 describe('classifyMediaFile', () => {

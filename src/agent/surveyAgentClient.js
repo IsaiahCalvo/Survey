@@ -19,6 +19,7 @@ const ERROR_TEXT = {
   live_unavailable: 'Live talk could not connect. Try again in a moment.',
   model_unavailable: 'The AI model is down right now. Try again in a few minutes.',
   server_error: 'The Survey agent had a problem on our side. Try again in a moment.',
+  nothing_heard: 'I did not hear any words. Say it again, or type it.',
   transcription_failed: 'Could not write down what you said. Try again, or type it.',
   transcription_not_set_up: 'Hearing you is not set up on the server yet. Type it instead.',
   audio_too_large: 'That recording is too long. Say it in shorter parts.',

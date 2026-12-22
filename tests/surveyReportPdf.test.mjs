@@ -50,3 +50,40 @@ test('an issue row taller than a page is split across pages, nothing dropped', a
   assert.ok(doc.getPageCount() >= 3, `pages: ${doc.getPageCount()}`);
   if (process.env.SURVEY_REPORT_PDF_OUT) writeFileSync(`${process.env.SURVEY_REPORT_PDF_OUT}/tall-row.pdf`, bytes);
 });
+
+// KAL-971: names in other scripts printed as "?" in the report.
+const drawnText = async (bytes) => {
+  const { getDocument } = await import('pdfjs-dist/legacy/build/pdf.mjs');
+  const doc = await getDocument({ data: new Uint8Array(bytes), isEvalSupported: false, verbosity: 0 }).promise;
+  let out = '';
+  for (let n = 1; n <= doc.numPages; n += 1) {
+    out += `${(await (await doc.getPage(n)).getTextContent()).items.map((i) => i.str).join('')}\n`;
+  }
+  return out;
+};
+
+test('names in other scripts print as typed, and a long one wraps with nothing lost', async () => {
+  const long = '消防栓检查记录'.repeat(20);
+  const other = {
+    name: 'Проверка дверей',
+    modules: [{ id: 'm', name: 'M', categories: [{ id: 'c', name: 'Łódź 防火門', checklist: [{ id: 'q', text: 'Замок ✓ → 5″' }] }] }],
+  };
+  const items = {
+    a: { name: 'Θύρα 1', categoryId: 'c', checklistResponses: { q: { selection: 'N' } } },
+    b: { name: long, categoryId: 'c', checklistResponses: { q: { selection: 'N' } } },
+  };
+  const bytes = await buildSurveyReportPdf(PDFLib, { template: other, markers: items, kit: getReportKit('full-report') });
+  if (process.env.SURVEY_REPORT_PDF_OUT) writeFileSync(`${process.env.SURVEY_REPORT_PDF_OUT}/scripts.pdf`, bytes);
+  const drawn = await drawnText(bytes);
+  for (const word of ['Проверка', 'дверей', 'Łódź', '防火門', 'Θύρα', 'Замок', '✓', '→', '″']) {
+    assert.ok(drawn.includes(word), `"${word}" is on the page`);
+  }
+  assert.equal(drawn.match(/[消防栓检查记录]/g).filter((c) => c === '栓').length, 20, 'every character of the long name is drawn');
+  assert.ok(!drawn.includes('?'), 'no letter became a "?"');
+});
+
+test('a plain Latin report embeds no extra font', async () => {
+  const plain = { x: { name: 'Door 1 – naïve “A”', categoryId: 'c0', checklistResponses: { b: { selection: 'N' } } } };
+  const bytes = await buildSurveyReportPdf(PDFLib, { template, markers: plain, kit: getReportKit('full-report') });
+  assert.ok(bytes.length < 20000, `size: ${bytes.length}`);
+});

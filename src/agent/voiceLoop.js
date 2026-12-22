@@ -14,6 +14,12 @@ import { normalizeItemName } from '../../supabase/functions/_shared/surveyAgentS
  *   'end'     speech ended after a pause; send the clip,
  *   'discard' it was only a short noise (a door bang, a cough),
  *   null      nothing changed.
+ *
+ * coldMs: for this long after it is made the gate has heard no quiet yet, so
+ * a voice already talking would be learned as the noise and its first words
+ * dropped (#2234). In that time it judges by how much the level moves: a
+ * voice dips between syllables, a machine does not. `cold` is true while it
+ * does, and a start then means the clip began with the first frame.
  */
 export function createSpeechGate({
   frameMs = 20,
@@ -26,6 +32,8 @@ export function createSpeechGate({
   minLevel = 0.012,
   floorMs = 3000,
   dropMs = 300,
+  coldMs = 0,
+  coldRatio = 4,
 } = {}) {
   const frames = (ms) => Math.max(1, Math.round(ms / frameMs));
   const startFrames = frames(startMs);
@@ -66,16 +74,58 @@ export function createSpeechGate({
     floor = sorted[Math.floor(sorted.length / 2)];
   };
 
+  // Every level since the gate was made, while it is cold or in a clip that
+  // started cold; null once it has settled.
+  const coldFrames = coldMs > 0 ? frames(coldMs) : 0;
+  let cold = coldFrames ? [] : null;
+  // The quietest tenth so far stands in for the floor: between syllables a
+  // voice falls to the noise under it.
+  const coldFloor = () => cold.slice().sort((a, b) => a - b)[Math.floor(cold.length * 0.1)];
+  // How many of the frames so far were loud once they hold a voice, else 0.
+  const heardCold = () => {
+    const bar = Math.max(minLevel, coldFloor() * coldRatio);
+    let run = 0;
+    let longest = 0;
+    let loudFrames = 0;
+    for (const v of cold) {
+      run = v > bar ? run + 1 : 0;
+      if (run) loudFrames += 1;
+      longest = Math.max(longest, run);
+    }
+    return longest >= startFrames ? loudFrames : 0;
+  };
+
   return {
     get talking() { return talking; },
     get floor() { return floor; },
+    get cold() { return cold !== null && !talking; },
     reset() {
       talking = false; loudRun = 0; quietRun = 0; length = 0; speechFrames = 0; pendingLoud = 0;
     },
     push(level) {
       const value = Number.isFinite(level) ? Math.max(0, level) : 0;
+      // The browser's empty buffers before the mic's first sound are not a quiet room.
+      if (cold && !cold.length && value === 0) return null;
+      if (cold) {
+        cold.push(value);
+        // Only ever down: a long loud word must not become the floor.
+        if (talking) floor = Math.min(floor, coldFloor());
+      }
       const loud = value > Math.max(minLevel, (floor ?? value) * ratio);
       if (!talking) {
+        if (cold) {
+          const loudFrames = heardCold();
+          if (loudFrames) {
+            talking = true;
+            length = cold.length;
+            speechFrames = loudFrames;
+            quietRun = 0;
+            loudRun = 0;
+            floor = coldFloor();
+            return 'start';
+          }
+          if (cold.length >= coldFrames) cold = null;
+        }
         if (loud) {
           loudRun += 1;
           if (loudRun >= startFrames) {
@@ -105,6 +155,13 @@ export function createSpeechGate({
       }
       if (quietRun >= endFrames || length >= maxFrames) {
         const enough = speechFrames >= minSpeechFrames;
+        if (cold) {
+          // The quiet that ended the clip is the first real noise heard.
+          const heard = quietRun >= endFrames ? cold.slice(-quietRun) : [coldFloor()];
+          recent.length = 0;
+          heard.forEach(learn);
+          cold = null;
+        }
         this.reset();
         return enough ? 'end' : 'discard';
       }
@@ -136,9 +193,10 @@ export function heardOwnVoice(heard, spoken) {
 /**
  * The main gate's settings with createBandLevel (measured on mixed site
  * noise, scripts/voice-eval): a lower ratio than the raw-level default,
- * since band-limiting already takes out most machine noise.
+ * since band-limiting already takes out most machine noise. coldMs: people
+ * tap the mic and talk at once.
  */
-export const MAIN_GATE = { ratio: 2 };
+export const MAIN_GATE = { ratio: 2, coldMs: 2000 };
 
 /**
  * Loudness in the speech band (250 to 3500 Hz) instead of the whole signal:
@@ -303,7 +361,18 @@ export function nameRanges(names) {
 }
 
 /**
- * Words for speech to text to expect: the template's checklist and entity
+ * Makers people name out loud on a walk that speech to text otherwise writes
+ * as other words ("Von Doop Rin", "Shader", "Access" for Axis). With these in
+ * the hint, 15 of 16 noisy clips had the brand right; without, 4 (#2205).
+ * Keep it this short: each one is a word a bad clip can turn into.
+ */
+export const HARDWARE_BRANDS = Object.freeze(['Von Duprin', 'Schlage', 'LCN', 'Axis', 'Notifier', 'HID', 'Bosch', 'Assa Abloy', 'Sargent']);
+// Whisper reads only the last 224 tokens of a hint. Past this many characters
+// the brands are left out, so they never cost a checklist word or an item name.
+const MAX_HINT_CHARS = 700;
+
+/**
+ * Words for speech to text to expect: the makers above, the template's checklist and entity
  * words, then the item names, as ranges where they run in order. Whisper
  * keeps only the end of a long hint, so the likeliest names go last, one by
  * one: the items worked on in this chat (recent, oldest first) and then the
@@ -343,7 +412,13 @@ export function transcriptionHints(bridge, { maxNames = 12, maxWords = 16, maxLi
   }
   const all = [...byKey.values()];
   const rest = nameRanges(all).filter((r) => !seen.has(r.toLowerCase())).slice(0, Math.max(0, maxNames - likely.length));
-  return [...words, ...rest, ...likely.reverse()];
+  const own = [...words, ...rest, ...likely.reverse()];
+  if (!own.length) return own;
+  // First, so "Axis" comes before a checklist's "Access points" (which turned
+  // Axis into Access), and they are the first to go when a hint is cut.
+  const brands = HARDWARE_BRANDS.filter((b) => !seen.has(b.toLowerCase()) && !byKey.has(b.toLowerCase()));
+  const withBrands = [...brands, ...own];
+  return withBrands.join(', ').length <= MAX_HINT_CHARS ? withBrands : own;
 }
 
 /**
@@ -361,7 +436,11 @@ export function snapItemNames(text, names) {
   const spoken = new Map();
   for (const name of names || []) {
     const key = normalizeItemName(name);
-    if (key && /\d/.test(key) && /[a-z]/.test(key) && !known.has(key)) known.set(key, String(name));
+    if (key && /\d/.test(key) && /[a-z]/.test(key)) {
+      // Door 42 and Door 4.2 read the same without the dot: neither is put in.
+      const same = known.get(key);
+      known.set(key, known.has(key) && same?.toLowerCase() !== String(name).toLowerCase() ? null : (same ?? String(name)));
+    }
     const parts = key.match(/^([a-z]{2,})(\d+)$/);
     if (parts) {
       if (!spoken.has(parts[2])) spoken.set(parts[2], []);
@@ -396,14 +475,20 @@ export function snapItemNames(text, names) {
     const fits = [...new Set(tries.map((t) => known.get(t)).filter(Boolean))];
     return fits.length === 1 ? fits[0] : null;
   };
+  // "Door four point two" is Door 4.2 and never Door 42: each side of the
+  // point has to match.
+  const pointed = new Map();
+  const pointKey = (value, at) => value.split(at).map(normalizeItemName).join('.');
+  for (const name of names || []) if (/\d\.\d/.test(name || '')) pointed.set(pointKey(String(name), '.'), String(name));
   const words = String(text || '').split(/(\s+)/);
   if (!known.size) return String(text || '');
   const out = [];
   for (let i = 0; i < words.length;) {
     if (/^\s+$/.test(words[i]) || !words[i]) { out.push(words[i]); i += 1; continue; }
     let hit = null;
-    // Up to five words ("d one eighteen", "fire alarm two oh four"), longest first.
-    for (let n = 5; n >= 1 && !hit; n -= 1) {
+    // Up to eight words ("three ten H R fourteen oh nine"), longest first; past
+    // five ("fire alarm two oh four") only a name's own letters and numbers.
+    for (let n = 8; n >= 1 && !hit; n -= 1) {
       const end = i + (n - 1) * 2;
       if (end >= words.length) continue;
       const span = words.slice(i, end + 1).join('');
@@ -411,7 +496,9 @@ export function snapItemNames(text, names) {
       const key = normalizeItemName(core);
       // Spelled letters heard as one word: "F A 204" written "EFA 204".
       const spelled = key.match(/^e([flmnsx][a-z]+\d+)$/)?.[1];
-      const name = known.get(key) || (spelled && known.get(spelled)) || byLongForm(core) || misheard(key);
+      const name = known.get(key)
+        || (pointed.size && / point /i.test(core) && pointed.get(pointKey(core, /\s+point\s+/i)))
+        || (n <= 5 && ((spelled && known.get(spelled)) || byLongForm(core) || misheard(key)));
       if (name) {
         const lead = span.slice(0, span.indexOf(core));
         const tail = span.slice(span.indexOf(core) + core.length);
