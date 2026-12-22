@@ -299,10 +299,10 @@ export const ProfileMenu = ({ userName, userMeta, showArchive = false, showShort
     else setLocalOpen(next);
   };
   const [confirmSignOut, setConfirmSignOut] = useState(false);
-  // Back (Android, or the browser's) closes this menu first (#2261).
-  useBackLayer(open, () => { setOpen(false); setConfirmSignOut(false); });
   const ref = useRef(null);
   const menuRef = useRef(null);
+  // Back (Android, or the browser's) closes this menu first (#2261).
+  useBackLayer(open, () => { setOpen(false); setConfirmSignOut(false); });
   // KAL-66: keyboard focus goes into the menu as it opens and back to this
   // button when it closes (useMenuFocus; mouse/touch unchanged).
   useMenuFocus(menuRef, open);
