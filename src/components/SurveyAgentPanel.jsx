@@ -1784,7 +1784,7 @@ export default function SurveyAgentPanel({
               <div className="survey-agent__bubble">
                 {entry.role === 'error' && <Icon name="warningCircle" size={14} color="currentColor" />}
                 <span>{entry.text}</span>
-                {entry.waiting ? <div className="survey-agent__files" data-testid="survey-agent-waiting">{entry.waiting === 'turn' ? 'Sends after the reply above' : 'Waiting for signal'}</div> : null}
+                {entry.waiting ? <div className="survey-agent__files" data-testid="survey-agent-waiting">{entry.waiting === 'turn' ? 'Sends after the reply above' : waitReasonRef.current === 'busy_try_again' ? 'Waiting to send' : 'Waiting for signal'}</div> : null}
                 {entry.offline ? <div className="survey-agent__files" data-testid="survey-agent-offline-done">{entry.byModel ? 'Read by the model on this device, no signal needed. Check it.' : entry.changes?.length ? 'Done on this device, no signal needed' : 'Answered on this device, no signal needed'}</div> : null}
                 {entry.files?.length ? <div className="survey-agent__files">{entry.files.join(', ')}</div> : null}
               </div>
