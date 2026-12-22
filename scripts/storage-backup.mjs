@@ -107,7 +107,7 @@ export function planBackup(sources, manifest, today = new Date()) {
 export const storedBytes = (manifest) => Object.values(manifest?.objects ?? {})
   .reduce((sum, entry) => sum + (Number(entry.size) || 0), 0);
 
-function supabaseApi({ supabaseUrl, serviceKey, fetchImpl = fetch }) {
+export function supabaseApi({ supabaseUrl, serviceKey, fetchImpl = fetch }) {
   const base = String(supabaseUrl || '').replace(/\/+$/, '');
   if (!base || !serviceKey) throw new Error('SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY are required');
   const headers = { apikey: serviceKey, Authorization: `Bearer ${serviceKey}` };

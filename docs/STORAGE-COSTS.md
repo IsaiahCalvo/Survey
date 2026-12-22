@@ -112,8 +112,9 @@ Do them in this order. None of them is done by the code change itself.
    the drill's check passes: Supabase dashboard > Storage > `storage-backup` >
    select all > delete (or delete the bucket). Frees about 2.3 GB. The bucket
    and its `storage_backup_inventory` function can stay; nothing uses them.
-6. **Before moving to the free plan:** check Storage usage is under 1 GB. The
-   free plan keeps no daily database backups, so set the repo variable
-   `SUPABASE_DAILY_BACKUPS` to `false` (the drill then skips that check) and
-   decide how the database is backed up (the drill restores a fresh dump each
-   week but does not keep it).
+6. **Before moving to the free plan:** check Storage usage is under 1 GB, run
+   "Database backup" by hand once and check it passes (the free plan keeps no
+   daily database backups), then set the repo variable `SUPABASE_DAILY_BACKUPS`
+   to `false`: the weekly drill then checks our own copy instead. The
+   log line of each run says how much it pulled out of Supabase: three nights a
+   week at 80 MB is about 1 GB of the free 5 GB a month.

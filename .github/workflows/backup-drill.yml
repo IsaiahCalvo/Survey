@@ -11,8 +11,9 @@ name: Backup restore drill
 #      Cloudflare R2 ran in the last 8 days and a few sampled files are there
 #      at the right size (scripts/storage-backup.mjs --check; KAL-944).
 # On Supabase's free plan there are no daily backups to list: set the repo
-# variable SUPABASE_DAILY_BACKUPS to 'false' there and step 1 is skipped
-# (docs/STORAGE-COSTS.md). The fresh-dump restore (2) still runs.
+# variable SUPABASE_DAILY_BACKUPS to 'false' there and step 1 checks our own
+# copy in R2 instead (database-backup.yml, KAL-980). The fresh-dump
+# restore (2) still runs.
 # The repo is public, so the log shows counts only and the dump never leaves
 # the runner (no artifacts). On failure it raises one `alert` issue; the next
 # good run closes it. Steps for a real restore: docs/ROLLBACK.md.
@@ -73,6 +74,20 @@ jobs:
             [ "$age" -lt 129600 ] || { echo "Newest daily backup is $((age / 3600)) hours old."; exit 1; }
           fi
 
+      - name: Check our own database copy in R2
+        id: ownbackups
+        if: vars.SUPABASE_DAILY_BACKUPS == 'false'
+        continue-on-error: true
+        shell: bash
+        run: |
+          key="$(curl --fail --silent --show-error -H "Authorization: Bearer $SUPABASE_ACCESS_TOKEN" \
+            "https://api.supabase.com/v1/projects/$SUPABASE_PROJECT_ID/api-keys?reveal=true" \
+            | jq -r '[.[] | select(.name == "service_role" or .type == "secret") | .api_key][0] // empty')"
+          [ -n "$key" ] || { echo "[database-backup] No service key from the Management API."; exit 1; }
+          echo "::add-mask::$key"
+          SUPABASE_URL="https://$SUPABASE_PROJECT_ID.supabase.co" SUPABASE_SERVICE_ROLE_KEY="$key" \
+            node scripts/database-backup.mjs --check
+
       - name: Link production database
         id: link
         continue-on-error: true
@@ -107,6 +122,7 @@ jobs:
         shell: bash
         env:
           BACKUPS: ${{ steps.backups.outcome }}
+          OWN_BACKUPS: ${{ steps.ownbackups.outcome }}
           LINK: ${{ steps.link.outcome }}
           DRILL: ${{ steps.drill.outcome }}
           STORAGE: ${{ steps.storage.outcome }}
@@ -117,6 +133,7 @@ jobs:
           open="$(gh issue list --label alert --state open --search "in:title \"$title\"" --json number --jq '.[0].number // empty')"
           problems=""
           [ "$BACKUPS" = success ] || [ "$BACKUPS" = skipped ] || problems="- Supabase's daily backup list is missing or stale."
+          [ "$OWN_BACKUPS" = success ] || [ "$OWN_BACKUPS" = skipped ] || problems="$(printf '%s\n- Our own database copy in R2 is missing or stale.' "$problems")"
           [ "$LINK" = success ] || problems="$(printf '%s\n- Could not link the production database (token or project id).' "$problems")"
           [ "$LINK" != success ] || [ "$DRILL" = success ] || problems="$(printf '%s\n- The dump did not restore cleanly:\n```\n%s\n```' "$problems" "$(grep '\[backup-drill\]' drill.log 2>/dev/null | tail -n 15)")"
           [ "$STORAGE" = success ] || [ "$STORAGE" = skipped ] || problems="$(printf '%s\n- The storage backup in R2 is stale or unreadable:\n```\n%s\n```' "$problems" "$(grep '\[storage-backup\]' storage.log 2>/dev/null | tail -n 5)")"
