@@ -2271,6 +2271,8 @@ input[type="text"].spaces-region__name-input:focus-visible {
   width: 236px;
   padding: 4px;
   display: grid;
+  /* A long space name is cut short inside the card (KAL-971). */
+  grid-template-columns: minmax(0, 1fr);
 }
 
 .spaces-transfer-menu {
