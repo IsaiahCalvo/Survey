@@ -1,0 +1,153 @@
+#!/usr/bin/env node
+// evals/db/free.mjs — the same playback on a real Supabase Free project.
+//
+//   node evals/db/free.mjs --phases 0x5,100x30,790x10,100x30 --rest-pool 4
+//
+// Makes a project in a Free organization of its own, copies the local stack
+// into it (made-up accounts and rows only), plays the recorded calls back phase
+// by phase (calls a minute x minutes) and prints the machine's own counters
+// each minute. Then it deletes the project. The API can't delete an
+// organization, so the empty one stays and is used again next time.
+//
+// Needs SUPABASE_ACCESS_TOKEN, the local stack and a recording. It refuses to
+// make a project in any organization that isn't on the Free plan, and it only
+// ever deletes a project with its own name in its own organization.
+import { execFileSync, spawnSync } from 'node:child_process';
+import { randomBytes } from 'node:crypto';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { restorableRoles, withoutEmptyCopies } from '../../scripts/backup-drill.mjs';
+import { compareSamples, fetchSample, print } from '../../scripts/database-machine.mjs';
+import { DB } from './run.mjs';
+import { openPlayer, readRecording, sleep } from './play.mjs';
+
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
+const NAME = 'survey-free-plan-test';
+const LOCAL = 'postgresql://postgres:postgres@127.0.0.1:54322/postgres';
+const args = process.argv.slice(2);
+const flag = (name, fallback) => (args.includes(`--${name}`) ? args[args.indexOf(`--${name}`) + 1] : fallback);
+const phases = flag('phases', '0x5,100x30,790x10,100x30').split(',').map((phase) => phase.split('x').map(Number));
+const log = (text) => console.log(`[free] ${new Date().toISOString().slice(11, 19)} ${text}`);
+// The repo's logs are public.
+const hide = (secret) => { if (process.env.GITHUB_ACTIONS) console.log(`::add-mask::${secret}`); return secret; };
+
+async function api(method, route, body) {
+  const res = await fetch(`https://api.supabase.com/v1${route}`, {
+    method, headers: { authorization: `Bearer ${process.env.SUPABASE_ACCESS_TOKEN}`, 'content-type': 'application/json' },
+    body: body && JSON.stringify(body), signal: AbortSignal.timeout(60_000),
+  });
+  const text = await res.text();
+  if (!res.ok) throw new Error(`Supabase ${method} ${route.replace(/projects\/[a-z]{20}/, 'projects/…')}: ${res.status} ${text.slice(0, 300)}`);
+  return text ? JSON.parse(text) : null;
+}
+
+async function freeOrganization() {
+  const found = (await api('GET', '/organizations')).find(({ name }) => name === NAME);
+  const { slug, id } = found || await api('POST', '/organizations', { name: NAME });
+  const organization = slug || id;
+  const { plan, name } = await api('GET', `/organizations/${organization}`);
+  if (plan !== 'free' || name !== NAME) throw new Error(`the test organization is on the "${plan}" plan, not free; nothing made`);
+  log(`${found ? 'using' : 'made'} a separate organization on the ${plan} plan`);
+  return organization;
+}
+
+const mine = async (organization) => (await api('GET', '/projects'))
+  .filter((project) => project.name === NAME && [project.organization_slug, project.organization_id].includes(organization));
+
+async function deleteMine(organization) {
+  for (const { id, ref } of await mine(organization)) {
+    await api('DELETE', `/projects/${ref || id}`);
+    log('deleted the test project');
+  }
+}
+
+async function makeProject(organization) {
+  const password = hide(randomBytes(24).toString('hex'));
+  const made = await api('POST', '/projects', { name: NAME, organization_slug: organization, db_pass: password, region: 'us-east-1' });
+  const ref = hide(made.ref || made.id);
+  for (let i = 0; ; i += 1) {
+    const { status } = await api('GET', `/projects/${ref}`);
+    if (status === 'ACTIVE_HEALTHY') break;
+    if (i > 60 || /FAILED|REMOVED/.test(status)) throw new Error(`the project is ${status}`);
+    await sleep(10_000);
+  }
+  const keys = await api('GET', `/projects/${ref}/api-keys?reveal=true`);
+  const key = (name, type) => hide((keys.find((each) => each.name === name) || keys.find((each) => each.type === type)).api_key);
+  const pooler = (await api('GET', `/projects/${ref}/config/database/pooler`)).find(({ database_type: type }) => type === 'PRIMARY');
+  // Port 5432 on the shared pooler is a session of one's own, as psql needs.
+  const env = { PGHOST: pooler.db_host, PGPORT: '5432', PGUSER: pooler.db_user, PGPASSWORD: password, PGDATABASE: 'postgres' };
+  log('the project is up');
+  return { ref, env, url: `https://${ref}.supabase.co`, keys: { anon: key('anon', 'publishable'), service: key('service_role', 'secret') } };
+}
+
+function psql(env, psqlArgs) {
+  const result = spawnSync('psql', ['--no-psqlrc', '--quiet', '-At', '-v', 'ON_ERROR_STOP=1', ...psqlArgs], { env: { ...process.env, ...env }, encoding: 'utf8', maxBuffer: 1 << 28 });
+  if (result.status !== 0) throw new Error(`psql: ${result.stderr.split('\n').filter((line) => /ERROR|FATAL|error/.test(line)).slice(0, 3).join(' / ').slice(0, 500)}`);
+  return result.stdout.trim();
+}
+
+const local = (text) => execFileSync('docker', ['exec', '-i', DB, 'psql', '-U', 'supabase_admin', '-d', 'postgres', '-qAt'], { input: text, encoding: 'utf8', maxBuffer: 1 << 28 }).trim();
+
+// The way Supabase's own guide moves a database, as the restore drill does it.
+function copyLocalInto(env) {
+  const work = fs.mkdtempSync(path.join(os.tmpdir(), 'free-'));
+  const file = (name) => path.join(work, name);
+  const dump = (name, more) => execFileSync('supabase', ['db', 'dump', '--db-url', LOCAL, ...more, '-f', file(name)], { cwd: ROOT, stdio: ['ignore', 'ignore', 'inherit'] });
+  dump('roles.sql', ['--role-only']);
+  dump('schema.sql', []);
+  dump('data.sql', ['--use-copy', '--data-only']);
+  fs.writeFileSync(file('roles.sql'), restorableRoles(fs.readFileSync(file('roles.sql'), 'utf8')));
+  fs.writeFileSync(file('data.sql'), withoutEmptyCopies(fs.readFileSync(file('data.sql'), 'utf8')));
+  psql(env, ['--single-transaction', '-f', file('roles.sql'), '-f', file('schema.sql'), '-c', 'set session_replication_role = replica', '-f', file('data.sql')]);
+  const tables = local("select format('%I.%I', schemaname, tablename) from pg_publication_tables where pubname = 'supabase_realtime'").split('\n').filter(Boolean);
+  const there = psql(env, ['-c', "select format('%I.%I', schemaname, tablename) from pg_publication_tables where pubname = 'supabase_realtime'"]).split('\n');
+  for (const table of tables.filter((name) => !there.includes(name))) psql(env, ['-c', `alter publication supabase_realtime add table ${table}`]);
+  psql(env, ['-c', 'analyze']);
+  fs.rmSync(work, { recursive: true, force: true });
+  log(`copied the made-up data: ${psql(env, ['-c', "select pg_size_pretty(pg_database_size('postgres'))"])}`);
+}
+
+async function main() {
+  if (!process.env.SUPABASE_ACCESS_TOKEN) throw new Error('SUPABASE_ACCESS_TOKEN is needed');
+  const actions = readRecording(path.join(ROOT, '.e2e/db-evals', `${flag('calls', 'recorded')}.json`));
+  const organization = await freeOrganization();
+  await deleteMine(organization);
+  if (args.includes('--delete')) return;
+  try {
+    const { ref, env, url, keys } = await makeProject(organization);
+    process.env.SUPABASE_PROJECT_ID = ref;
+    copyLocalInto(env);
+    await api('PATCH', `/projects/${ref}/postgrest`, { db_schema: 'public,graphql_public,walkthru', db_extra_search_path: 'public,extensions', max_rows: 1000, db_pool: Number(flag('rest-pool', '4')) });
+    log(psql(env, ['-F', ' ', '-c', "select name, setting, unit from pg_settings where name in ('shared_buffers','effective_cache_size','work_mem','max_connections','jit','max_parallel_workers_per_gather')"]).replaceAll('\n', ', '));
+    await sleep(30_000);
+    const player = await openPlayer({ url, keys, actions, seed: Number(flag('seed', '1')) });
+    let last = await fetchSample();
+    const results = [];
+    for (const [rate, minutes] of phases) {
+      const first = last;
+      let watching = true;
+      const watch = (async () => {
+        while (watching) {
+          for (let second = 0; second < 60 && watching; second += 1) await sleep(1000);
+          const next = await fetchSample().catch((error) => { log(error.message); return null; });
+          if (!next) continue;
+          print(`${rate}/min`, compareSamples(last, next), next);
+          last = next;
+        }
+      })();
+      const score = rate ? await player.play(rate, minutes) : await sleep(minutes * 60_000);
+      watching = false;
+      await watch;
+      const { diskOpsPerSecond, diskMBPerSecond, swapPagesPerSecond, busy, held } = compareSamples(first, last);
+      results.push({ rate, minutes, ...score, diskCallsPerSecond: Math.round(diskOpsPerSecond), diskMBPerSecond: Number(diskMBPerSecond.toFixed(2)), swapPagesPerSecond: Math.round(swapPagesPerSecond), processorsUsed: Number(busy.toFixed(3)), heldBack: Number(held.toFixed(3)), freeMB: Math.round(last.availableMB), swapMB: Math.round(last.swapUsedMB) });
+      log(`RESULT ${JSON.stringify(results.at(-1))}`);
+    }
+    await player.close();
+  } finally {
+    await deleteMine(organization);
+  }
+}
+
+main().then(() => process.exit(0), (error) => { console.error(`[free] ${error.message}`); process.exit(1); });

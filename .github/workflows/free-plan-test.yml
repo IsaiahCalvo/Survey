@@ -1,0 +1,58 @@
+name: Free plan test
+# KAL-980 — plays a recorded busy spell against a real Supabase Free project
+# with made-up data, to see if the Free plan's machine can carry the apps.
+# evals/db/free.mjs makes the project in a Free organization of its own and
+# deletes it again. It never touches the live project.
+on:
+  workflow_dispatch:
+    inputs:
+      phases:
+        description: Calls a minute x minutes, in order
+        default: '0x5,100x30,790x10,100x30'
+  push:
+    branches: ['claude/project-thread-a2yz8a']
+    paths:
+      - '.github/workflows/free-plan-test.yml'
+      - 'evals/db/free.mjs'
+      - 'evals/db/play.mjs'
+permissions:
+  contents: read
+concurrency:
+  group: free-plan-test
+  cancel-in-progress: false
+jobs:
+  play:
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    env:
+      WALKTHRU_DIR: ${{ github.workspace }}/.walkthru
+      E2E_EDGE_RUNTIME: 'off'
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/checkout@v7
+        with:
+          repository: isaiahcalvo/walkthu
+          path: .walkthru
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+      - uses: supabase/setup-cli@689adcfb80d947100a1eab127289b97d1fb07b13 # v3.2.0
+        with:
+          version: 2.111.0
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: npm ci
+        working-directory: .walkthru
+      - run: npm run e2e:stack:up
+      - run: node evals/db/walkthru-schema.mjs
+      - name: Record the calls of a busy spell
+        run: node evals/db/run.mjs --label recorded --record
+      - name: Play them back on a real Free project
+        env:
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+        run: node evals/db/free.mjs --phases "${{ inputs.phases || '0x5,100x30,790x10,100x30' }}"
+      - name: Make sure the project is gone
+        if: always()
+        env:
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+        run: node evals/db/free.mjs --delete

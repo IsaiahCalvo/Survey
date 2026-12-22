@@ -1,0 +1,106 @@
+// evals/db/play.mjs — plays the calls run.mjs --record kept back at a steady
+// rate, against any Supabase address. machine.mjs uses it on the local stack,
+// free.mjs on a real free project.
+import fs from 'node:fs';
+import { createClient } from '@supabase/supabase-js';
+import { HEAVY, PASSWORD } from './run.mjs';
+import { ACTION_MIX } from './score.mjs';
+
+const GIVE_UP_MS = 60_000;
+export const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+const roleOf = (authorization = '') => {
+  try { return JSON.parse(Buffer.from(authorization.split('.')[1], 'base64url').toString()).role; } catch { return ''; }
+};
+export const quantile = (sorted, share) => (sorted.length ? sorted[Math.min(sorted.length - 1, Math.floor(sorted.length * share))] : 0);
+
+// The same made-up people arrive at the same moments for the same seed, so two
+// runs differ only by the machine.
+function randomFrom(seed) {
+  let state = seed;
+  return () => {
+    state = (state + 0x6d2b79f5) | 0;
+    let t = Math.imul(state ^ (state >>> 15), 1 | state);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+export function readRecording(file) {
+  const actions = JSON.parse(fs.readFileSync(file, 'utf8')).actions
+    .map(({ name, calls = [] }) => ({ weight: ACTION_MIX[name] || 0, calls: calls.filter((call) => !call.path.startsWith('/auth/v1/token')) }))
+    .filter(({ weight, calls }) => weight && calls.length);
+  if (!actions.length) throw new Error(`no calls in ${file}; run run.mjs --label recorded --record first`);
+  return actions;
+}
+
+/** Signs in and returns `play(rate, minutes)`. `keys` holds the target's own two keys. */
+export async function openPlayer({ url, keys, actions, seed = 1 }) {
+  const random = randomFrom(seed);
+  const weights = actions.reduce((sum, { weight }) => sum + weight, 0);
+  const callsPerAction = actions.reduce((sum, { weight, calls }) => sum + weight * calls.length, 0) / weights;
+  const pick = () => {
+    let at = random() * weights;
+    return actions.find(({ weight }) => (at -= weight) <= 0) || actions[0];
+  };
+
+  const client = createClient(url, keys.anon, { auth: { persistSession: false } });
+  let bearer = '';
+  const signIn = async () => {
+    const { data, error } = await client.auth.signInWithPassword({ email: HEAVY, password: PASSWORD });
+    if (error) throw error;
+    bearer = `Bearer ${data.session.access_token}`;
+  };
+  await signIn();
+  // A token lasts an hour; a long run needs new ones.
+  const renew = setInterval(() => signIn().catch(() => {}), 40 * 60_000);
+  // One listener keeps the change poll running, as any open app does.
+  await new Promise((resolve, reject) => client.channel('machine-eval')
+    .on('postgres_changes', { event: '*', schema: 'public', table: 'documents' }, () => {})
+    .subscribe((status, error) => {
+      if (status === 'SUBSCRIBED') resolve();
+      else if (status !== 'CLOSED') reject(error || new Error(`change poll: ${status}`));
+    }));
+
+  // Each call goes out as the person or the server it was recorded for.
+  const headersFor = (headers) => {
+    const role = roleOf(headers.authorization);
+    const { apikey, authorization, ...rest } = headers;
+    if (role === 'service_role') return { ...rest, apikey: keys.service, authorization: `Bearer ${keys.service}` };
+    return { ...rest, apikey: keys.anon, ...(role ? { authorization: role === 'authenticated' ? bearer : `Bearer ${keys.anon}` } : {}) };
+  };
+
+  const play = async (rate, minutes) => {
+    const waits = [];
+    const statuses = {};
+    const open = new Set();
+    const count = (status) => { statuses[status] = (statuses[status] || 0) + 1; };
+    const send = (call) => {
+      const started = Date.now();
+      const request = fetch(url + call.path, {
+        method: call.method, headers: headersFor(call.headers), body: call.body ? Buffer.from(call.body, 'base64') : undefined, signal: AbortSignal.timeout(GIVE_UP_MS),
+      }).then(async (res) => { await res.arrayBuffer(); count(res.status); }, () => count('no answer'))
+        .then(() => { waits.push(Date.now() - started); open.delete(request); });
+      open.add(request);
+    };
+    const started = Date.now();
+    let sent = 0;
+    while (Date.now() - started < minutes * 60_000) {
+      const { calls } = pick();
+      for (const call of calls) setTimeout(() => { sent += 1; send(call); }, call.at);
+      // Unevenly spaced, as people are, at the asked-for rate on average.
+      const gap = (0.5 + random()) * (callsPerAction / rate) * 60_000;
+      await sleep(Math.min(gap, Math.max(0, started + minutes * 60_000 - Date.now())));
+    }
+    const seconds = (Date.now() - started) / 1000;
+    const sorted = [...waits].sort((a, b) => a - b);
+    return {
+      seconds, askedPerMinute: rate, sentPerMinute: Math.round((sent / seconds) * 60), answered: waits.length, stillWaiting: open.size,
+      failed: Object.entries(statuses).reduce((sum, [status, n]) => sum + (Number(status) < 500 ? 0 : n), 0),
+      refused: Object.entries(statuses).reduce((sum, [status, n]) => sum + (Number(status) >= 400 && Number(status) < 500 ? n : 0), 0),
+      statuses, p50Ms: quantile(sorted, 0.5), p95Ms: quantile(sorted, 0.95), slowestMs: sorted.at(-1) || 0,
+    };
+  };
+  const close = async () => { clearInterval(renew); await client.removeAllChannels(); };
+  return { play, close };
+}

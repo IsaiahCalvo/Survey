@@ -6,6 +6,7 @@
 //   node evals/db/run.mjs --label before    # seed, drive the apps, score
 //   node evals/db/run.mjs --label before-small --cpu 0.1   # same, on a database
 //                                           # held to a tenth of a processor
+//   node evals/db/run.mjs --record          # keep every call, for machine.mjs
 //
 // It drives the real web apps in a browser (Survey from this repo, Walkthru
 // from ../Walkthu or WALKTHRU_DIR) as a signed-in person with a full account,
@@ -27,10 +28,10 @@ const HERE = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(HERE, '../..');
 const WALKTHRU = path.resolve(process.env.WALKTHRU_DIR || path.join(ROOT, '../Walkthu'));
 const OUT = path.join(ROOT, '.e2e/db-evals');
-const DB = 'supabase_db_survey-e2e';
+export const DB = 'supabase_db_survey-e2e';
 const KONG = 'supabase_kong_survey-e2e';
-const PASSWORD = 'Eval-local-only-123!';
-const HEAVY = 'db-eval-1@example.com';
+export const PASSWORD = 'Eval-local-only-123!';
+export const HEAVY = 'db-eval-1@example.com';
 const LIGHT = 'db-eval-2@example.com';
 const SURVEY_URL = 'http://127.0.0.1:5199';
 const WALKTHRU_URL = 'http://127.0.0.1:5288';
@@ -40,9 +41,10 @@ const flag = (name, fallback) => (args.includes(`--${name}`) ? args[args.indexOf
 const label = flag('label', 'run');
 const only = flag('only', '');
 const cpuLimit = Number(flag('cpu', '0'));
+const recordCalls = args.includes('--record');
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
-function readEnv() {
+export function readEnv() {
   const file = path.join(ROOT, '.env.e2e');
   if (!fs.existsSync(file)) throw new Error('no .env.e2e; start the stack with npm run e2e:stack:up');
   const env = Object.fromEntries(fs.readFileSync(file, 'utf8').split('\n').filter((line) => line.includes('='))
@@ -108,7 +110,7 @@ async function serve(env) {
     running.push(child);
     for (let i = 0; i < 120 && !(await up(url)); i += 1) await sleep(500);
   };
-  if (only !== 'walkthru') await start(SURVEY_URL, ROOT, ['vite', '--mode', 'e2e', '--host', '127.0.0.1', '--port', '5199', '--strictPort'], {});
+  if (only !== 'walkthru') await start(SURVEY_URL, ROOT, ['vite', '--mode', 'e2e', '--host', '127.0.0.1', '--port', '5199', '--strictPort'], { VITE_SUPABASE_URL: env.VITE_SUPABASE_URL });
   if (only !== 'survey' && !(await up(WALKTHRU_URL))) {
     // The build that ships, on Cloudflare's own local runtime: the dev server
     // draws every page twice (StrictMode) and would double the score.
@@ -127,11 +129,44 @@ async function serve(env) {
   return () => running.forEach((child) => { try { process.kill(-child.pid); } catch { /* already gone */ } });
 }
 
+// Stands between the apps and the local gateway and keeps every call, with its
+// body and its time, so machine.mjs can play the same calls back.
+const recorded = [];
+async function recordThrough(target) {
+  const { hostname, port } = new URL(target);
+  const server = http.createServer((req, res) => {
+    const chunks = [];
+    const at = Date.now();
+    req.on('data', (chunk) => chunks.push(chunk)).on('end', () => {
+      const body = Buffer.concat(chunks);
+      const { host, connection, 'content-length': length, 'accept-encoding': encoding, ...headers } = req.headers;
+      recorded.push({ at, method: req.method, path: req.url, headers, body: body.toString('base64') });
+      http.request({ hostname, port, method: req.method, path: req.url, headers: { ...req.headers, host: `${hostname}:${port}` } }, (answer) => {
+        res.writeHead(answer.statusCode, answer.headers);
+        answer.pipe(res);
+      }).on('error', () => res.destroy()).end(body);
+    });
+  });
+  server.on('upgrade', (req, socket, head) => {
+    const through = http.request({ hostname, port, method: 'GET', path: req.url, headers: { ...req.headers, host: `${hostname}:${port}` } });
+    through.on('upgrade', (answer, upstream, first) => {
+      socket.write(`HTTP/1.1 101 Switching Protocols\r\n${Object.entries(answer.headers).map(([key, value]) => `${key}: ${value}`).join('\r\n')}\r\n\r\n`);
+      upstream.write(head);
+      socket.write(first);
+      upstream.pipe(socket).pipe(upstream);
+      upstream.on('error', () => socket.destroy());
+      socket.on('error', () => upstream.destroy());
+    }).on('error', () => socket.destroy()).end();
+  });
+  await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
+  return { url: `http://127.0.0.1:${server.address().port}`, close: () => { server.closeAllConnections(); server.close(); } };
+}
+
 // Processor time the project's own machine has used so far, in ms. On hosted
 // Supabase the database, its REST API and sign-in share that one machine;
 // Storage and Realtime run elsewhere.
-const MACHINE = [DB, 'supabase_rest_survey-e2e', 'supabase_auth_survey-e2e'];
-async function machineMs() {
+export const MACHINE = [DB, 'supabase_rest_survey-e2e', 'supabase_auth_survey-e2e'];
+export async function machineMs() {
   const used = await Promise.all(MACHINE.map((name) => new Promise((resolve, reject) => {
     http.get({ socketPath: '/var/run/docker.sock', path: `/containers/${name}/stats?stream=false&one-shot=true` }, (res) => {
       let body = '';
@@ -148,6 +183,7 @@ async function measure(name, action, settleMs) {
   sql('select pg_stat_statements_reset()');
   const since = new Date().toISOString();
   const cpuBefore = await machineMs();
+  const firstCall = recorded.length;
   const readyAt = await action();
   await sleep(settleMs);
   const cpu = (await machineMs()) - cpuBefore;
@@ -183,6 +219,7 @@ async function measure(name, action, settleMs) {
     bytes,
     poll: { calls: poll.reduce((n, row) => n + row.calls, 0), ms: poll.reduce((n, row) => n + row.ms, 0) },
     top: own.slice(0, 12).map((row) => ({ ...row, query: row.query.slice(0, 220) })),
+    ...(recordCalls ? { calls: recorded.slice(firstCall).map((call) => ({ ...call, at: call.at - Date.parse(since) })) } : {}),
     requests: Object.fromEntries([...requests].sort((a, b) => b[1] - a[1])),
   };
   console.log(`${name.padEnd(34)} ${String(result.api).padStart(5)} calls ${String(result.ms).padStart(6)} ms in the database ${String(result.cpu).padStart(6)} ms of processor in ${seconds.toFixed(0)} s ${result.readyMs ? `ready in ${result.readyMs} ms ` : ''}${String(result.pages).padStart(8)} pages ${String(result.wal).padStart(8)} B written`);
@@ -246,6 +283,8 @@ async function main() {
   const env = readEnv();
   fs.mkdirSync(OUT, { recursive: true });
   const seeded = await seed(env);
+  const recorder = recordCalls ? await recordThrough(env.VITE_SUPABASE_URL) : null;
+  if (recorder) env.VITE_SUPABASE_URL = recorder.url;
   const stop = await serve(env);
   const { chromium } = require('@playwright/test');
   const executablePath = process.env.PW_CHROMIUM_PATH || (fs.existsSync('/opt/pw-browsers/chromium') ? '/opt/pw-browsers/chromium' : undefined);
@@ -270,6 +309,7 @@ async function main() {
     if (cpuLimit) limitDatabase(-1);
     await browser.close();
     stop();
+    recorder?.close();
   }
 }
 

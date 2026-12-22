@@ -37,6 +37,9 @@ export function readSample(text) {
     load1: total(rows, 'node_load1'),
     memoryMB: total(rows, 'node_memory_MemTotal_bytes') / 1e6,
     availableMB: total(rows, 'node_memory_MemAvailable_bytes') / 1e6,
+    anonMB: total(rows, 'node_memory_AnonPages_bytes') / 1e6,
+    sharedMB: total(rows, 'node_memory_Shmem_bytes') / 1e6,
+    swapCachedMB: total(rows, 'node_memory_SwapCached_bytes') / 1e6,
     swapUsedMB: (total(rows, 'node_memory_SwapTotal_bytes') - total(rows, 'node_memory_SwapFree_bytes')) / 1e6,
     swapPages: total(rows, 'node_vmstat_pswpin') + total(rows, 'node_vmstat_pswpout'),
     majorFaults: total(rows, 'node_vmstat_pgmajfault'),
@@ -68,7 +71,7 @@ export function compareSamples(before, after) {
 
 const EMPTY = { cpu: {}, diskOps: 0, diskMB: 0, swapPages: 0, majorFaults: 0 };
 
-function print(label, change, sample) {
+export function print(label, change, sample) {
   const share = (value) => `${(value * 100).toFixed(1)}%`;
   console.log([
     label.padEnd(12),
@@ -78,12 +81,12 @@ function print(label, change, sample) {
     `disk ${change.diskOpsPerSecond.toFixed(1)} ops/s ${change.diskMBPerSecond.toFixed(2)} MB/s`,
     `swap ${change.swapPagesPerSecond.toFixed(1)} pages/s, ${sample.swapUsedMB.toFixed(0)} MB used`,
     `major faults ${change.majorFaultsPerSecond.toFixed(1)}/s`,
-    `memory ${sample.availableMB.toFixed(0)} of ${sample.memoryMB.toFixed(0)} MB free`,
+    `memory ${sample.availableMB.toFixed(0)} of ${sample.memoryMB.toFixed(0)} MB free, programs ${sample.anonMB.toFixed(0)} MB, shared ${sample.sharedMB.toFixed(0)} MB, swap kept in memory ${sample.swapCachedMB.toFixed(0)} MB`,
     `load ${sample.load1.toFixed(2)}`,
   ].join(' | '));
 }
 
-async function fetchSample() {
+export async function fetchSample() {
   const { SUPABASE_ACCESS_TOKEN: token, SUPABASE_PROJECT_ID: ref } = process.env;
   if (!token || !ref) throw new Error('SUPABASE_ACCESS_TOKEN and SUPABASE_PROJECT_ID are needed');
   const res = await fetch(`https://api.supabase.com/v1/projects/${ref}/analytics/metrics`, {
