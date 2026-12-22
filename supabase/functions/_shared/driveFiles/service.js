@@ -42,6 +42,8 @@ export const DRIVE_ACTIONS = Object.freeze([
 export const GOOGLE_DRIVE_ID = 'google';
 export const DEFAULT_SYNC_MINUTES = 5;
 const REQUEST_TIMEOUT_MS = 20_000;
+// A folder is read 200 entries at a time, up to this many times.
+const BROWSE_PAGES = 10;
 // How many PDFs the picker's Recent list shows.
 const RECENT_SIZE = 8;
 // Graph site IDs contain the SharePoint host and two GUIDs.
@@ -148,7 +150,7 @@ export function createDriveClient({ getAccessToken, fetch: fetchImpl = globalThi
       const folders = [];
       const places = [];
       const files = [];
-      for (let page = 0; next && page < 5; page += 1) {
+      for (let page = 0; next && page < BROWSE_PAGES; page += 1) {
         const res = await call('GET', next);
         for (const it of res?.value || []) {
           if (it?.folder) folders.push(String(it.name));
@@ -172,7 +174,8 @@ export function createDriveClient({ getAccessToken, fetch: fetchImpl = globalThi
       folders.sort(byName);
       places.sort(byName);
       files.sort(byName);
-      return { folders, places, files };
+      // `more`: a folder too big to list whole, so the picker can say so.
+      return { folders, places, files, ...(next ? { more: true } : {}) };
     },
     // PDFs anywhere the sign-in reaches: its OneDrive, SharePoint and Teams
     // libraries, and files others shared with it. Works with
@@ -356,6 +359,19 @@ export function googleProjectNumber(env = {}) {
   return m ? m[1] : null;
 }
 
+// The provider refused the kept sign-in for good (access taken back, password
+// changed, unused for months): the function forgets it, so `status` stops
+// calling it connected and the apps offer Connect. Not when the row changed
+// since it was read: someone connected again meanwhile, and that one is good.
+async function signInOver(ctx, userId, provider, triedTokenEnc) {
+  if (!ctx.forgetSignIn) return;
+  try {
+    const { data: now } = await ctx.service.from('sheet_sync_connections')
+      .select('refresh_token_enc').eq('user_id', userId).eq('provider', provider).maybeSingle();
+    if (now && now.refresh_token_enc === triedTokenEnc) await ctx.forgetSignIn(userId, provider);
+  } catch { /* the person still hears the sign-in has ended */ }
+}
+
 async function googleClientFor(ctx, userId) {
   const env = ctx.env || {};
   const clientId = env.GOOGLE_SHEETS_CLIENT_ID;
@@ -372,6 +388,7 @@ async function googleClientFor(ctx, userId) {
     try {
       access = await refreshGoogleToken({ endpoints, clientId, clientSecret, refreshToken, fetchImpl: ctx.fetchImpl });
     } catch (err) {
+      if (err?.code === 'reconnect') await signInOver(ctx, userId, 'google', row.refresh_token_enc);
       if (err?.code === 'reconnect' || Number(err?.status) === 401) throw new DriveError('The Google sign-in has ended. Connect Google again.', 401, 'reconnect');
       throw err;
     }
@@ -393,22 +410,28 @@ async function driveClientFor(ctx, userId, provider = 'msgraph') {
   const { data: row } = await ctx.service.from('sheet_sync_connections')
     .select('refresh_token_enc').eq('user_id', userId).eq('provider', 'msgraph').maybeSingle();
   if (!row) throw new DriveError('Connect Microsoft first.', 409, 'not_connected');
-  let refreshToken = await decryptToken(row.refresh_token_enc, tokenKey(ctx.env));
+  let kept = row.refresh_token_enc;
+  let refreshToken = await decryptToken(kept, tokenKey(ctx.env));
+  // Finding SharePoint sites asks for one more permission. A no to that is
+  // not the end of the sign-in.
+  const siteSearch = ['driveSites', 'driveSiteLibraries'].includes(ctx.body.action);
   let access = null;
   const getAccessToken = async () => {
     if (access && access.expiresAt > Date.now() + 60_000) return access.accessToken;
     try {
       access = await refreshMsgraphToken(ms, refreshToken, {
-        fetch: ctx.fetchImpl, siteSearch: ['driveSites', 'driveSiteLibraries'].includes(ctx.body.action),
+        fetch: ctx.fetchImpl, siteSearch,
       });
     } catch (err) {
+      if (err?.code === 'reconnect' && !siteSearch) await signInOver(ctx, userId, 'msgraph', kept);
       if (Number(err?.status) === 400 || Number(err?.status) === 401) throw new DriveError('The Microsoft sign-in has ended. Connect Microsoft again.', 401, 'reconnect');
       throw err;
     }
     if (access.refreshToken && access.refreshToken !== refreshToken) {
       refreshToken = access.refreshToken;
+      kept = await encryptToken(refreshToken, tokenKey(ctx.env));
       await ctx.service.from('sheet_sync_connections')
-        .update({ refresh_token_enc: await encryptToken(refreshToken, tokenKey(ctx.env)), updated_at: new Date().toISOString() })
+        .update({ refresh_token_enc: kept, updated_at: new Date().toISOString() })
         .eq('user_id', userId).eq('provider', 'msgraph');
     }
     return access.accessToken;
@@ -467,9 +490,16 @@ function graphProblem(err, { where = 'push', provider = 'msgraph' } = {}) {
   const company = companyName(provider);
   if (err?.code === 'reconnect' || status === 401) return new DriveError(`The ${company} sign-in used for this file has ended. Connect ${company} again.`, 401, 'reconnect');
   if (status === 412) return new DriveError(`Someone changed this file in ${place} since Survey last saved it.`, 409, 'conflict');
+  // Making a new file in a folder the person picked: there is no file yet.
+  if (where === 'create' && (status === 404 || status === 410)) return new DriveError(`That ${place} folder was moved or deleted. Pick another folder.`, 404, 'gone');
+  if (where === 'create' && status === 403) return new DriveError(`You cannot save files in that ${place} folder. Pick another folder.`, 403, 'read_only');
   if (status === 404 || status === 410) return new DriveError(`The ${place} file was moved or deleted.`, 404, 'gone');
   if (status === 403) return new DriveError(where === 'push' ? `You can open this ${place} file but not change it.` : `You do not have access to that ${place} file.`, 403, 'read_only');
   if (status === 423) return new DriveError(`The file is open or checked out in ${place}. Survey will try again.`, 423, 'locked');
+  // Only saving back runs again on its own; a picker or a new save does not.
+  const again = where === 'push' || where === 'status';
+  if (!again && (status === 429 || status === 503)) return new DriveError(`${company} is busy. Try again in a moment.`, 429, 'busy');
+  if (!again && status !== 423) return new DriveError(`${company} could not be reached. Try again in a moment.`, 502, 'graph');
   if (status === 429 || status === 503) return new DriveError(`${company} asked Survey to slow down. It will try again.`, 429, 'busy');
   return new DriveError(`${company} could not be reached. Survey will try again.`, 502, 'graph');
 }
@@ -811,7 +841,7 @@ async function create(ctx) {
   let session;
   try { session = await client.newFileSession(folder, name); } catch (err) {
     if (noOwnDrive(err, folder)) throw new DriveError('Your Microsoft account has no OneDrive. Pick a SharePoint or Teams folder instead.', 409, 'no_onedrive');
-    throw graphProblem(err, { where: 'push' });
+    throw graphProblem(err, { where: 'create' });
   }
   if (!session?.uploadUrl) throw new DriveError('Microsoft did not open an upload.', 502, 'graph');
   return { provider: 'msgraph', uploadUrl: session.uploadUrl, expiresAt: session.expirationDateTime || null };

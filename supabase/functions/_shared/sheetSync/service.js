@@ -321,7 +321,15 @@ export async function handleSheetSync(req, deps) {
       userDb: deps.createClient(supabaseUrl, anonKey, { global: { headers: { Authorization: authHeader } }, auth: { persistSession: false } }),
       service,
     };
-    if (DRIVE_ACTIONS.includes(parsed.value.action)) return json(await driveAction(ctx));
+    if (DRIVE_ACTIONS.includes(parsed.value.action)) {
+      return json(await driveAction({
+        ...ctx,
+        forgetSignIn: (userId, provider) => {
+          const who = provider === 'msgraph' ? 'Microsoft' : 'Google';
+          return forgetDeadSignIn(ctx, userId, provider, `The ${who} sign-in used for this sheet stopped working. The person who linked it can connect ${who} again, or another editor can keep it syncing with their own account.`);
+        },
+      }));
+    }
     switch (parsed.value.action) {
       case 'status': return json(await statusFor(ctx));
       case 'connect': return json(ctx.provider === 'msgraph' ? await connectMicrosoft(ctx) : await connectGoogle(ctx));
