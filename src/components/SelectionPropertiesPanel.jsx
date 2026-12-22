@@ -694,7 +694,7 @@ export default function SelectionPropertiesPanel({
                   aria-label={`Recolour ${c}`}
                   aria-expanded={recolourFrom === c}
                   disabled={picked.pageNumber == null}
-                  {...chromeTip('Change this colour everywhere in the selection', 'below')}
+                  {...chromeTip('Change this color everywhere in the selection', 'below')}
                   onClick={() => setRecolourFrom((cur) => (cur === c ? null : c))}
                 />
               ))}

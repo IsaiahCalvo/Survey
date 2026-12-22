@@ -1438,7 +1438,7 @@ export function renderAnnotationContextMenu(annotationContextMenu, closeAnnotati
             () => requestArrangeSelection(ctx.pageNumber, 'distribute', mode), movable >= 3);
           return [
             align('left', 'Align left'),
-            align('center', 'Align centres'),
+            align('center', 'Align centers'),
             align('right', 'Align right'),
             align('top', 'Align top'),
             align('middle', 'Align middles'),

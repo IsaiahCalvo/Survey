@@ -8,6 +8,7 @@
  * highlightAnnotations → surveyMarkers rename on both read and write.
  * Part of the separate survey-marker pipeline — see docs/ANNOTATION-CONTRACT.md.
  */
+import { markKindOf } from './markKind.js';
 import { SURVEY_MARKER_TYPE, isSurveyMarkerType } from './surveyMarkerType.js';
 
 export const PDF_APP_ANNOTATION_METADATA_KEY = 'SurveyAppAnnotation';
@@ -259,6 +260,8 @@ export function buildPdfAppAnnotationMetadata(fabricObj, item = {}) {
     source: item.source || fabricObj.source || null,
     flags: {
       tool: fabricObj.tool || null,
+      // What the app calls the mark, for the PDF's subject (markKind.js).
+      markKind: markKindOf(fabricObj),
       exportType: fabricObj.exportType || null,
       // New name written going forward; legacy PDFs carry isSurveyHighlight —
       // both are kept in DATA_ALLOWLIST so old blobs still parse correctly.

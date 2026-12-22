@@ -900,7 +900,7 @@ export default function SelectionQuickBar({
     const alignLabel = { left: 'Align left', center: 'Align center', right: 'Align right' }[align] || 'Align left';
     groups.push(
       <span key="text" className="selection-quick-bar__group" data-selection-quick-kind="text">
-        {canTextColour && kindButton('textColour', 'Text colour', (
+        {canTextColour && kindButton('textColour', 'Text color', (
           <span className="selection-quick-bar__text-colour" aria-hidden="true">
             <span className="selection-quick-bar__text-colour-letter">A</span>
             <span className="selection-quick-bar__text-colour-bar" style={{ background: textColour.hex }} />
@@ -1176,7 +1176,7 @@ export default function SelectionQuickBar({
       data-side={kindPlace.side}
       style={kindPlace.style}
       role="dialog"
-      aria-label={{ fill: 'Fill', ends: 'Start and end', font: 'Font', textColour: 'Text colour' }[kindOpen]}
+      aria-label={{ fill: 'Fill', ends: 'Start and end', font: 'Font', textColour: 'Text color' }[kindOpen]}
       onMouseDown={(event) => event.stopPropagation()}
     >
       {kindOpen === 'fill' && paint?.fill && (

@@ -529,7 +529,7 @@ export default function MeasureEditPopover({ measure, onPatch, onClose, side = '
               <span className="measure-edit__unit" aria-hidden="true">pt</span>
             </span>
           </label>
-          <div className="measure-edit__sizes measure-edit__sizes--stack" role="group" aria-label="Caption colour">
+          <div className="measure-edit__sizes measure-edit__sizes--stack" role="group" aria-label="Caption color">
             <span className="measure-edit__name" aria-hidden="true">Text</span>
             <span className="measure-edit__swatches">
               <button

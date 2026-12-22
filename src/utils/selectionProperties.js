@@ -10,6 +10,7 @@
  * (the group's box for several); R is one mark's turn in degrees, clockwise.
  */
 import { getAnnotationBBox, getAnnotationWorldAABB } from './svgBoundingBox.js';
+import { markKindOf, markKindTitle } from './markKind.js';
 import { parseTypedNumber } from './typedNumber.js';
 
 export const PROPERTIES_PANEL_EVENT = 'survey:properties-panel';
@@ -45,60 +46,10 @@ export function headerCountText(count) {
   return `${n} annotation${n === 1 ? '' : 's'} selected`;
 }
 
-const KIND_NAMES = Object.freeze({
-  rect: 'Rectangle',
-  ellipse: 'Ellipse',
-  circle: 'Ellipse',
-  polygon: 'Polygon',
-  polyline: 'Polyline',
-  line: 'Line',
-  arrow: 'Arrow',
-  pen: 'Pen',
-  highlighter: 'Highlighter',
-  tape: 'Tape',
-  text: 'Text',
-  callout: 'Callout',
-  counter: 'Counter',
-  stamp: 'Stamp',
-  image: 'Image',
-  signature: 'Signature',
-  equation: 'Equation',
-  audioNote: 'Audio note',
-  note: 'Note',
-  measure: 'Measurement',
-  surveyMarker: 'Survey Marker',
-  'text-markup': 'Text annotation',
-});
-
-/** The kind a picked object reads as in the header. */
+/** The kind a picked object reads as in the header (utils/markKind.js). */
 export function kindOfObject(object, typeKey = null) {
-  if (typeKey === 'callout') return 'callout';
-  if (typeKey === 'surveyMarker') return 'surveyMarker';
-  if (!object) return null;
-  const data = object.data || {};
-  if (data.type === 'text-markup') return 'text-markup';
-  if (data.type === 'note') return 'note';
-  if (data.type === 'counter') return 'counter';
-  if (data.measure || data.measurement || data.type === 'measurement') return 'measure';
-  if (data.type === 'stamp' || data.stamp || data.stampPreset) return 'stamp';
-  const type = String(object.type || '').toLowerCase();
-  if (type === 'path') {
-    if (data.tape === true) return 'tape';
-    return object.tool === 'highlighter' || data.tool === 'highlighter' ? 'highlighter' : 'pen';
-  }
-  if (type === 'line' || type === 'group') {
-    const head = data.arrowheadStyle;
-    return head && head !== 'none' ? 'arrow' : 'line';
-  }
-  if (type === 'textbox' || type === 'i-text' || type === 'text') return 'text';
-  if (type === 'image') {
-    // #1656 / #1649: equations, audio notes and signatures are inserted images underneath.
-    if (typeof data.equation?.tex === 'string') return 'equation';
-    if (data.audio?.src) return 'audioNote';
-    if (data.signature === true) return 'signature';
-    return 'image';
-  }
-  return KIND_NAMES[type] ? type : 'rect';
+  if (typeKey === 'callout' || typeKey === 'surveyMarker') return typeKey;
+  return object ? markKindOf(object) : null;
 }
 
 /** "Arrow", or "Mixed subjects" when the pick holds several kinds. */
@@ -106,7 +57,7 @@ export function kindLabel(kinds) {
   const list = [...new Set((kinds || []).filter(Boolean))];
   if (!list.length) return '';
   if (list.length > 1) return 'Mixed subjects';
-  return KIND_NAMES[list[0]] || 'Mark';
+  return list[0] === 'mark' ? 'Mark' : markKindTitle(list[0]);
 }
 
 /** The box round several page boxes, or null. */

@@ -9,6 +9,7 @@
  * callout/space/survey-marker actions for the activity feed.
  */
 import { supabase } from '../supabaseClient.js';
+import { markKindNoun, markKindOf } from '../utils/markKind.js';
 import { slimHistoryPreviewBefore } from '../utils/historyPreviewAnnotation.js';
 import { LIVE_EDIT_FLAG, LIVE_PREVIEW_FLAG } from './annotationLiveOverlay.js';
 
@@ -82,23 +83,13 @@ function normalizeActionType(value) {
   return value || 'edit';
 }
 
-function labelAnnotationType(value) {
+function labelAnnotationType(value, annotation = null) {
   const text = String(value || '').toLowerCase();
-  if (text === 'path' || text === 'ink') return 'pen stroke';
-  // w56: "created a text box", never "created a text".
-  if (text === 'textbox' || text === 'text' || text === 'freetext') return 'text box';
-  if (text === 'rect' || text === 'square') return 'rectangle';
-  if (text === 'circle') return 'circle';
-  if (text === 'ellipse') return 'ellipse';
-  if (text === 'line') return 'line';
-  if (text === 'arrow') return 'arrow';
-  if (text === 'polygon') return 'polygon';
-  if (text === 'polyline') return 'polyline';
-  if (text === 'counter') return 'counter';
-  if (text === 'callout') return 'callout';
-  if (text.includes('survey')) return 'survey marker';
   if (text === 'fabric') return 'annotation';
-  return text || 'annotation';
+  if (text.includes('survey')) return 'survey marker';
+  const kind = markKindOf(annotation, value);
+  // A type this version does not know keeps its own word.
+  return kind === 'mark' ? (text || 'annotation') : markKindNoun(kind);
 }
 
 // w55: "an ellipse", "an arrow", "a rectangle" — never "a ellipse".
@@ -109,7 +100,7 @@ function withArticle(label) {
 
 function buildSummary({ actorName, event }) {
   const action = normalizeActionType(event.actionType || event.rawActionType || event.reason);
-  const annotationLabel = labelAnnotationType(event.annotationType);
+  const annotationLabel = labelAnnotationType(event.annotationType, event.previewAnnotation);
   const pageSuffix = event.pageNumber ? ` on page ${event.pageNumber}` : '';
   const count = Number(event.itemCount || event.annotationIds?.length || 0);
 
@@ -132,8 +123,8 @@ function buildSummary({ actorName, event }) {
   if (event.type?.endsWith?.('_undo_applied')) return `${actorName} undid an edit${pageSuffix}`;
   if (event.type?.endsWith?.('_redo_applied')) return `${actorName} redid an edit${pageSuffix}`;
 
-  if (action === 'ink' || (action === 'create' && annotationLabel === 'pen stroke')) {
-    return `${actorName} drew a pen stroke${pageSuffix}`;
+  if ((action === 'ink' && annotationLabel === 'annotation') || (['ink', 'create'].includes(action) && /stroke$/.test(annotationLabel))) {
+    return `${actorName} drew a ${annotationLabel === 'annotation' ? 'pen stroke' : annotationLabel}${pageSuffix}`;
   }
   // w55: a History-panel Restore is logged as a restore, not as the
   // create/move the re-save looks like.
