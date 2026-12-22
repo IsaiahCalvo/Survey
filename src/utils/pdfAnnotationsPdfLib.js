@@ -4,6 +4,7 @@
  * Compatible with Adobe Acrobat and all PDF readers
  */
 
+import { markCreatedAt } from './markupList.js';
 import { HATCH_LINE_WIDTH, hatchColor, hatchPaint, hatchPatternOf, hatchSegments } from './hatchFill.js';
 import {
   BlendMode,
@@ -554,7 +555,7 @@ const markAuthorName = (obj, fallback = null) => {
 };
 
 const markCreatedDate = (obj) => {
-  const at = obj?.data?.createdAt || obj?.createdAt || null;
+  const at = markCreatedAt(obj);
   return at ? pdfDateString(at) : null;
 };
 
@@ -8851,9 +8852,13 @@ export const savePDFWithAnnotationsPdfLib = async (pdfFile, annotationsByPage, p
       });
       if (appAnnotationMetadataJson && refsToPush.length > 0) {
         const snap = markSnapshotHash(obj);
+        const created = markCreatedDate(obj);
         const stampOptions = {
-          modified: exportModifiedDate,
-          created: markCreatedDate(obj),
+          // An exported PDF takes one /M for all its marks, so edits made in
+          // another app stand out when it comes back (pdfOutsideEdits.js). An
+          // XFDF file never comes back that way: it says when each was made.
+          modified: (actionType === 'xfdf-export' && created) || exportModifiedDate,
+          created,
           author: markAuthorName(obj, options?.authorNameFor?.(obj) || options?.authorName || null),
           snap,
         };
@@ -8864,6 +8869,16 @@ export const savePDFWithAnnotationsPdfLib = async (pdfFile, annotationsByPage, p
           ? exportedMarkEntry(appAnnotationOptions.appAnnotationMetadata?.id, item.pageNumber, snap)
           : null;
         if (entry) exportedMarkEntriesByItem.set(item, entry);
+      }
+      if (actionType === 'xfdf-export') {
+        // Counters and callout parts are not stamped above.
+        const created = markCreatedDate(obj);
+        refsToPush.forEach((ref) => {
+          const dict = pdfDoc.context.lookup(ref);
+          if (!created || !(dict instanceof PDFDict) || dict.get(PDFName.of('M')) !== undefined) return;
+          dict.set(PDFName.of('M'), pdfTextString(created));
+          dict.set(PDFName.of('CreationDate'), pdfTextString(created));
+        });
       }
       if (refsToPush.length > 0) {
         // Counters and callout parts are not stamped above (their dicts hold

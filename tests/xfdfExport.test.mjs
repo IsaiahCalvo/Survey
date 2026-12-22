@@ -169,3 +169,13 @@ test('a custom picture stamp is reported as skipped, a standard named stamp is k
   assert.equal(out.element, 'stamp');
   assert.match(out.xml, /icon="Approved"/);
 });
+
+test('every mark says when it was made, not when the file was exported', async () => {
+  const model = { 1: { objects: [
+    { id: 'r1', type: 'rect', left: 40, top: 40, width: 60, height: 40, stroke: '#ff0000', strokeWidth: 2, meta: { createdAt: '2026-03-04T05:06:07.000Z' } },
+  ] } };
+  const result = await exportAnnotationsAsXfdf(fileFrom(await makeSourcePdf()), model, PAGE_SIZES, { now: new Date('2026-12-01T00:00:00Z') });
+  const mark = annotElements(parseXml(result.xfdf)).find((el) => el.getAttribute('name') === 'r1');
+  assert.match(mark.getAttribute('date'), /^D:20260304050607/);
+  assert.match(mark.getAttribute('creationdate'), /^D:20260304050607/);
+});
