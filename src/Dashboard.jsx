@@ -41,7 +41,7 @@ import { checkPickedPdfs, createProjectOutcomeNote, makeAliasSaver, refusedFiles
 import { DOCUMENT_VERSIONS_CHANGED_EVENT, supersedeDocument } from './services/documentVersionService.js';
 import { isNetworkFailure } from './services/offlineDocuments.js';
 import { isNoEditAccessError } from './lib/writeRefused.js';
-import { isFeatureOn } from './featureFlags.js';
+import { isFeatureOn, releaseChannel } from './featureFlags.js';
 import { linkTemplatesForSave, suiteLibraryStore } from './library/suiteLibrary.js';
 import { OPEN_FILE_EVENT, takeOpenedFiles } from './mobile/nativeOpenFile.js';
 import { PHOTO_ACCEPT, isPhotoFile, photoToPdfFile, photosAsPdfs } from './home/photoToPdf.js';
@@ -2573,7 +2573,7 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
       });
     }
     return uploadSuiteTransfer({
-      client: supabase, projectId: project.id, targetApp, title: project.name, blob,
+      client: supabase, projectId: project.id, targetApp, title: project.name, blob, channel: releaseChannel(),
       metadata: { mode: file ? 'field-changes' : 'import', ...(sourceId ? { sourceId } : {}) },
     });
   };
