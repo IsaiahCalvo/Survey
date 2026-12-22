@@ -64,9 +64,11 @@ test('the PDF text field has a name and a keyboard ring like the checkbox', asyn
     await field.evaluate((el) => el.blur());
     const text = await tabTo(page, 'text');
     const box = await tabTo(page, 'checkbox');
-    expect(box.control).toMatch(/^solid 2px /);
+    // On the section, which the zoom does not scale.
+    expect(box.section).toMatch(/^solid 2px /);
+    expect(box.control).toBe('none');
     expect(text.control).toBe('none');
-    expect(text.section).toBe(box.control);
+    expect(text.section).toBe(box.section);
 
     // A click on the typing field draws no ring.
     await field.click();
