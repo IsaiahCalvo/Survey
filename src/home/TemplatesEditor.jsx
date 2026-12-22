@@ -4607,7 +4607,8 @@ export default function TemplatesEditor({
               setRich(result.templates); markEdited();
               seedClonedEntityStyles(result.entities.map((entity) => ({ id: entity.id, style: entity })));
               setSelCats(new Set()); setSelMods(new Set()); setSelEntities(new Set());
-              setOpenCat(-1); closeMoveModal();
+              if (moveModal.kind !== 'entity') setOpenCat(-1);
+              closeMoveModal();
             }} className="hub-btn hub-btn--primary">{moveModal.mode === 'copy' ? 'Copy' : 'Move'}</button>
           </div>
         </div>
