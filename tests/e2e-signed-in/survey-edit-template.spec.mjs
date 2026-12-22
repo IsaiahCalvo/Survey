@@ -2,7 +2,7 @@
 // template…", which leaves the drawing for the home Templates editor with
 // that template open, its Answers button in view.
 import { E2E_ACCOUNTS, E2E_SURVEY } from './accounts.mjs';
-import { adminClient, expect, signIn, test } from './helpers.mjs';
+import { adminClient, documentsRow, expect, signIn, test } from './helpers.mjs';
 
 // A second template, so the editor has to pick the one Survey mode uses.
 const OTHER = { id: 'e2e00000-0000-4000-8000-000000000391', name: 'E2E Another template' };
@@ -57,7 +57,7 @@ test('flag on: Edit template opens the Templates editor on that template', async
   await page.getByText(OTHER.name, { exact: true }).filter({ visible: true }).first().click();
   const name = page.getByRole('textbox', { name: 'Template name' }).filter({ visible: true }).first();
   await expect(name).toHaveValue(OTHER.name);
-  await page.getByRole('tab', { name: /Documents/ }).or(page.getByRole('button', { name: /^Documents$/ })).filter({ visible: true }).first().click();
+  await documentsRow(page).click();
 
   const templateButton = await openSurvey(page);
   await templateButton.click();

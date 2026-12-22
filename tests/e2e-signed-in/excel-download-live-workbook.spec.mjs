@@ -6,7 +6,7 @@
 import ExcelJS from 'exceljs';
 import { readFileSync } from 'node:fs';
 import { E2E_ACCOUNTS, E2E_SURVEY } from './accounts.mjs';
-import { adminClient, expect, signIn, test } from './helpers.mjs';
+import { adminClient, documentsRow, expect, signIn, test } from './helpers.mjs';
 
 const LIVE_WORKBOOK_ID = 'wb_e2e_live_desktop_link';
 
@@ -37,7 +37,7 @@ test.afterAll(clearRegistrations);
 
 test('an owner\'s browser download keeps the live workbook and carries the sheet list', async ({ page }) => {
   await signIn(page, E2E_ACCOUNTS.owner);
-  await page.getByRole('button', { name: 'Documents', exact: true }).or(page.getByRole('tab', { name: 'Documents', exact: true })).filter({ visible: true }).first().click();
+  await documentsRow(page).click();
   await page.getByText(E2E_SURVEY.documentName, { exact: true }).first().click();
   await page.getByRole('button', { name: 'Open file' }).click();
   await page.locator('.survey-pdfjs-page-div[data-page-number="1"]:visible').first().waitFor({ timeout: 60_000 });

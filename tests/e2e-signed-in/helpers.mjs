@@ -131,3 +131,10 @@ export async function pickMeasureTool(page, tool, { touch = false } = {}) {
   if (touch) await control.tap();
   else await control.click();
 }
+
+// Home's Documents row. Its name carries the All files count once that has
+// loaded ("Documents 2"), so an exact "Documents" stops matching.
+export const documentsRow = (page) => {
+  const name = /^Documents( \d+)?$/;
+  return page.getByRole('button', { name }).or(page.getByRole('tab', { name })).filter({ visible: true }).first();
+};
