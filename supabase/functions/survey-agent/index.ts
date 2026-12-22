@@ -569,8 +569,10 @@ Deno.serve(async (req) => {
     try { bytes = decodeBase64(String(body.audio || '')); } catch { return json(400, { error: 'bad_audio' }); }
     if (!bytes.length || bytes.length > MAX_AUDIO_BYTES) return json(413, { error: 'audio_too_large' });
     if (!(await reserve())) return refused();
+    // 100 characters: the app sends a run of names as "first to last", each
+    // name cut to 40, and a cut inside one lost the last name (#2220).
     const hints = (Array.isArray(body.hints) ? body.hints : [])
-      .filter((h) => typeof h === 'string').map((h) => h.slice(0, 40)).slice(0, 60).join(', ');
+      .filter((h) => typeof h === 'string').map((h) => h.slice(0, 100)).slice(0, 60).join(', ');
     const form = new FormData();
     const ext = mime.split('/')[1].replace('x-', '').replace('mpeg', 'mp3');
     form.append('file', new Blob([bytes], { type: mime }), `clip.${ext}`);

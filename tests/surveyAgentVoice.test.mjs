@@ -305,3 +305,15 @@ test('snapItemNames: eighteen heard as eighty, and letters that rhyme with "ee",
   assert.equal(snapItemNames('D-117 done', [...names, 'B-117']), 'D-117 done');
   assert.equal(snapItemNames('V-5 done', ['D-5', 'B-5']), 'V-5 done');
 });
+
+test('#2220: a range of long names reaches speech to text whole', () => {
+  const markers = {};
+  for (let i = 101; i <= 200; i += 1) markers[`m${i}`] = { name: `Level 2 - North Wing, East - Corridor B ${i}`.slice(-40) };
+  const hints = transcriptionHints({ markers });
+  assert.equal(hints.length, 1);
+  assert.match(hints[0], /101 to .*200$/);
+  const server = readFileSync(new URL('../supabase/functions/survey-agent/index.ts', import.meta.url), 'utf8');
+  const cap = Number(server.match(/typeof h === 'string'\)\.map\(\(h\) => h\.slice\(0, (\d+)\)\)/)[1]);
+  assert.ok(hints[0].length > 40 && hints[0].length <= cap, `${hints[0].length} fits ${cap}`);
+  assert.ok(cap >= 40 + ' to '.length + 40);
+});
