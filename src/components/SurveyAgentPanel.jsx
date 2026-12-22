@@ -1914,7 +1914,7 @@ export default function SurveyAgentPanel({
               {pendingFiles.map((f) => (
                 <span key={f.id} className="survey-agent__chip">
                   <Icon name={f.kind === 'video' ? 'video' : f.kind === 'audio' ? 'mic' : 'image'} size={12} color="currentColor" />
-                  {f.name}
+                  <span className="survey-agent__chip-name">{f.name}</span>
                   <button type="button" aria-label={`Remove ${f.name}`} onClick={() => removePending(f.id)}>
                     <Icon name="close" size={12} color="currentColor" />
                   </button>

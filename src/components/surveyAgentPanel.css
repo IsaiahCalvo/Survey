@@ -348,12 +348,16 @@
   display: inline-flex;
   align-items: center;
   gap: 4px;
+  max-width: 100%;
+  box-sizing: border-box;
   padding: 2px 4px 2px 8px;
   border-radius: var(--radius-pill, 999px);
   font-size: 12px;
   color: var(--text-2);
   background: var(--surface-3, rgba(255, 255, 255, 0.08));
 }
+.survey-agent__chip > svg, .survey-agent__chip button { flex: none; }
+.survey-agent__chip-name { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 .survey-agent__chip button { border: 0; background: transparent; color: var(--text-2); cursor: pointer; display: inline-flex; }
 
 /* The mic: red while it records, and a ring that grows with the voice it
