@@ -8,6 +8,7 @@
 // `history` is the item's Activity log (Drawboard Projects keeps one per
 // issue): one `{ at, by, field, from, to }` per changed field, newest last,
 // capped at HISTORY_LIMIT so the marker record stays small.
+import { DUE_SOON_DAYS } from '../projectItems/projectItems.js';
 
 export const MARKER_STATUSES = Object.freeze([
   Object.freeze({ value: 'open', label: 'Open' }),
@@ -148,7 +149,8 @@ export function shortDayLabel(due, today = todayKey()) {
 }
 
 export const EMPTY_TRACKING_FILTER = Object.freeze({ mine: false, dueSoon: false, overdue: false, hideDone: false });
-export const DUE_SOON_DAYS = 3;
+// The same week as Issues and Tasks: one date is soon in both lists (#2591).
+export { DUE_SOON_DAYS };
 
 export function trackingFilterActive(filter) {
   return Boolean(filter?.mine || filter?.dueSoon || filter?.overdue || filter?.hideDone);

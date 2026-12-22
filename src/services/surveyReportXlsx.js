@@ -38,6 +38,8 @@ export function surveyReportChartXml(chart) {
     // Item counts: whole-number steps (a survey of one item read 0, 0.2, 0.4...).
     const most = Math.max(0, ...categories.map((_, row) => series.reduce((sum, s) => sum + (Number(s.values[row]) || 0), 0)));
     const step = Math.max(1, Math.ceil(most / 5));
+    // Said out loud: left out, some apps add ticks for half an item.
+    const ticks = '<c:majorTickMark val="out"/><c:minorTickMark val="none"/>';
     plot = `<c:barChart><c:barDir val="bar"/><c:grouping val="stacked"/><c:varyColors val="0"/>`
       + series.map((s, i) => `<c:ser><c:idx val="${i}"/><c:order val="${i}"/>`
         + `<c:tx><c:strRef><c:f>${ref(sheet, s.col, headerRow)}</c:f>${strCache([s.name])}</c:strRef></c:tx>`
@@ -48,11 +50,11 @@ export function surveyReportChartXml(chart) {
       + `<c:gapWidth val="60"/><c:overlap val="100"/><c:axId val="5001"/><c:axId val="5002"/></c:barChart>`
       // Categories read top-down like the table; the value axis sits at the bottom.
       + `<c:catAx><c:axId val="5001"/><c:scaling><c:orientation val="maxMin"/></c:scaling><c:delete val="0"/><c:axPos val="l"/>`
-      + `<c:numFmt formatCode="General" sourceLinked="0"/><c:tickLblPos val="nextTo"/><c:crossAx val="5002"/><c:crosses val="autoZero"/>`
-      + `<c:auto val="1"/><c:lblAlgn val="ctr"/><c:lblOffset val="100"/><c:noMultiLvlLbl val="0"/></c:catAx>`
+      + `<c:numFmt formatCode="General" sourceLinked="0"/>${ticks}<c:tickLblPos val="nextTo"/><c:crossAx val="5002"/><c:crosses val="autoZero"/>`
+      + `<c:auto val="1"/><c:lblAlgn val="ctr"/><c:lblOffset val="100"/><c:tickLblSkip val="1"/><c:noMultiLvlLbl val="0"/></c:catAx>`
       + `<c:valAx><c:axId val="5002"/><c:scaling><c:orientation val="minMax"/><c:min val="0"/></c:scaling><c:delete val="0"/><c:axPos val="b"/>`
       + `<c:majorGridlines><c:spPr><a:ln w="6350"><a:solidFill><a:srgbClr val="E6E6E6"/></a:solidFill></a:ln></c:spPr></c:majorGridlines>`
-      + `<c:numFmt formatCode="General" sourceLinked="1"/><c:tickLblPos val="nextTo"/><c:crossAx val="5001"/><c:crosses val="max"/><c:crossBetween val="between"/><c:majorUnit val="${step}"/></c:valAx>`;
+      + `<c:numFmt formatCode="General" sourceLinked="1"/>${ticks}<c:tickLblPos val="nextTo"/><c:crossAx val="5001"/><c:crosses val="max"/><c:crossBetween val="between"/><c:majorUnit val="${step}"/></c:valAx>`;
   }
   return '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n'
     + '<c:chartSpace xmlns:c="http://schemas.openxmlformats.org/drawingml/2006/chart" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">'
@@ -116,6 +118,19 @@ function filterable(sheet) {
   sheet.autoFilter = { from: { row: 1, column: 1 }, to: { row: Math.max(1, sheet.rowCount), column: sheet.columnCount } };
 }
 
+/** Long names wrap in their cell instead of being cut off by the next one. */
+function wrapText(sheet, columns, firstRow = 2) {
+  for (const c of columns) {
+    sheet.getColumn(c).eachCell((cell, r) => { if (r >= firstRow) cell.alignment = { ...cell.alignment, wrapText: true }; });
+  }
+  sheet.eachRow((r, n) => { if (n >= firstRow) r.eachCell((cell) => { cell.alignment = { ...cell.alignment, vertical: 'top' }; }); });
+}
+
+/** Prints one page wide, like Export data, not a column to a page. */
+function onePageWide(sheet, setup = {}) {
+  sheet.pageSetup = { ...sheet.pageSetup, orientation: 'landscape', fitToPage: true, fitToWidth: 1, fitToHeight: 0, ...setup };
+}
+
 /** The workbook, as bytes. ExcelJS and JSZip are passed in (loaded on demand). */
 export async function buildSurveyReportXlsx({ ExcelJS, JSZip }, input) {
   const plan = surveyReportPlan(input);
@@ -128,6 +143,8 @@ export async function buildSurveyReportXlsx({ ExcelJS, JSZip }, input) {
 
   const summary = wb.addWorksheet('Summary');
   summary.columns = [{ width: 36 }, { width: 14 }, { width: 14 }, { width: 14 }, { width: 12 }, { width: 14 }, { width: 4 }, { width: 14 }, { width: 10 }];
+  // Wide enough for the longest category, so its name isn't cut off.
+  summary.getColumn(1).width = Math.min(60, Math.max(36, ...plan.categoryRows.map(([name]) => String(name).length + 2)));
   summary.getCell('A1').value = plan.title;
   summary.getCell('A1').font = { bold: true, size: 16 };
   summary.getCell('A2').value = plan.subtitle;
@@ -190,6 +207,10 @@ export async function buildSurveyReportXlsx({ ExcelJS, JSZip }, input) {
     }
   }
 
+  // The bar chart grows with its categories, so every one keeps its name.
+  const chartRows = chartBlock?.style === 'pie' ? 21 : Math.max(21, plan.categoryRows.length + 6);
+  onePageWide(summary, { orientation: 'portrait' });
+
   if (types.has('issues')) {
     const issues = wb.addWorksheet('Issues');
     issues.columns = [
@@ -199,7 +220,9 @@ export async function buildSurveyReportXlsx({ ExcelJS, JSZip }, input) {
     issues.getRow(1).font = { bold: true };
     plan.issueRows.forEach((r) => issues.addRow([r.category, r.item, r.lines, ...(plan.hasFollowUp ? [r.tracking, r.note] : [])]));
     if (!plan.issueRows.length) issues.addRow(['No issues found.']);
+    wrapText(issues, plan.hasFollowUp ? [1, 2, 3, 4, 5] : [1, 2, 3]);
     filterable(issues);
+    onePageWide(issues, { printTitlesRow: '1:1' });
   }
 
   const items = wb.addWorksheet('Items');
@@ -216,11 +239,13 @@ export async function buildSurveyReportXlsx({ ExcelJS, JSZip }, input) {
     }
   }
 
+  wrapText(items, [1, 2, 6, 7, 8]);
   filterable(items);
+  onePageWide(items, { printTitlesRow: '1:1' });
 
   const buffer = await addFilterNames(JSZip, await wb.xlsx.writeBuffer());
   if (!chart) return new Uint8Array(buffer);
-  return addChartToWorkbook(JSZip, buffer, chart, { fromRow: anchorRow + 1, toRow: anchorRow + 22, toCol: 6 });
+  return addChartToWorkbook(JSZip, buffer, chart, { fromRow: anchorRow + 1, toRow: anchorRow + 1 + chartRows, toCol: 6 });
 }
 
 /** "<template> report.xlsx" without unsafe characters. */
@@ -240,4 +265,5 @@ export async function downloadSurveyReportXlsx(input) {
   link.click();
   document.body.removeChild(link);
   setTimeout(() => URL.revokeObjectURL(url), 0);
+  return link.download;
 }

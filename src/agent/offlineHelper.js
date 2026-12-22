@@ -48,7 +48,7 @@ const ALL_WORDS = [['all'], ['everything'], ['all', 'lines'], ['every', 'line'],
 const NOTE_WORDS = [['note'], ['add', 'note'], ['add', 'a', 'note'], ['add', 'to', 'note'], ['add', 'to', 'the', 'note']];
 const UNDO_SAID = new Set(['undo', 'undo that', 'undo it', 'undo last', 'take that back', 'take it back']);
 // Words that may sit between the parts and mean nothing on their own.
-const FILLER = new Set(['set', 'mark', 'is', 'are', 'to', 'as', 'on', 'for', 'item', 'and', 'then', 'it', 'its', 'was', 'answer', 'please', 'ok', 'okay', 'so']);
+const FILLER = new Set(['set', 'mark', 'is', 'are', 'to', 'as', 'on', 'for', 'item', 'and', 'then', 'it', 'its', 'was', 'answer', 'please', 'ok', 'okay', 'so', 'um', 'umm', 'uh', 'uhh', 'uhm', 'erm', 'hmm']);
 const ARTICLES = new Set(['the', 'a', 'an']);
 const NAME_SPAN_MAX = 6;
 

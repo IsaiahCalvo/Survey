@@ -9,7 +9,6 @@ import {
   shouldWrapTopBar,
   textRowWidth,
   slotDefinition,
-  leastSubtoolsWidth,
   widestSubtoolsWidth,
   EDGE_CLEARANCE,
 } from '../utils/responsiveToolbar.js';
@@ -261,7 +260,8 @@ export default function useResponsiveToolbar({ hostRef, formatRowRef, enabled, o
     const drawnShift = -(parseFloat(cluster.style.left) || 0);
     const hostStyle = window.getComputedStyle(host);
     const toolGap = parseFloat(hostStyle.getPropertyValue('--chrome-tool-gap')) || 6;
-    const surveyRoom = (parseFloat(hostStyle.getPropertyValue('--chrome-control-w')) || 28) + toolGap;
+    const controlWidth = parseFloat(hostStyle.getPropertyValue('--chrome-control-w')) || 28;
+    const surveyRoom = controlWidth + toolGap;
     const top = planTopBar({
       barWidth: hostRect.width,
       startRight: rel(undo, 'right') ?? 0,
@@ -287,8 +287,12 @@ export default function useResponsiveToolbar({ hostRef, formatRowRef, enabled, o
       ? groupButtons.reduce((sum, el) => sum + el.getBoundingClientRect().width, 0)
         + Math.max(0, groupButtons.length - 1) * toolGap
       : clusterRect.width;
-    const startNaturalWidth = undo
-      ? Math.max(undo.getBoundingClientRect().width, undo.scrollWidth)
+    // Undo / Redo and the Survey chip as drawn, not their box: the wrapped bar
+    // stretches that box across the row, and reading it kept the bar in two
+    // rows however wide the window got again (KAL-971).
+    const startBoxes = [...(undo?.children || [])].map((el) => el.getBoundingClientRect()).filter((b) => b.width > 0);
+    const startNaturalWidth = startBoxes.length
+      ? Math.max(...startBoxes.map((b) => b.right)) - Math.min(...startBoxes.map((b) => b.left))
       : 0;
     const exportNaturalWidth = exportCluster
       ? exportCluster.getBoundingClientRect().width
@@ -298,8 +302,8 @@ export default function useResponsiveToolbar({ hostRef, formatRowRef, enabled, o
       startWidth: startNaturalWidth,
       leftBlockWidth,
       clusterWidth: groupsWidth,
-      // Survey hangs off the icons, so the groups above do not count it.
-      loadoutWidth: surveyRoom + leastSubtoolsWidth(toolGap),
+      loadoutMinWidth: (host.querySelector('[data-survey-tool-slot][data-shown="true"]') ? surveyRoom : 0)
+        + 17 + controlWidth + toolGap + controlWidth,
       exportWidth: exportNaturalWidth,
       edgeClearance: Math.max(EDGE_CLEARANCE, toolGap),
     });

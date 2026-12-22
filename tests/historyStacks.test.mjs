@@ -45,6 +45,31 @@ test('space checkpoints stay eligible for the legacy undo/redo lane', () => {
   equal(isLegacyAnnotationHistoryMeta({ reason: 'space:delete' }), true);
 });
 
+test('undoing a rename, status or note puts back that detail only (KAL-971)', async () => {
+  const { scopeLegacyRestoreToOwnSlices } = await import('../src/utils/historyStacks.js');
+  const { deepEqual } = await import('node:assert/strict');
+  const undo = (what, before, now) => scopeLegacyRestoreToOwnSlices(
+    { reason: `survey-marker:${what}`, context: { annotationId: 'm1' } },
+    { surveyMarkers: { m1: now, m2: { name: 'theirs' } } },
+    { surveyMarkers: { m1: before } },
+    { direction: 'undo' },
+  ).surveyMarkers;
+  // The marker moved after the rename: it stays where it is now.
+  deepEqual(undo('rename', { name: 'Door 1', bounds: { x: 1 } }, { name: 'Lobby', bounds: { x: 9 } }),
+    { m1: { name: 'Door 1', bounds: { x: 9 } }, m2: { name: 'theirs' } });
+  deepEqual(undo('tracking', {}, { tracking: { status: 'done' }, name: 'Lobby' }).m1, { name: 'Lobby' });
+  deepEqual(undo('entity', { entityId: 'gc' }, { entityId: 'ti', entityName: 'TI', name: 'a' }).m1, { entityId: 'gc', name: 'a' });
+  // A reorder puts every row of the category back in its place.
+  const reorder = { reason: 'survey-marker:reorder', context: { annotationId: 'a', annotationIds: ['a', 'b'] } };
+  deepEqual(scopeLegacyRestoreToOwnSlices(reorder,
+    { surveyMarkers: { a: { surveyMarkerOrder: 2, name: 'new' }, b: { surveyMarkerOrder: 1 }, c: { surveyMarkerOrder: 5 } } },
+    { surveyMarkers: { a: { surveyMarkerOrder: 1 }, b: {}, c: { surveyMarkerOrder: 3 } } }).surveyMarkers,
+  { a: { surveyMarkerOrder: 1, name: 'new' }, b: {}, c: { surveyMarkerOrder: 5 } });
+  // Photos added after the note's words stay; ones removed stay removed.
+  deepEqual(undo('note', { note: { text: 'a' } }, { note: { text: 'ab', media: [{ id: 'p' }] } }).m1, { note: { text: 'a', media: [{ id: 'p' }] } });
+  deepEqual(undo('note', { note: { text: 'a', media: [{ id: 'p' }] } }, { note: { text: 'ab' } }).m1, { note: { text: 'a' } });
+});
+
 test('undoing an answer puts back the answers but keeps the Complete it set', async () => {
   const { scopeLegacyRestoreToOwnSlices } = await import('../src/utils/historyStacks.js');
   const { deepEqual } = await import('node:assert/strict');

@@ -54,6 +54,7 @@ import { LINE_STYLE_SAMPLE_ICONS, lineStyleOptionsWith } from '../utils/lineStyl
 import { setPropertiesPanelOpen, usePropertiesPanelOpen } from '../utils/propertiesPanelStore.js';
 import {
   QUICK_BAR_FONT_FAMILIES,
+  QUICK_BAR_MARGIN,
   QUICK_BAR_WIDTHS,
   QUICK_BAR_OPACITIES,
   computeSelectionQuickBarPosition,
@@ -68,6 +69,8 @@ import {
 } from '../utils/selectionQuickBar.js';
 import { linkGoToLabel } from '../utils/linkTool.js';
 import { composeTextColor, splitTextColor } from '../utils/textColorOpacity.js';
+import { MOTION_MS } from '../utils/motion.js';
+import { subscribeSideRoom } from '../sidebar/panelLayoutStore.js';
 import { SELECTION_CONTROLS } from '../utils/markMenuPlacement.js';
 import { isTypingTarget } from '../utils/typingTarget.js';
 import './SelectionQuickBar.css';
@@ -167,6 +170,21 @@ export function viewerBounds(phone = false) {
     right = Math.min(right, rect.right - insets.right);
   }
   return { left, top, right, bottom };
+}
+
+/**
+ * The part of the viewer area no open side panel covers (KAL-971). On a
+ * desktop the Survey panel and the left panels lie over the page area, so a
+ * bar beside a mark near one ran over the panel's own rows.
+ */
+function besideSidePanels(bounds) {
+  const panels = Array.from(document.querySelectorAll('[data-viewer-occluder="side"]'))
+    .filter((node) => !isInTabBehind(node) && node.getClientRects().length > 0)
+    .map((node) => node.getBoundingClientRect());
+  if (!panels.length) return bounds;
+  const insets = resolveViewerOcclusionInsets(bounds, panels);
+  if (!insets.left && !insets.right) return bounds;
+  return { ...bounds, left: bounds.left + insets.left, right: bounds.right - insets.right };
 }
 
 /**
@@ -272,7 +290,8 @@ const gestureStillHeld = (held, items) => Boolean(held
   && held.layer.getAttribute('data-selection-gesture') === 'true'
   && held.layer.getClientRects().length > 0);
 
-const sameLook = (a, b) => a.visible === b.visible && a.side === b.side && a.locked === b.locked && a.readOnly === b.readOnly;
+const sameLook = (a, b) => a.visible === b.visible && a.side === b.side && a.locked === b.locked && a.readOnly === b.readOnly
+  && Boolean(a.tight) === Boolean(b.tight);
 
 export default function SelectionQuickBar({
   enabled = true,
@@ -355,6 +374,10 @@ export default function SelectionQuickBar({
   const popoverOpenRef = useRef(false);
   popoverOpenRef.current = Boolean(lineOpen || kindOpen || measureOpen || authorsOpen);
   const heldGestureRef = useRef(null);
+  const foldRef = useRef({ tight: false, needed: 0 });
+  const foldableRef = useRef(false);
+  const tightLookRef = useRef(false);
+  tightLookRef.current = Boolean(look.tight);
   const place = useCallback(() => {
     frameRef.current = 0;
     const bar = barRef.current;
@@ -385,8 +408,23 @@ export default function SelectionQuickBar({
         // VT-52 choice.
         const phoneNow = phoneRef.current;
         const dockedNow = phoneNow || (dockOnRef.current && isSelectionBarDocked());
-        const bounds = viewerBounds(phoneNow);
-        const placed = computeSelectionQuickBarPosition({
+        const area = viewerBounds(phoneNow);
+        const clear = phoneNow ? area : besideSidePanels(area);
+        const clearWidth = clear.right - clear.left - 2 * QUICK_BAR_MARGIN;
+        // KAL-971: too narrow beside an open panel for the marker card with
+        // its answers: the card folds them into "1/3", as on the phone, and
+        // comes back whole when there is room for it again.
+        const fold = foldRef.current;
+        if (phoneNow || !foldableRef.current) fold.tight = false;
+        else if (!fold.tight && bar.offsetWidth > clearWidth) {
+          fold.tight = true;
+          fold.needed = bar.offsetWidth;
+        } else if (fold.tight && clearWidth >= fold.needed) fold.tight = false;
+        next.tight = fold.tight;
+        // Still too wide (another mark's long bar): over the panel is better
+        // than no bar at all.
+        const bounds = bar.offsetWidth > clearWidth ? area : clear;
+        const placed = fold.tight && !tightLookRef.current ? null : computeSelectionQuickBarPosition({
           dock: dockedNow ? dockedBarPosition(phoneNow ? aboveOwnPinnedDock(bounds) : bounds, bar.offsetWidth, bar.offsetHeight) : null,
           selectionRect: selection.frame,
           keepOut: selection.keepOut,
@@ -417,7 +455,7 @@ export default function SelectionQuickBar({
   // data-selection-gesture; a zoom rewrites the page boxes).
   useLayoutEffect(() => {
     place();
-  }, [place, items, active, api?.contextTool, api?.selectionCount, docked]);
+  }, [place, items, active, api?.contextTool, api?.selectionCount, docked, look.tight]);
   // The bar's own width can change with the pick unchanged (the marker tap
   // card fills in once the template loads, an answer changes): place it
   // again so it stays centred and inside the page area (Gemini review of
@@ -461,6 +499,13 @@ export default function SelectionQuickBar({
       if (event.key === 'Shift') clearShift();
       else onAny();
     };
+    // A side panel opened or closed: at once, and once its slide is over.
+    let settleTimer = 0;
+    const stopSideRoom = subscribeSideRoom(() => {
+      schedule();
+      window.clearTimeout(settleTimer);
+      settleTimer = window.setTimeout(schedule, MOTION_MS.panel + 40);
+    });
     window.addEventListener('scroll', onAny, true);
     window.addEventListener('resize', onAny);
     window.addEventListener('pointerdown', onPress, true);
@@ -482,6 +527,8 @@ export default function SelectionQuickBar({
     const bodyObserver = typeof MutationObserver === 'undefined' ? null : new MutationObserver(onAny);
     bodyObserver?.observe(document.body, { attributes: true, attributeFilter: ['data-readonly'] });
     return () => {
+      stopSideRoom();
+      window.clearTimeout(settleTimer);
       window.removeEventListener('scroll', onAny, true);
       window.removeEventListener('resize', onAny);
       window.removeEventListener('pointerdown', onPress, true);
@@ -663,12 +710,14 @@ export default function SelectionQuickBar({
   // #1989: the phone shows the card too, with its Expand menu. A phone bar has
   // room for the Category and Tag and one "+N" button for the checklist,
   // not the answer chips.
-  const markerLineMax = phone ? 0 : MARKER_CARD_LINE_MAX;
+  const markerLinesFolded = phone || Boolean(look.tight);
+  const markerLineMax = markerLinesFolded ? 0 : MARKER_CARD_LINE_MAX;
   // No template loaded: nothing to name or open, so the bar stays as for any
   // mark (Comment, Duplicate, Delete; Expand opens the shape panel).
   const markerCard = markerTapCardOn && items.length === 1 && markerIds.length === 1 && Boolean(surveyTemplate)
     ? markerTapCardModel(surveyMarkers?.[markerIds[0]], surveyTemplate)
     : null;
+  foldableRef.current = Boolean(markerCard?.lines.length);
   const tipSide = look.side === 'above' ? 'above' : 'below';
   const button = (label, icon, onActivate, extra = {}) => (
     <button
@@ -1025,14 +1074,14 @@ export default function SelectionQuickBar({
                 type="button"
                 role="listitem"
                 className="selection-quick-bar__marker-line selection-quick-bar__marker-more"
-                aria-label={phone
+                aria-label={markerLinesFolded
                   ? `${markerCard.answered} of ${markerCard.lines.length} answered. Open the Survey panel`
                   : `${markerCard.lines.length - markerLineMax} more in the Survey panel`}
                 {...chromeTip('See every item in the Survey panel', tipSide)}
                 onMouseDown={(event) => event.stopPropagation()}
                 onClick={openMarker}
               >
-                {phone ? `${markerCard.answered}/${markerCard.lines.length}` : `+${markerCard.lines.length - markerLineMax}`}
+                {markerLinesFolded ? `${markerCard.answered}/${markerCard.lines.length}` : `+${markerCard.lines.length - markerLineMax}`}
               </button>
             )}
           </span>

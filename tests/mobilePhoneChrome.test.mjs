@@ -63,6 +63,9 @@ test('the hub sheet has two heights, Standard and Full', () => {
   assert.doesNotMatch(css, /\.is-expanded \{|--mobile-panel-expanded/);
   // Full screen stops clear of the app's top bar.
   assert.match(css, /--mobile-panel-full: calc\(100dvh - var\(--app-chrome-top, 34px\) - 18px\);/);
+  // KAL-971: in Survey mode Full stops under the Survey strip, whose template,
+  // module and Exit controls stay usable while the sheet is open.
+  assert.match(css, /html:has\(\.mobile-pdf-properties--survey\) \.mobile-survey-sheet \{[^}]*--mobile-panel-full:[^;]*var\(--mobile-strip-band-h\)[^}]*max-height:[^;]*var\(--mobile-strip-band-h\)[^;]*!important/);
   assert.match(css, /\.mobile-pdf-sheet\.is-fullscreen \{[^}]*--mobile-sheet-height: var\(--mobile-panel-full\)/);
   // The browse panels opt in. RULED 2026-09-28 owner: History option A —
   // History is a long feed now, so it opts in too.

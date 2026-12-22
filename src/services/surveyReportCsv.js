@@ -49,4 +49,5 @@ export function downloadSurveyReportCsv(input) {
   link.click();
   document.body.removeChild(link);
   setTimeout(() => URL.revokeObjectURL(url), 0);
+  return link.download;
 }

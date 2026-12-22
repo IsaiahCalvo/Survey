@@ -4,7 +4,7 @@
 // Stub-ups, Camera Installed), in place of Comment, Duplicate and Delete,
 // which stay in More. Expand opens the Survey panel on the marker.
 // Dependency-light so the Node tests run it as it is.
-import { shownChecklist } from '../services/conditionalLines.js';
+import { conditionalLinesOn, shownChecklist } from '../services/conditionalLines.js';
 import { formatPlaceLabel } from '../suite/walkthruHandoff.js';
 
 const same = (a, b) => a != null && b != null && String(a) === String(b);
@@ -25,11 +25,11 @@ const answered = (value) => value != null && String(value).trim() !== '';
  * this template knows.
  * @returns {{ categoryName: string, tag: string, place: string, lines: {id, text, answer}[], answered: number }|null}
  */
-export function markerTapCardModel(marker, template) {
+export function markerTapCardModel(marker, template, { conditionalLines = conditionalLinesOn() } = {}) {
   if (!marker) return null;
   const category = markerCategory(marker, template);
   const responses = marker.checklistResponses || {};
-  const lines = shownChecklist(category?.checklist, responses).map((item) => ({
+  const lines = shownChecklist(category?.checklist, responses, { on: conditionalLines }).map((item) => ({
     id: item.id,
     text: String(item.text || item.name || 'Untitled item'),
     answer: answered(responses[item.id]?.selection) ? String(responses[item.id].selection) : null,

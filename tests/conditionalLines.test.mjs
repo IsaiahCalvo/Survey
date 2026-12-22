@@ -3,7 +3,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { answerIs, copyLines, showIfChoices, showIfOf, shownChecklist } from '../src/services/conditionalLines.js';
+import { answerIs, copyLines, showIfChoices, showIfLabel, showIfOf, shownChecklist } from '../src/services/conditionalLines.js';
 import { isChecklistAllYesOrNA } from '../src/utils/surveyAutoEntity.js';
 import { isFeatureOn } from '../src/featureFlags.js';
 import { fingerprintTemplates } from '../src/home/templatesEditorReload.js';
@@ -87,4 +87,11 @@ test('a copied category keeps its conditions on the copied lines', () => {
   assert.deepEqual(ids(shownChecklist(copy, {})), ['new-1', 'new-4']);
   const editor = readFileSync(new URL('../src/home/TemplatesEditor.jsx', import.meta.url), 'utf8');
   assert.equal((editor.match(/items: copyLines\(c\.items, \(\) => newId\('i'\)\)/g) || []).length, 3, 'template, module and category copies');
+});
+
+test('a condition keeps its line\'s name when that line is moved below; only a gone line is "old"', () => {
+  const cond = { itemId: 'proto', value: 'OSDP' };
+  assert.equal(showIfLabel([LINES[1], LINES[0]], cond), 'When "Protocol" is OSDP');
+  assert.equal(showIfLabel([LINES[1], { ...LINES[0], archived: true }], cond), 'When an old line is OSDP');
+  assert.equal(showIfLabel([LINES[1]], cond), 'When an old line is OSDP');
 });

@@ -1231,9 +1231,10 @@
 }
 
 @media (hover: hover) and (pointer: fine) {
+  /* Not while a row is dragged: the rows it passes over stay as they are. */
   .survey-rail .survey-rail__template-row:hover,
-  .survey-rail .survey-marker-category-row:hover,
-  .survey-rail .survey-rail__marker-line:hover {
+  :where(body:not(.drag-rearrange-dragging)) .survey-rail .survey-marker-category-row:hover,
+  :where(body:not(.drag-rearrange-dragging)) .survey-rail .survey-rail__marker-line:hover {
     background: var(--hover);
   }
   .survey-rail .survey-rail__foot-export:not(:disabled):hover,

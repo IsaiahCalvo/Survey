@@ -2271,12 +2271,17 @@ input[type="text"].spaces-region__name-input:focus-visible {
   width: 236px;
   padding: 4px;
   display: grid;
+  /* A long space name is cut short inside the card (KAL-971). */
+  grid-template-columns: minmax(0, 1fr);
 }
 
 .spaces-transfer-menu {
   width: 212px;
   padding: 6px;
   display: grid;
+  /* A long space name is cut in its box, never wider than the card (KAL-971:
+     it pushed Move off the card's right edge). */
+  grid-template-columns: minmax(0, 1fr);
   gap: 6px;
 }
 
@@ -2321,6 +2326,11 @@ input[type="text"].spaces-region__name-input:focus-visible {
   height: 24px;
   font-size: 12px;
   font-weight: 500;
+}
+
+.spaces-transfer__space .chrome-pill__label {
+  display: block;
+  text-overflow: ellipsis;
 }
 
 /* A full-width pill reads as a field, so its chevron must be easy to see
@@ -2686,6 +2696,13 @@ input[type="text"].spaces-transfer__input {
   font-weight: 500;
 }
 
+/* A narrow window (an iPad upright) keeps that room for the tools (KAL-971):
+   the page count stays in the Spaces panel. */
+@media (min-width: 600px) and (max-width: 900px) {
+  #chrome-top-host .active-space-chip { max-width: 150px; }
+  #chrome-top-host .active-space-chip__meta { display: none; }
+}
+
 .active-space-chip__off {
   flex: 0 0 auto;
   padding: 0 7px 0 4px;
@@ -2931,7 +2948,9 @@ input[type="text"].spaces-transfer__input {
   z-index: 3;
 }
 
-.survey-marker-review-wrap::before {
+/* Bridge to the open popover. Only while open: it reaches over the row above,
+   whose own icon it would otherwise cover. */
+.survey-marker-review-wrap.is-open::before {
   content: '';
   position: absolute;
   left: -10px;
@@ -3708,8 +3727,15 @@ textarea:focus-visible,
   to { opacity: 1; transform: translateY(0); }
 }
 
+/* It floats over whatever sits below the field, so it wears the hover chip's
+   card (components/Tooltip.jsx): bare words ran into the row underneath. */
 .required-input-hint {
-  margin-top: 4px;
+  box-sizing: border-box;
+  padding: 4px 8px;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  box-shadow: var(--shadow-popover);
   font-size: 11px;
   line-height: 1.35;
   color: var(--danger-text);
@@ -4331,7 +4357,9 @@ html[data-backdrop-blur="off"] *::after {
 }
 
 @media (hover: hover) {
-  .survey-mode-chip .chrome-pill.annotation-dropdown__trigger:not(:disabled):hover {
+  /* The aria-disabled :not() is there to outweigh the suite pill hover, whose
+     grey fill made these dark words unreadable. */
+  .survey-mode-chip .chrome-pill.annotation-dropdown__trigger:not(:disabled):not([aria-disabled='true']):hover {
     color: var(--accent-text);
     background: var(--accent-light);
   }
@@ -4427,7 +4455,8 @@ html.survey-viewer-open #root {
   order: 2;
   flex: 0 0 auto;
   height: var(--chrome-bar-h);
-  padding-right: 10px !important;
+  /* A margin: the cluster's own inline padding (0) would win over ours. */
+  margin-right: 10px;
 }
 
 #chrome-top-host[data-toolbar-wrapped="true"] .survey-mode-chip {

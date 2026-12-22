@@ -17,6 +17,10 @@ export const normaliseRecentColor = (value) => {
     return m ? `#${m[1].toUpperCase()}` : null;
 };
 
+// What a hex box holds after typing or pasting: the hex digits alone, six at
+// most, so a pasted "#112299" is the colour and not "##112299".
+export const hexDigits = (text) => String(text ?? '').replace(/[^0-9a-f]/gi, '').slice(0, 6);
+
 /** Pure: put `color` at the front, drop its older copy, cap the list. */
 export const pushRecentColor = (list, color, max = RECENT_COLORS_MAX) => {
     const hex = normaliseRecentColor(color);
