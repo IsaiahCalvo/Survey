@@ -557,8 +557,8 @@ button {
   /* A phone screen opening over the home list, and going back (KAL-963,
      Drawboard phone audit 2026-12-21): the opened screen slides in from the
      right edge, and back slides it out to the right, a little faster. */
-  --motion-screen: 320ms;
-  --motion-screen-exit: 260ms;
+  --motion-screen: 280ms;
+  --motion-screen-exit: 380ms;
 
   --motion-menu-shift: 8px;      /* how far a menu slides in */
   --motion-toast-shift: 8px;
