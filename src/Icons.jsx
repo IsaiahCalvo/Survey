@@ -113,6 +113,7 @@ const renderAreaToolGlyph = (name, size, color, style, className) => {
 const renderMaskIcon = (url, size, color, style, className, width = size) => (
   <span
     aria-hidden="true"
+    data-mask-icon=""
     className={className}
     style={{
       ...style,

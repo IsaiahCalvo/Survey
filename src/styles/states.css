@@ -791,3 +791,11 @@ html[data-look="suite"] :is(#chrome-top-host, #chrome-sub-toolbar-host, .tab-bar
   transition-duration: 0s;
   background-color: var(--pressed) !important;
 }
+
+/* #2467: Windows high contrast paints every background the page's colour, and
+   these icons are a background seen through a mask: Pan, Select and Shapes
+   came out as empty boxes. */
+@media (forced-colors: active) {
+  [data-mask-icon] { forced-color-adjust: none; background-color: ButtonText !important; }
+  :disabled > [data-mask-icon] { background-color: GrayText !important; }
+}
