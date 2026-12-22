@@ -3708,8 +3708,15 @@ textarea:focus-visible,
   to { opacity: 1; transform: translateY(0); }
 }
 
+/* It floats over whatever sits below the field, so it wears the hover chip's
+   card (components/Tooltip.jsx): bare words ran into the row underneath. */
 .required-input-hint {
-  margin-top: 4px;
+  box-sizing: border-box;
+  padding: 4px 8px;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  box-shadow: var(--shadow-popover);
   font-size: 11px;
   line-height: 1.35;
   color: var(--danger-text);
