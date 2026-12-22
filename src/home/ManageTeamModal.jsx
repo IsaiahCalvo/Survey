@@ -521,7 +521,12 @@ function ManageTeamModalCard({
   // barrier swallow the first tap and popped the phone keyboard.
   useFocusTrap(mainCardRef, Boolean(open) && !closing, {
     avoidTextFields: true,
-    onEscape: () => { if (!transientDismissActiveRef.current) onClose?.(); },
+    onEscape: () => {
+      // The first Escape in the search box ends the typing, the next one
+      // closes the dialog (#2603): the typing barrier only hears presses.
+      if (searchFocused) { searchInputRef.current?.blur(); setSearchFocused(false); return; }
+      if (!transientDismissActiveRef.current) onClose?.();
+    },
   });
 
   const refresh = React.useCallback(async () => {
@@ -602,6 +607,10 @@ function ManageTeamModalCard({
     if (!q) return memberList;
     return memberList.filter((m) => (m.name || '').toLowerCase().includes(q) || (m.email || '').toLowerCase().includes(q));
   };
+
+  // The search box narrows the Pending rows the same way (#2606).
+  const inviteLabel = (inv) => inv.target_email || 'Link invite';
+  const shownInvites = pendingInvites.filter((inv) => inviteLabel(inv).toLowerCase().includes(search.trim().toLowerCase()));
 
   const sortedMembers = () => {
     const arr = filteredMembers().slice();
@@ -937,9 +946,9 @@ function ManageTeamModalCard({
             })}
 
             {/* Pending invites — real rows from project_invites. */}
-            {pendingInvites.map((inv) => {
+            {shownInvites.map((inv) => {
               const isLink = !inv.target_email;
-              const label = isLink ? 'Link invite' : inv.target_email;
+              const label = inviteLabel(inv);
               return (
                 <div key={inv.id} data-kal31-project-invite={inv.id} style={{ position: "relative" }}>
                   <div className="access-grid" style={{ display: "grid", gap: 14, alignItems: "center", padding: "8px 10px", borderRadius: 6, minHeight: 50, boxSizing: "border-box", background: "var(--surface-2)" }}>
