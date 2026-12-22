@@ -17,7 +17,7 @@ const flagsOn = (page, ...keys) => page.addInitScript((names) => {
 
 async function clearCompanies(admin) {
   const emails = Object.values(E2E_ACCOUNTS).map((a) => a.email);
-  const { data: users } = await admin.auth.admin.listUsers({ perPage: 200 });
+  const { data: users } = await admin.auth.admin.listUsers({ perPage: 1000 });
   const ids = (users?.users || []).filter((u) => emails.includes(u.email)).map((u) => u.id);
   const { data: rows } = await admin.from('organization_members').select('organization_id').in('user_id', ids);
   const orgs = [...new Set((rows || []).map((r) => r.organization_id))];

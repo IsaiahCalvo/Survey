@@ -7,10 +7,10 @@
 // - Ctrl+Z after an answer takes back the answer, not the marker.
 import { randomUUID } from 'node:crypto';
 import { E2E_ACCOUNTS, E2E_PROJECT } from './accounts.mjs';
-import { adminClient, expect, signIn, test } from './helpers.mjs';
+import { adminClient, documentsTab, expect, signIn, test } from './helpers.mjs';
 
 async function ownerId(admin, email) {
-  const { data } = await admin.auth.admin.listUsers({ perPage: 200 });
+  const { data } = await admin.auth.admin.listUsers({ perPage: 1000 });
   return data.users.find((u) => u.email === email).id;
 }
 
@@ -190,7 +190,7 @@ test.describe('phone', () => {
     await admin.from('templates').delete().eq('user_id', uid);
     try {
       await signIn(page, E2E_ACCOUNTS.pro);
-      await page.getByRole('button', { name: 'Documents', exact: true }).filter({ visible: true }).first().tap();
+      await documentsTab(page).tap();
       await page.getByText('Templates', { exact: true }).filter({ visible: true }).first().tap();
       await page.getByRole('button', { name: /New template/ }).filter({ visible: true }).first().tap();
       const title = page.locator('input[data-template-title]').filter({ visible: true });

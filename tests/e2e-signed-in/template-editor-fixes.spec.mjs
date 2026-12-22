@@ -18,7 +18,7 @@ test.describe.configure({ mode: 'serial' });
 let seeded = null;
 
 async function ownerId(admin) {
-  const { data, error } = await admin.auth.admin.listUsers({ perPage: 200 });
+  const { data, error } = await admin.auth.admin.listUsers({ perPage: 1000 });
   if (error) throw error;
   return data.users.find((u) => u.email === E2E_ACCOUNTS.owner.email).id;
 }
