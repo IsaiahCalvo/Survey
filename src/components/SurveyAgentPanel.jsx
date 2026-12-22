@@ -1948,7 +1948,8 @@ export default function SurveyAgentPanel({
               disabled={!ready}
               onChange={(e) => setDraft(e.target.value)}
               onKeyDown={(e) => {
-                if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); unlockPlayback(); sendAndSpeak(draft); }
+                // While a word is being composed (Chinese, Japanese, Korean typing), Enter picks the word.
+                if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing) { e.preventDefault(); unlockPlayback(); sendAndSpeak(draft); }
               }}
             />
           )}
