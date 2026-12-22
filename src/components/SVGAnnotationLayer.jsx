@@ -161,7 +161,7 @@ import {
   markPolyDraftOpen,
   updatePolyDraftPreview,
 } from '../utils/polyDraft.js';
-import { collectEndpointCandidates, resolveDrawSnap, drawSnapEventOptions } from '../utils/drawSnap.js';
+import { collectEndpointCandidates, nearestEndpoint, resolveDrawSnap, drawSnapEventOptions } from '../utils/drawSnap.js';
 import {
   getAnnotationRenderIdentity,
   stampAnnotationCreationIdentity,
@@ -1708,6 +1708,16 @@ const SVGAnnotationLayerBody = memo(({
     });
     return r.point;
   }, [drawSnapObjects, inverseScale, snapContentFlag, pageNumber]);
+  // A measure tool's press on a mark's end starts there, it does not pick it.
+  const measuresFromEnd = (e) => {
+    if (!measureMode || isAnnotationSnapFree(e)) return false;
+    const visible = new Set(renderedAnnotationEntriesRef.current.map((entry) => entry.index));
+    return Boolean(nearestEndpoint(
+      screenToSVG(svgRef.current, e.clientX, e.clientY),
+      collectEndpointCandidates(drawSnapObjects, { include: visible }),
+      drawSnapEventOptions(e, inverseScale).tolPage,
+    ));
+  };
   const freehandPointsRef = useRef([]);
   // w32: the in-progress stroke streamed to other screens (ghost ink there,
   // annotationLiveStrokes.js); ended on commit or cancel.
@@ -8633,6 +8643,7 @@ const SVGAnnotationLayerBody = memo(({
               pageNumber,
               objects: annotations?.objects,
               hasSelection: pageHasSelection || hasOtherPageSelection(pageNumber, documentId),
+              measuresFromEnd: measuresFromEnd(e),
             });
             // Shift-click adds the mark. With a tool whose drag draws (Shapes),
             // wait for the release: a Shift-drag from a mark draws a square or

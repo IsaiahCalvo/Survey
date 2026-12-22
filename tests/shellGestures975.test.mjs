@@ -8,6 +8,7 @@ import { grabberSpotFree, guardRotateFlip, MAX_FLIPS_PER_PLACE, resolveRotateAbo
 import { isPressOnOverhangingGrip } from '../src/utils/toolPressRouting.js';
 import { createToolKeyBurst } from '../src/utils/toolKeyBurst.js';
 import { SHAPE_KEY_TOOLS } from '../src/utils/cloudShapeTool.js';
+import { resolveToolPress } from '../src/utils/selectModes.js';
 import { isPickLocked, pickTakesPaint } from '../src/utils/selectionProperties.js';
 import { resolveToolAfterPaste } from '../src/utils/toolbarCalloutTarget.js';
 import { hasPolyDraftUndo, setPolyDraftUndo, stepBackPolyDraftForUndo, touchPolyDraftUndo } from '../src/utils/polyDraft.js';
@@ -135,4 +136,12 @@ test('a locked line, polygon or counter falls to the frame with the lock badge',
   assert.match(src, /if \(editIsCounter && !counterInBboxMode && !pickLocked\)/);
   assert.match(src, /const isLineType = !pickLocked && /);
   assert.match(src, /const isPolyShape = !pickLocked && /);
+});
+
+test('a measure tool pressed on a mark end starts there; the rest of the mark still picks', () => {
+  const on = { target: 'mark', markGroup: 'shape' };
+  assert.equal(resolveToolPress({ tool: 'polyline', ...on }).click, 'select');
+  assert.equal(resolveToolPress({ tool: 'polyline', ...on, measuresFromEnd: true }).click, 'tool');
+  assert.equal(resolveToolPress({ tool: 'line', ...on, measuresFromEnd: true }).click, 'tool');
+  assert.equal(resolveToolPress({ tool: 'polyline', ...on, measuresFromEnd: true, shiftKey: true }).click, 'add');
 });

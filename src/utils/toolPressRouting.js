@@ -74,10 +74,10 @@ export function classifyPagePress(nativeEvent, { pageNumber, objects, tool = nul
 }
 
 /** classifyPagePress + the rule table in one call. */
-export function resolvePagePress(nativeEvent, { tool, pageNumber, objects, hasSelection }) {
+export function resolvePagePress(nativeEvent, { tool, pageNumber, objects, hasSelection, measuresFromEnd = false }) {
   const where = classifyPagePress(nativeEvent, { pageNumber, objects, tool });
   const press = resolveToolPress({
-    tool, target: where.target, markGroup: where.markGroup, hasSelection, shiftKey: !!nativeEvent?.shiftKey,
+    tool, target: where.target, markGroup: where.markGroup, hasSelection, shiftKey: !!nativeEvent?.shiftKey, measuresFromEnd,
   });
   return { ...where, ...press };
 }
