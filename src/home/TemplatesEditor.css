@@ -514,3 +514,21 @@ html[data-look='suite'] .ed-scope .swipe-row .chrome-pill[data-state='open'] { b
 /* A name too long for its field ends in an ellipsis at rest, like every other
    long name, instead of being cut mid-letter. Typing in it scrolls as normal. */
 .ed-scope input { text-overflow: ellipsis; }
+
+/* "Could not save templates": beside Save on the desktop; on a phone, where
+   that row has no room, a card over the page. Solid, so the template's name
+   does not show through its words. */
+/* No width of its own: on an upright tablet it would push the search field to a
+   second line, and the whole page down with it. */
+.survey-hub .templates-save-error { width: 0; white-space: nowrap; color: var(--danger-text); font-size: 12px; line-height: 1.35; }
+.ed-scope .templates-mobile-save-error {
+  display: none;
+  position: absolute; z-index: 20; top: 6px; left: 12px; right: 12px;
+  padding: 6px 10px; text-align: center;
+  color: var(--text-1); font-size: 12px; line-height: 1.35;
+  background: linear-gradient(var(--alert-danger-bg), var(--alert-danger-bg)), var(--surface-2);
+  border: var(--alert-danger-border); border-radius: var(--alert-radius);
+}
+@media screen and (max-device-width: 599px), screen and (max-device-height: 599px) {
+  .ed-scope .templates-mobile-save-error { display: block; }
+}

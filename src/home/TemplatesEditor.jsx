@@ -2641,6 +2641,8 @@ export default function TemplatesEditor({
         <span><b>{visibleTemplates.length}</b> {visibleTemplates.length === 1 ? 'template' : 'templates'}</span>
         {templatesPlanLocked ? planNote : null}
         {saveRow('templates-desktop-save-row')}
+        {/* Beside the Save it is about, so it covers nothing. */}
+        {persistenceError ? <span role="alert" className="templates-save-error">{persistenceError}</span> : null}
       </span>
       <span className="templates-mobile-summary" style={{ display: 'inline-flex', alignItems: 'center', gap: 10 }}>
         <span className="templates-mobile-count">
@@ -2756,7 +2758,7 @@ export default function TemplatesEditor({
         {/* KAL-72: unified error-banner pattern (docs/ui/colors.md) — red is
             the accent edge, not the text colour. */}
         {persistenceError ? (
-          <div role="alert" style={{ position: 'absolute', zIndex: 20, top: 6, left: '50%', transform: 'translateX(-50%)', maxWidth: 'calc(100% - 24px)', padding: '6px 10px', borderRadius: 'var(--alert-radius)', border: 'var(--alert-danger-border)', background: 'var(--alert-danger-bg)', color: 'var(--text-1)', fontSize: 12, lineHeight: 1.35, textAlign: 'center' }}>
+          <div role="alert" className="templates-mobile-save-error">
             {persistenceError}
           </div>
         ) : null}
