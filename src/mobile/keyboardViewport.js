@@ -835,6 +835,105 @@ const NOOP_CONTROLLER = {
  * to simulate a keyboard opening, because a headless browser cannot raise a
  * real one.
  */
+/**
+ * Step 6 on its own, for any page that keeps a field above the keyboard its
+ * own way (Walkthru mirrors this file, KAL-966): on iOS, a tap on a field
+ * that is not focused yet, and a focus() from the page's own code on a field,
+ * focus with preventScroll, so WebKit never pans the whole page to centre the
+ * field. Returns { dispose }. `desktop`: the desktop layout on a touch device
+ * (a field off screen is still scrolled into view on a script focus).
+ * `takeOverFocus` (default true): also wrap HTMLElement.prototype.focus.
+ */
+export function installFocusWithoutPan(win, { desktop = false, takeOverFocus = true } = {}) {
+  if (!win) return { dispose() {} };
+  let disposed = false;
+  // Step 6. A tap on a field that is not focused yet: iOS would focus it from
+  // the tap and then pan the whole page to centre it. Take the tap over -
+  // touchend's default (the synthetic mouse events, the native focus) is
+  // prevented, the field is focused with preventScroll at the tapped point,
+  // and the click the tap would have produced is replayed on the field.
+  // A drag, a second finger or a long press (iOS's loupe) is left alone, and
+  // a tap in a field that already has focus is native (caret moves, a
+  // double tap selects a word).
+  const TAP_SLOP_PX = 10;
+  const TAP_MAX_MS = 450;
+  let tap = null;
+  const onTouchStart = (event) => {
+    tap = null;
+    if (disposed || event.touches?.length !== 1) return;
+    const field = editableFromTarget(event.target);
+    const active = win.document?.activeElement;
+    if (!field || field === active || field.contains?.(active)) return;
+    const touch = event.touches[0];
+    tap = { field, x: touch.clientX, y: touch.clientY, at: event.timeStamp };
+  };
+  const onTouchMove = (event) => {
+    if (!tap) return;
+    const touch = event.touches?.[0];
+    if (!touch || event.touches.length > 1 || Math.hypot(touch.clientX - tap.x, touch.clientY - tap.y) > TAP_SLOP_PX) tap = null;
+  };
+  const onTouchEnd = (event) => {
+    const pending = tap;
+    tap = null;
+    if (!pending || disposed || event.type !== 'touchend' || event.touches?.length) return;
+    if (event.timeStamp - pending.at > TAP_MAX_MS) return;
+    const { field } = pending;
+    if (!field.isConnected || !isKeyboardEditable(field) || win.document?.activeElement === field) return;
+    const touch = event.changedTouches?.[0];
+    const x = touch ? touch.clientX : pending.x;
+    const y = touch ? touch.clientY : pending.y;
+    if (event.cancelable === false) return;
+    event.preventDefault();
+    focusFieldAt(win, field, x, y);
+    if (typeof win.MouseEvent === 'function') {
+      field.dispatchEvent(new win.MouseEvent('click', {
+        bubbles: true, cancelable: true, view: win, detail: 1, clientX: x, clientY: y,
+      }));
+    }
+  };
+
+  // ...and a focus() from our own code on a field (a rename that opens with
+  // its field focused, React autoFocus, Search focusing its box) gets
+  // preventScroll, for the same reason. Fields only; a button or a dialog
+  // focusing keeps whatever it asked for.
+  let restoreFocusMethod = null;
+  if (takeOverFocus) {
+    const proto = win.HTMLElement?.prototype;
+    const original = proto?.focus;
+    if (typeof original === 'function') {
+      const focusWithoutPan = function focus(focusOptions) {
+        if (!isKeyboardEditable(this)) return original.call(this, focusOptions);
+        // Desktop layout: a field off screen (in its list or the window) is
+        // still scrolled into view - with a hardware keyboard nothing else
+        // would bring it there. One already in view gains nothing from that
+        // scroll but WebKit's pan of the whole app.
+        if (desktop && !fullyInView(win, this)) return original.call(this, focusOptions);
+        const base = focusOptions && typeof focusOptions === 'object' ? focusOptions : {};
+        return original.call(this, { ...base, preventScroll: true });
+      };
+      proto.focus = focusWithoutPan;
+      restoreFocusMethod = () => { if (proto.focus === focusWithoutPan) proto.focus = original; };
+    }
+  }
+
+  win.addEventListener?.('touchstart', onTouchStart, { capture: true, passive: true });
+  win.addEventListener?.('touchmove', onTouchMove, { capture: true, passive: true });
+  win.addEventListener?.('touchend', onTouchEnd, { capture: true, passive: false });
+  win.addEventListener?.('touchcancel', onTouchEnd, { capture: true, passive: true });
+  return {
+    dispose() {
+      if (disposed) return;
+      disposed = true;
+      restoreFocusMethod?.();
+      restoreFocusMethod = null;
+      win.removeEventListener?.('touchstart', onTouchStart, { capture: true });
+      win.removeEventListener?.('touchmove', onTouchMove, { capture: true });
+      win.removeEventListener?.('touchend', onTouchEnd, { capture: true });
+      win.removeEventListener?.('touchcancel', onTouchEnd, { capture: true });
+    },
+  };
+}
+
 export function createKeyboardViewportController(options = {}) {
   const win = options.window
     || (typeof window !== 'undefined' ? window : null);
@@ -1310,74 +1409,11 @@ export function createKeyboardViewportController(options = {}) {
     schedule();
   };
 
-  // Step 6. A tap on a field that is not focused yet: iOS would focus it from
-  // the tap and then pan the whole page to centre it. Take the tap over -
-  // touchend's default (the synthetic mouse events, the native focus) is
-  // prevented, the field is focused with preventScroll at the tapped point,
-  // and the click the tap would have produced is replayed on the field.
-  // A drag, a second finger or a long press (iOS's loupe) is left alone, and
-  // a tap in a field that already has focus is native (caret moves, a
-  // double tap selects a word).
-  const TAP_SLOP_PX = 10;
-  const TAP_MAX_MS = 450;
-  let tap = null;
-  const onTouchStart = (event) => {
-    tap = null;
-    if (disposed || event.touches?.length !== 1) return;
-    const field = editableFromTarget(event.target);
-    const active = win.document?.activeElement;
-    if (!field || field === active || field.contains?.(active)) return;
-    const touch = event.touches[0];
-    tap = { field, x: touch.clientX, y: touch.clientY, at: event.timeStamp };
-  };
-  const onTouchMove = (event) => {
-    if (!tap) return;
-    const touch = event.touches?.[0];
-    if (!touch || event.touches.length > 1 || Math.hypot(touch.clientX - tap.x, touch.clientY - tap.y) > TAP_SLOP_PX) tap = null;
-  };
-  const onTouchEnd = (event) => {
-    const pending = tap;
-    tap = null;
-    if (!pending || disposed || event.type !== 'touchend' || event.touches?.length) return;
-    if (event.timeStamp - pending.at > TAP_MAX_MS) return;
-    const { field } = pending;
-    if (!field.isConnected || !isKeyboardEditable(field) || win.document?.activeElement === field) return;
-    const touch = event.changedTouches?.[0];
-    const x = touch ? touch.clientX : pending.x;
-    const y = touch ? touch.clientY : pending.y;
-    if (event.cancelable === false) return;
-    event.preventDefault();
-    focusFieldAt(win, field, x, y);
-    if (typeof win.MouseEvent === 'function') {
-      field.dispatchEvent(new win.MouseEvent('click', {
-        bubbles: true, cancelable: true, view: win, detail: 1, clientX: x, clientY: y,
-      }));
-    }
-  };
-
-  // ...and a focus() from our own code on a field (a rename that opens with
-  // its field focused, React autoFocus, Search focusing its box) gets
-  // preventScroll, for the same reason. Fields only; a button or a dialog
-  // focusing keeps whatever it asked for.
-  let restoreFocusMethod = null;
-  if (takesOverFocus) {
-    const proto = win.HTMLElement?.prototype;
-    const original = proto?.focus;
-    if (typeof original === 'function') {
-      const focusWithoutPan = function focus(focusOptions) {
-        if (!isKeyboardEditable(this)) return original.call(this, focusOptions);
-        // Desktop layout: a field off screen (in its list or the window) is
-        // still scrolled into view - with a hardware keyboard nothing else
-        // would bring it there. One already in view gains nothing from that
-        // scroll but WebKit's pan of the whole app.
-        if (desktop && !fullyInView(win, this)) return original.call(this, focusOptions);
-        const base = focusOptions && typeof focusOptions === 'object' ? focusOptions : {};
-        return original.call(this, { ...base, preventScroll: true });
-      };
-      proto.focus = focusWithoutPan;
-      restoreFocusMethod = () => { if (proto.focus === focusWithoutPan) proto.focus = original; };
-    }
-  }
+  // Step 6: iOS taps on a field, and focus() calls from our own code, focus
+  // with preventScroll (installFocusWithoutPan below).
+  const focusTakeover = takesOverTaps
+    ? installFocusWithoutPan(win, { desktop, takeOverFocus: takesOverFocus })
+    : null;
 
   // Typing can grow the field (a callout wrapping onto a new line) down under
   // the keyboard: follow it.
@@ -1443,12 +1479,6 @@ export function createKeyboardViewportController(options = {}) {
   win.addEventListener?.('keyboardDidShow', onNativeShow);
   win.addEventListener?.('keyboardWillHide', onNativeHide);
   win.addEventListener?.('keyboardDidHide', onNativeHide);
-  if (takesOverTaps) {
-    win.addEventListener?.('touchstart', onTouchStart, { capture: true, passive: true });
-    win.addEventListener?.('touchmove', onTouchMove, { capture: true, passive: true });
-    win.addEventListener?.('touchend', onTouchEnd, { capture: true, passive: false });
-    win.addEventListener?.('touchcancel', onTouchEnd, { capture: true, passive: true });
-  }
 
   update();
 
@@ -1463,8 +1493,7 @@ export function createKeyboardViewportController(options = {}) {
     focusOutFrame = 0;
     clearPrediction();
     endHide();
-    restoreFocusMethod?.();
-    restoreFocusMethod = null;
+    focusTakeover?.dispose();
     revealTimers.forEach((id) => clearTimer(id));
     revealTimers.clear();
     if (roomTimer) clearTimer(roomTimer);
@@ -1491,10 +1520,6 @@ export function createKeyboardViewportController(options = {}) {
     win.removeEventListener?.('keyboardDidShow', onNativeShow);
     win.removeEventListener?.('keyboardWillHide', onNativeHide);
     win.removeEventListener?.('keyboardDidHide', onNativeHide);
-    win.removeEventListener?.('touchstart', onTouchStart, { capture: true });
-    win.removeEventListener?.('touchmove', onTouchMove, { capture: true });
-    win.removeEventListener?.('touchend', onTouchEnd, { capture: true });
-    win.removeEventListener?.('touchcancel', onTouchEnd, { capture: true });
     root.style.removeProperty(KEYBOARD_INSET_VAR);
     root.removeAttribute(KEYBOARD_OPEN_ATTR);
     inset = 0;

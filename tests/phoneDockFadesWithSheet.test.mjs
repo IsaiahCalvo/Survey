@@ -28,7 +28,8 @@ const rulesFor = (css, selectorPart) => {
 
 const dockCss = code(read('src/components/PinnedToolsDock.css'));
 const barCss = code(read('src/sheets/sheetSet.css'));
-const sheetMotion = read('src/mobile/useMobileSheetMotion.js');
+// The sheet's numbers live in sheetMotionMath.js (KAL-966); read both as one.
+const sheetMotion = read('src/mobile/useMobileSheetMotion.js') + read('src/mobile/sheetMotionMath.js');
 
 test('a closing phone sheet is aria-hidden, which the fade keys on', () => {
   assert.match(sheetMotion, /'aria-hidden': closing \? 'true' : undefined/);

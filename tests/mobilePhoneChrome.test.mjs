@@ -17,7 +17,9 @@ import { readFileSync } from 'node:fs';
 const read = (path) => readFileSync(new URL(path, import.meta.url), 'utf8');
 const chrome = read('../src/mobile/MobilePdfViewerChrome.jsx');
 const css = read('../src/mobile/mobilePdfViewer.css');
-const sheetMotion = read('../src/mobile/useMobileSheetMotion.js');
+// The sheet's numbers and release rule live in sheetMotionMath.js (KAL-966),
+// which the hook imports; read both as one.
+const sheetMotion = read('../src/mobile/useMobileSheetMotion.js') + read('../src/mobile/sheetMotionMath.js');
 const sidebar = read('../src/PDFSidebar.jsx');
 
 // Pull the declaration block for a selector so a size assertion can't be
