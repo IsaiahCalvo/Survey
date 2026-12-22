@@ -43,10 +43,19 @@ test('each kind of event reads as one plain line', () => {
   assert.equal(line({ action: 'issue_assignee', subject_name: 'ISS-1 Leak', to_value: 'u2' }), 'assigned ISS-1 Leak to Eddie');
   assert.equal(line({ action: 'issue_assignee', subject_name: 'ISS-1 Leak', to_value: null }), 'removed the assignee of ISS-1 Leak');
   assert.equal(line({ action: 'issue_deleted', subject_name: 'ISS-1 Leak' }), 'deleted the issue ISS-1 Leak');
-  assert.equal(line({ action: 'member_added', subject_name: 'e@x.com', to_value: 'editor' }), 'added e@x.com as editor');
-  assert.equal(line({ action: 'member_role', subject_name: 'e@x.com', from_value: 'viewer', to_value: 'editor' }), 'changed e@x.com from viewer to editor');
-  assert.equal(line({ action: 'member_removed', subject_name: 'e@x.com' }), 'removed e@x.com');
+  assert.equal(line({ action: 'member_added', subject_id: 'u2', subject_name: 'e@x.com', to_value: 'editor' }), 'added Eddie as editor');
+  assert.equal(line({ action: 'member_role', subject_id: 'u2', subject_name: 'e@x.com', from_value: 'viewer', to_value: 'editor' }), 'changed Eddie from viewer to editor');
   assert.equal(line({ action: 'something_new' }), 'made a change');
+});
+
+test('#2592: the feed never prints a person\'s email', () => {
+  const line = (e, name) => describeProjectEvent(e, { memberName: () => name });
+  const removed = { action: 'member_removed', subject_id: 'u2', subject_name: 'e@x.com' };
+  assert.equal(line(removed, 'Teammate'), 'removed a teammate');
+  assert.equal(line({ ...removed, subject_name: 'Eddie Editor' }, 'Teammate'), 'removed Eddie Editor');
+  assert.equal(line({ action: 'member_added', subject_id: 'u2', subject_name: 'e@x.com', to_value: 'viewer' }, 'e@x.com'), 'added a teammate as viewer');
+  assert.equal(line({ action: 'member_role', subject_id: 'u2', subject_name: 'e@x.com', from_value: 'viewer', to_value: 'editor' }, 'You'), 'changed you from viewer to editor');
+  assert.equal(line({ action: 'issue_assignee', subject_id: 'i1', subject_name: 'ISS-1 Leak', to_value: 'u9' }, 'Teammate'), 'assigned ISS-1 Leak to a teammate');
 });
 
 test('15-minute groups, newest first, with Today / Yesterday headings', () => {

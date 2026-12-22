@@ -11,8 +11,16 @@ export const ACTIVITY_BUCKET_MS = 15 * 60 * 1000;
 const q = (v) => `'${v}'`;
 const roleWord = (r) => String(r || 'viewer').toLowerCase();
 
-/* The words after the person's name. `memberName(id)` names a teammate. */
+/* The words after the person's name. `memberName(id)` names a teammate. A
+   person's email never shows in the feed: everyone on the project reads it. */
 export function describeProjectEvent(event, { memberName = () => '' } = {}) {
+  const person = (id) => {
+    const found = (id && memberName(id)) || '';
+    if (found === 'You') return 'you';
+    const named = (v) => (v && v !== 'Teammate' && !v.includes('@') ? v : '');
+    // Someone who left is not in the list any more; the event may name them.
+    return named(found) || (id === event.subject_id && named(event.subject_name)) || 'a teammate';
+  };
   const name = event?.subject_name || '';
   const action = String(event?.action || '');
   const [kind, verb] = action.startsWith('issue_') || action.startsWith('task_')
@@ -28,7 +36,7 @@ export function describeProjectEvent(event, { memberName = () => '' } = {}) {
       case 'status': return `changed the status of ${name} from ${q(statusLabel(event.from_value))} to ${q(statusLabel(event.to_value))}`;
       case 'assignee':
         return event.to_value
-          ? `assigned ${name} to ${memberName(event.to_value) || 'a teammate'}`
+          ? `assigned ${name} to ${person(event.to_value)}`
           : `removed the assignee of ${name}`;
       case 'due':
         return event.to_value
@@ -52,18 +60,18 @@ export function describeProjectEvent(event, { memberName = () => '' } = {}) {
       return event.from_value
         ? `changed the revision of ${name} from ${q(event.from_value)} to ${q(event.to_value)}`
         : `set the revision of ${name} to ${q(event.to_value)}`;
-    case 'member_added': return `added ${name || 'a teammate'} as ${roleWord(event.to_value)}`;
+    case 'member_added': return `added ${person(event.subject_id)} as ${roleWord(event.to_value)}`;
     case 'member_removed':
       return event.actor_id && event.subject_id && event.actor_id === event.subject_id
         ? 'left the project'
-        : `removed ${name || 'a teammate'}`;
+        : `removed ${person(event.subject_id)}`;
     case 'project_access': {
       const word = (v) => (v === 'editor' ? 'everyone in the company as Editors' : v === 'viewer' ? 'everyone in the company as Viewers' : 'invited people only');
       return `changed who can open the project from ${word(event.from_value)} to ${word(event.to_value)}`;
     }
     case 'project_closed': return 'closed the project';
     case 'project_reopened': return 'reopened the project';
-    case 'member_role': return `changed ${name || 'a teammate'} from ${roleWord(event.from_value)} to ${roleWord(event.to_value)}`;
+    case 'member_role': return `changed ${person(event.subject_id)} from ${roleWord(event.from_value)} to ${roleWord(event.to_value)}`;
     default: return 'made a change';
   }
 }
