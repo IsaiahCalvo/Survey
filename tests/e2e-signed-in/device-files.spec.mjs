@@ -168,7 +168,7 @@ test('a failed Save never deletes a document the account already had with the sa
   const bytes = fs.readFileSync(FIXTURE);
   const name = `E2E device reuse ${Date.now()}.pdf`;
   const admin = adminClient();
-  const { data: users } = await admin.auth.admin.listUsers({ perPage: 200 });
+  const { data: users } = await admin.auth.admin.listUsers({ perPage: 1000 });
   const ownerId = users.users.find((u) => u.email === E2E_ACCOUNTS.owner.email).id;
   const existingId = randomUUID();
   const filePath = `${ownerId}/${existingId}.pdf`;
