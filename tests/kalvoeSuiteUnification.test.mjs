@@ -171,7 +171,7 @@ test('edge transfer checks sign-in, project access, the upload cap, object size 
 });
 
 test('direct sender commits with the ZIP byte count before opening each target', async () => {
-  for (const [targetApp, hostPath] of [['plot', 'plot.kalvoe.com/'], ['walkthru', 'walkthru.kalvoe.com/import']]) {
+  for (const [targetApp, hostPath] of [['plot', 'plot.kalvoe.com/?nightly=0&'], ['walkthru', 'walkthru.kalvoe.com/import?']]) {
     const ops = [];
     const blob = new Blob(['job']);
     const url = await uploadSuiteTransfer({
@@ -190,7 +190,7 @@ test('direct sender commits with the ZIP byte count before opening each target',
         return new Response(null, { status: 200 });
       },
     });
-    assert.equal(url, `https://${hostPath}?project=${projectId}&transfer=${transferId}`);
+    assert.equal(url, `https://${hostPath}project=${projectId}&transfer=${transferId}`);
     assert.deepEqual(ops, ['upload', 'PUT', 'commit']);
   }
 });

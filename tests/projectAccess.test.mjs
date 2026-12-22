@@ -60,7 +60,8 @@ test('closed projects swap places with the open list; the owner cannot leave', (
 
 test('activity says who left, access changes and closing', () => {
   assert.equal(describeProjectEvent({ action: 'member_removed', actor_id: 'u1', subject_id: 'u1', subject_name: 'a@b.c' }), 'left the project');
-  assert.equal(describeProjectEvent({ action: 'member_removed', actor_id: 'u0', subject_id: 'u1', subject_name: 'a@b.c' }), 'removed a@b.c');
+  assert.equal(describeProjectEvent({ action: 'member_removed', actor_id: 'u0', subject_id: 'u1', subject_name: 'a@b.c' }), 'removed a teammate');
+  assert.equal(describeProjectEvent({ action: 'member_removed', actor_id: 'u0', subject_id: 'u1', subject_name: 'Ana Reyes' }), 'removed Ana Reyes');
   assert.equal(describeProjectEvent({ action: 'project_access', from_value: 'private', to_value: 'editor' }),
     'changed who can open the project from invited people only to everyone in the company as Editors');
   assert.equal(describeProjectEvent({ action: 'project_closed' }), 'closed the project');
