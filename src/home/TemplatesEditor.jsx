@@ -1519,6 +1519,8 @@ export default function TemplatesEditor({
   const templateTitleField = (template) => ({
     value: titleDraft && titleDraft.id === template.id ? titleDraft.value : template.name,
     onChange: (e) => setTitleDraft({ id: template.id, value: e.target.value }),
+    // An emptied title can't be saved, so it goes back to the name it had.
+    onBlur: () => setTitleDraft((draft) => (draft && isBlank(draft.value) ? null : draft)),
     onKeyDown: (e) => {
       if (e.key === 'Enter') { e.preventDefault(); commitTitleDraft(); e.currentTarget.blur(); }
       else if (e.key === 'Escape') { e.preventDefault(); cancelTitleDraft(); e.currentTarget.blur(); }
