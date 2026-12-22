@@ -5,7 +5,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import {
-  applyOutbox, clashToastText, flushOutbox, isWaitForSignalError, mergeSentRows, outboxKey,
+  applyOutbox, clashToastText, typedOverToastText, flushOutbox, isWaitForSignalError, mergeSentRows, outboxKey,
   queueCreate, queueUpdate, readOutbox, settleOutbox, writeOutbox,
 } from '../src/projectItems/projectItemsOutbox.js';
 import { itemCode } from '../src/projectItems/projectItems.js';
@@ -240,6 +240,14 @@ test('clash words name the status and assignee as people read them', () => {
   assert.match(s, /Theirs is kept: Open\. Yours was Closed\./);
   const a = clashToastText(c, { field: 'assignee_id', mine: 'u1', theirs: null }, { memberName: (id) => (id === 'u1' ? 'Olive' : '') });
   assert.match(a, /Theirs is kept: nothing\. Yours was Olive\./);
+});
+
+test('a save over text that arrived while typing says what it replaced', () => {
+  assert.equal(
+    typedOverToastText({ kind: 'issue', number: 1 }, 'title', 'A wins'),
+    'The summary of ISS-1 changed on another screen while you typed. Yours is saved. The other one was "A wins".',
+  );
+  assert.match(typedOverToastText({ kind: 'task', number: 3 }, 'description', ''), /description of TSK-3 .* was nothing\.$/);
 });
 
 test('a refused change, or one on an item that is gone, is dropped and reported', async () => {

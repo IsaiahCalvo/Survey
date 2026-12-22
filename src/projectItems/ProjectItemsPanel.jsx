@@ -43,7 +43,7 @@ import {
   useProjectItems, loadItemEvents, loadItemComments, addItemComment, deleteItemComment, loadLatestComments,
   notifyItemAssignee,
 } from './projectItemsData.js';
-import { clashToastText } from './projectItemsOutbox.js';
+import { clashToastText, typedOverToastText } from './projectItemsOutbox.js';
 import {
   createSafeLazyExport, ItemDetailErrorBoundary, ItemSectionErrorBoundary,
 } from './ItemDetailBoundary.jsx';
@@ -157,7 +157,9 @@ function CommitText({ value, onCommit, multiline = false, placeholder, label, di
   const before = useRef(initial);
   const commit = () => {
     if ((draft || '') === before.current) showSaved();
-    else if ((draft || '') !== initial) onCommit(withoutTextFlips(draft));
+    // Text that arrived while this box was in use (a live change from another
+    // screen) is about to be replaced: hand it over, so the person hears of it.
+    else if ((draft || '') !== initial) onCommit(withoutTextFlips(draft), initial.trim() === before.current.trim() ? undefined : initial);
   };
   useLeaveWarning(draft !== initial && draft !== before.current);
   const common = {
@@ -259,6 +261,17 @@ function ItemDetail({
     else if (res?.queued) showToast(SAVED_ON_DEVICE, 'info', { id: SAVED_TOAST_ID });
     return res;
   };
+  // Two people typing in one box: the last save stays, and it says what it
+  // replaced, with a way to put that back (#2490).
+  const saveText = async (field, text, replaced) => {
+    const res = await save({ [field]: text });
+    if (replaced === undefined || res?.error || res?.queued || res?.stale) return;
+    showToast(typedOverToastText(item, field, replaced), 'info', {
+      id: `item-clash-${item.id}-${field}`,
+      duration: Infinity,
+      action: { label: 'Use the other one', onClick: () => save({ [field]: replaced }) },
+    });
+  };
   // Nightly 'item-assign-email': the new assignee gets an email with a link.
   const [assignEmailOn] = useState(() => isFeatureOn('item-assign-email'));
   const assign = async (id) => {
@@ -332,7 +345,7 @@ function ItemDetail({
           value={item.title}
           disabled={!canEdit}
           testId="item-title"
-          onCommit={(title) => save({ title: String(title ?? '').slice(0, 200) })}
+          onCommit={(title, replaced) => saveText('title', String(title ?? '').slice(0, 200), replaced)}
         />
         <div className="item-fields">
           <label className="item-field-label" htmlFor={`item-status-${item.id}`}>Status</label>
@@ -400,7 +413,7 @@ function ItemDetail({
           value={item.description}
           disabled={!canEdit}
           testId="item-description"
-          onCommit={(description) => save({ description: String(description ?? '').slice(0, 10000) })}
+          onCommit={(description, replaced) => saveText('description', String(description ?? '').slice(0, 10000), replaced)}
         />
         <span className="item-field-label item-block-label">Linked documents<b className="hub-section-count">{safeLinks.length}</b></span>
         <div className="item-links" data-item-links>

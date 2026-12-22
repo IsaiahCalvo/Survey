@@ -343,3 +343,9 @@ export function clashToastText(conflict, clash, { memberName } = {}) {
     + `Theirs is kept: ${valueWords(clash.field, clash.theirs, { kind, memberName })}. `
     + `Yours was ${valueWords(clash.field, clash.mine, { kind, memberName })}.`;
 }
+
+/** Online: a save that replaced text which arrived while this person typed. */
+export function typedOverToastText(item, field, theirs) {
+  return `The ${FIELD_WORDS[field] || field} of ${itemCode(item?.kind || 'issue', item?.number)} changed on another screen while you typed. `
+    + `Yours is saved. The other one was ${valueWords(field, theirs, {})}.`;
+}
