@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import DialogCard, { DIALOG_FIELD_STYLE, DIALOG_LABEL_STYLE } from './DialogCard.jsx';
+import ButtonGroup from './ButtonGroup.jsx';
 import { applyToPagesTargets } from '../utils/applyToPages.js';
 
 // Apply to pages (Nightly 'apply-to-pages', KAL-720, Drawboard's More menu):
@@ -39,19 +40,14 @@ export default function ApplyToPagesDialog({ pageCount = 0, sourcePage = null, m
         </>
       )}
     >
-      <div className="chrome-segmented" role="group" aria-label="Which pages" style={{ width: '100%', marginBottom: 12 }}>
-        {[['all', 'All pages'], ['pages', 'Pages']].map(([id, label]) => (
-          <button
-            key={id}
-            type="button"
-            aria-pressed={mode === id}
-            data-apply-to-pages-mode={id}
-            onClick={() => { setMode(id); setTried(false); }}
-            style={{ flex: 1 }}
-          >
-            <span>{label}</span>
-          </button>
-        ))}
+      <div style={{ marginBottom: 12 }}>
+        <ButtonGroup
+          value={mode}
+          label="Which pages"
+          fill
+          options={[{ value: 'all', label: 'All pages' }, { value: 'pages', label: 'Pages' }]}
+          onChange={(id) => { setMode(id); setTried(false); }}
+        />
       </div>
       {mode === 'pages' && (
         <label style={{ display: 'block' }}>
