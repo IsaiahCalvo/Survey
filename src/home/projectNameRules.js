@@ -69,15 +69,17 @@ export function freeProjectName(name, takenNames = []) {
  * The name a duplicate of `base` gets: "base (copy)", or when that reads the
  * same as a name in `takenNames`, the first free "base (copy 2)",
  * "base (copy 3)" and so on, each cut to fit the 255 limit. Cutting a long
- * name could otherwise make two copies share one name.
+ * name could otherwise make two copies share one name. A copy of "Site (copy)"
+ * counts on ("Site (copy 2)"), it never reads "Site (copy) (copy)" (#2570).
  */
 export function freeCopyName(base, takenNames = []) {
   const taken = new Set([...takenNames].map(projectNameKey));
+  const first = cleanProjectName(base).replace(/(?: \(copy(?: \d+)?\))+$/i, '') || base;
   for (let n = 1; n < 10000; n += 1) {
-    const candidate = projectNameWithSuffix(base, n === 1 ? ' (copy)' : ` (copy ${n})`);
+    const candidate = projectNameWithSuffix(first, n === 1 ? ' (copy)' : ` (copy ${n})`);
     if (!taken.has(projectNameKey(candidate))) return candidate;
   }
-  return projectNameWithSuffix(base, ` (copy ${Date.now()})`);
+  return projectNameWithSuffix(first, ` (copy ${Date.now()})`);
 }
 
 /**

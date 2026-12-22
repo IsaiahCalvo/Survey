@@ -3716,7 +3716,12 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
 
   // KAL-443: a copy carries the real fingerprint of its bytes and goes through
   // the same duplicate check as an upload (home/cloneDocument.js).
-  const cloneDocumentToProject = async (doc, projectId = null, operation = null) => {
+  // Names in use where a copy lands, so it gets a free one (#2570).
+  const documentNamesIn = (projectId) => new Set((allDocuments || [])
+    .filter((doc) => (doc.project_id || null) === (projectId || null))
+    .map((doc) => doc.name));
+  // `takenNames` and `copiedShas` are shared by the copies of one batch.
+  const cloneDocumentToProject = async (doc, projectId = null, operation = null, { takenNames = documentNamesIn(projectId), copiedShas = null } = {}) => {
     const actualDoc = (allDocuments || []).find((candidate) => candidate.id === doc?.id) || doc;
     return cloneDocumentIntoProject({
       source: actualDoc,
@@ -3728,6 +3733,8 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
       removeObject: deleteFromStorage,
       createDocument: createSupabaseDocument,
       computeSha: computeContentSha256,
+      takenNames,
+      copiedShas,
     });
   };
 
@@ -3769,12 +3776,14 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
           null,
         );
       }
+      const namesByProject = new Map();
       const copies = await runCompensatingBatch(
         list,
-        (doc) => cloneDocumentToProject(
-          doc,
-          targetProjectId === undefined ? (doc.project_id ?? null) : targetProjectId,
-        ),
+        (doc) => {
+          const destination = targetProjectId === undefined ? (doc.project_id ?? null) : targetProjectId;
+          if (!namesByProject.has(destination)) namesByProject.set(destination, documentNamesIn(destination));
+          return cloneDocumentToProject(doc, destination, null, { takenNames: namesByProject.get(destination) });
+        },
         rollbackClonedDocument,
       );
       const duplicateDestination = targetProjectId === undefined ? (list[0]?.project_id ?? null) : targetProjectId;
@@ -3832,9 +3841,10 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
         }
         const createdDocuments = [];
         const sourceDocuments = (allDocuments || []).filter((doc) => doc.project_id === source.id);
+        const batch = { takenNames: new Set(), copiedShas: new Set() };
         try {
           for (const doc of sourceDocuments) {
-            createdDocuments.push(await cloneDocumentToProject(doc, created.id));
+            createdDocuments.push(await cloneDocumentToProject(doc, created.id, null, batch));
           }
           return { project: created, documents: createdDocuments };
         } catch (error) {
