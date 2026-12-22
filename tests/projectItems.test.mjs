@@ -191,3 +191,10 @@ test('Summary sorts numbers as numbers (#2587)', () => {
   assert.deepEqual(names, ['A-1.2', 'A-1.10', 'sheet 1', 'Sheet 2', 'Sheet 10']);
   assert.deepEqual(sortItems(list, 'title', 'desc').map((i) => i.title), names.reverse());
 });
+
+test('the status chips count what the other filters leave (#2612)', () => {
+  const src = readFileSync(new URL('../src/projectItems/ProjectItemsPanel.jsx', import.meta.url), 'utf8');
+  assert.match(src, /const matching = useMemo\(\(\) => filterItems\(listItems, \{\s*q, quick, tags: tagFilter, archived,/);
+  assert.match(src, /groupCounts\(matching, \{ archived \}\)/);
+  assert.match(src, /filterItems\(matching, \{ groups, archived \}\)/);
+});

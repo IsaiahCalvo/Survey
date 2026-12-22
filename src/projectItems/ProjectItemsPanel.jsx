@@ -599,13 +599,15 @@ export default function ProjectItemsPanel({
   const memberName = useCallback((id) => lookup(id)?.name || '', [lookup]);
   const today = localDay();
   const listItems = useMemo(() => items.filter((i) => i.kind === kind), [items, kind]);
-  const counts = useMemo(() => groupCounts(listItems, { archived }), [archived, listItems]);
   const tags = useMemo(() => allItemTags(listItems), [listItems]);
   const archivedCount = useMemo(() => listItems.filter((i) => i.archived_at).length, [listItems]);
-  const shown = useMemo(() => sortItems(filterItems(listItems, {
-    q, quick, groups, tags: tagFilter, archived, userId, today,
+  // Every filter but the status chips; their counts follow it (#2612).
+  const matching = useMemo(() => filterItems(listItems, {
+    q, quick, tags: tagFilter, archived, userId, today,
     assignees: assignee === 'all' ? new Set() : new Set([assignee]),
-  }), sort.key, sort.dir, { memberName }), [archived, assignee, groups, listItems, memberName, q, quick, sort, tagFilter, today, userId]);
+  }), [archived, assignee, listItems, q, quick, tagFilter, today, userId]);
+  const counts = useMemo(() => groupCounts(matching, { archived }), [archived, matching]);
+  const shown = useMemo(() => sortItems(filterItems(matching, { groups, archived }), sort.key, sort.dir, { memberName }), [archived, groups, matching, memberName, sort]);
   const open = listItems.find((i) => i.id === openId) || null;
   const split = !phone && (rootRef.current?.clientWidth || width) >= 860;
   const compact = width < 640;
