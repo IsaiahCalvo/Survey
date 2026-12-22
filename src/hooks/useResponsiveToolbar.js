@@ -354,9 +354,11 @@ export default function useResponsiveToolbar({ hostRef, formatRowRef, enabled, o
     // The text bar (row 3, the Aa bar): centred like row 2 (w48), planned
     // only while it is on screen, from its controls' drawn width (the caption
     // hangs out of the flow and does not count).
-    const textBar = column?.querySelector('[data-chrome-text-format-row] [data-rich-text-toolbar]');
+    // It sits in row 2 since 2026-10-26, no longer in a row of its own, so it is
+    // found by its step marker (the Aa button carries the other marker too).
+    const textBar = column?.querySelector('[data-text-row-step]');
     const textBarRect = textBar?.getBoundingClientRect();
-    if (textBar && textBarRect.width > 0) {
+    if (textBar && textBarRect.width > 0 && rowRect) {
       const boxes = [...textBar.children]
         .filter((child) => {
           const style = window.getComputedStyle(child);
@@ -365,7 +367,8 @@ export default function useResponsiveToolbar({ hostRef, formatRowRef, enabled, o
         .map((child) => child.getBoundingClientRect())
         .filter((box) => box.width > 0);
       if (boxes.length) {
-        const span = usableRowSpan(textBarRect);
+        // The room is the row's: the bar is only as wide as what it draws.
+        const span = usableRowSpan(rowRect);
         // Owner Test 41 (2026-10-04): the bar gives ground step by step in a
         // narrow row (or beside an open side panel) instead of running under
         // the rail. The step depends only on the room, never on the bar's own
@@ -379,7 +382,7 @@ export default function useResponsiveToolbar({ hostRef, formatRowRef, enabled, o
         const textRowLeft = planTextRow({
           usableLeft: span.left,
           usableRight: span.right,
-          centre: hostRect.left + top.clusterLeft + clusterRect.width / 2 - textBarRect.left,
+          centre: hostRect.left + top.clusterLeft + clusterRect.width / 2 - rowRect.left,
           width: textRowStep === current.textRowStep ? drawnWidth : textRowWidth(textRowStep, { verticalAlign }),
           caption: textRowStep !== 'no-caption',
         });

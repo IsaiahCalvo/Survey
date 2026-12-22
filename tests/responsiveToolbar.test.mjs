@@ -22,6 +22,7 @@
 // animated — rows 2 and 3 centre under the icons (rowStart is gone). The
 // "same spot in every state" tests stay.
 import test from 'node:test';
+import { readFileSync } from 'node:fs';
 import assert from 'node:assert/strict';
 import {
   COMPACT_ORDER,
@@ -534,4 +535,14 @@ test('Test 41: the desktop rows fit down to 588px; the screen, not the window, p
   // Export.
   const plan = planTopBar(bar(ROWS_TUNED_MIN_WIDTH + 1));
   assert.ok(plan.clusterLeft + 96 + WIDEST_SUBTOOLS_WIDTH + EDGE_CLEARANCE <= ROWS_TUNED_MIN_WIDTH + 1 - 38);
+});
+
+test('KAL-975: the text bar is looked up where it is drawn, and planned from the row it shares', () => {
+  const hook = readFileSync(new URL('../src/hooks/useResponsiveToolbar.js', import.meta.url), 'utf8');
+  const shell = readFileSync(new URL('../src/AppShell.jsx', import.meta.url), 'utf8');
+  // It moved into row 2 on 2026-10-26; the old lookup found nothing, so the
+  // steps never ran.
+  assert.match(shell, /data-text-row-step=\{textRowLookNow\.step\}/);
+  assert.match(hook, /querySelector\('\[data-text-row-step\]'\)/);
+  assert.match(hook, /const span = usableRowSpan\(rowRect\);\s*\/\/ Owner Test 41/);
 });

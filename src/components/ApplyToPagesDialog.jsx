@@ -26,6 +26,7 @@ export default function ApplyToPagesDialog({ pageCount = 0, sourcePage = null, m
       width={380}
       // Over the picked mark's quick bar, which lay across the buttons.
       zIndex={Z_INDEX.modalOverlay}
+      atRoot
       as="form"
       cardProps={{ onSubmit: submit, onKeyDown: (e) => e.stopPropagation(), 'data-apply-to-pages-dialog': 'true' }}
       footer={(
