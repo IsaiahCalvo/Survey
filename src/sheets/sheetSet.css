@@ -70,6 +70,17 @@ body:has(.mobile-pdf-sheet:not(.is-collapsed):not([aria-hidden="true"]):not([sty
     translate var(--motion-menu-exit) var(--ease-out),
     visibility 0s linear var(--motion-menu-exit);
 }
+/* A picked mark's bar docks in this same spot (SelectionQuickBar, KAL-962):
+   the sheet bar steps aside, or its edge shows all round it (KAL-971). It is
+   back when nothing is picked. */
+body:has(.selection-quick-bar[data-phone='true'][data-visible='true']) .sheet-set-bar.is-phone {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition:
+    opacity var(--motion-menu-exit) var(--ease-out),
+    visibility 0s linear var(--motion-menu-exit);
+}
 @media (prefers-reduced-motion: reduce) {
   .sheet-set-bar.is-phone,
   body:has(.mobile-pdf-sheet:not(.is-collapsed):not([aria-hidden="true"]):not([style*="translateY(100%)"]), .mobile-pdf-tool-sheet, .mobile-pdf-colorpicker-surface:not([aria-hidden="true"])) .sheet-set-bar.is-phone {
