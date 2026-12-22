@@ -2586,8 +2586,9 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
     if (file) {
       blob = await makePlotReturn(project, file);
     } else {
-      const [{ exportSurveyJob }, { openAnnotationDoc }, { readPdfPageSizes }] = await Promise.all([
+      const [{ exportSurveyJob }, { readSurveyMedia }, { openAnnotationDoc }, { readPdfPageSizes }] = await Promise.all([
         import('./suite/surveyJobExport.js'),
+        import('./services/surveyMediaService.js'),
         import('./services/annotationDocSync.js'),
         import('./suite/walkthruHandoffRun.js'),
       ]);
@@ -2601,6 +2602,8 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
       blob = await exportSurveyJob({
         project, documents: rows || [], categoryOf: transferCategory,
         pageSizes: (pdf) => readPdfPageSizes(pdf, loadPdfjs),
+        readMedia: readSurveyMedia,
+        onMediaLeftOut: (sentence) => showToast(sentence, 'warn'),
         readDocument: async (row) => {
           const pdf = await downloadFromStorage(row.file_path);
           if (!pdf) throw new Error(`Could not download ${row.name}.`);
