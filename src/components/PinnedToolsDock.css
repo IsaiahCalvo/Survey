@@ -38,6 +38,16 @@
   right: 12px;
   bottom: 12px;
   justify-content: center;
+  transition: transform var(--motion-panel, 200ms) var(--ease-out, ease-out);
+}
+/* Along the bottom it centres on the page beside the panel (KAL-971). */
+#root:has(#survey-rail-panel:not(.is-collapsed)) .pinned-dock-shell.is-bottom:not(.is-phone) {
+  left: 172px;
+  right: 172px;
+  transform: translateX(-160px);
+}
+@media (prefers-reduced-motion: reduce) {
+  .pinned-dock-shell.is-bottom { transition: none; }
 }
 
 .pinned-dock {

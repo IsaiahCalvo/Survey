@@ -19,6 +19,18 @@
   box-shadow: var(--shadow-popover);
   color: var(--text-2);
 }
+/* The open Survey panel (320px, SurveySpacesRail) lies over the page area's
+   right side and hid the bar's Next and view buttons in a narrow window
+   (KAL-971). The bar centres on the page beside it, in the panel's own time,
+   as the pinned dock does (PinnedToolsDock.css). */
+.sheet-set-bar:not(.is-phone) { transition: translate var(--motion-panel, 200ms) var(--ease-out, ease-out); }
+#root:has(#survey-rail-panel:not(.is-collapsed)) .sheet-set-bar:not(.is-phone) {
+  translate: -160px 0;
+  max-width: calc(100% - 344px);
+}
+@media (prefers-reduced-motion: reduce) {
+  .sheet-set-bar:not(.is-phone) { transition: none; }
+}
 /* The pinned tools dock, when it sits along the bottom, keeps its place;
    the bar stands on it. */
 [data-sheet-set-host]:has(.pinned-dock-shell.is-bottom) .sheet-set-bar { bottom: 60px; }
