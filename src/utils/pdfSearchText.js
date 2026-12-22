@@ -11,6 +11,7 @@ import { needsTextItemSeparator } from './searchMatchNavigation.js';
 import { whenViewersStill } from './viewerMotion.js';
 import { keepSearchText, loadKeptSearchText } from './searchTextKeep.js';
 import { pageViewEntry } from './pageViewDocument.js';
+import { settleWithin } from './settleWithin.js';
 
 const pagesByDocument = new WeakMap();
 
@@ -169,10 +170,11 @@ async function openSideReader(pdfDoc, { waitMs, isStopped }) {
   // getData() before the whole file is here would ask for every missing chunk
   // as one big range (see services/cloudPdfStream.js): wait for the download.
   if (typeof pdfDoc.getDownloadInfo === 'function') {
-    const here = await Promise.race([
+    const here = await settleWithin(
       pdfDoc.getDownloadInfo().then((info) => !(info?.length > SEARCH_TEXT_SIDE_READER_MAX_BYTES), () => false),
-      new Promise((resolve) => setTimeout(() => resolve(false), waitMs)),
-    ]);
+      waitMs,
+      false,
+    );
     if (!here || isStopped()) return null;
   }
   const bytes = await pdfDoc.getData();

@@ -15,6 +15,10 @@
  * prototype still set workerSrc themselves at module load; the `if (!workerSrc)`
  * guard makes any double-configure a harmless no-op.
  */
+// iPhones can't read pdf.js's text stream without this. main.jsx installs it for
+// the app; the public tool pages (src/tools) start from here instead.
+import './readableStreamAsyncIterator.js';
+
 let pdfjsPromise;
 
 export const loadPdfjs = () => {
