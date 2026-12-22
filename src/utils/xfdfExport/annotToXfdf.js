@@ -171,6 +171,9 @@ export function annotDictToXfdf(context, dict, pageIndex) {
   if (extra.skipped) return { skipped: extra.skipped, subtype };
   const attrs = { ...commonAttrs(context, dict, pageIndex), ...extra.attrs };
   if (subtype === 'SurveyMarker' && !attrs.subject) attrs.subject = 'Survey marker';
+  // A reply keeps its thread: it names the mark it answers.
+  const parent = readDict(context, dict, 'IRT');
+  if (parent) attrs.inreplyto = readText(context, parent, 'NM');
   const contents = readText(context, dict, 'Contents');
   const children = [
     contents ? xmlTextElement('contents', contents, I2) : null,
