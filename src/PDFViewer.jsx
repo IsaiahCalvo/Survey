@@ -80,6 +80,7 @@ import { resolveNewMarkStyle, resolvePickBarTool, resolveToolbarCallout } from '
 import { pickedLineEndsKey } from './utils/lineEndingDefaults.js';
 import { resolvePickBarValues } from './utils/pickBarValues.js';
 import FabricEraserCanvas from './components/FabricEraserCanvas';
+import { usePenEraserFlip } from './hooks/usePenEraserFlip.js';
 import FormFieldPropertiesPanel from './components/FormFieldPropertiesPanel';
 import AnnotationDropdown from './components/AnnotationDropdown';
 import AnnotationSizeControl from './components/AnnotationSizeControl';
@@ -3657,6 +3658,9 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
     } catch (_e) { /* swallow */ }
     setActiveTool(next);
   }, []);
+  // Drawboard: the pen's eraser end erases whatever tool is picked; its tip
+  // puts that tool back (hooks/usePenEraserFlip.js).
+  usePenEraserFlip({ enabled: true, activeTool, setActiveTool: setActiveToolLogged });
 
   // Drawboard audit C6: a quick Space tap (PdfjsViewerContainer -> onSpaceTap)
   // toggles Pan and back to the tool you had; a Space hold still pans only

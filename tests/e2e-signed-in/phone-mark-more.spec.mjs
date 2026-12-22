@@ -8,7 +8,9 @@ test.use({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true
 for (const on of [true, false]) {
   test(`phone picked-mark bar ${on ? 'has' : 'has no'} More`, async ({ page }) => {
     test.setTimeout(120_000);
-    if (on) await page.addInitScript(() => localStorage.setItem('survey.flag.phone-mark-more', '1'));
+    // The flag is on by default now (defaultOn), so the off case turns it off
+    // on this device rather than trusting the server's row.
+    await page.addInitScript((value) => localStorage.setItem('survey.flag.phone-mark-more', value), on ? '1' : '0');
     await signIn(page, E2E_ACCOUNTS.owner);
     await page.getByText(E2E_DOCUMENT.name, { exact: true }).filter({ visible: true }).first().tap();
     await page.waitForTimeout(1200);

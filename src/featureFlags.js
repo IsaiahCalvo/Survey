@@ -392,9 +392,12 @@ export const FEATURE_FLAGS = Object.freeze({
     label: 'Hold Shift while drawing a rectangle or ellipse for a square or circle',
     stage: 'rollout',
   }),
+  // On for everyone at /flags since 2026-11-17; defaultOn so a first visit,
+  // a visitor with no account or an offline open shows Drawboard's More too.
   'phone-mark-more': Object.freeze({
     label: 'Phone: a More button on the picked-mark bar opens the full mark menu',
     stage: 'rollout',
+    defaultOn: true,
   }),
   'poly-back-step': Object.freeze({
     label: 'Backspace or Undo while placing a polygon or polyline takes the last point off',
