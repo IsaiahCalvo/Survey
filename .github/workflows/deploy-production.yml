@@ -90,7 +90,8 @@ jobs:
       group: production-deploy
       cancel-in-progress: false
     runs-on: ubuntu-latest
-    timeout-minutes: 40
+    # Up to 20 of these are the waits around the migrations.
+    timeout-minutes: 60
     outputs:
       # 'true' only when the frontend went to Vercel (see `freshness`); read by
       # `after` to start the Nightly, phone app and live journey follow-ups.
@@ -150,8 +151,27 @@ jobs:
       - name: Bring migrations applied straight to the live database into this checkout
         run: node scripts/reconcile-live-migrations.mjs --apply
 
+      # 2026-12-22 (KAL-974) — each migration makes the live data API read its
+      # whole table map again. On a database that was already slow that read
+      # never finished, and all three apps were down for seven hours. So: no
+      # migration while the API answers slowly, and none left behind with the
+      # API down. DB_AUTO_RESTART=on lets the second step restart the project
+      # once when the API answers nothing for five minutes.
+      - name: Check the live database is quick enough for a migration
+        env:
+          SUPABASE_ANON_KEY: ${{ secrets.VITE_SUPABASE_ANON_KEY }}
+        run: node scripts/live-database-gate.mjs before
+
       - name: Apply every pending database migration
+        id: migrate
         run: supabase db push --linked --yes
+
+      - name: Wait for the data API to answer after the migrations
+        if: ${{ !cancelled() && (steps.migrate.outcome == 'success' || steps.migrate.outcome == 'failure') }}
+        env:
+          SUPABASE_ANON_KEY: ${{ secrets.VITE_SUPABASE_ANON_KEY }}
+          DB_AUTO_RESTART: ${{ vars.DB_AUTO_RESTART }}
+        run: node scripts/live-database-gate.mjs after
 
       - name: Deploy shared email renderer first
         run: supabase functions deploy --project-ref "$SUPABASE_PROJECT_ID" --use-api send-email

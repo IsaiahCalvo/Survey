@@ -530,3 +530,18 @@ test('WebMCP reports the backend upload limit', async () => {
   const tools = buildAgentTools({ supabase: sb, readAccess: async () => ({ signedIn: true, accessToken: 'test' }) });
   await assert.rejects(tool(tools, 'survey_upload_pdf').execute({}), /The MCP request is too large/);
 });
+
+test('a workspace tool passes on what the server said, and never a bare code (#2155)', async () => {
+  const run = async (error, data = null) => {
+    const supabase = { functions: { invoke: async () => ({ data, error }) } };
+    const tools = buildAgentTools({
+      supabase, readAccess: async () => ({ signedIn: true, tier: 'pro', features: ['survey_tools'], accessToken: 't' }),
+    });
+    return tool(tools, 'survey_upload_pdf').execute({}).then(() => '', (e) => e.message);
+  };
+  const refused = (status, body) => ({ context: { status, json: async () => body } });
+  assert.equal(await run(refused(401, { error: 'sign_in_required' })), 'Sign in to Survey first.');
+  assert.equal(await run(refused(403, { error: { message: 'This document is view only.' } })), 'This document is view only.');
+  assert.equal(await run(null, { error: { code: -32602, message: 'Unknown document id.' } }), 'Unknown document id.');
+  assert.equal(await run(refused(502, null)), 'Could not reach the Survey tool. Try again.');
+});

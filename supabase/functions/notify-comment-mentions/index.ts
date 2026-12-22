@@ -12,6 +12,7 @@ import {
   EMAIL_P_STYLE as P,
   EMAIL_FINE_STYLE as FINE,
 } from '../_shared/emailLayout.ts';
+import { emailPlainText } from '../_shared/emailPlainText.js';
 import {
   commentExcerpt,
   commentLink,
@@ -125,7 +126,7 @@ Deno.serve(async (req) => {
     const res = await fetch('https://api.brevo.com/v3/smtp/email', {
       method: 'POST',
       headers: { 'api-key': BREVO_API_KEY, 'content-type': 'application/json', accept: 'application/json' },
-      body: JSON.stringify({ sender: EMAIL_SENDER, to: [{ email }], subject, htmlContent: html }),
+      body: JSON.stringify({ sender: EMAIL_SENDER, to: [{ email }], subject, htmlContent: html, textContent: emailPlainText(html) }),
     });
     if (res.ok) sent += 1;
     else console.error('[notify-comment-mentions] Brevo error', res.status, await res.text());
@@ -177,7 +178,7 @@ async function sendItemAssignEmail({ raw, user, caller, admin }: { raw: unknown;
   const res = await fetch('https://api.brevo.com/v3/smtp/email', {
     method: 'POST',
     headers: { 'api-key': BREVO_API_KEY, 'content-type': 'application/json', accept: 'application/json' },
-    body: JSON.stringify({ sender: EMAIL_SENDER, to: [{ email }], subject, htmlContent: html }),
+    body: JSON.stringify({ sender: EMAIL_SENDER, to: [{ email }], subject, htmlContent: html, textContent: emailPlainText(html) }),
   });
   if (!res.ok) {
     console.error('[notify-comment-mentions] Brevo error', res.status, await res.text());

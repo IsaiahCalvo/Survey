@@ -5,6 +5,16 @@
 import { surveyReportPlan } from './surveyReportPptx.js';
 import { reportKitFor } from './reportKits/index.js';
 import { drawMiniMap } from './surveyReportMiniMaps.js';
+import {
+  buildTextFontRuns,
+  embedEmojiRasters,
+  embedUnicodeFallbackFonts,
+  EMOJI_BASELINE_DROP_EM,
+  fontCoversCodePoint,
+  isEmojiGrapheme,
+  segmentGraphemes,
+  widthOfTextRunsAtSize,
+} from '../utils/pdfUnicodeText.js';
 
 const PAGE = [792, 612]; // Letter, landscape
 const M = 48; // page margin
@@ -34,15 +44,21 @@ export async function buildSurveyReportPdf(PDFLib, input) {
     }
   }
 
-  // The standard fonts only draw Latin text; anything else prints as "?".
-  const okChar = new Map();
-  const safe = (value) => [...String(value ?? '')].map((ch) => {
-    if (!okChar.has(ch)) {
-      try { font.encodeText(ch); bold.encodeText(ch); okChar.set(ch, true); } catch { okChar.set(ch, false); }
-    }
-    return okChar.get(ch) ? ch : '?';
-  }).join('');
-  const width = (s, size, f = font) => f.widthOfTextAtSize(s, size);
+  // Helvetica only draws Latin text. The app's own fallback fonts, the ones a
+  // marked-up PDF export uses, draw the rest; "?" stands in only for a
+  // character no font has.
+  const samples = [{ text: JSON.stringify(plan), fontSize: 24 }];
+  const emoji = await embedEmojiRasters(doc, { samples });
+  const fallbacks = await embedUnicodeFallbackFonts(doc, {
+    texts: samples, probeFont: font, hasEmojiRaster: !!emoji?.complete,
+  });
+  const drawable = (unit) => (emoji && isEmojiGrapheme(unit) && emoji.lookup(unit, 12)) || [...unit].every((ch) => {
+    const code = ch.codePointAt(0);
+    return fontCoversCodePoint(font, code) || fallbacks.some((f) => fontCoversCodePoint(f, code)) || /\p{Cf}|\p{Variation_Selector}/u.test(ch);
+  });
+  const safe = (value) => segmentGraphemes(String(value ?? '').replace(/[\t\r]/g, ' ')).map((unit) => (drawable(unit) ? unit : '?')).join('');
+  const runsOf = (s, size, f) => buildTextFontRuns(s, f, fallbacks, { emojiStore: emoji, fontSize: size }).runs;
+  const width = (s, size, f = font) => widthOfTextRunsAtSize(runsOf(s, size, f), size);
   const wrap = (value, size, maxWidth, f = font) => {
     const lines = [];
     // Split before safe(): the fonts cannot draw a line break, so safe()
@@ -54,14 +70,15 @@ export async function buildSurveyReportPdf(PDFLib, input) {
         if (width(next, size, f) <= maxWidth) { line = next; continue; }
         if (line) lines.push(line);
         // A word wider than the cell is cut to fit.
-        let rest = word;
-        while (width(rest, size, f) > maxWidth && rest.length > 1) {
+        // Whole characters only: an accent or an emoji part stays with its own.
+        let rest = segmentGraphemes(word);
+        while (rest.length > 1 && width(rest.join(''), size, f) > maxWidth) {
           let n = rest.length - 1;
-          while (n > 1 && width(rest.slice(0, n), size, f) > maxWidth) n -= 1;
-          lines.push(rest.slice(0, n));
+          while (n > 1 && width(rest.slice(0, n).join(''), size, f) > maxWidth) n -= 1;
+          lines.push(rest.slice(0, n).join(''));
           rest = rest.slice(n);
         }
-        line = rest;
+        line = rest.join('');
       }
       lines.push(line);
     }
@@ -72,10 +89,18 @@ export async function buildSurveyReportPdf(PDFLib, input) {
     const lines = wrap(value, size, maxWidth, f);
     if (lines.length < 2) return lines[0] || '';
     let line = `${lines[0]} ${lines[1]}`;
-    while (line && width(`${line}...`, size, f) > maxWidth) line = line.slice(0, -1).trimEnd();
+    while (line && width(`${line}...`, size, f) > maxWidth) line = segmentGraphemes(line).slice(0, -1).join('').trimEnd();
     return `${line}...`;
   };
-  const text = (page, value, x, y, { size = 12, f = font, color = INK } = {}) => page.drawText(safe(value), { x, y, size, font: f, color });
+  const text = (page, value, x, y, { size = 12, f = font, color = INK } = {}) => {
+    let at = x;
+    for (const run of runsOf(safe(value), size, f)) {
+      if (run.emojiImage) {
+        page.drawImage(run.emojiImage, { x: at, y: y - size * EMOJI_BASELINE_DROP_EM, width: size, height: size });
+      } else page.drawText(run.text, { x: at, y, size, font: run.font, color });
+      at += widthOfTextRunsAtSize([run], size);
+    }
+  };
 
   const newPage = (title) => {
     const page = doc.addPage(PAGE);

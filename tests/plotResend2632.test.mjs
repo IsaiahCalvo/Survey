@@ -267,7 +267,8 @@ test('a send to Plot reads only the current version of each sheet, so an old Tag
   const { readFile } = await import('node:fs/promises');
   const source = await readFile(new URL('../src/Dashboard.jsx', import.meta.url), 'utf8');
   const part = (from, to) => source.slice(source.indexOf(from), source.indexOf(to, source.indexOf(from)));
-  assert.match(part('const makePlotReturn = ', 'const documents = []'), /\.eq\('archived', false\)\.is\('superseded_by', null\)/);
+  const returned = await readFile(new URL('../src/suite/plotReturn.js', import.meta.url), 'utf8');
+  assert.match(returned, /documentId \? query\.eq\('id', documentId\) : query\.is\('superseded_by', null\)/);
   assert.match(part('let query = supabase.from(\'documents\').select(\'id,name,file_path\')', 'await query'),
     /documentId \? query\.eq\('id', documentId\) : query\.is\('superseded_by', null\)/);
 });

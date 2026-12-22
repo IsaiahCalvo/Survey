@@ -56,6 +56,26 @@ const defaultLogger = (entry) => {
 // scopeId/moduleId/categoryId) and must NEVER reverse-split the key.
 export const scopeKeyFor = (moduleId, categoryId) => JSON.stringify([moduleId, categoryId]);
 
+// A column that is not in the sheet was not read, so it says nothing about its field:
+// it must never count as "cleared in Excel". Keep the last-sync fingerprint for each
+// such field, so no later diff (here, on the server or in the app) sees a change. The
+// same goes for the old answers of a line that has since left the template: the server
+// held the whole row for review over a line it no longer knows.
+const carryUnreadFields = (decision, readFieldKeys, baseline) => {
+  if (!baseline) return;
+  const wasRead = (key) => readFieldKeys.has(key);
+  const fingerprints = decision.identityRecord.fieldFingerprints;
+  const next = { ...fingerprints, answers: { ...(fingerprints.answers || {}) } };
+  for (const key of ['changedBy', 'changedDate', 'item', 'entity', 'notes']) {
+    if (!wasRead(key) && baseline[key] !== undefined) next[key] = baseline[key];
+  }
+  for (const [id, fingerprint] of Object.entries(baseline.answers || {})) {
+    if (!wasRead(`answer:${id}`)) next.answers[id] = fingerprint;
+  }
+  decision.identityRecord.fieldFingerprints = next;
+  if (Array.isArray(decision.changedFields)) decision.changedFields = decision.changedFields.filter(wasRead);
+};
+
 const resolveUpdatedCategory = (templateToUse, matchedCategory) => {
   const modules = templateToUse?.modules || templateToUse?.spaces || [];
   for (const mod of modules) {
@@ -131,6 +151,12 @@ export const buildScopeImportPlans = async ({
         if (ci) colToChecklistId[index] = ci.id;
       });
 
+      const readFieldKeys = new Set([
+        ...[['changedBy', changedByIdx], ['changedDate', changedDateIdx], ['item', itemIdx], ['entity', entityIdx], ['notes', notesIdx]]
+          .filter(([, idx]) => idx !== -1).map(([key]) => key),
+        ...Object.values(colToChecklistId).map((id) => `answer:${id}`)
+      ]);
+
       const cellAt = (row, idx) => (idx >= 0 ? row[idx] : '');
       const buildValues = (row) => {
         const answers = {};
@@ -199,14 +225,14 @@ export const buildScopeImportPlans = async ({
 
       prepped.push({
         scopeId, scopeKey, moduleId: matchedModuleId, categoryId: matchedCategory.id,
-        rows, jsonIndexByPos, stored, blankFps
+        rows, jsonIndexByPos, stored, blankFps, readFieldKeys
       });
   }
 
   // ---- Phase 2: run the matcher per scope, each told which blank-row fingerprints
   // exist in the OTHER scopes of this same import.
   await Promise.all(
-    prepped.map(async ({ scopeId, scopeKey, moduleId, categoryId, rows, jsonIndexByPos, stored, blankFps }) => {
+    prepped.map(async ({ scopeId, scopeKey, moduleId, categoryId, rows, jsonIndexByPos, stored, blankFps, readFieldKeys }) => {
       const crossScopeBlankFingerprints = new Set();
       for (const other of prepped) {
         if (other.blankFps === blankFps) continue;
@@ -239,6 +265,10 @@ export const buildScopeImportPlans = async ({
           if (d.decision === 'copy-new') {
             d.identityRecord.copyOfMarkerId = d.copyOfMarkerId;
             d.identityRecord.copyOrdinal = d.copyOrdinal;
+          }
+
+          if (d.action === 'apply' && d.markerId) {
+            carryUnreadFields(d, readFieldKeys, surveyMarkers[d.markerId]?.excelSync?.fieldFingerprints);
           }
 
           // Conflict guard (Amendment #6): if the caller told us this marker's CURRENT app

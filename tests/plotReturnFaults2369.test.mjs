@@ -62,8 +62,10 @@ test('checklist answers are labelled with the item words from the templates (#23
 });
 
 test('Send back to Plot passes the checklist words (#2370)', () => {
-  const src = readFileSync(new URL('../src/Dashboard.jsx', import.meta.url), 'utf8');
-  assert.match(src, /buildReturnManifest\(\{[\s\S]{0,200}checklistLabelOf: ret\.checklistLabelsFrom\(templates\)/);
+  const src = readFileSync(new URL('../src/suite/plotReturn.js', import.meta.url), 'utf8');
+  assert.equal(src.match(/buildReturnManifest\(\{[\s\S]{0,200}?checklistLabelOf: checklistLabelsFrom\(templates\)/g)?.length, 2);
+  const dash = readFileSync(new URL('../src/Dashboard.jsx', import.meta.url), 'utf8');
+  assert.match(dash, /ret\.buildPlotReturn\(\{[\s\S]{0,200}?templates,/);
 });
 
 // Hand-off words: the shared word is "Default node"; one name per action.

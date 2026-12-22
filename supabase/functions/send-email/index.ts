@@ -16,6 +16,7 @@ import { resolveBrevoApiKey } from './config.ts';
 import { SUITE_TEMPLATES, emailSenderFor } from './suiteTemplates.ts';
 import { parseBody, s } from '../_shared/inputSchema.js';
 import { inviteMessage } from '../_shared/inviteMessage.js';
+import { emailPlainText } from '../_shared/emailPlainText.js';
 import { agentOverLimit, AGENT_RATE_LIMITED_MESSAGE } from '../_shared/agentSession.ts';
 import {
     authorizeUserSend,
@@ -527,6 +528,7 @@ Deno.serve(async (req) => {
                 to: [{ email: recipient }],
                 subject: safeSubject,
                 htmlContent: html,
+                textContent: emailPlainText(html),
             }),
         });
 

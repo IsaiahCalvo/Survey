@@ -76,6 +76,7 @@ export const FEATURE_FLAGS = Object.freeze({
     legacyKey: 'SMART_FILL_BETA',
     env: 'VITE_ENABLE_SMART_FILL',
     stage: 'rollout',
+    defaultOn: true,
   }),
   'survey-agent': Object.freeze({
     label: 'Survey agent',
@@ -142,20 +143,24 @@ export const FEATURE_FLAGS = Object.freeze({
   'legacy-collab-retired': Object.freeze({
     label: 'Retire the legacy collab layer (step 1)',
     stage: 'rollout',
+    defaultOn: true,
   }),
   'survey-marker-fields': Object.freeze({
     label: 'Survey markers merge concurrent field edits',
     stage: 'rollout',
+    defaultOn: true,
   }),
   // Infrastructure, not a feature: opens read PDFs from their Cloudflare R2
   // copy (services/pdfR2Source.js, docs/PDF-R2.md). Needs R2 set up first.
   'pdf-r2': Object.freeze({
     label: 'Open PDFs from the Cloudflare R2 copy (saves Supabase download costs)',
     stage: 'rollout',
+    defaultOn: true,
   }),
   'custom-answers': Object.freeze({
     label: 'Make-your-own checklist answers in templates',
     stage: 'rollout',
+    defaultOn: true,
   }),
   // Owner 2026-11-12: back to Nightly only.
   'survey-report': Object.freeze({
@@ -166,6 +171,7 @@ export const FEATURE_FLAGS = Object.freeze({
   layers: Object.freeze({
     label: 'Layers panel (annotation layers + PDF content opacity)',
     stage: 'rollout',
+    defaultOn: true,
   }),
   'pinned-tools': Object.freeze({
     label: 'Pinned tools dock (favourite tools with their own colour and width)',
@@ -175,6 +181,7 @@ export const FEATURE_FLAGS = Object.freeze({
   'counter-list': Object.freeze({
     label: 'Counts list: rename, recolour and reorder counts in one place',
     stage: 'rollout',
+    defaultOn: true,
   }),
   'company-admin': Object.freeze({
     label: 'Company workspace: people, roles, seats, shared storage and activity log (Enterprise)',
@@ -191,6 +198,7 @@ export const FEATURE_FLAGS = Object.freeze({
   'export-modes': Object.freeze({
     label: 'Export PDF choices: annotated, flattened or plain, and which pages',
     stage: 'rollout',
+    defaultOn: true,
   }),
   'grid-settings': Object.freeze({
     label: 'Page grid spacing: fine, normal, wide or custom (paper or drawing units)',
@@ -200,6 +208,7 @@ export const FEATURE_FLAGS = Object.freeze({
   'spline-polyline': Object.freeze({
     label: 'Curved polyline: bend smoothly through the clicked corners',
     stage: 'rollout',
+    defaultOn: true,
   }),
   // Back to Nightly only (owner 2026-11-12): it copies one row of column
   // names from the first sheet, not the customer's real workbook, so the live
@@ -219,6 +228,7 @@ export const FEATURE_FLAGS = Object.freeze({
   'document-versions': Object.freeze({
     label: 'Version history: a new version keeps the old ones, with old-over-new compare',
     stage: 'rollout',
+    defaultOn: true,
   }),
   // Drawboard Projects parity DL-28 / RV-22 (2026-11-12): delete one version
   // from the Versions list (Undo toast); the one before becomes current.
@@ -226,14 +236,17 @@ export const FEATURE_FLAGS = Object.freeze({
   'mark-library': Object.freeze({
     label: 'Mark library: save marks to a personal or project library and drop them on any page',
     stage: 'rollout',
+    defaultOn: true,
   }),
   'mark-comments': Object.freeze({
     label: 'Comments on marks: threads, replies and @mentions with an email link',
     stage: 'rollout',
+    defaultOn: true,
   }),
   'marker-tracking': Object.freeze({
     label: 'Survey items: status, assigned to and due date',
     stage: 'rollout',
+    defaultOn: true,
   }),
   // Owner 2026-11-12: the Assigned to me / Due soon / Late / Hide done chips
   // over the Survey list stay on Nightly until they look right.
@@ -245,6 +258,7 @@ export const FEATURE_FLAGS = Object.freeze({
   'guest-links': Object.freeze({
     label: 'Guest links: open one document without an account, as viewer or editor, until a set time',
     stage: 'rollout',
+    defaultOn: true,
   }),
   // The app's Google Sheets (and later Microsoft 365) live sync panel; the
   // sheet-sync function also lets flag admins and Nightly testers link.
@@ -259,45 +273,49 @@ export const FEATURE_FLAGS = Object.freeze({
     stage: 'rollout',
     defaultOn: true,
   }),
-  'layer-focus': Object.freeze({ label: 'Layers: Focus on selected layer fades the marks on other layers (10-80%), this sitting only', stage: 'rollout' }),
-  'thin-lines': Object.freeze({ label: 'Viewer: Thin PDF lines button (rail): Thin / Medium / Thick makes faint drawing lines easier to see on screen', stage: 'rollout' }),
+  'layer-focus': Object.freeze({ label: 'Layers: Focus on selected layer fades the marks on other layers (10-80%), this sitting only', stage: 'rollout', defaultOn: true }),
+  'thin-lines': Object.freeze({ label: 'Viewer: Thin PDF lines button (rail): Thin / Medium / Thick makes faint drawing lines easier to see on screen', stage: 'rollout', defaultOn: true }),
   // Owner 2026-11-23: the right rail is too tall below Page fit, and Share
   // and Export are one job. Both match Walkthru (SUITE-RULES, "Where things
   // sit").
   // Owner 2026-11-25: "the page spring-back is not 100% like Drawboard ...
   // This should be some native thing." Trackpad bounce at the page edges done
   // the way Safari and Chrome do it on a Mac (src/utils/elasticEdges.js).
-  'native-bounce': Object.freeze({ label: 'Viewer: trackpad bounce at the page edges works like Safari and Chrome on a Mac (springs back the moment your fingers lift, never hits a wall)', stage: 'beta' }),
+  'native-bounce': Object.freeze({ label: 'Viewer: trackpad bounce at the page edges works like Safari and Chrome on a Mac (springs back the moment your fingers lift, never hits a wall)', stage: 'rollout', defaultOn: true }),
   'view-strip': Object.freeze({ label: 'Right rail: Page fit slides out the View drawer with Fit, Pages, Scroll and the view buttons (Paper, Thin PDF lines, Page grid and more)', stage: 'rollout', defaultOn: true }),
   // Owner 2026-11-26: regroup the top tool bar as Drawboard PDF does (Draw,
   // Shapes, Text, Measure, Insert) instead of a 19-button Text row.
   'tool-groups-five': Object.freeze({ label: 'Top bar: five tool groups as in Drawboard (Draw, Shapes, Text, Measure, Insert); Measure and Insert get their own rows', stage: 'rollout', defaultOn: true }),
   'page-comments-one': Object.freeze({ label: 'Comments: one way to comment on a page. The Comments panel\'s + places a Page comment pin, and pin threads in the panel say what they are and open their card', stage: 'rollout', defaultOn: true }),
   'share-export-one': Object.freeze({ label: 'Top bar: Share and Export are one Share button; its menu shares first, then every export', stage: 'rollout', defaultOn: true }),
-  'paper-overlays': Object.freeze({ label: 'Viewer: Paper button (rail) lays notebook, graph, isometric, hex or music paper over every page; this sitting only', stage: 'rollout' }),
+  'paper-overlays': Object.freeze({ label: 'Viewer: Paper button (rail) lays notebook, graph, isometric, hex or music paper over every page; this sitting only', stage: 'rollout', defaultOn: true }),
   // Drawboard Projects parity spec SS-31 / MS-30 (2026-11-10): a subject on
   // any mark, shown in the Markups list and written as the PDF's /Subj.
-  'author-chip': Object.freeze({ label: 'Selection bar: who made the picked marks, with a table by author (date, layer)', stage: 'rollout' }),
-  'toolbar-settings': Object.freeze({ label: 'Selection bar: Dock bar to bottom / Float bar by mark (mark menu), remembered', stage: 'rollout' }),
-  'help-menu': Object.freeze({ label: 'Account menu: Help & support (start guide, stuck-page fix, help pages, version)', stage: 'rollout' }),
+  'author-chip': Object.freeze({ label: 'Selection bar: who made the picked marks, with a table by author (date, layer)', stage: 'rollout', defaultOn: true }),
+  'toolbar-settings': Object.freeze({ label: 'Selection bar: Dock bar to bottom / Float bar by mark (mark menu), remembered', stage: 'rollout', defaultOn: true }),
+  'help-menu': Object.freeze({ label: 'Account menu: Help & support (start guide, stuck-page fix, help pages, version)', stage: 'rollout', defaultOn: true }),
   'mark-subject': Object.freeze({
     label: 'Marks: give any mark its own subject (Properties panel); shows in Markups and in exported PDFs',
     stage: 'rollout',
+    defaultOn: true,
   }),
   'measure-depth': Object.freeze({
     label: 'Measure: Polylength, Wall area and Volume (area or outline x a depth)',
     stage: 'rollout',
+    defaultOn: true,
   }),
   // Drawboard Projects round 2 (2026-11-10): its twelve review stamps.
   'review-stamps': Object.freeze({
     label: 'Review stamps: Approved, Rejected, For construction and more, with your name and the date, in the Library panel',
     stage: 'rollout',
+    defaultOn: true,
   }),
   // Drawboard Projects round 2 (2026-11-10): Export PDF keeps only chosen
   // people's marks and layers, and can add the comments as a CSV.
   'export-filters': Object.freeze({
     label: 'Export filters: only some people\'s marks or some layers, plus comments as a CSV',
     stage: 'rollout',
+    defaultOn: true,
   }),
   // Drawboard Projects round 2 (2026-11-10): its "Review & Publish" step.
   'upload-check': Object.freeze({
@@ -341,20 +359,24 @@ export const FEATURE_FLAGS = Object.freeze({
   'dark-pages': Object.freeze({
     label: 'Dark pages: show PDF pages light-on-dark (marks keep their colours)',
     stage: 'rollout',
+    defaultOn: true,
   }),
   // Drawboard (2026-11-10): every mark in one list, with search, filters,
   // measurement totals and a CSV.
   'markup-list': Object.freeze({
     label: 'Annotations panel: every mark in one list with search, filters, measurement totals and a CSV',
     stage: 'rollout',
+    defaultOn: true,
   }),
   'measure-scale-chip': Object.freeze({
     label: 'Measure: a "No scale on this page" chip with Set scale while a measure tool is armed',
     stage: 'rollout',
+    defaultOn: true,
   }),
   'eraser-keeps-shapes': Object.freeze({
     label: 'Partial eraser only cuts ink and leaves shapes, text and callouts alone',
     stage: 'rollout',
+    defaultOn: true,
   }),
   'tool-quick-colours': Object.freeze({
     label: 'Highlighter quick colours are highlighter colours (yellow, green, pink)',
@@ -367,30 +389,37 @@ export const FEATURE_FLAGS = Object.freeze({
   'measure-keys': Object.freeze({
     label: 'Alt+Shift+L / P / A (and Q / V) pick a measure tool',
     stage: 'rollout',
+    defaultOn: true,
   }),
   'calibrate-entry': Object.freeze({
     label: "Calibrate takes feet-inches (20' 6\", 20-6) and shows the traced paper length",
     stage: 'rollout',
+    defaultOn: true,
   }),
   'measure-edit': Object.freeze({
     label: 'Measure: a Measurement button on a picked measurement sets its label, depth, caption lines and caption size',
     stage: 'rollout',
+    defaultOn: true,
   }),
   'align-marks': Object.freeze({
     label: 'Align and space picked marks (mark menu)',
     stage: 'rollout',
+    defaultOn: true,
   }),
   'word-wrap': Object.freeze({
     label: 'New text boxes and callouts wrap at spaces, not mid-word',
     stage: 'rollout',
+    defaultOn: true,
   }),
   'paste-across-documents': Object.freeze({
     label: 'Copy marks in one document and paste them in another',
     stage: 'rollout',
+    defaultOn: true,
   }),
   'shift-square': Object.freeze({
     label: 'Hold Shift while drawing a rectangle or ellipse for a square or circle',
     stage: 'rollout',
+    defaultOn: true,
   }),
   // On for everyone at /flags since 2026-11-17; defaultOn so a first visit,
   // a visitor with no account or an offline open shows Drawboard's More too.
@@ -402,52 +431,64 @@ export const FEATURE_FLAGS = Object.freeze({
   'poly-back-step': Object.freeze({
     label: 'Backspace or Undo while placing a polygon or polyline takes the last point off',
     stage: 'rollout',
+    defaultOn: true,
   }),
   'home-download': Object.freeze({
     label: 'Download a document, with its marks, from the Home list',
     stage: 'rollout',
+    defaultOn: true,
   }),
   'new-document': Object.freeze({
     label: 'New blank document from Home (size, pages, lined, grid or dots)',
     stage: 'rollout',
+    defaultOn: true,
   }),
   'default-units': Object.freeze({
     label: 'Default units setting: imperial or metric for page scale and new documents',
     stage: 'rollout',
+    defaultOn: true,
   }),
   'menu-keys': Object.freeze({
     label: 'Keys shown on the mark right-click menu rows',
     stage: 'rollout',
+    defaultOn: true,
   }),
   'zoom-to-area': Object.freeze({
     label: 'Zoom to an area: Ctrl+Shift+drag draws a box and the view fills with it',
     stage: 'rollout',
+    defaultOn: true,
   }),
   // On for everyone since 2026-11-16 (owner: people must be able to try
   // Survey with no account). KAL-658.
   'guest-sample': Object.freeze({
     label: 'Try the sample drawing signed out, as a try-out that is not saved',
     stage: 'rollout',
+    defaultOn: true,
   }),
   'viewer-share': Object.freeze({
     label: 'Share from inside a document: a Share button in the viewer top bar',
     stage: 'rollout',
+    defaultOn: true,
   }),
   'focus-mode': Object.freeze({
     label: 'Full screen: hide the browser and system bars, keep tabs and rails (Ctrl/Cmd+Shift+F)',
     stage: 'rollout',
+    defaultOn: true,
   }),
   'search-options': Object.freeze({
     label: 'Search: Match case and Whole word',
     stage: 'rollout',
+    defaultOn: true,
   }),
   'hide-marks': Object.freeze({
     label: 'Hide all marks from the right rail, with a chip to bring them back',
     stage: 'rollout',
+    defaultOn: true,
   }),
   'tab-keys': Object.freeze({
     label: 'Alt+Shift+] and Alt+Shift+[ step through the open documents',
     stage: 'rollout',
+    defaultOn: true,
   }),
   'lazy-accepted-shadow': Object.freeze({
     label: 'Open: keep the second copy of the marks only in the background worker until something needs it here',
@@ -462,6 +503,7 @@ export const FEATURE_FLAGS = Object.freeze({
   'back-button': Object.freeze({
     label: 'Back (browser or Android) closes the open sheet, then the document, instead of leaving Survey',
     stage: 'rollout',
+    defaultOn: true,
   }),
   // Drawboard Home parity (2026-11-10), one flag each so Isaiah can pick.
   'home-tags': Object.freeze({
@@ -493,6 +535,7 @@ export const FEATURE_FLAGS = Object.freeze({
   'home-templates': Object.freeze({
     label: 'Home New menu: Notebook paper in one tap and Other templates (ruled, Cornell, grids, graph, isometric, hex, music)',
     stage: 'rollout',
+    defaultOn: true,
   }),
   'sheet-set-view': Object.freeze({
     label: 'Project sheets as a set: previous / next sheet, sheet picker, Shift+Left / Right, List and Grid views, Open all',
@@ -502,6 +545,7 @@ export const FEATURE_FLAGS = Object.freeze({
   'drawboard-keys': Object.freeze({
     label: 'Drawboard keys: Shift+Up / Down previous / next page; Alt+O / Alt+U next / previous version (with Versions on)',
     stage: 'rollout',
+    defaultOn: true,
   }),
   'sheet-register': Object.freeze({
     label: 'Sheet register: sheet number, revision and discipline on Home, discipline and open-items filters, sheet number sort, bulk status and discipline, Edit details, list CSV',
@@ -547,10 +591,12 @@ export const FEATURE_FLAGS = Object.freeze({
   'snap-content': Object.freeze({
     label: "Snap to the PDF's own drawing: line ends, midpoints and along straight lines (Snapping menu: Marks / Drawing)",
     stage: 'rollout',
+    defaultOn: true,
   }),
   'box-drag-move': Object.freeze({
     label: 'Drag inside a picked mark to move it',
     stage: 'rollout',
+    defaultOn: true,
   }),
   // Drawboard file model (2026-11-10, drawboard-trial/file-model.md): keep a
   // document on this device so it opens with no signal; marks sync later.
@@ -566,30 +612,37 @@ export const FEATURE_FLAGS = Object.freeze({
   'device-files': Object.freeze({
     label: 'Open a PDF with no account (kept on this device)',
     stage: 'rollout',
+    defaultOn: true,
   }),
   'line-dashes': Object.freeze({
     label: 'Line styles: Long dash and Dash-dot as well as Solid, Dashed and Dotted',
     stage: 'rollout',
+    defaultOn: true,
   }),
   'eraser-look': Object.freeze({
     label: "Eraser look: Drawboard's cross-and-eraser cursor, a trail where it moves, hit marks lit orange until release, and icon mode buttons",
     stage: 'rollout',
+    defaultOn: true,
   }),
   'mark-bar-by-kind': Object.freeze({
     label: "The bar over a picked mark goes by its kind, like Drawboard's: fill for shapes, start and end for lines, size, bold and align for text",
     stage: 'rollout',
+    defaultOn: true,
   }),
   'properties-panel': Object.freeze({
     label: "Properties panel: Drawboard's Expand menu, a card with typed X Y W H R, stroke, border and fill for the picked marks",
     stage: 'rollout',
+    defaultOn: true,
   }),
   'text-fit-height': Object.freeze({
     label: 'Text box height fits its words both ways: widening a text box from its side brings its height back down',
     stage: 'rollout',
+    defaultOn: true,
   }),
   'poly-click-starts': Object.freeze({
     label: 'Polygon and Polyline: with a mark picked, the first click drops the pick and places the first point',
     stage: 'rollout',
+    defaultOn: true,
   }),
   'commenter-role': Object.freeze({
     label: 'Commenter role: share a document or project so people can read, comment and reply, but not draw or answer',
@@ -604,10 +657,12 @@ export const FEATURE_FLAGS = Object.freeze({
   'stamp-tool': Object.freeze({
     label: "Stamp tool: Drawboard's twelve preset stamps in a Stamp card; pick one, then click the page to drop it",
     stage: 'rollout',
+    defaultOn: true,
   }),
   'line-endings': Object.freeze({
     label: "Line endings: Drawboard's ten heads for the start and end of a Line or Arrow, at Drawboard's sizes",
     stage: 'rollout',
+    defaultOn: true,
   }),
   'pen-types': Object.freeze({
     label: "Pen types: Drawboard's Basic (fixed), Pro (pressure or speed) and Calligraphy (direction) pens",
@@ -619,14 +674,17 @@ export const FEATURE_FLAGS = Object.freeze({
   'typing-undo': Object.freeze({
     label: 'Undo while typing steps back one word at a time, not the whole typing session',
     stage: 'rollout',
+    defaultOn: true,
   }),
   'drag-auto-scroll': Object.freeze({
     label: 'Drawing a shape, moving a mark or box selecting near the edge of the view scrolls it',
     stage: 'rollout',
+    defaultOn: true,
   }),
   'insert-image': Object.freeze({
     label: 'Image: put a picture from a file or the clipboard on the page as a mark you can move, resize and rotate',
     stage: 'rollout',
+    defaultOn: true,
   }),
   // Owner 2026-12-08 ("I want to hide the tape tool and the laser tool"):
   // Tape and Laser pointer are off everywhere, Nightly too. Tape marks already
@@ -651,58 +709,71 @@ export const FEATURE_FLAGS = Object.freeze({
   'turn-scale-keys': Object.freeze({
     label: 'Keys: Ctrl / Cmd + Left / Right turn the picked mark 1° (5° with Shift), Ctrl / Cmd + Up / Down scale it',
     stage: 'rollout',
+    defaultOn: true,
   }),
   'link-tool': Object.freeze({
     label: 'Hyperlink tool (Shift+H): drag a box and link it to a page, a website or an area; "Go to" on the picked bar follows it',
     stage: 'rollout',
+    defaultOn: true,
   }),
   // Drawboard Projects' page pins: drop a Comment, Issue or Task pin on the
   // page (N; M cycles the type), with the rail's "Show pins" filter.
   'comment-pins': Object.freeze({
     label: 'Page comments (N): drop a Comment, Issue or Task on the page, with an On the page filter on the rail',
     stage: 'rollout',
+    defaultOn: true,
   }),
   'measure-plus': Object.freeze({
     label: 'Measure formats: feet-inches readings, precision, custom scales and a default scale',
     stage: 'rollout',
+    defaultOn: true,
   }),
   // Drawboard PDF Pro push (2026-11-12, drawboard-trial/pdf-pro/apps-side-by-side.md).
   'page-menu-extras': Object.freeze({
     label: 'Page right-click: Move page up / down, Unlock all, Select all text',
     stage: 'rollout',
+    defaultOn: true,
   }),
   'paste-in-place-key': Object.freeze({
     label: 'Ctrl+Shift+V pastes the copied marks at their original spot',
     stage: 'rollout',
+    defaultOn: true,
   }),
   'selection-count': Object.freeze({
     label: 'Selection bar shows how many marks a multi-pick holds',
     stage: 'rollout',
+    defaultOn: true,
   }),
   // Drawboard PDF Pro (2026-11-14): Ctrl+drag under Select is a lasso pick.
   'ctrl-lasso': Object.freeze({
     label: 'Select: Ctrl+drag (Cmd+drag on a Mac) on the page draws a lasso instead of a box',
     stage: 'rollout',
+    defaultOn: true,
   }),
   'tool-style-preview': Object.freeze({
     label: 'Desktop colour popover: a live preview of what the tool will draw (colour, width, line style)',
     stage: 'rollout',
+    defaultOn: true,
   }),
   'page-templates': Object.freeze({
     label: 'Page right-click: Template page below (notebook, Cornell, grids, isometric, music papers)',
     stage: 'rollout',
+    defaultOn: true,
   }),
   'snapshot-tool': Object.freeze({
     label: 'Snapshot tool: drag an area of a page, it is copied as a picture',
     stage: 'rollout',
+    defaultOn: true,
   }),
   'signature-tool': Object.freeze({
     label: 'Signature tool: draw or type a signature, save it, click the page to sign',
     stage: 'rollout',
+    defaultOn: true,
   }),
   'text-highlight-tool': Object.freeze({
     label: 'Highlight text: the band follows the pointer as you drag over words, and letting go highlights them',
     stage: 'rollout',
+    defaultOn: true,
   }),
   // Owner 2026-11-13 ("nothing can be missing" vs Drawboard PDF Pro): the
   // Review group's other text tools, each a drag over words.
@@ -715,14 +786,17 @@ export const FEATURE_FLAGS = Object.freeze({
   'measure-angle': Object.freeze({
     label: 'Angle measure (Drawboard protractor): click three points, the corner in the middle, to read the angle in degrees',
     stage: 'rollout',
+    defaultOn: true,
   }),
   'text-markup-tools': Object.freeze({
     label: 'Underline, Squiggle, Strikethrough and Redact text tools: drag over words and letting go marks them',
     stage: 'rollout',
+    defaultOn: true,
   }),
   'text-review-remove': Object.freeze({
     label: 'Remove text marks tool: drag over words and their highlight, underline, squiggle and strike-through come off',
     stage: 'rollout',
+    defaultOn: true,
   }),
   'image-camera': Object.freeze({
     label: 'Camera on Image: take a photo with the camera and drop it on the page',
@@ -732,6 +806,7 @@ export const FEATURE_FLAGS = Object.freeze({
   'ruler-tool': Object.freeze({
     label: 'Ruler: a straight edge you move and turn on the page; pen lines drawn along it come out straight',
     stage: 'rollout',
+    defaultOn: true,
   }),
   'area-redact': Object.freeze({
     label: 'Redact area: drag a box over any part of a page and it is blacked out (Apply redactions makes the redacted copy)',
@@ -741,26 +816,32 @@ export const FEATURE_FLAGS = Object.freeze({
   'hatch-fill': Object.freeze({
     label: 'Hatch fill: rectangles, ellipses, polygons and clouds can be filled with diagonal, cross, horizontal, vertical or grid lines',
     stage: 'rollout',
+    defaultOn: true,
   }),
   'equation-tool': Object.freeze({
     label: 'Equation tool: type LaTeX and drop the drawn equation on the page; Equation on the picked bar changes it',
     stage: 'rollout',
+    defaultOn: true,
   }),
   'audio-note': Object.freeze({
     label: 'Audio note: record a short voice note (or pick an audio file) and pin it to the page; Play on the picked bar plays it',
     stage: 'rollout',
+    defaultOn: true,
   }),
   'note-tool': Object.freeze({
     label: 'Note tool: click the page to leave a sticky note with words; exports as a PDF note',
     stage: 'rollout',
+    defaultOn: true,
   }),
   'page-turn-keys': Object.freeze({
     label: 'Keys: with nothing picked, Left / Right and Shift + Up / Down turn the page',
     stage: 'rollout',
+    defaultOn: true,
   }),
   'page-spreads': Object.freeze({
     label: 'Page fit card: Single / Double / Cover page views (pages side by side, like an open book)',
     stage: 'rollout',
+    defaultOn: true,
   }),
   // Drawboard's Horizontal for every view (KAL-716): pairs and Grid columns run left to right.
   'page-direction-all': Object.freeze({
@@ -805,6 +886,7 @@ export const FEATURE_FLAGS = Object.freeze({
   'group-marks': Object.freeze({
     label: 'Group / Ungroup in the mark menu: a click on any member picks the whole group',
     stage: 'rollout',
+    defaultOn: true,
   }),
   // Drawboard file model (2026-11-10, page-records-plan.md): page changes are
   // saved as a page list with the marks; the PDF is built only on the way out.

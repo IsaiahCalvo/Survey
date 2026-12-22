@@ -71,7 +71,11 @@ const jsonResponse = (status: number, body: unknown, extra: Record<string, strin
 );
 
 // publicUrl: the address this request came through (mcpPublicUrl.js).
-const unauthorized = (publicUrl: string) => jsonResponse(401, { error: 'sign_in_required' }, mcpAuthHeaders(publicUrl));
+// `error` stays the code agents already read; `message` is the sentence.
+const unauthorized = (publicUrl: string) => jsonResponse(401, {
+  error: 'sign_in_required',
+  message: 'Sign in to Survey first. Agents act as the signed-in user.',
+}, mcpAuthHeaders(publicUrl));
 
 class ToolError extends Error {}
 

@@ -39,3 +39,15 @@ export function readWorkbookSurvey(workbook) {
 export function belongsToAnotherSurvey(workbookSurveyId, currentSurveyId) {
   return Boolean(workbookSurveyId && currentSurveyId && String(workbookSurveyId) !== String(currentSurveyId));
 }
+
+/**
+ * The template id the server knows this workbook under. "Create new template" on the
+ * new-columns choice leaves the open workbook registered to the template it was exported
+ * from, so the new template carries that pair (excelWorkbookFrom) until a push registers
+ * a new workbook. Any other workbook goes by the template's own id.
+ */
+export function workbookTemplateId(template, workbookId) {
+  const from = template?.excelWorkbookFrom;
+  if (workbookId && from?.templateId && from.workbookId === workbookId) return from.templateId;
+  return template?.supabaseId || template?.id || null;
+}

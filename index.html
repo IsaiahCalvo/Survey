@@ -1,8 +1,47 @@
 <!doctype html>
-<html>
+<html lang="en">
   <head>
     <meta charset="utf-8" />
     <script>
+      // A browser set to block cookies throws on any use of localStorage or
+      // sessionStorage, and the app then never drew (#2574). Swap in a store
+      // kept in memory: it lasts as long as this page does.
+      (function () {
+        function memoryStore() {
+          var map = new Map();
+          var own = {
+            getItem: function (k) { k = String(k); return map.has(k) ? map.get(k) : null; },
+            setItem: function (k, v) { map.set(String(k), String(v)); },
+            removeItem: function (k) { map.delete(String(k)); },
+            clear: function () { map.clear(); },
+            key: function (i) { var k = Array.from(map.keys())[i]; return k === undefined ? null : k; }
+          };
+          // Object.keys(localStorage) and localStorage.name work too.
+          return new Proxy(own, {
+            get: function (t, k) {
+              if (k === 'length') return map.size;
+              if (typeof k !== 'string' || Object.prototype.hasOwnProperty.call(t, k)) return t[k];
+              return map.has(k) ? map.get(k) : undefined;
+            },
+            set: function (t, k, v) { map.set(String(k), String(v)); return true; },
+            has: function (t, k) { return map.has(k) || k in t; },
+            deleteProperty: function (t, k) { map.delete(String(k)); return true; },
+            ownKeys: function () { return Array.from(map.keys()); },
+            getOwnPropertyDescriptor: function (t, k) {
+              return map.has(k) ? { value: map.get(k), writable: true, enumerable: true, configurable: true } : undefined;
+            }
+          });
+        }
+        ['localStorage', 'sessionStorage'].forEach(function (name) {
+          try {
+            // Reading only: a store that is merely full must stay the real one.
+            window[name].getItem('survey.storageCheck');
+          } catch (e) {
+            try { Object.defineProperty(window, name, { configurable: true, value: memoryStore() }); } catch (e2) {}
+          }
+        });
+      })();
+
       // Signed-out first-time visitors to surveytool.app see the marketing
       // page. Anyone with a session, an auth link, or a past visit to the app
       // goes straight in. Desktop and mobile builds never match this host.

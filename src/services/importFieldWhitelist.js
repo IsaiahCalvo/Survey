@@ -43,6 +43,20 @@ export function forceUnplacedImportedMarker(marker) {
 }
 
 /**
+ * The copy of a marker an import may write to. The save compares a marker with the
+ * very object the screen last showed, so an import that writes its answers or note
+ * into that object leaves nothing to save: they show, then are gone on reopen.
+ *
+ * @param {object} marker  the marker on the screen
+ * @returns {object}  a copy whose answers and note can be changed safely
+ */
+export function copyMarkerForImport(marker) {
+  const copy = { ...marker, checklistResponses: { ...(marker.checklistResponses || {}) } };
+  if (marker.note && typeof marker.note === 'object') copy.note = { ...marker.note };
+  return copy;
+}
+
+/**
  * Preserve an existing marker's geometry across an import update, no matter what
  * the import wrote. `updated` is the import's candidate marker; `original` is the
  * marker as it existed before the import. Placement always comes from `original`.

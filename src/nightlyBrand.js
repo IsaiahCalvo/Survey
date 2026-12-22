@@ -5,7 +5,8 @@
 import { PHONE_LAYOUT_MEDIA } from './utils/layoutMode.js';
 
 export const NIGHTLY_NAME = 'Survey Nightly';
-export const NIGHTLY_COLOR = '#8b5cf6';
+// Walkthru Nightly's violet too: white words on it pass 4.5:1.
+export const NIGHTLY_COLOR = '#7c3aed';
 
 export function nightlyTitle(title) {
   const t = String(title || '').trim();

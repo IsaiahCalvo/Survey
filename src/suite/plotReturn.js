@@ -1,0 +1,226 @@
+// Send to Plot from a Project that holds a Plot job's Sheets: the file says what
+// the field changed, so Plot opens its own job and asks which changes to take.
+// Without it Plot can only make a second job out of the printed Sheets, title
+// block and all (Plot #882).
+//
+// The job is known from the documents themselves (PLOT_JOB_META), so it works
+// from any computer and after the 7 days a transfer lives. Only what changed
+// goes: a Device or value the field left alone is Plot's own, and Plot may have
+// changed it since.
+import {
+  JOB_MARKUPS_META, buildReturnManifest, checklistLabelsFrom, collectJobMarkups, jobMarkupKey, jobPagesOf,
+  withReturnPageSizes, writeReturnJob,
+} from './jobReturn.js';
+import { PLOT_JOB_META } from './walkthruHandoff.js';
+import { JOB_FORMAT, JOB_VERSION } from './jobPackage.js';
+
+const words = (value) => (typeof value === 'string' && value.trim() ? value.trim() : null);
+const baseName = (name) => String(name || '').trim().replace(/\.(pdf|kvjob)$/i, '');
+const SHEET = /^([A-Z]{1,3}\d{1,3}(?:\.\d+)?)(?=\s|$)/i;
+
+/** The Project's current documents (or the one asked for) with their markers, marks and Plot job. */
+export async function readReturnDocuments({ client, projectId, documentId = null, openDoc }) {
+  // Only current files: an older version of a sheet holds the same devices
+  // with their old Tags, and the first one read would win (#2632).
+  let query = client.from('documents').select('id, name, file_path').eq('project_id', projectId).eq('archived', false);
+  query = documentId ? query.eq('id', documentId) : query.is('superseded_by', null);
+  const { data: rows, error } = await query;
+  if (error) throw error;
+  const documents = [];
+  for (const row of rows || []) {
+    const handle = await openDoc(row.id);
+    try {
+      documents.push({
+        documentId: row.id,
+        name: row.name || '',
+        filePath: row.file_path,
+        markers: handle.getSurveyMarkers() || {},
+        importedMarkups: handle.getMeta(JOB_MARKUPS_META),
+        plotJob: handle.getMeta(PLOT_JOB_META) || null,
+        marks: handle.getByPage() || {},
+      });
+    } finally {
+      await handle.destroy?.();
+    }
+  }
+  return documents;
+}
+
+const arrived = (doc) => Object.values(doc.markers).some((marker) => words(marker?.suiteOrigin?.pageId));
+const isSheetOf = (doc, jobName) => {
+  const name = baseName(doc.name);
+  return Boolean(jobName) && (name === jobName || name.startsWith(`${jobName} - `));
+};
+
+async function rows(call) {
+  const { data, error } = await call;
+  if (error) throw error;
+  return data || [];
+}
+
+/**
+ * The Plot job these documents came from, or null. Documents imported before
+ * PLOT_JOB_META existed are matched by the job's name, which starts their file name.
+ */
+export async function findPlotJob({ client, projectId, documents }) {
+  const jobs = new Map();
+  for (const doc of documents) {
+    if (doc.plotJob?.jobId) jobs.set(doc.plotJob.jobId, { id: doc.plotJob.jobId, name: doc.plotJob.name || '' });
+  }
+  const older = documents.filter((doc) => !doc.plotJob?.jobId && arrived(doc));
+  if (older.length) {
+    const [catalog, transfers] = await Promise.all([
+      rows(client.rpc('plot_list_jobs').eq('project_id', projectId)),
+      rows(client.rpc('suite_list_project_transfers', { p_project_id: projectId })),
+    ]);
+    const known = [
+      ...catalog.map((job) => ({ id: job.id, name: baseName(job.name) })),
+      ...transfers.filter((row) => row.source_app === 'plot' && row.target_app === 'survey' && words(row.metadata?.sourceId))
+        .map((row) => ({ id: row.metadata.sourceId, name: baseName(row.title) })),
+    ];
+    for (const job of known) {
+      if (!jobs.has(job.id) && older.some((doc) => isSheetOf(doc, job.name))) jobs.set(job.id, job);
+    }
+  }
+  if (jobs.size > 1) {
+    throw new Error(`This project holds ${jobs.size} Plot jobs. Use Send to Plot on one of their documents instead.`);
+  }
+  return [...jobs.values()][0] || null;
+}
+
+/** What Plot last sent for a marker: the values a send again keeps, else where it arrived. */
+function sentItem(marker, id, names) {
+  const origin = marker.suiteOrigin;
+  const last = marker.suiteWalkBaseline || {};
+  const tag = words('name' in last ? last.name : origin.tag);
+  const location = words('location' in last ? last.location : origin.location);
+  return {
+    suiteId: words(marker.suiteId) || id,
+    tag: tag || '',
+    library: {
+      ...(words(marker.libraryEntryId) ? { categoryEntryId: marker.libraryEntryId } : {}),
+      ...(words(marker.libraryTypeEntryId) ? { typeEntryId: marker.libraryTypeEntryId } : {}),
+      categoryName: words(names?.categoryName) || '',
+      ...(words(names?.typeName) ? { typeName: names.typeName } : {}),
+    },
+    pageId: origin.pageId,
+    position: { x: origin.x, y: origin.y },
+    ...(location ? { location } : {}),
+    ...(words(last.note) ? { notes: last.note } : {}),
+    ...(words(last.description) ? { description: last.description } : {}),
+    mediaIds: [],
+    source: { app: 'plot' },
+  };
+}
+
+const same = (a, b) => JSON.stringify(a ?? null) === JSON.stringify(b ?? null);
+const EVIDENCE = ['notes', 'description', 'checklist', 'checklistAnswers'];
+
+/** Only what the field changed on a Device, or null when it changed nothing. */
+function changesOnly(item, sent) {
+  const out = { ...item };
+  const moved = item.pageId !== sent.pageId || !same(item.position, sent.position);
+  const retagged = item.tag !== sent.tag;
+  const relocated = Boolean(item.location) && item.location !== sent.location;
+  const noted = EVIDENCE.some((key) => !same(item[key], sent[key]));
+  if (!moved && !retagged && !relocated && !noted) return null;
+  if (!moved) delete out.position;
+  if (!retagged) delete out.tag;
+  if (!relocated) delete out.location;
+  if (!noted) for (const key of EVIDENCE) delete out[key];
+  return out;
+}
+
+/** The package.json of the send back, or null when none of the documents is a Sheet of the job. */
+export function plotReturnManifest({ job, documents, libraryOf = () => null, templates = [], now }) {
+  const shell = {
+    format: JOB_FORMAT,
+    version: JOB_VERSION,
+    sourceApp: 'plot',
+    job: { suiteJobId: job.id, name: job.name, source: { app: 'plot', nativeId: job.id } },
+  };
+  // Another job's document, or one from before PLOT_JOB_META whose name says it is not this job's.
+  const own = documents.filter((doc) => (doc.plotJob?.jobId ? doc.plotJob.jobId === job.id : isSheetOf(doc, job.name)));
+  const pages = new Map();
+  for (const at of jobPagesOf(own, shell).values()) {
+    if (pages.has(at.pageId)) continue;
+    const doc = own.find((entry) => entry.documentId === at.documentId);
+    const nativeId = doc?.plotJob?.pages?.find((page) => page.pageId === at.pageId)?.nativeId;
+    pages.set(at.pageId, {
+      pageId: at.pageId, title: baseName(doc?.name), widthPt: at.page.width, heightPt: at.page.height,
+      source: { app: 'plot', ...(nativeId ? { nativeId } : {}) },
+    });
+  }
+  if (!pages.size) return null;
+
+  const items = new Map();
+  const annotations = [];
+  for (const doc of own) {
+    for (const [key, marker] of Object.entries(doc.markers)) {
+      const id = words(marker?.suiteId) || words(marker?.id) || key;
+      if (marker?.suiteOrigin?.pageId && !items.has(id)) items.set(id, sentItem(marker, id, libraryOf(marker)));
+    }
+    // The marks Plot sent, so one the field deleted is named as deleted.
+    for (const entry of doc.importedMarkups || []) {
+      const mark = { kind: 'markup', pageId: entry.pageId, id: entry.sourceId };
+      if (entry.jobId === job.id && jobMarkupKey(mark) === entry.key) annotations.push(mark);
+    }
+  }
+  const manifest = { ...shell, pages: [...pages.values()], items: [...items.values()], annotations, media: [] };
+  const marksByDoc = new Map(own.map((doc) => [doc.documentId, doc.marks || {}]));
+  const { manifest: back } = buildReturnManifest({
+    manifest, documents: own, libraryOf, checklistLabelOf: checklistLabelsFrom(templates),
+    markups: collectJobMarkups(own, manifest, marksByDoc), ...(now ? { now } : {}),
+  });
+  return {
+    ...back,
+    items: back.items.map((item) => {
+      const sent = items.get(item.suiteId);
+      return sent ? changesOnly(item, sent) : item;
+    }).filter(Boolean),
+  };
+}
+
+/**
+ * A Sheet imported before PLOT_JOB_META that arrived with no Device on it says which
+ * Sheet it is only in its file name. Its size comes from the PDF.
+ */
+async function nameOlderSheets(documents, job, pageSizesOf) {
+  for (const doc of documents) {
+    if (doc.plotJob?.jobId || arrived(doc) || !isSheetOf(doc, job.name)) continue;
+    const drawn = Object.values(doc.marks || {}).some((entry) => (Array.isArray(entry) ? entry : entry?.objects)?.length);
+    if (!drawn && !Object.keys(doc.markers).length) continue;
+    const pageId = SHEET.exec(baseName(doc.name).slice(job.name.length + 3))?.[1];
+    const page = pageId ? (await pageSizesOf(doc))?.(1) : null;
+    if (page) doc.plotJob = { jobId: job.id, name: job.name, pages: [{ pageNumber: 1, pageId, page }] };
+  }
+}
+
+/** The file to send Plot, or null when these documents came from no Plot job. */
+export async function buildPlotReturn({ client, projectId, documents, libraryOf, templates, pageSizesOf }) {
+  const job = await findPlotJob({ client, projectId, documents });
+  if (!job) return null;
+  await nameOlderSheets(documents, job, pageSizesOf);
+  const manifest = plotReturnManifest({ job, documents, libraryOf, templates });
+  return manifest ? writeReturnJob({ files: {} }, manifest) : null;
+}
+
+/** The send back made from the job file Plot sent, which the user picked. */
+export async function plotReturnFromFile({ zip, manifest: sent, documents, libraryOf, templates, readPageSizes }) {
+  const manifest = await withReturnPageSizes(sent, async (path) => {
+    const file = zip.file(path);
+    if (!file) return null;
+    const pageSize = await readPageSizes(await file.async('blob'));
+    const sizes = [];
+    for (let page = 1; pageSize(page); page += 1) sizes.push(pageSize(page));
+    return sizes;
+  });
+  const matchedPages = jobPagesOf(documents, manifest);
+  if (matchedPages.size === 0) throw new Error('This project has no drawings from that Plot job.');
+  const marksByDoc = new Map(documents.map((doc) => [doc.documentId, doc.marks || {}]));
+  const { manifest: back } = buildReturnManifest({
+    manifest, documents, libraryOf, checklistLabelOf: checklistLabelsFrom(templates),
+    markups: collectJobMarkups(documents, manifest, marksByDoc, matchedPages),
+  });
+  return writeReturnJob(zip, back);
+}

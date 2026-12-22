@@ -8,6 +8,8 @@
 //   "D-117 all yes" / "everything N/A"          every line of the item
 //   "D-117 note no power at the door"           adds to the note
 //   "mark D-117 complete"                       sets the entity, by its exact name
+//   "camera 12 is mounted"                      a one-word line that is a state
+//   "D-117 no damage"                           "no" and a line's exact words
 //   "D-117"                                     shows the item
 //   "undo" / "undo that"                        takes back the last change
 //   "camera 2 on the second floor, power yes"   a described item (below)
@@ -50,7 +52,8 @@ const UNDO_SAID = new Set(['undo', 'undo that', 'undo it', 'undo last', 'take th
 // Words that may sit between the parts and mean nothing on their own.
 const FILLER = new Set(['set', 'mark', 'is', 'are', 'to', 'as', 'on', 'for', 'item', 'and', 'then', 'it', 'its', 'was', 'answer', 'please', 'ok', 'okay', 'so', 'um', 'umm', 'uh', 'uhh', 'uhm', 'erm', 'hmm']);
 const ARTICLES = new Set(['the', 'a', 'an']);
-const NAME_SPAN_MAX = 6;
+// "three ten H R fourteen oh nine" (310H-R1409) is seven words.
+const NAME_SPAN_MAX = 8;
 
 /** The words of a sentence with where each sits in it ("N/A" stays one word). */
 export function wordsOf(text) {
@@ -158,6 +161,34 @@ function readAnswers(words, lines, answers) {
   return { answers: [...picked].map(([id, value]) => ({ checklist_item_id: id, value })), allLines };
 }
 
+/**
+ * A line said as a statement, with no answer word after it (#2157). Only two
+ * forms, each the whole of what was said and never a question:
+ *   "is mounted"  the line is that one word, a state ("Mounted"): yes
+ *   "no damage"   "no" straight before a line's exact words: no; or, when
+ *                 the line itself is "No damage", yes
+ */
+function readStatement(text, before, after, category, answers) {
+  if (/\?\s*$/.test(String(text))) return null;
+  const answerFor = (word) => answers.find((a) => a.words.length === 1 && a.words[0] === word)?.value;
+  const lines = lineOptions(category);
+  const lineOf = (words) => lines.find((l) => l.words.join(' ') === words.join(' '));
+  const pick = (line, value) => (line && !line.ambiguous && value != null
+    ? { answers: [{ checklist_item_id: line.id, value }], allLines: null } : null);
+  const words = withoutArticles(splitWords(after)).filter((w) => ['is', 'are'].includes(w) || !FILLER.has(w));
+  if (words.length === 2 && ['is', 'are'].includes(words[0]) && /ed$/.test(words[1]) && !before.some((t) => ['is', 'are', 'was'].includes(t.w))) {
+    return pick(lineOf([words[1]]), answerFor('yes'));
+  }
+  const at = after.findIndex((t) => !FILLER.has(t.w));
+  // "No, lock installed" is a correction, not "no lock installed".
+  if (after[at]?.w !== 'no' || !after[at + 1] || /\S/.test(String(text).slice(after[at].end, after[at + 1].start))) return null;
+  const said = withoutArticles(splitWords(after.slice(at + 1)));
+  const own = lineOf(['no', ...said]);
+  const plain = lineOf(said);
+  if (own && plain) return null;
+  return own ? pick(own, answerFor('yes')) : pick(plain, answerFor('no'));
+}
+
 function lineOptions(category) {
   const options = [];
   const byWords = new Map();
@@ -238,7 +269,8 @@ function readItemTurn({ text, template, marker, itemId, before, after, named, le
   const entity = said && (byName(said) || (taught ? byName(taught) : null));
   if (entity) return { calls: [{ name: 'set_entity', input: { item_id: itemId, entity_id: entity.id } }] };
   if (category) {
-    const read = readAnswers(restWords, lineOptions(category), answerForms(template));
+    const forms = answerForms(template);
+    const read = readAnswers(restWords, lineOptions(category), forms) || readStatement(text, before, after, category, forms);
     if (read) {
       return {
         calls: [{
