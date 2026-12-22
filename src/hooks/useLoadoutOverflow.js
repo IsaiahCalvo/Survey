@@ -3,6 +3,9 @@ import { EDGE_CLEARANCE } from '../utils/responsiveToolbar.js';
 import { loadoutItemKey, planLoadoutOverflow } from '../utils/loadoutOverflow.js';
 
 const HIDDEN_ATTR = 'data-loadout-overflow';
+// The rows of tools the slot can hold: a drawing group's (PDFViewer), or the
+// Survey Marker modes (SurveyMarkerModeTools), which AppShell draws beside it.
+const STRIPS = '#chrome-subtools-host [data-chrome-subtools-row], [data-marker-draw-modes]';
 
 /**
  * Keeps the tool bar's loadout (the chosen group's tools, drawn by PDFViewer
@@ -17,18 +20,20 @@ const HIDDEN_ATTR = 'data-loadout-overflow';
  * row (the armed tool is never hidden).
  *
  * Re-planned before paint whenever the row's buttons change (a group switch,
- * a tool armed) and whenever the bar changes width.
+ * a tool armed), whenever the bar changes width, and whenever the icons it
+ * hangs off move (`anchor`, the plan's shift: Survey mode's chip pushes them
+ * right without touching a button).
  *
  * @returns {{ hidden: Array<{key: string, label: string, svg: string, glyph: ?Element}>, pick: (key: string) => void }}
  */
-export default function useLoadoutOverflow(slotEl, enabled) {
+export default function useLoadoutOverflow(slotEl, enabled, anchor = 0) {
   const [hidden, setHidden] = useState([]);
   const hiddenRef = useRef(hidden);
   hiddenRef.current = hidden;
   const widthsRef = useRef(new Map());
 
   const stripItems = useCallback(() => {
-    const strip = slotEl?.querySelector('#chrome-subtools-host [data-chrome-subtools-row]');
+    const strip = slotEl?.querySelector(STRIPS);
     return strip ? { strip, items: [...strip.children] } : { strip: null, items: [] };
   }, [slotEl]);
 
@@ -37,10 +42,9 @@ export default function useLoadoutOverflow(slotEl, enabled) {
       if (hiddenRef.current.length) setHidden([]);
       return undefined;
     }
-    const host = slotEl.querySelector('#chrome-subtools-host');
     let bar = slotEl.parentElement;
     while (bar && !bar.querySelector('[data-toolbar-export]')) bar = bar.parentElement;
-    if (!host || !bar) return undefined;
+    if (!bar) return undefined;
 
     const run = () => {
       const { strip, items } = stripItems();
@@ -106,7 +110,7 @@ export default function useLoadoutOverflow(slotEl, enabled) {
 
     run();
     const mutations = new MutationObserver(run);
-    mutations.observe(host, {
+    mutations.observe(slotEl, {
       childList: true,
       subtree: true,
       attributes: true,
@@ -129,7 +133,7 @@ export default function useLoadoutOverflow(slotEl, enabled) {
         }
       }
     };
-  }, [slotEl, enabled, stripItems]);
+  }, [slotEl, enabled, anchor, stripItems]);
 
   const pick = useCallback((key) => {
     const { items } = stripItems();

@@ -4424,7 +4424,8 @@ html.survey-viewer-open #root {
   order: 2;
   flex: 0 0 auto;
   height: var(--chrome-bar-h);
-  padding-right: 10px;
+  /* A margin: the cluster's own inline padding (0) would win over ours. */
+  margin-right: 10px;
 }
 
 #chrome-top-host[data-toolbar-wrapped="true"] .survey-mode-chip {
