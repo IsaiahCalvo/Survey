@@ -27,6 +27,7 @@ import NewDocumentDialog from './home/NewDocumentDialog.jsx';
 import DialogCard from './components/DialogCard.jsx';
 import ValueSelect from './components/ValueSelect.jsx';
 import CreateProjectModal from './home/CreateProjectModal';
+import { isRawError } from './utils/plainRequestError.js';
 import { cleanProjectName, freeCopyName, isNameTooLongError, projectNameProblem, PROJECT_NAME_TAKEN, PROJECT_NAME_TOO_LONG, undoRestoreToast } from './home/projectNameRules.js';
 import { preloadedComponent } from './utils/preloadedComponent';
 import BodyPortal from './components/BodyPortal';
@@ -1956,8 +1957,14 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
       }
 
       if (err?.code === 'PROJECT_CREATE_FAILED' || err?.code === 'PROJECT_UPDATE_FAILED') {
-        const errorMsg = err.originalError?.message || err.message || 'Unknown error';
-        setDashboardError(`Couldn’t save the project: ${errorMsg}. Check your connection and try again.`);
+        if (err.originalError?.code === '23505') {
+          setDashboardError(PROJECT_NAME_TAKEN);
+          return;
+        }
+        const errorMsg = err.originalError?.message || err.message;
+        setDashboardError(isRawError(errorMsg)
+          ? 'Couldn’t save the project. Check your connection and try again.'
+          : `Couldn’t save the project: ${errorMsg}. Check your connection and try again.`);
         return;
       }
 

@@ -30,6 +30,7 @@ import { keyboardControlProps } from '../utils/keyboardActivation.js';
 import { isPhoneLayout } from '../utils/layoutMode.js';
 import { nextDocumentSelection } from '../home/documentSelection.js';
 import { dismissToast, showToast } from '../utils/toast';
+import { plainRequestError } from '../utils/plainRequestError.js';
 import { saveFile } from '../tools/browser.js';
 import {
   ITEM_KINDS, ITEM_SORTS, QUICK_FILTERS, STATUS_GROUPS,
@@ -247,7 +248,7 @@ function ItemDetail({
 
   const save = async (patch) => {
     const res = await onUpdate(item.id, patch);
-    if (res?.error) showToast(`Survey could not save that change. ${res.error}`, 'error');
+    if (res?.error) showToast(`Survey could not save that change. ${plainRequestError(res.error)}`, 'error');
     else if (res?.queued) showToast(SAVED_ON_DEVICE, 'info', { id: SAVED_TOAST_ID });
     return res;
   };
@@ -517,14 +518,14 @@ export default function ProjectItemsPanel({
             label: 'Keep mine',
             onClick: async () => {
               const res = await dataRef.current?.update(c.op.id, { [clash.field]: clash.mine });
-              if (res?.error) showToast(`Survey could not save that change. ${res.error}`, 'error');
+              if (res?.error) showToast(`Survey could not save that change. ${plainRequestError(res.error)}`, 'error');
             },
           },
         });
       }
     }
     for (const r of result.refused) {
-      const msg = r.error?.message || 'The server refused it.';
+      const msg = r.error?.message ? plainRequestError(r.error.message) : 'The server refused it.';
       if (r.op.type === 'create') {
         const one = (ITEM_KINDS[r.op.row?.kind] || ITEM_KINDS.issue).one.toLowerCase();
         showToast(`Survey could not add the ${one} "${r.op.row?.title || ''}" made offline. ${msg}`, 'error', { duration: Infinity });
@@ -633,7 +634,7 @@ export default function ProjectItemsPanel({
     createInFlightRef.current = false;
     if (res.stale) return;
     setCreateBusy(false);
-    if (res.error) { showToast(`Survey could not add the ${k.one.toLowerCase()}. ${res.error}`, 'error'); return; }
+    if (res.error) { showToast(`Survey could not add the ${k.one.toLowerCase()}. ${plainRequestError(res.error)}`, 'error'); return; }
     if (res.queued) showToast(SAVED_ON_DEVICE, 'info', { id: SAVED_TOAST_ID });
     setCreateDraft(null);
     setArchived(false);
@@ -647,7 +648,7 @@ export default function ProjectItemsPanel({
     const verb = archive ? 'archive' : 'unarchive';
     if (error) {
       const failed = ids.length - confirmed.length;
-      showToast(`Survey could not ${verb} ${failed === 1 ? '1 item' : failed + ' items'}. ${error}`, 'error');
+      showToast(`Survey could not ${verb} ${failed === 1 ? '1 item' : failed + ' items'}. ${plainRequestError(error)}`, 'error');
     }
     if (!confirmed.length) return;
     if (!stale) {
@@ -703,14 +704,14 @@ export default function ProjectItemsPanel({
       if (undone) return;
       unhide();
       const res = await data.remove(ids);
-      if (res.error) showToast(res.error, 'error');
+      if (res.error) showToast(plainRequestError(res.error), 'error');
     }, 5000);
   };
 
   const duplicateItem = async (item) => {
     const res = await data.duplicate(item);
     if (res.stale) return;
-    if (res.error) { showToast(`Survey could not duplicate that. ${res.error}`, 'error'); return; }
+    if (res.error) { showToast(`Survey could not duplicate that. ${plainRequestError(res.error)}`, 'error'); return; }
     setArchived(false);
     setOpenId(res.item.id);
     if (res.queued) showToast(SAVED_ON_DEVICE, 'info', { id: SAVED_TOAST_ID });
