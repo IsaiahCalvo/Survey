@@ -42,7 +42,7 @@ const toneDot = (tone) => (
 
 const fieldStyle = {
   font: 'inherit', fontSize: 12, color: 'var(--ink)', background: 'transparent',
-  border: '1px solid var(--rule)', borderRadius: 4, padding: '3px 6px', minWidth: 0,
+  border: '1px solid var(--rule)', borderRadius: 4, padding: '3px 6px', minWidth: 0, textOverflow: 'ellipsis',
 };
 
 const stopEvent = (e) => e.stopPropagation();
