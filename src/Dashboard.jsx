@@ -272,8 +272,12 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
   });
   // A refused document row at the plan's limit says so, with the plans link,
   // like the project limit; never the server's row-rule text (r4d #11).
-  const reportDocumentCreateFailure = async (createErr, onError = null) => {
-    const { text, limit } = await documentCreateFailure(createErr, { client: supabase, userId: user?.id, tier: subscriptionTier });
+  const reportDocumentCreateFailure = async (createErr, onError = null, projectId = null) => {
+    const project = projectId ? (supabaseProjects || []).find((row) => row.id === projectId) : null;
+    const { text, limit } = await documentCreateFailure(createErr, {
+      client: supabase, userId: user?.id, tier: subscriptionTier,
+      sharedProject: Boolean(projectId) && project?.user_id !== user?.id,
+    });
     if (onError) onError(text);
     if (limit) {
       showToast(text, 'info', { duration: 10000, ...seePlansAction() });
@@ -1062,7 +1066,7 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
           });
         } catch (createErr) {
           console.error('Could not create/resolve document before open:', createErr);
-          await reportDocumentCreateFailure(createErr);
+          await reportDocumentCreateFailure(createErr, null, projectId);
           perfUpload.end(file.name);
           return;
         }
@@ -1257,7 +1261,7 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
       });
     } catch (createErr) {
       console.error('Could not create/resolve document before open:', createErr);
-      await reportDocumentCreateFailure(createErr, onError);
+      await reportDocumentCreateFailure(createErr, onError, projectId);
       return 'failed';
     }
     if (resolvedDoc?.id === newDocId) saveSheetReading(newDocId, duplicateGate.sheet);
