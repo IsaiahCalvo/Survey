@@ -433,7 +433,8 @@ const CompactColorPicker = ({
         setGlideAlpha(true);
         glideTimer.current = setTimeout(() => setGlideAlpha(false), ALPHA_GLIDE_MS + 60);
     };
-    const [localHex, setLocalHex] = useState(color || '#000000');
+    const colorInUse = color || '#000000';
+    const [localHex, setLocalHex] = useState(colorInUse);
     // 2026-05-25: localOpacity is the SLIDER position, never zeroed by the
     // transparent preset. transparentMode is a separate flag — true when the
     // user picked the transparent tile (or the parent's opacity prop is 0).
@@ -621,7 +622,7 @@ const CompactColorPicker = ({
         // is at. Taking it would pull the thumb backwards under the pointer.
         // The picker's own state is the truth until the drag is released.
         if (dragEmit.current.active) return;
-        setLocalHex(color || '#000000');
+        setLocalHex(colorInUse);
         const hsv = hexToHsv(color);
         if (hsv) {
             setHue(hsv.h);
@@ -1512,7 +1513,7 @@ const CompactColorPicker = ({
                             }
                         }}
                         // Left half typed: the box goes back to the colour in use.
-                        onBlur={() => { if (hexDigits(localHex).length < 6) setLocalHex(color || '#000000'); }}
+                        onBlur={() => { if (hexDigits(localHex).length < 6) setLocalHex(colorInUse); }}
                         style={{
                             flex: '1 1 0',
                             minWidth: 0,
