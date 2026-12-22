@@ -30,7 +30,7 @@ function plainDigits(token) {
 /** Every number in the text with a plain dot and no thousands marks: `8,5 ft` -> `8.5 ft`. */
 export function plainNumberMarks(text) {
   return String(text ?? '')
-    .replace(/(?<![\d.,])([1-9]\d{0,2}(?:[\u00a0\u202f ]\d{3})+)(?![\d/])/g, (all) => all.replace(/\D/g, ''))
+    .replace(/(^|[^\d.,])([1-9]\d{0,2}(?:[\u00a0\u202f ]\d{3})+)(?![\d/])/g, (all, before, number) => before + number.replace(/\D/g, ''))
     .replace(/[.,]?\d+(?:[.,]\d+)*/g, (token) => plainDigits(token) ?? token);
 }
 
