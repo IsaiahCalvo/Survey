@@ -6215,6 +6215,8 @@ const PdfjsViewerContainer = forwardRef(function PdfjsViewerContainer({
     const inset = Math.min(topInsetRef.current, el.clientHeight);
     // Nobody has scrolled yet and no other move is waiting (see firstFit below).
     const untouched = el.scrollTop === 0 && !pendingAnchorRef.current;
+    const atLastLanding = lastFit?.landedTop != null && !pendingAnchorRef.current
+      && Math.abs(el.scrollTop - Math.min(lastFit.landedTop, el.scrollHeight - el.clientHeight)) < 2;
     applyAnchoredScale(newScale, side.left + bandW / 2, inset + (el.clientHeight - inset) / 2);
     if (isFit && lastFitRef.current) lastFitRef.current.scale = scaleRef.current;
     // An automatic re-fit stops here: the visible middle stays put. The first
@@ -6225,8 +6227,13 @@ const PdfjsViewerContainer = forwardRef(function PdfjsViewerContainer({
     // It also lands the top when the document still sits at its very start: a
     // one-page sheet held by the view's middle kept its foot under the phone's
     // bottom bar (KAL-975). A reopened document's own scroll is left alone.
+    // And it lands again when nobody scrolled since the last fit landed: a
+    // phone turned on its side kept the page low, its foot under the bar.
     const landsTop = target !== 'fitw' && !band && (!firstFit || untouched);
-    if (!isFit || (auto && !band && !firstFit) || !dimsPtRef.current.length) return;
+    if (!isFit || (auto && !band && !firstFit && !atLastLanding) || !dimsPtRef.current.length) return;
+    // The size this landing is for: a turn re-fits before React has laid out
+    // the new height, and the old one centred the page in the wrong place.
+    if (el.clientHeight > 0) containerHRef.current = el.clientHeight;
     // A fit you pick lands the page. Fit page / Fit height promise the whole
     // page height on screen: its own top gap just below any tool strips, which
     // with the fitted scale leaves the matching gap at the bottom. Anchoring on
@@ -6254,6 +6261,11 @@ const PdfjsViewerContainer = forwardRef(function PdfjsViewerContainer({
     });
     const landTop = landsTop ? landing.scrollTop : null;
     const landLeft = landing.scrollLeft;
+    // Where it really came to rest: the scroll range may end above the landing.
+    if (landTop != null && lastFitRef.current) {
+      const landed = lastFitRef.current;
+      requestAnimationFrame(() => requestAnimationFrame(() => { landed.landedTop = el.scrollTop; }));
+    }
     if (Math.abs(scaleRef.current - before) > 1e-4 && pendingAnchorRef.current) {
       pendingAnchorRef.current = {
         ...pendingAnchorRef.current,

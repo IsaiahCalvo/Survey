@@ -1687,7 +1687,7 @@ function PinnedToolsMenu({
         </button>
         {pinSet === 'markup' && (
           <button type="button" role="menuitem" aria-expanded={showPresetBars} onClick={() => setShowPresetBars(!showPresetBars)}>
-            Preset bars
+            <Icon name={showPresetBars ? 'chevronDown' : 'chevronRight'} size={14} color="currentColor" /><span>Preset bars</span>
           </button>
         )}
         {showPresetBars && pinSet === 'markup' && <PresetBarControls store={presetStore} bars={presetBars} />}
