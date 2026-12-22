@@ -693,13 +693,17 @@ const SurveySpacesRail = ({
     try {
       // people: names the assignee in each item's follow-up (marker tracking).
       const input = { template: selectedTemplate, markers: surveyMarkers, documentName: pdfFile?.name || '', kit: reportKitOf(), people: trackingPeople };
+      let fileName;
       // The PDF puts a crop of the plan beside each issue.
-      if (format === 'pdf') await (await import('./services/surveyReportPdf.js')).downloadSurveyReportPdf({ ...input, planFile: pdfFile });
-      else if (format === 'xlsx') await (await import('./services/surveyReportXlsx.js')).downloadSurveyReportXlsx(input);
-      else if (format === 'csv') (await import('./services/surveyReportCsv.js')).downloadSurveyReportCsv(input);
-      else await (await import('./services/surveyReportPptx.js')).downloadSurveyReport(input);
+      if (format === 'pdf') fileName = await (await import('./services/surveyReportPdf.js')).downloadSurveyReportPdf({ ...input, planFile: pdfFile });
+      else if (format === 'xlsx') fileName = await (await import('./services/surveyReportXlsx.js')).downloadSurveyReportXlsx(input);
+      else if (format === 'csv') fileName = (await import('./services/surveyReportCsv.js')).downloadSurveyReportCsv(input);
+      else fileName = await (await import('./services/surveyReportPptx.js')).downloadSurveyReport(input);
+      // Say where it went, as Export data does.
+      showToast(`Downloaded ${fileName}`, 'success');
     } catch (error) {
       console.error('Failed to create the survey report', error);
+      showToast('Unable to create the report. Please try again.', 'error');
     } finally {
       setIsReporting(false);
     }
