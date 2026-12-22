@@ -369,6 +369,7 @@ import {
 // KAL-307: server-minted workbook registration (one live workbook per survey).
 import { registerWorkbook, embedRegistrationIntoMetaSheet, readRegistrationFromMetaSheet, bindWorkbookLocation, workbookLinkDriveFields, exportCapabilityTier, workbookLocationFromDriveItem } from './services/workbookRegistration';
 import { EXPORT_REGISTRATION, resolveExportRegistration } from './services/excelExportRegistration';
+import { excelNameList, excelText, sheetNamer } from './services/excelSafeNames';
 import { matchSheetToCategory, readColumnMap, readSheetMap, renameMovedHeaders, writeSheetMap } from './services/excelSheetMap';
 import { belongsToAnotherSurvey, readWorkbookSurvey, writeWorkbookSurvey } from './services/excelWorkbookSurvey';
 import { PULL_BEFORE_PUSH, hasRowWaitingOnChoice, isVersionMismatch, pullAllowsPush, readWorkbookVersion, uploadIfMatch, workbookChangedSincePull } from './services/excelPushGate';
@@ -17085,27 +17086,9 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
       }
 
       const modulesList = selectedTemplate.modules || selectedTemplate.spaces || [];
-      const sheetNames = new Set();
-      sheetNames.add('_SurveyMetadata'); // Reserve metadata sheet name
       const schemaMappings = []; // Track schema mappings for Excel add-in sync
 
-      const createSheetName = (categoryName, moduleName) => {
-        const rawName = `${categoryName || 'Category'} - ${moduleName || 'Module'}`.trim() || 'Sheet';
-        const invalidChars = /[\\/?*[\]:]/g;
-        const cleaned = rawName.replace(invalidChars, '').substring(0, 31) || 'Sheet';
-
-        let candidate = cleaned;
-        let counter = 2;
-        while (sheetNames.has(candidate)) {
-          const suffix = ` (${counter})`;
-          const base = cleaned.substring(0, Math.max(0, 31 - suffix.length));
-          candidate = `${base}${suffix}`;
-          counter += 1;
-        }
-
-        sheetNames.add(candidate);
-        return candidate;
-      };
+      const createSheetName = sheetNamer(['_SurveyMetadata']);
 
       // Row ID identity tokens (PLAN.md Amendment #10): a signed, scoped, tamper-evident
       // token per Survey Marker, written into the visible first "Row ID" column. The
@@ -17354,8 +17337,8 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
 
             // Add Data Validation for Entity
             if (entityNames.length > 0) {
-              const validationFormula = `"${entityNames.join(',')}"`;
-              if (validationFormula.length <= 255) {
+              const validationFormula = excelNameList(entityNames);
+              if (validationFormula) {
                 worksheet.getColumn(entityColIndex).eachCell((cell, rowNum) => {
                   if (rowNum > 1) { // Skip header
                     cell.dataValidation = {
@@ -17370,7 +17353,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
                   }
                 });
               } else {
-                console.warn('Entity validation list exceeds 255 characters. Validation skipped.');
+                console.warn('Entity list is too long or has a comma in a name. Validation skipped.');
               }
             }
 
@@ -17423,7 +17406,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
                     {
                       type: 'cellIs',
                       operator: 'equal',
-                      formulae: [`"${entity.name}"`],
+                      formulae: [excelText(entity.name)],
                       style: {
                         fill: {
                           type: 'pattern',
@@ -17492,6 +17475,8 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
             worksheet.getColumn(notesColIndex).width = 50;
             // Long notes wrap inside their cell instead of running off it.
             worksheet.getColumn(notesColIndex).eachCell((cell, rowNum) => { if (rowNum > 1) cell.alignment = { ...cell.alignment, wrapText: true, vertical: 'middle' }; });
+            // So do long item names: centred, they were cut off at both ends.
+            worksheet.getColumn(itemColIndex).eachCell((cell, rowNum) => { if (rowNum > 1) cell.alignment = { ...cell.alignment, wrapText: true }; });
 
             // The header stays in view while scrolling, and the sheet prints
             // one page wide in landscape with the header on every page.
