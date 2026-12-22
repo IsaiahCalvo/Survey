@@ -309,7 +309,8 @@ jobs:
             echo "== flow $f" | tee -a "$OUT/log.txt"
             # Maestro's XCUITest driver sometimes misses its start-up window
             # (run 37522390998) or drops its connection mid-flow ("Device
-            # became unreachable", run 37529661670) on a busy runner. Neither
+            # became unreachable", run 37529661670) on a busy runner, or the
+            # Simulator takes too long to open the address. None of these
             # is a test result, so the flow gets one more try.
             for attempt in 1 2; do
               maestro --device "$UDID" test \
@@ -319,7 +320,7 @@ jobs:
                 ".github/ios-sim/flows/$f.yaml" > "$d/stdout.txt" 2>&1
               rc=$?
               [ "$rc" -eq 0 ] && break
-              grep -qiE "IOSDriverTimeoutException|driver not ready|unreachable" "$d/stdout.txt" "$d/debug/maestro.log" 2>/dev/null || break
+              grep -qiE "IOSDriverTimeoutException|driver not ready|unreachable|Simulator device failed to open" "$d/stdout.txt" "$d/debug/maestro.log" 2>/dev/null || break
               echo "flow $f: Maestro lost the iOS driver (attempt $attempt), retrying" | tee -a "$OUT/log.txt"
               echo "::warning title=ios-sim flow $f::Maestro lost the iOS driver on attempt $attempt; retried"
               [ -f "$d/debug/maestro.log" ] && mv "$d/debug/maestro.log" "$d/debug/maestro-attempt$attempt.log"
@@ -346,7 +347,8 @@ jobs:
             echo "== flow $f" | tee -a "$OUT/log.txt"
             # Maestro's XCUITest driver sometimes misses its start-up window
             # (run 37522390998) or drops its connection mid-flow ("Device
-            # became unreachable", run 37529661670) on a busy runner. Neither
+            # became unreachable", run 37529661670) on a busy runner, or the
+            # Simulator takes too long to open the address. None of these
             # is a test result, so the flow gets one more try.
             for attempt in 1 2; do
               maestro --device "$UDID" test \
@@ -356,7 +358,7 @@ jobs:
                 ".github/ios-sim/flows/$f.yaml" > "$d/stdout.txt" 2>&1
               rc=$?
               [ "$rc" -eq 0 ] && break
-              grep -qiE "IOSDriverTimeoutException|driver not ready|unreachable" "$d/stdout.txt" "$d/debug/maestro.log" 2>/dev/null || break
+              grep -qiE "IOSDriverTimeoutException|driver not ready|unreachable|Simulator device failed to open" "$d/stdout.txt" "$d/debug/maestro.log" 2>/dev/null || break
               echo "flow $f: Maestro lost the iOS driver (attempt $attempt), retrying" | tee -a "$OUT/log.txt"
               echo "::warning title=ios-sim flow $f::Maestro lost the iOS driver on attempt $attempt; retried"
               [ -f "$d/debug/maestro.log" ] && mv "$d/debug/maestro.log" "$d/debug/maestro-attempt$attempt.log"
