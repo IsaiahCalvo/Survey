@@ -1564,7 +1564,7 @@ export default function RevisionsPanel({
         ? (canRestore
           ? 'Nothing has been deleted. Deleted marks show up here so you can bring them back.'
           : 'Nothing has been deleted.')
-        : 'No changes yet. What people add, move, change or delete shows up here.';
+        : 'No changes yet. Marks people add, move, change or delete show up here. Page changes do not.';
 
 
   const panel = (

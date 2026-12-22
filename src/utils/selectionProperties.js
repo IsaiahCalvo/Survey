@@ -9,6 +9,7 @@
  * turned mark's outer box); W and H are one mark's own size before its turn
  * (the group's box for several); R is one mark's turn in degrees, clockwise.
  */
+import { isUserLocked } from '../lib/collab/permissionScope.js';
 import { getAnnotationBBox, getAnnotationWorldAABB } from './svgBoundingBox.js';
 
 export const PROPERTIES_PANEL_EVENT = 'survey:properties-panel';
@@ -100,6 +101,20 @@ export function kindOfObject(object, typeKey = null) {
     return 'image';
   }
   return KIND_NAMES[type] ? type : 'rect';
+}
+
+// Kinds with no line or fill of their own (a preset stamp is a text box, so it
+// is not one of them): the paint sections would only change the armed tool.
+const NO_PAINT_KINDS = new Set(['image', 'signature', 'equation', 'audioNote', 'surveyMarker']);
+
+/** Whether the pick holds a mark with paint to change. */
+export function pickTakesPaint(kinds) {
+  return (kinds || []).some((kind) => !NO_PAINT_KINDS.has(kind));
+}
+
+/** Whether every picked mark (page objects; a callout by its page object) is locked. */
+export function isPickLocked(marks) {
+  return Array.isArray(marks) && marks.length > 0 && marks.every((mark) => Boolean(mark) && isUserLocked(mark));
 }
 
 /** "Arrow", or "Mixed subjects" when the pick holds several kinds. */

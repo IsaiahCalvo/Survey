@@ -9,6 +9,7 @@ import {
   loadSearchPageData,
   readSearchTextAhead,
 } from '../src/utils/pdfSearchText.js';
+import { applyPageViewOperation } from '../src/utils/pageViewDocument.js';
 
 const settle = async (n = 20) => { for (let i = 0; i < n; i += 1) await new Promise((r) => setTimeout(r, 0)); };
 
@@ -79,6 +80,18 @@ test('the read-ahead reads every page on side readers, skipping pages already re
   assert.deepEqual([...sides[0].reads, ...sides[1].reads].sort(), [1, 2, 4, 5, 6]);
   for (const n of [1, 2, 4, 5, 6]) assert.equal((await loadSearchPageData(doc, n)).text, `side page ${n}`);
   assert.deepEqual(destroyed.sort(), [0, 1], 'side readers are closed when done');
+});
+
+test('after a page was added the side reader reads the page each one came from', async () => {
+  const base = fakeDoc(3);
+  const view = applyPageViewOperation(base, { type: 'insert', afterPage: 1 }, { sizesByPage: { 1: { width: 10, height: 10 } } });
+  const side = fakeDoc(3, { label: 'side' });
+  readSearchTextAhead(view, 4, { delayMs: 0, sideReaders: 1, openReader: async () => ({ doc: side, task: { destroy: async () => {} } }), waitForIdle: async () => {}, loadKept: async () => null, keep: async () => {} });
+  for (let i = 0; i < 50 && side.reads.length < 3; i += 1) await settle();
+  await settle();
+  const texts = [];
+  for (const n of [1, 2, 3, 4]) texts.push((await loadSearchPageData(view, n)).text);
+  assert.deepEqual(texts, ['side page 1', '', 'side page 2', 'side page 3']);
 });
 
 test('without a side reader the read-ahead reads on the viewer document in idle time', async () => {

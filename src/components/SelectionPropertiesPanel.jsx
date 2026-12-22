@@ -55,9 +55,11 @@ import {
   TRANSFORM_SELECTION_EVENT,
   formatPt,
   headerCountText,
+  isPickLocked,
   kindLabel,
   kindOfObject,
   parseTyped,
+  pickTakesPaint,
   planTypedMove,
   readTransform,
   recolourableColoursOf,
@@ -387,15 +389,19 @@ export default function SelectionPropertiesPanel({
     const pages = new Set(list.map((item) => item.pageNumber));
     const objects = [];
     const kinds = [];
+    const marks = []; // a callout as its page object, for its lock
     for (const item of list) {
       const objs = annotationsByPage?.[item.pageNumber]?.objects || [];
       const object = item.typeKey === 'callout' || item.typeKey === 'surveyMarker'
         ? null
         : objs.find((o) => objectId(o) === String(item.id)) || null;
       if (object) objects.push(object);
+      marks.push(item.typeKey === 'callout'
+        ? objs.find((o) => o?.data?.type === 'callout' && String(o.data.id) === String(item.id))
+        : object);
       kinds.push(kindOfObject(object, item.typeKey));
     }
-    return { list, objects, kinds, pageNumber: pages.size === 1 ? [...pages][0] : null };
+    return { list, objects, kinds, locked: isPickLocked(marks), pageNumber: pages.size === 1 ? [...pages][0] : null };
   }, [annotationsByPage, items]);
 
   // Someone else deleted the mark being edited here (r5b #21, 2026-11-24): the
@@ -571,7 +577,7 @@ export default function SelectionPropertiesPanel({
   // A group pick publishes what every member can take; one mark goes by its
   // kind, as the tool bar's own pills do.
   const tool = api?.contextTool;
-  const caps = api?.selectionCapabilities || {
+  const caps = (pickTakesPaint(picked.kinds) ? api?.selectionCapabilities : { stroke: false }) || {
     stroke: true,
     width: tool !== 'counter',
     lineStyle: ['arrow', 'line', 'rect', 'ellipse', 'polygon', 'polyline', 'text', 'callout'].includes(tool),
@@ -642,7 +648,12 @@ export default function SelectionPropertiesPanel({
       {picked.list.length === 0 ? (
         <div className="props-panel__body props-panel__empty" data-props-empty>Pick a mark to see its settings here.</div>
       ) : (
-      <div className="props-panel__body">
+      <fieldset className="props-panel__body props-panel__fields" disabled={picked.locked}>
+        {picked.locked && (
+          <div className="props-panel__locked" data-props-locked>
+            {picked.list.length === 1 ? 'This mark is locked. Unlock it to change it.' : 'These marks are locked. Unlock them to change them.'}
+          </div>
+        )}
         {subjectShown && (
           <Section title="Subject" id="subject">
             <SubjectBox
@@ -914,7 +925,7 @@ export default function SelectionPropertiesPanel({
             />
           </Section>
         )}
-      </div>
+      </fieldset>
       )}
     </aside>,
   );

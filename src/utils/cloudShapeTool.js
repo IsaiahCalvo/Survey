@@ -4,6 +4,9 @@
 // polygon cloud is Polygon + the Cloud style.
 export const CLOUD_SHAPE_TOOL_ID = 'cloud';
 
+/** The Shape tools a letter arms (utils/toolShortcuts.js). They pick as their buttons do. */
+export const SHAPE_KEY_TOOLS = new Set(['line', 'arrow', 'rect', 'ellipse', 'polygon', 'polyline']);
+
 /** What a Shape-row button arms: { tool, lineBorderStyle } (style null = leave it). */
 export function resolveShapeToolPick(id, currentLineBorderStyle, activeTool = 'rect') {
   if (id === CLOUD_SHAPE_TOOL_ID) return { tool: 'rect', lineBorderStyle: 'cloud' };

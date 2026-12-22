@@ -14,10 +14,28 @@ export function grabberSpotFree(doc, viewer, x, y, radius = 0) {
   if (!doc || !viewer) return true;
   const vr = viewer.getBoundingClientRect();
   if (y + radius > vr.bottom || y - radius < vr.top || x < vr.left || x > vr.right) return false;
-  const el = typeof doc.elementFromPoint === 'function' ? doc.elementFromPoint(x, y) : null;
-  if (!el) return true;
-  if (viewer.contains(el)) return true;
-  return Boolean(el.closest?.('[data-selection-quick-bar],[data-rotation-input-field]'));
+  // What the quick bar or the degree box covers decides (KAL-975): the bar
+  // moves to the side the grabber left, so a chrome bar under it read "free"
+  // on every other look and the grabber flipped for ever (React #185).
+  const stack = typeof doc.elementsFromPoint === 'function'
+    ? doc.elementsFromPoint(x, y)
+    : [typeof doc.elementFromPoint === 'function' ? doc.elementFromPoint(x, y) : null];
+  const el = stack.find((node) => node && !node.closest?.('[data-selection-quick-bar],[data-rotation-input-field]'));
+  return !el || viewer.contains(el);
+}
+
+// A flip changes what lies around the mark (the quick bar moves), so two looks
+// can disagree for ever. One place gets this many flips, then the grabber
+// stays put until the mark, the zoom or the scroll changes.
+export const MAX_FLIPS_PER_PLACE = 2;
+
+/** The side to use now; `guard` ({ key, flips }) is kept between looks. */
+export function guardRotateFlip(guard, key, isAbove, next) {
+  if (guard.key !== key) { guard.key = key; guard.flips = 0; }
+  if (next === isAbove) return isAbove;
+  if (guard.flips >= MAX_FLIPS_PER_PLACE) return isAbove;
+  guard.flips += 1;
+  return next;
 }
 
 /**

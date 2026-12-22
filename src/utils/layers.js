@@ -251,9 +251,16 @@ export function calloutsWithoutHiddenLayers(callouts, hiddenSet) {
   return callouts.filter((c) => !isOnHiddenLayer(c, hiddenSet));
 }
 
-// Slots of the marks "Select all on page" (page menu, Ctrl+A) picks: the ones
-// that show. A mark on a hidden layer is not drawn, so it is never picked.
-export function selectableMarkIndices(objects, hiddenSet) {
-  if (!Array.isArray(objects)) return [];
-  return objects.flatMap((o, i) => (o && o.visible !== false && !isOnHiddenLayer(o, hiddenSet) ? [i] : []));
+// What "Select all on page" (page menu, Ctrl+A) picks: the marks that show. A
+// mark on a hidden layer is not drawn, so it is never picked. A callout is
+// picked by its id, not its slot: that is what moves, nudges and frames it.
+export function selectableMarksOnPage(objects, hiddenSet) {
+  const annotationIndices = [];
+  const calloutIds = [];
+  (Array.isArray(objects) ? objects : []).forEach((o, i) => {
+    if (!o || o.visible === false || isOnHiddenLayer(o, hiddenSet)) return;
+    if (o.data?.type !== 'callout') annotationIndices.push(i);
+    else if (o.data.id != null) calloutIds.push(o.data.id);
+  });
+  return { annotationIndices, calloutIds };
 }

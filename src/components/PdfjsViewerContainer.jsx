@@ -4994,7 +4994,7 @@ const PdfjsViewerContainer = forwardRef(function PdfjsViewerContainer({
       spacePanRef.current = false;
       finishPan();
       setPanInteraction(false);
-      if (tapped) cb.current.onSpaceTap?.();
+      if (tapped) cb.current.onSpaceTap?.(event.timeStamp);
     };
     const onVisibilityChange = () => {
       if (document.hidden) releaseSpacePan();
@@ -5341,8 +5341,31 @@ const PdfjsViewerContainer = forwardRef(function PdfjsViewerContainer({
       else delete el.dataset.mobileTouchMode;
     };
 
+    // KAL-975: a finger's touchend goes to the element it landed on. One that
+    // landed on a picked mark's Move button or a bar (outside the scroller), or
+    // on a grip that has since left the page, ends where the scroller never
+    // hears it, and the pinch stayed stuck. So the pinch also listens on the
+    // elements its own fingers landed on (hearLostPinchEnd, below).
+    const pinchFingerTargets = new Set();
+    const heardEnds = new WeakSet();
+    const releasePinchFingers = () => {
+      pinchFingerTargets.forEach((target) => {
+        target.removeEventListener('touchend', hearLostPinchEnd);
+        target.removeEventListener('touchcancel', hearLostPinchEnd);
+      });
+      pinchFingerTargets.clear();
+    };
+    const watchPinchFingers = (touches) => {
+      Array.from(touches || []).forEach(({ target }) => {
+        if (!target?.addEventListener || pinchFingerTargets.has(target)) return;
+        pinchFingerTargets.add(target);
+        target.addEventListener('touchend', hearLostPinchEnd, { passive: false });
+        target.addEventListener('touchcancel', hearLostPinchEnd, { passive: false });
+      });
+    };
     const startPinch = (touches) => {
       if (!touches || touches.length < 2) return;
+      watchPinchFingers(touches);
       const rect = el.getBoundingClientRect();
       const center = getTouchCenter(touches, rect);
       const distance = Math.max(1, getTouchDistance(touches));
@@ -5799,8 +5822,11 @@ const PdfjsViewerContainer = forwardRef(function PdfjsViewerContainer({
       // Tool gestures continue to the native Fabric/SVG handlers.
     };
 
+    const isPinching = () => mobileTouchRef.current?.mode === 'pinch' || mobileTouchRef.current?.mode === 'pinch-release';
     const onTouchEnd = (event) => {
+      heardEnds.add(event);
       const touches = acceptedTouches(event.touches);
+      if (touches.length === 0) releasePinchFingers();
       const palmOnly = isPalmOnlyChange(event);
       for (const touch of Array.from(event.changedTouches || [])) rejectedTouches.delete(touch.identifier);
       if (palmOnly) {
@@ -5813,7 +5839,7 @@ const PdfjsViewerContainer = forwardRef(function PdfjsViewerContainer({
         widgetTapCandidate = null;
         return;
       }
-      if (isNativeInteractionTarget(event.target, event) && !widgetTapPromotedToPan) return;
+      if (isNativeInteractionTarget(event.target, event) && !widgetTapPromotedToPan && !isPinching()) return;
       if (touches.length === 0) widgetTapPromotedToPan = false;
       event.preventDefault();
       const touchState = mobileTouchRef.current;
@@ -5860,6 +5886,20 @@ const PdfjsViewerContainer = forwardRef(function PdfjsViewerContainer({
         endTouchPan(velocityX, velocityY);
       }
     };
+
+    // A function declaration: the pinch start above names it. The scroller's
+    // own capture listener runs first and stops what it handled.
+    function hearLostPinchEnd(event) {
+      if (heardEnds.has(event) || !isPinching()) return;
+      onTouchEnd({
+        touches: event.touches,
+        changedTouches: event.changedTouches,
+        timeStamp: event.timeStamp,
+        target: el,
+        preventDefault: () => event.preventDefault(),
+        stopPropagation() {},
+      });
+    }
 
     const stopNativeGesture = (event) => {
       event.preventDefault();
@@ -5931,6 +5971,7 @@ const PdfjsViewerContainer = forwardRef(function PdfjsViewerContainer({
 
     return () => {
       unsubscribePenDown();
+      releasePinchFingers();
       window.removeEventListener('blur', abortTouch);
       window.removeEventListener('pagehide', abortTouch);
       document.removeEventListener('visibilitychange', onVisibilityAbort);
@@ -6172,6 +6213,8 @@ const PdfjsViewerContainer = forwardRef(function PdfjsViewerContainer({
     const flipShownZ = flipFrom && elasticRef.current?.stallSafe ? (elasticRef.current.z || 1) : 1;
     // Zoom buttons and fits hold the middle of the VISIBLE area still.
     const inset = Math.min(topInsetRef.current, el.clientHeight);
+    // Nobody has scrolled yet and no other move is waiting (see firstFit below).
+    const untouched = el.scrollTop === 0 && !pendingAnchorRef.current;
     applyAnchoredScale(newScale, side.left + bandW / 2, inset + (el.clientHeight - inset) / 2);
     if (isFit && lastFitRef.current) lastFitRef.current.scale = scaleRef.current;
     // An automatic re-fit stops here: the visible middle stays put. The first
@@ -6179,6 +6222,10 @@ const PdfjsViewerContainer = forwardRef(function PdfjsViewerContainer({
     // can be measured before it, so no band re-fit follows to move the page
     // out from under the panel.
     const firstFit = auto && !band && !lastFit;
+    // It also lands the top when the document still sits at its very start: a
+    // one-page sheet held by the view's middle kept its foot under the phone's
+    // bottom bar (KAL-975). A reopened document's own scroll is left alone.
+    const landsTop = target !== 'fitw' && !band && (!firstFit || untouched);
     if (!isFit || (auto && !band && !firstFit) || !dimsPtRef.current.length) return;
     // A fit you pick lands the page. Fit page / Fit height promise the whole
     // page height on screen: its own top gap just below any tool strips, which
@@ -6205,7 +6252,7 @@ const PdfjsViewerContainer = forwardRef(function PdfjsViewerContainer({
       insets: side,
       maxScrollLeft: getHorizontalScrollMax(s),
     });
-    const landTop = target !== 'fitw' && !band && !firstFit ? landing.scrollTop : null;
+    const landTop = landsTop ? landing.scrollTop : null;
     const landLeft = landing.scrollLeft;
     if (Math.abs(scaleRef.current - before) > 1e-4 && pendingAnchorRef.current) {
       pendingAnchorRef.current = {

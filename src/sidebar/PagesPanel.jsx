@@ -121,9 +121,11 @@ function usePrefersReducedMotion() {
 
 // One card of the strip as a dnd-kit sortable item; the card itself is drawn
 // by the render prop (the whole card is the drag target, no handle).
-function SortablePageCard({ id, reducedMotion, children }) {
+function SortablePageCard({ id, reducedMotion, fixed = false, children }) {
   const sortable = useSortable({
     id,
+    // A locked or view-only document: its pages can't be moved.
+    disabled: fixed,
     // Not "sortable": the phone sheet's swipe-to-close treats a touch on a
     // [aria-roledescription="sortable"] as someone else's gesture, and the
     // sheet must still close from a swipe on the cards (it stands aside once
@@ -1736,11 +1738,13 @@ const PagesPanel = ({
           const menuOpen = contextMenu && (contextMenu.pages ? contextMenu.pages.includes(pageNumber) : contextMenu.pageNumber === pageNumber);
 
           return (
-            <SortablePageCard key={cardKey} id={cardKey} reducedMotion={reducedMotion}>
+            <SortablePageCard key={cardKey} id={cardKey} reducedMotion={reducedMotion} fixed={!onReorderPages}>
             {({ setNodeRef, attributes, listeners, transform, transition, isDragging }) => (
             <div
               {...attributes}
               {...listeners}
+              // A card that can't be dragged still opens its page.
+              aria-disabled={undefined}
               // A mouse press never moves focus onto the card (it would take
               // the viewer's keys - hold Space to pan, Delete - with it, and
               // the browser would start its own image drag). Keyboard users
@@ -1779,7 +1783,7 @@ const PagesPanel = ({
                 // .pages-panel-card.is-selected [data-page-preview]).
                 border: '1px solid transparent',
                 borderRadius: '4px',
-                cursor: mobileMode ? 'pointer' : (isDragging ? 'grabbing' : 'grab'),
+                cursor: mobileMode || !onReorderPages ? 'pointer' : (isDragging ? 'grabbing' : 'grab'),
                 transform: CSS.Translate.toString(transform),
                 touchAction: mobileMode ? 'pan-y' : undefined,
                 // No iOS image callout / text selection on a long-press (the
@@ -2028,7 +2032,7 @@ const PagesPanel = ({
           <button
             type="button"
             onClick={() => handlePaste(pageNum)}
-            disabled={!clipboardHasPages}
+            disabled={!clipboardHasPages || !onPastePage}
           >
             <Icon name="paste" size={15} color="currentColor" />
             <span>Paste</span>
@@ -2168,7 +2172,7 @@ const PagesPanel = ({
               clipboardType,
               hasTransform: pageHasTransform(pageTransformations?.[contextMenu.pageNumber]),
               select: mobileMode && !selectMode,
-              move: mobileMode ? {
+              move: mobileMode && onReorderPages ? {
                 canUp: allowedPages.indexOf(contextMenu.pageNumber) > 0,
                 canDown: allowedPages.indexOf(contextMenu.pageNumber) < allowedPages.length - 1,
               } : null,
