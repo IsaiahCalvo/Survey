@@ -22,6 +22,7 @@ import { writeAnnotationMark } from '../src/services/annotationDocStore.js';
 import { buildEraseIntent } from '../src/utils/annotationEraseTransaction.js';
 import { prepareEraseIntentForCommit } from '../src/utils/annotationEraseCommitPlan.js';
 import { mintPastedCloneIdentity } from '../src/utils/pasteCloneIdentity.js';
+import { logRowNote } from './helpers/rowNote.mjs';
 
 const rect = (id, extra = {}) => ({
   type: 'rect',
@@ -73,7 +74,7 @@ function createCloud(documentId) {
   };
   const deliverRow = (row) => {
     for (const channel of pgChannels) {
-      if (channel.client.online) queueMicrotask(() => channel.insert?.({ new: row }));
+      if (channel.client.online) queueMicrotask(() => channel.insert?.(logRowNote(row)));
     }
   };
   const readBuilder = (client) => {

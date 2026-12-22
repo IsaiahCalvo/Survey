@@ -6,6 +6,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createMarkLibraryStore, libraryErrorMessage, REFRESH_AFTER_MS } from '../src/markLibrary/markLibraryStore.js';
+import { afterReads, rowNote } from './helpers/rowNote.mjs';
 
 const memory = new Map();
 globalThis.localStorage = {
@@ -81,13 +82,18 @@ function fakeSupabase({ access = { can_read: true, can_add: true, can_manage: fa
     get reads() { return counts.reads; },
     get channels() { return counts.channels; },
     get open() { return counts.open; },
-    channel() {
+    channel(topic) {
       counts.channels += 1;
-      const ch = { on(_type, filter, fn) { handlers.push({ filter, fn }); return ch; }, subscribe() { counts.open += 1; return ch; } };
+      const ch = { on(_type, _filter, fn) { handlers.push({ topic, fn }); return ch; }, subscribe() { counts.open += 1; return ch; } };
       return ch;
     },
     removeChannel() { counts.open -= 1; },
-    fire(payload) { handlers.forEach(({ fn }) => fn(payload)); },
+    // The database's note to one topic; the row itself is read from the table.
+    async fire(topic, op, row) {
+      if (op !== 'DELETE') rows.push(row);
+      handlers.filter((h) => h.topic === topic).forEach(({ fn }) => fn(rowNote('mark_library_items', op, { id: row.id })));
+      await afterReads();
+    },
     handlers,
   };
 }
@@ -130,12 +136,8 @@ test('signed in: loads both libraries, the project name and what the person may 
   assert.equal(state.access.projectName, 'Tower B');
   assert.deepEqual(store.addableLibraries(), ['personal', 'project']);
   assert.equal(store.canChange(state.project.items[0]), false, 'someone else\'s project item');
-  const listens = supabase.handlers.map((h) => `${h.filter.event}:${h.filter.filter || '*'}`).sort();
-  // Adds and edits filtered to my items and the project's; deletes can't be
-  // filtered (realtime only sends the old id), so they come unfiltered.
-  assert.deepEqual(listens, [
-    'DELETE:*', 'INSERT:created_by=eq.me', 'INSERT:project_id=eq.p1', 'UPDATE:created_by=eq.me', 'UPDATE:project_id=eq.p1',
-  ]);
+  // Notes about my items and the project's.
+  assert.deepEqual(supabase.handlers.map((h) => h.topic).sort(), ['rows:project:p1', 'rows:user:me']);
 });
 
 test('realtime: a teammate\'s new item arrives, a delete leaves', async () => {
@@ -144,11 +146,11 @@ test('realtime: a teammate\'s new item arrives, a delete leaves', async () => {
   store.setContext({ userId: 'me', projectId: 'p1' });
   store.retain();
   await tick(); await tick();
-  supabase.fire({ eventType: 'INSERT', new: { id: 'n1', library: 'project', project_id: 'p1', created_by: 'them', name: 'New', tags: [], payload: payload() } });
+  await supabase.fire('rows:project:p1', 'INSERT', { id: 'n1', library: 'project', project_id: 'p1', created_by: 'them', name: 'New', tags: [], payload: payload() });
   assert.deepEqual(store.getState().project.items.map((it) => it.id), ['n1']);
-  supabase.fire({ eventType: 'INSERT', new: { id: 'n2', library: 'project', project_id: 'p9', created_by: 'me', name: 'Elsewhere', tags: [], payload: payload() } });
+  await supabase.fire('rows:user:me', 'INSERT', { id: 'n2', library: 'project', project_id: 'p9', created_by: 'me', name: 'Elsewhere', tags: [], payload: payload() });
   assert.deepEqual(store.getState().project.items.map((it) => it.id), ['n1'], 'my item in another project stays out');
-  supabase.fire({ eventType: 'DELETE', old: { id: 'n1' } });
+  await supabase.fire('rows:project:p1', 'DELETE', { id: 'n1' });
   assert.equal(store.getState().project.items.length, 0);
 });
 
@@ -206,20 +208,22 @@ test('KAL-853: the live channel is open only while the library is shown', async 
   assert.equal(supabase.channels, 0);
   const release = store.retain();
   await tick(); await tick();
-  assert.equal(supabase.channels, 1, 'opened with the panel');
-  assert.equal(supabase.open, 1);
+  assert.equal(supabase.channels, 2, 'my items and the project\'s, opened with the panel');
+  assert.equal(supabase.open, 2);
   release();
+  await afterReads(5);
   assert.equal(supabase.open, 0, 'closed with the panel');
   // Reopened soon: no new read, but live changes again.
   clock += 10_000;
   const again = store.retain();
   await tick();
-  assert.equal(supabase.open, 1);
-  // A document switch while open closes the old channel and opens one for the new project.
+  assert.equal(supabase.open, 2);
+  // A document switch while open closes the old project's channel.
   store.setContext({ userId: 'me', projectId: null });
-  await tick(); await tick();
+  await afterReads(20);
   assert.equal(supabase.open, 1);
   again();
+  await afterReads(5);
   assert.equal(supabase.open, 0);
   store.dispose();
 });

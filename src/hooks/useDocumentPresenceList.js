@@ -107,8 +107,7 @@ export function useDocumentPresenceList({ documentId, enabled = true } = {}) {
 
     // Subscribe FIRST, then seed when the channel is live. Re-seeding on every
     // SUBSCRIBED also re-syncs the roster after a websocket reconnect. Pause the
-    // postgres_changes subscription when the browser tab is hidden to reduce
-    // Realtime WAL polling on idle tabs.
+    // subscription when the browser tab is hidden.
     const gatedSub = createVisibilityGatedSubscription({
       subscribe: () => subscribeToDocumentPresence(documentId, onEvent, {
         onSubscribed: () => { if (!cancelled) seed(); }

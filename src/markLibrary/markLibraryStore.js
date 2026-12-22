@@ -31,6 +31,7 @@ import {
   LIBRARY_PAYLOAD_MAX_BYTES,
   summarizeLibraryKinds,
 } from './markLibraryModel.js';
+import { listenToRows } from '../services/rowNotes.js';
 import { createVisibilityGatedSubscription } from '../utils/realtimePolicy.js';
 
 const LOCAL_KEY = 'survey:mark-library.v1';
@@ -133,7 +134,7 @@ export function createMarkLibraryStore({
     if (!online() || typeof supabase.channel !== 'function') return;
     const { userId, projectId } = state;
     const canReadProject = Boolean(projectId && state.access.canRead);
-    const onChange = (payload) => {
+    const onChange = (_table, payload) => {
       if (payload.eventType === 'DELETE') {
         if (payload.old?.id) dropIds([payload.old.id]);
         return;
@@ -143,21 +144,10 @@ export function createMarkLibraryStore({
     };
     gatedSub = createVisibilityGatedSubscription({
       subscribe: () => {
-        const table = { schema: 'public', table: 'mark_library_items' };
-        let ch = supabase.channel(`mark-library:${userId}:${projectId || 'none'}:${newId().slice(0, 8)}`);
-        const filters = [`created_by=eq.${userId}`];
-        if (canReadProject) filters.push(`project_id=eq.${projectId}`);
-        for (const filter of filters) {
-          ch = ch
-            .on('postgres_changes', { event: 'INSERT', ...table, filter }, onChange)
-            .on('postgres_changes', { event: 'UPDATE', ...table, filter }, onChange);
-        }
-        // Realtime can't filter deletes (the old row is only its id), so take
-        // them all; dropIds ignores ids this person doesn't hold.
-        const activeChannel = ch.on('postgres_changes', { event: 'DELETE', ...table }, onChange).subscribe();
-        return () => {
-          try { supabase.removeChannel(activeChannel); } catch { /* already gone */ }
-        };
+        const tables = { mark_library_items: SELECT_COLUMNS };
+        const stops = [listenToRows(supabase, { scope: 'user', id: userId, tables, onChange })];
+        if (canReadProject) stops.push(listenToRows(supabase, { scope: 'project', id: projectId, tables, onChange }));
+        return () => { for (const stop of stops) stop(); };
       },
       onResume: () => {
         if (online() && demand > 0) void load();

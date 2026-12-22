@@ -50,6 +50,7 @@ import {
   invertAnnotationHistoryAction,
 } from '../src/utils/annotationLocalHistory.js';
 import { normalizeCanvasJsonForHistory } from '../src/utils/historyHelpers.js';
+import { logRowNote } from './helpers/rowNote.mjs';
 
 const {
   bytesToPgHex,
@@ -1305,8 +1306,8 @@ test('authoritative receipt recovers health after accepted-journal settlement fa
   assert.equal(handle.isSyncHealthy(), false);
   assert.equal(handle.getSyncStatus().queueSize, 1);
 
-  insertHandler({ new: rows[0] });
-  for (let attempt = 0; attempt < 20 && handle.getSyncStatus().queueSize > 0; attempt += 1) {
+  insertHandler(logRowNote(rows[0]));
+  for (let attempt = 0; attempt < 400 && handle.getSyncStatus().queueSize > 0; attempt += 1) {
     await new Promise((resolve) => setTimeout(resolve, 5));
   }
 
@@ -1533,8 +1534,8 @@ test('authoritative predecessor receipt pumps one newly unblocked dependent', as
     assert.equal(appendAttempts, 1);
     assert.equal(handle.getSyncStatus().queueSize, 2);
 
-    insertHandler({ new: rows[0] });
-    for (let attempt = 0; attempt < 40 && handle.getSyncStatus().queueSize > 0; attempt += 1) {
+    insertHandler(logRowNote(rows[0]));
+    for (let attempt = 0; attempt < 400 && handle.getSyncStatus().queueSize > 0; attempt += 1) {
       await new Promise((resolve) => setTimeout(resolve, 5));
     }
 
@@ -2293,8 +2294,10 @@ test('remote conflict mirrors original authoritative bytes and cannot upload a f
       actor_user_id: 'actor-b',
       data: bytesToPgHex(Y.encodeStateAsUpdate(remote)),
     });
-    insertHandler({ new: rows[0] });
-    await first.drain();
+    insertHandler(logRowNote(rows[0]));
+    for (let attempt = 0; attempt < 200 && getMetaValue(targets[0], 'K') !== 'authoritative-remote'; attempt += 1) {
+      await new Promise((resolve) => setTimeout(resolve, 5));
+    }
     assert.equal(first.getMeta('K'), 'optimistic-local', 'high-client optimistic value wins live conflict');
     assert.equal(
       getMetaValue(targets[0], 'K'),

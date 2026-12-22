@@ -42,6 +42,7 @@ import { isFeatureOn } from '../../featureFlags.js';
 import StorageFailureBanner from './StorageFailureBanner.jsx';
 import ReSignInModal from './ReSignInModal.jsx';
 import ReadOnlyGate from './ReadOnlyGate.jsx';
+import { listenToRowNotes } from '../../services/rowNotes.js';
 import { createVisibilityGatedSubscription } from '../../utils/realtimePolicy.js';
 
 const ydocProviderDebug = (...args) => {
@@ -507,8 +508,8 @@ function YDocProviderInner({ docId, children, closeDocument, isActive }) {
           // UX per CONTEXT.md: in-flight edit dropped with explicit reason;
           // document stays open in read-only mode (NOT auto-bounced to dashboard).
           // The 'authentication_failed*' reasons cover Plan 28-05's RLS-violation
-          // path (Postgres 42501); 'permission_revoked' covers the proactive
-          // postgres_changes DELETE on document_collaborators.
+          // path (Postgres 42501); 'permission_revoked' covers the note
+          // that a document_collaborators row was deleted.
           if (
             reason === 'permission_revoked' ||
             /^authentication_failed/.test(reason || '')
@@ -1619,26 +1620,15 @@ function YDocProviderInner({ docId, children, closeDocument, isActive }) {
     void refreshSharedState({ force: true });
 
     const gatedCollaboratorSub = createVisibilityGatedSubscription({
-      subscribe: () => {
-        const channelSuffix = typeof crypto !== 'undefined' && crypto.randomUUID
-          ? crypto.randomUUID()
-          : `${Date.now()}-${Math.random().toString(36).slice(2)}`;
-        const collaboratorChannel = supabase
-          .channel(`ydoc-shared-state:${docId}:${channelSuffix}`)
-          .on('postgres_changes', {
-            event: '*',
-            schema: 'public',
-            table: 'document_collaborators',
-            filter: `document_id=eq.${docId}`,
-          }, () => {
-            void refreshRoleRef.current?.('realtime');
-            void refreshSharedState({ force: true });
-          })
-          .subscribe();
-        return () => {
-          try { supabase.removeChannel(collaboratorChannel); } catch { /* best effort */ }
-        };
-      },
+      subscribe: () => listenToRowNotes(supabase, {
+        scope: 'document',
+        id: docId,
+        tables: ['document_collaborators'],
+        onNote: () => {
+          void refreshRoleRef.current?.('realtime');
+          void refreshSharedState({ force: true });
+        },
+      }),
     });
     const refreshTimer = setInterval(refreshSharedState, 30_000);
     const refreshWhenShown = () => {

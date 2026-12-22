@@ -22,6 +22,7 @@ import { test, mock } from 'node:test';
 import assert from 'node:assert/strict';
 import * as Y from 'yjs';
 import { openAnnotationDoc } from '../src/services/annotationDocSync.js';
+import { logRowNote } from './helpers/rowNote.mjs';
 
 const BUDGET = {
   idle: { requests: 0, reads: 0, broadcasts: 0 },
@@ -39,7 +40,11 @@ const BUDGET = {
     // a small mark ~100 B), so the bytes-per-message ceiling below is kept.
     // (No presence gating: sending to an empty channel delivers nothing.)
     broadcastsSent: 35,
-    tailReadsWhileReceiving: 4, // realtime rows apply without re-reading the log
+    // KAL-985 (2026-12-22): a note says which rows are new and the screen
+    // reads them, at most every 400 ms however many arrive. This run edits for
+    // about 1.5 s (3 x 35 edits), so 4 to 6 reads; the old way asked the
+    // database twice a second for as long as anyone had a document open.
+    tailReadsWhileReceiving: 8,
     walBytesPerStroke: 512,     // measured ~224 B for a small mark's row
     broadcastBytesPerStroke: 1_024, // measured ~560 B
     snapshotBytes: 4_096,       // measured ~1.9 KB gzipped for 30 small marks
@@ -72,7 +77,7 @@ function createCountingCloud(documentId) {
   const deliverRow = (row) => {
     for (const channel of pgChannels) {
       channel.client.count.pgDelivered += 1;
-      queueMicrotask(() => channel.insert?.({ new: row }));
+      queueMicrotask(() => channel.insert?.(logRowNote(row)));
     }
   };
   cloud.makeClient = (actor) => {
@@ -625,6 +630,7 @@ test('usage budget: Survey Marker + space edits go live, one small message each'
     await handles[0].drain();
     await settle(5);
   }
+  await settle(600); // the rows so far are in, so the delete is the only news
   const afterDelete = { ...markers };
   delete afterDelete['marker-4'];
   handles[0].applySurveyMarkers(afterDelete);
