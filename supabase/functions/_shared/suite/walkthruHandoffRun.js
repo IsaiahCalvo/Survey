@@ -18,6 +18,7 @@
 // document already holds is removed.
 
 import {
+  PLOT_JOB_META,
   SUITE_PAGE_LOCATIONS_META_KEY,
   buildPageLocationsMeta,
   buildWalkMarkers,
@@ -871,7 +872,8 @@ export async function sendWalkToProject({
     const file = typeof File === 'function' ? new File([floorBlob], name, { type: 'application/pdf' }) : floorBlob;
     const hasNodes = floorNodes.length > 0;
     const hasMarkups = Boolean(importMarkups && floor.markups?.length);
-    const pageSize = hasNodes || hasMarkups ? await pageSizes(floorBlob) : null;
+    const plotPages = walk.walk?.id && Array.isArray(floor.plotPages) ? floor.plotPages : [];
+    const pageSize = hasNodes || hasMarkups || plotPages.length ? await pageSizes(floorBlob) : null;
     let outlineFor = null;
     if (hasNodes && outlines) {
       try {
@@ -885,7 +887,7 @@ export async function sendWalkToProject({
     const doc = await addPdfToProject(file, name, floor);
     if (!doc?.id) throw new Error(`Could not add "${name}" to the Project.`);
 
-    if (hasNodes || hasPageLocations || hasMarkups) {
+    if (hasNodes || hasPageLocations || hasMarkups || plotPages.length) {
       const handle = await openDoc(doc.id);
       try {
         let addedCount = 0;
@@ -913,6 +915,13 @@ export async function sendWalkToProject({
           }
         }
         if (hasMarkups) importMarkups({ handle, floor, pageSize, jobId: walk.walk.id, newId });
+        if (plotPages.length && typeof handle.setMeta === 'function') {
+          handle.setMeta(PLOT_JOB_META, {
+            jobId: walk.walk.id,
+            name: walk.walk.name || '',
+            pages: plotPages.map((page) => ({ ...page, page: pageSize(page.pageNumber) })).filter((page) => page.page),
+          });
+        }
         if (hasPageLocations && typeof handle.setMeta === 'function') {
           const prevMeta = typeof handle.getMeta === 'function' ? handle.getMeta(SUITE_PAGE_LOCATIONS_META_KEY) : null;
           const mergedMeta = prevMeta && typeof prevMeta === 'object' && !Array.isArray(prevMeta)

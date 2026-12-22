@@ -39,6 +39,12 @@ const clamp01 = (n) => Math.min(1, Math.max(0, Number(n.toFixed(8))));
 
 export const JOB_MARKUPS_META = 'suite.jobMarkups';
 
+// A document another Plot job brought in has page ids of its own (both jobs have a B01).
+const fromThisJob = (doc, manifest) => {
+  const jobId = clean(manifest?.job?.suiteJobId);
+  return !jobId || !doc?.plotJob?.jobId || doc.plotJob.jobId === jobId;
+};
+
 export function jobMarkupKey(mark) {
   return JSON.stringify([mark.pageId, clean(mark.id) || [mark.shape, mark.points, mark.text ?? mark.label]]);
 }
@@ -165,8 +171,9 @@ function spotNow(marker, origin) {
  * @param {string} [input.now]
  * @returns {{ manifest: object, counts: { moved:number, retagged:number, relocated:number, added:number, unchanged:number, notInSurvey:number, markups:number, notPlaced:number } }}
  */
-export function buildReturnManifest({ manifest, documents = [], libraryOf = () => null, checklistLabelOf = () => null, markups = [], now = new Date().toISOString() }) {
+export function buildReturnManifest({ manifest, documents: projectDocuments = [], libraryOf = () => null, checklistLabelOf = () => null, markups = [], now = new Date().toISOString() }) {
   if (manifest?.format !== JOB_FORMAT) throw new Error('This is not a Kal Voe job file.');
+  const documents = list(projectDocuments).filter((doc) => fromThisJob(doc, manifest));
   const items = list(manifest.items);
   const sentById = new Map(items.filter((i) => clean(i?.suiteId)).map((i) => [clean(i.suiteId), i]));
   const counts = { moved: 0, retagged: 0, relocated: 0, added: 0, unchanged: 0, notInSurvey: 0, markups: 0, notPlaced: 0 };
@@ -589,13 +596,20 @@ function fallbackPageSize(page, doc, pageNumber) {
  * markers that arrived on it, plus any remaining manifest pages matched by
  * sibling multi-page file or exact uploaded document name (#1594).
  */
-export function jobPagesOf(documents, manifest = null) {
+export function jobPagesOf(projectDocuments, manifest = null) {
+  const documents = list(projectDocuments).filter((doc) => fromThisJob(doc, manifest));
   const pages = new Map();
   const docOriginPageIds = new Map();
   for (const doc of list(documents)) {
     const docId = doc?.documentId || '';
     for (const entry of importedJobMarkups(doc, manifest)) {
       pages.set(`${docId}\0${entry.pageNumber}`, { documentId: docId, ...entry });
+      if (!docOriginPageIds.has(docId)) docOriginPageIds.set(docId, new Set());
+      docOriginPageIds.get(docId).add(entry.pageId);
+    }
+    for (const entry of list(doc?.plotJob?.pages)) {
+      if (!clean(entry?.pageId) || !entry.page) continue;
+      pages.set(`${docId}\0${entry.pageNumber}`, { documentId: docId, pageNumber: entry.pageNumber, pageId: entry.pageId, page: entry.page });
       if (!docOriginPageIds.has(docId)) docOriginPageIds.set(docId, new Set());
       docOriginPageIds.get(docId).add(entry.pageId);
     }
