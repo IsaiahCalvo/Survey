@@ -141,7 +141,7 @@ test('AccessManagementModal uses the shared stacking trap its Invite dialog also
   const src = readFileSync(new URL('../src/home/AccessManagementModal.jsx', import.meta.url), 'utf8');
   assert.match(src, /import \{ useFocusTrap \} from '\.\.\/hooks\/useFocusTrap';/);
   // Escape closes an open row More menu first, then the dialog (2026-10-27).
-  assert.match(src, /useFocusTrap\(cardRef, Boolean\(open\), \{ onEscape: \(\) => \(openMenu \? setOpenMenu\(null\) : onClose\?\.\(\)\) \}\);/);
+  assert.match(src, /useFocusTrap\(cardRef, Boolean\(open\), \{ avoidTextFields: true, onEscape: \(\) => \(openMenu \? setOpenMenu\(null\) : onClose\?\.\(\)\) \}\);/);
   assert.match(src, /<div ref=\{cardRef\} role="dialog" aria-modal="true"/);
   assert.doesNotMatch(src, /addEventListener\('keydown'/, 'no hand-rolled Escape listener left');
   const share = readFileSync(new URL('../src/home/ShareModal.jsx', import.meta.url), 'utf8');

@@ -31,3 +31,14 @@ export function roleRank(role) {
   const r = String(role || '').toLowerCase();
   return { owner: 0, editor: 1, commenter: 2, viewer: 3 }[r] ?? 4;
 }
+
+/**
+ * What an invite with this role gives someone on Free, as the server does it
+ * (accept invite: only an Editor or Owner invite drops to Viewer; #1972).
+ * A Viewer or Commenter invite keeps its role, so a Viewer one says nothing.
+ */
+export function freeInviteNote(role) {
+  const r = String(role || '').toLowerCase();
+  if (r === 'editor' || r === 'owner') return ' Free recipients enter as Viewer until they upgrade.';
+  return r === 'commenter' ? ' Free recipients can comment too.' : '';
+}

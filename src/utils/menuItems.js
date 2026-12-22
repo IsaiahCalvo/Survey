@@ -33,7 +33,7 @@ const ICON_BY_LABEL = [
   [/^upload\b/i, 'upload'],
   [/^download\b|^export\b/i, 'download'],
   [/^restore\b/i, 'undo'],
-  [/^make (owner|editor|viewer)\b|^change role\b/i, 'userRole'],
+  [/^make (owner|editor|commenter|viewer)\b|^change role\b/i, 'userRole'],
   [/^resend\b/i, 'mail'],
   [/^invite\b/i, 'users'],
   [/^view activity\b/i, 'history'],
@@ -85,4 +85,10 @@ export function menuAtButton(rect, { width = 180, height = 160, gap = 4, margin 
 // menuAtButton needs to know before the menu is drawn.
 export function menuRowHeight() {
   return typeof window !== 'undefined' && window.matchMedia?.('(pointer: coarse)').matches ? 44 : 28;
+}
+
+// The rows' words are 16px on a touch screen, so the card is wider there: at
+// 180px "Remove from team" ran into the card's edge.
+export function menuCardWidth() {
+  return typeof window !== 'undefined' && window.matchMedia?.('(pointer: coarse)').matches ? 216 : 180;
 }

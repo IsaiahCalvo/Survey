@@ -169,7 +169,7 @@ test('ShareModal routes project/template kinds to the right service (no Phase-A 
   // Roles come from the shared list (Commenter only under the Nightly flag).
   match(src, /roleNamesHighToLow\(\)\.slice\(\)\.reverse\(\)/);
   match(src, /Free plan accounts cannot create invite links/);
-  match(src, /Press Copy link to create a secure/);
+  match(src, /'No link yet'/);
   match(src, /Anyone with this invite link can join as/);
 });
 
@@ -205,7 +205,7 @@ test('ManageTeamModal is real: live rows, real invites, last-owner protection', 
   // buildInviteUrl over a real minted invite row.
   ok(!/survey\.hub\/p\//.test(src), 'fake survey.hub link must be gone');
   match(src, /buildInviteUrl/);
-  match(src, /Press Copy link to create a secure/);
+  match(src, /'No link yet'/);
   // The send button actually sends (the decoy onClick={() => onClose()} is gone).
   ok(!/onClick=\{\(\) => onClose\(\)\}[^]{0,120}Send \{emailRole\} invite/.test(src),
     'send button must not be a close-only decoy');

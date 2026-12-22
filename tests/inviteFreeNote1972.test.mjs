@@ -4,6 +4,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import { freeInviteNote } from '../src/utils/collaboratorRoles.js';
 
 const read = (p) => readFileSync(new URL(p, import.meta.url), 'utf8');
 
@@ -15,15 +16,15 @@ test('#1972: the server drops only Editor and Owner invites to Viewer on Free', 
 });
 
 test('#1972: the helper and copy confirmation explain what Free recipients get', () => {
-  const src = read('../src/home/ShareModal.jsx');
-  const roles = src.match(/const FREE_DOWNGRADED_ROLES = ([^;]+);/)[1];
-  const expression = src.match(/const freeNote = ([^;]+);/)[1];
-  const note = new Function('role', `const FREE_DOWNGRADED_ROLES = ${roles}; return ${expression};`);
-  assert.equal(note('Commenter'), ' Free recipients can comment too.');
-  assert.equal(note('Viewer'), '');
+  assert.equal(freeInviteNote('Commenter'), ' Free recipients can comment too.');
+  assert.equal(freeInviteNote('Viewer'), '');
   for (const role of ['Editor', 'Owner']) {
-    assert.equal(note(role), ' Free recipients enter as viewer until they upgrade.');
+    assert.equal(freeInviteNote(role), ' Free recipients enter as Viewer until they upgrade.');
   }
+  // The project Invite box says the same as the Share box (KAL-974).
+  assert.match(read('../src/home/ManageTeamModal.jsx'), /can join as \{linkRole\}\.\{freeInviteNote\(linkRole\)\}/);
+  const src = read('../src/home/ShareModal.jsx');
+  assert.match(src, /const freeNote = freeInviteNote\(role\);/);
   assert.match(src, /const inviteLinkText = explicitLinkText \+ freeNote;/);
   assert.match(src, /Link copied\. \$\{inviteLinkText\}/);
   assert.match(src, />\{inviteLinkText\}<\/div>/);
