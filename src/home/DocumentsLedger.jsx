@@ -17,7 +17,7 @@ import { useTooltip } from '../components/Tooltip';
 import { createPortal } from 'react-dom';
 import { HubShell, Icon, Avatar, PdfThumb, Search, EmptyState } from './HubShell';
 import { countLabel } from './countLabel.js';
-import { splitFileNameMiddle } from './fileNameDisplay.js';
+import { splitFileNameLines } from './fileNameDisplay.js';
 import { presenceInitials } from '../components/presenceIdentity.js';
 import SectionIconButton, { SelectModeButtons } from '../components/SectionIconButton.jsx';
 import SwipeActionsRow, { buildSwipeActions } from '../components/SwipeActionsRow.jsx';
@@ -1466,7 +1466,7 @@ export default function DocumentsLedger({
   };
   const renderMobileCard = (d) => {
     const isChecked = selDocs.has(d.id);
-    const nameParts = splitFileNameMiddle(d.name, allDocNames);
+    const nameParts = splitFileNameLines(d.name, allDocNames);
     return (
       <SwipeActionsRow key={`mobile-${d.id}`} label={d.name} disabled={docSelectMode} actions={documentSwipeActions(d)} className="mobile-doc-swipe">
       <div

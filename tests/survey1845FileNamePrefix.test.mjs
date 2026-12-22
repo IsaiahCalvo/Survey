@@ -78,19 +78,22 @@ test('#1845: unrelated file with shorter shared token does not collapse a multi-
 
 test('#1845: ProjectsFolderTree passes sibling names and hub.css avoids clamping long sheet tails at 82%', () => {
   const tree = read('src/home/ProjectsFolderTree.jsx');
-  assert.match(tree, /splitFileNameMiddle\(f\.name,\s*siblingNames\)/);
+  assert.match(tree, /splitFileNameLines\(f\.name,\s*siblingNames\)/);
 
   const css = read('src/home/hub.css');
   const tailRule = css.match(/\.survey-hub \.projects-mobile-file-name-tail\s*\{[^}]*\}/);
   assert.ok(tailRule, 'expected .projects-mobile-file-name-tail rule in hub.css');
   assert.doesNotMatch(tailRule[0], /max-width:\s*82%/, '82% cap truncates C01 Video System Diagram.pdf at 390px');
-  assert.match(tailRule[0], /max-width:\s*calc\(100%\s*-\s*1\.5em\)/);
+  // A name too long for a line puts its tail on a second one (issue 2709),
+  // so the tail may take the whole row.
+  assert.match(tailRule[0], /max-width:\s*100%/);
+  assert.match(css, /\.survey-hub \.projects-mobile-file-name\s*\{[^}]*flex-wrap:\s*wrap;/);
 });
 
 test('#1845: mobile Documents list renders middle-truncation head/tail spans with sibling names and CSS', () => {
   const docs = read('src/home/DocumentsLedger.jsx');
-  assert.match(docs, /import \{ splitFileNameMiddle \} from '\.\/fileNameDisplay\.js';/);
-  assert.match(docs, /splitFileNameMiddle\(d\.name,\s*allDocNames\)/);
+  assert.match(docs, /import \{ splitFileNameLines \} from '\.\/fileNameDisplay\.js';/);
+  assert.match(docs, /splitFileNameLines\(d\.name,\s*allDocNames\)/);
   assert.match(docs, /className="mobile-card-title mobile-doc-file-name"/);
   assert.match(docs, /className="mobile-doc-file-name-head"/);
   assert.match(docs, /className="mobile-doc-file-name-tail"/);
@@ -102,7 +105,8 @@ test('#1845: mobile Documents list renders middle-truncation head/tail spans wit
   assert.ok(docTailRule, 'expected .mobile-doc-file-name-tail rule in hub.css');
   assert.match(docTailRule[0], /flex:\s*0 0 auto;/);
   assert.match(docTailRule[0], /white-space:\s*pre;/);
-  assert.match(docTailRule[0], /max-width:\s*calc\(100%\s*-\s*1\.5em\)/);
+  assert.match(docTailRule[0], /max-width:\s*100%/);
+  assert.match(css, /\.survey-hub \.mobile-doc-file-name\s*\{[^}]*flex-wrap:\s*wrap;/);
 
   // Verify the exact Alpine + Camden set from Codex's PR #1937 check keeps every
   // sheet suffix distinct when passed as sibling names.
