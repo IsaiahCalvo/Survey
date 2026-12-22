@@ -815,7 +815,14 @@ export default function ProjectsFolderTree({
     )));
     if (!project || !onRenameProject) return;
     const seen = typeof expectedName === 'string' ? { ...project, name: expectedName } : project;
-    void onRenameProject(seen, name);
+    // Not saved (no connection, no access): put the name back at once. The
+    // parent re-reads the list too, but offline that read can't answer (#2208).
+    void Promise.resolve(onRenameProject(seen, name)).then((saved) => {
+      if (saved !== false) return;
+      setLocalProjects((prev) => prev.map((p) => (
+        p.id === id && p.name === name ? { ...p, name: project.name, updated_at: project.updated_at } : p
+      )));
+    });
   }, [localProjects, onRenameProject]);
 
   /* Renaming a project is an EDIT, so it offers the same Cancel / Save pair

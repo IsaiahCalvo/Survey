@@ -3604,8 +3604,12 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
         return false;
       }
       console.error('[ProjectRename] survey-hub:error', serializeError(err));
-      showToast(isNoEditAccessError(err) ? err.message : isNameTooLongError(err) ? PROJECT_NAME_TOO_LONG : 'Failed to rename project: ' + (err.message || 'Unknown error'), 'error');
-      await refetchProjects();
+      showToast(isNetworkFailure(err)
+        ? "You're offline. Renaming a project needs a connection."
+        : isNoEditAccessError(err) ? err.message
+        : isNameTooLongError(err) ? PROJECT_NAME_TOO_LONG
+        : 'Failed to rename project: ' + (err.message || 'Unknown error'), 'error');
+      await refetchProjects().catch(() => null);
       return false;
     }
   };
