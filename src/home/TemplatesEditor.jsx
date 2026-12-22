@@ -3023,7 +3023,7 @@ export default function TemplatesEditor({
                     label={catEdit ? 'Done' : 'Select'}
                     nothingToSelect={visibleCats.length === 0}
                     active={catEdit}
-                    onClick={() => { const next = !catEdit; setCatEdit(next); if (!next) setSelCats(new Set()); }}
+                    onClick={() => { const next = !catEdit; setCatEdit(next); setSelCats(new Set()); }}
                   />
                     {catEdit && (() => {
                       const c = selCats.size;
@@ -3327,7 +3327,7 @@ export default function TemplatesEditor({
                   label={entityEdit ? 'Done' : 'Select'}
                   nothingToSelect={!tpl || (tpl.roster || []).length === 0}
                   active={entityEdit}
-                  onClick={() => { const next = !entityEdit; setEntityEdit(next); if (!next) setSelEntities(new Set()); }}
+                  onClick={() => { const next = !entityEdit; setEntityEdit(next); setSelEntities(new Set()); }}
                 />
                 {entityEdit && tpl && (() => {
                   const c = selEntities.size;
@@ -3809,7 +3809,7 @@ export default function TemplatesEditor({
                           action="select"
                           label="Select"
                           className="templates-mobile-section-select"
-                          onClick={() => { setCatEdit(true); }}
+                          onClick={() => { setCatEdit(true); setSelCats(new Set()); }}
                           nothingToSelect={mobileVisibleCats.length === 0}
                         />
                         <SectionIconButton phone action="add" label="Add category" data-search-dismiss-action onClick={addCategory} />
@@ -4020,7 +4020,7 @@ export default function TemplatesEditor({
                       label={entityEdit ? 'Done' : 'Select'}
                       nothingToSelect={mobileVisibleEntities.length === 0}
                       active={entityEdit}
-                      onClick={() => { const next = !entityEdit; setEntityEdit(next); if (!next) setSelEntities(new Set()); }}
+                      onClick={() => { const next = !entityEdit; setEntityEdit(next); setSelEntities(new Set()); }}
                     />
                     {!entityEdit && (
                       <SectionIconButton phone action="add" label="Add entity" data-search-dismiss-action className="templates-mobile-new-entity" onClick={addEntity} />
