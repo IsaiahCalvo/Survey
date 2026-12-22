@@ -34,3 +34,29 @@ while anyone is connected, whatever they do.
 | Walkthru Home, again | 22 calls, 1,069 ms | 22 calls, 87 ms |
 | Home ready at a tenth of a processor, new browser | 8.8 s | 2.8 s |
 | Home ready at a tenth of a processor, again | 8.6 s, with the list cut off | 1.7 s |
+
+## Can a small machine carry it?
+
+The Free plan's machine has 0.5 GB of memory. Until 2026-12-22 the live
+database ran on that size, swapped to disk all day and stalled. Two tests ask
+whether a machine of a given size holds up. Both play back the calls that
+`run.mjs --record` kept, mixed as on a busy day.
+
+```sh
+node evals/db/run.mjs --label recorded --record
+node evals/db/machine.mjs --memory 90 --disk 250 --rate 100 --rest-pool 4   # local, 4 minutes
+```
+
+`machine.mjs` holds the local database, data API and sign-in to a shared
+processor, memory and disk budget, and gives Postgres the live settings. 90 MB
+stands for what Supabase's own programs leave free on the 0.5 GB machine: at
+that size disk use matches what the live one showed (421 disk calls a second,
+503 live). It needs root, cgroup v1 and swap.
+
+`free.mjs` does the same on a real Free project, run by the "Free plan test"
+workflow. It makes the project in a Free organization of its own, with made-up
+data only, and deletes the project at the end.
+
+A pass is: the slowest 5% of calls under 1 second at 100 calls a minute with
+the disk at its steady speed (`--disk 250`), or a day's disk use that stays
+under that speed on average, so the burst allowance never runs out.

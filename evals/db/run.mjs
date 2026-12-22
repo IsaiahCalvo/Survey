@@ -228,7 +228,8 @@ async function measure(name, action, settleMs) {
 
 // Opens a page and waits for the answer its content comes from.
 const openPage = (page, url, dataPath) => async () => {
-  const answer = page.waitForResponse((res) => res.url().includes(dataPath), { timeout: 120_000 }).then((res) => res.finished());
+  const answer = page.waitForResponse((res) => res.url().includes(dataPath), { timeout: 120_000 })
+    .then((res) => Promise.race([res.finished(), sleep(30_000)]));
   await page.goto(url);
   await answer;
   return Date.now();
