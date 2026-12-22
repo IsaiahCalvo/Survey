@@ -19,6 +19,10 @@ export const SHEET_MAP_LABEL = 'sheet';
 // column under the old header (Excel audit W8), instead of reading as one item removed
 // and an unknown new column.
 export const COLUMN_MAP_LABEL = 'column';
+// Where-it-is columns (Building, Wing, Floor, Location): (sheet, marker field) →
+// header, after the checklist rows. The import only skips them, so a column of the
+// same name someone adds in Excel still becomes a checklist item.
+export const PLACE_MAP_LABEL = 'place';
 // Rows 1-6 of _SurveyMetadata hold the template id/name, export stamp, app version and
 // the workbook registration (B5/B6). The sheet list starts well clear of them.
 export const SHEET_MAP_START_ROW = 10;
@@ -60,6 +64,32 @@ export const writeSheetMap = (metaSheet, entries = []) => {
       row += 1;
     }
   }
+  for (const entry of entries) {
+    if (!entry?.sheetName) continue;
+    for (const col of entry.placeColumns || []) {
+      metaSheet.getCell(`A${row}`).value = PLACE_MAP_LABEL;
+      metaSheet.getCell(`B${row}`).value = String(entry.sheetName);
+      metaSheet.getCell(`C${row}`).value = String(col.field);
+      metaSheet.getCell(`D${row}`).value = String(col.header);
+      row += 1;
+    }
+  }
+};
+
+const PLACE_COLUMNS = Object.freeze([['building', 'Building'], ['wing', 'Wing'], ['floor', 'Floor'], ['location', 'Location']]);
+
+/**
+ * The where-it-is columns a sheet gets after its own: only those at least one of its
+ * markers has a value for. A name the sheet already uses gets " (device)" added.
+ * @param {Array<object>} markers  the sheet's Survey Markers
+ * @param {Array<string>} headerRow  the sheet's headers so far
+ * @returns {Array<{field:string, header:string}>}
+ */
+export const placeColumnsFor = (markers = [], headerRow = []) => {
+  const taken = new Set(headerRow.map((h) => String(h ?? '').trim().toLowerCase()));
+  return PLACE_COLUMNS
+    .filter(([field]) => markers.some((marker) => String(marker?.[field] ?? '').trim()))
+    .map(([field, header]) => ({ field, header: taken.has(header.toLowerCase()) ? `${header} (device)` : header }));
 };
 
 const cellText = (value) => {
@@ -177,5 +207,26 @@ export const renameMovedHeaders = (headerRow, { sheetName, checklistItems = [], 
     headerRow[index] = item.text;
     present.add(item.text);
   });
+  return headerRow;
+};
+
+/**
+ * Empty the headers of the where-it-is columns this workbook was exported with, so no
+ * reader takes them for a checklist item. Changes the header row in place. Never throws.
+ */
+export const blankPlaceHeaders = (headerRow, { sheetName, workbook } = {}) => {
+  try {
+    const sheet = workbook?.getWorksheet?.('_SurveyMetadata');
+    if (!sheet || !Array.isArray(headerRow)) return headerRow;
+    for (let row = SHEET_MAP_START_ROW; row < SHEET_MAP_START_ROW + 20000; row += 1) {
+      const label = cellText(sheet.getCell(`A${row}`)?.value).trim();
+      if (label === SHEET_MAP_LABEL || label === COLUMN_MAP_LABEL) continue;
+      if (label !== PLACE_MAP_LABEL) break;
+      if (cellText(sheet.getCell(`B${row}`)?.value) !== sheetName) continue;
+      const header = cellText(sheet.getCell(`D${row}`)?.value).trim();
+      const at = headerRow.map((h) => String(h ?? '').trim()).lastIndexOf(header);
+      if (header && at >= 0) headerRow[at] = '';
+    }
+  } catch { /* a damaged list only means the columns are asked about */ }
   return headerRow;
 };

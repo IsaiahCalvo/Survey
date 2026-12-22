@@ -608,7 +608,7 @@ const SURVEY_STATUS_LABELS = {
 /**
  * Human-readable text for a Survey Marker's PDF/XFDF `/Contents` (#1712):
  * marker name, labeled Entity (not a bare ", GC" suffix), Status when set,
- * and Note when present.
+ * where it is (#2446) and Note when present.
  */
 export function formatSurveyMarkerContents(surveyMarker) {
   const parts = [];
@@ -620,6 +620,10 @@ export function formatSurveyMarkerContents(surveyMarker) {
   if (rawStatus && rawStatus !== 'open' && rawStatus !== 'not-started') {
     const label = SURVEY_STATUS_LABELS[rawStatus] || rawStatus.replace(/[-_]+/g, ' ').replace(/^\w/, (c) => c.toUpperCase());
     parts.push(`Status: ${label}`);
+  }
+  for (const [field, label] of [['building', 'Building'], ['wing', 'Wing'], ['floor', 'Floor'], ['location', 'Location']]) {
+    const place = String(surveyMarker?.[field] ?? '').trim();
+    if (place) parts.push(`${label}: ${place}`);
   }
   const rawNote = typeof surveyMarker?.note === 'string'
     ? surveyMarker.note

@@ -369,7 +369,7 @@ import {
 // KAL-307: server-minted workbook registration (one live workbook per survey).
 import { registerWorkbook, embedRegistrationIntoMetaSheet, readRegistrationFromMetaSheet, bindWorkbookLocation, workbookLinkDriveFields, exportCapabilityTier, workbookLocationFromDriveItem } from './services/workbookRegistration';
 import { EXPORT_REGISTRATION, resolveExportRegistration } from './services/excelExportRegistration';
-import { matchSheetToCategory, readColumnMap, readSheetMap, renameMovedHeaders, writeSheetMap } from './services/excelSheetMap';
+import { blankPlaceHeaders, matchSheetToCategory, placeColumnsFor, readColumnMap, readSheetMap, renameMovedHeaders, writeSheetMap } from './services/excelSheetMap';
 import { belongsToAnotherSurvey, readWorkbookSurvey, writeWorkbookSurvey } from './services/excelWorkbookSurvey';
 import { PULL_BEFORE_PUSH, hasRowWaitingOnChoice, isVersionMismatch, pullAllowsPush, readWorkbookVersion, uploadIfMatch, workbookChangedSincePull } from './services/excelPushGate';
 // KAL-309: server-authoritative Excel change-set transport + materialize reducer.
@@ -17210,6 +17210,8 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
             // (src/services/exportFormats); the default kit is today's layout.
             const exportKit = getExportKit(selectedTemplate?.exportKitId) || getExportKit(DEFAULT_EXPORT_KIT_ID);
             const { headerRow, columnMapping, colOf, firstChecklistCol, lastChecklistCol } = buildSheetLayout(exportKit, checklistItems);
+            const placeColumns = placeColumnsFor(categorySurveyMarkers, headerRow);
+            headerRow.push(...placeColumns.map((col) => col.header));
 
             // Add to schema mappings
             schemaMappings.push({
@@ -17219,6 +17221,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
               categoryId: category.id,
               columnMapping,
               checklistHeaders: checklistItems.map((item) => ({ itemId: item.id, header: item.text || '' })),
+              placeColumns,
               headerRow: 1,
               dataStartRow: 2
             });
@@ -17263,7 +17266,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
                 name: values.item,
                 entity_name: values.entity,
                 notes: values.notes,
-              }, values.answers));
+              }, values.answers), ...placeColumns.map((col) => actualSurveyMarker?.[col.field] || ''));
 
               // Get entity color - try multiple sources (used by any cell styling below).
               const entityId = actualSurveyMarker?.entityId || moduleData.entityId;
@@ -17492,6 +17495,11 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
             worksheet.getColumn(notesColIndex).width = 50;
             // Long notes wrap inside their cell instead of running off it.
             worksheet.getColumn(notesColIndex).eachCell((cell, rowNum) => { if (rowNum > 1) cell.alignment = { ...cell.alignment, wrapText: true, vertical: 'middle' }; });
+
+            placeColumns.forEach((_, i) => {
+              const col = headerRow.length - placeColumns.length + i + 1;
+              worksheet.getColumn(col).width = fitWidth(dataRows.map((row) => row[col - 1]));
+            });
 
             // The header stays in view while scrolling, and the sheet prints
             // one page wide in landscape with the header on every page.
@@ -20825,6 +20833,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
           const { category: matchedCategory, moduleId: matchedModuleId, moduleName: matchedModuleName } = sheetMatch;
           // A checklist item renamed in the app keeps its column (hidden column list).
           renameMovedHeaders(headerRow, { sheetName, checklistItems: matchedCategory.checklist || [], columnMap: importColumnMap });
+          blankPlaceHeaders(headerRow, { sheetName, workbook });
 
           // Detect column changes: new columns, removed columns, and reordering
           const checklistItems = matchedCategory.checklist || [];
@@ -21101,6 +21110,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
           const { category: matchedCategory, moduleId: matchedModuleId, moduleName: matchedModuleName } = sheetMatch;
           // A checklist item renamed in the app keeps its column (hidden column list).
           renameMovedHeaders(headerRow, { sheetName, checklistItems: matchedCategory.checklist || [], columnMap: importColumnMap });
+          blankPlaceHeaders(headerRow, { sheetName, workbook });
 
           // Detect column changes: new columns, removed columns, and reordering
           const checklistItems = matchedCategory.checklist || [];
