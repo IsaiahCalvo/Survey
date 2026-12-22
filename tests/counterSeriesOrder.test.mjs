@@ -70,7 +70,7 @@ test('counter order: the place travels with the pin in an exported PDF', () => {
 
 test('counter order: the counts list follows the /flags row on every channel', () => {
   assert.equal(FEATURE_FLAGS['counter-list'].stage, 'rollout');
-  const off = { getItem: () => null };
+  const off = { getItem: (k) => (k === 'survey.flags.server' ? JSON.stringify({ 'counter-list': false }) : null) };
   assert.equal(isFeatureOn('counter-list', { storage: off, env: {} }), false);
   const on = { getItem: (k) => (k === 'survey.flags.server' ? JSON.stringify({ 'counter-list': true }) : null) };
   assert.equal(isFeatureOn('counter-list', { storage: on, env: {} }), true);

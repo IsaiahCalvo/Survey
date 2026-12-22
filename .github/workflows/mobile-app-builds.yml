@@ -87,6 +87,8 @@ jobs:
         with:
           distribution: temurin
           java-version: '21'
+          # Without it every run downloads all of Maven again and gets a 429.
+          cache: gradle
       - run: npm ci
         if: steps.live.outputs.build == 'true'
       - name: Build web bundle

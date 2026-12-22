@@ -129,7 +129,11 @@ test('a new Line or Arrow with the Drawboard set stamps both ends and the marker
   assert.deepEqual(buildLineCommitJSON({ ...common, tool: 'line', arrowheadStyle: 'solidTriangle' }).data, { id: 'a' });
 });
 
-test("defaults are Drawboard's; with the flag off a new mark is unchanged", () => {
+test("defaults are Drawboard's; with the flag off a new mark is unchanged", (t) => {
+  // The older heads: Drawboard's (line-endings, on for everyone) turned off.
+  const had = Object.getOwnPropertyDescriptor(globalThis, 'localStorage');
+  Object.defineProperty(globalThis, 'localStorage', { configurable: true, value: { getItem: (k) => (k === 'survey.flag.line-endings' ? '0' : null) } });
+  t.after(() => { if (had) Object.defineProperty(globalThis, 'localStorage', had); else delete globalThis.localStorage; });
   assert.deepEqual({ ...LINE_ENDING_DEFAULTS.arrow }, { start: 'none', end: 'vShape' });
   assert.deepEqual({ ...LINE_ENDING_DEFAULTS.line }, { start: 'none', end: 'none' });
   assert.deepEqual(lineEndingCreateOptions('arrow'), {});

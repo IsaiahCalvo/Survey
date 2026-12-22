@@ -39,7 +39,11 @@ test('a head that fits is left alone, and a snapped slope is kept', () => {
   assert.ok(Math.abs((kept.y - start.y) / (kept.x - start.x) - 1) < 1e-9, '45 degrees stays 45 degrees');
 });
 
-test('only the Arrow tool is held in, with its picked head or the solid default', () => {
+test('only the Arrow tool is held in, with its picked head or the solid default', (t) => {
+  // The older heads: Drawboard's (line-endings, on for everyone) turned off.
+  const had = Object.getOwnPropertyDescriptor(globalThis, 'localStorage');
+  Object.defineProperty(globalThis, 'localStorage', { configurable: true, value: { getItem: (k) => (k === 'survey.flag.line-endings' ? '0' : null) } });
+  t.after(() => { if (had) Object.defineProperty(globalThis, 'localStorage', had); else delete globalThis.localStorage; });
   const end = { x: 612, y: 300 };
   assert.equal(keepDrawnArrowOnPage('line', { x: 306, y: 300 }, end, page), end);
   assert.ok(keepDrawnArrowOnPage('arrow', { x: 306, y: 300 }, end, page).x < 612);

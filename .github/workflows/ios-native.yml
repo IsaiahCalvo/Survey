@@ -160,6 +160,8 @@ jobs:
         with:
           distribution: temurin
           java-version: '21'
+          # Without it every run downloads all of Maven again and gets a 429.
+          cache: gradle
       - run: npm ci
       - name: Build web bundle
         run: npm run build
@@ -224,6 +226,8 @@ jobs:
         with:
           distribution: temurin
           java-version: '21'
+          # Without it every run downloads all of Maven again and gets a 429.
+          cache: gradle
       - run: npm ci
       # Throwaway local Supabase with seeded accounts; writes .env.e2e.
       - run: npm run e2e:stack:up
@@ -360,6 +364,8 @@ jobs:
         with:
           distribution: temurin
           java-version: '21'
+          # Without it every run downloads all of Maven again and gets a 429.
+          cache: gradle
       - run: npm ci
       - name: Start Docker (Colima)
         run: |
