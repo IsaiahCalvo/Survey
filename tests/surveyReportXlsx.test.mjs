@@ -54,3 +54,15 @@ test('the progress layout draws a pie; the issues layout has no chart', async ()
   assert.equal(issues.file('xl/charts/chart1.xml'), null);
   assert.equal(surveyReportXlsxFileName({ name: 'A/B' }), 'A B report.xlsx');
 });
+
+test('each sheet prints one page wide, and long names wrap', async () => {
+  const wb = new ExcelJS.Workbook();
+  await wb.xlsx.load(await (await build('full-report')).generateAsync({ type: 'nodebuffer' }));
+  for (const sheet of wb.worksheets) {
+    assert.equal(sheet.pageSetup.fitToPage, true, sheet.name);
+    assert.equal(sheet.pageSetup.fitToWidth, 1, sheet.name);
+    assert.equal(sheet.pageSetup.fitToHeight, 0, sheet.name);
+  }
+  assert.equal(wb.getWorksheet('Items').getCell('B2').alignment.wrapText, true);
+  assert.equal(wb.getWorksheet('Issues').getCell('C2').alignment.wrapText, true);
+});
