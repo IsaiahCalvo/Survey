@@ -1,5 +1,5 @@
 // Put into the app's page by vite.config.mjs, for the checks only an iPhone's
-// Safari can answer (flows/phone-polish.yaml). It opens a
+// Safari can answer (flows/polish-*.yaml). It opens a
 // six-page PDF when the address says iosSimPages, and reports what the phone
 // did, one line per event:
 //

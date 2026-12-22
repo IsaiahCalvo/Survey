@@ -1,0 +1,65 @@
+# What only an iPhone's own Safari can prove about the drawing page: a drawing
+# opened again still shows and sits where it sat, and the eraser's first drag
+# erases. measure.js writes the numbers to measure.jsonl in the results.
+appId: com.apple.mobilesafari
+name: polish-drawing
+---
+- openLink: ${HOME_URL}
+- extendedWaitUntil:
+    visible: "Continue without an account|Try a sample drawing|Sample floor plan.*"
+    timeout: 90000
+# The link sits under Safari's own bar until the form is scrolled to its end.
+- runFlow:
+    when:
+      visible: "Continue without an account"
+    commands:
+      - swipe:
+          start: 50%,75%
+          end: 50%,30%
+          duration: 400
+      - waitForAnimationToEnd:
+          timeout: 3000
+      - tapOn: "Continue without an account"
+
+# The same drawing three times: with Pan, again with Pan, then with Select.
+- tapOn: "Try a sample drawing"
+- extendedWaitUntil:
+    visible: "Insert"
+    timeout: 90000
+- waitForAnimationToEnd:
+    timeout: 6000
+- takeScreenshot: polish-03-open
+- tapOn: "Back to documents"
+- tapOn: "Sample floor plan.*"
+- extendedWaitUntil:
+    visible: "Insert"
+    timeout: 30000
+- waitForAnimationToEnd:
+    timeout: 6000
+- takeScreenshot: polish-04-open-again
+- tapOn: "Rectangle Select"
+- tapOn: "Back to documents"
+- tapOn: "Sample floor plan.*"
+- extendedWaitUntil:
+    visible: "Insert"
+    timeout: 30000
+- waitForAnimationToEnd:
+    timeout: 6000
+- takeScreenshot: polish-05-open-with-select
+
+# A line, then the eraser across it at once.
+- tapOn: "Draw"
+- tapOn: "Pen"
+- swipe:
+    start: 30%,45%
+    end: 85%,45%
+    duration: 400
+- takeScreenshot: polish-06-line
+- tapOn: "Eraser"
+- swipe:
+    start: 57%,36%
+    end: 57%,55%
+    duration: 200
+- waitForAnimationToEnd:
+    timeout: 4000
+- takeScreenshot: polish-07-erased

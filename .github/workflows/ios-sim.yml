@@ -299,7 +299,7 @@ jobs:
 
       - name: Maestro flows in Safari
         id: flows
-        timeout-minutes: 13
+        timeout-minutes: 25
         continue-on-error: true
         run: |
           set +e
