@@ -100,3 +100,13 @@ export const sizeSliderFractionOf = (value, min = 1, max = 100) => {
   const clamped = Math.min(hi, Math.max(lo, parsed));
   return Math.log(clamped / lo) / Math.log(hi / lo);
 };
+
+/**
+ * The numbers under a width slider, as Drawboard's phone Pen sheet marks its
+ * 0.5-50pt slider (KAL-965): only the ones inside [min, max], each with its
+ * place on the slider (0..1).
+ */
+export const SIZE_SLIDER_MARKS = Object.freeze([1, 2, 5, 10, 20, 50]);
+export const sizeSliderMarks = (min = 1, max = 100) => SIZE_SLIDER_MARKS
+  .filter((mark) => mark >= Number(min) && mark <= Number(max))
+  .map((mark) => ({ value: mark, fraction: sizeSliderFractionOf(mark, min, max) }));
