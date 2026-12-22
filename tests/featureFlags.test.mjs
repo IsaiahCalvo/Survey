@@ -41,6 +41,18 @@ test('flags: a first visit with no answer shows every feature that is on for eve
   for (const key of rollout) assert.equal(isFeatureOn(key, { storage: saidNo, env: { MODE: 'production' } }), false, key);
 });
 
+test('flags: a new saved answer counts at once, and a broken one counts as none', () => {
+  const key = Object.keys(FEATURE_FLAGS).find((k) => FEATURE_FLAGS[k].stage === 'rollout' && !FEATURE_FLAGS[k].defaultOn && !FEATURE_FLAGS[k].hidden);
+  const storage = memoryStorage({ [FLAG_CACHE_KEY]: JSON.stringify({ [key]: true }) });
+  assert.equal(isFeatureOn(key, { storage, env: {} }), true);
+  storage.setItem(FLAG_CACHE_KEY, JSON.stringify({ [key]: false }));
+  assert.equal(isFeatureOn(key, { storage, env: {} }), false);
+  storage.setItem(FLAG_CACHE_KEY, JSON.stringify({ [key]: true }));
+  assert.equal(isFeatureOn(key, { storage, env: {} }), true);
+  storage.setItem(FLAG_CACHE_KEY, '{broken');
+  assert.equal(isFeatureOn(key, { storage, env: {} }), false);
+});
+
 test('flags: nightly turns every beta flag on (but a hidden one), and a browser override still wins', () => {
   const env = { VITE_RELEASE_CHANNEL: 'nightly' };
   assert.equal(releaseChannel(env), 'nightly');
