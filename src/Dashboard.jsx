@@ -2518,7 +2518,9 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
       for (let page = 1; pageSize(page); page++) sizes.push(pageSize(page));
       return sizes;
     });
-    const { data: rows, error } = await supabase.from('documents').select('id, name').eq('project_id', project.id).eq('archived', false);
+    // Only current files: an older version of a sheet holds the same devices
+    // with their old Tags, and the first one read would win (#2632).
+    const { data: rows, error } = await supabase.from('documents').select('id, name').eq('project_id', project.id).eq('archived', false).is('superseded_by', null);
     if (error) throw new Error('Could not read the Project\'s drawings.');
     const documents = [];
     const marksByDoc = new Map();
@@ -2597,7 +2599,7 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
       let query = supabase.from('documents').select('id,name,file_path')
         .eq('archived', false).order('name');
       query = standalone ? query.is('project_id', null) : query.eq('project_id', project.id);
-      if (documentId) query = query.eq('id', documentId);
+      query = documentId ? query.eq('id', documentId) : query.is('superseded_by', null);
       const { data: rows, error } = await query;
       if (error) throw error;
       if (rows?.length === 1) sourceId = rows[0].id;
