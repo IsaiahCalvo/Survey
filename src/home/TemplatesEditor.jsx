@@ -2314,6 +2314,8 @@ export default function TemplatesEditor({
     mutateTpl(tpl.id, (t) => ({ ...t, roster: [...t.roster, { id, role, color }] }));
     /* Open the new entity's colour picker so it reads as "freshly added". */
     setTimeout(() => setOpenColor(id), 0);
+    // Named at once by typing, like a new Module or Category.
+    if (!mobileLayoutActive()) focusVisibleInput(`input[data-entity-name-id="${id}"]`);
   };
   // "Add Complete" under the Auto-mark switch: a green Complete entity.
   const addCompleteEntity = () => {
