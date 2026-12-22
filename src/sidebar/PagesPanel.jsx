@@ -1651,7 +1651,10 @@ const PagesPanel = ({
       flexDirection: 'column',
       height: '100%',
       fontFamily: FONT_FAMILY,
-      background: 'var(--panel-bg)'
+      background: 'var(--panel-bg)',
+      // The cards' own layers (page number, "...") stay inside the panel: they
+      // drew through the rail's Toolbars card and took its clicks.
+      isolation: 'isolate'
     }}>
       {/* KAL-863: both header rows (and both action bars below) stay drawn in
           one slot and cross-fade when Select / Done is tapped; the one not in
