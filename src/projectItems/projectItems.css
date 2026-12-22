@@ -128,6 +128,8 @@
 .item-check.is-on { background: var(--accent); border-color: var(--accent); }
 
 .item-empty-line { display: block; font-size: 12px; padding: 12px 14px; color: var(--text-3); }
+/* A list that could not load: the words, then Retry, on one line. */
+.list-load-error { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 10px; }
 
 /* Move the list with the panel, clipping the detail at its full width. */
 .project-items.is-split {

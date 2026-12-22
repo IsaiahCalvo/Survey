@@ -40,7 +40,10 @@ for (const [name, css, target] of [
   ['Sheets bar', barCss, '.sheet-set-bar.is-phone'],
 ]) {
   test(`the phone ${name} fades out under a rising sheet instead of blinking off`, () => {
-    const hidden = rulesFor(css, target).filter((r) => /visibility:\s*hidden/.test(r.body));
+    // The bar also steps aside for a picked mark's own quick bar (KAL-971);
+    // that rule has no sheet in it and tests/sheetSet.test.mjs pins it.
+    const hidden = rulesFor(css, target).filter((r) => /visibility:\s*hidden/.test(r.body)
+      && !r.selector.startsWith("body:has(.selection-quick-bar[data-phone='true']"));
     assert.ok(hidden.length >= 1, `${name}: a hidden rule`);
     for (const rule of hidden) {
       assert.match(rule.selector, /\.mobile-pdf-sheet:not\(\.is-collapsed\):not\(\[aria-hidden="true"\]\)/, `${name}: a closing sheet no longer hides it`);

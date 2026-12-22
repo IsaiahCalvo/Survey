@@ -17,11 +17,23 @@
  * The right rail's Survey button still turns Survey on and off as before.
  * Styles: .survey-mode-chip in styles.css.
  */
-import { useState } from 'react';
+import { useState, useSyncExternalStore } from 'react';
 import Icon from '../Icons';
 import SurveyTemplateMenu from './SurveyTemplateMenu';
 
-export default function SurveyModeChip({ toolbar = null, onLeave = null, tip = null, compact = false }) {
+// Under this window width the whole chip pushes the Survey tools into Pin and
+// Share (a portrait iPad), so it takes its narrow look: the panel's title
+// still names the template.
+const NARROW_BAR = '(max-width: 1023px)';
+const watchNarrowBar = (onChange) => {
+  const query = window.matchMedia(NARROW_BAR);
+  query.addEventListener('change', onChange);
+  return () => query.removeEventListener('change', onChange);
+};
+const isNarrowBar = () => window.matchMedia(NARROW_BAR).matches;
+
+export default function SurveyModeChip({ toolbar = null, onLeave = null, tip = null, compact: compactShell = false }) {
+  const compact = useSyncExternalStore(watchNarrowBar, isNarrowBar) || compactShell;
   const [menuOpen, setMenuOpen] = useState(false);
   const bindTip = typeof tip === 'function' ? tip : () => ({});
   const leave = toolbar?.onExit || onLeave;

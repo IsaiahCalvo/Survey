@@ -623,3 +623,10 @@ test('the phone\'s model drives a free-speech turn, checked like the browser\'s'
   const liar = await readyDeviceModel(null, { native: fakePhone({ text: '{"action":"answers","item":"i9","answers":[{"line":"i1.l1","value":"Y"}]}' }) });
   assert.equal(await runOfflineTurn({ text: 'the one by the door is finished I think', toolbox, bridge, model: liar }), null);
 });
+
+test('"um" and "uh" between the parts are skipped; the words still have to fit a line (#2157)', () => {
+  const { bridge } = fakeBridge();
+  const plan = planOfflineTurn('Um, D-118, uh, lock installed yes', bridge);
+  assert.deepEqual(plan?.calls?.map((c) => [c.name, c.input.item_id, c.input.answers]), [['set_answers', 'm118', [{ checklist_item_id: 'chk-lock', value: 'Y' }]]]);
+  assert.equal(planOfflineTurn('Um, D-118, uh, lock', bridge), null);
+});

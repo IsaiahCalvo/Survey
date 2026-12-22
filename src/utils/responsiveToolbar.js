@@ -339,18 +339,22 @@ export function planTopBar({
  * without overflowing (#1859). At normal desktop widths this is false; on
  * narrow desktop windows (e.g. ~505px with Survey mode on) it wraps the bar
  * into a pinned action row above a horizontally scrollable tool row so
- * scrolling tools never shifts the whole app sideways.
+ * scrolling tools never shifts the whole app sideways. `loadoutMinWidth` is
+ * the least the tools right of the icons can shrink to (the Survey button when
+ * it shows, the rule, one tool and More): without room for that they would run
+ * under Pin and Share (#2448, 768px in Survey mode).
  */
 export function shouldWrapTopBar({
   barWidth,
   startWidth = 0,
   leftBlockWidth = 0,
   clusterWidth = 0,
+  loadoutMinWidth = 0,
   exportWidth = 0,
   edgeClearance = EDGE_CLEARANCE,
 } = {}) {
   if (!Number.isFinite(barWidth) || barWidth <= 0) return false;
-  const needed = 10 + startWidth + START_GAP + leftBlockWidth + clusterWidth + edgeClearance + exportWidth + 10;
+  const needed = 10 + startWidth + START_GAP + leftBlockWidth + clusterWidth + loadoutMinWidth + edgeClearance + exportWidth + 10;
   return needed > barWidth;
 }
 
@@ -567,7 +571,9 @@ export function planTextRowStep(span, { verticalAlign = true } = {}) {
  * width does. Only when that worst case would leave fewer than 4 chips (or
  * swatches) and "All N" (a narrow window) is it planned for the panels
  * actually open, so a narrow window with its panels shut does not lose
- * chips for nothing.
+ * chips for nothing. And only when even "All N" cannot show at the tool bar's
+ * centre beside the open panels does the group move to the middle of what is
+ * left (KAL-971: at 768px it sat under the Survey panel).
  * Which chips show is otherwise decided by COUNT, never by width
  * (utils/surveyPickLists.js): up to 8, all; above 8, 7 and "All N". The
  * entity swatches follow the same rule.
@@ -732,7 +738,9 @@ function fitRows(room, sizes) {
  * @param {boolean} [input.markerWidth]  the freehand marker's Width pill shows
  * @returns {{ step: string, index: number, stable: boolean, centreWidth: number,
  *   rowMax: number, entityRowMax: number, template: 'full'|'glyph',
- *   templateRoom: number, done: 'word'|'glyph', moduleShort: number }}
+ *   templateRoom: number, done: 'word'|'glyph', moduleShort: number,
+ *   centre: number }} `centre` is `input.centre`, but for a window too narrow
+ *   to show the group there beside its open panels.
  */
 export function planSurveyBar({
   barWidth,
@@ -762,9 +770,10 @@ export function planSurveyBar({
   const startMin = (index) => P.templateGlyph + (surveyBarLook(index).more ? P.moreGap + P.more : 0);
   // Half the room the centre may take around its fixed spot, keeping the end
   // pieces' smallest looks (glyph, More, check) and a gutter clear of it.
+  let spot = centre;
   const halfRoom = (left, right, index) => Math.min(
-    centre - left - P.inset - startMin(index) - P.gap,
-    barWidth - right - P.inset - P.doneGlyph - P.gap - centre,
+    spot - left - P.inset - startMin(index) - P.gap,
+    barWidth - right - P.inset - P.doneGlyph - P.gap - spot,
   );
   const last = SURVEY_BAR_STEPS.length - 1;
   // The first step that fits, and at the last step the most chips and
@@ -786,6 +795,15 @@ export function planSurveyBar({
     // narrow window): plan for the panels actually open, so shut panels never
     // cost chips.
     ({ index, rowMax, entityRowMax } = pick(insetLeft, insetRight));
+    // Not even the two "All N" chips fit at the fixed spot (768px with the
+    // Survey panel open: the spot is under the panel's edge). Out of sight is
+    // worse than moved: centre the group in what the panels leave visible.
+    if (rowMax === 0 || entityRowMax === 0) {
+      const start = insetLeft + P.inset + startMin(last) + P.gap;
+      const end = barWidth - insetRight - P.inset - P.doneGlyph - P.gap;
+      spot = Math.max(start, (start + end) / 2);
+      ({ index, rowMax, entityRowMax } = pick(insetLeft, insetRight));
+    }
     rowMax = Math.max(1, rowMax);
     entityRowMax = Math.max(1, entityRowMax);
     stable = false;
@@ -793,14 +811,15 @@ export function planSurveyBar({
   const { centre: natural, moduleShort } = surveyBarCentreWidth(index, sizes, rowMax, entityRowMax);
   const drawnHalf = natural / 2;
   // The start side's room (the template menu, and More once folded).
-  const templateRoom = Math.max(0, Math.floor(centre - drawnHalf - P.gap - insetLeft - P.inset));
+  const templateRoom = Math.max(0, Math.floor(spot - drawnHalf - P.gap - insetLeft - P.inset));
   const moreRoom = surveyBarLook(index).more ? P.moreGap + P.more : 0;
   const templateNeed = P.templateChrome + Math.min(templateText, P.nameMin) + moreRoom;
-  const doneRoom = barWidth - insetRight - P.inset - P.gap - (centre + drawnHalf);
+  const doneRoom = barWidth - insetRight - P.inset - P.gap - (spot + drawnHalf);
   return {
     step: SURVEY_BAR_STEPS[index],
     index,
     stable,
+    centre: spot,
     centreWidth: natural,
     rowMax,
     entityRowMax,

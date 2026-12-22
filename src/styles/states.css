@@ -187,8 +187,10 @@
      Not inside a rail pop-up (RailFlyout): its rows light with the menu's
      gliding strip, and this opaque plate painted over the strip, so hovering
      a row looked like nothing happened (owner 2026-11-10). Nor in the View
-     drawer (ViewStripMenu.jsx), whose choices paint their own states. */
-  #chrome-right-host button:not(:disabled):not([aria-disabled='true']):not([data-glyph-only]):not(.chrome-icon-btn):not(.rail-flyout *):not(.view-drawer *):not(.survey-tracking-chip):hover:not(:active) {
+     drawer (ViewStripMenu.jsx), whose choices paint their own states.
+     Those last ones sit in :where() so they add no weight: the Survey panel's
+     own hovers (surveyRailPanel.css) outrank this rule at (1 id, 6 classes). */
+  #chrome-right-host button:not(:disabled):not([aria-disabled='true']):not([data-glyph-only]):not(.chrome-icon-btn):not(:where(.rail-flyout *, .view-drawer *, .survey-tracking-chip)):hover:not(:active) {
     background-color: var(--hover) !important;
   }
   /* A text .chrome-control (none today) would still show it is clickable.
@@ -632,6 +634,12 @@ html[data-look="suite"] .chrome-icon-btn:not(:disabled):active > .history-round-
   [data-drag-lifted] * {
     cursor: grabbing !important;
   }
+  /* The whole drag, over anything (suite rule): a row held inside its list
+     does not follow the pointer past the end, so the pointer leaves it. */
+  body.drag-rearrange-dragging,
+  body.drag-rearrange-dragging * {
+    cursor: grabbing !important;
+  }
   [data-drag-lifted] :not(
     [data-drag-keep-fill], [data-drag-keep-fill] *,
     [title='Edit color'], [title='Edit color'] *, [aria-label='Edit color'], [aria-label='Edit color'] *,
@@ -719,7 +727,7 @@ html[data-look="suite"] .chrome-icon-btn:not(:disabled):active > .history-round-
    ========================================================================== */
 .survey-hub :is(.brand, h1.title, .crumb, .kbd, .hub-section-label, .hub-section-count, .section-label, .micro,
   .projects-desktop-summary, .templates-desktop-summary, .archive-mobile-count, .projects-file-grid,
-  .projects-file-editor-label, .item-th, .photo-count, .hub-template-picker__label,
+  .projects-file-editor-head, .item-th, .photo-count, .hub-template-picker__label,
   .template-auto-complete__title, .hub-empty-state),
 .left-rail__title,
 .layers-panel__title,

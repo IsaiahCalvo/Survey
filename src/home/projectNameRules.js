@@ -13,9 +13,10 @@ export const PROJECT_NAME_MAX = 255;
 export const PROJECT_NAME_TOO_LONG = `Project names can be up to ${PROJECT_NAME_MAX} characters.`;
 export const PROJECT_NAME_TAKEN = 'A project with this name already exists. Please choose a different name.';
 
-/** Trims the name and turns each run of spaces into one space. */
+/** Trims the name and turns each run of spaces into one space. Marks that
+    flip the reading order go: they made a name read as another word (#2543). */
 export function cleanProjectName(value) {
-  return String(value ?? '').replace(/\s+/g, ' ').trim();
+  return String(value ?? '').replace(/[\u202A-\u202E\u2066-\u2069]/g, '').replace(/\s+/g, ' ').trim();
 }
 
 /** The key two names are compared by: cleaned, in lower case. */

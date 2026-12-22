@@ -343,14 +343,17 @@ export function useProjectPhotos({ projectId, enabled = true, client = defaultCl
     if (!live || !visit.active) return { error: 'offline' };
     const mime0 = normalizeMediaMime(file?.type, file?.name);
     if (!String(mime0 || '').startsWith('image/')) return { error: `"${file?.name || 'That file'}" is not a photo.` };
+    const unreadable = { error: `"${file?.name || 'This photo'}" could not be read on this device. Try a JPEG or PNG.` };
     let prepared;
     try {
       prepared = await preparePhotoForUpload(file, mime0);
-    } catch (e) {
-      return { error: e?.message || 'This photo could not be read.' };
+    } catch {
+      return unreadable; // an SVG's canvas refuses to be read back (#2580)
     }
     const { blob, mime, width, height } = prepared;
-    if (!photoMimeAllowed(mime)) return { error: `"${file?.name || 'This photo'}" could not be read on this device. Try a JPEG or PNG.` };
+    // No size means nothing here could decode it: a cut-off JPEG, or text
+    // named .jpg, would only ever show a blank tile (#2558).
+    if (!photoMimeAllowed(mime) || !width || !height) return unreadable;
     if (blob.size > PHOTO_MAX_BYTES) return { error: `"${file?.name || 'This photo'}" is over 10 MB.` };
     const id = newId();
     const sent = deviceOnline()

@@ -39,6 +39,12 @@ test('a rebuilt copy with the same content is not a change', () => {
   assert.equal(workingCopyDiffers(fingerprintTemplates([tpl()]), base), false);
 });
 
+test('taking off a Smart fill tag shape is a change', () => {
+  const base = fingerprintTemplates([{ ...tpl(), smartFillShapes: [{ id: 's1' }] }]);
+  const removed = { ...tpl(), smartFillShapes: [{ id: 's1' }], removedSmartFillShapeIds: ['s1'] };
+  assert.equal(workingCopyDiffers(fingerprintTemplates([removed]), base), true);
+});
+
 test('rename, reorder and colour are changes; changing back is not', () => {
   const base = fingerprintTemplates([tpl()]);
   const renamed = tpl(); renamed.modules[0].name = 'Old';

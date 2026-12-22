@@ -221,6 +221,7 @@
   --text-2: #b7bec9;          /* body */
   --text-3: #959eae;          /* subtext, captions, inactive icons · 4.90 on
                                  surface-3, where #8d96a6 measured 4.44 */
+  --select-arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23959eae' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E"); /* text-3: the arrow on a phone's own list */
   --text-disabled: #5c6370;   /* fails contrast on purpose */
   /* An underlined text link ("Create an account", "Forgot password?"): calm
      grey at rest, the heading white under the pointer. The underline is what
@@ -657,6 +658,7 @@ html[data-look="suite"] {
   --text-1: #e8e7e2;          /* 13.74 on a panel */
   --text-2: #d2d1cc;          /* 11.13 */
   --text-3: #9a9a97;          /* 6.03 on a panel, 4.93 on --surface-3 */
+  --select-arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%239a9a97' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E"); /* text-3: the arrow on a phone's own list */
   --text-disabled: #5c5c5a;
 
   --accent-light: #edc26d;    /* accent-hover */
@@ -747,6 +749,7 @@ html[data-theme="light"] {
   --text-1: #131313;          /* 18.58 on a panel */
   --text-2: #4b4b4b;          /* 8.72 */
   --text-3: #666666;          /* 5.74 on a panel, 4.82 on --surface-3 */
+  --select-arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23666666' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E"); /* text-3: the arrow on a phone's own list */
   --text-disabled: #a3a3a3;
 
   --accent-light: #775600;    /* accent-hover: darker in light */

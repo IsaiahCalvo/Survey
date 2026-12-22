@@ -25,7 +25,7 @@ import {
   PAGE_VISIBILITY_CONTROL_MODE
 } from '../utils/annotationVisibilityRules';
 import { showToast } from '../utils/toast';
-import { useTooltip } from '../components/Tooltip';
+import { hoverOnly, useTooltip } from '../components/Tooltip';
 import SectionIconButton from '../components/SectionIconButton.jsx';
 import SwipeActionsRow, { buildSwipeActions } from '../components/SwipeActionsRow.jsx';
 import ListItemContextMenu from '../components/ListItemContextMenu.jsx';
@@ -371,7 +371,9 @@ const SpaceSortableCard = React.memo(function SpaceSortableCard({
               defaultValue={space.name}
               key={`${space.id}:${space.name}`}
               aria-label={canManageSpaces ? `Rename ${spaceName}` : spaceName}
-              {...tip(canManageSpaces ? 'Click to rename' : spaceName, 'below')}
+              // Not on focus: a new space's name is focused at once, and the
+              // chip sat over its Add pages field.
+              {...hoverOnly(tip(canManageSpaces ? 'Click to rename' : spaceName, 'below'))}
               onPointerDown={(e) => e.stopPropagation()}
               onClick={(e) => e.stopPropagation()}
               onInput={(e) => {

@@ -34,5 +34,22 @@ export const reviewReasonMessage = (reason) => {
   return DEFAULT_MESSAGE;
 };
 
+/**
+ * The reason behind a server outcome. The server answers 'review' for every row it
+ * holds; why is in the opId it echoes: `del#...` for a row gone from the sheet, else
+ * `<scope>#<row>#<decision>`.
+ * @param {{outcome?: string, opId?: string}} result
+ * @returns {string}
+ */
+export const serverOutcomeReason = ({ outcome, opId } = {}) => {
+  if (outcome !== 'review' || typeof opId !== 'string') return outcome;
+  if (opId.startsWith('del#')) return 'candidate-delete';
+  const decision = opId.slice(opId.lastIndexOf('#') + 1);
+  return Object.prototype.hasOwnProperty.call(MESSAGES, decision) ? decision : outcome;
+};
+
 export const REVIEW_REASON_MESSAGES = MESSAGES;
 export const DEFAULT_REVIEW_MESSAGE = DEFAULT_MESSAGE;
+
+/** "1 row needs your choice." / "2 rows need your choice." for the sync toast. */
+export const rowsNeedYourChoice = (count) => (count === 1 ? '1 row needs your choice.' : `${count} rows need your choice.`);

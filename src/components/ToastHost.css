@@ -162,4 +162,12 @@ html[data-undo-toast-open] .app-toast-host[data-bottom-clear="1"] {
   html[data-undo-toast-open]:has(.survey-rail__foot) .app-toast-host[data-bottom-clear="1"] {
     bottom: max(108px, var(--app-toast-bottom, 108px));
   }
+  /* ...and over the sheet bar and the pinned tools along the bottom, which
+     lift the Undo toast too (KAL-971). */
+  html.survey-viewer-open[data-undo-toast-open]:has(.sheet-set-bar, .pinned-dock-shell.is-bottom) .app-toast-host[data-bottom-clear="1"] {
+    bottom: 120px;
+  }
+  html.survey-viewer-open[data-undo-toast-open]:has(.sheet-set-bar):has(.pinned-dock-shell.is-bottom) .app-toast-host[data-bottom-clear="1"] {
+    bottom: 168px;
+  }
 }

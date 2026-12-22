@@ -36,3 +36,8 @@ export const duplicateAfterByIds = (list, ids, clone) => {
   });
   return out;
 };
+
+/* How many items before `index` are in `ids`: how far the open row, kept by
+   position, moves when those items are removed (minus) or copied (plus).
+   0 when nothing is open (-1). */
+export const countPickedBefore = (list, ids, index) => pickByIds((list || []).slice(0, Math.max(0, index)), ids).length;

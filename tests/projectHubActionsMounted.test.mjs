@@ -87,7 +87,7 @@ for (const phone of [true,false]) {
       };
     }};
     const Panel=(await load('projectItems/ProjectActivityPanel',{
-      '../home/HubShell':shell, '../components/presenceIdentity.js':{presenceInitials:()=>''},
+      '../home/HubShell':shell, '../components/Skeleton.jsx':{ListRowsSkeleton:()=>null}, '../components/presenceIdentity.js':{presenceInitials:()=>''},
       '../supabaseClient':{supabase,isSupabaseAvailable:()=>true}, './projectActivity.js':activity,'./projectItems.js':items,
     })).default;
     await render(Panel,{project,phone});

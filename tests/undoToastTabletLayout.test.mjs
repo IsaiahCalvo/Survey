@@ -37,3 +37,19 @@ test('app toast stack stays above the lifted undo toast', () => {
   // Undo toast is 44px tall (12px padding + 13px * 1.4 line), plus a gap.
   assert.ok(px(host[1]) >= undo + 44 + 8);
 });
+
+// KAL-971: the sheet bar (12px up, 36px tall) and the pinned tools along the
+// bottom sit in the toast's own spot; the toast covered them.
+test('undo toast stands above the sheet bar and the bottom pinned tools', () => {
+  const undo = block(read('../src/components/collab/UndoToast.css'));
+  const host = block(read('../src/components/ToastHost.css'));
+  const either = undo.match(/html\.survey-viewer-open:has\(\.sheet-set-bar, \.pinned-dock-shell\.is-bottom\) \.undo-toast\s*\{([^}]*)\}/);
+  const both = undo.match(/html\.survey-viewer-open:has\(\.sheet-set-bar\):has\(\.pinned-dock-shell\.is-bottom\) \.undo-toast\s*\{([^}]*)\}/);
+  assert.ok(either && both, 'lift rules');
+  assert.ok(px(either[1]) >= 12 + 36 + 8);
+  assert.ok(px(both[1]) >= 60 + 36 + 8, 'the bar stands on the dock (sheetSet.css)');
+  const hostEither = host.match(/:has\(\.sheet-set-bar, \.pinned-dock-shell\.is-bottom\) \.app-toast-host\[data-bottom-clear="1"\]\s*\{([^}]*)\}/);
+  const hostBoth = host.match(/:has\(\.sheet-set-bar\):has\(\.pinned-dock-shell\.is-bottom\) \.app-toast-host\[data-bottom-clear="1"\]\s*\{([^}]*)\}/);
+  assert.ok(px(hostEither[1]) >= px(either[1]) + 44 + 8);
+  assert.ok(px(hostBoth[1]) >= px(both[1]) + 44 + 8);
+});
