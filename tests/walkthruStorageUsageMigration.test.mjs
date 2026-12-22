@@ -1,4 +1,4 @@
-// Walkthru storage usage migration (20261222050000): in a disposable local
+// Walkthru storage usage migration (20261222080000): in a disposable local
 // Postgres, the file skips cleanly without schema walkthru; over the old
 // function it runs twice, adds up only the caller's own folder, never asks row
 // security about other accounts' files, and is closed to signed-out callers.
@@ -11,7 +11,7 @@ import { spawnSync } from 'node:child_process';
 
 const root = resolve(import.meta.dirname, '..');
 const migration = readFileSync(
-  join(root, 'supabase/migrations/20261222050000_walkthru_storage_usage_own_folder_only.sql'),
+  join(root, 'supabase/migrations/20261222080000_walkthru_storage_usage_own_folder_only.sql'),
   'utf8',
 );
 const pgBinDirs = ['/usr/lib/postgresql/17/bin', '/usr/lib/postgresql/16/bin', '/usr/lib/postgresql/15/bin']
