@@ -473,7 +473,7 @@ function ItemDetail({
 
 export default function ProjectItemsPanel({
   project, kind = 'issue', user = null, role = 'viewer', members = [], lookupMember, documents = [],
-  onOpenDocument, phone: phoneProp, photosOn = false, openItemId = null,
+  onOpenDocument, phone: phoneProp, photosOn = false, openItemId = null, onShownItemChange = null,
 }) {
   const tip = useTooltip();
   const phone = phoneProp ?? isPhoneLayout();
@@ -540,6 +540,8 @@ export default function ProjectItemsPanel({
   const [openId, setOpenId] = useState(openItemId);
   // A photo's link chip opens its item here (Nightly 'project-photos').
   useEffect(() => { if (openItemId) setOpenId(openItemId); }, [openItemId]);
+  // The project list keeps the item showing for a reload (home/hubPlace.js).
+  useEffect(() => { onShownItemChange?.(openId); }, [openId, onShownItemChange]);
   const [selecting, setSelecting] = useState(false);
   const [picks, setSel] = useState(() => new Set());
   const [menu, setMenu] = useState(null); // { rect, items }
