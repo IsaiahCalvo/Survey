@@ -17,6 +17,22 @@ const ERROR_TEXT = {
   bad_message_order: 'This chat could not continue, so it starts fresh. Say that again.',
   live_not_set_up: 'Live talk is not set up on the server yet.',
   live_unavailable: 'Live talk could not connect. Try again in a moment.',
+  model_unavailable: 'The AI model is down right now. Try again in a few minutes.',
+  server_error: 'The Survey agent had a problem on our side. Try again in a moment.',
+  transcription_failed: 'Could not write down what you said. Try again, or type it.',
+  transcription_not_set_up: 'Hearing you is not set up on the server yet. Type it instead.',
+  audio_too_large: 'That recording is too long. Say it in shorter parts.',
+  unsupported_audio: 'This device records sound in a way the agent cannot read. Type it instead.',
+  bad_audio: 'That recording could not be read. Say it again, or type it.',
+  speech_not_set_up: 'Reading replies aloud is not set up on the server yet.',
+  speech_limit_reached: 'The reading voice has reached its limit for now. The replies still show here.',
+  speech_unavailable: 'The reading voice is down right now. The replies still show here.',
+  photos_not_set_up: 'Looking at photos is not set up on the server yet.',
+  image_too_large: 'That photo is too large. Try a smaller one.',
+  unsupported_image: 'The agent cannot read that kind of photo. Use a JPEG or PNG.',
+  bad_image: 'That photo could not be read. Try another one.',
+  too_large: 'That message is too large. Send less at once.',
+  guest_not_allowed: 'Guests cannot use the Survey agent. Sign in with a Survey account.',
 };
 
 export function surveyAgentErrorText(code) {

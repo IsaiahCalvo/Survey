@@ -276,6 +276,16 @@ test('a dropped or busy call is tried again; no signal and refusals are not', as
   }
 });
 
+test('every refusal the server can give has its own words, not "check your connection" (#2182)', () => {
+  const server = readFileSync(new URL('../supabase/functions/survey-agent/index.ts', import.meta.url), 'utf8');
+  const codes = new Set([...server.matchAll(/error: (?:[^'\n]*\? )?'([a-z_]+)'(?: : '([a-z_]+)')?/g)].flatMap((m) => [m[1], m[2]]).filter(Boolean));
+  // The app itself never sends a request that earns these.
+  for (const code of ['bad_json', 'bad_request', 'method_not_allowed', 'unknown_action', 'settle_failed']) codes.delete(code);
+  assert.ok(codes.size >= 20, [...codes].join());
+  for (const code of codes) assert.doesNotMatch(new SurveyAgentError(code).message, /Check your connection/, code);
+  assert.match(new SurveyAgentError('network').message, /Check your connection/);
+});
+
 test('the monthly allowance warns near the end and says when it is used up', () => {
   assert.equal(usageWarning(null), null);
   assert.equal(usageWarning({ requests: 2000, cost_share: 0.9 }), null);
