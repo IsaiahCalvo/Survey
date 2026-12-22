@@ -819,10 +819,11 @@ html[data-native-shell="expo"] .mobile-pdf-header {
    owner's "scroll rather than compress" rule (2026-10-01) with nothing cut.
    The popovers are position: fixed, so the rail's overflow never clips them. */
 @media (orientation: landscape) and (max-height: 500px) {
-  /* The rail's scroll box ends at the dock's top edge, so a chip scrolled
-     to the bottom is never hidden behind the dock. */
+  /* The rail's scroll box ends at the top of the dock's painted bar, so a chip
+     scrolled to the bottom is never hidden behind it. The dock's own top 16px
+     are see-through: ending above them left a gap under the rail (KAL-975). */
   .mobile-pdf-tools {
-    height: calc(100% - var(--mobile-viewer-dock-height));
+    height: calc(100% - var(--mobile-viewer-dock-height) + 16px);
     padding-bottom: 8px;
     overflow-y: auto;
     overflow-x: hidden;
@@ -837,9 +838,11 @@ html[data-native-shell="expo"] .mobile-pdf-header {
   /* Here the rail itself scrolls, under its 36px settings-strip allowance:
      cover that too, or half a scrolled icon showed above Pan. */
   .mobile-pdf-tools__pinned { box-shadow: 0 -44px 0 var(--surface-2); }
-  .mobile-pdf-tools__footer {
+  /* Two classes, or the footer's own `margin-top: auto` further down wins and
+     Share, lifted 9px, lies over the foot of Insert. */
+  .mobile-pdf-tools > .mobile-pdf-tools__footer {
     flex: none;
-    margin-top: 12px;
+    margin-top: 11px;
   }
   /* #1853: on short landscape screens (e.g. 740x360), Pan + Select + Draw +
      Shapes + Text + MarkerShape filled the entire ~221px above the dock,

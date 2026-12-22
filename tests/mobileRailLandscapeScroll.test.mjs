@@ -9,9 +9,9 @@ const css = readFileSync(new URL('../src/mobile/mobilePdfViewer.css', import.met
 test('short landscape phone: the whole rail scrolls and ends at the dock', () => {
   const start = css.indexOf('@media (orientation: landscape) and (max-height: 500px)');
   assert.ok(start >= 0, 'landscape rail rule is missing');
-  const block = css.slice(start, start + 1600);
-  assert.match(block, /\.mobile-pdf-tools\s*\{[^}]*height:\s*calc\(100% - var\(--mobile-viewer-dock-height\)\)/);
+  const block = css.slice(start, start + 2100);
+  assert.match(block, /\.mobile-pdf-tools\s*\{[^}]*height:\s*calc\(100% - var\(--mobile-viewer-dock-height\) \+ 16px\)/);
   assert.match(block, /\.mobile-pdf-tools\s*\{[^}]*overflow-y:\s*auto/);
   assert.match(block, /\.mobile-pdf-tools__main\s*\{[^}]*flex:\s*none/);
-  assert.match(block, /\.mobile-pdf-tools__footer\s*\{[^}]*flex:\s*none/);
+  assert.match(block, /\.mobile-pdf-tools > \.mobile-pdf-tools__footer\s*\{[^}]*flex:\s*none/);
 });
