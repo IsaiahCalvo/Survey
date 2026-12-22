@@ -56,3 +56,10 @@ test('the measuring probe keeps a numeric font weight unitless, so bold text mea
   assert.equal(probeStyleValue('fontWeight', 'bold'), 'bold');
   assert.match(readFileSync(new URL('../src/utils/textContentMeasure.js', import.meta.url), 'utf8'), /probe\.style\[key\] = probeStyleValue\(key, value\)/);
 });
+
+test('the words are measured with the wrap the page draws them with', () => {
+  // Without it a word-wrapped box measured one line too few and cut its last
+  // line off when narrowed (KAL-975).
+  const source = readFileSync(new URL('../src/utils/textContentMeasure.js', import.meta.url), 'utf8');
+  assert.match(source, /buildPlainTextContentStyle\(\{[^}]*wrapWords: textWrapsWords\(obj\),\s*\}\)/);
+});
