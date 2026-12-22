@@ -48,7 +48,7 @@ import AnswerSetEditor, { ITEM_KINDS_WITH_SETTINGS, ItemKindPicker, ShowIfPicker
 import { copyLines, showIfOf } from '../services/conditionalLines.js';
 import { BUILT_IN_KIT_IDS, checklistItemKind, manyOptionsOf } from '../../supabase/functions/_shared/kitShape.js';
 import { customLayoutAskUrl } from '../services/supportContact.js';
-import { lazy, Suspense, useState, useMemo, useEffect, useRef, useCallback, useSyncExternalStore } from 'react';
+import { lazy, Suspense, useState, useMemo, useEffect, useLayoutEffect, useRef, useCallback, useSyncExternalStore } from 'react';
 import { hoverOnly, useTooltip, withOwnHandlers } from '../components/Tooltip';
 import { createPortal, flushSync } from 'react-dom';
 import { showToast } from '../utils/toast.js';
@@ -89,6 +89,8 @@ import {
   resolveTitleCommit,
   fingerprintTemplates,
   workingCopyDiffers,
+  loadedBases,
+  withEditorFieldsOf,
 } from './templatesEditorReload';
 import CompactColorPicker from '../components/CompactColorPicker';
 import DragRearrangeHandle from '../reorder/DragRearrangeHandle';
@@ -950,8 +952,29 @@ export default function TemplatesEditor({
   const templatesNeedPro = useTemplatesNeedPro();
   const templatesPlanLocked = useTemplatesPlanLocked();
   const { sampleBusy, trySample } = useSampleDrawing(onDropFiles, 'TemplatesEditor');
+  /* What each template was when this working copy started from it (KAL-971):
+     the save writes only what changed since, so work someone else saved in the
+     meantime stays. id -> { rich, raw } as loaded, or { sent } once a save of
+     it has landed. */
+  const editBasesRef = useRef(null);
+  if (editBasesRef.current === null) editBasesRef.current = loadedBases(rich, templates);
+  const exportTemplateRef = useRef(null);
   const dispatchTemplatesSave = useCallback((payload) => {
-    const run = () => Promise.resolve(onSaveTemplates(payload));
+    const loaded = new Map(payload.map((t) => {
+      const base = editBasesRef.current.get(t.id);
+      return [t.id, base?.rich ? { base: exportTemplateRef.current(base.rich, seedColorMaps([base.rich])), raw: base.raw } : null];
+    }));
+    const run = async () => {
+      const bases = {};
+      payload.forEach((t) => {
+        // An earlier save of it may have landed while this one waited its turn.
+        const sent = editBasesRef.current.get(t.id)?.sent;
+        const from = sent ? { base: sent } : loaded.get(t.id);
+        if (from) bases[t.id] = { base: withEditorFieldsOf(t, from.base), raw: from.raw && withEditorFieldsOf(t, from.raw) };
+      });
+      await Promise.resolve(onSaveTemplates(payload, bases));
+      payload.forEach((t) => editBasesRef.current.set(t.id, { sent: t }));
+    };
     const p = saveChainRef.current.then(run, run);
     saveChainRef.current = p.then(() => {}, () => {});
     return p;
@@ -1327,10 +1350,18 @@ export default function TemplatesEditor({
   /* Rebuild the working copy + colour-picker maps from the templates prop.
      Seeds the maps from each entity's persisted refinements so saved colours
      round-trip, and clears the dirty flag since the copy now matches the host. */
+  /* A checklist line keeps its field while its words change (no remount: Enter
+     moves between lines), so a rebuild has to put the new words into every
+     field nobody has typed in. Left alone, a field went on showing the old
+     words, and leaving it wrote them back over the other person's. */
+  const untouchedLinesRef = useRef([]);
   const applyAuthoritativeTemplates = useCallback((sourceTemplates) => {
+    untouchedLinesRef.current = [...document.querySelectorAll('input[data-checklist-item-id]')]
+      .filter((el) => el.value.trim() === el.defaultValue.trim());
     const next = buildRich(applyTemplateOrderPreference(sourceTemplates, user), mintId);
     const seeded = seedColorMaps(next);
     setRich(next);
+    editBasesRef.current = loadedBases(next, sourceTemplates);
     setRoleColors(seeded.roleColors);
     setBorderColors(seeded.borderColors);
     setMatchFill(seeded.matchFill);
@@ -1345,6 +1376,11 @@ export default function TemplatesEditor({
     setBaseline(fingerprintTemplates(next, seeded, freshBlankItemsRef.current));
     setPersistenceError('');
   }, [user?.id, user?.email, mintId]);
+  useLayoutEffect(() => {
+    const lines = untouchedLinesRef.current;
+    untouchedLinesRef.current = [];
+    lines.forEach((el) => { if (el.value !== el.defaultValue) el.value = el.defaultValue; });
+  }, [rich]);
   const reloadFromProps = useCallback(() => {
     applyAuthoritativeTemplates(templates);
   }, [applyAuthoritativeTemplates, templates]);
@@ -1358,8 +1394,8 @@ export default function TemplatesEditor({
      - Unsaved edits → never rebuild over them; only APPEND templates whose ids
        the working copy doesn't know (e.g. host-created via New Template), and
        seed colour maps for the appended entities. Remote deletes/edits of
-       known templates are deferred until Save (full-working-copy,
-       last-writer-wins — today's Save semantics) or Cancel. */
+       known templates are deferred until Save (which writes only what changed
+       here since `editBasesRef`, over what is stored) or Cancel. */
   const lastSyncedReloadRef = useRef(null);
   useEffect(() => {
     if (lastSyncedReloadRef.current === reloadFromProps) return;
@@ -1373,6 +1409,7 @@ export default function TemplatesEditor({
       const add = res.appended.filter((t) => !have.has(t.id));
       return add.length ? [...prev, ...add] : prev;
     });
+    editBasesRef.current = new Map([...loadedBases(res.appended, templates), ...editBasesRef.current]);
     const seeded = seedColorMaps(res.appended);
     /* A template the host added is part of what is saved, not a local edit. */
     const appendedBaseline = fingerprintTemplates(res.appended, seeded);
@@ -2395,7 +2432,8 @@ export default function TemplatesEditor({
      refinements round-trip; structural ids/names come straight from `rich`.
      The original row is spread first to preserve fields the editor doesn't
      touch (visibility, createdAt, supabaseId, etc.). */
-  const richToTemplate = (r) => {
+  const exportTemplate = (r, maps) => {
+    const { roleColors, borderColors, matchFill } = maps;
     const original = (templates || []).find((t) => t.id === r.id) || {};
     const mods = r.modules.map((m) => ({
       id: m.id,
@@ -2473,6 +2511,8 @@ export default function TemplatesEditor({
       updatedAt: new Date().toISOString(),
     };
   };
+  const richToTemplate = (r) => exportTemplate(r, { roleColors, borderColors, matchFill });
+  exportTemplateRef.current = exportTemplate;
 
   /* `snapshot` lets a caller persist a list it just derived (Save committing a
      pending title rename) instead of the `rich` this render closed over, which

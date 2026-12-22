@@ -6709,7 +6709,10 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
     // The home Templates page reads its own list: tell it to read again, so a
     // change made in the Survey panel (module or category order, a moved
     // category) shows there without a reload.
-    return updateSupabaseTemplateRow(id, changes).then((result) => {
+    // Every edit here starts from the open template: only what it changed is
+    // written, so work someone else saved meanwhile stays (KAL-971).
+    const startedFrom = editingSelected ? selectedTemplate : latest;
+    return updateSupabaseTemplateRow(id, changes, { base: startedFrom ? sanitizeTemplateConfig(startedFrom) : null }).then((result) => {
       notifyTemplatesChanged();
       return result;
     });
@@ -34983,7 +34986,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
     if (plan.writeGlobalTemplate) {
       const next = { ...plan.template, updatedAt: new Date().toISOString() };
       onTemplatesChange?.(appTemplates.map((template) => template.id === next.id ? next : template));
-      if (next.supabaseId) updateSupabaseTemplateRow(next.supabaseId, { config: sanitizeTemplateConfig(next), updated_at: next.updatedAt }).catch((error) => { console.warn('Could not save category history:', error); showToast('Category restored here. Could not save its shared template.', 'error'); });
+      if (next.supabaseId) updateSupabaseTemplateRow(next.supabaseId, { config: sanitizeTemplateConfig(next), updated_at: next.updatedAt }, { base: latest ? sanitizeTemplateConfig(latest) : null }).catch((error) => { console.warn('Could not save category history:', error); showToast('Category restored here. Could not save its shared template.', 'error'); });
     }
     return { ok: true };
   }, [documentLocked, yjsDocRole, user?.id, markDocumentOwnerId, markViewerId, appTemplates, onTemplatesChange, updateSupabaseTemplateRow, sanitizeTemplateConfig, storeSurveyTemplateBinding, readSurveyTemplateBinding]);
@@ -34999,7 +35002,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
     const latest = appTemplates.find((template) => template.id === selectedTemplate?.id) || selectedTemplate;
     if (!latest) throw new Error('No survey template is open.');
     const next = { ...latest, smartFillShapes: update(Array.isArray(latest.smartFillShapes) ? latest.smartFillShapes : []), updatedAt: new Date().toISOString() };
-    if (next.supabaseId) await updateSupabaseTemplateRow(next.supabaseId, { config: sanitizeTemplateConfig(next), updated_at: next.updatedAt });
+    if (next.supabaseId) await updateSupabaseTemplateRow(next.supabaseId, { config: sanitizeTemplateConfig(next), updated_at: next.updatedAt }, { base: sanitizeTemplateConfig(latest) });
     setSelectedTemplate((current) => (current?.id === next.id ? { ...current, smartFillShapes: next.smartFillShapes } : current));
     onTemplatesChange?.(appTemplates.map((template) => template.id === next.id ? next : template));
   }, [appTemplates, selectedTemplate, onTemplatesChange, updateSupabaseTemplateRow]);

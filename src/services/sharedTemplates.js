@@ -146,20 +146,6 @@ export function stripSharedFields(template) {
   return unparkLocalExcelPath(rest);
 }
 
-const stableJson = (value) => {
-  if (Array.isArray(value)) return `[${value.map(stableJson).join(',')}]`;
-  if (value && typeof value === 'object') {
-    return `{${Object.keys(value).filter((k) => value[k] !== undefined).sort()
-      .map((k) => `${JSON.stringify(k)}:${stableJson(value[k])}`).join(',')}}`;
-  }
-  return JSON.stringify(value ?? null);
-};
-
-/** Same stored template config, whatever the key order. */
-export function sameTemplateConfig(a, b) {
-  return stableJson(a || {}) === stableJson(b || {});
-}
-
 /** The person's display name the owner's app stamps on their templates. */
 export function ownerDisplayName(user) {
   const meta = user?.user_metadata || {};
@@ -389,7 +375,7 @@ async function runGrant({ client, documentId, userId, ownerName = null, template
 
   // Only templates I own can be granted (the database enforces it too).
   const { data: tplRows, error: tplError } = await client
-    .from('templates').select('id, user_id, config').in('id', ids);
+    .from('templates').select('id, user_id, config, updated_at').in('id', ids);
   if (tplError) return { granted: 0, upgraded: 0, skipped: tplError.message };
   const mine = (tplRows || []).filter((row) => row?.user_id === userId);
   if (mine.length === 0) return { granted: 0, upgraded: 0, skipped: 'not my templates' };
@@ -493,7 +479,11 @@ async function runGrant({ client, documentId, userId, ownerName = null, template
     for (const row of mine) {
       const config = row.config && typeof row.config === 'object' ? row.config : null;
       if (!config || config.ownerName === ownerName) continue;
-      await client.from('templates').update({ config: { ...config, ownerName } }).eq('id', row.id).eq('user_id', userId);
+      // Only while the row is still the one read above: someone may have saved
+      // the template since, and this must not put the old copy back.
+      let write = client.from('templates').update({ config: { ...config, ownerName } }).eq('id', row.id).eq('user_id', userId);
+      if (row.updated_at) write = write.eq('updated_at', row.updated_at);
+      await write;
     }
   }
   return { granted, upgraded, downgraded, removed, skipped: null };
