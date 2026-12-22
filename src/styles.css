@@ -4326,7 +4326,9 @@ html[data-backdrop-blur="off"] *::after {
 }
 
 @media (hover: hover) {
-  .survey-mode-chip .chrome-pill.annotation-dropdown__trigger:not(:disabled):hover {
+  /* The aria-disabled :not() is there to outweigh the suite pill hover, whose
+     grey fill made these dark words unreadable. */
+  .survey-mode-chip .chrome-pill.annotation-dropdown__trigger:not(:disabled):not([aria-disabled='true']):hover {
     color: var(--accent-text);
     background: var(--accent-light);
   }
