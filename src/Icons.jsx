@@ -113,6 +113,7 @@ const renderAreaToolGlyph = (name, size, color, style, className) => {
 const renderMaskIcon = (url, size, color, style, className, width = size) => (
   <span
     aria-hidden="true"
+    data-mask-icon=""
     className={className}
     style={{
       ...style,
@@ -852,6 +853,12 @@ const ICON_RENDERERS = {
     play: (size, color, style, className) => (
       <svg width={size} height={size} viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" style={style} className={className}>
         <path d="M8 5.5V18.5L18.5 12Z" fill={color} stroke={color} strokeWidth={ICON_STROKE_WIDTH} strokeLinejoin="round" />
+      </svg>
+    ),
+
+    stop: (size, color, style, className) => (
+      <svg width={size} height={size} viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" style={style} className={className}>
+        <rect x="7.5" y="7.5" width="9" height="9" rx="1" fill={color} stroke={color} strokeWidth={ICON_STROKE_WIDTH} strokeLinejoin="round" />
       </svg>
     ),
 

@@ -64,6 +64,18 @@ html:has(.mobile-pdf-sheet:not(.is-collapsed)) .selection-quick-bar {
   gap: 2px;
 }
 
+/* Too narrow a page area for the whole bar: what fitSelectionQuickBar
+   (utils/selectionQuickBar.js) says goes. */
+.selection-quick-bar[data-tight~='duplicate'] [data-selection-quick-duplicate],
+.selection-quick-bar[data-tight~='delete'] [data-selection-quick-delete],
+.selection-quick-bar[data-tight~='count'] span:has(> * > .selection-quick-bar__count),
+.selection-quick-bar[data-tight~='count'] span:has(> * > .selection-quick-bar__count) + span > .selection-quick-bar__divider {
+  display: none !important;
+}
+.selection-quick-bar[data-tight~='words'] .selection-quick-bar__button--text {
+  max-width: 84px !important;
+}
+
 /* The colour discs and the combined swatch keep their own 22px size; a little
    air either side stops them touching the dividers. */
 .selection-quick-bar__group[data-annotation-color-trigger],

@@ -36,3 +36,11 @@ test('the Pages sheet toggle is not a top bar menu, so the notice stays over its
   assert.doesNotMatch(hub[0], /aria-haspopup/);
   assert.doesNotMatch(hub[0], /mobile-pdf-header/);
 });
+
+test('the phone Export sheet hides the page toasts and shows its own above its buttons (#2413, #2483)', () => {
+  const css = readFileSync(new URL('../src/styles.css', import.meta.url), 'utf8');
+  const host = readFileSync(new URL('../src/components/ToastHost.jsx', import.meta.url), 'utf8');
+  assert.match(css, /body:has\(\.pdft-card\) \.app-toast:not\(\[data-over-sheet\]\) \{ display: none; \}/);
+  assert.match(css, /body:has\(\.pdft-card\) \.app-toast-host \{\s*top: auto !important;/);
+  assert.match(host, /querySelector\('\.pdft-card'\)\) overSheetRef\.current\.add\(id\)/);
+});

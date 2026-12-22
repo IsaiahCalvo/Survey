@@ -242,6 +242,13 @@ html.survey-viewer-open #root {
   z-index: 5900;
 }
 
+/* SaveLogBanner.jsx: under the top bar, right of the tool rail. */
+body:has(.mobile-pdf-header) {
+  --save-log-banner-top: calc(var(--native-safe-area-top, env(safe-area-inset-top, 0px)) + 52px);
+  --save-log-banner-left: calc(var(--native-safe-area-left, env(safe-area-inset-left, 0px)) + 44px);
+}
+html[data-native-shell="expo"] body:has(.mobile-pdf-header) { --save-log-banner-top: 52px; }
+
 html[data-native-shell="expo"] .mobile-pdf-header {
   padding-top: 0;
 }
@@ -827,6 +834,9 @@ html[data-native-shell="expo"] .mobile-pdf-header {
     flex: none;
     overflow: visible;
   }
+  /* Here the rail itself scrolls, under its 36px settings-strip allowance:
+     cover that too, or half a scrolled icon showed above Pan. */
+  .mobile-pdf-tools__pinned { box-shadow: 0 -44px 0 var(--surface-2); }
   .mobile-pdf-tools__footer {
     flex: none;
     margin-top: 12px;

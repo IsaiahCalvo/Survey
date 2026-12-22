@@ -97,6 +97,36 @@ export function selectionKeepOut({ handles = [], extra = [] } = {}) {
   return { keepOut, preferBelow: rise > 0.5 };
 }
 
+/** What a bar too wide for the page area gives up, step by step. */
+const QUICK_BAR_TIGHT_STEPS = ['duplicate', 'count', 'delete', 'words'];
+
+/**
+ * Make the bar fit the room it has. A bar with no spot is not shown at all, so
+ * a picked hyperlink had no bar on a phone (360 px wide, 334 to give; KAL-975).
+ * Duplicate goes first, then the count, then Delete, then long words shorten.
+ * More holds Duplicate and Delete, so they go only when the bar has it. The
+ * CSS reads data-tight.
+ *
+ * @returns {number} the steps taken
+ */
+export function fitSelectionQuickBar(bar, room) {
+  const tight = [];
+  const apply = () => {
+    if (tight.length) bar.setAttribute('data-tight', tight.join(' '));
+    else bar.removeAttribute('data-tight');
+  };
+  apply();
+  if (!(room > 0)) return 0;
+  const hasMore = Boolean(bar.querySelector('[data-selection-quick-more]'));
+  for (const step of QUICK_BAR_TIGHT_STEPS) {
+    if (bar.offsetWidth <= room) break;
+    if (!hasMore && (step === 'duplicate' || step === 'delete')) continue;
+    tight.push(step);
+    apply();
+  }
+  return tight.length;
+}
+
 /** Keep the whole bar inside the viewer and clear of the selection and its handles. */
 export function computeSelectionQuickBarPosition({
   selectionRect,

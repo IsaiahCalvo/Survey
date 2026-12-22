@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import DialogCard, { DIALOG_FIELD_STYLE, DIALOG_LABEL_STYLE } from './DialogCard.jsx';
-import { Z_INDEX } from '../theme';
+import ButtonGroup from './ButtonGroup.jsx';
 import { applyToPagesTargets } from '../utils/applyToPages.js';
 
 // Apply to pages (Nightly 'apply-to-pages', KAL-720, Drawboard's More menu):
@@ -24,9 +24,6 @@ export default function ApplyToPagesDialog({ pageCount = 0, sourcePage = null, m
       message={`A copy of ${what} goes in the same spot on each page.`}
       onClose={onCancel}
       width={380}
-      // Over the picked mark's quick bar, which lay across the buttons.
-      zIndex={Z_INDEX.modalOverlay}
-      atRoot
       as="form"
       cardProps={{ onSubmit: submit, onKeyDown: (e) => e.stopPropagation(), 'data-apply-to-pages-dialog': 'true' }}
       footer={(
@@ -43,19 +40,14 @@ export default function ApplyToPagesDialog({ pageCount = 0, sourcePage = null, m
         </>
       )}
     >
-      <div className="chrome-segmented" role="group" aria-label="Which pages" style={{ width: '100%', height: 36, marginBottom: 12 }}>
-        {[['all', 'All pages'], ['pages', 'Pages']].map(([id, label]) => (
-          <button
-            key={id}
-            type="button"
-            aria-pressed={mode === id}
-            data-apply-to-pages-mode={id}
-            onClick={() => { setMode(id); setTried(false); }}
-            style={{ flex: 1 }}
-          >
-            <span>{label}</span>
-          </button>
-        ))}
+      <div style={{ marginBottom: 12 }}>
+        <ButtonGroup
+          value={mode}
+          label="Which pages"
+          fill
+          options={[{ value: 'all', label: 'All pages' }, { value: 'pages', label: 'Pages' }]}
+          onChange={(id) => { setMode(id); setTried(false); }}
+        />
       </div>
       {mode === 'pages' && (
         <label style={{ display: 'block' }}>

@@ -31,10 +31,11 @@
 import { isFeatureOn } from '../featureFlags.js';
 import { authorChipText, authorGroups } from '../utils/authorChip.js';
 import { getAnnotationRenderIdentity } from '../utils/annotationStorageIdentity.js';
+import { getPlayingAudioNote, subscribePlayingAudioNote } from '../utils/audioNote.js';
 import { dockedBarPosition, isSelectionBarDocked, useSelectionBarDocked } from '../utils/selectionBarDock.js';
 import { isInTabBehind } from '../utils/tabBehind.js';
 import { resolveViewerOcclusionInsets } from '../utils/searchMatchNavigation.js';
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { createPortal } from 'react-dom';
 import Icon from '../Icons';
 import { useTooltip } from './Tooltip';
@@ -54,9 +55,11 @@ import { LINE_STYLE_SAMPLE_ICONS, lineStyleOptionsWith } from '../utils/lineStyl
 import { setPropertiesPanelOpen, usePropertiesPanelOpen } from '../utils/propertiesPanelStore.js';
 import {
   QUICK_BAR_FONT_FAMILIES,
+  QUICK_BAR_MARGIN,
   QUICK_BAR_WIDTHS,
   QUICK_BAR_OPACITIES,
   computeSelectionQuickBarPosition,
+  fitSelectionQuickBar,
   isQuickBarWidth,
   nextTextAlign,
   planSelectionQuickBar,
@@ -194,7 +197,9 @@ export function watchViewerBounds(place) {
 export function aboveOwnPinnedDock(bounds) {
   if (!bounds) return bounds;
   let next = bounds;
-  for (const selector of ['.mobile-pdf-dock', '.pinned-dock-shell.is-phone']) {
+  // Then the chips that stand over those: the bar covered "Set scale" and
+  // "Show" (marks hidden), and took their taps.
+  for (const selector of ['.mobile-pdf-dock', '.pinned-dock-shell.is-phone', '.marks-hidden-chip', '.measure-no-scale-chip']) {
     const node = shownElement(selector);
     const rect = node?.getBoundingClientRect?.();
     if (!rect || !(rect.height > 0) || Number(getComputedStyle(node).opacity) < 0.01) continue;
@@ -322,6 +327,8 @@ export default function SelectionQuickBar({
   const contextTip = useTooltip();
   const chromeTip = tip || contextTip;
   const items = useSelectedItems();
+  const playingAudioId = useSyncExternalStore(subscribePlayingAudioNote, getPlayingAudioNote, getPlayingAudioNote);
+  const audioPlaying = playingAudioId != null && api?.selectedAudio?.id === playingAudioId;
   const barRef = useRef(null);
   const protectedRects = useRef([]);
   const lineButtonRef = useRef(null);
@@ -403,12 +410,15 @@ export default function SelectionQuickBar({
         const phoneNow = phoneRef.current;
         const dockedNow = phoneNow || (dockOnRef.current && isSelectionBarDocked());
         const bounds = viewerBounds(phoneNow);
+        if (bounds) fitSelectionQuickBar(bar, bounds.right - bounds.left - 2 * QUICK_BAR_MARGIN);
+        // On a phone the page runs on under the foot bars; no spot may.
+        const room = phoneNow ? aboveOwnPinnedDock(bounds) : bounds;
         const placed = computeSelectionQuickBarPosition({
-          dock: dockedNow ? dockedBarPosition(phoneNow ? aboveOwnPinnedDock(bounds) : bounds, bar.offsetWidth, bar.offsetHeight) : null,
+          dock: dockedNow ? dockedBarPosition(room, bar.offsetWidth, bar.offsetHeight) : null,
           selectionRect: selection.frame,
           keepOut: selection.keepOut,
           preferBelow: selection.preferBelow,
-          bounds,
+          bounds: room,
           barWidth: bar.offsetWidth,
           barHeight: bar.offsetHeight,
         });
@@ -986,11 +996,11 @@ export default function SelectionQuickBar({
       </span>,
     );
   }
-  // Audio note (Nightly 'audio-note'): Play plays the picked clip (again stops it).
+  // Audio note (Nightly 'audio-note'): Play plays the picked clip, and reads Stop until it ends.
   if (plan?.audio) {
     groups.push(
       <span key="audio" className="selection-quick-bar__group" data-selection-quick-audio>
-        {button('Play audio note', 'play', () => api.playSelectedAudio(), { 'data-selection-quick-audio-play': '' })}
+        {button(audioPlaying ? 'Stop audio note' : 'Play audio note', audioPlaying ? 'stop' : 'play', () => api.playSelectedAudio(), { 'data-selection-quick-audio-play': '' })}
       </span>,
     );
   }
@@ -1063,8 +1073,8 @@ export default function SelectionQuickBar({
   if (!markerActionsHidden) groups.push(
     <span key="actions" className="selection-quick-bar__group">
       {onComment && items.length === 1 && button('Comment', 'comment', () => onComment(items[0]), { 'data-selection-quick-comment': 'true' })}
-      {plan?.duplicate && button('Duplicate', 'duplicate', () => runKey('duplicate'))}
-      {plan?.remove && button('Delete', 'trash', () => runKey('delete'))}
+      {plan?.duplicate && button('Duplicate', 'duplicate', () => runKey('duplicate'), { 'data-selection-quick-duplicate': '' })}
+      {plan?.remove && button('Delete', 'trash', () => runKey('delete'), { 'data-selection-quick-delete': '' })}
     </span>,
   );
   if (markerCard && onOpenSurveyMarker) {
@@ -1085,7 +1095,7 @@ export default function SelectionQuickBar({
   if (plan?.more && (!phone || phoneMoreOn)) {
     groups.push(
       <span key="more" className="selection-quick-bar__group">
-        {button('More', 'more', openMore, { 'aria-haspopup': 'menu' })}
+        {button('More', 'more', openMore, { 'aria-haspopup': 'menu', 'data-selection-quick-more': '' })}
       </span>,
     );
   }
