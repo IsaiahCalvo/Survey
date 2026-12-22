@@ -6,7 +6,7 @@
 // picked with Survey), and moves the PDF bytes itself (so a 200 MB drawing set
 // never passes through an edge function).
 import { sheetSyncCall } from './sheetSyncClient.js';
-import { forgetClaim, readClaim, tellClaimResult } from './sheetSyncClaim.js';
+import { runDriveConnect } from './driveConnect.js';
 import { isNativeApp } from '../utils/proLock.js';
 import { isElectronApp } from '../utils/layoutMode.js';
 
@@ -67,51 +67,10 @@ export async function sha256Hex(bytes) {
   return [...new Uint8Array(digest)].map((b) => b.toString(16).padStart(2, '0')).join('');
 }
 
-const CONNECT_POLL_MS = 2000;
-const CONNECT_FOR_MS = 5 * 60 * 1000;
-
 const clientKind = () => (isElectronApp() ? 'desktop' : isNativeApp() ? 'phone' : 'web');
 
-/**
- * Microsoft or Google sign-in, the same one live Excel / Sheets sync uses:
- * opens the consent page (the desktop app's own window, the system browser on
- * phones), claims the code it hands back, and resolves { ok } once the server
- * has the sign-in.
- */
-export async function connectForDrive(provider = 'msgraph', { open = (url) => window.open(url, '_blank', 'noopener') } = {}) {
-  const company = provider === 'google' ? 'Google' : 'Microsoft';
-  const res = await sheetSyncCall('connect', { appOrigin: window.location.origin, provider, client: clientKind() });
-  if (res?.error || !res?.url) return { ok: false, error: res?.error || `Could not start ${company} sign-in.` };
-  const started = Date.now();
-  open(res.url);
-  let refused = null;
-  const stopListening = window.electronAPI?.onSheetSyncConsent?.((finish) => {
-    if (finish?.provider === provider && finish.result && finish.result !== 'finish' && finish.result !== 'connected') refused = finish.result;
-  });
-  try {
-    while (Date.now() < started + CONNECT_FOR_MS) {
-      await new Promise((r) => setTimeout(r, CONNECT_POLL_MS));
-      if (refused) return { ok: false, error: refused === 'cancelled' ? `${company} was not connected: you stopped before saying yes.` : `${company} did not finish connecting. Try again.` };
-      const code = readClaim(provider, started);
-      let claimed = null;
-      if (code) claimed = await sheetSyncCall('claim', { provider, code });
-      const status = await sheetSyncCall('status', {});
-      const connected = Boolean((provider === 'google' ? status?.google : status?.microsoft)?.connected);
-      // The code goes only once the server has answered, and the consent
-      // tab's last page is told how it ended. Another tab may have used the
-      // code first: connected is connected.
-      if (code && (connected || claimed?.code)) { tellClaimResult(provider, connected); forgetClaim(); }
-      if (connected) return { ok: true };
-      if (claimed?.error && claimed.code) return { ok: false, error: claimed.error };
-    }
-    return { ok: false, error: `${company} sign-in did not finish. Try again.` };
-  } finally {
-    stopListening?.();
-  }
-}
-
-export const connectMicrosoftForDrive = (opts) => connectForDrive('msgraph', opts);
-
+/** Connect Microsoft or Google; see runDriveConnect for `opts`. Call it straight from the click. */
+export const connectForDrive = (provider = 'msgraph', opts = {}) => runDriveConnect(provider, { call: sheetSyncCall, kind: clientKind(), ...opts });
 /**
  * A picked OneDrive PDF as a File, plus what linking it needs: the eTag of the
  * very bytes downloaded (a change at the source after this is a conflict).
