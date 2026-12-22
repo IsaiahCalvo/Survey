@@ -17,6 +17,7 @@ import BodyPortal from '../components/BodyPortal';
 import DialogCard from '../components/DialogCard.jsx';
 import ValueSelect from '../components/ValueSelect.jsx';
 import { hoverOnly, useTooltip } from '../components/Tooltip';
+import { flagRequiredInput } from '../components/requiredInput.js';
 import {
   ANSWER_MEANS_MAX, EXCEL_LIST_MAX, ITEM_UNIT_MAX, SCORE_SCALES, excelAnswerListFormula, itemAnswerFields, MIN_ANSWERS, answerSetProblem, cleanAnswerSet,
   sameAnswerSet,
@@ -251,7 +252,9 @@ const KIND_OPTIONS = [
 const OLD_KIND_LABELS = { score: 'Score', count: 'Count', photo: 'Photo', signature: 'Signature' };
 
 // A small box that commits on blur / Enter: a number (blank = not set) or text.
-function SettingBox({ label, value, onCommit, width, size, placeholder, text = false, maxLength }) {
+// `refuse(n)` says why a number can't be kept: the box then goes back to the
+// value it had and shows the reason under it.
+function SettingBox({ label, value, onCommit, width, size, placeholder, text = false, maxLength, refuse = null }) {
   const shown = value === undefined || value === null ? '' : String(value);
   const tip = useTooltip();
   return (
@@ -268,7 +271,14 @@ function SettingBox({ label, value, onCommit, width, size, placeholder, text = f
         if (text) { if (raw !== shown) onCommit(raw); return; }
         const n = raw === '' ? undefined : Number(raw.replace(/,/g, ''));
         if (n !== undefined && !Number.isFinite(n)) { e.currentTarget.value = shown; return; }
-        if (String(n ?? '') !== shown) onCommit(n);
+        if (String(n ?? '') === shown) return;
+        const reason = n === undefined ? null : refuse?.(n);
+        if (reason) {
+          e.currentTarget.value = shown;
+          flagRequiredInput(e.currentTarget, reason);
+          return;
+        }
+        onCommit(n);
       }}
       onKeyDown={(e) => { if (e.key === 'Enter') e.currentTarget.blur(); }}
       style={{ ...fieldStyle, ...size, width, padding: '1px 4px' }}
@@ -292,10 +302,13 @@ export function ItemKindPicker({ item, onChange, phone = false, children = null 
   const set = (patch) => onChange(itemAnswerFields({ ...fields, kind, ...patch }));
   const small = phone ? 48 : 36;
   const selectStyle = { ...fieldStyle, ...size, padding: '1px 4px', color: 'var(--text-2)' };
+  // itemAnswerFields drops these, so say so instead of showing a number that isn't saved.
+  const wholeOnly = (n) => (kind === 'count' && itemAnswerFields({ kind, min: n }).min !== n ? 'A count is a whole number, 0 or more.' : null);
+  const refuseMax = (n) => wholeOnly(n) || (n < fields.min ? `The highest can't be under the lowest (${fields.min}).` : null);
   const range = (kind === 'number' || kind === 'count') && (
     <>
-      <SettingBox label={`Lowest fine value for "${name}"`} placeholder="min" value={fields.min} width={small} size={size} onCommit={(min) => set({ min })} />
-      <SettingBox label={`Highest fine value for "${name}"`} placeholder="max" value={fields.max} width={small} size={size} onCommit={(max) => set({ max })} />
+      <SettingBox label={`Lowest fine value for "${name}"`} placeholder="min" value={fields.min} width={small} size={size} refuse={wholeOnly} onCommit={(min) => set({ min })} />
+      <SettingBox label={`Highest fine value for "${name}"`} placeholder="max" value={fields.max} width={small} size={size} refuse={refuseMax} onCommit={(max) => set({ max })} />
     </>
   );
   return (
