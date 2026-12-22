@@ -2931,7 +2931,9 @@ input[type="text"].spaces-transfer__input {
   z-index: 3;
 }
 
-.survey-marker-review-wrap::before {
+/* Bridge to the open popover. Only while open: it reaches over the row above,
+   whose own icon it would otherwise cover. */
+.survey-marker-review-wrap.is-open::before {
   content: '';
   position: absolute;
   left: -10px;
