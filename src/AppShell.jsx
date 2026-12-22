@@ -199,6 +199,7 @@ import useSpotlight from './spotlight/useSpotlight.js';
 import { clearSpotlightGo, setSpotlightDocument, setSpotlightIdentity } from './services/annotationSpotlight.js';
 import { SHEET_VIEW_EVENT, narrowSheets, parseGridColumns, projectSheets, sheetStepForKey, steppedSheet, storedProjectOrder } from './sheets/sheetSet.js';
 import { DEVICE_FILE_LEAVE_EVENT, deviceFiles, isDeviceDocumentId } from './services/deviceFiles.js';
+import { canReachServer } from './utils/serverReachable.js';
 
 // Nightly 'page-spreads': Drawboard's View settings names (pageSpreads.js).
 const PAGE_SPREAD_OPTIONS = Object.freeze([
@@ -343,9 +344,11 @@ function ViewerLoadFailed() {
   // 2026-10-07 (phone loading): the page reloads by itself instead of waiting
   // for the tap - at once when the device is online (shares main.jsx's
   // once-per-20 s guard, so it can never loop), otherwise as soon as the
-  // connection comes back.
+  // connection comes back. "Online" with no real signal waits too (KAL-977).
   useEffect(() => {
-    const reload = () => {
+    let live = true;
+    const reload = async () => {
+      if (!(await canReachServer(import.meta.env.VITE_SUPABASE_URL, { timeoutMs: 4000 })) || !live) return;
       try {
         const last = Number(window.sessionStorage.getItem('__vite_preload_reloaded_at') || 0);
         if (Number.isFinite(last) && Date.now() - last < 20000) return;
@@ -357,12 +360,12 @@ function ViewerLoadFailed() {
       }
       window.location.reload();
     };
-    if (window.navigator?.onLine !== false) {
-      reload();
-      return undefined;
-    }
     window.addEventListener('online', reload);
-    return () => window.removeEventListener('online', reload);
+    reload();
+    return () => {
+      live = false;
+      window.removeEventListener('online', reload);
+    };
   }, []);
   return (
     <button type="button" onClick={() => window.location.reload()} style={viewerLoadFailedStyle}>

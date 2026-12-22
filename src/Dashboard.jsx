@@ -2561,10 +2561,12 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
     } catch (error) {
       // Part of the send is loaded on first use; offline that load failed with
       // the file's web address in the message (#2533).
-      showToast(isModuleLoadFailure(error) && navigator.onLine !== false
-        ? 'Part of Survey could not load. Reload the page and try again.'
-        : isNetworkFailure(error) || isModuleLoadFailure(error)
-          ? `You're offline. Sending to ${app} needs a connection.`
+      const partMissing = isModuleLoadFailure(error);
+      const offline = partMissing
+        ? !(await canReachServer(import.meta.env.VITE_SUPABASE_URL))
+        : isNetworkFailure(error);
+      showToast(offline ? `You're offline. Sending to ${app} needs a connection.`
+        : partMissing ? 'Part of Survey could not load. Reload the page and try again.'
         : error.message || `Could not send the project to ${app}.`, 'error');
     } finally {
       transferSending.current = false;
