@@ -3,7 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import {
-  formatDuration, listProjectWalks, projectWalkFolders, projectWalkUrl, readProjectWalk, recordProjectWalk,
+  countWalkPages, formatDuration, listProjectWalks, projectWalkFolders, projectWalkUrl, readProjectWalk, recordProjectWalk,
 } from '../src/suite/projectWalks.js';
 
 const read = (path) => readFileSync(new URL(`../${path}`, import.meta.url), 'utf8');
@@ -114,4 +114,22 @@ test('the database gate is the Project: only members read, only editors who can 
   assert.equal((sql.match(/if not public\.user_can_access_project\(p_project_id, 'viewer'\) then/g) || []).length, 2);
   assert.match(sql, /revoke all on function walkthru\.get_project_walkthrough\(uuid, uuid\) from public, anon;/);
   assert.doesNotMatch(sql, /\bdrop table\b|\bdelete from\b|\btruncate\b/i);
+});
+
+test('#2631: a walk that came through Plot counts its own pages, from its own drawings', async () => {
+  const opened = [];
+  const pdfjs = { getDocument: ({ url }) => { opened.push(url); return { promise: Promise.resolve({ numPages: 3 }), destroy: async () => {} }; } };
+  const client = { storage: { from: () => ({ createSignedUrl: async (path) => ({ data: { signedUrl: `https://x/${path}` } }) }) } };
+  const floor = { id: 'f1', active_asset_id: 'a2', floor_assets: [
+    { id: 'a1', format: 'pdf', storage_path: 'old.pdf' }, { id: 'a2', format: 'pdf', storage_path: 'now.pdf' },
+  ] };
+  assert.equal(await countWalkPages(client, { floors: [floor], walkthrough: { page_order: null } }, async () => pdfjs), 3);
+  assert.deepEqual(opened, ['https://x/now.pdf'], 'only the drawing in use is read');
+  // A page hidden in Walkthru is not one of the walk's pages.
+  const hidden = { page_order: [{ floorId: 'f1', pageIndex: 1, hidden: true }] };
+  assert.equal(await countWalkPages(client, { floors: [floor], walkthrough: hidden }, async () => pdfjs), 2);
+  // A drawing that can't be read leaves the count out, never wrong.
+  const refused = { storage: { from: () => ({ createSignedUrl: async () => ({ error: { message: 'no' } }) }) } };
+  assert.equal(await countWalkPages(refused, { floors: [floor] }, async () => pdfjs), null);
+  assert.equal(await countWalkPages(client, { floors: [] }, async () => pdfjs), null);
 });

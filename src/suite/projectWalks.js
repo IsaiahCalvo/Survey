@@ -239,6 +239,37 @@ export async function getWalkthruMediaSignedUrl(client, storagePath, ttlSeconds 
   return data.signedUrl;
 }
 
+/**
+ * The walk's own page count, from its drawings (#2631): a walk that came
+ * through Plot has only Plot's sheets in the Project, and Walkthru saves a
+ * page order only once a page changed. Reads each PDF's page tree by range,
+ * not the whole file. Null when a drawing can't be read.
+ */
+export async function countWalkPages(client, bundle, loadPdfjs) {
+  const floors = asList(bundle?.floors).map((floor) => ({
+    ...floor,
+    asset: asList(floor?.floor_assets).find((asset) => asset?.id === floor.active_asset_id) || null,
+  })).filter((floor) => floor.asset?.storage_path && String(floor.asset.format || '').toLowerCase() === 'pdf');
+  if (!floors.length) return null;
+  try {
+    const [{ summarizeWalkPreview }, pdfjsLib] = await Promise.all([import('./walkthruHandoff.js'), loadPdfjs()]);
+    const counted = await Promise.all(floors.map(async (floor) => {
+      const url = await getWalkthruMediaSignedUrl(client, floor.asset.storage_path);
+      if (!url) throw new Error('This drawing cannot be read.');
+      const task = pdfjsLib.getDocument({ url, disableAutoFetch: true, disableStream: true, isEvalSupported: false });
+      try {
+        return { ...floor, page_count: (await task.promise).numPages };
+      } finally {
+        await task.destroy();
+      }
+    }));
+    // Pages hidden, copied or added in Walkthru count as the walk shows them.
+    return summarizeWalkPreview({ floors: counted, pageOrder: bundle.walkthrough?.page_order }).pages || null;
+  } catch {
+    return null;
+  }
+}
+
 /** Where the walk opens: Walkthru's read-only viewer for Project members. */
 export function projectWalkUrl(channel, projectId, walkthroughId) {
   return `${walkthruAppUrl(channel)}/survey-projects/${encodeURIComponent(projectId)}/walks/${encodeURIComponent(walkthroughId)}`;
