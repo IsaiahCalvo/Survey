@@ -2277,6 +2277,9 @@ input[type="text"].spaces-region__name-input:focus-visible {
   width: 212px;
   padding: 6px;
   display: grid;
+  /* A long space name is cut in its box, never wider than the card (KAL-971:
+     it pushed Move off the card's right edge). */
+  grid-template-columns: minmax(0, 1fr);
   gap: 6px;
 }
 
@@ -2321,6 +2324,11 @@ input[type="text"].spaces-region__name-input:focus-visible {
   height: 24px;
   font-size: 12px;
   font-weight: 500;
+}
+
+.spaces-transfer__space .chrome-pill__label {
+  display: block;
+  text-overflow: ellipsis;
 }
 
 /* A full-width pill reads as a field, so its chevron must be easy to see
