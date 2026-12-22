@@ -240,7 +240,9 @@
   color: var(--accent-text); background: transparent;
 }
 .home-filter__option > input[type='radio'] + .home-filter__mark { border-radius: 50%; }
-.home-filter__option > input:checked + .home-filter__mark { border-color: var(--gold); background: var(--gold); }
+/* --accent, not --gold: hub.css sets --gold on .survey-hub only, and this
+   popover hangs from <body>, so a gold pick painted nothing at all. */
+.home-filter__option > input:checked + .home-filter__mark { border-color: var(--accent); background: var(--accent); }
 .home-filter__dot { width: 6px; height: 6px; border-radius: 50%; background: var(--accent-text); }
 .home-filter__option > input:focus-visible + .home-filter__mark { outline: 2px solid var(--focus); outline-offset: 1px; }
 .home-filter__option-text { display: flex; flex-direction: column; min-width: 0; }

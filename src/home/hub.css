@@ -135,7 +135,9 @@ html[data-theme="light"] .survey-hub {
 .survey-hub .nav .nav-count { margin-left: auto; flex: none; font-size: 11px; color: var(--text-3); font-variant-numeric: tabular-nums; }
 .survey-hub .nav button.active .nav-count { color: var(--ink-200); }
 .survey-hub .nav .nav-fold-toggle {
-  position: absolute; top: 50%; right: 3px; width: 24px; height: 24px; margin-top: -12px;
+  /* Centred by its auto margins, so a finger's taller 44px button (states.css)
+     stays on the row instead of hanging 10px below it. */
+  position: absolute; top: 0; bottom: 0; right: 3px; width: 24px; height: 24px; margin: auto 0;
   padding: 0; justify-content: center; gap: 0; border-radius: 4px; color: var(--text-3);
 }
 .survey-hub .nav .nav-fold-toggle:hover { color: var(--text-1); }
@@ -2058,6 +2060,9 @@ html[data-look="suite"] .survey-hub :is(.nav button, .who > button):active {
     gap: 5px;
   }
 
+  /* The review pickers take the full width too, side by side. In half the
+     width they stacked and pushed the date beside them away from its label. */
+  .survey-hub .documents-mobile-detail-facts > [data-doc-review-panel],
   .survey-hub .documents-mobile-detail-facts > div:first-child {
     grid-column: 1 / -1;
   }
@@ -2077,7 +2082,11 @@ html[data-look="suite"] .survey-hub :is(.nav button, .who > button):active {
 
   .survey-hub .documents-mobile-detail-actions {
     display: grid;
-    grid-template-columns: 1fr auto;
+    /* One row however many icons follow Open file: with two fixed columns,
+       Download fell to a second row, cut off by the sheet's foot. */
+    grid-template-columns: 1fr;
+    grid-auto-flow: column;
+    grid-auto-columns: auto;
     gap: 8px;
     margin-top: 14px;
   }
@@ -2091,6 +2100,8 @@ html[data-look="suite"] .survey-hub :is(.nav button, .who > button):active {
   .survey-hub .documents-mobile-detail-actions .documents-preview-share {
     width: auto;
   }
+  /* 16px between two icons, so their 44px touch pads (below) don't overlap. */
+  .survey-hub .documents-mobile-detail-actions .documents-preview-share + .documents-preview-share { margin-left: 8px; }
   .survey-hub .btn.documents-preview-share > svg { width: 18px; height: 18px; }
 
   /* Polish round 2 (2026-10-04): Open file and Share keep their 28px painted

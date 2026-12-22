@@ -16,6 +16,7 @@ import { createPortal } from 'react-dom';
 import { useTooltip } from '../components/Tooltip';
 import { Icon, Avatar, EmptyState } from '../home/HubShell';
 import MenuRows from '../components/MenuRows.jsx';
+import { ListRowsSkeleton } from '../components/Skeleton.jsx';
 import DialogCard, { DIALOG_FIELD_STYLE, DIALOG_LABEL_STYLE } from '../components/DialogCard.jsx';
 import DismissBarrier from '../components/DismissBarrier';
 import MotionPresence from '../components/MotionPresence.jsx';
@@ -416,7 +417,7 @@ function ItemDetail({
         {tab === 'discussion' ? (
           <div className="item-discussion" data-item-discussion>
             {commentStatus === 'loading' && <span role="status" className="meta">Loading comments…</span>}
-            {commentStatus === 'error' && <div role="alert">Could not load comments. <button className="btn" type="button" onClick={refreshComments}>Retry</button></div>}
+            {commentStatus === 'error' && <div role="alert" className="list-load-error">Could not load comments. <button className="btn" type="button" onClick={refreshComments}>Retry</button></div>}
             {commentStatus === 'ready' && comments.length === 0 && <span className="meta item-empty-line">No comments yet.</span>}
             {comments.map((c, idx) => (
               <div key={c.id ?? idx} className="item-comment">
@@ -461,7 +462,7 @@ function ItemDetail({
                 <span className="meta"> · {timeAgo(ev.created_at)}</span>
               </div>
             ))}
-            {activityFailed && <div role="alert">Could not load activity. <button className="btn" type="button" onClick={refreshEvents}>Retry</button></div>}
+            {activityFailed && <div role="alert" className="list-load-error">Could not load activity. <button className="btn" type="button" onClick={refreshEvents}>Retry</button></div>}
             {!activityFailed && events.length === 0 && <span className="meta item-empty-line">Nothing yet.</span>}
           </div>
         )}
@@ -898,14 +899,14 @@ export default function ProjectItemsPanel({
           </div>
         )}
         {data.error && (
-          <div role="alert" className="item-empty-line">
+          <div role="alert" className="item-empty-line list-load-error">
             Could not load {k.many.toLowerCase()}.{listItems.length > 0 ? ' Showing the last loaded list.' : ''}
             <button type="button" className="btn" onClick={data.reload}>Retry</button>
           </div>
         )}
         <div className="project-items__rows slim-scroll" role="list" data-item-rows>
           {data.error && !listItems.length ? null : data.loading && !listItems.length ? (
-            <div className="meta item-empty-line">Loading {k.many.toLowerCase()}…</div>
+            <ListRowsSkeleton rows={4} bare label={`Loading ${k.many.toLowerCase()}…`} />
           ) : visible.length === 0 ? (
             listItems.length === 0 && !archived ? (
               canEdit ? (
