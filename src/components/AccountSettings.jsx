@@ -1508,7 +1508,7 @@ const AccountSettingsForm = ({ isOpen, onClose, initialTab = null }) => {
                 {identityError && <p role="alert" className="account-connected-error">{identityError}</p>}
                 {!identitiesLoaded && (identityError
                   ? <button type="button" className="account-btn-secondary" onClick={() => setIdentityRetry(n => n + 1)}>Retry</button>
-                  : <p role="status">Loading sign-in methods…</p>)}
+                  : <p role="status" className="account-panel-note">Loading sign-in methods…</p>)}
                 {identitiesLoaded && linkedAccountRows({
                   user,
                   identities,

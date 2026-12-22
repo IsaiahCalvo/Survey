@@ -14,7 +14,7 @@
      onCreateProject()     — start the new-project flow
      onCreateTemplate()    — start the new-template flow
 */
-import { useState, useEffect, lazy, Suspense, startTransition } from 'react';
+import { useState, useEffect, useRef, lazy, Suspense, startTransition } from 'react';
 // KAL-963: on a phone, an opened document slides in over the list.
 import { slideScreens } from '../mobile/screenSlide.js';
 import { OPEN_SETTINGS_EVENT } from './openSettings.js';
@@ -35,6 +35,7 @@ import HubLoading from './HubLoading';
 import MotionPresence from '../components/MotionPresence.jsx';
 import { useRailDocumentsNav } from './DocumentsRailNav.jsx';
 import useAutoRetryLoad from './useAutoRetryLoad';
+import { showToast } from '../utils/toast';
 import { installOverlayScrollbars } from '../utils/overlayScrollbars';
 import { TEMPLATE_EDITOR_REQUEST_EVENT, hasTemplateEditorRequest } from './templateEditorRequest';
 const AccountSettings = lazy(() => import('../components/AccountSettings').then(m => ({ default: m.AccountSettings })));
@@ -57,6 +58,8 @@ export default function SurveyHub({
   templates = [],
   documentsInitialLoading = false,
   projectsInitialLoading = false,
+  // True once the server, not this device's copy, has listed the projects.
+  projectsLoaded = false,
   templatesInitialLoading = false,
   projectPreferences = {},
   documentsLoadError = null,
@@ -187,15 +190,27 @@ export default function SurveyHub({
   // An "assigned to you" email links to ?project=&item=&kind= (Nightly
   // 'item-assign-email'): show Projects once signed in; the project list opens
   // the item when that project is listed. The query goes, so a reload stays put.
+  const linkedProjectRef = useRef(null);
   useEffect(() => {
     if (!user || typeof window === 'undefined') return;
     if (new URLSearchParams(window.location.search).has('transfer')) return;
     const link = readItemLink(window.location.href);
     if (!link) return;
     window.history.replaceState(window.history.state, '', withoutItemLink(window.location.href));
+    linkedProjectRef.current = link.projectId;
     requestItemLink(link);
     setTab('projects');
   }, [user]);
+  // A link to a project that is archived, gone or not shared says so. It used
+  // to show the first project in the list as if it were the one asked for (#2194).
+  useEffect(() => {
+    const id = linkedProjectRef.current;
+    if (!id || !projectsLoaded) return;
+    linkedProjectRef.current = null;
+    if (projects.some((project) => project.id === id)) return;
+    requestItemLink(null);
+    showToast('That link’s project is not in your list. It may be in Archive, or not shared with you.', 'info');
+  }, [projects, projectsLoaded, user]);
 
   // The account menu's open state, held here so it survives the loading shell
   // being swapped for the loaded list (HubShell ProfileMenu). A tab switch or

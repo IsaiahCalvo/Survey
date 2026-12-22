@@ -249,6 +249,11 @@ export function makeTooltipBinding(setTooltip) {
       if (e?.buttons) return;
       const isFocus = e?.type === 'focus';
       if (isFocus && !el.matches?.(':focus-visible')) return;
+      // A dialog opened by a tap or a click puts focus on its first control,
+      // and the browser may still call that :focus-visible (New / Import on a
+      // phone left "Close" hanging over the buttons). While the last input was
+      // a press the app draws no focus ring (focusRingSource.js), so no chip.
+      if (isFocus && el.ownerDocument?.documentElement?.getAttribute?.('data-focus-ring') === 'pointer') return;
       // Focus handed back by a closing dialog is not the person moving focus.
       if (isFocus && isQuietFocus(el)) return;
       const paint = () => {

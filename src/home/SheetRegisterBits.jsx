@@ -22,10 +22,11 @@ import {
 } from '../sheets/sheetRegister.js';
 import './sheetRegister.css';
 
+export const hasSheetLine = (info, openItems = 0) => Boolean(info && (info.number || info.revision || info.discipline || Number(openItems)));
+
 export function SheetLine({ info, openItems = 0 }) {
-  if (!info) return null;
+  if (!hasSheetLine(info, openItems)) return null;
   const open = Number(openItems) || 0;
-  if (!info.number && !info.revision && !info.discipline && !open) return null;
   return (
     <span className="sheet-register-line" data-sheet-register-line="">
       {info.number && <span className="sheet-register-number" data-sheet-number="">{info.number}</span>}
