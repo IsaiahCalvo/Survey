@@ -31,7 +31,7 @@ import { dismissToast, showToast } from '../utils/toast';
 import { saveFile } from '../tools/browser.js';
 import {
   ITEM_KINDS, ITEM_SORTS, QUICK_FILTERS, STATUS_GROUPS,
-  allItemTags, describeEvent, filterItems, formatDue, groupCounts, isDueSoon, isOverdue,
+  allItemTags, assigneeOptions, describeEvent, filterItems, formatDue, groupCounts, isDueSoon, isOverdue,
   itemCode, itemsCsv, localDay, parseItemTags, registerFileName, sortItems, statusInfo, statusesFor, timeAgo,
 } from './projectItems.js';
 import {
@@ -94,7 +94,7 @@ function FieldSelect({ label, value, options, onChange, disabled, testId }) {
         disabled={disabled}
         onChange={(e) => onChange(e.target.value)}
       >
-        {options.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
+        {options.map((o) => <option key={o.value} value={o.value}>{o.detail ? `${o.label}, ${o.detail}` : o.label}</option>)}
       </select>
     );
   }
@@ -324,7 +324,7 @@ function ItemDetail({
             testId="item-assignee-select"
             value={item.assignee_id || ''}
             disabled={!canEdit}
-            options={[{ value: '', label: 'Unassigned' }, ...safeMembers.map((m) => ({ value: m.id, label: m.id === userId ? `${m.name || 'Teammate'} (you)` : (m.name || 'Teammate') }))]}
+            options={[{ value: '', label: 'Unassigned' }, ...assigneeOptions(safeMembers, userId)]}
             onChange={(id) => assign(id || null)}
           />
           <span className="item-field-label">Due date</span>
@@ -756,7 +756,7 @@ export default function ProjectItemsPanel({
   const memberOptions = [
     { value: 'all', label: 'Any assignee' },
     { value: 'none', label: 'Unassigned' },
-    ...members.map((m) => ({ value: m.id, label: m.id === userId ? `${m.name} (you)` : m.name })),
+    ...assigneeOptions(members, userId),
   ];
 
   const filtersOn = q || quick.size || groups.size || tagFilter.size || assignee !== 'all';

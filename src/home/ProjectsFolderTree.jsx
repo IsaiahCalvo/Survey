@@ -698,7 +698,7 @@ export default function ProjectsFolderTree({
     const ownerId = proj.user_id ?? user?.id ?? null;
     return projectTeam(proj)
       .filter((id) => id === ownerId || activeIds.has(id))
-      .map((id) => ({ id, name: lookupMember(id)?.name || 'Teammate' }));
+      .map((id) => ({ id, name: lookupMember(id)?.name || 'Teammate', email: lookupMember(id)?.email || '' }));
   };
 
   // Team member-ids for a project — owner first, then real collaborator rows
