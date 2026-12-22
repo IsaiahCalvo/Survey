@@ -3,8 +3,10 @@
 //
 //   node scripts/backup-drill.mjs --linked          # production (CI: backup-drill.yml)
 //   node scripts/backup-drill.mjs --db-url <url>    # any database, e.g. the E2E stack
+//   node scripts/backup-drill.mjs --files <folder>  # a copy database-backup.mjs --fetch unpacked
 //
-// Dumps roles, schema and data with the Supabase CLI, starts a throwaway local
+// Dumps roles, schema and data with the Supabase CLI (or takes them from
+// <folder>), starts a throwaway local
 // stack (its own project_id and 545xx ports, no migrations), restores the dump
 // into it the way Supabase's restore guide does, then checks that every table
 // came back with the row count the dump holds and that row-level security is on
@@ -112,8 +114,8 @@ export function drillConfig(source) {
 function main() {
   const args = process.argv.slice(2);
   const source = args[0] === '--db-url' ? ['--db-url', args[1]] : ['--linked'];
-  if (args[0] !== '--linked' && args[0] !== '--db-url') {
-    throw new Error('usage: backup-drill.mjs --linked | --db-url <url>');
+  if (!['--linked', '--db-url', '--files'].includes(args[0]) || (args[0] !== '--linked' && !args[1])) {
+    throw new Error('usage: backup-drill.mjs --linked | --db-url <url> | --files <folder>');
   }
 
   const work = fs.mkdtempSync(path.join(os.tmpdir(), 'backup-drill-'));
@@ -121,10 +123,15 @@ function main() {
   const files = { roles: path.join(work, 'roles.sql'), schema: path.join(work, 'schema.sql'), data: path.join(work, 'data.sql') };
   let started = false;
   try {
-    log('dumping roles, schema and data');
-    cli(['db', 'dump', ...source, '--role-only', '-f', files.roles]);
-    cli(['db', 'dump', ...source, '-f', files.schema]);
-    cli(['db', 'dump', ...source, '--use-copy', '--data-only', '-f', files.data]);
+    if (args[0] === '--files') {
+      log('taking roles, schema and data from the backup');
+      for (const file of Object.values(files)) fs.copyFileSync(path.join(args[1], path.basename(file)), file);
+    } else {
+      log('dumping roles, schema and data');
+      cli(['db', 'dump', ...source, '--role-only', '-f', files.roles]);
+      cli(['db', 'dump', ...source, '-f', files.schema]);
+      cli(['db', 'dump', ...source, '--use-copy', '--data-only', '-f', files.data]);
+    }
     fs.writeFileSync(files.roles, restorableRoles(fs.readFileSync(files.roles, 'utf8')));
     fs.writeFileSync(files.data, withoutEmptyCopies(fs.readFileSync(files.data, 'utf8')));
     const expected = countCopyRows(fs.readFileSync(files.data, 'utf8'));

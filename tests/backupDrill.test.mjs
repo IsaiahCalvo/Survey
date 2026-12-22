@@ -38,5 +38,6 @@ test('drillConfig moves the stack off the dev and E2E ports and project id', () 
 test('backup drill workflow never uploads the dump', () => {
   const yml = fs.readFileSync(new URL('../.github/workflows/backup-drill.yml', import.meta.url), 'utf8');
   assert.doesNotMatch(yml, /upload-artifact/);
-  assert.match(yml, /backup-drill\.mjs --linked/);
+  assert.match(yml, /source=\(--files .*source=\(--linked\)/);
+  assert.match(yml, /backup-drill\.mjs "\$\{source\[@\]\}"/);
 });
