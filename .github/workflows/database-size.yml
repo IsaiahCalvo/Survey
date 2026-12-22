@@ -17,7 +17,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     env:
-      STEP: check
+      STEP: apply
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
