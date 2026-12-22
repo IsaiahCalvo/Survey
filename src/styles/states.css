@@ -634,6 +634,12 @@ html[data-look="suite"] .chrome-icon-btn:not(:disabled):active > .history-round-
   [data-drag-lifted] * {
     cursor: grabbing !important;
   }
+  /* The whole drag, over anything (suite rule): a row held inside its list
+     does not follow the pointer past the end, so the pointer leaves it. */
+  body.drag-rearrange-dragging,
+  body.drag-rearrange-dragging * {
+    cursor: grabbing !important;
+  }
   [data-drag-lifted] :not(
     [data-drag-keep-fill], [data-drag-keep-fill] *,
     [title='Edit color'], [title='Edit color'] *, [aria-label='Edit color'], [aria-label='Edit color'] *,

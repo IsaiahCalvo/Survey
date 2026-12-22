@@ -190,6 +190,8 @@ const SURVEY_MARKER_STEP_FIELDS = {
   'survey-marker:tracking': ['tracking'],
   'survey-marker:place': ['building', 'wing', 'floor', 'location'],
   'survey-marker:note': ['note'],
+  // Every marker of the category whose place changed (context.annotationIds).
+  'survey-marker:reorder': ['surveyMarkerOrder'],
 };
 
 function withStepFields(marker, target, reason) {
@@ -287,7 +289,12 @@ export function scopeLegacyRestoreToOwnSlices(meta, currentState, target, { dire
     const id = context.annotationId != null ? String(context.annotationId) : null;
     const targetMarkers = target.surveyMarkers || {};
     if (id && hasOwnKey(SURVEY_MARKER_STEP_FIELDS, reason) && hasOwnKey(out.surveyMarkers, id) && hasOwnKey(targetMarkers, id)) {
-      out.surveyMarkers = { ...out.surveyMarkers, [id]: withStepFields(out.surveyMarkers[id], targetMarkers[id], reason) };
+      const ids = Array.isArray(context.annotationIds) ? context.annotationIds.map(String) : [id];
+      out.surveyMarkers = { ...out.surveyMarkers };
+      for (const markerId of ids) {
+        if (!hasOwnKey(out.surveyMarkers, markerId) || !hasOwnKey(targetMarkers, markerId)) continue;
+        out.surveyMarkers[markerId] = withStepFields(out.surveyMarkers[markerId], targetMarkers[markerId], reason);
+      }
       if (hasOwnKey(current, 'pendingSurveyMarkerUi')) out.pendingSurveyMarkerUi = current.pendingSurveyMarkerUi;
       else delete out.pendingSurveyMarkerUi;
     } else if (id) {

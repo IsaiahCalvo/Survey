@@ -2494,6 +2494,7 @@ const SurveySpacesRail = ({
 
     const reorderedMarkers = moveItemById(orderedMarkers, activeId, overId);
     if (reorderedMarkers === orderedMarkers) return;
+    checkpointSurveyAnswer?.(activeId, 'reorder', reorderedMarkers.map((marker) => marker.id));
 
     setSurveyMarkers(prev => {
       let changed = false;
@@ -2516,7 +2517,7 @@ const SurveySpacesRail = ({
 
       return changed ? next : prev;
     });
-  }, [setSurveyMarkers]);
+  }, [checkpointSurveyAnswer, setSurveyMarkers]);
 
   /* Owner 2026-10-27: slide a category or Survey Marker row left for its
      actions - the same ones, rules and delete paths as its right-click menu.
