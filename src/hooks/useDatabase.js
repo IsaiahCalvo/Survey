@@ -19,6 +19,7 @@ import { isScopedRequestCurrent } from './scopedRequestGuard.js';
 import { subscribeLibraryChange, subscribeTemplatesChange } from './libraryChangeBus.js';
 import { documentNameSequence, renameRows, subscribeDocumentNames, withRenamesSince } from './documentNameBus.js';
 import { mergeOwnAndSharedTemplateRows, isSharedTemplateRow } from '../services/sharedTemplates.js';
+import { createTemplateRowSaver } from '../services/templateMerge.js';
 import { storageDownloads } from '../services/storageDownloads.js';
 import { replaceDocumentFile } from '../services/documentFileReplace.js';
 import { pdfByteCache, readPdfThroughCache, bindPdfCacheToAuth, seedPdfCacheFromUpload, pdfCacheStamp, pdfCacheKey, pdfCacheInfoSize, isStorageRefusal } from '../services/pdfByteCache.js';
@@ -764,6 +765,7 @@ export const useTemplates = ({ listCache = false } = {}) => {
   const initialLoading = loadedTemplateScopeKey !== templateScopeKey;
   const templateScopeKeyRef = useRef(templateScopeKey);
   const templateRequestRef = useRef(0);
+  const templateRowSaverRef = useRef(null);
   templateScopeKeyRef.current = templateScopeKey;
   const [error, setError] = useState(null);
   const showingCached = useLibraryListCache({
@@ -905,16 +907,25 @@ export const useTemplates = ({ listCache = false } = {}) => {
     }
   };
 
-  const updateTemplate = async (id, updates) => {
+  // `base`: the config this edit started from. With it, only what changed
+  // since then is written, on top of what the row holds now, so an edit made
+  // meanwhile by someone else stays (services/templateMerge.js).
+  const updateTemplate = async (id, updates, { base = null } = {}) => {
     try {
-      const { data, error } = await supabase
-        .from('templates')
-        .update(updates)
-        .eq('id', id)
-        .select()
-        .single();
-
-      if (error) throw error;
+      let data;
+      if (base && updates?.config) {
+        if (!templateRowSaverRef.current) templateRowSaverRef.current = createTemplateRowSaver();
+        data = await templateRowSaverRef.current({ client: supabase, id, updates, base });
+      } else {
+        const { data: row, error } = await supabase
+          .from('templates')
+          .update(updates)
+          .eq('id', id)
+          .select()
+          .single();
+        if (error) throw error;
+        data = row;
+      }
       // A template shared with me keeps its "shared with me" mark. The ref is
       // patched at once so a snapshot save right behind this edit keeps it.
       const patch = (list) => list.map((t) => {
@@ -964,12 +975,21 @@ export const useTemplates = ({ listCache = false } = {}) => {
     }
   };
 
+  // What the database holds now for these rows of mine, for a save to build on.
+  const readTemplateRows = async (ids) => {
+    const { data, error } = await readLibraryIdChunks(ids, (chunk) => supabase
+      .from('templates').select('id, name, config, updated_at').in('id', chunk));
+    if (error) throw error;
+    return data || [];
+  };
+
   return {
     templates,
     loading,
     initialLoading,
     showingCached,
     error,
+    readTemplateRows,
     createTemplate,
     updateTemplate,
     deleteTemplate,

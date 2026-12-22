@@ -53,7 +53,8 @@ import { deviceFilesOn, keepFileOnDevice, openDeviceFile, saveDeviceFileToAccoun
 import { moveOrCopyDocumentsAtomically, parseDocumentBatchRecovery } from './home/documentBatchOperations.js';
 import { isTemplatePlanError, mapAuthoritativeTemplateRows, persistTemplateSnapshot, templatePlanError } from './home/templatePersistence.js';
 import { recordDocumentOpened } from './home/homeLibraryData.js';
-import { ownerDisplayName, parkForeignLocalExcelPath, sameTemplateConfig, sharedFromRow, splitTemplatesForSave, stripSharedFields } from './services/sharedTemplates.js';
+import { sameTemplateContent } from './services/templateMerge.js';
+import { ownerDisplayName, parkForeignLocalExcelPath, sharedFromRow, splitTemplatesForSave, stripSharedFields } from './services/sharedTemplates.js';
 import { useAuth } from './contexts/AuthContext';
 import { useMSGraph } from './contexts/MSGraphContext';
 import OfficeDriveImportDialog from './components/OfficeDriveImportDialog.jsx';
@@ -254,6 +255,7 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
     updateTemplate: updateSupabaseTemplate,
     deleteTemplate: deleteSupabaseTemplate,
     replaceTemplates: replaceSupabaseTemplates,
+    readTemplateRows: readSupabaseTemplateRows,
     refetch: refetchTemplates
   } = useTemplates({ listCache: true });
 
@@ -2019,14 +2021,17 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
   // Save the changes made to templates shared with me, each to its own row
   // (the database lets an editor collaborator update it; useTemplates keeps
   // the saved row marked as shared).
-  const persistSharedTemplateEdits = async (sharedTemplates) => {
+  const persistSharedTemplateEdits = async (sharedTemplates, bases = {}) => {
     const viewOnlyChanged = [];
     for (const template of sharedTemplates || []) {
       const row = (supabaseRowsRef.current || []).find((r) => r?.id === template.supabaseId);
       if (!row) continue;
       const storedConfig = row.config && typeof row.config === 'object' ? row.config : {};
       const nextConfig = { ...storedConfig, ...stripSharedFields(template) };
-      if (sameTemplateConfig(storedConfig, nextConfig)) continue;
+      // What my edit started from: only my changes since then are written, so
+      // the owner's work in the meantime stays.
+      const base = bases[template.id]?.base ? { ...storedConfig, ...stripSharedFields(bases[template.id].base) } : storedConfig;
+      if (sameTemplateContent(base, nextConfig)) continue;
       if (!template.sharedFrom?.canEdit) {
         viewOnlyChanged.push(template.name || 'A shared template');
         continue;
@@ -2035,7 +2040,7 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
         name: template.name || row.name,
         config: nextConfig,
         updated_at: new Date().toISOString(),
-      });
+      }, { base });
     }
     if (viewOnlyChanged.length) {
       showToast(
@@ -2047,8 +2052,10 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
     }
   };
 
-  // Persist templates to Supabase
-  const persistTemplates = async (templatesToSave) => {
+  // Persist templates to Supabase. `editBases`: what each template was when
+  // the editor started from it ({ [id]: { base, raw } }); a caller that builds
+  // on the list on screen passes none and that list is the base.
+  const persistTemplates = async (templatesToSave, editBases = null) => {
     if (!user) {
       return;
     }
@@ -2061,7 +2068,11 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
       // The snapshot's answer keeps the shared rows (useTemplates), with any
       // edit saved just above already in them.
       const { own, shared } = splitTemplatesForSave(templatesToSave);
-      await persistSharedTemplateEdits(shared);
+      const bases = {
+        ...Object.fromEntries(mapAuthoritativeTemplateRows(supabaseRowsRef.current).map((t) => [t.id, { base: t }])),
+        ...editBases,
+      };
+      await persistSharedTemplateEdits(shared, bases);
       // The people I share a template with see my name on it.
       const ownerName = ownerDisplayName(user);
       const withResolvedRows = own.map((template) => ({
@@ -2073,7 +2084,12 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
         ownerId: user.id,
         templates: withResolvedRows,
         persist: replaceSupabaseTemplates,
-      });
+        bases,
+        readRows: readSupabaseTemplateRows,
+        onMerged: (names) => showToast(names.length === 1
+          ? `Someone else changed ${names[0]} too. Both changes are kept.`
+          : `Someone else changed ${names.length} of these templates too. All the changes are kept.`, 'info'),
+      }) || supabaseRowsRef.current || [];
       supabaseRowsRef.current = freshRows;
       return freshRows;
     } catch (err) {
@@ -3390,13 +3406,13 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
     notifyLibraryChanged();
   };
 
-  const hubSaveTemplates = async (nextTemplates) => {
+  const hubSaveTemplates = async (nextTemplates, editBases = null) => {
     if (!Array.isArray(nextTemplates)) return;
     try {
       if (user) {
         // Kal Voe suite (KAL-585, flag 'suite'): every named Category saves
         // itself into the library and keeps a link to its entry.
-        const freshRows = await persistTemplates(await linkTemplatesForSave(nextTemplates, { userId: user.id }));
+        const freshRows = await persistTemplates(await linkTemplatesForSave(nextTemplates, { userId: user.id }), editBases);
         updateTemplates(mapAuthoritativeTemplateRows(freshRows));
       } else {
         localStorage.setItem('templates', JSON.stringify(nextTemplates));
