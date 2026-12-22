@@ -92,6 +92,18 @@ test("a callout leader leaving straight down pushes the pair off it (owner: neve
   assert.equal(p.side, 'above');
 });
 
+test('KAL-975: a callout in the page corner keeps both buttons on the page, off its leader', () => {
+  // A 393 px phone: the box at the foot and right edge, the leader on its left.
+  const area = { left: 6, top: 6, right: 324, bottom: 326 };
+  const mark = { left: 211, right: 276, top: 313, bottom: 332 };
+  const leader = [{ a: { x: 178, y: 297 }, b: { x: 200, y: 312 } }, { a: { x: 200, y: 312 }, b: { x: 211, y: 322 } }];
+  const p = placeBesideMark({ mark, width: PAIR_W, height: PAIR_H, area, avoid: leader });
+  assert.ok(p.left >= area.left && p.left + PAIR_W <= area.right, `left ${p.left}`);
+  assert.ok(p.top >= area.top && p.top + PAIR_H <= mark.top, `top ${p.top}`);
+  const r = { left: p.left, right: p.left + PAIR_W, top: p.top, bottom: p.top + PAIR_H };
+  assert.ok(!leader.some((s) => segmentIntersectsRect(s.a, s.b, r)));
+});
+
 test('with no room above or below, it goes beside the mark', () => {
   const area = rect(0, 0, 1000, 300);
   const mark = rect(200, 40, 400, 260);
