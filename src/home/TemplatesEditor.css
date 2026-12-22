@@ -523,7 +523,8 @@ html[data-look='suite'] .ed-scope .swipe-row .chrome-pill[data-state='open'] { b
 .survey-hub .templates-save-error { width: 0; white-space: nowrap; color: var(--danger-text); font-size: 12px; line-height: 1.35; }
 .ed-scope .templates-mobile-save-error {
   display: none;
-  position: absolute; z-index: 20; top: 6px; left: 12px; right: 12px;
+  /* At the foot: the "Failed to save templates." toast lands at the top. */
+  position: fixed; z-index: 20; bottom: calc(12px + env(safe-area-inset-bottom, 0px)); left: 12px; right: 12px;
   padding: 6px 10px; text-align: center;
   color: var(--text-1); font-size: 12px; line-height: 1.35;
   background: linear-gradient(var(--alert-danger-bg), var(--alert-danger-bg)), var(--surface-2);
