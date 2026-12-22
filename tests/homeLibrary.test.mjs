@@ -124,3 +124,10 @@ test('flags and migration: each Home extra has its own flag and a row, stable si
   // No direct writes to document_opens (only the definer function).
   assert.doesNotMatch(sql, /GRANT [^;]*INSERT[^;]*ON public\.document_opens/);
 });
+
+test('Documents search ignores accents both ways (#2529)', () => {
+  assert.ok(matchesHomeSearch('P43 café.pdf', [], 'cafe'));
+  assert.ok(matchesHomeSearch('cafe.pdf', [], 'CAFÉ'));
+  assert.ok(matchesHomeSearch('x.pdf', ['Électrique'], 'elec'));
+  assert.ok(!matchesHomeSearch('x.pdf', null, 'cafe'));
+});

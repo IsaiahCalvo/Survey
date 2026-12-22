@@ -113,7 +113,7 @@ test('the rows below sit where they would with no fold, open or shut', () => {
   assert.match(HUB_CSS, /\.survey-hub \.nav-docs-fold \.home-nav-section \{ padding-top: 2px; \}/);
   // The chevron's 24px button lies over the row's 30px right padding.
   assert.match(HUB_CSS, /\.survey-hub \.nav \.nav-docs-row > button:first-child \{ padding-right: 30px; \}/);
-  assert.match(HUB_CSS, /\.nav-fold-toggle \{\s*position: absolute; top: 50%; right: 3px; width: 24px; height: 24px; margin-top: -12px;/);
+  assert.match(HUB_CSS, /\.nav-fold-toggle \{\s*[^}]*position: absolute; top: 0; bottom: 0; right: 3px; width: 24px; height: 24px; margin: auto 0;/);
   // One highlight at a time still holds with the new structure.
   assert.match(LIB_CSS, /\.nav-docs-row:has\(\+ \.nav-docs-fold \.home-nav-item\.active\) > button\.active \{ background: transparent; font-weight: 600; \}/);
   assert.doesNotMatch(LIB_CSS, /button\.active:has\(\+ \* \.home-nav-item\.active\)/);

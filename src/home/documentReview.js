@@ -7,6 +7,8 @@
 // name, Status and Owner in the preview, and chips above the list.
 // Pure: no React, no Supabase, so node tests import it.
 
+import { readLibraryListCache, writeLibraryListCache } from '../hooks/libraryListCache.js';
+
 export const REVIEW_STATUSES = Object.freeze([
   { id: 'needs-review', label: 'Needs review', tone: 'amber' },
   { id: 'in-progress', label: 'In progress', tone: 'blue' },
@@ -77,6 +79,36 @@ export function countMarkups(annotationsByPage, surveyMarkers) {
   }
   n += Object.values(surveyMarkers || {}).filter(Boolean).length;
   return n;
+}
+
+// --- The device's copy ---------------------------------------------------
+// The marks line sits under a name. It used to arrive a few seconds after the
+// list and push every row below it down, so the last answer is kept here, per
+// person, and the list paints with it at once. It lives with the home lists'
+// own device copies, so signing out clears it with them.
+
+const REVIEW_CACHE_KIND = 'reviews';
+
+export function readCachedReviews(userId, options) {
+  return mapReviewRows(readLibraryListCache(userId, REVIEW_CACHE_KIND, options) || []);
+}
+
+export function writeCachedReviews(userId, reviews, options) {
+  writeLibraryListCache(userId, REVIEW_CACHE_KIND, [...(reviews || [])].map(([id, r]) => ({
+    document_id: id, status: r?.status, owner_id: r?.ownerId, owner_name: r?.ownerName, markup_count: r?.markupCount,
+  })), options);
+}
+
+/**
+ * How tall a list row will be, for the browser to hold its place before it
+ * draws it: the name, then the sheet line and the review line when they show.
+ */
+export function ledgerRowHeight({ pad, thumb, sheetLine = false, review = null }) {
+  const reviewLine = !review ? 0
+    : review.ownerName ? 21
+      : reviewStatus(review.status) ? 19
+        : markupCountLabel(review.markupCount) ? 18 : 0;
+  return Math.max(thumb, 2 * pad + 18 + (sheetLine ? 18 : 0) + reviewLine);
 }
 
 // --- Server (the client is passed in, so tests can fake it) -------------

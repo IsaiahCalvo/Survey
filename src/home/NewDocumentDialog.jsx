@@ -13,6 +13,7 @@ import DialogCard, { DIALOG_FIELD_STYLE, DIALOG_LABEL_STYLE } from '../component
 import ValueSelect from '../components/ValueSelect.jsx';
 import Spinner from '../components/Spinner';
 import { C } from '../uiPalette';
+import './paperTemplates.css';
 import { isPhoneLayout } from '../utils/layoutMode.js';
 import { readUnits } from '../utils/annotationPreferences.js';
 import { isFeatureOn } from '../featureFlags.js';
@@ -24,12 +25,6 @@ const ORIENTATIONS = [
   { id: 'portrait', label: 'Portrait' },
   { id: 'landscape', label: 'Landscape' },
 ];
-
-const choiceStyle = (on) => ({
-  flex: 1, minHeight: 32, padding: '0 10px', borderRadius: 'var(--radius-sm)', cursor: 'pointer',
-  border: `1px solid ${on ? C.gold : C.ruleStrong}`, background: on ? C.pressed : 'transparent',
-  color: on ? C.ink : C.inkSoft, fontSize: 12, fontWeight: on ? 600 : 500, fontFamily: 'inherit',
-});
 
 // The sketch's paper, drawn with CSS so nothing heavy runs per keystroke.
 function paperBackground(paper) {
@@ -57,8 +52,7 @@ function ChoiceRow({ label, options, value, onChange, disabled }) {
             role="radio"
             aria-checked={value === o.id}
             disabled={disabled}
-            className="dialog-touch-pad"
-            style={choiceStyle(value === o.id)}
+            className={`dialog-touch-pad paper-template-choice${value === o.id ? ' is-picked' : ''}`}
             onClick={() => onChange(o.id)}
           >
             {o.label}
@@ -196,7 +190,7 @@ export default function NewDocumentDialog({ existingNames = [], onCreate, onClos
           </div>
           <ChoiceRow label="Orientation" options={ORIENTATIONS} value={orientation} onChange={setOrientation} disabled={busy} />
           <ChoiceRow label="Paper" options={BLANK_PAPERS} value={paper} onChange={setPaper} disabled={busy} />
-          {error ? <p role="alert" style={{ margin: 0, color: 'var(--danger)', fontSize: 12 }}>{error}</p> : null}
+          {error ? <p role="alert" style={{ margin: 0, color: 'var(--danger-text)', fontSize: 12 }}>{error}</p> : null}
         </div>
       </DialogCard>
     </BodyPortal>

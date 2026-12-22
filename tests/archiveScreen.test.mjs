@@ -18,6 +18,7 @@ import {
   buildBulkFailureMessage,
   buildBulkOutcomeMessage,
   daysRemainingLabel,
+  fileSizeLabel,
   defaultExpandedIds,
   defaultPreviewCollapsedIds,
   filterArchiveItems,
@@ -1001,4 +1002,11 @@ test('restoring announces the change so live lists refetch without a reload', ()
   const bus = readFileSync(new URL('../src/hooks/libraryChangeBus.js', import.meta.url), 'utf8');
   assert.match(bus, /export function subscribeLibraryChange/);
   assert.match(bus, /export function notifyLibraryChanged/);
+});
+
+test('Archive shows a file size in the words Documents uses (#2607)', () => {
+  assert.equal(fileSizeLabel(1048576), '1.05 MB');
+  assert.equal(fileSizeLabel(1500000000), '1.50 GB');
+  assert.equal(fileSizeLabel(23183), '23.2 KB');
+  assert.equal(fileSizeLabel(0), '—');
 });

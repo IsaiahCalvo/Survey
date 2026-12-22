@@ -109,9 +109,10 @@ export function docFacts({
 }
 
 export function formatBytes(n) {
-  if (n < 1024) return `${n} B`;
-  if (n < 1024 * 1024) return `${Math.round(n / 1024)} KB`;
-  return `${(n / 1024 / 1024).toFixed(1)} MB`;
+  // Counted in thousands, as the Documents list does (#2607).
+  if (n < 1e3) return `${n} B`;
+  if (n < 1e6) return `${Math.round(n / 1e3)} KB`;
+  return `${(n / 1e6).toFixed(1)} MB`;
 }
 
 const cell = (v) => {

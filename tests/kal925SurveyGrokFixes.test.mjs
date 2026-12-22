@@ -161,7 +161,7 @@ test('#2487: every place a project is made or renamed keeps the limit', () => {
   const tree = read('src/home/ProjectsFolderTree.jsx');
   assert.match(tree, /maxLength: PROJECT_NAME_MAX,/);
   assert.match(tree, /defaultValue=\{open\.name\}\n\s*maxLength=\{PROJECT_NAME_MAX\}/);
-  assert.match(tree, /maxLength=\{renameTarget\?\.kind === 'file' \? undefined : PROJECT_NAME_MAX\}/);
+  assert.match(tree, /maxLength=\{renameTarget\?\.kind === 'file' \? DOCUMENT_NAME_MAX : PROJECT_NAME_MAX\}/);
   assert.match(read('src/home/BulkModals.jsx'), /maxLength=\{maxLength\}/);
   assert.match(read('src/projectAccess/projectAccess.js'), /export const NAME_MAX = PROJECT_NAME_MAX;/);
   const dash = read('src/Dashboard.jsx');
