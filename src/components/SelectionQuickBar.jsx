@@ -54,9 +54,11 @@ import { LINE_STYLE_SAMPLE_ICONS, lineStyleOptionsWith } from '../utils/lineStyl
 import { setPropertiesPanelOpen, usePropertiesPanelOpen } from '../utils/propertiesPanelStore.js';
 import {
   QUICK_BAR_FONT_FAMILIES,
+  QUICK_BAR_MARGIN,
   QUICK_BAR_WIDTHS,
   QUICK_BAR_OPACITIES,
   computeSelectionQuickBarPosition,
+  fitSelectionQuickBar,
   isQuickBarWidth,
   nextTextAlign,
   planSelectionQuickBar,
@@ -386,6 +388,7 @@ export default function SelectionQuickBar({
         const phoneNow = phoneRef.current;
         const dockedNow = phoneNow || (dockOnRef.current && isSelectionBarDocked());
         const bounds = viewerBounds(phoneNow);
+        if (bounds) fitSelectionQuickBar(bar, bounds.right - bounds.left - 2 * QUICK_BAR_MARGIN);
         const placed = computeSelectionQuickBarPosition({
           dock: dockedNow ? dockedBarPosition(phoneNow ? aboveOwnPinnedDock(bounds) : bounds, bar.offsetWidth, bar.offsetHeight) : null,
           selectionRect: selection.frame,
@@ -1046,8 +1049,8 @@ export default function SelectionQuickBar({
   if (!markerActionsHidden) groups.push(
     <span key="actions" className="selection-quick-bar__group">
       {onComment && items.length === 1 && button('Comment', 'comment', () => onComment(items[0]), { 'data-selection-quick-comment': 'true' })}
-      {plan?.duplicate && button('Duplicate', 'duplicate', () => runKey('duplicate'))}
-      {plan?.remove && button('Delete', 'trash', () => runKey('delete'))}
+      {plan?.duplicate && button('Duplicate', 'duplicate', () => runKey('duplicate'), { 'data-selection-quick-duplicate': '' })}
+      {plan?.remove && button('Delete', 'trash', () => runKey('delete'), { 'data-selection-quick-delete': '' })}
     </span>,
   );
   if (markerCard && onOpenSurveyMarker) {
@@ -1068,7 +1071,7 @@ export default function SelectionQuickBar({
   if (plan?.more && (!phone || phoneMoreOn)) {
     groups.push(
       <span key="more" className="selection-quick-bar__group">
-        {button('More', 'more', openMore, { 'aria-haspopup': 'menu' })}
+        {button('More', 'more', openMore, { 'aria-haspopup': 'menu', 'data-selection-quick-more': '' })}
       </span>,
     );
   }
