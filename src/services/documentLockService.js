@@ -76,7 +76,8 @@ export async function fetchDocumentLockState(documentId, client = supabase) {
  * @returns {() => void}
  */
 export function subscribeDocumentLockState(documentId, onChange, client = supabase) {
-  if (!documentId || typeof onChange !== 'function' || typeof client?.channel !== 'function') {
+  if (!documentId || isDeviceDocumentId(documentId)
+    || typeof onChange !== 'function' || typeof client?.channel !== 'function') {
     return () => {};
   }
   let cancelled = false;

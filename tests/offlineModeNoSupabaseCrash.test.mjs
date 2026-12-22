@@ -40,3 +40,11 @@ test('presence upsert / remove are no-ops without supabase', async () => {
     assert.match(head, /if \(!documentId \|\| !userId \|\| !supabase\) return \{ success: false \};/, fn);
   }
 });
+
+test('YDocProvider shared-state effect returns before subscribing for a file on this device only', () => {
+  const src = read('components/collab/YDocProvider.jsx');
+  const start = src.indexOf("if (!docId) { setIsDocShared(false); return undefined; }");
+  const channelAt = src.indexOf('.channel(`ydoc-shared-state:', start);
+  const body = src.slice(start, channelAt);
+  assert.match(body, /if \(isDeviceDocumentId\(docId\)\) \{ setIsDocShared\(false\); return undefined; \}/);
+});
