@@ -22,6 +22,7 @@
 // animated — rows 2 and 3 centre under the icons (rowStart is gone). The
 // "same spot in every state" tests stay.
 import test from 'node:test';
+import { readFileSync } from 'node:fs';
 import assert from 'node:assert/strict';
 import {
   COMPACT_ORDER,
@@ -448,25 +449,26 @@ test('Test 41: the text bar\'s width at each step (fixed CSS widths, checked liv
 
 test('Test 41: which step the text bar takes for the room it has', () => {
   // span = the row's uncovered width (between the rails, less any open panel).
-  // A step fits when its controls + 2 * 10 inset + 34 caption room <= span.
+  // A step fits when its controls + 2 * 10 inset + 34 caption room + 48 for
+  // the Aa after them <= span.
   const table = [
     [1344, 'full'], // 1440 window
-    [656, 'full'], // 752: the narrowest window that keeps the full bar
-    [655, 'tight'],
-    [625, 'tight'], // 721: one px above the phone switch
-    [608, 'tight'],
-    [607, 'fold-vertical'],
-    [577, 'fold-vertical'],
-    [576, 'fold-align'],
-    [546, 'fold-align'],
-    [545, 'short-font'],
-    [518, 'short-font'],
-    [517, 'fold-style'],
-    [461, 'fold-style'],
-    [460, 'one-colour'],
-    [383, 'one-colour'],
-    [382, 'no-caption'],
-    [349, 'no-caption'],
+    [704, 'full'], // 800: the narrowest window that keeps the full bar
+    [703, 'tight'],
+    [673, 'tight'], // 769
+    [656, 'tight'],
+    [655, 'fold-vertical'],
+    [625, 'fold-vertical'],
+    [624, 'fold-align'],
+    [594, 'fold-align'],
+    [593, 'short-font'],
+    [566, 'short-font'],
+    [565, 'fold-style'],
+    [509, 'fold-style'],
+    [508, 'one-colour'],
+    [431, 'one-colour'],
+    [430, 'no-caption'],
+    [397, 'no-caption'],
   ];
   for (const [span, step] of table) {
     const plan = planTextRowStep(span);
@@ -477,8 +479,8 @@ test('Test 41: which step the text bar takes for the room it has', () => {
   assert.deepEqual(planTextRowStep(129), { step: 'no-caption', index: 7, width: 329, fits: false });
   // Callout text: tight already fits where fold-vertical would be needed, so
   // fold-vertical (a no-op for it) is never chosen.
-  assert.equal(planTextRowStep(525, { verticalAlign: false }).step, 'tight');
-  assert.equal(planTextRowStep(524, { verticalAlign: false }).step, 'fold-align');
+  assert.equal(planTextRowStep(573, { verticalAlign: false }).step, 'tight');
+  assert.equal(planTextRowStep(572, { verticalAlign: false }).step, 'fold-align');
   // Never steps back up as the room shrinks (no flip-flop as a window narrows).
   let last = 0;
   for (let span = 1400; span >= 300; span -= 1) {
@@ -498,16 +500,20 @@ test('Test 41: the text bar fits every desktop width from 721px up', () => {
     const span = width - 2 * DESKTOP_RAIL_WIDTH;
     const plan = planTextRowStep(span);
     assert.ok(plan.fits, `${width}px`);
-    // ...and only ever needs the first step (tighter gutters) to do it.
-    assert.ok(plan.index <= 1, `${width}px uses ${plan.step}`);
+    // ...and needs at most the second step (top / middle / bottom as one pill).
+    assert.ok(plan.index <= 2, `${width}px uses ${plan.step}`);
   }
-  // With the Pages (224) or Survey (272) panel open, it still fits all the
-  // way down to 721px.
-  for (const panel of [224, 272]) {
-    for (let width = ROWS_TUNED_MIN_WIDTH + 1; width <= 1440; width += 1) {
+  // With the Pages panel (224) open it still fits all the way down to 721px,
+  // and with the Survey panel (272) down to 765px. (This used to say 721px for
+  // both, but it did not count the Aa, which was the part cut off.)
+  for (const [panel, from] of [[224, ROWS_TUNED_MIN_WIDTH + 1], [272, 765]]) {
+    for (let width = from; width <= 1440; width += 1) {
       assert.ok(planTextRowStep(width - 2 * DESKTOP_RAIL_WIDTH - panel).fits, `${width}px beside a ${panel}px panel`);
     }
   }
+  // KAL-975: a 768px tablet, where the Aa used to run off the right end.
+  const tablet = planTextRowStep(768 - 2 * DESKTOP_RAIL_WIDTH);
+  assert.ok(ROW_INSET + TEXT_ROW_CAPTION_ROOM + tablet.width + 48 + ROW_INSET <= 768 - 2 * DESKTOP_RAIL_WIDTH);
   // The planned left edge keeps the controls inside the row.
   const span = rowSpan(721, { rightPanel: 272 });
   const plan = planTextRowStep(span.usableRight - span.usableLeft);
@@ -529,4 +535,14 @@ test('Test 41: the desktop rows fit down to 588px; the screen, not the window, p
   // Export.
   const plan = planTopBar(bar(ROWS_TUNED_MIN_WIDTH + 1));
   assert.ok(plan.clusterLeft + 96 + WIDEST_SUBTOOLS_WIDTH + EDGE_CLEARANCE <= ROWS_TUNED_MIN_WIDTH + 1 - 38);
+});
+
+test('KAL-975: the text bar is looked up where it is drawn, and planned from the row it shares', () => {
+  const hook = readFileSync(new URL('../src/hooks/useResponsiveToolbar.js', import.meta.url), 'utf8');
+  const shell = readFileSync(new URL('../src/AppShell.jsx', import.meta.url), 'utf8');
+  // It moved into row 2 on 2026-10-26; the old lookup found nothing, so the
+  // steps never ran.
+  assert.match(shell, /data-text-row-step=\{textRowLookNow\.step\}/);
+  assert.match(hook, /querySelector\('\[data-text-row-step\]'\)/);
+  assert.match(hook, /const span = usableRowSpan\(rowRect\);\s*\/\/ Owner Test 41/);
 });

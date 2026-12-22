@@ -2424,7 +2424,13 @@ async function buildRawAnnotationMetadataById(rawPdfBytes) {
         const fillOpacity = readPdfLibNumber(dict.get(PDFName.of('FillOpacity')));
         const rotation = readPdfLibNumber(dict.get(PDFName.of('Rotate')));
         const intent = normalizePdfNameToken(readPdfLibText(dict.get(PDFName.of('IT'))));
-        const lineEndings = normalizePdfLineEndings(readPdfLibNameArray(dict.get(PDFName.of('LE'))));
+        // A FreeText callout has one leader, so its /LE is a single name.
+        const singleLineEnding = dict.get(PDFName.of('LE')) instanceof PDFName
+          ? normalizePdfNameToken(readPdfLibText(dict.get(PDFName.of('LE'))))
+          : null;
+        const lineEndings = singleLineEnding
+          ? [singleLineEnding, 'None']
+          : normalizePdfLineEndings(readPdfLibNameArray(dict.get(PDFName.of('LE'))));
         const lineCoordinates = readPdfLibNumberArray(dict.get(PDFName.of('L')));
         const vertices = readPdfLibNumberArray(dict.get(PDFName.of('Vertices')));
         const calloutLine = readPdfLibNumberArray(dict.get(PDFName.of('CL')));
@@ -2716,6 +2722,8 @@ function applyRawMetadataToAnnotation(annotation, rawMetadata) {
     // reason the borderStyle fix above handles. Falls back to pdf.js's
     // borderWidth only when raw isn't available.
     borderWidth: Number.isFinite(rawMetadata.borderWidth) ? rawMetadata.borderWidth : annotation.borderWidth,
+    // pdf.js says 0 both for "no border" and for "the file does not say".
+    borderWidthUnstated: !Number.isFinite(rawMetadata.borderWidth),
     opacity:
       rawMetadata.opacity
       ?? rawMetadata.CA
@@ -2937,7 +2945,9 @@ function convertStampToImageProxy(annotation, viewport, scale, appearanceDataUrl
   if (typeof appearanceDataUrl !== 'string') return null;
   const rect = convertPdfRectToViewportRect(annotation.rect, viewport, scale);
   if (!rect || rect.width <= 0 || rect.height <= 0) return null;
-  const opacity = Number(annotation.CA ?? annotation.opacity ?? 1);
+  // The picture is the stamp's own appearance, which already carries its
+  // opacity; /CA is only for a stamp drawn here from its name.
+  const opacity = drawnStamp ? Number(annotation.CA ?? annotation.opacity ?? 1) : 1;
   const explicitRotation = Number(annotation.rotation);
   const hasExplicitRotation = Number.isFinite(explicitRotation) && explicitRotation !== 0;
   return {
@@ -4538,7 +4548,9 @@ function convertFreeTextToFabricTextbox(annotation, viewport, scale = 1) {
     : null;
   const appearance = annotation._appearance;
   const fallbackAppearanceColor = appearance?.hasStroke === true
-    ? pdfColorToHex(appearance.strokeColor || annotation.color || [0, 0, 0])
+    // An appearance that strokes without picking a color strokes black. /C is
+    // the box's background there (Acrobat), so it would hide the border.
+    ? pdfColorToHex(appearance.strokeColor || [0, 0, 0])
     : null;
   // Text color: prefer /DS when it exists (Drawboard writes a distinct text
   // color there); fall through to /DA for Acrobat-style PDFs where /DS is
@@ -4590,7 +4602,12 @@ function convertFreeTextToFabricTextbox(annotation, viewport, scale = 1) {
     }
   }
   const fontSize = annotation.defaultAppearanceData?.fontSize || 12;
-  const strokeWidth = getBorderWidth(annotation, 0, { allowExplicitZero: true });
+  // Acrobat often leaves the width out and only draws the border in the
+  // appearance; without this the box loses its border on screen.
+  const paintedStrokeWidth = annotation.borderWidthUnstated && appearance?.hasStroke === true
+    ? getAppearanceStrokeWidth(annotation, viewport, scale) / scale
+    : 0;
+  const strokeWidth = getBorderWidth(annotation, 0, { allowExplicitZero: true }) || paintedStrokeWidth || 0;
   const dashArray = extractAnnotationDashArray(annotation);
   const fillHex = getShapeFillHex(annotation);
   // A callout's appearance also paints its filled arrowhead, so its generic
@@ -4651,6 +4668,7 @@ function convertFreeTextToFabricTextbox(annotation, viewport, scale = 1) {
             strokeWidth: strokeWidth * scale,
             ...(dashArray ? { strokeDashArray: dashArray.map((value) => value * scale) } : {}),
             textAlign: annotation.defaultAppearanceData?.textAlign || null,
+            lineEnding: normalizePdfNameToken(annotation.lineEndings?.[0] || '') || 'None',
           }
         }
       : {})
@@ -4821,6 +4839,7 @@ function convertPolyLineToFabricPolyline(annotation, viewport, scale = 1) {
 
   const data = {
     ...(lineEndings ? { pdfLineEndings: lineEndings } : {}),
+    ...foreignLineEndingSize(annotation, lineEndings),
     // /IC decides whether a ClosedArrow ending is filled or hollow.
     ...(Array.isArray(annotation.interiorColor) && annotation.interiorColor.length >= 3
       ? { pdfInteriorColor: pdfColorToHex(annotation.interiorColor, annotation) } : {}),
@@ -5007,8 +5026,11 @@ function computeAppearanceRotationTransform(annotation, scale = 1, viewport = nu
   if (!Array.isArray(bbox) || bbox.length !== 4) return null;
   const [a, b, , d] = matrix;
   const EPS = 1e-3;
-  if (Math.abs(a - 1) < EPS && Math.abs(b) < EPS && Math.abs(d - 1) < EPS) {
+  if (Math.abs(a - 1) < EPS && Math.abs(b) < EPS && Math.abs(d - 1) < EPS
+    && (halfTurnIsInert || viewportPageRotation(viewport) === 0)) {
     // Identity (or near-identity) — no rotation baked into the appearance.
+    // Text on a turned page goes on: its words turn with the page, so they
+    // must wrap along the box's own long side, not the side it has on screen.
     return null;
   }
   // 2026-09-09: the /AP /Matrix rotation is measured in page user space; on
@@ -5480,6 +5502,13 @@ function convertCircleToFabricCircle(annotation, viewport, scale = 1) {
   };
 }
 
+// Other apps draw their heads about as big as Drawboard does (Acrobat's arms are
+// 9 line widths, Drawboard's 8); Survey's classic ones are 3. Survey's own marks
+// say in their saved data which size they have.
+function foreignLineEndingSize(annotation, lineEndings) {
+  return lineEndings && !annotation.appAnnotationMetadata ? { lineEndingSet: 'drawboard' } : {};
+}
+
 /**
  * Convert PDF Line annotation to Fabric.js Line
  */
@@ -5522,6 +5551,7 @@ function convertLineToFabricLine(annotation, viewport, scale = 1) {
   const detectedArrow = startArrow || endArrow;
   const data = {
     ...(lineEndings ? { pdfLineEndings: lineEndings } : {}),
+    ...foreignLineEndingSize(annotation, lineEndings),
     // /IC decides whether a ClosedArrow ending is filled or hollow.
     ...(Array.isArray(annotation.interiorColor) && annotation.interiorColor.length >= 3
       ? { pdfInteriorColor: pdfColorToHex(annotation.interiorColor, annotation) } : {}),

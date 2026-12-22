@@ -4,7 +4,8 @@
  * Uses document-based architecture (not template-based)
  */
 
-import { supabase } from '../supabaseClient';
+import { supabase } from '../supabaseClient.js';
+import { isDeviceDocumentId } from './deviceFiles.js';
 import { collectKeysetRows } from './annotationReadPagination.js';
 import { diffDeletedSurveyMarkerIds } from './surveyMarkerSyncDiff.js';
 import { deleteAnnotationRowsVerified } from './annotationDeleteOutcome.js';
@@ -537,6 +538,8 @@ function convertToLocalFormat(record) {
  */
 export async function updateDocumentPresence(documentId, userId, presenceData = {}) {
   if (!documentId || !userId || !supabase) return { success: false };
+  // A file kept on this device has no row (and no uuid) in the cloud.
+  if (isDeviceDocumentId(documentId)) return { success: false };
 
   const { error } = await supabase
     .from('document_presence')
@@ -605,6 +608,8 @@ export async function getDocumentPresence(documentId) {
  */
 export async function removeDocumentPresence(documentId, userId, clientType = 'app') {
   if (!documentId || !userId || !supabase) return { success: false };
+  // A file kept on this device has no row (and no uuid) in the cloud.
+  if (isDeviceDocumentId(documentId)) return { success: false };
 
   const { error } = await supabase
     .from('document_presence')

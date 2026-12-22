@@ -13,7 +13,6 @@ import {
   formatDisplayVolume,
   groupedNumber,
   normalizeMeasurePrecision,
-  parseFeetInches,
   readDefaultMeasureScale,
   saveDefaultMeasureScale,
   scaleUsesDisplay,
@@ -61,14 +60,25 @@ test('precision falls back to the display default', () => {
   assert.equal(normalizeMeasurePrecision('ft', undefined), 2);
 });
 
-test('typed feet-inches follow Drawboard: marks required, no zero or negatives', () => {
-  assert.equal(parseFeetInches("8'"), 96);
-  assert.equal(parseFeetInches(`8' 6"`), 102);
-  assert.equal(parseFeetInches('96"'), 96);
-  assert.equal(parseFeetInches('1/2"'), 0.5);
-  assert.equal(parseFeetInches(`8'6 1/2"`), 102.5);
-  assert.equal(parseFeetInches('8′-6″'), 102);
-  for (const bad of ["8'6", '96', '8 ft', "0'", '-8\'', '', '1/0"']) assert.equal(parseFeetInches(bad), null, bad);
+// KAL-975 (#2571): Drawboard refuses 8'6, 8-6, 10 and 2,5 with no word why.
+// Survey reads what a person would type, in the unit beside the box.
+test('a custom scale reads every way people type a length', () => {
+  const feet = (realText, display = 'ftin') => {
+    const scale = customMeasureScale({ paper: '1', paperUnit: 'in', realText, display, precision: 16 });
+    return scale && +(72 / scale.ptPerUnit * ({ ft: 1, in: 1 / 12, m: 1 / 0.3048 })[scale.unit]).toFixed(6);
+  };
+  for (const [typed, want] of [
+    ["8'", 8], [`8' 6"`, 8.5], ['96"', 8], [`8'6 1/2"`, 8.541667], ['8\u2032-6\u2033', 8.5],
+    ["8'6", 8.5], ['8-6', 8.5], ['10', 10], ['5', 5], ['2.5', 2.5], ['2,5', 2.5], ['5 ft', 5], ['30in', 2.5],
+    ['1/2', 0.5], ['1/2"', 0.041667], ['1,000', 1000], ['10 m', 32.808399],
+  ]) assert.equal(feet(typed), want, typed);
+  assert.equal(feet('10', 'infrac'), 0.833333, 'a plain number is inches when the box says in');
+  assert.equal(feet('2,5', 'm'), 8.2021);
+  assert.equal(feet('2 km', 'mi'), 6561.679790);
+  for (const bad of ['', '0', "0'", "-8'", '1/0"', 'abc', '1,2,3', "8' x"]) assert.equal(feet(bad), null, bad);
+  // The paper side too: 1/4 inch and 2,5 cm.
+  assert.equal(customMeasureScale({ paper: '1/4', paperUnit: 'in', realText: "1'", display: 'ftin' }).ptPerUnit, 18);
+  assert.equal(customMeasureScale({ paper: '2,5', paperUnit: 'cm', realText: '1', display: 'm' }).label, '2.5 cm = 1 m');
 });
 
 test('a custom scale: paper to real, kept in a sensible scale unit', () => {
@@ -78,7 +88,6 @@ test('a custom scale: paper to real, kept in a sensible scale unit', () => {
   assert.equal(m.unit, 'm');
   assert.ok(Math.abs(m.ptPerUnit - (10 / 25.4) * 72) < 1e-9);
   assert.equal(m.label, '10 mm = 1 m');
-  assert.equal(customMeasureScale({ paper: 1, realText: '8', display: 'ftin' }), null, 'feet-inches needs marks');
   assert.equal(customMeasureScale({ paper: 0, realText: "8'", display: 'ftin' }), null);
   assert.equal(customMeasureScale({ paper: 1, realText: '1e3', display: 'm' }), null);
   assert.equal(customMeasureScale({ paper: 1, paperUnit: 'pt', realText: "8'", display: 'ftin' }), null);
@@ -548,7 +557,7 @@ test('the Measurement card offers a Scale drop-down and the dialog Apply to exis
   const dialog = read('src/components/MeasureScaleDialog.jsx');
   assert.match(dialog, /resetOwn: plusOn && resetOwn/);
   const viewer = read('src/PDFViewer.jsx');
-  assert.match(viewer, /applyPageScale\(pageJson, scale, extra, \{ resetOwn: measurePlusOn && resetOwn \}\)/);
+  assert.match(viewer, /applyPageScale\(pageJson, scale, extra, \{ resetOwn: measurePlusOn && resetOwn, fromScale: metaScaleForPage\(metaWithDefault, page\) \}\)/);
 });
 
 test('custom scales are kept on this screen, newest first, no repeats, and can be removed', async () => {
@@ -595,7 +604,7 @@ test('Set page scale lists custom scales with a remove x, and the Measurement ca
   assert.doesNotMatch(dialog, /\stitle=/, 'tooltips only through useTooltip');
   const card = read('src/components/MeasureEditPopover.jsx');
   assert.match(card, /customScales\.map\(\(s, i\) => \(\{ value: `custom:\$\{i\}`, label: s\.label \}\)\)/);
-  assert.match(card, /if \(saved\) onPatch\?\.\(\{ ownScale: \{ \.\.\.saved \} \}\);/);
+  assert.match(card, /if \(saved\) onPatch\?\.\(\{ ownScale: \{ \.\.\.saved \}, pageScale: scale \}\);/);
 });
 
 test('dimension caption turn: the circle above the caption turns it; the gap and lift follow its box', async () => {

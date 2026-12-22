@@ -372,6 +372,35 @@ test('a blocked page change is refused and changes nothing', async () => {
   }
 });
 
+// KAL-975: a locked document refuses every page edit, also the ones that
+// only fill the page clipboard or a page name, and Undo of a page step.
+test('cut, rename and Undo are refused with the rest; the step is kept for later', async () => {
+  const teardownDom = setupDom();
+  let reason = null;
+  const harness = await mountHarness({ persist: async () => {}, blocked: () => reason });
+  try {
+    await act(async () => {
+      await harness.api.handleRotatePage(1);
+      await harness.api.flushPageOperations();
+    });
+    assert.equal(harness.committed.length, 1);
+    reason = 'This document is locked. Unlock it to change its pages.';
+    await act(async () => {
+      harness.api.handleCutPage(2);
+      harness.api.handleRenamePage(1, 'New name');
+      assert.equal(harness.api.undoPageOperation(1), false);
+    });
+    assert.equal(harness.api.pageClipboardPayload, null);
+    assert.equal(harness.committed.length, 1);
+    reason = null;
+    await act(async () => { assert.equal(harness.api.undoPageOperation(1), true); });
+    assert.equal(harness.committed.length, 2);
+  } finally {
+    await harness.teardown();
+    teardownDom();
+  }
+});
+
 test('the save says whether later page changes are still waiting', async () => {
   const teardownDom = setupDom();
   const seen = [];

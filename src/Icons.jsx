@@ -113,6 +113,7 @@ const renderAreaToolGlyph = (name, size, color, style, className) => {
 const renderMaskIcon = (url, size, color, style, className, width = size) => (
   <span
     aria-hidden="true"
+    data-mask-icon=""
     className={className}
     style={{
       ...style,
@@ -861,6 +862,12 @@ const ICON_RENDERERS = {
       </svg>
     ),
 
+    stop: (size, color, style, className) => (
+      <svg width={size} height={size} viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" style={style} className={className}>
+        <rect x="7.5" y="7.5" width="9" height="9" rx="1" fill={color} stroke={color} strokeWidth={ICON_STROKE_WIDTH} strokeLinejoin="round" />
+      </svg>
+    ),
+
     // Survey note: add a photo, video or audio clip.
     paperclip: (size, color, style, className) => (
       <svg width={size} height={size} viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" style={style} className={className}>
@@ -1351,6 +1358,16 @@ const ICON_RENDERERS = {
 
     // Mirror horizontally — Lucide "triangles-centerline-dashed-vertical"
     // (two triangles facing each other across a dashed vertical axis).
+    // Lucide group / ungroup: marks tied together, and let go.
+    group: (size, color, style, className) => strokeGlyph(size, color, style, className, [
+      'M3 7V5c0-1.1.9-2 2-2h2', 'M17 3h2c1.1 0 2 .9 2 2v2', 'M21 17v2c0 1.1-.9 2-2 2h-2', 'M7 21H5c-1.1 0-2-.9-2-2v-2',
+      'M8 7h5a1 1 0 0 1 1 1v3a1 1 0 0 1-1 1H8a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1z',
+      'M11 12v4a1 1 0 0 0 1 1h4a1 1 0 0 0 1-1v-3a1 1 0 0 0-1-1h-2',
+    ]),
+    ungroup: (size, color, style, className) => strokeGlyph(size, color, style, className, [
+      'M6 4h6a1 1 0 0 1 1 1v4a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1z',
+      'M12 14h6a1 1 0 0 1 1 1v4a1 1 0 0 1-1 1h-6a1 1 0 0 1-1-1v-4a1 1 0 0 1 1-1z',
+    ]),
     flipHorizontal: (size, color, style, className) => (
       <svg width={size} height={size} viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" style={style} className={className}>
         <g stroke={color} strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">

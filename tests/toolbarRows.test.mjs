@@ -260,7 +260,7 @@ test('w48: Pan / Select hang beside the group icons; Undo/Redo pinned left; noth
   // RULED 2026-09-27 owner: rows 2/3 centred, animated. Rows 2 and 3 centre
   // under the icons (w47 started them level with the icons' left edge).
   assert.match(hook, /const centre = hostRect\.left \+ top\.clusterLeft \+ clusterRect\.width \/ 2 - rowRect\.left;/);
-  assert.match(hook, /centre: hostRect\.left \+ top\.clusterLeft \+ clusterRect\.width \/ 2 - textBarRect\.left,/);
+  assert.match(hook, /centre: hostRect\.left \+ top\.clusterLeft \+ clusterRect\.width \/ 2 - rowRect\.left,/);
 });
 
 test('RULED 2026-09-28 owner: one motion for row 2 (in-place crossfade), row 3 drops down — no row glides; rows never move on unchanged content', () => {

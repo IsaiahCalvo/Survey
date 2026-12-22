@@ -58,6 +58,12 @@ html[data-marks-hidden] [data-lightweight-annotation-overlay] {
     bottom: calc(env(safe-area-inset-bottom, 0px) + 76px);
     height: auto !important;
   }
+  /* The pinned tools row (bar + 8px, 38px pins) covered it: 8px above the row,
+     as the scale chip below. */
+  body:has(.pinned-dock-shell.is-phone) #root.survey-hub-mobile-scroll-root > div.marks-hidden-chip[data-marks-hidden-chip],
+  body:has(.pinned-dock-shell.is-phone) #root > .marks-hidden-chip {
+    bottom: calc(var(--mobile-dock-bar-height, 46px) + 54px);
+  }
   /* #1954: the phone sheet bar (sheetSet.css: 52px tall, dock bar + 8px, or
      + 64px over the pinned row) stood over the chip and took the tap on
      Show. The chip stands 8px above the bar instead. */
@@ -115,6 +121,17 @@ html[data-marks-hidden] [data-lightweight-annotation-overlay] {
   }
   html:not([data-marks-hidden]) body:has(.pinned-dock-shell.is-phone):has(.sheet-set-bar.is-phone) .measure-no-scale-chip {
     bottom: calc(var(--mobile-dock-bar-height, 46px) + 124px);
+  }
+  /* With marks hidden it keeps its step (52px) over the Marks hidden chip,
+     wherever that chip stands. */
+  html[data-marks-hidden] body:has(.pinned-dock-shell.is-phone) .measure-no-scale-chip {
+    bottom: calc(var(--mobile-dock-bar-height, 46px) + 106px);
+  }
+  html[data-marks-hidden] body:has(.sheet-set-bar.is-phone) .measure-no-scale-chip {
+    bottom: calc(var(--mobile-dock-bar-height, 46px) + 120px);
+  }
+  html[data-marks-hidden] body:has(.pinned-dock-shell.is-phone):has(.sheet-set-bar.is-phone) .measure-no-scale-chip {
+    bottom: calc(var(--mobile-dock-bar-height, 46px) + 176px);
   }
 }
 

@@ -49,3 +49,16 @@ test('toolbar, phone rail, picked bar and recorder are wired', () => {
   assert.doesNotMatch(host, /autoPlay|autoplay/);
   assert.match(read('src/components/SurveyMediaCapture.jsx'), /bitsPerSecond > 0 \? \{ audioBitsPerSecond: bitsPerSecond \} : \{\}/);
 });
+
+test('KAL-975: the playing note is known, so its button reads Stop until it ends', async () => {
+  const { getPlayingAudioNote, setPlayingAudioNote, subscribePlayingAudioNote } = await import('../src/utils/audioNote.js');
+  let told = 0;
+  const off = subscribePlayingAudioNote(() => { told += 1; });
+  setPlayingAudioNote('a');
+  setPlayingAudioNote('a');
+  assert.equal(getPlayingAudioNote(), 'a');
+  setPlayingAudioNote(null);
+  assert.equal(getPlayingAudioNote(), null);
+  assert.equal(told, 2);
+  off();
+});

@@ -44,6 +44,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
 import { isPalmContact } from '../utils/touchContact.js';
 import { isCopyDragEvent } from '../utils/moveModifier.js';
+import { isPressOnOverhangingGrip } from '../utils/toolPressRouting.js';
 
 // The pointer currently held by a selection grab, if any. Viewer-level press
 // listeners (Pan quick-click, tool overlays) skip a press that belongs to it.
@@ -105,10 +106,14 @@ export function useSelectionGrabHandoff({ svgRef, enabled, isSelectionTarget, on
       const target = event.target;
       if (!svg || !(target instanceof Element)) return;
       const page = svg.closest('[data-page-number]') || svg.parentElement;
-      if (!page || !page.contains(target) || target.closest(NEVER_GRAB)) return;
+      if (!page || target.closest(NEVER_GRAB)) return;
       const rect = svg.getBoundingClientRect();
-      if (event.clientX < rect.left || event.clientX > rect.right
-        || event.clientY < rect.top || event.clientY > rect.bottom) return;
+      const onPage = page.contains(target)
+        && event.clientX >= rect.left && event.clientX <= rect.right
+        && event.clientY >= rect.top && event.clientY <= rect.bottom;
+      // KAL-975: the grips of a mark near its page's edge hang over the
+      // neighbouring page (or the gap); a press there is still this pick's.
+      if (!onPage && !(enabled && isPressOnOverhangingGrip(svg, target, event.clientX, event.clientY))) return;
       setArmedSync(true);
       let stack = [];
       try {

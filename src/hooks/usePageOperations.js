@@ -105,7 +105,8 @@ export function usePageOperations({
   // page's marks with it (utils/pageTurnMarks.js) and needs the frame.
   getPageSize = null,
   // () => message | null — a reason page changes are refused right now
-  // (another window is changing this document's pages; utils/pageOpSync.js).
+  // (the document is locked or view-only: utils/pageEditAccess.js; another
+  // window is changing this document's pages: utils/pageOpSync.js).
   blocked = null,
   // () => boolean — pages as records (Nightly 'page-records',
   // utils/pageRecords.js): the page list is saved with the marks by the
@@ -336,7 +337,9 @@ export function usePageOperations({
     if (blockedReason) {
       // An Undo / Redo step reports false: the viewer says it can no longer
       // be taken back (the other window's save resets these steps anyway).
-      if (!step) showToast(blockedReason, 'info');
+      // Nor does putting back another device's deleted page (restoreSheets):
+      // nobody asked for it here.
+      if (!step && !finishState) showToast(blockedReason, 'info');
       return false;
     }
     // A turn records the page's frame before it, so the marks turn with the
@@ -510,9 +513,17 @@ export function usePageOperations({
       : runMutation({ type: 'duplicate', page: pageNumber }, 'duplicating')
   ), [runMutation, runPlan]);
 
+  // Page edits that never reach executeMutation ask the same question.
+  const refuse = useCallback(() => {
+    const reason = typeof blocked === 'function' ? blocked() : null;
+    if (reason) showToast(reason, 'info');
+    return Boolean(reason);
+  }, [blocked]);
+
   const handleRenamePage = useCallback((pageNumber, newName) => {
+    if (refuse()) return;
     setPageNames((prev) => ({ ...prev, [pageNumber]: newName }));
-  }, [setPageNames]);
+  }, [refuse, setPageNames]);
 
   const handleDeletePage = useCallback((pageNumber) => (
     isPageList(pageNumber)
@@ -528,9 +539,10 @@ export function usePageOperations({
   };
 
   const handleCutPage = useCallback((pageNumber) => {
+    if (refuse()) return;
     setClipboardPage(clipboardValue(pageNumber));
     setClipboardType('cut');
-  }, [setClipboardPage, setClipboardType]);
+  }, [refuse, setClipboardPage, setClipboardType]);
 
   const handleCopyPage = useCallback((pageNumber) => {
     setClipboardPage(clipboardValue(pageNumber));

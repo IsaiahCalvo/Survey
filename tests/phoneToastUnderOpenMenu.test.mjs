@@ -37,12 +37,10 @@ test('the Pages sheet toggle is not a top bar menu, so the notice stays over its
   assert.doesNotMatch(hub[0], /mobile-pdf-header/);
 });
 
-test('#2483: the notice waits under the Export PDF sheet', () => {
-  const rule = phoneBlock.match(/html\.survey-viewer-open:has\(\[data-export-pdf-dialog\]\) \.app-toast-host \{\s*z-index: (\d+) !important;/);
-  assert.ok(rule, 'the rule sits in the phone toast block');
-  const tools = readFileSync(new URL('../src/components/PdfToolsDialog.css', import.meta.url), 'utf8');
-  const overlay = Number(tools.match(/\.pdft-overlay ?\{[^}]*z-index: ?(\d+);/)[1]);
-  assert.ok(Number(rule[1]) < overlay, 'under the sheet');
-  const dialog = readFileSync(new URL('../src/components/ExportPdfDialog.jsx', import.meta.url), 'utf8');
-  assert.match(dialog, /className="pdft-card" data-export-pdf-dialog="true"/);
+test('the phone Export sheet hides the page toasts and shows its own above its buttons (#2413, #2483)', () => {
+  const css = readFileSync(new URL('../src/styles.css', import.meta.url), 'utf8');
+  const host = readFileSync(new URL('../src/components/ToastHost.jsx', import.meta.url), 'utf8');
+  assert.match(css, /body:has\(\.pdft-card\) \.app-toast:not\(\[data-over-sheet\]\) \{ display: none; \}/);
+  assert.match(css, /body:has\(\.pdft-card\) \.app-toast-host \{\s*top: auto !important;/);
+  assert.match(host, /querySelector\('\.pdft-card'\)\) overSheetRef\.current\.add\(id\)/);
 });

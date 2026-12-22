@@ -8,6 +8,7 @@
  * highlightAnnotations → surveyMarkers rename on both read and write.
  * Part of the separate survey-marker pipeline — see docs/ANNOTATION-CONTRACT.md.
  */
+import { markKindOf } from './markKind.js';
 import { SURVEY_MARKER_TYPE, isSurveyMarkerType } from './surveyMarkerType.js';
 
 export const PDF_APP_ANNOTATION_METADATA_KEY = 'SurveyAppAnnotation';
@@ -51,6 +52,10 @@ const DATA_ALLOWLIST = [
   'startArrowheadStyle',
   'lineEnding1',
   'lineEnding2',
+  // Which head sizes the ends are drawn with, and a shape's hatch: without
+  // them an arrow came back with a head half its size and a hatch was lost.
+  'lineEndingSet',
+  'hatch',
   // UX 2026-09-09: the Cloud border style and everything that shapes its
   // crowns (bump size, unit scale, authored /RD insets, the studio's
   // per-vertex drag memory) must survive export -> re-import exactly, not
@@ -259,6 +264,8 @@ export function buildPdfAppAnnotationMetadata(fabricObj, item = {}) {
     source: item.source || fabricObj.source || null,
     flags: {
       tool: fabricObj.tool || null,
+      // What the app calls the mark, for the PDF's subject (markKind.js).
+      markKind: markKindOf(fabricObj),
       exportType: fabricObj.exportType || null,
       // New name written going forward; legacy PDFs carry isSurveyHighlight —
       // both are kept in DATA_ALLOWLIST so old blobs still parse correctly.

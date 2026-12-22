@@ -27,7 +27,7 @@ test('flag, bar and mark menu are wired, and a migration adds the row', () => {
   assert.equal(FEATURE_FLAGS['toolbar-settings'].stage, 'rollout');
   const bar = read('src/components/SelectionQuickBar.jsx');
   assert.match(bar, /isFeatureOn\('toolbar-settings'\)/);
-  assert.match(bar, /dock: dockedNow \? dockedBarPosition\(phoneNow \? aboveOwnPinnedDock\(bounds\) : bounds,/);
+  assert.match(bar, /dock: dockedNow \? dockedBarPosition\(room,/);
   const menu = read('src/hooks/useAnnotationContextMenu.jsx');
   assert.match(menu, /'Dock bar to bottom', 'dockSelectionBar'/);
   assert.match(menu, /'Float bar by mark', 'floatSelectionBar'/);
@@ -38,6 +38,7 @@ test('flag, bar and mark menu are wired, and a migration adds the row', () => {
 test('KAL-962: the phone bar always docks at the foot of the page area, above the pinned dock', () => {
   const src = read('src/components/SelectionQuickBar.jsx');
   assert.match(src, /const dockedNow = phoneNow \|\| \(dockOnRef\.current && isSelectionBarDocked\(\)\);/);
-  assert.match(src, /dockedBarPosition\(phoneNow \? aboveOwnPinnedDock\(bounds\) : bounds,/);
-  assert.match(src, /\['\.mobile-pdf-dock', '\.pinned-dock-shell\.is-phone'\]/);
+  assert.match(src, /dockedBarPosition\(room,/);
+  assert.match(src, /const room = phoneNow \? aboveOwnPinnedDock\(bounds\) : bounds;/);
+  assert.match(src, /\['\.mobile-pdf-dock', '\.pinned-dock-shell\.is-phone', '\.marks-hidden-chip', '\.measure-no-scale-chip'\]/);
 });

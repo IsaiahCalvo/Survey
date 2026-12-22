@@ -76,7 +76,7 @@ import ExcelSyncConfirmModal from './components/ExcelSyncConfirmModal';
 import SpaceSelectionDialog from './components/SpaceSelectionDialog';
 import TextEditOverlay from './components/TextEditOverlay';
 import { closeEditIfCurrent } from './utils/closeEditIfCurrent.js';
-import { resolveNewMarkStyle, resolvePickBarTool, resolveToolbarCallout } from './utils/toolbarCalloutTarget.js';
+import { resolveNewMarkStyle, resolvePickBarTool, resolveToolAfterPaste, resolveToolbarCallout } from './utils/toolbarCalloutTarget.js';
 import { pickedLineEndsKey } from './utils/lineEndingDefaults.js';
 import { resolvePickBarValues } from './utils/pickBarValues.js';
 import FabricEraserCanvas from './components/FabricEraserCanvas';
@@ -101,6 +101,7 @@ import {
   MEASURE_SCALES_META_KEY,
   applyMeasureEdit,
   applyPageScale,
+  convertMeasureDepth,
   getMeasureKind,
   loadMeasureDepth,
   rememberMeasureDepth,
@@ -112,6 +113,11 @@ import {
   rememberRecentMeasureScale,
   isValidMeasureScale,
 } from './utils/measure/measureScale.js';
+import {
+  MEASURE_SCALE_HISTORY_TYPE,
+  applyMeasureScaleAction,
+  measureScaleActionOf,
+} from './utils/measure/measureScaleHistory.js';
 import LightweightAnnotationOverlay from './components/LightweightAnnotationOverlay';
 import { useDocumentThumbnailCapture } from './hooks/useDocumentThumbnailCapture';
 import NewColumnsModal from './components/NewColumnsModal';
@@ -148,7 +154,7 @@ import RulerLayer from './components/RulerLayer.jsx';
 import { toggleRuler, useRulerOn } from './utils/ruler.js';
 import { arrangeDrawTools, rulerGroup } from './utils/suiteToolGroups.js';
 import { suiteLinePick } from './utils/suiteOpacity.js';
-import { planMeasureGroupArm, planSetupCancel, shouldCloseToolRow, toolRowHoldEnds } from './utils/toolSetupStep.js';
+import { RESTING_TOOLS, planMeasureGroupArm, planSetupCancel, shouldCloseToolRow, toolRowHoldEnds } from './utils/toolSetupStep.js';
 import { deviceCanHover, isTextSelectionCaptureTool, markTakesPanTextHover, shouldMountPanTextLayer } from './utils/panTextSelect.js';
 import { copyTextSelection } from './utils/textSelectionQuickMenu.js';
 import ApplyRedactionsModal from './components/ApplyRedactionsModal';
@@ -239,7 +245,8 @@ import { applyToPagesClipboard, applyToPagesToast } from './utils/applyToPages.j
 import { canFlipCallout, flipCallout, flipCentre, flipMarksOnPage } from './utils/flipMarks.js';
 import { roundCommittedAnnotationsGeometry } from './utils/annotationCommitRounding.js';
 import ApplyToPagesDialog from './components/ApplyToPagesDialog.jsx';
-import { isShapeToolButtonActive, resolveShapeToolPick } from './utils/cloudShapeTool.js';
+import { isShapeToolButtonActive, resolveShapeToolPick, SHAPE_KEY_TOOLS } from './utils/cloudShapeTool.js';
+import { createToolKeyBurst } from './utils/toolKeyBurst.js';
 import { toolOffersCloudLineStyle } from './utils/textCloudBorder.js';
 import { trackSurveyAnalyticsEvent } from './utils/surveyAnalytics';
 import { mintPastedCloneIdentity } from './utils/pasteCloneIdentity';
@@ -416,12 +423,13 @@ import { sanitizeConsoleLogText } from './utils/consoleLogFilter';
 import { scopeHistoryStateForCalloutRestore } from './utils/calloutHistoryScope';
 import { shouldRunSurveyMarkerSync } from './utils/surveyMarkerSyncSafety';
 import { compareSurveyMarkersForOrder } from './utils/surveyMarkerOrdering';
-import { splitImportedCalloutsFromPage } from './utils/calloutImportAdapter';
+import { importedObjectsWithCallouts, pageHasImportedCallouts, splitImportedCalloutsFromPage } from './utils/calloutImportAdapter';
 import { supabase } from './supabaseClient';
 import { useAnnotationDoc } from './hooks/useAnnotationDoc.js';
 import useBrowserOnline from './hooks/useBrowserOnline.js';
 import { claimBodyReadOnly } from './utils/readOnlyBodyReasons.js';
-import { subscribeDocumentLockState } from './services/documentLockService.js';
+import { readDocumentEditState, subscribeDocumentLockState } from './services/documentLockService.js';
+import { pageEditRefusal } from './utils/pageEditAccess.js';
 import { useAuth } from './contexts/AuthContext';
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { useDocumentPresenceList } from './hooks/useDocumentPresenceList.js';
@@ -477,7 +485,7 @@ import { getArmedLibraryItem, subscribeLibraryPlacement } from './markLibrary/ma
 import { LIBRARY_PAYLOAD_MAX_BYTES, libraryPayloadBytes, libraryPayloadFromClipboard, planLibraryPlacement } from './markLibrary/markLibraryModel.js';
 import { fitPlacedTextBoxes, resolveLibraryDrop } from './markLibrary/markLibraryViewer.js';
 import { PAGE_GRID_SETTINGS_EVENT, applyPageGridPageSteps, applyPageGridSettings, loadPageGridSettings } from './utils/pageGrid';
-import { LAYERS_META_KEY, DEFAULT_LAYER_ID, DEFAULT_LAYER_STATE, normalizeLayerState, hiddenLayerIdSet, isOnHiddenLayer, resolveActiveLayerId, withoutHiddenLayers, calloutsWithoutHiddenLayers, stampNewObjectsOnLayer, stampNewMarksByPage, hasNewObjects, hasNewMarksByPage, selectableMarkIndices, hiddenActiveLayer, setLayerVisible } from './utils/layers.js';
+import { LAYERS_META_KEY, DEFAULT_LAYER_ID, DEFAULT_LAYER_STATE, normalizeLayerState, hiddenLayerIdSet, isOnHiddenLayer, resolveActiveLayerId, withoutHiddenLayers, calloutsWithoutHiddenLayers, stampNewObjectsOnLayer, stampNewMarksByPage, hasNewObjects, hasNewMarksByPage, selectableMarksOnPage, hiddenActiveLayer, setLayerVisible } from './utils/layers.js';
 import { planMarkupVisibilityReveal } from './utils/markupVisibilityReveal.js';
 import { PAGE_PRESENTATION_META_KEY, PDF_FILE_VERSION_META_KEY, normalizePagePresentations, pagePresentationFrame, clientPointInPageFrame, clientPastePointInPageFrame } from './utils/pagePresentation.js';
 import { normalizePresentationPdf, pdfBytesHavePresentationTag } from './utils/pdfPagePresentation.js';
@@ -3650,8 +3658,10 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
     // page menu) ends Highlight text, even when it lands on 'text-select'.
     if (!keepTextHighlight) setTextHighlightMode(false);
     toolSwitchRequestRef.current = source && typeof next === 'string' ? { tool: next, source } : null;
-    // Any tool press (Pan and Select included) ends a held tool row.
+    // Any tool press (Pan and Select included) ends a held tool row, and puts
+    // the Stamp and Signature cards away: they belong to the tool left behind.
     setToolRowHold(null);
+    closeInsertCards();
     try {
       const requested = typeof next === 'function' ? '(updater-fn)' : String(next);
       const from = activeToolRef.current;
@@ -3671,12 +3681,15 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
   useEffect(() => {
     if (activeTool !== 'pan') spaceTapSavedToolRef.current = null;
   }, [activeTool]);
-  const handleSpaceTap = useCallback(() => {
+  // Space and the tool letters share one guard against a fast run (utils/toolKeyBurst.js).
+  const [toolKeyBurst] = useState(createToolKeyBurst);
+  useEffect(() => () => toolKeyBurst.cancel(), [toolKeyBurst]);
+  const handleSpaceTap = useCallback((at) => toolKeyBurst.press(() => {
     const { nextTool, savedTool } = resolveSpaceTap({ tool: activeToolRef.current, savedTool: spaceTapSavedToolRef.current });
     if (!nextTool) return;
     setActiveTool(nextTool);
     spaceTapSavedToolRef.current = savedTool;
-  }, []);
+  }, at), [toolKeyBurst]);
 
   const [strokeColor, setStrokeColor] = useState('#ff0000');
   const [strokeOpacity, setStrokeOpacity] = useState(100);
@@ -5315,6 +5328,14 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
   const pasteScopeRef = useRef(null);
   // w52: documentOwnerId is declared further down (TDZ); read via a ref.
   const cutGateOwnerIdRef = useRef(null);
+  // A paste under a tool that may not hold what it pasted ends on Select. The
+  // switch is part of the paste, so it must not drop the pick it makes.
+  const settleToolAfterPaste = useCallback((pastedGroups) => {
+    const next = resolveToolAfterPaste({ activeTool: activeToolRef.current, pastedGroups });
+    if (next === activeToolRef.current) return;
+    previousSelectionToolRef.current = next;
+    setActiveTool(next);
+  }, []);
   const handleCutCallout = useCallback((calloutId) => {
     const callout = callouts.find(c => c.id === calloutId);
     // RULED 2026-09-28 owner: open editing + lock — Cut takes anyone's
@@ -5440,7 +5461,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
       // A copied callout that already has an author keeps it (never-overwrite),
       // matching the serializer's guard for every other annotation type.
       ...(user?.id && !getAnnotationAuthorId(clipboardCallout)
-        ? { meta: { ...(clipboardCallout.meta || {}), authorId: user.id } }
+        ? { meta: { ...(clipboardCallout.meta || {}), authorId: user.id, createdAt: new Date().toISOString() } }
         : {}),
     };
 
@@ -5459,6 +5480,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
     });
     // w63 (Figma / Acrobat): the pasted callout becomes the whole selection so
     // it can be nudged or dragged straight away.
+    settleToolAfterPaste([CALLOUT_MARK_GROUP]);
     setSelectedCalloutIds(new Set([newId]));
     setPendingSvgSelection({ pageNumber, annotationIndices: [], surveyMarkerIds: [], exclusive: true, tick: Date.now() });
 
@@ -6089,6 +6111,12 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
       setActiveCategoryDropdown(null);
     }
   }, [activeTool, activeCategoryDropdown, showSurveyPanel, toolRowHold]);
+  // #2144: a tool armed any other way (a tool row, a group button) closes the
+  // Stamp and Signature cards too. Not Pan or Select: a dropped stamp goes to
+  // Select by itself, and its card stays up for the next one.
+  useEffect(() => {
+    if (measureMode || !RESTING_TOOLS.includes(activeTool)) closeInsertCards();
+  }, [activeTool, measureMode]);
   // A mark picked while the row is held ends the hold (only a new pick: one
   // already up when the row was held does not).
   const toolRowHoldPickRef = useRef(null);
@@ -6660,7 +6688,8 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
     setCopiedItemSelection({});
     setItemSelectModeActive({});
     setSelectedItemsInCategory({});
-    setActiveTool('select');
+    // Only the Survey Marker tool goes with Survey; Pan or any other tool stays.
+    setActiveTool((tool) => (tool === 'survey-marker' ? 'select' : tool));
   }, []);
 
   // UX 2026-05-13: top-toolbar publish effect was here but moved further down,
@@ -13913,7 +13942,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
       // re-stamp risk on the next push). Only when the chain is fully empty
       // (true CREATE); never overwrites an existing author.
       ...(user?.id && !getAnnotationAuthorId(rawCallout)
-        ? { meta: { ...(rawCallout.meta || {}), authorId: user.id } }
+        ? { meta: { ...(rawCallout.meta || {}), authorId: user.id, createdAt: new Date().toISOString() } }
         : {}),
       style: {
         ...rawCallout.style,
@@ -14494,6 +14523,12 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
   const surveyMarkerFamilyCompanionRef = useRef(null);
   const commitSurveyMarkerFamilyPatchRef = useRef(null);
   const applySurveyMarkerFamilyActionRef = useRef(null);
+  // One action that saves several pages (a scale for all pages): while this
+  // holds a list, each page's step is put in it instead of on the Undo stack,
+  // and the caller pushes them as one step.
+  const historyStepCollectorRef = useRef(null);
+  // Undo / Redo of a page scale (utils/measure/measureScaleHistory.js).
+  const applyMeasureScaleActionRef = useRef(null);
   // w55: Undo/Redo that changes a page out of view takes the reader there,
   // like the Yjs lane always did (Phase 29) — otherwise a press changes
   // something off-screen and the next press undoes a second step unseen.
@@ -14566,7 +14601,9 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
       scopedAction,
       jsonEqual,
     );
-    if (changedSurveyMarkerIds.length > 0 && !pagesChanged) return 'applied';
+    const scaleAction = measureScaleActionOf(scopedAction);
+    const scaleChanged = scaleAction ? Boolean(applyMeasureScaleActionRef.current?.(scaleAction)) : false;
+    if ((changedSurveyMarkerIds.length > 0 || scaleChanged) && !pagesChanged) return 'applied';
     // w37: a step that no longer changes what the pages show (its mark was
     // deleted by someone else, or already changed back) is not a step: the
     // press moves on to the next one instead of doing nothing visible.
@@ -14923,6 +14960,9 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
     // snapshot restore.
     const pageStepId = pageOperationStepId(legacyUndoMeta);
     if (pageStepId != null) {
+      // Refused, not lost: the step is still there once the document unlocks.
+      const refused = pageOperationHistoryRef.current?.refused?.();
+      if (refused) { showToast(refused, 'info'); return 'none'; }
       if (!pageOperationHistoryRef.current?.undo?.(pageStepId)) {
         dropHistoryAfterPageChange();
         showToast('That page change can no longer be undone.', 'info');
@@ -15318,6 +15358,8 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
     // A page change: run it again (utils/pageOperationHistory.js).
     const pageRedoId = pageOperationStepId(legacyRedoMeta);
     if (legacyRedoState && pageRedoId != null) {
+      const refused = pageOperationHistoryRef.current?.refused?.();
+      if (refused) { showToast(refused, 'info'); return 'none'; }
       if (!pageOperationHistoryRef.current?.redo?.(pageRedoId)) {
         dropHistoryAfterPageChange();
         showToast('That page change can no longer be redone.', 'info');
@@ -15834,9 +15876,19 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
     restorePageViewDocument(previous);
     if (records) writePageRecords(before);
   }, [pageRecordsMode, restorePageViewDocument, shownPageRecords, writePageRecords]);
+  // A locked document, a Viewer or a refused edit: its pages stay as they are
+  // (utils/pageEditAccess.js). editBlockedReason is only known further down.
+  const editBlockedReasonRef = useRef(null);
+  const pageEditRefused = useCallback(() => pageEditRefusal({
+    documentLocked,
+    accessRevoked: yjsAccessRevoked,
+    canEdit: canRestoreFromHistoryRef.current,
+    blockedReason: editBlockedReasonRef.current,
+  }), [documentLocked, yjsAccessRevoked]);
   const pageOpsBlocked = useCallback(() => (
-    isPageOpBlocked(pageOpSyncRef.current.remote, Date.now()) ? PAGE_OP_BLOCKED_MESSAGE : null
-  ), []);
+    pageEditRefused()
+    || (pageOpSyncRef.current.on && isPageOpBlocked(pageOpSyncRef.current.remote, Date.now()) ? PAGE_OP_BLOCKED_MESSAGE : null)
+  ), [pageEditRefused]);
   const persistPageMutationFile = useCallback((file, saveInfo) => {
     // The background save of a page operation: these bytes are already on
     // screen as a page view, so the load effect must not re-open them.
@@ -15989,7 +16041,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
     clipboardType,
     setClipboardType,
     getPageSize: getPageSizeForTurn,
-    blocked: pageOpSyncRef.current.on ? pageOpsBlocked : null,
+    blocked: pageOpsBlocked,
     recordsMode: pageRecordsMode,
   });
   restoreSheetsRef.current = restoreSheets;
@@ -16048,7 +16100,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
     }
     return applyResetPage(...args);
   }, [applyResetPage]);
-  pageOperationHistoryRef.current = { undo: undoPageOperation, redo: redoPageOperation };
+  pageOperationHistoryRef.current = { undo: undoPageOperation, redo: redoPageOperation, refused: pageEditRefused };
 
   const importPdfBookmarksIntoSidebar = useCallback((incomingBookmarks = []) => {
     if (!Array.isArray(incomingBookmarks) || incomingBookmarks.length === 0) {
@@ -23042,6 +23094,21 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
     });
   }, [isActive, pdfFile?.id, cloudSyncEnabled, clearAnnotationEditBlocked]);
   const editBlockedReason = annotationEditBlocked || (archivedLive ? 'archived' : null);
+  editBlockedReasonRef.current = editBlockedReason;
+  // The unlock can land while this tab was in the background or before the
+  // subscription above was up: read the row once whenever a block stands and
+  // the tab is in front, and take the lock banner's own unlock as well.
+  useEffect(() => {
+    const documentId = pdfFile?.id;
+    if (!isActive || !documentId || !['locked', 'archived', 'gone'].includes(editBlockedReason)) return undefined;
+    let cancelled = false;
+    readDocumentEditState(documentId).then((state) => {
+      if (cancelled || !state || state.lockedAt || state.archivedAt) return;
+      setArchivedLive(false);
+      clearAnnotationEditBlocked?.();
+    });
+    return () => { cancelled = true; };
+  }, [isActive, pdfFile?.id, editBlockedReason, documentLocked, clearAnnotationEditBlocked]);
   useEffect(() => {
     if (!editBlockedReason || !isActive) return undefined;
     const release = claimBodyReadOnly('annotation-edit-blocked');
@@ -23587,6 +23654,9 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
   const effectiveActiveLayerId = layersEnabled ? resolveActiveLayerId(layerState, activeLayerId) : null;
   activeLayerIdRef.current = effectiveActiveLayerId;
   const hiddenLayerIds = useMemo(() => (layersEnabled ? hiddenLayerIdSet(layerState) : null), [layersEnabled, layerState]);
+  // Print leaves out hidden layers, as the exports do.
+  const browserPrintAnnotationsByPage = useMemo(() => withoutHiddenLayers(printableAnnotationsByPage, hiddenLayerIds), [printableAnnotationsByPage, hiddenLayerIds]);
+  const browserPrintCallouts = useMemo(() => calloutsWithoutHiddenLayers(printableCallouts, hiddenLayerIds), [printableCallouts, hiddenLayerIds]);
   hiddenLayerIdsRef.current = hiddenLayerIds;
   // A mark drawn on a hidden layer would vanish as it lands: say so, once a
   // burst, with a way to show the layer (Drawboard deep test). Called from
@@ -25921,16 +25991,14 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
           ]);
         // #1769: Flattened PDF burns in every checked layer's marks (both drawn
         // marks/callouts and Survey markers) regardless of active Survey mode.
-        const payload = buildPrintableRegularAnnotationPayload({
-          ...keep(buildFlattenedExportMarks({
-            annotationsByPage,
-            callouts,
-            surveyMarkers,
-            hiddenLayerIds,
-            normalizeSurveyMarkerColor,
-          })),
-          spaces,
-        });
+        const flattenedMarks = keep(buildFlattenedExportMarks({
+          annotationsByPage,
+          callouts,
+          surveyMarkers,
+          hiddenLayerIds,
+          normalizeSurveyMarkerColor,
+        }));
+        const payload = buildPrintableRegularAnnotationPayload({ ...flattenedMarks, spaces });
         bytes = await savePDFWithFlattenedRegularAnnotationsForPrint(source, payload.annotationsByPage, pageSizes, {
           returnBytes: true,
           pageTransformations,
@@ -25940,7 +26008,9 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
           surveyMarkers: payload.surveyMarkers,
           spaces,
           printableDiagnostics: payload.diagnostics,
-          screenAnnotationsByPage: annotationsByPage,
+          // Without hidden layers and filtered-out marks, or the file's own
+          // copy of an imported one would be burned in.
+          screenAnnotationsByPage: flattenedMarks.annotationsByPage,
           deletedPdfAnnotations,
         });
       } else {
@@ -27400,7 +27470,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
         console.error('Error stack:', error.stack);
         setIsLoadingPDF(false);
         setPdfLoadError({
-          kind: 'parse',
+          kind: error?.name === 'PasswordException' ? 'locked' : 'parse',
           message: error?.message || 'The PDF could not be opened.',
         });
       }
@@ -28733,6 +28803,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
   // Insert: the last Insert tool that stays armed, if its button is shown;
   // else the first one shown; with none, the row just opens.
   const handleArmToolGroup = useCallback((group) => {
+    closeInsertCards();
     if (group === 'measure') {
       setActiveCategoryDropdown('measure');
       // Nightly 'suite-match': a last kind with a setup card (Wall area,
@@ -28877,6 +28948,16 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
         return { id: 'group', pattern: patterns.size === 1 ? [...patterns][0] : null, mixed: patterns.size > 1 };
       })()
       : null;
+    // A pick that is all locked offers no settings, like the quick bar: its
+    // changes were refused while the bar and the panel showed them as made.
+    const pickedMarks = pickBarTool !== 'select' ? [] : [
+      ...(selectedToolbarIndices?.indices?.length
+        ? selectedToolbarIndices.indices.map((index) => annotationsByPage?.[selectedToolbarIndices.pageNumber]?.objects?.[index])
+        : [selectedAnnot]).filter((mark) => mark && mark.data?.type !== 'callout'),
+      ...(selectedCalloutIds?.size ? (callouts || []).filter((callout) => selectedCalloutIds.has(callout.id)) : []),
+    ];
+    const pickLocked = pickedMarks.length > 0 && pickedMarks.every(isUserLocked);
+    if (pickLocked) selectionMappedTool = null;
     const contextTool = (pickBarTool === 'select' && selectionMappedTool)
       ? selectionMappedTool
       : activeTool;
@@ -28902,7 +28983,9 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
     // stroke has no rebuildable width, a group only offers what at least one
     // member has. Null while nothing is picked (the tool's own controls).
     const multiSelectionCount = (selectedToolbarIndices?.indices?.length || 0) + (selectedCalloutIds?.size || 0);
-    const selectionCapabilities = groupSummary
+    const selectionCapabilities = pickLocked
+      ? { stroke: false, fill: false, width: false, lineStyle: false, cloud: false, arrowheads: false }
+      : groupSummary
       ? groupSummary.capabilities
       : (pickBarTool === 'select' && multiSelectionCount > 1
         ? { stroke: false, fill: false, width: false, lineStyle: false, cloud: false, arrowheads: false }
@@ -29532,6 +29615,15 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
     };
   }, [onBottomToolbarApiChange]);
 
+  // Ctrl+A and the page menu's "Select all on page". Callouts are picked by id
+  // beside the other marks, so the whole pick frames, moves and nudges as one.
+  const selectAllOnPage = useCallback((page) => {
+    const { annotationIndices, calloutIds } = selectableMarksOnPage(annotationsByPageRef.current?.[page]?.objects, hiddenLayerIdsRef.current);
+    if (!annotationIndices.length && !calloutIds.length) return;
+    setPendingSvgSelection({ pageNumber: page, annotationIndices, surveyMarkerIds: [], exclusive: true, tick: Date.now() });
+    setSelectedCalloutIds(new Set(calloutIds));
+  }, []);
+
   // Keyboard shortcuts
   useEffect(() => {
     const handleKeyDown = (e) => {
@@ -29548,7 +29640,18 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
         !d.closest('[data-motion-state="closing"], [aria-hidden="true"], [inert]')
         && (d.contains(document.activeElement) || d.contains(e.target) || d.offsetWidth > 0 || d.offsetHeight > 0 || d.getClientRects().length > 0)
       ))) return;
-      const setActiveTool = (tool) => setActiveToolLogged(tool, { source: 'shortcut-key' });
+      // A fast run of letters picks only its first and last tool (utils/toolKeyBurst.js).
+      const pickTool = (run) => toolKeyBurst.press(run, e.timeStamp);
+      const setActiveTool = (tool) => pickTool(() => {
+        // The same rule as the Shape row's buttons: R after Cloud draws a plain
+        // rectangle, and a shape's letter ends the measure that shares its tool.
+        if (SHAPE_KEY_TOOLS.has(tool)) {
+          const pick = resolveShapeToolPick(tool, lineBorderStyleRef.current, activeToolRef.current);
+          if (pick.lineBorderStyle) setLineBorderStyle(pick.lineBorderStyle);
+          setMeasureMode(null);
+        }
+        setActiveToolLogged(tool, { source: 'shortcut-key' });
+      });
       const activeElement = document.activeElement;
       const isFormField =
         activeElement &&
@@ -29583,7 +29686,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
         if (measureKind) {
           if (document.body.getAttribute('data-readonly') === 'true') return;
           e.preventDefault();
-          setActiveTool(measureBaseTool(measureKind));
+          setActiveToolLogged(measureBaseTool(measureKind), { source: 'shortcut-key' });
           setMeasureMode(measureKind);
           return;
         }
@@ -29598,7 +29701,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
 
         // Prevent default behavior and switch to select tool
         e.preventDefault();
-        activateSelectFamilyMode('rectangle');
+        pickTool(() => activateSelectFamilyMode('rectangle'));
         return;
       }
 
@@ -29607,7 +29710,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
       if ((e.code === 'KeyV' || e.key === 'v' || e.key === 'V') && e.altKey && !e.metaKey && !e.ctrlKey && !e.shiftKey) {
         if (isFormField) return;
         e.preventDefault();
-        activateSelectFamilyMode('lasso');
+        pickTool(() => activateSelectFamilyMode('lasso'));
         return;
       }
 
@@ -29622,7 +29725,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
           return; // Don't trigger tool switch if focused on input
         }
         e.preventDefault();
-        activateSelectFamilyMode('text');
+        pickTool(() => activateSelectFamilyMode('text'));
         return;
       }
 
@@ -29830,9 +29933,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
             const tool = activeToolRef.current;
             if (tool !== 'pan' && tool !== 'select') return;
             const page = pageNumRef.current || 1;
-            const annotationIndices = selectableMarkIndices(annotationsByPageRef.current?.[page]?.objects, hiddenLayerIdsRef.current);
-            if (!annotationIndices.length) return;
-            setPendingSvgSelection({ pageNumber: page, annotationIndices, surveyMarkerIds: [], exclusive: true, tick: Date.now() });
+            selectAllOnPage(page);
             return;
           }
           // Save document (Cmd/Ctrl+S)
@@ -29947,9 +30048,21 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
       }
     };
 
+    // A press on the page, or any key but a letter and Space, uses the tool the run ended on.
+    const settleToolKeys = (e) => {
+      if (e.type === 'pointerdown') { toolKeyBurst.end(); return; }
+      if (/^[a-z ]$/i.test(e.key) && !e.metaKey && !e.ctrlKey) return;
+      toolKeyBurst.flush();
+    };
+    window.addEventListener('keydown', settleToolKeys, true);
+    window.addEventListener('pointerdown', settleToolKeys, true);
     window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [goToNextPage, goToPreviousPage, scrollMode, zoomIn, zoomOut, handleSaveDocument, activeTool, setEraserMode, eraserMode, clipboardAnnotation, clipboardCallout, handlePasteCallout]);
+    return () => {
+      window.removeEventListener('keydown', settleToolKeys, true);
+      window.removeEventListener('pointerdown', settleToolKeys, true);
+      window.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [toolKeyBurst, goToNextPage, goToPreviousPage, scrollMode, zoomIn, zoomOut, handleSaveDocument, activeTool, setEraserMode, eraserMode, clipboardAnnotation, clipboardCallout, handlePasteCallout]);
 
   // Electron: listen for pdf-zoom custom events forwarded from main process
   // (Ctrl/Cmd+Plus/Minus are intercepted by electron-main.js to prevent UI zoom)
@@ -30056,6 +30169,10 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
     const familyCompanion = surveyMarkerFamilyCompanionRef.current;
     surveyMarkerFamilyCompanionRef.current = null;
     if (!action || isUndoingRef.current) return;
+    if (historyStepCollectorRef.current) {
+      historyStepCollectorRef.current.push(action);
+      return;
+    }
     const viewerId = yjsUndoCtx?.userId || user?.id || deviceHistoryViewerIdRef.current || null;
     const ownerScopedAction = filterAnnotationHistoryActionByOwner(
       action,
@@ -30647,6 +30764,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
       // and cleared by the push below).
       historyFoldIntoCreateRef.current = normalizedSaveContext?.foldIntoCreateOf || null;
       const coversWholeGesture = Boolean(surveyMarkerFamilyCompanionRef.current)
+        || Boolean(historyStepCollectorRef.current)
         || Boolean(previewBaseline && !isEraserCommit);
       const localTopBefore = localAnnotationUndoRef.current[localAnnotationUndoRef.current.length - 1];
       if (previewBaseline && !isEraserCommit) {
@@ -30665,7 +30783,8 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
       // would be taken mid-gesture and without the markers, so on a document
       // without the CRDT layer one Undo put back only part of the selection.
       localStepCoversGesture = coversWholeGesture
-        && localAnnotationUndoRef.current[localAnnotationUndoRef.current.length - 1] !== localTopBefore;
+        && (Boolean(historyStepCollectorRef.current)
+          || localAnnotationUndoRef.current[localAnnotationUndoRef.current.length - 1] !== localTopBefore);
       historyFoldIntoCreateRef.current = null;
     }
     if (!shouldSkipCheckpointByPolicy) {
@@ -31784,13 +31903,23 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
     (async () => {
       try {
         const rawPdfBytes = await readOriginalPdfBytes(pdfFile, pdfDoc);
-        const { annotationsByPage: importedWithSource, nativeLayerPolicyByPage, appLayerState, rawAnnotationIdsByPage } =
+        const { annotationsByPage: importedWithSource, calloutsByPage: importedCallouts, nativeLayerPolicyByPage, appLayerState, rawAnnotationIdsByPage } =
           await importAnnotationsFromPdf(pdfDoc, { rawPdfBytes });
         if (cancelled) return;
         // w33: the store keeps one geometry per imported mark, not the PDF's
         // source geometry; the screen gets the same copy the store reads back
         // (an erase compares the two).
-        const importedAnnotations = withoutUnstoredFieldsByPage(importedWithSource);
+        const importedAnnotations = { ...withoutUnstoredFieldsByPage(importedWithSource) };
+        for (const pageKey of new Set([...Object.keys(importedAnnotations), ...Object.keys(importedCallouts || {})])) {
+          const objects = importedAnnotations[pageKey]?.objects || [];
+          if (!pageHasImportedCallouts(objects, importedCallouts?.[pageKey])) continue;
+          const pageSize = (await pdfDoc.getPage(Number(pageKey))).getViewport({ scale: 1 });
+          if (cancelled) return;
+          importedAnnotations[pageKey] = {
+            ...importedAnnotations[pageKey],
+            objects: importedObjectsWithCallouts(objects, importedCallouts?.[pageKey], Number(pageKey), pageSize),
+          };
+        }
         // Another screen may have finished the import while this one parsed.
         if (excelSyncMetaGet(EMBEDDED_IMPORT_MARKER_KEY)) return;
 
@@ -33094,6 +33223,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
       });
       // w63 (Figma / Acrobat): the pasted marks become the selection, so the
       // next arrow key or drag moves the copies, not the originals.
+      settleToolAfterPaste(clones.map(getMarkGroup));
       selectPastedMarks(pageNumber, clones.map((_, offset) => firstPastedIndex + offset));
       if (clipboardAnnotation.mode === 'cut') {
         setClipboardAnnotation(null);
@@ -33161,6 +33291,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
       checkpointPolicy: 'normal',
     });
     // w63: the pasted mark becomes the selection (see the group branch above).
+    settleToolAfterPaste([getMarkGroup(pasted)]);
     selectPastedMarks(pageNumber, [pastedIndex]);
     if (clipboardAnnotation.mode === 'cut') {
       setClipboardAnnotation(null);
@@ -35282,6 +35413,10 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
     next.objects.forEach((object, index) => {
       if (newIds.has(String(object?.data?.id ?? ''))) annotationIndices.push(index);
     });
+    settleToolAfterPaste([
+      ...annotationIndices.map((index) => getMarkGroup(next.objects[index])),
+      ...plan.callouts.map(() => CALLOUT_MARK_GROUP),
+    ]);
     setSelectedCalloutIds(new Set(plan.callouts.map((callout) => callout.id)));
     setPendingSvgSelection({
       pageNumber,
@@ -39055,7 +39190,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
                   surveyMarkers: printableRegularPayload.surveyMarkers,
                   spaces,
                   printableDiagnostics: printableRegularPayload.diagnostics,
-                  screenAnnotationsByPage: annotationsByPageRef.current || {},
+                  screenAnnotationsByPage: withoutHiddenLayers(annotationsByPageRef.current || {}, hiddenLayerIdsRef.current),
                   deletedPdfAnnotations,
                 }
               );
@@ -39792,6 +39927,7 @@ ${pageBlocks}
       onLayersChange: handleLayersChange,
       onActiveLayerChange: setActiveLayerId,
       canEditLayers: canRestoreFromHistory,
+      canEditPages: canRestoreFromHistory && !editBlockedReason,
       canWriteComments,
       markLibraryEnabled,
       markupListEnabled,
@@ -39915,6 +40051,7 @@ ${pageBlocks}
     handleCascadeRestoreRegion,
     handleRestoreHistoryContext,
     canRestoreFromHistory,
+    editBlockedReason,
     canWriteComments,
     getHistoryMarkIndex,
     locateHistoryMark,
@@ -40234,14 +40371,16 @@ ${pageBlocks}
   // KAL-21: in-app failure state — replaces the old browser alerts when the
   // PDF parse path or Pdfjs render path cannot recover. Pre-empts the
   // loading/spinner branch so we never leave the viewer blank.
-  const browserPrintDocument = (
+  // Only the front tab has print sheets. Each open tab used to portal its own
+  // into the page, and one print carried them all.
+  const browserPrintDocument = isActive === false ? null : (
     <BrowserPrintDocument
       key="browser-print-document"
       ref={browserPrintDocumentRef}
       pdfFile={pdfFile}
       getSourcePdf={getExportSourcePdf}
-      annotationsByPage={printableAnnotationsByPage}
-      callouts={printableCallouts}
+      annotationsByPage={browserPrintAnnotationsByPage}
+      callouts={browserPrintCallouts}
       surveyMarkers={printableSurveyMarkers}
       spaces={spaces}
       pageSizes={pageSizes}
@@ -40256,12 +40395,14 @@ ${pageBlocks}
   }, []);
   // Apply a scale to one page or all pages: save it in the document meta (so
   // a page with no measurements keeps it), re-stamp every measurement on the
-  // pages it covers (labels follow, one undo step per page) and keep a
-  // calibration line as a Length measurement.
+  // pages it covers (labels follow) and keep a calibration line as a Length
+  // measurement. All of it, every page and the saved scale, is ONE undo step.
   const applyMeasureScale = useCallback((scale, { allPages = false, setDefault = false, resetOwn = false } = {}) => {
     const dialog = measureScaleDialog;
     setMeasureScaleDialog(null);
     if (!dialog || !scale) return;
+    const metaBefore = measureScaleMetaRef.current;
+    const metaWithDefault = measureScaleMetaWithDefaultRef.current;
     if (setDefault && measurePlusOn) {
       saveDefaultMeasureScale(scale);
       setMeasureDefaultScale(scale);
@@ -40275,23 +40416,62 @@ ${pageBlocks}
     const pages = allPages
       ? [...new Set([pageNumber, ...Object.keys(byPage).map(Number)])]
       : [pageNumber];
-    for (const page of pages) {
-      const pageJson = byPage[page] || { objects: [] };
-      // The kept calibration line says so, so the Markups list keeps it out
-      // of the Length total.
-      const extra = line && page === pageNumber
-        ? [{ ...line, data: { ...(line.data || {}), measure: { ...(line.data?.measure || {}), calibration: true } } }]
-        : [];
-      const hasMeasures = (pageJson.objects || []).some((o) => o?.data?.measure);
-      if (!hasMeasures && !extra.length) continue;
-      handleSaveAnnotationsWithTextMarkupAtomicity(
-        page,
-        applyPageScale(pageJson, scale, extra, { resetOwn: measurePlusOn && resetOwn }),
-        { source: 'measure:set-scale', tool: 'line' },
-      );
+    const scaleBefore = pageScaleFromObjects(byPage[pageNumber]?.objects) || metaScaleForPage(metaWithDefault, pageNumber);
+    // The depth the armed Wall area / Volume tool draws with stays the same size.
+    setMeasureDepth((depth) => convertMeasureDepth(depth, scaleBefore, scale));
+    const steps = [];
+    historyStepCollectorRef.current = steps;
+    try {
+      for (const page of pages) {
+        const pageJson = byPage[page] || { objects: [] };
+        // The kept calibration line says so, so the Markups list keeps it out
+        // of the Length total.
+        const extra = line && page === pageNumber
+          ? [{ ...line, data: { ...(line.data || {}), measure: { ...(line.data?.measure || {}), calibration: true } } }]
+          : [];
+        const hasMeasures = (pageJson.objects || []).some((o) => o?.data?.measure);
+        if (!hasMeasures && !extra.length) continue;
+        handleSaveAnnotationsWithTextMarkupAtomicity(
+          page,
+          applyPageScale(pageJson, scale, extra, { resetOwn: measurePlusOn && resetOwn, fromScale: metaScaleForPage(metaWithDefault, page) }),
+          { source: 'measure:set-scale', tool: 'line' },
+        );
+      }
+    } finally {
+      historyStepCollectorRef.current = null;
     }
+    pushLocalAnnotationHistoryAction({
+      type: 'fabric:document-batch',
+      actions: [...steps, {
+        type: MEASURE_SCALE_HISTORY_TYPE,
+        pageNumber,
+        allPages,
+        before: metaBefore,
+        after: nextMeta,
+        from: scaleBefore,
+        to: scale,
+        ...(setDefault && measurePlusOn ? { defaultBefore: measureDefaultScale, defaultAfter: scale } : {}),
+      }],
+    });
     if (measureMode === 'calibrate') setMeasureMode('length');
-  }, [handleSaveAnnotationsWithTextMarkupAtomicity, measureMode, measureScaleDialog, measurePlusOn]);
+  }, [handleSaveAnnotationsWithTextMarkupAtomicity, measureDefaultScale, measureMode, measureScaleDialog, measurePlusOn, pushLocalAnnotationHistoryAction]);
+  // Undo / Redo of the above: the document's saved scales go back too, so a
+  // page with nothing measured on it follows. True when they changed.
+  applyMeasureScaleActionRef.current = (action) => {
+    const before = measureScaleMetaRef.current;
+    const next = applyMeasureScaleAction(before, action);
+    setMeasureDepth((depth) => convertMeasureDepth(depth, action.from, action.to));
+    const defaultChanged = 'defaultAfter' in action;
+    if (defaultChanged) {
+      saveDefaultMeasureScale(action.defaultAfter);
+      setMeasureDefaultScale(action.defaultAfter);
+    }
+    if (JSON.stringify(next) === JSON.stringify(normalizeMeasureScaleMeta(before))) return defaultChanged;
+    measureScaleMetaRef.current = next;
+    setMeasureScaleMeta(next);
+    pagePresentationMetaSetRef.current?.(MEASURE_SCALES_META_KEY, next, 'local');
+    return true;
+  };
 
   if (pdfLoadError) {
     const docName = pdfDisplayName || 'this document';
@@ -40333,9 +40513,11 @@ ${pageBlocks}
             <div style={{ fontSize: '13px', color: 'var(--text-3)', marginBottom: '24px', lineHeight: 1.5 }}>
               {pdfLoadFailedOffline
                 ? `This document isn’t kept on this device, so it needs a connection to open. Try again when you’re back online.${isFeatureOn('offline-docs') ? ' Next time, use Make available offline to open it with no signal.' : ''}`
+                : pdfLoadError.kind === 'locked'
+                  ? 'This PDF is locked with a password, and Survey can’t open it yet. Remove the password, then add it again.'
                 : pdfLoadError.kind === 'pdfjs'
                   ? 'The viewer couldn’t render this file. It may be corrupted or use an unsupported PDF feature.'
-                  : 'The file couldn’t be parsed. It may be corrupted, encrypted, or not a valid PDF.'}
+                  : 'The file couldn’t be parsed. It may be corrupted or not a valid PDF.'}
             </div>
             <div style={{ display: 'flex', flexWrap: 'wrap', gap: '12px', justifyContent: 'center' }}>
               <button
@@ -40682,7 +40864,7 @@ ${pageBlocks}
           clipboardType,
           pageTransformations,
           // Drawboard gap #16: viewer role / locked doc hides editing rows.
-          readOnly: Boolean(documentLocked) || yjsDocRole === 'viewer',
+          readOnly: Boolean(documentLocked) || yjsDocRole === 'viewer' || Boolean(editBlockedReason),
           canUnlockAll: pageMenuExtrasEnabled
             ? (page) => lockedMarksOnPage(annotationsByPageRef.current?.[page]?.objects).any
             : null,
@@ -40708,8 +40890,7 @@ ${pageBlocks}
             } : {}),
             selectAll: (page) => {
               if (marksHidden()) return; // nothing you cannot see is picked
-              const annotationIndices = selectableMarkIndices(annotationsByPageRef.current?.[page]?.objects, hiddenLayerIdsRef.current);
-              setPendingSvgSelection({ pageNumber: page, annotationIndices, surveyMarkerIds: [], exclusive: true, tick: Date.now() });
+              selectAllOnPage(page);
             },
             pasteInPlace: (page) => {
               if (marksHidden()) return; // a pasted mark would be picked unseen
@@ -43749,6 +43930,13 @@ ${pageBlocks}
                       if (next) setActiveToolLogged('text-select', { source: 'toolbar', keepTextHighlight: true });
                       setTextHighlightMode(next ? t.highlightMode : false);
                       return;
+                    }
+                    // Stamp and Signature are placed from their card: the tool
+                    // armed before lets go, so one Insert button is lit, and the
+                    // row stays open.
+                    if (t.picker && subRowCategory === 'insert') {
+                      setToolRowHold('insert');
+                      setActiveTool('pan');
                     }
                     if (t.picker === 'signature') {
                       if (stampPickerOpen) setStampPickerOpen(false);

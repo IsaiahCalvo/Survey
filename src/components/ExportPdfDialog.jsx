@@ -342,7 +342,7 @@ export default function ExportPdfDialog({ open, api, fileName = '', onClose, onS
   return (
     <MotionPresence open>
       <div ref={overlayRef} className="pdft-overlay" style={{ background: C.scrim }} onClick={busy ? undefined : onClose}>
-        <div ref={cardRef} role="dialog" aria-modal="true" aria-label="Export PDF" className="pdft-card" data-export-pdf-dialog="true" onClick={(e) => e.stopPropagation()}>
+        <div ref={cardRef} role="dialog" aria-modal="true" aria-label="Export PDF" className="pdft-card" onClick={(e) => e.stopPropagation()}>
           <div className="pdft-head">
             <span className="xpdf-head-icon" aria-hidden="true"><Icon name="document" size={16} /></span>
             <div className="pdft-title">

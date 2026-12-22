@@ -895,7 +895,8 @@ export function createMacWheelOverscroll() {
   function wheelAxis(name, { delta = 0, room = 0, dimension = 1, notch = false, cancelable = false, now = 0 } = {}) {
     const s = axes[name];
     const d = finite(delta);
-    s.dim = Math.max(1, finite(dimension, 1));
+    // An empty event (the lift, below) says nothing about the view's size.
+    if (d) s.dim = Math.max(1, finite(dimension, 1));
     const dt = now - s.lastT;
     const abs = Math.abs(d);
     let lifted = false;

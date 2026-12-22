@@ -44,9 +44,13 @@ export function restoreRemovedBookmarks(list, removed) {
   return next;
 }
 
-/** The toast's sentence: the name of what went, plainly. */
+/** The toast's sentence: the name of what went, plainly. A folder's own row
+ * can sit after its bookmarks in the flat list, so it is found by its place:
+ * the one whose parent stayed. */
 export function bookmarkDeleteMessage(removed) {
-  const first = removed?.[0]?.bookmark;
+  const rows = (removed || []).map((entry) => entry.bookmark).filter(Boolean);
+  const ids = new Set(rows.map((row) => row.id));
+  const first = rows.find((row) => !row.parentId || !ids.has(row.parentId)) || rows[0];
   if (!first) return '';
   const name = typeof first.name === 'string' && first.name.trim() ? first.name.trim() : null;
   const kind = first.type === 'folder' ? 'Folder' : 'Bookmark';

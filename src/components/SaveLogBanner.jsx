@@ -388,8 +388,10 @@ export default function SaveLogBanner() {
   // confirmation pattern.
   const bannerStyle = {
     position: 'fixed',
-    top: 20,
-    left: 20,
+    // The phone viewer moves these below its top bar and right of its rail
+    // (mobilePdfViewer.css): the banner covered Back and the page counter.
+    top: 'var(--save-log-banner-top, 20px)',
+    left: 'var(--save-log-banner-left, 20px)',
     transform: visible ? 'translateX(0)' : 'translateX(-24px)',
     opacity: visible ? 1 : 0,
     transition: 'transform 260ms var(--ease-out), opacity 240ms ease',
@@ -402,7 +404,7 @@ export default function SaveLogBanner() {
     backdropFilter: 'blur(6px)',
     WebkitBackdropFilter: 'blur(6px)',
     width: state === 'entry' ? 360 : 300,
-    maxWidth: '90vw',
+    maxWidth: 'min(90vw, calc(100vw - var(--save-log-banner-left, 20px) - 8px))',
     zIndex: 100000, // UX: above every floating UI so confirmation is never hidden
     userSelect: 'none',
     display: 'flex',
@@ -460,7 +462,7 @@ export default function SaveLogBanner() {
                 type="button"
                 onClick={freezeAndOpenDescription}
                 style={{
-                  background: 'rgba(96,165,250,0.15)',
+                  background: 'var(--accent-soft)',
                   color: colors.text,
                   border: `1px solid ${colors.accent}`,
                   borderRadius: 6,

@@ -3,6 +3,9 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import {
+  recolourObject,
+  recolourableColoursOf,
+  colourKey,
   canTypeSize,
   canTypeTurn,
   formatPt,
@@ -234,4 +237,15 @@ test('#1695: sticky notes read as Note rather than Rectangle in the Properties h
   const noteObj = stickyNoteItem({ text: 'Zorvel test note one' }).payload.items[0].object;
   assert.equal(kindOfObject(noteObj), 'note');
   assert.equal(kindLabel([kindOfObject(noteObj)]), 'Note');
+});
+
+test('KAL-975: one swatch per colour, a line has no fill colour, a callout stands at 0', () => {
+  assert.equal(colourKey('#FF0000'), colourKey('rgba(255, 0, 0, 1)'));
+  assert.equal(colourKey('#f00'), colourKey('rgb(255,0,0)'));
+  assert.notEqual(colourKey('#ff0000'), colourKey('rgba(255, 0, 0, 0.5)'));
+  assert.deepEqual(recolourableColoursOf({ type: 'line', stroke: '#ff0000', fill: 'rgb(0,0,0)' }), ['#ff0000']);
+  assert.equal(recolourObject({ type: 'rect', stroke: 'rgba(255, 0, 0, 1)' }, '#ff0000', '#0000ff').stroke, '#0000ff');
+  const callout = readTransform([], [{ left: 1, top: 2, width: 30, height: 40 }]);
+  assert.equal(callout.r, 0);
+  assert.equal(callout.rMixed, false);
 });

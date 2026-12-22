@@ -43,6 +43,12 @@
 .props-panel__icon-button:active { background: var(--pressed); transition-duration: 0s; }
 .props-panel__icon-button:focus-visible { outline: 2px solid var(--focus); outline-offset: 0; }
 .props-panel__body { flex: 1; overflow-y: auto; padding: 4px 0 12px; }
+/* A locked mark turns every box and button here off at once. */
+.props-panel__fields { min-width: 0; margin: 0; padding-inline: 0; border: 0; }
+.props-panel__fields:disabled { cursor: not-allowed; }
+.props-panel__fields:disabled .props-panel__section { opacity: 0.5; pointer-events: none; }
+.props-panel__fields:disabled .props-panel__number { opacity: 1; }
+.props-panel__locked { padding: 10px 12px 6px; color: var(--text-2); }
 .props-panel__section + .props-panel__section { border-top: 1px solid var(--border); }
 .props-panel__section-head {
   display: flex;

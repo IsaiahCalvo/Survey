@@ -4,7 +4,7 @@
  *     Choose file, listen back, then Insert pins a speaker badge mid-page in
  *     view (one save, one Undo step, picked). Clips stop at 2 minutes.
  *   - Play on the picked bar (AUDIO_NOTE_PLAY_EVENT) plays the picked note;
- *     pressing it again stops it.
+ *     the button reads Stop while it plays, and stops it.
  * The mark and its rules: utils/audioNote.js. */
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import DialogCard from './DialogCard.jsx';
@@ -21,6 +21,7 @@ import {
   audioNoteItem,
   audioNoteProblem,
   formatAudioDuration,
+  setPlayingAudioNote,
 } from '../utils/audioNote.js';
 import './AudioNoteHost.css';
 
@@ -180,6 +181,7 @@ export default function AudioNoteHost({
   const stopPlaying = useCallback(() => {
     const playing = playingRef.current;
     playingRef.current = null;
+    setPlayingAudioNote(null);
     if (playing) { try { playing.audio.pause(); playing.audio.src = ''; } catch { /* gone */ } }
   }, []);
   useEffect(() => {
@@ -207,9 +209,18 @@ export default function AudioNoteHost({
       if (same) return; // a second press stops it
       const audio = new Audio(picked.src);
       playingRef.current = { id: picked.id, audio };
-      audio.onended = () => { if (playingRef.current?.audio === audio) playingRef.current = null; };
+      setPlayingAudioNote(picked.id);
+      const over = () => {
+        if (playingRef.current?.audio !== audio) return false;
+        playingRef.current = null;
+        setPlayingAudioNote(null);
+        return true;
+      };
+      audio.onended = over;
+      // A headset or the phone's own controls can pause it.
+      audio.onpause = over;
       audio.play().catch(() => {
-        if (playingRef.current?.audio === audio) playingRef.current = null;
+        if (!over()) return; // stopped before it began
         showToast('This audio note could not be played here.', 'warn');
       });
     };

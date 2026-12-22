@@ -115,7 +115,9 @@ export function resolveAnnotationAt(e, { acceptMark = null } = {}) {
       if (pageNumber != null) break;
     }
   }
-  if (rejectsMark()) dropMark();
+  // A press on the band outside a callout's box: look for a mark really there
+  // first; the walk below ends on the band again.
+  if (rejectsMark() || (calloutId != null && path[0]?.getAttribute?.('data-callout-band'))) dropMark();
 
   // 2026-04-25 — Reject pageNumber matches that came purely from a
   // Pdfjs `_pageDiv_N` id when the cursor isn't actually within
@@ -264,17 +266,19 @@ export function resolveAnnotationAt(e, { acceptMark = null } = {}) {
   // so it is mostly empty page. Walking top-most first, that box would beat a
   // text box sitting in the empty space under it — test the callout's parts
   // instead (lines by stroke geometry, text box / tip / knee by their box).
-  const calloutCarrierContainsPoint = (el) => {
+  const calloutCarrierContainsPoint = (el, withBand = false) => {
     if (!el?.getAttribute?.('data-callout-id') || typeof el.querySelectorAll !== 'function') {
       return rectContainsPoint(el);
     }
     const parts = Array.from(el.querySelectorAll('[data-callout-part]') || []);
     if (parts.length === 0) return rectContainsPoint(el);
-    return parts.some((part) => (
-      String(part.tagName || '').toLowerCase() === 'line'
+    return parts.some((part) => {
+      // The band outside the box counts only when nothing else is there.
+      if (!withBand && part.getAttribute?.('data-callout-band')) return false;
+      return String(part.tagName || '').toLowerCase() === 'line'
         ? svgGeometryContainsPoint(part)
-        : rectContainsPoint(part)
-    ));
+        : rectContainsPoint(part);
+    });
   };
 
   const readHitCarrier = (el) => {
@@ -328,13 +332,14 @@ export function resolveAnnotationAt(e, { acceptMark = null } = {}) {
       // Carriers that contain real geometry targets were already decided by
       // pass 1 — skip them so hollow interiors can't resurrect via bbox.
       const candidates = Array.from(wrapper.querySelectorAll('[data-annotation-index], [data-callout-id], [data-counter-overlay], [data-path-bbox-hit-target="true"]')).reverse();
-      for (const el of candidates) {
+      const calloutBands = candidates.filter((el) => el.getAttribute?.('data-callout-hit-targets'));
+      for (const [order, el] of [...candidates, ...calloutBands].entries()) {
         inspected += 1;
         if (typeof el.querySelector === 'function'
           && el.querySelector('[data-path-hit-target="true"], [data-shape-hit-target]')) {
           continue;
         }
-        if (!calloutCarrierContainsPoint(el)) continue;
+        if (!calloutCarrierContainsPoint(el, order >= candidates.length)) continue;
         readHitCarrier(el);
         if (rejectsMark()) { dropMark(); continue; }
         if (annotationIndex != null || calloutId || isCounter) break;

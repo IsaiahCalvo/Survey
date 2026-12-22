@@ -4,6 +4,7 @@
  *
  * Phase 12 Plan 02.
  */
+import { parseTypedNumber } from './typedNumber.js';
 
 /** The degree box's size and its gap from the rotate grabber (UI-SPEC). */
 export const ROTATION_PILL = Object.freeze({ width: 60, height: 28, gap: 16 });
@@ -27,8 +28,9 @@ export function normalizeTypedDegrees(rawValue) {
     if (trimmed === '') return null;
   }
 
-  const num = Number(rawValue);
-  if (!Number.isFinite(num)) return null;
+  // 60,5 is sixty and a half (typedNumber.js), not 605.
+  const num = typeof rawValue === 'string' ? parseTypedNumber(rawValue) : Number(rawValue);
+  if (num === null || !Number.isFinite(num)) return null;
 
   // Round to integer (CONTEXT.md: integer degrees only)
   const rounded = Math.round(num);

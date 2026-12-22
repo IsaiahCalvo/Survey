@@ -8,8 +8,8 @@
 
 export const EMPTY_PDF_ERROR = 'This file is empty.';
 export const NOT_PDF_ERROR = 'This file is not a PDF.';
-export const LOCKED_PDF_ERROR = 'This PDF is password-protected. Remove the password, then add it again.';
-export const UNREADABLE_PDF_ERROR = 'Survey could not read this PDF. It may be damaged, encrypted, or incomplete.';
+export const LOCKED_PDF_ERROR = 'This PDF is locked with a password, and Survey can’t open it yet. Remove the password, then add it again.';
+export const UNREADABLE_PDF_ERROR = 'Survey could not read this PDF. It may be damaged or incomplete.';
 
 // A PDF starts with "%PDF-"; readers accept it anywhere in the first 1024 bytes.
 const PDF_HEADER = [0x25, 0x50, 0x44, 0x46, 0x2d];

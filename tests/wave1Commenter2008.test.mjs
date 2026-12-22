@@ -43,7 +43,8 @@ test('cancelling Wall area on the phone holds the Measure strip it came from', (
 test('a phone View flyout stops above the bottom dock', () => {
   const fly = read('src/components/RailFlyout.jsx');
   assert.match(fly, /document\.querySelector\('\.mobile-pdf-dock'\)\?\.getBoundingClientRect\(\)/);
-  assert.match(fly, /const top = above \? hostRect\.top - gap - height : Math\.min\(hostRect\.bottom \+ gap, floor - height - 8\);/);
+  // KAL-975: where it stands is phoneFlyoutTop (kal975PhoneFlyoutTop.test.mjs).
+  assert.match(fly, /phoneFlyoutTop\(\{ host: hostRect, card: railRect, height, gap, ceiling, floor \}\)/);
   assert.match(fly, /card\.style\.overflowY = card\.scrollHeight > room \? 'auto' : '';/);
 });
 

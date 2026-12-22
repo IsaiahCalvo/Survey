@@ -170,9 +170,14 @@ test('form values are written into the print-with-markup bytes too', async () =>
     PAGE_SIZES,
     { returnBytes: true, documentId: 'kal441-test', callouts: [] },
   );
-  const values = readFormValues(await PDFDocument.load(bytes));
-  assert.equal(values.name, TYPED['surveyor.name']);
-  assert.equal(values.condition, TICKED_RADIO_OPTION);
+  // The answers are drawn on the page, and no live field is left behind.
+  const doc = await pdfjsLib.getDocument({ data: new Uint8Array(bytes), useSystemFonts: false }).promise;
+  const page = await doc.getPage(1);
+  assert.equal((await page.getAnnotations()).length, 0);
+  const drawn = (await page.getTextContent()).items.map((item) => item.str).join(' ');
+  for (const text of [TYPED['surveyor.name'], TYPED['inspection.date'], 'Riser cupboard', CHOSEN_DROPDOWN]) {
+    assert.ok(drawn.includes(text), `"${text}" must be drawn on the page`);
+  }
 });
 
 test('form-field carriers are not also drawn as app annotations', async () => {

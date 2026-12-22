@@ -90,10 +90,17 @@ test('aria-controls on sync status chips and mobile survey template button are o
   assert.match(surveyRail, /aria-controls=\{isMobileTemplateSwitching \? 'survey-template-list' : undefined\}/);
 });
 
-test('BookmarksPanel modal close icon buttons carry accessible names and type="button"', () => {
-  const src = read('src/sidebar/BookmarksPanel.jsx');
-  assert.match(src, /New folder\s*<\/h3>\s*<button\s+type="button"\s+aria-label="Close"/);
-  assert.match(src, /Add bookmarks to group\s*<\/h3>\s*<button\s+type="button"\s+aria-label="Close"/);
+// KAL-975: both folder questions sit on the shared dialog, which has the named
+// Close button, the dialog role and the whole-screen scrim. "Folder" is the
+// one word for it (it said "New folder" over "Group name").
+test('the bookmark folder dialogs use the shared dialog card and say folder', () => {
+  const panel = read('src/sidebar/BookmarksPanel.jsx');
+  assert.match(panel, /<BookmarkFolderDialog\s+title="New folder"/);
+  assert.match(panel, /<BookmarkFolderDialog\s+title="Add bookmarks to folder"/);
+  assert.doesNotMatch(panel, /--overlay-scrim|Group name| to group|(Expand|Collapse) group/);
+  const dialog = read('src/sidebar/BookmarkFolderDialog.jsx');
+  assert.match(dialog, /<DialogCard/);
+  assert.match(dialog, />Folder name</);
 });
 
 test('no undefined --focus-ring or --hover-bg tokens remain in src/ CSS and shared focus/state tokens are used', () => {

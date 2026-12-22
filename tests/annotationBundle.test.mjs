@@ -63,7 +63,7 @@ test('the bundle holds the XFDF, the audit log, page pictures and a manifest tha
 
   const manifest = JSON.parse(Buffer.from(byName.get('manifest.json')).toString('utf8'));
   assert.equal(manifest.source.sha256, hashBefore);
-  assert.equal(manifest.marks.total, 11);
+  assert.equal(manifest.marks.total, 12, '11 drawn here and one that came with the PDF');
   assert.deepEqual(manifest.thumbnails.pages, [1, 2]);
   for (const entry of manifest.files) {
     assert.equal(createHash('sha256').update(byName.get(entry.name)).digest('hex'), entry.sha256, `${entry.name} fingerprint`);
@@ -96,13 +96,13 @@ test('the bundle holds the XFDF, the audit log, page pictures and a manifest tha
 });
 
 test('no marks and no history: nothing to export', async () => {
-  const sourceBytes = await makeSourcePdf();
+  const sourceBytes = await makeSourcePdf({ withNativeMark: false });
   const bundle = await buildAnnotationBundle({ sourcePdf: fileFrom(sourceBytes), pdfName: 'a.pdf', annotationsByPage: {}, pageSizes: PAGE_SIZES, now: NOW, renderThumbnails: thumbs });
   assert.equal(bundle.empty, true);
 });
 
 test('history but no marks: a bundle with the log and no pictures', async () => {
-  const sourceBytes = await makeSourcePdf();
+  const sourceBytes = await makeSourcePdf({ withNativeMark: false });
   const bundle = await buildAnnotationBundle({ sourcePdf: fileFrom(sourceBytes), pdfName: 'a.pdf', annotationsByPage: {}, pageSizes: PAGE_SIZES, historyRows: HISTORY, now: NOW, renderThumbnails: thumbs });
   const names = readZip(bundle.zip, nodeCrc32).map((f) => f.name);
   assert.deepEqual(names, ['manifest.json', 'annotations.xfdf', 'audit-log.json']);

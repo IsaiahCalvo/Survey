@@ -20,7 +20,7 @@ import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } fr
 import { createPortal } from 'react-dom';
 import Icon from '../Icons';
 import { QuickColourDots } from './QuickStyleControls';
-import { useSelectedItems, viewerBounds } from './SelectionQuickBar.jsx';
+import { useSelectedItems, viewerBounds, watchViewerBounds } from './SelectionQuickBar.jsx';
 import { isFeatureOn } from '../featureFlags.js';
 import { typedFieldJustLeft } from '../utils/typingTarget.js';
 import { showToast } from '../utils/toast.js';
@@ -55,11 +55,14 @@ import {
   TRANSFORM_SELECTION_EVENT,
   formatPt,
   headerCountText,
+  isPickLocked,
   kindLabel,
   kindOfObject,
   parseTyped,
+  pickTakesPaint,
   planTypedMove,
   readTransform,
+  colourKey,
   recolourableColoursOf,
   shiftRead,
   wrapDegrees,
@@ -387,15 +390,19 @@ export default function SelectionPropertiesPanel({
     const pages = new Set(list.map((item) => item.pageNumber));
     const objects = [];
     const kinds = [];
+    const marks = []; // a callout as its page object, for its lock
     for (const item of list) {
       const objs = annotationsByPage?.[item.pageNumber]?.objects || [];
       const object = item.typeKey === 'callout' || item.typeKey === 'surveyMarker'
         ? null
         : objs.find((o) => objectId(o) === String(item.id)) || null;
       if (object) objects.push(object);
+      marks.push(item.typeKey === 'callout'
+        ? objs.find((o) => o?.data?.type === 'callout' && String(o.data.id) === String(item.id))
+        : object);
       kinds.push(kindOfObject(object, item.typeKey));
     }
-    return { list, objects, kinds, pageNumber: pages.size === 1 ? [...pages][0] : null };
+    return { list, objects, kinds, locked: isPickLocked(marks), pageNumber: pages.size === 1 ? [...pages][0] : null };
   }, [annotationsByPage, items]);
 
   // Someone else deleted the mark being edited here (r5b #21, 2026-11-24): the
@@ -437,9 +444,7 @@ export default function SelectionPropertiesPanel({
       const b = viewerBounds(false);
       setFrame({ top: b.top + 10, right: Math.max(10, window.innerWidth - b.right + 10), bottom: Math.max(10, window.innerHeight - b.bottom + 10) });
     };
-    place();
-    window.addEventListener('resize', place);
-    return () => window.removeEventListener('resize', place);
+    return watchViewerBounds(place);
   }, [active, docked]);
 
   // Callouts and Survey Markers are boxes in the page layer, not page objects,
@@ -571,7 +576,7 @@ export default function SelectionPropertiesPanel({
   // A group pick publishes what every member can take; one mark goes by its
   // kind, as the tool bar's own pills do.
   const tool = api?.contextTool;
-  const caps = api?.selectionCapabilities || {
+  const caps = (pickTakesPaint(picked.kinds) ? api?.selectionCapabilities : { stroke: false }) || {
     stroke: true,
     width: tool !== 'counter',
     lineStyle: ['arrow', 'line', 'rect', 'ellipse', 'polygon', 'polyline', 'text', 'callout'].includes(tool),
@@ -581,9 +586,14 @@ export default function SelectionPropertiesPanel({
   const mixed = api?.selectionMixed || {};
   const onlyInk = picked.kinds.length > 0 && picked.kinds.every((k) => k === 'pen' || k === 'highlighter');
   const single = picked.list.length === 1 ? picked.objects[0] : null;
-  const author = single ? authorLabel(getAnnotationAuthorId(single), { viewerId, peopleById }) : null;
-  const created = single ? formatDate(markCreatedAt(single)) : '';
-  const colours = [...new Set(picked.objects.flatMap(recolourableColoursOf))].slice(0, 12);
+  // A callout is listed on its page as a drawn group: who and when are read there.
+  const lone = picked.list.length === 1 ? picked.list[0] : null;
+  const about = single || (lone?.typeKey === 'callout'
+    ? (annotationsByPage?.[lone.pageNumber]?.objects || []).find((o) => o?.data?.type === 'callout' && String(o.data.id) === String(lone.id))
+    : null) || null;
+  const author = about ? authorLabel(getAnnotationAuthorId(about) || getAnnotationAuthorId(about.data?.legacyCallout), { viewerId, peopleById }) : null;
+  const created = about ? formatDate(markCreatedAt(about)) : '';
+  const colours = [...new Map(picked.objects.flatMap(recolourableColoursOf).map((c) => [colourKey(c), c])).values()].slice(0, 12);
   const styleValue = (api?.lineBorderStyle === 'cloud' && !api?.supportsCloudStyle) ? 'solid' : (api?.lineBorderStyle || 'solid');
   const textParts = splitTextColor(textFormat?.state?.fontColor);
   const fillNone = Boolean(paint?.fill) && !mixed.fillOpacity && paint.fill.opacity <= 0;
@@ -614,7 +624,7 @@ export default function SelectionPropertiesPanel({
           {/* Drawboard: a pinned panel with nothing picked is titled "Select". */}
           <div className="props-panel__count" data-props-count>{picked.list.length ? headerCountText(picked.list.length) : 'Select'}</div>
           {picked.list.length > 0 && <div className="props-panel__kind" data-props-kind>{kindLabel(picked.kinds)}</div>}
-          {single && <div className="props-panel__meta">{[author, created].filter(Boolean).join(' · ')}</div>}
+          {about && <div className="props-panel__meta">{[author, created].filter(Boolean).join(' · ')}</div>}
         </div>
         {!pinned && (
           <button
@@ -642,7 +652,12 @@ export default function SelectionPropertiesPanel({
       {picked.list.length === 0 ? (
         <div className="props-panel__body props-panel__empty" data-props-empty>Pick a mark to see its settings here.</div>
       ) : (
-      <div className="props-panel__body">
+      <fieldset className="props-panel__body props-panel__fields" disabled={picked.locked}>
+        {picked.locked && (
+          <div className="props-panel__locked" data-props-locked>
+            {picked.list.length === 1 ? 'This mark is locked. Unlock it to change it.' : 'These marks are locked. Unlock them to change them.'}
+          </div>
+        )}
         {subjectShown && (
           <Section title="Subject" id="subject">
             <SubjectBox
@@ -691,10 +706,10 @@ export default function SelectionPropertiesPanel({
                   className={`props-panel__colour${recolourFrom === c ? ' is-current' : ''}`}
                   style={{ background: c }}
                   data-props-colour={c}
-                  aria-label={`Recolour ${c}`}
+                  aria-label={`Recolor ${c}`}
                   aria-expanded={recolourFrom === c}
                   disabled={picked.pageNumber == null}
-                  {...chromeTip('Change this colour everywhere in the selection', 'below')}
+                  {...chromeTip('Change this color everywhere in the selection', 'below')}
                   onClick={() => setRecolourFrom((cur) => (cur === c ? null : c))}
                 />
               ))}
@@ -914,7 +929,7 @@ export default function SelectionPropertiesPanel({
             />
           </Section>
         )}
-      </div>
+      </fieldset>
       )}
     </aside>,
   );

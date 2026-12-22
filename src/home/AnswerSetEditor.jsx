@@ -30,7 +30,7 @@ import './AnswerSetPicker.css';
 const TONE_OPTIONS = [
   { value: 'good', label: 'Green: fine' },
   { value: 'bad', label: 'Red: issue' },
-  { value: 'neutral', label: 'Grey: doesn\'t count' },
+  { value: 'neutral', label: 'Gray: doesn\'t count' },
 ];
 const TONE_DOT = { good: 'var(--success-plate)', bad: 'var(--danger-plate)', neutral: 'var(--border-strong, var(--border))' };
 const toneDot = (tone) => (
@@ -101,7 +101,7 @@ export default function AnswerSetEditor({ set, onCommit, onClose, phone = false,
       }}
     >
       <p className="micro" style={{ margin: 0 }}>
-        {intro || 'Name each answer and pick its colour.'}
+        {intro || 'Name each answer and pick its color.'}
       </p>
       {showMeans && (
         <p className="micro" style={{ margin: 0 }}>
@@ -232,7 +232,8 @@ export default function AnswerSetEditor({ set, onCommit, onClose, phone = false,
             </>
           )}
         >
-          {body}
+          {/* The card is outside .ed-scope, whose colours the rows use. */}
+          <div className="ed-scope" style={{ background: 'none' }}>{body}</div>
         </DialogCard>
       </div>
     </BodyPortal>

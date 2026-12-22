@@ -42,6 +42,7 @@ import { afterMenuCloses, listMenuPointFrom } from '../utils/listContextMenu.js'
 import SectionIconButton, { SectionIconActions } from '../components/SectionIconButton.jsx';
 import { keyboardControlProps } from '../utils/keyboardActivation.js';
 import { DRAG_GLIDE, DRAG_GLIDE_CSS, DRAG_GLIDE_EASING, DRAG_GLIDE_MS } from '../reorder/dragMotion.js';
+import BookmarkFolderDialog from './BookmarkFolderDialog.jsx';
 import useDropSettle from '../reorder/useDropSettle.js';
 
 // The one interface font (tokens.css --font-ui, owner 2026-10-02).
@@ -269,7 +270,7 @@ const BookmarkTreeRow = ({
   const rowMenuItems = () => [
     onRename && { label: 'Rename', onClick: startRenameHere },
     isFolder
-      ? (onAddChild && { label: 'Add bookmark to group', icon: 'plus', onClick: () => onAddChild(item.id) })
+      ? (onAddChild && { label: 'Add bookmark to folder', icon: 'plus', onClick: () => onAddChild(item.id) })
       : (item.pageIds?.[0] ? { label: `Go to page ${item.pageIds[0]}`, icon: 'pages', onClick: () => { onSelect?.(item.id); onNavigate?.(item); } } : null),
     onDelete && { label: 'Delete', danger: true, onClick: () => onDelete(item.id) },
   ];
@@ -432,9 +433,9 @@ const BookmarkTreeRow = ({
               onToggle?.(item.id);
             }}
             disabled={isClone}
-            aria-label={(isCollapsed || isVisuallyCollapsed) ? 'Expand group' : 'Collapse group'}
+            aria-label={(isCollapsed || isVisuallyCollapsed) ? 'Expand folder' : 'Collapse folder'}
             aria-expanded={!(isCollapsed || isVisuallyCollapsed)}
-            {...tip((isCollapsed || isVisuallyCollapsed) ? 'Expand group' : 'Collapse group', 'below')}
+            {...tip((isCollapsed || isVisuallyCollapsed) ? 'Expand folder' : 'Collapse folder', 'below')}
             style={{
               width: 12,
               height: BOOKMARK_ROW_INNER_PX,
@@ -554,8 +555,8 @@ const BookmarkTreeRow = ({
               event.stopPropagation();
               onAddChild?.(item.id);
             }}
-            {...tip('Add bookmark to group', 'below')}
-            aria-label="Add bookmark to group"
+            {...tip('Add bookmark to folder', 'below')}
+            aria-label="Add bookmark to folder"
             className="tertiary"
             data-glyph-only
             // Glyph only (owner 2026-09-23: no boxes on lone icons) — it was a
@@ -1681,7 +1682,7 @@ const BookmarksPanel = ({
     }
 
     if (groupBookmarks.length === 0) {
-      showToast('Please add at least one bookmark to the group', 'warn');
+      showToast('Please add at least one bookmark to the folder', 'warn');
       return;
     }
 
@@ -1829,7 +1830,7 @@ const BookmarksPanel = ({
     if (!targetGroupId) return;
 
     if (addToGroupBookmarks.length === 0) {
-      showToast('Please add at least one bookmark to the group', 'warn');
+      showToast('Please add at least one bookmark to the folder', 'warn');
       return;
     }
 
@@ -2446,785 +2447,49 @@ const BookmarksPanel = ({
         </DndContext>
       </div>
 
-      {/* Modals remain the same as before... (I'll include the complete modal code) */}
-      {/* Bookmark Group Creation Modal */}
       {showBookmarkGroupModal && (
-        <div style={{
-          position: 'fixed',
-          top: 0,
-          left: 0,
-          right: 0,
-          bottom: 0,
-          // UX (KAL-62): the app's one modal scrim — warm-dark dim plus an 8px
-          // blur, identical to every other dialog, so this one no longer reads
-          // as heavier and colder than the rest.
-          background: 'var(--overlay-scrim)',
-          backdropFilter: 'blur(8px)',
-          WebkitBackdropFilter: 'blur(8px)',
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'center',
-          zIndex: 10000
-        }} onClick={() => setShowBookmarkGroupModal(false)}>
-          <div style={{
-            background: 'var(--surface-1)',
-            borderRadius: 'var(--radius-dialog)',
-            padding: '24px',
-            width: '90%',
-            maxWidth: '600px',
-            maxHeight: '80vh',
-            overflow: 'auto',
-            border: '1px solid var(--border)',
-            boxShadow: 'var(--shadow-dialog)'
-          }} onClick={(e) => e.stopPropagation()}>
-            <div style={{
-              display: 'flex',
-              justifyContent: 'space-between',
-              alignItems: 'center',
-              marginBottom: '20px'
-            }}>
-              <h3 style={{
-                margin: 0,
-                fontSize: '18px',
-                fontWeight: '600',
-                color: 'var(--text-2)'
-              }}>
-                New folder
-              </h3>
-              <button
-                type="button"
-                aria-label="Close"
-                onClick={() => {
-                  setShowBookmarkGroupModal(false);
-                  setGroupName('');
-                  setGroupBookmarks([]);
-                }}
-                style={{
-                  background: 'transparent',
-                  border: 'none',
-                  color: 'var(--text-3)',
-                  cursor: 'pointer',
-                  padding: '4px',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  borderRadius: '4px'
-                }}
-                onMouseEnter={(e) => {
-                  e.currentTarget.style.background = 'var(--hover)';
-                  e.currentTarget.style.color = 'var(--text-2)';
-                }}
-                onMouseLeave={(e) => {
-                  e.currentTarget.style.background = 'transparent';
-                  e.currentTarget.style.color = 'var(--text-3)';
-                }}
-              >
-                <Icon name="close" size={18} />
-              </button>
-            </div>
-
-            <div style={{ marginBottom: '20px' }}>
-              <label style={{
-                display: 'block',
-                fontSize: '13px',
-                fontWeight: '500',
-                color: 'var(--text-3)',
-                marginBottom: '8px'
-              }}>
-                Group name
-              </label>
-              <input
-                type="text"
-                value={groupName}
-                onChange={(e) => setGroupName(e.target.value)}
-                placeholder="Folder name"
-                style={{
-                  width: '100%',
-                  padding: '10px 12px',
-                  background: 'var(--surface-2)',
-                  color: 'var(--text-2)',
-                  border: '1px solid var(--border-strong)',
-                  borderRadius: '6px',
-                  fontSize: '13px',
-                  fontFamily: FONT_FAMILY,
-                  outline: 'none',
-                  transition: 'border-color var(--state-time, 0.15s) var(--state-ease, ease)'
-                }}
-                onFocus={(e) => e.currentTarget.style.borderColor = 'var(--accent)'}
-                onBlur={(e) => e.currentTarget.style.borderColor = 'var(--border-strong)'}
-                autoFocus
-              />
-            </div>
-
-            <div style={{ marginBottom: '20px' }}>
-              <div style={{
-                display: 'flex',
-                justifyContent: 'space-between',
-                alignItems: 'center',
-                marginBottom: '12px'
-              }}>
-                <label style={{
-                  fontSize: '13px',
-                  fontWeight: '500',
-                  color: 'var(--text-3)'
-                }}>
-                  Bookmarks ({groupBookmarks.length})
-                </label>
-                <button
-                  onClick={handleAddNewBookmark}
-                  style={{
-                    background: 'var(--surface-2)',
-                    color: 'var(--text-2)',
-                    border: 'none',
-                    borderRadius: '6px',
-                    padding: '6px 12px',
-                    fontSize: '12px',
-                    fontWeight: '500',
-                    cursor: 'pointer',
-                    display: 'flex',
-                    alignItems: 'center',
-                    gap: '6px',
-                    fontFamily: FONT_FAMILY
-                  }}
-                  onMouseEnter={(e) => e.currentTarget.style.background = 'var(--hover)'}
-                  onMouseLeave={(e) => e.currentTarget.style.background = 'var(--surface-2)'}
-                >
-                  <Icon name="plus" size={12} />
-                  New bookmark
-                </button>
-              </div>
-
-              <div style={{
-                maxHeight: '300px',
-                overflowY: 'auto',
-                border: '1px solid var(--border)',
-                borderRadius: '6px',
-                background: 'var(--surface-1)'
-              }}>
-                {groupBookmarks.length === 0 ? (
-                  <div style={{
-                    padding: '40px 20px',
-                    textAlign: 'center',
-                    color: 'var(--text-3)',
-                    fontSize: '13px'
-                  }}>
-                    No bookmarks added yet. Add existing bookmarks or create new ones.
-                  </div>
-                ) : (
-                  groupBookmarks.map((bookmark, index) => (
-                    <div key={index} style={{
-                      padding: '12px',
-                      borderBottom: index < groupBookmarks.length - 1 ? '1px solid var(--border)' : 'none',
-                      display: 'flex',
-                      gap: '8px',
-                      alignItems: 'flex-start'
-                    }}>
-                      <div style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: '8px' }}>
-                        {bookmark.isExisting ? (
-                          <>
-                            <div style={{
-                              fontSize: '13px',
-                              color: 'var(--text-2)',
-                              fontWeight: '500'
-                            }}>
-                              {bookmark.name}
-                            </div>
-                            <div style={{
-                              fontSize: '11px',
-                              color: 'var(--text-3)'
-                            }}>
-                              Page {bookmark.pageIds && bookmark.pageIds.length > 0 ? bookmark.pageIds[0] : 'N/A'}
-                            </div>
-                          </>
-                        ) : (
-                          <>
-                            <input
-                              type="text"
-                              value={bookmark.name || ''}
-                              onChange={(e) => handleUpdateGroupBookmark(index, { name: e.target.value })}
-                              placeholder="Bookmark name"
-                              style={{
-                                width: '100%',
-                                padding: '6px 8px',
-                                background: 'var(--surface-2)',
-                                color: 'var(--text-2)',
-                                border: '1px solid var(--border-strong)',
-                                borderRadius: '4px',
-                                fontSize: '12px',
-                                fontFamily: FONT_FAMILY,
-                                outline: 'none'
-                              }}
-                              onFocus={(e) => e.currentTarget.style.borderColor = 'var(--accent)'}
-                              onBlur={(e) => e.currentTarget.style.borderColor = 'var(--border-strong)'}
-                            />
-                            <input
-                              type="text"
-                              value={bookmark.pageIds && bookmark.pageIds.length > 0 ? bookmark.pageIds[0] : ''}
-                              onChange={(event) => handleUpdateGroupBookmark(index, { pageIds: [event.target.value] })}
-                              placeholder="Page number"
-                              style={{
-                                width: '100%',
-                                padding: '6px 8px',
-                                background: 'var(--surface-2)',
-                                color: 'var(--text-2)',
-                                border: '1px solid var(--border-strong)',
-                                borderRadius: '4px',
-                                fontSize: '12px',
-                                fontFamily: FONT_FAMILY,
-                                outline: 'none'
-                              }}
-                              onFocus={(e) => e.currentTarget.style.borderColor = 'var(--accent)'}
-                              onBlur={(e) => e.currentTarget.style.borderColor = 'var(--border-strong)'}
-                              inputMode="numeric"
-                              pattern="[0-9]*"
-                            />
-                          </>
-                        )}
-                      </div>
-                      <button
-                        onClick={() => handleRemoveGroupBookmark(index)}
-                        style={{
-                          background: 'transparent',
-                          border: 'none',
-                          color: 'var(--danger-text)',
-                          cursor: 'pointer',
-                          padding: '4px',
-                          display: 'flex',
-                          alignItems: 'center',
-                          justifyContent: 'center',
-                          borderRadius: '4px',
-                          flexShrink: 0
-                        }}
-                        {...tip('Remove', 'below')}
-                        aria-label="Remove"
-                        onMouseEnter={(e) => {
-                          tip('Remove', 'below').onMouseEnter(e);
-                          e.currentTarget.style.background = 'var(--danger-soft)';
-                        }}
-                        onMouseLeave={(e) => {
-                          tip('Remove', 'below').onMouseLeave(e);
-                          e.currentTarget.style.background = 'transparent';
-                        }}
-                      >
-                        <Icon name="trash" size={14} />
-                      </button>
-                    </div>
-                  ))
-                )}
-              </div>
-            </div>
-
-            {bookmarks && bookmarks.length > 0 && (
-              <div style={{ marginBottom: '20px' }}>
-                <label style={{
-                  display: 'block',
-                  fontSize: '13px',
-                  fontWeight: '500',
-                  color: 'var(--text-3)',
-                  marginBottom: '8px'
-                }}>
-                  Add existing bookmarks
-                </label>
-                <div style={{
-                  maxHeight: '150px',
-                  overflowY: 'auto',
-                  border: '1px solid var(--border)',
-                  borderRadius: '6px',
-                  background: 'var(--surface-1)',
-                  padding: '8px'
-                }}>
-                  {bookmarks.filter(b => b.type === 'bookmark' && !b.parentId).length === 0 ? (
-                    <div style={{
-                      padding: '20px',
-                      textAlign: 'center',
-                      color: 'var(--text-3)',
-                      fontSize: '12px'
-                    }}>
-                      No existing bookmarks available
-                    </div>
-                  ) : (
-                    bookmarks
-                      .filter(b => b.type === 'bookmark' && !b.parentId)
-                      .filter(b => !groupBookmarks.some(gb => gb.id === b.id && gb.isExisting))
-                      .map(bookmark => (
-                        <button
-                          key={bookmark.id}
-                          onClick={() => handleAddExistingBookmark(bookmark.id)}
-                          style={{
-                            width: '100%',
-                            padding: '8px 12px',
-                            background: 'transparent',
-                            border: 'none',
-                            borderRadius: '4px',
-                            fontSize: '12px',
-                            fontFamily: FONT_FAMILY,
-                            textAlign: 'left',
-                            cursor: 'pointer',
-                            color: 'var(--text-2)',
-                            display: 'flex',
-                            justifyContent: 'space-between',
-                            alignItems: 'center',
-                            marginBottom: '4px'
-                          }}
-                          onMouseEnter={(e) => e.currentTarget.style.background = 'var(--hover)'}
-                          onMouseLeave={(e) => e.currentTarget.style.background = 'transparent'}
-                        >
-                          <span>{bookmark.name}</span>
-                          <span style={{ color: 'var(--text-3)', fontSize: '11px' }}>
-                            Page {bookmark.pageIds && bookmark.pageIds.length > 0 ? bookmark.pageIds[0] : 'N/A'}
-                          </span>
-                        </button>
-                      ))
-                  )}
-                </div>
-              </div>
-            )}
-
-            <div style={{
-              display: 'flex',
-              gap: '12px',
-              justifyContent: 'flex-end'
-            }}>
-              <button
-                onClick={() => {
-                  setShowBookmarkGroupModal(false);
-                  setGroupName('');
-                  setGroupBookmarks([]);
-                }}
-                style={{
-                  padding: '8px 16px',
-                  background: 'var(--surface-2)',
-                  color: 'var(--text-2)',
-                  border: 'none',
-                  borderRadius: '6px',
-                  fontSize: '13px',
-                  fontWeight: '500',
-                  cursor: 'pointer',
-                  fontFamily: FONT_FAMILY
-                }}
-                onMouseEnter={(e) => e.currentTarget.style.background = 'var(--hover)'}
-                onMouseLeave={(e) => e.currentTarget.style.background = 'var(--surface-2)'}
-              >
-                Cancel
-              </button>
-              <button
-                onClick={handleSaveBookmarkGroup}
-                // Owner 2026-10-06: off until there is something to save.
-                disabled={!groupName.trim() || groupBookmarks.length === 0}
-                style={{
-                  padding: '8px 16px',
-                  background: (!groupName.trim() || groupBookmarks.length === 0) ? 'var(--disabled-fill)' : 'var(--accent)',
-                  /* UX: the label ON a gold fill is --accent-text. --text-1 on
-                     --accent-light measures 1.5:1; --accent-text is 8.6:1. */
-                  color: 'var(--accent-text)',
-                  border: 'none',
-                  borderRadius: '6px',
-                  fontSize: '13px',
-                  fontWeight: '500',
-                  cursor: 'pointer',
-                  fontFamily: FONT_FAMILY
-                }}
-                onMouseEnter={(e) => { if (!e.currentTarget.disabled) e.currentTarget.style.background = 'var(--accent-light)'; }}
-                onMouseLeave={(e) => { if (!e.currentTarget.disabled) e.currentTarget.style.background = 'var(--accent)'; }}
-              >
-                Create
-              </button>
-            </div>
-          </div>
-        </div>
+        <BookmarkFolderDialog
+          title="New folder"
+          name={groupName}
+          onNameChange={setGroupName}
+          picked={groupBookmarks}
+          available={(bookmarks || []).filter((b) => b.type === 'bookmark' && !b.parentId
+            && !groupBookmarks.some((gb) => gb.id === b.id && gb.isExisting))}
+          submitLabel="Create"
+          canSubmit={Boolean(groupName.trim()) && groupBookmarks.length > 0}
+          onAddNew={handleAddNewBookmark}
+          onAddExisting={handleAddExistingBookmark}
+          onUpdate={handleUpdateGroupBookmark}
+          onRemove={handleRemoveGroupBookmark}
+          onSubmit={handleSaveBookmarkGroup}
+          onClose={() => {
+            setShowBookmarkGroupModal(false);
+            setGroupName('');
+            setGroupBookmarks([]);
+          }}
+        />
       )}
 
-      {/* Add Bookmarks to Existing Group Modal */}
       {showAddToGroupModal && targetGroupId && (
-        <div style={{
-          position: 'fixed',
-          top: 0,
-          left: 0,
-          right: 0,
-          bottom: 0,
-          // UX (KAL-62): the app's one modal scrim — warm-dark dim plus an 8px
-          // blur, identical to every other dialog, so this one no longer reads
-          // as heavier and colder than the rest.
-          background: 'var(--overlay-scrim)',
-          backdropFilter: 'blur(8px)',
-          WebkitBackdropFilter: 'blur(8px)',
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'center',
-          zIndex: 10000
-        }} onClick={() => {
-          setShowAddToGroupModal(false);
-          setTargetGroupId(null);
-          setAddToGroupBookmarks([]);
-        }}>
-          <div style={{
-            background: 'var(--surface-1)',
-            borderRadius: 'var(--radius-dialog)',
-            padding: '24px',
-            width: '90%',
-            maxWidth: '600px',
-            maxHeight: '80vh',
-            overflow: 'auto',
-            border: '1px solid var(--border)',
-            boxShadow: 'var(--shadow-dialog)'
-          }} onClick={(e) => e.stopPropagation()}>
-            <div style={{
-              display: 'flex',
-              justifyContent: 'space-between',
-              alignItems: 'center',
-              marginBottom: '20px'
-            }}>
-              <h3 style={{
-                margin: 0,
-                fontSize: '18px',
-                fontWeight: '600',
-                color: 'var(--text-2)'
-              }}>
-                Add bookmarks to group
-              </h3>
-              <button
-                type="button"
-                aria-label="Close"
-                onClick={() => {
-                  setShowAddToGroupModal(false);
-                  setTargetGroupId(null);
-                  setAddToGroupBookmarks([]);
-                }}
-                style={{
-                  background: 'transparent',
-                  border: 'none',
-                  color: 'var(--text-3)',
-                  cursor: 'pointer',
-                  padding: '4px',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  borderRadius: '4px'
-                }}
-                onMouseEnter={(e) => {
-                  e.currentTarget.style.background = 'var(--hover)';
-                  e.currentTarget.style.color = 'var(--text-2)';
-                }}
-                onMouseLeave={(e) => {
-                  e.currentTarget.style.background = 'transparent';
-                  e.currentTarget.style.color = 'var(--text-3)';
-                }}
-              >
-                <Icon name="close" size={18} />
-              </button>
-            </div>
-
-            {(() => {
-              const targetGroup = bookmarks.find(b => b.id === targetGroupId);
-              return targetGroup ? (
-                <div style={{ marginBottom: '20px' }}>
-                  <label style={{
-                    display: 'block',
-                    fontSize: '13px',
-                    fontWeight: '500',
-                    color: 'var(--text-3)',
-                    marginBottom: '8px'
-                  }}>
-                    Group name
-                  </label>
-                  <div style={{
-                    padding: '10px 12px',
-                    background: 'var(--surface-2)',
-                    color: 'var(--text-2)',
-                    border: '1px solid var(--border)',
-                    borderRadius: '6px',
-                    fontSize: '13px',
-                    fontFamily: FONT_FAMILY
-                  }}>
-                    {targetGroup.name}
-                  </div>
-                </div>
-              ) : null;
-            })()}
-
-            <div style={{ marginBottom: '20px' }}>
-              <div style={{
-                display: 'flex',
-                justifyContent: 'space-between',
-                alignItems: 'center',
-                marginBottom: '12px'
-              }}>
-                <label style={{
-                  fontSize: '13px',
-                  fontWeight: '500',
-                  color: 'var(--text-3)'
-                }}>
-                  Bookmarks ({addToGroupBookmarks.length})
-                </label>
-                <button
-                  onClick={handleAddNewBookmarkToGroup}
-                  style={{
-                    background: 'var(--surface-2)',
-                    color: 'var(--text-2)',
-                    border: 'none',
-                    borderRadius: '6px',
-                    padding: '6px 12px',
-                    fontSize: '12px',
-                    fontWeight: '500',
-                    cursor: 'pointer',
-                    display: 'flex',
-                    alignItems: 'center',
-                    gap: '6px',
-                    fontFamily: FONT_FAMILY
-                  }}
-                  onMouseEnter={(e) => e.currentTarget.style.background = 'var(--hover)'}
-                  onMouseLeave={(e) => e.currentTarget.style.background = 'var(--surface-2)'}
-                >
-                  <Icon name="plus" size={12} />
-                  New bookmark
-                </button>
-              </div>
-
-              <div style={{
-                maxHeight: '300px',
-                overflowY: 'auto',
-                border: '1px solid var(--border)',
-                borderRadius: '6px',
-                background: 'var(--surface-1)'
-              }}>
-                {addToGroupBookmarks.length === 0 ? (
-                  <div style={{
-                    padding: '40px 20px',
-                    textAlign: 'center',
-                    color: 'var(--text-3)',
-                    fontSize: '13px'
-                  }}>
-                    No bookmarks added yet. Add existing bookmarks or create new ones.
-                  </div>
-                ) : (
-                  addToGroupBookmarks.map((bookmark, index) => (
-                    <div key={index} style={{
-                      padding: '12px',
-                      borderBottom: index < addToGroupBookmarks.length - 1 ? '1px solid var(--border)' : 'none',
-                      display: 'flex',
-                      gap: '8px',
-                      alignItems: 'flex-start'
-                    }}>
-                      <div style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: '8px' }}>
-                        {bookmark.isExisting ? (
-                          <>
-                            <div style={{
-                              fontSize: '13px',
-                              color: 'var(--text-2)',
-                              fontWeight: '500'
-                            }}>
-                              {bookmark.name}
-                            </div>
-                            <div style={{
-                              fontSize: '11px',
-                              color: 'var(--text-3)'
-                            }}>
-                              Page {bookmark.pageIds && bookmark.pageIds.length > 0 ? bookmark.pageIds[0] : 'N/A'}
-                            </div>
-                          </>
-                        ) : (
-                          <>
-                            <input
-                              type="text"
-                              value={bookmark.name || ''}
-                              onChange={(e) => handleUpdateAddToGroupBookmark(index, { name: e.target.value })}
-                              placeholder="Bookmark name"
-                              style={{
-                                width: '100%',
-                                padding: '6px 8px',
-                                background: 'var(--surface-2)',
-                                color: 'var(--text-2)',
-                                border: '1px solid var(--border-strong)',
-                                borderRadius: '4px',
-                                fontSize: '12px',
-                                fontFamily: FONT_FAMILY,
-                                outline: 'none'
-                              }}
-                              onFocus={(e) => e.currentTarget.style.borderColor = 'var(--accent)'}
-                              onBlur={(e) => e.currentTarget.style.borderColor = 'var(--border-strong)'}
-                            />
-                            <input
-                              type="text"
-                              value={bookmark.pageIds && bookmark.pageIds.length > 0 ? bookmark.pageIds[0] : ''}
-                              onChange={(event) => handleUpdateAddToGroupBookmark(index, { pageIds: [event.target.value] })}
-                              placeholder="Page number"
-                              style={{
-                                width: '100%',
-                                padding: '6px 8px',
-                                background: 'var(--surface-2)',
-                                color: 'var(--text-2)',
-                                border: '1px solid var(--border-strong)',
-                                borderRadius: '4px',
-                                fontSize: '12px',
-                                fontFamily: FONT_FAMILY,
-                                outline: 'none'
-                              }}
-                              onFocus={(e) => e.currentTarget.style.borderColor = 'var(--accent)'}
-                              onBlur={(e) => e.currentTarget.style.borderColor = 'var(--border-strong)'}
-                              inputMode="numeric"
-                              pattern="[0-9]*"
-                            />
-                          </>
-                        )}
-                      </div>
-                      <button
-                        onClick={() => handleRemoveAddToGroupBookmark(index)}
-                        style={{
-                          background: 'transparent',
-                          border: 'none',
-                          color: 'var(--danger-text)',
-                          cursor: 'pointer',
-                          padding: '4px',
-                          display: 'flex',
-                          alignItems: 'center',
-                          justifyContent: 'center',
-                          borderRadius: '4px',
-                          flexShrink: 0
-                        }}
-                        {...tip('Remove', 'below')}
-                        aria-label="Remove"
-                        onMouseEnter={(e) => {
-                          tip('Remove', 'below').onMouseEnter(e);
-                          e.currentTarget.style.background = 'var(--danger-soft)';
-                        }}
-                        onMouseLeave={(e) => {
-                          tip('Remove', 'below').onMouseLeave(e);
-                          e.currentTarget.style.background = 'transparent';
-                        }}
-                      >
-                        <Icon name="trash" size={14} />
-                      </button>
-                    </div>
-                  ))
-                )}
-              </div>
-            </div>
-
-            {bookmarks && bookmarks.length > 0 && (
-              <div style={{ marginBottom: '20px' }}>
-                <label style={{
-                  display: 'block',
-                  fontSize: '13px',
-                  fontWeight: '500',
-                  color: 'var(--text-3)',
-                  marginBottom: '8px'
-                }}>
-                  Add existing bookmarks
-                </label>
-                <div style={{
-                  maxHeight: '150px',
-                  overflowY: 'auto',
-                  border: '1px solid var(--border)',
-                  borderRadius: '6px',
-                  background: 'var(--surface-1)',
-                  padding: '8px'
-                }}>
-                  {bookmarks.filter(b => {
-                    return b.type === 'bookmark' &&
-                      b.parentId !== targetGroupId &&
-                      !addToGroupBookmarks.some(gb => gb.id === b.id && gb.isExisting);
-                  }).length === 0 ? (
-                    <div style={{
-                      padding: '20px',
-                      textAlign: 'center',
-                      color: 'var(--text-3)',
-                      fontSize: '12px'
-                    }}>
-                      No existing bookmarks available
-                    </div>
-                  ) : (
-                    bookmarks
-                      .filter(b => {
-                        return b.type === 'bookmark' &&
-                          b.parentId !== targetGroupId &&
-                          !addToGroupBookmarks.some(gb => gb.id === b.id && gb.isExisting);
-                      })
-                      .map(bookmark => (
-                        <button
-                          key={bookmark.id}
-                          onClick={() => handleAddExistingBookmarkToGroup(bookmark.id)}
-                          style={{
-                            width: '100%',
-                            padding: '8px 12px',
-                            background: 'transparent',
-                            border: 'none',
-                            borderRadius: '4px',
-                            fontSize: '12px',
-                            fontFamily: FONT_FAMILY,
-                            textAlign: 'left',
-                            cursor: 'pointer',
-                            color: 'var(--text-2)',
-                            display: 'flex',
-                            justifyContent: 'space-between',
-                            alignItems: 'center',
-                            marginBottom: '4px'
-                          }}
-                          onMouseEnter={(e) => e.currentTarget.style.background = 'var(--hover)'}
-                          onMouseLeave={(e) => e.currentTarget.style.background = 'transparent'}
-                        >
-                          <span>{bookmark.name}</span>
-                          <span style={{ color: 'var(--text-3)', fontSize: '11px' }}>
-                            Page {bookmark.pageIds && bookmark.pageIds.length > 0 ? bookmark.pageIds[0] : 'N/A'}
-                          </span>
-                        </button>
-                      ))
-                  )}
-                </div>
-              </div>
-            )}
-
-            <div style={{
-              display: 'flex',
-              gap: '12px',
-              justifyContent: 'flex-end'
-            }}>
-              <button
-                onClick={() => {
-                  setShowAddToGroupModal(false);
-                  setTargetGroupId(null);
-                  setAddToGroupBookmarks([]);
-                }}
-                style={{
-                  padding: '8px 16px',
-                  background: 'var(--surface-2)',
-                  color: 'var(--text-2)',
-                  border: 'none',
-                  borderRadius: '6px',
-                  fontSize: '13px',
-                  fontWeight: '500',
-                  cursor: 'pointer',
-                  fontFamily: FONT_FAMILY
-                }}
-                onMouseEnter={(e) => e.currentTarget.style.background = 'var(--hover)'}
-                onMouseLeave={(e) => e.currentTarget.style.background = 'var(--surface-2)'}
-              >
-                Cancel
-              </button>
-              <button
-                onClick={handleSaveAddToGroup}
-                // Owner 2026-10-06: off until there is something to save.
-                disabled={addToGroupBookmarks.length === 0}
-                style={{
-                  padding: '8px 16px',
-                  background: (addToGroupBookmarks.length === 0) ? 'var(--disabled-fill)' : 'var(--accent)',
-                  /* UX: the label ON a gold fill is --accent-text. --text-1 on
-                     --accent-light measures 1.5:1; --accent-text is 8.6:1. */
-                  color: 'var(--accent-text)',
-                  border: 'none',
-                  borderRadius: '6px',
-                  fontSize: '13px',
-                  fontWeight: '500',
-                  cursor: 'pointer',
-                  fontFamily: FONT_FAMILY
-                }}
-                onMouseEnter={(e) => { if (!e.currentTarget.disabled) e.currentTarget.style.background = 'var(--accent-light)'; }}
-                onMouseLeave={(e) => { if (!e.currentTarget.disabled) e.currentTarget.style.background = 'var(--accent)'; }}
-              >
-                Add bookmarks
-              </button>
-            </div>
-          </div>
-        </div>
+        <BookmarkFolderDialog
+          title="Add bookmarks to folder"
+          name={bookmarks.find((b) => b.id === targetGroupId)?.name || ''}
+          picked={addToGroupBookmarks}
+          available={bookmarks.filter((b) => b.type === 'bookmark' && b.parentId !== targetGroupId
+            && !addToGroupBookmarks.some((gb) => gb.id === b.id && gb.isExisting))}
+          submitLabel="Add bookmarks"
+          canSubmit={addToGroupBookmarks.length > 0}
+          onAddNew={handleAddNewBookmarkToGroup}
+          onAddExisting={handleAddExistingBookmarkToGroup}
+          onUpdate={handleUpdateAddToGroupBookmark}
+          onRemove={handleRemoveAddToGroupBookmark}
+          onSubmit={handleSaveAddToGroup}
+          onClose={() => {
+            setShowAddToGroupModal(false);
+            setTargetGroupId(null);
+            setAddToGroupBookmarks([]);
+          }}
+        />
       )}
     </div>
   );

@@ -4217,7 +4217,7 @@ export default function App({ devPreviewReturnTab = null }) {
       // always there (Columns greys out unless the pages are a
       // Grid), so a click never moves anything. The choices are
       // pictures; each one's name is its tooltip.
-      const cell = ({ key, label, glyph = null, text = null, on, off = false, onPick, ...rest }) => (
+      const cell = ({ key, label, glyph = null, text = null, on, off = false, again = false, onPick, ...rest }) => (
         <button
           key={key}
           type="button"
@@ -4226,7 +4226,7 @@ export default function App({ devPreviewReturnTab = null }) {
           aria-disabled={off || undefined}
           aria-label={label}
           className="view-drawer__cell"
-          onClick={() => { if (!on && !off) onPick(); }}
+          onClick={() => { if ((!on || again) && !off) onPick(); }}
           {...chromeTip(label, 'above')}
           {...rest}
         >
@@ -4263,6 +4263,8 @@ export default function App({ devPreviewReturnTab = null }) {
             glyph: FIT_GLYPHS[o.id] || 'fitPage',
             'data-fit-mode': o.id,
             on: o.id === api.zoomMode,
+            // Scrolled away since, the ticked fit still brings the page back.
+            again: true,
             onPick: () => api.handleZoomModeSelect(o.id),
           })))}
           {pageSpreadsOn && !isNarrowShell && (
@@ -5262,7 +5264,7 @@ export default function App({ devPreviewReturnTab = null }) {
                     data-text-row-step={textRowLookNow.step}
                     data-text-row-valign={bottomToolbarApi?.textVerticalAlignSupported !== false ? 'true' : 'false'}
                     style={{
-                      height: '100%', marginLeft: `${TEXT_ROW_CAPTION_ROOM}px`, cursor: 'default', display: 'flex', alignItems: 'center', justifyContent: 'flex-start', gap: 'var(--chrome-row-gap)', boxSizing: 'border-box',
+                      height: '100%', marginLeft: textRowLookNow.caption ? `${TEXT_ROW_CAPTION_ROOM}px` : 0, cursor: 'default', display: 'flex', alignItems: 'center', justifyContent: 'flex-start', gap: 'var(--chrome-row-gap)', boxSizing: 'border-box',
                       ...(textRowLookNow.tight ? {
                         '--chrome-row-gap': `${TIGHT_SPACING.gap}px`,
                         '--chrome-divider-inset': `${TIGHT_SPACING.inset}px`,

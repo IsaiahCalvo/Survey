@@ -15,7 +15,7 @@
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { createPortal } from 'react-dom';
 import Icon from '../Icons';
-import { viewerBounds } from './SelectionQuickBar.jsx';
+import { viewerBounds, watchViewerBounds } from './SelectionQuickBar.jsx';
 import { withOwnHandlers } from './Tooltip.jsx';
 import {
   armLibraryItem,
@@ -96,9 +96,7 @@ export default function StampPickerCard({ enabled = false, phone = false, tip = 
       const b = viewerBounds(phone);
       setFrame({ top: b.top + 10, right: Math.max(10, window.innerWidth - b.right + 10) });
     };
-    place();
-    window.addEventListener('resize', place);
-    return () => window.removeEventListener('resize', place);
+    return watchViewerBounds(place);
   }, [active, phone]);
 
   // Esc lets go of a picked preset (the placement layer's own Esc) and then

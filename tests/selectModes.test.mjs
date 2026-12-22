@@ -595,7 +595,7 @@ test('rule 12: view changes keep the selection; every tool switch but Select <->
   assert.equal(rules.getToolSwitchSelectionClearReason('text-select', 'pen', { source: 'shortcut-key' }), 'text-select-tool-change');
   for (const change of ['scroll', 'zoom', 'page-change', 'panel-open']) assert.ok(rules.SELECTION_SURVIVES.includes(change), change);
   const keyboardStart = PDF_VIEWER_SOURCE.indexOf('// Keyboard shortcuts');
-  assert.match(PDF_VIEWER_SOURCE.slice(keyboardStart, keyboardStart + 1500), /const setActiveTool = \(tool\) => setActiveToolLogged\(tool, \{ source: 'shortcut-key' \}\);/);
+  assert.match(PDF_VIEWER_SOURCE.slice(keyboardStart, keyboardStart + 2600), /const setActiveTool = \(tool\) => pickTool\(\(\) => \{[\s\S]*?setActiveToolLogged\(tool, \{ source: 'shortcut-key' \}\);/);
   assert.equal((APP_SHELL_SOURCE.match(/\{ source: 'category-tab' \}/g) || []).length, 3);
   // a page far away unmounts its layer; the pick is kept by id and comes back
   presence.recordPageSelection(1, []);

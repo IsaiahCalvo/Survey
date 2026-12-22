@@ -111,7 +111,7 @@ import { shouldAutoSelectAfterCommit } from '../utils/autoSelectAfterCommit.js';
 import { canToolGrabSelection, isSelectFamilyTool, isSelectionGestureActive } from '../utils/selectModes.js';
 import { liftedMoveIndices as liftedMoveIndicesFor, liftTranslate } from '../utils/dragLift.js';
 import { createMarkWrapperCache, mapMarkWrappers, markWrapperIsLive } from '../utils/markWrapperCache.js';
-import { classifySelectionGrabTarget, isPageCalloutSelected, pageSelectionMarkGroups, resolvePagePress } from '../utils/toolPressRouting.js';
+import { classifySelectionGrabTarget, isPageCalloutSelected, pageSelectionMarkGroups, resolvePagePress, textMarkUnderCalloutBand } from '../utils/toolPressRouting.js';
 import {
   clearOtherPageSelections, dropStashedSelection, hasOtherPageSelection, onOtherPageClear, peekStashedSelection,
   stashPageSelection,
@@ -156,10 +156,12 @@ import {
   removeLastPolyDraftPoint,
   resolvePolyDraftFinish,
   setPolyDraftUndo,
+  stepBackPolyDraftForUndo,
+  touchPolyDraftUndo,
   markPolyDraftOpen,
   updatePolyDraftPreview,
 } from '../utils/polyDraft.js';
-import { collectEndpointCandidates, resolveDrawSnap, drawSnapEventOptions } from '../utils/drawSnap.js';
+import { collectEndpointCandidates, nearestEndpoint, resolveDrawSnap, drawSnapEventOptions } from '../utils/drawSnap.js';
 import {
   getAnnotationRenderIdentity,
   stampAnnotationCreationIdentity,
@@ -185,6 +187,7 @@ import {
   padTextHighlightQuad,
   textMarkupHitPath,
 } from '../utils/pdfTextMarkup.js';
+import { screenHighlightOpacity } from '../utils/textMarkupRenderSpec.js';
 import RotationInputField from './RotationInputField';
 import { TRANSFORM_SELECTION_EVENT, canTypeTurn, recolourObject, resizeObjectTo, scaleObjectBy, setLineEndingOn, turnScaleKeyStep, wrapDegrees } from '../utils/selectionProperties.js';
 import { withMarkSubject } from '../utils/markSubject.js';
@@ -238,6 +241,7 @@ import {
 } from '../utils/annotationFamilyRules.js';
 // w58: hold Cmd (Mac) / Ctrl (Windows) to move the selection from anywhere in its box.
 import { useMoveModifierHeld, resolveModifierMoveZone, isPointInBoxes, isCopyDragEvent } from '../utils/moveModifier.js';
+import MoveGripSpot from './MoveGripSpot.jsx';
 import { BOX_DRAG_MOVE_FLAG, BOX_MOVE_GRIP_PHONE_ICON_PX, BOX_MOVE_GRIP_PHONE_PX, boxDragMoveKind, boxMoveGripPlacement } from '../utils/boxDragMove.js';
 import moveIconSvg from '../assets/move-icon.svg';
 import { getPdfStampProxySvgProps, isPdfStampProxy } from '../utils/pdfStampProxy.js';
@@ -1706,6 +1710,16 @@ const SVGAnnotationLayerBody = memo(({
     });
     return r.point;
   }, [drawSnapObjects, inverseScale, snapContentFlag, pageNumber]);
+  // A measure tool's press on a mark's end starts there, it does not pick it.
+  const measuresFromEnd = (e) => {
+    if (!measureMode || isAnnotationSnapFree(e)) return false;
+    const visible = new Set(renderedAnnotationEntriesRef.current.map((entry) => entry.index));
+    return Boolean(nearestEndpoint(
+      screenToSVG(svgRef.current, e.clientX, e.clientY),
+      collectEndpointCandidates(drawSnapObjects, { include: visible }),
+      drawSnapEventOptions(e, inverseScale).tolPage,
+    ));
+  };
   const freehandPointsRef = useRef([]);
   // w32: the in-progress stroke streamed to other screens (ghost ink there,
   // annotationLiveStrokes.js); ended on commit or cancel.
@@ -2968,15 +2982,18 @@ const SVGAnnotationLayerBody = memo(({
       shapeCreationRef.current = null;
       setShapeCreation(null);
     }
-    // UX: leaving the Polygon/Polyline tool abandons an unfinished draft. A
-    // half-placed run has no meaning under another tool, and leaving the
-    // rubber-band edge on screen would look like a stuck annotation.
-    if (!POLY_CREATION_TOOLS.includes(activeTool)) {
-      polyDraftRef.current = null;
-      setPolyDraft(null);
-    }
     return () => window.removeEventListener('blur', clearSmartInkPreview);
   }, [activeTool, endLiveStroke, resetSmartInk]);
+  // UX: changing the tool abandons an unfinished polygon / polyline draft. A
+  // half-placed run has no meaning under another tool, and leaving the
+  // rubber-band edge on screen would look like a stuck annotation. The measure
+  // tools share these two tools, so the kind of measure counts as the tool: a
+  // Perimeter's points once became the corners of the next Angle.
+  useEffect(() => {
+    polyDraftRef.current = null;
+    setPolyDraft(null);
+    setDrawSnapEndpoint(null);
+  }, [activeTool, measureMode]);
 
   // UX 2026-10-02 (owner Test 15): the mark just drawn and auto-selected (see
   // dispatchCommit) and the tool that drew it. Published with the selection
@@ -3562,18 +3579,21 @@ const SVGAnnotationLayerBody = memo(({
         e.preventDefault();
         e.stopPropagation();
         e.stopImmediatePropagation?.();
-        stepBackPolyDraft();
+        stepBackPolyDraftForUndo(polyDraftOwner);
       }
     };
     window.addEventListener('keydown', onKeyDown, true);
-    const releaseUndo = polyBackStepOn() ? setPolyDraftUndo(stepBackPolyDraft, polyDraftOwner) : null;
     const releaseOpen = markPolyDraftOpen(polyDraftOwner);
     return () => {
       window.removeEventListener('keydown', onKeyDown, true);
-      releaseUndo?.();
       releaseOpen();
     };
-  }, [polyDraftActive, commitPolyDraft, cancelPolyDraft, stepBackPolyDraft]);
+  }, [polyDraftActive, commitPolyDraft, cancelPolyDraft]);
+  // Its own effect: the one above runs again on every colour or width change,
+  // which would put this draft in front of the one touched last.
+  useEffect(() => (
+    polyDraftActive && polyBackStepOn() ? setPolyDraftUndo(stepBackPolyDraft, polyDraftOwner) : undefined
+  ), [polyDraftActive, stepBackPolyDraft]);
 
   const commitShapeCreationRef = useRef(commitShapeCreation);
   useEffect(() => { commitShapeCreationRef.current = commitShapeCreation; }, [commitShapeCreation]);
@@ -6192,6 +6212,7 @@ const SVGAnnotationLayerBody = memo(({
           return (
             <path
               data-callout-part="textBox"
+              data-callout-band="true"
               d={ring(visBox.x - out, visBox.y - out, visBox.width + 2 * out, visBox.height + 2 * out)
                 + ring(visBox.x + inset, visBox.y + inset, Math.max(0, visBox.width - 2 * inset), Math.max(0, visBox.height - 2 * inset))}
               fillRule="evenodd"
@@ -8485,7 +8506,7 @@ const SVGAnnotationLayerBody = memo(({
         d={group.quads.map((q) => `M ${q.x1} ${q.y1} L ${q.x2} ${q.y2} L ${q.x4} ${q.y4} L ${q.x3} ${q.y3} Z`).join(' ')}
         fill={group.color}
         fillRule="nonzero"
-        opacity={Math.max(0, Math.min(1, group.opacity))}
+        opacity={screenHighlightOpacity(Math.max(0, Math.min(1, group.opacity)))}
         pointerEvents="none"
         data-uniform-text-markup-mask="true"
       />
@@ -8625,6 +8646,7 @@ const SVGAnnotationLayerBody = memo(({
               pageNumber,
               objects: annotations?.objects,
               hasSelection: pageHasSelection || hasOtherPageSelection(pageNumber, documentId),
+              measuresFromEnd: measuresFromEnd(e),
             });
             // Shift-click adds the mark. With a tool whose drag draws (Shapes),
             // wait for the release: a Shift-drag from a mark draws a square or
@@ -8709,6 +8731,7 @@ const SVGAnnotationLayerBody = memo(({
                 const next = addPolyDraftPoint(draft, resolveCreationSnap(last, point, e));
                 polyDraftRef.current = next;
                 setPolyDraft(next);
+                touchPolyDraftUndo(stepBackPolyDraft, polyDraftOwner);
                 // Nightly 'measure-angle': an Angle is done on its third click.
                 if (measureMode === 'angle' && next?.points?.length >= ANGLE_MEASURE_POINTS) commitPolyDraft('finish');
               }
@@ -8815,7 +8838,11 @@ const SVGAnnotationLayerBody = memo(({
             }
             return;
           }
-          const annotationWrapper = e.target?.closest?.('[data-annotation-index]');
+          // A callout's box takes presses a little past its border; a text box
+          // sitting right there is what was aimed at (a small one on a phone
+          // could not be picked at all).
+          const annotationWrapper = e.target?.closest?.('[data-annotation-index]')
+            || textMarkUnderCalloutBand(e.target, e.clientX, e.clientY, annotations?.objects);
           if (annotationWrapper && svgRef.current?.contains?.(annotationWrapper)) {
             const annotationIndex = Number(annotationWrapper.getAttribute('data-annotation-index'));
             if (Number.isInteger(annotationIndex)) {
@@ -9574,7 +9601,10 @@ const SVGAnnotationLayerBody = memo(({
         // nubbin tip. No dashed bbox, no resize handles — Shottr-style minimal chrome.
         // Drag updates `data.pointerAngle` live with checkpointPolicy:'skip', then commits
         // a single normal checkpoint on pointerup so the rotation is one undo entry.
-        if (editIsCounter && !counterInBboxMode) {
+        // A locked line, polygon or counter takes the default frame below, which
+        // shows the lock and no grips, as every other locked mark does.
+        const pickLocked = isUserLocked(obj);
+        if (editIsCounter && !counterInBboxMode && !pickLocked) {
           // Apply visualTransform translate so the rotation handle follows the counter
           // during a live drag (otherwise the handle stays anchored to the stored
           // position while the SVG counter visually moves with visualTransform.dx/dy).
@@ -9895,7 +9925,7 @@ const SVGAnnotationLayerBody = memo(({
         // UX 2026-04-19: when the line is in bbox edit mode (user double-clicked
         // it), fall through to the default SVGSelectionOverlay so the uniform
         // resize + rotate chrome appears instead of the endpoint handles.
-        const isLineType = String(selectionObj.type || '').toLowerCase() === 'line';
+        const isLineType = !pickLocked && String(selectionObj.type || '').toLowerCase() === 'line';
         const lineInBboxMode = isLineType && isBeingEditedNow && editingAnnotationEditType === 'bbox';
         // w58: Cmd / Ctrl held -> no end or bend grabbers (a line has no
         // rotate grabber here); the line moves from anywhere in its box.
@@ -10161,7 +10191,7 @@ const SVGAnnotationLayerBody = memo(({
         // per vertex (the shape's proprietary handles), NOT the default
         // dashed-box overlay. Double-click (bbox edit mode) keeps the
         // uniform resize + rotate chrome per the handoff contract.
-        const isPolyShape = (objType === 'polygon' || objType === 'polyline')
+        const isPolyShape = !pickLocked && (objType === 'polygon' || objType === 'polyline')
           && Array.isArray(obj.points) && obj.points.length > 0;
         const polyInBboxMode = isPolyShape && isBeingEditedNow && editingAnnotationEditType === 'bbox';
         if (isPolyShape && !polyInBboxMode) {
@@ -11025,21 +11055,24 @@ const SVGAnnotationLayerBody = memo(({
         // Rotate sits below the pick (KAL-968), so the grip goes above; on a
         // phone it is the larger phone rotate grabber's twin.
         const phoneLook = isPhoneLayout();
-        const grip = boxMoveGripPlacement(bounds, {
+        const gripOptions = {
           inverseScale,
           handleScale: clampInverseScale(inverseScale),
           above: true,
           ...(phoneLook ? { sizePx: BOX_MOVE_GRIP_PHONE_PX, iconPx: BOX_MOVE_GRIP_PHONE_ICON_PX } : null),
-        });
-        if (!grip) return null;
+        };
+        const gripAbove = boxMoveGripPlacement(bounds, gripOptions);
+        if (!gripAbove) return null;
         return (
+          <MoveGripSpot above={gripAbove} below={boxMoveGripPlacement(bounds, { ...gripOptions, above: false })} inverseScale={inverseScale}>{(grip, gripRef) => (
           <g
+            ref={gripRef}
             data-box-move-grip="true"
             role="button"
             aria-label="Move"
             style={{
               cursor: 'move', pointerEvents: 'all', touchAction: 'none',
-              transformOrigin: `${grip.cx}px ${grip.anchorY}px`,
+              transformOrigin: `${grip.originX}px ${grip.anchorY}px`,
               transform: 'scale(var(--move-grip-zoom-k, 1))',
             }}
             onPointerDown={handleModifierMoveZonePointerDown}
@@ -11074,6 +11107,7 @@ const SVGAnnotationLayerBody = memo(({
               pointerEvents="none"
             />
           </g>
+          )}</MoveGripSpot>
         );
       })()}
       {/* w58: Cmd / Ctrl move zone — on top of everything on the page; a

@@ -236,6 +236,9 @@ export function canToolGrabSelection(tool, selectedMarkGroups = []) {
  *         or 'empty'.
  * markGroup: the pressed mark's tool group (utils/markToolGroup.js). A mark
  *         the tool may not pick (canToolPickMark) counts as empty page.
+ * measuresFromEnd: a measure tool pressed where the point snaps to the mark's
+ *         end or corner. You measure from there, so it counts as empty page
+ *         too (Shift still adds the mark; the rest of the mark still picks).
  * Returns { drag, click, clearsSelection }:
  *   drag  — what the press does if it travels: 'manipulate' (move / resize
  *           the selection, tool stays), 'box-select', 'pan', 'draw', 'erase',
@@ -246,14 +249,14 @@ export function canToolGrabSelection(tool, selectedMarkGroups = []) {
  *           Line's click-click).
  *   clearsSelection — the selection goes as soon as the press lands.
  */
-export function resolveToolPress({ tool, target = 'empty', markGroup = null, hasSelection = false, shiftKey = false } = {}) {
+export function resolveToolPress({ tool, target = 'empty', markGroup = null, hasSelection = false, shiftKey = false, measuresFromEnd = false } = {}) {
   const cls = getToolSelectionClass(tool);
   const result = (drag, click, clearsSelection = false) => ({ drag, click, clearsSelection });
   // The selected mark and its handles move / resize it (rules 3, 4) — under a
   // tool that may grab it (callers only report 'selection' then).
   if (target === 'selection' && canToolPickAnyGroup(tool)) return result('manipulate', 'keep');
   // Own group only: a mark the tool may not pick is not there for it.
-  const onMark = (target === 'mark' || target === 'text') && canToolPickMark(tool, markGroup);
+  const onMark = (target === 'mark' || target === 'text') && canToolPickMark(tool, markGroup) && !(measuresFromEnd && !shiftKey);
   switch (cls) {
     case 'select': {
       const drag = tool === 'pan' ? 'pan' : 'box-select';

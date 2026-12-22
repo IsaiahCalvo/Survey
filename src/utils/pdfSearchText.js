@@ -10,6 +10,7 @@
 import { needsTextItemSeparator } from './searchMatchNavigation.js';
 import { whenViewersStill } from './viewerMotion.js';
 import { keepSearchText, loadKeptSearchText } from './searchTextKeep.js';
+import { pageViewEntry } from './pageViewDocument.js';
 
 const pagesByDocument = new WeakMap();
 
@@ -261,10 +262,20 @@ export function readSearchTextAhead(pdfDoc, numPages, {
           if (stopped) return;
           continue;
         }
+        // The side reader holds the file as it was loaded, so ask it for the
+        // page this one came from: after a page was added, moved or deleted
+        // the numbers differ (a new blank page 2 listed the old page 2's words).
+        const shown = pageViewEntry(pdfDoc, pageNumber);
+        if (!shown || shown.blank) {
+          await loadSearchPageData(pdfDoc, pageNumber);
+          continue;
+        }
         const read = (async () => {
-          const page = await sideDoc.getPage(pageNumber);
+          const page = await sideDoc.getPage(shown.src);
           const textContent = await page.getTextContent();
-          const data = buildSearchPageData(textContent, page.getViewport({ scale: 1 }));
+          const data = buildSearchPageData(textContent, page.getViewport(shown.rot
+            ? { scale: 1, rotation: ((page.rotate || 0) + shown.rot) % 360 }
+            : { scale: 1 }));
           entry.done.set(pageNumber, data);
           return data;
         })().catch(() => null).finally(() => entry.pending.delete(pageNumber));

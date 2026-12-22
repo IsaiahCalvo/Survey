@@ -83,7 +83,7 @@ test('flag on: type 5 / 10 / 20, save, and it is still there after a reload', as
   for (const [i, v] of ['5', '10', '20'].entries()) {
     await editor.getByRole('textbox', { name: `Answer ${i + 1}`, exact: true }).fill(v);
     await editor.getByRole('button', { name: `Answer ${i + 1} counts as`, exact: true }).click();
-    await page.getByRole('listbox', { name: `Answer ${i + 1} counts as` }).getByRole('option', { name: "Grey: doesn't count", exact: true }).click();
+    await page.getByRole('listbox', { name: `Answer ${i + 1} counts as` }).getByRole('option', { name: "Gray: doesn't count", exact: true }).click();
     await expect(editor.getByRole('button', { name: `Answer ${i + 1} counts as`, exact: true })).toHaveAttribute('data-value', 'neutral');
   }
   // The meaning lines wait behind "More".

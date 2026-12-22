@@ -62,3 +62,8 @@ test('#2630: a tile tap on a phone or touch screen places the stamp and closes t
   const card = read('src/components/StampPickerCard.jsx');
   assert.match(card, /if \(pointerTypeRef\.current === 'touch' \|\| phone\) \{\s*if \(placeLibraryItem\(item, \{ center: true \}\)\) setStampPickerOpen\(false\);\s*return;/);
 });
+
+test('KAL-975: the Esc that lets go of a picked stamp is spent, so it does not also go back to Pan and close the card', () => {
+  assert.match(read('src/markLibrary/MarkLibraryPlacementLayer.jsx'), /if \(event\.key !== 'Escape'\) return;[\s\S]{0,260}event\.preventDefault\(\);\s*event\.stopPropagation\(\);\s*endLibraryDrag\(\);\s*disarmLibraryItem\(\);/);
+  assert.match(read('src/PDFViewer.jsx'), /if \(event\.defaultPrevented \|\| toolRequestSeqRef\.current !== seqAtEscape/);
+});

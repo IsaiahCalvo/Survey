@@ -137,7 +137,7 @@ test('New / Import names why a file is refused, as Create project does (#2579)',
   assert.equal((await read(new Uint8Array())).error, EMPTY_PDF_ERROR);
   assert.equal((await read(new Uint8Array([0x89, 0x50, 0x4e, 0x47]))).error, NOT_PDF_ERROR);
   assert.equal((await read(new TextEncoder().encode('%PDF-1.7 locked'), locked)).error, LOCKED_PDF_ERROR);
-  assert.equal(unreadablePdfReason(new TextEncoder().encode('%PDF-1.7 cut').buffer), 'Survey could not read this PDF. It may be damaged, encrypted, or incomplete.');
+  assert.equal(unreadablePdfReason(new TextEncoder().encode('%PDF-1.7 cut').buffer), 'Survey could not read this PDF. It may be damaged or incomplete.');
   const dashboard = readFileSync(new URL('../src/Dashboard.jsx', import.meta.url), 'utf8');
   assert.match(dashboard, /report\(unreadablePdfReason\(bytes, openError\)\);/);
 });

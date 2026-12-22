@@ -350,6 +350,8 @@
 @media (pointer: coarse) {
   .pinned-dock-menu__search { min-height: 40px; }
   .pinned-dock-menu__search input { font-size: 16px; }
+  /* Every row a finger's height, as the other phone menus. */
+  .pinned-dock-menu button { min-height: 44px; }
 }
 .pinned-dock-menu__note { margin: 0; padding: 6px 8px 4px; font: 400 11px/15px var(--font-ui); color: var(--text-3); }
 .pinned-dock-menu__rule { height: 1px; margin: 4px 2px; background: var(--border); }

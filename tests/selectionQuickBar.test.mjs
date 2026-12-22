@@ -16,6 +16,7 @@ import {
   QUICK_BAR_MARGIN,
   QUICK_BAR_WIDTHS,
   computeSelectionQuickBarPosition,
+  fitSelectionQuickBar,
   isQuickBarWidth,
   planSelectionQuickBar,
   selectionCommandKey,
@@ -427,4 +428,32 @@ test('by kind: text gets its font name and text colour (KAL-715, Drawboard text 
   // The colour keeps the words' own opacity; the font list closes on a pick.
   assert.match(bar, /textFormat\.api\.setFontColor\(composeTextColor\(hex, textColour\.opacity\)\)/);
   assert.match(bar, /onClick=\{\(\) => \{ textFormat\.api\.setFontFamily\(family\); setKindOpen\(null\); \}\}/);
+});
+
+// KAL-975: a picked hyperlink had no bar on a phone, because 360 px of buttons
+// had 334 px of page area and a bar that does not fit has no spot at all.
+test('a bar too wide for the page area gives parts up until it fits', () => {
+  const makeBar = (hasMore) => {
+    const attrs = {};
+    const off = { duplicate: 42, count: 41, delete: 42, words: 60 };
+    return {
+      attrs,
+      setAttribute: (k, v) => { attrs[k] = v; },
+      removeAttribute: (k) => { delete attrs[k]; },
+      querySelector: (sel) => (sel === '[data-selection-quick-more]' && hasMore ? {} : null),
+      get offsetWidth() {
+        return 360 - (attrs['data-tight'] || '').split(' ').reduce((sum, step) => sum + (off[step] || 0), 0);
+      },
+    };
+  };
+  const bar = makeBar(true);
+  assert.equal(fitSelectionQuickBar(bar, 334), 1);
+  assert.equal(bar.attrs['data-tight'], 'duplicate');
+  fitSelectionQuickBar(bar, 200);
+  assert.equal(bar.attrs['data-tight'], 'duplicate count delete words');
+  fitSelectionQuickBar(bar, 500);
+  assert.equal(bar.attrs['data-tight'], undefined, 'room again: everything is back');
+  const noMore = makeBar(false);
+  fitSelectionQuickBar(noMore, 200);
+  assert.equal(noMore.attrs['data-tight'], 'count words', 'without More, Duplicate and Delete stay');
 });
