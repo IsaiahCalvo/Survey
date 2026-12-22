@@ -51,6 +51,10 @@ const DATA_ALLOWLIST = [
   'startArrowheadStyle',
   'lineEnding1',
   'lineEnding2',
+  // Which head sizes the ends are drawn with, and a shape's hatch: without
+  // them an arrow came back with a head half its size and a hatch was lost.
+  'lineEndingSet',
+  'hatch',
   // UX 2026-09-09: the Cloud border style and everything that shapes its
   // crowns (bump size, unit scale, authored /RD insets, the studio's
   // per-vertex drag memory) must survive export -> re-import exactly, not

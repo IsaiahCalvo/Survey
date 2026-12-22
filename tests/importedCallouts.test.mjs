@@ -124,3 +124,22 @@ test('a text box on a turned page keeps its own width and turns with the page', 
   assert.deepEqual(boxes.map((box) => Math.abs(Number(box.angle) || 0)), [0, 90, 180, 90]);
   assert.equal(new Set(boxes.map((box) => box.width)).size, 1, 'the wrap width is the same on every page');
 });
+
+test('an arrow keeps the size of its head through an export and back', async () => {
+  const doc = await PDFDocument.create();
+  doc.addPage([400, 300]);
+  const arrow = {
+    id: 'a1', type: 'line', tool: 'arrow', left: 50, top: 50, width: 100, height: 60, x1: -50, y1: -30, x2: 50, y2: 30,
+    stroke: '#ff0000', strokeWidth: 2, data: { id: 'a1', arrowheadStyle: 'vShape', lineEndingSet: 'drawboard', hatch: { pattern: 'grid' } },
+  };
+  const classic = { ...arrow, id: 'a2', top: 150, data: { id: 'a2', arrowheadStyle: 'vShape' } };
+  const bytes = new Uint8Array(await quiet(async () => savePDFWithAnnotationsPdfLib(
+    fileOf(await doc.save()), { 1: { objects: [arrow, classic] } }, SIZES, null, { returnBytes: true },
+  )));
+  const pdf = await pdfjsLib.getDocument({ data: bytes.slice(), disableWorker: true, verbosity: 0 }).promise;
+  const imported = await quiet(() => importAnnotationsFromPdf(pdf, { rawPdfBytes: bytes }));
+  const back = Object.fromEntries(imported.annotationsByPage[1].objects.map((o) => [o.data.id, o.data]));
+  assert.equal(back.a1.lineEndingSet, 'drawboard');
+  assert.deepEqual(back.a1.hatch, { pattern: 'grid' });
+  assert.equal(back.a2.lineEndingSet, undefined, 'a classic arrow stays classic');
+});

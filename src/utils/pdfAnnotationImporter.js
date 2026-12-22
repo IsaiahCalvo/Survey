@@ -4839,6 +4839,7 @@ function convertPolyLineToFabricPolyline(annotation, viewport, scale = 1) {
 
   const data = {
     ...(lineEndings ? { pdfLineEndings: lineEndings } : {}),
+    ...foreignLineEndingSize(annotation, lineEndings),
     // /IC decides whether a ClosedArrow ending is filled or hollow.
     ...(Array.isArray(annotation.interiorColor) && annotation.interiorColor.length >= 3
       ? { pdfInteriorColor: pdfColorToHex(annotation.interiorColor, annotation) } : {}),
@@ -5501,6 +5502,13 @@ function convertCircleToFabricCircle(annotation, viewport, scale = 1) {
   };
 }
 
+// Other apps draw their heads about as big as Drawboard does (Acrobat's arms are
+// 9 line widths, Drawboard's 8); Survey's classic ones are 3. Survey's own marks
+// say in their saved data which size they have.
+function foreignLineEndingSize(annotation, lineEndings) {
+  return lineEndings && !annotation.appAnnotationMetadata ? { lineEndingSet: 'drawboard' } : {};
+}
+
 /**
  * Convert PDF Line annotation to Fabric.js Line
  */
@@ -5543,6 +5551,7 @@ function convertLineToFabricLine(annotation, viewport, scale = 1) {
   const detectedArrow = startArrow || endArrow;
   const data = {
     ...(lineEndings ? { pdfLineEndings: lineEndings } : {}),
+    ...foreignLineEndingSize(annotation, lineEndings),
     // /IC decides whether a ClosedArrow ending is filled or hollow.
     ...(Array.isArray(annotation.interiorColor) && annotation.interiorColor.length >= 3
       ? { pdfInteriorColor: pdfColorToHex(annotation.interiorColor, annotation) } : {}),
