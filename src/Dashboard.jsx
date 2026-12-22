@@ -39,7 +39,7 @@ const PdfToolsDialog = preloadedComponent(() => import('./components/PdfToolsDia
 import { resolveHubInitialLoading } from './home/hubInitialLoadingState.js';
 import { retryCompensatingCleanup, runCompensatingBatch } from './home/compensatingBatch.js';
 import { readPdfPageCount, mapUploadsBounded } from './home/pdfUploadWork.js';
-import { checkPickedPdfs, createProjectOutcomeNote, makeAliasSaver, refusedFilesMessage, unreadablePdfReason } from './home/pdfPickCheck.js';
+import { checkPickedPdfs, createProjectOutcomeNote, makeAliasSaver, refusedFilesMessage, STORED_PDF_SIZE_ERROR, tooBigToStore, unreadablePdfReason } from './home/pdfPickCheck.js';
 import { DOCUMENT_VERSIONS_CHANGED_EVENT, supersedeDocument } from './services/documentVersionService.js';
 import { isNetworkFailure } from './services/offlineDocuments.js';
 import { uploadUntilStored } from './services/uploadUntilStored.js';
@@ -467,6 +467,8 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
           if (!session.bytes.has(fileIndex)) session.bytes.set(fileIndex, readBlobAsArrayBuffer(file).then((buf) => new Uint8Array(buf)));
           const bytes = await session.bytes.get(fileIndex);
           reading = await readUploadPage({ bytes, fileName: file.name, loadPdfjs, page: page || 1 });
+          // Too big as one file; one document per page may still fit.
+          if (!page && !reading.error && tooBigToStore(file)) reading.error = STORED_PDF_SIZE_ERROR;
         }
       } catch (err) {
         console.warn('[upload-review] could not read the title block:', err?.message || err);
@@ -1031,6 +1033,11 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
         // always opens with a real document id (so the save shortcut and durable
         // annotation store work on a brand-new upload), and identical bytes dedup
         // to one document instead of spawning a duplicate/blank copy.
+        if (tooBigToStore(file)) {
+          setDashboardError(STORED_PDF_SIZE_ERROR);
+          perfUpload.end(file.name);
+          return;
+        }
         let contentSha;
         try {
           contentSha = await computeContentSha256(fileData);
@@ -1228,6 +1235,10 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
       if (deviceFilesOn() && await openOnDevice(file, { open: openAfterUpload })) return 'added';
       report('Please sign in to upload documents.');
       if (!onError) onShowAuthModal();
+      return 'failed';
+    }
+    if (tooBigToStore(file)) {
+      report(STORED_PDF_SIZE_ERROR);
       return 'failed';
     }
 

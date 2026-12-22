@@ -89,6 +89,7 @@ export function splitRows(rows, fileIndex) {
         revision: '',
         discipline: row.discipline,
         reading: true,
+        error: null,
         source: null,
         crop: null,
       });

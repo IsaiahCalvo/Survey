@@ -122,7 +122,7 @@ test('corrupt and oversized PDFs get a blocking row error, while a readable blan
     .map((row, index) => withReviewReading(row, [invalid, large, valid][index]));
   const { errors } = reviewProblems(rows);
   assert.match(errors[rows[0].key], /could not read this PDF/);
-  assert.match(errors[rows[1].key], /60 MB/);
+  assert.match(errors[rows[1].key], /over 50 MB/);
   assert.equal(errors[rows[2].key], undefined);
   assert.equal(rows[2].crop, null);
 });
@@ -155,4 +155,18 @@ test('a new version of a drawing keeps the sheet number saved on the copy with i
   assert.equal(withEarlierSheet(withReviewReading({ ...blank, sheet: 'E-1' }, { sheetNumber: 'P134', source: 'file-name' }), saved).sheet, 'E-1');
   assert.equal(withEarlierSheet(guessed, [{ name: 'Other.pdf', sheet_number: 'A101' }]).sheet, 'P-134');
   assert.equal(withEarlierSheet(blank, saved), blank);
+});
+
+test('a PDF too big for storage is refused before it is sent, with the real limit (#2525)', async () => {
+  const { checkPickedPdf, STORED_PDF_MAX_BYTES, STORED_PDF_SIZE_ERROR, tooBigToStore } = await import('../src/home/pdfPickCheck.js');
+  const bucket = readFileSync(new URL('../supabase/migrations/20241220000000_baseline.sql', import.meta.url), 'utf8').match(/'documents', 'documents', false, (\d+)/);
+  assert.equal(STORED_PDF_MAX_BYTES, Number(bucket[1]), 'the same number as the bucket');
+  assert.match(STORED_PDF_SIZE_ERROR, /over 50 MB/);
+  assert.equal(tooBigToStore({ size: STORED_PDF_MAX_BYTES }), false);
+  assert.deepEqual(await checkPickedPdf({ name: 'Big.pdf', size: STORED_PDF_MAX_BYTES + 1 }, {}), { ok: false, error: STORED_PDF_SIZE_ERROR });
+  const dashboard = readFileSync(new URL('../src/Dashboard.jsx', import.meta.url), 'utf8');
+  assert.equal(dashboard.match(/if \(tooBigToStore\(file\)\) \{/g).length, 2, 'both upload paths');
+  assert.match(dashboard, /if \(!page && !reading\.error && tooBigToStore\(file\)\)/);
+  const [page] = splitRows([{ ...reviewRows([{ name: 'Big.pdf' }])[0], pageCount: 2, error: STORED_PDF_SIZE_ERROR }], 0);
+  assert.equal(page.error, null, 'split into pages, it can still go');
 });
