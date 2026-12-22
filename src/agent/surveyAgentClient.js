@@ -17,6 +17,22 @@ const ERROR_TEXT = {
   bad_message_order: 'This chat could not continue, so it starts fresh. Say that again.',
   live_not_set_up: 'Live talk is not set up on the server yet.',
   live_unavailable: 'Live talk could not connect. Try again in a moment.',
+  model_unavailable: 'The AI model is down right now. Try again in a few minutes.',
+  server_error: 'The Survey agent had a problem on our side. Try again in a moment.',
+  transcription_failed: 'Could not write down what you said. Try again, or type it.',
+  transcription_not_set_up: 'Hearing you is not set up on the server yet. Type it instead.',
+  audio_too_large: 'That recording is too long. Say it in shorter parts.',
+  unsupported_audio: 'This device records sound in a way the agent cannot read. Type it instead.',
+  bad_audio: 'That recording could not be read. Say it again, or type it.',
+  speech_not_set_up: 'Reading replies aloud is not set up on the server yet.',
+  speech_limit_reached: 'The reading voice has reached its limit for now. The replies still show here.',
+  speech_unavailable: 'The reading voice is down right now. The replies still show here.',
+  photos_not_set_up: 'Looking at photos is not set up on the server yet.',
+  image_too_large: 'That photo is too large. Try a smaller one.',
+  unsupported_image: 'The agent cannot read that kind of photo. Use a JPEG or PNG.',
+  bad_image: 'That photo could not be read. Try another one.',
+  too_large: 'That message is too large. Send less at once.',
+  guest_not_allowed: 'Guests cannot use the Survey agent. Sign in with a Survey account.',
 };
 
 export function surveyAgentErrorText(code) {
@@ -31,7 +47,7 @@ export class SurveyAgentError extends Error {
   }
 }
 
-const CALL_TIMEOUT_MS = { status: 15_000, turn: 45_000, transcribe: 30_000, speak: 20_000, look: 45_000, feedback: 10_000, live: 20_000, live_end: 15_000 };
+const CALL_TIMEOUT_MS = { status: 15_000, turn: 45_000, transcribe: 20_000, speak: 20_000, look: 45_000, feedback: 10_000, live: 20_000, live_end: 15_000 };
 
 const isOffline = () => typeof navigator !== 'undefined' && navigator.onLine === false;
 
@@ -63,6 +79,10 @@ export function makeSurveyAgentCaller(supabase, { onUsage } = {}) {
 // repeat cannot double anything.
 const TRANSIENT = new Set(['network', 'server_error', 'busy_try_again', 'model_unavailable', 'transcription_failed']);
 
+// Someone who just spoke is standing there waiting: one more try, not two
+// (#2153). With no signal the clip is kept and sent later anyway.
+const MAX_RETRIES = { transcribe: 1 };
+
 /** The same caller, trying a dropped or busy call again a few times. */
 export function withRetries(call, { delays = [1000, 3000], wait = (ms) => new Promise((r) => setTimeout(r, ms)) } = {}) {
   return async (payload) => {
@@ -70,7 +90,7 @@ export function withRetries(call, { delays = [1000, 3000], wait = (ms) => new Pr
       try {
         return await call(payload);
       } catch (err) {
-        if (!TRANSIENT.has(err?.code) || attempt >= delays.length || isOffline()) throw err;
+        if (!TRANSIENT.has(err?.code) || attempt >= Math.min(delays.length, MAX_RETRIES[payload?.action] ?? delays.length) || isOffline()) throw err;
         const hinted = Number(err.retryAfter) > 0 ? Math.min(Number(err.retryAfter) * 1000, 10_000) : 0;
         await wait(Math.max(delays[attempt], hinted));
       }
@@ -175,8 +195,12 @@ const CLAIMS_SHOWN = /\b(showing|shown|here it is|pulled (it )?up|took you|zoome
 // read-only answer ("D-117 is marked N") is not taken for a claim.
 const CLAIMS_WRITE = /(?:^|[.!]\s+|\bI(?:'ve| have)?\s+(?:also\s+)?)(?:recorded|marked|set|added|noted|saved|updated|attached|logged|changed|cleared)\b/i;
 // Not "not" alone: an entity can be "Not Started".
-const DENIES = /\b(did not|didn't|could not|couldn't|cannot|can't|unable|nothing|no changes?|have not|haven't|was not|wasn't|not (?:find|found|sure|able))\b|\?\s*$/i;
-const SHOW_TOOLS = new Set(['show_item', 'show_on_plan']);
+export const DENIES = /\b(did not|didn't|could not|couldn't|cannot|can't|unable|nothing|no changes?|have not|haven't|was not|wasn't|not (?:find|found|sure|able))\b|\?\s*$/i;
+// Spoken replies are told to be short: "Door 117: lock yes.", "CAM-12 is marked
+// installed." Such a line says it was written, with no "I recorded".
+export const SHORT_CLAIM = /^[^:?]{1,40}:\s*(?:.*\W)?(yes|no|y|n|done|good|installed|mounted|pulled|works?|working|tested|set|recorded)\b|\bis (?:now )?(?:marked|recorded|noted|saved|set)\b/i;
+export const WRITE_TOOLS = /^(set_|add_|create_|update_|edit_)/;
+export const SHOW_TOOLS = new Set(['show_item', 'show_on_plan']);
 
 // The model's way of saying a spoken message stopped mid-thought: wait for the rest.
 const UNFINISHED_REPLY = /^\s*(\.\.\.|…)\s*$/;
@@ -192,7 +216,7 @@ export function unbackedClaim(reply, { shown = false, wrote = false } = {}) {
   return null;
 }
 
-const CLAIM_CHECK = {
+export const CLAIM_CHECK = {
   show: 'Check: your reply says you showed it, but no show tool ran this turn. Call show_item or show_on_plan now, or say plainly you did not show it.',
   write: 'Check: your reply says you recorded something, but nothing changed this turn. Call the tool now, or say plainly that nothing changed.',
 };
@@ -245,6 +269,8 @@ export async function runSurveyAgentTurn({ history = [], userText, call, toolbox
     }
   }
   let shown = false;
+  // The last write tool said no: "D-117: lock yes." is then a claim too.
+  let refused = false;
   // A reply claiming what no tool did gets one check; it and the check are
   // left out of the history kept.
   let checked = null;
@@ -267,7 +293,8 @@ export async function runSurveyAgentTurn({ history = [], userText, call, toolbox
       if (!changes.length && !choice && isUnfinishedReply(reply)) {
         return { history, reply: '', unfinished: true, changes, summary, offers, choice, promptVersion };
       }
-      const claim = unbackedClaim(reply, { shown, wrote: changes.length > 0 });
+      const claim = unbackedClaim(reply, { shown, wrote: changes.length > 0 })
+        || (refused && !changes.length && SHORT_CLAIM.test(reply) && !DENIES.test(reply) ? 'write' : null);
       if (claim && !checked) {
         checked = messages.length;
         messages.push({ role: 'assistant', content: reply }, { role: 'user', content: CLAIM_CHECK[claim] });
@@ -299,6 +326,7 @@ export async function runSurveyAgentTurn({ history = [], userText, call, toolbox
         ? await toolbox.run(c.function.name, args)
         : { content: 'The tool input was not valid JSON. Try again.', isError: true };
       if (!result.isError && SHOW_TOOLS.has(c.function.name)) shown = true;
+      if (WRITE_TOOLS.test(c.function.name)) refused = Boolean(result.isError);
       if (result.change) changes.push(result.change);
       if (result.changes) changes.push(...result.changes);
       if (result.summary) summary = result.summary;
@@ -312,5 +340,5 @@ export async function runSurveyAgentTurn({ history = [], userText, call, toolbox
   // Too many steps: close the turn so the conversation stays valid.
   if (checked != null) messages.splice(checked, 2);
   messages.push({ role: 'assistant', content: 'I stopped there; that took too many steps.' });
-  return { history: messages, reply: 'I stopped there; that took too many steps. Check what I changed below.', changes, summary, offers, choice, promptVersion };
+  return { history: messages, reply: `I stopped there; that took too many steps. ${changes.length ? 'Check what I changed below.' : 'Nothing changed.'}`, changes, summary, offers, choice, promptVersion };
 }

@@ -123,3 +123,12 @@ test('Export data filename and summary heading prefer Project name over template
   workbook.getWorksheet('Summary').eachRow((row) => rows.push(row.values.slice(1)));
   assert.deepEqual(rows[0], ['Pass14 South Amboy Chain: summary']);
 });
+
+test('two Modules with a Door: the summary says which Door, as the Excel tabs do', () => {
+  const twice = { name: 'Walk', modules: [
+    { id: 'm1', name: 'Rough-in', categories: [{ id: 'd1', name: 'Door', checklist: [{ id: 'a', text: 'Cables pulled' }] }, { id: 'c', name: 'Camera', checklist: [] }] },
+    { id: 'm2', name: 'Final', categories: [{ id: 'd2', name: 'door', checklist: [{ id: 'b', text: 'Lock installed' }] }] },
+  ] };
+  const summary = summarizeSurvey({ template: twice, markers: { x: { name: '101', categoryId: 'd1', checklistResponses: { a: { selection: 'N' } } }, y: { name: '101', categoryId: 'd2' }, z: { name: 'C1', categoryId: 'c' } } });
+  assert.deepEqual(summary.categories.map((c) => c.name), ['Door - Rough-in', 'Camera', 'door - Final']);
+});

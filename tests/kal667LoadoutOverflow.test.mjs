@@ -36,3 +36,16 @@ test('AppShell draws the More menu after the loadout host and runs the hook', ()
   const more = src.indexOf('<LoadoutOverflowMenu', host);
   assert.ok(host > 0 && more > host && more - host < 400, 'More sits right after #chrome-subtools-host');
 });
+
+test('KAL-971: Select\'s modes and a space\'s area tools go into More too, never a rule by itself', () => {
+  const hook = readFileSync(new URL('../src/hooks/useLoadoutOverflow.js', import.meta.url), 'utf8');
+  const shell = readFileSync(new URL('../src/AppShell.jsx', import.meta.url), 'utf8');
+  for (const strip of ['data-select-mode-toggle', 'data-area-tools']) {
+    assert.ok(hook.match(/const STRIPS = '([^']*)'/)[1].includes(`[${strip}]`), strip);
+    assert.ok(shell.includes(`${strip}="true"`), strip);
+  }
+  assert.match(hook, /hiddenIdx\.filter\(\(i\) => !isRule\(items\[i\]\)\)/);
+  // The menu is drawn on <body>: a press in it must not end the area session.
+  const tool = readFileSync(new URL('../src/RegionSelectionTool.jsx', import.meta.url), 'utf8');
+  assert.match(tool, /closest\('\[data-tool-toolbar="true"\], \[data-loadout-more-menu\]/);
+});

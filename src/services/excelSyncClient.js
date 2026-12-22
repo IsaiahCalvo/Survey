@@ -653,7 +653,13 @@ async function appVsExcelConflictKeys(marker, op) {
   // equality vs an opaque hash never matched, and the answer keys were mis-read).
   let liveFps = null;
   try {
-    const computed = await computeRowFingerprints(markerToRowRecord(marker));
+    const live = markerToRowRecord(marker);
+    // A line never answered in the app has no response entry: it is blank, as
+    // the export wrote it, not a field the app changed.
+    for (const key of op.changedFieldKeys) {
+      if (key.startsWith('answer:')) live.answers[key.slice('answer:'.length)] ??= '';
+    }
+    const computed = await computeRowFingerprints(live);
     liveFps = computed?.fieldFingerprints || null;
   } catch {
     liveFps = null; // hashing unavailable → fall back to conservative raw checks below.

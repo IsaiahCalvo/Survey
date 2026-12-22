@@ -88,3 +88,13 @@ test('a write that happened backs the claim', async () => {
   assert.equal(out.reply, 'Set camera 12 to Not Started.');
   assert.equal(m.seen.length, 2);
 });
+
+test('a short spoken "D-117: lock yes." after the write was refused is checked, then the truth is said', async () => {
+  const m = model([toolCall('c1', 'set_answers', { item_name: 'D-117' }), 'D-117: lock installed is Y.', 'D-117: lock installed is Y.']);
+  const out = await runSurveyAgentTurn({ userText: 'D-117 lock yes', call: m.call, toolbox: fakeToolbox(), answerValues: ['Y', 'N'] });
+  assert.match(m.seen[2].at(-1).content, /nothing changed this turn/);
+  assert.equal(out.reply, 'I did not change anything.');
+  // The same line as a plain answer, with no refused write, stands.
+  const read = model(['D-117: lock installed is Y.']);
+  assert.equal((await runSurveyAgentTurn({ userText: 'what is D-117', call: read.call, toolbox: fakeToolbox(), answerValues: ['Y', 'N'] })).reply, 'D-117: lock installed is Y.');
+});

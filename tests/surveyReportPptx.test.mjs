@@ -120,3 +120,16 @@ test('an issue carries its follow-up: status, who has it, due date and note', as
   assert.equal(itemFollowUp({ tracking: { status: 'open', assigneeId: 'gone' } }, { people }).tracking, 'Open · Former member');
   assert.equal(itemFollowUp({ note: 'plain string note' }).note, 'plain string note');
 });
+
+test('the Issues table keeps its rows whole, repeats its heading, and never stretches rows', async () => {
+  const markers = {};
+  for (let i = 0; i < 30; i++) markers[`d${i}`] = { ...marker(`North tower level 14 electrical closet ${i}`, 'door', { a: 'Fail' }), note: { text: 'Needs a second visit. '.repeat(i % 6) } };
+  const zip = await build(template, markers);
+  const slides = await Promise.all(slideFiles(zip).map((f) => zip.file(f).async('string')));
+  const issues = slides.filter((s) => s.includes('Lines with a problem answer'));
+  assert.ok(issues.length > 1);
+  assert.equal(issues.filter((s) => s.includes('Issues (continued)')).length, issues.length - 1);
+  const words = issues.map((s) => [...s.matchAll(/<a:t>([^<]*)<\/a:t>/g)].map((m) => m[1]).join('|')).join('|');
+  for (let i = 0; i < 30; i++) assert.ok(words.includes(`|North tower level 14 electrical closet ${i}|`), `item ${i} is on one slide`);
+  assert.ok(issues.every((s) => [...s.matchAll(/<a:tr h="(\d+)"/g)].every((m) => Number(m[1]) < 914400 / 2)));
+});

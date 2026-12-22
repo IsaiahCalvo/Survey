@@ -169,6 +169,9 @@ export const templateFingerprint = (template, maps = {}, ignoreItemIds = null) =
   ...(template?.exportKitId ? [template.exportKitId] : []),
   // Report layout (report kit); left out when unset (the full report).
   ...(template?.reportKitId ? [['report', template.reportKitId]] : []),
+  // Smart fill tag shapes taken off here; the shapes themselves are only made
+  // on a drawing.
+  ...(template?.removedSmartFillShapeIds?.length ? [['removedShapes', [...template.removedSmartFillShapeIds].sort()]] : []),
   // Checklist answer set; left out when unset (Y / N / N/A).
   // Auto-mark as Complete; left out when on (the default).
   ...(template?.autoComplete === false ? [['autoComplete', false]] : []),
