@@ -15,7 +15,7 @@ assert.ok(start >= 0 && end > start, 'load the real document hook');
 const hookSource = source.slice(start, end);
 let counter = 0;
 
-async function mount(t, { enabled, deferredRead = false } = {}) {
+async function mount(t, { enabled, deferredRead = false, tables = null } = {}) {
   const dom = new JSDOM('<div id="root"></div>');
   globalThis.window = dom.window;
   globalThis.document = dom.window.document;
@@ -29,19 +29,20 @@ async function mount(t, { enabled, deferredRead = false } = {}) {
     from(table) {
       let updates = null;
       let id = null;
+      let owned = false;
       const settle = () => {
         if (updates) {
           state.updates.push({ table, id, updates });
           return Promise.resolve({ data: { id, ...updates }, error: null });
         }
         state.reads.push(table);
-        const result = { data: table === 'documents' ? state.rows : [], error: null };
+        const result = { data: tables ? tables(table, owned) : table === 'documents' ? state.rows : [], error: null };
         if (deferredRead) return new Promise((resolve) => state.pendingReads.push(() => resolve(result)));
         return Promise.resolve(result);
       };
       const builder = {
         select: () => builder,
-        eq: (column, value) => { if (column === 'id') id = value; return builder; },
+        eq: (column, value) => { if (column === 'id') id = value; if (column === 'user_id') owned = true; return builder; },
         is: () => builder, order: () => builder, in: () => builder, limit: () => builder, gt: () => builder,
         update: (value) => { updates = value; return builder; },
         single: settle,
@@ -112,21 +113,22 @@ test('mutation-only document hooks never read or subscribe, but updates still wo
 
 test('default callers keep library reads, refetches, and invalidation updates', async (t) => {
   const h = await mount(t);
-  // Owned documents, documents shared with me, and the projects I belong to
+  // Owned documents, documents shared with me, ones a guest link opened
+  // (#2547), and the projects I belong to
   // or own (whose files are read only when there are some).
-  assert.deepEqual(h.state.reads, ['documents', 'document_collaborators', 'project_collaborators', 'projects']);
+  assert.deepEqual(h.state.reads, ['documents', 'document_collaborators', 'document_guests', 'project_collaborators', 'projects']);
   assert.equal(h.state.listeners.size, 1);
   assert.deepEqual(h.latest().documents, h.state.rows);
   assert.equal(h.latest().initialLoading, false);
   await act(async () => { await h.latest().refetch(); });
-  assert.equal(h.state.reads.length, 8);
+  assert.equal(h.state.reads.length, 10);
   await act(async () => { for (const listener of h.state.listeners) listener(); });
-  assert.equal(h.state.reads.length, 12);
+  assert.equal(h.state.reads.length, 15);
 });
 
 test('disabling a query removes listeners and prevents a late response from filling state', async (t) => {
   const h = await mount(t, { enabled: true, deferredRead: true });
-  assert.equal(h.state.pendingReads.length, 4);
+  assert.equal(h.state.pendingReads.length, 5);
   await h.render(false);
   assert.equal(h.state.listeners.size, 0);
   await act(async () => { h.state.pendingReads.splice(0).forEach((finish) => finish()); });
@@ -134,10 +136,10 @@ test('disabling a query removes listeners and prevents a late response from fill
   assert.equal(h.latest().loading, false);
   assert.equal(h.latest().initialLoading, false);
   await act(async () => { await h.latest().refetch(); });
-  assert.equal(h.state.reads.length, 4);
+  assert.equal(h.state.reads.length, 5);
   await h.render(true);
   assert.equal(h.state.listeners.size, 1);
-  assert.equal(h.state.reads.length, 8);
+  assert.equal(h.state.reads.length, 10);
   await act(async () => { h.state.pendingReads.splice(0).forEach((finish) => finish()); });
   assert.deepEqual(h.latest().documents, h.state.rows);
 });
@@ -154,4 +156,19 @@ test('overlapping document updates retain both completed changes', async (t) => 
 test('PDFViewer opts out of the library query when taking only the update callback', async () => {
   const viewer = await readFile(new URL('../src/PDFViewer.jsx', import.meta.url), 'utf8');
   assert.match(viewer, /\{ updateDocument: updateSupabaseDocument \} = useDocuments\(null, \{ enabled: false \}\)/);
+});
+
+test('#2547: a signed-in person sees the document a guest link opened, and a given role wins', async (t) => {
+  const collaborators = [];
+  const h = await mount(t, {
+    tables: (table, owned) => ({
+      documents: owned ? [] : [{ id: 'shared', name: 'Shared', user_id: 'owner' }],
+      document_guests: [{ id: 'g1', document_id: 'shared' }],
+      document_collaborators: collaborators,
+    })[table] || [],
+  });
+  assert.deepEqual(h.latest().documents.map((d) => [d.id, d.my_role]), [['shared', 'guest']]);
+  collaborators.push({ document_id: 'shared', role: 'editor' });
+  await act(async () => { await h.latest().refetch(); });
+  assert.deepEqual(h.latest().documents.map((d) => [d.id, d.my_role]), [['shared', 'editor']]);
 });

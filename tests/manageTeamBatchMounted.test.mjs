@@ -13,6 +13,8 @@ async function setup(t) {
   const api = {
     people: ['Ali', 'Bo', 'Cam'].map(name => ({ user_id: name, name, email: name + '@example.invalid', role: 'viewer' })),
     fail: '',
+    closed: 0,
+    invites: [{ id: 'i1', target_email: 'zed@example.invalid', role: 'viewer' }, { id: 'i2', target_email: null, role: 'viewer' }],
     write: async (_project, id, role) => {
       calls.push([id, role]);
       if (id === api.fail) return { success: false, error: 'Request refused' };
@@ -44,7 +46,8 @@ async function setup(t) {
     const removeProjectCollaborator = api.write, updateProjectCollaboratorRole = api.write;
     const sendPermissionChangedEmail = async () => {}, sendAccessRemovedEmail = async () => {};
     const MotionPresence = ({children}) => children, Icon = () => null, DismissBarrier = Icon;
-    const useFocusTrap = Icon, isFeatureOn = () => false, visibleOpenInvites = () => [];
+    const useFocusTrap = (_ref, open, opts) => { if (open && opts?.avoidTextFields) api.escape = opts.onEscape; }, isFeatureOn = () => false, visibleOpenInvites = () => api.invites || [];
+    const buildInviteUrl = (inv) => inv.id;
     const useTooltip = () => () => ({}), roleNamesHighToLow = () => ['Owner', 'Editor', 'Viewer'];
     const keyboardControlProps = () => ({}), checkboxProps = (v) => ({role:'checkbox', 'aria-checked':v});
     const USER_INITIALS_INK = '#000', userColorFill = () => '#fff', presenceInitials = name => name[0];
@@ -53,7 +56,7 @@ async function setup(t) {
   const built = code.replaceAll('"react/jsx-runtime"', JSON.stringify(import.meta.resolve('react/jsx-runtime')));
   const Modal = (await import('data:text/javascript;base64,' + Buffer.from(built + '\n// ' + t.name).toString('base64'))).default;
   await act(async () => root.render(React.createElement(Modal, {
-    open: true, project: { id: 'test', name: 'Test' }, members: [{ id: 'owner', role: 'Owner', name: 'Owner' }],
+    open: true, onClose: () => { api.closed += 1; }, project: { id: 'test', name: 'Test' }, members: [{ id: 'owner', role: 'Owner', name: 'Owner' }],
   })));
   const click = label => act(async () => [...document.querySelectorAll('button')].find(b =>
     b.textContent === label || b.getAttribute('aria-label') === label).click());
@@ -101,4 +104,27 @@ test('failed removal stops after the first refusal without losing the remaining 
   await click('Remove from team');
   assert.deepEqual(calls.slice(2), [['Bo', undefined], ['Cam', undefined]]);
   assert.equal(document.querySelectorAll('[data-kal31-project-member]').length, 1);
+});
+
+test('Find a teammate narrows the Pending rows too (#2606)', async t => {
+  const {search} = await setup(t);
+  const rows = () => [...document.querySelectorAll('[data-kal31-project-invite]')].map((el) => el.dataset.kal31ProjectInvite);
+  assert.deepEqual(rows(), ['i1', 'i2']);
+  await search('Cam');
+  assert.deepEqual(rows(), []);
+  await search('zed@');
+  assert.deepEqual(rows(), ['i1']);
+  await search('');
+  assert.deepEqual(rows(), ['i1', 'i2']);
+});
+
+test('Escape ends typing in the search box first, then closes the dialog (#2603)', async t => {
+  const {api} = await setup(t);
+  const input = document.querySelector('input[placeholder^="Find a teammate"]');
+  await act(async () => input.focus());
+  await act(async () => api.escape());
+  assert.notEqual(document.activeElement, input);
+  assert.equal(api.closed, 0);
+  await act(async () => api.escape());
+  assert.equal(api.closed, 1);
 });

@@ -116,6 +116,19 @@ export function parseItemTags(text) {
   return out;
 }
 
+/** The people an assignee list offers. Two people with one name each get
+    their email as a second line, or nobody can tell them apart (#2605). */
+export function assigneeOptions(members, userId = null) {
+  const key = (m) => String(m.name || 'Teammate').trim().toLowerCase();
+  const count = new Map();
+  for (const m of members) count.set(key(m), (count.get(key(m)) || 0) + 1);
+  return members.map((m) => ({
+    value: m.id,
+    label: `${m.name || 'Teammate'}${m.id === userId ? ' (you)' : ''}`,
+    ...(count.get(key(m)) > 1 && m.email ? { detail: m.email } : {}),
+  }));
+}
+
 export const QUICK_FILTERS = Object.freeze([
   { key: 'created', label: 'Created by me' },
   { key: 'assigned', label: 'Assigned to me' },

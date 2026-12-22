@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { downloadSuiteTransfer, uploadSuiteTransfer } from '../src/suite/suiteTransfer.js';
+import { downloadSuiteTransfer, suiteTransferUrl, uploadSuiteTransfer } from '../src/suite/suiteTransfer.js';
 
 const projectId = '08cc8915-e786-40c5-b537-27cba03e3893';
 const transferId = '85f41fc9-10e9-40bf-a106-fd082d6ba697';
@@ -72,5 +72,17 @@ test('loopback HTTP is only allowed in test or dev mode', async (t) => {
       if (prior === undefined) delete process.env.NODE_ENV;
       else process.env.NODE_ENV = prior;
     }
+  }
+});
+
+test('a transfer opens the same channel of the other app (#2190)', () => {
+  const open = (app, channel) => new URL(suiteTransferUrl(app, projectId, transferId, channel));
+  assert.equal(open('walkthru', 'nightly').origin + open('walkthru', 'nightly').pathname, 'https://walkthru-nightly.kalvoe.com/import');
+  assert.equal(open('walkthru', 'stable').origin, 'https://walkthru.kalvoe.com');
+  assert.equal(open('plot', 'nightly').searchParams.get('nightly'), '1');
+  assert.equal(open('plot', 'stable').searchParams.get('nightly'), '0');
+  for (const app of ['walkthru', 'plot']) {
+    assert.equal(open(app, 'nightly').searchParams.get('project'), projectId);
+    assert.equal(open(app, 'nightly').searchParams.get('transfer'), transferId);
   }
 });

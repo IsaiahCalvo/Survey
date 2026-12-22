@@ -80,3 +80,8 @@ test('migration: RLS on every table, reads only, writes through checked function
   // Nothing here may set seat_limit or billing_status from the app.
   assert.doesNotMatch(MIGRATION, /update public\.organizations set (seat_limit|billing_status)/);
 });
+
+test('a declined company invite leaves the list at once (#2610)', () => {
+  const panel = readFileSync(new URL('../src/components/company/CompanyPanel.jsx', import.meta.url), 'utf8');
+  assert.match(panel, /await declineCompanyInvite\(inv\.id\);[\s\S]{0,140}setInvites\(\(rows\) => rows\.filter\(\(row\) => row\.id !== inv\.id\)\);/);
+});

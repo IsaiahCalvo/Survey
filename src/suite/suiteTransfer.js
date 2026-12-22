@@ -62,14 +62,17 @@ export function clearSuiteTransferLink(browser, expected) {
   browser.history.replaceState(browser.history.state, '', `${url.pathname}${url.search}${url.hash}`);
 }
 
-export function suiteTransferUrl(targetApp, projectId, transferId) {
-  const origins = { survey: 'https://survey.kalvoe.com', walkthru: walkthruAppUrl(), plot: new URL(plotAppUrl()).origin };
-  const url = new URL(targetApp === 'walkthru' ? '/import' : '/', origins[targetApp]);
-  url.search = new URLSearchParams({ project: projectId, transfer: transferId });
+// Nightly sends to the other app's Nightly, as every other link does (#2190).
+export function suiteTransferUrl(targetApp, projectId, transferId, channel) {
+  const homes = { survey: 'https://survey.kalvoe.com', walkthru: walkthruAppUrl(channel), plot: plotAppUrl(channel) };
+  const url = new URL(homes[targetApp]);
+  if (targetApp === 'walkthru') url.pathname = '/import';
+  url.searchParams.set('project', projectId);
+  url.searchParams.set('transfer', transferId);
   return url.href;
 }
 
-export async function uploadSuiteTransfer({ client, projectId, targetApp, title, blob, metadata, fetchImpl = fetch }) {
+export async function uploadSuiteTransfer({ client, projectId, targetApp, title, blob, metadata, channel, fetchImpl = fetch }) {
   if (!blob?.size || blob.size > maxBytes) throw new Error(errors.too_big);
   const { transferId, uploadUrl } = await call(client, {
     op: 'upload', projectId, sourceApp: 'survey', targetApp, title: title?.slice(0, 200), bytes: blob.size, metadata,
@@ -80,7 +83,7 @@ export async function uploadSuiteTransfer({ client, projectId, targetApp, title,
   });
   if (!response.ok) throw new Error('The job file could not be uploaded.');
   await call(client, { op: 'commit', transferId, bytes: blob.size });
-  return suiteTransferUrl(targetApp, projectId, transferId);
+  return suiteTransferUrl(targetApp, projectId, transferId, channel);
 }
 
 export async function downloadSuiteTransfer({ client, projectId, transferId, fetchImpl = fetch }) {

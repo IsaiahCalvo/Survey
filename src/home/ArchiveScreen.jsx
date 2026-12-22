@@ -33,7 +33,7 @@ import PdfPageThumb from './PdfPageThumb';
 import { ListRowsSkeleton } from '../components/Skeleton';
 import { useStorage } from '../hooks/useDatabase';
 import { showToast } from '../utils/toast';
-import { DELETE_FOREVER_COPY } from '../services/archiveContract';
+import { DELETE_FOREVER_COPY, deleteForeverMessage } from '../services/archiveContract';
 import {
   ARCHIVE_FILTERS,
   DEFAULT_ARCHIVE_SORT,
@@ -1204,7 +1204,7 @@ export default function ArchiveScreen({
         open={Boolean(confirmDelete)}
         onClose={() => setConfirmDelete(null)}
         title={DELETE_FOREVER_COPY.title}
-        message={DELETE_FOREVER_COPY.message}
+        message={deleteForeverMessage(confirmDelete)}
         confirmLabel={DELETE_FOREVER_COPY.confirmLabel}
         busyLabel="Deleting…"
         danger

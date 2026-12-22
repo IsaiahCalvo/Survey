@@ -686,7 +686,27 @@ export async function getDocumentCollaborators(documentId) {
     return { data: [], error };
   }
 
-  return { data: data || [], error: null };
+  return { data: await withDocumentPeopleNames(documentId, data || []), error: null };
+}
+
+/**
+ * The rows with each person's account name, as Manage team names a project's
+ * people (KAL-974). The rows themselves only carry an email. Best effort:
+ * without the lookup they come back as they were.
+ */
+async function withDocumentPeopleNames(documentId, rows) {
+  if (!rows.length) return rows;
+  try {
+    const { data, error } = await supabase.rpc('mark_comment_people', { p_document_id: documentId });
+    if (error || !Array.isArray(data)) return rows;
+    const byUser = new Map(data.map((person) => [person.user_id, person]));
+    return rows.map((row) => {
+      const person = byUser.get(row.user_id);
+      return person ? { ...row, name: person.name || row.name || null, email: row.email || person.email || null } : row;
+    });
+  } catch {
+    return rows;
+  }
 }
 
 /**

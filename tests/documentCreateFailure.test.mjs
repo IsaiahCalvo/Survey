@@ -31,6 +31,14 @@ test('refused below the limit: plain words, not the raw text', async () => {
   assert.doesNotMatch(out.text, /row-level|policy/i);
 });
 
+test('a refusal in someone else’s project names the permission, never "Reload" (#2566)', async () => {
+  const shared = await documentCreateFailure({ code: '42501', message: 'permission denied for table documents' }, { client: client({ limit: 5, count: 2 }), userId: 'u1', sharedProject: true });
+  assert.equal(shared.text, 'You don’t have permission to add files to this project. Ask its owner to make you an editor.');
+  const own = await documentCreateFailure(RLS, { client: client({ limit: 5, count: 2 }), userId: 'u1' });
+  assert.match(own.text, /^You don’t have permission to add this document\./);
+  assert.doesNotMatch(own.text, /reload/i);
+});
+
 test('other failures keep their own reason', async () => {
   const out = await documentCreateFailure({ message: 'Failed to fetch' }, { client: client({ limit: 5, count: 5 }), userId: 'u1' });
   assert.equal(out.limit, false);
@@ -39,7 +47,7 @@ test('other failures keep their own reason', async () => {
 
 test('both upload paths in Dashboard use it', () => {
   const src = fs.readFileSync(new URL('../src/Dashboard.jsx', import.meta.url), 'utf8');
-  assert.match(src, /await reportDocumentCreateFailure\(createErr\);/);
-  assert.match(src, /await reportDocumentCreateFailure\(createErr, onError\);/);
+  assert.match(src, /await reportDocumentCreateFailure\(createErr, null, projectId\);/);
+  assert.match(src, /await reportDocumentCreateFailure\(createErr, onError, projectId\);/);
   assert.doesNotMatch(src, /prepare the document in the cloud: ' \+/);
 });

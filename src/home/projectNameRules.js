@@ -34,6 +34,20 @@ export function projectNameProblem(value) {
   return null;
 }
 
+/**
+ * What is wrong with renaming a project's document to `name`, or null. Two
+ * live files of one project never share a name (#2626); `rows` is every
+ * document the person can see. Documents outside a project may repeat.
+ */
+export function documentRenameProblem(doc, name, rows = []) {
+  const projectId = doc?.project_id ?? null;
+  if (!projectId) return null;
+  const key = projectNameKey(name);
+  const taken = rows.some((row) => row?.id !== doc.id && row?.project_id === projectId
+    && !row.archived && !row.user_archived_at && !row.superseded_by && projectNameKey(row.name) === key);
+  return taken ? `This project already has a document named “${cleanProjectName(name)}”. Choose a different name.` : null;
+}
+
 /** True when the database refused the name for its length (Postgres 22001). */
 export function isNameTooLongError(error) {
   const err = error?.originalError || error;
@@ -70,15 +84,17 @@ export function freeProjectName(name, takenNames = []) {
  * The name a duplicate of `base` gets: "base (copy)", or when that reads the
  * same as a name in `takenNames`, the first free "base (copy 2)",
  * "base (copy 3)" and so on, each cut to fit the 255 limit. Cutting a long
- * name could otherwise make two copies share one name.
+ * name could otherwise make two copies share one name. A copy of "Site (copy)"
+ * counts on ("Site (copy 2)"), it never reads "Site (copy) (copy)" (#2570).
  */
 export function freeCopyName(base, takenNames = []) {
   const taken = new Set([...takenNames].map(projectNameKey));
+  const first = cleanProjectName(base).replace(/(?: \(copy(?: \d+)?\))+$/i, '') || base;
   for (let n = 1; n < 10000; n += 1) {
-    const candidate = projectNameWithSuffix(base, n === 1 ? ' (copy)' : ` (copy ${n})`);
+    const candidate = projectNameWithSuffix(first, n === 1 ? ' (copy)' : ` (copy ${n})`);
     if (!taken.has(projectNameKey(candidate))) return candidate;
   }
-  return projectNameWithSuffix(base, ` (copy ${Date.now()})`);
+  return projectNameWithSuffix(first, ` (copy ${Date.now()})`);
 }
 
 /**

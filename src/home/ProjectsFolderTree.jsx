@@ -58,6 +58,7 @@ import { isPhoneLayout } from '../utils/layoutMode.js';
 import useFileDropZone from '../hooks/useFileDropZone';
 import FileDropOverlay from '../components/FileDropOverlay';
 import { resolveProjectDropTarget } from '../utils/fileDrop.js';
+import { readHubPlace, saveHubPlace } from './hubPlace.js';
 import { isFeatureOn } from '../featureFlags.js';
 import { closedCount, leaveBlock, projectsForList } from '../projectAccess/projectAccess.js';
 import '../projectAccess/projectAccessList.css';
@@ -284,7 +285,12 @@ export default function ProjectsFolderTree({
     setLocalDocs(orderDocumentsByProject(documents, projectPreferences.documentOrderByProject));
   }, [documents, projectPreferences.documentOrderByProject]);
 
-  const [openId, setOpenId] = useState(projects[0]?.id ?? null);
+  // A reload stays on the project, list and issue that were open (hubPlace.js).
+  const [placeOnLoad] = useState(() => {
+    const place = readHubPlace(user?.id);
+    return place && projects.some((p) => p.id === place.projectId) ? place : null;
+  });
+  const [openId, setOpenId] = useState(placeOnLoad?.projectId ?? projects[0]?.id ?? null);
   const [mobileProjectLayout, setMobileProjectLayout] = useState('drill');
   const [mobileDrillOpenId, setMobileDrillOpenId] = useState(() => (
     initialMobileOpen ? (projects[0]?.id ?? null) : null
@@ -413,6 +419,7 @@ export default function ProjectsFolderTree({
         rowProjectId: row?.getAttribute('data-project-id') ?? null,
         openProject: open,
         projects: localProjects,
+        canAdd: (project) => projectRoleFor(project) !== 'viewer',
       });
       if (!target) return null;
       const pane = openPaneRef.current;
@@ -495,17 +502,31 @@ export default function ProjectsFolderTree({
   // Each project person's account name, owners included (r5b #2/#5: the
   // owner read as "Teammate" and others by their email's first part).
   const [peopleNames, setPeopleNames] = useState(() => new Map());
+  // Read again when the tab comes back into view, at most once a minute, so a
+  // teammate's new name or role shows without a reload (#2575).
+  const [peopleRead, setPeopleRead] = useState(0);
+  useEffect(() => {
+    let last = Date.now();
+    const onVisible = () => {
+      if (document.visibilityState !== 'visible' || Date.now() - last < 60_000) return;
+      last = Date.now();
+      setPeopleRead((n) => n + 1);
+    };
+    document.addEventListener('visibilitychange', onVisible);
+    return () => document.removeEventListener('visibilitychange', onVisible);
+  }, []);
   useEffect(() => {
     let cancelled = false;
     const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
     const ids = localProjects.map((p) => p.id).filter((id) => typeof id === 'string' && UUID_RE.test(id));
     if (!ids.length) { setCollabByProject(new Map()); setPeopleNames(new Map()); return undefined; }
     (async () => {
-      const [{ data }, people] = await Promise.all([
+      const [{ data, error }, people] = await Promise.all([
         listProjectCollaboratorsForProjects(ids),
         listProjectPeopleNames(ids),
       ]);
-      if (cancelled) return;
+      // A repeat read with no signal keeps the people already shown.
+      if (cancelled || (error && peopleRead > 0)) return;
       const map = new Map();
       (data || []).forEach((row) => {
         if (!map.has(row.project_id)) map.set(row.project_id, []);
@@ -514,10 +535,10 @@ export default function ProjectsFolderTree({
       setCollabByProject(map);
       const names = new Map();
       (people || []).forEach((p) => { if (p?.user_id != null) names.set(p.user_id, { name: p.name || null, email: p.email || null }); });
-      setPeopleNames(names);
+      if (names.size || peopleRead === 0) setPeopleNames(names);
     })();
     return () => { cancelled = true; };
-  }, [localProjects]);
+  }, [localProjects, peopleRead]);
 
   // Member directory lookup — resolves a memberId to its { name, role, color,
   // online } record so avatars/team render the true owner + collaborators.
@@ -600,7 +621,7 @@ export default function ProjectsFolderTree({
   const phoneWalksOn = !onSuiteImport && walkthruTabOn && phoneWalks.walks.length > 0;
   const tabsOn = issuesOn || activityOn || photosOn;
   // A photo's link chip jumps to that item in its list.
-  const [openItemId, setOpenItemId] = useState(null);
+  const [openItemId, setOpenItemId] = useState(placeOnLoad?.itemId ?? null);
   const openItemFromPhoto = (item) => { setListTab(item.kind); setOpenItemId(item.id); };
   // Drawboard's "Open all" (Nightly, 'sheet-set-view'): the list as it
   // stands (or, with two or more rows ticked, "Open N selected") opens as one
@@ -626,7 +647,15 @@ export default function ProjectsFolderTree({
     }));
     onOpenDocument(sheets[0]);
   };
-  const [listTab, setListTab] = useState('files');
+  const [listTab, setListTab] = useState(() => {
+    const offered = { issue: issuesOn, task: issuesOn, photos: photosOn, activity: activityOn };
+    return offered[placeOnLoad?.list] ? placeOnLoad.list : 'files';
+  });
+  // The issue or task showing now (the panel keeps it), for hubPlace.js.
+  const [shownItemId, setShownItemId] = useState(openItemId);
+  useEffect(() => {
+    saveHubPlace(user?.id, { projectId: openId, list: listTab, itemId: listTab === 'issue' || listTab === 'task' ? shownItemId : null });
+  }, [user?.id, openId, listTab, shownItemId]);
   // A project with no walk has no Walkthru tab: fall back to Files.
   useEffect(() => {
     if (listTab !== 'walkthru' || deskWalks.loading || phoneWalks.loading) return;
@@ -685,7 +714,7 @@ export default function ProjectsFolderTree({
     const ownerId = proj.user_id ?? user?.id ?? null;
     return projectTeam(proj)
       .filter((id) => id === ownerId || activeIds.has(id))
-      .map((id) => ({ id, name: lookupMember(id)?.name || 'Teammate' }));
+      .map((id) => ({ id, name: lookupMember(id)?.name || 'Teammate', email: lookupMember(id)?.email || '' }));
   };
 
   // Team member-ids for a project — owner first, then real collaborator rows
@@ -1599,6 +1628,7 @@ export default function ProjectsFolderTree({
                   phone={false}
                   photosOn={photosOn}
                   openItemId={openItemId}
+                  onShownItemChange={setShownItemId}
                 />
               )) : (
               <div className="projects-open-body" style={{ display: 'grid', gap: 0, flex: 1, overflow: 'hidden' }}>

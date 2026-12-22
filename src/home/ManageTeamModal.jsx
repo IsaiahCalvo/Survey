@@ -34,17 +34,18 @@ import { useVisibleProjectSelection } from './useVisibleProjectSelection.js';
 import { visibleOpenInvites } from './accessRows';
 import { mergeRetryResult, summarizeInviteSend } from './inviteSendSummary';
 import InviteSendNotice from './InviteSendNotice';
+import useVisibleViewportBox from './useVisibleViewportBox';
 import { C } from '../uiPalette';
 import { useTooltip } from '../components/Tooltip';
 import ValueSelect from '../components/ValueSelect.jsx';
 import { listMemberProjectEdits } from '../services/memberActivity.js';
 import { isFeatureOn } from '../featureFlags.js';
 import { saveFile } from '../tools/browser.js';
-import { roleNamesHighToLow } from '../utils/collaboratorRoles.js';
+import { freeInviteNote, roleNamesHighToLow } from '../utils/collaboratorRoles.js';
 import {
   INVITE_CSV_EXAMPLE, INVITE_NOTE_MAX, csvRoleSummary, parseInviteCsv, teamCsv, teamCsvFileName,
 } from '../teamPlus/teamCsv.js';
-import { menuAtButton, menuIconFor, menuRowHeight } from '../utils/menuItems.js';
+import { menuAtButton, menuCardWidth, menuIconFor, menuRowHeight } from '../utils/menuItems.js';
 import {
   createProjectInvite,
   listProjectInvites,
@@ -219,6 +220,9 @@ const InviteModal = ({ project, onClose, currentUser, canInvite, onChanged }) =>
   const [csv, setCsv] = React.useState(null); // { name, rows, problems } | null
   const csvInputRef = React.useRef(null);
   const cardRef = React.useRef(null);
+  // As the Share dialog: with a phone's keyboard up the card fits the part of
+  // the screen still showing, its body scrolls and Send stays in view.
+  const visibleBox = useVisibleViewportBox();
 
   // Accessibility (KAL-66): the shared modal primitive — Tab stays inside the
   // dialog, Escape closes it, and focus returns to whatever opened it. This
@@ -236,7 +240,7 @@ const InviteModal = ({ project, onClose, currentUser, canInvite, onChanged }) =>
   // that differs from what "Copy link" actually copies.
   const url = activeInvite
     ? buildInviteUrl(activeInvite)
-    : `Press Copy link to create a secure ${linkRole} link`;
+    : 'No link yet';
 
   const copyLink = async () => {
     setError(""); setSuccess("");
@@ -351,9 +355,9 @@ const InviteModal = ({ project, onClose, currentUser, canInvite, onChanged }) =>
   };
 
   return (
-    <div onClick={onClose} style={{ position: "fixed", inset: 0, background: "var(--overlay-scrim)", backdropFilter: "blur(8px)", WebkitBackdropFilter: "blur(8px)", display: "flex", alignItems: "center", justifyContent: "center", zIndex: 130, fontFamily: "var(--font-ui)" }}>
-      <div ref={cardRef} role="dialog" aria-modal="true" aria-label="Invite User" data-kal31-project-invite-modal="true" onClick={(e) => e.stopPropagation()} style={{ width: 440, background: INK_700, border: `1px solid ${INK_500}`, borderRadius: "var(--radius-dialog)", boxShadow: "var(--shadow-dialog)", color: BONE_100, overflow: "hidden" }}>
-        <div style={{ padding: "16px 18px 14px", borderBottom: `1px solid ${INK_500}`, display: "flex", alignItems: "center", gap: 12 }}>
+    <div onClick={onClose} style={{ position: "fixed", inset: 0, ...(visibleBox ? { bottom: "auto", top: visibleBox.top, height: visibleBox.height } : null), background: "var(--overlay-scrim)", backdropFilter: "blur(8px)", WebkitBackdropFilter: "blur(8px)", display: "flex", alignItems: "center", justifyContent: "center", zIndex: 130, fontFamily: "var(--font-ui)" }}>
+      <div ref={cardRef} role="dialog" aria-modal="true" aria-label="Invite User" data-kal31-project-invite-modal="true" onClick={(e) => e.stopPropagation()} style={{ width: 440, maxWidth: "92vw", maxHeight: "calc(100% - 16px)", display: "flex", flexDirection: "column", background: INK_700, border: `1px solid ${INK_500}`, borderRadius: "var(--radius-dialog)", boxShadow: "var(--shadow-dialog)", color: BONE_100, overflow: "hidden" }}>
+        <div style={{ padding: "16px 18px 14px", borderBottom: `1px solid ${INK_500}`, display: "flex", alignItems: "center", gap: 12, flex: "none" }}>
           <span style={{ width: 3, height: 30, background: project.color || GOLD, borderRadius: 2, flex: "none", marginRight: 10 }}></span>
           <div style={{ flex: 1, minWidth: 0 }}>
             <div style={{ fontSize: 11, letterSpacing: 0, color: INK_200, fontWeight: 600 }}>Invite User</div>
@@ -361,15 +365,18 @@ const InviteModal = ({ project, onClose, currentUser, canInvite, onChanged }) =>
           </div>
           <button onClick={onClose} aria-label="Close" {...tip('Close')} className="hub-icon-btn"><Icon name="close" size={13} /></button>
         </div>
-        <div style={{ padding: "16px 18px", display: "flex", flexDirection: "column", gap: 18 }}>
+        <div style={{ padding: "16px 18px", display: "flex", flexDirection: "column", gap: 18, flex: "0 1 auto", minHeight: 0, overflowY: "auto" }}>
           <div>
             <div style={{ fontSize: 11, letterSpacing: 0, color: INK_200, fontWeight: 600, marginBottom: 8 }}>Share link</div>
-            <div style={{ display: "grid", gridTemplateColumns: "minmax(0, 1fr) 96px 82px", gap: 6 }}>
-              <div className="nums" style={{ fontFamily: activeInvite ? MONO_FONT : "inherit", flex: 1, minWidth: 0, background: INK_800, border: `1px solid ${INK_500}`, borderRadius: 6, padding: "0 11px", height: 30, display: "flex", alignItems: "center", fontSize: 12, color: activeInvite ? BONE_200 : INK_200, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{url}</div>
+            <div style={{ display: "grid", gridTemplateColumns: "minmax(0, 1fr) 96px 82px", gap: 6, alignItems: "stretch" }}>
+              <div className="nums" style={{ fontFamily: activeInvite ? MONO_FONT : "inherit", flex: 1, minWidth: 0, background: INK_800, border: `1px solid ${INK_500}`, borderRadius: 6, boxSizing: "border-box", padding: "0 11px", minHeight: 30, display: "flex", alignItems: "center", fontSize: 12, color: activeInvite ? BONE_200 : INK_200 }}>
+                {/* The ellipsis needs a plain block: on the flex box the hint was cut mid-letter. */}
+                <span style={{ minWidth: 0, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{url}</span>
+              </div>
               <ValueSelect label="Link permission" value={linkRole} onChange={setLinkRole} options={ROLE_CHOICES_NOW()} size="sm" />
-              <button onClick={copyLink} disabled={busy || !!blockedReason} className="hub-btn">{copied ? "Copied" : "Copy link"}</button>
+              <button onClick={copyLink} disabled={busy || !!blockedReason} className="hub-btn share-dialog-touch-pad" style={{ height: "auto" }}>{copied ? "Copied" : "Copy link"}</button>
             </div>
-            <div style={{ fontSize: 11, color: INK_200, marginTop: 8, lineHeight: 1.4 }}>Anyone with this invite link can join as {linkRole}. Free users enter as Viewer until upgrade.</div>
+            <div style={{ fontSize: 11, color: INK_200, marginTop: 8, lineHeight: 1.4 }}>Anyone with this invite link can join as {linkRole}.{freeInviteNote(linkRole)}</div>
           </div>
           <div>
             <div style={{ fontSize: 11, letterSpacing: 0, color: INK_200, fontWeight: 600, marginBottom: 8 }}>Invite by email</div>
@@ -421,12 +428,12 @@ const InviteModal = ({ project, onClose, currentUser, canInvite, onChanged }) =>
             </div>
           )}
         </div>
-        <div style={{ padding: "12px 16px", borderTop: `1px solid ${INK_500}`, background: INK_800, display: "flex", gap: 8, justifyContent: "flex-end", alignItems: "center" }}>
-          <button onClick={onClose} className="hub-btn">Cancel</button>
+        <div style={{ padding: "12px 16px", borderTop: `1px solid ${INK_500}`, background: INK_800, display: "flex", gap: 8, justifyContent: "flex-end", alignItems: "center", flex: "none" }}>
+          <button onClick={onClose} className="hub-btn share-dialog-touch-pad">Cancel</button>
           {/* UX (KAL-73): invite sends are a network round-trip over 500ms, so the
               button takes the shared loading treatment — 14px ring on the left,
               present-participle label, disabled until the request resolves. */}
-          <button disabled={busy || (!emails.trim() && !csv?.rows?.length) || !!blockedReason} onClick={sendInvites} className="hub-btn hub-btn--primary" data-invite-send>{busy && <Spinner size={14} color="var(--accent-text)" trackColor="var(--accent-text-track)" />}{busy ? "Sending invite…" : (csv?.rows?.length ? `Send ${csv.rows.length} ${csv.rows.length === 1 ? 'invite' : 'invites'}` : `Send ${emailRole} invite`)}</button>
+          <button disabled={busy || (!emails.trim() && !csv?.rows?.length) || !!blockedReason} onClick={sendInvites} className="hub-btn hub-btn--primary share-dialog-touch-pad" data-invite-send>{busy && <Spinner size={14} color="var(--accent-text)" trackColor="var(--accent-text-track)" />}{busy ? "Sending invite…" : (csv?.rows?.length ? `Send ${csv.rows.length} ${csv.rows.length === 1 ? 'invite' : 'invites'}` : `Send ${emailRole} invite`)}</button>
         </div>
       </div>
     </div>
@@ -494,7 +501,7 @@ function ManageTeamModalCard({
   // A row's More menu is fixed to the window at its button (the list scrolls
   // and used to clip it).
   const [menuPos, setMenuPos] = React.useState(null);
-  const menuAt = (e, rows) => menuAtButton(e.currentTarget.getBoundingClientRect(), { height: rows * menuRowHeight() + 8, viewport: { width: window.innerWidth, height: window.innerHeight } });
+  const menuAt = (e, rows) => menuAtButton(e.currentTarget.getBoundingClientRect(), { width: menuCardWidth(), height: rows * menuRowHeight() + 8, viewport: { width: window.innerWidth, height: window.innerHeight } });
   const [openInviteMenu, setOpenInviteMenu] = React.useState(null);
   const [openRoleSel, setOpenRoleSel] = React.useState(null);
   const [bulkRoleOpen, setBulkRoleOpen] = React.useState(false);
@@ -521,7 +528,12 @@ function ManageTeamModalCard({
   // barrier swallow the first tap and popped the phone keyboard.
   useFocusTrap(mainCardRef, Boolean(open) && !closing, {
     avoidTextFields: true,
-    onEscape: () => { if (!transientDismissActiveRef.current) onClose?.(); },
+    onEscape: () => {
+      // The first Escape in the search box ends the typing, the next one
+      // closes the dialog (#2603): the typing barrier only hears presses.
+      if (searchFocused) { searchInputRef.current?.blur(); setSearchFocused(false); return; }
+      if (!transientDismissActiveRef.current) onClose?.();
+    },
   });
 
   const refresh = React.useCallback(async () => {
@@ -602,6 +614,10 @@ function ManageTeamModalCard({
     if (!q) return memberList;
     return memberList.filter((m) => (m.name || '').toLowerCase().includes(q) || (m.email || '').toLowerCase().includes(q));
   };
+
+  // The search box narrows the Pending rows the same way (#2606).
+  const inviteLabel = (inv) => inv.target_email || 'Link invite';
+  const shownInvites = pendingInvites.filter((inv) => inviteLabel(inv).toLowerCase().includes(search.trim().toLowerCase()));
 
   const sortedMembers = () => {
     const arr = filteredMembers().slice();
@@ -767,7 +783,7 @@ function ManageTeamModalCard({
         aria-hidden={motionHidden}
         inert={motionInert}
         onClick={closing ? undefined : onClose} style={{ position: "fixed", inset: 0, background: "var(--overlay-scrim)", backdropFilter: "blur(8px)", WebkitBackdropFilter: "blur(8px)", display: "flex", alignItems: "center", justifyContent: "center", zIndex: 110, fontFamily: "var(--font-ui)" }}>
-        <div ref={mainCardRef} role="dialog" aria-modal="true" aria-label="Manage team" data-kal31-manage-team="true" onClick={(e) => e.stopPropagation()} style={{ width: 560, background: INK_700, border: `1px solid ${INK_500}`, borderRadius: "var(--radius-dialog)", boxShadow: "var(--shadow-dialog)", color: BONE_100, overflow: "hidden", display: "flex", flexDirection: "column", maxHeight: "84vh" }}>
+        <div ref={mainCardRef} role="dialog" aria-modal="true" aria-label="Manage team" data-kal31-manage-team="true" onClick={(e) => e.stopPropagation()} style={{ width: 560, maxWidth: "92vw", background: INK_700, border: `1px solid ${INK_500}`, borderRadius: "var(--radius-dialog)", boxShadow: "var(--shadow-dialog)", color: BONE_100, overflow: "hidden", display: "flex", flexDirection: "column", maxHeight: "84vh" }}>
           {/* Header */}
           <div style={{ padding: "16px 18px 14px", borderBottom: `1px solid ${INK_500}`, display: "flex", alignItems: "center", gap: 12 }}>
             <span style={{ width: 3, height: 30, background: project.color || GOLD, borderRadius: 2, flex: "none" }}></span>
@@ -915,7 +931,7 @@ function ManageTeamModalCard({
                     )}
                   </div>
                   {!editMode && openMenu === m.id && menuPos && (
-                    <div data-manage-team-dismiss-surface="true" className="hub-menu" onClick={(e) => e.stopPropagation()} style={{ left: menuPos.left, top: menuPos.top, zIndex: 1400, width: 180 }}>
+                    <div data-manage-team-dismiss-surface="true" className="hub-menu" onClick={(e) => e.stopPropagation()} style={{ left: menuPos.left, top: menuPos.top, zIndex: 1400, width: menuCardWidth() }}>
                       {[
                         ...(canManageMembers ? [{ label: "Invite user", onClick: () => { setOpenMenu(null); setInviteOpen(true); } }] : []),
                         ...(m.isCreator || !canManageMembers ? [] : [{ label: "Change role", onClick: () => { setOpenMenu(null); setEditMode(true); setOpenRoleSel(m.id); } }]),
@@ -937,9 +953,9 @@ function ManageTeamModalCard({
             })}
 
             {/* Pending invites — real rows from project_invites. */}
-            {pendingInvites.map((inv) => {
+            {shownInvites.map((inv) => {
               const isLink = !inv.target_email;
-              const label = isLink ? 'Link invite' : inv.target_email;
+              const label = inviteLabel(inv);
               return (
                 <div key={inv.id} data-kal31-project-invite={inv.id} style={{ position: "relative" }}>
                   <div className="access-grid" style={{ display: "grid", gap: 14, alignItems: "center", padding: "8px 10px", borderRadius: 6, minHeight: 50, boxSizing: "border-box", background: "var(--surface-2)" }}>
@@ -955,7 +971,7 @@ function ManageTeamModalCard({
                       className="hub-icon-btn"><Icon name="more" size={14} /></button>
                   </div>
                   {openInviteMenu === inv.id && menuPos && (
-                    <div data-manage-team-dismiss-surface="true" className="hub-menu" onClick={(e) => e.stopPropagation()} style={{ left: menuPos.left, top: menuPos.top, zIndex: 1400, width: 180 }}>
+                    <div data-manage-team-dismiss-surface="true" className="hub-menu" onClick={(e) => e.stopPropagation()} style={{ left: menuPos.left, top: menuPos.top, zIndex: 1400, width: menuCardWidth() }}>
                       {[
                         { label: "Copy invite link", onClick: async () => {
                           setOpenInviteMenu(null);

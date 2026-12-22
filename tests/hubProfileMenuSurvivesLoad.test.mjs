@@ -21,3 +21,9 @@ test('SurveyHub holds the account menu state and provides it to every shell', ()
   // A tab switch or a different user still closes it.
   assert.match(hub, /useEffect\(\(\) => \{ setOpenProfileMenu\(null\); \}, \[tab, userId\]\)/);
 });
+
+test('keyboard focus follows the Sign out row into its confirm and back (#2526)', () => {
+  // The row and the confirm button swap places, so both hold the same ref.
+  assert.equal(shell.match(/<button ref=\{signOutRef\}/g)?.length, 2);
+  assert.match(shell, /if \(swapped && open && lastInputWasKeyboard\(\)\) signOutRef\.current\?\.focus\(\{ preventScroll: true \}\)/);
+});

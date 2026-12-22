@@ -15,6 +15,7 @@ import { readTeamsMicrosoftPopup, runTeamsMicrosoftPopup } from './teams/teamsMi
 import { installDialogDragGuard } from './utils/dialogDragGuard';
 import { installSuiteLook } from './suiteLook';
 import { moveToNewAddressIfSafe } from './utils/addressMove';
+import { EXPIRED_EMAIL_LINK_PATH, expiredEmailLinkIn } from './components/authFlow';
 
 // KAL-899: a web visit to surveytool.app moves to survey.kalvoe.com when
 // nothing would be stranded here. Settles at once on every other address.
@@ -585,16 +586,17 @@ if (teamsMicrosoftPopup) {
   }
 }
 
-// Recovery/confirm links that expired or were already used bounce back to the
-// site root with an `#error=...&error_code=otp_expired` hash. Route those to the
-// reset-password page so the user sees a clear "request a new link" screen
-// instead of the bare app with an unexplained error in the URL.
+// Recovery/confirm links (any emailed link) that expired or were already used
+// bounce back to the site root with an `#error=...&error_code=otp_expired`
+// hash. Route those to the reset-password page so the user sees a clear
+// "request a new link" screen instead of the bare app with an unexplained
+// error in the URL.
 if (!devRouteActive && typeof window !== 'undefined') {
   const errHash = window.location.hash || '';
   const onAuthRoute = /^\/(invite|reset-password)/.test(window.location.pathname || '');
-  if (!onAuthRoute && /error_code=otp_expired|error=access_denied/.test(errHash)) {
+  if (!onAuthRoute && expiredEmailLinkIn(errHash)) {
     devRouteActive = true;
-    window.location.replace('/reset-password' + errHash);
+    window.location.replace(EXPIRED_EMAIL_LINK_PATH + errHash);
   }
 }
 

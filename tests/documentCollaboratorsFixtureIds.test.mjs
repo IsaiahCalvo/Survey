@@ -28,3 +28,9 @@ test('collaborator and owner lookups skip non-uuid (fixture) document ids', () =
     assert.ok(guard < fn.indexOf('supabase'), `${name} checks before any request`);
   }
 });
+
+test('Document access names people by their account, as Manage team does (KAL-974)', () => {
+  assert.match(body('getDocumentCollaborators'), /await withDocumentPeopleNames\(documentId, data \|\| \[\]\)/);
+  const fn = SOURCE.slice(SOURCE.indexOf('async function withDocumentPeopleNames('));
+  assert.match(fn.slice(0, 900), /rpc\('mark_comment_people'/);
+});

@@ -153,7 +153,7 @@ Deno.serve(async (req) => {
         'accept': 'application/json',
       },
       body: JSON.stringify({
-        sender: { name: 'Survey', email: 'no-reply@surveytool.app' },
+        sender: { name: 'Kal Voe — Survey', email: 'no-reply@surveytool.app' },
         to: [{ email: userEmail }],
         subject: `Security Alert: Your ${fieldList} Was Changed`,
         htmlContent: emailHtml,

@@ -23,7 +23,7 @@ import { GUEST_REFUSED_MESSAGE, isGuestUser } from '../_shared/guestSession.js';
 import { itemCodeOf, itemKindWord, itemLink, prepareItemAssignEmail } from '../_shared/itemAssignEmail.js';
 
 const BREVO_API_KEY = Deno.env.get('BREVO_API_KEY')?.trim() || null;
-const EMAIL_SENDER = { name: 'Survey', email: 'no-reply@surveytool.app' };
+const EMAIL_SENDER = { name: 'Kal Voe — Survey', email: 'no-reply@surveytool.app' };
 
 const corsHeaders = {
   // ⚠️ INTENTIONAL — do NOT tighten to an origin allowlist (CLAUDE.md "DO NOT

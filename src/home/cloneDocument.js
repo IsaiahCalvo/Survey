@@ -33,6 +33,9 @@
 //     written without content_sha256 so Duplicate keeps working; it still gets
 //     its own `{me}/{copyId}.pdf` object, and later uploads of the same file
 //     keep deduping against the original.
+//   * Duplicate PROJECT has the same exception for the second and later files
+//     with the same bytes: the original project showed them all, so the copy
+//     does too (`copiedShas`, #2570).
 //
 // Pure: storage, row creation and hashing are injected.
 
@@ -40,12 +43,21 @@ import { ownDocumentObjectPath } from '../services/documentFileReplace.js';
 
 export const REUSED_EXISTING_FLAG = 'reusedExisting';
 
-export function copyNameFor(sourceName) {
+/**
+ * "Plan (Copy).pdf", or the first free "Plan (Copy 2).pdf" when `takenNames`
+ * holds it. A copy of a copy counts on, it never nests "(Copy) (Copy)" (#2570).
+ */
+export function copyNameFor(sourceName, takenNames = []) {
   const name = sourceName || 'Untitled.pdf';
   const dot = name.toLowerCase().lastIndexOf('.pdf');
-  return dot >= 0
-    ? `${name.slice(0, dot)} (Copy)${name.slice(dot)}`
-    : `${name} (Copy)`;
+  const whole = dot >= 0 ? name.slice(0, dot) : name;
+  const type = dot >= 0 ? name.slice(dot) : '';
+  const stem = whole.replace(/(?: \(copy(?: \d+)?\))+$/i, '') || whole;
+  const taken = new Set([...takenNames].map((entry) => String(entry || '').toLowerCase()));
+  for (let n = 1; ; n += 1) {
+    const candidate = `${stem} (Copy${n === 1 ? '' : ` ${n}`})${type}`;
+    if (!taken.has(candidate.toLowerCase())) return candidate;
+  }
 }
 
 /** The copy's own storage object, named by its row id (see above). */
@@ -66,6 +78,8 @@ export const isReusedCopy = (value) => value?.[REUSED_EXISTING_FLAG] === true;
  *   createDocument: (row: object) => Promise<object>,             // dedupe-aware create
  *   computeSha: (bytes: Uint8Array) => Promise<string>,
  *   makeId?: () => string,
+ *   takenNames?: Set<string>|null,  // names in use at the destination; the copy's is added
+ *   copiedShas?: Set<string>|null,  // Duplicate project: fingerprints copied so far
  * }} args
  * @returns {Promise<object>} the copy's row; `reusedExisting: true` when the
  *   destination already had this file and that document was reused.
@@ -81,6 +95,8 @@ export async function cloneDocumentIntoProject({
   createDocument,
   computeSha,
   makeId = () => globalThis.crypto.randomUUID(),
+  takenNames = null,
+  copiedShas = null,
 }) {
   if (!userId) throw new Error('Please sign in to copy documents.');
   const sourcePath = source?.file_path || source?.filePath;
@@ -89,10 +105,15 @@ export async function cloneDocumentIntoProject({
   const blob = await download(sourcePath);
   const sourceProjectId = source.project_id ?? source.projectId ?? null;
   const secondCopyInPlace = sourceProjectId === (projectId ?? null);
-  const contentSha = secondCopyInPlace
+  let contentSha = secondCopyInPlace
     ? null
     : await computeSha(new Uint8Array(await blob.arrayBuffer()));
-  const copyName = copyNameFor(source.name);
+  if (contentSha && copiedShas) {
+    if (copiedShas.has(contentSha)) contentSha = null;
+    else copiedShas.add(contentSha);
+  }
+  const copyName = copyNameFor(source.name, takenNames || []);
+  takenNames?.add(copyName);
 
   // A batch copy supplies a stable UUID. The same key makes both the storage
   // upload and the documents insert idempotent after a committed-but-lost reply.

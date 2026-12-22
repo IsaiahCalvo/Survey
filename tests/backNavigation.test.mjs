@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import {
   backLayerCount, closeTopBackLayer, nativeBackAction, pushBackLayer, resetBackNavigationForTests,
 } from '../src/utils/backNavigation.js';
@@ -171,4 +172,10 @@ test('home: a closed sheet with no document opening takes its entry off', async 
   assert.equal(win.depth, 0, 'back on the first entry');
   removeHome();
   resetBackNavigationForTests();
+});
+
+test('#2261: the account menu is a back layer, on Home and in a document', () => {
+  const hub = readFileSync(new URL('../src/home/HubShell.jsx', import.meta.url), 'utf8');
+  const menu = hub.slice(hub.indexOf('export const ProfileMenu'), hub.indexOf('const closing = !open'));
+  assert.match(menu, /useBackLayer\(open, \(\) => \{ setOpen\(false\); setConfirmSignOut\(false\); \}\);/);
 });

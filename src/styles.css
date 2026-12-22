@@ -4085,6 +4085,11 @@ svg[data-svg-annotation-layer][data-selection-hover="move"] {
   html.survey-viewer-open:has(.mobile-pdf-header [aria-haspopup][aria-expanded="true"]) .app-toast-host {
     z-index: 5500 !important;
   }
+  /* #2483: the same notice sat on the Export PDF sheet's "Export as" row. The
+     sheet says its own errors inline, so the stack waits under it. */
+  html.survey-viewer-open:has([data-export-pdf-dialog]) .app-toast-host {
+    z-index: 5500 !important;
+  }
 }
 
 /* PHONE: the "Document locked" banner is `top: 0` (inline, for desktop), which

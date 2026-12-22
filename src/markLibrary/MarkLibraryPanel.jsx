@@ -37,6 +37,7 @@ import {
   disarmLibraryItem,
   getArmedLibraryItem,
   placeLibraryItem,
+  placingBlockedReason,
   subscribeLibraryPlacement,
   watchLibraryPressDrag,
 } from './markLibraryPlacement.js';
@@ -312,11 +313,12 @@ export default function MarkLibraryPanel({ phone = false, headActionsHost = null
   );
 
   const openItemMenu = (item, point) => {
+    const noPlacing = placingBlockedReason();
     if (item.builtIn) {
       setMenu({
         point,
         items: [
-          { label: 'Place in the middle of the page', icon: 'plus', onClick: () => placeLibraryItem(item, { center: true }) },
+          { label: 'Place in the middle of the page', icon: 'plus', disabled: Boolean(noPlacing), reason: noPlacing, onClick: () => placeLibraryItem(item, { center: true }) },
           { label: 'Copy to personal', onClick: () => copyStampTo(item, 'personal') },
           ...(state.projectId && state.access.canAdd ? [{ label: 'Copy to project', onClick: () => copyStampTo(item, 'project') }] : []),
         ],
@@ -330,7 +332,7 @@ export default function MarkLibraryPanel({ phone = false, headActionsHost = null
     setMenu({
       point,
       items: [
-        { label: 'Place in the middle of the page', icon: 'plus', onClick: () => placeLibraryItem(item, { center: true }) },
+        { label: 'Place in the middle of the page', icon: 'plus', disabled: Boolean(noPlacing), reason: noPlacing, onClick: () => placeLibraryItem(item, { center: true }) },
         { label: 'Rename', disabled: !canChange, reason: locked, onClick: () => rename(item) },
         { label: 'Labels', icon: 'filter', disabled: !canChange, reason: locked, onClick: () => editTags([item]) },
         { label: 'Duplicate', disabled: !canAddHere, onClick: () => duplicate([item.id]) },

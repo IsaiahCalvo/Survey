@@ -36,3 +36,13 @@ test('the Pages sheet toggle is not a top bar menu, so the notice stays over its
   assert.doesNotMatch(hub[0], /aria-haspopup/);
   assert.doesNotMatch(hub[0], /mobile-pdf-header/);
 });
+
+test('#2483: the notice waits under the Export PDF sheet', () => {
+  const rule = phoneBlock.match(/html\.survey-viewer-open:has\(\[data-export-pdf-dialog\]\) \.app-toast-host \{\s*z-index: (\d+) !important;/);
+  assert.ok(rule, 'the rule sits in the phone toast block');
+  const tools = readFileSync(new URL('../src/components/PdfToolsDialog.css', import.meta.url), 'utf8');
+  const overlay = Number(tools.match(/\.pdft-overlay ?\{[^}]*z-index: ?(\d+);/)[1]);
+  assert.ok(Number(rule[1]) < overlay, 'under the sheet');
+  const dialog = readFileSync(new URL('../src/components/ExportPdfDialog.jsx', import.meta.url), 'utf8');
+  assert.match(dialog, /className="pdft-card" data-export-pdf-dialog="true"/);
+});

@@ -4,12 +4,14 @@
 // Supabase `connected_services` row is reduced to a "connected" MARKER — the
 // MSAL cache in the Electron main process is the source of truth for tokens.
 // This module builds that marker row and is the single place that guarantees
-// NO access/refresh/id token ever lands in the database on the new path.
+// NO access/refresh/id token ever lands in the database. The web build writes
+// the same marker and keeps its tokens on the device (microsoftBrowserTokens.js).
 //
 // Pure + unit-tested; the renderer context calls it, tests assert the
 // no-token invariant.
 
 export const MAIN_PROCESS_CUSTODY = 'main-process';
+export const BROWSER_CUSTODY = 'browser';
 
 /**
  * Map the main process's sign-in/status result account into the app's account
@@ -23,10 +25,10 @@ export const buildMainAuthAccount = (account = {}) => ({
 });
 
 /**
- * The connected_services upsert payload for the main-custody path.
+ * The connected_services upsert payload, desktop and web.
  * Carries identity + tenant only — never tokens.
  */
-export const buildConnectionMarkerRow = ({ userId, account, nowIso }) => {
+export const buildConnectionMarkerRow = ({ userId, account, nowIso, custody = MAIN_PROCESS_CUSTODY }) => {
   const acct = buildMainAuthAccount(account);
   const stamp = nowIso || new Date().toISOString();
   return {
@@ -38,7 +40,7 @@ export const buildConnectionMarkerRow = ({ userId, account, nowIso }) => {
     account_name: acct.name,
     metadata: {
       tenant_id: acct.tenantId,
-      token_custody: MAIN_PROCESS_CUSTODY
+      token_custody: custody
     },
     connected_at: stamp,
     last_used_at: stamp
@@ -49,6 +51,6 @@ export const buildConnectionMarkerRow = ({ userId, account, nowIso }) => {
 export const isMainCustodyRow = (row) =>
   row?.metadata?.token_custody === MAIN_PROCESS_CUSTODY;
 
-/** True when a stored row still carries legacy renderer-managed tokens. */
+/** True when a row written by an older web build still carries tokens. */
 export const hasLegacyRendererTokens = (row) =>
   Boolean(row?.metadata?.refresh_token);

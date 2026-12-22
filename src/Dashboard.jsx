@@ -29,7 +29,7 @@ import ValueSelect from './components/ValueSelect.jsx';
 import CreateProjectModal from './home/CreateProjectModal';
 import { isRawError } from './utils/plainRequestError.js';
 import { DOCUMENT_NAME_MAX, DOCUMENT_NAME_TOO_LONG, renamedDocumentName } from './home/documentNameRules.js';
-import { cleanProjectName, freeCopyName, isNameTooLongError, projectNameProblem, PROJECT_NAME_TAKEN, PROJECT_NAME_TOO_LONG, undoRestoreToast } from './home/projectNameRules.js';
+import { cleanProjectName, documentRenameProblem, freeCopyName, isNameTooLongError, projectNameProblem, PROJECT_NAME_TAKEN, PROJECT_NAME_TOO_LONG, undoRestoreToast } from './home/projectNameRules.js';
 import { preloadedComponent } from './utils/preloadedComponent';
 import BodyPortal from './components/BodyPortal';
 
@@ -38,13 +38,12 @@ import BodyPortal from './components/BodyPortal';
 const PdfToolsDialog = preloadedComponent(() => import('./components/PdfToolsDialog')).Component;
 import { resolveHubInitialLoading } from './home/hubInitialLoadingState.js';
 import { retryCompensatingCleanup, runCompensatingBatch } from './home/compensatingBatch.js';
-import { UNREADABLE_PDF_ERROR } from './home/readUploadTitleBlock.js';
 import { readPdfPageCount, mapUploadsBounded } from './home/pdfUploadWork.js';
-import { checkPickedPdfs, createProjectOutcomeNote, makeAliasSaver, refusedFilesMessage } from './home/pdfPickCheck.js';
+import { checkPickedPdfs, createProjectOutcomeNote, makeAliasSaver, refusedFilesMessage, unreadablePdfReason } from './home/pdfPickCheck.js';
 import { DOCUMENT_VERSIONS_CHANGED_EVENT, supersedeDocument } from './services/documentVersionService.js';
 import { isNetworkFailure } from './services/offlineDocuments.js';
 import { isNoEditAccessError } from './lib/writeRefused.js';
-import { isFeatureOn } from './featureFlags.js';
+import { isFeatureOn, releaseChannel } from './featureFlags.js';
 import { linkTemplatesForSave, suiteLibraryStore } from './library/suiteLibrary.js';
 import { OPEN_FILE_EVENT, takeOpenedFiles } from './mobile/nativeOpenFile.js';
 import { PHOTO_ACCEPT, isPhotoFile, photoToPdfFile, photosAsPdfs } from './home/photoToPdf.js';
@@ -274,8 +273,12 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
   });
   // A refused document row at the plan's limit says so, with the plans link,
   // like the project limit; never the server's row-rule text (r4d #11).
-  const reportDocumentCreateFailure = async (createErr, onError = null) => {
-    const { text, limit } = await documentCreateFailure(createErr, { client: supabase, userId: user?.id, tier: subscriptionTier });
+  const reportDocumentCreateFailure = async (createErr, onError = null, projectId = null) => {
+    const project = projectId ? (supabaseProjects || []).find((row) => row.id === projectId) : null;
+    const { text, limit } = await documentCreateFailure(createErr, {
+      client: supabase, userId: user?.id, tier: subscriptionTier,
+      sharedProject: Boolean(projectId) && project?.user_id !== user?.id,
+    });
     if (onError) onError(text);
     if (limit) {
       showToast(text, 'info', { duration: 10000, ...seePlansAction() });
@@ -1027,9 +1030,11 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
           return;
         }
 
-        const pageCount = await readPdfPageCount(fileData, { readBlobAsArrayBuffer: (data) => data, loadPdfjs }).catch(() => null);
+        let openError = null;
+        const pageCount = await readPdfPageCount(fileData, { readBlobAsArrayBuffer: (data) => data, loadPdfjs })
+          .catch((error) => { openError = error; return null; });
         if (!pageCount) {
-          setDashboardError(UNREADABLE_PDF_ERROR);
+          setDashboardError(unreadablePdfReason(fileData, openError));
           perfUpload.end(file.name);
           return;
         }
@@ -1064,7 +1069,7 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
           });
         } catch (createErr) {
           console.error('Could not create/resolve document before open:', createErr);
-          await reportDocumentCreateFailure(createErr);
+          await reportDocumentCreateFailure(createErr, null, projectId);
           perfUpload.end(file.name);
           return;
         }
@@ -1224,9 +1229,11 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
       return 'failed';
     }
 
-    const pageCount = await readPdfPageCount(bytes, { readBlobAsArrayBuffer: (data) => data, loadPdfjs }).catch(() => null);
+    let openError = null;
+    const pageCount = await readPdfPageCount(bytes, { readBlobAsArrayBuffer: (data) => data, loadPdfjs })
+      .catch((error) => { openError = error; return null; });
     if (!pageCount) {
-      report(UNREADABLE_PDF_ERROR);
+      report(unreadablePdfReason(bytes, openError));
       return 'failed';
     }
 
@@ -1258,7 +1265,7 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
       });
     } catch (createErr) {
       console.error('Could not create/resolve document before open:', createErr);
-      await reportDocumentCreateFailure(createErr, onError);
+      await reportDocumentCreateFailure(createErr, onError, projectId);
       return 'failed';
     }
     if (resolvedDoc?.id === newDocId) saveSheetReading(newDocId, duplicateGate.sheet);
@@ -2573,7 +2580,7 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
       });
     }
     return uploadSuiteTransfer({
-      client: supabase, projectId: project.id, targetApp, title: project.name, blob,
+      client: supabase, projectId: project.id, targetApp, title: project.name, blob, channel: releaseChannel(),
       metadata: { mode: file ? 'field-changes' : 'import', ...(sourceId ? { sourceId } : {}) },
     });
   };
@@ -3622,6 +3629,10 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
     if (!doc?.id || !name) return false;
     if (!user) { showToast('Please sign in to rename documents', 'warn'); return false; }
     if (name.length > DOCUMENT_NAME_MAX) { showToast(DOCUMENT_NAME_TOO_LONG, 'warn'); return false; }
+    const nameProblem = documentRenameProblem(
+      (allDocuments || []).find((row) => row.id === doc.id) || doc, name, allDocuments || [],
+    );
+    if (nameProblem) { showToast(nameProblem, 'warn'); return false; }
     const updatedAt = new Date().toISOString();
     const previousName = doc.name;
     // Every tab and list showing this document renames now
@@ -3724,7 +3735,12 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
 
   // KAL-443: a copy carries the real fingerprint of its bytes and goes through
   // the same duplicate check as an upload (home/cloneDocument.js).
-  const cloneDocumentToProject = async (doc, projectId = null, operation = null) => {
+  // Names in use where a copy lands, so it gets a free one (#2570).
+  const documentNamesIn = (projectId) => new Set((allDocuments || [])
+    .filter((doc) => (doc.project_id || null) === (projectId || null))
+    .map((doc) => doc.name));
+  // `takenNames` and `copiedShas` are shared by the copies of one batch.
+  const cloneDocumentToProject = async (doc, projectId = null, operation = null, { takenNames = documentNamesIn(projectId), copiedShas = null } = {}) => {
     const actualDoc = (allDocuments || []).find((candidate) => candidate.id === doc?.id) || doc;
     return cloneDocumentIntoProject({
       source: actualDoc,
@@ -3736,6 +3752,8 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
       removeObject: deleteFromStorage,
       createDocument: createSupabaseDocument,
       computeSha: computeContentSha256,
+      takenNames,
+      copiedShas,
     });
   };
 
@@ -3777,12 +3795,14 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
           null,
         );
       }
+      const namesByProject = new Map();
       const copies = await runCompensatingBatch(
         list,
-        (doc) => cloneDocumentToProject(
-          doc,
-          targetProjectId === undefined ? (doc.project_id ?? null) : targetProjectId,
-        ),
+        (doc) => {
+          const destination = targetProjectId === undefined ? (doc.project_id ?? null) : targetProjectId;
+          if (!namesByProject.has(destination)) namesByProject.set(destination, documentNamesIn(destination));
+          return cloneDocumentToProject(doc, destination, null, { takenNames: namesByProject.get(destination) });
+        },
         rollbackClonedDocument,
       );
       const duplicateDestination = targetProjectId === undefined ? (list[0]?.project_id ?? null) : targetProjectId;
@@ -3840,9 +3860,10 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
         }
         const createdDocuments = [];
         const sourceDocuments = (allDocuments || []).filter((doc) => doc.project_id === source.id);
+        const batch = { takenNames: new Set(), copiedShas: new Set() };
         try {
           for (const doc of sourceDocuments) {
-            createdDocuments.push(await cloneDocumentToProject(doc, created.id));
+            createdDocuments.push(await cloneDocumentToProject(doc, created.id, null, batch));
           }
           return { project: created, documents: createdDocuments };
         } catch (error) {

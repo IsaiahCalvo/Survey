@@ -48,6 +48,15 @@ export const cleanMicrosoftReturnUrl = (returnUrl, origin) => {
   return `${target.pathname}${target.search}${target.hash}`;
 };
 
+// Is this page load the way back from Microsoft? A finished link carries
+// `code`. A declined one carries `error`, which Kal Voe's own sign-in also
+// uses, so it counts only with the state this tab sent.
+export const isMicrosoftReturn = (search, sentState) => {
+  const params = new URLSearchParams(search || '');
+  if (params.has('code')) return true;
+  return params.has('error') && Boolean(sentState) && params.get('state') === sentState;
+};
+
 export function microsoftOAuthErrorMessage(code) {
   switch (code) {
     case 'access_denied':

@@ -103,16 +103,19 @@ export function isUploadableProjectId(projectId) {
  * What a drop over the Projects tab means. `rowProjectId` is the project row
  * under the pointer (data-project-id), `openProject` the project shown on the
  * right. A row wins; otherwise the open project; otherwise nothing. A project
- * that is not saved yet (a `local-` id) cannot take files.
+ * that is not saved yet (a `local-` id) cannot take files, and neither can one
+ * this person may only view (`canAdd`).
  */
-export function resolveProjectDropTarget({ rowProjectId = null, openProject = null, projects = [] } = {}) {
+export function resolveProjectDropTarget({ rowProjectId = null, openProject = null, projects = [], canAdd = () => true } = {}) {
   if (rowProjectId != null) {
     const project = projects.find((p) => String(p?.id) === String(rowProjectId));
     if (project && isUploadableProjectId(project.id)) {
+      if (!canAdd(project)) return { key: `view-only:${project.id}`, kind: 'project-view-only', projectId: null, projectName: null };
       return { key: `project:${project.id}`, kind: 'project-row', projectId: project.id, projectName: project.name || 'Untitled project' };
     }
   }
   if (openProject && isUploadableProjectId(openProject.id)) {
+    if (!canAdd(openProject)) return { key: `view-only:${openProject.id}`, kind: 'project-view-only', projectId: null, projectName: null };
     return { key: `open:${openProject.id}`, kind: 'project-open', projectId: openProject.id, projectName: openProject.name || 'Untitled project' };
   }
   return null;
@@ -129,6 +132,8 @@ export function dropOverlayCopy(target) {
     case 'project-row':
     case 'project-open':
       return { label: `Drop to add to ${target.projectName}`, hint: 'PDFs only', accept: true };
+    case 'project-view-only':
+      return { label: 'You can only view this project', hint: 'Ask its owner to make you an editor to add files', accept: false };
     case 'viewer':
       return { label: 'Drop PDFs to open', hint: 'Each one opens in a new tab', accept: true };
     default:
