@@ -1668,6 +1668,10 @@ export function useMobileSheetMotion(onClose, options = {}) {
       inert: closing || undefined,
       'data-sheet-keyboard': expandable ? 'pad' : 'lift',
       'data-sheet-swap': enterPhase === 'swap' ? (swapSeq % 2 ? 'a' : 'b') : undefined,
+      // The pinned dock and the sheet bar wait for this to go before they fade.
+      // An attribute, never `[style*=…]` inside a `:has()`: that made every
+      // inline style write in the app restyle the whole page (#2553).
+      'data-sheet-parked': enterPhase === 'parked' && !closing ? '' : undefined,
     },
     requestClose,
     closing,
