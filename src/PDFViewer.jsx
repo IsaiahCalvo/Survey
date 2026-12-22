@@ -28913,7 +28913,8 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
       ...(selectedCalloutIds?.size ? (callouts || []).filter((callout) => selectedCalloutIds.has(callout.id)) : []),
     ];
     const pickLocked = pickedMarks.length > 0 && pickedMarks.every(isUserLocked);
-    const contextTool = (pickBarTool === 'select' && selectionMappedTool && !pickLocked)
+    if (pickLocked) selectionMappedTool = null;
+    const contextTool = (pickBarTool === 'select' && selectionMappedTool)
       ? selectionMappedTool
       : activeTool;
     // The quick colour discs of a picked highlighter stroke are the
