@@ -100,7 +100,7 @@ function copyLocalInto(env) {
   const file = (name) => path.join(work, name);
   // The CLI dumps from a container of its own, where 127.0.0.1 is not this machine.
   const { Gateway: here } = JSON.parse(execFileSync('docker', ['network', 'inspect', 'bridge'], { encoding: 'utf8' }))[0].IPAM.Config[0];
-  const from = `postgresql://postgres:postgres@${here}:54322/postgres`;
+  const from = `postgresql://postgres:postgres@${here}:54422/postgres`;
   const dump = (name, more) => execFileSync('supabase', ['db', 'dump', '--db-url', from, ...more, '-f', file(name)], { cwd: ROOT, stdio: ['ignore', 'ignore', 'pipe'] });
   dump('roles.sql', ['--role-only']);
   dump('schema.sql', []);
