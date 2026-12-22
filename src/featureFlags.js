@@ -281,7 +281,7 @@ export const FEATURE_FLAGS = Object.freeze({
   // Owner 2026-11-25: "the page spring-back is not 100% like Drawboard ...
   // This should be some native thing." Trackpad bounce at the page edges done
   // the way Safari and Chrome do it on a Mac (src/utils/elasticEdges.js).
-  'native-bounce': Object.freeze({ label: 'Viewer: trackpad bounce at the page edges works like Safari and Chrome on a Mac (springs back the moment your fingers lift, never hits a wall)', stage: 'rollout' }),
+  'native-bounce': Object.freeze({ label: 'Viewer: trackpad bounce at the page edges works like Safari and Chrome on a Mac (springs back the moment your fingers lift, never hits a wall)', stage: 'rollout', defaultOn: true }),
   'view-strip': Object.freeze({ label: 'Right rail: Page fit slides out the View drawer with Fit, Pages, Scroll and the view buttons (Paper, Thin PDF lines, Page grid and more)', stage: 'rollout', defaultOn: true }),
   // Owner 2026-11-26: regroup the top tool bar as Drawboard PDF does (Draw,
   // Shapes, Text, Measure, Insert) instead of a 19-button Text row.
