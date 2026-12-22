@@ -250,7 +250,7 @@ export default function DriveFilePicker({ onPick, onClose, intoName = null, call
     >
       {busy === f.itemId ? <Spinner size={14} color="currentColor" /> : <Icon name="document" size={14} color="currentColor" />}
       <span>{f.name}</span>
-      <span className="sheet-sync-folder__meta" style={{ marginLeft: 'auto', opacity: 0.6, flex: '0 1 auto', maxWidth: '45%', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{meta}</span>
+      <span className="sheet-sync-folder__meta" style={{ marginLeft: 'auto', opacity: 0.6, flex: meta === sizeText(f.size) ? 'none' : '0 1 auto', maxWidth: '45%', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{meta}</span>
     </button>
   );
   let searchBody = null;
@@ -286,7 +286,7 @@ export default function DriveFilePicker({ onPick, onClose, intoName = null, call
             </button>
           </div>
           {busy === 'connect' && <ConnectWaiting who="Microsoft" page={page} />}
-          {problem.error && problem.code === 'not_connected' && !/^Connect Microsoft first/i.test(problem.error) && (
+          {busy !== 'connect' && problem.error && problem.code === 'not_connected' && !/^Connect Microsoft first/i.test(problem.error) && (
             <p className="sheet-sync-paste-error" role="alert">{problem.error}</p>
           )}
           <ClaimCodeBox provider="msgraph" onClaim={claimCode} />
