@@ -6213,6 +6213,8 @@ const PdfjsViewerContainer = forwardRef(function PdfjsViewerContainer({
     const flipShownZ = flipFrom && elasticRef.current?.stallSafe ? (elasticRef.current.z || 1) : 1;
     // Zoom buttons and fits hold the middle of the VISIBLE area still.
     const inset = Math.min(topInsetRef.current, el.clientHeight);
+    // Nobody has scrolled yet and no other move is waiting (see firstFit below).
+    const untouched = el.scrollTop === 0 && !pendingAnchorRef.current;
     applyAnchoredScale(newScale, side.left + bandW / 2, inset + (el.clientHeight - inset) / 2);
     if (isFit && lastFitRef.current) lastFitRef.current.scale = scaleRef.current;
     // An automatic re-fit stops here: the visible middle stays put. The first
@@ -6220,6 +6222,10 @@ const PdfjsViewerContainer = forwardRef(function PdfjsViewerContainer({
     // can be measured before it, so no band re-fit follows to move the page
     // out from under the panel.
     const firstFit = auto && !band && !lastFit;
+    // It also lands the top when the document still sits at its very start: a
+    // one-page sheet held by the view's middle kept its foot under the phone's
+    // bottom bar (KAL-975). A reopened document's own scroll is left alone.
+    const landsTop = target !== 'fitw' && !band && (!firstFit || untouched);
     if (!isFit || (auto && !band && !firstFit) || !dimsPtRef.current.length) return;
     // A fit you pick lands the page. Fit page / Fit height promise the whole
     // page height on screen: its own top gap just below any tool strips, which
@@ -6246,7 +6252,7 @@ const PdfjsViewerContainer = forwardRef(function PdfjsViewerContainer({
       insets: side,
       maxScrollLeft: getHorizontalScrollMax(s),
     });
-    const landTop = target !== 'fitw' && !band && !firstFit ? landing.scrollTop : null;
+    const landTop = landsTop ? landing.scrollTop : null;
     const landLeft = landing.scrollLeft;
     if (Math.abs(scaleRef.current - before) > 1e-4 && pendingAnchorRef.current) {
       pendingAnchorRef.current = {

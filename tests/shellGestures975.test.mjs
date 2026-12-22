@@ -11,6 +11,8 @@ import { SHAPE_KEY_TOOLS } from '../src/utils/cloudShapeTool.js';
 import { resolveToolPress } from '../src/utils/selectModes.js';
 import { isPickLocked, pickTakesPaint } from '../src/utils/selectionProperties.js';
 import { resolveToolAfterPaste } from '../src/utils/toolbarCalloutTarget.js';
+import { resolveFitPageLanding } from '../src/utils/pageNavigationMath.js';
+import { resolveVerticalPlacement } from '../src/utils/viewerTopOverlay.js';
 import { hasPolyDraftUndo, setPolyDraftUndo, stepBackPolyDraftForUndo, touchPolyDraftUndo } from '../src/utils/polyDraft.js';
 
 const read = (file) => readFileSync(new URL(`../${file}`, import.meta.url), 'utf8');
@@ -150,4 +152,26 @@ test('closing Survey puts down only the Survey Marker tool', () => {
   const src = read('src/PDFViewer.jsx');
   const close = src.slice(src.indexOf('const handleCloseSurveyMode = useCallback('));
   assert.match(close.slice(0, close.indexOf('}, []);')), /setActiveTool\(\(tool\) => \(tool === 'survey-marker' \? 'select' : tool\)\);/);
+});
+
+// ---- 19: Fit page keeps the whole page in view -----------------------------
+
+test('the ticked fit in the View card can be picked again, and a fresh open lands the top', () => {
+  const shell = read('src/AppShell.jsx');
+  assert.match(shell, /if \(\(!on \|\| again\) && !off\) onPick\(\);/);
+  assert.match(shell, /again: true,\s*onPick: \(\) => api\.handleZoomModeSelect\(o\.id\)/);
+  const viewer = read('src/components/PdfjsViewerContainer.jsx');
+  assert.match(viewer, /const untouched = el\.scrollTop === 0 && !pendingAnchorRef\.current;/);
+  assert.match(viewer, /const landsTop = target !== 'fitw' && !band && \(!firstFit \|\| untouched\);/);
+});
+
+test('a one-page sheet fitted in a short view lands clear of the bar below it', () => {
+  // Measured on a phone on its side: a 281 px view with 44 px of strip room.
+  const scale = 230 / 792;
+  const gap = 12 * scale;
+  const place = resolveVerticalPlacement({ containerHeight: 281, rawTotalHeight: 230 + 2 * gap, topRoom: 44 });
+  const { scrollTop } = resolveFitPageLanding({ pageTop: place.padTop + gap, gap, topInset: 44 });
+  const top = place.padTop + gap - scrollTop;
+  assert.ok(top >= 44, `the page starts below the strip room (${top})`);
+  assert.ok(top + 230 <= 281, `the page's foot is in view (${top + 230})`);
 });
