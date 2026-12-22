@@ -685,3 +685,18 @@ test('the Talk delete request requires markup tools to be opened in its current 
   assert.ok(buildSurveyAgentTools([], { annotations: true, markupOpen: true, live: true })
     .some((tool) => tool.function.name === 'open_markup_tools'));
 });
+
+test('a turn stopped for too many steps points at changes only when there are some', async () => {
+  const run = async (name, args) => {
+    const { bridge } = fakeBridge();
+    return runSurveyAgentTurn({
+      call: async () => ({ message: { content: '', tool_calls: [{ id: `c${Math.random()}`, type: 'function', function: { name, arguments: JSON.stringify(args) } }] } }),
+      toolbox: toolboxFor(bridge), history: [], userText: 'go', maxSteps: 2,
+    });
+  };
+  const none = await run('find_items', { query: 'D-117' });
+  assert.equal(none.reply, 'I stopped there; that took too many steps. Nothing changed.');
+  const some = await run('add_note', { item_id: 'm117', text: 'Dent.' });
+  assert.match(some.reply, /Check what I changed below\.$/);
+  assert.ok(some.changes.length);
+});

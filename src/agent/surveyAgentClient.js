@@ -312,5 +312,5 @@ export async function runSurveyAgentTurn({ history = [], userText, call, toolbox
   // Too many steps: close the turn so the conversation stays valid.
   if (checked != null) messages.splice(checked, 2);
   messages.push({ role: 'assistant', content: 'I stopped there; that took too many steps.' });
-  return { history: messages, reply: 'I stopped there; that took too many steps. Check what I changed below.', changes, summary, offers, choice, promptVersion };
+  return { history: messages, reply: `I stopped there; that took too many steps. ${changes.length ? 'Check what I changed below.' : 'Nothing changed.'}`, changes, summary, offers, choice, promptVersion };
 }
