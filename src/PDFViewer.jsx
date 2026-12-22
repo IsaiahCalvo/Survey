@@ -415,7 +415,7 @@ import { sanitizeConsoleLogText } from './utils/consoleLogFilter';
 import { scopeHistoryStateForCalloutRestore } from './utils/calloutHistoryScope';
 import { shouldRunSurveyMarkerSync } from './utils/surveyMarkerSyncSafety';
 import { compareSurveyMarkersForOrder } from './utils/surveyMarkerOrdering';
-import { splitImportedCalloutsFromPage } from './utils/calloutImportAdapter';
+import { importedObjectsWithCallouts, pageHasImportedCallouts, splitImportedCalloutsFromPage } from './utils/calloutImportAdapter';
 import { supabase } from './supabaseClient';
 import { useAnnotationDoc } from './hooks/useAnnotationDoc.js';
 import useBrowserOnline from './hooks/useBrowserOnline.js';
@@ -31767,13 +31767,23 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
     (async () => {
       try {
         const rawPdfBytes = await readOriginalPdfBytes(pdfFile, pdfDoc);
-        const { annotationsByPage: importedWithSource, nativeLayerPolicyByPage, appLayerState, rawAnnotationIdsByPage } =
+        const { annotationsByPage: importedWithSource, calloutsByPage: importedCallouts, nativeLayerPolicyByPage, appLayerState, rawAnnotationIdsByPage } =
           await importAnnotationsFromPdf(pdfDoc, { rawPdfBytes });
         if (cancelled) return;
         // w33: the store keeps one geometry per imported mark, not the PDF's
         // source geometry; the screen gets the same copy the store reads back
         // (an erase compares the two).
-        const importedAnnotations = withoutUnstoredFieldsByPage(importedWithSource);
+        const importedAnnotations = { ...withoutUnstoredFieldsByPage(importedWithSource) };
+        for (const pageKey of new Set([...Object.keys(importedAnnotations), ...Object.keys(importedCallouts || {})])) {
+          const objects = importedAnnotations[pageKey]?.objects || [];
+          if (!pageHasImportedCallouts(objects, importedCallouts?.[pageKey])) continue;
+          const pageSize = (await pdfDoc.getPage(Number(pageKey))).getViewport({ scale: 1 });
+          if (cancelled) return;
+          importedAnnotations[pageKey] = {
+            ...importedAnnotations[pageKey],
+            objects: importedObjectsWithCallouts(objects, importedCallouts?.[pageKey], Number(pageKey), pageSize),
+          };
+        }
         // Another screen may have finished the import while this one parsed.
         if (excelSyncMetaGet(EMBEDDED_IMPORT_MARKER_KEY)) return;
 

@@ -76,8 +76,10 @@ import {
 import {
   PDF_CALLOUT_METADATA_KEY,
   PDF_CALLOUT_SUBJECT,
+  parsePdfCalloutMetadata,
   serializePdfCalloutMetadata,
 } from './pdfCalloutMetadata.js';
+import { importedCalloutWasEdited } from './calloutImportSignature.js';
 import {
   PDF_APP_ANNOTATION_METADATA_KEY,
   PDF_APP_ANNOTATION_SUBJECT,
@@ -680,6 +682,9 @@ const calloutToExportObject = (callout, pageSize) => {
     regionId: callout.regionId ?? null,
     isPdfImported: callout.isPdfImported === true,
     pdfAnnotationId: callout.pdfAnnotationId || null,
+    pdfAnnotationType: callout.pdfAnnotationType || null,
+    pdfNativeAnnotationIdentity: callout.pdfNativeAnnotationIdentity || null,
+    ...(importedCalloutWasEdited(callout) ? { pdfImportedEditState: 'edited' } : {}),
     arrowTip: {
       x: Number(callout.arrowTip?.x ?? 0) * width,
       y: Number(callout.arrowTip?.y ?? 0) * height,
@@ -4859,6 +4864,19 @@ const findMatchingNativePdfAnnotationIndices = (
       : [];
   }
 
+  // A callout Survey wrote is two or three annotations (leader lines and text
+  // box) that share one callout id: they stand or fall together.
+  if (reference === null && normalizePdfAnnotationSubtype(pdfAnnotationType) === 'surveyappcallout') {
+    const parts = [];
+    for (let index = refs.length - 1; index >= 0; index -= 1) {
+      const dict = lookupPdfValue(pdfDoc, refs[index]);
+      if (parsePdfCalloutMetadata(decodePdfDictText(pdfDoc, dict, PDF_CALLOUT_METADATA_KEY))?.id === annotationId) {
+        parts.push(index);
+      }
+    }
+    return parts;
+  }
+
   const matches = [];
   for (let index = refs.length - 1; index >= 0; index -= 1) {
     const ref = refs[index];
@@ -8298,9 +8316,12 @@ export const savePDFWithFlattenedRegularAnnotationsForPrint = async (
     const calloutObj = calloutToExportObject(callout, pageSize);
     if (!calloutObj) return;
     const draw = () => {
-      flattenedPrintAnnotationsAdded += drawFlattenedSafely('callout', calloutObj, () => (
+      const drawnCount = drawFlattenedSafely('callout', calloutObj, () => (
         drawFlattenedCallout(page, calloutObj, pageHeight, fonts)
       ));
+      flattenedPrintAnnotationsAdded += drawnCount;
+      // The PDF's own copy of an imported callout must not print under it.
+      trackEditedImportDraw(pageNumber, calloutObj, drawnCount);
     };
     if (insidePageTransform) draw();
     else withPrintPageTransform(page, pageHeight, draw);

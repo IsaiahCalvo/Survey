@@ -318,7 +318,11 @@ export function calloutToAnnotationObject(callout, pageSize) {
     // callouts the same way it dedupes other imported fabric rows. Only present
     // for imported callouts (mirrors the backfill — non-imported rows stay flagless).
     ...(callout.isPdfImported
-      ? { isPdfImported: true, ...(callout.pdfAnnotationId != null ? { pdfAnnotationId: callout.pdfAnnotationId } : {}) }
+      ? {
+          isPdfImported: true,
+          ...(callout.pdfAnnotationId != null ? { pdfAnnotationId: callout.pdfAnnotationId } : {}),
+          ...(callout.pdfAnnotationType ? { pdfAnnotationType: callout.pdfAnnotationType } : {}),
+        }
       : {}),
 
     // Decision 11 companion — carry the survey/region scope stamps onto the
@@ -339,6 +343,10 @@ export function calloutToAnnotationObject(callout, pageSize) {
       // Owner ruling 2026-09-28: the user lock rides the projected group too
       // (the authoritative copy is legacyCallout.lockedBy below).
       ...(callout.lockedBy ? { lockedBy: callout.lockedBy } : {}),
+      // Which of the PDF's own annotations this came from, when it had no id.
+      ...(callout.pdfNativeAnnotationIdentity
+        ? { pdfNativeAnnotationIdentity: JSON.parse(JSON.stringify(callout.pdfNativeAnnotationIdentity)) }
+        : {}),
       // Verbatim original normalized callout — the reload payload the
       // deserializeRowToCallout shim recovers. Deep-cloned above.
       legacyCallout,

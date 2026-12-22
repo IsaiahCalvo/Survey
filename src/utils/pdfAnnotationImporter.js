@@ -2424,7 +2424,13 @@ async function buildRawAnnotationMetadataById(rawPdfBytes) {
         const fillOpacity = readPdfLibNumber(dict.get(PDFName.of('FillOpacity')));
         const rotation = readPdfLibNumber(dict.get(PDFName.of('Rotate')));
         const intent = normalizePdfNameToken(readPdfLibText(dict.get(PDFName.of('IT'))));
-        const lineEndings = normalizePdfLineEndings(readPdfLibNameArray(dict.get(PDFName.of('LE'))));
+        // A FreeText callout has one leader, so its /LE is a single name.
+        const singleLineEnding = dict.get(PDFName.of('LE')) instanceof PDFName
+          ? normalizePdfNameToken(readPdfLibText(dict.get(PDFName.of('LE'))))
+          : null;
+        const lineEndings = singleLineEnding
+          ? [singleLineEnding, 'None']
+          : normalizePdfLineEndings(readPdfLibNameArray(dict.get(PDFName.of('LE'))));
         const lineCoordinates = readPdfLibNumberArray(dict.get(PDFName.of('L')));
         const vertices = readPdfLibNumberArray(dict.get(PDFName.of('Vertices')));
         const calloutLine = readPdfLibNumberArray(dict.get(PDFName.of('CL')));
@@ -4651,6 +4657,7 @@ function convertFreeTextToFabricTextbox(annotation, viewport, scale = 1) {
             strokeWidth: strokeWidth * scale,
             ...(dashArray ? { strokeDashArray: dashArray.map((value) => value * scale) } : {}),
             textAlign: annotation.defaultAppearanceData?.textAlign || null,
+            lineEnding: normalizePdfNameToken(annotation.lineEndings?.[0] || '') || 'None',
           }
         }
       : {})

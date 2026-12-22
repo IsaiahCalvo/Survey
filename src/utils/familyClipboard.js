@@ -56,6 +56,7 @@ export function duplicateOffsetOnPage(extent, pageWidth, pageHeight, step = DUPL
 // Import provenance a pasted callout must not keep (the keys
 // mintPastedCloneIdentity strips from a pasted mark).
 const CALLOUT_PROVENANCE_KEYS = [
+  'pdfImportSignature',
   'isPdfImported', 'pdfAnnotationId', 'pdfAnnotationType', 'pdfNativeAnnotationIdentity',
   'pdfImportedAt', 'pdfImportedSource',
 ];

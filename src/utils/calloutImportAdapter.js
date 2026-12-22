@@ -7,7 +7,10 @@ import {
   CALLOUT_LINE_STYLES,
   calloutLineStyleFromDash,
   defaultCalloutStyle,
-} from '../components/Callout/types';
+} from '../components/Callout/types.js';
+import { pdfLineEndingToArrowheadStyle } from './lineRenderHelpers.js';
+import { calloutToAnnotationObject } from './calloutAnnotationBridge.js';
+import { calloutImportSignature } from './calloutImportSignature.js';
 
 function isImportedCalloutTextbox(obj) {
   if (!obj || obj.type !== 'textbox') return false;
@@ -27,9 +30,8 @@ function convertImportedCalloutToCalloutState(importedObj, pageNumber, pageWidth
   const rawPoints = Array.isArray(data.pdfCalloutPoints) ? data.pdfCalloutPoints : [];
   const validPoints = rawPoints.filter((p) => p && Number.isFinite(p.x) && Number.isFinite(p.y));
 
-  // PDF /CL order is [tip, optional knee, textAnchor]. When only 2 points
-  // exist, synthesize a knee at the midpoint offset upward 40 page-px —
-  // same rule the Phase 14 creation state machine uses (combined-tools formula).
+  // PDF /CL order is [tip, optional knee, textAnchor]. A 2-point leader is a
+  // straight line in the file, so its knee sits on that line.
   let tipVp;
   let kneeVp;
   let textAnchorVp;
@@ -42,7 +44,7 @@ function convertImportedCalloutToCalloutState(importedObj, pageNumber, pageWidth
     textAnchorVp = validPoints[1];
     kneeVp = {
       x: (tipVp.x + textAnchorVp.x) / 2,
-      y: tipVp.y - 40,
+      y: (tipVp.y + textAnchorVp.y) / 2,
     };
   } else {
     return null;
@@ -117,6 +119,9 @@ function convertImportedCalloutToCalloutState(importedObj, pageNumber, pageWidth
       style.fillColor = pdfStyle.backgroundColor;
     }
   }
+  if (typeof pdfStyle.lineEnding === 'string') {
+    style.arrowheadStyle = pdfLineEndingToArrowheadStyle(pdfStyle.lineEnding);
+  }
   if (Number.isFinite(importedObj.fontSize) && importedObj.fontSize > 0) {
     style.fontSize = importedObj.fontSize;
   }
@@ -144,7 +149,11 @@ function convertImportedCalloutToCalloutState(importedObj, pageNumber, pageWidth
     isSelected: false,
     isPdfImported: true,
     pdfAnnotationId: importedObj.pdfAnnotationId || null,
+    pdfAnnotationType: importedObj.pdfAnnotationType || 'FreeText',
+    ...(data.pdfNativeAnnotationIdentity ? { pdfNativeAnnotationIdentity: data.pdfNativeAnnotationIdentity } : {}),
+    ...(data.authorName ? { authorName: data.authorName } : {}),
   };
+  result.pdfImportSignature = calloutImportSignature(result);
 
   // UX 2026-04-22: diagnostic log gated behind window.__CALLOUT_LIFECYCLE_DIAG = true.
   // Dumps the full import->state conversion so a single saved log captures everything
@@ -203,4 +212,32 @@ export function splitImportedCalloutsFromPage(objects, pageNumber, pageWidth, pa
     remainingObjects.push(obj);
   }
   return { remainingObjects, calloutEntries };
+}
+
+/**
+ * One page of the once-only PDF import, with its callouts as Survey callouts.
+ * A callout from another app takes its text box's place in the stack; the
+ * file's own Survey callouts (`appCallouts`) go on top. Without this the
+ * leaders were gone from the screen and from the Flattened export.
+ */
+export function importedObjectsWithCallouts(objects, appCallouts, pageNumber, pageSize) {
+  const source = Array.isArray(objects) ? objects : [];
+  const width = Number(pageSize?.width);
+  const height = Number(pageSize?.height);
+  if (!(width > 0) || !(height > 0)) return source;
+  const toObject = (callout) => calloutToAnnotationObject(callout, { width, height });
+  const out = source.map((obj) => {
+    const callout = convertImportedCalloutToCalloutState(obj, pageNumber, width, height);
+    return callout ? toObject(callout) : obj;
+  });
+  for (const callout of appCallouts || []) {
+    const entry = { ...callout, pageNumber: Number(pageNumber) };
+    out.push(toObject({ ...entry, pdfImportSignature: calloutImportSignature(entry) }));
+  }
+  return out;
+}
+
+/** True when a page of the import has a callout to convert. */
+export function pageHasImportedCallouts(objects, appCallouts) {
+  return Boolean(appCallouts?.length) || (Array.isArray(objects) && objects.some(isImportedCalloutTextbox));
 }
