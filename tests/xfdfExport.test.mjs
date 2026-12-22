@@ -1,8 +1,9 @@
 // KAL-393 (F11): XFDF sidecar export. Every kind of mark the app draws must
-// reach the .xfdf with its page, box, colour and text; marks already inside
-// the source PDF must not be copied; the source PDF bytes must not change.
+// reach the .xfdf with its page, box, colour and text; marks that came with
+// the PDF go out too (#2143); the source PDF bytes must not change.
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { PDFDocument, PDFString } from 'pdf-lib';
 import { JSDOM } from 'jsdom';
 import {
   buildXfdfFromAnnotatedPdf,
@@ -44,9 +45,11 @@ test('XFDF carries every app mark with page, box, colour and text, and leaves th
   assert.equal(ids.getAttribute('modified'), 'D4E5F6');
 
   const byName = new Map(annotElements(doc).map((el) => [el.getAttribute('name'), el]));
-  assert.equal(byName.has('already-in-source'), false, 'a mark already in the source PDF is not copied');
-  assert.deepEqual([...byName.keys()].sort(), Object.keys(EXPECTED).sort());
-  assert.equal(result.summary.written, Object.keys(EXPECTED).length);
+  const fromSource = byName.get('already-in-source');
+  assert.equal(fromSource?.localName, 'square', 'a mark that came with the PDF goes out too (#2143)');
+  assert.equal(fromSource.getAttribute('rect'), '200,20,260,60');
+  assert.deepEqual([...byName.keys()].sort(), [...Object.keys(EXPECTED), 'already-in-source'].sort());
+  assert.equal(result.summary.written, Object.keys(EXPECTED).length + 1);
   assert.equal(result.summary.skipped, 0);
 
   for (const [id, want] of Object.entries(EXPECTED)) {
@@ -73,8 +76,8 @@ test('XFDF carries every app mark with page, box, colour and text, and leaves th
   assert.equal(byName.get('text-1').getElementsByTagName('defaultappearance')[0].textContent, '1 0 0 rg /Helv 12 Tf');
 });
 
-test('XFDF of a document with no app marks has an empty annots list', async () => {
-  const sourceBytes = await makeSourcePdf();
+test('XFDF of a document with no marks has an empty annots list', async () => {
+  const sourceBytes = await makeSourcePdf({ withNativeMark: false });
   const result = await exportAnnotationsAsXfdf(fileFrom(sourceBytes), {}, PAGE_SIZES, {});
   const doc = parseXml(result.xfdf);
   assert.equal(annotElements(doc).length, 0);
@@ -82,10 +85,25 @@ test('XFDF of a document with no app marks has an empty annots list', async () =
   assert.deepEqual(xfdfResultMessage({ status: 'empty' }), { text: 'No annotations to export yet.', kind: 'warn' });
 });
 
-test('building from identical source and annotated bytes yields nothing new', async () => {
-  const sourceBytes = await makeSourcePdf();
-  const { summary } = await buildXfdfFromAnnotatedPdf({ sourceBytes, annotatedBytes: sourceBytes });
-  assert.equal(summary.written, 0);
+test('marks that came with the PDF go out, its own links and form boxes do not (#2143)', async () => {
+  const doc = await PDFDocument.load(await makeSourcePdf());
+  const page = doc.getPage(0);
+  const add = (dict) => {
+    const ref = doc.context.register(doc.context.obj({ Type: 'Annot', Rect: [10, 10, 50, 30], ...dict }));
+    page.node.Annots().push(ref);
+    return ref;
+  };
+  add({ Subtype: 'Link', A: { S: 'URI', URI: PDFString.of('https://example.com') } });
+  add({ Subtype: 'Widget' });
+  const note = add({ Subtype: 'Text', NM: PDFString.of('note'), Contents: PDFString.of('Check this') });
+  add({ Subtype: 'Text', NM: PDFString.of('reply'), Contents: PDFString.of('Done'), IRT: note });
+  const bytes = await doc.save();
+
+  const { xfdf, summary } = await buildXfdfFromAnnotatedPdf({ sourceBytes: bytes, annotatedBytes: bytes });
+  assert.deepEqual(summary.byElement, { square: 1, text: 2 });
+  assert.equal(summary.skipped, 0);
+  const byName = new Map(annotElements(parseXml(xfdf)).map((el) => [el.getAttribute('name'), el]));
+  assert.equal(byName.get('reply').getAttribute('inreplyto'), 'note');
 });
 
 test('uniform highlights become real highlight annotations without touching the app objects', () => {
@@ -150,4 +168,14 @@ test('a custom picture stamp is reported as skipped, a standard named stamp is k
   const out = annotDictToXfdf(ctx, named, 0);
   assert.equal(out.element, 'stamp');
   assert.match(out.xml, /icon="Approved"/);
+});
+
+test('every mark says when it was made, not when the file was exported', async () => {
+  const model = { 1: { objects: [
+    { id: 'r1', type: 'rect', left: 40, top: 40, width: 60, height: 40, stroke: '#ff0000', strokeWidth: 2, meta: { createdAt: '2026-03-04T05:06:07.000Z' } },
+  ] } };
+  const result = await exportAnnotationsAsXfdf(fileFrom(await makeSourcePdf()), model, PAGE_SIZES, { now: new Date('2026-12-01T00:00:00Z') });
+  const mark = annotElements(parseXml(result.xfdf)).find((el) => el.getAttribute('name') === 'r1');
+  assert.match(mark.getAttribute('date'), /^D:20260304050607/);
+  assert.match(mark.getAttribute('creationdate'), /^D:20260304050607/);
 });

@@ -6,12 +6,11 @@
 // person can act on, and the dialog names every file it did not add.
 // Pure: the readers are passed in, so the tests need no pdf.js.
 
-import { UNREADABLE_PDF_ERROR } from './readUploadTitleBlock.js';
+import { LOCKED_PDF_ERROR, UNREADABLE_PDF_ERROR, isPasswordError, unreadablePdfMessage } from './readUploadTitleBlock.js';
 
 export const EMPTY_PDF_ERROR = 'This file is empty.';
 export const NOT_PDF_ERROR = 'This file is not a PDF.';
-export const LOCKED_PDF_ERROR = 'This PDF is password-protected. Remove the password, then add it again.';
-export { UNREADABLE_PDF_ERROR };
+export { LOCKED_PDF_ERROR, UNREADABLE_PDF_ERROR, isPasswordError };
 
 // A PDF starts with "%PDF-"; readers accept it anywhere in the first 1024 bytes.
 const PDF_HEADER = [0x25, 0x50, 0x44, 0x46, 0x2d];
@@ -34,11 +33,6 @@ export function hasPdfHeader(bytes) {
     if (match) return true;
   }
   return false;
-}
-
-/** pdf.js says "PasswordException" when a PDF needs a password to open. */
-export function isPasswordError(error) {
-  return error?.name === 'PasswordException' || /password/i.test(String(error?.message || ''));
 }
 
 /**
@@ -64,7 +58,7 @@ export async function checkPickedPdf(file, { readBytes, countPages }) {
     if (!Number.isInteger(pageCount) || pageCount < 1) return { ok: false, error: UNREADABLE_PDF_ERROR };
     return { ok: true, pageCount };
   } catch (error) {
-    return { ok: false, error: isPasswordError(error) ? LOCKED_PDF_ERROR : UNREADABLE_PDF_ERROR };
+    return { ok: false, error: unreadablePdfMessage(error) };
   }
 }
 

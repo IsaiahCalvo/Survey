@@ -1535,7 +1535,7 @@ function drawAnnotationObjectInk(context, object, displayScale = 1) {
   // Rect / ellipse / circle / triangle — twin of renderRect / renderEllipse:
   // draw at EFFECTIVE (pre-scaled) dims with the RAW strokeWidth so strokes do
   // not scale with the object (SVG never puts these under a scale transform),
-  // honor the inset-stroke contract, dash rects (never ellipses), and rebuild
+  // honor the inset-stroke contract and the dash, and rebuild
   // cloud rects from live geometry.
   const scaleX = toNumber(object.scaleX, 1) || 1;
   const scaleY = toNumber(object.scaleY, 1) || 1;
@@ -1654,8 +1654,7 @@ function drawAnnotationObjectInk(context, object, displayScale = 1) {
 
   context.beginPath();
   traceShape(context);
-  if (typeof context.setLineDash === 'function' && !isEllipse) {
-    // SVG never emits strokeDasharray on ellipses — rects/triangles only.
+  if (typeof context.setLineDash === 'function') {
     if (Array.isArray(object.strokeDashArray) && object.strokeDashArray.length > 0) {
       context.setLineDash(object.strokeDashArray);
     }

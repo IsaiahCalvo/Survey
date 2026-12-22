@@ -77,6 +77,9 @@ function ensureFormLayerCss() {
   style.textContent = `
     .pdfjsFormLayer {
       pointer-events: none;
+      /* The page is white paper in dark mode too. Left dark, the browser draws
+         an unpicked radio as a dark filled circle. */
+      color-scheme: light;
       /* UX 2026-07-14 (zoom-scaling unification): pdf.js sizes widget text as
          calc(Xpx * var(--total-scale-factor)) but only consumes the variable —
          its own stylesheet (which defines it) is never imported here. Defining
@@ -165,13 +168,13 @@ function ensureFormLayerCss() {
        #2387: a form field sits on the page's paper, not on the dark chrome,
        and the app's light grey ring measured 1.5:1 on white. On a PDF control
        the ring is two-tone: a dark 2px line (reads on white) inside a light
-       band (reads on a dark page). The checkbox, radio and dropdown keep the
-       app-wide ring on the control itself, recoloured to match. */
+       band (reads on a dark page). Every control's ring sits on its section,
+       so it stays 2px wide when the page is zoomed out. */
     .pdfjsFormLayer section > :is(input[type='checkbox'], input[type='radio'], select):focus-visible {
-      outline-color: var(--surface-0) !important;
-      box-shadow: 0 0 0 6px var(--text-1);
+      outline: none !important;
+      box-shadow: none !important;
     }
-    html[data-focus-ring='keyboard'] .pdfjsFormLayer section:has(> :is(input:not([type='checkbox'], [type='radio']), textarea):focus-visible) {
+    html[data-focus-ring='keyboard'] .pdfjsFormLayer section:has(> :is(input, textarea, select):focus-visible) {
       outline: 2px solid var(--surface-0);
       outline-offset: 2px;
       box-shadow: 0 0 0 6px var(--text-1);

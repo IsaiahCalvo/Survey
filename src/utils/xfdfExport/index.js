@@ -7,14 +7,15 @@
 // geometry, colours and text, and the two exports can never disagree.
 //
 // The source PDF is never written. The writer loads its own copy of the
-// bytes; this module diffs that copy against the untouched source and keeps
-// only the annotations the app added, so marks that already live inside the
-// source PDF are not duplicated in the sidecar.
+// bytes. Marks that came with the PDF go out too, as they are now: the app
+// shows them as marks like any other, and a sidecar without them said "No
+// annotations to export yet" over a page full of marks (#2143). Only the
+// PDF's own links stay behind: they are part of the page, not markup.
 
 import { PDFDocument, PDFHexString, PDFString } from 'pdf-lib';
 import { annotDictToXfdf } from './annotToXfdf.js';
 import { changedFormValues, formValuesToXfdf } from './formFields.js';
-import { annotEntryKey, pageAnnotEntries } from './pdfValues.js';
+import { annotEntryKey, pageAnnotEntries, readName } from './pdfValues.js';
 import { escapeXml, XFDF_NAMESPACE } from './xfdfXml.js';
 
 export { xfdfFileNameForPdf } from './xfdfXml.js';
@@ -64,8 +65,8 @@ export async function buildXfdfFromAnnotatedPdf({ sourceBytes, annotatedBytes, p
     const sourcePage = pageIndex < sourceDoc.getPageCount() ? sourceDoc.getPage(pageIndex) : null;
     const original = new Set(pageAnnotEntries(sourcePage).map(annotEntryKey));
     for (const entry of pageAnnotEntries(page)) {
-      if (original.has(annotEntryKey(entry))) continue;
       const dict = context.lookup(entry);
+      if (readName(context, dict, 'Subtype') === 'Link' && original.has(annotEntryKey(entry))) continue;
       const result = annotDictToXfdf(context, dict, pageIndex);
       if (result.xml) {
         annotLines.push(result.xml);

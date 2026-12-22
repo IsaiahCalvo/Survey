@@ -422,7 +422,7 @@ import { sanitizeConsoleLogText } from './utils/consoleLogFilter';
 import { scopeHistoryStateForCalloutRestore } from './utils/calloutHistoryScope';
 import { shouldRunSurveyMarkerSync } from './utils/surveyMarkerSyncSafety';
 import { compareSurveyMarkersForOrder } from './utils/surveyMarkerOrdering';
-import { splitImportedCalloutsFromPage } from './utils/calloutImportAdapter';
+import { importedObjectsWithCallouts, pageHasImportedCallouts, splitImportedCalloutsFromPage } from './utils/calloutImportAdapter';
 import { supabase } from './supabaseClient';
 import { useAnnotationDoc } from './hooks/useAnnotationDoc.js';
 import useBrowserOnline from './hooks/useBrowserOnline.js';
@@ -23640,6 +23640,9 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
   const effectiveActiveLayerId = layersEnabled ? resolveActiveLayerId(layerState, activeLayerId) : null;
   activeLayerIdRef.current = effectiveActiveLayerId;
   const hiddenLayerIds = useMemo(() => (layersEnabled ? hiddenLayerIdSet(layerState) : null), [layersEnabled, layerState]);
+  // Print leaves out hidden layers, as the exports do.
+  const browserPrintAnnotationsByPage = useMemo(() => withoutHiddenLayers(printableAnnotationsByPage, hiddenLayerIds), [printableAnnotationsByPage, hiddenLayerIds]);
+  const browserPrintCallouts = useMemo(() => calloutsWithoutHiddenLayers(printableCallouts, hiddenLayerIds), [printableCallouts, hiddenLayerIds]);
   hiddenLayerIdsRef.current = hiddenLayerIds;
   // A mark drawn on a hidden layer would vanish as it lands: say so, once a
   // burst, with a way to show the layer (Drawboard deep test). Called from
@@ -25971,16 +25974,14 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
           ]);
         // #1769: Flattened PDF burns in every checked layer's marks (both drawn
         // marks/callouts and Survey markers) regardless of active Survey mode.
-        const payload = buildPrintableRegularAnnotationPayload({
-          ...keep(buildFlattenedExportMarks({
-            annotationsByPage,
-            callouts,
-            surveyMarkers,
-            hiddenLayerIds,
-            normalizeSurveyMarkerColor,
-          })),
-          spaces,
-        });
+        const flattenedMarks = keep(buildFlattenedExportMarks({
+          annotationsByPage,
+          callouts,
+          surveyMarkers,
+          hiddenLayerIds,
+          normalizeSurveyMarkerColor,
+        }));
+        const payload = buildPrintableRegularAnnotationPayload({ ...flattenedMarks, spaces });
         bytes = await savePDFWithFlattenedRegularAnnotationsForPrint(source, payload.annotationsByPage, pageSizes, {
           returnBytes: true,
           pageTransformations,
@@ -25990,7 +25991,9 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
           surveyMarkers: payload.surveyMarkers,
           spaces,
           printableDiagnostics: payload.diagnostics,
-          screenAnnotationsByPage: annotationsByPage,
+          // Without hidden layers and filtered-out marks, or the file's own
+          // copy of an imported one would be burned in.
+          screenAnnotationsByPage: flattenedMarks.annotationsByPage,
           deletedPdfAnnotations,
         });
       } else {
@@ -27450,7 +27453,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
         console.error('Error stack:', error.stack);
         setIsLoadingPDF(false);
         setPdfLoadError({
-          kind: 'parse',
+          kind: error?.name === 'PasswordException' ? 'locked' : 'parse',
           message: error?.message || 'The PDF could not be opened.',
         });
       }
@@ -31882,13 +31885,23 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
     (async () => {
       try {
         const rawPdfBytes = await readOriginalPdfBytes(pdfFile, pdfDoc);
-        const { annotationsByPage: importedWithSource, nativeLayerPolicyByPage, appLayerState, rawAnnotationIdsByPage } =
+        const { annotationsByPage: importedWithSource, calloutsByPage: importedCallouts, nativeLayerPolicyByPage, appLayerState, rawAnnotationIdsByPage } =
           await importAnnotationsFromPdf(pdfDoc, { rawPdfBytes });
         if (cancelled) return;
         // w33: the store keeps one geometry per imported mark, not the PDF's
         // source geometry; the screen gets the same copy the store reads back
         // (an erase compares the two).
-        const importedAnnotations = withoutUnstoredFieldsByPage(importedWithSource);
+        const importedAnnotations = { ...withoutUnstoredFieldsByPage(importedWithSource) };
+        for (const pageKey of new Set([...Object.keys(importedAnnotations), ...Object.keys(importedCallouts || {})])) {
+          const objects = importedAnnotations[pageKey]?.objects || [];
+          if (!pageHasImportedCallouts(objects, importedCallouts?.[pageKey])) continue;
+          const pageSize = (await pdfDoc.getPage(Number(pageKey))).getViewport({ scale: 1 });
+          if (cancelled) return;
+          importedAnnotations[pageKey] = {
+            ...importedAnnotations[pageKey],
+            objects: importedObjectsWithCallouts(objects, importedCallouts?.[pageKey], Number(pageKey), pageSize),
+          };
+        }
         // Another screen may have finished the import while this one parsed.
         if (excelSyncMetaGet(EMBEDDED_IMPORT_MARKER_KEY)) return;
 
@@ -39152,7 +39165,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
                   surveyMarkers: printableRegularPayload.surveyMarkers,
                   spaces,
                   printableDiagnostics: printableRegularPayload.diagnostics,
-                  screenAnnotationsByPage: annotationsByPageRef.current || {},
+                  screenAnnotationsByPage: withoutHiddenLayers(annotationsByPageRef.current || {}, hiddenLayerIdsRef.current),
                   deletedPdfAnnotations,
                 }
               );
@@ -40341,8 +40354,8 @@ ${pageBlocks}
       ref={browserPrintDocumentRef}
       pdfFile={pdfFile}
       getSourcePdf={getExportSourcePdf}
-      annotationsByPage={printableAnnotationsByPage}
-      callouts={printableCallouts}
+      annotationsByPage={browserPrintAnnotationsByPage}
+      callouts={browserPrintCallouts}
       surveyMarkers={printableSurveyMarkers}
       spaces={spaces}
       pageSizes={pageSizes}
@@ -40475,9 +40488,11 @@ ${pageBlocks}
             <div style={{ fontSize: '13px', color: 'var(--text-3)', marginBottom: '24px', lineHeight: 1.5 }}>
               {pdfLoadFailedOffline
                 ? `This document isn’t kept on this device, so it needs a connection to open. Try again when you’re back online.${isFeatureOn('offline-docs') ? ' Next time, use Make available offline to open it with no signal.' : ''}`
+                : pdfLoadError.kind === 'locked'
+                  ? 'This PDF is locked with a password, and Survey can’t open it yet. Remove the password, then add it again.'
                 : pdfLoadError.kind === 'pdfjs'
                   ? 'The viewer couldn’t render this file. It may be corrupted or use an unsupported PDF feature.'
-                  : 'The file couldn’t be parsed. It may be corrupted, encrypted, or not a valid PDF.'}
+                  : 'The file couldn’t be parsed. It may be corrupted or not a valid PDF.'}
             </div>
             <div style={{ display: 'flex', flexWrap: 'wrap', gap: '12px', justifyContent: 'center' }}>
               <button

@@ -10,11 +10,11 @@ export const PAGE_SIZES = { 1: { width: 300, height: 400 }, 2: { width: 400, hei
 
 export const sha256 = (bytes) => createHash('sha256').update(bytes).digest('hex');
 
-export async function makeSourcePdf() {
+export async function makeSourcePdf({ withNativeMark = true } = {}) {
   const doc = await PDFDocument.create();
   const page = doc.addPage([300, 400]);
   doc.addPage([400, 300]);
-  // A comment that already lives in the source PDF. The sidecar must not copy it.
+  // A comment that already lives in the source PDF. The sidecar carries it too.
   const native = doc.context.register(doc.context.obj({
     Type: 'Annot',
     Subtype: 'Square',
@@ -22,7 +22,7 @@ export async function makeSourcePdf() {
     C: [0, 0, 1],
     NM: PDFString.of('already-in-source'),
   }));
-  page.node.set(PDFName.of('Annots'), doc.context.obj([native]));
+  if (withNativeMark) page.node.set(PDFName.of('Annots'), doc.context.obj([native]));
   doc.context.trailerInfo.ID = doc.context.obj([PDFHexString.of('A1B2C3'), PDFHexString.of('D4E5F6')]);
   return doc.save();
 }
