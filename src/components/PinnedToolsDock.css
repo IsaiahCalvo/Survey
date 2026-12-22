@@ -18,7 +18,14 @@
   bottom: 12px;
   align-items: center;
 }
-.pinned-dock-shell.is-left { left: 10px; }
+.pinned-dock-shell.is-left {
+  left: 10px;
+  transition: transform var(--motion-panel, 200ms) var(--ease-out, ease-out);
+}
+/* The same for a dock docked left and an open left panel (PDFSidebar). */
+#root:has(.left-rail[data-viewer-occluder="side"]) .pinned-dock-shell.is-left:not(.is-phone) {
+  transform: translateX(320px);
+}
 .pinned-dock-shell.is-right {
   right: 14px;
   transition: transform var(--motion-panel, 200ms) var(--ease-out, ease-out);
@@ -31,6 +38,7 @@
   transform: translateX(-320px);
 }
 @media (prefers-reduced-motion: reduce) {
+  .pinned-dock-shell.is-left,
   .pinned-dock-shell.is-right { transition: none; }
 }
 .pinned-dock-shell.is-bottom {
@@ -45,6 +53,16 @@
   left: 172px;
   right: 172px;
   transform: translateX(-160px);
+}
+#root:has(.left-rail[data-viewer-occluder="side"]) .pinned-dock-shell.is-bottom:not(.is-phone) {
+  left: 172px;
+  right: 172px;
+  transform: translateX(160px);
+}
+#root:has(.left-rail[data-viewer-occluder="side"]):has(#survey-rail-panel:not(.is-collapsed)) .pinned-dock-shell.is-bottom:not(.is-phone) {
+  left: 332px;
+  right: 332px;
+  transform: none;
 }
 @media (prefers-reduced-motion: reduce) {
   .pinned-dock-shell.is-bottom { transition: none; }
