@@ -1659,6 +1659,7 @@ export default function TemplatesEditor({
     setRich((prev) => [...prev, {
       id,
       name,
+      accent: ACCENTS[rich.length % ACCENTS.length],
       modules: [],
       roster: DEFAULT_ROLES.map((role, i) => ({
         id: newId('e'),
@@ -1682,7 +1683,8 @@ export default function TemplatesEditor({
         setMobileTemplateOpen(true);
       }
     }, 0);
-    focusVisibleInput('input[data-template-title]');
+    // By id: the title of the template open before is still on screen for a frame.
+    focusVisibleInput(`input[data-template-title="${id}"]`);
     if (onCreateTemplate) onCreateTemplate();
   };
 
@@ -2905,7 +2907,7 @@ export default function TemplatesEditor({
                     size={1}
                     key={tpl.id}
                     className="inline-edit cat-title hub-rename"
-                    data-template-title
+                    data-template-title={tpl.id}
                     {...templateTitleField(tpl)}
                     aria-label="Template name"
                     {...hoverOnly(tip('Click to rename'))}
@@ -3660,7 +3662,7 @@ export default function TemplatesEditor({
                       size={1}
                       key={`mobile-template-title-${tpl.id}`}
                       className="templates-mobile-title-input hub-rename"
-                      data-template-title
+                      data-template-title={tpl.id}
                       {...templateTitleField(tpl)}
                       aria-label="Template name"
                       {...hoverOnly(tip('Tap to rename'))}
