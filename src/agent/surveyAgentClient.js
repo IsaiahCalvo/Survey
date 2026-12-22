@@ -47,7 +47,7 @@ export class SurveyAgentError extends Error {
   }
 }
 
-const CALL_TIMEOUT_MS = { status: 15_000, turn: 45_000, transcribe: 30_000, speak: 20_000, look: 45_000, feedback: 10_000, live: 20_000, live_end: 15_000 };
+const CALL_TIMEOUT_MS = { status: 15_000, turn: 45_000, transcribe: 20_000, speak: 20_000, look: 45_000, feedback: 10_000, live: 20_000, live_end: 15_000 };
 
 const isOffline = () => typeof navigator !== 'undefined' && navigator.onLine === false;
 
@@ -79,6 +79,10 @@ export function makeSurveyAgentCaller(supabase, { onUsage } = {}) {
 // repeat cannot double anything.
 const TRANSIENT = new Set(['network', 'server_error', 'busy_try_again', 'model_unavailable', 'transcription_failed']);
 
+// Someone who just spoke is standing there waiting: one more try, not two
+// (#2153). With no signal the clip is kept and sent later anyway.
+const MAX_RETRIES = { transcribe: 1 };
+
 /** The same caller, trying a dropped or busy call again a few times. */
 export function withRetries(call, { delays = [1000, 3000], wait = (ms) => new Promise((r) => setTimeout(r, ms)) } = {}) {
   return async (payload) => {
@@ -86,7 +90,7 @@ export function withRetries(call, { delays = [1000, 3000], wait = (ms) => new Pr
       try {
         return await call(payload);
       } catch (err) {
-        if (!TRANSIENT.has(err?.code) || attempt >= delays.length || isOffline()) throw err;
+        if (!TRANSIENT.has(err?.code) || attempt >= Math.min(delays.length, MAX_RETRIES[payload?.action] ?? delays.length) || isOffline()) throw err;
         const hinted = Number(err.retryAfter) > 0 ? Math.min(Number(err.retryAfter) * 1000, 10_000) : 0;
         await wait(Math.max(delays[attempt], hinted));
       }

@@ -276,6 +276,22 @@ test('a dropped or busy call is tried again; no signal and refusals are not', as
   }
 });
 
+test('hearing a clip is tried once more, not twice, and the server stops before the app does (#2151, #2153)', async () => {
+  let calls = 0;
+  const call = withRetries(async () => { calls += 1; throw new SurveyAgentError('network'); }, { wait: async () => {} });
+  await assert.rejects(call({ action: 'transcribe' }));
+  assert.equal(calls, 2);
+  calls = 0;
+  await assert.rejects(call({ action: 'turn' }));
+  assert.equal(calls, 3);
+
+  const client = readFileSync(new URL('../src/agent/surveyAgentClient.js', import.meta.url), 'utf8');
+  const server = readFileSync(new URL('../supabase/functions/survey-agent/index.ts', import.meta.url), 'utf8');
+  const ms = (m) => Number(m[1].replaceAll('_', ''));
+  assert.ok(ms(server.match(/TRANSCRIBE_TIMEOUT_MS = ([\d_]+)/)) < ms(client.match(/transcribe: ([\d_]+)/)));
+  assert.match(server, /body: form, signal: AbortSignal\.timeout\(TRANSCRIBE_TIMEOUT_MS\)/);
+});
+
 test('every refusal the server can give has its own words, not "check your connection" (#2182)', () => {
   const server = readFileSync(new URL('../supabase/functions/survey-agent/index.ts', import.meta.url), 'utf8');
   const codes = new Set([...server.matchAll(/error: (?:[^'\n]*\? )?'([a-z_]+)'(?: : '([a-z_]+)')?/g)].flatMap((m) => [m[1], m[2]]).filter(Boolean));
