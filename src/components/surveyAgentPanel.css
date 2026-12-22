@@ -487,7 +487,8 @@
 
 .survey-agent.is-inline .survey-agent__beta { display: none; }
 /* Phone: below the sheet's grab handle, so a swipe down still closes it. */
-.survey-agent.is-inline.is-phone { top: 35px; }
+/* One pixel in on the other sides: the sheet draws its edge line there. */
+.survey-agent.is-inline.is-phone { inset: 35px 1px 1px; border-radius: 0 0 23px 23px; }
 
 /* The Survey panel's mic: gold while hands-free is on, hovered or not.
    The rail's hover and press resets are (1 id, 7 classes) and !important,
