@@ -5226,8 +5226,11 @@ button[aria-label="Edit color"]:active > span,
     border-radius: 10px;
     /* Clips a selected or pressed last row at the rounded corner, as the
        list panels do. Menus are fixed at the screen root and a dragged row is
-       clamped to its list, so nothing needs to escape. */
+       clamped to its list, so nothing needs to escape. `clip`, since a
+       `hidden` card still scrolls: the finger pads of the + buttons reach 1px
+       past it, and a tap on a tab slid the whole card sideways by that. */
     overflow: hidden;
+    overflow: clip;
     align-self: start;
   }
 
