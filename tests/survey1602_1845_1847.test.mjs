@@ -49,7 +49,7 @@ test('#1845: splitFileNameMiddle handles short, multi-dash, and underscore names
 
 test('#1845: mobile project file rows render middle-truncation head/tail spans and scoped CSS', () => {
   const tree = read('src/home/ProjectsFolderTree.jsx');
-  assert.match(tree, /import \{ splitFileNameMiddle \} from '\.\/fileNameDisplay\.js';/);
+  assert.match(tree, /import \{ splitFileNameLines \} from '\.\/fileNameDisplay\.js';/);
   assert.match(tree, /className="projects-mobile-file-name"/);
   assert.match(tree, /className="projects-mobile-file-name-head"/);
   assert.match(tree, /className="projects-mobile-file-name-tail"/);

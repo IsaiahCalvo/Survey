@@ -432,7 +432,7 @@ import { claimBodyReadOnly } from './utils/readOnlyBodyReasons.js';
 import { readDocumentEditState, subscribeDocumentLockState } from './services/documentLockService.js';
 import { pageEditRefusal } from './utils/pageEditAccess.js';
 import { useAuth } from './contexts/AuthContext';
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
+import { startTransition, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { useDocumentPresenceList } from './hooks/useDocumentPresenceList.js';
 import { useBrushAdjustGesture } from './hooks/useBrushAdjustGesture.js';
 import { useLiveCursorBroadcast } from './hooks/useLiveCursorBroadcast.js';
@@ -8675,9 +8675,15 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
       reportedPageCount || numPages || Number.POSITIVE_INFINITY
     );
     if (currentPage) {
-      setPageNum(currentPage);
-      setPageInputValue(String(currentPage));
-      setIsPageInputDirty(false);
+      // Each page passed redraws the whole viewer. As a transition that redraw
+      // gives way to the scroll, so a slow phone keeps moving. Code that reads
+      // the page by ref still gets it at once.
+      pageNumRef.current = currentPage;
+      startTransition(() => {
+        setPageNum(currentPage);
+        setPageInputValue(String(currentPage));
+        setIsPageInputDirty(false);
+      });
       emitPdfDebugEvent('app_pdfjs_page_change', {
         currentPage,
         pageCount: reportedPageCount || numPages || 0

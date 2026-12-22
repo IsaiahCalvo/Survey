@@ -141,6 +141,19 @@ const PICK = {
 
 const SCRIPT = '\n<script type="module" src="/src/tools/main.js"></script>';
 
+/**
+ * "How to ..." from a page's heading. "Merge PDF files" lowers its first
+ * letter; "PDF to Word" gets a verb and keeps its capitals; "OCR PDF: make a
+ * scan searchable" uses the part that says what to do.
+ */
+export function howToTitle(h1) {
+  const doing = h1.includes(': ') ? h1.slice(h1.indexOf(': ') + 2) : h1;
+  const from = /^(\S+) to /.exec(doing)?.[1];
+  if (!from) return `How to ${doing.charAt(0).toLowerCase()}${doing.slice(1)}`;
+  const what = { Image: 'an image', Text: 'text' }[from] || from;
+  return `How to convert ${what}${doing.slice(from.length)}`;
+}
+
 function toolPage(t) {
   // A batch tool handles one file at a time but takes several at once.
   const many = t.multiple || t.batch;
@@ -148,7 +161,7 @@ function toolPage(t) {
   const path = `/tools/${t.id}`;
   const related = relatedTo(t);
   const howTo = {
-    '@type': 'HowTo', name: `How to ${t.h1.charAt(0).toLowerCase()}${t.h1.slice(1)}`,
+    '@type': 'HowTo', name: howToTitle(t.h1),
     tool: { '@type': 'HowToTool', name: 'A web browser' },
     step: t.steps.map((s, i) => ({ '@type': 'HowToStep', position: i + 1, text: s })),
   };
@@ -179,7 +192,7 @@ function toolPage(t) {
   </div>
 </div></section>
 <section class="sec"><div class="wrap">
-  <h2>How to ${t.h1.charAt(0).toLowerCase()}${t.h1.slice(1)}</h2>
+  <h2>${howToTitle(t.h1)}</h2>
   <ol class="steps">${t.steps.map((s) => `<li>${s}</li>`).join('')}</ol>
 </div></section>
 ${t.trade ? `<section class="sec"><div class="wrap measure">

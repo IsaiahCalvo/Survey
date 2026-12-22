@@ -2255,6 +2255,8 @@ const SVGAnnotationLayerBody = memo(({
       ['pointermove', 'pointerup', 'pointercancel'].forEach((t) => window.removeEventListener(t, onPointerOther, opts));
       window.removeEventListener('touchstart', onTouchStart, opts);
       ['touchend', 'touchcancel'].forEach((t) => window.removeEventListener(t, onTouchOther, opts));
+      // Left on window, it held the whole closed viewer until the next open.
+      if (window.__polyEdgeDebugLog === log) delete window.__polyEdgeDebugLog;
     };
   }, []);
   const removeFocusablePolyVertex = useCallback((annotationIndex, vertexIndex) => {

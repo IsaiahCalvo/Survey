@@ -284,6 +284,62 @@
         } catch (e) { /* no rail when unsure */ }
       })();
     </script>
+    <script>
+      /* Right after a release the site can serve this page about a minute
+         before all its files (seen on Plot, 2026-12-22). Until Survey has
+         drawn its first screen, a missing file loads the page again: soon,
+         then every ten seconds for two minutes. Then it says so. The desktop
+         and phone apps carry their files, so they never need this. */
+      (function () {
+        if (!/^https?:$/.test(window.location.protocol) || window.Capacitor) return;
+        var KEY = 'survey:boot-first-miss';
+        var LOAD = /dynamically imported module|Importing a module script failed|Unable to preload/i;
+        var waiting = false;
+        function starting() {
+          var root = document.getElementById('root');
+          return !root || Boolean(root.querySelector('.boot-frame'));
+        }
+        function again() { if (starting()) window.location.reload(); }
+        function say() {
+          var root = document.getElementById('root');
+          if (!root) return;
+          var note = document.createElement('div');
+          note.setAttribute('role', 'alert');
+          note.style.cssText = 'position:fixed;inset:0;display:flex;flex-direction:column;gap:12px;align-items:center;justify-content:center;text-align:center;padding:24px;font:14px/20px Geist,system-ui,sans-serif;color:#9a9a97';
+          var words = document.createElement('p');
+          words.textContent = "Survey didn't load. Reload the page to try again.";
+          var button = document.createElement('button');
+          button.type = 'button';
+          button.textContent = 'Reload';
+          button.style.cssText = 'font:inherit;color:inherit;background:none;border:1px solid #737378;border-radius:6px;padding:6px 14px;cursor:pointer';
+          button.addEventListener('click', function () { window.location.reload(); });
+          note.append(words, button);
+          root.append(note);
+        }
+        function miss() {
+          if (waiting || !starting()) return;
+          waiting = true;
+          if (window.navigator.onLine === false) { window.addEventListener('online', again); return; }
+          var now = Date.now();
+          var first = 0;
+          try {
+            first = Number(window.sessionStorage.getItem(KEY)) || 0;
+            if (now - first > 600000) { first = now; window.sessionStorage.setItem(KEY, String(now)); }
+          } catch (e) { /* no memory between loads, so never loop */ }
+          if (now - first > 120000) { say(); return; }
+          setTimeout(again, now === first ? 1500 : 10000);
+        }
+        window.addEventListener('error', function (event) {
+          var el = event.target;
+          if (!el || el === window || !el.tagName) return;
+          var file = el.tagName === 'SCRIPT' ? el.src : el.tagName === 'LINK' && /modulepreload|stylesheet/.test(el.rel) ? el.href : '';
+          if (file && file.indexOf(window.location.origin + '/') === 0) miss();
+        }, true);
+        window.addEventListener('unhandledrejection', function (event) {
+          if (LOAD.test(String((event.reason && event.reason.message) || ''))) miss();
+        });
+      })();
+    </script>
     <!-- UX 2026-05-15: JetBrains Mono powers the monospace text in the home
          redesign (timestamps, sizes, codes); without it those fall back to a
          generic monospace that doesn't match the design. -->
