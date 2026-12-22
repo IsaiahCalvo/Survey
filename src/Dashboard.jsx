@@ -2860,20 +2860,15 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
   }, [isMSAuthenticated, msNeedsReconnect]);
 
   const suiteProjectId = suiteImport?.project?.id;
-  const loadSuiteAccount = useCallback(async () => {
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  const plotInboxes = useMemo(() => new Map(), [user?.id]);
+  // One app's files, when its tab in New / Import shows (#2480).
+  const loadSuiteAccount = useCallback(async (app, onRows) => {
+    if (app !== 'Plot') return { rows: await listWalkthruWalks(supabase) };
     const shared = (supabaseProjects || []).filter((project) => isUploadableProjectId(project.id)
       && (!suiteProjectId || project.id === suiteProjectId));
-    const [walks, plot] = await Promise.allSettled([
-      listWalkthruWalks(supabase),
-      listPlotImports(supabase, shared, suiteProjectId),
-    ]);
-    return {
-      walks: walks.value || [],
-      walkError: walks.status === 'rejected',
-      plot: plot.value?.rows || [],
-      plotError: plot.status === 'rejected' || plot.value?.error,
-    };
-  }, [supabaseProjects, suiteProjectId, user?.id]);
+    return listPlotImports(supabase, shared, suiteProjectId, { onRows, inboxes: plotInboxes });
+  }, [supabaseProjects, suiteProjectId, plotInboxes]);
 
   const finishSuiteImport = (result) => {
     if (!result.documents.length) throw new Error('No PDF drawings could be imported.');
