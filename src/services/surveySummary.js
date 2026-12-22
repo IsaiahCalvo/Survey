@@ -10,6 +10,7 @@ const activeChecklist = (category) => checklistOf(category)
   .map((item, index) => (typeof item === 'string' ? { id: `item-${index}`, text: item } : item))
   .filter((item) => item && item.archived !== true && item.id);
 
+const nameKey = (category) => String(category?.name || 'Category').trim().toLowerCase();
 const nameOf = (marker) => String(marker?.name || '').trim() || 'Unnamed item';
 const statusOf = (i) => {
   if (i.trackingStatus === 'done') return 'done';
@@ -22,18 +23,28 @@ const byName = (a, b) => a.name.localeCompare(b.name, undefined, { numeric: true
 /**
  * markers: { id: marker }. itemIds: only these items (an end-of-walk
  * summary of what was worked on), or null for all. page: only items on
- * that page. Categories with no items in scope are left out. rows: also
+ * that page. Categories with no items in scope are left out; two of the same
+ * name carry their Module's name too. rows: also
  * list each category's items ({ name, status, answered, total, issues }).
  */
 export function summarizeSurvey({ template, markers, itemIds = null, page = null, rows = false } = {}) {
   const set = answerSetFor(template);
   const wanted = itemIds ? new Set(itemIds) : null;
   const byCategory = new Map();
+  const timesNamed = new Map();
   for (const module of modulesOf(template)) {
     for (const category of categoriesOf(module)) {
-      if (!byCategory.has(category.id)) byCategory.set(category.id, { category, checklist: activeChecklist(category), items: [] });
+      if (byCategory.has(category.id)) continue;
+      byCategory.set(category.id, { category, moduleName: String(module?.name || '').trim(), checklist: activeChecklist(category), items: [] });
+      timesNamed.set(nameKey(category), (timesNamed.get(nameKey(category)) || 0) + 1);
     }
   }
+  // Two Modules can each have a "Door": say which one, as the Excel tabs do
+  // ("Door - Final").
+  const shownName = ({ category, moduleName }) => {
+    const name = category.name || 'Category';
+    return moduleName && timesNamed.get(nameKey(category)) > 1 ? `${name} - ${moduleName}` : name;
+  };
   for (const [id, marker] of Object.entries(markers || {})) {
     if (!marker || (wanted && !wanted.has(id)) || (page != null && marker.pageNumber !== page)) continue;
     const group = byCategory.get(marker.categoryId);
@@ -48,11 +59,12 @@ export function summarizeSurvey({ template, markers, itemIds = null, page = null
   }
   const categories = [...byCategory.values()]
     .filter((g) => g.items.length)
-    .map(({ category, items }) => {
+    .map((group) => {
+      const { category, items } = group;
       items.sort(byName);
       return {
         id: category.id,
-        name: category.name || 'Category',
+        name: shownName(group),
         items: items.length,
         done: items.filter((i) => statusOf(i) === 'done').length,
         partly: items.filter((i) => statusOf(i) === 'partly').length,
