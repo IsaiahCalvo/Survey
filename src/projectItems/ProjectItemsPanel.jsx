@@ -28,6 +28,7 @@ import { useVisibleProjectSelection } from '../home/useVisibleProjectSelection';
 import { checkboxProps } from '../utils/keyActivate';
 import { keyboardControlProps } from '../utils/keyboardActivation.js';
 import { isPhoneLayout } from '../utils/layoutMode.js';
+import { nextDocumentSelection } from '../home/documentSelection.js';
 import { dismissToast, showToast } from '../utils/toast';
 import { saveFile } from '../tools/browser.js';
 import {
@@ -554,6 +555,7 @@ export default function ProjectItemsPanel({
   const [width, setWidth] = useState(1000);
   const rootRef = useRef(null);
   const listRef = useRef(null);
+  const pickAnchorRef = useRef(null); // the row a Shift-click range starts from
 
   // The list's own width (the details pane takes a share of the panel).
   useEffect(() => {
@@ -828,7 +830,7 @@ export default function ProjectItemsPanel({
             label={selecting ? 'Done' : 'Select'}
             nothingToSelect={visible.length === 0}
             active={selecting}
-            onClick={() => { setSelecting((s) => !s); setSel(new Set()); }}
+            onClick={() => { setSelecting((s) => !s); setSel(new Set()); pickAnchorRef.current = null; }}
           />}
           <button
             type="button"
@@ -955,7 +957,17 @@ export default function ProjectItemsPanel({
             const isSel = sel.has(item.id);
             const overdue = isOverdue(item, today);
             const soon = !overdue && isDueSoon(item, today);
-            const onRow = () => { if (selecting) { setSel((cur) => { const n = new Set(cur); if (n.has(item.id)) n.delete(item.id); else n.add(item.id); return n; }); } else setOpenId(item.id); };
+            // Shift takes every row from the last one picked, as Documents does (#2614).
+            const onRow = (e) => {
+              if (!selecting) { setOpenId(item.id); return; }
+              const order = visible.map((i) => i.id);
+              const anchor = pickAnchorRef.current;
+              const range = Boolean(e?.shiftKey) && order.includes(anchor);
+              pickAnchorRef.current = item.id;
+              setSel((cur) => (range
+                ? new Set([...cur, ...nextDocumentSelection({ order, anchor, id: item.id, mode: 'range' }).selected])
+                : nextDocumentSelection({ selected: cur, id: item.id, mode: 'toggle' }).selected));
+            };
             const menuItems = rowMenu(item);
             if (phone) {
               return (
@@ -989,11 +1001,12 @@ export default function ProjectItemsPanel({
                 data-item-row={item.id}
                 className={`item-row${selecting ? ' has-check' : ''}${isSel ? ' is-selected' : ''}${item.id === openId ? ' is-open' : ''}`}
                 onClick={onRow}
+                onMouseDown={(e) => { if (selecting && e.shiftKey) e.preventDefault(); /* no text selection */ }}
                 onContextMenu={(e) => { if (!menuItems.length) return; e.preventDefault(); setMenu({ rect: { left: e.clientX, right: e.clientX + 180, top: e.clientY, bottom: e.clientY }, items: menuItems }); }}
                 {...keyboardControlProps()}
               >
                 {selecting ? (
-                  <span className={`item-check${isSel ? ' is-on' : ''}`} {...checkboxProps(isSel, onRow, `Select ${itemCode(item.kind, item.number)}`)} onClick={(e) => { e.stopPropagation(); onRow(); }}>
+                  <span className={`item-check${isSel ? ' is-on' : ''}`} {...checkboxProps(isSel, onRow, `Select ${itemCode(item.kind, item.number)}`)} onClick={(e) => { e.stopPropagation(); onRow(e); }}>
                     {isSel && <Icon name="check" size={10} color="var(--accent-text)" />}
                   </span>
                 ) : null}
