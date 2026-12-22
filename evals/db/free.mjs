@@ -95,8 +95,7 @@ function psql(env, psqlArgs) {
 const local = (text) => execFileSync('docker', ['exec', '-i', DB, 'psql', '-U', 'supabase_admin', '-d', 'postgres', '-qAt'], { input: text, encoding: 'utf8', maxBuffer: 1 << 28 }).trim();
 
 // The way Supabase's own guide moves a database, as the restore drill does it.
-function copyLocalInto(env) {
-  const work = fs.mkdtempSync(path.join(os.tmpdir(), 'free-'));
+function dumpLocal(work) {
   const file = (name) => path.join(work, name);
   // The CLI dumps from a container of its own, where 127.0.0.1 is not this machine.
   const { Gateway: here } = JSON.parse(execFileSync('docker', ['network', 'inspect', 'bridge'], { encoding: 'utf8' }))[0].IPAM.Config[0];
@@ -107,6 +106,15 @@ function copyLocalInto(env) {
   dump('data.sql', ['--use-copy', '--data-only']);
   fs.writeFileSync(file('roles.sql'), restorableRoles(fs.readFileSync(file('roles.sql'), 'utf8')));
   fs.writeFileSync(file('data.sql'), withoutEmptyCopies(fs.readFileSync(file('data.sql'), 'utf8')));
+  // walkthru-schema.mjs makes its tables as the local superuser; hosted has
+  // them, as everything here, under postgres.
+  fs.writeFileSync(file('schema.sql'), fs.readFileSync(file('schema.sql'), 'utf8').replaceAll('"supabase_admin"', '"postgres"'));
+}
+
+function copyLocalInto(env) {
+  const work = fs.mkdtempSync(path.join(os.tmpdir(), 'free-'));
+  const file = (name) => path.join(work, name);
+  dumpLocal(work);
   psql(env, ['--single-transaction', '-f', file('roles.sql'), '-f', file('schema.sql'), '-c', 'set session_replication_role = replica', '-f', file('data.sql')]);
   const tables = local("select format('%I.%I', schemaname, tablename) from pg_publication_tables where pubname = 'supabase_realtime'").split('\n').filter(Boolean);
   const there = psql(env, ['-c', "select format('%I.%I', schemaname, tablename) from pg_publication_tables where pubname = 'supabase_realtime'"]).split('\n');
@@ -117,6 +125,8 @@ function copyLocalInto(env) {
 }
 
 async function main() {
+  // To try the copy without a project: --dump <folder>, then backup-drill.mjs --files <folder>.
+  if (args.includes('--dump')) { dumpLocal(path.resolve(flag('dump'))); return; }
   if (!process.env.SUPABASE_ACCESS_TOKEN) throw new Error('SUPABASE_ACCESS_TOKEN is needed');
   const actions = readRecording(path.join(ROOT, '.e2e/db-evals', `${flag('calls', 'recorded')}.json`));
   const organization = await freeOrganization();
