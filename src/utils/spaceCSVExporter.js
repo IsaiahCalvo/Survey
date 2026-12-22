@@ -1,12 +1,28 @@
 import { escapeCSVValue } from './csvValue.js';
 import { normalizePageRegions } from './annotationVisibilityRules.js';
 import { regionContainsPoint } from './regionMath.js';
+import { statusLabel } from './markerTracking.js';
 
-export function buildSpaceCSVContent(space, annotationsByPage) {
+// The Category a marker sits in, looked up by id in the first template that has
+// it (the open one may not be loaded: Spaces works with Survey closed). Blank
+// when no template has it.
+const categoryNameIn = (templates, marker) => {
+  for (const template of templates) {
+    const module = (template?.modules || template?.spaces || []).find((m) => m.id === marker.moduleId);
+    const category = module?.categories?.find((c) => c.id === marker.categoryId);
+    if (category) return category.name || '';
+  }
+  return '';
+};
+
+// Survey Markers live apart from the drawn marks. `surveyMarkers` is that map;
+// a marker's row carries its Tag and Category in the last two columns.
+export function buildSpaceCSVContent(space, annotationsByPage, { surveyMarkers = {}, templates = [] } = {}) {
   const headers = [
     'Space Name', 'Page', 'Mode', 'Region Count', 'Annotation Type', 'Annotation ID',
     'Left', 'Top', 'Width', 'Height', 'Stroke Color', 'Fill Color', 'Stroke Width',
     'Notes', 'Checklist Items', 'Status', 'Attachments',
+    'Tag', 'Category',
   ];
   const rows = [headers.map(escapeCSVValue).join(',')];
 
@@ -47,8 +63,25 @@ export function buildSpaceCSVContent(space, annotationsByPage) {
         escapeCSVValue(object.note || ''),
         escapeCSVValue((object.checklistItems || []).join?.('; ') || ''),
         escapeCSVValue(object.status || ''),
-        escapeCSVValue(attachmentCount),
+        escapeCSVValue(attachmentCount), '', '',
       ].join(','));
+    });
+
+    Object.entries(surveyMarkers || {}).forEach(([id, marker]) => {
+      const bounds = marker?.bounds;
+      if (!bounds || Number(marker.pageNumber) !== Number(pageNumber)) return;
+      const centerX = bounds.x + (bounds.width || 0) / 2;
+      const centerY = bounds.y + (bounds.height || 0) / 2;
+      if (mode === 'region' && regions.length > 0
+        && !regions.some((region) => regionContainsPoint(centerX, centerY, region, 1))) return;
+      rows.push([
+        space.name || '', pageNumber, mode, regions.length, 'Survey Marker', id,
+        bounds.x.toFixed(2), bounds.y.toFixed(2),
+        bounds.width ? bounds.width.toFixed(2) : '', bounds.height ? bounds.height.toFixed(2) : '',
+        marker.color || '', '', '', (typeof marker.note === 'string' ? marker.note : marker.note?.text) || '', '',
+        marker.tracking ? statusLabel(marker.tracking.status) : '', '',
+        marker.name || '', categoryNameIn(templates, marker),
+      ].map(escapeCSVValue).join(','));
     });
   });
 
@@ -56,7 +89,7 @@ export function buildSpaceCSVContent(space, annotationsByPage) {
     space.categories.forEach((category) => {
       rows.push([
         escapeCSVValue(space.name || ''), '', 'category', '', '', '', '', '', '', '', '', '', '',
-        escapeCSVValue(category?.name || ''), escapeCSVValue(category?.checklist?.length || 0), '', '',
+        escapeCSVValue(category?.name || ''), escapeCSVValue(category?.checklist?.length || 0), '', '', '', '',
       ].join(','));
     });
   }

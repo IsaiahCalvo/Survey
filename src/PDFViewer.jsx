@@ -23999,7 +23999,10 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
     }
 
     try {
-      const csvContent = buildSpaceCSVContent(space, annotationsByPage);
+      const csvContent = buildSpaceCSVContent(space, annotationsByPage, {
+        surveyMarkers,
+        templates: [selectedTemplate, ...appTemplates],
+      });
       const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
       const url = URL.createObjectURL(blob);
       const link = document.createElement('a');
@@ -24016,7 +24019,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
       console.error('Error exporting space to CSV:', error);
       showToast('Unable to export this space to CSV. Please try again.', 'error');
     }
-  }, [spaces, annotationsByPage]);
+  }, [spaces, annotationsByPage, surveyMarkers, selectedTemplate, appTemplates]);
 
   // KAL-445: one space PDF export at a time. The export is slow enough that a
   // user who thinks nothing happened will click again; without this guard that
