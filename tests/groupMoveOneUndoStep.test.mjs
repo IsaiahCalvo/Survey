@@ -33,9 +33,10 @@ test('group drag release writes the callouts before the page save, on the render
 });
 
 test('a save whose local step holds the whole gesture adds no legacy snapshot', () => {
-  assert.match(viewer, /const coversWholeGesture = Boolean\(surveyMarkerFamilyCompanionRef\.current\)\s*\|\| Boolean\(previewBaseline && !isEraserCommit\);/);
-  // only when the local push really recorded a step
-  assert.match(viewer, /localStepCoversGesture = coversWholeGesture\s*&& localAnnotationUndoRef\.current\[localAnnotationUndoRef\.current\.length - 1\] !== localTopBefore;/);
+  assert.match(viewer, /const coversWholeGesture = Boolean\(surveyMarkerFamilyCompanionRef\.current\)\s*\|\| Boolean\(historyStepCollectorRef\.current\)\s*\|\| Boolean\(previewBaseline && !isEraserCommit\);/);
+  // only when the local push really recorded a step, or a scale for all pages
+  // is collecting this page's step into its one (measureScaleHistory.js)
+  assert.match(viewer, /localStepCoversGesture = coversWholeGesture\s*&& \(Boolean\(historyStepCollectorRef\.current\)\s*\|\| localAnnotationUndoRef\.current\[localAnnotationUndoRef\.current\.length - 1\] !== localTopBefore\);/);
   const skip = viewer.indexOf("} else if (localStepCoversGesture) {");
   const checkpoint = viewer.indexOf("addHistoryCheckpoint('annotations:save', {");
   assert.ok(skip > 0 && checkpoint > skip, 'the skip branch comes before the legacy checkpoint');
