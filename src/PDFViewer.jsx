@@ -27546,7 +27546,8 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
         console.error('Error stack:', error.stack);
         setIsLoadingPDF(false);
         setPdfLoadError({
-          kind: error?.name === 'PasswordException' ? 'locked' : 'parse',
+          // Storage says "Object not found" for a file that is gone or not theirs (#2609).
+          kind: error?.name === 'PasswordException' ? 'locked' : /object not found/i.test(error?.message || '') ? 'missing' : 'parse',
           message: error?.message || 'The PDF could not be opened.',
         });
       }
@@ -40594,6 +40595,8 @@ ${pageBlocks}
                 ? `This document isn’t kept on this device, so it needs a connection to open. Try again when you’re back online.${isFeatureOn('offline-docs') ? ' Next time, use Make available offline to open it with no signal.' : ''}`
                 : pdfLoadError.kind === 'locked'
                   ? 'This PDF is locked with a password, and Survey can’t open it yet. Remove the password, then add it again.'
+                : pdfLoadError.kind === 'missing'
+                  ? 'Survey can’t find this file. It may have been deleted, or you may no longer have access to it.'
                 : pdfLoadError.kind === 'pdfjs'
                   ? 'The viewer couldn’t render this file. It may be corrupted or use an unsupported PDF feature.'
                   : 'The file couldn’t be parsed. It may be corrupted or not a valid PDF.'}
