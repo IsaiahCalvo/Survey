@@ -420,7 +420,8 @@ import { supabase } from './supabaseClient';
 import { useAnnotationDoc } from './hooks/useAnnotationDoc.js';
 import useBrowserOnline from './hooks/useBrowserOnline.js';
 import { claimBodyReadOnly } from './utils/readOnlyBodyReasons.js';
-import { subscribeDocumentLockState } from './services/documentLockService.js';
+import { readDocumentEditState, subscribeDocumentLockState } from './services/documentLockService.js';
+import { pageEditRefusal } from './utils/pageEditAccess.js';
 import { useAuth } from './contexts/AuthContext';
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { useDocumentPresenceList } from './hooks/useDocumentPresenceList.js';
@@ -14909,6 +14910,9 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
     // snapshot restore.
     const pageStepId = pageOperationStepId(legacyUndoMeta);
     if (pageStepId != null) {
+      // Refused, not lost: the step is still there once the document unlocks.
+      const refused = pageOperationHistoryRef.current?.refused?.();
+      if (refused) { showToast(refused, 'info'); return 'none'; }
       if (!pageOperationHistoryRef.current?.undo?.(pageStepId)) {
         dropHistoryAfterPageChange();
         showToast('That page change can no longer be undone.', 'info');
@@ -15304,6 +15308,8 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
     // A page change: run it again (utils/pageOperationHistory.js).
     const pageRedoId = pageOperationStepId(legacyRedoMeta);
     if (legacyRedoState && pageRedoId != null) {
+      const refused = pageOperationHistoryRef.current?.refused?.();
+      if (refused) { showToast(refused, 'info'); return 'none'; }
       if (!pageOperationHistoryRef.current?.redo?.(pageRedoId)) {
         dropHistoryAfterPageChange();
         showToast('That page change can no longer be redone.', 'info');
@@ -15820,9 +15826,19 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
     restorePageViewDocument(previous);
     if (records) writePageRecords(before);
   }, [pageRecordsMode, restorePageViewDocument, shownPageRecords, writePageRecords]);
+  // A locked document, a Viewer or a refused edit: its pages stay as they are
+  // (utils/pageEditAccess.js). editBlockedReason is only known further down.
+  const editBlockedReasonRef = useRef(null);
+  const pageEditRefused = useCallback(() => pageEditRefusal({
+    documentLocked,
+    accessRevoked: yjsAccessRevoked,
+    canEdit: canRestoreFromHistoryRef.current,
+    blockedReason: editBlockedReasonRef.current,
+  }), [documentLocked, yjsAccessRevoked]);
   const pageOpsBlocked = useCallback(() => (
-    isPageOpBlocked(pageOpSyncRef.current.remote, Date.now()) ? PAGE_OP_BLOCKED_MESSAGE : null
-  ), []);
+    pageEditRefused()
+    || (pageOpSyncRef.current.on && isPageOpBlocked(pageOpSyncRef.current.remote, Date.now()) ? PAGE_OP_BLOCKED_MESSAGE : null)
+  ), [pageEditRefused]);
   const persistPageMutationFile = useCallback((file, saveInfo) => {
     // The background save of a page operation: these bytes are already on
     // screen as a page view, so the load effect must not re-open them.
@@ -15975,7 +15991,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
     clipboardType,
     setClipboardType,
     getPageSize: getPageSizeForTurn,
-    blocked: pageOpSyncRef.current.on ? pageOpsBlocked : null,
+    blocked: pageOpsBlocked,
     recordsMode: pageRecordsMode,
   });
   restoreSheetsRef.current = restoreSheets;
@@ -16034,7 +16050,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
     }
     return applyResetPage(...args);
   }, [applyResetPage]);
-  pageOperationHistoryRef.current = { undo: undoPageOperation, redo: redoPageOperation };
+  pageOperationHistoryRef.current = { undo: undoPageOperation, redo: redoPageOperation, refused: pageEditRefused };
 
   const importPdfBookmarksIntoSidebar = useCallback((incomingBookmarks = []) => {
     if (!Array.isArray(incomingBookmarks) || incomingBookmarks.length === 0) {
@@ -23028,6 +23044,21 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
     });
   }, [isActive, pdfFile?.id, cloudSyncEnabled, clearAnnotationEditBlocked]);
   const editBlockedReason = annotationEditBlocked || (archivedLive ? 'archived' : null);
+  editBlockedReasonRef.current = editBlockedReason;
+  // The unlock can land while this tab was in the background or before the
+  // subscription above was up: read the row once whenever a block stands and
+  // the tab is in front, and take the lock banner's own unlock as well.
+  useEffect(() => {
+    const documentId = pdfFile?.id;
+    if (!isActive || !documentId || !['locked', 'archived', 'gone'].includes(editBlockedReason)) return undefined;
+    let cancelled = false;
+    readDocumentEditState(documentId).then((state) => {
+      if (cancelled || !state || state.lockedAt || state.archivedAt) return;
+      setArchivedLive(false);
+      clearAnnotationEditBlocked?.();
+    });
+    return () => { cancelled = true; };
+  }, [isActive, pdfFile?.id, editBlockedReason, documentLocked, clearAnnotationEditBlocked]);
   useEffect(() => {
     if (!editBlockedReason || !isActive) return undefined;
     const release = claimBodyReadOnly('annotation-edit-blocked');
@@ -39768,6 +39799,7 @@ ${pageBlocks}
       onLayersChange: handleLayersChange,
       onActiveLayerChange: setActiveLayerId,
       canEditLayers: canRestoreFromHistory,
+      canEditPages: canRestoreFromHistory && !editBlockedReason,
       canWriteComments,
       markLibraryEnabled,
       markupListEnabled,
@@ -39891,6 +39923,7 @@ ${pageBlocks}
     handleCascadeRestoreRegion,
     handleRestoreHistoryContext,
     canRestoreFromHistory,
+    editBlockedReason,
     canWriteComments,
     getHistoryMarkIndex,
     locateHistoryMark,
@@ -40658,7 +40691,7 @@ ${pageBlocks}
           clipboardType,
           pageTransformations,
           // Drawboard gap #16: viewer role / locked doc hides editing rows.
-          readOnly: Boolean(documentLocked) || yjsDocRole === 'viewer',
+          readOnly: Boolean(documentLocked) || yjsDocRole === 'viewer' || Boolean(editBlockedReason),
           canUnlockAll: pageMenuExtrasEnabled
             ? (page) => lockedMarksOnPage(annotationsByPageRef.current?.[page]?.objects).any
             : null,

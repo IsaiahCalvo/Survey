@@ -66,6 +66,29 @@ export async function fetchDocumentLockState(documentId, client = supabase) {
 }
 
 /**
+ * Whether the document takes edits right now, read fresh. Unlike
+ * fetchDocumentLockState, null when the row can't be read, so "no answer" is
+ * never taken for "unlocked".
+ *
+ * @param {string|null|undefined} documentId
+ * @returns {Promise<{ lockedAt: string|null, archivedAt: string|null }|null>}
+ */
+export async function readDocumentEditState(documentId, client = supabase) {
+  if (!documentId || !client || isDeviceDocumentId(documentId)) return null;
+  try {
+    const { data, error } = await client
+      .from('documents')
+      .select('locked_at, user_archived_at')
+      .eq('id', documentId)
+      .maybeSingle();
+    if (error || !data) return null;
+    return { lockedAt: data.locked_at ?? null, archivedAt: data.user_archived_at ?? null };
+  } catch {
+    return null;
+  }
+}
+
+/**
  * Subscribe to lock-column updates for one open document. The database/RLS
  * remains authoritative; this only closes the local UI window between a
  * remote owner locking the document and the next reload.
