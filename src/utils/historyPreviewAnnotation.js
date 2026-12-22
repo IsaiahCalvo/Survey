@@ -123,6 +123,10 @@ export function projectAnnotationForHistoryPreview(annotation) {
     // screen width across zoom (its size tolerance is zoom-independent).
     strokeUniform: true,
   };
+  // What drew it, so History names a highlighter or tape stroke as one
+  // (markKind.js), not as a pen stroke.
+  if (annotation.tool) preview.tool = annotation.tool;
+  if (annotation.data?.tape === true) preview.data = { tape: true };
   // Context-restore fallbacks (historyContextRestore.js reads these off the
   // preview for rows without a uiContext stamp) — carry them when present.
   for (const key of ['regionId', 'moduleId', 'spaceId']) {
@@ -147,7 +151,7 @@ export function slimHistoryPreviewBefore(annotation) {
   }
   const data = annotation.data || {};
   const slimData = {};
-  for (const key of ['type', 'tool', 'color', 'strokeColor', 'fillColor']) {
+  for (const key of ['type', 'tool', 'tape', 'color', 'strokeColor', 'fillColor']) {
     if (data[key] !== undefined) slimData[key] = data[key];
   }
   if (data.style?.fontColor !== undefined) slimData.style = { fontColor: data.style.fontColor };

@@ -191,7 +191,7 @@ export const TAPE_QUICK_COLOURS = Object.freeze(['#DDC3FF', '#9FEEB8', '#878E97'
 export const TAPE_QUICK_COLOUR_NAMES = Object.freeze({
   '#DDC3FF': 'Lilac',
   '#9FEEB8': 'Mint',
-  '#878E97': 'Grey',
+  '#878E97': 'Gray',
 });
 
 /** The discs for `tool` ({ colours, names }); `enabled` is the flag. */

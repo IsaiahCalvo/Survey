@@ -63,7 +63,7 @@ test('documentHistory text/callout edit summaries + circular preview clamp', () 
     annotationId: 'g1',
     timestamp: '2026-07-12T12:00:03.000Z',
   }, { documentId: 'doc-h', user: { email: 'a@b.c' } });
-  assert.match(generic.summary, /edited a circle/);
+  assert.match(generic.summary, /edited an ellipse/);
 
   const previewAnnotation = {
     left: 1,

@@ -25,6 +25,7 @@
 import { recordAnnotationBackupWrite } from './utils/annotationPreviewDiag.js';
 import { projectAnnotationForHistoryPreview, slimHistoryPreviewBefore } from './utils/historyPreviewAnnotation.js';
 import { deepClone } from './utils/deepClone.js';
+import { measureScaleActionOf } from './utils/measure/measureScaleHistory.js';
 import { boundsOfPoints, maxOf, minOf } from './utils/arrayExtrema.js';
 import { normalizeCalloutsForSync } from './utils/calloutSyncPayload.js';
 import { getCalloutIdsFromHistoryMeta } from './utils/calloutHistoryScope.js';
@@ -885,6 +886,20 @@ const summarizeSurveyMarkerHistoryAction = (action) => {
 export const summarizeHistoryActionForLog = (action) => {
   if (!action || typeof action !== 'object') return null;
   if (action.type === 'survey-marker:batch') return summarizeSurveyMarkerHistoryAction(action);
+  // Set page scale: one step for the scale and every measurement it re-reads.
+  const scaleStep = measureScaleActionOf(action);
+  if (scaleStep) {
+    return {
+      actionType: 'page scale',
+      rawActionType: scaleStep.type,
+      annotationType: null,
+      annotationId: null,
+      pageNumber: scaleStep.allPages ? null : scaleStep.pageNumber,
+      itemCount: 1,
+      historySource: 'local annotation history',
+      restoreAction: null,
+    };
+  }
   const firstAnnotation = action.annotation || action.after || action.before;
   const batchCreated = Array.isArray(action.created) ? action.created : [];
   const batchDeleted = Array.isArray(action.deleted) ? action.deleted : [];

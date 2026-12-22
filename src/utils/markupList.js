@@ -6,7 +6,7 @@
 // History (changes, not marks).
 //
 // Pure part: the page lists in, rows out.
-import { historyTypeKey } from './historyFeed.js';
+import { MARK_KIND_KEYS, markKindOf, markKindTitle, markKindTitles } from './markKind.js';
 import { getAnnotationAuthorId } from '../lib/collab/permissionScope.js';
 import { normalizeLayerState, resolveLayerId } from './layers.js';
 import { isAnnotationVisibleInSurveyMode } from './annotationVisibilityRules.js';
@@ -20,46 +20,15 @@ import {
 import { markSubjectOf } from './markSubject.js';
 import { markNoteOf } from './markNote.js';
 
-// Kinds the list shows, in this order, with their words.
-export const MARKUP_KINDS = Object.freeze([
-  ['cloud', 'Cloud', 'Clouds'],
-  ['callout', 'Callout', 'Callouts'],
-  ['text', 'Text box', 'Text boxes'],
-  ['rect', 'Rectangle', 'Rectangles'],
-  ['ellipse', 'Ellipse', 'Ellipses'],
-  ['polygon', 'Polygon', 'Polygons'],
-  ['polyline', 'Polyline', 'Polylines'],
-  ['line', 'Line', 'Lines'],
-  ['arrow', 'Arrow', 'Arrows'],
-  ['measure', 'Measurement', 'Measurements'],
-  ['counter', 'Counter', 'Counters'],
-  ['pen', 'Pen', 'Pen strokes'],
-  ['highlighter', 'Highlighter', 'Highlighter strokes'],
-  ['tape', 'Tape', 'Tape strips'],
-  ['markup', 'Text highlight', 'Text highlights'],
-  ['image', 'Image or stamp', 'Images and stamps'],
-  ['mark', 'Other mark', 'Other marks'],
-]);
-const KIND_WORD = Object.fromEntries(MARKUP_KINDS.map(([key, one]) => [key, one]));
-const KIND_ORDER = Object.fromEntries(MARKUP_KINDS.map(([key], i) => [key, i]));
-
 // Page furniture the list leaves out: Spaces' regions, form fields, Survey
 // Markers (they have their own panel), and helper objects.
 const SKIP_KINDS = new Set(['space', 'region', 'formField', 'surveyMarker']);
 
-function kindOf(obj) {
-  const data = obj?.data || {};
-  if (getMeasureKind(obj)) return 'measure';
-  if (data.type === 'counter') return 'counter'; // drawn as a circle, listed as what it is
-  // A stamp from the Stamp card is drawn as a text box or a group; it lists
-  // with images and stamps, not under Text boxes.
-  if (data.type === 'stamp' || data.stamp || data.stampPreset) return 'image';
-  // A tape strip is drawn as a pen path; it lists as Tape, as Properties
-  // and the PDF export name it.
-  if (data.tape === true) return 'tape';
-  const type = data.type === 'callout' ? 'callout' : (data.type === 'text-markup' ? 'text-markup' : obj?.type);
-  return historyTypeKey(type, obj);
-}
+// Kinds the list shows, in this order, with their words: [key, one, many].
+export const MARKUP_KINDS = Object.freeze(MARK_KIND_KEYS
+  .filter((key) => !SKIP_KINDS.has(key))
+  .map((key) => [key, markKindTitle(key), markKindTitles(key)]));
+const KIND_ORDER = Object.fromEntries(MARKUP_KINDS.map(([key], i) => [key, i]));
 
 function textOf(obj) {
   const data = obj?.data || {};
@@ -139,9 +108,10 @@ const MEASURE_NAMES = {
   area: 'Area',
   wallArea: 'Wall area',
   volume: 'Volume',
+  angle: 'Angle',
 };
 // What a quantity measures, so totals only add like with like.
-const DIMENSION = { length: 'length', perimeter: 'length', polylength: 'length', area: 'area', wallArea: 'area', volume: 'volume' };
+const DIMENSION = { length: 'length', perimeter: 'length', polylength: 'length', area: 'area', wallArea: 'area', volume: 'volume', angle: 'angle' };
 const PT_PER_INCH = 72;
 
 /**
@@ -163,10 +133,12 @@ export function measureQuantity(object, pageScale = null) {
   // wallArea's value is perimeter x depth (depth already real); volume's is
   // area x depth.
   let quantity;
-  if (kind === 'wallArea') quantity = label.value / per;
+  // An angle is degrees whatever the page scale.
+  if (kind === 'angle') quantity = label.value;
+  else if (kind === 'wallArea') quantity = label.value / per;
   else if (kind === 'volume' || kind === 'area') quantity = label.value / (per * per);
   else quantity = label.value / per;
-  const unit = dimension === 'length' ? units.label : (dimension === 'area' ? units.area : units.volume);
+  const unit = { length: units.label, area: units.area, volume: units.volume, angle: 'degrees' }[dimension];
   const calibration = object?.data?.measure?.calibration === true;
   return {
     kind,
@@ -175,7 +147,7 @@ export function measureQuantity(object, pageScale = null) {
     quantity: Math.round(quantity * 1000) / 1000,
     unit,
     dimension,
-    scaled: Boolean(scale),
+    scaled: kind === 'angle' || Boolean(scale),
     // The line the page was calibrated with sets the scale; it is not part
     // of the takeoff, so totals leave it out.
     calibration,
@@ -222,16 +194,15 @@ export function buildMarkupRows(byPage, { layerState = null, surveyView = null }
       // Imported navigation links use text-markup geometry, but have no visible mark.
       const pdfSubtype = obj.pdfAnnotationType || obj.data?.pdfAnnotationType;
       if (pdfSubtype === 'Link' || (obj.isPdfImported && obj.data?.markupType === 'link')) return;
-      const kind = kindOf(obj);
+      const kind = markKindOf(obj);
       if (SKIP_KINDS.has(kind)) return;
-      const listed = KIND_WORD[kind] ? kind : 'mark';
       const layerId = layerState ? resolveLayerId(obj, layers) : null;
       rows.push({
         id: idOf(obj, pageNumber, index),
         pageNumber,
         index,
-        kind: listed,
-        kindLabel: KIND_WORD[listed],
+        kind,
+        kindLabel: markKindTitle(kind),
         // The mark's own subject (Nightly 'mark-subject'), or null.
         subject: markSubjectOf(obj),
         // The mark's note (Nightly 'mark-note'), or null.
@@ -246,7 +217,7 @@ export function buildMarkupRows(byPage, { layerState = null, surveyView = null }
           || (typeof obj?.data?.authorName === 'string' && obj.data.authorName.trim() ? `${PDF_AUTHOR_PREFIX}${obj.data.authorName.trim()}` : null),
         createdAt: createdAtOf(obj),
         calloutId: obj?.data?.type === 'callout' && obj?.data?.id != null ? String(obj.data.id) : null,
-        measure: listed === 'measure' ? measureQuantity(obj, pageScale) : null,
+        measure: kind === 'measure' ? measureQuantity(obj, pageScale) : null,
         layerId,
         layerName: layerId ? (layerNames.get(layerId) || '') : '',
       });
@@ -266,7 +237,7 @@ export function countSurveyMarkers(byPage) {
     const objects = byPage[key]?.objects;
     if (!Array.isArray(objects)) continue;
     for (const obj of objects) {
-      if (obj && obj.visible !== false && !obj?.data?.helper && kindOf(obj) === 'surveyMarker') count += 1;
+      if (obj && obj.visible !== false && !obj?.data?.helper && markKindOf(obj) === 'surveyMarker') count += 1;
     }
   }
   return count;
@@ -363,13 +334,14 @@ export function groupMarkupRows(rows, { by = 'kind', labelFor = null } = {}) {
 
 /**
  * Totals of the measurements in `rows`, like with like (same kind, same
- * unit): [{ kind, name, unit, quantity, count }], in measure order.
+ * unit): [{ kind, name, unit, quantity, count }], in measure order. Angles
+ * are left out: corners added together say nothing about the takeoff.
  */
 export function markupTotals(rows) {
   const totals = new Map();
   for (const row of rows || []) {
     const m = row.measure;
-    if (!m || m.calibration) continue;
+    if (!m || m.calibration || m.dimension === 'angle') continue;
     const key = `${m.kind}|${m.unit}`;
     const item = totals.get(key) || { kind: m.kind, name: m.name, unit: m.unit, quantity: 0, count: 0 };
     item.quantity += m.quantity;
@@ -396,7 +368,7 @@ function csvCell(value) {
 export function markupRowsToCsv(rows, { labelFor = null, subjects = false, notes = false } = {}) {
   // Nightly 'mark-subject' adds Drawboard's Subject column: the mark's own
   // subject, else its kind. Nightly 'mark-note' adds a Note column.
-  const head = ['Page', 'Kind', ...(subjects ? ['Subject'] : []), 'Text', ...(notes ? ['Note'] : []), 'Colour', 'Author', 'Created', 'Quantity', 'Unit', 'Layer'];
+  const head = ['Page', 'Kind', ...(subjects ? ['Subject'] : []), 'Text', ...(notes ? ['Note'] : []), 'Color', 'Author', 'Created', 'Quantity', 'Unit', 'Layer'];
   const lines = [head.join(',')];
   for (const row of rows || []) {
     lines.push([

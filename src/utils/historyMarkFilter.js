@@ -14,6 +14,7 @@
  * (HISTORY_PAGE_SELECTION_EVENT, one per page layer: { pageNumber, items });
  * everything else here is pure and node-tested (tests/historyMarkFilter.test.mjs).
  */
+import { MARK_KIND_KEYS, markKindNoun } from './markKind.js';
 
 export const HISTORY_PAGE_SELECTION_EVENT = 'annotations:page-selection';
 
@@ -40,24 +41,8 @@ export function broadcastPageSelection(win, pageNumber, items, documentId = null
 // never more than this many extra pages for one pick (Load older still works).
 export const HISTORY_MARK_LOOKUP_MAX_PAGES = 8;
 
-const SINGULAR = {
-  rect: 'rectangle',
-  ellipse: 'ellipse',
-  line: 'line',
-  arrow: 'arrow',
-  polyline: 'polyline',
-  polygon: 'polygon',
-  cloud: 'cloud',
-  pen: 'pen stroke',
-  highlighter: 'highlighter stroke',
-  text: 'text box',
-  callout: 'callout',
-  counter: 'counter',
-  surveyMarker: 'Survey Marker',
-  image: 'image',
-  markup: 'text highlight',
-  mark: 'mark',
-};
+// Spaces and regions are not picked like marks; they read as "mark".
+const isMarkKey = (key) => MARK_KIND_KEYS.includes(key) && key !== 'space' && key !== 'region';
 
 function plural(word) {
   return /(x|s|sh|ch)$/.test(word) ? `${word}es` : `${word}s`;
@@ -71,7 +56,7 @@ export function normalizeSelectionItems(items) {
     const id = item?.id != null ? String(item.id) : '';
     if (!id || seen.has(id)) continue;
     seen.add(id);
-    out.push({ id, typeKey: SINGULAR[item?.typeKey] ? item.typeKey : 'mark' });
+    out.push({ id, typeKey: isMarkKey(item?.typeKey) ? item.typeKey : 'mark' });
   }
   return out;
 }
@@ -96,7 +81,7 @@ export function historyMarkFilterNoun(items) {
   const list = normalizeSelectionItems(items);
   if (list.length === 0) return 'this mark';
   const types = new Set(list.map((item) => item.typeKey));
-  const word = types.size === 1 ? SINGULAR[list[0].typeKey] : 'mark';
+  const word = types.size === 1 ? markKindNoun(list[0].typeKey) : 'mark';
   return list.length === 1 ? `this ${word}` : `these ${list.length} ${plural(word)}`;
 }
 

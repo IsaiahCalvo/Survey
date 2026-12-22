@@ -170,6 +170,23 @@ export function viewerBounds(phone = false) {
 }
 
 /**
+ * Runs `place` now and whenever that area can have changed: the window, or
+ * the tool rows over the page, which come and go with the tool and the pick
+ * (a card placed before the row came in sat under it). Returns the undo.
+ */
+export function watchViewerBounds(place) {
+  place();
+  window.addEventListener('resize', place);
+  const host = document.getElementById('chrome-sub-toolbar-host');
+  const observer = host && typeof ResizeObserver === 'function' ? new ResizeObserver(() => place()) : null;
+  observer?.observe(host);
+  return () => {
+    window.removeEventListener('resize', place);
+    observer?.disconnect();
+  };
+}
+
+/**
  * The phone's docked bar stands on whatever sits at the foot of the page: the
  * pinned dock when it shows, else the bottom bar (Pages). The page runs on
  * under the bottom bar, so without this the docked bar hid behind it.
@@ -900,7 +917,7 @@ export default function SelectionQuickBar({
     const alignLabel = { left: 'Align left', center: 'Align center', right: 'Align right' }[align] || 'Align left';
     groups.push(
       <span key="text" className="selection-quick-bar__group" data-selection-quick-kind="text">
-        {canTextColour && kindButton('textColour', 'Text colour', (
+        {canTextColour && kindButton('textColour', 'Text color', (
           <span className="selection-quick-bar__text-colour" aria-hidden="true">
             <span className="selection-quick-bar__text-colour-letter">A</span>
             <span className="selection-quick-bar__text-colour-bar" style={{ background: textColour.hex }} />
@@ -1176,7 +1193,7 @@ export default function SelectionQuickBar({
       data-side={kindPlace.side}
       style={kindPlace.style}
       role="dialog"
-      aria-label={{ fill: 'Fill', ends: 'Start and end', font: 'Font', textColour: 'Text colour' }[kindOpen]}
+      aria-label={{ fill: 'Fill', ends: 'Start and end', font: 'Font', textColour: 'Text color' }[kindOpen]}
       onMouseDown={(event) => event.stopPropagation()}
     >
       {kindOpen === 'fill' && paint?.fill && (

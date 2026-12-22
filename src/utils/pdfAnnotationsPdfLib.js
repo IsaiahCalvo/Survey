@@ -516,6 +516,7 @@ const stampExportedAppAnnotation = (pdfDoc, ref, { modified = null, created = nu
     subtype,
     appType: metadata.appType,
     hasCloudBorder,
+    markKind: metadata.flags?.markKind,
     // #1653: a tape is saved as pen ink; its subject is Tape, as Properties says.
     tape: metadata.data?.tape === true,
   })));

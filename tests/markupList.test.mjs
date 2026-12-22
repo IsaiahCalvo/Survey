@@ -73,7 +73,7 @@ test('CSV quotes and blocks spreadsheet formulas', () => {
     { pageNumber: 2, kindLabel: 'Text box', text: 'a, "b"', color: '#f00', authorId: null, createdAt: '' },
   ], { labelFor: (id) => (id ? 'You' : 'Unknown') });
   const lines = csv.trim().split('\r\n');
-  assert.equal(lines[0], 'Page,Kind,Text,Colour,Author,Created,Quantity,Unit,Layer');
+  assert.equal(lines[0], 'Page,Kind,Text,Color,Author,Created,Quantity,Unit,Layer');
   assert.equal(lines[1], "1,Text box,'=SUM(A1),,You,,,,");
   assert.equal(lines[2], '2,Text box,"a, ""b""",#f00,Unknown,,,,');
 });
@@ -183,12 +183,12 @@ test('the calibration line lists but stays out of the Length total', () => {
   assert.equal(lengthSum, 20);
 });
 
-test('a stamp lists with images and stamps, not text boxes', () => {
+test('a stamp lists as a stamp, not a text box', () => {
   const rows = buildMarkupRows({ 1: { objects: [
     { id: 'st', type: 'textbox', text: 'APPROVED', data: { stampPreset: 'approved' } },
     { id: 'tb', type: 'textbox', text: 'note' },
   ] } });
-  assert.equal(rows.find((r) => r.id === 'st').kind, 'image');
+  assert.equal(rows.find((r) => r.id === 'st').kind, 'stamp');
   assert.equal(rows.find((r) => r.id === 'tb').kind, 'text');
 });
 
@@ -239,8 +239,8 @@ test('Muse batch F: a tape strip lists as Tape, not Pen', async () => {
   const mod = await import('../src/utils/markupList.js');
   const kinds = mod.MARKUP_KINDS.map(([key]) => key);
   assert.ok(kinds.includes('tape'));
-  const src = (await import('node:fs')).readFileSync(new URL('../src/utils/markupList.js', import.meta.url), 'utf8');
-  assert.match(src, /if \(data\.tape === true\) return 'tape';/);
+  const [row] = mod.buildMarkupRows({ 1: { objects: [{ id: 't', type: 'path', tool: 'highlighter', data: { tape: true } }] } });
+  assert.equal(row.kind, 'tape');
 });
 
 test('Plot navigation links are omitted without dropping a genuine imported highlight', () => {
@@ -254,6 +254,6 @@ test('Plot navigation links are omitted without dropping a genuine imported high
     { id: 'actual-highlight', pdfAnnotationType: 'Highlight', type: 'text-markup', data: { type: 'text-markup', markupType: 'highlight' } },
   ];
   assert.deepEqual(buildMarkupRows({ 1: { objects } }).map(({ id, kind }) => [id, kind]), [
-    ['ink', 'pen'], ['survey-link', 'markup'], ['actual-highlight', 'markup'],
+    ['ink', 'pen'], ['survey-link', 'link'], ['actual-highlight', 'markup'],
   ]);
 });

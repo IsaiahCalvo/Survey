@@ -136,8 +136,8 @@ export default function HyperlinkDialog({
           onChange={setStyle}
         />
       </div>
-      <span style={DIALOG_LABEL_STYLE}>Colour</span>
-      <div role="group" aria-label="Colour" style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+      <span style={DIALOG_LABEL_STYLE}>Color</span>
+      <div role="group" aria-label="Color" style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
         {LINK_COLORS.map((c) => {
           const on = color.toLowerCase() === c.color.toLowerCase();
           return (

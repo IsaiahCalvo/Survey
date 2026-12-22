@@ -3605,7 +3605,7 @@ export function MobilePdfViewerToolRail({ bottomToolbarApi, leftRailApi, signedI
                 ) : (
                   <RailButton
                     key={tool.id}
-                    active={tool.toggle ? rulerOn : tool.picker === 'signature' ? signatureCardOpen : tool.picker ? stampPickerOpen : activeTool === tool.id}
+                    active={tool.toggle ? rulerOn : tool.picker === 'signature' ? signatureCardOpen : tool.picker ? stampPickerOpen : activeTool === tool.id && !stampPickerOpen && !signatureCardOpen}
                     icon={tool.icon}
                     glyph={SUBTOOL_GLYPH}
                     label={tool.label}

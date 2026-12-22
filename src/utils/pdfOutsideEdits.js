@@ -26,6 +26,7 @@
  *
  * Pure JS (no pdf-lib import); the Node test runner imports it directly.
  */
+import { markKindOf, markKindTitle } from './markKind.js';
 import { pdfAppAnnotationSnapshot } from './pdfAppAnnotationMetadata.js';
 
 export { OUTSIDE_EDIT_STALE_DATA_KEYS } from './pdfAppAnnotationMetadata.js';
@@ -98,14 +99,19 @@ const SUBJECT_BY_SUBTYPE = Object.freeze({
   Caret: 'Caret',
 });
 
+// Kinds the PDF subtype can't tell apart; the rest keep the PDF's own names.
+const NAMED_BY_KIND = new Set(['arrow', 'highlighter', 'tape', 'note', 'link', 'redaction', 'stamp', 'signature', 'image', 'equation', 'audioNote', 'measure']);
+
 /** A readable /Subj for a Survey mark ("Rectangle", "Arrow", "Cloud"...). */
-export function readableMarkSubject({ subtype = null, appType = null, hasCloudBorder = false, tape = false } = {}) {
+export function readableMarkSubject({ subtype = null, appType = null, hasCloudBorder = false, tape = false, markKind = null } = {}) {
   const type = String(appType || '').toLowerCase();
   if (tape) return 'Tape';
-  if (type === 'arrow') return 'Arrow';
-  if (hasCloudBorder) return 'Cloud';
-  if (type === 'highlighter' || type === 'highlight') return 'Highlight';
+  if (type === 'highlight') return 'Highlight';
   if (type === 'survey-marker' || type === 'surveymarker') return 'Survey Marker';
+  // What the app calls it (a stamp is a FreeText, a highlighter stroke Ink).
+  const kind = markKind || markKindOf(null, appType);
+  if (NAMED_BY_KIND.has(kind)) return markKindTitle(kind);
+  if (hasCloudBorder) return 'Cloud';
   return SUBJECT_BY_SUBTYPE[String(subtype || '').replace(/^\//, '')] || 'Annotation';
 }
 

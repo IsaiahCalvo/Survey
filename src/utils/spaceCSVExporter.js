@@ -1,6 +1,10 @@
 import { escapeCSVValue } from './csvValue.js';
 import { normalizePageRegions } from './annotationVisibilityRules.js';
+import { markKindOf, markKindTitle } from './markKind.js';
 import { regionContainsPoint } from './regionMath.js';
+import { getAnnotationWorldAABB } from './svgBoundingBox.js';
+
+const fixed = (value) => (Number.isFinite(value) ? value.toFixed(2) : '');
 
 export function buildSpaceCSVContent(space, annotationsByPage) {
   const headers = [
@@ -21,10 +25,12 @@ export function buildSpaceCSVContent(space, annotationsByPage) {
       if (!object) return;
       const objectSpaceId = object.spaceId || null;
       if (space.id && objectSpaceId && objectSpaceId !== space.id) return;
-      const width = (object.width || 0) * (object.scaleX || 1);
-      const height = (object.height || 0) * (object.scaleY || 1);
-      const centerX = (object.left || 0) + width / 2;
-      const centerY = (object.top || 0) + height / 2;
+      // The box Properties shows. Ink keeps left and top 0 and its place in its
+      // path, so its own numbers put every stroke in the page's corner: out of
+      // every region, and 0.00 in the file.
+      const { left, top, width, height } = getAnnotationWorldAABB(object);
+      const centerX = left + width / 2;
+      const centerY = top + height / 2;
       if (mode === 'region' && regions.length > 0) {
         const inRegion = regions.some((region) => regionContainsPoint(centerX, centerY, region, 1));
         if (!inRegion) return;
@@ -35,12 +41,12 @@ export function buildSpaceCSVContent(space, annotationsByPage) {
         escapeCSVValue(pageNumber),
         escapeCSVValue(mode),
         escapeCSVValue(regions.length),
-        escapeCSVValue(object.type || ''),
+        escapeCSVValue(markKindTitle(markKindOf(object))),
         escapeCSVValue(object.id || ''),
-        escapeCSVValue(typeof object.left === 'number' ? object.left.toFixed(2) : object.left || ''),
-        escapeCSVValue(typeof object.top === 'number' ? object.top.toFixed(2) : object.top || ''),
-        escapeCSVValue(width ? width.toFixed(2) : ''),
-        escapeCSVValue(height ? height.toFixed(2) : ''),
+        escapeCSVValue(fixed(left)),
+        escapeCSVValue(fixed(top)),
+        escapeCSVValue(width ? fixed(width) : ''),
+        escapeCSVValue(height ? fixed(height) : ''),
         escapeCSVValue(object.stroke || ''),
         escapeCSVValue(object.fill || ''),
         escapeCSVValue(object.strokeWidth || ''),

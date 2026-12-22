@@ -101,6 +101,7 @@ import {
   MEASURE_SCALES_META_KEY,
   applyMeasureEdit,
   applyPageScale,
+  convertMeasureDepth,
   getMeasureKind,
   loadMeasureDepth,
   rememberMeasureDepth,
@@ -112,6 +113,11 @@ import {
   rememberRecentMeasureScale,
   isValidMeasureScale,
 } from './utils/measure/measureScale.js';
+import {
+  MEASURE_SCALE_HISTORY_TYPE,
+  applyMeasureScaleAction,
+  measureScaleActionOf,
+} from './utils/measure/measureScaleHistory.js';
 import LightweightAnnotationOverlay from './components/LightweightAnnotationOverlay';
 import { useDocumentThumbnailCapture } from './hooks/useDocumentThumbnailCapture';
 import NewColumnsModal from './components/NewColumnsModal';
@@ -148,7 +154,7 @@ import RulerLayer from './components/RulerLayer.jsx';
 import { toggleRuler, useRulerOn } from './utils/ruler.js';
 import { arrangeDrawTools, rulerGroup } from './utils/suiteToolGroups.js';
 import { suiteLinePick } from './utils/suiteOpacity.js';
-import { planMeasureGroupArm, planSetupCancel, shouldCloseToolRow, toolRowHoldEnds } from './utils/toolSetupStep.js';
+import { RESTING_TOOLS, planMeasureGroupArm, planSetupCancel, shouldCloseToolRow, toolRowHoldEnds } from './utils/toolSetupStep.js';
 import { deviceCanHover, isTextSelectionCaptureTool, markTakesPanTextHover, shouldMountPanTextLayer } from './utils/panTextSelect.js';
 import { copyTextSelection } from './utils/textSelectionQuickMenu.js';
 import ApplyRedactionsModal from './components/ApplyRedactionsModal';
@@ -3650,8 +3656,10 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
     // page menu) ends Highlight text, even when it lands on 'text-select'.
     if (!keepTextHighlight) setTextHighlightMode(false);
     toolSwitchRequestRef.current = source && typeof next === 'string' ? { tool: next, source } : null;
-    // Any tool press (Pan and Select included) ends a held tool row.
+    // Any tool press (Pan and Select included) ends a held tool row, and puts
+    // the Stamp and Signature cards away: they belong to the tool left behind.
     setToolRowHold(null);
+    closeInsertCards();
     try {
       const requested = typeof next === 'function' ? '(updater-fn)' : String(next);
       const from = activeToolRef.current;
@@ -5451,7 +5459,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
       // A copied callout that already has an author keeps it (never-overwrite),
       // matching the serializer's guard for every other annotation type.
       ...(user?.id && !getAnnotationAuthorId(clipboardCallout)
-        ? { meta: { ...(clipboardCallout.meta || {}), authorId: user.id } }
+        ? { meta: { ...(clipboardCallout.meta || {}), authorId: user.id, createdAt: new Date().toISOString() } }
         : {}),
     };
 
@@ -6101,6 +6109,12 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
       setActiveCategoryDropdown(null);
     }
   }, [activeTool, activeCategoryDropdown, showSurveyPanel, toolRowHold]);
+  // #2144: a tool armed any other way (a tool row, a group button) closes the
+  // Stamp and Signature cards too. Not Pan or Select: a dropped stamp goes to
+  // Select by itself, and its card stays up for the next one.
+  useEffect(() => {
+    if (measureMode || !RESTING_TOOLS.includes(activeTool)) closeInsertCards();
+  }, [activeTool, measureMode]);
   // A mark picked while the row is held ends the hold (only a new pick: one
   // already up when the row was held does not).
   const toolRowHoldPickRef = useRef(null);
@@ -13925,7 +13939,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
       // re-stamp risk on the next push). Only when the chain is fully empty
       // (true CREATE); never overwrites an existing author.
       ...(user?.id && !getAnnotationAuthorId(rawCallout)
-        ? { meta: { ...(rawCallout.meta || {}), authorId: user.id } }
+        ? { meta: { ...(rawCallout.meta || {}), authorId: user.id, createdAt: new Date().toISOString() } }
         : {}),
       style: {
         ...rawCallout.style,
@@ -14506,6 +14520,12 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
   const surveyMarkerFamilyCompanionRef = useRef(null);
   const commitSurveyMarkerFamilyPatchRef = useRef(null);
   const applySurveyMarkerFamilyActionRef = useRef(null);
+  // One action that saves several pages (a scale for all pages): while this
+  // holds a list, each page's step is put in it instead of on the Undo stack,
+  // and the caller pushes them as one step.
+  const historyStepCollectorRef = useRef(null);
+  // Undo / Redo of a page scale (utils/measure/measureScaleHistory.js).
+  const applyMeasureScaleActionRef = useRef(null);
   // w55: Undo/Redo that changes a page out of view takes the reader there,
   // like the Yjs lane always did (Phase 29) — otherwise a press changes
   // something off-screen and the next press undoes a second step unseen.
@@ -14578,7 +14598,9 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
       scopedAction,
       jsonEqual,
     );
-    if (changedSurveyMarkerIds.length > 0 && !pagesChanged) return 'applied';
+    const scaleAction = measureScaleActionOf(scopedAction);
+    const scaleChanged = scaleAction ? Boolean(applyMeasureScaleActionRef.current?.(scaleAction)) : false;
+    if ((changedSurveyMarkerIds.length > 0 || scaleChanged) && !pagesChanged) return 'applied';
     // w37: a step that no longer changes what the pages show (its mark was
     // deleted by someone else, or already changed back) is not a step: the
     // press moves on to the next one instead of doing nothing visible.
@@ -28761,6 +28783,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
   // Insert: the last Insert tool that stays armed, if its button is shown;
   // else the first one shown; with none, the row just opens.
   const handleArmToolGroup = useCallback((group) => {
+    closeInsertCards();
     if (group === 'measure') {
       setActiveCategoryDropdown('measure');
       // Nightly 'suite-match': a last kind with a setup card (Wall area,
@@ -30125,6 +30148,10 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
     const familyCompanion = surveyMarkerFamilyCompanionRef.current;
     surveyMarkerFamilyCompanionRef.current = null;
     if (!action || isUndoingRef.current) return;
+    if (historyStepCollectorRef.current) {
+      historyStepCollectorRef.current.push(action);
+      return;
+    }
     const viewerId = yjsUndoCtx?.userId || user?.id || deviceHistoryViewerIdRef.current || null;
     const ownerScopedAction = filterAnnotationHistoryActionByOwner(
       action,
@@ -30716,6 +30743,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
       // and cleared by the push below).
       historyFoldIntoCreateRef.current = normalizedSaveContext?.foldIntoCreateOf || null;
       const coversWholeGesture = Boolean(surveyMarkerFamilyCompanionRef.current)
+        || Boolean(historyStepCollectorRef.current)
         || Boolean(previewBaseline && !isEraserCommit);
       const localTopBefore = localAnnotationUndoRef.current[localAnnotationUndoRef.current.length - 1];
       if (previewBaseline && !isEraserCommit) {
@@ -30734,7 +30762,8 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
       // would be taken mid-gesture and without the markers, so on a document
       // without the CRDT layer one Undo put back only part of the selection.
       localStepCoversGesture = coversWholeGesture
-        && localAnnotationUndoRef.current[localAnnotationUndoRef.current.length - 1] !== localTopBefore;
+        && (Boolean(historyStepCollectorRef.current)
+          || localAnnotationUndoRef.current[localAnnotationUndoRef.current.length - 1] !== localTopBefore);
       historyFoldIntoCreateRef.current = null;
     }
     if (!shouldSkipCheckpointByPolicy) {
@@ -40328,12 +40357,14 @@ ${pageBlocks}
   }, []);
   // Apply a scale to one page or all pages: save it in the document meta (so
   // a page with no measurements keeps it), re-stamp every measurement on the
-  // pages it covers (labels follow, one undo step per page) and keep a
-  // calibration line as a Length measurement.
+  // pages it covers (labels follow) and keep a calibration line as a Length
+  // measurement. All of it, every page and the saved scale, is ONE undo step.
   const applyMeasureScale = useCallback((scale, { allPages = false, setDefault = false, resetOwn = false } = {}) => {
     const dialog = measureScaleDialog;
     setMeasureScaleDialog(null);
     if (!dialog || !scale) return;
+    const metaBefore = measureScaleMetaRef.current;
+    const metaWithDefault = measureScaleMetaWithDefaultRef.current;
     if (setDefault && measurePlusOn) {
       saveDefaultMeasureScale(scale);
       setMeasureDefaultScale(scale);
@@ -40347,23 +40378,62 @@ ${pageBlocks}
     const pages = allPages
       ? [...new Set([pageNumber, ...Object.keys(byPage).map(Number)])]
       : [pageNumber];
-    for (const page of pages) {
-      const pageJson = byPage[page] || { objects: [] };
-      // The kept calibration line says so, so the Markups list keeps it out
-      // of the Length total.
-      const extra = line && page === pageNumber
-        ? [{ ...line, data: { ...(line.data || {}), measure: { ...(line.data?.measure || {}), calibration: true } } }]
-        : [];
-      const hasMeasures = (pageJson.objects || []).some((o) => o?.data?.measure);
-      if (!hasMeasures && !extra.length) continue;
-      handleSaveAnnotationsWithTextMarkupAtomicity(
-        page,
-        applyPageScale(pageJson, scale, extra, { resetOwn: measurePlusOn && resetOwn }),
-        { source: 'measure:set-scale', tool: 'line' },
-      );
+    const scaleBefore = pageScaleFromObjects(byPage[pageNumber]?.objects) || metaScaleForPage(metaWithDefault, pageNumber);
+    // The depth the armed Wall area / Volume tool draws with stays the same size.
+    setMeasureDepth((depth) => convertMeasureDepth(depth, scaleBefore, scale));
+    const steps = [];
+    historyStepCollectorRef.current = steps;
+    try {
+      for (const page of pages) {
+        const pageJson = byPage[page] || { objects: [] };
+        // The kept calibration line says so, so the Markups list keeps it out
+        // of the Length total.
+        const extra = line && page === pageNumber
+          ? [{ ...line, data: { ...(line.data || {}), measure: { ...(line.data?.measure || {}), calibration: true } } }]
+          : [];
+        const hasMeasures = (pageJson.objects || []).some((o) => o?.data?.measure);
+        if (!hasMeasures && !extra.length) continue;
+        handleSaveAnnotationsWithTextMarkupAtomicity(
+          page,
+          applyPageScale(pageJson, scale, extra, { resetOwn: measurePlusOn && resetOwn, fromScale: metaScaleForPage(metaWithDefault, page) }),
+          { source: 'measure:set-scale', tool: 'line' },
+        );
+      }
+    } finally {
+      historyStepCollectorRef.current = null;
     }
+    pushLocalAnnotationHistoryAction({
+      type: 'fabric:document-batch',
+      actions: [...steps, {
+        type: MEASURE_SCALE_HISTORY_TYPE,
+        pageNumber,
+        allPages,
+        before: metaBefore,
+        after: nextMeta,
+        from: scaleBefore,
+        to: scale,
+        ...(setDefault && measurePlusOn ? { defaultBefore: measureDefaultScale, defaultAfter: scale } : {}),
+      }],
+    });
     if (measureMode === 'calibrate') setMeasureMode('length');
-  }, [handleSaveAnnotationsWithTextMarkupAtomicity, measureMode, measureScaleDialog, measurePlusOn]);
+  }, [handleSaveAnnotationsWithTextMarkupAtomicity, measureDefaultScale, measureMode, measureScaleDialog, measurePlusOn, pushLocalAnnotationHistoryAction]);
+  // Undo / Redo of the above: the document's saved scales go back too, so a
+  // page with nothing measured on it follows. True when they changed.
+  applyMeasureScaleActionRef.current = (action) => {
+    const before = measureScaleMetaRef.current;
+    const next = applyMeasureScaleAction(before, action);
+    setMeasureDepth((depth) => convertMeasureDepth(depth, action.from, action.to));
+    const defaultChanged = 'defaultAfter' in action;
+    if (defaultChanged) {
+      saveDefaultMeasureScale(action.defaultAfter);
+      setMeasureDefaultScale(action.defaultAfter);
+    }
+    if (JSON.stringify(next) === JSON.stringify(normalizeMeasureScaleMeta(before))) return defaultChanged;
+    measureScaleMetaRef.current = next;
+    setMeasureScaleMeta(next);
+    pagePresentationMetaSetRef.current?.(MEASURE_SCALES_META_KEY, next, 'local');
+    return true;
+  };
 
   if (pdfLoadError) {
     const docName = pdfDisplayName || 'this document';
@@ -43820,6 +43890,13 @@ ${pageBlocks}
                       if (next) setActiveToolLogged('text-select', { source: 'toolbar', keepTextHighlight: true });
                       setTextHighlightMode(next ? t.highlightMode : false);
                       return;
+                    }
+                    // Stamp and Signature are placed from their card: the tool
+                    // armed before lets go, so one Insert button is lit, and the
+                    // row stays open.
+                    if (t.picker && subRowCategory === 'insert') {
+                      setToolRowHold('insert');
+                      setActiveTool('pan');
                     }
                     if (t.picker === 'signature') {
                       if (stampPickerOpen) setStampPickerOpen(false);
