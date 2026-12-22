@@ -191,12 +191,15 @@ function CommitText({ value, onCommit, multiline = false, placeholder, label, di
 function ItemDetail({
   item, kind, lookup, members, documents, userId, canEdit, canDelete, phone, project, photosOn = false,
   onUpdate, onClose, onDuplicate, onArchive, onUnarchive, onDelete, onOpenDocument,
+  hiddenComments, onDeleteComment,
 }) {
   const tip = useTooltip();
   const [tab, setTab] = useState('discussion');
   const [menu, setMenu] = useState(null);
   const [events, setEvents] = useState([]);
-  const [comments, setComments] = useState([]);
+  const [loadedComments, setComments] = useState([]);
+  // A deleted comment hides at once, while its Undo is up.
+  const comments = useMemo(() => loadedComments.filter((c) => !hiddenComments?.has(c.id)), [loadedComments, hiddenComments]);
   const [commentStatus, setCommentStatus] = useState('loading');
   const [activityFailed, setActivityFailed] = useState(false);
   const [commentDraft, setCommentDraft] = useState('');
@@ -454,11 +457,7 @@ function ItemDetail({
                     className="hub-icon-btn"
                     aria-label="Delete comment"
                     {...tip('Delete comment')}
-                    onClick={async () => {
-                      const res = await deleteItemComment(c.id);
-                      if (res.error) showToast('Survey could not delete that comment.', 'error');
-                      else setComments((cur) => cur.filter((x) => x.id !== c.id));
-                    }}
+                    onClick={() => onDeleteComment(c.id)}
                   ><Icon name="trash" size={12} /></button>
                 )}
               </div>
@@ -576,6 +575,7 @@ export default function ProjectItemsPanel({
   const createInFlightRef = useRef(false);
   const [hiddenIds, setHiddenIds] = useState(() => new Set()); // deleted, Undo still open
   const hideOwnerRef = useRef(new Map()); // id -> the delete that hid it
+  const [hiddenComments, setHiddenComments] = useState(() => new Set());
   const [width, setWidth] = useState(1000);
   const rootRef = useRef(null);
   const listRef = useRef(null);
@@ -715,6 +715,27 @@ export default function ProjectItemsPanel({
     }, 5000);
   };
 
+  /* A comment's delete waits 5 s for Undo too (#2551). It lives here, not in
+     the details, so Undo still works after the details close. Once sent, the
+     id stays hidden: an open thread never shows the comment again. */
+  const deleteComment = (id) => {
+    let undone = false;
+    setHiddenComments((cur) => new Set(cur).add(id));
+    const unhide = () => setHiddenComments((cur) => { const n = new Set(cur); n.delete(id); return n; });
+    const undo = () => { undone = true; unhide(); };
+    const toastId = showToast('Comment deleted', 'info', {
+      action: { label: 'Undo', id, onClick: undo },
+      onEvict: undo,
+      duration: 5000,
+    });
+    setTimeout(async () => {
+      dismissToast(toastId);
+      if (undone) return;
+      const res = await deleteItemComment(id);
+      if (res.error) { unhide(); showToast('Survey could not delete that comment.', 'error'); }
+    }, 5000);
+  };
+
   const duplicateItem = async (item) => {
     const res = await data.duplicate(item);
     if (res.stale) return;
@@ -808,6 +829,7 @@ export default function ProjectItemsPanel({
       canEdit={canEdit} canDelete={canDelete} phone={!split} project={project} photosOn={photosOn}
       onUpdate={data.update} onClose={closeDetails} onDuplicate={duplicateItem}
       onArchive={archiveIds} onUnarchive={unarchiveIds} onDelete={deleteIds} onOpenDocument={onOpenDocument}
+      hiddenComments={hiddenComments} onDeleteComment={deleteComment}
     />
   );
   const detailSheet = (
