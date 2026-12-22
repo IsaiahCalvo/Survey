@@ -17,7 +17,7 @@
  */
 import { useContext, useEffect, useState } from 'react';
 import { AuthContext } from '../contexts/AuthContext';
-import { RECOVERY_SESSION_GRACE_MS, recoveryLinkAtBoot, resolveRecoveryPhase, validateNewPassword } from './authFlow';
+import { RECOVERY_SESSION_GRACE_MS, cameFromOtherEmailLink, recoveryLinkAtBoot, resolveRecoveryPhase, validateNewPassword } from './authFlow';
 import PasswordRequirements from './PasswordRequirements';
 import TurnstileWidget, { TURNSTILE_ENABLED } from './TurnstileWidget';
 import { C } from '../uiPalette';
@@ -46,6 +46,9 @@ export default function ResetPasswordPage() {
   const [error, setError] = useState('');
   const [graceElapsed, setGraceElapsed] = useState(false);
   const [linkInUrl] = useState(recoveryLinkAtBoot);
+  // A late confirm link lands here too (main.jsx), so the words can't say
+  // "reset link" to somebody who just made an account.
+  const [otherLink] = useState(() => typeof window !== 'undefined' && cameFromOtherEmailLink(window.location.search));
   // Cloudflare Turnstile — the "request a new link" call hits /recover, a
   // captcha-protected endpoint. Set-new-password (updateUser) is not gated.
   const [captchaToken, setCaptchaToken] = useState('');
@@ -123,23 +126,25 @@ export default function ResetPasswordPage() {
 
   const heading = (() => {
     switch (phase) {
-      case 'checking': return 'Checking your reset link…';
+      case 'checking': return otherLink ? 'Checking your link…' : 'Checking your reset link…';
       case 'ready': return 'Choose a new password';
       case 'success': return 'Password updated';
       case 'link-sent': return 'New link sent';
       case 'invalid':
-      default: return 'This reset link is no longer valid';
+      default: return otherLink ? 'This link is no longer valid' : 'This reset link is no longer valid';
     }
   })();
 
   const description = (() => {
     switch (phase) {
-      case 'checking': return 'Validating your password reset link. One moment…';
+      case 'checking': return otherLink ? 'One moment…' : 'Validating your password reset link. One moment…';
       case 'ready': return `Set a new password${session?.user?.email ? ` for ${session.user.email}` : ''}. You'll stay signed in after saving.`;
       case 'success': return 'Your password has been changed. Use it the next time you sign in.';
-      case 'link-sent': return `If an account exists for ${resendEmail}, a fresh reset link is on its way. Check your email.`;
+      case 'link-sent': return `If an account exists for ${resendEmail}, a ${otherLink ? 'new' : 'fresh reset'} link is on its way. Check your email.`;
       case 'invalid':
-      default: return 'The link may have expired or already been used. Enter your email and we\'ll send you a new one.';
+      default: return otherLink
+        ? 'It may have expired or already been used. If you already confirmed your email, go back to Survey and sign in. If not, enter your email and we\'ll send a link that confirms it and lets you choose a password.'
+        : 'The link may have expired or already been used. Enter your email and we\'ll send you a new one.';
     }
   })();
 
@@ -173,7 +178,7 @@ export default function ResetPasswordPage() {
         <div style={{ padding: '20px 22px 14px', borderBottom: `1px solid ${C.rule}`, display: 'flex', alignItems: 'center', gap: 12 }}>
           <span style={{ width: 4, height: 32, background: accent, borderRadius: 2, flex: 'none' }} />
           <div style={{ flex: 1, minWidth: 0 }}>
-            <div style={{ fontSize: 11, color: C.muted, fontWeight: 600 }}>Survey · Reset password</div>
+            <div style={{ fontSize: 11, color: C.muted, fontWeight: 600 }}>{otherLink ? 'Survey · Email link' : 'Survey · Reset password'}</div>
             <div style={{ fontSize: 18, fontWeight: 700, letterSpacing: '-0.015em', marginTop: 4 }}>{heading}</div>
           </div>
         </div>
