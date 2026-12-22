@@ -339,7 +339,7 @@ import { triageCandidateDelete, markPendingDelete, clearPendingDeleteMark } from
 import { RECENCY, classifyWorkbookRecency, latestAppExportStamp, readWorkbookExportStamp, staleAutoSkipMessage, staleManualConfirmText } from './services/excelImportRecencyGuard';
 import { buildMarkerRowValues, resolveMarkerModuleData } from './services/markerRowValues';
 import { excelLockFilePath, isOwnerFileFor, parentDir } from './services/excelLockFile';
-import { reviewReasonMessage } from './services/excelReviewMessages';
+import { reviewReasonMessage, rowsNeedYourChoice, serverOutcomeReason } from './services/excelReviewMessages';
 import { selectUnplacedRows, isWholeChangeSetHeld, unplacedRowKey } from './services/excelUnplacedRows';
 import { applyExcelFieldsToMarker, applyExcelValuesToMarker, excelFieldsForConflictChoice } from './services/excelConflictResolve';
 import { makeTombstone, addTombstone, removeTombstone, purgeExpired } from './services/surveyMarkerTrash';
@@ -18719,7 +18719,10 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
           unauthorized: 'You’re signed out or not allowed to edit this survey. Sign in and try again.',
         };
         const friendly = SYNC_REJECT_MESSAGES[result.error];
-        showToast(friendly || `Excel sync rejected: ${result.error}.`, 'error');
+        // A server sentence (with spaces) is for the person; a code like
+        // apply_failed or supabase-js's "Edge Function…" is not.
+        const sentence = /\s/.test(result.error) && !/edge function/i.test(result.error) ? result.error : null;
+        showToast(friendly || sentence || 'Couldn’t read the changes from Excel, so nothing changed in the survey. Check your connection and try again.', 'error');
         return true;
       }
 
@@ -18806,7 +18809,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
           rowIndex: null,
           itemName: null,
           ...describeOutcomeRow(o.opId),      // sheetName / sheetRowNumber / itemName (KAL-292)
-          reason: o.outcome,                  // 'review' | 'stale' | ...
+          reason: serverOutcomeReason(o),     // 'candidate-delete' | 'stale' | ...
           markerId: o.markerAnnotationId || null,
           opUuid: o.opUuid || null,           // resolve action keys off this (R2#4)
         }));
@@ -18872,7 +18875,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
         } catch { /* non-fatal: token is durable server-side; flush retries */ }
       }
 
-      const reviewNote = reviewItems.length > 0 ? ` ${reviewItems.length} row(s) need your choice.` : '';
+      const reviewNote = reviewItems.length > 0 ? ` ${rowsNeedYourChoice(reviewItems.length)}` : '';
       showToast(`Excel sync complete.${reviewNote}`, reviewItems.length > 0 ? 'info' : 'success');
       return true;
     } catch (err) {
@@ -19547,12 +19550,12 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
     if (updatesCount > 0 || deletionsCount > 0) {
       setSurveyMarkers(newSurveyMarkers);
       markExcelSyncCheckpoint(templateToUse, newSurveyMarkers);
-      const reviewNote = importReviewItems.length > 0 ? ` ${importReviewItems.length} row(s) need your choice.` : '';
+      const reviewNote = importReviewItems.length > 0 ? ` ${rowsNeedYourChoice(importReviewItems.length)}` : '';
       showToast(`Sync complete! Updated ${updatesCount} items, deleted ${deletionsCount} items.${reviewNote}`, 'success');
     } else {
       markExcelSyncCheckpoint(templateToUse, newSurveyMarkers);
       const reviewNote = importReviewItems.length > 0
-        ? `Sync complete! ${importReviewItems.length} row(s) need your choice.`
+        ? `Sync complete! ${rowsNeedYourChoice(importReviewItems.length)}`
         : 'Sync complete! No changes found.';
       showToast(reviewNote, 'info');
     }
