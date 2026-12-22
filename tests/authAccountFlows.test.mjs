@@ -126,6 +126,19 @@ test('an explicit Turnstile key overrides either channel and a blank key disable
   }
 });
 
+// Dec 22 (KAL-974): the live sign-in on survey.kalvoe.com showed Cloudflare's
+// red "Unable to connect to website" box, because the key is not on file there.
+test('the Turnstile check shows only on addresses its key covers', () => {
+  for (const host of ['surveytool.app', 'www.surveytool.app', 'localhost', '127.0.0.1']) {
+    assert.equal(isTurnstileEnabled(DEFAULT_TURNSTILE_SITE_KEY, host), true, host);
+  }
+  for (const host of ['survey.kalvoe.com', 'notsurveytool.app', 'surveytool.app.example.com', '']) {
+    assert.equal(isTurnstileEnabled(DEFAULT_TURNSTILE_SITE_KEY, host), false, host || 'file://');
+  }
+  assert.equal(isTurnstileEnabled('1x00000000000000000000AA', 'survey-nightly.kalvoe.com'), true);
+  assert.equal(isTurnstileEnabled('', 'surveytool.app'), false);
+});
+
 test('dev auth bootstrap is machine-persistent, exact-owner-only, and server-side', () => {
   assert.match(VITE_CONFIG_SOURCE, /\.config', 'survey', 'dev-auth\.env'/);
   assert.match(VITE_CONFIG_SOURCE, /email\.toLowerCase\(\) !== relay\.email\.toLowerCase\(\)/);
@@ -155,9 +168,13 @@ test('manual dev sign-out persists and only explicit owner sign-in re-enables au
   );
   assert.match(signOutBlock, /setDevAuthAutoLoginSuppressed\(true\)/);
   assert.ok(
-    signOutBlock.indexOf('setDevAuthAutoLoginSuppressed(true)') < signOutBlock.indexOf('supabase.auth.signOut()'),
+    signOutBlock.indexOf('setDevAuthAutoLoginSuppressed(true)') < signOutBlock.indexOf("supabase.auth.signOut({ scope: 'local' })"),
     'sign-out suppression must persist before the network call and reload',
   );
+
+  // Settings says "Sign out of Survey on this device"; a plain signOut() would
+  // end the account's sessions on every device.
+  assert.doesNotMatch(signOutBlock, /auth\.signOut\(\)/);
 
   const signInBlock = AUTH_CONTEXT_SOURCE.slice(
     AUTH_CONTEXT_SOURCE.indexOf('const signIn = async'),
@@ -172,7 +189,7 @@ test('Turnstile widget has a development-only, fully configured relay suppressio
   assert.match(AUTH_MODAL_SOURCE, /TURNSTILE_ENABLED && captchaMode/);
   const widgetSource = readFileSync(new URL('../src/components/TurnstileWidget.jsx', import.meta.url), 'utf8');
   assert.match(widgetSource, /import\.meta\.env\.DEV[\s\S]*__DEV_AUTH_RELAY_ENABLED__/);
-  assert.match(widgetSource, /isTurnstileEnabled\(TURNSTILE_SITE_KEY\)[\s\S]*!DEV_AUTH_RELAY_ENABLED/);
+  assert.match(widgetSource, /isTurnstileEnabled\(TURNSTILE_SITE_KEY, globalThis\.location\?\.hostname\)[\s\S]*!DEV_AUTH_RELAY_ENABLED/);
 });
 
 // --- wiring: /reset-password route + page -----------------------------------
