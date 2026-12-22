@@ -121,6 +121,15 @@ export function createLiveTalk({ call, makeToolbox, onEvent = () => {}, open = o
     if (link?.channel?.readyState === 'open') link.channel.send(JSON.stringify(event));
   };
 
+  // Hung up after a tool already changed the drawing: the changes still go
+  // to the chat, so they can be seen and undone (#2235).
+  const flushChanges = () => {
+    if (!pending.changes.length) return;
+    onEvent({ type: 'reply', text: said, ...pending, cancelled: true });
+    said = '';
+    pending = { changes: [], summary: null, offers: [], choice: null };
+  };
+
   const runCalls = async (calls, turnCall) => {
     for (const c of calls) {
       if (turnCall !== callNo) return;
@@ -135,6 +144,7 @@ export function createLiveTalk({ call, makeToolbox, onEvent = () => {}, open = o
       if (result.summary) pending.summary = result.summary;
       if (result.offer) pending.offers.push(result.offer);
       if (result.choice) pending.choice = result.choice;
+      if (turnCall !== callNo) { flushChanges(); return; }
       send({
         type: 'conversation.item.create',
         item: { type: 'function_call_output', call_id: c.call_id, output: result.isError ? `Error: ${result.content}` : String(result.content ?? '') },
@@ -290,6 +300,7 @@ export function createLiveTalk({ call, makeToolbox, onEvent = () => {}, open = o
         const id = liveId;
         liveId = null;
         setState('off');
+        flushChanges();
         // A failed end leaves the session's hold on the shared monthly
         // budget, so try again a few times (#1912).
         for (let attempt = 0; id && attempt < END_TRIES; attempt += 1) {
