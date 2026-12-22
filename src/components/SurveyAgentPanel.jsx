@@ -1873,7 +1873,7 @@ export default function SurveyAgentPanel({
         {thinking && (
           <div className="survey-agent__msg is-agent is-thinking" role="status">
             <span className="survey-agent__badge is-spinning" aria-hidden="true"><SparkleIcon /></span>
-            <span className="survey-agent__shimmer">{transcribing ? 'Listening back...' : 'Working...'}</span>
+            <span className="survey-agent__shimmer">{transcribing ? 'Writing that down...' : 'Working...'}</span>
           </div>
         )}
       </div>
