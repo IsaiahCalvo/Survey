@@ -26,15 +26,16 @@ function randomFrom(seed) {
   };
 }
 
+// Sign-ins are the player's own, and no server functions run on either machine.
 export function readRecording(file) {
   const actions = JSON.parse(fs.readFileSync(file, 'utf8')).actions
-    .map(({ name, calls = [] }) => ({ weight: ACTION_MIX[name] || 0, calls: calls.filter((call) => !call.path.startsWith('/auth/v1/token')) }))
+    .map(({ name, calls = [] }) => ({ weight: ACTION_MIX[name] || 0, calls: calls.filter((call) => !/^\/(auth\/v1\/token|functions)/.test(call.path)) }))
     .filter(({ weight, calls }) => weight && calls.length);
   if (!actions.length) throw new Error(`no calls in ${file}; run run.mjs --label recorded --record first`);
   return actions;
 }
 
-/** Signs in and returns `play(rate, minutes)`. `keys` holds the target's own two keys. */
+/** Signs in and returns `check()` and `play(rate, minutes)`. `keys` holds the target's own two keys. */
 export async function openPlayer({ url, keys, actions, seed = 1 }) {
   const random = randomFrom(seed);
   const weights = actions.reduce((sum, { weight }) => sum + weight, 0);
@@ -70,6 +71,24 @@ export async function openPlayer({ url, keys, actions, seed = 1 }) {
     return { ...rest, apikey: keys.anon, ...(role ? { authorization: role === 'authenticated' ? bearer : `Bearer ${keys.anon}` } : {}) };
   };
 
+  // Every recorded call once, slowly. None is refused on the local stack, so a
+  // refusal means the copy lacks something and the machine would do less work.
+  const check = async () => {
+    const refused = new Map();
+    const seen = new Set();
+    for (const call of actions.flatMap(({ calls }) => calls)) {
+      const key = `${call.method} ${call.path} ${call.body || ''}`;
+      if (seen.has(key)) continue;
+      seen.add(key);
+      const res = await fetch(url + call.path, { method: call.method, headers: headersFor(call.headers), body: call.body ? Buffer.from(call.body, 'base64') : undefined, signal: AbortSignal.timeout(GIVE_UP_MS) });
+      const text = await res.text();
+      if (res.status < 400) continue;
+      const kind = `${call.method} ${call.path.split('?')[0].replace(/[0-9a-f]{8}-[0-9a-f-]{27}/g, '…')} ${res.status} ${text.slice(0, 160)}`;
+      refused.set(kind, (refused.get(kind) || 0) + 1);
+    }
+    return { calls: seen.size, refused: [...refused].map(([kind, count]) => `${count} x ${kind}`) };
+  };
+
   const play = async (rate, minutes) => {
     const waits = [];
     const statuses = {};
@@ -102,5 +121,5 @@ export async function openPlayer({ url, keys, actions, seed = 1 }) {
     };
   };
   const close = async () => { clearInterval(renew); await client.removeAllChannels(); };
-  return { play, close };
+  return { play, check, close };
 }

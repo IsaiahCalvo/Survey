@@ -116,6 +116,16 @@ schema, then data with `session_replication_role = replica`, in one
 transaction. Drop `GRANT SET ON PARAMETER` lines from the roles file and empty
 `COPY` blocks from the data file; both only touch Supabase's own objects.
 
+`supabase db dump` leaves out our own access rules and triggers on Supabase's
+tables (who may read a file, who may join a live channel, what a new sign-up
+gets). `schema.sql` in our backups ends with them
+(`scripts/platform-rules.mjs`), and the drill checks each came back word for
+word. A dump you make by hand does not have them. After a restore onto a new
+project, two things are left to do by hand: run the scheduled jobs listed as
+comments at the end of `schema.sql` (turn on `pg_cron` first), and store
+`walkthru_cron_secret` in Vault again, with the same value as Walkthru's
+`CRON_SECRET`.
+
 ### Database backup
 
 Actions > "Database backup" (`scripts/database-backup.mjs`, KAL-980) dumps the

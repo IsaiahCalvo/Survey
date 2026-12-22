@@ -19,8 +19,9 @@ import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { restorableRoles, withoutEmptyCopies } from '../../scripts/backup-drill.mjs';
+import { appendPlatformRules, ask } from '../../scripts/platform-rules.mjs';
 import { compareSamples, fetchSample, print } from '../../scripts/database-machine.mjs';
-import { DB } from './run.mjs';
+import { DB, readEnv } from './run.mjs';
 import { openPlayer, readRecording, sleep } from './play.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
@@ -104,6 +105,7 @@ function dumpLocal(work) {
   dump('roles.sql', ['--role-only']);
   dump('schema.sql', []);
   dump('data.sql', ['--use-copy', '--data-only']);
+  appendPlatformRules(file('schema.sql'), ask(['supabase'], ['--db-url', from]));
   fs.writeFileSync(file('roles.sql'), restorableRoles(fs.readFileSync(file('roles.sql'), 'utf8')));
   // Hosted projects have no supabase_functions schema until they use webhooks.
   fs.writeFileSync(file('data.sql'), withoutEmptyCopies(fs.readFileSync(file('data.sql'), 'utf8'))
@@ -126,6 +128,25 @@ function copyLocalInto(env) {
   log(`copied the made-up data: ${psql(env, ['-c', "select pg_size_pretty(pg_database_size('postgres'))"])}`);
 }
 
+// The copied rows name the files; the bytes sit in the local stack's own store.
+async function copyFiles(actions, { url, keys }) {
+  const here = readEnv();
+  const bearer = (key) => ({ apikey: key, authorization: `Bearer ${key}` });
+  const paths = new Set(actions.flatMap(({ calls }) => calls)
+    .filter(({ method, path: at }) => method === 'GET' && /^\/storage\/v1\/object\/(?!info|sign|public|list)/.test(at))
+    .map(({ path: at }) => at.split('?')[0].replace('/object/authenticated/', '/object/')));
+  let bytes = 0;
+  for (const at of paths) {
+    const file = await fetch(here.VITE_SUPABASE_URL + at, { headers: bearer(here.SUPABASE_SERVICE_ROLE_KEY) });
+    if (!file.ok) throw new Error(`a recorded file is not in the local store: ${file.status}`);
+    const body = Buffer.from(await file.arrayBuffer());
+    const sent = await fetch(url + at, { method: 'POST', headers: { ...bearer(keys.service), 'content-type': file.headers.get('content-type'), 'x-upsert': 'true' }, body });
+    if (!sent.ok) throw new Error(`a file did not copy: ${sent.status} ${(await sent.text()).slice(0, 200)}`);
+    bytes += body.length;
+  }
+  log(`copied ${paths.size} files, ${(bytes / 1e6).toFixed(1)} MB`);
+}
+
 async function main() {
   // To try the copy without a project: --dump <folder>, then backup-drill.mjs --files <folder>.
   if (args.includes('--dump')) { dumpLocal(path.resolve(flag('dump'))); return; }
@@ -141,7 +162,12 @@ async function main() {
     await api('PATCH', `/projects/${ref}/postgrest`, { db_schema: 'public,graphql_public,walkthru', db_extra_search_path: 'public,extensions', max_rows: 1000, db_pool: Number(flag('rest-pool', '4')) });
     log(psql(env, ['-F', ' ', '-c', "select name, setting, unit from pg_settings where name in ('shared_buffers','effective_cache_size','work_mem','max_connections','jit','max_parallel_workers_per_gather')"]).replaceAll('\n', ', '));
     await sleep(30_000);
+    await copyFiles(actions, { url, keys });
     const player = await openPlayer({ url, keys, actions, seed: Number(flag('seed', '1')) });
+    const { calls, refused } = await player.check();
+    log(`${calls} different calls tried once, ${refused.length} kinds refused`);
+    refused.forEach((line) => log(`refused: ${line}`));
+    if (refused.length) throw new Error('a refused call does less work, so this run would prove nothing');
     let last = await fetchSample();
     const results = [];
     for (const [rate, minutes] of phases) {
