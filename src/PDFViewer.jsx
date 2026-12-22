@@ -154,7 +154,7 @@ import RulerLayer from './components/RulerLayer.jsx';
 import { toggleRuler, useRulerOn } from './utils/ruler.js';
 import { arrangeDrawTools, rulerGroup } from './utils/suiteToolGroups.js';
 import { suiteLinePick } from './utils/suiteOpacity.js';
-import { planMeasureGroupArm, planSetupCancel, shouldCloseToolRow, toolRowHoldEnds } from './utils/toolSetupStep.js';
+import { RESTING_TOOLS, planMeasureGroupArm, planSetupCancel, shouldCloseToolRow, toolRowHoldEnds } from './utils/toolSetupStep.js';
 import { deviceCanHover, isTextSelectionCaptureTool, markTakesPanTextHover, shouldMountPanTextLayer } from './utils/panTextSelect.js';
 import { copyTextSelection } from './utils/textSelectionQuickMenu.js';
 import ApplyRedactionsModal from './components/ApplyRedactionsModal';
@@ -3654,8 +3654,10 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
     // page menu) ends Highlight text, even when it lands on 'text-select'.
     if (!keepTextHighlight) setTextHighlightMode(false);
     toolSwitchRequestRef.current = source && typeof next === 'string' ? { tool: next, source } : null;
-    // Any tool press (Pan and Select included) ends a held tool row.
+    // Any tool press (Pan and Select included) ends a held tool row, and puts
+    // the Stamp and Signature cards away: they belong to the tool left behind.
     setToolRowHold(null);
+    closeInsertCards();
     try {
       const requested = typeof next === 'function' ? '(updater-fn)' : String(next);
       const from = activeToolRef.current;
@@ -5444,7 +5446,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
       // A copied callout that already has an author keeps it (never-overwrite),
       // matching the serializer's guard for every other annotation type.
       ...(user?.id && !getAnnotationAuthorId(clipboardCallout)
-        ? { meta: { ...(clipboardCallout.meta || {}), authorId: user.id } }
+        ? { meta: { ...(clipboardCallout.meta || {}), authorId: user.id, createdAt: new Date().toISOString() } }
         : {}),
     };
 
@@ -6093,6 +6095,12 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
       setActiveCategoryDropdown(null);
     }
   }, [activeTool, activeCategoryDropdown, showSurveyPanel, toolRowHold]);
+  // #2144: a tool armed any other way (a tool row, a group button) closes the
+  // Stamp and Signature cards too. Not Pan or Select: a dropped stamp goes to
+  // Select by itself, and its card stays up for the next one.
+  useEffect(() => {
+    if (measureMode || !RESTING_TOOLS.includes(activeTool)) closeInsertCards();
+  }, [activeTool, measureMode]);
   // A mark picked while the row is held ends the hold (only a new pick: one
   // already up when the row was held does not).
   const toolRowHoldPickRef = useRef(null);
@@ -13916,7 +13924,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
       // re-stamp risk on the next push). Only when the chain is fully empty
       // (true CREATE); never overwrites an existing author.
       ...(user?.id && !getAnnotationAuthorId(rawCallout)
-        ? { meta: { ...(rawCallout.meta || {}), authorId: user.id } }
+        ? { meta: { ...(rawCallout.meta || {}), authorId: user.id, createdAt: new Date().toISOString() } }
         : {}),
       style: {
         ...rawCallout.style,
@@ -28730,6 +28738,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
   // Insert: the last Insert tool that stays armed, if its button is shown;
   // else the first one shown; with none, the row just opens.
   const handleArmToolGroup = useCallback((group) => {
+    closeInsertCards();
     if (group === 'measure') {
       setActiveCategoryDropdown('measure');
       // Nightly 'suite-match': a last kind with a setup card (Wall area,
@@ -43786,6 +43795,13 @@ ${pageBlocks}
                       if (next) setActiveToolLogged('text-select', { source: 'toolbar', keepTextHighlight: true });
                       setTextHighlightMode(next ? t.highlightMode : false);
                       return;
+                    }
+                    // Stamp and Signature are placed from their card: the tool
+                    // armed before lets go, so one Insert button is lit, and the
+                    // row stays open.
+                    if (t.picker && subRowCategory === 'insert') {
+                      setToolRowHold('insert');
+                      setActiveTool('pan');
                     }
                     if (t.picker === 'signature') {
                       if (stampPickerOpen) setStampPickerOpen(false);

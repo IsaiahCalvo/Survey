@@ -20,7 +20,7 @@ import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } fr
 import { createPortal } from 'react-dom';
 import Icon from '../Icons';
 import { QuickColourDots } from './QuickStyleControls';
-import { useSelectedItems, viewerBounds } from './SelectionQuickBar.jsx';
+import { useSelectedItems, viewerBounds, watchViewerBounds } from './SelectionQuickBar.jsx';
 import { isFeatureOn } from '../featureFlags.js';
 import { typedFieldJustLeft } from '../utils/typingTarget.js';
 import { showToast } from '../utils/toast.js';
@@ -437,9 +437,7 @@ export default function SelectionPropertiesPanel({
       const b = viewerBounds(false);
       setFrame({ top: b.top + 10, right: Math.max(10, window.innerWidth - b.right + 10), bottom: Math.max(10, window.innerHeight - b.bottom + 10) });
     };
-    place();
-    window.addEventListener('resize', place);
-    return () => window.removeEventListener('resize', place);
+    return watchViewerBounds(place);
   }, [active, docked]);
 
   // Callouts and Survey Markers are boxes in the page layer, not page objects,
@@ -581,8 +579,13 @@ export default function SelectionPropertiesPanel({
   const mixed = api?.selectionMixed || {};
   const onlyInk = picked.kinds.length > 0 && picked.kinds.every((k) => k === 'pen' || k === 'highlighter');
   const single = picked.list.length === 1 ? picked.objects[0] : null;
-  const author = single ? authorLabel(getAnnotationAuthorId(single), { viewerId, peopleById }) : null;
-  const created = single ? formatDate(markCreatedAt(single)) : '';
+  // A callout is listed on its page as a drawn group: who and when are read there.
+  const lone = picked.list.length === 1 ? picked.list[0] : null;
+  const about = single || (lone?.typeKey === 'callout'
+    ? (annotationsByPage?.[lone.pageNumber]?.objects || []).find((o) => o?.data?.type === 'callout' && String(o.data.id) === String(lone.id))
+    : null) || null;
+  const author = about ? authorLabel(getAnnotationAuthorId(about) || getAnnotationAuthorId(about.data?.legacyCallout), { viewerId, peopleById }) : null;
+  const created = about ? formatDate(markCreatedAt(about)) : '';
   const colours = [...new Set(picked.objects.flatMap(recolourableColoursOf))].slice(0, 12);
   const styleValue = (api?.lineBorderStyle === 'cloud' && !api?.supportsCloudStyle) ? 'solid' : (api?.lineBorderStyle || 'solid');
   const textParts = splitTextColor(textFormat?.state?.fontColor);
@@ -614,7 +617,7 @@ export default function SelectionPropertiesPanel({
           {/* Drawboard: a pinned panel with nothing picked is titled "Select". */}
           <div className="props-panel__count" data-props-count>{picked.list.length ? headerCountText(picked.list.length) : 'Select'}</div>
           {picked.list.length > 0 && <div className="props-panel__kind" data-props-kind>{kindLabel(picked.kinds)}</div>}
-          {single && <div className="props-panel__meta">{[author, created].filter(Boolean).join(' · ')}</div>}
+          {about && <div className="props-panel__meta">{[author, created].filter(Boolean).join(' · ')}</div>}
         </div>
         {!pinned && (
           <button

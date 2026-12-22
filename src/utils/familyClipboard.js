@@ -60,9 +60,11 @@ const CALLOUT_PROVENANCE_KEYS = [
   'pdfImportedAt', 'pdfImportedSource',
 ];
 
-// The mark's author = the paster, wherever the mark keeps it.
+// The mark's author = the paster, wherever the mark keeps it, and it was made
+// now: the list, its CSV and Properties show both (a placed stamp or image
+// comes this way too, and had no date).
 function stampAuthor(object, authorId) {
-  object.meta = { ...(object.meta || {}), authorId };
+  object.meta = { ...(object.meta || {}), authorId, createdAt: new Date().toISOString() };
   if (object.authorId !== undefined) object.authorId = authorId;
   if (object.data && typeof object.data === 'object' && object.data.authorId !== undefined) {
     object.data = { ...object.data, authorId };
@@ -296,7 +298,7 @@ export function planFamilyPaste(clipboard, {
       // claim one PDF annotation), and the paster's own.
       for (const key of CALLOUT_PROVENANCE_KEYS) delete callout[key];
       stripUserLock(callout);
-      if (authorId) callout.meta = { ...(callout.meta || {}), authorId };
+      if (authorId) callout.meta = { ...(callout.meta || {}), authorId, createdAt: new Date().toISOString() };
       if (scope) applyPasteScope(callout, scope);
       newCallouts.push(callout);
       pasted.push({ kind: 'callout', id: callout.id });

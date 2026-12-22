@@ -112,7 +112,9 @@ export function readTransform(objects, extraBoxes = []) {
     };
   }
   const angles = list.map((object) => wrapDegrees(getAnnotationBBox(object).angle || 0) ?? 0);
-  const same = angles.length > 0 && angles.every((a) => a === angles[0]) && !(extraBoxes || []).length;
+  // A callout or Survey Marker (an extra box) never turns: it stands at 0.
+  if ((extraBoxes || []).length > 0) angles.push(0);
+  const same = angles.every((a) => a === angles[0]);
   return {
     x: outer.left,
     y: outer.top,
@@ -249,6 +251,8 @@ export function recolourableColoursOf(obj) {
     const color = isVisibleColour(obj.fill) ? obj.fill : (isVisibleColour(obj.stroke) ? obj.stroke : null);
     return color ? [color] : [];
   }
+  // A line paints no fill, but Fabric saves its default black one on it.
+  if (String(obj.type || '').toLowerCase() === 'line') return [obj.stroke].filter(isVisibleColour);
   return [obj.stroke, obj.fill].filter(isVisibleColour);
 }
 

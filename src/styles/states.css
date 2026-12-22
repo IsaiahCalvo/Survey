@@ -380,14 +380,14 @@ html[data-focus-ring='pointer'] :is(.tab-strip-list__open, .hero-swatch, .docume
   :is(#chrome-top-host, #chrome-sub-toolbar-host, .tab-bar, [data-chrome-rail], .survey-rail__head, .mobile-pdf-header, .mobile-pdf-tools, .mobile-pdf-dock) :is([data-glyph-only], .chrome-icon-btn):not(.hero-swatch):not(.quick-style__dot):not(:disabled):not([aria-disabled='true']):hover > :not([data-anchored-tooltip]) {
     scale: 1.08;
   }
-  :is(#chrome-top-host, #chrome-sub-toolbar-host, .tab-bar, [data-chrome-rail], .survey-rail__head, .mobile-pdf-header, .mobile-pdf-tools, .mobile-pdf-dock) :is([data-glyph-only], .chrome-icon-btn):not(.hero-swatch):not(.quick-style__dot):not(:disabled):not([aria-disabled='true']):not(.btn-active, .is-active, [aria-pressed='true'], [aria-selected='true'], [data-active='true']):hover {
+  :is(#chrome-top-host, #chrome-sub-toolbar-host, .tab-bar, [data-chrome-rail], .survey-rail__head, .mobile-pdf-header, .mobile-pdf-tools, .mobile-pdf-dock) :is([data-glyph-only], .chrome-icon-btn):not(.hero-swatch):not(.quick-style__dot):not(.view-drawer *):not(:disabled):not([aria-disabled='true']):not(.btn-active, .is-active, [aria-pressed='true'], [aria-selected='true'], [data-active='true']):hover {
     color: var(--text-1) !important;
   }
-  :is(#chrome-top-host, #chrome-sub-toolbar-host, .tab-bar, [data-chrome-rail], .survey-rail__head, .mobile-pdf-header, .mobile-pdf-tools, .mobile-pdf-dock) :is([data-glyph-only], .chrome-icon-btn):not(.hero-swatch):not(.quick-style__dot):not(.mobile-pdf-dock__side):not(.mobile-pdf-dock__center):hover {
+  :is(#chrome-top-host, #chrome-sub-toolbar-host, .tab-bar, [data-chrome-rail], .survey-rail__head, .mobile-pdf-header, .mobile-pdf-tools, .mobile-pdf-dock) :is([data-glyph-only], .chrome-icon-btn):not(.hero-swatch):not(.quick-style__dot):not(.view-drawer *):not(.mobile-pdf-dock__side):not(.mobile-pdf-dock__center):hover {
     background-color: transparent !important;
   }
 }
-:is(#chrome-top-host, #chrome-sub-toolbar-host, .tab-bar, [data-chrome-rail], .survey-rail__head, .mobile-pdf-header, .mobile-pdf-tools, .mobile-pdf-dock) :is([data-glyph-only], .chrome-icon-btn):not(.hero-swatch):not(.quick-style__dot):not(.mobile-pdf-dock__side):not(.mobile-pdf-dock__center):active {
+:is(#chrome-top-host, #chrome-sub-toolbar-host, .tab-bar, [data-chrome-rail], .survey-rail__head, .mobile-pdf-header, .mobile-pdf-tools, .mobile-pdf-dock) :is([data-glyph-only], .chrome-icon-btn):not(.hero-swatch):not(.quick-style__dot):not(.view-drawer *):not(.mobile-pdf-dock__side):not(.mobile-pdf-dock__center):active {
   background-color: transparent !important;
 }
 /* A .btn icon (every tool, Undo, Redo) also loses .btn's hover lift and shadow
@@ -417,21 +417,23 @@ html[data-focus-ring='pointer'] :is(.tab-strip-list__open, .hero-swatch, .docume
    darker --pressed at once, and the glyph never scales. A selected button
    keeps its own fill under hover; a press still shows on it. The phone
    dock's round buttons paint their own plate and are left alone. The
-   !important matches the plate resets above, which this has to outrank. */
+   !important matches the plate resets above, which this has to outrank.
+   The View card is left out too (KAL-975): its cells paint their own states
+   (ViewStripMenu.css), and hover was repainting the chosen one. */
 html[data-look="suite"] :is(#chrome-top-host, #chrome-sub-toolbar-host, .tab-bar, [data-chrome-rail], .survey-rail__head, .mobile-pdf-header, .mobile-pdf-tools, .mobile-pdf-dock) :is([data-glyph-only], .chrome-icon-btn):not(.hero-swatch):not(.quick-style__dot) > :not([data-anchored-tooltip]),
 html[data-look="suite"] [data-press-label] > span:not([data-anchored-tooltip]) {
   scale: none !important;
   transition: none;
 }
-html[data-look="suite"] :is(#chrome-top-host, #chrome-sub-toolbar-host, .tab-bar, [data-chrome-rail], .survey-rail__head, .mobile-pdf-header, .mobile-pdf-tools, .mobile-pdf-dock) :is([data-glyph-only], .chrome-icon-btn):not(.hero-swatch):not(.quick-style__dot):not(.mobile-pdf-dock__side):not(.mobile-pdf-dock__center) {
+html[data-look="suite"] :is(#chrome-top-host, #chrome-sub-toolbar-host, .tab-bar, [data-chrome-rail], .survey-rail__head, .mobile-pdf-header, .mobile-pdf-tools, .mobile-pdf-dock) :is([data-glyph-only], .chrome-icon-btn):not(.hero-swatch):not(.quick-style__dot):not(.view-drawer *):not(.mobile-pdf-dock__side):not(.mobile-pdf-dock__center) {
   transition: var(--state-all);
 }
 @media (hover: hover) and (pointer: fine) {
-  html[data-look="suite"] :is(#chrome-top-host, #chrome-sub-toolbar-host, .tab-bar, [data-chrome-rail], .survey-rail__head, .mobile-pdf-header, .mobile-pdf-tools, .mobile-pdf-dock) :is([data-glyph-only], .chrome-icon-btn):not(.hero-swatch):not(.quick-style__dot):not(.mobile-pdf-dock__side):not(.mobile-pdf-dock__center):not(:disabled):not([aria-disabled='true']):not(.btn-active, .is-active, [aria-pressed='true'], [aria-selected='true'], [data-active='true']):hover:not(:active) {
+  html[data-look="suite"] :is(#chrome-top-host, #chrome-sub-toolbar-host, .tab-bar, [data-chrome-rail], .survey-rail__head, .mobile-pdf-header, .mobile-pdf-tools, .mobile-pdf-dock) :is([data-glyph-only], .chrome-icon-btn):not(.hero-swatch):not(.quick-style__dot):not(.view-drawer *):not(.mobile-pdf-dock__side):not(.mobile-pdf-dock__center):not(:disabled):not([aria-disabled='true']):not(.btn-active, .is-active, [aria-pressed='true'], [aria-selected='true'], [data-active='true']):hover:not(:active) {
     background-color: var(--hover) !important;
   }
 }
-html[data-look="suite"] :is(#chrome-top-host, #chrome-sub-toolbar-host, .tab-bar, [data-chrome-rail], .survey-rail__head, .mobile-pdf-header, .mobile-pdf-tools, .mobile-pdf-dock) :is([data-glyph-only], .chrome-icon-btn):not(.hero-swatch):not(.quick-style__dot):not(.mobile-pdf-dock__side):not(.mobile-pdf-dock__center):not(:disabled):not([aria-disabled='true']):active {
+html[data-look="suite"] :is(#chrome-top-host, #chrome-sub-toolbar-host, .tab-bar, [data-chrome-rail], .survey-rail__head, .mobile-pdf-header, .mobile-pdf-tools, .mobile-pdf-dock) :is([data-glyph-only], .chrome-icon-btn):not(.hero-swatch):not(.quick-style__dot):not(.view-drawer *):not(.mobile-pdf-dock__side):not(.mobile-pdf-dock__center):not(:disabled):not([aria-disabled='true']):active {
   background-color: var(--pressed) !important;
   transition-duration: 0s;
 }
@@ -787,7 +789,7 @@ html[data-look="suite"] .chrome-icon-btn:not(:disabled):active > .history-round-
   background-color: var(--danger-press) !important;
   transition-duration: 0s;
 }
-html[data-look="suite"] :is(#chrome-top-host, #chrome-sub-toolbar-host, .tab-bar, [data-chrome-rail], .survey-rail__head, .mobile-pdf-header, .mobile-pdf-tools, .mobile-pdf-dock) :is([data-glyph-only], .chrome-icon-btn):not(.hero-swatch):not(.quick-style__dot):not(.mobile-pdf-dock__side):not(.mobile-pdf-dock__center):not(:disabled):not([aria-disabled='true'])[data-press] {
+html[data-look="suite"] :is(#chrome-top-host, #chrome-sub-toolbar-host, .tab-bar, [data-chrome-rail], .survey-rail__head, .mobile-pdf-header, .mobile-pdf-tools, .mobile-pdf-dock) :is([data-glyph-only], .chrome-icon-btn):not(.hero-swatch):not(.quick-style__dot):not(.view-drawer *):not(.mobile-pdf-dock__side):not(.mobile-pdf-dock__center):not(:disabled):not([aria-disabled='true'])[data-press] {
   transition-duration: 0s;
   background-color: var(--pressed) !important;
 }

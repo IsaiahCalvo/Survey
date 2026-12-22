@@ -134,6 +134,12 @@ test('deleting a folder removes everything in it and Undo puts every row back in
   assert.equal(none.next, list);
   assert.equal(none.removed.length, 0);
   assert.equal(bookmarkDeleteMessage([]), '');
+  // KAL-975: the folder is named even when its bookmark comes first in the list.
+  const nested = removeBookmarkWithDescendants([
+    { id: 'b', name: 'Third sheet', type: 'bookmark', parentId: 'f' },
+    { id: 'f', name: 'Plans', type: 'folder' },
+  ], 'f').removed;
+  assert.equal(bookmarkDeleteMessage(nested), 'Deleted “Plans”');
 });
 
 test('PDFViewer offers Undo for a bookmark delete; the Undo toast is never under a sheet', () => {

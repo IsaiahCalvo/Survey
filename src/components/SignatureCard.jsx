@@ -18,7 +18,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore
 import { createPortal } from 'react-dom';
 import Icon from '../Icons';
 import DialogCard, { DIALOG_FIELD_STYLE, DIALOG_LABEL_STYLE } from './DialogCard.jsx';
-import { viewerBounds } from './SelectionQuickBar.jsx';
+import { viewerBounds, watchViewerBounds } from './SelectionQuickBar.jsx';
 import { withOwnHandlers } from './Tooltip.jsx';
 import {
   armLibraryItem,
@@ -249,9 +249,7 @@ export default function SignatureCard({ enabled = false, phone = false, tip = nu
       const b = viewerBounds(phone);
       setFrame({ top: b.top + 10, right: Math.max(10, window.innerWidth - b.right + 10) });
     };
-    place();
-    window.addEventListener('resize', place);
-    return () => window.removeEventListener('resize', place);
+    return watchViewerBounds(place);
   }, [active, phone]);
 
   useEffect(() => {

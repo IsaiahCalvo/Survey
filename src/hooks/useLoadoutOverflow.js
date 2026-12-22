@@ -87,7 +87,8 @@ export default function useLoadoutOverflow(slotEl, enabled) {
       const next = hiddenIdx.map((i) => {
         const item = items[i];
         const button = item.matches?.('button') ? item : item.querySelector?.('button');
-        const svg = item.querySelector?.('svg');
+        // The glyph: an svg, or a masked span (the Counter's, Icons.jsx renderMaskIcon).
+        const svg = item.querySelector?.('svg, [style*="mask-image"]');
         return {
           key: keys[i],
           label: button?.getAttribute('aria-label') || keys[i],

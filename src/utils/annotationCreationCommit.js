@@ -423,9 +423,10 @@ export function buildFreehandCommitJSON({
     // KAL-417: highlighters are permission-gated at partial-erase time.
     // Stamp their creator before the first collaborative publish so an editor
     // can modify their own stroke. Keep this narrow: KAL-435 owns the general
-    // text/shape identity boundary.
+    // text/shape identity boundary. Its time goes with it: the save path
+    // stamps a time only on a mark that has no author yet.
     ...(tool === 'highlighter' && typeof authorId === 'string' && authorId
-      ? { meta: { authorId } }
+      ? { meta: { authorId, createdAt: new Date().toISOString() } }
       : {}),
     points: inkPoints,
     // The pen honours the picked opacity (Drawboard PDF Pro trial audit

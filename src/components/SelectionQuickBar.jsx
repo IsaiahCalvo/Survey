@@ -170,6 +170,23 @@ export function viewerBounds(phone = false) {
 }
 
 /**
+ * Runs `place` now and whenever that area can have changed: the window, or
+ * the tool rows over the page, which come and go with the tool and the pick
+ * (a card placed before the row came in sat under it). Returns the undo.
+ */
+export function watchViewerBounds(place) {
+  place();
+  window.addEventListener('resize', place);
+  const host = document.getElementById('chrome-sub-toolbar-host');
+  const observer = host && typeof ResizeObserver === 'function' ? new ResizeObserver(() => place()) : null;
+  observer?.observe(host);
+  return () => {
+    window.removeEventListener('resize', place);
+    observer?.disconnect();
+  };
+}
+
+/**
  * The phone's docked bar stands on whatever sits at the foot of the page: the
  * pinned dock when it shows, else the bottom bar (Pages). The page runs on
  * under the bottom bar, so without this the docked bar hid behind it.

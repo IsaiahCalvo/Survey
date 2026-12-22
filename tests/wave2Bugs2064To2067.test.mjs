@@ -72,6 +72,7 @@ test('#2065: Camera-only Insert stays open over Pan from either Pan or Measure',
   const selectGroup = (state, flags) => {
     const bindings = {
       planMeasureGroupArm,
+      closeInsertCards: () => {},
       canRestoreFromHistory: true,
       imageCameraEnabled: true,
       noteToolEnabled: false,
