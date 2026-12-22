@@ -351,7 +351,7 @@ test('the phone viewer mounts the keyboard controller and tears it down', () => 
   assert.match(APP_SHELL_SOURCE, /import \{ createKeyboardViewportController \} from '\.\/mobile\/keyboardViewport'/);
   assert.match(
     APP_SHELL_SOURCE,
-    /if \(!isMobileViewer && !isTouchDesktopViewer\) return undefined;\s*\n\s*const controller = createKeyboardViewportController\(isMobileViewer \? undefined : \{ desktop: true \}\);\s*\n\s*return \(\) => controller\.dispose\(\);/,
+    /if \(!keyboardMode\) return undefined;\s*\n\s*const controller = createKeyboardViewportController\(keyboardMode === 'phone' \? undefined : \{ desktop: true \}\);\s*\n\s*return \(\) => controller\.dispose\(\);/,
   );
 });
 

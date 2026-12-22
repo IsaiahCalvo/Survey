@@ -3345,12 +3345,16 @@ export default function App({ devPreviewReturnTab = null }) {
   // a hardware keyboard changes nothing). A mouse-only desktop and Electron
   // never mount it.
   const [touchDesktop] = useState(() => hasTouchInput() && !isElectronApp());
-  const isTouchDesktopViewer = Boolean(touchDesktop && isViewerVisible && !isNarrowShell);
+  // KAL-966 (2026-12-22, iPhone): with no document open nothing held the page,
+  // so going from Email to Password on the sign-in form slid the whole app up.
+  // Home, its dialogs and the sign-in form take the `desktop` mode too, on a
+  // phone as well: they have no sheets to lift ahead of the keyboard.
+  const keyboardMode = isMobileViewer ? 'phone' : touchDesktop ? 'desktop' : null;
   useEffect(() => {
-    if (!isMobileViewer && !isTouchDesktopViewer) return undefined;
-    const controller = createKeyboardViewportController(isMobileViewer ? undefined : { desktop: true });
+    if (!keyboardMode) return undefined;
+    const controller = createKeyboardViewportController(keyboardMode === 'phone' ? undefined : { desktop: true });
     return () => controller.dispose();
-  }, [isMobileViewer, isTouchDesktopViewer]);
+  }, [keyboardMode]);
 
   // The sub-toolbar host lies over the top of the PDF scroll area; registering it
   // lets the viewer add scroll room so the page can be scrolled out from under
