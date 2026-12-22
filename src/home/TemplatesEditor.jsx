@@ -3254,7 +3254,7 @@ export default function TemplatesEditor({
                               <div
                                 data-drag-rearrange-row
                                 style={{
-                                  display: 'grid', gridTemplateColumns: customAnswers ? '24px 1fr auto 16px' : '24px 1fr 16px',
+                                  display: 'grid', gridTemplateColumns: '24px minmax(0, 1fr) 16px',
                                   alignItems: 'center', gap: 6, padding: '3px 0',
                                   borderBottom: j === items.length - 1 ? 0 : '1px dashed var(--rule)',
                                 }}
@@ -3265,6 +3265,8 @@ export default function TemplatesEditor({
                                   isDragging={isDragging}
                                   style={{ width: 18, height: 18 }}
                                 />
+                                {/* The answer kind goes under the words when both don't fit. */}
+                                <div className="te-item-words">
                                 <input
                                   className="inline-edit hub-rename"
                                   data-checklist-item-id={it.id}
@@ -3279,6 +3281,7 @@ export default function TemplatesEditor({
                                     {conditionalLines && <ShowIfPicker item={it} lines={items} answersOf={lineAnswersOf(tpl)} onChange={(c) => setItemShowIf(i, it.id, c)} />}
                                   </ItemKindPicker>
                                 )}
+                                </div>
                                 <button
                                   aria-label="Delete item" {...tip('Delete item')}
                                   onClick={(e) => { e.stopPropagation(); deleteItem(i, it.id); }}
@@ -3973,7 +3976,7 @@ export default function TemplatesEditor({
                                           /* Owner 2026-10-02: swipe left for Delete
                                              behind the row - the same delete as its x. */
                                           <SwipeActionsRow label={it.text || 'Checklist item'} actions={buildSwipeActions({ onDelete: () => deleteItem(ci, it.id) })}>
-                                          <div data-drag-rearrange-row className={`templates-mobile-item-row${customAnswers ? (ITEM_KINDS_WITH_SETTINGS.has(checklistItemKind(it)) ? ' has-kind-settings' : ' has-kind') : ''}`}>
+                                          <div data-drag-rearrange-row className={`templates-mobile-item-row${customAnswers ? (conditionalLines || ITEM_KINDS_WITH_SETTINGS.has(checklistItemKind(it)) ? ' has-kind-settings' : ' has-kind') : ''}`}>
                                             <DragRearrangeHandle {...attributes} {...listeners} isDragging={isDragging} style={{ width: 20, height: 20 }} />
                                             <input
                                               className="templates-mobile-inline-input hub-rename"

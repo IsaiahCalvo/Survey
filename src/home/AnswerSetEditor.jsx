@@ -315,7 +315,7 @@ export function ItemKindPicker({ item, onChange, phone = false, children = null 
     </>
   );
   return (
-    <span className="item-kind-picker" style={{ display: 'inline-flex', gap: 4, alignItems: 'center', flexWrap: 'wrap', justifyContent: phone && ITEM_KINDS_WITH_SETTINGS.has(kind) ? 'flex-start' : 'flex-end' }}>
+    <span className="item-kind-picker" style={{ display: 'inline-flex', gap: 4, alignItems: 'center', flexWrap: 'wrap', minWidth: 0, maxWidth: '100%', justifyContent: phone && (children || ITEM_KINDS_WITH_SETTINGS.has(kind)) ? 'flex-start' : 'flex-end' }}>
       {/* Desktop takes the app's drop-down pill, like the score settings
           beside it (owner 2026-10-27: a browser list "looks nothing like any
           of our other dropdowns"); phones keep the browser's own wheel. */}
