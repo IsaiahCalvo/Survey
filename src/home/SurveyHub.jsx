@@ -35,6 +35,7 @@ import HubLoading from './HubLoading';
 import MotionPresence from '../components/MotionPresence.jsx';
 import { useRailDocumentsNav } from './DocumentsRailNav.jsx';
 import useAutoRetryLoad from './useAutoRetryLoad';
+import { endedProjectMessage, useSharedProjectWatch } from './sharedProjectWatch.js';
 import { showToast } from '../utils/toast';
 import { installOverlayScrollbars } from '../utils/overlayScrollbars';
 import { TEMPLATE_EDITOR_REQUEST_EVENT, hasTemplateEditorRequest } from './templateEditorRequest';
@@ -211,6 +212,18 @@ export default function SurveyHub({
     requestItemLink(null);
     showToast('That link’s project is not in your list. It may be in Archive, or not shared with you.', 'info');
   }, [projects, projectsLoaded, user]);
+
+  // Taken off a shared project while it is open: it leaves the list, and a
+  // toast says why (#2458).
+  useSharedProjectWatch({
+    enabled: projectsLoaded && tab === 'projects',
+    projects,
+    userId: user?.id ?? null,
+    onEnded: (ended) => {
+      notifyLibraryChanged();
+      showToast(endedProjectMessage(ended), 'info');
+    },
+  });
 
   // The account menu's open state, held here so it survives the loading shell
   // being swapped for the loaded list (HubShell ProfileMenu). A tab switch or
