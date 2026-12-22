@@ -238,9 +238,16 @@ export const CLAIM_CHECK = {
  * the words stopped mid-thought, and the history stays as it was so the
  * whole thought goes out once the rest is heard.
  */
+// Looking the same thing up again when nothing was written since gets the same
+// answer. "Delete C-1-02" had the model look 9 times and run out of steps:
+// there is no tool for it, and nothing told it to stop looking.
+const LOOK_TOOLS = /^(get_|find_|survey_status$|walk_summary$)/;
+const LOOKED = 'You already looked this up and nothing has changed since; the result is above. Do not look again. Answer them now. If no tool here does what they asked (you cannot delete an item), say that plainly.';
+
 export async function runSurveyAgentTurn({ history = [], userText, call, toolbox, answerValues, typedLines = false, annotations = false, lang = 'en', offers: offersOn = false, noteStyle = null, photos = false, maxSteps = SURVEY_AGENT_LIMITS.maxToolSteps, shouldStop = null }) {
-  const messages = [...compactHistory(history), { role: 'user', content: userText }];
-  toolbox.setTurnText?.(userText);
+  const note = toolbox.noteForWords?.(userText) || '';
+  const messages = [...compactHistory(history), { role: 'user', content: note ? `${userText}\n${note}` : userText }];
+  toolbox.setTurnText?.(userText, { lang });
   const changes = [];
   // "Page 6 or 33?" buttons a tool asked for this turn.
   let choice = null;
@@ -270,6 +277,7 @@ export async function runSurveyAgentTurn({ history = [], userText, call, toolbox
     }
   }
   let shown = false;
+  const looked = new Set();
   // The last write tool said no: "D-117: lock yes." is then a claim too.
   let refused = false;
   // A reply claiming what no tool did gets one check; it and the check are
@@ -323,7 +331,10 @@ export async function runSurveyAgentTurn({ history = [], userText, call, toolbox
     });
     for (const c of calls) {
       const args = parseArgs(c.function.arguments);
-      const result = args
+      const look = LOOK_TOOLS.test(c.function.name) ? `${c.function.name} ${JSON.stringify(args)}` : null;
+      const again = look != null && looked.has(look);
+      if (look) looked.add(look); else looked.clear();
+      const result = again ? { content: LOOKED } : args
         ? await toolbox.run(c.function.name, args)
         : { content: 'The tool input was not valid JSON. Try again.', isError: true };
       if (!result.isError && SHOW_TOOLS.has(c.function.name)) shown = true;

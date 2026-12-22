@@ -1016,7 +1016,7 @@ export default function SurveyAgentPanel({
     const entry = [...entriesRef.current].reverse().find((e) => e.role === 'agent' && e.changes?.length && !e.undone);
     if (entry) sendFeedbackRef.current('voice_undo', entry.promptVersion);
     if (!entry) return null;
-    const result = applyUndo(entry);
+    const result = { ...applyUndo(entry), labels: entry.changes.map((c) => c.label) };
     // A correction may carry over only the last reply's single change.
     // Undo of an older reply, or a partial Undo, carries nothing forward.
     const latest = [...entriesRef.current].reverse().find(e => e.role === 'agent' || e.role === 'error');

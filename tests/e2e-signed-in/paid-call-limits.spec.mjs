@@ -1,5 +1,5 @@
 // Short-window limits on paid calls (migration 20261022010100): the voice
-// agent's per-minute burst cap and the profile-change email cap; and the
+// agent's per-minute burst cap (60, 20261222223100) and the profile-change email cap; and the
 // daily cap on voice logs (20261024120000).
 import { E2E_ACCOUNTS } from './accounts.mjs';
 import { adminClient, apiClientFor, expect, test } from './helpers.mjs';
@@ -10,18 +10,18 @@ async function signedIn(account) {
   return { client, userId: data.user.id };
 }
 
-test('the voice agent allows 20 requests a minute per person, then refuses', async () => {
+test('the voice agent allows 60 requests a minute per person, then refuses', async () => {
   const admin = adminClient();
   const { userId } = await signedIn(E2E_ACCOUNTS.pro);
   await admin.from('survey_agent_usage').delete().eq('user_id', userId);
   try {
     const results = [];
-    for (let i = 0; i < 22; i += 1) {
+    for (let i = 0; i < 62; i += 1) {
       const { data } = await admin.rpc('reserve_survey_agent_request', { p_user_id: userId, p_request_cap: 3000, p_cost_cap_micros: 1_000_000 });
       results.push(data);
     }
-    expect(results.filter(Boolean)).toHaveLength(20);
-    expect(results.slice(20)).toEqual([false, false]);
+    expect(results.filter(Boolean)).toHaveLength(60);
+    expect(results.slice(60)).toEqual([false, false]);
   } finally {
     await admin.from('survey_agent_usage').delete().eq('user_id', userId);
   }
