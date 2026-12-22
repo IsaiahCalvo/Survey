@@ -84,6 +84,7 @@ import SurveyModeChip from './components/SurveyModeChip';
 import MotionPresence from './components/MotionPresence.jsx';
 import TabBar from './TabBar';
 import { RenameModal } from './home/BulkModals';
+import { DOCUMENT_NAME_MAX } from './home/documentNameRules.js';
 import { HubChromeContext, ProfileMenu } from './home/HubShell.jsx';
 import { useConfirmDialog } from './components/dialogPrompts';
 import { DISCARD_LOCAL_DRAFT_EVENT, LOCAL_FILE_BEHIND_EVENT, RENAME_OPEN_DOCUMENT_EVENT, SAVE_LOCAL_FILES_EVENT, canRenameTab, closeConfirmFor, keepsMarksInSurvey, persistableDocumentId, pickActiveTabAfterClose, tabIdsForCloseAction, tabIdsToDiscardOnClose, unsavedLocalTabs } from './tabs/tabStrip.js';
@@ -4332,6 +4333,7 @@ export default function App({ devPreviewReturnTab = null }) {
           onClose={closeRenameTab}
           title="Rename document"
           initialName={renameTab?.name || ''}
+          maxLength={DOCUMENT_NAME_MAX}
           onConfirm={stableRenameTabConfirm}
         />
       </div>

@@ -31,6 +31,8 @@ import { isPhoneLayout } from '../utils/layoutMode.js';
 import { nextDocumentSelection } from '../home/documentSelection.js';
 import { dismissToast, showToast } from '../utils/toast';
 import { plainRequestError } from '../utils/plainRequestError.js';
+import { withoutTextFlips } from '../utils/searchText.js';
+import { useLeaveWarning } from '../utils/useLeaveWarning.js';
 import { saveFile } from '../tools/browser.js';
 import {
   ITEM_KINDS, ITEM_SORTS, QUICK_FILTERS, STATUS_GROUPS,
@@ -155,8 +157,9 @@ function CommitText({ value, onCommit, multiline = false, placeholder, label, di
   const before = useRef(initial);
   const commit = () => {
     if ((draft || '') === before.current) showSaved();
-    else if ((draft || '') !== initial) onCommit(draft);
+    else if ((draft || '') !== initial) onCommit(withoutTextFlips(draft));
   };
+  useLeaveWarning(draft !== initial && draft !== before.current);
   const common = {
     value: draft,
     placeholder,
@@ -197,6 +200,7 @@ function ItemDetail({
   const [commentStatus, setCommentStatus] = useState('loading');
   const [activityFailed, setActivityFailed] = useState(false);
   const [commentDraft, setCommentDraft] = useState('');
+  useLeaveWarning(Boolean(commentDraft.trim()));
   const [tagDraft, setTagDraft] = useState('');
   const [sending, setSending] = useState(false);
   const today = localDay();
@@ -281,7 +285,7 @@ function ItemDetail({
   const docName = (id) => safeDocs.find((d) => d.id === id)?.name || 'Removed document';
 
   const send = async () => {
-    const body = commentDraft.trim();
+    const body = withoutTextFlips(commentDraft).trim();
     if (!body || sending) return;
     setSending(true);
     const res = await addItemComment(item.id, body);
@@ -563,6 +567,7 @@ export default function ProjectItemsPanel({
   const [picks, setSel] = useState(() => new Set());
   const [menu, setMenu] = useState(null); // { rect, items }
   const [createDraft, setCreateDraft] = useState(null); // { title: string } | null (#1743)
+  useLeaveWarning(Boolean(createDraft?.title.trim()));
   const [createBusy, setCreateBusy] = useState(false);
   // Set before React draws the disabled button: a triple click made three
   // issues (#2572).
@@ -626,7 +631,7 @@ export default function ProjectItemsPanel({
   const submitCreateItem = async (event) => {
     event?.preventDefault?.();
     if (createBusy || createInFlightRef.current || !createDraft) return;
-    const title = createDraft.title.trim();
+    const title = withoutTextFlips(createDraft.title).trim();
     if (!title) return;
     createInFlightRef.current = true;
     setCreateBusy(true);

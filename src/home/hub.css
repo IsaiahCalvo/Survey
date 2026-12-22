@@ -6258,11 +6258,8 @@ html[data-mobile-viewport="locked"] .hub-autowidth::after {
   background: var(--pressed) !important;
   transition: none !important;
 }
-.projects-file-editor-label-short { display: none; }
 @container (max-width: 480px) {
-  .projects-file-grid { grid-template-columns: 24px 32px minmax(0, 1fr) 28px 64px 28px; }
-  .projects-file-editor-label { display: none; }
-  .projects-file-editor-label-short { display: inline; }
+  .projects-file-grid { grid-template-columns: 24px 32px minmax(0, 1fr) 34px 64px 28px; }
   .projects-file-editor-name { display: none; }
 }
 

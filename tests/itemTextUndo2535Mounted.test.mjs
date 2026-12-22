@@ -5,13 +5,14 @@ import { JSDOM } from 'jsdom';
 import * as React from 'react';
 import { act, createElement as h, useEffect, useRef, useState } from 'react';
 import { transformWithOxc } from 'vite';
+import { withoutTextFlips } from '../src/utils/searchText.js';
 
 // #2535: the browser's Undo in a saved issue title brought back older text,
 // and Enter saved it over a teammate's newer title.
 const source = readFileSync(new URL('../src/projectItems/ProjectItemsPanel.jsx', import.meta.url), 'utf8');
 const body = source.match(/function CommitText\([\s\S]*?\n\}\n/)[0];
 const { code } = await transformWithOxc(`export ${body}`, 'CommitText.jsx', { lang: 'jsx', jsx: { runtime: 'classic' } });
-const CommitText = new Function('React', 'useState', 'useRef', 'useEffect', `${code.replace(/^export \{[^}]*\};?$/m, '').replace(/^export /m, '')}; return CommitText;`)(React, useState, useRef, useEffect);
+const CommitText = new Function('React', 'useState', 'useRef', 'useEffect', 'useLeaveWarning', 'withoutTextFlips', `${code.replace(/^export \{[^}]*\};?$/m, '').replace(/^export /m, '')}; return CommitText;`)(React, useState, useRef, useEffect, () => {}, withoutTextFlips);
 
 // react-dom reads the page's features as it loads, so the page comes first.
 const dom = new JSDOM('<main></main>');

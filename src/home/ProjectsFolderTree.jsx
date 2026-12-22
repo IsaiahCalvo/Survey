@@ -9,7 +9,7 @@
    Teammate data: the hub feeds a `members` directory of
    { id, name, role, color, online }. Each project carries members:[memberId]
    and each document carries owner:memberId — so the left avatar stacks, the
-   team panel and the "Last edited by" column render the true prototype
+   team panel and the Owner column render the true prototype
    behavior. All fall back gracefully when member data is absent.
 
    Interaction model: the component keeps an optimistic local mirror for
@@ -39,6 +39,7 @@ import { presenceInitials } from '../components/presenceIdentity.js';
 import { userColorFill } from '../utils/userColors.js';
 import { countLabel } from './countLabel.js';
 import { searchKey } from '../utils/searchText.js';
+import { DOCUMENT_NAME_MAX } from './documentNameRules.js';
 import SectionIconButton, { SectionIconActions, SelectModeButtons } from '../components/SectionIconButton.jsx';
 import SwipeActionsRow, { buildSwipeActions } from '../components/SwipeActionsRow.jsx';
 import { preloadedComponent } from '../utils/preloadedComponent';
@@ -1643,7 +1644,7 @@ export default function ProjectsFolderTree({
                     </div>
                   </div>
                   <div className="projects-file-grid" style={{ display: 'grid', gap: 12, padding: '0 10px 6px', fontSize: 11, color: 'var(--ink-200)', letterSpacing: 0 }}>
-                    <span></span><span></span><span>Name</span><span className="projects-file-editor-head"><span className="projects-file-editor-label">Last edited by</span><span className="projects-file-editor-label-short" aria-label="Last edited by">By</span></span><span>Edited</span><span></span>
+                    <span></span><span></span><span>Name</span><span className="projects-file-editor-head">Owner</span><span>Edited</span><span></span>
                   </div>
                   {openFiles.length === 0 ? (
                     <div className="meta" style={{ fontSize: 12, padding: '12px 10px' }}>No files in this project yet.</div>
@@ -1652,7 +1653,7 @@ export default function ProjectsFolderTree({
                     <div className="projects-file-rows" style={{ display: 'grid' }}>
                       {openFiles.map((f) => {
                         const isChecked = selFiles.has(f.id);
-                        // "Last edited by" owner — the document's own user id
+                        // The Owner column — the document's own user id
                         // when present, else the project owner. Resolved to a
                         // real member so the avatar shows true initials.
                         const ownerId = f.user_id ?? f.owner ?? projectTeam(open)[0] ?? null;
@@ -1706,7 +1707,7 @@ export default function ProjectsFolderTree({
                               />
                             </span>
                             <div style={{ minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', lineHeight: '16px' }}>{f.name}</div>
-                            {/* "Last edited by" — file's owner resolved against
+                            {/* Owner — resolved against
                                 the member directory: avatar + first name. */}
                             <div style={{ display: 'flex', alignItems: 'center', gap: 6, minWidth: 0 }}>
                               <Avatar initials={ownerInitials} size={18} id={ownerId} />
@@ -2711,7 +2712,7 @@ export default function ProjectsFolderTree({
         onClose={() => setRenameTarget(null)}
         title={renameTarget?.kind === 'file' ? 'Rename document' : 'Rename project'}
         initialName={renameTarget?.name || ''}
-        maxLength={renameTarget?.kind === 'file' ? undefined : PROJECT_NAME_MAX}
+        maxLength={renameTarget?.kind === 'file' ? DOCUMENT_NAME_MAX : PROJECT_NAME_MAX}
         onConfirm={(name) => {
           const target = renameTarget;
           const next = String(name || '').trim();

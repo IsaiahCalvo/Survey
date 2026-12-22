@@ -59,6 +59,7 @@ import {
   selectAllCheckState,
   selectionModeFromEvent,
 } from './documentSelection.js';
+import { DOCUMENT_NAME_MAX } from './documentNameRules.js';
 import { keyboardControlProps } from '../utils/keyboardActivation.js';
 import { preloadPdfViewerNow } from '../utils/pdfViewerPrefetch.js';
 import { useRowHold } from './rowLongPress.js';
@@ -1787,7 +1788,11 @@ export default function DocumentsLedger({
                     onMouseDown={(event) => { if (event.shiftKey || event.metaKey || event.ctrlKey) event.preventDefault(); }}
                     onPointerDown={onRowPointerDown}
                     onClick={(event) => onDesktopRowClick(event, d)}
-                    {...keyboardControlProps()}
+                    // Enter opens the file, as a double-click does; Space picks the row (#2548).
+                    {...keyboardControlProps((event) => {
+                      if (event.key === 'Enter' && !docSelectMode && onOpenDocument) onOpenDocument(d.raw);
+                      else event.currentTarget.click();
+                    })}
                     onContextMenu={(event) => onDesktopRowContextMenu(event, d)}
                     onDoubleClick={(event) => {
                       if (docSelectMode || event.shiftKey || event.metaKey || event.ctrlKey) return;
@@ -2064,7 +2069,7 @@ export default function DocumentsLedger({
                 )}
               </div>
               {/* The row's double-click opens the file too; say so (mouse only). */}
-              <div className="documents-preview-open-hint">Double-click a row to open it</div>
+              <div className="documents-preview-open-hint">Double-click a row or press Enter to open it</div>
             </aside>
           )}
         </div>
@@ -2209,6 +2214,7 @@ export default function DocumentsLedger({
       onClose={() => setRenameTarget(null)}
       title="Rename document"
       initialName={renameTarget?.name || ''}
+      maxLength={DOCUMENT_NAME_MAX}
       onConfirm={(name) => (renameTarget?.device_file ? renameDeviceFile(renameTarget, name) : onRename?.(renameTarget, name))}
     />
     {docMenu && !staleDocMenu && (() => {

@@ -28,6 +28,7 @@ import DialogCard from './components/DialogCard.jsx';
 import ValueSelect from './components/ValueSelect.jsx';
 import CreateProjectModal from './home/CreateProjectModal';
 import { isRawError } from './utils/plainRequestError.js';
+import { DOCUMENT_NAME_MAX, DOCUMENT_NAME_TOO_LONG, renamedDocumentName } from './home/documentNameRules.js';
 import { cleanProjectName, freeCopyName, isNameTooLongError, projectNameProblem, PROJECT_NAME_TAKEN, PROJECT_NAME_TOO_LONG, undoRestoreToast } from './home/projectNameRules.js';
 import { preloadedComponent } from './utils/preloadedComponent';
 import BodyPortal from './components/BodyPortal';
@@ -3617,9 +3618,10 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
   };
 
   const hubRenameDocument = async (doc, nextName) => {
-    const name = String(nextName || '').trim();
+    const name = renamedDocumentName(doc?.name, nextName);
     if (!doc?.id || !name) return false;
     if (!user) { showToast('Please sign in to rename documents', 'warn'); return false; }
+    if (name.length > DOCUMENT_NAME_MAX) { showToast(DOCUMENT_NAME_TOO_LONG, 'warn'); return false; }
     const updatedAt = new Date().toISOString();
     const previousName = doc.name;
     // Every tab and list showing this document renames now
