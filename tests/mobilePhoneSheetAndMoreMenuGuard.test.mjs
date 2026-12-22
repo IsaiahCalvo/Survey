@@ -250,3 +250,8 @@ test('a swipe that starts on a row scrolls the list in a phone sheet (KAL-971)',
   assert.match(mobileCss, /\[data-mobile-sheet\],\s*\[data-mobile-sheet\] \[data-sheet-scroller\] \{\s*overscroll-behavior-y: none;/);
   assert.match(sheetMotion, /g\.scrollers\.forEach\(\(el\) => el\.setAttribute\('data-sheet-scroller', ''\)\);/);
 });
+
+test('the Survey sheet dims the page from under the Survey strip, also when the strip arrives after it (KAL-971)', () => {
+  assert.match(read('../src/SurveySpacesRail.jsx'), /className="mobile-pdf-sheet-backdrop is-survey"/);
+  assert.match(mobileCss, /html:has\(\.mobile-pdf-properties--survey\) \.mobile-pdf-sheet-backdrop\.is-survey \{[^}]*top: calc\([^;]*--mobile-strip-band-h/);
+});

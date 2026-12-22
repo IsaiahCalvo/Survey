@@ -2585,23 +2585,12 @@ const SurveySpacesRail = ({
             {mobileMode && !isSurveyPanelCollapsed && (
               <button
                 type="button"
-                className="mobile-pdf-sheet-backdrop"
+                className="mobile-pdf-sheet-backdrop is-survey"
                 aria-label="Close Survey"
                 // Slide down like a swipe, then collapse (owner 2026-09-30:
                 // a tap outside is how a phone sheet closes).
                 onClick={() => requestSurveySheetClose()}
                 style={surveyBackdropStyle}
-                // Starts under the survey strip (template / module / Reuse /
-                // Done), so those stay usable on the first tap while the
-                // sheet is open instead of the tap only closing the sheet.
-                ref={(el) => {
-                  if (!el) return;
-                  const strip = document.querySelector('.mobile-pdf-properties--survey');
-                  el.style.top = strip ? `${Math.round(strip.getBoundingClientRect().bottom)}px` : '';
-                  // The strip's box hangs 8px below the bar it paints (room for
-                  // 44px taps). Dim the page there too, without taking the tap.
-                  el.style.boxShadow = strip ? '0 -8px 0 rgba(0, 0, 0, 0.3)' : '';
-                }}
               />
             )}
             {/* Desktop: the Survey tab's rail - always on screen, the right-hand
