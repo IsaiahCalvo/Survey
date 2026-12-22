@@ -163,6 +163,7 @@ AS $function$
     select w.id, w.name, w.address, w.status, w.updated_at, w.owner_id
     from walkthru.walkthroughs w
     where w.deleted_at is null
+      and w.archived_at is null
       and (
         (p_before_updated_at is null and p_before_id is null)
         or (

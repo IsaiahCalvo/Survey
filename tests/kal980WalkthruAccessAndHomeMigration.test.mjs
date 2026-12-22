@@ -167,7 +167,7 @@ test(`KAL-980 migrations on a disposable Postgres, tables in ${main}`, { skip: !
     const before = answers();
     // The rules themselves, so a test that compares two blanks can't pass.
     const homes = (all, name) => all[name].split('\n').filter((line) => line.startsWith('home|')).map((line) => line.split('|')[2]);
-    assert.deepEqual(homes(before, 'owner'), ['mine', 'pending', 'archived']);
+    assert.deepEqual(homes(before, 'owner'), ['mine', 'pending']);
     assert.deepEqual(homes(before, 'member'), ['company']);
     for (const name of ['viewer', 'editor', 'byemail', 'guest']) assert.deepEqual(homes(before, name), ['mine'], name);
     for (const name of ['removed', 'unconfirmed', 'late', 'revoked', 'lateguest']) assert.deepEqual(homes(before, name), [], name);
