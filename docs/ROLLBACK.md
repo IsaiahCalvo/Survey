@@ -106,17 +106,20 @@ Actions > "Database backup" (`scripts/database-backup.mjs`, KAL-980) dumps the
 database on Sunday, Wednesday and Friday nights into the same private R2 bucket, as
 `survey/database/<day>.tar.gz`. It keeps the newest 7 and Sunday's for five
 weeks. It stands in for Supabase's daily backups on the free plan, where there
-are none and the Restore button above does not exist. It starts once the R2
-secrets below are in GitHub. To get one back:
+are none and the Restore button above does not exist. It starts once the repo
+variable `BACKUP_WORKER_URL` is set (`docs/STORAGE-COSTS.md`, "The backup
+Worker"). To get one back, signed in to Cloudflare:
 
 ```bash
-SUPABASE_URL=https://cvamwtpsuvxvjdnotbeg.supabase.co SUPABASE_SERVICE_ROLE_KEY=... \
-R2_ENDPOINT=... R2_ACCESS_KEY_ID=... R2_SECRET_ACCESS_KEY=... \
-  node scripts/database-backup.mjs --fetch ./restore [YYYY-MM-DD]   # keep off the repo
+mkdir restore && cd restore   # keep off the repo
+npx wrangler r2 object get suite-backups/survey/database/<YYYY-MM-DD>.tar.gz --remote --file copy.tar.gz
+tar -xzf copy.tar.gz
+node <repo>/scripts/backup-drill.mjs --files .   # proves it restores
 ```
 
 That gives `roles.sql`, `schema.sql` and `data.sql`; restore them in the order
-above. It works while the database itself is down.
+above. It works while the database itself is down. Cloudflare's dashboard (R2 >
+`suite-backups`) lists the days held and downloads them too.
 
 ### Storage backup
 
@@ -133,12 +136,14 @@ Supabase project's storage. R2 use is reserved under Survey's share of the free
 tier, like the PDF mirror (`docs/PDF-R2.md`).
 
 It runs only when the repo variable `STORAGE_BACKUP_ENABLED` is `true`, and
-needs the GitHub secrets `R2_ENDPOINT`, `R2_ACCESS_KEY_ID` and
-`R2_SECRET_ACCESS_KEY`; without them it fails and names the missing ones. The
-weekly drill checks the backup is under 8 days old (`--check`).
+needs the repo variable `BACKUP_WORKER_URL`; without it the run fails and says
+so. The weekly drill checks the backup is under 8 days old (`--check`).
 
-To put files back (a whole person, one document, or one file), removed ones
-included while they are kept:
+One file comes back with `npx wrangler r2 object get
+suite-backups/survey/storage/objects/<bucket>/<path> --remote --file <name>`.
+To put many back at once (a whole person or one document), removed ones included
+while they are kept, make a short-lived R2 API token for the bucket in
+Cloudflare, run this, then delete the token:
 
 ```bash
 SUPABASE_URL=https://cvamwtpsuvxvjdnotbeg.supabase.co SUPABASE_SERVICE_ROLE_KEY=... \

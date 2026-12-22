@@ -1,0 +1,11 @@
+# Published by hand from this folder: npx wrangler deploy
+# (docs/STORAGE-COSTS.md, "The backup Worker").
+name = "survey-backup"
+main = "worker.mjs"
+compatibility_date = "2026-01-01"
+workers_dev = true
+preview_urls = false
+
+[[r2_buckets]]
+binding = "BACKUPS"
+bucket_name = "suite-backups"

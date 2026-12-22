@@ -5,10 +5,13 @@
 // because each dump leaves Supabase unpacked and counts toward the free plan's
 // 5 GB a month.
 //
-//   SUPABASE_URL=... SUPABASE_SERVICE_ROLE_KEY=... R2_ENDPOINT=... R2_ACCESS_KEY_ID=... R2_SECRET_ACCESS_KEY=... \
+//   SUPABASE_URL=... SUPABASE_SERVICE_ROLE_KEY=... BACKUP_WORKER_URL=... \
 //     node scripts/database-backup.mjs            # dump the linked project, copy it, drop old copies
 //   ... node scripts/database-backup.mjs --check  # is the newest copy fresh and there?
 //   ... node scripts/database-backup.mjs --fetch <folder> [YYYY-MM-DD]   # download one, unpacked
+//
+// Off GitHub, R2_ENDPOINT, R2_ACCESS_KEY_ID and R2_SECRET_ACCESS_KEY take the
+// Worker's place (scripts/storage-backup.mjs).
 //
 // Each copy is survey/database/<day>.tar.gz: roles.sql, schema.sql and
 // data.sql, the three files scripts/backup-drill.mjs proves restore. Kept: the

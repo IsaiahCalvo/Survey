@@ -5,10 +5,14 @@
 // the backup no longer lives inside Supabase (the old `storage-backup` bucket)
 // and only new or changed files are downloaded.
 //
-//   SUPABASE_URL=... SUPABASE_SERVICE_ROLE_KEY=... R2_ENDPOINT=... R2_ACCESS_KEY_ID=... R2_SECRET_ACCESS_KEY=... \
-//     node scripts/storage-backup.mjs [--dry-run]
+//   SUPABASE_URL=... SUPABASE_SERVICE_ROLE_KEY=... BACKUP_WORKER_URL=... node scripts/storage-backup.mjs [--dry-run]
 //   ... node scripts/storage-backup.mjs --restore documents/<user id>/   # put files back
 //   ... node scripts/storage-backup.mjs --check                         # is the backup fresh and readable?
+//
+// On GitHub there is no R2 key: the jobs go through the Worker in
+// cloudflare/survey-backup, which knows them by GitHub's own identity token.
+// Anywhere else, give R2_ENDPOINT, R2_ACCESS_KEY_ID and R2_SECRET_ACCESS_KEY
+// instead of BACKUP_WORKER_URL.
 //
 // R2_BACKUP_BUCKET names the bucket (default suite-backups). It is never
 // R2_BUCKET, the PDF mirror. Survey's files sit under survey/storage/:
@@ -25,7 +29,7 @@
 // mirror does (docs/PDF-R2.md). The backup's bytes are one row of the same
 // ledger (pdf_r2_copies, path LEDGER_PATH), so the mirror and the backup
 // together stay inside Survey's share of R2's free tier. Past it, the run
-// stops and fails. If an R2 secret is missing the run fails and names it; it
+// stops and fails. If the way into R2 is missing the run fails and says so; it
 // never writes the backup into Supabase. The repo is public and so is the
 // workflow log: this prints counts only, never paths.
 import { pathToFileURL } from 'node:url';
@@ -42,12 +46,37 @@ export const R2_SECRETS = ['R2_ENDPOINT', 'R2_ACCESS_KEY_ID', 'R2_SECRET_ACCESS_
 const PAGE = 1000;
 const SAVE_EVERY = 25;
 
+/**
+ * GitHub's identity token for this run, made for the backup Worker. It lasts a
+ * few minutes, so a long run asks for a new one as each nears its end.
+ */
+export function githubIdentity({ env = process.env, fetchImpl = fetch, now = () => Date.now() } = {}) {
+  let held = null;
+  return async () => {
+    if (held && held.until > now()) return held.token;
+    const res = await fetchImpl(`${env.ACTIONS_ID_TOKEN_REQUEST_URL}&audience=survey-backup`, {
+      headers: { Authorization: `Bearer ${env.ACTIONS_ID_TOKEN_REQUEST_TOKEN}` },
+    });
+    if (!res.ok) throw new Error(`GitHub identity token ${res.status}`);
+    const token = (await res.json()).value;
+    const { exp } = JSON.parse(Buffer.from(token.split('.')[1], 'base64url').toString());
+    held = { token, until: exp * 1000 - 60_000 };
+    return token;
+  };
+}
+
 /** The R2 bucket the backup writes to. Throws, naming what is missing, rather than fall back. */
 export function backupR2Config(env = process.env) {
+  const worker = String(env.BACKUP_WORKER_URL ?? '').trim().replace(/\/+$/, '');
+  if (worker) {
+    if (!worker.startsWith('https://')) throw new Error('BACKUP_WORKER_URL must be an https:// address');
+    if (!env.ACTIONS_ID_TOKEN_REQUEST_URL) throw new Error('The backup Worker only answers GitHub jobs that have "id-token: write"');
+    return { endpoint: worker, serverEndpoint: worker, bucket: DEFAULT_BACKUP_BUCKET, bearer: githubIdentity({ env }) };
+  }
   const missing = R2_SECRETS.filter((name) => !String(env[name] ?? '').trim());
   if (missing.length) {
     throw new Error(`R2 is not set up for the storage backup: missing ${missing.join(', ')}. `
-      + 'Add them as GitHub Actions secrets (docs/STORAGE-COSTS.md). The backup never writes into Supabase.');
+      + 'On GitHub, set the variable BACKUP_WORKER_URL instead (docs/STORAGE-COSTS.md). The backup never writes into Supabase.');
   }
   const bucket = String(env.R2_BACKUP_BUCKET || '').trim() || DEFAULT_BACKUP_BUCKET;
   const config = r2ConfigFromEnv((name) => (name === 'R2_BUCKET' ? bucket : env[name]));

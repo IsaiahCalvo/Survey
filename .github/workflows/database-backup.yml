@@ -4,9 +4,9 @@ name: Database backup
 # Cloudflare R2 bucket `suite-backups` (KAL-980). Supabase's free plan keeps no
 # backups; this stands in for Pro's daily ones and is harmless beside them. Each
 # dump counts toward Supabase's free 5 GB of egress a month, so not every night.
-# Starts by itself once the GitHub secrets R2_ENDPOINT, R2_ACCESS_KEY_ID and
-# R2_SECRET_ACCESS_KEY exist (the weekly "Storage backup" raises an alert while
-# they are missing, so this one only notes it).
+# No key: it writes through the Worker in cloudflare/survey-backup, which knows
+# this job by GitHub's identity token. Starts by itself once the repo variable
+# BACKUP_WORKER_URL names that Worker.
 # How it works: scripts/database-backup.mjs and "Database backup" in
 # docs/ROLLBACK.md. The repo is public: the log shows sizes and counts only and
 # the dump is never an artifact. On failure it raises one `alert` issue; the
@@ -20,6 +20,7 @@ on:
 permissions:
   contents: read
   issues: write
+  id-token: write # proves to the backup Worker which workflow this is
 
 concurrency:
   group: database-backup
@@ -34,33 +35,30 @@ jobs:
       GH_REPO: ${{ github.repository }}
       SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
       SUPABASE_PROJECT_ID: ${{ vars.SUPABASE_PROJECT_ID }}
-      R2_ENDPOINT: ${{ secrets.R2_ENDPOINT }}
-      R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
-      R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
-      R2_BACKUP_BUCKET: ${{ vars.R2_BACKUP_BUCKET || 'suite-backups' }}
+      BACKUP_WORKER_URL: ${{ vars.BACKUP_WORKER_URL }}
     steps:
-      - name: Note missing R2 secrets
-        if: env.R2_ENDPOINT == ''
-        run: echo "::notice::No R2 secrets yet, so nothing was backed up (docs/STORAGE-COSTS.md)."
+      - name: Note a missing Worker
+        if: env.BACKUP_WORKER_URL == ''
+        run: echo "::notice::No BACKUP_WORKER_URL yet, so nothing was backed up (docs/STORAGE-COSTS.md)."
 
       - uses: actions/checkout@v7
-        if: env.R2_ENDPOINT != ''
+        if: env.BACKUP_WORKER_URL != ''
 
       - name: Setup Node.js
-        if: env.R2_ENDPOINT != ''
+        if: env.BACKUP_WORKER_URL != ''
         uses: actions/setup-node@v7
         with:
           node-version: '24'
 
       - name: Setup Supabase CLI
-        if: env.R2_ENDPOINT != ''
+        if: env.BACKUP_WORKER_URL != ''
         uses: supabase/setup-cli@689adcfb80d947100a1eab127289b97d1fb07b13 # v3.2.0
         with:
           version: 2.111.0
 
       - name: Dump the database and copy it to R2
         id: backup
-        if: env.R2_ENDPOINT != ''
+        if: env.BACKUP_WORKER_URL != ''
         continue-on-error: true
         shell: bash
         run: |
@@ -75,7 +73,7 @@ jobs:
           exit "${PIPESTATUS[0]}"
 
       - name: Raise or clear the backup issue
-        if: always() && env.R2_ENDPOINT != ''
+        if: always() && env.BACKUP_WORKER_URL != ''
         shell: bash
         env:
           BACKUP: ${{ steps.backup.outcome }}

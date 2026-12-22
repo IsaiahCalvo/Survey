@@ -70,10 +70,30 @@ a week (while the repo variable `STORAGE_BACKUP_ENABLED` is `true`).
   together stay inside Survey's share of R2's free tier (5 GB stored). Past
   it, the run stops and raises the alert issue. On the free plan Supabase
   holds at most 1 GB of files, so the backup stays well under the share.
-- If `R2_ENDPOINT`, `R2_ACCESS_KEY_ID` or `R2_SECRET_ACCESS_KEY` is missing,
-  the run fails and names it. It never falls back to writing into Supabase.
+- The jobs hold no R2 key. They go through the backup Worker (below). If the
+  repo variable `BACKUP_WORKER_URL` is missing, the run fails and says so. It
+  never falls back to writing into Supabase.
 - The weekly "Backup restore drill" also checks that the R2 backup ran in the
   last 8 days and that sampled files are there (`--check`).
+
+## The backup Worker
+
+`cloudflare/survey-backup/worker.mjs` is a small free Cloudflare Worker with
+the bucket `suite-backups` bound to it. It is the only way in for the backup
+jobs, so there is no R2 key to make, paste or leak.
+
+- A job sends the short-lived identity token GitHub signs for each run. The
+  Worker checks the signature, issuer, audience, expiry, repository, owner,
+  branch (`main`), event (a schedule or a run started by hand, never a pull
+  request) and workflow file. Anything else gets a 401.
+- `database-backup.yml` and `storage-backup.yml` may write. `backup-drill.yml`
+  may only read. Keys outside `survey/` are refused.
+- Renaming one of those workflow files, or the default branch, means changing
+  the Worker too.
+- Publish it from its folder with `npx wrangler deploy`, signed in to
+  Cloudflare, then set the repo variable `BACKUP_WORKER_URL` to the address
+  that prints. Take it down with `npx wrangler delete`; the bucket stays.
+- Tests: `tests/backupWorker.test.mjs`.
 
 ## One-off steps
 
@@ -101,13 +121,9 @@ Do them in this order. None of them is done by the code change itself.
    `remove_android` to drop the two APKs too (only deleted when GitHub has
    them). It never deletes the feeds, `status.json`, or anything a feed still
    names. Frees about 2.8 GB.
-4. **Set up the R2 backup.** In Cloudflare, make a private R2 bucket
-   `suite-backups` and an R2 API token with Object Read & Write on that bucket
-   only. Add GitHub Actions secrets `R2_ENDPOINT`
-   (`https://<account id>.r2.cloudflarestorage.com`), `R2_ACCESS_KEY_ID` and
-   `R2_SECRET_ACCESS_KEY`. Set the repo variable `R2_BACKUP_BUCKET` only if
-   the bucket has another name. Run "Storage backup" by hand once and check it
-   passes.
+4. **Set up the R2 backup.** The private R2 bucket `suite-backups` exists.
+   Publish the backup Worker (above) and set the repo variable
+   `BACKUP_WORKER_URL`. Run "Storage backup" by hand once and check it passes.
 5. **Empty the old `storage-backup` bucket** once the R2 backup has run and
    the drill's check passes: Supabase dashboard > Storage > `storage-backup` >
    select all > delete (or delete the bucket). Frees about 2.3 GB. The bucket
@@ -115,6 +131,6 @@ Do them in this order. None of them is done by the code change itself.
 6. **Before moving to the free plan:** check Storage usage is under 1 GB, run
    "Database backup" by hand once and check it passes (the free plan keeps no
    daily database backups), then set the repo variable `SUPABASE_DAILY_BACKUPS`
-   to `false`: the weekly drill then checks our own copy instead. The
+   to `false`: the weekly drill then stops looking for Supabase's. The
    log line of each run says how much it pulled out of Supabase: three nights a
    week at 80 MB is about 1 GB of the free 5 GB a month.
