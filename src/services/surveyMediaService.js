@@ -19,6 +19,7 @@
  */
 import { supabase } from '../supabaseClient.js';
 import { withUpgradeHint } from '../utils/accountPlatform.js';
+import { decodePicture } from '../utils/heicPhoto.js';
 
 export const SURVEY_MEDIA_BUCKET = 'survey-media';
 export const SURVEY_MEDIA_LIMITS = {
@@ -375,7 +376,7 @@ const browserImageTools = {
   async decode(blob) {
     if (typeof createImageBitmap === 'function') {
       try {
-        return await createImageBitmap(blob, { imageOrientation: 'from-image' });
+        return await decodePicture(blob, { imageOrientation: 'from-image' });
       } catch { /* fall through to <img> */ }
     }
     if (typeof Image === 'undefined' || typeof URL === 'undefined' || !URL.createObjectURL) return null;
