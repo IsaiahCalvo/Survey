@@ -7,8 +7,13 @@
 // it does not count toward done or Complete. The flag is off on Nightly too
 // until someone turns it on (FEATURE_FLAGS nightlyOn: false).
 import { checklistItemKind, manyPicked } from '../../supabase/functions/_shared/kitShape.js';
+import { isFeatureOn } from '../featureFlags.js';
 
 export const SHOW_IF_VALUE_MAX = 60;
+
+// Read by everything that counts lines outside the card (the reports, the
+// agent, the tap card), so all of them agree with what the card shows.
+export const conditionalLinesOn = () => isFeatureOn('conditional-lines');
 
 /** A line's condition, cleaned: { itemId, value }, or null when it has none. */
 export function showIfOf(item) {

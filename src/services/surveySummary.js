@@ -4,6 +4,7 @@
 // and saved, and for the Summary sheet in the Excel export.
 import { answerSetFor, isItemIssue } from './answerSets.js';
 import { categoriesOf, checklistOf, itemText, modulesOf } from './templateConfigShape.js';
+import { conditionalLinesOn, shownChecklist } from './conditionalLines.js';
 import { readTracking } from '../utils/markerTracking.js';
 
 const activeChecklist = (category) => checklistOf(category)
@@ -27,7 +28,7 @@ const byName = (a, b) => a.name.localeCompare(b.name, undefined, { numeric: true
  * name carry their Module's name too. rows: also
  * list each category's items ({ name, status, answered, total, issues }).
  */
-export function summarizeSurvey({ template, markers, itemIds = null, page = null, rows = false } = {}) {
+export function summarizeSurvey({ template, markers, itemIds = null, page = null, rows = false, conditionalLines = conditionalLinesOn() } = {}) {
   const set = answerSetFor(template);
   const wanted = itemIds ? new Set(itemIds) : null;
   const byCategory = new Map();
@@ -50,12 +51,14 @@ export function summarizeSurvey({ template, markers, itemIds = null, page = null
     const group = byCategory.get(marker.categoryId);
     if (!group) continue;
     const responses = marker.checklistResponses || {};
-    const answered = group.checklist.filter((c) => responses[c.id]?.selection);
-    const issues = group.checklist
+    // A line its condition hides does not count, as on the card.
+    const lines = shownChecklist(group.checklist, responses, { on: conditionalLines });
+    const answered = lines.filter((c) => responses[c.id]?.selection);
+    const issues = lines
       .filter((c) => isItemIssue(c, set, responses[c.id]?.selection))
       .map((c) => ({ text: itemText(c), answer: responses[c.id].selection }));
     const trackingStatus = readTracking(marker).status;
-    group.items.push({ id, name: nameOf(marker), total: group.checklist.length, answered: answered.length, trackingStatus, issues });
+    group.items.push({ id, name: nameOf(marker), total: lines.length, answered: answered.length, trackingStatus, issues });
   }
   const categories = [...byCategory.values()]
     .filter((g) => g.items.length)

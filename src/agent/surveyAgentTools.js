@@ -12,6 +12,7 @@ import { answerSetMeaning, moduleKind, moduleMeaning } from '../../supabase/func
 import { boundsCover, findDescribedOnPages, markerBoxAroundTag, tagShape } from './planText.js';
 import { floorNumberOf, kindFromWord, parseDescribedTarget, scoreDescribedTag, templateKinds, wingLetterOf } from './spokenTag.js';
 import { nearestToPlace, parsePlaceTarget } from './placeFind.js';
+import { conditionalLinesOn, shownChecklist } from '../services/conditionalLines.js';
 import { summarizeSurvey, summaryText } from '../services/surveySummary.js';
 import { learnedForModel, learnedNameFor, learnedStateFor, memoryKey, rewordText } from './agentMemory.js';
 import { DEFAULT_PLACEMENT, placementFromWords, placementWords } from './sheetKind.js';
@@ -332,6 +333,8 @@ export function createSurveyAgentToolbox({
   // kept by the panel across turns so each offer is made once. null: no
   // offer tools (WebMCP, tests that leave it out).
   offered = null,
+  // Whether a line its condition hides is left out, as on the item's card.
+  conditionalLines = conditionalLinesOn(),
   // KAL-532: askPhoto({ blob, question }) -> the answer text, from a model
   // that can see. null: no photo questions here.
   askPhoto = null,
@@ -348,6 +351,7 @@ export function createSurveyAgentToolbox({
     }
     return b;
   };
+  const shownLines = (category, responses) => shownChecklist(activeChecklist(category), responses, { on: conditionalLines });
   const markerOf = (b, itemId) => {
     const marker = b.markers?.[itemId];
     if (!marker) throw new ToolError(`No item with id ${itemId}. Use find_items to get an id.`);
@@ -949,7 +953,7 @@ export function createSurveyAgentToolbox({
           category: entry ? { id: entry.category.id, name: entry.category.name } : null,
           ...(entry?.module ? { module: entry.module.name || null, meaning: moduleMeaning(entry.module.name) } : {}),
           entity: entity ? { id: entity.id, name: entity.name } : null,
-          checklist: entry ? activeChecklist(entry.category).map((item) => ({
+          checklist: entry ? shownLines(entry.category, responses).map((item) => ({
             id: item.id,
             text: itemText(item),
             ...itemAnswerSpec(item),
@@ -1096,7 +1100,23 @@ export function createSurveyAgentToolbox({
       const alone = allLines && !named.length && !addition && !entity;
       // A line named only inside a fault never takes a pass from all_lines (#2302).
       const skipAll = (l) => faultLines.has(l.id) && !isFailAnswer(setValues, allLines);
-      const rest = allLines ? lines.filter((l) => !given.has(l.id) && itemKind(l) === 'choice' && !skipAll(l)) : [];
+      // Only the lines the card shows once these answers are in: a line whose
+      // condition is not met takes no answer from "everything's in".
+      const showing = () => {
+        const after = { ...responses };
+        for (const a of own) after[a.checklist_item_id] = { selection: a.value };
+        let shown = [];
+        for (let step = 0; step <= lines.length; step += 1) {
+          const next = shownLines(entry.category, after);
+          if (step && next.map((l) => l.id).join() === shown.map((l) => l.id).join()) break;
+          shown = next;
+          for (const l of next) {
+            if (!given.has(l.id) && itemKind(l) === 'choice' && !skipAll(l) && !(alone && responses[l.id]?.selection)) after[l.id] = { selection: allLines };
+          }
+        }
+        return shown;
+      };
+      const rest = allLines ? showing().filter((l) => !given.has(l.id) && itemKind(l) === 'choice' && !skipAll(l)) : [];
       const kept = alone ? rest.filter((l) => responses[l.id]?.selection) : [];
       const keptIds = new Set(kept.map((l) => l.id));
       const list = [...own, ...rest.filter((l) => !keptIds.has(l.id)).map((l) => ({ checklist_item_id: l.id, value: allLines }))];
@@ -1461,8 +1481,8 @@ export function createSurveyAgentToolbox({
         .filter(([, m]) => !floorKey || floorKeyOf(m.floor) === floorKey)
         .map(([id, m]) => {
           const entry = index.find(m.moduleId, m.categoryId);
-          const checklist = entry ? activeChecklist(entry.category) : [];
           const responses = m.checklistResponses || {};
+          const checklist = entry ? shownLines(entry.category, responses) : [];
           const missing = checklist.filter((c) => !responses[c.id]?.selection).map(itemText);
           return { id, name: nameOf(m), total: checklist.length, missing };
         })
@@ -1493,7 +1513,7 @@ export function createSurveyAgentToolbox({
       const walked = typeof walkItems === 'function' ? walkItems() : [];
       const useWalk = scope === 'walk' && walked.length > 0;
       const onPage = scope === 'page' ? (Number(page) || b.getCurrentPage?.() || null) : null;
-      const summary = summarizeSurvey({ template: b.template, markers: b.markers, itemIds: useWalk ? walked : null, page: onPage });
+      const summary = summarizeSurvey({ template: b.template, markers: b.markers, conditionalLines, itemIds: useWalk ? walked : null, page: onPage });
       const label = useWalk ? 'this walk' : onPage ? `page ${onPage}` : 'the whole survey';
       const title = `${b.template.name || 'Survey'}: summary of ${label}`;
       return {
