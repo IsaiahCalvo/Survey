@@ -3,7 +3,7 @@
 // an Excel workbook with a chart, or a CSV table.
 import JSZip from 'jszip';
 import { E2E_ACCOUNTS, E2E_SURVEY } from './accounts.mjs';
-import { adminClient, expect, signIn, test } from './helpers.mjs';
+import { adminClient, documentsTab, expect, signIn, test } from './helpers.mjs';
 
 async function openSurvey(page) {
   await page.getByText(E2E_SURVEY.documentName, { exact: true }).first().click();
@@ -108,7 +108,7 @@ test('the template\'s report layout picks the blocks: Issues list is a cover and
     await page.getByRole('tab', { name: /Templates/ }).or(page.getByRole('button', { name: /^Templates$/ })).filter({ visible: true }).first().click();
     await page.getByText(E2E_SURVEY.templateName, { exact: true }).filter({ visible: true }).first().click();
     await expect(page.getByRole('button', { name: 'Report layout', exact: true }).filter({ visible: true }).first()).toHaveAttribute('data-value', 'issues-report', { timeout: 30_000 });
-    await page.getByText('Documents', { exact: true }).filter({ visible: true }).first().click();
+    await documentsTab(page).click();
     await openSurvey(page);
     const download = page.waitForEvent('download', { timeout: 60_000 });
     await pickReport(page, 'PowerPoint (.pptx)');
