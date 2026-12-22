@@ -59,6 +59,7 @@ export default function SurveyMarkerPlacementDialog({ marker, template, category
   useFocusTrap(ref, true, {
     onEscape: () => (choosingModule ? setChoosingModule(false) : onCancel()),
     autoFocus: false,
+    returnFocus: false,
   });
   const [position, setPosition] = useState(null);
 

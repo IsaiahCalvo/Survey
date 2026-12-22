@@ -103,9 +103,13 @@ function SurveyNoteField({ text, onSave, variant, autoFocus, onAutoFocused, read
     baseRef.current = text;
   }, [text]);
 
+  // The field keeps its own text (no `value` prop): React rewrites a value
+  // textarea's default text on every key, and that ends the browser's typing
+  // run, so Ctrl+Z took back one letter at a time (#2449).
   useLayoutEffect(() => {
     const el = fieldRef.current;
     if (!el) return;
+    if (el.value !== draft) el.value = draft;
     el.style.height = 'auto';
     // border-box: the height also carries the 1px border, or a one-line
     // note loses 2px to its own edge.
@@ -190,7 +194,6 @@ function SurveyNoteField({ text, onSave, variant, autoFocus, onAutoFocused, read
             aria-label="Survey Marker notes"
             placeholder={readOnly ? 'No notes' : 'Add a note\u2026'}
             rows={1}
-            value={draft}
             readOnly={readOnly}
             onChange={(event) => setDraft(event.target.value)}
             onFocus={() => { focusedRef.current = true; setSavedVisible(false); }}

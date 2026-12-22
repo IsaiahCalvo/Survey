@@ -4,6 +4,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
+import { createOffTimelineUndo } from '../src/utils/offTimelineUndo.js';
 import { removeCategoriesFromModules, restoreCategoriesToModules } from '../src/utils/surveyCategoryDelete.js';
 
 const read = (p) => readFileSync(new URL(`../src/${p}`, import.meta.url), 'utf8');
@@ -49,7 +50,9 @@ test('the viewer deletes at once, takes the markers through the marker delete, a
   assert.match(body, /changes: markers\.map\(\(\{ id, record \}\) => \(\{ id, before: record, after: null \}\)\)/);
   const family = VIEWER.slice(VIEWER.indexOf('const applySurveyMarkerFamilyAction = useCallback('));
   assert.match(family, /handleSurveyMarkerDeletedRef\.current\(record\.pageNumber, record\.bounds, change\.id\)/);
-  assert.match(body, /onUndo: \(\) => restoreSurveyCategoriesRef\.current\?\.\(moduleId, removed, markers\)/);
+  assert.match(body, /onUndo: undoDelete,/);
+  assert.match(body, /restoreSurveyCategoriesRef\.current\?\.\(moduleId, removed, markers\)/);
+  assert.match(body, /offTimelineUndo\.set\(undoTimelineKeyRef\.current\(\)/, 'Ctrl+Z takes back the delete, not an older step');
   const restore = VIEWER.slice(VIEWER.indexOf('const handleRestoreSurveyCategories = useCallback('), start);
   assert.match(restore, /restoreCategoriesToModules\(sourceModules, moduleId, removed\)/);
   assert.match(restore, /updateSupabaseTemplate\(templateId,/, 'the restored template is saved');
@@ -82,4 +85,16 @@ test('several Survey Markers at once (select mode, copy mode) go in one Undo ste
   assert.match(VIEWER, /deleteSurveyMarkers: handleDeleteSurveyMarkers,\n/);
   const family = VIEWER.slice(VIEWER.indexOf('const handleDeleteSurveyMarkers = useCallback('));
   assert.match(family.slice(0, 900), /surveyMarkerFamily: \{ deletes: ids \}/);
+});
+
+test('the step off the timeline is only taken while nothing newer was done', () => {
+  const step = createOffTimelineUndo();
+  let runs = 0;
+  assert.equal(step.undo('a'), false);
+  step.set('a', () => { runs += 1; });
+  assert.equal(step.ready('a'), true);
+  assert.equal(step.undo('b'), false, 'a newer edit goes first');
+  assert.equal(step.undo('a'), true, 'and once it is undone, this one is next');
+  assert.equal(step.undo('a'), false);
+  assert.equal(runs, 1);
 });

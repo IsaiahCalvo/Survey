@@ -278,6 +278,12 @@ test('#1859: shouldWrapTopBar stays false on normal desktop and turns true on na
   // Narrow desktop ~505px with Survey mode chip on: wraps cleanly
   assert.equal(shouldWrapTopBar({ barWidth: 505, startWidth: 382, leftBlockWidth: 79, clusterWidth: 164, exportWidth: 64 }), true);
   assert.equal(shouldWrapTopBar({ barWidth: 490, startWidth: 320, leftBlockWidth: 79, clusterWidth: 164, exportWidth: 64 }), true);
+  // #2448: 768px in Survey mode fits the group icons but not the Survey
+  // button and one marker tool before Pin and Share, so it wraps too.
+  const at768 = { barWidth: 768, startWidth: 294, leftBlockWidth: 79, clusterWidth: 164, exportWidth: 96 };
+  assert.equal(shouldWrapTopBar(at768), false);
+  assert.equal(shouldWrapTopBar({ ...at768, loadoutMinWidth: 113 }), true);
+  assert.equal(shouldWrapTopBar({ ...at768, startWidth: 62, loadoutMinWidth: 79 }), false);
 });
 
 test('#1859: AppShell and styles.css clip horizontal root overflow and isolate top-toolbar scrolling', () => {
