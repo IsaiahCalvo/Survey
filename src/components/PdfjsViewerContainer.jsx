@@ -2700,12 +2700,33 @@ const PdfjsViewerContainer = forwardRef(function PdfjsViewerContainer({
   }, [layout, scale, detectCurrentPage, isMobileSurface, openVisibleFirst]);
   recomputeWindowRef.current = recomputeWindow;
 
+  // A tab behind still has a layout, and on a phone it is taller there (Home
+  // hides the header), so the browser clamps its scroll and the page came back
+  // a header's height low. Put the scroll back once the view has its old size.
+  const frontScrollRef = useRef(null);
+  const restoreFrontScrollRef = useRef(false);
+  const restoreFrontScroll = useCallback(() => {
+    const el = scrollerRef.current;
+    if (!restoreFrontScrollRef.current || !el || isInTabBehind(el)) return;
+    if (el.clientHeight !== containerHRef.current) return;
+    restoreFrontScrollRef.current = false;
+    const kept = frontScrollRef.current;
+    if (!kept || pendingViewportFitRef.current) return;
+    if (Math.abs(el.scrollTop - kept.top) > 0.5) el.scrollTop = kept.top;
+    if (Math.abs(el.scrollLeft - kept.left) > 0.5) el.scrollLeft = kept.left;
+  }, []);
+  useLayoutEffect(() => {
+    restoreFrontScrollRef.current = tabActive;
+    if (tabActive) restoreFrontScroll();
+  }, [tabActive, restoreFrontScroll]);
+
   useLayoutEffect(() => {
     const el = scrollerRef.current;
     if (!el) return undefined;
     const update = () => {
       // A hidden tab has no viewport; keep its last measured page window.
       if (isInTabBehind(el)) return;
+      restoreFrontScroll();
       if (el.clientWidth > 0) setContainerW(el.clientWidth);
       // containerH drives padTop (vertical centering). Guard against a 0 height
       // during mount/teardown so padTop doesn't transiently center against nothing.
@@ -3239,6 +3260,7 @@ const PdfjsViewerContainer = forwardRef(function PdfjsViewerContainer({
     let raf = 0;
     const onScroll = () => {
       lastScrollAtRef.current = performance.now();
+      if (!isInTabBehind(el)) frontScrollRef.current = { top: el.scrollTop, left: el.scrollLeft };
       markMoving();
       if (raf) return;
       raf = requestAnimationFrame(() => {

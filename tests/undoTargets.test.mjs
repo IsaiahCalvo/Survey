@@ -169,7 +169,7 @@ function deleteFromRail(records, ids) {
   const historyCheckpointSeqRef = { current: 0 };
   const state = { pages: [], history: [], offer: null };
   const common = {
-    useCallback: fn => fn, surveyMarkersRef, user: { id: 'owner' }, documentOwnerId: 'owner',
+    useCallback: fn => fn, surveyMarkersRef, user: { id: 'owner' }, documentOwnerId: 'owner', markDocumentOwnerId: 'owner', markViewerId: 'owner',
     canCommitSurveyMarkerErase, buildSurveyMarkerHistoryAction,
     applySurveyMarkerFamilyAction(action) {
       surveyMarkersRef.current = applySurveyMarkerHistoryAction(surveyMarkersRef.current, action).markers;
