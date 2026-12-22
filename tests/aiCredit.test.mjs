@@ -1,11 +1,13 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
+  billedAudioSeconds,
   chatBodyFor,
   chatHoldMicros,
   creditProviderFor,
   holdCredit,
   refusesTemperature,
+  transcribeSeconds,
 } from '../supabase/functions/_shared/aiCredit.js';
 
 test('credit provider: paid hosts spend a budget, Groq and local fakes are free', () => {
@@ -23,10 +25,37 @@ test('chat hold covers every prompt token and the full output allowance', () => 
   assert.equal(chatHoldMicros({ promptChars: 3500, maxOutputTokens: 2048, prices: {} }), 0);
 });
 
+test('speech to text holds what the file could be, not only what the app says it is (#2223)', () => {
+  const fourMb = 4 * 1024 * 1024;
+  // A 4 MB clip said to be 15 seconds, or with no length: held for 12 kbps.
+  assert.equal(transcribeSeconds({ durationMs: 15_000, bytes: fourMb }).hold, fourMb / 1500);
+  assert.equal(transcribeSeconds({ bytes: fourMb }).hold, fourMb / 1500);
+  assert.equal(transcribeSeconds({ durationMs: 'x', bytes: fourMb }).hold, fourMb / 1500);
+  assert.equal(transcribeSeconds({ durationMs: -5000, bytes: fourMb }).hold, fourMb / 1500);
+  // The length said still counts when it is the longer one.
+  assert.deepEqual(transcribeSeconds({ durationMs: 15_000, bytes: 6000 }), { cost: 15, hold: 15 });
+  // The cost stays the length said, or a guess from the size.
+  assert.equal(transcribeSeconds({ durationMs: 15_000, bytes: fourMb }).cost, 15);
+  assert.equal(transcribeSeconds({ bytes: 40_000 }).cost, 10);
+  assert.equal(transcribeSeconds({}).cost, 1);
+});
+
+test('speech to text settles the seconds the provider says it billed', () => {
+  assert.equal(billedAudioSeconds({ type: 'duration', seconds: 47 }), 47);
+  assert.equal(billedAudioSeconds({ type: 'tokens', total_tokens: 90 }), null);
+  assert.equal(billedAudioSeconds(undefined), null);
+});
+
 test('OpenAI bodies use max_completion_tokens; others keep max_tokens', () => {
   assert.deepEqual(chatBodyFor('openai', { model: 'm', max_tokens: 10 }), { model: 'm', max_completion_tokens: 10 });
   assert.deepEqual(chatBodyFor('anthropic', { model: 'm', max_tokens: 10 }), { model: 'm', max_tokens: 10 });
   assert.deepEqual(chatBodyFor(null, { model: 'm', max_tokens: 10 }), { model: 'm', max_tokens: 10 });
+});
+
+test('only the model that refused a temperature is asked without one (#2187)', () => {
+  const refused = new Set(['a']);
+  assert.deepEqual(chatBodyFor('openai', { model: 'a', temperature: 0.2, max_tokens: 10 }, refused), { model: 'a', max_completion_tokens: 10 });
+  assert.deepEqual(chatBodyFor(null, { model: 'b', temperature: 0.2 }, refused), { model: 'b', temperature: 0.2 });
 });
 
 test('a temperature refusal is told apart from other 400s', () => {

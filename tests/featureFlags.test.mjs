@@ -20,10 +20,25 @@ function memoryStorage(seed = {}) {
   };
 }
 
-test('flags: off by default, unknown flags always off', () => {
+test('flags: a beta or unanswered tester flag is off by default, unknown flags always off', () => {
   const storage = memoryStorage();
-  assert.equal(isFeatureOn('smart-fill', { storage, env: {} }), false);
+  assert.equal(isFeatureOn('suite', { storage, env: {} }), false);
+  assert.equal(isFeatureOn('tester-pro', { storage, env: {} }), false);
   assert.equal(isFeatureOn('no-such-flag', { storage, env: { VITE_RELEASE_CHANNEL: 'nightly' } }), false);
+});
+
+// 2026-12-22 (KAL-978): on a slow line the server's first answer can come after
+// the wait in main.jsx, and a new person then used Survey for the whole visit
+// without most of its tools. Every feature that is on for everyone says so
+// itself. A new rollout flag that is not on for everyone goes in this list.
+test('flags: a first visit with no answer shows every feature that is on for everyone', () => {
+  const notForEveryone = ['pro-lock', 'tester-pro'];
+  const rollout = Object.keys(FEATURE_FLAGS).filter((key) => FEATURE_FLAGS[key].stage === 'rollout');
+  const missing = rollout.filter((key) => !isFeatureOn(key, { storage: memoryStorage(), env: { MODE: 'production' } }));
+  assert.deepEqual(missing.sort(), notForEveryone);
+  // The server's answer, once saved, still decides.
+  const saidNo = memoryStorage({ [FLAG_CACHE_KEY]: JSON.stringify(Object.fromEntries(rollout.map((key) => [key, false]))) });
+  for (const key of rollout) assert.equal(isFeatureOn(key, { storage: saidNo, env: { MODE: 'production' } }), false, key);
 });
 
 test('flags: nightly turns every beta flag on (but a hidden one), and a browser override still wins', () => {

@@ -459,9 +459,10 @@ test('#1602: getByPage() { objects } page shape, live pen strokes, and drawn rin
   assert.equal(counts.markups, 4);
   assert.equal(back.annotations.filter((a) => a.kind === 'markup').length, 4);
 
-  // The Dashboard routes the page records to the same serializer tested above.
-  const dash = readFileSync(new URL('../src/Dashboard.jsx', import.meta.url), 'utf8');
-  assert.match(dash, /ret\.collectJobMarkups\(documents, manifest, marksByDoc, matchedPages\)/);
+  // Both ways to send back route the page records to the same serializer tested above.
+  const send = readFileSync(new URL('../src/suite/plotReturn.js', import.meta.url), 'utf8');
+  assert.match(send, /collectJobMarkups\(documents, manifest, marksByDoc, matchedPages\)/);
+  assert.match(send, /collectJobMarkups\(own, manifest, marksByDoc\)/);
 });
 
 

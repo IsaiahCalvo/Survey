@@ -16,7 +16,9 @@ const MESSAGES = Object.freeze({
   malformed: 'This row’s tracking ID is damaged and can’t be read. Review it before syncing.',
   ambiguous: 'This row could match more than one item. Choose which one it belongs to.',
   // A Survey Marker the sheet no longer lists (flag only — never auto-deleted).
-  'candidate-delete': 'This item is no longer in the linked Excel sheet. Review whether to remove it.',
+  'candidate-delete': 'This item is no longer in the linked Excel sheet. Delete it here too, or push to Excel to put its row back.',
+  // The server holds the whole row when its entity is not one of the template's (KAL-971).
+  'unknown-entity': 'This row’s entity isn’t in the template, so the row wasn’t imported. Add it here or fix it in Excel.',
   // The same item was edited in both places before syncing (Amendment #6).
   conflict: 'This item was changed in both Excel and the app. Choose which version to keep.'
 });
@@ -46,6 +48,18 @@ export const serverOutcomeReason = ({ outcome, opId } = {}) => {
   if (opId.startsWith('del#')) return 'candidate-delete';
   const decision = opId.slice(opId.lastIndexOf('#') + 1);
   return Object.prototype.hasOwnProperty.call(MESSAGES, decision) ? decision : outcome;
+};
+
+/**
+ * Names the one hold the server gives no reason for that the sheet itself explains: the
+ * row's entity was changed to one the template does not have (exact id or name, as the
+ * server checks it). Any other reason stays as it was.
+ * @returns {string}
+ */
+export const heldRowReason = (reason, { excelEntity, appEntity, entities } = {}) => {
+  const typed = String(excelEntity ?? '');
+  if (reason !== 'review' || !typed.trim() || typed === String(appEntity ?? '')) return reason;
+  return (entities || []).some((e) => e?.id === typed || e?.name === typed) ? reason : 'unknown-entity';
 };
 
 export const REVIEW_REASON_MESSAGES = MESSAGES;

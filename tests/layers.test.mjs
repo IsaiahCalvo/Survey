@@ -116,9 +116,11 @@ test('export copies leave hidden layers out without touching the originals', () 
   assert.deepEqual(calloutsWithoutHiddenLayers([{ id: 'x' }, { id: 'y', layerId: 'l1' }], hidden).map((c) => c.id), ['x']);
 });
 
-test("'layers' flag exists and is off by default", () => {
+test("'layers' flag exists, is on by default, and the server can turn it off", () => {
   assert.ok(FEATURE_FLAGS.layers);
-  assert.equal(isFeatureOn('layers', { storage: null, env: {} }), false);
+  assert.equal(isFeatureOn('layers', { storage: null, env: {} }), true);
+  const off = { getItem: (k) => (k === 'survey.flags.server' ? JSON.stringify({ layers: false }) : null) };
+  assert.equal(isFeatureOn('layers', { storage: off, env: {} }), false);
 });
 
 test('a callout keeps its layer through the page-object projection and back', async () => {

@@ -132,6 +132,18 @@ export function makeAccessReader(supabase, tierLimits) {
   };
 }
 
+// What the tool server said, when it said it in words (#2155). A bare code or
+// no answer at all gets a sentence of ours.
+async function workspaceToolRefusal(error, data) {
+  const status = error?.context?.status;
+  const body = error ? await error.context?.json?.().catch(() => null) : data;
+  const said = body?.error?.message || body?.message || (typeof body?.error === 'string' ? body.error : '');
+  if (/\s/.test(said)) return said;
+  if (status === 401) return 'Sign in to Survey first.';
+  if (status === 413) return 'The upload is too large.';
+  return 'Could not reach the Survey tool. Try again.';
+}
+
 function workspaceTools(supabase) {
   return WORKSPACE_AGENT_TOOLS.map((tool) => ({
     ...tool,
@@ -144,11 +156,7 @@ function workspaceTools(supabase) {
         headers: { Authorization: `Bearer ${ctx.accessToken}` },
         body: { jsonrpc: '2.0', id: 1, method: 'tools/call', params: { name: tool.name, arguments: args } },
       });
-      if (error?.context?.status === 413) {
-        const body = await error.context.json().catch(() => null);
-        throw new Error(body?.error?.message || body?.message || (typeof body?.error === 'string' ? body.error : 'The upload is too large.'));
-      }
-      if (error || data?.error) throw new Error('Could not reach the Survey tool. Try again.');
+      if (error || data?.error) throw new Error(await workspaceToolRefusal(error, data));
       if (data?.result?.isError) throw new Error(data.result.content?.[0]?.text || 'The tool failed.');
       const result = data?.result?.content;
       if (!Array.isArray(result)) throw new Error('The Survey tool returned no result.');

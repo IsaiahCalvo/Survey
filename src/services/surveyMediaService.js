@@ -134,6 +134,13 @@ export function classifyMediaFile(file) {
   return null;
 }
 
+/** What to say about picked files that classifyMediaFile turned away, in one line. */
+export function notMediaMessage(files) {
+  return files.length > 1
+    ? `${files.length} files are not photos, videos or audio recordings.`
+    : `"${files[0]?.name || 'That file'}" is not a photo, video or audio recording.`;
+}
+
 const formatMb = (bytes) => {
   const mb = bytes / (1024 * 1024);
   return `${mb >= 10 ? Math.round(mb) : Math.round(mb * 10) / 10} MB`;

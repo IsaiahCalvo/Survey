@@ -11,6 +11,7 @@ import {
   EMAIL_P_STYLE as P,
   EMAIL_FINE_STYLE as FINE,
 } from '../_shared/emailLayout.ts'
+import { emailPlainText } from '../_shared/emailPlainText.js'
 import { GUEST_REFUSED_MESSAGE, isGuestUser } from '../_shared/guestSession.js';
 
 // Transactional email via Brevo (consolidated to one email service 2026-07-05).
@@ -157,6 +158,7 @@ Deno.serve(async (req) => {
         to: [{ email: userEmail }],
         subject: `Security Alert: Your ${fieldList} Was Changed`,
         htmlContent: emailHtml,
+        textContent: emailPlainText(emailHtml),
       }),
     })
 

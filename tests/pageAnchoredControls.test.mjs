@@ -104,6 +104,19 @@ test('KAL-975: a callout in the page corner keeps both buttons on the page, off 
   assert.ok(!leader.some((s) => segmentIntersectsRect(s.a, s.b, r)));
 });
 
+test('KAL-975: a small new callout by the page edge gets a spot on the page, not a lane that starts at the mark', () => {
+  // Measured on a 393px phone: a 29px box by the right edge of a 329px page.
+  const area = { left: 6, top: 6, right: 323, bottom: 207 };
+  const mark = { left: 296.5, right: 329, top: 201, bottom: 211 };
+  const leader = [{ a: { x: 250, y: 172 }, b: { x: 285, y: 205 } }, { a: { x: 285, y: 205 }, b: { x: 296.5, y: 206 } }];
+  for (const avoid of [[], leader]) {
+    const p = placeBesideMark({ mark, width: PAIR_W, height: PAIR_H, area, avoid });
+    assert.equal(p.span, null, 'sticky cannot slide the pair left of the mark');
+    assert.ok(p.left >= area.left && p.left + PAIR_W <= area.right, `left ${p.left}`);
+    assert.ok(p.top + PAIR_H <= mark.top, `top ${p.top}`);
+  }
+});
+
 test('with no room above or below, it goes beside the mark', () => {
   const area = rect(0, 0, 1000, 300);
   const mark = rect(200, 40, 400, 260);

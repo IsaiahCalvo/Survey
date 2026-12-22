@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import ExcelJS from 'exceljs';
 
-import { belongsToAnotherSurvey, readWorkbookSurvey, writeWorkbookSurvey } from '../excelWorkbookSurvey.js';
+import { belongsToAnotherSurvey, readWorkbookSurvey, workbookTemplateId, writeWorkbookSurvey } from '../excelWorkbookSurvey.js';
 import { writeSheetMap, readSheetMap } from '../excelSheetMap.js';
 import { PULL_BEFORE_PUSH, pullAllowsPush } from '../excelPushGate.js';
 
@@ -37,4 +37,13 @@ test('only another survey on the same template is stopped; old and local files w
   assert.equal(readWorkbookSurvey(await roundTrip(null)), null);
   assert.equal(readWorkbookSurvey(null), null);
   assert.equal(pullAllowsPush(PULL_BEFORE_PUSH.FOREIGN), false);
+});
+
+test('a template made from a workbook\'s new columns still reads that workbook (KAL-971)', () => {
+  const made = { id: 'tpl-2', supabaseId: 'new', excelWorkbookFrom: { workbookId: 'wb_1', templateId: 'old' } };
+  assert.equal(workbookTemplateId(made, 'wb_1'), 'old');
+  // A push registered a new workbook under the new template.
+  assert.equal(workbookTemplateId(made, 'wb_2'), 'new');
+  assert.equal(workbookTemplateId({ id: 'tpl-2' }, 'wb_1'), 'tpl-2');
+  assert.equal(workbookTemplateId(null, 'wb_1'), null);
 });

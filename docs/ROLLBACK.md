@@ -14,6 +14,21 @@ https://surveytool.app/flags and set it to **Off**. People get the change on
 their next page load. No deploy and no code change are needed. See
 `docs/RELEASE-CHANNELS.md` for how flags work.
 
+## The data API is down (every list is empty, calls answer 503 `PGRST002`)
+
+The database could not finish reading its table map after a migration, and it
+tries again for ever. It does not come back alone (2026-12-22, seven hours).
+
+1. Restart it: Supabase dashboard, Project Settings, General, **Restart
+   project**. It takes about a minute and loses no data.
+2. Stop live test runs, and merge no migration, until calls answer in under a
+   second.
+
+Deploy production runs no migration while the database is slow, and waits for
+the data API afterwards (`scripts/live-database-gate.mjs`). With the repository
+variable `DB_AUTO_RESTART` set to `on`, it and the hourly monitor do step 1
+alone, once, when the API answers nothing for five minutes.
+
 ## 2. A release broke the web app: revert the PR
 
 1. Find the PR that caused it (`git log origin/main`, or the commit in the

@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 
 import {
-  PULL_BEFORE_PUSH, hasRowWaitingOnChoice, isVersionMismatch, pullAllowsPush, readWorkbookVersion, uploadIfMatch,
+  PULL_BEFORE_PUSH, hasRowWaitingOnChoice, isVersionMismatch, pullAllowsPush, readWorkbookVersion, refusedImportHoldsPush, uploadIfMatch,
   workbookChangedSincePull,
 } from '../excelPushGate.js';
 
@@ -27,6 +27,8 @@ test('rows the app could not place and rows of deleted markers do not hold it', 
     { reason: 'malformed', markerId: null },
     { reason: 'unknown-rowid', markerId: 'gone' },
   ], markers), false);
+  // Its row was deleted in Excel: the push puts it back (KAL-971).
+  assert.equal(hasRowWaitingOnChoice([{ reason: 'candidate-delete', markerId: 'm1' }], markers), false);
   assert.equal(hasRowWaitingOnChoice(null, markers), false);
 });
 
@@ -58,4 +60,14 @@ test('Microsoft refusing an out-of-date If-Match reads as a version clash', () =
   assert.equal(isVersionMismatch({ code: 'preconditionFailed' }), true);
   assert.equal(isVersionMismatch({ statusCode: 423, message: 'locked' }), false);
   assert.equal(isVersionMismatch(null), false);
+});
+
+test('an import the server refused stops the push, unless only a new export can help (KAL-971)', () => {
+  assert.equal(pullAllowsPush(PULL_BEFORE_PUSH.REFUSED), false);
+  for (const code of ['workbook_mismatch', 'unauthorized', 'locked', 'apply_failed', 'edge_invoke_failed', undefined]) {
+    assert.equal(refusedImportHoldsPush(code), true, String(code));
+  }
+  for (const code of ['legacy_unsigned', 'sync_token_expired', 'no_active_registration', 'sync_token_invalid']) {
+    assert.equal(refusedImportHoldsPush(code), false, code);
+  }
 });

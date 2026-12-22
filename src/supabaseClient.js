@@ -14,9 +14,10 @@ import {
   enableCheckpointBodySubstitution,
 } from './services/checkpointBodyFetch.js';
 import { withRateLimitRetry } from './utils/rateLimitRetry.js';
+import { withSignedInGuard } from './utils/signedInRequestGuard.js';
 import { computeRealtimeReconnectDelayMs } from './utils/realtimePolicy.js';
 
-import { createKalvoeSharedAuthStorage, KALVOE_AUTH_KEY } from './utils/kalvoeSharedAuthStorage.js';
+import { createKalvoeSharedAuthStorage, KALVOE_AUTH_KEY, readAuthStorageItem } from './utils/kalvoeSharedAuthStorage.js';
 import { applyFunctionsUrlOverride } from './utils/functionsUrlOverride.js';
 
 const env = import.meta.env || {};
@@ -64,6 +65,8 @@ if (!supabaseUrl || !supabaseAnonKey) {
 // worker prepared instead of from one huge string on the main thread (same
 // bytes on the wire; see services/checkpointBodyFetch.js).
 // A 429 waits a moment and is sent again (utils/rateLimitRetry.js).
+// A read never goes out as a stranger's while a sign-in is saved here
+// (utils/signedInRequestGuard.js).
 // 2026-11-27: `realtime.reconnectAfterMs` uses jittered exponential backoff so
 // an outage or DB restart does not trigger lockstep 10s reconnect storms across
 // every open browser tab.
@@ -82,7 +85,12 @@ export const supabase = supabaseUrl && supabaseAnonKey
       realtime: {
         reconnectAfterMs: (tries) => computeRealtimeReconnectDelayMs(tries),
       },
-      global: { fetch: withRateLimitRetry(checkpointBodyFetch) },
+      global: {
+        fetch: withSignedInGuard(withRateLimitRetry(checkpointBodyFetch), {
+          publicKey: supabaseAnonKey,
+          readItem: () => (SUPABASE_AUTH_STORAGE_KEY ? readAuthStorageItem(SUPABASE_AUTH_STORAGE_KEY) : null),
+        }),
+      },
     })), env)
   : null;
 

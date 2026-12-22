@@ -199,6 +199,7 @@ import SpotlightOverlay from './spotlight/SpotlightOverlay.jsx';
 import useSpotlight from './spotlight/useSpotlight.js';
 import { clearSpotlightGo, setSpotlightDocument, setSpotlightIdentity } from './services/annotationSpotlight.js';
 import { SHEET_VIEW_EVENT, narrowSheets, parseGridColumns, projectSheets, sheetStepForKey, steppedSheet, storedProjectOrder } from './sheets/sheetSet.js';
+import { renameDeviceFile } from './home/deviceFileActions.js';
 import { DEVICE_FILE_LEAVE_EVENT, deviceFiles, isDeviceDocumentId } from './services/deviceFiles.js';
 import { canReachServer } from './utils/serverReachable.js';
 
@@ -2268,6 +2269,7 @@ export default function App({ devPreviewReturnTab = null }) {
     const tab = tabsRef.current.find((t) => t.id === renameTabId);
     const documentId = persistableDocumentId(tab);
     if (!tab || !documentId) return;
+    if (isDeviceDocumentId(documentId)) { await renameDeviceFile({ id: documentId, name: tab.name }, nextName); return; }
     const row = documents.find((d) => String(d?.id) === String(documentId)) || { id: documentId, name: tab.name };
     await dashboardRef.current?.renameDocument?.({ ...row, name: tab.name }, nextName);
   };

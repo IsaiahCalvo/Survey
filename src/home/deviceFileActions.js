@@ -5,7 +5,9 @@
 // list and the upload paths use.
 import { useCallback, useEffect, useState } from 'react';
 import { isFeatureOn, FLAGS_CHANGED_EVENT } from '../featureFlags.js';
+import { beginLocalRename, confirmLocalRename, failLocalRename } from '../hooks/documentNameBus.js';
 import { createDeviceFileDelete } from './deviceFileDelete.js';
+import { renamedDocumentName } from './documentNameRules.js';
 import {
   deviceFiles,
   DEVICE_FILES_CHANGED_EVENT,
@@ -145,7 +147,16 @@ const { hiddenIds, deleteFiles } = createDeviceFileDelete({
 export const deleteDeviceFile = (row) => deleteFiles([row]);
 export const deleteDeviceFiles = deleteFiles;
 
-export const renameDeviceFile = (row, name) => deviceFiles().update(row?.id, { name });
+/** Rename a device file. The name bus tells its open tab and every list. */
+export async function renameDeviceFile(row, nextName) {
+  const name = renamedDocumentName(row?.name, nextName);
+  if (!isDeviceDocumentId(row?.id) || !name) return false;
+  const token = beginLocalRename(row.id, name);
+  const saved = await deviceFiles().update(row.id, { name });
+  if (saved) confirmLocalRename(row.id, token);
+  else failLocalRename(row.id, token, row.name);
+  return Boolean(saved);
+}
 
 /** Device-file rows for the Documents list, kept current. */
 export function useDeviceFileRows() {

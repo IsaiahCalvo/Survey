@@ -99,6 +99,8 @@ test('only cloud documents are saved; in-flight uploads and local files are not'
   assert.equal(canRenameTab(cloud(4), true), true);
   assert.equal(canRenameTab(cloud(4), false), false);
   assert.equal(canRenameTab(local(1), true), false);
+  // A file kept on this device has no account to ask (KAL-975).
+  assert.equal(canRenameTab({ id: 'd', file: { id: 'device-1' } }, false), true);
 });
 
 test('serialize keeps order, the active document, and drops duplicates and local files', () => {

@@ -156,6 +156,17 @@ export function jobToWalk(manifest, library = []) {
       : group;
     order.forEach((page, index) => pageInFile.set(page, index));
   }
+  // Plot's own Sheets keep the page id Plot knows them by, for the send back.
+  if (manifest?.sourceApp === 'plot' && clean(job.suiteJobId)) {
+    for (const page of pages) {
+      const nativeId = clean(page.source?.nativeId);
+      (floorFor(page).plotPages ??= []).push({
+        pageNumber: pageInFile.get(page) + 1,
+        pageId: clean(page.pageId),
+        ...(nativeId ? { nativeId } : {}),
+      });
+    }
+  }
 
   const nodeTypes = new Map();
   let noPage = 0;

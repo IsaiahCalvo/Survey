@@ -126,7 +126,9 @@ export async function startHandsFreeMic({ onClip, onHearing, onBargeIn, onLevel,
     if (clip) clip.push(samples);
     else {
       preRoll.push(samples);
-      if (preRoll.length > preRollFrames) preRoll.shift();
+      // While the gate has heard no quiet yet, all of it: the person may have
+      // been talking since the first frame.
+      if (result !== 'start' && !gate.cold) while (preRoll.length > preRollFrames) preRoll.shift();
     }
     if (result === 'start') {
       clip = preRoll.splice(0);

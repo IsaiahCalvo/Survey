@@ -31,6 +31,22 @@ test('the eraser treats a device file as the opener\'s own', () => {
   assert.equal(eraserViewerIds.length, 2);
 });
 
+// The same rule for every other "may I change this mark?" check: Delete, Lock
+// and the callout and count deletes did nothing with no account while they asked
+// with the empty account id (KAL-975).
+test('delete and lock treat a device file as the opener\'s own', () => {
+  assert.match(viewer, /const markViewerId = deviceHistoryViewerIdRef\.current \?\? user\?\.id \?\? null;/);
+  assert.match(viewer, /const markDocumentOwnerId = isDeviceDocumentId\(pdfFile\?\.id\) \? DEVICE_ACTOR_ID : documentOwnerId;/);
+  for (const name of ['handleDeleteSelectedCallouts', 'handleBeginBatchDelete', 'handleToggleMarkLock']) {
+    const start = viewer.indexOf(`const ${name} = `);
+    assert.ok(start > 0, name);
+    assert.match(viewer.slice(start, start + 6000), /const viewerId = markViewerId;/, name);
+  }
+  // No permission check pairs the raw account id with the raw document owner.
+  assert.doesNotMatch(viewer, /can(?:Delete|Modify|ToggleLock|ModifySurveyMarker|CommitSurveyMarkerErase)\(\{[^}\n]*viewerId: user\?\.id/);
+  assert.match(viewer, /viewerId=\{markViewerId\}\n\s+documentOwnerId=\{markDocumentOwnerId\}/);
+});
+
 // KAL-968 round 2 (owner 2026-12-21, Drawboard stills; "copy it everywhere"):
 // every pick, on phone, web and desktop, wears Drawboard's look: a light blue
 // wash in the frame (border-flush marks too), white grabbers with a soft grey

@@ -33,6 +33,7 @@ const {
   swallowRestOfPress,
   isBarePagePress,
   recentPressedControl,
+  registerBarePageProbe,
   registerLightPopover,
   watchLightPopover,
 } = await import('../src/components/dismissRules.js');
@@ -166,6 +167,16 @@ test('isBarePagePress: page canvas and SVG root are bare; annotations, form fiel
   assert.equal(isBarePagePress(at($('layer'))), true);
   assert.equal(isBarePagePress(at($('anno'))), false);
   assert.equal(isBarePagePress(at($('line-tool'))), false);
+});
+
+test('registerBarePageProbe: a press a probe claims is not bare; a probe that throws is skipped; the cleanup ends it', () => {
+  const at = { target: $('layer'), clientX: 1, clientY: 1 };
+  const stopBad = registerBarePageProbe(() => { throw new Error('bad probe'); });
+  assert.equal(isBarePagePress(at), true);
+  const stop = registerBarePageProbe((event, el) => el.id === 'layer' && event.clientX === 1);
+  assert.equal(isBarePagePress(at), false);
+  stop(); stopBad();
+  assert.equal(isBarePagePress(at), true);
 });
 
 // DELIBERATE ASSERTION CHANGE (2026-10-04, owner): a real TOOL button
