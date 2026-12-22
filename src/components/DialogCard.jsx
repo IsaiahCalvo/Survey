@@ -80,6 +80,8 @@ function playUnmountExit(overlay, parent) {
   const from = [...overlay.querySelectorAll('input, textarea')];
   [...copy.querySelectorAll('input, textarea')].forEach((field, k) => { field.value = from[k]?.value ?? ''; });
   for (const node of [copy, ...copy.querySelectorAll('[id]')]) node.removeAttribute('id');
+  // Nor the name other code finds the live dialog by, which may open again meanwhile.
+  for (const node of copy.querySelectorAll('[data-testid]')) node.removeAttribute('data-testid');
   copy.setAttribute('data-motion-state', 'closing');
   copy.setAttribute('data-motion-kind', 'dialog');
   copy.setAttribute('aria-hidden', 'true');

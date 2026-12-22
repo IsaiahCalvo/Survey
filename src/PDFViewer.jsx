@@ -30040,7 +30040,8 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
 
     // A press on the page, or any key but a letter and Space, uses the tool the run ended on.
     const settleToolKeys = (e) => {
-      if (e.type === 'keydown' && /^[a-z ]$/i.test(e.key) && !e.metaKey && !e.ctrlKey) return;
+      if (e.type === 'pointerdown') { toolKeyBurst.end(); return; }
+      if (/^[a-z ]$/i.test(e.key) && !e.metaKey && !e.ctrlKey) return;
       toolKeyBurst.flush();
     };
     window.addEventListener('keydown', settleToolKeys, true);

@@ -167,7 +167,9 @@ test('Selected colors: a swatch recolours every use of that colour in the pick, 
     await expect(row).toBeVisible();
     const presets = row.locator('[data-quick-colour-preset]');
     const all = await presets.evaluateAll((els) => els.map((el) => el.getAttribute('data-quick-colour-preset')));
-    const to = all.find((c) => c.toLowerCase() !== from.toLowerCase());
+    // A different colour, not the same one written another way (rgba or hex).
+    const rgbOf = (c) => (c.startsWith('#') ? c.slice(1).match(/../g).map((h) => parseInt(h, 16)) : c.match(/\d+/g).map(Number)).slice(0, 3).join();
+    const to = all.find((c) => rgbOf(c) !== rgbOf(from));
     await row.locator(`[data-quick-colour-preset="${to}"]`).click();
     await expect(row).toHaveCount(0);
     await expect.poll(strokes).toEqual([to.toLowerCase(), to.toLowerCase()]);

@@ -40,6 +40,11 @@ export function createToolKeyBurst({
     },
     /** A press or another key wants the picked tool now. */
     flush,
+    /** A press ends the run: nobody types and points at once, so the next letter counts at once. */
+    end() {
+      flush();
+      lastAt = -Infinity;
+    },
     cancel() {
       waiting = null;
       flush();

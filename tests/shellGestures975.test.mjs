@@ -81,6 +81,11 @@ test('a fast run of tool letters picks only its first and last tool', () => {
   burst.flush();
   burst.flush();
   assert.deepEqual(picks, ['t', 'e', 'v', 'r']);
+  // A click between two letters ends the run: Shift+E right after it is not held back.
+  burst.press(() => picks.push('m'), 3000);
+  burst.end();
+  burst.press(() => picks.push('E'), 3100);
+  assert.deepEqual(picks.slice(-2), ['m', 'E']);
 });
 
 test('the shape letters pick their tool the way the Shape row does', () => {
