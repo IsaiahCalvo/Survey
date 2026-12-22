@@ -54,7 +54,7 @@ test('KAL-907: PostgreSQL returns only the person\'s Plot rows, to the service r
       ${migration('20261203070000_plot_kal_581_files')}
       ${migration('20261204000000_plot_r2_exact_upload_bytes')}
       ${migration('20261217022639_plot_kal_907_job_labels_and_opens')}
-      ${migration('20261217120000_account_export_plot_rows')}
+      ${migration('20261217053711_account_export_plot_rows')}
       insert into plot.jobs (id, project_id, name, file_name, file_key) values
         ('${job(1)}', '${MINE}', 'Level 1', 'Level 1.plt', 'jobs/${job(1)}/r1.plt'),
         ('${job(2)}', '${CO_OWNED}', 'Annex', 'Annex.plt', null),

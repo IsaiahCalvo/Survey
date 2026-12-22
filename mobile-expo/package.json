@@ -39,6 +39,9 @@
   },
   "private": true,
   "overrides": {
+    "simple-plist": {
+      "plist": "^5.2.2"
+    },
     "zod": "^4.6.6"
   }
 }

@@ -35,6 +35,7 @@ import * as Y from 'yjs';
 import { YDocContext } from './YDocContext.js';
 import { getOrCreateYDoc, releaseYDoc } from '../../lib/collab/ydocRegistry.js';
 import { resolveDocumentMetadata } from '../../services/documentMetadataResolver.js';
+import { isDeviceDocumentId } from '../../services/deviceFiles.js';
 import { attachLifecycle } from '../../lib/collab/ydocLifecycle.js';
 import { isCRDTEnabled } from '../../lib/collab/crdtFeatureFlag.js';
 import { isFeatureOn } from '../../featureFlags.js';
@@ -1523,6 +1524,9 @@ function YDocProviderInner({ docId, children, closeDocument, isActive }) {
     // has no live sync to be shared over; `supabase.channel` below would
     // throw and take the whole viewer down on load.
     if (!supabase) { setIsDocShared(false); return undefined; }
+    // A file opened with no account lives in this browser only: nobody shares
+    // it, and the server refuses its id (not a uuid) on every live subscribe.
+    if (isDeviceDocumentId(docId)) { setIsDocShared(false); return undefined; }
     let cancelled = false;
     let inFlight = false;
     let cachedRole = undefined;

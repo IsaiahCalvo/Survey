@@ -55,9 +55,16 @@ name: android-editor-project-menu
 - assertVisible:
     text: "Add member"
     enabled: false
-# Items the editor may use stay enabled.
+# The link opens the same Share box, so it follows the same owner rule (#2634).
 - assertVisible:
     text: "Get link to project"
+    enabled: false
+# Items the editor may use stay enabled.
+- assertVisible:
+    text: "Upload files"
+    enabled: true
+- assertVisible:
+    text: "Duplicate"
     enabled: true
 # The reason is only a tooltip until tapped; android-editor-project-menu.sh
 # taps Delete in the web view and checks the reason toast and that the

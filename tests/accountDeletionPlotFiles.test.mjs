@@ -11,7 +11,7 @@ import { plotR2Env } from '../supabase/functions/_shared/plotJobFile.js';
 import { r2ConfigFromEnv } from '../supabase/functions/_shared/r2.js';
 
 const read = (path) => readFileSync(new URL(`../${path}`, import.meta.url), 'utf8');
-const MIGRATION = 'supabase/migrations/20261217130000_account_deletion_plot_files.sql';
+const MIGRATION = 'supabase/migrations/20261217053725_account_deletion_plot_files.sql';
 const CONFIG = { endpoint: 'https://r2.test', bucket: 'plot-files' };
 const row = (job, key) => ({ job_id: job, key });
 
