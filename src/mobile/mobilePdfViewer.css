@@ -2847,6 +2847,25 @@ html[data-native-shell="expo"] .mobile-pdf-work-area #chrome-sub-toolbar-host {
   -webkit-tap-highlight-color: transparent;
 }
 
+/* Drawboard's numbers under the width slider (KAL-965): they sit in the
+   row's space under the track, so the row keeps its height. */
+.mobile-tool-sheet__marks {
+  position: absolute;
+  inset: calc(100% + 5px) 0 auto;
+  height: 10px;
+  pointer-events: none;
+}
+
+.mobile-tool-sheet__marks > span {
+  position: absolute;
+  top: 0;
+  transform: translateX(-50%);
+  font-size: 10px;
+  line-height: 10px;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-3);
+}
+
 .mobile-tool-sheet__slider:focus-visible .mobile-tool-sheet__track {
   box-shadow: 0 0 0 2px var(--sheet-bg), 0 0 0 4px var(--focus, var(--text-2));
 }
