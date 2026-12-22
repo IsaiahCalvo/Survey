@@ -238,6 +238,7 @@ import {
 } from '../utils/annotationFamilyRules.js';
 // w58: hold Cmd (Mac) / Ctrl (Windows) to move the selection from anywhere in its box.
 import { useMoveModifierHeld, resolveModifierMoveZone, isPointInBoxes, isCopyDragEvent } from '../utils/moveModifier.js';
+import MoveGripSpot from './MoveGripSpot.jsx';
 import { BOX_DRAG_MOVE_FLAG, BOX_MOVE_GRIP_PHONE_ICON_PX, BOX_MOVE_GRIP_PHONE_PX, boxDragMoveKind, boxMoveGripPlacement } from '../utils/boxDragMove.js';
 import moveIconSvg from '../assets/move-icon.svg';
 import { getPdfStampProxySvgProps, isPdfStampProxy } from '../utils/pdfStampProxy.js';
@@ -11025,21 +11026,24 @@ const SVGAnnotationLayerBody = memo(({
         // Rotate sits below the pick (KAL-968), so the grip goes above; on a
         // phone it is the larger phone rotate grabber's twin.
         const phoneLook = isPhoneLayout();
-        const grip = boxMoveGripPlacement(bounds, {
+        const gripOptions = {
           inverseScale,
           handleScale: clampInverseScale(inverseScale),
           above: true,
           ...(phoneLook ? { sizePx: BOX_MOVE_GRIP_PHONE_PX, iconPx: BOX_MOVE_GRIP_PHONE_ICON_PX } : null),
-        });
-        if (!grip) return null;
+        };
+        const gripAbove = boxMoveGripPlacement(bounds, gripOptions);
+        if (!gripAbove) return null;
         return (
+          <MoveGripSpot above={gripAbove} below={boxMoveGripPlacement(bounds, { ...gripOptions, above: false })} inverseScale={inverseScale}>{(grip, gripRef) => (
           <g
+            ref={gripRef}
             data-box-move-grip="true"
             role="button"
             aria-label="Move"
             style={{
               cursor: 'move', pointerEvents: 'all', touchAction: 'none',
-              transformOrigin: `${grip.cx}px ${grip.anchorY}px`,
+              transformOrigin: `${grip.originX}px ${grip.anchorY}px`,
               transform: 'scale(var(--move-grip-zoom-k, 1))',
             }}
             onPointerDown={handleModifierMoveZonePointerDown}
@@ -11074,6 +11078,7 @@ const SVGAnnotationLayerBody = memo(({
               pointerEvents="none"
             />
           </g>
+          )}</MoveGripSpot>
         );
       })()}
       {/* w58: Cmd / Ctrl move zone — on top of everything on the page; a

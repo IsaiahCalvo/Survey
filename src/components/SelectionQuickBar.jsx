@@ -179,7 +179,9 @@ export function viewerBounds(phone = false) {
 export function aboveOwnPinnedDock(bounds) {
   if (!bounds) return bounds;
   let next = bounds;
-  for (const selector of ['.mobile-pdf-dock', '.pinned-dock-shell.is-phone']) {
+  // Then the chips that stand over those: the bar covered "Set scale" and
+  // "Show" (marks hidden), and took their taps.
+  for (const selector of ['.mobile-pdf-dock', '.pinned-dock-shell.is-phone', '.marks-hidden-chip', '.measure-no-scale-chip']) {
     const node = shownElement(selector);
     const rect = node?.getBoundingClientRect?.();
     if (!rect || !(rect.height > 0) || Number(getComputedStyle(node).opacity) < 0.01) continue;
@@ -389,12 +391,14 @@ export default function SelectionQuickBar({
         const dockedNow = phoneNow || (dockOnRef.current && isSelectionBarDocked());
         const bounds = viewerBounds(phoneNow);
         if (bounds) fitSelectionQuickBar(bar, bounds.right - bounds.left - 2 * QUICK_BAR_MARGIN);
+        // On a phone the page runs on under the foot bars; no spot may.
+        const room = phoneNow ? aboveOwnPinnedDock(bounds) : bounds;
         const placed = computeSelectionQuickBarPosition({
-          dock: dockedNow ? dockedBarPosition(phoneNow ? aboveOwnPinnedDock(bounds) : bounds, bar.offsetWidth, bar.offsetHeight) : null,
+          dock: dockedNow ? dockedBarPosition(room, bar.offsetWidth, bar.offsetHeight) : null,
           selectionRect: selection.frame,
           keepOut: selection.keepOut,
           preferBelow: selection.preferBelow,
-          bounds,
+          bounds: room,
           barWidth: bar.offsetWidth,
           barHeight: bar.offsetHeight,
         });
