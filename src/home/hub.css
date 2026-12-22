@@ -6479,6 +6479,19 @@ html[data-look='suite'] .survey-hub .templates-mobile-back-button { background: 
   }
   .survey-hub .documents-mobile-search-actions > .hub-search > svg { display: none; }
 }
+/* Narrower still (a 280px fold): Search and the title were cut short, so the
+   filter button drops its word (a screen reader still says it) and the title
+   its count (#2489). */
+@media (max-width: 319px) {
+  .survey-hub .documents-mobile-filter { min-width: 44px; }
+  .survey-hub .documents-mobile-filter-visual > span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    clip-path: inset(50%);
+  }
+  .survey-hub .header .documents-file-count { display: none; }
+}
 
 /* ==========================================================================
    KAL-907 ROUND 4 (Dec 16): THE COUNT ROW
