@@ -36,7 +36,7 @@ import BodyPortal from './components/BodyPortal';
 const PdfToolsDialog = preloadedComponent(() => import('./components/PdfToolsDialog')).Component;
 import { resolveHubInitialLoading } from './home/hubInitialLoadingState.js';
 import { retryCompensatingCleanup, runCompensatingBatch } from './home/compensatingBatch.js';
-import { UNREADABLE_PDF_ERROR } from './home/readUploadTitleBlock.js';
+import { unreadablePdfMessage } from './home/readUploadTitleBlock.js';
 import { readPdfPageCount, mapUploadsBounded } from './home/pdfUploadWork.js';
 import { checkPickedPdfs, createProjectOutcomeNote, makeAliasSaver, refusedFilesMessage } from './home/pdfPickCheck.js';
 import { DOCUMENT_VERSIONS_CHANGED_EVENT, supersedeDocument } from './services/documentVersionService.js';
@@ -1024,9 +1024,10 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
           return;
         }
 
-        const pageCount = await readPdfPageCount(fileData, { readBlobAsArrayBuffer: (data) => data, loadPdfjs }).catch(() => null);
+        let readError = null;
+        const pageCount = await readPdfPageCount(fileData, { readBlobAsArrayBuffer: (data) => data, loadPdfjs }).catch((error) => { readError = error; return null; });
         if (!pageCount) {
-          setDashboardError(UNREADABLE_PDF_ERROR);
+          setDashboardError(unreadablePdfMessage(readError));
           perfUpload.end(file.name);
           return;
         }
@@ -1222,9 +1223,10 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
       return 'failed';
     }
 
-    const pageCount = await readPdfPageCount(bytes, { readBlobAsArrayBuffer: (data) => data, loadPdfjs }).catch(() => null);
+    let readError = null;
+    const pageCount = await readPdfPageCount(bytes, { readBlobAsArrayBuffer: (data) => data, loadPdfjs }).catch((error) => { readError = error; return null; });
     if (!pageCount) {
-      report(UNREADABLE_PDF_ERROR);
+      report(unreadablePdfMessage(readError));
       return 'failed';
     }
 

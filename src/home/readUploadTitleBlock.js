@@ -7,7 +7,15 @@ import { displaySheetNumber, readSheetFromFileName, readTitleBlock } from '../ut
 // one sheet number would hold up the upload.
 export const UPLOAD_REVIEW_MAX_BYTES = 60 * 1024 * 1024;
 export const UPLOAD_REVIEW_SIZE_ERROR = 'This PDF exceeds the 60 MB upload review limit.';
-export const UNREADABLE_PDF_ERROR = 'Survey could not read this PDF. It may be damaged, encrypted, or incomplete.';
+export const UNREADABLE_PDF_ERROR = 'Survey could not read this PDF. It may be damaged or incomplete.';
+export const LOCKED_PDF_ERROR = 'This PDF is locked with a password, and Survey can’t open it yet. Remove the password, then add it again.';
+
+/** pdf.js says "PasswordException" when a PDF needs a password to open. */
+export function isPasswordError(error) {
+  return error?.name === 'PasswordException' || /password/i.test(String(error?.message || ''));
+}
+/** What to say about a PDF that could not be read: a locked one is not damaged. */
+export const unreadablePdfMessage = (error) => (isPasswordError(error) ? LOCKED_PDF_ERROR : UNREADABLE_PDF_ERROR);
 const TIME_LIMIT_MS = 4000;
 
 /** pdf.js text items of one page, as { str, x, y, w, h } in display space (y down). */
@@ -138,6 +146,7 @@ export async function readUploadPage({ bytes, fileName, loadPdfjs, page: pageNum
   let pageCount = null;
   let picture = null;
   let readable = false;
+  let failure = null;
   if (bytes?.byteLength && bytes.byteLength <= UPLOAD_REVIEW_MAX_BYTES && loadPdfjs) {
     let task;
     let timer;
@@ -171,6 +180,7 @@ export async function readUploadPage({ bytes, fileName, loadPdfjs, page: pageNum
         new Promise((resolve) => { timer = setTimeout(resolve, TIME_LIMIT_MS + (crop ? CROP_TIME_LIMIT_MS : 0)); }),
       ]);
     } catch (err) {
+      failure = err;
       console.warn('[upload-review] could not read the page:', err?.message || err);
     } finally {
       clearTimeout(timer);
@@ -185,6 +195,6 @@ export async function readUploadPage({ bytes, fileName, loadPdfjs, page: pageNum
     source: fromPage.sheetNumber ? 'title-block' : (fromName.sheetNumber ? 'file-name' : null),
     pageCount,
     crop: picture,
-    ...(readable ? {} : { error: bytes?.byteLength > UPLOAD_REVIEW_MAX_BYTES ? UPLOAD_REVIEW_SIZE_ERROR : UNREADABLE_PDF_ERROR }),
+    ...(readable ? {} : { error: bytes?.byteLength > UPLOAD_REVIEW_MAX_BYTES ? UPLOAD_REVIEW_SIZE_ERROR : unreadablePdfMessage(failure) }),
   };
 }

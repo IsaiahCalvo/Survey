@@ -23573,6 +23573,9 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
   const effectiveActiveLayerId = layersEnabled ? resolveActiveLayerId(layerState, activeLayerId) : null;
   activeLayerIdRef.current = effectiveActiveLayerId;
   const hiddenLayerIds = useMemo(() => (layersEnabled ? hiddenLayerIdSet(layerState) : null), [layersEnabled, layerState]);
+  // Print leaves out hidden layers, as the exports do.
+  const browserPrintAnnotationsByPage = useMemo(() => withoutHiddenLayers(printableAnnotationsByPage, hiddenLayerIds), [printableAnnotationsByPage, hiddenLayerIds]);
+  const browserPrintCallouts = useMemo(() => calloutsWithoutHiddenLayers(printableCallouts, hiddenLayerIds), [printableCallouts, hiddenLayerIds]);
   hiddenLayerIdsRef.current = hiddenLayerIds;
   // A mark drawn on a hidden layer would vanish as it lands: say so, once a
   // burst, with a way to show the layer (Drawboard deep test). Called from
@@ -27383,7 +27386,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
         console.error('Error stack:', error.stack);
         setIsLoadingPDF(false);
         setPdfLoadError({
-          kind: 'parse',
+          kind: error?.name === 'PasswordException' ? 'locked' : 'parse',
           message: error?.message || 'The PDF could not be opened.',
         });
       }
@@ -40226,8 +40229,8 @@ ${pageBlocks}
       ref={browserPrintDocumentRef}
       pdfFile={pdfFile}
       getSourcePdf={getExportSourcePdf}
-      annotationsByPage={printableAnnotationsByPage}
-      callouts={printableCallouts}
+      annotationsByPage={browserPrintAnnotationsByPage}
+      callouts={browserPrintCallouts}
       surveyMarkers={printableSurveyMarkers}
       spaces={spaces}
       pageSizes={pageSizes}
@@ -40319,9 +40322,11 @@ ${pageBlocks}
             <div style={{ fontSize: '13px', color: 'var(--text-3)', marginBottom: '24px', lineHeight: 1.5 }}>
               {pdfLoadFailedOffline
                 ? `This document isn’t kept on this device, so it needs a connection to open. Try again when you’re back online.${isFeatureOn('offline-docs') ? ' Next time, use Make available offline to open it with no signal.' : ''}`
+                : pdfLoadError.kind === 'locked'
+                  ? 'This PDF is locked with a password, and Survey can’t open it yet. Remove the password, then add it again.'
                 : pdfLoadError.kind === 'pdfjs'
                   ? 'The viewer couldn’t render this file. It may be corrupted or use an unsupported PDF feature.'
-                  : 'The file couldn’t be parsed. It may be corrupted, encrypted, or not a valid PDF.'}
+                  : 'The file couldn’t be parsed. It may be corrupted or not a valid PDF.'}
             </div>
             <div style={{ display: 'flex', flexWrap: 'wrap', gap: '12px', justifyContent: 'center' }}>
               <button
