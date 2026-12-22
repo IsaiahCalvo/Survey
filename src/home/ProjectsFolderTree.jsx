@@ -500,17 +500,31 @@ export default function ProjectsFolderTree({
   // Each project person's account name, owners included (r5b #2/#5: the
   // owner read as "Teammate" and others by their email's first part).
   const [peopleNames, setPeopleNames] = useState(() => new Map());
+  // Read again when the tab comes back into view, at most once a minute, so a
+  // teammate's new name or role shows without a reload (#2575).
+  const [peopleRead, setPeopleRead] = useState(0);
+  useEffect(() => {
+    let last = Date.now();
+    const onVisible = () => {
+      if (document.visibilityState !== 'visible' || Date.now() - last < 60_000) return;
+      last = Date.now();
+      setPeopleRead((n) => n + 1);
+    };
+    document.addEventListener('visibilitychange', onVisible);
+    return () => document.removeEventListener('visibilitychange', onVisible);
+  }, []);
   useEffect(() => {
     let cancelled = false;
     const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
     const ids = localProjects.map((p) => p.id).filter((id) => typeof id === 'string' && UUID_RE.test(id));
     if (!ids.length) { setCollabByProject(new Map()); setPeopleNames(new Map()); return undefined; }
     (async () => {
-      const [{ data }, people] = await Promise.all([
+      const [{ data, error }, people] = await Promise.all([
         listProjectCollaboratorsForProjects(ids),
         listProjectPeopleNames(ids),
       ]);
-      if (cancelled) return;
+      // A repeat read with no signal keeps the people already shown.
+      if (cancelled || (error && peopleRead > 0)) return;
       const map = new Map();
       (data || []).forEach((row) => {
         if (!map.has(row.project_id)) map.set(row.project_id, []);
@@ -519,10 +533,10 @@ export default function ProjectsFolderTree({
       setCollabByProject(map);
       const names = new Map();
       (people || []).forEach((p) => { if (p?.user_id != null) names.set(p.user_id, { name: p.name || null, email: p.email || null }); });
-      setPeopleNames(names);
+      if (names.size || peopleRead === 0) setPeopleNames(names);
     })();
     return () => { cancelled = true; };
-  }, [localProjects]);
+  }, [localProjects, peopleRead]);
 
   // Member directory lookup — resolves a memberId to its { name, role, color,
   // online } record so avatars/team render the true owner + collaborators.
