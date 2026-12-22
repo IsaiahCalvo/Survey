@@ -115,7 +115,7 @@ import { moveItemById } from '../reorder/flatReorderUtils.js';
 import { CALM_STRIP_AUTO_SCROLL } from '../reorder/dragAutoScroll.js';
 import { restrictToHorizontalAxis } from '../reorder/axisLock.js';
 import useTabOverflow from '../reorder/useTabOverflow.js';
-import { pickByIds, removeByIds, duplicateAfterByIds } from './selectionById.js';
+import { countPickedBefore, pickByIds, removeByIds, duplicateAfterByIds } from './selectionById.js';
 import { countLabel } from './countLabel.js';
 import { flagRequiredInput, isBlank } from '../components/requiredInput';
 import AnswerSetPicker, { AnswerChips } from './AnswerSetPicker.jsx';
@@ -1417,6 +1417,13 @@ export default function TemplatesEditor({
   const tpl = rich.find((t) => t.id === selectedId) || visibleTemplates[0] || rich[0] || null;
   const orderedMods = tpl ? tpl.modules : [];
 
+  /* Cancel can take away the module that was open (one just added). With no
+     such module the first one's Categories showed, no tab was marked open, and
+     every edit to them was dropped without a word. */
+  useEffect(() => {
+    if (openMod > 0 && openMod >= orderedMods.length) { setOpenMod(0); setOpenCat(-1); }
+  }, [openMod, orderedMods.length]);
+
   /* When the Move/Copy modal opens, seed its destination picks: default
      the destination template to the current one, and (for a Category
      move) the destination module to the current module. Cleared on close. */
@@ -1837,8 +1844,8 @@ export default function TemplatesEditor({
     if (pickByIds(tpl.modules, ids).length === 0) return;
     mutateTpl(tpl.id, (t) => ({ ...t, modules: removeByIds(t.modules, ids) }));
     setSelMods(new Set());
-    setOpenMod(0);
-    setOpenCat(-1);
+    if (ids.has(tpl.modules[openMod]?.id)) { setOpenMod(0); setOpenCat(-1); }
+    else setOpenMod(openMod - countPickedBefore(tpl.modules, ids, openMod));
   };
   const duplicateModules = (ids) => {
     if (!tpl || !ids.size) return;
@@ -1854,6 +1861,7 @@ export default function TemplatesEditor({
         })),
       })),
     }));
+    setOpenMod(openMod + countPickedBefore(tpl.modules, ids, openMod));
     setSelMods(new Set());
   };
 
@@ -1925,12 +1933,15 @@ export default function TemplatesEditor({
   const renameCategory = (ci, name) => renameCategoryInModule(openMod, ci, name);
   const deleteCategories = (ids) => {
     if (!ids.size) return;
+    const categories = orderedMods[openMod]?.categories || [];
     mutateOpenModule((m) => ({ ...m, categories: m.categories.filter((c) => !ids.has(c.id)) }));
     setSelCats(new Set());
-    setOpenCat(-1);
+    if (ids.has(categories[openCat]?.id)) setOpenCat(-1);
+    else setOpenCat(openCat - countPickedBefore(categories, ids, openCat));
   };
   const duplicateCategories = (ids) => {
     if (!ids.size) return;
+    setOpenCat(openCat + countPickedBefore(orderedMods[openMod]?.categories, ids, openCat));
     mutateOpenModule((m) => {
       const out = [];
       m.categories.forEach((c) => {
@@ -4522,6 +4533,8 @@ export default function TemplatesEditor({
               }
               const result = transferTemplateItems(rich, { kind: moveModal.kind, mode: moveModal.mode, sourceTemplateId: tpl.id, sourceModuleId: orderedMods[openMod]?.id, destinationTemplateId: moveDestTpl, destinationModuleId: moveDestMod, ids: [...ids] }, newId, liveEntityStyle);
               if (!result.ok) { setMoveError(result.reason); return; }
+              const openModuleId = orderedMods[openMod]?.id;
+              setOpenMod(Math.max(0, (result.templates.find((t) => t.id === tpl.id)?.modules || []).findIndex((m) => m.id === openModuleId)));
               setRich(result.templates); markEdited();
               seedClonedEntityStyles(result.entities.map((entity) => ({ id: entity.id, style: entity })));
               setSelCats(new Set()); setSelMods(new Set()); setSelEntities(new Set());
