@@ -5025,8 +5025,11 @@ function computeAppearanceRotationTransform(annotation, scale = 1, viewport = nu
   if (!Array.isArray(bbox) || bbox.length !== 4) return null;
   const [a, b, , d] = matrix;
   const EPS = 1e-3;
-  if (Math.abs(a - 1) < EPS && Math.abs(b) < EPS && Math.abs(d - 1) < EPS) {
+  if (Math.abs(a - 1) < EPS && Math.abs(b) < EPS && Math.abs(d - 1) < EPS
+    && (halfTurnIsInert || viewportPageRotation(viewport) === 0)) {
     // Identity (or near-identity) — no rotation baked into the appearance.
+    // Text on a turned page goes on: its words turn with the page, so they
+    // must wrap along the box's own long side, not the side it has on screen.
     return null;
   }
   // 2026-09-09: the /AP /Matrix rotation is measured in page user space; on

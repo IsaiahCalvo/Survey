@@ -114,3 +114,13 @@ test('an Acrobat text box keeps the border only its appearance draws', async () 
   assert.equal(box.strokeWidth, 1);
   assert.equal(box.stroke, '#000000');
 });
+
+test('a text box on a turned page keeps its own width and turns with the page', async () => {
+  const { readFileSync } = await import('node:fs');
+  const bytes = new Uint8Array(readFileSync(new URL('../debug/fixtures/e2e/prog-04-rotated-pages.pdf', import.meta.url)));
+  const doc = await pdfjsLib.getDocument({ data: bytes.slice(), disableWorker: true, verbosity: 0 }).promise;
+  const imported = await quiet(() => importAnnotationsFromPdf(doc, { rawPdfBytes: bytes }));
+  const boxes = [1, 2, 3, 4].map((page) => imported.annotationsByPage[page].objects.find((o) => o.type === 'textbox'));
+  assert.deepEqual(boxes.map((box) => Math.abs(Number(box.angle) || 0)), [0, 90, 180, 90]);
+  assert.equal(new Set(boxes.map((box) => box.width)).size, 1, 'the wrap width is the same on every page');
+});
