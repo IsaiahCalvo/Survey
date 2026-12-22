@@ -1,0 +1,109 @@
+# What only an iPhone's own Safari can prove about the drawing page: a drawing
+# opened again still shows and sits where it sat, the Stamp card is whole, the
+# eraser's first drag erases, a flick runs on, and the keyboard never covers
+# what you type. measure.js writes the numbers to measure.jsonl in the results.
+# Needs localDevServer: the app then holds a six-page PDF at PAGES_URL.
+appId: com.apple.mobilesafari
+name: phone-polish
+---
+- openLink: ${HOME_URL}
+- extendedWaitUntil:
+    visible: "Welcome back"
+    timeout: 90000
+# The sign-in form: the field, and Sign in with it, above the keys.
+- tapOn: "you@example.com"
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: polish-01-email
+- tapOn:
+    below: "Forgot password.*"
+    index: 0
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: polish-02-password
+- openLink: ${HOME_URL}
+- extendedWaitUntil:
+    visible: "Continue without an account"
+    timeout: 60000
+- scrollUntilVisible:
+    element: "Continue without an account"
+- tapOn: "Continue without an account"
+
+# The same drawing three times: with Pan, again with Pan, then with Select.
+- tapOn: "Try a sample drawing"
+- extendedWaitUntil:
+    visible: "Insert"
+    timeout: 90000
+- waitForAnimationToEnd:
+    timeout: 6000
+- takeScreenshot: polish-03-open
+- tapOn: "Back to documents"
+- tapOn: "Sample floor plan.*"
+- extendedWaitUntil:
+    visible: "Insert"
+    timeout: 30000
+- waitForAnimationToEnd:
+    timeout: 6000
+- takeScreenshot: polish-04-open-again
+- tapOn: "Rectangle Select"
+- tapOn: "Back to documents"
+- tapOn: "Sample floor plan.*"
+- extendedWaitUntil:
+    visible: "Insert"
+    timeout: 30000
+- waitForAnimationToEnd:
+    timeout: 6000
+- takeScreenshot: polish-05-open-with-select
+
+# A line, then the eraser across it at once.
+- tapOn: "Draw"
+- tapOn: "Pen"
+- swipe:
+    start: 30%,45%
+    end: 85%,45%
+    duration: 400
+- takeScreenshot: polish-06-line
+- tapOn: "Eraser"
+- swipe:
+    start: 57%,36%
+    end: 57%,55%
+    duration: 200
+- waitForAnimationToEnd:
+    timeout: 4000
+- takeScreenshot: polish-07-erased
+
+- tapOn: "Insert"
+- tapOn: "Stamp"
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: polish-08-stamp-card
+
+# Six pages: a flick, then a text box low on the page.
+- openLink: ${PAGES_URL}
+- extendedWaitUntil:
+    visible: "Insert"
+    timeout: 60000
+- waitForAnimationToEnd:
+    timeout: 6000
+- tapOn: "Pan"
+- swipe:
+    start: 60%,70%
+    end: 60%,45%
+    duration: 120
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: polish-09-flicked
+- tapOn: "Text"
+- swipe:
+    start: 35%,72%
+    end: 80%,76%
+    duration: 400
+- waitForAnimationToEnd:
+    timeout: 4000
+- takeScreenshot: polish-10-keyboard-up
+- inputText: "Low on the page"
+- takeScreenshot: polish-11-typed
+- tapOn: "Pan"
+- waitForAnimationToEnd:
+    timeout: 4000
+- takeScreenshot: polish-12-keyboard-down

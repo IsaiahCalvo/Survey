@@ -3,14 +3,15 @@
   "device": "iPhone 16",
   "ios": "latest",
   "baseUrl": "https://walnut-sierra-vmj2.here.now",
-  "localDevServer": false,
+  "localDevServer": true,
   "urls": {
     "home": "/mobile?mobileNav=tabs&nativeShell=expo",
+    "pages": "/mobile?mobileNav=tabs&nativeShell=expo&iosSimPages=6",
     "doc": "/mobile?testPdf=clickable-link-test.pdf&surveyTemplateWorkflowE2E=1&mobileNav=tabs&nativeShell=expo"
   },
-  "flows": ["smoke"],
+  "flows": ["phone-polish"],
   "expoGo": {
-    "enabled": true,
+    "enabled": false,
     "version": "57.0.9",
     "url": "exp://u.expo.dev/7522d24f-7afd-4d5b-a5c0-58f2ea863c28/branch/019fd954-cd01-705b-a108-2e1ac9f755d7",
     "flows": ["expo-go"]
