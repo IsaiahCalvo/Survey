@@ -44,7 +44,7 @@ import { listExportKits, subscribeExportKits, getExportKit, DEFAULT_EXPORT_KIT_I
 import { DEFAULT_REPORT_KIT_ID, listReportKits } from '../services/reportKits/index.js';
 import { DEFAULT_ANSWER_SET, ITEM_ANSWER_KEYS, answerPresetIdOf, answerSetPresets, itemAnswerFields, starterAnswerSets } from '../services/answerSets.js';
 import { isFeatureOn } from '../featureFlags.js';
-import AnswerSetEditor, { ItemKindPicker, ShowIfPicker } from './AnswerSetEditor.jsx';
+import AnswerSetEditor, { ITEM_KINDS_WITH_SETTINGS, ItemKindPicker, ShowIfPicker } from './AnswerSetEditor.jsx';
 import { copyLines, showIfOf } from '../services/conditionalLines.js';
 import { BUILT_IN_KIT_IDS, checklistItemKind, manyOptionsOf } from '../../supabase/functions/_shared/kitShape.js';
 import { customLayoutAskUrl } from '../services/supportContact.js';
@@ -3973,7 +3973,7 @@ export default function TemplatesEditor({
                                           /* Owner 2026-10-02: swipe left for Delete
                                              behind the row - the same delete as its x. */
                                           <SwipeActionsRow label={it.text || 'Checklist item'} actions={buildSwipeActions({ onDelete: () => deleteItem(ci, it.id) })}>
-                                          <div data-drag-rearrange-row className="templates-mobile-item-row" style={customAnswers ? { gridTemplateColumns: '44px minmax(0, 1fr) auto 44px' } : undefined}>
+                                          <div data-drag-rearrange-row className={`templates-mobile-item-row${customAnswers ? (ITEM_KINDS_WITH_SETTINGS.has(checklistItemKind(it)) ? ' has-kind-settings' : ' has-kind') : ''}`}>
                                             <DragRearrangeHandle {...attributes} {...listeners} isDragging={isDragging} style={{ width: 20, height: 20 }} />
                                             <input
                                               className="templates-mobile-inline-input hub-rename"

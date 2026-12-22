@@ -286,6 +286,9 @@ function SettingBox({ label, value, onCommit, width, size, placeholder, text = f
   );
 }
 
+/** The kinds with boxes of their own beside the kind; a phone row gives those a second line. */
+export const ITEM_KINDS_WITH_SETTINGS = new Set(['number', 'count', 'score', 'many', 'date']);
+
 /**
  * How one checklist item is answered: the template's buttons (Pick one), a
  * text box, a number (unit, fine range), a score (1-5 or 1-10, the score at
@@ -312,7 +315,7 @@ export function ItemKindPicker({ item, onChange, phone = false, children = null 
     </>
   );
   return (
-    <span style={{ display: 'inline-flex', gap: 4, alignItems: 'center', flexWrap: 'wrap', justifyContent: 'flex-end' }}>
+    <span className="item-kind-picker" style={{ display: 'inline-flex', gap: 4, alignItems: 'center', flexWrap: 'wrap', justifyContent: phone && ITEM_KINDS_WITH_SETTINGS.has(kind) ? 'flex-start' : 'flex-end' }}>
       {/* Desktop takes the app's drop-down pill, like the score settings
           beside it (owner 2026-10-27: a browser list "looks nothing like any
           of our other dropdowns"); phones keep the browser's own wheel. */}
