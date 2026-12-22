@@ -6,6 +6,7 @@ import { readFileSync } from 'node:fs';
 import {
   ARCHIVE_RETENTION_DAYS,
   DELETE_FOREVER_COPY,
+  deleteForeverMessage,
   archiveConfirmCopy,
   buildArchiveItems,
   daysRemaining,
@@ -345,6 +346,10 @@ test('confirmation copy matches the locked KAL-280 wording', () => {
   assert.equal(DELETE_FOREVER_COPY.title, 'Delete forever?');
   assert.equal(DELETE_FOREVER_COPY.confirmLabel, 'Delete forever');
   assert.match(DELETE_FOREVER_COPY.message, /^This cannot be undone\./);
+  // #2455: a project's linked walks outlive it, so the prompt says so.
+  assert.match(deleteForeverMessage([{ type: 'document' }, { type: 'project' }]), /Any linked Walkthru walks stay in Walkthru\.$/);
+  assert.equal(deleteForeverMessage([{ type: 'document' }]), DELETE_FOREVER_COPY.message);
+  assert.equal(deleteForeverMessage(null), DELETE_FOREVER_COPY.message);
 });
 
 test('bulk fan-out attempts every item and reports each outcome', async () => {

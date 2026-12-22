@@ -324,10 +324,10 @@ test('bulk outcome copy names what succeeded and what did not', () => {
 
 test('the screen wires the archive contract, confirmation and toasts', () => {
   assert.match(SCREEN, /import \{ ConfirmModal \} from '\.\/BulkModals'/);
-  assert.match(SCREEN, /import \{ DELETE_FOREVER_COPY \} from '\.\.\/services\/archiveContract'/);
+  assert.match(SCREEN, /import \{ DELETE_FOREVER_COPY, deleteForeverMessage \} from '\.\.\/services\/archiveContract'/);
   assert.match(SCREEN, /import \{ showToast \} from '\.\.\/utils\/toast'/);
   assert.match(SCREEN, /<ConfirmModal[\s\S]*?title=\{DELETE_FOREVER_COPY\.title\}/);
-  assert.match(SCREEN, /message=\{DELETE_FOREVER_COPY\.message\}/);
+  assert.match(SCREEN, /message=\{deleteForeverMessage\(confirmDelete\)\}/);
   assert.match(SCREEN, /confirmLabel=\{DELETE_FOREVER_COPY\.confirmLabel\}/);
   assert.match(SCREEN, /danger\n\s*onConfirm=/);
   assert.match(SCREEN, /showToast\(outcome\.message, outcome\.type\)/);
