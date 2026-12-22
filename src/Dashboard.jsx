@@ -2676,7 +2676,8 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
     setOfficeImportOpen(true);
   };
   const importOfficeFile = async (item) => {
-    if (ensureFreshToken && !await ensureFreshToken()) throw new Error('Reconnect Microsoft and try again.');
+    // A sign-in that ended or a lost connection is told by the calls below.
+    await ensureFreshToken?.();
     const file = await openOfficeDriveFile(graphClient, item);
     const projectId = driveTargetProject?.id;
     const outcome = await uploadBrowserPdf(file, {
