@@ -57,6 +57,19 @@ that size disk use matches what the live one showed (421 disk calls a second,
 workflow. It makes the project in a Free organization of its own, with made-up
 data only, and deletes the project at the end.
 
+| 2026-12-22, 100 calls a minute, disk at 250 a second | Median | Slowest 5% | Failed |
+| --- | --- | --- | --- |
+| 90 MB, 10 data API connections (as live ran) | 3.7 s | 22.3 s | 80 |
+| 90 MB, 4 connections | 2.2 s | 10.2 s | 11 |
+| 90 MB, 4 connections, `shared_buffers` 64 MB | 1.7 s | 11.5 s | 39 |
+| 90 MB, 4 connections, KAL-982's lighter calls | 1.8 s | 10.5 s | 14 |
+| 110 MB, 4 connections | 248 ms | 2.1 s | 1 |
+| 110 MB, 4 connections, lighter calls | 34 ms | 1.8 s | 1 |
+| 130 MB, 4 connections | 10 ms | 0.8 s | 1 |
+
+Memory decides it, and the edge is sharp. With the disk free to burst, 4
+connections also beat 10 in a rush of 790 calls a minute (7 ms against 19 ms).
+
 A pass is: the slowest 5% of calls under 1 second at 100 calls a minute with
 the disk at its steady speed (`--disk 250`), or a day's disk use that stays
 under that speed on average, so the burst allowance never runs out.
