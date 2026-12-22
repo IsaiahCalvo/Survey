@@ -47,7 +47,8 @@ name: polish-drawing
     timeout: 6000
 - takeScreenshot: polish-05-open-with-select
 
-# A line, then the eraser across it at once.
+# A line, then the eraser along it at once: a cut across it is only a few
+# pixels wide at this zoom.
 - tapOn: "Draw"
 - tapOn: "Pen"
 - swipe:
@@ -57,8 +58,8 @@ name: polish-drawing
 - takeScreenshot: polish-06-line
 - tapOn: "Eraser"
 - swipe:
-    start: 57%,36%
-    end: 57%,55%
+    start: 45%,45%
+    end: 70%,45%
     duration: 200
 - waitForAnimationToEnd:
     timeout: 4000
