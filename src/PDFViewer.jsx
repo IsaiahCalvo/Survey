@@ -156,7 +156,7 @@ import OcrTextLayer from './components/OcrTextLayer';
 import SpaceRegionOverlay from './SpaceRegionOverlay';
 import PdfjsViewerContainer from './components/PdfjsViewerContainer';
 import SurveyTemplateVersionDialog from './components/SurveyTemplateVersionDialog';
-import { acceptTemplateVersion, bindUsedTemplate, followModuleOrder, needsTemplateVersionChoice, isRetainedSurveyTemplate, isSurveyTemplateRestorationReady, hasSurveyTemplateMarks, startSurveyTemplateObservation, observeUnusedSurveyTemplateUpdate, readTemplateBinding, templateBindingKey, templateFingerprint, templateFromStoredRow, templateRowMovedFrom, withLibraryLinksFrom, writeTemplateBinding } from './utils/surveyTemplateBinding';
+import { acceptTemplateVersion, bindUsedTemplate, followModuleOrder, needsTemplateVersionChoice, isRetainedSurveyTemplate, isSurveyTemplateRestorationReady, hasSurveyTemplateMarks, startSurveyTemplateObservation, observeUnusedSurveyTemplateUpdate, readTemplateBinding, templateBindingKey, templateFingerprint, templateFromStoredRow, templateRowMovedFrom, withExcelLinkFrom, withLibraryLinksFrom, writeTemplateBinding } from './utils/surveyTemplateBinding';
 import { planSurveyCategoryTransferRestore, surveyCategoryTransferCheckpoint, surveyCategoryTransferStepId } from './utils/surveyCategoryTransferHistory';
 import { planSurveyMarkerTransfer } from './utils/surveyMarkerTransfer.js';
 import { notifyTemplatesChanged } from './hooks/libraryChangeBus.js';
@@ -339,7 +339,7 @@ import { triageCandidateDelete, markPendingDelete, clearPendingDeleteMark } from
 import { RECENCY, classifyWorkbookRecency, latestAppExportStamp, readWorkbookExportStamp, staleAutoSkipMessage, staleManualConfirmText } from './services/excelImportRecencyGuard';
 import { buildMarkerRowValues, resolveMarkerModuleData } from './services/markerRowValues';
 import { excelLockFilePath, isOwnerFileFor, parentDir } from './services/excelLockFile';
-import { reviewReasonMessage } from './services/excelReviewMessages';
+import { reviewReasonMessage, rowsNeedYourChoice, serverOutcomeReason } from './services/excelReviewMessages';
 import { selectUnplacedRows, isWholeChangeSetHeld, unplacedRowKey } from './services/excelUnplacedRows';
 import { applyExcelFieldsToMarker, applyExcelValuesToMarker, excelFieldsForConflictChoice } from './services/excelConflictResolve';
 import { makeTombstone, addTombstone, removeTombstone, purgeExpired } from './services/surveyMarkerTrash';
@@ -369,6 +369,7 @@ import {
 // KAL-307: server-minted workbook registration (one live workbook per survey).
 import { registerWorkbook, embedRegistrationIntoMetaSheet, readRegistrationFromMetaSheet, bindWorkbookLocation, workbookLinkDriveFields, exportCapabilityTier, workbookLocationFromDriveItem } from './services/workbookRegistration';
 import { EXPORT_REGISTRATION, resolveExportRegistration } from './services/excelExportRegistration';
+import { excelNameList, excelText, sheetNamer } from './services/excelSafeNames';
 import { matchSheetToCategory, readColumnMap, readSheetMap, renameMovedHeaders, writeSheetMap } from './services/excelSheetMap';
 import { belongsToAnotherSurvey, readWorkbookSurvey, writeWorkbookSurvey } from './services/excelWorkbookSurvey';
 import { PULL_BEFORE_PUSH, hasRowWaitingOnChoice, isVersionMismatch, pullAllowsPush, readWorkbookVersion, uploadIfMatch, workbookChangedSincePull } from './services/excelPushGate';
@@ -6706,7 +6707,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
     if (!template) return null;
     const binding = readSurveyTemplateBinding(template.id);
     if (!binding?.used) return template;
-    return followModuleOrder(binding.snapshot, template) || binding.snapshot;
+    return withExcelLinkFrom(followModuleOrder(binding.snapshot, template) || binding.snapshot, template);
   }, [readSurveyTemplateBinding]);
   const handleSelectSurveyTemplate = useCallback((template, options = {}) => {
     if (!template) return;
@@ -6722,7 +6723,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
       setPendingTemplateVersion({ binding, latest: template });
       return;
     }
-    enterSurveyTemplateVersion(binding?.used ? binding.snapshot : template);
+    enterSurveyTemplateVersion(binding?.used ? withExcelLinkFrom(binding.snapshot, template) : template);
   }, [readSurveyTemplateBinding, storeSurveyTemplateBinding, enterSurveyTemplateVersion]);
 
   // A library link added to the template since this drawing took its
@@ -17098,27 +17099,9 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
       }
 
       const modulesList = selectedTemplate.modules || selectedTemplate.spaces || [];
-      const sheetNames = new Set();
-      sheetNames.add('_SurveyMetadata'); // Reserve metadata sheet name
       const schemaMappings = []; // Track schema mappings for Excel add-in sync
 
-      const createSheetName = (categoryName, moduleName) => {
-        const rawName = `${categoryName || 'Category'} - ${moduleName || 'Module'}`.trim() || 'Sheet';
-        const invalidChars = /[\\/?*[\]:]/g;
-        const cleaned = rawName.replace(invalidChars, '').substring(0, 31) || 'Sheet';
-
-        let candidate = cleaned;
-        let counter = 2;
-        while (sheetNames.has(candidate)) {
-          const suffix = ` (${counter})`;
-          const base = cleaned.substring(0, Math.max(0, 31 - suffix.length));
-          candidate = `${base}${suffix}`;
-          counter += 1;
-        }
-
-        sheetNames.add(candidate);
-        return candidate;
-      };
+      const createSheetName = sheetNamer(['_SurveyMetadata']);
 
       // Row ID identity tokens (PLAN.md Amendment #10): a signed, scoped, tamper-evident
       // token per Survey Marker, written into the visible first "Row ID" column. The
@@ -17367,8 +17350,8 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
 
             // Add Data Validation for Entity
             if (entityNames.length > 0) {
-              const validationFormula = `"${entityNames.join(',')}"`;
-              if (validationFormula.length <= 255) {
+              const validationFormula = excelNameList(entityNames);
+              if (validationFormula) {
                 worksheet.getColumn(entityColIndex).eachCell((cell, rowNum) => {
                   if (rowNum > 1) { // Skip header
                     cell.dataValidation = {
@@ -17383,7 +17366,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
                   }
                 });
               } else {
-                console.warn('Entity validation list exceeds 255 characters. Validation skipped.');
+                console.warn('Entity list is too long or has a comma in a name. Validation skipped.');
               }
             }
 
@@ -17436,7 +17419,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
                     {
                       type: 'cellIs',
                       operator: 'equal',
-                      formulae: [`"${entity.name}"`],
+                      formulae: [excelText(entity.name)],
                       style: {
                         fill: {
                           type: 'pattern',
@@ -17505,6 +17488,8 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
             worksheet.getColumn(notesColIndex).width = 50;
             // Long notes wrap inside their cell instead of running off it.
             worksheet.getColumn(notesColIndex).eachCell((cell, rowNum) => { if (rowNum > 1) cell.alignment = { ...cell.alignment, wrapText: true, vertical: 'middle' }; });
+            // So do long item names: centred, they were cut off at both ends.
+            worksheet.getColumn(itemColIndex).eachCell((cell, rowNum) => { if (rowNum > 1) cell.alignment = { ...cell.alignment, wrapText: true }; });
 
             // The header stays in view while scrolling, and the sheet prints
             // one page wide in landscape with the header on every page.
@@ -18712,7 +18697,10 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
         rows: [],
         worksheetDataList,
         surveyMarkers: currentMarkers,
-        appValuesByMarkerId: buildAppValuesByMarkerId(currentMarkers, templateToUse),
+        // No appValuesByMarkerId: with it the server holds a row changed on both
+        // sides as 'review', which nothing can answer. Without it the change is
+        // accepted and materializeAcceptedOps finds the conflict, which offers
+        // Keep app / Use Excel.
         templateConfig: templateToUse,
         ingestSeq,
         capabilityTier: importMeta?.capabilityTier || 'unknown',
@@ -18744,7 +18732,10 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
           unauthorized: 'You’re signed out or not allowed to edit this survey. Sign in and try again.',
         };
         const friendly = SYNC_REJECT_MESSAGES[result.error];
-        showToast(friendly || `Excel sync rejected: ${result.error}.`, 'error');
+        // A server sentence (with spaces) is for the person; a code like
+        // apply_failed or supabase-js's "Edge Function…" is not.
+        const sentence = /\s/.test(result.error) && !/edge function/i.test(result.error) ? result.error : null;
+        showToast(friendly || sentence || 'Couldn’t read the changes from Excel, so nothing changed in the survey. Check your connection and try again.', 'error');
         return true;
       }
 
@@ -18831,7 +18822,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
           rowIndex: null,
           itemName: null,
           ...describeOutcomeRow(o.opId),      // sheetName / sheetRowNumber / itemName (KAL-292)
-          reason: o.outcome,                  // 'review' | 'stale' | ...
+          reason: serverOutcomeReason(o),     // 'candidate-delete' | 'stale' | ...
           markerId: o.markerAnnotationId || null,
           opUuid: o.opUuid || null,           // resolve action keys off this (R2#4)
         }));
@@ -18897,7 +18888,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
         } catch { /* non-fatal: token is durable server-side; flush retries */ }
       }
 
-      const reviewNote = reviewItems.length > 0 ? ` ${reviewItems.length} row(s) need your choice.` : '';
+      const reviewNote = reviewItems.length > 0 ? ` ${rowsNeedYourChoice(reviewItems.length)}` : '';
       showToast(`Excel sync complete.${reviewNote}`, reviewItems.length > 0 ? 'info' : 'success');
       return true;
     } catch (err) {
@@ -18905,7 +18896,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
       showToast('Excel sync failed. Please try again.', 'error');
       return true; // handled (error surfaced) — do not double-apply via the inline path.
     }
-  }, [pdfFile, surveyMarkers, buildAppValuesByMarkerId, excelSyncMetaGetStable, excelSyncMetaSetStable, makeMaterializeAccessors]);
+  }, [pdfFile, surveyMarkers, excelSyncMetaGetStable, excelSyncMetaSetStable, makeMaterializeAccessors]);
 
   // Helper: Execute the actual Excel import after new columns are handled
   const executeExcelImport = useCallback(async (worksheetDataList, templateToUse, importMeta = null) => {
@@ -19572,12 +19563,12 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
     if (updatesCount > 0 || deletionsCount > 0) {
       setSurveyMarkers(newSurveyMarkers);
       markExcelSyncCheckpoint(templateToUse, newSurveyMarkers);
-      const reviewNote = importReviewItems.length > 0 ? ` ${importReviewItems.length} row(s) need your choice.` : '';
+      const reviewNote = importReviewItems.length > 0 ? ` ${rowsNeedYourChoice(importReviewItems.length)}` : '';
       showToast(`Sync complete! Updated ${updatesCount} items, deleted ${deletionsCount} items.${reviewNote}`, 'success');
     } else {
       markExcelSyncCheckpoint(templateToUse, newSurveyMarkers);
       const reviewNote = importReviewItems.length > 0
-        ? `Sync complete! ${importReviewItems.length} row(s) need your choice.`
+        ? `Sync complete! ${rowsNeedYourChoice(importReviewItems.length)}`
         : 'Sync complete! No changes found.';
       showToast(reviewNote, 'info');
     }
@@ -44844,7 +44835,7 @@ ${pageBlocks}
           onChoose={(useLatest) => {
             const binding = acceptTemplateVersion(pendingTemplateVersion.binding, pendingTemplateVersion.latest, useLatest);
             storeSurveyTemplateBinding(pendingTemplateVersion.latest.id, binding);
-            enterSurveyTemplateVersion(binding.snapshot);
+            enterSurveyTemplateVersion(withExcelLinkFrom(binding.snapshot, pendingTemplateVersion.latest));
             setPendingTemplateVersion(null);
           }}
         />}
