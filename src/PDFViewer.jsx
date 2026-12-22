@@ -6672,7 +6672,8 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
     setCopiedItemSelection({});
     setItemSelectModeActive({});
     setSelectedItemsInCategory({});
-    setActiveTool('select');
+    // Only the Survey Marker tool goes with Survey; Pan or any other tool stays.
+    setActiveTool((tool) => (tool === 'survey-marker' ? 'select' : tool));
   }, []);
 
   // UX 2026-05-13: top-toolbar publish effect was here but moved further down,

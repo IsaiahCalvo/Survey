@@ -145,3 +145,9 @@ test('a measure tool pressed on a mark end starts there; the rest of the mark st
   assert.equal(resolveToolPress({ tool: 'line', ...on, measuresFromEnd: true }).click, 'tool');
   assert.equal(resolveToolPress({ tool: 'polyline', ...on, measuresFromEnd: true, shiftKey: true }).click, 'add');
 });
+
+test('closing Survey puts down only the Survey Marker tool', () => {
+  const src = read('src/PDFViewer.jsx');
+  const close = src.slice(src.indexOf('const handleCloseSurveyMode = useCallback('));
+  assert.match(close.slice(0, close.indexOf('}, []);')), /setActiveTool\(\(tool\) => \(tool === 'survey-marker' \? 'select' : tool\)\);/);
+});
