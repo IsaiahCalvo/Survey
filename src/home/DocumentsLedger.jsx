@@ -250,7 +250,7 @@ function OfflineBadge({ leading = false }) {
       {...tip('Available offline on this device', 'below')}
       style={{ display: 'inline-flex', alignItems: 'center', marginLeft: leading ? 0 : 6, marginRight: leading ? 5 : 0, flex: 'none', color: 'var(--text-secondary, #6b7280)', verticalAlign: 'middle' }}
     >
-      <Icon name="download" size={12} />
+      <Icon name="availableOffline" size={12} />
     </span>
   );
 }

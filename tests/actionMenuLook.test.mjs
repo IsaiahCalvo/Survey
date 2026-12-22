@@ -37,6 +37,7 @@ test('no row of the project and file menus is left without an icon, and no two m
     assert.ok(menuIconFor(label), `no icon for "${label}"`);
   }
   assert.notEqual(menuIconFor('Get link to project'), menuIconFor('Share'));
+  assert.notEqual(menuIconFor('Make available offline'), menuIconFor('Download'));
   assert.notEqual(menuIconFor('Manage project'), 'settings');
   assert.equal(menuIconFor('Manage access'), 'settings');
 });
