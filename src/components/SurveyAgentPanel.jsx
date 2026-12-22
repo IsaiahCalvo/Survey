@@ -1981,7 +1981,7 @@ export default function SurveyAgentPanel({
                     data-voice-engine={voiceEngine}
                     data-voice-state={deviceVoiceState.state}
                     aria-label={voiceEngine === 'device' ? 'Voice on this device' : 'Cloud voice'}
-                    {...tip(deviceVoiceTip(), 'right')}
+                    {...tip(deviceVoiceTip(), 'above')}
                     onClick={toggleVoiceEngine}
                   >
                     <VoiceEngineIcon device={voiceEngine === 'device'} />
