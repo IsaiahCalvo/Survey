@@ -22,6 +22,7 @@ import ValueSelect from '../components/ValueSelect.jsx';
 import { checkboxProps } from '../utils/keyActivate';
 import { isPhoneLayout } from '../utils/layoutMode.js';
 import { dismissToast, showToast } from '../utils/toast';
+import { plainRequestError } from '../utils/plainRequestError.js';
 import { saveFile } from '../tools/browser.js';
 import { itemCode } from '../projectItems/projectItems.js';
 import { useProjectItems } from '../projectItems/projectItemsData.js';
@@ -199,7 +200,7 @@ function PhotoViewer({ photos, index, setIndex, urls, data, lookupMember, itemLa
     setBusy(true);
     try {
       const res = await data.saveMarkup(photo.id, blob);
-      if (res.error) { showToast(`Survey could not save the markup. ${res.error}`, 'error'); return; }
+      if (res.error) { showToast(`Survey could not save the markup. ${plainRequestError(res.error)}`, 'error'); return; }
       setEditing(false);
       showToast('Annotations saved', 'success');
     } finally {
@@ -208,7 +209,7 @@ function PhotoViewer({ photos, index, setIndex, urls, data, lookupMember, itemLa
   };
   const backToOriginal = async () => {
     const res = await data.clearMarkup(photo.id);
-    if (res.error) showToast(`Survey could not change that. ${res.error}`, 'error');
+    if (res.error) showToast(`Survey could not change that. ${plainRequestError(res.error)}`, 'error');
   };
 
   return (
@@ -319,7 +320,7 @@ export default function ProjectPhotosPanel({ project, user, role, lookupMember, 
     for (const f of list) {
       try {
         const res = await data.add(f);
-        if (res.error) showToast(`Survey could not add a photo. ${res.error}`, 'error');
+        if (res.error) showToast(`Survey could not add a photo. ${plainRequestError(res.error)}`, 'error');
         else if (res.queued) waiting += 1;
         else ok += 1;
       } catch {
@@ -362,7 +363,7 @@ export default function ProjectPhotosPanel({ project, user, role, lookupMember, 
       if (undone) return;
       try {
         const res = await data.remove(ids);
-        if (res.error) showToast(res.error, 'error');
+        if (res.error) showToast(plainRequestError(res.error), 'error');
       } catch {
         showToast('Survey could not confirm the deletion. Refresh the gallery and try again.', 'error');
       } finally {
@@ -596,7 +597,7 @@ export function ItemPhotos({ project, item, canEdit, lookupMember }) {
     for (const f of list) {
       try {
         const res = await data.add(f, { itemId });
-        if (res.error) showToast(`Survey could not add a photo. ${res.error}`, 'error');
+        if (res.error) showToast(`Survey could not add a photo. ${plainRequestError(res.error)}`, 'error');
         else if (res.queued) waiting += 1;
       } catch {
         showToast('Survey could not add a photo. Check your connection and try again.', 'error');
@@ -637,7 +638,7 @@ export function ItemPhotos({ project, item, canEdit, lookupMember }) {
                   type="button"
                   className="item-photo-remove"
                   aria-label={p.pending ? 'Remove waiting photo' : 'Remove photo from this item'}
-                  onClick={async () => { const res = await data.unlink(p.id, item.id); if (res?.error) showToast(`Survey could not remove that photo from the item. ${res.error}`, 'error'); }}
+                  onClick={async () => { const res = await data.unlink(p.id, item.id); if (res?.error) showToast(`Survey could not remove that photo from the item. ${plainRequestError(res.error)}`, 'error'); }}
                   {...tip(p.pending ? 'Remove photo' : 'Remove from item')}
                 >
                   <Icon name="close" size={9} />

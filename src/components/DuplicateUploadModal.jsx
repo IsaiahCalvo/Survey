@@ -33,6 +33,9 @@ const DuplicateUploadModal = ({
   // false for legacy rows with no hash yet (we can't claim "different").
   contentsKnownDifferent = true,
   sheet = null,
+  // alias mode only: false when the file went into a project, which stays on
+  // screen, so the document is not opened (#2450).
+  willOpen = true,
   onResolve,
   onClose,
 }) => {
@@ -55,7 +58,7 @@ const DuplicateUploadModal = ({
     ? (contentsKnownDifferent
       ? `A document named “${existingName}” already exists here, but its contents are different from the file you picked.`
       : `A document named “${existingName}” already exists here. It was added before content checking, so we can’t tell whether your file matches it.`)
-    : `The file you picked is identical to “${existingName}”, so that document will be opened. Keep “${incomingName}” as an extra name for it?`;
+    : `The file you picked is identical to “${existingName}”, so ${willOpen ? 'that document will be opened' : 'Survey keeps one copy'}. Keep “${incomingName}” as an extra name for it?`;
   const actions = isSheet
     ? [
         { id: 'keep-both', label: 'Keep as its own file', primary: sameRevision },

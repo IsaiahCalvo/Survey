@@ -170,3 +170,31 @@ test('a slow, older save never rewinds updated_at; an old Activity read never re
   const panel = readFileSync(new URL('../src/projectItems/ProjectItemsPanel.jsx', import.meta.url), 'utf8');
   assert.match(panel, /if \(read === eventsReadRef\.current\) setEvents\(res\.events\)/);
 });
+
+test('search finds a whole ID alone and ignores accents (#2529)', () => {
+  const list = [
+    item({ id: 'a', number: 10, title: 'Door' }),
+    item({ id: 'b', number: 100, title: 'Lobby' }),
+    item({ id: 'c', number: 109, title: 'Café ceiling' }),
+    item({ id: 'd', number: 2, title: 'See ISS-10' }),
+  ];
+  const ids = (q) => filterItems(list, { q }).map((i) => i.number);
+  assert.deepEqual(ids('ISS-10'), [10, 2]);
+  assert.deepEqual(ids('iss-1'), [10, 100, 109, 2]);
+  assert.deepEqual(ids('cafe'), [109]);
+  assert.deepEqual(ids('CAFÉ'), [109]);
+});
+
+test('Summary sorts numbers as numbers (#2587)', () => {
+  const list = ['Sheet 10', 'Sheet 2', 'sheet 1', 'A-1.10', 'A-1.2'].map((title, i) => item({ id: title, number: i + 1, title }));
+  const names = sortItems(list, 'title', 'asc').map((i) => i.title);
+  assert.deepEqual(names, ['A-1.2', 'A-1.10', 'sheet 1', 'Sheet 2', 'Sheet 10']);
+  assert.deepEqual(sortItems(list, 'title', 'desc').map((i) => i.title), names.reverse());
+});
+
+test('the status chips count what the other filters leave (#2612)', () => {
+  const src = readFileSync(new URL('../src/projectItems/ProjectItemsPanel.jsx', import.meta.url), 'utf8');
+  assert.match(src, /const matching = useMemo\(\(\) => filterItems\(listItems, \{\s*q, quick, tags: tagFilter, archived,/);
+  assert.match(src, /groupCounts\(matching, \{ archived \}\)/);
+  assert.match(src, /filterItems\(matching, \{ groups, archived \}\)/);
+});

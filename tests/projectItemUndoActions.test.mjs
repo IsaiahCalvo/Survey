@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createToastStore } from '../src/utils/toastQueue.js';
+import { plainRequestError } from '../src/utils/plainRequestError.js';
 
 // Exercise the panel's action callbacks with a real toast queue. The five
 // second delete timer remains independent of the toast's hover / exit timer.
@@ -25,6 +26,7 @@ function setup(t, max = 4, result = null) {
     setHiddenIds(update) { hidden = update(hidden); },
     showToast: (message, type, options) => queue.add({ message, type, ...options }),
     dismissToast: queue.dismiss,
+    plainRequestError,
     setTimeout(callback, ms) { assert.equal(ms, 5000); pending.push(callback); },
   };
   const methods = Function(...Object.keys(bindings), `${callbacks}\nreturn { archiveIds, unarchiveIds, deleteIds };`)(...Object.values(bindings));

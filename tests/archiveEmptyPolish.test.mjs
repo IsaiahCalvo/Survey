@@ -7,7 +7,7 @@ import { readFileSync } from 'node:fs';
 const screen = readFileSync(new URL('../src/home/ArchiveScreen.jsx', import.meta.url), 'utf8');
 
 test('an empty Archive drops the column heads, type filter and search', () => {
-  assert.match(screen, /const archiveEmpty = !error && !loading && items\.length === 0;/);
+  assert.match(screen, /const archiveEmpty = !loading && items\.length === 0;/);
   assert.match(screen, /actions=\{archiveEmpty \? null : headerActions\}/);
   assert.match(screen, /\{!archiveEmpty && <div style=\{\{ \.\.\.ledgerHeader,/);
   assert.match(screen, /description="Things you archive wait here for 30 days, so you can restore them\."/);

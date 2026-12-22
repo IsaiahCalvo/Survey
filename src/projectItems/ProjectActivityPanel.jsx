@@ -4,6 +4,7 @@
    still in the project opens from its line. */
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Avatar, EmptyState } from '../home/HubShell';
+import { ListRowsSkeleton } from '../components/Skeleton.jsx';
 import { presenceInitials } from '../components/presenceIdentity.js';
 import { supabase as defaultClient, isSupabaseAvailable } from '../supabaseClient';
 import { ACTIVITY_PAGE, bucketLabel, describeProjectEvent, eventDocumentId, groupActivity } from './projectActivity.js';
@@ -99,7 +100,7 @@ export default function ProjectActivityPanel({ project, lookupMember, documents 
   return (
     <div className={`project-activity${phone ? ' is-phone' : ''}`} data-project-activity>
       <div className="project-activity__scroll slim-scroll">
-        {data.loading && !data.events.length ? <div className="project-activity__note">Loading activity…</div> : null}
+        {data.loading && !data.events.length ? <ListRowsSkeleton rows={4} bare label="Loading activity…" /> : null}
         {!data.loading && !data.error && !data.events.length ? (
           <EmptyState icon="clock" line="No activity yet" description="Files added, renamed or archived, new revisions, issue and task changes and team changes show here." />
         ) : null}
@@ -129,14 +130,17 @@ export default function ProjectActivityPanel({ project, lookupMember, documents 
           </section>
         ))}
         {data.error ? (
-          <div role="alert" className="project-activity__note">
+          <div role="alert" className="project-activity__note list-load-error">
             {data.error === 'more' ? 'Could not load older activity.' : 'Could not load activity.'}
+            <button type="button" className="btn" data-activity-more
+              disabled={data.loading} onClick={data.error === 'reload' ? data.reload : data.loadMore}>
+              Retry
+            </button>
           </div>
-        ) : null}
-        {data.more || data.error ? (
+        ) : data.more ? (
           <button type="button" className="btn project-activity__more" data-activity-more
-            disabled={data.loading} onClick={data.error === 'reload' ? data.reload : data.loadMore}>
-            {data.loading ? 'Loading…' : data.error ? 'Retry' : 'Load more'}
+            disabled={data.loading} onClick={data.loadMore}>
+            {data.loading ? 'Loading…' : 'Load more'}
           </button>
         ) : null}
       </div>

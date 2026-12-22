@@ -727,7 +727,7 @@ html[data-look="suite"] .chrome-icon-btn:not(:disabled):active > .history-round-
    ========================================================================== */
 .survey-hub :is(.brand, h1.title, .crumb, .kbd, .hub-section-label, .hub-section-count, .section-label, .micro,
   .projects-desktop-summary, .templates-desktop-summary, .archive-mobile-count, .projects-file-grid,
-  .projects-file-editor-label, .item-th, .photo-count, .hub-template-picker__label,
+  .projects-file-editor-head, .item-th, .photo-count, .hub-template-picker__label,
   .template-auto-complete__title, .hub-empty-state),
 .left-rail__title,
 .layers-panel__title,
