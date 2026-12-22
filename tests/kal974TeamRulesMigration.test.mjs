@@ -1,4 +1,4 @@
-// KAL-974 team rules migration (20261222070200), in a disposable local
+// KAL-974 team rules migration (20261222140000), in a disposable local
 // Postgres: Project Activity never keeps an email, a Free account cannot make a
 // Project invite, and a company member whose own invite is taken back keeps the
 // company's access.
@@ -10,7 +10,7 @@ import { join, resolve } from 'node:path';
 import { spawnSync } from 'node:child_process';
 
 const root = resolve(import.meta.dirname, '..');
-const sqlText = readFileSync(join(root, 'supabase/migrations/20261222070200_kal_974_team_rules.sql'), 'utf8');
+const sqlText = readFileSync(join(root, 'supabase/migrations/20261222140000_kal_974_team_rules.sql'), 'utf8');
 const pgBinDirs = ['/usr/lib/postgresql/17/bin', '/usr/lib/postgresql/16/bin', '/usr/lib/postgresql/15/bin']
   .filter((dir) => existsSync(join(dir, 'initdb')));
 const env = { ...process.env, LC_ALL: 'C', LANG: 'C', PATH: [...pgBinDirs, process.env.PATH].join(':') };
