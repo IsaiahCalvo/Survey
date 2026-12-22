@@ -30,6 +30,9 @@ import { resolveNextSurveyEntity } from '../survey/nextSurveyEntity.js';
 import { extractWalkthruNoteText } from './walkthruNoteText.js';
 
 export const WALKTHRU_ASSETS_BUCKET = 'walkthrough-assets';
+// Which Plot job and Sheets a document holds, kept in the document itself so a
+// send back finds the job from any computer, however long after (Plot #882).
+export const PLOT_JOB_META = 'suite.plotJob';
 export const SUITE_PAGE_LOCATIONS_META_KEY = 'suitePageLocations';
 
 const nonEmpty = (value) => typeof value === 'string' && value.trim() !== '';
