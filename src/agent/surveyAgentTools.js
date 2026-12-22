@@ -394,7 +394,18 @@ export function createSurveyAgentToolbox({
       .filter((m) => m.score >= 0.5);
     const exact = scored.filter((m) => m.score >= 1);
     if (exact.length === 1) return exact[0].id;
-    if (!exact.length && scored.length === 1) return scored[0].id;
+    if (!exact.length && scored.length === 1) {
+      // "The door" is a kind of thing, not a name: with several doors here,
+      // one called "Door 4.2" is not the one they mean (#2150).
+      const { moduleId, categoryId } = b.markers[scored[0].id];
+      const kind = (text) => offerKey(text).replace(/s$/, '');
+      const alike = Object.values(b.markers).filter((m) => m && m.categoryId === categoryId);
+      if (alike.length > 1 && kind(heard) === kind(find(moduleId, categoryId)?.category?.name)) {
+        const some = alike.map(nameOf).sort((a, b2) => a.localeCompare(b2, undefined, { numeric: true }));
+        throw new ToolError(`Several items match ${heard}: ${some.slice(0, 5).join(', ')}. Ask which one; nothing changed.`);
+      }
+      return scored[0].id;
+    }
     // The same tag in several modules (D-117 for installation and for
     // commissioning): the one in the module open in the panel.
     const here = (exact.length ? exact : scored).filter((m) => b.currentModuleId && b.markers[m.id]?.moduleId === b.currentModuleId);

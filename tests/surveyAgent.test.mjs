@@ -700,3 +700,17 @@ test('a turn stopped for too many steps points at changes only when there are so
   assert.match(some.reply, /Check what I changed below\.$/);
   assert.ok(some.changes.length);
 });
+
+test('a kind said for a name ("the door") asks which when there are several, and writes nothing (#2150)', async () => {
+  const { bridge, calls, markers } = fakeBridge();
+  markers.m42 = { name: 'Door 4.2', moduleId: 'mod-1', categoryId: 'cat-door', checklistResponses: {} };
+  for (const said of ['door', 'the door', 'Doors']) {
+    const out = await toolboxFor(bridge).run('set_answers', { item_name: said, all_lines: 'Y' });
+    assert.ok(out.isError, said);
+  }
+  assert.match((await toolboxFor(bridge).run('set_answers', { item_name: 'door', all_lines: 'Y' })).content, /Several items match door: D-117, D-118, D-201, Door 4\.2\. Ask which one; nothing changed/);
+  assert.deepEqual(calls, []);
+  const ok = await toolboxFor(bridge).run('set_answers', { item_name: 'door 4.2', all_lines: 'Y' });
+  assert.ok(!ok.isError);
+  assert.equal(calls[0][1], 'm42');
+});
