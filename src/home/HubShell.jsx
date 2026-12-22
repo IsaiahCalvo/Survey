@@ -18,6 +18,7 @@ import { isFeatureOn, releaseChannel } from '../featureFlags.js';
 import { NIGHTLY_COLOR } from '../nightlyBrand.js';
 import './suiteImport.css';
 import { walkthruAppUrl } from '../suite/suiteApps.js';
+import { useBackLayer } from '../utils/backNavigation.js';
 import { exitMs } from '../utils/motion.js';
 import Expander from '../components/Expander.jsx';
 import { docsNavCountPlacement, nextDocsNavOpen, readDocsNavOpen, writeDocsNavOpen } from './homeLibrary.js';
@@ -298,6 +299,8 @@ export const ProfileMenu = ({ userName, userMeta, showArchive = false, showShort
     else setLocalOpen(next);
   };
   const [confirmSignOut, setConfirmSignOut] = useState(false);
+  // Back (Android, or the browser's) closes this menu first (#2261).
+  useBackLayer(open, () => { setOpen(false); setConfirmSignOut(false); });
   const ref = useRef(null);
   const menuRef = useRef(null);
   // KAL-66: keyboard focus goes into the menu as it opens and back to this
