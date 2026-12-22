@@ -510,3 +510,7 @@ html[data-look='suite'] .ed-scope .swipe-row .chrome-pill[data-state='open'] { b
   outline-offset: 1px;
 }
 .templates-module-edit-modal:focus { outline: none; }
+
+/* A name too long for its field ends in an ellipsis at rest, like every other
+   long name, instead of being cut mid-letter. Typing in it scrolls as normal. */
+.ed-scope input { text-overflow: ellipsis; }
