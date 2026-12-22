@@ -25,7 +25,6 @@ import { openPlayer, readRecording, sleep } from './play.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const NAME = 'survey-free-plan-test';
-const LOCAL = 'postgresql://postgres:postgres@127.0.0.1:54322/postgres';
 const args = process.argv.slice(2);
 const flag = (name, fallback) => (args.includes(`--${name}`) ? args[args.indexOf(`--${name}`) + 1] : fallback);
 const phases = flag('phases', '0x5,100x30,790x10,100x30').split(',').map((phase) => phase.split('x').map(Number));
@@ -78,13 +77,18 @@ async function makeProject(organization) {
   const pooler = (await api('GET', `/projects/${ref}/config/database/pooler`)).find(({ database_type: type }) => type === 'PRIMARY');
   // Port 5432 on the shared pooler is a session of one's own, as psql needs.
   const env = { PGHOST: pooler.db_host, PGPORT: '5432', PGUSER: pooler.db_user, PGPASSWORD: password, PGDATABASE: 'postgres' };
+  // The pooler learns of a new project a little later than the API does.
+  for (let i = 0; ; i += 1) {
+    try { psql(env, ['-c', 'select 1']); break; } catch (error) { if (i > 30) throw error; }
+    await sleep(10_000);
+  }
   log('the project is up');
   return { ref, env, url: `https://${ref}.supabase.co`, keys: { anon: key('anon', 'publishable'), service: key('service_role', 'secret') } };
 }
 
 function psql(env, psqlArgs) {
   const result = spawnSync('psql', ['--no-psqlrc', '--quiet', '-At', '-v', 'ON_ERROR_STOP=1', ...psqlArgs], { env: { ...process.env, ...env }, encoding: 'utf8', maxBuffer: 1 << 28 });
-  if (result.status !== 0) throw new Error(`psql: ${result.stderr.split('\n').filter((line) => /ERROR|FATAL|error/.test(line)).slice(0, 3).join(' / ').slice(0, 500)}`);
+  if (result.status !== 0) throw new Error(`psql: ${(result.stderr || String(result.error)).split('\n').filter((line) => /ERROR|FATAL|error/.test(line)).slice(0, 3).join(' / ').slice(0, 500)}`);
   return result.stdout.trim();
 }
 
@@ -94,7 +98,10 @@ const local = (text) => execFileSync('docker', ['exec', '-i', DB, 'psql', '-U', 
 function copyLocalInto(env) {
   const work = fs.mkdtempSync(path.join(os.tmpdir(), 'free-'));
   const file = (name) => path.join(work, name);
-  const dump = (name, more) => execFileSync('supabase', ['db', 'dump', '--db-url', LOCAL, ...more, '-f', file(name)], { cwd: ROOT, stdio: ['ignore', 'ignore', 'inherit'] });
+  // The CLI dumps from a container of its own, where 127.0.0.1 is not this machine.
+  const { Gateway: here } = JSON.parse(execFileSync('docker', ['network', 'inspect', 'bridge'], { encoding: 'utf8' }))[0].IPAM.Config[0];
+  const from = `postgresql://postgres:postgres@${here}:54322/postgres`;
+  const dump = (name, more) => execFileSync('supabase', ['db', 'dump', '--db-url', from, ...more, '-f', file(name)], { cwd: ROOT, stdio: ['ignore', 'ignore', 'pipe'] });
   dump('roles.sql', ['--role-only']);
   dump('schema.sql', []);
   dump('data.sql', ['--use-copy', '--data-only']);
