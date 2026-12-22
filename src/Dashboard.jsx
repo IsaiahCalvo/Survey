@@ -421,10 +421,10 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
   // resolves as a cancel instead of hanging its awaiting upload forever.
   const [duplicateModal, setDuplicateModal] = useState(null);
   const duplicateModalRef = useRef(null);
-  const askDuplicateUpload = (mode, incomingName, existingName, knownDifferent = true, sheet = null) =>
+  const askDuplicateUpload = (mode, incomingName, existingName, knownDifferent = true, sheet = null, willOpen = true) =>
     new Promise((resolve) => {
       duplicateModalRef.current?.resolve?.(duplicateModalRef.current.mode === 'alias' ? 'skip-alias' : 'cancel');
-      const next = { mode, incomingName, existingName, knownDifferent, sheet, resolve };
+      const next = { mode, incomingName, existingName, knownDifferent, sheet, willOpen, resolve };
       duplicateModalRef.current = next;
       setDuplicateModal(next);
     });
@@ -638,7 +638,7 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
       .then(({ error }) => { if (error) console.warn('[sheet-revisions] could not save the sheet number:', error.message); }, () => {});
   };
 
-  const confirmSameNameDifferentContent = async ({ fileName, contentSha, projectId, openAfterUpload, bytes = null, checkedSheet = null, diskPath = null, onError = null }) => {
+  const confirmSameNameDifferentContent = async ({ fileName, contentSha, projectId, bytes = null, checkedSheet = null, diskPath = null, onError = null }) => {
     try {
       let query = supabase
         .from('documents')
@@ -665,7 +665,8 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
         // Desktop (#2319): the existing document takes the picked file as its
         // own, so Cmd/Ctrl+S saves back to it as before.
         if (diskPath && isFeatureOn('outside-edits')) linkPickedFile(decision.doc.id, diskPath, { userId: user?.id });
-        if (openAfterUpload) await handleDocumentClick(decision.doc);
+        // They pressed Open existing, so it opens, also from a project (#2450).
+        await handleDocumentClick(decision.doc);
         return { proceed: false };
       }
       if (choice !== 'new-version') return { proceed: false }; // Escape/backdrop = cancel
@@ -763,9 +764,9 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
 
   // Same contents came back deduped under a DIFFERENT name -> offer to keep the
   // new name as an alias (decision 6 / KAL-290). Non-destructive either way.
-  const maybeOfferAlias = async (resolvedDoc, incomingName, contentSha) => {
+  const maybeOfferAlias = async (resolvedDoc, incomingName, contentSha, willOpen) => {
     if (!shouldOfferAlias(resolvedDoc, { name: incomingName, sha: contentSha })) return;
-    const choice = await askDuplicateUpload('alias', incomingName, resolvedDoc.name);
+    const choice = await askDuplicateUpload('alias', incomingName, resolvedDoc.name, true, null, willOpen);
     if (choice !== 'add-alias') return;
     try {
       await updateSupabaseDocument(resolvedDoc.id, {
@@ -1037,7 +1038,6 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
           fileName: file.name,
           contentSha,
           projectId,
-          openAfterUpload,
           bytes: fileData,
           checkedSheet,
           diskPath: filePath,
@@ -1076,7 +1076,7 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
         // tab-matcher keys on the name), double-mounting the viewer.
         if (resolvedDoc.content_sha256 === contentSha && resolvedDoc.name !== file.name) {
           // The extra-name question first, before the slow re-upload (#1636).
-          await maybeOfferAlias(resolvedDoc, file.name, contentSha);
+          await maybeOfferAlias(resolvedDoc, file.name, contentSha, openAfterUpload);
           // A deduped row does not GUARANTEE a durable object (a prior failed
           // upload can leave a row whose object is missing). We hold identical
           // bytes — store them AT THE ROW'S OWN file_path (which is what the
@@ -1236,7 +1236,6 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
       fileName: file.name,
       contentSha,
       projectId,
-      openAfterUpload,
       bytes,
       checkedSheet,
       onError,
@@ -1276,7 +1275,7 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
       // Ask about the extra name first, before the bytes go back up: the
       // upload below can take seconds, and the question came only after it,
       // so Upload looked like it did nothing (tester #1636).
-      if (askDuplicates) await maybeOfferAlias(resolvedDoc, file.name, contentSha);
+      if (askDuplicates) await maybeOfferAlias(resolvedDoc, file.name, contentSha, wantsOpen());
       // A deduped row does not GUARANTEE a durable object (a prior failed
       // upload can leave a row whose object is missing). We hold identical
       // bytes — store them AT THE ROW'S OWN file_path (which is what the
@@ -4297,6 +4296,7 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
         existingName={duplicateModal?.existingName}
         contentsKnownDifferent={duplicateModal?.knownDifferent !== false}
         sheet={duplicateModal?.sheet}
+        willOpen={duplicateModal?.willOpen !== false}
         onResolve={settleDuplicateModal}
         onClose={() => settleDuplicateModal(duplicateModal?.mode === 'alias' ? 'skip-alias' : 'cancel')}
       />
