@@ -184,3 +184,10 @@ test('search finds a whole ID alone and ignores accents (#2529)', () => {
   assert.deepEqual(ids('cafe'), [109]);
   assert.deepEqual(ids('CAFÉ'), [109]);
 });
+
+test('Summary sorts numbers as numbers (#2587)', () => {
+  const list = ['Sheet 10', 'Sheet 2', 'sheet 1', 'A-1.10', 'A-1.2'].map((title, i) => item({ id: title, number: i + 1, title }));
+  const names = sortItems(list, 'title', 'asc').map((i) => i.title);
+  assert.deepEqual(names, ['A-1.2', 'A-1.10', 'sheet 1', 'Sheet 2', 'Sheet 10']);
+  assert.deepEqual(sortItems(list, 'title', 'desc').map((i) => i.title), names.reverse());
+});

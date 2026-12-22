@@ -176,7 +176,6 @@ export function sortItems(items, key = 'number', dir = 'desc', { memberName = ()
   const sign = dir === 'asc' ? 1 : -1;
   const value = (item) => {
     switch (key) {
-      case 'title': return String(item?.title || '').toLowerCase();
       case 'status': return STATUS_ORDER.get(item?.status) ?? 0;
       case 'assignee': return item?.assignee_id ? String(memberName(item.assignee_id) || '').toLowerCase() : null;
       case 'due': return item?.due_date || null;
@@ -184,6 +183,11 @@ export function sortItems(items, key = 'number', dir = 'desc', { memberName = ()
     }
   };
   return [...(items || []).filter(Boolean)].sort((a, b) => {
+    // Numbers as numbers (Sheet 2 before Sheet 10), as Documents sorts (#2587).
+    if (key === 'title') {
+      return sign * String(a.title || '').localeCompare(String(b.title || ''), undefined, { sensitivity: 'base', numeric: true })
+        || (Number(b.number) || 0) - (Number(a.number) || 0);
+    }
     const va = value(a);
     const vb = value(b);
     if (va == null && vb == null) return (Number(b.number) || 0) - (Number(a.number) || 0);
