@@ -492,3 +492,21 @@ html[data-look='suite'] .ed-scope .swipe-row .chrome-pill[data-state='open'] { b
   [data-drag-rearrange-row]:hover .te-item-delete.hub-icon-btn.is-danger { color: var(--danger); }
 }
 .te-item-delete.hub-icon-btn.is-danger:focus-visible { color: var(--danger); }
+
+/* The Edit modules dialog sits outside .survey-hub, so the rename line and the
+   search ring (hub.css .hub-rename, .hub-search) are said again here. The clear
+   top border keeps the name on the row's centre line. */
+.templates-module-edit-modal .templates-module-edit-name {
+  border: 0;
+  border-top: 1px dotted transparent;
+  border-bottom: 1px dotted transparent;
+}
+@media (hover: hover) {
+  .templates-module-edit-modal .templates-module-edit-name:hover { border-bottom-color: var(--border-strong); }
+}
+.templates-module-edit-modal .templates-module-edit-name:focus { border-bottom-color: var(--text-3); }
+.templates-module-edit-modal .templates-module-edit-search:focus-within {
+  outline: 2px solid var(--focus);
+  outline-offset: 1px;
+}
+.templates-module-edit-modal:focus { outline: none; }

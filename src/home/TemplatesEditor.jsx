@@ -1269,6 +1269,36 @@ export default function TemplatesEditor({
     initialFocusRef: moveModalCloseRef,
     onClose: closeMoveModal,
   });
+  /* KAL-44 archive flow state. When the user clicks the "×" delete button on
+     a checklist item that has marker responses, we open this confirmation
+     modal instead of stripping the item — confirming archives the item so
+     historical responses survive. The modal carries `categoryIndex`,
+     `itemId`, label snapshot, and the marker count for the copy. */
+  const [archiveConfirm, setArchiveConfirm] = useState(null);
+  const modEditModalRef = useRef(null);
+  useModalFocusTrap({
+    active: modEdit,
+    containerRef: modEditModalRef,
+    // The card itself, not its search field: a phone would raise its keyboard.
+    initialFocusRef: modEditModalRef,
+    onClose: () => {
+      // Escape in a half-typed name takes the typing back first, as on the tabs.
+      const field = document.activeElement;
+      if (field?.dataset?.moduleNameId && field.value !== field.defaultValue) {
+        field.value = field.defaultValue;
+        field.blur();
+        return;
+      }
+      setModEdit(false);
+    },
+  });
+  const archiveModalRef = useRef(null);
+  useModalFocusTrap({
+    active: Boolean(archiveConfirm),
+    containerRef: archiveModalRef,
+    initialFocusRef: archiveModalRef,
+    onClose: () => setArchiveConfirm(null),
+  });
   const mobileSwipeSurfaceRef = useRef(null);
   const captureMobileTemplateList = useMobileEdgeSwipeBack({
     enabled: mobileTemplateOpen && !mobileEntitiesOpen,
@@ -1809,7 +1839,11 @@ export default function TemplatesEditor({
     mutateTpl(tpl.id, (t) => ({ ...t, modules: [...t.modules, { id, name, categories: [] }] }));
     /* Focus + open the brand-new tab and drop it straight into rename mode. */
     const newIndex = orderedMods.length;
-    setTimeout(() => { setOpenMod(newIndex); setOpenCat(-1); setModRename(id); }, 0);
+    // From the Edit modules dialog the name to type in is the dialog's own row:
+    // the tab is behind it.
+    if (modEdit) setModSearch('');
+    setTimeout(() => { setOpenMod(newIndex); setOpenCat(-1); if (!modEdit) setModRename(id); }, 0);
+    if (modEdit) focusVisibleInput(`input[data-module-name-id="${id}"]`);
   };
   /* Commits by module ID at blur time — the module list may have been
      rebuilt/reordered since the rename input opened; a missing id is a
@@ -2163,13 +2197,6 @@ export default function TemplatesEditor({
     });
   };
   const reorderItems = (ci, activeId, overId) => reorderItemsInModule(openMod, ci, activeId, overId);
-
-  /* KAL-44 archive flow state. When the user clicks the "×" delete button on
-     a checklist item that has marker responses, we open this confirmation
-     modal instead of stripping the item — confirming archives the item so
-     historical responses survive. The modal carries `categoryIndex`,
-     `itemId`, label snapshot, and the marker count for the copy. */
-  const [archiveConfirm, setArchiveConfirm] = useState(null);
 
   /* Hard-delete an item from the rich tree. Used when the item has zero
      marker references, or as the resolved action from the archive modal's
@@ -4314,6 +4341,11 @@ export default function TemplatesEditor({
         style={{ position: 'fixed', inset: 0, background: 'var(--overlay-scrim)', backdropFilter: 'blur(8px)', WebkitBackdropFilter: 'blur(8px)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 5100 }}
       >
         <div
+          ref={archiveModalRef}
+          role="dialog"
+          aria-modal="true"
+          aria-label="Archive checklist item?"
+          tabIndex={-1}
           onClick={(e) => e.stopPropagation()}
           style={{
             width: 440, maxWidth: 'calc(100vw - 32px)',
@@ -4371,13 +4403,18 @@ export default function TemplatesEditor({
           style={{ position: 'fixed', inset: 0, background: 'var(--overlay-scrim)', backdropFilter: 'blur(8px)', WebkitBackdropFilter: 'blur(8px)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 100 }}
         >
           <div
+            ref={modEditModalRef}
             className="templates-module-edit-modal"
+            role="dialog"
+            aria-modal="true"
+            aria-label="Edit modules"
+            tabIndex={-1}
             onClick={(e) => e.stopPropagation()}
             style={{ width: 400, maxWidth: 'calc(100vw - 24px)', maxHeight: 'calc(100dvh - 32px)', overflow: 'hidden', display: 'flex', flexDirection: 'column', background: 'var(--surface-2)', border: '1px solid var(--border)', borderRadius: 'var(--radius-dialog)' }}
           >
             <div style={{ padding: '10px 12px', borderBottom: '1px solid var(--border)', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10 }}>
               <h3 style={{ margin: 0, fontSize: 13, fontWeight: 700, letterSpacing: '-0.025em', flex: 'none', color: 'var(--text-1)', fontFamily: 'var(--font-ui)' }}>Edit modules</h3>
-              <div style={{ display: 'flex', alignItems: 'center', gap: 8, background: 'var(--surface-0)', border: '1px solid var(--border-strong)', borderRadius: 6, padding: '4px 8px', height: 26, boxSizing: 'border-box', flex: 1, maxWidth: 220 }}>
+              <div className="templates-module-edit-search" style={{ display: 'flex', alignItems: 'center', gap: 8, background: 'var(--surface-0)', border: '1px solid var(--border-strong)', borderRadius: 6, padding: '4px 8px', height: 26, boxSizing: 'border-box', flex: 1, maxWidth: 220 }}>
                 <Icon name="search" size={12} color="var(--text-3)" />
                 <input
                   value={modSearch}
@@ -4426,11 +4463,14 @@ export default function TemplatesEditor({
                           {isSel && <Icon name="check" size={10} color="var(--accent-text)" />}
                         </span>
                         <input
+                          className="templates-module-edit-name"
+                          data-module-name-id={mod.id}
+                          aria-label={`Module name, ${mod.name}`}
                           defaultValue={mod.name}
                           key={mod.id + ':' + mod.name}
-                          onBlur={(e) => renameModule(mod.id, e.currentTarget.value)}
+                          onBlur={(e) => { if (isBlank(e.currentTarget.value)) e.currentTarget.value = mod.name; renameModule(mod.id, e.currentTarget.value); }}
                           onKeyDown={(e) => { if (e.key === 'Enter') e.currentTarget.blur(); else if (e.key === 'Escape') { e.currentTarget.value = mod.name; e.currentTarget.blur(); } }}
-                          style={{ background: 'transparent', border: 0, borderBottom: '1px solid transparent', borderTop: '1px solid transparent' /* matches the underline so the name sits on the row's centre line, 2026-09-23 */, color: 'var(--text-1)', font: 'inherit', fontSize: 13, fontWeight: 500, padding: '4px 0', width: '100%', outline: 'none' }}
+                          style={{ background: 'transparent', color: 'var(--text-1)', font: 'inherit', fontSize: 13, fontWeight: 500, padding: '4px 0', width: '100%', outline: 'none' }}
                         />
                         <span style={{ fontSize: 10, color: 'var(--text-3)', fontFamily: '"JetBrains Mono", ui-monospace, monospace' }}>{(mod.categories || []).length}</span>
                       </div>
@@ -4442,7 +4482,7 @@ export default function TemplatesEditor({
             </div>
             <div style={{ padding: '0 10px 8px', flex: 'none' }}>
               <button onClick={addModule} style={{ width: '100%', padding: '6px 10px', border: '1px dashed var(--border-strong)', background: 'transparent', color: 'var(--text-3)', borderRadius: 2, fontSize: 12, cursor: 'pointer', fontFamily: 'inherit', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6 }}>
-                <Icon name="plus" size={13} /> New module
+                <Icon name="plus" size={13} /> <span>New module</span>
               </button>
             </div>
             <div className="templates-module-edit-actions" style={{ padding: '10px 12px', borderTop: '1px solid var(--border)', background: 'var(--surface-1)', display: 'flex', gap: 6, alignItems: 'center', flex: 'none' }}>

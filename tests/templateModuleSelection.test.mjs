@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 import { pruneSelection } from '../src/home/documentSelection.js';
 
 const editor = readFileSync(new URL('../src/home/TemplatesEditor.jsx', import.meta.url), 'utf8');
-const dialog = editor.slice(editor.indexOf('/* Edit modules modal */'), editor.indexOf('/* Edit modules modal */') + 7200);
+const dialog = editor.slice(editor.indexOf('/* Edit modules modal */'), editor.indexOf('{/* Move or Copy modal'));
 
 test('Edit modules: select all and deselect all operate on the visible module IDs only', () => {
   assert.match(editor, /useVisibleSelection\(visibleMods, modulePicks, setSelMods\)/);
