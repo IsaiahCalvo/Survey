@@ -186,7 +186,7 @@ test('new Excel workbook keeps the folder and template, existing workbook never 
 
 test('Create category targets the chosen template and module, Rename focuses only the matching input', t => {
   const calls = [];
-  const empty = rail.slice(rail.indexOf('No categories available for this space.'));
+  const empty = rail.slice(rail.indexOf('No categories in this module.'));
   const action = section(empty, 'if (!selectedTemplate?.id', '}}');
   for (const selectedModuleId of [null,'second']) {
     compile(action, { selectedModuleId, selectedTemplate:{id:'template'}, onRequestCreateTemplate: arg=>calls.push(arg), showToast:()=>calls.push('warn') });

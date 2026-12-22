@@ -428,6 +428,7 @@ import { useBrushAdjustGesture } from './hooks/useBrushAdjustGesture.js';
 import { useLiveCursorBroadcast } from './hooks/useLiveCursorBroadcast.js';
 import RemoteCursorLayer from './components/collab/RemoteCursorLayer.jsx';
 import { useDocumentToolPreferences, useDocuments, useStorage, useTemplates } from './hooks/useDatabase';
+import { createOffTimelineUndo } from './utils/offTimelineUndo.js';
 import { useUndoToast } from './hooks/useUndoToast.js';
 import { bookmarkDeleteMessage, removeBookmarkWithDescendants, restoreRemovedBookmarks } from './utils/bookmarkDeleteUndo.js';
 import { useYDoc } from './hooks/useYDoc.js';
@@ -14756,6 +14757,16 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
   // session. During that brief window (and when CRDT is off) Cmd+Z is a no-op,
   // matching the empty-stack-silent contract.
   const markerUndoOnlyRef = useRef(false);
+  // A category delete waiting for its Undo (utils/offTimelineUndo.js).
+  const [offTimelineUndo] = useState(createOffTimelineUndo);
+  const undoTimelineKeyRef = useRef(null);
+  undoTimelineKeyRef.current = () => [
+    getHistoryOrder(localAnnotationUndoRef.current[localAnnotationUndoRef.current.length - 1] || null),
+    localAnnotationUndoRef.current.length,
+    undoHistoryRef.current.length,
+    yjsUndoManager?.undoStack?.length || 0,
+    selectedTemplateRef.current?.id,
+  ].join('|');
   const handleUndo = useCallback(() => {
     const markerOnly = markerUndoOnlyRef.current;
     // The Undo buttons (phone header, toolbar) step back a polygon / polyline
@@ -14763,6 +14774,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
     if (!markerOnly) {
       if (stepBackPolyDraftForUndo(polyDraftOwner)) return;
       if (deferUntilEraseCommitsFinish(handleUndo)) return;
+      if (offTimelineUndo.undo(undoTimelineKeyRef.current())) return;
     }
     recordAnnotationUndoRedo('undo', {
       localUndoDepth: localAnnotationUndoRef.current.length,
@@ -15594,7 +15606,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
   // with nothing else to undo (Nightly 'poly-back-step', utils/polyDraft.js).
   const polyDraftUndoable = useSyncExternalStore(subscribePolyDraftUndo, () => hasPolyDraftUndo(polyDraftOwner), () => false);
   const canUndo = polyDraftUndoable || (localAnnotationHistoryVersion >= 0
-    && (localAnnotationUndoRef.current.length > 0 || undoHistory.length > 0 || (yjsUndoManager?.undoStack?.length || 0) > 0));
+    && (offTimelineUndo.ready(undoTimelineKeyRef.current()) || localAnnotationUndoRef.current.length > 0 || undoHistory.length > 0 || (yjsUndoManager?.undoStack?.length || 0) > 0));
 
   // Check if redo is possible
   const canRedo = localAnnotationHistoryVersion >= 0
@@ -34890,6 +34902,13 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
     }
     const names = removed.map(({ category }) => category?.name || 'category');
     const what = names.length === 1 ? names[0] : `${names.length} categories`;
+    const undoDelete = () => {
+      offTimelineUndo.clear();
+      restoreSurveyCategoriesRef.current?.(moduleId, removed, markers);
+      setLocalAnnotationHistoryVersion((prev) => prev + 1);
+    };
+    offTimelineUndo.set(undoTimelineKeyRef.current(), () => { undoDelete(); dismissUndoToast(); });
+    setLocalAnnotationHistoryVersion((prev) => prev + 1);
     const markerNote = markers.length > 0
       ? `, with ${markers.length} Survey Marker${markers.length === 1 ? '' : 's'}`
       : '';
@@ -34897,9 +34916,9 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
       kind: names.length > 1 ? 'bulk' : 'single',
       message: `Deleted ${what}${markerNote}`,
       count: names.length,
-      onUndo: () => restoreSurveyCategoriesRef.current?.(moduleId, removed, markers),
+      onUndo: undoDelete,
     });
-  }, [selectedTemplate, handleDeleteSurveyCategoryDefinition, showToast]);
+  }, [selectedTemplate, handleDeleteSurveyCategoryDefinition, showToast, offTimelineUndo, dismissUndoToast]);
 
   // The eraser previews only markers this viewer can actually delete. Saved
   // markers use the canonical source-owned permission adapter; a marker absent

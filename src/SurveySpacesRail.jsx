@@ -4522,7 +4522,7 @@ const SurveySpacesRail = ({
                               </SortableRearrangeList>
                             ) : (
                               <div style={{ color: 'var(--text-3)', fontSize: '14px', padding: '20px', textAlign: 'center' }}>
-                                <div>No categories available for this space.</div>
+                                <div>No categories in this module.</div>
                                 {selectedTemplate && selectedModuleId && (
                                   <button
                                     type="button"
