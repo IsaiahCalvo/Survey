@@ -5581,6 +5581,9 @@ button[aria-label="Edit color"]:active > span,
     gap: 2px !important;
   }
   .survey-hub .templates-mobile-entity-toolbar > .templates-mobile-select-actions {
+    display: flex;
+    align-items: center;
+    gap: 2px;
     margin-right: auto;
   }
 }
