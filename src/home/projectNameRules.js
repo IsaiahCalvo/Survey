@@ -33,6 +33,20 @@ export function projectNameProblem(value) {
   return null;
 }
 
+/**
+ * What is wrong with renaming a project's document to `name`, or null. Two
+ * live files of one project never share a name (#2626); `rows` is every
+ * document the person can see. Documents outside a project may repeat.
+ */
+export function documentRenameProblem(doc, name, rows = []) {
+  const projectId = doc?.project_id ?? null;
+  if (!projectId) return null;
+  const key = projectNameKey(name);
+  const taken = rows.some((row) => row?.id !== doc.id && row?.project_id === projectId
+    && !row.archived && !row.user_archived_at && !row.superseded_by && projectNameKey(row.name) === key);
+  return taken ? `This project already has a document named “${cleanProjectName(name)}”. Choose a different name.` : null;
+}
+
 /** True when the database refused the name for its length (Postgres 22001). */
 export function isNameTooLongError(error) {
   const err = error?.originalError || error;

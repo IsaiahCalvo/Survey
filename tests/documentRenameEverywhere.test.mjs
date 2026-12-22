@@ -24,6 +24,8 @@ import {
   subscribeDocumentRenames,
 } from '../src/services/documentNameRealtime.js';
 
+import { documentRenameProblem } from '../src/home/projectNameRules.js';
+
 const read = (path) => readFileSync(new URL(`../${path}`, import.meta.url), 'utf8');
 const T = (s) => `2026-10-28T10:00:0${s}.000Z`;
 
@@ -209,4 +211,23 @@ test('the database broadcasts only name changes, to the people who can open the 
   assert.match(sql, /realtime\.topic\(\) = 'doc-names:' \|\| \(SELECT auth\.uid\(\)\)::text/);
   // Receive only: no INSERT policy, so nobody can post fake renames.
   assert.doesNotMatch(sql, /FOR INSERT/);
+});
+
+test('a rename never gives two files of one project the same name (#2626)', () => {
+  const rows = [
+    { id: 'a', project_id: 'p1', name: 'Marked plan.pdf' },
+    { id: 'b', project_id: 'p1', name: 'Issue sheet.pdf' },
+    { id: 'c', project_id: 'p2', name: 'Other job.pdf' },
+    { id: 'd', project_id: null, name: 'Loose.pdf' },
+    { id: 'e', project_id: 'p1', name: 'Gone.pdf', archived: true },
+  ];
+  assert.equal(
+    documentRenameProblem(rows[0], ' issue  SHEET.pdf ', rows),
+    'This project already has a document named “issue SHEET.pdf”. Choose a different name.',
+  );
+  assert.equal(documentRenameProblem(rows[0], 'MARKED plan.pdf', rows), null, 'its own name in other letter case');
+  assert.equal(documentRenameProblem(rows[0], 'Other job.pdf', rows), null, 'another project');
+  assert.equal(documentRenameProblem(rows[0], 'Gone.pdf', rows), null, 'an archived file');
+  assert.equal(documentRenameProblem(rows[3], 'Issue sheet.pdf', rows), null, 'outside a project');
+  assert.match(read('src/Dashboard.jsx'), /if \(nameProblem\) \{ showToast\(nameProblem, 'warn'\); return false; \}\n\s*const updatedAt/);
 });
