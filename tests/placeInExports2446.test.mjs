@@ -60,5 +60,5 @@ test('Export data writes the columns and both imports skip them', () => {
   const viewer = fs.readFileSync(new URL('../src/PDFViewer.jsx', import.meta.url), 'utf8');
   assert.match(viewer, /headerRow\.push\(\.\.\.placeColumns\.map\(\(col\) => col\.header\)\)/);
   assert.match(viewer, /\.\.\.placeColumns\.map\(\(col\) => actualSurveyMarker\?\.\[col\.field\] \|\| ''\)/);
-  assert.equal(viewer.match(/blankPlaceHeaders\(headerRow, \{ sheetName, workbook \}\)/g).length, 2);
+  assert.equal(viewer.match(/blankPlaceHeaders\(headerRow, \{ sheetName: sheetMatch\.exportedSheetName \|\| sheetName, workbook \}\)/g).length, 2);
 });

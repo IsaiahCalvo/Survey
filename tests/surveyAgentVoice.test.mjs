@@ -8,6 +8,7 @@ import {
   encodeWav,
   frameLevel,
   heardOwnVoice,
+  HARDWARE_BRANDS,
   BARGE_IN_GATE,
   MAIN_GATE,
   createBandLevel,
@@ -66,6 +67,75 @@ for (const name of ['d117.wav', 'd119.wav', 'cam12.wav', 'no118.wav', 'undo.wav'
     assert.ok(Number(events[0].at) >= 0.7, `started in the noise before the words: ${events[0].at}`);
   });
 }
+
+// Hands-free turned on and talked to at once (#2234): the same clips with the
+// second of noise before the words cut off, so the first frame is a voice, already mid-word.
+const speechAtOnce = (name) => {
+  const { samples, rate } = readWav(name);
+  const starts = clipsIn(name, MAIN_GATE, (r) => createBandLevel(r))[0].at;
+  // The gate says "start" 140 ms or more into the words.
+  return { voice: samples.subarray(Math.round((starts - 0.1) * rate)), noise: samples.subarray(0, Math.round((starts - 0.3) * rate)) };
+};
+const eventsOf = (samples, options = MAIN_GATE) => {
+  const gate = createSpeechGate({ frameMs: 20, ...options });
+  const level = createBandLevel(16_000);
+  const events = [];
+  for (let i = 0; i + 320 <= samples.length; i += 320) {
+    const e = gate.push(level(samples.subarray(i, i + 320)));
+    if (e) events.push({ e, at: i / 16_000 });
+  }
+  return events;
+};
+const REAL_VOICES = ['hammer_001', 'gen_034', 'hammer_040', 'gen_050', 'hammer_063', 'gen_067'].map((n) => `edacc/${n}.wav`);
+// Not undo.wav: with its start gone, one short word is under minSpeechMs.
+for (const name of ['d117.wav', 'd119.wav', 'cam12.wav', 'no118.wav', ...REAL_VOICES]) {
+  test(`talking the moment hands-free is on is heard: ${name}`, () => {
+    const events = eventsOf(speechAtOnce(name).voice);
+    assert.deepEqual(events.map((x) => x.e), ['start', 'end'], JSON.stringify(events));
+    assert.ok(events[0].at < 1.5, `heard late: ${events[0].at}`);
+  });
+
+  test(`the site noise alone, from the first frame, sends nothing: ${name}`, () => {
+    const { noise } = speechAtOnce(name);
+    for (const loudness of [1, 4]) {
+      const long = Float32Array.from({ length: 16_000 * 8 }, (_, i) => noise[i % noise.length] * loudness);
+      assert.deepEqual(eventsOf(long), []);
+    }
+  });
+}
+
+// A browser hands over one empty buffer before the mic's first sound. It is
+// not a quiet room: taken for one, the site noise under d119 never ended the
+// clip. And one long loud word (hammer_040) must not become the floor.
+for (const [name, from] of [['d119.wav', 1.4], ['edacc/hammer_040.wav', 1.52], ['edacc/hammer_040.wav', 1.6]]) {
+  test(`talking after the mic's first empty buffer is one clip: ${name} from ${from} s`, () => {
+    const voice = readWav(name).samples.subarray(Math.round(from * 16_000));
+    const samples = new Float32Array(voice.length + 320);
+    samples.set(voice, 320);
+    const events = eventsOf(samples);
+    assert.deepEqual(events.map((x) => x.e), ['start', 'end'], JSON.stringify(events));
+  });
+}
+
+test('a machine already running when hands-free turns on is not speech, and a command over it is', () => {
+  const gate = createSpeechGate({ frameMs: 20, ...MAIN_GATE });
+  const hum = (i) => 0.05 + 0.02 * Math.sin(i * 1.7);
+  const events = [];
+  for (let i = 0; i < 200; i += 1) events.push(gate.push(hum(i)));
+  assert.deepEqual(events.filter(Boolean), []);
+  for (let i = 0; i < 100; i += 1) events.push(gate.push(0.3));
+  for (let i = 0; i < 80; i += 1) events.push(gate.push(hum(i)));
+  assert.deepEqual(events.filter(Boolean), ['start', 'end']);
+});
+
+test('the gate says when it has heard no quiet yet, so the mic keeps the first words', () => {
+  const gate = createSpeechGate({ frameMs: 20, ...MAIN_GATE });
+  assert.equal(gate.cold, true);
+  for (let i = 0; i < 100; i += 1) gate.push(0.002);
+  assert.equal(gate.cold, false);
+  // Without coldMs (the tap meter, the cut-in gate) nothing changes.
+  assert.equal(createSpeechGate({ frameMs: 20 }).cold, false);
+});
 
 test('speech-band loudness leaves out a generator hum but keeps a voice-range tone', () => {
   const rate = 16000;
@@ -214,7 +284,7 @@ test('speech to text hints: template words first, item names last', () => {
     },
     markers: { a: { name: 'D-117' }, b: { name: 'D-118' }, c: { name: 'd-117' }, d: {} },
   });
-  assert.deepEqual(hints, ['Door', 'Card reader', 'Subcontractor', 'D-117', 'D-118']);
+  assert.deepEqual(hints, [...HARDWARE_BRANDS, 'Door', 'Card reader', 'Subcontractor', 'D-117', 'D-118']);
   assert.deepEqual(transcriptionHints(null), []);
 });
 
@@ -222,9 +292,24 @@ test('speech to text hints end with the likeliest names: recent items, then the 
   const markers = Object.fromEntries(Array.from({ length: 60 }, (_, i) => [`m${i}`, { name: `D-${100 + i}` }]));
   const hints = transcriptionHints({ markers, selectedMarkerId: 'm59' }, { recent: ['m50', 'm3', 'm7'] });
   // The rest as one range: a long list of names makes Whisper repeat them.
-  assert.deepEqual(hints, ['D-100 to D-159', 'D-150', 'D-103', 'D-107', 'D-159']);
+  assert.deepEqual(hints, [...HARDWARE_BRANDS, 'D-100 to D-159', 'D-150', 'D-103', 'D-107', 'D-159']);
   const many = transcriptionHints({ markers, selectedMarkerId: 'm59' }, { maxLikely: 2, recent: ['m50', 'm3', 'm7'] });
-  assert.deepEqual(many, ['D-100 to D-159', 'D-107', 'D-159']);
+  assert.deepEqual(many, [...HARDWARE_BRANDS, 'D-100 to D-159', 'D-107', 'D-159']);
+});
+
+test('speech to text expects the hardware brands, and never at the cost of an item name (#2205)', () => {
+  const template = { modules: [{ categories: [{ name: 'Access points', checklist: [{ text: 'Lock' }, { text: 'Schlage' }] }] }] };
+  const hints = transcriptionHints({ template, markers: { a: { name: 'D-117' }, b: { name: 'Axis' } } });
+  // One already in the survey is not said twice; brands lead, names close.
+  assert.deepEqual(hints, ['Von Duprin', 'LCN', 'Notifier', 'HID', 'Bosch', 'Assa Abloy', 'Sargent', 'Access points', 'Lock', 'Schlage', 'D-117', 'Axis']);
+  // A survey whose own words fill the hint keeps all of them, with no brands.
+  const long = { modules: [{ categories: Array.from({ length: 16 }, (_, i) => ({ name: `Security equipment category number ${i}` })) }] };
+  const markers = Object.fromEntries(Array.from({ length: 12 }, (_, i) => [`m${i}`, { name: `Stairwell ${String.fromCharCode(65 + i)}` }]));
+  const full = transcriptionHints({ template: long, markers });
+  assert.equal(full.length, 28);
+  assert.equal(full.some((h) => HARDWARE_BRANDS.includes(h)), false);
+  // The server takes 60 hints.
+  assert.ok(16 + 12 + HARDWARE_BRANDS.length <= 60);
 });
 
 test('names that run in order become ranges for speech to text', () => {
@@ -341,10 +426,22 @@ test('snapItemNames: eighteen heard as eighty, and letters that rhyme with "ee",
   assert.equal(snapItemNames('V-5 done', ['D-5', 'B-5']), 'V-5 done');
 });
 
+test('snapItemNames: long tags and a spoken decimal point (#2157)', () => {
+  const names = ['310H-R1409', 'Door 4.2', 'Door 42', 'D-117', 'Point 7'];
+  assert.equal(snapItemNames('three ten H R fourteen oh nine lock installed yes', names), '310H-R1409 lock installed yes');
+  assert.equal(snapItemNames('door four point two, lock installed yes', names), 'Door 4.2, lock installed yes');
+  // Two doors sound the same here: the words stay as heard, neither is picked.
+  assert.equal(snapItemNames('door forty two lock installed yes', names), 'door forty two lock installed yes');
+  assert.equal(snapItemNames('Door 42 lock installed yes', names), 'Door 42 lock installed yes');
+  // No Door 4.2 here: Door 42 is another door, and is left alone.
+  assert.equal(snapItemNames('door four point two is open', ['Door 42', 'D-117']), 'door four point two is open');
+  assert.equal(snapItemNames('point seven at that point two', names), 'Point 7 at that point two');
+});
+
 test('#2220: a range of long names reaches speech to text whole', () => {
   const markers = {};
   for (let i = 101; i <= 200; i += 1) markers[`m${i}`] = { name: `Level 2 - North Wing, East - Corridor B ${i}`.slice(-40) };
-  const hints = transcriptionHints({ markers });
+  const hints = transcriptionHints({ markers }).filter((h) => !HARDWARE_BRANDS.includes(h));
   assert.equal(hints.length, 1);
   assert.match(hints[0], /101 to .*200$/);
   const server = readFileSync(new URL('../supabase/functions/survey-agent/index.ts', import.meta.url), 'utf8');

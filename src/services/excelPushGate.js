@@ -10,7 +10,17 @@ export const PULL_BEFORE_PUSH = Object.freeze({
   PAUSED: 'paused',   // waiting on the new-columns choice
   FAILED: 'failed',   // could not read the file
   FOREIGN: 'foreign', // the file belongs to another survey on the same template (W9)
+  REFUSED: 'refused', // read, but the server took none of it (its own message says why)
 });
+
+// The file's own sync link is dead. Only a new export brings it back, and a push is
+// that export, so these don't hold it.
+const NEEDS_NEW_EXPORT = new Set(['legacy_unsigned', 'sync_token_expired', 'no_active_registration', 'sync_token_invalid']);
+
+/** True when a refused import must stop the push: going ahead would wipe unread Excel edits. */
+export function refusedImportHoldsPush(errorCode) {
+  return !NEEDS_NEW_EXPORT.has(errorCode);
+}
 
 /** The push may go ahead only after a finished pull, or when there is no file to lose. */
 export function pullAllowsPush(status) {
@@ -22,14 +32,16 @@ export function pullAllowsPush(status) {
  * both sides, pasted above its original, a duplicate...). Pushing then would
  * overwrite Excel's side of it, so the push waits for the answer. Rows the app
  * could not place at all (no marker, e.g. the row of a marker deleted in the app)
- * do not hold it: the push is what clears them.
+ * do not hold it: the push is what clears them. Nor does an item whose row was deleted
+ * in Excel (candidate-delete): nothing in Excel can be lost, and the push puts the row
+ * back. Holding it left no way to keep the item, since that mark has no buttons.
  *
  * @param {Array|null} pendingImportReview
  * @param {object|null} markers  surveyMarkers by id
  */
 export function hasRowWaitingOnChoice(pendingImportReview, markers) {
   return (pendingImportReview || []).some(
-    (entry) => Boolean(entry?.markerId) && Boolean(markers?.[entry.markerId])
+    (entry) => Boolean(entry?.markerId) && entry.reason !== 'candidate-delete' && Boolean(markers?.[entry.markerId])
   );
 }
 

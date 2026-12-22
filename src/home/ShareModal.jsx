@@ -41,6 +41,9 @@ import { isFeatureOn } from '../featureFlags.js';
 import { freeInviteNote, roleNamesHighToLow } from '../utils/collaboratorRoles.js';
 import { cleanInviteMessage, INVITE_MESSAGE_MAX } from './accessRows.js';
 
+// A phone's keyboard has no Shift+Enter, so the hint stays off touch screens.
+const hasKeyboard = () => !(typeof window !== 'undefined' && window.matchMedia?.('(pointer: coarse)')?.matches);
+
 
 const KIND_LABEL = { document: 'document', project: 'project', template: 'template' };
 
@@ -359,7 +362,7 @@ export default function ShareModal({
                 rows={2}
                 style={{ width: '100%', background: C.deep, border: `1px solid ${C.ruleStrong}`, borderRadius: 6, padding: '9px 11px', fontSize: 13, fontFamily: 'inherit', color: C.ink, resize: 'vertical', outline: 'none', minHeight: 52, lineHeight: 1.45, boxSizing: 'border-box' }}
               />
-              <div style={{ fontSize: 11, color: C.muted, marginTop: 8, lineHeight: 1.4 }}>Shows in the email as a note from you. Shift+Enter sends.</div>
+              <div style={{ fontSize: 11, color: C.muted, marginTop: 8, lineHeight: 1.4 }}>Shows in the email as a note from you.{hasKeyboard() ? ' Shift+Enter sends.' : ''}</div>
             </div>
           )}
 

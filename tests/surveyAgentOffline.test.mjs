@@ -630,3 +630,37 @@ test('"um" and "uh" between the parts are skipped; the words still have to fit a
   assert.deepEqual(plan?.calls?.map((c) => [c.name, c.input.item_id, c.input.answers]), [['set_answers', 'm118', [{ checklist_item_id: 'chk-lock', value: 'Y' }]]]);
   assert.equal(planOfflineTurn('Um, D-118, uh, lock', bridge), null);
 });
+
+test('a line said as a statement: "is mounted" and "no damage", and nothing near them (#2157)', () => {
+  const { bridge } = fakeBridge();
+  const template = structuredClone(TEMPLATE);
+  template.modules[0].categories.push({ id: 'cat-cam', name: 'Camera', checklist: [{ id: 'chk-mounted', text: 'Mounted' }, { id: 'chk-damage-2', text: 'Damage' }, { id: 'chk-closer', text: 'Closer' }] });
+  const markers = { ...bridge.markers, cam: { name: 'CAM-12', moduleId: 'mod-1', categoryId: 'cat-cam', checklistResponses: {} } };
+  const said = (text) => planOfflineTurn(text, { ...bridge, template, markers })?.calls?.[0]?.input;
+  const one = (item, line, value) => ({ item_id: item, answers: [{ checklist_item_id: line, value }], all_lines: null });
+  assert.deepEqual(said('CAM-12 is mounted.'), one('cam', 'chk-mounted', 'Y'));
+  // The line "Damage": there is none. The line "No damage": it holds.
+  assert.deepEqual(said('CAM-12 no damage'), one('cam', 'chk-damage-2', 'N'));
+  assert.deepEqual(said('Um, D-118, uh, no damage'), one('m118', 'chk-damage', 'Y'));
+  assert.deepEqual(said('D-118 no lock installed'), one('m118', 'chk-lock', 'N'));
+  for (const text of [
+    'CAM-12 is mounted?',            // a question
+    'Is CAM-12 mounted',             // a question
+    'CAM-12 is not mounted',         // left to the server
+    'CAM-12 is closer',              // the line names a thing, not a state
+    'CAM-12 mounted',                // no "is", no answer
+    'D-118, no, lock installed',     // a correction
+    'D-118 no damage on the lock',   // more was said
+    'D-118 no lock',                 // not the line's words
+    'D-118 lock installed no damage?',
+  ]) assert.equal(said(text), undefined, text);
+  // Two lines that both fit: not guessed.
+  template.modules[0].categories[1].checklist.push({ id: 'chk-nd', text: 'No damage' });
+  assert.equal(said('CAM-12 no damage'), undefined);
+});
+
+test('a long tag said out loud is that tag (#2157)', () => {
+  const { bridge } = fakeBridge();
+  const markers = { ...bridge.markers, r: { name: '310H-R1409', moduleId: 'mod-1', categoryId: 'cat-door', checklistResponses: {} } };
+  assert.equal(answersOf(planOfflineTurn('three ten H R fourteen oh nine lock installed yes', { ...bridge, markers })).item_id, 'r');
+});

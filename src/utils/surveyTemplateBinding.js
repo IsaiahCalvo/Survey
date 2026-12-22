@@ -59,7 +59,7 @@ export function withLibraryLinksFrom(template, latest) {
 // unlinked) opens with today's link, or its sync stops without a word and its
 // next save writes the old link back over the template.
 const EXCEL_LINK_KEYS = ['linkedExcelPath', 'parkedOwnerExcelPath', 'isOneDrive', 'oneDriveApiPath', 'oneDriveFileId',
-  'isSharePoint', 'sharePointDriveId', 'graphDriveId', 'graphDriveType', 'lastSyncTime', 'excelSyncPreference'];
+  'isSharePoint', 'sharePointDriveId', 'graphDriveId', 'graphDriveType', 'lastSyncTime', 'excelSyncPreference', 'excelWorkbookFrom'];
 export function withExcelLinkFrom(template, latest) {
   if (!template || !latest || EXCEL_LINK_KEYS.every((key) => template[key] === latest[key])) return template;
   const next = { ...template };

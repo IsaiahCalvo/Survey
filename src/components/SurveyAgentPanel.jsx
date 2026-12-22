@@ -16,7 +16,8 @@ import Icon from '../Icons';
 import { supabase } from '../supabaseClient';
 import { AuthContext } from '../contexts/AuthContext';
 import { AI_NOTICE_VERSION, hasAiConsent } from '../legal/legalVersions';
-import { classifyMediaFile } from '../services/surveyMediaService';
+import { classifyMediaFile, notMediaMessage } from '../services/surveyMediaService';
+import { showToast } from '../utils/toast';
 import { answerSetFor, templateHasTypedItems } from '../services/answerSets.js';
 import { createSurveyAgentToolbox, placementOf, surveyAgentBridge } from '../agent/surveyAgentTools.js';
 import { photoLookNote } from '../agent/photoQuestion.js';
@@ -26,7 +27,8 @@ import { activeAgentDocument } from '../agent/webmcp.js';
 import { isFeatureOn } from '../featureFlags.js';
 import { makeSurveyAgentCaller, runSurveyAgentTurn, surveyAgentErrorText, usageWarning, withRetries } from '../agent/surveyAgentClient.js';
 import { canTalkLive, createLiveTalk } from '../agent/liveTalk.js';
-import { cleanTranscript, heardOwnVoice, snapItemNames, spokenReply, transcriptionHints } from '../agent/voiceLoop.js';
+import { HARDWARE_BRANDS, cleanTranscript, heardOwnVoice, snapItemNames, spokenReply, transcriptionHints } from '../agent/voiceLoop.js';
+import { clipSound, madeUpWords } from '../agent/clipSound.js';
 import { canSpeakReplies, createAgentVoice, unlockPlayback } from '../agent/agentVoice.js';
 import { canRunPocketVoice, createPocketVoice } from '../agent/pocketVoice/pocketVoice.js';
 import { VOICE_CREDIT } from '../agent/pocketVoice/pocketModelFiles.js';
@@ -1040,20 +1042,25 @@ export default function SurveyAgentPanel({
 
 
   // Speech to text on the server. Returns the words, '' when nothing was
-  // heard, or null when there is no signal (the caller keeps the clip).
+  // heard, null when there is no signal (the caller keeps the clip), or false
+  // when it failed and the chat already says why.
   const transcribe = async (file, durationMs) => {
     setTranscribing(true);
     try {
+      const sound = await clipSound(file);
+      if (sound === 'silent') { voiceLog.event('heard', { source: 'silent', text: '' }); return ''; }
       const audio = await blobToBase64(file);
       const b = surveyAgentBridge.current;
-      const out = await call({ action: 'transcribe', audio, mime: file.type, duration_ms: durationMs, lang: AGENT_LANG, hints: transcriptionHints(b, { recent: recentItemsRef.current }) });
+      const hints = transcriptionHints(b, { recent: recentItemsRef.current });
+      const out = await call({ action: 'transcribe', audio, mime: file.type, duration_ms: durationMs, lang: AGENT_LANG, hints });
       const heard = snapItemNames(cleanTranscript(out?.text), Object.values(b?.markers || {}).map((m) => m?.name));
-      voiceLog.event('heard', { source: 'server', text: heard });
-      return heard;
+      const madeUp = sound === 'noise' && madeUpWords(heard, { hints, onlyInHint: HARDWARE_BRANDS });
+      voiceLog.event('heard', { source: 'server', text: heard, ...(madeUp ? { made_up: true } : {}) });
+      return madeUp ? '' : heard;
     } catch (err) {
       if (WAIT_CODES.has(err?.code)) { waitReasonRef.current = err.code; return null; }
       push({ role: 'error', text: err?.message || 'Could not hear that. Try again or type it.', code: err?.code });
-      return '';
+      return false;
     } finally {
       setTranscribing(false);
     }
@@ -1077,6 +1084,12 @@ export default function SurveyAgentPanel({
     }
     return transcribe(clip, durationMs);
   };
+
+  // Talk that ended with no words says so, in one line however often it happens.
+  const sayNothingHeard = () => setEntries((list) => [
+    ...list.filter((e) => e.code !== 'nothing_heard'),
+    { id: newId('e'), at: Date.now(), role: 'error', text: surveyAgentErrorText('nothing_heard'), code: 'nothing_heard' },
+  ]);
 
   const queueClip = (clip, durationMs) => {
     const entryId = newId('e');
@@ -1106,6 +1119,7 @@ export default function SurveyAgentPanel({
       const text = await hear(file, durationMs, endedAt, hearing);
       hearing?.stop();
       if (text === null) { queueClip(file, durationMs); return; }
+      if (text === '') sayNothingHeard();
       if (!text) return;
       // A typed message is still running: keep the words in the box to send next.
       if (turnRef.current) setDraft((d) => (d.trim() ? `${d.trim()} ${text}` : text));
@@ -1497,7 +1511,8 @@ export default function SurveyAgentPanel({
       }
       setDraft(`${finalText}${interim}`.trim());
     };
-    rec.onerror = () => {};
+    let failed = '';
+    rec.onerror = (event) => { failed = event?.error || ''; };
     rec.onend = () => {
       speechRef.current = null;
       speechMeterRef.current?.stop();
@@ -1507,6 +1522,9 @@ export default function SurveyAgentPanel({
       // Send what is in the box, so a word fixed while listening is kept.
       const typed = draftRef.current.trim();
       if (typed || finalText.trim()) sendRef.current(typed || finalText);
+      else if (failed === 'not-allowed' || failed === 'service-not-allowed') showToast('Microphone access is off. Allow it for Survey in Settings to record audio.', 'warn');
+      // Hands-free taking the mic over ends this one with nothing said.
+      else if (failed !== 'aborted' && !micSessionRef.current) sayNothingHeard();
     };
     speechRef.current = rec;
     setListening(true);
@@ -1595,14 +1613,16 @@ export default function SurveyAgentPanel({
 
   const addFiles = (fileList) => {
     const added = [];
+    const refused = [];
     for (const file of Array.from(fileList || [])) {
       const kind = classifyMediaFile(file);
-      if (!kind) continue;
+      if (!kind) { refused.push(file); continue; }
       const id = newId('a');
       attachmentsRef.current.set(id, { file, kind, name: file.name || kind });
       added.push({ id, kind, name: file.name || kind });
     }
     if (added.length) setPendingFiles((list) => [...list, ...added]);
+    if (refused.length) showToast(notMediaMessage(refused), 'warn');
   };
 
   // The end-of-walk summary as a text file: the share sheet on a phone

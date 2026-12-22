@@ -26,6 +26,24 @@ export function chatHoldMicros({ promptChars = 0, maxOutputTokens = 0, prices = 
   return Math.ceil(input * (Number(prices.input) || 0) + out * (Number(prices.output) || 0));
 }
 
+// How much audio a speech to text call is for, in seconds. `cost` is the
+// length the app says (or a guess from the file's size); `hold` also covers
+// the longest audio the file could be (12 kbps, lower than any phone or
+// browser records), because the provider bills the audio it hears, not the
+// length it is told (#2223; Walkthru holds the same way).
+export function transcribeSeconds({ durationMs, bytes } = {}) {
+  const size = Math.max(0, Number(bytes) || 0);
+  const stated = Number(durationMs) / 1000;
+  const cost = Math.min(600, Math.max(1, (stated > 0 ? stated : 0) || size / 4000));
+  return { cost, hold: Math.max(cost, size / 1500) };
+}
+
+// What the provider says it billed, in seconds, or null when it doesn't say.
+export function billedAudioSeconds(usage) {
+  const seconds = usage?.type === 'duration' ? Number(usage.seconds) : NaN;
+  return seconds > 0 ? seconds : null;
+}
+
 // Hold before the call. Returns null when the budget refuses (or can't be
 // read: a paid call never goes ahead unchecked), else a settle function to
 // call with the real cost afterwards (0 when the call failed).
@@ -53,8 +71,18 @@ export async function holdCredit(admin, { provider, micros, app }) {
 }
 
 // OpenAI's newer models take max_completion_tokens (max_tokens is refused)
-// and some only take the default temperature. Shape the body for the host.
-export function chatBodyFor(provider, body) {
+// and some only take the default temperature (`noTemperature`: the models that
+// said so). Shape the body for the host and the model.
+/**
+ * @param {string | null} provider
+ * @param {any} body
+ * @param {Set<string> | null} [noTemperature]
+ */
+export function chatBodyFor(provider, body, noTemperature = null) {
+  if (body.temperature != null && noTemperature?.has(body.model)) {
+    const { temperature: _refused, ...plain } = body;
+    return chatBodyFor(provider, plain);
+  }
   if (provider !== 'openai' || body.max_tokens == null) return body;
   const { max_tokens: maxTokens, ...rest } = body;
   return { ...rest, max_completion_tokens: maxTokens };

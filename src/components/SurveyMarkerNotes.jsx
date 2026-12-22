@@ -17,6 +17,7 @@ import {
   buildNoteWithMedia,
   checkSurveyMediaLimits,
   classifyMediaFile,
+  notMediaMessage,
   migrateLegacyNoteMedia,
   normalizeNoteMedia,
   noteHasLegacyMedia,
@@ -302,7 +303,7 @@ export default function SurveyMarkerNotes({
     files.forEach((file) => {
       const kind = classifyMediaFile(file);
       if (!kind) {
-        showToast(`"${file.name || 'That file'}" is not a photo, video or audio recording.`, 'warn');
+        showToast(notMediaMessage([file]), 'warn');
         return;
       }
       // Videos and audio are checked before upload; a photo is checked by the
