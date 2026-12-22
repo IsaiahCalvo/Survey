@@ -46,7 +46,11 @@ export function watchKalvoeAccount(browser, getCurrentUserId, onAccountChange) {
   };
 }
 
-export function createKalvoeSharedAuthStorage(browser = globalThis.window) {
+// One copy for the suite: Plot mirrors this file byte for byte (KAL-966), so
+// the sign-in all three apps share on kalvoe.com is stored one way. It must
+// import nothing. `legacyKey` is the app's own pre-suite storage key, moved
+// into the shared session once and then removed.
+export function createKalvoeSharedAuthStorage(browser = globalThis.window, { legacyKey = LEGACY_AUTH_KEY } = {}) {
   const hostname = browser?.location?.hostname || '';
   const useCookies = isKalvoeCookieHost(hostname);
   const readLocal = (key) => {
@@ -81,11 +85,11 @@ export function createKalvoeSharedAuthStorage(browser = globalThis.window) {
       if (key !== KALVOE_AUTH_KEY) return readLocal(key);
       const session = readSession();
       if (session !== null) return session;
-      const legacy = readLocal(LEGACY_AUTH_KEY);
+      const legacy = readLocal(legacyKey);
       if (legacy !== null) {
         try {
           storage.setItem(key, legacy);
-          if (readSession() === legacy) removeLocal(LEGACY_AUTH_KEY);
+          if (readSession() === legacy) removeLocal(legacyKey);
         } catch { /* keep the legacy value if storage is blocked */ }
       }
       return legacy;
@@ -109,7 +113,7 @@ export function createKalvoeSharedAuthStorage(browser = globalThis.window) {
     removeItem(key) {
       removeLocal(key);
       if (key !== KALVOE_AUTH_KEY) return;
-      removeLocal(LEGACY_AUTH_KEY);
+      removeLocal(legacyKey);
       if (!useCookies) return;
       writeCookie(key, '', 0);
       for (let index = 0; index < MAX_CHUNKS; index += 1) writeCookie(`${key}.${index}`, '', 0);

@@ -98,3 +98,19 @@ test('an open Survey tab detects cookie sign-out and account switches across ori
     assert.equal(repeat, undefined);
   }
 });
+
+test('KAL-966: Plot mirrors this file, so it imports nothing and takes the app\'s own old key', async () => {
+  const { readFileSync } = await import('node:fs');
+  const source = readFileSync(new URL('../src/utils/kalvoeSharedAuthStorage.js', import.meta.url), 'utf8');
+  assert.doesNotMatch(source, /^\s*import\s|\bimport\(|\brequire\(/m);
+  const data = new Map([['plot.suite.auth', '{"access_token":"t"}'], [LEGACY_AUTH_KEY, 'survey-old']]);
+  const storage = createKalvoeSharedAuthStorage({
+    location: { hostname: 'localhost' },
+    localStorage: { getItem: (k) => data.get(k) ?? null, setItem: (k, v) => data.set(k, v), removeItem: (k) => data.delete(k) },
+  }, { legacyKey: 'plot.suite.auth' });
+  assert.equal(storage.getItem(KALVOE_AUTH_KEY), '{"access_token":"t"}');
+  assert.equal(data.has('plot.suite.auth'), false);
+  assert.equal(data.get(LEGACY_AUTH_KEY), 'survey-old', "Survey's own old key is not Plot's to move");
+  storage.removeItem(KALVOE_AUTH_KEY);
+  assert.equal(data.has(KALVOE_AUTH_KEY), false);
+});

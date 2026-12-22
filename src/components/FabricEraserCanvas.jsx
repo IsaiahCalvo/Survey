@@ -1,4 +1,5 @@
 import { pagePresentationFrame, clientPointInPageFrame } from '../utils/pagePresentation.js';
+import { isEraserPress } from '../utils/penEraserEnd.js';
 /**
  * Page-space eraser interaction surface.
  *
@@ -2584,7 +2585,8 @@ const FabricEraserCanvas = memo(({
   }, [cancelPointerNow, getInterruptionPolicy, interruptionPolicy]);
 
   const handlePointerDown = useCallback((event) => {
-    if (event.button !== 0 || spaceHeldRef.current) return;
+    // The pen's eraser end (button 5) erases too, as in Drawboard.
+    if (!isEraserPress(event) || spaceHeldRef.current) return;
     // Read-only/locked state is also checked at gesture start. Cancelling the
     // active pointer is insufficient if the surface remains mounted.
     if (getInterruptionPolicy() === 'cancel') return;

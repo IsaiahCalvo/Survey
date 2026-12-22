@@ -26,6 +26,7 @@ import {
   normalizeAnnotationSize,
   sanitizeAnnotationSizeDraft,
   sizeSliderFractionOf,
+  sizeSliderMarks,
   sizeSliderValueAt,
 } from '../utils/annotationSize';
 
@@ -315,6 +316,15 @@ export function SheetScaleSlider({ ariaLabel, stops, value, unit = '', continuou
           <path d="M0 6.2 L100 0 L100 14 L0 7.8 Z" />
         </svg>
         {fraction !== null && <span className="mobile-tool-sheet__thumb" style={{ left: thumbLeft(fraction) }} />}
+        {/* Drawboard's numbers under its width slider (KAL-965), in the
+            row's own height: nothing below moves. */}
+        {continuous && (
+          <span className="mobile-tool-sheet__marks" aria-hidden="true">
+            {sizeSliderMarks(lo, hi).map((mark) => (
+              <span key={mark.value} style={{ left: thumbLeft(mark.fraction) }}>{mark.value}</span>
+            ))}
+          </span>
+        )}
       </span>
     </div>
   );
