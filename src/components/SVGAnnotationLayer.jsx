@@ -156,6 +156,8 @@ import {
   removeLastPolyDraftPoint,
   resolvePolyDraftFinish,
   setPolyDraftUndo,
+  stepBackPolyDraftForUndo,
+  touchPolyDraftUndo,
   markPolyDraftOpen,
   updatePolyDraftPreview,
 } from '../utils/polyDraft.js';
@@ -2968,15 +2970,18 @@ const SVGAnnotationLayerBody = memo(({
       shapeCreationRef.current = null;
       setShapeCreation(null);
     }
-    // UX: leaving the Polygon/Polyline tool abandons an unfinished draft. A
-    // half-placed run has no meaning under another tool, and leaving the
-    // rubber-band edge on screen would look like a stuck annotation.
-    if (!POLY_CREATION_TOOLS.includes(activeTool)) {
-      polyDraftRef.current = null;
-      setPolyDraft(null);
-    }
     return () => window.removeEventListener('blur', clearSmartInkPreview);
   }, [activeTool, endLiveStroke, resetSmartInk]);
+  // UX: changing the tool abandons an unfinished polygon / polyline draft. A
+  // half-placed run has no meaning under another tool, and leaving the
+  // rubber-band edge on screen would look like a stuck annotation. The measure
+  // tools share these two tools, so the kind of measure counts as the tool: a
+  // Perimeter's points once became the corners of the next Angle.
+  useEffect(() => {
+    polyDraftRef.current = null;
+    setPolyDraft(null);
+    setDrawSnapEndpoint(null);
+  }, [activeTool, measureMode]);
 
   // UX 2026-10-02 (owner Test 15): the mark just drawn and auto-selected (see
   // dispatchCommit) and the tool that drew it. Published with the selection
@@ -3562,18 +3567,21 @@ const SVGAnnotationLayerBody = memo(({
         e.preventDefault();
         e.stopPropagation();
         e.stopImmediatePropagation?.();
-        stepBackPolyDraft();
+        stepBackPolyDraftForUndo(polyDraftOwner);
       }
     };
     window.addEventListener('keydown', onKeyDown, true);
-    const releaseUndo = polyBackStepOn() ? setPolyDraftUndo(stepBackPolyDraft, polyDraftOwner) : null;
     const releaseOpen = markPolyDraftOpen(polyDraftOwner);
     return () => {
       window.removeEventListener('keydown', onKeyDown, true);
-      releaseUndo?.();
       releaseOpen();
     };
-  }, [polyDraftActive, commitPolyDraft, cancelPolyDraft, stepBackPolyDraft]);
+  }, [polyDraftActive, commitPolyDraft, cancelPolyDraft]);
+  // Its own effect: the one above runs again on every colour or width change,
+  // which would put this draft in front of the one touched last.
+  useEffect(() => (
+    polyDraftActive && polyBackStepOn() ? setPolyDraftUndo(stepBackPolyDraft, polyDraftOwner) : undefined
+  ), [polyDraftActive, stepBackPolyDraft]);
 
   const commitShapeCreationRef = useRef(commitShapeCreation);
   useEffect(() => { commitShapeCreationRef.current = commitShapeCreation; }, [commitShapeCreation]);
@@ -8709,6 +8717,7 @@ const SVGAnnotationLayerBody = memo(({
                 const next = addPolyDraftPoint(draft, resolveCreationSnap(last, point, e));
                 polyDraftRef.current = next;
                 setPolyDraft(next);
+                touchPolyDraftUndo(stepBackPolyDraft, polyDraftOwner);
                 // Nightly 'measure-angle': an Angle is done on its third click.
                 if (measureMode === 'angle' && next?.points?.length >= ANGLE_MEASURE_POINTS) commitPolyDraft('finish');
               }

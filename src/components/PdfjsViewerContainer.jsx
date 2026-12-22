@@ -4994,7 +4994,7 @@ const PdfjsViewerContainer = forwardRef(function PdfjsViewerContainer({
       spacePanRef.current = false;
       finishPan();
       setPanInteraction(false);
-      if (tapped) cb.current.onSpaceTap?.();
+      if (tapped) cb.current.onSpaceTap?.(event.timeStamp);
     };
     const onVisibilityChange = () => {
       if (document.hidden) releaseSpacePan();

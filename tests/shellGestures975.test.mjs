@@ -6,6 +6,9 @@ import test from 'node:test';
 
 import { grabberSpotFree, guardRotateFlip, MAX_FLIPS_PER_PLACE, resolveRotateAbove } from '../src/utils/rotateGrabberRoom.js';
 import { isPressOnOverhangingGrip } from '../src/utils/toolPressRouting.js';
+import { createToolKeyBurst } from '../src/utils/toolKeyBurst.js';
+import { SHAPE_KEY_TOOLS } from '../src/utils/cloudShapeTool.js';
+import { hasPolyDraftUndo, setPolyDraftUndo, stepBackPolyDraftForUndo, touchPolyDraftUndo } from '../src/utils/polyDraft.js';
 
 const read = (file) => readFileSync(new URL(`../${file}`, import.meta.url), 'utf8');
 
@@ -54,4 +57,52 @@ test('a grip hanging over the next page still takes the press; a bar over it doe
   assert.equal(isPressOnOverhangingGrip(svg, nextPage, 110, 520), true);
   assert.equal(isPressOnOverhangingGrip(svg, nextPage, 200, 520), false);
   assert.equal(isPressOnOverhangingGrip(svg, bar, 110, 520), false);
+});
+
+test('a fast run of tool letters picks only its first and last tool', () => {
+  const picks = [];
+  let timer = null;
+  const burst = createToolKeyBurst({ setTimer: (fn) => { timer = fn; return 1; }, clearTimer: () => { timer = null; } });
+  burst.press(() => picks.push('t'), 1000);
+  assert.deepEqual(picks, ['t']);
+  burst.press(() => picks.push('h'), 1090);
+  burst.press(() => picks.push('e'), 1180);
+  assert.deepEqual(picks, ['t']);
+  timer();
+  assert.deepEqual(picks, ['t', 'e']);
+  burst.press(() => picks.push('v'), 2000);
+  assert.deepEqual(picks, ['t', 'e', 'v']);
+  burst.press(() => picks.push('r'), 2100);
+  burst.flush();
+  burst.flush();
+  assert.deepEqual(picks, ['t', 'e', 'v', 'r']);
+});
+
+test('the shape letters pick their tool the way the Shape row does', () => {
+  assert.deepEqual([...SHAPE_KEY_TOOLS].sort(), ['arrow', 'ellipse', 'line', 'polygon', 'polyline', 'rect']);
+  const src = read('src/PDFViewer.jsx');
+  assert.match(src, /if \(SHAPE_KEY_TOOLS\.has\(tool\)\) \{\s*const pick = resolveShapeToolPick\(tool, lineBorderStyleRef\.current, activeToolRef\.current\);/);
+});
+
+test('two pages with a draft each: Undo takes from the one touched last, then the other', () => {
+  const owner = {};
+  const took = [];
+  const pageOne = () => { took.push(1); };
+  const pageTwo = () => { took.push(2); };
+  const releaseOne = setPolyDraftUndo(pageOne, owner);
+  const releaseTwo = setPolyDraftUndo(pageTwo, owner);
+  stepBackPolyDraftForUndo(owner);
+  touchPolyDraftUndo(pageOne, owner);
+  stepBackPolyDraftForUndo(owner);
+  releaseOne();
+  stepBackPolyDraftForUndo(owner);
+  assert.deepEqual(took, [2, 1, 2]);
+  releaseTwo();
+  assert.equal(hasPolyDraftUndo(owner), false);
+  assert.equal(stepBackPolyDraftForUndo(owner), false);
+});
+
+test('a half-placed run is dropped when the tool or the kind of measure changes', () => {
+  const src = read('src/components/SVGAnnotationLayer.jsx');
+  assert.match(src, /polyDraftRef\.current = null;\s*setPolyDraft\(null\);\s*setDrawSnapEndpoint\(null\);\s*\}, \[activeTool, measureMode\]\);/);
 });

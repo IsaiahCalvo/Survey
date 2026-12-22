@@ -239,7 +239,8 @@ import { applyToPagesClipboard, applyToPagesToast } from './utils/applyToPages.j
 import { canFlipCallout, flipCallout, flipCentre, flipMarksOnPage } from './utils/flipMarks.js';
 import { roundCommittedAnnotationsGeometry } from './utils/annotationCommitRounding.js';
 import ApplyToPagesDialog from './components/ApplyToPagesDialog.jsx';
-import { isShapeToolButtonActive, resolveShapeToolPick } from './utils/cloudShapeTool.js';
+import { isShapeToolButtonActive, resolveShapeToolPick, SHAPE_KEY_TOOLS } from './utils/cloudShapeTool.js';
+import { createToolKeyBurst } from './utils/toolKeyBurst.js';
 import { toolOffersCloudLineStyle } from './utils/textCloudBorder.js';
 import { trackSurveyAnalyticsEvent } from './utils/surveyAnalytics';
 import { mintPastedCloneIdentity } from './utils/pasteCloneIdentity';
@@ -476,7 +477,7 @@ import { getArmedLibraryItem, subscribeLibraryPlacement } from './markLibrary/ma
 import { LIBRARY_PAYLOAD_MAX_BYTES, libraryPayloadBytes, libraryPayloadFromClipboard, planLibraryPlacement } from './markLibrary/markLibraryModel.js';
 import { fitPlacedTextBoxes, resolveLibraryDrop } from './markLibrary/markLibraryViewer.js';
 import { PAGE_GRID_SETTINGS_EVENT, applyPageGridPageSteps, applyPageGridSettings, loadPageGridSettings } from './utils/pageGrid';
-import { LAYERS_META_KEY, DEFAULT_LAYER_ID, DEFAULT_LAYER_STATE, normalizeLayerState, hiddenLayerIdSet, isOnHiddenLayer, resolveActiveLayerId, withoutHiddenLayers, calloutsWithoutHiddenLayers, stampNewObjectsOnLayer, stampNewMarksByPage, hasNewObjects, hasNewMarksByPage, selectableMarkIndices, hiddenActiveLayer, setLayerVisible } from './utils/layers.js';
+import { LAYERS_META_KEY, DEFAULT_LAYER_ID, DEFAULT_LAYER_STATE, normalizeLayerState, hiddenLayerIdSet, isOnHiddenLayer, resolveActiveLayerId, withoutHiddenLayers, calloutsWithoutHiddenLayers, stampNewObjectsOnLayer, stampNewMarksByPage, hasNewObjects, hasNewMarksByPage, selectableMarksOnPage, hiddenActiveLayer, setLayerVisible } from './utils/layers.js';
 import { planMarkupVisibilityReveal } from './utils/markupVisibilityReveal.js';
 import { PAGE_PRESENTATION_META_KEY, PDF_FILE_VERSION_META_KEY, normalizePagePresentations, pagePresentationFrame, clientPointInPageFrame, clientPastePointInPageFrame } from './utils/pagePresentation.js';
 import { normalizePresentationPdf, pdfBytesHavePresentationTag } from './utils/pdfPagePresentation.js';
@@ -3670,12 +3671,15 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
   useEffect(() => {
     if (activeTool !== 'pan') spaceTapSavedToolRef.current = null;
   }, [activeTool]);
-  const handleSpaceTap = useCallback(() => {
+  // Space and the tool letters share one guard against a fast run (utils/toolKeyBurst.js).
+  const [toolKeyBurst] = useState(createToolKeyBurst);
+  useEffect(() => () => toolKeyBurst.cancel(), [toolKeyBurst]);
+  const handleSpaceTap = useCallback((at) => toolKeyBurst.press(() => {
     const { nextTool, savedTool } = resolveSpaceTap({ tool: activeToolRef.current, savedTool: spaceTapSavedToolRef.current });
     if (!nextTool) return;
     setActiveTool(nextTool);
     spaceTapSavedToolRef.current = savedTool;
-  }, []);
+  }, at), [toolKeyBurst]);
 
   const [strokeColor, setStrokeColor] = useState('#ff0000');
   const [strokeOpacity, setStrokeOpacity] = useState(100);
@@ -29546,6 +29550,15 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
     };
   }, [onBottomToolbarApiChange]);
 
+  // Ctrl+A and the page menu's "Select all on page". Callouts are picked by id
+  // beside the other marks, so the whole pick frames, moves and nudges as one.
+  const selectAllOnPage = useCallback((page) => {
+    const { annotationIndices, calloutIds } = selectableMarksOnPage(annotationsByPageRef.current?.[page]?.objects, hiddenLayerIdsRef.current);
+    if (!annotationIndices.length && !calloutIds.length) return;
+    setPendingSvgSelection({ pageNumber: page, annotationIndices, surveyMarkerIds: [], exclusive: true, tick: Date.now() });
+    setSelectedCalloutIds(new Set(calloutIds));
+  }, []);
+
   // Keyboard shortcuts
   useEffect(() => {
     const handleKeyDown = (e) => {
@@ -29562,7 +29575,18 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
         !d.closest('[data-motion-state="closing"], [aria-hidden="true"], [inert]')
         && (d.contains(document.activeElement) || d.contains(e.target) || d.offsetWidth > 0 || d.offsetHeight > 0 || d.getClientRects().length > 0)
       ))) return;
-      const setActiveTool = (tool) => setActiveToolLogged(tool, { source: 'shortcut-key' });
+      // A fast run of letters picks only its first and last tool (utils/toolKeyBurst.js).
+      const pickTool = (run) => toolKeyBurst.press(run, e.timeStamp);
+      const setActiveTool = (tool) => pickTool(() => {
+        // The same rule as the Shape row's buttons: R after Cloud draws a plain
+        // rectangle, and a shape's letter ends the measure that shares its tool.
+        if (SHAPE_KEY_TOOLS.has(tool)) {
+          const pick = resolveShapeToolPick(tool, lineBorderStyleRef.current, activeToolRef.current);
+          if (pick.lineBorderStyle) setLineBorderStyle(pick.lineBorderStyle);
+          setMeasureMode(null);
+        }
+        setActiveToolLogged(tool, { source: 'shortcut-key' });
+      });
       const activeElement = document.activeElement;
       const isFormField =
         activeElement &&
@@ -29597,7 +29621,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
         if (measureKind) {
           if (document.body.getAttribute('data-readonly') === 'true') return;
           e.preventDefault();
-          setActiveTool(measureBaseTool(measureKind));
+          setActiveToolLogged(measureBaseTool(measureKind), { source: 'shortcut-key' });
           setMeasureMode(measureKind);
           return;
         }
@@ -29612,7 +29636,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
 
         // Prevent default behavior and switch to select tool
         e.preventDefault();
-        activateSelectFamilyMode('rectangle');
+        pickTool(() => activateSelectFamilyMode('rectangle'));
         return;
       }
 
@@ -29621,7 +29645,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
       if ((e.code === 'KeyV' || e.key === 'v' || e.key === 'V') && e.altKey && !e.metaKey && !e.ctrlKey && !e.shiftKey) {
         if (isFormField) return;
         e.preventDefault();
-        activateSelectFamilyMode('lasso');
+        pickTool(() => activateSelectFamilyMode('lasso'));
         return;
       }
 
@@ -29636,7 +29660,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
           return; // Don't trigger tool switch if focused on input
         }
         e.preventDefault();
-        activateSelectFamilyMode('text');
+        pickTool(() => activateSelectFamilyMode('text'));
         return;
       }
 
@@ -29844,9 +29868,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
             const tool = activeToolRef.current;
             if (tool !== 'pan' && tool !== 'select') return;
             const page = pageNumRef.current || 1;
-            const annotationIndices = selectableMarkIndices(annotationsByPageRef.current?.[page]?.objects, hiddenLayerIdsRef.current);
-            if (!annotationIndices.length) return;
-            setPendingSvgSelection({ pageNumber: page, annotationIndices, surveyMarkerIds: [], exclusive: true, tick: Date.now() });
+            selectAllOnPage(page);
             return;
           }
           // Save document (Cmd/Ctrl+S)
@@ -29961,9 +29983,20 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
       }
     };
 
+    // A press on the page, or any key but a letter and Space, uses the tool the run ended on.
+    const settleToolKeys = (e) => {
+      if (e.type === 'keydown' && /^[a-z ]$/i.test(e.key) && !e.metaKey && !e.ctrlKey) return;
+      toolKeyBurst.flush();
+    };
+    window.addEventListener('keydown', settleToolKeys, true);
+    window.addEventListener('pointerdown', settleToolKeys, true);
     window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [goToNextPage, goToPreviousPage, scrollMode, zoomIn, zoomOut, handleSaveDocument, activeTool, setEraserMode, eraserMode, clipboardAnnotation, clipboardCallout, handlePasteCallout]);
+    return () => {
+      window.removeEventListener('keydown', settleToolKeys, true);
+      window.removeEventListener('pointerdown', settleToolKeys, true);
+      window.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [toolKeyBurst, goToNextPage, goToPreviousPage, scrollMode, zoomIn, zoomOut, handleSaveDocument, activeTool, setEraserMode, eraserMode, clipboardAnnotation, clipboardCallout, handlePasteCallout]);
 
   // Electron: listen for pdf-zoom custom events forwarded from main process
   // (Ctrl/Cmd+Plus/Minus are intercepted by electron-main.js to prevent UI zoom)
@@ -40717,8 +40750,7 @@ ${pageBlocks}
             } : {}),
             selectAll: (page) => {
               if (marksHidden()) return; // nothing you cannot see is picked
-              const annotationIndices = selectableMarkIndices(annotationsByPageRef.current?.[page]?.objects, hiddenLayerIdsRef.current);
-              setPendingSvgSelection({ pageNumber: page, annotationIndices, surveyMarkerIds: [], exclusive: true, tick: Date.now() });
+              selectAllOnPage(page);
             },
             pasteInPlace: (page) => {
               if (marksHidden()) return; // a pasted mark would be picked unseen

@@ -4914,9 +4914,11 @@ export function useSVGInteraction({
             return nextSet;
           });
         }
-        // Callout subtract: no-op for now — callouts live in App.jsx
-        // state and the hook doesn't hold the current Set to mutate.
-        // Revisit when callout subtract becomes a user-visible need.
+        if (calloutIds.length > 0 && onSelectedCalloutIdsChange) {
+          const nextCallouts = new Set(selectedCalloutIds instanceof Set ? selectedCalloutIds : selectedCalloutIds || []);
+          calloutIds.forEach((id) => nextCallouts.delete(id));
+          onSelectedCalloutIdsChange(nextCallouts);
+        }
       } else if (mq.shiftHeld) {
         // Union: add marquee hits to the existing selection. Empty result
         // + Shift held is a no-op per 19-CONTEXT.md acceptance criteria.
@@ -4928,12 +4930,11 @@ export function useSVGInteraction({
           });
         }
         if (calloutIds.length > 0 && onSelectedCalloutIdsChange) {
-          // NOTE: callouts live in App.jsx state; the hook doesn't hold
-          // the current selected-callout Set. Union against the latest
-          // hits only — App.jsx's setSelectedCalloutIds callback receives
-          // the full next Set. If App.jsx needs true union semantics
-          // across calls, it can do the merge itself in the callback.
-          onSelectedCalloutIdsChange(new Set(calloutIds));
+          // Added to the callouts already picked, as the lasso does.
+          onSelectedCalloutIdsChange(new Set([
+            ...(selectedCalloutIds instanceof Set ? selectedCalloutIds : selectedCalloutIds || []),
+            ...calloutIds,
+          ]));
         }
       } else {
         // Replace: marquee hits become the entire selection, including
