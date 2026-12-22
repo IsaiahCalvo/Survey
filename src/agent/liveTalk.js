@@ -8,7 +8,7 @@
 // settles the hold.
 import { addLiveUsage, emptyLiveUsage } from '../../supabase/functions/_shared/surveyAgentLive.js';
 import { heardForLines } from './saidLines.js';
-import { CLAIM_CHECK, DENIES, SHOW_TOOLS, unbackedClaim } from './surveyAgentClient.js';
+import { CLAIM_CHECK, DENIES, SHORT_CLAIM, SHOW_TOOLS, WRITE_TOOLS, unbackedClaim } from './surveyAgentClient.js';
 
 export const canTalkLive = () => typeof window !== 'undefined'
   && typeof window.RTCPeerConnection === 'function'
@@ -74,9 +74,6 @@ const parseArgs = (raw) => {
 // Tools that keep something but hand back no change to undo.
 const KEEPS = /^(remember|forget|undo_last_turn|offer_|attach_|take_photo)/;
 const ASKS = /\?\s*$|^\s*(what|which|is|are|did|does|do|how|where|when|who|can|could|has|have|tell|read|show)\b/i;
-// Live replies are told to be short: "Door 117: lock yes.", "CAM-12 is marked
-// installed." Such a line says it was written, with no "I recorded".
-const SHORT_CLAIM = /^[^:?]{1,40}:\s*(?:.*\W)?(yes|no|y|n|done|good|installed|mounted|pulled|works?|working|tested|set|recorded)\b|\bis (?:now )?(?:marked|recorded|noted|saved|set)\b/i;
 
 /** What a live reply claims that no tool did this turn: 'show', 'write' or null (#2149). */
 export function liveClaim(reply, { did = {}, wrote = false, words = '' } = {}) {
@@ -180,7 +177,7 @@ export function createLiveTalk({ call, makeToolbox, onEvent = () => {}, open = o
         ? await toolbox.run(c.name, args)
         : { content: 'The tool input was not valid JSON. Try again.', isError: true };
       did.ran = did.ran || !result.isError;
-      if (result.isError) did.refused = did.refused || /^(set_|add_|create_|update_|edit_)/.test(c.name);
+      if (result.isError) did.refused = did.refused || WRITE_TOOLS.test(c.name);
       else if (SHOW_TOOLS.has(c.name)) did.shown = true;
       else if (KEEPS.test(c.name)) did.kept = true;
       if (result.change) pending.changes.push(result.change);
