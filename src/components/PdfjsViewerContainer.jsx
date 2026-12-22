@@ -5341,8 +5341,31 @@ const PdfjsViewerContainer = forwardRef(function PdfjsViewerContainer({
       else delete el.dataset.mobileTouchMode;
     };
 
+    // KAL-975: a finger's touchend goes to the element it landed on. One that
+    // landed on a picked mark's Move button or a bar (outside the scroller), or
+    // on a grip that has since left the page, ends where the scroller never
+    // hears it, and the pinch stayed stuck. So the pinch also listens on the
+    // elements its own fingers landed on (hearLostPinchEnd, below).
+    const pinchFingerTargets = new Set();
+    const heardEnds = new WeakSet();
+    const releasePinchFingers = () => {
+      pinchFingerTargets.forEach((target) => {
+        target.removeEventListener('touchend', hearLostPinchEnd);
+        target.removeEventListener('touchcancel', hearLostPinchEnd);
+      });
+      pinchFingerTargets.clear();
+    };
+    const watchPinchFingers = (touches) => {
+      Array.from(touches || []).forEach(({ target }) => {
+        if (!target?.addEventListener || pinchFingerTargets.has(target)) return;
+        pinchFingerTargets.add(target);
+        target.addEventListener('touchend', hearLostPinchEnd, { passive: false });
+        target.addEventListener('touchcancel', hearLostPinchEnd, { passive: false });
+      });
+    };
     const startPinch = (touches) => {
       if (!touches || touches.length < 2) return;
+      watchPinchFingers(touches);
       const rect = el.getBoundingClientRect();
       const center = getTouchCenter(touches, rect);
       const distance = Math.max(1, getTouchDistance(touches));
@@ -5799,8 +5822,11 @@ const PdfjsViewerContainer = forwardRef(function PdfjsViewerContainer({
       // Tool gestures continue to the native Fabric/SVG handlers.
     };
 
+    const isPinching = () => mobileTouchRef.current?.mode === 'pinch' || mobileTouchRef.current?.mode === 'pinch-release';
     const onTouchEnd = (event) => {
+      heardEnds.add(event);
       const touches = acceptedTouches(event.touches);
+      if (touches.length === 0) releasePinchFingers();
       const palmOnly = isPalmOnlyChange(event);
       for (const touch of Array.from(event.changedTouches || [])) rejectedTouches.delete(touch.identifier);
       if (palmOnly) {
@@ -5813,7 +5839,7 @@ const PdfjsViewerContainer = forwardRef(function PdfjsViewerContainer({
         widgetTapCandidate = null;
         return;
       }
-      if (isNativeInteractionTarget(event.target, event) && !widgetTapPromotedToPan) return;
+      if (isNativeInteractionTarget(event.target, event) && !widgetTapPromotedToPan && !isPinching()) return;
       if (touches.length === 0) widgetTapPromotedToPan = false;
       event.preventDefault();
       const touchState = mobileTouchRef.current;
@@ -5860,6 +5886,20 @@ const PdfjsViewerContainer = forwardRef(function PdfjsViewerContainer({
         endTouchPan(velocityX, velocityY);
       }
     };
+
+    // A function declaration: the pinch start above names it. The scroller's
+    // own capture listener runs first and stops what it handled.
+    function hearLostPinchEnd(event) {
+      if (heardEnds.has(event) || !isPinching()) return;
+      onTouchEnd({
+        touches: event.touches,
+        changedTouches: event.changedTouches,
+        timeStamp: event.timeStamp,
+        target: el,
+        preventDefault: () => event.preventDefault(),
+        stopPropagation() {},
+      });
+    }
 
     const stopNativeGesture = (event) => {
       event.preventDefault();
@@ -5931,6 +5971,7 @@ const PdfjsViewerContainer = forwardRef(function PdfjsViewerContainer({
 
     return () => {
       unsubscribePenDown();
+      releasePinchFingers();
       window.removeEventListener('blur', abortTouch);
       window.removeEventListener('pagehide', abortTouch);
       document.removeEventListener('visibilitychange', onVisibilityAbort);
