@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import DialogCard from './DialogCard.jsx';
 import { COLORS, TYPOGRAPHY, BORDERS } from '../theme';
-import OneDriveFolderBrowser from './OneDriveFolderBrowser';
+import OneDriveFolderBrowser, { MY_FILES } from './OneDriveFolderBrowser';
 import { showToast } from '../utils/toast';
 
 const OneDriveFileSaveModal = ({
@@ -16,14 +16,14 @@ const OneDriveFileSaveModal = ({
   atRoot = false,
 }) => {
   const [fileName, setFileName] = useState(defaultFileName);
-  const [selectedFolder, setSelectedFolder] = useState(null);
+  const [selectedFolder, setSelectedFolder] = useState(MY_FILES);
   const [fileNameError, setFileNameError] = useState('');
 
   // Reset state when modal opens
   useEffect(() => {
     if (isOpen) {
       setFileName(defaultFileName);
-      setSelectedFolder(null);
+      setSelectedFolder(MY_FILES);
       setFileNameError('');
     }
   }, [isOpen, defaultFileName]);

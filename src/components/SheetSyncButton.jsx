@@ -11,7 +11,8 @@ import Spinner from './Spinner';
 import { useTooltip } from './Tooltip';
 import AnchoredPopover from './AnchoredPopover';
 import { linkSyncedAgo, sheetLayoutInput, sheetSyncCall, sheetTemplateId } from '../services/sheetSyncClient.js';
-import { CLAIM_KEY, forgetClaim, readClaim, tellClaimResult } from '../services/sheetSyncClaim.js';
+import { CLAIM_KEY, forgetClaim, readClaim, readClaimResult, tellClaimResult } from '../services/sheetSyncClaim.js';
+import { openConsentTab, sendConsentTab } from '../services/consentTab.js';
 import { announceAccountSwitch, announceSignOut } from '../services/sheetSyncNotices.js';
 import { isNativeApp } from '../utils/proLock.js';
 import { isElectronApp } from '../utils/layoutMode.js';
@@ -249,24 +250,9 @@ function useSheetSync({ documentId, template, markers, enabled }) {
     const kind = clientKind();
     setConsentLink(null);
     setConnectNote(null);
-    // On the web the sign-in tab is opened now, while the click still counts:
-    // opened after the server answers (an await, a cold start), Safari always
-    // and Chrome after ~5 s blocked it, and the panel waited 5 minutes for a
-    // tab that never opened. The desktop and phone apps send window.open to
-    // their own window or the system browser, so they open it once the
-    // address is known.
-    let tab = null;
-    if (kind === 'web') {
-      try { tab = window.open('', '_blank'); } catch { tab = null; }
-      if (tab) {
-        try {
-          tab.opener = null;
-          tab.document.title = `${who} | Survey`;
-          tab.document.body.style.cssText = 'margin:0;background:#0d0f14;color:#b7bec9;font:14px -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;display:flex;align-items:center;justify-content:center;height:100vh';
-          tab.document.body.textContent = `Opening ${who} sign-in…`;
-        } catch { /* a blank tab still works */ }
-      }
-    }
+    // On the web the sign-in tab is opened now, while the click still counts
+    // (consentTab.js).
+    const tab = kind === 'web' ? openConsentTab(who) : null;
     const res = await sheetSyncCall('connect', { appOrigin: window.location.origin, provider, client: kind });
     if (res?.error || !res?.url) {
       try { tab?.close(); } catch { /* already closed */ }
@@ -275,10 +261,7 @@ function useSheetSync({ documentId, template, markers, enabled }) {
     }
     setError(null);
     const started = Date.now();
-    if (tab && !tab.closed) {
-      try { tab.location.replace(res.url); } catch { tab = null; }
-    }
-    if (kind === 'web' && (!tab || tab.closed)) setConsentLink({ provider, url: res.url });
+    if (kind === 'web' && !sendConsentTab(tab, res.url)) setConsentLink({ provider, url: res.url });
     if (kind !== 'web') window.open(res.url, '_blank', 'noopener');
     // The consent page opens in its own tab (the desktop app's own window, the
     // system browser on phones). Its code comes back on its own
@@ -296,6 +279,9 @@ function useSheetSync({ documentId, template, markers, enabled }) {
     try {
       while (Date.now() < started + CONNECT_POLL_FOR_MS) {
         await new Promise((r) => setTimeout(r, CONNECT_POLL_MS));
+        // On the web the consent tab's last page leaves the same word.
+        const said = refused ? null : readClaimResult(provider, started);
+        if (said && said !== 'connected') refused = said;
         if (refused) {
           setError(refused === 'cancelled'
             ? `${who} was not connected: you stopped before saying yes.${provider === 'msgraph' ? ' If Microsoft said "Need admin approval", the sign-in window has a link for your IT admin.' : ''}`

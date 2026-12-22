@@ -41,3 +41,18 @@ test('#1890: long names in a drop-down end in an ellipsis and wrap to two lines 
   assert.match(css, /\.value-select \.chrome-pill__label \{[^}]*text-overflow: ellipsis;/);
   assert.match(css, /-webkit-line-clamp: 2;/);
 });
+
+test('the preview names a page with no PDF drawing before Add walk (#2186)', async () => {
+  const { summarizeWalkPreview } = await import('../src/suite/walkthruHandoff.js');
+  const floor = (name, asset) => ({ id: name, name, asset, nodes: [{ id: `${name}-n`, node_type_id: 't', page_index: 0 }] });
+  const preview = summarizeWalkPreview({
+    floors: [
+      floor('First floor', null),
+      floor('Roof', { storage_path: 'a/roof.pdf', format: 'pdf' }),
+      floor('', { storage_path: 'a/photo.png', format: 'png' }),
+    ],
+  });
+  assert.equal(preview.drawings, 1);
+  assert.deepEqual(preview.skippedNames, ['First floor', 'Unnamed']);
+  assert.deepEqual(summarizeWalkPreview(null).skippedNames, []);
+});

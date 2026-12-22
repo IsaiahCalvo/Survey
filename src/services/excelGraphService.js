@@ -17,6 +17,12 @@ export async function collectDrivePages(graphClient, page) {
   return items;
 }
 
+// Keeps Graph's status, so the dialogs can say what happened in plain words
+// (microsoftProblem.js).
+const graphFailure = (what, error) => Object.assign(new Error(`${what}: ${error?.message}`), {
+  statusCode: error?.statusCode, code: error?.code,
+});
+
 function driveUploadError(error, contentType) {
   const noun = contentType?.endsWith('spreadsheetml.sheet') ? 'workbook' : 'file';
   return Object.assign(new Error(`Microsoft could not save the ${noun}.`), {
@@ -365,7 +371,7 @@ export async function listFolders(graphClient, folderPath = '/') {
     return await collectDrivePages(graphClient, response);
   } catch (error) {
     console.error('Failed to list folders:', error);
-    throw new Error(`Failed to list folders: ${error.message}`);
+    throw graphFailure('Failed to list folders', error);
   }
 }
 
@@ -395,7 +401,7 @@ export async function listDriveItems(graphClient, driveId, folderId = 'root', fo
     return await collectDrivePages(graphClient, response);
   } catch (error) {
     console.error('Failed to list drive items:', error);
-    throw new Error(`Failed to list drive items: ${error.message}`);
+    throw graphFailure('Failed to list drive items', error);
   }
 }
 
@@ -439,7 +445,7 @@ export async function listSharePointSites(graphClient) {
     if (!error.message?.includes('MSA') && !error.message?.includes('not supported')) {
       console.error('Failed to list SharePoint sites:', error);
     }
-    throw new Error(`Failed to list SharePoint sites: ${error.message}`);
+    throw graphFailure('Failed to list SharePoint sites', error);
   }
 }
 
@@ -463,7 +469,7 @@ export async function listSiteDocumentLibraries(graphClient, siteId) {
     return await collectDrivePages(graphClient, response);
   } catch (error) {
     console.error('Failed to list site document libraries:', error);
-    throw new Error(`Failed to list site document libraries: ${error.message}`);
+    throw graphFailure('Failed to list site document libraries', error);
   }
 }
 
@@ -492,7 +498,7 @@ export async function checkFileExists(graphClient, folderPath, fileName) {
       return { exists: false };
     }
     console.error('Failed to check file existence:', error);
-    throw new Error(`Failed to check file existence: ${error.message}`);
+    throw graphFailure('Failed to check file existence', error);
   }
 }
 
@@ -520,7 +526,7 @@ export async function checkFileExistsInDrive(graphClient, driveId, folderId, fil
       return { exists: false };
     }
     console.error('Failed to check file existence in drive:', error);
-    throw new Error(`Failed to check file existence: ${error.message}`);
+    throw graphFailure('Failed to check file existence', error);
   }
 }
 

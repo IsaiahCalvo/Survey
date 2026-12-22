@@ -94,7 +94,11 @@ test('Measurement: label, reading off, Ctrl+Z, reload keeps it', async ({ page }
     await expect(pageDiv.locator('[data-svg-annotation-layer="1"] [data-annotation-index]')).toHaveCount(1);
 
     // Untick the reading: the caption is the label alone.
-    await card.locator('[data-measure-edit-field="length"] input').uncheck();
+    // The tick follows the saved mark a moment after the click, so wait for it
+    // (uncheck() reads it back at once and fails on a fast machine).
+    const lengthTick = card.locator('[data-measure-edit-field="length"] input');
+    await lengthTick.click();
+    await expect(lengthTick).not.toBeChecked();
     await expect(label).toHaveAttribute('data-measure-caption', 'Wall A');
     await expect(label.locator('text')).toHaveText('Wall A');
     // Caption size: Large makes the pill bigger.
@@ -159,7 +163,10 @@ test('Measurement on a volume: depth in the page unit changes the reading', asyn
     await depth.press('Enter');
     await expect.poll(async () => Number((await vol.locator('text').textContent()).replace(/[^\d.]/g, ''))).toBeCloseTo(at8 / 2, 1);
     // Show the depth too: two readings, each named.
-    await card.locator('[data-measure-edit-field="depth"] input').check();
+    const depthTick = card.locator('[data-measure-edit-field="depth"] input');
+    await expect(depthTick).not.toBeChecked();
+    await depthTick.click();
+    await expect(depthTick).toBeChecked();
     await expect(vol).toHaveAttribute('data-measure-caption', /^Volume: [\d.]+ cu ft\nDepth: 4' 0"$/);
   } finally {
     await sheet.remove();

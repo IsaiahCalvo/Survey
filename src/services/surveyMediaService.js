@@ -712,6 +712,13 @@ export async function getSurveyMediaUrl(ref) {
   }
 }
 
+/** The file behind a ref (or an old inline one) as a Blob; null when it can't be read. */
+export async function readSurveyMedia(ref) {
+  if (!ref?.path) return ref?.legacyDataUrl ? dataUrlToBlob(ref.legacyDataUrl)?.blob ?? null : null;
+  const response = await fetch(await getSurveyMediaUrl(ref));
+  return response.ok ? response.blob() : null;
+}
+
 /** The signed-in user's id (from the local session; no network), or null. */
 export async function getSurveyMediaUserId() {
   const client = getClient();

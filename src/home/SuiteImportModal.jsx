@@ -25,12 +25,21 @@ export function PlotImportActions({ row, busy, importing, onImport }) {
   );
 }
 
+// Rows already on screen keep their place while more come in; new ones go below.
+function inPlace(shown = [], next = []) {
+  const byId = new Map(next.map((row) => [row.id, row]));
+  const kept = shown.filter((row) => byId.has(row.id)).map((row) => byId.get(row.id));
+  const had = new Set(kept.map((row) => row.id));
+  return [...kept, ...next.filter((row) => !had.has(row.id))];
+}
+
 export default function SuiteImportModal({
   project, actions, storageOnly = false, signedIn, onSignIn, loadAccount, loadDrives, onWalk, onPlot, onTransfer,
   onLocal, accept, onMicrosoft, onLinkMicrosoft, onGoogle, onClose, suspended = false,
 }) {
   const id = useId();
-  const [account, setAccount] = useState(null);
+  const [lists, setLists] = useState({}); // { Walkthru, Plot }: { rows, error, done }
+  const asked = useRef({});
   const [source, setSource] = useState('Walkthru');
   const [drives, setDrives] = useState(null);
   const [busy, setBusy] = useState(false);
@@ -43,14 +52,23 @@ export default function SuiteImportModal({
   useEffect(() => {
     if (!signedIn) return;
     let active = true;
-    if (!storageOnly) {
-      loadAccount().then((data) => { if (active) setAccount(data); }).catch(() => {
-        if (active) setAccount({ walkError: true, plotError: true });
-      });
-    }
     loadDrives().then((data) => { if (active) setDrives(data); }).catch(() => {});
     return () => { active = false; };
-  }, [signedIn, storageOnly, loadAccount, loadDrives]);
+  }, [signedIn, loadDrives]);
+
+  // Each app's files load when its tab first shows.
+  useEffect(() => {
+    if (!signedIn || storageOnly || asked.current[source] === loadAccount) return;
+    asked.current[source] = loadAccount;
+    const show = (rows, rest) => {
+      if (asked.current[source] !== loadAccount) return;
+      setLists((all) => ({ ...all, [source]: { rows: inPlace(all[source]?.rows, rows), ...rest } }));
+    };
+    loadAccount(source, (rows) => show(rows)).then(
+      ({ rows, error: failed }) => show(rows, { error: failed, done: true }),
+      () => show([], { error: true, done: true }),
+    );
+  }, [signedIn, storageOnly, loadAccount, source]);
 
   async function run(action) {
     if (running.current) return;
@@ -89,8 +107,7 @@ export default function SuiteImportModal({
   }
 
   const plot = source === 'Plot';
-  const rows = plot ? account?.plot : account?.walks;
-  const loadError = plot ? account?.plotError : account?.walkError;
+  const { rows, error: loadError, done } = lists[source] || {};
   const appUrl = plot ? plotAppUrl(releaseChannel()) : walkthruAppUrl(releaseChannel());
   return (
     <DialogCard open={!suspended} title={storageOnly ? 'Connected Storage' : 'New / Import'} message={project ? `Add to ${project.name}` : undefined} width={640} atRoot busy={busy} onClose={onClose} cardProps={storageOnly ? undefined : { 'data-home-new-sheet': 'true' }}
@@ -118,9 +135,9 @@ export default function SuiteImportModal({
                 <a href={appUrl} target="_blank" rel="noreferrer">Open {source}</a>
               </div>
               <section aria-label={`${source} files`} className="suite-import-results">
-                {!account && <p role="status">Loading {source} files…</p>}
+                {!done && !rows?.length && <p role="status">Loading {source} files…</p>}
                 {loadError && <p role="status">Some {source} files could not be loaded.</p>}
-                {account && !loadError && !rows?.length && <p>{plot ? 'No Plot jobs in your shared projects.' : 'No Walkthru documents yet.'}</p>}
+                {done && !loadError && !rows?.length && <p>{plot ? 'No Plot jobs in your shared projects.' : 'No Walkthru documents yet.'}</p>}
                 {!!rows?.length && <ul className="suite-import-list">
                   {rows.map((row) => (
                     <li key={row.id}>
@@ -130,6 +147,7 @@ export default function SuiteImportModal({
                     </li>
                   ))}
                 </ul>}
+                {!done && !!rows?.length && <p role="status">Loading more {source} files…</p>}
                 {plot && rows?.some((row) => plotImportLabel(row) === 'Import source PDFs') &&
                   <p className="suite-import-note">Source PDFs are the original plans. Export from Plot for drawings with Plot’s changes.</p>}
               </section>

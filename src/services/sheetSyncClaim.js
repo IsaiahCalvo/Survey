@@ -44,6 +44,20 @@ export function forgetClaim(storage = globalThis.localStorage) {
 // out). Leave this before forgetClaim: the page reads it when the code goes.
 export const CLAIM_RESULT_KEY = 'survey-sheet-sync-claim-result';
 
+/**
+ * How a sign-in started at `since` ended, when this browser knows: 'connected'
+ * (a Survey tab used its code), the last page's own word when it ended without
+ * a yes ('cancelled', 'no_access', 'expired', 'failed', …), or null.
+ */
+export function readClaimResult(provider, since, storage = globalThis.localStorage) {
+  try {
+    const r = JSON.parse(storage.getItem(CLAIM_RESULT_KEY) || 'null');
+    if (!r || r.provider !== provider || !(r.at >= since)) return null;
+    if (r.ok) return 'connected';
+    return typeof r.result === 'string' ? r.result : null;
+  } catch { return null; }
+}
+
 export function tellClaimResult(provider, ok, storage = globalThis.localStorage) {
   try { storage.setItem(CLAIM_RESULT_KEY, JSON.stringify({ provider, ok: Boolean(ok), at: Date.now() })); } catch { /* the page falls back to "go back to Survey" */ }
 }

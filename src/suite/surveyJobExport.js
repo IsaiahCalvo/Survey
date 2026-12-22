@@ -1,20 +1,38 @@
 import JSZip from 'jszip';
 import { JOB_FORMAT, JOB_VERSION } from './jobPackage.js';
+import { markerMedia, packMedia } from './jobMedia.js';
 import { fieldEvidence, markupsFromPage, pointToPage } from './jobReturn.js';
 
 const limit = 150 * 1024 * 1024;
 const clamp = (value) => Math.min(1, Math.max(0, value));
+const words = (value) => (typeof value === 'string' && value.trim() ? value.trim() : null);
 
-export async function exportSurveyJob({ project, documents, readDocument, pageSizes, categoryOf }) {
+// Plot keeps Building and Floor on the page, not the device, so a page says where it
+// is: what the walk said, else what its first placed marker says (as the viewer does).
+function placeOfPage(saved, entries, index) {
+  const parts = (from) => Object.fromEntries(['building', 'wing', 'floor'].flatMap((key) => (words(from?.[key]) ? [[key, words(from[key])]] : [])));
+  const own = parts(saved?.[index]);
+  if (Object.keys(own).length) return own;
+  return entries.filter(([, marker]) => marker?.pageNumber === index && !marker.deleted && !marker.deletedAt)
+    .map(([, marker]) => parts(marker)).find((place) => Object.keys(place).length) || {};
+}
+
+// A Category that came with a job and is in no template here still has its name in the
+// id incomingJobCategories gave it.
+const incomingName = (categoryId) => /^suite:name:(.+)$/s.exec(String(categoryId ?? ''))?.[1];
+
+// readMedia(ref) gives a photo's Blob; onMediaLeftOut(sentence) says what stayed out.
+export async function exportSurveyJob({ project, documents, readDocument, pageSizes, categoryOf, checklistLabelOf, readMedia = async () => null, onMediaLeftOut = () => {} }) {
   const zip = new JSZip();
   const source = (nativeId) => ({ app: 'survey', nativeId, version: 1 });
   const pages = [];
   const items = [];
   const annotations = [];
+  const media = new Map();
   let bytes = 0;
 
   for (const doc of documents) {
-    const { pdf, markers, annotationsByPage } = await readDocument(doc);
+    const { pdf, markers, annotationsByPage, pageLocations } = await readDocument(doc);
     bytes += pdf.size;
     if (bytes > limit) throw new Error('The project PDFs exceed the 150 MB transfer limit.');
     const sizes = await pageSizes(pdf);
@@ -27,6 +45,7 @@ export async function exportSurveyJob({ project, documents, readDocument, pageSi
       pages.push({
         pageId, pageIndex: index - 1, file, title: doc.name,
         widthPt: page.width, heightPt: page.height, rotation: page.rotation || 0,
+        ...placeOfPage(pageLocations, entries, index),
         source: source(pageId),
       });
       for (const [key, marker] of entries) {
@@ -37,27 +56,34 @@ export async function exportSurveyJob({ project, documents, readDocument, pageSi
         if (!Number.isFinite(x) || !Number.isFinite(y)) continue;
         const position = pointToPage(x, y, page);
         if (!position) continue;
+        const suiteId = marker.suiteId || marker.id || key;
+        const own = markerMedia(marker, { suiteId, markerId: marker.id || key });
+        for (const record of own) if (!media.has(record.mediaId)) media.set(record.mediaId, record);
         items.push({
-          suiteId: marker.suiteId || marker.id || key, tag: marker.name || '', pageId,
+          suiteId, tag: marker.name || '', pageId,
           position: { x: clamp(position.x), y: clamp(position.y) },
           library: {
-            categoryName: 'Survey marker', ...categoryOf(marker),
+            categoryName: incomingName(marker.categoryId) || 'Survey marker', ...categoryOf(marker),
             ...(marker.libraryEntryId ? { categoryEntryId: marker.libraryEntryId } : {}),
             ...(marker.libraryTypeEntryId ? { typeEntryId: marker.libraryTypeEntryId } : {}),
           },
-          ...fieldEvidence(marker),
+          ...fieldEvidence(marker, checklistLabelOf),
           building: marker.building, wing: marker.wing, floor: marker.floor, location: marker.location,
-          mediaIds: [], source: source(marker.id || key),
+          mediaIds: own.map((record) => record.mediaId), source: source(marker.id || key),
         });
       }
       annotations.push(...markupsFromPage(annotationsByPage?.[index], { pageId, page }));
     }
   }
   if (!pages.length) throw new Error('Add a PDF to the project before sending it.');
+  const { packed, left } = await packMedia({ zip, media: [...media.values()], read: readMedia, room: limit - bytes });
+  const inFile = new Set(packed.map((record) => record.mediaId));
+  for (const item of items) item.mediaIds = item.mediaIds.filter((id) => inFile.has(id));
+  if (left) onMediaLeftOut(left);
   zip.file('package.json', JSON.stringify({
     format: JOB_FORMAT, version: JOB_VERSION, sourceApp: 'survey', exportedAt: new Date().toISOString(),
     job: { suiteJobId: project.id, name: project.name || 'Survey project', source: source(project.id) },
-    pages, items, annotations, media: [],
+    pages, items, annotations, media: packed,
   }));
   return zip.generateAsync({ type: 'blob', mimeType: 'application/zip' });
 }

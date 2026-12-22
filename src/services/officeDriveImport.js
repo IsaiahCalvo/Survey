@@ -77,7 +77,7 @@ export async function openOfficeDriveFile(graph, item, fetchImpl = globalThis.fe
   const url = safeHttpsUrl(meta['@microsoft.graph.downloadUrl']);
   if (!url) throw new Error('Microsoft did not provide a download link for this file.');
   const response = await fetchImpl(url, { credentials: 'omit' });
-  if (!response.ok) throw new Error(`Microsoft could not download this file (${response.status}).`);
+  if (!response.ok) throw Object.assign(new Error(`Microsoft could not download this file (${response.status}).`), { statusCode: response.status });
   return officeImportPdf(new File([await response.blob()], meta.name));
 }
 
