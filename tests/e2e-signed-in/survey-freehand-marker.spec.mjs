@@ -19,7 +19,7 @@ const ELECTRICAL_GREEN = 'rgba(67, 160, 71, 0.4)';
 const CARD_OPEN_BUDGET_MS = 400;
 
 async function seed(admin) {
-  const { data } = await admin.auth.admin.listUsers({ perPage: 200 });
+  const { data } = await admin.auth.admin.listUsers({ perPage: 1000 });
   const ownerId = data.users.find((u) => u.email === E2E_ACCOUNTS.owner.email).id;
   const docId = randomUUID();
   const templateId = randomUUID();

@@ -227,6 +227,8 @@ export function encodeWav(samples, sampleRate = 16_000) {
 
 const MAX_SPOKEN_CHARS = 220;
 
+const SHORT_FORM = /\b(?:Rev|Rm|Bldg|Fl|Mr|Mrs|Ms|Dr|St|approx|vs|e\.g|i\.e)\.$/i;
+
 /**
  * A reply as it should sound: no ids, links or list marks, tags read the way
  * people say them ("D-117" as "D 117"), at most two sentences.
@@ -234,6 +236,7 @@ const MAX_SPOKEN_CHARS = 220;
 export function spokenReply(text) {
   let s = String(text || '')
     .replace(/https?:\/\/\S+/g, '')
+    .replace(/(?:\s+(?:at|on))?\s*[(<]?\b[\w.+-]+@[\w-]+(?:\.[\w-]+)+[)>]?/g, '')
     .replace(/\(\s*id[^)]*\)/gi, '')
     .replace(/\bid\s+[\w-]+\.?/gi, '')
     .replace(/[*_`#>]/g, '')
@@ -244,7 +247,19 @@ export function spokenReply(text) {
     .replace(/\s+([.,!?:;])/g, '$1')
     .replace(/\.\s*\./g, '.')
     .trim();
-  const sentences = s.match(/[^.!?]+[.!?]*/g) || [];
+  // A dot ends a sentence only before a space, and not after a short form
+  // ("Rev. A") or inside a number ("Door 4.2") (#2228). No lookbehind: iOS 15
+  // cannot read one.
+  const sentences = [];
+  let from = 0;
+  for (const end of s.matchAll(/[.!?]+(?=\s|$)/g)) {
+    const to = end.index + end[0].length;
+    const part = s.slice(from, to).trim();
+    if (SHORT_FORM.test(part) || (/\bNo\.$/i.test(part) && /^\s+\d/.test(s.slice(to)))) continue;
+    if (/[^\s.!?]/.test(part)) sentences.push(part);
+    from = to;
+  }
+  if (s.slice(from).trim()) sentences.push(s.slice(from).trim());
   s = sentences.slice(0, 2).join(' ').replace(/\s+/g, ' ').trim();
   if (s.length > MAX_SPOKEN_CHARS) s = `${s.slice(0, MAX_SPOKEN_CHARS).replace(/\s+\S*$/, '')}.`;
   return s;

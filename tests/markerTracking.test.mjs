@@ -68,11 +68,11 @@ test('Activity: capped, bad entries dropped, plain words', () => {
   assert.equal(activityTimeLabel('nope'), '');
 });
 
-test('due soon means today or the next 3 days, not done', () => {
+test('due soon means today or the next 7 days, as on Issues (#2591), not done', () => {
   const today = '2026-11-09';
   assert.equal(isDueSoon({ status: 'open', due: '2026-11-09' }, today), true);
-  assert.equal(isDueSoon({ status: 'open', due: '2026-11-12' }, today), true);
-  assert.equal(isDueSoon({ status: 'open', due: '2026-11-13' }, today), false);
+  assert.equal(isDueSoon({ status: 'open', due: '2026-11-16' }, today), true);
+  assert.equal(isDueSoon({ status: 'open', due: '2026-11-17' }, today), false);
   assert.equal(isDueSoon({ status: 'open', due: '2026-11-08' }, today), false);
   assert.equal(isDueSoon({ status: 'done', due: '2026-11-10' }, today), false);
   const pass = (m) => passesTrackingFilter(m, { dueSoon: true }, { userId: 'me', today });

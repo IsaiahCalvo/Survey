@@ -3,7 +3,7 @@
 // answers it through the Survey panel's own writes (the "bridge" the panel
 // publishes), so sync, Excel rows, auto-entity and role checks behave exactly
 // as if the person had tapped. Every write returns a change with an undo.
-import { isFailAnswer, lineWasSaid, linesCover, withoutFaults } from './saidLines.js';
+import { isFailAnswer, lineWasSaid, linesCover, saidFine, withoutFaults } from './saidLines.js';
 import { APP_ONLY_KINDS, answerSetFor, itemAnswerHint, itemAnswerSpec, itemKind, typedAnswer } from '../services/answerSets.js';
 import { categoriesOf, checklistOf, entitiesOf, itemText, modulesOf } from '../services/templateConfigShape.js';
 import { MARK_COLOR_HEX, normalizeItemName, scoreItemName } from '../../supabase/functions/_shared/surveyAgentSpec.js';
@@ -12,6 +12,7 @@ import { answerSetMeaning, moduleKind, moduleMeaning } from '../../supabase/func
 import { boundsCover, findDescribedOnPages, markerBoxAroundTag, tagShape } from './planText.js';
 import { floorNumberOf, kindFromWord, parseDescribedTarget, scoreDescribedTag, templateKinds, wingLetterOf } from './spokenTag.js';
 import { nearestToPlace, parsePlaceTarget } from './placeFind.js';
+import { conditionalLinesOn, shownChecklist } from '../services/conditionalLines.js';
 import { summarizeSurvey, summaryText } from '../services/surveySummary.js';
 import { learnedForModel, learnedNameFor, learnedStateFor, memoryKey, rewordText } from './agentMemory.js';
 import { DEFAULT_PLACEMENT, placementFromWords, placementWords } from './sheetKind.js';
@@ -154,6 +155,12 @@ const mediaCountOf = (note) => {
 };
 
 const clone = (value) => (value && typeof value === 'object' ? JSON.parse(JSON.stringify(value)) : (value ?? null));
+
+// Whether a renamed or moved value is still the one written. A box may be
+// clamped to the page or rounded by the move, so its numbers get some slack.
+const samePatched = (now, wrote) => (wrote && typeof wrote === 'object'
+  ? Object.entries(wrote).every(([key, value]) => Math.abs(Number(now?.[key]) - Number(value)) < 0.5)
+  : (now ?? null) === (wrote ?? null));
 
 const out = (value) => (typeof value === 'string' ? value : JSON.stringify(value));
 
@@ -326,12 +333,15 @@ export function createSurveyAgentToolbox({
   // kept by the panel across turns so each offer is made once. null: no
   // offer tools (WebMCP, tests that leave it out).
   offered = null,
+  // Whether a line its condition hides is left out, as on the item's card.
+  conditionalLines = conditionalLinesOn(),
   // KAL-532: askPhoto({ blob, question }) -> the answer text, from a model
   // that can see. null: no photo questions here.
   askPhoto = null,
   // The person's words this turn (and the question they answer), or null
-  // where there are none (taps, WebMCP, offline rules, live talk): with
-  // them, set_answers writes only lines they spoke about (#2302).
+  // where there are none (taps, WebMCP, offline rules): with them,
+  // set_answers writes only lines they spoke about (#2302). A function in
+  // live talk, where one toolbox serves many turns (#2276).
   heard = null,
 } = {}) {
   const bridge = () => {
@@ -342,6 +352,7 @@ export function createSurveyAgentToolbox({
     }
     return b;
   };
+  const shownLines = (category, responses) => shownChecklist(activeChecklist(category), responses, { on: conditionalLines });
   const markerOf = (b, itemId) => {
     const marker = b.markers?.[itemId];
     if (!marker) throw new ToolError(`No item with id ${itemId}. Use find_items to get an id.`);
@@ -384,7 +395,18 @@ export function createSurveyAgentToolbox({
       .filter((m) => m.score >= 0.5);
     const exact = scored.filter((m) => m.score >= 1);
     if (exact.length === 1) return exact[0].id;
-    if (!exact.length && scored.length === 1) return scored[0].id;
+    if (!exact.length && scored.length === 1) {
+      // "The door" is a kind of thing, not a name: with several doors here,
+      // one called "Door 4.2" is not the one they mean (#2150).
+      const { moduleId, categoryId } = b.markers[scored[0].id];
+      const kind = (text) => offerKey(text).replace(/s$/, '');
+      const alike = Object.values(b.markers).filter((m) => m && m.categoryId === categoryId);
+      if (alike.length > 1 && kind(heard) === kind(find(moduleId, categoryId)?.category?.name)) {
+        const some = alike.map(nameOf).sort((a, b2) => a.localeCompare(b2, undefined, { numeric: true }));
+        throw new ToolError(`Several items match ${heard}: ${some.slice(0, 5).join(', ')}. Ask which one; nothing changed.`);
+      }
+      return scored[0].id;
+    }
     // The same tag in several modules (D-117 for installation and for
     // commissioning): the one in the module open in the panel.
     const here = (exact.length ? exact : scored).filter((m) => b.currentModuleId && b.markers[m.id]?.moduleId === b.currentModuleId);
@@ -437,6 +459,16 @@ export function createSurveyAgentToolbox({
     throw new ToolError(`No item named ${heard}. Check with find_items, find_described or find_on_plan; nothing changed.`);
   };
   const nameOf = (marker) => marker?.name || 'Unnamed item';
+  const wordsNow = () => (typeof heard === 'function' ? heard() : heard);
+  // A note that only repeats a checklist line's words, which the person did
+  // not say: "VAV-12 is noisy" kept as "No unusual noise." (#2276).
+  const echoesLine = (note, entry) => {
+    const words = wordsNow();
+    if (words == null || !entry) return false;
+    const key = offerKey(note);
+    return activeChecklist(entry.category).some((l) => offerKey(itemText(l)) === key) && !offerKey(words).includes(key);
+  };
+  const ECHO_NOTE = 'That note is only a checklist line\'s own words, which the person did not say, so it was not written. Write what they said in their words, or answer the line.';
   // On a plan without templates (Free) the agent says that plainly, not
   // "the template is not editable" (#2287 tester note).
   const PLAN_NO_TEMPLATES = "This plan can't save template changes; Pro, Enterprise and Developer plans can. Tell the person that in those words, do not offer, and keep it in the note.";
@@ -502,6 +534,17 @@ export function createSurveyAgentToolbox({
   const patchItem = (b, itemId, patch) => {
     if (!b.patchItem?.(itemId, patch)?.ok) throw new ToolError('This item cannot be changed here. Check its lock and edit access.');
   };
+  // A rename or a move, so its Undo can put the old values back (#2238).
+  const patchedChange = (b, itemId, marker, patches, label) => ({
+    itemId,
+    documentId: b.documentId || null,
+    label,
+    fields: patches.map((after) => ({
+      type: 'patch',
+      before: Object.fromEntries(Object.keys(after).map((key) => [key, clone(marker[key])])),
+      after,
+    })),
+  });
   const createdChange = (b, itemId, label) => ({ itemId, documentId: b.documentId || null, label, fields: [{ type: 'create' }] });
 
   // A spot just right of an item's box (or of a tag found on the plan), or
@@ -932,7 +975,7 @@ export function createSurveyAgentToolbox({
           category: entry ? { id: entry.category.id, name: entry.category.name } : null,
           ...(entry?.module ? { module: entry.module.name || null, meaning: moduleMeaning(entry.module.name) } : {}),
           entity: entity ? { id: entity.id, name: entity.name } : null,
-          checklist: entry ? activeChecklist(entry.category).map((item) => ({
+          checklist: entry ? shownLines(entry.category, responses).map((item) => ({
             id: item.id,
             text: itemText(item),
             ...itemAnswerSpec(item),
@@ -954,13 +997,23 @@ export function createSurveyAgentToolbox({
       const itemId = givenId || await itemIdFor(b, itemName);
       const marker = markerOf(b, itemId);
       const entry = categoryIndex(b.template).find(marker.moduleId, marker.categoryId);
-      const addition = String(note || '').trim();
+      let addition = String(note || '').trim();
+      const echoed = addition && echoesLine(addition, entry);
+      if (echoed) {
+        addition = '';
+        if (!String(answers || '') && !allLines && !entitySaid) throw new ToolError(`Nothing set: ${ECHO_NOTE}`);
+      }
       // #2276: a list sent as a string, one answer or a map is read as the
       // list; anything else is refused, never dropped.
       let named = readAnswers(answers);
+      // Live talk: an answer nobody can check against the words is not
+      // written (#2276); create_item holds back the same way.
+      if (turnText === TURN_PENDING && (named.length || allLines)) {
+        throw new ToolError('What was just said isn\'t written down yet, so nothing was set. Ask them to say it again.');
+      }
       // Only lines the person spoke about (#2302): the rest is left as it
       // was, and said back so the model can ask or keep it in the note.
-      const heardNow = typeof heard === 'function' ? heard() : heard;
+      const heardNow = wordsNow();
       // “No, D-118” after Undo changes only the target of the preceding
       // answer. Never infer other lines or values, or overwrite an answer.
       const previous = correction;
@@ -978,17 +1031,19 @@ export function createSurveyAgentToolbox({
       // Words that cover every line ("all done"; "installed" in an
       // installation module) hold nothing back. A fault ("no power" in a
       // commissioning module) covers every line with a fail answer only.
-      const { cover, fault } = heardNow != null ? linesCover(heardNow, entry?.module?.name) : { cover: 'any', fault: null };
+      const ownTexts = entry ? activeChecklist(entry.category).map((l) => itemText(l)) : [];
+      const everyLine = ownTexts.length > 1
+        ? ownTexts[0].split(/[^A-Za-z0-9]+/).filter((w) => w && ownTexts.every((l) => lineWasSaid(l, w)))
+        : [];
+      const itemWords = [nameOf(marker), entry?.category?.name, ...everyLine].filter(Boolean);
+      const { cover, fault } = heardNow != null ? linesCover(heardNow, entry?.module?.name, { lines: ownTexts, shared: itemWords }) : { cover: 'any', fault: null };
       const failOnly = cover === 'bad';
       let faultHeld = false;
+      let fineHeld = '';
       const faultOnly = [];
       const setValues = answerSetFor(b.template);
       if (heardNow != null && (named.length || allLines) && cover !== 'any') {
-        const own = entry ? activeChecklist(entry.category) : [];
-        const everyLine = own.length > 1
-          ? itemText(own[0]).split(/[^A-Za-z0-9]+/).filter((w) => w && own.every((l) => lineWasSaid(itemText(l), w)))
-          : [];
-        const shared = [nameOf(marker), entry?.category?.name, entry?.module?.name, ...answerSetFor(b.template).map((a) => a.value), ...everyLine].filter(Boolean);
+        const shared = [...itemWords, entry?.module?.name, ...answerSetFor(b.template).map((a) => a.value)].filter(Boolean);
         const anyLine = new Map(categoryIndex(b.template).list.flatMap(({ category }) => activeChecklist(category)).map((l) => [l.id, l]));
         named = named.filter((a) => {
           const line = anyLine.get(a?.checklist_item_id);
@@ -1032,6 +1087,28 @@ export function createSurveyAgentToolbox({
         });
         if (allLines && !isFailAnswer(setValues, allLines) && faultLines.size) {
           faultOnly.push(...activeChecklist(entry.category).filter((l) => faultLines.has(l.id)).map((l) => itemText(l)));
+        }
+      }
+      // "Lock installed, yes" is never an N, whatever the model sent (#2276).
+      if (heardNow != null && !canMove && (named.length || allLines)) {
+        const fineLines = new Map(categoryIndex(b.template).list.flatMap(({ category }) => activeChecklist(category)).map((l) => [l.id, itemText(l)]));
+        const held = [];
+        const slip = [allLines, ...named.map((a) => a?.value)].find((v) => v && isFailAnswer(setValues, v));
+        named = named.filter((a) => {
+          const line = fineLines.get(a?.checklist_item_id);
+          if (!line || !isFailAnswer(setValues, a?.value) || !saidFine(heardNow, { line, lines: ownTexts, shared: itemWords })) return true;
+          held.push(`"${line}"`);
+          return false;
+        });
+        if (allLines && isFailAnswer(setValues, allLines) && saidFine(heardNow)) {
+          held.push('the item');
+          allLines = null;
+        }
+        if (held.length) {
+          fineHeld = `Their words say ${held.join(', ')} is fine, so "${slip}" was not set.`;
+          if (!named.length && !allLines && !addition && !entitySaid) {
+            throw new ToolError(`Nothing set: ${fineHeld} Set the answer they said on the lines they named, or ask.`);
+          }
         }
       }
       const entity = entityFor(b, entitySaid);
@@ -1079,7 +1156,23 @@ export function createSurveyAgentToolbox({
       const alone = allLines && !named.length && !addition && !entity;
       // A line named only inside a fault never takes a pass from all_lines (#2302).
       const skipAll = (l) => faultLines.has(l.id) && !isFailAnswer(setValues, allLines);
-      const rest = allLines ? lines.filter((l) => !given.has(l.id) && itemKind(l) === 'choice' && !skipAll(l)) : [];
+      // Only the lines the card shows once these answers are in: a line whose
+      // condition is not met takes no answer from "everything's in".
+      const showing = () => {
+        const after = { ...responses };
+        for (const a of own) after[a.checklist_item_id] = { selection: a.value };
+        let shown = [];
+        for (let step = 0; step <= lines.length; step += 1) {
+          const next = shownLines(entry.category, after);
+          if (step && next.map((l) => l.id).join() === shown.map((l) => l.id).join()) break;
+          shown = next;
+          for (const l of next) {
+            if (!given.has(l.id) && itemKind(l) === 'choice' && !skipAll(l) && !(alone && responses[l.id]?.selection)) after[l.id] = { selection: allLines };
+          }
+        }
+        return shown;
+      };
+      const rest = allLines ? showing().filter((l) => !given.has(l.id) && itemKind(l) === 'choice' && !skipAll(l)) : [];
       const kept = alone ? rest.filter((l) => responses[l.id]?.selection) : [];
       const keptIds = new Set(kept.map((l) => l.id));
       const list = [...own, ...rest.filter((l) => !keptIds.has(l.id)).map((l) => ({ checklist_item_id: l.id, value: allLines }))];
@@ -1143,6 +1236,8 @@ export function createSurveyAgentToolbox({
           what ? `Set ${what} on ${nameOf(marker)}${idNote}.` : '',
           keptText,
           notSaid.length || faultOnly.length ? `Not set: ${heldText(notSaid, faultOnly, faultHeld, fault, setValues)}` : '',
+          fineHeld,
+          echoed ? ECHO_NOTE : '',
           elsewhereText,
           entitySet ? (what ? entitySet.content : entitySet.content.replace(/\.$/, `${idNote}.`)) : '',
         ].filter(Boolean).join(' '),
@@ -1158,6 +1253,7 @@ export function createSurveyAgentToolbox({
       const marker = markerOf(b, itemId);
       const addition = String(text || '').trim();
       if (!addition) throw new ToolError('The note text is empty.');
+      if (echoesLine(addition, categoryIndex(b.template).find(marker.moduleId, marker.categoryId))) throw new ToolError(ECHO_NOTE);
       const beforeText = noteTextOf(marker.note).trimEnd();
       const field = {
         type: 'note',
@@ -1346,7 +1442,11 @@ export function createSurveyAgentToolbox({
       if (typeof description === 'string') patch.description = description.trim().slice(0, 2000);
       if (!Object.keys(patch).length) throw new ToolError('Give a name, tag, or description.');
       patchItem(b, itemId, patch);
-      return { content: `Updated ${patch.name || nameOf(marker)}.` };
+      const what = [patch.name != null ? `renamed to ${patch.name}` : '', patch.description != null ? 'description changed' : ''].filter(Boolean).join('; ');
+      return {
+        content: `Updated ${patch.name || nameOf(marker)}.`,
+        change: patchedChange(b, itemId, marker, Object.entries(patch).map(([key, value]) => ({ [key]: value })), `${nameOf(marker)}: ${what}`),
+      };
     },
 
     move_item({ item_id: itemId, page, x, y } = {}) {
@@ -1355,7 +1455,10 @@ export function createSurveyAgentToolbox({
       const marker = markerOf(b, itemId);
       const bounds = coordinateBox(b, page, x, y, marker.bounds?.width, marker.bounds?.height);
       patchItem(b, itemId, { pageNumber: page, bounds });
-      return { content: `Moved ${nameOf(marker)} to page ${page}.` };
+      return {
+        content: `Moved ${nameOf(marker)} to page ${page}.`,
+        change: patchedChange(b, itemId, marker, [{ pageNumber: page, bounds }], `${nameOf(marker)}: moved${page === marker.pageNumber ? '' : ` to page ${page}`}`),
+      };
     },
 
     create_item({ name, category_id: categoryId, plan_match_id: matchId, entity_id: entityId = null, page, x, y } = {}) {
@@ -1437,8 +1540,8 @@ export function createSurveyAgentToolbox({
         .filter(([, m]) => !floorKey || floorKeyOf(m.floor) === floorKey)
         .map(([id, m]) => {
           const entry = index.find(m.moduleId, m.categoryId);
-          const checklist = entry ? activeChecklist(entry.category) : [];
           const responses = m.checklistResponses || {};
+          const checklist = entry ? shownLines(entry.category, responses) : [];
           const missing = checklist.filter((c) => !responses[c.id]?.selection).map(itemText);
           return { id, name: nameOf(m), total: checklist.length, missing };
         })
@@ -1469,7 +1572,7 @@ export function createSurveyAgentToolbox({
       const walked = typeof walkItems === 'function' ? walkItems() : [];
       const useWalk = scope === 'walk' && walked.length > 0;
       const onPage = scope === 'page' ? (Number(page) || b.getCurrentPage?.() || null) : null;
-      const summary = summarizeSurvey({ template: b.template, markers: b.markers, itemIds: useWalk ? walked : null, page: onPage });
+      const summary = summarizeSurvey({ template: b.template, markers: b.markers, conditionalLines, itemIds: useWalk ? walked : null, page: onPage });
       const label = useWalk ? 'this walk' : onPage ? `page ${onPage}` : 'the whole survey';
       const title = `${b.template.name || 'Survey'}: summary of ${label}`;
       return {
@@ -1795,6 +1898,10 @@ export function createSurveyAgentToolbox({
             const same = noteTextOf(item.note).trimEnd() === String(field.afterText || '').trimEnd()
               && (field.afterMedia == null || mediaCountOf(item.note) === field.afterMedia);
             if (same) { item.note = clone(field.before); result.reverted += 1; } else result.kept += 1;
+          } else if (field.type === 'patch') {
+            const now = item.patch || marker;
+            const same = Object.entries(field.after).every(([key, value]) => samePatched(now[key], value));
+            if (same) { item.patch = { ...now, ...field.before }; item.patches = [...(item.patches || []), field.before]; result.reverted += 1; } else result.kept += 1;
           } else if (field.type === 'create') {
             // Remove an added item only while nobody has filled anything in.
             const untouched = !Object.values(item.checklistResponses || {}).some((r) => r?.selection)
@@ -1804,8 +1911,10 @@ export function createSurveyAgentToolbox({
         }
       }
       for (const [itemId, snapshot] of work) {
-        if (removed.has(itemId)) b.deleteMarker(itemId);
-        else b.restoreMarker(itemId, snapshot);
+        if (removed.has(itemId)) { b.deleteMarker(itemId); continue; }
+        const { patch: _, patches, ...rest } = snapshot;
+        for (const patch of patches || []) b.patchItem?.(itemId, patch);
+        b.restoreMarker(itemId, rest);
       }
       return result;
     },

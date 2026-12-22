@@ -161,4 +161,13 @@
   html:has(.survey-rail__foot) .undo-toast {
     bottom: 48px;
   }
+  /* KAL-971: the sheet bar (sheetSet.css) and the pinned tools along the
+     bottom (PinnedToolsDock.css) stand in the same bottom centre spot. The
+     toast stands 12px above whichever is there, or above both. */
+  html.survey-viewer-open:has(.sheet-set-bar, .pinned-dock-shell.is-bottom) .undo-toast {
+    bottom: 60px;
+  }
+  html.survey-viewer-open:has(.sheet-set-bar):has(.pinned-dock-shell.is-bottom) .undo-toast {
+    bottom: 108px;
+  }
 }

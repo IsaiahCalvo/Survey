@@ -95,7 +95,7 @@ export const parsePageRangeInput = (input, options = {}) => {
       return;
     }
 
-    errors.push(`Unable to parse "${segment}". Use formats like "5" or "5-7".`);
+    errors.push(`"${segment}" is not a page. Type pages like 3, 6-9, 12.`);
   });
 
   return {

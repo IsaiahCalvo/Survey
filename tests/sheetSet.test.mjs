@@ -105,3 +105,10 @@ test('Open all asks for List only for the sheet it opens (a failed open leaves n
   assert.match(shell, /pendingSheetViewRef\.current = \{ view, docId: String\(forDocId\)/);
   assert.match(shell, /String\(sheetActiveDocId\) === pending\.docId/);
 });
+
+test('KAL-971: on a phone the sheet bar steps aside for a picked mark\'s bar, which docks in its spot', () => {
+  const css = readFileSync(new URL('../src/sheets/sheetSet.css', import.meta.url), 'utf8');
+  const rule = css.match(/body:has\(\.selection-quick-bar\[data-phone='true'\]\[data-visible='true'\]\) \.sheet-set-bar\.is-phone \{([^}]*)\}/);
+  assert.ok(rule);
+  assert.match(rule[1], /visibility: hidden/);
+});

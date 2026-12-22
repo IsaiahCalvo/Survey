@@ -37,7 +37,7 @@ async function makePdf(pages) {
 
 async function seedDocument(label, pages = 3) {
   const admin = adminClient();
-  const { data } = await admin.auth.admin.listUsers({ perPage: 200 });
+  const { data } = await admin.auth.admin.listUsers({ perPage: 1000 });
   const ownerId = data.users.find((u) => u.email === E2E_ACCOUNTS.owner.email).id;
   const bytes = await makePdf(pages);
   const id = randomUUID();
