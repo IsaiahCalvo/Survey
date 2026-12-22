@@ -501,14 +501,13 @@ export const useDocuments = (projectId = null, { enabled = true, listCache = fal
         .select('document_id, role')
         .eq('user_id', user.id)
         .eq('status', 'active'), { cursorColumn: 'document_id' }),
-      // A guest (guest links, Nightly) reaches documents through the links it
-      // redeemed; the documents read below drops any whose link has ended.
-      user.is_anonymous
-        ? readLibraryRows(() => supabase
-          .from('document_guests')
-          .select('id, document_id')
-          .eq('user_id', user.id))
-        : Promise.resolve({ data: [], error: null }),
+      // Guest links reach documents too, for a guest and for an account that
+      // opened one signed in (#2547); the documents read below drops any
+      // whose link has ended.
+      readLibraryRows(() => supabase
+        .from('document_guests')
+        .select('id, document_id')
+        .eq('user_id', user.id)),
       // A project member reaches every file in the project (the server's
       // user_can_access_document allows it); without this read a viewer or
       // editor of a shared project saw "Files 0" (deep test 2026-11-10).
@@ -526,7 +525,8 @@ export const useDocuments = (projectId = null, { enabled = true, listCache = fal
           .eq('user_id', user.id)),
     ]);
     const collaboratorRows = memberRows.error ? memberRows : {
-      data: [...(memberRows.data || []), ...(guestRows.data || []).map((row) => ({ document_id: row.document_id, role: 'guest' }))],
+      // Guest rows first: a role given to the person wins over a link.
+      data: [...(guestRows.data || []).map((row) => ({ document_id: row.document_id, role: 'guest' })), ...(memberRows.data || [])],
       error: null,
     };
     const { data, error } = ownedRes;
@@ -605,6 +605,7 @@ export const useDocuments = (projectId = null, { enabled = true, listCache = fal
       ...sortLibraryRows(projectDocuments, 'updated_at'),
       ...sortLibraryRows(collaboratorDocuments, 'updated_at'),
     ]) {
+      if (doc.my_role === 'guest' && byId.has(doc.id)) continue;
       byId.set(doc.id, doc);
     }
     return [...byId.values()];
