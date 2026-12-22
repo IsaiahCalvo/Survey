@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { countCopyRows, drillConfig, restorableRoles, withoutEmptyCopies } from '../scripts/backup-drill.mjs';
+import { countCopyRows, drillConfig, restorableRoles, rlsTables, withoutEmptyCopies } from '../scripts/backup-drill.mjs';
 
 test('countCopyRows counts lines between COPY and \\.', () => {
   const sql = [
@@ -39,4 +39,14 @@ test('backup drill workflow never uploads the dump', () => {
   const yml = fs.readFileSync(new URL('../.github/workflows/backup-drill.yml', import.meta.url), 'utf8');
   assert.doesNotMatch(yml, /upload-artifact/);
   assert.match(yml, /backup-drill\.mjs --linked/);
+});
+
+test('rlsTables names every table with row-level security, in every schema', () => {
+  const sql = [
+    'ALTER TABLE "public"."projects" ENABLE ROW LEVEL SECURITY;',
+    'ALTER TABLE "walkthru"."nodes" ENABLE ROW LEVEL SECURITY;',
+    'ALTER TABLE ONLY "plot"."jobs" ENABLE ROW LEVEL SECURITY;',
+    'ALTER TABLE "public"."projects" OWNER TO "postgres";',
+  ].join('\n');
+  assert.deepEqual(rlsTables(sql), ['public.projects', 'walkthru.nodes', 'plot.jobs']);
 });

@@ -9,7 +9,7 @@ import { collectPlotFiles, plotJobsWithFiles, PLOT_FILES_BUCKET } from '../supab
 import { buildAccountExportZip, planExportPaths, requestAccountExport } from '../src/services/accountExport.js';
 
 const read = (path) => readFileSync(new URL(`../${path}`, import.meta.url), 'utf8');
-const MIGRATION = 'supabase/migrations/20261217120000_account_export_plot_rows.sql';
+const MIGRATION = 'supabase/migrations/20261217053711_account_export_plot_rows.sql';
 
 const JOB_A = '10000000-0000-4000-8000-00000000000a';
 const JOB_B = '10000000-0000-4000-8000-00000000000b';
