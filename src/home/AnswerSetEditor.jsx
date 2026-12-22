@@ -79,6 +79,15 @@ export default function AnswerSetEditor({ set, onCommit, onClose, phone = false,
     if (!sameAnswerSet(clean, set)) onCommit(clean);
     onClose();
   };
+  // A just-added answer takes the caret, like every new row in the editor.
+  const newRowRef = useRef(null);
+  const focusNewRow = useRef(false);
+  useEffect(() => {
+    if (!focusNewRow.current) return;
+    focusNewRow.current = false;
+    newRowRef.current?.focus({ preventScroll: true });
+    newRowRef.current?.scrollIntoView?.({ block: 'nearest' });
+  }, [draft.length]);
   const problem = answerSetProblem(draft);
   const pad = modal ? 0 : phone ? '8px 16px 12px' : '8px 18px 10px';
 
@@ -101,6 +110,7 @@ export default function AnswerSetEditor({ set, onCommit, onClose, phone = false,
       {draft.map((a, i) => (
         <div key={i} style={{ display: 'flex', flexWrap: phone ? 'wrap' : 'nowrap', gap: 6, alignItems: 'center' }}>
           <input
+            ref={i === draft.length - 1 ? newRowRef : undefined}
             aria-label={`Answer ${i + 1}`}
             value={a.value}
             maxLength={20}
@@ -153,7 +163,10 @@ export default function AnswerSetEditor({ set, onCommit, onClose, phone = false,
       <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
         <button
           type="button"
-          onClick={() => update([...draft, { value: '', tone: 'neutral', means: '' }])}
+          onClick={() => {
+            focusNewRow.current = true;
+            update([...draft, { value: '', tone: 'neutral', means: '' }]);
+          }}
           style={{
             padding: '4px 10px', border: '1px dashed var(--rule-strong)', background: 'transparent',
             color: 'var(--ink-muted)', borderRadius: 2, fontSize: 12, cursor: 'pointer', fontFamily: 'inherit',
