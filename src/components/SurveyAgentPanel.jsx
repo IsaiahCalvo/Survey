@@ -872,12 +872,12 @@ export default function SurveyAgentPanel({
             if (job.entryId) markEntry(job.entryId, { text: 'Voice message (could not hear it)', waiting: false });
           } else {
             if (job.entryId) markEntry(job.entryId, { text });
-            const said = { said: text, files: [], entryId: job.entryId, docKey: job.docKey, waitId: job.waitId };
+            const said = { said: text, files: [], entryId: job.entryId, docKey: job.docKey, waitId: job.waitId, createdAt: job.createdAt };
             reply = await runJob(said);
             if (queueRef.current.includes(said)) {
               // Heard, but the turn has to wait again: keep the words, not the audio.
               queueRef.current[queueRef.current.indexOf(said)] = { ...said, flushing: false };
-              if (job.waitId && job.docKey) keepWaiting({ id: job.waitId, docKey: job.docKey, said: text });
+              if (job.waitId && job.docKey) keepWaiting({ id: job.waitId, docKey: job.docKey, createdAt: job.createdAt, said: text });
               break;
             }
           }
@@ -948,10 +948,16 @@ export default function SurveyAgentPanel({
     if (retried) { job.flushing = false; queueRef.current.unshift(job); } else queueRef.current.push(job);
     setQueued(queueRef.current.length);
     if (job.entryId) markEntry(job.entryId, { waiting: true });
-    // Files stay in this session only; words and recorded audio survive a reload.
-    if (!job.files?.length && job.docKey) {
+    // Words, recorded audio and attached files survive a reload (#2209).
+    if (job.docKey) {
       job.waitId = job.waitId || waitIdOf();
-      keepWaiting({ id: job.waitId, docKey: job.docKey, said: job.said || null, clip: job.clip || null, durationMs: job.durationMs || null });
+      // A retry keeps its first time, so the order holds after a reload.
+      job.createdAt = job.createdAt || Date.now();
+      const row = { id: job.waitId, docKey: job.docKey, createdAt: job.createdAt, said: job.said || null, clip: job.clip || null, durationMs: job.durationMs || null };
+      const files = (job.files || []).map((f) => attachmentsRef.current.get(f.id)).filter(Boolean).map(({ file, kind, name }) => ({ file, kind, name }));
+      if (!files.length) keepWaiting(row);
+      // No room for the files on this device: the words alone.
+      else keepWaiting({ ...row, files }).then((kept) => { if (!kept && row.said && queueRef.current.includes(job)) keepWaiting(row); });
     }
     // Busy (the per-minute limit), not offline: try again as soon as the
     // limit says, not at the next 20 s check.
@@ -979,8 +985,13 @@ export default function SurveyAgentPanel({
       for (const row of rows) {
         if (queueRef.current.some((j) => j.waitId === row.id)) continue;
         const entryId = newId('e');
-        setEntries((list) => [...list, { id: entryId, role: 'user', text: row.said || 'Voice message', waiting: true, at: Date.now() }]);
-        queueRef.current.push({ said: row.said || '', files: [], clip: row.clip || null, durationMs: row.durationMs || null, entryId, docKey, waitId: row.id });
+        const files = (row.files || []).map(({ file, kind, name }) => {
+          const id = newId('a');
+          attachmentsRef.current.set(id, { file, kind, name });
+          return { id, kind, name };
+        });
+        setEntries((list) => [...list, { id: entryId, role: 'user', text: row.said || (files.length ? 'Attach these.' : 'Voice message'), files: files.map((f) => f.name), waiting: true, at: row.createdAt || Date.now() }]);
+        queueRef.current.push({ said: row.said || '', files, clip: row.clip || null, durationMs: row.durationMs || null, entryId, docKey, waitId: row.id, createdAt: row.createdAt });
       }
       savedNoticeRef.current = true;
       setQueued(queueRef.current.length);
