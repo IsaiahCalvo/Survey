@@ -42,6 +42,7 @@ import { checkPickedPdfs, createProjectOutcomeNote, makeAliasSaver, refusedFiles
 import { DOCUMENT_VERSIONS_CHANGED_EVENT, supersedeDocument } from './services/documentVersionService.js';
 import { isNetworkFailure } from './services/offlineDocuments.js';
 import { uploadUntilStored } from './services/uploadUntilStored.js';
+import { isModuleLoadFailure } from './utils/exportFailureMessage.js';
 import { isNoEditAccessError } from './lib/writeRefused.js';
 import { isFeatureOn } from './featureFlags.js';
 import { linkTemplatesForSave, suiteLibraryStore } from './library/suiteLibrary.js';
@@ -2533,7 +2534,13 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
         upload: () => buildAndUploadTransfer(project, targetApp, { originalFile, documentId, standalone }),
       });
     } catch (error) {
-      showToast(error.message || `Could not send the project to ${app}.`, 'error');
+      // Part of the send is loaded on first use; offline that load failed with
+      // the file's web address in the message (#2533).
+      showToast(isModuleLoadFailure(error) && navigator.onLine !== false
+        ? 'Part of Survey could not load. Reload the page and try again.'
+        : isNetworkFailure(error) || isModuleLoadFailure(error)
+          ? `You're offline. Sending to ${app} needs a connection.`
+        : error.message || `Could not send the project to ${app}.`, 'error');
     } finally {
       transferSending.current = false;
     }
