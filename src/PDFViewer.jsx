@@ -18684,7 +18684,10 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
         rows: [],
         worksheetDataList,
         surveyMarkers: currentMarkers,
-        appValuesByMarkerId: buildAppValuesByMarkerId(currentMarkers, templateToUse),
+        // No appValuesByMarkerId: with it the server holds a row changed on both
+        // sides as 'review', which nothing can answer. Without it the change is
+        // accepted and materializeAcceptedOps finds the conflict, which offers
+        // Keep app / Use Excel.
         templateConfig: templateToUse,
         ingestSeq,
         capabilityTier: importMeta?.capabilityTier || 'unknown',
@@ -18877,7 +18880,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
       showToast('Excel sync failed. Please try again.', 'error');
       return true; // handled (error surfaced) — do not double-apply via the inline path.
     }
-  }, [pdfFile, surveyMarkers, buildAppValuesByMarkerId, excelSyncMetaGetStable, excelSyncMetaSetStable, makeMaterializeAccessors]);
+  }, [pdfFile, surveyMarkers, excelSyncMetaGetStable, excelSyncMetaSetStable, makeMaterializeAccessors]);
 
   // Helper: Execute the actual Excel import after new columns are handled
   const executeExcelImport = useCallback(async (worksheetDataList, templateToUse, importMeta = null) => {
