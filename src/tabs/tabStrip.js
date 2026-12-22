@@ -9,6 +9,7 @@
  *  - the saved list of open tabs (per signed-in user, localStorage) and the
  *    plan that reopens it after a reload.
  */
+import { isDeviceDocumentId } from '../services/deviceFiles.js';
 import { shouldWarnBeforeUnloadForTab } from '../utils/beforeUnloadGuard.js';
 
 export const TAB_SESSION_VERSION = 1;
@@ -247,9 +248,10 @@ export function libraryHasLoaded(documents) {
 /** The phone viewer's More menu asks AppShell to rename the open document. */
 export const RENAME_OPEN_DOCUMENT_EVENT = 'survey-rename-open-document';
 
-/** A cloud document the signed-in user can rename from its tab. */
+/** A document its tab can rename: the signed-in user's cloud one, or a file kept on this device. */
 export function canRenameTab(tab, signedIn) {
-  return Boolean(signedIn) && persistableDocumentId(tab) !== null;
+  const id = persistableDocumentId(tab);
+  return id !== null && (Boolean(signedIn) || isDeviceDocumentId(id));
 }
 
 /**

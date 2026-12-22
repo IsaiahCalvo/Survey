@@ -53,6 +53,15 @@ test.describe('desktop', () => {
     await drawBox(page);
     await expect.poll(() => marks(page)).toBe(1);
 
+    // Delete works with no account too, and Undo brings the mark back (KAL-975).
+    const box = await page.locator(PAGE).boundingBox();
+    await page.keyboard.press('v');
+    await page.mouse.click(box.x + box.width * 0.3, box.y + box.height * 0.37);
+    await page.keyboard.press('Delete');
+    await expect.poll(() => marks(page)).toBe(0);
+    await page.keyboard.press('Control+z');
+    await expect.poll(() => marks(page)).toBe(1);
+
     await page.getByRole('button', { name: 'Pages', exact: true }).first().click();
     await page.getByRole('button', { name: 'Page 3 actions' }).click();
     await page.getByRole('menuitem', { name: 'Delete', exact: true }).click();
@@ -109,9 +118,23 @@ test.describe('phone', () => {
   test('a visitor opens a PDF and is told Survey tools need an account', async ({ page }) => {
     test.setTimeout(180_000);
     await openAsVisitor(page);
+    // More, Rename document… renames a file kept on this device (KAL-975).
+    await page.getByRole('button', { name: 'More document options' }).click();
+    await page.locator('[data-mobile-rename-document]').click();
+    const rename = page.getByRole('dialog', { name: 'Rename document' });
+    await rename.getByRole('textbox').fill('Lobby plan');
+    await page.keyboard.press('Enter');
+    await expect(rename).toHaveCount(0);
+    // Home and back: the page is where it was, not a header's height low (KAL-975).
+    const before = (await page.locator(PAGE).boundingBox()).y;
+    await page.getByRole('button', { name: 'Back to documents' }).click();
+    await page.getByText('Lobby plan.pdf', { exact: true }).filter({ visible: true }).first().click();
+    await expect.poll(async () => Math.abs((await page.locator(PAGE).boundingBox()).y - before)).toBeLessThan(1);
     await page.getByRole('button', { name: 'Open survey' }).click();
     await expect(page.getByText('Survey tools need an account. Sign in to use them.').first()).toBeVisible();
     await page.getByRole('button', { name: 'History', exact: true }).click();
     await expect(page.locator('[data-needs-account="history"]').filter({ visible: true }).first()).toBeVisible();
+    await page.reload({ waitUntil: 'domcontentloaded' });
+    await expect(page.getByText('Lobby plan.pdf', { exact: true }).filter({ visible: true }).first()).toBeVisible({ timeout: 60_000 });
   });
 });

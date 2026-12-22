@@ -66,7 +66,7 @@ test('viewer: shape paste and callout paste both apply the landing scope', () =>
 
 test('viewer: Cmd+X runs the same own-mark gate as the menu Cut', () => {
   const cut = sliceFrom(VIEWER, 'const handleCutAnnotation = useCallback', 2000);
-  assert.match(cut, /!canModify\(\{ annotation: obj, viewerId: cutViewerId, documentOwnerId \}\)\) return;/);
+  assert.match(cut, /!canModify\(\{ annotation: obj, viewerId: cutViewerId, documentOwnerId: markDocumentOwnerId \}\)\) return;/);
   assert.ok(cut.indexOf('canModify(') < cut.indexOf('setClipboardAnnotation('), 'gate before the clipboard/splice');
 });
 
@@ -100,7 +100,7 @@ test('group right-click z-order moves selected callouts with the shapes (one sha
   assert.match(reorder, /reorderSelectionInStack\(page\.objects, \[\.\.\.sortedAsc, \.\.\.calloutSlots\], direction\)/);
   // selectedCalloutIds reaches the menu (the page menu bundle follows it
   // since 2026-10-07).
-  assert.match(VIEWER, /documentOwnerId,\n\s*selectedCalloutIds,\n/);
+  assert.match(VIEWER, /documentOwnerId: markDocumentOwnerId,\n\s*selectedCalloutIds,\n/);
 });
 
 test('eraser: callouts follow the same space-scope rule as every other mark', () => {
