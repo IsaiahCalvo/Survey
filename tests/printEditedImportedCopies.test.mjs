@@ -145,6 +145,12 @@ const countNativeAnnots = async (bytes) => {
   return count;
 };
 
+// The drawing of every form XObject in the file (a baked field's own look).
+const formXObjectText = (doc) => doc.context.enumerateIndirectObjects()
+  .filter(([, object]) => object?.dict?.get?.(PDFName.of('Subtype')) === PDFName.of('Form'))
+  .map(([, stream]) => Buffer.from(decodePDFRawStream(stream).decode()).toString('latin1'))
+  .join('\n');
+
 const pageContentText = (doc, pageIndex = 0) => {
   const contents = doc.getPage(pageIndex).node.Contents();
   const values = contents instanceof PDFArray ? contents.asArray() : [contents];
@@ -298,7 +304,7 @@ test('print flatten uses widget colours and DA size and wraps multiline text', a
 
   assert.equal(await countNativeAnnots(bytes), 0);
   const flattened = await PDFDocument.load(bytes);
-  const content = pageContentText(flattened);
+  const content = formXObjectText(flattened);
   assert.match(content, /1 0\.95 0\.8 rg/);
   assert.match(content, /0\.1 0\.65 0\.2 RG/);
   const loadingTask = pdfjsLib.getDocument({ data: Uint8Array.from(bytes), disableWorker: true });
