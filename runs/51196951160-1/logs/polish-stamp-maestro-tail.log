@@ -1,0 +1,186 @@
+23:35:28.456 [ INFO] maestro.cli.report.TestDebugReporter.logSystemInfo: Debug output path: /Users/runner/work/_temp/ios-sim-out/maestro/polish-stamp/debug
+23:35:28.461 [ INFO] MAESTRO.logSystemInfo: ---- System Info ----
+23:35:28.465 [ INFO] MAESTRO.logSystemInfo: Maestro Version: 2.14.0
+23:35:28.466 [ INFO] MAESTRO.logSystemInfo: CI: github
+23:35:28.467 [ INFO] MAESTRO.logSystemInfo: OS Name: Mac OS X
+23:35:28.467 [ INFO] MAESTRO.logSystemInfo: OS Version: 15.8.3
+23:35:28.467 [ INFO] MAESTRO.logSystemInfo: Architecture: aarch64
+23:35:28.468 [ INFO] MAESTRO.logSystemInfo: Java Version: 17
+23:35:28.631 [ INFO] MAESTRO.logSystemInfo: Xcode Version: 16.4
+23:35:28.678 [ INFO] MAESTRO.logSystemInfo: Flutter Version: Undefined
+23:35:28.768 [ INFO] MAESTRO.logSystemInfo: Flutter Channel: Undefined
+23:35:28.768 [ INFO] MAESTRO.logSystemInfo: ---------------------
+23:35:33.977 [ INFO] maestro.cli.command.TestCommand.runShardSuite: [shard 1] Selected device BCCE7F5C-FA8E-4335-93CB-AAA6D3E9A684 using port 55793 with execution plan ExecutionPlan(flowsToRun=[/Users/runner/work/Survey/Survey/.github/ios-sim/flows/polish-stamp.yaml], sequence=FlowSequence(flows=[], continueOnFailure=true), workspaceConfig=WorkspaceConfig(flows=null, includeTags=null, excludeTags=null, executionOrder=null, baselineBranch=null, notifications=null, disableRetries=false, platform=PlatformConfiguration(android=AndroidConfiguration(disableAnimations=null), ios=IOSConfiguration(disableAnimations=null, snapshotKeyHonorModalViews=null)), testOutputDir=null))
+23:35:35.804 [TRACE] ios.xctest.XCTestIOSDevice.open: Opening a connection
+23:35:35.804 [TRACE] xcuitest.XCTestDriverClient.restartXCTestRunner: Restarting XCTest Runner (uninstalling, installing and starting)
+23:35:35.805 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Start] Perform XCUITest driver status check on BCCE7F5C-FA8E-4335-93CB-AAA6D3E9A684
+23:35:35.808 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on BCCE7F5C-FA8E-4335-93CB-AAA6D3E9A684, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:55793
+23:35:35.808 [TRACE] xcuitest.XCTestDriverClient.restartXCTestRunner: XCTest Runner uninstalled, will install and start it
+23:35:35.808 [ INFO] xcuitest.installer.LocalXCTestInstaller.start$lambda$3: start()
+23:35:35.809 [ INFO] xcuitest.installer.LocalXCTestInstaller.start$lambda$3: [Start] Install XCUITest runner on BCCE7F5C-FA8E-4335-93CB-AAA6D3E9A684
+23:35:35.809 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Start] Perform XCUITest driver status check on BCCE7F5C-FA8E-4335-93CB-AAA6D3E9A684
+23:35:35.809 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on BCCE7F5C-FA8E-4335-93CB-AAA6D3E9A684, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:55793
+23:35:35.809 [ INFO] xcuitest.installer.IOSBuildProductsExtractor.extract: [Start] Writing build products
+23:35:35.905 [ INFO] xcuitest.installer.IOSBuildProductsExtractor.extract: [Done] Writing build products
+23:35:35.905 [ INFO] xcuitest.installer.IOSBuildProductsExtractor.extract: [Start] Writing maestro-driver-iosUITests-Runner app
+23:35:36.485 [ INFO] xcuitest.installer.IOSBuildProductsExtractor.extract: [Done] Writing maestro-driver-iosUITests-Runner app
+23:35:36.485 [ INFO] xcuitest.installer.IOSBuildProductsExtractor.extract: [Start] Writing maestro-driver-ios app
+23:35:36.521 [ INFO] xcuitest.installer.IOSBuildProductsExtractor.extract: [Done] Writing maestro-driver-ios app
+23:35:36.522 [ INFO] xcuitest.installer.LocalXCTestInstaller.startXCTestRunner: Installing driver with xcodebuild
+23:35:36.524 [ INFO] xcuitest.installer.LocalXCTestInstaller.startXCTestRunner: [Start] Running XcUITest with `xcodebuild test-without-building` with 55793 and config: IOSDriverConfig(prebuiltRunner=false, sourceDirectory=driver-iPhoneSimulator, context=CLI, snapshotKeyHonorModalViews=null)
+23:35:36.527 [ INFO] util.CommandLineUtils.runCommand: Running command line operation: [xcodebuild, test-without-building, -xctestrun, /var/folders/q5/xlpmsm3s0x30clpb_kxky0lr0000gn/T/BCCE7F5C-FA8E-4335-93CB-AAA6D3E9A68413714742954798154971/maestro-driver-ios-config.xctestrun, -destination, id=BCCE7F5C-FA8E-4335-93CB-AAA6D3E9A684, -derivedDataPath, /var/folders/q5/xlpmsm3s0x30clpb_kxky0lr0000gn/T/maestro_xctestrunner_xcodebuild_output6158314429003270794] with {TEST_RUNNER_PORT=55793}
+23:35:36.567 [ INFO] xcuitest.installer.LocalXCTestInstaller.startXCTestRunner: [Done] Running XcUITest with `xcodebuild test-without-building`
+23:35:36.567 [ INFO] xcuitest.installer.LocalXCTestInstaller.start$lambda$3: [Done] Install XCUITest runner on BCCE7F5C-FA8E-4335-93CB-AAA6D3E9A684
+23:35:36.567 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Start] Perform XCUITest driver status check on BCCE7F5C-FA8E-4335-93CB-AAA6D3E9A684
+23:35:36.568 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on BCCE7F5C-FA8E-4335-93CB-AAA6D3E9A684, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:55793
+23:35:37.180 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Start] Perform XCUITest driver status check on BCCE7F5C-FA8E-4335-93CB-AAA6D3E9A684
+23:35:37.183 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on BCCE7F5C-FA8E-4335-93CB-AAA6D3E9A684, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:55793
+23:35:37.832 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Start] Perform XCUITest driver status check on BCCE7F5C-FA8E-4335-93CB-AAA6D3E9A684
+23:35:37.834 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on BCCE7F5C-FA8E-4335-93CB-AAA6D3E9A684, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:55793
+23:35:38.471 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Start] Perform XCUITest driver status check on BCCE7F5C-FA8E-4335-93CB-AAA6D3E9A684
+23:35:38.474 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on BCCE7F5C-FA8E-4335-93CB-AAA6D3E9A684, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:55793
+23:35:39.116 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Start] Perform XCUITest driver status check on BCCE7F5C-FA8E-4335-93CB-AAA6D3E9A684
+23:35:39.118 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on BCCE7F5C-FA8E-4335-93CB-AAA6D3E9A684, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:55793
+23:35:39.760 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Start] Perform XCUITest driver status check on BCCE7F5C-FA8E-4335-93CB-AAA6D3E9A684
+23:35:39.761 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on BCCE7F5C-FA8E-4335-93CB-AAA6D3E9A684, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:55793
+23:35:40.405 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Start] Perform XCUITest driver status check on BCCE7F5C-FA8E-4335-93CB-AAA6D3E9A684
+23:35:40.407 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on BCCE7F5C-FA8E-4335-93CB-AAA6D3E9A684, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:55793
+23:35:41.047 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Start] Perform XCUITest driver status check on BCCE7F5C-FA8E-4335-93CB-AAA6D3E9A684
+23:35:41.048 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on BCCE7F5C-FA8E-4335-93CB-AAA6D3E9A684, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:55793
+23:35:41.649 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Start] Perform XCUITest driver status check on BCCE7F5C-FA8E-4335-93CB-AAA6D3E9A684
+23:35:41.650 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on BCCE7F5C-FA8E-4335-93CB-AAA6D3E9A684, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:55793
+23:35:42.304 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Start] Perform XCUITest driver status check on BCCE7F5C-FA8E-4335-93CB-AAA6D3E9A684
+23:35:42.305 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on BCCE7F5C-FA8E-4335-93CB-AAA6D3E9A684, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:55793
+23:35:42.940 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Start] Perform XCUITest driver status check on BCCE7F5C-FA8E-4335-93CB-AAA6D3E9A684
+23:35:42.942 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on BCCE7F5C-FA8E-4335-93CB-AAA6D3E9A684, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:55793
+23:35:43.592 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Start] Perform XCUITest driver status check on BCCE7F5C-FA8E-4335-93CB-AAA6D3E9A684
+23:35:43.594 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on BCCE7F5C-FA8E-4335-93CB-AAA6D3E9A684, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:55793
+23:35:44.210 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Start] Perform XCUITest driver status check on BCCE7F5C-FA8E-4335-93CB-AAA6D3E9A684
+23:35:44.211 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on BCCE7F5C-FA8E-4335-93CB-AAA6D3E9A684, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:55793
+23:35:44.847 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Start] Perform XCUITest driver status check on BCCE7F5C-FA8E-4335-93CB-AAA6D3E9A684
+23:35:44.848 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on BCCE7F5C-FA8E-4335-93CB-AAA6D3E9A684, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:55793
+23:35:45.499 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Start] Perform XCUITest driver status check on BCCE7F5C-FA8E-4335-93CB-AAA6D3E9A684
+23:35:45.500 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on BCCE7F5C-FA8E-4335-93CB-AAA6D3E9A684, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:55793
+23:35:46.159 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Start] Perform XCUITest driver status check on BCCE7F5C-FA8E-4335-93CB-AAA6D3E9A684
+23:35:46.160 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on BCCE7F5C-FA8E-4335-93CB-AAA6D3E9A684, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:55793
+23:35:46.805 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Start] Perform XCUITest driver status check on BCCE7F5C-FA8E-4335-93CB-AAA6D3E9A684
+23:35:46.807 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on BCCE7F5C-FA8E-4335-93CB-AAA6D3E9A684, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:55793
+23:35:47.452 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Start] Perform XCUITest driver status check on BCCE7F5C-FA8E-4335-93CB-AAA6D3E9A684
+23:35:47.453 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on BCCE7F5C-FA8E-4335-93CB-AAA6D3E9A684, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:55793
+23:35:48.102 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Start] Perform XCUITest driver status check on BCCE7F5C-FA8E-4335-93CB-AAA6D3E9A684
+23:35:48.104 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on BCCE7F5C-FA8E-4335-93CB-AAA6D3E9A684, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:55793
+23:35:48.752 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Start] Perform XCUITest driver status check on BCCE7F5C-FA8E-4335-93CB-AAA6D3E9A684
+23:35:48.754 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on BCCE7F5C-FA8E-4335-93CB-AAA6D3E9A684, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:55793
+23:35:49.321 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Start] Perform XCUITest driver status check on BCCE7F5C-FA8E-4335-93CB-AAA6D3E9A684
+23:35:49.324 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on BCCE7F5C-FA8E-4335-93CB-AAA6D3E9A684, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:55793
+23:35:50.280 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Start] Perform XCUITest driver status check on BCCE7F5C-FA8E-4335-93CB-AAA6D3E9A684
+23:35:50.282 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on BCCE7F5C-FA8E-4335-93CB-AAA6D3E9A684, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:55793
+23:35:50.876 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Start] Perform XCUITest driver status check on BCCE7F5C-FA8E-4335-93CB-AAA6D3E9A684
+23:35:50.878 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on BCCE7F5C-FA8E-4335-93CB-AAA6D3E9A684, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:55793
+23:35:51.527 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Start] Perform XCUITest driver status check on BCCE7F5C-FA8E-4335-93CB-AAA6D3E9A684
+23:35:51.528 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on BCCE7F5C-FA8E-4335-93CB-AAA6D3E9A684, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:55793
+23:35:52.154 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Start] Perform XCUITest driver status check on BCCE7F5C-FA8E-4335-93CB-AAA6D3E9A684
+23:35:52.155 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on BCCE7F5C-FA8E-4335-93CB-AAA6D3E9A684, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:55793
+23:35:52.806 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Start] Perform XCUITest driver status check on BCCE7F5C-FA8E-4335-93CB-AAA6D3E9A684
+23:35:52.807 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on BCCE7F5C-FA8E-4335-93CB-AAA6D3E9A684, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:55793
+23:35:53.451 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Start] Perform XCUITest driver status check on BCCE7F5C-FA8E-4335-93CB-AAA6D3E9A684
+23:35:53.457 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on BCCE7F5C-FA8E-4335-93CB-AAA6D3E9A684, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:55793
+23:35:54.104 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Start] Perform XCUITest driver status check on BCCE7F5C-FA8E-4335-93CB-AAA6D3E9A684
+23:35:54.106 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on BCCE7F5C-FA8E-4335-93CB-AAA6D3E9A684, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:55793
+23:35:54.753 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Start] Perform XCUITest driver status check on BCCE7F5C-FA8E-4335-93CB-AAA6D3E9A684
+23:35:54.754 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on BCCE7F5C-FA8E-4335-93CB-AAA6D3E9A684, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:55793
+23:35:55.402 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Start] Perform XCUITest driver status check on BCCE7F5C-FA8E-4335-93CB-AAA6D3E9A684
+23:35:55.403 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on BCCE7F5C-FA8E-4335-93CB-AAA6D3E9A684, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:55793
+23:35:56.054 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Start] Perform XCUITest driver status check on BCCE7F5C-FA8E-4335-93CB-AAA6D3E9A684
+23:35:56.055 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on BCCE7F5C-FA8E-4335-93CB-AAA6D3E9A684, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:55793
+23:35:56.711 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Start] Perform XCUITest driver status check on BCCE7F5C-FA8E-4335-93CB-AAA6D3E9A684
+23:35:56.713 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on BCCE7F5C-FA8E-4335-93CB-AAA6D3E9A684, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:55793
+23:35:57.344 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Start] Perform XCUITest driver status check on BCCE7F5C-FA8E-4335-93CB-AAA6D3E9A684
+23:35:57.345 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on BCCE7F5C-FA8E-4335-93CB-AAA6D3E9A684, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:55793
+23:35:58.097 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Start] Perform XCUITest driver status check on BCCE7F5C-FA8E-4335-93CB-AAA6D3E9A684
+23:35:58.103 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on BCCE7F5C-FA8E-4335-93CB-AAA6D3E9A684, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:55793
+23:35:58.766 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Start] Perform XCUITest driver status check on BCCE7F5C-FA8E-4335-93CB-AAA6D3E9A684
+23:35:58.787 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on BCCE7F5C-FA8E-4335-93CB-AAA6D3E9A684, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:55793
+23:35:59.384 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Start] Perform XCUITest driver status check on BCCE7F5C-FA8E-4335-93CB-AAA6D3E9A684
+23:35:59.386 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on BCCE7F5C-FA8E-4335-93CB-AAA6D3E9A684, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:55793
+23:36:00.085 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Start] Perform XCUITest driver status check on BCCE7F5C-FA8E-4335-93CB-AAA6D3E9A684
+23:36:00.106 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on BCCE7F5C-FA8E-4335-93CB-AAA6D3E9A684, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:55793
+23:36:00.716 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Start] Perform XCUITest driver status check on BCCE7F5C-FA8E-4335-93CB-AAA6D3E9A684
+23:36:00.717 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on BCCE7F5C-FA8E-4335-93CB-AAA6D3E9A684, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:55793
+23:36:01.306 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Start] Perform XCUITest driver status check on BCCE7F5C-FA8E-4335-93CB-AAA6D3E9A684
+23:36:01.308 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on BCCE7F5C-FA8E-4335-93CB-AAA6D3E9A684, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:55793
+23:36:01.875 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Start] Perform XCUITest driver status check on BCCE7F5C-FA8E-4335-93CB-AAA6D3E9A684
+23:36:01.877 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on BCCE7F5C-FA8E-4335-93CB-AAA6D3E9A684, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:55793
+23:36:02.527 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Start] Perform XCUITest driver status check on BCCE7F5C-FA8E-4335-93CB-AAA6D3E9A684
+23:36:02.529 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on BCCE7F5C-FA8E-4335-93CB-AAA6D3E9A684, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:55793
+23:36:03.170 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Start] Perform XCUITest driver status check on BCCE7F5C-FA8E-4335-93CB-AAA6D3E9A684
+23:36:03.173 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on BCCE7F5C-FA8E-4335-93CB-AAA6D3E9A684, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:55793
+23:36:03.806 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Start] Perform XCUITest driver status check on BCCE7F5C-FA8E-4335-93CB-AAA6D3E9A684
+23:36:03.869 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Done] Perform XCUITest driver status check on BCCE7F5C-FA8E-4335-93CB-AAA6D3E9A684
+23:36:04.129 [ INFO] maestro.cli.runner.TestSuiteInteractor.runFlow:  Running flow polish-stamp
+23:36:04.198 [ INFO] maestro.Maestro.cachedDeviceInfo_delegate$lambda$0: Getting device info
+23:36:04.544 [ INFO] maestro.Maestro.cachedDeviceInfo_delegate$lambda$0: Got device info: DeviceInfo(platform=IOS, widthPixels=1179, heightPixels=2556, widthGrid=393, heightGrid=852)
+23:36:04.770 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandStart: Define variables RUNNING
+23:36:04.776 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandFinished: Define variables COMPLETED
+23:36:04.777 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandStart: Apply configuration RUNNING
+23:36:04.778 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandFinished: Apply configuration COMPLETED
+23:36:04.779 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandStart: Open ${HOME_URL} RUNNING
+23:36:07.963 [ INFO] maestro.Maestro.openLink: Opening link http://127.0.0.1:5173/mobile?mobileNav=tabs&nativeShell=expo for app: com.apple.mobilesafari with autoVerify config as false
+23:36:07.967 [ INFO] util.CommandLineUtils.runCommand: Running command line operation: [xcrun, simctl, openurl, BCCE7F5C-FA8E-4335-93CB-AAA6D3E9A684, http://127.0.0.1:5173/mobile?mobileNav=tabs&nativeShell=expo] with {}
+23:36:09.056 [ INFO] device.IOSDevice.invoke-F9mIFpk: Waiting for animation to end with timeout 3000
+23:36:10.350 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandFinished: Open ${HOME_URL} COMPLETED
+23:36:10.352 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandStart: Assert that "Continue without an account|Try a sample drawing|.*Sample floor plan.*" is visible RUNNING
+23:36:28.652 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandFinished: Assert that "Continue without an account|Try a sample drawing|.*Sample floor plan.*" is visible COMPLETED
+23:36:28.691 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandStart: Run flow when "Continue without an account" is visible RUNNING
+23:36:30.019 [ INFO] maestro.orchestra.Orchestra.executeCommands: [Command execution] CommandSkipped: null
+23:36:30.019 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandFinished: Run flow when "Continue without an account" is visible SKIPPED
+23:36:30.020 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandStart: Tap on "Try a sample drawing|.*Sample floor plan.*" RUNNING
+23:36:31.150 [ INFO] maestro.Maestro.tap-HgV9Ck0: Tapping on element:  UiElement(treeNode=TreeNode(attributes={accessibilityText=More Sample floor plan.pdf On this device · 1 min ago · 3.1 KB, title=, value=, text=, hintText=, resource-id=, bounds=[11,231][382,301], enabled=true, focused=true, selected=false, checked=false}, children=[], clickable=null, enabled=true, focused=true, checked=false, selected=false), bounds=Bounds(x=11, y=231, width=371, height=70))
+23:36:31.282 [ INFO] device.IOSDevice.invoke-F9mIFpk: Waiting for animation to end with timeout 3000
+23:36:31.589 [ INFO] maestro.Maestro.tap-HgV9Ck0: Tap aimed via trusted pre-wait hierarchy (null settle, no recent scroll)
+23:36:31.606 [ INFO] maestro.Maestro.screenshotBasedTap-ogj28Uc: Try tapping at (196, 266) using hierarchy based logic for wait
+23:36:31.623 [TRACE] maestro.utils.ScreenshotUtils.takeScreenshot: Taking screenshot to byte array
+23:36:31.624 [TRACE] maestro.utils.ScreenshotUtils.takeScreenshot: Taking screenshot to output sink
+23:36:35.775 [ INFO] device.IOSDevice.invoke-F9mIFpk: Waiting for animation to end with timeout 3000
+23:36:40.089 [ INFO] maestro.Maestro.screenshotBasedTap-ogj28Uc: Something have changed in the UI judging by view hierarchy. Proceed.
+23:36:40.091 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandFinished: Tap on "Try a sample drawing|.*Sample floor plan.*" COMPLETED
+23:36:40.092 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandStart: Assert that "Insert" is visible RUNNING
+23:36:40.591 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandFinished: Assert that "Insert" is visible COMPLETED
+23:36:40.664 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandStart: Wait for animation to end within 6000 ms RUNNING
+23:36:40.678 [ INFO] maestro.Maestro.waitForAnimationToEnd$lambda$54: Waiting for animation to end with timeout 6000
+23:36:40.680 [TRACE] maestro.utils.ScreenshotUtils.takeScreenshot: Taking screenshot to byte array
+23:36:40.681 [TRACE] maestro.utils.ScreenshotUtils.takeScreenshot: Taking screenshot to output sink
+23:36:42.042 [TRACE] maestro.utils.ScreenshotUtils.takeScreenshot: Taking screenshot to byte array
+23:36:42.045 [TRACE] maestro.utils.ScreenshotUtils.takeScreenshot: Taking screenshot to output sink
+23:36:50.554 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandFinished: Wait for animation to end within 6000 ms COMPLETED
+23:36:50.560 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandStart: Tap on "Insert" RUNNING
+23:36:51.069 [ INFO] maestro.Maestro.tap-HgV9Ck0: Tapping on element:  UiElement(treeNode=TreeNode(attributes={accessibilityText=Insert, title=, value=0, text=0, hintText=, resource-id=, bounds=[3,360][32,388], enabled=true, focused=true, selected=false, checked=false}, children=[], clickable=null, enabled=true, focused=true, checked=false, selected=false), bounds=Bounds(x=3, y=360, width=29, height=28))
+23:36:51.072 [ INFO] device.IOSDevice.invoke-F9mIFpk: Waiting for animation to end with timeout 3000
+23:36:51.428 [ INFO] maestro.Maestro.tap-HgV9Ck0: Tap aimed via trusted pre-wait hierarchy (null settle, no recent scroll)
+23:36:51.430 [ INFO] maestro.Maestro.screenshotBasedTap-ogj28Uc: Try tapping at (17, 374) using hierarchy based logic for wait
+23:36:51.431 [TRACE] maestro.utils.ScreenshotUtils.takeScreenshot: Taking screenshot to byte array
+23:36:51.431 [TRACE] maestro.utils.ScreenshotUtils.takeScreenshot: Taking screenshot to output sink
+23:36:52.671 [ INFO] device.IOSDevice.invoke-F9mIFpk: Waiting for animation to end with timeout 3000
+23:36:53.033 [ INFO] maestro.Maestro.screenshotBasedTap-ogj28Uc: Something have changed in the UI judging by view hierarchy. Proceed.
+23:36:53.034 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandFinished: Tap on "Insert" COMPLETED
+23:36:53.034 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandStart: Tap on "Stamp" RUNNING
+23:36:53.544 [ INFO] maestro.Maestro.tap-HgV9Ck0: Tapping on element:  UiElement(treeNode=TreeNode(attributes={accessibilityText=Stamp, title=, value=0, text=0, hintText=, resource-id=, bounds=[3,601][32,629], enabled=true, focused=true, selected=false, checked=false}, children=[], clickable=null, enabled=true, focused=true, checked=false, selected=false), bounds=Bounds(x=3, y=601, width=29, height=28))
+23:36:53.591 [ INFO] device.IOSDevice.invoke-F9mIFpk: Waiting for animation to end with timeout 3000
+23:36:54.001 [ INFO] maestro.Maestro.tap-HgV9Ck0: Tap aimed via trusted pre-wait hierarchy (null settle, no recent scroll)
+23:36:54.006 [ INFO] maestro.Maestro.screenshotBasedTap-ogj28Uc: Try tapping at (17, 615) using hierarchy based logic for wait
+23:36:54.007 [TRACE] maestro.utils.ScreenshotUtils.takeScreenshot: Taking screenshot to byte array
+23:36:54.007 [TRACE] maestro.utils.ScreenshotUtils.takeScreenshot: Taking screenshot to output sink
+23:36:54.861 [ INFO] device.IOSDevice.invoke-F9mIFpk: Waiting for animation to end with timeout 3000
+23:36:55.301 [ INFO] maestro.Maestro.screenshotBasedTap-ogj28Uc: Something have changed in the UI judging by view hierarchy. Proceed.
+23:36:55.303 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandFinished: Tap on "Stamp" COMPLETED
+23:36:55.310 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandStart: Wait for animation to end within 3000 ms RUNNING
+23:36:55.312 [ INFO] maestro.Maestro.waitForAnimationToEnd$lambda$54: Waiting for animation to end with timeout 3000
+23:36:55.312 [TRACE] maestro.utils.ScreenshotUtils.takeScreenshot: Taking screenshot to byte array
+23:36:55.312 [TRACE] maestro.utils.ScreenshotUtils.takeScreenshot: Taking screenshot to output sink
+23:36:55.590 [TRACE] maestro.utils.ScreenshotUtils.takeScreenshot: Taking screenshot to byte array
+23:36:55.591 [TRACE] maestro.utils.ScreenshotUtils.takeScreenshot: Taking screenshot to output sink
+23:36:57.097 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandFinished: Wait for animation to end within 3000 ms COMPLETED
+23:36:57.103 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandStart: Take screenshot polish-08-stamp-card RUNNING
+23:36:57.187 [ INFO] maestro.Maestro.takeScreenshot: Taking screenshot
+23:36:57.189 [TRACE] maestro.utils.ScreenshotUtils.takeScreenshot: Taking screenshot to output sink
+23:36:57.436 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandFinished: Take screenshot polish-08-stamp-card COMPLETED

@@ -1,0 +1,84 @@
+00:12:56.519 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on 2BFFF634-9D40-4160-81BD-A1880E793230, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:54592
+00:12:56.520 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on 2BFFF634-9D40-4160-81BD-A1880E793230, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:54592
+00:12:57.187 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on 2BFFF634-9D40-4160-81BD-A1880E793230, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:54592
+00:12:57.774 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on 2BFFF634-9D40-4160-81BD-A1880E793230, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:54592
+00:12:58.433 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on 2BFFF634-9D40-4160-81BD-A1880E793230, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:54592
+00:12:58.983 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on 2BFFF634-9D40-4160-81BD-A1880E793230, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:54592
+00:12:59.634 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on 2BFFF634-9D40-4160-81BD-A1880E793230, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:54592
+00:13:00.226 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on 2BFFF634-9D40-4160-81BD-A1880E793230, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:54592
+00:13:00.873 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on 2BFFF634-9D40-4160-81BD-A1880E793230, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:54592
+00:13:01.530 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on 2BFFF634-9D40-4160-81BD-A1880E793230, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:54592
+00:13:02.178 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on 2BFFF634-9D40-4160-81BD-A1880E793230, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:54592
+00:13:02.826 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on 2BFFF634-9D40-4160-81BD-A1880E793230, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:54592
+00:13:03.481 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on 2BFFF634-9D40-4160-81BD-A1880E793230, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:54592
+00:13:04.139 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on 2BFFF634-9D40-4160-81BD-A1880E793230, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:54592
+00:13:04.748 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on 2BFFF634-9D40-4160-81BD-A1880E793230, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:54592
+00:13:05.390 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on 2BFFF634-9D40-4160-81BD-A1880E793230, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:54592
+00:13:05.983 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on 2BFFF634-9D40-4160-81BD-A1880E793230, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:54592
+00:13:06.628 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on 2BFFF634-9D40-4160-81BD-A1880E793230, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:54592
+00:13:07.228 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on 2BFFF634-9D40-4160-81BD-A1880E793230, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:54592
+00:13:07.859 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on 2BFFF634-9D40-4160-81BD-A1880E793230, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:54592
+00:13:08.361 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on 2BFFF634-9D40-4160-81BD-A1880E793230, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:54592
+00:13:08.987 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on 2BFFF634-9D40-4160-81BD-A1880E793230, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:54592
+00:13:09.631 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on 2BFFF634-9D40-4160-81BD-A1880E793230, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:54592
+00:13:10.295 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on 2BFFF634-9D40-4160-81BD-A1880E793230, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:54592
+00:13:10.906 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on 2BFFF634-9D40-4160-81BD-A1880E793230, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:54592
+00:13:11.461 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on 2BFFF634-9D40-4160-81BD-A1880E793230, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:54592
+00:13:12.123 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on 2BFFF634-9D40-4160-81BD-A1880E793230, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:54592
+00:13:12.785 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on 2BFFF634-9D40-4160-81BD-A1880E793230, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:54592
+00:13:13.394 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on 2BFFF634-9D40-4160-81BD-A1880E793230, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:54592
+00:13:14.063 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on 2BFFF634-9D40-4160-81BD-A1880E793230, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:54592
+00:13:14.679 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on 2BFFF634-9D40-4160-81BD-A1880E793230, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:54592
+00:13:15.330 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on 2BFFF634-9D40-4160-81BD-A1880E793230, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:54592
+00:13:15.950 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on 2BFFF634-9D40-4160-81BD-A1880E793230, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:54592
+00:13:16.579 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on 2BFFF634-9D40-4160-81BD-A1880E793230, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:54592
+00:13:17.280 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on 2BFFF634-9D40-4160-81BD-A1880E793230, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:54592
+00:13:18.176 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on 2BFFF634-9D40-4160-81BD-A1880E793230, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:54592
+00:13:18.908 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on 2BFFF634-9D40-4160-81BD-A1880E793230, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:54592
+00:13:19.641 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on 2BFFF634-9D40-4160-81BD-A1880E793230, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:54592
+00:13:20.299 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on 2BFFF634-9D40-4160-81BD-A1880E793230, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:54592
+00:13:20.972 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on 2BFFF634-9D40-4160-81BD-A1880E793230, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:54592
+00:13:21.604 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on 2BFFF634-9D40-4160-81BD-A1880E793230, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:54592
+00:13:22.261 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on 2BFFF634-9D40-4160-81BD-A1880E793230, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:54592
+00:13:22.911 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on 2BFFF634-9D40-4160-81BD-A1880E793230, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:54592
+00:13:23.599 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on 2BFFF634-9D40-4160-81BD-A1880E793230, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:54592
+00:13:24.356 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on 2BFFF634-9D40-4160-81BD-A1880E793230, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:54592
+00:13:25.136 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on 2BFFF634-9D40-4160-81BD-A1880E793230, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:54592
+00:13:26.007 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on 2BFFF634-9D40-4160-81BD-A1880E793230, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:54592
+00:13:26.613 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on 2BFFF634-9D40-4160-81BD-A1880E793230, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:54592
+00:13:27.192 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on 2BFFF634-9D40-4160-81BD-A1880E793230, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:54592
+00:13:27.841 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on 2BFFF634-9D40-4160-81BD-A1880E793230, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:54592
+00:13:28.490 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on 2BFFF634-9D40-4160-81BD-A1880E793230, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:54592
+00:13:29.115 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on 2BFFF634-9D40-4160-81BD-A1880E793230, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:54592
+00:13:30.469 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandStart: Define variables RUNNING
+00:13:30.472 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandFinished: Define variables COMPLETED
+00:13:30.473 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandStart: Apply configuration RUNNING
+00:13:30.474 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandFinished: Apply configuration COMPLETED
+00:13:30.474 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandStart: Open ${HOME_URL} RUNNING
+00:13:36.454 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandFinished: Open ${HOME_URL} COMPLETED
+00:13:36.456 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandStart: Assert that "Welcome back" is visible RUNNING
+00:13:48.223 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandFinished: Assert that "Welcome back" is visible COMPLETED
+00:13:48.245 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandStart: Tap on "you@example.com" RUNNING
+00:13:58.565 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandFinished: Tap on "you@example.com" COMPLETED
+00:13:58.569 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandStart: Wait for animation to end within 3000 ms RUNNING
+00:14:02.677 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandFinished: Wait for animation to end within 3000 ms COMPLETED
+00:14:02.684 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandStart: Take screenshot polish-01-email RUNNING
+00:14:02.895 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandFinished: Take screenshot polish-01-email COMPLETED
+00:14:02.896 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandStart: Tap on Below "Forgot password.*", Index: 0 RUNNING
+00:14:05.640 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandFinished: Tap on Below "Forgot password.*", Index: 0 COMPLETED
+00:14:05.640 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandStart: Wait for animation to end within 3000 ms RUNNING
+00:14:06.460 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandFinished: Wait for animation to end within 3000 ms COMPLETED
+00:14:06.461 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandStart: Take screenshot polish-02-password RUNNING
+00:14:06.585 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandFinished: Take screenshot polish-02-password COMPLETED
+00:14:06.586 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandStart: Assert that (Optional) "never shown, a plain wait" is visible RUNNING
+00:14:13.474 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandFinished: Assert that (Optional) "never shown, a plain wait" is visible WARNED
+00:14:13.474 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandStart: Tap on "you@example.com" RUNNING
+00:14:15.276 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandFinished: Tap on "you@example.com" COMPLETED
+00:14:15.277 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandStart: Assert that (Optional) "never shown, a plain wait" is visible RUNNING
+00:14:22.305 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandFinished: Assert that (Optional) "never shown, a plain wait" is visible WARNED
+00:14:22.306 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandStart: Tap on point (24%,57%) RUNNING
+00:14:24.437 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandFinished: Tap on point (24%,57%) COMPLETED
+00:14:24.437 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandStart: Assert that (Optional) "never shown, a plain wait" is visible RUNNING
+00:14:31.352 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandFinished: Assert that (Optional) "never shown, a plain wait" is visible WARNED
+00:14:31.352 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandStart: Take screenshot polish-02b-next-arrow RUNNING
+00:14:31.463 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandFinished: Take screenshot polish-02b-next-arrow COMPLETED

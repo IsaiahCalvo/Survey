@@ -1,0 +1,6 @@
+
+Waiting for flows to complete...
+[Failed] polish-stamp (1m 56s) (Assertion is false: "Continue without an account|Try a sample drawing|Sample floor plan.*" is visible)
+
+1/1 Flow Failed
+

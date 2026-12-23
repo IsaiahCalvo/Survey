@@ -1,0 +1,17 @@
+Xcode 16.4
+Build version 16F6
+Booting iPhone 16 on iOS 26.2 (BCCE7F5C-FA8E-4335-93CB-AAA6D3E9A684)
+npm install exit 0
+dev server: / -> 200, test pdf -> 200
+maestro 2.14.0
+booted
+shot base-01-safari-home
+shot base-02-safari-document
+== flow polish-form
+flow polish-form exit 0
+== flow polish-drawing
+flow polish-drawing exit 0
+== flow polish-stamp
+flow polish-stamp exit 0
+== flow polish-pages
+flow polish-pages exit 0

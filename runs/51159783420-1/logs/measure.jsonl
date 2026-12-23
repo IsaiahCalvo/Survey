@@ -1,0 +1,13 @@
+{"kind":"page","at":24590,"top":134,"ink":0}
+{"kind":"page","at":25552,"top":134,"ink":30}
+{"kind":"field","at":25724,"when":100,"label":"you@example.com","top":103,"bottom":147,"keyboardTop":695,"keyboard":0,"pageMoved":0}
+{"kind":"field","at":25915,"when":300,"label":"you@example.com","top":103,"bottom":147,"keyboardTop":695,"keyboard":0,"pageMoved":0}
+{"kind":"field","at":26813,"when":1200,"label":"you@example.com","top":103,"bottom":147,"keyboardTop":695,"keyboard":0,"pageMoved":0}
+{"kind":"field","at":45820,"when":100,"label":"INPUT","top":191,"bottom":235,"keyboardTop":358,"keyboard":337,"pageMoved":0}
+{"kind":"field","at":46019,"when":300,"label":"INPUT","top":191,"bottom":235,"keyboardTop":358,"keyboard":337,"pageMoved":0}
+{"kind":"field","at":46919,"when":1200,"label":"INPUT","top":149.3,"bottom":193.3,"keyboardTop":358,"keyboard":316,"pageMoved":41.7}
+{"kind":"page","at":68407,"top":241,"ink":0}
+{"kind":"page","at":69414,"top":241,"ink":150}
+{"kind":"page","at":81638,"top":240,"ink":150}
+{"kind":"open","at":17397,"after":13900}
+{"kind":"page","at":39534,"top":95,"ink":12}

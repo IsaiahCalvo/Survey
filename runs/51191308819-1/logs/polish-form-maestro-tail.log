@@ -1,0 +1,119 @@
+23:14:46.962 [ INFO] maestro.cli.report.TestDebugReporter.logSystemInfo: Debug output path: /Users/runner/work/_temp/ios-sim-out/maestro/polish-form/debug
+23:14:46.966 [ INFO] MAESTRO.logSystemInfo: ---- System Info ----
+23:14:46.967 [ INFO] MAESTRO.logSystemInfo: Maestro Version: 2.14.0
+23:14:46.967 [ INFO] MAESTRO.logSystemInfo: CI: github
+23:14:46.968 [ INFO] MAESTRO.logSystemInfo: OS Name: Mac OS X
+23:14:46.968 [ INFO] MAESTRO.logSystemInfo: OS Version: 15.8.3
+23:14:46.968 [ INFO] MAESTRO.logSystemInfo: Architecture: aarch64
+23:14:46.969 [ INFO] MAESTRO.logSystemInfo: Java Version: 17
+23:14:47.087 [ INFO] MAESTRO.logSystemInfo: Xcode Version: 16.4
+23:14:47.097 [ INFO] MAESTRO.logSystemInfo: Flutter Version: Undefined
+23:14:47.114 [ INFO] MAESTRO.logSystemInfo: Flutter Channel: Undefined
+23:14:47.114 [ INFO] MAESTRO.logSystemInfo: ---------------------
+23:14:50.429 [ INFO] maestro.cli.command.TestCommand.runShardSuite: [shard 1] Selected device 5C2B575E-047C-4947-A397-5AEE213FC24B using port 53612 with execution plan ExecutionPlan(flowsToRun=[/Users/runner/work/Survey/Survey/.github/ios-sim/flows/polish-form.yaml], sequence=FlowSequence(flows=[], continueOnFailure=true), workspaceConfig=WorkspaceConfig(flows=null, includeTags=null, excludeTags=null, executionOrder=null, baselineBranch=null, notifications=null, disableRetries=false, platform=PlatformConfiguration(android=AndroidConfiguration(disableAnimations=null), ios=IOSConfiguration(disableAnimations=null, snapshotKeyHonorModalViews=null)), testOutputDir=null))
+23:14:51.601 [TRACE] ios.xctest.XCTestIOSDevice.open: Opening a connection
+23:14:51.602 [TRACE] xcuitest.XCTestDriverClient.restartXCTestRunner: Restarting XCTest Runner (uninstalling, installing and starting)
+23:14:51.603 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Start] Perform XCUITest driver status check on 5C2B575E-047C-4947-A397-5AEE213FC24B
+23:14:51.608 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on 5C2B575E-047C-4947-A397-5AEE213FC24B, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:53612
+23:14:51.608 [TRACE] xcuitest.XCTestDriverClient.restartXCTestRunner: XCTest Runner uninstalled, will install and start it
+23:14:51.608 [ INFO] xcuitest.installer.LocalXCTestInstaller.start$lambda$3: start()
+23:14:51.608 [ INFO] xcuitest.installer.LocalXCTestInstaller.start$lambda$3: [Start] Install XCUITest runner on 5C2B575E-047C-4947-A397-5AEE213FC24B
+23:14:51.608 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Start] Perform XCUITest driver status check on 5C2B575E-047C-4947-A397-5AEE213FC24B
+23:14:51.609 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on 5C2B575E-047C-4947-A397-5AEE213FC24B, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:53612
+23:14:51.609 [ INFO] xcuitest.installer.IOSBuildProductsExtractor.extract: [Start] Writing build products
+23:14:51.671 [ INFO] xcuitest.installer.IOSBuildProductsExtractor.extract: [Done] Writing build products
+23:14:51.672 [ INFO] xcuitest.installer.IOSBuildProductsExtractor.extract: [Start] Writing maestro-driver-iosUITests-Runner app
+23:14:52.102 [ INFO] xcuitest.installer.IOSBuildProductsExtractor.extract: [Done] Writing maestro-driver-iosUITests-Runner app
+23:14:52.103 [ INFO] xcuitest.installer.IOSBuildProductsExtractor.extract: [Start] Writing maestro-driver-ios app
+23:14:52.122 [ INFO] xcuitest.installer.IOSBuildProductsExtractor.extract: [Done] Writing maestro-driver-ios app
+23:14:52.124 [ INFO] xcuitest.installer.LocalXCTestInstaller.startXCTestRunner: Installing driver with xcodebuild
+23:14:52.127 [ INFO] xcuitest.installer.LocalXCTestInstaller.startXCTestRunner: [Start] Running XcUITest with `xcodebuild test-without-building` with 53612 and config: IOSDriverConfig(prebuiltRunner=false, sourceDirectory=driver-iPhoneSimulator, context=CLI, snapshotKeyHonorModalViews=null)
+23:14:52.128 [ INFO] util.CommandLineUtils.runCommand: Running command line operation: [xcodebuild, test-without-building, -xctestrun, /var/folders/q5/xlpmsm3s0x30clpb_kxky0lr0000gn/T/5C2B575E-047C-4947-A397-5AEE213FC24B3387071857609177408/maestro-driver-ios-config.xctestrun, -destination, id=5C2B575E-047C-4947-A397-5AEE213FC24B, -derivedDataPath, /var/folders/q5/xlpmsm3s0x30clpb_kxky0lr0000gn/T/maestro_xctestrunner_xcodebuild_output16059817917620391072] with {TEST_RUNNER_PORT=53612}
+23:14:52.135 [ INFO] xcuitest.installer.LocalXCTestInstaller.startXCTestRunner: [Done] Running XcUITest with `xcodebuild test-without-building`
+23:14:52.137 [ INFO] xcuitest.installer.LocalXCTestInstaller.start$lambda$3: [Done] Install XCUITest runner on 5C2B575E-047C-4947-A397-5AEE213FC24B
+23:14:52.137 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Start] Perform XCUITest driver status check on 5C2B575E-047C-4947-A397-5AEE213FC24B
+23:14:52.138 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on 5C2B575E-047C-4947-A397-5AEE213FC24B, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:53612
+23:14:52.779 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Start] Perform XCUITest driver status check on 5C2B575E-047C-4947-A397-5AEE213FC24B
+23:14:52.780 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on 5C2B575E-047C-4947-A397-5AEE213FC24B, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:53612
+23:14:53.417 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Start] Perform XCUITest driver status check on 5C2B575E-047C-4947-A397-5AEE213FC24B
+23:14:53.418 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on 5C2B575E-047C-4947-A397-5AEE213FC24B, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:53612
+23:14:54.068 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Start] Perform XCUITest driver status check on 5C2B575E-047C-4947-A397-5AEE213FC24B
+23:14:54.069 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on 5C2B575E-047C-4947-A397-5AEE213FC24B, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:53612
+23:14:54.665 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Start] Perform XCUITest driver status check on 5C2B575E-047C-4947-A397-5AEE213FC24B
+23:14:54.667 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on 5C2B575E-047C-4947-A397-5AEE213FC24B, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:53612
+23:14:55.312 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Start] Perform XCUITest driver status check on 5C2B575E-047C-4947-A397-5AEE213FC24B
+23:14:55.316 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on 5C2B575E-047C-4947-A397-5AEE213FC24B, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:53612
+23:14:55.961 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Start] Perform XCUITest driver status check on 5C2B575E-047C-4947-A397-5AEE213FC24B
+23:14:55.963 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on 5C2B575E-047C-4947-A397-5AEE213FC24B, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:53612
+23:14:56.541 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Start] Perform XCUITest driver status check on 5C2B575E-047C-4947-A397-5AEE213FC24B
+23:14:56.542 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on 5C2B575E-047C-4947-A397-5AEE213FC24B, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:53612
+23:14:57.043 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Start] Perform XCUITest driver status check on 5C2B575E-047C-4947-A397-5AEE213FC24B
+23:14:57.044 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on 5C2B575E-047C-4947-A397-5AEE213FC24B, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:53612
+23:14:57.668 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Start] Perform XCUITest driver status check on 5C2B575E-047C-4947-A397-5AEE213FC24B
+23:14:57.670 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on 5C2B575E-047C-4947-A397-5AEE213FC24B, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:53612
+23:14:58.313 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Start] Perform XCUITest driver status check on 5C2B575E-047C-4947-A397-5AEE213FC24B
+23:14:58.314 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on 5C2B575E-047C-4947-A397-5AEE213FC24B, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:53612
+23:14:58.952 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Start] Perform XCUITest driver status check on 5C2B575E-047C-4947-A397-5AEE213FC24B
+23:14:58.955 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on 5C2B575E-047C-4947-A397-5AEE213FC24B, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:53612
+23:14:59.573 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Start] Perform XCUITest driver status check on 5C2B575E-047C-4947-A397-5AEE213FC24B
+23:14:59.576 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on 5C2B575E-047C-4947-A397-5AEE213FC24B, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:53612
+23:15:00.230 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Start] Perform XCUITest driver status check on 5C2B575E-047C-4947-A397-5AEE213FC24B
+23:15:00.256 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on 5C2B575E-047C-4947-A397-5AEE213FC24B, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:53612
+23:15:00.893 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Start] Perform XCUITest driver status check on 5C2B575E-047C-4947-A397-5AEE213FC24B
+23:15:00.896 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on 5C2B575E-047C-4947-A397-5AEE213FC24B, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:53612
+23:15:01.542 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Start] Perform XCUITest driver status check on 5C2B575E-047C-4947-A397-5AEE213FC24B
+23:15:01.544 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on 5C2B575E-047C-4947-A397-5AEE213FC24B, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:53612
+23:15:02.191 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Start] Perform XCUITest driver status check on 5C2B575E-047C-4947-A397-5AEE213FC24B
+23:15:02.192 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on 5C2B575E-047C-4947-A397-5AEE213FC24B, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:53612
+23:15:02.830 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Start] Perform XCUITest driver status check on 5C2B575E-047C-4947-A397-5AEE213FC24B
+23:15:02.832 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on 5C2B575E-047C-4947-A397-5AEE213FC24B, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:53612
+23:15:03.361 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Start] Perform XCUITest driver status check on 5C2B575E-047C-4947-A397-5AEE213FC24B
+23:15:03.420 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on 5C2B575E-047C-4947-A397-5AEE213FC24B, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:53612
+23:15:04.396 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Start] Perform XCUITest driver status check on 5C2B575E-047C-4947-A397-5AEE213FC24B
+23:15:04.527 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on 5C2B575E-047C-4947-A397-5AEE213FC24B, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:53612
+23:15:05.175 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Start] Perform XCUITest driver status check on 5C2B575E-047C-4947-A397-5AEE213FC24B
+23:15:05.176 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on 5C2B575E-047C-4947-A397-5AEE213FC24B, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:53612
+23:15:05.768 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Start] Perform XCUITest driver status check on 5C2B575E-047C-4947-A397-5AEE213FC24B
+23:15:05.776 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on 5C2B575E-047C-4947-A397-5AEE213FC24B, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:53612
+23:15:06.396 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Start] Perform XCUITest driver status check on 5C2B575E-047C-4947-A397-5AEE213FC24B
+23:15:06.397 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on 5C2B575E-047C-4947-A397-5AEE213FC24B, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:53612
+23:15:07.042 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Start] Perform XCUITest driver status check on 5C2B575E-047C-4947-A397-5AEE213FC24B
+23:15:07.043 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on 5C2B575E-047C-4947-A397-5AEE213FC24B, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:53612
+23:15:07.682 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Start] Perform XCUITest driver status check on 5C2B575E-047C-4947-A397-5AEE213FC24B
+23:15:07.685 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on 5C2B575E-047C-4947-A397-5AEE213FC24B, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:53612
+23:15:08.331 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Start] Perform XCUITest driver status check on 5C2B575E-047C-4947-A397-5AEE213FC24B
+23:15:08.336 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on 5C2B575E-047C-4947-A397-5AEE213FC24B, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:53612
+23:15:08.913 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Start] Perform XCUITest driver status check on 5C2B575E-047C-4947-A397-5AEE213FC24B
+23:15:08.920 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on 5C2B575E-047C-4947-A397-5AEE213FC24B, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:53612
+23:15:09.562 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Start] Perform XCUITest driver status check on 5C2B575E-047C-4947-A397-5AEE213FC24B
+23:15:09.577 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on 5C2B575E-047C-4947-A397-5AEE213FC24B, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:53612
+23:15:10.182 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Start] Perform XCUITest driver status check on 5C2B575E-047C-4947-A397-5AEE213FC24B
+23:15:10.183 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on 5C2B575E-047C-4947-A397-5AEE213FC24B, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:53612
+23:15:10.832 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Start] Perform XCUITest driver status check on 5C2B575E-047C-4947-A397-5AEE213FC24B
+23:15:10.833 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on 5C2B575E-047C-4947-A397-5AEE213FC24B, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:53612
+23:15:11.483 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Start] Perform XCUITest driver status check on 5C2B575E-047C-4947-A397-5AEE213FC24B
+23:15:11.484 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on 5C2B575E-047C-4947-A397-5AEE213FC24B, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:53612
+23:15:12.131 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Start] Perform XCUITest driver status check on 5C2B575E-047C-4947-A397-5AEE213FC24B
+23:15:12.136 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on 5C2B575E-047C-4947-A397-5AEE213FC24B, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:53612
+23:15:12.708 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Start] Perform XCUITest driver status check on 5C2B575E-047C-4947-A397-5AEE213FC24B
+23:15:12.718 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on 5C2B575E-047C-4947-A397-5AEE213FC24B, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:53612
+23:15:13.345 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Start] Perform XCUITest driver status check on 5C2B575E-047C-4947-A397-5AEE213FC24B
+23:15:13.391 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Done] Perform XCUITest driver status check on 5C2B575E-047C-4947-A397-5AEE213FC24B
+23:15:13.647 [ INFO] maestro.cli.runner.TestSuiteInteractor.runFlow:  Running flow polish-form
+23:15:13.706 [ INFO] maestro.Maestro.cachedDeviceInfo_delegate$lambda$0: Getting device info
+23:15:14.110 [ INFO] maestro.Maestro.cachedDeviceInfo_delegate$lambda$0: Got device info: DeviceInfo(platform=IOS, widthPixels=1179, heightPixels=2556, widthGrid=393, heightGrid=852)
+23:15:14.252 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandStart: Define variables RUNNING
+23:15:14.255 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandFinished: Define variables COMPLETED
+23:15:14.258 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandStart: Apply configuration RUNNING
+23:15:14.259 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandFinished: Apply configuration COMPLETED
+23:15:14.259 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandStart: Open ${HOME_URL} RUNNING
+23:15:16.101 [ INFO] maestro.Maestro.openLink: Opening link http://127.0.0.1:5173/mobile?mobileNav=tabs&nativeShell=expo for app: com.apple.mobilesafari with autoVerify config as false
+23:15:16.106 [ INFO] util.CommandLineUtils.runCommand: Running command line operation: [xcrun, simctl, openurl, 5C2B575E-047C-4947-A397-5AEE213FC24B, http://127.0.0.1:5173/mobile?mobileNav=tabs&nativeShell=expo] with {}
+23:15:18.012 [ INFO] device.IOSDevice.invoke-F9mIFpk: Waiting for animation to end with timeout 3000
+23:15:18.564 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandFinished: Open ${HOME_URL} COMPLETED
+23:15:18.566 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandStart: Assert that "Welcome back" is visible RUNNING
+23:16:49.341 [ERROR] maestro.orchestra.Orchestra.executeCommands: [Command execution] CommandFailed: Assertion is false: "Welcome back" is visible
+23:16:49.738 [ INFO] maestro.Maestro.takeScreenshot: Taking screenshot
+23:16:49.741 [TRACE] maestro.utils.ScreenshotUtils.takeScreenshot: Taking screenshot to output sink
+23:16:49.932 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandFinished: Assert that "Welcome back" is visible FAILED
+23:16:57.183 [ INFO] xcuitest.installer.LocalXCTestInstaller.close: [Start] Cleaning up the ui test runner files

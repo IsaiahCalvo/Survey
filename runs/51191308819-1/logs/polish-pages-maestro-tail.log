@@ -1,0 +1,256 @@
+23:18:16.135 [ INFO] maestro.cli.report.TestDebugReporter.logSystemInfo: Debug output path: /Users/runner/work/_temp/ios-sim-out/maestro/polish-pages/debug
+23:18:16.139 [ INFO] MAESTRO.logSystemInfo: ---- System Info ----
+23:18:16.139 [ INFO] MAESTRO.logSystemInfo: Maestro Version: 2.14.0
+23:18:16.140 [ INFO] MAESTRO.logSystemInfo: CI: github
+23:18:16.140 [ INFO] MAESTRO.logSystemInfo: OS Name: Mac OS X
+23:18:16.140 [ INFO] MAESTRO.logSystemInfo: OS Version: 15.8.3
+23:18:16.140 [ INFO] MAESTRO.logSystemInfo: Architecture: aarch64
+23:18:16.142 [ INFO] MAESTRO.logSystemInfo: Java Version: 17
+23:18:16.387 [ INFO] MAESTRO.logSystemInfo: Xcode Version: 16.4
+23:18:16.427 [ INFO] MAESTRO.logSystemInfo: Flutter Version: Undefined
+23:18:16.497 [ INFO] MAESTRO.logSystemInfo: Flutter Channel: Undefined
+23:18:16.497 [ INFO] MAESTRO.logSystemInfo: ---------------------
+23:18:22.507 [ INFO] maestro.cli.command.TestCommand.runShardSuite: [shard 1] Selected device 5C2B575E-047C-4947-A397-5AEE213FC24B using port 56163 with execution plan ExecutionPlan(flowsToRun=[/Users/runner/work/Survey/Survey/.github/ios-sim/flows/polish-pages.yaml], sequence=FlowSequence(flows=[], continueOnFailure=true), workspaceConfig=WorkspaceConfig(flows=null, includeTags=null, excludeTags=null, executionOrder=null, baselineBranch=null, notifications=null, disableRetries=false, platform=PlatformConfiguration(android=AndroidConfiguration(disableAnimations=null), ios=IOSConfiguration(disableAnimations=null, snapshotKeyHonorModalViews=null)), testOutputDir=null))
+23:18:24.307 [TRACE] ios.xctest.XCTestIOSDevice.open: Opening a connection
+23:18:24.307 [TRACE] xcuitest.XCTestDriverClient.restartXCTestRunner: Restarting XCTest Runner (uninstalling, installing and starting)
+23:18:24.308 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Start] Perform XCUITest driver status check on 5C2B575E-047C-4947-A397-5AEE213FC24B
+23:18:24.314 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on 5C2B575E-047C-4947-A397-5AEE213FC24B, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:56163
+23:18:24.315 [TRACE] xcuitest.XCTestDriverClient.restartXCTestRunner: XCTest Runner uninstalled, will install and start it
+23:18:24.315 [ INFO] xcuitest.installer.LocalXCTestInstaller.start$lambda$3: start()
+23:18:24.315 [ INFO] xcuitest.installer.LocalXCTestInstaller.start$lambda$3: [Start] Install XCUITest runner on 5C2B575E-047C-4947-A397-5AEE213FC24B
+23:18:24.315 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Start] Perform XCUITest driver status check on 5C2B575E-047C-4947-A397-5AEE213FC24B
+23:18:24.316 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on 5C2B575E-047C-4947-A397-5AEE213FC24B, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:56163
+23:18:24.316 [ INFO] xcuitest.installer.IOSBuildProductsExtractor.extract: [Start] Writing build products
+23:18:24.406 [ INFO] xcuitest.installer.IOSBuildProductsExtractor.extract: [Done] Writing build products
+23:18:24.407 [ INFO] xcuitest.installer.IOSBuildProductsExtractor.extract: [Start] Writing maestro-driver-iosUITests-Runner app
+23:18:24.917 [ INFO] xcuitest.installer.IOSBuildProductsExtractor.extract: [Done] Writing maestro-driver-iosUITests-Runner app
+23:18:24.918 [ INFO] xcuitest.installer.IOSBuildProductsExtractor.extract: [Start] Writing maestro-driver-ios app
+23:18:24.933 [ INFO] xcuitest.installer.IOSBuildProductsExtractor.extract: [Done] Writing maestro-driver-ios app
+23:18:24.935 [ INFO] xcuitest.installer.LocalXCTestInstaller.startXCTestRunner: Installing driver with xcodebuild
+23:18:24.940 [ INFO] xcuitest.installer.LocalXCTestInstaller.startXCTestRunner: [Start] Running XcUITest with `xcodebuild test-without-building` with 56163 and config: IOSDriverConfig(prebuiltRunner=false, sourceDirectory=driver-iPhoneSimulator, context=CLI, snapshotKeyHonorModalViews=null)
+23:18:24.942 [ INFO] util.CommandLineUtils.runCommand: Running command line operation: [xcodebuild, test-without-building, -xctestrun, /var/folders/q5/xlpmsm3s0x30clpb_kxky0lr0000gn/T/5C2B575E-047C-4947-A397-5AEE213FC24B7261590593507462522/maestro-driver-ios-config.xctestrun, -destination, id=5C2B575E-047C-4947-A397-5AEE213FC24B, -derivedDataPath, /var/folders/q5/xlpmsm3s0x30clpb_kxky0lr0000gn/T/maestro_xctestrunner_xcodebuild_output16310369782109598859] with {TEST_RUNNER_PORT=56163}
+23:18:24.987 [ INFO] xcuitest.installer.LocalXCTestInstaller.startXCTestRunner: [Done] Running XcUITest with `xcodebuild test-without-building`
+23:18:25.021 [ INFO] xcuitest.installer.LocalXCTestInstaller.start$lambda$3: [Done] Install XCUITest runner on 5C2B575E-047C-4947-A397-5AEE213FC24B
+23:18:25.021 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Start] Perform XCUITest driver status check on 5C2B575E-047C-4947-A397-5AEE213FC24B
+23:18:25.022 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on 5C2B575E-047C-4947-A397-5AEE213FC24B, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:56163
+23:18:25.624 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Start] Perform XCUITest driver status check on 5C2B575E-047C-4947-A397-5AEE213FC24B
+23:18:25.625 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on 5C2B575E-047C-4947-A397-5AEE213FC24B, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:56163
+23:18:26.198 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Start] Perform XCUITest driver status check on 5C2B575E-047C-4947-A397-5AEE213FC24B
+23:18:26.206 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on 5C2B575E-047C-4947-A397-5AEE213FC24B, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:56163
+23:18:26.901 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Start] Perform XCUITest driver status check on 5C2B575E-047C-4947-A397-5AEE213FC24B
+23:18:26.911 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on 5C2B575E-047C-4947-A397-5AEE213FC24B, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:56163
+23:18:27.555 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Start] Perform XCUITest driver status check on 5C2B575E-047C-4947-A397-5AEE213FC24B
+23:18:27.558 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on 5C2B575E-047C-4947-A397-5AEE213FC24B, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:56163
+23:18:28.417 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Start] Perform XCUITest driver status check on 5C2B575E-047C-4947-A397-5AEE213FC24B
+23:18:28.419 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on 5C2B575E-047C-4947-A397-5AEE213FC24B, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:56163
+23:18:29.091 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Start] Perform XCUITest driver status check on 5C2B575E-047C-4947-A397-5AEE213FC24B
+23:18:29.092 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on 5C2B575E-047C-4947-A397-5AEE213FC24B, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:56163
+23:18:29.692 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Start] Perform XCUITest driver status check on 5C2B575E-047C-4947-A397-5AEE213FC24B
+23:18:29.695 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on 5C2B575E-047C-4947-A397-5AEE213FC24B, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:56163
+23:18:30.356 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Start] Perform XCUITest driver status check on 5C2B575E-047C-4947-A397-5AEE213FC24B
+23:18:30.358 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on 5C2B575E-047C-4947-A397-5AEE213FC24B, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:56163
+23:18:31.112 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Start] Perform XCUITest driver status check on 5C2B575E-047C-4947-A397-5AEE213FC24B
+23:18:31.113 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on 5C2B575E-047C-4947-A397-5AEE213FC24B, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:56163
+23:18:31.686 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Start] Perform XCUITest driver status check on 5C2B575E-047C-4947-A397-5AEE213FC24B
+23:18:31.686 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on 5C2B575E-047C-4947-A397-5AEE213FC24B, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:56163
+23:18:32.336 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Start] Perform XCUITest driver status check on 5C2B575E-047C-4947-A397-5AEE213FC24B
+23:18:32.337 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on 5C2B575E-047C-4947-A397-5AEE213FC24B, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:56163
+23:18:33.003 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Start] Perform XCUITest driver status check on 5C2B575E-047C-4947-A397-5AEE213FC24B
+23:18:33.007 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on 5C2B575E-047C-4947-A397-5AEE213FC24B, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:56163
+23:18:33.657 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Start] Perform XCUITest driver status check on 5C2B575E-047C-4947-A397-5AEE213FC24B
+23:18:33.658 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on 5C2B575E-047C-4947-A397-5AEE213FC24B, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:56163
+23:18:34.311 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Start] Perform XCUITest driver status check on 5C2B575E-047C-4947-A397-5AEE213FC24B
+23:18:34.315 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on 5C2B575E-047C-4947-A397-5AEE213FC24B, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:56163
+23:18:34.935 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Start] Perform XCUITest driver status check on 5C2B575E-047C-4947-A397-5AEE213FC24B
+23:18:34.937 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on 5C2B575E-047C-4947-A397-5AEE213FC24B, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:56163
+23:18:35.580 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Start] Perform XCUITest driver status check on 5C2B575E-047C-4947-A397-5AEE213FC24B
+23:18:35.585 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on 5C2B575E-047C-4947-A397-5AEE213FC24B, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:56163
+23:18:36.228 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Start] Perform XCUITest driver status check on 5C2B575E-047C-4947-A397-5AEE213FC24B
+23:18:36.230 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on 5C2B575E-047C-4947-A397-5AEE213FC24B, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:56163
+23:18:36.903 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Start] Perform XCUITest driver status check on 5C2B575E-047C-4947-A397-5AEE213FC24B
+23:18:36.904 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on 5C2B575E-047C-4947-A397-5AEE213FC24B, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:56163
+23:18:37.542 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Start] Perform XCUITest driver status check on 5C2B575E-047C-4947-A397-5AEE213FC24B
+23:18:37.543 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on 5C2B575E-047C-4947-A397-5AEE213FC24B, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:56163
+23:18:38.208 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Start] Perform XCUITest driver status check on 5C2B575E-047C-4947-A397-5AEE213FC24B
+23:18:38.210 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on 5C2B575E-047C-4947-A397-5AEE213FC24B, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:56163
+23:18:38.861 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Start] Perform XCUITest driver status check on 5C2B575E-047C-4947-A397-5AEE213FC24B
+23:18:38.862 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on 5C2B575E-047C-4947-A397-5AEE213FC24B, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:56163
+23:18:39.483 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Start] Perform XCUITest driver status check on 5C2B575E-047C-4947-A397-5AEE213FC24B
+23:18:39.489 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on 5C2B575E-047C-4947-A397-5AEE213FC24B, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:56163
+23:18:40.039 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Start] Perform XCUITest driver status check on 5C2B575E-047C-4947-A397-5AEE213FC24B
+23:18:40.042 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on 5C2B575E-047C-4947-A397-5AEE213FC24B, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:56163
+23:18:40.684 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Start] Perform XCUITest driver status check on 5C2B575E-047C-4947-A397-5AEE213FC24B
+23:18:40.686 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on 5C2B575E-047C-4947-A397-5AEE213FC24B, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:56163
+23:18:41.334 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Start] Perform XCUITest driver status check on 5C2B575E-047C-4947-A397-5AEE213FC24B
+23:18:41.338 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on 5C2B575E-047C-4947-A397-5AEE213FC24B, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:56163
+23:18:41.943 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Start] Perform XCUITest driver status check on 5C2B575E-047C-4947-A397-5AEE213FC24B
+23:18:41.964 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on 5C2B575E-047C-4947-A397-5AEE213FC24B, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:56163
+23:18:42.614 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Start] Perform XCUITest driver status check on 5C2B575E-047C-4947-A397-5AEE213FC24B
+23:18:42.616 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on 5C2B575E-047C-4947-A397-5AEE213FC24B, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:56163
+23:18:43.254 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Start] Perform XCUITest driver status check on 5C2B575E-047C-4947-A397-5AEE213FC24B
+23:18:43.255 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on 5C2B575E-047C-4947-A397-5AEE213FC24B, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:56163
+23:18:43.889 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Start] Perform XCUITest driver status check on 5C2B575E-047C-4947-A397-5AEE213FC24B
+23:18:43.890 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on 5C2B575E-047C-4947-A397-5AEE213FC24B, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:56163
+23:18:44.540 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Start] Perform XCUITest driver status check on 5C2B575E-047C-4947-A397-5AEE213FC24B
+23:18:44.542 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on 5C2B575E-047C-4947-A397-5AEE213FC24B, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:56163
+23:18:45.401 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Start] Perform XCUITest driver status check on 5C2B575E-047C-4947-A397-5AEE213FC24B
+23:18:45.482 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on 5C2B575E-047C-4947-A397-5AEE213FC24B, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:56163
+23:18:46.135 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Start] Perform XCUITest driver status check on 5C2B575E-047C-4947-A397-5AEE213FC24B
+23:18:46.136 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on 5C2B575E-047C-4947-A397-5AEE213FC24B, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:56163
+23:18:46.759 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Start] Perform XCUITest driver status check on 5C2B575E-047C-4947-A397-5AEE213FC24B
+23:18:46.760 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on 5C2B575E-047C-4947-A397-5AEE213FC24B, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:56163
+23:18:47.412 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Start] Perform XCUITest driver status check on 5C2B575E-047C-4947-A397-5AEE213FC24B
+23:18:47.414 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on 5C2B575E-047C-4947-A397-5AEE213FC24B, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:56163
+23:18:48.069 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Start] Perform XCUITest driver status check on 5C2B575E-047C-4947-A397-5AEE213FC24B
+23:18:48.071 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on 5C2B575E-047C-4947-A397-5AEE213FC24B, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:56163
+23:18:48.719 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Start] Perform XCUITest driver status check on 5C2B575E-047C-4947-A397-5AEE213FC24B
+23:18:48.720 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on 5C2B575E-047C-4947-A397-5AEE213FC24B, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:56163
+23:18:49.271 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Start] Perform XCUITest driver status check on 5C2B575E-047C-4947-A397-5AEE213FC24B
+23:18:49.277 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on 5C2B575E-047C-4947-A397-5AEE213FC24B, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:56163
+23:18:50.030 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Start] Perform XCUITest driver status check on 5C2B575E-047C-4947-A397-5AEE213FC24B
+23:18:50.039 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on 5C2B575E-047C-4947-A397-5AEE213FC24B, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:56163
+23:18:50.687 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Start] Perform XCUITest driver status check on 5C2B575E-047C-4947-A397-5AEE213FC24B
+23:18:50.700 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on 5C2B575E-047C-4947-A397-5AEE213FC24B, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:56163
+23:18:51.354 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Start] Perform XCUITest driver status check on 5C2B575E-047C-4947-A397-5AEE213FC24B
+23:18:51.356 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on 5C2B575E-047C-4947-A397-5AEE213FC24B, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:56163
+23:18:51.992 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Start] Perform XCUITest driver status check on 5C2B575E-047C-4947-A397-5AEE213FC24B
+23:18:51.994 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on 5C2B575E-047C-4947-A397-5AEE213FC24B, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:56163
+23:18:52.677 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Start] Perform XCUITest driver status check on 5C2B575E-047C-4947-A397-5AEE213FC24B
+23:18:52.680 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on 5C2B575E-047C-4947-A397-5AEE213FC24B, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:56163
+23:18:53.328 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Start] Perform XCUITest driver status check on 5C2B575E-047C-4947-A397-5AEE213FC24B
+23:18:53.330 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on 5C2B575E-047C-4947-A397-5AEE213FC24B, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:56163
+23:18:53.970 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Start] Perform XCUITest driver status check on 5C2B575E-047C-4947-A397-5AEE213FC24B
+23:18:54.010 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Done] Perform XCUITest driver status check on 5C2B575E-047C-4947-A397-5AEE213FC24B
+23:18:54.247 [ INFO] maestro.cli.runner.TestSuiteInteractor.runFlow:  Running flow polish-pages
+23:18:54.276 [ INFO] maestro.Maestro.cachedDeviceInfo_delegate$lambda$0: Getting device info
+23:18:54.620 [ INFO] maestro.Maestro.cachedDeviceInfo_delegate$lambda$0: Got device info: DeviceInfo(platform=IOS, widthPixels=1179, heightPixels=2556, widthGrid=393, heightGrid=852)
+23:18:54.800 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandStart: Define variables RUNNING
+23:18:54.806 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandFinished: Define variables COMPLETED
+23:18:54.808 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandStart: Apply configuration RUNNING
+23:18:54.808 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandFinished: Apply configuration COMPLETED
+23:18:54.809 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandStart: Open ${PAGES_URL} RUNNING
+23:18:57.092 [ INFO] maestro.Maestro.openLink: Opening link http://127.0.0.1:5173/mobile?mobileNav=tabs&nativeShell=expo&iosSimPages=6 for app: com.apple.mobilesafari with autoVerify config as false
+23:18:57.097 [ INFO] util.CommandLineUtils.runCommand: Running command line operation: [xcrun, simctl, openurl, 5C2B575E-047C-4947-A397-5AEE213FC24B, http://127.0.0.1:5173/mobile?mobileNav=tabs&nativeShell=expo&iosSimPages=6] with {}
+23:18:58.116 [ INFO] device.IOSDevice.invoke-F9mIFpk: Waiting for animation to end with timeout 3000
+23:19:01.300 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandFinished: Open ${PAGES_URL} COMPLETED
+23:19:01.322 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandStart: Assert that "Continue without an account|Insert" is visible RUNNING
+23:19:25.069 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandFinished: Assert that "Continue without an account|Insert" is visible COMPLETED
+23:19:25.519 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandStart: Run flow when "Continue without an account" is visible RUNNING
+23:19:26.519 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandStart: Swipe from (50%,75%) to (50%,30%) in 400 ms RUNNING
+23:19:26.842 [ INFO] device.IOSDevice.invoke-F9mIFpk: Waiting for animation to end with timeout 3000
+23:19:29.020 [ INFO] device.IOSDevice.invoke-F9mIFpk: Waiting for animation to end with timeout 3000
+23:19:30.138 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandFinished: Swipe from (50%,75%) to (50%,30%) in 400 ms COMPLETED
+23:19:30.144 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandStart: Wait for animation to end within 3000 ms RUNNING
+23:19:30.155 [ INFO] maestro.Maestro.waitForAnimationToEnd$lambda$54: Waiting for animation to end with timeout 3000
+23:19:30.198 [TRACE] maestro.utils.ScreenshotUtils.takeScreenshot: Taking screenshot to byte array
+23:19:30.199 [TRACE] maestro.utils.ScreenshotUtils.takeScreenshot: Taking screenshot to output sink
+23:19:35.188 [TRACE] maestro.utils.ScreenshotUtils.takeScreenshot: Taking screenshot to byte array
+23:19:35.190 [TRACE] maestro.utils.ScreenshotUtils.takeScreenshot: Taking screenshot to output sink
+23:19:36.880 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandFinished: Wait for animation to end within 3000 ms COMPLETED
+23:19:36.881 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandStart: Tap on "Continue without an account" RUNNING
+23:19:37.484 [ INFO] maestro.Maestro.tap-HgV9Ck0: Tapping on element:  UiElement(treeNode=TreeNode(attributes={accessibilityText=Continue without an account, title=, value=, text=, hintText=, resource-id=, bounds=[108,680][285,724], enabled=true, focused=false, selected=false, checked=false}, children=[], clickable=null, enabled=true, focused=false, checked=false, selected=false), bounds=Bounds(x=108, y=680, width=177, height=44))
+23:19:37.485 [ INFO] device.IOSDevice.invoke-F9mIFpk: Waiting for animation to end with timeout 3000
+23:19:37.799 [ INFO] maestro.Maestro.tap-HgV9Ck0: Tap aimed via stabilised hierarchy (null settle after a scroll)
+23:19:38.105 [ INFO] maestro.Maestro.refreshElementUntilStable-Hkttul8: Element is still moving (null -> Bounds(x=108, y=680, width=177, height=44)). Waiting for its position to settle.
+23:19:38.662 [ INFO] maestro.Maestro.screenshotBasedTap-ogj28Uc: Try tapping at (196, 702) using hierarchy based logic for wait
+23:19:38.663 [TRACE] maestro.utils.ScreenshotUtils.takeScreenshot: Taking screenshot to byte array
+23:19:38.663 [TRACE] maestro.utils.ScreenshotUtils.takeScreenshot: Taking screenshot to output sink
+23:19:39.309 [ INFO] device.IOSDevice.invoke-F9mIFpk: Waiting for animation to end with timeout 3000
+23:19:40.271 [ INFO] maestro.Maestro.screenshotBasedTap-ogj28Uc: Something have changed in the UI judging by view hierarchy. Proceed.
+23:19:40.272 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandFinished: Tap on "Continue without an account" COMPLETED
+23:19:40.273 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandFinished: Run flow when "Continue without an account" is visible COMPLETED
+23:19:40.273 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandStart: Assert that "Insert" is visible RUNNING
+23:19:40.607 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandFinished: Assert that "Insert" is visible COMPLETED
+23:19:40.607 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandStart: Wait for animation to end within 6000 ms RUNNING
+23:19:40.608 [ INFO] maestro.Maestro.waitForAnimationToEnd$lambda$54: Waiting for animation to end with timeout 6000
+23:19:40.608 [TRACE] maestro.utils.ScreenshotUtils.takeScreenshot: Taking screenshot to byte array
+23:19:40.608 [TRACE] maestro.utils.ScreenshotUtils.takeScreenshot: Taking screenshot to output sink
+23:19:40.820 [TRACE] maestro.utils.ScreenshotUtils.takeScreenshot: Taking screenshot to byte array
+23:19:40.820 [TRACE] maestro.utils.ScreenshotUtils.takeScreenshot: Taking screenshot to output sink
+23:19:41.820 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandFinished: Wait for animation to end within 6000 ms COMPLETED
+23:19:41.820 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandStart: Tap on "Pan" RUNNING
+23:19:42.240 [ INFO] maestro.Maestro.tap-HgV9Ck0: Tapping on element:  UiElement(treeNode=TreeNode(attributes={accessibilityText=Pan, title=, value=1, text=1, hintText=, resource-id=, bounds=[3,150][32,178], enabled=true, focused=true, selected=false, checked=true}, children=[], clickable=null, enabled=true, focused=true, checked=true, selected=false), bounds=Bounds(x=3, y=150, width=29, height=28))
+23:19:42.243 [ INFO] device.IOSDevice.invoke-F9mIFpk: Waiting for animation to end with timeout 3000
+23:19:42.517 [ INFO] maestro.Maestro.tap-HgV9Ck0: Tap aimed via trusted pre-wait hierarchy (null settle, no recent scroll)
+23:19:42.520 [ INFO] maestro.Maestro.screenshotBasedTap-ogj28Uc: Try tapping at (17, 164) using hierarchy based logic for wait
+23:19:42.521 [TRACE] maestro.utils.ScreenshotUtils.takeScreenshot: Taking screenshot to byte array
+23:19:42.522 [TRACE] maestro.utils.ScreenshotUtils.takeScreenshot: Taking screenshot to output sink
+23:19:43.253 [ INFO] device.IOSDevice.invoke-F9mIFpk: Waiting for animation to end with timeout 3000
+23:19:43.530 [ INFO] maestro.Maestro.screenshotBasedTap-ogj28Uc: Something have changed in the UI judging by view hierarchy. Proceed.
+23:19:43.530 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandFinished: Tap on "Pan" COMPLETED
+23:19:43.531 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandStart: Swipe from (60%,70%) to (60%,45%) in 120 ms RUNNING
+23:19:43.574 [ INFO] device.IOSDevice.invoke-F9mIFpk: Waiting for animation to end with timeout 3000
+23:19:44.357 [ INFO] device.IOSDevice.invoke-F9mIFpk: Waiting for animation to end with timeout 3000
+23:19:45.334 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandFinished: Swipe from (60%,70%) to (60%,45%) in 120 ms COMPLETED
+23:19:45.334 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandStart: Wait for animation to end within 5000 ms RUNNING
+23:19:45.336 [ INFO] maestro.Maestro.waitForAnimationToEnd$lambda$54: Waiting for animation to end with timeout 5000
+23:19:45.336 [TRACE] maestro.utils.ScreenshotUtils.takeScreenshot: Taking screenshot to byte array
+23:19:45.336 [TRACE] maestro.utils.ScreenshotUtils.takeScreenshot: Taking screenshot to output sink
+23:19:45.585 [TRACE] maestro.utils.ScreenshotUtils.takeScreenshot: Taking screenshot to byte array
+23:19:45.585 [TRACE] maestro.utils.ScreenshotUtils.takeScreenshot: Taking screenshot to output sink
+23:19:46.310 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandFinished: Wait for animation to end within 5000 ms COMPLETED
+23:19:46.316 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandStart: Take screenshot polish-09-flicked RUNNING
+23:19:46.343 [ INFO] maestro.Maestro.takeScreenshot: Taking screenshot
+23:19:46.345 [TRACE] maestro.utils.ScreenshotUtils.takeScreenshot: Taking screenshot to output sink
+23:19:46.537 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandFinished: Take screenshot polish-09-flicked COMPLETED
+23:19:46.537 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandStart: Tap on "Text" RUNNING
+23:19:46.947 [ INFO] maestro.Maestro.tap-HgV9Ck0: Tapping on element:  UiElement(treeNode=TreeNode(attributes={accessibilityText=Text, title=, value=0, text=0, hintText=, resource-id=, bounds=[3,294][32,322], enabled=true, focused=true, selected=false, checked=false}, children=[], clickable=null, enabled=true, focused=true, checked=false, selected=false), bounds=Bounds(x=3, y=294, width=29, height=28))
+23:19:46.948 [ INFO] device.IOSDevice.invoke-F9mIFpk: Waiting for animation to end with timeout 3000
+23:19:47.230 [ INFO] maestro.Maestro.tap-HgV9Ck0: Tap aimed via stabilised hierarchy (null settle after a scroll)
+23:19:47.573 [ INFO] maestro.Maestro.refreshElementUntilStable-Hkttul8: Element is still moving (null -> Bounds(x=3, y=294, width=29, height=28)). Waiting for its position to settle.
+23:19:48.161 [ INFO] maestro.Maestro.screenshotBasedTap-ogj28Uc: Try tapping at (17, 308) using hierarchy based logic for wait
+23:19:48.161 [TRACE] maestro.utils.ScreenshotUtils.takeScreenshot: Taking screenshot to byte array
+23:19:48.162 [TRACE] maestro.utils.ScreenshotUtils.takeScreenshot: Taking screenshot to output sink
+23:19:48.737 [ INFO] device.IOSDevice.invoke-F9mIFpk: Waiting for animation to end with timeout 3000
+23:19:49.368 [ INFO] maestro.Maestro.screenshotBasedTap-ogj28Uc: Something have changed in the UI judging by view hierarchy. Proceed.
+23:19:49.371 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandFinished: Tap on "Text" COMPLETED
+23:19:49.371 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandStart: Swipe from (35%,72%) to (80%,76%) in 400 ms RUNNING
+23:19:49.404 [ INFO] device.IOSDevice.invoke-F9mIFpk: Waiting for animation to end with timeout 3000
+23:19:50.719 [ INFO] device.IOSDevice.invoke-F9mIFpk: Waiting for animation to end with timeout 3000
+23:19:55.177 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandFinished: Swipe from (35%,72%) to (80%,76%) in 400 ms COMPLETED
+23:19:55.181 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandStart: Wait for animation to end within 4000 ms RUNNING
+23:19:55.186 [ INFO] maestro.Maestro.waitForAnimationToEnd$lambda$54: Waiting for animation to end with timeout 4000
+23:19:55.187 [TRACE] maestro.utils.ScreenshotUtils.takeScreenshot: Taking screenshot to byte array
+23:19:55.187 [TRACE] maestro.utils.ScreenshotUtils.takeScreenshot: Taking screenshot to output sink
+23:19:55.606 [TRACE] maestro.utils.ScreenshotUtils.takeScreenshot: Taking screenshot to byte array
+23:19:55.609 [TRACE] maestro.utils.ScreenshotUtils.takeScreenshot: Taking screenshot to output sink
+23:19:56.844 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandFinished: Wait for animation to end within 4000 ms COMPLETED
+23:19:56.845 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandStart: Assert that (Optional) "never shown, a plain wait" is visible RUNNING
+23:20:03.098 [ INFO] maestro.orchestra.Orchestra.executeCommands: [Command execution] CommandWarned: Assertion is false: "never shown, a plain wait" is visible
+23:20:03.965 [ INFO] maestro.Maestro.takeScreenshot: Taking screenshot
+23:20:03.966 [TRACE] maestro.utils.ScreenshotUtils.takeScreenshot: Taking screenshot to output sink
+23:20:04.194 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandFinished: Assert that (Optional) "never shown, a plain wait" is visible WARNED
+23:20:04.194 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandStart: Take screenshot polish-10-keyboard-up RUNNING
+23:20:04.195 [ INFO] maestro.Maestro.takeScreenshot: Taking screenshot
+23:20:04.196 [TRACE] maestro.utils.ScreenshotUtils.takeScreenshot: Taking screenshot to output sink
+23:20:04.361 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandFinished: Take screenshot polish-10-keyboard-up COMPLETED
+23:20:04.361 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandStart: Input text Low on the page RUNNING
+23:20:04.363 [ INFO] maestro.Maestro.inputText: Inputting text: Low on the page
+23:20:05.872 [ INFO] device.IOSDevice.invoke-F9mIFpk: Waiting for animation to end with timeout 3000
+23:20:06.241 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandFinished: Input text Low on the page COMPLETED
+23:20:06.241 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandStart: Take screenshot polish-11-typed RUNNING
+23:20:06.243 [ INFO] maestro.Maestro.takeScreenshot: Taking screenshot
+23:20:06.244 [TRACE] maestro.utils.ScreenshotUtils.takeScreenshot: Taking screenshot to output sink
+23:20:06.436 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandFinished: Take screenshot polish-11-typed COMPLETED
+23:20:06.437 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandStart: Tap on "Pan" RUNNING
+23:20:06.974 [ INFO] maestro.Maestro.tap-HgV9Ck0: Tapping on element:  UiElement(treeNode=TreeNode(attributes={accessibilityText=Pan, title=, value=0, text=0, hintText=, resource-id=, bounds=[3,150][32,178], enabled=true, focused=false, selected=false, checked=false}, children=[], clickable=null, enabled=true, focused=false, checked=false, selected=false), bounds=Bounds(x=3, y=150, width=29, height=28))
+23:20:06.974 [ INFO] device.IOSDevice.invoke-F9mIFpk: Waiting for animation to end with timeout 3000
+23:20:07.328 [ INFO] maestro.Maestro.tap-HgV9Ck0: Tap aimed via stabilised hierarchy (null settle after a scroll)
+23:20:07.799 [ INFO] maestro.Maestro.refreshElementUntilStable-Hkttul8: Element is still moving (null -> Bounds(x=3, y=150, width=29, height=28)). Waiting for its position to settle.
+23:20:08.506 [ INFO] maestro.Maestro.screenshotBasedTap-ogj28Uc: Try tapping at (17, 164) using hierarchy based logic for wait
+23:20:08.507 [TRACE] maestro.utils.ScreenshotUtils.takeScreenshot: Taking screenshot to byte array
+23:20:08.507 [TRACE] maestro.utils.ScreenshotUtils.takeScreenshot: Taking screenshot to output sink
+23:20:10.024 [ INFO] device.IOSDevice.invoke-F9mIFpk: Waiting for animation to end with timeout 3000
+23:20:11.368 [ INFO] maestro.Maestro.screenshotBasedTap-ogj28Uc: Something have changed in the UI judging by view hierarchy. Proceed.
+23:20:11.370 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandFinished: Tap on "Pan" COMPLETED
+23:20:11.370 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandStart: Wait for animation to end within 4000 ms RUNNING
+23:20:11.372 [ INFO] maestro.Maestro.waitForAnimationToEnd$lambda$54: Waiting for animation to end with timeout 4000
+23:20:11.373 [TRACE] maestro.utils.ScreenshotUtils.takeScreenshot: Taking screenshot to byte array
+23:20:11.373 [TRACE] maestro.utils.ScreenshotUtils.takeScreenshot: Taking screenshot to output sink
+23:20:11.589 [TRACE] maestro.utils.ScreenshotUtils.takeScreenshot: Taking screenshot to byte array
+23:20:11.589 [TRACE] maestro.utils.ScreenshotUtils.takeScreenshot: Taking screenshot to output sink
+23:20:12.591 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandFinished: Wait for animation to end within 4000 ms COMPLETED
+23:20:12.592 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandStart: Take screenshot polish-12-keyboard-down RUNNING
+23:20:12.594 [ INFO] maestro.Maestro.takeScreenshot: Taking screenshot
+23:20:12.595 [TRACE] maestro.utils.ScreenshotUtils.takeScreenshot: Taking screenshot to output sink
+23:20:12.769 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandFinished: Take screenshot polish-12-keyboard-down COMPLETED

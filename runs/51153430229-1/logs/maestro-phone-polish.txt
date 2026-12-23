@@ -1,0 +1,7 @@
+
+Waiting for flows to complete...
+WARNING: GL pipe is running in software mode (Renderer ID=0x1020400)
+[Failed] phone-polish (5m 16s) (Element not found: Text matching regex: Try a sample drawing)
+
+1/1 Flow Failed
+
