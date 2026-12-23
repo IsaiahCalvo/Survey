@@ -158,6 +158,18 @@ try {
   console.warn('[updater] electron-updater not available:', err.message);
 }
 
+// macOS installs an update by itself only into an app signed with an Apple
+// Developer ID, and the Mac build has none (it needs a paid Apple account).
+// So on a Mac the update opens as a download, instead of a half-gigabyte
+// download that then fails without a word. Set to false once builds are signed.
+const MAC_UPDATES_BY_HAND = process.platform === 'darwin';
+
+// The feed's own link to the .dmg, else the release page.
+function macDownloadUrl(info) {
+  const dmg = (info?.files || []).map((file) => file?.url).find((url) => /^https:\/\/\S+\.dmg$/i.test(url || ''));
+  return dmg || `https://github.com/IsaiahCalvo/Survey/releases/tag/v${info?.version}`;
+}
+
 function setupAutoUpdater(win) {
   if (!autoUpdater) return;
   if (process.env.NODE_ENV === 'development' || !app.isPackaged) {
@@ -184,14 +196,20 @@ function setupAutoUpdater(win) {
     try {
       const { response } = await dialog.showMessageBox(win, {
         type: 'info',
-        buttons: ['Install', 'Later'],
+        buttons: [MAC_UPDATES_BY_HAND ? 'Download' : 'Install', 'Later'],
         defaultId: 0,
         cancelId: 1,
         title: 'Update available',
         message: `A new version (${info.version}) is available.`,
-        detail: 'Download and install it now? The app will restart automatically when done.'
+        detail: MAC_UPDATES_BY_HAND
+          ? 'Your browser downloads it. Open the file, then drag Survey to Applications.'
+          : 'Download and install it now? The app will restart automatically when done.'
       });
-      if (response === 0) {
+      if (response === 0 && MAC_UPDATES_BY_HAND) {
+        shell.openExternal(macDownloadUrl(info)).catch((err) => {
+          console.warn('[updater] could not open the download:', err?.message || err);
+        });
+      } else if (response === 0) {
         autoUpdater.downloadUpdate().catch((err) => {
           console.warn('[updater] download failed:', err?.message || err);
         });
