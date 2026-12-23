@@ -34,6 +34,7 @@ import {
 import { applyReconcileSwaps } from '../src/utils/annotationReconcile.js';
 import { mergeDraggedMarksOntoPage, mergeEditOntoCurrent } from '../src/utils/dragCommitMerge.js';
 import { savePDFWithAnnotationsPdfLib } from '../src/utils/pdfAnnotationsPdfLib.js';
+import { logRowNote } from './helpers/rowNote.mjs';
 
 const { bytesToPgHex, pgHexToBytes } = __test;
 
@@ -940,7 +941,7 @@ function createCloud(documentId) {
   const channels = new Set();
   const broadcast = (row) => {
     for (const channel of channels) {
-      if (channel.client.online) queueMicrotask(() => channel.insert?.({ new: row }));
+      if (channel.client.online) queueMicrotask(() => channel.insert?.(logRowNote(row)));
     }
   };
   const readBuilder = (client) => {

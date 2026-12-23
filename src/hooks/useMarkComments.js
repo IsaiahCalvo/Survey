@@ -2,14 +2,15 @@
 //
 // A document's comments and the people who can be @mentioned, kept live:
 // other screens' new comments, edits and deletes arrive through Realtime
-// (mark_comments is in the publication; its select policy applies).
+// (rowNotes.js: the changed row is read, so its select policy applies).
 // Multiple mounts for the same document (e.g. CommentsPanel + PagePinsHost)
-// share one visibility-gated postgres_changes channel to avoid duplicate
+// share one visibility-gated listener to avoid duplicate
 // Realtime subscriptions and pause while the browser tab is hidden.
 import { useCallback, useEffect, useState } from 'react';
 import { supabase } from '../supabaseClient.js';
 import { listCommentPeople, listMarkComments, mapCommentRow, mergeComment } from '../services/markComments.js';
 import { isDeviceDocumentId } from '../services/deviceFiles.js';
+import { listenToRows } from '../services/rowNotes.js';
 import { createVisibilityGatedSubscription } from '../utils/realtimePolicy.js';
 
 const sharedCommentSubscriptions = new Map();
@@ -24,24 +25,15 @@ export function acquireMarkCommentsRealtime(documentId, { onRow, onResume, clien
     const listeners = new Set();
     const gatedSub = createVisibilityGatedSubscription({
       doc,
-      subscribe: () => {
-        const channel = client
-          .channel(`mark-comments:${documentId}:${Math.random().toString(36).slice(2)}`)
-          .on('postgres_changes', {
-            event: '*',
-            schema: 'public',
-            table: 'mark_comments',
-            filter: `document_id=eq.${documentId}`,
-          }, (payload) => {
-            const row = payload?.new;
-            if (!row?.id || row.document_id !== documentId) return;
-            for (const listener of listeners) listener.onRow?.(row);
-          })
-          .subscribe();
-        return () => {
-          try { client.removeChannel?.(channel); } catch { /* best-effort teardown */ }
-        };
-      },
+      subscribe: () => listenToRows(client, {
+        scope: 'document',
+        id: documentId,
+        tables: { mark_comments: '*' },
+        onChange: (_table, { new: row }) => {
+          if (!row?.id || row.document_id !== documentId) return;
+          for (const listener of listeners) listener.onRow?.(row);
+        },
+      }),
       onResume: () => {
         for (const listener of listeners) listener.onResume?.();
       },

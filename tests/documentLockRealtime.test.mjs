@@ -10,6 +10,7 @@ import {
   __resetDocumentMetadataCacheForTests,
   resolveDocumentMetadata,
 } from '../src/services/documentMetadataResolver.js';
+import { afterReads, fakeNotesClient } from './helpers/rowNote.mjs';
 
 function rowClient(row) {
   return {
@@ -72,59 +73,24 @@ test('newer Realtime lock state wins over an older delayed initial fetch', async
 });
 
 test('document lock Realtime subscription maps remote UPDATE and tears down', async () => {
-  let handler = null;
-  let subscribed = false;
-  let removed = null;
-  const channel = {
-    on(event, filter, callback) {
-      assert.equal(event, 'postgres_changes');
-      assert.deepEqual(filter, {
-        event: 'UPDATE',
-        schema: 'public',
-        table: 'documents',
-        filter: 'id=eq.doc-1',
-      });
-      handler = callback;
-      return this;
-    },
-    subscribe() {
-      subscribed = true;
-      return this;
-    },
-  };
-  const client = {
-    channel(name) {
-      assert.match(name, /^document-lock:doc-1:/);
-      return channel;
-    },
-    removeChannel(value) {
-      removed = value;
-    },
-  };
+  const row = { id: 'doc-1', locked_at: '2026-07-23T12:00:00.000Z', locked_by: 'owner-1', locked_label: 'IFC' };
+  const client = fakeNotesClient({ tables: { documents: [row, { id: 'other-doc', locked_at: 'ignored' }] } });
   const states = [];
   const unsubscribe = subscribeDocumentLockState('doc-1', (state) => {
     states.push(state);
   }, client);
 
-  assert.equal(subscribed, true);
-  handler({
-    new: {
-      id: 'doc-1',
-      locked_at: '2026-07-23T12:00:00.000Z',
-      locked_by: 'owner-1',
-      locked_label: 'IFC',
-    },
+  const [channel] = client.channels;
+  assert.equal(channel.topic, 'rows:document:doc-1');
+  assert.equal(channel.options.config.private, true, 'the database checks who may hear it');
+  channel.note('documents', 'UPDATE', { id: 'doc-1' });
+  channel.note('documents', 'UPDATE', { id: 'other-doc' });
+  await afterReads();
+  Object.assign(row, {
+    locked_at: null, locked_by: null, locked_label: null, user_archived_at: '2026-11-10T05:40:00.000Z',
   });
-  handler({ new: { id: 'other-doc', locked_at: 'ignored' } });
-  handler({
-    new: {
-      id: 'doc-1',
-      locked_at: null,
-      locked_by: null,
-      locked_label: null,
-      user_archived_at: '2026-11-10T05:40:00.000Z',
-    },
-  });
+  channel.note('documents', 'UPDATE', { id: 'doc-1' });
+  await afterReads();
 
   assert.deepEqual(states, [
     {
@@ -137,11 +103,10 @@ test('document lock Realtime subscription maps remote UPDATE and tears down', as
     { lockedAt: null, lockedBy: null, lockedLabel: null, archivedAt: '2026-11-10T05:40:00.000Z' },
   ]);
   unsubscribe();
-  assert.equal(removed, channel);
+  await afterReads(5);
+  assert.deepEqual(client.removed, [channel]);
 });
 
-// A file opened with no account has a 'device-' id. The server refuses it as
-// a uuid on every subscribe (40 errors in one evening, Dec 21 2026).
 test('a file on this device only never asks the server for lock updates', () => {
   let asked = 0;
   const client = { channel() { asked += 1; throw new Error('must not subscribe'); } };

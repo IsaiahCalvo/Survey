@@ -25,6 +25,7 @@ import { docToByPage, setMetaValue, getMetaValue } from '../src/services/annotat
 import { writeAnnotationMark, MARKS_MAP, readAnnotationEntry } from '../src/services/annotationMarkStore.js';
 import { WAL_UPDATE_MAX_BYTES, splitYjsUpdate } from '../src/services/annotationUpdateSplit.js';
 import { EMBEDDED_IMPORT_MARKER_KEY } from '../src/utils/embeddedImportGate.js';
+import { logRowNote } from './helpers/rowNote.mjs';
 
 const { bytesToPgHex, pgHexToBytes } = __test;
 
@@ -335,7 +336,7 @@ test('a tail of rows too big to read together still opens (pages shrink instead 
   await handle.destroy();
 });
 
-test('a Realtime row that arrives without its data is read from the log instead', async () => {
+test('a new row by someone else is read from the log', async () => {
   const supabase = makeSupabase();
   const doc = new Y.Doc();
   const handle = await openAnnotationDoc({
@@ -350,8 +351,7 @@ test('a Realtime row that arrives without its data is read from the log instead'
   writeAnnotationMark(other, mark.id, 2, mark);
   const row = { seq: supabase.log.length + 1, data: bytesToPgHex(update), client_id: 'other', client_seq: 1 };
   supabase.log.push(row);
-  // Over Realtime's limit: the record comes with an error and no data.
-  supabase.fireRealtime({ new: { ...row, data: null }, errors: ['Error 413: Payload Too Large'] });
+  supabase.fireRealtime(logRowNote(row));
   const deadline = Date.now() + 3000;
   while (!handle.getByPage()[2] && Date.now() < deadline) {
     await new Promise((resolve) => setTimeout(resolve, 25));
@@ -465,7 +465,7 @@ test('the viewer is read-only while the store is unavailable (nothing drawn then
   );
 });
 
-test('a Realtime row without data is read from that row on (not the whole tail), and health is red until it is in', async () => {
+test('a new row that cannot be read is tried again from that row on (not the whole tail), and health is red until it is in', async () => {
   const supabase = makeSupabase();
   const doc = new Y.Doc();
   for (let index = 0; index < 20; index += 1) {
@@ -491,8 +491,8 @@ test('a Realtime row without data is read from that row on (not the whole tail),
     ? { code: '57014', message: 'canceling statement due to statement timeout' }
     : null);
   const readsBefore = supabase.reads.length;
-  supabase.fireRealtime({ new: { ...row, data: null }, errors: ['Error 413: Payload Too Large'] });
-  assert.equal(handle.getSyncStatus().healthy, false, 'red at once');
+  supabase.fireRealtime(logRowNote(row));
+  assert.ok(await waitFor(() => handle.getSyncStatus().healthy === false, 5000), 'red once the row cannot be read');
   assert.ok(await waitFor(() => supabase.reads.length > readsBefore + 2, 5000), 'recovery tried');
   assert.equal(handle.getSyncStatus().healthy, false, 'still red while the row cannot be read');
   assert.equal(handle.getByPage()[3], undefined);

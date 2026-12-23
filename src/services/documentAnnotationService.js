@@ -6,6 +6,7 @@
 
 import { supabase } from '../supabaseClient.js';
 import { isDeviceDocumentId } from './deviceFiles.js';
+import { listenToRowNotes } from './rowNotes.js';
 import { collectKeysetRows } from './annotationReadPagination.js';
 import { diffDeletedSurveyMarkerIds } from './surveyMarkerSyncDiff.js';
 import { deleteAnnotationRowsVerified } from './annotationDeleteOutcome.js';
@@ -629,36 +630,29 @@ export async function removeDocumentPresence(documentId, userId, clientType = 'a
 /**
  * Subscribe to presence changes for a document.
  *
- * Forwards each WAL event as a delta — { type, row, prevRow } — instead of
+ * Forwards each change as a delta — { type, row, prevRow } — instead of
  * re-SELECTing the whole roster on every event (that re-fetch was audit #4's
  * presence chatter). The caller applies deltas incrementally (see
  * presenceRoster.js) and seeds the initial roster via getDocumentPresence in the
  * onSubscribed callback, which also fires on every reconnect.
  */
 export function subscribeToDocumentPresence(documentId, onPresenceEvent, { onSubscribed } = {}) {
-  const channel = supabase
-    .channel(`document-presence:${documentId}`)
-    .on(
-      'postgres_changes',
-      {
-        event: '*',
-        schema: 'public',
-        table: 'document_presence',
-        filter: `document_id=eq.${documentId}`
-      },
-      (payload) => {
-        const newRow = payload?.new && Object.keys(payload.new).length ? payload.new : null;
-        const oldRow = payload?.old && Object.keys(payload.old).length ? payload.old : null;
-        onPresenceEvent?.({ type: payload?.eventType, row: newRow, prevRow: oldRow });
+  return listenToRowNotes(supabase, {
+    scope: 'document',
+    id: documentId,
+    tables: ['document_presence'],
+    // These notes carry the whole row, so nothing is read.
+    onNote: ({ op, rows }) => {
+      for (const row of rows) {
+        onPresenceEvent?.(op === 'DELETE'
+          ? { type: op, row: null, prevRow: row }
+          : { type: op, row, prevRow: null });
       }
-    )
-    .subscribe((status) => {
+    },
+    onStatus: (status) => {
       if (status === 'SUBSCRIBED') onSubscribed?.();
-    });
-
-  return () => {
-    supabase.removeChannel(channel);
-  };
+    },
+  });
 }
 
 // ============================================

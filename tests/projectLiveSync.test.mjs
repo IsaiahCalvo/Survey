@@ -6,8 +6,9 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import {
   COMMENT_LIVE_TABLES, ITEM_LIVE_TABLES, PHOTO_LIVE_TABLES, acquireProjectLive, applyLiveComment, applyLiveItem, applyLivePhoto, applyLivePhotoLink,
-  applySavedMarkup, createLiveReplay, heldLiveItem, liveChannelKey, liveChannelTopic, liveServerCopy, queuedField,
+  applySavedMarkup, createLiveReplay, heldLiveItem, liveChannelKey, liveServerCopy, queuedField,
 } from '../src/projectItems/projectLiveSync.js';
+import { afterReads, fakeNotesClient } from './helpers/rowNote.mjs';
 import { applyOutbox, queueCreate, queueUpdate } from '../src/projectItems/projectItemsOutbox.js';
 
 const P = '11111111-1111-4111-8111-111111111111';
@@ -116,51 +117,32 @@ function fakeDoc(state = 'visible') {
   };
 }
 
-function fakeClient() {
-  const channels = [];
-  const removed = [];
-  return {
-    channels,
-    removed,
-    channel(topic) {
-      const ch = {
-        topic,
-        handlers: [],
-        statusFn: null,
-        on(type, filter, cb) { this.handlers.push({ type, filter, cb }); return this; },
-        subscribe(fn) { this.statusFn = fn; return this; },
-        fire(table, payload) { for (const h of this.handlers) if (h.filter.table === table && (h.filter.event === payload.eventType)) h.cb(payload); },
-      };
-      channels.push(ch);
-      return ch;
-    },
-    removeChannel(ch) { removed.push(ch); },
-  };
-}
-
-test('one filtered channel per project and list, shared by every screen, closed by the last', () => {
-  const client = fakeClient();
+test('one channel per project, shared by every screen and list, closed by the last', async () => {
+  const client = fakeNotesClient({ tables: { project_items: [item(), item({ id: 'x', project_id: OTHER_P })] } });
   const doc = fakeDoc();
   const seenA = [];
   const seenB = [];
   const stopA = acquireProjectLive({ client, projectId: P, tables: ITEM_LIVE_TABLES, doc, random: () => 0, onChange: (t, p) => seenA.push([t, p]) });
   const stopB = acquireProjectLive({ client, projectId: P, tables: [...ITEM_LIVE_TABLES], doc, random: () => 0, onChange: (t, p) => seenB.push([t, p]) });
+  const stopPhotos = acquireProjectLive({ client, projectId: P, tables: PHOTO_LIVE_TABLES, doc, random: () => 0, onChange: () => {} });
   assert.equal(client.channels.length, 1);
   const ch = client.channels[0];
-  assert.match(ch.topic, new RegExp(`^project-live:items:${P}:`));
-  const byEvent = Object.fromEntries(ch.handlers.map((h) => [h.filter.event, h.filter]));
-  assert.deepEqual(Object.keys(byEvent).sort(), ['DELETE', 'INSERT', 'UPDATE']);
-  assert.equal(byEvent.INSERT.filter, `project_id=eq.${P}`);
-  assert.equal(byEvent.UPDATE.filter, `project_id=eq.${P}`);
-  assert.equal(byEvent.DELETE.filter, undefined); // Postgres can't filter deletes
-  assert.ok(ch.handlers.every((h) => h.type === 'postgres_changes' && h.filter.schema === 'public' && h.filter.table === 'project_items'));
-  ch.fire('project_items', ins(item()));
-  assert.equal(seenA.length, 1);
-  assert.equal(seenB.length, 1);
+  assert.equal(ch.topic, `rows:project:${P}`);
+  assert.equal(ch.options.config.private, true, 'the database checks who may hear it');
+  ch.note('project_items', 'INSERT', { id: 'i1' });
+  await afterReads();
+  assert.deepEqual(seenA, [['project_items', ins(item())]]);
+  assert.deepEqual(seenB, seenA);
+  assert.equal(client.reads.length, 1, 'read once for both screens');
+  ch.note('project_items', 'DELETE', { id: 'i1' });
+  assert.deepEqual(seenA[1], ['project_items', del({ id: 'i1' })]);
   stopA();
   stopA(); // a second stop is a no-op
+  stopPhotos();
+  await afterReads(5);
   assert.equal(client.removed.length, 0);
   stopB();
+  await afterReads(5);
   assert.deepEqual(client.removed, [ch]);
   // A new screen after that opens a fresh channel.
   const stopC = acquireProjectLive({ client, projectId: P, tables: ITEM_LIVE_TABLES, doc, random: () => 0, onChange: () => {} });
@@ -168,57 +150,56 @@ test('one filtered channel per project and list, shared by every screen, closed 
   stopC();
 });
 
-test('photos listen to photos and links; links have no UPDATE listener', () => {
-  const client = fakeClient();
-  const stop = acquireProjectLive({ client, projectId: P, tables: PHOTO_LIVE_TABLES, doc: fakeDoc(), random: () => 0, onChange: () => {} });
-  const ch = client.channels[0];
-  assert.match(ch.topic, /^project-live:photos:/);
-  const keys = ch.handlers.map((h) => `${h.filter.table}:${h.filter.event}`).sort();
-  assert.deepEqual(keys, [
-    'project_photo_links:DELETE', 'project_photo_links:INSERT',
-    'project_photos:DELETE', 'project_photos:INSERT', 'project_photos:UPDATE',
-  ]);
+test('photos: the photo row is read, a link comes with its note', async () => {
+  const client = fakeNotesClient({ tables: { project_photos: [photo()] } });
+  const seen = [];
+  const stop = acquireProjectLive({ client, projectId: P, tables: PHOTO_LIVE_TABLES, doc: fakeDoc(), random: () => 0, onChange: (t, p) => seen.push([t, p]) });
+  const link = { photo_id: 'ph1', item_id: 'i1', project_id: P };
+  client.channels[0].note('project_photo_links', 'INSERT', link);
+  assert.deepEqual(seen, [['project_photo_links', ins(link)]]);
+  client.channels[0].note('project_photos', 'UPDATE', { id: 'ph1' });
+  client.channels[0].note('project_items', 'INSERT', { id: 'i1' }); // not this list's
+  await afterReads();
+  assert.deepEqual(seen[1], ['project_photos', { eventType: 'UPDATE', new: photo(), old: {} }]);
+  assert.equal(seen.length, 2);
   stop();
 });
 
-test('different projects and lists get their own channels and keys', () => {
+test('different projects and lists get their own keys', () => {
   assert.notEqual(liveChannelKey(P, ITEM_LIVE_TABLES), liveChannelKey(OTHER_P, ITEM_LIVE_TABLES));
   assert.notEqual(liveChannelKey(P, ITEM_LIVE_TABLES), liveChannelKey(P, PHOTO_LIVE_TABLES));
-  // Each join has its own topic: supabase.channel() reuses a topic it already has.
-  let n = 0;
-  const rnd = () => { n += 1; return n / 10; };
-  assert.notEqual(liveChannelTopic(P, ITEM_LIVE_TABLES, rnd), liveChannelTopic(P, ITEM_LIVE_TABLES, rnd));
 });
 
 test('a channel that drops and joins again asks the list to catch up once; the first join does not', () => {
-  const client = fakeClient();
+  const client = fakeNotesClient();
   let rejoins = 0;
   const stop = acquireProjectLive({ client, projectId: P, tables: ITEM_LIVE_TABLES, doc: fakeDoc(), random: () => 0, onChange: () => {}, onRejoin: () => { rejoins += 1; } });
   const ch = client.channels[0];
-  ch.statusFn('SUBSCRIBED');
+  ch.status('SUBSCRIBED');
   assert.equal(rejoins, 0);
-  ch.statusFn('SUBSCRIBED'); // a repeated status is not a new join
+  ch.status('SUBSCRIBED'); // a repeated status is not a new join
   assert.equal(rejoins, 0);
-  ch.statusFn('CHANNEL_ERROR');
-  ch.statusFn('SUBSCRIBED');
+  ch.status('CHANNEL_ERROR');
+  ch.status('SUBSCRIBED');
   assert.equal(rejoins, 1);
   stop();
 });
 
 test('after the hidden tab paused the channel, the new channel\'s join also catches up', async () => {
-  const client = fakeClient();
+  const client = fakeNotesClient();
   const doc = fakeDoc();
   let rejoins = 0;
   const stop = acquireProjectLive({
     client, projectId: P, tables: ITEM_LIVE_TABLES, doc, random: () => 0, hiddenGraceMs: 0,
     onChange: () => {}, onRejoin: () => { rejoins += 1; },
   });
-  client.channels[0].statusFn('SUBSCRIBED');
+  client.channels[0].status('SUBSCRIBED');
   doc.set('hidden');
+  await afterReads(5);
   assert.equal(client.removed.length, 1);
   doc.set('visible');
   assert.equal(client.channels.length, 2);
-  client.channels[1].statusFn('SUBSCRIBED');
+  client.channels[1].status('SUBSCRIBED');
   assert.equal(rejoins, 1);
   stop();
 });
@@ -302,7 +283,7 @@ test('laying the log on again converges: the last change for a row wins, older i
 });
 
 test('the channel pauses while the tab is hidden and joins again when it is back', async () => {
-  const client = fakeClient();
+  const client = fakeNotesClient();
   const doc = fakeDoc();
   const stop = acquireProjectLive({ client, projectId: P, tables: ITEM_LIVE_TABLES, doc, random: () => 0, onChange: () => {} });
   assert.equal(client.channels.length, 1);
@@ -312,29 +293,31 @@ test('the channel pauses while the tab is hidden and joins again when it is back
   doc.set('visible');
   assert.equal(client.removed.length, 0);
   stop();
+  await afterReads(5);
   assert.equal(client.removed.length, 1);
 });
 
 test('no project, no tables or no client: nothing opens', () => {
-  const client = fakeClient();
+  const client = fakeNotesClient();
   acquireProjectLive({ client, projectId: '', tables: ITEM_LIVE_TABLES })();
   acquireProjectLive({ client, projectId: P, tables: [] })();
   acquireProjectLive({ client: null, projectId: P, tables: ITEM_LIVE_TABLES })();
   assert.equal(client.channels.length, 0);
 });
 
-test('one screen throwing never stops the others hearing a change', () => {
-  const client = fakeClient();
+test('one screen throwing never stops the others hearing a change', async () => {
+  const client = fakeNotesClient({ tables: { project_items: [item()] } });
   const doc = fakeDoc();
   let heard = 0;
   const s1 = acquireProjectLive({ client, projectId: P, tables: ITEM_LIVE_TABLES, doc, random: () => 0, onChange: () => { throw new Error('boom'); } });
   const s2 = acquireProjectLive({ client, projectId: P, tables: ITEM_LIVE_TABLES, doc, random: () => 0, onChange: () => { heard += 1; } });
-  client.channels[0].fire('project_items', upd(item()));
+  client.channels[0].note('project_items', 'UPDATE', { id: 'i1' });
+  await afterReads();
   assert.equal(heard, 1);
   s1(); s2();
 });
 
-test('the migration adds exactly the three list tables to the publication, guarded and idempotent', () => {
+test('the three list tables stay in the publication, for installed apps that still listen that way', () => {
   const sql = readFileSync(new URL('../supabase/migrations/20261214230000_project_lists_realtime.sql', import.meta.url), 'utf8');
   assert.match(sql, /array\['project_items', 'project_photos', 'project_photo_links'\]/);
   assert.match(sql, /alter publication supabase_realtime add table public\.%I/);
@@ -446,7 +429,6 @@ test('a teammate\'s comment shows in order and a deleted one goes (#2551)', () =
   assert.equal(applyLiveComment(list, ins(c('a', 1)), { itemId: 'i1' }), list);
   assert.equal(applyLiveComment(list, ins(c('x', 5, 'i2')), { itemId: 'i1' }), list);
   assert.equal(applyLiveComment(list, del({ id: 'x' }), { itemId: 'i1' }), list);
-  const sql = readFileSync(new URL('../supabase/migrations/20261222235500_item_comments_realtime.sql', import.meta.url), 'utf8');
+  const sql = readFileSync(new URL('../supabase/migrations/20261223002000_kal_985_row_notes.sql', import.meta.url), 'utf8');
   for (const table of COMMENT_LIVE_TABLES) assert.ok(sql.includes(`public.${table}`));
-  assert.match(liveChannelTopic(P, COMMENT_LIVE_TABLES), /^project-live:comments:/);
 });

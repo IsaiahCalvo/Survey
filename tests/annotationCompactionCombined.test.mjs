@@ -23,6 +23,7 @@ import { EMBEDDED_IMPORT_MARKER_KEY } from '../src/utils/embeddedImportGate.js';
 import { LIVE_EDIT_FLAG } from '../src/services/annotationLiveOverlay.js';
 import { buildEraseIntent } from '../src/utils/annotationEraseTransaction.js';
 import { prepareEraseIntentForCommit } from '../src/utils/annotationEraseCommitPlan.js';
+import { logRowNote } from './helpers/rowNote.mjs';
 
 const square = (s, x = 0) => [['M', x, 0], ['L', x + s, 0], ['L', x + s, s], ['L', x, s], ['Z']];
 
@@ -143,7 +144,7 @@ function gatedBackend(documentId) {
         if (existing) return { data: [{ seq: existing.seq }], error: null };
         const row = { document_id: documentId, client_id: args.p_client_id, client_seq: args.p_client_seq, actor_user_id: 'u', data: args.p_data, seq: rows.length + 1 };
         rows.push(row);
-        for (const ch of channels) setTimeout(() => ch.deliver({ new: { ...row } }), 1);
+        for (const ch of channels) setTimeout(() => ch.deliver(logRowNote(row)), 1);
         return { data: [{ seq: row.seq }], error: null };
       }
       if (name === 'store_annotation_snapshot') {

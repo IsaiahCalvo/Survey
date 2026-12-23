@@ -8,6 +8,7 @@ import * as Y from 'yjs';
 
 import { openAnnotationDoc, __test } from '../src/services/annotationDocSync.js';
 import { getMetaValue, setMetaValue } from '../src/services/annotationDocStore.js';
+import { logRowNote } from './helpers/rowNote.mjs';
 
 const { bytesToPgHex, pgHexToBytes } = __test;
 
@@ -48,6 +49,7 @@ function makeSeedAndDelete(annotationId) {
 // Supabase double with a mutable annotation_updates log + a capturable
 // realtime channel, so a test can drop a row into the log AFTER hydrate but
 // BEFORE the channel confirms SUBSCRIBED — the exact open-time race window.
+const noteRead = () => new Promise((resolve) => setTimeout(resolve, 60));
 function makeSupabase() {
   const log = []; // rows: { seq, data, client_id }
   let subscribeCallback = null;
@@ -61,7 +63,12 @@ function makeSupabase() {
     tailReadGate: null,
     fireSubscribed() { return subscribeCallback?.('SUBSCRIBED'); },
     fireStatus(status) { return subscribeCallback?.(status); },
-    fireRealtime(row) { realtimeCallback?.({ new: row }); },
+    // The note carries keys only, so the row itself must be in the log.
+    async fireRealtime(row) {
+      log.push(row);
+      realtimeCallback?.(logRowNote(row));
+      await noteRead();
+    },
     from(table) {
       if (table === 'annotation_updates') {
         const filters = { gtSeq: null };
@@ -151,7 +158,7 @@ function makeTwoClientSupabase() {
                 const committed = { ...row, seq: log.length + 1 };
                 log.push(committed);
                 if (broadcastEnabled) {
-                  for (const channel of channels) channel.realtime?.({ new: committed });
+                  for (const channel of channels) channel.realtime?.(logRowNote(committed));
                 }
                 return { data: { seq: committed.seq }, error: null };
               },
@@ -278,10 +285,11 @@ test('Space page membership and Region geometry materialize through catch-up', a
 
 test('two clients sync Space and Region create, rename, geometry, delete, and reconnect exactly once', async () => {
   const supabase = makeTwoClientSupabase();
+  const pace = () => new Promise((resolve) => setTimeout(resolve, 450)); // reads of new rows keep a gap
   const owner = await openAnnotationDoc({
     actorUserId: 'owner-user',
     documentId: 'doc-space-region-two-client',
-    supabase,
+    supabase: { ...supabase }, // each person has a client of their own
     clientId: 'owner-client',
     enableLocal: false,
     enableRealtime: true,
@@ -290,7 +298,7 @@ test('two clients sync Space and Region create, rename, geometry, delete, and re
   const editor = await openAnnotationDoc({
     actorUserId: 'editor-user',
     documentId: 'doc-space-region-two-client',
-    supabase,
+    supabase: { ...supabase }, // each person has a client of their own
     clientId: 'editor-client',
     enableLocal: false,
     enableRealtime: true,
@@ -317,6 +325,7 @@ test('two clients sync Space and Region create, rename, geometry, delete, and re
   }];
   owner.setMeta('spaces', created);
   await owner.drain();
+  await pace();
   assert.deepEqual(editor.getMeta('spaces'), created, 'owner create reaches editor');
 
   const edited = structuredClone(editor.getMeta('spaces'));
@@ -328,6 +337,7 @@ test('two clients sync Space and Region create, rename, geometry, delete, and re
   };
   editor.setMeta('spaces', edited);
   await editor.drain();
+  await pace();
   assert.deepEqual(owner.getMeta('spaces'), edited, 'editor rename and geometry reach owner');
   assert.equal(owner.getMeta('spaces').length, 1, 'Space is not duplicated');
   assert.equal(
@@ -342,6 +352,7 @@ test('two clients sync Space and Region create, rename, geometry, delete, and re
   whileOffline[0].assignedPages[0].label = 'Changed while editor offline';
   owner.setMeta('spaces', whileOffline);
   await owner.drain();
+  await pace();
   assert.notDeepEqual(editor.getMeta('spaces'), whileOffline);
   supabase.setBroadcastEnabled(true);
   await supabase.fireSubscribed(1);
@@ -351,10 +362,12 @@ test('two clients sync Space and Region create, rename, geometry, delete, and re
   regionDeleted[0].assignedPages[0].regions = [];
   editor.setMeta('spaces', regionDeleted);
   await editor.drain();
+  await pace();
   assert.deepEqual(owner.getMeta('spaces'), regionDeleted, 'editor Region delete reaches owner');
 
   owner.setMeta('spaces', []);
   await owner.drain();
+  await pace();
   assert.deepEqual(editor.getMeta('spaces'), [], 'owner Space delete reaches editor');
 
   await owner.destroy();
@@ -460,8 +473,7 @@ test('same-install realtime applies another live handle delete', async () => {
     enableLocal: false, enableRealtime: true, doc,
   });
 
-  supabase.fireRealtime({ seq: 1, data: deleteHex, client_id: 'me' });
-  await handle.drain();
+  await supabase.fireRealtime({ seq: supabase.log.length + 1, data: deleteHex, client_id: 'me' });
 
   assert.equal(
     doc.getMap('marks').has('realtime-stale-mark'),
@@ -479,11 +491,13 @@ test('an out-of-order realtime row cannot make a snapshot skip an unseen earlier
     enableLocal: false, enableRealtime: true, doc,
   });
 
-  supabase.fireRealtime({
+  await supabase.fireRealtime({
     seq: 2,
     data: makeRemoteOpHex('arrived-second'),
     client_id: 'other',
   });
+  assert.ok(doc.getMap('marks').has('arrived-second'));
+  supabase.log.pop(); // the snapshot's own ordered read does not see seq 2 without seq 1
   await handle.flushSnapshot();
 
   assert.equal(
