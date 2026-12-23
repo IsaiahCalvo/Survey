@@ -3987,6 +3987,8 @@ const SVGAnnotationLayerBody = memo(({
     }
 
     const onOver = (e) => {
+      // A finger does not hover: its box opens by a tap or during a turn.
+      if (e.pointerType === 'touch') return;
       const mtr = e.target?.closest?.('[data-rotation-handle="mtr"]');
       if (!mtr) return;
       // Emulate pointerenter: fire only when the pointer crosses INTO the mtr
@@ -4049,10 +4051,20 @@ const SVGAnnotationLayerBody = memo(({
       }
     };
 
+    // A finger never leaves by hovering out, so the box a tap opened would stay
+    // up after the next turn. A new press shuts it: the turn shows its own, and
+    // another tap opens it again.
+    const onTouchPress = (e) => {
+      if (e.pointerType !== 'touch' || !rotInputVisibleRef.current) return;
+      if (e.target?.closest?.('[data-rotation-handle="mtr"]')) setRotInputVisibleDbg(false, 'finger pressed the grabber');
+    };
+
     svgEl.addEventListener('pointerover', onOver);
     svgEl.addEventListener('pointerout', onOut);
+    svgEl.addEventListener('pointerdown', onTouchPress, true);
 
     return () => {
+      svgEl.removeEventListener('pointerdown', onTouchPress, true);
       svgEl.removeEventListener('pointerover', onOver);
       svgEl.removeEventListener('pointerout', onOut);
       if (rotInputHoverTimerRef.current) clearTimeout(rotInputHoverTimerRef.current);

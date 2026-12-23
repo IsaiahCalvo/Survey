@@ -368,3 +368,15 @@ test('normalizeTypedDegrees reads a decimal comma (KAL-975: 60,5 became 605)', (
   assert.equal(normalizeTypedDegrees('60,5'), normalizeTypedDegrees('60.5'));
   assert.equal(normalizeTypedDegrees('30,0'), 30);
 });
+
+test('computeInputPosition: held inside the page, the box goes beside the grabber, never over it (KAL-987)', () => {
+  const hostRect = { left: 40, top: 100, width: 300, height: 230 };
+  const handleRect = { left: 170, top: 290, width: 28, height: 28 };
+  const middle = computeInputPosition(handleRect, hostRect, { x: 184, y: 240 });
+  // Right of the grabber by the usual gap, on its own height.
+  assert.deepEqual(middle, { left: 174, top: 190 });
+  // No room on the right: the left side.
+  const nearRight = { left: 290, top: 290, width: 28, height: 28 };
+  const beside = computeInputPosition(nearRight, hostRect, { x: 304, y: 240 });
+  assert.deepEqual(beside, { left: 174, top: 190 });
+});
