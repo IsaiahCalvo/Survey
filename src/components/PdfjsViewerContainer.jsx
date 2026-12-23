@@ -848,7 +848,8 @@ const PdfPageCanvas = memo(function PdfPageCanvas({ pdf, pageIndex, pageW, pageH
     <canvas
       ref={canvasRef}
       className="survey-pdfjs-page-canvas"
-      style={{ display: 'block', width: '100%', height: '100%', background: '#fff', boxShadow: 'var(--page-shadow, 0 2px 14px rgba(0,0,0,0.45))' }}
+      // No soft shadow on a phone or tablet: see the page frame in pageNodes.
+      style={{ display: 'block', width: '100%', height: '100%', background: '#fff', boxShadow: isMobileSurface ? undefined : 'var(--page-shadow, 0 2px 14px rgba(0,0,0,0.45))' }}
     />
   );
 });
@@ -7660,9 +7661,10 @@ const PdfjsViewerContainer = forwardRef(function PdfjsViewerContainer({
             : undefined,
           // The light look swaps in a hairline (styles.css): a dark grey
           // frame round white paper read as heavy there (visitor walk, Nov 17).
-          boxShadow: phoneLayout
-            ? 'var(--phone-page-frame, 0 0 0 1px var(--text-2), 0 10px 28px rgba(0,0,0,0.35))'
-            : undefined,
+          // A line only, never a blur: Safari draws a soft shadow again at
+          // every size, and a page's froze the start of each pinch for 0.1 to
+          // 0.3 s (KAL-986). Drawboard's pages are flat too.
+          boxShadow: isMobileSurface ? 'var(--phone-page-frame, 0 0 0 1px var(--text-2))' : undefined,
         }}
       >
         {mounted ? (

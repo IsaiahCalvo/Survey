@@ -24,8 +24,11 @@ html[data-dark-pages="on"][data-thin-lines="medium"] :is(.survey-pdfjs-page-canv
 html[data-dark-pages="on"][data-thin-lines="thick"] :is(.survey-pdfjs-page-canvas, .survey-pdfjs-detail-tile) {
     filter: url(#survey-thin-lines-thick) invert(0.9) hue-rotate(180deg);
 }
-html[data-dark-pages="on"] .survey-pdfjs-page-canvas {
-    box-shadow: 0 2px 14px rgba(255, 255, 255, 0.45) !important;
+/* Not on touch: pages have no soft shadow there (KAL-986, PdfjsViewerContainer). */
+@media not (pointer: coarse) {
+    html[data-dark-pages="on"] .survey-pdfjs-page-canvas {
+        box-shadow: 0 2px 14px rgba(255, 255, 255, 0.45) !important;
+    }
 }
 
 @media print {

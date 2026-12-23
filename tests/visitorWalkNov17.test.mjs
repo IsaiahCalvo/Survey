@@ -93,5 +93,14 @@ test('a file kept on this device asks the server nothing about comments, people 
 // --phone-page-frame (tokens.css html[data-theme="light"]).
 test('the open page on a phone keeps its frame in dark', () => {
   const viewer = read('../src/components/PdfjsViewerContainer.jsx');
-  assert.match(viewer, /'var\(--phone-page-frame, 0 0 0 1px var\(--text-2\), 0 10px 28px rgba\(0,0,0,0\.35\)\)'/);
+  assert.match(viewer, /'var\(--phone-page-frame, 0 0 0 1px var\(--text-2\)\)'/);
+});
+
+// Safari draws a blurred shadow again at every size: a page's own froze the
+// start of every pinch on an iPhone (KAL-986). One line, no blur, in both modes.
+test('a page on a phone or tablet has no soft shadow', () => {
+  const viewer = read('../src/components/PdfjsViewerContainer.jsx');
+  assert.match(viewer, /boxShadow: isMobileSurface \? undefined : 'var\(--page-shadow,/);
+  assert.match(viewer, /boxShadow: isMobileSurface \? 'var\(--phone-page-frame,/);
+  assert.match(read('../src/styles/tokens.css'), /--phone-page-frame: 0 0 0 1px #d4d4d4;/);
 });

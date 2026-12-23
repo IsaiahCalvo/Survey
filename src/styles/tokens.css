@@ -790,10 +790,11 @@ html[data-theme="light"] {
   --overlay-scrim: rgba(19, 19, 21, 0.32);
   --drag-lift-shadow: 0 8px 24px rgba(0, 0, 0, 0.14), 0 0 0 1px rgba(0, 0, 0, 0.06);
   /* White paper on a light ground needs an edge, not a dark halo: a line
-     hairline and a soft shadow (desktop page canvas, phone page frame). The
-     paper itself stays white in both modes. */
+     hairline, and on a desktop a soft shadow. Never a blur on the phone's
+     frame: it froze Safari's pinch (PdfjsViewerContainer). The paper itself
+     stays white in both modes. */
   --page-shadow: 0 0 0 1px #e0e0e0, 0 2px 10px rgba(0, 0, 0, 0.10);
-  --phone-page-frame: 0 0 0 1px #d4d4d4, 0 6px 18px rgba(0, 0, 0, 0.10);
+  --phone-page-frame: 0 0 0 1px #d4d4d4;
 }
 html[data-theme="light"][data-backdrop-blur="off"] { --overlay-scrim: rgba(19, 19, 21, 0.45); }
 @media (prefers-reduced-transparency: reduce) {
