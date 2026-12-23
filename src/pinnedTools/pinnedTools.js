@@ -46,7 +46,23 @@ export const INSERT_IMAGE_PIN_KIND = Object.freeze({
   action: 'insert-image',
 });
 
-const KIND_BY_ID = new Map(PINNABLE_TOOLS.map((entry) => [entry.id, entry]));
+// The kinds in use. Walkthru runs this same dock with its own tool names and
+// its Node, and hands them in through setPinKinds; Survey keeps the list above.
+let offeredKinds = PINNABLE_TOOLS;
+let kindById = new Map(PINNABLE_TOOLS.map((entry) => [entry.id, entry]));
+
+/**
+ * Put another app's tools in the dock. `offered` is what "Pin a tool" lists,
+ * in order; `kept` are kinds that saved pins still hold but nobody can add.
+ * An entry is a PINNABLE_TOOLS entry, plus, for a tool with no line or fill:
+ * `plain: true`, and with it any of `cleanRef(raw)` (what the pin names, or
+ * null for a bad one), `currentRef(api)`, `describe(pin)`, `color(pin)`,
+ * `onArm(pin, api)`, `isArmed(pin, api)` and `words` for the search.
+ */
+export function setPinKinds(offered = PINNABLE_TOOLS, kept = []) {
+  offeredKinds = offered;
+  kindById = new Map([...kept, ...offered].map((entry) => [entry.id, entry]));
+}
 
 // Other words people type for a tool in the "Pin a tool" search.
 const PIN_KIND_WORDS = Object.freeze({
@@ -68,11 +84,11 @@ const PIN_KIND_WORDS = Object.freeze({
 
 /** The pinnable tools whose name, group or other words hold every typed word. */
 export function matchPinKinds(query, { includeImage = false } = {}) {
-  const pool = includeImage ? [...PINNABLE_TOOLS, INSERT_IMAGE_PIN_KIND] : PINNABLE_TOOLS;
+  const pool = includeImage ? [...offeredKinds, INSERT_IMAGE_PIN_KIND] : offeredKinds;
   const words = String(query || '').toLowerCase().split(/\s+/).filter(Boolean);
   if (!words.length) return pool;
   return pool.filter((kind) => {
-    const hay = `${kind.label} ${kind.group} ${PIN_KIND_WORDS[kind.id] || ''}`.toLowerCase();
+    const hay = `${kind.label} ${kind.group} ${kind.words || PIN_KIND_WORDS[kind.id] || ''}`.toLowerCase();
     return words.every((word) => hay.includes(word));
   });
 }
@@ -80,24 +96,26 @@ export function matchPinKinds(query, { includeImage = false } = {}) {
 // One rule for every pin (owner 2026-10-27, "they all follow the same
 // rules"): a pin keeps what the settings row shows for its tool - the colour
 // dot, the size box and the Style picker - and shows the colour as its glyph
-// and the size in its corner. Which of those a tool has:
+// and the size in its corner. Which of those a tool has, by
+// the pin's kind:
 // Tools whose line style (solid / dashed / dotted / cloud) is part of the pin.
 const LINE_STYLE_TOOLS = new Set(['rect', 'ellipse', 'polygon', 'polyline', 'line', 'arrow', 'callout', 'text']);
 const LINE_STYLES = new Set(['solid', 'dashed', 'dotted', 'longDash', 'dashDot', 'cloud']);
 const CLOUD_LINE_TOOLS = new Set(['ellipse', 'polygon', 'callout', 'text']);
 // Tools with a fill as well as a line.
-const FILL_TOOLS = new Set(['rect', 'ellipse', 'polygon', 'callout', 'counter']);
+const FILL_TOOLS = new Set(['rect', 'ellipse', 'polygon', 'cloud', 'callout', 'counter']);
 // Tools with a size and no colour: the eraser.
 const SIZE_ONLY_TOOLS = new Set(['eraser']);
 
 // Survey pins (surveyPins.js) and action pins are kinds too, so the dock draws and names them.
-export const pinKind = (id) => KIND_BY_ID.get(id) || (id === INSERT_IMAGE_PIN_KIND.id ? INSERT_IMAGE_PIN_KIND : null) || surveyPinKind(id);
+export const pinKind = (id) => kindById.get(id) || (id === INSERT_IMAGE_PIN_KIND.id ? INSERT_IMAGE_PIN_KIND : null) || surveyPinKind(id);
 
 /** The pin kind for an armed tool and line style ('rect' + cloud = Cloud). */
 export function pinKindForTool(tool, lineStyle) {
-  if (tool === 'rect' && lineStyle === 'cloud') return KIND_BY_ID.get('cloud');
-  const kind = KIND_BY_ID.get(tool);
-  return kind && kind.id !== 'cloud' ? kind : null;
+  const kinds = offeredKinds.filter((kind) => kind.tool === tool);
+  return kinds.find((kind) => kind.lineStyle && kind.lineStyle === lineStyle)
+    || kinds.find((kind) => !kind.lineStyle)
+    || null;
 }
 
 const HEX = /^#[0-9a-f]{6}$/i;
@@ -121,9 +139,9 @@ const cleanNumber = (value, min, max) => {
  */
 export function pinStyleFor(kindId, raw = {}) {
   const kind = pinKind(kindId);
-  if (!kind || kind.survey || kind.action) return {};
+  if (!kind || kind.survey || kind.action || kind.plain) return {};
   const style = {};
-  if (SIZE_ONLY_TOOLS.has(kind.tool)) {
+  if (SIZE_ONLY_TOOLS.has(kind.id)) {
     const size = cleanNumber(raw.strokeWidth, 1, 100);
     if (size !== undefined) style.strokeWidth = Math.round(size);
     return style;
@@ -134,17 +152,17 @@ export function pinStyleFor(kindId, raw = {}) {
   if (strokeOpacity !== undefined) style.strokeOpacity = strokeOpacity;
   const strokeWidth = cleanNumber(raw.strokeWidth, 0.1, 200);
   if (strokeWidth !== undefined) style.strokeWidth = strokeWidth;
-  if (FILL_TOOLS.has(kind.tool)) {
+  if (FILL_TOOLS.has(kind.id)) {
     const fillColor = cleanColor(raw.fillColor);
     if (fillColor) style.fillColor = fillColor;
     const fillOpacity = cleanNumber(raw.fillOpacity, 0, 100);
     if (fillOpacity !== undefined) style.fillOpacity = fillOpacity;
   }
   if (kind.lineStyle) style.lineStyle = kind.lineStyle;
-  else if (LINE_STYLE_TOOLS.has(kind.tool)) {
+  else if (LINE_STYLE_TOOLS.has(kind.id)) {
     // A clouded rectangle is the Cloud pin, and a line or arrow is never
     // clouded, so those fall back to solid.
-    const cloudOk = CLOUD_LINE_TOOLS.has(kind.tool);
+    const cloudOk = CLOUD_LINE_TOOLS.has(kind.id);
     style.lineStyle = LINE_STYLES.has(raw.lineStyle) && (raw.lineStyle !== 'cloud' || cloudOk)
       ? raw.lineStyle
       : 'solid';
@@ -168,7 +186,8 @@ export function pinStylesEqual(a = {}, b = {}) {
 export function pinFaceColor(pin) {
   if (isSurveyPinKind(pin?.kind)) return pin.ref?.color || null;
   if (!pin?.style) return null;
-  return pinKind(pin.kind)?.tool === 'counter'
+  if (pinKind(pin.kind)?.plain) return pinKind(pin.kind).color?.(pin) || null;
+  return pin.kind === 'counter'
     ? (pin.style.fillColor || pin.style.strokeColor || null)
     : (pin.style.strokeColor || null);
 }
@@ -185,6 +204,7 @@ export function pinDescription(pin) {
   const kind = pinKind(pin?.kind);
   if (!kind) return '';
   if (kind.survey) return surveyPinDescription(pin);
+  if (kind.plain) return kind.describe?.(pin) || kind.label;
   const parts = [kind.label];
   const color = pinFaceColor(pin);
   if (color) parts.push(colorName(color));
@@ -228,6 +248,10 @@ function newPinId() {
 export function makePin(kindId, rawStyle, id = newPinId(), rawRef = null) {
   if (!pinKind(kindId)) return null;
   const pin = { id, kind: kindId, style: pinStyleFor(kindId, rawStyle) };
+  if (pinKind(kindId).cleanRef) {
+    pin.ref = pinKind(kindId).cleanRef(rawRef);
+    return pin.ref ? pin : null;
+  }
   if (isSurveyPinKind(kindId) && !surveyPinKind(kindId).drawMode) {
     const ref = sanitizeSurveyRef(kindId, rawRef);
     if (!ref) return null;
@@ -274,6 +298,9 @@ function sanitizePin(raw) {
     const ref = sanitizeSurveyRef(raw.kind, raw.ref);
     return ref ? { id, kind: raw.kind, style: {}, ref } : null;
   }
+  if (pinKind(raw.kind).plain) {
+    return makePin(raw.kind, {}, typeof raw.id === 'string' && raw.id ? raw.id.slice(0, 80) : newPinId(), raw.ref);
+  }
   const style = pinStyleFor(raw.kind, raw.style || {});
   if (!Number.isFinite(style.strokeWidth) && PIN_DEFAULT_WIDTH[raw.kind] !== undefined) {
     style.strokeWidth = PIN_DEFAULT_WIDTH[raw.kind];
@@ -295,7 +322,7 @@ function sanitizePreset(raw) {
   }
   const pins = raw.pins.map((pin) => {
     if (isSurveyPinKind(pin?.kind)) throw new Error('Portable bars cannot include document-specific Survey tools.');
-    const clean = sanitizePin({ kind: pin?.kind, style: pin?.style });
+    const clean = sanitizePin({ kind: pin?.kind, style: pin?.style, ref: pin?.ref });
     if (!clean) throw new Error('The preset bar contains an unknown tool.');
     const { id, ...portable } = clean;
     return portable;
@@ -311,7 +338,7 @@ export function parsePresetBar(json) {
   if (typeof json !== 'string' || json.length > 1_000_000) throw new Error('This preset file is too large.');
   let raw;
   try { raw = JSON.parse(json); } catch { throw new Error('Choose a valid JSON preset file.'); }
-  if (raw?.format !== PRESET_FORMAT || raw.version !== 1) throw new Error('Survey does not support this preset file format.');
+  if (raw?.format !== PRESET_FORMAT || raw.version !== 1) throw new Error('This preset file format is not supported.');
   return sanitizePreset(raw);
 }
 
@@ -468,7 +495,7 @@ export function createPinnedToolsStore({ storage = safeStorage(), key = PINNED_T
     applyPresetBar(name) {
       const bar = state.presetBars.find((entry) => entry.name === name);
       if (!bar || pinSet !== 'markup') return false;
-      commit({ ...state, pins: bar.pins.map((pin) => makePin(pin.kind, pin.style)) });
+      commit({ ...state, pins: bar.pins.map((pin) => makePin(pin.kind, pin.style, undefined, pin.ref)) });
       return true;
     },
     deletePresetBar(name) {
