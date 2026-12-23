@@ -131,3 +131,11 @@ test('Locate on page animates and zooms less than before (owner 2026-11-09)', ()
   const markFocus = viewer.slice(viewer.indexOf('const focusHistoryMark = useCallback('));
   assert.match(markFocus.slice(0, 900), /options\.animate !== true/);
 });
+
+test('A row in the Annotations list glides to its mark, as Locate on page does', () => {
+  const open = viewer.slice(viewer.indexOf('const openMarkupRow = useCallback('));
+  const body = open.slice(0, open.indexOf('const applySelection'));
+  // focusPageRect reads x and y: a box in left/top never moved the page.
+  assert.match(body, /\{ x: box\.left, y: box\.top, width:/);
+  assert.match(body, /fill: SURVEY_LOCATE_FILL, maxFitMultiple: SURVEY_LOCATE_MAX_FIT_MULTIPLE, animate: true/);
+});

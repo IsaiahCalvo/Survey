@@ -31877,7 +31877,11 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
       }
     }
     const box = obj ? getAnnotationWorldAABB(obj) : null;
-    focusHistoryMark(page, box && box.width >= 0 ? { left: box.left, top: box.top, width: Math.max(box.width, 1), height: Math.max(box.height, 1) } : null);
+    focusHistoryMark(
+      page,
+      box && box.width >= 0 ? { x: box.left, y: box.top, width: Math.max(box.width, 1), height: Math.max(box.height, 1) } : null,
+      { fill: SURVEY_LOCATE_FILL, maxFitMultiple: SURVEY_LOCATE_MAX_FIT_MULTIPLE, animate: true },
+    );
     if (obj && obj?.data?.type !== 'callout') {
       // Shift / Ctrl / Cmd on a row (tester #1624): add to the pick, or for
       // Ctrl / Cmd take an already picked mark out.
