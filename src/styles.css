@@ -4518,3 +4518,12 @@ html.survey-viewer-open #root {
   display: none !important;
 }
 
+
+/* The desktop rail on the left needs 642px with its 40px tabs. A shorter window
+   (a small laptop, or a zoomed browser) cut your picture, with its save dot,
+   off the foot, so short windows close the tabs up to 32px (KAL-975). */
+@media (max-height: 660px) {
+  .left-rail__column {
+    --rail-tab-pad-y: 7px;
+  }
+}

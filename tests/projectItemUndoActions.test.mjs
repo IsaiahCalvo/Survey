@@ -19,19 +19,22 @@ function setup(t, max = 4, result = null) {
   ]));
   let hidden = new Set();
   let selected = new Set(['a', 'b']);
+  let hiddenComments = new Set();
   const bindings = {
     k: { one: 'Issue', many: 'Issues' },
     data, hideOwnerRef: { current: new Map() },
     openId: null, setOpenId() {}, setSel(update) { selected = typeof update === 'function' ? update(selected) : update; },
     setHiddenIds(update) { hidden = update(hidden); },
+    setHiddenComments(update) { hiddenComments = update(hiddenComments); },
+    deleteItemComment: async (id) => { calls.push(['comment', id]); return result ?? { error: null }; },
     showToast: (message, type, options) => queue.add({ message, type, ...options }),
     dismissToast: queue.dismiss,
     plainRequestError,
     setTimeout(callback, ms) { assert.equal(ms, 5000); pending.push(callback); },
   };
-  const methods = Function(...Object.keys(bindings), `${callbacks}\nreturn { archiveIds, unarchiveIds, deleteIds };`)(...Object.values(bindings));
+  const methods = Function(...Object.keys(bindings), `${callbacks}\nreturn { archiveIds, unarchiveIds, deleteIds, deleteComment };`)(...Object.values(bindings));
   return {
-    ...methods, queue, calls, hidden: () => [...hidden], selected: () => [...selected],
+    ...methods, queue, calls, hidden: () => [...hidden], hiddenComments: () => [...hiddenComments], selected: () => [...selected],
     expire: async () => { for (const callback of pending.splice(0)) await callback(); },
   };
 }
@@ -93,4 +96,26 @@ test('an unconfirmed archive offers no Undo and keeps the selection', async t =>
   await panel.archiveIds(['a', 'b']);
   assert.deepEqual(panel.selected(), ['a', 'b']);
   assert.deepEqual(panel.queue.getToasts().map(toast => toast.type), ['error']);
+});
+
+// #2551: one press on the trash removed a comment for good.
+test('a deleted comment leaves the server only when its Undo has gone', async t => {
+  const panel = setup(t);
+  panel.deleteComment('a');
+  panel.deleteComment('b');
+  assert.deepEqual(panel.hiddenComments(), ['a', 'b']);
+  assert.deepEqual(panel.calls, []);
+  assert.ok(panel.queue.runAction(panel.queue.getToasts()[0].id));
+  assert.deepEqual(panel.hiddenComments(), ['b']);
+  await panel.expire();
+  assert.deepEqual(panel.calls, [['comment', 'b']]);
+  assert.deepEqual(panel.hiddenComments(), ['b']);
+});
+
+test('a comment the server would not delete comes back', async t => {
+  const panel = setup(t, 4, { error: 'refused' });
+  panel.deleteComment('a');
+  await panel.expire();
+  assert.deepEqual(panel.hiddenComments(), []);
+  assert.match(panel.queue.getToasts().at(-1).message, /could not delete that comment/);
 });

@@ -1,3 +1,5 @@
+import { configOfRow, isTemplateChangedError, mergeTemplateConfig, sameTemplateContent } from '../services/templateMerge.js';
+import { templateFingerprint } from '../utils/surveyTemplateBinding.js';
 import { parkForeignLocalExcelPath, sharedFromRow, unparkLocalExcelPath } from '../services/sharedTemplates.js';
 
 const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
@@ -90,14 +92,62 @@ export function buildAtomicTemplatePayload(templates, { ownerId } = {}) {
   });
 }
 
-export async function persistTemplateSnapshot({ ownerId, templates, persist }) {
+const MAX_TRIES = 5;
+const configOf = (template) => {
+  const { supabaseId: _row, sharedFrom: _shared, ...config } = template || {};
+  return unparkLocalExcelPath(config);
+};
+
+/**
+ * Save my templates in one go.
+ *
+ * `bases` says what each template was when its editing started, by template id:
+ * `{ base, raw }` (both in the app's shape; `raw` is the stored copy before the
+ * editor tidied it). A template that did not change since then is left alone,
+ * so this device's old copy of it never lands on newer work. A changed one is
+ * put on top of what the database holds now (`readRows`), and the server turns
+ * the save down if someone writes in between, so it is read and put together
+ * again. `onMerged(names)` hears which templates also held someone else's
+ * changes. A template with no base (a new one) is saved as it is.
+ *
+ * Answers the owner's rows, or null when nothing had to be saved.
+ */
+export async function persistTemplateSnapshot({ ownerId, templates, persist, bases = null, readRows = null, onMerged = null }) {
   if (typeof persist !== 'function') {
     throw new TypeError('Template snapshot persistence function is required.');
   }
   const payload = buildAtomicTemplatePayload(templates, { ownerId });
-  const rows = await persist(payload);
-  if (!Array.isArray(rows)) throw new Error('Template persistence returned no authoritative rows.');
-  return rows;
+  const baseOf = (index) => {
+    const entry = templates[index].supabaseId ? bases?.[templates[index].id] : null;
+    return entry?.base ? { base: configOf(entry.base), raw: configOf(entry.raw || entry.base) } : null;
+  };
+  const entries = payload.map((entry, index) => ({ entry, from: readRows ? baseOf(index) : null }))
+    .filter(({ entry, from }) => !from || !sameTemplateContent(entry.config, from.base));
+  if (payload.length > 0 && entries.length === 0) return null;
+
+  const changedIds = entries.filter(({ from }) => from).map(({ entry }) => entry.supabase_id);
+  for (let attempt = 1; ; attempt += 1) {
+    const stored = new Map((changedIds.length ? await readRows(changedIds) : []).map((row) => [row.id, row]));
+    const merged = [];
+    const toSend = entries.map(({ entry, from }) => {
+      const row = from ? stored.get(entry.supabase_id) : null;
+      if (!row) return entry;
+      const theirs = configOfRow(row);
+      const config = mergeTemplateConfig({ ...from, mine: entry.config, theirs });
+      if (templateFingerprint(theirs) !== templateFingerprint(from.raw)) merged.push(config.name);
+      return { ...entry, name: String(config.name || '').trim() || entry.name, config, expected_updated_at: row.updated_at };
+    });
+    let rows;
+    try {
+      rows = await persist(toSend);
+    } catch (err) {
+      if (attempt < MAX_TRIES && isTemplateChangedError(err)) continue;
+      throw err;
+    }
+    if (!Array.isArray(rows)) throw new Error('Template persistence returned no authoritative rows.');
+    if (merged.length) onMerged?.(merged);
+    return rows;
+  }
 }
 
 export function mapAuthoritativeTemplateRows(rows) {

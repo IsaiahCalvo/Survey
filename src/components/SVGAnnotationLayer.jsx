@@ -4537,10 +4537,18 @@ const SVGAnnotationLayerBody = memo(({
     const preview = counterHandlePreviewRef.current;
     if (!preview) return;
     if (selectedIds?.has?.(preview.annotationIndex)) return;
-    commitCounterHandlePreview(preview);
+    if (!preview.committed) commitCounterHandlePreview(preview);
     counterHandlePreviewRef.current = null;
     setCounterHandlePreview(null);
   }, [commitCounterHandlePreview, selectedIds]);
+
+  // A finished turn is saved on release; its preview stays only until the
+  // saved angle comes back, so the pin never blinks to its old angle.
+  useEffect(() => {
+    if (!counterHandlePreviewRef.current?.committed || counterRotateDragRef.current) return;
+    counterHandlePreviewRef.current = null;
+    setCounterHandlePreview(null);
+  }, [annotations]);
 
   // Issue 4 flicker fix: handleRotationInputHoverChange is a child callback,
   // so its identity matters — every reference change invalidates the child's
@@ -7391,7 +7399,7 @@ const SVGAnnotationLayerBody = memo(({
                     shaft's halo and the head's halo never stack into a
                     darker seam where they overlap. Both ends' heads, the
                     same endings renderLine draws (resolveLineEndingStyles). */}
-                {annotationIsHovered && (() => {
+                {annotationIsHovered && (lineIsCurved || !isDimensionMeasure(renderObj)) && (() => {
                   const lineSw = renderObj.strokeWidth || 2;
                   const endings = resolveLineEndingStyles(renderObj);
                   const headGlowSw = Math.max(3, lineSw + 2);
@@ -7465,16 +7473,19 @@ const SVGAnnotationLayerBody = memo(({
                   />
                 )}
                 {/* 'measure-plus': a dimension line is drawn off its points,
-                    so the line the user sees takes the press and the halo too. */}
+                    so the line the user sees takes the press too, and the
+                    halo traces its ink, not the bare paper between them. */}
                 {!lineIsCurved && isDimensionMeasure(renderObj) && (() => {
                   const geo = dimensionLineGeometry(ep, { leader: dimensionLeader(renderObj) });
                   if (!geo) return null;
                   return (
                     <>
                       {annotationIsHovered && (
-                        <line
-                          x1={geo.a.x} y1={geo.a.y} x2={geo.b.x} y2={geo.b.y}
-                          stroke="rgb(74, 144, 226)"
+                        <path
+                          data-hover-halo="dimension"
+                          d={[[geo.a, geo.b], ...geo.extensions].map(([p, q]) => `M ${p.x},${p.y} L ${q.x},${q.y}`).join(' ')}
+                          fill="none"
+                          stroke="#4a90e2"
                           opacity={HOVER_HALO_OPACITY}
                           strokeWidth={Math.max(6, (renderObj.strokeWidth || 2) + 4)}
                           strokeLinecap="round"
@@ -9708,10 +9719,16 @@ const SVGAnnotationLayerBody = memo(({
                   const drag = counterRotateDragRef.current;
                   counterRotateDragRef.current = null;
                   try { e.currentTarget.releasePointerCapture(e.pointerId); } catch {}
-                  if (!drag || drag.annotationIndex !== selectedIndex) return;
+                  const preview = counterHandlePreviewRef.current;
+                  if (!drag || !preview || drag.annotationIndex !== selectedIndex) return;
+                  // Saved on release, so Undo takes back the turn, not the pin.
+                  counterHandlePreviewRef.current = { ...preview, committed: true };
+                  commitCounterHandlePreview(preview);
                 },
                 onPointerCancel: () => {
                   counterRotateDragRef.current = null;
+                  counterHandlePreviewRef.current = null;
+                  setCounterHandlePreview(null);
                 },
           };
           return (

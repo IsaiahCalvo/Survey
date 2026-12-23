@@ -19,7 +19,6 @@ import {
   planTemplateGrants,
   readRememberedDocumentTemplates,
   rememberDocumentTemplates,
-  sameTemplateConfig,
   sharedFromRow,
   sharedTemplateLabel,
   splitTemplatesForSave,
@@ -28,6 +27,7 @@ import {
   templateRoleForDocumentRole,
   templatesUsedByDocument,
 } from '../src/services/sharedTemplates.js';
+import { sameTemplateContent } from '../src/services/templateMerge.js';
 import { buildAtomicTemplatePayload, mapAuthoritativeTemplateRows } from '../src/home/templatePersistence.js';
 import { sanitizeTemplateConfig } from '../src/utils/templateConfig.js';
 
@@ -198,8 +198,8 @@ test('saving splits my templates from shared ones (the snapshot only ever holds 
 });
 
 test('config comparison ignores key order', () => {
-  assert.equal(sameTemplateConfig({ a: 1, b: { c: [1, 2] } }, { b: { c: [1, 2] }, a: 1 }), true);
-  assert.equal(sameTemplateConfig({ a: 1 }, { a: 2 }), false);
+  assert.equal(sameTemplateContent({ a: 1, b: { c: [1, 2] } }, { b: { c: [1, 2] }, a: 1 }), true);
+  assert.equal(sameTemplateContent({ a: 1 }, { a: 2 }), false);
 });
 
 test('badge label names the owner and says when it is use only', () => {
@@ -416,7 +416,7 @@ test('the templates read lists shared templates and keeps them across a snapshot
 test('the hub saves shared templates to their own rows and never archives one', () => {
   const dash = readFileSync(new URL('../src/Dashboard.jsx', import.meta.url), 'utf8');
   assert.match(dash, /splitTemplatesForSave\(templatesToSave\)/);
-  assert.match(dash, /persistSharedTemplateEdits\(shared\)/);
+  assert.match(dash, /persistSharedTemplateEdits\(shared, bases\)/);
   assert.match(dash, /templates: withResolvedRows/);
   assert.match(dash, /can only be archived by its owner/);
 });

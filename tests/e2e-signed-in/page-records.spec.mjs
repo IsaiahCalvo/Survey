@@ -152,6 +152,8 @@ test('page changes follow in the other window at once, upload nothing, and expor
     await pageMenu(a, 2, 'Delete page');
     await expect.poll(() => shapes(a)).toEqual(['tall', 'square']);
     await expect.poll(() => shapes(b), { timeout: 5000 }).toEqual(['tall', 'square']);
+    // Home names the pages there are now (#2576).
+    await expect.poll(async () => (await adminClient().from('documents').select('page_count').eq('id', sheet.id).single()).data?.page_count).toBe(2);
 
     // 3. B changes pages right away (no wait for A): a blank page below page 2.
     await pageMenu(b, 2, 'Blank page below');

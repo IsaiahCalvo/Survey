@@ -43,7 +43,7 @@ import {
   useProjectItems, loadItemEvents, loadItemComments, addItemComment, deleteItemComment, loadLatestComments,
   notifyItemAssignee,
 } from './projectItemsData.js';
-import { clashToastText } from './projectItemsOutbox.js';
+import { clashToastText, typedOverToastText } from './projectItemsOutbox.js';
 import {
   createSafeLazyExport, ItemDetailErrorBoundary, ItemSectionErrorBoundary,
 } from './ItemDetailBoundary.jsx';
@@ -157,7 +157,9 @@ function CommitText({ value, onCommit, multiline = false, placeholder, label, di
   const before = useRef(initial);
   const commit = () => {
     if ((draft || '') === before.current) showSaved();
-    else if ((draft || '') !== initial) onCommit(withoutTextFlips(draft));
+    // Text that arrived while this box was in use (a live change from another
+    // screen) is about to be replaced: hand it over, so the person hears of it.
+    else if ((draft || '') !== initial) onCommit(withoutTextFlips(draft), initial.trim() === before.current.trim() ? undefined : initial);
   };
   useLeaveWarning(draft !== initial && draft !== before.current);
   const common = {
@@ -191,12 +193,15 @@ function CommitText({ value, onCommit, multiline = false, placeholder, label, di
 function ItemDetail({
   item, kind, lookup, members, documents, userId, canEdit, canDelete, phone, project, photosOn = false,
   onUpdate, onClose, onDuplicate, onArchive, onUnarchive, onDelete, onOpenDocument,
+  hiddenComments, onDeleteComment,
 }) {
   const tip = useTooltip();
   const [tab, setTab] = useState('discussion');
   const [menu, setMenu] = useState(null);
   const [events, setEvents] = useState([]);
-  const [comments, setComments] = useState([]);
+  const [loadedComments, setComments] = useState([]);
+  // A deleted comment hides at once, while its Undo is up.
+  const comments = useMemo(() => loadedComments.filter((c) => !hiddenComments?.has(c.id)), [loadedComments, hiddenComments]);
   const [commentStatus, setCommentStatus] = useState('loading');
   const [activityFailed, setActivityFailed] = useState(false);
   const [commentDraft, setCommentDraft] = useState('');
@@ -255,6 +260,17 @@ function ItemDetail({
     if (res?.error) showToast(`Survey could not save that change. ${plainRequestError(res.error)}`, 'error');
     else if (res?.queued) showToast(SAVED_ON_DEVICE, 'info', { id: SAVED_TOAST_ID });
     return res;
+  };
+  // Two people typing in one box: the last save stays, and it says what it
+  // replaced, with a way to put that back (#2490).
+  const saveText = async (field, text, replaced) => {
+    const res = await save({ [field]: text });
+    if (replaced === undefined || res?.error || res?.queued || res?.stale) return;
+    showToast(typedOverToastText(item, field, replaced), 'info', {
+      id: `item-clash-${item.id}-${field}`,
+      duration: Infinity,
+      action: { label: 'Use the other one', onClick: () => save({ [field]: replaced }) },
+    });
   };
   // Nightly 'item-assign-email': the new assignee gets an email with a link.
   const [assignEmailOn] = useState(() => isFeatureOn('item-assign-email'));
@@ -329,7 +345,7 @@ function ItemDetail({
           value={item.title}
           disabled={!canEdit}
           testId="item-title"
-          onCommit={(title) => save({ title: String(title ?? '').slice(0, 200) })}
+          onCommit={(title, replaced) => saveText('title', String(title ?? '').slice(0, 200), replaced)}
         />
         <div className="item-fields">
           <label className="item-field-label" htmlFor={`item-status-${item.id}`}>Status</label>
@@ -397,7 +413,7 @@ function ItemDetail({
           value={item.description}
           disabled={!canEdit}
           testId="item-description"
-          onCommit={(description) => save({ description: String(description ?? '').slice(0, 10000) })}
+          onCommit={(description, replaced) => saveText('description', String(description ?? '').slice(0, 10000), replaced)}
         />
         <span className="item-field-label item-block-label">Linked documents<b className="hub-section-count">{safeLinks.length}</b></span>
         <div className="item-links" data-item-links>
@@ -454,11 +470,7 @@ function ItemDetail({
                     className="hub-icon-btn"
                     aria-label="Delete comment"
                     {...tip('Delete comment')}
-                    onClick={async () => {
-                      const res = await deleteItemComment(c.id);
-                      if (res.error) showToast('Survey could not delete that comment.', 'error');
-                      else setComments((cur) => cur.filter((x) => x.id !== c.id));
-                    }}
+                    onClick={() => onDeleteComment(c.id)}
                   ><Icon name="trash" size={12} /></button>
                 )}
               </div>
@@ -576,6 +588,7 @@ export default function ProjectItemsPanel({
   const createInFlightRef = useRef(false);
   const [hiddenIds, setHiddenIds] = useState(() => new Set()); // deleted, Undo still open
   const hideOwnerRef = useRef(new Map()); // id -> the delete that hid it
+  const [hiddenComments, setHiddenComments] = useState(() => new Set());
   const [width, setWidth] = useState(1000);
   const rootRef = useRef(null);
   const listRef = useRef(null);
@@ -715,6 +728,27 @@ export default function ProjectItemsPanel({
     }, 5000);
   };
 
+  /* A comment's delete waits 5 s for Undo too (#2551). It lives here, not in
+     the details, so Undo still works after the details close. Once sent, the
+     id stays hidden: an open thread never shows the comment again. */
+  const deleteComment = (id) => {
+    let undone = false;
+    setHiddenComments((cur) => new Set(cur).add(id));
+    const unhide = () => setHiddenComments((cur) => { const n = new Set(cur); n.delete(id); return n; });
+    const undo = () => { undone = true; unhide(); };
+    const toastId = showToast('Comment deleted', 'info', {
+      action: { label: 'Undo', id, onClick: undo },
+      onEvict: undo,
+      duration: 5000,
+    });
+    setTimeout(async () => {
+      dismissToast(toastId);
+      if (undone) return;
+      const res = await deleteItemComment(id);
+      if (res.error) { unhide(); showToast('Survey could not delete that comment.', 'error'); }
+    }, 5000);
+  };
+
   const duplicateItem = async (item) => {
     const res = await data.duplicate(item);
     if (res.stale) return;
@@ -808,6 +842,7 @@ export default function ProjectItemsPanel({
       canEdit={canEdit} canDelete={canDelete} phone={!split} project={project} photosOn={photosOn}
       onUpdate={data.update} onClose={closeDetails} onDuplicate={duplicateItem}
       onArchive={archiveIds} onUnarchive={unarchiveIds} onDelete={deleteIds} onOpenDocument={onOpenDocument}
+      hiddenComments={hiddenComments} onDeleteComment={deleteComment}
     />
   );
   const detailSheet = (
