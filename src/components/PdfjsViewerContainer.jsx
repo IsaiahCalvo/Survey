@@ -3600,10 +3600,14 @@ const PdfjsViewerContainer = forwardRef(function PdfjsViewerContainer({
   // ---- cursor zoom: CSS-transform preview, commit on settle ----------------
   const applyWheelZoom = useCallback(() => {
     wheelRafRef.current = 0;
-    setLiveZoom(liveZoomRef.current);
-    // A two-finger translation can change while the distance (and therefore
-    // liveZoom) stays constant. Force that pan-only frame to paint too.
-    setLiveGestureFrame((frame) => frame + 1);
+    // Drawn in this same frame, as a pan is: left to React's own timing the
+    // page ran one frame behind the fingers for the whole pinch (KAL-986).
+    flushSync(() => {
+      setLiveZoom(liveZoomRef.current);
+      // A two-finger translation can change while the distance (and therefore
+      // liveZoom) stays constant. Force that pan-only frame to paint too.
+      setLiveGestureFrame((frame) => frame + 1);
+    });
   }, []);
 
   const setZoomInteraction = useCallback((active) => {

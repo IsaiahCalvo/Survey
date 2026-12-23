@@ -148,7 +148,7 @@ export function score({ frames, touches }) {
   }
   if (Math.abs(rw / bw - 1) > 0.005) {
     const left = later.map((f) => [f[0] - upAt, Math.abs((f[3] - rw) / (bw - rw))]);
-    out.sizeRestMs = round(left.find((l, i) => left.slice(i).every((m) => m[1] < 0.02))?.[0], 0);
+    out.sizeRestMs = round(left.find((l, i) => left.slice(i).every((m) => m[1] < 0.01))?.[0], 0);
     out.sizeLeftPct = [50, 100, 200, 300].map((ms) => round((left.find((l) => l[0] >= ms)?.[1] ?? 0) * 100));
     out.overBy = round((bw / rw - 1) * 100);
   }
