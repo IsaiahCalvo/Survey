@@ -1,0 +1,38 @@
+# The sign-in form on an iPhone: the field you type in, and Sign in with it,
+# stay above the keys.
+appId: com.apple.mobilesafari
+name: polish-form
+---
+- openLink: ${HOME_URL}
+- extendedWaitUntil:
+    visible: "Welcome back"
+    timeout: 90000
+# The sign-in form: the field, and Sign in with it, above the keys.
+- tapOn: "you@example.com"
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: polish-01-email
+- tapOn:
+    below: "Forgot password.*"
+    index: 0
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: polish-02-password
+# measure.js writes how the page moved once 5 seconds are over.
+- extendedWaitUntil:
+    visible: "never shown, a plain wait"
+    timeout: 6000
+    optional: true
+# From Email to Password with the arrow above the keys.
+- tapOn: "you@example.com"
+- extendedWaitUntil:
+    visible: "never shown, a plain wait"
+    timeout: 6000
+    optional: true
+- tapOn:
+    point: 24%,57%
+- extendedWaitUntil:
+    visible: "never shown, a plain wait"
+    timeout: 6000
+    optional: true
+- takeScreenshot: polish-02b-next-arrow

@@ -3,6 +3,7 @@
 // document), shared by the live-edit tests.
 import * as Y from 'yjs';
 import { openAnnotationDoc } from '../../src/services/annotationDocSync.js';
+import { logRowNote } from './rowNote.mjs';
 
 export const settle = (ms = 20) => new Promise((resolve) => setTimeout(resolve, ms));
 
@@ -39,7 +40,7 @@ export function createCloud(documentId) {
   };
   const deliverRow = (row) => {
     for (const channel of pgChannels) {
-      if (channel.client.online) queueMicrotask(() => channel.insert?.({ new: row }));
+      if (channel.client.online) queueMicrotask(() => channel.insert?.(logRowNote(row)));
     }
   };
   const readBuilder = (client) => {

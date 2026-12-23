@@ -43,6 +43,9 @@ export async function signIn(page, account) {
   await dialog.getByRole('button', { name: 'Sign in', exact: true }).click();
   await expect(dialog).toBeHidden();
   await expect(profileChip(page, account)).toBeVisible();
+  // The loading screen has a shell of its own. A click that straddles the
+  // moment the loaded one takes its place lands on neither.
+  await expect(page.locator('.hub-loading-region')).toHaveCount(0);
 }
 
 // Home's Documents row (rail) or tab (phone). The row carries its file count

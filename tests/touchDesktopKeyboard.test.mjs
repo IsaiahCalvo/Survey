@@ -104,11 +104,12 @@ function createFakeTablet({ ua = IPAD_UA, height = H } = {}) {
 
 const fakeInput = (extra = {}) => ({ nodeType: 1, tagName: 'INPUT', getAttribute: () => 'text', closest: () => null, ...extra });
 
-test('AppShell mounts it for the desktop viewer on a touch device only, never in Electron', () => {
+test('AppShell mounts it on every touch device, never on a mouse-only desktop or in Electron', () => {
   assert.match(APP_SHELL_SOURCE, /import \{ hasTouchInput, isElectronApp \} from '\.\/utils\/layoutMode\.js';/);
   assert.match(APP_SHELL_SOURCE, /const \[touchDesktop\] = useState\(\(\) => hasTouchInput\(\) && !isElectronApp\(\)\);/);
-  assert.match(APP_SHELL_SOURCE, /const isTouchDesktopViewer = Boolean\(touchDesktop && isViewerVisible && !isNarrowShell\);/);
-  assert.match(APP_SHELL_SOURCE, /createKeyboardViewportController\(isMobileViewer \? undefined : \{ desktop: true \}\)/);
+  // Home and the sign-in form have it too, on an iPad and on a phone (KAL-966).
+  assert.match(APP_SHELL_SOURCE, /const keyboardMode = isMobileViewer \? 'phone' : touchDesktop \? 'desktop' : null;/);
+  assert.match(APP_SHELL_SOURCE, /createKeyboardViewportController\(keyboardMode === 'phone' \? undefined : \{ desktop: true \}\)/);
   // The right rail's zoom / page stack sits where an iPad keyboard lands: it
   // stands on the keyboard while its field is typed in.
   assert.match(APP_SHELL_SOURCE, /<div data-chrome-rail="true" data-keyboard-lift="" style=/);

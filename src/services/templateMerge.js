@@ -175,6 +175,7 @@ export function configOfRow(row) {
 
 const MAX_TRIES = 5;
 export const TEMPLATE_CHANGED_MESSAGE = 'Template changed since it was read';
+export const TEMPLATE_REFUSED_MESSAGE = 'You can’t save changes to this template';
 export const isTemplateChangedError = (err) => String(err?.message || '').includes(TEMPLATE_CHANGED_MESSAGE);
 
 /**
@@ -183,10 +184,15 @@ export const isTemplateChangedError = (err) => String(err?.message || '').includ
  * config as edited; `base` is the config the edit started from.
  */
 export async function saveTemplateRow({ client, id, updates, base }) {
+  let lastSeen = null;
   for (let attempt = 1; ; attempt += 1) {
     const { data: row, error: readError } = await client
       .from('templates').select('id, name, config, updated_at').eq('id', id).single();
     if (readError) throw readError;
+    // Nobody wrote since the last try, so the database refused this person
+    // (the Free plan, or a role that may only look). Trying again can't help.
+    if (lastSeen !== null && row.updated_at === lastSeen) throw new Error(TEMPLATE_REFUSED_MESSAGE);
+    lastSeen = row.updated_at;
     const theirs = configOfRow(row);
     const config = mergeTemplateConfig({ base, mine: updates.config, theirs });
     const { data, error } = await client

@@ -2,19 +2,13 @@
 
    Survey's Issues/Tasks and Photos lists used to read the server only when
    they opened or the tab came back into view, so two people on one project
-   saw each other's work only after a reload. They now listen to Supabase
-   Realtime `postgres_changes` on their own tables, filtered to the open
-   project (migration 20261214230000_project_lists_realtime.sql adds the three
-   tables to the supabase_realtime publication; each table's SELECT policy
-   still decides who hears a row).
+   saw each other's work only after a reload. They now hear from the database
+   which rows of the open project changed, and read those rows (rowNotes.js;
+   each table's SELECT policy still decides who sees a row).
 
    Kept light for a small database:
    - One channel per project and list, shared by every screen that shows it
      (the Photos tab reads Issues too, and two Photos views can be open).
-   - INSERT and UPDATE are filtered by project_id on the server, so Realtime
-     only checks row security for the people who have that project open.
-   - DELETE cannot be filtered (Postgres sends only the key), so a delete
-     only removes a row this screen already has.
    - The channel pauses while the browser tab is hidden (realtimePolicy.js).
      Any join after the first (after a drop, or after the hidden tab paused
      it) reads the list once to catch up. Changes that arrive during a full
@@ -23,16 +17,19 @@
 
    Pure: no React, no Supabase import, so the merge rules run under
    `node --test`. useProjectLive.js is the React side. */
+import { listenToRows } from '../services/rowNotes.js';
 import { createVisibilityGatedSubscription } from '../utils/realtimePolicy.js';
 import { newerOrSame } from './projectItemsOutbox.js';
 
 export const ITEM_LIVE_TABLES = Object.freeze(['project_items']);
 export const PHOTO_LIVE_TABLES = Object.freeze(['project_photos', 'project_photo_links']);
+/** Joined only while an Issue's or Task's details are open (#2551). */
+export const COMMENT_LIVE_TABLES = Object.freeze(['project_item_comments']);
 
 const isObj = (v) => Boolean(v) && typeof v === 'object';
 const time = (v) => (v ? Date.parse(v) : NaN);
 
-/** The event name, the new row and the old key of a postgres_changes payload. */
+/** The event name, the new row and the old key of a live change. */
 export function readLivePayload(payload) {
   const event = String(payload?.eventType || payload?.type || '').toUpperCase();
   return {
@@ -158,6 +155,17 @@ export function createLiveReplay({ max = 500 } = {}) {
   };
 }
 
+/* Comments on one item, oldest first, as they are read. An unchanged list
+   comes back as the same array. */
+export function applyLiveComment(comments, payload, { itemId } = {}) {
+  const list = Array.isArray(comments) ? comments : [];
+  const { event, row, old } = readLivePayload(payload);
+  if (event === 'DELETE') return old?.id && list.some((c) => c.id === old.id) ? list.filter((c) => c.id !== old.id) : list;
+  if (event !== 'INSERT' || !row?.id || row.item_id !== itemId || list.some((c) => c.id === row.id)) return list;
+  const at = list.findIndex((c) => time(c.created_at) > time(row.created_at));
+  return at < 0 ? [...list, row] : [...list.slice(0, at), row, ...list.slice(at)];
+}
+
 /* Photos ---------------------------------------------------------------------
    Returns { photos, sign }: `sign` lists rows whose picture needs a (new)
    signed URL. An unchanged list comes back as the same array. */
@@ -247,13 +255,11 @@ export function liveChannelKey(projectId, tables) {
   return `${[...tables].sort().join('+')}:${projectId}`;
 }
 
-/** Topic names are unique per join: supabase.channel(topic) hands back the
-   same channel for a topic it already has, and a postgres_changes listener
-   cannot be added to a channel that already joined. */
-export function liveChannelTopic(projectId, tables, random = Math.random) {
-  const scope = tables.includes('project_items') ? 'items' : 'photos';
-  return `project-live:${scope}:${projectId}:${random().toString(36).slice(2, 10)}`;
-}
+// What to read of a changed row. A photo link is only its keys, so its note
+// carries the whole row.
+const LIVE_COLUMNS = Object.freeze({
+  project_items: '*', project_photos: '*', project_photo_links: null, project_item_comments: '*',
+});
 
 /**
  * Listen to one project's rows. `onChange(table, payload)` gets each
@@ -284,33 +290,23 @@ export function acquireProjectLive({ client, projectId, tables, onChange, onRejo
       random,
       ...(hiddenGraceMs != null ? { hiddenGraceMs } : {}),
       subscribe: () => {
-        let channel = client.channel(liveChannelTopic(projectId, tables, random));
-        const filter = `project_id=eq.${projectId}`;
-        for (const table of tables) {
-          const on = (event, withFilter) => {
-            channel = channel.on('postgres_changes', {
-              event, schema: 'public', table, ...(withFilter ? { filter } : {}),
-            }, (payload) => emit(table, payload));
-          };
-          on('INSERT', true);
-          // Links are only added and removed, never changed.
-          if (table !== 'project_photo_links') on('UPDATE', true);
-          on('DELETE', false);
-        }
         let up = false;
-        channel.subscribe((status) => {
-          if (status === 'SUBSCRIBED') {
-            if (up) return;
-            up = true;
-            if (everJoined) rejoin();
-            everJoined = true;
-          } else if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT' || status === 'CLOSED') {
-            up = false;
-          }
+        return listenToRows(client, {
+          scope: 'project',
+          id: projectId,
+          tables: Object.fromEntries(tables.map((table) => [table, LIVE_COLUMNS[table]])),
+          onChange: emit,
+          onStatus: (status) => {
+            if (status === 'SUBSCRIBED') {
+              if (up) return;
+              up = true;
+              if (everJoined) rejoin();
+              everJoined = true;
+            } else if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT' || status === 'CLOSED') {
+              up = false;
+            }
+          },
         });
-        return () => {
-          try { client.removeChannel?.(channel); } catch { /* best-effort teardown */ }
-        };
       },
     });
     entry = { listeners, gated };

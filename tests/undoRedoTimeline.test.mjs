@@ -137,7 +137,7 @@ async function openScreens(name, { second = false } = {}) {
     async sync() {
       await handleA.drain();
       if (handleB) await handleB.drain();
-      await settle(60);
+      await settle(handleB ? 460 : 60); // reads of the other's rows keep a gap
       a.refresh();
       b?.refresh();
     },

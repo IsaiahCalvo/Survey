@@ -12,6 +12,7 @@ import {
 } from '../src/utils/realtimePolicy.js';
 import { acquireMarkCommentsRealtime } from '../src/hooks/useMarkComments.js';
 import { subscribeDocumentLockState } from '../src/services/documentLockService.js';
+import { afterReads, fakeNotesClient } from './helpers/rowNote.mjs';
 
 function createFakeDocument(initialState = 'visible') {
   const listeners = new Set();
@@ -29,37 +30,6 @@ function createFakeDocument(initialState = 'visible') {
     },
     listenerCount() {
       return listeners.size;
-    },
-  };
-}
-
-function createFakeRealtimeClient() {
-  let nextId = 1;
-  const channels = [];
-  const removed = [];
-  return {
-    channels,
-    removed,
-    channel(name) {
-      const ch = {
-        id: nextId++,
-        name,
-        handlers: [],
-        subscribed: false,
-        on(type, filter, callback) {
-          this.handlers.push({ type, filter, callback });
-          return this;
-        },
-        subscribe() {
-          this.subscribed = true;
-          return this;
-        },
-      };
-      channels.push(ch);
-      return ch;
-    },
-    removeChannel(ch) {
-      removed.push(ch);
     },
   };
 }
@@ -157,8 +127,10 @@ test('createVisibilityGatedSubscription defers subscribe when opened in a hidden
   gated.dispose();
 });
 
-test('acquireMarkCommentsRealtime deduplicates concurrent mounts onto one postgres_changes channel', () => {
-  const client = createFakeRealtimeClient();
+test('acquireMarkCommentsRealtime deduplicates concurrent mounts onto one channel', async () => {
+  const client = fakeNotesClient({ tables: { mark_comments: [
+    { id: 'c1', document_id: 'doc-dedup' }, { id: 'c2', document_id: 'doc-dedup' },
+  ] } });
   const doc = createFakeDocument('visible');
   const seenA = [];
   const seenB = [];
@@ -175,24 +147,26 @@ test('acquireMarkCommentsRealtime deduplicates concurrent mounts onto one postgr
   });
 
   assert.equal(client.channels.length, 1);
-  const handler = client.channels[0].handlers[0].callback;
-  handler({ new: { id: 'c1', document_id: 'doc-dedup' } });
+  client.channels[0].note('mark_comments', 'INSERT', { id: 'c1' });
+  await afterReads();
   assert.deepEqual(seenA, ['c1']);
   assert.deepEqual(seenB, ['c1']);
 
   // Releasing one mount keeps the shared channel open for the remaining mount.
   releaseA();
   assert.equal(client.removed.length, 0);
-  handler({ new: { id: 'c2', document_id: 'doc-dedup' } });
+  client.channels[0].note('mark_comments', 'INSERT', { id: 'c2' });
+  await afterReads();
   assert.deepEqual(seenA, ['c1']);
   assert.deepEqual(seenB, ['c1', 'c2']);
 
   // Releasing the last mount tears down the shared channel cleanly.
   releaseB();
+  await afterReads(5);
   assert.equal(client.removed.length, 1);
 });
 
-test('supabaseClient configures jittered realtime reconnectAfterMs and PDFViewer/PagePinsHost gate inactive tabs', () => {
+test('supabaseClient configures jittered realtime reconnectAfterMs and PDFViewer/PagePinsHost gate inactive tabs', async () => {
   const root = path.resolve(process.cwd());
   const supabaseClientSrc = fs.readFileSync(path.join(root, 'src/supabaseClient.js'), 'utf8');
   assert.match(supabaseClientSrc, /reconnectAfterMs:\s*\(tries\)\s*=>\s*computeRealtimeReconnectDelayMs\(tries\)/);
@@ -205,9 +179,10 @@ test('supabaseClient configures jittered realtime reconnectAfterMs and PDFViewer
   assert.match(pdfViewerSrc, /if \(!isActive \|\| !documentId \|\| !cloudSyncEnabled \|\| isDeviceDocumentId\(documentId\)\) return undefined;/);
 
   // Verify subscribeDocumentLockState still works cleanly with fake clients.
-  const client = createFakeRealtimeClient();
+  const client = fakeNotesClient();
   const unsub = subscribeDocumentLockState('doc-lock-test', () => {}, client);
   assert.equal(client.channels.length, 1);
   unsub();
+  await afterReads(5);
   assert.equal(client.removed.length, 1);
 });

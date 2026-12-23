@@ -87,7 +87,7 @@ test('a move shows on the other screen before its row, and the overlay leaves wh
   await a.drain();
   assert.ok(await until(() => markOn(b.getByPage(), 'm1').left === 300));
   assert.equal(typeof markOn(screenOf(b), 'm1')[LIVE_EDIT_FLAG], 'undefined', 'the doc copy shows, not the overlay');
-  assert.equal(bob.tailReads, tailReads, 'no log read on the fast path');
+  assert.equal(bob.tailReads, tailReads + 1, 'one log read brings the row in');
   assert.equal(bob.appendCalls, 0, 'the receiver writes nothing');
   await Promise.all([a.destroy(), b.destroy()]);
 });

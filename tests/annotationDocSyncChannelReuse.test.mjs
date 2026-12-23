@@ -4,19 +4,11 @@ import * as Y from 'yjs';
 
 import { openAnnotationDoc } from '../src/services/annotationDocSync.js';
 
-// Regression for the intermittent "open failed cannot add `postgres_changes`
-// callbacks for realtime:anno-<uuid> after `subscribe()`" on document open.
-//
 // supabase-js caches realtime channels by topic: `client.channel(topic)`
-// returns the EXISTING instance when one with that topic is registered, and
-// realtime-js throws when `postgres_changes` callbacks are added to a channel
-// that is already joined/joining. The old bare `anno-<docId>` topic therefore
-// collided whenever a previous handle for the same document was still being
-// torn down (destroy removes its channel only AFTER the final snapshot write)
-// or was simply still alive — and the entire open failed.
-//
-// The double below mirrors those exact realtime-js v2 semantics (channel cache
-// by topic + throw on post-subscribe postgres_changes registration).
+// returns the EXISTING instance when one with that topic is registered, also
+// one that is still being torn down. Two handles on one document hear about
+// new rows on one shared channel (rowNotes.js, KAL-985): it opens once, and
+// closes with the last of them. The double below has that cache by topic.
 function makeRealtimeSupabase({ snapshotUpsertDelayMs = 0, onThrows = false } = {}) {
   const emptyThen = (result) => {
     const b = {};
@@ -57,8 +49,7 @@ function makeRealtimeSupabase({ snapshotUpsertDelayMs = 0, onThrows = false } = 
         topic: realtimeTopic,
         state: 'closed',
         on(type, _filter, _cb) {
-          const joined = onThrows || this.state === 'joined' || this.state === 'joining';
-          if (joined && (type === 'presence' || type === 'postgres_changes')) {
+          if (onThrows || this.state === 'joined' || this.state === 'joining') {
             throw new Error(`cannot add \`${type}\` callbacks for ${this.topic} after \`subscribe()\`.`);
           }
           return this;
@@ -104,7 +95,8 @@ test('reopening a document while the previous handle is still tearing down must 
 
   await destroyA;
   await handleB.destroy();
-  assert.equal(supabase.channels.length, 0, 'both handles removed their own channels');
+  await new Promise((r) => setTimeout(r, 10));
+  assert.equal(supabase.channels.length, 0, 'the last handle closed the channel');
 });
 
 test('two live handles on the same document coexist (two viewer tabs of one doc)', async () => {
@@ -121,10 +113,12 @@ test('two live handles on the same document coexist (two viewer tabs of one doc)
     enableLocal: false, enableRealtime: true, doc: docB,
   });
 
-  assert.equal(supabase.channels.length, 2, 'each open owns a distinct channel');
+  assert.equal(supabase.channels.length, 1, 'both handles share one channel');
   await handleA.destroy();
-  assert.equal(supabase.channels.length, 1, 'destroy removes only its own channel');
+  await new Promise((r) => setTimeout(r, 10));
+  assert.equal(supabase.channels.length, 1, 'the other handle still listens');
   await handleB.destroy();
+  await new Promise((r) => setTimeout(r, 10));
   assert.equal(supabase.channels.length, 0);
 });
 
@@ -167,8 +161,7 @@ test('a failed open detaches its doc observer so it cannot double-append ops for
 });
 
 test('an open that fails AFTER the observer is attached still detaches it (catch teardown)', async () => {
-  // Force subscribeRealtime to throw (channel.on() rejects like the real
-  // "cannot add postgres_changes … after subscribe()" bug) — this happens AFTER
+  // Force subscribeRealtime to throw (channel.on() rejects) — this happens AFTER
   // the doc 'update' observer is attached, so it exercises the openAnnotationDoc
   // catch's `off('update', state.onDocUpdate)` path specifically.
   const supabase = makeRealtimeSupabase({ onThrows: true });
@@ -179,7 +172,7 @@ test('an open that fails AFTER the observer is attached still detaches it (catch
       documentId: 'doc-subscribe-fail', supabase, clientId: 'clientA',
       enableLocal: false, enableRealtime: true, doc,
     }),
-    /cannot add `postgres_changes`/,
+    /cannot add `broadcast`/,
     'the open surfaces the channel-subscribe failure',
   );
 

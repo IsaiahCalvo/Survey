@@ -17,6 +17,7 @@ import * as Y from 'yjs';
 
 import { openAnnotationDoc } from '../src/services/annotationDocSync.js';
 import { createMemoryAnnotationOutbox } from '../src/services/annotationDocOutbox.js';
+import { logRowNote } from './helpers/rowNote.mjs';
 
 const rect = (id) => ({
   type: 'rect', left: 10, top: 20, width: 100, height: 50,
@@ -71,7 +72,7 @@ function createCloud(documentId) {
         nextSeq += 1;
         rows.push(row);
         for (const screen of screens.values()) {
-          if (screen.online) setTimeout(() => screen.entry?.deliver({ new: { ...row } }), 1);
+          if (screen.online) setTimeout(() => screen.entry?.deliver(logRowNote(row)), 1);
         }
         return { data: [{ seq: row.seq }], error: null };
       }

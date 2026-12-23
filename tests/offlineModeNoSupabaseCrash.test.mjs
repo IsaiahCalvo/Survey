@@ -16,7 +16,7 @@ test('YDocProvider shared-state effect returns before touching a null supabase',
   const src = read('components/collab/YDocProvider.jsx');
   const start = src.indexOf("if (!docId) { setIsDocShared(false); return undefined; }");
   assert.ok(start > 0, 'shared-state effect found');
-  const channelAt = src.indexOf('.channel(`ydoc-shared-state:', start);
+  const channelAt = src.indexOf('listenToRowNotes(supabase', start);
   assert.ok(channelAt > start, 'shared-state channel found');
   const body = src.slice(start, channelAt);
   assert.match(body, /if \(!supabase\) \{ setIsDocShared\(false\); return undefined; \}/);
@@ -44,7 +44,7 @@ test('presence upsert / remove are no-ops without supabase', async () => {
 test('YDocProvider shared-state effect returns before subscribing for a file on this device only', () => {
   const src = read('components/collab/YDocProvider.jsx');
   const start = src.indexOf("if (!docId) { setIsDocShared(false); return undefined; }");
-  const channelAt = src.indexOf('.channel(`ydoc-shared-state:', start);
+  const channelAt = src.indexOf('listenToRowNotes(supabase', start);
   const body = src.slice(start, channelAt);
   assert.match(body, /if \(isDeviceDocumentId\(docId\)\) \{ setIsDocShared\(false\); return undefined; \}/);
 });

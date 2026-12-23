@@ -30,6 +30,7 @@ import {
   createAnnotationOutbox,
   normalizeSnapshotIdentity,
 } from './annotationDocOutbox.js';
+import { listenToRowNotes } from './rowNotes.js';
 import { erasedPathSurvivorsShareGeometry } from '../utils/pageSpaceEraser.js';
 import {
   ERASE_OUTBOX_MAP,
@@ -651,7 +652,11 @@ export async function openAnnotationDoc({
     closePromise: null,
     deleted: false,
     idbProvider: null,
-    realtimeChannel: null,
+    stopRowNotes: null,     // stops hearing which rows of the log are new
+    notedFromSeq: null,     // lowest seq heard of and not read yet
+    notedRowsTimer: null,
+    notedReadAt: 0,         // when the last read of noted rows began
+    notedReadRange: null,   // [from, to]: what the last read of noted rows took in
     changeListeners: new Set(),
     syncListeners: new Set(),
     historyQuarantineListeners: new Set(),
@@ -1061,7 +1066,7 @@ export async function openAnnotationDoc({
     closeLivePreviews(state);
     clearGapRepairTimer(state);
     if (state.onDocUpdate) { try { activeDoc.off('update', state.onDocUpdate); } catch { /* */ } }
-    if (state.realtimeChannel) { try { state.supabase.removeChannel(state.realtimeChannel); } catch { /* */ } }
+    state.stopRowNotes?.();
     destroyLocalPersistence(state);
     if (state.onPageHide && typeof window !== 'undefined' && typeof window.removeEventListener === 'function') {
       window.removeEventListener('pagehide', state.onPageHide);
@@ -3732,6 +3737,8 @@ function clearGapRepairTimer(state) {
 }
 
 function clearRealtimeRowRecovery(state) {
+  if (state.notedRowsTimer) clearTimeout(state.notedRowsTimer);
+  state.notedRowsTimer = null;
   if (state.realtimeRowRecoveryTimer) clearTimeout(state.realtimeRowRecoveryTimer);
   state.realtimeRowRecoveryTimer = null;
 }
@@ -5999,74 +6006,13 @@ async function writeSnapshotOnce(state, {
 }
 
 function subscribeRealtime(state) {
-  // Realtime channel topics must be unique per OPEN, not per document. supabase-js
-  // caches channels by topic and `channel()` returns the cached instance, and
-  // adding `postgres_changes` callbacks to an already-subscribed channel throws.
-  // A bare `anno-<docId>` topic therefore raced the previous handle's destroy()
-  // (channel removal is the LAST teardown step, after a slow snapshot write) — and
-  // the whole open failed ("cannot add `postgres_changes` … after `subscribe()`").
-  // A RANDOM suffix (not a shared counter) keeps every open's topic distinct even
-  // across Vite HMR module reloads, multiple bundles, and reopens — none of which
-  // reset it, whereas a module-level counter resets on HMR and can collide with a
-  // channel the (non-replayed) supabase client still caches. postgres_changes
-  // delivery is filter-driven, not topic-driven, so the suffix is transparent
-  // server-side.
   acquireLiveChannel(state);
-  const ch = state.supabase.channel(`anno-${state.documentId}-${randomClientId()}`);
-  // Assign before wiring callbacks so a synchronous throw from .on()/.subscribe()
-  // during a failed open is still cleanable by the teardown catch (removeChannel).
-  state.realtimeChannel = ch;
-  ch
-    .on('postgres_changes', {
-      event: 'INSERT',
-      schema: 'public',
-      table: 'annotation_updates',
-      filter: `document_id=eq.${state.documentId}`,
-    }, (payload) => {
-      const row = payload.new;
-      if (!row) return;
-      syncTrace('rt-recv', {
-        seq: Number(row.seq),
-        writer: row.client_id,
-        clientSeq: Number(row.client_seq),
-        own: row.client_id === state.writerId,
-        bytes: typeof row.data === 'string' ? row.data.length : 0,
-        commitTs: payload.commit_timestamp || null,
-      });
-      // A row Realtime could not carry whole (over its message limit it sends
-      // the record with an error and without / cut-off data): read it from the
-      // table instead of applying a truncated update (w26).
-      if ((Array.isArray(payload.errors) && payload.errors.length > 0) || !row.data) {
-        console.warn('[annotationDocSync] realtime row arrived without its data; reading it from the log', row.seq, payload.errors);
-        // Red until the row is actually in the document (w26 review): later
-        // rows from the same writer are held back by Yjs behind this one.
-        markSyncHealth(state, false, new Error(`realtime row ${row.seq} arrived without data`));
-        scheduleRealtimeRowRecovery(state, row.seq);
-        return;
-      }
-      state.authoritativeChain = state.authoritativeChain.then(async () => {
-        if (state.destroyed) return;
-        syncTrace('apply-start', { seq: Number(row.seq) });
-        // Same-install handles share clientId. Apply matching rows too so one
-        // handle cannot miss another handle's delete and later checkpoint stale
-        // geometry at that delete's seq. True self-echoes are Yjs no-ops.
-        const liveChanged = await applyAuthoritativeCloudRow(state, row);
-        syncTrace('applied', { seq: Number(row.seq), liveChanged });
-        if (Number(row.seq) > state.lastSeq) state.lastSeq = Number(row.seq);
-        // w30: an own echo or an already-previewed row changes nothing on
-        // screen; re-rendering a 3,000-mark page for it cost ~150 ms.
-        if (liveChanged) notifyChange(state);
-        syncTrace('notified', { seq: Number(row.seq) });
-        void queueEraseOutboxDrain(state);
-      }).catch((err) => {
-        console.warn('[annotationDocSync] remote apply failed', err?.message);
-        markSyncHealth(state, false, err);
-        // The row is committed; fetch it (and anything after it) by an
-        // ordered read rather than waiting for the next reconnect (w26).
-        scheduleRealtimeRowRecovery(state, row.seq);
-      });
-    })
-    .subscribe((status) => {
+  state.stopRowNotes = listenToRowNotes(state.supabase, {
+    scope: 'document',
+    id: state.documentId,
+    tables: ['annotation_updates'],
+    onNote: ({ rows }) => hearNewCloudRows(state, rows),
+    onStatus: (status) => {
       // Fires on the initial join AND after every reconnect re-join. Each time,
       // sweep the log for ops that landed while we weren't listening.
       if (status === 'SUBSCRIBED') {
@@ -6088,7 +6034,107 @@ function subscribeRealtime(state) {
         state.realtimePhase = 'connecting';
         markSyncHealth(state, false, new Error(`realtime ${String(status).toLowerCase()}`));
       }
+    },
+  });
+}
+
+// The database says which rows of the log are new, not what is in them (KAL-985,
+// rowNotes.js), so they are read here. Rows that arrive together are one read.
+// Seqs are gapless per document and commit in order (allocated under the
+// document lock), so a read from the lowest new seq on takes in all of them.
+const NOTED_ROWS_DELAY_MS = 40;
+// While someone else keeps drawing, their edits are already on this screen as
+// live previews, so the rows behind them are read together at this pace.
+const NOTED_ROWS_GAP_MS = 400;
+// This screen's own row is settled by its append. Only if that answer never
+// came is the row read back.
+const OWN_ROW_SETTLE_MS = 1_000;
+
+function hearNewCloudRows(state, rows) {
+  if (state.destroyed) return;
+  for (const row of rows) {
+    const seq = Number(row?.seq);
+    if (!Number.isFinite(seq)) continue;
+    const own = row.client_id === state.writerId;
+    syncTrace('rt-recv', { seq, writer: row.client_id, clientSeq: Number(row.client_seq), own });
+    if (!own) {
+      scheduleNotedRowsRead(state, seq);
+      continue;
+    }
+    setTimeout(() => {
+      const waiting = [...state.appendRecords.values()]
+        .some((record) => record.writerId === state.writerId && Number(record.clientSeq) === Number(row.client_seq));
+      if (waiting) scheduleNotedRowsRead(state, seq);
+    }, OWN_ROW_SETTLE_MS)?.unref?.();
+  }
+}
+
+function scheduleNotedRowsRead(state, seq) {
+  if (state.destroyed || seq <= (Number(state.coveredSeq) || 0)) return;
+  const [readFrom, readTo] = state.notedReadRange || [];
+  if (seq >= readFrom && seq <= readTo) return;
+  state.notedFromSeq = state.notedFromSeq == null ? seq : Math.min(state.notedFromSeq, seq);
+  armNotedRowsRead(state);
+}
+
+function armNotedRowsRead(state) {
+  if (state.notedRowsTimer) return;
+  const wait = Math.max(NOTED_ROWS_DELAY_MS, state.notedReadAt + NOTED_ROWS_GAP_MS - Date.now());
+  state.notedRowsTimer = setTimeout(() => {
+    state.notedRowsTimer = null;
+    if (state.destroyed) return;
+    // A catch-up under way may take these rows in; what it leaves is read after it.
+    if ((Number(state.catchupPending) || 0) > 0) {
+      void state.catchupChain.then(() => armNotedRowsRead(state));
+      return;
+    }
+    void readNotedRows(state);
+  }, Math.min(wait, NOTED_ROWS_GAP_MS));
+}
+
+function readNotedRows(state) {
+  state.notedReadAt = Date.now();
+  let from = null;
+  state.authoritativeChain = state.authoritativeChain.then(async () => {
+    from = state.notedFromSeq;
+    state.notedFromSeq = null;
+    if (state.destroyed || from == null || from <= (Number(state.coveredSeq) || 0)) return;
+    let changed = false;
+    let failure = null;
+    const readTo = await readWalRowsAfter(state, from - 1, 'new rows read', async (row) => {
+      if (state.destroyed) return;
+      // Same-install handles share clientId. Apply matching rows too so one
+      // handle cannot miss another handle's delete and later checkpoint stale
+      // geometry at that delete's seq. True self-echoes are Yjs no-ops.
+      let liveChanged = false;
+      try { liveChanged = await applyAuthoritativeCloudRow(state, row); } catch (error) {
+        // One bad row does not hold back the rows after it.
+        failure = failure || { seq: Number(row.seq), error };
+        return;
+      }
+      syncTrace('applied', { seq: Number(row.seq), liveChanged });
+      changed = changed || liveChanged;
+      if (Number(row.seq) > state.lastSeq) state.lastSeq = Number(row.seq);
     });
+    if (state.destroyed) return;
+    state.notedReadRange = [from, readTo];
+    // w30: an own echo or an already-previewed row changes nothing on
+    // screen; re-rendering a 3,000-mark page for it cost ~150 ms.
+    if (changed) notifyChange(state);
+    syncTrace('notified', { seq: readTo });
+    void queueEraseOutboxDrain(state);
+    if (failure) {
+      from = failure.seq;
+      throw failure.error;
+    }
+  }).catch((err) => {
+    console.warn('[annotationDocSync] remote apply failed', err?.message);
+    markSyncHealth(state, false, err);
+    // The rows are committed; fetch them (and anything after) by an ordered
+    // read rather than waiting for the next reconnect (w26).
+    scheduleRealtimeRowRecovery(state, from);
+  });
+  return state.authoritativeChain;
 }
 
 // #1999: if a post-subscribe catch-up read fails transiently while the channel
@@ -6188,7 +6234,7 @@ export function retryPendingRealtimeCatchups(documentId = null) {
 
 setRealtimeCatchupRetry(retryPendingRealtimeCatchups);
 
-// A Realtime row that could not be applied (no data, or the apply failed) is
+// A new row that could not be read or applied is
 // read back from the log, from THAT row on — not the whole tail from the
 // snapshot baseline (w26 review). Coalesced: a burst of bad rows is one read
 // from the lowest missing seq. Skipped while a reconnect catch-up is running
@@ -8270,15 +8316,7 @@ function buildHandle(state) {
       // design (undo/state across reopen), so leaving the listener attached
       // would accumulate one dead observer per open/close cycle.
       if (state.onDocUpdate) { try { state.doc.off('update', state.onDocUpdate); } catch { /* */ } }
-      if (state.realtimeChannel) {
-        try {
-          await withCloudRequest(
-            state,
-            state.supabase.removeChannel(state.realtimeChannel),
-            'realtime channel removal',
-          );
-        } catch { /* */ }
-      }
+      state.stopRowNotes?.();
       // A close soon after an open: write its receipt and fill the offline
       // copy first.
       await writeOpenReceipt(state);
@@ -8350,10 +8388,8 @@ export async function purgeAnnotationDoc(documentId) {
     markSyncHealth(state, false, purgeError);
     notifyChange(state);
     destroyLocalPersistence(state);
-    if (state.realtimeChannel) {
-      try { state.supabase?.removeChannel?.(state.realtimeChannel); } catch { /* best effort */ }
-      state.realtimeChannel = null;
-    }
+    state.stopRowNotes?.();
+    state.stopRowNotes = null;
   }
 
   // Exact legacy keys plus a delimiter-scoped actor prefix. `doc1` must never

@@ -1,0 +1,54 @@
+# Six pages: a flick runs on by itself, and the keyboard never covers a text box
+# low on the page. Needs localDevServer: the app then holds a six-page PDF at
+# PAGES_URL (measure.js).
+appId: com.apple.mobilesafari
+name: polish-pages
+---
+- openLink: ${PAGES_URL}
+- extendedWaitUntil:
+    visible: "Continue without an account|Insert"
+    timeout: 90000
+# The link sits under Safari's own bar until the form is scrolled to its end.
+- runFlow:
+    when:
+      visible: "Continue without an account"
+    commands:
+      - swipe:
+          start: 50%,75%
+          end: 50%,30%
+          duration: 400
+      - waitForAnimationToEnd:
+          timeout: 3000
+      - tapOn: "Continue without an account"
+- extendedWaitUntil:
+    visible: "Insert"
+    timeout: 60000
+- waitForAnimationToEnd:
+    timeout: 6000
+- tapOn: "Pan"
+- swipe:
+    start: 60%,70%
+    end: 60%,45%
+    duration: 120
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: polish-09-flicked
+- tapOn: "Text"
+- swipe:
+    start: 35%,72%
+    end: 80%,76%
+    duration: 400
+- waitForAnimationToEnd:
+    timeout: 4000
+# A slow Mac brings the keyboard up late; measure.js looks after 5 seconds.
+- extendedWaitUntil:
+    visible: "never shown, a plain wait"
+    timeout: 5000
+    optional: true
+- takeScreenshot: polish-10-keyboard-up
+- inputText: "Low on the page"
+- takeScreenshot: polish-11-typed
+- tapOn: "Pan"
+- waitForAnimationToEnd:
+    timeout: 4000
+- takeScreenshot: polish-12-keyboard-down

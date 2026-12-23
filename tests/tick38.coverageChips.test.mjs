@@ -13,6 +13,7 @@ import {
   buildPdfExportAnnotationPlan,
 } from '../src/utils/pdfAnnotationsPdfLib.js';
 import { openAnnotationDoc, __test } from '../src/services/annotationDocSync.js';
+import { logRowNote } from './helpers/rowNote.mjs';
 
 const { bytesToPgHex } = __test;
 
@@ -180,26 +181,15 @@ test('annotationDocSync realtime apply failure + catch-up read error + listener 
   subscribeCallback?.('SUBSCRIBED');
   await new Promise((r) => setTimeout(r, 15));
 
-  // Bad remote realtime payload → apply catch
-  insertHandler?.({
-    new: { client_id: 'other', seq: 9, data: '\\xdeadbeef' },
-  });
-
-  // Good remote realtime payload
-  insertHandler?.({
-    new: {
-      client_id: 'other',
-      seq: 10,
-      data: makeRemoteOpHex('live-1'),
-    },
-  });
-  await new Promise((r) => setTimeout(r, 10));
+  // A bad row → apply catch; the good row after it still lands
+  const rows = [
+    { client_id: 'other', seq: 9, data: '\\xdeadbeef' },
+    { client_id: 'other', seq: 10, data: makeRemoteOpHex('live-1') },
+  ];
+  log.push(...rows);
+  for (const row of rows) insertHandler?.(logRowNote(row));
+  await new Promise((r) => setTimeout(r, 80));
   assert.ok(doc.getMap('annotations').has('live-1'));
-
-  // Echo of own client skipped
-  insertHandler?.({
-    new: { client_id: 'me', seq: 11, data: makeRemoteOpHex('mine') },
-  });
 
   await handle.destroy();
 });
