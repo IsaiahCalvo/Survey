@@ -4628,17 +4628,24 @@ const PdfjsViewerContainer = forwardRef(function PdfjsViewerContainer({
     // range, so all of the finger's travel is excess in the finger's direction.
     // Sideways, a page that fits does not move or stretch at all (only out
     // from under a panel): docs/VIEWER-PAN-ZOOM-RULES.md.
+    // Safari scrolls by whole pixels: the fraction it drops is kept for the
+    // next move, or a slow drag falls behind the finger (KAL-986).
     const range = getHorizontalPanRange();
+    const fromLeft = el.scrollLeft + (excess.owedX || 0);
+    const fromTop = el.scrollTop + (excess.owedY || 0);
     const sx = range.fits
       ? { scroll: el.scrollLeft + limitHorizontalDelta(-dx, el.scrollLeft, range), excess: 0, shown: 0 }
       : resolveElasticPanStep({
-        scroll: el.scrollLeft, max: range.hi, excess: excess.x, delta: dx, dimension: containerWRef.current,
+        scroll: fromLeft, max: range.hi, excess: excess.x, delta: dx, dimension: containerWRef.current,
       });
     const sy = resolveElasticPanStep({
-      scroll: el.scrollTop, max: el.scrollHeight - el.clientHeight, excess: excess.y, delta: dy, dimension: containerHRef.current,
+      scroll: fromTop, max: el.scrollHeight - el.clientHeight, excess: excess.y, delta: dy, dimension: containerHRef.current,
     });
     if (Math.abs(el.scrollLeft - sx.scroll) > 0.01) el.scrollLeft = sx.scroll;
     if (Math.abs(el.scrollTop - sy.scroll) > 0.01) el.scrollTop = sy.scroll;
+    const owed = (left) => (Math.abs(left) < 1 ? left : 0);
+    excess.owedX = range.fits ? 0 : owed(sx.scroll - el.scrollLeft);
+    excess.owedY = owed(sy.scroll - el.scrollTop);
     excess.x = sx.excess;
     excess.y = sy.excess;
     if (touchPanOverEaseRef.current) {
@@ -4819,12 +4826,14 @@ const PdfjsViewerContainer = forwardRef(function PdfjsViewerContainer({
     // from 0 on the NEXT frame, so the page stood still for 1-2 frames at the
     // edge before it bounced (owner 2026-10-07, "it gets stuck").
     let lead = 0;
-    if (!coast.kickedX && Math.abs(clipX) > 0.5 && coast.vx) {
+    // Under a pixel is only Safari's rounding (it scrolls by whole pixels),
+    // not an edge.
+    if (!coast.kickedX && Math.abs(clipX) >= 1 && coast.vx) {
       coast.kickedX = true;
       vx = capBounceVelocity(coast.vx * 1000, containerWRef.current);
       lead = Math.max(lead, Math.abs(clipX) / Math.abs(coast.vx));
     }
-    if (!coast.kickedY && Math.abs(clipY) > 0.5 && coast.vy) {
+    if (!coast.kickedY && Math.abs(clipY) >= 1 && coast.vy) {
       coast.kickedY = true;
       vy = capBounceVelocity(coast.vy * 1000, containerHRef.current);
       lead = Math.max(lead, Math.abs(clipY) / Math.abs(coast.vy));

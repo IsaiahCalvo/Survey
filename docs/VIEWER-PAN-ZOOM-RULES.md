@@ -73,6 +73,11 @@ the live app driven headless with mouse, touchpad (wheel) and drag input.
    frame, about 17 ms, late. `.github/workflows/ios-fingers.yml` scores it with
    two real fingers on an iPhone simulator: label a pull request
    `ios-fingers`.
+8. **No travel is lost to rounding** (KAL-986). Safari scrolls by whole pixels
+   and drops the fraction of every write; Chrome hides this. The glide
+   (`src/utils/panMomentum.js`) and a finger's drag (`applyElasticPan`) carry
+   the fraction into the next frame. Without it a flick on an iPhone came out
+   15 to 30% short and stopped after about 0.7 s instead of about 2 s.
 
 ## Where Survey differs from Drawboard, and why
 
