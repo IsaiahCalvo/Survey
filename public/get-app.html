@@ -1,18 +1,19 @@
 <!doctype html>
-<html lang="en" data-app="survey" data-app-store="" data-google-play="">
+<html lang="en" data-app="survey">
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <title>Survey</title>
-<meta name="description" content="Where to open Survey: a computer, a tablet, or its phone app." />
+<meta name="description" content="Get the Survey app for your phone." />
 <meta name="referrer" content="no-referrer" />
 <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
 <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
 <!-- Where a phone's browser lands (phone-gate.js, KAL-991). The same page in
      Survey, Walkthru and Plot but for the app's name and accent; Survey holds
      the source.
-     When an app is in the stores, put its store pages in data-app-store and
-     data-google-play above. Colours: docs/suite/SUITE-RULES.md. -->
+     It goes straight on to the App Store or Google Play and stays blank
+     unless it is needed (get-app.js). The store links are in phone-gate.js.
+     Colours: docs/suite/SUITE-RULES.md. -->
 <style>
 :root{--ground:#131315;--panel:#1c1c1e;--raised:#242426;--hover:#242426;--pressed:#0b0b0c;--line:#2c2c2f;--edge:#737378;--text:#e8e7e2;--text-2:#d2d1cc;--text-3:#9a9a97;--on-accent:#131315;color-scheme:dark}
 html[data-app="survey"]{--accent:#d8a84e;--accent-hover:#edc26d;--accent-pressed:#b6904a}
@@ -46,13 +47,12 @@ p{margin:0}
 <script src="/get-app.js"></script>
 </head>
 <body>
-<main>
+<main id="page" hidden>
   <img class="mark" src="/apple-touch-icon.png" alt="" />
   <h1 id="title" hidden></h1>
   <p id="text" hidden></p>
   <div class="buttons">
-    <a id="appStore" class="button main" hidden>Open the App Store</a>
-    <a id="googlePlay" class="button main" hidden>Open Google Play</a>
+    <a id="store" class="button main" href="/" hidden></a>
     <button id="send" class="button main" type="button" hidden>Send the link</button>
     <button id="copy" class="button" type="button" hidden>Copy the link</button>
   </div>
@@ -63,7 +63,7 @@ p{margin:0}
     <p id="savedText"></p>
     <button id="openSaved" class="button" type="button">Open my saved work</button>
   </section>
-  <noscript>Open this page on a computer.</noscript>
 </main>
+<noscript>Open this page on a computer.</noscript>
 </body>
 </html>

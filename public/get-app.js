@@ -1,6 +1,8 @@
-// What get-app.html says and does (KAL-991). The same file in Survey,
-// Walkthru and Plot; Survey holds the source. The page's <html> tag names the
-// app and, once they exist, its store pages.
+// What get-app.html does (KAL-991): sends a phone straight to the app's store
+// page. It shows itself only when it has to: the store didn't open, this
+// browser holds work that isn't saved online yet, or (Plot) there is no phone
+// app. The same file in Survey, Walkthru and Plot; Survey holds the source.
+// The page's <html> tag names the app; the store links are in phone-gate.js.
 (function () {
   var root = document.documentElement;
   var gate = window.kalvoePhoneGate;
@@ -103,31 +105,33 @@
     return el;
   }
 
-  document.addEventListener('DOMContentLoaded', function () {
+  function openHere() {
+    try { window.sessionStorage.setItem(gate.KEEP, '1'); } catch (e) { /* storage is blocked */ }
+    window.location.href = target;
+  }
+
+  // On Android the same link opens the app if it is there and Google Play if
+  // it isn't (developer.chrome.com/docs/android/intents). A page inside
+  // another app (wv) can't use it. iPhones have no such link: a person who has
+  // the app gets the store's own Open button.
+  function storeLink(store) {
+    var id = /[?&]id=([\w.]+)/.exec(store.page);
     var agent = window.navigator.userAgent;
-    var apple = /iPhone|iPod/.test(agent);
-    var android = /Android/.test(agent);
-    var appStore = android ? '' : root.getAttribute('data-app-store');
-    var googlePlay = apple ? '' : root.getAttribute('data-google-play');
+    if (store.name !== 'Google Play' || !id || /; wv\)/.test(agent)) return store.page;
+    return 'intent://' + target.replace(/^https?:\/\//, '') + '#Intent;scheme=https;package=' + id[1] +
+      ';S.browser_fallback_url=' + encodeURIComponent(store.page) + ';end';
+  }
+
+  function showPage() { byId('page').hidden = false; }
+
+  function computerPage() {
     var send = byId('send');
     var copy = byId('copy');
-
-    if (appStore || googlePlay) {
-      show('title', 'Get the ' + name + ' app');
-      show('text', 'On a phone, ' + name + ' runs in its own app. Install it, then open your link again.');
-      if (appStore) show('appStore').href = appStore;
-      if (googlePlay) show('googlePlay').href = googlePlay;
-      show('note', 'On a computer or tablet, ' + name + ' opens in the browser.');
-    } else {
-      show('title', 'Open ' + name + ' on a computer');
-      show('text', app === 'plot'
-        ? 'Plot needs a bigger screen than a phone. Send yourself this link and open it on a computer.'
-        : name + ' no longer runs in a phone\u2019s browser, and the phone app isn\u2019t out yet. Send yourself this link and open it on a computer or tablet.');
-      if (window.navigator.share) send.hidden = false;
-      else copy.className = 'button main';
-    }
+    show('title', 'Open ' + name + ' on a computer');
+    show('text', name + ' needs a bigger screen than a phone. Send yourself this link and open it on a computer.');
+    if (window.navigator.share) send.hidden = false;
+    else copy.className = 'button main';
     copy.hidden = false;
-
     send.addEventListener('click', function () {
       window.navigator.share({ title: name, url: target }).catch(function () { /* closed without sending */ });
     });
@@ -139,15 +143,42 @@
         show('link', target);
       });
     });
+    showPage();
+  }
 
-    hasSavedWork().then(function (saved) {
-      if (!saved) return;
+  document.addEventListener('DOMContentLoaded', function () {
+    var store = gate && app !== 'plot' ? gate.storeFor(app) : null;
+    byId('openSaved').addEventListener('click', openHere);
+    var saved = hasSavedWork().then(function (found) {
+      if (!found) return false;
       show('savedText', 'This phone may hold ' + name + ' work that isn\u2019t saved online yet.');
       show('saved');
+      return true;
     });
-    byId('openSaved').addEventListener('click', function () {
-      try { window.sessionStorage.setItem(gate.KEEP, '1'); } catch (e) { /* storage is blocked */ }
-      window.location.href = target;
+
+    if (app === 'plot') { computerPage(); return; }
+
+    show('title', 'Get the ' + name + ' app');
+    if (!store || !store.page) {
+      // Only ?phoneGate=1 gets here: the gate leaves a phone alone until its
+      // store has the app.
+      show('text', 'The ' + name + ' app isn\u2019t in ' + (store && store.name === 'Google Play' ? 'Google Play' : 'the App Store') +
+        ' yet. Until it is, ' + name + ' opens in this browser.');
+      show('store', 'Open ' + name).addEventListener('click', function (event) { event.preventDefault(); openHere(); });
+      showPage();
+      return;
+    }
+    var link = storeLink(store);
+    var front = /^https?:\/\/[^/]+\/(?:\?sign(?:in|up)=1)?$/.test(target);
+    show('text', 'On a phone, ' + name + ' runs in its own app.' + (front ? '' : ' Once you have it, tap your link again.'));
+    show('store', 'Open ' + (store.name === 'App Store' ? 'the App Store' : store.name)).href = link;
+    show('note', 'On a computer or tablet, ' + name + ' opens in the browser.');
+    saved.then(function (found) {
+      if (found) { showPage(); return; }
+      // replace, so Back goes to the page before, not round again.
+      window.location.replace(link);
+      setTimeout(showPage, 1500);
     });
+    window.addEventListener('pageshow', function (event) { if (event.persisted) showPage(); });
   });
 })();
