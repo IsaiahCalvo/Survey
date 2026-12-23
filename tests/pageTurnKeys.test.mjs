@@ -25,6 +25,8 @@ test('flag and wiring: a picked mark or a text selection keeps the arrows', () =
   assert.match(src, /isFeatureOn\('page-turn-keys'\)/);
   // Only Shift + arrows grow a text selection, so only they yield to one.
   assert.match(src, /if \(turn && \(hasAnyPageSelection\(\) \|\| \(event\.shiftKey && window\.getSelection\?\.\(\)\?\.isCollapsed === false\)\)\) return;/);
+  // The arrows of any open dialog are its own (Walkthru's photo viewer is a native <dialog>).
+  assert.equal(src.match(/\[role="dialog"\], \[role="alertdialog"\], dialog, /g)?.length, 2);
   const migration = readFileSync(new URL('../supabase/migrations/20261112094000_page_turn_keys_flag.sql', import.meta.url), 'utf8');
   assert.match(migration, /'page-turn-keys', 'off'/);
 });

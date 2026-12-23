@@ -55,10 +55,12 @@ test('the mark menu offers Group / Ungroup only with the flag and the viewer han
   assert.match(MENU, /const groupMarksOn = isFeatureOn\('group-marks'\)\s*&& typeof groupSelection === 'function' && typeof ungroupSelection === 'function';/);
   assert.match(MENU, /if \(!groupMarksOn\) return \[\];/);
   // A picked group offers Ungroup instead of Group; one mark greys Group.
-  assert.match(MENU, /if \(state\.oneGroup\) return \[item\('Ungroup', 'ungroup', run\(ungroupSelection\)\)\];/);
+  assert.match(MENU, /if \(state\.oneGroup\) return \[item\('Ungroup', 'ungroup', run\(ungroupSelection\), state\.canUngroup\)\];/);
   assert.match(MENU, /item\('Group', 'group', run\(groupSelection\), state\.canGroup\)/);
+  // A locked group's Ungroup would do nothing (the save puts locked marks back), so it is greyed.
+  assert.match(MENU, /const open = list\.filter\(\(o\) => !isUserLocked\(o\)\);/);
   // Survey Markers are never grouped.
-  assert.match(MENU, /canGroup: !hasMarkers && list\.length >= 2/);
+  assert.match(MENU, /canGroup: !hasMarkers && open\.length >= 2/);
   // Single-mark, callout and multi-pick menus all carry the rows.
   assert.match(MENU, /\.\.\.groupMenuItems\(\[calloutObj\], \{ calloutIds: \[ctx\.calloutId\] \}\),/);
   assert.match(MENU, /\.\.\.groupMenuItems\(\[menuObj\], \{ indices: \[ctx\.annotationIndex\] \}\),/);
