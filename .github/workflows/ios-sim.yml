@@ -66,7 +66,7 @@ jobs:
     name: iPhone simulator walk-through
     needs: plan
     runs-on: ${{ needs.plan.outputs.runner }}
-    timeout-minutes: 32
+    timeout-minutes: 45
     permissions:
       contents: write # push screenshots to the ios-sim-results branch
     concurrency:
@@ -106,6 +106,7 @@ jobs:
               "LOCAL_DEV": "true" if local else "false",
               "HOME_URL": urls.get("home", ""),
               "DOC_URL": urls.get("doc", ""),
+              "PAGES_URL": urls.get("pages", ""),
               "FLOWS": " ".join(cfg.get("flows", ["smoke"])),
               "EXPO_ENABLED": "true" if expo.get("enabled") else "false",
               "EXPO_VERSION": expo.get("version", "57.0.9"),
@@ -169,6 +170,8 @@ jobs:
       # own Vite dev server on the Mac; the simulator shares the Mac's network,
       # so Safari reaches it at http://127.0.0.1:5173. No dev auto-login secret
       # exists on the runner, and nothing is exposed beyond the runner itself.
+      # .github/ios-sim/vite.config.mjs turns the rolled-out features on and
+      # puts measure.js in the page (numbers in logs/measure.jsonl).
       - uses: actions/setup-node@v7
         if: env.LOCAL_DEV == 'true'
         with:
@@ -185,7 +188,7 @@ jobs:
           npm install --include=optional --no-audit --no-fund > "$OUT/raw/npm-install.log" 2>&1
           echo "npm install exit $?" | tee -a "$OUT/log.txt"
           tail -5 "$OUT/raw/npm-install.log"
-          nohup npx vite --host 127.0.0.1 --port 5173 --strictPort > "$OUT/raw/vite.log" 2>&1 &
+          MEASURE_LOG="$OUT/measure.jsonl" nohup npx vite --config .github/ios-sim/vite.config.mjs --host 127.0.0.1 --port 5173 --strictPort > "$OUT/raw/vite.log" 2>&1 &
           for i in $(seq 1 90); do
             if curl -fsS -o /dev/null http://127.0.0.1:5173/; then break; fi
             sleep 1
@@ -296,7 +299,7 @@ jobs:
 
       - name: Maestro flows in Safari
         id: flows
-        timeout-minutes: 13
+        timeout-minutes: 25
         continue-on-error: true
         run: |
           set +e
@@ -306,17 +309,18 @@ jobs:
             echo "== flow $f" | tee -a "$OUT/log.txt"
             # Maestro's XCUITest driver sometimes misses its start-up window
             # (run 37522390998) or drops its connection mid-flow ("Device
-            # became unreachable", run 37529661670) on a busy runner. Neither
+            # became unreachable", run 37529661670) on a busy runner, or the
+            # Simulator takes too long to open the address. None of these
             # is a test result, so the flow gets one more try.
             for attempt in 1 2; do
               maestro --device "$UDID" test \
-                -e HOME_URL="$HOME_URL" -e DOC_URL="$DOC_URL" -e EXPO_URL="$EXPO_URL" \
+                -e HOME_URL="$HOME_URL" -e DOC_URL="$DOC_URL" -e PAGES_URL="$PAGES_URL" -e EXPO_URL="$EXPO_URL" \
                 --test-output-dir "$d" --debug-output "$d/debug" --flatten-debug-output \
                 --format junit --output "$d/report.xml" \
                 ".github/ios-sim/flows/$f.yaml" > "$d/stdout.txt" 2>&1
               rc=$?
               [ "$rc" -eq 0 ] && break
-              grep -qiE "IOSDriverTimeoutException|driver not ready|unreachable" "$d/stdout.txt" "$d/debug/maestro.log" 2>/dev/null || break
+              grep -qiE "IOSDriverTimeoutException|driver not ready|unreachable|Simulator device failed to open" "$d/stdout.txt" "$d/debug/maestro.log" 2>/dev/null || break
               echo "flow $f: Maestro lost the iOS driver (attempt $attempt), retrying" | tee -a "$OUT/log.txt"
               echo "::warning title=ios-sim flow $f::Maestro lost the iOS driver on attempt $attempt; retried"
               [ -f "$d/debug/maestro.log" ] && mv "$d/debug/maestro.log" "$d/debug/maestro-attempt$attempt.log"
@@ -343,17 +347,18 @@ jobs:
             echo "== flow $f" | tee -a "$OUT/log.txt"
             # Maestro's XCUITest driver sometimes misses its start-up window
             # (run 37522390998) or drops its connection mid-flow ("Device
-            # became unreachable", run 37529661670) on a busy runner. Neither
+            # became unreachable", run 37529661670) on a busy runner, or the
+            # Simulator takes too long to open the address. None of these
             # is a test result, so the flow gets one more try.
             for attempt in 1 2; do
               maestro --device "$UDID" test \
-                -e HOME_URL="$HOME_URL" -e DOC_URL="$DOC_URL" -e EXPO_URL="$EXPO_URL" \
+                -e HOME_URL="$HOME_URL" -e DOC_URL="$DOC_URL" -e PAGES_URL="$PAGES_URL" -e EXPO_URL="$EXPO_URL" \
                 --test-output-dir "$d" --debug-output "$d/debug" --flatten-debug-output \
                 --format junit --output "$d/report.xml" \
                 ".github/ios-sim/flows/$f.yaml" > "$d/stdout.txt" 2>&1
               rc=$?
               [ "$rc" -eq 0 ] && break
-              grep -qiE "IOSDriverTimeoutException|driver not ready|unreachable" "$d/stdout.txt" "$d/debug/maestro.log" 2>/dev/null || break
+              grep -qiE "IOSDriverTimeoutException|driver not ready|unreachable|Simulator device failed to open" "$d/stdout.txt" "$d/debug/maestro.log" 2>/dev/null || break
               echo "flow $f: Maestro lost the iOS driver (attempt $attempt), retrying" | tee -a "$OUT/log.txt"
               echo "::warning title=ios-sim flow $f::Maestro lost the iOS driver on attempt $attempt; retried"
               [ -f "$d/debug/maestro.log" ] && mv "$d/debug/maestro.log" "$d/debug/maestro-attempt$attempt.log"
@@ -465,6 +470,7 @@ jobs:
           [ -f "$OUT/raw/maestro-install.log" ] && tail -n 40 "$OUT/raw/maestro-install.log" > "$PUB/logs/maestro-install.txt"
           [ -f "$OUT/raw/avconvert.log" ] && cp "$OUT/raw/avconvert.log" "$PUB/logs/"
           cp "$OUT/log.txt" "$PUB/logs/steps.txt" 2>/dev/null || true
+          cp "$OUT/measure.jsonl" "$PUB/logs/" 2>/dev/null || true
           for f in "$OUT"/raw/*.txt "$OUT"/raw/*.err; do
             [ -f "$f" ] && tail -n 60 "$f" > "$PUB/logs/raw-$(basename "$f").txt"
           done

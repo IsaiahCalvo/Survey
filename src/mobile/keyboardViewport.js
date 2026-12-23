@@ -132,6 +132,11 @@
  *     and goes back down with it (liftHolders below);
  *   - a pinch-zoomed page (visualViewport.scale > 1) is never a keyboard, and
  *     the document is not re-pinned under a pinch.
+ *
+ * 2026-12-22 (KAL-966, measured on iPhone Safari): Home and the sign-in form
+ * had no controller, so WebKit slid the whole app up 68px on the way from
+ * Email to Password. AppShell now mounts the `desktop` mode there too, on a
+ * phone as well as an iPad.
  */
 
 export const KEYBOARD_INSET_VAR = '--keyboard-inset';
