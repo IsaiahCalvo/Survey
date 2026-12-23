@@ -90,7 +90,7 @@ function convertImportedCalloutToCalloutState(importedObj, pageNumber, pageWidth
     style.lineThickness = pdfStyle.strokeWidth;
   }
   if (Array.isArray(pdfStyle.strokeDashArray) && pdfStyle.strokeDashArray.length > 0) {
-    const canonical = calloutLineStyleFromDash(pdfStyle.strokeDashArray);
+    const canonical = calloutLineStyleFromDash(pdfStyle.strokeDashArray, pdfStyle.strokeWidth);
     style.lineStyle = canonical !== CALLOUT_LINE_STYLES.SOLID
       ? canonical
       : (Number(pdfStyle.strokeDashArray[0]) <= 2

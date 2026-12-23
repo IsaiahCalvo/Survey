@@ -51,9 +51,61 @@ export const LINE_STYLE_DASHES = Object.freeze({
 /** A fresh dash array for `style`, or null (solid, cloud, anything else). */
 export const dashForLineStyle = (style) => (LINE_STYLE_DASHES[style] ? [...LINE_STYLE_DASHES[style]] : null);
 
-/** The style a mark's dash array reads as ('solid' when it has none or one we do not know). */
-export function lineStyleForDash(dash) {
+/*
+ * KAL-995: a dash is stored at one size, the one a 2 pt line takes, and grows
+ * with the line when it is DRAWN. At a fixed 6 on, 4 off, an 8 pt line reads
+ * as solid. Up to 2 pt the drawn dash is the stored one, number for number.
+ * Only drawing code calls these; nothing saves what they return.
+ */
+export const DASH_BASE_WIDTH = 2;
+
+/** How much longer than stored a dash is drawn on a line this wide. */
+export const dashGrowth = (strokeWidth) => Math.max(1, (Number(strokeWidth) || 0) / DASH_BASE_WIDTH);
+
+const sameRuns = (dash, runs, growth = 1) => dash.length === runs.length
+  && dash.every((run, i) => Math.abs(Number(run) - runs[i] * growth) < 0.01);
+
+const styleOfRuns = (dash, growth = 1) => Object.keys(LINE_STYLE_DASHES)
+  .find((style) => sameRuns(dash, LINE_STYLE_DASHES[style], growth)) || null;
+
+/** One of the styles' own dash arrays, grown for a line this wide. Any other array comes back as it is. */
+export function growDash(dash, strokeWidth) {
+  if (!Array.isArray(dash) || dash.length === 0) return null;
+  const runs = dash.map((run) => Math.max(0, Number(run) || 0));
+  if (!styleOfRuns(runs)) return runs;
+  const growth = dashGrowth(strokeWidth);
+  return growth === 1 ? runs : runs.map((run) => run * growth);
+}
+
+// A mark another maker's PDF brought in keeps the dash that file gave it,
+// until someone picks a line style for it here.
+const keepsItsOwnDash = (obj) => Boolean(
+  (obj?.isPdfImported || obj?.pdfAnnotationId)
+  && !obj.appAnnotationId
+  && !obj.data?.appAnnotationMetadata
+  && !obj.data?.lineStylePicked,
+);
+
+/**
+ * The dash array to DRAW a mark with (page, canvas, print and PDF), or null
+ * for a solid line. `strokeWidth` is the width the line is drawn at.
+ */
+export function drawnDashArray(obj, strokeWidth = obj?.strokeWidth) {
+  return growDash(obj?.strokeDashArray, keepsItsOwnDash(obj) ? 0 : strokeWidth);
+}
+
+/** The data a picked line style leaves on a mark from another maker's PDF, so its dash grows too. */
+export const pickedLineStyleData = (obj) => (keepsItsOwnDash(obj) ? { lineStylePicked: true } : {});
+
+/**
+ * The style a mark's dash array reads as ('solid' when it has none or one we
+ * do not know). With `strokeWidth`, a dash that was grown for that width (one
+ * read back from an exported PDF) reads as its style too.
+ */
+export function lineStyleForDash(dash, strokeWidth) {
   if (!Array.isArray(dash) || dash.length < 2) return 'solid';
+  const grown = strokeWidth === undefined ? null : styleOfRuns(dash, dashGrowth(strokeWidth));
+  if (grown) return grown;
   const first = Number(dash[0]);
   if (dash.length >= 4 && first === 11) return 'dashDot';
   if (first === 13) return 'longDash';

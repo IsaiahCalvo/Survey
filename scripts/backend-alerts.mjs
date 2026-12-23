@@ -9,9 +9,10 @@
 //   - crash spikes from Survey's and Walkthru's client_errors tables: a crash
 //     not seen in the 7 days before that happened 10+ times in the last hour,
 //     or any crash 100+ times in the last hour
-//   - plan quotas at 80%: database size, stored files, storage egress
-//     (estimated), monthly active users, edge function calls, and Groq's
-//     free daily caps per voice-agent model (QUOTAS below)
+//   - plan quotas at 80%, against the limits of the Supabase plan we are on:
+//     database size, stored files, traffic out (estimated), monthly active
+//     users, edge function calls, and Groq's free daily caps per voice-agent
+//     model (QUOTAS and FREE_PLAN_QUOTAS below)
 //   - billing (KAL-447): any stripe-webhook server error in the last hour, a
 //     run of refused webhooks (signing secret or endpoint drift), and paid
 //     plans the database thinks are live although Stripe should have renewed
@@ -51,18 +52,11 @@ export const QUERIES = Object.freeze({
     and toInt32OrZero(log_attributes['response.status_code']) >= 500
     group by fn order by n desc limit 10`,
   functionCalls: `select count() as n from logs where source = 'function_edge_logs'`,
-  // Downloads of stored files: bytes of each range read, plus whole reads
-  // per object (sized from the database afterwards). API answers are small
-  // and left out, so this slightly undercounts egress.
-  storageReads: `select obj, countIf(status = '200' or (status = '206' and r2 = '')) as full_reads,
-      sumIf(toInt64OrZero(r2) - toInt64OrZero(r1) + 1, status = '206' and r2 != '') as range_bytes
-    from (select extract(log_attributes['request.path'], '^/storage/v1/object/(?:sign/|authenticated/|public/)?((?:documents|survey-media|brand)/.+)$') as obj,
-        log_attributes['response.status_code'] as status,
-        splitByChar('-', replaceOne(log_attributes['request.headers.range'], 'bytes=', ''))[1] as r1,
-        splitByChar('-', replaceOne(log_attributes['request.headers.range'], 'bytes=', ''))[2] as r2
-      from logs where source = 'edge_logs' and log_attributes['request.method'] = 'GET'
-        and log_attributes['request.path'] like '/storage/v1/object/%')
-    where obj != '' group by obj`,
+  // Traffic out through the API gateway. File answers log their size; data and
+  // sign-in answers don't, so those are counted and sized by API_ANSWER_BYTES.
+  trafficOut: `select sum(toInt64OrZero(log_attributes['response.headers.content_length'])) as file_bytes,
+      countIf(log_attributes['request.path'] not like '/storage/%') as api_calls
+    from logs where source = 'edge_logs'`,
   stripeWebhookErrors: `select countIf(toInt32OrZero(log_attributes['response.status_code']) >= 500) as server,
       countIf(toInt32OrZero(log_attributes['response.status_code']) between 400 and 499) as refused
     from logs where source = 'function_edge_logs'
@@ -120,10 +114,18 @@ export const BILLING_DRIFT_SQL = `select
 // (console.groq.com/docs/rate-limits, 2026-10-21). Alert at QUOTA_ALERT_AT.
 export const QUOTA_ALERT_AT = 0.8;
 const GB = 1024 ** 3;
+
+// Checked against Supabase's own daily figures for 2026-12-18, 22 and 23: the
+// estimate landed within 10% each day (an answer was 1.4 to 3.2 KB).
+const API_ANSWER_BYTES = 2_500;
+// The database backup pulls 62 MB three nights a week straight from the
+// database, which the gateway's logs don't show.
+const BACKUP_BYTES_PER_MONTH = 0.8e9;
+
 export const QUOTAS = Object.freeze({
   databaseBytes: { label: 'Database size', limit: 8 * GB, bytes: true, over: '$0.125 per GB a month past 8 GB' },
   storageBytes: { label: 'Stored files', limit: 100 * GB, bytes: true, over: '$0.021 per GB a month past 100 GB' },
-  egressBytesPerMonth: { label: 'File downloads (egress, estimated from the last 24 hours)', limit: 250 * GB, bytes: true, over: '$0.09 per GB past 250 GB a month' },
+  egressBytesPerMonth: { label: 'Traffic out (egress, a month at the pace of the last 24 hours)', limit: 250 * GB, bytes: true, over: '$0.09 per GB past 250 GB a month' },
   monthlyActiveUsers: { label: 'Monthly active users', limit: 100_000, over: '$0.00325 per user past 100,000' },
   functionCallsPerMonth: { label: 'Edge function calls (estimated from the last 24 hours)', limit: 2_000_000, over: '$2 per million past 2 million a month' },
   groqTurnRequests: { label: 'Voice agent replies today (gpt-oss-120b)', limit: 1_000, over: 'Groq Developer plan, $0.15 in / $0.60 out per million tokens' },
@@ -139,6 +141,22 @@ export const QUOTAS = Object.freeze({
   r2ClassAOps: { label: 'Cloudflare R2 writes, last 31 days (Survey stops here, its 500,000 share of the free 1M)', limit: 500_000, over: 'nothing: opens fall back to Supabase; R2 would charge $4.50 per million past 1M' },
   r2ClassBOps: { label: 'Cloudflare R2 reads, last 31 days (Survey stops here, its 5M share of the free 10M)', limit: 5_000_000, over: 'nothing: opens fall back to Supabase; R2 would charge $0.36 per million past 10M' },
 });
+
+// Supabase's Free plan (supabase.com/pricing, 2026-12-23). Past these it
+// charges nothing: it refuses every call from all three apps until the next
+// billing month, as it did on 2026-09-25 (KAL-980).
+const FREE_OVER = 'Supabase can block Survey, Walkthru and Plot until the next billing month. Find what is downloading and stop it';
+export const FREE_PLAN_QUOTAS = Object.freeze({
+  ...QUOTAS,
+  databaseBytes: { ...QUOTAS.databaseBytes, limit: 0.5 * GB, over: 'the database turns read-only' },
+  storageBytes: { ...QUOTAS.storageBytes, limit: GB, over: FREE_OVER },
+  egressBytesPerMonth: { ...QUOTAS.egressBytesPerMonth, limit: 5 * GB, over: FREE_OVER },
+  monthlyActiveUsers: { ...QUOTAS.monthlyActiveUsers, limit: 50_000, over: FREE_OVER },
+  functionCallsPerMonth: { ...QUOTAS.functionCallsPerMonth, limit: 500_000, over: FREE_OVER },
+});
+
+/** The limits of the Supabase plan we are on. An unknown plan gets the tighter ones. */
+export const quotasFor = (plan) => (['pro', 'team', 'enterprise'].includes(plan) ? QUOTAS : FREE_PLAN_QUOTAS);
 
 const formatAmount = (value, quota) => (quota.bytes
   ? `${(value / (quota.decimal ? 1e9 : GB)).toFixed(value >= 10 * GB ? 0 : 2)} GB`
@@ -173,30 +191,15 @@ export const R2_USAGE_SQL = `select
 export const GROQ_DAILY_SQL = `select kind, requests, tokens, audio_seconds from public.survey_agent_daily_usage
   where day = (now() at time zone 'utc')::date`;
 
-const sqlText = (value) => `'${String(value).replace(/'/g, "''")}'`;
-
-/** Sizes of the objects read, so whole reads can be counted in bytes. */
-export function objectSizesSql(objects) {
-  const pairs = objects.map((obj) => {
-    const slash = obj.indexOf('/');
-    return `(${sqlText(obj.slice(0, slash))}, ${sqlText(obj.slice(slash + 1))})`;
-  });
-  return `select o.bucket_id || '/' || o.name as obj, (o.metadata->>'size')::bigint as size
-    from storage.objects o join (values ${pairs.join(', ')}) as v(bucket_id, name)
-      on o.bucket_id = v.bucket_id and o.name = v.name`;
-}
-
 /** Quota usage from the raw query answers; per-day counts become a month. */
-export function quotaUsageFrom({ database, storageReads = [], sizes = [], functionCalls24h = 0, groqDaily = [], r2 = null }) {
-  const sizeOf = new Map(sizes.map((row) => [row.obj, Number(row.size) || 0]));
-  const egress24h = storageReads.reduce((sum, row) => sum + Number(row.range_bytes || 0)
-    + Number(row.full_reads || 0) * (sizeOf.get(row.obj) || 0), 0);
+export function quotaUsageFrom({ database, traffic = null, functionCalls24h = 0, groqDaily = [], r2 = null }) {
+  const egress24h = Number(traffic?.file_bytes || 0) + Number(traffic?.api_calls || 0) * API_ANSWER_BYTES;
   const groq = Object.fromEntries(groqDaily.map((row) => [row.kind, row]));
   return {
     databaseBytes: Number(database?.database_bytes || 0),
     storageBytes: Number(database?.storage_bytes || 0),
     monthlyActiveUsers: Number(database?.monthly_active_users || 0),
-    egressBytesPerMonth: egress24h * 30,
+    egressBytesPerMonth: egress24h * 30 + BACKUP_BYTES_PER_MONTH,
     functionCallsPerMonth: Number(functionCalls24h) * 30,
     groqTurnRequests: Number(groq.turn?.requests || 0),
     groqTurnTokens: Number(groq.turn?.tokens || 0),
@@ -264,6 +267,22 @@ async function queryLogs(sql, hours) {
   return body.result || [];
 }
 
+/** 'free', 'pro' and so on, or null when Supabase won't say. */
+async function readPlan() {
+  const get = async (route) => {
+    const response = await fetch(`https://api.supabase.com/v1/${route}`, { headers: { Authorization: `Bearer ${process.env.SUPABASE_ACCESS_TOKEN}` } });
+    if (!response.ok) throw new Error(`${route.split('/')[0]} answered ${response.status}`);
+    return response.json();
+  };
+  try {
+    const project = await get(`projects/${process.env.SUPABASE_PROJECT_ID}`);
+    return (await get(`organizations/${project.organization_slug || project.organization_id}`)).plan ?? null;
+  } catch (error) {
+    console.log(`plan unknown (${error.message}); using the Free plan's limits`);
+    return null;
+  }
+}
+
 async function queryDatabase(sql) {
   const response = await fetch(`https://api.supabase.com/v1/projects/${process.env.SUPABASE_PROJECT_ID}/database/query`, {
     method: 'POST',
@@ -275,31 +294,27 @@ async function queryDatabase(sql) {
 }
 
 async function readQuotaUsage() {
-  const [[database], storageReads, functionCalls, groqDaily, [r2]] = await Promise.all([
+  const [[database], [traffic], functionCalls, groqDaily, [r2]] = await Promise.all([
     queryDatabase(QUOTA_SQL),
-    queryLogs(QUERIES.storageReads, 24),
+    queryLogs(QUERIES.trafficOut, 24),
     queryLogs(QUERIES.functionCalls, 24),
     // The table arrives with migration 20261022070000; until then, no Groq rows.
     queryDatabase(GROQ_DAILY_SQL).catch(() => []),
     // Until migration 20261028090000 is live, no R2 rows.
     queryDatabase(R2_USAGE_SQL).catch(() => []),
   ]);
-  const wholeReads = storageReads.filter((row) => Number(row.full_reads) > 0).map((row) => String(row.obj));
-  const sizes = [];
-  for (let i = 0; i < wholeReads.length; i += 200) {
-    sizes.push(...await queryDatabase(objectSizesSql(wholeReads.slice(i, i + 200))));
-  }
-  return quotaUsageFrom({ database, storageReads, sizes, functionCalls24h: Number(functionCalls[0]?.n || 0), groqDaily, r2 });
+  return quotaUsageFrom({ database, traffic, functionCalls24h: Number(functionCalls[0]?.n || 0), groqDaily, r2 });
 }
 
 async function main() {
   const out = process.argv.includes('--out') ? process.argv[process.argv.indexOf('--out') + 1] : null;
-  const [signIns, edge5xx, agent, crashes, quotas, stripeWebhook, billingDrift] = await Promise.all([
+  const [signIns, edge5xx, agent, crashes, usage, plan, stripeWebhook, billingDrift] = await Promise.all([
     queryLogs(QUERIES.failedSignIns, 1),
     queryLogs(QUERIES.edge5xx, 1),
     queryLogs(QUERIES.agentCalls, 24),
     queryDatabase(CRASH_SPIKE_SQL),
     readQuotaUsage(),
+    readPlan(),
     queryLogs(QUERIES.stripeWebhookErrors, 1),
     queryDatabase(BILLING_DRIFT_SQL),
   ]);
@@ -312,8 +327,9 @@ async function main() {
     billingDrift: Array.isArray(billingDrift) ? billingDrift[0] || null : null,
   };
   console.log(`failed sign-ins/hour ${counts.failedSignIns}, edge 5xx/hour ${counts.edge5xx.reduce((s, r) => s + r.n, 0)}, voice agent calls/24h ${counts.agentCalls}, crash groups over threshold ${counts.crashGroups.length}, stripe webhook 5xx/4xx ${Number(counts.stripeWebhook?.server || 0)}/${Number(counts.stripeWebhook?.refused || 0)}, paid plans out of step ${Number(counts.billingDrift?.stale_paid || 0) + Number(counts.billingDrift?.canceled_paid || 0)}`);
-  console.log(`quotas: ${Object.entries(quotas).map(([key, value]) => `${key} ${Math.round((value / QUOTAS[key].limit) * 100)}%`).join(', ')}`);
-  const problems = [...problemsFrom(counts), ...quotaProblemsFrom(quotas)];
+  const quotas = quotasFor(plan);
+  console.log(`plan ${plan ?? 'unknown'}; quotas: ${Object.entries(usage).map(([key, value]) => `${key} ${Math.round((value / quotas[key].limit) * 100)}%`).join(', ')}`);
+  const problems = [...problemsFrom(counts), ...quotaProblemsFrom(usage, quotas)];
   if (out) fs.writeFileSync(out, problems.length ? `${problems.join('\n')}\n` : '');
   if (problems.length) console.log(problems.join('\n'));
 }

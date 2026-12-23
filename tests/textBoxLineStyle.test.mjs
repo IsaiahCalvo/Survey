@@ -21,7 +21,7 @@ const textBox = (extra = {}) => ({
 test('renderText draws the border with the box\'s dash pattern', () => {
   const start = rendererSource.indexOf('export const renderText = ');
   const body = rendererSource.slice(start, rendererSource.indexOf('\nexport const ', start + 10));
-  assert.match(body, /strokeDasharray=\{Array\.isArray\(obj\.strokeDashArray\)/);
+  assert.match(body, /strokeDasharray=\{drawnDashArray\(obj\)/);
 });
 
 test('canvas painter strokes a dashed text box border dashed, then clears the dash', () => {
