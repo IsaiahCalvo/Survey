@@ -262,10 +262,15 @@ export function assertStaticReleaseContract(root = process.cwd()) {
   );
 
   const desktopReleaseWorkflow = readFileSync(join(root, '.github', 'workflows', 'release.yml'), 'utf8');
-  assert.match(
+  assert.equal(
+    desktopReleaseWorkflow.match(/gh release create/g)?.length,
+    1,
+    'One job must publish the desktop release, so two builders cannot race to create it',
+  );
+  assert.doesNotMatch(
     desktopReleaseWorkflow,
-    /max-parallel:\s*1/,
-    'Desktop publishers must be serialized so they cannot race to create the same GitHub release',
+    /--publish always/,
+    'The desktop builders must not publish: the installers are checked first',
   );
 }
 

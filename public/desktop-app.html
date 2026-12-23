@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en" data-app="survey">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Survey for your computer</title>
+<meta name="description" content="Download Survey for Mac or Windows. It works with no internet." />
+<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+<link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+<!-- Where a computer downloads the app (KAL-993). The same page in Survey,
+     Walkthru and Plot but for the app's name and accent; Survey holds the
+     source. Colours: docs/suite/SUITE-RULES.md. -->
+<style>
+:root{--ground:#131315;--panel:#1c1c1e;--hover:#242426;--pressed:#0b0b0c;--line:#2c2c2f;--edge:#737378;--text:#e8e7e2;--text-2:#d2d1cc;--text-3:#9a9a97;--on-accent:#131315;--accent:#d8a84e;--accent-hover:#edc26d;--accent-pressed:#b6904a;color-scheme:dark}
+html[data-theme="light"]{--ground:#f4f4f6;--panel:#fff;--hover:#ebebeb;--pressed:#e0e0e0;--line:#ececec;--edge:#8a8a8f;--text:#131313;--text-2:#4b4b4b;--text-3:#666;--on-accent:#fff;--accent:#8b6500;--accent-hover:#775600;--accent-pressed:#634800;color-scheme:light}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:32px 16px;background:var(--ground);color:var(--text-2);font:400 15px/22px Geist,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+main{width:100%;max-width:520px}
+header{text-align:center;margin-bottom:24px}
+.mark{display:block;width:64px;height:64px;margin:0 auto 20px;border-radius:14px}
+h1{margin:0 0 8px;color:var(--text);font-size:22px;line-height:28px;font-weight:600}
+h2{margin:0 0 12px;color:var(--text);font-size:15px;line-height:20px;font-weight:600}
+p{margin:0}
+section{margin-top:12px;padding:20px;border:1px solid var(--line);border-radius:12px;background:var(--panel)}
+.buttons{display:flex;flex-wrap:wrap;gap:10px}
+.button{flex:1 1 200px;display:flex;align-items:center;justify-content:center;min-height:40px;padding:8px 16px;border:1px solid var(--edge);border-radius:8px;color:var(--text);font-weight:500;text-decoration:none;transition:background-color 150ms cubic-bezier(0.33,1,0.68,1)}
+.button.main{border-color:transparent;background:var(--accent);color:var(--on-accent);font-weight:600}
+.button:hover{background:var(--hover)}
+.button.main:hover{background:var(--accent-hover)}
+.button:active{background:var(--pressed);transition:none}
+.button.main:active{background:var(--accent-pressed);transition:none}
+.button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.note{margin-top:10px;color:var(--text-3);font-size:13px;line-height:20px}
+ol{margin:12px 0 0;padding-left:20px}
+li{margin-top:4px}
+b{color:var(--text);font-weight:600}
+@media (prefers-reduced-motion:reduce){.button{transition:none}}
+</style>
+<script src="/desktop-app.js"></script>
+</head>
+<body>
+<main>
+  <header>
+    <img class="mark" src="/apple-touch-icon.png" alt="" />
+    <h1>Survey for your computer</h1>
+    <p>It opens and works with no internet, and sends your work when you’re back online. Sign in once while you’re online.</p>
+  </header>
+  <div>
+    <section id="forMac">
+      <h2>Mac</h2>
+      <div class="buttons">
+        <a id="macApple" class="button main">Download for Apple chip</a>
+        <a id="macIntel" class="button">Download for Intel chip</a>
+      </div>
+      <p class="note">Not sure which? Open the Apple menu, then About This Mac.</p>
+      <ol>
+        <li>Open the file and drag Survey to Applications.</li>
+        <li>Open Survey. Your Mac says it can’t check the app. Press <b>Done</b>.</li>
+        <li>Open System Settings, then <b>Privacy &amp; Security</b>. Scroll down and press <b>Open Anyway</b>.</li>
+      </ol>
+      <p class="note">Your Mac asks this once for each version you download.</p>
+    </section>
+    <section id="forWindows">
+      <h2>Windows</h2>
+      <div class="buttons">
+        <a id="windows" class="button main">Download for Windows</a>
+      </div>
+      <ol>
+        <li>Open the file. Survey installs and opens.</li>
+        <li>If Windows says it protected your PC, press <b>More info</b>, then <b>Run anyway</b>.</li>
+      </ol>
+      <p class="note">The app gets new versions for you.</p>
+    </section>
+  </div>
+</main>
+</body>
+</html>

@@ -5,24 +5,28 @@ on:
     tags:
       - 'v*'
   workflow_dispatch:
+  # A change to how the installers are made builds and starts them, and
+  # publishes nothing.
+  pull_request:
+    paths:
+      - '.github/workflows/release.yml'
+      - 'scripts/check-desktop-app.mjs'
 
 permissions:
-  contents: write
+  contents: read
 
 concurrency:
-  group: desktop-release
-  cancel-in-progress: false
+  group: desktop-release-${{ github.event_name == 'pull_request' && github.ref || 'publish' }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   build:
-    if: github.ref_type == 'tag' || github.ref == 'refs/heads/main'
+    if: github.event_name == 'pull_request' || github.ref_type == 'tag' || github.ref == 'refs/heads/main'
+    timeout-minutes: 45
     strategy:
       fail-fast: false
-      # Both builders publish into one GitHub release. Serializing prevents
-      # macOS and Windows from racing to create the same tag/release.
-      max-parallel: 1
       matrix:
-        os: [macos-latest, windows-latest]
+        os: [macos-26, windows-latest]
     runs-on: ${{ matrix.os }}
 
     steps:
@@ -68,22 +72,80 @@ jobs:
           # a baked client token. See audit/deep-dive-today/REPORT.md (risk #1).
         run: npm run build
 
-      # Create one release before electron-builder starts parallel uploads.
-      # Otherwise its per-artifact publishers can race and split assets across
-      # two release objects for the same tag.
-      - name: Prepare the GitHub release before uploading files
-        shell: bash
+      - name: Build the installers
+        env:
+          # On a pull request the packer skips the seal, and an unsealed Mac app
+          # reads "damaged". The seal is a local one ("-"): no key is used.
+          CSC_FOR_PULL_REQUEST: "true"
+        run: npx electron-builder --publish never
+
+      # The Mac apps are sealed but carry no Apple developer signature. Without
+      # the seal an Apple-chip Mac calls the app "damaged" and offers no way in.
+      - name: Check the Mac apps, and start one with no internet
+        if: runner.os == 'macOS'
+        run: |
+          for arch in arm64 x64; do
+            hdiutil attach "dist/Survey-mac-$arch.dmg" -nobrowse -readonly -mountpoint "/tmp/survey-$arch"
+            codesign --verify --deep --strict --verbose=2 "/tmp/survey-$arch/survey.app"
+          done
+          mine="$([ "$(uname -m)" = arm64 ] && echo arm64 || echo x64)"
+          cp -R "/tmp/survey-$mine/survey.app" /tmp/survey.app
+          node scripts/check-desktop-app.mjs /tmp/survey.app/Contents/MacOS/survey
+
+      - name: Install the Windows app, and start it with no internet
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          Start-Process -Wait -FilePath dist/Survey-windows.exe -ArgumentList '/S'
+          node scripts/check-desktop-app.mjs "$env:LOCALAPPDATA/Programs/survey/survey.exe"
+
+      - name: Keep the installers for the release
+        uses: actions/upload-artifact@v7
+        with:
+          name: desktop-${{ runner.os }}
+          path: |
+            dist/Survey-*
+            dist/latest*.yml
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 3
+
+  publish:
+    if: github.event_name != 'pull_request'
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci --ignore-scripts --no-audit --no-fund
+
+      - name: Get the installers
+        uses: actions/download-artifact@v8
+        with:
+          path: installers
+          merge-multiple: true
+
+      # The release is not "latest" until it holds every file, because the
+      # download page links releases/latest/download/<name>.
+      - name: Fill the GitHub release
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           tag="v$(node -p "require('./package.json').version")"
           gh release view "$tag" >/dev/null 2>&1 || \
-            gh release create "$tag" --target "$GITHUB_SHA" --title "Survey $tag" --notes "Desktop app release."
-
-      - name: Build & publish installer
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: npx electron-builder --publish always
+            gh release create "$tag" --latest=false --target "$GITHUB_SHA" --title "Survey $tag" --notes "Desktop app release."
+          gh release upload "$tag" installers/* --clobber
 
       # The installers and blockmaps are served from the GitHub release the
       # step above filled (free for a public repo; KAL-944,
@@ -95,4 +157,9 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
-        run: node scripts/publish-app-downloads.mjs dist v$(node -p "require('./package.json').version")
+        run: node scripts/publish-app-downloads.mjs installers "v$(node -p "require('./package.json').version")"
+
+      - name: Make it the latest release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: gh release edit "v$(node -p "require('./package.json').version")" --latest

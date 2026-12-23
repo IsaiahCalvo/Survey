@@ -11,6 +11,7 @@ import { lastInputWasKeyboard } from '../utils/keyboardModality.js';
 import { presenceInitials } from '../components/presenceIdentity.js';
 import { USER_INITIALS_INK, userColorFill } from '../utils/userColors.js';
 import { openKeyboardShortcuts } from '../utils/keyboardShortcuts.js';
+import { offersDesktopApp } from '../utils/desktopAppOffer.js';
 import HelpSupportDialog from '../help/HelpSupportDialog.jsx';
 import { useTooltip } from '../components/Tooltip';
 import useBrowserOnline from '../hooks/useBrowserOnline.js';
@@ -420,6 +421,11 @@ export const ProfileMenu = ({ userName, userMeta, showArchive = false, showShort
               {onConnectedStorage && (
                 <button type="button" role="menuitem" className="hub-menu__item" onClick={() => { setOpen(false); setConfirmSignOut(false); onConnectedStorage(); }}>
                   <Icon name="cloud" size={14} color="var(--ink-200)" />Connected Storage
+                </button>
+              )}
+              {offersDesktopApp() && (
+                <button type="button" role="menuitem" className="hub-menu__item" onClick={() => { setOpen(false); setConfirmSignOut(false); window.open('/desktop-app.html', '_blank', 'noopener'); }}>
+                  <Icon name="monitorDown" size={14} color="var(--ink-200)" />Get the desktop app
                 </button>
               )}
               {/* KAL-444: Home's visible way into the shortcuts sheet (the
