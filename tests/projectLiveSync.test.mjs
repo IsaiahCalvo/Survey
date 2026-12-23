@@ -5,7 +5,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import {
-  ITEM_LIVE_TABLES, PHOTO_LIVE_TABLES, acquireProjectLive, applyLiveItem, applyLivePhoto, applyLivePhotoLink,
+  COMMENT_LIVE_TABLES, ITEM_LIVE_TABLES, PHOTO_LIVE_TABLES, acquireProjectLive, applyLiveComment, applyLiveItem, applyLivePhoto, applyLivePhotoLink,
   applySavedMarkup, createLiveReplay, heldLiveItem, liveChannelKey, liveChannelTopic, liveServerCopy, queuedField,
 } from '../src/projectItems/projectLiveSync.js';
 import { applyOutbox, queueCreate, queueUpdate } from '../src/projectItems/projectItemsOutbox.js';
@@ -434,4 +434,19 @@ test('a markup answer is laid on while the row shows the copy it replaced, never
   const cleared = applySavedMarkup([photo({ marked_path: was })], photo({ marked_path: null, marked_at: null }), { was });
   assert.equal(cleared[0].marked_path, null);
   assert.equal(applySavedMarkup([photo()], photo({ marked_path: null }), { was }).length, 1);
+});
+
+test('a teammate\'s comment shows in order and a deleted one goes (#2551)', () => {
+  const c = (id, at, item_id = 'i1') => ({ id, item_id, author_id: 'u2', body: id, created_at: `2026-12-12T10:0${at}:00+00:00` });
+  const list = [c('a', 1), c('c', 3)];
+  assert.deepEqual(applyLiveComment(list, ins(c('b', 2)), { itemId: 'i1' }).map((x) => x.id), ['a', 'b', 'c']);
+  assert.deepEqual(applyLiveComment(list, ins(c('d', 4)), { itemId: 'i1' }).map((x) => x.id), ['a', 'c', 'd']);
+  assert.deepEqual(applyLiveComment(list, del({ id: 'a' }), { itemId: 'i1' }).map((x) => x.id), ['c']);
+  // Our own comment's echo, another item's comment and an unknown delete change nothing.
+  assert.equal(applyLiveComment(list, ins(c('a', 1)), { itemId: 'i1' }), list);
+  assert.equal(applyLiveComment(list, ins(c('x', 5, 'i2')), { itemId: 'i1' }), list);
+  assert.equal(applyLiveComment(list, del({ id: 'x' }), { itemId: 'i1' }), list);
+  const sql = readFileSync(new URL('../supabase/migrations/20261222235500_item_comments_realtime.sql', import.meta.url), 'utf8');
+  for (const table of COMMENT_LIVE_TABLES) assert.ok(sql.includes(`public.${table}`));
+  assert.match(liveChannelTopic(P, COMMENT_LIVE_TABLES), /^project-live:comments:/);
 });
