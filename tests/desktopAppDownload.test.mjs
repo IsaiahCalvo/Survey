@@ -71,3 +71,12 @@ test('the installer leaves out the packages only the page needs, and none the ma
   assert.equal(isKept('fabric'), false);
   assert.equal(isKept('onnxruntime-web'), false);
 });
+
+test('the installer does not carry the packer\'s own output, which lands in dist beside the site', () => {
+  const site = build.files.indexOf('dist/**/*');
+  assert.ok(site >= 0);
+  assert.equal(build.directories?.output ?? 'dist', 'dist');
+  for (const left of ['!dist/{mac,mac-*,*-unpacked,.icon-*}{,/**/*}', '!dist/*.{exe,dmg,zip,blockmap,yml,yaml}']) {
+    assert.ok(build.files.indexOf(left) > site, left);
+  }
+});

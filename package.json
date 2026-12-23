@@ -144,6 +144,8 @@
     },
     "files": [
       "dist/**/*",
+      "!dist/{mac,mac-*,*-unpacked,.icon-*}{,/**/*}",
+      "!dist/*.{exe,dmg,zip,blockmap,yml,yaml}",
       "src/electron-main.js",
       "src/electronAnalyticsBridge.js",
       "src/electron/atomicFileWriter.cjs",
