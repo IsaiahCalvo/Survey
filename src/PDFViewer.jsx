@@ -66,6 +66,7 @@ import {
 } from './utils/productionAnnotationBenchmark.js';
 import { showToast, dismissToast } from './utils/toast';
 import { isDeviceDocumentId, DEVICE_ACTOR_ID } from './services/deviceFiles.js';
+import { saveDocumentPageCount } from './services/documentPageCount.js';
 import { heldOfflineCopy, openedFromUnverifiedCopy } from './services/offlineDocuments.js';
 import { openExternalDestination, withUpgradeHint } from './utils/accountPlatform.js';
 import { showSurveyNeedsPro } from './utils/surveyNeedsPro.js';
@@ -6708,7 +6709,10 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
     // The home Templates page reads its own list: tell it to read again, so a
     // change made in the Survey panel (module or category order, a moved
     // category) shows there without a reload.
-    return updateSupabaseTemplateRow(id, changes).then((result) => {
+    // Every edit here starts from the open template: only what it changed is
+    // written, so work someone else saved meanwhile stays (KAL-971).
+    const startedFrom = editingSelected ? selectedTemplate : latest;
+    return updateSupabaseTemplateRow(id, changes, { base: startedFrom ? sanitizeTemplateConfig(startedFrom) : null }).then((result) => {
       notifyTemplatesChanged();
       return result;
     });
@@ -15814,6 +15818,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
     }), 'local');
     // A page change is a change for drive save-back too, though no mark moved.
     if (file?.id) announceLocalMarkEdit(file.id);
+    if (pagesBefore?.length !== pages.length && !isDeviceDocumentId(file?.id)) saveDocumentPageCount(supabase, file?.id, pages.length);
   }, [pageRecordsBase]);
   // #2044: a mark this window drew that another device had not seen when it
   // changed the pages keeps its old page number. Each new mark notes its
@@ -27544,7 +27549,8 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
         console.error('Error stack:', error.stack);
         setIsLoadingPDF(false);
         setPdfLoadError({
-          kind: error?.name === 'PasswordException' ? 'locked' : 'parse',
+          // Storage says "Object not found" for a file that is gone or not theirs (#2609).
+          kind: error?.name === 'PasswordException' ? 'locked' : /object not found/i.test(error?.message || '') ? 'missing' : 'parse',
           message: error?.message || 'The PDF could not be opened.',
         });
       }
@@ -34980,7 +34986,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
     if (plan.writeGlobalTemplate) {
       const next = { ...plan.template, updatedAt: new Date().toISOString() };
       onTemplatesChange?.(appTemplates.map((template) => template.id === next.id ? next : template));
-      if (next.supabaseId) updateSupabaseTemplateRow(next.supabaseId, { config: sanitizeTemplateConfig(next), updated_at: next.updatedAt }).catch((error) => { console.warn('Could not save category history:', error); showToast('Category restored here. Could not save its shared template.', 'error'); });
+      if (next.supabaseId) updateSupabaseTemplateRow(next.supabaseId, { config: sanitizeTemplateConfig(next), updated_at: next.updatedAt }, { base: latest ? sanitizeTemplateConfig(latest) : null }).catch((error) => { console.warn('Could not save category history:', error); showToast('Category restored here. Could not save its shared template.', 'error'); });
     }
     return { ok: true };
   }, [documentLocked, yjsDocRole, user?.id, markDocumentOwnerId, markViewerId, appTemplates, onTemplatesChange, updateSupabaseTemplateRow, sanitizeTemplateConfig, storeSurveyTemplateBinding, readSurveyTemplateBinding]);
@@ -34996,7 +35002,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
     const latest = appTemplates.find((template) => template.id === selectedTemplate?.id) || selectedTemplate;
     if (!latest) throw new Error('No survey template is open.');
     const next = { ...latest, smartFillShapes: update(Array.isArray(latest.smartFillShapes) ? latest.smartFillShapes : []), updatedAt: new Date().toISOString() };
-    if (next.supabaseId) await updateSupabaseTemplateRow(next.supabaseId, { config: sanitizeTemplateConfig(next), updated_at: next.updatedAt });
+    if (next.supabaseId) await updateSupabaseTemplateRow(next.supabaseId, { config: sanitizeTemplateConfig(next), updated_at: next.updatedAt }, { base: sanitizeTemplateConfig(latest) });
     setSelectedTemplate((current) => (current?.id === next.id ? { ...current, smartFillShapes: next.smartFillShapes } : current));
     onTemplatesChange?.(appTemplates.map((template) => template.id === next.id ? next : template));
   }, [appTemplates, selectedTemplate, onTemplatesChange, updateSupabaseTemplateRow]);
@@ -40592,6 +40598,8 @@ ${pageBlocks}
                 ? `This document isn’t kept on this device, so it needs a connection to open. Try again when you’re back online.${isFeatureOn('offline-docs') ? ' Next time, use Make available offline to open it with no signal.' : ''}`
                 : pdfLoadError.kind === 'locked'
                   ? 'This PDF is locked with a password, and Survey can’t open it yet. Remove the password, then add it again.'
+                : pdfLoadError.kind === 'missing'
+                  ? 'Survey can’t find this file. It may have been deleted, or you may no longer have access to it.'
                 : pdfLoadError.kind === 'pdfjs'
                   ? 'The viewer couldn’t render this file. It may be corrupted or use an unsupported PDF feature.'
                   : 'The file couldn’t be parsed. It may be corrupted or not a valid PDF.'}

@@ -23,7 +23,7 @@ import {
 import './UploadCheckModal.css';
 import './UploadReviewModal.css';
 
-const SOURCE_TEXT = { 'title-block': 'Read from the title block', 'file-name': 'Read from the file name' };
+const SOURCE_TEXT = { 'title-block': 'Read from the title block', 'file-name': 'Read from the file name', 'same-name': 'Kept from the copy you have' };
 const FROM_NUMBER = '__from_number__';
 const KEEP = '__keep__';
 

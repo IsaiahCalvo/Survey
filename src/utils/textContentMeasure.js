@@ -4,6 +4,7 @@
 // there is no document.
 import { TEXT_PADDING, buildPlainTextContentStyle } from './svgAnnotationRenderers.jsx';
 import { probeStyleValue } from './textBoxFit.js';
+import { textWrapsWords } from './textWrapMode.js';
 
 let probe = null;
 
@@ -34,6 +35,7 @@ export function measureTextContentHeight(obj) {
     underline: obj.underline,
     linethrough: obj.linethrough,
     lineHeight: obj.lineHeight,
+    wrapWords: textWrapsWords(obj),
   });
   probe.removeAttribute('style');
   Object.assign(probe.style, {

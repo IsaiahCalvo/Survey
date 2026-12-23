@@ -6,6 +6,7 @@
 // the middle of the page in view. See utils/insertedImage.js for the mark.
 import { useEffect } from 'react';
 import { armLibraryItem, placeLibraryItem } from '../markLibrary/markLibraryPlacement.js';
+import { showToast } from '../utils/toast.js';
 import { isTypingTarget } from '../utils/typingTarget.js';
 import {
   INSERTED_IMAGE_MAX_BYTES,
@@ -68,7 +69,10 @@ async function imageItemFromFile(file) {
   if (!file || !/^image\//i.test(file.type || '')) return null;
   let picture = null;
   try { picture = await imageFileToDataUrl(file); } catch (error) { console.warn('[insert-image] could not read the picture', error); }
-  if (!picture) return null;
+  if (!picture) {
+    showToast(`Survey can't read ${file.name ? `“${file.name}”` : 'that picture'}. Try a JPG or PNG.`, 'error');
+    return null;
+  }
   return insertedImageItem({
     src: picture.src,
     pixelWidth: picture.width,

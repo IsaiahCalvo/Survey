@@ -120,7 +120,7 @@ test('the flag is stable (rollout) and seeded, the columns exist, and the upload
   const dash = readFileSync(new URL('../src/Dashboard.jsx', import.meta.url), 'utf8');
   assert.match(dash, /isFeatureOn\('sheet-revisions'\)\) return confirmSameSheet/);
   assert.match(dash, /askDuplicateUpload\('sheet'/);
-  assert.equal((dash.match(/saveSheetReading\(newDocId, duplicateGate\.sheet\)/g) || []).length, 2, 'both upload paths save the reading');
+  assert.equal((dash.match(/saveSheetReading\(newDocId, duplicateGate\.sheet, duplicateGate\.archiveDocId\)/g) || []).length, 2, 'both upload paths save the reading');
   assert.match(dash, /import\('\.\/home\/readUploadTitleBlock\.js'\)/, 'the reader loads only when the flag is on');
   const modal = readFileSync(new URL('../src/components/DuplicateUploadModal.jsx', import.meta.url), 'utf8');
   assert.match(modal, /New revision of sheet/);
