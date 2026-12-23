@@ -89,6 +89,14 @@ function ensureFormLayerCss() {
       --total-scale-factor: var(--scale-factor, 1);
     }
     .pdfjsFormLayer section { position: absolute; pointer-events: auto; box-sizing: border-box; }
+    /* A page the file itself turns (/Rotate): pdf.js places every field on the
+       unturned page and leaves the turning to these rules of its own
+       stylesheet, which is never imported here. A field with its own turn
+       (/MK /R) carries the same attribute on its section. */
+    .pdfjsFormLayer, .pdfjsFormLayer section { transform-origin: 0 0; }
+    .pdfjsFormLayer[data-main-rotation="90"], .pdfjsFormLayer section[data-main-rotation="90"] { transform: rotate(90deg) translateY(-100%); }
+    .pdfjsFormLayer[data-main-rotation="180"], .pdfjsFormLayer section[data-main-rotation="180"] { transform: rotate(180deg) translate(-100%, -100%); }
+    .pdfjsFormLayer[data-main-rotation="270"], .pdfjsFormLayer section[data-main-rotation="270"] { transform: rotate(270deg) translateX(-100%); }
     .pdfjsFormLayer[data-interactive="false"] section { pointer-events: none; }
 
     /* ZOOM CONTRACT (2026-09-15, round 2) — THE CONTROL IS LAID OUT IN PAGE
@@ -480,13 +488,19 @@ export default function PdfjsFormLayer({
         });
         if (cancelled || !ref.current) return;
 
-        // Page geometry for the whole layer. `baseViewport.width/height` are the
-        // units pdf.js's own section percentages are relative to, so they are
-        // what turns those percentages into each widget's page box AND what the
-        // measured scale below is derived from — one number, no drift.
+        // Page geometry for the whole layer. pdf.js's section percentages are
+        // relative to the UNTURNED page (`rawDims`), so that is what turns them
+        // into each widget's page box, and the size of this layer before its
+        // turn. The host is the page as shown, so the measured scale below is
+        // derived from the turned width.
         const baseViewport = page.getViewport({ scale: 1, rotation: page.rotate });
-        const pageWidthPoints = baseViewport.width;
-        const pageHeightPoints = baseViewport.height;
+        const { pageWidth: pageWidthPoints, pageHeight: pageHeightPoints } = baseViewport.rawDims;
+        const shownWidthPoints = baseViewport.width;
+        // Only a sideways page needs a size of its own: the rest fill the host.
+        if (baseViewport.rotation % 180 !== 0) {
+          div.style.width = `calc(var(--scale-factor, 1) * ${pageWidthPoints}px)`;
+          div.style.height = `calc(var(--scale-factor, 1) * ${pageHeightPoints}px)`;
+        }
 
         // Page-unit box + page-unit SVG chrome for every widget. Runs BEFORE
         // anything measures a control, because it is what gives the control its
@@ -602,8 +616,8 @@ export default function PdfjsFormLayer({
         const host = div.parentElement;
         const syncScaleFactor = () => {
           const w = host ? host.offsetWidth : 0;
-          if (w > 0 && pageWidthPoints > 0) {
-            const measuredScale = w / pageWidthPoints;
+          if (w > 0 && shownWidthPoints > 0) {
+            const measuredScale = w / shownWidthPoints;
             // ONE number carries the zoom for this whole layer: pdf.js's
             // percentage geometry rides it, and every control's transform reads
             // it. Nothing else in the layer may look at the scale.
