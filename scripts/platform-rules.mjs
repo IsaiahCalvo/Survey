@@ -42,7 +42,7 @@ export function ask(cli, source) {
   return (sql) => {
     const [cmd, ...args] = source[0] === '--linked'
       ? [...cli, 'db', 'query', '--linked', '-o', 'json', sql]
-      : ['psql', '--no-psqlrc', '-At', '-c', `select json_agg(q) from (${sql.replace(/;\s*$/, '')}) q`, source[1]];
+      : ['psql', '--no-psqlrc', '-At', '-c', `select coalesce(json_agg(q), '[]') from (${sql.replace(/;\s*$/, '')}) q`, source[1]];
     const result = spawnSync(cmd, args, { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 });
     // Never the tool's own words: they can hold the connection address.
     if (result.status !== 0) throw new Error(`${cmd} could not read the database's rules (exit ${result.status})`);
