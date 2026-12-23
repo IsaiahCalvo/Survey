@@ -98,5 +98,6 @@ for (const [name, address] of [["iPhone's own", "http://127.0.0.1:4199/"], ["app
 plain.close();
 writeFileSync(`${OUT}/fingers.json`, JSON.stringify(rows));
 // The whole record goes in the log too: the log can be read where files can't.
-for (const { on, gesture, raw } of rows) console.log(`RAW ${JSON.stringify({ on, gesture, ...raw })}`);
+// Wait for each line: leaving the script drops what the pipe still holds.
+for (const { on, gesture, raw } of rows) await new Promise((done) => process.stdout.write(`RAW ${JSON.stringify({ on, gesture, ...raw })}\n`, done));
 process.exit(rows.some((row) => row.on === "app") ? 0 : 1);
