@@ -51,11 +51,17 @@ cd android && ./gradlew bundleRelease
   Play App Signing holds the real app signing key, so a lost upload key can be
   reset through Play support. Never commit the keystore or its password.
   Apple: Xcode automatic signing with the team id, or a distribution certificate.
-- **App links.** `public/.well-known/assetlinks.json` lists the certificates
-  allowed to open `surveytool.app/invite/...` links in the app; it holds the upload key today. After the Play
+- **App links.** The app opens links to `/`, `/mobile` and `/invite/...` on
+  survey.kalvoe.com and surveytool.app, kalvoe.com's buttons among them.
+  `public/.well-known/assetlinks.json` lists the certificates allowed to open
+  them on Android; it holds the upload key today. After the Play
   app exists, add the **app signing key** SHA-256 from Play Console > Test and
   release > App integrity (the Play-installed app is signed with that one, not
   the upload key). Apple: `public/.well-known/apple-app-site-association`.
+- **Phones without the app.** Once the app is in a store, put its store page in
+  `public/phone-gate.js` (`appStore`, `googlePlay`; the same file goes into
+  Walkthru and Plot). Then set `data-on="yes"` in `index.html`, on the owner's
+  word, and that phone goes straight to its store (KAL-991).
 - **Checks on the bundle** (bundletool `dump manifest --bundle app-release.aab`):
   package `com.kalvoe.survey`, target SDK 35 or higher (Play's floor; we're on
   36), not debuggable, permissions only INTERNET, CAMERA, RECORD_AUDIO,

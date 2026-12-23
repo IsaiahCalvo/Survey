@@ -3,7 +3,16 @@
     "details": [
       {
         "appIDs": ["T3KR4X5869.com.kalvoe.survey"],
-        "components": [{ "/": "/invite/*" }]
+        "components": [
+          { "/": "/", "?": { "code": "?*" }, "exclude": true, "comment": "A sign-in coming back to the browser it started in" },
+          { "/": "/", "?": { "error": "?*" }, "exclude": true },
+          { "/": "/", "#": "*access_token=*", "exclude": true },
+          { "/": "/", "#": "*error=*", "exclude": true },
+          { "/": "/" },
+          { "/": "/mobile" },
+          { "/": "/mobile/*" },
+          { "/": "/invite/*" }
+        ]
       }
     ]
   }

@@ -211,12 +211,23 @@ the app; a computer uses the web or the desktop app. A tablet keeps the web.
 
 - `phone-gate.js`, the first script in each app's page, sends a phone's
   browser (the phone rule: the screen's short side under 600px) to
-  `get-app.html`. Survey holds the source of `phone-gate.js` and
-  `get-app.js`; Walkthru and Plot carry them byte for byte.
+  `get-app.html`, which goes straight on to the App Store or Google Play.
+  Nobody is told to copy a link or find a computer (owner 2026-12-23). The
+  page shows itself only if the store doesn't open or the browser holds work
+  that isn't saved online yet. Plot has no phone app, so its page says to use
+  a computer. Survey holds the source of `phone-gate.js` and `get-app.js`;
+  Walkthru and Plot carry them byte for byte.
+- **The installed app opens by itself** when a link is tapped in a mail, a
+  message or on kalvoe.com. The pages it opens for are listed three times and
+  must match: `.well-known/apple-app-site-association` (iPhone), the Android
+  manifest (Walkthru: `intentFilters` in `apps/mobile/app.json`), and the app's
+  own link code. Android also needs `.well-known/assetlinks.json` with the
+  store's signing key. Survey's holds the upload key; Walkthru has none yet.
 - **It is off** until the owner says so. The switch is `data-on` on the tag:
   Survey `index.html`, Walkthru `apps/web/index.html`, Plot `site.html`. The
-  store pages go on the `<html>` tag of each `get-app.html`. Open any page
-  with `?phoneGate=1` on a phone to see it while it is off.
+  store pages go in `phone-gate.js` (`appStore`, `googlePlay`). While one is
+  empty, that phone keeps the web even with the switch on. Open any page with
+  `?phoneGate=1` on a phone to see it while it is off.
 - The Survey and Walkthru phone apps show the web screens, so the phone
   layouts stay and are still checked. Test them as the app: add
   `?nativeShell=expo` to the address.

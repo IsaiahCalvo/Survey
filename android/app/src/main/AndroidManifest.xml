@@ -28,11 +28,17 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
 
+            <!-- Links that open the app instead of the browser. The same pages as
+                 public/.well-known/apple-app-site-association and deepLinkRoute
+                 (src/mobile/nativeDeepLinks.js). -->
             <intent-filter android:autoVerify="true">
                 <action android:name="android.intent.action.VIEW" />
                 <category android:name="android.intent.category.DEFAULT" />
                 <category android:name="android.intent.category.BROWSABLE" />
                 <data android:scheme="https" android:host="surveytool.app" android:pathPrefix="/invite/" />
+                <data android:scheme="https" android:host="surveytool.app" android:path="/" />
+                <data android:scheme="https" android:host="surveytool.app" android:path="/mobile" />
+                <data android:scheme="https" android:host="surveytool.app" android:pathPrefix="/mobile/" />
             </intent-filter>
 
             <intent-filter android:autoVerify="true">
@@ -40,6 +46,9 @@
                 <category android:name="android.intent.category.DEFAULT" />
                 <category android:name="android.intent.category.BROWSABLE" />
                 <data android:scheme="https" android:host="survey.kalvoe.com" android:pathPrefix="/invite/" />
+                <data android:scheme="https" android:host="survey.kalvoe.com" android:path="/" />
+                <data android:scheme="https" android:host="survey.kalvoe.com" android:path="/mobile" />
+                <data android:scheme="https" android:host="survey.kalvoe.com" android:pathPrefix="/mobile/" />
             </intent-filter>
 
             <!-- The live-sheet sign-in page's "Open Survey" button hands the
