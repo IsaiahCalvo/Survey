@@ -437,7 +437,7 @@ export function HomeFilterButton({
           vanish at once. */}
       {typeof document !== 'undefined' ? createPortal(
         <>
-          {open ? <DismissBarrier insideRefs={[popRef, buttonRef]} onDismiss={() => close(false)} blurFieldOnEscape={false} /> : null}
+          {open ? <DismissBarrier insideRefs={[popRef, buttonRef]} onDismiss={(event) => close(event?.type === 'keydown')} blurFieldOnEscape={false} /> : null}
           <MotionPresence open={open} kind="menu" closingProps={{ 'data-home-filter-popover': undefined }}>
           {open ? (
           <div

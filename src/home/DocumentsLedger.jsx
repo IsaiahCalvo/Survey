@@ -55,6 +55,7 @@ import {
   DOCUMENT_DRAG_TYPE,
   movedToProjectMessage,
   nextDocumentSelection,
+  selectionBeforeClick,
   pruneSelection,
   selectAllCheckState,
   selectionModeFromEvent,
@@ -626,6 +627,7 @@ export default function DocumentsLedger({
      "N selected" pane with the bulk actions. The phone keeps its Select mode
      (same selDocs set, its own cards). */
   const anchorRef = useRef(null);
+  const pickedRef = useRef(null); // the row a plain click picked, until the selection changes
   const docOrder = useMemo(() => docs.map((d) => d.id), [docs]);
   useEffect(() => {
     // Archived, moved or filtered-away rows leave the selection.
@@ -685,8 +687,10 @@ export default function DocumentsLedger({
     </div>
   ));
   const applySelection = (mode, d) => {
-    const next = nextDocumentSelection({ order: docOrder, selected: selDocs, anchor: anchorRef.current, id: d.id, mode });
+    const selected = selectionBeforeClick({ order: docOrder, selected: selDocs, picked: pickedRef.current, id: d.id, mode });
+    const next = nextDocumentSelection({ order: docOrder, selected, anchor: anchorRef.current, id: d.id, mode });
     anchorRef.current = next.anchor;
+    pickedRef.current = null;
     setSelDocs(next.selected);
     if (next.selected.has(d.id)) setSelId(d.id);
     else if (next.selected.size) setSelId([...next.selected][next.selected.size - 1]);
@@ -705,13 +709,15 @@ export default function DocumentsLedger({
     if (docSelectMode) { toggleDocSel(d.id); return; }
     if (!event.shiftKey && !event.metaKey && !event.ctrlKey) {
       setSelId(d.id); setPreviewOpen(true); clearDesktopSelection();
+      // The next Shift- or Ctrl-click goes on from this row.
+      anchorRef.current = d.id; pickedRef.current = d.id;
       const pointerType = event.nativeEvent?.pointerType || rowPointerTypeRef.current;
       if ((pointerType === 'touch' || pointerType === 'pen') && onOpenDocument) onOpenDocument(d.raw);
       return;
     }
     applySelection(selectionModeFromEvent(event), d);
   };
-  const clearDesktopSelection = () => { setSelDocs(new Set()); anchorRef.current = null; };
+  const clearDesktopSelection = () => { setSelDocs(new Set()); anchorRef.current = null; pickedRef.current = null; };
   const deleteSelected = async () => {
     const ran = await deleteDocumentSelection(selectedRaw, user?.id, deleteDeviceFiles, onDelete);
     // A cloud archive can finish after the user has made a new selection.
@@ -1551,7 +1557,7 @@ export default function DocumentsLedger({
         key={key}
         data-home-col={key}
         {...clickableProps(() => onHeaderClick(key))}
-        style={{ paddingRight: 8, cursor: 'pointer', userSelect: 'none', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', color: sortKey === key ? 'var(--bone-100)' : 'inherit' }}
+        style={{ marginRight: 8, cursor: 'pointer', userSelect: 'none', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', color: sortKey === key ? 'var(--bone-100)' : 'inherit' }}
       >{label}{arrow(key)}</span>
     );
   };
