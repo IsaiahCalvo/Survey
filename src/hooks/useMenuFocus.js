@@ -16,7 +16,8 @@
  *   1. Opened from the keyboard, focus moves INTO the menu (the checked /
  *      current item, else the first item), so Enter on "More" then Down/Enter
  *      picks an item instead of Tab-hunting for it.
- *   2. Up / Down / Home / End move between the items (wrapping).
+ *   2. Up / Down / Home / End move between the items (wrapping). Up / Down
+ *      also step in from the button, for a menu opened with a click.
  *   3. When it closes and focus was left nowhere (the item you pressed is
  *      gone), focus goes back to the button that opened it — so Escape, or
  *      picking "Rename…", never drops you at the top of the page. If the item
@@ -125,7 +126,11 @@ export function useMenuFocus(menuRef, isOpen, { arrows = true } = {}) {
     // a tick after its barrier still gets arrows. Only keys from inside count.
     const onDocKeyDown = (event) => {
       const node = currentMenu();
-      if (node && node.contains(event.target)) onKeyDown(event);
+      if (!node) return;
+      // Opened with a click, focus is still on the button: Down and Up step
+      // from it into the menu.
+      const fromOpener = event.target === opener && (event.key === 'ArrowDown' || event.key === 'ArrowUp');
+      if (fromOpener || node.contains(event.target)) onKeyDown(event);
     };
     document.addEventListener('keydown', onDocKeyDown, true);
 

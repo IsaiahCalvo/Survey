@@ -10,6 +10,7 @@
 import { useState, useEffect, useRef } from 'react';
 import { useAuth } from '../contexts/AuthContext';
 import { useFocusTrap } from '../hooks/useFocusTrap';
+import { lastInputWasKeyboard } from '../utils/keyboardModality.js';
 import { useMSGraph } from '../contexts/MSGraphContext';
 import { getSupabaseSession, supabase } from '../supabaseClient';
 import StripeCheckout from './StripeCheckout';
@@ -102,6 +103,17 @@ const AccountSettingsForm = ({ isOpen, onClose, initialTab = null }) => {
   if (error) lastNoteRef.current.error = error;
   if (message) lastNoteRef.current.message = message;
   const [isEditing, setIsEditing] = useState(false);
+  // Edit profile and its form take each other's place, which left a keyboard
+  // user's focus nowhere: it goes on to the first field, and back to the button.
+  const editProfileRef = useRef(null);
+  const firstNameRef = useRef(null);
+  const wasEditingRef = useRef(false);
+  useEffect(() => {
+    const swapped = wasEditingRef.current !== isEditing;
+    wasEditingRef.current = isEditing;
+    if (!swapped || !isOpen || !lastInputWasKeyboard()) return;
+    (isEditing ? firstNameRef : editProfileRef).current?.focus({ preventScroll: true });
+  }, [isEditing, isOpen]);
   const [activeTab, setActiveTab] = useState('general');
   const [identities, setIdentities] = useState([]);
   const [identitiesLoaded, setIdentitiesLoaded] = useState(false);
@@ -753,6 +765,7 @@ const AccountSettingsForm = ({ isOpen, onClose, initialTab = null }) => {
                       <div className="account-section-head">
                         <h3>Profile</h3>
                         <button
+                          ref={editProfileRef}
                           type="button"
                           onClick={() => { setError(''); setMessage(''); setIsEditing(true); }}
                           className="account-btn-secondary account-btn-sm"
@@ -786,6 +799,7 @@ const AccountSettingsForm = ({ isOpen, onClose, initialTab = null }) => {
                         <div className="account-form-group">
                           <label htmlFor="firstName">First name</label>
                           <input
+                            ref={firstNameRef}
                             id="firstName"
                             type="text"
                             value={firstName}

@@ -82,7 +82,16 @@ export default function ValueSelect({
       options={options}
       triggerContent={picked ? undefined : (placeholder ?? '')}
       // data-value: the picked value, for tests and for reading the DOM.
-      triggerProps={{ 'data-value': value ?? '', ...(hint ? tip(hint, 'below') : {}) }}
+      triggerProps={{
+        'data-value': value ?? '',
+        ...(hint ? tip(hint, 'below') : {}),
+        // Down and Up open the list, as a browser's own <select> does.
+        onKeyDown: (event) => {
+          if (open || (event.key !== 'ArrowDown' && event.key !== 'ArrowUp')) return;
+          event.preventDefault();
+          setOpen(true);
+        },
+      }}
       onSelect={(next) => { if (next !== value) onChange?.(next); }}
       triggerRef={triggerRef}
       width={width}

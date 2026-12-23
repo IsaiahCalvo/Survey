@@ -88,6 +88,20 @@ test('useMenuFocus: keyboard-opened menu takes focus, arrows move, focus returns
     await act(async () => document.getElementById('c').click());
     await act(nextFrame);
     assert.notEqual(document.activeElement.id, 'more', 'a mouse close does not move focus');
+
+    // Opened with a click, with focus still on its button: Down and Up step
+    // from the button into the menu, as a native menu does (KAL-988).
+    for (const [arrow, expected] of [['ArrowDown', 'a'], ['ArrowUp', 'c']]) {
+      pointer();
+      more.focus();
+      await act(async () => more.click());
+      await act(nextFrame);
+      assert.equal(document.activeElement.id, 'more');
+      await act(async () => key(more, arrow));
+      assert.equal(document.activeElement.id, expected);
+      await act(async () => document.getElementById('c').click());
+      await act(nextFrame);
+    }
   } finally {
     await act(async () => root.unmount());
     restore();

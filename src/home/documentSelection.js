@@ -43,6 +43,20 @@ export function nextDocumentSelection({ order = [], selected = [], anchor = null
   return { selected: new Set([id]), anchor: id };
 }
 
+/**
+ * What a Shift- or Ctrl-click starts from. A plain click previews its row
+ * without ticking it, so the selection is empty after it; the row still counts
+ * as picked, and a Ctrl-click on another row keeps both (Finder, Explorer).
+ * `picked` is null once anything else changed the selection.
+ */
+export function selectionBeforeClick({ order = [], selected = [], picked = null, id, mode = 'single' }) {
+  const current = new Set(selected);
+  if (mode === 'toggle' && current.size === 0 && picked != null && picked !== id && order.includes(picked)) {
+    current.add(picked);
+  }
+  return current;
+}
+
 /** Drops ids no longer shown (archived, moved out of view, filtered away). */
 export function pruneSelection(selected, visibleIds) {
   const visible = new Set(visibleIds);
