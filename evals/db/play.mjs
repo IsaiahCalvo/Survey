@@ -36,7 +36,7 @@ export function readRecording(file) {
 }
 
 /** Signs in and returns `check()` and `play(rate, minutes)`. `keys` holds the target's own two keys. */
-export async function openPlayer({ url, keys, actions, seed = 1 }) {
+export async function openPlayer({ url, keys, actions, seed = 1, listen = 'notes' }) {
   const random = randomFrom(seed);
   const weights = actions.reduce((sum, { weight }) => sum + weight, 0);
   const callsPerAction = actions.reduce((sum, { weight, calls }) => sum + weight * calls.length, 0) / weights;
@@ -47,21 +47,27 @@ export async function openPlayer({ url, keys, actions, seed = 1 }) {
 
   const client = createClient(url, keys.anon, { auth: { persistSession: false } });
   let bearer = '';
+  let person = '';
   const signIn = async () => {
     const { data, error } = await client.auth.signInWithPassword({ email: HEAVY, password: PASSWORD });
     if (error) throw error;
     bearer = `Bearer ${data.session.access_token}`;
+    person = data.user.id;
   };
   await signIn();
   // A token lasts an hour; a long run needs new ones.
   const renew = setInterval(() => signIn().catch(() => {}), 40 * 60_000);
-  // One listener keeps the change poll running, as any open app does.
-  await new Promise((resolve, reject) => client.channel('machine-eval')
-    .on('postgres_changes', { event: '*', schema: 'public', table: 'documents' }, () => {})
-    .subscribe((status, error) => {
+  // One open app listens, as on any day: for the notes the tables post
+  // (KAL-985), or for the change poll that installed older apps still start.
+  if (listen !== 'none') await new Promise((resolve, reject) => {
+    const channel = listen === 'poll'
+      ? client.channel('machine-eval').on('postgres_changes', { event: '*', schema: 'public', table: 'documents' }, () => {})
+      : client.channel(`rows:user:${person}`, { config: { private: true } }).on('broadcast', { event: 'rows' }, () => {});
+    channel.subscribe((status, error) => {
       if (status === 'SUBSCRIBED') resolve();
-      else if (status !== 'CLOSED') reject(error || new Error(`change poll: ${status}`));
-    }));
+      else if (status !== 'CLOSED') reject(error || new Error(`listener: ${status}`));
+    });
+  });
 
   // Each call goes out as the person or the server it was recorded for.
   const headersFor = (headers) => {
@@ -117,7 +123,7 @@ export async function openPlayer({ url, keys, actions, seed = 1 }) {
       seconds, askedPerMinute: rate, sentPerMinute: Math.round((sent / seconds) * 60), answered: waits.length, stillWaiting: open.size,
       failed: Object.entries(statuses).reduce((sum, [status, n]) => sum + (Number(status) < 500 ? 0 : n), 0),
       refused: Object.entries(statuses).reduce((sum, [status, n]) => sum + (Number(status) >= 400 && Number(status) < 500 ? n : 0), 0),
-      statuses, p50Ms: quantile(sorted, 0.5), p95Ms: quantile(sorted, 0.95), slowestMs: sorted.at(-1) || 0,
+      statuses, p50Ms: quantile(sorted, 0.5), p95Ms: quantile(sorted, 0.95), p99Ms: quantile(sorted, 0.99), over2s: waits.filter((ms) => ms > 2000).length, slowestMs: sorted.at(-1) || 0,
     };
   };
   const close = async () => { clearInterval(renew); await client.removeAllChannels(); };

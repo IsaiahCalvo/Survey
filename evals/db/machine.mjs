@@ -140,7 +140,7 @@ async function main() {
     await sleep(1000);
   }
   const player = await openPlayer({
-    url: env.VITE_SUPABASE_URL, keys: { anon: env.VITE_SUPABASE_ANON_KEY, service: env.SUPABASE_SERVICE_ROLE_KEY }, actions, seed: Number(flag('seed', '1')),
+    url: env.VITE_SUPABASE_URL, keys: { anon: env.VITE_SUPABASE_ANON_KEY, service: env.SUPABASE_SERVICE_ROLE_KEY }, actions, seed: Number(flag('seed', '1')), listen: flag('listen', 'notes'),
   });
 
   limitMachine(machine);

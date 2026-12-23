@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // evals/db/free.mjs — the same playback on a real Supabase Free project.
 //
-//   node evals/db/free.mjs --phases 0x5,100x30,790x10,100x30 --rest-pool 4
+//   node evals/db/free.mjs --phases 0x5,100x30,790x10,100x30 --rest-pool 4 --listen notes|poll|none
 //
 // Makes a project in a Free organization of its own, copies the local stack
 // into it (made-up accounts and rows only), plays the recorded calls back phase
@@ -28,7 +28,7 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..')
 const NAME = 'survey-free-plan-test';
 const args = process.argv.slice(2);
 const flag = (name, fallback) => (args.includes(`--${name}`) ? args[args.indexOf(`--${name}`) + 1] : fallback);
-const phases = flag('phases', '0x5,100x30,790x10,100x30').split(',').map((phase) => phase.split('x').map(Number));
+const phases = flag('phases', '0x5,100x30,790x10,100x30').split(',');
 const log = (text) => console.log(`[free] ${new Date().toISOString().slice(11, 19)} ${text}`);
 // The repo's logs are public.
 const hide = (secret) => { if (process.env.GITHUB_ACTIONS) console.log(`::add-mask::${secret}`); return secret; };
@@ -166,15 +166,28 @@ async function main() {
     log(psql(env, ['-F', ' ', '-c', "select name, setting, unit from pg_settings where name in ('shared_buffers','effective_cache_size','work_mem','max_connections','jit','max_parallel_workers_per_gather')"]).replaceAll('\n', ', '));
     await sleep(30_000);
     await copyFiles(actions, { url, keys });
-    const player = await openPlayer({ url, keys, actions, seed: Number(flag('seed', '1')) });
+    const player = await openPlayer({ url, keys, actions, seed: Number(flag('seed', '1')), listen: flag('listen', 'notes') });
     const { calls, refused } = await player.check();
     log(`${calls} different calls tried once, ${refused.length} kinds refused`);
     refused.forEach((line) => log(`refused: ${line}`));
     if (refused.length) throw new Error('a refused call does less work, so this run would prove nothing');
     let last = await fetchSample();
     const results = [];
-    for (const [rate, minutes] of phases) {
+    for (const phase of phases) {
+      // set:shared_buffers=64MB changes the machine's settings between two spells.
+      if (phase.startsWith('set:')) {
+        const [name, value] = phase.slice(4).split('=');
+        await api('PUT', `/projects/${ref}/config/database/postgres`, { [name]: value, restart_database: true });
+        await sleep(120_000);
+        for (let i = 0; i < 30 && !(await fetch(`${url}/rest/v1/`, { headers: { apikey: keys.service } }).then((res) => res.ok, () => false)); i += 1) await sleep(10_000);
+        log(`set ${name}: ${psql(env, ['-c', `show ${name}`])}`);
+        last = await fetchSample();
+        continue;
+      }
+      const [rate, minutes] = phase.split('x').map(Number);
       const first = last;
+      const ask = (...query) => { try { return psql(env, query); } catch (error) { return error.message; } };
+      ask('-c', 'select extensions.pg_stat_statements_reset()');
       let watching = true;
       const watch = (async () => {
         while (watching) {
@@ -191,6 +204,7 @@ async function main() {
       const { diskOpsPerSecond, diskMBPerSecond, swapPagesPerSecond, busy, held } = compareSamples(first, last);
       results.push({ rate, minutes, ...score, diskCallsPerSecond: Math.round(diskOpsPerSecond), diskMBPerSecond: Number(diskMBPerSecond.toFixed(2)), swapPagesPerSecond: Math.round(swapPagesPerSecond), processorsUsed: Number(busy.toFixed(3)), heldBack: Number(held.toFixed(3)), freeMB: Math.round(last.availableMB), swapMB: Math.round(last.swapUsedMB) });
       log(`RESULT ${JSON.stringify(results.at(-1))}`);
+      log(`heaviest: ${ask('-F', ' ', '-c', "select calls, round(total_exec_time) || ' ms', shared_blks_read || ' read', left(regexp_replace(query, '\\s+', ' ', 'g'), 110) from extensions.pg_stat_statements order by total_exec_time desc limit 6").replaceAll('\n', '\n    ')}`);
     }
     await player.close();
   } finally {
