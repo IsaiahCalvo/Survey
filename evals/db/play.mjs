@@ -59,7 +59,7 @@ export async function openPlayer({ url, keys, actions, seed = 1, listen = 'notes
   const renew = setInterval(() => signIn().catch(() => {}), 40 * 60_000);
   // One open app listens, as on any day: for the notes the tables post
   // (KAL-985), or for the change poll that installed older apps still start.
-  if (listen !== 'none') await new Promise((resolve, reject) => {
+  const join = () => new Promise((resolve, reject) => {
     const channel = listen === 'poll'
       ? client.channel('machine-eval').on('postgres_changes', { event: '*', schema: 'public', table: 'documents' }, () => {})
       : client.channel(`rows:user:${person}`, { config: { private: true } }).on('broadcast', { event: 'rows' }, () => {});
@@ -68,6 +68,12 @@ export async function openPlayer({ url, keys, actions, seed = 1, listen = 'notes
       else if (status !== 'CLOSED') reject(error || new Error(`listener: ${status}`));
     });
   });
+  // A new project makes its live tables only once someone joins.
+  for (let i = 0; listen !== 'none'; i += 1) {
+    try { await join(); break; } catch (error) { if (i >= 20) throw error; }
+    await client.removeAllChannels();
+    await sleep(10_000);
+  }
 
   // Each call goes out as the person or the server it was recorded for.
   const headersFor = (headers) => {
