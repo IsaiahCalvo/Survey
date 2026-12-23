@@ -16,6 +16,9 @@
 import { pinKind, pinStyleCovers, pinStyleFor, pinStylesEqual } from './pinnedTools.js';
 
 const lineClass = (style) => (style?.lineStyle === 'cloud' ? 'cloud' : 'plain');
+// Walkthru keeps a line style per tool (`api.lineStylePerTool`), so there a
+// tool has one set of settings, its line style among them.
+const settingsClass = (perTool, style) => (perTool ? 'plain' : lineClass(style));
 
 // How long a freshly armed pin waits for the viewer's settings to match it
 // before treating what the viewer shows as the pin's own edit.
@@ -39,16 +42,18 @@ export function armPin(api, session, pin, now = Date.now()) {
       write: canStyle ? api.writeToolStyle : null,
       setLine: api.setToolLineBorderStyle || null,
       prevLine: api.lineBorderStyle || 'solid',
+      perTool: Boolean(api.lineStylePerTool),
       snapshots: {},
     };
   }
   const hasStyle = Object.keys(pin.style || {}).length > 0;
-  const cls = lineClass(pin.style);
+  const cls = settingsClass(next.perTool, pin.style);
   if (canStyle && hasStyle && !next.snapshots[cls]) {
     next = { ...next, snapshots: { ...next.snapshots, [cls]: api.readToolStyle(tool, cls === 'cloud' ? 'cloud' : 'solid') } };
   }
   next = { ...next, pinId: pin.id, armed: api.activeTool === tool, appliedAt: now, settled: false };
   if (canStyle && hasStyle) api.writeToolStyle(tool, pin.style);
+  kind.onArm?.(pin, api);
   if (api.activeTool !== tool) api.setActiveTool(tool, { source: 'pinned-tool' });
   return next;
 }
@@ -58,9 +63,9 @@ export function endPinSession(session) {
   if (!session) return;
   try {
     for (const [cls, style] of Object.entries(session.snapshots || {})) {
-      session.write?.(session.tool, { ...style, lineStyle: cls === 'cloud' ? 'cloud' : 'solid' });
+      session.write?.(session.tool, session.perTool ? style : { ...style, lineStyle: cls === 'cloud' ? 'cloud' : 'solid' });
     }
-    if (Object.keys(session.snapshots || {}).length) session.setLine?.(session.prevLine);
+    if (!session.perTool && Object.keys(session.snapshots || {}).length) session.setLine?.(session.prevLine);
   } catch {
     // The viewer that owned the session is gone; nothing to put back.
   }
@@ -111,10 +116,11 @@ export function pinEditFromViewer(session, pin, api, now = Date.now()) {
 export function startingStyleFor(api, session, kindId) {
   const kind = pinKind(kindId);
   if (!kind || kind.action || typeof api?.readToolStyle !== 'function') return {};
-  const cls = kind.lineStyle === 'cloud' ? 'cloud' : 'plain';
+  const cls = settingsClass(api.lineStylePerTool, kind);
   // While a pin of this tool is armed the viewer holds the PIN's settings;
   // the tool's own are the ones the session saved.
   if (session && session.tool === kind.tool && session.snapshots?.[cls]) {
+    if (session.perTool) return session.snapshots[cls];
     return { ...session.snapshots[cls], lineStyle: kind.lineStyle || session.prevLine };
   }
   return api.readToolStyle(kind.tool, kind.lineStyle || (api.lineBorderStyle === 'cloud' ? 'solid' : api.lineBorderStyle));

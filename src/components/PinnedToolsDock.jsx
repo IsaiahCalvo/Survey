@@ -587,8 +587,8 @@ export default function PinnedToolsDock({ api, tip, store: suppliedStore, phone 
   const currentKind = api ? (surveyMarkerKind || pinKindForTool(api.activeTool, api.lineBorderStyle)) : null;
   const pinCurrent = () => {
     if (!currentKind || !api) return;
-    if (currentKind.survey) {
-      addPin(currentKind.id, {});
+    if (currentKind.survey || currentKind.plain) {
+      addPin(currentKind.id, {}, currentKind.currentRef?.(api) || null);
       return;
     }
     const source = typeof api.readToolStyle === 'function'
@@ -1314,7 +1314,7 @@ export default function PinnedToolsDock({ api, tip, store: suppliedStore, phone 
     const description = viewOnly
       ? `${pinDescription(pin)}: view only`
       : (unavailable ? `${pinDescription(pin)}: not in this template` : pinDescription(pin));
-    const pressed = survey ? survey.pressed : armedPin === pin;
+    const pressed = survey ? survey.pressed : armedPin === pin && pinKind(pin.kind)?.isArmed?.(pin, api) !== false;
     return (
       <div
         key={pin.id}
@@ -1488,7 +1488,7 @@ export default function PinnedToolsDock({ api, tip, store: suppliedStore, phone 
           editing={editing}
           currentKind={currentKind}
           onPinCurrent={pinCurrent}
-          onAdd={(kindId) => addPin(kindId, startingStyleFor(apiRef.current, sessionRef.current, kindId))}
+          onAdd={(kindId) => addPin(kindId, startingStyleFor(apiRef.current, sessionRef.current, kindId), pinKind(kindId)?.currentRef?.(apiRef.current) || null)}
           insertImage={insertImageOn}
           surveyChoices={surveyPinsShown ? surveyPinChoices(api.surveyToolbar, { smartFillReady }) : null}
           onAddSurvey={(choice) => addPin(choice.kind, {}, choice.ref || null)}
@@ -1697,8 +1697,8 @@ function PinnedToolsMenu({
       </div>
     );
   }
-  const groups = ['Draw', 'Shapes', 'Text'];
   const found = matchPinKinds(query, { includeImage: insertImage });
+  const groups = [...new Set(found.map((kind) => kind.group))];
   // Survey mode (Nightly 'survey-mode-tools'): its own things come first.
   const surveyFound = surveyChoices ? matchSurveyPinChoices(query, surveyChoices) : [];
   const searching = query.trim().length > 0;
@@ -1707,7 +1707,7 @@ function PinnedToolsMenu({
     : null;
   const currentPinned = currentKind?.survey && pins.some((pin) => pin.kind === currentKind.id);
   const currentPreview = currentKind && !currentPinned
-    ? makePin(currentKind.id, { ...currentStyle, lineStyle: currentKind.lineStyle || api?.lineBorderStyle }, 'preview')
+    ? makePin(currentKind.id, { ...currentStyle, lineStyle: currentKind.lineStyle || api?.lineBorderStyle }, 'preview', currentKind.currentRef?.(api))
     : null;
   const surveyGroups = ['Survey markers', 'Entities', 'Modules', 'Categories'];
   return (
@@ -1716,7 +1716,7 @@ function PinnedToolsMenu({
         <>
           <button type="button" role="menuitem" className="pinned-dock-menu__current" onClick={onPinCurrent} data-pin-current="true">
             <span className="pinned-dock-menu__face">
-              <PinGlyph kindId={currentPreview.kind} color={pinFaceColor(currentPreview)} />
+              <PinGlyph kindId={currentPreview.kind} color={pinFaceColor(currentPreview)} pin={currentPreview} />
             </span>
             <span className="pinned-dock-menu__text">
               <span>Pin the tool in use</span>

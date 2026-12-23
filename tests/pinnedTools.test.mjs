@@ -6,7 +6,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import {
-  PINNABLE_TOOLS, chooseDockPlacement, createPinnedToolsStore, dropDurationMs, magnetPull, makePin, movePin,
+  PINNABLE_TOOLS, parsePresetBar, serializePresetBar, setPinKinds, matchPinKinds, chooseDockPlacement, createPinnedToolsStore, dropDurationMs, magnetPull, makePin, movePin,
   pinBadge, pinDescription, pinFaceColor, pinKindForTool, pinStyleFor, reorderIndexAt, reorderShift,
   PIN_DEFAULT_WIDTH, sanitizePinnedToolsState, slotsThatFit, visiblePinCount, COMPACT_DOCK_SLOTS, CARRIED_DOCK_SLOTS,
 } from '../src/pinnedTools/pinnedTools.js';
@@ -392,3 +392,75 @@ test('pin starting widths match the viewer\'s tool defaults', () => {
   const viewer = readFileSync(new URL('../src/PDFViewer.jsx', import.meta.url), 'utf8');
   assert.match(viewer, /const \[eraserSize, setEraserSize\] = useState\(20\)/);
 });
+
+// Walkthru mirrors this dock (scripts/sync-survey-viewer.mjs in its repo) and
+// hands in its own tools: its own tool names, a line style per tool, a Node.
+const HOST_TOOLS = [
+  { id: 'node', tool: 'place-node', label: 'Node', iconName: 'node', group: 'Nodes', plain: true, words: 'device',
+    cleanRef: (raw) => ({ categoryId: raw?.categoryId || null, name: raw?.name || 'Node' }),
+    currentRef: (api) => api.nodeRef,
+    describe: (pin) => pin.ref.name,
+    color: (pin) => pin.ref.color || '#123456',
+    onArm: (pin, api) => api.pickNode(pin.ref.categoryId) },
+  { ...PINNABLE_TOOLS.find((kind) => kind.id === 'pen') },
+  { ...PINNABLE_TOOLS.find((kind) => kind.id === 'rect'), tool: 'shape-rect' },
+  { id: 'cloud', tool: 'shape-cloud', label: 'Cloud', iconName: 'shapeCloud', group: 'Shapes' },
+];
+const withHostTools = (run) => {
+  setPinKinds(HOST_TOOLS, [{ id: 'stamp', tool: 'stamp', label: 'Stamp', iconName: 'stamp', group: 'Insert', plain: true }]);
+  try { run(); } finally { setPinKinds(); }
+};
+
+test('another app can put its own tools in the dock', () => withHostTools(() => {
+  assert.deepEqual(matchPinKinds('').map((kind) => kind.id), ['node', 'pen', 'rect', 'cloud']);
+  assert.deepEqual(matchPinKinds('device').map((kind) => kind.id), ['node']);
+  assert.equal(pinKindForTool('shape-cloud', 'cloud').id, 'cloud');
+  assert.equal(pinKindForTool('shape-rect', 'dashed').id, 'rect');
+  assert.equal(pinKindForTool('stamp'), null, 'a kept kind is not offered');
+
+  const cloud = makePin('cloud', { strokeColor: '#ff0000', strokeWidth: 2.5, fillColor: '#ffffff', fillOpacity: 0, lineStyle: 'cloud' });
+  assert.deepEqual(cloud.style, { strokeColor: '#ff0000', strokeWidth: 2.5, fillColor: '#ffffff', fillOpacity: 0 });
+
+  const state = sanitizePinnedToolsState({ pins: [
+    { id: 'a', kind: 'node', ref: { categoryId: 'cam', name: 'Camera' } }, { id: 'b', kind: 'stamp' }, { id: 'c', kind: 'counter' },
+  ] });
+  assert.deepEqual(state.pins.map((pin) => pin.kind), ['node', 'stamp'], 'saved pins of a kept kind stay; unknown ones go');
+  assert.equal(pinDescription(state.pins[0]), 'Camera');
+  assert.equal(pinFaceColor(state.pins[0]), '#123456');
+}));
+
+test('a plain pin arms its tool and tells the app what it names', () => withHostTools(() => {
+  const picked = [];
+  const viewer = fakeViewer();
+  const api = { ...viewer.api(), pickNode: (id) => picked.push(id) };
+  armPin(api, null, makePin('node', {}, 'n', { categoryId: 'cam', name: 'Camera' }));
+  assert.deepEqual(picked, ['cam']);
+  assert.equal(viewer.activeTool, 'place-node');
+}));
+
+test('with a line style per tool, leaving a pin gives the tool its own line back', () => withHostTools(() => {
+  const styles = { 'shape-rect': { strokeColor: '#ff0000', strokeWidth: 2, lineStyle: 'dashed' } };
+  const api = {
+    __ownerToken: 'w', lineStylePerTool: true, activeTool: 'pan', lineBorderStyle: 'solid',
+    setActiveTool: () => {}, setToolLineBorderStyle: () => assert.fail('there is no shared line style to put back'),
+    readToolStyle: (tool) => styles[tool],
+    writeToolStyle: (tool, style) => { styles[tool] = { ...styles[tool], ...style }; },
+  };
+  const dotted = makePin('rect', { strokeColor: '#0000ff', strokeWidth: 4, lineStyle: 'dotted' });
+  const session = armPin(api, null, dotted);
+  assert.equal(styles['shape-rect'].lineStyle, 'dotted');
+  assert.equal(startingStyleFor(api, session, 'rect').lineStyle, 'dashed', 'a new pin starts from the tool, not the pin in use');
+  endPinSession(session);
+  assert.deepEqual(styles['shape-rect'], { strokeColor: '#ff0000', strokeWidth: 2, lineStyle: 'dashed' });
+}));
+
+test('a saved bar keeps what a plain pin names, on the device and in a file', () => withHostTools(() => {
+  const store = createPinnedToolsStore({ storage: memoryStorage() });
+  store.addPin(makePin('node', {}, 'n', { categoryId: 'cam', name: 'Camera' }));
+  store.savePresetBar('Walk');
+  store.removePin('n');
+  store.applyPresetBar('Walk');
+  assert.deepEqual(store.getState().pins.map((pin) => pin.ref), [{ categoryId: 'cam', name: 'Camera' }]);
+  const file = serializePresetBar(store.getState().presetBars[0]);
+  assert.deepEqual(parsePresetBar(file).pins[0].ref, { categoryId: 'cam', name: 'Camera' });
+}));
