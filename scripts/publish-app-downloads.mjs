@@ -12,8 +12,7 @@ const yaml = createRequire(require.resolve('electron-updater'))('js-yaml');
 
 // Installers, blockmaps and APKs are GitHub release files (KAL-944,
 // docs/STORAGE-COSTS.md): free to store and download for a public repo.
-// electron-builder (`--publish always`, release.yml) uploads the desktop files
-// to release vX.Y.Z and mobile-app-builds.yml uploads the APKs to app-stable /
+// release.yml uploads the desktop files to release vX.Y.Z and mobile-app-builds.yml uploads the APKs to app-stable /
 // app-nightly. This script only writes the small update feeds into Supabase's
 // app-public bucket, with every file url pointing at the GitHub release, so
 // installed apps (0.1.48+, whose app-update.yml names the Supabase feed) keep
@@ -67,11 +66,13 @@ export async function publishDownloads(directory, tag, {
   if (!/^v\d+\.\d+\.\d+$/.test(tag)) throw new Error('Use a stable vX.Y.Z release tag');
   const version = tag.slice(1);
   const repo = releasesRepo(env);
-  const names = (await readdir(directory)).filter((name) => /^survey[ -][\w. -]+\.(?:exe|dmg|zip|blockmap)$/.test(name));
-  if (!names.length || names.some((name) => !name.includes(version))) throw new Error('Missing or mismatched installer version');
+  const names = (await readdir(directory)).filter((name) => /^survey[ -][\w. -]+\.(?:exe|dmg|zip|blockmap)$/i.test(name));
+  // Since 0.1.51 the names carry no version, so releases/latest/download/<name>
+  // is always a working link. The feed's own version is checked below.
+  if (!names.length || names.some((name) => /\d+\.\d+\.\d+/.test(name) && !name.includes(version))) throw new Error('Missing or mismatched installer version');
   const assets = new Map(await Promise.all(names.map(async (name) => [name, await readFile(join(directory, name))])));
   const release = await fetchReleaseAssets(repo, tag, { fetcher, token: env.GH_TOKEN || env.GITHUB_TOKEN });
-  if (!release) throw new Error(`GitHub release ${tag} does not exist; electron-builder must publish it first`);
+  if (!release) throw new Error(`GitHub release ${tag} does not exist; release.yml must fill it first`);
   const manifests = [];
   for (const name of ['latest.yml', 'latest-mac.yml']) {
     const text = await readFile(join(directory, name), 'utf8').catch((error) => { if (error.code === 'ENOENT') return null; throw error; });

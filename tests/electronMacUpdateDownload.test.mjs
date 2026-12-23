@@ -13,10 +13,11 @@ const end = source.indexOf("ipcMain.handle('updater:check'");
 assert.ok(start > 0 && end > start, 'the updater code is where this test reads it');
 const updaterCode = source.slice(start, end);
 
-const DMG = 'https://github.com/IsaiahCalvo/Survey/releases/download/v9.9.9/survey-9.9.9-arm64.dmg';
-const FILES = [{ url: DMG.replace('.dmg', '-mac.zip') }, { url: DMG }];
+const DMG = 'https://github.com/IsaiahCalvo/Survey/releases/download/v9.9.9/Survey-mac-arm64.dmg';
+const INTEL_DMG = DMG.replace('arm64', 'x64');
+const FILES = [{ url: DMG.replace('.dmg', '.zip') }, { url: INTEL_DMG }, { url: DMG }];
 
-async function offerUpdate({ platform, response, files = FILES }) {
+async function offerUpdate({ platform, response, files = FILES, arch = 'arm64', translated = false }) {
   const handlers = {};
   const seen = { prompts: [], opened: [], downloads: 0 };
   const autoUpdater = {
@@ -28,7 +29,7 @@ async function offerUpdate({ platform, response, files = FILES }) {
   const shell = { openExternal: async (url) => { seen.opened.push(url); } };
   const quiet = { log() {}, warn() {} };
   new Function('process', 'autoUpdater', 'app', 'dialog', 'shell', 'console', `let updaterManualCheckWindow = null;\n${updaterCode}\nsetupAutoUpdater(null);`)(
-    { platform, env: {} }, autoUpdater, { isPackaged: true }, dialog, shell, quiet,
+    { platform, arch, env: {} }, autoUpdater, { isPackaged: true, runningUnderARM64Translation: translated }, dialog, shell, quiet,
   );
   await handlers['update-available']({ version: '9.9.9', files });
   return seen;
@@ -40,6 +41,11 @@ test('on a Mac, Download opens the .dmg in the browser and nothing downloads in 
   assert.match(seen.prompts[0].detail, /drag Survey to Applications/);
   assert.deepEqual(seen.opened, [DMG]);
   assert.equal(seen.downloads, 0);
+});
+
+test('an Intel Mac gets the Intel .dmg, and an Apple-chip Mac running the Intel app gets its own', async () => {
+  assert.deepEqual((await offerUpdate({ platform: 'darwin', response: 0, arch: 'x64' })).opened, [INTEL_DMG]);
+  assert.deepEqual((await offerUpdate({ platform: 'darwin', response: 0, arch: 'x64', translated: true })).opened, [DMG]);
 });
 
 test('on a Mac, a feed with no .dmg opens that version\'s release page', async () => {

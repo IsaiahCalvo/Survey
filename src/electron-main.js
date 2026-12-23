@@ -164,9 +164,10 @@ try {
 // download that then fails without a word. Set to false once builds are signed.
 const MAC_UPDATES_BY_HAND = process.platform === 'darwin';
 
-// The feed's own link to the .dmg, else the release page.
+// The feed's own link to the .dmg for this Mac's chip, else the release page.
 function macDownloadUrl(info) {
-  const dmg = (info?.files || []).map((file) => file?.url).find((url) => /^https:\/\/\S+\.dmg$/i.test(url || ''));
+  const chip = process.arch === 'arm64' || app.runningUnderARM64Translation ? 'arm64' : 'x64';
+  const dmg = (info?.files || []).map((file) => file?.url).find((url) => /^https:\/\/\S+\.dmg$/i.test(url || '') && url.includes(`-${chip}.`));
   return dmg || `https://github.com/IsaiahCalvo/Survey/releases/tag/v${info?.version}`;
 }
 

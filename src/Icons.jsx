@@ -1626,6 +1626,13 @@ const ICON_RENDERERS = {
         <circle cx="12" cy="12" r="9" stroke={color} strokeWidth="1.5" /><circle cx="12" cy="8" r="1" fill={color} /><path d="M12 11V16" stroke={color} strokeWidth="1.5" strokeLinecap="round" />
       </svg>
     ),
+    // Lucide monitor-down: get the desktop app.
+    monitorDown: (size, color, style, className) => (
+      <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" style={style} className={className}>
+        <path d="M12 13V7M15 10L12 13L9 10M12 17V21M8 21H16" />
+        <rect x="2" y="3" width="20" height="14" rx="1.56" />
+      </svg>
+    ),
     /* KAL-444: the keyboard shortcuts sheet's button (viewer left rail). Same
        1.5 stroke and rounded corners as the rest of the chrome set. */
     keyboard: (size, color, style, className) => (
