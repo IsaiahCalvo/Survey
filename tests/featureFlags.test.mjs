@@ -22,7 +22,7 @@ function memoryStorage(seed = {}) {
 
 test('flags: a beta or unanswered tester flag is off by default, unknown flags always off', () => {
   const storage = memoryStorage();
-  assert.equal(isFeatureOn('suite', { storage, env: {} }), false);
+  assert.equal(isFeatureOn('survey-agent', { storage, env: {} }), false);
   assert.equal(isFeatureOn('tester-pro', { storage, env: {} }), false);
   assert.equal(isFeatureOn('no-such-flag', { storage, env: { VITE_RELEASE_CHANNEL: 'nightly' } }), false);
 });
@@ -105,7 +105,7 @@ test('flags: older smart fill key and build env var still work on a dev server',
 
 test('flags: stable never shows a beta feature, even to testers or with an override', () => {
   const beta = Object.keys(FEATURE_FLAGS).filter((key) => FEATURE_FLAGS[key].stage === 'beta');
-  assert.ok(beta.includes('survey-agent') && beta.includes('suite')); // company-admin went stable Dec 8
+  assert.ok(beta.includes('survey-agent') && !beta.includes('suite')); // company-admin went stable Dec 8, suite Dec 22
   const everything = Object.fromEntries(Object.keys(FEATURE_FLAGS).map((key) => [key, true]));
   for (const key of beta) {
     const def = FEATURE_FLAGS[key];

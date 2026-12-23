@@ -911,10 +911,12 @@ export const FEATURE_FLAGS = Object.freeze({
     stage: 'beta',
   }),
   // Kal Voe suite groundwork (spec KAL-584): the shared library (KAL-585) and
-  // the shared id and places on Survey Markers (KAL-588).
+  // the shared id and places on Survey Markers (KAL-588). On for
+  // everyone since 2026-12-22 (KAL-978, KAL-977 checked it live).
   suite: Object.freeze({
     label: 'Kal Voe suite: My library / Company library, shared ids and places on Survey Markers',
-    stage: 'beta',
+    stage: 'rollout',
+    defaultOn: true,
   }),
   // One look for Survey, Walkthru and Plot (KAL-663, owner 2026-11-16; one
   // accent per app since 2026-11-23): the suite's greys and Survey's gold in
