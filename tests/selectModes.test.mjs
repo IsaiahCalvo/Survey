@@ -630,6 +630,12 @@ test('a drawing tool\'s click on one page drops a pick on another page of the sa
   assert.match(SVG_LAYER_SOURCE, /if \(press\.clearsSelection\) \{\s*clearPageSelection\(\);\s*clearOtherPageSelections\(pageNumber, documentId\);/);
 });
 
+test('a box or a lasso that replaces the pick drops one on another page too, also when it catches nothing (KAL-987)', () => {
+  const hook = INTERACTION_SOURCE;
+  const replaces = hook.match(/clearOtherPageSelections\(pageNumber, documentId\);\s*setSelectedIds\(new Set\(annotationIndices\)\);/g);
+  assert.equal(replaces?.length, 2);
+});
+
 test('rule 13: touch taps follow the same table; a tap that picks text arms a double-tap edit', () => {
   assert.equal(rules.TOUCH_RULES.tapIsClick, true);
   assert.equal(rules.TOUCH_RULES.holdIsTap, true);

@@ -4818,6 +4818,8 @@ export function useSVGInteraction({
           ]));
         }
       } else {
+        // Also when it caught nothing: a pick on another page goes, as here.
+        clearOtherPageSelections(pageNumber, documentId);
         setSelectedIds(new Set(annotationIndices));
         onSelectedCalloutIdsChange?.(new Set(rawHits.calloutIds));
       }
@@ -4952,7 +4954,9 @@ export function useSVGInteraction({
         }
       } else {
         // Replace: marquee hits become the entire selection, including
-        // the "clear everything" case when the result is empty.
+        // the "clear everything" case when the result is empty. A pick on
+        // another page goes too, as it does on a click there.
+        clearOtherPageSelections(pageNumber, documentId);
         setSelectedIds(new Set(annotationIndices));
         if (onSelectedCalloutIdsChange) {
           onSelectedCalloutIdsChange(new Set(calloutIds));
