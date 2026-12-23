@@ -137,3 +137,21 @@ ran, the drill restored our own copy (36,366 of 36,366 rows), and then the
    to `false`: the weekly drill then stops looking for Supabase's. The
    log line of each run says how much it pulled out of Supabase: three nights a
    week at 80 MB is about 1 GB of the free 5 GB a month.
+
+   Two of Free's counts run over the billing month (the 26th to the 26th):
+   traffic out adds up, and stored files are averaged, so old copies still
+   count until the month ends. On 2026-12-23 that month stood at 5.54 GB out
+   and 3.85 GB stored. Switch at the end of a billing month.
+
+## Staying inside Free's 5 GB a month
+
+Past 5 GB out, Supabase refuses every call from all three apps until the next
+billing month. It did so on 2026-09-25. 5 GB is about 165 MB a day.
+
+- After KAL-982 and KAL-985 the first 15 hours of 2026-12-23 took about 23 MB,
+  the one-time file backup aside. The database backup adds 62 MB on three
+  nights a week.
+- The danger is a test browser that opens files over and over on the live apps:
+  one pulled 1 GB on 2026-12-18. Run such tests on a local stack.
+- "Backend alerts" reads which plan we are on and raises the alert issue when
+  the last 24 hours, kept up for a month, would pass 80% of its limit.

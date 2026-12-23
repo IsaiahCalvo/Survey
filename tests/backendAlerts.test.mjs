@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  CRASH_SPIKE_SQL, QUERIES, QUOTAS, THRESHOLDS, objectSizesSql, problemsFrom, quotaProblemsFrom, quotaUsageFrom,
+  CRASH_SPIKE_SQL, FREE_PLAN_QUOTAS, QUERIES, QUOTAS, THRESHOLDS, problemsFrom, quotaProblemsFrom, quotasFor, quotaUsageFrom,
 } from '../scripts/backend-alerts.mjs';
 
 const quiet = { failedSignIns: 2, edge5xx: [], agentCalls: 10 };
@@ -50,12 +50,11 @@ test('quotas: a line at 80% of each limit, with what going past costs', () => {
   const GB = 1024 ** 3;
   const usage = quotaUsageFrom({
     database: { database_bytes: 104_418_451, storage_bytes: 189_407_634, monthly_active_users: 4 },
-    storageReads: [{ obj: 'documents/u/a.pdf', full_reads: 2, range_bytes: 1000 }],
-    sizes: [{ obj: 'documents/u/a.pdf', size: 500 }],
+    traffic: { file_bytes: '2000', api_calls: '10' },
     functionCalls24h: 1000,
     groqDaily: [{ kind: 'speak', requests: 85, tokens: 400, audio_seconds: 0 }, { kind: 'turn', requests: 10, tokens: 5000 }],
   });
-  assert.equal(usage.egressBytesPerMonth, (1000 + 2 * 500) * 30);
+  assert.equal(usage.egressBytesPerMonth, (2000 + 10 * 2500) * 30 + 0.8e9, 'files, data answers and the database backup');
   assert.equal(usage.functionCallsPerMonth, 30_000);
   assert.equal(usage.groqSpeakTokens, 100, 'speak counts characters; 4 per token');
   const problems = quotaProblemsFrom(usage);
@@ -69,9 +68,22 @@ test('quotas: a line at 80% of each limit, with what going past costs', () => {
   for (const quota of Object.values(QUOTAS)) assert.ok(quota.limit > 0 && quota.over, quota.label);
 });
 
-test('object sizes query quotes names it got from the logs', () => {
-  const sql = objectSizesSql(["documents/u/it's.pdf", 'survey-media/d/m/x.jpg']);
-  assert.match(sql, /\('documents', 'u\/it''s\.pdf'\), \('survey-media', 'd\/m\/x\.jpg'\)/);
+test("the limits follow the plan: Free's are far tighter, and an unknown plan gets them", () => {
+  assert.equal(quotasFor('pro'), QUOTAS);
+  assert.equal(quotasFor('free'), FREE_PLAN_QUOTAS);
+  assert.equal(quotasFor(null), FREE_PLAN_QUOTAS);
+  assert.deepEqual(Object.keys(FREE_PLAN_QUOTAS), Object.keys(QUOTAS));
+  const database = { database_bytes: 122e6, storage_bytes: 572e6, monthly_active_users: 40 };
+  // 2026-12-23 without its one-time file backup: quiet on both plans.
+  const quietDay = quotaUsageFrom({ database, traffic: { file_bytes: 3e6, api_calls: 15_000 } });
+  assert.deepEqual(quotaProblemsFrom(quietDay, quotasFor('free')), []);
+  // 2026-12-18: a test browser pulled 1 GB of files in a day. Nothing on Pro,
+  // but on Free five such days block all three apps.
+  const heavyDay = quotaUsageFrom({ database, traffic: { file_bytes: 1.03e9, api_calls: 18_000 } });
+  assert.deepEqual(quotaProblemsFrom(heavyDay, quotasFor('pro')), []);
+  const [line, ...rest] = quotaProblemsFrom(heavyDay, quotasFor('free'));
+  assert.equal(rest.length, 0);
+  assert.match(line, /^- Traffic out .* of 5\.00 GB \(\d+%\)\. Past it: Supabase can block Survey, Walkthru and Plot/);
 });
 
 test('billing (KAL-447): any webhook 5xx, a run of refusals, and paid plans out of step with Stripe', async () => {
