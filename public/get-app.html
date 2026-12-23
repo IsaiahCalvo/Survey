@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en" data-app="survey" data-app-store="" data-google-play="">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>Survey</title>
+<meta name="description" content="Where to open Survey: a computer, a tablet, or its phone app." />
+<meta name="referrer" content="no-referrer" />
+<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+<link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+<!-- Where a phone's browser lands (phone-gate.js, KAL-991). The same page in
+     Survey, Walkthru and Plot but for the app's name; Survey holds the source.
+     When an app is in the stores, put its store pages in data-app-store and
+     data-google-play above. Colours: docs/suite/SUITE-RULES.md. -->
+<style>
+:root{--ground:#131315;--panel:#1c1c1e;--raised:#242426;--hover:#242426;--pressed:#0b0b0c;--line:#2c2c2f;--edge:#737378;--text:#e8e7e2;--text-2:#d2d1cc;--text-3:#9a9a97;--on-accent:#131315;color-scheme:dark}
+html[data-app="survey"]{--accent:#d8a84e;--accent-hover:#edc26d;--accent-pressed:#b6904a}
+html[data-app="walkthru"]{--accent:#e07a5e;--accent-hover:#e89179;--accent-pressed:#c7634a}
+html[data-app="plot"]{--accent:#5b9cff;--accent-hover:#7aafff;--accent-pressed:#3f86f0}
+html[data-theme="light"]{--ground:#f4f4f6;--panel:#fff;--raised:#ebebeb;--hover:#ebebeb;--pressed:#e0e0e0;--line:#ececec;--edge:#8a8a8f;--text:#131313;--text-2:#4b4b4b;--text-3:#666;--on-accent:#fff;color-scheme:light}
+html[data-theme="light"][data-app="survey"]{--accent:#8b6500;--accent-hover:#775600;--accent-pressed:#634800}
+html[data-theme="light"][data-app="walkthru"]{--accent:#ba4f2c;--accent-hover:#a64525;--accent-pressed:#8f3a1e}
+html[data-theme="light"][data-app="plot"]{--accent:#0062e6;--accent-hover:#0054c7;--accent-pressed:#0046a6}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;min-height:100vh;min-height:100dvh;display:flex;align-items:center;justify-content:center;padding:max(24px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(24px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));background:var(--ground);color:var(--text-2);font:400 15px/22px Geist,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;-webkit-text-size-adjust:100%}
+main{width:100%;max-width:400px;text-align:center}
+.mark{display:block;width:64px;height:64px;margin:0 auto 20px;border-radius:14px}
+h1{margin:0 0 8px;color:var(--text);font-size:22px;line-height:28px;font-weight:600}
+p{margin:0}
+.buttons{display:flex;flex-direction:column;gap:10px;margin-top:24px}
+.button{display:flex;align-items:center;justify-content:center;width:100%;min-height:48px;padding:12px 16px;border:1px solid var(--edge);border-radius:8px;background:transparent;color:var(--text);font:inherit;font-weight:500;text-decoration:none;cursor:pointer;transition:background-color 150ms cubic-bezier(0.33,1,0.68,1);-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+.button.main{border-color:transparent;background:var(--accent);color:var(--on-accent);font-weight:600}
+@media (hover:hover){
+  .button:hover{background:var(--hover)}
+  .button.main:hover{background:var(--accent-hover)}
+}
+.button:active{background:var(--pressed);transition:none}
+.button.main:active{background:var(--accent-pressed);transition:none}
+.button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.said{min-height:20px;margin-top:10px;color:var(--text-3);font-size:13px;line-height:20px}
+.link{margin-top:6px;padding:10px 12px;border-radius:8px;background:var(--raised);color:var(--text);font-size:13px;line-height:18px;word-break:break-all;-webkit-user-select:all;user-select:all}
+.note{color:var(--text-3);font-size:13px;line-height:20px}
+.saved{margin-top:16px;padding:16px;border:1px solid var(--line);border-radius:12px;background:var(--panel)}
+.saved .button{margin-top:12px}
+@media (prefers-reduced-motion:reduce){.button{transition:none}}
+</style>
+<script src="/phone-gate.js"></script>
+<script src="/get-app.js"></script>
+</head>
+<body>
+<main>
+  <img class="mark" src="/apple-touch-icon.png" alt="" />
+  <h1 id="title" hidden></h1>
+  <p id="text" hidden></p>
+  <div class="buttons">
+    <a id="appStore" class="button main" hidden>Open the App Store</a>
+    <a id="googlePlay" class="button main" hidden>Open Google Play</a>
+    <button id="send" class="button main" type="button" hidden>Send the link</button>
+    <button id="copy" class="button" type="button" hidden>Copy the link</button>
+  </div>
+  <p id="said" class="said" role="status"></p>
+  <p id="link" class="link" hidden></p>
+  <p id="note" class="note" hidden></p>
+  <section id="saved" class="saved" hidden>
+    <p id="savedText"></p>
+    <button id="openSaved" class="button" type="button">Open my saved work</button>
+  </section>
+  <noscript>Open this page on a computer.</noscript>
+</main>
+</body>
+</html>

@@ -1,0 +1,101 @@
+// The apps don't run in a phone's browser any more (owner 2026-12-23, KAL-991):
+// a phone installs the app, a computer or tablet uses the web. This sends a
+// phone that opens the app in its browser to get-app.html instead.
+//
+// Survey, Walkthru and Plot carry this file byte for byte; Survey holds the
+// source (docs/suite/SUITE-RULES.md, "No phone browser version"). It is a
+// plain script in the head, before the app's own, so the app never starts and
+// never uses up a one-time link. The switch is on the tag that loads it:
+//   <script src="/phone-gate.js" data-app="survey" data-on="no"></script>
+// To see it while it is off, open any page with ?phoneGate=1 on a phone.
+//
+// Shutting someone out of the phone app or a computer would be far worse than
+// letting one phone browser in, so anything unsure lets the page open.
+(function () {
+  var PHONE = 'screen and (max-device-width: 599px), screen and (max-device-height: 599px)';
+  var KEEP = 'kalvoe.phoneGate.open';
+  var PREVIEW = 'kalvoe.phoneGate.preview';
+  // open: pages a phone's browser may still show. signIn: where an address
+  // that brings a sign-in back (or a mail link) may land.
+  var APPS = {
+    survey: {
+      open: /^\/(?:reset-password|sign|agent-link|oauth|agentid|auth|teams|flags|kits|privacy|terms|delete-account)(?:\/|$)/,
+      signIn: /^\//
+    },
+    walkthru: {
+      open: /^\/(?:auth\/(?:callback|confirm|update-password)|teams|privacy|terms|delete-account)(?:\/|$)/,
+      signIn: /^\/auth(?:\/|$)/
+    },
+    plot: {
+      open: /^\/(?:teams|privacy|terms)(?:\/|$)/,
+      signIn: /^\//
+    }
+  };
+  var QUERY = /[?&](?:code|error|error_code|error_description|token_hash|access_token)=/;
+  // Not `token`: Walkthru's guest links are /guest#token=...
+  var HASH = /[#&](?:access_token|refresh_token|provider_token|error|error_code|error_description)=/;
+
+  function read(key) {
+    try { return window.sessionStorage.getItem(key); } catch (e) { return null; }
+  }
+  function write(key) {
+    try { window.sessionStorage.setItem(key, '1'); } catch (e) { /* storage is blocked */ }
+  }
+  function isPhone() {
+    return Boolean(window.matchMedia && window.matchMedia(PHONE).matches);
+  }
+  // The phone apps show these same pages, so they must always open there.
+  function isInstalledApp() {
+    var root = document.documentElement;
+    var cap = window.Capacitor;
+    return Boolean(
+      window.ReactNativeWebView || window.__surveyNativeShell || window.__walkthruNativeShell || window.electronAPI ||
+      (cap && (!cap.isNativePlatform || cap.isNativePlatform())) ||
+      root.getAttribute('data-native-shell') ||
+      /[?&]nativeShell=(?:expo|capacitor)(?:&|$)/.test(window.location.search) ||
+      /\bElectron\//.test(window.navigator.userAgent)
+    );
+  }
+  window.kalvoePhoneGate = { isPhone: isPhone, isInstalledApp: isInstalledApp, KEEP: KEEP };
+
+  try {
+    var tag = document.currentScript;
+    var app = tag && APPS[tag.getAttribute('data-app')];
+    var here = window.location;
+    if (!app || !/^https?:$/.test(here.protocol) || window.top !== window) return;
+    if (/[?&]phoneGate=1(?:&|$)/.test(here.search)) write(PREVIEW);
+    if (read(PREVIEW) !== '1') {
+      if (tag.getAttribute('data-on') !== 'yes') return;
+      // Local builds, their tests, and the Capacitor app's own address.
+      if (/^(?:localhost|127\.0\.0\.1|\[::1\])$/.test(here.hostname)) return;
+    }
+    if (!isPhone() || read(KEEP) === '1') return;
+    // Microsoft Teams on a phone opens /teams and goes on from there.
+    if (isInstalledApp() || /^\/teams(?:\/|$)/.test(here.pathname)) { write(KEEP); return; }
+
+    var mayOpen = function () {
+      return app.open.test(here.pathname) ||
+        (app.signIn.test(here.pathname) && (QUERY.test(here.search) || HASH.test(here.hash)));
+    };
+    // The address goes after the #, so a secret in a guest or share link
+    // never reaches a server or its logs.
+    var leave = function () {
+      here.replace('/get-app.html#' + encodeURIComponent(here.pathname + here.search + here.hash));
+    };
+    if (!mayOpen()) {
+      leave();
+      // Turns the rest of the page into hidden text, so the app's own scripts
+      // don't run while the browser is on its way.
+      document.write('<plaintext style="display:none">');
+      return;
+    }
+    // A reset or a confirm link ends by moving on into the app, with no new
+    // page load. Two looks in a row, so a step in between isn't cut off.
+    var outside = 0;
+    var timer = window.setInterval(function () {
+      if (read(KEEP) === '1' || isInstalledApp()) { window.clearInterval(timer); return; }
+      outside = mayOpen() ? 0 : outside + 1;
+      if (outside === 2) { window.clearInterval(timer); leave(); }
+    }, 1000);
+  } catch (e) { /* the app opens */ }
+})();
