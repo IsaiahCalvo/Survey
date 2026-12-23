@@ -1,7 +1,8 @@
-// Universal links / Android App Links: a tapped https://surveytool.app/invite/<token>
-// link opens the installed app, which gets an `appUrlOpen` event instead of a
-// page load. The app routes by pathname at boot (see main.jsx), so load the
-// same path inside the web view. The web and Electron builds are untouched.
+// Universal links / Android App Links: a tapped link to Survey (an invite, a
+// drawing, "Try it free" on kalvoe.com) opens the installed app, which gets an
+// `appUrlOpen` event instead of a page load. The app routes by address at boot
+// (see main.jsx), so load the same one inside the web view. The web and
+// Electron builds are untouched.
 //
 // The app's own scheme (com.kalvoe.survey://) carries one thing back: the code
 // that finishes a live-sheet sign-in, from the "Open Survey" button on the
@@ -18,14 +19,23 @@ import { isFeatureOn } from '../featureFlags.js';
 const isOpenedFileUrl = (url) => typeof url === 'string' && /^(file|content):\/\//i.test(url);
 
 const APP_HOSTS = new Set(['surveytool.app', 'www.surveytool.app', 'survey.kalvoe.com']);
-const APP_PATH = /^\/invite\/[^/?#]+/;
+// The same pages as public/.well-known/apple-app-site-association and the
+// Android manifest: change all three together.
+const APP_PATH = /^\/(?:$|mobile(?:\/|$)|invite\/[^/?#]+)/;
+// A sign-in that started in the phone's browser can only finish there.
+const SIGN_IN_RETURN = /[?&#](?:code|token_hash|access_token|refresh_token|error|error_code|error_description)=/;
 
-/** The in-app path for a tapped link, or null when the app does not handle it. */
+/**
+ * The in-app path for a tapped link, or null when there is nothing to load: a
+ * page the app doesn't have, or a bare front-page link, which only brings the
+ * app to the front and leaves the person where they were.
+ */
 export function deepLinkRoute(url) {
   let parsed;
   try { parsed = new URL(url); } catch { return null; }
   if (parsed.protocol !== 'https:' || !APP_HOSTS.has(parsed.hostname.toLowerCase())) return null;
-  if (!APP_PATH.test(parsed.pathname)) return null;
+  if (!APP_PATH.test(parsed.pathname) || SIGN_IN_RETURN.test(parsed.search + parsed.hash)) return null;
+  if (!parsed.pathname.startsWith('/invite/') && !parsed.search && !parsed.hash) return null;
   return `${parsed.pathname}${parsed.search}${parsed.hash}`;
 }
 

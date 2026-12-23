@@ -1,12 +1,19 @@
 // The apps don't run in a phone's browser any more (owner 2026-12-23, KAL-991):
-// a phone installs the app, a computer or tablet uses the web. This sends a
-// phone that opens the app in its browser to get-app.html instead.
+// a phone uses the installed app, a computer or tablet uses the web.
+//
+// A tapped link opens the installed app by itself, before any browser: the
+// phone reads .well-known/apple-app-site-association and assetlinks.json.
+// So a phone's browser only gets here without the app (or by a typed address).
+// This hands it to get-app.html, which goes straight on to the App Store or
+// Google Play and shows nothing unless the store doesn't open.
 //
 // Survey, Walkthru and Plot carry this file byte for byte; Survey holds the
 // source (docs/suite/SUITE-RULES.md, "No phone browser version"). It is a
 // plain script in the head, before the app's own, so the app never starts and
 // never uses up a one-time link. The switch is on the tag that loads it:
 //   <script src="/phone-gate.js" data-app="survey" data-on="no"></script>
+// Even switched on, a phone keeps the web until its store link below is filled
+// in: an app that isn't in that phone's store yet must never be shut.
 // To see it while it is off, open any page with ?phoneGate=1 on a phone.
 //
 // Shutting someone out of the phone app or a computer would be far worse than
@@ -15,18 +22,27 @@
   var PHONE = 'screen and (max-device-width: 599px), screen and (max-device-height: 599px)';
   var KEEP = 'kalvoe.phoneGate.open';
   var PREVIEW = 'kalvoe.phoneGate.preview';
+  // appStore, googlePlay: the app's store pages, empty until it is there, e.g.
+  // https://apps.apple.com/app/id123 and
+  // https://play.google.com/store/apps/details?id=com.kalvoe.survey.
+  // computerOnly: there is no phone app, so the page says to use a computer.
   // open: pages a phone's browser may still show. signIn: where an address
   // that brings a sign-in back (or a mail link) may land.
   var APPS = {
     survey: {
+      appStore: '',
+      googlePlay: '',
       open: /^\/(?:reset-password|sign|agent-link|oauth|agentid|auth|teams|flags|kits|privacy|terms|delete-account)(?:\/|$)/,
       signIn: /^\//
     },
     walkthru: {
+      appStore: '',
+      googlePlay: '',
       open: /^\/(?:auth\/(?:callback|confirm|update-password)|teams|privacy|terms|delete-account)(?:\/|$)/,
       signIn: /^\/auth(?:\/|$)/
     },
     plot: {
+      computerOnly: true,
       open: /^\/(?:teams|privacy|terms)(?:\/|$)/,
       signIn: /^\//
     }
@@ -56,11 +72,24 @@
       /\bElectron\//.test(window.navigator.userAgent)
     );
   }
-  window.kalvoePhoneGate = { isPhone: isPhone, isInstalledApp: isInstalledApp, KEEP: KEEP };
+  // Which store this phone uses: { name, page }, page '' when the app isn't
+  // there yet. Null on a phone with neither store.
+  function storeFor(appName) {
+    var app = APPS[appName];
+    var nav = window.navigator;
+    if (/Android/.test(nav.userAgent)) return { name: 'Google Play', page: app.googlePlay || '' };
+    // "Request desktop website" makes an iPhone say it is a Mac.
+    if (/iPhone|iPod/.test(nav.userAgent) || (/Macintosh/.test(nav.userAgent) && nav.maxTouchPoints > 1)) {
+      return { name: 'App Store', page: app.appStore || '' };
+    }
+    return null;
+  }
+  window.kalvoePhoneGate = { isPhone: isPhone, isInstalledApp: isInstalledApp, storeFor: storeFor, KEEP: KEEP };
 
   try {
     var tag = document.currentScript;
-    var app = tag && APPS[tag.getAttribute('data-app')];
+    var appName = tag && tag.getAttribute('data-app');
+    var app = appName && APPS[appName];
     var here = window.location;
     if (!app || !/^https?:$/.test(here.protocol) || window.top !== window) return;
     if (/[?&]phoneGate=1(?:&|$)/.test(here.search)) write(PREVIEW);
@@ -68,6 +97,7 @@
       if (tag.getAttribute('data-on') !== 'yes') return;
       // Local builds, their tests, and the Capacitor app's own address.
       if (/^(?:localhost|127\.0\.0\.1|\[::1\])$/.test(here.hostname)) return;
+      if (!app.computerOnly && !(storeFor(appName) || {}).page) return;
     }
     if (!isPhone() || read(KEEP) === '1') return;
     // Microsoft Teams on a phone opens /teams and goes on from there.

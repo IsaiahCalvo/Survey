@@ -41,7 +41,7 @@ installSurveyAnalytics();
 installDialogDragGuard();
 // Exports in the iOS/Android app go to the share sheet (no-op elsewhere).
 installNativeDownloadShim();
-// Tapped surveytool.app invite links open in the app (no-op elsewhere).
+// Tapped Survey links open in the app (no-op elsewhere).
 installNativeDeepLinks();
 // Survey as a Microsoft Teams tab: tell Teams the page is ready (only at
 // /teams inside Teams; the Teams library is never loaded anywhere else).
