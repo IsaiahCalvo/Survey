@@ -73,6 +73,10 @@ jobs:
         run: npm run build
 
       - name: Build the installers
+        env:
+          # On a pull request the packer skips the seal, and an unsealed Mac app
+          # reads "damaged". The seal is a local one ("-"): no key is used.
+          CSC_FOR_PULL_REQUEST: "true"
         run: npx electron-builder --publish never
 
       # The Mac apps are sealed but carry no Apple developer signature. Without
