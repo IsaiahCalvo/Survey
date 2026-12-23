@@ -35,6 +35,15 @@ async function drag(page, from, to) {
   await page.mouse.up();
 }
 
+// Pick a drawing tool by its key and wait until its button shows it is on. On a
+// slow runner the button lights up some 30 ms after the key, and a drag begun
+// before that goes to the tool that was on before, so the mark is never made.
+async function pickTool(page, key, name) {
+  await page.keyboard.press(key);
+  await expect(page.locator(`[aria-label="${name}"]:is([aria-pressed="true"], [aria-checked="true"], [aria-selected="true"])`)
+    .filter({ visible: true }).first()).toBeVisible();
+}
+
 const marksOnPage = (pageDiv) => pageDiv.evaluate((root) => new Set(
   [...root.querySelectorAll('[data-annotation-index]')].map((el) => el.getAttribute('data-annotation-index')),
 ).size);
@@ -51,13 +60,13 @@ test('Ctrl+A picks every mark on the page and Delete removes them all', async ({
     // went to the Home list behind the drawing.
     for (let round = 0; round < 4; round += 1) {
       const shapes = [
-        ['r', at(0.2, 0.3), at(0.35, 0.4)],
-        ['o', at(0.5, 0.3), at(0.65, 0.4)],
-        ['r', at(0.3, 0.6), at(0.45, 0.7)],
+        ['r', 'Rectangle', at(0.2, 0.3), at(0.35, 0.4)],
+        ['o', 'Ellipse', at(0.5, 0.3), at(0.65, 0.4)],
+        ['r', 'Rectangle', at(0.3, 0.6), at(0.45, 0.7)],
       ].slice(0, 1 + (round % 3));
-      for (const [key, from, to] of shapes) {
+      for (const [key, name, from, to] of shapes) {
         await page.keyboard.press('Escape');
-        await page.keyboard.press(key);
+        await pickTool(page, key, name);
         await drag(page, from, to);
       }
       await expect.poll(() => marksOnPage(pageDiv(1))).toBe(shapes.length);
@@ -81,7 +90,7 @@ for (const [key, name] of [['r', 'Rectangle'], ['o', 'Ellipse']]) {
       const pageDiv = await openSheet(page, sheet);
       await expect(pageDiv(2)).toBeVisible({ timeout: 30_000 });
       const b2 = await pageDiv(2).boundingBox();
-      await page.keyboard.press(key);
+      await pickTool(page, key, name);
       await drag(page, { x: b2.x + 150, y: b2.y + 80 }, { x: b2.x + 280, y: b2.y + 150 });
       // Click the new mark (its top edge) with the tool still on: it is picked.
       await page.mouse.click(b2.x + 215, b2.y + 80);
