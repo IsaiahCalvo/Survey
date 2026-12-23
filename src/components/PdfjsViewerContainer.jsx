@@ -46,6 +46,7 @@ import { extractPdfOutlineBookmarks } from '../utils/bookmarkOutline';
 import { resolvePinchCommitCursor, resolvePinchEndTransition } from '../utils/mobilePinchGesture';
 import { isSpaceTap, isSpaceTapBlockedTarget } from '../utils/spaceTapToggle';
 import { createFocusModalityTracker, spaceBelongsToFocusedControl } from '../utils/spaceKeyControls';
+import { areaSelectRunning } from '../utils/areaSelectHold.js';
 import { createPanMomentumRunner, createPanVelocityTracker, decayFactor, isGlideSlowEnoughToSharpen, PAN_MOMENTUM_DEFAULTS, panEventTime, shouldStartPanMomentum, TOUCH_PAN_MOMENTUM } from '../utils/panMomentum';
 import {
   ELASTIC_ZOOM_EASE_MS,
@@ -4992,6 +4993,7 @@ const PdfjsViewerContainer = forwardRef(function PdfjsViewerContainer({
       // on a quick tap, flip its tool to Pan.
       if (isInTabBehind(scrollerRef.current)) return;
       if (isEditableTarget(event.target) || isEditableTarget(document.activeElement)) return;
+      if (areaSelectRunning()) return;
       if (!spacePanRef.current && spaceBelongsToFocusedControl(document.activeElement, { tabbedTo: focusModality.tabbedTo() })) {
         spaceForControl = true;
         return;
