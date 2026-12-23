@@ -30,7 +30,7 @@ jobs:
     env:
       WALKTHRU_DIR: ${{ github.workspace }}/.walkthru
       E2E_EDGE_RUNTIME: 'off'
-      APP: ${{ inputs.app || (github.event_name == 'push' && 'claude/project-thread-hr09tj') || '' }}
+      APP: ${{ inputs.app }}
     steps:
       - uses: actions/checkout@v7
       - name: Take the app and database of another branch
@@ -58,7 +58,7 @@ jobs:
       - name: Play them back on a real Free project
         env:
           SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
-        run: node evals/db/free.mjs --phases "${{ inputs.phases || '0x4,100x25,790x15,set:shared_buffers=64MB,100x25,790x15' }}"
+        run: node evals/db/free.mjs --phases "${{ inputs.phases || '0x3,100x20,790x30,100x20' }}" --seed 2
       - name: Make sure the project is gone
         if: always()
         env:

@@ -198,12 +198,13 @@ async function main() {
           last = next;
         }
       })();
-      const score = rate ? await player.play(rate, minutes) : await sleep(minutes * 60_000);
+      const { trouble = [], ...score } = (rate ? await player.play(rate, minutes) : await sleep(minutes * 60_000)) || {};
       watching = false;
       await watch;
       const { diskOpsPerSecond, diskMBPerSecond, swapPagesPerSecond, busy, held } = compareSamples(first, last);
       results.push({ rate, minutes, ...score, diskCallsPerSecond: Math.round(diskOpsPerSecond), diskMBPerSecond: Number(diskMBPerSecond.toFixed(2)), swapPagesPerSecond: Math.round(swapPagesPerSecond), processorsUsed: Number(busy.toFixed(3)), heldBack: Number(held.toFixed(3)), freeMB: Math.round(last.availableMB), swapMB: Math.round(last.swapUsedMB) });
       log(`RESULT ${JSON.stringify(results.at(-1))}`);
+      trouble.forEach((line) => log(`trouble: ${line}`));
       log(`heaviest: ${ask('-F', ' ', '-c', "select calls, round(total_exec_time) || ' ms', shared_blks_read || ' read', left(regexp_replace(query, '\\s+', ' ', 'g'), 110) from extensions.pg_stat_statements order by total_exec_time desc limit 6").replaceAll('\n', '\n    ')}`);
     }
     await player.close();

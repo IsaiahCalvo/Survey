@@ -106,11 +106,19 @@ export async function openPlayer({ url, keys, actions, seed = 1, listen = 'notes
     const statuses = {};
     const open = new Set();
     const count = (status) => { statuses[status] = (statuses[status] || 0) + 1; };
+    // What a person would notice: a call that failed or took ten seconds.
+    const trouble = [];
+    const note = (call, status, began) => {
+      const ms = Date.now() - began;
+      if (status < 500 && ms < 10_000) return;
+      if (trouble.length < 40) trouble.push(`${new Date(began).toISOString().slice(11, 19)} ${call.method} ${call.path.split('?')[0].replace(/[0-9a-f]{8}-[0-9a-f-]{27}/g, '…')} ${status} ${ms} ms`);
+    };
     const send = (call) => {
       const started = Date.now();
+      const done = (status) => { count(status); note(call, status, started); };
       const request = fetch(url + call.path, {
         method: call.method, headers: headersFor(call.headers), body: call.body ? Buffer.from(call.body, 'base64') : undefined, signal: AbortSignal.timeout(GIVE_UP_MS),
-      }).then(async (res) => { await res.arrayBuffer(); count(res.status); }, () => count('no answer'))
+      }).then(async (res) => { await res.arrayBuffer(); done(res.status); }).catch((error) => done(`no answer (${error.cause?.code || error.name})`))
         .then(() => { waits.push(Date.now() - started); open.delete(request); });
       open.add(request);
     };
@@ -124,12 +132,13 @@ export async function openPlayer({ url, keys, actions, seed = 1, listen = 'notes
       await sleep(Math.min(gap, Math.max(0, started + minutes * 60_000 - Date.now())));
     }
     const seconds = (Date.now() - started) / 1000;
+    await Promise.race([Promise.all(open), sleep(GIVE_UP_MS)]); // the last calls' answers count too
     const sorted = [...waits].sort((a, b) => a - b);
     return {
       seconds, askedPerMinute: rate, sentPerMinute: Math.round((sent / seconds) * 60), answered: waits.length, stillWaiting: open.size,
       failed: Object.entries(statuses).reduce((sum, [status, n]) => sum + (Number(status) < 500 ? 0 : n), 0),
       refused: Object.entries(statuses).reduce((sum, [status, n]) => sum + (Number(status) >= 400 && Number(status) < 500 ? n : 0), 0),
-      statuses, p50Ms: quantile(sorted, 0.5), p95Ms: quantile(sorted, 0.95), p99Ms: quantile(sorted, 0.99), over2s: waits.filter((ms) => ms > 2000).length, slowestMs: sorted.at(-1) || 0,
+      statuses, trouble, p50Ms: quantile(sorted, 0.5), p95Ms: quantile(sorted, 0.95), p99Ms: quantile(sorted, 0.99), over2s: waits.filter((ms) => ms > 2000).length, slowestMs: sorted.at(-1) || 0,
     };
   };
   const close = async () => { clearInterval(renew); await client.removeAllChannels(); };
