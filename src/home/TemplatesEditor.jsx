@@ -53,6 +53,7 @@ import { hoverOnly, useTooltip, withOwnHandlers } from '../components/Tooltip';
 import { createPortal, flushSync } from 'react-dom';
 import { showToast } from '../utils/toast.js';
 import { reloadTemplatesAfterPendingSave, templateSaveErrorText } from './templatePersistence.js';
+import { clearTemplatesDraft, readTemplatesDraft, writeTemplatesDraft } from './templatesDraft.js';
 import { useTemplatesNeedPro, useTemplatesPlanLocked } from './useTemplatesNeedPro.js';
 import { useSampleDrawing } from './useSampleDrawing.js';
 import { startProCheckout } from '../hooks/useProLock.js';
@@ -915,7 +916,9 @@ export default function TemplatesEditor({
   const mintIdRef = useRef(null);
   if (mintIdRef.current === null) mintIdRef.current = createStableIdMint(new Map(), newId);
   const mintId = mintIdRef.current;
-  const [rich, setRich] = useState(() => buildRich(applyTemplateOrderPreference(templates, user), mintId));
+  /* Edits an earlier save could not send (no connection): start from them. */
+  const [keptDraft] = useState(() => readTemplatesDraft(user?.id));
+  const [rich, setRich] = useState(() => keptDraft?.rich || buildRich(applyTemplateOrderPreference(templates, user), mintId));
   const [search, setSearch] = useState('');
   const [modSearch, setModSearch] = useState('');
   /* `editFlag` turns on once any edit action runs and is reset whenever the
@@ -925,8 +928,8 @@ export default function TemplatesEditor({
      `baseline` — the last loaded / saved copy, one fingerprint per template.
      Owner 2026-10-02: double-clicking a module and clicking off, or dragging
      a row away and back, must not ask to save; only a real change does. */
-  const [editFlag, setDirty] = useState(false);
-  const [baseline, setBaseline] = useState(() => fingerprintTemplates(rich));
+  const [editFlag, setDirty] = useState(Boolean(keptDraft));
+  const [baseline, setBaseline] = useState(() => (keptDraft ? keptDraft.baseline : fingerprintTemplates(rich)));
   /* BL-23 — monotonically increasing edit revision. Save/Delete capture it at
      dispatch and clear (or restore) dirty only if no newer edit happened while
      the request was in flight; otherwise an older promise settling would clear
@@ -946,7 +949,7 @@ export default function TemplatesEditor({
      a clean editor). Chaining guarantees dispatch order = write order, so the
      newest payload always lands last. Payloads are snapshotted at dispatch. */
   const saveChainRef = useRef(Promise.resolve());
-  const [persistenceError, setPersistenceError] = useState('');
+  const [persistenceError, setPersistenceError] = useState(() => (keptDraft ? templateSaveErrorText() : ''));
   // Templates are Pro in the database: on Free, New and Duplicate say so
   // instead of making a copy that vanishes on reload (KAL-755).
   const templatesNeedPro = useTemplatesNeedPro();
@@ -957,7 +960,7 @@ export default function TemplatesEditor({
      meantime stays. id -> { rich, raw } as loaded, or { sent } once a save of
      it has landed. */
   const editBasesRef = useRef(null);
-  if (editBasesRef.current === null) editBasesRef.current = loadedBases(rich, templates);
+  if (editBasesRef.current === null) editBasesRef.current = keptDraft?.bases || loadedBases(rich, templates);
   const exportTemplateRef = useRef(null);
   const dispatchTemplatesSave = useCallback((payload) => {
     const loaded = new Map(payload.map((t) => {
@@ -1090,7 +1093,7 @@ export default function TemplatesEditor({
     }, 380);
     return () => clearTimeout(timer);
   }, [openColor, mobileEntitiesOpen]);
-  const [roleColors, setRoleColors] = useState({});   // { entityId: { color, opacity } } picker fill state
+  const [roleColors, setRoleColors] = useState(keptDraft?.roleColors || {});   // { entityId: { color, opacity } } picker fill state
   const [openMod, setOpenMod] = useState(0);
   const [modEdit, setModEdit] = useState(false);
   const [modRename, setModRename] = useState(null);   // module id in rename mode (null = none)
@@ -1113,8 +1116,8 @@ export default function TemplatesEditor({
   const [moveDestMod, setMoveDestMod] = useState(null);
   const [colorTab, setColorTab] = useState({});
   const [layerTab, setLayerTab] = useState({});       // { entityId: 'fill' | 'border' }
-  const [borderColors, setBorderColors] = useState({});
-  const [matchFill, setMatchFill] = useState({});     // { entityId: bool }
+  const [borderColors, setBorderColors] = useState(keptDraft?.borderColors || {});
+  const [matchFill, setMatchFill] = useState(keptDraft?.matchFill || {});     // { entityId: bool }
   /* Ids of the blank placeholder checklist rows THIS session added and the
      user has not typed into yet (rules at addItemToModule / discardFreshItem).
      Declared here because the real-change check below leaves them out. */
@@ -1127,6 +1130,7 @@ export default function TemplatesEditor({
     [rich, roleColors, borderColors, matchFill],
   );
   const dirty = editFlag && workingCopyDiffers(workingFingerprint, baseline);
+  useEffect(() => { if (!dirty) clearTemplatesDraft(user?.id); }, [dirty, user?.id]);
   /* The baseline a save makes once it lands: exactly the copy it sent. */
   const exportKitOptions = useSyncExternalStore(subscribeExportKits, listExportKits);
   /* Checklist answers: a preset, or (nightly 'custom-answers') the
@@ -1402,6 +1406,12 @@ export default function TemplatesEditor({
     lastSyncedReloadRef.current = reloadFromProps;
     if (!dirty) { reloadFromProps(); return; }
     const next = buildRich(applyTemplateOrderPreference(templates, user), mintId);
+    /* The save that left the kept draft landed after all: nothing to save. */
+    if (keptDraft && !workingCopyDiffers(workingFingerprint, fingerprintTemplates(next, seedColorMaps(next)))) {
+      clearTemplatesDraft(user?.id, keptDraft.id);
+      reloadFromProps();
+      return;
+    }
     const res = resolveTemplatesReload({ dirty: true, prevRich: rich, nextRich: next });
     if (res.mode !== 'append') return;
     setRich((prev) => {
@@ -1417,7 +1427,7 @@ export default function TemplatesEditor({
     setRoleColors((prev) => ({ ...seeded.roleColors, ...prev }));
     setBorderColors((prev) => ({ ...seeded.borderColors, ...prev }));
     setMatchFill((prev) => ({ ...seeded.matchFill, ...prev }));
-  }, [reloadFromProps, dirty, rich, templates, user, mintId]);
+  }, [reloadFromProps, dirty, rich, templates, user, mintId, keptDraft, workingFingerprint]);
 
   /* ---- colour math (carried verbatim from the prototype) ---- */
   const hexToHsl = (hex) => {
@@ -2537,8 +2547,14 @@ export default function TemplatesEditor({
        go as one whole list. */
     const currentPrints = fingerprintOf(payload);
     const toSave = payload.filter((r) => !r.sharedFrom || !baseline || baseline[r.id] !== currentPrints[r.id]);
+    /* On this device until the save lands, so a quit or another tab with no
+       connection never loses the edits (templatesDraft.js). */
+    const draftId = writeTemplatesDraft(user?.id, {
+      rich: payload, roleColors, borderColors, matchFill, baseline, bases: editBasesRef.current,
+    });
     dispatchTemplatesSave(toSave.map(richToTemplate))
       .then(() => {
+        clearTemplatesDraft(user?.id, draftId);
         if (saveReqSeqRef.current === req) setBaseline(savedBaseline);
         if (editRevisionRef.current === rev && saveReqSeqRef.current === req) {
           setDirty(false);
@@ -2558,6 +2574,7 @@ export default function TemplatesEditor({
        can't re-dirty (or re-clear) the editor the user just reset. */
     editRevisionRef.current += 1;
     setPersistenceError('');
+    clearTemplatesDraft(user?.id);
     try {
       // A save already in flight may settle after Cancel is pressed. Wait for
       // it, then read the authoritative snapshot so Cancel can never restore a

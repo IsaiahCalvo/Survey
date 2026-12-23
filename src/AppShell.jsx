@@ -658,7 +658,7 @@ const MOBILE_HUB_PANELS = Object.freeze(['pages', 'search', 'bookmarks', 'layers
 export default function App({ devPreviewReturnTab = null }) {
   useEffect(() => schedulePdfViewerPrefetch(loadPDFViewerModule), []);
 
-  const { replaceDocument, startOpenSource } = useStorage();
+  const { replaceDocument, startOpenSource, fileStamp } = useStorage();
 
   // Microsoft Graph authentication hook
   const { graphClient, isAuthenticated: isMSAuthenticated, login: msLogin, account: msAccount, needsReconnect: msNeedsReconnect, ensureFreshToken, getAuthSignals: msGetAuthSignals } = useMSGraph();
@@ -1585,6 +1585,30 @@ export default function App({ devPreviewReturnTab = null }) {
     });
     setDocuments((prev) => renameRows(prev, rename));
   }), []);
+  // Marks made with no connection reach the server without their document
+  // being opened again (services/offlineMarksSender.js): at the start, when
+  // the network comes back, and every half minute while some are waiting (a
+  // Wi-Fi with no internet gives no 'online' event when it starts to work).
+  useEffect(() => {
+    if (!signedInUserId || !isSupabaseAvailable()) return undefined;
+    let cancelled = false;
+    let timer = null;
+    let run = null;
+    import('./services/offlineMarksSender')
+      .then(({ sendUnsentMarks, UNSENT_CHECK_MS }) => {
+        if (cancelled) return;
+        run = () => { void sendUnsentMarks({ supabase, actorId: signedInUserId, fileStamp }); };
+        window.addEventListener('online', run);
+        timer = setInterval(run, UNSENT_CHECK_MS);
+        run();
+      })
+      .catch(() => { /* sent when the document is opened */ });
+    return () => {
+      cancelled = true;
+      clearInterval(timer);
+      if (run) window.removeEventListener('online', run);
+    };
+  }, [signedInUserId, fileStamp]);
   // Renames made on another device, window or by the owner of a shared
   // document arrive over Realtime (services/documentNameRealtime.js).
   useEffect(() => {

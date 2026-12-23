@@ -26980,7 +26980,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
           } else {
           // Supabase file - download it
           perfLoad.mark(docName, 'Starting Supabase download');
-          const blob = streamed?.blob || await downloadFromStorage(pdfFile.filePath);
+          const blob = streamed?.blob || await downloadFromStorage(pdfFile.filePath, { opened: true });
           if (!blob) throw new Error('Failed to download PDF');
           perfLoad.mark(docName, 'Supabase download complete');
           arrayBuffer = await blob.arrayBuffer();
@@ -40595,7 +40595,7 @@ ${pageBlocks}
             </div>
             <div style={{ fontSize: '13px', color: 'var(--text-3)', marginBottom: '24px', lineHeight: 1.5 }}>
               {pdfLoadFailedOffline
-                ? `This document isn’t kept on this device, so it needs a connection to open. Try again when you’re back online.${isFeatureOn('offline-docs') ? ' Next time, use Make available offline to open it with no signal.' : ''}`
+                ? `This document isn’t kept on this device, so it needs a connection to open. Try again when you’re back online.${!isFeatureOn('offline-docs') ? '' : window.electronAPI ? ' Once you’ve opened it on this computer, it opens with no signal too.' : ' Next time, use Make available offline to open it with no signal.'}`
                 : pdfLoadError.kind === 'locked'
                   ? 'This PDF is locked with a password, and Survey can’t open it yet. Remove the password, then add it again.'
                 : pdfLoadError.kind === 'missing'

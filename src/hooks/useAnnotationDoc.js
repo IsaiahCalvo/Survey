@@ -67,6 +67,7 @@ import { isFeatureOn } from '../featureFlags.js';
 import { showToast } from '../utils/toast';
 import { offlineDocuments, isNetworkFailure, openedFromUnverifiedCopy, unverifiedCopySha, forgetUnverifiedCopy, holdOfflineCopy, heldOfflineCopy, heldOfflineCopySha, releaseOfflineCopy, OFFLINE_COPY_OPENED_EVENT } from '../services/offlineDocuments.js';
 import { isDeviceDocumentId } from '../services/deviceFiles.js';
+import { noteUnsentMarks, noteOfflineCopyOpen, forgetUnsentMarks } from '../services/offlineMarksSender.js';
 import { sealCutoverIfCovered } from '../services/legacyCutoverSeal.js';
 import { loadAllNonSurveyMarkerAnnotations } from '../services/annotationCloudSync.js';
 import { invalidateDocumentMetadata, resolveDocumentMetadata } from '../services/documentMetadataResolver.js';
@@ -870,6 +871,8 @@ export function useAnnotationDoc({
       setOfflineCopy(openLocal && !deviceOnly);
       if (openLocal && !deviceOnly) {
         openedLocal = true;
+        // Sent from Home too, if this document is not opened again online.
+        void noteOfflineCopyOpen(userId, documentId);
         if (backOnline) {
           reconnectNow();
         } else if (globalThis.navigator?.onLine !== false) {
@@ -891,6 +894,11 @@ export function useAnnotationDoc({
           setSyncQueueSize(0);
           return;
         }
+        // Edits the server doesn't have yet are noted, so they are sent even
+        // if the app quits first and this document is not opened again.
+        const unsent = Number(next.queueSize) > 0;
+        if (unsent) noteUnsentMarks(userId, documentId);
+        else if (next.stage === 'idle' && next.healthy !== false) forgetUnsentMarks(userId, documentId);
         setSyncStatus({
           stage: next.stage || (next.healthy === false ? 'error' : 'idle'),
           healthy: next.healthy !== false,

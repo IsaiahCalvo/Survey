@@ -1941,6 +1941,12 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
   };
 
   const createProjectOnce = async (trimmedProjectName) => {
+    // With no connection the requests below sit in retries for about 40 s
+    // behind "Creating project…" and end in a raw error; say so at once.
+    if (user && !(await canReachServer(import.meta.env.VITE_SUPABASE_URL))) {
+      setDashboardError('You’re offline. Creating a project needs a connection.');
+      return;
+    }
 
     // Refetch projects to ensure we have the latest data before checking for conflicts
     let latestProjects = supabaseProjects || [];

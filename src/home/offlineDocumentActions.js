@@ -32,7 +32,7 @@ export async function makeDocumentAvailableOffline({ row, actorId, downloadDocum
   if (!row?.id || !path || !actorId || typeof downloadDocument !== 'function') return false;
   const blob = await downloadDocument(path);
   const stamp = typeof fileStamp === 'function' ? await fileStamp(path).catch(() => null) : null;
-  const kept = await offlineDocuments().pin({ actorId, row, bytes: blob, stamp });
+  const kept = await offlineDocuments().pin({ actorId, row, bytes: blob, stamp, auto: false });
   if (!kept) return false;
   try {
     await warmMarksCopy(row.id, actorId);
