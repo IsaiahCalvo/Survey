@@ -23,6 +23,7 @@
 import { hatchPaint } from './hatchFill.js';
 import { calculateCalloutConnection } from './calloutGeometry.js';
 import { isLinkMark, linkMarkPaint } from './linkMarkPaint.js';
+import { drawnDashArray, growDash } from './lineStyleOptions.js';
 import { calloutWrapsWords, textWrapsWords, wrapParagraph } from './textWrapMode.js';
 import { renderPathToSvgAttrs, renderPathToSvgD } from './svgPathAttrs.js';
 import {
@@ -613,9 +614,7 @@ function drawLine(context, object) {
     applyRotation(context, angle, cx, cy);
   }
 
-  const dash = Array.isArray(object?.strokeDashArray) && object.strokeDashArray.length > 0
-    ? object.strokeDashArray
-    : [];
+  const dash = drawnDashArray(object) || [];
   if (typeof context.setLineDash === 'function') context.setLineDash(dash);
 
   if (spec.kind !== 'curved' && isDimensionMeasure(object)) {
@@ -903,11 +902,10 @@ function drawPoints(context, object, close) {
   tracePoints(context);
 
   if (typeof context.setLineDash === 'function') {
-    context.setLineDash(Array.isArray(object.strokeDashArray) && object.strokeDashArray.length > 0
-      ? object.strokeDashArray
-      : []);
+    context.setLineDash(drawnDashArray(object) || []);
   }
-  context.lineCap = 'round';
+  // A closed outline's dashes end square, as renderPolygon draws them.
+  context.lineCap = close ? 'butt' : 'round';
   context.lineJoin = 'round';
   paintCurrentPath(context, {
     // Polygon: stroke defaults to invisible like SVG (renderPolygon:780);
@@ -1099,9 +1097,7 @@ function drawText(context, object) {
     context.strokeStyle = object.stroke;
     context.lineWidth = toNumber(object.strokeWidth);
     if (typeof context.setLineDash === 'function') {
-      context.setLineDash(Array.isArray(object.strokeDashArray) && object.strokeDashArray.length > 0
-        ? object.strokeDashArray.map((value) => toNumber(value))
-        : []);
+      context.setLineDash(drawnDashArray(object) || []);
     }
     context.strokeRect(0, 0, effectiveWidth, effectiveHeight);
     if (typeof context.setLineDash === 'function') context.setLineDash([]);
@@ -1292,9 +1288,7 @@ function drawGroup(context, object) {
   context.save();
   applyBlendAndOpacity(context, object);
   if (typeof context.setLineDash === 'function') {
-    context.setLineDash(Array.isArray(object.strokeDashArray) && object.strokeDashArray.length > 0
-      ? object.strokeDashArray
-      : []);
+    context.setLineDash(drawnDashArray(object) || []);
   }
   context.beginPath();
   context.moveTo(x1, y1);
@@ -1655,9 +1649,8 @@ function drawAnnotationObjectInk(context, object, displayScale = 1) {
   context.beginPath();
   traceShape(context);
   if (typeof context.setLineDash === 'function') {
-    if (Array.isArray(object.strokeDashArray) && object.strokeDashArray.length > 0) {
-      context.setLineDash(object.strokeDashArray);
-    }
+    const dash = drawnDashArray(object);
+    if (dash) context.setLineDash(dash);
   }
   paintCurrentPath(context, {
     fill: fillPaint,
@@ -1728,7 +1721,7 @@ function drawCallout(context, callout, pageWidth, pageHeight, displayScale = 1) 
   // UX (2026-07-17): leader line style twin of renderCallout — style.lineStyle
   // dashes line1/line2 AND the box border; the arrowhead stays solid
   // (paintArrowheadSpec resets the dash itself). Absent lineStyle → solid.
-  const leaderDash = calloutLineDashArray(callout.style?.lineStyle) || [];
+  const leaderDash = growDash(calloutLineDashArray(callout.style?.lineStyle), lineThickness) || [];
 
   context.save();
   // Group opacity (SVG <g opacity={borderOpacity}>) multiplies EVERYTHING.

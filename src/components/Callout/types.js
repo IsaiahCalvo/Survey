@@ -3,6 +3,7 @@
  * Ported from reference Callout app (TypeScript to JavaScript)
  */
 import { isFeatureOn } from '../../featureFlags.js';
+import { lineStyleForDash } from '../../utils/lineStyleOptions.js';
 
 /**
  * Arrowhead style options
@@ -151,12 +152,14 @@ export const calloutLineDashArray = (lineStyle) => {
  * so a projected dashed callout round-trips its style losslessly).
  *
  * @param {number[]|null|undefined} dash
+ * @param {number} [strokeWidth] - the line's width, to read a dash an exported
+ *   PDF grew for it (KAL-995)
  * @returns {string} one of CALLOUT_LINE_STYLES values
  */
-export const calloutLineStyleFromDash = (dash) => {
-  if (!Array.isArray(dash) || dash.length < 2) return CALLOUT_LINE_STYLES.SOLID;
-  if (dash[0] === 6) return CALLOUT_LINE_STYLES.DASHED;
-  if (dash[0] === 2) return CALLOUT_LINE_STYLES.DOTTED;
+export const calloutLineStyleFromDash = (dash, strokeWidth) => {
+  const style = lineStyleForDash(dash, strokeWidth);
+  if (style === 'dashed') return CALLOUT_LINE_STYLES.DASHED;
+  if (style === 'dotted') return CALLOUT_LINE_STYLES.DOTTED;
   return CALLOUT_LINE_STYLES.SOLID;
 };
 

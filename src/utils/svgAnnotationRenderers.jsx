@@ -10,6 +10,7 @@
 import React from 'react';
 import { hatchPaint, hatchPathData } from './hatchFill.js';
 import { isLinkMark, linkMarkPaint } from './linkMarkPaint.js';
+import { drawnDashArray, growDash } from './lineStyleOptions.js';
 import { dimensionMarkLayout } from './measure/dimensionLayout.js';
 import { DIMENSION_CAPTION_BG_PAD_PT, DIMENSION_EXTENSION_PT, isDimensionMeasure } from './measure/dimensionLine.js';
 import { measureTextBounds, getLineEndpoints } from './svgBoundingBox';
@@ -671,9 +672,7 @@ const renderRectBase = (obj, index) => {
   // Cloud rects skip this path entirely (cloud + dashed are mutually
   // exclusive in the picker), so we only need to emit it here on the
   // straight-stroke outline. Empty/missing arrays render solid.
-  const dashArrayAttr = Array.isArray(obj.strokeDashArray) && obj.strokeDashArray.length > 0
-    ? obj.strokeDashArray.join(' ')
-    : undefined;
+  const dashArrayAttr = drawnDashArray(obj)?.join(' ');
 
   // Owner Test 15 (2026-10-02): a see-through border over a fill - the fill
   // stops at the stroke's inner edge (shapeFillKnockout.js). The stroke keeps
@@ -1118,9 +1117,7 @@ export const renderLine = (obj, index) => {
   // crisp arrow even when the shaft is dashed. React merges this prop
   // AFTER {...spec.line}/{...spec.path} so it doesn't clobber anything
   // else in the spec.
-  const lineDashArrayAttr = Array.isArray(obj.strokeDashArray) && obj.strokeDashArray.length > 0
-    ? obj.strokeDashArray.join(' ')
-    : undefined;
+  const lineDashArrayAttr = drawnDashArray(obj)?.join(' ');
 
   if (spec.kind !== 'curved' && isDimensionMeasure(obj)) {
     return renderDimensionLine(obj, spec, key, opacity, rotateTransform, lineDashArrayAttr);
@@ -1207,9 +1204,7 @@ export const renderArrow = (obj, index) => {
   // UX 2026-04-21: dashed support on the arrow's shaft only — the polygon
   // arrowhead below is a filled tip and must stay solid regardless of
   // strokeDashArray so the arrow still reads as a crisp pointer.
-  const arrowDashArrayAttr = Array.isArray(obj.strokeDashArray) && obj.strokeDashArray.length > 0
-    ? obj.strokeDashArray.join(' ')
-    : undefined;
+  const arrowDashArrayAttr = drawnDashArray(obj)?.join(' ');
 
   return (
     <g key={key} opacity={obj.opacity ?? 1}>
@@ -1325,9 +1320,7 @@ const renderPolygonBase = (obj, index) => {
   // UX 2026-04-21: Border Style picker dashed support. Cloud polygons go
   // through the path branch above (cloud + dashed mutually exclusive), so
   // we only emit strokeDasharray on the plain polygon outline here.
-  const polyDashArrayAttr = Array.isArray(obj.strokeDashArray) && obj.strokeDashArray.length > 0
-    ? obj.strokeDashArray.join(' ')
-    : undefined;
+  const polyDashArrayAttr = drawnDashArray(obj)?.join(' ');
 
   // Owner Test 15 (2026-10-02): a see-through border over a fill - the fill
   // is masked off under the stroke band (shapeFillKnockout.js), round joins
@@ -1453,9 +1446,7 @@ export const renderPolyline = (obj, index) => {
   }
 
   // UX 2026-04-21: Border Style picker dashed support for open polylines.
-  const plDashArrayAttr = Array.isArray(obj.strokeDashArray) && obj.strokeDashArray.length > 0
-    ? obj.strokeDashArray.join(' ')
-    : undefined;
+  const plDashArrayAttr = drawnDashArray(obj)?.join(' ');
 
   // Endings resolve through the shared resolver (imported /LE incl. the
   // interior-colour rule) and the body's first / last segment is pulled back
@@ -1604,7 +1595,7 @@ const renderEllipseBase = (obj, index) => {
         fill={obj.fill}
         stroke={obj.stroke}
         strokeWidth={knockSw}
-        strokeDasharray={Array.isArray(obj.strokeDashArray) && obj.strokeDashArray.length ? obj.strokeDashArray.join(' ') : undefined}
+        strokeDasharray={drawnDashArray(obj)?.join(' ')}
         opacity={obj.opacity ?? 1}
         style={isHighlight ? { mixBlendMode: 'multiply' } : undefined}
         shapeId={shapeId}
@@ -1624,7 +1615,7 @@ const renderEllipseBase = (obj, index) => {
       fill={obj.fill || 'transparent'}
       stroke={obj.stroke || 'transparent'}
       strokeWidth={obj.strokeWidth || 0}
-      strokeDasharray={Array.isArray(obj.strokeDashArray) && obj.strokeDashArray.length ? obj.strokeDashArray.join(' ') : undefined}
+      strokeDasharray={drawnDashArray(obj)?.join(' ')}
       opacity={obj.opacity ?? 1}
       style={isHighlight ? { mixBlendMode: 'multiply' } : undefined}
       data-shape-id={shapeId}
@@ -1658,7 +1649,7 @@ const renderEllipseBase = (obj, index) => {
       fill={obj.fill || 'transparent'}
       stroke={obj.stroke || 'transparent'}
       strokeWidth={sw}
-      strokeDasharray={Array.isArray(obj.strokeDashArray) && obj.strokeDashArray.length ? obj.strokeDashArray.join(' ') : undefined}
+      strokeDasharray={drawnDashArray(obj)?.join(' ')}
       opacity={obj.opacity ?? 1}
       data-shape-id={shapeId}
       data-shape-kind="ellipse"
@@ -1902,7 +1893,7 @@ export const renderText = (obj, index, liveBounds = null, hideText = false) => {
           fill="none"
           stroke={obj.stroke}
           strokeWidth={obj.strokeWidth}
-          strokeDasharray={Array.isArray(obj.strokeDashArray) && obj.strokeDashArray.length ? obj.strokeDashArray.join(' ') : undefined}
+          strokeDasharray={drawnDashArray(obj)?.join(' ')}
           data-stroke-uniform={obj.strokeUniform ? 'true' : undefined}
         />
       ) : null}
@@ -2144,7 +2135,8 @@ export const renderCallout = (callout, index, pageSize, calculateConnection, hid
   // filled/open heads). Absent style.lineStyle renders solid — legacy
   // callouts unchanged. Page-unit dashes: they scale with zoom via the SVG
   // viewBox (locked zoom convention 2026-07-14; no non-scaling-stroke).
-  const leaderDash = calloutLineDashArray(callout.style?.lineStyle);
+  // KAL-995: grown with the leader's width; the box border takes the same dash.
+  const leaderDash = growDash(calloutLineDashArray(callout.style?.lineStyle), lineThickness);
   const leaderDashAttr = leaderDash ? leaderDash.join(' ') : undefined;
   if (leaderDashAttr) lineStyle.strokeDasharray = leaderDashAttr;
 

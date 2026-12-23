@@ -56,6 +56,7 @@ import {
   buildArrowheadRenderSpec,
   calloutLineDashArray,
 } from './lineRenderHelpers.js';
+import { growDash } from './lineStyleOptions.js';
 import { calloutWrapsWords } from './textWrapMode.js';
 
 export function sanitizeFontFamily(raw) {
@@ -456,7 +457,7 @@ export function buildCalloutRenderSpec(callout, index, pageSize, calculateConnec
   // renderCallout exactly (shapes' Style-picker semantics; arrowhead stays
   // solid). Absent lineStyle → no strokeDasharray key (legacy spec shape
   // byte-identical).
-  const specLeaderDash = calloutLineDashArray(callout.style?.lineStyle);
+  const specLeaderDash = growDash(calloutLineDashArray(callout.style?.lineStyle), lineThickness);
   const lineStrokeAttrs = {
     stroke: lineColor,
     strokeWidth: lineThickness,

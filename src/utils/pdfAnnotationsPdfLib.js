@@ -129,6 +129,7 @@ import { createInkPathAffine } from './inkGeometryTransform.js';
 // (buildArrowheadRenderSpec in lineRenderHelpers.js). Pure JS, Node-safe.
 import { ARROWHEAD_STYLES, DRAWBOARD_HEAD_REACH, LINE_ENDING_SET_DRAWBOARD, arrowheadShapePathD, buildArrowheadRenderSpec, buildCurvedLineBody, calloutLineDashArray, insetOpenPolylinePoints, lineEndingBodyInset, resolveLineEndingStyles } from './lineRenderHelpers.js';
 import { polySplineStep, smoothPolylinePoints, trimPointsByLength } from './polySpline.js';
+import { drawnDashArray } from './lineStyleOptions.js';
 import { getCounterLabelLayout } from './counterGeometry.js';
 import {
   adaptHighlight,
@@ -3417,6 +3418,8 @@ const createEllipseAnnotation = (pdfDoc, page, fabricObj, pageHeight, options = 
       content.push(`${n(color.red)} ${n(color.green)} ${n(color.blue)} RG`);
       if (fillColor) content.push(`${n(fillColor.red)} ${n(fillColor.green)} ${n(fillColor.blue)} rg`);
       content.push(`${n(strokeWidth)} w`);
+      const outlineDash = drawnDashArray(fabricObj, strokeWidth);
+      if (outlineDash) content.push(`[${outlineDash.map(n).join(' ')}] 0 d`);
       if (knockout) {
         // Form space is y-up with the ellipse in [0, 2rx] x [0, 2ry]; the
         // band is symmetric, so the y-down outline maps over unchanged.
@@ -3930,9 +3933,7 @@ const createLineAnnotation = (pdfDoc, page, fabricObj, pageHeight, options = {})
     // /BS border-style dict (/S /D + /D dash array) so external viewers draw
     // the same dash pattern the app renders. Solid lines omit /BS entirely —
     // byte-identical to the pre-fix export.
-    const dash = Array.isArray(fabricObj.strokeDashArray) && fabricObj.strokeDashArray.length > 0
-      ? fabricObj.strokeDashArray.map((v) => Number(v) || 0)
-      : null;
+    const dash = drawnDashArray(fabricObj);
     if (dash) {
       annotationDict.BS = {
         Type: 'Border',
@@ -5976,9 +5977,7 @@ function drawFlattenedMeasureReadings(page, obj, pageHeight, fonts, offset = { x
 const drawFlattenedDimensionLine = (page, obj, pageHeight, dim, fonts) => {
   const stroke = parsePdfDrawColor(obj?.stroke || '#000000', '#000000') || parsePdfDrawColor('#000000');
   const width = Math.max(0.5, Number(obj?.strokeWidth) || 1);
-  const dash = Array.isArray(obj?.strokeDashArray) && obj.strokeDashArray.length > 0
-    ? obj.strokeDashArray.map((v) => Number(v) || 0)
-    : null;
+  const dash = drawnDashArray(obj);
   const stroke2 = (from, to, thickness, lineCap, dashed) => page.drawLine({
     start: { x: from.x, y: getPdfY(pageHeight, from.y) },
     end: { x: to.x, y: getPdfY(pageHeight, to.y) },
@@ -6051,9 +6050,7 @@ const drawFlattenedLine = (page, obj, pageHeight, fonts = null, pageSize = null)
   // UX (2026-07-17, line style): honor a stored strokeDashArray so dashed /
   // dotted lines (and callout leader pieces, which pass the shared callout
   // dash) print with their on-screen pattern instead of flattening solid.
-  const dash = Array.isArray(obj?.strokeDashArray) && obj.strokeDashArray.length > 0
-    ? obj.strokeDashArray.map((v) => Number(v) || 0)
-    : null;
+  const dash = drawnDashArray(obj);
   // Triangle heads: pull the line body back by headSize/3 so its tail does
   // not poke through the head (same rule as buildLineRenderSpec on screen).
   // Shaft insets, round caps and bent bodies follow the screen exactly
@@ -6372,9 +6369,7 @@ const drawFlattenedText = (page, obj, pageHeight, fonts) => {
       borderWidth,
       borderOpacity: borderWidth > 0 ? (border?.opacity ?? 1) * objectOpacity : undefined,
       // Dashed / dotted line style, as the screen draws it (renderText).
-      borderDashArray: borderWidth > 0 && Array.isArray(obj?.strokeDashArray) && obj.strokeDashArray.length
-        ? obj.strokeDashArray.map((value) => Math.max(0, Number(value) || 0))
-        : undefined,
+      borderDashArray: (borderWidth > 0 && drawnDashArray(obj)) || undefined,
     };
     const drawBox = (box, paint) => {
       if (angle) {
@@ -6971,6 +6966,14 @@ const drawFlattenedPolygon = (page, obj, pageHeight, closePath = true) => {
   const fill = closePath ? resolvedPdfPaint(obj?.fill, 'transparent') : null;
   const strokeWidth = stroke ? Math.max(0, Number(obj?.strokeWidth) || 1) : 0;
   const blendMode = obj?.globalCompositeOperation === 'multiply' ? BlendMode.Multiply : undefined;
+  // KAL-995: a dashed outline printed solid here. An open line's dashes end
+  // round, a closed shape's square, as renderPolyline / renderPolygon draw them.
+  const outlineDash = strokeWidth > 0 ? drawnDashArray(obj) : null;
+  const dashProps = outlineDash ? {
+    borderDashArray: outlineDash,
+    borderDashPhase: 0,
+    ...(closePath ? {} : { borderLineCap: LineCapStyle.Round }),
+  } : {};
   // Owner Test 15: a see-through border never shows the fill under it - the
   // fill is clipped off the stroke band (round joins, like the screen).
   if (fill?.color && stroke && strokeWidth > 0 && shouldKnockOutShapeFill({
@@ -6991,6 +6994,7 @@ const drawFlattenedPolygon = (page, obj, pageHeight, closePath = true) => {
       borderWidth: strokeWidth,
       borderOpacity: stroke.opacity,
       blendMode,
+      ...dashProps,
     });
     return true;
   }
@@ -7003,6 +7007,7 @@ const drawFlattenedPolygon = (page, obj, pageHeight, closePath = true) => {
     opacity: fill?.opacity ?? 1,
     borderOpacity: stroke?.opacity,
     blendMode,
+    ...dashProps,
   });
   return true;
 };
@@ -7305,9 +7310,7 @@ const drawFlattenedObjectInk = (page, obj, pageHeight, fonts, offset = { x: 0, y
     // UX (2026-07-17, line style): dashed/dotted rect borders (incl. the
     // callout text box, which flattens through this branch) print with their
     // on-screen dash pattern instead of flattening solid.
-    const rectDash = Array.isArray(shifted?.strokeDashArray) && shifted.strokeDashArray.length > 0
-      ? shifted.strokeDashArray.map((v) => Number(v) || 0)
-      : null;
+    const rectDash = drawnDashArray(shifted);
     const angle = Number(shifted?.angle) || 0;
     // Screen parity: a rect whose stroke is null/transparent has NO border
     // (the imported-highlight proxy is exactly that — it printed with a black
@@ -7406,9 +7409,8 @@ const drawFlattenedObjectInk = (page, obj, pageHeight, fonts, offset = { x: 0, y
     const xRadius = Math.max(0, rx - borderInset);
     const yRadius = Math.max(0, ry - borderInset);
     const angle = Number(shifted?.angle) || 0;
-    const ellipseDash = Array.isArray(shifted?.strokeDashArray) && shifted.strokeDashArray.length > 0
-      ? { borderDashArray: shifted.strokeDashArray.map((v) => Number(v) || 0), borderDashPhase: 0 }
-      : {};
+    const drawnEllipseDash = drawnDashArray(shifted);
+    const ellipseDash = drawnEllipseDash ? { borderDashArray: drawnEllipseDash, borderDashPhase: 0 } : {};
     const common = { ...ellipseDash, borderColor: stroke?.color, borderWidth: strokeWidth, color: fill?.color, opacity: fill?.opacity ?? 1, borderOpacity: stroke?.opacity, blendMode: shifted?.globalCompositeOperation === 'multiply' ? BlendMode.Multiply : undefined };
     // UX 2026-09-09: an ellipse/circle carrying the Cloud style prints its
     // scalloped edge, exactly like a cloud rect - same shared resolver, same
