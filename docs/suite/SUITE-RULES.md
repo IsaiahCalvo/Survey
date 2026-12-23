@@ -496,7 +496,7 @@ not need is left out, not left empty.
 
 | Survey | Walkthru | Plot |
 | --- | --- | --- |
-| General, Annotations, Connected services, Subscription, Company, Crash reports, Privacy | General, Nodes, Capture & Audio, Connected services, Subscription | General, Drawing, Connected services. Opens from your picture or the File menu's Settings…. No Subscription: Plot has no plans. |
+| General, Annotations, Connected services, Subscription, Company, Crash reports, Privacy | General, Annotations, Nodes, Capture & Audio, Connected services, Subscription | General, Drawing, Connected services. Opens from your picture or the File menu's Settings…. No Subscription: Plot has no plans. |
 
 Settings opens as a dialog over Home in every app, 900px wide with one
 fixed height, so it never jumps between sections (KAL-917). Connected
