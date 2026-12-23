@@ -80,8 +80,8 @@ or a chat. The Walkthru and Plot repos are public.
 
 - Each app can be bought and used alone. Every app works offline and syncs
   later.
-- Suite parts in Survey and Walkthru sit behind the `suite` beta flag, shown
-  only in Nightly. Plot needs no flag.
+- Suite parts in Survey and Walkthru are on for everyone (owner 2026-12-22,
+  KAL-978). The `suite` flag can still turn them off. Plot needs no flag.
 - Database changes that add things are fine. Never lose customer data.
 - **A migration goes live by merge.** All three apps share Survey's
   database, so a new migration reaches it only as a file merged into
