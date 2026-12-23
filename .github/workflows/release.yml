@@ -26,7 +26,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [macos-latest, windows-latest]
+        os: [macos-15, windows-latest]
     runs-on: ${{ matrix.os }}
 
     steps:
@@ -88,7 +88,8 @@ jobs:
             hdiutil attach "dist/Survey-mac-$arch.dmg" -nobrowse -readonly -mountpoint "/tmp/survey-$arch"
             codesign --verify --deep --strict --verbose=2 "/tmp/survey-$arch/survey.app"
           done
-          cp -R /tmp/survey-arm64/survey.app /tmp/survey.app
+          mine="$([ "$(uname -m)" = arm64 ] && echo arm64 || echo x64)"
+          cp -R "/tmp/survey-$mine/survey.app" /tmp/survey.app
           node scripts/check-desktop-app.mjs /tmp/survey.app/Contents/MacOS/survey
 
       - name: Install the Windows app, and start it with no internet
