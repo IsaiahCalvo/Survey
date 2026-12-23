@@ -36,6 +36,7 @@ export default async (env) => {
         tag: 'script',
         children: `for (const key of ${JSON.stringify(flags)}) localStorage.setItem(key, '1');
 ${readFileSync(new URL('./measure.js', import.meta.url), 'utf8')}
+${readFileSync(new URL('./fingers/probe.js', import.meta.url), 'utf8')}
 ${readFileSync(new URL('./fingers/page.js', import.meta.url), 'utf8')}`,
         injectTo: 'head-prepend',
       }],
