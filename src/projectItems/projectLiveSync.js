@@ -23,6 +23,8 @@ import { newerOrSame } from './projectItemsOutbox.js';
 
 export const ITEM_LIVE_TABLES = Object.freeze(['project_items']);
 export const PHOTO_LIVE_TABLES = Object.freeze(['project_photos', 'project_photo_links']);
+/** Joined only while an Issue's or Task's details are open (#2551). */
+export const COMMENT_LIVE_TABLES = Object.freeze(['project_item_comments']);
 
 const isObj = (v) => Boolean(v) && typeof v === 'object';
 const time = (v) => (v ? Date.parse(v) : NaN);
@@ -153,6 +155,17 @@ export function createLiveReplay({ max = 500 } = {}) {
   };
 }
 
+/* Comments on one item, oldest first, as they are read. An unchanged list
+   comes back as the same array. */
+export function applyLiveComment(comments, payload, { itemId } = {}) {
+  const list = Array.isArray(comments) ? comments : [];
+  const { event, row, old } = readLivePayload(payload);
+  if (event === 'DELETE') return old?.id && list.some((c) => c.id === old.id) ? list.filter((c) => c.id !== old.id) : list;
+  if (event !== 'INSERT' || !row?.id || row.item_id !== itemId || list.some((c) => c.id === row.id)) return list;
+  const at = list.findIndex((c) => time(c.created_at) > time(row.created_at));
+  return at < 0 ? [...list, row] : [...list.slice(0, at), row, ...list.slice(at)];
+}
+
 /* Photos ---------------------------------------------------------------------
    Returns { photos, sign }: `sign` lists rows whose picture needs a (new)
    signed URL. An unchanged list comes back as the same array. */
@@ -244,7 +257,9 @@ export function liveChannelKey(projectId, tables) {
 
 // What to read of a changed row. A photo link is only its keys, so its note
 // carries the whole row.
-const LIVE_COLUMNS = Object.freeze({ project_items: '*', project_photos: '*', project_photo_links: null });
+const LIVE_COLUMNS = Object.freeze({
+  project_items: '*', project_photos: '*', project_photo_links: null, project_item_comments: '*',
+});
 
 /**
  * Listen to one project's rows. `onChange(table, payload)` gets each

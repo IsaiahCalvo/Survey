@@ -13,7 +13,8 @@
 --   rows:document:<id>     annotation_updates, mark_comments,
 --                          document_collaborators, document_presence,
 --                          documents (lock and Archive only)
---   rows:project:<id>      project_items, project_photos, project_photo_links,
+--   rows:project:<id>      project_items, project_item_comments,
+--                          project_photos, project_photo_links,
 --                          mark_library_items (the project's library)
 --   rows:user:<id>         mark_library_items (your own)
 --   rows:walkthrough:<id>  walkthru.annotation_comments
@@ -107,6 +108,7 @@ BEGIN
       ('public.document_presence',      'document', 'document_id', 'INSERT,UPDATE,DELETE',
         'id, document_id, user_id, client_type, display_name, current_page, cursor_position, selected_annotation_id, last_seen'),
       ('public.project_items',          'project',  'project_id',  'INSERT,UPDATE,DELETE', 'id'),
+      ('public.project_item_comments',  'project',  'project_id',  'INSERT,DELETE',        'id'),
       ('public.project_photos',         'project',  'project_id',  'INSERT,UPDATE,DELETE', 'id'),
       ('public.project_photo_links',    'project',  'project_id',  'INSERT,DELETE',        'photo_id, item_id, project_id'),
       ('public.mark_library_items',     'project',  'project_id',  'INSERT,UPDATE,DELETE', 'id'),
