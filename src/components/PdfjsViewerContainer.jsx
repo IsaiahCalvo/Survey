@@ -7029,7 +7029,7 @@ const PdfjsViewerContainer = forwardRef(function PdfjsViewerContainer({
       // Home / End / PgUp / PgDn move the caret there, never the page.
       if (target && (isEditableTarget(target) || isEditableTarget(document.activeElement))) return;
       if (target && target !== document.body && target !== document.documentElement && !el.contains(target)) {
-        if (target.closest('[role="menu"], [role="listbox"], [role="slider"], [role="dialog"], [role="tree"], [role="grid"]')) return;
+        if (target.closest('[role="menu"], [role="listbox"], [role="slider"], [role="dialog"], [role="alertdialog"], dialog, [role="tree"], [role="grid"]')) return;
         if (isEndKey && target.closest('[role="toolbar"], [role="tablist"], [role="radiogroup"], [role="menubar"], [role="spinbutton"]')) return;
         for (let node = target; node && node !== document.body; node = node.parentElement) {
           const overflowY = window.getComputedStyle(node).overflowY;
@@ -7095,7 +7095,7 @@ const PdfjsViewerContainer = forwardRef(function PdfjsViewerContainer({
       if (!el || !el.isConnected || isInTabBehind(el) || el.clientHeight <= 0 || el.getClientRects().length === 0) return;
       const target = event.target instanceof Element ? event.target : null;
       if (target && (isEditableTarget(target) || isEditableTarget(document.activeElement))) return;
-      if (target?.closest?.('[role="menu"], [role="listbox"], [role="slider"], [role="dialog"], [role="tree"], [role="grid"], [role="radiogroup"], [role="tablist"]')) return;
+      if (target?.closest?.('[role="menu"], [role="listbox"], [role="slider"], [role="dialog"], [role="alertdialog"], dialog, [role="tree"], [role="grid"], [role="radiogroup"], [role="tablist"]')) return;
       setTimeout(() => {
         if (event.defaultPrevented) return;
         const last = numPagesRef.current || topsRef.current.length;
