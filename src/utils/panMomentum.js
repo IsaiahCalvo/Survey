@@ -298,6 +298,13 @@ export function createPanMomentumRunner({
   // The speed this glide stops at; a finger's glide runs on longer than a
   // mouse's (start options).
   let restSpeed = cfg.minRestSpeed;
+  // Travel the surface has not shown yet. Safari scrolls by whole pixels: it
+  // drops the fraction of every write. Dropped each frame, a finger's glide
+  // came out 15 to 30% short on an iPhone and stopped as soon as it was slower
+  // than a pixel a frame (KAL-986), so what is left over goes into the next
+  // frame.
+  let owedX = 0;
+  let owedY = 0;
   // Where the surface stood after the runner's own last write. Used to notice
   // that somebody else moved the scroller between frames.
   let written = null;
@@ -327,11 +334,22 @@ export function createPanMomentumRunner({
       stop('external-scroll');
       return;
     }
-    scrollBy(-glideDistance(vx, dt, cfg.decayTauMs), -glideDistance(vy, dt, cfg.decayTauMs));
+    const stepX = owedX - glideDistance(vx, dt, cfg.decayTauMs);
+    const stepY = owedY - glideDistance(vy, dt, cfg.decayTauMs);
+    scrollBy(stepX, stepY);
     const after = getScroll();
     written = { left: after.left, top: after.top };
-    if (Math.abs(after.left - before.left) < cfg.stallEpsilonPx) vx = 0;
-    if (Math.abs(after.top - before.top) < cfg.stallEpsilonPx) vy = 0;
+    owedX = stepX - (after.left - before.left);
+    owedY = stepY - (after.top - before.top);
+    // A whole pixel left over is no rounding: that axis is at a bound.
+    if (Math.abs(owedX) >= 1) {
+      owedX = 0;
+      if (Math.abs(after.left - before.left) < cfg.stallEpsilonPx) vx = 0;
+    }
+    if (Math.abs(owedY) >= 1) {
+      owedY = 0;
+      if (Math.abs(after.top - before.top) < cfg.stallEpsilonPx) vy = 0;
+    }
     const decay = decayFactor(dt, cfg.decayTauMs);
     vx *= decay;
     vy *= decay;
@@ -355,6 +373,8 @@ export function createPanMomentumRunner({
       vx = Number(releaseVx) || 0;
       vy = Number(releaseVy) || 0;
       written = null;
+      owedX = 0;
+      owedY = 0;
       restSpeed = Number.isFinite(minRestSpeed) && minRestSpeed > 0 ? minRestSpeed : cfg.minRestSpeed;
       // A launch that is already at rest is no glide (an elastic release may
       // hand over any speed, so this is the runner's own floor).
