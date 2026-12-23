@@ -78,10 +78,6 @@ the live app driven headless with mouse, touchpad (wheel) and drag input.
    (`src/utils/panMomentum.js`) and a finger's drag (`applyElasticPan`) carry
    the fraction into the next frame. Without it a flick on an iPhone came out
    15 to 30% short and stopped after about 0.7 s instead of about 2 s.
-9. **No soft shadow round a page on touch** (KAL-986). Safari draws a blurred
-   shadow again at every size, so a page's own froze the start of each pinch
-   for 0.1 to 0.3 s. Pages get a 1px line there, flat as Drawboard's. A desktop
-   keeps its shadow.
 
 ## Where Survey differs from Drawboard, and why
 

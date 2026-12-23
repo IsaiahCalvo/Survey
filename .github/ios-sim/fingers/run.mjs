@@ -69,15 +69,16 @@ const put = (fingers, shift) => ask("POST", `${session}/actions`, {
 
 const rows = [];
 // TEMPORARY (KAL-986): the same pinches with one thing changed at a time.
-const blur = ".survey-pdfjs-page-div{box-shadow:0 0 0 1px #d2d1cc,0 10px 28px rgba(0,0,0,.35)!important}.survey-pdfjs-page-canvas{box-shadow:0 2px 14px rgba(0,0,0,.45)!important}";
-const styles = {
-  "no blur": "",
-  blur,
-  "no blur 2": "",
-  "blur 2": blur,
-  "kept layer": "[data-pdfjs-content]{will-change:transform!important}",
-  "plan on layers": ".survey-pdfjs-page-canvas,.survey-pdfjs-detail-tile{will-change:transform}",
-};
+const flat = ".survey-pdfjs-page-div{box-shadow:0 0 0 1px #d2d1cc!important}.survey-pdfjs-page-canvas{box-shadow:none!important}";
+const kept = "[data-pdfjs-content]{will-change:transform!important}";
+// Four passes each, in turn and in changing order, so a slow spell of the Mac
+// falls on all four. The iPhone's own page shows the Mac's own stalls. The rule, set before the run: a change ships only if its
+// worst frame beats today's page in at least 3 of 4 rounds and by 30% on average.
+const kinds = [["today", ""], ["kept layer", kept], ["kept layer, flat", kept + flat], ["iPhone's own", null]];
+const styles = Object.fromEntries([0, 1, 2, 3].flatMap((round) => [0, 1, 2, 3].map((i) => {
+  const [name, css] = kinds[(i + round) % 4];
+  return [`${name} #${round + 1}`, css];
+})));
 const probe = process.env.PROBE;
 const probes = ({ x, y }) => [["1 to 2", 80, 160], ["2 to 3", 80, 120], ["3 to 2", 120, 80], ["2 to 1.1", 145, 80], ["1.1 to 2", 80, 145], ["2 to 3 again", 80, 120]].map(([name, a, b]) => {
   const steps = Array.from({ length: 13 }, (_, i) => [i * 50, (a + ((b - a) * i) / 12) * 0.7]).concat([[800, b * 0.7]]);
@@ -85,7 +86,7 @@ const probes = ({ x, y }) => [["1 to 2", 80, 160], ["2 to 3", 80, 120], ["3 to 2
 });
 // The app twice: a build machine stalls now and then, and one bad frame spoils a score.
 for (const [name, address] of probe
-  ? Object.entries(styles).map(([name, css]) => [name, `${process.argv[2]}&fingersCss=${encodeURIComponent(css)}`])
+  ? Object.entries(styles).map(([name, css]) => [name, css === null ? "http://127.0.0.1:4199/" : `${process.argv[2]}&fingersCss=${encodeURIComponent(css)}`])
   : [["iPhone's own", "http://127.0.0.1:4199/"], ["app", process.argv[2]], ["app again", process.argv[2]]]) {
   lines += newLines().length;
   let ready = null;
