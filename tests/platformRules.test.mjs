@@ -6,7 +6,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { appendPlatformRules, platformRulesSql, readPlatformRules, rulesInDump } from '../scripts/platform-rules.mjs';
+import { appendPlatformRules, ask, platformRulesSql, readPlatformRules, rulesInDump } from '../scripts/platform-rules.mjs';
 
 const RULES = [
   { name: 'policy storage.objects owner reads', sql: 'CREATE POLICY "owner reads" ON storage.objects AS PERMISSIVE FOR SELECT TO authenticated USING ((\n  owner = auth.uid()\n));' },
@@ -37,6 +37,20 @@ test('scheduled jobs are only written down, never run by a restore', () => {
 test('a backup without the rules fails, and a plain dump shows none', () => {
   assert.throws(() => appendPlatformRules('/dev/null', database({ rules: null })), /no rules found/);
   assert.equal(rulesInDump('CREATE POLICY "x" ON public.a;\n').size, 0);
+});
+
+// A fresh copy has pg_cron but no jobs. psql prints a bare NULL as nothing at
+// all, which broke the first drill against live (2026-12-23).
+test('no rows from psql reads as none', () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'psql-'));
+  fs.writeFileSync(path.join(dir, 'psql'), '#!/bin/sh\ncase "$*" in *"coalesce(json_agg(q), \'[]\')"*) echo "[]";; *) echo;; esac\n', { mode: 0o755 });
+  const { PATH } = process.env;
+  process.env.PATH = `${dir}${path.delimiter}${PATH}`;
+  try {
+    assert.deepEqual(ask([], ['--db-url', 'postgres://x'])('select 1 where false'), []);
+  } finally {
+    process.env.PATH = PATH;
+  }
 });
 
 test('the backup and the restore drill both carry them', () => {
