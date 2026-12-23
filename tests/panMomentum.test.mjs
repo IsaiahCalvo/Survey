@@ -205,6 +205,31 @@ test('faster flicks glide further, on the same curve', () => {
   assert.ok(Math.abs(fast / slow - expected) < 0.35, `ratio=${fast / slow} expected ${expected}`);
 });
 
+test('a glide goes as far when the browser scrolls by whole pixels (Safari)', () => {
+  const measure = (wholePixels, v) => {
+    const surface = createFakeSurface({ top: 5000, left: 3000, maxTop: 40000 });
+    const runner = makeRunner({
+      ...surface,
+      scrollBy: (dx, dy) => {
+        surface.scrollBy(dx, dy);
+        if (!wholePixels) return;
+        surface.state.left = Math.trunc(surface.state.left);
+        surface.state.top = Math.trunc(surface.state.top);
+      },
+    });
+    runner.start(v / 4, -v);
+    const frames = surface.pump();
+    return { down: surface.state.top - 5000, across: 3000 - surface.state.left, frames };
+  };
+  for (const v of [0.4, 0.65, 1.3]) {
+    const smooth = measure(false, v);
+    const whole = measure(true, v);
+    assert.ok(Math.abs(whole.down - smooth.down) <= 1.5, `v=${v}: ${whole.down} of ${smooth.down}`);
+    assert.ok(Math.abs(whole.across - smooth.across) <= 1.5, `v=${v}: ${whole.across} of ${smooth.across}`);
+    assert.equal(whole.frames, smooth.frames);
+  }
+});
+
 test('a slow release does not start a coast at all', () => {
   const surface = createFakeSurface({ top: 100 });
   const runner = makeRunner(surface);

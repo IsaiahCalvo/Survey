@@ -1,0 +1,15 @@
+<!doctype html>
+<!-- Pages that Safari scrolls and zooms by itself: how the iPhone does it, as
+     Drawboard's own app does. run.mjs puts the same fingers on it. -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=8">
+<style>
+  body { margin: 0; background: #ddd; -webkit-user-select: none; }
+  div { width: 100vw; aspect-ratio: 612 / 792; margin-bottom: 12px; background: #fff; border: 1px solid #000; box-sizing: border-box; font: 30px sans-serif; }
+</style>
+<body>
+<script>
+  window.fingersPlainPage = true;
+  for (let n = 1; n <= 24; n += 1) document.body.insertAdjacentHTML("beforeend", `<div data-page-number="${n}">Page ${n}</div>`);
+</script>
+<script src="/fingers.js"></script>

@@ -39,6 +39,7 @@
   },
   "private": true,
   "overrides": {
+    "css-select": "^7.0.0",
     "simple-plist": {
       "plist": "^5.2.2"
     },
