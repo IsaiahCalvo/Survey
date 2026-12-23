@@ -33,6 +33,7 @@ const args = process.argv.slice(2);
 const flag = (name, fallback) => (args.includes(`--${name}`) ? args[args.indexOf(`--${name}`) + 1] : fallback);
 const cpu = Number(flag('cpu', '2'));
 const rate = Number(flag('rate', '790'));
+const warm = Number(flag('warm', '1')); // minutes
 const minutes = Number(flag('minutes', '3'));
 const memoryMB = Number(flag('memory', '0'));
 const diskCalls = Number(flag('disk', '0'));
@@ -145,6 +146,9 @@ async function main() {
 
   limitMachine(machine);
   try {
+    // Squeezing the memory pushes everything out to swap at once. That minute is
+    // not a busy hour, so it doesn't count.
+    if (warm) { await player.play(rate, warm); await sleep(5000); }
     const cpuBefore = await machineMs();
     const cpuStat = `${group('cpu')}/cpu.stat`;
     const heldBefore = field(cpuStat, 'nr_throttled');
