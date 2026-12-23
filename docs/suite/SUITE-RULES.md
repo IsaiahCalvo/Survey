@@ -204,6 +204,29 @@ Survey: `src/mobile/keyboardViewport.js` does all of it. Walkthru:
 `components/viewer/use-keyboard-pan.ts`; it does not yet take over iPhone
 taps on fields for step 5 the way Survey does. Plot has no phone typing.
 
+### No phone browser version
+
+Owner, 2026-12-23 (KAL-991): there is no phone web version. A phone installs
+the app; a computer uses the web or the desktop app. A tablet keeps the web.
+
+- `phone-gate.js`, the first script in each app's page, sends a phone's
+  browser (the phone rule: the screen's short side under 600px) to
+  `get-app.html`. Survey holds the source of `phone-gate.js` and
+  `get-app.js`; Walkthru and Plot carry them byte for byte.
+- **It is off** until the owner says so. The switch is `data-on` on the tag:
+  Survey `index.html`, Walkthru `apps/web/index.html`, Plot `site.html`. The
+  store pages go on the `<html>` tag of each `get-app.html`. Open any page
+  with `?phoneGate=1` on a phone to see it while it is off.
+- The Survey and Walkthru phone apps show the web screens, so the phone
+  layouts stay and are still checked. Test them as the app: add
+  `?nativeShell=expo` to the address.
+- Still open in a phone's browser: sign-in returns, password reset, email
+  confirmation, `/sign/`, the agent pages, Teams, and the legal and account
+  deletion pages. A new page that must open there goes in the list in
+  `phone-gate.js`.
+- A new store in the browser that holds work before it syncs goes in the list
+  in `get-app.js`, so nobody loses work on a phone.
+
 ### Drag and drop
 
 1. **Can be dragged:** the cursor is `grab` on the item or on its handle.
