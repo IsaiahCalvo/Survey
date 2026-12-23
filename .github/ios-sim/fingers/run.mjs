@@ -69,14 +69,21 @@ const put = (fingers, shift) => ask("POST", `${session}/actions`, {
 
 const rows = [];
 // TEMPORARY (KAL-986): the same pinches with one thing changed at a time.
-const flat = ".survey-pdfjs-page-div{box-shadow:0 0 0 1px #d2d1cc!important}.survey-pdfjs-page-canvas{box-shadow:none!important}";
-const kept = "[data-pdfjs-content]{will-change:transform!important}";
+// Which part of the page costs the time: one big part taken away at a time.
 // Four passes each, in turn and in changing order, so a slow spell of the Mac
-// falls on all four. The iPhone's own page shows the Mac's own stalls. The rule, set before the run: a change ships only if its
-// worst frame beats today's page in at least 3 of 4 rounds and by 30% on average.
-const kinds = [["today", ""], ["kept layer", kept], ["kept layer, flat", kept + flat], ["iPhone's own", null]];
-const styles = Object.fromEntries([0, 1, 2, 3].flatMap((round) => [0, 1, 2, 3].map((i) => {
-  const [name, css] = kinds[(i + round) % 4];
+// falls on all of them. The iPhone's own page shows the Mac's own stalls. The
+// rule, set before the run: a part counts only if the worst frame without it
+// beats today's page in at least 3 of 4 rounds and by 30% on average. Whatever
+// comes of it then needs its own run.
+const kinds = [
+  ["today", ""],
+  ["no plan picture", ".survey-pdfjs-page-canvas,.survey-pdfjs-detail-tile{visibility:hidden!important}"],
+  ["no marks layers", ".survey-pdfjs-page-div>div:not(:has(.survey-pdfjs-detail-tile)){display:none!important}"],
+  ["no bars", ".mobile-pdf-dock,.pinned-dock-shell,.mobile-pdf-properties-stack{visibility:hidden!important}"],
+  ["iPhone's own", null],
+];
+const styles = Object.fromEntries([0, 1, 2, 3].flatMap((round) => kinds.map((_, i) => {
+  const [name, css] = kinds[(i + round) % kinds.length];
   return [`${name} #${round + 1}`, css];
 })));
 const probe = process.env.PROBE;

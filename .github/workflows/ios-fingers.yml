@@ -89,7 +89,7 @@ jobs:
       - name: Pinch and flick
         timeout-minutes: 40
         run: |
-          # TEMPORARY (KAL-986): the same pinches on three versions of the page.
+          # TEMPORARY (KAL-986): the same pinches with one part of the page taken away.
           PROBE=1 node .github/ios-sim/fingers/run.mjs "http://127.0.0.1:5173/mobile?mobileNav=tabs&nativeShell=expo&iosSimPages=6" | cut -c1-900
           exit 0
           # No film: filming slows this Mac, and the frames are the score.
