@@ -170,6 +170,27 @@ export function computeInputPosition(
       Math.min(hostRect.height - inputHeight - edgeMargin, computedTop)
     );
 
+    // Held inside the page, the box can land on the grabber itself: a mark
+    // near the page foot could not be turned by finger (KAL-987). It then
+    // goes beside the grabber, on the side with room.
+    const handleLeft = handleRect.left - hostRect.left;
+    const handleTop = handleRect.top - hostRect.top;
+    const handleRight = handleLeft + handleRect.width;
+    const covers = left < handleRight && left + inputWidth > handleLeft
+      && top < handleTop + handleRect.height && top + inputHeight > handleTop;
+    if (covers) {
+      const right = handleRight + gapAbove;
+      return {
+        left: right + inputWidth + edgeMargin <= hostRect.width
+          ? right
+          : Math.max(edgeMargin, handleLeft - gapAbove - inputWidth),
+        top: Math.max(edgeMargin, Math.min(
+          hostRect.height - inputHeight - edgeMargin,
+          handleTop + handleRect.height / 2 - inputHeight / 2,
+        )),
+      };
+    }
+
     return { left, top };
   }
 
