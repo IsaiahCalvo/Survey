@@ -45,11 +45,9 @@
     }
     const ms = performance.now() - run.from;
     if ((!run.down && run.quiet > 45) || ms > 12000) {
-      const { frames, touches, from } = run;
-      const jobs = (window.fingersJobs || []).splice(0).map(([kind, at, took]) => [kind, Math.round(at - from), took]).filter(([, at]) => at > -50);
-      const drawn = [...document.querySelectorAll("canvas")].map((c) => [c.className.slice(0, 30), c.width, c.height, Math.round(c.getBoundingClientRect().width)]);
+      const { frames, touches } = run;
       run = null;
-      fetch("/measure", { method: "POST", body: JSON.stringify({ kind: "fingers", frames, touches, jobs, drawn }) }).catch(() => {});
+      fetch("/measure", { method: "POST", body: JSON.stringify({ kind: "fingers", frames, touches }) }).catch(() => {});
     }
   };
   const tick = (now) => {
