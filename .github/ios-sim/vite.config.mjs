@@ -1,5 +1,5 @@
-// The app's own dev server for the simulator run, with measure.js put into the
-// page; what it reports lands in $MEASURE_LOG, one JSON line each.
+// The app's own dev server for the simulator run, with measure.js (and
+// fingers/page.js) put into the page; what it reports lands in $MEASURE_LOG, one JSON line each.
 import { appendFileSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { loadConfigFromFile, mergeConfig } from 'vite';
@@ -23,7 +23,8 @@ export default async (env) => {
       transformIndexHtml: () => [{
         tag: 'script',
         children: `for (const key of ${JSON.stringify(flags)}) localStorage.setItem(key, '1');
-${readFileSync(new URL('./measure.js', import.meta.url), 'utf8')}`,
+${readFileSync(new URL('./measure.js', import.meta.url), 'utf8')}
+${readFileSync(new URL('./fingers/page.js', import.meta.url), 'utf8')}`,
         injectTo: 'head-prepend',
       }],
       configureServer(server) {

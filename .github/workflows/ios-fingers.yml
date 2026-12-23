@@ -1,0 +1,98 @@
+name: iPhone fingers check
+
+# Puts two real fingers on the app's page on an iPhone simulator and scores how
+# pinch zoom and the flick after it feel, against Drawboard (KAL-986). The other
+# iPhone check (ios-sim.yml) uses Maestro, which can't pinch.
+#
+# To run it: add the label `ios-fingers` to a pull request (again on each push
+# while the label is on), or Actions > iPhone fingers check > Run workflow.
+# Nothing runs without the label. The scores are in the job's log, one line per
+# gesture; pictures and the full record are in the run's artifact.
+on:
+  pull_request:
+    types: [labeled, synchronize]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ios-fingers-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  fingers:
+    name: Pinch and flick on an iPhone
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (contains(github.event.pull_request.labels.*.name, 'ios-fingers') &&
+       (github.event.action != 'labeled' || github.event.label.name == 'ios-fingers'))
+    # macOS 15 has free Macs more often than macOS 26, and has iOS 26 too.
+    runs-on: macos-15
+    timeout-minutes: 45
+    env:
+      DEVELOPER_DIR: /Applications/Xcode_26.3.app/Contents/Developer
+      ELECTRON_SKIP_BINARY_DOWNLOAD: '1'
+      PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: '1'
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Boot an iPhone
+        run: |
+          OUT="$RUNNER_TEMP/fingers"; mkdir -p "$OUT"
+          runtime=$(xcrun simctl list -j runtimes | jq -r '[.runtimes[] | select(.isAvailable and (.identifier | test("iOS")))] | sort_by(.version | split(".") | map(tonumber)) | last | .identifier')
+          UDID=$(xcrun simctl create ios-fingers "iPhone 16" "$runtime")
+          printf '%s\n' "OUT=$OUT" "UDID=$UDID" "MEASURE_LOG=$OUT/measure.jsonl" >> "$GITHUB_ENV"
+          echo "iPhone 16 on $runtime" | tee "$OUT/device.txt"
+          xcrun simctl boot "$UDID"
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+          cache: npm
+
+      - name: Start this commit's app
+        run: |
+          npm install --include=optional --no-audit --no-fund > "$OUT/npm-install.log" 2>&1
+          nohup npx vite --config .github/ios-sim/vite.config.mjs --host 127.0.0.1 --port 5173 --strictPort > "$OUT/vite.log" 2>&1 &
+          for i in $(seq 1 90); do curl -fsS -o /dev/null http://127.0.0.1:5173/src/main.jsx && break; sleep 1; done
+
+      # Apple's test runner, as Appium packs it. One exact version, checked.
+      - name: Build the fingers
+        timeout-minutes: 20
+        run: |
+          mkdir "$RUNNER_TEMP/wda" && cd "$RUNNER_TEMP/wda"
+          npm pack appium-webdriveragent@17.6.0 --silent
+          echo "$WDA_SHA512  appium-webdriveragent-17.6.0.tgz" | shasum -a 512 -c -
+          tar -xzf appium-webdriveragent-17.6.0.tgz
+          xcrun simctl bootstatus "$UDID" -b
+          args=(-project package/WebDriverAgent.xcodeproj -scheme WebDriverAgentRunner -destination "id=$UDID" -derivedDataPath "$RUNNER_TEMP/wda/out" CODE_SIGNING_ALLOWED=NO COMPILER_INDEX_STORE_ENABLE=NO)
+          xcodebuild build-for-testing "${args[@]}" > "$OUT/wda-build.log" 2>&1 || { tail -60 "$OUT/wda-build.log"; exit 1; }
+          nohup xcodebuild test-without-building "${args[@]}" > "$OUT/wda.log" 2>&1 &
+          for i in $(seq 1 120); do curl -fsS http://127.0.0.1:8100/status && break; sleep 2; done
+          curl -fsS -o /dev/null http://127.0.0.1:8100/status || { tail -60 "$OUT/wda.log"; exit 1; }
+        env:
+          WDA_SHA512: e1871c39e8e643a9632c37edd59bae30f3a839d10e89b2795e11c3ad1ebe84c65c47826461b09e63cdbe85fcb0c5b514f731683d71fadab3a2e37a92776e4caf
+
+      - name: Pinch and flick
+        timeout-minutes: 20
+        run: |
+          xcrun simctl io "$UDID" recordVideo --codec=h264 --force "$OUT/video.mov" > /dev/null 2>&1 &
+          video=$!
+          rc=0
+          node .github/ios-sim/fingers/run.mjs "http://127.0.0.1:5173/mobile?mobileNav=tabs&nativeShell=expo&iosSimPages=6" || rc=$?
+          kill -INT $video; wait $video || true
+          exit $rc
+
+      - name: Keep the results
+        if: always() && env.OUT != ''
+        uses: actions/upload-artifact@v7
+        with:
+          name: ios-fingers-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ env.OUT }}
+          retention-days: 7
+          if-no-files-found: warn
