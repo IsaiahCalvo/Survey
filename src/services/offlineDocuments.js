@@ -22,6 +22,7 @@
  */
 
 import { readAuthStorageItem } from '../utils/kalvoeSharedAuthStorage.js';
+import { SERVER_UNREACHABLE } from '../utils/serverReachable.js';
 
 const DB_NAME = 'survey-offline-docs-v1';
 const DB_VERSION = 1;
@@ -205,6 +206,9 @@ export function createOfflineDocuments({
     size: record.size ?? 0,
     pinnedAt: record.pinnedAt,
     refreshedAt: record.refreshedAt ?? null,
+    // Kept because it was opened in the desktop app, not switched on by hand.
+    auto: record.auto === true,
+    openedAt: record.openedAt ?? record.pinnedAt ?? 0,
     row: record.row,
   });
 
@@ -242,8 +246,10 @@ export function createOfflineDocuments({
   /**
    * Keep a document on this device. `bytes` are the PDF (ArrayBuffer, view or
    * Blob) and `stamp` the Storage version they came from (pdfCacheStamp).
+   * `auto` marks a copy the desktop app keeps by itself; left out, a refresh
+   * keeps what it was.
    */
-  const pin = async ({ actorId, row, bytes, stamp = null }) => {
+  const pin = async ({ actorId, row, bytes, stamp = null, auto }) => {
     const snapshot = offlineRowSnapshot(row);
     const path = snapshot?.file_path;
     const key = offlineDocKey(actorId, snapshot?.id);
@@ -265,6 +271,8 @@ export function createOfflineDocuments({
       size: buffer.byteLength,
       pinnedAt: previous?.pinnedAt ?? at,
       refreshedAt: at,
+      auto: previous?.auto === false ? false : (auto ?? previous?.auto ?? false),
+      openedAt: at,
       row: snapshot,
     };
     try {
@@ -285,6 +293,38 @@ export function createOfflineDocuments({
     index.get(actorId)?.set(snapshot.id, metaOf(record));
     notify(actorId);
     return true;
+  };
+
+  /** The document was opened again: it is the last to go when room runs out. */
+  const touch = async (actorId, documentId) => {
+    const key = offlineDocKey(actorId, documentId);
+    const meta = index.get(actorId)?.get(documentId);
+    const database = key && meta?.auto ? await db() : null;
+    if (!database) return;
+    meta.openedAt = now();
+    try {
+      const tx = database.transaction(DOC_STORE, 'readwrite');
+      const done = transactionResult(tx, timeoutMs);
+      const docs = tx.objectStore(DOC_STORE);
+      const record = await requestResult(docs.get(key), tx, timeoutMs);
+      if (record) docs.put({ ...record, openedAt: meta.openedAt });
+      await done;
+    } catch { /* only the order things go in */ }
+  };
+
+  /**
+   * Drop `auto` copies, the ones opened longest ago first, until `bytes` more
+   * fit. `stays(meta)` names copies that must not go.
+   */
+  const makeRoom = async (actorId, bytes, { budgetBytes, stays = () => false }) => {
+    const autos = [...(await load(actorId)).values()].filter((meta) => meta.auto);
+    let total = autos.reduce((sum, meta) => sum + meta.size, 0) + bytes;
+    for (const meta of autos.sort((a, b) => a.openedAt - b.openedAt)) {
+      if (total <= budgetBytes) return;
+      if (stays(meta)) continue;
+      await unpin(actorId, meta.documentId);
+      total -= meta.size;
+    }
   };
 
   /** Update only the kept row (a rename, a move) without touching the bytes. */
@@ -400,6 +440,8 @@ export function createOfflineDocuments({
     isPinned,
     pinnedPathEntry,
     pin,
+    touch,
+    makeRoom,
     updateRow,
     unpin,
     readByPath,
@@ -518,7 +560,7 @@ export function releaseOfflineCopy(documentId) {
   if (!map.delete(documentId)) return;
   writeHeldCopies(map);
 }
-async function bytesSha256(bytes) {
+export async function bytesSha256(bytes) {
   const subtle = globalThis.crypto?.subtle;
   if (!subtle) return null;
   const data = bytes instanceof Uint8Array ? bytes : new Uint8Array(bytes instanceof ArrayBuffer ? bytes : await bytes.arrayBuffer());
@@ -575,6 +617,8 @@ export async function readPdfWithOfflineCopy({
       throw error;
     }
     if (!isNetworkFailure(error, { navigatorRef })) throw error;
+    // Nothing answers at all: the same as no network (above).
+    if (error?.code === SERVER_UNREACHABLE) return openCopy(error, { unverifiedOpen: true });
     return openCopy(error, { checkCurrent: true });
   }
   // Online and read: keep the copy current (a page edit or a new version

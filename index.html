@@ -347,10 +347,10 @@
     </script>
     <!-- UX 2026-05-15: JetBrains Mono powers the monospace text in the home
          redesign (timestamps, sizes, codes); without it those fall back to a
-         generic monospace that doesn't match the design. -->
+         generic monospace that doesn't match the design. src/main.jsx asks for
+         it after the page is up, so no network can hold the first paint. -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet" />
     <title>Survey</title>
   </head>
   <body>

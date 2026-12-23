@@ -23,7 +23,7 @@ import {
 import { watchKalvoeAccount } from '../utils/kalvoeSharedAuthStorage.js';
 import { readStoredAuthUser } from '../utils/storedAuthUser.js';
 import { requestAccountDeletion, unlinkOAuthProvider } from '../utils/accountPlatform';
-import { tierAfterFailedRead, writeLastKnownTier } from '../services/lastKnownTier.js';
+import { readLastKnownTier, tierAfterFailedRead, writeLastKnownTier } from '../services/lastKnownTier.js';
 import { retryAuthServerHiccups } from '../components/authFlow.js';
 import { pdfByteCache } from '../services/pdfByteCache.js';
 import { loadAccountExportKits } from '../services/exportFormats/accountKits.js';
@@ -496,6 +496,11 @@ export const AuthProvider = ({ children }) => {
     if (storedUser) {
       setRestoringStoredSession(true);
       setUserIfIdentityChanged(storedUser);
+      // On a Wi-Fi with no internet neither this check nor the plan read ends
+      // for a long time, and a Pro user was told to upgrade meanwhile. Go by
+      // the last known paid plan until the read lands, as after a failed read.
+      const lastTier = readLastKnownTier(storedUser.id);
+      if (lastTier && lastTier !== 'free') showTier(storedUser.id, lastTier);
       setLoading(false);
     }
 

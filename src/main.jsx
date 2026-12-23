@@ -26,6 +26,16 @@ const addressMove = moveToNewAddressIfSafe().catch(() => false);
 // set before anything renders, so no screen shows the old colours first.
 installSuiteLook();
 
+// The number font comes from Google. It is asked for here, not by a stylesheet
+// link in index.html: that link holds the first paint and every script until
+// Google answers, so on a Wi-Fi with no internet the app was blank for 45 s.
+if (typeof document !== 'undefined') {
+  const numberFont = document.createElement('link');
+  numberFont.rel = 'stylesheet';
+  numberFont.href = 'https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&display=swap';
+  document.head.append(numberFont);
+}
+
 installSurveyAnalytics();
 // A text drag that ends outside a dialog must not close it.
 installDialogDragGuard();

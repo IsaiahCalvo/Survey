@@ -36,7 +36,8 @@
         'survey-media-uploads': ['queued'],
         'survey-device-files-v1': ['meta'],
         'survey-agent': ['waiting']
-      }
+      },
+      keys: /^survey\.templatesDraft\./
     },
     walkthru: {
       stores: {

@@ -25,6 +25,7 @@ import { storageDownloads } from '../services/storageDownloads.js';
 import { replaceDocumentFile } from '../services/documentFileReplace.js';
 import { pdfByteCache, readPdfThroughCache, bindPdfCacheToAuth, seedPdfCacheFromUpload, pdfCacheStamp, pdfCacheKey, pdfCacheInfoSize, isStorageRefusal } from '../services/pdfByteCache.js';
 import { signedUrlCache, bindSignedUrlCacheToAuth } from '../services/signedUrlCache.js';
+import { isDesktopApp, keepOpenedDocument } from '../services/keepOpenedDocuments.js';
 import { isNetworkFailure, OFFLINE_DOCS_CHANGED_EVENT, offlineDocuments, readPdfWithOfflineCopy, bindOfflineDocumentsToAuth, isHeldOfflinePath, OFFLINE_COPY_OPENED_EVENT, CURRENT_SHA_TIMEOUT } from '../services/offlineDocuments.js';
 import { isFeatureOn } from '../featureFlags.js';
 import { noEditAccessError, writeRefusedError } from '../lib/writeRefused.js';
@@ -34,6 +35,7 @@ import { isPdfUploadPending, trackPdfUpload, waitForPdfUpload } from '../service
 import { openSourceHeadStarts, openSourceCacheStamp } from '../services/openSourceHeadStart.js';
 import { requestR2PdfLink, downloadPdfFromR2 } from '../services/pdfR2Source.js';
 import { retryStorageRead } from '../services/storageRetry.js';
+import { canReachServer, readUnlessServerGone } from '../utils/serverReachable.js';
 import { bindLibraryListCacheToAuth } from './libraryListCache.js';
 import { bindLocalFileLinksToAuth } from '../services/localFileLink.js';
 import { bindDesktopFileAccount } from '../services/desktopFileAccount.js';
@@ -1143,7 +1145,8 @@ export const useStorage = () => {
     return saved;
   }, [user]);
 
-  const downloadDocument = useCallback(async (filePath) => {
+  // `opened`: the viewer is opening this document, not a list or an export.
+  const downloadDocument = useCallback(async (filePath, { opened = false } = {}) => {
     if (!isSupabaseAvailable()) {
       throw new Error('Supabase not available');
     }
@@ -1155,7 +1158,7 @@ export const useStorage = () => {
     // the server's access check" rule.
     await waitForPdfUpload(filePath);
     const actorId = user?.id ?? null;
-    const readOnline = () => storageDownloads(supabase).read(actorId, filePath, () => readPdfThroughCache({
+    const readStored = () => storageDownloads(supabase).read(actorId, filePath, () => readPdfThroughCache({
       cache: pdfByteCache(),
       actorId,
       path: filePath,
@@ -1172,6 +1175,28 @@ export const useStorage = () => {
         return data;
       },
     }));
+    // A kept document has its copy to open, so one unanswered check will do.
+    const kept = isFeatureOn('offline-docs') && Boolean(offlineDocuments().pinnedPathEntry(actorId, filePath));
+    const readOnline = async () => {
+      const blob = await readUnlessServerGone(readStored, {
+        check: (timeoutMs) => canReachServer(import.meta.env.VITE_SUPABASE_URL, { timeoutMs }),
+        ...(kept ? { checksMs: [4000] } : {}),
+      });
+      if (opened && isDesktopApp() && isFeatureOn('offline-docs')) {
+        void keepOpenedDocument({
+          actorId,
+          path: filePath,
+          blob,
+          fetchRow: async () => (await supabase.from('documents').select('*').eq('file_path', filePath)
+            .is('superseded_by', null).limit(1).maybeSingle()).data,
+          fetchStamp: async () => {
+            const { data, error } = await fetchStoredPdfInfo(filePath);
+            return error ? null : pdfCacheStamp(data);
+          },
+        });
+      }
+      return blob;
+    };
     // Nightly offline-docs: a document the user made available offline opens
     // from its kept copy when there is no network (offlineDocuments.js).
     if (!isFeatureOn('offline-docs')) return readOnline();
