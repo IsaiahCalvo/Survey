@@ -7,7 +7,7 @@ buckets that hold no customer files used 5.1 GB:
 | Bucket | Size | What it held | Now |
 | --- | --- | --- | --- |
 | `app-public` | 2.8 GB | Desktop installers for 0.1.48 and 0.1.49 (about 450 MB each, plus blockmaps), two Android APKs (32 MB each), the two update feeds, `status.json` | Installers, blockmaps and APKs are served from GitHub Releases. Only the feeds and `status.json` (a few KB) stay. |
-| `storage-backup` | 2.3 GB | A weekly copy of every bucket, `app-public` included, kept inside Supabase | The weekly backup goes to the private Cloudflare R2 bucket `suite-backups` instead. |
+| `storage-backup` | 2.3 GB | A weekly copy of every bucket, `app-public` included, kept inside Supabase | The weekly backup goes to the private Cloudflare R2 bucket `suite-backups` instead. Emptied 2026-12-23. |
 
 Every desktop download or update used to pull about 450 to 530 MB out of
 Supabase, so about ten updates a month used up the whole free egress. Those
@@ -98,6 +98,9 @@ jobs, so there is no R2 key to make, paste or leak.
 ## One-off steps
 
 Do them in this order. None of them is done by the code change itself.
+Steps 4 and 5 were done on 2026-12-23: the Worker is published, both backups
+ran, the drill restored our own copy (36,366 of 36,366 rows), and then the
+1,547 old copies were deleted.
 
 1. **Point the live feeds at GitHub.** Dry run first, then apply:
 

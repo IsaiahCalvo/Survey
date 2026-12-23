@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { countCopyRows, drillConfig, restorableRoles, rlsTables, withoutEmptyCopies } from '../scripts/backup-drill.mjs';
+import { countCopyRows, drillConfig, restorableRoles, rlsTables, startStack, withoutEmptyCopies } from '../scripts/backup-drill.mjs';
 
 test('countCopyRows counts lines between COPY and \\.', () => {
   const sql = [
@@ -33,6 +33,18 @@ test('drillConfig moves the stack off the dev and E2E ports and project id', () 
   const section = (name) => out.split(`[${name}]`)[1].split(/\n\[/)[0];
   assert.match(section('studio'), /^enabled = false$/m);
   assert.match(section('db.seed'), /^enabled = false$/m);
+});
+
+test('a stack that fails to start gets one more try, then says why', () => {
+  const calls = [];
+  const spawn = (fails) => (cmd, args) => {
+    calls.push(args[0]);
+    return args[0] === 'start' && fails-- > 0 ? { status: 1, stderr: 'image download failed\n' } : { status: 0, stderr: '' };
+  };
+  startStack('/x', { command: ['supabase'], spawn: spawn(1) });
+  assert.deepEqual(calls.splice(0), ['start', 'stop', 'start']);
+  assert.throws(() => startStack('/x', { command: ['supabase'], spawn: spawn(2) }), /did not start \(exit 1\)/);
+  assert.deepEqual(calls, ['start', 'stop', 'start']);
 });
 
 test('backup drill workflow never uploads the dump', () => {
