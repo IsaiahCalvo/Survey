@@ -8,6 +8,7 @@ import { resolveLayerId, DEFAULT_LAYER_ID } from '../src/utils/layers.js';
 import { resolveMenuTargets, sameMenuTargets } from '../src/utils/selectionRemap.js';
 import { canFlipMark, FLIP_MENU_ROWS } from '../src/utils/flipMarks.js';
 import { canCopyMarkFormat } from '../src/utils/markFormat.js';
+import { isUserLocked } from '../src/lib/collab/permissionScope.js';
 
 const read = file => readFileSync(new URL('../src/' + file + '.jsx', import.meta.url), 'utf8');
 const menu = read('hooks/useAnnotationContextMenu');
@@ -31,7 +32,7 @@ function rows(t, options = {}) {
   const objects = ['a','b'].map(id => ({ type: 'rect', data: { id } }));
   const bindings = {
     mobileMode: false, isFeatureOn: () => true, ctx, annotationContextMenu: ctx, annotationsByPageRef: { current: { 2: { objects } } },
-    getAnnotationGroupId, getCalloutGroupId, resolveLayerId, resolveMenuTargets, sameMenuTargets, canFlipMark, FLIP_MENU_ROWS, canCopyMarkFormat,
+    getAnnotationGroupId, getCalloutGroupId, isUserLocked, resolveLayerId, resolveMenuTargets, sameMenuTargets, canFlipMark, FLIP_MENU_ROWS, canCopyMarkFormat,
     layerState: { layers: [{ id: DEFAULT_LAYER_ID, name: 'Base', visible: true }, { id: 'two', name: 'Office', visible: false }] },
     document: window.document, requestAnimationFrame: f => f(), setPropertiesPanelOpen: spy('open'),
     moveSelectionToLayer: spy('layer'), groupSelection: spy('group'), ungroupSelection: spy('ungroup'), flipSelection: spy('flip'),
@@ -73,6 +74,9 @@ test('group and ungroup preserve page and indices, skip singletons, marker group
   assert.equal(group[0].label, 'Ungroup');
   group[0].onClick();
   assert.deepEqual(calls, [['group',2,[0,1],[]],['close'],['ungroup',2,[0,1],[]],['close']]);
+  // A locked mark keeps its group, so a locked group's Ungroup is greyed.
+  for (const obj of objects) obj.data.lockedBy = 'me';
+  assert.equal(groupMenuItems(objects,pick)[0].disabled, true);
   assert.deepEqual(rows(t,{ isFeatureOn: () => false }).groupMenuItems(objects,pick), []);
 });
 

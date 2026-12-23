@@ -619,7 +619,15 @@ export function renderAnnotationContextMenu(annotationContextMenu, closeAnnotati
     const list = (objs || []).filter(Boolean);
     const ids = list.map(groupIdOfObject);
     const oneGroup = !hasMarkers && list.length >= 2 && ids.every((id) => id && id === ids[0]);
-    return { oneGroup, anyGrouped: ids.some(Boolean), canGroup: !hasMarkers && list.length >= 2 };
+    // A locked mark keeps its group (the save puts it back, utils/markLock.js),
+    // so the rows that would do nothing are greyed.
+    const open = list.filter((o) => !isUserLocked(o));
+    return {
+      oneGroup,
+      anyGrouped: ids.some(Boolean),
+      canGroup: !hasMarkers && open.length >= 2,
+      canUngroup: open.some((o) => groupIdOfObject(o)),
+    };
   };
 
   return createPortal((() => {
@@ -853,10 +861,10 @@ export function renderAnnotationContextMenu(annotationContextMenu, closeAnnotati
       if (!groupMarksOn) return [];
       const state = groupState(objs, hasMarkers);
       const run = (fn) => () => fn(ctx.pageNumber, indices, calloutIds);
-      if (state.oneGroup) return [item('Ungroup', 'ungroup', run(ungroupSelection))];
+      if (state.oneGroup) return [item('Ungroup', 'ungroup', run(ungroupSelection), state.canUngroup)];
       return [
         item('Group', 'group', run(groupSelection), state.canGroup),
-        ...(state.anyGrouped ? [item('Ungroup', 'ungroup', run(ungroupSelection))] : []),
+        ...(state.anyGrouped ? [item('Ungroup', 'ungroup', run(ungroupSelection), state.canUngroup)] : []),
       ];
     };
 
