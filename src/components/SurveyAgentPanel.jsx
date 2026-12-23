@@ -53,6 +53,7 @@ import AgentLearnedDialog from './AgentLearnedDialog.jsx';
 import { isModalDialogPress } from './DialogCard.jsx';
 import { createAgentMemoryStore } from '../agent/agentMemory.js';
 import { SHEET_KINDS, placementWords } from '../agent/sheetKind.js';
+import { decodePicture } from '../utils/heicPhoto.js';
 import './surveyAgentPanel.css';
 
 // What the agent learned per project (names, note wording), shared by every
@@ -100,7 +101,7 @@ const PHOTO_QUESTION_MAX_SIDE = 1280;
 const shrinkPhoto = async (blob) => {
   let bitmap;
   try {
-    bitmap = await createImageBitmap(blob);
+    bitmap = await decodePicture(blob);
   } catch {
     throw new Error('That photo type cannot be read here.');
   }

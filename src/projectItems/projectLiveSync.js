@@ -28,6 +28,8 @@ import { newerOrSame } from './projectItemsOutbox.js';
 
 export const ITEM_LIVE_TABLES = Object.freeze(['project_items']);
 export const PHOTO_LIVE_TABLES = Object.freeze(['project_photos', 'project_photo_links']);
+/** Joined only while an Issue's or Task's details are open (#2551). */
+export const COMMENT_LIVE_TABLES = Object.freeze(['project_item_comments']);
 
 const isObj = (v) => Boolean(v) && typeof v === 'object';
 const time = (v) => (v ? Date.parse(v) : NaN);
@@ -158,6 +160,17 @@ export function createLiveReplay({ max = 500 } = {}) {
   };
 }
 
+/* Comments on one item, oldest first, as they are read. An unchanged list
+   comes back as the same array. */
+export function applyLiveComment(comments, payload, { itemId } = {}) {
+  const list = Array.isArray(comments) ? comments : [];
+  const { event, row, old } = readLivePayload(payload);
+  if (event === 'DELETE') return old?.id && list.some((c) => c.id === old.id) ? list.filter((c) => c.id !== old.id) : list;
+  if (event !== 'INSERT' || !row?.id || row.item_id !== itemId || list.some((c) => c.id === row.id)) return list;
+  const at = list.findIndex((c) => time(c.created_at) > time(row.created_at));
+  return at < 0 ? [...list, row] : [...list.slice(0, at), row, ...list.slice(at)];
+}
+
 /* Photos ---------------------------------------------------------------------
    Returns { photos, sign }: `sign` lists rows whose picture needs a (new)
    signed URL. An unchanged list comes back as the same array. */
@@ -251,7 +264,7 @@ export function liveChannelKey(projectId, tables) {
    same channel for a topic it already has, and a postgres_changes listener
    cannot be added to a channel that already joined. */
 export function liveChannelTopic(projectId, tables, random = Math.random) {
-  const scope = tables.includes('project_items') ? 'items' : 'photos';
+  const scope = tables.includes('project_items') ? 'items' : tables.includes('project_item_comments') ? 'comments' : 'photos';
   return `project-live:${scope}:${projectId}:${random().toString(36).slice(2, 10)}`;
 }
 
@@ -293,8 +306,8 @@ export function acquireProjectLive({ client, projectId, tables, onChange, onRejo
             }, (payload) => emit(table, payload));
           };
           on('INSERT', true);
-          // Links are only added and removed, never changed.
-          if (table !== 'project_photo_links') on('UPDATE', true);
+          // Links and comments are only added and removed, never changed.
+          if (table !== 'project_photo_links' && table !== 'project_item_comments') on('UPDATE', true);
           on('DELETE', false);
         }
         let up = false;
