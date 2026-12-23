@@ -6050,13 +6050,12 @@ html[data-mobile-viewport="locked"] .hub-autowidth::after {
   height: 40px;
   box-sizing: border-box;
   padding: 0 14px;
-  display: flex;
-  align-items: center;
+  /* A plain box, not a flex row: a long name ends in "…" only here. */
   border: 1px solid var(--border);
   border-radius: 6px;
   background: var(--surface-2);
   color: var(--text-1);
-  font: 600 13px/1.2 var(--font-ui, system-ui);
+  font: 600 13px/38px var(--font-ui, system-ui);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -6079,8 +6078,8 @@ html[data-mobile-viewport="locked"] .hub-autowidth::after {
 }
 
 /* Projects as drop targets under "Projects" in the rail, only during a drag.
-   Neutral greys like the file-drop overlay: a dashed outline on the project
-   you are over. */
+   The project you are over takes the selected fill and a 2px accent outline
+   (SUITE-RULES, Drag and drop, 4). */
 .survey-hub .hub-project-drop-list {
   display: grid;
   gap: 2px;
@@ -6100,15 +6099,17 @@ html[data-mobile-viewport="locked"] .hub-autowidth::after {
   min-height: 28px;
   padding: 0 8px;
   box-sizing: border-box;
-  border: 1px dashed transparent;
+  border: 1px solid transparent;
+  outline: 2px solid transparent;
+  outline-offset: -2px;
   border-radius: 6px;
   color: var(--ink-200);
   font-size: 12px;
-  transition: background-color var(--state-time, 150ms) var(--state-ease, var(--ease-standard)), border-color var(--state-time, 150ms) var(--state-ease, var(--ease-standard)), color var(--state-time, 150ms) var(--state-ease, var(--ease-standard));
+  transition: background-color var(--state-time, 150ms) var(--state-ease, var(--ease-standard)), outline-color var(--state-time, 150ms) var(--state-ease, var(--ease-standard)), color var(--state-time, 150ms) var(--state-ease, var(--ease-standard));
 }
 .survey-hub .hub-project-drop-list__item.is-over {
-  border-color: var(--text-2);
-  background: color-mix(in srgb, var(--surface-3) 70%, transparent);
+  outline-color: var(--accent);
+  background: var(--surface-3);
   color: var(--bone-100);
 }
 .survey-hub .hub-project-drop-list__name {

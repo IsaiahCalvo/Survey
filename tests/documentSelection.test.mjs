@@ -15,6 +15,7 @@ import {
   readDocumentDragIds,
   renameSelectionRange,
   selectAllCheckState,
+  selectionBeforeClick,
   selectionModeFromEvent,
 } from '../src/home/documentSelection.js';
 import { isFileDrag } from '../src/utils/fileDrop.js';
@@ -163,4 +164,17 @@ test('DocumentsLedger: Documents select mode is explicit; normal clicks preview,
 test('Dashboard bulk project upload: a failed row create removes the object it just stored (Bugbot #831)', () => {
   const src = read('src/Dashboard.jsx');
   assert.match(src, /doc = await createSupabaseDocument\(\{[\s\S]*?\}\);\s*\} catch \(createErr\) \{[\s\S]{0,240}deleteFromStorage\(filePath\)[\s\S]{0,160}throw createErr;/);
+});
+
+test('a Ctrl-click after a plain click keeps the first row; a Shift-click runs from it (KAL-988)', () => {
+  // A plain click ticks nothing but leaves its row as picked and as the anchor.
+  const start = selectionBeforeClick({ order: ORDER, selected: [], picked: 'b', id: 'd', mode: 'toggle' });
+  assert.deepEqual(ids(nextDocumentSelection({ order: ORDER, selected: start, anchor: 'b', id: 'd', mode: 'toggle' }).selected), ['b', 'd']);
+  assert.deepEqual(ids(nextDocumentSelection({ order: ORDER, selected: [], anchor: 'b', id: 'd', mode: 'range' }).selected), ['b', 'c', 'd']);
+  // The picked row itself, a row no longer listed, or a live selection adds nothing.
+  assert.equal(selectionBeforeClick({ order: ORDER, picked: 'b', id: 'b', mode: 'toggle' }).size, 0);
+  assert.equal(selectionBeforeClick({ order: ORDER, picked: 'gone', id: 'b', mode: 'toggle' }).size, 0);
+  assert.deepEqual(ids(selectionBeforeClick({ order: ORDER, selected: ['a'], picked: 'b', id: 'd', mode: 'toggle' })), ['a']);
+  const src = read('src/home/DocumentsLedger.jsx');
+  assert.match(src, /clearDesktopSelection\(\);\s*\/\/[^\n]*\n\s*anchorRef\.current = d\.id; pickedRef\.current = d\.id;/);
 });

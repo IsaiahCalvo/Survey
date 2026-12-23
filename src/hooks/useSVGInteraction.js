@@ -104,6 +104,7 @@ import {
   resolveMarqueeHits,
   filterMarqueeHits,
 } from '../utils/marqueeSelection.js';
+import { holdAreaSelect } from '../utils/areaSelectHold.js';
 import {
   getLassoPolygonValidation,
   getLassoModeFromTrail,
@@ -236,6 +237,11 @@ const clearDragTextSelection = () => {
 // Drawboard rule 7: a mark picked less than this long before a double-click
 // was picked BY that double-click's first click (it was not selected before).
 const DOUBLE_CLICK_PICK_MS = 600;
+// Drags of the pick's own grabbers (a move is dropActiveMoveDrag's).
+const HANDLE_DRAG_MODES = new Set([
+  'resize', 'rotate', 'group-resize', 'group-rotate', 'vertex', 'endpoint', 'midpoint',
+  'leader', 'dim-caption', 'dim-caption-turn', 'text-markup-horizontal',
+]);
 // The curve math works in page units. Its snap band stays in screen pixels.
 const STRAIGHTEN_SNAP_PX = 10;
 
@@ -552,19 +558,27 @@ export function useSVGInteraction({
   // through to plain-click semantics — no rect ever drawn.
   const [marqueeState, setMarqueeState] = useState(null);
   const marqueeStateRef = useRef(null);
+  const lassoStateRef = useRef(null);
+  // While either is drawn, Space is theirs and not the page view's pan.
+  const [areaSelectToken] = useState(() => ({}));
+  const syncAreaSelectHold = useCallback(() => {
+    holdAreaSelect(areaSelectToken, Boolean(marqueeStateRef.current || lassoStateRef.current));
+  }, [areaSelectToken]);
+  useEffect(() => () => holdAreaSelect(areaSelectToken, false), [areaSelectToken]);
   const applyMarqueeState = useCallback((next) => {
     marqueeStateRef.current = next;
     setMarqueeState(next);
-  }, []);
+    syncAreaSelectHold();
+  }, [syncAreaSelectHold]);
   // The lasso trail stays in page/viewBox coordinates and never enters the
   // annotation model or history. Shape: { points, shiftHeld, pointerId }.
   const [lassoState, setLassoState] = useState(null);
-  const lassoStateRef = useRef(null);
   const [ctrlLassoOn] = useState(() => isFeatureOn('ctrl-lasso'));
   const applyLassoState = useCallback((next) => {
     lassoStateRef.current = next;
     setLassoState(next);
-  }, []);
+    syncAreaSelectHold();
+  }, [syncAreaSelectHold]);
 
   const cancelLasso = useCallback((pointerId) => {
     const current = lassoStateRef.current;
@@ -4804,6 +4818,8 @@ export function useSVGInteraction({
           ]));
         }
       } else {
+        // Also when it caught nothing: a pick on another page goes, as here.
+        clearOtherPageSelections(pageNumber, documentId);
         setSelectedIds(new Set(annotationIndices));
         onSelectedCalloutIdsChange?.(new Set(rawHits.calloutIds));
       }
@@ -4938,7 +4954,9 @@ export function useSVGInteraction({
         }
       } else {
         // Replace: marquee hits become the entire selection, including
-        // the "clear everything" case when the result is empty.
+        // the "clear everything" case when the result is empty. A pick on
+        // another page goes too, as it does on a click there.
+        clearOtherPageSelections(pageNumber, documentId);
         setSelectedIds(new Set(annotationIndices));
         if (onSelectedCalloutIdsChange) {
           onSelectedCalloutIdsChange(new Set(calloutIds));
@@ -6093,6 +6111,30 @@ export function useSVGInteraction({
     return true;
   }, [crossPageMove]);
 
+  // The same for a grabber: Escape mid-resize, mid-turn or while a corner, a
+  // line's end or its bend moves puts the mark back. Every one of these draws
+  // its preview through visualTransform and saves only on release.
+  const dropActiveHandleDrag = useCallback(() => {
+    const ds = dragStateRef.current;
+    if (!ds?.active || !HANDLE_DRAG_MODES.has(ds.mode)) return false;
+    dragStateRef.current = {
+      ...ds,
+      active: false,
+      mode: null,
+      currentResize: null,
+      currentAngle: undefined,
+      currentAnnotations: null,
+      originalTextMarkup: null,
+      currentTextMarkup: null,
+      fixedTextOffset: null,
+    };
+    if (ds.persistedGroupBefore) setPersistedGroupTransform(ds.persistedGroupBefore);
+    justDraggedAtRef.current = Date.now();
+    setVisualTransform(null);
+    setInteractionState('idle');
+    return true;
+  }, []);
+
   const handlePointerCancel = useCallback((e) => {
     applySnapGuides(null);
     const ds = dragStateRef.current;
@@ -6136,6 +6178,24 @@ export function useSVGInteraction({
     window.addEventListener('survey-long-press', dropActiveMoveDrag);
     return () => window.removeEventListener('survey-long-press', dropActiveMoveDrag);
   }, [dropActiveMoveDrag]);
+
+  useEffect(() => {
+    if (interactionState === 'idle') return undefined;
+    // The viewer's Escape asks live gestures to cancel first, so the pick stays;
+    // the key listener covers tools where the viewer does not listen.
+    const onCancelGesture = (event) => {
+      if (dropActiveHandleDrag() && event?.detail) event.detail.cancelled = true;
+    };
+    const onKeyDown = (event) => {
+      if (event.key === 'Escape' && dropActiveHandleDrag()) event.preventDefault();
+    };
+    window.addEventListener('survey-cancel-selection-gesture', onCancelGesture);
+    window.addEventListener('keydown', onKeyDown);
+    return () => {
+      window.removeEventListener('survey-cancel-selection-gesture', onCancelGesture);
+      window.removeEventListener('keydown', onKeyDown);
+    };
+  }, [interactionState, dropActiveHandleDrag]);
 
   // Owner after Test 46 (2026-10-06): Escape mid-drag puts a moving mark back
   // where it started (nothing is saved, the pick stays). And a mark carried
@@ -6583,6 +6643,7 @@ export function useSVGInteraction({
       // `angle` and aren't touched). After release, the frame stays
       // axis-aligned; if the user wants a tilt back, they rotate again.
       if (!isRotate) {
+        dragStateRef.current.persistedGroupBefore = persPrev || null;
         setPersistedGroupTransform(null);
         groupResizeLineKeyRef.current = false;
       }

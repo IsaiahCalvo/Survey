@@ -272,19 +272,10 @@ html[data-focus-ring='pointer'] :is(.tab-strip-list__open, .hero-swatch, .docume
 }
 
 /* ICON-ONLY BUTTONS PRESS WITHOUT A SQUARE (owner 2026-09-23: "I hate the big
-   square ... if that is happening anywhere else, remove it"). A button whose
-   only child is its glyph gets no grey press plate from the rule above; its
-   press is the glyph tightening to 88%. Text buttons keep their press fill.
-   The app chrome is left out (:where() keeps the exclusion at zero
-   specificity): its icons follow section 5 below, and a second, transform-based
-   press here would compound with section 5's `scale`. */
-:where(button, [role='button']):has(> svg:only-child) { -webkit-tap-highlight-color: transparent; }
-:where(button, [role='button']):where(:not(#chrome-top-host *, #chrome-sub-toolbar-host *, .tab-bar *, [data-chrome-rail] *, .survey-rail__head *, .mobile-pdf-header *, .mobile-pdf-tools *, .mobile-pdf-dock *, .section-icon-btn)):has(> svg:only-child) > svg {
-  transition: transform 100ms var(--ease-out);
-}
-:where(button, [role='button']):where(:not(#chrome-top-host *, #chrome-sub-toolbar-host *, .tab-bar *, [data-chrome-rail] *, .survey-rail__head *, .mobile-pdf-header *, .mobile-pdf-tools *, .mobile-pdf-dock *, .section-icon-btn)):not(:disabled):has(> svg:only-child):active > svg {
-  transform: scale(0.88);
-}
+   square ... if that is happening anywhere else, remove it"): the press is the
+   glyph tightening to 88%. Text buttons keep their press fill. The rule reads
+   data-glyph-only, below: a selector like :has(> svg:only-child) also took in
+   a button with an icon and words, since CSS cannot see the words. */
 
 /* EVERY BUTTON WITH NO TEXT (marked data-glyph-only by
    src/utils/glyphOnlyButtons.js): no press plate, ever, whatever other rule

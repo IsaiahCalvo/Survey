@@ -389,8 +389,9 @@
   margin-top: 2px;
 }
 
-/* Account actions: the same row as Annotations (words left, button right). */
-.account-action-row {
+/* Account actions: the same row as Annotations (words left, button right).
+   Two classes, or .account-pref-row further down puts the button at the top. */
+.account-pref-row.account-action-row {
   align-items: center;
 }
 

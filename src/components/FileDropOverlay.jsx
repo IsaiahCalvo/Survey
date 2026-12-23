@@ -1,5 +1,5 @@
 // The calm "drop here" picture for PDFs dragged in from the computer (see
-// src/hooks/useFileDropZone.js). A dashed outline with a light tint over the
+// src/hooks/useFileDropZone.js). An accent outline with a light tint over the
 // place the files will land, and one small card that says what will happen.
 // It never takes the pointer (pointer-events: none), so the drag keeps
 // reaching the real elements underneath and nothing flickers.

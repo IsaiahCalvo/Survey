@@ -117,7 +117,8 @@ test('the shared dialogs keep their card for the exit through MotionPresence', (
   assert.match(bulk, /export function RenameModal[\s\S]*?<DialogCard\s+open=\{open\}/);
   assert.match(read('src/components/dialogPrompts.jsx'), /<DialogCard\s+open=\{open\}/);
   const sheet = read('src/components/KeyboardShortcutsOverlay.jsx');
-  assert.match(sheet, /return <MotionPresence open=\{false\} \/>;/);
+  // In the portal open or shut, or the sheet has nothing left to fade out.
+  assert.match(sheet, /return createPortal\(<MotionPresence open=\{false\} \/>, document\.body\);/);
   assert.match(sheet, /<MotionPresence open>\s*<div\s+data-keyboard-shortcuts-modal="true"/);
 });
 

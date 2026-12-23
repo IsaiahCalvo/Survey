@@ -76,8 +76,11 @@ const KeyboardShortcutsOverlay = () => {
   // No floating hint pill — the overlay stays reachable via the '?' key, but
   // the bottom-right "Press ? for keyboard shortcuts" prompt is not shown.
   // Closed: MotionPresence plays the sheet's exit (motion.css), then nothing.
+  // It stays in the same portal open or shut; a MotionPresence outside the
+  // portal is a new one, with no last sheet to fade out.
+  if (typeof document === 'undefined') return null;
   if (!isOpen) {
-    return <MotionPresence open={false} />;
+    return createPortal(<MotionPresence open={false} />, document.body);
   }
 
   const isMac = typeof navigator !== 'undefined' && /(Mac|iPhone|iPod|iPad)/i.test(`${navigator.platform || ''} ${navigator.userAgent || ''}`);
