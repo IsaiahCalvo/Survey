@@ -43,6 +43,9 @@ import {
   useProjectItems, loadItemEvents, loadItemComments, addItemComment, deleteItemComment, loadLatestComments,
   notifyItemAssignee,
 } from './projectItemsData.js';
+import { COMMENT_LIVE_TABLES, applyLiveComment } from './projectLiveSync.js';
+import { useProjectLive } from './useProjectLive.js';
+import { supabase } from '../supabaseClient';
 import { clashToastText, typedOverToastText } from './projectItemsOutbox.js';
 import {
   createSafeLazyExport, ItemDetailErrorBoundary, ItemSectionErrorBoundary,
@@ -230,14 +233,28 @@ function ItemDetail({
   // Only the newest read lands: a slow answer for the item shown before
   // never replaces this item's thread.
   const commentsReadRef = useRef(0);
-  const refreshComments = useCallback(async () => {
+  const readingCommentsRef = useRef(false);
+  const refreshComments = useCallback(async ({ quiet = false } = {}) => {
     const read = ++commentsReadRef.current;
-    setCommentStatus('loading');
+    readingCommentsRef.current = true;
+    if (!quiet) setCommentStatus('loading');
     const res = await loadItemComments(item.id).catch(() => ({ error: true }));
     if (read !== commentsReadRef.current) return;
-    setCommentStatus(res?.error ? 'error' : 'ready');
+    readingCommentsRef.current = false;
+    if (!quiet || !res?.error) setCommentStatus(res?.error ? 'error' : 'ready');
     if (!res?.error) setComments(safeArray(res?.comments));
   }, [item.id]);
+  // A teammate's comment shows, and one they delete goes, while the details
+  // are open (#2551). A change heard during a read is read again, since that
+  // answer may be from before it.
+  useProjectLive({
+    client: supabase, projectId: item.project_id, enabled: Boolean(item.project_id), tables: COMMENT_LIVE_TABLES,
+    reload: () => refreshComments({ quiet: true }),
+    onChange: (_table, payload) => {
+      setComments((cur) => applyLiveComment(cur, payload, { itemId: item.id }));
+      if (readingCommentsRef.current && (payload?.new?.item_id === item.id || payload?.eventType === 'DELETE')) refreshComments();
+    },
+  });
 
   useEffect(() => {
     setTab('discussion');

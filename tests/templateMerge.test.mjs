@@ -4,7 +4,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
 import {
-  TEMPLATE_CHANGED_MESSAGE, configOfRow, createTemplateRowSaver, mergeTemplateConfig, saveTemplateRow,
+  TEMPLATE_CHANGED_MESSAGE, TEMPLATE_REFUSED_MESSAGE, configOfRow, createTemplateRowSaver, mergeTemplateConfig, saveTemplateRow,
 } from '../src/services/templateMerge.js';
 import { persistTemplateSnapshot } from '../src/home/templatePersistence.js';
 import { loadedBases, withEditorFieldsOf } from '../src/home/templatesEditorReload.js';
@@ -109,7 +109,7 @@ test('fields the editor does not know stay, and tidying an old row is not a chan
 
 function fakeDb(rows) {
   let clock = 0;
-  const db = { rows: new Map(rows.map((r) => [r.id, structuredClone(r)])), offline: false, beforeWrite: null };
+  const db = { rows: new Map(rows.map((r) => [r.id, structuredClone(r)])), offline: false, refuse: false, tries: 0, beforeWrite: null };
   db.write = (id, patch) => db.rows.set(id, { ...db.rows.get(id), ...structuredClone(patch), updated_at: `t${clock += 1}` });
   db.client = {
     from: () => {
@@ -117,6 +117,8 @@ function fakeDb(rows) {
       let patch = null;
       const run = () => {
         if (db.offline) return { data: null, error: new Error('offline') };
+        if (patch) db.tries += 1;
+        if (patch && db.refuse) return { data: null, error: null };
         if (patch) { const hook = db.beforeWrite; db.beforeWrite = null; hook?.(); }
         const row = db.rows.get(where.id);
         if (!row || (where.updated_at && where.updated_at !== row.updated_at)) return { data: null, error: null };
@@ -141,6 +143,14 @@ test('a row save that another save slips in front of is read again and joined', 
   const mine = edit((t) => { t.modules[0].name = 'Mine'; });
   const saved = await saveTemplateRow({ client: db.client, id: 'row-1', updates: { name: mine.name, config: mine }, base });
   assert.deepEqual([saved.name, saved.config.name, saved.config.modules[0].name], ['Theirs', 'Theirs', 'Mine']);
+});
+
+test('a save the database refuses (Free plan, or may only look) stops at once and is not called a change', async () => {
+  const db = fakeDb([row(base)]);
+  db.refuse = true;
+  const mine = edit((t) => { t.modules[0].name = 'Mine'; });
+  await assert.rejects(saveTemplateRow({ client: db.client, id: 'row-1', updates: { config: mine }, base }), (err) => err.message === TEMPLATE_REFUSED_MESSAGE);
+  assert.equal(db.tries, 1);
 });
 
 test('an edit made after a failed save also sends the failed one, and nothing of theirs is lost', async () => {
@@ -243,7 +253,9 @@ test('the newest save function turns down a save built on an older copy', () => 
   const newest = readdirSync(dir).sort().map((name) => readFileSync(new URL(name, dir), 'utf8'))
     .filter((sql) => /CREATE OR REPLACE FUNCTION public\.replace_my_templates/i.test(sql)).at(-1);
   assert.match(newest, /AND \(expected_at IS NULL OR updated_at = expected_at\)/);
-  assert.ok(newest.includes(`RAISE EXCEPTION '${TEMPLATE_CHANGED_MESSAGE}' USING ERRCODE = 'PT409'`));
+  const changed = newest.indexOf(`RAISE EXCEPTION '${TEMPLATE_CHANGED_MESSAGE}' USING ERRCODE = 'PT409'`);
+  const plan = newest.indexOf("RAISE EXCEPTION 'Saving templates needs the Pro plan.'");
+  assert.ok(plan > 0 && changed > plan, 'a Free account hears about the plan, not about a change nobody made');
 });
 
 test('wiring: every template save says what it started from', () => {
