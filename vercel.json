@@ -52,13 +52,13 @@
       ]
     },
     {
-      "source": "/((?!(?:welcome|features|devices|pricing|faq|status|delete-account|whats-new|use-with-ai|kal-voe|use-cases|compare|tools|teams)(?:/|$)|(?:privacy|terms|404|google-connected)\\.html$).*)",
+      "source": "/((?!(?:welcome|features|devices|pricing|faq|status|delete-account|whats-new|use-with-ai|kal-voe|use-cases|compare|tools|teams)(?:/|$)|(?:privacy|terms|404|google-connected|get-app)\\.html$).*)",
       "headers": [
         { "key": "Content-Security-Policy", "value": "default-src 'self'; script-src 'self' 'sha256-GmWloRk2O+Or3mv5hzja34hZEY6LNKmKTgYbjEXvXT8=' 'sha256-dcveo2muxWvLrM7H8rn3NZpgPKxGwVXzgVaZei7nzqk=' 'sha256-G/N/iJW7DxxdasBsEzheisWyuQImZtgnF6mNAK3aMX0=' 'sha256-CfBM7yEKT2lnhl+62ulzr+WkGbPoqDGTVwzscB4UTAM=' 'sha256-k3/2R7DnCKwT1vFlCrLGduSy5Oe5Nr1wItQhwqnreLc=' 'sha256-p1A13AhG+usA7/yK/Z1HdIR8L6vwyNwKo8bEd+vEq9c=' 'wasm-unsafe-eval' https://challenges.cloudflare.com https://apis.google.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; media-src 'self' data: blob: https:; connect-src https://huggingface.co https://*.hf.co https://api.openai.com 'self' data: blob: https://surveytool.app https://cvamwtpsuvxvjdnotbeg.supabase.co wss://cvamwtpsuvxvjdnotbeg.supabase.co https://*.r2.cloudflarestorage.com https://graph.microsoft.com https://login.microsoftonline.com https://*.sharepoint.com https://*.1drv.com https://*.livefilestore.com https://*.microsoftpersonalcontent.com https://api.onedrive.com https://www.googleapis.com; worker-src 'self' blob:; frame-src 'self' blob: https://challenges.cloudflare.com https://login.microsoftonline.com https://docs.google.com; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'" }
       ]
     },
     {
-      "source": "/((?:welcome|features|devices|pricing|faq|status|delete-account|whats-new|use-with-ai|kal-voe|use-cases|compare|tools)(?:/.*)?|(?:privacy|terms|404|google-connected)\\.html)",
+      "source": "/((?:welcome|features|devices|pricing|faq|status|delete-account|whats-new|use-with-ai|kal-voe|use-cases|compare|tools)(?:/.*)?|(?:privacy|terms|404|google-connected|get-app)\\.html)",
       "headers": [
         { "key": "Content-Security-Policy", "value": "default-src 'self'; script-src 'self' 'sha256-wsmnxD6kqdZZ/V2wQ85d92sMux2lvh7NN1y5/Y5SS5c=' 'sha256-WHLZ/YELHqy+opU9IqvqRd2140XchvBrOUUNPpZayho=' 'sha256-/V96EHsk6LjgJpIcB4lKj2+/S57YuwxvGiB0kfWxW58=' 'sha256-LD/KC18ObHl/LVNmg9OM7PRajdnDlaAvYMdx/t9v2Qk=' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' data: blob: https://cvamwtpsuvxvjdnotbeg.supabase.co; worker-src 'self' blob:; frame-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'" }
       ]

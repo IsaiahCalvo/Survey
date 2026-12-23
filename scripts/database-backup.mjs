@@ -14,7 +14,8 @@
 // Worker's place (scripts/storage-backup.mjs).
 //
 // Each copy is survey/database/<day>.tar.gz: roles.sql, schema.sql and
-// data.sql, the three files scripts/backup-drill.mjs proves restore. Kept: the
+// data.sql, the three files scripts/backup-drill.mjs proves restore. schema.sql
+// ends with what the CLI leaves out (scripts/platform-rules.mjs). Kept: the
 // newest KEEP_NEWEST, and Sunday's for KEEP_WEEKS weeks, so a deleted account's
 // rows leave the backup within about five weeks, as its files do.
 // R2 use is reserved with public.r2_reserve like the storage backup, under a
@@ -26,6 +27,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { deleteObject, headObject, r2Request } from '../supabase/functions/_shared/r2.js';
+import { appendPlatformRules, ask } from './platform-rules.mjs';
 import { backupR2Config, supabaseApi } from './storage-backup.mjs';
 
 export const PREFIX = 'survey/database/';
@@ -61,6 +63,7 @@ export function dumpLinkedDatabase() {
       run('supabase', ['db', 'dump', '--linked', ...flags, '-f', path.join(work, file)]);
       if (!fs.statSync(path.join(work, file)).size) throw new Error(`${file} came back empty`);
     }
+    appendPlatformRules(path.join(work, 'schema.sql'), ask(['supabase'], ['--linked']));
     const packed = path.join(work, 'dump.tar.gz');
     run('tar', ['-czf', packed, '-C', work, ...Object.keys(DUMPS)]);
     return { bytes: fs.readFileSync(packed), rawSize: Object.keys(DUMPS).reduce((sum, file) => sum + fs.statSync(path.join(work, file)).size, 0) };
