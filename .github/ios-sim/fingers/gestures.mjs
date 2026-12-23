@@ -5,7 +5,12 @@
 // phone-polish-eval/zoom-flick/drawboard) and from the iPhone's own scrolling,
 // which those films matched.
 
-const STEP = 16;
+// XCTest drops steps that are too short, so run.mjs first tries which step the
+// simulator keeps (see `trial`).
+let STEP = 16;
+export const setStep = (ms) => { STEP = ms; };
+// One finger down for a tenth of a second, then 200 points up in 480 ms.
+export const trial = ({ x, y }) => [[0, x, y + 100], ...line(100, 480, [x, y + 100], [x, y - 100])];
 // One finger from a to b in `ms`, at an even speed, starting at `at`.
 const line = (at, ms, a, b) => {
   const steps = Math.max(1, Math.round(ms / STEP));
@@ -17,7 +22,7 @@ const ease = (t) => (1 - Math.cos(Math.PI * t)) / 2;
 // Two fingers about (x, y), going from `from` to `to` points apart. They sit on
 // a slant, clear of the screen's edges, where Safari has swipes of its own.
 const pinch = ({ at = 0, ms, x, y, from, to, moveY = 0, hold = 0, even = false }) => {
-  const steps = Math.round(ms / STEP);
+  const steps = Math.max(2, Math.round(ms / STEP));
   const fingers = [[], []];
   for (let i = 0; i <= steps; i += 1) {
     const t = even ? i / steps : ease(i / steps);
@@ -32,7 +37,8 @@ const pinch = ({ at = 0, ms, x, y, from, to, moveY = 0, hold = 0, even = false }
 // A flick at `speed` points a ms: a short rest, then an even pull.
 const flick = (x, y, speed, travel, at = 0) => [[at, x, y], ...line(at + 60, Math.abs(travel) / speed, [x, y], [x, y + travel])];
 
-// In order: each leaves the page where the next one needs it.
+// In order: each leaves the page where the next one needs it. `app` ones are
+// left out on the plain page: Safari would open its tabs on a pinch in.
 export const gestures = ({ x, y }) => [
   { name: "flick, soft", target: "flick", fingers: [flick(x, y + 120, 0.65, -130)] },
   { name: "flick, medium", target: "flick", fingers: [flick(x, y + 150, 1.3, -210)] },
@@ -59,9 +65,9 @@ export const gestures = ({ x, y }) => [
   { name: "out to the largest", fingers: pinch({ ms: 500, x, y, from: 80, to: 420, hold: 100 }) },
   { name: "out to the largest again", fingers: pinch({ ms: 500, x, y, from: 80, to: 420, hold: 100 }) },
   { name: "past the largest", target: "limit", fingers: pinch({ ms: 500, x, y, from: 150, to: 330, hold: 150 }) },
-  { name: "in to the smallest", fingers: pinch({ ms: 500, x, y, from: 420, to: 60, hold: 100 }) },
-  { name: "in to the smallest again", fingers: pinch({ ms: 500, x, y, from: 420, to: 60, hold: 100 }) },
-  { name: "past the smallest", target: "limit", fingers: pinch({ ms: 500, x, y, from: 330, to: 150, hold: 150 }) },
+  { name: "in to the smallest", app: true, fingers: pinch({ ms: 500, x, y, from: 420, to: 60, hold: 100 }) },
+  { name: "in to the smallest again", app: true, fingers: pinch({ ms: 500, x, y, from: 420, to: 60, hold: 100 }) },
+  { name: "past the smallest", target: "limit", app: true, fingers: pinch({ ms: 500, x, y, from: 330, to: 150, hold: 150 }) },
 ];
 
 const mean = (values) => values.reduce((a, b) => a + b, 0) / values.length;
@@ -72,8 +78,10 @@ const apart = ([a, b]) => Math.hypot(a[1] - b[1], a[2] - b[2]);
 
 // frames: [ms, left, top, width, page, touch events heard by then]
 // touches: [ms, start | move | end | cancel, [[finger, x, y], ...]]
-export function score({ frames, touches }) {
-  const out = { frames: frames.length };
+export function score({ frames, touches }, planned) {
+  const out = { frames: frames.length, moves: touches.filter((t) => t[1] === "move").length };
+  const lasted = touches.at(-1)[0];
+  if (planned) out.fingersTook = `${round(lasted, 0)} of ${round(planned, 0)} ms`;
   const gaps = frames.slice(1).map((f, i) => f[0] - frames[i][0]);
   out.frameMs = round(middle(gaps));
   out.slowestFrameMs = round(Math.max(...gaps));

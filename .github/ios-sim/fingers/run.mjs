@@ -1,7 +1,7 @@
 // Two real fingers on the iPhone simulator. Maestro can't pinch, so this asks
 // Apple's own test runner (WebDriverAgent, the piece Appium uses) to put both
-// fingers down, on the app's page and then on a plain page the iPhone scrolls
-// by itself. Pages say what they did through page.js; gestures.mjs scores it.
+// fingers down, on a plain page the iPhone scrolls by itself and then on the
+// app's page. Pages say what they did through page.js; gestures.mjs scores it.
 //
 //   UDID=... MEASURE_LOG=... OUT=... node run.mjs <app address>
 import { execFileSync } from "node:child_process";
@@ -68,7 +68,8 @@ const put = (fingers, shift) => ask("POST", `${session}/actions`, {
 });
 
 const rows = [];
-for (const [name, address] of [["app", process.argv[2]], ["iPhone's own", "http://127.0.0.1:4199/"]]) {
+// The app twice: a build machine stalls now and then, and one bad frame spoils a score.
+for (const [name, address] of [["iPhone's own", "http://127.0.0.1:4199/"], ["app", process.argv[2]], ["app again", process.argv[2]]]) {
   lines += newLines().length;
   let ready = null;
   for (let i = 0; i < 3 && !ready; i += 1) {
@@ -91,7 +92,7 @@ for (const [name, address] of [["app", process.argv[2]], ["iPhone's own", "http:
   if (!shift) { picture(`${name}-no-tap`); console.log(`${name} | no finger reached the page`); continue; }
   const at = { x: Math.round(ready.size[0] / 2), y: Math.round(ready.size[1] / 2) };
   console.log(`${name} | fingers at ${JSON.stringify(at)}, page starts at ${JSON.stringify(shift)}`);
-  rows.push(...await walk({ name, at, heard, plain: name !== "app", put: (fingers) => put(fingers, shift) }));
+  rows.push(...await walk({ name, at, heard, plain: name === "iPhone's own", put: (fingers) => put(fingers, shift) }));
   picture(`${name}-end`);
 }
 plain.close();

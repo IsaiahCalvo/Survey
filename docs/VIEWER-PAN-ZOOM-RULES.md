@@ -67,6 +67,12 @@ the live app driven headless with mouse, touchpad (wheel) and drag input.
    one-finger flick (`resolvePinchEndTransition` in
    `src/utils/mobilePinchGesture.js`). Measured with real touch events:
    project files `phone-polish-eval/zoom-flick/`.
+7. **The page never runs behind the fingers** (KAL-986). A pinch paints its new
+   size in the same frame the fingers moved (`flushSync` in `applyWheelZoom`,
+   `src/components/PdfjsViewerContainer.jsx`); without it the page ran one
+   frame, about 17 ms, late. `.github/workflows/ios-fingers.yml` scores it with
+   two real fingers on an iPhone simulator: label a pull request
+   `ios-fingers`.
 
 ## Where Survey differs from Drawboard, and why
 

@@ -1,4 +1,4 @@
-// The app's own dev server for the simulator run, with measure.js (and
+// The app for the simulator run, from the dev server or a real build, with measure.js (and
 // fingers/page.js) put into the page; what it reports lands in $MEASURE_LOG, one JSON line each.
 import { appendFileSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
@@ -11,6 +11,18 @@ const flags = Object.keys(FEATURE_FLAGS)
   .filter((key) => FEATURE_FLAGS[key].stage === 'rollout' && !FEATURE_FLAGS[key].hidden)
   .map((key) => FLAG_OVERRIDE_PREFIX + key);
 const root = fileURLToPath(new URL('../../', import.meta.url));
+
+// What the page measures lands in the log, from the dev server and from a build.
+const listen = (server) => {
+  server.middlewares.use('/measure', (req, res) => {
+    let body = '';
+    req.on('data', (chunk) => { body += chunk; });
+    req.on('end', () => {
+      if (process.env.MEASURE_LOG) appendFileSync(process.env.MEASURE_LOG, `${body}\n`);
+      res.end('ok');
+    });
+  });
+};
 
 export default async (env) => {
   // Survey's Nightly look and tools, as on the owner's phone.
@@ -27,16 +39,8 @@ ${readFileSync(new URL('./measure.js', import.meta.url), 'utf8')}
 ${readFileSync(new URL('./fingers/page.js', import.meta.url), 'utf8')}`,
         injectTo: 'head-prepend',
       }],
-      configureServer(server) {
-        server.middlewares.use('/measure', (req, res) => {
-          let body = '';
-          req.on('data', (chunk) => { body += chunk; });
-          req.on('end', () => {
-            if (process.env.MEASURE_LOG) appendFileSync(process.env.MEASURE_LOG, `${body}\n`);
-            res.end('ok');
-          });
-        });
-      },
+      configureServer: listen,
+      configurePreviewServer: listen,
     }],
   });
 };
