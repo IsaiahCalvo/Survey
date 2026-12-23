@@ -22,7 +22,7 @@
  */
 
 import { composeColorForPatch } from './annotationData.js';
-import { dashForLineStyle, isDashLineStyle, lineStyleForDash } from './lineStyleOptions.js';
+import { dashForLineStyle, isDashLineStyle, lineStyleForDash, pickedLineStyleData } from './lineStyleOptions.js';
 import { renderPathToSvgAttrs } from './svgPathAttrs.js';
 import { createInkAnnotation, boundsOfCommands } from './paperAnnotationGeometry.js';
 import { createVariableInk } from './productionPaperInk.js';
@@ -208,7 +208,7 @@ const lineStyleOf = (annotation) => {
     && (cloudEngineKindForShape(lower(annotation.type)) || lower(annotation.type) === 'textbox')) {
     return 'cloud';
   }
-  return lineStyleForDash(annotation?.strokeDashArray);
+  return lineStyleForDash(annotation?.strokeDashArray, annotation?.strokeWidth);
 };
 
 /**
@@ -604,7 +604,7 @@ export function applyRestyleChange(annotation, change) {
       if (current.lineStyle === style) return null;
       return mergeData(
         { ...annotation, strokeDashArray: dashForLineStyle(style) },
-        { pdfCloudIntensity: null },
+        { pdfCloudIntensity: null, ...(style === 'solid' ? {} : pickedLineStyleData(annotation)) },
       );
     }
     case 'cloudIntensity': {

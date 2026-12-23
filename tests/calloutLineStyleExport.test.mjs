@@ -115,6 +115,15 @@ test('dotted callout exports the [2 4] dash pattern', async () => {
   }
 });
 
+test('KAL-995: a thick callout leader exports and prints its dash in proportion', async () => {
+  const thick = makeCallout('dashed');
+  thick.style.lineThickness = 8;
+  const bytes = await savePDFWithAnnotationsPdfLib(await makePdfFile(), {}, PAGE_SIZES, null, { returnBytes: true, callouts: [thick] });
+  const lines = (await getAnnotationDicts(bytes)).filter((dict) => dictText(dict, 'Subtype') === 'Line');
+  for (const line of lines) assert.deepEqual(readBsDash(line).dash, [24, 16]);
+  assert.match(await flattenCalloutContent('dashed', 8), /\[24 16\] 0 d/);
+});
+
 test('solid and legacy (absent lineStyle) callouts export with NO /BS — byte-identical legacy shape', async () => {
   for (const style of ['solid', undefined]) {
     const lines = await exportCalloutLinePieces(style);
@@ -140,11 +149,13 @@ test('style.lineStyle rides verbatim in the exported callout metadata blob', asy
 // Print flatten
 // --------------------------------------------------------------------------
 
-async function flattenCalloutContent(lineStyle) {
+async function flattenCalloutContent(lineStyle, lineThickness) {
   const pdfFile = await makePdfFile();
+  const callout = makeCallout(lineStyle);
+  if (lineThickness) callout.style.lineThickness = lineThickness;
   const bytes = await savePDFWithFlattenedRegularAnnotationsForPrint(pdfFile, {}, PAGE_SIZES, {
     returnBytes: true,
-    callouts: [makeCallout(lineStyle)],
+    callouts: [callout],
   });
   const doc = await PDFDocument.load(bytes);
   const page = doc.getPage(0);
