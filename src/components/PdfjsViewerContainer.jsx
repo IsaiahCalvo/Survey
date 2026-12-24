@@ -83,6 +83,9 @@ import PdfjsTextLayer from './PdfjsTextLayer';
 import { getPageViewBase, getPageViewSizes, pageViewEntry, pageViewKey, pageViewUprightKey } from '../utils/pageViewDocument.js';
 import { createPagePreviewSession, decodeKeptPreview } from '../utils/pagePreviewSession.js';
 import { pageThumbWorkerSupported } from '../utils/pageThumbRenderer.js';
+import { createPageDrawPool } from '../utils/pageDrawPool.js';
+import { pagePreviewSource, previewStoreKey } from '../utils/pagePreviewSource.js';
+import { setPageFarDraws } from '../utils/pageFarDraws.js';
 import { destroyPdfDocument } from '../utils/destroyPdfDocument.js';
 import {
   getDocumentMaximumScale,
@@ -127,7 +130,7 @@ import { usePageContinuous, usePageDirection, usePageSpreadMode } from '../utils
 import { computeFitScale, pickCurrentPage, pickCurrentPageInColumns, resolveFitPageLanding } from '../utils/pageNavigationMath.js';
 import { createPageRasterQueue } from '../utils/pageRasterQueue.js';
 import {
-  classifyRaster, pickRasterSource, planThumbPrefetch, resolveWantedRasterScale, thumbRasterScale,
+  classifyRaster, farRasterScale, pageTextIsPickable, pickRasterSource, planThumbPrefetch, resolveWantedRasterScale, thumbRasterScale,
 } from '../utils/pageRasterLod.js';
 import QuietLoading from './QuietLoading.jsx';
 import usePhoneLayout from '../hooks/usePhoneLayout.js';
@@ -162,7 +165,7 @@ import {
   subscribeViewerSideOccluders,
 } from '../utils/viewerSideOverlay.js';
 import { applyUniformLineWeight, isIgnoreLineWeightOn, uniformLineWeightKeySuffix, useIgnoreLineWeight } from '../utils/pdfLineWeight';
-import { rasterDocBasePrefix, rasterDocKey as buildRasterDocKey } from '../utils/pdfRasterDocKey.js';
+import { rasterDocBasePrefix, rasterDocKey as buildRasterDocKey, rasterPageId } from '../utils/pdfRasterDocKey.js';
 
 pdfjsLib.GlobalWorkerOptions.workerSrc = pdfWorker;
 
@@ -573,7 +576,7 @@ function markPageRasterShown(canvas) {
   }
 }
 
-const PdfPageCanvas = memo(function PdfPageCanvas({ pdf, pageIndex, pageW, pageH, renderScale, rotation, onRaster, isMobileSurface, rasterQueue }) {
+const PdfPageCanvas = memo(function PdfPageCanvas({ pdf, pageIndex, pageW, pageH, renderScale, rotation, onRaster, isMobileSurface, rasterQueue, farDraws }) {
   const canvasRef = useRef(null);
   // Redraw when "Ignore PDF line weight" flips (it changes the cache key too).
   const [uniformLines] = useIgnoreLineWeight();
@@ -701,10 +704,52 @@ const PdfPageCanvas = memo(function PdfPageCanvas({ pdf, pageIndex, pageW, pageH
     // so the page in view shared the CPU with its neighbours and a lighter
     // page 2 often finished before page 1.
     let turn = null;
+    let farDraw = null;
+    // Far out, the page drawing workers draw it (utils/pageDrawPool.js), so a
+    // whole set on screen at once never holds up this thread. True once the
+    // page is dealt with; false leaves it to the draw below.
+    const drawFar = async () => {
+      const scale = farRasterScale(pageW, pageH, want);
+      if (!scale || !farDraws?.canDraw(pdf, pageIndex)) return false;
+      const t0 = performance.now();
+      const thumbScale = thumbRasterScale(pageW, pageH);
+      farDraw = farDraws.draw(pdf, pageIndex, { scale, rotation, kind, uniform: isIgnoreLineWeightOn() });
+      const result = await farDraw.promise;
+      const stale = () => cancelled || myGen !== genRef.current;
+      if (!result) return stale();
+      const drawn = document.createElement('canvas');
+      blitRaster(drawn, result.bitmap);
+      pageThumbOffer(pageId, drawn, scale, thumbScale, pageThumbsMaxBytes(isMobileSurface));
+      // Kept even when the zoom has moved on: the next one shrinks it.
+      pageRasterCacheSet(rasterCacheKey(pageId, scale), drawn, maxBytes, scale);
+      // A page that shows something already sharpens once the gesture is over,
+      // like every other draw.
+      if (kind === 'sharpen' && rasterQueue && !stale()) {
+        turn = rasterQueue.request(pageIndex, { kind });
+        await turn.ready;
+      }
+      const canvas = canvasRef.current;
+      if (stale() || !canvas) { turn?.release(); return true; }
+      const quarter = ((rotation % 180) + 180) % 180 !== 0;
+      if (drawn.width) {
+        blitRaster(
+          canvas,
+          drawn,
+          Math.max(1, Math.floor((quarter ? pageH : pageW) * want)),
+          Math.max(1, Math.floor((quarter ? pageW : pageH) * want)),
+        );
+        shownRef.current = { id: pageId, scale: want };
+        markPageRasterShown(canvas);
+        onRaster?.(pageIndex, { ms: Math.round(performance.now() - t0), clamped: tiled });
+      }
+      turn?.release();
+      return Boolean(drawn.width);
+    };
     (async () => {
       let target = null;
       let targetRetained = false;
       try {
+        if (await drawFar()) return;
         const page = await pdf.getPage(pageIndex + 1);
         if (cancelled || myGen !== genRef.current) return;
         // Far out a page draws at no less than its thumbnail scale (the cost
@@ -812,11 +857,12 @@ const PdfPageCanvas = memo(function PdfPageCanvas({ pdf, pageIndex, pageW, pageH
     })();
     return () => {
       cancelled = true;
+      farDraw?.cancel();
       stopWaiting?.();
       if (taskRef.current) { try { taskRef.current.cancel(); } catch { /* noop */ } }
       turn?.release();
     };
-  }, [pdf, pageIndex, pageW, pageH, want, rotation, tiled, onRaster, isMobileSurface, rasterQueue, uniformLines]);
+  }, [pdf, pageIndex, pageW, pageH, want, rotation, tiled, onRaster, isMobileSurface, rasterQueue, farDraws, uniformLines]);
 
   // Hand the page bitmap back when the page leaves the mount window. React
   // clears canvasRef BEFORE this cleanup runs, so the element is captured at
@@ -7294,34 +7340,57 @@ const PdfjsViewerContainer = forwardRef(function PdfjsViewerContainer({
     };
   }, [goToPage, focusPageRect, zoomToScale, glideZoomTo, applyAnchoredScale, getThumbnailDataUrl]);
 
-  // Page previews kept on the device and drawn on their own thread
-  // (utils/pagePreviewSession.js, 2026-11-09). A reopened file shows every
-  // page's preview at once; a new one gets them from the preview worker
-  // beside the page draws, instead of in line with them on this thread
-  // (heavy sheets: ~1-3 s each, so pages scrolled into view right after
-  // opening stayed white). Phones, small computers and files the worker
-  // cannot open keep the in-line prefetch below.
+  // Page previews kept on the device and drawn on their own threads
+  // (utils/pagePreviewSession.js 2026-11-09, utils/pageDrawPool.js KAL-1002).
+  // A reopened file shows every page's preview at once; a new one gets them
+  // from the page drawing workers beside the page draws, instead of in line
+  // with them on this thread (heavy sheets: ~1-3 s each, so pages scrolled
+  // into view right after opening stayed white). The same workers draw the
+  // pages on screen while they are small (PdfPageCanvas drawFar). Phones,
+  // small computers and files the workers cannot open keep the in-line
+  // prefetch below.
   const [previewWorker, setPreviewWorker] = useState('off'); // 'pending' | 'on' | 'off'
-  const previewSessionRef = useRef(null);
-  useEffect(() => () => { previewSessionRef.current?.stop(); previewSessionRef.current = null; }, []);
+  // { canDraw, draw, preview } once a file's bytes are here; a new object for
+  // each file that joins, so pages waiting on this thread move over.
+  const [farDraws, setFarDraws] = useState(null);
+  const previewKitRef = useRef(null); // { sessions: Map<doc, session>, pool }
+  useEffect(() => () => {
+    const kit = previewKitRef.current;
+    previewKitRef.current = null;
+    kit?.sessions.forEach((session) => session.stop());
+    kit?.pool?.stop();
+  }, []);
   useEffect(() => {
     const pdf = pdfRef.current;
     if (!pdf || pageSizes.length === 0) return undefined;
-    const base = getPageViewBase(pdf);
-    let session = previewSessionRef.current;
-    if (!session || session.base !== base) {
-      session?.stop();
-      const useWorker = !isMobileSurface && pageThumbWorkerSupported();
+    const useWorker = !isMobileSurface && pageThumbWorkerSupported();
+    if (!previewKitRef.current) {
+      previewKitRef.current = {
+        sessions: new Map(),
+        pool: useWorker ? createPageDrawPool({
+          rendererOptions: {
+            workerSrc: new URL(pdfWorker, window.location.href).href,
+            options: pdfjsAssetOptions(pdfjsLib),
+          },
+        }) : null,
+      };
+    }
+    const { sessions, pool } = previewKitRef.current;
+    const fileKey = (doc) => rasterDocBasePrefix(doc);
+    // One session per file: a set can come from several (pagePreviewSource).
+    const sources = pageSizes.map((_, index) => pagePreviewSource(pdf, index));
+    const docs = new Set(sources.map((source) => source?.doc).filter(Boolean));
+    for (const [doc, session] of sessions) {
+      if (docs.has(doc)) continue;
+      session.stop();
+      sessions.delete(doc);
+      pool?.removeFile(fileKey(doc));
+    }
+    for (const doc of docs) {
+      if (sessions.has(doc)) continue;
       const source = latestActiveSourceRef.current;
       const sourceBytes = source instanceof Uint8Array || source instanceof ArrayBuffer ? source : null;
-      session = createPagePreviewSession(base, {
-        source: sourceBytes,
-        useWorker,
-        workerSrc: new URL(pdfWorker, window.location.href).href,
-        assetOptions: pdfjsAssetOptions(pdfjsLib),
-      });
-      session.base = base;
-      previewSessionRef.current = session;
+      sessions.set(doc, createPagePreviewSession(doc, { source: sourceBytes, onDevice: pdf.keepPreviews !== false }));
       // 'pending' (in-line prefetch held) only when the bytes are here now: a
       // streamed file's worker waits for the whole download (up to 30 s), and
       // the in-line prefetch covers that wait until the worker says 'on'.
@@ -7330,81 +7399,124 @@ const PdfjsViewerContainer = forwardRef(function PdfjsViewerContainer({
     let cancelled = false;
     const docKey = rasterDocKey(pdf);
     const maxBytes = pageThumbsMaxBytes(isMobileSurface);
-    const pageKeyOf = (index) => `${pageViewKey(pdf, index)}:r${rotation}`;
-    const pageIdOf = (index) => `${docKey}:${pageKeyOf(index)}`;
-    const indexByKey = new Map();
-    for (let index = 0; index < pageSizes.length; index += 1) indexByKey.set(pageKeyOf(index), index);
-    // Every new preview of this file is kept for the next open.
+    const pageIdOf = (index) => `${docKey}:${pageViewKey(pdf, index)}:r${rotation}`;
+    const indexByPageId = new Map();
+    for (let index = 0; index < pageSizes.length; index += 1) indexByPageId.set(pageIdOf(index), index);
+    const focusIndex = () => Math.max(0, (currentPageRef.current || 1) - 1);
+    // Pages on screen first, then the nearest the reader.
+    const rankOf = (index) => {
+      const [first, last] = visiblePageRangeRef.current;
+      const onScreen = first < 0 || (index >= first && index <= last);
+      return (onScreen ? 0 : 1e6) + Math.abs(index - focusIndex());
+    };
+    // Pages a worker is drawing for the screen: each leaves a preview too.
+    const asked = new Map();
+    const api = {
+      preview: (doc, index) => pageThumbGet(rasterPageId(doc, index, 0)),
+      canDraw: (doc, index) => {
+        const source = pagePreviewSource(doc, index);
+        return Boolean(source && pool?.hasFile(fileKey(source.doc)));
+      },
+      draw: (doc, index, { scale, rotation: turn = 0, ...rest }) => {
+        const source = pagePreviewSource(doc, index);
+        if (!source || !pool) return { promise: Promise.resolve(null), cancel() {} };
+        const job = pool.draw({
+          rank: () => rankOf(index),
+          ...rest,
+          file: fileKey(source.doc),
+          pageNumber: source.page,
+          scale,
+          rotation: (source.rot + turn + 360) % 360,
+        });
+        if (rest.kind !== 'prefetch') {
+          asked.set(index, (asked.get(index) || 0) + 1);
+          job.promise.then(() => {
+            asked.set(index, asked.get(index) - 1);
+            // After the page has kept its preview.
+            setTimeout(drawMissing, 0);
+          });
+        }
+        return job;
+      },
+    };
+    if (pool) setPageFarDraws(pdf, api);
+    // Every new preview of this set is kept for the next open.
     const keepNew = (pageId, entry, meta) => {
-      if (meta?.fromDevice || !pageId.startsWith(`${docKey}:`)) return;
-      const pageKey = pageId.slice(docKey.length + 1);
-      if (!indexByKey.has(pageKey)) return;
-      session.keep(pageKey, { canvas: entry.canvas, blob: meta?.blob || null, scale: entry.scale });
+      if (meta?.fromDevice) return;
+      const source = sources[indexByPageId.get(pageId)];
+      if (!source) return;
+      sessions.get(source.doc)?.keep(previewStoreKey(source, rotation), { canvas: entry.canvas, blob: meta?.blob || null, scale: entry.scale });
     };
     PAGE_THUMB_LISTENERS.add(keepNew);
     const plan = () => planThumbPrefetch(pageSizes, {
-      focus: Math.max(0, (currentPageRef.current || 1) - 1),
+      focus: focusIndex(),
       maxBytes: maxBytes * 0.8,
       skip: (index) => Boolean(pageThumbGet(pageIdOf(index))),
     });
-    (async () => {
-      // 1. Previews kept on the device, nearest the reader first.
+    // 1. Previews kept on the device, nearest the reader first.
+    const showKept = async (doc, session) => {
       const kept = await session.kept();
-      if (cancelled || session.stopped) return;
-      if (kept.length) {
-        const byKey = new Map(kept.map((row) => [row.pageKey, row]));
-        const order = plan().filter((index) => byKey.has(pageKeyOf(index)));
-        for (let at = 0; at < order.length && !cancelled; at += 8) {
-          const chunk = order.slice(at, at + 8);
-          const bitmaps = await Promise.all(chunk.map((index) => decodeKeptPreview(byKey.get(pageKeyOf(index)))));
-          bitmaps.forEach((bitmap, k) => {
-            if (!bitmap) return;
-            const { scale } = byKey.get(pageKeyOf(chunk[k]));
-            if (!cancelled && scale > 0) pageThumbOffer(pageIdOf(chunk[k]), bitmap, scale, scale, maxBytes, { fromDevice: true });
-            try { bitmap.close?.(); } catch { /* noop */ }
-          });
-        }
+      if (cancelled || !kept.length) return;
+      const byKey = new Map(kept.map((row) => [row.pageKey, row]));
+      const rowOf = (index) => (sources[index]?.doc === doc ? byKey.get(previewStoreKey(sources[index], rotation)) : null);
+      const order = plan().filter(rowOf);
+      for (let at = 0; at < order.length && !cancelled; at += 8) {
+        const chunk = order.slice(at, at + 8);
+        const bitmaps = await Promise.all(chunk.map((index) => decodeKeptPreview(rowOf(index))));
+        bitmaps.forEach((bitmap, k) => {
+          if (!bitmap) return;
+          const { scale } = rowOf(chunk[k]);
+          if (!cancelled && scale > 0) pageThumbOffer(pageIdOf(chunk[k]), bitmap, scale, scale, maxBytes, { fromDevice: true });
+          try { bitmap.close?.(); } catch { /* noop */ }
+        });
       }
-      // 2. The rest from the preview worker, nearest the reader first.
-      const failed = new Set();
-      const done = () => {
-        // Every preview drawn (or the worker keeps failing): end the worker
-        // and let the in-line prefetch cover any page that still lacks one.
-        session.releaseRenderer();
-        if (previewSessionRef.current === session) setPreviewWorker('off');
-      };
-      const missing = () => plan().find((i) => !failed.has(i) && !pageViewEntry(pdf, i + 1)?.blank);
-      if (cancelled || session.stopped) return;
-      if (missing() == null) { done(); return; }
-      const renderer = await session.renderer();
-      if (cancelled || session.stopped) return;
-      if (!renderer) { done(); return; }
-      if (previewSessionRef.current === session) setPreviewWorker('on');
-      for (;;) {
-        if (cancelled || session.stopped) return;
-        const index = missing();
-        if (index == null) { done(); return; }
-        const entry = pageViewEntry(pdf, index + 1);
-        const size = pageSizes[index];
-        const thumbScale = thumbRasterScale(size?.w, size?.h);
+    };
+    // 2. The rest from the workers, a few at a time, nearest the reader first.
+    const drawing = new Set();
+    const failed = new Set();
+    let opening = docs.size;
+    const drawMissing = () => {
+      if (cancelled) return;
+      const missing = pool && !pool.dead && failed.size < 3
+        ? plan().filter((i) => !failed.has(i) && !drawing.has(i) && !asked.get(i) && api.canDraw(pdf, i))
+        : [];
+      // One worker is left for a page that comes on screen.
+      const room = Math.max(1, (pool?.size() || 1) - 1) - drawing.size;
+      missing.slice(0, Math.max(0, room)).forEach((index) => {
+        drawing.add(index);
         const pageId = pageIdOf(index);
-        if (!entry || !(thumbScale > 0)) { failed.add(index); continue; }
-        const result = await renderer.render(entry.src, thumbScale, (entry.rot || 0) + rotation);
-        if (!result) {
-          // A page the worker cannot draw is left to the viewer's own draw.
-          failed.add(index);
-          if (failed.size >= 3) { done(); return; }
-          continue;
+        const thumbScale = thumbRasterScale(pageSizes[index]?.w, pageSizes[index]?.h);
+        api.draw(pdf, index, { scale: thumbScale, rotation, kind: 'prefetch', encode: true }).promise.then((result) => {
+          drawing.delete(index);
+          // A page the workers cannot draw is left to the viewer's own draw.
+          if (!result) failed.add(index);
+          else if (!cancelled && !pageThumbGet(pageId)) {
+            pageThumbOffer(pageId, result.bitmap, thumbScale, thumbScale, maxBytes, { blob: result.blob });
+          }
+          drawMissing();
+        });
+      });
+      // Every preview drawn (or the workers keep failing): the in-line
+      // prefetch covers any page that still lacks one.
+      if (!opening && !drawing.size && ![...asked.values()].some(Boolean)) setPreviewWorker('off');
+    };
+    for (const [doc, session] of sessions) {
+      showKept(doc, session).catch(() => { /* none kept */ }).then(async () => {
+        const bytes = pool ? await session.drawBytes() : null;
+        if (cancelled || session.stopped) return;
+        opening -= 1;
+        if (bytes) {
+          pool.addFile(fileKey(doc), bytes);
+          setPreviewWorker('on');
+          setFarDraws({ ...api });
         }
-        if (!cancelled && !pageThumbGet(pageId)) {
-          pageThumbOffer(pageId, result.bitmap, thumbScale, thumbScale, maxBytes, { blob: result.blob });
-        }
-        try { result.bitmap.close?.(); } catch { /* noop */ }
-      }
-    })().catch(() => { /* a closed document */ });
+        drawMissing();
+      });
+    }
     return () => {
       cancelled = true;
       PAGE_THUMB_LISTENERS.delete(keepNew);
+      setPageFarDraws(pdf, null);
     };
   }, [pageSizes, rotation, isMobileSurface]);
 
@@ -7679,6 +7791,7 @@ const PdfjsViewerContainer = forwardRef(function PdfjsViewerContainer({
               onRaster={onRaster}
               isMobileSurface={isMobileSurface}
               rasterQueue={rasterQueueRef.current}
+              farDraws={farDraws}
             />
             <DetailTile
               pdf={pdfRef.current}
@@ -7692,7 +7805,7 @@ const PdfjsViewerContainer = forwardRef(function PdfjsViewerContainer({
               scrollerRef={scrollerRef}
               isMobileSurface={isMobileSurface}
             />
-            {(textSelectionLayerActive || panTextHoverSelect) && (
+            {(textSelectionLayerActive || panTextHoverSelect) && pageTextIsPickable(s.w, s.h, scale, isMobileSurface) && (
               <PdfjsTextLayer
                 pdf={pdfRef.current}
                 pageNumber={i + 1}
@@ -7722,7 +7835,7 @@ const PdfjsViewerContainer = forwardRef(function PdfjsViewerContainer({
     );
   }), [pageSizes, layout, scale, range, pageTransformations, viewerId, isMobileSurface, phoneLayout, onRaster, rotation,
     textSelectionLayerActive, textSelectionLayerInteractive, panTextHoverSelect, onTextAvailability, tileLiveZoomSignal,
-    getPageLeftAtScale]);
+    getPageLeftAtScale, farDraws]);
 
   const scrollbarPreviewMetrics = livePreview ? (() => {
     const targetScale = livePreview.targetScale;

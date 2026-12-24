@@ -97,6 +97,23 @@ export function thumbRasterScale(pageW, pageH, longSide = THUMB_LONG_SIDE) {
   return side > 0 ? longSide / side : 0;
 }
 
+// ---- far-out pages: drawn off the main thread --------------------------------
+// Owner 2026-12-24 (KAL-1002: the whole set in a grid must not hold up the
+// rails). A page this small on screen (longest side, device pixels) is drawn
+// by the page drawing workers (utils/pageDrawPool.js), at the next step up:
+// a page costs the same to draw at any size, and zooming within a step then
+// only shrinks the bitmap it has.
+export const FAR_DRAW_LONG_SIDES = [THUMB_LONG_SIDE, 512, 1024];
+
+// Raster scale to draw a far-out page at, or 0 when `want` (device px per
+// point) is too sharp for a far draw.
+export function farRasterScale(pageW, pageH, want) {
+  const side = Math.max(Number(pageW) || 0, Number(pageH) || 0);
+  if (!(side > 0) || !(Number(want) > 0)) return 0;
+  const long = FAR_DRAW_LONG_SIDES.find((step) => step >= want * side * 0.999);
+  return long ? long / side : 0;
+}
+
 // Bytes of a page's thumbnail (RGBA).
 export function thumbBytes(pageW, pageH, longSide = THUMB_LONG_SIDE) {
   const s = thumbRasterScale(pageW, pageH, longSide);
@@ -123,4 +140,14 @@ export function planThumbPrefetch(sizes, { focus = 0, maxBytes = Infinity, skip 
     }
   }
   return out;
+}
+
+/**
+ * Whether a page is shown big enough to pick its words. A sheet in a whole set
+ * grid is not, and laying out the words of 99 sheets nobody can read held the
+ * page for 27 s (KAL-1002). A phone fits a whole sheet in less.
+ */
+export function pageTextIsPickable(pageW, pageH, scale, isPhone = false) {
+  const side = Math.max(Number(pageW) || 0, Number(pageH) || 0) * (Number(scale) || 0);
+  return side >= (isPhone ? 160 : 400);
 }
