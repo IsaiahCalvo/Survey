@@ -1,6 +1,7 @@
 // KAL-1005: the same walk through another way in updates its files and photos,
 // says which devices are gone, and puts each photo on its own device.
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import * as Y from 'yjs';
 import { PDFDocument } from 'pdf-lib';
@@ -187,4 +188,11 @@ test('the Project is read once: its files\' markers and the Templates on them', 
   assert.deepEqual(opened, ['d1']);
   assert.equal(here.files[0].markers.a.suiteId, 'd1');
   assert.deepEqual([...here.linkedTemplates], [['t1', 'd1']]);
+});
+
+test('a new try takes the last failure off the screen', () => {
+  // It tries again by itself when the signal is back, so nobody presses Retry on the old message.
+  const home = readFileSync(new URL('../src/Dashboard.jsx', import.meta.url), 'utf8');
+  assert.match(home, /dismissToast\(SHARED_JOB_FAILED\);\s*showToast\('Importing the shared job…', 'info'\);/);
+  assert.match(home, /failureWords\('Could not import the shared job\.', error\), 'error', \{\s*id: SHARED_JOB_FAILED,/);
 });

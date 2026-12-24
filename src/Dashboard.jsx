@@ -73,7 +73,7 @@ import { purgeAnnotationDoc } from './services/annotationDocPurge.js';
 import { lockDocument, unlockDocument } from './services/documentLockService.js';
 import { resolveDocumentMetadata } from './services/documentMetadataResolver.js';
 import { perfUpload } from './utils/performanceLogger';
-import { showToast } from './utils/toast';
+import { dismissToast, showToast } from './utils/toast';
 import { isNativeApp } from './utils/proLock.js';
 import { isElectronApp } from './utils/layoutMode.js';
 import { isPurchaseUiHidden } from './utils/accountPlatform';
@@ -2875,6 +2875,7 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
     input.click();
   };
 
+  const SHARED_JOB_FAILED = 'shared-job-failed';
   const receivedTransfer = useRef(null);
   const [transferRetry, setTransferRetry] = useState(0);
   useEffect(() => {
@@ -2898,6 +2899,8 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
       open(prior.documentId);
       return;
     }
+    // It also tries again by itself once the lists load again (the signal is back): the last failure is over then.
+    dismissToast(SHARED_JOB_FAILED);
     showToast('Importing the shared job…', 'info');
     const receive = async () => {
       const { bytes, transfer } = await downloadSuiteTransfer({ client: supabase, ...link });
@@ -2916,6 +2919,7 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
       if (receivedTransfer.current !== link.transferId) return;
       receivedTransfer.current = null;
       showToast(failureWords('Could not import the shared job.', error), 'error', {
+        id: SHARED_JOB_FAILED,
         action: { label: 'Retry', onClick: () => setTransferRetry((attempt) => attempt + 1) },
       });
     });
