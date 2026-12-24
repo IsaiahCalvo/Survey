@@ -135,6 +135,11 @@ export const supabase = {
     `import { withUpgradeHint } from ${JSON.stringify(pathToFileURL(path.join(repoRoot, 'src/utils/accountPlatform.js')).href)};`,
   );
 
+  source = replaceOrThrow(
+    source,
+    "from '../utils/failureWords.js'",
+    `from ${JSON.stringify(new URL('../src/utils/failureWords.js', import.meta.url).href)}`,
+  );
   const modulePath = path.join(tempDir, 'useSubscriptionLimits.mjs');
   await writeFile(modulePath, source);
   const mod = await import(pathToFileURL(modulePath).href);
@@ -247,7 +252,7 @@ test('an RPC failure surfaces an error instead of silently falling back to the c
 
   const hook = latest();
   assert.equal(hook.loading, false);
-  assert.equal(hook.error, 'boom', 'the RPC failure must be surfaced to the UI');
+  assert.equal(hook.error, 'Could not load usage. Try again.', 'the RPC failure must be surfaced to the UI');
 
   // Stays at the zero default. Showing the known-wrong counter would be worse
   // than showing an error: the user cannot tell a stale meter from a broken one.

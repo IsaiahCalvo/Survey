@@ -33,6 +33,7 @@ import {
   normalizePageSelection,
   rotatePages,
 } from '../utils/pageSelectionOperations.js';
+import { failureReason, failureWords } from '../utils/failureWords.js';
 
 // Short: long enough that a burst of taps (move down, move down, ...) becomes
 // one rewrite, short enough that the upload starts right away.
@@ -194,7 +195,7 @@ export function usePageOperations({
       ? first.operation.operations?.[0]?.type
       : first.operation?.type] || 'change';
     const what = records.length > 1 ? 'the last page changes' : `the page ${verb}`;
-    showToast(`Couldn't save ${what}, so it was undone. ${error?.message || ''}`.trim(), 'error');
+    showToast(`Couldn't save ${what}, so it was undone. ${failureReason(error)}`, 'error');
   }, []);
 
   // Write every pending operation into the PDF bytes in one pdf-lib pass and
@@ -454,7 +455,7 @@ export function usePageOperations({
       return true;
     } catch (error) {
       console.error(`Error ${errorVerb} page:`, error);
-      showToast(`Error ${errorVerb} page: ${error.message}`, 'error');
+      showToast(failureWords(`Error ${errorVerb} page`, error, { alwaysSay: true }), 'error');
       return false;
     }
   }, [applyPageView, blocked, commitPageState, getPageSize, getPageState, onUpdatePDFFile, publishStatus, recordsMode, scheduleFlush]);

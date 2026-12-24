@@ -17,6 +17,7 @@ import { pdfByteCache } from './pdfByteCache.js';
 import { purgeAnnotationDoc } from './annotationDocPurge.js';
 import { normalizeDocumentItem } from './archiveContract';
 import { purgeWithSurveyMedia, survivingDocumentsFinder } from './surveyMediaPurge.js';
+import { failureReason } from '../utils/failureWords.js';
 
 // file_size and page_count feed the Archive preview pane, which mirrors the
 // Documents ledger's preview: you should be able to tell WHICH file you are
@@ -48,7 +49,7 @@ async function callArchiveRpc(fn, args, noun) {
   const { data, error } = await supabase.rpc(fn, args);
   if (error) {
     console.error(`[KAL-428] ${fn} failed:`, error);
-    return { success: false, error: error.message };
+    return { success: false, error: failureReason(error) };
   }
   if (!data || data.ok !== true) {
     const reason = data?.reason || 'unknown';

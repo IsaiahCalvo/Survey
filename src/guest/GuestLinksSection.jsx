@@ -18,6 +18,7 @@ import {
   revokeGuestLink,
 } from '../services/guestLinks.js';
 import './guestLinks.css';
+import { failureWords } from '../utils/failureWords.js';
 
 const ROLE_OPTIONS = [
   { value: 'viewer', label: 'Can view' },
@@ -43,7 +44,7 @@ export default function GuestLinksSection({ client, documentId, onLiveCount }) {
     try {
       setLinks(await listGuestLinks(client, documentId));
     } catch (err) {
-      setError(err.message);
+      setError(failureWords('Could not load the guest links', err));
     }
   }, [client, documentId]);
 
@@ -71,7 +72,7 @@ export default function GuestLinksSection({ client, documentId, onLiveCount }) {
       setMade({ id: link.id, url, copied: result.ok, hasPassword: Boolean(pw) });
       await refresh();
     } catch (err) {
-      setError(err.message);
+      setError(failureWords('Could not make the guest link', err));
     } finally {
       setBusy(false);
     }
@@ -85,7 +86,7 @@ export default function GuestLinksSection({ client, documentId, onLiveCount }) {
       if (made?.id === id) setMade(null);
       await refresh();
     } catch (err) {
-      setError(err.message);
+      setError(failureWords('Could not turn the link off', err));
     } finally {
       setBusy(false);
     }

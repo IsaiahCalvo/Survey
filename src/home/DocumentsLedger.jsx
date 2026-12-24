@@ -9,6 +9,7 @@
    without changing the layout.
 */
 import { useState, useMemo, useEffect, useLayoutEffect, useRef, useCallback } from 'react';
+import { searchedFor } from '../components/ClearSearch.jsx';
 import useStaysForExit from '../hooks/useStaysForExit.js';
 import { MOTION_MS, prefersReducedMotion } from '../utils/motion.js';
 import { isFeatureOn } from '../featureFlags.js';
@@ -1635,7 +1636,7 @@ export default function DocumentsLedger({
       };
     }
     if (search.trim()) {
-      return { icon: 'search', line: 'No documents match your search', secondaryLabel: 'Clear search', onSecondary: () => setSearch('') };
+      return { icon: 'search', line: 'No documents match your search', description: searchedFor(search), secondaryLabel: 'Clear search', onSecondary: () => setSearch('') };
     }
     if (extrasOn && tagFilter) {
       // #2400: "label", as everywhere in this feature (Tag is a device's name).

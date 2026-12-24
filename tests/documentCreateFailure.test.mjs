@@ -39,10 +39,10 @@ test('a refusal in someone else’s project names the permission, never "Reload"
   assert.doesNotMatch(own.text, /reload/i);
 });
 
-test('other failures keep their own reason', async () => {
+test('other failures say why in plain words', async () => {
   const out = await documentCreateFailure({ message: 'Failed to fetch' }, { client: client({ limit: 5, count: 5 }), userId: 'u1' });
   assert.equal(out.limit, false);
-  assert.match(out.text, /Failed to fetch/);
+  assert.equal(out.text, 'Couldn’t save the document to the cloud. We can’t reach the server. Check your connection and try again.');
 });
 
 test('both upload paths in Dashboard use it', () => {

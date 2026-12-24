@@ -1,3 +1,5 @@
+import { failureReason } from './failureWords.js';
+
 // A server's or parser's own words never reach a toast (#2545): "Unterminated
 // string in JSON at position 10", a raw response body, "duplicate key value
 // violates unique constraint ...". Our own sentences pass through as they are.
@@ -14,5 +16,5 @@ export function isRawError(message) {
 }
 
 export function plainRequestError(message) {
-  return isRawError(message) ? 'Try again.' : String(message);
+  return isRawError(message) ? 'Try again.' : failureReason(String(message));
 }

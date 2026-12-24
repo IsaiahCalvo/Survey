@@ -98,7 +98,9 @@ const inviteEmailFailureMessage = (result, { completedAction, retryInstruction }
   result?.deliveryUncertain || result?.retryable === false
     ? \`\${completedAction}, but we couldn't confirm the email was sent.\`
     : \`\${completedAction}, but the email didn't send. \${retryInstruction}\`;`,
-    );
+    )
+    .replace("'../utils/failureWords.js'", JSON.stringify(new URL('../src/utils/failureWords.js', import.meta.url).href))
+    .replace("'./inviteCheckStatus.js'", JSON.stringify(new URL('../src/services/inviteCheckStatus.js', import.meta.url).href));
 
   try {
     return await import(`data:text/javascript;base64,${Buffer.from(source).toString('base64')}`);

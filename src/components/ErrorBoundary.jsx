@@ -12,6 +12,7 @@ import { COLORS, TYPOGRAPHY, BORDERS } from '../theme';
 import Icon from '../Icons';
 import { serializeErrorForLog, formatErrorForDisplay } from './errorBoundarySerialize';
 import { recordReactCrash } from '../utils/crashLog';
+import { copyTextToClipboard } from '../utils/clipboard.js';
 
 /**
  * ErrorBoundary - Catches errors in child components and displays fallback UI
@@ -23,6 +24,8 @@ class ErrorBoundary extends React.Component {
       hasError: false,
       error: null,
       errorInfo: null,
+      code: null,
+      copied: false,
     };
   }
 
@@ -33,12 +36,21 @@ class ErrorBoundary extends React.Component {
   componentDidCatch(error, errorInfo) {
     console.error('ErrorBoundary caught an error:', serializeErrorForLog(error), errorInfo);
     // Kept on this device for Settings -> Crash reports.
-    try { recordReactCrash(error, errorInfo?.componentStack); } catch { /* never throw from here */ }
+    // Its id goes to the server with the report, so the code on screen finds it.
+    let code = null;
+    try { code = recordReactCrash(error, errorInfo?.componentStack)?.id || null; } catch { /* never throw from here */ }
     this.setState({
       error,
       errorInfo,
+      code,
+      copied: false,
     });
   }
+
+  copyCode = async () => {
+    const { ok } = await copyTextToClipboard(this.state.code, { surface: 'crash_code' });
+    if (ok) this.setState({ copied: true });
+  };
 
   handleReset = () => {
     this.setState({
@@ -99,7 +111,7 @@ class ErrorBoundary extends React.Component {
                 textAlign: 'center',
               }}
             >
-              Oops! Something went wrong
+              Survey ran into a problem
             </h1>
 
             {/* Description */}
@@ -112,9 +124,32 @@ class ErrorBoundary extends React.Component {
                 lineHeight: TYPOGRAPHY.lineHeight.normal,
               }}
             >
-              The application encountered an unexpected error. You can try reloading the
-              page or returning to the home screen.
+              This is our fault, not yours. Work you already saved is safe. Reload the
+              page to carry on.
             </p>
+
+            {this.state.code && (
+              <p
+                style={{
+                  margin: '0 0 24px 0',
+                  display: 'flex',
+                  flexWrap: 'wrap',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  gap: '10px',
+                  fontSize: TYPOGRAPHY.fontSize.base,
+                  color: COLORS.text.muted,
+                }}
+              >
+                <span>
+                  If it keeps happening, send us this code:{' '}
+                  <span data-crash-code="" style={{ fontFamily: TYPOGRAPHY.fontFamily.mono, color: COLORS.text.secondary, userSelect: 'all' }}>{this.state.code}</span>
+                </span>
+                <button type="button" className="hub-btn" style={{ minWidth: 96, justifyContent: 'center' }} onClick={this.copyCode}>
+                  {this.state.copied ? 'Copied' : 'Copy code'}
+                </button>
+              </p>
+            )}
 
             {/* Error Details (collapsible) */}
             {this.state.error && (

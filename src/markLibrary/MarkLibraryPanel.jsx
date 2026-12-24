@@ -23,6 +23,7 @@
  * it. They are read-only here.
  */
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import ClearSearch from '../components/ClearSearch.jsx';
 import { createPortal } from 'react-dom';
 import Icon from '../Icons.jsx';
 import { useTooltip } from '../components/Tooltip.jsx';
@@ -513,7 +514,7 @@ export default function MarkLibraryPanel({ phone = false, headActionsHost = null
         </div>
       )}
       <div className={`mark-library__body${stampsTab ? ' mark-library__body--stamps' : ''}`}>
-        {visible.length === 0 ? <p className="mark-library__empty">{emptyText}</p> : groups.map((group) => (
+        {visible.length === 0 ? <p className="mark-library__empty">{emptyText}{items.length > 0 && <ClearSearch query={query} onClear={() => setQuery('')} center />}</p> : groups.map((group) => (
           <section key={group.tag ?? '__all__'} className="mark-library__group">
             {group.tag !== undefined && <h3 className="mark-library__group-title">{group.tag ?? 'No label'}</h3>}
             <div className={`mark-library__grid mark-library__grid--${layout}`}>

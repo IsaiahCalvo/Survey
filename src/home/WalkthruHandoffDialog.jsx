@@ -29,6 +29,7 @@ import {
 import '../components/PdfToolsDialog.css';
 import '../components/ExportPdfDialog.css';
 import './WalkthruHandoffDialog.css';
+import { failureWords } from '../utils/failureWords.js';
 
 const plural = (n, one, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
 
@@ -102,11 +103,11 @@ export default function WalkthruHandoffDialog({
   }, []);
 
   useEffect(() => {
-    if (fromJob) return;
+    if (fromJob || walks !== null) return;
     listWalksRef.current(supabase)
       .then((list) => { if (alive.current) setWalks(list); })
-      .catch((err) => { if (alive.current) { setWalks([]); setError(err?.message || String(err)); } });
-  }, [supabase, fromJob]);
+      .catch((err) => { if (alive.current) { setWalks('failed'); setError(failureWords('Could not load your walks', err)); } });
+  }, [supabase, fromJob, walks]);
 
   useEffect(() => {
     if (fromJob) return;
@@ -115,7 +116,7 @@ export default function WalkthruHandoffDialog({
     if (!walkId) return;
     readWalkRef.current(supabase, walkId)
       .then((w) => { if (alive.current) setWalk(w); })
-      .catch((err) => { if (alive.current) setError(err?.message || String(err)); });
+      .catch((err) => { if (alive.current) setError(failureWords('Could not open that walk', err)); });
   }, [walkId, supabase, fromJob]);
 
   const pickJob = async (file) => {
@@ -130,7 +131,7 @@ export default function WalkthruHandoffDialog({
       setWalk(job);
       setWalkId(`job:${file.name}:${file.size}:${file.lastModified || 0}`);
     } catch (err) {
-      if (alive.current) { setJobName(''); setError(err?.message || String(err)); }
+      if (alive.current) { setJobName(''); setError(failureWords('Could not open that job file', err)); }
     }
   };
 
@@ -180,7 +181,7 @@ export default function WalkthruHandoffDialog({
       const categoryId = await onAddCategory({ template, moduleId, name: row.name });
       if (alive.current && categoryId) setPicks((p) => ({ ...p, [row.nodeTypeId]: categoryId }));
     } catch (err) {
-      if (alive.current) setError(err?.message || String(err));
+      if (alive.current) setError(failureWords('Could not add the Category', err));
     } finally {
       if (alive.current) setAdding(null);
     }
@@ -202,13 +203,13 @@ export default function WalkthruHandoffDialog({
       const out = await onSend({ walk, template, moduleId, categoryFor, links });
       if (alive.current) setResult(out);
     } catch (err) {
-      if (alive.current) setError(err?.message || String(err));
+      if (alive.current) setError(failureWords('Could not send the walk', err));
     } finally {
       if (alive.current) setBusy(false);
     }
   };
 
-  const walkOptions = (walks || []).map((w) => ({ value: w.id, label: w.name || 'Untitled walk', detail: w.address || undefined }));
+  const walkOptions = (Array.isArray(walks) ? walks : []).map((w) => ({ value: w.id, label: w.name || 'Untitled walk', detail: w.address || undefined }));
   const templateOptions = templates.map((t) => ({ value: t.id, label: t.name || 'Untitled template' }));
   const moduleOptions = modulesOf(template).map((m) => ({ value: m.id, label: m.name || 'Module' }));
   const linkOptions = [
@@ -303,6 +304,8 @@ export default function WalkthruHandoffDialog({
               <span className="xpdf-label">Walk</span>
               {walks === null
                 ? <span role="status"><Spinner size={14} color="currentColor" /> Finding your walks…</span>
+                : walks === 'failed'
+                  ? <button type="button" className="hub-btn" onClick={() => { setError(''); setWalks(null); }}>Try again</button>
                 : walkOptions.length === 0
                   ? <span>No Walkthru walks on this account yet.</span>
                   : <ValueSelect label="Walk" value={walkId} options={walkOptions} placeholder="Pick a walk" onChange={setWalkId} disabled={busy} />}

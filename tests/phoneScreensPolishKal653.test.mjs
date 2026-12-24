@@ -94,5 +94,5 @@ test('entering select mode does not push the select button or the avatar down', 
 
 test('Templates says "no match" with the same plain line as Documents and Projects', () => {
   const templates = read('src/home/TemplatesEditor.jsx');
-  assert.match(templates, /visibleTemplates\.length === 0 && rich\.length > 0 \? \([\s\S]{0,300}<div className="meta" style=\{\{ padding: '24px 16px', fontSize: 12 \}\}>No templates match your search\.<\/div>/);
+  assert.match(templates, /visibleTemplates\.length === 0 && rich\.length > 0 \? \([\s\S]{0,300}<div className="meta" style=\{\{ padding: '24px 16px', fontSize: 12 \}\}>No templates match your search\.<ClearSearch query=\{search\} onClear=\{\(\) => setSearch\(''\)\} \/><\/div>/);
 });

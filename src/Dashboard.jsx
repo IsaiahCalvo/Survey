@@ -27,7 +27,7 @@ import NewDocumentDialog from './home/NewDocumentDialog.jsx';
 import DialogCard from './components/DialogCard.jsx';
 import ValueSelect from './components/ValueSelect.jsx';
 import CreateProjectModal from './home/CreateProjectModal';
-import { isRawError } from './utils/plainRequestError.js';
+import { failureWords } from './utils/failureWords.js';
 import { DOCUMENT_NAME_MAX, DOCUMENT_NAME_TOO_LONG, renamedDocumentName } from './home/documentNameRules.js';
 import { cleanProjectName, documentRenameProblem, freeCopyName, isNameTooLongError, projectNameProblem, PROJECT_NAME_TAKEN, PROJECT_NAME_TOO_LONG, undoRestoreToast } from './home/projectNameRules.js';
 import { preloadedComponent } from './utils/preloadedComponent';
@@ -1113,7 +1113,7 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
             if (healErr) throw healErr;
           } catch (upErr) {
             console.error('Could not store the file bytes:', upErr);
-            setDashboardError('Couldn’t save the document to the cloud: ' + (upErr.message || 'Unknown error'));
+            setDashboardError(failureWords('Couldn’t save the document to the cloud', upErr, { alwaysSay: true }));
             perfUpload.end(file.name);
             return; // nothing archived, nothing opened — safe retry
           }
@@ -1183,7 +1183,7 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
           } catch (err) {
             perfUpload.end(file.name);
             console.error('Error uploading file in background:', err);
-            setDashboardError('Couldn’t save the document to the cloud: ' + (err.message || 'Unknown error') + '. Your file is still on disk — try uploading again or check your connection.');
+            setDashboardError(`${failureWords('Couldn’t save the document to the cloud', err, { alwaysSay: true })} Your file is still on this device.`);
           } finally {
             setActiveUploads((count) => count - 1);
           }
@@ -1191,7 +1191,7 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
 
       } catch (error) {
         console.error('Error opening file:', error);
-        setDashboardError('Couldn’t open that file: ' + (error?.message || 'Unknown error'));
+        setDashboardError(failureWords('Couldn’t open that file', error, { alwaysSay: true }));
       }
     } else {
       // Fallback to browser file input. Stash the destination project id and
@@ -1379,7 +1379,7 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
         if (healErr) throw healErr;
       } catch (upErr) {
         console.error('Could not store the file bytes:', upErr);
-        report('Couldn’t save the document to the cloud: ' + (upErr.message || 'Unknown error'));
+        report(failureWords('Couldn’t save the document to the cloud', upErr, { alwaysSay: true }));
         return 'failed'; // nothing archived, nothing opened — safe retry
       }
       if (!(duplicateGate.archiveDocId && replacesWithOlderVersion(resolvedDoc))) {
@@ -1461,10 +1461,10 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
             console.warn('[upload] could not take back the empty row after a cut upload', cleanupErr?.message || cleanupErr);
           }
           refetchAllDocuments();
-          report('Couldn’t save the document to the cloud: ' + (err.message || 'Unknown error') + '. It was not added. Check your connection and upload it again.');
+          report(`${failureWords('Couldn’t save the document to the cloud, so it was not added', err, { alwaysSay: true })} Your file is still on this device.`);
           return false;
         }
-        report('Couldn’t save the document to the cloud: ' + (err.message || 'Unknown error') + '. Your file is still on disk — try uploading again or check your connection.');
+        report(`${failureWords('Couldn’t save the document to the cloud', err, { alwaysSay: true })} Your file is still on this device.`);
         return false;
       } finally {
         setActiveUploads((count) => count - 1);
@@ -1487,7 +1487,7 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
       try {
         file = await officeImportPdf(file);
       } catch (error) {
-        showToast(error.message || 'Could not import the document.', 'error');
+        showToast(failureWords('Could not import the document.', error), 'error');
         event.target.value = '';
         return;
       }
@@ -1497,7 +1497,7 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
       try {
         file = await photoToPdfFile(file);
       } catch (err) {
-        showToast(err?.message || 'Survey could not turn that photo into a PDF.', 'error');
+        showToast(failureWords('Survey could not turn that photo into a PDF.', err), 'error');
         event.target.value = '';
         return;
       }
@@ -1559,7 +1559,7 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
         files.push(officeImportKind(file.name) ? await officeImportPdf(file) : file);
       } catch (error) {
         failed += 1;
-        report(error.message || 'Could not import a document.');
+        report(failureWords('Could not import a document.', error));
       }
     }
     if (photoUploadOn) {
@@ -1848,7 +1848,7 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
     } catch (err) {
       if (isNetworkFailure(err)) return persistProjectHere(trimmedName, files, outcome, newProjectId);
       console.error('Error creating project in database:', err);
-      const error = new Error(`Failed to create project: ${err.message || 'Unknown error'}`);
+      const error = new Error(failureWords('Couldn’t create the project', err, { alwaysSay: true }));
       error.code = 'PROJECT_CREATE_FAILED';
       error.originalError = err;
       throw error;
@@ -2112,16 +2112,11 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
           setDashboardError(PROJECT_NAME_TAKEN);
           return;
         }
-        const errorMsg = err.originalError?.message || err.message;
-        setDashboardError(isRawError(errorMsg)
-          ? 'Couldn’t save the project. Check your connection and try again.'
-          : `Couldn’t save the project: ${errorMsg}. Check your connection and try again.`);
+        setDashboardError(failureWords('Couldn’t save the project', err.originalError || err, { alwaysSay: true }));
         return;
       }
 
-      // Generic error message with more details if available
-      const errorMsg = err.message || err.toString() || 'Unknown error';
-      setDashboardError(`Couldn’t create the project: ${errorMsg}. Try again or check the console for details.`);
+      setDashboardError(failureWords('Couldn’t create the project', err, { alwaysSay: true }));
     }
   };
 
@@ -2710,7 +2705,7 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
         : isNetworkFailure(error);
       showToast(offline ? `You're offline. Sending to ${app} needs a connection.`
         : partMissing ? 'Part of Survey could not load. Reload the page and try again.'
-        : error.message || `Could not send the project to ${app}.`, 'error');
+        : failureWords(`Could not send the project to ${app}`, error), 'error');
     } finally {
       transferSending.current = false;
     }
@@ -2832,7 +2827,7 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
     receive().catch((error) => {
       if (receivedTransfer.current !== link.transferId) return;
       receivedTransfer.current = null;
-      showToast(error.message || 'Could not import the shared job.', 'error', {
+      showToast(failureWords('Could not import the shared job.', error), 'error', {
         action: { label: 'Retry', onClick: () => setTransferRetry((attempt) => attempt + 1) },
       });
     });
@@ -3511,7 +3506,7 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
       }
     } catch (err) {
       console.error('[TemplateArchive] survey-hub:error', serializeError(err));
-      showToast('Failed to archive templates: ' + (err.message || 'Unknown error'), 'error');
+      showToast(failureWords('Couldn’t archive the templates', err, { alwaysSay: true }), 'error');
       await refetchTemplates();
       return false;
     }
@@ -3529,7 +3524,7 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
       }
     } catch (err) {
       console.error('[TemplateArchive] survey-hub:undo-error', serializeError(err));
-      showToast('Couldn’t restore from Archive: ' + (err.message || 'Unknown error'), 'error');
+      showToast(failureWords('Couldn’t restore from Archive', err, { alwaysSay: true }), 'error');
     }
     try { await hubReloadTemplates(); } catch (err) {
       console.error('[TemplateArchive] survey-hub:undo-reload', serializeError(err));
@@ -3678,7 +3673,7 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
       if (failed.length) showToast(failed[0].error, 'error');
     } catch (err) {
       console.error('[DocumentArchive] survey-hub:undo-error', serializeError(err));
-      if (sameLibrary()) showToast('Couldn’t restore from Archive: ' + (err?.message || 'Unknown error'), 'error');
+      if (sameLibrary()) showToast(failureWords('Couldn’t restore from Archive', err, { alwaysSay: true }), 'error');
     } finally {
       succeeded.forEach((item) => pending.delete(item.id));
     }
@@ -3718,7 +3713,7 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
       } catch (err) {
         console.error('[ProjectArchive] survey-hub:error', serializeError(err));
         dismissArchiveUndo();
-        showToast('Failed to archive projects: ' + (err.message || 'Unknown error'), 'error');
+        showToast(failureWords('Couldn’t archive the projects', err, { alwaysSay: true }), 'error');
         await refetchProjects();
         await refetchDocuments();
         return null;
@@ -3752,7 +3747,7 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
       if (undoToast) showToast(undoToast.message, undoToast.type, notes?.length ? { duration: 8000 } : undefined);
     } catch (err) {
       console.error('[ProjectArchive] survey-hub:undo-error', serializeError(err));
-      showToast('Couldn’t restore from Archive: ' + (err.message || 'Unknown error'), 'error');
+      showToast(failureWords('Couldn’t restore from Archive', err, { alwaysSay: true }), 'error');
     }
     await refetchProjects();
     await refetchDocuments();
@@ -3794,7 +3789,7 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
       console.error('[ProjectRename] survey-hub:error', serializeError(err));
       showToast(isNoEditAccessError(err) ? err.message
         : isNameTooLongError(err) ? PROJECT_NAME_TOO_LONG
-        : 'Failed to rename project: ' + (err.message || 'Unknown error'), 'error');
+        : failureWords('Couldn’t rename the project', err, { alwaysSay: true }), 'error');
       await refetchProjects().catch(() => null);
       return false;
     }
@@ -3830,7 +3825,7 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
       showToast(isNetworkFailure(err)
         ? "You're offline. Renaming a document needs a connection."
         : isNoEditAccessError(err) ? err.message
-        : 'Failed to rename document: ' + (err.message || 'Unknown error'), 'error');
+        : failureWords('Couldn’t rename the document', err, { alwaysSay: true }), 'error');
       failLocalRename(doc.id, renameToken, previousName);
       await refetchDocuments();
       return false;
@@ -4005,7 +4000,7 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
       if (err.cleanupErrors?.length > 0) {
         console.error('[DocumentDuplicate] rollback:error', err.cleanupErrors.map(serializeError));
       }
-      showToast('Failed to duplicate documents: ' + (err.message || 'Unknown error'), 'error');
+      showToast(failureWords('Couldn’t duplicate the documents', err, { alwaysSay: true }), 'error');
       await refetchDocuments();
       await refetchAllDocuments();
       return false;
@@ -4102,7 +4097,7 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
       if (err.cleanupErrors?.length > 0) {
         console.error('[ProjectDuplicate] rollback:error', err.cleanupErrors.map(serializeError));
       }
-      showToast('Failed to duplicate projects: ' + (err.message || 'Unknown error'), 'error');
+      showToast(failureWords('Couldn’t duplicate the projects', err, { alwaysSay: true }), 'error');
       await refetchProjects();
       await refetchDocuments();
       await refetchAllDocuments();
@@ -4186,7 +4181,7 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
       return true;
     } catch (err) {
       console.error('[DocumentMoveCopy] survey-hub:error', serializeError(err));
-      showToast(`Failed to ${mode} documents: ${err.message || 'Unknown error'}`, 'error');
+      showToast(failureWords(`Couldn’t ${mode} the documents`, err, { alwaysSay: true }), 'error');
       await refetchDocuments();
       await refetchAllDocuments();
       throw err;
@@ -4245,7 +4240,7 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
       await refetchDocuments();
     } catch (err) {
       console.error('[DocumentLock] survey-hub:error', serializeError(err));
-      showToast(`Failed to ${isLocked ? 'unlock' : 'lock'} document: ${err.message || 'Unknown error'}`, 'error');
+      showToast(failureWords(`Couldn’t ${isLocked ? 'unlock' : 'lock'} the document`, err, { alwaysSay: true }), 'error');
       await refetchDocuments();
     }
   };

@@ -19,7 +19,6 @@ import { useState, useEffect, useRef, lazy, Suspense, startTransition } from 're
 import { slideScreens } from '../mobile/screenSlide.js';
 import { OPEN_SETTINGS_EVENT } from './openSettings.js';
 import { ITEM_LINK_EVENT, readItemLink, requestItemLink, withoutItemLink } from '../projectItems/itemLink.js';
-import { useTooltip } from '../components/Tooltip';
 import { isFeatureOn } from '../featureFlags.js';
 import { notifyLibraryChanged } from '../hooks/libraryChangeBus.js';
 import DocumentsLedger from './DocumentsLedger';
@@ -44,6 +43,7 @@ import { isTeamsConfig } from '../teams/teamsHost.js';
 // Adding Survey to a Teams channel or chat: pick what the tab opens.
 const TeamsPinPanel = lazy(() => import('../teams/TeamsPinPanel.jsx'));
 import './hub.css';
+import { failureWords } from '../utils/failureWords.js';
 
 // The share dialogs render closed on every Home visit, so they need not be on
 // the first load: their chunk is fetched once the hub mounts, well before
@@ -131,7 +131,6 @@ export default function SurveyHub({
     onImportOffice = null;
     onCreateProject = null;
   }
-  const tip = useTooltip();
   const [tab, setTab] = useState(() => {
     if (initialTab) return initialTab;
     if (hasTemplateEditorRequest()) return 'templates';
@@ -336,13 +335,12 @@ export default function SurveyHub({
       <div role="alert" style={{ display: 'grid', placeItems: 'center', minHeight: 220, padding: 24, textAlign: 'center' }}>
         <div>
           <p style={{ margin: '0 0 12px', color: 'var(--ink-100)' }}>
-            Couldn&apos;t load {tabName}. Check your connection and try again.
+            {failureWords(`Couldn’t load ${tabName}`, error)}
           </p>
           <button
             type="button"
             className="btn primary"
             onClick={() => { void Promise.resolve(onRetry?.()).catch(() => undefined); }}
-            {...tip(error ? String(error) : '')}
           >Try again</button>
         </div>
       </div>

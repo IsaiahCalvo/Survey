@@ -308,7 +308,7 @@ export function MobileSurveyAllSheet({ kind, toolbar, armed, closeKey = 0, onClo
     const templates = (toolbar.templates || []).map((template) => ({ ...template, name: template.name || 'Untitled template' }));
     return {
       title: 'Templates',
-      subtitle: `${templates.length} templates`,
+      subtitle: `${templates.length} ${templates.length === 1 ? 'template' : 'templates'}`,
       // From 15 templates the three most recent sit on top (as on desktop).
       sections: surveyTemplateSections(templates, templateRecents),
       currentId: toolbar.templateId || null,
