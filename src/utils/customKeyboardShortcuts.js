@@ -51,6 +51,8 @@ export function chordKeyInit(chord, { mac = false } = {}) {
 const keepsLetters = (target) => isTypingTarget(target)
   && !(target.matches?.('[role="tab"], [role="radio"], [role="slider"]:not(input)')
     && !target.closest('[role="menu"], [role="listbox"], [role="dialog"], [role="alertdialog"]'));
+// Search answers from inside its own box too, so its changed keys do as well.
+const SEARCH_CHORDS = new Set(['mod+f', 'mod+g', 'mod+shift+g']);
 export function assignShortcut(original, chord) {
   if (!assignable(original) || !known.has(original)) return 'This shortcut cannot be changed.';
   if (!chord || !/^(?:(?:mod|alt|shift)\+)*[a-z0-9\[\]=/.-]$/.test(chord)) return 'Press a letter or a key combination.';
@@ -74,9 +76,10 @@ export function resetShortcut(original) {
 export function installShortcutRemapping() {
   if (typeof window === 'undefined') return () => {};
   const remap = event => {
-    if (event.__surveyRemapped || keepsLetters(event.target)) return;
+    if (event.__surveyRemapped) return;
     const pressed = eventChord(event);
     const original = Object.keys(saved).find(key => saved[key] === pressed);
+    if (keepsLetters(event.target) && !(/^mod\+/.test(pressed || '') && SEARCH_CHORDS.has(original || pressed))) return;
     if (!original) {
       // Ctrl and + is also typed as Ctrl+Shift+=.
       const old = pressed === 'mod+shift+=' ? 'mod+=' : pressed;

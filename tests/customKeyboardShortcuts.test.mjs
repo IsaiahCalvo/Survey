@@ -55,3 +55,13 @@ test('Shift and Alt keys are read by their place, and keys a letter cannot repla
     assert.equal(canAssignShortcut(chord), false, chord);
   }
 });
+
+test('keys with no account or one document to show for it: the changed key still reaches the handler', async () => {
+  const { chordKeyInit } = await import('../src/utils/customKeyboardShortcuts.js?reach');
+  const { isPinToolKey } = await import('../src/utils/pagePins.js');
+  const { tabStepForKey } = await import('../src/utils/tabKeys.js');
+  const { versionStepForKey } = await import('../src/utils/drawboardKeys.js');
+  assert.ok(isPinToolKey(chordKeyInit('n')) && isPinToolKey(chordKeyInit('shift+n')));
+  assert.deepEqual([tabStepForKey(chordKeyInit('alt+shift+]')), tabStepForKey(chordKeyInit('alt+shift+['))], [1, -1]);
+  assert.deepEqual([versionStepForKey(chordKeyInit('alt+o')), versionStepForKey(chordKeyInit('alt+u'))], [1, -1]);
+});

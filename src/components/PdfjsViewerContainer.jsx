@@ -3130,10 +3130,14 @@ const PdfjsViewerContainer = forwardRef(function PdfjsViewerContainer({
         shiftNode: slide ? contentRef.current : null,
         fromExact: slide ? exactSideScroll : null,
         shouldStop: () => Boolean(gestureRef.current || pendingAnchorRef.current || zoomGlideRef.current),
-        onEnd: () => {
+        onEnd: (reason) => {
           if (glide && bandCentreGlideRef.current !== glide) return;
           bandCentreGlideRef.current = null;
           syncSideRoom();
+          // A key or a press on a button stops the ride so a zoom reads the
+          // page where it is. If it was only a tool, the page still has to get
+          // to its place (KAL-1001: it stopped up to 160px off).
+          if (reason === 'key' || reason === 'press') requestCentre();
         },
       });
       bandCentreGlideRef.current = glide;

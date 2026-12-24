@@ -78,7 +78,10 @@ const KeyboardShortcutsOverlay = () => {
   // Accessibility: Tab stays inside the overlay, Escape closes it (the trap
   // listens in the capture phase, so it has to own Escape), and focus returns to whatever was focused before '?'.
   const closeOverlay = React.useCallback(() => setIsOpen(false), []);
-  useFocusTrap(modalContentRef, isOpen, { avoidTextFields: true, onEscape: () => { if (editingChord) document.activeElement?.blur(); else closeOverlay(); } });
+  // Done with a key field: focus stays in the window. Left on the page, the
+  // next Escape dropped the picked mark behind it and the window stayed open.
+  const leaveField = () => modalContentRef.current?.focus({ preventScroll: true });
+  useFocusTrap(modalContentRef, isOpen, { avoidTextFields: true, onEscape: () => { if (editingChord) leaveField(); else closeOverlay(); } });
 
   // No floating hint pill — the overlay stays reachable via the '?' key, but
   // the bottom-right "Press ? for keyboard shortcuts" prompt is not shown.
@@ -124,6 +127,7 @@ const KeyboardShortcutsOverlay = () => {
     >
       <div
         ref={modalContentRef}
+        tabIndex={-1}
         role="dialog"
         aria-modal="true"
         aria-label="Keyboard shortcuts"
@@ -133,6 +137,7 @@ const KeyboardShortcutsOverlay = () => {
           // black or white words, and looked like no other dialog.
           background: COLORS.background.tertiary,
           color: 'var(--text-1)',
+          outline: 'none',
           borderRadius: BORDERS.radius.dialog,
           display: 'flex',
           flexDirection: 'column',
@@ -261,12 +266,12 @@ const KeyboardShortcutsOverlay = () => {
                               onBlur={() => setEditingChord(null)}
                               onKeyDown={(event) => {
                                 event.preventDefault(); event.stopPropagation();
-                                if (event.key === 'Escape') { event.currentTarget.blur(); return; }
+                                if (event.key === 'Escape') { leaveField(); return; }
                                 const chord = eventChord(event);
                                 if (!chord) return;
                                 const error = assignShortcut(item.chords[groupIdx], chord);
                                 setBindingError(error || '');
-                                if (!error) { setBindingTick(bindingTick + 1); event.currentTarget.blur(); }
+                                if (!error) { setBindingTick(bindingTick + 1); leaveField(); }
                               }}
                              
                             />
