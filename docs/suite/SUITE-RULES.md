@@ -575,7 +575,11 @@ first, in all three repos.
 | Properties panel: opens on a pick, Collapse menu, Pin to side panel | Floats on the right of the viewer; a pick opens it, Collapse menu shuts it until Expand menu, the pin docks it | Nightly flag `properties-panel` | Node side panel | Docked beside a strip of icons at the right edge, as Survey's and Walkthru's right rails (KAL-908, `src/shell/props-fold.ts`). The strip's Properties button opens and shuts it, and is the only Collapse button (owner 2026-12-24: never two); the selection bar's Expand menu opens it; a pick never does. Shut, only the strip shows and the plan takes the room. |
 | Sync status | The dot on your picture (see "Save status" above). No chip of its own. | On the face at the left rail foot; phone: the face at the rail foot | On the face at the left rail foot; phone: the face at the rail foot | On the face at the left rail foot |
 | History | Left rail, at the foot, over your picture. With a panel open, one band across the rail and the panel holds the picture at its left and History at its right. | Built | Built (KAL-999): database triggers write `drawing_history_events` | Built: the steps of this visit, each one a press to go back to |
-| View tools (Page fit, Paper, Grid, Dark pages, Full screen) | The Page fit button on the right rail opens one View card: fit, page layout, then the view buttons | Built: Page fit opens the View card (Fit, Pages, Scroll, then Paper, Thin PDF lines, Page grid, Snapping, Dark pages, Hide marks). Full screen stays on the rail. | Built: Page fit opens the same View card as Survey (Fit, Pages, Scroll, then Paper, Thin PDF lines, Page grid, Dark pages, Hide marks). Snapping shows in it on a phone only. No Full screen. | No view tools |
+| View tools (Page fit, Paper, Grid, Dark pages, Full screen) | The Page fit button on the right rail opens one View card: fit, page layout, then the view buttons | Built: Page fit opens the View card (Fit, Pages, Scroll, then Paper, Thin PDF lines, Page grid, Snapping, Dark pages, Hide marks). Full screen stays on the rail. | Built: Page fit opens the same View card as Survey (Fit, Pages, Scroll, then Paper, Thin PDF lines, Page grid, Dark pages, Hide marks). Snapping shows in it on a phone only. Full screen stays on the rail. | Built (KAL-1001, `src/shell/view-card.ts`): the right strip's View button opens the same card (Fit, Pages, Columns, Scroll, then Paper, Thin PDF lines, Page grid, Dark pages, Hide marks). Full screen stays on the strip. |
+| Page comment (KAL-1001) | Insert tools, before Image, and the Comments panel's +. Shift+N in both apps that have it. | Built. N works too. | Built. N places a Node. | No comments: a mark's Note does that job, listed under Annotations. |
+| Library of saved marks (KAL-1001) | Left rail, after Layers | Built | Built, with no Project tab. Text highlights and links can't be saved. | Blocks and Typicals do that job |
+| Fill in a PDF's form fields (KAL-1001) | On the page itself | Built | Built. Page thumbnails, share links and the phone app don't show what was typed yet. | None: a Plot page is not a PDF form |
+| Template page: lined, grid, dots (KAL-1001) | A page's menu in the Pages panel: "Template page below" | Built | Built. The phone app shows the page without its lines. | None: a new Plot page is a sheet with its title block |
 
 ### The Share menu
 
@@ -583,7 +587,7 @@ One order in all three apps (KAL-1001), a thin line between the groups. An app
 leaves out a row it has no use for, never moves one:
 
 1. Share…
-2. Send to Walkthru, Send to Survey, Send to Plot (never the app you are in)
+2. Send to Survey, Send to Walkthru, Send to Plot (never the app you are in)
 3. Export PDF…, Print…, then the app's other files (PowerPoint, Excel, Visio…)
 4. Save to OneDrive…, Save to Google Drive…
 5. Download job file (.kvjob)
