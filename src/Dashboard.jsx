@@ -2089,6 +2089,7 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
       // #2461: nothing picked goes missing without a word.
       const createNote = [outcome.keptHere && KEPT_HERE, createProjectOutcomeNote(outcome)].filter(Boolean).join(' ');
       if (createNote) showToast(createNote, outcome.failed?.length ? 'warn' : 'info', { duration: 10000 });
+      else showToast(`Created “${project.name || trimmedProjectName}”`, 'info');
       setIsProjectModalOpen(false);
       setProjectName('');
       setProjectFiles([]);
