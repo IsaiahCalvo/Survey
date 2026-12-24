@@ -33,12 +33,12 @@ test('jobPhotos lists each photo with a file once, captioned with its Tag', () =
   assert.deepEqual(jobPhotos({}), []);
 });
 
-test('the photos no longer count as left out; a video still does', () => {
+test('the photos and videos with a file no longer count as left out', () => {
   const walk = jobToWalk(manifest, []);
   assert.equal(walk.extras.photos, 2);
-  // The video, the photo with no file and the one outside media/.
-  assert.equal(walk.extras.media, 3);
-  assert.equal(jobLeftOut(walk.extras), '3 media files');
+  // The photo with no file and the one outside media/.
+  assert.equal(walk.extras.media, 2);
+  assert.equal(jobLeftOut(walk.extras), '2 media files');
 });
 
 test('walkPhotos takes the photos on Category nodes only', () => {

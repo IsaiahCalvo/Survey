@@ -6,7 +6,8 @@ import { PDFDocument } from 'pdf-lib';
 import { devicesGone, openWalkSheets, walkFromJobFile } from '../src/suite/walkSheets.js';
 import { openDeviceMedia, withBroughtMedia } from '../src/suite/deviceMedia.js';
 import { readProjectFiles } from '../src/suite/suiteArrival.js';
-import { stablePhotoId } from '../src/suite/handoffPhotos.js';
+import { stablePhotoId, walkVideos } from '../src/suite/handoffPhotos.js';
+import { jobRecordings } from '../src/suite/jobPackage.js';
 
 const pdfOf = async (...widths) => {
   const doc = await PDFDocument.create();
@@ -118,6 +119,25 @@ test('a job from a computer stores a voice note on its marker, once', async () =
   assert.equal(uploads.length, 1);
   assert.equal(uploads[0].mediaId, await stablePhotoId('kalvoe-handoff-media', 'doc', 'v1'));
   assert.equal(markers.a.note.media[0].sourceId, 'v1');
+});
+
+test('a device\'s video is on the device, by reference to the walk\'s own file', async () => {
+  const [video] = walkVideos({
+    floors: [{ nodes: [{ id: 'n1', suite_device_id: 'd1', node_type_id: 't', title: 'Camera 2' }] }],
+    mediaAssets: [{ id: 'v9', kind: 'video', node_id: 'n1', storage_path: 'u/w/v9.mov' }, { id: 'p', kind: 'photo', node_id: 'n1', storage_path: 'u/w/p.jpg' }],
+  });
+  assert.deepEqual(video, { key: 'v9', file: 'u/w/v9.mov', caption: 'Camera 2', suiteId: 'd1', kind: 'video' });
+  const brought = async (input) => {
+    const markers = { a: { id: 'a', suiteId: 'd1' } };
+    await (await openDeviceMedia({ read: async () => assert.fail('no second copy'), upload: async () => assert.fail('no second copy'), ...input })).attach({ documentId: 'doc', markers });
+    return markers.a.note.media.map(({ id, kind, mime, bucket, path }) => ({ id, kind, mime, bucket, path }));
+  };
+  const kept = [{ id: 'walkthru-video-v9', kind: 'video', mime: 'video/quicktime', bucket: 'walkthrough-assets', path: 'u/w/v9.mov' }];
+  assert.deepEqual(await brought({ supabase: {}, recordings: [video], fromWalk: true }), kept);
+  // The same walk as a job file.
+  const recordings = jobRecordings({ items: [], media: [{ mediaId: 'v9', kind: 'video', file: 'media/v9.mov', suiteId: 'd1', source: { app: 'walkthru', nativeId: 'v9' } }] });
+  const supabase = { schema: () => ({ from: () => ({ select: () => ({ in: async () => ({ data: [{ id: 'v9', storage_path: 'u/w/v9.mov' }] }) }) }) }) };
+  assert.deepEqual(await brought({ supabase, projectId: 'p', recordings }), kept);
 });
 
 test('the Project is read once: its files\' markers and the Templates on them', async () => {

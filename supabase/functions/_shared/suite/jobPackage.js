@@ -245,7 +245,7 @@ export function jobToWalk(manifest, library = []) {
     source: appName(manifest?.sourceApp || job.source),
     extras: {
       // Photos go to the Project's Photos tab (KAL-960) and their device, and
-      // voice notes to their device (KAL-1005); videos don't come in yet.
+      // voice notes and videos to their device (KAL-1005).
       media: list(manifest?.media).filter((m) => !broughtIn.has(clean(m?.mediaId) || clean(m?.id))).length,
       photos: photoKeys.size,
       schedules,
@@ -255,16 +255,17 @@ export function jobToWalk(manifest, library = []) {
   };
 }
 
-/** The voice notes a job file holds, each with its device. */
+/** The voice notes and videos a job file holds, each with its device; a video says so in `kind`. */
 export function jobRecordings(manifest) {
   const deviceByMedia = new Map(list(manifest?.items).flatMap((item) => list(item?.mediaIds).map((id) => [clean(id), clean(item?.suiteId)])));
   return list(manifest?.media).flatMap((media) => {
     const key = clean(media?.mediaId) || clean(media?.id);
     const file = clean(media?.file);
     const suiteId = clean(media?.suiteId) || deviceByMedia.get(key);
-    if (clean(media?.kind)?.toLowerCase() !== 'audio' || !key || !suiteId || !file || !/^media\//.test(file) || file.includes('..')) return [];
+    const kind = clean(media?.kind)?.toLowerCase();
+    if (!['audio', 'video'].includes(kind) || !key || !suiteId || !file || !/^media\//.test(file) || file.includes('..')) return [];
     const nativeId = media?.source?.app === 'walkthru' ? clean(media.source.nativeId) : null;
-    return [{ key, file, suiteId, ...(nativeId ? { walkthruId: nativeId } : {}), ...(clean(media?.capturedAt) ? { createdAt: clean(media.capturedAt) } : {}) }];
+    return [{ key, file, suiteId, ...(kind === 'video' ? { kind } : {}), ...(nativeId ? { walkthruId: nativeId } : {}), ...(clean(media?.capturedAt) ? { createdAt: clean(media.capturedAt) } : {}) }];
   });
 }
 

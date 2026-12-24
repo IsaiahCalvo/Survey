@@ -2508,7 +2508,7 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
   const linksByModule = (links) => [...new Set(links.map((link) => link.moduleId))].map((moduleId) => [moduleId, links.filter((link) => link.moduleId === moduleId)]);
   const sendWalkthruWalk = async ({ walk, template, categoryFor, links = [], project = walkthruTargetProject, here = null }) => {
     if (!user?.id || user.is_anonymous) throw new Error('Sign in to import from Walkthru.');
-    const [{ sendWalkToProject, readPdfPageSizes, downloadWalkthruMedia }, { loadPdfjs }, { openWalkSheets }, { walkPhotos }] = await Promise.all([
+    const [{ sendWalkToProject, readPdfPageSizes, downloadWalkthruMedia }, { loadPdfjs }, { openWalkSheets }, { walkPhotos, walkVideos }] = await Promise.all([
       import('./suite/walkthruHandoffRun.js'),
       import('./utils/pdfWorkerConfig.js'),
       import('./suite/walkSheets.js'),
@@ -2516,7 +2516,7 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
     ]);
     await recordArrivedWalk(project, walk.walk?.id);
     const media = await openArrivalMedia({
-      projectId: project?.id, jobId: walk.walk?.id, photos: walkPhotos(walk), fromWalk: true, files: here?.files,
+      projectId: project?.id, jobId: walk.walk?.id, photos: walkPhotos(walk), recordings: walkVideos(walk), fromWalk: true, files: here?.files,
       otherJobIds: (here?.files || []).map((file) => file.plotJob?.jobId).filter(Boolean),
       read: async (path) => {
         const { data, error } = await downloadWalkthruMedia(supabase, path);

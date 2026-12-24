@@ -31,9 +31,12 @@ const caption = (...words) => (words.map(clean).find(Boolean) || '').slice(0, CA
  * The photos of a Walkthru walk's nodes that come across as Survey Markers
  * (a node with a Category), as jobPhotos gives them; `file` is the
  * walkthrough-assets path. A plain node's photo stays in Walkthru, the same
- * rule a walk's job file follows.
+ * rule a walk's job file follows. walkVideos gives the videos the same way.
  */
-export function walkPhotos(walk) {
+export const walkPhotos = (walk) => walkMedia(walk, 'photo');
+export const walkVideos = (walk) => walkMedia(walk, 'video').map((video) => ({ ...video, kind: 'video' }));
+
+function walkMedia(walk, kind) {
   const nodes = new Map();
   for (const floor of list(walk?.floors)) {
     for (const node of list(floor?.nodes)) if (clean(node?.id)) nodes.set(node.id, node);
@@ -44,7 +47,7 @@ export function walkPhotos(walk) {
     const key = clean(asset?.id);
     const file = clean(asset?.storage_path);
     const node = nodes.get(clean(asset?.node_id));
-    if (!key || !file || seen.has(key) || clean(asset?.kind)?.toLowerCase() !== 'photo') continue;
+    if (!key || !file || seen.has(key) || clean(asset?.kind)?.toLowerCase() !== kind) continue;
     if (!node || node.node_type_id == null) continue;
     seen.add(key);
     const suiteId = clean(node.suite_device_id) || node.id;

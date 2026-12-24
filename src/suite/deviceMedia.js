@@ -1,4 +1,4 @@
-// The photos and voice notes a walk or job brings, on the device they belong
+// The photos, voice notes and videos a walk or job brings, on the device they belong
 // to (KAL-1005). They used to land in the Project's Photos tab only, with no
 // device to be found from, and a voice note came through one of the two ways
 // in. Each file is stored once, and the Survey Marker points at it:
@@ -14,7 +14,9 @@ import { stablePhotoId } from './handoffPhotos.js';
 import { WALKTHRU_ASSETS_BUCKET } from './projectWalks.js';
 
 const list = (value) => (Array.isArray(value) ? value : []);
-const mimeOf = (path, kind) => ({
+const NAMES = { photo: 'Photo', audio: 'Voice note', video: 'Video' };
+const VIDEO_TYPES = { webm: 'video/webm', mov: 'video/quicktime' };
+const mimeOf = (path, kind) => (kind === 'video' ? VIDEO_TYPES[/\.([a-z0-9]+)$/i.exec(path || '')?.[1]?.toLowerCase()] || 'video/mp4' : {
   jpg: 'image/jpeg', jpeg: 'image/jpeg', png: 'image/png', webp: 'image/webp', heic: 'image/heic', heif: 'image/heif',
   webm: 'audio/webm', mp3: 'audio/mpeg', wav: 'audio/wav', ogg: 'audio/ogg', m4a: 'audio/mp4', mp4: 'audio/mp4',
 }[/\.([a-z0-9]+)$/i.exec(path || '')?.[1]?.toLowerCase()] || (kind === 'audio' ? 'audio/mp4' : 'image/jpeg'));
@@ -55,7 +57,7 @@ async function walkAssetPaths(supabase, ids) {
  * @param {object} input
  * @param {Array<{key:string,file:string,caption?:string,suiteId?:string}>} input.photos
  * @param {Array<{key:string,file:string,suiteId:string,walkthruId?:string,createdAt?:string}>} input.recordings
- *   a job file's voice notes (a walk read directly already has its own on the nodes)
+ *   voice notes and videos (`kind` 'video'); a walk read directly already has its voice notes on the nodes
  * @param {(file:string)=>Promise<Blob|null>} input.read
  * @param {boolean} [input.fromWalk]  `file` is a path in Walkthru's own storage
  * @param {Array<{markers:object}>} [input.files]  the Project's files as they are now
@@ -85,7 +87,7 @@ export async function openDeviceMedia({
       onRow: (photo, row) => refs.set(photo.key, photoRef(photo, row, now)),
     });
   }
-  const left = [...photos.map((item) => ({ ...item, kind: 'photo' })), ...recordings.map((item) => ({ ...item, kind: 'audio' }))]
+  const left = [...photos.map((item) => ({ ...item, kind: 'photo' })), ...recordings.map((item) => ({ ...item, kind: item.kind || 'audio' }))]
     .filter((item) => item.suiteId && !refs.has(item.key) && !(projectId && item.kind === 'photo'));
   const paths = fromWalk ? new Map() : await walkAssetPaths(supabase, left.map((item) => item.walkthruId || item.key));
   for (const item of left) {
@@ -93,7 +95,7 @@ export async function openDeviceMedia({
     if (!row) continue;
     refs.set(item.key, {
       id: `walkthru-${item.kind}-${item.key}`, sourceId: item.key, kind: item.kind, bucket: WALKTHRU_ASSETS_BUCKET, source: 'walkthru',
-      path: row.storage_path, mime: mimeOf(row.storage_path, item.kind), name: item.caption || (item.kind === 'audio' ? 'Voice note' : 'Photo'),
+      path: row.storage_path, mime: mimeOf(row.storage_path, item.kind), name: item.caption || NAMES[item.kind],
       ...(row.duration_ms > 0 ? { durationMs: Math.round(row.duration_ms) } : {}), createdAt: item.createdAt || now,
     });
   }
@@ -114,15 +116,16 @@ export async function openDeviceMedia({
           const blob = await read(item.file);
           if (!blob) continue;
           const name = String(item.file).replace(/^.*\//, '');
-          const mime = mimeOf(name, recordings.includes(item) ? 'audio' : 'photo');
+          const kind = recordings.includes(item) ? item.kind || 'audio' : 'photo';
+          const mime = mimeOf(name, kind);
           const ref = await upload({
-            documentId, markerId: key, kind: recordings.includes(item) ? 'audio' : 'photo',
+            documentId, markerId: key, kind,
             file: new File([blob], name, { type: mime }), _allowExisting: true,
             mediaId: await stablePhotoId('kalvoe-handoff-media', documentId, item.key),
           });
-          brought.push({ ...ref, sourceId: item.key, name: item.caption || (recordings.includes(item) ? 'Voice note' : 'Photo') });
+          brought.push({ ...ref, sourceId: item.key, name: item.caption || NAMES[kind] });
         } catch (error) {
-          console.warn('[suite] could not add a device’s photo or voice note', error);
+          console.warn('[suite] could not add a device’s photo, voice note or video', error);
         }
       }
       if (brought.length) markers[key] = withBroughtMedia(marker, brought);
