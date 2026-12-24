@@ -2,9 +2,8 @@
 // marks' quick bar names who made them ("You · Nov 15", or "3 people"), and
 // the chip opens a small table of the pick by author, with each mark's date
 // and layer. Pure.
-import { getAnnotationAuthorId } from '../lib/collab/permissionScope.js';
 import { normalizeLayerState, resolveLayerId } from './layers.js';
-import { authorLabel, markCreatedAt } from './markupList.js';
+import { authorLabel, markAuthorId, markCreatedAt } from './markupList.js';
 
 function shortDate(iso, locale) {
   if (!iso) return '';
@@ -23,12 +22,13 @@ export function authorGroups(objects, { viewerId = null, peopleById = null, laye
   const groups = new Map();
   for (const object of objects || []) {
     if (!object) continue;
-    const authorId = getAnnotationAuthorId(object) || '';
-    if (!groups.has(authorId)) {
-      groups.set(authorId, { authorId, label: authorLabel(authorId || null, { viewerId, peopleById }), marks: [] });
-    }
+    const authorId = markAuthorId(object, viewerId) || '';
+    const label = authorLabel(authorId || null, { viewerId, peopleById });
+    // Marks from before and after signing in are both yours: one person.
+    const key = label === 'You' ? 'You' : authorId;
+    if (!groups.has(key)) groups.set(key, { authorId, label, marks: [] });
     const created = markCreatedAt(object);
-    groups.get(authorId).marks.push({
+    groups.get(key).marks.push({
       at: created ? new Date(created).getTime() || 0 : 0,
       date: shortDate(created, locale),
       layer: state ? (names.get(resolveLayerId(object, state)) || '') : '',

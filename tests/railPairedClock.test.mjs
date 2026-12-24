@@ -300,3 +300,19 @@ test('side room: a room change waiting for its commit is judged against the scro
   const viewer = readFileSync(new URL('../src/components/PdfjsViewerContainer.jsx', import.meta.url), 'utf8');
   assert.match(viewer, /const applied = appliedSideRoomRef\.current;\s*const next = resolveSideRoom\(\{\s*room,\s*inset: sideInsetRef\.current,\s*scrollLeft: compensateScrollLeftForSideRoom\(el\.scrollLeft, applied\.left, room\.left\),/);
 });
+
+test('a key or a press on a button stops the ride and says so, so the page can still be brought to its place (KAL-1001)', () => {
+  const src = read('../src/components/PdfjsViewerContainer.jsx');
+  assert.match(src, /if \(reason === 'key' \|\| reason === 'press'\) requestCentre\(\);/);
+  for (const [type, inPage, reason] of [['keydown', false, 'key'], ['pointerdown', false, 'press'], ['pointerdown', true, 'pointer']]) {
+    const el = scroller();
+    const doc = [];
+    el.ownerDocument = { addEventListener: (name, fn) => doc.push([name, fn]), removeEventListener: () => {} };
+    el.contains = () => inPage;
+    const { node, ends } = ride({ el });
+    node.shown = 30;
+    withShown(node, () => doc.find(([name]) => name === type)[1]({ target: {} }));
+    assert.deepEqual(ends, [reason]);
+    assert.equal(el.scrollLeft, 390, 'the page stays where it is shown');
+  }
+});

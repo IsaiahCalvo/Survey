@@ -12,6 +12,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import ArchiveScreen from './ArchiveScreen';
 import { loadArchive, restoreArchiveItems, deleteArchiveItemsForever } from '../services/archiveService';
+import { announceDocumentsGone } from '../services/documentGone.js';
 import { notifyLibraryChanged } from '../hooks/libraryChangeBus';
 import useAutoRetryLoad from './useAutoRetryLoad';
 import { readLibraryListCache, writeLibraryListCache } from '../hooks/libraryListCache';
@@ -80,7 +81,10 @@ export default function ArchiveScreenContainer({ user, onNav, templatesLocked = 
   );
 
   const onDeleteForever = useCallback(
-    (selected) => deleteArchiveItemsForever(selected).then(afterMutation),
+    (selected) => deleteArchiveItemsForever(selected).then((result) => {
+      announceDocumentsGone(result?.succeeded);
+      return afterMutation(result);
+    }),
     [afterMutation],
   );
 

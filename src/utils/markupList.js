@@ -171,7 +171,8 @@ function idOf(obj, pageNumber, index) {
 // mode belongs to its module and is not drawn outside it, so it is not
 // listed there either (#2313: the list showed a Cloud the page didn't draw).
 // Left out, every mark is listed.
-export function buildMarkupRows(byPage, { layerState = null, surveyView = null } = {}) {
+// viewerId: whose list this is, for a mark drawn with no account (markAuthorId).
+export function buildMarkupRows(byPage, { layerState = null, surveyView = null, viewerId = null } = {}) {
   const layers = normalizeLayerState(layerState);
   const layerNames = new Map(layers.layers.map((layer) => [layer.id, layer.name]));
   const rows = [];
@@ -214,7 +215,7 @@ export function buildMarkupRows(byPage, { layerState = null, surveyView = null }
         // record it carries (data.legacyCallout.meta), not on the group.
         // A mark brought in from a PDF has no member id, only the name the
         // PDF gave (/T): it lists under that name.
-        authorId: getAnnotationAuthorId(obj) || getAnnotationAuthorId(obj?.data?.legacyCallout)
+        authorId: markAuthorId(obj, viewerId)
           || (typeof obj?.data?.authorName === 'string' && obj.data.authorName.trim() ? `${PDF_AUTHOR_PREFIX}${obj.data.authorName.trim()}` : null),
         createdAt: createdAtOf(obj),
         calloutId: obj?.data?.type === 'callout' && obj?.data?.id != null ? String(obj.data.id) : null,
@@ -245,6 +246,19 @@ export function countSurveyMarkers(byPage) {
 }
 
 const PDF_AUTHOR_PREFIX = 'pdf-author:';
+
+/**
+ * Who made a mark: its own author, or the one a callout keeps in its record.
+ * On a file kept on this device (no account) a mark with no author was drawn
+ * here before every tool wrote one down, so it is this device's, unless it
+ * came in with the PDF.
+ */
+export function markAuthorId(obj, viewerId = null) {
+  const own = getAnnotationAuthorId(obj) || getAnnotationAuthorId(obj?.data?.legacyCallout);
+  if (own) return own;
+  const imported = obj?.isPdfImported || obj?.data?.isPdfImported || obj?.pdfAnnotationId || obj?.data?.pdfAnnotationId || obj?.data?.authorName;
+  return obj && viewerId === DEVICE_ACTOR_ID && !imported ? DEVICE_ACTOR_ID : null;
+}
 
 /** Who made a mark, in words: "You", a member's name, or "Someone". */
 export function authorLabel(authorId, { viewerId = null, peopleById = null } = {}) {

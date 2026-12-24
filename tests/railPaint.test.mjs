@@ -13,6 +13,7 @@ const paint = read('public/rail-paint.js');
 const bootPage = read('public/boot-page.js');
 const REGIONS = JSON.stringify([
   { page: 'home', name: 'side', at: '.home-rail', only: true },
+  { page: 'home', name: 'list', at: '.list-card', bars: true, busy: '.filling' },
   { page: 'doc', name: 'left', at: '.left-rail', only: true, foot: '.foot', skip: '.panel' },
   { page: 'doc', name: 'right', at: '.right-rail', mute: true },
 ]);
@@ -135,6 +136,66 @@ test('a rail that is there but empty stays covered until its icons come', async 
   b.document.getElementById('root').innerHTML = '<nav class="left-rail" data-box="0 40 48 800"></nav>';
   await settle();
   assert.deepEqual(b.parts(), ['left', 'right']);
+});
+
+const LIST = `<section class="list-card" data-box="250 80 1180 700"><b data-box="300 100 120 14">Secret job.pdf</b><svg data-box="1400 100 12 12"><path d="M1 1h1"></path></svg></section>`;
+const HOME_KEY = KEY.replace(':doc:', ':home:');
+
+test('a list is kept as grey bars, with none of its words', () => {
+  const { window } = browser({ body: HOME + LIST });
+  assert.equal(window.railPaint.keep('home'), true);
+  const text = window.localStorage.getItem(HOME_KEY);
+  assert.ok(!text.includes('Secret job'));
+  const list = JSON.parse(text).regions.find((each) => each.name === 'list');
+  const bar = list.items.find((item) => item.r === '3px');
+  assert.deepEqual([bar.k, bar.x, bar.y, bar.w, bar.h], ['b', 50, 22, 120, 10]);
+});
+
+test('the drawing stays over a part that is still filling, and a half filled one is never kept', async () => {
+  const first = browser({ body: HOME + LIST });
+  first.window.railPaint.keep('home');
+  const stored = { [HOME_KEY]: first.window.localStorage.getItem(HOME_KEY) };
+  const b = browser({ page: 'home', stored });
+  assert.deepEqual(b.parts(), ['side', 'list']);
+  b.document.getElementById('root').innerHTML = `${HOME}<p class="filling"></p>${LIST}`;
+  await settle();
+  assert.deepEqual(b.parts(), ['list']);
+  b.document.querySelector('.filling').remove();
+  await settle();
+  assert.equal(b.drawn(), null);
+  const half = browser({ body: `${HOME}<p class="filling"></p>${LIST}` });
+  assert.equal(half.window.railPaint.keep('home'), false);
+});
+
+test('a list that is not on the page any more goes, once the page is filled', async () => {
+  const from = browser({ body: `${HOME}${LIST}` });
+  assert.equal(from.window.railPaint.keep('home'), true);
+  const key = KEY.replace('doc', 'home');
+  const b = browser({ page: 'home', stored: { [key]: from.window.localStorage.getItem(key) } });
+  b.document.getElementById('root').innerHTML = HOME;
+  await settle();
+  assert.deepEqual(b.parts(), ['list']);
+  await settle(1000);
+  assert.equal(b.drawn(), null);
+});
+
+test('a screen with no left rail never writes over the good drawing', () => {
+  const good = kept();
+  const b = browser({ body: DOC.slice(DOC.indexOf('<nav class="right-rail"')), stored: { [KEY]: good } });
+  assert.equal(b.window.railPaint.keep('doc'), false);
+  assert.equal(b.window.localStorage.getItem(KEY), good);
+});
+
+test('a tab that glides open is covered until it stands', async () => {
+  const b = browser({ page: 'doc', stored: { [KEY]: kept() } });
+  let state = 'running';
+  b.window.Element.prototype.getAnimations = () => [{ get playState() { return state; }, effect: { getComputedTiming: () => ({ endTime: 200 }) } }];
+  b.document.getElementById('root').innerHTML = DOC;
+  await settle();
+  assert.deepEqual(b.parts(), ['left', 'right']);
+  state = 'finished';
+  await settle(300);
+  assert.equal(b.drawn(), null);
 });
 
 test('a sign-in takes the drawing away', async () => {

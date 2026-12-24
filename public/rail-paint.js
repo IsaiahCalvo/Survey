@@ -12,13 +12,17 @@
    One file for all three apps. Survey holds the source; Walkthru and Plot carry
    it byte for byte (docs/suite/SUITE-RULES.md, "Show the frame at once"). What
    differs is in the tag: data-app, and data-regions, a JSON list of
-     { page, name, at, only?, foot?, skip?, mute? }
+     { page, name, at, only?, foot?, skip?, mute?, bars?, busy? }
    page  the screen it belongs to ("home", "doc")
    at    a CSS selector for the real thing
    only  true on the one that tells which screen is up
    foot  a CSS selector for the parts that hang from its bottom edge
    skip  a CSS selector for parts drawn empty (an open panel's list)
    mute  true to leave out its words (a page number, a zoom)
+   bars  true for a list: every word is drawn as a grey bar of its size, and no
+         word of it is kept on the device
+   busy  a CSS selector that is on the page while the app still fills this
+         part: the drawing stays over it until then
    A page is drawn at start when <html data-boot-page> names it: set that in a
    script before this one. While the app runs, window.railPaint.show("doc")
    draws it (show("doc", true) hides what stands behind until then), hide() takes it away and forget() empties the store (sign-out). */
@@ -113,6 +117,8 @@
     };
   }
 
+  function busy(region) { return Boolean(region.busy && document.querySelector(region.busy)); }
+
   function fillBehind(el) {
     for (var at = el; at; at = at.parentElement) {
       var color = window.getComputedStyle(at).backgroundColor;
@@ -132,7 +138,19 @@
     function inside(box) {
       return box.width > 0 && box.height > 0 && box.left >= frame.left - 1 && box.right <= frame.right + 1 && box.top >= frame.top - 1 && box.bottom <= frame.bottom + 1;
     }
+    // A list's words go in as grey bars: its look, never what it says.
+    function bar(line, color, dim, node) {
+      var high = Math.min(10, line.height);
+      var top = line.top + (line.height - high) / 2;
+      var made = placeOf({ left: line.left, right: line.right, top: top, bottom: top + high, width: line.width, height: high }, frame, low(node));
+      made.k = 'b';
+      made.c = color;
+      made.r = '3px';
+      made.o = round(dim * 0.18);
+      items.push(made);
+    }
     function write(words, line, ink, color, dim, node, cut) {
+      if (region.bars) { bar(line, color, dim, node); return; }
       var word = placeOf(line, frame, low(node));
       word.k = 'w';
       word.v = words.slice(0, 120);
@@ -244,7 +262,8 @@
       h: round(frame.height),
       r: round(window.innerWidth - frame.right),
       b: round(window.innerHeight - frame.bottom),
-      n: countOf(el, region),
+      n: region.bars ? 0 : countOf(el, region),
+      bars: region.bars ? 1 : 0,
       items: items
     };
   }
@@ -254,13 +273,20 @@
     return region.skip ? icons.filter(function (icon) { return !icon.closest(region.skip); }).length : icons.length;
   }
 
+  function moving(el) {
+    try {
+      return el.getAnimations({ subtree: true }).some(function (each) { return each.playState === 'running' && each.effect.getComputedTiming().endTime !== Infinity; });
+    } catch (e) { return false; }
+  }
+
   function regionsOf(page) { return regions.filter(function (each) { return each.page === page; }); }
 
   function liveOf(region) {
     var el = document.querySelector(region.at);
     if (!el) return null;
     var box = el.getBoundingClientRect();
-    return box.width >= 8 && box.height >= 8 && countOf(el, region) > 0 ? el : null;
+    // A list may be empty and still be there, and a part with a busy mark says itself when it is filled.
+    return box.width >= 8 && box.height >= 8 && (region.bars || (region.busy && !region.only) || countOf(el, region) > 0) ? el : null;
   }
 
   function keep(page) {
@@ -268,6 +294,10 @@
     if (!box || shown || !desk() || document.querySelector('[aria-modal="true"]')) return false;
     var made = [];
     try {
+      // Half filled is not how it looks.
+      if (regionsOf(page).some(busy)) return false;
+      // Its own rail is not up, as on a screen that says a document can't open: the good drawing stays.
+      if (!regionsOf(page).some(function (each) { return each.only && liveOf(each); })) return false;
       regionsOf(page).forEach(function (region) {
         if (!liveOf(region)) return;
         var drawing = drawingOf(region);
@@ -275,6 +305,8 @@
       });
       if (!made.length) return false;
       var text = JSON.stringify({ regions: made });
+      // A very long list goes without its bars: the rails come first.
+      if (text.length > MOST_CHARS) text = JSON.stringify({ regions: made.filter(function (each) { return !each.bars; }) });
       if (text.length > MOST_CHARS) return false;
       box.setItem(keyOf(page), text);
       return true;
@@ -392,12 +424,25 @@
     if (!shown) return;
     // A start stays whole until its own screen is up.
     if (shown.whole && regionsOf(shown.page).some(function (each) { return each.only && liveOf(each); })) { shown.whole = false; arrived(); }
+    var filling = regionsOf(shown.page).some(busy);
     if (!shown.whole) shown.parts = shown.parts.filter(function (part) {
       var live = liveOf(part.region);
-      if (!live) return true;
       var now = Date.now();
-      if (!part.since) part.since = now;
+      if (!live && part.region.busy && !filling) {
+        // The page is filled and this part is not on it any more, such as an empty list that has a file now.
+        if (!part.gone) part.gone = now;
+        if (now - part.gone < FILLING) return true;
+        if (part.el.parentNode) part.el.parentNode.removeChild(part.el);
+        return false;
+      }
+      part.gone = 0;
+      if (!live || busy(part.region)) return true;
+      // The tabs come back after the page has its list: the wait starts then.
+      if (!part.since || filling) { part.since = now; part.full = 0; }
       if (countOf(live, part.region) < part.count && now - part.since < FILLING) return true;
+      // A tab that is still gliding open is not in its place yet.
+      if (!part.full) part.full = now;
+      if (moving(live) && now - part.full < FILLING) return true;
       if (part.el.parentNode) part.el.parentNode.removeChild(part.el);
       return false;
     });
