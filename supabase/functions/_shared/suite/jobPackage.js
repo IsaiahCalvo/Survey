@@ -168,18 +168,33 @@ export function jobToWalk(manifest, library = []) {
     }
   }
 
+  // Plot keeps the name a device's Category had in Walkthru (library.aliases).
+  // A device added in Plot to the same Category takes it too, when every
+  // device there that came from a walk shares one (KAL-1005).
+  const aliasesOf = (item) => list(item?.library?.aliases).map(clean).filter(Boolean);
+  const aliasSets = new Map();
+  for (const item of list(manifest?.items)) {
+    const key = jobCategoryKey(item);
+    const aliases = aliasesOf(item);
+    if (key && aliases.length) aliasSets.set(key, (aliasSets.get(key) || new Map()).set(aliases.join('\n'), aliases));
+  }
   const nodeTypes = new Map();
   let noPage = 0;
   const addNode = (raw, { tracked }) => {
     const page = pageById.get(clean(raw?.pageId));
     if (!page) { noPage += 1; return; }
-    const key = tracked ? jobCategoryKey(raw) : null;
+    const ownKey = tracked ? jobCategoryKey(raw) : null;
+    const sets = aliasSets.get(ownKey);
+    const aliases = sets?.size === 1 ? [...sets.values()][0] : aliasesOf(raw);
+    // Two walk Categories Plot put in one stay two here: each finds its own.
+    const key = ownKey && sets?.size > 1 && aliases.length ? `${ownKey}|${aliases.join('|')}` : ownKey;
     if (key && !nodeTypes.has(key)) {
       const entryId = clean(raw.library?.categoryEntryId);
       nodeTypes.set(key, {
         id: key,
         name: clean(entries.get(entryId)?.name) || clean(raw.library?.categoryName) || '',
         library_entry_id: entryId,
+        ...(aliases.length ? { aliases } : {}),
       });
     }
     const suiteId = tracked ? clean(raw.suiteId) : null;
@@ -221,14 +236,17 @@ export function jobToWalk(manifest, library = []) {
 
   const schedules = list(manifest?.plot?.schedules).length;
   const photoKeys = new Set(jobPhotos(manifest).map((photo) => photo.key));
+  const recordings = jobRecordings(manifest);
+  const broughtIn = new Set([...photoKeys, ...recordings.map((recording) => recording.key)]);
   return {
     walk: { id: clean(job.suiteJobId), name: clean(job.name) || 'Job file' },
     nodeTypes: [...nodeTypes.values()],
     floors,
     source: appName(manifest?.sourceApp || job.source),
     extras: {
-      // Photos go to the Project's Photos tab (KAL-960); videos and audio don't yet.
-      media: list(manifest?.media).filter((m) => !photoKeys.has(clean(m?.mediaId) || clean(m?.id))).length,
+      // Photos go to the Project's Photos tab (KAL-960) and their device, and
+      // voice notes to their device (KAL-1005); videos don't come in yet.
+      media: list(manifest?.media).filter((m) => !broughtIn.has(clean(m?.mediaId) || clean(m?.id))).length,
       photos: photoKeys.size,
       schedules,
       riser: Boolean(manifest?.plot?.riser),
@@ -237,21 +255,36 @@ export function jobToWalk(manifest, library = []) {
   };
 }
 
+/** The voice notes a job file holds, each with its device. */
+export function jobRecordings(manifest) {
+  const deviceByMedia = new Map(list(manifest?.items).flatMap((item) => list(item?.mediaIds).map((id) => [clean(id), clean(item?.suiteId)])));
+  return list(manifest?.media).flatMap((media) => {
+    const key = clean(media?.mediaId) || clean(media?.id);
+    const file = clean(media?.file);
+    const suiteId = clean(media?.suiteId) || deviceByMedia.get(key);
+    if (clean(media?.kind)?.toLowerCase() !== 'audio' || !key || !suiteId || !file || !/^media\//.test(file) || file.includes('..')) return [];
+    const nativeId = media?.source?.app === 'walkthru' ? clean(media.source.nativeId) : null;
+    return [{ key, file, suiteId, ...(nativeId ? { walkthruId: nativeId } : {}), ...(clean(media?.capturedAt) ? { createdAt: clean(media.capturedAt) } : {}) }];
+  });
+}
+
 const PHOTO_FILE = /\.(jpe?g|png|webp|heic|heif|gif|bmp|avif)$/i;
 
 /**
  * The photos a job file holds, in its order: each media entry of kind
  * "photo" (or with no kind and a picture file) whose file is in media/. The
  * caption is the Tag of the device it belongs to (KAL-960).
- * @returns {Array<{key:string, file:string, caption:string}>}
+ * @returns {Array<{key:string, file:string, caption:string, suiteId?:string}>}
  */
 export function jobPhotos(manifest) {
   const tagBySuiteId = new Map();
   const tagByMediaId = new Map();
+  const suiteIdByMediaId = new Map();
   for (const item of list(manifest?.items)) {
     const tag = clean(item?.tag);
-    if (!tag) continue;
     const suiteId = clean(item?.suiteId);
+    for (const id of list(item?.mediaIds)) if (suiteId && clean(id)) suiteIdByMediaId.set(clean(id), suiteId);
+    if (!tag) continue;
     if (suiteId && !tagBySuiteId.has(suiteId)) tagBySuiteId.set(suiteId, tag);
     for (const id of list(item?.mediaIds)) {
       const mediaId = clean(id);
@@ -268,7 +301,8 @@ export function jobPhotos(manifest) {
     if (kind ? kind !== 'photo' && kind !== 'image' : !PHOTO_FILE.test(file)) continue;
     seen.add(key);
     const caption = [tagByMediaId.get(key), tagBySuiteId.get(clean(media?.suiteId)), clean(media?.caption)].find(Boolean) || '';
-    out.push({ key, file, caption: caption.slice(0, 500) });
+    const suiteId = clean(media?.suiteId) || suiteIdByMediaId.get(key);
+    out.push({ key, file, caption: caption.slice(0, 500), ...(suiteId ? { suiteId } : {}) });
   }
   return out;
 }
