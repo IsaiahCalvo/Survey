@@ -3,7 +3,7 @@
 // itself and used to leave them all behind, a redaction box too: the page came
 // in with what the box hides in plain sight.
 import { renumberCounters } from '../utils/counterNumbering.js';
-import { walkMarkups } from './walkMarkup.js';
+import { takeRedactions, walkMarkups } from './walkMarkup.js';
 
 const PAGE = 500;
 
@@ -61,19 +61,18 @@ export function walkDrawnMarks(rows, { cut } = {}) {
         return walkMarkups(mark, { pageId: pageName(floorId, was.get(mark.id)), pageIdOf: pageName, turnOf: turnOfPage })
           .map((markup) => ({ mark: markup, pageNumber: mark.page_index + 1 }));
       });
-      const boxes = new Map();
-      for (const { mark, pageNumber } of found) {
-        if (mark.shape === 'redact') boxes.set(pageNumber, [...(boxes.get(pageNumber) || []), ...mark.boxes]);
-      }
+      const { kept, boxes } = takeRedactions(found.map(({ mark }) => mark));
+      const pageOf = new Map(found.map(({ mark, pageNumber }) => [mark.pageId, pageNumber]));
+      const stays = new Set(kept);
       let out = blob;
       if (boxes.size) {
         const cutRedactions = cut || (await import('../utils/cutRedactions.js')).cutRedactions;
-        const bytes = await cutRedactions(new Uint8Array(await blob.arrayBuffer()), [...boxes].map(([pageNumber, list]) => ({ pageNumber, boxes: list })));
+        const bytes = await cutRedactions(new Uint8Array(await blob.arrayBuffer()), [...boxes].map(([pageId, list]) => ({ pageNumber: pageOf.get(pageId), boxes: list })));
         out = new Blob([bytes], { type: 'application/pdf' });
       }
       return {
         blob: out,
-        markups: found.filter(({ mark }) => mark.shape !== 'redact').map((entry) => {
+        markups: found.filter(({ mark }) => stays.has(mark)).map((entry) => {
           const linkPage = pageNumbers.get(entry.mark.link?.pageId);
           return linkPage ? { ...entry, linkPage } : entry;
         }),

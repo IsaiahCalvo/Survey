@@ -163,6 +163,32 @@ export function walkMarkups(mark, { pageId, pageIdOf, turnOf = () => 0 }) {
   });
 }
 
+/**
+ * Takes the redactions out of a list of markups. What they cover goes with
+ * them, as when redactions are applied to a PDF: a note under the box would
+ * still say what the box hides.
+ *
+ * @returns {{ kept: object[], boxes: Map<string, object[]>, covered: number }}
+ *   boxes: the parts to cut out of each page (by pageId) before it leaves
+ */
+export function takeRedactions(markups) {
+  const boxes = new Map();
+  for (const { shape, pageId, boxes: own } of markups) {
+    if (shape === 'redact') boxes.set(pageId, [...(boxes.get(pageId) || []), ...own]);
+  }
+  const under = (markup) => {
+    const spots = [...markup.points, ...(markup.box || []), ...(markup.rings || []).flat()];
+    const [xs, ys] = [spots.map(({ x }) => x), spots.map(({ y }) => y)];
+    const [left, right, top, bottom] = [Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)];
+    return boxes.get(markup.pageId)?.some((box) => (
+      left < box.x + box.width && right > box.x && top < box.y + box.height && bottom > box.y
+    ));
+  };
+  const drawn = markups.filter(({ shape }) => shape !== 'redact');
+  const kept = drawn.filter((markup) => !under(markup));
+  return { kept, boxes, covered: new Set(drawn.filter((markup) => !kept.includes(markup)).map(({ id }) => id)).size };
+}
+
 function markupsOf(mark, { pageId, pageIdOf = () => undefined }) {
   const stroke = mark?.stroke;
   // A page's scale is not a drawing. Each measurement carries its own copy.

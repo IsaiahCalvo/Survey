@@ -96,6 +96,17 @@ test('a redaction is cut out of the page before the page comes in', async () => 
   assert.ok(!byPage[1].objects.some((mark) => mark.data?.markupType === 'redact'));
 });
 
+test('a mark under a redaction goes with it, as when redactions are applied', async () => {
+  const marks = [...rows,
+    row('note', 0, stroke([at(0.72, 0.1)], { text: { kind: 'text', value: 'SECRET is 4471', fontSizePx: 14 } })),
+    row('level', 0, stroke([at(0.6, 0.2), at(0.9, 0.2)], { shape: { kind: 'line' } })),
+    row('beside', 0, stroke([at(0.4, 0.1)], { text: { kind: 'text', value: 'PULL BOX', fontSizePx: 14 } }))];
+  const { byPage } = await arrive({ marks });
+  assert.ok(!JSON.stringify(byPage).includes('4471'));
+  assert.equal(byPage[1].objects.length, 3);
+  assert.ok(JSON.stringify(byPage).includes('PULL BOX'));
+});
+
 test('no page comes in when a redaction cannot be cut', async () => {
   await assert.rejects(arrive({ cutWith: async () => { throw new Error('Could not apply redactions on page 1.'); } }), /Could not apply redactions/);
 });
