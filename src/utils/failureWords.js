@@ -21,7 +21,7 @@ const RAW = [
   /^(Type|Reference|Range|Syntax|Abort|Not[A-Z]\w+)Error\b|dynamically imported module|\[object /i,
   /^unknown error\.?$|^failed to [^:]+: /i,
   /https?:\/\//i,
-  /(?<![\w./"“‘-])[a-z]+(?:_[a-z]+)+\b(?![.\w"”’-])/, // a code name (edge_invoke_failed), never a file's (site_plan.pdf)
+  /(?:^|[^\w./"“‘-])[a-z]+(?:_[a-z]+)+\b(?![.\w"”’-])/, // a code name (edge_invoke_failed), never a file's (site_plan.pdf)
 ];
 
 const textOf = (err) => {
