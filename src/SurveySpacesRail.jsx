@@ -20,6 +20,7 @@ import { afterMenuCloses, listMenuPointFrom } from './utils/listContextMenu.js';
 import SwipeActionsRow, { buildSwipeActions } from './components/SwipeActionsRow.jsx';
 import SurveyCategoryMoveDialog from './components/SurveyCategoryMoveDialog';
 import SurveyMarkerTransferDialog from './components/SurveyMarkerTransferDialog';
+import WaitingDevices from './survey/WaitingDevices.jsx';
 import SurveyModuleTabs, { PhoneSurveyModuleTabs } from './components/SurveyModuleTabs';
 import CreateCategoryModal from './components/CreateCategoryModal';
 import Spinner from './components/Spinner';
@@ -2117,6 +2118,26 @@ const SurveySpacesRail = ({
     const mediaCount = normalizeNoteMedia(note).length;
     return { text: typeof note.text === 'string' ? note.text.trim() : '', mediaCount };
   };
+  // KAL-1005: devices of a walk or job whose Category is not in the Template.
+  const waitingDevices = (
+    <WaitingDevices
+      markers={surveyMarkers}
+      phone={mobileMode}
+      openIds={expandedSurveyMarkers}
+      noteInfo={getSurveyMarkerNoteInfo}
+      onToggle={(id, open) => setExpandedSurveyMarkers(open ? { [id]: true } : {})}
+      onLocate={(marker) => {
+        if (mobileMode) setSurveySheetDetent(SHEET_DETENT_STANDARD);
+        handleLocateItemOnPDF(marker);
+      }}
+      renderDetail={(id) => (
+        <>
+          {renderSurveyMarkerPlace(id, mobileMode ? 'phone' : 'desktop')}
+          {renderSurveyMarkerNotes(id, mobileMode ? 'phone' : 'desktop')}
+        </>
+      )}
+    />
+  );
   const renderSurveyMarkerBadges = (annotationId, category, className) => {
     const progress = getSurveyMarkerProgress(annotationId, category);
     const { total } = progress;
@@ -3125,6 +3146,7 @@ const SurveySpacesRail = ({
                     onDismiss={onDismissUnplacedRow}
                     onDismissAll={onDismissAllUnplacedRows}
                   />
+                  {waitingDevices}
 
                   {/* Panel content. Phone and desktop are the same tree (owner
                       2026-10-01): categories, their Survey Markers, and the open
@@ -5041,6 +5063,7 @@ const SurveySpacesRail = ({
                           </div>
                         )}
                       </div>
+                      {waitingDevices}
                       <div className={mobileMode ? 'mobile-survey-picker-body' : 'survey-rail__body'}>
                         {availableSurveyTemplates.length === 0 ? (
                           <div style={{

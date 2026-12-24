@@ -212,14 +212,16 @@ export function waitingTypeOf(marker) {
 
 const waits = (marker) => Boolean(marker) && !marker.deleted && !marker.deletedAt && isWaitingMarker(marker);
 
+const NO_NAME = 'No Category';
+
 /** "Network drop" -> its waiting markers, biggest group first. */
 export function waitingGroups(markers) {
   const groups = new Map();
-  for (const marker of Object.values(markers || {})) {
+  for (const [id, marker] of Object.entries(markers || {})) {
     if (!waits(marker)) continue;
-    const name = waitingTypeOf(marker).name || 'No Category name';
+    const name = waitingTypeOf(marker).name || NO_NAME;
     const group = groups.get(lower(name)) || { name, markers: [] };
-    group.markers.push(marker);
+    group.markers.push({ ...marker, id });
     groups.set(lower(name), group);
   }
   return [...groups.values()].sort((a, b) => b.markers.length - a.markers.length || a.name.localeCompare(b.name));
@@ -283,4 +285,20 @@ export function saveProjectLinks(projectId, links, storage = browserStorage()) {
   try {
     storage.setItem(PROJECT_LINKS_KEY, JSON.stringify({ ...all, [projectId]: own }));
   } catch { /* a full store only means the person is asked again */ }
+}
+
+/** The Module to open a Template on: its first one that has devices here, else its first. */
+export function moduleToOpen(template, markers, options) {
+  const all = { ...markers, ...connectWaiting(markers, template, options) };
+  const used = new Set(Object.values(all).map((marker) => marker?.moduleId).filter(Boolean).map(String));
+  const modules = template?.modules || template?.spaces || [];
+  return (modules.find((mod) => used.has(String(mod?.id))) || modules[0])?.id || null;
+}
+
+/** "5 devices wait for a Category: Network drop", or '' when none wait. */
+export function waitingWords(groups) {
+  const total = groups.reduce((sum, group) => sum + group.markers.length, 0);
+  if (!total) return '';
+  const names = groups.map((group) => group.name).filter((name) => name !== NO_NAME);
+  return `${total} ${total === 1 ? 'device waits' : 'devices wait'} for a Category${names.length ? `: ${names.join(', ')}` : ''}`;
 }

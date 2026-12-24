@@ -30,6 +30,9 @@ import { READ_ONLY_BLOCKED_KEYS } from './utils/toolShortcuts.js';
 import { resolveSpaceTap } from './utils/spaceTapToggle.js';
 import { sanitizeTemplateConfig } from './utils/templateConfig.js';
 import useSharedDocumentTemplates from './hooks/useSharedDocumentTemplates.js';
+import useWaitingDevices from './hooks/useWaitingDevices.js';
+import { loadProjectLinks, moduleToOpen, waitingGroups } from './suite/templateRule.js';
+import { WAITING_MODULE_ID, isWaitingMarker } from './suite/walkthruHandoff.js';
 import { migrateSidebarData } from './utils/sidebarPersistence.js';
 import { resolveMarkerEntityFromName } from './utils/surveyMarkerEntityResolver.js';
 import { removeCategoriesFromModules, restoreCategoriesToModules, toCategoryIdList } from './utils/surveyCategoryDelete.js';
@@ -667,7 +670,7 @@ import { createCounterDragPreview, removeCounterDragPreview, updateCounterDragPr
 import { getExportErrorMessage, isFileLocked } from './utils/exportHelpers';
 import { buildTrackpadInteractionDebugSummaryText, summarizeOverlayLagSamples } from './utils/overlayDebug';
 import { EXCEL_AUTOMATIC_WRITEBACK_ENABLED, isSilentWritebackBlocked } from './utils/excelWritebackGate';
-import { rememberLastSurveyTemplate, resolveLastSurveyTemplate, surveyMemoryDocumentKey, templateForDocumentMarkers } from './utils/surveyLastTemplate.js';
+import { readLastSurveyTemplateId, rememberLastSurveyTemplate, resolveLastSurveyTemplate, surveyMemoryDocumentKey, takeOpenWithSurvey, templateForDocumentMarkers } from './utils/surveyLastTemplate.js';
 import { canOpenSharedWalk } from './utils/collaborativeSpaceAccess.js';
 import { shouldCaptureToolSwitchDiag } from './utils/toolSwitchDiag.js';
 import { createPageDrawnSignal } from './utils/pageDrawnSignal.js';
@@ -6732,14 +6735,14 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
   const enterSurveyTemplateVersion = useCallback((template) => {
     if (!template) return;
     surveyTemplateObservationRef.current = startSurveyTemplateObservation(template);
-    const firstModuleId = (template.modules || template.spaces || [])?.[0]?.id || null;
+    const firstModuleId = moduleToOpen(template, surveyMarkersRef.current, { kept: loadProjectLinks(pdfFile?.projectId) });
     setSelectedTemplate(template);
     setSelectedModuleId(firstModuleId);
     setSelectedCategoryId(null);
     setActiveCategoryDropdown('survey');
     setActiveTool('survey-marker');
     setShowSurveyPanel(true);
-  }, []);
+  }, [pdfFile?.projectId]);
   // The version of a template this document opens: the one it kept (with the
   // latest module order when only the order changed), else the latest.
   const surveyTemplateVersionForDocument = useCallback((template) => {
@@ -6803,6 +6806,8 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
       if (remembered) {
         handleSelectSurveyTemplate(remembered);
       } else {
+        // No Template yet: the devices that wait for one still show (KAL-1005).
+        if (waitingGroups(surveyMarkersRef.current).length) setSelectedModuleId(WAITING_MODULE_ID);
         setShowSurveyPanel(true);
       }
     } else {
@@ -23279,6 +23284,19 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
     normalAnnotationHydration?.ready === true && normalAnnotationHydration?.documentId === pdfFile?.id,
   );
 
+  useWaitingDevices({
+    ready: annotationHydratedForDocument, canEdit: canRestoreFromHistory, markers: surveyMarkers, setMarkers: setSurveyMarkers,
+    template: showSurveyPanel ? selectedTemplate : null, projectId: pdfFile?.projectId ?? null,
+  });
+  // Opened straight from an import: Survey is on, in the Template the devices came in with (KAL-1005).
+  useEffect(() => {
+    if (!isActive || !annotationHydratedForDocument || showSurveyPanel) return;
+    if (!features?.advancedSurvey && !sharedWalkOpen) return;
+    const templateId = readLastSurveyTemplateId(surveyMemoryDocKey);
+    if (templateId && !appTemplates.some((template) => template.id === templateId)) return; // its list is still loading
+    if (takeOpenWithSurvey(pdfFile?.id)) handleSurveyToggle();
+  }, [isActive, annotationHydratedForDocument, showSurveyPanel, features?.advancedSurvey, sharedWalkOpen, surveyMemoryDocKey, appTemplates, pdfFile?.id, handleSurveyToggle]);
+
   // Document review (Nightly, flag 'document-review'; home/documentReview.js):
   // the documents list shows each document's markup count. Sent a few
   // seconds after the marks settle, only once the saved marks are loaded
@@ -34001,15 +34019,15 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
 
   // Navigate to survey item when surveyMarker is clicked (reverse navigation)
   const handleSurveyMarkerClicked = useCallback((annotationId) => {
-    if (!annotationId || !selectedTemplate) return;
-
     const surveyMarker = surveyMarkers[annotationId];
-    if (!surveyMarker) return;
+    // A device that waits for a Category shows in every Module, and with no Template (KAL-1005).
+    const waiting = isWaitingMarker(surveyMarker);
+    if (!surveyMarker || (!selectedTemplate && !waiting)) return;
 
     const moduleId = surveyMarker.moduleId;
 
     // 1. Switch to module
-    setSelectedModuleId(moduleId);
+    if (!waiting) setSelectedModuleId(moduleId);
 
     // 2. Expand only this Survey Marker's category and collapse every other
     // category, so the panel stays focused on the double-clicked marker.
@@ -34061,7 +34079,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
     if (!pickedSurveyMarkerId || mobileMode || !showSurveyPanel || rightRailCollapsed) return undefined;
     const marker = surveyMarkers[pickedSurveyMarkerId];
     if (!marker?.categoryId) return undefined;
-    if (marker.moduleId) setSelectedModuleId(marker.moduleId);
+    if (marker.moduleId && !isWaitingMarker(marker)) setSelectedModuleId(marker.moduleId);
     setExpandedCategories((prev) => (prev[marker.categoryId] && Object.keys(prev).length === 1 ? prev : { [marker.categoryId]: true }));
     setExpandedSurveyMarkers((prev) => (prev[pickedSurveyMarkerId] && Object.keys(prev).length === 1 ? prev : { [pickedSurveyMarkerId]: true }));
     const frame = requestAnimationFrame(() => {
@@ -38440,7 +38458,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
         Object.entries(surveyMarkers).forEach(([annotationId, surveyMarker]) => {
           // Check if this survey marker belongs to the current module
           const surveyMarkerModuleId = surveyMarker.moduleId;
-          if (surveyMarkerModuleId !== selectedModuleId) {
+          if (surveyMarkerModuleId !== selectedModuleId && !isWaitingMarker(surveyMarker)) {
             return; // Skip survey markers from other modules
           }
 

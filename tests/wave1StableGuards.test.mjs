@@ -92,7 +92,7 @@ test('a Viewer still finds the On the page filter in the View drawer', () => {
 
 test('marker tap card: needs a template, keeps phone Duplicate and Delete without More, re-places on resize', () => {
   const bar = read('src/components/SelectionQuickBar.jsx');
-  assert.match(bar, /markerIds\.length === 1 && Boolean\(surveyTemplate\)/);
+  assert.match(bar, /markerIds\.length === 1\s*&& \(Boolean\(surveyTemplate\) \|\| isWaitingMarker\(surveyMarkers\?\.\[markerIds\[0\]\]\)\)/);
   assert.match(bar, /const markerActionsHidden = Boolean\(markerCard\) && !\(phone && !phoneMoreOn\);/);
   assert.match(bar, /if \(!markerActionsHidden\) groups\.push\(/);
   assert.match(bar, /new ResizeObserver\(\(\) => schedule\(\)\)/);

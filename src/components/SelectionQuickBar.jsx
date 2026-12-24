@@ -46,6 +46,7 @@ import { parsePickedLineEnds } from '../utils/lineEndingDefaults.js';
 import { SurveyEntitySwatch } from './SurveyEntityBar';
 import SurveyOverflowRow from './SurveyOverflowRow';
 import { markerTapCardModel } from '../survey/markerTapCard.js';
+import { isWaitingMarker } from '../suite/walkthruHandoff.js';
 import MeasureEditPopover from './MeasureEditPopover';
 import { useHangingPopoverPlace } from './useHangingPopoverPlace.js';
 import { watchLightPopover } from './dismissRules.js';
@@ -742,8 +743,10 @@ export default function SelectionQuickBar({
   const markerLinesFolded = phone || Boolean(look.tight);
   const markerLineMax = markerLinesFolded ? 0 : MARKER_CARD_LINE_MAX;
   // No template loaded: nothing to name or open, so the bar stays as for any
-  // mark (Comment, Duplicate, Delete; Expand opens the shape panel).
-  const markerCard = markerTapCardOn && items.length === 1 && markerIds.length === 1 && Boolean(surveyTemplate)
+  // mark (Comment, Duplicate, Delete; Expand opens the shape panel). A device
+  // that waits for a Category has its row in the panel either way (KAL-1005).
+  const markerCard = markerTapCardOn && items.length === 1 && markerIds.length === 1
+    && (Boolean(surveyTemplate) || isWaitingMarker(surveyMarkers?.[markerIds[0]]))
     ? markerTapCardModel(surveyMarkers?.[markerIds[0]], surveyTemplate)
     : null;
   foldableRef.current = Boolean(markerCard?.lines.length);
