@@ -189,6 +189,9 @@ function surveyMarkerName(row) {
 }
 
 function nounFor(typeKey, row, count = 1) {
+  // A row can bring its own words: Walkthru's Nodes and photos (KAL-999).
+  const own = row?.payload?.itemWords;
+  if (own) return count > 1 ? `${count} ${own.many}` : own.one;
   if (count > 1) return `${count} marks`;
   if (typeKey === 'surveyMarker') {
     const name = surveyMarkerName(row);
@@ -375,7 +378,7 @@ function finish(kind, typeKey, row, count = 0) {
     verb: typeKey === 'formField' && FORM_FIELD_FILL_KINDS.has(kind) ? 'filled in' : (VERBS[kind] || 'edited'),
     noun: nounFor(typeKey, row, count),
     typeKey,
-    glyph: historyGlyphFor(count > 1 ? 'marks' : typeKey),
+    glyph: row?.payload?.itemWords?.glyph || historyGlyphFor(count > 1 ? 'marks' : typeKey),
     count,
     suffix: '',
   };

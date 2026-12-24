@@ -9,7 +9,7 @@
  * Publishes its width for the storage notice (utils/chromeInsets.js); exposes an
  * `openSearchPanel` imperative handle. Rendered by App into the chrome host.
  */
-import React, { useState, useCallback, useImperativeHandle, useSyncExternalStore, lazy, Suspense } from 'react';
+import React, { useContext, useState, useCallback, useImperativeHandle, useSyncExternalStore, lazy, Suspense } from 'react';
 import Icon from './Icons';
 import { isFeatureOn } from './featureFlags.js';
 import { PinIcon, getPinnedToolsStore, usePinnedTools } from './pinnedTools/pinnedToolsShared.jsx';
@@ -31,6 +31,7 @@ import { OPEN_MARK_COMMENTS_EVENT, takePendingMarkCommentsFocus } from './servic
 import SyncStatusChip from './components/SyncStatusChip';
 import PresenceAvatars from './components/PresenceAvatars';
 import { withDevFakePresence } from './components/presenceIdentity.js';
+import { HubChromeContext, ProfileMenu } from './home/HubShell.jsx';
 import RevisionsPanel from './components/revisions/RevisionsPanel';
 import { isDeviceDocumentId } from './services/deviceFiles.js';
 import AccountNeededNote from './sidebar/AccountNeededNote.jsx';
@@ -477,6 +478,7 @@ const PDFSidebar = React.forwardRef(({
     }
     writePanelLayout(browserStorage(), layoutUserKey, { open: !isCollapsed, panel: activeTab }, layoutDocumentKey);
   }, [isCollapsed, activeTab, mobileMode, layoutUserKey, layoutDocumentKey]);
+  const accountUser = useContext(HubChromeContext).user || null;
   const footerPresence = withDevFakePresence({ presence, currentUserId, currentUserEmail, currentUserDisplayName });
   const tip = useTooltip();
   // RULED 2026-09-23 (coordinator: auto refits keep the view; fits use the
@@ -758,7 +760,15 @@ const PDFSidebar = React.forwardRef(({
   };
   // Dev only: `?fakePeers=N` fills the presence row with N fake people
   // (presenceIdentity.js) and shows the footer without cloud sync.
-  const showFooter = !mobileMode && (cloudSyncEnabled || footerPresence.fake);
+  // Your picture is always here when you are signed in, with or without cloud
+  // sync: it is the document's only way to Settings and Sign out (KAL-999).
+  const showFooter = !mobileMode && (cloudSyncEnabled || footerPresence.fake || Boolean(accountUser));
+  const syncFooter = cloudSyncEnabled || footerPresence.fake;
+  const accountMenu = accountUser ? (face, people) => (
+    <div className="survey-hub doc-account-menu">
+      <ProfileMenu showShortcuts face={face} people={people} sideways={isCollapsed} />
+    </div>
+  ) : null;
 
   return (
     <>
@@ -1097,12 +1107,13 @@ const PDFSidebar = React.forwardRef(({
             <span data-rail-flip="presence" style={{ display: 'inline-flex' }}>
               <PresenceAvatars
                 presence={footerPresence.presence}
-                currentUserId={footerPresence.currentUserId}
-                currentUserEmail={footerPresence.currentUserEmail}
+                currentUserId={footerPresence.currentUserId || accountUser?.id}
+                currentUserEmail={footerPresence.currentUserEmail || accountUser?.email}
                 currentUserDisplayName={footerPresence.currentUserDisplayName}
                 enabled
                 compact
-                ownBadge={(
+                accountMenu={accountMenu}
+                ownBadge={syncFooter && (
                   <SyncStatusChip
                     status={cloudSyncStatus}
                     queueSize={cloudSyncQueueSize}
@@ -1112,7 +1123,7 @@ const PDFSidebar = React.forwardRef(({
                     onRetry={cloudSyncOnRetry}
                   />
                 )}
-                ownBadgeRow={(
+                ownBadgeRow={syncFooter && (
                   <SyncStatusChip
                     status={cloudSyncStatus}
                     queueSize={cloudSyncQueueSize}
@@ -1526,12 +1537,13 @@ const PDFSidebar = React.forwardRef(({
           <div data-rail-flip="presence" style={{ justifySelf: 'start', minWidth: 0, display: 'flex', alignItems: 'center' }}>
             <PresenceAvatars
               presence={footerPresence.presence}
-              currentUserId={footerPresence.currentUserId}
-              currentUserEmail={footerPresence.currentUserEmail}
+              currentUserId={footerPresence.currentUserId || accountUser?.id}
+              currentUserEmail={footerPresence.currentUserEmail || accountUser?.email}
               currentUserDisplayName={footerPresence.currentUserDisplayName}
               enabled
               row
-              ownBadge={(
+              accountMenu={accountMenu}
+              ownBadge={syncFooter && (
                 <SyncStatusChip
                   status={cloudSyncStatus}
                   queueSize={cloudSyncQueueSize}
@@ -1541,7 +1553,7 @@ const PDFSidebar = React.forwardRef(({
                   onRetry={cloudSyncOnRetry}
                 />
               )}
-              ownBadgeRow={(
+              ownBadgeRow={syncFooter && (
                 <SyncStatusChip
                   status={cloudSyncStatus}
                   queueSize={cloudSyncQueueSize}
