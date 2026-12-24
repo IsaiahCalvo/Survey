@@ -275,7 +275,7 @@ test('Send back to Plot shows only on a Project whose Plot job has no id to find
   assert.deepEqual(JSON.parse(data.get('survey.suite.jobsWithNoId')), ['p1', 'p2']);
   const tree = readFileSync(new URL('../src/home/ProjectsFolderTree.jsx', import.meta.url), 'utf8');
   assert.match(tree, /onSendBackToPlot && projectRoleFor\(open\) !== \'viewer\' && isJobProject\(open\?\.id\)/);
-  assert.match(tree, /onSendBackToPlot && isJobProject\(proj\.id\) \? \[\{ icon: 'download', label: 'Send back to Plot'/);
+  assert.match(tree, /onSendBackToPlot && isJobProject\(proj\.id\) \? \[\{ label: 'Send back to Plot'/);
 });
 
 test('#1594: field-added markers on a job page with no Plot-origin marker are included, not dropped as notPlaced', async () => {
