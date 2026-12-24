@@ -30,7 +30,6 @@ import { useDriveSyncBack } from './hooks/useDriveSyncBack.js';
 import OlderVersionBar from './components/OlderVersionBar.jsx';
 import { requestMarkCommentsFocus } from './services/markCommentsFocus.js';
 import { OPEN_VIEWER_SHARE_EVENT } from './utils/viewerShare.js';
-import { HOME_DOWNLOAD_EVENT } from './utils/homeDownload.js';
 import { OPEN_EXPORT_PDF_EVENT, PRINT_DOCUMENT_EVENT } from './utils/exportPdfModes.js';
 import { shareMenuRows } from './utils/shareMenuRows.js';
 import { driveIcon, drivePlace } from './utils/driveLinks.js';
@@ -2266,37 +2265,15 @@ export default function App({ devPreviewReturnTab = null }) {
     };
     if (!inFront) handleTabClick(tabId);
   };
-  // Download from Home (Nightly 'home-download', utils/homeDownload.js): the
-  // row opens its document; the export waits for that document's viewer. The
-  // pending download names the document, since its tab may not exist yet.
-  useEffect(() => {
-    if (!isFeatureOn('home-download')) return undefined;
-    const onHomeDownload = (event) => {
-      const documentId = event?.detail?.documentId;
-      if (!documentId) return;
-      const openTab = tabsRef.current.find((t) => persistableDocumentId(t) === documentId);
-      pendingTabDownloadRef.current = {
-        documentId,
-        // An already-open document keeps its viewer (and its api) when it is
-        // brought up again; a new one must wait for a fresh api.
-        staleApi: openTab && !openTab.restorePending ? null : bottomToolbarApiRef.current,
-        wasLoaded: Boolean(openTab && !openTab.restorePending),
-        at: Date.now(),
-      };
-    };
-    window.addEventListener(HOME_DOWNLOAD_EVENT, onHomeDownload);
-    return () => window.removeEventListener(HOME_DOWNLOAD_EVENT, onHomeDownload);
-  }, []);
   useEffect(() => {
     const pending = pendingTabDownloadRef.current;
     if (!pending) return;
-    const pendingTabId = pending.tabId
-      ?? tabs.find((t) => persistableDocumentId(t) === pending.documentId)?.id;
-    if (Date.now() - pending.at > 30000 || (pending.tabId && !tabs.some((t) => t.id === pending.tabId))) {
+    const pendingTabId = pending.tabId;
+    if (Date.now() - pending.at > 30000 || !tabs.some((t) => t.id === pendingTabId)) {
       pendingTabDownloadRef.current = null;
       return;
     }
-    if (!pendingTabId || activeTabId !== pendingTabId || currentView !== 'viewer') return;
+    if (activeTabId !== pendingTabId || currentView !== 'viewer') return;
     const api = bottomToolbarApi;
     if (!api || api === pending.staleApi || typeof api.exportAnnotatedPdf !== 'function' || !(api.numPages > 0)) return;
     pendingTabDownloadRef.current = null;

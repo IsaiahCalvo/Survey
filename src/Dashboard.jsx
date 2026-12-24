@@ -67,6 +67,7 @@ import { getSupabaseSession, supabase } from './supabaseClient';
 import { isStorageFileNotFoundError, isSupabaseRowNotFoundError } from './utils/storageErrors';
 import { countSurveyMarkersReferencingChecklistItem } from './services/documentAnnotationService';
 import { computeContentSha256 } from './services/contentHash';
+import { createHomeDownloadGate, HOME_DOWNLOAD_EVENT } from './utils/homeDownload.js';
 import { ownDocumentObjectPath } from './services/documentFileReplace.js';
 import { cloneDocumentIntoProject, describeReusedCopies, isReusedCopy } from './home/cloneDocument.js';
 import { purgeAnnotationDoc } from './services/annotationDocPurge.js';
@@ -3452,7 +3453,41 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
   // Open a document in the PDF viewer — reuse the existing open path.
   // Home's Last opened (Nightly 'home-columns') is stamped here, the one
   // place Home and Projects open a document from.
-  const hubOpenDocument = (doc) => { if (doc) { dismissArchiveUndo(); handleDocumentClick(doc); } };
+  // Download from Home: made here, with Home still on screen (Plot's words).
+  const homeDownloadGateRef = useRef(null);
+  homeDownloadGateRef.current ??= createHomeDownloadGate();
+  const homeDownloadBusyRef = useRef(false);
+  useEffect(() => {
+    const onAsk = (event) => homeDownloadGateRef.current.ask(event?.detail?.documentId);
+    window.addEventListener(HOME_DOWNLOAD_EVENT, onAsk);
+    return () => window.removeEventListener(HOME_DOWNLOAD_EVENT, onAsk);
+  }, []);
+  const downloadFromHome = async (doc) => {
+    if (homeDownloadBusyRef.current) return;
+    homeDownloadBusyRef.current = true;
+    const id = 'home-download';
+    showToast(`Making ${String(doc.name || 'document').replace(/\.pdf$/i, '')}’s PDF…`, 'info', { id, duration: 0 });
+    try {
+      const { downloadHomeDocument } = await import('./home/homeDownloadRun.js');
+      const result = await downloadHomeDocument({ client: supabase, user, document: doc, download: downloadFromStorage });
+      dismissToast(id);
+      if (!result.canceled) showToast('Downloaded the PDF', 'success');
+    } catch (error) {
+      console.error('[home-download] failed', error);
+      dismissToast(id);
+      showToast(navigator.onLine === false
+        ? 'Survey couldn’t make the PDF. Check your connection and try again.'
+        : 'Survey couldn’t make the PDF. Try again.', 'error');
+    } finally {
+      homeDownloadBusyRef.current = false;
+    }
+  };
+  const hubOpenDocument = (doc) => {
+    if (!doc) return;
+    if (homeDownloadGateRef.current.takes(doc)) { void downloadFromHome(doc); return; }
+    dismissArchiveUndo();
+    handleDocumentClick(doc);
+  };
 
   /* KAL-44 — count survey markers that reference a checklist item id across
      every document, so the templates editor can decide to archive vs hard-

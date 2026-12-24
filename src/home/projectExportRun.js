@@ -74,68 +74,111 @@ async function pageSizesOf(bytes) {
 
 /** The file with its marks, or its stored bytes when it has none. */
 export async function withStoredMarks(client, documentId, bytes) {
+  const { loadStoredAnnotationDoc } = await import('../services/documentVersionMarks.js');
+  const doc = await loadStoredAnnotationDoc(client, documentId, { complete: true });
+  try {
+    return await withMarksFrom(doc, documentId, bytes);
+  } finally {
+    try { doc.destroy(); } catch { /* */ }
+  }
+}
+
+// Pages as records: moves, deletes, turns and added pages are a list kept with
+// the marks, over the PDF as stored. The marks sit on the listed pages, so the
+// file that leaves the app is built from the list (as the viewer's
+// getExportSourcePdf does). A list made for other bytes is not used.
+async function pagesAsShown(records, bytes) {
+  if (!records) return bytes;
+  const [{ pageRecordsFitBase, normalizePageRecords, isIdentityPageRecords, pageRecordsToOperations }, { computeContentSha256 }] = await Promise.all([
+    import('../utils/pageRecords.js'),
+    import('../services/contentHash.js'),
+  ]);
+  const { PDFDocument } = await import('pdf-lib');
+  const base = await PDFDocument.load(bytes, { ignoreEncryption: true, updateMetadata: false });
+  const baseCount = base.getPageCount();
+  if (!pageRecordsFitBase(records, await computeContentSha256(bytes), baseCount)) return bytes;
+  const { pages } = normalizePageRecords(records);
+  if (isIdentityPageRecords(pages, baseCount)) return bytes;
+  const buffer = () => new Uint8Array(bytes).slice().buffer;
+  const { operations } = pageRecordsToOperations(pages, baseCount);
+  const steps = operations.map((step) => (step.type === 'restore' && !step.entry?.blank ? { ...step, baseBytes: buffer() } : step));
+  const { mutatePdfPagesOffThread } = await import('../utils/pdfPageMutationOffThread.js');
+  return new Uint8Array(await mutatePdfPagesOffThread(buffer, steps));
+}
+
+/** The same from a copy of the marks already read (`doc` is changed, never written back). */
+export async function withMarksFrom(doc, documentId, storedBytes, { authorNameFor = null } = {}) {
   const [
-    { loadStoredAnnotationDoc },
     store,
     { carryOverLegacyMarks },
     { deriveCalloutsFromByPage },
     { surveyMarkerRenderEntry },
     { normalizeSurveyMarkerColor },
+    { LAYERS_META_KEY, hiddenLayerIdSet, withoutHiddenLayers },
+    { PAGE_PRESENTATION_META_KEY, normalizePagePresentations },
+    { PAGE_RECORDS_META_KEY },
   ] = await Promise.all([
-    import('../services/documentVersionMarks.js'),
     import('../services/annotationDocStore.js'),
     import('../services/legacyMarksCarryOver.js'),
     import('../utils/calloutAnnotationBridge.js'),
     import('../utils/surveyMarkerFamily.js'),
     import('../viewerShared.js'),
+    import('../utils/layers.js'),
+    import('../utils/pagePresentation.js'),
+    import('../utils/pageRecords.js'),
   ]);
-  const doc = await loadStoredAnnotationDoc(client, documentId, { complete: true });
-  try {
-    // Marks from older builds still sit in the old map until the file is
-    // reopened; the viewer carries them on open, so do the same here (this
-    // copy is never written back).
-    carryOverLegacyMarks(doc, { origin: 'project-export' });
-    const byPage = store.docToByPage(doc);
-    const rawMarkers = store.docToSurveyMarkers(doc) || {};
-    const surveyMarkers = {};
-    for (const [annotationId, marker] of Object.entries(rawMarkers)) {
-      if (!marker?.pageNumber || !marker?.bounds) continue;
-      const entry = surveyMarkerRenderEntry(annotationId, marker, normalizeSurveyMarkerColor);
-      surveyMarkers[annotationId] = {
-        ...marker,
-        annotationId,
-        color: entry ? (entry.color || null) : (marker?.color || null),
-        needsEntity: entry ? entry.needsEntity === true : marker?.needsEntity === true,
-      };
-    }
-    const count = Object.values(byPage || {}).reduce((n, page) => n + (page?.objects?.length || 0), 0);
-    const markerCount = Object.keys(surveyMarkers).length;
-    // Removing the last embedded annotation leaves no drawable objects.
-    const deletedPdfAnnotations = store.docToDeletedPdfAnnotations(doc);
-    if (!count && !markerCount && !deletedPdfAnnotations.length) return bytes;
-    const { savePDFWithAnnotationsPdfLib } = await import('../utils/pdfAnnotationsPdfLib.js');
-    const out = await savePDFWithAnnotationsPdfLib(
-      new Blob([bytes], { type: 'application/pdf' }),
-      byPage,
-      await pageSizesOf(bytes),
-      null,
-      {
-        returnBytes: true,
-        actionType: 'pdf-export',
-        documentId,
-        callouts: deriveCalloutsFromByPage(byPage),
-        surveyMarkers,
-        activeModuleId: markerCount > 0 ? '*' : null,
-        spaces: [],
-        deletedPdfAnnotations,
-        requireCompleteAnnotations: true,
-      },
-    );
-    if (!out?.byteLength) throw new Error('No marked PDF was produced.');
-    return new Uint8Array(out);
-  } finally {
-    try { doc.destroy(); } catch { /* */ }
+  const bytes = await pagesAsShown(store.getMetaValue(doc, PAGE_RECORDS_META_KEY), storedBytes);
+  const pageTransformations = normalizePagePresentations(store.getMetaValue(doc, PAGE_PRESENTATION_META_KEY));
+  const mirrored = Object.values(pageTransformations).some((state) => state.mirrorH || state.mirrorV);
+  // Marks from older builds still sit in the old map until the file is
+  // reopened; the viewer carries them on open, so do the same here (this
+  // copy is never written back).
+  carryOverLegacyMarks(doc, { origin: 'project-export' });
+  // Marks on a hidden layer stay out, as in the viewer's export.
+  const allByPage = store.docToByPage(doc);
+  const hiddenLayers = hiddenLayerIdSet(store.getMetaValue(doc, LAYERS_META_KEY));
+  const byPage = withoutHiddenLayers(allByPage, hiddenLayers);
+  const rawMarkers = store.docToSurveyMarkers(doc) || {};
+  const surveyMarkers = {};
+  for (const [annotationId, marker] of Object.entries(rawMarkers)) {
+    if (!marker?.pageNumber || !marker?.bounds) continue;
+    const entry = surveyMarkerRenderEntry(annotationId, marker, normalizeSurveyMarkerColor);
+    surveyMarkers[annotationId] = {
+      ...marker,
+      annotationId,
+      color: entry ? (entry.color || null) : (marker?.color || null),
+      needsEntity: entry ? entry.needsEntity === true : marker?.needsEntity === true,
+    };
   }
+  const count = Object.values(byPage || {}).reduce((n, page) => n + (page?.objects?.length || 0), 0);
+  const markerCount = Object.keys(surveyMarkers).length;
+  // #2313: marks drawn in Survey mode come out too, as in the viewer's export.
+  const drawnInSurvey = Object.values(byPage || {}).some((page) => (page?.objects || []).some((obj) => (obj?.moduleId ?? obj?.spaceId ?? null) != null));
+  // Removing the last embedded annotation leaves no drawable objects.
+  const deletedPdfAnnotations = store.docToDeletedPdfAnnotations(doc);
+  if (!count && !markerCount && !deletedPdfAnnotations.length && !mirrored) return bytes;
+  const { savePDFWithAnnotationsPdfLib } = await import('../utils/pdfAnnotationsPdfLib.js');
+  const out = await savePDFWithAnnotationsPdfLib(
+    new Blob([bytes], { type: 'application/pdf' }),
+    byPage,
+    await pageSizesOf(bytes),
+    null,
+    {
+      returnBytes: true,
+      actionType: 'pdf-export',
+      documentId,
+      callouts: deriveCalloutsFromByPage(byPage),
+      ...(mirrored ? { pageTransformations } : {}),
+      surveyMarkers,
+      activeModuleId: markerCount > 0 || drawnInSurvey ? '*' : null,
+      ...(authorNameFor ? { authorNameFor } : {}),
+      spaces: [],
+      deletedPdfAnnotations,
+      requireCompleteAnnotations: true,
+    },
+  );
+  if (!out?.byteLength) throw new Error('No marked PDF was produced.');
+  return new Uint8Array(out);
 }
 
 async function addComments(zip, client, files, taken, failed, isCancelled) {

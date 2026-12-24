@@ -1,6 +1,6 @@
 // Download from Home (beta flag 'home-download', Drawboard PDF Pro trial audit
 // 2026-11-09: Survey could not download from its file list). The row menu's
-// Download opens the document and saves it with its marks.
+// Download saves the document with its marks and stays on Home (KAL-1001, E43).
 import { E2E_ACCOUNTS } from './accounts.mjs';
 import { seedSheet } from './seedSheet.mjs';
 import { expect, signIn, test } from './helpers.mjs';
@@ -28,8 +28,9 @@ for (const on of [true, false]) {
       const path = await download.path();
       const { readFileSync } = await import('node:fs');
       expect(readFileSync(path).subarray(0, 5).toString()).toBe('%PDF-');
-      // A second download of the same, now open, document still runs.
-      await page.getByRole('button', { name: 'Home', exact: true }).first().click();
+      await expect(page.getByText('Downloaded the PDF')).toBeVisible();
+      // Still on Home: no tab opened. A second download runs from the same list.
+      await expect(page.locator('.survey-pdfjs-page-div')).toHaveCount(0);
       await page.getByText(sheet.name, { exact: true }).filter({ visible: true }).first().click({ button: 'right' });
       const [again] = await Promise.all([
         page.waitForEvent('download', { timeout: 30_000 }),
