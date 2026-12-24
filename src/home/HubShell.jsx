@@ -181,7 +181,7 @@ export const Search = ({ placeholder = 'Search', label, width = 240, value, onCh
         onClick={(event) => { if (event.target !== inputRef.current) inputRef.current?.focus(); }}
         style={{ display: 'flex', alignItems: 'center', gap: 8, background: 'var(--ink-700)', border: '1px solid var(--border-strong)', borderRadius: 6, padding: '5px 9px', width, fontSize: 12, height: 28, boxSizing: 'border-box', cursor: 'text' }}
       >
-        <Icon name="search" size={13} color="var(--ink-200)" />
+        <Icon name="search" size={13} color="var(--text-3)" />
         <input
           ref={inputRef}
           value={value || ''}
