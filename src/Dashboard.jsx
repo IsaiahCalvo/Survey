@@ -2689,7 +2689,7 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
       const outcome = saveJobCategoryLinks(template?.id, moduleId, own);
       linkOutcome = { saved: [...(linkOutcome?.saved || []), ...outcome.saved], notSaved: [...(linkOutcome?.notSaved || []), ...outcome.notSaved] };
     }
-    if (project?.id) rememberJobProject(project.id);
+    rememberJobProject(project?.id, walk);
     return {
       ...result,
       source: walk.source || null,
