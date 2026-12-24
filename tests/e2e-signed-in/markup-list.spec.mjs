@@ -74,8 +74,9 @@ test('the Markups list shows, opens, follows and saves the marks', async ({ page
     // Words narrow the list; "p2" finds nothing on this sheet.
     await panel.getByRole('searchbox', { name: 'Search annotations' }).fill('p2');
     await expect(rows).toHaveCount(0);
-    await expect(panel.locator('.markups-panel__summary')).toContainText('0 of 2 annotations');
-    await panel.getByRole('button', { name: 'Clear', exact: true }).click();
+    await expect(panel.locator('.markups-panel__summary')).toContainText('No annotations match your search.');
+    await expect(panel.locator('[data-clear-search]')).toContainText('You searched for “p2”.');
+    await panel.locator('[data-clear-search]').getByRole('button', { name: 'Clear search' }).click();
     await expect(rows).toHaveCount(2);
 
     // A row opens its mark and picks it.
