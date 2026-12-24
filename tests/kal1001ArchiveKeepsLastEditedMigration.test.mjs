@@ -1,4 +1,4 @@
-// KAL-1001 (20261224120000): in a disposable local Postgres, archiving and
+// KAL-1001 (20261224125000): in a disposable local Postgres, archiving and
 // restoring leave "Last edited" alone, and a real edit still moves it.
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -8,7 +8,7 @@ import { join, resolve } from 'node:path';
 import { spawnSync } from 'node:child_process';
 
 const root = resolve(import.meta.dirname, '..');
-const migration = readFileSync(join(root, 'supabase/migrations/20261224120000_kal_1001_archive_keeps_last_edited.sql'), 'utf8');
+const migration = readFileSync(join(root, 'supabase/migrations/20261224125000_kal_1001_archive_keeps_last_edited.sql'), 'utf8');
 const pgBinDirs = ['/usr/lib/postgresql/17/bin', '/usr/lib/postgresql/16/bin', '/usr/lib/postgresql/15/bin']
   .filter((dir) => existsSync(join(dir, 'initdb')));
 const env = { ...process.env, LC_ALL: 'C', LANG: 'C', PATH: [...pgBinDirs, process.env.PATH].join(':') };
