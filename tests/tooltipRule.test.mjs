@@ -129,7 +129,7 @@ test('T5: touch and pen never raise a chip', async () => {
 
 test('T8: every document tab shows its full name on hover', async () => {
   const tabBar = await read('src/TabBar.jsx');
-  assert.match(tabBar, /\{\.\.\.tip\(tab\.name, 'below'\)\}/);
+  assert.match(tabBar, /isHome \? \{\} : tip\(tab\.name, 'below'\)/, 'Home shows its word in full; every file tab has the chip');
   assert.doesNotMatch(tabBar, /truncatedNameTip/, 'the tab name chip is no longer only for cut-short names');
 });
 

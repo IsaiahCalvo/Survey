@@ -18,7 +18,7 @@ import Icon from '../Icons';
 // working. The canonical implementation lives in `formDesignerTools.js`.
 export { buildFormFieldUpdate };
 
-const PANEL_FONT = 'Lato, Inter, system-ui, sans-serif';
+const PANEL_FONT = 'var(--font-ui)';
 
 // Field types that take a free-form text value. CheckBox/Radio/Signature
 // have no "value" string in the UI sense, so we hide the input.

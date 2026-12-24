@@ -121,7 +121,7 @@ html[data-theme='light'] .hero-swatch[data-quick-colour-preset='#FFFFFF' i]:not(
   box-shadow: 0 4px 10px rgba(0, 0, 0, 0.35);
   /* Medium, not semibold (owner 2026-09-23: "the text is too thick"). The
      readout is mouse-only, so this is desktop-only in practice. */
-  font: 500 11px/1 -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", sans-serif;
+  font: 500 11px/1 var(--font-ui);
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
   pointer-events: none;

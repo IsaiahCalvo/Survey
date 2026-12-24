@@ -75,7 +75,7 @@ test('the Markups list shows, opens, follows and saves the marks', async ({ page
     await panel.getByRole('searchbox', { name: 'Search annotations' }).fill('p2');
     await expect(rows).toHaveCount(0);
     await expect(panel.locator('.markups-panel__summary')).toContainText('0 of 2 annotations');
-    await panel.getByRole('button', { name: 'Clear' }).click();
+    await panel.getByRole('button', { name: 'Clear', exact: true }).click();
     await expect(rows).toHaveCount(2);
 
     // A row opens its mark and picks it.
@@ -192,7 +192,7 @@ test('the Markups list totals measurements, shows only them, and saves their qua
     expect(lines[1]).toMatch(/^1,Measurement,.*,[\d.]+,ft,$/);
 
     // Clear brings the rectangle back, and the totals stay.
-    await panel.getByRole('button', { name: 'Clear' }).click();
+    await panel.getByRole('button', { name: 'Clear', exact: true }).click();
     await expect(panel.locator('[data-markup-row]')).toHaveCount(2);
   } finally {
     await doc.remove();

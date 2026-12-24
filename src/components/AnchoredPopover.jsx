@@ -1,6 +1,7 @@
 import { useCallback, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { computeAnchoredPopoverPosition } from '../utils/responsiveToolbar.js';
+import { clearPosition } from '../utils/markMenuPlacement.js';
 
 /**
  * Puts a light popover in the page's top layer, right under the control that
@@ -25,8 +26,11 @@ import { computeAnchoredPopoverPosition } from '../utils/responsiveToolbar.js';
  * markers, refs and animation, so the dismiss rules still find it.
  * `getAnchor()` returns the opener each time the position is worked out, so a
  * swatch that re-renders keeps its popover.
+ * `getKeepClear()` returns { bounds, rects } or null: the card moves to the
+ * nearest place inside `bounds` that covers none of `rects` (the picked mark,
+ * so its colour shows while you pick one). With no such place it stays put.
  */
-export default function AnchoredPopover({ getAnchor, gap = 10, margin = 8, zIndex = 6500, children }) {
+export default function AnchoredPopover({ getAnchor, getKeepClear, gap = 10, margin = 8, zIndex = 6500, children }) {
   const pointRef = useRef(null);
   const [point, setPoint] = useState(null);
 
@@ -53,6 +57,11 @@ export default function AnchoredPopover({ getAnchor, gap = 10, margin = 8, zInde
       gap,
       margin,
     });
+    const keep = getKeepClear?.();
+    if (keep) {
+      const clear = clearPosition(keep.bounds, { width, height }, next, [anchorRect, ...keep.rects]);
+      if (clear) { next.left = clear.left; next.top = clear.top; }
+    }
     // The card hangs `gap` below the point, centred on it.
     const x = Math.round(next.left + width / 2);
     const y = Math.round(next.top - gap);
@@ -63,7 +72,7 @@ export default function AnchoredPopover({ getAnchor, gap = 10, margin = 8, zInde
     setPoint((current) => (
       current && Math.abs(current.x - x) <= 1 && Math.abs(current.y - y) <= 1 ? current : { x, y }
     ));
-  }, [gap, getAnchor, margin]);
+  }, [gap, getAnchor, getKeepClear, margin]);
 
   // Before the first paint, and after every render (the opener may have moved:
   // a new tool changes the settings row).

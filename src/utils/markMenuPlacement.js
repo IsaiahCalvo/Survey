@@ -3,6 +3,16 @@ import { selectionItemSelector } from './selectionQuickBar.js';
 
 export const SELECTION_CONTROLS = '.svg-selection-overlay, [data-callout-handle-overlay], [data-resize-handle], [data-curve-handle], [data-handle], [data-handle-hit-pad], [data-add-vertex], [data-rotation-handle], [data-counter-rotate-grabber], [data-caption-turn-grabber]';
 
+/** The page area on screen, and the picked marks' frames and handles in it. */
+export function pickedMarkSpace() {
+  const view = queryFrontTab('[data-testid="pdf-container"]');
+  if (!view) return null;
+  const bounds = view.getBoundingClientRect();
+  const rects = [...view.querySelectorAll(SELECTION_CONTROLS)].map((el) => el.getBoundingClientRect())
+    .filter((r) => (r.width || r.height) && r.right > bounds.left && r.left < bounds.right && r.bottom > bounds.top && r.top < bounds.bottom);
+  return rects.length ? { bounds, rects } : null;
+}
+
 /** Include the mark itself: a callout's leader can lie well outside its text frame. */
 function menuObstacles(ctx) {
   const svg = queryFrontTab('[data-svg-annotation-layer="' + ctx.pageNumber + '"]');

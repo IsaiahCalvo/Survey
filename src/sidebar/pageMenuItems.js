@@ -82,6 +82,7 @@ export function buildPageMenuItems({
       [
         has('insertBlank') && { key: 'insertAbove', label: 'Blank page above', icon: 'plus' },
         has('insertBlank') && { key: 'insertBelow', label: 'Blank page below', icon: 'plus' },
+        !readOnly && available.insertSized === true && { key: 'insertSized', label: 'Blank page, pick size…', icon: 'plus' },
         // Nightly 'page-templates': only when the host passes its handler.
         !readOnly && available.insertTemplate === true && { key: 'insertTemplate', label: 'Template page below', icon: 'plus' },
       ],
@@ -136,6 +137,7 @@ export function buildPageMenuItems({
     [
       has('insertBlank') && { key: 'insertAbove', label: 'Blank page above', icon: 'plus' },
       has('insertBlank') && { key: 'insertBelow', label: 'Blank page below', icon: 'plus' },
+      !readOnly && available.insertSized === true && { key: 'insertSized', label: 'Blank page, pick size…', icon: 'plus' },
       !readOnly && available.insertTemplate === true && { key: 'insertTemplate', label: 'Template page below', icon: 'plus' },
     ],
     [
@@ -161,12 +163,13 @@ export function buildPageMenuItems({
  * @param {object} o
  * @param {object} [o.available]        { [handler]: false } as above
  * @param {boolean} [o.canPasteInPlace] something is on the marks clipboard
+ * @param {boolean} [o.hasMarks]        the page has a mark to pick
  * @param {boolean} [o.readOnly]
  */
-export function buildCanvasPageItems({ available = {}, canPasteInPlace = false, canUnlockAll = false, readOnly = false } = {}) {
+export function buildCanvasPageItems({ available = {}, canPasteInPlace = false, canUnlockAll = false, hasMarks = true, readOnly = false } = {}) {
   const has = (key) => available[key] !== false;
   return joinGroups([[
-    has('selectAll') && { key: 'selectAllMarks', label: 'Select all on page', icon: 'selectGroup' },
+    has('selectAll') && { key: 'selectAllMarks', label: 'Select all on page', icon: 'selectGroup', disabled: !hasMarks },
     // Nightly 'page-menu-extras' (the host passes these handlers only then).
     has('selectText') && { key: 'selectAllText', label: 'Select all text', icon: 'textSelect' },
     !readOnly && has('unlockAll') && { key: 'unlockAll', label: 'Unlock all', icon: 'lock', disabled: !canUnlockAll },
@@ -194,6 +197,7 @@ function joinGroups(rawGroups) {
  *   reset(page) delete(page) move(page, offset)
  *   selectAll(page) pasteInPlace(page) setScale(page)  (viewer page menu)
  *   selectText(page) unlockAll(page)                    (Nightly page-menu-extras)
+ *   insertSized(page)                                   (asks for a paper size)
  *   insertTemplate(afterPage)                           (Nightly page-templates)
  * Returns true when it ran something.
  */
@@ -217,6 +221,7 @@ export function runPageMenuAction(key, pageNumber, handlers = {}) {
     // (0 = the very top).
     case 'insertAbove': return call('insertBlank', pageNumber - 1);
     case 'insertBelow': return call('insertBlank', pageNumber);
+    case 'insertSized': return call('insertSized', pageNumber);
     case 'insertTemplate': return call('insertTemplate', pageNumber);
     case 'rotateLeft': return call('rotate', pageNumber, -90);
     case 'rotateRight': return call('rotate', pageNumber, 90);
@@ -236,7 +241,7 @@ export function runPageMenuAction(key, pageNumber, handlers = {}) {
 /** { [handler name]: boolean } for buildPageMenuItems' `available`. */
 export function availableActions(handlers = {}) {
   return Object.fromEntries(
-    ['cut', 'copy', 'paste', 'duplicate', 'insertBlank', 'rotate', 'mirror', 'reset', 'delete', 'selectAll', 'pasteInPlace', 'setScale', 'selectText', 'unlockAll', 'move', 'insertTemplate']
+    ['cut', 'copy', 'paste', 'duplicate', 'insertBlank', 'rotate', 'mirror', 'reset', 'delete', 'selectAll', 'pasteInPlace', 'setScale', 'selectText', 'unlockAll', 'move', 'insertTemplate', 'insertSized']
       .map((name) => [name, typeof handlers[name] === 'function']),
   );
 }
@@ -247,7 +252,7 @@ export function availableActions(handlers = {}) {
 // operations into three submenus. Same items and keys as the flat list, so
 // runPageMenuAction runs them unchanged; only the order and nesting differ.
 const PAGE_SUBMENUS = Object.freeze([
-  { key: 'insertPage', label: 'Insert page', icon: 'plus', keys: ['insertAbove', 'insertBelow', 'insertTemplate'] },
+  { key: 'insertPage', label: 'Insert page', icon: 'plus', keys: ['insertAbove', 'insertBelow', 'insertSized', 'insertTemplate'] },
   { key: 'copyMovePage', label: 'Copy or move page', icon: 'copy', keys: ['cut', 'copy', 'pasteAbove', 'pasteBelow', 'duplicate', 'moveUp', 'moveDown'] },
   { key: 'rotatePage', label: 'Rotate or mirror page', icon: 'rotateCw', keys: ['rotateLeft', 'rotateRight', 'mirrorH', 'mirrorV', 'reset'] },
 ]);

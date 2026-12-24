@@ -121,7 +121,7 @@ const UnsupportedAnnotationsNotice = ({ unsupportedCounts, onDismiss }) => {
         transform: isExiting ? 'translateY(10px)' : 'translateY(0)',
         transition: 'opacity 0.3s ease, transform 0.3s ease, translate var(--motion-panel, 200ms) cubic-bezier(0.33, 1, 0.68, 1)',
         cursor: isMobile ? 'pointer' : 'default',
-        fontFamily: '-apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Helvetica Neue", "Segoe UI", Roboto, Ubuntu, "Noto Sans", Arial, sans-serif',
+        fontFamily: 'var(--font-ui)',
       }}
     >
       {/* Circled information mark: explanatory notice, not visibility toggle. */}

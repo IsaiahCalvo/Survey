@@ -3766,7 +3766,7 @@ html[data-keyboard-open='true'] [data-mobile-sheet]:not([data-sheet-keyboard='pa
   color: var(--text-1);
   background: var(--sheet-bg);
   border-bottom: 1px solid var(--border);
-  font: 700 16px/1 -apple-system, BlinkMacSystemFont, "SF Pro Text", sans-serif;
+  font: 700 16px/1 var(--font-ui);
 }
 
 /* 2026-10-01 (owner: "consistency across all bottom panels"): on the shared
@@ -4084,7 +4084,7 @@ html[data-keyboard-open='true'] [data-mobile-sheet]:not([data-sheet-keyboard='pa
   color: var(--text-1);
   background: transparent;
   border: 0;
-  font: 600 12px/1 -apple-system, BlinkMacSystemFont, "SF Pro Text", sans-serif;
+  font: 600 12px/1 var(--font-ui);
 }
 .mobile-pages-counter.is-selecting > strong {
   color: var(--text-2);
@@ -4243,7 +4243,7 @@ html[data-keyboard-open='true'] [data-mobile-sheet]:not([data-sheet-keyboard='pa
   background: transparent;
   border: 0;
   border-radius: 14px;
-  font: 600 11px/1 -apple-system, BlinkMacSystemFont, "SF Pro Text", sans-serif;
+  font: 600 11px/1 var(--font-ui);
   letter-spacing: -0.01em;
 }
 .mobile-pages-actions > button > svg { width: 14px; height: 14px; flex: 0 0 auto; }

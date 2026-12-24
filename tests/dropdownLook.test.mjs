@@ -58,7 +58,7 @@ test('a value list unrolls under its field and its chevron turns over', () => {
   const css = read('src/components/AnnotationDropdown.css');
   assert.match(css, /animation: annotation-dropdown-in var\(--motion-menu-open\) var\(--ease-glide\);/);
   assert.match(css, /\[data-side='top'\] \{\s*animation-name: annotation-dropdown-in-up;/);
-  assert.match(css, /\.annotation-dropdown__trigger\[data-state='open'\] \.annotation-dropdown__chevron \{\s*rotate: 180deg;/);
+  assert.match(css, /\.annotation-dropdown__trigger\[data-state='open'\] \.annotation-dropdown__chevron[^{}]*\{\s*rotate: 180deg;/);
 });
 
 test('dialog choice rows are the one ButtonGroup, chosen = white words on the raised surface', () => {

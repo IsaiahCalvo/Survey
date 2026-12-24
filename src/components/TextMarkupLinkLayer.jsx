@@ -60,7 +60,10 @@ export default function TextMarkupLinkLayer({ annotations, pageSize, interaction
           data-text-markup-link-index={region.annotationIndex}
           type="button"
           aria-label={region.mode === 'page' ? `Go to page ${region.pageNumber}` : `Open link ${region.url}`}
-          {...tip(interactionMode === LINK_MODE_SELECT ? 'Click to select. Double-click or Cmd/Ctrl+click to open.' : undefined, 'below')}
+          // Where a click goes: the address, or the page (KAL-1001).
+          {...tip(interactionMode === LINK_MODE_SELECT
+            ? 'Click to select. Double-click or Cmd/Ctrl+click to open.'
+            : (region.mode === 'page' ? `Go to page ${region.pageNumber}` : region.url), 'below')}
           onPointerDownCapture={(event) => {
             if (!interactive || event.button !== 0) return;
             event.preventDefault();

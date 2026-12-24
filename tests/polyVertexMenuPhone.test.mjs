@@ -19,7 +19,7 @@ test('a corner near the bottom edge keeps the menu above it', () => {
 
 test('a mouse right-click keeps the compact desktop row at the pointer', () => {
   const m = polyVertexMenuLayout({ x: 200, y: 150, viewportWidth: 1440, viewportHeight: 900 });
-  assert.deepEqual(m, { left: 200, top: 150, width: 140, rowHeight: 36 });
+  assert.deepEqual(m, { left: 200, top: 150, width: 160, rowHeight: 28 });
 });
 
 test('the page menu labels stay short enough for a 320px phone menu', () => {

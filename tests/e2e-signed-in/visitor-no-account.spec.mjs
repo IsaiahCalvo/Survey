@@ -81,10 +81,9 @@ test.describe('desktop', () => {
     expect(exported.getPageCount()).toBe(7);
     expect(exported.getPage(0).node.Annots()?.size() ?? 0).toBe(1);
 
-    // The tools that need an account say so; Sign in on the toast opens the card.
+    // The tools that need an account say so in their own panel; Sign in there opens the card.
     await page.getByRole('button', { name: 'Survey', exact: true }).first().click();
-    const ask = page.getByText('Survey tools need an account. Sign in to use them.');
-    await expect(ask.first()).toBeVisible();
+    await expect(page.locator('[data-needs-account="survey"]')).toContainText('Survey tools need an account');
     await expect(page.getByText('Choose a survey template')).toHaveCount(0);
     await page.getByRole('button', { name: 'Comments', exact: true }).first().click();
     await expect(page.locator('[data-needs-account="comments"]')).toContainText('Comments are for files in an account');

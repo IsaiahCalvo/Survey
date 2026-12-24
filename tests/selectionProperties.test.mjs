@@ -107,6 +107,14 @@ test('one upright rectangle reads its own box; two read the group box with a sha
   assert.equal(readTransform([]), null);
 });
 
+test('a drawn shape reads the size it was drawn at, border counted, and takes a typed one the same way', () => {
+  const drawn = rect({ left: 101, top: 51, width: 118, height: 78, stroke: '#f00', strokeWidth: 2, data: { strokeRenderContract: 'drawn-centered-stroke' } });
+  const read = readTransform([drawn]);
+  assert.deepEqual([read.x, read.y, read.w, read.h].map(Math.round), [100, 50, 120, 80]);
+  assert.equal(formatPt(readTransform([resizeObjectTo(drawn, 'w', 200)]).w), '200');
+  assert.equal(resizeObjectTo(drawn, 'w', 120), null, 'the size it already has is no change');
+});
+
 test('a typed X or Y is a move by the gap; the same value is no change', () => {
   const read1 = { x: 10, y: 20 };
   assert.deepEqual(planTypedMove(read1, 'x', 40), { dx: 30, dy: 0 });
