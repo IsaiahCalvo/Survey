@@ -19,6 +19,7 @@ const RAW = [
   /permission denied for|row-level security/i,
   /non-2xx|status code|\bHTTP \d{3}\b|\b(undefined|null|NaN)\b|is not a function|is not iterable|cannot read propert/i,
   /^(Type|Reference|Range|Syntax|Abort|Not[A-Z]\w+)Error\b|dynamically imported module|\[object /i,
+  /did not match the expected pattern|\b(operation|request|signal|user)\b.* abort/i, // a browser's own
   /^unknown error\.?$|^failed to [^:]+: /i,
   /https?:\/\//i,
   /(?:^|[^\w./"“‘-])[a-z]+(?:_[a-z]+)+\b(?![.\w"”’-])/, // a code name (edge_invoke_failed), never a file's (site_plan.pdf)
@@ -42,7 +43,11 @@ export function isRawWords(message) {
 /** True for a sentence we wrote ourselves, fit for a person to read. */
 export function isOwnSentence(message) {
   const text = String(message ?? '').trim();
-  return /^[\p{Lu}\d“"'‘]/u.test(text) && /\s/.test(text) && !isRawWords(text);
+  if (isRawWords(text)) return false;
+  if (/^[\p{Lu}\d“"'‘]/u.test(text)) return /\s/.test(text);
+  // One that opens with a name ("gmail.com is a public mail service, …") starts
+  // small. A server's small-letter words are a fragment with no full stop.
+  return /^\S+(\s+\S+){3,}[.!?]$/u.test(text);
 }
 
 const online = () => typeof navigator === 'undefined' || navigator.onLine !== false;

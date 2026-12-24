@@ -57,3 +57,20 @@ test('a file name with an underscore or quotes does not hide our own sentence', 
   assert.equal(isOwnSentence('Edge call edge_invoke_failed'), false);
   assert.equal(isOwnSentence('"some raw body"'), false);
 });
+
+test('a sentence of ours that opens with a small-letter name still shows', () => {
+  for (const ours of [
+    'gmail.com is a public mail service, so no company can claim it.',
+    'pat@example.com is already invited. Press Resend invite to email them again.',
+    'site plan.pdf already exists in this job folder. Pick another name.',
+  ]) assert.equal(say({ message: ours, code: '22023' }), ours);
+  for (const raw of [
+    'documents.file_path is immutable (set once at upload)',
+    'annotation snapshot write is not permitted',
+    'kal309: insufficient role — editor or owner required',
+    'document_id must be a document id.',
+    'The string did not match the expected pattern.',
+    'The operation was aborted.',
+    'signal is aborted without reason',
+  ]) assert.equal(isOwnSentence(raw), false, raw);
+});
