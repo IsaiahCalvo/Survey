@@ -266,7 +266,7 @@ const InviteModal = ({ project, onClose, currentUser, canInvite, onChanged }) =>
       return;
     }
     setCopied(true);
-    setSuccess(`Link copied. Anyone with it can join as ${linkRole}.`);
+    setSuccess(`Link copied. The first person to open it joins as ${linkRole.toLowerCase()}.`);
     setTimeout(() => setCopied(false), 1800);
     onChanged?.();
   };
@@ -377,7 +377,7 @@ const InviteModal = ({ project, onClose, currentUser, canInvite, onChanged }) =>
               <ValueSelect label="Link permission" value={linkRole} onChange={setLinkRole} options={ROLE_CHOICES_NOW()} size="sm" />
               <button onClick={copyLink} disabled={busy || !!blockedReason} className="hub-btn share-dialog-touch-pad" style={{ height: "auto" }}>{copied ? "Copied" : "Copy link"}</button>
             </div>
-            <div style={{ fontSize: 11, color: INK_200, marginTop: 8, lineHeight: 1.4 }}>Anyone with this invite link can join as {linkRole}.{freeInviteNote(linkRole)}</div>
+            <div style={{ fontSize: 11, color: INK_200, marginTop: 8, lineHeight: 1.4 }}>The first person to open this link joins as {linkRole.toLowerCase()}. Copy a new link for each person.{freeInviteNote(linkRole)}</div>
           </div>
           <div>
             <div style={{ fontSize: 11, letterSpacing: 0, color: INK_200, fontWeight: 600, marginBottom: 8 }}>Invite by email</div>

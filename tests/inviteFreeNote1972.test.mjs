@@ -22,7 +22,7 @@ test('#1972: the helper and copy confirmation explain what Free recipients get',
     assert.equal(freeInviteNote(role), ' Free recipients enter as Viewer until they upgrade.');
   }
   // The project Invite box says the same as the Share box (KAL-974).
-  assert.match(read('../src/home/ManageTeamModal.jsx'), /can join as \{linkRole\}\.\{freeInviteNote\(linkRole\)\}/);
+  assert.match(read('../src/home/ManageTeamModal.jsx'), /joins as \{linkRole\.toLowerCase\(\)\}\. Copy a new link for each person\.\{freeInviteNote\(linkRole\)\}/);
   const src = read('../src/home/ShareModal.jsx');
   assert.match(src, /const freeNote = freeInviteNote\(role\);/);
   assert.match(src, /const inviteLinkText = explicitLinkText \+ freeNote;/);

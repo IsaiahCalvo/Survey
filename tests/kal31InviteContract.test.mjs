@@ -74,7 +74,7 @@ test('KAL-31: ShareModal defaults to Viewer and takes its roles from the shared 
   // Free-user gating message is present.
   match(src, /Free plan accounts cannot create invite links/);
   // Explicit access copy required by locked spec.
-  match(src, /Anyone with this invite link can join as/);
+  match(src, /The first person to open this link joins as/);
   // Backend wiring is in place (not placeholder-only).
   match(src, /createDocumentInvite/);
 });
