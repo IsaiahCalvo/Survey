@@ -37,6 +37,9 @@
 //     with the same bytes: the original project showed them all, so the copy
 //     does too (`copiedShas`, #2570).
 //
+// The copy also gets the source's marks, on the same pages and spots, the way a
+// new version does (services/documentVersionMarks.js, #2570).
+//
 // Pure: storage, row creation and hashing are injected.
 
 import { ownDocumentObjectPath } from '../services/documentFileReplace.js';
@@ -80,6 +83,7 @@ export const isReusedCopy = (value) => value?.[REUSED_EXISTING_FLAG] === true;
  *   makeId?: () => string,
  *   takenNames?: Set<string>|null,  // names in use at the destination; the copy's is added
  *   copiedShas?: Set<string>|null,  // Duplicate project: fingerprints copied so far
+ *   copyMarks?: (fromId: string, toId: string) => Promise<unknown>, // the source's marks (#2570)
  * }} args
  * @returns {Promise<object>} the copy's row; `reusedExisting: true` when the
  *   destination already had this file and that document was reused.
@@ -97,6 +101,7 @@ export async function cloneDocumentIntoProject({
   makeId = () => globalThis.crypto.randomUUID(),
   takenNames = null,
   copiedShas = null,
+  copyMarks = null,
 }) {
   if (!userId) throw new Error('Please sign in to copy documents.');
   const sourcePath = source?.file_path || source?.filePath;
@@ -148,6 +153,15 @@ export async function cloneDocumentIntoProject({
       try { await removeObject(uploadedPath); } catch { /* orphan only */ }
     }
     return { ...row, [REUSED_EXISTING_FLAG]: true };
+  }
+  if (copyMarks && source.id) {
+    try {
+      await copyMarks(source.id, row.id);
+    } catch (error) {
+      // A copy that lost its marks looks whole and is not: take it back.
+      error.recoveryValue = { id: row.id, file_path: uploadedPath };
+      throw error;
+    }
   }
   return row;
 }

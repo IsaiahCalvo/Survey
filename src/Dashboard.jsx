@@ -3930,6 +3930,10 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
       computeSha: computeContentSha256,
       takenNames,
       copiedShas,
+      copyMarks: async (fromDocumentId, toDocumentId) => {
+        const { carryMarksToNewVersion } = await import('./services/documentVersionMarks.js');
+        return carryMarksToNewVersion({ client: supabase, fromDocumentId, toDocumentId });
+      },
     });
   };
 
@@ -4079,6 +4083,9 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
         duplicateProjectBundle,
         rollbackDuplicatedProjectBundle,
       );
+      // The people on the original are not on the copy: nobody gets into a
+      // project they were not asked to (#2570).
+      showToast(list.length === 1 ? 'Project copied. Only you can see the copy until you share it.' : `${list.length} projects copied. Only you can see the copies until you share them.`, 'success');
       await refetchProjects();
       await refetchDocuments();
       await refetchAllDocuments();

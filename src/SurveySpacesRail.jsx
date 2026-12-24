@@ -1170,7 +1170,7 @@ const SurveySpacesRail = ({
   // Survey - the template picker - if it is off). Open: close it. Like every
   // rail tab (Drawboard model, owner 2026-10-07).
   const toggleDesktopSurveyPanel = () => {
-    if (isSurveyPanelCollapsed && !showSurveyPanel && proLocked('survey')) return;
+    if (isSurveyPanelCollapsed && !showSurveyPanel && !features?.sharedWalkOpen && proLocked('survey')) return;
     // #2332: on Free the panel stays shut. Its empty picker offered New
     // template, which Free can't keep; the one Pro toast says why instead.
     if (isSurveyPanelCollapsed && !showSurveyPanel && !features?.advancedSurvey) {

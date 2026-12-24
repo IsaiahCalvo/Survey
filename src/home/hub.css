@@ -6605,3 +6605,10 @@ html[data-look='suite'] .survey-hub .templates-mobile-back-button { background: 
 @media screen and (max-device-width: 599px), screen and (max-device-height: 599px) {
   .survey-hub .home-count-row > .home-filter { display: none !important; }
 }
+
+/* #2465: while the phone keyboard covers the bottom tabs, Next on the keyboard
+   skips them. They stay painted until the keyboard has slid over them. */
+html[data-keyboard-open] .survey-hub .mobile-home-tabs {
+  visibility: hidden;
+  transition: visibility 0s linear 500ms;
+}

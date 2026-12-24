@@ -1840,6 +1840,26 @@ export default function App({ devPreviewReturnTab = null }) {
     window.history.replaceState({}, '', `${url.pathname}${url.search}${url.hash}`);
   }, [documents]); // eslint-disable-line react-hooks/exhaustive-deps
 
+  // A link to a document that is gone, or that this person can't see, says so
+  // instead of leaving them on Home with no word (#2595). Ask the server first:
+  // a list that failed to load must not call a real document missing.
+  useEffect(() => {
+    const documentId = deepLinkDocumentIdRef.current;
+    if (!documentId || !user?.id || documentsUserId !== user.id || !supabase) return undefined;
+    let stopped = false;
+    supabase.from('documents').select('id').eq('id', documentId).maybeSingle().then(({ data, error }) => {
+      // 22P02: the address holds something that is not a document id at all.
+      if (stopped || deepLinkDocumentIdRef.current !== documentId || data || (error && error.code !== '22P02')) return;
+      deepLinkDocumentIdRef.current = null;
+      const url = new URL(window.location.href);
+      url.searchParams.delete('comment');
+      url.searchParams.delete('docId');
+      window.history.replaceState({}, '', `${url.pathname}${url.search}${url.hash}`);
+      showToast('This document can’t be opened. It may have been deleted, or it isn’t shared with this account.', 'error', { duration: 12000 });
+    }, () => {});
+    return () => { stopped = true; };
+  }, [documentsUserId, user?.id]);
+
   const returnToDevHubPreview = () => {
     if (!import.meta.env.DEV || !devPreviewReturnTab) return false;
     const source = new URLSearchParams(window.location.search);
@@ -3240,7 +3260,7 @@ export default function App({ devPreviewReturnTab = null }) {
   }, [mobileDocumentPanelState.activePanel, openMobileDocumentPanel]);
 
   const openMobileSurveyPanel = useCallback(() => {
-    if (!mobileSurveyPanelOpen && !rightRailApi?.showSurveyPanel && proLocked('survey')) return;
+    if (!mobileSurveyPanelOpen && !rightRailApi?.showSurveyPanel && !rightRailApi?.features?.sharedWalkOpen && proLocked('survey')) return;
     // #2332: on Free the sheet stays shut and the one Pro toast says why
     // (the viewer's toggle shows it). Unknown until the viewer registers.
     if (!mobileSurveyPanelOpen && !rightRailApi?.showSurveyPanel && rightRailApi?.features
@@ -3815,7 +3835,7 @@ export default function App({ devPreviewReturnTab = null }) {
         type="button"
         onClick={() => setIsEditingRailPage(true)}
         onDoubleClick={() => setIsEditingRailPage(true)}
-        aria-label="Edit page number"
+        aria-label={`Page ${api.activeSpaceHasNoPages ? 0 : api.pageNum}, click to jump`}
         {...chromeTip('Page — click to jump', 'left')}
         /* UX 2026-09-22: the page number is the zoom field's twin —
            same field height, same house radius.

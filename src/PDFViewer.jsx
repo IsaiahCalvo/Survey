@@ -668,6 +668,7 @@ import { getExportErrorMessage, isFileLocked } from './utils/exportHelpers';
 import { buildTrackpadInteractionDebugSummaryText, summarizeOverlayLagSamples } from './utils/overlayDebug';
 import { EXCEL_AUTOMATIC_WRITEBACK_ENABLED, isSilentWritebackBlocked } from './utils/excelWritebackGate';
 import { rememberLastSurveyTemplate, resolveLastSurveyTemplate, surveyMemoryDocumentKey, templateForDocumentMarkers } from './utils/surveyLastTemplate.js';
+import { canOpenSharedWalk } from './utils/collaborativeSpaceAccess.js';
 import { shouldCaptureToolSwitchDiag } from './utils/toolSwitchDiag.js';
 import { createPageDrawnSignal } from './utils/pageDrawnSignal.js';
 import { polySplineStep } from './utils/polySpline.js';
@@ -6789,8 +6790,9 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
   // utils/surveyLastTemplate.js); the picker only shows the first time, or
   // when that template is gone.
   const surveyMemoryDocKey = surveyMemoryDocumentKey(pdfFile, pdfFilePath);
+  const sharedWalkOpenRef = useRef(false); // set beside documentOwnerId, below
   const handleSurveyToggle = useCallback(() => {
-    if (!features?.advancedSurvey) {
+    if (!features?.advancedSurvey && !sharedWalkOpenRef.current) {
       showSurveyNeedsPro();
       return;
     }
@@ -13707,6 +13709,15 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
       viewerId: user?.id,
     });
   }, [pdfFile?.id, pdfFile?.user_id, user?.id]);
+  // The owner's plan pays for a walk they share: someone invited to edit it
+  // opens the walk already on the drawing on any plan (#2226). Starting one,
+  // and making templates, still needs their own Pro.
+  const sharedWalkOpen = useMemo(() => !features?.advancedSurvey && canOpenSharedWalk({
+    documentOwnerId, viewerId: user?.id, documentRole: yjsDocRole, markers: surveyMarkers, templates: appTemplates,
+  }), [features?.advancedSurvey, documentOwnerId, user?.id, yjsDocRole, surveyMarkers, appTemplates]);
+  sharedWalkOpenRef.current = sharedWalkOpen;
+  // What the side rails and the phone dock ask before they open Survey.
+  const railFeatures = useMemo(() => (sharedWalkOpen ? { ...features, advancedSurvey: true, sharedWalkOpen: true } : features), [features, sharedWalkOpen]);
   // On a device file (no account) the opener owns every mark on it.
   const markDocumentOwnerId = isDeviceDocumentId(pdfFile?.id) ? DEVICE_ACTOR_ID : documentOwnerId;
 
@@ -40184,7 +40195,7 @@ ${pageBlocks}
       expandedCategories,
       expandedSurveyMarkers,
       exportMenuRef,
-      features,
+      features: railFeatures,
       getCanvasAnnotationVisibilityState,
       getCategoryName,
       getModuleDataKey,
@@ -40352,7 +40363,7 @@ ${pageBlocks}
     expandedCategories,
     expandedSurveyMarkers,
     exportMenuRef,
-    features,
+    railFeatures,
     getCanvasAnnotationVisibilityState,
     getCategoryName,
     getModuleDataKey,
