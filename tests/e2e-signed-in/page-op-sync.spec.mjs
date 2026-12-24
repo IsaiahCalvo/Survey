@@ -247,8 +247,13 @@ test('a mark drawn in the other window before its reload turns with the page', a
     expect(await isPortrait(b)).toBe(false);
     await b.mouse.click(5, 450);
     await drawBox(b);
-    await expect.poll(async () => (await markIds(b)).length).toBe(2);
-    const mine = (await markIds(b)).find((x) => x !== twin);
+    // Kept from the same look: B may start its reload, its page bare, by a second one.
+    let mine;
+    await expect.poll(async () => {
+      const ids = await markIds(b);
+      mine = ids.find((x) => x !== twin);
+      return ids.length;
+    }).toBe(2);
     holdUploadsMs = 0;
 
     await expect.poll(() => isPortrait(b), { timeout: 25_000 }).toBe(true);
@@ -310,8 +315,13 @@ test('two page turns saved apart while the other window holds a drag both apply 
 
     await b.mouse.up();
     await b.keyboard.press('Escape');
-    await expect.poll(async () => (await markIds(b)).length).toBe(2);
-    const mine = (await markIds(b)).find((x) => x !== twin);
+    // Kept from the same look: B may start its reload, its page bare, by a second one.
+    let mine;
+    await expect.poll(async () => {
+      const ids = await markIds(b);
+      mine = ids.find((x) => x !== twin);
+      return ids.length;
+    }).toBe(2);
 
     // After B reloads, its box has turned twice (upside down) and sits on the twin.
     for (const p of [b, a]) {
@@ -373,8 +383,13 @@ test('a highlight made in the other window before its reload turns with the page
     await b.waitForTimeout(1500);
     expect(await isPortrait(b)).toBe(false);
     expect(await highlight(b)).toMatch(/Highlighted/);
-    await expect.poll(async () => (await markIds(b)).length).toBe(2);
-    const mine = (await markIds(b)).find((x) => x !== twin);
+    // Kept from the same look: B may start its reload, its page bare, by a second one.
+    let mine;
+    await expect.poll(async () => {
+      const ids = await markIds(b);
+      mine = ids.find((x) => x !== twin);
+      return ids.length;
+    }).toBe(2);
     holdUploadsMs = 0;
 
     await expect.poll(() => isPortrait(b), { timeout: 25_000 }).toBe(true);

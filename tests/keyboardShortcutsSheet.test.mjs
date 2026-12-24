@@ -249,8 +249,10 @@ const HANDLED = {
   'shift+h': () => isLinkToolKey(ev('H', { shiftKey: true })) && !isLinkToolKey(ev('h'))
     && !isLinkToolKey(ev('H', { shiftKey: true, ctrlKey: true }))
     && /isLinkToolKey\(event\)/.test(read('src/components/LinkToolHost.jsx')),
-  n: () => isPinToolKey(ev('n')) && !isPinToolKey(ev('n', { ctrlKey: true })) && !isPinToolKey(ev('N', { shiftKey: true }))
+  n: () => isPinToolKey(ev('n')) && !isPinToolKey(ev('n', { ctrlKey: true }))
     && /isPinToolKey\(event\)/.test(read('src/components/pins/PagePinsHost.jsx')),
+  // Walkthru's key for the same tool (N places a Node there).
+  'shift+n': () => isPinToolKey(ev('N', { shiftKey: true })) && !isPinToolKey(ev('N', { shiftKey: true, ctrlKey: true })),
   // Nightly 'measure-keys': by key code; the viewer arms the measure kind.
   'alt+shift+l': () => measureKindForKey(ev('¬', { altKey: true, shiftKey: true, code: 'KeyL' })) === 'length'
     && /measureKindForKey\(e, \{ depth: measureDepthEnabled \}\)/.test(SRC.viewer),

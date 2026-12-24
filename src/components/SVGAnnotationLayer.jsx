@@ -11240,17 +11240,15 @@ const SVGAnnotationLayerBody = memo(({
         <div
           data-poly-vertex-menu="true"
           role="menu"
+          className="hub-menu"
           onContextMenu={(e) => e.preventDefault()}
-          style={{
-            position: 'fixed', left: menuLayout.left, top: menuLayout.top, zIndex: 10000, boxSizing: 'border-box',
-            background: 'var(--surface, #fff)', color: 'var(--text, #1f2328)', border: '1px solid rgba(0,0,0,0.15)',
-            borderRadius: 8, boxShadow: '0 6px 20px rgba(0,0,0,0.18)', padding: 4, minWidth: menuLayout.width, font: '13px system-ui, sans-serif',
-          }}
+          style={{ left: menuLayout.left, top: menuLayout.top, zIndex: 10000, minWidth: menuLayout.width }}
         >
           {edge ? (
           <button
             type="button"
             role="menuitem"
+            className="hub-menu__item"
             data-poly-vertex-insert="true"
             onClick={() => {
               const gate = polyPressGateRef.current;
@@ -11262,10 +11260,7 @@ const SVGAnnotationLayerBody = memo(({
               insertPolyVertexOnEdge(polyVertexMenu.annotationIndex, edge.segmentIndex, edge.t);
               setPolyVertexMenu(null);
             }}
-            style={{
-              display: 'block', width: '100%', textAlign: 'left', padding: '8px 12px', minHeight: menuLayout.rowHeight, boxSizing: 'border-box', border: 0, borderRadius: 6,
-              background: 'transparent', color: 'inherit', font: 'inherit', cursor: 'pointer',
-            }}
+            style={{ minHeight: menuLayout.rowHeight }}
           >
             Add point here
           </button>
@@ -11273,6 +11268,7 @@ const SVGAnnotationLayerBody = memo(({
           <button
             type="button"
             role="menuitem"
+            className="hub-menu__item"
             data-poly-vertex-delete="true"
             disabled={!canDelete}
             {...layerTip(canDelete ? undefined : `A ${String(menuObj?.type || '').toLowerCase() === 'polygon' ? 'polygon needs at least 3' : 'polyline needs at least 2'} points`, 'right')}
@@ -11282,10 +11278,7 @@ const SVGAnnotationLayerBody = memo(({
               removeFocusablePolyVertex(polyVertexMenu.annotationIndex, polyVertexMenu.vertexIndex);
               setPolyVertexMenu(null);
             }}
-            style={{
-              display: 'block', width: '100%', textAlign: 'left', padding: '8px 12px', minHeight: menuLayout.rowHeight, boxSizing: 'border-box', border: 0, borderRadius: 6,
-              background: 'transparent', color: 'inherit', font: 'inherit', cursor: canDelete ? 'pointer' : 'default', opacity: canDelete ? 1 : 0.45,
-            }}
+            style={{ minHeight: menuLayout.rowHeight }}
           >
             Delete point
           </button>
