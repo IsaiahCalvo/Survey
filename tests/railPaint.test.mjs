@@ -179,6 +179,13 @@ test('a list that is not on the page any more goes, once the page is filled', as
   assert.equal(b.drawn(), null);
 });
 
+test('a screen with no left rail never writes over the good drawing', () => {
+  const good = kept();
+  const b = browser({ body: DOC.slice(DOC.indexOf('<nav class="right-rail"')), stored: { [KEY]: good } });
+  assert.equal(b.window.railPaint.keep('doc'), false);
+  assert.equal(b.window.localStorage.getItem(KEY), good);
+});
+
 test('a tab that glides open is covered until it stands', async () => {
   const b = browser({ page: 'doc', stored: { [KEY]: kept() } });
   let state = 'running';
