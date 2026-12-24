@@ -61,6 +61,12 @@ export async function listDocumentVersions(client, documentId) {
   }));
 }
 
+/** Whether the open copy is the newest of its chain and in Archive: the server calls no copy current then. */
+export function openCopyInArchive(versions, documentId) {
+  const newest = (versions || [])[(versions || []).length - 1];
+  return Boolean(newest && newest.id === documentId && newest.isCurrent === false);
+}
+
 /** The version just before `documentId` in its chain, or null. */
 export function previousVersion(versions, documentId) {
   const index = (versions || []).findIndex((v) => v.id === documentId);

@@ -5,6 +5,7 @@ import { readFileSync } from 'node:fs';
 import {
   isMissingFunctionError,
   listDocumentVersions,
+  openCopyInArchive,
   previousVersion,
   supersedeDocument,
 } from '../src/services/documentVersionService.js';
@@ -18,6 +19,7 @@ import {
   inkCanvas,
   nudgeOffset,
 } from '../src/utils/versionCompare.js';
+import { DOCUMENT_GONE_EVENT, announceDocumentsGone } from '../src/services/documentGone.js';
 import { FEATURE_FLAGS } from '../src/featureFlags.js';
 
 const rpcClient = (answer) => {
@@ -116,4 +118,30 @@ test('every document list leaves replaced versions out', () => {
   assert.match(read('src/agent/webmcp.js'), /\.is\('superseded_by', null\)/);
   assert.match(read('supabase/functions/survey-mcp/index.ts'), /\.is\("superseded_by", null\)|\.is\('superseded_by', null\)/);
   assert.match(read('src/Dashboard.jsx'), /\.is\('superseded_by', null\)/);
+});
+
+test('an archived document says so, and is never called an older version', () => {
+  const v = (id, isCurrent) => ({ id, isCurrent });
+  // Archived: the server calls no copy current.
+  assert.equal(openCopyInArchive([v('a', false)], 'a'), true);
+  assert.equal(openCopyInArchive([v('a', false), v('b', false)], 'b'), true);
+  // A real older version, the current one, and a list not read yet.
+  assert.equal(openCopyInArchive([v('a', false), v('b', true)], 'a'), false);
+  assert.equal(openCopyInArchive([v('a', true)], 'a'), false);
+  assert.equal(openCopyInArchive([], 'a'), false);
+  const bar = readFileSync(new URL('../src/components/OlderVersionBar.jsx', import.meta.url), 'utf8');
+  assert.match(bar, /This document is in Archive\./);
+});
+
+test('deleting forever tells the open tab, for documents only', () => {
+  const seen = [];
+  const before = globalThis.dispatchEvent;
+  globalThis.dispatchEvent = (event) => { seen.push([event.type, event.detail]); return true; };
+  try {
+    announceDocumentsGone([{ type: 'document', id: 'a' }, { type: 'project', id: 'p' }]);
+    announceDocumentsGone(undefined);
+  } finally {
+    globalThis.dispatchEvent = before;
+  }
+  assert.deepEqual(seen, [[DOCUMENT_GONE_EVENT, { documentId: 'a' }]]);
 });
