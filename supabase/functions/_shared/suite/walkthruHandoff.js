@@ -589,18 +589,19 @@ export function pageToPoint(xPct, yPct, page) {
   }
 }
 
-/**
- * Singularized lowercase form for Plot plural block names (e.g. Cameras -> camera,
- * Doors -> door, Intercoms -> intercom, Batteries -> battery, Boxes -> box).
- */
-export function singularizeCategoryName(value) {
-  const cleaned = clean(value);
-  if (!cleaned) return '';
-  const lower = cleaned.toLowerCase();
-  if (lower.length > 4 && lower.endsWith('ies')) return `${lower.slice(0, -3)}y`;
-  if (lower.length > 4 && /(ch|sh|x|s|z)es$/.test(lower)) return lower.slice(0, -2);
-  if (lower.length > 2 && lower.endsWith('s') && !/(ss|us|is)$/.test(lower)) return lower.slice(0, -1);
-  return lower;
+/** The lowercase names this one can be the plural of: Releases -> release (and releas). */
+function singularsOf(lower) {
+  const out = [];
+  if (lower.length > 4 && lower.endsWith('ies')) out.push(`${lower.slice(0, -3)}y`);
+  if (lower.length > 4 && /(ch|sh|x|s|z)es$/.test(lower)) out.push(lower.slice(0, -2));
+  if (lower.length > 2 && lower.endsWith('s') && !lower.endsWith('ss')) out.push(lower.slice(0, -1));
+  return out;
+}
+
+/** True when two Category names are the same word, one of them plural: Camera and Cameras. */
+export function sameCategoryName(one, other) {
+  const [a, b] = [one, other].map((name) => (clean(name) || '').toLowerCase());
+  return Boolean(a && b) && (a === b || singularsOf(a).includes(b) || singularsOf(b).includes(a));
 }
 
 /** The shared id a node's device has in every app. */
@@ -684,10 +685,7 @@ export function matchCategories(nodeTypes, template, moduleId, { allowPlural = f
       continue;
     }
     if (allowPlural && name) {
-      const targetSingular = singularizeCategoryName(name);
-      const pluralMatches = targetSingular
-        ? categories.filter((c) => singularizeCategoryName(c.name) === targetSingular)
-        : [];
+      const pluralMatches = categories.filter((c) => sameCategoryName(c.name, name));
       if (pluralMatches.length === 1) {
         nameMatches.push({ nodeTypeId: type.id, categoryId: pluralMatches[0].id, name });
         continue;

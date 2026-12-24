@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { connectWaiting, loadProjectLinks, matchTypes, planArrival, saveProjectLinks, waitingGroups } from '../src/suite/templateRule.js';
-import { buildWalkMarkers, isWaitingMarker } from '../src/suite/walkthruHandoff.js';
+import { buildWalkMarkers, isWaitingMarker, sameCategoryName } from '../src/suite/walkthruHandoff.js';
 import { jobRecordings, jobToWalk } from '../src/suite/jobPackage.js';
 import { arrivalDocument, arrivalWords, planFor, templateFromJob } from '../src/suite/suiteArrival.js';
 
@@ -166,4 +166,15 @@ test('what an import says', () => {
     '1 device added with the Security template. Other people here can’t open these devices until Lead opens this drawing.');
   assert.equal(arrivalWords({ added: 14, documents: [] }, security).tone, 'success');
   assert.equal(arrivalDocument({ documents: [{ documentId: 'cover', added: 0, updated: 0 }, { documentId: 'plan', added: 6, updated: 0 }] }), 'plan');
+});
+
+test('a plural finds its Category whatever its ending, and never another word', () => {
+  for (const [one, many] of [['Door release', 'Door releases'], ['Glass break', 'Glass breaks'], ['Switch', 'Switches'], ['Battery', 'Batteries'], ['Glass', 'Glasses'], ['Bus', 'Buses'], ['Camera', 'cameras']]) {
+    assert.equal(sameCategoryName(one, many), true, many);
+    assert.equal(sameCategoryName(many, one), true, many);
+  }
+  for (const [a, b] of [['Glass', 'Glas'], ['Access', 'Acces'], ['Door', 'Door release'], ['Camera', '']]) assert.equal(sameCategoryName(a, b), false, a);
+  const type = (name) => matchTypes([{ id: 'x', name }], { modules: [{ id: 'm', categories: [{ id: 'one', name: 'Door release' }, { id: 'many', name: 'Door releases' }] }] }).categoryFor.x.categoryId;
+  assert.equal(type('Door releases'), 'many');
+  assert.equal(type('door release'), 'one');
 });

@@ -12,7 +12,7 @@
 // A device that finds none waits (walkthruHandoff.js isWaitingMarker).
 //
 // Pure, so the Node tests run it as it is.
-import { WAITING_MODULE_ID, isWaitingMarker, singularizeCategoryName } from './walkthruHandoff.js';
+import { WAITING_MODULE_ID, isWaitingMarker, sameCategoryName } from './walkthruHandoff.js';
 
 const clean = (value) => (typeof value === 'string' && value.trim() ? value.trim() : null);
 const lower = (value) => (clean(value) || '').toLowerCase();
@@ -44,8 +44,7 @@ function fitsFor(type, entries, kept) {
   for (const name of names) {
     const same = entries.filter(({ category }) => lower(category.name) === lower(name));
     if (same.length) return { how: 'name', fits: same };
-    const single = singularizeCategoryName(name);
-    const plural = entries.filter(({ category }) => singularizeCategoryName(category.name) === single);
+    const plural = entries.filter(({ category }) => sameCategoryName(category.name, name));
     if (plural.length) return { how: 'name', fits: plural };
   }
   return null;
