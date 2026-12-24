@@ -950,6 +950,12 @@
 .survey-rail .survey-rail__marker-main .survey-marker-name-inline {
   color: var(--text-1);
 }
+/* index.html lifts every touch input to at least 16px (iOS zooms below it).
+   The hidden twin that sizes the name follows it, or a tablet cuts "C-1-03"
+   to "C-1-..." with the line half empty. */
+html[data-mobile-viewport="locked"] .survey-rail .survey-rail__marker-main .survey-marker-name-fit::after {
+  font-size: max(16px, var(--sv-label-type));
+}
 
 /* Glyph actions on a marker line: the column is the pad, only the glyph
    shows. Notes is a --sv-col-sm column; Locate takes the --sv-col column so

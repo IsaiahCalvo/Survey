@@ -293,3 +293,11 @@
 .survey-tracking--phone .survey-tracking__activity-list {
   max-height: 220px;
 }
+
+/* Touch tablets: three fields share one line, so their words keep the panel's
+   own size ("Nobody", not "Nobo..."). They are buttons, which iOS never zooms. */
+@media (pointer: coarse) {
+  .survey-tracking:not(.survey-tracking--phone) .value-select--field.value-select--sm .chrome-pill {
+    font-size: var(--font-size-md);
+  }
+}
