@@ -66,7 +66,7 @@ async function loadSyncStatusChip() {
   };
 }
 
-async function mountChip(status, queueSize = 0) {
+async function mountChip(status, queueSize = 0, props = {}) {
   const dom = new JSDOM('<!doctype html><div id="root"></div>', {
     pretendToBeVisual: true,
     url: 'http://localhost/',
@@ -86,6 +86,7 @@ async function mountChip(status, queueSize = 0) {
     queueSize,
     enabled: true,
     onRetry: () => retries.push('retry'),
+    ...props,
   })));
   return {
     root,
@@ -111,6 +112,23 @@ test('green sync status retries immediately without opening details', async () =
   try {
     const control = mounted.host.querySelector('[role="button"]');
     await act(async () => control.dispatchEvent(new MouseEvent('click', { bubbles: true })));
+    assert.equal(mounted.retries.length, 1);
+    assert.equal(mounted.host.querySelector('#sync-status-details'), null);
+  } finally {
+    await mounted.teardown();
+  }
+});
+
+test('the dot on your picture opens its card when all is saved too', async () => {
+  const mounted = await mountChip({ stage: 'idle' }, 0, { badge: true });
+  try {
+    const dot = mounted.host.querySelector('[data-sync-badge="synced"]');
+    const press = () => act(async () => dot.dispatchEvent(new MouseEvent('click', { bubbles: true })));
+    await press();
+    assert.equal(mounted.retries.length, 0);
+    assert.equal(mounted.host.querySelector('[data-sync-message]').textContent, 'Everything is backed up to the cloud.');
+    const retry = mounted.host.querySelector('button[aria-label="Retry now"]');
+    await act(async () => retry.dispatchEvent(new MouseEvent('click', { bubbles: true })));
     assert.equal(mounted.retries.length, 1);
     assert.equal(mounted.host.querySelector('#sync-status-details'), null);
   } finally {

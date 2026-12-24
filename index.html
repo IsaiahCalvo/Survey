@@ -357,9 +357,10 @@
          stand there. Last in the head, after the look is set. -->
     <script src="/boot-page.js"></script>
     <script src="/rail-paint.js" data-app="survey" data-regions='[
-      {"page": "home", "name": "side", "at": "aside.side", "only": true, "foot": ".nav-bottom, .who"},
+      {"page": "home", "name": "side", "at": "aside.side", "only": true, "foot": ".nav-bottom, .who", "busy": ".hub-loading-region"},
       {"page": "home", "name": "tabs", "at": ".tab-bar"},
-      {"page": "home", "name": "head", "at": "main.main > .header"},
+      {"page": "home", "name": "head", "at": "main.main > .header", "busy": ".hub-loading-region"},
+      {"page": "home", "name": "list", "at": ".documents-desktop-card", "bars": true, "busy": ".hub-loading-region"},
       {"page": "doc", "name": "tabs", "at": ".tab-bar"},
       {"page": "doc", "name": "left", "at": "#chrome-left-host .left-rail", "only": true, "foot": "[data-chrome-rail]:has(.toolbars-menu), [data-presence-footer]", "skip": ".left-rail__panel"},
       {"page": "doc", "name": "right", "at": "#chrome-right-host", "foot": "[data-chrome-rail]", "mute": true},
