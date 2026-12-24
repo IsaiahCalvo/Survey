@@ -11,7 +11,7 @@
 */
 import { useCallback, useEffect, useState } from 'react';
 import ArchiveScreen from './ArchiveScreen';
-import { loadArchive, restoreArchiveItems, deleteArchiveItemsForever } from '../services/archiveService';
+import { archiveItems, loadArchive, restoreArchiveItems, deleteArchiveItemsForever } from '../services/archiveService';
 import { notifyLibraryChanged } from '../hooks/libraryChangeBus';
 import useAutoRetryLoad from './useAutoRetryLoad';
 import { readLibraryListCache, writeLibraryListCache } from '../hooks/libraryListCache';
@@ -79,6 +79,16 @@ export default function ArchiveScreenContainer({ user, onNav, templatesLocked = 
     [afterMutation],
   );
 
+  // Undo of a restore: the same items go back in, and are read again.
+  const onArchiveAgain = useCallback(
+    (restored) => archiveItems(restored).then(async (result) => {
+      if (result?.succeeded?.length) notifyLibraryChanged();
+      await refresh();
+      return result;
+    }),
+    [refresh],
+  );
+
   const onDeleteForever = useCallback(
     (selected) => deleteArchiveItemsForever(selected).then(afterMutation),
     [afterMutation],
@@ -91,6 +101,7 @@ export default function ArchiveScreenContainer({ user, onNav, templatesLocked = 
       error={loadFailed ? error : null}
       onRetry={refresh}
       onRestore={onRestore}
+      onArchiveAgain={onArchiveAgain}
       onDeleteForever={onDeleteForever}
       onNav={onNav}
       user={user}

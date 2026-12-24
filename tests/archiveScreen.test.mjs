@@ -297,7 +297,7 @@ test('bulk outcome copy names what succeeded and what did not', () => {
     message: 'Restored 2 items.', type: 'success',
   });
   assert.deepEqual(buildBulkOutcomeMessage('restore', { succeeded: [doc], failed: [] }), {
-    message: 'Restored 1 item.', type: 'success',
+    message: 'Restored “Site plan”', type: 'success',
   });
   assert.deepEqual(buildBulkOutcomeMessage('restore', { succeeded: [project, template], failed: [doc] }), {
     message: 'Restored 2 items. 1 could not be restored: Site plan.', type: 'error',
@@ -306,7 +306,7 @@ test('bulk outcome copy names what succeeded and what did not', () => {
     message: 'Could not delete 1 item: Site plan.', type: 'error',
   });
   assert.deepEqual(buildBulkOutcomeMessage('delete', { succeeded: [doc], failed: [] }), {
-    message: 'Deleted 1 item.', type: 'success',
+    message: 'Deleted “Site plan”', type: 'success',
   });
   assert.equal(buildBulkOutcomeMessage('restore', { succeeded: [], failed: [] }), null);
   // A rejection means nothing landed.
@@ -325,19 +325,25 @@ test('bulk outcome copy names what succeeded and what did not', () => {
 
 test('the screen wires the archive contract, confirmation and toasts', () => {
   assert.match(SCREEN, /import \{ ConfirmModal \} from '\.\/BulkModals'/);
-  assert.match(SCREEN, /import \{ DELETE_FOREVER_COPY, deleteForeverMessage \} from '\.\.\/services\/archiveContract'/);
+  assert.match(SCREEN, /import \{ ARCHIVE_RETENTION_DAYS, DELETE_FOREVER_COPY, deleteForeverMessage \} from '\.\.\/services\/archiveContract'/);
   assert.match(SCREEN, /import \{ showToast \} from '\.\.\/utils\/toast'/);
-  assert.match(SCREEN, /<ConfirmModal[\s\S]*?title=\{DELETE_FOREVER_COPY\.title\}/);
+  assert.match(SCREEN, /<ConfirmModal[\s\S]*?title=\{confirmDelete \? archiveDeleteTitle\(confirmDelete\) : ''\}/);
   assert.match(SCREEN, /message=\{deleteForeverMessage\(confirmDelete\)\}/);
   assert.match(SCREEN, /confirmLabel=\{DELETE_FOREVER_COPY\.confirmLabel\}/);
   assert.match(SCREEN, /danger\n\s*onConfirm=/);
   assert.match(SCREEN, /showToast\(outcome\.message, outcome\.type\)/);
+  // A restore can be taken back.
+  assert.match(SCREEN, /action === 'restore' && onArchiveAgain && result\.succeeded\.length > 0/);
+  assert.match(SCREEN, /label: 'Undo'[\s\S]*?undoRestore\(result\.succeeded\)/);
+  assert.match(read('../src/home/ArchiveScreenContainer.jsx'), /onArchiveAgain=\{onArchiveAgain\}/);
 });
 
 test('the screen offers Restore and Delete forever, and nothing else', () => {
-  assert.match(SCREEN, />Restore</);
-  assert.match(SCREEN, />Delete forever</);
-  assert.match(SCREEN, /disabled=\{actionsDisabled\}/);
+  // The shared select row, the row's More and right click, and the pane.
+  assert.match(SCREEN, /<SelectModeButtons[\s\S]*?count=\{busy \? 0 : selectedCount\}[\s\S]*?onRestore=[\s\S]*?onDelete=[\s\S]*?label: 'Delete forever'/);
+  assert.match(SCREEN, /items=\{\[\s*\{ label: 'Restore',[^\n]*\n\s*\{ label: 'Delete forever', danger: true,[^\n]*\n\s*\]\}/);
+  assert.match(SCREEN, /onContextMenu=\{\(event\) => onRowContextMenu\(event, item\)\}/);
+  assert.match(SCREEN, /className="btn primary"[^\n]*doRestore\(\[previewItem\]\)\}>Restore</);
   assert.doesNotMatch(SCREEN, /Move\/Copy|MoveCopyModal|>Duplicate<|>Share<|>Copy</);
   assert.doesNotMatch(SCREEN, /onShare|onDuplicate|onMoveCopy/);
 });
@@ -348,7 +354,7 @@ test('the screen mirrors the Documents ledger structure and states', () => {
   // Archive adopts the Documents ledger's row geometry EXACTLY — the same 32px
   // select column and the same dedicated 54px thumbnail column. Only the three
   // trailing columns differ, because they carry different data.
-  assert.match(SCREEN, /const grid = '32px 54px minmax\(150px,1fr\) 110px 124px 110px'/);
+  assert.match(SCREEN, /const grid = '32px 54px minmax\(150px,1fr\) 110px 124px 110px 36px'/);
   // The Documents ledger's preview-open columns live in hub.css (a container
   // query narrows them on tablet panes); its wide form is the reference.
   const HUB_CSS = read('../src/home/hub.css');
@@ -374,7 +380,7 @@ test('the screen mirrors the Documents ledger structure and states', () => {
   assert.match(SCREEN, /<ListRowsSkeleton bare label="Loading archive…" \/>/);
   assert.doesNotMatch(SCREEN, /hub-skeleton-block|hub-loading-document-row/);
   assert.match(SCREEN, /<EmptyState[\s\S]*?icon="clock"[\s\S]*?line="Nothing in Archive"/);
-  assert.match(SCREEN, /allSelected \? 'None' : 'All'/);
+  assert.match(SCREEN, /allSelected=\{allSelected\}/);
   // Children are descriptive: no checkbox, no per-child action.
   assert.match(SCREEN, /item\.children\.map/);
   assert.doesNotMatch(SCREEN, /toggleRow\(child\.id\)/);

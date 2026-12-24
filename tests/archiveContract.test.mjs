@@ -343,12 +343,13 @@ test('confirmation copy matches the locked KAL-280 wording', () => {
   assert.equal(tpl.title, 'Archive this template?');
   assert.equal(tpl.confirmLabel, 'Archive template');
 
-  assert.equal(DELETE_FOREVER_COPY.title, 'Delete forever?');
   assert.equal(DELETE_FOREVER_COPY.confirmLabel, 'Delete forever');
-  assert.match(DELETE_FOREVER_COPY.message, /^This cannot be undone\./);
+  assert.match(DELETE_FOREVER_COPY.message, /^This can’t be undone\.$/);
   // #2455: a project's linked walks outlive it, so the prompt says so.
-  assert.match(deleteForeverMessage([{ type: 'document' }, { type: 'project' }]), /Any linked Walkthru walks stay in Walkthru\.$/);
-  assert.equal(deleteForeverMessage([{ type: 'document' }]), DELETE_FOREVER_COPY.message);
+  assert.match(deleteForeverMessage([{ type: 'document' }, { type: 'project' }]), /files archived separately\. Any linked Walkthru walks stay in Walkthru\. This can’t be undone\.$/);
+  assert.equal(deleteForeverMessage([{ type: 'document' }]), 'Its marks, photos and notes go too. This can’t be undone.');
+  assert.equal(deleteForeverMessage([{ type: 'document' }, { type: 'document' }]), 'Their marks, photos and notes go too. This can’t be undone.');
+  assert.equal(deleteForeverMessage([{ type: 'template' }]), DELETE_FOREVER_COPY.message);
   assert.equal(deleteForeverMessage(null), DELETE_FOREVER_COPY.message);
 });
 

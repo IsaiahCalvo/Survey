@@ -1,21 +1,20 @@
 import { countLabel } from './countLabel.js';
 
-// Projects are selected as a unit. Their files are also permanently deleted.
-export function archiveDeleteSummary(items) {
-  const projects = items.filter((item) => item.type === 'project');
+// The confirm's title names the one thing, or counts what was picked. A
+// project's files are not in the count: the list can leave some out, so the
+// message warns about them all instead (deleteForeverMessage).
+export function archiveDeleteTitle(items) {
+  if (items.length === 1) return `Delete “${items[0].name}” forever?`;
+  const projects = items.filter((item) => item.type === 'project').length;
   const templates = items.filter((item) => item.type === 'template').length;
-  // The list can omit archived files from a different archive group in
-  // the same project. Count direct picks only and warn about the full scope.
   const files = items.filter((item) => item.type === 'document').length;
   const parts = [
-    projects.length && countLabel(projects.length, 'project'),
+    projects && countLabel(projects, 'project'),
     templates && countLabel(templates, 'template'),
     files && countLabel(files, 'file'),
   ].filter(Boolean);
   const list = parts.length > 1 ? parts.slice(0, -1).join(', ') + ' and ' + parts.at(-1) : parts[0];
-  if (!projects.length) return `Delete ${list}?`;
-  const scope = projects.length === 1 ? 'this project' : 'these projects';
-  return `Delete ${list}? This also deletes all archived files in ${scope}, including files archived separately.`;
+  return `Delete ${list} forever?`;
 }
 
 // A background refresh can replace a cached project while the dialog is
