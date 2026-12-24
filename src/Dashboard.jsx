@@ -39,7 +39,7 @@ const PdfToolsDialog = preloadedComponent(() => import('./components/PdfToolsDia
 import { resolveHubInitialLoading } from './home/hubInitialLoadingState.js';
 import { retryCompensatingCleanup, runCompensatingBatch } from './home/compensatingBatch.js';
 import { readPdfPageCount, mapUploadsBounded } from './home/pdfUploadWork.js';
-import { checkPickedPdfs, createProjectOutcomeNote, makeAliasSaver, refusedFilesMessage, STORED_PDF_SIZE_ERROR, tooBigToStore, unreadablePdfReason } from './home/pdfPickCheck.js';
+import { checkPickedPdfs, createProjectOutcomeNote, hasPdfHeader, isDamagedPdfError, makeAliasSaver, refusedFilesMessage, STORED_PDF_SIZE_ERROR, tooBigToStore, unreadablePdfReason } from './home/pdfPickCheck.js';
 import { DOCUMENT_VERSIONS_CHANGED_EVENT, supersedeDocument } from './services/documentVersionService.js';
 import { isNetworkFailure } from './services/offlineDocuments.js';
 import { uploadUntilStored } from './services/uploadUntilStored.js';
@@ -1274,7 +1274,8 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
   const uploadBrowserPdf = async (file, { projectId = null, openAfterUpload = true, waitForStorage = false, askDuplicates = true, checkedSheet = null, onDocument = null, onError = null, replaceDocId = null } = {}) => {
     const report = onError || setDashboardError;
     if (!user) {
-      if (deviceFilesOn() && await openOnDevice(file, { open: openAfterUpload })) return 'added';
+      const here = deviceFilesOn() && await openOnDevice(file, { open: openAfterUpload, ...(onError ? { report: onError } : {}) });
+      if (here) return here === 'refused' ? 'failed' : 'added';
       report('Please sign in to upload documents.');
       if (!onError) onShowAuthModal();
       return 'failed';
@@ -1577,10 +1578,13 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
     // "Syncing..." for ever, and a refresh lost the marks).
     if (!user && deviceFilesOn()) {
       let kept = 0;
+      let refused = 0;
       for (const pdf of pdfs) {
-        if (await openOnDevice(pdf, { open })) kept += 1;
+        const here = await openOnDevice(pdf, { open, report });
+        if (here === 'refused') refused += 1;
+        else if (here) kept += 1;
       }
-      if (kept > 0) return { added: kept, skipped: failed + rejected.length };
+      if (kept > 0 || refused > 0) return { added: kept, skipped: failed + rejected.length + refused };
     }
     // When device storage is off, guests can still try the bundled drawing.
     if (!user && sample) {
@@ -3120,7 +3124,20 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
   // device (Drawboard's "Temporary" files; home/deviceFileActions.js).
   // filePath: the desktop app's picked file, so the viewer can save back to
   // it and notice changes made there (services/localFileLink.js).
-  const openOnDevice = async (file, { open = true, filePath = null } = {}) => {
+  // A damaged, empty or locked PDF is refused with its reason, as it is for
+  // somebody signed in, instead of leaving a row and a tab that can't open.
+  // Answers true (kept), 'refused' (said why), or false (nothing kept).
+  const openOnDevice = async (file, { open = true, filePath = null, report = (message) => showToast(message, 'error') } = {}) => {
+    const bytes = await readBlobAsArrayBuffer(file).then((data) => new Uint8Array(data)).catch(() => null);
+    if (bytes) {
+      let openError = null;
+      const readable = hasPdfHeader(bytes) && await readPdfPageCount(bytes, { readBlobAsArrayBuffer: (data) => data, loadPdfjs })
+        .catch((error) => { openError = error; return !isDamagedPdfError(error); });
+      if (!readable) {
+        report(unreadablePdfReason(bytes, openError));
+        return 'refused';
+      }
+    }
     const kept = await keepFileOnDevice(file);
     if (!kept) return false;
     if (open) onDocumentSelect(kept, filePath || undefined);

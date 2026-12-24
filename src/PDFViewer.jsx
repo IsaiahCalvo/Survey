@@ -1,6 +1,7 @@
 import { checkCounterSeriesEdit } from './utils/counterSeriesActions.js';
 import { exportFailureMessage } from './utils/exportFailureMessage.js';
 import { PRINT_DOCUMENT_EVENT } from './utils/exportPdfModes.js';
+import { UNREADABLE_PDF_ERROR } from './home/pdfPickCheck.js';
 import { createTemplateCloudIdTracker } from './utils/cloudTemplateId.js';
 // PDFViewer — the document viewer (pdf.js canvas, annotation overlays,
 // zoom/scroll lifecycle, save/sync, history). Extracted verbatim from App.jsx.
@@ -40638,9 +40639,7 @@ ${pageBlocks}
                   ? 'This PDF is locked with a password, and Survey can’t open it yet. Remove the password, then add it again.'
                 : pdfLoadError.kind === 'missing'
                   ? 'Survey can’t find this file. It may have been deleted, or you may no longer have access to it.'
-                : pdfLoadError.kind === 'pdfjs'
-                  ? 'The viewer couldn’t render this file. It may be corrupted or use an unsupported PDF feature.'
-                  : 'The file couldn’t be parsed. It may be corrupted or not a valid PDF.'}
+                : UNREADABLE_PDF_ERROR}
             </div>
             <div style={{ display: 'flex', flexWrap: 'wrap', gap: '12px', justifyContent: 'center' }}>
               <button

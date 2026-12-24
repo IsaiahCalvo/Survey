@@ -74,7 +74,8 @@ test('all dashboard page-count paths use resource cleanup and batch awaits outst
   const source = await readFile(new URL('../src/Dashboard.jsx', import.meta.url), 'utf8');
   // The fourth is Create project's pick check (#2461), which refuses a file
   // whose page count can't be read before it joins the list.
-  assert.equal((source.match(/readPdfPageCount\(/g) || []).length, 4);
+  // The fifth is the same check for a file kept on this device (KAL-1001, E39).
+  assert.equal((source.match(/readPdfPageCount\(/g) || []).length, 5);
   assert.match(source, /countPages: \(bytes\) => readPdfPageCount\(bytes, \{ readBlobAsArrayBuffer: \(data\) => data, loadPdfjs \}\)/);
   assert.match(source, /const pageCount = await readPdfPageCount\(fileData,[\s\S]*?if \(!pageCount\)[\s\S]*?page_count: pageCount/);
   assert.match(source, /const pageCount = await readPdfPageCount\(bytes,[\s\S]*?if \(!pageCount\)[\s\S]*?page_count: pageCount/);
