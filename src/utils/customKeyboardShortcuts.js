@@ -1,8 +1,9 @@
-import { documentedChords } from './keyboardShortcuts.js';
+import { chordKeycaps, documentedChords } from './keyboardShortcuts.js';
 import { isTypingTarget } from './typingTarget.js';
 
 const STORAGE_KEY = 'survey:keyboard-shortcuts';
-const assignable = (chord) => !/(click|arrow|space|escape|enter|delete|backspace|pageup|pagedown|\?)/.test(chord);
+// A drag reads the keys held with the mouse, so a letter can't stand in for it.
+const assignable = (chord) => !/(click|drag|arrow|space|escape|enter|delete|backspace|pageup|pagedown|\?)/.test(chord);
 export const canAssignShortcut = assignable;
 let saved = {};
 try { saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}'); } catch { /* blocked storage */ }
@@ -11,17 +12,49 @@ const known = new Set(documentedChords());
 saved = Object.fromEntries(Object.entries(saved).filter(([key, value]) => known.has(key) && assignable(key) && typeof value === 'string' && value.length < 40));
 export const shortcutBinding = (chord) => saved[chord] || chord;
 const isMac = () => typeof navigator !== 'undefined' && /Mac|iPhone|iPad|iPod/.test(navigator.platform || navigator.userAgent || '');
+// The place of each key on the keyboard (`event.code`). Several handlers read
+// the place, not the letter, so a forwarded key must carry the right one: Fit
+// width moved to Ctrl+Alt+Y used to go out as Ctrl+1 at KeyY, which is Redo.
+const SIGN_CODES = { '-': 'Minus', '=': 'Equal', '[': 'BracketLeft', ']': 'BracketRight', '/': 'Slash', '.': 'Period' };
+const SIGN_KEYS = Object.fromEntries(Object.entries(SIGN_CODES).map(([key, code]) => [code, key]));
+const SHIFTED = { '-': '_', '=': '+', '[': '{', ']': '}', '/': '?', '.': '>' };
+const NAMED = { home: 'Home', end: 'End' };
+const codeForKey = (key) => (/^[a-z]$/.test(key) ? `Key${key.toUpperCase()}` : /^\d$/.test(key) ? `Digit${key}` : NAMED[key] || SIGN_CODES[key] || '');
+const keyForCode = (code) => /^Key([A-Z])$/.exec(code || '')?.[1].toLowerCase() || /^Digit(\d)$/.exec(code || '')?.[1] || SIGN_KEYS[code] || null;
+const PLAIN_KEY = /^[a-z0-9\[\]=/.-]$/;
 export function eventChord(event) {
-  const key = String(event.key || '').toLowerCase();
-  if (['control', 'meta', 'alt', 'shift', 'dead', 'unidentified'].includes(key) || !key) return null;
-  return [event.metaKey || event.ctrlKey ? 'mod' : '', event.altKey ? 'alt' : '', event.shiftKey ? 'shift' : '', key === '+' ? '=' : key].filter(Boolean).join('+');
+  let key = String(event.key || '').toLowerCase();
+  if (['control', 'meta', 'alt', 'shift', 'unidentified'].includes(key) || !key) return null;
+  if (key === '+') key = '=';
+  // Shift and Alt change the sign a key types (Shift+] is "}", Option+Z on a
+  // Mac is "Ω"): read those by their place. "?" stays itself: it opens the list.
+  if (key !== '?' && !PLAIN_KEY.test(key) && (event.shiftKey || event.altKey)) key = keyForCode(event.code) || key;
+  if (key === 'dead') return null;
+  return [event.metaKey || event.ctrlKey ? 'mod' : '', event.altKey ? 'alt' : '', event.shiftKey ? 'shift' : '', key].filter(Boolean).join('+');
 }
+/** The keydown the app's own handlers know a chord by. */
+export function chordKeyInit(chord, { mac = false } = {}) {
+  const parts = chord.split('+');
+  const key = parts.pop();
+  const shiftKey = parts.includes('shift');
+  const mod = parts.includes('mod');
+  return {
+    key: NAMED[key] || (shiftKey ? SHIFTED[key] || key.toUpperCase() : key),
+    code: codeForKey(key),
+    shiftKey, altKey: parts.includes('alt'), ctrlKey: mod && !mac, metaKey: mod && mac,
+  };
+}
+// A field or an open menu keeps its keys. A tab, a radio or a slider only uses
+// arrows, so a changed key still works right after one was clicked.
+const keepsLetters = (target) => isTypingTarget(target)
+  && !(target.matches?.('[role="tab"], [role="radio"], [role="slider"]:not(input)')
+    && !target.closest('[role="menu"], [role="listbox"], [role="dialog"], [role="alertdialog"]'));
 export function assignShortcut(original, chord) {
   if (!assignable(original) || !known.has(original)) return 'This shortcut cannot be changed.';
   if (!chord || !/^(?:(?:mod|alt|shift)\+)*[a-z0-9\[\]=/.-]$/.test(chord)) return 'Press a letter or a key combination.';
   if (['mod+w', 'mod+q', 'mod+l', 'mod+t', 'mod+n', 'mod+r', 'mod+shift+w', 'mod+shift+t'].includes(chord)) return 'This key is used by your browser.';
   const conflict = [...known].find(key => key !== original && shortcutBinding(key) === chord);
-  if (conflict) return `This key is already used (${shortcutBinding(conflict).toUpperCase()}).`;
+  if (conflict) return `This key is already used (${chordKeycaps(chord, { isMac: isMac() }).join(' + ')}).`;
   saved = { ...saved, [original]: chord };
   if (original === chord) delete saved[original];
   try { localStorage.setItem(STORAGE_KEY, JSON.stringify(saved)); } catch { /* keep this session */ }
@@ -39,26 +72,27 @@ export function resetShortcut(original) {
 export function installShortcutRemapping() {
   if (typeof window === 'undefined') return () => {};
   const remap = event => {
-    if (event.__surveyRemapped || isTypingTarget(event.target)) return;
+    if (event.__surveyRemapped || keepsLetters(event.target)) return;
     const pressed = eventChord(event);
     const original = Object.keys(saved).find(key => saved[key] === pressed);
     if (!original) {
-      if (saved[pressed] && saved[pressed] !== pressed) { event.preventDefault(); event.stopImmediatePropagation(); }
+      // Ctrl and + is also typed as Ctrl+Shift+=.
+      const old = pressed === 'mod+shift+=' ? 'mod+=' : pressed;
+      if (saved[old] && saved[old] !== old) { event.preventDefault(); event.stopImmediatePropagation(); }
       return;
     }
     event.preventDefault();
     event.stopImmediatePropagation();
-    const parts = original.split('+');
-    const key = parts.pop();
-    const shifted = parts.includes('shift');
     const forwarded = new KeyboardEvent(event.type, {
-      key: shifted && key.length === 1 ? key.toUpperCase() : key,
-      code: /^[a-z]$/.test(key) ? `Key${key.toUpperCase()}` : event.code,
-      shiftKey: shifted, altKey: parts.includes('alt'), ctrlKey: parts.includes('mod') && !isMac(), metaKey: parts.includes('mod') && isMac(),
+      ...chordKeyInit(original, { mac: isMac() }),
       repeat: event.repeat, bubbles: true, cancelable: true,
     });
     Object.defineProperty(forwarded, '__surveyRemapped', { value: true });
-    (event.target || document.body).dispatchEvent(forwarded);
+    // First and last page: a slider or a tab in focus would take Home and End.
+    const target = original === 'home' || original === 'end' ? document.body : event.target || document.body;
+    const unhandled = target.dispatchEvent(forwarded);
+    // The browser copies picked words only for its own key.
+    if (unhandled && original === 'mod+c' && event.type === 'keydown') document.execCommand?.('copy');
   };
   window.addEventListener('keydown', remap, true);
   window.addEventListener('keyup', remap, true);

@@ -101,8 +101,8 @@ export default function MarkupsPanel({
   const labelFor = useMemo(() => (id) => authorLabel(id, { viewerId, peopleById }), [viewerId, peopleById]);
   // Only build while the panel is in view: a big set has thousands of marks.
   const rows = useMemo(
-    () => (isActive ? buildMarkupRows(annotationsByPage, { layerState, surveyView: { showSurveyPanel, selectedModuleId } }) : []),
-    [isActive, annotationsByPage, layerState, showSurveyPanel, selectedModuleId],
+    () => (isActive ? buildMarkupRows(annotationsByPage, { layerState, surveyView: { showSurveyPanel, selectedModuleId }, viewerId }) : []),
+    [isActive, annotationsByPage, layerState, showSurveyPanel, selectedModuleId, viewerId],
   );
   const surveyMarkerCount = useMemo(
     () => (isActive ? Math.max(Number(placedSurveyMarkers) || 0, countSurveyMarkers(annotationsByPage)) : 0),

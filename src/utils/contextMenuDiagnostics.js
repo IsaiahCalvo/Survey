@@ -213,6 +213,17 @@ function diag(line) {
       return;
     }
 
+    // A window over the page (Keyboard shortcuts, Settings, any dialog) blocks
+    // what is behind it: a right-click on it or on its dimmed backdrop opened
+    // the page menu on top, with Delete page in it.
+    if ([...document.querySelectorAll('[role="dialog"], [role="alertdialog"]')].some((dialog) => (
+      !dialog.closest('[data-motion-state="closing"], [aria-hidden="true"], [inert]')
+      && (dialog.contains(e.target) || (dialog.getAttribute('aria-modal') === 'true' && dialog.getClientRects().length > 0))
+    ))) {
+      diag('[CTXDIAG] skipped — a window is open');
+      return;
+    }
+
     // The pinned tools dock floats over the page and owns its right-click (a
     // pin's Duplicate / Unpin menu). Without this the
     // hit-test below found the page behind it, and a right-click on a pin
