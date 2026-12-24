@@ -13714,8 +13714,8 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
   // opens the walk already on the drawing on any plan (#2226). Starting one,
   // and making templates, still needs their own Pro.
   const sharedWalkOpen = useMemo(() => !features?.advancedSurvey && canOpenSharedWalk({
-    documentOwnerId, viewerId: user?.id, documentRole: yjsDocRole, markers: surveyMarkers, templates: appTemplates,
-  }), [features?.advancedSurvey, documentOwnerId, user?.id, yjsDocRole, surveyMarkers, appTemplates]);
+    documentOwnerId, viewerId: user?.id, documentRole: yjsDocRole, markers: surveyMarkers, templates: appTemplates, inProject: Boolean(pdfFile?.projectId),
+  }), [features?.advancedSurvey, documentOwnerId, user?.id, yjsDocRole, surveyMarkers, appTemplates, pdfFile?.projectId]);
   sharedWalkOpenRef.current = sharedWalkOpen;
   // What the side rails and the phone dock ask before they open Survey.
   const railFeatures = useMemo(() => (sharedWalkOpen ? { ...features, advancedSurvey: true, sharedWalkOpen: true } : features), [features, sharedWalkOpen]);
