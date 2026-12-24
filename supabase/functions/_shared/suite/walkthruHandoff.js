@@ -603,6 +603,44 @@ export function singularizeCategoryName(value) {
   return lower;
 }
 
+/** The shared id a node's device has in every app. */
+const deviceIdOf = (node) => clean(node.suite_device_id) || (node.id != null ? String(node.id) : null);
+
+/** All a marker holds but its id and time, or null once someone worked on it. */
+function untouchedMarkerText(marker) {
+  if (marker.changedBy || marker.deleted || marker.excelSync || Object.keys(marker.checklistResponses || {}).length) return null;
+  const { id: _id, changedDate: _changedDate, ...rest } = marker;
+  return JSON.stringify(rest, (_key, value) => (value && typeof value === 'object' && !Array.isArray(value)
+    ? Object.fromEntries(Object.keys(value).sort().map((name) => [name, value[name]])) : value));
+}
+
+/** An id made from these words: the same words always give the same id. */
+export async function stableId(...words) {
+  const bytes = new Uint8Array(await globalThis.crypto.subtle.digest('SHA-256', new TextEncoder().encode(words.join('\u001f'))));
+  bytes[6] = (bytes[6] & 0x0f) | 0x80;
+  bytes[8] = (bytes[8] & 0x3f) | 0x80;
+  const hex = [...bytes.slice(0, 16)].map((b) => b.toString(16).padStart(2, '0')).join('');
+  return `${hex.slice(0, 8)}-${hex.slice(8, 12)}-${hex.slice(12, 16)}-${hex.slice(16, 20)}-${hex.slice(20)}`;
+}
+
+/**
+ * The marker ids a walk's devices take in one document: suiteId -> ids, one for
+ * each node that has it (a copied node keeps its shared id). null where the
+ * browser can't make them (a page that is not on https).
+ */
+export async function walkMarkerIds(documentId, nodes) {
+  if (!globalThis.crypto?.subtle) return null;
+  const ids = new Map();
+  for (const node of nodes || []) {
+    const suiteId = node && node.node_type_id != null ? deviceIdOf(node) : null;
+    if (!suiteId) continue;
+    const own = ids.get(suiteId) || [];
+    own.push(await stableId('kalvoe-walk-marker', documentId, suiteId, own.length));
+    ids.set(suiteId, own);
+  }
+  return ids;
+}
+
 /**
  * How each Walkthru or job-file Category maps onto the chosen Module.
  * @param {Array<{id:string,name:string,library_entry_id?:string|null}>} nodeTypes
@@ -777,6 +815,9 @@ export function buildWalkMarkers(input) {
     pageSize, existingMarkers = {}, newId, entityId = null,
     now = new Date().toISOString(), outlineFor = null,
     notes = [], mediaAssets = [], pageLocations = [], keepWaiting = false,
+    // suiteId -> the ids its new markers take (walkMarkerIds), so two imports
+    // at the same moment write one marker and not two.
+    markerIds = null,
   } = input || {};
   const typeById = new Map((nodeTypes || []).map((t) => [t.id, t]));
   const categoriesByModule = new Map();
@@ -823,6 +864,16 @@ export function buildWalkMarkers(input) {
     bySuiteId.set(marker.suiteId, list);
   }
 
+  // Two imports at the same moment once put every device in twice. The second
+  // of two that are the same in everything goes; one that was worked on stays.
+  const doubles = [];
+  for (const node of nodes || []) {
+    const list = node ? bySuiteId.get(deviceIdOf(node)) : null;
+    if (!list || list.length < 2 || nodes.filter((other) => other && deviceIdOf(other) === deviceIdOf(node)).length > 1) continue;
+    const first = untouchedMarkerText(list[0].marker);
+    if (first) doubles.push(...list.slice(1).filter(({ marker }) => untouchedMarkerText(marker) === first).map(({ key }) => key));
+  }
+
   const markers = {};
   const missing = new Map();
   let added = 0;
@@ -835,7 +886,7 @@ export function buildWalkMarkers(input) {
     if (node.node_type_id == null) { defaultNodes += 1; continue; }
     const type = typeById.get(node.node_type_id);
     const target = targetOf(node.node_type_id);
-    const suiteId = clean(node.suite_device_id) || (node.id != null ? String(node.id) : null);
+    const suiteId = deviceIdOf(node);
     const settled = suiteId && (bySuiteId.get(suiteId) || []).some(({ marker }) => clean(marker.categoryId) && !isWaitingMarker(marker));
     if (!target && !settled) {
       const entry = missing.get(node.node_type_id) || {
@@ -931,7 +982,7 @@ export function buildWalkMarkers(input) {
       continue;
     }
 
-    const id = newId();
+    const id = markerIds?.get(suiteId)?.find((own) => !existingMarkers?.[own] && !markers[own]) || newId();
     if (!bounds) unplaced += 1;
     const note = {};
     if (incomingNoteText) note.text = incomingNoteText;
@@ -961,5 +1012,6 @@ export function buildWalkMarkers(input) {
     defaultNodes,
     unplaced,
     notInModule: [...missing.values()],
+    doubles,
   };
 }

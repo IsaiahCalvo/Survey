@@ -23,6 +23,7 @@ import {
   buildPageLocationsMeta,
   buildWalkMarkers,
   isWaitingMarker,
+  walkMarkerIds,
   withWaitingFor,
 } from './walkthruHandoff.js';
 import {
@@ -910,17 +911,20 @@ export async function sendWalkToProject({
           let addedCount = 0;
           let updatedCount = 0;
           if (hasNodes) {
+            const markerIds = await walkMarkerIds(doc.id, floorNodes);
             const existing = withWaitingFor(handle.getSurveyMarkers() || {}, goneCategories);
             const out = buildWalkMarkers({
               nodes: floorNodes, nodeTypes: walk.nodeTypes, template, moduleId, categoryFor,
-              pageSize: part.keepSpots ? null : pageSize, existingMarkers: existing, newId, entityId, now, outlineFor,
+              pageSize: part.keepSpots ? null : pageSize, existingMarkers: existing, newId, markerIds, entityId, now, outlineFor,
               notes: walkNotes,
               mediaAssets: walkMediaAssets,
               pageLocations: floorPageLocations,
               keepWaiting,
             });
             if (attachMedia) await attachMedia({ documentId: doc.id, markers: out.markers });
-            handle.applySurveyMarkers({ ...existing, ...out.markers });
+            const next = { ...existing, ...out.markers };
+            for (const key of out.doubles) delete next[key];
+            handle.applySurveyMarkers(next);
             addedCount = out.added;
             updatedCount = out.updated;
             if (keepWaiting) totals.waiting += Object.values(out.markers)

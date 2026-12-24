@@ -68,7 +68,8 @@ test('a walk lands in the Project, keeps what the document had, and adds up', as
   assert.equal(out.unplaced, 1); // the camera on the photo floor is counted, not lost
   const state = fake.docs.get('doc-1');
   assert.ok(state.markers.other, 'a mark already in the document is kept');
-  assert.equal(state.markers['new-1'].suiteId, 's1');
+  // Its id is made from the document and the device (KAL-1005), not newId.
+  assert.deepEqual(Object.values(state.markers).map((marker) => marker.suiteId).filter(Boolean), ['s1']);
   assert.equal(state.flushed, 1);
   assert.equal(state.destroyed, 1);
 });
@@ -145,6 +146,7 @@ test('a failed PDF download on one floor skips that floor and still sends remain
     { floorId: 'f1', name: 'Floor 1', reason: 'could not download: Object not found' },
   ]);
   const state = fake.docs.get('doc-1');
-  assert.equal(state.markers['new-1'].suiteId, 's2');
+  // Its id is made from the document and the device (KAL-1005), not newId.
+  assert.deepEqual(Object.values(state.markers).map((marker) => marker.suiteId).filter(Boolean), ['s2']);
 });
 

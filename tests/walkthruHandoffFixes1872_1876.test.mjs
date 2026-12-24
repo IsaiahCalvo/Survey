@@ -344,7 +344,7 @@ test('#1875: buildWalkMarkers falls back to pageLocations when node building/win
   });
 
   assert.equal(out.added, 1);
-  const marker = storedMarkers['m-numbat'];
+  const [marker] = Object.values(storedMarkers);
   assert.equal(marker.building, 'Main Hall');
   assert.equal(marker.wing, 'East');
   assert.equal(marker.floor, 'Level 1');

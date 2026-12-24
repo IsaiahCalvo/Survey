@@ -18,6 +18,7 @@
 // Node tests run it as it is.
 
 export { jobPhotos } from '../../supabase/functions/_shared/suite/jobPackage.js';
+import { stableId } from './walkthruHandoff.js';
 
 const clean = (value) => (typeof value === 'string' && value.trim() ? value.trim() : null);
 const list = (value) => (Array.isArray(value) ? value : []);
@@ -54,13 +55,8 @@ export function walkPhotos(walk) {
 
 /** A UUID (version 8, RFC 9562) from SHA-256 of the words: the same words, the same id. */
 export async function stablePhotoId(...words) {
-  const subtle = globalThis.crypto?.subtle;
-  if (!subtle) throw new Error('This device cannot make photo ids.');
-  const bytes = new Uint8Array(await subtle.digest('SHA-256', new TextEncoder().encode(words.join('\u001f'))));
-  bytes[6] = (bytes[6] & 0x0f) | 0x80;
-  bytes[8] = (bytes[8] & 0x3f) | 0x80;
-  const hex = [...bytes.slice(0, 16)].map((b) => b.toString(16).padStart(2, '0')).join('');
-  return `${hex.slice(0, 8)}-${hex.slice(8, 12)}-${hex.slice(12, 16)}-${hex.slice(16, 20)}-${hex.slice(20, 32)}`;
+  if (!globalThis.crypto?.subtle) throw new Error('This device cannot make photo ids.');
+  return stableId(...words);
 }
 
 /**
