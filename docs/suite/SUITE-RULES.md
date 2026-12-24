@@ -174,7 +174,9 @@ slide is the one exception: it copies the iPhone, where back is slower.
   real ones are up. `public/rail-paint.js` draws them; the page's tag names the
   parts. Survey holds the source, Walkthru and Plot carry it byte for byte. A
   part that moves or takes a new selector is changed in the tag too. Signing out
-  empties what is kept.
+  empties what is kept. Home's list stands there too, as grey bars in its real
+  columns, with none of its words kept (`bars`), and the drawing stays over a
+  part until the app has filled it (`busy`).
 - **Keyboard focus always shows.** Every control reached with Tab shows the
   2px ring. A field whose input draws no outline puts the ring on the box
   around it.

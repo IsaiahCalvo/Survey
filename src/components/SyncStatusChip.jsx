@@ -167,8 +167,12 @@ export default function SyncStatusChip({ status, queueSize = 0, enabled = true, 
     }
   };
 
+  // SUITE-RULES "Save status": a press on the dot opens the details in every
+  // state, "Up to date" too (KAL-999). The wide chip still syncs when green.
+  const showsDetails = badge || state !== 'synced';
+
   const handlePrimaryAction = () => {
-    if (state === 'synced' || manualSyncing) {
+    if (!badge && (state === 'synced' || manualSyncing)) {
       setDetailsOpen(false);
       void handleManualClick();
       return;
@@ -242,7 +246,7 @@ export default function SyncStatusChip({ status, queueSize = 0, enabled = true, 
         : compact
         ? <CompactSyncStatusChip state={state} label={label} accessibleLabel={accessibleLabel} dotColor={dotColor} detailsOpen={detailsOpen} onActivate={handlePrimaryAction} />
         : <ExpandedSyncStatusChip state={state} label={label} accessibleLabel={accessibleLabel} dotColor={dotColor} detailsOpen={detailsOpen} onActivate={handlePrimaryAction} row={row} />}
-      {detailsOpen && state !== 'synced' && (
+      {detailsOpen && showsDetails && (
         <div
           id="sync-status-details"
           className="sync-status-details"
