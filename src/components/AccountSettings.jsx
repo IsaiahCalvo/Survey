@@ -1635,7 +1635,7 @@ const AccountSettingsForm = ({ isOpen, onClose, onSignIn = null, initialTab = nu
                         <div className="account-connected-account-icon">
                           {row.key === 'kalvoe'
                             ? <span className="account-connected-account-mark" aria-hidden="true" />
-                            : <Icon name={row.key} size={24} />}
+                            : <Icon name={row.key} size={row.key === 'google' ? 20 : 24} />}
                         </div>
                         <div className="account-connected-account-details">
                           <div className="account-connected-account-name">{row.label}</div>
