@@ -16,6 +16,7 @@ async function openSample(page) {
   // The sign-in server's own health page: no sign-in, no database read.
   const status = await page.evaluate(() => fetch('https://cvamwtpsuvxvjdnotbeg.supabase.co/auth/v1/health', { mode: 'no-cors' }).then(() => 'reached', (error) => error.message));
   if (status !== 'reached') throw new Error(`the sign-in server did not answer: ${status}`);
+  await page.getByRole('button', { name: 'Continue without an account' }).click({ timeout: 30_000 });
   await page.getByRole('button', { name: 'Try a sample drawing' }).first().click({ timeout: 30_000 });
   await page.waitForFunction(() => [...document.querySelectorAll('.pdfViewer .page canvas')].some((canvas) => canvas.width > 100 && canvas.height > 100), undefined, { timeout: 60_000 });
 }
