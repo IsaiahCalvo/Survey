@@ -22,6 +22,7 @@ import PasswordRequirements from './PasswordRequirements';
 import TurnstileWidget, { TURNSTILE_ENABLED } from './TurnstileWidget';
 import { C } from '../uiPalette';
 import './ResetPasswordPage.css';
+import { failureWords } from '../utils/failureWords.js';
 
 
 // A touch screen skips the New password autoFocus, so the phone keyboard
@@ -92,7 +93,7 @@ export default function ResetPasswordPage() {
       await updatePassword(password);
       setPhase('success');
     } catch (err) {
-      setError(err?.message || 'Failed to update password');
+      setError(failureWords('Failed to update password', err));
     } finally {
       setSubmitting(false);
     }

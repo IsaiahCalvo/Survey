@@ -6,6 +6,7 @@
 // comes with the account at its document limit, say the limit, as the
 // project limit does; anything else gets plain words, never the raw text.
 import { withUpgradeHint } from './accountPlatform.js';
+import { failureWords } from './failureWords.js';
 
 export function isRowRuleRefusal(err) {
   return err?.code === '42501' || /row-level security/i.test(String(err?.message || ''));
@@ -28,7 +29,7 @@ export function documentLimitText(limit, tier) {
  */
 export async function documentCreateFailure(err, { client = null, userId = null, tier = 'free', sharedProject = false } = {}) {
   if (!isRowRuleRefusal(err)) {
-    return { text: `Couldn’t prepare the document in the cloud: ${err?.message || 'Unknown error'}`, limit: false };
+    return { text: failureWords('Couldn’t save the document to the cloud', err, { alwaysSay: true }), limit: false };
   }
   if (client && userId) {
     try {

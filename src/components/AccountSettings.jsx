@@ -67,6 +67,7 @@ import Expander from './Expander.jsx';
 import { SURVEY_SUPPORT_EMAIL } from '../services/supportContact.js';
 import { profileNameParts } from './profileNameParts.js';
 import { linkedAccountRows, unlinkConfirmWords } from './linkedAccountsModel.js';
+import { failureWords } from '../utils/failureWords.js';
 
 const SUBSCRIPTION_TIMEOUT_MS = 10_000;
 
@@ -143,7 +144,7 @@ const AccountSettingsForm = ({ isOpen, onClose, initialTab = null }) => {
         setIdentitiesLoaded(true);
       }
     }).catch((error) => {
-      if (current) setIdentityError(error.message || 'Could not load sign-in methods.');
+      if (current) setIdentityError(failureWords('Could not load sign-in methods.', error));
     });
     return () => { current = false; };
   }, [activeTab, user?.id, getLinkedIdentities, identityRetry]);
@@ -203,7 +204,7 @@ const AccountSettingsForm = ({ isOpen, onClose, initialTab = null }) => {
         improve_survey_opt_in: { on: !improveSurveyOptIn, at: new Date().toISOString(), policy: IMPROVE_SURVEY_POLICY_VERSION },
       });
     } catch (err) {
-      setError(err?.message || 'Could not save that setting. Try again.');
+      setError(failureWords('Could not save that setting. Try again.', err));
     } finally {
       setLoading(false);
     }
@@ -591,7 +592,7 @@ const AccountSettingsForm = ({ isOpen, onClose, initialTab = null }) => {
       await deleteAccount();
       onClose();
     } catch (err) {
-      setError(err.message || 'Failed to delete account');
+      setError(failureWords('Failed to delete account', err));
     } finally {
       setLoading(false);
     }
@@ -612,7 +613,7 @@ const AccountSettingsForm = ({ isOpen, onClose, initialTab = null }) => {
         ? `${saved} ${result.failures.length} file(s) could not be downloaded; the list is in errors.txt.`
         : saved);
     } catch (err) {
-      setError(err.message || "Your data couldn't be downloaded.");
+      setError(failureWords("Your data couldn't be downloaded.", err));
     } finally {
       setExportProgress(null);
     }
@@ -623,7 +624,7 @@ const AccountSettingsForm = ({ isOpen, onClose, initialTab = null }) => {
       await signOut();
       onClose();
     } catch (err) {
-      setError(err.message || 'Failed to sign out');
+      setError(failureWords('Failed to sign out', err));
     }
   };
 
@@ -1555,7 +1556,7 @@ const AccountSettingsForm = ({ isOpen, onClose, initialTab = null }) => {
                         }
                       }
                     } catch (err) {
-                      setIdentityError(err?.message || `Could not update ${row.label}.`);
+                      setIdentityError(failureWords(`Could not update ${row.label}.`, err));
                     } finally {
                       setIdentityBusy(false);
                     }

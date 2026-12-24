@@ -224,7 +224,7 @@ export const EmptyState = ({ icon, line, description, actionLabel, actionIcon = 
     {description ? (
       <div style={{ display: 'flex', flexDirection: 'column', gap: 4, maxWidth: 320 }}>
         <div style={{ fontSize: 13, fontWeight: 600, color: 'var(--bone-100)' }}>{line}</div>
-        <div style={{ fontSize: 12, color: 'var(--ink-200)', lineHeight: 1.5 }}>{description}</div>
+        <div style={{ fontSize: 12, color: 'var(--ink-200)', lineHeight: 1.5, overflowWrap: 'anywhere' }}>{description}</div>
       </div>
     ) : (
       <div style={{ fontSize: 13, color: 'var(--ink-200)' }}>{line}</div>

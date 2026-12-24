@@ -35,6 +35,7 @@ import { isMicrosoftConflict, microsoftProblem } from '../services/microsoftProb
 import { showToast } from '../utils/toast';
 import { DriveConnectDialog } from './DriveFilePicker.jsx';
 import { saveToGoogleDrive } from '../services/googleDriveSave.js';
+import { failureWords } from '../utils/failureWords.js';
 
 const CLOUD = 'OneDrive / SharePoint';
 
@@ -252,9 +253,9 @@ export default function ExportPdfDialog({ open, api, fileName = '', onClose, onS
         if (result?.ok) onClose();
         return;
       }
-      setError(result?.error || 'Export failed.');
+      setError(failureWords('Could not export the PDF', result?.error));
     } catch (err) {
-      setError(err?.message || 'Export failed.');
+      setError(failureWords('Export failed.', err));
     } finally {
       setBusy(false);
     }
@@ -304,7 +305,7 @@ export default function ExportPdfDialog({ open, api, fileName = '', onClose, onS
         setGoogleAsk(null);
         setBusy(true);
         setError('');
-        try { await saveGoogle(exported); } catch (err) { setError(err?.message || 'The file could not be saved.'); } finally { setBusy(false); }
+        try { await saveGoogle(exported); } catch (err) { setError(failureWords('The file could not be saved.', err)); } finally { setBusy(false); }
       }}
     />
   );

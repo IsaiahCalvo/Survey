@@ -23,6 +23,7 @@ import { companyDomainFrom, companySignInErrorMessage, clearCompanySignInRequire
 import { companySignInForEmail, ssoRequiredForEmail } from '../services/companyService.js';
 import { termsAcceptance } from '../legal/legalVersions';
 import { SUITE_ACCOUNT_NAME, SUITE_APPS_LINE } from '../suite/suiteName.js';
+import { failureWords } from '../utils/failureWords.js';
 
 // Each opening gets a fresh form, including the password fields and challenge.
 export const AuthModal = props => props.isOpen ? <AuthForm {...props} /> : null;
@@ -260,7 +261,7 @@ const AuthForm = ({ isOpen, onClose, onDismiss, initialMode = 'login' }) => {
       }
     } catch (err) {
       console.error('Google sign-in error:', err);
-      setError(err.message || 'Failed to sign in with Google. Please try again.');
+      setError(failureWords('Failed to sign in with Google. Please try again.', err));
       setLoading(false);
     }
   };
@@ -289,7 +290,7 @@ const AuthForm = ({ isOpen, onClose, onDismiss, initialMode = 'login' }) => {
       setResendLastSentAt(Date.now());
       setMessage('Confirmation email sent! Check your inbox.');
     } catch (err) {
-      setError(err.message || 'Failed to resend confirmation email');
+      setError(failureWords('Failed to resend confirmation email', err));
     } finally {
       setLoading(false);
     }

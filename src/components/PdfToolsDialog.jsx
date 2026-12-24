@@ -31,6 +31,7 @@ import { IN_APP_TOOLS, runInAppTool } from '../tools/inApp.js';
 import { ToolError } from '../tools/errors.js';
 import { trackSurveyAnalyticsEvent } from '../utils/surveyAnalytics';
 import './PdfToolsDialog.css';
+import { failureWords } from '../utils/failureWords.js';
 
 const fmtSize = (n) => (n >= 1e6 ? `${(n / 1e6).toFixed(1)} MB` : `${Math.max(1, Math.round(n / 1e3))} KB`);
 
@@ -207,7 +208,7 @@ export default function PdfToolsDialog({ open, onClose, sources = [], others = [
       setSaved(true);
       trackSurveyAnalyticsEvent('pdf_tool_saved', { tool, outputs: result.length });
     } catch (err) {
-      setError(err?.message || 'Saving failed. Try again.');
+      setError(failureWords('Saving failed. Try again.', err));
     } finally {
       setBusy('');
     }

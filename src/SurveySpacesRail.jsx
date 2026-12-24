@@ -85,6 +85,7 @@ import { hasAiConsent } from './legal/legalVersions';
 import { planEditsTemplates } from './utils/templatePlan.js';
 import { keyboardControlProps } from './utils/keyboardActivation.js';
 import { REMOTE_ANSWERS_EVENT, remoteAnswerMessage } from './utils/remoteAnswerChanges.js';
+import { failureWords } from './utils/failureWords.js';
 
 const FONT_FAMILY = '-apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Helvetica Neue", "Segoe UI", Roboto, Ubuntu, "Noto Sans", Arial, sans-serif';
 
@@ -1767,7 +1768,7 @@ const SurveySpacesRail = ({
           ));
           return attached;
         },
-        onDropped: (item, error) => showToast(error?.message || `Couldn't upload "${item.name || 'a file'}".`, 'error'),
+        onDropped: (item, error) => showToast(failureWords(`Couldn't upload "${item.name || 'a file'}".`, error), 'error'),
       });
       try {
         const result = await run();
@@ -4832,11 +4833,11 @@ const SurveySpacesRail = ({
                                   if (result) {
                                     // shell.openPath returns an error string if it fails, empty string on success
                                     console.error('Failed to open Excel file:', result);
-                                    showToast(`Failed to open Excel file:\n${result}\n\nPath: ${excelPath}`, 'error');
+                                    showToast(`${failureWords('Couldn’t open the Excel file', result, { alwaysSay: true })}\n\nPath: ${excelPath}`, 'error');
                                   }
                                 } catch (err) {
                                   console.error('Error opening Excel file:', err);
-                                  showToast(`Error opening Excel file:\n${err.message}\n\nPath: ${excelPath}`, 'error');
+                                  showToast(`${failureWords('Couldn’t open the Excel file', err, { alwaysSay: true })}\n\nPath: ${excelPath}`, 'error');
                                 }
                               } else {
                                 showToast('This feature is only available in the desktop app.', 'error');

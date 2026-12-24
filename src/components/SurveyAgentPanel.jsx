@@ -55,6 +55,7 @@ import { createAgentMemoryStore } from '../agent/agentMemory.js';
 import { SHEET_KINDS, placementWords } from '../agent/sheetKind.js';
 import { decodePicture } from '../utils/heicPhoto.js';
 import './surveyAgentPanel.css';
+import { failureWords } from '../utils/failureWords.js';
 
 // What the agent learned per project (names, note wording), shared by every
 // panel so the item lookups see what a save just added.
@@ -279,7 +280,7 @@ export default function SurveyAgentPanel({
     try {
       await auth.updateProfile({ ai_assistant_consent: { version: AI_NOTICE_VERSION, at: new Date().toISOString() } });
     } catch (err) {
-      setConsentError(err?.message || 'Could not save that. Try again.');
+      setConsentError(failureWords('Could not save that. Try again.', err));
     } finally {
       setConsentSaving(false);
     }

@@ -21,6 +21,7 @@ import {
   disciplineFromNumber,
 } from '../sheets/sheetRegister.js';
 import './sheetRegister.css';
+import { failureWords } from '../utils/failureWords.js';
 
 export const hasSheetLine = (info, openItems = 0) => Boolean(info && (info.number || info.revision || info.discipline || Number(openItems)));
 
@@ -115,7 +116,7 @@ export function SheetDetailsDialog({ name, info, canRename, canEdit = true, onSa
       await onSave(checked.value);
       onClose();
     } catch (err) {
-      setError(err?.message || 'Survey could not save these details. Try again.');
+      setError(failureWords('Survey could not save these details. Try again.', err));
       setBusy(false);
     }
   };

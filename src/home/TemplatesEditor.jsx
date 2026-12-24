@@ -40,6 +40,7 @@
    scrollbars.
 */
 import { isElectronApp } from '../utils/layoutMode.js';
+import ClearSearch from '../components/ClearSearch.jsx';
 import { listExportKits, subscribeExportKits, getExportKit, DEFAULT_EXPORT_KIT_ID } from '../services/exportFormats/registry.js';
 import { DEFAULT_REPORT_KIT_ID, listReportKits } from '../services/reportKits/index.js';
 import { DEFAULT_ANSWER_SET, ITEM_ANSWER_KEYS, answerPresetIdOf, answerSetPresets, itemAnswerFields, starterAnswerSets } from '../services/answerSets.js';
@@ -2888,6 +2889,7 @@ export default function TemplatesEditor({
               {visibleTemplates.length === 0 && rich.length > 0 && (
                 <div className="meta" style={{ padding: '20px 8px', fontSize: 12 }}>
                   No templates match your search.
+                  <ClearSearch query={search} onClear={() => setSearch('')} />
                 </div>
               )}
               <SortableRearrangeList ids={visibleTemplates.map((t) => t.id)} onReorder={reorderTemplates}>
@@ -3675,7 +3677,7 @@ export default function TemplatesEditor({
                 /* A search that matches nothing gets the same plain line as
                    Documents and Projects (KAL-653), not the big "start here"
                    card: the user has templates and needs to fix the search. */
-                <div className="meta" style={{ padding: '24px 16px', fontSize: 12 }}>No templates match your search.</div>
+                <div className="meta" style={{ padding: '24px 16px', fontSize: 12 }}>No templates match your search.<ClearSearch query={search} onClear={() => setSearch('')} /></div>
               ) : visibleTemplates.length === 0 ? (
                 templatesEmptyState
               ) : (
@@ -3932,6 +3934,7 @@ export default function TemplatesEditor({
                 {mobileVisibleCats.length === 0 ? (
                   <div className="templates-mobile-empty">
                     {templateQuery ? 'No categories match your search.' : 'No categories yet. Tap + to add one.'}
+                    <ClearSearch query={templateContentSearch} onClear={() => setTemplateContentSearch('')} center />
                   </div>
                 ) : (
                   <SortableRearrangeList ids={mobileVisibleCats.map((c) => c.id)} onReorder={reorderCategories} variableHeight gap={7}>
@@ -4175,6 +4178,7 @@ export default function TemplatesEditor({
                 {mobileVisibleEntities.length === 0 ? (
                   <div className="templates-mobile-empty">
                     {entityQuery ? 'No entities match your search.' : 'No entities yet. Tap + to add one.'}
+                    <ClearSearch query={entitySearch} onClear={() => setEntitySearch('')} center />
                   </div>
                 ) : (
                   <SortableRearrangeList ids={mobileVisibleEntities.map((r) => r.id)} onReorder={reorderEntities} gap={7}>
@@ -4513,6 +4517,7 @@ export default function TemplatesEditor({
               {visibleMods.length === 0 && (
                 <div className="meta" style={{ padding: '14px 4px', fontSize: 12, color: 'var(--text-3)' }}>
                   {mods.length === 0 ? 'No modules yet.' : 'No modules match your search.'}
+                  {mods.length > 0 && <ClearSearch query={modSearch} onClear={() => setModSearch('')} />}
                 </div>
               )}
               <SortableRearrangeList

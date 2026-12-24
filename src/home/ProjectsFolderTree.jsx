@@ -22,6 +22,7 @@
    `.survey-hub` root, those popups use literal hex colors, not CSS vars.
 */
 import ProjectPlotDrawings from '../projectItems/ProjectPlotDrawings.jsx';
+import ClearSearch from '../components/ClearSearch.jsx';
 import { isJobProject } from '../suite/jobProjects.js';
 import { splitFileNameLines } from './fileNameDisplay.js';
 import { canManageProject, canManageProjectFile, projectSelectionCan, VIEWER_CANNOT_COPY } from './projectFilePermissions.js';
@@ -72,6 +73,7 @@ import { ITEM_LINK_EVENT, takePendingItemLink } from '../projectItems/itemLink.j
 import { SHEET_VIEW_EVENT, openAllChoice, projectSheets, storedProjectOrder } from '../sheets/sheetSet.js';
 import { SheetViewGlyph } from '../sheets/SheetSetBar.jsx';
 import useMenuExit from '../hooks/useMenuExit.js';
+import { failureWords } from '../utils/failureWords.js';
 // Nightly 'project-photos': the Photos tab loads only when opened.
 const ProjectPhotosPanelLazy = lazy(() => import('../projectPhotos/ProjectPhotosPanel.jsx'));
 // Nightly project-access: settings card + cover picture, loaded on demand.
@@ -1215,7 +1217,7 @@ export default function ProjectsFolderTree({
     try {
       const { setProjectClosed } = await loadProjectSettings();
       const res = await setProjectClosed(proj.id, closed);
-      if (res.error) { patchProject(proj.id, before); showToast(res.error, 'error'); return; }
+      if (res.error) { patchProject(proj.id, before); showToast(failureWords('Could not save that change', res.error), 'error'); return; }
     } catch {
       patchProject(proj.id, before);
       showToast('Could not update the project. Check your connection and try again.', 'error');
@@ -1244,7 +1246,7 @@ export default function ProjectsFolderTree({
       try {
         const { leaveProject } = await loadProjectSettings();
         const res = await leaveProject(proj.id, user?.id);
-        if (res.error) { showToast(res.error, 'error'); return; }
+        if (res.error) { showToast(failureWords('Could not save that change', res.error), 'error'); return; }
         await onProjectsChanged?.();
       } catch {
         showToast('Could not confirm whether you left the project. Refresh and try again.', 'error');
@@ -1412,6 +1414,7 @@ export default function ProjectsFolderTree({
             {filtered.length === 0 && localProjects.length > 0 && (
               <div className="meta" style={{ fontSize: 12, padding: '14px 8px' }}>
                 {!showClosed && closedTotal && !search.trim() ? 'Every project is closed.' : 'No projects match your search.'}
+                <ClearSearch query={search} onClear={() => setSearch('')} />
               </div>
             )}
             <SortableRearrangeList ids={filtered.map((p) => p.id)} onReorder={reorderProjects}>
@@ -1854,7 +1857,7 @@ export default function ProjectsFolderTree({
             <EmptyState icon="folder" line="No projects yet" description="Create a project to group related documents." actionLabel="New project" onAction={handleNewProject} />
           ) : (
             <>
-              <div className="meta" style={{ fontSize: 12, padding: '24px 16px' }}>{showClosed || !closedTotal || search.trim() ? 'No projects match your search.' : 'Every project is closed.'}</div>
+              <div className="meta" style={{ fontSize: 12, padding: '24px 16px' }}>{showClosed || !closedTotal || search.trim() ? 'No projects match your search.' : 'Every project is closed.'}<ClearSearch query={search} onClear={() => setSearch('')} /></div>
               {closedToggle}
             </>
           )
@@ -1968,6 +1971,7 @@ export default function ProjectsFolderTree({
                       <div className="projects-mobile-empty-card">
                         <Icon name="doc" size={18} contentType="document" />
                         <span>{mobileDrillAllFiles.length === 0 ? 'No files in this project yet.' : 'No files match your search.'}</span>
+                        {mobileDrillAllFiles.length > 0 && <ClearSearch query={fileSearch} onClear={() => setFileSearch('')} center />}
                         {!onSuiteImport && mobileDrillAllFiles.length === 0 && projectRoleFor(mobileDrillProject) !== 'viewer' ? (
                           <button type="button" onClick={() => addFiles(mobileDrillProject)}>Add files</button>
                         ) : null}

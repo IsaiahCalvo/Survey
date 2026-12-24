@@ -7,6 +7,7 @@
  * reporting the chosen destination through onFolderSelect. Embedded in OneDriveFileSaveModal.
  */
 import React, { useState, useEffect, useCallback, useRef } from 'react';
+import ClearSearch from './ClearSearch.jsx';
 import { COLORS, TYPOGRAPHY, BORDERS } from '../theme';
 import Icon from '../Icons';
 import { ListRowsSkeleton } from './Skeleton.jsx';
@@ -580,7 +581,7 @@ const OneDriveFolderBrowser = ({
 
         {loading && <ListRowsSkeleton rows={4} label="Loading folders…" bare />}
         {filter.trim() && !visibleItems.length && !loading && !error && (
-          <p role="status" style={{ padding: '0 12px' }}>No matches</p>
+          <div role="status" style={{ padding: '8px 12px' }}>Nothing in this folder matches.<ClearSearch query={filter} onClear={() => setFilter('')} /></div>
         )}
 
         {/* My Drive content */}

@@ -17,6 +17,7 @@
 
 import { supabase } from '../supabaseClient';
 import { normalizeTemplateItem } from './archiveContract';
+import { failureReason } from '../utils/failureWords.js';
 
 /* Keep in step with the templates select in archiveService.loadArchive —
    `config` carries the modules/categories/entities the Archive preview pane
@@ -41,7 +42,7 @@ async function callArchiveRpc(fn, args) {
   const { data, error } = await supabase.rpc(fn, args);
   if (error) {
     console.error(`[KAL-427] ${fn} failed:`, error);
-    return { success: false, error: error.message };
+    return { success: false, error: failureReason(error) };
   }
   if (!data || data.ok !== true) {
     const reason = data?.reason || 'unknown';
