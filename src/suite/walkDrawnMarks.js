@@ -1,0 +1,83 @@
+// The marks drawn on a live Walkthru walk, for New / Import > Walkthru
+// (KAL-1000). A job file brings its marks along; this way in reads the walk
+// itself and used to leave them all behind, a redaction box too: the page came
+// in with what the box hides in plain sight.
+import { renumberCounters } from '../utils/counterNumbering.js';
+import { walkMarkups } from './walkMarkup.js';
+
+const PAGE = 500;
+
+/** Every mark of a walk. Throws when they can't be read: a redaction may be among them. */
+export async function readDrawnMarks(supabase, walkthroughId) {
+  const db = supabase.schema('walkthru');
+  const marks = [];
+  for (let from = 0; ; from += PAGE) {
+    const { data, error } = await db.from('annotations')
+      .select('id, floor_id, page_index, kind, stroke, created_at')
+      .eq('walkthrough_id', walkthroughId).is('deleted_at', null)
+      .order('created_at').order('id').range(from, from + PAGE - 1);
+    if (error) throw new Error(`Could not read the walk's marks: ${error.message || error}`);
+    marks.push(...(data || []));
+    if ((data || []).length < PAGE) return marks;
+  }
+}
+
+/** A pin's number is counted when it is drawn, so the one saved on it can be old. */
+function counted(marks) {
+  const pins = marks.filter((mark) => mark.stroke?.counter);
+  if (!pins.length) return [...marks];
+  const { all } = renumberCounters({ all: { objects: pins.map(({ id, stroke }) => ({ id, data: { ...stroke.counter, type: 'counter' } })) } });
+  const numbers = new Map(all.objects.map(({ id, data }) => [id, data]));
+  return marks.map((mark) => {
+    const data = numbers.get(mark.id);
+    if (!data) return mark;
+    const { displayNumber, seriesStart } = data;
+    return { ...mark, stroke: { ...mark.stroke, counter: { ...mark.stroke.counter, displayNumber, seriesStart } } };
+  });
+}
+
+/** `drawnMarks` for sendWalkToProject. */
+export function walkDrawnMarks(rows, { cut } = {}) {
+  // As Walkthru stacks them: a mark never moved keeps the order it was made in.
+  const marks = counted(rows || []).sort((a, b) => (a.stroke?.stackOrder ?? 0) - (b.stroke?.stackOrder ?? 0));
+  return {
+    rowsOf(floorId) {
+      const own = marks.filter((mark) => mark.floor_id === floorId);
+      // The pages its links go to are followed to where they end up, too.
+      const targets = new Set(own.map(({ stroke }) => stroke?.link).filter((link) => link?.floorId === floorId).map((link) => link.pageIndex));
+      return [...own, ...[...targets].map((index) => ({ id: `page:${index}`, page_index: index, stroke: null }))];
+    },
+    /**
+     * @param {object[]} rows  this drawing's marks, page_index as the pages now are
+     * @param {object[]} before  the same marks with the walk's own page_index
+     */
+    async place({ floorId, blob, rows: placed, before, turnOf }) {
+      const was = new Map(before.map((mark) => [mark.id, mark.page_index]));
+      const pageName = (floor, index) => `${floor}:${index}`;
+      const turnOfPage = (pageId) => (pageId.startsWith(`${floorId}:`) ? turnOf(Number(pageId.slice(floorId.length + 1))) : 0);
+      const pageNumbers = new Map();
+      const found = placed.filter((mark) => Number.isInteger(mark.page_index)).flatMap((mark) => {
+        pageNumbers.set(pageName(floorId, was.get(mark.id)), mark.page_index + 1);
+        return walkMarkups(mark, { pageId: pageName(floorId, was.get(mark.id)), pageIdOf: pageName, turnOf: turnOfPage })
+          .map((markup) => ({ mark: markup, pageNumber: mark.page_index + 1 }));
+      });
+      const boxes = new Map();
+      for (const { mark, pageNumber } of found) {
+        if (mark.shape === 'redact') boxes.set(pageNumber, [...(boxes.get(pageNumber) || []), ...mark.boxes]);
+      }
+      let out = blob;
+      if (boxes.size) {
+        const cutRedactions = cut || (await import('../utils/cutRedactions.js')).cutRedactions;
+        const bytes = await cutRedactions(new Uint8Array(await blob.arrayBuffer()), [...boxes].map(([pageNumber, list]) => ({ pageNumber, boxes: list })));
+        out = new Blob([bytes], { type: 'application/pdf' });
+      }
+      return {
+        blob: out,
+        markups: found.filter(({ mark }) => mark.shape !== 'redact').map((entry) => {
+          const linkPage = pageNumbers.get(entry.mark.link?.pageId);
+          return linkPage ? { ...entry, linkPage } : entry;
+        }),
+      };
+    },
+  };
+}

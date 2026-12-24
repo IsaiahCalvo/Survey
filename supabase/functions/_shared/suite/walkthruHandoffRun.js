@@ -41,6 +41,8 @@ import {
   writeCachedPdf,
 } from './walkthruPdfCache.js';
 
+import { uprightSpot } from './walkMarkup.js';
+
 export { buildWalkthruPdfCacheKey, clearWalkthruPdfCache };
 
 const WALKTHRU_SCHEMA = 'walkthru';
@@ -573,6 +575,42 @@ function parsePageIndex(value) {
 }
 
 /**
+ * A live walk's nodes counted from each page with no turn, as Survey reads
+ * them. Walkthru counts from the page as its PDF is saved: a sheet saved
+ * sideways (/Rotate) put every device in the wrong place (KAL-1000).
+ * `turnOf(pageIndex)` is the turn saved in the PDF for a page of the walk.
+ */
+async function uprightNodes({ blob, floorId, assetId, pageOrder, nodes, loadPdfLib = () => import('pdf-lib') }) {
+  let turns = [];
+  try {
+    const { PDFDocument } = await loadPdfLib();
+    const doc = await PDFDocument.load(new Uint8Array(await blob.arrayBuffer()), { ignoreEncryption: true, updateMetadata: false });
+    turns = doc.getPages().map((page) => page.getRotation()?.angle || 0);
+  } catch {
+    // A PDF that can't be read here is sent as it is, as before.
+  }
+  const same = (a, b) => String(a).toLowerCase() === String(b).toLowerCase();
+  const added = (Array.isArray(pageOrder) ? pageOrder : []).filter((entry) => entry && same(entry.floorId, floorId)
+    && (!assetId || !entry.assetId || same(entry.assetId, assetId)));
+  const turnOf = (pageIndex) => {
+    if (pageIndex < turns.length) return turns[pageIndex] || 0;
+    const entry = added.find((each) => parsePageIndex(each.pageIndex) === pageIndex);
+    return entry && entry.blank !== true && Number.isInteger(entry.sourcePageIndex) ? turns[entry.sourcePageIndex] || 0 : 0;
+  };
+  if (!turns.some(Boolean)) return { nodes, turnOf };
+  return {
+    turnOf,
+    nodes: (nodes || []).map((node) => {
+      const turn = parsePageIndex(node?.page_index) === null ? 0 : turnOf(Number(node.page_index));
+      const [x, y] = [Number(node?.x_pct), Number(node?.y_pct)];
+      if (!turn || node.x_pct == null || node.y_pct == null || !Number.isFinite(x) || !Number.isFinite(y)) return node;
+      const spot = uprightSpot({ x, y }, turn);
+      return { ...node, x_pct: spot.x, y_pct: spot.y };
+    }),
+  };
+}
+
+/**
  * Apply Walkthru's per-floor page order (`walkthroughs.page_order`) — blank
  * pages, hidden pages, reorders, copies, and page rotations — to the floor's
  * PDF before Survey imports it, remapping each node's `page_index` and
@@ -773,6 +811,9 @@ export async function sendWalkToProject({
   onProgress = null,
   download = null,
   importMarkups = null,
+  // drawnMarks({floor, blob, nodes, turnOf, pagesOf}): a live walk's drawing with its
+  // redactions cut out, and the marks drawn on it (walkDrawnMarks.js).
+  drawnMarks = null,
   // Which file and page in the Project each drawing already is (walkSheets.js).
   place = null,
   // Devices with no Category in the Template come in and wait for one.
@@ -818,7 +859,7 @@ export async function sendWalkToProject({
 
   const totalFloors = floors.length;
   let processedFloors = 0;
-  for (const floor of floors) {
+  for (let floor of floors) {
     processedFloors += 1;
     const refreshedFloor = refreshed?.floorById?.get(floor.id) || null;
     const refreshedAssetId = refreshedFloor ? refreshedFloor.active_asset_id : undefined;
@@ -869,14 +910,27 @@ export async function sendWalkToProject({
     const rawFloorLocations = Array.isArray(floor.pageLocations)
       ? floor.pageLocations
       : walkPageLocations.filter((loc) => loc?.floor_id === floor.id);
-    const prepared = await applyWalkFloorPageOrder({
+    const assetId = asset.id ?? floor.active_asset_id ?? null;
+    // A job file's spots already count from the page with no turn.
+    const upright = hasCustomDownload ? null : await uprightNodes({ blob, floorId: floor.id, assetId, pageOrder: walkPageOrder, nodes: floor.nodes });
+    const marks = (!hasCustomDownload && drawnMarks?.rowsOf(floor.id)) || [];
+    const ordered = await applyWalkFloorPageOrder({
       blob,
       floorId: floor.id,
-      assetId: asset.id ?? floor.active_asset_id ?? null,
+      assetId,
       pageOrder: walkPageOrder,
-      nodes: floor.nodes,
+      nodes: [...(upright?.nodes ?? floor.nodes ?? []), ...marks],
       pageLocations: rawFloorLocations,
     });
+    const isMark = (row) => row?.stroke !== undefined;
+    const prepared = { ...ordered, nodes: ordered.nodes.filter((row) => !isMark(row)) };
+    if (marks.length) {
+      const drawn = await drawnMarks.place({
+        floorId: floor.id, blob: ordered.blob, rows: ordered.nodes.filter(isMark), before: marks, turnOf: upright.turnOf,
+      });
+      prepared.blob = drawn.blob;
+      floor = { ...floor, markups: drawn.markups };
+    }
     const whole = {
       name: pdfName(walk.walk?.name, floor, floors.length),
       blob: prepared.blob, nodes: prepared.nodes || [], pageLocations: prepared.pageLocations || [],
