@@ -24,7 +24,7 @@ import { applyThinLines, ensureThinLinesFilters, loadThinLines } from './utils/t
 import './styles/thinLines.css';
 import './styles/darkPages.css';
 import DocumentVersionsButton, { DocumentVersionsDialogs, useDocumentVersions } from './components/DocumentVersionsButton.jsx';
-import { DOCUMENT_VERSIONS_CHANGED_EVENT, chainLinksAfter, isFileSuperseded, withChainLinks } from './services/documentVersionService.js';
+import { DOCUMENT_VERSIONS_CHANGED_EVENT, chainLinksAfter, isFileSuperseded, openCopyInArchive, withChainLinks } from './services/documentVersionService.js';
 import DriveSyncButton, { DriveSyncDialogs } from './components/DriveSyncButton.jsx';
 import { useDriveSyncBack } from './hooks/useDriveSyncBack.js';
 import OlderVersionBar from './components/OlderVersionBar.jsx';
@@ -204,6 +204,7 @@ import useSpotlight from './spotlight/useSpotlight.js';
 import { clearSpotlightGo, setSpotlightDocument, setSpotlightIdentity } from './services/annotationSpotlight.js';
 import { SHEET_VIEW_EVENT, narrowSheets, parseGridColumns, projectSheets, sheetStepForKey, steppedSheet, storedProjectOrder } from './sheets/sheetSet.js';
 import { renameDeviceFile } from './home/deviceFileActions.js';
+import { DOCUMENT_GONE_EVENT } from './services/documentGone.js';
 import { DEVICE_ACTOR_ID, DEVICE_FILE_LEAVE_EVENT, deviceFiles, isDeviceDocumentId } from './services/deviceFiles.js';
 import { canReachServer } from './utils/serverReachable.js';
 
@@ -2149,6 +2150,16 @@ export default function App({ devPreviewReturnTab = null }) {
     };
     window.addEventListener(DEVICE_FILE_LEAVE_EVENT, onLeave);
     return () => window.removeEventListener(DEVICE_FILE_LEAVE_EVENT, onLeave);
+  }, []);
+
+  // Deleted forever from Archive: its tab has nothing left to show.
+  useEffect(() => {
+    const onGone = (event) => {
+      const documentId = event?.detail?.documentId;
+      if (documentId) closeTabsNowRef.current(tabsRef.current.filter((t) => t.file?.id === documentId).map((t) => t.id));
+    };
+    window.addEventListener(DOCUMENT_GONE_EVENT, onGone);
+    return () => window.removeEventListener(DOCUMENT_GONE_EVENT, onGone);
   }, []);
 
   // A different account signed in on this page without a reload (the old
@@ -7178,6 +7189,7 @@ export default function App({ devPreviewReturnTab = null }) {
       {isViewerVisible && (olderVersionOpen || fileSuperseded(activeTab?.file)) && (
         <OlderVersionBar
           versionNumber={olderVersionOpen?.versionNumber || null}
+          inArchive={openCopyInArchive(documentVersions.versions, activeTab?.file?.id)}
           onOpenCurrent={currentVersion ? () => documentVersions.openVersion(currentVersion) : null}
         />
       )}

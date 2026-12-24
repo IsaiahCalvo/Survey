@@ -24,6 +24,8 @@
   line-height: 1.35;
 }
 .older-version-bar__text strong { font-weight: 600; }
+/* No button after the words: the same space at both ends. */
+.older-version-bar__text:last-child { padding-right: 8px; }
 .older-version-bar__action {
   flex-shrink: 0;
   height: 28px;
