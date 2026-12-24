@@ -1610,6 +1610,12 @@ const ICON_RENDERERS = {
         <rect x="4" y="11" width="16" height="10" rx="1.11" stroke={color} strokeWidth="1.5" /><path d="M8 11V7A4 4 0 0 1 15.75 5.6" stroke={color} strokeWidth="1.5" strokeLinecap="round" />
       </svg>
     ),
+    // Lucide log-in, as Plot's: the account menu's "Sign in" with no account.
+    login: (size, color, style, className) => strokeGlyph(size, color, style, className, [
+      'm10 17 5-5-5-5',
+      'M15 12H3',
+      'M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4',
+    ]),
     signout: (size, color, style, className) => (
       <svg width={size} height={size} viewBox="0 0 24 24" fill="none" style={style} className={className}>
         <path d="M9 21H5A2 2 0 0 1 3 19V5A2 2 0 0 1 5 3H9M16 17L21 12L16 7M21 12H9" stroke={color} strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />

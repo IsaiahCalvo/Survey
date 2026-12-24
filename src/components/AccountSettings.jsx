@@ -74,10 +74,10 @@ const SUBSCRIPTION_TIMEOUT_MS = 10_000;
 // the same person, but never carry names, passwords or providers across users.
 export const AccountSettings = (props) => {
   const { user } = useAuth();
-  return props.isOpen && user ? <AccountSettingsForm {...props} key={user.id} /> : null;
+  return props.isOpen ? <AccountSettingsForm {...props} key={user?.id || 'guest'} /> : null;
 };
 
-const AccountSettingsForm = ({ isOpen, onClose, initialTab = null }) => {
+const AccountSettingsForm = ({ isOpen, onClose, onSignIn = null, initialTab = null }) => {
   const tip = useTooltip();
   const {
     user,
@@ -381,7 +381,10 @@ const AccountSettingsForm = ({ isOpen, onClose, initialTab = null }) => {
 
   const [askConfirm, accountConfirmDialog] = useConfirmDialog();
   const [askPrompt, accountDeletePrompt] = usePromptDialog();
-  if (!isOpen || !user) return null;
+  if (!isOpen) return null;
+  // KAL-1001: no account, so only what this device keeps, and Sign in.
+  const guest = !user;
+  const signInFromHere = () => { onClose(); onSignIn?.(); };
 
   /* Owner 2026-10-02: only a real change asks to be saved. A missing name in
      the profile and an empty field are the same thing, and stray spaces are
@@ -697,7 +700,7 @@ const AccountSettingsForm = ({ isOpen, onClose, initialTab = null }) => {
             >
               Connected services
             </button>
-            <button
+            {!guest && <button
               onClick={() => setActiveTab('subscription')}
               className={`account-sidebar-btn ${activeTab === 'subscription' ? 'active' : ''}`}
               role="tab"
@@ -709,9 +712,9 @@ const AccountSettingsForm = ({ isOpen, onClose, initialTab = null }) => {
                   tab still opens the same Manage subscription content, which keeps
                   its own longer label on the sub-tab inside. */}
               Subscription
-            </button>
+            </button>}
             {/* Enterprise company workspace (beta, Nightly only). */}
-            {companyOn && (
+            {companyOn && !guest && (
               <button
                 onClick={() => setActiveTab('company')}
                 className={`account-sidebar-btn ${activeTab === 'company' ? 'active' : ''}`}
@@ -756,6 +759,18 @@ const AccountSettingsForm = ({ isOpen, onClose, initialTab = null }) => {
             {activeTab === 'general' && (
               <>
                 {/* Profile Section */}
+                {guest ? (
+                <section className="account-section" aria-labelledby="account-guest-heading">
+                  <h3 id="account-guest-heading">Profile</h3>
+                  <div className="account-pref-row account-action-row">
+                    <div className="account-pref-copy">
+                      <div className="account-pref-title">Not signed in</div>
+                      <p className="account-pref-description">Sign in with your Kal Voe account to keep your work online and share it.</p>
+                    </div>
+                    <button className="account-btn-secondary account-btn-sm" type="button" onClick={signInFromHere}>Sign in</button>
+                  </div>
+                </section>
+                ) : (
                 <section className="account-section">
                   {!isEditing ? (
                     /* View Mode. Plain rows, not boxes: the old grey boxes looked
@@ -930,6 +945,7 @@ const AccountSettingsForm = ({ isOpen, onClose, initialTab = null }) => {
                     </form>
                   )}
                 </section>
+                )}
 
                 {!isEditing && (
                   <>
@@ -954,11 +970,11 @@ const AccountSettingsForm = ({ isOpen, onClose, initialTab = null }) => {
                     />
                   </div>
                 </section>
-                <ConnectedAgentsPanel key={user.id} />
+                {!guest && <ConnectedAgentsPanel key={user.id} />}
                 {/* Account actions: one row each, words on the left and the
                     button on the right, as the Annotations tab lays out its
                     settings. Delete sits last, away from the everyday ones. */}
-                <section className="account-section" aria-labelledby="account-actions-heading">
+                {!guest && <section className="account-section" aria-labelledby="account-actions-heading">
                   <h3 id="account-actions-heading">Account</h3>
                   <div className="account-pref-row account-action-row account-data-export">
                     <div className="account-pref-copy">
@@ -1008,7 +1024,7 @@ const AccountSettingsForm = ({ isOpen, onClose, initialTab = null }) => {
                       {deleteAccountButtonState({ loading }).label}
                     </button>
                   </div>
-                </section>
+                </section>}
                   </>
                 )}
               </>
@@ -1374,6 +1390,7 @@ const AccountSettingsForm = ({ isOpen, onClose, initialTab = null }) => {
                 (privacy policy, "Helping improve Survey"). */}
             {activeTab === 'privacy' && (
               <section className="account-section" aria-labelledby="account-privacy-heading">
+                {!guest && <>
                 <h3 id="account-privacy-heading">Helping improve Survey</h3>
                 <div className="account-pref-row">
                   <div className="account-pref-copy">
@@ -1409,7 +1426,8 @@ const AccountSettingsForm = ({ isOpen, onClose, initialTab = null }) => {
                     </div>
                   </>
                 ) : null}
-                <h3>Usage statistics</h3>
+                </>}
+                <h3 id={guest ? 'account-privacy-heading' : undefined}>Usage statistics</h3>
                 <div className="account-pref-row">
                   <div className="account-pref-copy">
                     <div className="account-pref-title" id="account-pref-usage-stats">Send usage statistics</div>
@@ -1520,7 +1538,21 @@ const AccountSettingsForm = ({ isOpen, onClose, initialTab = null }) => {
                   The accounts linked to your Kal Voe account.
                 </p>
                 {identityError && <p role="alert" className="account-connected-error">{identityError}</p>}
-                {!identitiesLoaded && (identityError
+                {guest && (
+                  <div className="account-connected-account" data-linked-account="kalvoe" data-state="none">
+                    <div className="account-connected-account-info">
+                      <div className="account-connected-account-icon"><span className="account-connected-account-mark" aria-hidden="true" /></div>
+                      <div className="account-connected-account-details">
+                        <div className="account-connected-account-name">Kal Voe account</div>
+                        <div className="account-connected-account-status">Not signed in</div>
+                      </div>
+                    </div>
+                    <div className="account-connected-account-actions">
+                      <button type="button" className="account-btn-secondary account-btn-sm" onClick={signInFromHere}>Sign in</button>
+                    </div>
+                  </div>
+                )}
+                {!guest && !identitiesLoaded && (identityError
                   ? <button type="button" className="account-btn-secondary" onClick={() => setIdentityRetry(n => n + 1)}>Retry</button>
                   : <p role="status" className="account-panel-note">Loading sign-in methods…</p>)}
                 {identitiesLoaded && linkedAccountRows({
