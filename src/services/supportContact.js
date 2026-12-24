@@ -1,5 +1,5 @@
 // Where people reach the Survey team (support, Enterprise, custom builds).
-export const SURVEY_SUPPORT_EMAIL = 'isaiahcalvo123@gmail.com';
+export const SURVEY_SUPPORT_EMAIL = 'support@kalvoe.com';
 
 /** An email to the team asking for a custom spreadsheet / export / template. */
 export function customLayoutAskUrl(templateName = '') {

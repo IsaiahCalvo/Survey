@@ -97,7 +97,7 @@ test('on a touch screen the save dot takes no taps; the people list carries the 
   const avatars = read('../src/components/PresenceAvatars.jsx');
   assert.match(avatars, /\{ownBadgeRow && coarsePointer && ownBadgeRow\}/);
   const sidebar = read('../src/PDFSidebar.jsx');
-  assert.equal((sidebar.match(/ownBadgeRow=\{\(\s*<SyncStatusChip[^>]*\blistRow\b/g) || []).length, 2, 'save row in both footers');
+  assert.equal((sidebar.match(/ownBadgeRow=\{syncFooter && \(\s*<SyncStatusChip[^>]*\blistRow\b/g) || []).length, 2, 'save row in both footers');
   const chip = read('../src/components/SyncStatusChip.jsx');
   assert.match(chip, /if \(listRow\) \{/);
   assert.match(chip, /data-presence-sync-row=\{state\}/);

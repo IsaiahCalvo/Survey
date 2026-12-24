@@ -10,13 +10,14 @@
 // an OffscreenCanvas, so previews come in beside the page draws.
 //
 // Messages in:
-//   { type: 'open', bytes, workerSrc, options }   options: getDocument assets
-//   { type: 'thumb', id, pageNumber, scale, rotation }
-//   { type: 'close' }
+//   { type: 'open', file, bytes, workerSrc, options }   options: getDocument assets
+//   { type: 'thumb', id, file, pageNumber, scale, rotation, encode, annotations, uniform }
+//   { type: 'close', file }   no file: all of them
 // Messages out:
-//   { type: 'opened', numPages } | { type: 'open-failed', message }
+//   { type: 'opened', file, numPages } | { type: 'open-failed', file, message }
 //   { type: 'thumb', id, bitmap, blob } | { type: 'thumb-failed', id, message }
 import * as pdfjsLib from 'pdfjs-dist/legacy/build/pdf.mjs';
+import { wrapUniformStroke } from '../utils/uniformStroke.js';
 
 // pdf.js's own factories create DOM canvases and SVG filters, which a worker
 // does not have.
@@ -61,14 +62,14 @@ class NoFilterFactory {
   destroy() { /* nothing kept */ }
 }
 
-let task = null;
-let doc = null;
+// Open files: file key -> { task, doc }. A set can come from several files
+// (Walkthru: one per floor).
+const files = new Map();
 
-async function close() {
-  const closing = task;
-  task = null;
-  doc = null;
-  try { await closing?.destroy?.(); } catch { /* already gone */ }
+async function close(file) {
+  const closing = files.get(file);
+  files.delete(file);
+  try { await closing?.task?.destroy?.(); } catch { /* already gone */ }
 }
 
 async function encode(canvas) {
@@ -83,10 +84,11 @@ async function encode(canvas) {
 self.onmessage = async ({ data }) => {
   const message = data || {};
   if (message.type === 'open') {
+    const { file } = message;
     try {
-      await close();
+      await close(file);
       pdfjsLib.GlobalWorkerOptions.workerSrc = message.workerSrc;
-      task = pdfjsLib.getDocument({
+      const task = pdfjsLib.getDocument({
         ...(message.options || {}),
         data: message.bytes,
         isEvalSupported: false,
@@ -100,30 +102,40 @@ self.onmessage = async ({ data }) => {
         FilterFactory: NoFilterFactory,
         verbosity: pdfjsLib.VerbosityLevel?.ERRORS,
       });
-      doc = await task.promise;
-      self.postMessage({ type: 'opened', numPages: doc.numPages });
+      files.set(file, { task, doc: null });
+      const doc = await task.promise;
+      if (files.get(file)?.task !== task) return; // closed while it opened
+      files.set(file, { task, doc });
+      self.postMessage({ type: 'opened', file, numPages: doc.numPages });
     } catch (error) {
-      await close();
-      self.postMessage({ type: 'open-failed', message: String(error?.message || error) });
+      await close(file);
+      self.postMessage({ type: 'open-failed', file, message: String(error?.message || error) });
     }
     return;
   }
   if (message.type === 'thumb') {
     const { id } = message;
     try {
+      const doc = files.get(message.file)?.doc;
       if (!doc) throw new Error('No document');
       const page = await doc.getPage(message.pageNumber);
       const rotation = (((page.rotate || 0) + (Number(message.rotation) || 0)) % 360 + 360) % 360;
       const viewport = page.getViewport({ scale: message.scale, rotation });
       const canvas = new OffscreenCanvas(Math.max(1, Math.floor(viewport.width)), Math.max(1, Math.floor(viewport.height)));
+      const context = canvas.getContext('2d', { alpha: false });
+      if (message.uniform) wrapUniformStroke(context);
       await page.render({
-        canvasContext: canvas.getContext('2d', { alpha: false }),
+        canvasContext: context,
         canvas,
         viewport,
-        annotationMode: pdfjsLib.AnnotationMode.DISABLE,
+        // The viewer draws the file's marks itself; a page list that shows
+        // the file as it is asks for them.
+        annotationMode: message.annotations
+          ? pdfjsLib.AnnotationMode.ENABLE
+          : pdfjsLib.AnnotationMode.DISABLE,
       }).promise;
       page.cleanup?.();
-      const blob = await encode(canvas);
+      const blob = message.encode ? await encode(canvas) : null;
       const bitmap = canvas.transferToImageBitmap();
       self.postMessage({ type: 'thumb', id, bitmap, blob }, [bitmap]);
     } catch (error) {
@@ -132,6 +144,7 @@ self.onmessage = async ({ data }) => {
     return;
   }
   if (message.type === 'close') {
-    await close();
+    const closing = message.file == null ? [...files.keys()] : [message.file];
+    await Promise.all(closing.map(close));
   }
 };

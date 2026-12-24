@@ -86,7 +86,7 @@ import MotionPresence from './components/MotionPresence.jsx';
 import TabBar from './TabBar';
 import { RenameModal } from './home/BulkModals';
 import { DOCUMENT_NAME_MAX } from './home/documentNameRules.js';
-import { HubChromeContext, ProfileMenu } from './home/HubShell.jsx';
+import { HubChromeContext } from './home/HubShell.jsx';
 import { useConfirmDialog } from './components/dialogPrompts';
 import { DISCARD_LOCAL_DRAFT_EVENT, LOCAL_FILE_BEHIND_EVENT, RENAME_OPEN_DOCUMENT_EVENT, SAVE_LOCAL_FILES_EVENT, canRenameTab, closeConfirmFor, keepsMarksInSurvey, persistableDocumentId, pickActiveTabAfterClose, tabIdsForCloseAction, tabIdsToDiscardOnClose, unsavedLocalTabs } from './tabs/tabStrip.js';
 import { useTabSession } from './tabs/useTabSession.js';
@@ -171,6 +171,8 @@ import './styles/marksHidden.css';
 import { isTypingTarget } from './utils/typingTarget.js';
 import { usePolylineCurve } from './hooks/usePolylineCurve.js';
 import { POLYLINE_CURVE_SET_EVENT } from './utils/polySpline.js';
+import { isDimensionMeasure } from './utils/measure/dimensionLine.js';
+import { getMeasureKind } from './utils/measure/measureScale.js';
 import { sanitizeZoomInput } from './utils/pageNavigationMath.js';
 import { showsColourRule, showsPaintSwatch, showsQuickColourDots } from './utils/toolbarColourGroup.js';
 import { FIVE_GROUP_SHAPE_IDS, isAreaEditing, REGION_TOOLBAR_OPENING_STATE, resolveToolBarGroup, showsFormatRow, showsSurveyRow } from './utils/toolbarRows.js';
@@ -1509,15 +1511,15 @@ export default function App({ devPreviewReturnTab = null }) {
   const { user, tier: accountTier, isAuthenticated, loading: authLoading, signOut: authSignOut } = useAuth();
   const accountTierRef = useRef(accountTier);
   accountTierRef.current = accountTier;
-  // #2346: the account menu at the right end of an open document's top bar
-  // (Home's ProfileMenu). Settings opens over the document from here, since
-  // Home's own Settings sits under the viewer.
+  // The account menu on your picture at the foot of an open document's left
+  // rail (PDFSidebar; owner 2026-12-24, KAL-999: never at the top right).
+  // Settings opens over the document from here, since Home's own Settings
+  // sits under the viewer.
   const [docSettingsOpen, setDocSettingsOpen] = useState(false);
   const docAccountChrome = useMemo(() => ({
-    user: user ? { id: user.id, name: user.user_metadata?.full_name || user.name || user.email, email: user.email } : null,
+    user: user?.id && !user.is_anonymous ? { id: user.id, name: user.user_metadata?.full_name || user.name || user.email, email: user.email } : null,
     onSettings: () => setDocSettingsOpen(true),
     onSignOut: () => { setDocSettingsOpen(false); return authSignOut && authSignOut(); },
-    docTopBar: true,
   }), [user, authSignOut]);
   // Guest links (flag 'guest-links'): /?guest=<secret>
   // opens one shared document without an account (guest/GuestLinkGate.jsx).
@@ -3632,7 +3634,15 @@ export default function App({ devPreviewReturnTab = null }) {
   // Drawboard's Endings; several picked arrows keep the arrow ends pill.
   const lineEndingsInBar = Boolean(bottomToolbarApi && isFeatureOn('line-endings')
     && (bottomToolbarApi.contextTool === 'arrow' || bottomToolbarApi.contextTool === 'line')
-    && (bottomToolbarApi.selectionCount || 0) <= 1);
+    && (bottomToolbarApi.selectionCount || 0) <= 1
+    // A Length draws its own arrows, so it takes no endings.
+    && !bottomToolbarApi.measureMode && !isDimensionMeasure(bottomToolbarApi.selectedMeasure?.mark));
+  // An angle's two arms stay straight.
+  const curveInBar = Boolean(polylineCurve.available && bottomToolbarApi
+    && (bottomToolbarApi.contextTool === 'polyline' || bottomToolbarApi.selectedPolyline)
+    && (bottomToolbarApi.selectedMeasure?.mark
+      ? getMeasureKind(bottomToolbarApi.selectedMeasure.mark) !== 'angle'
+      : bottomToolbarApi.measureMode !== 'angle'));
   const toolbarSlot = (id, render, { canCompact = true, label } = {}) => {
     if (textSettingsSwapped && id !== 'aa') return null;
     if (toolbarPlan.overflow.includes(id)) {
@@ -4658,15 +4668,6 @@ export default function App({ devPreviewReturnTab = null }) {
                 ]}
               />
               </>
-              )}
-              {/* #2346: your picture and account menu, at the top bar's right
-                  end as in Walkthru and Plot (suite rules, Where things sit). */}
-              {user?.id && !user.is_anonymous && !isNarrowShell && (
-                <HubChromeContext.Provider value={docAccountChrome}>
-                  <div className="survey-hub doc-account-menu">
-                    <ProfileMenu showShortcuts />
-                  </div>
-                </HubChromeContext.Provider>
               )}
             </div>
           )}
@@ -6147,7 +6148,7 @@ export default function App({ devPreviewReturnTab = null }) {
                 {/* Curve (Nightly, flag 'spline-polyline'): the polyline bends
                     smoothly through its corners. Sets the tool's next lines
                     and, with a polyline picked, turns that one too. */}
-                {polylineCurve.available && (bottomToolbarApi.contextTool === 'polyline' || bottomToolbarApi.selectedPolyline) && toolbarSlot('curve', (compact) => {
+                {curveInBar && toolbarSlot('curve', (compact) => {
                   const picked = bottomToolbarApi.selectedPolyline;
                   const curveOn = picked ? picked.curved : polylineCurve.on;
                   return (
@@ -6465,6 +6466,7 @@ export default function App({ devPreviewReturnTab = null }) {
                   : null}
               />
             )}
+            <HubChromeContext.Provider value={docAccountChrome}>
             {railTabs.map((tab) => {
               const api = chromeCache.peek(tab.id, 'left');
               if (!api) return null;
@@ -6481,6 +6483,7 @@ export default function App({ devPreviewReturnTab = null }) {
                 </TabChromeSlot>
               );
             })}
+            </HubChromeContext.Provider>
           </div>
           <div style={{ flex: 1, minWidth: 0, overflow: 'hidden', position: 'relative', display: 'flex', flexDirection: 'column' }}>
             {/* UX 2026-05-14: chrome-sub-toolbar-host — App-level mount point

@@ -4,7 +4,7 @@
 // When an app changes a limit, a message or a key, change it here too.
 import { code, esc, link, list, note, p, table } from './docs-layout.mjs';
 
-const MAIL = 'mailto:isaiahcalvo123@gmail.com';
+const MAIL = 'mailto:support@kalvoe.com';
 const kbd = (keys) => keys.split(' / ').map((key) => `<kbd>${esc(key)}</kbd>`).join(' / ');
 const keyTable = (caption, rows) => table(caption, ['Action', 'Keys'], rows.map(([action, keys]) => [esc(action), kbd(keys)]));
 const fixTable = (caption, rows) => table(caption, ['What you see', 'What to do'], rows.map(([message, fix]) => [`“${esc(message)}”`, fix]));

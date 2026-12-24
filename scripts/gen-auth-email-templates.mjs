@@ -171,7 +171,7 @@ export const TEMPLATES = {
       footerReason: `You're receiving this because the password on your ${ACCOUNT} changed.`,
       bodyHtml:
         `<p style="${P}">The password for your ${ACCOUNT} (<strong>{{ .Email }}</strong>) was just changed. If you made this change, no action is needed.</p>` +
-        `<p style="${MUTED}" class="em-mut"><strong>If this wasn&#8217;t you:</strong> use &#8220;Forgot password&#8221; on the sign-in screen right away to take back control, and contact us at <strong>isaiahcalvo123@gmail.com</strong>.</p>`,
+        `<p style="${MUTED}" class="em-mut"><strong>If this wasn&#8217;t you:</strong> use &#8220;Forgot password&#8221; on the sign-in screen right away to take back control, and contact us at <strong>support@kalvoe.com</strong>.</p>`,
     }),
   },
   phone_changed_notification: {
