@@ -569,7 +569,7 @@ const AccountSettingsForm = ({ isOpen, onClose, onSignIn = null, initialTab = nu
     try {
       const typed = await askPrompt({
         title: 'Delete account',
-        message: 'This permanently removes your account, your documents, projects, issues, survey photos and audio, and the Walkthru walks you own, also for everyone you shared them with. Documents other people own stay with them, and walks in a shared Walkthru organization go to its next member.',
+        message: 'This permanently removes your account, your documents, projects, issues, survey photos and audio, and the Walkthru walks you own, also for everyone you shared them with. Documents other people own stay with them, and walks in a shared Walkthru organization go to its next member. It is one account for Survey, Walkthru and Plot, so it is removed from all three.',
         label: `Type ${ACCOUNT_DELETION_CONFIRMATION} to continue`,
         confirmLabel: 'Continue',
         danger: true,
@@ -582,7 +582,7 @@ const AccountSettingsForm = ({ isOpen, onClose, onSignIn = null, initialTab = nu
       }
       if (!(await askConfirm({
         title: 'Delete account?',
-        message: 'This cannot be undone. Your account and its data will be removed and you will be signed out.',
+        message: "This can't be undone. Your account and its data will be removed and you will be signed out.",
         confirmLabel: 'Delete account',
         danger: true,
       }))) return;
@@ -980,7 +980,8 @@ const AccountSettingsForm = ({ isOpen, onClose, onSignIn = null, initialTab = nu
                     <div className="account-pref-copy">
                       <div className="account-pref-title">Your data</div>
                       <p className="account-pref-description">
-                        One ZIP file with your documents, annotations, issues, survey photos and audio, your Walkthru walks, your Plot jobs, and account details.
+                        One ZIP file with your Survey documents, Plot jobs and Walkthru walks, with their marks, photos and audio, and your account details.{' '}
+                        <a href="https://kalvoe.com/privacy" target="_blank" rel="noreferrer">Privacy policy</a>
                       </p>
                     </div>
                     <button
