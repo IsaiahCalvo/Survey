@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { resolveShapeToolPick, isShapeToolButtonActive } from '../src/utils/cloudShapeTool.js';
+import { resolveShapeToolPick, isShapeToolButtonActive, pickKeepsCloud } from '../src/utils/cloudShapeTool.js';
 import {
   buildCloudPathCommands, buildCloudFillPathCommands, getCloudPathBounds, toolSupportsCloudBorderStyle,
 } from '../src/utils/pdfAnnotationAppearance.js';
@@ -55,4 +55,12 @@ test('polygon cloud and closed fill region build; bad points reject', () => {
   const fill = buildCloudFillPathCommands(rect, 2, 2, 1, 'rect');
   assert.ok(Array.isArray(fill) && fill.some((c) => c[0] === 'Z'));
   assert.equal(buildCloudPathCommands([{ x: 0, y: 0 }, { x: NaN, y: 1 }, { x: 2, y: 2 }], 2, 2, 1, 'polygon'), null);
+});
+
+test('a cloud still picked after V or Pan keeps the bar on Cloud; a drawing tool does not', () => {
+  assert.equal(pickKeepsCloud('select', 'cloud'), true);
+  assert.equal(pickKeepsCloud('pan', 'cloud'), true);
+  assert.equal(pickKeepsCloud('select', 'solid'), false);
+  assert.equal(pickKeepsCloud('select', undefined), false);
+  assert.equal(pickKeepsCloud('polygon', 'cloud'), false);
 });
