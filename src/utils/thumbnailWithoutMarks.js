@@ -30,3 +30,14 @@ export async function thumbnailOperationsFilter(page) {
   }
   return (index) => !skipped[index];
 }
+
+/**
+ * Whether a drawing worker, which can draw a page with all of its annotations
+ * or with none, can draw this page's thumbnail: true (with), false (without),
+ * or null when some must be left out (thumbnailOperationsFilter).
+ */
+export async function thumbnailAnnotationsForWorker(page) {
+  const kinds = (await page.getAnnotations({ intent: 'display' })).map((annotation) => KEPT_SUBTYPES.has(annotation?.subtype));
+  if (!kinds.includes(true)) return false;
+  return kinds.includes(false) ? null : true;
+}

@@ -38,11 +38,18 @@ function harness({ idleOnly, withIdle = true }) {
   const requestIdle = (fn, options) => { const id = nextId; nextId += 1; idle.set(id, fn); log.push(`idle-requested:${options?.timeout}`); return id; };
   const cancelIdle = (id) => { if (idle.delete(id)) log.push('idle-cancelled'); };
   const runIdle = () => { const calls = [...idle.values()]; idle.clear(); calls.forEach((fn) => fn()); };
-  const el = { innerHTML: 'old', style: { setProperty() {} } };
+  const layer = () => ({
+    childNodes: [], attributes: {}, style: { setProperty() {} },
+    getAttribute(name) { return this.attributes[name] ?? null; },
+    setAttribute(name, value) { this.attributes[name] = value; },
+    replaceChildren(...nodes) { this.childNodes = nodes; },
+  });
+  const el = { ...layer(), childNodes: ['old'], cloneNode: layer };
   const page = { rotate: 0, getViewport: () => ({ width: 100, height: 200 }) };
   const pdf = { getPage: async (n) => { log.push(`getPage:${n}`); return page; } };
+  const h = { log, runIdle, el };
   const pdfjsLib = {
-    TextLayer: class { constructor() { log.push('textlayer'); } async render() { log.push('render'); } cancel() { log.push('cancel'); } },
+    TextLayer: class { constructor({ container }) { this.container = container; log.push('textlayer'); } async render() { this.container.childNodes = ['new']; this.container.attributes.style = 'width: 1px;'; log.push('render'); h.shownWhileBuilding = el.childNodes; } cancel() { log.push('cancel'); } },
   };
   const buildNowRef = { current: null };
   const cleanup = buildEffect()(
@@ -51,7 +58,7 @@ function harness({ idleOnly, withIdle = true }) {
     withIdle ? requestIdle : undefined, withIdle ? cancelIdle : undefined,
     keepTextLayer, restoreTextLayer, textContentInSlices, textLayerKey, whenViewerStill,
   );
-  return { log, runIdle, buildNowRef, cleanup };
+  return Object.assign(h, { buildNowRef, cleanup });
 }
 
 test('under Pan alone nothing is built until the browser is idle', async () => {
@@ -67,6 +74,14 @@ test('Text Select builds at once, as before', async () => {
   const h = harness({ idleOnly: false });
   await flush(); await flush();
   assert.deepEqual(h.log, ['getPage:3', 'availability', 'textlayer', 'render']);
+});
+
+test('the runs are laid out outside the page and moved in whole', async () => {
+  const h = harness({ idleOnly: false });
+  await flush(); await flush();
+  assert.deepEqual(h.shownWhileBuilding, ['old'], 'nothing in the page changes while pdf.js measures');
+  assert.deepEqual(h.el.childNodes, ['new']);
+  assert.equal(h.el.attributes.style, 'width: 1px;', 'with the size pdf.js gave it');
 });
 
 test('switching to Text Select starts a waiting build at once', async () => {

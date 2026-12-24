@@ -22,6 +22,8 @@ import {
   inviteEmailFailureMessage,
   sendInviteEmailSmart,
 } from './shareEmailService';
+import { failureWords } from '../utils/failureWords.js';
+import { inviteCheckFailedStatus } from './inviteCheckStatus.js';
 
 // Re-export so UI layers can import one URL builder per service. Project and
 // template invites share the /invite/<token> URL space with documents — the
@@ -90,12 +92,12 @@ export async function createProjectInvite({ projectId, role, email = null, curre
     );
     if (result.error) {
       console.error('[KAL-31] createProjectInvite failed:', result.error);
-      return { success: false, error: result.error.message };
+      return { success: false, error: failureWords('Could not create the invite', result.error) };
     }
     data = result.data;
   } catch (err) {
     controller.abort();
-    return { success: false, error: err.message };
+    return { success: false, error: failureWords('Could not create the invite', err) };
   }
 
   // GOAL-1: one server-side call — recipient/role/URL derived from the row.
@@ -116,7 +118,7 @@ export async function createProjectInvite({ projectId, role, email = null, curre
         success: false,
         retryable: false,
         deliveryUncertain: true,
-        error: mailErr?.message || String(mailErr),
+        error: failureWords('The email could not be sent', mailErr),
       };
     }
     if (!emailResult?.success) {
@@ -159,7 +161,7 @@ export async function listProjectInvites(projectId) {
  */
 export async function revokeProjectInvite(inviteId) {
   const { data, error } = await supabase.rpc('kal31_revoke_project_invite', { invite_id: inviteId });
-  if (error) return { success: false, error: error.message };
+  if (error) return { success: false, error: failureWords('Could not revoke the invite', error) };
   return { success: !!data };
 }
 
@@ -178,7 +180,7 @@ export async function resendProjectInvite(
       p_invite_id: inviteId,
     })
     : await supabase.rpc('kal31_resend_project_invite', { invite_id: inviteId });
-  if (error) return { success: false, error: error.message };
+  if (error) return { success: false, error: failureWords('Could not resend the invite', error) };
   if (forceNewDelivery && !data?.expiresAt) {
     return { success: false, error: 'Could not start a new project invite delivery.' };
   }
@@ -232,7 +234,7 @@ export async function resendProjectInvite(
       success: false,
       retryable: false,
       deliveryUncertain: true,
-      error: mailErr?.message || String(mailErr),
+      error: failureWords('The email could not be sent', mailErr),
     };
     return {
       success: false,
@@ -258,7 +260,7 @@ export async function acceptProjectInvite(token) {
   const { data, error } = await supabase.rpc('kal31_accept_project_invite', { invite_token: token });
   if (error) {
     console.error('[KAL-31] acceptProjectInvite failed:', error);
-    return { status: 'invalid', error: error.message };
+    return { status: inviteCheckFailedStatus(error), error };
   }
   const row = Array.isArray(data) ? data[0] : data;
   return {

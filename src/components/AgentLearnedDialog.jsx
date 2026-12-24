@@ -3,6 +3,7 @@ import DialogCard from './DialogCard.jsx';
 import Icon from '../Icons';
 import { useTooltip } from './Tooltip';
 import { C } from '../uiPalette';
+import { failureWords } from '../utils/failureWords.js';
 
 /**
  * "What Survey learned" (Nightly beta, plan 2026-10-27): the names and note
@@ -28,7 +29,7 @@ function ProjectLearnedDialog({ store, projectId, canEdit = true, onClose }) {
     const off = store.subscribe((id) => { if (id === projectId && live) setRows(store.cached(projectId)); });
     store.list(projectId, { fresh: true })
       .then((list) => { if (live) { setRows(list); setState('ready'); } })
-      .catch((err) => { if (live) { setError(err.message); setState('ready'); } });
+      .catch((err) => { if (live) { setError(failureWords('Could not load what Survey learned', err)); setState('failed'); } });
     return () => { live = false; off(); };
   }, [store, projectId]);
 
@@ -38,13 +39,13 @@ function ProjectLearnedDialog({ store, projectId, canEdit = true, onClose }) {
       await store.remove(projectId, row.id);
       setRemoved(row);
     } catch (err) {
-      setError(err.message);
+      setError(failureWords('Could not remove that', err));
     }
   };
   const undo = async () => {
     const row = removed;
     setRemoved(null);
-    try { await store.restore(projectId, row); } catch (err) { setError(err.message); }
+    try { await store.restore(projectId, row); } catch (err) { setError(failureWords('Could not put that back', err)); }
   };
 
   const names = rows.filter((r) => r.kind === 'name');
@@ -86,7 +87,7 @@ function ProjectLearnedDialog({ store, projectId, canEdit = true, onClose }) {
       footer={<button type="button" className="hub-btn hub-btn--primary dialog-touch-pad" onClick={onClose}>Done</button>}
     >
       {state === 'loading' && !rows.length ? <p role="status" className="agent-learned__empty">Loading…</p> : null}
-      {state !== 'loading' || rows.length ? (
+      {state === 'ready' || rows.length ? (
         <>
           {section('Names', names, 'None yet. Say "Whenever I say D101, I mean D-1-01".', (row) => (
             <><strong>{row.heard}</strong> means <strong>{row.means}</strong></>

@@ -5,6 +5,7 @@ import { buildBrowserPrintLayout } from '../utils/browserPrintLayout.js';
 import { createPrintPageError, waitForPrintImages } from '../utils/printImageReadiness.js';
 import { showToast } from '../utils/toast.js';
 import { pdfjsAssetOptions } from '../utils/pdfjsAssets.js';
+import { failureWords } from '../utils/failureWords.js';
 
 const PRINT_RENDER_SCALE = 2;
 const EMPTY_RENDER_STATE = { ready: false, pages: [], error: '', pageNumber: 0, pageCount: 0, inputs: null };
@@ -171,7 +172,7 @@ const BrowserPrintDocument = forwardRef(function BrowserPrintDocument({
         console.error('[BrowserPrint] failed to prepare print pages:', error);
         if (mountedRef.current && sameInputs(jobInputs, latestInputsRef.current)) {
           printWhenReadyRef.current = false;
-          showToast(error?.message || 'Could not prepare the document for print.', 'error');
+          showToast(failureWords('Could not prepare the document for print.', error), 'error');
           setRenderState({ ...EMPTY_RENDER_STATE, error: error?.message || String(error), inputs: jobInputs });
         }
         return false;
@@ -205,7 +206,7 @@ const BrowserPrintDocument = forwardRef(function BrowserPrintDocument({
       if (cancelled) return;
       printWhenReadyRef.current = false;
       console.error('[BrowserPrint] print page readiness failed:', error);
-      showToast(error?.message || 'Could not prepare the document for print.', 'error');
+      showToast(failureWords('Could not prepare the document for print.', error), 'error');
       setRenderState((current) => ({ ...current, ready: false, error: error?.message || String(error) }));
     });
     return () => { cancelled = true; };

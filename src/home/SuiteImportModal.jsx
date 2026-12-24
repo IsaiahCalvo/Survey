@@ -7,6 +7,7 @@ import { plotImportLabel } from '../suite/plotImports.js';
 import { plotAppUrl, plotJobUrl, walkthruAppUrl } from '../suite/suiteApps.js';
 import { readSuiteTransferLink } from '../suite/suiteTransfer.js';
 import { isFileDrag, nextDragDepth } from '../utils/fileDrop.js';
+import { failureWords } from '../utils/failureWords.js';
 
 export function PlotImportActions({ row, busy, importing, onImport }) {
   const label = plotImportLabel(row);
@@ -78,7 +79,7 @@ export default function SuiteImportModal({
     try {
       if (await action() !== false) onClose();
     } catch (err) {
-      setError(err?.message || 'Import failed. Try again.');
+      setError(failureWords('Import failed. Try again.', err));
     } finally {
       running.current = false;
       setBusy(false);

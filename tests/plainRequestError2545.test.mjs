@@ -15,9 +15,11 @@ test('parser and database text become "Try again." and our own words stay (#2545
     'column project_items.foo does not exist',
   ]) assert.equal(plainRequestError(raw), 'Try again.', String(raw));
   for (const ours of [
-    'Only editors can change this.', 'Someone else just changed this.', 'Failed to fetch',
+    'Only editors can change this.', 'Someone else just changed this.',
     'This photo is over the 25 MB limit.', 'The project no longer exists.',
   ]) assert.equal(plainRequestError(ours), ours);
+  // The browser's own words for "no answer" say what to do instead (KAL-1003).
+  assert.match(plainRequestError('Failed to fetch'), /Check your connection|You’re offline/);
 });
 
 test('no Issues, Tasks or Photos toast shows a raw error', () => {

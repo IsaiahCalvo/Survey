@@ -699,6 +699,7 @@ import {
 import { renderPageForOcr } from './utils/agentPageOcr.js';
 import { isInTabBehind } from './utils/tabBehind.js';
 import { stampChangedSurveyMarkers } from './services/surveyMarkerStamp.js';
+import { failureWords } from './utils/failureWords.js';
 
 // Every open tab keeps its viewer mounted, and a tab behind keeps real sizes at
 // the same screen spot (utils/tabBehind.js). Look this tab's pages and
@@ -19479,7 +19480,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
       const scopeNames = scopesWithBulkDeletion.map(([scopeKey, counts]) => {
         const categoryName = getCategoryName(templateToUse, counts.moduleId, counts.categoryId);
         const moduleName = getModuleName(templateToUse, counts.moduleId);
-        return `${categoryName} - ${moduleName} (${counts.total} items)`;
+        return `${categoryName} - ${moduleName} (${counts.total} ${counts.total === 1 ? 'item' : 'items'})`;
       }).join('\n');
 
       const confirmed = await askConfirm({
@@ -20139,7 +20140,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
       const scopeNames = scopesWithBulkDeletion.map(([scopeKey, counts]) => {
         const categoryName = getCategoryName(templateToUse, counts.moduleId, counts.categoryId);
         const moduleName = getModuleName(templateToUse, counts.moduleId);
-        return `${categoryName} - ${moduleName} (${counts.total} items)`;
+        return `${categoryName} - ${moduleName} (${counts.total} ${counts.total === 1 ? 'item' : 'items'})`;
       }).join('\n');
 
       const confirmed = await askConfirm({
@@ -26372,7 +26373,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
       showToast('Permanent redacted copy created. The open PDF was not changed.', 'success');
     } catch (error) {
       console.error('[ApplyRedactions] failed:', error);
-      setApplyRedactionsError(error?.message || 'Could not create the permanent redacted copy.');
+      setApplyRedactionsError(failureWords('Could not create the permanent redacted copy.', error));
     } finally {
       setApplyRedactionsBusy(false);
       setApplyRedactionsProgress(null);
@@ -26721,7 +26722,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
     } catch (error) {
       console.error('Error saving document:', error);
       if (!silent) {
-        showToast('Error saving annotations: ' + error.message, 'error');
+        showToast(failureWords('Couldn’t save your marks', error, { alwaysSay: true }), 'error');
       }
       return false;
     }
@@ -39039,7 +39040,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
       }
       return true;
     } catch (error) {
-      showToast(error.message || 'Could not transfer that region.', 'error');
+      showToast(failureWords('Could not transfer that region.', error), 'error');
       return false;
     }
   }, [activeSpaceId, addHistoryCheckpoint, clearAnnotationSelectionForContextChange, commitTextMarkupDocumentTransaction, getHistorySnapshot, notifyLockedMarkBlocked, pendingEntitySelection, pendingSurveyMarkerName, requireSpaceManagement]);
@@ -39894,7 +39895,7 @@ ${pageBlocks}
       console.log('[PrintPanel] print dispatched via', used, 'destination=', dest);
     } catch (err) {
       console.error('[PrintPanel] print pipeline error:', err);
-      showToast(err?.message || 'Could not prepare the document for print.', 'error');
+      showToast(failureWords('Could not prepare the document for print.', err), 'error');
     }
     setPrintPanelOpen(false);
   }, [printPanelGetThumbnail]);
@@ -46579,7 +46580,7 @@ ${pageBlocks}
               goToPage(link.data.linkPageNumber, { fallback: 'nearest' });
             } else if (link?.data?.linkUrl) {
               void openExternalDestination(link.data.linkUrl).catch((error) => {
-                showToast(error?.message || 'Could not open link.', 'error');
+                showToast(failureWords('Could not open link.', error), 'error');
               });
             }
           }}

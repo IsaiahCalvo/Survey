@@ -68,6 +68,7 @@ import { SURVEY_SUPPORT_EMAIL } from '../services/supportContact.js';
 import { profileNameParts } from './profileNameParts.js';
 import { GUEST_LINK_DURATIONS, guestLinkDefaultDuration } from '../services/guestLinks.js';
 import { linkedAccountRows, unlinkConfirmWords } from './linkedAccountsModel.js';
+import { failureWords } from '../utils/failureWords.js';
 
 // "1 week" reads "1w" on the button; its full words are its name.
 const SHORT_DURATION = { '4 hours': '4h', '1 day': '1d', '1 week': '1w', '1 month': '1mo', '2 months': '2mo', '6 months': '6mo' };
@@ -146,7 +147,7 @@ const AccountSettingsForm = ({ isOpen, onClose, onSignIn = null, initialTab = nu
         setIdentitiesLoaded(true);
       }
     }).catch((error) => {
-      if (current) setIdentityError(error.message || 'Could not load sign-in methods.');
+      if (current) setIdentityError(failureWords('Could not load sign-in methods.', error));
     });
     return () => { current = false; };
   }, [activeTab, user?.id, getLinkedIdentities, identityRetry]);
@@ -220,7 +221,7 @@ const AccountSettingsForm = ({ isOpen, onClose, onSignIn = null, initialTab = nu
         improve_survey_opt_in: { on: !improveSurveyOptIn, at: new Date().toISOString(), policy: IMPROVE_SURVEY_POLICY_VERSION },
       });
     } catch (err) {
-      setError(err?.message || 'Could not save that setting. Try again.');
+      setError(failureWords('Could not save that setting. Try again.', err));
     } finally {
       setLoading(false);
     }
@@ -611,7 +612,7 @@ const AccountSettingsForm = ({ isOpen, onClose, onSignIn = null, initialTab = nu
       await deleteAccount();
       onClose();
     } catch (err) {
-      setError(err.message || 'Failed to delete account');
+      setError(failureWords('Failed to delete account', err));
     } finally {
       setLoading(false);
     }
@@ -632,7 +633,7 @@ const AccountSettingsForm = ({ isOpen, onClose, onSignIn = null, initialTab = nu
         ? `${saved} ${result.failures.length} file(s) could not be downloaded; the list is in errors.txt.`
         : saved);
     } catch (err) {
-      setError(err.message || "Your data couldn't be downloaded.");
+      setError(failureWords("Your data couldn't be downloaded.", err));
     } finally {
       setExportProgress(null);
     }
@@ -643,7 +644,7 @@ const AccountSettingsForm = ({ isOpen, onClose, onSignIn = null, initialTab = nu
       await signOut();
       onClose();
     } catch (err) {
-      setError(err.message || 'Failed to sign out');
+      setError(failureWords('Failed to sign out', err));
     }
   };
 
@@ -1624,7 +1625,7 @@ const AccountSettingsForm = ({ isOpen, onClose, onSignIn = null, initialTab = nu
                         }
                       }
                     } catch (err) {
-                      setIdentityError(err?.message || `Could not update ${row.label}.`);
+                      setIdentityError(failureWords(`Could not update ${row.label}.`, err));
                     } finally {
                       setIdentityBusy(false);
                     }

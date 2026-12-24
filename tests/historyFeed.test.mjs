@@ -185,10 +185,11 @@ test('a partial erase writes one "erased part of" line with before and after', (
 
 test('History panel source (option A): gold only on the selected glyph, Restore gated, keys stay in the list', () => {
   const panel = readFileSync(new URL('../src/components/revisions/RevisionsPanel.jsx', import.meta.url), 'utf8');
-  const goldRules = panel.match(/var\(--accent\)[^;]*;/g) || [];
+  const look = readFileSync(new URL('../src/components/revisions/historyPanelStyle.js', import.meta.url), 'utf8');
+  const goldRules = look.match(/var\(--accent\)[^;]*;/g) || [];
   assert.equal(goldRules.length, 1, 'gold: the selected line glyph only');
-  assert.match(panel, /\.dh-row\.sel \.dh-g \{ color: var\(--accent\); \}/);
-  assert.doesNotMatch(panel, /border[^;\n]*var\(--accent/, 'no gold boxes or rings');
+  assert.match(look, /\.dh-row\.sel \.dh-g \{ color: var\(--accent\); \}/);
+  assert.doesNotMatch(look, /border[^;\n]*var\(--accent/, 'no gold boxes or rings');
   assert.match(panel, /isDeleted && canRestore && Boolean\(onRestoreHistoryActivity\)/);
   assert.match(panel, /role="listbox"/, 'Up / Down belong to the list (the nudge treats a listbox as a typing target)');
   const overlay = readFileSync(new URL('../src/components/revisions/historyPageOverlay.js', import.meta.url), 'utf8');
@@ -289,4 +290,12 @@ test('a batch that only deletes marks reads as a delete, and its undo does not t
   const undo = row('u', { event_type: 'local_annotation_undo_applied', annotation_id: null, payload: summary });
   assert.equal(`${classifyHistoryRow(undo).verb} ${classifyHistoryRow(undo).noun}`, 'undid deleting 2 marks');
   assert.equal(historyUndoRemovesMark(undo), false);
+});
+
+test('KAL-999: a row that brings its own words uses them (Walkthru Nodes and photos)', () => {
+  const words = { one: 'Node “Lobby camera”', many: 'Nodes', glyph: 'node' };
+  const row = (payload) => ({ id: 'a', event_type: 'history_row', occurred_at: '2026-12-24T10:00:00Z', payload: { actionType: 'move', itemWords: words, ...payload } });
+  const one = classifyHistoryRow(row({}));
+  assert.deepEqual([one.verb, one.noun, one.glyph], ['moved', 'Node “Lobby camera”', 'node']);
+  assert.equal(classifyHistoryRow(row({ itemCount: 3 })).noun, '3 Nodes');
 });

@@ -14,7 +14,7 @@ test('Search, Bookmarks and History centre their empty line 32px down', () => {
   const bookmarks = read('src/sidebar/BookmarksPanel.jsx');
   assert.match(bookmarks, /textAlign: 'center',\s*padding: '32px 20px',[\s\S]{0,200}\n\s*No bookmarks yet\. Create one to get started\./);
 
-  const history = read('src/components/revisions/RevisionsPanel.jsx').match(/\.dh-empty \{([^}]*)\}/)[1];
+  const history = read('src/components/revisions/historyPanelStyle.js').match(/\.dh-empty \{([^}]*)\}/)[1];
   assert.match(history, /padding: 32px var\(--dh-edge\);/);
   assert.match(history, /text-align: center;/);
 });

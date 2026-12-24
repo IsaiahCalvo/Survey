@@ -31,6 +31,7 @@ import { C } from '../uiPalette';
 import { SUITE_ACCOUNT_NAME } from '../suite/suiteName.js';
 import FinishAccountCard from './FinishAccountCard';
 import { needsAccountFinish } from './finishAccount';
+import { failureReason } from '../utils/failureWords.js';
 
 
 
@@ -87,7 +88,7 @@ export default function InviteAcceptPage() {
   const [fromPlot] = useState(() => inviteFromPlot(token));
   const [phase, setPhase] = useState('loading'); // loading | needs-auth | result
   const [result, setResult] = useState(null); // { status, effectiveRole, intendedRole, upgradeRequired, documentId }
-  const [error, setError] = useState('');
+  const [attempt, setAttempt] = useState(0);
   // Joined from an invite email: no name or password yet (finishAccount.js).
   const [finished, setFinished] = useState(false);
   const showFinish = phase === 'result' && !finished && needsAccountFinish(user)
@@ -121,20 +122,21 @@ export default function InviteAcceptPage() {
         if (cancelled) return;
         setResult(r);
         setPhase('result');
+        // The server never answered: the invite may be fine, so keep its token
+        // and offer another try.
+        if (r.status === 'failed') return;
         // Any answer ends the sign-in round trip; a kept token would send the
         // app back here after every later sign-in.
         try { window.localStorage.removeItem(PENDING_KEY); } catch (_e) { /* ignore */ }
       } catch (err) {
         if (cancelled) return;
         console.error('[KAL-31] InviteAcceptPage error:', err);
-        try { window.localStorage.removeItem(PENDING_KEY); } catch (_e) { /* ignore */ }
-        setError(err?.message || String(err));
-        setResult({ status: 'invalid' });
+        setResult({ status: 'failed', error: err });
         setPhase('result');
       }
     })();
     return () => { cancelled = true; };
-  }, [token, authPending, user?.id]);
+  }, [token, authPending, user?.id, attempt]);
 
   const heading = (() => {
     if (phase === 'loading') return 'Checking invite…';
@@ -146,6 +148,7 @@ export default function InviteAcceptPage() {
       case 'wrong_account': return 'Wrong account';
       case 'expired': return 'This invite has expired';
       case 'revoked': return 'This invite was revoked';
+      case 'failed': return 'We couldn’t check your invite';
       case 'invalid':
       default: return 'Invite link looks invalid';
     }
@@ -184,6 +187,8 @@ export default function InviteAcceptPage() {
         return 'This invite expired. Ask the owner to send a new one.';
       case 'revoked':
         return 'The owner revoked this invite before you accepted it. Ask them for a new one if you need access.';
+      case 'failed':
+        return failureReason(result.error);
       case 'invalid':
       default:
         return 'We couldn\'t find that invite. The link may be mistyped or the invite was deleted.';
@@ -268,12 +273,6 @@ export default function InviteAcceptPage() {
             </div>
           )}
 
-          {error && (
-            <div style={{ background: 'var(--alert-danger-bg)', border: 'var(--alert-danger-border)', borderRadius: 'var(--alert-radius)', padding: '8px 10px', color: C.ink, fontSize: 12 }}>
-              {error}
-            </div>
-          )}
-
           {showFinish && (
             <FinishAccountCard
               user={user}
@@ -293,11 +292,14 @@ export default function InviteAcceptPage() {
                 <button onClick={signUp} style={btnPrimary(accent)}>Create free account</button>
               </>
             )}
-            {phase === 'result' && fromPlot && result?.status !== 'wrong_account' && (
+            {phase === 'result' && fromPlot && result?.status !== 'wrong_account' && result?.status !== 'failed' && (
               <span style={{ color: C.muted, fontSize: 12 }}>You can close this tab.</span>
             )}
             {phase === 'result' && fromPlot && result?.status === 'wrong_account' && (
               <button onClick={switchAccount} style={btnPrimary(accent)}>Sign out and switch</button>
+            )}
+            {phase === 'result' && result?.status === 'failed' && (
+              <button onClick={() => setAttempt((n) => n + 1)} style={btnPrimary(C.gold)}>Try again</button>
             )}
             {phase === 'result' && !fromPlot && (
               <>

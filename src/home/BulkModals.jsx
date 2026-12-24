@@ -18,6 +18,7 @@ import MotionPresence from '../components/MotionPresence.jsx';
 import DialogCard from '../components/DialogCard.jsx';
 import ButtonGroup from '../components/ButtonGroup.jsx';
 import { DIALOG_FIELD_STYLE, DIALOG_LABEL_STYLE } from '../components/DialogCard.jsx';
+import { failureWords } from '../utils/failureWords.js';
 
 
 const overlay = {
@@ -43,7 +44,7 @@ export function MoveCopyModal({ open, onClose, projects = [], count = 0, onConfi
       await onConfirm?.(destId, mode);
       onClose?.();
     } catch (error) {
-      setSubmitError(error?.message || `Could not ${mode} the selected documents.`);
+      setSubmitError(failureWords(`Could not ${mode} the selected documents.`, error));
     } finally {
       setSubmitting(false);
     }

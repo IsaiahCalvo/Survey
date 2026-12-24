@@ -135,7 +135,7 @@ async function nextSheet(layout, bar) {
   await press(layout, bar.locator('[data-sheet-picker]').getByRole('option').nth(1));
 }
 
-// The people list: the desktop footer's faces, or the phone's Active users.
+// The people list: your picture's account menu at the rail foot, or the phone's Active users.
 async function spotlightMe(page, layout) {
   const me = visible(page.locator('[data-spotlight-me]'));
   await expect(async () => {
@@ -247,7 +247,7 @@ test.describe('Spotlight, flag off', () => {
     await page.getByText('E2E Sample Drawing.pdf', { exact: true }).first().click();
     await page.getByRole('button', { name: 'Open file' }).click();
     await expect(page.getByText('Type your name in the box:')).toBeVisible({ timeout: 60_000 });
-    await visible(page.locator('[data-presence-group]')).click();
+    await visible(page.locator('[data-presence-group]')).hover();
     await expect(page.locator('[data-presence-list]')).toBeVisible();
     await expect(page.locator('[data-spotlight-me]')).toHaveCount(0);
   });

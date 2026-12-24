@@ -38,8 +38,11 @@ async function loadPanel() {
     .replace("from '../../utils/historyFeed.js'", `from ${JSON.stringify(new URL('../src/utils/historyFeed.js', import.meta.url).href)}`)
     .replace("from '../../utils/historyGeometry.js'", `from ${JSON.stringify(new URL('../src/utils/historyGeometry.js', import.meta.url).href)}`)
     .replace("from './historyPageOverlay.js'", `from ${JSON.stringify(new URL('../src/components/revisions/historyPageOverlay.js', import.meta.url).href)}`)
+    .replace("from './historyPanelStyle.js'", `from ${JSON.stringify(new URL('../src/components/revisions/historyPanelStyle.js', import.meta.url).href)}`)
     // w64: the pick-on-the-page filter helpers are a plain module too.
     .replace("from '../../utils/historyMarkFilter.js'", `from ${JSON.stringify(new URL('../src/utils/historyMarkFilter.js', import.meta.url).href)}`)
+    .replace("import ClearSearch from '../ClearSearch.jsx';", 'const ClearSearch = () => null;')
+    .replace("from '../../utils/failureWords.js'", `from ${JSON.stringify(new URL('../src/utils/failureWords.js', import.meta.url).href)}`)
     .replace("from '../../utils/tabBehind.js'", `from ${JSON.stringify(new URL('../src/utils/tabBehind.js', import.meta.url).href)}`);
   const transformed = await transformWithOxc(source, fileURLToPath(sourceUrl), { lang: 'jsx' });
   const executable = transformed.code.replaceAll('"react/jsx-runtime"', JSON.stringify(jsxUrl));

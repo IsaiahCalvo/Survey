@@ -14,7 +14,7 @@ test('a failed background upload takes back the row it made', () => {
   assert.match(body, /if \(file\.createdNew && !openedBeforeStored\) \{/);
   assert.match(body, /setDocuments\(\(prev\) => prev\.filter\(\(d\) => d\.id !== resolvedDoc\.id\)\)/);
   assert.match(body, /deleteDocumentEverywhere\(\{ docId: resolvedDoc\.id, filePath: resolvedDoc\.file_path, source: 'upload-cut-rollback' \}\)/);
-  assert.match(body, /It was not added\. Check your connection and upload it again\./);
+  assert.match(body, /so it was not added', err, \{ alwaysSay: true \}/);
 });
 
 test('a document opened before its bytes landed keeps its row', () => {

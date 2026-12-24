@@ -7,6 +7,7 @@ import { useEffect, useRef, useState } from 'react';
 import TurnstileWidget, { TURNSTILE_ENABLED } from '../components/TurnstileWidget';
 import { GUEST_NAME_MAX, GUEST_LINK_PARAM, GUEST_PASSWORD_MAX, cleanGuestName, redeemGuestLink } from '../services/guestLinks.js';
 import './guestLinks.css';
+import { failureWords } from '../utils/failureWords.js';
 
 function openDocument(documentId) {
   const url = new URL(window.location.href);
@@ -44,9 +45,9 @@ export default function GuestLinkGate({ client, token, user, authReady, onSignIn
       .then((row) => {
         if (row?.status === 'ok') { openDocument(row.documentId); return; }
         setNeedsPassword(true);
-        setError(row?.status === 'password' ? '' : (row?.message || 'Could not open the guest link'));
+        setError(row?.status === 'password' ? '' : failureWords('Could not open the guest link', row));
       })
-      .catch((err) => { redeemed.current = false; setError(err.message); setDismissed(false); });
+      .catch((err) => { redeemed.current = false; setError(failureWords('Could not open the guest link', err)); setDismissed(false); });
   }, [client, token, user, authReady]);
 
   if (!token || dismissed || !authReady || (user && !error && !needsPassword)) return null;
@@ -62,10 +63,10 @@ export default function GuestLinkGate({ client, token, user, authReady, onSignIn
       const label = cleanGuestName(user?.user_metadata?.full_name || user?.user_metadata?.name || (user?.email || '').split('@')[0] || name || 'Guest') || 'Guest';
       const row = await redeemGuestLink(client, { token, name: label, password });
       if (row?.status === 'ok') { openDocument(row.documentId); return; }
-      setError(row?.message || 'Could not open the guest link');
+      setError(failureWords('Could not open the guest link', row));
       setPassword('');
     } catch (err) {
-      setError(err.message || 'Could not open the guest link');
+      setError(failureWords('Could not open the guest link', err));
     }
     setBusy(false);
   };
@@ -88,11 +89,11 @@ export default function GuestLinkGate({ client, token, user, authReady, onSignIn
       if (row?.status === 'ok') { openDocument(row.documentId); return; }
       // Signed in now; the link wants its password next.
       setNeedsPassword(true);
-      setError(row?.status === 'password' ? '' : (row?.message || ''));
+      setError(row?.status === 'password' ? '' : row?.message || '');
       setBusy(false);
     } catch (err) {
       redeemed.current = false;
-      setError(err.message || 'Could not open the guest link');
+      setError(failureWords('Could not open the guest link', err));
       setCaptchaToken('');
       setCaptchaNonce((n) => n + 1);
       setBusy(false);

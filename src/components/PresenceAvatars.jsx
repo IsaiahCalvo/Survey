@@ -41,7 +41,7 @@ import {
  *                             slots measure 24 + 22 + 22 = 68px ("+10": 70px).
  *   collapsed rail (`compact`) — two slots stacked in the 36px column: up to
  *                             two faces, or you + "+N".
- * Hovering, focusing or tapping the group opens the full list (name + status),
+ * Hovering or focusing the group opens the full list (name + status),
  * upward in the expanded row, out to the right from the collapsed rail.
  *
  * Inputs:
@@ -85,6 +85,11 @@ export default function PresenceAvatars({
   // shows this row instead: the save words and Retry now (SyncStatusChip
   // `listRow`), as the phone's Active users sheet does.
   ownBadgeRow = null,
+  // Owner 2026-12-24 (KAL-999): your picture sits at the bottom left only, so
+  // a press on it opens your account menu, as it does on Home. PDFSidebar
+  // wraps this in Home's ProfileMenu: `accountMenu(face, people)` draws it.
+  // Pointing at the faces still shows who is here; the menu lists them too.
+  accountMenu = null,
 }) {
   const coarsePointer = useCoarsePointer();
   const [hoverOpen, setHoverOpen] = useState(false);
@@ -141,6 +146,38 @@ export default function PresenceAvatars({
     ? 'Just you on this document'
     : `${total} people on this document${hereCount < total ? `, ${total - hereCount} idle` : ''}`;
 
+  const peopleRows = (
+    <>
+      <div style={{ padding: '4px 12px 6px', fontSize: '11px', color: 'var(--text-3)' }}>
+        {total === 1 ? 'Just you on this document' : `${total} on this document`}
+      </div>
+      {ownBadgeRow && coarsePointer && ownBadgeRow}
+      {people.map((person) => (
+        <div
+          key={person.id}
+          data-presence-row={person.state}
+          style={{
+            display: 'flex',
+            alignItems: 'center',
+            gap: '8px',
+            height: 'var(--menu-item-h, 28px)',
+            padding: '0 12px',
+            fontSize: '12px',
+            color: 'var(--text-1)',
+          }}
+        >
+          <Face person={person} size={LIST_FACE} dot={6} ringColor="var(--surface-2)" />
+          <span style={{ flex: 1, minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+            {person.label}{person.isCurrent ? ' (you)' : ''}
+          </span>
+          <span style={{ flexShrink: 0, fontSize: '11px', color: person.state === 'here' ? 'var(--text-2)' : 'var(--text-3)' }}>
+            {PRESENCE_STATE_LABEL[person.state]}
+          </span>
+        </div>
+      ))}
+    </>
+  );
+
   const listPosition = compact
     // Out to the right of the collapsed rail, bottom-aligned so a long list
     // grows upward instead of off the bottom of the window.
@@ -148,7 +185,7 @@ export default function PresenceAvatars({
     // Upward from the expanded footer row, aligned to the faces' left edge.
     : { left: 0, bottom: '100%', paddingBottom: '8px' };
 
-  return (
+  const group = ({ open: menuOpen = false, toggle = null } = {}) => (
     <div
       ref={rootRef}
       style={{ position: 'relative', display: 'inline-flex' }}
@@ -158,9 +195,15 @@ export default function PresenceAvatars({
       <button
         type="button"
         data-presence-group=""
-        aria-label={summary}
-        aria-expanded={listOpen}
-        onClick={() => setPinnedOpen((open) => !open)}
+        data-doc-account-menu={toggle ? '' : undefined}
+        aria-label={toggle ? 'Open account menu' : summary}
+        aria-haspopup={toggle ? 'menu' : undefined}
+        aria-expanded={toggle ? menuOpen : listOpen}
+        onClick={() => {
+          if (!toggle) { setPinnedOpen((open) => !open); return; }
+          setHoverOpen(false);
+          toggle();
+        }}
         onFocus={(e) => { if (e.currentTarget.matches?.(':focus-visible')) setHoverOpen(true); }}
         onBlur={() => setHoverOpen(false)}
         style={{
@@ -174,7 +217,7 @@ export default function PresenceAvatars({
           border: 0,
           background: 'transparent',
           borderRadius: '14px',
-          cursor: 'default',
+          cursor: toggle ? 'pointer' : 'default',
           font: 'inherit',
           color: 'inherit',
         }}
@@ -204,7 +247,7 @@ export default function PresenceAvatars({
               borderRadius: `${FACE / 2}px`,
               background: 'var(--surface-3)',
               color: 'var(--text-2)',
-              boxShadow: `0 0 0 ${RING}px var(--surface-1)`,
+              boxShadow: `0 0 0 ${RING}px var(--presence-ring, var(--surface-1))`,
               display: 'inline-flex',
               alignItems: 'center',
               justifyContent: 'center',
@@ -234,7 +277,7 @@ export default function PresenceAvatars({
           {ownBadge}
         </span>
       )}
-      {listOpen && (
+      {listOpen && !menuOpen && (
         <div
           data-presence-list=""
           style={{ position: 'absolute', zIndex: 3000, ...listPosition }}
@@ -253,33 +296,7 @@ export default function PresenceAvatars({
               boxSizing: 'border-box',
             }}
           >
-            <div style={{ padding: '4px 12px 6px', fontSize: '11px', color: 'var(--text-3)' }}>
-              {total === 1 ? 'Just you on this document' : `${total} on this document`}
-            </div>
-            {ownBadgeRow && coarsePointer && ownBadgeRow}
-            {people.map((person) => (
-              <div
-                key={person.id}
-                data-presence-row={person.state}
-                style={{
-                  display: 'flex',
-                  alignItems: 'center',
-                  gap: '8px',
-                  height: 'var(--menu-item-h, 28px)',
-                  padding: '0 12px',
-                  fontSize: '12px',
-                  color: 'var(--text-1)',
-                }}
-              >
-                <Face person={person} size={LIST_FACE} dot={6} ringColor="var(--surface-2)" />
-                <span style={{ flex: 1, minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-                  {person.label}{person.isCurrent ? ' (you)' : ''}
-                </span>
-                <span style={{ flexShrink: 0, fontSize: '11px', color: person.state === 'here' ? 'var(--text-2)' : 'var(--text-3)' }}>
-                  {PRESENCE_STATE_LABEL[person.state]}
-                </span>
-              </div>
-            ))}
+            {peopleRows}
             {/* Nightly 'spotlight': share your view with the others here. */}
             <SpotlightMeButton onDone={() => { setPinnedOpen(false); setHoverOpen(false); }} />
           </div>
@@ -287,13 +304,22 @@ export default function PresenceAvatars({
       )}
     </div>
   );
+  if (!accountMenu) return group();
+  // Alone, the menu's own head already says who you are: no list then.
+  const menuPeople = total > 1 || (ownBadgeRow && coarsePointer) ? (close) => (
+    <div data-presence-list="menu" role="group" aria-label="People on this document" style={{ padding: '4px 0', maxHeight: '320px', overflowY: 'auto' }}>
+      {peopleRows}
+      <SpotlightMeButton onDone={close} />
+    </div>
+  ) : null;
+  return accountMenu(group, menuPeople);
 }
 
 // One face: initials on the person's pastel (grey while idle), a ring in the surface colour, and
 // the status dot on the edge at 4:30. In a group each face paints over the one
 // before it (Astryx order) but every status dot paints above all the faces,
 // its surface ring cutting a clean notch into the next face.
-function Face({ person, offset = 0, vertical = false, size = FACE, dot = DOT, ringColor = 'var(--surface-1)', hideDot = false }) {
+function Face({ person, offset = 0, vertical = false, size = FACE, dot = DOT, ringColor = 'var(--presence-ring, var(--surface-1))', hideDot = false }) {
   const inGroup = size === FACE;
   // Centre of the dot on the circle at 45 degrees: r / sqrt(2) from the centre.
   const dotOuter = dot + RING * 2;

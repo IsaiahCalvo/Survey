@@ -52,6 +52,7 @@ import {
 } from '../../utils/pagePins.js';
 import { PinFace, PIN_MOVE_EVENT } from './PagePinsLayer.jsx';
 import { PinKindGlyph, PinSendGlyph } from './PinGlyphs.jsx';
+import { failureWords } from '../../utils/failureWords.js';
 
 const GUTTER = 12;
 
@@ -640,7 +641,7 @@ export default function PagePinsHost({
         applyLocal(await updatePagePin(supabase, { commentId: id, pageNumber, x, y }));
       } catch (err) {
         applyLocal(before);
-        showToast(err?.message || 'Could not move the pin');
+        showToast(failureWords('Could not move the pin', err));
       }
     };
     window.addEventListener(PIN_MOVE_EVENT, onMove);
@@ -664,7 +665,7 @@ export default function PagePinsHost({
       setPagePinsState({ draft: null });
       return true;
     } catch (err) {
-      showToast(err?.message || 'Could not save the pin');
+      showToast(failureWords('Could not save the pin', err));
       return false;
     }
   }, [documentId, applyLocal, linkOrigin]);
@@ -700,7 +701,7 @@ export default function PagePinsHost({
               applyLocal(await updatePagePin(supabase, { commentId: openPin.id, status }));
             } catch (err) {
               applyLocal(before);
-              showToast(err?.message || 'Could not change the status');
+              showToast(failureWords('Could not change the status', err));
             }
           }}
           onEditBody={async (body, mentions) => {
@@ -710,7 +711,7 @@ export default function PagePinsHost({
               if (saved?.mentions?.length) notifyCommentMentions(supabase, saved.id, linkOrigin);
               return true;
             } catch (err) {
-              showToast(err?.message || 'Could not save the change');
+              showToast(failureWords('Could not save the change', err));
               return false;
             }
           }}
@@ -721,7 +722,7 @@ export default function PagePinsHost({
               if (saved?.mentions?.length) notifyCommentMentions(supabase, saved.id, linkOrigin);
               return true;
             } catch (err) {
-              showToast(err?.message || 'Could not post the reply');
+              showToast(failureWords('Could not post the reply', err));
               return false;
             }
           }}
@@ -739,13 +740,13 @@ export default function PagePinsHost({
                   });
                 }
               } catch (err) {
-                showToast(err?.message || (next ? 'Could not resolve the comment' : 'Could not reopen the comment'));
+                showToast(failureWords((next ? 'Could not resolve the comment' : 'Could not reopen the comment'), err));
               }
             };
             await run(resolved, false);
           }}
           onDeleteReply={async (reply) => {
-            try { applyLocal(await deleteMarkComment(supabase, reply.id)); } catch (err) { showToast(err?.message || 'Could not delete the reply'); }
+            try { applyLocal(await deleteMarkComment(supabase, reply.id)); } catch (err) { showToast(failureWords('Could not delete the reply', err)); }
           }}
           onDelete={() => {
             const noun = PIN_KIND_LABELS[openPin.kind];
@@ -760,7 +761,7 @@ export default function PagePinsHost({
                 applyLocal(await deleteMarkComment(supabase, openPin.id));
                 setPagePinsState({ openId: null });
               } catch (err) {
-                showToast(err?.message || 'Could not delete the pin');
+                showToast(failureWords('Could not delete the pin', err));
               }
             });
           }}

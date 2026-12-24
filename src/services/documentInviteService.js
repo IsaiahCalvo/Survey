@@ -19,6 +19,8 @@ import {
   inviteEmailFailureMessage,
   sendInviteEmailSmart,
 } from './shareEmailService';
+import { failureWords } from '../utils/failureWords.js';
+import { inviteCheckFailedStatus } from './inviteCheckStatus.js';
 
 // Copied invite links use the same site as the invite emails
 // (send-invite-email's CANONICAL_ORIGIN), on every channel: the desktop app
@@ -156,7 +158,7 @@ export async function createDocumentInvite({ documentId, role, email = null, cur
       };
     }
     console.error('[KAL-31] createDocumentInvite failed:', error);
-    return { success: false, error: error.message };
+    return { success: false, error: failureWords('Could not create the invite', error) };
   }
 
   // An email invite to an existing account is both a courtesy notification and
@@ -180,7 +182,7 @@ export async function createDocumentInvite({ documentId, role, email = null, cur
 
     if (grantError) {
       console.error('[KAL-31] immediate collaborator grant failed:', grantError);
-      return { success: false, invite: data, error: grantError.message };
+      return { success: false, invite: data, error: failureWords('Could not give access', grantError) };
     }
     if (grant?.granted && grant.user_id) {
       pendingAcceptanceMarker = {
@@ -211,7 +213,7 @@ export async function createDocumentInvite({ documentId, role, email = null, cur
         success: false,
         retryable: false,
         deliveryUncertain: true,
-        error: mailErr?.message || String(mailErr),
+        error: failureWords('The email could not be sent', mailErr),
       };
     }
     if (!emailResult?.success) {
@@ -286,7 +288,7 @@ export async function listDocumentInvites(documentId) {
  */
 export async function revokeDocumentInvite(inviteId) {
   const { data, error } = await supabase.rpc('kal31_revoke_document_invite', { invite_id: inviteId });
-  if (error) return { success: false, error: error.message };
+  if (error) return { success: false, error: failureWords('Could not revoke the invite', error) };
   return { success: !!data };
 }
 
@@ -343,7 +345,7 @@ export async function resendDocumentInvite(
           p_invite_id: inviteId,
         })
         : await supabase.rpc('kal31_resend_document_invite', { invite_id: inviteId });
-      if (error) return { success: false, error: error.message };
+      if (error) return { success: false, error: failureWords('Could not resend the invite', error) };
       if (forceNewDelivery && !data?.expiresAt) {
         return { success: false, error: 'Could not start a new document invite delivery.' };
       }
@@ -412,7 +414,7 @@ export async function resendDocumentInvite(
       success: false,
       retryable: false,
       deliveryUncertain: true,
-      error: mailErr?.message || String(mailErr),
+      error: failureWords('The email could not be sent', mailErr),
     };
     return {
       success: false,
@@ -437,7 +439,7 @@ export async function acceptDocumentInvite(token) {
   const { data, error } = await supabase.rpc('kal31_accept_document_invite', { invite_token: token });
   if (error) {
     console.error('[KAL-31] acceptDocumentInvite failed:', error);
-    return { status: 'invalid', error: error.message };
+    return { status: inviteCheckFailedStatus(error), error };
   }
   const row = Array.isArray(data) ? data[0] : data;
   return {

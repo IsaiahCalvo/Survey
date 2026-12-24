@@ -1323,7 +1323,7 @@ export default function PrintPanel({
         <header className="pp-titlebar">
           <div className="pp-title">
             <span className="pp-title-name">Print — {docName}</span>
-            <span className="pp-title-count">· {totalPages} pages</span>
+            <span className="pp-title-count">· {totalPages} {totalPages === 1 ? 'page' : 'pages'}</span>
           </div>
           <div className="pp-title-actions">
             <button className="pp-close" onClick={() => handleCancel('button')} aria-label="Close print panel"><Icon name="close" size={18} /></button>

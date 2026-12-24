@@ -60,6 +60,7 @@ import {
   sendPermissionChangedEmail,
   sendAccessRemovedEmail,
 } from '../services/shareEmailService';
+import { failureWords } from '../utils/failureWords.js';
 
 /* Hub palette — literal hex, see header note. */
 const INK_800 = 'var(--surface-1)';
@@ -548,7 +549,7 @@ function ManageTeamModalCard({
       setInvites(Array.isArray(invRes?.data) ? invRes.data : []);
     } catch (err) {
       console.error('[KAL-31] ManageTeamModal load failed:', err);
-      setError(err?.message || 'Could not load the team list.');
+      setError(failureWords('Could not load the team list.', err));
     } finally {
       setLoading(false);
     }
@@ -674,7 +675,7 @@ function ManageTeamModalCard({
             ? await updateProjectCollaboratorRole(projectId, m.userId, role.toLowerCase())
             : await removeProjectCollaborator(projectId, m.userId);
           if (!res?.success) {
-            setError(res?.error?.message || res?.error || (role ? 'Could not update role.' : 'Could not remove collaborator.'));
+            setError(failureWords((role ? 'Could not update role.' : 'Could not remove collaborator.'), res?.error));
             break;
           }
           changed++;
@@ -692,7 +693,7 @@ function ManageTeamModalCard({
         setSelectedIds((prev) => { const next = new Set(prev); next.delete(id); return next; });
       }
     } catch (err) {
-      setError(err?.message || 'Could not update the team. Try again.');
+      setError(failureWords('Could not update the team. Try again.', err));
     } finally {
       if (ids.size > 1 && changed) {
         const summary = `${role ? 'Updated' : 'Removed'} ${changed} ${changed === 1 ? 'person' : 'people'}.`;
