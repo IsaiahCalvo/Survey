@@ -6,7 +6,7 @@ import test from 'node:test';
 import { moduleToOpen, waitingGroups, waitingWords } from '../src/suite/templateRule.js';
 import { isAnnotationVisibleInSurveyMode } from '../src/utils/annotationVisibilityRules.js';
 import { patchSurveyMarkerRenderPages } from '../src/utils/surveyMarkerFamily.js';
-import { openWithSurvey, takeOpenWithSurvey } from '../src/utils/surveyLastTemplate.js';
+import { keepSurveyOnInProject, openWithSurvey, surveyIsOnInProject, takeOpenWithSurvey } from '../src/utils/surveyLastTemplate.js';
 import { canOpenSharedWalk } from '../src/utils/collaborativeSpaceAccess.js';
 import { claimProjectTemplates } from '../src/services/sharedTemplates.js';
 
@@ -46,7 +46,26 @@ test('a document opened from an import turns Survey on once', () => {
   assert.equal(takeOpenWithSurvey('d2'), false);
   assert.equal(takeOpenWithSurvey('d1'), true);
   assert.equal(takeOpenWithSurvey('d1'), false);
-  assert.match(read('src/PDFViewer.jsx'), /if \(takeOpenWithSurvey\(pdfFile\?\.id\)\) handleSurveyToggle\(\);/);
+  const viewer = read('src/PDFViewer.jsx');
+  assert.match(viewer, /const fromImport = takeOpenWithSurvey\(pdfFile\?\.id\);\s*if \(!fromImport && !onInProject\) return;[\s\S]{0,200}handleSurveyToggle\(\);/);
+  assert.match(viewer, /setActiveTool\(surveyOpensToLookRef\.current \? 'select' : 'survey-marker'\)/, 'with Select, so a tap beside a device adds nothing');
+});
+
+test('Survey stays on in the next document of the Project, until the person leaves it', () => {
+  const kept = new Map();
+  const visit = { getItem: (key) => kept.get(key) ?? null, setItem: (key, value) => kept.set(key, value), removeItem: (key) => kept.delete(key) };
+  assert.equal(surveyIsOnInProject('p1', visit), false);
+  keepSurveyOnInProject('p1', true, visit);
+  assert.equal(surveyIsOnInProject('p1', visit), true);
+  assert.equal(surveyIsOnInProject('p2', visit), false, 'not in another Project');
+  keepSurveyOnInProject('p2', false, visit);
+  assert.equal(surveyIsOnInProject('p1', visit), true);
+  keepSurveyOnInProject('p1', false, visit);
+  assert.equal(surveyIsOnInProject('p1', visit), false);
+  assert.equal(surveyIsOnInProject(null, visit), false, 'a document in no Project');
+  const viewer = read('src/PDFViewer.jsx');
+  assert.match(viewer, /const handleCloseSurveyMode = useCallback\(\(\) => \{\s*keepSurveyOnInProject\(pdfFile\?\.projectId, false\);/);
+  assert.match(viewer, /if \(showSurveyPanel && isActive\) keepSurveyOnInProject\(pdfFile\?\.projectId, true\);/);
 });
 
 test('the viewer connects waiting devices and opens one with no Template', () => {

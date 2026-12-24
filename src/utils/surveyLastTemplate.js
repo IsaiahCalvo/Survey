@@ -117,3 +117,33 @@ export function takeOpenWithSurvey(documentId) {
   surveyOpensWith = null;
   return true;
 }
+
+// KAL-1005: Survey stays on from one document of a Project to the next, until
+// the person leaves it. Kept for this visit only (sessionStorage).
+const PROJECT_SURVEY_KEY = 'survey:onInProject';
+
+function visitStorage() {
+  try {
+    return typeof window !== 'undefined' ? window.sessionStorage : null;
+  } catch {
+    return null;
+  }
+}
+
+export function surveyIsOnInProject(projectId, storage = visitStorage()) {
+  try {
+    return Boolean(projectId && storage && storage.getItem(PROJECT_SURVEY_KEY) === String(projectId));
+  } catch {
+    return false;
+  }
+}
+
+export function keepSurveyOnInProject(projectId, on, storage = visitStorage()) {
+  if (!projectId || !storage) return;
+  try {
+    if (on) storage.setItem(PROJECT_SURVEY_KEY, String(projectId));
+    else if (surveyIsOnInProject(projectId, storage)) storage.removeItem(PROJECT_SURVEY_KEY);
+  } catch {
+    /* nothing kept */
+  }
+}

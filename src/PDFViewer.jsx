@@ -670,7 +670,7 @@ import { createCounterDragPreview, removeCounterDragPreview, updateCounterDragPr
 import { getExportErrorMessage, isFileLocked } from './utils/exportHelpers';
 import { buildTrackpadInteractionDebugSummaryText, summarizeOverlayLagSamples } from './utils/overlayDebug';
 import { EXCEL_AUTOMATIC_WRITEBACK_ENABLED, isSilentWritebackBlocked } from './utils/excelWritebackGate';
-import { readLastSurveyTemplateId, rememberLastSurveyTemplate, resolveLastSurveyTemplate, surveyMemoryDocumentKey, takeOpenWithSurvey, templateForDocumentMarkers } from './utils/surveyLastTemplate.js';
+import { keepSurveyOnInProject, readLastSurveyTemplateId, rememberLastSurveyTemplate, resolveLastSurveyTemplate, surveyIsOnInProject, surveyMemoryDocumentKey, takeOpenWithSurvey, templateForDocumentMarkers } from './utils/surveyLastTemplate.js';
 import { canOpenSharedWalk } from './utils/collaborativeSpaceAccess.js';
 import { shouldCaptureToolSwitchDiag } from './utils/toolSwitchDiag.js';
 import { createPageDrawnSignal } from './utils/pageDrawnSignal.js';
@@ -6685,6 +6685,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
   const statusBarRef = useRef(null);
   const middleAreaRef = useRef(null);
   const handleCloseSurveyMode = useCallback(() => {
+    keepSurveyOnInProject(pdfFile?.projectId, false);
     setShowSurveyPanel(false);
     setSelectedTemplate(null);
     setSelectedModuleId(null);
@@ -6700,7 +6701,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
     setSelectedItemsInCategory({});
     // Only the Survey Marker tool goes with Survey; Pan or any other tool stays.
     setActiveTool((tool) => (tool === 'survey-marker' ? 'select' : tool));
-  }, []);
+  }, [pdfFile?.projectId]);
 
   // UX 2026-05-13: top-toolbar publish effect was here but moved further down,
   // past where handleUndo / handleRedo are declared — those are const arrow
@@ -6734,6 +6735,8 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
 
   // The markers as shown: a device whose Category this person can't see waits (KAL-1005). Set below.
   const shownSurveyMarkersRef = useRef({});
+  // Survey came on by itself, to look: Select stays armed, so a tap beside a device adds nothing (KAL-1005).
+  const surveyOpensToLookRef = useRef(null); // 'import' or 'project'
   const enterSurveyTemplateVersion = useCallback((template) => {
     if (!template) return;
     surveyTemplateObservationRef.current = startSurveyTemplateObservation(template);
@@ -6742,7 +6745,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
     setSelectedModuleId(firstModuleId);
     setSelectedCategoryId(null);
     setActiveCategoryDropdown('survey');
-    setActiveTool('survey-marker');
+    setActiveTool(surveyOpensToLookRef.current ? 'select' : 'survey-marker');
     setShowSurveyPanel(true);
   }, [pdfFile?.projectId]);
   // The version of a template this document opens: the one it kept (with the
@@ -6763,7 +6766,8 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
       binding = acceptTemplateVersion(binding, reordered, true);
       storeSurveyTemplateBinding(template.id, binding);
     }
-    if (needsTemplateVersionChoice(binding, template) || (options.forceVersionChoice && binding?.used && templateFingerprint(template) !== binding.fingerprint)) {
+    // Survey followed the person here from another page: this page keeps its version and asks nothing (KAL-1005).
+    if ((needsTemplateVersionChoice(binding, template) && surveyOpensToLookRef.current !== 'project') || (options.forceVersionChoice && binding?.used && templateFingerprint(template) !== binding.fingerprint)) {
       setPendingTemplateVersion({ binding, latest: template });
       return;
     }
@@ -6826,6 +6830,9 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
     if (!showSurveyPanel || !selectedTemplate?.id) return;
     rememberLastSurveyTemplate(surveyMemoryDocKey, selectedTemplate.id);
   }, [showSurveyPanel, selectedTemplate?.id, surveyMemoryDocKey]);
+  useEffect(() => {
+    if (showSurveyPanel && isActive) keepSurveyOnInProject(pdfFile?.projectId, true);
+  }, [showSurveyPanel, isActive, pdfFile?.projectId]);
 
   // The survey bar's template menu (desktop and phone): switch template in
   // place; picking a retained version can reopen its update choice.
@@ -23299,14 +23306,22 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
   // What the side rails and the phone dock ask before they open Survey.
   const railFeatures = useMemo(() => (sharedWalkOpen || waitingOnly
     ? { ...features, advancedSurvey: true, sharedWalkOpen: true, waitingOnly } : features), [features, sharedWalkOpen, waitingOnly]);
-  // Opened straight from an import: Survey is on, in the Template the devices came in with (KAL-1005).
+  const surveyFollowedRef = useRef(null); // once a visit, so a closed dialog or panel stays closed
+  useEffect(() => { if (!isActive) surveyFollowedRef.current = null; }, [isActive]);
+  // Opened straight from an import, or from another document of the Project where Survey is on:
+  // Survey is on here too, in the Template the devices came in with (KAL-1005).
   useEffect(() => {
     if (!isActive || !annotationHydratedForDocument || showSurveyPanel) return;
     if (!features?.advancedSurvey && !sharedWalkOpen && !waitingOnly) return;
     const templateId = readLastSurveyTemplateId(surveyMemoryDocKey);
     if (templateId && !appTemplates.some((template) => template.id === templateId)) return; // its list is still loading
-    if (takeOpenWithSurvey(pdfFile?.id)) handleSurveyToggle();
-  }, [isActive, annotationHydratedForDocument, showSurveyPanel, features?.advancedSurvey, sharedWalkOpen, waitingOnly, surveyMemoryDocKey, appTemplates, pdfFile?.id, handleSurveyToggle]);
+    const onInProject = surveyFollowedRef.current !== pdfFile?.id && surveyIsOnInProject(pdfFile?.projectId) && Object.keys(shownSurveyMarkers).length > 0;
+    const fromImport = takeOpenWithSurvey(pdfFile?.id);
+    if (!fromImport && !onInProject) return;
+    surveyFollowedRef.current = pdfFile?.id;
+    surveyOpensToLookRef.current = fromImport ? 'import' : 'project';
+    handleSurveyToggle();
+  }, [isActive, annotationHydratedForDocument, showSurveyPanel, features?.advancedSurvey, sharedWalkOpen, waitingOnly, surveyMemoryDocKey, appTemplates, pdfFile?.id, pdfFile?.projectId, shownSurveyMarkers, handleSurveyToggle]);
 
   // Document review (Nightly, flag 'document-review'; home/documentReview.js):
   // the documents list shows each document's markup count. Sent a few
@@ -37276,7 +37291,8 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
   useEffect(() => {
     // Only auto-switch once when first entering survey mode, then allow user to switch tools freely
     if (showSurveyPanel && selectedTemplate && selectedModuleId && !hasSwitchedToSurveyMarkerRef.current) {
-      setActiveTool('survey-marker');
+      if (!surveyOpensToLookRef.current) setActiveTool('survey-marker');
+      surveyOpensToLookRef.current = null;
       hasSwitchedToSurveyMarkerRef.current = true;
     }
     // Reset the flag when exiting survey mode
