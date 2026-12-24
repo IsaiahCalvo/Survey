@@ -74,6 +74,22 @@ function isPathAllowed(candidate, { entries = [], fsApi = nodeFs, pathApi = node
   });
 }
 
+// Survey never writes a workbook that Excel has open, and Excel shows that with
+// a "~$<name>" file beside it. Only the picked file is trusted, not its folder
+// (#2348), so these are the only other names there the page may learn. Lower
+// case, as Windows and macOS disks compare names.
+function excelLockNamesBeside(directory, pickedPaths = [], { pathApi = nodePath } = {}) {
+  const names = new Set();
+  if (typeof directory !== 'string' || !directory || directory.includes('\0')) return names;
+  const resolved = pathApi.resolve(directory);
+  for (const picked of pickedPaths) {
+    if (/\.xls[xmb]?$/i.test(picked) && pathApi.dirname(picked) === resolved) {
+      names.add(`~$${pathApi.basename(picked)}`.toLowerCase());
+    }
+  }
+  return names;
+}
+
 // fs:clearDir deletes a folder recursively, so being "inside an allowed root"
 // is far too wide: the root itself (all of OneDrive, userData, tmp) or a
 // dialog-picked folder would qualify. Only folders named here, compared
@@ -115,4 +131,6 @@ function isAppDataPath(candidate, {
   return places.some((place) => roots.some((root) => isWithin(place, root, pathApi)));
 }
 
-module.exports = { isAppDataPath, isClearableDirectory, isOpenableSpreadsheet, isPathAllowed, isWithin, resolveRealPath };
+module.exports = {
+  excelLockNamesBeside, isAppDataPath, isClearableDirectory, isOpenableSpreadsheet, isPathAllowed, isWithin, resolveRealPath,
+};

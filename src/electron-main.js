@@ -8,7 +8,7 @@ const os = require('os');
 const { isTrustedElectronAnalyticsSender } = require('./electronAnalyticsBridge');
 const { writeFileAtomic } = require('./electron/atomicFileWriter.cjs');
 const { createTrustedIpcMain } = require('./electron/trustedIpc.cjs');
-const { isAppDataPath, isClearableDirectory, isOpenableSpreadsheet, isPathAllowed } = require('./electron/fsPathGuard.cjs');
+const { excelLockNamesBeside, isAppDataPath, isClearableDirectory, isOpenableSpreadsheet, isPathAllowed } = require('./electron/fsPathGuard.cjs');
 const { createDialogPathStore } = require('./electron/dialogPathStore.cjs');
 const { watchSheetSyncConsent } = require('./electron/sheetSyncConsent.cjs');
 const {
@@ -930,7 +930,7 @@ let chokidar = null;
 // forcing a fresh dialog pick. Only paths the user actually chose via a dialog
 // are persisted, so this never widens the allowlist to arbitrary renderer input.
 
-/** Paths (and their parent dirs) that the user explicitly picked via a dialog. */
+/** Files that the user explicitly picked via a dialog. */
 const dialogAllowedPaths = new Set();
 
 /**
@@ -958,14 +958,16 @@ const dialogPathStore = createDialogPathStore({
 });
 
 /**
- * Register a user-chosen path so subsequent reads/writes/watches succeed
- * without requiring another dialog. Adds both the resolved path and its
- * parent directory so sibling writes (e.g. .tmp / .bak) are also covered.
+ * Trust a user-chosen file for later reads, writes and watches, without another
+ * dialog. Only the file, never its folder (#2348): picking ~/plan.pdf opened
+ * the whole home folder to the page. The atomic writer makes its own temporary
+ * file here in the main process, and Excel's "~$name" lock file beside a picked
+ * workbook is answered through excelLockNamesBeside() below.
  */
 function recordDialogPath(filePath) {
   if (!filePath || typeof filePath !== 'string') return;
   const resolved = path.resolve(filePath);
-  dialogPathStore.record([resolved, path.dirname(resolved)]);
+  dialogPathStore.record([resolved]);
 }
 
 /**
@@ -1289,8 +1291,10 @@ ipcMain.handle('fs:fileExists', async (event, filePath) => {
   try {
     assertAllowedPath(filePath);
   } catch (err) {
-    if (err.code === 'EPERM') return false; // not in allowlist — treat as non-existent
-    throw err;
+    if (err.code !== 'EPERM' || typeof filePath !== 'string') throw err;
+    // Not in the allowlist: treat as non-existent, except a picked workbook's lock file.
+    const locks = excelLockNamesBeside(path.dirname(filePath), dialogAllowedPaths);
+    if (!locks.has(path.basename(filePath).toLowerCase())) return false;
   }
   try {
     return fs.existsSync(filePath);
@@ -1320,12 +1324,21 @@ ipcMain.handle('os:getHomeDir', async () => {
 });
 
 ipcMain.handle('fs:listDir', async (event, dirPath) => {
-  assertAllowedPath(dirPath);
+  // The folder of a picked workbook shows only that workbook's Excel lock file.
+  const locks = excelLockNamesBeside(dirPath, dialogAllowedPaths);
+  let onlyLocks = false;
+  try {
+    assertAllowedPath(dirPath);
+  } catch (err) {
+    if (err.code !== 'EPERM' || locks.size === 0) throw err;
+    onlyLocks = true;
+  }
   try {
     if (!fs.existsSync(dirPath)) {
       return [];
     }
-    return fs.readdirSync(dirPath);
+    const names = fs.readdirSync(dirPath);
+    return onlyLocks ? names.filter((name) => locks.has(name.toLowerCase())) : names;
   } catch (error) {
     console.error('Failed to list directory:', error);
     return [];
