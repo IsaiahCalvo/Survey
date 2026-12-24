@@ -12,7 +12,7 @@ const phoneCss = read('src/mobile/mobileSurveyPanel.css');
 
 test('the phone head line carries Select and Add category, at phone size', () => {
   assert.match(rail, /const renderCategoryHead = \(phone\) => \{/);
-  assert.match(rail, /<span>Categories<\/span>\s*\{renderCategoryHead\(true\)\}/);
+  assert.match(rail, /<span className="mobile-survey-categories-word">Categories<\/span>\s*\{renderCategoryHead\(true\)\}/);
   assert.match(rail, /<SectionIconButton phone=\{phone\} action="add" label="Add category"/);
 });
 

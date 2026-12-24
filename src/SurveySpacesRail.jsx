@@ -3555,7 +3555,7 @@ const SurveySpacesRail = ({
                                     {/* Owner 2026-10-01: no "Tap category to place" hint on the
                                         phone any more - a tap opens the category, and each row
                                         carries its own "+ Place". */}
-                                    <span>Categories</span>
+                                    <span className="mobile-survey-categories-word">Categories</span>
                                     {renderCategoryHead(true)}
                                   </CategoriesHeadingTag>
                                 </div>
