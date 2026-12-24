@@ -130,6 +130,18 @@ export default function PresenceAvatars({
     };
   }, [pinnedOpen]);
 
+  // Over the save dot the people card steps aside, so the dot's own hint and
+  // card never lie on it (KAL-999). Only once the pointer rests there: it may
+  // cross the dot on its way to the card.
+  const dotRest = useRef(0);
+  const pointAtFaces = () => setHoverOpen(!rootRef.current?.querySelector('#sync-status-details'));
+  useEffect(() => () => clearTimeout(dotRest.current), []);
+  const overDot = ownBadge ? {
+    onMouseEnter: () => { dotRest.current = setTimeout(() => { setHoverOpen(false); setPinnedOpen(false); }, 80); },
+    onMouseLeave: () => { clearTimeout(dotRest.current); pointAtFaces(); },
+    onClickCapture: () => { clearTimeout(dotRest.current); setHoverOpen(false); setPinnedOpen(false); },
+  } : null;
+
   // No faces yet: the save state still shows, on its own.
   if (!enabled || users.length === 0) return ownBadge ? <span data-presence-own-badge="" style={{ display: 'inline-flex' }}>{ownBadge}</span> : null;
 
@@ -189,7 +201,7 @@ export default function PresenceAvatars({
     <div
       ref={rootRef}
       style={{ position: 'relative', display: 'inline-flex' }}
-      onMouseEnter={() => setHoverOpen(true)}
+      onMouseEnter={pointAtFaces}
       onMouseLeave={() => setHoverOpen(false)}
     >
       <button
@@ -265,6 +277,7 @@ export default function PresenceAvatars({
       {ownBadge && visible[0]?.isCurrent && (
         <span
           data-presence-own-badge=""
+          {...overDot}
           style={{
             position: 'absolute',
             zIndex: 4,
