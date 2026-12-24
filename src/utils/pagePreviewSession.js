@@ -1,5 +1,5 @@
 // Page previews for one open file: kept on the device (services/pageThumbStore.js)
-// and drawn on their own thread (utils/pageThumbRenderer.js), 2026-11-09.
+// and drawn on their own threads (utils/pageDrawPool.js), 2026-11-09.
 //
 // The viewer keeps its previews in memory (PdfjsViewerContainer PAGE_THUMBS)
 // and shows one as soon as a page mounts, until the page's sharp draw lands.
@@ -8,10 +8,10 @@
 //      download for a streamed one) and their SHA-256;
 //   2. loads the previews kept for those bytes, so a reopened file shows every
 //      page at once;
-//   3. draws the missing ones on the preview worker, nearest the reader first;
+//   3. hands the drawing workers the bytes to draw the missing ones from;
 //   4. keeps every new preview (worker or viewer-drawn) for the next open.
 import { pageThumbStamp, pageThumbStore } from '../services/pageThumbStore.js';
-import { openPageThumbRenderer, PAGE_THUMB_WORKER_MAX_BYTES } from './pageThumbRenderer.js';
+import { PAGE_THUMB_WORKER_MAX_BYTES } from './pageThumbRenderer.js';
 import { setPdfFileStamp } from './pdfFileStamp.js';
 import { settleWithin } from './settleWithin.js';
 
@@ -56,17 +56,13 @@ function canvasBlob(canvas) {
 /**
  * Starts a session for `base` (the pdf.js document of the file's own bytes).
  *   source       the bytes the viewer opened, when it opened bytes
- *   useWorker    draw missing previews on the preview worker
- *   workerSrc / assetOptions   pdf.js worker URL and getDocument asset options
+ *   onDevice     false keeps nothing on the device (Walkthru's shared links)
  */
 export function createPagePreviewSession(base, {
   source = null,
-  useWorker = false,
-  workerSrc,
-  assetOptions = {},
-  store = pageThumbStore(),
+  onDevice = true,
+  store = onDevice ? pageThumbStore() : { isDisabled: true },
   waitMs = PAGE_PREVIEW_BYTES_WAIT_MS,
-  openRenderer = openPageThumbRenderer,
   stamp: givenStamp,
 } = {}) {
   let stopped = false;
@@ -87,28 +83,6 @@ export function createPagePreviewSession(base, {
     for (const row of rows) saved.add(row.pageKey);
     return rows;
   });
-  let rendererReleased = false;
-  // Opened on first ask: a reopened file whose previews are all kept never
-  // starts the worker.
-  let rendererPromise = null;
-  const openRendererOnce = () => {
-    if (!rendererPromise) {
-      rendererPromise = useWorker
-        ? bytesPromise.then((bytes) => {
-          if (!bytes || stopped || rendererReleased || typeof bytes.slice !== 'function') return null;
-          // The worker's copy doubles the file in memory: big files stay in line.
-          if (bytes.byteLength > PAGE_THUMB_WORKER_MAX_BYTES) return null;
-          // A copy: the worker takes ownership of what it is sent.
-          return openRenderer(bytes.slice(0), { workerSrc, options: assetOptions });
-        }).then((renderer) => {
-          if (renderer && (stopped || rendererReleased)) { renderer.destroy(); return null; }
-          return renderer;
-        }, () => null)
-        : Promise.resolve(null);
-    }
-    return rendererPromise;
-  };
-
   const flush = async (final = false) => {
     saveTimer = 0;
     const batch = pending;
@@ -130,14 +104,13 @@ export function createPagePreviewSession(base, {
   return {
     /** Previews kept on the device for this file: [{ pageKey, scale, type, data }]. */
     kept: () => keptPromise,
-    /** The preview worker, or null (none, or it could not open the file). */
-    renderer: () => (rendererReleased ? Promise.resolve(null) : openRendererOnce()),
-    /** Ends the preview worker (every preview drawn): frees its copy of the file. */
-    releaseRenderer() {
-      if (rendererReleased) return;
-      rendererReleased = true;
-      rendererPromise?.then((renderer) => renderer?.destroy(), () => {});
-    },
+    /**
+     * The bytes a drawing worker copies, or null: not all here, or over the
+     * cap (each worker's copy adds the file's size in memory).
+     */
+    drawBytes: () => bytesPromise.then((bytes) => (
+      !stopped && bytes && typeof bytes.slice === 'function' && bytes.byteLength <= PAGE_THUMB_WORKER_MAX_BYTES ? bytes : null
+    ), () => null),
     stamp: () => stampPromise,
     /**
      * Keep a new preview for the next open: from the worker (`blob`) or a
@@ -166,7 +139,6 @@ export function createPagePreviewSession(base, {
       // Previews still waiting are written first (best effort).
       if (pending.length) { clearTimeout(saveTimer); flush(true).catch(() => {}); }
       stopped = true;
-      rendererPromise?.then((renderer) => renderer?.destroy(), () => {});
     },
     get stopped() { return stopped; },
   };

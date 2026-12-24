@@ -20,10 +20,12 @@
  * wrapped).
  */
 import { useEffect, useState } from 'react';
+import { wrapUniformStroke } from './uniformStroke.js';
+
+export { uniformLineWidthFor } from './uniformStroke.js';
 
 export const PDF_LINE_WEIGHT_KEY = 'survey.pdfLineWeight.v1';
 export const PDF_LINE_WEIGHT_EVENT = 'survey:pdf-line-weight-change';
-const PATCHED = Symbol.for('survey.uniformLineWeight');
 
 const defaultStorage = () => {
     try { return typeof localStorage !== 'undefined' ? localStorage : null; } catch { return null; }
@@ -53,38 +55,11 @@ export const setIgnoreLineWeight = (on, { storage } = {}) => {
     return value;
 };
 
-/** The line width that draws one canvas pixel under transform `m`. */
-export const uniformLineWidthFor = (m) => {
-    const det = m ? Math.abs((m.a * m.d) - (m.b * m.c)) : 1;
-    const k = Math.sqrt(det);
-    return k > 0 && Number.isFinite(k) ? 1 / k : 1;
-};
-
 /**
  * Wrap this context's stroke() and strokeRect() once. The wrapper checks the
  * live value at every stroke, so a reused canvas follows the switch.
  */
-export const applyUniformLineWeight = (ctx) => {
-    if (!ctx || ctx[PATCHED]) return ctx;
-    const wrap = (name) => {
-        const original = ctx[name];
-        if (typeof original !== 'function') return;
-        ctx[name] = function uniformStroke(...args) {
-            if (!current) return original.apply(this, args);
-            const before = this.lineWidth;
-            try {
-                this.lineWidth = uniformLineWidthFor(this.getTransform?.());
-                return original.apply(this, args);
-            } finally {
-                this.lineWidth = before;
-            }
-        };
-    };
-    wrap('stroke');
-    wrap('strokeRect');
-    try { Object.defineProperty(ctx, PATCHED, { value: true }); } catch { /* frozen */ }
-    return ctx;
-};
+export const applyUniformLineWeight = (ctx) => wrapUniformStroke(ctx, isIgnoreLineWeightOn);
 
 export const useIgnoreLineWeight = () => {
     const [on, setOn] = useState(() => current);

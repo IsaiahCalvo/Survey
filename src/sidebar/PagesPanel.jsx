@@ -45,7 +45,8 @@ import { copyPagesAfter, duplicatePages, movePagesNextTo, movePagesToIndex } fro
 import { thumbnailBoxStyle } from './pageThumbnailBox.js';
 import { DRAG_GLIDE } from '../reorder/dragMotion.js';
 import { getPageViewBase, pageViewKey, pageViewUprightKey } from '../utils/pageViewDocument.js';
-import { thumbnailOperationsFilter } from '../utils/thumbnailWithoutMarks.js';
+import { thumbnailAnnotationsForWorker, thumbnailOperationsFilter } from '../utils/thumbnailWithoutMarks.js';
+import { getPageFarDraws } from '../utils/pageFarDraws.js';
 import { notePageDrawn, PAGE_CACHE_KEEP_DESKTOP, PAGE_CACHE_KEEP_MOBILE } from '../utils/pdfPageCacheTrim.js';
 import {
   getCachedPageThumbnails,
@@ -607,6 +608,36 @@ const PagesPanel = ({
     const canvas = document.createElement('canvas');
     const context = canvas.getContext('2d', { alpha: false });
     if (!context) return null;
+    const encoded = async () => {
+      const src = await encodeCanvasToDataUrl(canvas, 'image/jpeg', THUMBNAIL_JPEG_QUALITY);
+      // Free the bitmap now: iOS caps total canvas memory and collects
+      // detached canvases late.
+      canvas.width = 0;
+      canvas.height = 0;
+      return src ? { src, width: viewport.width, height: viewport.height, source: 'pdfjs', quality } : null;
+    };
+
+    // The viewer's drawing workers, when it has them (utils/pageDrawPool.js):
+    // nothing of the page is drawn on this thread.
+    const far = getPageFarDraws(pdfDoc);
+    if (far?.canDraw(pdfDoc, pageNumber - 1)) {
+      const annotations = await thumbnailAnnotationsForWorker(page);
+      if (annotations !== null) {
+        const job = far.draw(pdfDoc, pageNumber - 1, {
+          scale: scale * dpr, kind: quality === 'crisp' ? 'sharpen' : 'fill', annotations,
+        });
+        let cancelled = false;
+        onCancel?.(() => { cancelled = true; job.cancel(); });
+        const drawn = await job.promise;
+        if (drawn) {
+          canvas.width = drawn.bitmap.width;
+          canvas.height = drawn.bitmap.height;
+          context.drawImage(drawn.bitmap, 0, 0);
+          return encoded();
+        }
+        if (cancelled) return null;
+      }
+    }
 
     canvas.width = viewport.width * dpr;
     canvas.height = viewport.height * dpr;
@@ -640,19 +671,7 @@ const PagesPanel = ({
     // The panel draws every page: let pdf.js forget the ones drawn long ago
     // (utils/pdfPageCacheTrim.js; pages on the viewer's screen are kept).
     notePageDrawn(pdfDoc, pageNumber - 1, mobileMode ? PAGE_CACHE_KEEP_MOBILE : PAGE_CACHE_KEEP_DESKTOP);
-    const src = await encodeCanvasToDataUrl(canvas, 'image/jpeg', THUMBNAIL_JPEG_QUALITY);
-    // Free the bitmap now: iOS caps total canvas memory and collects
-    // detached canvases late.
-    canvas.width = 0;
-    canvas.height = 0;
-    if (!src) return null;
-    return {
-      src,
-      width: viewport.width,
-      height: viewport.height,
-      source: 'pdfjs',
-      quality
-    };
+    return encoded();
   }, [pdfDoc, getRotationDelta, mobileMode]);
 
   // The page the viewer has already drawn is the quickest first image there
@@ -828,8 +847,24 @@ const PagesPanel = ({
 
   // Public entry point (replacing generateThumbnail)
   const generateThumbnail = useCallback((pageNumber, { force = false } = {}) => {
+    // The viewer keeps a small picture of every page: shown at once, so the
+    // panel slides out filled. The crisp draw replaces it later.
+    if (pdfDoc && !thumbnailsRef.current[pageNumber]) {
+      const kept = getPageFarDraws(pdfDoc)?.preview(pdfDoc, pageNumber - 1)?.canvas;
+      if (kept?.width) {
+        try {
+          applyThumbnailResult(pageNumber, {
+            src: kept.toDataURL('image/jpeg', THUMBNAIL_JPEG_QUALITY),
+            width: kept.width,
+            height: kept.height,
+            source: 'viewer',
+            quality: 'fast',
+          });
+        } catch { /* drawn below instead */ }
+      }
+    }
     scheduleThumbnail(pageNumber, 'fast');
-  }, [scheduleThumbnail]);
+  }, [applyThumbnailResult, pdfDoc, scheduleThumbnail]);
 
   // Cancel thumbnail (when scrolling away)
   const cancelThumbnail = useCallback((pageNumber) => {
