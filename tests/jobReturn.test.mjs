@@ -259,19 +259,23 @@ test('where a marker arrived survives live editing, the row copy and a reload', 
   assert.match(tree, /data-project-send-plot/);
 });
 
-test('KAL-779: the header offers Send back to Plot only on a Project a job came into', async () => {
+test('Send back to Plot shows only on a Project whose Plot job has no id to find it by', async () => {
   const { rememberJobProject, isJobProject } = await import('../src/suite/jobProjects.js');
   const data = new Map();
   const storage = { getItem: (k) => data.get(k) ?? null, setItem: (k, v) => data.set(k, v) };
   assert.equal(isJobProject('p1', storage), false);
-  rememberJobProject('p1', storage);
-  rememberJobProject('p2', storage);
-  rememberJobProject('p1', storage);
+  const noId = { source: 'Plot', walk: { id: null } };
+  rememberJobProject('p1', noId, storage);
+  rememberJobProject('p2', noId, storage);
+  rememberJobProject('p1', noId, storage);
+  rememberJobProject('p3', { source: 'Plot', walk: { id: 'j1' } }, storage);
+  rememberJobProject('p3', { source: 'Walkthru', walk: { id: null } }, storage);
   assert.equal(isJobProject('p1', storage), true);
   assert.equal(isJobProject('p3', storage), false);
-  assert.deepEqual(JSON.parse(data.get('survey.suite.jobProjects')), ['p1', 'p2']);
+  assert.deepEqual(JSON.parse(data.get('survey.suite.jobsWithNoId')), ['p1', 'p2']);
   const tree = readFileSync(new URL('../src/home/ProjectsFolderTree.jsx', import.meta.url), 'utf8');
   assert.match(tree, /onSendBackToPlot && projectRoleFor\(open\) !== \'viewer\' && isJobProject\(open\?\.id\)/);
+  assert.match(tree, /onSendBackToPlot && isJobProject\(proj\.id\) \? \[\{ icon: 'download', label: 'Send back to Plot'/);
 });
 
 test('#1594: field-added markers on a job page with no Plot-origin marker are included, not dropped as notPlaced', async () => {

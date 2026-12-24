@@ -16,6 +16,7 @@ import {
   flyDurationMs,
   flyPanAt,
   isPointInBand,
+  roomBelowPages,
 } from '../src/utils/viewerFlyTo.js';
 import {
   ZOOM_GLIDE_MS,
@@ -35,6 +36,16 @@ test('a target on screen flies straight there; one off screen scrolls first', ()
   assert.equal(isPointInBand(100, 400, band), false, 'under the left panel');
   assert.equal(isPointInBand(700, 30, band), false, 'under the tool strip');
   assert.equal(isPointInBand(NaN, 400, band), false);
+});
+
+test('KAL-1005: the fly counts the room an open phone sheet adds under the pages', () => {
+  assert.equal(roomBelowPages({ scrollHeight: 1255, clientHeight: 753, pagesBottom: 797 }), 458);
+  assert.equal(roomBelowPages({ scrollHeight: 797, clientHeight: 753, pagesBottom: 797 }), 0, 'no sheet');
+  assert.equal(roomBelowPages({ scrollHeight: 900, clientHeight: 900, pagesBottom: 600 }), 0, 'a short page centred in the view');
+  assert.equal(roomBelowPages({ scrollHeight: 900, clientHeight: 700, pagesBottom: NaN }), 0);
+  const viewer = read('../src/components/PdfjsViewerContainer.jsx');
+  assert.match(viewer, /total - containerHRef\.current \+ \(Number\(gesture\.roomBelow\) \|\| 0\)/);
+  assert.match(viewer, /currentCursorY: sy,\s*roomBelow,/);
 });
 
 test('the fly step lasts longer for a bigger zoom or pan, inside fixed limits', () => {

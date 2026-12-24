@@ -233,6 +233,7 @@ test('wiring: Nightly-only entry, job dialog mode, outlines passed', () => {
   assert.match(read('src/home/ProjectsFolderTree.jsx'), /data-project-add-job/);
   const dialog = read('src/home/WalkthruHandoffDialog.jsx');
   assert.match(dialog, /accept="\.kvjob,\.zip,application\/zip"/);
-  assert.match(dialog, /loadSavedJobCategoryLinks/);
+  // Links kept for a job file are used again by the rule every way in shares (KAL-1005).
+  assert.match(read('src/suite/suiteArrival.js'), /loadSavedJobCategoryLinks\(template\.id, mod\?\.id\)/);
   assert.match(dashboard, /saveJobCategoryLinks/);
 });

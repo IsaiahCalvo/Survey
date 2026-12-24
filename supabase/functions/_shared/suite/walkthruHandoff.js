@@ -38,6 +38,49 @@ export const SUITE_PAGE_LOCATIONS_META_KEY = 'suitePageLocations';
 const nonEmpty = (value) => typeof value === 'string' && value.trim() !== '';
 const clean = (value) => (nonEmpty(value) ? value.trim() : null);
 
+// A device whose Category is in no Template here waits for one (KAL-1005). It
+// is a marker like any other, on its page, under an id that says what it waits
+// for. Devices imported before this carry the same ids, so they wait too.
+export const WAITING_MODULE_ID = 'suite-transfer';
+
+/** True for a marker no Template Category has taken yet. */
+export function isWaitingMarker(marker) {
+  return /^suite:/.test(String(marker?.categoryId ?? ''));
+}
+
+export function waitingCategoryId(type) {
+  const name = clean(type?.name);
+  return name ? `suite:name:${name}` : `suite:${type?.id ?? 'unknown'}`;
+}
+
+// A Category can also leave: its Template was deleted or archived, or the
+// Category was taken out of it. A device that came with a walk or a job and
+// still points there must not vanish with it (KAL-1005).
+const cameWithSuite = (marker) => Boolean(marker) && !marker.deleted && !marker.deletedAt
+  && Boolean(marker.suiteCategory || marker.suiteWalkBaseline || marker.suiteOrigin);
+
+/** The Categories of these walk or job devices that are not in `known` (a Set of ids). */
+export function unseenCategoryIds(markers, known) {
+  const ids = new Set();
+  for (const marker of Object.values(markers || {})) {
+    if (!cameWithSuite(marker) || !marker.categoryId || isWaitingMarker(marker)) continue;
+    if (!known.has(marker.categoryId)) ids.add(marker.categoryId);
+  }
+  return ids;
+}
+
+/** The markers with every walk or job device of these Categories waiting; its answers stay. */
+export function withWaitingFor(markers, ids) {
+  let next = markers;
+  if (!ids?.size) return next;
+  for (const [key, marker] of Object.entries(markers || {})) {
+    if (!cameWithSuite(marker) || !ids.has(marker.categoryId)) continue;
+    if (next === markers) next = { ...markers };
+    next[key] = { ...marker, categoryId: waitingCategoryId(marker.suiteCategory), moduleId: WAITING_MODULE_ID };
+  }
+  return next;
+}
+
 const AUDIO_EXTENSION_MIME = {
   m4a: 'audio/x-m4a',
   mp4: 'audio/mp4',
@@ -546,18 +589,57 @@ export function pageToPoint(xPct, yPct, page) {
   }
 }
 
+/** The lowercase names this one can be the plural of: Releases -> release (and releas). */
+function singularsOf(lower) {
+  const out = [];
+  if (lower.length > 4 && lower.endsWith('ies')) out.push(`${lower.slice(0, -3)}y`);
+  if (lower.length > 4 && /(ch|sh|x|s|z)es$/.test(lower)) out.push(lower.slice(0, -2));
+  if (lower.length > 2 && lower.endsWith('s') && !lower.endsWith('ss')) out.push(lower.slice(0, -1));
+  return out;
+}
+
+/** True when two Category names are the same word, one of them plural: Camera and Cameras. */
+export function sameCategoryName(one, other) {
+  const [a, b] = [one, other].map((name) => (clean(name) || '').toLowerCase());
+  return Boolean(a && b) && (a === b || singularsOf(a).includes(b) || singularsOf(b).includes(a));
+}
+
+/** The shared id a node's device has in every app. */
+const deviceIdOf = (node) => clean(node.suite_device_id) || (node.id != null ? String(node.id) : null);
+
+/** All a marker holds but its id and time, or null once someone worked on it. */
+function untouchedMarkerText(marker) {
+  if (marker.changedBy || marker.deleted || marker.excelSync || Object.keys(marker.checklistResponses || {}).length) return null;
+  const { id: _id, changedDate: _changedDate, ...rest } = marker;
+  return JSON.stringify(rest, (_key, value) => (value && typeof value === 'object' && !Array.isArray(value)
+    ? Object.fromEntries(Object.keys(value).sort().map((name) => [name, value[name]])) : value));
+}
+
+/** An id made from these words: the same words always give the same id. */
+export async function stableId(...words) {
+  const bytes = new Uint8Array(await globalThis.crypto.subtle.digest('SHA-256', new TextEncoder().encode(words.join('\u001f'))));
+  bytes[6] = (bytes[6] & 0x0f) | 0x80;
+  bytes[8] = (bytes[8] & 0x3f) | 0x80;
+  const hex = [...bytes.slice(0, 16)].map((b) => b.toString(16).padStart(2, '0')).join('');
+  return `${hex.slice(0, 8)}-${hex.slice(8, 12)}-${hex.slice(12, 16)}-${hex.slice(16, 20)}-${hex.slice(20)}`;
+}
+
 /**
- * Singularized lowercase form for Plot plural block names (e.g. Cameras -> camera,
- * Doors -> door, Intercoms -> intercom, Batteries -> battery, Boxes -> box).
+ * The marker ids a walk's devices take in one document: suiteId -> ids, one for
+ * each node that has it (a copied node keeps its shared id). null where the
+ * browser can't make them (a page that is not on https).
  */
-export function singularizeCategoryName(value) {
-  const cleaned = clean(value);
-  if (!cleaned) return '';
-  const lower = cleaned.toLowerCase();
-  if (lower.length > 4 && lower.endsWith('ies')) return `${lower.slice(0, -3)}y`;
-  if (lower.length > 4 && /(ch|sh|x|s|z)es$/.test(lower)) return lower.slice(0, -2);
-  if (lower.length > 2 && lower.endsWith('s') && !/(ss|us|is)$/.test(lower)) return lower.slice(0, -1);
-  return lower;
+export async function walkMarkerIds(documentId, nodes) {
+  if (!globalThis.crypto?.subtle) return null;
+  const ids = new Map();
+  for (const node of nodes || []) {
+    const suiteId = node && node.node_type_id != null ? deviceIdOf(node) : null;
+    if (!suiteId) continue;
+    const own = ids.get(suiteId) || [];
+    own.push(await stableId('kalvoe-walk-marker', documentId, suiteId, own.length));
+    ids.set(suiteId, own);
+  }
+  return ids;
 }
 
 /**
@@ -603,10 +685,7 @@ export function matchCategories(nodeTypes, template, moduleId, { allowPlural = f
       continue;
     }
     if (allowPlural && name) {
-      const targetSingular = singularizeCategoryName(name);
-      const pluralMatches = targetSingular
-        ? categories.filter((c) => singularizeCategoryName(c.name) === targetSingular)
-        : [];
+      const pluralMatches = categories.filter((c) => sameCategoryName(c.name, name));
       if (pluralMatches.length === 1) {
         nameMatches.push({ nodeTypeId: type.id, categoryId: pluralMatches[0].id, name });
         continue;
@@ -714,15 +793,44 @@ function mergeFieldEditedText(priorMarker, fromWalk) {
   return { merged, suiteWalkBaseline: nextBaseline };
 }
 
+// Once a device has a Category in Survey, a send never changes it: its answers
+// belong to that Category's checklist (KAL-1005).
+function keptCategory(marker, fromWalk) {
+  if (!clean(marker.categoryId) || isWaitingMarker(marker)) return {};
+  const moduleId = marker.moduleId ?? fromWalk.moduleId;
+  const same = marker.categoryId === fromWalk.categoryId && moduleId === fromWalk.moduleId;
+  return {
+    categoryId: marker.categoryId,
+    moduleId,
+    libraryEntryId: marker.libraryEntryId ?? (same ? fromWalk.libraryEntryId : null),
+    ...(same && marker.libraryTypeEntryId == null ? {} : { libraryTypeEntryId: marker.libraryTypeEntryId ?? null }),
+  };
+}
+
 export function buildWalkMarkers(input) {
   const {
     nodes = [], nodeTypes = [], template, moduleId, categoryFor = {},
     pageSize, existingMarkers = {}, newId, entityId = null,
     now = new Date().toISOString(), outlineFor = null,
-    notes = [], mediaAssets = [], pageLocations = [],
+    notes = [], mediaAssets = [], pageLocations = [], keepWaiting = false,
+    // suiteId -> the ids its new markers take (walkMarkerIds), so two imports
+    // at the same moment write one marker and not two.
+    markerIds = null,
   } = input || {};
   const typeById = new Map((nodeTypes || []).map((t) => [t.id, t]));
-  const categoryById = new Map(categoriesOf(moduleOf(template, moduleId)).map((c) => [c.id, c]));
+  const categoriesByModule = new Map();
+  // Where a Category type goes: an id in `moduleId`, or { categoryId, moduleId }
+  // when the Template's Categories are split over its Modules.
+  const targetOf = (typeId) => {
+    const pick = categoryFor[typeId];
+    if (pick == null) return null;
+    const target = typeof pick === 'object' ? pick : { categoryId: pick, moduleId };
+    if (!categoriesByModule.has(target.moduleId)) {
+      categoriesByModule.set(target.moduleId, new Map(categoriesOf(moduleOf(template, target.moduleId)).map((c) => [c.id, c])));
+    }
+    const category = categoriesByModule.get(target.moduleId).get(target.categoryId);
+    return category ? { category, moduleId: target.moduleId } : null;
+  };
   const entity = resolveNextSurveyEntity(template?.entities, entityId);
   const lookupPageLocation = buildPageLocationLookup(pageLocations);
 
@@ -754,6 +862,16 @@ export function buildWalkMarkers(input) {
     bySuiteId.set(marker.suiteId, list);
   }
 
+  // Two imports at the same moment once put every device in twice. The second
+  // of two that are the same in everything goes; one that was worked on stays.
+  const doubles = [];
+  for (const node of nodes || []) {
+    const list = node ? bySuiteId.get(deviceIdOf(node)) : null;
+    if (!list || list.length < 2 || nodes.filter((other) => other && deviceIdOf(other) === deviceIdOf(node)).length > 1) continue;
+    const first = untouchedMarkerText(list[0].marker);
+    if (first) doubles.push(...list.slice(1).filter(({ marker }) => untouchedMarkerText(marker) === first).map(({ key }) => key));
+  }
+
   const markers = {};
   const missing = new Map();
   let added = 0;
@@ -765,18 +883,20 @@ export function buildWalkMarkers(input) {
     if (!node) continue;
     if (node.node_type_id == null) { defaultNodes += 1; continue; }
     const type = typeById.get(node.node_type_id);
-    const categoryId = categoryFor[node.node_type_id];
-    const category = categoryId != null ? categoryById.get(categoryId) : null;
-    if (!category) {
+    const target = targetOf(node.node_type_id);
+    const suiteId = deviceIdOf(node);
+    const settled = suiteId && (bySuiteId.get(suiteId) || []).some(({ marker }) => clean(marker.categoryId) && !isWaitingMarker(marker));
+    if (!target && !settled) {
       const entry = missing.get(node.node_type_id) || {
         nodeTypeId: node.node_type_id, name: clean(type?.name) || '', count: 0,
       };
       entry.count += 1;
       missing.set(node.node_type_id, entry);
-      continue;
+      if (!keepWaiting) continue;
     }
+    const category = target?.category || { id: waitingCategoryId(type), name: type?.name, libraryEntryId: type?.library_entry_id };
+    const aliases = (type?.aliases || []).map(clean).filter(Boolean);
 
-    const suiteId = clean(node.suite_device_id) || (node.id != null ? String(node.id) : null);
     const pageNumber = Number.isInteger(node.page_index) ? node.page_index + 1 : null;
     const page = pageNumber ? pageSize?.(pageNumber) : null;
     const point = page ? pageToPoint(node.x_pct, node.y_pct, page) : null;
@@ -799,8 +919,11 @@ export function buildWalkMarkers(input) {
     const fromWalk = {
       name: clean(node.title) || category.name || '',
       categoryId: category.id,
-      moduleId,
+      moduleId: target?.moduleId || WAITING_MODULE_ID,
       suiteId,
+      // What the sending app calls its Category, so a Template added later
+      // still finds this device, and the next send follows the same link.
+      ...(clean(type?.name) ? { suiteCategory: { name: clean(type.name), ...(aliases.length ? { aliases } : {}) } } : {}),
       libraryEntryId: clean(category.libraryEntryId) || clean(type?.library_entry_id) || null,
       ...typeLink(category, node),
       building: clean(node.building) || pageLoc?.building || null,
@@ -838,10 +961,16 @@ export function buildWalkMarkers(input) {
       markers[prior.key] = {
         ...prior.marker,
         ...fromWalk,
+        ...keptCategory(prior.marker, fromWalk),
         ...merged,
         ...(keepDescription ? { description: prior.marker.description } : {}),
         ...(nextNote !== undefined ? { note: nextNote } : {}),
-        suiteWalkBaseline: { ...suiteWalkBaseline, note: incomingNoteText || (clearedByJob ? '' : baselineNote) || '' },
+        suiteWalkBaseline: {
+          ...suiteWalkBaseline,
+          note: incomingNoteText || (clearedByJob ? '' : baselineNote) || '',
+          // The photos and voice notes already brought (deviceMedia.js).
+          ...(Array.isArray(priorBaseline?.media) ? { media: priorBaseline.media } : {}),
+        },
         checklistResponses: prior.marker.checklistResponses || {},
         pageNumber: keepSpot ? prior.marker.pageNumber : (bounds ? pageNumber : prior.marker.pageNumber ?? null),
         bounds: keepSpot ? prior.marker.bounds : (bounds || prior.marker.bounds || null),
@@ -851,7 +980,7 @@ export function buildWalkMarkers(input) {
       continue;
     }
 
-    const id = newId();
+    const id = markerIds?.get(suiteId)?.find((own) => !existingMarkers?.[own] && !markers[own]) || newId();
     if (!bounds) unplaced += 1;
     const note = {};
     if (incomingNoteText) note.text = incomingNoteText;
@@ -881,5 +1010,6 @@ export function buildWalkMarkers(input) {
     defaultNodes,
     unplaced,
     notInModule: [...missing.values()],
+    doubles,
   };
 }

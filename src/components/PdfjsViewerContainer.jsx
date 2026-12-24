@@ -100,7 +100,7 @@ import { createZoomGlide, retargetZoomGlide, stepZoomGlide } from '../utils/zoom
 import { PAGE_GLIDE_MS, startPageGlide } from '../utils/pageScrollGlide.js';
 import { pairedLeft } from '../utils/pageScrollGlide.js';
 import { pairedTiming } from '../utils/pageScrollGlide.js';
-import { FLY_SCROLL_MS, flyDurationMs, flyPanAt, isPointInBand } from '../utils/viewerFlyTo.js';
+import { FLY_SCROLL_MS, flyDurationMs, flyPanAt, isPointInBand, roomBelowPages } from '../utils/viewerFlyTo.js';
 import { isLiveFormWidgetTarget } from '../utils/formWidgetPointerTargets.js';
 import { isSelectionGrabPress } from '../hooks/useSelectionGrabHandoff.js';
 import {
@@ -3519,7 +3519,7 @@ const PdfjsViewerContainer = forwardRef(function PdfjsViewerContainer({
       // With strip room the bottom centring pad is part of the content too
       // (resolveVerticalPlacement), so the predicted scroll range matches.
       const total = height + padTopFor(sc) + (topRoomRef.current > 0 ? centerPadFor(sc) : 0);
-      return Math.max(0, total - containerHRef.current);
+      return Math.max(0, total - containerHRef.current + (Number(gesture.roomBelow) || 0));
     };
     // A finger resting beside a narrow page (fracX clamped to its edge) keeps
     // that gutter point under the finger on the phone instead of pulling the
@@ -6722,6 +6722,15 @@ const PdfjsViewerContainer = forwardRef(function PdfjsViewerContainer({
         y: topAt(i, s) + cy * s,
       });
       const band = { left: side.left, top: inset, width: bandW, height: bandH };
+      // The room the open phone Survey sheet adds under the pages
+      // (mobileSurveyPanel.css). Without it the fly put the page back to where
+      // the pages alone can scroll, and the mark stopped behind the sheet.
+      const content = contentRef.current;
+      const roomBelow = roomBelowPages({
+        scrollHeight: el.scrollHeight,
+        clientHeight: el.clientHeight,
+        pagesBottom: content ? content.offsetTop + content.offsetHeight : NaN,
+      });
 
       // Step 2: pan + zoom at once, on the live-zoom transform; one re-render
       // when it lands (commitGesture, through the zoom glide's own landing).
@@ -6753,6 +6762,7 @@ const PdfjsViewerContainer = forwardRef(function PdfjsViewerContainer({
           originContentY: p.y,
           currentCursorX: sx,
           currentCursorY: sy,
+          roomBelow,
         };
         // zoomGeneration contract: signal at zoom START, as every zoom does.
         cb.current.onZoomPhase?.('gesture-start', {

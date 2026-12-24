@@ -31,6 +31,21 @@
   align-items: center;
 }
 
+.survey-marker-place__gone {
+  display: flex;
+  grid-column: 1 / -1;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  font-size: var(--font-size-md, 13px);
+  color: var(--text-1);
+}
+
+.survey-marker-place__gone svg {
+  flex: none;
+  color: var(--warning);
+}
+
 .survey-marker-place__label {
   font-size: var(--font-size-sm);
   color: var(--text-3);

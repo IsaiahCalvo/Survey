@@ -589,9 +589,16 @@ leaves out a row it has no use for, never moves one:
 The word is "Export", never "Download", but for the job file.
 
 - **Share…** opens Document access: people by email with a role, then guest
-  links with an end date and an optional password.
-- **Send** opens one window: the file, its Project (or New project…), Cancel
-  and Send. It says "Sending…" in the button and shows a failure in the window.
+  links with an end date and an optional password. In Plot a job is shared
+  through its Project; New project… in that window shares one job on its own.
+- **Send** opens one window: the file, what to send (this document or the whole
+  project; Plot leaves it out, a job is always one document), its Project
+  ("No project" first, then yours, then New project…), Cancel and Send. It says
+  "Sending…" in the button and shows a failure in the window. A file sent with
+  no project is its sender's alone.
+- **Someone who can only view** (an invite as Viewer, or a public link) gets
+  Export PDF… and Print…, and with an invite the other files too. Share, Send
+  and the job file stay with the people who can edit.
 - **Export PDF…** opens one window: which pages, and Annotated, Flattened or
   Original where the app has them. It ends with the toast "Exported <file>". A copy
   with marks on a PDF the person brought is `X-annotated.pdf` (Survey,

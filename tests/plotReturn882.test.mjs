@@ -5,7 +5,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import JSZip from 'jszip';
-import { jobToWalk } from '../src/suite/jobPackage.js';
+import { jobPhotos, jobToWalk } from '../src/suite/jobPackage.js';
 import { importJobMarkups } from '../src/suite/jobMarkupImport.js';
 import { sendWalkToProject } from '../src/suite/walkthruHandoffRun.js';
 import { PLOT_JOB_META } from '../src/suite/walkthruHandoff.js';
@@ -72,9 +72,9 @@ async function project(...jobs) {
     },
   });
   const marker = (suiteId) => [...docs.values()].flatMap((doc) => Object.values(doc.markers)).find((m) => m.suiteId === suiteId);
-  const back = async ({ documentId = null, rpc, pageSizesOf = async () => () => PAGE } = {}) => {
+  const back = async ({ documentId = null, rpc, pageSizesOf = async () => () => PAGE, ...media } = {}) => {
     const documents = await readReturnDocuments({ client: client(rpc), projectId: 'p1', documentId, openDoc });
-    const blob = await buildPlotReturn({ client: client(rpc), projectId: 'p1', documents, libraryOf, templates: [template], pageSizesOf });
+    const blob = await buildPlotReturn({ client: client(rpc), projectId: 'p1', documents, libraryOf, templates: [template], pageSizesOf, ...media });
     if (!blob) return null;
     const zip = await JSZip.loadAsync(await blob.arrayBuffer());
     return { files: Object.keys(zip.files), pkg: JSON.parse(await zip.file('package.json').async('string')) };
@@ -173,4 +173,36 @@ test('a Project with no Plot Sheets goes the ordinary way, with no lookup', asyn
   const client = { rpc: () => { throw new Error('asked'); } };
   assert.equal(await findPlotJob({ client, projectId: 'p1', documents }), null);
   assert.equal(await buildPlotReturn({ client, projectId: 'p1', documents, libraryOf, templates: [], pageSizesOf: null }), null);
+});
+
+test('a photo taken in the field goes back on its device, once, and Plot\'s own do not (KAL-1005)', async () => {
+  const p = await project(plotJob());
+  const photo = (id, over = {}) => ({ id, kind: 'photo', path: `d/${id}.jpg`, mime: 'image/jpeg', size: 3, createdAt: '2026-12-24T10:00:00.000Z', ...over });
+  p.marker('job-1-cam-1').note = { text: 'Dome.', media: [
+    photo('field-1'), photo('from-plot', { sourceId: 'plot-photo', source: 'handoff' }), photo('from-walk', { sourceId: 'w', source: 'walkthru' }),
+    photo('clip', { kind: 'video', path: 'd/clip.mp4' }), photo('sign', { lineId: 'l', name: 'Signature' }),
+  ] };
+  p.named('B02').markers['new-1'] = added({ note: { media: [photo('field-2')] } });
+  const read = [];
+  const { files, pkg } = await p.back({ readMedia: async (ref) => { read.push(ref.id); return new Blob(['jpg']); } });
+  assert.deepEqual(read, ['field-1', 'field-2']);
+  assert.deepEqual(files.filter((name) => name !== 'media/'), ['media/field-1.jpg', 'media/field-2.jpg', 'package.json']);
+  assert.deepEqual(pkg.media.map(({ mediaId, kind, file, suiteId, capturedAt }) => ({ mediaId, kind, file, suiteId, capturedAt })), [
+    { mediaId: 'field-1', kind: 'photo', file: 'media/field-1.jpg', suiteId: 'job-1-cam-1', capturedAt: '2026-12-24T10:00:00.000Z' },
+    { mediaId: 'field-2', kind: 'photo', file: 'media/field-2.jpg', suiteId: 'new-1', capturedAt: '2026-12-24T10:00:00.000Z' },
+  ]);
+  assert.deepEqual(jobPhotos(pkg).map((entry) => entry.suiteId), ['job-1-cam-1', 'new-1']);
+  const [device] = pkg.items;
+  assert.deepEqual([device.suiteId, device.mediaIds], ['job-1-cam-1', ['field-1']]);
+  assert.ok(!('tag' in device) && !('position' in device) && !('notes' in device), 'only the photo is new');
+});
+
+test('photos that do not fit are left out in words, and the rest go (KAL-1005)', async () => {
+  const p = await project(plotJob());
+  const mb = 1024 * 1024;
+  p.marker('job-1-cam-1').note = { media: ['a', 'b', 'c'].map((id) => ({ id, kind: 'photo', path: `d/${id}.jpg`, size: id === 'b' ? 141 * mb : 3 })) };
+  const said = [];
+  const { pkg } = await p.back({ readMedia: async (ref) => (ref.id === 'c' ? null : new Blob(['jpg'])), onMediaLeftOut: (words) => said.push(words) });
+  assert.deepEqual(pkg.media.map((entry) => entry.mediaId), ['a']);
+  assert.deepEqual(said, ['1 photo did not fit in one send, so it was left out. 1 photo could not be read, so it was left out.']);
 });
