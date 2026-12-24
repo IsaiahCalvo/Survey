@@ -6,7 +6,7 @@ import { APP_PRICES } from '../pricing.mjs';
 
 export const SITE = 'https://kalvoe.com';
 export const S = '/kal-voe/static/';
-export const MAIL_TO = 'isaiahcalvo123@gmail.com';
+export const MAIL_TO = 'support@kalvoe.com';
 export const MAIL = 'mailto:' + MAIL_TO;
 const YEAR = 2026;
 // suite.css and suite.js keep one name, so each page asks for them with a
