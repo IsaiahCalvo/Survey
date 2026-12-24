@@ -266,21 +266,28 @@ function PdfjsTextLayer({ pdf, pageNumber, scale, rotation = 0, interactive = fa
         onTextAvailability?.(pageNumber, textContent);
         if (cancelled || !ref.current) return;
         const viewport = page.getViewport({ scale, rotation: page.rotate + rotation });
-        el.innerHTML = '';
+        // Laid out in a layer outside the page, then moved in whole. pdf.js
+        // measures each run on a canvas that is in the page, so with the runs
+        // going into the page too, every measure restyled the page first:
+        // 14 s of a frozen page for 33 sheets (KAL-1002).
+        const outside = el.cloneNode(false);
         // pdf.js positions glyphs using this CSS var; it must equal viewport.scale.
-        el.style.setProperty('--scale-factor', String(scale));
-        el.style.width = `${Math.floor(viewport.width)}px`;
-        el.style.height = `${Math.floor(viewport.height)}px`;
+        outside.style.setProperty('--scale-factor', String(scale));
         // Fed a slice per task: measuring every glyph run of a page in one
         // task held the page (~1 s a page on a slow PC).
         // Slices wait while the viewer moves too: laying out a page's text
         // mid-scroll cost ~1 s of frames per 3 s of scrolling (36-sheet set).
         task = new pdfjsLib.TextLayer({
           textContentSource: textContentInSlices(textContent, { waitForStill: () => whenViewerStill(scroller) }),
-          container: el,
+          container: outside,
           viewport,
         });
         await task.render();
+        if (cancelled || !ref.current) return;
+        // The size, the turn and the variables pdf.js wrote on it.
+        el.setAttribute('style', outside.getAttribute('style') || '');
+        el.setAttribute('data-main-rotation', outside.getAttribute('data-main-rotation') || '0');
+        el.replaceChildren(...outside.childNodes);
         if (!cancelled) built = textContent;
       } catch { /* cancelled or unsupported render — ignore */ }
     };

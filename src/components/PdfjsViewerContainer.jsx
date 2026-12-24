@@ -709,7 +709,7 @@ const PdfPageCanvas = memo(function PdfPageCanvas({ pdf, pageIndex, pageW, pageH
     // whole set on screen at once never holds up this thread. True once the
     // page is dealt with; false leaves it to the draw below.
     const drawFar = async () => {
-      const scale = farRasterScale(pageW, pageH, want);
+      const scale = farRasterScale(pageW, pageH, want, DPR);
       if (!scale || !farDraws?.canDraw(pdf, pageIndex)) return false;
       const t0 = performance.now();
       const thumbScale = thumbRasterScale(pageW, pageH);
@@ -7805,7 +7805,8 @@ const PdfjsViewerContainer = forwardRef(function PdfjsViewerContainer({
               scrollerRef={scrollerRef}
               isMobileSurface={isMobileSurface}
             />
-            {(textSelectionLayerActive || panTextHoverSelect) && pageTextIsPickable(s.w, s.h, scale, isMobileSurface) && (
+            {(textSelectionLayerActive || panTextHoverSelect)
+              && pageTextIsPickable(s.w, s.h, scale, { isPhone: isMobileSurface, asked: textSelectionLayerActive }) && (
               <PdfjsTextLayer
                 pdf={pdfRef.current}
                 pageNumber={i + 1}

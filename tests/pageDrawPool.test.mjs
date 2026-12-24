@@ -125,14 +125,20 @@ test('a small page is drawn at the next step up; a page big enough to read is no
   assert.equal(farRasterScale(w, h, 400 / w), 512 / w);
   assert.equal(farRasterScale(w, h, 900 / w), 1024 / w);
   assert.equal(farRasterScale(w, h, 1100 / w), 0);
+  assert.equal(farRasterScale(w, h, 1100 / w, 2), 2048 / w, 'half that size on a sharp screen');
+  assert.equal(farRasterScale(w, h, 2100 / w, 2), 0);
   assert.equal(farRasterScale(0, 0, 1), 0);
 });
 
 test('a sheet in a whole set grid gets no text layer; a page fitted to a phone does', () => {
-  assert.equal(pageTextIsPickable(3024, 2160, 0.04), false);
-  assert.equal(pageTextIsPickable(3024, 2160, 0.3), true);
-  assert.equal(pageTextIsPickable(612, 792, 0.3), false);
-  assert.equal(pageTextIsPickable(612, 792, 0.45, true), true);
+  const sheet = (scale, options) => pageTextIsPickable(3024, 2160, scale, options);
+  assert.equal(sheet(0.04), false, 'whole set');
+  assert.equal(sheet(0.2), false, 'two sheets side by side: 8 pt words are under 2 px');
+  assert.equal(sheet(0.2, { asked: true }), true, 'the Text Select tool still gets them');
+  assert.equal(sheet(0.04, { asked: true }), false);
+  assert.equal(sheet(0.3), true, 'one sheet fitted to the window');
+  assert.equal(pageTextIsPickable(612, 792, 0.5), true, 'a letter page at half size');
+  assert.equal(pageTextIsPickable(612, 792, 0.45, { isPhone: true }), true);
 });
 
 test('a page says which file it comes from, and blank paper comes from none', () => {

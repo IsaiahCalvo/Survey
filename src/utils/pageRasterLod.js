@@ -103,14 +103,19 @@ export function thumbRasterScale(pageW, pageH, longSide = THUMB_LONG_SIDE) {
 // by the page drawing workers (utils/pageDrawPool.js), at the next step up:
 // a page costs the same to draw at any size, and zooming within a step then
 // only shrinks the bitmap it has.
-export const FAR_DRAW_LONG_SIDES = [THUMB_LONG_SIDE, 512, 1024];
+// 2048 is for screens with two device pixels to a point: the page is as small
+// there as at 1024 on a plain one.
+export const FAR_DRAW_LONG_SIDES = [THUMB_LONG_SIDE, 512, 1024, 2048];
+const FAR_DRAW_MAX_CSS_SIDE = 1024;
 
 // Raster scale to draw a far-out page at, or 0 when `want` (device px per
 // point) is too sharp for a far draw.
-export function farRasterScale(pageW, pageH, want) {
+export function farRasterScale(pageW, pageH, want, dpr = 1) {
   const side = Math.max(Number(pageW) || 0, Number(pageH) || 0);
   if (!(side > 0) || !(Number(want) > 0)) return 0;
-  const long = FAR_DRAW_LONG_SIDES.find((step) => step >= want * side * 0.999);
+  const wanted = want * side * 0.999;
+  if (wanted > FAR_DRAW_MAX_CSS_SIDE * Math.max(1, Number(dpr) || 1)) return 0;
+  const long = FAR_DRAW_LONG_SIDES.find((step) => step >= wanted);
   return long ? long / side : 0;
 }
 
@@ -143,11 +148,14 @@ export function planThumbPrefetch(sizes, { focus = 0, maxBytes = Infinity, skip 
 }
 
 /**
- * Whether a page is shown big enough to pick its words. A sheet in a whole set
- * grid is not, and laying out the words of 99 sheets nobody can read held the
- * page for 27 s (KAL-1002). A phone fits a whole sheet in less.
+ * Whether a page is shown big enough to pick its words: half size, or this
+ * long on its longest side. A sheet in a whole set grid is neither, and laying
+ * out the words of 99 sheets nobody can read held the page for 27 s
+ * (KAL-1002). The Text Select tool asks for words, so it gets them on smaller
+ * pages than Pan does. A phone fits a whole sheet in less.
  */
-export function pageTextIsPickable(pageW, pageH, scale, isPhone = false) {
-  const side = Math.max(Number(pageW) || 0, Number(pageH) || 0) * (Number(scale) || 0);
-  return side >= (isPhone ? 160 : 400);
+export function pageTextIsPickable(pageW, pageH, scale, { isPhone = false, asked = false } = {}) {
+  const k = Number(scale) || 0;
+  if (k >= 0.5) return true;
+  return Math.max(Number(pageW) || 0, Number(pageH) || 0) * k >= (isPhone ? 160 : asked ? 400 : 800);
 }
