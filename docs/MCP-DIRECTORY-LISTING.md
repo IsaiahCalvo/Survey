@@ -22,7 +22,7 @@ drifts from those, those two win — fix this note.
 | Docs | https://surveytool.app/auth.md |
 | Category | Productivity / Construction / PDF |
 | Auth | OAuth 2.1 (authorization code + PKCE); dynamic client registration on |
-| Contact | isaiahcalvo123@gmail.com |
+| Contact | support@kalvoe.com |
 
 **One-line description**
 
