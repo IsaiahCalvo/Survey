@@ -1,4 +1,5 @@
 import { configOfRow, isTemplateChangedError, mergeTemplateConfig, sameTemplateContent } from '../services/templateMerge.js';
+import { isNetworkFailure } from '../services/offlineDocuments.js';
 import { templateFingerprint } from '../utils/surveyTemplateBinding.js';
 import { parkForeignLocalExcelPath, sharedFromRow, unparkLocalExcelPath } from '../services/sharedTemplates.js';
 
@@ -110,9 +111,13 @@ const configOf = (template) => {
  * again. `onMerged(names)` hears which templates also held someone else's
  * changes. A template with no base (a new one) is saved as it is.
  *
+ * `offline`: `{ mustWait(rowIds), queue(entries) }`. With no connection the
+ * changed templates wait on this device, with what they started from, and are
+ * sent later by the same rules (services/offlineLibrary.js).
+ *
  * Answers the owner's rows, or null when nothing had to be saved.
  */
-export async function persistTemplateSnapshot({ ownerId, templates, persist, bases = null, readRows = null, onMerged = null }) {
+export async function persistTemplateSnapshot({ ownerId, templates, persist, bases = null, readRows = null, onMerged = null, offline = null }) {
   if (typeof persist !== 'function') {
     throw new TypeError('Template snapshot persistence function is required.');
   }
@@ -124,6 +129,18 @@ export async function persistTemplateSnapshot({ ownerId, templates, persist, bas
   const entries = payload.map((entry, index) => ({ entry, from: readRows ? baseOf(index) : null }))
     .filter(({ entry, from }) => !from || !sameTemplateContent(entry.config, from.base));
   if (payload.length > 0 && entries.length === 0) return null;
+
+  if (offline) {
+    const keepHere = () => offline.queue(entries.map(({ entry, from }) => (
+      { id: entry.supabase_id, name: entry.name, config: entry.config, base: from?.base || null, raw: from?.raw || null })));
+    if (offline.mustWait(entries.map(({ entry }) => entry.supabase_id))) return keepHere();
+    try {
+      return await persistTemplateSnapshot({ ownerId, templates, persist, bases, readRows, onMerged });
+    } catch (err) {
+      if (!isNetworkFailure(err)) throw err;
+      return keepHere();
+    }
+  }
 
   const changedIds = entries.filter(({ from }) => from).map(({ entry }) => entry.supabase_id);
   for (let attempt = 1; ; attempt += 1) {

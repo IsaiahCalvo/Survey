@@ -16,8 +16,8 @@ test('template refetch rejects instead of representing a failed read as an empty
 test('boot document/template loads consume rejection after preserving hook error state', () => {
   assert.match(hook, /void loadDocuments\(\{ coalesce: true, initialScopeKey: documentScopeKey \}\)\.catch\(\(\) => undefined\);/);
   assert.match(hook, /void loadTemplates\(\{ coalesce: true, initialScopeKey: templateScopeKey \}\)\.catch\(\(\) => undefined\);/);
-  assert.match(hook, /refetch: \(\) => loadDocuments\(\{ coalesce: false \}\)/);
-  assert.match(hook, /refetch: \(\) => loadTemplates\(\{ coalesce: false \}\)/);
+  assert.match(hook, /refetch: \(\) => [\s\S]{0,220}: loadDocuments\(\{ coalesce: false \}\)/);
+  assert.match(hook, /refetch: \(\) => [\s\S]{0,160}: loadTemplates\(\{ coalesce: false \}\)/);
 });
 
 test('template persistence advances its baseline only from a successful atomic snapshot result', () => {

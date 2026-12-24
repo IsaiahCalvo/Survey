@@ -36,17 +36,19 @@
       stores: {
         'survey-annotation-outbox-v2': ['pending', 'quarantined'],
         'survey-media-uploads': ['queued'],
+        'survey-pending-uploads-v1': ['files'],
         'survey-device-files-v1': ['meta'],
         'survey-agent': ['waiting']
       },
-      keys: /^survey\.templatesDraft\./
+      keys: /^survey\.(?:templatesDraft|offlineLibrary)\./
     },
     walkthru: {
       stores: {
         'walkthru-pending-media': ['media'],
         'walkthru-pending-recordings': ['recordings'],
         'walkthru-recording-chunks': ['takes'],
-        'walkthru-device-files': ['files']
+        'walkthru-device-files': ['files'],
+        'walkthru-new-walks': ['walks']
       },
       keys: /^walkthru:(?:pending-|comment-outbox:)|^walkthrough:[^:]+:(?:node:[^:]+:(?:title|notes)|notes)$/
     },

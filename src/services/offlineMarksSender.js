@@ -47,12 +47,14 @@ export function noteUnsentMarks(actorId, documentId) {
   setEntry(actorId, documentId, { copy: false, sha: '' });
 }
 
-/** The document opened from its kept copy: its marks belong to that file. */
-export async function noteOfflineCopyOpen(actorId, documentId, store = offlineDocuments()) {
+/** The document opened from its kept copy: its marks belong to that file.
+ *  `knownSha`: the file's fingerprint, for one only this device has yet. */
+export async function noteOfflineCopyOpen(actorId, documentId, store = offlineDocuments(), knownSha = '') {
   if (!actorId || !documentId) return;
   const before = unsentDocuments(actorId)[documentId];
   if (before?.copy && before.sha) return;
-  setEntry(actorId, documentId, { copy: true, sha: '' }); // at once: a quit can follow
+  setEntry(actorId, documentId, { copy: true, sha: knownSha || '' }); // at once: a quit can follow
+  if (knownSha) return;
   try {
     const sha = await keptCopySha(actorId, documentId, store);
     if (sha && unsentDocuments(actorId)[documentId]) setEntry(actorId, documentId, { copy: true, sha });

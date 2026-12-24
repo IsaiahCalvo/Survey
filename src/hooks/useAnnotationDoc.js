@@ -67,6 +67,7 @@ import { isFeatureOn } from '../featureFlags.js';
 import { showToast } from '../utils/toast';
 import { offlineDocuments, isNetworkFailure, openedFromUnverifiedCopy, unverifiedCopySha, forgetUnverifiedCopy, holdOfflineCopy, heldOfflineCopy, heldOfflineCopySha, releaseOfflineCopy, OFFLINE_COPY_OPENED_EVENT } from '../services/offlineDocuments.js';
 import { isDeviceDocumentId } from '../services/deviceFiles.js';
+import { isDocumentWaiting, readWaiting, subscribeWaiting } from '../services/offlineLibrary.js';
 import { noteUnsentMarks, noteOfflineCopyOpen, forgetUnsentMarks } from '../services/offlineMarksSender.js';
 import { sealCutoverIfCovered } from '../services/legacyCutoverSeal.js';
 import { loadAllNonSurveyMarkerAnnotations } from '../services/annotationCloudSync.js';
@@ -608,7 +609,7 @@ export function useAnnotationDoc({
       });
     };
     scheduleOfflineRetry = () => {
-      if (cancelled || offlineRetryTimer) return;
+      if (cancelled || offlineRetryTimer || waitsToBeSent()) return;
       const retries = offlineOpenRef.current.retries || 0;
       offlineOpenRef.current = { ...offlineOpenRef.current, retries: retries + 1 };
       offlineRetryTimer = setTimeout(() => {
@@ -616,7 +617,11 @@ export function useAnnotationDoc({
         tryServerAgain();
       }, Math.min(OFFLINE_RETRY_MAX_MS, OFFLINE_RETRY_BASE_MS * (2 ** retries)));
     };
+    // Added with no connection and not on the server yet (KAL-997): its marks
+    // stay here until it is; the send says when (below).
+    const waitsToBeSent = () => isDocumentWaiting(userId, documentId);
     const reconnectNow = () => {
+      if (waitsToBeSent()) return;
       // Held: only the server showing the held file again releases it.
       if (openedFromUnverifiedCopy(documentId) || heldOfflineCopy(documentId)) tryServerAgain();
       else reopenOnline();
@@ -644,6 +649,16 @@ export function useAnnotationDoc({
       globalThis.addEventListener(OFFLINE_COPY_OPENED_EVENT, onUnverifiedCopy);
     }
 
+    let stopWaitingWatch = null;
+    if (onBackOnline && waitsToBeSent()) {
+      stopWaitingWatch = subscribeWaiting(() => {
+        if (cancelled || waitsToBeSent()) return;
+        stopWaitingWatch?.();
+        stopWaitingWatch = null;
+        onBackOnline();
+      });
+    }
+
     (async () => {
       let handle;
       // Only a kept document, with the flag on, and only once the server
@@ -657,7 +672,7 @@ export function useAnnotationDoc({
           // A hold opens on the device even with the copy gone (removed, or
           // cleared by a sign-out): its offline marks must never be sent
           // onto the newer file until the person chooses to move them.
-          openLocal = heldOfflineCopy(documentId)
+          openLocal = waitsToBeSent() || heldOfflineCopy(documentId)
             || (offlineDocuments().isPinned(userId, documentId)
               && (globalThis.navigator?.onLine === false || offlineOpenRef.current.networkFailed
                 || openedFromUnverifiedCopy(documentId)));
@@ -872,7 +887,8 @@ export function useAnnotationDoc({
       if (openLocal && !deviceOnly) {
         openedLocal = true;
         // Sent from Home too, if this document is not opened again online.
-        void noteOfflineCopyOpen(userId, documentId);
+        void noteOfflineCopyOpen(userId, documentId, undefined,
+          readWaiting(userId).documents[documentId]?.row.content_sha256);
         if (backOnline) {
           reconnectNow();
         } else if (globalThis.navigator?.onLine !== false) {
@@ -1226,6 +1242,7 @@ export function useAnnotationDoc({
       if (retryTimer) clearTimeout(retryTimer);
       if (offlineRetryTimer) clearTimeout(offlineRetryTimer);
       if (onBackOnline) globalThis.removeEventListener?.('online', onBackOnline);
+      stopWaitingWatch?.();
       if (onUnverifiedCopy) globalThis.removeEventListener?.(OFFLINE_COPY_OPENED_EVENT, onUnverifiedCopy);
       setOfflineCopy(false);
       setEditBlocked(null);

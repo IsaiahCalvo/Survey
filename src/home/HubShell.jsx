@@ -25,6 +25,8 @@ import { exitMs } from '../utils/motion.js';
 import Expander from '../components/Expander.jsx';
 import { docsNavCountPlacement, nextDocsNavOpen, readDocsNavOpen, writeDocsNavOpen } from './homeLibrary.js';
 import { accountDisplayName } from './accountName.js';
+import { useWaitingLibrary } from '../hooks/useWaitingLibrary.js';
+import { NOTHING_WAITING } from '../services/offlineLibrary.js';
 
 const IS_MAC = typeof navigator !== 'undefined'
   && /(Mac|iPhone|iPod|iPad)/i.test(`${navigator.platform || ''} ${navigator.userAgent || ''}`);
@@ -286,7 +288,8 @@ export const ProfileMenu = ({ userName, userMeta, showArchive = false, showShort
   // "Synced" stayed up the whole time a device was offline, the only steady
   // place Home says how its saves are going.
   const online = useBrowserOnline();
-  const resolvedMeta = userMeta || `${online ? 'Synced' : 'Offline'} · ${tierLabelFromAuth(auth?.tier)}`;
+  const saving = useWaitingLibrary(user?.id) !== NOTHING_WAITING;
+  const resolvedMeta = userMeta || `${!online ? 'Offline' : saving ? 'Saving…' : 'Synced'} · ${tierLabelFromAuth(auth?.tier)}`;
   // Whether the menu is open lives in SurveyHub when it provides it: the
   // loading screen and the loaded list are two different shells, so a menu
   // opened while the list was still loading closed the moment it arrived.

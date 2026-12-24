@@ -36,11 +36,18 @@ import { openSourceHeadStarts, openSourceCacheStamp } from '../services/openSour
 import { requestR2PdfLink, downloadPdfFromR2 } from '../services/pdfR2Source.js';
 import { retryStorageRead } from '../services/storageRetry.js';
 import { canReachServer, readUnlessServerGone } from '../utils/serverReachable.js';
-import { bindLibraryListCacheToAuth } from './libraryListCache.js';
+import { bindLibraryListCacheToAuth, readLibraryListCache } from './libraryListCache.js';
 import { bindLocalFileLinksToAuth } from '../services/localFileLink.js';
 import { bindDesktopFileAccount } from '../services/desktopFileAccount.js';
 import { pageThumbStore } from '../services/pageThumbStore.js';
 import { useLibraryListCache } from './useLibraryListCache.js';
+import { useSentRows, useWaitingLibrary } from './useWaitingLibrary.js';
+import {
+  isDocumentWaiting, isTemplateWaiting, patchWaitingDocument, queueProjectRename, queueTemplates,
+  readWaiting, waitingDocumentByPath, withWaitingDocuments, withWaitingProjects, withWaitingTemplates,
+} from '../services/offlineLibrary.js';
+import { planEditsTemplates } from '../utils/templatePlan.js';
+import { pendingUploadFiles } from '../services/pendingUploadFiles.js';
 import { readLibraryRows, readLibraryIdChunks, sortLibraryRows } from './libraryPagination.js';
 
 // The device PDF cache follows the signed-in account: emptied on sign-out,
@@ -125,6 +132,8 @@ export async function downloadCachedCloudPdf(filePath, { actorId = undefined } =
       resolvedActor = null;
     }
   }
+  const waitingPdf = await readWaitingPdf(resolvedActor, filePath);
+  if (waitingPdf) return waitingPdf;
   return storageDownloads(supabase).read(resolvedActor, filePath, () => readPdfThroughCache({
     cache: pdfByteCache(),
     actorId: resolvedActor,
@@ -167,6 +176,24 @@ const withTimeout = (promise, ms) => Promise.race([
   new Promise((resolve) => setTimeout(resolve, ms)),
 ]);
 
+// A write that should wait on this device when there is no connection
+// (services/offlineLibrary.js): a Wi-Fi with no internet answers nothing, so
+// it gives up as soon as the server is known to be out of reach. One that
+// lands after all is harmless: what waits is matched by id and merged.
+const orServerGone = (write) => (globalThis.navigator?.onLine === false
+  ? Promise.reject(new TypeError('Failed to fetch'))
+  : readUnlessServerGone(write, {
+    check: (timeoutMs) => canReachServer(import.meta.env.VITE_SUPABASE_URL, { timeoutMs }),
+  }));
+const NO_ROOM = 'This device has no room to keep it until you’re back online.';
+
+// A PDF added with no connection is only on this device until it is sent.
+const readWaitingPdf = async (userId, filePath) => {
+  const row = waitingDocumentByPath(userId, filePath);
+  const bytes = row ? await pendingUploadFiles().read(userId, row.id).catch(() => null) : null;
+  return bytes ? new Blob([bytes], { type: 'application/pdf' }) : null;
+};
+
 const isSupabaseNotFoundError = (error) => {
   if (!error) return false;
 
@@ -200,6 +227,11 @@ export const useProjects = ({ listCache = false } = {}) => {
     enabled: listCache, userId: user?.id, kind: 'projects', scopeKey: projectScopeKey,
     loadedScopeKey: loadedProjectScopeKey, rows: projects, setRows: setProjects,
   });
+  // `projects` is what the server gave; what still waits to be sent is laid
+  // over it (KAL-997).
+  const waiting = useWaitingLibrary(user?.id);
+  const visibleProjects = useMemo(() => withWaitingProjects(projects, waiting), [projects, waiting]);
+  useSentRows(user?.id, 'projects', setProjects);
 
   useEffect(() => {
     if (restoringStoredSession) return;
@@ -287,7 +319,7 @@ export const useProjects = ({ listCache = false } = {}) => {
       if (!isCurrentRequest()) return [];
       setProjects(projectsData);
       setError(null);
-      return projectsData; // Return the data so callers can use it immediately
+      return withWaitingProjects(projectsData, readWaiting(user.id)); // Return the data so callers can use it immediately
     } catch (err) {
       if (!isCurrentRequest()) return [];
       setError(err.message);
@@ -304,11 +336,11 @@ export const useProjects = ({ listCache = false } = {}) => {
     if (!user || !isSupabaseAvailable()) return;
 
     try {
-      const { data, error } = await supabase
+      const { data, error } = await orServerGone(() => supabase
         .from('projects')
         .insert({ user_id: user.id, ...projectData })
         .select()
-        .single();
+        .single());
 
       if (error) throw error;
       setProjects((current) => [data, ...current]);
@@ -322,37 +354,50 @@ export const useProjects = ({ listCache = false } = {}) => {
   // `expectedName`: write only if the row still has the name this screen
   // showed, so a stale tab can't silently undo a rename made elsewhere
   // (tester report #1889). No row back means the name moved on.
+  // With no connection a rename waits on this device; so does one of a
+  // project that still has work waiting, which it would otherwise overtake.
   const updateProject = async (id, updates, { expectedName } = {}) => {
+    const renameLater = () => {
+      if (!queueProjectRename(user.id, { id, name: updates.name, base: expectedName })) throw new Error(NO_ROOM);
+      return { id, name: updates.name, waiting_to_send: true };
+    };
+    const canWait = Boolean(user?.id) && typeof expectedName === 'string' && typeof updates?.name === 'string';
+    if (canWait && (globalThis.navigator?.onLine === false || readWaiting(user.id).projects[id])) return renameLater();
     try {
-      let query = supabase
-        .from('projects')
-        .update(updates)
-        .eq('id', id);
-      if (typeof expectedName === 'string') query = query.eq('name', expectedName);
-      const answer = typeof expectedName === 'string'
-        ? await query.select().maybeSingle()
-        : await query.select().single();
-      const { data, error } = answer;
-
-      if (error) throw writeRefusedError(answer);
-      if (!data && typeof expectedName === 'string') {
-        // No row back: either the name moved on, or the row rules refused
-        // this person's write (a viewer, #2492). The name still matching
-        // means it was refused.
-        const { data: current } = await supabase.from('projects').select('name').eq('id', id).maybeSingle();
-        if (current && current.name === expectedName) throw noEditAccessError('project');
-      }
-      if (!data) {
-        const changed = new Error('This project was renamed somewhere else.');
-        changed.code = 'PROJECT_NAME_CHANGED';
-        throw changed;
-      }
-      setProjects((current) => current.map((p) => (p.id === id ? data : p)));
-      return data;
+      return await (canWait ? orServerGone(() => writeProject(id, updates, { expectedName })) : writeProject(id, updates, { expectedName }));
     } catch (err) {
+      if (canWait && isNetworkFailure(err)) return renameLater();
       setError(err.message);
       throw err;
     }
+  };
+
+  const writeProject = async (id, updates, { expectedName }) => {
+    let query = supabase
+      .from('projects')
+      .update(updates)
+      .eq('id', id);
+    if (typeof expectedName === 'string') query = query.eq('name', expectedName);
+    const answer = typeof expectedName === 'string'
+      ? await query.select().maybeSingle()
+      : await query.select().single();
+    const { data, error } = answer;
+
+    if (error) throw writeRefusedError(answer);
+    if (!data && typeof expectedName === 'string') {
+      // No row back: either the name moved on, or the row rules refused
+      // this person's write (a viewer, #2492). The name still matching
+      // means it was refused.
+      const { data: current } = await supabase.from('projects').select('name').eq('id', id).maybeSingle();
+      if (current && current.name === expectedName) throw noEditAccessError('project');
+    }
+    if (!data) {
+      const changed = new Error('This project was renamed somewhere else.');
+      changed.code = 'PROJECT_NAME_CHANGED';
+      throw changed;
+    }
+    setProjects((current) => current.map((p) => (p.id === id ? data : p)));
+    return data;
   };
 
   const deleteProject = async (id) => {
@@ -368,7 +413,7 @@ export const useProjects = ({ listCache = false } = {}) => {
   };
 
   return {
-    projects,
+    projects: visibleProjects,
     loading,
     initialLoading,
     showingCached,
@@ -376,7 +421,9 @@ export const useProjects = ({ listCache = false } = {}) => {
     createProject,
     updateProject,
     deleteProject,
-    refetch: fetchProjects,
+    // With no connection a read only sits in retries: the list here stands.
+    refetch: () => (globalThis.navigator?.onLine === false && user?.id
+      ? Promise.resolve(withWaitingProjects(projects, readWaiting(user.id))) : fetchProjects()),
   };
 };
 
@@ -446,12 +493,16 @@ export const useDocuments = (projectId = null, { enabled = true, listCache = fal
   }, [useKeptRows, documentScopeKey]);
 
   const keptRows = useKeptRows && kept?.scope === documentScopeKey ? kept.rows : null;
+  const waiting = useWaitingLibrary(enabled ? user?.id : null);
+  useSentRows(enabled ? user?.id : null, 'documents', setDocuments, (row) => !projectId || row.project_id === projectId);
   const visibleDocuments = useMemo(() => {
-    if (!keptRows?.length) return documents;
-    const listed = new Set(documents.map(({ id }) => id));
-    return [...documents, ...keptRows.filter((row) =>
-      !listed.has(row.id) && (!projectId || row.project_id === projectId))];
-  }, [documents, keptRows, projectId]);
+    const rows = withWaitingDocuments(documents, waiting, projectId);
+    if (!keptRows?.length) return rows;
+    const listed = new Set(rows.map(({ id }) => id));
+    // One that waits to be sent is above, or on its way to Archive.
+    return [...rows, ...keptRows.filter((row) =>
+      !listed.has(row.id) && !waiting.documents[row.id] && (!projectId || row.project_id === projectId))];
+  }, [documents, keptRows, projectId, waiting]);
 
   // KAL-280 — same as projects: a document restored from Archive reappears
   // here without waiting for a remount. Not coalesced, because the archive
@@ -649,7 +700,7 @@ export const useDocuments = (projectId = null, { enabled = true, listCache = fal
       setDocuments(merged);
       setError(null);
       setNetworkUnavailable(false);
-      return merged;
+      return withWaitingDocuments(merged, readWaiting(user.id), projectId);
     } catch (err) {
       if (!isCurrentRequest()) return [];
       setError(err.message);
@@ -697,6 +748,12 @@ export const useDocuments = (projectId = null, { enabled = true, listCache = fal
   };
 
   const updateDocument = async (id, updates) => {
+    // Not on the server yet: the change goes along with it.
+    if (user?.id && isDocumentWaiting(user.id, id)) {
+      const row = patchWaitingDocument(user.id, id, updates);
+      if (!row) throw new Error(NO_ROOM);
+      return row;
+    }
     try {
       const answer = await supabase
         .from('documents')
@@ -752,7 +809,8 @@ export const useDocuments = (projectId = null, { enabled = true, listCache = fal
     updateDocument,
     deleteDocument,
     updateLastOpened,
-    refetch: () => loadDocuments({ coalesce: false }),
+    refetch: () => (globalThis.navigator?.onLine === false && user?.id
+      ? Promise.resolve(withWaitingDocuments(documents, readWaiting(user.id), projectId)) : loadDocuments({ coalesce: false })),
   };
 };
 
@@ -761,7 +819,7 @@ export const useDocuments = (projectId = null, { enabled = true, listCache = fal
 // ============================================
 
 export const useTemplates = ({ listCache = false } = {}) => {
-  const { user, restoringStoredSession } = useAuth();
+  const { user, tier, restoringStoredSession } = useAuth();
   const [templates, setTemplates] = useState([]);
   const templatesStateRef = useRef(templates);
   templatesStateRef.current = templates;
@@ -778,6 +836,10 @@ export const useTemplates = ({ listCache = false } = {}) => {
     enabled: listCache, userId: user?.id, kind: 'templates', scopeKey: templateScopeKey,
     loadedScopeKey: loadedTemplateScopeKey, rows: templates, setRows: setTemplates,
   });
+  const waiting = useWaitingLibrary(user?.id);
+  const visibleTemplates = useMemo(() => withWaitingTemplates(templates, waiting, user?.id), [templates, waiting, user?.id]);
+  // A template shared with me keeps its "shared with me" mark.
+  useSentRows(user?.id, 'templates', setTemplates);
 
   useEffect(() => {
     if (restoringStoredSession) return;
@@ -881,7 +943,7 @@ export const useTemplates = ({ listCache = false } = {}) => {
       if (!isCurrentRequest()) return [];
       setTemplates(rows);
       setError(null);
-      return rows;
+      return withWaitingTemplates(rows, readWaiting(user.id), user.id);
     } catch (err) {
       if (!isCurrentRequest()) return [];
       setError(err.message);
@@ -894,20 +956,44 @@ export const useTemplates = ({ listCache = false } = {}) => {
     }
   };
 
+  // Template saves with no connection wait on this device and go on top of
+  // what the server holds by then (KAL-997). A template that already has work
+  // waiting keeps going that way, so a newer edit never overtakes an older one.
+  // `entries`: [{ id, name, config, base, raw }]. Answers the list as it now
+  // reads.
+  // The viewer's own copy of this list is empty after a start with no
+  // connection; the one Home keeps on the device is not.
+  const templatesHere = () => (templatesStateRef.current?.length
+    ? templatesStateRef.current : readLibraryListCache(user?.id, 'templates') || []);
+  const waitingTemplatesNow = () => withWaitingTemplates(templatesHere(), readWaiting(user?.id), user?.id);
+  const saveTemplatesLater = (entries) => {
+    const shared = new Set(templatesHere().filter(isSharedTemplateRow).map((row) => row.id));
+    const kept = queueTemplates(user.id, entries.map((entry) => ({ ...entry, shared: shared.has(entry.id) })));
+    if (!kept) throw new Error(NO_ROOM);
+    return waitingTemplatesNow();
+  };
+  const templatesMustWait = (ids) => globalThis.navigator?.onLine === false
+    || ids.some((id) => isTemplateWaiting(user?.id, id));
+
   const createTemplate = async (templateData) => {
     if (!user || !isSupabaseAvailable()) return;
 
+    // The id is made here, so a create whose answer was lost is never made twice.
+    const row = { id: crypto.randomUUID(), user_id: user.id, ...templateData };
     try {
-      const { data, error } = await supabase
+      const { data, error } = await orServerGone(() => supabase
         .from('templates')
-        .insert({ user_id: user.id, ...templateData })
+        .insert(row)
         .select()
-        .single();
+        .single());
 
       if (error) throw error;
       setTemplates((current) => [data, ...current]);
       return data;
     } catch (err) {
+      if (isNetworkFailure(err) && row.config && planEditsTemplates(tier)) {
+        return saveTemplatesLater([row]).find(({ id }) => id === row.id);
+      }
       setError(err.message);
       throw err;
     }
@@ -917,11 +1003,17 @@ export const useTemplates = ({ listCache = false } = {}) => {
   // since then is written, on top of what the row holds now, so an edit made
   // meanwhile by someone else stays (services/templateMerge.js).
   const updateTemplate = async (id, updates, { base = null } = {}) => {
+    const canWait = Boolean(user?.id && base && updates?.config);
+    const later = () => {
+      const entry = { id, name: updates.name || updates.config.name, config: updates.config, base };
+      return saveTemplatesLater([entry]).find((row) => row.id === id) || { ...entry, updated_at: updates.updated_at };
+    };
+    if (canWait && templatesMustWait([id])) return later();
     try {
       let data;
       if (base && updates?.config) {
         if (!templateRowSaverRef.current) templateRowSaverRef.current = createTemplateRowSaver();
-        data = await templateRowSaverRef.current({ client: supabase, id, updates, base });
+        data = await orServerGone(() => templateRowSaverRef.current({ client: supabase, id, updates, base }));
       } else {
         const { data: row, error } = await supabase
           .from('templates')
@@ -942,6 +1034,7 @@ export const useTemplates = ({ listCache = false } = {}) => {
       setTemplates((current) => patch(current));
       return data;
     } catch (err) {
+      if (canWait && isNetworkFailure(err)) return later();
       setError(err.message);
       throw err;
     }
@@ -966,9 +1059,9 @@ export const useTemplates = ({ listCache = false } = {}) => {
     }
     try {
       setError(null);
-      const { data, error } = await supabase.rpc('replace_my_templates', {
+      const { data, error } = await orServerGone(() => supabase.rpc('replace_my_templates', {
         p_templates: templateRows,
-      });
+      }));
       if (error) throw error;
       // The snapshot holds only MY templates; the ones shared with me stay.
       const ownRows = Array.isArray(data) ? data : [];
@@ -983,14 +1076,14 @@ export const useTemplates = ({ listCache = false } = {}) => {
 
   // What the database holds now for these rows of mine, for a save to build on.
   const readTemplateRows = async (ids) => {
-    const { data, error } = await readLibraryIdChunks(ids, (chunk) => supabase
-      .from('templates').select('id, name, config, updated_at').in('id', chunk));
+    const { data, error } = await orServerGone(() => readLibraryIdChunks(ids, (chunk) => supabase
+      .from('templates').select('id, name, config, updated_at').in('id', chunk)));
     if (error) throw error;
     return data || [];
   };
 
   return {
-    templates,
+    templates: visibleTemplates,
     loading,
     initialLoading,
     showingCached,
@@ -1000,7 +1093,12 @@ export const useTemplates = ({ listCache = false } = {}) => {
     updateTemplate,
     deleteTemplate,
     replaceTemplates,
-    refetch: () => loadTemplates({ coalesce: false }),
+    templatesMustWait,
+    saveTemplatesLater,
+    // With no connection the list on this device is the newest there is.
+    refetch: () => (globalThis.navigator?.onLine === false && user?.id
+      ? Promise.resolve(waitingTemplatesNow())
+      : loadTemplates({ coalesce: false })),
   };
 };
 
@@ -1150,6 +1248,8 @@ export const useStorage = () => {
     if (!isSupabaseAvailable()) {
       throw new Error('Supabase not available');
     }
+    const waitingPdf = await readWaitingPdf(user?.id, filePath);
+    if (waitingPdf) return waitingPdf;
 
     // w36: an unchanged PDF is served from this device's cache after Storage
     // confirms (a metadata read under the same access rules) that this account
@@ -1235,6 +1335,7 @@ export const useStorage = () => {
     if (!isSupabaseAvailable()) return null;
     // No network: nothing can stream; the download path opens a kept copy.
     if (globalThis.navigator?.onLine === false) return null;
+    if (waitingDocumentByPath(user?.id, filePath)) return null;
     // #1997 (Codex, PR 2004): held offline marks were drawn on the kept copy,
     // not on the newer file the server streams; the download path opens it.
     // The hold may name only the document, so the kept copy's path counts too.
@@ -1301,6 +1402,7 @@ export const useStorage = () => {
   const startOpenSource = useCallback((filePath) => {
     if (!filePath || !isSupabaseAvailable() || isPdfUploadPending(filePath)) return false;
     if (chooseCloudPdfOpenPath({ pdfFile: { filePath } }).path !== 'stream') return false;
+    if (waitingDocumentByPath(user?.id, filePath)) return false;
     const cache = pdfByteCache();
     const key = pdfCacheKey(user?.id ?? null, filePath);
     const deferSign = Boolean(

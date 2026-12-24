@@ -183,7 +183,7 @@ export const isTemplateChangedError = (err) => String(err?.message || '').includ
  * nobody wrote in between (else read again). `updates.config` is the whole
  * config as edited; `base` is the config the edit started from.
  */
-export async function saveTemplateRow({ client, id, updates, base }) {
+export async function saveTemplateRow({ client, id, updates, base, raw = base }) {
   let lastSeen = null;
   for (let attempt = 1; ; attempt += 1) {
     const { data: row, error: readError } = await client
@@ -194,7 +194,7 @@ export async function saveTemplateRow({ client, id, updates, base }) {
     if (lastSeen !== null && row.updated_at === lastSeen) throw new Error(TEMPLATE_REFUSED_MESSAGE);
     lastSeen = row.updated_at;
     const theirs = configOfRow(row);
-    const config = mergeTemplateConfig({ base, mine: updates.config, theirs });
+    const config = mergeTemplateConfig({ base, mine: updates.config, theirs, raw });
     const { data, error } = await client
       .from('templates')
       .update({ ...updates, ...(updates.name ? { name: config.name || updates.name } : {}), config })

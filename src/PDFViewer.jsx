@@ -429,6 +429,7 @@ import { importedObjectsWithCallouts, pageHasImportedCallouts, splitImportedCall
 import { supabase } from './supabaseClient';
 import { useAnnotationDoc } from './hooks/useAnnotationDoc.js';
 import useBrowserOnline from './hooks/useBrowserOnline.js';
+import { isTemplateWaiting } from './services/offlineLibrary.js';
 import { claimBodyReadOnly } from './utils/readOnlyBodyReasons.js';
 import { readDocumentEditState, subscribeDocumentLockState } from './services/documentLockService.js';
 import { pageEditRefusal } from './utils/pageEditAccess.js';
@@ -20480,6 +20481,8 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
   // change) and the "template updated" choice shows, as after a reload.
   const storedTemplateMoved = useCallback(async (supabaseTemplateId) => {
     if (!supabaseTemplateId || !selectedTemplate) return false;
+    // Offline, or on top of a save that still waits here: merged when sent.
+    if (navigator.onLine === false || isTemplateWaiting(user?.id, supabaseTemplateId)) return false;
     const { data: storedRow, error: readError } = await supabase
       .from('templates').select('id, name, config').eq('id', supabaseTemplateId).maybeSingle()
       .then((r) => r, (e) => ({ data: null, error: e }));
@@ -20489,7 +20492,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
     notifyTemplatesChanged();
     showToast('This template was changed since the drawing opened, so nothing was saved. Pick a version, then try again.', 'warn');
     return true;
-  }, [selectedTemplate, readSurveyTemplateBinding]);
+  }, [selectedTemplate, readSurveyTemplateBinding, user?.id]);
 
   const retryRefusedTemplateCreate = useCallback(async (baseTemplate, nextTemplate, warning) => {
     const tracker = cloudTemplateIdsRef.current;

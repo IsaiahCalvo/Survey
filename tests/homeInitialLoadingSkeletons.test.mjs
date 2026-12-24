@@ -43,8 +43,8 @@ test('home loading state appears only during an empty first load, never a later 
   assert.match(DATABASE_HOOKS, /loadedTemplateScopeKey !== templateScopeKey/);
   assert.match(DATABASE_HOOKS, /loadDocuments\(\{ coalesce: true, initialScopeKey: documentScopeKey \}\)/);
   assert.match(DATABASE_HOOKS, /loadTemplates\(\{ coalesce: true, initialScopeKey: templateScopeKey \}\)/);
-  assert.match(DATABASE_HOOKS, /refetch: \(\) => loadDocuments\(\{ coalesce: false \}\)/);
-  assert.match(DATABASE_HOOKS, /refetch: \(\) => loadTemplates\(\{ coalesce: false \}\)/);
+  assert.match(DATABASE_HOOKS, /refetch: \(\) => [\s\S]{0,220}: loadDocuments\(\{ coalesce: false \}\)/);
+  assert.match(DATABASE_HOOKS, /refetch: \(\) => [\s\S]{0,160}: loadTemplates\(\{ coalesce: false \}\)/);
   assert.match(DASHBOARD, /const hubInitialLoading = resolveHubInitialLoading/);
   assert.match(DASHBOARD, /documentsInitialLoading=\{hubInitialLoading\.documents\}/);
   assert.match(DASHBOARD, /projectsInitialLoading=\{hubInitialLoading\.projects\}/);
