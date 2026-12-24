@@ -47,3 +47,10 @@ test('nightly gate Sign out uses local scope and clears persisted auth tokens ev
   assert.equal(store.has('sb-project-auth-token'), false);
   assert.equal(store.has('survey-theme'), true);
 });
+
+test('with tabs open the Nightly tag has its own slot in the tab row (#2754)', async () => {
+  const { readFileSync } = await import('node:fs');
+  const read = (f) => readFileSync(new URL(`../src/${f}`, import.meta.url), 'utf8');
+  assert.match(read('TabBar.jsx'), /releaseChannel\(\) === 'nightly' && \(\s*<span[\s\S]*?data-nightly-tab-badge/);
+  assert.match(read('nightlyBrand.js'), /html:has\(\[data-nightly-tab-badge\]\) #survey-nightly-tag \{ display: none; \}/);
+});

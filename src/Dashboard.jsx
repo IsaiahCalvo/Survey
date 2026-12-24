@@ -1566,6 +1566,17 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
     // opened from another app opens at once, with no review step. The sample
     // drawing is Survey's own, so it opens at once too.
     if (uploadCheckOn() && !newDocument && !skipCheck && !sample) {
+      // At the plan's document limit, say so before the review, not after it
+      // (#2590). The server has the last word: a plan still loading here
+      // reads as Free.
+      if (!canUploadDocument(0).allowed) {
+        const full = await documentCreateFailure({ code: '42501' }, { client: supabase, userId: user.id, tier: subscriptionTier });
+        if (full.limit) {
+          onError?.(full.text);
+          showToast(full.text, 'info', { duration: 10000, ...seePlansAction() });
+          return { added: 0, skipped: failed + rejected.length + pdfs.length };
+        }
+      }
       checked = await askUploadCheck(pdfs.map(asPdfFile), { projectId: targetProjectId });
       if (!checked) return { added: 0, skipped: failed + rejected.length + pdfs.length, cancelled: true };
     }
