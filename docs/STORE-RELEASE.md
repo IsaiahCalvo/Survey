@@ -152,7 +152,8 @@ Government, financial, health, news app: No.
 | Files and docs | Yes | Required | App functionality (PDFs, markups) |
 | App activity: app interactions | Yes | Required | Analytics (no user id attached) |
 | App info and performance: crash logs, diagnostics | Yes | Required | Analytics, app functionality |
-| Location, contacts, messages, health, browsing, device or ad IDs, card details | No | | |
+| Device or other IDs (Play only: Google's on-device model library sends Google an id per install, with diagnostics) | Yes | Required | Analytics |
+| Location, contacts, messages, health, browsing, ad IDs, card details | No | | |
 
 Analytics and crash reports have no opt-out in the app, so they are "required".
 Apple's list is also in `ios/App/App/PrivacyInfo.xcprivacy`; keep the two the same.
@@ -160,7 +161,9 @@ If a beta feature that sends data elsewhere (AI agent, sheet sync) graduates to
 stable, update this table and the privacy policy first.
 
 **Permissions:** CAMERA and RECORD_AUDIO are used only when someone adds a photo,
-video or voice note to a marker, or talks to voice input. No location, no
+video or voice note to a marker, or talks to voice input. Google's on-device model
+library adds ACCESS_NETWORK_STATE and its own BIND_SERVICE; neither asks the person
+anything ([what it collects](https://developers.google.com/ml-kit/android-data-disclosure)). No location, no
 contacts, no storage permission (files go through the system picker).
 
 ## 5. Tracks and release

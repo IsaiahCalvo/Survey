@@ -15,9 +15,13 @@ const APP_ID = 'com.kalvoe.survey';
 // Apple takes builds made with this iOS kit up (Apr 28, 2026).
 const MIN_TARGET_SDK = 36;
 const MIN_IOS_SDK = 26;
-const ANDROID_PERMISSIONS = new Set(
-  ['INTERNET', 'CAMERA', 'RECORD_AUDIO', 'MODIFY_AUDIO_SETTINGS'].map((name) => `android.permission.${name}`),
-);
+const ANDROID_PERMISSIONS = new Set([
+  ...['INTERNET', 'CAMERA', 'RECORD_AUDIO', 'MODIFY_AUDIO_SETTINGS'].map((name) => `android.permission.${name}`),
+  // Google's on-device model (packages/device-model) adds these two. Neither
+  // shows the person a question.
+  'android.permission.ACCESS_NETWORK_STATE',
+  'com.google.android.apps.aicore.service.BIND_SERVICE',
+]);
 
 /** What is wrong with the bundle's manifest, in words. Empty when nothing is. */
 export function androidProblems(manifest) {
