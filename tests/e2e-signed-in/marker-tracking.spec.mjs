@@ -166,8 +166,8 @@ test('tracking: status, assigned to and due date on a survey item, with list chi
     if (!(await lines.first().isVisible().catch(() => false))) {
       await page.waitForTimeout(3000);
       if (!(await lines.first().isVisible().catch(() => false))) {
-        // Survey stays on through a reload, with Select armed (KAL-1005).
-        if (!(await page.locator('#survey-rail-panel').isVisible())) await page.locator('[data-survey-tool]').click();
+        const surveyButton = page.getByRole('button', { name: 'Survey', exact: true });
+        if ((await surveyButton.getAttribute('aria-pressed')) !== 'true') await surveyButton.click();
         const show = page.getByRole('button', { name: 'Show Survey Markers in Door' });
         if (!(await show.isVisible().catch(() => false))) await page.getByText(seeded.templateName, { exact: true }).filter({ visible: true }).first().click();
         if ((await show.getAttribute('aria-pressed')) !== 'true') await show.click();
