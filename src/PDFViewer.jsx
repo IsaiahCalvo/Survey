@@ -246,7 +246,7 @@ import { applyToPagesClipboard, applyToPagesToast } from './utils/applyToPages.j
 import { canFlipCallout, flipCallout, flipCentre, flipMarksOnPage } from './utils/flipMarks.js';
 import { roundCommittedAnnotationsGeometry } from './utils/annotationCommitRounding.js';
 import ApplyToPagesDialog from './components/ApplyToPagesDialog.jsx';
-import { isShapeToolButtonActive, resolveShapeToolPick, SHAPE_KEY_TOOLS } from './utils/cloudShapeTool.js';
+import { isShapeToolButtonActive, pickKeepsCloud, resolveShapeToolPick, SHAPE_KEY_TOOLS } from './utils/cloudShapeTool.js';
 import { createToolKeyBurst } from './utils/toolKeyBurst.js';
 import { toolOffersCloudLineStyle } from './utils/textCloudBorder.js';
 import { trackSurveyAnalyticsEvent } from './utils/surveyAnalytics';
@@ -10082,6 +10082,10 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
   }, [lineBorderStyle]);
   useEffect(() => {
     if (lineBorderStyle === 'cloud' && cloudOwnerToolRef.current !== null && cloudOwnerToolRef.current !== activeTool) {
+      if (pickKeepsCloud(activeTool, pickBarLoadRef.current?.values?.lineStyle)) {
+        cloudOwnerToolRef.current = activeTool;
+        return;
+      }
       cloudOwnerToolRef.current = null;
       setLineBorderStyle('solid');
     }
