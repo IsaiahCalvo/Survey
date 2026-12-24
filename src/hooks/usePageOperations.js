@@ -636,9 +636,11 @@ export function usePageOperations({
   // afterPageNumber 0 adds the blank above page 1. Its size is the page
   // above it (or page 1 at the top): utils/blankPageSize.js. `paper` (Nightly
   // 'page-templates') is a paper template id the new page is drawn with.
-  const handleInsertBlankPage = useCallback((afterPageNumber, paper = null) => {
+  // `size` ({ width, height } in points) is a picked paper size.
+  const handleInsertBlankPage = useCallback((afterPageNumber, paper = null, size = null) => {
     const operation = { type: 'insert', afterPage: Math.max(0, Number(afterPageNumber) || 0) };
     if (pagePaper(paper)) operation.paper = paper;
+    if (size?.width > 0 && size?.height > 0) operation.size = { width: size.width, height: size.height };
     return runMutation(operation, 'inserting');
   }, [runMutation]);
 

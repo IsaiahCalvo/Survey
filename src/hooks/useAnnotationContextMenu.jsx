@@ -20,6 +20,7 @@
 // dependency arrays keep their referential identity.
 
 import MenuGlide from '../components/MenuGlide.jsx';
+import MotionPresence from '../components/MotionPresence.jsx';
 import { menuIconFor } from '../utils/menuItems.js';
 import { clearMarkMenu } from '../utils/markMenuPlacement.js';
 import { queryFrontTab } from '../utils/tabBehind.js';
@@ -301,7 +302,8 @@ function MarkMenuBody({ layout, touchRows, menuTarget, keyHints = true }) {
     const onKeyDown = (event) => {
       if (!MENU_KEYS.includes(event.key) || event.ctrlKey || event.metaKey || event.altKey) return;
       const root = rootRef.current;
-      if (!root) return;
+      // The copy fading out takes no keys.
+      if (!root || root.closest('[data-motion-state="closing"]')) return;
       const active = document.activeElement;
       const inMenu = Boolean(active && root.contains(active));
       const handled = () => { event.preventDefault(); event.stopImmediatePropagation(); };
@@ -474,8 +476,16 @@ function MarkMenuBody({ layout, touchRows, menuTarget, keyHints = true }) {
 // closeAnnotationContextMenu callback, and an `actions` bundle of the viewer
 // collaborators the menu items invoke. Destructures the bundle at the top so
 // the body below is a verbatim copy of the previous inline implementation.
+// The menu fades out like every other menu (motion.css); the copy that is
+// leaving answers to no finder and takes no key or click (MotionPresence).
+const MENU_LEAVING_PROPS = Object.freeze({ 'data-annotation-context-menu': undefined });
+
 export function renderAnnotationContextMenu(annotationContextMenu, closeAnnotationContextMenu, actions) {
-  if (!annotationContextMenu) return null;
+  if (typeof document === 'undefined') return null;
+  const inPresence = (panel) => (
+    <MotionPresence open={Boolean(panel)} kind="menu" closingProps={MENU_LEAVING_PROPS}>{panel}</MotionPresence>
+  );
+  if (!annotationContextMenu) return createPortal(inPresence(null), document.body);
   const {
     pasteAnnotationAt,
     pdfjsViewerRef,
@@ -1000,6 +1010,11 @@ export function renderAnnotationContextMenu(annotationContextMenu, closeAnnotati
           // RULED 2026-09-28 owner: open editing + lock: Cut takes anyone's mark with no confirmation;
           // a user-locked mark stays (canModifyObj).
           if (!canModifyObj(obj)) return;
+          // One clipboard: the family clipboard Paste / Paste in place read.
+          if (typeof copyFamilySelection === 'function') {
+            copyFamilySelection(ctx.pageNumber, { indices: [ctx.annotationIndex] }, 'cut');
+            return;
+          }
           setClipboardAnnotation({
             object: deepClone(obj),
             sourcePageNumber: ctx.pageNumber,
@@ -1479,11 +1494,12 @@ export function renderAnnotationContextMenu(annotationContextMenu, closeAnnotati
       ];
     }
 
-    // The page menu: a bare page under Pan / Select (any Select mode). A
-    // drawing tool keeps the plain Paste menu (its press is for drawing).
+    // The page menu: a bare page, whichever tool is on (KAL-1001: a drawing
+    // tool gave a one-row Paste menu). On the phone only Pan and Select have
+    // it: there a drawing tool's press is for drawing.
     const pageMenuReadOnly = Boolean(pageMenu?.readOnly);
-    const pageMenuItems = ctx.kind === 'page'
-      && pageMenu && PICK_ANY_TOOLS.includes(pageMenu.activeTool)
+    const pageMenuItems = (ctx.kind === 'page' || ctx.kind === 'counter')
+      && pageMenu && (!mobileMode || PICK_ANY_TOOLS.includes(pageMenu.activeTool))
       && Number.isInteger(ctx.pageNumber) && ctx.pageNumber >= 1
       ? [
         // Marks on the clipboard still paste here first, at the press point.
@@ -1494,6 +1510,7 @@ export function renderAnnotationContextMenu(annotationContextMenu, closeAnnotati
           available: availableActions(pageMenu.handlers),
           canPasteInPlace: !pasteBlocked && Boolean(familyClipboard),
           canUnlockAll: Boolean(pageMenu.canUnlockAll?.(ctx.pageNumber)),
+          hasMarks: pageMenu.hasMarks?.(ctx.pageNumber) !== false,
           readOnly: pageMenuReadOnly,
         }),
         // Read-only / viewer: no page operation (they all edit).
@@ -1556,68 +1573,34 @@ export function renderAnnotationContextMenu(annotationContextMenu, closeAnnotati
       : ctx.kind === 'callout' ? 'Callout'
       : 'Page';
 
+    // The page as the user sees it (the phone menu stays inside it).
+    const pageRectOf = (pageNumber) => {
+      if (pageNumber == null) return null;
+      const pageEl = queryFrontTab(`[data-diag-svg-wrapper="${pageNumber}"]`)
+        || queryFrontTab(`[data-pal-root="${pageNumber}"]`);
+      const r = (pageEl?.closest('.survey-pdfjs-page-div') || pageEl)?.getBoundingClientRect();
+      return r && r.width > 0 && r.height > 0 ? r : null;
+    };
     const placePanel = (el) => {
-      // UX: keep the menu inside both the visible viewport and the PDF
-      // page the user right-clicked. When the cursor is near the right
-      // or bottom edge of a page, flip the menu's anchor so its
-      // right/bottom corner aligns with the cursor — this keeps the
-      // pointer still resting on the clicked item/shape. The viewport
-      // also excludes the desktop right rail. If the page element can't
-      // be found, use that viewport alone. An 8px margin keeps the menu
-      // off each bound.
+      // UX: the menu opens at the pointer and flips to its other side only
+      // when it does not fit in the window (KAL-1001: it used to flip at the
+      // page's own edge, with room to spare beside it). The desktop window
+      // ends at the right rail. A menu taller than the window scrolls inside.
       if (!el) return;
       el.style.maxHeight = isMobileMenu ? 'none' : '';
       const rect = el.getBoundingClientRect();
-
-      // Find the PDF page wrapper for ctx.pageNumber, then cut its rect
-      // to the visible viewport. The helper uses the viewport if no page
-      // can be found.
-      let pageRect = null;
-      if (ctx.pageNumber != null) {
-        const pageEl =
-          queryFrontTab(`[data-diag-svg-wrapper="${ctx.pageNumber}"]`)
-          || queryFrontTab(`[data-pal-root="${ctx.pageNumber}"]`);
-        if (pageEl) {
-          // Walk up to the pdfjs page div so the bounds match
-          // what the user visually sees as "the page".
-          const pageDiv = pageEl.closest('.survey-pdfjs-page-div') || pageEl;
-          const r = pageDiv.getBoundingClientRect();
-          if (r.width > 0 && r.height > 0) pageRect = r;
-        }
-      }
       const bounds = getPageViewportBounds(
-        pageRect,
+        isMobileMenu ? pageRectOf(ctx.pageNumber) : null,
         window.innerWidth,
         window.innerHeight,
         isMobileMenu ? 0 : DESKTOP_RIGHT_RAIL_WIDTH,
       );
-      const position = clampFloatingMenuPosition({
-        x: ctx.x,
-        y: ctx.y,
-        width: rect.width,
-        height: rect.height,
-        bounds,
-      });
-
-      // KAL-793: the page decides where it opens, the window where it
-      // may go. A menu that does not fit inside the page (a small or
-      // half-scrolled page) is placed in the window instead, and one
-      // taller than the window scrolls inside.
+      const position = isMobileMenu
+        ? clampFloatingMenuPosition({ x: ctx.x, y: ctx.y, width: rect.width, height: rect.height, bounds })
+        : placeAnchoredMenu({ anchor: { left: ctx.x, top: ctx.y }, width: rect.width, height: rect.height, bounds });
       if (!isMobileMenu) {
-        const windowBounds = getPageViewportBounds(null, window.innerWidth, window.innerHeight, DESKTOP_RIGHT_RAIL_WIDTH);
-        const fitsPage = rect.width + 16 <= bounds.width && rect.height + 16 <= bounds.height;
-        if (!fitsPage) {
-          const placed = placeAnchoredMenu({
-            anchor: { left: ctx.x, top: ctx.y },
-            width: rect.width,
-            height: rect.height,
-            bounds: windowBounds,
-          });
-          position.left = placed.left;
-          position.top = placed.top;
-          el.style.maxHeight = placed.maxHeight == null ? '' : `${placed.maxHeight}px`;
-          el.style.overflowY = placed.maxHeight == null ? '' : 'auto';
-        }
+        el.style.maxHeight = position.maxHeight == null ? '' : `${position.maxHeight}px`;
+        el.style.overflowY = position.maxHeight == null ? '' : 'auto';
       }
       el.style.left = `${position.left}px`;
       el.style.top = `${position.top}px`;
@@ -1648,7 +1631,7 @@ export function renderAnnotationContextMenu(annotationContextMenu, closeAnnotati
     const panel = (
       <div
         data-annotation-context-menu="true"
-        data-keep-on-screen={ctx.kind !== 'page' ? 'off' : undefined}
+        data-keep-on-screen={!pageMenuItems && ctx.kind !== 'page' ? 'off' : undefined}
         ref={placePanel}
         role="menu"
         className="annotation-context-menu"
@@ -1692,7 +1675,7 @@ export function renderAnnotationContextMenu(annotationContextMenu, closeAnnotati
           borderRadius: 'var(--radius-md)',
           boxShadow: 'var(--shadow-popover)',
           // The desktop offline notice must not intercept page menu rows.
-          zIndex: ctx.kind === 'page' ? 100001 : 10000,
+          zIndex: pageMenuItems || ctx.kind === 'page' ? 100001 : 10000,
           minWidth: 160,
           padding: 4,
           // Design review 2026-10-27: the action menu row (tokens.css --menu-*).
@@ -1796,10 +1779,10 @@ export function renderAnnotationContextMenu(annotationContextMenu, closeAnnotati
             onPointerDown={closeAnnotationContextMenu}
             style={{ position: 'fixed', inset: 0, zIndex: 9999, background: 'rgba(0,0,0,0.01)' }}
           />
-          {panel}
+          {inPresence(panel)}
         </>
       );
     }
-    return panel;
+    return inPresence(panel);
   })(), document.body);
 }

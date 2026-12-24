@@ -301,7 +301,8 @@ export function applyPageViewOperation(doc, operation, options = {}) {
     if (reference.blank) turn = reference.rot || 0;
     else if (reference.baseRotate != null) turn = reference.baseRotate + (reference.rot || 0);
     let blank;
-    if (media && turn != null) blank = blankPageSize({ ...media, rotation: turn });
+    if (operation.size) blank = { ...operation.size };
+    else if (media && turn != null) blank = blankPageSize({ ...media, rotation: turn });
     else if (reference.size) blank = { width: reference.size.width, height: reference.size.height };
     else blank = blankPageSize({ ...(media || {}), rotation: reference.rot || 0 });
     const paper = pagePaper(operation.paper);

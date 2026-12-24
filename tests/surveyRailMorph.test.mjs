@@ -99,7 +99,7 @@ test('Categories head line: the shared section icons, Select then Add; select mo
   assert.match(rail, /<h3 className="survey-rail__cats-head">\s*<span>Categories<\/span>\s*<SectionIconActions className="survey-rail__cats-actions">\s*\{headActions\}/);
   assert.match(rail, /<SectionIconActions phone className="survey-rail__cats-actions">\s*\{headActions\}/);
   assert.match(rail, /\{mobileMode \? null : !copyModeActive \? renderCategoryHead\(false\)/);
-  assert.match(rail, /<span>Categories<\/span>\s*\{renderCategoryHead\(true\)\}/);
+  assert.match(rail, /<span className="mobile-survey-categories-word">Categories<\/span>\s*\{renderCategoryHead\(true\)\}/);
   const select = head.indexOf('label="Select"');
   const add = head.indexOf('label="Add category"');
   assert.ok(select > 0 && add > select, 'Select comes before Add');

@@ -81,8 +81,8 @@ export function removePolyVertex(obj, index) {
  * right or bottom edge of a phone otherwise pushed the row off-screen).
  */
 export function polyVertexMenuLayout({ x, y, touch = false, viewportWidth = Infinity, viewportHeight = Infinity, margin = 8 }) {
-  const rowHeight = touch ? 44 : 36;
-  const width = touch ? 168 : 140;
+  const rowHeight = touch ? 44 : 28;
+  const width = touch ? 168 : 160;
   const height = rowHeight + 10; // 4 px padding each side + 1 px border each side
   const left = Math.max(margin, Math.min(x, viewportWidth - width - margin));
   const top = Math.max(margin, Math.min(y, viewportHeight - height - margin));

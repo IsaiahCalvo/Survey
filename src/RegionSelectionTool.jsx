@@ -45,7 +45,7 @@ import { REGION_POLYGON_MIN_CORNERS, insertRegionSidePoint, isLevelRectangle, is
 import { POLY_FINISH_CONTROL_FILL, POLY_FINISH_CONTROL_SCREEN_RADIUS } from './utils/polyDraft.js';
 import { REGION_MARQUEE_MIN_DRAG_PX, regionMarqueeDirection, regionMarqueeRect, resolveRegionMarqueeHits } from './utils/regionMarquee.js';
 
-const FONT_FAMILY = '-apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Helvetica Neue", "Segoe UI", Roboto, Ubuntu, "Noto Sans", Arial, sans-serif';
+const FONT_FAMILY = 'var(--font-ui)';
 const MIN_REGION_SIZE = 5;
 // Owner 2026-10-22: Polygon area, drawn a corner per click like Bluebeam's
 // Add Space and Photoshop's Polygonal Lasso. Since 2026-10-28 it draws like
