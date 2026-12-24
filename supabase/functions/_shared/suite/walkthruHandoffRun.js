@@ -23,6 +23,7 @@ import {
   buildPageLocationsMeta,
   buildWalkMarkers,
   isWaitingMarker,
+  withWaitingFor,
 } from './walkthruHandoff.js';
 import {
   isStorageRefusal,
@@ -777,6 +778,10 @@ export async function sendWalkToProject({
   keepWaiting = false,
   // attachMedia({documentId, markers}) puts a job file's voice notes on their markers.
   attachMedia = null,
+  // Categories that are in no Template any more: their devices wait again.
+  goneCategories = null,
+  // Categories this person can't see: their devices are left as they are, and counted as waiting.
+  unseenCategories = null,
   now = new Date().toISOString(),
 }) {
   const hasCustomDownload = typeof download === 'function';
@@ -905,7 +910,7 @@ export async function sendWalkToProject({
           let addedCount = 0;
           let updatedCount = 0;
           if (hasNodes) {
-            const existing = handle.getSurveyMarkers() || {};
+            const existing = withWaitingFor(handle.getSurveyMarkers() || {}, goneCategories);
             const out = buildWalkMarkers({
               nodes: floorNodes, nodeTypes: walk.nodeTypes, template, moduleId, categoryFor,
               pageSize: part.keepSpots ? null : pageSize, existingMarkers: existing, newId, entityId, now, outlineFor,
@@ -918,7 +923,8 @@ export async function sendWalkToProject({
             handle.applySurveyMarkers({ ...existing, ...out.markers });
             addedCount = out.added;
             updatedCount = out.updated;
-            if (keepWaiting) totals.waiting += Object.values(out.markers).filter(isWaitingMarker).length;
+            if (keepWaiting) totals.waiting += Object.values(out.markers)
+              .filter((marker) => isWaitingMarker(marker) || unseenCategories?.has(marker.categoryId)).length;
             totals.added += out.added;
             totals.updated += out.updated;
             totals.defaultNodes += out.defaultNodes;

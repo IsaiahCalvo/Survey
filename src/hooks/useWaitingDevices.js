@@ -5,10 +5,15 @@
 //
 // Devices from before KAL-1005 can hold only the id of their Category in
 // Walkthru. Its name is looked up once, so they connect by it too.
-import { useEffect, useRef } from 'react';
+//
+// A device whose Category is in no Template any more (deleted, archived, taken
+// out) waits again, with its answers. When the Category is only out of this
+// person's sight, the device shows as waiting and its stored Category stays.
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { supabase } from '../supabaseClient';
 import { connectWaiting, loadProjectLinks, waitingTypeOf } from '../suite/templateRule.js';
-import { isWaitingMarker } from '../suite/walkthruHandoff.js';
+import { isWaitingMarker, unseenCategoryIds, withWaitingFor } from '../suite/walkthruHandoff.js';
+import { askGoneCategories, knownCategoryIds } from '../suite/goneCategories.js';
 
 const UUID = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
 
@@ -36,7 +41,14 @@ export function withWaitingNames(markers, names) {
   return next;
 }
 
-export default function useWaitingDevices({ ready, canEdit, markers, setMarkers, template, projectId, client = supabase }) {
+// The Templates on this screen can still be loading, or on their way from the
+// person who shared them: a Category must stay missing this long before it is asked about.
+const MISSING_FOR_MS = 2500;
+
+export default function useWaitingDevices({
+  ready, canEdit, markers, setMarkers, template, projectId, client = supabase,
+  documentId = null, templates = null, versionOf = null,
+}) {
   const askedRef = useRef('');
   const nameless = ready && canEdit ? namelessWaitingIds(markers).join(',') : '';
   useEffect(() => {
@@ -48,10 +60,37 @@ export default function useWaitingDevices({ ready, canEdit, markers, setMarkers,
     }, () => {});
   }, [nameless, client, setMarkers]);
 
+  // The document's own version of a Template can hold Categories its latest one dropped.
+  const missing = useMemo(() => {
+    if (!ready || !documentId || !templates) return '';
+    let unseen = unseenCategoryIds(markers, knownCategoryIds([template, ...templates]));
+    if (unseen.size && versionOf) unseen = unseenCategoryIds(markers, knownCategoryIds([template, ...templates, ...templates.map(versionOf)]));
+    return JSON.stringify([...unseen].sort());
+  }, [ready, documentId, markers, template, templates, versionOf]);
+  const [answer, setAnswer] = useState({ documentId: null, missing: '' });
+  useEffect(() => {
+    if (!missing || missing === '[]') return undefined;
+    let live = true;
+    const timer = setTimeout(async () => {
+      const ids = JSON.parse(missing);
+      const gone = await askGoneCategories({ client, documentId, ids });
+      if (!live) return;
+      setAnswer({ documentId, missing });
+      if (gone.size && canEdit) setMarkers((prev) => withWaitingFor(prev, gone));
+    }, MISSING_FOR_MS);
+    return () => { live = false; clearTimeout(timer); };
+  }, [missing, documentId, canEdit, client, setMarkers]);
+
   useEffect(() => {
     if (!ready || !canEdit || !template) return;
     const kept = loadProjectLinks(projectId);
     if (!Object.keys(connectWaiting(markers, template, { kept })).length) return;
     setMarkers((prev) => ({ ...prev, ...connectWaiting(prev, template, { kept }) }));
   }, [ready, canEdit, markers, setMarkers, template, projectId]);
+
+  // What the page and the panel show: an unseen Category's devices as waiting.
+  return useMemo(() => {
+    if (missing === '[]' || !missing || answer.documentId !== documentId || answer.missing !== missing) return markers;
+    return withWaitingFor(markers, new Set(JSON.parse(missing)));
+  }, [markers, missing, answer, documentId]);
 }

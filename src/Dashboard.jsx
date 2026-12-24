@@ -2447,9 +2447,9 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
     return openAnnotationDoc({ documentId, supabase, actorUserId: user.id, enableRealtime: false });
   };
   const readArrival = async (walk, project) => {
-    const { readProjectFiles, planFor } = await import('./suite/suiteArrival.js');
-    const here = project?.id
-      ? await readProjectFiles({ supabase, projectId: project.id, openDoc: openMarks })
+    const { readProjectFiles, planFor, withGoneWaiting } = await import('./suite/suiteArrival.js');
+    let here = project?.id
+      ? await readProjectFiles({ supabase, projectId: project.id, openDoc: openMarks, templates: templatesRef.current || [] })
       : { files: [], linkedTemplates: new Map() };
     let list = templatesRef.current || [];
     const unseen = [...here.linkedTemplates].filter(([rowId]) => !list.some((template) => template.supabaseId === rowId));
@@ -2460,6 +2460,7 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
       const fresh = mapAuthoritativeTemplateRows(await refetchTemplates().catch(() => null));
       list = [...list, ...fresh.filter((template) => !list.some((known) => known.id === template.id))];
     }
+    here = { ...here, ...await withGoneWaiting({ client: supabase, files: here.files, templates: list }) };
     return { walk, project, here, templates: list, plan: planFor({ walk, templates: list, here, projectId: project?.id }) };
   };
   const linkArrivalTemplate = async (template, here) => {
@@ -2528,6 +2529,8 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
       template,
       categoryFor,
       keepWaiting: true,
+      goneCategories: here?.gone,
+      unseenCategories: here?.unseen,
       place: here ? openWalkSheets({ files: here.files, readFile: downloadFromStorage }) : null,
       attachMedia: media.attach,
       newId: () => crypto.randomUUID(),
@@ -2648,6 +2651,8 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
       template,
       categoryFor,
       keepWaiting: true,
+      goneCategories: here?.gone,
+      unseenCategories: here?.unseen,
       place: here && isWalk ? openWalkSheets({ files: here.files, readFile: downloadFromStorage }) : null,
       attachMedia: media.attach,
       download: walk.download,

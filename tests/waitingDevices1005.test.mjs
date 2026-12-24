@@ -38,6 +38,7 @@ test('Survey opens on the Module that has the devices', () => {
   assert.equal(moduleToOpen(template, { a: waiting('a', 'Camera') }), 'm2', 'devices about to connect count');
   assert.equal(moduleToOpen(template, { a: { categoryId: 'c2', moduleId: 'm2' }, b: { categoryId: 'c1', moduleId: 'm1' } }), 'm1');
   assert.equal(moduleToOpen({ modules: [] }, {}), null);
+  assert.equal(moduleToOpen({ modules: [] }, { a: waiting('a', 'Camera') }), 'suite-transfer', 'a Template with no Module still shows the dots');
 });
 
 test('a document opened from an import turns Survey on once', () => {
@@ -82,4 +83,15 @@ test('a file with no Template linked takes what its Project uses', async () => {
   assert.equal(await claimProjectTemplates({ client, documentId: id(1) }), 1);
   assert.deepEqual(claimed, [id(2)]);
   assert.equal(await claimProjectTemplates({ client: { from: () => { throw new Error('offline'); } }, documentId: id(1) }), 0);
+});
+
+test('with no plan for checklists, devices that wait still open, and the Pro words stand where a checklist would', () => {
+  const viewer = read('src/PDFViewer.jsx');
+  assert.match(viewer, /const waitingOnly = useMemo\(\(\) => !features\?\.advancedSurvey && !sharedWalkOpen && waitingGroups\(shownSurveyMarkers\)\.length > 0/);
+  assert.match(viewer, /if \(!features\?\.advancedSurvey && !sharedWalkOpenRef\.current && !waitingOnlyRef\.current\) \{\s+showSurveyNeedsPro\(\);\s+return;/);
+  // To look only: no Template is chosen for them, so no checklist opens.
+  assert.match(viewer, /const remembered = waitingOnlyRef\.current \? null/);
+  const rail = read('src/SurveySpacesRail.jsx');
+  const picker = rail.slice(rail.indexOf('{features?.waitingOnly ? (\n'));
+  assert.ok(picker.indexOf('needsPro.message') < picker.indexOf('availableSurveyTemplates.length === 0'));
 });

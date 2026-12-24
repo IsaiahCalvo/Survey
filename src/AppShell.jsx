@@ -7078,7 +7078,7 @@ export default function App({ devPreviewReturnTab = null }) {
         } : null}
         onOpenColourPicker={toggleAnnotationColourPicker}
         entities={rightRailApi?.selectedTemplate?.entities || null}
-        surveyMarkers={rightRailApi?.surveyMarkers || null}
+        surveyMarkers={rightRailApi?.shownSurveyMarkers || rightRailApi?.surveyMarkers || null}
         surveyTemplate={rightRailApi?.selectedTemplate || null}
         onOpenSurveyMarker={(id) => rightRailApi?.openSurveyMarker?.(id)}
         onComment={markCommentsEnabled && activeTab?.file?.id ? commentOnMark : null}

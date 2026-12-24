@@ -50,3 +50,5 @@
   .survey-waiting__line:hover:not(:has(> .survey-waiting__open:active)) { background: var(--hover); }
   .survey-waiting__locate:hover { color: var(--text-1); }
 }
+.survey-empty { display: flex; flex-direction: column; align-items: center; gap: 12px; padding: 32px 20px; color: var(--text-2); font-size: 13px; line-height: 1.45; text-align: center; }
+.survey-empty p { max-width: 260px; margin: 0; }

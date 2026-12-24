@@ -3,7 +3,8 @@
 // rule (templateRule.js) answers what it can, and the person is asked only
 // about the rest. What happened is said in one line.
 import { planArrival, loadProjectLinks, templateOfCategory } from './templateRule.js';
-import { PLOT_JOB_META, isWaitingMarker } from './walkthruHandoff.js';
+import { PLOT_JOB_META, isWaitingMarker, unseenCategoryIds, withWaitingFor } from './walkthruHandoff.js';
+import { askGoneCategories, knownCategoryIds } from './goneCategories.js';
 import { JOB_MARKUPS_META } from './jobReturn.js';
 import { loadSavedJobCategoryLinks } from './categoryLinks.js';
 
@@ -17,8 +18,9 @@ async function inBatches(list, size, work) {
  * The Project's current files with their markers, newest first, and the
  * Templates linked to them (templates row id -> a file that has it).
  * @param {(documentId:string)=>Promise<object>} openDoc
+ * @param {Array<object>} [templates]  a file can keep its own older version of these
  */
-export async function readProjectFiles({ supabase, projectId, openDoc }) {
+export async function readProjectFiles({ supabase, projectId, openDoc, templates = [] }) {
   const { data, error } = await supabase.from('documents').select('id, name, file_path')
     .eq('project_id', projectId).eq('archived', false).is('user_archived_at', null).is('superseded_by', null)
     .order('created_at', { ascending: false });
@@ -47,12 +49,35 @@ export async function readProjectFiles({ supabase, projectId, openDoc }) {
         markers: handle.getSurveyMarkers() || {},
         plotJob: handle.getMeta(PLOT_JOB_META) || null,
         markupJobs: (handle.getMeta(JOB_MARKUPS_META) || []).map((entry) => entry.jobId),
+        versions: templates.map((template) => handle.getMeta(`surveyTemplateBinding:${template.id}`))
+          .filter((binding) => binding?.used && binding.snapshot).map((binding) => binding.snapshot),
       };
     } finally {
       await handle.destroy?.();
     }
   });
   return { files, linkedTemplates };
+}
+
+/**
+ * The files with the devices of deleted Templates and Categories waiting again,
+ * so the rule can place them. `gone` is proven; `unseen` are Categories this
+ * person only can't see, whose devices are left as they are.
+ */
+export async function withGoneWaiting({ client, files, templates }) {
+  const known = knownCategoryIds(templates);
+  const gone = new Set();
+  const unseen = new Set();
+  await inBatches(files, 6, async (file) => {
+    const missing = unseenCategoryIds(file.markers, new Set([...known, ...knownCategoryIds(file.versions)]));
+    const proven = await askGoneCategories({ client, documentId: file.id, ids: missing });
+    for (const id of missing) (proven.has(id) ? gone : unseen).add(id);
+    return [];
+  });
+  // Another file here can still use its own older version of the Template.
+  for (const id of knownCategoryIds(files.flatMap((file) => file.versions || []))) if (gone.has(id)) unseen.add(id);
+  for (const id of unseen) gone.delete(id);
+  return { files: files.map((file) => ({ ...file, markers: withWaitingFor(file.markers, gone) })), gone, unseen };
 }
 
 /** Links kept before KAL-1005, one list for each Module: name -> [link]. */

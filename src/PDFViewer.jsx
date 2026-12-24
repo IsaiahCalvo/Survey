@@ -6732,10 +6732,12 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
     onTemplatesChange?.(retained ? nextTemplates.map((template) => template.id === latest.id ? latest : template) : nextTemplates);
   }, [templates, selectedTemplate, onTemplatesChange]);
 
+  // The markers as shown: a device whose Category this person can't see waits (KAL-1005). Set below.
+  const shownSurveyMarkersRef = useRef({});
   const enterSurveyTemplateVersion = useCallback((template) => {
     if (!template) return;
     surveyTemplateObservationRef.current = startSurveyTemplateObservation(template);
-    const firstModuleId = moduleToOpen(template, surveyMarkersRef.current, { kept: loadProjectLinks(pdfFile?.projectId) });
+    const firstModuleId = moduleToOpen(template, shownSurveyMarkersRef.current, { kept: loadProjectLinks(pdfFile?.projectId) });
     setSelectedTemplate(template);
     setSelectedModuleId(firstModuleId);
     setSelectedCategoryId(null);
@@ -6795,19 +6797,22 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
   // when that template is gone.
   const surveyMemoryDocKey = surveyMemoryDocumentKey(pdfFile, pdfFilePath);
   const sharedWalkOpenRef = useRef(false); // set beside documentOwnerId, below
+  // No plan for checklists here, but devices wait: Survey opens to look at them only (KAL-1005).
+  const waitingOnlyRef = useRef(false);
   const handleSurveyToggle = useCallback(() => {
-    if (!features?.advancedSurvey && !sharedWalkOpenRef.current) {
+    if (!features?.advancedSurvey && !sharedWalkOpenRef.current && !waitingOnlyRef.current) {
       showSurveyNeedsPro();
       return;
     }
     if (!showSurveyPanel) {
-      const remembered = resolveLastSurveyTemplate(surveyMemoryDocKey, appTemplates)
-        || templateForDocumentMarkers(surveyMarkersRef.current, appTemplates);
+      const remembered = waitingOnlyRef.current ? null
+        : resolveLastSurveyTemplate(surveyMemoryDocKey, appTemplates)
+          || templateForDocumentMarkers(surveyMarkersRef.current, appTemplates);
       if (remembered) {
         handleSelectSurveyTemplate(remembered);
       } else {
         // No Template yet: the devices that wait for one still show (KAL-1005).
-        if (waitingGroups(surveyMarkersRef.current).length) setSelectedModuleId(WAITING_MODULE_ID);
+        if (waitingGroups(shownSurveyMarkersRef.current).length) setSelectedModuleId(WAITING_MODULE_ID);
         setShowSurveyPanel(true);
       }
     } else {
@@ -13722,8 +13727,6 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
     documentOwnerId, viewerId: user?.id, documentRole: yjsDocRole, markers: surveyMarkers, templates: appTemplates, inProject: Boolean(pdfFile?.projectId),
   }), [features?.advancedSurvey, documentOwnerId, user?.id, yjsDocRole, surveyMarkers, appTemplates, pdfFile?.projectId]);
   sharedWalkOpenRef.current = sharedWalkOpen;
-  // What the side rails and the phone dock ask before they open Survey.
-  const railFeatures = useMemo(() => (sharedWalkOpen ? { ...features, advancedSurvey: true, sharedWalkOpen: true } : features), [features, sharedWalkOpen]);
   // On a device file (no account) the opener owns every mark on it.
   const markDocumentOwnerId = isDeviceDocumentId(pdfFile?.id) ? DEVICE_ACTOR_ID : documentOwnerId;
 
@@ -23284,18 +23287,26 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
     normalAnnotationHydration?.ready === true && normalAnnotationHydration?.documentId === pdfFile?.id,
   );
 
-  useWaitingDevices({
+  const shownSurveyMarkers = useWaitingDevices({
     ready: annotationHydratedForDocument, canEdit: canRestoreFromHistory, markers: surveyMarkers, setMarkers: setSurveyMarkers,
     template: showSurveyPanel ? selectedTemplate : null, projectId: pdfFile?.projectId ?? null,
+    documentId: pdfFile?.id ?? null, templates: appTemplates, versionOf: surveyTemplateVersionForDocument,
   });
+  shownSurveyMarkersRef.current = shownSurveyMarkers;
+  const waitingOnly = useMemo(() => !features?.advancedSurvey && !sharedWalkOpen && waitingGroups(shownSurveyMarkers).length > 0,
+    [features?.advancedSurvey, sharedWalkOpen, shownSurveyMarkers]);
+  waitingOnlyRef.current = waitingOnly;
+  // What the side rails and the phone dock ask before they open Survey.
+  const railFeatures = useMemo(() => (sharedWalkOpen || waitingOnly
+    ? { ...features, advancedSurvey: true, sharedWalkOpen: true, waitingOnly } : features), [features, sharedWalkOpen, waitingOnly]);
   // Opened straight from an import: Survey is on, in the Template the devices came in with (KAL-1005).
   useEffect(() => {
     if (!isActive || !annotationHydratedForDocument || showSurveyPanel) return;
-    if (!features?.advancedSurvey && !sharedWalkOpen) return;
+    if (!features?.advancedSurvey && !sharedWalkOpen && !waitingOnly) return;
     const templateId = readLastSurveyTemplateId(surveyMemoryDocKey);
     if (templateId && !appTemplates.some((template) => template.id === templateId)) return; // its list is still loading
     if (takeOpenWithSurvey(pdfFile?.id)) handleSurveyToggle();
-  }, [isActive, annotationHydratedForDocument, showSurveyPanel, features?.advancedSurvey, sharedWalkOpen, surveyMemoryDocKey, appTemplates, pdfFile?.id, handleSurveyToggle]);
+  }, [isActive, annotationHydratedForDocument, showSurveyPanel, features?.advancedSurvey, sharedWalkOpen, waitingOnly, surveyMemoryDocKey, appTemplates, pdfFile?.id, handleSurveyToggle]);
 
   // Document review (Nightly, flag 'document-review'; home/documentReview.js):
   // the documents list shows each document's markup count. Sent a few
@@ -34019,7 +34030,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
 
   // Navigate to survey item when surveyMarker is clicked (reverse navigation)
   const handleSurveyMarkerClicked = useCallback((annotationId) => {
-    const surveyMarker = surveyMarkers[annotationId];
+    const surveyMarker = shownSurveyMarkers[annotationId];
     // A device that waits for a Category shows in every Module, and with no Template (KAL-1005).
     const waiting = isWaitingMarker(surveyMarker);
     if (!surveyMarker || (!selectedTemplate && !waiting)) return;
@@ -34063,7 +34074,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
         }, 2000);
       }
     }, 300);
-  }, [surveyMarkers, selectedTemplate, showSurveyPanel, rightRailCollapsed, requestRightRailExpand, mobileMode]);
+  }, [shownSurveyMarkers, selectedTemplate, showSurveyPanel, rightRailCollapsed, requestRightRailExpand, mobileMode]);
   // Nightly 'marker-tap-card': the quick bar's Expand on a Survey Marker opens
   // the Survey panel on it. Stable, so the published rail API doesn't churn.
   const handleSurveyMarkerClickedRef = useRef(handleSurveyMarkerClicked);
@@ -34077,7 +34088,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
   const pickedSurveyMarkerId = pickedSurveyMarker?.annotationId || null;
   useEffect(() => {
     if (!pickedSurveyMarkerId || mobileMode || !showSurveyPanel || rightRailCollapsed) return undefined;
-    const marker = surveyMarkers[pickedSurveyMarkerId];
+    const marker = shownSurveyMarkers[pickedSurveyMarkerId];
     if (!marker?.categoryId) return undefined;
     if (marker.moduleId && !isWaitingMarker(marker)) setSelectedModuleId(marker.moduleId);
     setExpandedCategories((prev) => (prev[marker.categoryId] && Object.keys(prev).length === 1 ? prev : { [marker.categoryId]: true }));
@@ -38454,8 +38465,8 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
       });
 
       // Now add saved surveyMarkers from surveyMarkers for this module
-      if (surveyMarkers && Object.keys(surveyMarkers).length > 0) {
-        Object.entries(surveyMarkers).forEach(([annotationId, surveyMarker]) => {
+      if (shownSurveyMarkers && Object.keys(shownSurveyMarkers).length > 0) {
+        Object.entries(shownSurveyMarkers).forEach(([annotationId, surveyMarker]) => {
           // Check if this survey marker belongs to the current module
           const surveyMarkerModuleId = surveyMarker.moduleId;
           if (surveyMarkerModuleId !== selectedModuleId && !isWaitingMarker(surveyMarker)) {
@@ -38492,7 +38503,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
       // for this module has settled.
       return surveyMarkersByPage;
     });
-  }, [selectedModuleId, surveyMarkers]);
+  }, [selectedModuleId, surveyMarkers, shownSurveyMarkers]);
 
   // UX: w53 (2026-09-28) — another screen's Survey Marker change (moved,
   // restacked, new, deleted) shows here AS IT HAPPENS, before its saved row
@@ -40215,6 +40226,7 @@ ${pageBlocks}
       expandedSurveyMarkers,
       exportMenuRef,
       features: railFeatures,
+      shownSurveyMarkers,
       getCanvasAnnotationVisibilityState,
       getCategoryName,
       getModuleDataKey,
@@ -40383,6 +40395,7 @@ ${pageBlocks}
     expandedSurveyMarkers,
     exportMenuRef,
     railFeatures,
+    shownSurveyMarkers,
     getCanvasAnnotationVisibilityState,
     getCategoryName,
     getModuleDataKey,

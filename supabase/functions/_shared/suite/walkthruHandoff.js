@@ -53,6 +53,34 @@ export function waitingCategoryId(type) {
   return name ? `suite:name:${name}` : `suite:${type?.id ?? 'unknown'}`;
 }
 
+// A Category can also leave: its Template was deleted or archived, or the
+// Category was taken out of it. A device that came with a walk or a job and
+// still points there must not vanish with it (KAL-1005).
+const cameWithSuite = (marker) => Boolean(marker) && !marker.deleted && !marker.deletedAt
+  && Boolean(marker.suiteCategory || marker.suiteWalkBaseline || marker.suiteOrigin);
+
+/** The Categories of these walk or job devices that are not in `known` (a Set of ids). */
+export function unseenCategoryIds(markers, known) {
+  const ids = new Set();
+  for (const marker of Object.values(markers || {})) {
+    if (!cameWithSuite(marker) || !marker.categoryId || isWaitingMarker(marker)) continue;
+    if (!known.has(marker.categoryId)) ids.add(marker.categoryId);
+  }
+  return ids;
+}
+
+/** The markers with every walk or job device of these Categories waiting; its answers stay. */
+export function withWaitingFor(markers, ids) {
+  let next = markers;
+  if (!ids?.size) return next;
+  for (const [key, marker] of Object.entries(markers || {})) {
+    if (!cameWithSuite(marker) || !ids.has(marker.categoryId)) continue;
+    if (next === markers) next = { ...markers };
+    next[key] = { ...marker, categoryId: waitingCategoryId(marker.suiteCategory), moduleId: WAITING_MODULE_ID };
+  }
+  return next;
+}
+
 const AUDIO_EXTENSION_MIME = {
   m4a: 'audio/x-m4a',
   mp4: 'audio/mp4',
