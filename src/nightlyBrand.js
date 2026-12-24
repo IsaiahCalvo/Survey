@@ -40,6 +40,12 @@ export function applyNightlyBrand(doc = typeof document !== 'undefined' ? docume
       padding: 1px 8px 2px; border-radius: 0 0 6px 6px; background: ${NIGHTLY_COLOR}; color: #fff;
       font: 600 10px/14px system-ui, -apple-system, "Segoe UI", sans-serif; letter-spacing: 0.04em; text-transform: uppercase;
       -webkit-user-select: none; user-select: none; }
+    /* With tabs open the tag has its own slot at the end of the tab row
+       (TabBar.jsx), so the floating one steps aside (#2754). */
+    html:has([data-nightly-tab-badge]) #survey-nightly-tag { display: none; }
+    [data-nightly-tab-badge] { flex: none; align-self: center; margin: 0 8px; padding: 2px 6px; border-radius: 4px; color: #fff;
+      font: 600 10px/14px system-ui, -apple-system, "Segoe UI", sans-serif; letter-spacing: 0.04em; text-transform: uppercase;
+      pointer-events: none; -webkit-user-select: none; user-select: none; }
     /* Phone layout (src/utils/layoutMode.js): the top bar is full of controls.
        On the home pages the tag shrinks to fit in the strip above them. An open
        document has the page number in the middle of that strip, so there the
@@ -48,7 +54,7 @@ export function applyNightlyBrand(doc = typeof document !== 'undefined' ? docume
       #survey-nightly-tag { padding: 0 6px 1px; border-radius: 0 0 5px 5px; font-size: 8px; line-height: 9px; }
       html.survey-viewer-open #survey-nightly-tag { display: none; }
     }
-    @media print { #survey-nightly-line, #survey-nightly-tag { display: none; } }
+    @media print { #survey-nightly-line, #survey-nightly-tag, [data-nightly-tab-badge] { display: none; } }
   `;
   doc.head.appendChild(style);
   const line = doc.createElement('div');

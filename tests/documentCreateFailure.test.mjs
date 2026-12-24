@@ -51,3 +51,11 @@ test('both upload paths in Dashboard use it', () => {
   assert.match(src, /await reportDocumentCreateFailure\(createErr, onError, projectId\);/);
   assert.doesNotMatch(src, /prepare the document in the cloud: ' \+/);
 });
+
+test('at the document limit the upload review does not open first (#2590)', () => {
+  const src = fs.readFileSync(new URL('../src/Dashboard.jsx', import.meta.url), 'utf8');
+  const check = src.indexOf('if (!canUploadDocument(0).allowed) {');
+  const review = src.indexOf('checked = await askUploadCheck(pdfs.map');
+  assert.ok(check > 0 && check < review, 'the limit is checked before the review');
+  assert.match(src.slice(check, review), /if \(full\.limit\)[\s\S]*seePlansAction\(\)[\s\S]*return \{ added: 0/);
+});

@@ -40,6 +40,8 @@ import { restrictToHorizontalAxis } from './reorder/axisLock.js';
 import { moveItem } from './reorder/flatReorderUtils.js';
 import { CSS } from '@dnd-kit/utilities';
 import Icon from './Icons';
+import { releaseChannel } from './featureFlags.js';
+import { NIGHTLY_COLOR } from './nightlyBrand.js';
 import { useTooltip } from './components/Tooltip';
 import DismissBarrier from './components/DismissBarrier';
 import { canRenameTab } from './tabs/tabStrip.js';
@@ -845,6 +847,19 @@ const TabBar = ({ tabs, activeTabId, onTabClick, onTabClose, onTabReorder, onTab
           <span>{pdfTabs.length}</span>
           <Icon name="chevronDown" size={12} />
         </button>
+      )}
+      {/* Survey Nightly's tag: its own slot at the end of the row, so it never
+          covers a tab's name or close button (#2754; Walkthru's
+          NightlyTabBadge). The floating one hides (nightlyBrand.js). */}
+      {releaseChannel() === 'nightly' && (
+        <span
+          role="note"
+          aria-label="Survey Nightly: test copy with beta features"
+          data-nightly-tab-badge=""
+          style={{ background: NIGHTLY_COLOR }}
+        >
+          Nightly
+        </span>
       )}
       {menu && menuTab && (
         <TabContextMenu
