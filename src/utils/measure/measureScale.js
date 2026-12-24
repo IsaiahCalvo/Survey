@@ -17,6 +17,7 @@
  * under MEASURE_SCALES_META_KEY: { all: scale | null, pages: { [n]: scale } }.
  */
 
+import { polySplineStep, splineCorners } from '../polySpline.js';
 import { computeLineBboxCenter } from '../svgBoundingBox.js';
 import {
   DIMENSION_CAPTION_BG_OPACITIES,
@@ -727,7 +728,8 @@ function buildMeasureReading(obj, pageScale) {
   const world = measurePolygonWorldPoints(obj);
   if (kind === 'angle') {
     if (world.length < 3) return null;
-    const [a, v, b] = world;
+    // A curved run holds its drawn curve; the arms are its clicked corners.
+    const [a, v, b] = splineCorners(world, polySplineStep(obj) || 1);
     const degrees = measureAngleDegrees(a, v, b);
     if (degrees == null) return null;
     // The caption sits just inside the corner, along the line that halves it.
