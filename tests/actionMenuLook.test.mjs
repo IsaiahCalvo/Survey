@@ -25,7 +25,7 @@ test('Delete goes last, below one line; the rest keep their order', () => {
 test('every common home action gets an icon', () => {
   for (const label of ['Rename', 'Copy', 'Paste', 'Duplicate', 'Move to project…', 'Copy to project', 'PDF tools…',
     'Share', 'Lock document', 'Unlock document', 'Delete', 'Delete 3 documents', 'Upload files', 'Add member',
-    'Get link to project', 'Manage project', 'Merge into one PDF']) {
+    'Get link', 'Manage team', 'Send to Plot', 'Send to Walkthru', 'Send back to Plot', 'Add from Walkthru', 'Project settings', 'Export', 'Merge into one PDF']) {
     assert.ok(menuIconFor(label), `no icon for "${label}"`);
   }
   assert.equal(menuIconFor('Copy to project'), 'moveTo');
@@ -36,9 +36,13 @@ test('no row of the project and file menus is left without an icon, and no two m
   for (const label of ['Close project', 'Reopen project', 'Leave project', 'Make available offline', 'Making available offline…']) {
     assert.ok(menuIconFor(label), `no icon for "${label}"`);
   }
-  assert.notEqual(menuIconFor('Get link to project'), menuIconFor('Share'));
+  assert.notEqual(menuIconFor('Get link'), menuIconFor('Share'));
   assert.notEqual(menuIconFor('Make available offline'), menuIconFor('Download'));
-  assert.notEqual(menuIconFor('Manage project'), 'settings');
+  assert.equal(menuIconFor('Manage team'), 'users');
+  assert.notEqual(menuIconFor('Add member'), menuIconFor('Manage team'));
+  // One icon for one thing: the app a row sends to or takes from.
+  assert.equal(menuIconFor('Send back to Plot'), 'sendToPlot');
+  assert.equal(menuIconFor('Add from Walkthru'), 'sendToWalkthru');
   assert.equal(menuIconFor('Manage access'), 'settings');
 });
 

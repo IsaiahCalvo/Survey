@@ -157,7 +157,7 @@ for (const [i, layout] of LAYOUTS.entries()) {
 
         // 1. Export project…, tick Restrict editing: the help line explains it.
         await press(layout, visible(projectRow.getByRole('button', { name: 'More', exact: true })));
-        await press(layout, visible(page.getByRole('menuitem', { name: 'Export project…' })));
+        await press(layout, visible(page.getByRole('menuitem', { name: 'Export', exact: true })));
         const dialog = page.locator('[data-project-export]');
         await expect(dialog).toBeVisible();
         const lock = dialog.getByRole('checkbox', { name: 'Restrict editing' });

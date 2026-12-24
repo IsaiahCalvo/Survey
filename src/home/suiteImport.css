@@ -1,8 +1,8 @@
 .suite-import { display: grid; gap: 18px; }
 .suite-import > section + section { border-top: 1px solid var(--border); padding-top: 14px; }
-.suite-import h3, .suite-project-account :is(h2, h3) { margin: 0 0 8px; color: var(--text-1); font-size: 13px; font-weight: 650; }
+.suite-import h3 { margin: 0 0 8px; color: var(--text-1); font-size: 13px; font-weight: 650; }
 .suite-import p, .suite-import-feedback p { margin: 0; }
-.suite-import a, .suite-plot-drawings a, .suite-project-account a { color: var(--text-1); text-underline-offset: 3px; }
+.suite-import a { color: var(--text-1); text-underline-offset: 3px; }
 .suite-import-actions, .suite-import-row-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
 .suite-import .hub-btn { min-height: 36px; }
 .suite-import-account { background: var(--surface-1); border: 1px solid var(--border); border-radius: var(--radius-sm); }
@@ -18,7 +18,7 @@
 .suite-import-list li + li { border-top: 1px solid var(--border); }
 .suite-import-list li > span { min-width: 0; color: var(--text-1); font-weight: 600; overflow-wrap: anywhere; }
 .suite-import-list li small, .suite-import small { display: block; color: var(--text-3); font-size: 12px; font-weight: 400; }
-:is(.suite-import, .suite-plot-drawings, .suite-project-account) p.suite-import-note { margin-top: 6px; color: var(--text-3); }
+.suite-import p.suite-import-note { margin-top: 6px; color: var(--text-3); }
 .suite-import-link { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: stretch; gap: 6px; margin-top: 10px; }
 .suite-import-link label { grid-column: 1 / -1; }
 .suite-import-link input { box-sizing: border-box; min-width: 0; min-height: 36px; color: var(--text-1); background: var(--surface-1); border: 1px solid var(--border-strong); border-radius: var(--radius-sm); padding: 4px 9px; }
@@ -30,8 +30,7 @@
 }
 .suite-import-drop:not(:disabled):active { background: var(--pressed); transition-duration: 0s; }
 .suite-import-drop[data-dragging="true"] { background: var(--hover); border-color: var(--accent); outline: 2px solid var(--accent); }
-.suite-import :is(button, input, a):focus-visible,
-:is(.suite-plot-drawings, .suite-project-account) :is(button, a, summary):focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.suite-import :is(button, input, a):focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .suite-import-feedback { flex: 1; }
 .suite-import-progress { display: flex; align-items: center; gap: 8px; }
 .suite-import-error { color: var(--danger-text); overflow-wrap: anywhere; }
@@ -41,11 +40,43 @@
   .suite-import-drop-hint { display: none; }
 }
 
-.suite-project-account {
-  margin-top: 10px;
-  padding: 10px 0;
-  border-top: 1px solid var(--border);
+/* The other apps' files on a project (projectItems/ProjectAppFiles.jsx).
+   Walkthru and Plot copy these sizes: heading 28px as "Files", rows 44px, the
+   thumbnail and the name in the Files table's own columns, two 28px outlined
+   buttons. */
+.project-app-files { margin-top: 16px; }
+.project-app-files > h3 {
+  display: flex; align-items: center; height: 28px; margin: 0 0 4px;
+  font-size: 11px; font-weight: 600; letter-spacing: 0; color: var(--text-3);
 }
-.suite-project-account > section + section { margin-top: 14px; }
-.suite-project-account .project-activity__scroll { overflow: visible; padding: 0; }
-.projects-mobile-project-card > .suite-project-account { padding-inline: 10px; }
+.project-app-files ul { list-style: none; margin: 0; padding: 0; }
+.project-app-files li { position: relative; }
+.project-app-files li + li::before {
+  content: ''; position: absolute; left: 10px; right: 10px; top: 0; height: 1px; background: var(--border);
+}
+.project-app-files__row { display: flex; align-items: center; gap: 12px; box-sizing: border-box; min-height: 44px; padding: 0 10px 0 46px; }
+.project-app-files__thumb { flex: none; display: flex; align-items: center; justify-content: center; width: 40px; color: var(--text-3); }
+.project-app-files__name { flex: 1 1 0; display: flex; align-items: center; gap: 6px; min-width: 0; padding: 0; border: 0; background: none; color: var(--text-1); font: 400 12px/16px var(--font-ui); text-align: left; }
+.project-app-files__name > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.project-app-files__name > svg { flex: none; color: var(--text-3); }
+button.project-app-files__name { align-self: stretch; margin: 4px 0 4px -8px; padding: 0 8px; border-radius: 6px; cursor: pointer; }
+.project-app-files__actions { flex: none; display: flex; align-items: center; gap: 6px; }
+.project-app-files__actions .btn { text-decoration: none; }
+/* Off, but still reached by hover and Tab, so it can say why. */
+.survey-hub .project-app-files__import[aria-disabled='true']:is(*, :hover, :active) { border-color: var(--border); background: transparent; color: var(--text-disabled); cursor: not-allowed; }
+.survey-hub .project-app-files :is(button, a):focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+/* Wide enough for "Importing…", so the button keeps its size. */
+.project-app-files__import { width: 76px; }
+.project-app-files__note { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 12px; box-sizing: border-box; min-height: 44px; margin: 0; padding: 4px 10px; color: var(--text-3); font-size: 12px; }
+.project-app-files__error { margin: 0; padding: 0 10px 10px 98px; color: var(--danger-text); font-size: 12px; overflow-wrap: anywhere; }
+@container (max-width: 480px) {
+  .project-app-files__row { flex-wrap: wrap; row-gap: 6px; padding: 8px 10px; }
+  .project-app-files__name { flex-basis: calc(100% - 52px); }
+  .project-app-files__actions { padding-left: 52px; }
+}
+.projects-mobile-project-card { container-type: inline-size; }
+.projects-mobile-project-card .project-app-files { padding: 0 0 4px; }
+.projects-mobile-project-card .project-app-files > h3 { padding: 0 10px; font-size: 13px; }
+.projects-mobile-project-card :is(.project-app-files__name, .project-app-files__note) { font-size: 14px; }
+.projects-mobile-project-card .project-app-files .btn { height: 36px; font-size: 12px; }
+.projects-mobile-project-card .project-app-files__import { width: 88px; }

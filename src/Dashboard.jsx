@@ -3009,11 +3009,11 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
     showToast(`Imported ${result.documents.length} PDF(s).${skipped ? ` ${skipped} could not be imported.` : ''}`, skipped ? 'warn' : 'success');
   };
 
-  const importSuiteWalk = async (row) => {
+  const importSuiteWalk = async (row, project = suiteImport?.project) => {
     const [walk, { incomingJobCategories }] = await Promise.all([
       readWalkthruWalk(supabase, row.id), import('./suite/surveyJobExport.js'),
     ]);
-    finishSuiteImport(await sendWalkthruWalk({ walk, ...incomingJobCategories(walk, templates), project: suiteImport.project }));
+    finishSuiteImport(await sendWalkthruWalk({ walk, ...incomingJobCategories(walk, templates), project }));
   };
 
   const importSuiteJob = async (file, project) => {
@@ -4417,6 +4417,7 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
         onUpload={handleUploadClick}
         onSuiteImport={setSuiteImport}
         onImportPlot={canImportOffice ? importSuitePlot : null}
+        onImportWalk={canImportOffice ? importSuiteWalk : null}
         onSendDocument={canImportOffice ? sendDocumentTransfer : null}
         onAddFromDrive={canOpenFromDrive ? chooseLinkedPdf : null}
         onImportOffice={canImportOffice ? chooseOfficeImport : null}
