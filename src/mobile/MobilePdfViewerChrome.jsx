@@ -2083,12 +2083,12 @@ function MobileActiveToolProperties({ api, showSurveyPlacement }) {
             <span style={{ background: markupColor, opacity: markupOpacity }} />
           </button>
           <MobileStyledSelect
-            ariaLabel="Highlight overlap mode"
+            ariaLabel="Blend"
             minWidth={92}
             value={textMarkup.overlapMode}
             options={[
-              { value: 'layered', label: 'Layered' },
-              { value: 'uniform', label: 'Uniform' },
+              { value: 'layered', label: 'See-through' },
+              { value: 'uniform', label: 'Solid' },
             ]}
             onChange={(value) => api.setTextMarkupOverlapMode?.(value)}
           />

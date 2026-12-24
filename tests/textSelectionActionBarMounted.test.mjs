@@ -269,6 +269,13 @@ test('mounted link editor shows its existing address and cancel does not submit 
     assert.equal(document.querySelector('input[aria-label="Web address"]').value, 'https://example.com/docs');
     await act(async () => document.querySelector('button[aria-label="Cancel hyperlink"]').click());
     assert.deepEqual(calls, ['cancel']);
+    // Escape in the box closes the editor too, and no one else hears the key.
+    let heard = 0;
+    document.addEventListener('keydown', () => { heard += 1; });
+    await act(async () => document.querySelector('input[aria-label="Web address"]')
+      .dispatchEvent(new dom.window.KeyboardEvent('keydown', { key: 'Escape', bubbles: true })));
+    assert.deepEqual(calls, ['cancel', 'cancel']);
+    assert.equal(heard, 0);
   } finally {
     await act(async () => root.unmount());
     await cleanup();
