@@ -1,6 +1,6 @@
 // src/electron/dialogPathStore.cjs
 //
-// Files and folders picked in the desktop app's Open/Save dialogs stay trusted
+// Files picked in the desktop app's Open/Save dialogs stay trusted
 // for reading and writing, also after a restart (electron-main.js,
 // assertAllowedPath). #2339: that list was one per computer, so signed in as
 // another Survey account, the page could still read the first person's
@@ -15,6 +15,8 @@
 // start: nobody can say whose picks those were, so nobody gets them. People
 // pick their files once more; Survey's own file links already re-ask when a
 // link is lost.
+
+const nodePath = require('path');
 
 const MAX_PATHS = 400;
 
@@ -33,7 +35,11 @@ function createDialogPathStore({ active, read = () => null, write = () => {} } =
     } else if (saved && typeof saved === 'object' && saved.version === 2) {
       lastAccount = typeof saved.lastAccount === 'string' ? saved.lastAccount : null;
       for (const [id, paths] of Object.entries(saved.byAccount || {})) {
-        if (Array.isArray(paths)) byAccount[id] = paths.filter((p) => typeof p === 'string');
+        if (!Array.isArray(paths)) continue;
+        const kept = paths.filter((p) => typeof p === 'string');
+        // Before #2348 each picked file was saved with its folder: drop the folders.
+        const folders = new Set(kept.map((p) => nodePath.dirname(p)));
+        byAccount[id] = kept.filter((p) => !folders.has(p));
       }
     }
   } catch (_) { /* no store yet, or unreadable: start empty */ }

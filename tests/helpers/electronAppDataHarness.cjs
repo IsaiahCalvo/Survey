@@ -3,7 +3,10 @@
 // fs IPC handlers against a synthetic Survey profile. Prints one JSON line per
 // probe. Run as a child process by tests/electronDialogPathsPerAccount.test.mjs.
 //
-// usage: node electronAppDataHarness.cjs <repo root> <fixture dir>
+// usage: node electronAppDataHarness.cjs <repo root> <fixture dir> [picks]
+// With `picks` (#2348) it picks files in the Open dialog instead and asks what
+// else in their folder the page can reach; run it with TMPDIR elsewhere, as the
+// whole tmp folder is trusted.
 // The fixture dir sits in tmp (a trusted root) and holds:
 //   app/                 the app folder (getAppPath)
 //   Survey/              userData, with a synthetic Chromium + Survey profile
@@ -12,7 +15,7 @@ const Module = require('module');
 const path = require('path');
 const fs = require('fs');
 
-const [repo, base] = process.argv.slice(2);
+const [repo, base, mode] = process.argv.slice(2);
 const appPath = path.join(base, 'app');
 const userData = path.join(base, 'Survey');
 const sibling = path.join(base, 'Survey-sibling');
@@ -32,6 +35,7 @@ const withFallback = (target) => new Proxy(target, {
 });
 
 const handlers = new Map();
+let nextPick = null;
 const windows = [];
 const app = withFallback({
   getAppPath: () => appPath,
@@ -55,7 +59,7 @@ const electron = {
   app,
   ipcMain: { handle: (channel, fn) => handlers.set(channel, fn), on: noop, removeHandler: noop },
   BrowserWindow,
-  dialog: loose(),
+  dialog: withFallback({ showOpenDialog: async () => ({ canceled: false, filePaths: [nextPick] }) }),
   shell: loose(),
   Menu: loose(),
   safeStorage: loose(),
@@ -103,6 +107,25 @@ async function outcome(fn) {
   await new Promise((resolve) => setTimeout(resolve, 100)); // whenReady -> createWindow
   const page = { sender: windows[0].webContents, senderFrame: { url: `file://${path.join(appPath, 'dist', 'index.html')}` } };
   const call = (channel, arg) => outcome(() => handlers.get(channel)(page, arg));
+
+  if (mode === 'picks') {
+    const jobs = path.join(base, 'Jobs');
+    fs.mkdirSync(path.join(jobs, 'sub'), { recursive: true });
+    for (const name of ['plan.pdf', 'book.xlsx', '~$book.xlsx', '~$other.xlsx', 'secret.txt', 'sub/deep.txt']) fs.writeFileSync(path.join(jobs, name), name);
+    nextPick = path.join(jobs, 'plan.pdf');
+    await call('dialog:openFile', {});
+    report('list:pdf-only', await call('fs:listDir', jobs));
+    nextPick = path.join(jobs, 'book.xlsx');
+    await call('dialog:openFile', {});
+    for (const name of ['plan.pdf', 'book.xlsx', '~$book.xlsx', 'secret.txt', 'sub/deep.txt']) report(`read:${name}`, await call('fs:readFile', path.join(jobs, name)));
+    for (const name of ['~$book.xlsx', '~$other.xlsx', 'secret.txt']) report(`exists:${name}`, await call('fs:fileExists', path.join(jobs, name)));
+    report('list:jobs', await call('fs:listDir', jobs));
+    report('write:beside', await call('fs:writeFile', { path: path.join(jobs, 'planted.txt'), data: [1] }));
+    report('write:picked', await call('fs:writeFile', { path: path.join(jobs, 'book.xlsx'), data: [104, 105] }));
+    report('atomic:picked', await call('fs:writeFileAtomic', { path: path.join(jobs, 'plan.pdf'), data: [104, 105] }));
+    report('after', [fs.readFileSync(path.join(jobs, 'book.xlsx'), 'utf8'), fs.readFileSync(path.join(jobs, 'plan.pdf'), 'utf8'), fs.existsSync(path.join(jobs, 'planted.txt'))]);
+    return;
+  }
 
   for (const rel of Object.keys(profile)) {
     report(`read:${rel}`, await call('fs:readFile', path.join(userData, rel)));

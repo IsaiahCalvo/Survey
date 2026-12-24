@@ -24,7 +24,7 @@ function makeStore(saved = null) {
   return { store, active, disk };
 }
 
-const PICK = ['/Users/alice/Jobs/plan.pdf', '/Users/alice/Jobs'];
+const PICK = ['/Users/alice/Jobs/plan.pdf', '/Users/alice/Else/book.xlsx'];
 
 test('nothing is trusted until the page says who is signed in, even after a restart', () => {
   const first = makeStore();
@@ -77,6 +77,37 @@ test('the list from before (owner unknown) is dropped on the first start; nobody
   assert.equal(again.active.size, 0, 'alice re-picks her files once');
 });
 
+test('a list saved before #2348 loses the folders and keeps the files', () => {
+  const { store, active } = makeStore({ version: 2, lastAccount: 'alice', byAccount: { alice: ['/Users/alice/plan.pdf', '/Users/alice', '/Users/alice/Jobs/a.xlsx', '/Users/alice/Jobs'] } });
+  store.setAccount('alice');
+  assert.deepEqual([...active], ['/Users/alice/plan.pdf', '/Users/alice/Jobs/a.xlsx']);
+});
+
+test('picking a file opens that file to the page, not its folder; a workbook also shows its Excel lock file (real IPC handlers)', (t) => {
+  const repo = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+  const base = mkdtempSync(path.join(tmpdir(), 'k2348-ipc-'));
+  t.after(() => rmSync(base, { recursive: true, force: true }));
+  mkdirSync(path.join(base, 'tmp'));
+  const env = { ...process.env, TMPDIR: path.join(base, 'tmp'), TEMP: path.join(base, 'tmp'), TMP: path.join(base, 'tmp') };
+  delete env.NODE_ENV;
+  const run = spawnSync(process.execPath, [path.join(repo, 'tests', 'helpers', 'electronAppDataHarness.cjs'), repo, base, 'picks'], { encoding: 'utf8', env, timeout: 60_000 });
+  assert.equal(run.status, 0, run.stderr);
+  const r = Object.fromEntries(run.stdout.split('\n').filter((l) => l.startsWith('{')).map((l) => { const { name, value } = JSON.parse(l); return [name, value]; }));
+  const refused = { served: false, code: 'EPERM' };
+  assert.deepEqual(r['list:pdf-only'], refused);
+  assert.equal(r['read:plan.pdf'].value, 'plan.pdf');
+  assert.equal(r['read:book.xlsx'].value, 'book.xlsx');
+  for (const name of ['~$book.xlsx', 'secret.txt', 'sub/deep.txt']) assert.deepEqual(r[`read:${name}`], refused, name);
+  assert.equal(r['exists:~$book.xlsx'].value, true, 'Survey can still tell the workbook is open in Excel');
+  assert.equal(r['exists:~$other.xlsx'].value, false);
+  assert.equal(r['exists:secret.txt'].value, false);
+  assert.deepEqual(r['list:jobs'], { served: true, value: ['~$book.xlsx'] });
+  assert.deepEqual(r['write:beside'], refused);
+  assert.equal(r['write:picked'].served, true);
+  assert.equal(r['atomic:picked'].served, true);
+  assert.deepEqual(r.after, ['hi', 'hi', false]);
+});
+
 test('an unreadable store starts empty; bad entries are dropped', () => {
   const broken = createDialogPathStore({ active: new Set(), read: () => { throw new Error('ENOENT'); } });
   broken.setAccount('alice');
@@ -102,7 +133,7 @@ test('the page reports the account on every sign-in change; no desktop API, noth
 test('electron-main keeps the list through the store and the page can set the account (source pins)', () => {
   const main = readFileSync(new URL('../src/electron-main.js', import.meta.url), 'utf8');
   assert.match(main, /const dialogPathStore = createDialogPathStore\(\{\s*active: dialogAllowedPaths,/);
-  assert.match(main, /dialogPathStore\.record\(\[resolved, path\.dirname\(resolved\)\]\);/);
+  assert.match(main, /dialogPathStore\.record\(\[resolved\]\);/, 'the picked file only, never its folder (#2348)');
   assert.match(main, /ipcMain\.handle\('fs:setAccount'/);
   assert.doesNotMatch(main, /dialogAllowedPaths\.add\(/, 'only the store fills the trusted list');
   const preload = readFileSync(new URL('../src/preload.js', import.meta.url), 'utf8');
