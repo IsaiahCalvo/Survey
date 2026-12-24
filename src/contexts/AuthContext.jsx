@@ -930,6 +930,9 @@ export const AuthProvider = ({ children }) => {
       await Promise.race([pdfByteCache().clear(), new Promise((resolve) => setTimeout(resolve, 1_500))]);
     } catch { /* cache only */ }
 
+    // The kept drawing of the rails carries the account's name (public/rail-paint.js).
+    window.railPaint?.forget();
+
     // Always clear local state and refresh, even if API call failed
     userRef.current = null;
     setUser(null);
@@ -965,6 +968,7 @@ export const AuthProvider = ({ children }) => {
     try {
       await Promise.race([pdfByteCache().clear(), new Promise((resolve) => setTimeout(resolve, 1_500))]);
     } catch { /* cache only */ }
+    window.railPaint?.forget();
     userRef.current = null;
     setUser(null);
     setSession(null);

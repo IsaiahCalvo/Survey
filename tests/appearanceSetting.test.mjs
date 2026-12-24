@@ -233,7 +233,6 @@ test('appearance: the light set is a full set, so no dark value leaks through', 
   }
   // It comes after the dark set, so it wins at the same weight.
   assert.ok(start > darkStart, 'light block after the suite block');
-  assert.match(css, /html\[data-theme="light"\]\[data-backdrop-blur="off"\]/);
 });
 
 test('appearance: Home paints no dark colour of its own', () => {

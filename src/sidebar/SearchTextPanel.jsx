@@ -74,7 +74,7 @@ const untilDrawn = async () => {
   return yieldToMain(true);
 };
 
-const FONT_FAMILY = '-apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Helvetica Neue", "Segoe UI", Roboto, Ubuntu, "Noto Sans", Arial, sans-serif';
+const FONT_FAMILY = 'var(--font-ui)';
 
 // The query you typed, per document, kept across the panel unmounting. The
 // phone sheet (and the collapsed desktop rail) unmounts the panel when it
@@ -132,7 +132,7 @@ const getSearchTextMeasureContext = () => {
 
 const getSearchTextFontFamily = (style = {}, textItem = {}) => {
   const family = style?.fontFamily || textItem?.fontFamily || '';
-  return typeof family === 'string' && family.trim() ? family : FONT_FAMILY;
+  return typeof family === 'string' && family.trim() ? family : 'sans-serif'; // a canvas font takes no var()
 };
 
 const measureSearchTextWidth = (ctx, font, text) => {

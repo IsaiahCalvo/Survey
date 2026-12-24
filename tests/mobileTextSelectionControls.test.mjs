@@ -85,7 +85,10 @@ test('mobile text markup toolbar wires color, opacity, overlap, and the action-b
   assert.match(source, /api\.handleStrokeColorChange\?\.\(hex(,[^)]*)?\)/);
   assert.match(source, /api\.handleStrokeOpacityChange\?\.\(/);
   assert.match(source, /minOpacity=\{0\.05\}/);
-  assert.match(source, /ariaLabel="Highlight overlap mode"/);
+  // The same words as the desktop's Blend menu (KAL-1000).
+  assert.match(source, /ariaLabel="Blend"/);
+  assert.match(source, /label: 'See-through'/);
+  assert.match(source, /label: 'Solid'/);
   assert.match(source, /api\.setTextMarkupOverlapMode\?\.\(value\)/);
   /*
    * DELIBERATE ASSERTION CHANGE (2026-09-22, owner ruling: a selected mark's own

@@ -107,7 +107,12 @@ export default function TextSelectionActionBar({
         </div>
       </div>
       {hasSelection && linkEditorOpen && (
-        <form className="text-selection-action-bar__link-form" data-text-link-editor="true" aria-label="Hyperlink controls" onSubmit={(event) => { event.preventDefault(); onLinkSubmit?.(); }}>
+        <form className="text-selection-action-bar__link-form" data-text-link-editor="true" aria-label="Hyperlink controls" onSubmit={(event) => { event.preventDefault(); onLinkSubmit?.(); }} onKeyDown={(event) => {
+          // A picked mark's editor is not covered by the live words' own Escape.
+          if (event.key !== 'Escape') return;
+          event.stopPropagation();
+          onLinkCancel?.();
+        }}>
           <div className="text-selection-action-bar__link-modes">
             {[['web', 'Web address'], ['page', 'Page in document']].map(([mode, label]) => (
               <button key={mode} data-text-link-control="true" type="button" aria-pressed={linkMode === mode} onClick={() => onLinkModeChange?.(mode)} style={{ height: 30, padding: '0 12px', border: 0, borderRadius: 5, background: linkMode === mode ? 'var(--surface-3)' : 'transparent', color: linkMode === mode ? 'var(--text-1)' : 'var(--text-2)', boxShadow: linkMode === mode ? '0 1px 3px rgba(0,0,0,.5)' : 'none', fontSize: 12, cursor: 'pointer' }}>{label}</button>

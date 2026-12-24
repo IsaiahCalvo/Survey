@@ -2,7 +2,7 @@ import { documentedChords } from './keyboardShortcuts.js';
 import { isTypingTarget } from './typingTarget.js';
 
 const STORAGE_KEY = 'survey:keyboard-shortcuts';
-const assignable = (chord) => !/(click|arrows|space|escape|enter|delete|backspace|pageup|pagedown|\?)/.test(chord);
+const assignable = (chord) => !/(click|arrow|space|escape|enter|delete|backspace|pageup|pagedown|\?)/.test(chord);
 export const canAssignShortcut = assignable;
 let saved = {};
 try { saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}'); } catch { /* blocked storage */ }

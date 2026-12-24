@@ -34,6 +34,8 @@ export function useLineEndingsControl(api, tool) {
       start: picked.start,
       end: picked.end,
       pick: (side, style) => {
+        // Several marks: every picked line takes the head, in one Undo step.
+        if (typeof api?.setGroupLineEnding === 'function') { api.setGroupLineEnding(side, style); return; }
         window.dispatchEvent(new CustomEvent(TRANSFORM_SELECTION_EVENT, {
           detail: { pageNumber: picked.pageNumber, op: 'ending', side, style },
         }));
@@ -114,7 +116,8 @@ export default function LineEndingsPicker({ control, tip, compact = false }) {
   const current = side === 'start' ? control.start : control.end;
   // The fifth quick tile is the current pick when it is not one of the four
   // fixed ones (Drawboard); otherwise the next head in the grid.
-  const fifth = QUICK_FIXED.includes(current) ? LINE_ENDING_GRID_ORDER[4] : current;
+  // Lines that do not share a head ('mixed') show none pressed.
+  const fifth = QUICK_FIXED.includes(current) || !LINE_ENDING_GRID_ORDER.includes(current) ? LINE_ENDING_GRID_ORDER[4] : current;
   const quick = [...QUICK_FIXED, fifth];
   const tile = (style) => {
     const name = LINE_ENDING_NAMES[style] || style;

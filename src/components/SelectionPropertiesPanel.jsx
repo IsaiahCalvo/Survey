@@ -48,7 +48,7 @@ import {
   usePropertiesPanelPinned,
 } from '../utils/propertiesPanelStore.js';
 import { composeTextColor, splitTextColor } from '../utils/textColorOpacity.js';
-import { FILL_QUICK_COLOURS, FILL_QUICK_COLOUR_NAMES } from '../utils/quickStylePresets.js';
+import { FILL_QUICK_COLOURS, FILL_QUICK_COLOUR_NAMES, quickColoursForTool } from '../utils/quickStylePresets.js';
 import { HATCH_PATTERNS } from '../utils/hatchFill.js';
 import { PEN_TYPES } from '../utils/penTypes.js';
 import {
@@ -65,6 +65,7 @@ import {
   readTransform,
   colourKey,
   recolourableColoursOf,
+  solidColour,
   shiftRead,
   wrapDegrees,
 } from '../utils/selectionProperties.js';
@@ -596,6 +597,9 @@ export default function SelectionPropertiesPanel({
     fill: ['rect', 'ellipse', 'polygon', 'cloud', 'text', 'callout', 'counter'].includes(tool),
   };
   const mixed = api?.selectionMixed || {};
+  // Nightly 'line-endings': the pictures with Start | End, for one line or for
+  // the lines in a bigger pick.
+  const endsGrid = isFeatureOn('line-endings') && Boolean(api?.selectedLineEnds) && (caps.arrowheads || picked.list.length > 1);
   const onlyInk = picked.kinds.length > 0 && picked.kinds.every((k) => k === 'pen' || k === 'highlighter');
   const single = picked.list.length === 1 ? picked.objects[0] : null;
   // A callout is listed on its page as a drawn group: who and when are read there.
@@ -717,7 +721,7 @@ export default function SelectionPropertiesPanel({
                   key={c}
                   type="button"
                   className={`props-panel__colour${recolourFrom === c ? ' is-current' : ''}`}
-                  style={{ background: c }}
+                  style={{ background: solidColour(c) }}
                   data-props-colour={c}
                   aria-label={`Recolor ${c}`}
                   aria-expanded={recolourFrom === c}
@@ -730,7 +734,7 @@ export default function SelectionPropertiesPanel({
             {recolourFrom && colours.includes(recolourFrom) && (
               <div className="props-panel__row props-panel__recolour" data-props-recolour={recolourFrom}>
                 <span className="props-panel__row-label">To</span>
-                <QuickColourDots value={recolourFrom} onPick={(hex) => recolour(recolourFrom, hex)} />
+                <QuickColourDots {...quickColoursForTool(api?.quickColourTool || tool, isFeatureOn('tool-quick-colours'))} value={recolourFrom} onPick={(hex) => recolour(recolourFrom, hex)} />
               </div>
             )}
           </Section>
@@ -739,7 +743,9 @@ export default function SelectionPropertiesPanel({
           <Section title="Stroke" id="stroke">
             <div className="props-panel__row" data-annotation-color-trigger>
               <span className="props-panel__row-label">Color</span>
+              {/* The mark's own three colours, as on the bar and the settings row. */}
               <QuickColourDots
+                {...quickColoursForTool(api?.quickColourTool || tool, isFeatureOn('tool-quick-colours'))}
                 value={mixed.strokeColor ? null : paint.quick.color}
                 customActive={mixed.strokeColor ? false : undefined}
                 onPick={(hex) => paint.quick.apply(hex, paint.quick.opacity)}
@@ -801,7 +807,7 @@ export default function SelectionPropertiesPanel({
             )}
           </Section>
         )}
-        {(caps.lineStyle || caps.arrowheads) && (
+        {(caps.lineStyle || caps.arrowheads || endsGrid) && (
           <Section title="Border styles" id="border">
             {caps.lineStyle && (
               <div className="props-panel__tiles" role="group" aria-label="Dash pattern">
@@ -817,11 +823,11 @@ export default function SelectionPropertiesPanel({
                   })}
               </div>
             )}
-            {caps.arrowheads && isFeatureOn('line-endings') && api?.selectedLineEnds && (
+            {endsGrid && (
               // Nightly 'line-endings': Drawboard's Start | End grid of ten.
               <LineEndingsPanel api={api} tool={api?.contextTool} tip={chromeTip} compact />
             )}
-            {caps.arrowheads && !(isFeatureOn('line-endings') && api?.selectedLineEnds) && (
+            {caps.arrowheads && !endsGrid && (
               <>
                 <div className="props-panel__row-label props-panel__sub">Endings</div>
                 <div className="props-panel__tiles" role="group" aria-label="Arrow end">

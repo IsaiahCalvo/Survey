@@ -162,10 +162,12 @@
 
 /* The pill's chevron turns over while its list is open (the field says
    "this is open; press to fold it"). */
-.annotation-dropdown__chevron {
+.annotation-dropdown__chevron,
+.annotation-size-control__pill .chrome-pill__chevron {
   transition: rotate var(--motion-menu-open) var(--ease-glide);
 }
-.annotation-dropdown__trigger[data-state='open'] .annotation-dropdown__chevron {
+.annotation-dropdown__trigger[data-state='open'] .annotation-dropdown__chevron,
+.annotation-size-control__pill[data-state='open'] .chrome-pill__chevron {
   rotate: 180deg;
 }
 
@@ -205,7 +207,7 @@ html[data-look="suite"] .annotation-dropdown__popover[data-state='closed'] {
   animation: annotation-dropdown-suite-out var(--motion-menu-exit) var(--ease-in) forwards;
   pointer-events: none;
 }
-html[data-look="suite"] .annotation-dropdown__chevron {
+html[data-look="suite"] :is(.annotation-dropdown__chevron, .annotation-size-control__pill .chrome-pill__chevron) {
   transition-duration: var(--motion-menu);
   transition-timing-function: var(--ease-out);
 }

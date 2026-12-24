@@ -45,7 +45,7 @@ async function applyOperation(pdf, operation) {
     // Sized like the page above it as shown (utils/blankPageSize.js).
     const afterPage = slotNumber(operation.afterPage, count, 'afterPage');
     const reference = pdf.getPage(blankPageReferencePage(afterPage, count) - 1);
-    const { width, height } = blankPageSize({ ...reference.getSize(), rotation: reference.getRotation().angle });
+    const { width, height } = operation.size || blankPageSize({ ...reference.getSize(), rotation: reference.getRotation().angle });
     const page = pdf.insertPage(afterPage, [width, height]);
     drawPaper(page, operation.paper, { width, height });
   } else if (type === 'restore') {

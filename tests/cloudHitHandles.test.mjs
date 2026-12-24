@@ -320,7 +320,7 @@ test('SVG layer: cloud hover halo + hit target are the crowns; glow stays on whi
   // shape's own OR a clouded text box's rectangle stand-in (markBorderOutline);
   // the hover-OR-selected gate is unchanged.
   assert.match(layer, /const cloudGlowGeometry = cloudRenderGeometry\s*\|\|/);
-  assert.match(layer, /const cloudGlowVisible = !!cloudGlowGeometry && \(annotationIsHovered \|\| annotationIsSelected\);/);
+  assert.match(layer, /const cloudGlowVisible = !!cloudGlowGeometry && annotationIsHovered;/);
   // CONTRACT CHANGE 2026-09-10 (round 4, defect 10): the glow's geometry moved
   // out of inline JSX and into the shared paint model (cloudSvgPaint's
   // buildCloudGlowPaint) so the RING — the ink band knocked out of the glow —

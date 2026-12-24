@@ -71,7 +71,7 @@ const DESKTOP_CELL = 20;
 const DESKTOP_CONTENT_W = 8 * DESKTOP_CELL + 7 * 4;
 const DESKTOP_PANEL_W = DESKTOP_CONTENT_W + 2 * 10 + 2;
 
-const FONT = "-apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Helvetica Neue', 'Segoe UI', sans-serif";
+const FONT = 'var(--font-ui)';
 
 const clamp = (value, min, max) => Math.max(min, Math.min(max, value));
 

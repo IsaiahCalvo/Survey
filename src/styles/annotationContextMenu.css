@@ -165,3 +165,11 @@
 .annotation-menu-row.is-danger:not([aria-disabled='true']) > svg {
   color: var(--danger-text);
 }
+
+/* Closing: the shared menu exit (motion.css, 80 ms), whichever side it
+   opened on. */
+@media (prefers-reduced-motion: no-preference) {
+  .annotation-context-menu[data-motion-state='closing'][data-side] {
+    animation: sv-fade-out var(--motion-menu-exit) var(--ease-in) forwards;
+  }
+}

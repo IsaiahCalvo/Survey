@@ -737,8 +737,11 @@
 
 /* KAL-930: in Select mode the head line holds Done, All, Move, Copy and
    Delete. On a narrow phone the "Categories" word gives way first, then the
-   actions scroll sideways, so none is ever cut off out of reach. */
-.mobile-survey-sheet .mobile-survey-categories-heading:has(> .survey-rail__cats-actions) > span:not(.survey-rail__cats-actions) {
+   actions scroll sideways, so none is ever cut off out of reach. The word has
+   its own class: as ":has(…) > span" this rule made the browser work out every
+   span in the app again each time anything was added to the page, a menu, a
+   tooltip or a panel (KAL-999: 5 ms down to 1.5 ms a time). */
+.mobile-survey-sheet .mobile-survey-categories-heading > .mobile-survey-categories-word {
   flex: 0 1 auto;
   min-width: 0;
   overflow: hidden;

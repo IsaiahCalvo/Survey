@@ -21,7 +21,7 @@ import {
   BLANK_PAGE_SIZES, BLANK_PAPERS, MAX_BLANK_PAGES, blankPageBox, buildBlankPdf, clampBlankPages, uniqueDocumentName,
 } from '../utils/blankPdf.js';
 
-const ORIENTATIONS = [
+export const ORIENTATIONS = [
   { id: 'portrait', label: 'Portrait' },
   { id: 'landscape', label: 'Landscape' },
 ];
@@ -40,7 +40,7 @@ function paperBackground(paper) {
   return {};
 }
 
-function ChoiceRow({ label, options, value, onChange, disabled }) {
+export function ChoiceRow({ label, options, value, onChange, disabled }) {
   return (
     <div>
       <span style={DIALOG_LABEL_STYLE} aria-hidden="true">{label}</span>

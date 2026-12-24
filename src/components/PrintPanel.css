@@ -67,7 +67,7 @@
   --pp-paper-ink-2: #5f6b7a;
   --pp-radius: var(--radius-dialog);
   --pp-radius-sm: 6px;
-  --pp-font: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Helvetica Neue", "Segoe UI", Roboto, Arial, sans-serif;
+  --pp-font: var(--font-ui);
   color-scheme: inherit;
 }
 
