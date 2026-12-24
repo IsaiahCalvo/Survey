@@ -33,7 +33,7 @@ import PresenceAvatars from './components/PresenceAvatars';
 import { withDevFakePresence } from './components/presenceIdentity.js';
 import { HubChromeContext, ProfileMenu } from './home/HubShell.jsx';
 import RevisionsPanel from './components/revisions/RevisionsPanel';
-import { isDeviceDocumentId } from './services/deviceFiles.js';
+import { DEVICE_ACTOR_ID, isDeviceDocumentId } from './services/deviceFiles.js';
 import AccountNeededNote from './sidebar/AccountNeededNote.jsx';
 import { useMobileSheetMotion } from './mobile/useMobileSheetMotion';
 import { useSheetFocus } from './mobile/useSheetFocus';
@@ -1387,7 +1387,7 @@ const PDFSidebar = React.forwardRef(({
                   layerState={layersEnabled ? layerState : null}
                   showSurveyPanel={showSurveyPanel}
                   selectedModuleId={selectedModuleId}
-                  viewerId={currentUserId || user?.id || null}
+                  viewerId={isDeviceDocumentId(documentId) ? DEVICE_ACTOR_ID : (currentUserId || user?.id || null)}
                   documentId={documentId}
                   documentName={pdfDisplayName}
                   isActive={activeTab === 'markups' && !isCollapsed}

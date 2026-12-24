@@ -71,6 +71,23 @@ export const saveZoomPreferences = (preferences) => {
   }
 };
 
+/** True when the same pages only had their sides swapped: a page turn. */
+export const onlyTurnedPages = (before, after) => {
+  const pages = Object.keys(after || {});
+  if (!before || pages.length !== Object.keys(before).length) return false;
+  const near = (a, b) => Math.abs(Number(a) - Number(b)) < 0.5;
+  let turned = false;
+  for (const page of pages) {
+    const was = before[page];
+    const is = after[page];
+    if (!was || !is) return false;
+    if (near(was.width, is.width) && near(was.height, is.height)) continue;
+    if (!near(was.width, is.height) || !near(was.height, is.width)) return false;
+    turned = true;
+  }
+  return turned;
+};
+
 const safeDivide = (numerator, denominator) => {
   if (!denominator || Number.isNaN(denominator) || denominator === 0) {
     return null;
