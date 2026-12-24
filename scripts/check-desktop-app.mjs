@@ -18,7 +18,14 @@ async function openSample(page) {
   if (status !== 'reached') throw new Error(`the sign-in server did not answer: ${status}`);
   await page.getByRole('button', { name: 'Continue without an account' }).click({ timeout: 30_000 });
   await page.getByRole('button', { name: 'Try a sample drawing' }).first().click({ timeout: 30_000 });
-  await page.waitForFunction(() => [...document.querySelectorAll('.pdfViewer .page canvas')].some((canvas) => canvas.width > 100 && canvas.height > 100), undefined, { timeout: 60_000 });
+  // A dark dot on the page means the plan's lines are drawn, not just its paper.
+  await page.waitForFunction(() => {
+    const canvas = document.querySelector('.survey-pdfjs-page-canvas');
+    if (!canvas?.width) return false;
+    const { data } = canvas.getContext('2d').getImageData(0, 0, canvas.width, canvas.height);
+    for (let at = 0; at < data.length; at += 4) if (data[at + 3] === 255 && data[at] < 80) return true;
+    return false;
+  }, undefined, { timeout: 60_000 });
 }
 
 async function open(label, { online = false } = {}) {
