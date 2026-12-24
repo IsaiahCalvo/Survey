@@ -57,7 +57,7 @@ import {
   writePanelLayout,
 } from './sidebar/panelLayoutStore.js';
 
-const FONT_FAMILY = '-apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Helvetica Neue", "Segoe UI", Roboto, Ubuntu, "Noto Sans", Arial, sans-serif';
+const FONT_FAMILY = 'var(--font-ui)';
 
 // Module scope so it keeps a stable component identity across PDFSidebar renders.
 // Owner 2026-10-07 (Drawboard rail): History is a rail control like the tabs

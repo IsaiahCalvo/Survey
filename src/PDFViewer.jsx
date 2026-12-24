@@ -5353,6 +5353,9 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
     }
     if (callout && user?.id && cutGateOwnerIdRef.current
       && !canModify({ annotation: callout, viewerId: user.id, documentOwnerId: cutGateOwnerIdRef.current })) return;
+    const cutPage = callout ? Number(callout.pageNumber ?? resolveCalloutPageNumber(calloutId)) : NaN;
+    if (Number.isFinite(cutPage)
+      && copyFamilySelectionRef.current?.(cutPage, { calloutIds: [calloutId] }, 'cut')) return;
     if (callout) {
       setClipboardCallout(callout);
       setClipboardCalloutType('cut');
@@ -6072,11 +6075,14 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
         localStorage.setItem('lastDrawTool', activeTool);
       } catch (e) { }
     } else if (['rect', 'ellipse', 'polygon', 'polyline', 'line', 'arrow', 'counter'].includes(activeTool)) {
-      setLastShapeTool(activeTool);
       setActiveCategoryDropdown((prev) => (prev === 'shape' ? prev : 'shape'));
-      try {
-        localStorage.setItem('lastShapeTool', activeTool);
-      } catch (e) { }
+      // A measure rides the Line / Polygon tool: it is not a shape used last.
+      if (!measureMode) {
+        setLastShapeTool(activeTool);
+        try {
+          localStorage.setItem('lastShapeTool', activeTool);
+        } catch (e) { }
+      }
     } else if (REVIEW_TOOL_IDS.includes(activeTool)) {
       setLastReviewTool(activeTool);
       setActiveCategoryDropdown((prev) => (prev === 'review' ? prev : 'review'));
@@ -6084,7 +6090,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
         localStorage.setItem('lastReviewTool', activeTool);
       } catch (e) { }
     }
-  }, [activeTool]);
+  }, [activeTool, measureMode]);
 
   // Nightly 'tool-groups-five': declared after the effect above, so on the
   // same change it runs second and a Measure (which rides the Line tool) or
@@ -33454,6 +33460,8 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
     const cutViewerId = user?.id ?? null;
     if (cutViewerId && markDocumentOwnerId
       && !canModify({ annotation: obj, viewerId: cutViewerId, documentOwnerId: markDocumentOwnerId })) return;
+    // As Copy: the family clipboard, so Paste in place works after a Cut too.
+    if (copyFamilySelectionRef.current?.(pageNumber, { indices: [annotationIndex] }, 'cut')) return;
     setClipboardAnnotation({
       object: deepClone(obj),
       sourcePageNumber: pageNumber,
@@ -43394,7 +43402,7 @@ ${pageBlocks}
                             color: 'var(--text-2)',
                             pointerEvents: 'auto',
                             cursor: 'default',
-                            fontFamily: '-apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Helvetica Neue", "Segoe UI", Roboto, Ubuntu, "Noto Sans", Arial, sans-serif',
+                            fontFamily: 'var(--font-ui)',
                             fontSize: '12px'
                           }}
                         >
@@ -43747,14 +43755,7 @@ ${pageBlocks}
                             pointerEvents: 'auto',
                             cursor: 'default',
                             // UX: portaled popup lives at body level.
-                            // Hardcode the same font stack as
-                            // --font-primary in src/styles.css
-                            // — using `var(--font-primary)` here
-                            // didn't take (rendered as Times New
-                            // Roman per user report 2026-04-14),
-                            // possibly a portal/var resolution edge
-                            // case. Hardcoding sidesteps it.
-                            fontFamily: '-apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Helvetica Neue", "Segoe UI", Roboto, Ubuntu, "Noto Sans", Arial, sans-serif',
+                            fontFamily: 'var(--font-ui)',
                             fontSize: '12px'
                           }}
                         >
@@ -44223,7 +44224,7 @@ ${pageBlocks}
                             color: 'var(--text-2)',
                             pointerEvents: 'auto',
                             cursor: 'default',
-                            fontFamily: '-apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Helvetica Neue", "Segoe UI", Roboto, Ubuntu, "Noto Sans", Arial, sans-serif',
+                            fontFamily: 'var(--font-ui)',
                             fontSize: '12px'
                           }}
                         >

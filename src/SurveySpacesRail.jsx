@@ -86,7 +86,7 @@ import { planEditsTemplates } from './utils/templatePlan.js';
 import { keyboardControlProps } from './utils/keyboardActivation.js';
 import { REMOTE_ANSWERS_EVENT, remoteAnswerMessage } from './utils/remoteAnswerChanges.js';
 
-const FONT_FAMILY = '-apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Helvetica Neue", "Segoe UI", Roboto, Ubuntu, "Noto Sans", Arial, sans-serif';
+const FONT_FAMILY = 'var(--font-ui)';
 
 const getElementCenterY = (element) => {
   const rect = element?.getBoundingClientRect?.();

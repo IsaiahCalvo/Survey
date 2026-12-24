@@ -4199,7 +4199,7 @@ svg[data-svg-annotation-layer][data-selection-hover="move"] {
   border-radius: 10px;
   background: var(--accent);
   color: var(--accent-text);
-  font: 600 11px/1 -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", sans-serif;
+  font: 600 11px/1 var(--font-ui);
   font-variant-numeric: tabular-nums;
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.4);
 }

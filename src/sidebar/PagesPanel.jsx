@@ -59,7 +59,7 @@ import { endsClickedPageHold, holdsClickedPick, shownCurrentKey, stillCoasting, 
 import PageMarksOverlay from './PageMarksOverlay.jsx';
 import { whenViewersStill } from '../utils/viewerMotion.js';
 
-const FONT_FAMILY = '-apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Helvetica Neue", "Segoe UI", Roboto, Ubuntu, "Noto Sans", Arial, sans-serif';
+const FONT_FAMILY = 'var(--font-ui)';
 const FAST_THUMBNAIL_SCALE = 0.15; // Ultra-fast, low-res (was 0.2)
 const CRISP_THUMBNAIL_SCALE = 0.5; // Slower, high-res
 const THUMBNAIL_DPR_CAP = 1;

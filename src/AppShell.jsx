@@ -4950,6 +4950,9 @@ export default function App({ devPreviewReturnTab = null }) {
                   const shapeIds = toolGroupsFive ? FIVE_GROUP_SHAPE_IDS : ['rect', 'ellipse', 'polygon', 'polyline', 'line', 'arrow', 'counter'];
                   const onShapeTool = shapeIds.includes(bottomToolbarApi.activeTool) && !(toolGroupsFive && bottomToolbarApi.measureMode);
                   if (!onShapeTool) {
+                    // Line or Polygon may be the last shape too: with the
+                    // measure still on, that tool landed back in Measure.
+                    if (bottomToolbarApi.measureMode) bottomToolbarApi.setMeasureMode?.(null);
                     const shapeTool = !toolGroupsFive || shapeIds.includes(bottomToolbarApi.lastShapeTool) ? bottomToolbarApi.lastShapeTool : 'rect';
                     bottomToolbarApi.setActiveTool(shapeTool, { source: 'category-tab' });
                   }
