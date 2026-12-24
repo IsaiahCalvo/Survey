@@ -42,7 +42,7 @@ import { CSS } from '@dnd-kit/utilities';
 import Icon from './Icons';
 import { releaseChannel } from './featureFlags.js';
 import { NIGHTLY_COLOR } from './nightlyBrand.js';
-import { useTooltip } from './components/Tooltip';
+import { useTooltip, withOwnHandlers } from './components/Tooltip';
 import DismissBarrier from './components/DismissBarrier';
 import { canRenameTab } from './tabs/tabStrip.js';
 import { cancelTabFlip, playTabFlip, snapshotTabs } from './tabs/tabStripFlip.js';
@@ -127,6 +127,7 @@ function TabItem({
   onTabClick,
   onTabClose,
   onOpenMenu,
+  onRename,
   sortableAttributes = {},
   sortableListeners = {},
   setNodeRef = null,
@@ -160,6 +161,10 @@ function TabItem({
       // no gold edge, fully opaque so no neighbour shows through.
       data-drag-lifted={isDragging ? '' : undefined}
       onClick={() => onTabClick(tab.id)}
+      // A double click renames, as the tab menu's Rename does (KAL-1001).
+      onDoubleClick={isHome || !onRename ? undefined : (e) => {
+        if (!e.target.closest?.('button')) onRename(tab.id);
+      }}
       // KAL-66: a keyboard user can reach and open every tab. The Home tab
       // has no sortable attributes, so it gets its own role and tab stop.
       // Enter opens a tab; Space stays the keyboard "pick up to reorder" key
@@ -310,7 +315,8 @@ function TabItem({
           whiteSpace: 'nowrap',
           fontWeight: isActive ? '500' : '400'
         }}
-        {...tip(tab.name, 'below')}
+        // Home's word shows in full; a file's name can be cut short.
+        {...(isHome ? {} : tip(tab.name, 'below'))}
       >
         {tab.name}
       </span>
@@ -361,12 +367,10 @@ function TabItem({
           // Owner 2026-10-02 (test plan U2, "an X ... a grey box shows behind
           // it"): the close X paints no hover plate. Its glyph brightens and
           // grows, and presses, like every chrome icon (states.css section 5).
-          onMouseEnter={(e) => {
-            e.currentTarget.style.color = TAB_TEXT_ACTIVE;
-          }}
-          onMouseLeave={(e) => {
-            e.currentTarget.style.color = TAB_TEXT;
-          }}
+          {...withOwnHandlers(tip('Close tab', 'below'), {
+            onMouseEnter: (e) => { e.currentTarget.style.color = TAB_TEXT_ACTIVE; },
+            onMouseLeave: (e) => { e.currentTarget.style.color = TAB_TEXT; },
+          })}
         >
           <Icon name="close" size={11} />
         </button>
@@ -816,6 +820,7 @@ const TabBar = ({ tabs, activeTabId, onTabClick, onTabClose, onTabReorder, onTab
                       onTabClick={onTabClick}
                       onTabClose={onTabClose}
                       onOpenMenu={openMenu}
+                      onRename={canRenameTab(tab, signedIn) ? (tabId) => onTabMenuAction?.('rename', tabId) : undefined}
                     />
                   );
                 })}

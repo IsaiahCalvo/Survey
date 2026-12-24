@@ -106,8 +106,6 @@ const KeyboardShortcutsOverlay = () => {
         right: 0,
         bottom: 0,
         background: COLORS.background.overlay,
-        backdropFilter: 'blur(8px)',
-        WebkitBackdropFilter: 'blur(8px)',
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'center',
@@ -128,15 +126,14 @@ const KeyboardShortcutsOverlay = () => {
           background: COLORS.background.tertiary,
           color: 'var(--text-1)',
           borderRadius: BORDERS.radius.dialog,
-          padding: 'clamp(14px, 4vw, 24px)',
+          display: 'flex',
+          flexDirection: 'column',
           width: 'min(620px, calc(100vw - 32px))',
           boxSizing: 'border-box',
           maxHeight: '80vh',
-          overflow: 'auto',
+          overflow: 'hidden',
           boxShadow: SHADOWS.xl,
           border: `1px solid ${COLORS.border.default}`,
-          scrollBehavior: 'smooth',
-          WebkitOverflowScrolling: 'touch',
         }}
         onClick={(e) => e.stopPropagation()}
         onWheel={(e) => {
@@ -153,7 +150,9 @@ const KeyboardShortcutsOverlay = () => {
             display: 'flex',
             justifyContent: 'space-between',
             alignItems: 'center',
-            marginBottom: '24px',
+            // The title and the X stay put; only the rows scroll.
+            flex: 'none',
+            padding: 'clamp(14px, 4vw, 24px) clamp(14px, 4vw, 24px) 16px',
           }}
         >
           <h2
@@ -183,6 +182,17 @@ const KeyboardShortcutsOverlay = () => {
         {/* Shortcuts List */}
         {/* KAL-444: the list grew from 6 honest-ish rows to every key the app
             answers to, so rows are compact enough to scan instead of scroll. */}
+        <div
+          data-shortcuts-scroll="true"
+          style={{
+            flex: '1 1 auto',
+            minHeight: 0,
+            overflow: 'auto',
+            padding: '0 clamp(14px, 4vw, 24px) clamp(14px, 4vw, 24px)',
+            scrollBehavior: 'smooth',
+            WebkitOverflowScrolling: 'touch',
+          }}
+        >
         <p style={{ color: COLORS.text.muted, margin: '0 0 16px', fontSize: '13px' }}>To change a shortcut, click it, then press the new keys.</p>
         {bindingError && <p role="alert" style={{ color: 'var(--danger)' }}>{bindingError}</p>}
         <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
@@ -260,6 +270,7 @@ const KeyboardShortcutsOverlay = () => {
               </div>
             </div>
           ))}
+        </div>
         </div>
       </div>
     </div>

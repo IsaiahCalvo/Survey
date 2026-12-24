@@ -27,6 +27,7 @@ import {
 import { rebuildResizedPaperInk } from '../utils/selectionRestyle.js';
 import { buildCaretAnchor } from '../utils/doubleTapEditEntry.js';
 import { deepClone } from '../utils/deepClone.js';
+import { showToast } from '../utils/toast.js';
 import { maxOf, minOf } from '../utils/arrayExtrema.js';
 import { roundCommittedAnnotationsGeometry } from '../utils/annotationCommitRounding.js';
 import { mergeDraggedMarksOntoPage } from '../utils/dragCommitMerge.js';
@@ -7255,7 +7256,11 @@ export function useSVGInteraction({
       })
       .sort((a, b) => b - a);
 
-    if (indicesToDelete.length === 0) return;
+    if (indicesToDelete.length === 0) {
+      // The pick stays, so the next key still means the mark.
+      showToast('That annotation is locked. Unlock it first.', 'info');
+      return;
+    }
     // w53: selected Survey Markers go with the marks, in the same save (one
     // undo step).
     const markerIdsToDelete = getGroupMarkerIds();

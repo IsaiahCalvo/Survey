@@ -346,8 +346,8 @@
   /* --- Kept from the previous token block ------------------------------ */
   /* --accent-red is the one destructive red (KAL-72, docs/ui/colors.md); it
      is an alias of --danger now rather than a second definition of the same
-     hex. --overlay-scrim is the one modal scrim (KAL-62), always paired with
-     backdrop-filter: blur(8px); keep theme.js overlay in sync with it. */
+     hex. --overlay-scrim is the one modal scrim (KAL-62): a plain dark
+     cover, never a blur (KAL-1001); keep theme.js overlay in sync with it. */
   --accent-red: var(--danger);
   --overlay-scrim: rgba(13, 15, 20, 0.55);
 
@@ -497,16 +497,6 @@
   --brand-microsoft-yellow: #FFB900;
 }
 
-/* Weak devices (src/utils/backdropBlur.js) and people who ask their system
-   for less transparency get no backdrop blur (styles.css). Without the blur
-   the page under a dialog reads sharper, so the scrim is a little deeper to
-   keep the dialog standing clear of it (launch polish 2026-11-02). */
-html[data-backdrop-blur="off"] {
-  --overlay-scrim: rgba(13, 15, 20, 0.68);
-}
-@media (prefers-reduced-transparency: reduce) {
-  :root { --overlay-scrim: rgba(13, 15, 20, 0.68); }
-}
 
 /* A button with no font of its own takes its parent's (the one interface
    font) instead of the browser's default, which is Arial on Windows and
@@ -702,8 +692,6 @@ html[data-look="suite"] {
   --drag-lift-shadow: 0 8px 24px rgba(0, 0, 0, 0.4), 0 0 0 1px rgba(255, 255, 255, 0.06);
 }
 
-html[data-look="suite"][data-backdrop-blur="off"] { --overlay-scrim: rgba(10, 10, 11, 0.72); }
-
 /* ============================================================================
    LIGHT MODE (Settings -> General -> Appearance; KAL-907 follow-up,
    owner 2026-12-17: the theme choices match across Survey, Walkthru and Plot)
@@ -794,10 +782,6 @@ html[data-theme="light"] {
      paper itself stays white in both modes. */
   --page-shadow: 0 0 0 1px #e0e0e0, 0 2px 10px rgba(0, 0, 0, 0.10);
   --phone-page-frame: 0 0 0 1px #d4d4d4, 0 6px 18px rgba(0, 0, 0, 0.10);
-}
-html[data-theme="light"][data-backdrop-blur="off"] { --overlay-scrim: rgba(19, 19, 21, 0.45); }
-@media (prefers-reduced-transparency: reduce) {
-  html[data-theme="light"] { --overlay-scrim: rgba(19, 19, 21, 0.45); }
 }
 
 /* ============================================================================

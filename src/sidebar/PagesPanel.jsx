@@ -60,7 +60,7 @@ import { endsClickedPageHold, holdsClickedPick, shownCurrentKey, stillCoasting, 
 import PageMarksOverlay from './PageMarksOverlay.jsx';
 import { whenViewersStill } from '../utils/viewerMotion.js';
 
-const FONT_FAMILY = '-apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Helvetica Neue", "Segoe UI", Roboto, Ubuntu, "Noto Sans", Arial, sans-serif';
+const FONT_FAMILY = 'var(--font-ui)';
 const FAST_THUMBNAIL_SCALE = 0.15; // Ultra-fast, low-res (was 0.2)
 const CRISP_THUMBNAIL_SCALE = 0.5; // Slower, high-res
 const THUMBNAIL_DPR_CAP = 1;
@@ -200,6 +200,7 @@ const PagesPanel = ({
   onNavigateToPage,
   onDuplicatePage,
   onInsertBlankPage,
+  onInsertSizedPage,
   onInsertTemplatePage,
   onDeletePage,
   onCutPage,
@@ -1175,10 +1176,10 @@ const PagesPanel = ({
   // A clicked thumbnail stays the pick, and the Shift-click anchor, until the
   // user moves the view themselves (clickedPageHold.js, #1641).
   const clickedPickRef = useRef(null);
-  // The phone marks the current page, not a selection, so it needs the held
-  // page as state to keep the mark on it (#1913).
+  // The frame marks the open page, not a selection, so it needs the held page
+  // as state to stay on a clicked one (#1913; desktop too since KAL-1001).
   const [heldKey, setHeldKey] = useState(null);
-  const phoneCurrentKey = shownCurrentKey(heldKey, currentKey, (key) => pageByCardKey.has(key));
+  const shownKey = shownCurrentKey(heldKey, currentKey, (key) => pageByCardKey.has(key));
   const panelRootRef = useRef(null);
   const lastWheelAtRef = useRef(0);
   useEffect(() => {
@@ -1422,13 +1423,14 @@ const PagesPanel = ({
     paste: onPastePage ? (pageNumber, position) => pasteAt(pageNumber, position) : undefined,
     duplicate: onDuplicatePage,
     insertBlank: onInsertBlankPage,
+    insertSized: onInsertSizedPage,
     insertTemplate: onInsertTemplatePage,
     rotate: onRotatePage,
     mirror: onMirrorPage,
     reset: onResetPage,
     // No confirm: the viewer deletes at once and offers an Undo toast.
     delete: onDeletePage ? (pageNumber) => onDeletePage(pageNumber) : undefined,
-  }), [cardKeys, mobileMode, movePageByOffset, onReorderPages, onCutPage, onCopyPage, onPastePage, pasteAt, onDuplicatePage, onInsertBlankPage, onInsertTemplatePage, onRotatePage, onMirrorPage, onResetPage, onDeletePage]);
+  }), [cardKeys, mobileMode, movePageByOffset, onReorderPages, onCutPage, onCopyPage, onPastePage, pasteAt, onDuplicatePage, onInsertBlankPage, onInsertSizedPage, onInsertTemplatePage, onRotatePage, onMirrorPage, onResetPage, onDeletePage]);
 
   // The same items on a selection of several pages: each is ONE change and
   // ONE Undo step for all of them (hooks/usePageOperations.js).
@@ -1747,7 +1749,7 @@ const PagesPanel = ({
         {visiblePages.map((pageNumber, slotIndex) => {
           const cardKey = cardKeys[pageNumber];
           const isCurrent = pageNumber === selectedPage;
-          const isShownCurrent = mobileMode ? cardKey === phoneCurrentKey : isCurrent;
+          const isShownCurrent = cardKey === shownKey;
           // Selected: a ticked page in the phone's Select mode; on desktop the
           // selection (one page = the current page).
           const isPicked = selectMode
@@ -1796,7 +1798,7 @@ const PagesPanel = ({
               }}
               className={mobileMode
                 ? `mobile-page-card${isShownCurrent && !selectMode ? ' is-active' : ''}${selectMode && isPicked ? ' is-selected' : ''}`
-                : `pages-panel-card${isCurrent ? ' is-active' : ''}${isPicked ? ' is-selected' : ''}${menuOpen ? ' is-menu-open' : ''}`}
+                : `pages-panel-card${isShownCurrent ? ' is-active' : ''}${isPicked && (multiSelected || !isShownCurrent) ? ' is-selected' : ''}${menuOpen ? ' is-menu-open' : ''}`}
               ref={el => { thumbnailRefs.current[pageNumber] = el; setNodeRef(el); }}
               data-page-number={pageNumber}
               data-page-key={cardKey}

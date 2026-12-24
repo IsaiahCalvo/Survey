@@ -1,3 +1,14 @@
+/* Picked text takes the accent, with the words that read on it, as Walkthru's
+   globals.css (KAL-1001). A PDF's own words are clear glyphs over the drawn
+   page: only the wash shows there, or every word reads twice. */
+::selection {
+  background: var(--accent);
+  color: var(--accent-text);
+}
+.pdfjsTextLayer ::selection {
+  color: transparent;
+}
+
 /* ============================================================================
    Survey — HOVER, PRESSED and FOCUS. One file, every control.
    ============================================================================

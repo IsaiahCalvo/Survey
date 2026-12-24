@@ -29,8 +29,8 @@ test('a finger scroll on the viewer still ends the hold', () => {
 });
 
 test('the phone card mark uses the held page and the hold clears it', () => {
-  assert.match(panel, /const phoneCurrentKey = shownCurrentKey\(heldKey, currentKey,/);
-  assert.match(panel, /const isShownCurrent = mobileMode \? cardKey === phoneCurrentKey : isCurrent;/);
+  assert.match(panel, /const shownKey = shownCurrentKey\(heldKey, currentKey,/);
+  assert.match(panel, /const isShownCurrent = cardKey === shownKey;/);
   assert.match(panel, /mobile-page-card\$\{isShownCurrent && !selectMode \? ' is-active' : ''\}/);
   assert.match(panel, /clickedPickRef\.current = null;\n\s+setHeldKey\(null\);/);
   assert.match(panel, /setHeldKey\(key \|\| null\);/);

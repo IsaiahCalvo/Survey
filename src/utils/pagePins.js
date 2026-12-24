@@ -173,7 +173,8 @@ export function savePinFilter(userId, filter) {
 // --- Keys and placing ----------------------------------------------------
 
 const plainKey = (event, code) => event?.code === code && !event.metaKey && !event.ctrlKey && !event.altKey && !event.shiftKey;
-export const isPinToolKey = (event) => plainKey(event, 'KeyN');
+// Shift+N too: N places a Node in Walkthru, so Shift+N is Page comment in both.
+export const isPinToolKey = (event) => event?.code === 'KeyN' && !event.metaKey && !event.ctrlKey && !event.altKey;
 export const isPinCycleKey = (event) => plainKey(event, 'KeyM');
 
 /**

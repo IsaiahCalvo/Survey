@@ -46,9 +46,6 @@
  * - Input value: 13px / 500 weight / -0.2px letter-spacing / #e8e2d4 / center-aligned
  * - ° suffix span: 12px / 400 weight / #8d96a6 / pointer-events none
  * - z-index 101 (one above the overlay div's 100, below Pdfjs controls)
- * - FONT_FAMILY: project-wide stack re-declared locally (house style — used
- *   in 14+ files; the 2026-04-08 Fabric.js single-name gotcha does NOT apply
- *   to HTML <input>; the browser handles fallback stacks correctly)
  *
  * Phase 12 Plan 02 Task 3.
  */
@@ -57,11 +54,9 @@ import { createPortal } from 'react-dom';
 import { normalizeTypedDegrees, computeInputPosition, ROTATION_PILL } from '../utils/rotationInputHelpers';
 import { readSnapAngle } from '../utils/annotationPreferences.js';
 
-// UX: project-wide font stack re-declared locally per house style (used in 14+
-// files including App.jsx:116). The 2026-04-08 Fabric.js multi-font gotcha
-// does NOT apply here — this is an HTML <input>, not a Fabric Textbox; the
-// browser resolves fallback stacks correctly for DOM elements.
-const FONT_FAMILY = '-apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Helvetica Neue", "Segoe UI", Roboto, Ubuntu, "Noto Sans", Arial, sans-serif';
+// The shared chrome font. The Fabric.js single-name rule (CLAUDE.md) does not
+// apply here: this is an HTML <input>.
+const FONT_FAMILY = 'var(--font-ui)';
 
 // UX: input pill dimensions locked in 12-UI-SPEC.md. 60px fits a 3-digit
 // integer + ° suffix; 28px matches the zoom-input clickable area; 16px gap

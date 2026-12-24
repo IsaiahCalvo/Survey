@@ -40,7 +40,7 @@ import {
   formatSpaceCountLabel,
 } from '../utils/spaceCascadeImpact.js';
 
-const FONT_FAMILY = '-apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Helvetica Neue", "Segoe UI", Roboto, Ubuntu, "Noto Sans", Arial, sans-serif';
+const FONT_FAMILY = 'var(--font-ui)';
 const SpaceSortableCard = React.memo(function SpaceSortableCard({
   space,
   dragHandleProps,

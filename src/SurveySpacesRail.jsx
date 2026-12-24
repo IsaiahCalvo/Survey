@@ -81,13 +81,14 @@ import { publishSideRoom, subscribeRightPanelYield } from './sidebar/panelLayout
 import { publishChromeInset } from './utils/chromeInsets.js';
 import { useProLock } from './hooks/useProLock.js';
 import { useAuth } from './contexts/AuthContext';
+import AccountNeededNote from './sidebar/AccountNeededNote.jsx';
 import { hasAiConsent } from './legal/legalVersions';
 import { planEditsTemplates } from './utils/templatePlan.js';
 import { keyboardControlProps } from './utils/keyboardActivation.js';
 import { REMOTE_ANSWERS_EVENT, remoteAnswerMessage } from './utils/remoteAnswerChanges.js';
 import { failureWords } from './utils/failureWords.js';
 
-const FONT_FAMILY = '-apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Helvetica Neue", "Segoe UI", Roboto, Ubuntu, "Noto Sans", Arial, sans-serif';
+const FONT_FAMILY = 'var(--font-ui)';
 
 const getElementCenterY = (element) => {
   const rect = element?.getBoundingClientRect?.();
@@ -667,7 +668,7 @@ const SurveySpacesRail = ({
   const tip = useTooltip();
   const proLocked = useProLock();
   // #2287: the database lets only a plan with templates change one.
-  const { tier: planTier, user: authUser } = useAuth();
+  const { tier: planTier, user: authUser, loading: authLoading } = useAuth();
   const planCanEditTemplates = planEditsTemplates(planTier);
   // Nightly 'survey-report': a report beside Export data (PowerPoint, PDF, Excel or CSV).
   const [surveyReportOn] = useState(() => isFeatureOn('survey-report'));
@@ -1170,7 +1171,23 @@ const SurveySpacesRail = ({
   // Desktop: the Survey tab in the rail. Closed: open the panel (and start
   // Survey - the template picker - if it is off). Open: close it. Like every
   // rail tab (Drawboard model, owner 2026-10-07).
+  // With no account the panel opens on the sign-in note, as Comments and
+  // History do (KAL-1001). Survey itself stays off.
+  const needsAccount = !mobileMode && !authLoading && !authUser && !showSurveyPanel && !features?.sharedWalkOpen;
+  const [accountNoteOpen, setAccountNoteOpen] = useState(false);
+  useEffect(() => {
+    if (!accountNoteOpen || needsAccount) return;
+    setAccountNoteOpen(false);
+    if (!showSurveyPanel) setIsSurveyPanelCollapsed(true);
+  }, [accountNoteOpen, needsAccount, showSurveyPanel]);
   const toggleDesktopSurveyPanel = () => {
+    if (needsAccount) {
+      setRailIconHover(null);
+      setAccountNoteOpen(true);
+      setIsSurveyPanelCollapsed((shut) => !shut);
+      requestAnimationFrame(() => { applyLayoutDrivenZoom(); });
+      return;
+    }
     if (isSurveyPanelCollapsed && !showSurveyPanel && !features?.sharedWalkOpen && proLocked('survey')) return;
     // #2332: on Free the panel stays shut. Its empty picker offered New
     // template, which Free can't keep; the one Pro toast says why instead.
@@ -2765,7 +2782,19 @@ const SurveySpacesRail = ({
                     />
                   )}
 
-                  {selectedTemplate && showSurveyPanel ? (
+                  {accountNoteOpen ? (
+                    <>
+                      <div className="survey-rail__head">
+                        <h2 className="survey-rail__title">Survey</h2>
+                        <div className="survey-rail__head-actions">{desktopPanelClose}</div>
+                      </div>
+                      <div className="survey-rail__body">
+                        <AccountNeededNote name="survey">
+                          Survey tools need an account: your templates and checklists are kept there.
+                        </AccountNeededNote>
+                      </div>
+                    </>
+                  ) : selectedTemplate && showSurveyPanel ? (
                   <>
                   {/* The panel's top line (owner 2026-10-07: no collapse row
                       above it any more).
@@ -3526,7 +3555,7 @@ const SurveySpacesRail = ({
                                     {/* Owner 2026-10-01: no "Tap category to place" hint on the
                                         phone any more - a tap opens the category, and each row
                                         carries its own "+ Place". */}
-                                    <span>Categories</span>
+                                    <span className="mobile-survey-categories-word">Categories</span>
                                     {renderCategoryHead(true)}
                                   </CategoriesHeadingTag>
                                 </div>
