@@ -47,3 +47,9 @@ test('a job import saves the kind of every Plot sheet, new or sent again', () =>
   assert.match(job, /await Promise\.all\(kinds\);\s*const result/);
   assert.doesNotMatch(dashboard.slice(0, start), /saveKind/);
 });
+
+test('the Photos tab names the device a photo is of', () => {
+  const panel = readFileSync(new URL('../src/projectPhotos/ProjectPhotosPanel.jsx', import.meta.url), 'utf8');
+  assert.match(panel, /data-photo-tile-device>\{p\.caption\}/);
+  assert.match(panel, /<dt>Device<\/dt><dd data-photo-device>\{photo\.caption\}/);
+});
