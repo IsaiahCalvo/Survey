@@ -19,7 +19,7 @@
  * A chord is written lowercase, joined by '+': modifiers first ('mod' is Cmd
  * on a Mac and Ctrl elsewhere; 'shift'; 'alt'), then the key ('f', '0', '[',
  * '?' — Shift+/ on most layouts — or a name: 'space', 'enter', 'escape',
- * 'delete', 'backspace', 'arrows', 'click', 'drag').
+ * 'delete', 'backspace', 'arrows', 'click', 'drag', 'scroll').
  */
 import { TOOL_SHORTCUTS } from './toolShortcuts.js';
 import { isFeatureOn } from '../featureFlags.js';
@@ -62,6 +62,7 @@ export const SHORTCUT_SECTIONS = [
       { chords: ['mod+m'], label: 'Keep this zoom (stop fitting)' },
       // Nightly ('zoom-to-area'): shown only while the flag is on.
       { chords: ['mod+shift+drag'], label: 'Zoom to an area', flag: 'zoom-to-area' },
+      { chords: ['mod+scroll'], label: 'Zoom at the pointer' },
       { chords: ['space'], label: 'Hold to pan' },
       // Drawboard canvas audit chunk 6: one view at a time, gliding.
       { chords: ['pageup'], label: 'Scroll up one screen' },
@@ -69,6 +70,7 @@ export const SHORTCUT_SECTIONS = [
       // Launch polish 2026-11-02: first / last page, gliding.
       { chords: ['home'], label: 'First page' },
       { chords: ['end'], label: 'Last page' },
+      { chords: ['arrowleft', 'arrowright', 'shift+arrowup', 'shift+arrowdown'], label: 'Previous or next page, with nothing selected', flag: 'page-turn-keys' },
       // Owner 2026-10-22: snapping had no switch anyone could find.
       { chords: ['shift+s'], label: 'Turn snapping on or off' },
     ],
@@ -141,6 +143,7 @@ export const SHORTCUT_SECTIONS = [
     items: [
       { chords: ['click'], label: 'Place the next point' },
       { chords: ['shift+click'], label: 'Lock the next segment to 15°, 45° or 90° (set in Settings)' },
+      { chords: ['backspace'], label: 'Take back the last point', flag: 'poly-back-step' },
       { chords: ['enter'], label: 'Finish the shape' },
       { chords: ['escape'], label: 'Discard the unfinished shape' },
     ],
@@ -165,6 +168,8 @@ export const SHORTCUT_SECTIONS = [
       // Nightly ('tab-keys'): shown only while the flag is on.
       { chords: ['alt+shift+]'], label: 'Next open document', flag: 'tab-keys' },
       { chords: ['alt+shift+['], label: 'Previous open document', flag: 'tab-keys' },
+      { chords: ['alt+o'], label: 'Next version of the document', flag: 'drawboard-keys' },
+      { chords: ['alt+u'], label: 'Previous version of the document', flag: 'drawboard-keys' },
     ],
   },
   {
@@ -197,6 +202,7 @@ const NAMED_KEYS = {
   end: 'End',
   click: 'Click',
   drag: 'Drag',
+  scroll: 'Scroll',
   'right-drag': 'Right-drag',
   '=': '+',
 };

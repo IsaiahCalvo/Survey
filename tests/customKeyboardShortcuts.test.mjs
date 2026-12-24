@@ -22,3 +22,36 @@ test('custom shortcut saves only a valid unused chord; reset restores the defaul
     else delete globalThis.localStorage;
   }
 });
+
+test('every row that can be changed goes out as the key its own handler reads (S2, KAL-1001)', async () => {
+  const { canAssignShortcut, chordKeyInit, eventChord } = await import('../src/utils/customKeyboardShortcuts.js?keys');
+  const { documentedChords } = await import('../src/utils/keyboardShortcuts.js');
+  const codes = {
+    '=': 'Equal', '-': 'Minus', '[': 'BracketLeft', ']': 'BracketRight', '/': 'Slash', home: 'Home', end: 'End',
+  };
+  const shifted = { ']': '}', '[': '{' };
+  const chords = documentedChords().filter(canAssignShortcut);
+  assert.ok(chords.length > 45, `only ${chords.length} rows can be changed`);
+  for (const chord of chords) {
+    const parts = chord.split('+');
+    const key = parts.pop();
+    const init = chordKeyInit(chord);
+    const code = codes[key] || (/^\d$/.test(key) ? `Digit${key}` : `Key${key.toUpperCase()}`);
+    assert.equal(init.code, code, chord);
+    const named = { home: 'Home', end: 'End' }[key];
+    assert.equal(init.key, named || (parts.includes('shift') ? shifted[key] || key.toUpperCase() : key), chord);
+    assert.deepEqual([init.shiftKey, init.altKey, init.ctrlKey, init.metaKey], [parts.includes('shift'), parts.includes('alt'), parts.includes('mod'), false], chord);
+    assert.equal(chordKeyInit(chord, { mac: true }).metaKey, parts.includes('mod'), chord);
+    // The key that goes out reads back as the same chord.
+    if (!named) assert.equal(eventChord(init), chord, chord);
+  }
+});
+
+test('Shift and Alt keys are read by their place, and keys a letter cannot replace stay as they are', async () => {
+  const { canAssignShortcut, eventChord } = await import('../src/utils/customKeyboardShortcuts.js?place');
+  assert.equal(eventChord({ key: '(', code: 'Digit9', shiftKey: true, ctrlKey: true }), 'mod+shift+9');
+  assert.equal(eventChord({ key: 'Ω', code: 'KeyZ', altKey: true }), 'alt+z');
+  for (const chord of ['mod+drag', 'mod+shift+drag', 'alt+drag', 'mod+scroll', 'shift+click', 'space', 'enter', 'arrowleft', 'mod+o', 'mod+shift+e']) {
+    assert.equal(canAssignShortcut(chord), false, chord);
+  }
+});

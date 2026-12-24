@@ -28,6 +28,14 @@ import {
   shortcutSectionsFor,
 } from '../utils/keyboardShortcuts';
 
+// Rows run on past the edge: the list fades there, so a half row reads as more
+// to scroll to, not as a cut-off one.
+const markMore = (list) => {
+  if (!list) return;
+  list.toggleAttribute('data-more-above', list.scrollTop > 1);
+  list.toggleAttribute('data-more-below', list.scrollTop + list.clientHeight < list.scrollHeight - 1);
+};
+
 const KeyboardShortcutsOverlay = () => {
   const [isOpen, setIsOpen] = React.useState(false);
   const [editingChord, setEditingChord] = React.useState(null);
@@ -184,6 +192,8 @@ const KeyboardShortcutsOverlay = () => {
             answers to, so rows are compact enough to scan instead of scroll. */}
         <div
           data-shortcuts-scroll="true"
+          ref={markMore}
+          onScroll={(e) => markMore(e.currentTarget)}
           style={{
             flex: '1 1 auto',
             minHeight: 0,

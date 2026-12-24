@@ -177,7 +177,7 @@ import { ANNOTATION_HYDRATION_PENDING, ANNOTATION_HYDRATION_READY_LOCAL } from '
 import { PAGE_MARKS_HOLD_MAX_MS, shouldHoldPagesForMarks } from './utils/pageMarksHold.js';
 import { BORDERS, COLORS, SHADOWS, TYPOGRAPHY } from './theme';
 import { ConfirmDeleteModal } from './components/collab/ConfirmDeleteModal.jsx';
-import { DEFAULT_ZOOM_PREFERENCES, ZOOM_MODES, clampScale, createZoomController, loadZoomPreferences, saveZoomPreferences } from './utils/zoomController';
+import { DEFAULT_ZOOM_PREFERENCES, ZOOM_MODES, clampScale, createZoomController, loadZoomPreferences, onlyTurnedPages, saveZoomPreferences } from './utils/zoomController';
 import { TYPED_PAGE_JUMP_FITS_PAGE, parseZoomPercentInput, resolvePageInput, sanitizeZoomInput } from './utils/pageNavigationMath.js';
 import { FORM_TOOLS as FORM_DESIGNER_TOOLS, getFormFieldTypeForTool, isFormTool } from './components/formDesignerTools';
 // PERF (KAL-384): pdf-lib is the PDF *export/write* library, not the renderer.
@@ -10708,10 +10708,16 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
     };
   }, [applyLayoutDrivenZoom]);
 
+  const fittedSizesRef = useRef(null);
   useEffect(() => {
     if (!pdfDoc) return;
     if (!zoomControllerRef.current) return;
     if (!pageSizes || Object.keys(pageSizes).length === 0) return;
+    // A page turn (and its Undo) keeps the zoom. The viewer still has the
+    // sides from before the turn here, so a re-fit would measure the wrong page.
+    const before = fittedSizesRef.current;
+    fittedSizesRef.current = pageSizes;
+    if (onlyTurnedPages(before, pageSizes)) return;
     applyLayoutDrivenZoom();
   }, [applyLayoutDrivenZoom, pdfDoc, pageSizes]);
 

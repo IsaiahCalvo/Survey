@@ -19,6 +19,8 @@ import { tabStepForKey } from '../src/utils/tabKeys.js';
 import { measureKindForKey } from '../src/utils/measure/measureKeys.js';
 import { isLinkToolKey } from '../src/utils/linkTool.js';
 import { isPinToolKey } from '../src/utils/pagePins.js';
+import { pageStepForKey, versionStepForKey } from '../src/utils/drawboardKeys.js';
+import { pageTurnStep } from '../src/utils/pageTurnKeys.js';
 import { isFocusModeKey } from '../src/utils/focusMode.js';
 import { isTypingTarget, nudgeDeltaForKey } from '../src/utils/annotationFamilyRules.js';
 import { turnScaleKeyStep } from '../src/utils/selectionProperties.js';
@@ -186,7 +188,10 @@ const HANDLED = {
   'mod+[': () => /isBracketLeft = (?:e\.)?code === 'BracketLeft'/.test(SRC.svg) && /e\.shiftKey \? 'back' : 'backward'/.test(SRC.svg),
   'mod+shift+[': () => /e\.shiftKey \? 'back' : 'backward'/.test(SRC.svg),
   delete: () => /e\.key !== 'Delete' && e\.key !== 'Backspace'/.test(SRC.svg),
-  backspace: () => /e\.key !== 'Delete' && e\.key !== 'Backspace'/.test(SRC.svg),
+  // Deletes a pick, and while a polygon or polyline is being placed takes its
+  // last point off.
+  backspace: () => /e\.key !== 'Delete' && e\.key !== 'Backspace'/.test(SRC.svg)
+    && /e\.key === 'Backspace' && polyBackStepOn\(\)/.test(SRC.svg),
   escape: () => /resolveEscape\(/.test(SRC.viewer) && /'switch-to-pan'/.test(SRC.viewer)
     && /e\.key === 'Escape'\) \{[\s\S]{0,200}cancelPolyDraft\(\)/.test(SRC.svg),
   // Chunk 6 (Drawboard canvas audit): PageUp / PageDown glide one view.
@@ -199,6 +204,16 @@ const HANDLED = {
     && /goToPage\(event\.key === 'Home' \? 1 : last, \{ smooth: true \}\)/.test(SRC.container),
   end: () => /const isEndKey = event\.key === 'Home' \|\| event\.key === 'End'/.test(SRC.container)
     && /goToPage\(event\.key === 'Home' \? 1 : last, \{ smooth: true \}\)/.test(SRC.container),
+  // Ctrl / Cmd + wheel zooms with the spot under the pointer held still.
+  'mod+scroll': () => /const onWheel = \(e\) => \{\s*if \(!\(e\.ctrlKey \|\| e\.metaKey\)\) return;\s*e\.preventDefault\(\);[\s\S]{0,120}cursorX/.test(SRC.container),
+  // With no mark picked: Left / Right (flag 'page-turn-keys') and Shift+Up / Down.
+  arrowleft: () => pageTurnStep(ev('ArrowLeft')) === -1 && /pageTurnStep\(event, /.test(SRC.container),
+  arrowright: () => pageTurnStep(ev('ArrowRight')) === 1,
+  'shift+arrowup': () => pageStepForKey(ev('ArrowUp', { shiftKey: true })) === -1 && /pageStepForKey\(event\)/.test(SRC.container),
+  'shift+arrowdown': () => pageStepForKey(ev('ArrowDown', { shiftKey: true })) === 1,
+  // Flag 'drawboard-keys': the shell opens the version one step along.
+  'alt+o': () => versionStepForKey(ev('ø', { altKey: true, code: 'KeyO' })) === 1 && /versionStepForKey\(event\)/.test(SRC.shell),
+  'alt+u': () => versionStepForKey(ev('¨', { altKey: true, code: 'KeyU' })) === -1,
   // Hold Space: pan without putting the tool down. While a box or lasso is
   // being dragged, Space switches Window / Crossing instead.
   space: () => /addEventListener\('keydown', activateSpacePan, true\)/.test(SRC.container)

@@ -5,7 +5,7 @@ const STORAGE_KEY = 'survey:keyboard-shortcuts';
 // A drag reads the keys held with the mouse, so a letter can't stand in for it.
 // The desktop app's own menu listens for its keys, so those stay as they are.
 const MENU_CHORDS = new Set(SHORTCUT_SECTIONS.flatMap((section) => section.items).filter((item) => item.desktopAppOnly).flatMap((item) => item.chords));
-const assignable = (chord) => !MENU_CHORDS.has(chord) && !/(click|drag|arrow|space|escape|enter|delete|backspace|pageup|pagedown|\?)/.test(chord);
+const assignable = (chord) => !MENU_CHORDS.has(chord) && !/(click|drag|scroll|arrow|space|escape|enter|delete|backspace|pageup|pagedown|\?)/.test(chord);
 export const canAssignShortcut = assignable;
 let saved = {};
 try { saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}'); } catch { /* blocked storage */ }

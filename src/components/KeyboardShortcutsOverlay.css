@@ -48,6 +48,16 @@
 }
 .keyboard-shortcuts-sheet :is(h2, h3, p, .shortcut-row-label) { user-select: none; }
 
+/* More rows past an edge: that edge fades out (KeyboardShortcutsOverlay.jsx). */
+.keyboard-shortcuts-sheet [data-shortcuts-scroll] {
+  --fade-above: 0px;
+  --fade-below: 0px;
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 var(--fade-above), #000 calc(100% - var(--fade-below)), transparent 100%);
+  mask-image: linear-gradient(to bottom, transparent 0, #000 var(--fade-above), #000 calc(100% - var(--fade-below)), transparent 100%);
+}
+.keyboard-shortcuts-sheet [data-more-above] { --fade-above: 32px; }
+.keyboard-shortcuts-sheet [data-more-below] { --fade-below: 32px; }
+
 @media (pointer: coarse) {
   .keyboard-shortcuts-sheet .shortcut-key-field,
   .keyboard-shortcuts-sheet .hub-icon-btn {
