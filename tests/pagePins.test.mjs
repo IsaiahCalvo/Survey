@@ -123,7 +123,7 @@ test('wiring: flag, migration, viewer host and layer, tool button, rail card, ph
   assert.match(viewer, /\{pinsDocOn && \(\s*<PagePinsLayer/);
   assert.match(viewer, /\.\.\.\(pinsDocOn \? \[\{ id: 'pin', label: 'Page comment', pin: true \}\] : \[\]\)/);
   assert.match(viewer, /pinsAvailable: pinsDocOn,/);
-  assert.match(read('src/utils/keyboardShortcuts.js'), /chords: \['n'\][^\n]*flag: 'comment-pins'/);
+  assert.match(read('src/utils/keyboardShortcuts.js'), /chords: \['n', 'shift\+n'\][^\n]*flag: 'comment-pins'/);
   const service = read('src/services/markComments.js');
   assert.match(service, /pin_x, pin_y, pin_kind, pin_status, pin_number[,']/);
   // Pan leaves pins to their own press.

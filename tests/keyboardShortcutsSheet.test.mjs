@@ -166,6 +166,7 @@ const HANDLED = {
   'mod+shift+z': () => isRedoKeyEvent(ev('Z', { metaKey: true, shiftKey: true })) && isRedoKeyEvent(ev('z', { ctrlKey: true, shiftKey: true })),
   'mod+y': () => isRedoKeyEvent(ev('y', { metaKey: true })) && isRedoKeyEvent(ev('y', { ctrlKey: true })),
   arrows: () => ['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].every((k) => nudgeDeltaForKey(ev(k)) !== null),
+  // Flag 'turn-scale-keys': one mark or several turn and grow with these.
   'shift+arrows': () => {
     const small = nudgeDeltaForKey(ev('ArrowRight'));
     const large = nudgeDeltaForKey(ev('ArrowRight', { shiftKey: true }));
@@ -247,8 +248,10 @@ const HANDLED = {
   'shift+h': () => isLinkToolKey(ev('H', { shiftKey: true })) && !isLinkToolKey(ev('h'))
     && !isLinkToolKey(ev('H', { shiftKey: true, ctrlKey: true }))
     && /isLinkToolKey\(event\)/.test(read('src/components/LinkToolHost.jsx')),
-  n: () => isPinToolKey(ev('n')) && !isPinToolKey(ev('n', { ctrlKey: true })) && !isPinToolKey(ev('N', { shiftKey: true }))
+  n: () => isPinToolKey(ev('n')) && !isPinToolKey(ev('n', { ctrlKey: true }))
     && /isPinToolKey\(event\)/.test(read('src/components/pins/PagePinsHost.jsx')),
+  // Walkthru's key for the same tool (N places a Node there).
+  'shift+n': () => isPinToolKey(ev('N', { shiftKey: true })) && !isPinToolKey(ev('N', { shiftKey: true, ctrlKey: true })),
   // Nightly 'measure-keys': by key code; the viewer arms the measure kind.
   'alt+shift+l': () => measureKindForKey(ev('¬', { altKey: true, shiftKey: true, code: 'KeyL' })) === 'length'
     && /measureKindForKey\(e, \{ depth: measureDepthEnabled \}\)/.test(SRC.viewer),

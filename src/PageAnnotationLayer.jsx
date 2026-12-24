@@ -8879,7 +8879,7 @@ const PageAnnotationLayer = memo(({
             transform: contextMenu.isClosing === true ? 'translateY(4px)' : 'translateY(0px)',
             transition: `opacity ${OVERLAY_DISMISS_ANIMATION_MS}ms ease, transform ${OVERLAY_DISMISS_ANIMATION_MS}ms ease`,
             willChange: 'opacity, transform',
-            fontFamily: '-apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Helvetica Neue", "Segoe UI", Roboto, Ubuntu, "Noto Sans", Arial, sans-serif'
+            fontFamily: 'var(--font-ui)'
           }}
           onClick={(e) => e.stopPropagation()}
           onContextMenu={(e) => e.preventDefault()}
@@ -9329,7 +9329,7 @@ const PageAnnotationLayer = memo(({
             transform: editModal.isClosing === true ? 'translateY(6px)' : 'translateY(0px)',
             transition: `opacity ${OVERLAY_DISMISS_ANIMATION_MS}ms ease, transform ${OVERLAY_DISMISS_ANIMATION_MS}ms ease`,
             willChange: 'opacity, transform',
-            fontFamily: '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif'
+            fontFamily: 'var(--font-ui)'
           }}
           onClick={(e) => e.stopPropagation()}
         >

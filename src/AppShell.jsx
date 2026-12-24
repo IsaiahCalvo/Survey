@@ -63,6 +63,7 @@ import { QuickColourDots, QuickPaintSwatch } from './components/QuickStyleContro
 import { isPaintSelectionMixed } from './utils/paintSelectionMixed.js';
 import BodyPortal from './components/BodyPortal.js';
 import AnchoredPopover from './components/AnchoredPopover';
+import { pickedMarkSpace } from './utils/markMenuPlacement.js';
 import ExportMenu from './components/ExportMenu.jsx';
 import ToolbarOverflowMenu from './components/ToolbarOverflowMenu';
 import LoadoutOverflowMenu from './components/LoadoutOverflowMenu.jsx';
@@ -1998,7 +1999,11 @@ export default function App({ devPreviewReturnTab = null }) {
       : selectedPDF);
     const durablePath = newFile?.supabaseFilePath || newFile?.filePath || null;
     let saved = null;
-    if (isDeviceDocumentId(newFile?.id)) {
+    // A PDF unlocked with its password (utils/unlockPdfFile.js) is this tab's
+    // copy only: the stored file keeps its password.
+    if (newFile?.unlockedForThisTab) {
+      if (!isCurrentTabSource(origin, tabsRef.current.find((tab) => tab.id === targetTabId)?.file)) return newFile;
+    } else if (isDeviceDocumentId(newFile?.id)) {
       // A file opened with no account: the page change is kept in this
       // browser's copy. Its marks already follow the new pages, so a copy
       // that could not be written must undo the change (the throw does).
@@ -2020,7 +2025,7 @@ export default function App({ devPreviewReturnTab = null }) {
     // Keep the dashboard row in sync even if the tab closed or swapped source
     // so a later open does not reload the previous object.
     setDocuments((prev) => prev.map((document) => (
-      document?.id === newFile?.id
+      document?.id === newFile?.id && !newFile?.unlockedForThisTab
         ? {
           ...document,
           size: newFile.size,
@@ -2591,6 +2596,14 @@ export default function App({ devPreviewReturnTab = null }) {
     return () => window.removeEventListener(RENAME_OPEN_DOCUMENT_EVENT, rename);
   }, [signedInForRename]);
   const isViewerVisible = activeTab && !activeTab.isHome && selectedPDF && currentView === 'viewer';
+  // The rails stand from the first frame a document opens in: how they last
+  // looked, until the viewer's own are there (public/rail-paint.js, KAL-999).
+  const railsUp = Boolean(isViewerVisible);
+  useLayoutEffect(() => {
+    if (!railsUp) return undefined;
+    window.railPaint?.show('doc');
+    return () => window.railPaint?.hide();
+  }, [railsUp]);
   // Hide all marks (Nightly, 'hide-marks'): an eye in the right rail and a
   // chip over the page while they are hidden (utils/marksHidden.js).
   const [hideMarksEnabled] = useState(() => isFeatureOn('hide-marks'));
@@ -3816,7 +3829,7 @@ export default function App({ devPreviewReturnTab = null }) {
             onDoubleClick={() => setIsEditingRailZoom(true)}
             data-rail-zoom-button
             aria-label={`Zoom ${percentage}%`}
-            {...chromeTip('Zoom level — click to type a percentage', 'left')}
+            {...chromeTip('Zoom level: click to type a percentage', 'left')}
             /* UX 2026-09-22 (desktop critic round): a value you can click
                into is a FIELD, so it is the chrome's field height (20)
                and the house radius (6). It measured 12px tall with a 3px
@@ -3871,7 +3884,7 @@ export default function App({ devPreviewReturnTab = null }) {
         onClick={() => setIsEditingRailPage(true)}
         onDoubleClick={() => setIsEditingRailPage(true)}
         aria-label={`Page ${api.activeSpaceHasNoPages ? 0 : api.pageNum}, click to jump`}
-        {...chromeTip('Page — click to jump', 'left')}
+        {...chromeTip('Page: click to jump', 'left')}
         /* UX 2026-09-22: the page number is the zoom field's twin —
            same field height, same house radius.
            Owner 2026-10-02: --text-1, as on the phone's page pill -
@@ -4945,6 +4958,9 @@ export default function App({ devPreviewReturnTab = null }) {
                   const shapeIds = toolGroupsFive ? FIVE_GROUP_SHAPE_IDS : ['rect', 'ellipse', 'polygon', 'polyline', 'line', 'arrow', 'counter'];
                   const onShapeTool = shapeIds.includes(bottomToolbarApi.activeTool) && !(toolGroupsFive && bottomToolbarApi.measureMode);
                   if (!onShapeTool) {
+                    // Line or Polygon may be the last shape too: with the
+                    // measure still on, that tool landed back in Measure.
+                    if (bottomToolbarApi.measureMode) bottomToolbarApi.setMeasureMode?.(null);
                     const shapeTool = !toolGroupsFive || shapeIds.includes(bottomToolbarApi.lastShapeTool) ? bottomToolbarApi.lastShapeTool : 'rect';
                     bottomToolbarApi.setActiveTool(shapeTool, { source: 'category-tab' });
                   }
@@ -5862,7 +5878,7 @@ export default function App({ devPreviewReturnTab = null }) {
                   // right rail on a narrow window.
                   return isTextMarkupPalette
                     ? <BodyPortal>{picker}</BodyPortal>
-                    : <AnchoredPopover getAnchor={getAnnotationColourAnchor}>{picker}</AnchoredPopover>;
+                    : <AnchoredPopover getAnchor={getAnnotationColourAnchor} getKeepClear={pickedMarkSpace}>{picker}</AnchoredPopover>;
                 })()}
                 {/* PASS 7 (2026-09-22, owner ruling): BLEND. This was a bare
                     native <select> — a grey 62x28 browser widget wearing the

@@ -45,7 +45,7 @@ export const SHORTCUT_SECTIONS = [
       ...TOOL_SHORTCUTS.map((shortcut) => ({ chords: [toolChord(shortcut)], label: shortcut.label })),
       // Nightly ('link-tool'): shown only while the flag is on (LinkToolHost).
       { chords: ['shift+h'], label: 'Hyperlink', flag: 'link-tool' },
-      { chords: ['n'], label: 'Page comment (while it is on, M picks Comment, Issue or Task)', flag: 'comment-pins' },
+      { chords: ['n', 'shift+n'], label: 'Page comment (while it is on, M picks Comment, Issue or Task)', flag: 'comment-pins' },
     ],
   },
   {
@@ -91,7 +91,7 @@ export const SHORTCUT_SECTIONS = [
     items: [
       { chords: ['mod+z'], label: 'Undo' },
       { chords: ['mod+shift+z', 'mod+y'], label: 'Redo' },
-      { chords: ['mod+a'], label: 'Select every mark on the page' },
+      { chords: ['mod+a'], label: 'Select all on page' },
       { chords: ['mod+c'], label: 'Copy' },
       { chords: ['mod+x'], label: 'Cut' },
       { chords: ['mod+v'], label: 'Paste at the pointer' },

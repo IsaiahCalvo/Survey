@@ -15,7 +15,10 @@ test('one cover per mode, whatever the device', () => {
 });
 
 test('nothing blurs the page under a dialog', () => {
-  assert.match(read('src/styles.css'), /\*, \*::before, \*::after \{\s*backdrop-filter: none !important;\s*-webkit-backdrop-filter: none !important;\s*\}/);
+  const css = read('src/styles.css');
+  const rule = css.match(/\*, \*::before, \*::after \{([^}]*)\}/)?.[1] || '';
+  assert.match(rule, /(^|\s)backdrop-filter: none !important;/);
+  assert.match(rule, /-webkit-backdrop-filter: none !important;/);
 });
 
 test('a light dialog lifts on its shadow alone, with no ring round it', () => {

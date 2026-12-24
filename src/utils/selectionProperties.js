@@ -13,6 +13,7 @@ import { isUserLocked } from '../lib/collab/permissionScope.js';
 import { getAnnotationBBox, getAnnotationWorldAABB } from './svgBoundingBox.js';
 import { markKindOf, markKindTitle } from './markKind.js';
 import { parseTypedNumber } from './typedNumber.js';
+import { DRAWN_CENTERED_STROKE_CONTRACT } from './shapeCommitGeometry.js';
 
 export const PROPERTIES_PANEL_EVENT = 'survey:properties-panel';
 export const TRANSFORM_SELECTION_EVENT = 'survey:transform-selection';
@@ -101,13 +102,36 @@ export function canTypeTurn(object) {
 }
 
 /**
+ * Half the border of a drawn rectangle, circle or ellipse. Its saved box runs
+ * down the middle of the border, so a 120 x 80 shape with a 2 pt border is
+ * saved as 118 x 78; the panel reads the size it was drawn at.
+ */
+function borderPad(object) {
+  if (object?.data?.strokeRenderContract !== DRAWN_CENTERED_STROKE_CONTRACT) return 0;
+  if (!['rect', 'ellipse', 'circle'].includes(String(object.type || '').toLowerCase())) return 0;
+  const stroke = String(object.stroke || '').trim().toLowerCase();
+  if (!stroke || stroke === 'none' || stroke === 'transparent') return 0;
+  return Math.max(0, Number(object.strokeWidth) || 0) / 2;
+}
+
+/** The box round a mark on the page, its border counted. */
+function drawnPageBox(object) {
+  const box = getAnnotationWorldAABB(object);
+  const pad = borderPad(object);
+  if (!pad) return box;
+  const turn = ((Number(getAnnotationBBox(object).angle) || 0) * Math.PI) / 180;
+  const grow = pad * (Math.abs(Math.cos(turn)) + Math.abs(Math.sin(turn)));
+  return { ...box, left: box.left - grow, top: box.top - grow, width: box.width + grow * 2, height: box.height + grow * 2 };
+}
+
+/**
  * What the Transform boxes read for the picked objects (page objects, plus
  * page boxes for picked marks that are not page objects, such as callouts).
  * Returns { x, y, w, h, r, rMixed, single, sizable, turnable } or null.
  */
 export function readTransform(objects, extraBoxes = []) {
   const list = (objects || []).filter(Boolean);
-  const worldBoxes = list.map((object) => getAnnotationWorldAABB(object));
+  const worldBoxes = list.map((object) => drawnPageBox(object));
   const outer = unionPageBox([...worldBoxes, ...(extraBoxes || [])]);
   if (!outer) return null;
   const count = list.length + (extraBoxes || []).length;
@@ -117,8 +141,8 @@ export function readTransform(objects, extraBoxes = []) {
     return {
       x: outer.left,
       y: outer.top,
-      w: local.width,
-      h: local.height,
+      w: local.width + borderPad(list[0]) * 2,
+      h: local.height + borderPad(list[0]) * 2,
       r: angle,
       rMixed: false,
       single: true,
@@ -178,7 +202,8 @@ export function resizeObjectTo(object, field, value) {
 
 function resizeFromOwnCorner(object, field, value) {
   if (!canTypeSize(object) || (field !== 'w' && field !== 'h')) return null;
-  const target = Math.max(MIN_TYPED_SIZE, Number(value));
+  // The typed size counts the border; the saved one stops at its middle.
+  const target = Math.max(MIN_TYPED_SIZE, Number(value) - borderPad(object) * 2);
   if (!Number.isFinite(target)) return null;
   const local = getAnnotationBBox(object);
   const current = field === 'w' ? local.width : local.height;
@@ -280,6 +305,11 @@ export function colourKey(c) {
   const full = hex.length === 3 ? [...hex].map((d) => d + d).join('') : hex;
   const at = (i) => parseInt(full.slice(i, i + 2), 16);
   return `${at(0)},${at(2)},${at(4)},${full.length === 8 ? Math.round((at(6) / 255) * 100) : 100}`;
+}
+/** The colour itself, see-through or not: a highlighter's yellow reads yellow on a dark panel. */
+export function solidColour(c) {
+  const [r, g, b] = colourKey(c).split(',');
+  return b == null ? c : `rgb(${r}, ${g}, ${b})`;
 }
 const isVisibleColour = (c) => typeof c === 'string' && c && c !== 'transparent' && !/rgba\([^)]*,\s*0\)$/.test(c);
 const isImageMark = (obj) => String(obj?.type || '').toLowerCase() === 'image';

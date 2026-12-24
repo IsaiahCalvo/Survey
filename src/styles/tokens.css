@@ -346,8 +346,8 @@
   /* --- Kept from the previous token block ------------------------------ */
   /* --accent-red is the one destructive red (KAL-72, docs/ui/colors.md); it
      is an alias of --danger now rather than a second definition of the same
-     hex. --overlay-scrim is the one modal scrim (KAL-62): a plain cover, never
-     with a blur (KAL-1001); keep theme.js overlay in sync with it. */
+     hex. --overlay-scrim is the one modal scrim (KAL-62): a plain dark
+     cover, never a blur (KAL-1001); keep theme.js overlay in sync with it. */
   --accent-red: var(--danger);
   --overlay-scrim: rgba(13, 15, 20, 0.68);
 
