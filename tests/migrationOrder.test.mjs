@@ -63,3 +63,11 @@ test('allows the exact already-applied shared migrations', () => {
     assert.equal(isSharedMigration(file, Buffer.concat([bytes, Buffer.from(' ')])), false);
   }
 });
+
+// 2026-12-24: two pull requests each added 20261224120000. Both passed their
+// own check, and `supabase db push` would have run only one of them.
+test('migration order: no two migrations in the tree share a number', () => {
+  const numbers = readdirSync(new URL('../supabase/migrations/', import.meta.url))
+    .filter((n) => /^\d{14}_.+\.sql$/.test(n)).map((n) => n.slice(0, 14));
+  assert.deepEqual(numbers.filter((n, i) => numbers.indexOf(n) !== i), []);
+});
