@@ -397,7 +397,7 @@ import {
 import { enqueueWriteback } from './services/rowIdWritebackQueue';
 import { readPendingChangeset, writePendingChangeset, clearPendingChangeset } from './services/excelSyncPendingChangeset';
 import { buildCounterSeriesDeletionUpdates, buildCounterSeriesOrderUpdates, getCounterSeriesList, pickNextSeriesColor, renumberCounters, resolveCounterSeriesPaint } from './utils/counterNumbering';
-import { COUNTER_SIZE_MAX, COUNTER_SIZE_MIN, ANNOTATION_WIDTH_DECIMALS, canSnapshotToolSettings, normalizeAnnotationSize, sanitizeAnnotationSizeDraft } from './utils/annotationSize';
+import { COUNTER_SIZE_MAX, COUNTER_SIZE_MIN, ANNOTATION_WIDTH_DECIMALS, canSnapshotToolSettings, normalizeAnnotationSize, sanitizeAnnotationSizeDraft, widthInputText } from './utils/annotationSize';
 import { getHistoryDebugRows, getHistoryFingerprint, getYjsHistoryTarget, historyFingerprintsEqual, isLegacyAnnotationHistoryMeta, migrateHistorySpaces, normalizeCanvasJsonForHistory, normalizeHistoryReason, summarizeAnnotationPageTransitionForDebug, summarizeHistoryDelta, summarizeHistorySnapshot } from './utils/historyHelpers';
 import { pageOperationCheckpoint, pageOperationStepId } from './utils/pageOperationHistory.js';
 import { snapshotAnnotationPages } from './utils/historySnapshotShare';
@@ -5314,8 +5314,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
     }
     if (Number.isFinite(Number(values.width)) && Number(values.width) > 0) {
       const width = Number(values.width);
-      // A cloud's studio-default 2.5 line must read as "2.5", not round to 3.
-      const nextWidthInputValue = String(Number.isInteger(width) ? width : Math.round(width * 10) / 10);
+      const nextWidthInputValue = widthInputText(width);
       setStrokeWidth(width);
       if (!isStrokeWidthFocusedRef.current) {
         strokeWidthInputValueRef.current = nextWidthInputValue;
@@ -9357,7 +9356,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
         : widthPref;
       setStrokeWidth(nextStrokeWidth);
       if (!isStrokeWidthFocusedRef.current) {
-        const nextValue = String(nextStrokeWidth);
+        const nextValue = widthInputText(nextStrokeWidth);
         strokeWidthInputValueRef.current = nextValue;
         setStrokeWidthInputValue(nextValue);
       }
@@ -9428,7 +9427,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
   // Sync strokeWidthInputValue when strokeWidth changes (but not while focused)
   useEffect(() => {
     if (!isStrokeWidthFocusedRef.current) {
-      const nextValue = String(strokeWidth);
+      const nextValue = widthInputText(strokeWidth);
       strokeWidthInputValueRef.current = nextValue;
       setStrokeWidthInputValue(nextValue);
     }

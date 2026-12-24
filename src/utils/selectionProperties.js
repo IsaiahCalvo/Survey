@@ -160,10 +160,23 @@ export function planTypedMove(read, field, value) {
 }
 
 /**
- * A typed W or H on one box mark: the object with its new size, its own
- * top-left held (so an upright mark's X and Y stay). W and H stop at 1.
+ * A typed W or H on one box mark: the object with its new size, its X and Y
+ * held (a turned mark's too). W and H stop at 1.
  */
 export function resizeObjectTo(object, field, value) {
+  const next = resizeFromOwnCorner(object, field, value);
+  if (!next || !getAnnotationBBox(object).angle) return next;
+  // Turned, its own corner is not the corner X and Y read.
+  const before = getAnnotationWorldAABB(object);
+  const after = getAnnotationWorldAABB(next);
+  return {
+    ...next,
+    left: (Number(object.left) || 0) + before.left - after.left,
+    top: (Number(object.top) || 0) + before.top - after.top,
+  };
+}
+
+function resizeFromOwnCorner(object, field, value) {
   if (!canTypeSize(object) || (field !== 'w' && field !== 'h')) return null;
   const target = Math.max(MIN_TYPED_SIZE, Number(value));
   if (!Number.isFinite(target)) return null;
@@ -306,4 +319,10 @@ export function recolourObject(obj, from, to) {
     }
   }
   return next;
+}
+
+/** A press outside `panel` (a selector) takes the focus out of its box, so the box commits first. */
+export function leaveBoxOnPressOutside(event, panel) {
+  const focused = event.target?.ownerDocument?.activeElement;
+  if (focused?.closest?.(panel) && !event.target.closest?.(panel)) focused.blur();
 }

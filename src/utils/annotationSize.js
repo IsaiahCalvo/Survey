@@ -20,6 +20,16 @@ export const normalizeAnnotationSize = (value, min = 1, max = 100, decimals = 0)
 };
 
 /**
+ * A width as the size box shows it. A PDF's own mark can carry
+ * 2.999999999999999, which reads "3"; a cloud's 2.5 stays "2.5".
+ */
+export const widthInputText = (width) => (
+  Number.isFinite(Number(width)) && width !== ''
+    ? String(normalizeAnnotationSize(width, -Infinity, Infinity, ANNOTATION_WIDTH_DECIMALS))
+    : String(width)
+);
+
+/**
  * Preserve an empty typing draft, accept at most three digits (plus, when the
  * field allows decimals, a decimal point and that many decimal digits), and
  * reject all sign/exponent characters instead of silently changing their

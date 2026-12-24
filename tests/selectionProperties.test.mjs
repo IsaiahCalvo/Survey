@@ -2,6 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import { JSDOM } from 'jsdom';
 import {
   recolourObject,
   recolourableColoursOf,
@@ -12,6 +13,7 @@ import {
   headerCountText,
   kindLabel,
   kindOfObject,
+  leaveBoxOnPressOutside,
   parseTyped,
   planTypedMove,
   shiftRead,
@@ -125,6 +127,28 @@ test('a typed W or H scales a box mark and reflows a text box; it stops at 1', (
   const text = resizeObjectTo({ type: 'textbox', left: 0, top: 0, width: 80, height: 20, scaleX: 1.5, scaleY: 1 }, 'w', 160);
   assert.equal(text.width, 160);
   assert.equal(text.scaleX, 1);
+});
+
+test('a turned mark keeps its X and Y when its W or H is typed', () => {
+  const turned = rect({ angle: 30 });
+  const before = readTransform([turned]);
+  for (const [field, value] of [['w', 150], ['h', 20]]) {
+    const after = readTransform([resizeObjectTo(turned, field, value)]);
+    assert.ok(Math.abs(after.x - before.x) < 1e-6, `${field}: X holds`);
+    assert.ok(Math.abs(after.y - before.y) < 1e-6, `${field}: Y holds`);
+    assert.equal(formatPt(after[field]), String(value));
+  }
+});
+
+test('a press outside the panel leaves its box first, so typed words go to the mark they were typed for', () => {
+  const { document } = new JSDOM('<div class="panel"><input id="box"><button id="in"></button></div><div id="page"></div>').window;
+  const box = document.getElementById('box');
+  const press = (id) => leaveBoxOnPressOutside({ target: document.getElementById(id) }, '.panel');
+  box.focus();
+  press('in');
+  assert.equal(document.activeElement, box, 'a press in the panel keeps the box');
+  press('page');
+  assert.notEqual(document.activeElement, box);
 });
 
 test('a beta flag with its migration, wired into the quick bar, the app shell and the layer', () => {

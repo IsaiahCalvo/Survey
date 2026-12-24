@@ -45,6 +45,7 @@ import { copyPagesAfter, duplicatePages, movePagesNextTo, movePagesToIndex } fro
 import { thumbnailBoxStyle } from './pageThumbnailBox.js';
 import { DRAG_GLIDE } from '../reorder/dragMotion.js';
 import { getPageViewBase, pageViewKey, pageViewUprightKey } from '../utils/pageViewDocument.js';
+import { thumbnailOperationsFilter } from '../utils/thumbnailWithoutMarks.js';
 import { notePageDrawn, PAGE_CACHE_KEEP_DESKTOP, PAGE_CACHE_KEEP_MOBILE } from '../utils/pdfPageCacheTrim.js';
 import {
   getCachedPageThumbnails,
@@ -615,10 +616,12 @@ const PagesPanel = ({
     context.fillStyle = '#fff';
     context.fillRect(0, 0, viewport.width, viewport.height);
 
+    const operationsFilter = await thumbnailOperationsFilter(page);
     const renderTask = page.render({
       canvasContext: context,
       viewport,
-      background: 'rgb(255, 255, 255)'
+      background: 'rgb(255, 255, 255)',
+      ...(operationsFilter ? { operationsFilter } : {}),
     });
 
     if (onCancel) {
@@ -657,8 +660,7 @@ const PagesPanel = ({
   // the same idea as pdf.js's own viewer thumbnails. Only a visible viewer
   // canvas of the same shape counts (never one in a tab behind). It stays
   // quality 'fast', so the pdf.js crisp pass still replaces it once the list
-  // is still (that pass also draws PDF-native annotations, which the viewer
-  // raster leaves to the app's own layers).
+  // is still. Neither has the marks: PageMarksOverlay lays them over.
   const seedThumbnailFromViewer = useCallback(async (pageNumber) => {
     if (!pdfDoc || typeof document === 'undefined') return null;
     const source = [...document.querySelectorAll(`.survey-pdfjs-page-div[data-page-number="${pageNumber}"] > canvas`)]

@@ -58,6 +58,7 @@ import {
   isPickLocked,
   kindLabel,
   kindOfObject,
+  leaveBoxOnPressOutside,
   parseTyped,
   pickTakesPaint,
   planTypedMove,
@@ -435,6 +436,16 @@ export default function SelectionPropertiesPanel({
     publishChromeInset('rightPanel', docked ? '260px' : '270px');
     return () => publishChromeInset('rightPanel', null);
   }, [active, docked]);
+
+  // A box commits as it loses focus, and a press on the page picks before the
+  // focus moves: typed words went to the newly picked mark. So a press outside
+  // the panel leaves the box first.
+  useEffect(() => {
+    if (!active) return undefined;
+    const leaveBox = (event) => leaveBoxOnPressOutside(event, '.props-panel');
+    window.addEventListener('pointerdown', leaveBox, true);
+    return () => window.removeEventListener('pointerdown', leaveBox, true);
+  }, [active]);
 
   // Sit on the right of the viewer, under the tool bar. Measured before paint,
   // so a panel just unpinned (no frame yet this session) never blinks out.
