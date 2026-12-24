@@ -218,9 +218,14 @@ export function keepPicks(prev, rows, template, moduleId) {
   return next;
 }
 
-/** True when the Module has no Category with exactly this name yet. */
+/** The Module made for a new Category when the Template has none yet. */
+export const FIRST_MODULE_NAME = 'Devices';
+const hasNoModule = (template) => Boolean(template) && !modulesOf(template).length;
+
+/** True when the Module has no Category with exactly this name yet, or the Template no Module. */
 export function canAddToModule(name, template, moduleId) {
   const wanted = clean(name);
+  if (wanted && moduleId == null) return hasNoModule(template);
   if (!wanted || !modulesOf(template).some((m) => m?.id === moduleId)) return false;
   return !moduleCategories(template, moduleId).some((c) => c.name === wanted);
 }
@@ -229,7 +234,7 @@ export function canAddToModule(name, template, moduleId) {
  * "Add Intercom to this Module": the templates with a new, empty Category of
  * exactly that name at the end of the Module. Survey keeps a template's
  * Modules under `modules` and, in older saves, a copy under `spaces`; both
- * get it, with one id.
+ * get it, with one id. A Template with no Module gets its first one with it.
  * @returns {{ templates: Array, categoryId: string } | null}
  */
 export function withCategoryAdded(templates, templateId, moduleId, name, categoryId) {
@@ -238,6 +243,11 @@ export function withCategoryAdded(templates, templateId, moduleId, name, categor
   let added = false;
   const out = (templates || []).map((template) => {
     if (template?.id !== templateId) return template;
+    if (moduleId == null && hasNoModule(template)) {
+      added = true;
+      const modules = [{ id: `m-${categoryId}`, name: FIRST_MODULE_NAME, categories: [{ id: categoryId, name: wanted, checklist: [] }] }];
+      return { ...template, modules, spaces: modules };
+    }
     const next = { ...template };
     for (const key of ['modules', 'spaces']) {
       if (!Array.isArray(template[key])) continue;

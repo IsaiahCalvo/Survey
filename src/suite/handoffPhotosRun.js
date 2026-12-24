@@ -3,8 +3,8 @@
 // longest side capped, JPEG/PNG/WebP), and stores it in the Project.
 import { normalizeMediaMime, preparePhotoForUpload } from '../services/surveyMediaService';
 import { PHOTO_MAX_BYTES, photoMimeAllowed } from '../projectPhotos/projectPhotos.js';
-import { sendProjectPhoto } from '../projectPhotos/projectPhotosOffline.js';
-import { addHandoffPhotos } from './handoffPhotos.js';
+import { PHOTO_COLUMNS, sendProjectPhoto } from '../projectPhotos/projectPhotosOffline.js';
+import { addHandoffPhotos, stablePhotoId } from './handoffPhotos.js';
 
 const fileName = (path) => String(path || 'photo').replace(/^.*\//, '') || 'photo';
 
@@ -19,13 +19,33 @@ async function preparePhoto(blob, path) {
   return ready;
 }
 
+/** The rows of the photos earlier hand-offs brought: this job's, or the same photos through the walk or a Plot job. */
+async function storedPhotos({ supabase, projectId, jobIds, photos }) {
+  const keyOf = new Map();
+  for (const photo of photos) {
+    for (const jobId of jobIds) keyOf.set(await stablePhotoId('kalvoe-handoff-photo', projectId, jobId || '', photo.key), photo.key);
+  }
+  const ids = [...keyOf.keys()];
+  const rows = new Map();
+  for (let at = 0; at < ids.length; at += 100) {
+    const { data, error } = await supabase.from('project_photos').select(PHOTO_COLUMNS).in('id', ids.slice(at, at + 100));
+    if (error) throw error;
+    for (const row of data || []) if (!rows.has(keyOf.get(row.id))) rows.set(keyOf.get(row.id), row);
+  }
+  return rows;
+}
+
 /**
- * read(path) -> Blob or null. Returns {added, failed}; never throws, since
- * the drawings and markers are already in when this runs.
+ * read(path) -> Blob or null. onRow(photo, row): each photo now in the
+ * Project. Returns {added, failed}; never throws: a photo that fails never
+ * stops the drawings and markers.
  */
-export async function addPhotosToProject({ supabase, projectId, jobId, photos, read }) {
+export async function addPhotosToProject({ supabase, projectId, jobId, otherJobIds = [], photos, read, onRow = null }) {
   try {
+    const rows = await storedPhotos({ supabase, projectId, jobIds: [...new Set([jobId, ...otherJobIds])], photos });
     return await addHandoffPhotos({
+      stored: (photo) => rows.get(photo.key) || null,
+      onRow,
       projectId,
       jobId,
       photos,

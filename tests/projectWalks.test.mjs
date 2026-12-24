@@ -98,7 +98,8 @@ test('listing maps the database rows; reading goes through the walkthru schema',
 
 test('wired in: the hand-off records the walk, the project shows the tab behind suite', () => {
   const dash = read('src/Dashboard.jsx');
-  assert.match(dash, /recordProjectWalk\(supabase, project\.id, walk\.walk\.id\)/);
+  assert.match(dash, /recordProjectWalk\(supabase, project\.id, walkId\)/);
+  assert.equal((dash.match(/await recordArrivedWalk\(project, walk\.walk\?\.id\)/g) || []).length, 2, 'the walk itself and its job file');
   assert.match(dash, /walkthruTabOn=\{Boolean\(user && !user\.is_anonymous\)\}/);
   const tree = read('src/home/ProjectsFolderTree.jsx');
   assert.match(tree, /useProjectWalks\(\{ projectId: open\?\.id, enabled: walkthruTabOn \}\)/);

@@ -86,9 +86,65 @@ export async function pdfDrawingHash(bytes, loadPdfLib = () => import('pdf-lib')
   }
 }
 
+const PAGE_KEYS = ['MediaBox', 'CropBox', 'Rotate', 'Resources', 'Contents', 'Annots', 'Group'];
+const NOT_DRAWN = new Set(['/Parent', '/P', '/Metadata', '/PieceInfo', '/LastModified', '/StructParent', '/StructParents']);
+
+/**
+ * What each page draws, whatever file it sits in: a page cut out of a PDF and
+ * put back in another keeps this hash, where the file's own changes (KAL-1005).
+ */
+async function pdfPagesHash(bytes, loadPdfLib = () => import('pdf-lib')) {
+  try {
+    const { PDFDocument, PDFName, PDFDict, PDFArray, PDFRef, PDFStream } = await loadPdfLib();
+    const doc = await PDFDocument.load(bytes, { updateMetadata: false, ignoreEncryption: true });
+    const known = new Map();
+    const say = async (object) => {
+      if (object instanceof PDFRef) {
+        if (known.has(object)) return known.get(object);
+        known.set(object, 'loop');
+        const words = await say(doc.context.lookup(object));
+        const short = words.length > 64 ? hex(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(words))) : words;
+        known.set(object, short);
+        return short;
+      }
+      if (object instanceof PDFStream) {
+        const data = hex(await crypto.subtle.digest('SHA-256', object.getContents()));
+        return `${await say(object.dict)}${data}`;
+      }
+      if (object instanceof PDFDict) {
+        const parts = [];
+        for (const [key, value] of object.entries()) {
+          if (!NOT_DRAWN.has(key.toString()) && key.toString() !== '/Length') parts.push(`${key} ${await say(value)}`);
+        }
+        return `<<${parts.sort().join(' ')}>>`;
+      }
+      if (object instanceof PDFArray) {
+        const parts = [];
+        for (const value of object.asArray()) parts.push(await say(value));
+        return `[${parts.join(' ')}]`;
+      }
+      return String(object);
+    };
+    const pages = [];
+    for (const page of doc.getPages()) {
+      const parts = [];
+      for (const key of PAGE_KEYS) {
+        const value = page.node.getInheritableAttribute(PDFName.of(key));
+        if (value) parts.push(`${key} ${await say(value)}`);
+      }
+      pages.push(parts.join('\n'));
+    }
+    return hex(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(pages.join('\n\n'))));
+  } catch {
+    return null;
+  }
+}
+
 export async function sameDrawing(a, b, loadPdfLib) {
   const [one, two] = await Promise.all([pdfDrawingHash(a, loadPdfLib), pdfDrawingHash(b, loadPdfLib)]);
-  return Boolean(one) && one === two;
+  if (one && one === two) return true;
+  const [pagesOne, pagesTwo] = await Promise.all([pdfPagesHash(a, loadPdfLib), pdfPagesHash(b, loadPdfLib)]);
+  return Boolean(pagesOne) && pagesOne === pagesTwo;
 }
 
 /** The Project's current files (not archived, not an older version), newest first. */
@@ -160,4 +216,34 @@ export async function openJobSheets({ supabase, projectId, jobId = null, jobName
     const old = document.name === name ? await readFile(document.file_path).catch(() => null) : null;
     return { document, same: Boolean(old) && await sameDrawing(await bytesOf(old), await bytesOf(blob), loadPdfLib) };
   };
+}
+
+// Plot files its sheets in its own Sections (Plot, SECTION_TITLES), so B01 is a
+// floor plan there, not Geotechnical. The Sections it leaves blank are told
+// apart by the last word of the sheet's title.
+const PLOT_SECTIONS = { A: 'Cover', B: 'Floor plans', C: 'Risers', D: 'Schedules' };
+
+/** What a Plot sheet is, for the list's Discipline: "B01 First Floor Plan" -> "Floor plans". '' with no sheet number. */
+export function plotSheetKind(label) {
+  const { number, title } = sheetWords(String(label || '').trim());
+  if (!number) return '';
+  const section = PLOT_SECTIONS[number.replace(/[\d.]+$/, '').toUpperCase()];
+  if (section) return section;
+  const last = /(schedule|detail|plan)s?$/.exec(title)?.[1];
+  return { schedule: 'Schedules', detail: 'Details', plan: 'Floor plans' }[last] || 'Other';
+}
+
+/**
+ * Saves what a Plot sheet is as its Discipline. One a person picked stays,
+ * also when the sheet becomes a new version (`replacedId`).
+ */
+export async function savePlotSheetKind(supabase, { documentId, replacedId = null, label }) {
+  const kind = plotSheetKind(label);
+  if (!documentId || !kind) return;
+  const ids = [...new Set([documentId, replacedId].filter(Boolean))];
+  const { data, error } = await supabase.from('document_reviews').select('document_id, discipline').in('document_id', ids);
+  if (error) return;
+  const has = (id) => (data || []).find((row) => row.document_id === id)?.discipline;
+  if (has(documentId)) return;
+  await supabase.rpc('set_document_discipline', { p_document_id: documentId, p_discipline: has(replacedId) || kind });
 }

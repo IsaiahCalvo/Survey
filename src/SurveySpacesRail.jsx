@@ -20,6 +20,9 @@ import { afterMenuCloses, listMenuPointFrom } from './utils/listContextMenu.js';
 import SwipeActionsRow, { buildSwipeActions } from './components/SwipeActionsRow.jsx';
 import SurveyCategoryMoveDialog from './components/SurveyCategoryMoveDialog';
 import SurveyMarkerTransferDialog from './components/SurveyMarkerTransferDialog';
+import WaitingDevices from './survey/WaitingDevices.jsx';
+import SurveyEmpty from './survey/SurveyEmpty.jsx';
+import { surveyNeedsProToast } from './utils/surveyNeedsPro.js';
 import SurveyModuleTabs, { PhoneSurveyModuleTabs } from './components/SurveyModuleTabs';
 import CreateCategoryModal from './components/CreateCategoryModal';
 import Spinner from './components/Spinner';
@@ -655,6 +658,8 @@ const SurveySpacesRail = ({
   // Escape and the panel-room rules to the front tab's rail.
   tabActive = true,
   mobileMode = false,
+  // surveyMarkers as shown: a device whose Category this person can't see waits.
+  shownSurveyMarkers = null,
   // Owner or editor of the document (PDFViewer's canRestoreFromHistory): may
   // add and remove Survey media and move legacy inline media to storage.
   canEditSurveyMarkers = true,
@@ -2134,6 +2139,27 @@ const SurveySpacesRail = ({
     const mediaCount = normalizeNoteMedia(note).length;
     return { text: typeof note.text === 'string' ? note.text.trim() : '', mediaCount };
   };
+  const needsPro = surveyNeedsProToast();
+  // KAL-1005: devices of a walk or job whose Category is not in the Template.
+  const waitingDevices = (
+    <WaitingDevices
+      markers={shownSurveyMarkers || surveyMarkers}
+      phone={mobileMode}
+      openIds={expandedSurveyMarkers}
+      noteInfo={getSurveyMarkerNoteInfo}
+      onToggle={(id, open) => setExpandedSurveyMarkers(open ? { [id]: true } : {})}
+      onLocate={(marker) => {
+        if (mobileMode) setSurveySheetDetent(SHEET_DETENT_STANDARD);
+        handleLocateItemOnPDF(marker);
+      }}
+      renderDetail={(id) => (
+        <>
+          {renderSurveyMarkerPlace(id, mobileMode ? 'phone' : 'desktop')}
+          {renderSurveyMarkerNotes(id, mobileMode ? 'phone' : 'desktop')}
+        </>
+      )}
+    />
+  );
   const renderSurveyMarkerBadges = (annotationId, category, className) => {
     const progress = getSurveyMarkerProgress(annotationId, category);
     const { total } = progress;
@@ -3154,6 +3180,7 @@ const SurveySpacesRail = ({
                     onDismiss={onDismissUnplacedRow}
                     onDismissAll={onDismissAllUnplacedRows}
                   />
+                  {waitingDevices}
 
                   {/* Panel content. Phone and desktop are the same tree (owner
                       2026-10-01): categories, their Survey Markers, and the open
@@ -3166,9 +3193,8 @@ const SurveySpacesRail = ({
                       mobileListScrollRef.current = { top: event.currentTarget.scrollTop, key: mobileAccordionKey };
                     } : undefined}
                   >
-                    {selectedModuleId ? (() => {
-                      const module = (selectedTemplate.modules || selectedTemplate.spaces || [])?.find(m => m.id === selectedModuleId);
-                      if (!module) return null;
+                    {surveyModuleOptions.some((entry) => entry.id === selectedModuleId) ? (() => {
+                      const module = surveyModuleOptions.find(m => m.id === selectedModuleId);
 
                       // Get surveyMarkers for this module, grouped by category
                       const surveyMarkersByCategory = {};
@@ -4620,9 +4646,12 @@ const SurveySpacesRail = ({
                         </div>
                       );
                     })() : (
-                      <div style={{ textAlign: 'center', padding: '40px', color: 'var(--text-3)' }}>
-                        <p>Select a space to view categories</p>
-                      </div>
+                      <SurveyEmpty
+                        text={surveyModuleOptions.length ? 'Choose a module to see its categories.'
+                          : 'This template has no modules yet. Add one, and the categories to check in it.'}
+                        action={!surveyModuleOptions.length && planCanEditTemplates && !(selectedTemplate?.sharedFrom && !selectedTemplate.sharedFrom.canEdit) && onRequestCreateTemplate
+                          ? { label: 'Edit template', onClick: () => onRequestCreateTemplate({ mode: 'open-editor', templateId: selectedTemplate.id }) } : null}
+                      />
                     )}
                   </div>
                   </div>
@@ -5037,13 +5066,13 @@ const SurveySpacesRail = ({
                       <div className={mobileMode ? 'mobile-survey-head mobile-survey-head--picker' : 'survey-rail__head'}>
                         {mobileMode ? (
                           /* Owner 2026-10-07: title on the left, 600, as on desktop. */
-                          <h2 className="mobile-survey-head-title">Choose a survey template</h2>
+                          <h2 className="mobile-survey-head-title">{features?.waitingOnly ? 'Survey' : 'Choose a survey template'}</h2>
                         ) : (
                           /* Owner 2026-10-07 (rail headers round): one rule for
                              every panel title row - the title on the left, the
                              close glyph at the right end (it was centred,
                              2026-10-02, with nothing beside it). */
-                          <h2 className="survey-rail__title">Choose a survey template</h2>
+                          <h2 className="survey-rail__title">{features?.waitingOnly ? 'Survey' : 'Choose a survey template'}</h2>
                         )}
                         {/* Owner 2026-10-07 (DEBATE.md): no "Exit Survey" here -
                             closing the picker without choosing a template
@@ -5070,8 +5099,12 @@ const SurveySpacesRail = ({
                           </div>
                         )}
                       </div>
+                      {waitingDevices}
                       <div className={mobileMode ? 'mobile-survey-picker-body' : 'survey-rail__body'}>
-                        {availableSurveyTemplates.length === 0 ? (
+                        {features?.waitingOnly ? (
+                          <SurveyEmpty text={`A template gives each device its checklist. ${needsPro.message}`}
+                            action={needsPro.options.action} />
+                        ) : availableSurveyTemplates.length === 0 ? (
                           <div style={{
                             minHeight: '160px',
                             display: 'flex',

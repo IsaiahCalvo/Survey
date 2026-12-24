@@ -2,6 +2,8 @@ import JSZip from 'jszip';
 import { JOB_FORMAT, JOB_VERSION } from './jobPackage.js';
 import { markerMedia, packMedia } from './jobMedia.js';
 import { fieldEvidence, markupsFromPage, pointToPage } from './jobReturn.js';
+import { waitingTypeOf } from './templateRule.js';
+import { isWaitingMarker } from './walkthruHandoff.js';
 
 const limit = 150 * 1024 * 1024;
 const clamp = (value) => Math.min(1, Math.max(0, value));
@@ -17,9 +19,8 @@ function placeOfPage(saved, entries, index) {
     .map(([, marker]) => parts(marker)).find((place) => Object.keys(place).length) || {};
 }
 
-// A Category that came with a job and is in no template here still has its name in the
-// id incomingJobCategories gave it.
-const incomingName = (categoryId) => /^suite:name:(.+)$/s.exec(String(categoryId ?? ''))?.[1];
+// A device that waits for a Category goes back under the name it came with.
+const incomingName = (marker) => (isWaitingMarker(marker) ? waitingTypeOf(marker).name : '');
 
 // readMedia(ref) gives a photo's Blob; onMediaLeftOut(sentence) says what stayed out.
 export async function exportSurveyJob({ project, documents, readDocument, pageSizes, categoryOf, checklistLabelOf, readMedia = async () => null, onMediaLeftOut = () => {} }) {
@@ -63,7 +64,7 @@ export async function exportSurveyJob({ project, documents, readDocument, pageSi
           suiteId, tag: marker.name || '', pageId,
           position: { x: clamp(position.x), y: clamp(position.y) },
           library: {
-            categoryName: incomingName(marker.categoryId) || 'Survey marker', ...categoryOf(marker),
+            categoryName: incomingName(marker) || 'Survey marker', ...categoryOf(marker),
             ...(marker.libraryEntryId ? { categoryEntryId: marker.libraryEntryId } : {}),
             ...(marker.libraryTypeEntryId ? { typeEntryId: marker.libraryTypeEntryId } : {}),
           },
@@ -86,32 +87,4 @@ export async function exportSurveyJob({ project, documents, readDocument, pageSi
     pages, items, annotations, media: packed,
   }));
   return zip.generateAsync({ type: 'blob', mimeType: 'application/zip' });
-}
-
-// Keep all incoming device categories available to the existing importer, even
-// when there is no template with matching categories on this account.
-export function incomingJobCategories(walk, templates) {
-  const candidates = (templates || []).flatMap((template) =>
-    (template.modules || template.spaces || template.config?.modules || [])
-      .map((module) => ({ template, module })));
-  const types = walk.nodeTypes;
-  const match = (category, type) => (type.library_entry_id && category.libraryEntryId === type.library_entry_id)
-    || (type.name && category.name?.trim().toLowerCase() === type.name.trim().toLowerCase());
-
-  const best = candidates.reduce((result, candidate) => {
-    const categories = candidate.module.categories || candidate.module.cats || [];
-    const score = types.filter((type) => categories.some((category) => match(category, type))).length;
-    return score > (result?.score || 0) ? { ...candidate, categories, score } : result;
-  }, null);
-  const moduleId = best?.module.id || 'suite-transfer';
-  const categories = [...(best?.categories || [])];
-  const categoryFor = Object.create(null);
-  for (const type of types) {
-    const category = categories.find((entry) => match(entry, type)) || {
-      id: `suite:${type.id}`, name: type.name || 'Imported marker', libraryEntryId: type.library_entry_id,
-    };
-    if (!categories.includes(category)) categories.push(category);
-    categoryFor[type.id] = category.id;
-  }
-  return { template: { ...best?.template, modules: [{ ...best?.module, id: moduleId, categories }] }, moduleId, categoryFor };
 }

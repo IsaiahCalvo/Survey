@@ -55,7 +55,7 @@ test('WalkthruHandoffDialog renders linked in the library as <Category> (#1741)'
     new URL('../src/home/WalkthruHandoffDialog.jsx', import.meta.url),
     'utf8',
   );
-  assert.match(dialogSrc, /linkedRows\(match, usedTypes, nodeCount, template, moduleId\)/);
+  assert.match(dialogSrc, /linkedRows\(match, usedTypes, nodeCount, oneModule, ALL\)/);
   assert.match(dialogSrc, /linked in the library as \$\{item\.categoryName\}/);
 });
 

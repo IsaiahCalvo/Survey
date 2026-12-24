@@ -1,7 +1,8 @@
-// KAL-779: the Projects this device sent a Plot job into. A Project's header
-// offers "Send back to Plot" only for these; every Project's menu still has
-// it (a job sent in on another device, or before this list existed).
-const KEY = 'survey.suite.jobProjects';
+// The Projects a Plot job came into with no id of its own. "Send to Plot" finds
+// every other job by its id and sends the field changes back by itself; for
+// these the person picks the original file, so only they offer "Send back to
+// Plot" (KAL-779, KAL-1005: it showed on every Project, beside "Send to Plot").
+const KEY = 'survey.suite.jobsWithNoId';
 const MAX = 200;
 
 function read(storage) {
@@ -13,9 +14,9 @@ function read(storage) {
   }
 }
 
-/** @param {string} projectId */
-export function rememberJobProject(projectId, storage = globalThis.localStorage) {
-  if (!projectId) return;
+/** @param {{source?:string, walk?:{id?:string|null}}} job  what came in, from jobToWalk */
+export function rememberJobProject(projectId, job, storage = globalThis.localStorage) {
+  if (!projectId || job?.source !== 'Plot' || job.walk?.id) return;
   const list = read(storage).filter((id) => id !== projectId);
   list.unshift(String(projectId));
   try { storage?.setItem(KEY, JSON.stringify(list.slice(0, MAX))); } catch { /* private mode */ }

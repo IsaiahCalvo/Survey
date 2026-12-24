@@ -1,30 +1,30 @@
 /* Add a Walkthru walk to a Project (KAL-594, Nightly flag 'suite').
    Survey and Walkthru share one account and one database, so Survey reads
-   the walk itself. The user picks the walk, then the Template and Module
-   once. Each Walkthru node with a Category becomes a Survey Marker dot where
-   it was dropped. Categories linked through the library match on their own
-   and never ask. Each other Category gets a row, side by side with the
-   Module's Categories (KAL-596): only an exact-name match is filled in, the
-   user picks or skips the rest, and a link they keep is saved to the library
-   so the next walk matches it on its own. Skipped ones are counted under
-   "Not in this Module", never dropped.
-   Rules: suite/walkthruHandoff.js, suite/categoryLinks.js; work:
+   the walk itself. Each Walkthru node with a Category becomes a Survey Marker
+   dot where it was dropped. The Template and the Categories come filled in by
+   the Template rule (suite/templateRule.js, KAL-1005), over every Module of
+   the Template. Categories linked through the library never ask. Each other
+   one gets a row (KAL-596): the user can change the match, add the Category
+   to a Module, or let its devices wait for one. A link they keep is saved, so
+   the next walk matches it on its own. Nothing is dropped, and Add always works.
+   Rules: suite/templateRule.js, suite/categoryLinks.js; work:
    suite/walkthruHandoffRun.js.
    The same dialog takes a job file (.kvjob, KAL-617) when opened with
    source "job": the user picks the file instead of a walk, and the rest is
-   the same. A job file's Categories are not Walkthru rows, so its links are
-   used for this file only. */
+   the same. A walk or job already on its way in (Send, New / Import) opens it
+   with `arrival`, when some of its devices found no Category. */
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { jobLeftOut } from '../suite/jobPackage.js';
 import DialogCard from '../components/DialogCard.jsx';
 import ValueSelect from '../components/ValueSelect.jsx';
 import Spinner from '../components/Spinner';
 import { Z_INDEX } from '../theme';
-import { matchCategories, summarizeWalkPreview } from '../suite/walkthruHandoff.js';
+import { summarizeWalkPreview } from '../suite/walkthruHandoff.js';
+import { deviceCounts, matchTypes, templateCategories } from '../suite/templateRule.js';
 import { formatDuration } from '../suite/projectWalks.js';
 import {
-  canAddToModule, categoryForPicks, keepPicks, linkedRows, linkRows, linksToSave,
-  loadSavedJobCategoryLinks, moduleCategories, startingPicks, templatesNeedLinking,
+  FIRST_MODULE_NAME, canAddToModule, categoryForPicks, keepPicks, linkedRows, linkRows, linksToSave,
+  startingPicks, templatesNeedLinking,
 } from '../suite/categoryLinks.js';
 import '../components/PdfToolsDialog.css';
 import '../components/ExportPdfDialog.css';
@@ -39,6 +39,10 @@ function modulesOf(template) {
 
 const SKIP = '__skip';
 
+// Every Module of the Template counts, so the link helpers read it as one.
+const ALL = '__all';
+const asOneModule = (entries) => ({ modules: [{ id: ALL, categories: entries.map((entry) => entry.category) }] });
+
 /** What one hand-off is called in its source's words: a Walkthru walk, else a job (#1938). */
 export function handoffRunWord(result) {
   return result?.source && result.source !== 'Walkthru' ? 'job' : 'walk';
@@ -51,12 +55,7 @@ export function handoffSummary(result) {
     ? [result.added ? `${plural(result.added, 'marker')} added` : '', result.updated ? `${plural(result.updated, 'marker')} updated` : ''].filter(Boolean).join(', ')
     : 'No markers added');
   const missing = (result.notInModule || []).reduce((sum, m) => sum + m.count, 0);
-  const missingWord = !result.source || result.source === 'Walkthru'
-    ? 'node'
-    : result.source === 'Plot'
-      ? 'device'
-      : 'item';
-  if (missing) parts.push(`${plural(missing, missingWord)} not in this Module`);
+  if (missing) parts.push(`${missing === 1 ? '1 device waits' : `${missing} devices wait`} for a Category`);
   if (result.unplaced) parts.push(`${plural(result.unplaced, 'marker')} with no spot yet`);
   if (result.defaultNodes) {
     parts.push(!result.source || result.source === 'Walkthru'
@@ -74,20 +73,31 @@ export default function WalkthruHandoffDialog({
   project, templates = [], supabase, initialWalkId = null,
   listWalks, readWalk, onSend, onAddCategory = null, onClose,
   source = 'walkthru', openJob = null,
+  // readArrival(walk, project) -> { walk, here, templates, plan }: what the
+  // Template rule says. `arrival` is that answer for a walk or job already
+  // picked; onSent(result) then closes the dialog instead of its Done page.
+  readArrival = null, arrival = null, onSent = null, onMakeTemplate = null,
   // #2309: false on a plan that can't save templates (Free). A walk's link
   // that needs the template saved is then used for this walk only, and the
   // dialog says so before Add walk instead of failing after it.
   canSaveTemplates = true,
 }) {
   const fromJob = source === 'job';
-  const [walks, setWalks] = useState(fromJob ? [] : null);
+  const [walks, setWalks] = useState(fromJob || arrival ? [] : null);
   const [jobName, setJobName] = useState('');
   const fileInput = useRef(null);
-  const [walkId, setWalkId] = useState(initialWalkId);
-  const [walk, setWalk] = useState(null);
-  const [templateId, setTemplateId] = useState(templates[0]?.id ?? null);
-  const template = templates.find((t) => t.id === templateId) || null;
-  const [moduleId, setModuleId] = useState(modulesOf(templates[0])[0]?.id ?? null);
+  const [walkId, setWalkId] = useState(arrival ? 'arrival' : initialWalkId);
+  const [planned, setPlanned] = useState(arrival); // { walk, here, templates, plan }
+  const walk = planned?.walk || null;
+  const [templateId, setTemplateId] = useState(arrival?.plan.template?.id ?? null);
+  // A Template just taken from the Project, or made here, may not be in the list yet.
+  const [made, setMade] = useState(null);
+  const allTemplates = useMemo(() => {
+    const all = new Map();
+    for (const item of [...templates, ...(planned?.templates || []), ...(made ? [made] : [])]) if (item && !all.has(item.id)) all.set(item.id, item);
+    return [...all.values()];
+  }, [templates, planned, made]);
+  const template = allTemplates.find((t) => t.id === templateId) || null;
   const [picks, setPicks] = useState({});
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
@@ -97,81 +107,97 @@ export default function WalkthruHandoffDialog({
   listWalksRef.current = listWalks;
   const readWalkRef = useRef(readWalk);
   readWalkRef.current = readWalk;
+  const readArrivalRef = useRef(readArrival);
+  readArrivalRef.current = readArrival;
+  const projectRef = useRef(project);
+  projectRef.current = project;
+  const showWalk = async (next) => {
+    const answer = await readArrivalRef.current(next, projectRef.current);
+    if (!alive.current) return;
+    setPlanned(answer);
+    setTemplateId(answer.plan.template?.id ?? null);
+  };
+  const showWalkRef = useRef(showWalk);
+  showWalkRef.current = showWalk;
   useEffect(() => {
     alive.current = true;
     return () => { alive.current = false; };
   }, []);
 
   useEffect(() => {
-    if (fromJob || walks !== null) return;
+    if (fromJob || arrival || walks !== null) return;
     listWalksRef.current(supabase)
       .then((list) => { if (alive.current) setWalks(list); })
       .catch((err) => { if (alive.current) { setWalks('failed'); setError(failureWords('Could not load your walks', err)); } });
-  }, [supabase, fromJob, walks]);
+  }, [supabase, fromJob, arrival, walks]);
 
   useEffect(() => {
-    if (fromJob) return;
-    setWalk(null);
+    if (fromJob || arrival) return undefined;
+    let current = true;
+    setPlanned(null);
     setResult(null);
-    if (!walkId) return;
+    if (!walkId) return undefined;
     readWalkRef.current(supabase, walkId)
-      .then((w) => { if (alive.current) setWalk(w); })
-      .catch((err) => { if (alive.current) setError(failureWords('Could not open that walk', err)); });
-  }, [walkId, supabase, fromJob]);
+      .then((w) => (current ? showWalkRef.current(w) : null))
+      .catch((err) => { if (alive.current && current) setError(failureWords('Could not open that walk', err)); });
+    return () => { current = false; };
+  }, [walkId, supabase, fromJob, arrival]);
 
   const pickJob = async (file) => {
     if (!file || !openJob) return;
     setError('');
     setResult(null);
-    setWalk(null);
+    setPlanned(null);
     setJobName(file.name || 'Job file');
     try {
       const job = await openJob(file);
       if (!alive.current) return;
-      setWalk(job);
-      setWalkId(`job:${file.name}:${file.size}:${file.lastModified || 0}`);
+      await showWalk(job);
+      if (alive.current) setWalkId(`job:${file.name}:${file.size}:${file.lastModified || 0}`);
     } catch (err) {
       if (alive.current) { setJobName(''); setError(failureWords('Could not open that job file', err)); }
     }
   };
 
-  useEffect(() => {
-    const first = modulesOf(template)[0]?.id ?? null;
-    if (!modulesOf(template).some((m) => m.id === moduleId)) setModuleId(first);
-  }, [template, moduleId]);
-
-  const usedTypes = useMemo(() => {
-    if (!walk) return [];
-    const used = new Set(walk.floors.flatMap((f) => f.nodes.map((n) => n.node_type_id)).filter(Boolean));
-    return walk.nodeTypes.filter((t) => used.has(t.id));
-  }, [walk]);
-  const nodeCount = useMemo(() => {
-    const counts = new Map();
-    for (const f of walk?.floors || []) for (const n of f.nodes) if (n.node_type_id) counts.set(n.node_type_id, (counts.get(n.node_type_id) || 0) + 1);
-    return counts;
-  }, [walk]);
-  const savedJobLinks = useMemo(
-    () => (fromJob && templateId && moduleId ? loadSavedJobCategoryLinks(templateId, moduleId) : null),
-    [fromJob, templateId, moduleId, walkId],
+  const nodeCount = useMemo(() => deviceCounts(walk), [walk]);
+  const usedTypes = useMemo(() => (walk?.nodeTypes || []).filter((t) => nodeCount.has(t.id)), [walk, nodeCount]);
+  const entries = useMemo(() => templateCategories(template), [template]);
+  const oneModule = useMemo(() => asOneModule(entries), [entries]);
+  const modules = useMemo(() => modulesOf(template).filter((m) => m?.id != null), [template]);
+  // The Module a new Category goes in.
+  const [addModuleId, setAddModuleId] = useState(null);
+  const moduleId = modules.some((m) => m.id === addModuleId) ? addModuleId : modules[0]?.id ?? null;
+  const rule = useMemo(
+    () => matchTypes(usedTypes, template, { kept: planned?.plan.kept, counts: nodeCount }),
+    [usedTypes, template, planned, nodeCount],
   );
-  const match = useMemo(
-    () => (template && moduleId
-      ? matchCategories(usedTypes, template, moduleId, fromJob ? { allowPlural: true, savedLinks: savedJobLinks } : undefined)
-      : null),
-    [usedTypes, template, moduleId, fromJob, savedJobLinks],
-  );
+  const match = useMemo(() => {
+    const out = { linked: {}, nameMatches: [], missing: [] };
+    for (const type of usedTypes) {
+      const target = rule.categoryFor[type.id];
+      const row = { nodeTypeId: type.id, name: type.name };
+      if (!target) out.missing.push(row);
+      else if (rule.how[type.id] === 'library') out.linked[type.id] = target.categoryId;
+      else out.nameMatches.push({ ...row, categoryId: target.categoryId });
+    }
+    return out;
+  }, [usedTypes, rule]);
 
   const rows = useMemo(() => linkRows(match, nodeCount), [match, nodeCount]);
-  // Only an exact-name match starts filled in; the user picks the rest. A
-  // new walk, Template or Module starts over; a Category added to the Module
-  // keeps the choices already made.
+  // The rule's matches start filled in; the user can change them. A new walk
+  // or Template starts over; a Category added to the Template keeps the
+  // choices already made.
   const pickScope = useRef('');
   useEffect(() => {
-    const scope = `${walkId}|${templateId}|${moduleId}`;
+    const scope = `${walkId}|${templateId}`;
     const fresh = pickScope.current !== scope;
     pickScope.current = scope;
-    setPicks((prev) => (fresh ? startingPicks(rows) : keepPicks(prev, rows, template, moduleId)));
-  }, [rows, walkId, templateId, moduleId, template]);
+    setPicks((prev) => (fresh ? startingPicks(rows) : keepPicks(prev, rows, oneModule, ALL)));
+  }, [rows, walkId, templateId, oneModule]);
+  // The rule's own Module for a Category, else the one that has it.
+  const placeOf = (typeId, categoryId) => (rule.categoryFor[typeId]?.categoryId === categoryId
+    ? rule.categoryFor[typeId]
+    : { categoryId, moduleId: entries.find((entry) => entry.category.id === categoryId)?.moduleId });
   const [adding, setAdding] = useState(null); // node type id being added
   const addToModule = async (row) => {
     if (!onAddCategory || adding) return;
@@ -186,22 +212,34 @@ export default function WalkthruHandoffDialog({
       if (alive.current) setAdding(null);
     }
   };
+  const makeTemplate = async () => {
+    if (!onMakeTemplate || adding) return;
+    setError('');
+    setAdding(ALL);
+    try {
+      const next = await onMakeTemplate(walk);
+      if (alive.current && next) { setMade(next); setTemplateId(next.id); }
+    } catch {
+      if (alive.current) setError('Couldn’t make the Template. Check your connection and try again.');
+    } finally {
+      if (alive.current) setAdding(null);
+    }
+  };
+  const links = linksToSave(rows, picks, oneModule, ALL).map((link) => ({ ...link, moduleId: placeOf(link.nodeTypeId, link.categoryId).moduleId }));
   // #2309: a kept link whose Category has no library entry needs the
   // template saved, which this plan can't do.
   const planHoldsLinks = !fromJob && !canSaveTemplates
-    && templatesNeedLinking(linksToSave(rows, picks, template, moduleId), templates, templateId, moduleId);
-  const categoryFor = useMemo(
-    () => (match ? categoryForPicks(match, picks, template, moduleId) : {}),
-    [match, picks, template, moduleId],
-  );
+    && links.some((link) => templatesNeedLinking([link], allTemplates, templateId, link.moduleId));
+  const categoryFor = Object.fromEntries(Object.entries(categoryForPicks(match, picks, oneModule, ALL))
+    .map(([typeId, categoryId]) => [typeId, placeOf(typeId, categoryId)]));
 
   const send = async () => {
     setError('');
     setBusy(true);
     try {
-      const links = linksToSave(rows, picks, template, moduleId);
-      const out = await onSend({ walk, template, moduleId, categoryFor, links });
-      if (alive.current) setResult(out);
+      const out = await onSend({ walk, template, categoryFor, links, here: planned.here });
+      if (onSent) onSent(out);
+      else if (alive.current) setResult(out);
     } catch (err) {
       if (alive.current) setError(failureWords('Could not send the walk', err));
     } finally {
@@ -210,21 +248,30 @@ export default function WalkthruHandoffDialog({
   };
 
   const walkOptions = (Array.isArray(walks) ? walks : []).map((w) => ({ value: w.id, label: w.name || 'Untitled walk', detail: w.address || undefined }));
-  const templateOptions = templates.map((t) => ({ value: t.id, label: t.name || 'Untitled template' }));
-  const moduleOptions = modulesOf(template).map((m) => ({ value: m.id, label: m.name || 'Module' }));
+  const templateOptions = allTemplates.map((t) => ({ value: t.id, label: t.name || 'Untitled template' }));
+  const moduleOptions = modules.map((m) => ({ value: m.id, label: m.name || 'Module' }));
+  const moduleName = moduleOptions.find((m) => m.value === moduleId)?.label || FIRST_MODULE_NAME;
   const linkOptions = [
-    ...moduleCategories(template, moduleId).map((c) => ({ value: c.id, label: c.name })),
-    { value: SKIP, label: 'Not in this Module' },
+    ...entries.map(({ category, moduleId: inModule }) => ({
+      value: category.id, label: category.name,
+      ...(modules.length > 1 ? { detail: moduleOptions.find((m) => m.value === inModule)?.label } : {}),
+    })),
+    { value: SKIP, label: 'Wait for a Category' },
   ];
   const notIn = rows.filter((r) => categoryFor[r.nodeTypeId] == null);
-  const ready = Boolean(walk && template && moduleId && !busy);
+  const waitingCount = notIn.reduce((sum, r) => sum + r.count, 0);
+  const canAdd = (row) => canAddToModule(row.name, template, moduleId);
+  // A walk sent from Walkthru travels as a job file, but the person sent a walk.
+  const jobWords = fromJob && !(arrival && walk?.source === 'Walkthru');
+  const thing = jobWords ? 'job' : 'walk';
+  const ready = Boolean(walk && !busy && !adding);
 
   return (
     <DialogCard
-      title={fromJob ? 'Add from a job file' : 'Add from Walkthru'}
+      title={jobWords ? 'Add from a job file' : 'Add from Walkthru'}
       message={fromJob
-        ? `Into ${project?.name || 'this Project'}. Each device with a Category becomes a Survey Marker on its Tag.`
-        : `Into ${project?.name || 'this Project'}. Each node with a Category becomes a Survey Marker where it was dropped.`}
+        ? `Into ${project?.name || 'Survey'}. Each device with a Category becomes a Survey Marker on its Tag.`
+        : `Into ${project?.name || 'Survey'}. Each node with a Category becomes a Survey Marker where it was dropped.`}
       onClose={busy ? undefined : onClose}
       width={480}
       zIndex={Z_INDEX.modalOverlay}
@@ -234,10 +281,10 @@ export default function WalkthruHandoffDialog({
         <button type="button" data-autofocus="" className="hub-btn hub-btn--primary dialog-touch-pad" onClick={onClose}>Done</button>
       ) : (
         <>
-          {busy && <span className="pdft-busy" role="status"><Spinner size={14} color="currentColor" /> {fromJob ? 'Adding the job…' : 'Adding the walk…'}</span>}
+          {busy && <span className="pdft-busy" role="status"><Spinner size={14} color="currentColor" /> {jobWords ? 'Adding the job…' : 'Adding the walk…'}</span>}
           <button type="button" className="hub-btn dialog-touch-pad" onClick={onClose} disabled={busy}>Cancel</button>
-          <button type="button" data-walkthru-handoff-send="" className="hub-btn hub-btn--primary dialog-touch-pad" onClick={send} disabled={!ready}>
-            <span>{fromJob ? 'Add job' : 'Add walk'}</span>
+          <button type="button" data-walkthru-handoff-send="" data-autofocus={arrival ? '' : undefined} className="hub-btn hub-btn--primary dialog-touch-pad" onClick={send} disabled={!ready}>
+            <span>{jobWords ? 'Add job' : 'Add walk'}</span>
           </button>
         </>
       )}
@@ -249,8 +296,18 @@ export default function WalkthruHandoffDialog({
             <p style={{ margin: 0 }}>{handoffSummary(result)}</p>
             {(result.notInModule || []).length > 0 && (
               <p style={{ margin: '8px 0 0', color: 'var(--text-2)' }}>
-                Not in this Module: {result.notInModule.map((m) => `${m.name || 'Unnamed'} (${m.count})`).join(', ')}.
-                Add these Categories to the Module, then add the {fromJob ? 'file' : 'walk'} again; nothing is copied twice.
+                Waiting: {result.notInModule.map((m) => `${m.name || 'Unnamed'} (${m.count})`).join(', ')}.
+                Add these Categories to a Template you use here and the devices connect by themselves.
+              </p>
+            )}
+            {(result.gone || []).length > 0 && (
+              <p style={{ margin: '8px 0 0', color: 'var(--text-2)' }} data-walkthru-gone="">
+                No longer in the {handoffRunWord(result)}: {result.gone.join(', ')}. {result.gone.length === 1 ? 'It stays' : 'They stay'} in Survey.
+              </p>
+            )}
+            {result.templateNotLinked && (
+              <p style={{ margin: '8px 0 0', color: 'var(--text-2)' }}>
+                Other people here can’t open these devices until {template?.sharedFrom?.ownerName || `the owner of the ${template?.name} template`} opens this drawing.
               </p>
             )}
             {(result.skippedFloors || []).length > 0 && (
@@ -271,7 +328,12 @@ export default function WalkthruHandoffDialog({
           </div>
         ) : (
           <>
-            {fromJob ? (
+            {arrival ? (
+              <div className="xpdf-section" data-walkthru-arrival="">
+                <span className="xpdf-label">{jobWords ? 'Job' : 'Walk'}</span>
+                <span>{walk.walk?.name || 'Untitled'}: {waitingCount ? `${waitingCount} of ${plural([...nodeCount.values()].reduce((sum, n) => sum + n, 0), 'device')} ${waitingCount === 1 ? 'has' : 'have'} no Category in Survey yet.` : 'every device has a Category.'}</span>
+              </div>
+            ) : fromJob ? (
               <div className="xpdf-section" data-job-file="">
                 <span className="xpdf-label">Job file</span>
                 <input
@@ -311,19 +373,27 @@ export default function WalkthruHandoffDialog({
                   : <ValueSelect label="Walk" value={walkId} options={walkOptions} placeholder="Pick a walk" onChange={setWalkId} disabled={busy} />}
             </div>
             )}
-            <div className="xpdf-section">
-              <span className="xpdf-label">Template</span>
-              {templateOptions.length === 0
-                ? <span>Make a Template first. Its Module sets the Categories and checklists.</span>
-                : <ValueSelect label="Template" value={templateId} options={templateOptions} onChange={setTemplateId} disabled={busy} />}
-            </div>
-            {moduleOptions.length > 0 && (
+            {!arrival && walkId && !walk && !error && !fromJob && <span role="status"><Spinner size={14} color="currentColor" /> Reading the walk…</span>}
+            {walk && (
               <div className="xpdf-section">
-                <span className="xpdf-label">Module</span>
-                <ValueSelect label="Module" value={moduleId} options={moduleOptions} onChange={setModuleId} disabled={busy} />
+                <span className="xpdf-label">Template</span>
+                {templateOptions.length > 0 && <ValueSelect label="Template" value={templateId} placeholder="No Template" options={templateOptions} onChange={setTemplateId} disabled={busy || Boolean(adding)} />}
+                {!template && usedTypes.length > 0 && (
+                  <div className="wt-none" data-walkthru-no-template="">
+                    <span>{templateOptions.length ? 'No Template has these Categories.' : 'You have no Template yet.'} {canSaveTemplates && onMakeTemplate
+                      ? 'Make one now, or add the devices and assign a Template later.'
+                      : 'The devices come in and wait until this Project gets one. Making Templates needs the Pro plan.'}</span>
+                    {canSaveTemplates && onMakeTemplate && (
+                      <button type="button" className="hub-btn wt-link__add" data-walkthru-make-template="" onClick={makeTemplate} disabled={busy || Boolean(adding)}>
+                        {adding === ALL ? <Spinner size={12} color="currentColor" /> : null}
+                        <span>Make a Template from this {thing}</span>
+                      </button>
+                    )}
+                  </div>
+                )}
               </div>
             )}
-            {!fromJob && walk && (() => {
+            {!fromJob && !arrival && walk && (() => {
               const preview = summarizeWalkPreview(walk);
               const audioDuration = formatDuration(preview.audioDurationMs);
               const pageLabel = preview.drawings > 1 && preview.pages > 0
@@ -375,16 +445,12 @@ export default function WalkthruHandoffDialog({
                 </div>
               );
             })()}
-            {walk && match && (
+            {walk && (template || usedTypes.length === 0) && (
               <div className="xpdf-section" data-walkthru-handoff-match="">
                 <span className="xpdf-label">Categories</span>
                 {usedTypes.length === 0 && <span>{fromJob ? 'This job file has no devices with a Category.' : 'This walk has no nodes with a Category.'}</span>}
-                {linkedRows(match, usedTypes, nodeCount, template, moduleId).map((item) => {
-                  const type = usedTypes.find((t) => t.id === item.nodeTypeId);
-                  const viaLibrary = Boolean(type?.library_entry_id) || !fromJob;
-                  const statusLabel = viaLibrary
-                    ? (item.categoryName ? `linked in the library as ${item.categoryName}` : 'linked in the library')
-                    : (item.categoryName ? `remembered for this Module as ${item.categoryName}` : 'remembered for this Module');
+                {linkedRows(match, usedTypes, nodeCount, oneModule, ALL).map((item) => {
+                  const statusLabel = item.categoryName ? `linked in the library as ${item.categoryName}` : 'linked in the library';
                   return (
                     <div key={item.nodeTypeId} className="wt-link__linked">
                       {item.name} ({item.count}): {statusLabel}
@@ -392,16 +458,16 @@ export default function WalkthruHandoffDialog({
                   );
                 })}
                 {rows.length > 0 && (
-                  <div className="wt-link" role="table" aria-label={fromJob ? `Link ${walk?.source || 'job file'} Categories to this Module` : 'Link Walkthru Categories to this Module'} data-walkthru-link-table="">
+                  <div className="wt-link" role="table" aria-label={fromJob ? `Link ${walk?.source || 'job file'} Categories to Survey` : 'Link Walkthru Categories to Survey'} data-walkthru-link-table="">
                     <div className="wt-link__row wt-link__row--head" role="row">
                       <span role="columnheader">{fromJob ? `In ${walk?.source || 'the job file'}` : 'In Walkthru'}</span>
-                      <span role="columnheader">In this Module</span>
+                      <span role="columnheader">In Survey</span>
                     </div>
                     {rows.map((row) => (
                       <div key={row.nodeTypeId} className="wt-link__row" role="row" data-walkthru-link-row={row.nodeTypeId}>
                         <span className="wt-link__from" role="cell">
                           <b>{row.name}</b>
-                          <span>{plural(row.count, fromJob ? 'device' : 'node')}{row.suggested != null ? ' · same name' : ''}</span>
+                          <span>{plural(row.count, fromJob ? 'device' : 'node')}{rule.how[row.nodeTypeId] === 'kept' ? ' · as before' : row.suggested != null ? ' · same name' : ''}</span>
                         </span>
                         <span role="cell">
                           <ValueSelect
@@ -411,7 +477,7 @@ export default function WalkthruHandoffDialog({
                             onChange={(value) => setPicks((p) => ({ ...p, [row.nodeTypeId]: value === SKIP ? null : value }))}
                             disabled={busy || Boolean(adding)}
                           />
-                          {onAddCategory && canSaveTemplates && picks[row.nodeTypeId] == null && canAddToModule(row.name, template, moduleId) && (
+                          {onAddCategory && canSaveTemplates && picks[row.nodeTypeId] == null && canAdd(row) && (
                             <button
                               type="button"
                               className="hub-btn wt-link__add"
@@ -420,14 +486,20 @@ export default function WalkthruHandoffDialog({
                               disabled={busy || Boolean(adding)}
                             >
                               {adding === row.nodeTypeId ? <Spinner size={12} color="currentColor" /> : null}
-                              <span>Add {row.name} to this Module</span>
+                              <span>Add {row.name} to {moduleName}</span>
                             </button>
                           )}
                         </span>
                       </div>
                     ))}
+                    {onAddCategory && canSaveTemplates && modules.length > 1 && notIn.some(canAdd) && (
+                      <div className="wt-link__row" role="row">
+                        <span role="cell">New Categories go in</span>
+                        <span role="cell"><ValueSelect label="Module for new Categories" value={moduleId} options={moduleOptions} onChange={setAddModuleId} disabled={busy || Boolean(adding)} /></span>
+                      </div>
+                    )}
                     <p className="wt-link__note" data-walkthru-link-note="">{fromJob
-                      ? 'Links you keep are remembered for this Module, so the next job file uses them without asking.'
+                      ? `Links you keep are remembered for this Project, so the next ${jobWords ? 'job file' : 'walk'} uses them without asking.`
                       : planHoldsLinks
                         ? 'This plan uses the links you keep for this walk only. Saving them for the next walk needs the Pro plan.'
                         : 'A link you keep is saved to the library, so the next walk uses it without asking.'}</p>
@@ -435,7 +507,7 @@ export default function WalkthruHandoffDialog({
                 )}
                 {notIn.length > 0 && (
                   <div style={{ marginTop: 6, color: 'var(--text-2)' }} data-walkthru-not-in-module="">
-                    Not in this Module: {notIn.map((m) => `${m.name || 'Unnamed'} (${m.count})`).join(', ')}. They are counted, not added.
+                    {waitingCount === 1 ? '1 device waits' : `${waitingCount} devices wait`} for a Category: {notIn.map((m) => m.name || 'Unnamed').join(', ')}. You can add {notIn.length === 1 ? 'it' : 'them'} later.
                   </div>
                 )}
               </div>
