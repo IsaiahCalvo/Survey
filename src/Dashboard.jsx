@@ -2494,15 +2494,18 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
     }
   };
   const finishArrival = async ({ result, walk, template, here, isWalk, links, project }) => {
-    const [{ devicesGone }, { saveProjectLinks }] = await Promise.all([import('./suite/walkSheets.js'), import('./suite/templateRule.js')]);
+    const [{ devicesGone, markDevicesGone }, { saveProjectLinks }] = await Promise.all([import('./suite/walkSheets.js'), import('./suite/templateRule.js')]);
     saveProjectLinks(project?.id, links.map((link) => ({ name: link.nodeTypeName, categoryId: link.categoryId, moduleId: link.moduleId })));
     if (template?.id) for (const doc of result.documents) rememberLastSurveyTemplate(doc.documentId, template.id);
+    const arrived = { walk, files: here?.files || [], touchedIds: result.documents.map((doc) => doc.documentId), isWalk };
+    await markDevicesGone({ ...arrived, openDoc: openMarks })
+      .catch((error) => console.warn('[suite] could not say on the devices that they are gone', error));
     refetchDocuments?.();
     return {
       ...result,
       template: template || null,
       isWalk,
-      gone: here ? devicesGone({ walk, files: here.files, touchedIds: result.documents.map((doc) => doc.documentId), isWalk }) : [],
+      gone: devicesGone(arrived),
     };
   };
   const linksByModule = (links) => [...new Set(links.map((link) => link.moduleId))].map((moduleId) => [moduleId, links.filter((link) => link.moduleId === moduleId)]);

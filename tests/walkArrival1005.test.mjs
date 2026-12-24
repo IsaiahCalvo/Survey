@@ -2,8 +2,11 @@
 // says which devices are gone, and puts each photo on its own device.
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import * as Y from 'yjs';
 import { PDFDocument } from 'pdf-lib';
-import { devicesGone, openWalkSheets, walkFromJobFile } from '../src/suite/walkSheets.js';
+import { suiteFieldsFromRowData } from '../src/survey/suiteMarkerFields.js';
+import { docToSurveyMarkers, syncSurveyMarkersToDoc } from '../supabase/functions/_shared/surveyMarkerDocSync.js';
+import { devicesGone, markDevicesGone, openWalkSheets, walkFromJobFile } from '../src/suite/walkSheets.js';
 import { openDeviceMedia, withBroughtMedia } from '../src/suite/deviceMedia.js';
 import { readProjectFiles } from '../src/suite/suiteArrival.js';
 import { stablePhotoId, walkVideos } from '../src/suite/handoffPhotos.js';
@@ -77,6 +80,32 @@ test('a device deleted in the walk is named, and one the field added is not', ()
     a: marker('d1', 1), b: marker('d2', 1, { name: 'Camera 4' }), c: marker('own', 1, { suiteWalkBaseline: undefined }), d: marker('d3', 1, { deleted: true }),
   } }, { id: 'other walk', markers: { e: marker('d9', 1) } }];
   assert.deepEqual(devicesGone({ walk, files, touchedIds: ['p'], isWalk: true }), ['Camera 4']);
+});
+
+test('a device gone from the walk says so on itself, until it comes back', async () => {
+  const project = { p: { a: marker('d1', 1), b: marker('d2', 1, { name: 'Camera 4' }), c: marker('own', 1, { suiteWalkBaseline: undefined }) } };
+  const opened = [];
+  const openDoc = async (id) => {
+    opened.push(id);
+    const doc = new Y.Doc();
+    syncSurveyMarkersToDoc(doc, project[id], { origin: 'local', fieldMaps: true });
+    return {
+      getSurveyMarkers: () => docToSurveyMarkers(doc),
+      applySurveyMarkers: (next) => syncSurveyMarkersToDoc(doc, next, { origin: 'local', fieldMaps: true }),
+      drain: async () => { project[id] = docToSurveyMarkers(doc); },
+    };
+  };
+  const send = (sent) => markDevicesGone({
+    openDoc, walk: { walk: { id: 'w' }, floors: [{ nodes: sent }] }, files: [{ id: 'p', markers: project.p }], touchedIds: ['p'], isWalk: true,
+  });
+  await send([nodes[0]]);
+  assert.deepEqual(Object.values(project.p).map((entry) => entry.suiteGone || null).sort(), [null, null, 'walk'].sort());
+  assert.equal(project.p.b.suiteGone, 'walk');
+  assert.equal(suiteFieldsFromRowData(project.p.b).suiteGone, 'walk', 'kept with the marker');
+  await send([nodes[0]]);
+  assert.equal(opened.length, 1, 'said once');
+  await send([nodes[0], { ...nodes[0], id: 'd2', suite_device_id: 'd2' }]);
+  assert.equal('suiteGone' in project.p.b, false, 'back in the walk');
 });
 
 test('each photo and voice note goes on its own device, from the one stored file, once', async () => {

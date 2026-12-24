@@ -109,6 +109,8 @@ export function suiteFieldsFromRowData(annotationData) {
     const aliases = Array.isArray(came.aliases) ? came.aliases.filter(nonEmpty) : [];
     out.suiteCategory = { name: came.name, ...(aliases.length ? { aliases } : {}) };
   }
+  // No longer in the walk or job it came from (KAL-1005, suite/walkSheets.js).
+  if (annotationData.suiteGone === 'walk' || annotationData.suiteGone === 'job') out.suiteGone = annotationData.suiteGone;
   // Last arrived Tag/place values from a Walkthru/Plot handoff (#1593), so a
   // resend can tell a field edit from an untouched field.
   const walkBaseline = annotationData.suiteWalkBaseline;

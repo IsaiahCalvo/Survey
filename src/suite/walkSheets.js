@@ -186,22 +186,54 @@ export function openWalkSheets({ files, readFile, loadPdfLib = () => import('pdf
   };
 }
 
-/** "Camera 4": the devices this walk or Plot job put in the Project and no longer has. */
-export function devicesGone({ walk, files, touchedIds, isWalk }) {
+/** The markers this walk or Plot job put in the Project, and if it still has each one. */
+function walkMarkers({ walk, files, touchedIds, isWalk }) {
   const incoming = new Set((walk?.floors || []).flatMap((floor) => (floor?.nodes || []).map(deviceId)));
   const touched = new Set(touchedIds);
-  const gone = new Map();
   const jobId = walk?.walk?.id;
-  for (const file of files) {
-    const markers = Object.values(file.markers).filter((marker) => marker && !marker.deleted && !marker.deletedAt && marker.suiteId);
+  return files.flatMap((file) => {
+    const markers = Object.entries(file.markers).filter(([, marker]) => marker && !marker.deleted && !marker.deletedAt && marker.suiteId);
     // A file of this walk or job: it was just updated, or its devices were here before.
     const own = file.plotJob || !isWalk ? file.plotJob?.jobId === jobId
-      : touched.has(file.id) || markers.some((marker) => marker.suiteWalkBaseline && incoming.has(marker.suiteId));
-    if (!own) continue;
-    for (const marker of markers) {
-      if (!marker.suiteWalkBaseline || incoming.has(marker.suiteId)) continue;
-      gone.set(marker.suiteId, marker.name || 'no Tag');
+      : touched.has(file.id) || markers.some(([, marker]) => marker.suiteWalkBaseline && incoming.has(marker.suiteId));
+    if (!own) return [];
+    return markers.filter(([, marker]) => marker.suiteWalkBaseline)
+      .map(([key, marker]) => ({ fileId: file.id, key, marker, gone: !incoming.has(marker.suiteId) }));
+  });
+}
+
+/** "Camera 4": the devices this walk or Plot job put in the Project and no longer has. */
+export function devicesGone(input) {
+  const names = new Map(walkMarkers(input).filter(({ gone }) => gone).map(({ marker }) => [marker.suiteId, marker.name || 'no Tag']));
+  return [...names.values()].sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
+}
+
+/**
+ * Says it on the devices too: `suiteGone` ('walk' or 'job') on each one that is
+ * no longer in it, taken off again when the device comes back.
+ * @param {(documentId:string)=>Promise<object>} openDoc
+ */
+export async function markDevicesGone({ openDoc, ...input }) {
+  const word = input.isWalk ? 'walk' : 'job';
+  const changes = new Map();
+  for (const { fileId, key, marker, gone } of walkMarkers(input)) {
+    if (gone ? marker.suiteGone === word : !marker.suiteGone) continue;
+    changes.set(fileId, new Map(changes.get(fileId)).set(key, gone));
+  }
+  for (const [fileId, keys] of changes) {
+    const handle = await openDoc(fileId);
+    try {
+      const next = { ...handle.getSurveyMarkers() };
+      for (const [key, gone] of keys) {
+        if (!next[key]) continue;
+        const { suiteGone: _was, ...marker } = next[key];
+        next[key] = gone ? { ...marker, suiteGone: word } : marker;
+      }
+      handle.applySurveyMarkers(next);
+      await handle.drain?.();
+      await handle.flushSnapshot?.();
+    } finally {
+      await handle.destroy?.();
     }
   }
-  return [...gone.values()].sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
 }
