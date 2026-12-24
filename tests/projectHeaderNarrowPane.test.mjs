@@ -11,9 +11,8 @@ test('narrow project pane: header buttons wrap under the project name', () => {
   assert.match(tree, /className="projects-open-head"/);
   assert.match(tree, /className="projects-open-actions"/);
   // The header wraps at any width now (KAL-652: with the Nightly suite
-  // buttons a 1440 desktop cut the name to "K..." too); narrow panes still
-  // line the dropped row up past the gold bar.
+  // buttons a 1440 desktop cut the name to "K..." too), and the name keeps
+  // its whole width (KAL-1001).
   assert.match(css, /\.projects-open-head \{ flex-wrap: wrap; row-gap: 10px; \}/);
-  assert.match(css, /\.projects-open-head > :has\(> \.hub-title-field\) \{ flex: 1 1 240px !important; \}/);
-  assert.match(css, /\.projects-open-actions \{[^}]*width: calc\(100% - 18px\)/);
+  assert.match(css, /\.projects-open-head > :has\(> \.hub-title-field\) \{ flex: 999 1 auto !important; max-width: 100%; \}/);
 });

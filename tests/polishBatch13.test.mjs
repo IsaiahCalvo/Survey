@@ -83,7 +83,7 @@ test('tablet pass: project and file rows press under a finger, and the previewed
   assert.doesNotMatch(css, /@media \(pointer: fine\) \{\n\s*\.survey-hub \.projects-list-row:active/);
   assert.doesNotMatch(css, /@media \(pointer: fine\) \{\n\s*\.survey-hub \.projects-file-grid\[data-document-id\]:active/);
   assert.match(css, /\n\.survey-hub \.projects-list-row:active:not\(:has\(/);
-  assert.match(css, /\.survey-hub \.documents-ledger-row\.is-selected:not\(\.is-dragging\):active,/);
+  assert.match(css, /\.survey-hub \.documents-ledger-row\.is-selected:not\(\.is-dragging\):active:not\(:has\(button:active\)\),/);
 });
 
 test('ground steps: an idle top tab hovers and presses on the suite ground steps, for mouse and finger', () => {

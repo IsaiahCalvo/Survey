@@ -121,7 +121,7 @@ test('corrupt and oversized PDFs get a blocking row error, while a readable blan
   const rows = reviewRows(['Corrupt.pdf', 'Large.pdf', 'Blank.pdf'].map((name) => ({ name })))
     .map((row, index) => withReviewReading(row, [invalid, large, valid][index]));
   const { errors } = reviewProblems(rows);
-  assert.match(errors[rows[0].key], /could not read this PDF/);
+  assert.match(errors[rows[0].key], /can’t read that PDF/);
   assert.match(errors[rows[1].key], /over 50 MB/);
   assert.equal(errors[rows[2].key], undefined);
   assert.equal(rows[2].crop, null);
@@ -137,7 +137,7 @@ test('New / Import names why a file is refused, as Create project does (#2579)',
   assert.equal((await read(new Uint8Array())).error, EMPTY_PDF_ERROR);
   assert.equal((await read(new Uint8Array([0x89, 0x50, 0x4e, 0x47]))).error, NOT_PDF_ERROR);
   assert.equal((await read(new TextEncoder().encode('%PDF-1.7 locked'), locked)).error, LOCKED_PDF_ERROR);
-  assert.equal(unreadablePdfReason(new TextEncoder().encode('%PDF-1.7 cut').buffer), 'Survey could not read this PDF. It may be damaged or incomplete.');
+  assert.equal(unreadablePdfReason(new TextEncoder().encode('%PDF-1.7 cut').buffer), 'Survey can’t read that PDF. It may be damaged. Open it in a PDF viewer, save it again, and try that copy.');
   const dashboard = readFileSync(new URL('../src/Dashboard.jsx', import.meta.url), 'utf8');
   assert.match(dashboard, /report\(unreadablePdfReason\(bytes, openError\)\);/);
 });

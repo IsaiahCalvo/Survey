@@ -401,8 +401,6 @@ export default function SaveLogBanner() {
     borderRadius: 'var(--alert-radius)',
     border: colors.border,
     boxShadow: '0 12px 30px rgba(0,0,0,0.35), 0 2px 6px rgba(0,0,0,0.15)',
-    backdropFilter: 'blur(6px)',
-    WebkitBackdropFilter: 'blur(6px)',
     width: state === 'entry' ? 360 : 300,
     maxWidth: 'min(90vw, calc(100vw - var(--save-log-banner-left, 20px) - 8px))',
     zIndex: 100000, // UX: above every floating UI so confirmation is never hidden
@@ -611,8 +609,6 @@ export default function SaveLogBanner() {
             // UX (KAL-62): the app's one modal scrim — warm-dark dim plus an
             // 8px blur, matching every other dialog.
             background: 'var(--overlay-scrim)',
-            backdropFilter: 'blur(8px)',
-            WebkitBackdropFilter: 'blur(8px)',
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',

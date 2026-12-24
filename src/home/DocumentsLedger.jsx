@@ -42,7 +42,7 @@ import {
   cloudDocumentSelectionBlock, duplicateSelection, confirmedTransferFiles, deleteDocumentSelection,
   documentDeleteBlock, documentMoreItems, documentRegisterItems, documentSelectionShareBlock,
 } from './documentSelectionShare.js';
-import { canManageDocument, manageSelectionBlock, shareBlockReason } from './documentPermissions.js';
+import { canManageDocument, lockedBlock, manageSelectionBlock, shareBlockReason } from './documentPermissions.js';
 import { activateOrExplain } from '../utils/disabledReasonToast.js';
 import MenuRows from '../components/MenuRows.jsx';
 import MotionPresence from '../components/MotionPresence.jsx';
@@ -122,7 +122,7 @@ const isPhoneWidth = () => isPhoneLayout();
    .documents-row-menu), takes focus on its first item, and Up/Down/Home/End
    move through it; Escape (DismissBarrier) closes it and focus goes back to
    what opened it. */
-function DocumentActionMenu({ anchorRect, point = null, items, onClose, returnFocusTo = null, focusFirst = false, minWidth = 168 }) {
+export function DocumentActionMenu({ anchorRect, point = null, items, onClose, returnFocusTo = null, focusFirst = false, minWidth = 168 }) {
   const ref = useRef(null);
   // #2365: fades out on the menu exit time instead of vanishing.
   useMenuExit(ref);
@@ -152,7 +152,7 @@ function DocumentActionMenu({ anchorRect, point = null, items, onClose, returnFo
 
   const phone = isPhoneWidth();
   const menuWidth = phone ? Math.max(minWidth, 200) : minWidth;
-  const estHeight = items.length * (phone ? 44 : 28) + 10;
+  const estHeight = items.length * (phone ? 44 : 28) + 19;
   let top;
   let left;
   let opensUp = false;
@@ -780,6 +780,7 @@ export default function DocumentsLedger({
   const [docDrag, setDocDrag] = useState(null);
   const docDragGhostRef = useRef(null);
   const onRowDragStart = (event, d) => {
+    if (event.defaultPrevented) return;
     if (isPhoneLayout() || docSelectMode || !onMoveCopy) { event.preventDefault(); return; }
     let ids;
     if (selDocs.has(d.id) && selDocs.size > 1) {
@@ -817,6 +818,16 @@ export default function DocumentsLedger({
     docDragGhostRef.current = null;
     setDocDrag(null);
   };
+  // The browser sends dragend to the row that was picked up. If that row left
+  // the page meanwhile (a sort, a search, a sync), nobody hears it, so the
+  // first move with no button down ends the drag instead (KAL-1001).
+  useEffect(() => {
+    if (!docDrag) return undefined;
+    const onMove = (event) => { if (event.buttons === 0) onRowDragEnd(); };
+    window.addEventListener('pointermove', onMove);
+    return () => window.removeEventListener('pointermove', onMove);
+  }, [docDrag]);
+  const moveBlock = (raws) => cloudDocumentSelectionBlock(raws, user?.id) || lockedBlock(raws, 'move');
   const dropDocumentsOnProject = async (ids, project) => {
     setDocDrag(null);
     if (!project?.id || !onMoveCopy) return;
@@ -825,7 +836,7 @@ export default function DocumentsLedger({
       showToast('The document list changed. Select the files again.', 'info');
       return;
     }
-    const reason = cloudDocumentSelectionBlock(list.map((d) => d.raw), user?.id);
+    const reason = moveBlock(list.map((d) => d.raw));
     if (reason) { showToast(reason, 'info'); return; }
     const moving = list.filter((d) => d.raw?.project_id !== project.id);
     if (!moving.length) {
@@ -892,6 +903,13 @@ export default function DocumentsLedger({
     onDuplicate(duplicate.files);
     clearDesktopSelection();
   });
+  const duplicateDocument = (raw) => {
+    const { reason, files, notice } = duplicateSelection([raw], user?.id);
+    activateOrExplain(reason, () => {
+      if (notice) showToast(notice, 'info');
+      onDuplicate?.(files);
+    });
+  };
   const localOnly = selectedRaw.length > 0 && selectedRaw.every((doc) => doc.device_file);
   const clearSel = () => setSelDocs(new Set());
   const canManageDoc = (raw) => canManageDocument(raw, user?.id);
@@ -899,7 +917,7 @@ export default function DocumentsLedger({
     ? documentSelectionShareBlock(selectedRaw, user?.id)
     : documentDeleteBlock(selectedRaw, user?.id);
   const startTransfer = (mode, files = selectedRaw) => {
-    activateOrExplain(cloudDocumentSelectionBlock(files, user?.id), () => setTransfer({ mode, files }));
+    activateOrExplain(mode === 'move' ? moveBlock(files) : cloudDocumentSelectionBlock(files, user?.id), () => setTransfer({ mode, files }));
   };
   const transferFiles = transfer?.files || [];
   const transferProjects = new Set(transferFiles.map((file) => file.project_id ?? null));
@@ -960,7 +978,7 @@ export default function DocumentsLedger({
       };
     });
     downloadCsv(registerCsv(rows), registerCsvName());
-    showToast(`Exported ${countLabel(rows.length, 'drawing')}`, 'success');
+    showToast(`Exported ${countLabel(rows.length, 'document')}`, 'success');
   };
   // The register's bulk picks for a list of documents (bulk pane, right-click
   // menu, phone Select mode).
@@ -1087,7 +1105,7 @@ export default function DocumentsLedger({
         header's fixed 22 px band, the count stays put in both modes. */}
     {/* KAL-907 round 4: "N files", Filter, Select on one line, every box
         24 px and centred on the count's line (hub.css .home-count-row). */}
-    <span className="documents-mobile-summary home-count-row" data-home-count-row="" style={{ display: 'inline-flex', alignItems: 'center', gap: 10, visibility: sharedViewEmpty ? 'hidden' : undefined }} aria-hidden={sharedViewEmpty || undefined}>
+    <span className="documents-mobile-summary home-count-row" data-home-count-row="" style={{ display: 'inline-flex', alignItems: 'center', gap: 10 }}>
       {/* #2416: a shared view still loading shows the grey count, never "0 files". */}
       <span className="documents-file-count" aria-live="polite">{sharedViewPending
         ? <><b><span className="is-pending" data-count-pending="" aria-hidden="true" /></b> files</>
@@ -1119,7 +1137,7 @@ export default function DocumentsLedger({
                   onDuplicate={duplicateSelected}
                   onMove={() => startTransfer('move')}
                   onCopy={() => startTransfer('copy')}
-                  can={{ share: selectionBlock('share'), delete: selectionBlock('delete'), move: cloudBlock, copy: cloudBlock, duplicate: duplicate.reason }}
+                  can={{ share: selectionBlock('share'), delete: selectionBlock('delete'), move: moveBlock(selectedRaw), copy: cloudBlock, duplicate: duplicate.reason }}
                   onShare={() => onShare && onShare(selectedRaw)}
                   onDelete={deleteSelected}
                   deleteProps={localOnly ? { label: 'Delete from this device', tooltip: 'Delete from this device' } : undefined}
@@ -1341,8 +1359,8 @@ export default function DocumentsLedger({
       <div className="documents-desktop-search">
         <Search label={searchLabel} placeholder="Search documents" value={search} onChange={setSearch} dismissActionSelector=".hub-empty-state button" />
       </div>
-      {registerOn && !sharedViewEmpty && (
-        <button className="btn documents-desktop-new" data-sheet-register-export="desktop" disabled={docs.length === 0} aria-label="Export list" onClick={() => exportRegisterCsv(docs)} {...tip('Export the drawing list as a CSV')}>
+      {registerOn && (
+        <button className="btn documents-desktop-new" data-sheet-register-export="desktop" disabled={docs.length === 0} aria-label="Export list" onClick={() => exportRegisterCsv(docs)} {...tip('Export the list as a CSV')}>
           <Icon name="download" size={12} /><span className="documents-desktop-label">Export list</span>
         </button>
       )}
@@ -1477,6 +1495,7 @@ export default function DocumentsLedger({
       can: {
         share: manageSelectionBlock([d.raw], user?.id, 'share') || true,
         delete: manageSelectionBlock([d.raw], user?.id, 'delete') || true,
+        move: lockedBlock([d.raw], 'move') || true,
       },
     });
   };
@@ -1571,8 +1590,9 @@ export default function DocumentsLedger({
       <span
         key={key}
         data-home-col={key}
+        className="hub-sort-head"
         {...clickableProps(() => onHeaderClick(key))}
-        style={{ marginRight: 8, cursor: 'pointer', userSelect: 'none', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', color: sortKey === key ? 'var(--bone-100)' : 'inherit' }}
+        style={{ color: sortKey === key ? 'var(--bone-100)' : 'inherit' }}
       >{label}{arrow(key)}</span>
     );
   };
@@ -1704,17 +1724,17 @@ export default function DocumentsLedger({
                 {!showTiles && <span></span>}
                 {!showTiles && (() => {
                   const fileSort = clickableProps(() => onHeaderClick('name'));
-                  const fileLook = { cursor: 'pointer', userSelect: 'none', color: sortKey === 'name' ? 'var(--bone-100)' : 'inherit' };
-                  if (!registerOn) return <span {...fileSort} style={{ padding: '0 14px', display: 'flex', alignItems: 'center', ...fileLook }}>File{arrow('name')}</span>;
+                  const fileLook = { color: sortKey === 'name' ? 'var(--bone-100)' : 'inherit' };
+                  if (!registerOn) return <span className="hub-sort-head" {...fileSort} style={{ marginLeft: 8, ...fileLook }}>File{arrow('name')}</span>;
                   // Sheet register: Sheet number and Status sorts beside File.
                   return (
                     /* With the preview open the File column is narrow: the
                        header says "Sheet", and the group clips with "…" rather
                        than running into Project (tester walk, Nov 17). */
-                    <span style={{ padding: '0 14px', display: 'flex', alignItems: 'center', gap: 12, minWidth: 0, whiteSpace: 'nowrap', overflow: 'hidden' }}>
-                      <span {...fileSort} style={{ ...fileLook, flexShrink: 0 }}>File{arrow('name')}</span>
+                    <span className="hub-sort-heads" style={{ padding: '5px 14px', gap: 12 }}>
+                      <span className="hub-sort-head" {...fileSort} style={{ ...fileLook, flexShrink: 0 }}>File{arrow('name')}</span>
                       {sortOptions.filter(([key]) => (key === 'sheet' && showSheetLine) || (key === 'status' && showReviewLine)).map(([key, label]) => (
-                        <span key={key} data-register-sort={key} {...clickableProps(() => onHeaderClick(key))} style={{ cursor: 'pointer', userSelect: 'none', minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', flexShrink: key === 'sheet' ? 0 : 1, color: sortKey === key ? 'var(--bone-100)' : 'inherit' }}>{key === 'sheet' ? 'Sheet' : label}{arrow(key)}</span>
+                        <span key={key} data-register-sort={key} className="hub-sort-head" {...clickableProps(() => onHeaderClick(key))} style={{ flexShrink: key === 'sheet' ? 0 : 1, color: sortKey === key ? 'var(--bone-100)' : 'inherit' }}>{key === 'sheet' ? 'Sheet' : label}{arrow(key)}</span>
                       ))}
                     </span>
                   );
@@ -1722,10 +1742,10 @@ export default function DocumentsLedger({
                 {showTiles ? (
                   /* Tiles: no columns to head, so the header is a row of
                      sorts (the same keys the list's headers sort by). */
-                  <span className="home-tiles-sorts" style={{ gridColumn: '1 / -2', display: 'flex', alignItems: 'center', gap: 16, padding: '0 14px', overflow: 'hidden' }}>
+                  <span className="home-tiles-sorts hub-sort-heads" style={{ gridColumn: '1 / -2', gap: 16, padding: '5px 14px' }}>
                     <span style={{ color: 'var(--text-3)', whiteSpace: 'nowrap', flex: 'none' }}>Sort by</span>
                     {HOME_SORTS.filter(([key]) => key !== 'project').map(([key, label]) => (
-                      <span key={key} data-home-tile-sort={key} {...clickableProps(() => onHeaderClick(key))} style={{ cursor: 'pointer', userSelect: 'none', whiteSpace: 'nowrap', color: sortKey === key ? 'var(--bone-100)' : 'inherit' }}>{label}{arrow(key)}</span>
+                      <span key={key} data-home-tile-sort={key} className="hub-sort-head" {...clickableProps(() => onHeaderClick(key))} style={{ flexShrink: 0, color: sortKey === key ? 'var(--bone-100)' : 'inherit' }}>{label}{arrow(key)}</span>
                     ))}
                   </span>
                 ) : null}
@@ -1742,9 +1762,9 @@ export default function DocumentsLedger({
                   </>
                 ) : (
                   <>
-                <span className="documents-col-project" {...clickableProps(() => onHeaderClick('project'))} style={{ paddingRight: 12, cursor: 'pointer', userSelect: 'none', color: sortKey === 'project' ? 'var(--bone-100)' : 'inherit' }}>Project{arrow('project')}</span>
-                <span {...clickableProps(() => onHeaderClick('edited'))} style={{ cursor: 'pointer', userSelect: 'none', color: sortKey === 'edited' ? 'var(--bone-100)' : 'inherit' }}>Last edited{arrow('edited')}</span>
-                <span className="documents-col-size" {...clickableProps(() => onHeaderClick('size'))} style={{ cursor: 'pointer', userSelect: 'none', color: sortKey === 'size' ? 'var(--bone-100)' : 'inherit' }}>Size{arrow('size')}</span>
+                <span className="documents-col-project hub-sort-head" {...clickableProps(() => onHeaderClick('project'))} style={{ color: sortKey === 'project' ? 'var(--bone-100)' : 'inherit' }}>Project{arrow('project')}</span>
+                <span className="hub-sort-head" {...clickableProps(() => onHeaderClick('edited'))} style={{ color: sortKey === 'edited' ? 'var(--bone-100)' : 'inherit' }}>Last edited{arrow('edited')}</span>
+                <span className="documents-col-size hub-sort-head" {...clickableProps(() => onHeaderClick('size'))} style={{ color: sortKey === 'size' ? 'var(--bone-100)' : 'inherit' }}>Size{arrow('size')}</span>
                 <span></span>
                   </>
                 )}
@@ -1966,7 +1986,7 @@ export default function DocumentsLedger({
                     <Icon name="download" size={15} color="var(--ink-200)" />Download
                   </button>
                 )}
-                <button type="button" className="hub-menu__item" {...cloudActionProps(() => startTransfer('move'))}>
+                <button type="button" className="hub-menu__item" {...cloudActionProps(() => startTransfer('move'), moveBlock(selectedRaw))}>
                   <Icon name="moveTo" size={15} color="var(--ink-200)" />Move to project…
                 </button>
                 <button type="button" className="hub-menu__item" {...cloudActionProps(() => startTransfer('copy'))}>
@@ -2000,23 +2020,21 @@ export default function DocumentsLedger({
             </aside>
           )}
           {previewPaneShown && !bulkSelected && previewDoc && (
-            /* Preview pane — a fixed-height flex column that NEVER scrolls.
-               The preview sits at a set size with a flexible gap below it;
-               the details, Collaborators (when shared), Recent activity and
-               the action buttons keep their natural size and sit at the
-               bottom. */
+            /* Preview pane — a fixed-height flex column: the page at the pane's
+               full width with the details under it, which scroll when the
+               window is short, and the action buttons pinned at the bottom. */
             <aside inert={!showPreview} style={{ padding: 18, position: 'relative', height: '100%', boxSizing: 'border-box', display: 'flex', flexDirection: 'column', overflow: 'hidden' }}>
               <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flex: 'none' }}>
                 <div className="section-label">Preview</div>
                 <button onClick={() => setPreviewOpen(false)} aria-label="Close preview" {...tip('Close preview')} className="hub-icon-btn"><Icon name="close" size={13} /></button>
               </div>
-              <div style={{ marginTop: 10, fontSize: 15, fontWeight: 700, flex: 'none', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{previewDoc.name}</div>
+              <div className="documents-preview-body slim-scroll">
+              <div style={{ fontSize: 15, fontWeight: 700, flex: 'none', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{previewDoc.name}</div>
               <div className="meta" style={{ marginTop: 4, fontSize: 12, flex: 'none' }}>
                 {[previewDoc.project === 'Sandbox' ? null : previewDoc.project, previewDoc.size, previewDoc.pages != null ? countLabel(previewDoc.pages, 'page') : null, previewDoc.rev || null].filter(Boolean).join(' · ')}
               </div>
               {/* Preview: the page at its true shape, full width, at most
-                  360 px tall, with no backdrop round it. It can shrink
-                  (never scroll) on a short pane. */}
+                  360 px tall, with no backdrop round it. */}
               <div style={{ marginTop: 14, maxHeight: 360, flex: '0 1 auto', minHeight: 0, display: 'flex', flexDirection: 'column' }}>
                 <PdfPageThumb
                   key={previewDoc.id}
@@ -2078,15 +2096,12 @@ export default function DocumentsLedger({
                   </div>
                 ) : null}
               </div>
-              {/* Flexible spacer — soaks up spare height so the action buttons
-                  stay pinned at the bottom while the Team and dates sit high,
-                  just under the preview. */}
-              <div style={{ flex: 1, minHeight: 0 }} />
+              </div>
               <div style={{ display: 'flex', gap: 8, marginTop: 14, flex: 'none' }}>
                 <button className="btn primary" style={{ flex: 1, justifyContent: 'center' }} onClick={() => onOpenDocument && onOpenDocument(previewDoc.raw)}>Open file</button>
                 <button className="btn documents-preview-share" aria-disabled={shareBlockReason(previewDoc.raw, user?.id) ? true : undefined} {...tip(shareBlockReason(previewDoc.raw, user?.id) || 'Share', 'above')} onClick={() => activateOrExplain(shareBlockReason(previewDoc.raw, user?.id), () => onShare && onShare([previewDoc.raw]))} aria-label="Share"><Icon name="share" size={16} /></button>
                 {homeDownloadOn && onOpenDocument && canDownloadDoc(previewDoc.raw) && (
-                  <button className="btn documents-preview-share" data-home-download="" {...tip('Download with marks', 'above')} onClick={() => { requestHomeDownload(previewDoc.raw.id); onOpenDocument(previewDoc.raw); }} aria-label="Download"><Icon name="download" size={16} /></button>
+                  <button className="btn documents-preview-share" data-home-download="" {...tip('Download', 'above')} onClick={() => { requestHomeDownload(previewDoc.raw.id); onOpenDocument(previewDoc.raw); }} aria-label="Download"><Icon name="download" size={16} /></button>
                 )}
               </div>
               {/* The row's double-click opens the file too; say so (mouse only). */}
@@ -2226,6 +2241,9 @@ export default function DocumentsLedger({
       count={transferFiles.length}
       onConfirm={async (destId, mode) => {
         const files = confirmedTransferFiles(transferFiles, docOrder);
+        // The dialog can turn a Copy into a Move.
+        const locked = mode === 'move' ? lockedBlock(files, 'move') : null;
+        if (locked) throw new Error(locked);
         await onMoveCopy?.(files, destId, mode);
         clearSel();
       }}
@@ -2257,23 +2275,28 @@ export default function DocumentsLedger({
             ...(onSaveDeviceFile ? [{ label: user?.id ? 'Save to my account' : 'Sign in to save to your account', onClick: () => onSaveDeviceFile(doc.raw) }] : []),
             { label: 'Delete from this device', danger: true, onClick: () => deleteDeviceFile(doc.raw) },
           ] : (docMenu.ids?.length || 0) > 1 ? [
-            // Right-click inside a selection of two or more: the bulk actions.
-            ...(canDownloadSelection ? [{ label: 'Download', reason: cloudBlock, onClick: () => downloadDocuments(selectedRaw) }] : []),
-            { label: 'Move to project…', reason: cloudBlock, onClick: () => startTransfer('move') },
-            { label: 'Copy to project…', reason: cloudBlock, onClick: () => startTransfer('copy') },
+            // Right-click inside a selection of two or more: the bulk actions,
+            // in the row menu's order.
             { label: 'Duplicate', reason: duplicate.reason, onClick: duplicateSelected },
             ...(tagsReady ? [{ label: 'Add labels…', reason: cloudBlock, onClick: () => openTags(selectedDocs, docMenu.rect || (docMenu.point ? { left: docMenu.point.x, right: docMenu.point.x, top: docMenu.point.y, bottom: docMenu.point.y } : null)) }] : []),
             ...registerBulkItems,
             ...(onPdfTools ? [{ label: 'Merge into one PDF', reason: cloudBlock, onClick: () => onPdfTools(selectedRaw, 'merge') }] : []),
+            ...(canDownloadSelection ? [{ label: 'Download', reason: cloudBlock, onClick: () => downloadDocuments(selectedRaw) }] : []),
             { label: 'Share', reason: selectionBlock('share'), onClick: () => onShare && onShare(selectedRaw) },
+            { label: 'Move to project…', reason: moveBlock(selectedRaw), onClick: () => startTransfer('move') },
+            { label: 'Copy to project…', reason: cloudBlock, onClick: () => startTransfer('copy') },
             { label: `Delete ${docMenu.ids.length} documents${localOnly ? ' from this device' : ''}`, danger: true, reason: selectionBlock('delete'), onClick: deleteSelected },
           ] : [
             // A phone has no preview panel: Details opens the phone's details
             // sheet (team, review status and owner, dates, labels), which
             // nothing opened before (2318 tester pass).
+            // The rest is the one row menu of all three apps, in its order
+            // (KAL-1001). PDF tools and Lock are Survey's own.
+            ...(onOpenDocument ? [{ label: 'Open', onClick: () => onOpenDocument(doc.raw) }] : []),
             ...(isPhoneLayout() ? [{ label: 'Details', onClick: () => showDocumentDetails(doc) }] : []),
-            ...(registerOn ? [{ label: 'Edit details…', onClick: () => { setDocMenu(null); setDetailsTarget(doc.id); } }] : []),
             { label: 'Rename', reason: manageSelectionBlock([doc.raw], user?.id, 'rename'), onClick: () => setRenameTarget(doc.raw) },
+            ...(registerOn ? [{ label: 'Edit details…', onClick: () => { setDocMenu(null); setDetailsTarget(doc.id); } }] : []),
+            ...(onDuplicate ? [{ label: 'Duplicate', reason: duplicateSelection([doc.raw], user?.id).reason, onClick: () => duplicateDocument(doc.raw) }] : []),
             { label: 'Copy', onClick: () => setClipboardDoc(doc.raw) },
             { label: 'Paste', disabled: !clipboardDoc, onClick: () => clipboardDoc && onDuplicate && onDuplicate([clipboardDoc]) },
             ...(onPdfTools ? [{ label: 'PDF tools…', onClick: () => onPdfTools([doc.raw]) }] : []),
@@ -2286,14 +2309,18 @@ export default function DocumentsLedger({
               { label: 'Send to Walkthru', onClick: () => onSendDocument(doc.raw, 'walkthru') },
               { label: 'Send to Plot', onClick: () => onSendDocument(doc.raw, 'plot') },
             ] : []),
-            { label: 'Delete', danger: true, reason: manageSelectionBlock([doc.raw], user?.id, 'delete'), onClick: () => onDelete && onDelete([doc.raw]) },
             { label: 'Share', reason: manageSelectionBlock([doc.raw], user?.id, 'share'), onClick: () => onShare && onShare([doc.raw]) },
+            ...(onMoveCopy ? [
+              { label: 'Move to project…', reason: moveBlock([doc.raw]), onClick: () => startTransfer('move', [doc.raw]) },
+              { label: 'Copy to project…', reason: cloudDocumentSelectionBlock([doc.raw], user?.id), onClick: () => startTransfer('copy', [doc.raw]) },
+            ] : []),
             {
               label: locked ? 'Unlock document' : 'Lock document',
               disabled: !canLock,
               onClick: () => onLockDocument && onLockDocument(doc.raw),
             },
             ...(offline.menuItem(doc.raw) ? [offline.menuItem(doc.raw)] : []),
+            { label: 'Delete', danger: true, reason: manageSelectionBlock([doc.raw], user?.id, 'delete'), onClick: () => onDelete && onDelete([doc.raw]) },
           ]}
         />
       );
@@ -2325,7 +2352,7 @@ export default function DocumentsLedger({
         <SheetDetailsDialog
           name={d.name}
           info={infoById.get(d.id)}
-          canRename={canManageDoc(d.raw)}
+          renameBlock={manageSelectionBlock([d.raw], user?.id, 'rename') && (lockedBlock([d.raw], 'rename') || 'Only the owner can rename this drawing.')}
           canEdit={canManageDoc(d.raw) || d.raw?.my_role !== 'viewer'}
           onSave={(value) => saveSheetDetails(d, value)}
           onClose={() => setDetailsTarget(null)}

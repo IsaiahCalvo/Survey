@@ -302,7 +302,7 @@ for (const width of [390, 1440, 320]) test.describe('Settings ' + width, () => {
     const units = modal.getByRole('radiogroup', { name: 'Units' });
     const checked = async loc => (await loc.getAttribute('aria-checked')) === 'true';
     await press(privacy);
-    await expect(modal.getByRole('link', { name: 'Privacy policy' })).toHaveAttribute('href', '/privacy.html');
+    await expect(modal.getByRole('link', { name: 'Privacy policy' })).toHaveAttribute('href', 'https://kalvoe.com/privacy');
     await expect(modal.locator('[data-agent-allowance]')).toContainText('42 requests and 27%');
     await expect(improve).toHaveAttribute('aria-checked', 'false');
     await fail(page, { profile: 'Access changed' });

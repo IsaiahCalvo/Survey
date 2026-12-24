@@ -5,7 +5,7 @@ import './utils/randomUUIDPolyfill';
 import './utils/blobArrayBuffer';
 import './utils/readableStreamAsyncIterator';
 import { sanitizeConsoleLogText, shouldCaptureConsoleLine } from './utils/consoleLogFilter';
-import { installSurveyAnalytics } from './utils/surveyAnalytics';
+import { installSurveyAnalytics, readUsageStatsOff } from './utils/surveyAnalytics';
 import { installCrashLog, setCrashLogBuild } from './utils/crashLog';
 import { agentLinkResumeUrl } from './home/agentLinkPending';
 import { installNativeDownloadShim } from './mobile/nativeDownloadShim';
@@ -97,7 +97,7 @@ installCrashLog({
 // ...and a scrubbed copy goes to the client_errors table (src/utils/crashReporter.js).
 if (typeof window !== 'undefined') {
   Promise.all([import('./utils/crashReporter'), import('./supabaseClient')])
-    .then(([{ installCrashReporter }, { supabase }]) => installCrashReporter(supabase))
+    .then(([{ installCrashReporter }, { supabase }]) => installCrashReporter(supabase, { maySend: () => !readUsageStatsOff() }))
     .catch(() => {});
   // Failed requests to Survey's own servers count as crashes too.
   import('./utils/requestErrorLog')

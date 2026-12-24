@@ -66,19 +66,22 @@ import ButtonGroup from './ButtonGroup.jsx';
 import Expander from './Expander.jsx';
 import { SURVEY_SUPPORT_EMAIL } from '../services/supportContact.js';
 import { profileNameParts } from './profileNameParts.js';
+import { GUEST_LINK_DURATIONS, guestLinkDefaultDuration } from '../services/guestLinks.js';
 import { linkedAccountRows, unlinkConfirmWords } from './linkedAccountsModel.js';
 import { failureWords } from '../utils/failureWords.js';
 
+// "1 week" reads "1w" on the button; its full words are its name.
+const SHORT_DURATION = { '4 hours': '4h', '1 day': '1d', '1 week': '1w', '1 month': '1mo', '2 months': '2mo', '6 months': '6mo' };
 const SUBSCRIPTION_TIMEOUT_MS = 10_000;
 
 // A session refresh can replace the user object. Keep the current draft for
 // the same person, but never carry names, passwords or providers across users.
 export const AccountSettings = (props) => {
   const { user } = useAuth();
-  return props.isOpen && user ? <AccountSettingsForm {...props} key={user.id} /> : null;
+  return props.isOpen ? <AccountSettingsForm {...props} key={user?.id || 'guest'} /> : null;
 };
 
-const AccountSettingsForm = ({ isOpen, onClose, initialTab = null }) => {
+const AccountSettingsForm = ({ isOpen, onClose, onSignIn = null, initialTab = null }) => {
   const tip = useTooltip();
   const {
     user,
@@ -196,6 +199,20 @@ const AccountSettingsForm = ({ isOpen, onClose, initialTab = null }) => {
       .catch(() => { if (live) setAgentLeft(null); });
     return () => { live = false; };
   }, [isOpen, activeTab, user]);
+  // Sharing defaults: shown at once, saved on the account, put back if that fails.
+  const [guestLinksOn] = useState(() => isFeatureOn('guest-links'));
+  const [linkExpiry, setLinkExpiry] = useState(() => guestLinkDefaultDuration(user));
+  const saveLinkExpiry = async (next) => {
+    const before = linkExpiry;
+    setError('');
+    setLinkExpiry(next);
+    try {
+      await updateProfile({ guest_link_expiry: next });
+    } catch (err) {
+      setLinkExpiry(before);
+      setError(failureWords('Could not save that setting. Try again.', err));
+    }
+  };
   const handleImproveSurveyToggle = async () => {
     setError('');
     setLoading(true);
@@ -382,7 +399,10 @@ const AccountSettingsForm = ({ isOpen, onClose, initialTab = null }) => {
 
   const [askConfirm, accountConfirmDialog] = useConfirmDialog();
   const [askPrompt, accountDeletePrompt] = usePromptDialog();
-  if (!isOpen || !user) return null;
+  if (!isOpen) return null;
+  // KAL-1001: no account, so only what this device keeps, and Sign in.
+  const guest = !user;
+  const signInFromHere = () => { onClose(); onSignIn?.(); };
 
   /* Owner 2026-10-02: only a real change asks to be saved. A missing name in
      the profile and an empty field are the same thing, and stray spaces are
@@ -567,7 +587,7 @@ const AccountSettingsForm = ({ isOpen, onClose, initialTab = null }) => {
     try {
       const typed = await askPrompt({
         title: 'Delete account',
-        message: 'This permanently removes your account, your documents, projects, issues, survey photos and audio, and the Walkthru walks you own, also for everyone you shared them with. Documents other people own stay with them, and walks in a shared Walkthru organization go to its next member.',
+        message: 'This permanently removes your account, your documents, projects, issues, survey photos and audio, and the Walkthru walks you own, also for everyone you shared them with. Documents other people own stay with them, and walks in a shared Walkthru organization go to its next member. It is one account for Survey, Walkthru and Plot, so it is removed from all three.',
         label: `Type ${ACCOUNT_DELETION_CONFIRMATION} to continue`,
         confirmLabel: 'Continue',
         danger: true,
@@ -580,7 +600,7 @@ const AccountSettingsForm = ({ isOpen, onClose, initialTab = null }) => {
       }
       if (!(await askConfirm({
         title: 'Delete account?',
-        message: 'This cannot be undone. Your account and its data will be removed and you will be signed out.',
+        message: "This can't be undone. Your account and its data will be removed and you will be signed out.",
         confirmLabel: 'Delete account',
         danger: true,
       }))) return;
@@ -698,7 +718,7 @@ const AccountSettingsForm = ({ isOpen, onClose, initialTab = null }) => {
             >
               Connected services
             </button>
-            <button
+            {!guest && <button
               onClick={() => setActiveTab('subscription')}
               className={`account-sidebar-btn ${activeTab === 'subscription' ? 'active' : ''}`}
               role="tab"
@@ -710,9 +730,9 @@ const AccountSettingsForm = ({ isOpen, onClose, initialTab = null }) => {
                   tab still opens the same Manage subscription content, which keeps
                   its own longer label on the sub-tab inside. */}
               Subscription
-            </button>
+            </button>}
             {/* Enterprise company workspace (beta, Nightly only). */}
-            {companyOn && (
+            {companyOn && !guest && (
               <button
                 onClick={() => setActiveTab('company')}
                 className={`account-sidebar-btn ${activeTab === 'company' ? 'active' : ''}`}
@@ -757,6 +777,18 @@ const AccountSettingsForm = ({ isOpen, onClose, initialTab = null }) => {
             {activeTab === 'general' && (
               <>
                 {/* Profile Section */}
+                {guest ? (
+                <section className="account-section" aria-labelledby="account-guest-heading">
+                  <h3 id="account-guest-heading">Profile</h3>
+                  <div className="account-pref-row account-action-row">
+                    <div className="account-pref-copy">
+                      <div className="account-pref-title">Not signed in</div>
+                      <p className="account-pref-description">Sign in with your Kal Voe account to keep your work online and share it.</p>
+                    </div>
+                    <button className="account-btn-secondary account-btn-sm" type="button" onClick={signInFromHere}>Sign in</button>
+                  </div>
+                </section>
+                ) : (
                 <section className="account-section">
                   {!isEditing ? (
                     /* View Mode. Plain rows, not boxes: the old grey boxes looked
@@ -931,6 +963,7 @@ const AccountSettingsForm = ({ isOpen, onClose, initialTab = null }) => {
                     </form>
                   )}
                 </section>
+                )}
 
                 {!isEditing && (
                   <>
@@ -955,17 +988,37 @@ const AccountSettingsForm = ({ isOpen, onClose, initialTab = null }) => {
                     />
                   </div>
                 </section>
-                <ConnectedAgentsPanel key={user.id} />
+                {!guest && guestLinksOn && (
+                <section className="account-section" aria-labelledby="account-sharing-heading">
+                  <h3 id="account-sharing-heading">Sharing defaults</h3>
+                  <div className="account-pref-row" data-pref-row="guest-link-expiry">
+                    <div className="account-pref-copy">
+                      <div className="account-pref-title" id="account-pref-guest-link-expiry">Default expiry</div>
+                      <p className="account-pref-description">How long a new guest link works, unless you change it.</p>
+                    </div>
+                    <ButtonGroup
+                      size="sm"
+                      labelledBy="account-pref-guest-link-expiry"
+                      className="account-pref-guest-link-expiry"
+                      value={linkExpiry}
+                      options={GUEST_LINK_DURATIONS.map((d) => ({ value: d, label: SHORT_DURATION[d], ariaLabel: d }))}
+                      onChange={saveLinkExpiry}
+                    />
+                  </div>
+                </section>
+                )}
+                {!guest && <ConnectedAgentsPanel key={user.id} />}
                 {/* Account actions: one row each, words on the left and the
                     button on the right, as the Annotations tab lays out its
                     settings. Delete sits last, away from the everyday ones. */}
-                <section className="account-section" aria-labelledby="account-actions-heading">
+                {!guest && <section className="account-section" aria-labelledby="account-actions-heading">
                   <h3 id="account-actions-heading">Account</h3>
                   <div className="account-pref-row account-action-row account-data-export">
                     <div className="account-pref-copy">
                       <div className="account-pref-title">Your data</div>
                       <p className="account-pref-description">
-                        One ZIP file with your documents, annotations, issues, survey photos and audio, your Walkthru walks, your Plot jobs, and account details.
+                        One ZIP file with your Survey documents, Plot jobs and Walkthru walks, with their marks, photos and audio, and your account details.{' '}
+                        <a href="https://kalvoe.com/privacy" target="_blank" rel="noreferrer">Privacy policy</a>
                       </p>
                     </div>
                     <button
@@ -1009,7 +1062,7 @@ const AccountSettingsForm = ({ isOpen, onClose, initialTab = null }) => {
                       {deleteAccountButtonState({ loading }).label}
                     </button>
                   </div>
-                </section>
+                </section>}
                   </>
                 )}
               </>
@@ -1375,13 +1428,14 @@ const AccountSettingsForm = ({ isOpen, onClose, initialTab = null }) => {
                 (privacy policy, "Helping improve Survey"). */}
             {activeTab === 'privacy' && (
               <section className="account-section" aria-labelledby="account-privacy-heading">
+                {!guest && <>
                 <h3 id="account-privacy-heading">Helping improve Survey</h3>
                 <div className="account-pref-row">
                   <div className="account-pref-copy">
                     <div className="account-pref-title" id="account-pref-improve-survey">Let Survey learn from my survey work</div>
                     <p className="account-pref-description">
                       When on, we may use the marks you make and your Smart fill fixes, in projects you own, to make tools like Smart fill better for everyone. We also count, with no names, how often the Survey agent's changes are taken back. We never show your plans or marks to other customers, never sell them, and never use files synced from Google or Microsoft. Only turn it on for work you have the right to share. Off unless you turn it on.{' '}
-                      <a href="/privacy.html" target="_blank" rel="noreferrer">Privacy policy</a>
+                      <a href="https://kalvoe.com/privacy" target="_blank" rel="noreferrer">Privacy policy</a>
                     </p>
                   </div>
                   <button
@@ -1410,7 +1464,8 @@ const AccountSettingsForm = ({ isOpen, onClose, initialTab = null }) => {
                     </div>
                   </>
                 ) : null}
-                <h3>Usage statistics</h3>
+                </>}
+                <h3 id={guest ? 'account-privacy-heading' : undefined}>Usage statistics</h3>
                 <div className="account-pref-row">
                   <div className="account-pref-copy">
                     <div className="account-pref-title" id="account-pref-usage-stats">Send usage statistics</div>
@@ -1521,7 +1576,21 @@ const AccountSettingsForm = ({ isOpen, onClose, initialTab = null }) => {
                   The accounts linked to your Kal Voe account.
                 </p>
                 {identityError && <p role="alert" className="account-connected-error">{identityError}</p>}
-                {!identitiesLoaded && (identityError
+                {guest && (
+                  <div className="account-connected-account" data-linked-account="kalvoe" data-state="none">
+                    <div className="account-connected-account-info">
+                      <div className="account-connected-account-icon"><span className="account-connected-account-mark" aria-hidden="true" /></div>
+                      <div className="account-connected-account-details">
+                        <div className="account-connected-account-name">Kal Voe account</div>
+                        <div className="account-connected-account-status">Not signed in</div>
+                      </div>
+                    </div>
+                    <div className="account-connected-account-actions">
+                      <button type="button" className="account-btn-secondary account-btn-sm" onClick={signInFromHere}>Sign in</button>
+                    </div>
+                  </div>
+                )}
+                {!guest && !identitiesLoaded && (identityError
                   ? <button type="button" className="account-btn-secondary" onClick={() => setIdentityRetry(n => n + 1)}>Retry</button>
                   : <p role="status" className="account-panel-note">Loading sign-in methods…</p>)}
                 {identitiesLoaded && linkedAccountRows({
@@ -1567,7 +1636,7 @@ const AccountSettingsForm = ({ isOpen, onClose, initialTab = null }) => {
                         <div className="account-connected-account-icon">
                           {row.key === 'kalvoe'
                             ? <span className="account-connected-account-mark" aria-hidden="true" />
-                            : <Icon name={row.key} size={24} />}
+                            : <Icon name={row.key} size={row.key === 'google' ? 20 : 24} />}
                         </div>
                         <div className="account-connected-account-details">
                           <div className="account-connected-account-name">{row.label}</div>

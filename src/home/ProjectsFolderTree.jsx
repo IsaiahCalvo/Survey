@@ -21,7 +21,7 @@
    clip them or force a scrollbar. Because the portal renders OUTSIDE the
    `.survey-hub` root, those popups use literal hex colors, not CSS vars.
 */
-import ProjectPlotDrawings from '../projectItems/ProjectPlotDrawings.jsx';
+import ProjectAppFiles from '../projectItems/ProjectAppFiles.jsx';
 import ClearSearch from '../components/ClearSearch.jsx';
 import { isJobProject } from '../suite/jobProjects.js';
 import { splitFileNameLines } from './fileNameDisplay.js';
@@ -34,6 +34,7 @@ import { useState, useMemo, useEffect, useLayoutEffect, useRef, useCallback, Sus
 import { hoverOnly, useTooltip } from '../components/Tooltip';
 import { createPortal } from 'react-dom';
 import { mergeProjectDocumentOrder, orderDocumentsByProject } from './projectDocumentOrder.js';
+import { HomeTiles } from './HomeLibraryBits.jsx';
 import { HubShell, Icon, Avatar, AvatarStack, Search, EmptyState, PdfThumb } from './HubShell';
 import PdfPageThumb from './PdfPageThumb.jsx';
 import { presenceInitials } from '../components/presenceIdentity.js';
@@ -47,7 +48,7 @@ import { preloadedComponent } from '../utils/preloadedComponent';
 import { listProjectCollaboratorsForProjects, listProjectPeopleNames } from '../services/projectInviteService';
 import { MoveCopyModal, RenameModal } from './BulkModals';
 import { PROJECT_NAME_MAX } from './projectNameRules.js';
-import { manageSelectionBlock } from './documentPermissions.js';
+import { lockedBlock, manageSelectionBlock } from './documentPermissions.js';
 import DragRearrangeHandle from '../reorder/DragRearrangeHandle';
 import { SortableRearrangeList, SortableRearrangeRow } from '../reorder/SortableRearrangeList';
 import { pickByIds } from './selectionById';
@@ -67,13 +68,14 @@ import { dismissToast, showToast } from '../utils/toast';
 import ProjectItemsPanel, { ProjectItemsTabs } from '../projectItems/ProjectItemsPanel.jsx';
 import ProjectExportDialog from './ProjectExportDialog.jsx';
 import ProjectActivityPanel from '../projectItems/ProjectActivityPanel.jsx';
-import ProjectWalkthruPanel, { useProjectWalks } from '../projectItems/ProjectWalkthruPanel.jsx';
+import { useProjectWalks } from '../projectItems/ProjectWalkthruPanel.jsx';
 import { keyboardControlProps } from '../utils/keyboardActivation.js';
 import { ITEM_LINK_EVENT, takePendingItemLink } from '../projectItems/itemLink.js';
 import { SHEET_VIEW_EVENT, openAllChoice, projectSheets, storedProjectOrder } from '../sheets/sheetSet.js';
 import { SheetViewGlyph } from '../sheets/SheetSetBar.jsx';
 import useMenuExit from '../hooks/useMenuExit.js';
 import { failureWords } from '../utils/failureWords.js';
+import { requestHomeDownload } from '../utils/homeDownload.js';
 // Nightly 'project-photos': the Photos tab loads only when opened.
 const ProjectPhotosPanelLazy = lazy(() => import('../projectPhotos/ProjectPhotosPanel.jsx'));
 // Nightly project-access: settings card + cover picture, loaded on demand.
@@ -131,10 +133,10 @@ const initialsOf = (name) => (String(name || '').trim() ? presenceInitials(name)
 
 /* Project rows use the same team summary on desktop and mobile. Keeping this
    shared prevents mobile from substituting file or activity metadata. */
-const ProjectTeamSummary = ({ memberIds, lookupMember }) => (
+const ProjectTeamSummary = ({ memberIds, lookupMember, fileCount }) => (
   <div
     className="project-team-summary"
-    aria-label={`${memberIds.length} team ${memberIds.length === 1 ? 'member' : 'members'}`}
+    aria-label={`${countLabel(fileCount, 'file')}, ${countLabel(memberIds.length, 'team member')}`}
     style={{ display: 'flex', alignItems: 'center', gap: 6, minWidth: 0, marginTop: 3 }}
   >
     <AvatarStack
@@ -142,10 +144,11 @@ const ProjectTeamSummary = ({ memberIds, lookupMember }) => (
       ids={memberIds.slice(0, 3)}
       size={14}
     />
-    <span className="nums meta" style={{ fontSize: 11 }}>{memberIds.length}</span>
+    <span className="nums meta" style={{ fontSize: 11 }}>{countLabel(fileCount, 'file')}</span>
   </div>
 );
 
+const NONE_PICKED = new Set();
 let LOCAL_ID = 1;
 const nextLocalId = () => `local-${Date.now()}-${LOCAL_ID++}`;
 const orderByStoredIds = (rows, storedIds = []) => {
@@ -166,7 +169,7 @@ const orderByStoredIds = (rows, storedIds = []) => {
 const manageCan = (files, project, userId) => {
   const ok = files.every((f) => canManageProjectFile(f, project, userId));
   const reason = ok ? true : 'Only the uploader or project owner can do this';
-  return { delete: reason, share: files.length > 1 ? 'Share one document at a time' : reason };
+  return { delete: ok ? lockedBlock(files, 'delete') || true : reason, move: lockedBlock(files, 'move') || true, share: files.length > 1 ? 'Share one document at a time' : reason };
 };
 
 // A line between groups of rows in a long desktop menu (the project and file
@@ -203,7 +206,7 @@ function PopupMenu({ anchorRect, onClose, items, align = 'right', minWidth = 160
   // label red); it used to be --danger, the fill red.
   const phone = isPhoneLayout();
   const menuWidth = phone ? Math.max(minWidth, 200) : minWidth;
-  const estHeight = items.filter((it) => it && !it.separator).length * (phone ? 44 : 28) + items.filter((it) => it?.separator).length * 9 + 10;
+  const estHeight = items.filter((it) => it && !it.separator).length * (phone ? 44 : 28) + items.filter((it) => it?.separator).length * 9 + 19;
   let top = anchorRect.bottom + 4;
   if (top + estHeight > window.innerHeight - 8) {
     top = Math.max(8, anchorRect.top - estHeight - 4);
@@ -241,6 +244,7 @@ export default function ProjectsFolderTree({
   onCreateProject,
   onSuiteImport,
   onImportPlot,
+  onImportWalk,
   createdProjectId,
   onCreatedProjectOpened,
   onRenameProject,
@@ -330,7 +334,7 @@ export default function ProjectsFolderTree({
   const [renameTarget, setRenameTarget] = useState(null);
 
   // Manage Project modal — controlled entirely by local state. Opened by the
-  // header "Manage Team" button and the per-project menu's "Manage project".
+  // header "Manage Team" button and the per-project menu's "Manage team".
   const [teamModalProject, setTeamModalProject] = useState(null);
 
   // Project ordering/pins are user preferences (persisted by the host).
@@ -436,6 +440,13 @@ export default function ProjectsFolderTree({
     () => (open ? localDocs.filter((d) => d.project_id === open.id) : []),
     [localDocs, open],
   );
+  // The project heading's search box ("Search documents"); each project starts with it empty.
+  const openProjectId = open?.id;
+  useEffect(() => { setFileSearch(''); }, [openProjectId]);
+  const shownFiles = useMemo(() => {
+    const q = searchKey(fileSearch).trim();
+    return q ? openFiles.filter((d) => searchKey(d.name).includes(q)) : openFiles;
+  }, [openFiles, fileSearch]);
   const mobileDrillProject = mobileDrillOpenId
     ? filtered.find((p) => p.id === mobileDrillOpenId) || null
     : null;
@@ -470,7 +481,7 @@ export default function ProjectsFolderTree({
     return mobileDrillAllFiles.filter((d) => searchKey(d.name).includes(q));
   }, [mobileDrillAllFiles, fileSearch]);
   const selFiles = useVisibleProjectSelection(
-    isPhoneLayout() && mobileDrillProject ? mobileDrillFiles : openFiles, filePicks, setSelFiles,
+    isPhoneLayout() && mobileDrillProject ? mobileDrillFiles : shownFiles, filePicks, setSelFiles,
   );
   const recentFiles = useMemo(
     () => [...localDocs].sort((a, b) => editedMs(b) - editedMs(a)).slice(0, 6),
@@ -619,8 +630,6 @@ export default function ProjectsFolderTree({
   const deskWalks = useProjectWalks({ projectId: open?.id, enabled: walkthruTabOn });
   const phoneWalksOwn = useProjectWalks({ projectId: mobileDrillProject?.id, enabled: walkthruTabOn && mobileDrillProject?.id !== open?.id });
   const phoneWalks = mobileDrillProject?.id === open?.id ? deskWalks : phoneWalksOwn;
-  const deskWalksOn = !onSuiteImport && walkthruTabOn && deskWalks.walks.length > 0;
-  const phoneWalksOn = !onSuiteImport && walkthruTabOn && phoneWalks.walks.length > 0;
   const tabsOn = issuesOn || activityOn || photosOn;
   // A photo's link chip jumps to that item in its list.
   const [openItemId, setOpenItemId] = useState(placeOnLoad?.itemId ?? null);
@@ -631,6 +640,7 @@ export default function ProjectsFolderTree({
   const [sheetSetOn] = useState(() => isFeatureOn('sheet-set-view'));
   // Drawboard's "Export Project" (Nightly, 'project-export'): one zip of the project.
   const [exportOn] = useState(() => isFeatureOn('project-export'));
+  const [homeDownloadOn] = useState(() => isFeatureOn('home-download'));
   const [exportProject, setExportProject] = useState(null);
   const [openAllView, setOpenAllView] = useState(() => {
     try { return window.localStorage.getItem('survey.openAllView') === 'grid' ? 'grid' : 'list'; } catch (_e) { return 'list'; }
@@ -658,11 +668,6 @@ export default function ProjectsFolderTree({
   useEffect(() => {
     saveHubPlace(user?.id, { projectId: openId, list: listTab, itemId: listTab === 'issue' || listTab === 'task' ? shownItemId : null });
   }, [user?.id, openId, listTab, shownItemId]);
-  // A project with no walk has no Walkthru tab: fall back to Files.
-  useEffect(() => {
-    if (listTab !== 'walkthru' || deskWalks.loading || phoneWalks.loading) return;
-    if (!deskWalksOn && !phoneWalksOn) setListTab('files');
-  }, [listTab, deskWalksOn, phoneWalksOn, deskWalks.loading, phoneWalks.loading]);
   // An "assigned to you" email link (Nightly 'item-assign-email', itemLink.js):
   // open its project on the item's list with the item showing, as soon as
   // that project is here. A closed project shows the closed list first.
@@ -1024,6 +1029,9 @@ export default function ProjectsFolderTree({
     const targets = pickByIds(openFiles, docIds);
     const ids = new Set(targets.map((d) => d.id));
     if (ids.size === 0) return;
+    // The dialog can turn a Copy into a Move.
+    const locked = mode === 'move' ? lockedBlock(targets, 'move') : null;
+    if (locked) throw new Error(locked);
     if (onMoveCopyDocuments) {
       await onMoveCopyDocuments(targets, destId, mode);
       setSelFiles(new Set());
@@ -1063,12 +1071,16 @@ export default function ProjectsFolderTree({
 
   /* ---- Render ---------------------------------------------------------- */
 
-  const projectAccountItems = (project, walks, files, phone = false) => onSuiteImport && walkthruTabOn && (
-    <ProjectPlotDrawings
+  const projectAppFiles = (project, walks, files, phone = false) => walkthruTabOn && (
+    <ProjectAppFiles
       project={project}
-      onImport={projectRoleFor(project) !== 'viewer' ? onImportPlot : null}
-      grouped
-      walkthru={walks.walks.length > 0 && <ProjectWalkthruPanel project={project} walks={walks.walks} documents={files} phone={phone} />}
+      walks={walks}
+      documents={files}
+      query={fileSearch}
+      canEdit={projectRoleFor(project) !== 'viewer'}
+      onImportWalk={onImportWalk}
+      onImportPlot={onImportPlot}
+      phone={phone}
     />
   );
 
@@ -1255,18 +1267,6 @@ export default function ProjectsFolderTree({
       }
     }, 5000);
   };
-  const accessMenuItems = (proj) => {
-    if (!accessOn) return [];
-    const isOwner = canManageProject(proj, user?.id);
-    const ownerOnly = isOwner ? null : 'Only the project owner can do this';
-    return [
-      { icon: 'settings', label: 'Project settings', onClick: () => setSettingsProject(proj) },
-      proj.closed_at
-        ? { label: 'Reopen project', reason: ownerOnly, onClick: () => { void setClosed(proj, false); } }
-        : { label: 'Close project', reason: ownerOnly, onClick: () => { void setClosed(proj, true); } },
-      { label: 'Leave project', reason: leaveBlock(proj, user?.id, projectRoleFor(proj)), onClick: () => leaveProjectNow(proj) },
-    ];
-  };
   /* Owner 2026-10-27: slide a project or file row left for the same actions
      as its ⋮ menu, in the select-mode order, with the same owner rules. A
      file outside the open project (Recent) only offers Share and Delete. */
@@ -1293,7 +1293,7 @@ export default function ProjectsFolderTree({
       onCopy: canTransfer ? () => openMoveCopy([f], 'copy') : undefined,
       onShare: onShareDocument ? () => onShareDocument([f]) : undefined,
       onDelete: inOpen ? () => deleteFiles([f.id]) : (onDeleteDocuments ? () => onDeleteDocuments([f]) : undefined),
-      can: { share: manage, delete: manage },
+      can: { share: manage, delete: manage === true ? lockedBlock([f], 'delete') || true : manage, move: lockedBlock([f], 'move') || true },
     });
   };
   const renderMobileFileRow = (f, keyPrefix = 'mobile-file', dragHandle = null, siblingNames = null) => {
@@ -1476,7 +1476,7 @@ export default function ProjectsFolderTree({
                       {/* Owner-avatar stack (first 3 team members) + member
                           count. Every project shows at least the owner glyph —
                           ids are resolved to real initials, never shown raw. */}
-                      <ProjectTeamSummary memberIds={projMembers} lookupMember={lookupMember} />
+                      <ProjectTeamSummary memberIds={projMembers} lookupMember={lookupMember} fileCount={projectFileCount(p.id)} />
                     </div>
                     {jobsEdit ? (
                       /* UX 2026-09-22: an unchecked box is only its edge, so the
@@ -1582,50 +1582,57 @@ export default function ProjectsFolderTree({
                       the Project's menu always has it. */}
                   {sendButtons(open)}
                   {onSendBackToPlot && projectRoleFor(open) !== 'viewer' && isJobProject(open?.id) ? (
-                    <button className="btn" data-project-send-plot onClick={() => onSendBackToPlot(open)}><Icon name="download" size={12} />Send back to Plot</button>
+                    <button className="btn" data-project-send-plot onClick={() => onSendBackToPlot(open)}><Icon name="sendToPlot" size={12} />Send back to Plot</button>
                   ) : null}
                   {/* Manage Team — opens the Manage Team modal (NOT the share
                       link modal) for the currently open project. */}
                   <button className="btn" onClick={() => setTeamModalProject(open)}><Icon name="users" size={12} />Manage team</button>
-                  {sheetSetOn && openFiles.length > 1 ? (() => {
-                    const choice = openAllChoice(openFiles, fileSelect ? selFiles : null);
-                    return (
-                      <>
-                        <span role="radiogroup" aria-label="Open all as" className="projects-open-all-views">
-                          {[['list', 'Open as a list'], ['grid', 'Open as a grid']].map(([view, label]) => (
-                            <button
-                              key={view}
-                              type="button"
-                              role="radio"
-                              aria-checked={openAllView === view}
-                              aria-label={label}
-                              data-open-all-view={view}
-                              className={`projects-open-all-view${openAllView === view ? ' is-picked' : ''}`}
-                              onClick={() => pickOpenAllView(view)}
-                              {...tip(label, 'below')}
-                            >
-                              <SheetViewGlyph view={view} />
-                            </button>
-                          ))}
-                        </span>
-                        <button className="btn" data-open-all-sheets onClick={() => openAllSheets(open, choice.files)}><Icon name="pages" size={12} />{choice.label}</button>
-                      </>
-                    );
-                  })() : null}
+                  <span className="projects-open-tools">
+                    <span className="projects-open-search">
+                      <Search
+                        placeholder="Search documents"
+                        label="Search documents"
+                        width="100%"
+                        shortcut={false}
+                        dismissActionSelector="[data-open-all-view], .projects-open-body button"
+                        value={fileSearch}
+                        onChange={(value) => { setFileSearch(value); setListTab('files'); }}
+                      />
+                    </span>
+                    {/* How the files show, and how Open all opens them. */}
+                    <span role="radiogroup" aria-label="View" className="projects-open-all-views">
+                      {[['list', 'List'], ['grid', 'Grid']].map(([view, label]) => (
+                        <button
+                          key={view}
+                          type="button"
+                          role="radio"
+                          aria-checked={openAllView === view}
+                          aria-label={label}
+                          data-open-all-view={view}
+                          className={`projects-open-all-view${openAllView === view ? ' is-picked' : ''}`}
+                          onClick={() => { pickOpenAllView(view); setListTab('files'); }}
+                          {...tip(label, 'below')}
+                        >
+                          {view === 'list' ? <Icon name="listRows" size={14} /> : <SheetViewGlyph view="grid" />}
+                        </button>
+                      ))}
+                    </span>
+                    {sheetSetOn && openFiles.length > 1 ? (() => {
+                      const choice = openAllChoice(openFiles, fileSelect ? selFiles : null);
+                      return <button className="btn" data-open-all-sheets onClick={() => openAllSheets(open, choice.files)}><Icon name="pages" size={12} />{choice.label}</button>;
+                    })() : null}
+                  </span>
                 </div>
               </div>
 
-              {!onSuiteImport && walkthruTabOn && !isPhoneLayout() && <ProjectPlotDrawings project={open} onImport={projectRoleFor(open) !== 'viewer' ? onImportPlot : null} />}
-              {(tabsOn || deskWalksOn) && <ProjectItemsTabs value={listTab} onChange={(t) => { setOpenItemId(null); setListTab(t); }} issues={issuesOn} activity={activityOn} photos={photosOn} walkthru={deskWalksOn} />}
-              {deskWalksOn && listTab === 'walkthru' ? (isPhoneLayout() ? <div style={{ flex: 1 }} /> : (
-                <ProjectWalkthruPanel project={open} walks={deskWalks.walks} documents={openFiles} loading={deskWalks.loading} />
-              )) : photosOn && listTab === 'photos' ? (isPhoneLayout() ? <div style={{ flex: 1 }} /> : (
+              {tabsOn && <ProjectItemsTabs value={listTab} onChange={(t) => { setOpenItemId(null); setListTab(t); }} issues={issuesOn} activity={activityOn} photos={photosOn} />}
+              {photosOn && listTab === 'photos' ? (isPhoneLayout() ? <div style={{ flex: 1 }} /> : (
                 <Suspense fallback={<div style={{ flex: 1 }} />}>
                   <ProjectPhotosPanelLazy project={open} user={user} role={projectRoleFor(open)} lookupMember={lookupMember} itemsOn={issuesOn} onOpenItem={openItemFromPhoto} />
                 </Suspense>
               )) : activityOn && listTab === 'activity' ? (isPhoneLayout() ? <div style={{ flex: 1 }} /> : (
                 <ProjectActivityPanel project={open} user={user} lookupMember={lookupMember} documents={openFiles} onOpenDocument={onOpenDocument} />
-              )) : issuesOn && listTab !== 'files' && listTab !== 'walkthru' ? (isPhoneLayout() ? <div style={{ flex: 1 }} /> : (
+              )) : issuesOn && listTab !== 'files' ? (isPhoneLayout() ? <div style={{ flex: 1 }} /> : (
                 <ProjectItemsPanel
                   project={open}
                   kind={listTab}
@@ -1645,12 +1652,12 @@ export default function ProjectsFolderTree({
                 {/* Files */}
                 <div className="slim-scroll" style={{ padding: '10px 14px', overflow: 'auto', position: 'relative' }}>
                   <div style={{ display: 'flex', alignItems: 'center', gap: 4, height: 28, marginBottom: 4, overflow: 'hidden', flexWrap: 'nowrap', justifyContent: 'space-between' }}>
-                    <span className="hub-section-label" style={{ fontSize: 11, letterSpacing: 0, color: 'var(--ink-200)', fontWeight: 600 }}>Files<span className="hub-section-count">{openFiles.length}</span></span>
+                    <span className="hub-section-label" style={{ fontSize: 11, letterSpacing: 0, color: 'var(--ink-200)', fontWeight: 600 }}>Files<span className="hub-section-count">{shownFiles.length}</span></span>
                     <div style={{ display: 'flex', alignItems: 'center', gap: 4, flex: 'none' }}>
                       <SectionIconButton
                         action="select"
                         label={fileSelect ? 'Done' : 'Select'}
-                        nothingToSelect={openFiles.length === 0}
+                        nothingToSelect={shownFiles.length === 0}
                         active={fileSelect}
                         onClick={() => { const next = !fileSelect; setFileSelect(next); if (!next) setSelFiles(new Set()); }}
                       />
@@ -1658,9 +1665,9 @@ export default function ProjectsFolderTree({
                         // Effective selection is DERIVED from the current rows
                         // — never the raw id set, which may hold stale ids of
                         // docs that were removed/moved since being checked.
-                        const selectedFiles = openFiles.filter((f) => selFiles.has(f.id));
+                        const selectedFiles = shownFiles.filter((f) => selFiles.has(f.id));
                         const c = selectedFiles.length;
-                        const allSel = c === openFiles.length && openFiles.length > 0;
+                        const allSel = c === shownFiles.length && shownFiles.length > 0;
                         /* Duplicate clones each selected file in place;
                            Move / Copy open the picker already set to that
                            mode, so the user only chooses the destination
@@ -1670,8 +1677,8 @@ export default function ProjectsFolderTree({
                           <SelectModeButtons
                             count={c}
                             allSelected={allSel}
-                            total={openFiles.length}
-                            onToggleAll={() => setSelFiles(allSel ? new Set() : new Set(openFiles.map((f) => f.id)))}
+                            total={shownFiles.length}
+                            onToggleAll={() => setSelFiles(allSel ? new Set() : new Set(shownFiles.map((f) => f.id)))}
                             onDuplicate={canTransferOpenFiles ? () => { duplicateFiles(selectedFiles.map((f) => f.id)); setSelFiles(new Set()); } : undefined}
                             onMove={canTransferOpenFiles ? () => openMoveCopy(selectedFiles, 'move') : undefined}
                             onCopy={canTransferOpenFiles ? () => openMoveCopy(selectedFiles, 'copy') : undefined}
@@ -1683,15 +1690,40 @@ export default function ProjectsFolderTree({
                       })()}
                     </div>
                   </div>
-                  <div className="projects-file-grid" style={{ display: 'grid', gap: 12, padding: '0 10px 6px', fontSize: 11, color: 'var(--ink-200)', letterSpacing: 0 }}>
+                  {shownFiles.length > 0 && openAllView === 'list' && <div className="projects-file-grid" style={{ display: 'grid', gap: 12, padding: '0 10px 6px', fontSize: 11, color: 'var(--ink-200)', letterSpacing: 0 }}>
                     <span></span><span></span><span>Name</span><span className="projects-file-editor-head">Owner</span><span>Edited</span><span></span>
-                  </div>
+                  </div>}
                   {openFiles.length === 0 ? (
-                    <div className="meta" style={{ fontSize: 12, padding: '12px 10px' }}>No files in this project yet.</div>
+                    <EmptyState
+                      icon="doc"
+                      line="No files in this project yet."
+                      description={projectRoleFor(open) !== 'viewer' ? 'Make a new document, or bring in a PDF.' : 'Files people add here show up in this list.'}
+                      actionLabel={projectRoleFor(open) !== 'viewer' ? (onSuiteImport ? 'New / Import' : 'Add files') : null}
+                      onAction={() => addFiles(open)}
+                    />
+                  ) : shownFiles.length === 0 ? (
+                    <div className="meta" style={{ fontSize: 12, padding: '12px 10px' }}>No files match your search.<ClearSearch query={fileSearch} onClear={() => setFileSearch('')} /></div>
+                  ) : openAllView === 'grid' ? (
+                    <HomeTiles
+                      docs={shownFiles.map((f) => ({ id: f.id, name: f.name, raw: f }))}
+                      selectedIds={fileSelect ? selFiles : NONE_PICKED}
+                      previewId={null}
+                      downloadDocument={downloadForOffline}
+                      metaFor={({ raw }) => [lookupMember(raw.user_id ?? raw.owner ?? projectTeam(open)[0])?.name?.split(' ')[0], shortWhen(raw)].filter(Boolean).join(' · ')}
+                      onClick={(_event, { raw }) => { if (fileSelect) toggleFileSel(raw.id); else onOpenDocument?.(raw); }}
+                      onDoubleClick={() => {}}
+                      onContextMenu={(event, { id }) => { event.preventDefault(); event.stopPropagation(); setFileMenu({ id, rect: { left: event.clientX, right: event.clientX + 168, top: event.clientY, bottom: event.clientY } }); setTeamMenu(null); }}
+                      onMore={(event, { id }) => {
+                        event.stopPropagation();
+                        const rect = event.currentTarget.getBoundingClientRect();
+                        setTeamMenu(null);
+                        setFileMenu((cur) => (cur && cur.id === id ? null : { id, rect }));
+                      }}
+                    />
                   ) : (
-                    <SortableRearrangeList ids={openFiles.map((f) => f.id)} onReorder={reorderFiles}>
+                    <SortableRearrangeList ids={shownFiles.map((f) => f.id)} onReorder={reorderFiles}>
                     <div className="projects-file-rows" style={{ display: 'grid' }}>
-                      {openFiles.map((f) => {
+                      {shownFiles.map((f) => {
                         const isChecked = selFiles.has(f.id);
                         // The Owner column — the document's own user id
                         // when present, else the project owner. Resolved to a
@@ -1789,7 +1821,7 @@ export default function ProjectsFolderTree({
                     </div>
                     </SortableRearrangeList>
                   )}
-                  {!isPhoneLayout() && projectAccountItems(open, deskWalks, openFiles)}
+                  {!isPhoneLayout() && projectAppFiles(open, deskWalks, openFiles)}
                 </div>
 
                 {/* Team — project members resolved against the member
@@ -1896,17 +1928,14 @@ export default function ProjectsFolderTree({
                       </button>
                     </div>
                   )}
-                  {!onSuiteImport && walkthruTabOn && <ProjectPlotDrawings project={mobileDrillProject} onImport={projectRoleFor(mobileDrillProject) !== 'viewer' ? onImportPlot : null} />}
-                  {(tabsOn || phoneWalksOn) && <ProjectItemsTabs value={listTab} onChange={(t) => { setOpenItemId(null); setListTab(t); }} issues={issuesOn} activity={activityOn} photos={photosOn} walkthru={phoneWalksOn} />}
-                  {phoneWalksOn && listTab === 'walkthru' ? (
-                    <ProjectWalkthruPanel project={mobileDrillProject} walks={phoneWalks.walks} documents={mobileDrillAllFiles} loading={phoneWalks.loading} phone />
-                  ) : photosOn && listTab === 'photos' ? (
+                  {tabsOn && <ProjectItemsTabs value={listTab} onChange={(t) => { setOpenItemId(null); setListTab(t); }} issues={issuesOn} activity={activityOn} photos={photosOn} />}
+                  {photosOn && listTab === 'photos' ? (
                     <Suspense fallback={<div style={{ flex: 1 }} />}>
                       <ProjectPhotosPanelLazy project={mobileDrillProject} user={user} role={projectRoleFor(mobileDrillProject)} lookupMember={lookupMember} itemsOn={issuesOn} onOpenItem={openItemFromPhoto} phone />
                     </Suspense>
                   ) : activityOn && listTab === 'activity' ? (
                     <ProjectActivityPanel project={mobileDrillProject} user={user} lookupMember={lookupMember} documents={mobileDrillAllFiles} onOpenDocument={onOpenDocument} phone />
-                  ) : issuesOn && listTab !== 'files' && listTab !== 'walkthru' ? (
+                  ) : issuesOn && listTab !== 'files' ? (
                     <ProjectItemsPanel
                       project={mobileDrillProject}
                       kind={listTab}
@@ -1996,7 +2025,7 @@ export default function ProjectsFolderTree({
                       </SortableRearrangeList>
                     )}
                   </div>
-                  {projectAccountItems(mobileDrillProject, phoneWalks, mobileDrillAllFiles, true)}
+                  {projectAppFiles(mobileDrillProject, phoneWalks, mobileDrillAllFiles, true)}
                   </>)}
                 </div>
               </>
@@ -2054,7 +2083,7 @@ export default function ProjectsFolderTree({
                             )}
                             <span className="projects-mobile-folder-copy">
                               <strong>{p.name}</strong>
-                              <ProjectTeamSummary memberIds={projMembers} lookupMember={lookupMember} />
+                              <ProjectTeamSummary memberIds={projMembers} lookupMember={lookupMember} fileCount={projectFileCount(p.id)} />
                             </span>
                             {jobsEdit ? (
                               <span className={`projects-mobile-check ${isSel ? 'checked' : ''}`}>{isSel ? <Icon name="check" size={11} color="var(--accent-text)" /> : null}</span>
@@ -2131,7 +2160,7 @@ export default function ProjectsFolderTree({
                           }}
                         >
                           <span>{p.name}</span>
-                          <small>{projectFileCount(p.id)} files</small>
+                          <small>{countLabel(projectFileCount(p.id), 'file')}</small>
                           {jobsEdit && <i className={`projects-mobile-check ${isSel ? 'checked' : ''}`}>{isSel ? <Icon name="check" size={11} color="var(--accent-text)" /> : null}</i>}
                         </button>
                       );
@@ -2159,7 +2188,7 @@ export default function ProjectsFolderTree({
                     <span className="projects-mobile-folder-glyph"><Icon name="folder" size={17} /></span>
                     <span className="projects-mobile-folder-copy">
                       <strong>{p.name}</strong>
-                      <small>{projectFileCount(p.id)} files · {projectLastEditedLabel(p.id)}</small>
+                      <small>{countLabel(projectFileCount(p.id), 'file')} · {projectLastEditedLabel(p.id)}</small>
                     </span>
                     {jobsEdit ? (
                       <span className={`projects-mobile-check ${isSel ? 'checked' : ''}`}>{isSel ? <Icon name="check" size={11} color="var(--accent-text)" /> : null}</span>
@@ -2195,7 +2224,7 @@ export default function ProjectsFolderTree({
                 >
                   <span className="projects-mobile-folder-glyph"><Icon name="folder" size={18} /></span>
                   <strong>{p.name}</strong>
-                  <small>{projectFileCount(p.id)} files</small>
+                  <small>{countLabel(projectFileCount(p.id), 'file')}</small>
                 </button>
               ))}
             </div>
@@ -2262,7 +2291,7 @@ export default function ProjectsFolderTree({
                 >
                   <span className="projects-mobile-folder-art"><Icon name="folder" size={30} /></span>
                   <strong>{p.name}</strong>
-                  <small>{projectFileCount(p.id)} files</small>
+                  <small>{countLabel(projectFileCount(p.id), 'file')}</small>
                 </button>
               ))}
             </div>
@@ -2306,7 +2335,7 @@ export default function ProjectsFolderTree({
                 <span className="projects-mobile-folder-glyph"><Icon name="folder" size={17} /></span>
                 <span className="projects-mobile-folder-copy">
                   <strong>{p.name}</strong>
-                  <small>{projectFileCount(p.id)} files · {projectLastEditedLabel(p.id)}</small>
+                  <small>{countLabel(projectFileCount(p.id), 'file')} · {projectLastEditedLabel(p.id)}</small>
                 </span>
               </button>
             ))}
@@ -2331,7 +2360,7 @@ export default function ProjectsFolderTree({
                     ids={projMembers.slice(0, 3)}
                     size={14}
                   />
-                  <span>{projectFileCount(p.id)} files · {projectLastEditedLabel(p.id)}</span>
+                  <span>{countLabel(projectFileCount(p.id), 'file')} · {projectLastEditedLabel(p.id)}</span>
                 </div>
               </div>
               {jobsEdit ? (
@@ -2372,7 +2401,7 @@ export default function ProjectsFolderTree({
                   onClick={() => setOpenId(p.id)}
                 >
                   <span className="projects-mobile-compact-title">{p.name}</span>
-                  <span>{projectFileCount(p.id)} files</span>
+                  <span>{countLabel(projectFileCount(p.id), 'file')}</span>
                   <AvatarStack members={projMembers.slice(0, 3).map((id) => initialsOf(lookupMember(id)?.name))} ids={projMembers.slice(0, 3)} size={14} />
                 </button>
               );
@@ -2612,15 +2641,24 @@ export default function ProjectsFolderTree({
             onClose={() => setTeamMenu(null)}
             minWidth={184}
             items={[
-              // "Add member" opens the invite/share popup — same flow as
-              // "Get link to project". Only "Manage project" opens the modal.
+              // The one project menu of all three apps, in its order (KAL-1001).
+              // Survey's own rows sit between; "Share", "Add member" and "Get
+              // link" open the same box, "Manage team" the list of people.
+              { label: 'Open', onClick: () => { setOpenId(proj.id); if (isPhoneLayout()) setMobileDrillOpenId(proj.id); } },
               { label: 'Rename', reason: viewerBlocked, onClick: () => setRenameTarget({ kind: 'project', id: proj.id, name: proj.name || '' }) },
+              ...(accessOn ? [{ label: 'Project settings', onClick: () => setSettingsProject(proj) }] : []),
               { label: 'Duplicate', reason: myRole === 'viewer' ? VIEWER_CANNOT_COPY : null, onClick: () => duplicateProjects([proj.id]) },
+              menuGroupLine('send'),
+              ...(onSendProjectTransfer && !viewerBlocked ? [
+                { label: 'Send to Walkthru', onClick: () => onSendProjectTransfer(proj, 'walkthru') },
+                { label: 'Send to Plot', onClick: () => onSendProjectTransfer(proj, 'plot') },
+              ] : []),
+              ...(onSendBackToPlot ? [{ label: 'Send back to Plot', reason: viewerBlocked, onClick: () => onSendBackToPlot(proj) }] : []),
               menuGroupLine('people'),
+              { label: 'Manage team', onClick: () => setTeamModalProject(proj) },
+              { label: 'Add member', reason: ownerOnly, onClick: () => onShare && onShare(proj) },
               { label: 'Share', reason: ownerOnly, onClick: () => onShare?.(proj) },
-              { label: 'Delete', danger: true, reason: ownerOnly, onClick: () => { void deleteProjects([proj.id]); } },
-              { icon: 'users', label: 'Add member', reason: ownerOnly, onClick: () => onShare && onShare(proj) },
-              { label: 'Get link to project', reason: ownerOnly, onClick: () => onShare && onShare(proj) },
+              { label: 'Get link', reason: ownerOnly, onClick: () => onShare && onShare(proj) },
               menuGroupLine('files'),
               { icon: 'upload', label: 'Upload files', reason: viewerBlocked, onClick: () => { setOpenId(proj.id); addFiles(proj); } },
               // Nightly drive-sync-back: a OneDrive / SharePoint PDF into this
@@ -2628,10 +2666,10 @@ export default function ProjectsFolderTree({
               // New drawing > OneDrive).
               ...(onAddFromDrive ? [{ icon: 'oneDrive', label: 'Add from OneDrive', reason: viewerBlocked, onClick: () => onAddFromDrive(proj) }] : []),
               ...(onImportOffice ? [{ icon: 'oneDrive', label: 'Import from OneDrive / SharePoint', reason: viewerBlocked, onClick: () => onImportOffice(proj) }] : []),
-              ...(onAddFromWalkthru ? [{ icon: 'pagePin', label: 'Add from Walkthru', reason: viewerBlocked, onClick: () => onAddFromWalkthru(proj) }] : []),
+              ...(onAddFromWalkthru ? [{ label: 'Add from Walkthru', reason: viewerBlocked, onClick: () => onAddFromWalkthru(proj) }] : []),
               ...(onAddFromJobFile ? [{ icon: 'upload', label: 'Add from a job file', reason: viewerBlocked, onClick: () => onAddFromJobFile(proj) }] : []),
-              ...(onSendBackToPlot ? [{ icon: 'download', label: 'Send back to Plot', reason: viewerBlocked, onClick: () => onSendBackToPlot(proj) }] : []),
               menuGroupLine('keep'),
+              ...(exportOn ? [{ label: 'Export', onClick: () => setExportProject(proj) }] : []),
               {
                 // Pin / unpin — toggles local pinned state; the row floats to
                 // the top of the list and shows a pin icon when pinned.
@@ -2639,10 +2677,12 @@ export default function ProjectsFolderTree({
                 label: projPinned ? 'Unpin project' : 'Pin project',
                 onClick: () => togglePin(proj.id),
               },
-              ...(exportOn ? [{ icon: 'download', label: 'Export project…', onClick: () => setExportProject(proj) }] : []),
-              menuGroupLine('manage'),
-              { label: 'Manage project', onClick: () => setTeamModalProject(proj) },
-              ...accessMenuItems(proj),
+              ...(accessOn ? [proj.closed_at
+                ? { label: 'Reopen project', reason: ownerOnly, onClick: () => { void setClosed(proj, false); } }
+                : { label: 'Close project', reason: ownerOnly, onClick: () => { void setClosed(proj, true); } }] : []),
+              menuGroupLine('leave'),
+              ...(accessOn && !leaveBlock(proj, user?.id, projectRoleFor(proj)) ? [{ label: 'Leave project', onClick: () => leaveProjectNow(proj) }] : []),
+              { label: 'Delete', danger: true, reason: ownerOnly, onClick: () => { void deleteProjects([proj.id]); } },
             ]}
           />
         );
@@ -2665,30 +2705,35 @@ export default function ProjectsFolderTree({
             onClose={() => setFileMenu(null)}
             minWidth={168}
             items={[
+              // The one row menu of all three apps, in its order (KAL-1001).
+              ...(onOpenDocument ? [{ label: 'Open', onClick: () => onOpenDocument(f) }] : []),
               ...(onRenameDocument ? [{ label: 'Rename', reason: manageSelectionBlock([f], user?.id, 'rename'), onClick: () => setRenameTarget({ kind: 'file', id: f.id, name: f.name || '' }) }] : []),
               ...(canTransferOpenFiles ? [
                 { label: 'Duplicate', onClick: () => duplicateFiles([f.id]) },
-                menuGroupLine('place'),
-                { label: 'Move to project', onClick: () => openMoveCopy([f], 'move') },
-                { label: 'Copy to project', onClick: () => openMoveCopy([f], 'copy') },
                 { label: 'Copy', onClick: () => copyFile(f) },
                 { label: 'Paste', disabled: !clipboard, onClick: () => pasteFile() },
               ] : []),
-              menuGroupLine('tools'),
               ...(onPdfTools ? [{ label: 'PDF tools…', onClick: () => onPdfTools([f]) }] : []),
+              ...(homeDownloadOn && onOpenDocument && f.id && !String(f.id).startsWith('temp-') ? [{
+                label: 'Download',
+                onClick: () => { requestHomeDownload(f.id); onOpenDocument(f); },
+              }] : []),
               ...(onSendProjectTransfer && projectRoleFor(open) !== 'viewer' ? [
-                { label: 'Send to Plot', onClick: () => onSendProjectTransfer(open, 'plot', { documentId: f.id }) },
                 { label: 'Send to Walkthru', onClick: () => onSendProjectTransfer(open, 'walkthru', { documentId: f.id }) },
+                { label: 'Send to Plot', onClick: () => onSendProjectTransfer(open, 'plot', { documentId: f.id }) },
               ] : []),
-              { label: 'Delete', danger: true, reason: canManage ? null : noManageTitle, onClick: () => deleteFiles([fileMenu.id]) },
               ...(onShareDocument ? [{ label: 'Share', reason: canManage ? null : noManageTitle, onClick: () => onShareDocument([f]) }] : []),
-              menuGroupLine('keep'),
+              ...(canTransferOpenFiles ? [
+                { label: 'Move to project…', reason: lockedBlock([f], 'move'), onClick: () => openMoveCopy([f], 'move') },
+                { label: 'Copy to project…', onClick: () => openMoveCopy([f], 'copy') },
+              ] : []),
               {
                 label: locked ? 'Unlock document' : 'Lock document',
                 disabled: !canLock,
                 onClick: () => onLockDocument && onLockDocument(f),
               },
               ...(offline.menuItem(f) ? [offline.menuItem(f)] : []),
+              { label: 'Delete', danger: true, reason: canManage ? lockedBlock([f], 'delete') : noManageTitle, onClick: () => deleteFiles([fileMenu.id]) },
             ]}
           />
         );
@@ -2752,6 +2797,7 @@ export default function ProjectsFolderTree({
         open={!!renameTarget}
         onClose={() => setRenameTarget(null)}
         title={renameTarget?.kind === 'file' ? 'Rename document' : 'Rename project'}
+        fieldLabel={renameTarget?.kind === 'project' ? 'Project name' : undefined}
         initialName={renameTarget?.name || ''}
         maxLength={renameTarget?.kind === 'file' ? DOCUMENT_NAME_MAX : PROJECT_NAME_MAX}
         onConfirm={(name) => {

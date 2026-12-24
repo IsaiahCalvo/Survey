@@ -49,7 +49,7 @@ test('project and file actions on phone and desktop use the visible picks', () =
   for (const verb of ['deleteProjects', 'duplicateProjects']) {
     assert.equal(source.split(verb + '([...selProj])').length - 1, 2);
   }
-  assert.match(source, /const selFiles = useVisibleProjectSelection\(\s*isPhoneLayout\(\) && mobileDrillProject \? mobileDrillFiles : openFiles/);
+  assert.match(source, /const selFiles = useVisibleProjectSelection\(\s*isPhoneLayout\(\) && mobileDrillProject \? mobileDrillFiles : shownFiles/);
 });
 
 test('file Share never falls back to inviting someone to the project', () => {
@@ -59,5 +59,5 @@ test('file Share never falls back to inviting someone to the project', () => {
 });
 
 test('Get link uses the same owner restriction as project Share and Add member', () => {
-  assert.match(source, /label: 'Get link to project', reason: ownerOnly/);
+  assert.match(source, /label: 'Get link', reason: ownerOnly/);
 });

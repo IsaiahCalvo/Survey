@@ -96,14 +96,14 @@ test('listing maps the database rows; reading goes through the walkthru schema',
   assert.equal(bundle.walkthrough.id, 'w1');
 });
 
-test('wired in: the hand-off records the walk, the project shows the tab behind suite', () => {
+test('wired in: the hand-off records the walk, the project Files tab lists it for signed-in people', () => {
   const dash = read('src/Dashboard.jsx');
   assert.match(dash, /recordProjectWalk\(supabase, project\.id, walk\.walk\.id\)/);
   assert.match(dash, /walkthruTabOn=\{Boolean\(user && !user\.is_anonymous\)\}/);
   const tree = read('src/home/ProjectsFolderTree.jsx');
   assert.match(tree, /useProjectWalks\(\{ projectId: open\?\.id, enabled: walkthruTabOn \}\)/);
-  assert.equal((tree.match(/listTab !== 'files' && listTab !== 'walkthru'/g) || []).length, 2);
-  assert.match(read('src/projectItems/ProjectItemsPanel.jsx'), /walkthru \? \[\{ key: 'walkthru', label: 'Walkthru' \}\]/);
+  assert.equal((tree.match(/projectAppFiles\((?:open|mobileDrillProject), /g) || []).length, 2);
+  assert.doesNotMatch(read('src/projectItems/ProjectItemsPanel.jsx'), /'walkthru'/);
 });
 
 test('the database gate is the Project: only members read, only editors who can open the walk add it', () => {

@@ -254,7 +254,7 @@ html[data-look="suite"] .ed-scope .card-line { background: var(--surface-2); }
    !important beats the grid's inline columns and hub.css's 768-900 rule. */
 @media (min-width: 768px) and (max-width: 1279px) {
   .survey-hub .ed-scope .templates-editor-grid {
-    grid-template-columns: 220px minmax(0, 1fr) !important;
+    grid-template-columns: 258px minmax(0, 1fr) !important;
     grid-template-rows: minmax(0, 1fr) minmax(0, 38%);
   }
   .survey-hub .ed-scope .templates-editor-grid > :nth-child(1) { grid-column: 1; grid-row: 1 / span 2; }
@@ -267,6 +267,10 @@ html[data-look="suite"] .ed-scope .card-line { background: var(--surface-2); }
     min-height: 32px;
     padding: 0 12px !important;
   }
+}
+/* An upright tablet has no room for the full list beside the editor. */
+@media (min-width: 768px) and (max-width: 1023px) {
+  .survey-hub .ed-scope .templates-editor-grid { grid-template-columns: 220px minmax(0, 1fr) !important; }
 }
 /* On a touch tablet the pair is a 44px target, but drawn 28px: drawn 44px
    tall in the 22px subtitle row it stood over the "Templates" title and the
@@ -525,6 +529,10 @@ html[data-look='suite'] .ed-scope .swipe-row .chrome-pill[data-state='open'] { b
 /* No width of its own: on an upright tablet it would push the search field to a
    second line, and the whole page down with it. */
 .survey-hub .templates-save-error { width: 0; white-space: nowrap; color: var(--danger-text); font-size: 12px; line-height: 1.35; }
+.templates-see-plans { margin-left: 8px; padding: 0 2px; border: 0; border-radius: 3px; background: none; color: var(--text-1); font: inherit; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.templates-see-plans:hover { color: var(--accent); }
+.templates-see-plans:active { color: var(--accent-press); }
+.templates-see-plans:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
 .ed-scope .templates-mobile-save-error {
   display: none;
   /* At the foot: the "Failed to save templates." toast lands at the top. */

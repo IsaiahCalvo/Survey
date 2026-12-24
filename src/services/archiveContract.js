@@ -95,6 +95,7 @@ function baseItem(type, row, now) {
     projectId: null,
     projectName: null,
     archiveGroupId: row.archive_group_id || null,
+    editedAt: toIso(row.updated_at),
     ...dates,
     children: [],
     childCount: 0,
@@ -257,18 +258,24 @@ export function archiveConfirmCopy(item) {
 
 /** The single permanent-deletion confirmation, identical for every selection. */
 export const DELETE_FOREVER_COPY = Object.freeze({
-  title: 'Delete forever?',
-  message: 'This cannot be undone. The selected items and everything they contain will be permanently deleted.',
   confirmLabel: 'Delete forever',
+  message: 'This can’t be undone.',
 });
 
 /**
- * A project's linked walks are not part of what goes: they belong to Walkthru
- * and stay there (#2455). Said only when a project is picked.
+ * What goes with the picked items, then that it is for good. A project takes
+ * every archived file in it, also ones the list shows on their own row. Its
+ * linked walks belong to Walkthru and stay there (#2455).
  */
 export function deleteForeverMessage(items) {
-  const project = (items || []).some((item) => item?.type === 'project');
-  return project
-    ? `${DELETE_FOREVER_COPY.message} Any linked Walkthru walks stay in Walkthru.`
-    : DELETE_FOREVER_COPY.message;
+  const list = items || [];
+  const projects = list.filter((item) => item?.type === 'project').length;
+  const files = list.filter((item) => item?.type === 'document').length;
+  const parts = [];
+  if (projects) {
+    parts.push(`All archived files in ${projects === 1 ? 'the project' : 'the projects'} go too, including files archived separately. Any linked Walkthru walks stay in Walkthru.`);
+  } else if (files) {
+    parts.push(`${files === 1 ? 'Its' : 'Their'} marks, photos and notes go too.`);
+  }
+  return [...parts, DELETE_FOREVER_COPY.message].join(' ');
 }

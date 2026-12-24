@@ -73,17 +73,17 @@ test('mobile project list rows omit the decorative folder icon', () => {
   assert.doesNotMatch(projects.slice(rowStart, rowEnd), /projects-mobile-folder-glyph/);
 });
 
-test('desktop and mobile project rows share team metadata without invented file or age copy', () => {
-  assert.match(projects, /const ProjectTeamSummary = \(\{ memberIds, lookupMember \}\) =>/);
-  assert.equal((projects.match(/<ProjectTeamSummary memberIds=\{projMembers\} lookupMember=\{lookupMember\} \/>/g) || []).length, 2);
+test('desktop and mobile project rows share the faces and file count without age copy', () => {
+  assert.match(projects, /const ProjectTeamSummary = \(\{ memberIds, lookupMember, fileCount \}\) =>/);
+  assert.equal((projects.match(/<ProjectTeamSummary memberIds=\{projMembers\} lookupMember=\{lookupMember\} fileCount=\{projectFileCount\(p\.id\)\} \/>/g) || []).length, 2);
   /* The class list is built in a template literal now (the row appends
      is-selected when a project is picked), so this anchors on the class names
      themselves rather than on a whole quoted attribute. */
   const mobileRowStart = projects.indexOf('projects-mobile-folder-row drill reorderable');
   const mobileRowEnd = projects.indexOf('</SortableRearrangeRow>', mobileRowStart);
   const mobileRow = projects.slice(mobileRowStart, mobileRowEnd);
-  assert.match(mobileRow, /<ProjectTeamSummary memberIds=\{projMembers\} lookupMember=\{lookupMember\} \/>/);
-  assert.doesNotMatch(mobileRow, /projectFileCount|projectLastEditedLabel| files| ago/);
+  assert.match(mobileRow, /<ProjectTeamSummary memberIds=\{projMembers\} lookupMember=\{lookupMember\} fileCount=\{projectFileCount\(p\.id\)\} \/>/);
+  assert.doesNotMatch(mobileRow, /projectLastEditedLabel| files| ago/);
 });
 
 test('project/document harness defaults to parallel mobile and desktop model contracts', () => {

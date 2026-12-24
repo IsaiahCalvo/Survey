@@ -51,7 +51,7 @@ test('checklist answers go out with their words, not the line ids', async () => 
 
 test('Send to Plot gives the export the checklist words and the page places', () => {
   const dashboard = fs.readFileSync(new URL('../src/Dashboard.jsx', import.meta.url), 'utf8');
-  const call = dashboard.slice(dashboard.indexOf('blob = await exportSurveyJob({'), dashboard.indexOf('return uploadSuiteTransfer({'));
+  const call = dashboard.slice(dashboard.indexOf('return exportSurveyJob({'), dashboard.indexOf('return uploadSuiteTransfer({'));
   assert.match(call, /checklistLabelOf: checklistLabelsFrom\(templates\)/);
   assert.match(call, /pageLocations: handle\.getMeta\(SUITE_PAGE_LOCATIONS_META_KEY\)/);
 });

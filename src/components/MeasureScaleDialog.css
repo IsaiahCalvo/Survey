@@ -1,5 +1,5 @@
 /* Set page scale (owner 2026-10-26, #13): the app's dialog card - the one
-   scrim and blur, --surface-2 card, dialog corner and shadow, the footer bar
+   scrim, --surface-2 card, dialog corner and shadow, the footer bar
    ConfirmModal draws (src/home/BulkModals.jsx). Choices are chips, the
    current one gold, like every other pick in the app. */
 .measure-scale__scrim {
@@ -12,8 +12,6 @@
   justify-content: center;
   padding: 16px;
   background: var(--overlay-scrim);
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
   font-family: var(--font-ui);
 }
 

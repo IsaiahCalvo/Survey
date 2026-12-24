@@ -179,7 +179,10 @@ export default function SuiteImportModal({
               {drives?.microsoft?.connected && onLinkMicrosoft && <button className="hub-btn dialog-touch-pad" type="button" disabled={busy} onClick={() => leaveFor(onLinkMicrosoft)}>Link PDF from OneDrive</button>}
             </div>
             {!onGoogle && <p id={`${id}-google-note`} className="suite-import-note">Google Drive is unavailable in this build.</p>}
-          </> : <p>Sign in to use OneDrive, SharePoint, or Google Drive.</p>}
+          </> : <>
+            <p>Sign in to use OneDrive, SharePoint, or Google Drive.</p>
+            {storageOnly && <div className="suite-import-actions"><button className="hub-btn dialog-touch-pad" type="button" onClick={() => leaveFor(onSignIn)}>Sign in</button></div>}
+          </>}
         </section>
         {!storageOnly && <section>
           <h3>From this device</h3>

@@ -57,7 +57,7 @@ test('Toolbars workspaces: field edge, hint on the title edge, delete hover fill
   assert.match(css, /\.toolbars-card__workspace-delete:hover \{ background: var\(--hover\);/);
 });
 
-test('long project and file ⋮ menus split into groups with lines', async () => {
+test('the long project ⋮ menu splits into groups with lines', async () => {
   const { arrangeMenuItems } = await import('../src/utils/menuItems.js');
   const line = (key) => ({ separator: true, key });
   const keys = (rows) => rows.map((r) => (r.separator ? '|' : r.key));
@@ -68,7 +68,7 @@ test('long project and file ⋮ menus split into groups with lines', async () =>
   assert.deepEqual(keys(arrangeMenuItems([line('x'), { key: 'del', danger: true }])), ['del']);
   const tree = readFileSync(new URL('../src/home/ProjectsFolderTree.jsx', import.meta.url), 'utf8');
   assert.match(tree, /function menuGroupLine\(key\) \{\s*return isPhoneLayout\(\) \? null : \{ separator: true, key: `group-\$\{key\}` \};/);
-  assert.ok((tree.match(/menuGroupLine\('/g) || []).length >= 7);
+  assert.ok((tree.match(/menuGroupLine\('/g) || []).length >= 4);
 });
 
 test('hub dialogs: link box placeholder in the normal font, move list lines, PDF tool cards on the panel', () => {

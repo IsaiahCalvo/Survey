@@ -1,8 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { archiveDeleteSummary, sameArchiveTargets } from '../src/home/archiveDeleteSelection.js';
-import { normalizeDocumentItem, normalizeProjectItem, normalizeTemplateItem } from '../src/services/archiveContract.js';
+import { archiveDeleteTitle, sameArchiveTargets } from '../src/home/archiveDeleteSelection.js';
+import { deleteForeverMessage, normalizeDocumentItem, normalizeProjectItem, normalizeTemplateItem } from '../src/services/archiveContract.js';
 import { visibleArchiveItems, resolveSelection } from '../src/home/archiveScreenModel.js';
 import { pruneSelection } from '../src/home/documentSelection.js';
 
@@ -11,11 +11,12 @@ const project = normalizeProjectItem({ id: 'hall', name: 'Hall' }, [{ id: 'first
 const template = normalizeTemplateItem({ id: 'default', name: 'Default' });
 const items = [doc, project, template];
 
-test('the permanent delete confirmation includes project files, without counting templates as files', () => {
-  assert.match(archiveDeleteSummary([{ ...project, children: [] }]), /all archived files in this project/);
-  assert.equal(archiveDeleteSummary([doc]), 'Delete 1 file?');
-  assert.equal(archiveDeleteSummary([template]), 'Delete 1 template?');
-  assert.equal(archiveDeleteSummary(items), 'Delete 1 project, 1 template and 1 file? This also deletes all archived files in this project, including files archived separately.');
+test('the permanent delete title names one thing and counts several; the message owns up to a project\'s files', () => {
+  assert.equal(archiveDeleteTitle([doc]), 'Delete “Front” forever?');
+  assert.equal(archiveDeleteTitle([project]), 'Delete “Hall” forever?');
+  assert.equal(archiveDeleteTitle([doc, { ...doc, id: 'back' }]), 'Delete 2 documents forever?');
+  assert.equal(archiveDeleteTitle(items), 'Delete 1 project, 1 template and 1 document forever?');
+  assert.match(deleteForeverMessage([{ ...project, children: [] }]), /All archived files in the project go too, including files archived separately/);
 });
 
 test('sorting is safe, but replaced, re-archived, missing or changed project files require a fresh confirmation', () => {
@@ -40,6 +41,8 @@ test('clearing search or a type filter cannot restore previous destructive targe
   const source = readFileSync(new URL('../src/home/ArchiveScreen.jsx', import.meta.url), 'utf8');
   assert.match(source, /useVisibleProjectSelection\(rows, archivePicks, setSelectedIds\)/);
   assert.match(source, /setConfirmDelete\(selectedItems\)/);
-  assert.match(source, /!sameArchiveTargets\(confirmDelete, selectedItems\)/);
-  assert.match(source, /archiveDeleteSummary\(confirmDelete\)/);
+  // The things named in the dialog, looked up again among the rows on screen.
+  assert.match(source, /const now = resolveSelection\(rows, new Set\(\(confirmDelete \|\| \[\]\)\.map\(\(item\) => item\.id\)\)\);\s*if \(!sameArchiveTargets\(confirmDelete, now\)\)/);
+  assert.match(source, /runBulk\('delete', onDeleteForever, now\)/);
+  assert.match(source, /archiveDeleteTitle\(confirmDelete\)/);
 });

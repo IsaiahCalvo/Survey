@@ -104,32 +104,65 @@ for (const phone of [true,false]) {
     assert.equal(query('[data-activity-more]'),null);
   });
 
-  test(mode+' Project Plot drawings group, link, import and switch project safely', async t=>{
+  test(mode+' Project Files: a section each for Walkthru walks and Plot drawings, always, with import and failure',async t=>{
     const render=mount(t,phone);
-    const drawings=[{id:'b',name:'Drawing B'}], imports=[];
-    const Plot=(await load('projectItems/ProjectPlotDrawings',{
+    let reply=()=>({rows:[{id:'b',name:'Drawing B',jobId:'job-b',hasFile:true},{id:'c',name:'Old job',jobId:'job-c',hasFile:false}],error:false});
+    const Files=(await load('projectItems/ProjectAppFiles',{
       '../supabaseClient.js':{supabase:{}},'../featureFlags.js':{releaseChannel:()=>'nightly'},'../suite/suiteApps.js':suiteApps,
-      '../suite/plotImports.js':{listPlotImports:async(_client,_list,id)=>({rows:id===project.id?drawings:[]}),plotImportLabel:()=> 'Import source PDFs'},
-      '../home/SuiteImportModal.jsx':{PlotImportActions:({row,onImport})=>h('button',{onClick:()=>onImport(row)},'Import')},
+      '../suite/projectWalks.js':{projectWalkUrl:(_c,p,w)=>'https://walkthru.kalvoe.com/?walk='+w+'&project='+p},
+      '../suite/plotImports.js':{listPlotImports:async()=>reply(),plotImportLabel:row=>(row.hasFile?'Import source PDFs':null)},
+      '../home/HubShell':shell,'../components/Skeleton.jsx':{Skeleton:({label,children})=>h('div',{'data-loading':label},children),SkeletonBlock:()=>null},
+      '../components/Tooltip':{useTooltip:()=>text=>({'data-tip':text})},
+      '../utils/disabledReasonToast.js':{activateOrExplain:(reason,run)=>{if(!reason)run();}},
+      '../utils/failureWords.js':{failureWords:text=>text+'.'},'../utils/searchText.js':{searchKey:text=>text.toLowerCase()},
+      './ProjectWalkthruPanel.jsx':{WalkDetails:({walk})=>h('p',null,'Folders of '+walk.name)},
     })).default;
-    const props={project,grouped:true,walkthru:h('p',null,'Walk A'),onImport:async row=>imports.push(row)};
-    await render(Plot,props);
-    assert.equal(query('h2').textContent,'From your Kal Voe account');
-    assert.deepEqual([...document.querySelectorAll('h3')].map(x=>x.textContent),['Walkthru','Plot']);
-    assert.match(query('main').textContent,/Walk A.*Drawing B/);
-    assert.equal(query('a').textContent,'Open Plot');
-    assert.equal(query('a').href,'https://plot.kalvoe.com/?nightly=1&project='+project.id);
-    assert.equal(query('a').rel,'noreferrer');
-    assert.match(query('main').textContent,/original plans/);
-    await render(Plot,{...props,grouped:false});
-    assert.equal(query('summary').textContent,'Plot drawings (1)');
-    await click(query('summary'));
-    assert.ok(query('details').open);
-    await click(button('Import'));
-    assert.deepEqual(imports,drawings);
-    await render(Plot,{...props,project:{id:'other',name:'Other'}});
-    assert.equal(query('a'),null);
-    assert.doesNotMatch(query('main').textContent,/Drawing B/);
+    const section=name=>query('section[aria-label="'+name+'"]');
+    const inRow=(id,name)=>[...query('[data-app-file='+id+']').querySelectorAll('a,button')].find(n=>n.textContent===name);
+    const walk=[], plot=[];
+    let finish;
+    const walks={walks:[{id:'w',name:'Walk A'}],loading:false,error:null,reload:async()=>{}};
+    const props={project,walks,canEdit:true,onImportWalk:(row,p)=>{walk.push([row.id,p.id]);return new Promise(r=>{finish=r;});},onImportPlot:async row=>{plot.push(row.id);throw new Error('down');}};
+    await render(Files,props);
+    assert.deepEqual([...document.querySelectorAll('h3')].map(x=>x.textContent),['Walkthru walks1','Plot drawings2']);
+    assert.match(inRow('w','Open in Walkthru').href,/walk=w/);
+    assert.match(inRow('b','Open in Plot').href,/job-b/);
+    // A walk's name opens its photos, recordings and notes.
+    await click(inRow('w','Walk A'));
+    assert.match(section('Walkthru walks').textContent,/Folders of Walk A/);
+    // Busy: this row says so, the others wait.
+    await click(inRow('w','Import'));
+    assert.deepEqual(walk,[['w',project.id]]);
+    assert.equal(inRow('w','Importing…').disabled,true);
+    assert.equal(inRow('b','Import').disabled,true);
+    await act(async()=>finish());
+    // A failed import is told on its own row.
+    await click(inRow('b','Import'));
+    assert.deepEqual(plot,['b']);
+    assert.match(query('[data-app-file=b] [role=alert]').textContent,/Could not import this Plot drawing/);
+    // A job with no file online is off and says why.
+    assert.equal(inRow('c','Import').getAttribute('aria-disabled'),'true');
+    assert.match(inRow('c','Import').getAttribute('data-tip'),/not online/);
+    await click(inRow('c','Import'));
+    assert.deepEqual(plot,['b']);
+    // The heading's search box filters these too.
+    await render(Files,{...props,query:'drawing'});
+    assert.match(section('Walkthru walks').textContent,/No Walkthru walks match your search/);
+    assert.equal(query('[data-app-file=c]'),null);
+    // A viewer looks but does not import.
+    await render(Files,{...props,canEdit:false});
+    assert.match(inRow('w','Import').getAttribute('data-tip'),/Viewers can look/);
+    // Loading and failed never say "yet"; empty does.
+    reply=()=>({rows:[],error:true});
+    await render(Files,{...props,project:{id:'other',name:'Other'},walks:{...walks,walks:[],loading:true}});
+    assert.ok(section('Walkthru walks').querySelector('[data-loading]'));
+    assert.match(section('Plot drawings').textContent,/Could not load the Plot drawings/);
+    assert.doesNotMatch(query('main').textContent,/yet|Drawing B/);
+    reply=()=>({rows:[],error:false});
+    await click(button('Try again'));
+    await render(Files,{...props,project:{id:'other',name:'Other'},walks:{...walks,walks:[]}});
+    assert.match(section('Walkthru walks').textContent,/No Walkthru walks in this project yet\./);
+    assert.match(section('Plot drawings').textContent,/No Plot drawings in this project yet\./);
   });
 
   test(mode+' Role guide cells reflect the permission matrix and Done closes',async t=>{

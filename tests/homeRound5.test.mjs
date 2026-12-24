@@ -135,7 +135,7 @@ test('S2: the chip and menu name is the profile name, else the email\'s local pa
   assert.equal(accountDisplayName({ name: 'other@x.io', email: 'me@x.io' }), 'other');
   assert.equal(accountDisplayName(null, 'Guest'), 'Guest');
   assert.equal(accountDisplayName({}, 'You'), 'You');
-  assert.match(SHELL, /const name = accountDisplayName\(user, userName\);/);
+  assert.match(SHELL, /const name = guest \? 'Guest' : accountDisplayName\(user, userName\);/);
   assert.doesNotMatch(SHELL, /const name = user\?\.name \|\| user\?\.email/);
 });
 
@@ -250,7 +250,7 @@ test('S12: every 14 px tick box on Home reads one 3 px corner, --radius-check', 
 /* ---- Interaction S1: exits ---- */
 
 test('exits: Settings, the Filter popover and the List view menu leave with a fade', () => {
-  assert.match(HUB, /<MotionPresence open=\{Boolean\(settingsOpen && user\)\} kind="dialog">/);
+  assert.match(HUB, /<MotionPresence open=\{settingsOpen\} kind="dialog">/);
   assert.match(HUB, /<div className="account-settings-presence" data-account-settings-presence="" style=\{\{ display: 'contents' \}\}>/);
   assert.match(SETTINGS_CSS, /\[data-motion-state="closing"\] > \.account-settings-overlay \{\s*animation: sv-fade-out var\(--motion-dialog-exit\) var\(--ease-in\) forwards;/);
   // The card itself takes motion.css's dialog exit (fade to 0.98).

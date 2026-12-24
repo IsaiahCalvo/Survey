@@ -28,11 +28,9 @@
   right: 0;
   bottom: 0;
   z-index: 9000;
-  /* UX (KAL-62): the app's one modal scrim — warm-dark dim plus an 8px blur,
+  /* UX (KAL-62): the app's one modal scrim, a plain dark dim,
      matching every other dialog instead of a flat black wash. */
   background: var(--overlay-scrim);
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
 
   display: flex;
   align-items: center;

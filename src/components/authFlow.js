@@ -126,6 +126,49 @@ export function isAuthServerHiccup(error) {
   return error?.name === 'AuthRetryableFetchError';
 }
 
+// E38: nothing answered at all (no connection, a server that is down, a
+// request that hung), so it is not the person's mistake. The words are the
+// ones Walkthru and Plot show for the same thing.
+export const AUTH_ACTS = {
+  login: 'sign in',
+  signup: 'create your account',
+  reset: 'send a reset link',
+  sso: 'start company sign-in',
+};
+
+export function isAuthNoAnswer(error) {
+  if (isAuthServerHiccup(error)) return true;
+  if (['AuthTimeoutError', 'TimeoutError', 'AbortError'].includes(error?.name)) return true;
+  return /failed to fetch|fetch failed|load failed|networkerror|network request failed|\btimed? ?out\b/i.test(String(error?.message || ''));
+}
+
+export function authNoAnswerMessage(mode = 'login') {
+  return `Could not ${AUTH_ACTS[mode] || AUTH_ACTS.login} right now. Check your connection and try again.`;
+}
+
+// A press on Sign in is answered within this, even on a Wi-Fi with no internet
+// where a request never comes back. The other three send an email or start a
+// redirect on the server, which takes longer, so they get Walkthru's 15s.
+export const SIGN_IN_ANSWER_MS = 8_000;
+export const AUTH_ANSWER_MS = 15_000;
+// The question asked on the way (must this email use company sign-in?) gives
+// up sooner; no answer reads as no.
+export const AUTH_ASIDE_MS = 3_000;
+
+export async function authAnswerWithin(work, ms = AUTH_ANSWER_MS) {
+  let timer;
+  try {
+    return await Promise.race([
+      Promise.resolve(work),
+      new Promise((_, reject) => {
+        timer = setTimeout(() => reject(Object.assign(new Error('Auth request timed out'), { name: 'AuthTimeoutError' })), ms);
+      }),
+    ]);
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
 // The sign-in server's own words for the common cases read as plain words
 // (round 4 audit, r4d #8: "Invalid login credentials", "User already
 // registered" were shown as they came). Anything else keeps its own text.
@@ -146,12 +189,15 @@ export function authErrorMessage(error, fallback = 'An error occurred') {
 // A password sign-in retries a server hiccup a few times before giving up.
 // Not with a captcha token: Turnstile tokens are single-use, and a retry
 // could spend one the server already took, which reads as a failed check.
+// A connection that failed outright (status 0: nothing answered) gets one
+// quick second try, not the long wait of a server that is restarting.
 export const SIGN_IN_RETRY_DELAYS_MS = [1_000, 3_000, 6_000];
 
 export async function retryAuthServerHiccups(attempt, { canRetry = true, delaysMs = SIGN_IN_RETRY_DELAYS_MS, sleep = (ms) => new Promise((r) => setTimeout(r, ms)) } = {}) {
   for (let i = 0; ; i += 1) {
     const result = await attempt();
     if (!canRetry || i >= delaysMs.length || !isAuthServerHiccup(result?.error)) return result;
+    if (i >= 1 && result.error.status === 0) return result;
     await sleep(delaysMs[i]);
   }
 }

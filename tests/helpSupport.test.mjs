@@ -2,19 +2,32 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { HELP_LINKS, SITE_ORIGIN, START_STEPS, helpLinkUrl, versionLine } from '../src/help/helpSupport.js';
+import { HELP_LINKS, SITE_ORIGIN, START_STEPS, versionLine } from '../src/help/helpSupport.js';
 import { FEATURE_FLAGS } from '../src/featureFlags.js';
 
 const read = (p) => readFileSync(new URL(`../${p}`, import.meta.url), 'utf8');
 
-test('help links point at pages the marketing site builds', () => {
+test('More help has the shared rows in the shared order (KAL-1001)', () => {
+  assert.deepEqual(HELP_LINKS.map(({ label, note, url }) => [label, note, url]), [
+    ['Docs', 'How each part of Survey works', 'https://kalvoe.com/docs/survey'],
+    ['Questions and answers', 'Answers to common questions', 'https://survey.kalvoe.com/faq/'],
+    ['Email us', 'support@kalvoe.com', 'mailto:support@kalvoe.com'],
+    ['Service status', 'Is everything up right now?', 'https://survey.kalvoe.com/status/'],
+    ["What's new", 'Recent changes', 'https://survey.kalvoe.com/whats-new/'],
+    ['Privacy', 'What we keep and why', 'https://kalvoe.com/privacy'],
+    ['Terms', 'The terms of use', 'https://kalvoe.com/terms'],
+  ]);
+});
+
+test('help links on our own site point at pages it builds', () => {
   const site = read('scripts/build-marketing.mjs');
   assert.match(site, new RegExp(`export const ORIGIN = '${SITE_ORIGIN.replace(/\./g, '\\.')}'`));
-  for (const link of HELP_LINKS) {
-    assert.match(site, new RegExp(`path: '${link.path}'`), link.path);
-    assert.equal(helpLinkUrl(link), `${SITE_ORIGIN}${link.path}`);
+  const own = HELP_LINKS.filter(({ url }) => url.startsWith(SITE_ORIGIN));
+  assert.equal(own.length, 3);
+  for (const { url } of own) {
+    const path = url.slice(SITE_ORIGIN.length).replace(/\/$/, '');
+    assert.match(site, new RegExp(`path: '${path}'`), path);
   }
-  assert.equal(helpLinkUrl({ path: '/faq' }, 'https://example.test/'), 'https://example.test/faq');
 });
 
 test('the start guide is short and the version line skips unknowns', () => {

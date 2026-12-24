@@ -28,8 +28,8 @@ import {
 } from './libraryModel.js';
 import { suiteLibraryStore } from './suiteLibrary.js';
 import { libraryStatusLine } from './libraryStore.js';
-import { useTemplatesNeedPro } from '../home/useTemplatesNeedPro.js';
-import { TEMPLATE_PLAN_MESSAGE, isTemplatePlanError } from '../home/templatePersistence.js';
+import { showTemplatesProNote, useTemplatesNeedPro } from '../home/useTemplatesNeedPro.js';
+import { isTemplatePlanError } from '../home/templatePersistence.js';
 
 const EMPTY_STATE = { entries: [], outbox: [], company: null, status: 'idle', error: '' };
 
@@ -144,7 +144,8 @@ export default function LibraryScreen({ user, onNav, templatesLocked = false, te
       // `count` also counts Category Types, so the words don't give a number.
       showToast(created.length > 0 ? 'Added to the library and linked.' : 'Linked to the library.', 'success');
     } catch (err) {
-      showToast(isTemplatePlanError(err) ? TEMPLATE_PLAN_MESSAGE : 'Could not save the templates. Try again.', 'error');
+      if (isTemplatePlanError(err)) showTemplatesProNote();
+      else showToast('Could not save the templates. Try again.', 'error');
     } finally {
       setLinking(false);
     }

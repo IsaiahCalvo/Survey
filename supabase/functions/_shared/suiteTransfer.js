@@ -6,7 +6,8 @@ const id = s.string({ pattern: /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}
 const bytes = s.integer({ min: 1 });
 const schemas = {
   upload: {
-    projectId: id, sourceApp: s.enum(apps), targetApp: s.enum(apps), bytes,
+    // No projectId: the file goes on its own, to the person who sends it (KAL-1001).
+    projectId: { ...id, optional: true }, sourceApp: s.enum(apps), targetApp: s.enum(apps), bytes,
     title: s.string({ max: 200, optional: true }),
     kind: s.enum(['kvjob'], { optional: true }),
     metadata: s.record({ maxBytes: 24 * 1024, optional: true }),
@@ -50,7 +51,7 @@ export function createSuiteTransferHandler({ authenticate, r2, parseRequestBody 
       if (op === 'upload') {
         if (body.sourceApp === body.targetApp) return json(400, { error: 'same_app' });
         const row = await caller.rpc('suite_create_transfer', {
-          p_project_id: body.projectId,
+          p_project_id: body.projectId ?? null,
           p_source_app: body.sourceApp,
           p_target_app: body.targetApp,
           p_title: body.title || '',

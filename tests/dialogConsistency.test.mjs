@@ -21,7 +21,7 @@ const ON_THE_SHELL = [
 
 test('the shell is the ConfirmModal look: scrim, card, header, footer bar', () => {
   const card = read('src/components/DialogCard.jsx');
-  assert.match(card, /background: C\.scrim,\s*backdropFilter: 'blur\(8px\)'/);
+  assert.match(card, /background: C\.scrim,\s*display: 'flex'/);
   assert.match(card, /borderRadius: 'var\(--radius-dialog\)', boxShadow: 'var\(--shadow-dialog\)'/);
   assert.match(card, /borderTop: `1px solid \$\{C\.rule\}`, background: C\.deep/);
   assert.match(card, /useFocusTrap\(cardRef, open, \{ onEscape: busy \? undefined : onClose \}\)/);

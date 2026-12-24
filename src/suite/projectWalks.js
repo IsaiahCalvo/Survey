@@ -52,6 +52,22 @@ export async function listProjectWalks(supabase, projectId) {
   }));
 }
 
+/** The walks with the project each one is in, so two of one name can be told
+ *  apart. A project this person can't see, or a failed read, names nothing. */
+export async function nameWalkProjects(supabase, walks, projects) {
+  const names = new Map((projects || []).map((project) => [project.id, project.name]));
+  if (!walks.length || !names.size) return walks;
+  const { data } = await Promise.resolve(supabase
+    .from('project_walkthroughs')
+    .select('project_id, walkthrough_id')).catch(() => ({ data: null }));
+  const byWalk = new Map();
+  for (const row of data || []) {
+    const name = names.get(row.project_id);
+    if (name) byWalk.set(row.walkthrough_id, [...(byWalk.get(row.walkthrough_id) || []), name]);
+  }
+  return walks.map((walk) => (byWalk.has(walk.id) ? { ...walk, projectName: byWalk.get(walk.id).join(', ') } : walk));
+}
+
 /** One walk's read-only bundle (the same shape a Walkthru share link reads). */
 export async function readProjectWalk(supabase, projectId, walkthroughId) {
   const db = typeof supabase?.schema === 'function' ? supabase.schema('walkthru') : null;

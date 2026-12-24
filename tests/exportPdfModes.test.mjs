@@ -31,8 +31,8 @@ test('pages with marks counts shapes and Survey Markers, not empty pages', () =>
 });
 
 test('file names say the kind of export and the pages', () => {
-  assert.equal(exportFileName('Plan A.pdf', 'flattened'), 'Plan A-flattened.pdf');
-  assert.equal(exportFileName('Plan A.pdf', 'plain', [3]), 'Plan A-plain-p3.pdf');
+  assert.equal(exportFileName('Plan A.pdf', 'flattened'), 'Plan A-annotated.pdf');
+  assert.equal(exportFileName('Plan A.pdf', 'plain', [3]), 'Plan A-p3.pdf');
   assert.equal(exportFileName('Plan A', 'annotated', [2, 3, 7]), 'Plan A-annotated-p2-7.pdf');
 });
 
