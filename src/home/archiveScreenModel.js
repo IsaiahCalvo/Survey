@@ -490,7 +490,7 @@ export function buildBulkOutcomeMessage(action, { succeeded = [], failed = [], n
     return { message: `${copy.done} “${succeeded[0]?.name || 'Untitled'}”${extra ? `.${extra}` : ''}`, type: 'success' };
   }
   if (!failed.length) {
-    return { message: `${copy.done} ${pluralItems(succeeded.length)}.${extra}`, type: 'success' };
+    return { message: `${copy.done} ${pluralItems(succeeded.length)}${extra ? `.${extra}` : ''}`, type: 'success' };
   }
   if (!succeeded.length) {
     return { message: `${copy.failedLead} ${pluralItems(failed.length)}: ${nameList(failed)}.`, type: 'error' };
