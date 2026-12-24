@@ -39,14 +39,16 @@ Releases, not Supabase Storage (KAL-944; why and what it saves:
 
 1. Bump `version` in `package.json` and push the tag `vX.Y.Z` (or run the
    Release workflow on `main`). `.github/workflows/release.yml` builds on
-   macOS and Windows, installs each app and starts it with no internet
-   (`scripts/check-desktop-app.mjs`), then uploads the installers, blockmaps
+   macOS and Windows, installs each app and starts it without and with the
+   internet (`scripts/check-desktop-app.mjs`), then uploads the installers, blockmaps
    and feeds to the GitHub release `vX.Y.Z`. The release becomes "latest" only
    once it holds every file. The names never change (`Survey-mac-arm64.dmg`,
    `Survey-mac-x64.dmg`, `Survey-windows.exe`), so
    `releases/latest/download/<name>`, which `/desktop-app.html` links, always
    gives the newest one. The Mac apps carry no Apple developer signature: the
    first open needs System Settings > Privacy & Security > Open Anyway.
+   To check what is out now, run "Published desktop app check": it downloads
+   the public files and starts each one.
 2. The same workflow then runs `scripts/publish-app-downloads.mjs`. It checks
    each installer's SHA-512 and size against electron-builder's feed, checks
    the GitHub release holds the file at that size, and only then writes

@@ -1,0 +1,78 @@
+name: Published desktop app check
+
+# Downloads the installers people get from the download page and starts each
+# one on a real Mac and a real Windows computer, without and with the internet.
+# Release checks the same installers before it publishes them; this checks what
+# is out now. Run it by hand after a release.
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - '.github/workflows/desktop-published.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: desktop-published-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  start:
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-26, windows-latest]
+    runs-on: ${{ matrix.os }}
+    env:
+      LATEST: https://github.com/${{ github.repository }}/releases/latest/download
+      CHECK_SHOTS: ${{ github.workspace }}/shots
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+
+      - name: Get the tool that drives the app
+        shell: bash
+        env:
+          PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: '1'
+        run: |
+          version="$(node -p "require('./package-lock.json').packages['node_modules/@playwright/test'].version")"
+          mkdir -p shots tool && cp scripts/check-desktop-app.mjs tool/ && cd tool
+          npm init -y >/dev/null && npm install --no-audit --no-fund "@playwright/test@$version"
+
+      # An Apple-chip Mac starts the Intel app too, through Rosetta.
+      - name: Start the Mac apps
+        if: runner.os == 'macOS'
+        run: |
+          for arch in arm64 x64; do
+            if [ "$arch" = x64 ] && ! arch -x86_64 /usr/bin/true; then
+              echo "::warning::This Mac can't run Intel apps. The Intel app was not started."
+              continue
+            fi
+            curl -fsSL --retry 3 -o "/tmp/$arch.dmg" "$LATEST/Survey-mac-$arch.dmg"
+            hdiutil attach "/tmp/$arch.dmg" -nobrowse -readonly -mountpoint "/tmp/mount-$arch"
+            codesign --verify --deep --strict "/tmp/mount-$arch/survey.app"
+            mkdir -p "/tmp/app-$arch" "$CHECK_SHOTS/$arch"
+            cp -R "/tmp/mount-$arch/survey.app" "/tmp/app-$arch/"
+            CHECK_SHOTS="$CHECK_SHOTS/$arch" node tool/check-desktop-app.mjs "/tmp/app-$arch/survey.app/Contents/MacOS/survey"
+          done
+
+      - name: Install the Windows app and start it
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          curl.exe -fsSL --retry 3 -o survey.exe "$env:LATEST/Survey-windows.exe"
+          Start-Process -Wait -FilePath ./survey.exe -ArgumentList '/S'
+          node tool/check-desktop-app.mjs "$env:LOCALAPPDATA/Programs/survey/survey.exe"
+
+      - name: Keep the pictures
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: shots-${{ runner.os }}
+          path: shots
+          retention-days: 3
