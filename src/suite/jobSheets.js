@@ -86,9 +86,65 @@ export async function pdfDrawingHash(bytes, loadPdfLib = () => import('pdf-lib')
   }
 }
 
+const PAGE_KEYS = ['MediaBox', 'CropBox', 'Rotate', 'Resources', 'Contents', 'Annots', 'Group'];
+const NOT_DRAWN = new Set(['/Parent', '/P', '/Metadata', '/PieceInfo', '/LastModified', '/StructParent', '/StructParents']);
+
+/**
+ * What each page draws, whatever file it sits in: a page cut out of a PDF and
+ * put back in another keeps this hash, where the file's own changes (KAL-1005).
+ */
+async function pdfPagesHash(bytes, loadPdfLib = () => import('pdf-lib')) {
+  try {
+    const { PDFDocument, PDFName, PDFDict, PDFArray, PDFRef, PDFStream } = await loadPdfLib();
+    const doc = await PDFDocument.load(bytes, { updateMetadata: false, ignoreEncryption: true });
+    const known = new Map();
+    const say = async (object) => {
+      if (object instanceof PDFRef) {
+        if (known.has(object)) return known.get(object);
+        known.set(object, 'loop');
+        const words = await say(doc.context.lookup(object));
+        const short = words.length > 64 ? hex(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(words))) : words;
+        known.set(object, short);
+        return short;
+      }
+      if (object instanceof PDFStream) {
+        const data = hex(await crypto.subtle.digest('SHA-256', object.getContents()));
+        return `${await say(object.dict)}${data}`;
+      }
+      if (object instanceof PDFDict) {
+        const parts = [];
+        for (const [key, value] of object.entries()) {
+          if (!NOT_DRAWN.has(key.toString()) && key.toString() !== '/Length') parts.push(`${key} ${await say(value)}`);
+        }
+        return `<<${parts.sort().join(' ')}>>`;
+      }
+      if (object instanceof PDFArray) {
+        const parts = [];
+        for (const value of object.asArray()) parts.push(await say(value));
+        return `[${parts.join(' ')}]`;
+      }
+      return String(object);
+    };
+    const pages = [];
+    for (const page of doc.getPages()) {
+      const parts = [];
+      for (const key of PAGE_KEYS) {
+        const value = page.node.getInheritableAttribute(PDFName.of(key));
+        if (value) parts.push(`${key} ${await say(value)}`);
+      }
+      pages.push(parts.join('\n'));
+    }
+    return hex(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(pages.join('\n\n'))));
+  } catch {
+    return null;
+  }
+}
+
 export async function sameDrawing(a, b, loadPdfLib) {
   const [one, two] = await Promise.all([pdfDrawingHash(a, loadPdfLib), pdfDrawingHash(b, loadPdfLib)]);
-  return Boolean(one) && one === two;
+  if (one && one === two) return true;
+  const [pagesOne, pagesTwo] = await Promise.all([pdfPagesHash(a, loadPdfLib), pdfPagesHash(b, loadPdfLib)]);
+  return Boolean(pagesOne) && pagesOne === pagesTwo;
 }
 
 /** The Project's current files (not archived, not an older version), newest first. */
