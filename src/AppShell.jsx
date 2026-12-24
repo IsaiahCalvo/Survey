@@ -2612,6 +2612,14 @@ export default function App({ devPreviewReturnTab = null }) {
     return () => window.removeEventListener(RENAME_OPEN_DOCUMENT_EVENT, rename);
   }, [signedInForRename]);
   const isViewerVisible = activeTab && !activeTab.isHome && selectedPDF && currentView === 'viewer';
+  // The rails stand from the first frame a document opens in: how they last
+  // looked, until the viewer's own are there (public/rail-paint.js, KAL-999).
+  const railsUp = Boolean(isViewerVisible);
+  useLayoutEffect(() => {
+    if (!railsUp) return undefined;
+    window.railPaint?.show('doc');
+    return () => window.railPaint?.hide();
+  }, [railsUp]);
   // Hide all marks (Nightly, 'hide-marks'): an eye in the right rail and a
   // chip over the page while they are hidden (utils/marksHidden.js).
   const [hideMarksEnabled] = useState(() => isFeatureOn('hide-marks'));

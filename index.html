@@ -352,6 +352,19 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <title>Survey</title>
+    <!-- The rails, the tab strip and the tool bar on the first frame (KAL-999):
+         drawn from how they last looked on this device until the app's own
+         stand there. Last in the head, after the look is set. -->
+    <script src="/boot-page.js"></script>
+    <script src="/rail-paint.js" data-app="survey" data-regions='[
+      {"page": "home", "name": "side", "at": "aside.side", "only": true, "foot": ".nav-bottom, .who"},
+      {"page": "home", "name": "tabs", "at": ".tab-bar"},
+      {"page": "home", "name": "head", "at": "main.main > .header"},
+      {"page": "doc", "name": "tabs", "at": ".tab-bar"},
+      {"page": "doc", "name": "left", "at": "#chrome-left-host .left-rail", "only": true, "foot": "[data-chrome-rail]:has(.toolbars-menu), [data-presence-footer]", "skip": ".left-rail__panel"},
+      {"page": "doc", "name": "right", "at": "#chrome-right-host", "foot": "[data-chrome-rail]", "mute": true},
+      {"page": "doc", "name": "bar", "at": "#chrome-top-host", "skip": "[data-loadout-ghost-layer]"}
+    ]'></script>
   </head>
   <body>
     <div id="root"><div class="boot-frame" aria-hidden="true"></div></div>

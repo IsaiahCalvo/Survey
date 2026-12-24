@@ -168,6 +168,13 @@ slide is the one exception: it copies the iPhone, where back is slower.
   shows on the first paint, before the app's code runs. A list that is
   still loading shows grey placeholder rows of the real rows' size, never a
   blank space that the rows pop into.
+- **The rails never load.** (Owner 2026-12-24, KAL-999: "built into the app".)
+  The rails, the tab strip and the tool bar stand in the first frame of a start
+  and of a document that opens, as they last looked on this device, until the
+  real ones are up. `public/rail-paint.js` draws them; the page's tag names the
+  parts. Survey holds the source, Walkthru and Plot carry it byte for byte. A
+  part that moves or takes a new selector is changed in the tag too. Signing out
+  empties what is kept.
 - **Keyboard focus always shows.** Every control reached with Tab shows the
   2px ring. A field whose input draws no outline puts the ring on the box
   around it.
