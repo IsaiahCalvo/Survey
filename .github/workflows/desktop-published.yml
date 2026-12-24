@@ -12,7 +12,7 @@ on:
       mac:
         description: Kind of Mac
         type: choice
-        options: [macos-26, macos-15]
+        options: [macos-26, macos-15, macos-15-intel]
         default: macos-26
 
 permissions:
@@ -49,22 +49,19 @@ jobs:
           mkdir -p shots tool && cp scripts/check-desktop-app.mjs tool/ && cd tool
           npm init -y >/dev/null && npm install --no-audit --no-fund "@playwright/test@$version"
 
-      # An Apple-chip Mac starts the Intel app too, through Rosetta.
-      - name: Start the Mac apps
+      # Each Mac starts the app made for it. The Intel app on an Apple chip is
+      # translated: it takes about 100 s to open here, too slow to judge. Pick
+      # macos-15-intel to check that one.
+      - name: Start the Mac app
         if: runner.os == 'macOS'
         run: |
-          for arch in arm64 x64; do
-            if [ "$arch" = x64 ] && ! arch -x86_64 /usr/bin/true; then
-              echo "::warning::This Mac can't run Intel apps. The Intel app was not started."
-              continue
-            fi
-            curl -fsSL --retry 3 -o "/tmp/$arch.dmg" "$LATEST/Survey-mac-$arch.dmg"
-            hdiutil attach "/tmp/$arch.dmg" -nobrowse -readonly -mountpoint "/tmp/mount-$arch"
-            codesign --verify --deep --strict "/tmp/mount-$arch/survey.app"
-            mkdir -p "/tmp/app-$arch" "$CHECK_SHOTS/$arch"
-            cp -R "/tmp/mount-$arch/survey.app" "/tmp/app-$arch/"
-            CHECK_SHOTS="$CHECK_SHOTS/$arch" node tool/check-desktop-app.mjs "/tmp/app-$arch/survey.app/Contents/MacOS/survey"
-          done
+          arch="$(uname -m | sed 's/x86_64/x64/')"
+          curl -fsSL --retry 3 -o "/tmp/$arch.dmg" "$LATEST/Survey-mac-$arch.dmg"
+          hdiutil attach "/tmp/$arch.dmg" -nobrowse -readonly -mountpoint "/tmp/mount-$arch"
+          codesign --verify --deep --strict "/tmp/mount-$arch/survey.app"
+          mkdir -p "/tmp/app-$arch" "$CHECK_SHOTS/$arch"
+          cp -R "/tmp/mount-$arch/survey.app" "/tmp/app-$arch/"
+          CHECK_SHOTS="$CHECK_SHOTS/$arch" node tool/check-desktop-app.mjs "/tmp/app-$arch/survey.app/Contents/MacOS/survey"
 
       - name: Install the Windows app and start it
         if: runner.os == 'Windows'
