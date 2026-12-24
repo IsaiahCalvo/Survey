@@ -140,7 +140,7 @@ Deno.serve(async (req) => {
         `style="margin:20px 0 0;background-color:${EMAIL_TILE};border:1px solid ${EMAIL_FRAME};border-left:4px solid ${EMAIL_CORAL};border-radius:8px;">` +
         `<tr><td style="padding:14px 16px;font-family:-apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;font-size:14px;line-height:1.5;">` +
         `<span class="em-ink" style="color:${EMAIL_INK};"><strong>If this wasn't you:</strong> reset your password immediately and contact us at ` +
-        `<strong>isaiahcalvo123@gmail.com</strong> &#8212; someone may have access to your account.</span>` +
+        `<strong>support@kalvoe.com</strong> &#8212; someone may have access to your account.</span>` +
         `</td></tr></table>` +
         `<p style="${FINE}" class="em-mut">This is an automated security notification from Survey.</p>`,
     })

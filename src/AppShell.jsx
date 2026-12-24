@@ -170,6 +170,8 @@ import './styles/marksHidden.css';
 import { isTypingTarget } from './utils/typingTarget.js';
 import { usePolylineCurve } from './hooks/usePolylineCurve.js';
 import { POLYLINE_CURVE_SET_EVENT } from './utils/polySpline.js';
+import { isDimensionMeasure } from './utils/measure/dimensionLine.js';
+import { getMeasureKind } from './utils/measure/measureScale.js';
 import { sanitizeZoomInput } from './utils/pageNavigationMath.js';
 import { showsColourRule, showsPaintSwatch, showsQuickColourDots } from './utils/toolbarColourGroup.js';
 import { FIVE_GROUP_SHAPE_IDS, isAreaEditing, REGION_TOOLBAR_OPENING_STATE, resolveToolBarGroup, showsFormatRow, showsSurveyRow } from './utils/toolbarRows.js';
@@ -3627,7 +3629,15 @@ export default function App({ devPreviewReturnTab = null }) {
   // Drawboard's Endings; several picked arrows keep the arrow ends pill.
   const lineEndingsInBar = Boolean(bottomToolbarApi && isFeatureOn('line-endings')
     && (bottomToolbarApi.contextTool === 'arrow' || bottomToolbarApi.contextTool === 'line')
-    && (bottomToolbarApi.selectionCount || 0) <= 1);
+    && (bottomToolbarApi.selectionCount || 0) <= 1
+    // A Length draws its own arrows, so it takes no endings.
+    && !bottomToolbarApi.measureMode && !isDimensionMeasure(bottomToolbarApi.selectedMeasure?.mark));
+  // An angle's two arms stay straight.
+  const curveInBar = Boolean(polylineCurve.available && bottomToolbarApi
+    && (bottomToolbarApi.contextTool === 'polyline' || bottomToolbarApi.selectedPolyline)
+    && (bottomToolbarApi.selectedMeasure?.mark
+      ? getMeasureKind(bottomToolbarApi.selectedMeasure.mark) !== 'angle'
+      : bottomToolbarApi.measureMode !== 'angle'));
   const toolbarSlot = (id, render, { canCompact = true, label } = {}) => {
     if (textSettingsSwapped && id !== 'aa') return null;
     if (toolbarPlan.overflow.includes(id)) {
@@ -6139,7 +6149,7 @@ export default function App({ devPreviewReturnTab = null }) {
                 {/* Curve (Nightly, flag 'spline-polyline'): the polyline bends
                     smoothly through its corners. Sets the tool's next lines
                     and, with a polyline picked, turns that one too. */}
-                {polylineCurve.available && (bottomToolbarApi.contextTool === 'polyline' || bottomToolbarApi.selectedPolyline) && toolbarSlot('curve', (compact) => {
+                {curveInBar && toolbarSlot('curve', (compact) => {
                   const picked = bottomToolbarApi.selectedPolyline;
                   const curveOn = picked ? picked.curved : polylineCurve.on;
                   return (
