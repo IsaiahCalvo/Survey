@@ -110,7 +110,7 @@ export function stepPageGlide(glide, now) {
  *   shouldStop()  checked every frame: true stops the glide (a zoom started)
  *   onEnd(reason) 'done' | 'instant' | 'wheel' | 'pointer' | 'touch' |
  *                 'external' | 'zoom' | 'cancel' | 'retarget-instant' |
- *                 'key' (riding a panel only)
+ *                 'key' | 'press' on a control (riding a panel only)
  *   raf / caf / now  injectable clock (tests)
  */
 export function startPageGlide({
@@ -372,7 +372,7 @@ function startPairedShift({
   const listeners = [];
   const listen = (type, reason, options, target = el) => {
     if (typeof target?.addEventListener !== 'function') return;
-    const handler = () => stop(reason);
+    const handler = (event) => stop(typeof reason === 'function' ? reason(event) : reason);
     target.addEventListener(type, handler, options);
     listeners.push([target, type, handler, options]);
   };
@@ -443,7 +443,8 @@ function startPairedShift({
   // While it rides, the scroll position already reads the target. A press or
   // a key anywhere (a zoom button, Ctrl +) settles it first, so whatever it
   // starts reads the page where it is shown.
-  listen('pointerdown', 'pointer', true, el.ownerDocument);
+  // 'press': on a control, not on the page, so nobody has taken hold of it.
+  listen('pointerdown', (event) => (el.contains?.(event?.target) === false ? 'press' : 'pointer'), true, el.ownerDocument);
   listen('keydown', 'key', true, el.ownerDocument);
   frame = raf(tick);
 

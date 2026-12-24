@@ -3345,6 +3345,8 @@ const SVGAnnotationLayerBody = memo(({
     // UX: too few points is NOT a silent discard — keep the draft alive so the
     // user simply keeps clicking instead of losing the corners already placed.
     if (!resolved.ok) return false;
+    // Two points make no angle (KAL-1000): it waits for its third.
+    if (measureMode === 'angle' && resolved.points.length < ANGLE_MEASURE_POINTS) return false;
 
     polyDraftRef.current = null;
     setPolyDraft(null);
@@ -9337,7 +9339,8 @@ const SVGAnnotationLayerBody = memo(({
         });
         const controls = polyDraftFinishControlPoints(polyDraft);
         const canClose = canClosePolyDraft(polyDraft);
-        const canFinish = canFinishPolyDraft(polyDraft);
+        // An Angle ends by itself on its third point, so it has no tick.
+        const canFinish = canFinishPolyDraft(polyDraft) && measureMode !== 'angle';
         const ringR = POLY_FINISH_CONTROL_SCREEN_RADIUS * polyHitScale;
         const hitR = polyDraftRadii.finishHitRadius * polyHitSurfaceScale;
         const tickR = 4.6 * polyHitScale;

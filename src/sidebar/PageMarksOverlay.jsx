@@ -78,7 +78,8 @@ export default function PageMarksOverlay({ pdfDoc, pageNumber, pageAnnotations, 
         height: '100%',
         objectFit: 'contain',
         display: 'block',
-        visibility: painted ? 'visible' : 'hidden',
+        // Painted: no word of its own, so a card whose page is being dragged hides it.
+        visibility: painted ? undefined : 'hidden',
         transform,
         transformOrigin: 'center center',
       }}

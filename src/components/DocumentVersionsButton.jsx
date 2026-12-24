@@ -8,7 +8,7 @@
 import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react';
 import { supabase } from '../supabaseClient';
 import {
-  DOCUMENT_VERSIONS_CHANGED_EVENT, listDocumentVersions, removeDocumentVersion, restoreDocumentVersion, versionDeletedText,
+  DOCUMENT_VERSIONS_CHANGED_EVENT, listDocumentVersions, openCopyInArchive, removeDocumentVersion, restoreDocumentVersion, versionDeletedText,
 } from '../services/documentVersionService.js';
 import { isFeatureOn } from '../featureFlags.js';
 import { createBackoffState } from '../utils/pollingBackoff.js';
@@ -119,7 +119,7 @@ export function useDocumentVersions(documentId, onOpenVersion, onSuperseded = nu
           // Someone else uploaded a new version while this copy was open: say
           // so once; the older-version bar and read-only mode follow from it.
           const isCurrent = list.find((v) => v.id === documentId)?.isCurrent ?? null;
-          if (wasCurrent === true && isCurrent === false && !quiet) {
+          if (wasCurrent === true && isCurrent === false && !quiet && !openCopyInArchive(list, documentId)) {
             showToast('A newer version was uploaded, so this copy is now read-only.', 'info');
           }
           if (isCurrent != null) {

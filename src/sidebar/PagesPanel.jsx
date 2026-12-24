@@ -142,6 +142,28 @@ function SortablePageCard({ id, reducedMotion, fixed = false, children }) {
   return children(sortable);
 }
 
+// The marks on a lifted page: a copy of what its card already painted, so they
+// ride with the page from the drag's first frame.
+function LiftedPageMarks({ card, transform }) {
+  const canvasRef = useRef(null);
+  useLayoutEffect(() => {
+    const from = card?.querySelector('canvas[data-page-marks]');
+    const canvas = canvasRef.current;
+    if (!from?.width || !from.height || !canvas) return;
+    canvas.width = from.width;
+    canvas.height = from.height;
+    canvas.getContext('2d')?.drawImage(from, 0, 0);
+  }, [card]);
+  return (
+    <canvas
+      ref={canvasRef}
+      aria-hidden="true"
+      data-page-drag-marks=""
+      style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'contain', display: 'block', transform, transformOrigin: 'center center', pointerEvents: 'none' }}
+    />
+  );
+}
+
 // The page menu's rows and list: sidebar/PageActionsMenu.jsx and
 // sidebar/pageMenuItems.js (one list, shared with the viewer's page menu).
 
@@ -1622,6 +1644,26 @@ const PagesPanel = ({
     return closestCenter(args);
   }, []);
 
+  // What a screen reader hears of a drag: pages by number, not by card id.
+  const dragSpeech = useMemo(() => {
+    const carried = dragBlock ? dragBlock.pages.length : 1;
+    const what = (item) => (carried > 1 ? `${carried} pages` : `Page ${pageByCardKey.get(item?.id)}`);
+    const place = (over) => sortableIds.indexOf(over?.id) + 1;
+    return {
+      announcements: {
+        onDragStart: ({ active }) => `Picked up page ${pageByCardKey.get(active?.id)}`,
+        onDragOver: ({ active, over }) => (over ? `${what(active)} over place ${place(over)}` : undefined),
+        onDragEnd: ({ active, over }) => (over && over.id !== active.id
+          ? `${what(active)} moved to place ${place(over)}`
+          : `${what(active)} went back`),
+        onDragCancel: ({ active }) => `${what(active)} went back`,
+      },
+      screenReaderInstructions: {
+        draggable: 'Press Enter to pick up the page. Move it with the arrow keys. Press Enter to drop it, or Escape to leave it where it was.',
+      },
+    };
+  }, [pageByCardKey, sortableIds, dragBlock]);
+
   // The lifted page carried by a drag (DragOverlay; owner 2026-10-07: "I just
   // want to be picking up and moving that page"): the page itself - its
   // picture in its own box, raised on the app's lift shadow - placed exactly
@@ -1672,6 +1714,7 @@ const PagesPanel = ({
                 style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'contain', display: 'block', transform: imageTransform, transformOrigin: 'center center', pointerEvents: 'none', WebkitTouchCallout: 'none', WebkitUserDrag: 'none' }}
               />
             ) : null}
+            <LiftedPageMarks card={thumbnailRefs.current[pageNumber]} transform={imageTransform} />
           </div>
           {count > 1 ? <span className="pages-drag-count" aria-label={`${count} pages`}>{count}</span> : null}
         </div>
@@ -1729,6 +1772,7 @@ const PagesPanel = ({
         modifiers={dragModifiers}
         autoScroll={CALM_LIST_AUTO_SCROLL}
         measuring={PAGE_DRAG_MEASURING}
+        accessibility={dragSpeech}
         onDragStart={handleDndStart}
         onDragEnd={handleDndEnd}
         onDragCancel={endDrag}

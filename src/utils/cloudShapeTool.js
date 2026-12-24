@@ -24,3 +24,12 @@ export function isShapeToolButtonActive(id, activeTool, lineBorderStyle) {
   if (id === 'rect') return activeTool === 'rect' && !cloud;
   return activeTool === id;
 }
+
+/**
+ * A cloud just drawn stays picked when V or Pan follows, and the bar then shows
+ * that mark's own style: Cloud with its bump size, not the plain line a tool
+ * switch falls back to.
+ */
+export function pickKeepsCloud(activeTool, pickedLineStyle) {
+  return (activeTool === 'select' || activeTool === 'pan') && pickedLineStyle === 'cloud';
+}
