@@ -1,4 +1,7 @@
 /* Export selected PDF pages to a PDF or PowerPoint deck.
+   `kind` is the Share menu row that opened it: 'pdf', 'pptx', 'onedrive' or
+   'google' (KAL-1001: each has its own row, so the dialog asks for marks and
+   pages only; a drive also asks which file type).
    Marks: annotated (editable), flattened (burned in) or plain (none).
    Pages: every page, this page, pages with marks, or a typed list.
    The same card, head and foot as the PDF tools dialog, so it reads as one
@@ -24,7 +27,6 @@ import MotionPresence from './MotionPresence.jsx';
 import { C } from '../uiPalette';
 import { EXPORT_MARK_MODES, parsePageList } from '../utils/exportPdfModes.js';
 import './PdfToolsDialog.css';
-import ValueSelect from './ValueSelect.jsx';
 import ButtonGroup from './ButtonGroup.jsx';
 import { isFeatureOn } from '../featureFlags.js';
 import './ExportPdfDialog.css';
@@ -37,6 +39,8 @@ import { DriveConnectDialog } from './DriveFilePicker.jsx';
 import { saveToGoogleDrive } from '../services/googleDriveSave.js';
 
 const CLOUD = 'OneDrive / SharePoint';
+const TITLES = { pdf: 'Export PDF', pptx: 'Export PowerPoint', onedrive: 'Save to OneDrive', google: 'Save to Google Drive' };
+const FILE_TYPES = [{ value: 'pdf', label: 'PDF' }, { value: 'pptx', label: 'PowerPoint (.pptx)' }];
 
 // A small page picture for each mark choice: editable marks carry handles,
 // flattened marks are part of the page, plain is the bare drawing.
@@ -100,7 +104,7 @@ function MarkModePreview({ mode }) {
   );
 }
 
-export default function ExportPdfDialog({ open, api, fileName = '', onClose, onSend, graphClient, ensureFreshToken, connectMicrosoft, googleDrive = false }) {
+export default function ExportPdfDialog({ open, kind = 'pdf', api, fileName = '', onClose, graphClient, ensureFreshToken, connectMicrosoft }) {
   const cardRef = useRef(null);
   // #2407: AppShell unmounts this dialog on close, so its scrim plays the exit here.
   const overlayRef = useRef(null);
@@ -116,7 +120,8 @@ export default function ExportPdfDialog({ open, api, fileName = '', onClose, onS
   const [withComments, setWithComments] = useState(false);
   const [restrictOn] = useState(() => isFeatureOn('restrict-editing'));
   const [restrict, setRestrict] = useState(false);
-  const [destination, setDestination] = useState('pdf');
+  // A drive's file type; the other rows name theirs.
+  const [driveType, setDriveType] = useState('pdf');
   const [pending, setPending] = useState(null);
   const [conflict, setConflict] = useState(null);
   // An export waiting for Google to be connected (KAL-916).
@@ -127,7 +132,7 @@ export default function ExportPdfDialog({ open, api, fileName = '', onClose, onS
     if (!open) return;
     setError('');
     setInfo(null);
-    setDestination('pdf');
+    setDriveType('pdf');
     setPending(null);
     setConflict(null);
     setGoogleAsk(null);
@@ -159,11 +164,12 @@ export default function ExportPdfDialog({ open, api, fileName = '', onClose, onS
     : pages === 'current' ? 1
       : pages === 'marked' ? marked.length
         : customCheck?.pages?.length || 0;
-  const powerpoint = destination.startsWith('pptx');
-  const cloud = destination.endsWith('-cloud');
-  const google = destination.endsWith('-google');
+  const cloud = kind === 'onedrive';
+  const google = kind === 'google';
+  const powerpoint = kind === 'pptx' || ((cloud || google) && driveType === 'pptx');
   // Made here and sent on, not downloaded: no comments CSV or lock beside it.
   const remote = cloud || google;
+  const title = TITLES[kind] || TITLES.pdf;
   // Burn marks into the PDF before PowerPoint rasterizes each page.
   const exportMode = powerpoint && mode !== 'plain' ? 'flattened' : mode;
   const modeLabel = { annotated: 'editable marks', flattened: 'marks burned in', plain: 'no marks' }[exportMode] || '';
@@ -244,7 +250,10 @@ export default function ExportPdfDialog({ open, api, fileName = '', onClose, onS
             contentType: exported.contentType,
             title: 'Export PowerPoint',
           });
-          if (outcome !== 'canceled') onClose();
+          if (outcome !== 'canceled') {
+            showToast(`Exported ${exported.fileName}`, 'success');
+            onClose();
+          }
         }
         return;
       }
@@ -342,55 +351,44 @@ export default function ExportPdfDialog({ open, api, fileName = '', onClose, onS
   return (
     <MotionPresence open>
       <div ref={overlayRef} className="pdft-overlay" style={{ background: C.scrim }} onClick={busy ? undefined : onClose}>
-        <div ref={cardRef} role="dialog" aria-modal="true" aria-label="Export PDF" className="pdft-card" onClick={(e) => e.stopPropagation()}>
+        <div ref={cardRef} role="dialog" aria-modal="true" aria-label={title} className="pdft-card" onClick={(e) => e.stopPropagation()}>
           <div className="pdft-head">
             <span className="xpdf-head-icon" aria-hidden="true"><Icon name="document" size={16} /></span>
             <div className="pdft-title">
-              <div className="pdft-h">Export PDF</div>
+              <div className="pdft-h">{title}</div>
               {fileName ? <div className="pdft-sub">{fileName}</div> : null}
             </div>
             <button type="button" className="hub-icon-btn dialog-touch-pad" aria-label="Close" onClick={onClose} disabled={busy}><Icon name="close" size={13} /></button>
           </div>
           <div className="pdft-body xpdf-body">
-            {onSend && <div className="suite-import-actions">
-              <button type="button" className="hub-btn dialog-touch-pad" disabled={busy} onClick={() => onSend('walkthru')}>Send to Walkthru</button>
-              <button type="button" className="hub-btn dialog-touch-pad" disabled={busy} onClick={() => onSend('plot')}>Send to Plot</button>
-            </div>}
-            <div className="xpdf-section">
-              <span className="xpdf-label">Export as</span>
-              <ValueSelect
-                label="Export as"
-                value={destination}
-                disabled={busy}
-                onChange={(value) => { setDestination(value); setError(''); }}
-                options={[
-                  { value: 'pdf', label: 'Download PDF' },
-                  { value: 'pptx', label: 'Download PowerPoint (.pptx)' },
-                  ...(connectMicrosoft ? [
-                    { value: 'pdf-cloud', label: 'Save PDF to OneDrive / SharePoint' },
-                    { value: 'pptx-cloud', label: 'Save PowerPoint to OneDrive / SharePoint' },
-                  ] : []),
-                  ...(googleDrive ? [
-                    { value: 'pdf-google', label: 'Save PDF to Google Drive' },
-                    { value: 'pptx-google', label: 'Save PowerPoint to Google Drive' },
-                  ] : []),
-                ]}
-              />
-            </div>
+            {remote && (
+              <div className="xpdf-section">
+                <span className="xpdf-label" id="export-pdf-type">File type</span>
+                <ButtonGroup
+                  labelledBy="export-pdf-type"
+                  fill
+                  className="xpdf-modes"
+                  value={driveType}
+                  options={FILE_TYPES}
+                  onChange={(value) => { setDriveType(value); setError(''); }}
+                />
+              </div>
+            )}
             <div className="xpdf-section">
               <span className="xpdf-label" id="export-pdf-marks">Marks</span>
               <ButtonGroup
                 labelledBy="export-pdf-marks"
                 fill
                 className="xpdf-modes"
-                value={mode}
-                options={EXPORT_MARK_MODES.map((m) => ({ value: m.id, label: m.label, ariaLabel: `${m.label}. ${m.short}` }))}
+                value={exportMode}
+                // A slide is a picture of the page, so its marks can't stay editable.
+                options={EXPORT_MARK_MODES.filter((m) => !(powerpoint && m.id === 'annotated')).map((m) => ({ value: m.id, label: m.label, ariaLabel: `${m.label}. ${m.short}` }))}
                 onChange={setMode}
               />
               {/* What the chosen way looks like on the page, and what it means. */}
-              <div className="xpdf-mode-detail" data-export-mode-detail={mode}>
-                <MarkModePreview mode={mode} />
-                <p>{powerpoint && exportMode === 'flattened' ? 'Marks are burned into the slides.' : EXPORT_MARK_MODES.find((m) => m.id === mode)?.short}</p>
+              <div className="xpdf-mode-detail" data-export-mode-detail={exportMode}>
+                <MarkModePreview mode={exportMode} />
+                <p>{powerpoint && exportMode === 'flattened' ? 'Marks are burned into the slides.' : EXPORT_MARK_MODES.find((m) => m.id === exportMode)?.short}</p>
               </div>
             </div>
             <div className="xpdf-section">

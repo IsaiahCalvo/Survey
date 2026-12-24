@@ -73,7 +73,7 @@ import { purgeAnnotationDoc } from './services/annotationDocPurge.js';
 import { lockDocument, unlockDocument } from './services/documentLockService.js';
 import { resolveDocumentMetadata } from './services/documentMetadataResolver.js';
 import { perfUpload } from './utils/performanceLogger';
-import { showToast } from './utils/toast';
+import { dismissToast, showToast } from './utils/toast';
 import { isNativeApp } from './utils/proLock.js';
 import { isElectronApp } from './utils/layoutMode.js';
 import { isPurchaseUiHidden } from './utils/accountPlatform';
@@ -2715,20 +2715,42 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
       transferSending.current = false;
     }
   };
+  // The job file itself (.kvjob): what a send uploads and what "Download job
+  // file" saves. readDocument answers for one document (its PDF, marks, survey
+  // items and page places); the default reads the stored copy.
+  const packJobFile = async ({ project, documents: rows, readDocument = null }) => {
+    const [{ exportSurveyJob }, { checklistLabelsFrom }, { readSurveyMedia }, { openAnnotationDoc }, { readPdfPageSizes }, { SUITE_PAGE_LOCATIONS_META_KEY }] = await Promise.all([
+      import('./suite/surveyJobExport.js'),
+      import('./suite/jobReturn.js'),
+      import('./services/surveyMediaService.js'),
+      import('./services/annotationDocSync.js'),
+      import('./suite/walkthruHandoffRun.js'),
+      import('./suite/walkthruHandoff.js'),
+    ]);
+    return exportSurveyJob({
+      project, documents: rows, categoryOf: transferCategory,
+      pageSizes: (pdf) => readPdfPageSizes(pdf, loadPdfjs),
+      checklistLabelOf: checklistLabelsFrom(templates),
+      readMedia: readSurveyMedia,
+      onMediaLeftOut: (sentence) => showToast(sentence, 'warn'),
+      readDocument: readDocument || (async (row) => {
+        const pdf = await downloadFromStorage(row.file_path);
+        if (!pdf) throw new Error(`Could not download ${row.name}.`);
+        const handle = await openAnnotationDoc({ documentId: row.id, supabase, actorUserId: user.id, enableRealtime: false });
+        try {
+          return { pdf, markers: handle.getSurveyMarkers(), annotationsByPage: handle.getByPage(), pageLocations: handle.getMeta(SUITE_PAGE_LOCATIONS_META_KEY) };
+        } finally {
+          await handle.destroy?.();
+        }
+      }),
+    });
+  };
   const buildAndUploadTransfer = async (project, targetApp, { originalFile, documentId, standalone }) => {
     let sourceId = documentId;
     let blob = targetApp === 'plot' && !standalone
       ? await makePlotReturn(project, { file: originalFile, documentId }) : null;
     const fieldChanges = Boolean(blob);
     if (!fieldChanges) {
-      const [{ exportSurveyJob }, { checklistLabelsFrom }, { readSurveyMedia }, { openAnnotationDoc }, { readPdfPageSizes }, { SUITE_PAGE_LOCATIONS_META_KEY }] = await Promise.all([
-        import('./suite/surveyJobExport.js'),
-        import('./suite/jobReturn.js'),
-        import('./services/surveyMediaService.js'),
-        import('./services/annotationDocSync.js'),
-        import('./suite/walkthruHandoffRun.js'),
-        import('./suite/walkthruHandoff.js'),
-      ]);
       let query = supabase.from('documents').select('id,name,file_path')
         .eq('archived', false).order('name');
       query = standalone ? query.is('project_id', null) : query.eq('project_id', project.id);
@@ -2736,28 +2758,39 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
       const { data: rows, error } = await query;
       if (error) throw error;
       if (rows?.length === 1) sourceId = rows[0].id;
-      blob = await exportSurveyJob({
-        project, documents: rows || [], categoryOf: transferCategory,
-        pageSizes: (pdf) => readPdfPageSizes(pdf, loadPdfjs),
-        checklistLabelOf: checklistLabelsFrom(templates),
-        readMedia: readSurveyMedia,
-        onMediaLeftOut: (sentence) => showToast(sentence, 'warn'),
-        readDocument: async (row) => {
-          const pdf = await downloadFromStorage(row.file_path);
-          if (!pdf) throw new Error(`Could not download ${row.name}.`);
-          const handle = await openAnnotationDoc({ documentId: row.id, supabase, actorUserId: user.id, enableRealtime: false });
-          try {
-            return { pdf, markers: handle.getSurveyMarkers(), annotationsByPage: handle.getByPage(), pageLocations: handle.getMeta(SUITE_PAGE_LOCATIONS_META_KEY) };
-          } finally {
-            await handle.destroy?.();
-          }
-        },
-      });
+      blob = await packJobFile({ project, documents: rows || [] });
     }
     return uploadSuiteTransfer({
       client: supabase, projectId: project.id, targetApp, title: project.name, blob, channel: releaseChannel(),
       metadata: { mode: fieldChanges ? 'field-changes' : 'import', ...(sourceId && !fieldChanges ? { sourceId } : {}) },
     });
+  };
+  // Share > Download job file (.kvjob): the open document as one job file, the
+  // same package a send uploads, saved on this computer. `open` is the
+  // document as the viewer has it, so it works with no account and no internet.
+  const jobFileMaking = useRef(false);
+  const downloadJobFile = async (open) => {
+    if (!open || jobFileMaking.current) return;
+    jobFileMaking.current = true;
+    const fileName = `${String(open.name || 'document').replace(/\.pdf$/i, '') || 'document'}.kvjob`;
+    const making = showToast(`Making ${fileName}…`, 'info', { duration: 0 });
+    try {
+      const project = supabaseProjects?.find((row) => row.id === open.projectId) || { id: open.id, name: String(open.name || '').replace(/\.pdf$/i, '') };
+      const blob = await packJobFile({ project, documents: [{ id: open.id, name: open.name }], readDocument: open.read });
+      const { deliverGeneratedFile } = await import('./utils/xfdfExport/deliverFile.js');
+      const saved = await deliverGeneratedFile({
+        data: await blob.arrayBuffer(), fileName, mimeType: 'application/zip', title: 'Download job file', filterName: 'Job files', extensions: ['kvjob'],
+      });
+      dismissToast(making);
+      if (!saved?.canceled) showToast(`Downloaded ${fileName}`, 'success');
+    } catch (error) {
+      dismissToast(making);
+      console.error('[JobFile] download failed', error);
+      showToast(isModuleLoadFailure(error) ? 'Part of Survey could not load. Reload the page and try again.'
+        : error.message || 'Could not make the job file.', 'error');
+    } finally {
+      jobFileMaking.current = false;
+    }
   };
   const sendDocumentTransfer = async (document, app) => {
     if (!document?.id || !user?.id || user.is_anonymous) return;
@@ -3381,6 +3414,7 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
     // button, each opened in a new tab.
     uploadDroppedFiles: handleDroppedFiles,
     sendDocumentTransfer,
+    downloadJobFile,
     // The tab strip's "Rename document" (AppShell) renames through the same
     // path as the home's Rename. Resolves true when it saved.
     renameDocument: hubRenameDocument,

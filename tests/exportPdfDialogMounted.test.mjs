@@ -41,8 +41,10 @@ test('PowerPoint uses flattened marks unless Plain is selected', async () => {
         return { canceled: true };
       },
     };
-    await act(async () => root.render(React.createElement(ExportPdfDialog, {
+    const render = (kind) => act(async () => root.render(React.createElement(ExportPdfDialog, {
+      key: kind,
       open: true,
+      kind,
       api,
       onClose() {},
       graphClient: {},
@@ -54,19 +56,21 @@ test('PowerPoint uses flattened marks unless Plain is selected', async () => {
       await act(async () => element.click());
     }
 
-    async function pickDestination(label) {
-      await click(document.querySelector('.value-select button'));
-      await click([...document.querySelectorAll('[role="option"]')]
-        .find((option) => option.textContent === label));
-    }
-
+    const button = (label) => [...document.querySelectorAll('button')].find((el) => el.textContent === label);
     const exportButton = () => document.querySelector('.xpdf-go');
+    // One Share menu row each: the dialog no longer asks where to.
+    await render('pdf');
+    assert.equal(document.querySelector('.pdft-h').textContent, 'Export PDF');
     await click(exportButton());
-    await pickDestination('Download PowerPoint (.pptx)');
+    await render('pptx');
+    assert.equal(document.querySelector('.pdft-h').textContent, 'Export PowerPoint');
+    assert.equal(button('Annotated'), undefined);
     await click(exportButton());
-    await pickDestination('Save PowerPoint to OneDrive / SharePoint');
+    await render('onedrive');
+    assert.equal(document.querySelector('.pdft-h').textContent, 'Save to OneDrive');
+    await click(button('PowerPoint (.pptx)'));
     await click(exportButton());
-    await click([...document.querySelectorAll('button')].find((button) => button.textContent === 'Plain'));
+    await click(button('Plain'));
     await click(exportButton());
 
     assert.deepEqual(exports, [

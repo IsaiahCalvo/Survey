@@ -129,7 +129,7 @@ for (const phone of PHONES) {
 }
 
 // The Survey panel's "Export data" saved the Excel file without a word, where
-// the viewer's PDF export says "Downloaded <name>": on a phone the download is
+// the viewer's PDF export says "Exported <name>": on a phone the download is
 // easy to miss, so it read as a button that did nothing.
 test.describe('phone Survey export', () => {
   test.use({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, deviceScaleFactor: 2 });
@@ -161,7 +161,7 @@ test.describe('phone Survey export', () => {
     await exportData.tap();
     // The file is named for the project or drawing, not the template (surveyExportBaseName).
     expect((await download).suggestedFilename()).toBe('E2E_Survey_Agent_Drawing_export.xlsx');
-    await expect(page.getByText('Downloaded E2E_Survey_Agent_Drawing_export.xlsx')).toBeVisible();
+    await expect(page.getByText('Exported E2E_Survey_Agent_Drawing_export.xlsx')).toBeVisible();
   });
 });
 
