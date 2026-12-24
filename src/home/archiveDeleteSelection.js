@@ -11,7 +11,7 @@ export function archiveDeleteTitle(items) {
   const parts = [
     projects && countLabel(projects, 'project'),
     templates && countLabel(templates, 'template'),
-    files && countLabel(files, 'file'),
+    files && countLabel(files, 'document'),
   ].filter(Boolean);
   const list = parts.length > 1 ? parts.slice(0, -1).join(', ') + ' and ' + parts.at(-1) : parts[0];
   return `Delete ${list} forever?`;

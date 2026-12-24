@@ -1241,6 +1241,12 @@ export default function ArchiveScreen({
                 <div style={{ marginTop: 'auto', paddingTop: 14, flex: 'none' }}>
                   <div className="section-label">Archived</div>
                   <div style={{ marginTop: 8, fontSize: 12 }}>{archivedDateLabel(previewItem.archivedAt)}</div>
+                  {previewItem.editedAt && (
+                    <>
+                      <div className="section-label" style={{ marginTop: 14 }}>Last edited</div>
+                      <div style={{ marginTop: 8, fontSize: 12 }}>{archivedDateLabel(previewItem.editedAt)}</div>
+                    </>
+                  )}
                   <div className="section-label" style={{ marginTop: 14 }}>Time remaining</div>
                   <div
                     className="nums"

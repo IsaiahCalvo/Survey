@@ -42,7 +42,7 @@ import {
   cloudDocumentSelectionBlock, duplicateSelection, confirmedTransferFiles, deleteDocumentSelection,
   documentDeleteBlock, documentMoreItems, documentRegisterItems, documentSelectionShareBlock,
 } from './documentSelectionShare.js';
-import { canManageDocument, manageSelectionBlock, shareBlockReason } from './documentPermissions.js';
+import { canManageDocument, lockedBlock, manageSelectionBlock, shareBlockReason } from './documentPermissions.js';
 import { activateOrExplain } from '../utils/disabledReasonToast.js';
 import MenuRows from '../components/MenuRows.jsx';
 import MotionPresence from '../components/MotionPresence.jsx';
@@ -827,6 +827,7 @@ export default function DocumentsLedger({
     window.addEventListener('pointermove', onMove);
     return () => window.removeEventListener('pointermove', onMove);
   }, [docDrag]);
+  const moveBlock = (raws) => cloudDocumentSelectionBlock(raws, user?.id) || lockedBlock(raws, 'move');
   const dropDocumentsOnProject = async (ids, project) => {
     setDocDrag(null);
     if (!project?.id || !onMoveCopy) return;
@@ -835,7 +836,7 @@ export default function DocumentsLedger({
       showToast('The document list changed. Select the files again.', 'info');
       return;
     }
-    const reason = cloudDocumentSelectionBlock(list.map((d) => d.raw), user?.id);
+    const reason = moveBlock(list.map((d) => d.raw));
     if (reason) { showToast(reason, 'info'); return; }
     const moving = list.filter((d) => d.raw?.project_id !== project.id);
     if (!moving.length) {
@@ -916,7 +917,7 @@ export default function DocumentsLedger({
     ? documentSelectionShareBlock(selectedRaw, user?.id)
     : documentDeleteBlock(selectedRaw, user?.id);
   const startTransfer = (mode, files = selectedRaw) => {
-    activateOrExplain(cloudDocumentSelectionBlock(files, user?.id), () => setTransfer({ mode, files }));
+    activateOrExplain(mode === 'move' ? moveBlock(files) : cloudDocumentSelectionBlock(files, user?.id), () => setTransfer({ mode, files }));
   };
   const transferFiles = transfer?.files || [];
   const transferProjects = new Set(transferFiles.map((file) => file.project_id ?? null));
@@ -1136,7 +1137,7 @@ export default function DocumentsLedger({
                   onDuplicate={duplicateSelected}
                   onMove={() => startTransfer('move')}
                   onCopy={() => startTransfer('copy')}
-                  can={{ share: selectionBlock('share'), delete: selectionBlock('delete'), move: cloudBlock, copy: cloudBlock, duplicate: duplicate.reason }}
+                  can={{ share: selectionBlock('share'), delete: selectionBlock('delete'), move: moveBlock(selectedRaw), copy: cloudBlock, duplicate: duplicate.reason }}
                   onShare={() => onShare && onShare(selectedRaw)}
                   onDelete={deleteSelected}
                   deleteProps={localOnly ? { label: 'Delete from this device', tooltip: 'Delete from this device' } : undefined}
@@ -1494,6 +1495,7 @@ export default function DocumentsLedger({
       can: {
         share: manageSelectionBlock([d.raw], user?.id, 'share') || true,
         delete: manageSelectionBlock([d.raw], user?.id, 'delete') || true,
+        move: lockedBlock([d.raw], 'move') || true,
       },
     });
   };
@@ -1984,7 +1986,7 @@ export default function DocumentsLedger({
                     <Icon name="download" size={15} color="var(--ink-200)" />Download
                   </button>
                 )}
-                <button type="button" className="hub-menu__item" {...cloudActionProps(() => startTransfer('move'))}>
+                <button type="button" className="hub-menu__item" {...cloudActionProps(() => startTransfer('move'), moveBlock(selectedRaw))}>
                   <Icon name="moveTo" size={15} color="var(--ink-200)" />Move to project…
                 </button>
                 <button type="button" className="hub-menu__item" {...cloudActionProps(() => startTransfer('copy'))}>
@@ -2239,6 +2241,9 @@ export default function DocumentsLedger({
       count={transferFiles.length}
       onConfirm={async (destId, mode) => {
         const files = confirmedTransferFiles(transferFiles, docOrder);
+        // The dialog can turn a Copy into a Move.
+        const locked = mode === 'move' ? lockedBlock(files, 'move') : null;
+        if (locked) throw new Error(locked);
         await onMoveCopy?.(files, destId, mode);
         clearSel();
       }}
@@ -2278,7 +2283,7 @@ export default function DocumentsLedger({
             ...(onPdfTools ? [{ label: 'Merge into one PDF', reason: cloudBlock, onClick: () => onPdfTools(selectedRaw, 'merge') }] : []),
             ...(canDownloadSelection ? [{ label: 'Download', reason: cloudBlock, onClick: () => downloadDocuments(selectedRaw) }] : []),
             { label: 'Share', reason: selectionBlock('share'), onClick: () => onShare && onShare(selectedRaw) },
-            { label: 'Move to project…', reason: cloudBlock, onClick: () => startTransfer('move') },
+            { label: 'Move to project…', reason: moveBlock(selectedRaw), onClick: () => startTransfer('move') },
             { label: 'Copy to project…', reason: cloudBlock, onClick: () => startTransfer('copy') },
             { label: `Delete ${docMenu.ids.length} documents${localOnly ? ' from this device' : ''}`, danger: true, reason: selectionBlock('delete'), onClick: deleteSelected },
           ] : [
@@ -2306,7 +2311,7 @@ export default function DocumentsLedger({
             ] : []),
             { label: 'Share', reason: manageSelectionBlock([doc.raw], user?.id, 'share'), onClick: () => onShare && onShare([doc.raw]) },
             ...(onMoveCopy ? [
-              { label: 'Move to project…', reason: cloudDocumentSelectionBlock([doc.raw], user?.id), onClick: () => startTransfer('move', [doc.raw]) },
+              { label: 'Move to project…', reason: moveBlock([doc.raw]), onClick: () => startTransfer('move', [doc.raw]) },
               { label: 'Copy to project…', reason: cloudDocumentSelectionBlock([doc.raw], user?.id), onClick: () => startTransfer('copy', [doc.raw]) },
             ] : []),
             {
@@ -2347,7 +2352,7 @@ export default function DocumentsLedger({
         <SheetDetailsDialog
           name={d.name}
           info={infoById.get(d.id)}
-          canRename={canManageDoc(d.raw)}
+          renameBlock={manageSelectionBlock([d.raw], user?.id, 'rename') && (lockedBlock([d.raw], 'rename') || 'Only the owner can rename this drawing.')}
           canEdit={canManageDoc(d.raw) || d.raw?.my_role !== 'viewer'}
           onSave={(value) => saveSheetDetails(d, value)}
           onClose={() => setDetailsTarget(null)}

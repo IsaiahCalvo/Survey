@@ -95,6 +95,7 @@ function baseItem(type, row, now) {
     projectId: null,
     projectName: null,
     archiveGroupId: row.archive_group_id || null,
+    editedAt: toIso(row.updated_at),
     ...dates,
     children: [],
     childCount: 0,

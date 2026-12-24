@@ -47,7 +47,7 @@ import { preloadedComponent } from '../utils/preloadedComponent';
 import { listProjectCollaboratorsForProjects, listProjectPeopleNames } from '../services/projectInviteService';
 import { MoveCopyModal, RenameModal } from './BulkModals';
 import { PROJECT_NAME_MAX } from './projectNameRules.js';
-import { manageSelectionBlock } from './documentPermissions.js';
+import { lockedBlock, manageSelectionBlock } from './documentPermissions.js';
 import DragRearrangeHandle from '../reorder/DragRearrangeHandle';
 import { SortableRearrangeList, SortableRearrangeRow } from '../reorder/SortableRearrangeList';
 import { pickByIds } from './selectionById';
@@ -167,7 +167,7 @@ const orderByStoredIds = (rows, storedIds = []) => {
 const manageCan = (files, project, userId) => {
   const ok = files.every((f) => canManageProjectFile(f, project, userId));
   const reason = ok ? true : 'Only the uploader or project owner can do this';
-  return { delete: reason, share: files.length > 1 ? 'Share one document at a time' : reason };
+  return { delete: ok ? lockedBlock(files, 'delete') || true : reason, move: lockedBlock(files, 'move') || true, share: files.length > 1 ? 'Share one document at a time' : reason };
 };
 
 // A line between groups of rows in a long desktop menu (the project and file
@@ -1026,6 +1026,9 @@ export default function ProjectsFolderTree({
     const targets = pickByIds(openFiles, docIds);
     const ids = new Set(targets.map((d) => d.id));
     if (ids.size === 0) return;
+    // The dialog can turn a Copy into a Move.
+    const locked = mode === 'move' ? lockedBlock(targets, 'move') : null;
+    if (locked) throw new Error(locked);
     if (onMoveCopyDocuments) {
       await onMoveCopyDocuments(targets, destId, mode);
       setSelFiles(new Set());
@@ -1295,7 +1298,7 @@ export default function ProjectsFolderTree({
       onCopy: canTransfer ? () => openMoveCopy([f], 'copy') : undefined,
       onShare: onShareDocument ? () => onShareDocument([f]) : undefined,
       onDelete: inOpen ? () => deleteFiles([f.id]) : (onDeleteDocuments ? () => onDeleteDocuments([f]) : undefined),
-      can: { share: manage, delete: manage },
+      can: { share: manage, delete: manage === true ? lockedBlock([f], 'delete') || true : manage, move: lockedBlock([f], 'move') || true },
     });
   };
   const renderMobileFileRow = (f, keyPrefix = 'mobile-file', dragHandle = null, siblingNames = null) => {
@@ -2686,7 +2689,7 @@ export default function ProjectsFolderTree({
               ] : []),
               ...(onShareDocument ? [{ label: 'Share', reason: canManage ? null : noManageTitle, onClick: () => onShareDocument([f]) }] : []),
               ...(canTransferOpenFiles ? [
-                { label: 'Move to project…', onClick: () => openMoveCopy([f], 'move') },
+                { label: 'Move to project…', reason: lockedBlock([f], 'move'), onClick: () => openMoveCopy([f], 'move') },
                 { label: 'Copy to project…', onClick: () => openMoveCopy([f], 'copy') },
               ] : []),
               {
@@ -2695,7 +2698,7 @@ export default function ProjectsFolderTree({
                 onClick: () => onLockDocument && onLockDocument(f),
               },
               ...(offline.menuItem(f) ? [offline.menuItem(f)] : []),
-              { label: 'Delete', danger: true, reason: canManage ? null : noManageTitle, onClick: () => deleteFiles([fileMenu.id]) },
+              { label: 'Delete', danger: true, reason: canManage ? lockedBlock([f], 'delete') : noManageTitle, onClick: () => deleteFiles([fileMenu.id]) },
             ]}
           />
         );

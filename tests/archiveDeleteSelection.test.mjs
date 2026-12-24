@@ -14,8 +14,8 @@ const items = [doc, project, template];
 test('the permanent delete title names one thing and counts several; the message owns up to a project\'s files', () => {
   assert.equal(archiveDeleteTitle([doc]), 'Delete “Front” forever?');
   assert.equal(archiveDeleteTitle([project]), 'Delete “Hall” forever?');
-  assert.equal(archiveDeleteTitle([doc, { ...doc, id: 'back' }]), 'Delete 2 files forever?');
-  assert.equal(archiveDeleteTitle(items), 'Delete 1 project, 1 template and 1 file forever?');
+  assert.equal(archiveDeleteTitle([doc, { ...doc, id: 'back' }]), 'Delete 2 documents forever?');
+  assert.equal(archiveDeleteTitle(items), 'Delete 1 project, 1 template and 1 document forever?');
   assert.match(deleteForeverMessage([{ ...project, children: [] }]), /All archived files in the project go too, including files archived separately/);
 });
 

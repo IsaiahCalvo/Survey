@@ -63,7 +63,7 @@ test('hover and press are states.css section 5 values: 108% / 92%, 120ms / 80ms'
   // No separate 112% / 88% transform for them: both older glyph rules skip them.
   assert.doesNotMatch(states, /^\s*\.section-icon-btn[^{]*\{[^}]*scale\((1\.12|0\.88)\)/m);
   assert.match(states, /\.survey-hub \[data-glyph-only\]:not\(\.hero-swatch\):not\(\.section-icon-btn\)[^{]*:hover:not\(:active\) > \* \{\s*transform: scale\(1\.12\);/);
-  assert.match(states, /\[data-glyph-only\]:where\(:not\([^)]*\.section-icon-btn\)\):not\(:disabled\):active > \* \{ transform: scale\(0\.88\); \}/);
+  assert.match(states, /\[data-glyph-only\]:where\(:not\([^)]*\.section-icon-btn, \.documents-preview-share\)\):not\(:disabled\):active > \* \{ transform: scale\(0\.88\); \}/);
 });
 
 test('every list header with Select / Add uses the shared icon, never a word', () => {
@@ -91,9 +91,9 @@ test('every list header with Select / Add uses the shared icon, never a word', (
 
 test('select-mode action row: All, Duplicate, Move, Copy, Share, Delete - one component (owner 2026-10-02)', () => {
   // Order and icons live in SectionIconButton.jsx only.
-  assert.match(component, /duplicate: 'duplicate',\s*move: 'moveTo',\s*copy: 'copy',\s*share: 'share',\s*delete: 'trash',/);
+  assert.match(component, /duplicate: 'duplicate',\s*move: 'moveTo',\s*copy: 'copy',\s*share: 'share',\s*(?:\/\/[^\n]*\s*)?restore: 'undo',\s*delete: 'trash',/);
   const order = [...component.matchAll(/\{ key: '(\w+)', label: '(\w+)', handler: '(\w+)' \}/g)].map((m) => m[2]);
-  assert.deepEqual(order, ['Duplicate', 'Move', 'Copy', 'Share', 'Delete']);
+  assert.deepEqual(order, ['Duplicate', 'Move', 'Copy', 'Share', 'Restore', 'Delete']);
   // "All" is the one word, on the same button: 13px / 500, same 28px box.
   assert.match(component, /word=\{allSelected \? 'None' : 'All'\}/);
   assert.match(css, /\.section-icon-btn__word \{[^}]*font-size: 13px;[^}]*font-weight: 500;/);
