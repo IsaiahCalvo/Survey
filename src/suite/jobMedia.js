@@ -31,24 +31,35 @@ export function markerMedia(marker, { suiteId, markerId }) {
     });
 }
 
-/** Puts the files in the job file. Never fails the send: `left` says what stayed out. */
-export async function packMedia({ zip, media, read, room }) {
+/**
+ * Puts the files in the job file. Never fails the send: `left` says what stayed out.
+ * `some` takes the ones that fit; without it they go all together or not at all.
+ */
+export async function packMedia({ zip, media, read, room, some = false }) {
   const nothing = { packed: [], left: 'Photos and videos were left out: with them the job is over 150 MB.' };
   const total = media.reduce((sum, { ref }) => sum + (Number(ref.size) || 0), 0);
-  if (total > room) return nothing;
+  if (total > room && !some) return nothing;
   const files = [];
   let bytes = 0;
   let unread = 0;
+  let over = 0;
   for (const { ref, ...record } of media) {
+    if (some && bytes + (Number(ref.size) || 0) > room) { over += 1; continue; }
     const blob = await Promise.resolve().then(() => read(ref)).catch(() => null);
     if (!blob?.size) { unread += 1; continue; }
+    if (bytes + blob.size > room) {
+      if (!some) return nothing;
+      over += 1;
+      continue;
+    }
     bytes += blob.size;
-    if (bytes > room) return nothing;
     files.push([record, await blob.arrayBuffer()]);
   }
   for (const [record, data] of files) zip.file(record.file, data);
-  return {
-    packed: files.map(([record]) => record),
-    left: unread ? `${unread} ${unread === 1 ? 'photo or video' : 'photos or videos'} could not be read, so ${unread === 1 ? 'it was' : 'they were'} left out.` : '',
-  };
+  const thing = (n) => (some ? (n === 1 ? 'photo' : 'photos') : n === 1 ? 'photo or video' : 'photos or videos');
+  const said = [
+    over ? `${over} ${thing(over)} did not fit in one send, so ${over === 1 ? 'it was' : 'they were'} left out.` : '',
+    unread ? `${unread} ${thing(unread)} could not be read, so ${unread === 1 ? 'it was' : 'they were'} left out.` : '',
+  ];
+  return { packed: files.map(([record]) => record), left: said.filter(Boolean).join(' ') };
 }

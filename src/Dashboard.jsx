@@ -2742,20 +2742,22 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
 
   // What the field changed in a Plot job's Sheets, or null when none of these documents came from Plot.
   const makePlotReturn = async (project, { file, documentId }) => {
-    const [ret, { openAnnotationDoc }, { readPdfPageSizes }] = await Promise.all([
+    const [ret, { openAnnotationDoc }, { readPdfPageSizes }, { readSurveyMedia }] = await Promise.all([
       import('./suite/plotReturn.js'),
       import('./services/annotationDocSync.js'),
       import('./suite/walkthruHandoffRun.js'),
+      import('./services/surveyMediaService.js'),
     ]);
+    const photos = { readMedia: readSurveyMedia, onMediaLeftOut: (sentence) => showToast(sentence, 'warn') };
     const readPageSizes = (pdf) => readPdfPageSizes(pdf, loadPdfjs);
     const picked = file ? await (await import('./suite/jobPackage.js')).openJobFile(file) : null;
     const documents = await ret.readReturnDocuments({
       client: supabase, projectId: project.id, documentId,
       openDoc: (id) => openAnnotationDoc({ documentId: id, supabase, actorUserId: user.id, enableRealtime: false }),
     });
-    if (picked) return ret.plotReturnFromFile({ ...picked, documents, libraryOf: transferCategory, templates, readPageSizes });
+    if (picked) return ret.plotReturnFromFile({ ...picked, size: file.size, documents, libraryOf: transferCategory, templates, readPageSizes, ...photos });
     return ret.buildPlotReturn({
-      client: supabase, projectId: project.id, documents, libraryOf: transferCategory, templates,
+      client: supabase, projectId: project.id, documents, libraryOf: transferCategory, templates, ...photos,
       pageSizesOf: async (doc) => {
         const pdf = await downloadFromStorage(doc.filePath);
         if (!pdf) throw new Error(`Could not download ${doc.name}.`);
