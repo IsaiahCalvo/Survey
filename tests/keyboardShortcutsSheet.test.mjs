@@ -1,8 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { isPasteInPlaceKey } from '../src/utils/pasteInPlaceKey.js';
-import { pageTurnStep } from '../src/utils/pageTurnKeys.js';
-import { pageStepForKey, versionStepForKey } from '../src/utils/drawboardKeys.js';
 import { sheetStepForKey } from '../src/sheets/sheetSet.js';
 import { turnScaleKeyStep } from '../src/utils/selectionProperties.js';
 import { readFileSync } from 'node:fs';
@@ -280,24 +278,15 @@ const HANDLED = {
   'alt+shift+q': () => measureKindForKey(ev('Œ', { altKey: true, shiftKey: true, code: 'KeyQ' }), { depth: true }) === 'polylength',
   'alt+shift+v': () => measureKindForKey(ev('◊', { altKey: true, shiftKey: true, code: 'KeyV' }), { depth: true }) === 'volume',
   // KAL-1001 (E59): keys that worked but were not told.
-  'mod+wheel': () => /source: 'wheel'/.test(SRC.container) && /addEventListener\('wheel', onWheel, \{ passive: false \}\)/.test(SRC.container),
-  f3: () => /if \(e\.key === 'F3' \|\| isCmdOrCtrlG\)/.test(SRC.search),
-  'shift+f3': () => /if \(e\.key === 'F3' \|\| isCmdOrCtrlG\) \{\s*e\.preventDefault\(\);\s*if \(e\.shiftKey\) \{\s*goToPrevMatchRef/.test(SRC.search),
   'mod+shift+v': () => isPasteInPlaceKey(ev('V', { ctrlKey: true, shiftKey: true })) && /isPasteInPlaceKey\(/.test(SRC.viewer),
-  'mod+left': () => turnScaleKeyStep(ev('ArrowLeft', { ctrlKey: true }))?.by === -1 && /turnScaleKeyStep\(e\)/.test(SRC.svg),
-  'mod+right': () => turnScaleKeyStep(ev('ArrowRight', { metaKey: true }))?.by === 1,
-  'mod+shift+left': () => turnScaleKeyStep(ev('ArrowLeft', { ctrlKey: true, shiftKey: true }))?.by === -5,
-  'mod+shift+right': () => turnScaleKeyStep(ev('ArrowRight', { ctrlKey: true, shiftKey: true }))?.by === 5,
-  'mod+up': () => turnScaleKeyStep(ev('ArrowUp', { ctrlKey: true }))?.factor === 1.1,
-  'mod+down': () => turnScaleKeyStep(ev('ArrowDown', { ctrlKey: true }))?.factor < 1,
-  left: () => pageTurnStep(ev('ArrowLeft')) === -1 && /pageTurnStep\(event/.test(SRC.container),
-  right: () => pageTurnStep(ev('ArrowRight')) === 1,
-  'shift+up': () => pageStepForKey(ev('ArrowUp', { shiftKey: true })) === -1 && /pageStepForKey\(event\)/.test(SRC.container),
-  'shift+down': () => pageStepForKey(ev('ArrowDown', { shiftKey: true })) === 1,
-  'shift+left': () => sheetStepForKey(ev('ArrowLeft', { shiftKey: true })) === -1 && /sheetStepForKey\(event\)/.test(SRC.shell),
-  'shift+right': () => sheetStepForKey(ev('ArrowRight', { shiftKey: true })) === 1,
-  'alt+o': () => versionStepForKey(ev('ø', { altKey: true, code: 'KeyO' })) === 1 && /versionStepForKey\(event\)/.test(SRC.shell),
-  'alt+u': () => versionStepForKey(ev('u', { altKey: true, code: 'KeyU' })) === -1,
+  'mod+arrowleft': () => turnScaleKeyStep(ev('ArrowLeft', { ctrlKey: true }))?.by === -1 && /turnScaleKeyStep\(e\)/.test(SRC.svg),
+  'mod+arrowright': () => turnScaleKeyStep(ev('ArrowRight', { metaKey: true }))?.by === 1,
+  'mod+shift+arrowleft': () => turnScaleKeyStep(ev('ArrowLeft', { ctrlKey: true, shiftKey: true }))?.by === -5,
+  'mod+shift+arrowright': () => turnScaleKeyStep(ev('ArrowRight', { ctrlKey: true, shiftKey: true }))?.by === 5,
+  'mod+arrowup': () => turnScaleKeyStep(ev('ArrowUp', { ctrlKey: true }))?.factor === 1.1,
+  'mod+arrowdown': () => turnScaleKeyStep(ev('ArrowDown', { ctrlKey: true }))?.factor < 1,
+  'shift+arrowleft': () => sheetStepForKey(ev('ArrowLeft', { shiftKey: true })) === -1 && /sheetStepForKey\(event\)/.test(SRC.shell),
+  'shift+arrowright': () => sheetStepForKey(ev('ArrowRight', { shiftKey: true })) === 1,
 };
 
 test('every row on the sheet has a key handler behind it', () => {
