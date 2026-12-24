@@ -41,8 +41,6 @@ import {
   writeCachedPdf,
 } from './walkthruPdfCache.js';
 
-import { uprightSpot } from './walkMarkup.js';
-
 export { buildWalkthruPdfCacheKey, clearWalkthruPdfCache };
 
 const WALKTHRU_SCHEMA = 'walkthru';
@@ -575,38 +573,27 @@ function parsePageIndex(value) {
 }
 
 /**
- * A live walk's nodes counted from each page with no turn, as Survey reads
- * them. Walkthru counts from the page as its PDF is saved: a sheet saved
- * sideways (/Rotate) put every device in the wrong place (KAL-1000).
- * `turnOf(pageIndex)` is the turn saved in the PDF for a page of the walk.
+ * The turn (/Rotate) saved in the PDF for each page of a live walk. Walkthru
+ * saves a Node counted from the page with no turn, as Survey reads it, but a
+ * drawn mark from the page as it shows. On a sheet saved sideways the marks
+ * would land in the wrong place without it (KAL-1000).
  */
-async function uprightNodes({ blob, floorId, assetId, pageOrder, nodes, loadPdfLib = () => import('pdf-lib') }) {
+async function savedTurns({ blob, floorId, assetId, pageOrder, loadPdfLib = () => import('pdf-lib') }) {
   let turns = [];
   try {
     const { PDFDocument } = await loadPdfLib();
     const doc = await PDFDocument.load(new Uint8Array(await blob.arrayBuffer()), { ignoreEncryption: true, updateMetadata: false });
     turns = doc.getPages().map((page) => page.getRotation()?.angle || 0);
   } catch {
-    // A PDF that can't be read here is sent as it is, as before.
+    // A PDF that can't be read here is taken as saved upright.
   }
   const same = (a, b) => String(a).toLowerCase() === String(b).toLowerCase();
   const added = (Array.isArray(pageOrder) ? pageOrder : []).filter((entry) => entry && same(entry.floorId, floorId)
     && (!assetId || !entry.assetId || same(entry.assetId, assetId)));
-  const turnOf = (pageIndex) => {
+  return (pageIndex) => {
     if (pageIndex < turns.length) return turns[pageIndex] || 0;
     const entry = added.find((each) => parsePageIndex(each.pageIndex) === pageIndex);
     return entry && entry.blank !== true && Number.isInteger(entry.sourcePageIndex) ? turns[entry.sourcePageIndex] || 0 : 0;
-  };
-  if (!turns.some(Boolean)) return { nodes, turnOf };
-  return {
-    turnOf,
-    nodes: (nodes || []).map((node) => {
-      const turn = parsePageIndex(node?.page_index) === null ? 0 : turnOf(Number(node.page_index));
-      const [x, y] = [Number(node?.x_pct), Number(node?.y_pct)];
-      if (!turn || node.x_pct == null || node.y_pct == null || !Number.isFinite(x) || !Number.isFinite(y)) return node;
-      const spot = uprightSpot({ x, y }, turn);
-      return { ...node, x_pct: spot.x, y_pct: spot.y };
-    }),
   };
 }
 
@@ -911,22 +898,21 @@ export async function sendWalkToProject({
       ? floor.pageLocations
       : walkPageLocations.filter((loc) => loc?.floor_id === floor.id);
     const assetId = asset.id ?? floor.active_asset_id ?? null;
-    // A job file's spots already count from the page with no turn.
-    const upright = hasCustomDownload ? null : await uprightNodes({ blob, floorId: floor.id, assetId, pageOrder: walkPageOrder, nodes: floor.nodes });
     const marks = (!hasCustomDownload && drawnMarks?.rowsOf(floor.id)) || [];
     const ordered = await applyWalkFloorPageOrder({
       blob,
       floorId: floor.id,
       assetId,
       pageOrder: walkPageOrder,
-      nodes: [...(upright?.nodes ?? floor.nodes ?? []), ...marks],
+      nodes: marks.length ? [...(floor.nodes || []), ...marks] : floor.nodes,
       pageLocations: rawFloorLocations,
     });
     const isMark = (row) => row?.stroke !== undefined;
     const prepared = { ...ordered, nodes: ordered.nodes.filter((row) => !isMark(row)) };
     if (marks.length) {
+      const turnOf = await savedTurns({ blob, floorId: floor.id, assetId, pageOrder: walkPageOrder });
       const drawn = await drawnMarks.place({
-        floorId: floor.id, blob: ordered.blob, rows: ordered.nodes.filter(isMark), before: marks, turnOf: upright.turnOf,
+        floorId: floor.id, blob: ordered.blob, rows: ordered.nodes.filter(isMark), before: marks, turnOf,
       });
       prepared.blob = drawn.blob;
       floor = { ...floor, markups: drawn.markups };

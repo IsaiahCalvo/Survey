@@ -66,7 +66,7 @@ async function arrive({ marks = rows, cutWith = cut } = {}) {
     walk: {
       walk: { id: 'w1', name: 'Walk' }, nodeTypes: [{ id: 'cam', name: 'Camera' }],
       pageOrder: [{ floorId: 'f1', pageIndex: 0 }, { floorId: 'f1', pageIndex: 1, hidden: true }, { floorId: 'f1', pageIndex: 2 }],
-      floors: [{ id: 'f1', name: 'Plan', asset: { format: 'pdf', storage_path: 'plan.pdf' }, nodes: [{ id: 'n1', page_index: 0, x_pct: 0.25, y_pct: 0.1, node_type_id: 'cam', title: 'C-1', suite_device_id: 's1' }] }],
+      floors: [{ id: 'f1', name: 'Plan', asset: { format: 'pdf', storage_path: 'plan.pdf' }, nodes: [{ id: 'n1', page_index: 0, x_pct: 0.1, y_pct: 0.75, node_type_id: 'cam', title: 'C-1', suite_device_id: 's1' }] }],
     },
     template: { entities: [], modules: [{ id: 'm1', categories: [{ id: 'c1', name: 'Camera' }] }] }, moduleId: 'm1', categoryFor: { cam: 'c1' },
     drawnMarks: walkDrawnMarks(marks, { cut: cutWith }), importMarkups: importJobMarkups,
@@ -115,6 +115,7 @@ test('marks and devices land where they were on a sheet saved sideways', async (
   const { byPage, markers } = await arrive();
   const rect = byPage[1].objects.find((mark) => mark.type === 'Rect' && !mark.data.link);
   assert.deepEqual([rect.left, rect.top, rect.width, rect.height].map(Math.round), [40, 120, 80, 240]);
+  // Walkthru saves a Node from the page with no turn: 0.1, 0.75 shows at 0.25, 0.1.
   const [marker] = markers;
   const { x, y, width, height } = marker.bounds;
   assert.deepEqual([x + width / 2, y + height / 2].map(Math.round), [100, 60]);
