@@ -3456,6 +3456,8 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
     uploadDroppedFiles: handleDroppedFiles,
     sendDocumentTransfer,
     downloadJobFile,
+    // The account menu of an open document: the same window, over it.
+    openConnectedStorage: () => setSuiteImport({ storageOnly: true }),
     // The tab strip's "Rename document" (AppShell) renames through the same
     // path as the home's Rename. Resolves true when it saved.
     renameDocument: hubRenameDocument,

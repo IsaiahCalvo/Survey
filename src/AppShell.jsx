@@ -1517,11 +1517,6 @@ export default function App({ devPreviewReturnTab = null }) {
   // Settings opens over the document from here, since Home's own Settings
   // sits under the viewer.
   const [docSettingsOpen, setDocSettingsOpen] = useState(false);
-  const docAccountChrome = useMemo(() => ({
-    user: user?.id && !user.is_anonymous ? { id: user.id, name: user.user_metadata?.full_name || user.name || user.email, email: user.email } : null,
-    onSettings: () => setDocSettingsOpen(true),
-    onSignOut: () => { setDocSettingsOpen(false); return authSignOut && authSignOut(); },
-  }), [user, authSignOut]);
   // Guest links (flag 'guest-links'): /?guest=<secret>
   // opens one shared document without an account (guest/GuestLinkGate.jsx).
   const [guestLinksEnabled, setGuestLinksEnabled] = useState(() => isFeatureOn('guest-links'));
@@ -1551,6 +1546,17 @@ export default function App({ devPreviewReturnTab = null }) {
   const guestJoinPending = Boolean(guestLinksEnabled && guestLinkToken && !user && !guestChoseSignIn);
   const proLocked = useProLock();
   const { showAuthModal, setShowAuthModal, handleDismiss, authPromptDismissed } = useOptionalAuth();
+  const docAccountChrome = useMemo(() => ({
+    user: user?.id && !user.is_anonymous ? { id: user.id, name: user.user_metadata?.full_name || user.name || user.email, email: user.email } : null,
+    onSettings: () => setDocSettingsOpen(true),
+    onConnectedStorage: () => dashboardRef.current?.openConnectedStorage(),
+    onSignOut: () => { setDocSettingsOpen(false); return authSignOut && authSignOut(); },
+    // No account (KAL-1001): the Guest face and its menu stand here too, as on
+    // Home. Not while the saved sign-in is still being read, and not for a
+    // person on a guest link, who has a badge of their own.
+    guest: !user && !authLoading,
+    onSignIn: () => { setDocSettingsOpen(false); setShowAuthModal(true); },
+  }), [user, authLoading, authSignOut, setShowAuthModal]);
 
   // Template refetch for PDFViewer
   const { refetch: refetchTemplates } = useTemplates();
@@ -7046,9 +7052,9 @@ export default function App({ devPreviewReturnTab = null }) {
 
       {/* #2346: Settings from the document's account menu. AccountSettings
           draws its own fixed page with a close button. */}
-      {docSettingsOpen && user && !user.is_anonymous && (
+      {docSettingsOpen && !authLoading && !user?.is_anonymous && (
         <Suspense fallback={null}>
-          <AccountSettings isOpen onClose={() => setDocSettingsOpen(false)} />
+          <AccountSettings isOpen onClose={() => setDocSettingsOpen(false)} onSignIn={docAccountChrome.onSignIn} />
         </Suspense>
       )}
 

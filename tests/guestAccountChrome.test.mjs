@@ -71,3 +71,12 @@ test('authenticated account menu identifies the exact app build without a global
   assert.match(HUB_SHELL, /typeof __BUILD_STAMP__ !== 'undefined'/);
   assert.match(HUB_CSS, /\.survey-hub \.profile-menu-build-footer\s*\{[^}]*justify-content:\s*space-between;/s);
 });
+
+test('an open document shows the Guest face and its menu too, not a bare dot', () => {
+  const shell = read('../src/AppShell.jsx');
+  const rail = read('../src/PDFSidebar.jsx');
+  assert.match(shell, /guest: !user && !authLoading/);
+  assert.match(shell, /onConnectedStorage: \(\) => dashboardRef\.current\?\.openConnectedStorage\(\)/);
+  assert.match(shell, /docSettingsOpen && !authLoading && !user\?\.is_anonymous/);
+  assert.match(rail, /accountChrome\.user \|\| \(accountChrome\.guest \? GUEST_FACE : null\)/);
+});
