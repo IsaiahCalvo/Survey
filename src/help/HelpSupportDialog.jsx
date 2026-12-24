@@ -1,8 +1,8 @@
 // "Help & support" (Nightly flag 'help-menu'): a short start guide, what to
-// do when a page is stuck, links to the site's help pages, and the version.
+// do when a page is stuck, links to the help and legal pages, and the version.
 import DialogCard from '../components/DialogCard.jsx';
 import { C } from '../uiPalette';
-import { HELP_LINKS, START_STEPS, TROUBLE_TIPS, helpLinkUrl, versionLine } from './helpSupport.js';
+import { HELP_LINKS, START_STEPS, TROUBLE_TIPS, versionLine } from './helpSupport.js';
 
 const VERSION = typeof __APP_VERSION__ !== 'undefined' ? __APP_VERSION__ : '';
 const BUILD = typeof __BUILD_STAMP__ !== 'undefined' ? __BUILD_STAMP__ : '';
@@ -48,7 +48,7 @@ export default function HelpSupportDialog({ open, onClose, onShortcuts = null })
       <div style={heading}>More help</div>
       <div style={{ display: 'grid', gap: 6 }}>
         {HELP_LINKS.map((link) => (
-          <a key={link.id} href={helpLinkUrl(link)} target="_blank" rel="noopener noreferrer" style={linkRow} data-help-link={link.id}>
+          <a key={link.id} href={link.url} target="_blank" rel="noopener noreferrer" style={linkRow} data-help-link={link.id}>
             <span style={{ fontWeight: 600 }}>{link.label}</span>
             <span style={{ fontSize: 11, color: C.muted }}>{link.note}</span>
           </a>

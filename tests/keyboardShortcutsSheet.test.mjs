@@ -1,5 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { isPasteInPlaceKey } from '../src/utils/pasteInPlaceKey.js';
+import { sheetStepForKey } from '../src/sheets/sheetSet.js';
+import { turnScaleKeyStep } from '../src/utils/selectionProperties.js';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -23,7 +26,6 @@ import { pageStepForKey, versionStepForKey } from '../src/utils/drawboardKeys.js
 import { pageTurnStep } from '../src/utils/pageTurnKeys.js';
 import { isFocusModeKey } from '../src/utils/focusMode.js';
 import { isTypingTarget, nudgeDeltaForKey } from '../src/utils/annotationFamilyRules.js';
-import { turnScaleKeyStep } from '../src/utils/selectionProperties.js';
 import { isAnnotationSnapFree, isSnapFreeModifier } from '../src/utils/snapGuides.js';
 
 // KAL-444: the keyboard shortcuts sheet must tell the truth in both
@@ -166,13 +168,6 @@ const HANDLED = {
   'mod+y': () => isRedoKeyEvent(ev('y', { metaKey: true })) && isRedoKeyEvent(ev('y', { ctrlKey: true })),
   arrows: () => ['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].every((k) => nudgeDeltaForKey(ev(k)) !== null),
   // Flag 'turn-scale-keys': one mark or several turn and grow with these.
-  'mod+arrowleft': () => turnScaleKeyStep(ev('ArrowLeft', { ctrlKey: true }))?.by === -1,
-  'mod+arrowright': () => turnScaleKeyStep(ev('ArrowRight', { ctrlKey: true }))?.by === 1,
-  'mod+shift+arrowleft': () => turnScaleKeyStep(ev('ArrowLeft', { ctrlKey: true, shiftKey: true }))?.by === -5,
-  'mod+shift+arrowright': () => turnScaleKeyStep(ev('ArrowRight', { ctrlKey: true, shiftKey: true }))?.by === 5,
-  'mod+arrowup': () => turnScaleKeyStep(ev('ArrowUp', { metaKey: true }))?.factor > 1,
-  'mod+arrowdown': () => turnScaleKeyStep(ev('ArrowDown', { metaKey: true }))?.factor < 1,
-  'mod+shift+v': () => /pasteInPlaceKeyOn/.test(SRC.viewer) && /pasteFamilyInPlaceRef\.current/.test(SRC.viewer),
   'shift+arrows': () => {
     const small = nudgeDeltaForKey(ev('ArrowRight'));
     const large = nudgeDeltaForKey(ev('ArrowRight', { shiftKey: true }));
@@ -237,11 +232,13 @@ const HANDLED = {
   // Visio's Ctrl / Cmd + drag to copy, and Photoshop's Alt + right-drag (Mac:
   // Control + Option + drag) for the width and opacity.
   'mod+drag': () => /const copyDrop = moveDrag && !ds\.orbitBase/.test(SRC.interaction)
-    && /onCopyDragDropRef\.current\(\{ indices: \[moveIndex\] \}/.test(SRC.interaction),
+    && /onCopyDragDropRef\.current\(\{ indices: \[moveIndex\] \}/.test(SRC.interaction)
+    && /ctrlLassoOn/.test(SRC.interaction),
   'alt+right-drag': () => /if \(event\.button === 2\) return true;/.test(read('src/utils/brushAdjustGesture.js')),
   'ctrl+alt+drag': () => /return event\.button === 0 && event\.ctrlKey === true;/.test(read('src/utils/brushAdjustGesture.js')),
   'alt+click': () => /if \(e\.altKey\) \{\s*setSelectedIds\(\(previous\) => \{\s*const next = new Set\(previous\);\s*next\.delete\(index\)/.test(SRC.interaction),
-  'mod+a': () => /\(event\.metaKey \|\| event\.ctrlKey\) && !event\.altKey && !event\.shiftKey && String\(event\.key\)\.toLowerCase\(\) === 'a'/.test(SRC.pages),
+  'mod+a': () => /\(event\.metaKey \|\| event\.ctrlKey\) && !event\.altKey && !event\.shiftKey && String\(event\.key\)\.toLowerCase\(\) === 'a'/.test(SRC.pages)
+    && /if \(key === 'a' && !e\.shiftKey[\s\S]{0,400}selectAllOnPage\(page\)/.test(SRC.viewer),
   'mod+p': () => /const isP = e\.key === 'p'/.test(SRC.viewer) && /openPanel\('window keydown'\)/.test(SRC.viewer),
   'mod+shift+p': () => /openPanel\('window keydown shift', \{ withMarkup: true \}\)/.test(SRC.viewer),
   // Desktop app only: the menu accelerator, and a renderer that listens.
@@ -278,6 +275,18 @@ const HANDLED = {
     && /measureKindForKey\(e, \{ depth: measureDepthEnabled \}\)/.test(SRC.viewer),
   'alt+shift+p': () => measureKindForKey(ev('∏', { altKey: true, shiftKey: true, code: 'KeyP' })) === 'perimeter',
   'alt+shift+a': () => measureKindForKey(ev('Å', { altKey: true, shiftKey: true, code: 'KeyA' })) === 'area',
+  'alt+shift+q': () => measureKindForKey(ev('Œ', { altKey: true, shiftKey: true, code: 'KeyQ' }), { depth: true }) === 'polylength',
+  'alt+shift+v': () => measureKindForKey(ev('◊', { altKey: true, shiftKey: true, code: 'KeyV' }), { depth: true }) === 'volume',
+  // KAL-1001 (E59): keys that worked but were not told.
+  'mod+shift+v': () => isPasteInPlaceKey(ev('V', { ctrlKey: true, shiftKey: true })) && /isPasteInPlaceKey\(/.test(SRC.viewer),
+  'mod+arrowleft': () => turnScaleKeyStep(ev('ArrowLeft', { ctrlKey: true }))?.by === -1 && /turnScaleKeyStep\(e\)/.test(SRC.svg),
+  'mod+arrowright': () => turnScaleKeyStep(ev('ArrowRight', { metaKey: true }))?.by === 1,
+  'mod+shift+arrowleft': () => turnScaleKeyStep(ev('ArrowLeft', { ctrlKey: true, shiftKey: true }))?.by === -5,
+  'mod+shift+arrowright': () => turnScaleKeyStep(ev('ArrowRight', { ctrlKey: true, shiftKey: true }))?.by === 5,
+  'mod+arrowup': () => turnScaleKeyStep(ev('ArrowUp', { ctrlKey: true }))?.factor === 1.1,
+  'mod+arrowdown': () => turnScaleKeyStep(ev('ArrowDown', { ctrlKey: true }))?.factor < 1,
+  'shift+arrowleft': () => sheetStepForKey(ev('ArrowLeft', { shiftKey: true })) === -1 && /sheetStepForKey\(event\)/.test(SRC.shell),
+  'shift+arrowright': () => sheetStepForKey(ev('ArrowRight', { shiftKey: true })) === 1,
 };
 
 test('every row on the sheet has a key handler behind it', () => {
@@ -312,7 +321,7 @@ test('the rows the old sheet got wrong stay off it', () => {
 const UNLISTED_CHORDS = {
   'mod+shift+y': 'a harmless extra spelling of Redo (Cmd/Ctrl+Y with Shift held)',
   'mod+shift+d': 'developer debug overlay',
-  'ctrl+shift+v': 'developer switch between the SVG and canvas renderers',
+  'ctrl+shift+v': 'developer switch between the SVG and canvas renderers (dev builds with paste in place off)',
   'mod+shift+l': 'support: save a diagnostic log (also File > Save log in the desktop app)',
 };
 
@@ -356,7 +365,6 @@ const KEY_ALIASES = {
 /** Keys compared against on purpose with no row of their own, and why. */
 const UNLISTED_KEYS = {
   Shift: 'the modifier itself (held during a counter drag or a nudge burst)',
-  F3: 'Windows-style spelling of Next / Previous match (Cmd/Ctrl+G is listed)',
   Home: 'moves within an open menu, not a document key',
   End: 'moves within an open menu, not a document key',
   ContextMenu: 'the keyboard\'s own context-menu key, opening a right-click menu',

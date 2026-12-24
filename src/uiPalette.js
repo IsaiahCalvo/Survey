@@ -11,8 +11,7 @@
 // only ever reach React inline styles. Do NOT feed one to a canvas 2D context,
 // to Fabric, or to a PDF export path — a var() string fails silently there.
 //
-// The scrim is the app's one modal scrim (KAL-62); always pair it with
-// backdropFilter: 'blur(8px)'.
+// The scrim is the app's one modal scrim (KAL-62), plain with no blur.
 export const C = Object.freeze({
   scrim: 'var(--overlay-scrim)',
   bg: 'var(--surface-1)',

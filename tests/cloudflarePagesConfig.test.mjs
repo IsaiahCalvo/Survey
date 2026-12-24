@@ -72,7 +72,7 @@ test('Cloudflare Pages middleware serves /privacy and /terms cleanly (no Pretty-
       },
     },
   };
-  for (const host of ['https://kalvoe.com', 'https://surveytool.app']) {
+  for (const host of ['https://kalvoe.com']) {
     for (const [p, snippet] of [['/privacy', 'Privacy Policy'], ['/privacy.html', 'Privacy Policy'], ['/terms', 'Terms of Service'], ['/terms.html', 'Terms of Service']]) {
       const res = await middleware({
         request: new Request(`${host}${p}`),
@@ -84,6 +84,19 @@ test('Cloudflare Pages middleware serves /privacy and /terms cleanly (no Pretty-
       assert.equal(res.headers.get('Content-Security-Policy'), MARKETING_CSP, `${host}${p} CSP`);
     }
   }
+
+  // KAL-1001 (E99): one legal text for the suite. Survey's own addresses send
+  // people to kalvoe.com, as Walkthru and Plot do, in one step and never back.
+  for (const host of ['https://survey.kalvoe.com', 'https://surveytool.app']) {
+    for (const p of ['/privacy', '/privacy.html', '/terms', '/terms.html']) {
+      const res = await middleware({ request: new Request(`${host}${p}`), env: prettyAssets, next: async () => new Response('not called', { status: 500 }) });
+      assert.equal(res.status, 301, `${host}${p}`);
+      assert.equal(res.headers.get('location'), `https://kalvoe.com${p.replace('.html', '')}`, `${host}${p}`);
+    }
+  }
+  // Google Play's form links to the account deletion page: it stays here.
+  const deletion = await middleware({ request: new Request('https://survey.kalvoe.com/delete-account'), env: prettyAssets, next: async () => new Response('deletion page', { status: 200 }) });
+  assert.equal(await deletion.text(), 'deletion page');
 
   // #1846: legacy .html marketing URLs redirect cleanly instead of falling through to SPA.
   for (const [from, to] of [['/pricing.html', '/pricing'], ['/welcome.html', '/welcome'], ['/features.html', '/features'], ['/devices.html', '/devices'], ['/faq.html', '/faq']]) {

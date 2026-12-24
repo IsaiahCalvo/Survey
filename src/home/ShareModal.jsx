@@ -4,8 +4,8 @@
  *   - Roles are exactly Viewer | Editor | Owner. Default is Viewer.
  *   - One role selector controls BOTH the link role and the email role
  *     (per "Final locked permission preferences"). The displayed sentence
- *     explicitly names the effective role: "Anyone with this invite link can
- *     join as <Role>".
+ *     explicitly names the effective role: "The first person to open this link
+ *     joins as <role>".
  *   - Only owners may create invites.
  *   - Free-tier users cannot create invite emails or invite links — block before
  *     send with a clear upgrade prompt.
@@ -183,7 +183,8 @@ export default function ShareModal({
         ? `This share dialog needs a target ${noun} id. Select the ${noun} and share from there.`
         : '');
 
-  const explicitLinkText = `Anyone with this invite link can join as ${role.toLowerCase()}.`;
+  // A link is used up by the first person who joins; each Copy link makes a new one.
+  const explicitLinkText = `The first person to open this link joins as ${role.toLowerCase()}. Copy a new link for each person.`;
   const freeNote = freeInviteNote(role);
   const inviteLinkText = explicitLinkText + freeNote;
 
@@ -279,7 +280,6 @@ export default function ShareModal({
       style={{
         position: 'fixed', inset: 0, background: C.scrim,
         ...(visibleBox ? { bottom: 'auto', top: visibleBox.top, height: visibleBox.height } : null),
-        backdropFilter: 'blur(8px)', WebkitBackdropFilter: 'blur(8px)',
         display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 1300,
         fontFamily: 'var(--font-ui)',
       }}

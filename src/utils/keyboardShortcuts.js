@@ -73,6 +73,7 @@ export const SHORTCUT_SECTIONS = [
       { chords: ['home'], label: 'First page' },
       { chords: ['end'], label: 'Last page' },
       { chords: ['arrowleft', 'arrowright', 'shift+arrowup', 'shift+arrowdown'], label: 'Previous or next page, with nothing selected', flag: 'page-turn-keys' },
+      { chords: ['shift+arrowleft', 'shift+arrowright'], label: 'Previous or next sheet of a project, with nothing selected', flag: 'sheet-set-view' },
       // Owner 2026-10-22: snapping had no switch anyone could find.
       { chords: ['shift+s'], label: 'Turn snapping on or off' },
     ],
@@ -90,20 +91,21 @@ export const SHORTCUT_SECTIONS = [
     items: [
       { chords: ['mod+z'], label: 'Undo' },
       { chords: ['mod+shift+z', 'mod+y'], label: 'Redo' },
+      { chords: ['mod+a'], label: 'Select all on page' },
       { chords: ['mod+c'], label: 'Copy' },
       { chords: ['mod+x'], label: 'Cut' },
       { chords: ['mod+v'], label: 'Paste at the pointer' },
       { chords: ['mod+shift+v'], label: 'Paste in place', flag: 'paste-in-place-key' },
-      { chords: ['mod+a'], label: 'Select all on page' },
       { chords: ['mod+d'], label: 'Duplicate' },
       // Visio: let go with the key still down and a copy lands there.
       { chords: ['mod+drag'], label: 'Drag a copy' },
       { chords: ['delete', 'backspace'], label: 'Delete' },
       { chords: ['arrows'], label: 'Nudge' },
       { chords: ['shift+arrows'], label: 'Nudge 10×' },
-      { chords: ['mod+arrowleft', 'mod+arrowright'], label: 'Turn 1°', flag: 'turn-scale-keys' },
-      { chords: ['mod+shift+arrowleft', 'mod+shift+arrowright'], label: 'Turn 5°', flag: 'turn-scale-keys' },
-      { chords: ['mod+arrowup', 'mod+arrowdown'], label: 'Bigger or smaller', flag: 'turn-scale-keys' },
+      { chords: ['mod+arrowleft', 'mod+arrowright'], label: 'Turn 1° left or right', flag: 'turn-scale-keys' },
+      { chords: ['mod+shift+arrowleft', 'mod+shift+arrowright'], label: 'Turn 5° left or right', flag: 'turn-scale-keys' },
+      { chords: ['mod+arrowup'], label: 'Make 10% bigger', flag: 'turn-scale-keys' },
+      { chords: ['mod+arrowdown'], label: 'Make 10% smaller', flag: 'turn-scale-keys' },
       { chords: ['mod+]'], label: 'Bring forward' },
       { chords: ['mod+shift+]'], label: 'Bring to front' },
       { chords: ['mod+['], label: 'Send backward' },
@@ -119,6 +121,7 @@ export const SHORTCUT_SECTIONS = [
       // UX: was "Cycle Window, Crossing, and Fence" — Space has toggled only
       // Window and Crossing (for the box and the lasso alike) since Fence left.
       { chords: ['space'], label: 'While dragging: switch Window / Crossing' },
+      { chords: ['mod+drag'], label: 'From an empty spot: pick with a lasso', flag: 'ctrl-lasso' },
       { chords: ['alt+drag'], label: 'Move, resize or turn without snapping' },
     ],
   },
@@ -136,6 +139,8 @@ export const SHORTCUT_SECTIONS = [
       { chords: ['alt+shift+l'], label: 'Length', flag: 'measure-keys' },
       { chords: ['alt+shift+p'], label: 'Perimeter', flag: 'measure-keys' },
       { chords: ['alt+shift+a'], label: 'Area', flag: 'measure-keys' },
+      { chords: ['alt+shift+q'], label: 'Polylength', flag: 'measure-depth' },
+      { chords: ['alt+shift+v'], label: 'Volume', flag: 'measure-depth' },
     ],
   },
   {

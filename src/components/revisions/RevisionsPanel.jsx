@@ -1661,8 +1661,6 @@ export default function RevisionsPanel({
         // blur, so a cascade-restore confirm carries the same weight as every
         // other dialog rather than a flat black dim.
         background: 'var(--overlay-scrim)',
-        backdropFilter: 'blur(8px)',
-        WebkitBackdropFilter: 'blur(8px)',
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'center',

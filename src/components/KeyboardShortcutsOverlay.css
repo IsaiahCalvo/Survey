@@ -46,7 +46,8 @@
   display: inline-block;
   color: var(--text-3);
 }
-.keyboard-shortcuts-sheet :is(h2, h3, p, .shortcut-row-label) { user-select: none; }
+.shortcut-key-or { font-size: 12px; color: var(--text-3); }
+.keyboard-shortcuts-sheet :is(h2, h3, p, .shortcut-row-label, .shortcut-key-or) { user-select: none; }
 
 /* More rows past an edge: that edge fades out (KeyboardShortcutsOverlay.jsx). */
 .keyboard-shortcuts-sheet [data-shortcuts-scroll] {

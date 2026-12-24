@@ -7,7 +7,8 @@
  * text or the list of pressed buttons. Messages and stacks are scrubbed of
  * emails, file names, long ids and URL query strings before they are sent.
  * At most MAX_PER_PAGE reports go out per page load; the server caps the
- * overall rate as well.
+ * overall rate as well. "Send usage statistics" off (Settings -> Privacy)
+ * keeps every note on the device, as in Walkthru and Plot.
  */
 import { DEDUPE_MS, markCrashReportsSent, onCrashRecorded, readCrashReports } from './crashLog.js';
 
@@ -102,11 +103,12 @@ export function toReport(record, { win, userAgent, robot = false } = {}) {
 /**
  * Start sending. `supabase` is the app client; returns a stop function.
  * Each record waits until crashLog.js can no longer fold repeats into it, so
- * the count that goes out is final. `now`, `storage`, `win`, `userAgent` and
+ * the count that goes out is final. `maySend` is asked before each one. `now`, `storage`, `win`, `userAgent` and
  * `schedule` are for tests.
  */
 export function installCrashReporter(supabase, {
   now = () => Date.now(), storage, win, userAgent, schedule = (fn, ms) => setTimeout(fn, ms),
+  maySend = () => true,
 } = {}) {
   if (!supabase?.rpc) return () => {};
   // Test robots (Playwright, other WebDriver runs) close pages mid-use on
@@ -126,6 +128,7 @@ export function installCrashReporter(supabase, {
     const record = readCrashReports(storage).find((r) => r.id === id);
     if (stopped || !record || record.sentAt || sent >= MAX_PER_PAGE) return;
     if (robot && !ROBOT_KINDS.has(record.kind)) return;
+    if (!maySend()) return;
     sent += 1;
     try {
       const { data, error } = await supabase.rpc('report_client_error', toReport(record, { win, userAgent, robot }));

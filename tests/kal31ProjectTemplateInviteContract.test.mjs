@@ -170,7 +170,7 @@ test('ShareModal routes project/template kinds to the right service (no Phase-A 
   match(src, /roleNamesHighToLow\(\)\.slice\(\)\.reverse\(\)/);
   match(src, /Free plan accounts cannot create invite links/);
   match(src, /'No link yet'/);
-  match(src, /Anyone with this invite link can join as/);
+  match(src, /The first person to open this link joins as/);
 });
 
 test('InviteAcceptPage resolves tokens across document → project → template', () => {

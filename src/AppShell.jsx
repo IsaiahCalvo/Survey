@@ -30,8 +30,9 @@ import { useDriveSyncBack } from './hooks/useDriveSyncBack.js';
 import OlderVersionBar from './components/OlderVersionBar.jsx';
 import { requestMarkCommentsFocus } from './services/markCommentsFocus.js';
 import { OPEN_VIEWER_SHARE_EVENT } from './utils/viewerShare.js';
-import { HOME_DOWNLOAD_EVENT } from './utils/homeDownload.js';
-import { OPEN_EXPORT_PDF_EVENT } from './utils/exportPdfModes.js';
+import { OPEN_EXPORT_PDF_EVENT, PRINT_DOCUMENT_EVENT } from './utils/exportPdfModes.js';
+import { shareMenuRows } from './utils/shareMenuRows.js';
+import { driveIcon, drivePlace } from './utils/driveLinks.js';
 import { PageGridMenu } from './components/PageGridSettings';
 import { PaperOverlayGlyph, PaperOverlayMenu } from './components/PaperOverlayMenu.jsx';
 import ViewStripMenu from './components/ViewStripMenu.jsx';
@@ -191,7 +192,7 @@ import { isGroupButtonLit } from './utils/toolSetupStep.js';
 import { viewToggleWord } from './utils/viewCardLayout.js';
 import { pendingInviteRedirect } from './utils/pendingInvite.js';
 import { useProLock } from './hooks/useProLock.js';
-import { ASK_SIGN_IN_EVENT } from './utils/proLock.js';
+import { ASK_SIGN_IN_EVENT, isNativeApp } from './utils/proLock.js';
 import { formatPageTotal } from './utils/pageTotalLabel.js';
 import { requestTemplateEditor } from './home/templateEditorRequest';
 import SheetSetBar from './sheets/SheetSetBar.jsx';
@@ -1517,11 +1518,6 @@ export default function App({ devPreviewReturnTab = null }) {
   // Settings opens over the document from here, since Home's own Settings
   // sits under the viewer.
   const [docSettingsOpen, setDocSettingsOpen] = useState(false);
-  const docAccountChrome = useMemo(() => ({
-    user: user?.id && !user.is_anonymous ? { id: user.id, name: user.user_metadata?.full_name || user.name || user.email, email: user.email } : null,
-    onSettings: () => setDocSettingsOpen(true),
-    onSignOut: () => { setDocSettingsOpen(false); return authSignOut && authSignOut(); },
-  }), [user, authSignOut]);
   // Guest links (flag 'guest-links'): /?guest=<secret>
   // opens one shared document without an account (guest/GuestLinkGate.jsx).
   const [guestLinksEnabled, setGuestLinksEnabled] = useState(() => isFeatureOn('guest-links'));
@@ -1551,6 +1547,17 @@ export default function App({ devPreviewReturnTab = null }) {
   const guestJoinPending = Boolean(guestLinksEnabled && guestLinkToken && !user && !guestChoseSignIn);
   const proLocked = useProLock();
   const { showAuthModal, setShowAuthModal, handleDismiss, authPromptDismissed } = useOptionalAuth();
+  const docAccountChrome = useMemo(() => ({
+    user: user?.id && !user.is_anonymous ? { id: user.id, name: user.user_metadata?.full_name || user.name || user.email, email: user.email } : null,
+    onSettings: () => setDocSettingsOpen(true),
+    onConnectedStorage: () => dashboardRef.current?.openConnectedStorage(),
+    onSignOut: () => { setDocSettingsOpen(false); return authSignOut && authSignOut(); },
+    // No account (KAL-1001): the Guest face and its menu stand here too, as on
+    // Home. Not while the saved sign-in is still being read, and not for a
+    // person on a guest link, who has a badge of their own.
+    guest: !user && !authLoading,
+    onSignIn: () => { setDocSettingsOpen(false); setShowAuthModal(true); },
+  }), [user, authLoading, authSignOut, setShowAuthModal]);
 
   // Template refetch for PDFViewer
   const { refetch: refetchTemplates } = useTemplates();
@@ -2282,37 +2289,15 @@ export default function App({ devPreviewReturnTab = null }) {
     };
     if (!inFront) handleTabClick(tabId);
   };
-  // Download from Home (Nightly 'home-download', utils/homeDownload.js): the
-  // row opens its document; the export waits for that document's viewer. The
-  // pending download names the document, since its tab may not exist yet.
-  useEffect(() => {
-    if (!isFeatureOn('home-download')) return undefined;
-    const onHomeDownload = (event) => {
-      const documentId = event?.detail?.documentId;
-      if (!documentId) return;
-      const openTab = tabsRef.current.find((t) => persistableDocumentId(t) === documentId);
-      pendingTabDownloadRef.current = {
-        documentId,
-        // An already-open document keeps its viewer (and its api) when it is
-        // brought up again; a new one must wait for a fresh api.
-        staleApi: openTab && !openTab.restorePending ? null : bottomToolbarApiRef.current,
-        wasLoaded: Boolean(openTab && !openTab.restorePending),
-        at: Date.now(),
-      };
-    };
-    window.addEventListener(HOME_DOWNLOAD_EVENT, onHomeDownload);
-    return () => window.removeEventListener(HOME_DOWNLOAD_EVENT, onHomeDownload);
-  }, []);
   useEffect(() => {
     const pending = pendingTabDownloadRef.current;
     if (!pending) return;
-    const pendingTabId = pending.tabId
-      ?? tabs.find((t) => persistableDocumentId(t) === pending.documentId)?.id;
-    if (Date.now() - pending.at > 30000 || (pending.tabId && !tabs.some((t) => t.id === pending.tabId))) {
+    const pendingTabId = pending.tabId;
+    if (Date.now() - pending.at > 30000 || !tabs.some((t) => t.id === pendingTabId)) {
       pendingTabDownloadRef.current = null;
       return;
     }
-    if (!pendingTabId || activeTabId !== pendingTabId || currentView !== 'viewer') return;
+    if (activeTabId !== pendingTabId || currentView !== 'viewer') return;
     const api = bottomToolbarApi;
     if (!api || api === pending.staleApi || typeof api.exportAnnotatedPdf !== 'function' || !(api.numPages > 0)) return;
     pendingTabDownloadRef.current = null;
@@ -2882,7 +2867,9 @@ export default function App({ devPreviewReturnTab = null }) {
   }
   const chipTabJustSwitched = ((globalThis.performance?.now?.() ?? Date.now()) - chipTabSwitchRef.current.at) < CHIP_TAB_SWITCH_STILL_MS;
   // The phone header opens the shared export dialog with an event.
-  const [exportPdfDialogOpen, setExportPdfDialogOpen] = useState(false);
+  // What the export dialog was opened for: 'pdf', 'pptx', 'onedrive' or
+  // 'google' (the Share menu's rows, utils/shareMenuRows.js); null is closed.
+  const [exportPdfDialogKind, setExportPdfDialogKind] = useState(null);
   // Share from inside a document (Drawboard PDF Pro trial audit 2026-11-09:
   // Drawboard shares from its viewer top bar; Survey only from Home). The
   // owner gets Manage access, anyone else the plain Share dialog, as on Home.
@@ -2920,7 +2907,7 @@ export default function App({ devPreviewReturnTab = null }) {
     return () => window.removeEventListener(OPEN_VIEWER_SHARE_EVENT, open);
   }, [viewerShareEnabled]);
   useEffect(() => {
-    const open = () => setExportPdfDialogOpen(true);
+    const open = () => setExportPdfDialogKind('pdf');
     window.addEventListener(OPEN_EXPORT_PDF_EVENT, open);
     return () => window.removeEventListener(OPEN_EXPORT_PDF_EVENT, open);
   }, []);
@@ -2992,6 +2979,50 @@ export default function App({ devPreviewReturnTab = null }) {
     enabled: driveSyncEnabled && Boolean(user?.id),
     exportBytes: exportDriveBytes,
   });
+
+  // The Share menu's rows, the same on the desktop top bar and the phone rail.
+  // With no account, a row that needs one opens the sign-in box; a guest from
+  // a link (anonymous) can't share, send or save to a drive, so has no row.
+  const shareGuest = Boolean(user?.is_anonymous);
+  const withAccount = (run) => (shareGuest ? null : (user?.id ? run : stableShowAuthModal));
+  const sendOpenDocument = (app) => {
+    const id = persistableDocumentId(activeTab);
+    const row = id ? documents.find((doc) => String(doc.id) === String(id)) : null;
+    if (!row) {
+      showToast('This file is only on this device. Save it to your account, then send it.', 'warn');
+      return;
+    }
+    dashboardRef.current?.sendDocumentTransfer(row, app);
+  };
+  const surveyHasItems = (() => {
+    const template = rightRailApi?.pdfFile === activeTab?.file ? rightRailApi?.selectedTemplate : null;
+    const moduleIds = new Set((template?.modules || template?.spaces || []).map((module) => module.id));
+    return moduleIds.size > 0 && Object.values(rightRailApi?.surveyMarkers || {}).some((marker) => moduleIds.has(marker?.moduleId));
+  })();
+  const exportReady = typeof bottomToolbarApi?.exportPdfWithOptions === 'function';
+  const shareRows = shareMenuRows({
+    share: viewerShareEnabled && (activeShareDocId || !user?.id) ? withAccount(openViewerShare) : null,
+    sendWalkthru: withAccount(() => sendOpenDocument('walkthru')),
+    sendPlot: withAccount(() => sendOpenDocument('plot')),
+    exportPdf: exportReady ? () => setExportPdfDialogKind('pdf') : null,
+    // The phone apps have no print window.
+    print: isNativeApp() ? null : () => window.dispatchEvent(new CustomEvent(PRINT_DOCUMENT_EVENT)),
+    exportPptx: exportReady ? () => setExportPdfDialogKind('pptx') : null,
+    exportXlsx: surveyHasItems && rightRailApi?.handleExportSurveyToExcel
+      ? () => { if (!proLocked('excel')) rightRailApi.handleExportSurveyToExcel(); } : null,
+    exportXfdf: bottomToolbarApi?.exportXfdf,
+    exportZip: bottomToolbarApi?.exportReviewBundle,
+    pdfTools: openPdfToolsForActiveTab,
+    saveOneDrive: exportReady ? withAccount(() => setExportPdfDialogKind('onedrive')) : null,
+    saveGoogle: exportReady ? withAccount(() => setExportPdfDialogKind('google')) : null,
+    driveSync: driveSync.enabled && driveSync.link ? () => setDriveSyncCardOpen(true) : null,
+    jobFile: typeof bottomToolbarApi?.readForJobFile === 'function' ? () => dashboardRef.current?.downloadJobFile?.({
+      id: persistableDocumentId(activeTab) || activeTab?.file?.id || activeTab?.id,
+      name: activeTab?.name || activeTab?.file?.name || '',
+      projectId: activeTab?.file?.projectId ?? null,
+      read: bottomToolbarApi.readForJobFile,
+    }) : null,
+  }, driveSync.link ? { driveSync: { label: `Sync to ${drivePlace(driveSync.link)}…`, icon: driveIcon(driveSync.link) } } : {});
 
   // Page grid spacing (Survey Nightly only, beta flag 'grid-settings').
   const [gridSettingsEnabled] = useState(() => isFeatureOn('grid-settings'));
@@ -4603,38 +4634,7 @@ export default function App({ devPreviewReturnTab = null }) {
                   glyphSize={CHROME_GLYPH}
                   triggerProps={{ 'data-toolbar-export': activeSpaceForChip ? undefined : 'true', 'data-viewer-share': 'true' }}
                   tooltip={chromeTip('Share or export', 'below')}
-                  items={[
-                    activeShareDocId && user?.id && !user.is_anonymous
-                      ? { label: 'Share…', icon: 'share', title: 'Invite people or copy a link to this document.', onSelect: openViewerShare }
-                      : null,
-                    typeof bottomToolbarApi.exportPdfWithOptions === 'function'
-                      ? {
-                        separatorBefore: true,
-                        label: 'Export PDF…',
-                        icon: 'download',
-                        title: 'Annotated, flattened or plain, and which pages.',
-                        onSelect: () => setExportPdfDialogOpen(true),
-                      }
-                      : { separatorBefore: true, label: 'Export annotated PDF', icon: 'download', onSelect: bottomToolbarApi.exportAnnotatedPdf },
-                    {
-                      label: 'Export annotations (XFDF)',
-                      icon: 'download',
-                      title: 'Your marks in a separate file for Acrobat or Bluebeam. Your PDF stays the same.',
-                      onSelect: bottomToolbarApi.exportXfdf,
-                    },
-                    {
-                      label: 'Export review package (ZIP)',
-                      icon: 'download',
-                      title: 'Your marks, a log of changes and page pictures in one ZIP file. Your PDF stays the same.',
-                      onSelect: bottomToolbarApi.exportReviewBundle,
-                    },
-                    {
-                      label: 'PDF tools…',
-                      icon: 'document',
-                      title: 'Merge, split, compress, make searchable and more. The result is saved as a new document.',
-                      onSelect: openPdfToolsForActiveTab,
-                    },
-                  ].filter(Boolean)}
+                  items={shareRows}
                 />
               ) : (
               <>
@@ -4663,7 +4663,7 @@ export default function App({ devPreviewReturnTab = null }) {
                       label: 'Export PDF…',
                       icon: 'download',
                       title: 'Annotated, flattened or plain, and which pages.',
-                      onSelect: () => setExportPdfDialogOpen(true),
+                      onSelect: () => setExportPdfDialogKind('pdf'),
                     }
                     : { label: 'Export annotated PDF', icon: 'download', onSelect: bottomToolbarApi.exportAnnotatedPdf },
                   {
@@ -6479,7 +6479,7 @@ export default function App({ devPreviewReturnTab = null }) {
                 onOpenPanel={openMobileDocumentPanel}
                 onAuxPanelStateChange={setMobileAuxPanel}
                 auxCloseRequestKey={mobileAuxCloseRequestKey}
-                canShare={Boolean(activeShareDocId && user?.id && !user.is_anonymous)}
+                shareRows={shareRows}
                 versions={documentVersions.shown
                   ? { label: `Versions (v${documentVersions.open.versionNumber} of ${documentVersions.versions.length})`, onOpen: documentVersions.showList }
                   : null}
@@ -7063,9 +7063,9 @@ export default function App({ devPreviewReturnTab = null }) {
 
       {/* #2346: Settings from the document's account menu. AccountSettings
           draws its own fixed page with a close button. */}
-      {docSettingsOpen && user && !user.is_anonymous && (
+      {docSettingsOpen && !authLoading && !user?.is_anonymous && (
         <Suspense fallback={null}>
-          <AccountSettings isOpen onClose={() => setDocSettingsOpen(false)} />
+          <AccountSettings isOpen onClose={() => setDocSettingsOpen(false)} onSignIn={docAccountChrome.onSignIn} />
         </Suspense>
       )}
 
@@ -7148,21 +7148,16 @@ export default function App({ devPreviewReturnTab = null }) {
       {hideMarksEnabled && allMarksHidden && Boolean(isViewerVisible) && (
         <MarksHiddenChip />
       )}
-      {exportPdfDialogOpen && (
+      {exportPdfDialogKind && (
         <ExportPdfDialog
-          open={exportPdfDialogOpen && Boolean(bottomToolbarApi?.exportPdfWithOptions)}
+          open={Boolean(exportPdfDialogKind && bottomToolbarApi?.exportPdfWithOptions)}
+          kind={exportPdfDialogKind || 'pdf'}
           api={bottomToolbarApi}
           graphClient={graphClient}
           ensureFreshToken={ensureFreshToken}
           connectMicrosoft={msLogin}
-          googleDrive={Boolean(user?.id && !user.is_anonymous)}
           fileName={activeTab?.name || activeTab?.file?.name || ''}
-          onSend={user?.id && !user.is_anonymous && documents.some((row) => row.id === persistableDocumentId(activeTab)) ? (app) => {
-            const row = documents.find((doc) => doc.id === persistableDocumentId(activeTab));
-            setExportPdfDialogOpen(false);
-            dashboardRef.current?.sendDocumentTransfer(row, app);
-          } : null}
-          onClose={() => setExportPdfDialogOpen(false)}
+          onClose={() => setExportPdfDialogKind(null)}
         />
       )}
       {viewerShareEnabled && (

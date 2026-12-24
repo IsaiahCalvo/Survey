@@ -4,6 +4,7 @@ import { readFileSync } from 'node:fs';
 import { JSDOM } from 'jsdom';
 import React, { act } from 'react';
 import { createServer } from 'vite';
+import { shareMenuRows } from '../src/utils/shareMenuRows.js';
 
 test('phone rail menus', async (t) => {
   const { window } = new JSDOM('<main></main>', { url: 'http://localhost/', pretendToBeVisual: true });
@@ -35,7 +36,7 @@ test('phone rail menus', async (t) => {
     localStorage.setItem('survey.flag.viewer-share', '1');
     localStorage.setItem('survey.flag.hide-marks', '0');
     await act(async () => root.render(React.createElement(MobilePdfViewerToolRail, {
-      canShare: true,
+      shareRows: shareMenuRows({ share() {}, exportPdf() {}, exportXfdf() {}, exportZip() {}, pdfTools() {} }),
       bottomToolbarApi: { exportAnnotatedPdf() {}, exportReviewBundle() {}, exportXfdf() {} },
     })));
     const rail = document.querySelector('.mobile-pdf-tools');
