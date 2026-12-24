@@ -15,9 +15,10 @@
  *     where the phone can) and the block takes the whole strip - let go and
  *     the action runs. A hard flick does the same.
  *   - Finger, pen AND mouse (desktop): press and drag the row sideways, as
- *     in the HTML. On a row the browser drags itself ([draggable], drag a
- *     document onto a project) a mouse drag that starts sideways swipes and
- *     any other drag keeps dragging.
+ *     in the HTML. A row the browser drags itself ([draggable], drag a
+ *     document onto a project) keeps the mouse for that drag, whichever way
+ *     it starts: the projects lie to the left, so it nearly always starts
+ *     sideways (KAL-1001). Walkthru's rows do the same.
  *   - No-bounce springs: 0.26s to open / shut, 0.4s to slide away.
  *
  * Delete slides the row out, folds it shut, then runs the list's own delete
@@ -298,6 +299,7 @@ export default function SwipeActionsRow({
       if (removing || !e.isPrimary || (e.pointerType === 'mouse' && e.button !== 0)) return;
       const t = e.target;
       if (t.closest?.('.swipe-row__layer')) return;
+      if (e.pointerType === 'mouse' && !isOpen && t.closest?.('[draggable="true"]')) return;
       if (t.closest?.('[data-drag-rearrange-handle], [data-drag-handle]')) { if (isOpen) settle(0); return; }
       const active = document.activeElement;
       if (isEditable(active) && (active === t || active.contains(t))) return;
@@ -360,18 +362,19 @@ export default function SwipeActionsRow({
         settle(0);
       }
     };
-    /* A row the browser drags itself (drag a document onto a project): a
-       mouse drag that starts out sideways is a swipe, any other a drag. */
+    /* A picture or a link inside the row, or an open row the browser drags:
+       a mouse drag that starts out sideways is a swipe, any other a drag.
+       A refused drag stops here, or the list would start a drag that never
+       ends (KAL-1001). */
     const onDragStart = (e) => {
       if (!g || g.type !== 'mouse') return;
-      if (g.mode === 'swipe') { e.preventDefault(); return; }
+      if (g.mode === 'swipe') { e.preventDefault(); e.stopPropagation(); return; }
       if (g.mode !== 'pending') return;
       // dragstart reports where the press began; the last move says where
       // the mouse is heading.
       const dx = Math.abs((g.mx ?? g.x0) - g.x0);
       const dy = Math.abs((g.my ?? g.y0) - g.y0);
-      if (dx >= 2 && dx > dy * 2) e.preventDefault();
-      else g = null;
+      if (dx >= 2 && dx > dy * 2) { e.preventDefault(); e.stopPropagation(); } else g = null;
     };
     const onClickCapture = (e) => {
       if (Date.now() < swallowUntil && !e.target.closest?.('.swipe-row__layer')) {

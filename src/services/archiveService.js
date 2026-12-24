@@ -58,12 +58,12 @@ export async function loadArchive(userId, { now = Date.now() } = {}) {
       // and with the child-document select in projectArchiveService.js —
       // file_size and page_count feed the preview pane, and file_path is what
       // both the preview and a project's child rows render their page from.
-      .select('id, user_id, name, project_id, file_path, file_size, page_count, user_archived_at, user_archive_expires_at, archive_group_id')
+      .select('id, user_id, name, project_id, file_path, file_size, page_count, updated_at, user_archived_at, user_archive_expires_at, archive_group_id')
       .eq('user_id', userId)
       .not('user_archived_at', 'is', null),
     supabase
       .from('projects')
-      .select('id, user_id, name, user_archived_at, user_archive_expires_at, archive_group_id')
+      .select('id, user_id, name, updated_at, user_archived_at, user_archive_expires_at, archive_group_id')
       .eq('user_id', userId)
       .not('user_archived_at', 'is', null),
     supabase
@@ -71,7 +71,7 @@ export async function loadArchive(userId, { now = Date.now() } = {}) {
       // Keep in step with TEMPLATE_ARCHIVE_COLUMNS in templateArchiveService.js —
       // `config` is the JSONB blob holding the template's modules, categories
       // and entities, and it is what the preview pane's contents tree reads.
-      .select('id, user_id, name, config, user_archived_at, user_archive_expires_at, archive_group_id')
+      .select('id, user_id, name, config, updated_at, user_archived_at, user_archive_expires_at, archive_group_id')
       .eq('user_id', userId)
       .not('user_archived_at', 'is', null),
     // Names for the "original project" column on a standalone archived document.

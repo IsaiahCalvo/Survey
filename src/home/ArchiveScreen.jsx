@@ -14,7 +14,7 @@
    every decision it makes lives in ./archiveScreenModel so it can be tested
    without a DOM.
 */
-import { useCallback, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { searchedFor } from '../components/ClearSearch.jsx';
 import useStaysForExit from '../hooks/useStaysForExit.js';
 import { MOTION_MS, prefersReducedMotion } from '../utils/motion.js';
@@ -22,8 +22,10 @@ import { useTooltip } from '../components/Tooltip';
 import { HubShell, Icon, EmptyState, PdfThumb, AvatarStack, Search } from './HubShell';
 import { countLabel } from './countLabel.js';
 import { useVisibleProjectSelection } from './useVisibleProjectSelection.js';
-import { archiveDeleteSummary, sameArchiveTargets } from './archiveDeleteSelection.js';
-import SectionIconButton from '../components/SectionIconButton.jsx';
+import { archiveDeleteTitle, sameArchiveTargets } from './archiveDeleteSelection.js';
+import SectionIconButton, { SelectModeButtons } from '../components/SectionIconButton.jsx';
+import { DocumentActionMenu } from './DocumentsLedger';
+import { isPhoneLayout } from '../utils/layoutMode.js';
 /* The app-wide icon set. Aliased because HubShell exports its own `Icon` for
    the hub's type glyphs; this one carries the shared chevrons. */
 import AppIcon from '../Icons';
@@ -34,7 +36,7 @@ import PdfPageThumb from './PdfPageThumb';
 import { ListRowsSkeleton } from '../components/Skeleton';
 import { useStorage } from '../hooks/useDatabase';
 import { showToast } from '../utils/toast';
-import { DELETE_FOREVER_COPY, deleteForeverMessage } from '../services/archiveContract';
+import { ARCHIVE_RETENTION_DAYS, DELETE_FOREVER_COPY, deleteForeverMessage } from '../services/archiveContract';
 import {
   ARCHIVE_FILTERS,
   DEFAULT_ARCHIVE_SORT,
@@ -82,12 +84,12 @@ const ledgerHeader = {
 };
 
 /* One template, used by the header and every row so the columns cannot drift:
-   [checkbox] [thumbnail] [Name] [Type] [Archived] [Days remaining]. The 32px
+   [checkbox] [thumbnail] [Name] [Type] [Archived] [Days remaining] [More]. The 32px
    leading column and the 54px thumbnail column match the Documents ledger's
    exactly, so an Archive row is the same height and the same shape as the
    Documents row it came from — the owner asked for rows he can actually read
    the drawing off, not a skinnier variant. */
-const grid = '32px 54px minmax(150px,1fr) 110px 124px 110px';
+const grid = '32px 54px minmax(150px,1fr) 110px 124px 110px 36px';
 
 /* Row thumbnail height, shared by the ledger rows, an expanded project's child
    rows and the project preview tree. One number, so a document is the same
@@ -158,6 +160,7 @@ export default function ArchiveScreen({
   error = null,
   onRetry,
   onRestore,
+  onArchiveAgain,
   onDeleteForever,
   onNav,
   user,
@@ -204,12 +207,9 @@ export default function ArchiveScreen({
   const arrow = (key) => (sortKey === key ? (sortDir === 'asc' ? ' ↑' : ' ↓') : '');
   const headerCell = (key, label, extra = {}) => (
     <span
+      className="hub-sort-head"
       {...clickableProps(() => onHeaderClick(key))}
-      style={{
-        cursor: 'pointer', userSelect: 'none',
-        color: sortKey === key ? 'var(--bone-100)' : 'inherit',
-        ...extra,
-      }}
+      style={{ color: sortKey === key ? 'var(--bone-100)' : 'inherit', ...extra }}
     >{label}{arrow(key)}</span>
   );
 
@@ -220,7 +220,8 @@ export default function ArchiveScreen({
      project's child document may be previewed even though it remains excluded
      from restore/delete selection. */
   const previewItem = useMemo(
-    () => resolveArchivePreviewItem(rows, previewId),
+    // Nothing picked yet, or the picked row is gone: the first row, as Documents.
+    () => resolveArchivePreviewItem(rows, previewId) || rows[0] || null,
     [rows, previewId],
   );
   const showPreview = previewOpen && !selectMode && Boolean(previewItem);
@@ -238,6 +239,10 @@ export default function ArchiveScreen({
   const selectedItems = useMemo(() => resolveSelection(rows, selectedIds), [rows, selectedIds]);
   const selectedCount = selectedItems.length;
   const allSelected = isAllSelected(selectedIds, rows);
+  // The last item left: nothing to select, so Select mode ends.
+  useEffect(() => {
+    if (selectMode && !loading && items.length === 0) setSelectMode(false);
+  }, [selectMode, loading, items.length]);
 
   const toggleRow = (id) => setSelectedIds((prev) => toggleSelection(prev, id));
   /* T1 deep test 2026-11-10: a tap on an archived card did nothing on a
@@ -259,32 +264,70 @@ export default function ArchiveScreen({
      { succeeded, failed } produces the split message; a plain resolve counts
      as full success; a rejection counts as a full failure. Either way the
      selection is pruned to whatever still exists afterwards. */
-  const runBulk = useCallback(async (action, handler) => {
-    const batch = resolveSelection(rows, selectedIds);
+  const runBulk = useCallback(async (action, handler, batch) => {
     if (!batch.length || !handler) return;
     setBusy(true);
     try {
-      const result = await handler(batch);
-      const outcome = buildBulkOutcomeMessage(action, normalizeBulkResult(result, batch));
-      if (outcome) showToast(outcome.message, outcome.type);
+      const result = normalizeBulkResult(await handler(batch), batch);
+      const outcome = buildBulkOutcomeMessage(action, result);
+      const undo = action === 'restore' && onArchiveAgain && result.succeeded.length > 0;
+      if (outcome) {
+        showToast(outcome.message, outcome.type, undo
+          ? { action: { label: 'Undo', id: `archive-restore:${result.succeeded.map((item) => item.id).join()}`, onClick: () => { void undoRestore(result.succeeded); } } }
+          : undefined);
+      }
     } catch (_e) {
       const outcome = buildBulkFailureMessage(action, batch);
       if (outcome) showToast(outcome.message, outcome.type);
     } finally {
       setBusy(false);
     }
-  }, [rows, selectedIds]);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [onArchiveAgain]);
+  // Undo puts the same items back. The rows returning says it worked; only a
+  // failure needs words.
+  const undoRestore = async (restored) => {
+    const result = await Promise.resolve(onArchiveAgain(restored)).then(
+      (done) => normalizeBulkResult(done, restored),
+      () => ({ succeeded: [], failed: restored }),
+    );
+    if (!result.failed.length) return;
+    const outcome = buildBulkFailureMessage('archive', result.failed);
+    showToast(outcome.message, outcome.type);
+  };
 
-  const doRestore = () => runBulk('restore', onRestore);
+  const doRestore = (batch = selectedItems) => runBulk('restore', onRestore, batch);
   const doDeleteForever = () => {
-    if (!sameArchiveTargets(confirmDelete, selectedItems)) {
+    const now = resolveSelection(rows, new Set((confirmDelete || []).map((item) => item.id)));
+    if (!sameArchiveTargets(confirmDelete, now)) {
       showToast('Archive changed. Review the selected items and try again.', 'warn');
       return;
     }
-    return runBulk('delete', onDeleteForever);
+    return runBulk('delete', onDeleteForever, now);
   };
 
-  const actionsDisabled = busy || selectedCount === 0;
+  /* A row's own menu: the More button and a right click, as Documents. */
+  const [rowMenu, setRowMenu] = useState(null); // { id, rect | point, trigger, fromKeyboard }
+  const menuItem = rowMenu ? rows.find((item) => item.id === rowMenu.id) : null;
+  const openRowMenu = (event, item) => {
+    event.stopPropagation();
+    const trigger = event.currentTarget;
+    const rect = trigger.getBoundingClientRect();
+    setRowMenu((cur) => (cur && cur.id === item.id && !cur.point ? null : { id: item.id, rect, trigger, fromKeyboard: event.detail === 0 }));
+  };
+  const onRowContextMenu = (event, item) => {
+    if (selectMode) return;
+    event.preventDefault();
+    setPreviewId(item.id);
+    setPreviewOpen(true);
+    const trigger = event.currentTarget.querySelector('button[aria-haspopup="menu"]');
+    // The keyboard's menu key gives no pointer place: it opens at More.
+    const fromKeyboard = event.button !== 2 && event.clientX === 0 && event.clientY === 0;
+    setRowMenu({
+      id: item.id, trigger, fromKeyboard,
+      ...(fromKeyboard ? { rect: trigger?.getBoundingClientRect() } : { point: { x: event.clientX, y: event.clientY } }),
+    });
+  };
 
   /* Bulk actions live in the header subtitle, exactly like Documents, so the
      ledger itself stays a pure list — and, like Documents, they only appear
@@ -316,20 +359,16 @@ export default function ArchiveScreen({
         />
         {selectMode && (
           <span className="mobile-header-select-actions" style={{ display: 'inline-flex', alignItems: 'center', gap: 4, marginLeft: 8 }}>
-            <button
-              onClick={() => setSelectedIds((prev) => nextSelectAll(prev, rows))}
-              className="hub-btn hub-btn--bare"
-            >{allSelected ? 'None' : 'All'}</button>
-            <button
-              disabled={actionsDisabled}
-              onClick={doRestore}
-              className="hub-btn"
-            >Restore</button>
-            <button
-              disabled={actionsDisabled}
-              onClick={() => setConfirmDelete(selectedItems)}
-              className="hub-btn is-danger"
-            >Delete forever</button>
+            <SelectModeButtons
+              phone={isPhoneLayout()}
+              count={busy ? 0 : selectedCount}
+              total={rows.length}
+              allSelected={allSelected}
+              onToggleAll={() => setSelectedIds((prev) => nextSelectAll(prev, rows))}
+              onRestore={() => doRestore()}
+              onDelete={() => setConfirmDelete(selectedItems)}
+              deleteProps={{ label: 'Delete forever', tooltip: selectedCount ? 'Delete forever' : 'Select something to delete' }}
+            />
           </span>
         )}
       </span>
@@ -381,11 +420,10 @@ export default function ArchiveScreen({
           type="button"
           role="menuitemradio"
           aria-checked={filter === key}
-          className={filter === key ? 'active' : ''}
           onClick={() => { setFilter(key); setMenuOpen(false); }}
         >
+          <span className="archive-sort-menu-mark">{filter === key ? <AppIcon name="check" size={12} /> : null}</span>
           <span>{label}</span>
-          <span>{filter === key ? <AppIcon name="check" size={12} /> : null}</span>
         </button>
       ))}
       <div className="archive-sort-menu-label" role="presentation">Sort by</div>
@@ -395,11 +433,10 @@ export default function ArchiveScreen({
           type="button"
           role="menuitemradio"
           aria-checked={sortKey === key}
-          className={sortKey === key ? 'active' : ''}
           onClick={() => { onHeaderClick(key); }}
         >
+          <span className="archive-sort-menu-mark">{sortKey === key ? (sortDir === 'asc' ? '↑' : '↓') : ''}</span>
           <span>{label}</span>
-          <span>{sortKey === key ? (sortDir === 'asc' ? '↑' : '↓') : ''}</span>
         </button>
       ))}
     </div>
@@ -466,9 +503,10 @@ export default function ArchiveScreen({
      different, tighter list. */
   const ROW_PAD_Y = 16;
 
-  const stickyCell = (selected) => ({
+  const stickyCell = {
     position: 'sticky', left: 0, zIndex: 2,
-    background: selected ? 'var(--ink-600)' : 'var(--ink-700)',
+    // The row's own fill, whatever its state, solid so nothing shows through.
+    background: 'inherit',
     /* No vertical padding: ROW_HEIGHT governs, and `alignSelf: stretch` makes
        the cell's background fill the row while its own flex centring handles
        the content. Padding here would fight the pinned height, and a row whose
@@ -485,7 +523,7 @@ export default function ArchiveScreen({
     alignSelf: 'stretch',
     display: 'flex', alignItems: 'center',
     minWidth: 0,
-  });
+  };
 
   /* One days-remaining cell for top-level rows AND a project's child rows, so
      the urgency colour cannot mean one thing in one place and another below it.
@@ -687,7 +725,7 @@ export default function ArchiveScreen({
      these objects (the Projects tree and the Templates editor).
 
      Both trees scroll inside their own box rather than growing the pane, so
-     the Archived / Time remaining block stays pinned where it always is.
+     the Archived / Time remaining block under them always shows.
      ---------------------------------------------------------------------- */
   const treeScroller = {
     marginTop: 8, flex: '0 1 auto', minHeight: 0, overflow: 'auto',
@@ -815,7 +853,7 @@ export default function ArchiveScreen({
        behind a collapsed chevron. */
     const expanded = isRowExpanded(expandedIds, item.id) || matchedOnChildOnly(item, search);
     const isProject = item.type === 'project' && item.childCount > 0;
-    const active = selectMode ? checked : previewId === item.id;
+    const active = selectMode ? checked : previewItem?.id === item.id;
     const subline = rowSubline(item);
     const activate = () => {
       if (selectMode) { toggleRow(item.id); return; }
@@ -825,12 +863,15 @@ export default function ArchiveScreen({
     return (
       <div key={item.id}>
         <div
+          className={`documents-ledger-row${active ? ' is-selected' : ''}`}
+          data-keyboard-control=""
           onClick={activate}
+          onContextMenu={(event) => onRowContextMenu(event, item)}
           role="button"
           tabIndex={0}
           aria-pressed={selectMode ? checked : undefined}
           onKeyDown={(e) => {
-            if (e.key !== 'Enter' && e.key !== ' ') return;
+            if (e.target !== e.currentTarget || (e.key !== 'Enter' && e.key !== ' ')) return;
             e.preventDefault();
             activate();
           }}
@@ -844,7 +885,7 @@ export default function ArchiveScreen({
             // Transparent on purpose: reserves the 2px the gold selected edge
             // fills, so the row does not shift when it becomes active.
             borderLeft: '2px solid transparent',
-            background: active ? 'var(--ink-600)' : 'transparent',
+            background: active ? 'var(--ink-600)' : 'var(--ink-700)',
             cursor: 'pointer',
             height: ROW_HEIGHT, boxSizing: 'border-box',
             // Skip layout/paint for off-screen rows; the intrinsic size is the
@@ -869,7 +910,7 @@ export default function ArchiveScreen({
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
             {rowTypeArt(item)}
           </div>
-          <div style={stickyCell(active)}>
+          <div style={stickyCell}>
             {/* Leading slot — the disclosure sits here, immediately left of the
                 title and hugging it, inside the 14px that would otherwise be
                 the name cell's left padding. Always present so the title's
@@ -890,6 +931,17 @@ export default function ArchiveScreen({
           <span className="meta" style={{ fontSize: 12, padding: `${ROW_PAD_Y}px 0` }}>{archiveTypeLabel(item.type)}</span>
           <span className="nums" style={{ fontSize: 11, padding: `${ROW_PAD_Y}px 0` }}>{archivedDateLabel(item.archivedAt)}</span>
           {daysCell(item)}
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+            {!selectMode && (
+              <button
+                aria-haspopup="menu"
+                type="button"
+                onClick={(event) => openRowMenu(event, item)}
+                className="hub-icon-btn"
+                aria-label="More" {...tip('More')}
+              ><Icon name="more" size={14} /></button>
+            )}
+          </div>
         </div>
         {/* Child documents of an archived project. They remain excluded from
             restore/delete selection because the project acts as one unit, but
@@ -898,6 +950,8 @@ export default function ArchiveScreen({
         {isProject && expanded && item.children.map((child) => (
           <div
             key={child.id}
+            className={`documents-ledger-row${previewId === child.id ? ' is-selected' : ''}`}
+            data-keyboard-control=""
             role="button"
             tabIndex={selectMode ? -1 : 0}
             aria-label={`Preview ${child.name}`}
@@ -912,7 +966,7 @@ export default function ArchiveScreen({
               display: 'grid', gridTemplateColumns: grid, alignItems: 'center',
               borderBottom: '1px solid var(--border)',
               borderLeft: '2px solid transparent',
-              background: previewId === child.id ? 'var(--ink-600)' : 'transparent',
+              background: previewId === child.id ? 'var(--ink-600)' : 'var(--ink-700)',
               cursor: selectMode ? 'default' : 'pointer',
               contentVisibility: 'auto',
               // 8px padding + the 30px row thumbnail + 8px padding.
@@ -921,7 +975,7 @@ export default function ArchiveScreen({
           >
             <span />
             <span />
-            <div style={{ ...stickyCell(false), padding: '8px 14px 8px 44px', gap: 8 }}>
+            <div style={{ ...stickyCell, padding: '8px 14px 8px 44px', gap: 8 }}>
               {/* The same real first-page thumbnail the Documents ledger puts on
                   its rows, at the SAME size — a child document is not a lesser
                   document, and the owner has to recognise it before the whole
@@ -938,6 +992,7 @@ export default function ArchiveScreen({
             <span className="meta" style={{ fontSize: 12, padding: '8px 0' }}>{archiveTypeLabel(child.type)}</span>
             <span className="nums" style={{ fontSize: 11, padding: '8px 0' }}>{archivedDateLabel(child.archivedAt)}</span>
             {daysCell(child, 8)}
+            <span />
           </div>
         ))}
       </div>
@@ -1038,7 +1093,7 @@ export default function ArchiveScreen({
     <EmptyState
       icon="clock"
       line="Nothing in Archive"
-      description="Things you delete wait here for 30 days, so you can restore them."
+      description={`Things you delete wait here for ${ARCHIVE_RETENTION_DAYS} days, so you can restore them.`}
       actionIcon="doc"
       actionLabel="Go to documents"
       onAction={() => onNav && onNav('documents')}
@@ -1102,10 +1157,11 @@ export default function ArchiveScreen({
                   {/* The thumbnail column carries no header, exactly as in
                       Documents, so "Name" sits over the name. */}
                   <span></span>
-                  {headerCell('name', 'Name', { padding: '0 14px', display: 'flex', alignItems: 'center' })}
+                  {headerCell('name', 'Name', { marginLeft: 8 })}
                   {headerCell('type', 'Type')}
                   {headerCell('archived', 'Archived')}
                   {headerCell('days', 'Days remaining')}
+                  <span></span>
                 </div>}
                 {error ? errorLine : null}
                 {!error && loading ? loadingRows : null}
@@ -1130,7 +1186,8 @@ export default function ArchiveScreen({
                     <Icon name="close" size={14} />
                   </button>
                 </div>
-                <div style={{ marginTop: 10, fontSize: 15, fontWeight: 700, flex: 'none', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{previewItem.name}</div>
+                <div className="documents-preview-body is-column slim-scroll">
+                <div style={{ fontSize: 15, fontWeight: 700, flex: 'none', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{previewItem.name}</div>
                 <div className="meta" style={{ marginTop: 4, fontSize: 12, flex: 'none' }}>
                   {[
                     archiveTypeLabel(previewItem.type),
@@ -1143,7 +1200,7 @@ export default function ArchiveScreen({
                   ].filter(Boolean).join(' · ')}
                 </div>
                 {previewItem.type === 'document' && (
-                  <div style={{ marginTop: 14, maxHeight: 360, flex: '0 1 auto', minHeight: 0, display: 'flex', flexDirection: 'column' }}>
+                  <div style={{ marginTop: 14, maxHeight: 360, flex: 'none', minHeight: 0, display: 'flex', flexDirection: 'column' }}>
                     <PdfPageThumb
                       key={previewItem.id}
                       doc={{ id: previewItem.id, file_path: previewItem.filePath }}
@@ -1179,15 +1236,31 @@ export default function ArchiveScreen({
                     </div>
                   </div>
                 )}
-                <div style={{ marginTop: 'auto', paddingTop: 14, flex: 'none' }}>
+                <div style={{ paddingTop: 14, flex: 'none' }}>
                   <div className="section-label">Archived</div>
                   <div style={{ marginTop: 8, fontSize: 12 }}>{archivedDateLabel(previewItem.archivedAt)}</div>
+                  {previewItem.editedAt && (
+                    <>
+                      <div className="section-label" style={{ marginTop: 14 }}>Last edited</div>
+                      <div style={{ marginTop: 8, fontSize: 12 }}>{archivedDateLabel(previewItem.editedAt)}</div>
+                    </>
+                  )}
                   <div className="section-label" style={{ marginTop: 14 }}>Time remaining</div>
                   <div
                     className="nums"
                     style={{ marginTop: 8, fontSize: 12, color: previewItem.daysRemaining <= URGENT_DAYS ? DANGER : 'inherit' }}
                   >{timeRemainingLabel(previewItem.expiresAt)}</div>
                 </div>
+                </div>
+                {rows.includes(previewItem) ? (
+                  <div style={{ display: 'flex', gap: 8, marginTop: 14, flex: 'none' }}>
+                    <button className="btn primary" style={{ flex: 1, justifyContent: 'center' }} disabled={busy} onClick={() => doRestore([previewItem])}>Restore</button>
+                    <button className="btn documents-preview-share is-danger" disabled={busy} {...tip('Delete forever', 'above')} onClick={() => setConfirmDelete([previewItem])} aria-label="Delete forever"><Icon name="trash" size={16} color="currentColor" /></button>
+                  </div>
+                ) : (
+                  /* A file inside an archived project goes back with it. */
+                  <div className="meta" style={{ marginTop: 14, minHeight: 28, display: 'flex', alignItems: 'center', fontSize: 12, flex: 'none' }}>Restore its project to get this file back.</div>
+                )}
               </aside>
             )}
           </div>
@@ -1204,15 +1277,26 @@ export default function ArchiveScreen({
       <ConfirmModal
         open={Boolean(confirmDelete)}
         onClose={() => setConfirmDelete(null)}
-        title={DELETE_FOREVER_COPY.title}
+        title={confirmDelete ? archiveDeleteTitle(confirmDelete) : ''}
         message={deleteForeverMessage(confirmDelete)}
         confirmLabel={DELETE_FOREVER_COPY.confirmLabel}
         busyLabel="Deleting…"
         danger
         onConfirm={() => doDeleteForever()}
-      >
-        {confirmDelete && <strong>{archiveDeleteSummary(confirmDelete)}</strong>}
-      </ConfirmModal>
+      />
+      {menuItem && (
+        <DocumentActionMenu
+          anchorRect={rowMenu.rect}
+          point={rowMenu.point}
+          returnFocusTo={rowMenu.trigger}
+          focusFirst={rowMenu.fromKeyboard}
+          onClose={() => setRowMenu(null)}
+          items={[
+            { label: 'Restore', disabled: busy, onClick: () => doRestore([menuItem]) },
+            { label: 'Delete forever', danger: true, disabled: busy, onClick: () => setConfirmDelete([menuItem]) },
+          ]}
+        />
+      )}
     </>
   );
 }

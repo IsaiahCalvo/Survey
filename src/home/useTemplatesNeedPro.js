@@ -31,6 +31,17 @@ export function useTemplatesPlanLocked() {
   return planLockedFor(useAuth());
 }
 
+const seePlans = () => window.dispatchEvent(new CustomEvent(OPEN_SETTINGS_EVENT, { detail: { tab: 'subscription' } }));
+
+/** The See plans action, or null where paid plans may not be shown. */
+export const seePlansAction = () => (isPurchaseUiHidden() ? null : { label: 'See plans', onClick: seePlans });
+
+/** The note as a toast, before an action or when a save was turned down. */
+export function showTemplatesProNote() {
+  const action = seePlansAction();
+  showToast(TEMPLATES_PRO_NOTE, 'warn', { id: 'templates-need-pro', ...(action ? { action } : {}) });
+}
+
 export function useTemplatesNeedPro() {
   const auth = useAuth();
   const proLocked = useProLock();
@@ -38,12 +49,7 @@ export function useTemplatesNeedPro() {
     if (!planLockedFor(auth)) return false;
     // #2332: the note offers See plans, the same way forward as Survey's.
     if (isFeatureOn(PRO_LOCK_FLAG)) return proLocked('templates');
-    showToast(TEMPLATES_PRO_NOTE, 'warn', {
-      id: 'templates-need-pro',
-      ...(isPurchaseUiHidden() ? {} : {
-        action: { label: 'See plans', onClick: () => window.dispatchEvent(new CustomEvent(OPEN_SETTINGS_EVENT, { detail: { tab: 'subscription' } })) },
-      }),
-    });
+    showTemplatesProNote();
     return true;
   }, [auth, proLocked]);
 }

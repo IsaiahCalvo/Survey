@@ -454,6 +454,8 @@ function nameList(items = [], max = 3) {
 const ACTION_COPY = Object.freeze({
   restore: { done: 'Restored', failed: 'could not be restored', failedLead: 'Could not restore' },
   delete: { done: 'Deleted', failed: 'could not be deleted', failedLead: 'Could not delete' },
+  // Undo of a restore.
+  archive: { done: 'Archived', failed: 'could not be archived', failedLead: 'Could not archive' },
 });
 
 /**
@@ -484,8 +486,11 @@ export function buildBulkOutcomeMessage(action, { succeeded = [], failed = [], n
   if (!succeeded.length && !failed.length) return null;
   // A restored project that took a new name (#2488) says so after the count.
   const extra = (notes || []).filter(Boolean).map((note) => ` ${note}`).join('');
+  if (!failed.length && succeeded.length === 1) {
+    return { message: `${copy.done} “${succeeded[0]?.name || 'Untitled'}”${extra ? `.${extra}` : ''}`, type: 'success' };
+  }
   if (!failed.length) {
-    return { message: `${copy.done} ${pluralItems(succeeded.length)}.${extra}`, type: 'success' };
+    return { message: `${copy.done} ${pluralItems(succeeded.length)}${extra ? `.${extra}` : ''}`, type: 'success' };
   }
   if (!succeeded.length) {
     return { message: `${copy.failedLead} ${pluralItems(failed.length)}: ${nameList(failed)}.`, type: 'error' };

@@ -36,13 +36,13 @@ const deterministicTemplateRowId = (ownerId, logicalId) => {
    'templates'): on Free every snapshot save is turned down. Before, the
    server said "Template row does not belong to the signed-in user" and the
    editor said only "Could not save" (tester walk, Nov 17). */
-/** Said before New template, Duplicate or the library's Add them on Free. */
+/** Said on Free before New template, Duplicate or the library's Add them, and
+    when a save is turned down: trying again would never work. */
 export const TEMPLATES_PRO_NOTE = 'Templates are part of Pro, so template changes can’t be saved on Free.';
-export const TEMPLATE_PLAN_MESSAGE = 'Saving templates needs the Pro plan. Your edits are still here.';
 const SAVE_FAILED_MESSAGE = 'Could not save templates. Your edits are still here; try again.';
 
 export function templatePlanError() {
-  const err = new Error(TEMPLATE_PLAN_MESSAGE);
+  const err = new Error(TEMPLATES_PRO_NOTE);
   err.planLimit = true;
   return err;
 }
@@ -53,7 +53,7 @@ export function isTemplatePlanError(err) {
 
 /** The editor's words for a failed template save. */
 export function templateSaveErrorText(err) {
-  return isTemplatePlanError(err) ? TEMPLATE_PLAN_MESSAGE : SAVE_FAILED_MESSAGE;
+  return isTemplatePlanError(err) ? TEMPLATES_PRO_NOTE : SAVE_FAILED_MESSAGE;
 }
 
 export function buildAtomicTemplatePayload(templates, { ownerId } = {}) {

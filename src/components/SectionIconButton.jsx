@@ -49,6 +49,8 @@ export const SECTION_ACTION_ICONS = Object.freeze({
   move: 'moveTo',
   copy: 'copy',
   share: 'share',
+  // Archive's own.
+  restore: 'undo',
   delete: 'trash',
 });
 
@@ -215,6 +217,7 @@ export const SELECT_MODE_ACTIONS = Object.freeze([
   { key: 'move', label: 'Move', handler: 'onMove' },
   { key: 'copy', label: 'Copy', handler: 'onCopy' },
   { key: 'share', label: 'Share', handler: 'onShare' },
+  { key: 'restore', label: 'Restore', handler: 'onRestore' },
   { key: 'delete', label: 'Delete', handler: 'onDelete' },
 ]);
 

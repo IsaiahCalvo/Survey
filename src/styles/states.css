@@ -131,11 +131,11 @@
      plate paints a box that spills over its neighbours (the grip's plate
      covered the file icon beside it). These never paint a plate: the glyph
      brightens and grows a touch instead, matching the swatch hover. */
-  .survey-hub [data-glyph-only]:not(:where([data-photo-width], .sheet-set-bar__btn, .sheet-set-bar__picker)):not(.hero-swatch):not([title='Edit color']):not([aria-label='Edit color']):not(:disabled):not([aria-disabled='true']):hover:not(:active) {
+  .survey-hub [data-glyph-only]:not(:where([data-photo-width], .sheet-set-bar__btn, .sheet-set-bar__picker, .documents-preview-share)):not(.hero-swatch):not([title='Edit color']):not([aria-label='Edit color']):not(:disabled):not([aria-disabled='true']):hover:not(:active) {
     background-color: transparent !important;
     color: var(--text-1);
   }
-  .survey-hub [data-glyph-only]:not(.hero-swatch):not(.section-icon-btn):not([title='Edit color']):not([aria-label='Edit color']):not(:disabled):not([aria-disabled='true']):hover:not(:active) > * {
+  .survey-hub [data-glyph-only]:not(.hero-swatch):not(.section-icon-btn):not(.documents-preview-share):not([title='Edit color']):not([aria-label='Edit color']):not(:disabled):not([aria-disabled='true']):hover:not(:active) > * {
     transform: scale(1.12);
   }
   .survey-hub [data-glyph-only]:not(.hero-swatch):not(.section-icon-btn) > * {
@@ -294,17 +294,18 @@ html[data-focus-ring='pointer'] :is(.tab-strip-list__open, .hero-swatch, .docume
    under the finger flashed the button away (measured 2026-10-02). So is a
    colour swatch with nothing inside: its fill IS the colour, and wiping it
    made the dot vanish under the pointer (the template editor's entity dots).
-   Photo widths and sheet navigation paint their own pressed fill. */
+   Photo widths, sheet navigation and the preview's Share and Download
+   have an edge of their own, so they paint their own pressed fill. */
 [data-glyph-only][data-glyph-only]:not(.mobile-pdf-dock__side):not(.mobile-pdf-dock__center):not(:is([aria-label='Edit color'], [title='Edit color']):empty):active {
   background-color: transparent !important;
   -webkit-tap-highlight-color: transparent;
 }
-[data-glyph-only][data-glyph-only]:not(.mobile-pdf-dock__side):not(.mobile-pdf-dock__center):not(:is([aria-label='Edit color'], [title='Edit color']):empty):active:is([data-photo-width], .sheet-set-bar__btn, .sheet-set-bar__picker):not(:disabled) {
+[data-glyph-only][data-glyph-only]:not(.mobile-pdf-dock__side):not(.mobile-pdf-dock__center):not(:is([aria-label='Edit color'], [title='Edit color']):empty):active:is([data-photo-width], .sheet-set-bar__btn, .sheet-set-bar__picker, .documents-preview-share):not(:disabled) {
   background-color: var(--pressed) !important;
 }
 [data-glyph-only] { -webkit-tap-highlight-color: transparent; }
 [data-glyph-only]:where(:not(#chrome-top-host *, #chrome-sub-toolbar-host *, .tab-bar *, [data-chrome-rail] *, .survey-rail__head *, .mobile-pdf-header *, .mobile-pdf-tools *, .mobile-pdf-dock *, .section-icon-btn)) > * { transition: transform 100ms var(--ease-out); }
-[data-glyph-only]:where(:not(#chrome-top-host *, #chrome-sub-toolbar-host *, .tab-bar *, [data-chrome-rail] *, .survey-rail__head *, .mobile-pdf-header *, .mobile-pdf-tools *, .mobile-pdf-dock *, .section-icon-btn)):not(:disabled):active > * { transform: scale(0.88); }
+[data-glyph-only]:where(:not(#chrome-top-host *, #chrome-sub-toolbar-host *, .tab-bar *, [data-chrome-rail] *, .survey-rail__head *, .mobile-pdf-header *, .mobile-pdf-tools *, .mobile-pdf-dock *, .section-icon-btn, .documents-preview-share)):not(:disabled):active > * { transform: scale(0.88); }
 
 /* --------------------------------------------------------------------------
    5. CHROME ICON BUTTONS — ONE interaction model, desktop and phone
@@ -552,6 +553,18 @@ html[data-look="suite"] .chrome-icon-btn:not(:disabled):active > .history-round-
     scale: none !important;
     transition: none !important;
   }
+}
+/* In Home a press also shows the pressed fill behind the glyph (KAL-1001: a
+   press must always show, and Filter, Select, the list view, More and Add
+   label showed none). The hover stays bare. Three classes, so it outranks the
+   no-plate rule in section 4. */
+.survey-hub.survey-hub.survey-hub button:is(.section-icon-btn, .hub-icon-btn, .home-tag-cell, [aria-label='More'], .documents-preview-share):not(:disabled):not([aria-disabled='true']):is(:active, [data-press]) {
+  background-color: var(--pressed) !important;
+  transition-duration: 0s;
+}
+/* On a picked row, which already wears the light look's pressed grey. */
+.survey-hub.survey-hub.survey-hub .is-selected button:is(.section-icon-btn, .hub-icon-btn, .home-tag-cell, [aria-label='More']):not(:disabled):not([aria-disabled='true']):is(:active, [data-press]) {
+  background-color: var(--pressed-2, var(--pressed)) !important;
 }
 
 /* --------------------------------------------------------------------------

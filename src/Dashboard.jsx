@@ -17,6 +17,7 @@ import { loadPdfjs } from './utils/pdfWorkerConfig';
 import { resolveIncomingUpload, shouldOfferAlias, nextAvailableName } from './utils/incomingFileResolver';
 import DuplicateUploadModal from './components/DuplicateUploadModal';
 import UploadCheckModal from './components/UploadCheckModal.jsx';
+import LockedPdfDialog from './home/LockedPdfDialog.jsx';
 import UploadReviewModal from './components/UploadReviewModal.jsx';
 import Icon from './Icons';
 import DismissBarrier from './components/DismissBarrier';
@@ -38,7 +39,8 @@ const PdfToolsDialog = preloadedComponent(() => import('./components/PdfToolsDia
 import { resolveHubInitialLoading } from './home/hubInitialLoadingState.js';
 import { retryCompensatingCleanup, runCompensatingBatch } from './home/compensatingBatch.js';
 import { readPdfPageCount, mapUploadsBounded } from './home/pdfUploadWork.js';
-import { checkPickedPdfs, createProjectOutcomeNote, hasPdfHeader, isDamagedPdfError, makeAliasSaver, refusedFilesMessage, STORED_PDF_SIZE_ERROR, tooBigToStore, unreadablePdfReason } from './home/pdfPickCheck.js';
+import { carryUnlocked, fileToOpen, isUnlocked, readableBytes } from './home/lockedPdfUpload.js';
+import { checkPickedPdfs, createProjectOutcomeNote, hasPdfHeader, isDamagedPdfError, isPasswordError, makeAliasSaver, refusedFilesMessage, STORED_PDF_SIZE_ERROR, tooBigToStore, unreadablePdfReason } from './home/pdfPickCheck.js';
 import { DOCUMENT_VERSIONS_CHANGED_EVENT, supersedeDocument } from './services/documentVersionService.js';
 import { isNetworkFailure } from './services/offlineDocuments.js';
 import { uploadUntilStored } from './services/uploadUntilStored.js';
@@ -79,6 +81,7 @@ import { isElectronApp } from './utils/layoutMode.js';
 import { isPurchaseUiHidden } from './utils/accountPlatform';
 import { documentCreateFailure } from './utils/documentCreateFailure.js';
 import { OPEN_SETTINGS_EVENT } from './home/openSettings.js';
+import { showTemplatesProNote } from './home/useTemplatesNeedPro.js';
 import DriveFilePicker, { DriveConnectDialog } from './components/DriveFilePicker.jsx';
 import WalkthruHandoffDialog from './home/WalkthruHandoffDialog.jsx';
 import { announceDriveLinkChanged, chooseGoogleDrivePdf, driveCall, fetchDrivePdf, googlePickerApiKey } from './services/driveFilesClient.js';
@@ -450,6 +453,20 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
     setDuplicateModal(null);
   };
 
+  // KAL-1001: a PDF with a password is added with it, asked for one file at a
+  // time. `readPicked` gives the bytes to read its pages from.
+  const [lockedPdf, setLockedPdf] = useState(null);
+  const lockedAskRef = useRef(Promise.resolve());
+  const askPdfPassword = (file, bytes) => {
+    const answer = lockedAskRef.current.then(() => new Promise((resolve) => {
+      setLockedPdf({ id: crypto.randomUUID(), name: file.name, bytes, resolve: (copy) => { setLockedPdf(null); resolve(copy); } });
+    }));
+    lockedAskRef.current = answer;
+    return answer;
+  };
+  const countPdfPages = (bytes) => readPdfPageCount(bytes, { readBlobAsArrayBuffer: (data) => data, loadPdfjs });
+  const readPicked = (file, bytes) => readableBytes(file, bytes, { countPages: countPdfPages, ask: askPdfPassword });
+
   // Upload check (Nightly, flag 'upload-check'; components/UploadCheckModal.jsx):
   // after the pick, each PDF shows the name, sheet number and revision read
   // from its title block, to fix before it uploads. Resolves to
@@ -471,9 +488,11 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
         if (file.size > UPLOAD_REVIEW_MAX_BYTES) {
           reading = { error: UPLOAD_REVIEW_SIZE_ERROR };
         } else {
-          if (!session.bytes.has(fileIndex)) session.bytes.set(fileIndex, readBlobAsArrayBuffer(file).then((buf) => new Uint8Array(buf)));
+          if (!session.bytes.has(fileIndex)) session.bytes.set(fileIndex, readBlobAsArrayBuffer(file).then((buf) => readPicked(file, new Uint8Array(buf))));
           const bytes = await session.bytes.get(fileIndex);
           reading = await readUploadPage({ bytes, fileName: file.name, loadPdfjs, page: page || 1 });
+          // Its pages can't be cut out without losing the password.
+          if (isUnlocked(file)) reading.pageCount = 1;
           // Too big as one file; one document per page may still fit.
           if (!page && !reading.error && tooBigToStore(file)) reading.error = STORED_PDF_SIZE_ERROR;
         }
@@ -520,7 +539,7 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
       import('./home/readUploadTitleBlock.js').then(({ readUploadSheet }) => mapUploadsBounded(files, async (file, index) => {
         let reading = null;
         try {
-          const bytes = new Uint8Array(await readBlobAsArrayBuffer(file));
+          const bytes = await readPicked(file, new Uint8Array(await readBlobAsArrayBuffer(file)));
           reading = await readUploadSheet({ bytes, fileName: file.name, loadPdfjs });
         } catch (err) {
           console.warn('[upload-check] could not read the title block:', err?.message || err);
@@ -1038,7 +1057,8 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
         }
 
         let openError = null;
-        const pageCount = await readPdfPageCount(fileData, { readBlobAsArrayBuffer: (data) => data, loadPdfjs })
+        const shownBytes = await readPicked(file, fileData);
+        const pageCount = await countPdfPages(shownBytes)
           .catch((error) => { openError = error; return null; });
         if (!pageCount) {
           setDashboardError(unreadablePdfReason(fileData, openError));
@@ -1060,7 +1080,7 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
           fileName: file.name,
           contentSha,
           projectId,
-          bytes: fileData,
+          bytes: shownBytes,
           checkedSheet,
           diskPath: filePath,
         });
@@ -1141,7 +1161,7 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
         // viewer refreshes the same cached thumbnail the list shows.
         file.contentSha256 = resolvedDoc.content_sha256 ?? null;
         file.uploadStartTime = performance.now();
-        if (openAfterUpload) { recordDocumentOpened(resolvedDoc.id, { userId: user?.id }); onDocumentSelect(file, filePath); }
+        if (openAfterUpload) { recordDocumentOpened(resolvedDoc.id, { userId: user?.id }); onDocumentSelect(fileToOpen(file), filePath); }
 
         // OPTIMISTIC LIST UPDATE — carry both key spellings so the file shows
         // immediately in the project-grouped views (which read project_id).
@@ -1260,7 +1280,7 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
     showToast(KEPT_HERE, 'info', { duration: 8000 });
     if (wantsOpen()) {
       recordDocumentOpened(id, { userId: user.id });
-      onDocumentSelect(kept, filePath);
+      onDocumentSelect(fileToOpen(carryUnlocked(file, kept)), filePath);
     }
     return 'added';
   };
@@ -1309,7 +1329,8 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
     }
 
     let openError = null;
-    const pageCount = await readPdfPageCount(bytes, { readBlobAsArrayBuffer: (data) => data, loadPdfjs })
+    const shownBytes = await readPicked(file, bytes);
+    const pageCount = await countPdfPages(shownBytes)
       .catch((error) => { openError = error; return null; });
     if (!pageCount) {
       report(unreadablePdfReason(bytes, openError));
@@ -1326,7 +1347,7 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
       fileName: file.name,
       contentSha,
       projectId,
-      bytes,
+      bytes: shownBytes,
       checkedSheet,
       onError,
     });
@@ -1405,7 +1426,7 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
     const openUploaded = () => {
       if (!wantsOpen()) return;
       recordDocumentOpened(resolvedDoc.id, { userId: user?.id });
-      onDocumentSelect(file);
+      onDocumentSelect(fileToOpen(file));
     };
     const openWhenStored = waitForStorage && onError;
     // #2425: whether a tab opens it now, before its bytes are stored.
@@ -1731,7 +1752,7 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
     try {
       const { accepted, refused } = await checkPickedPdfs(files, {
         readBytes: readBlobAsArrayBuffer,
-        countPages: (bytes) => readPdfPageCount(bytes, { readBlobAsArrayBuffer: (data) => data, loadPdfjs }),
+        countPages: async (bytes, file) => countPdfPages(await readPicked(file, bytes)),
       });
       if (session !== projectPickSessionRef.current) return;
       for (const { file, pageCount } of accepted) projectPageCountsRef.current.set(file, pageCount);
@@ -2072,6 +2093,7 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
       // #2461: nothing picked goes missing without a word.
       const createNote = [outcome.keptHere && KEPT_HERE, createProjectOutcomeNote(outcome)].filter(Boolean).join(' ');
       if (createNote) showToast(createNote, outcome.failed?.length ? 'warn' : 'info', { duration: 10000 });
+      else showToast(`Created “${project.name || trimmedProjectName}”`, 'info');
       setIsProjectModalOpen(false);
       setProjectName('');
       setProjectFiles([]);
@@ -3071,7 +3093,10 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
   const plotInboxes = useMemo(() => new Map(), [user?.id]);
   // One app's files, when its tab in New / Import shows (#2480).
   const loadSuiteAccount = useCallback(async (app, onRows) => {
-    if (app !== 'Plot') return { rows: await listWalkthruWalks(supabase) };
+    if (app !== 'Plot') {
+      const [walks, { nameWalkProjects }] = await Promise.all([listWalkthruWalks(supabase), import('./suite/projectWalks.js')]);
+      return { rows: await nameWalkProjects(supabase, walks, supabaseProjects) };
+    }
     const shared = (supabaseProjects || []).filter((project) => isUploadableProjectId(project.id)
       && (!suiteProjectId || project.id === suiteProjectId));
     return listPlotImports(supabase, shared, suiteProjectId, { onRows, inboxes: plotInboxes });
@@ -3083,11 +3108,11 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
     showToast(`Imported ${result.documents.length} PDF(s).${skipped ? ` ${skipped} could not be imported.` : ''}`, skipped ? 'warn' : 'success');
   };
 
-  const importSuiteWalk = async (row) => {
+  const importSuiteWalk = async (row, project = suiteImport?.project) => {
     const [walk, { incomingJobCategories }] = await Promise.all([
       readWalkthruWalk(supabase, row.id), import('./suite/surveyJobExport.js'),
     ]);
-    finishSuiteImport(await sendWalkthruWalk({ walk, ...incomingJobCategories(walk, templates), project: suiteImport.project }));
+    finishSuiteImport(await sendWalkthruWalk({ walk, ...incomingJobCategories(walk, templates), project }));
   };
 
   const importSuiteJob = async (file, project) => {
@@ -3159,15 +3184,16 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
   // device (Drawboard's "Temporary" files; home/deviceFileActions.js).
   // filePath: the desktop app's picked file, so the viewer can save back to
   // it and notice changes made there (services/localFileLink.js).
-  // A damaged, empty or locked PDF is refused with its reason, as it is for
-  // somebody signed in, instead of leaving a row and a tab that can't open.
+  // A damaged or empty PDF is refused with its reason, as it is for somebody
+  // signed in, instead of leaving a row and a tab that can't open. One with a
+  // password is kept: the viewer asks for it.
   // Answers true (kept), 'refused' (said why), or false (nothing kept).
   const openOnDevice = async (file, { open = true, filePath = null, report = (message) => showToast(message, 'error') } = {}) => {
     const bytes = await readBlobAsArrayBuffer(file).then((data) => new Uint8Array(data)).catch(() => null);
     if (bytes) {
       let openError = null;
       const readable = hasPdfHeader(bytes) && await readPdfPageCount(bytes, { readBlobAsArrayBuffer: (data) => data, loadPdfjs })
-        .catch((error) => { openError = error; return !isDamagedPdfError(error); });
+        .catch((error) => { openError = error; return !isDamagedPdfError(error) || isPasswordError(error); });
       if (!readable) {
         report(unreadablePdfReason(bytes, openError));
         return 'refused';
@@ -3270,7 +3296,7 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
           // documents-table lookup (the documents array is Dashboard-scoped).
           doc.file.user_id = doc.user_id || doc.userId || null;
         }
-        onDocumentSelect(doc.file, null, options);
+        onDocumentSelect(fileToOpen(doc.file), null, options);
         return;
       }
 
@@ -3675,7 +3701,8 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
       }
     } catch (e) {
       console.error('Failed to save templates', e);
-      showToast(isTemplatePlanError(e) ? 'Saving templates needs the Pro plan.' : 'Failed to save templates.', 'error');
+      if (isTemplatePlanError(e)) showTemplatesProNote();
+      else showToast('Failed to save templates.', 'error');
       // BL-23: rethrow so the templates editor keeps its dirty state (and the
       // user's unsaved edits) when persistence fails.
       throw e;
@@ -4532,6 +4559,7 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
         onUpload={handleUploadClick}
         onSuiteImport={setSuiteImport}
         onImportPlot={canImportOffice ? importSuitePlot : null}
+        onImportWalk={canImportOffice ? importSuiteWalk : null}
         onSendDocument={canImportOffice ? sendDocumentTransfer : null}
         onAddFromDrive={canOpenFromDrive ? chooseLinkedPdf : null}
         onImportOffice={canImportOffice ? chooseOfficeImport : null}
@@ -4604,6 +4632,7 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
           onCancel={() => settleUploadCheck(null)}
         />
       ) : null}
+      {lockedPdf ? <LockedPdfDialog key={lockedPdf.id} request={lockedPdf} /> : null}
       <UploadCheckModal
         rows={uploadCheck && !uploadCheck.review ? uploadCheck.rows : null}
         onChange={(rows) => setUploadCheck((current) => (current ? { rows } : current))}

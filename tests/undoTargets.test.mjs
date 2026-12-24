@@ -93,7 +93,7 @@ test('an evicted Leave action never sends. A failed project Undo keeps the last 
     leaveProject: async id => { leaving.add(id); return {}; },
     setProjectClosed: async (_, closed) => { if (!closed) throw new Error('Offline'); return {}; },
   };
-  const { leaveProjectNow, setClosed } = handlers('home/ProjectsFolderTree.jsx', '  const setClosed = async', '  const accessMenuItems =', {
+  const { leaveProjectNow, setClosed } = handlers('home/ProjectsFolderTree.jsx', '  const setClosed = async', '  /* Owner 2026-10-27: slide a project', {
     showToast, user: { id: 'me' }, loadProjectSettings: async () => api,
     patchProject: (id, patch) => updates.push(patch.closed_at),
     setLeavingIds: update => { hidden = update(hidden); },

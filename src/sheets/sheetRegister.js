@@ -231,7 +231,7 @@ export function registerCsv(rows) {
   return `${lines.join('\r\n')}\r\n`;
 }
 
-/** "Drawing list 2026-11-12.csv" */
+/** "Documents 2026-11-12.csv", the name all three apps give this file. */
 export function registerCsvName(now = Date.now()) {
-  return `Drawing list ${isoDay(now)}.csv`;
+  return `Documents ${isoDay(now)}.csv`;
 }

@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { canManageDocument, manageSelectionBlock } from '../src/home/documentPermissions.js';
+import { canManageDocument, lockedBlock, manageSelectionBlock } from '../src/home/documentPermissions.js';
 
 const mine = { user_id: 'u1' };
 const sharedOwner = { user_id: 'u2', my_role: 'owner' };
@@ -40,4 +40,16 @@ test('a file kept on this device says why it cannot be shared (round 4, r4d #5)'
   assert.match(shareBlockReason({ device_file: true, user_id: 'u1' }, 'u1'), /Save it to your account first\.$/);
   assert.equal(shareBlockReason({ user_id: 'u1' }, 'u1'), null);
   assert.equal(shareBlockReason({ user_id: 'u2' }, 'u1'), 'Only the owner can share this');
+});
+
+test('a locked document keeps its name and project and cannot be deleted (KAL-1001)', () => {
+  const locked = { ...mine, locked_at: '2026-12-24T09:00:00Z' };
+  assert.equal(manageSelectionBlock([locked], 'u1', 'rename'), 'This document is locked. Unlock it to rename it.');
+  assert.equal(manageSelectionBlock([locked], 'u1', 'delete'), 'This document is locked. Unlock it to delete it.');
+  assert.equal(manageSelectionBlock([mine, locked], 'u1', 'delete'), 'Some of these are locked. Unlock them to delete them.');
+  assert.equal(lockedBlock([locked], 'move'), 'This document is locked. Unlock it to move it.');
+  assert.equal(manageSelectionBlock([locked], 'u1', 'share'), null, 'sharing still works');
+  assert.equal(lockedBlock([mine], 'move'), null);
+  // Someone who can't manage it at all hears that first.
+  assert.equal(manageSelectionBlock([{ ...sharedViewer, locked_at: locked.locked_at }], 'u1', 'delete'), 'Only the owner can delete this');
 });

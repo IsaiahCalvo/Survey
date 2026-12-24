@@ -8,7 +8,7 @@
 
 export const EMPTY_PDF_ERROR = 'This file is empty.';
 export const NOT_PDF_ERROR = 'This file is not a PDF.';
-export const LOCKED_PDF_ERROR = 'This PDF is locked with a password, and Survey can’t open it yet. Remove the password, then add it again.';
+export const LOCKED_PDF_ERROR = 'This PDF is locked with a password. Add it again and type the password.';
 // Plot's words for the same thing (KAL-1001, E39), with what to do about it.
 export const UNREADABLE_PDF_ERROR = 'Survey can’t read that PDF. It may be damaged. Open it in a PDF viewer, save it again, and try that copy.';
 
@@ -66,7 +66,7 @@ export function isDamagedPdfError(error) {
 
 /**
  * Checks one picked file. `readBytes(file)` gives its bytes (ArrayBuffer or
- * Uint8Array); `countPages(bytes)` is the upload path's page count, which
+ * Uint8Array); `countPages(bytes, file)` is the upload path's page count, which
  * throws or gives nothing for a file Survey can't open.
  * Resolves { ok: true, pageCount } or { ok: false, error }. Never throws.
  */
@@ -84,7 +84,7 @@ export async function checkPickedPdf(file, { readBytes, countPages }) {
   if (!bytes.byteLength) return { ok: false, error: EMPTY_PDF_ERROR };
   if (!hasPdfHeader(bytes)) return { ok: false, error: NOT_PDF_ERROR };
   try {
-    const pageCount = await countPages(bytes);
+    const pageCount = await countPages(bytes, file);
     if (!Number.isInteger(pageCount) || pageCount < 1) return { ok: false, error: UNREADABLE_PDF_ERROR };
     return { ok: true, pageCount };
   } catch (error) {

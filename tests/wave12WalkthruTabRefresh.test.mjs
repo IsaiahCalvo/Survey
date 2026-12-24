@@ -15,25 +15,19 @@ test('#1600: SurveyHub forwards walkthruTabOn from Dashboard into ProjectsFolder
   const hub = read('src/home/SurveyHub.jsx');
   const tree = read('src/home/ProjectsFolderTree.jsx');
   const panel = read('src/projectItems/ProjectWalkthruPanel.jsx');
-  const tabs = read('src/projectItems/ProjectItemsPanel.jsx');
 
   // Dashboard enables the Walkthru tab for signed-in, non-anonymous users
   assert.match(dash, /<SurveyHub[\s\S]*?walkthruTabOn=\{Boolean\(user && !user\.is_anonymous\)\}/);
   // SurveyHub accepts walkthruTabOn and forwards it into ProjectsFolderTree
   assert.match(hub, /walkthruTabOn = false,/);
   assert.match(hub, /<ProjectsFolderTree[\s\S]*?walkthruTabOn=\{walkthruTabOn\}/);
-  // ProjectsFolderTree enables useProjectWalks and renders the Walkthru tab + panel
+  // ProjectsFolderTree enables useProjectWalks and lists the walks on the Files tab
   assert.match(tree, /walkthruTabOn = false,/);
   assert.match(tree, /useProjectWalks\(\{ projectId: open\?\.id, enabled: walkthruTabOn \}\)/);
-  assert.match(tree, /const deskWalksOn = !onSuiteImport && walkthruTabOn/);
-  assert.match(tree, /walkthru=\{deskWalksOn\}/);
-  assert.match(tree, /const phoneWalksOn = !onSuiteImport && walkthruTabOn/);
-  assert.match(tree, /walkthru=\{phoneWalksOn\}/);
-  assert.match(tree, /projectAccountItems\(open, deskWalks, openFiles\)/);
-  assert.match(tree, /projectAccountItems\(mobileDrillProject, phoneWalks, mobileDrillAllFiles, true\)/);
+  assert.match(tree, /projectAppFiles\(open, deskWalks, openFiles\)/);
+  assert.match(tree, /projectAppFiles\(mobileDrillProject, phoneWalks, mobileDrillAllFiles, true\)/);
   // useProjectWalks listens to PROJECT_WALKS_EVENT and reloads for the updated project
   assert.match(panel, /window\.addEventListener\(PROJECT_WALKS_EVENT, onChanged\)/);
-  assert.match(tabs, /walkthru \? \[\{ key: 'walkthru', label: 'Walkthru' \}\]/);
 });
 
 test('#1600: recording a walk and announcing refreshes listeners for that project', async () => {

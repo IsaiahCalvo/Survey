@@ -131,14 +131,16 @@ export const PdfThumb = ({ height = 110, marks = [], stamp = '' }) => (
 
 
 /* Search field — visual only at this layer; callers wire value/onChange. */
-export const Search = ({ placeholder = 'Search', label, width = 240, value, onChange, dismissActionSelector = '' }) => {
+export const Search = ({ placeholder = 'Search', label, width = 240, value, onChange, dismissActionSelector = '', shortcut = true }) => {
   const rootRef = useRef(null);
   const inputRef = useRef(null);
   const [focused, setFocused] = useState(false);
 
   // The field shows a ⌘K / Ctrl K hint, so the chord has to work. Skip a
   // field that is hidden (another tab's copy) so only the visible one wins.
+  // `shortcut={false}`: a second field on the page, without the chord.
   useEffect(() => {
+    if (!shortcut) return undefined;
     const onKeyDown = (event) => {
       if (event.key?.toLowerCase() !== 'k' || event.altKey || event.shiftKey) return;
       if (!(IS_MAC ? event.metaKey : event.ctrlKey)) return;
@@ -151,7 +153,7 @@ export const Search = ({ placeholder = 'Search', label, width = 240, value, onCh
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, []);
+  }, [shortcut]);
 
   return (
     <>
@@ -179,7 +181,7 @@ export const Search = ({ placeholder = 'Search', label, width = 240, value, onCh
         onClick={(event) => { if (event.target !== inputRef.current) inputRef.current?.focus(); }}
         style={{ display: 'flex', alignItems: 'center', gap: 8, background: 'var(--ink-700)', border: '1px solid var(--border-strong)', borderRadius: 6, padding: '5px 9px', width, fontSize: 12, height: 28, boxSizing: 'border-box', cursor: 'text' }}
       >
-        <Icon name="search" size={13} color="var(--ink-200)" />
+        <Icon name="search" size={13} color="var(--text-3)" />
         <input
           ref={inputRef}
           value={value || ''}
@@ -190,7 +192,7 @@ export const Search = ({ placeholder = 'Search', label, width = 240, value, onCh
           placeholder={placeholder}
           style={{ background: 'transparent', border: 0, outline: 'none', color: 'var(--bone-100)', font: 'inherit', flex: 1, minWidth: 0, textOverflow: 'ellipsis' }}
         />
-        <span className="kbd">{SEARCH_SHORTCUT_LABEL}</span>
+        {shortcut ? <span className="kbd">{SEARCH_SHORTCUT_LABEL}</span> : null}
       </div>
     </>
   );

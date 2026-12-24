@@ -70,7 +70,8 @@ test('the Documents list header lines its labels up and keeps the File sorts out
   const ledger = read('../src/home/DocumentsLedger.jsx');
   const head = ledger.slice(ledger.indexOf('const ledgerHeader = {'), ledger.indexOf('};', ledger.indexOf('const ledgerHeader = {')));
   assert.match(head, /alignItems: 'center'/);
-  assert.match(ledger, /gap: 12, minWidth: 0, whiteSpace: 'nowrap', overflow: 'hidden' \}\}>/);
+  assert.match(ledger, /<span className="hub-sort-heads" style=\{\{ padding: '5px 14px', gap: 12 \}\}>/);
+  assert.match(read('../src/home/hub.css'), /\.hub-sort-heads \{[^}]*min-width: 0;[^}]*overflow: hidden;[^}]*white-space: nowrap;/);
   assert.match(ledger, /\{key === 'sheet' \? 'Sheet' : label\}\{arrow\(key\)\}/);
 });
 
