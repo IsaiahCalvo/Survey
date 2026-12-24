@@ -1510,6 +1510,7 @@ export function renderAnnotationContextMenu(annotationContextMenu, closeAnnotati
           available: availableActions(pageMenu.handlers),
           canPasteInPlace: !pasteBlocked && Boolean(familyClipboard),
           canUnlockAll: Boolean(pageMenu.canUnlockAll?.(ctx.pageNumber)),
+          hasMarks: pageMenu.hasMarks?.(ctx.pageNumber) !== false,
           readOnly: pageMenuReadOnly,
         }),
         // Read-only / viewer: no page operation (they all edit).

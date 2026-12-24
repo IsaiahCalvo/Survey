@@ -106,6 +106,17 @@ export function pickedLineEndsKey(object, pageNumber) {
   return `${startStyle}|${endStyle}|${Number(pageNumber)}`;
 }
 
+/**
+ * The same string for several picked marks: the lines among them, 'mixed' for
+ * an end they do not share. Null when the pick holds no line.
+ */
+export function pickedGroupLineEndsKey(objects, pageNumber) {
+  const ends = (objects || []).map((object) => parsePickedLineEnds(pickedLineEndsKey(object, pageNumber))).filter(Boolean);
+  if (ends.length === 0) return null;
+  const shared = (side) => (ends.every((end) => end[side] === ends[0][side]) ? ends[0][side] : 'mixed');
+  return `${shared('start')}|${shared('end')}|${ends[0].pageNumber}`;
+}
+
 export function parsePickedLineEnds(key) {
   if (typeof key !== 'string') return null;
   const [start, end, page] = key.split('|');

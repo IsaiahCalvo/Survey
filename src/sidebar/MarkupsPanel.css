@@ -254,3 +254,28 @@
   .markups-panel__row { min-height: 44px; }
   .markups-panel__chip { height: 32px; }
 }
+
+/* The app's own clear button, as in Search text; never the browser's X. */
+.markups-panel__search input::-webkit-search-cancel-button {
+  appearance: none;
+  display: none;
+}
+
+.markups-panel__clear {
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  margin-right: -8px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  opacity: 0.85;
+  cursor: pointer;
+  transition: opacity var(--motion-state) var(--ease-state, ease-out);
+}
+
+.markups-panel__clear:hover {
+  opacity: 1;
+}

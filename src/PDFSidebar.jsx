@@ -185,6 +185,7 @@ const PDFSidebar = React.forwardRef(({
   onCurrentMatchIndexChange,
   onDuplicatePage,
   onInsertBlankPage,
+  onInsertSizedPage,
   onInsertTemplatePage,
   onDeletePage,
   onCutPage,
@@ -1272,6 +1273,7 @@ const PDFSidebar = React.forwardRef(({
                 onNavigateToPage={onNavigateToPage}
                 onDuplicatePage={canEditPages ? onDuplicatePage : undefined}
                 onInsertBlankPage={canEditPages ? onInsertBlankPage : undefined}
+                onInsertSizedPage={canEditPages ? onInsertSizedPage : undefined}
                 onInsertTemplatePage={canEditPages ? onInsertTemplatePage : undefined}
                 onDeletePage={canEditPages ? onDeletePage : undefined}
                 onCutPage={canEditPages ? onCutPage : undefined}

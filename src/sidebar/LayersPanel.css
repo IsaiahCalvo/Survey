@@ -119,6 +119,12 @@
   border-radius: 4px;
 }
 
+/* It is open to type in only while it has the focus, so the ring always shows. */
+.layers-row__input:focus {
+  outline: 2px solid var(--focus);
+  outline-offset: -1px;
+}
+
 .layers-row__tools {
   display: inline-flex;
   gap: 2px;

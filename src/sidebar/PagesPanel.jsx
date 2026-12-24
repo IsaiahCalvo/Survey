@@ -199,6 +199,7 @@ const PagesPanel = ({
   onNavigateToPage,
   onDuplicatePage,
   onInsertBlankPage,
+  onInsertSizedPage,
   onInsertTemplatePage,
   onDeletePage,
   onCutPage,
@@ -1387,13 +1388,14 @@ const PagesPanel = ({
     paste: onPastePage ? (pageNumber, position) => pasteAt(pageNumber, position) : undefined,
     duplicate: onDuplicatePage,
     insertBlank: onInsertBlankPage,
+    insertSized: onInsertSizedPage,
     insertTemplate: onInsertTemplatePage,
     rotate: onRotatePage,
     mirror: onMirrorPage,
     reset: onResetPage,
     // No confirm: the viewer deletes at once and offers an Undo toast.
     delete: onDeletePage ? (pageNumber) => onDeletePage(pageNumber) : undefined,
-  }), [cardKeys, mobileMode, movePageByOffset, onReorderPages, onCutPage, onCopyPage, onPastePage, pasteAt, onDuplicatePage, onInsertBlankPage, onInsertTemplatePage, onRotatePage, onMirrorPage, onResetPage, onDeletePage]);
+  }), [cardKeys, mobileMode, movePageByOffset, onReorderPages, onCutPage, onCopyPage, onPastePage, pasteAt, onDuplicatePage, onInsertBlankPage, onInsertSizedPage, onInsertTemplatePage, onRotatePage, onMirrorPage, onResetPage, onDeletePage]);
 
   // The same items on a selection of several pages: each is ONE change and
   // ONE Undo step for all of them (hooks/usePageOperations.js).

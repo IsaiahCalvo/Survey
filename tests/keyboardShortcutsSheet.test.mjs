@@ -21,6 +21,7 @@ import { isLinkToolKey } from '../src/utils/linkTool.js';
 import { isPinToolKey } from '../src/utils/pagePins.js';
 import { isFocusModeKey } from '../src/utils/focusMode.js';
 import { isTypingTarget, nudgeDeltaForKey } from '../src/utils/annotationFamilyRules.js';
+import { turnScaleKeyStep } from '../src/utils/selectionProperties.js';
 import { isAnnotationSnapFree, isSnapFreeModifier } from '../src/utils/snapGuides.js';
 
 // KAL-444: the keyboard shortcuts sheet must tell the truth in both
@@ -161,6 +162,14 @@ const HANDLED = {
   'mod+shift+z': () => isRedoKeyEvent(ev('Z', { metaKey: true, shiftKey: true })) && isRedoKeyEvent(ev('z', { ctrlKey: true, shiftKey: true })),
   'mod+y': () => isRedoKeyEvent(ev('y', { metaKey: true })) && isRedoKeyEvent(ev('y', { ctrlKey: true })),
   arrows: () => ['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].every((k) => nudgeDeltaForKey(ev(k)) !== null),
+  // Flag 'turn-scale-keys': one mark or several turn and grow with these.
+  'mod+arrowleft': () => turnScaleKeyStep(ev('ArrowLeft', { ctrlKey: true }))?.by === -1,
+  'mod+arrowright': () => turnScaleKeyStep(ev('ArrowRight', { ctrlKey: true }))?.by === 1,
+  'mod+shift+arrowleft': () => turnScaleKeyStep(ev('ArrowLeft', { ctrlKey: true, shiftKey: true }))?.by === -5,
+  'mod+shift+arrowright': () => turnScaleKeyStep(ev('ArrowRight', { ctrlKey: true, shiftKey: true }))?.by === 5,
+  'mod+arrowup': () => turnScaleKeyStep(ev('ArrowUp', { metaKey: true }))?.factor > 1,
+  'mod+arrowdown': () => turnScaleKeyStep(ev('ArrowDown', { metaKey: true }))?.factor < 1,
+  'mod+shift+v': () => /pasteInPlaceKeyOn/.test(SRC.viewer) && /pasteFamilyInPlaceRef\.current/.test(SRC.viewer),
   'shift+arrows': () => {
     const small = nudgeDeltaForKey(ev('ArrowRight'));
     const large = nudgeDeltaForKey(ev('ArrowRight', { shiftKey: true }));

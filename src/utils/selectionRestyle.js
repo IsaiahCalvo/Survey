@@ -34,6 +34,7 @@ import {
 } from './inkGeometryTransform.js';
 import { cloudEngineKindForShape, toolSupportsCloudBorderStyle } from './pdfAnnotationAppearance.js';
 import { getAnnotationRenderIdentity } from './annotationStorageIdentity.js';
+import { setLineEndingOn } from './selectionProperties.js';
 import { isArrowLineMark, isCounterMark, markToolForAnnotation } from './markToolGroup.js';
 
 const NONE_ARROWHEAD = 'none';
@@ -648,6 +649,9 @@ export function applyRestyleChange(annotation, change) {
       if ((annotation.data?.startArrowheadStyle ?? NONE_ARROWHEAD) === start) return null;
       return mergeData(annotation, { startArrowheadStyle: start });
     }
+    case 'lineEnding':
+      // One end's head on every picked line, from the pictures (Start | End).
+      return setLineEndingOn(annotation, change.side, change.style);
     case 'penType':
       return rebuildInkAsPenType(annotation, change.type);
     case 'apply': {
@@ -720,6 +724,11 @@ export function calloutRestylePatch(callout, change) {
     }
     case 'arrowhead': {
       if (!change.style || change.style === style.arrowheadStyle) return null;
+      return { arrowheadStyle: change.style };
+    }
+    case 'lineEnding': {
+      // A callout's leader has one head, at its end.
+      if (change.side !== 'end' || !change.style || change.style === style.arrowheadStyle) return null;
       return { arrowheadStyle: change.style };
     }
     default:

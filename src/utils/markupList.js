@@ -8,6 +8,7 @@
 // Pure part: the page lists in, rows out.
 import { MARK_KIND_KEYS, markKindOf, markKindTitle, markKindTitles } from './markKind.js';
 import { getAnnotationAuthorId } from '../lib/collab/permissionScope.js';
+import { DEVICE_ACTOR_ID } from '../services/deviceFiles.js';
 import { normalizeLayerState, resolveLayerId } from './layers.js';
 import { isAnnotationVisibleInSurveyMode } from './annotationVisibilityRules.js';
 import {
@@ -249,6 +250,8 @@ const PDF_AUTHOR_PREFIX = 'pdf-author:';
 export function authorLabel(authorId, { viewerId = null, peopleById = null } = {}) {
   if (!authorId) return 'Unknown';
   if (String(authorId).startsWith(PDF_AUTHOR_PREFIX)) return String(authorId).slice(PDF_AUTHOR_PREFIX.length);
+  // A mark made with no account was made by whoever is on this device.
+  if (String(authorId) === DEVICE_ACTOR_ID) return 'You';
   if (viewerId && String(authorId) === String(viewerId)) return 'You';
   const person = peopleById?.get?.(String(authorId)) || peopleById?.[String(authorId)];
   if (person) return person.name || (person.email ? String(person.email).split('@')[0] : 'Someone');

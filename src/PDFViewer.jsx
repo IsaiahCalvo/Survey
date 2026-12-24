@@ -78,7 +78,7 @@ import SpaceSelectionDialog from './components/SpaceSelectionDialog';
 import TextEditOverlay from './components/TextEditOverlay';
 import { closeEditIfCurrent } from './utils/closeEditIfCurrent.js';
 import { resolveNewMarkStyle, resolvePickBarTool, resolveToolAfterPaste, resolveToolbarCallout } from './utils/toolbarCalloutTarget.js';
-import { pickedLineEndsKey } from './utils/lineEndingDefaults.js';
+import { pickedGroupLineEndsKey, pickedLineEndsKey } from './utils/lineEndingDefaults.js';
 import { resolvePickBarValues } from './utils/pickBarValues.js';
 import FabricEraserCanvas from './components/FabricEraserCanvas';
 import { usePenEraserFlip } from './hooks/usePenEraserFlip.js';
@@ -470,6 +470,8 @@ import { applyKeepShape, keepsProportions } from './utils/snapGuides.js';
 import { EQUATION_EDIT_EVENT, EQUATION_OPEN_EVENT, applyEquationEdit, selectedEquationOf } from './utils/equation.js';
 import { AUDIO_NOTE_OPEN_EVENT, AUDIO_NOTE_PLAY_EVENT, selectedAudioOf } from './utils/audioNote.js';
 import SnapshotTool from './components/SnapshotTool.jsx';
+import LockedPdfForm from './components/LockedPdfForm.jsx';
+import BlankPageDialog from './components/BlankPageDialog.jsx';
 import PageTemplatePicker from './components/PageTemplatePicker.jsx';
 import { useTextHighlightMode, textDragKindOf, resolveTextSelectionForAction } from './hooks/useTextHighlightMode.js';
 import { buildTextMarkupRemoveTransaction } from './utils/textMarkupRemove.js';
@@ -10169,6 +10171,11 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
   const handleGroupArrowEndsChange = useCallback((ends) => {
     if (pickBarToolRef.current !== 'select') return;
     applyRestyleToGroup({ kind: 'arrowEnds', ends });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  const handleGroupLineEndingChange = useCallback((side, style) => {
+    if (pickBarToolRef.current !== 'select') return;
+    applyRestyleToGroup({ kind: 'lineEnding', side, style });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
   const handleArrowBothEndsChange = useCallback((next) => {
@@ -23630,6 +23637,8 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
   // Nightly 'page-templates': the page menu's "Template page below" picker.
   const [pageTemplatesEnabled] = useState(() => isFeatureOn('page-templates'));
   const [pageTemplatePicker, setPageTemplatePicker] = useState(null);
+  // The page menu's "Blank page, pick size…": the page it was asked for on.
+  const [blankSizePage, setBlankSizePage] = useState(null);
   // #1648: the Pages panel's page menus offer "Template page below" too, as
   // the viewer's own page menu does.
   const handleInsertTemplatePage = useMemo(
@@ -29410,7 +29419,10 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
       // writes every picked arrow at once; see applyRestyleChange arrowEnds).
       setGroupArrowEnds: groupSummary ? handleGroupArrowEndsChange : null,
       // Nightly 'line-endings': the one picked line's heads, as a string.
-      selectedLineEnds: groupSummary ? null : pickedLineEndsKey(selectedAnnot, selectedToolbarAnnotation?.pageNumber),
+      selectedLineEnds: groupSummary
+        ? pickedGroupLineEndsKey(restyleGroup?.annotations, restyleGroup?.annotationSelection?.pageNumber)
+        : pickedLineEndsKey(selectedAnnot, selectedToolbarAnnotation?.pageNumber),
+      setGroupLineEnding: groupSummary ? handleGroupLineEndingChange : null,
       onEnterTextEdit: handleEnterTextEditFromStrip,
       canEnterTextEdit: !groupSummary && !!(selectedToolbarCallout
         || (selectedToolbarAnnotation
@@ -39957,6 +39969,7 @@ ${pageBlocks}
       onCurrentMatchIndexChange: handleCurrentMatchIndexChange,
       onDuplicatePage: handleDuplicatePage,
       onInsertBlankPage: handleInsertBlankPage,
+      onInsertSizedPage: setBlankSizePage,
       onInsertTemplatePage: handleInsertTemplatePage,
       onDeletePage: deletePageWithUndo,
       onCutPage: handleCutPage,
@@ -40586,13 +40599,43 @@ ${pageBlocks}
 
   if (pdfLoadError) {
     const docName = pdfDisplayName || 'this document';
+    const leaveFailedPdf = () => {
+      // KAL-46: a failed parse leaves the current pdfFile in a
+      // transient state — either mutated into a rewritten Blob
+      // (__rewrittenForParse: true) or simply the original failed
+      // file. Either way, re-mounting this viewer later with the
+      // same reference will NOT re-fire the PDF load effect and
+      // the viewer hangs on the loading spinner. Closing this
+      // failed tab on Back is the cleanest reset: a subsequent
+      // open of the same document creates a fresh tab with a
+      // freshly-picked File reference, and the load effect runs
+      // cleanly. Falls back to onBack() if a close-on-failure
+      // handler wasn't provided.
+      setPdfLoadError(null);
+      if (typeof onCloseAfterFailure === 'function') {
+        onCloseAfterFailure(tabId);
+      } else if (typeof onBack === 'function') {
+        onBack();
+      }
+    };
+    const unlockLockedPdf = async (password) => {
+      const [{ unlockPdfFile }, { runQpdf }] = await Promise.all([import('./utils/unlockPdfFile.js'), import('./tools/browser.js')]);
+      const blob = pdfFile?.arrayBuffer ? pdfFile : await downloadFromStorage(pdfFile.filePath);
+      const file = await unlockPdfFile(pdfFile, await blob.arrayBuffer(), password, runQpdf);
+      setIsLoadingPDF(true);
+      setPdfLoadError(null);
+      await onUpdatePDFFile(file, tabId);
+    };
     return (
       <>
       <div style={{
-        height: '100vh',
+        // The tab's own box, not the window's: the card and the loading line
+        // before it share one middle, and the ground stays the page's.
+        position: 'absolute',
+        inset: 0,
         display: 'flex',
         flexDirection: 'row',
-        background: 'var(--surface-2)',
+        background: 'var(--surface-0)',
         color: 'var(--text-2)',
         fontFamily: FONT_FAMILY
       }}>
@@ -40605,7 +40648,7 @@ ${pageBlocks}
         }}>
           <div style={{
             maxWidth: '480px',
-            background: 'var(--surface-1)',
+            background: 'var(--surface-2)',
             border: '1px solid var(--border)',
             borderRadius: '8px',
             padding: '32px',
@@ -40616,7 +40659,7 @@ ${pageBlocks}
               <Icon name="document" size={48} />
             </div>
             <div style={{ fontSize: '18px', color: 'var(--text-2)', marginBottom: '8px', fontWeight: 500 }}>
-              {pdfLoadFailedOffline ? 'You’re offline' : 'Couldn’t open this PDF'}
+              {pdfLoadFailedOffline ? 'You’re offline' : pdfLoadError.kind === 'locked' ? 'This PDF is locked' : 'Couldn’t open this PDF'}
             </div>
             <div style={{ fontSize: '13px', color: 'var(--text-3)', marginBottom: '8px' }}>
               {docName}
@@ -40625,13 +40668,16 @@ ${pageBlocks}
               {pdfLoadFailedOffline
                 ? `This document isn’t kept on this device, so it needs a connection to open. Try again when you’re back online.${!isFeatureOn('offline-docs') ? '' : window.electronAPI ? ' Once you’ve opened it on this computer, it opens with no signal too.' : ' Next time, use Make available offline to open it with no signal.'}`
                 : pdfLoadError.kind === 'locked'
-                  ? 'This PDF is locked with a password, and Survey can’t open it yet. Remove the password, then add it again.'
+                  ? 'Type its password to open it. The file keeps its password.'
                 : pdfLoadError.kind === 'missing'
                   ? 'Survey can’t find this file. It may have been deleted, or you may no longer have access to it.'
                 : pdfLoadError.kind === 'pdfjs'
                   ? 'The viewer couldn’t render this file. It may be corrupted or use an unsupported PDF feature.'
                   : 'The file couldn’t be parsed. It may be corrupted or not a valid PDF.'}
             </div>
+            {pdfLoadError.kind === 'locked' && !pdfLoadFailedOffline ? (
+              <LockedPdfForm onUnlock={unlockLockedPdf} onBack={leaveFailedPdf} />
+            ) : (
             <div style={{ display: 'flex', flexWrap: 'wrap', gap: '12px', justifyContent: 'center' }}>
               <button
                 type="button"
@@ -40659,25 +40705,7 @@ ${pageBlocks}
               </button>
               <button
                 type="button"
-                onClick={() => {
-                  // KAL-46: a failed parse leaves the current pdfFile in a
-                  // transient state — either mutated into a rewritten Blob
-                  // (__rewrittenForParse: true) or simply the original failed
-                  // file. Either way, re-mounting this viewer later with the
-                  // same reference will NOT re-fire the PDF load effect and
-                  // the viewer hangs on the loading spinner. Closing this
-                  // failed tab on Back is the cleanest reset: a subsequent
-                  // open of the same document creates a fresh tab with a
-                  // freshly-picked File reference, and the load effect runs
-                  // cleanly. Falls back to onBack() if a close-on-failure
-                  // handler wasn't provided.
-                  setPdfLoadError(null);
-                  if (typeof onCloseAfterFailure === 'function') {
-                    onCloseAfterFailure(tabId);
-                  } else if (typeof onBack === 'function') {
-                    onBack();
-                  }
-                }}
+                onClick={leaveFailedPdf}
                 style={{
                   background: 'transparent',
                   color: 'var(--text-2)',
@@ -40694,6 +40722,7 @@ ${pageBlocks}
                 Back to documents
               </button>
             </div>
+            )}
           </div>
         </div>
       </div>
@@ -40709,8 +40738,8 @@ ${pageBlocks}
       {/* Owner 2026-10-04: the one quiet loading state (QuietLoading), on the
           viewer's own surround, so the pages simply appear on it. */}
       <div style={{
-        position: 'relative',
-        height: '100vh',
+        position: 'absolute',
+        inset: 0,
         background: 'var(--surface-0)',
         fontFamily: FONT_FAMILY
       }}>
@@ -40978,6 +41007,11 @@ ${pageBlocks}
           pageTransformations,
           // Drawboard gap #16: viewer role / locked doc hides editing rows.
           readOnly: Boolean(documentLocked) || yjsDocRole === 'viewer' || Boolean(editBlockedReason),
+          // "Marks on this page" is dimmed when there is nothing to pick.
+          hasMarks: (page) => {
+            const marks = selectableMarksOnPage(annotationsByPageRef.current?.[page]?.objects, hiddenLayerIdsRef.current);
+            return !marksHidden() && (marks.annotationIndices.length > 0 || marks.calloutIds.length > 0);
+          },
           canUnlockAll: pageMenuExtrasEnabled
             ? (page) => lockedMarksOnPage(annotationsByPageRef.current?.[page]?.objects).any
             : null,
@@ -41016,6 +41050,7 @@ ${pageBlocks}
             paste: (page, position) => { if (clipboardPage) handlePastePage(page, clipboardPage, clipboardType, position); },
             duplicate: handleDuplicatePage,
             insertBlank: handleInsertBlankPage,
+            insertSized: setBlankSizePage,
             ...(handleInsertTemplatePage ? { insertTemplate: handleInsertTemplatePage } : {}),
             rotate: handleRotatePage,
             mirror: handleMirrorPage,
@@ -41025,6 +41060,13 @@ ${pageBlocks}
         },
       })}
 
+      {blankSizePage && (
+        <BlankPageDialog
+          pageNumber={blankSizePage}
+          onAdd={(afterPage, size) => handleInsertBlankPage(afterPage, null, size)}
+          onClose={() => setBlankSizePage(null)}
+        />
+      )}
       {pageTemplatePicker && (
         <PageTemplatePicker
           afterPage={pageTemplatePicker.afterPage}
@@ -41880,6 +41922,7 @@ ${pageBlocks}
                                 onRotatePageCW={handleRotatePageCW}
                                 onRotatePageCCW={handleRotatePageCCW}
                                 onInsertBlankPage={handleInsertBlankPage}
+                                onInsertSizedPage={setBlankSizePage}
                                 onInsertTemplatePage={handleInsertTemplatePage}
                                 pageClipboard={pageClipboardPayload}
                                 onPastePageHere={handlePastePageHere}
