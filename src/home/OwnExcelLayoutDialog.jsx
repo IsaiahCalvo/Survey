@@ -4,6 +4,7 @@ import { C } from '../uiPalette';
 import ValueSelect from '../components/ValueSelect.jsx';
 import { listExportKits } from '../services/exportFormats/registry.js';
 import { OWN_KIT_CHOICES, OWN_KIT_LIMITS, buildOwnKit, followsChecklistColumn, guessOwnKitMatches, isRowIdHeader, ownKitId, readSheetHeaders } from '../services/exportFormats/ownKits.js';
+import { failureWords } from '../utils/failureWords.js';
 
 const LEAVE_OUT = '';
 
@@ -37,7 +38,7 @@ export default function OwnExcelLayoutDialog({ store, onSaved, onClose, lineName
       setMatches(guessOwnKitMatches(found, lineNames));
       setLabel((cur) => cur || file.name.replace(/\.xlsx$/i, '').slice(0, OWN_KIT_LIMITS.label));
     } catch (err) {
-      setError(/zip|central directory|signature/i.test(err.message || '') ? 'That file is not an Excel workbook (.xlsx).' : err.message);
+      setError(/zip|central directory|signature/i.test(err?.message || '') ? 'That file is not an Excel workbook (.xlsx).' : failureWords('Could not read that workbook', err));
     } finally {
       setState('idle');
     }
@@ -55,7 +56,7 @@ export default function OwnExcelLayoutDialog({ store, onSaved, onClose, lineName
       await store.save(kit);
       onSaved(id);
     } catch (err) {
-      setError(err.message);
+      setError(failureWords('Could not save the layout', err));
       setState('idle');
     }
   };

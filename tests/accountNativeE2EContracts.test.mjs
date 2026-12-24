@@ -76,7 +76,7 @@ test('deleteAccount signs out only after the function reports success', () => {
   const body = auth.slice(auth.indexOf('const deleteAccount = async'), auth.indexOf('const resendConfirmation'));
   assert.ok(body.indexOf('await requestAccountDeletion(') < body.indexOf("signOut({ scope: 'local' })"));
   const settings = read('src/components/AccountSettings.jsx');
-  assert.match(settings, /await deleteAccount\(\);\s*onClose\(\);\s*\} catch \(err\) \{\s*setError\(err\.message/);
+  assert.match(settings, /await deleteAccount\(\);\s*onClose\(\);\s*\} catch \(err\) \{\s*setError\(failureWords\('Failed to delete account', err\)\)/);
 });
 
 test('Google disconnect unlinks only Google and refuses the final provider before any request', async () => {

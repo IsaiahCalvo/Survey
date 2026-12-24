@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
+import ClearSearch from './ClearSearch.jsx';
 import Icon from '../Icons';
 import { SURVEY_LIST_SEARCH_FROM, filterSurveyListItems } from '../utils/surveyPickLists.js';
 import './SurveyPickList.css';
@@ -102,7 +103,7 @@ export default function SurveyPickList({
       )}
       <div className="survey-pick__body" role="listbox" aria-label={ariaLabel}>
         {shown.length === 0 ? (
-          <div className="survey-pick__empty">{emptyText}</div>
+          <div className="survey-pick__empty">{emptyText}<ClearSearch query={query} onClear={() => setQuery('')} center /></div>
         ) : shown.map((section) => (
           <div key={section.id} className="survey-pick__section" role="group" aria-label={section.label || undefined}>
             {section.label ? <div className="survey-pick__heading" aria-hidden="true">{section.label}</div> : null}

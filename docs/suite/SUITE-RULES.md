@@ -314,6 +314,44 @@ Rayon exactly over time.
   colours. Survey: `src/components/SyncStatusChip.jsx` (`badge`), on the
   face from `src/components/PresenceAvatars.jsx` (`ownBadge`).
 
+### Five versions of every screen
+
+Owner, 2026-12-24 (KAL-1003, from the video "The UI Screens You Forgot to
+Design"): a screen that loads anything has five versions, and each one is
+built and looked at before it ships: loading, empty, failed, too much, and
+the normal one.
+
+1. **Loading.** Keep the page and swap only the box that waits. Show grey
+   placeholder rows of the real size (see Motion). A spinner waits 500ms
+   before it shows, then stays at least 200ms, so it never flashes. A long
+   wait says what is happening and how far it has got. On a refresh the old
+   rows stay on screen.
+2. **Empty.** Three reasons, three sets of words. Nothing made yet: a short
+   headline, one sentence, one button. Nothing matches: "You searched for
+   “…”." and a Clear search button. All done: say so. A list that has not
+   loaded, or failed to load, is not an empty list and never says "yet".
+3. **Failed.** Say what failed in plain words, and whose fault it is when we
+   know (their connection, or us), then give a Try again button. Never show
+   a raw error, a code name or a status number. Break only the box that
+   broke. If some items worked and some didn't, say how many failed.
+   A crash screen gives a code to copy.
+4. **Saving.** The button keeps its width, shows a spinner and ignores more
+   clicks. If it fails, everything typed stays. A small switch may change at
+   once and go back with a message if the save fails; a payment or a delete
+   never does.
+5. **Too much.** Long names wrap or end in "…" and never push the layout. A
+   long word with no spaces breaks. "1 file", "2 files", never "1 files".
+   Never print "undefined", "null" or "NaN". A missing picture falls back to
+   an icon.
+
+The words for a failure come from one file, `failureWords.js`: Survey holds
+the source (`src/utils/failureWords.js`), Walkthru
+(`apps/web/src/vendor/survey-home/`) and Plot (`src/vendor/survey-feel/`)
+carry it byte for byte. Clear search: Survey
+`src/components/ClearSearch.jsx`, Walkthru
+`apps/web/src/components/clear-search.tsx`, Plot `searchedFor` in
+`src/shell/home-docs.ts`.
+
 ### Test reports on looks
 
 Owner, 2026-11-25: a tester (person or bot) may report two apps, or two

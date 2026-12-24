@@ -21,6 +21,8 @@ import {
   inviteEmailFailureMessage,
   sendInviteEmailSmart,
 } from './shareEmailService';
+import { failureWords } from '../utils/failureWords.js';
+import { inviteCheckFailedStatus } from './inviteCheckStatus.js';
 
 // Re-export so UI layers can import one URL builder per service. Template and
 // project invites share the /invite/<token> URL space with documents — the
@@ -86,7 +88,7 @@ export async function createTemplateInvite({ templateId, role, email = null, cur
 
   if (error) {
     console.error('[KAL-31] createTemplateInvite failed:', error);
-    return { success: false, error: error.message };
+    return { success: false, error: failureWords('Could not create the invite', error) };
   }
 
   // GOAL-1: one server-side call — recipient/role/URL derived from the row.
@@ -107,7 +109,7 @@ export async function createTemplateInvite({ templateId, role, email = null, cur
         success: false,
         retryable: false,
         deliveryUncertain: true,
-        error: mailErr?.message || String(mailErr),
+        error: failureWords('The email could not be sent', mailErr),
       };
     }
     if (!emailResult?.success) {
@@ -150,7 +152,7 @@ export async function listTemplateInvites(templateId) {
  */
 export async function revokeTemplateInvite(inviteId) {
   const { data, error } = await supabase.rpc('kal31_revoke_template_invite', { invite_id: inviteId });
-  if (error) return { success: false, error: error.message };
+  if (error) return { success: false, error: failureWords('Could not revoke the invite', error) };
   return { success: !!data };
 }
 
@@ -169,7 +171,7 @@ export async function resendTemplateInvite(
       p_invite_id: inviteId,
     })
     : await supabase.rpc('kal31_resend_template_invite', { invite_id: inviteId });
-  if (error) return { success: false, error: error.message };
+  if (error) return { success: false, error: failureWords('Could not resend the invite', error) };
   if (forceNewDelivery && !data?.expiresAt) {
     return { success: false, error: 'Could not start a new template invite delivery.' };
   }
@@ -223,7 +225,7 @@ export async function resendTemplateInvite(
       success: false,
       retryable: false,
       deliveryUncertain: true,
-      error: mailErr?.message || String(mailErr),
+      error: failureWords('The email could not be sent', mailErr),
     };
     return {
       success: false,
@@ -249,7 +251,7 @@ export async function acceptTemplateInvite(token) {
   const { data, error } = await supabase.rpc('kal31_accept_template_invite', { invite_token: token });
   if (error) {
     console.error('[KAL-31] acceptTemplateInvite failed:', error);
-    return { status: 'invalid', error: error.message };
+    return { status: inviteCheckFailedStatus(error), error };
   }
   const row = Array.isArray(data) ? data[0] : data;
   return {

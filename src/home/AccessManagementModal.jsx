@@ -50,6 +50,7 @@ import MenuRows from '../components/MenuRows.jsx';
 import { menuAtButton, menuRowHeight, menuCardWidth } from '../utils/menuItems.js';
 import { isFeatureOn } from '../featureFlags.js';
 import { roleNamesHighToLow } from '../utils/collaboratorRoles.js';
+import { failureWords } from '../utils/failureWords.js';
 
 // Invite dates read like the rest of the dialog ("Opened Nov 16"), not a
 // lowercase "created 11/17/2026". The year only when it isn't this one: the
@@ -221,7 +222,7 @@ export default function AccessManagementModal({ open, onClose, kind = 'document'
       });
     } catch (err) {
       console.error('[KAL-31] AccessManagementModal load failed:', err);
-      setError(err?.message || 'Could not load access list.');
+      setError(failureWords('Could not load access list.', err));
     } finally {
       setLoading(false);
     }
@@ -258,7 +259,7 @@ export default function AccessManagementModal({ open, onClose, kind = 'document'
     const res = await updateCollaboratorRole(documentId, member.user_id, next);
     setBusy(false);
     if (!res?.success) {
-      setError(res?.error?.message || res?.error || 'Could not update role.');
+      setError(failureWords('Could not update role.', res?.error));
       return;
     }
     setStatus(`Updated ${member.email || 'collaborator'} to ${roleLabel(next)}.`);
@@ -289,7 +290,7 @@ export default function AccessManagementModal({ open, onClose, kind = 'document'
     const res = await removeDocumentCollaborator(documentId, member.user_id);
     setBusy(false);
     if (!res?.success) {
-      setError(res?.error?.message || res?.error || 'Could not remove collaborator.');
+      setError(failureWords('Could not remove collaborator.', res?.error));
       return;
     }
     setStatus(`Removed ${member.email || 'collaborator'}.`);

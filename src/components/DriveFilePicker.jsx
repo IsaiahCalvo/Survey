@@ -15,6 +15,7 @@ import { Z_INDEX } from '../theme';
 import { connectForDrive, driveCall } from '../services/driveFilesClient.js';
 import { ClaimCodeBox } from './SheetSyncButton.jsx';
 import './SheetSyncButton.css';
+import { failureWords } from '../utils/failureWords.js';
 
 const isPlace = (folder) => String(folder || '').startsWith('~');
 
@@ -74,12 +75,12 @@ export function DriveConnectDialog({ provider = 'google', purpose = 'open', onDo
     if (!res) return; // stopped: the dialog closed, or a code finished it
     setWaiting(false);
     if (res?.ok) onDone({ ok: true });
-    else setError(res?.error || `${who} was not connected.`);
+    else setError(failureWords(`${who} was not connected`, res?.error));
   };
   const claimCode = async (_provider, code) => {
     setError('');
     const res = await call('claim', { provider, code });
-    if (!res || res.error) { setError(res?.error || 'That code did not work. Try again.'); return false; }
+    if (!res || res.error) { setError(failureWords('That code did not work', res?.error)); return false; }
     stop();
     onDone({ ok: true });
     return true;
@@ -203,7 +204,7 @@ export default function DriveFilePicker({ onPick, onClose, intoName = null, call
     setPasteError('');
     const res = await call('driveBrowse', { folder: '', folderLink: url });
     setBusy(null);
-    if (!res || res.error) { setPasteError(res?.error || 'Could not open that link.'); return; }
+    if (!res || res.error) { setPasteError(failureWords('Could not open that link', res?.error)); return; }
     setPasted('');
     if (res.file) { await pick(res.file); return; }
     setPlaceName(res.name || 'SharePoint');
@@ -214,7 +215,7 @@ export default function DriveFilePicker({ onPick, onClose, intoName = null, call
   // page shows a code to type here.
   const claimCode = async (provider, code) => {
     const res = await call('claim', { provider, code });
-    if (!res || res.error) { setProblem({ error: res?.error || 'That code did not work. Try again.', code: 'not_connected' }); return false; }
+    if (!res || res.error) { setProblem({ error: failureWords('That code did not work', res?.error), code: 'not_connected' }); return false; }
     stop();
     setBusy(null);
     setProblem(null);

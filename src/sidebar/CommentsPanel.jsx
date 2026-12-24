@@ -52,6 +52,7 @@ import { isFeatureOn } from '../featureFlags.js';
 import { PinKindGlyph } from '../components/pins/PinGlyphs.jsx';
 import { requestPageCommentPin, setPageCommentHint, setPagePinsState } from '../services/pagePinsStore.js';
 import { PIN_KIND_LABELS, pinCode } from '../utils/pagePins.js';
+import { failureWords } from '../utils/failureWords.js';
 
 const capitalize = (text) => text.charAt(0).toUpperCase() + text.slice(1);
 
@@ -453,7 +454,7 @@ export default function CommentsPanel({
       if (saved?.mentions?.length) notifyCommentMentions(supabase, saved.id, linkOrigin);
       return true;
     } catch (err) {
-      showToast(err?.message || 'Could not post the comment');
+      showToast(failureWords('Could not post the comment', err));
       return false;
     } finally {
       setBusy(false);
@@ -465,7 +466,7 @@ export default function CommentsPanel({
       setEditing(null);
       return true;
     } catch (err) {
-      showToast(err?.message || 'Could not save the change');
+      showToast(failureWords('Could not save the change', err));
       return false;
     }
   };
@@ -480,7 +481,7 @@ export default function CommentsPanel({
       try {
         applyLocal(await deleteMarkComment(supabase, comment.id));
       } catch (err) {
-        showToast(err?.message || 'Could not delete the comment');
+        showToast(failureWords('Could not delete the comment', err));
       }
     });
   };
@@ -496,7 +497,7 @@ export default function CommentsPanel({
         });
       }
     } catch (err) {
-      showToast(err?.message || (resolved ? 'Could not resolve the thread' : 'Could not reopen the thread'));
+      showToast(failureWords((resolved ? 'Could not resolve the thread' : 'Could not reopen the thread'), err));
     }
   };
   const copyLink = async (comment) => {

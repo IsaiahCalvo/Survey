@@ -18,6 +18,7 @@ import { isNativeApp } from '../utils/proLock.js';
 import { isElectronApp } from '../utils/layoutMode.js';
 import './SheetSyncButton.css';
 import { SUITE_ACCOUNT_NAME } from '../suite/suiteName.js';
+import { failureWords } from '../utils/failureWords.js';
 
 // While the survey is open. An Excel workbook's version moves within a
 // second or two of an edit, and checking it is one cheap read, so Excel is
@@ -78,7 +79,7 @@ function useSheetSync({ documentId, template, markers, enabled }) {
   const apply = useCallback((res) => {
     if (!mounted.current) return res;
     if (res?.error) {
-      setError(res.error);
+      setError(failureWords('Could not finish that', res.error));
       // The sign-in ended and the server forgot it: show Connect again now.
       if (res.code === 'reconnect') refreshRef.current?.();
       return res;
@@ -256,7 +257,7 @@ function useSheetSync({ documentId, template, markers, enabled }) {
     const res = await sheetSyncCall('connect', { appOrigin: window.location.origin, provider, client: kind });
     if (res?.error || !res?.url) {
       try { tab?.close(); } catch { /* already closed */ }
-      setError(res?.error || `Could not start ${who} sign-in.`);
+      setError(failureWords(`Could not start ${who} sign-in`, res?.error));
       return;
     }
     setError(null);
@@ -310,7 +311,7 @@ function useSheetSync({ documentId, template, markers, enabled }) {
   // browser or device. The connect loop above sees the sign-in land.
   const claimCode = useCallback(async (provider, code) => {
     const res = await sheetSyncCall('claim', { provider, code });
-    if (res?.error) { setError(res.error); return false; }
+    if (res?.error) { setError(failureWords('Could not finish that', res.error)); return false; }
     setError(null);
     announceAccountSwitch(provider, res, { onDone: async () => apply(await sheetSyncCall('status', ids)) });
     // Typed with no sign-in waiting here (the wait ran out, or Connect was
@@ -349,7 +350,7 @@ function useSheetSync({ documentId, template, markers, enabled }) {
   const relink = useCallback((fileLink) => run('relink', async () => apply(await sheetSyncCall('relink', { ...ids, provider: 'msgraph', fileLink }))), [apply, ids, run]);
   const disconnect = useCallback((provider = 'google') => run('disconnect', async () => {
     const res = await sheetSyncCall('disconnect', { provider });
-    if (res?.error) { setError(res.error); return; }
+    if (res?.error) { setError(failureWords('Could not finish that', res.error)); return; }
     announceSignOut(provider, res, { onDone: refresh });
     await refresh();
   }), [refresh, run]);
@@ -546,7 +547,7 @@ function FolderPicker({ start, startName, load, onPick, onCancel }) {
     setPasteError('');
     const res = await load('', url);
     setOpening(false);
-    if (!res || res.error) { setPasteError(res?.error || 'Could not open that link.'); return; }
+    if (!res || res.error) { setPasteError(failureWords('Could not open that link', res?.error)); return; }
     setPlaceName(res.name || 'SharePoint');
     setPasted('');
     setAt(res.folder);
