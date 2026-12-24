@@ -4448,9 +4448,9 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
   const lastPasteAnchorRef = useRef({ x: null, y: null, count: 0 });
   const resolvePasteRepeatCount = useCallback((clientX, clientY) => {
     const last = lastPasteAnchorRef.current;
-    const samePlace = last.x != null
-      && Math.abs(clientX - last.x) <= 2
-      && Math.abs(clientY - last.y) <= 2;
+    // NaN is a paste with the pointer off the page: a repeat steps on too.
+    const near = (a, b) => Object.is(a, b) || Math.abs(a - b) <= 2;
+    const samePlace = last.x != null && near(clientX, last.x) && near(clientY, last.y);
     const count = samePlace ? last.count + 1 : 0;
     lastPasteAnchorRef.current = { x: clientX, y: clientY, count };
     return count;
@@ -30101,15 +30101,16 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
           // UX: Cmd+V / Ctrl+V — paste the clipboard annotation onto the
           // page under the cursor, centered at the cursor. Mirrors the
           // right-click Paste menu behavior exactly (shares pasteAnnotationAt).
-          // No-op when the clipboard is empty OR when the cursor isn't over a
-          // PDF page, letting the browser handle Cmd+V everywhere else
-          // (form fields, system paste, etc). Resolves the target page from
+          // No-op when the clipboard is empty, letting the browser handle
+          // Cmd+V (form fields, system paste, etc). With the cursor off the
+          // pages it pastes beside the original, on the page in view
+          // (KAL-1000). Resolves the target page from
           // the cursor via elementFromPoint → closest('.survey-pdfjs-page-div') →
           // data attribute lookup, matching the resolveAnnotationAt pattern.
           if (key === 'v' && !e.shiftKey && (clipboardAnnotation || clipboardCallout || familyClipboardRef.current)) {
             // KAL-75 (G1): paste is a mutation — inert on locked/read-only docs.
             if (document.body.getAttribute('data-readonly') === 'true') return;
-            const { x, y } = lastPointerPosRef.current;
+            let { x, y } = lastPointerPosRef.current;
             const elAtCursor = document.elementFromPoint(x, y);
             // KAL-75: the annotation overlay tree is portalled OUTSIDE the
             // Pdfjs page div (app-owned overlay root), so whenever
@@ -30129,7 +30130,12 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
               pageNumAttr = palWrap?.getAttribute?.('data-diag-svg-wrapper')
                 || palWrap?.getAttribute?.('data-pal-root');
             }
-            const pageNumber = pageNumAttr ? parseInt(pageNumAttr, 10) : null;
+            let pageNumber = pageNumAttr ? parseInt(pageNumAttr, 10) : null;
+            if (pageNumber == null) {
+              pageNumber = coercePageNumber(pageNumRef.current, Number.POSITIVE_INFINITY);
+              x = NaN; // no point on a page: the paste steps off the original
+              y = NaN;
+            }
             if (pageNumber != null) {
               // UX: one shared cursor-anchored paste rule. Shapes go through
               // pasteAnnotationAt (cursor-centered); a copied CALLOUT goes
@@ -35994,9 +36000,9 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
     if (!clipboard || pageNumber == null) return false;
     const repeatOffset = resolvePasteRepeatCount(clientX, clientY) * PASTE_REPEAT_OFFSET_PAGE_UNITS;
     // The group's top-left lands at the pointer (same page-unit transform as
-    // the shape paste); without a page under it, +20 like the shape paste.
-    let dx = 20 + repeatOffset;
-    let dy = 20 + repeatOffset;
+    // the shape paste); with no page under it, one step off the original, as Duplicate.
+    let dx = PASTE_REPEAT_OFFSET_PAGE_UNITS + repeatOffset;
+    let dy = PASTE_REPEAT_OFFSET_PAGE_UNITS + repeatOffset;
     try {
       const svgWrap = queryInViewer(pdfjsWrapperRef.current, `[data-diag-svg-wrapper="${pageNumber}"]`);
       const pageDiv = svgWrap?.closest?.('.survey-pdfjs-page-div') || null;
@@ -36010,7 +36016,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
         dx = point.x - clipboard.origin.left;
         dy = point.y - clipboard.origin.top;
       }
-    } catch (_) { /* +20 fallback */ }
+    } catch (_) { /* one step off */ }
     // The whole group stays on the page (it slides in from an edge).
     const { width: pageW, height: pageH } = pageSizeFor(pageNumber);
     const held = clipboard.extent
