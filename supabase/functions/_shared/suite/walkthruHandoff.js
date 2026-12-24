@@ -38,6 +38,21 @@ export const SUITE_PAGE_LOCATIONS_META_KEY = 'suitePageLocations';
 const nonEmpty = (value) => typeof value === 'string' && value.trim() !== '';
 const clean = (value) => (nonEmpty(value) ? value.trim() : null);
 
+// A device whose Category is in no Template here waits for one (KAL-1005). It
+// is a marker like any other, on its page, under an id that says what it waits
+// for. Devices imported before this carry the same ids, so they wait too.
+export const WAITING_MODULE_ID = 'suite-transfer';
+
+/** True for a marker no Template Category has taken yet. */
+export function isWaitingMarker(marker) {
+  return /^suite:/.test(String(marker?.categoryId ?? ''));
+}
+
+export function waitingCategoryId(type) {
+  const name = clean(type?.name);
+  return name ? `suite:name:${name}` : `suite:${type?.id ?? 'unknown'}`;
+}
+
 const AUDIO_EXTENSION_MIME = {
   m4a: 'audio/x-m4a',
   mp4: 'audio/mp4',
@@ -714,15 +729,41 @@ function mergeFieldEditedText(priorMarker, fromWalk) {
   return { merged, suiteWalkBaseline: nextBaseline };
 }
 
+// Once a device has a Category in Survey, a send never changes it: its answers
+// belong to that Category's checklist (KAL-1005).
+function keptCategory(marker, fromWalk) {
+  if (!clean(marker.categoryId) || isWaitingMarker(marker)) return {};
+  const moduleId = marker.moduleId ?? fromWalk.moduleId;
+  const same = marker.categoryId === fromWalk.categoryId && moduleId === fromWalk.moduleId;
+  return {
+    categoryId: marker.categoryId,
+    moduleId,
+    libraryEntryId: marker.libraryEntryId ?? (same ? fromWalk.libraryEntryId : null),
+    ...(same && marker.libraryTypeEntryId == null ? {} : { libraryTypeEntryId: marker.libraryTypeEntryId ?? null }),
+  };
+}
+
 export function buildWalkMarkers(input) {
   const {
     nodes = [], nodeTypes = [], template, moduleId, categoryFor = {},
     pageSize, existingMarkers = {}, newId, entityId = null,
     now = new Date().toISOString(), outlineFor = null,
-    notes = [], mediaAssets = [], pageLocations = [],
+    notes = [], mediaAssets = [], pageLocations = [], keepWaiting = false,
   } = input || {};
   const typeById = new Map((nodeTypes || []).map((t) => [t.id, t]));
-  const categoryById = new Map(categoriesOf(moduleOf(template, moduleId)).map((c) => [c.id, c]));
+  const categoriesByModule = new Map();
+  // Where a Category type goes: an id in `moduleId`, or { categoryId, moduleId }
+  // when the Template's Categories are split over its Modules.
+  const targetOf = (typeId) => {
+    const pick = categoryFor[typeId];
+    if (pick == null) return null;
+    const target = typeof pick === 'object' ? pick : { categoryId: pick, moduleId };
+    if (!categoriesByModule.has(target.moduleId)) {
+      categoriesByModule.set(target.moduleId, new Map(categoriesOf(moduleOf(template, target.moduleId)).map((c) => [c.id, c])));
+    }
+    const category = categoriesByModule.get(target.moduleId).get(target.categoryId);
+    return category ? { category, moduleId: target.moduleId } : null;
+  };
   const entity = resolveNextSurveyEntity(template?.entities, entityId);
   const lookupPageLocation = buildPageLocationLookup(pageLocations);
 
@@ -765,18 +806,20 @@ export function buildWalkMarkers(input) {
     if (!node) continue;
     if (node.node_type_id == null) { defaultNodes += 1; continue; }
     const type = typeById.get(node.node_type_id);
-    const categoryId = categoryFor[node.node_type_id];
-    const category = categoryId != null ? categoryById.get(categoryId) : null;
-    if (!category) {
+    const target = targetOf(node.node_type_id);
+    const suiteId = clean(node.suite_device_id) || (node.id != null ? String(node.id) : null);
+    const settled = suiteId && (bySuiteId.get(suiteId) || []).some(({ marker }) => clean(marker.categoryId) && !isWaitingMarker(marker));
+    if (!target && !settled) {
       const entry = missing.get(node.node_type_id) || {
         nodeTypeId: node.node_type_id, name: clean(type?.name) || '', count: 0,
       };
       entry.count += 1;
       missing.set(node.node_type_id, entry);
-      continue;
+      if (!keepWaiting) continue;
     }
+    const category = target?.category || { id: waitingCategoryId(type), name: type?.name, libraryEntryId: type?.library_entry_id };
+    const aliases = (type?.aliases || []).map(clean).filter(Boolean);
 
-    const suiteId = clean(node.suite_device_id) || (node.id != null ? String(node.id) : null);
     const pageNumber = Number.isInteger(node.page_index) ? node.page_index + 1 : null;
     const page = pageNumber ? pageSize?.(pageNumber) : null;
     const point = page ? pageToPoint(node.x_pct, node.y_pct, page) : null;
@@ -799,8 +842,11 @@ export function buildWalkMarkers(input) {
     const fromWalk = {
       name: clean(node.title) || category.name || '',
       categoryId: category.id,
-      moduleId,
+      moduleId: target?.moduleId || WAITING_MODULE_ID,
       suiteId,
+      // What the sending app calls its Category, so a Template added later
+      // still finds this device, and the next send follows the same link.
+      ...(clean(type?.name) ? { suiteCategory: { name: clean(type.name), ...(aliases.length ? { aliases } : {}) } } : {}),
       libraryEntryId: clean(category.libraryEntryId) || clean(type?.library_entry_id) || null,
       ...typeLink(category, node),
       building: clean(node.building) || pageLoc?.building || null,
@@ -838,10 +884,16 @@ export function buildWalkMarkers(input) {
       markers[prior.key] = {
         ...prior.marker,
         ...fromWalk,
+        ...keptCategory(prior.marker, fromWalk),
         ...merged,
         ...(keepDescription ? { description: prior.marker.description } : {}),
         ...(nextNote !== undefined ? { note: nextNote } : {}),
-        suiteWalkBaseline: { ...suiteWalkBaseline, note: incomingNoteText || (clearedByJob ? '' : baselineNote) || '' },
+        suiteWalkBaseline: {
+          ...suiteWalkBaseline,
+          note: incomingNoteText || (clearedByJob ? '' : baselineNote) || '',
+          // The photos and voice notes already brought (deviceMedia.js).
+          ...(Array.isArray(priorBaseline?.media) ? { media: priorBaseline.media } : {}),
+        },
         checklistResponses: prior.marker.checklistResponses || {},
         pageNumber: keepSpot ? prior.marker.pageNumber : (bounds ? pageNumber : prior.marker.pageNumber ?? null),
         bounds: keepSpot ? prior.marker.bounds : (bounds || prior.marker.bounds || null),
