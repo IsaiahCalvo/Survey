@@ -8,6 +8,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { paintAnnotationCanvas } from '../utils/annotationCanvasPainter.js';
+import { preloadAnnotationImages } from '../utils/annotationImageCache.js';
 import { pageMarksPaintPlan, selectPageThumbnailMarkup } from './pageMarksPaintPlan.js';
 
 export default function PageMarksOverlay({ pdfDoc, pageNumber, pageAnnotations, transform }) {
@@ -49,6 +50,11 @@ export default function PageMarksOverlay({ pdfDoc, pageNumber, pageAnnotations, 
         canvas.height = plan.height;
         const context = canvas.getContext('2d');
         if (!context) return;
+        // Stamps are pictures: they can't be drawn before they are decoded.
+        await preloadAnnotationImages(markup.objects);
+        if (cancelled) return;
+        // Made this small the quick way, a stamp loses its thin lines.
+        context.imageSmoothingQuality = 'high';
         paintAnnotationCanvas(context, plan.options);
         setPainted(true);
       } catch {

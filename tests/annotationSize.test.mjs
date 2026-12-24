@@ -7,6 +7,7 @@ import {
   canSnapshotToolSettings,
   normalizeAnnotationSize,
   sanitizeAnnotationSizeDraft,
+  widthInputText,
 } from '../src/utils/annotationSize.js';
 
 test('annotation size normalization rounds to whole numbers and clamps bounds', () => {
@@ -62,4 +63,11 @@ test('a tool switched to while a mark is picked never snapshots the previous too
   assert.equal(canSnapshotToolSettings(null, 'counter'), false);
   // Counter's own settings loaded, then a counter picked: snapshot is fine.
   assert.equal(canSnapshotToolSettings('counter', 'counter'), true);
+});
+
+test('the size box shows a PDF mark\'s width with at most one decimal', () => {
+  assert.equal(widthInputText(2.999999999999999), '3');
+  assert.equal(widthInputText(2.5), '2.5');
+  assert.equal(widthInputText('Mixed'), 'Mixed');
+  assert.equal(widthInputText(''), '');
 });
