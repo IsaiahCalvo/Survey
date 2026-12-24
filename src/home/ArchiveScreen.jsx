@@ -420,11 +420,10 @@ export default function ArchiveScreen({
           type="button"
           role="menuitemradio"
           aria-checked={filter === key}
-          className={filter === key ? 'active' : ''}
           onClick={() => { setFilter(key); setMenuOpen(false); }}
         >
+          <span className="archive-sort-menu-mark">{filter === key ? <AppIcon name="check" size={12} /> : null}</span>
           <span>{label}</span>
-          <span>{filter === key ? <AppIcon name="check" size={12} /> : null}</span>
         </button>
       ))}
       <div className="archive-sort-menu-label" role="presentation">Sort by</div>
@@ -434,11 +433,10 @@ export default function ArchiveScreen({
           type="button"
           role="menuitemradio"
           aria-checked={sortKey === key}
-          className={sortKey === key ? 'active' : ''}
           onClick={() => { onHeaderClick(key); }}
         >
+          <span className="archive-sort-menu-mark">{sortKey === key ? (sortDir === 'asc' ? '↑' : '↓') : ''}</span>
           <span>{label}</span>
-          <span>{sortKey === key ? (sortDir === 'asc' ? '↑' : '↓') : ''}</span>
         </button>
       ))}
     </div>
@@ -727,7 +725,7 @@ export default function ArchiveScreen({
      these objects (the Projects tree and the Templates editor).
 
      Both trees scroll inside their own box rather than growing the pane, so
-     the Archived / Time remaining block stays pinned where it always is.
+     the Archived / Time remaining block under them always shows.
      ---------------------------------------------------------------------- */
   const treeScroller = {
     marginTop: 8, flex: '0 1 auto', minHeight: 0, overflow: 'auto',
@@ -1238,7 +1236,7 @@ export default function ArchiveScreen({
                     </div>
                   </div>
                 )}
-                <div style={{ marginTop: 'auto', paddingTop: 14, flex: 'none' }}>
+                <div style={{ paddingTop: 14, flex: 'none' }}>
                   <div className="section-label">Archived</div>
                   <div style={{ marginTop: 8, fontSize: 12 }}>{archivedDateLabel(previewItem.archivedAt)}</div>
                   {previewItem.editedAt && (

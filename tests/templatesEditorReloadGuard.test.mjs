@@ -257,6 +257,6 @@ test('BL-23 tripwire: Dashboard hubSaveTemplates rethrows after notifying', () =
   const hub = dashboardSrc.slice(dashboardSrc.indexOf('const hubSaveTemplates'));
   const block = hub.slice(0, hub.indexOf('};') + 2);
   // KAL-57: the save-failure notice moved from native alert() to the in-app toast.
-  assert.match(block, /showToast\(isTemplatePlanError\(e\) \? 'Saving templates needs the Pro plan\.' : 'Failed to save templates\.', 'error'\);/);
+  assert.match(block, /if \(isTemplatePlanError\(e\)\) showTemplatesProNote\(\);\s*else showToast\('Failed to save templates\.', 'error'\);/);
   assert.match(block, /throw e;/);
 });

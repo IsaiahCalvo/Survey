@@ -974,8 +974,8 @@ html[data-look="suite"] .survey-hub :is(.nav button, .who > button):active {
   top: calc(100% + 6px);
   left: 0;
   z-index: 30;
-  width: 196px;
-  padding: 5px;
+  min-width: 160px;
+  padding: 4px;
   background: var(--ink-700);
   border: 1px solid var(--ink-500);
   border-radius: 8px;
@@ -985,30 +985,34 @@ html[data-look="suite"] .survey-hub :is(.nav button, .who > button):active {
 .survey-hub .archive-sort-menu button {
   width: 100%;
   display: flex;
-  justify-content: space-between;
   align-items: center;
-  gap: 8px;
+  gap: var(--menu-item-gap);
+  min-height: var(--menu-item-h);
+  box-sizing: border-box;
   border: 0;
-  border-radius: 5px;
-  padding: 8px 9px;
+  border-radius: var(--radius-xs);
+  padding: 0 var(--menu-item-pad-x);
   background: transparent;
-  color: var(--bone-100);
-  font: inherit;
-  font-size: 12px;
+  color: var(--text-1);
+  font: var(--menu-font);
   text-align: left;
   cursor: pointer;
 }
 
-.survey-hub .archive-sort-menu button.active {
-  background: var(--ink-600);
-  color: var(--text-1);
-  font-weight: 700;
+/* The tick, or a sort's arrow, stands before the word, as in the list view
+   menu and in Walkthru and Plot (KAL-1001 A107). */
+.survey-hub .archive-sort-menu-mark {
+  display: inline-flex;
+  flex: none;
+  justify-content: center;
+  width: var(--row-icon);
+  color: var(--text-3);
 }
 
 /* Group headings inside the menu — the same label the hub uses for a section
    caption (.section-label): 11/600, normal case, no tracking, muted. */
 .survey-hub .archive-sort-menu-label {
-  padding: 7px 9px 3px;
+  padding: 6px var(--menu-item-pad-x) 4px;
   font-size: 11px;
   letter-spacing: 0;
   color: var(--text-3);
@@ -4532,6 +4536,11 @@ html[data-look="suite"] .survey-hub :is(.nav button, .who > button):active {
     right: 0;
   }
 
+  .survey-hub .archive-sort-menu button {
+    min-height: 44px;
+    white-space: nowrap;
+  }
+
   /* Archive's labels run long ("Most recently archived"), so this control takes
      its natural width — capped at half the row so a long label can never starve
      the search field. */
@@ -4943,13 +4952,13 @@ html[data-look="suite"] .survey-hub :is(.nav button, .who > button):active {
    ========================================================================== */
 .survey-hub .nav button:not(.active):hover,
 .survey-hub .profile-signout-buttons button:not(.danger):hover,
-.survey-hub .archive-sort-menu button:not(.active):hover {
+.survey-hub .archive-sort-menu button:hover {
   background: var(--hover);
 }
 
 .survey-hub .nav button:not(.active):active,
 .survey-hub .profile-signout-buttons button:not(.danger):active,
-.survey-hub .archive-sort-menu button:not(.active):active {
+.survey-hub .archive-sort-menu button:active {
   background: var(--pressed);
 }
 
@@ -6305,15 +6314,19 @@ html[data-mobile-viewport="locked"] .hub-autowidth::after {
 /* Narrow pane (iPad portrait): Add files and Manage team took the header
    row and cut the project name to a few letters ("E2E Sa..."). They drop
    to their own row under the name, lined up with it past the gold bar. */
-/* Any width: the name keeps room for a few words (240px). When the header
-   buttons (Add files, the Nightly suite imports, Manage team) don't fit
-   beside it they drop to their own row instead of cutting the name to one
-   letter ("K..." at 1440 wide with all of them shown), and wrap there. */
+/* Any width (KAL-1001): the name is never cut for the buttons. They stay
+   beside it while both fit whole; if not, they take the row under it, with the
+   search, the view switch and Open all together at its right end. Only a name longer than the
+   whole pane ends in an ellipsis. */
 .projects-open-head { flex-wrap: wrap; row-gap: 10px; }
-.projects-open-head > :has(> .hub-title-field) { flex: 1 1 240px !important; }
-.projects-open-head > .projects-open-actions { flex: 0 1 auto !important; flex-wrap: wrap; min-width: 0; row-gap: 8px; }
-@container (max-width: 480px) {
-  .projects-open-actions { width: calc(100% - 18px); margin-left: 18px; }
+.projects-open-head > :has(> .hub-title-field) { flex: 999 1 auto !important; max-width: 100%; }
+.projects-open-head > .projects-open-actions { flex: 1 1 auto !important; flex-wrap: wrap; min-width: 0; row-gap: 8px; }
+.projects-open-tools { display: flex; align-items: center; gap: 8px; min-width: 0; margin-left: auto; }
+.projects-open-search { flex: 0 1 200px; width: 200px; min-width: 100px; }
+/* Too narrow for one row of buttons: the search row runs the pane's width. */
+@container (max-width: 820px) {
+  .projects-open-tools { flex: 1 1 100%; margin-left: 0; }
+  .projects-open-search { flex: 1 1 auto; }
 }
 .projects-file-grid { grid-template-columns: 24px 40px minmax(0, 1fr) 90px 90px 28px; }
 .projects-file-thumb { display: flex; align-items: center; justify-content: center; min-width: 0; }

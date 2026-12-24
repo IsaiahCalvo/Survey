@@ -1730,6 +1730,12 @@ const ICON_RENDERERS = {
         <circle cx="9" cy="8" r="3.5" stroke={color} strokeWidth="1.5" /><path d="M2 20A7 7 0 0 1 16 20M17 12H22M22 8L17 16" stroke={color} strokeWidth="1.5" strokeLinecap="round" />
       </svg>
     ),
+    // Lucide user-plus: Add member, beside `users` for Manage team.
+    userPlus: (size, color, style, className) => (
+      <svg width={size} height={size} viewBox="0 0 24 24" fill="none" style={style} className={className}>
+        <circle cx="9" cy="8" r="3.5" stroke={color} strokeWidth="1.5" /><path d="M2 20A7 7 0 0 1 16 20M19 8V14M16 11H22" stroke={color} strokeWidth="1.5" strokeLinecap="round" />
+      </svg>
+    ),
     // Pencil-only setting (drawboardAudit C2, Drawboard's "Annotate with
     // Pencil or Touch / Pencil only"): a pointing finger = touch draws too;
     // a plain pencil = only a pen draws. Lucide pointer / pencil at the house

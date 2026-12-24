@@ -377,7 +377,7 @@ test('#1875: SurveySpacesRail, PagesPanel, and PDFViewer wire place fields clean
   const pages = read('src/sidebar/PagesPanel.jsx');
   assert.match(pages, /data-page-location=\{pageNumber\}/);
   const tree = read('src/home/ProjectsFolderTree.jsx');
-  assert.match(tree, /<ProjectWalkthruPanel project=\{open\} walks=\{deskWalks\.walks\} documents=\{openFiles\}/);
+  assert.match(tree, /projectAppFiles\(open, deskWalks, openFiles\)/);
 });
 
 // ---------------------------------------------------------------------------

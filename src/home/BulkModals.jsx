@@ -248,7 +248,7 @@ export function ConfirmModal({ open, onClose, children, title = 'Are you sure?',
   );
 }
 
-export function RenameModal({ open, onClose, title = 'Rename', initialName = '', onConfirm, maxLength }) {
+export function RenameModal({ open, onClose, title = 'Rename', fieldLabel = 'Name', initialName = '', onConfirm, maxLength }) {
   const [name, setName] = useState(initialName);
   const inputRef = useRef(null);
 
@@ -304,11 +304,11 @@ export function RenameModal({ open, onClose, title = 'Rename', initialName = '',
       )}
     >
       <label style={{ display: 'block' }}>
-        <span style={DIALOG_LABEL_STYLE}>Name</span>
+        <span style={DIALOG_LABEL_STYLE}>{fieldLabel}</span>
         <input
           ref={inputRef}
           className="dialog-prompt-input"
-          aria-label="Name"
+          aria-label={fieldLabel}
           value={name}
           maxLength={maxLength}
           onChange={(event) => setName(event.target.value)}

@@ -294,7 +294,7 @@ test('days remaining and type labels read plainly', () => {
 
 test('bulk outcome copy names what succeeded and what did not', () => {
   assert.deepEqual(buildBulkOutcomeMessage('restore', { succeeded: [doc, project], failed: [] }), {
-    message: 'Restored 2 items.', type: 'success',
+    message: 'Restored 2 items', type: 'success',
   });
   assert.deepEqual(buildBulkOutcomeMessage('restore', { succeeded: [doc], failed: [] }), {
     message: 'Restored “Site plan”', type: 'success',

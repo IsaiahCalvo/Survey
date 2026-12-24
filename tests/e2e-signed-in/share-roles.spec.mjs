@@ -86,7 +86,7 @@ for (const [device, use] of Object.entries(VIEWPORTS)) {
           }
         }
         // Read-only items stay available to everyone.
-        await expect(menu.getByRole('menuitem', { name: 'Get link to project' })).toBeVisible();
+        await expect(menu.getByRole('menuitem', { name: 'Get link' })).toBeVisible();
         await page.keyboard.press('Escape');
       });
     }

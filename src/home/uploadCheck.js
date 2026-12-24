@@ -7,6 +7,7 @@
 // then "Upload". Pure: no React, no Supabase, so node tests import it.
 
 import { displaySheetNumber, normalizeSheetNumber } from '../utils/titleBlock.js';
+import { carryUnlocked } from './lockedPdfUpload.js';
 
 export const UPLOAD_NAME_MAX = 200;
 export const SHEET_NUMBER_MAX = 40;
@@ -85,5 +86,5 @@ export function renamedFile(file, row) {
   if (!file || !name || name === file.name) return file;
   const next = new File([file], name, { type: file.type || 'application/pdf', lastModified: file.lastModified });
   if (file.user_id) next.user_id = file.user_id;
-  return next;
+  return carryUnlocked(file, next);
 }

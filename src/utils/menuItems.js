@@ -15,16 +15,18 @@ const ICON_BY_LABEL = [
   [/^details\b/i, 'infoCircle'],
   // The app the file goes to (SUITE-RULES, "One icon for one thing").
   [/^send to walkthru\b/i, 'sendToWalkthru'],
-  [/^send to plot\b/i, 'sendToPlot'],
+  [/^send (back )?to plot\b/i, 'sendToPlot'],
+  [/^add from walkthru\b/i, 'sendToWalkthru'],
   [/^(add|edit) labels?\b/i, 'tag'],
   [/^pdf tools\b/i, 'document'],
   [/^merge\b/i, 'pages'],
   [/^(un)?lock\b/i, 'lock'],
   [/^share\b/i, 'share'],
   [/^get link\b/i, 'hyperlink'],
-  [/^add member\b/i, 'users'],
-  // "Manage project" opens the team list; "Project settings" has the gear.
-  [/^manage project\b/i, 'userRole'],
+  [/^add member\b/i, 'userPlus'],
+  // "Manage team" opens the list of people; "Project settings" has the gear.
+  [/^manage team\b/i, 'users'],
+  [/^project settings\b/i, 'settings'],
   [/^manage\b/i, 'settings'],
   [/^close\b/i, 'lock'],
   [/^reopen\b/i, 'undo'],
