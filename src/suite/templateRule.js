@@ -271,6 +271,21 @@ const readLinks = (storage) => {
 };
 const browserStorage = () => (typeof localStorage === 'undefined' ? null : localStorage);
 
+/**
+ * The person's picks for one arrival, under every name the Category came with:
+ * a "Data outlets" of Plot that was "Network drop" in the walk is found by a
+ * later direct walk too.
+ */
+export function linksToKeep(links, walk) {
+  const typeOf = new Map((walk?.nodeTypes || []).map((type) => [type.id, type]));
+  const link = (name, { categoryId, moduleId }) => ({ name, categoryId, moduleId });
+  // Own names last: a later one in the list wins.
+  return [
+    ...(links || []).flatMap((pick) => (typeOf.get(pick.nodeTypeId)?.aliases || []).map((name) => link(name, pick))),
+    ...(links || []).map((pick) => link(pick.nodeTypeName, pick)),
+  ];
+}
+
 /** The links a person kept for this Project on this device: name -> Category. */
 export function loadProjectLinks(projectId, storage = browserStorage()) {
   return projectId ? { ...(readLinks(storage)[projectId] || {}) } : {};

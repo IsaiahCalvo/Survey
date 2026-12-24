@@ -1,7 +1,7 @@
 // KAL-1005: which Category and Template a device from a walk or a job gets.
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { connectWaiting, loadProjectLinks, matchTypes, planArrival, saveProjectLinks, waitingGroups } from '../src/suite/templateRule.js';
+import { connectWaiting, linksToKeep, loadProjectLinks, matchTypes, planArrival, saveProjectLinks, waitingGroups } from '../src/suite/templateRule.js';
 import { buildWalkMarkers, isWaitingMarker, sameCategoryName } from '../src/suite/walkthruHandoff.js';
 import { jobRecordings, jobToWalk } from '../src/suite/jobPackage.js';
 import { arrivalDocument, arrivalWords, planFor, templateFromJob } from '../src/suite/suiteArrival.js';
@@ -177,4 +177,22 @@ test('a plural finds its Category whatever its ending, and never another word', 
   const type = (name) => matchTypes([{ id: 'x', name }], { modules: [{ id: 'm', categories: [{ id: 'one', name: 'Door release' }, { id: 'many', name: 'Door releases' }] }] }).categoryFor.x.categoryId;
   assert.equal(type('Door releases'), 'many');
   assert.equal(type('door release'), 'one');
+});
+
+test('a Category Plot renamed is found by a later direct walk under its walk name', () => {
+  const device = (id, typeId) => ({ id, suite_device_id: id, node_type_id: typeId });
+  const job = { walk: { id: 'j', name: 'Job' }, nodeTypes: [{ id: 'jt', name: 'Data outlets', aliases: ['Network drop'] }], floors: [{ nodes: [device('d1', 'jt')] }] };
+  const direct = { walk: { id: 'w' }, nodeTypes: [{ id: 'wt', name: 'Network drop' }], floors: [{ nodes: [device('d9', 'wt')] }] };
+  let n = 0;
+  const made = templateFromJob(job, [], (kind) => `${kind}-${n += 1}`);
+  const category = made.modules[0].categories[0];
+  assert.equal(category.name, 'Data outlets', "Plot's name stays");
+  const target = { categoryId: category.id, moduleId: made.modules[0].id };
+  // By the devices that are here.
+  const { markers } = buildWalkMarkers({ nodes: job.floors[0].nodes, nodeTypes: job.nodeTypes, template: made, moduleId: target.moduleId, categoryFor: { jt: target }, newId: () => 'm1' });
+  assert.deepEqual(planArrival({ walk: direct, templates: [made], markers: Object.values(markers) }).categoryFor.wt, target);
+  // By the link the person picked, with those devices gone.
+  const kept = Object.fromEntries(linksToKeep([{ nodeTypeId: 'jt', nodeTypeName: 'Data outlets', ...target }], job).map(({ name, ...link }) => [name.toLowerCase(), link]));
+  assert.deepEqual(Object.keys(kept), ['network drop', 'data outlets']);
+  assert.deepEqual(planArrival({ walk: direct, templates: [made], markers: [], kept }).categoryFor.wt, target);
 });

@@ -2494,8 +2494,8 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
     }
   };
   const finishArrival = async ({ result, walk, template, here, isWalk, links, project }) => {
-    const [{ devicesGone, markDevicesGone }, { saveProjectLinks }] = await Promise.all([import('./suite/walkSheets.js'), import('./suite/templateRule.js')]);
-    saveProjectLinks(project?.id, links.map((link) => ({ name: link.nodeTypeName, categoryId: link.categoryId, moduleId: link.moduleId })));
+    const [{ devicesGone, markDevicesGone }, { linksToKeep, saveProjectLinks }] = await Promise.all([import('./suite/walkSheets.js'), import('./suite/templateRule.js')]);
+    saveProjectLinks(project?.id, linksToKeep(links, walk));
     if (template?.id) for (const doc of result.documents) rememberLastSurveyTemplate(doc.documentId, template.id);
     const arrived = { walk, files: here?.files || [], touchedIds: result.documents.map((doc) => doc.documentId), isWalk };
     await markDevicesGone({ ...arrived, openDoc: openMarks })
