@@ -168,5 +168,5 @@ test('the zip holds the Plot rows, the Plot job files and says what is where', a
 });
 
 test('Survey\'s Your data row mentions Plot jobs', () => {
-  assert.match(read('src/components/AccountSettings.jsx'), /your Walkthru walks, your Plot jobs, and account details\./);
+  assert.match(read('src/components/AccountSettings.jsx'), /One ZIP file with your Survey documents, Plot jobs and Walkthru walks, with their marks, photos and audio, and your account details\./);
 });

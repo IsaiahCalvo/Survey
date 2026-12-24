@@ -7,7 +7,7 @@ test('custom shortcut saves only a valid unused chord; reset restores the defaul
   Object.defineProperty(globalThis, 'localStorage', { configurable: true, value: { getItem: key => values.get(key), setItem: (key, value) => values.set(key, value) } });
   try {
     const { assignShortcut, shortcutBinding, resetShortcut, eventChord } = await import('../src/utils/customKeyboardShortcuts.js?unit');
-    assert.equal(assignShortcut('a', 'p').includes('already used'), true);
+    assert.equal(assignShortcut('a', 'p'), 'This key is already used by Pen.');
     assert.equal(assignShortcut('a', 'mod+w').includes('browser'), true);
     assert.equal(assignShortcut('a', 'b'), null);
     assert.equal(shortcutBinding('a'), 'b');

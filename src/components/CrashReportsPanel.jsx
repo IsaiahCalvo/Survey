@@ -55,7 +55,8 @@ export default function CrashReportsPanel() {
       <h3>Crash reports</h3>
       <p className="account-section-description">
         When Survey crashes, freezes or closes by itself on this device, a short note is kept here
-        (the last 20). Nothing is sent anywhere. Copy them and paste them to us.
+        (the last 20). While Send usage statistics is on in Privacy, we get a copy with no names,
+        emails, file names or drawings.
       </p>
       {/* Copy and Clear show only when there is something to copy or clear:
           two dimmed buttons over "No crashes" read as broken. The status line

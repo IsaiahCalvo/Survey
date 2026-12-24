@@ -72,8 +72,8 @@ export default function FinishAccountCard({ user, updatePassword, updateProfile,
       <label style={{ display: 'flex', gap: 8, alignItems: 'flex-start', fontSize: 13, color: C.inkSoft }}>
         <input type="checkbox" checked={agreed} onChange={(e) => setAgreed(e.target.checked)} disabled={busy} style={{ marginTop: 2 }} />
         <span>
-          I agree to the <a href="/terms.html" target="_blank" rel="noreferrer" style={{ color: C.ink }}>Terms of Service</a>
-          {' '}and <a href="/privacy.html" target="_blank" rel="noreferrer" style={{ color: C.ink }}>Privacy Policy</a>.
+          I agree to the <a href="https://kalvoe.com/terms" target="_blank" rel="noreferrer" style={{ color: C.ink }}>Terms of Service</a>
+          {' '}and <a href="https://kalvoe.com/privacy" target="_blank" rel="noreferrer" style={{ color: C.ink }}>Privacy Policy</a>.
         </span>
       </label>
       {error && (

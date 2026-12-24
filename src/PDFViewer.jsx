@@ -1,5 +1,7 @@
 import { checkCounterSeriesEdit } from './utils/counterSeriesActions.js';
 import { exportFailureMessage } from './utils/exportFailureMessage.js';
+import { PRINT_DOCUMENT_EVENT } from './utils/exportPdfModes.js';
+import { UNREADABLE_PDF_ERROR } from './home/pdfPickCheck.js';
 import { createTemplateCloudIdTracker } from './utils/cloudTemplateId.js';
 // PDFViewer — the document viewer (pdf.js canvas, annotation overlays,
 // zoom/scroll lifecycle, save/sync, history). Extracted verbatim from App.jsx.
@@ -16133,6 +16135,17 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
       pageTransformations: pageTransformationsRef.current,
     });
   }, []);
+  // Share > Download job file: the document as it is on screen (its PDF, marks,
+  // survey items and page places), for Dashboard's packJobFile. Reads through
+  // refs, so it needs no account and no internet.
+  const suitePageLocationsRef = useRef(suitePageLocations);
+  suitePageLocationsRef.current = suitePageLocations;
+  const readForJobFile = useCallback(async () => ({
+    pdf: await getExportSourcePdfRef.current(),
+    markers: surveyMarkersRef.current || {},
+    annotationsByPage: annotationsByPageRef.current || {},
+    pageLocations: suitePageLocationsRef.current,
+  }), []);
   const handleMirrorPage = useCallback((...args) => {
     if (!canRestoreFromHistoryRef.current) {
       showToast('This document is read-only.', 'info');
@@ -17900,7 +17913,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
         setIsExporting(false);
         // A phone browser saves it without a word, like the PDF export did
         // before its toast: say where the file went.
-        showToast(`Downloaded ${link.download}`, 'success');
+        showToast(`Exported ${link.download}`, 'success');
       }
     } catch (error) {
       console.error('Failed to create Excel export', error);
@@ -25977,7 +25990,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
         } else {
           // A browser download starts silently (first-run walk 2026-10-21),
           // so say where the file went.
-          showToast(`Downloaded ${defaultName}`, 'success');
+          showToast(`Exported ${defaultName}`, 'success');
         }
       }
     } catch (err) {
@@ -26173,8 +26186,8 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
         (await import('./utils/restrictPdfEditing.js')).showRestrictedExportToast(fileName, editPassword);
       } else if (redactionsSanitized > 0) {
         showToast(`${redactionsSanitized} redaction marks were exported as outlines without their replacement text`, 'info');
-      } else if (outcome === 'downloaded') {
-        showToast(`Downloaded ${fileName}`, 'success');
+      } else {
+        showToast(`Exported ${fileName}`, 'success');
       }
       return { ok: true, fileName, ...(editPassword ? { editPassword } : {}) };
     } catch (err) {
@@ -29554,7 +29567,8 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
       exportReviewBundle: handleExportReviewBundle,
       // Export PDF choices (Nightly, flag 'export-modes').
       exportPdfWithOptions: handleExportPdfWithOptions,
-      exportPageInfo
+      exportPageInfo,
+      readForJobFile
     });
   }, [
     isActive,
@@ -29707,7 +29721,8 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
     handleExportXfdf,
     handleExportReviewBundle,
     handleExportPdfWithOptions,
-    exportPageInfo
+    exportPageInfo,
+    readForJobFile
   ]);
 
   // UX 2026-07-12: clear this instance's published bottom-toolbar API on unmount.
@@ -39428,11 +39443,15 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
     };
     // Capture phase so we beat Pdfjs's and the browser's default print.
     window.addEventListener('keydown', keyHandler, true);
+    // The Share menu's "Print…" row (utils/shareMenuRows.js).
+    const onPrintRow = () => openPanel('share menu');
+    window.addEventListener(PRINT_DOCUMENT_EVENT, onPrintRow);
 
     return () => {
       if (typeof unsubscribe === 'function') unsubscribe();
       if (typeof unsubscribeMarkup === 'function') unsubscribeMarkup();
       window.removeEventListener('keydown', keyHandler, true);
+      window.removeEventListener(PRINT_DOCUMENT_EVENT, onPrintRow);
     };
     // UX 2026-04-24: rebind whenever the PDF + page metadata change so
     // openPanel reads the live page count (the previous closure-only
@@ -40672,9 +40691,7 @@ ${pageBlocks}
                   ? 'Type its password to open it. The file keeps its password unless you change its pages.'
                 : pdfLoadError.kind === 'missing'
                   ? 'Survey can’t find this file. It may have been deleted, or you may no longer have access to it.'
-                : pdfLoadError.kind === 'pdfjs'
-                  ? 'The viewer couldn’t render this file. It may be corrupted or use an unsupported PDF feature.'
-                  : 'The file couldn’t be parsed. It may be corrupted or not a valid PDF.'}
+                : UNREADABLE_PDF_ERROR}
             </div>
             {pdfLoadError.kind === 'locked' && !pdfLoadFailedOffline ? (
               <LockedPdfForm onUnlock={unlockLockedPdf} onBack={leaveFailedPdf} />
@@ -45232,8 +45249,6 @@ ${pageBlocks}
                   right: 0,
                   bottom: 0,
                   background: COLORS.modal.overlay,
-                  backdropFilter: 'blur(8px)',
-                  WebkitBackdropFilter: 'blur(8px)',
                   zIndex: 10003,
                   animation: 'fadeIn 0.2s ease-out',
                   display: 'flex',
@@ -45557,8 +45572,6 @@ ${pageBlocks}
                   right: 0,
                   bottom: 0,
                   background: COLORS.modal.overlay,
-                  backdropFilter: 'blur(8px)',
-                  WebkitBackdropFilter: 'blur(8px)',
                   zIndex: 10004,
                   animation: 'fadeIn 0.2s ease-out',
                   display: 'flex',
@@ -45776,8 +45789,6 @@ ${pageBlocks}
               right: 0,
               bottom: 0,
               background: COLORS.modal.overlay,
-              backdropFilter: 'blur(8px)',
-              WebkitBackdropFilter: 'blur(8px)',
               zIndex: 10000,
               display: 'flex',
               alignItems: 'center',
@@ -46256,8 +46267,6 @@ ${pageBlocks}
           right: 0,
           bottom: 0,
           background: COLORS.modal.overlay,
-          backdropFilter: 'blur(8px)',
-          WebkitBackdropFilter: 'blur(8px)',
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'center',

@@ -9,7 +9,8 @@
 export const EMPTY_PDF_ERROR = 'This file is empty.';
 export const NOT_PDF_ERROR = 'This file is not a PDF.';
 export const LOCKED_PDF_ERROR = 'This PDF is locked with a password. Add it again and type the password.';
-export const UNREADABLE_PDF_ERROR = 'Survey could not read this PDF. It may be damaged or incomplete.';
+// Plot's words for the same thing (KAL-1001, E39), with what to do about it.
+export const UNREADABLE_PDF_ERROR = 'Survey can’t read that PDF. It may be damaged. Open it in a PDF viewer, save it again, and try that copy.';
 
 // The most the `documents` storage bucket takes in one file (its
 // file_size_limit). Checked before anything is sent (#2525).
@@ -53,6 +54,14 @@ export function unreadablePdfReason(bytes, error = null) {
   if (!bytes?.byteLength) return EMPTY_PDF_ERROR;
   if (!hasPdfHeader(bytes instanceof Uint8Array ? bytes : new Uint8Array(bytes))) return NOT_PDF_ERROR;
   return isPasswordError(error) ? LOCKED_PDF_ERROR : UNREADABLE_PDF_ERROR;
+}
+
+/**
+ * True when the error is about the file itself. A reader that could not load
+ * (no signal, no pdf.js) says nothing about the file, so it is not refused.
+ */
+export function isDamagedPdfError(error) {
+  return isPasswordError(error) || error?.name === 'InvalidPDFException' || /no readable pages/i.test(String(error?.message || ''));
 }
 
 /**

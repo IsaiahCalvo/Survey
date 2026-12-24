@@ -70,7 +70,7 @@ test('savePDFWithAnnotationsPdfLib embeds Survey markers and SurveyAppLayerState
 test('projectExportRun and PDFViewer export paths carry Survey markers even when Survey panel is closed (#1745)', () => {
   const runSrc = read('src/home/projectExportRun.js');
   assert.match(runSrc, /store\.docToSurveyMarkers\(doc\)/);
-  assert.match(runSrc, /activeModuleId:\s*markerCount > 0 \? '\*' : null/);
+  assert.match(runSrc, /activeModuleId:\s*markerCount > 0 \|\| drawnInSurvey \? '\*' : null/);
 
   const viewerSrc = read('src/PDFViewer.jsx');
   assert.match(viewerSrc, /const exportableSurveyMarkers = useMemo/);

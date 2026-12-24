@@ -111,7 +111,10 @@ async function serveKalVoe(url, request, env) {
 
 // Legal pages live at public/privacy.html and public/terms.html. On Cloudflare Pages,
 // redirecting /privacy -> /privacy.html fights Pages Pretty URLs (/privacy.html -> 308 /privacy)
-// and causes ERR_TOO_MANY_REDIRECTS (#1835). Serve both forms directly with HTTP 200.
+// and causes ERR_TOO_MANY_REDIRECTS (#1835). kalvoe.com serves both forms directly with
+// HTTP 200. Every other host sends them there (KAL-1001, E99): one legal text for the
+// suite, as Walkthru and Plot do. The two files stay in public/, since kalvoe.com is
+// this same deployment.
 const LEGAL_PAGES = new Map([
   ['/privacy', ['/privacy', '/privacy.html']],
   ['/privacy.html', ['/privacy', '/privacy.html']],
@@ -170,19 +173,20 @@ export async function onRequest(context) {
   }
 
   const legalPage = (request.method === 'GET' || request.method === 'HEAD') ? LEGAL_PAGES.get(pathname) : null;
+  if (legalPage && url.hostname !== KAL_VOE_HOST) {
+    return applySecurityHeaders(Response.redirect(`https://${KAL_VOE_HOST}${legalPage[0]}`, 301), legalPage[1]);
+  }
   if (legalPage && env?.ASSETS?.fetch) {
     const [prettyPath, htmlPath] = legalPage;
     let legalRes = null;
-    if (url.hostname === KAL_VOE_HOST) {
-      const suiteLegal = await fetchHtmlAsset(
-        env,
-        url.origin,
-        `${KAL_VOE_ROOT}${prettyPath}/`,
-        `${KAL_VOE_ROOT}${prettyPath}`,
-        request,
-      );
-      if (suiteLegal.ok) legalRes = suiteLegal;
-    }
+    const suiteLegal = await fetchHtmlAsset(
+      env,
+      url.origin,
+      `${KAL_VOE_ROOT}${prettyPath}/`,
+      `${KAL_VOE_ROOT}${prettyPath}`,
+      request,
+    );
+    if (suiteLegal.ok) legalRes = suiteLegal;
     if (!legalRes) {
       const fallbackLegal = await fetchHtmlAsset(env, url.origin, prettyPath, htmlPath, request);
       if (fallbackLegal.ok) legalRes = fallbackLegal;

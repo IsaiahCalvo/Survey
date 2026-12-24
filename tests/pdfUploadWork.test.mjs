@@ -73,8 +73,9 @@ test('empty batches do not start workers', async () => {
 test('all dashboard page-count paths use resource cleanup and batch awaits outstanding parsers', async () => {
   const source = await readFile(new URL('../src/Dashboard.jsx', import.meta.url), 'utf8');
   // One reader for the desktop picker, the browser upload and Create project's
-  // pick check (#2461), and the batch's own.
-  assert.equal((source.match(/readPdfPageCount\(/g) || []).length, 2);
+  // pick check (#2461), and the batch's own. The third is the same check for a
+  // file kept on this device (KAL-1001, E39).
+  assert.equal((source.match(/readPdfPageCount\(/g) || []).length, 3);
   assert.match(source, /countPdfPages = \(bytes\) => readPdfPageCount\(bytes, \{ readBlobAsArrayBuffer: \(data\) => data, loadPdfjs \}\)/);
   assert.match(source, /const shownBytes = await readPicked\(file, fileData\);\s*const pageCount = await countPdfPages\(shownBytes\)[\s\S]*?if \(!pageCount\)[\s\S]*?page_count: pageCount/);
   assert.match(source, /const shownBytes = await readPicked\(file, bytes\);\s*const pageCount = await countPdfPages\(shownBytes\)[\s\S]*?if \(!pageCount\)[\s\S]*?page_count: pageCount/);

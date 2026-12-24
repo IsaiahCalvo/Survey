@@ -10,19 +10,20 @@ const DASHBOARD = read('../src/Dashboard.jsx');
 const ACCOUNT_SETTINGS = read('../src/components/AccountSettings.jsx');
 const HUB_CSS = read('../src/home/hub.css');
 
-test('signed-out hub chrome renders Sign in instead of a fake profile menu', () => {
+// KAL-1001 (E4): with no account Home shows Plot's Guest face, and its menu
+// opens Settings (Appearance), the shortcuts, help and the desktop app.
+test('signed-out hub chrome is the Guest face with the full menu and Sign in at its foot', () => {
   const profileMenu = HUB_SHELL.slice(
     HUB_SHELL.indexOf('const ProfileMenu'),
     HUB_SHELL.indexOf('const MobileRailNav'),
   );
 
-  assert.match(profileMenu, /if \(!user\) \{/);
-  assert.match(profileMenu, />\s*Sign in\s*</);
-  assert.match(profileMenu, /onSignIn/);
-  assert.ok(
-    profileMenu.indexOf('if (!user) {') < profileMenu.indexOf('const name ='),
-    'guest branch must return before any fallback name or avatar is resolved',
-  );
+  assert.match(profileMenu, /const guest = !user;/);
+  assert.match(profileMenu, /const name = guest \? 'Guest' : accountDisplayName\(user, userName\);/);
+  assert.match(profileMenu, /email \|\| 'Not signed in'/);
+  assert.match(profileMenu, /guest \? 'On this device' : resolvedMeta/);
+  // Sign in takes the Sign out row's place, last in the menu.
+  assert.match(profileMenu, /\{guest \? \(\s*<button type="button" role="menuitem"[^\n]*onSignIn && onSignIn\(\); \}\}>\s*<Icon name="login"[^\n]*Sign in\s*<\/button>\s*\) : confirmSignOut/);
 });
 
 test('the shared Dashboard-to-Hub path opens authentication for guests', () => {
@@ -31,19 +32,15 @@ test('the shared Dashboard-to-Hub path opens authentication for guests', () => {
   assert.match(SURVEY_HUB, /HubChromeContext\.Provider\s+value=\{\{[^}]*,\s*onSignIn\s*[,}]/);
 });
 
-test('settings and subscription UI cannot mount without an authenticated user', () => {
-  assert.match(SURVEY_HUB, /const openSettings = \(\) => \{\s*if \(!user\) return;/);
-  // KAL-907 round 5: Settings sits in MotionPresence (its exit), still only
-  // with a user.
-  assert.match(SURVEY_HUB, /<MotionPresence open=\{Boolean\(settingsOpen && user\)\} kind="dialog">\s*\{settingsOpen && user \? \(/);
-  assert.match(ACCOUNT_SETTINGS, /if \(!isOpen \|\| !user\) return null;/);
-});
-
-test('mobile guest sign-in control clears the action row below it', () => {
-  assert.match(
-    HUB_CSS,
-    /\.mobile-profile \.who > button\.profile-signin\s*\{[^}]*height:\s*28px;[^}]*min-height:\s*28px;/s,
-  );
+test('with no account Settings opens on what this device keeps, never on account parts', () => {
+  assert.match(SURVEY_HUB, /const openSettings = \(\) => \{\s*setSettingsOpen\(true\);/);
+  assert.match(SURVEY_HUB, /onSignIn=\{onSignIn\}/);
+  assert.match(ACCOUNT_SETTINGS, /const guest = !user;/);
+  assert.match(ACCOUNT_SETTINGS, /\{!guest && <button\s+onClick=\{\(\) => setActiveTab\('subscription'\)\}/);
+  assert.match(ACCOUNT_SETTINGS, /\{companyOn && !guest && \(/);
+  assert.match(ACCOUNT_SETTINGS, /\{!guest && <ConnectedAgentsPanel/);
+  // Your data, Sign out and Delete account.
+  assert.match(ACCOUNT_SETTINGS, /\{!guest && <section className="account-section" aria-labelledby="account-actions-heading">/);
 });
 
 test('authenticated account menu consumes the first outside click before content can activate', () => {
@@ -73,4 +70,13 @@ test('authenticated account menu identifies the exact app build without a global
   assert.match(profileMenu, /Build \{HUB_BUILD_STAMP\}/);
   assert.match(HUB_SHELL, /typeof __BUILD_STAMP__ !== 'undefined'/);
   assert.match(HUB_CSS, /\.survey-hub \.profile-menu-build-footer\s*\{[^}]*justify-content:\s*space-between;/s);
+});
+
+test('an open document shows the Guest face and its menu too, not a bare dot', () => {
+  const shell = read('../src/AppShell.jsx');
+  const rail = read('../src/PDFSidebar.jsx');
+  assert.match(shell, /guest: !user && !authLoading/);
+  assert.match(shell, /onConnectedStorage: \(\) => dashboardRef\.current\?\.openConnectedStorage\(\)/);
+  assert.match(shell, /docSettingsOpen && !authLoading && !user\?\.is_anonymous/);
+  assert.match(rail, /accountChrome\.user \|\| \(accountChrome\.guest \? GUEST_FACE : null\)/);
 });

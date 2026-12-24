@@ -374,18 +374,11 @@ export const ProfileMenu = ({ userName, userMeta, showArchive = false, showShort
     return <div className="who who-guest" aria-hidden="true" />;
   }
 
-  if (!user) {
-    return (
-      <div className="who who-guest">
-        <button type="button" className="profile-signin" onClick={() => onSignIn && onSignIn()}>
-          Sign in
-        </button>
-      </div>
-    );
-  }
-
+  // KAL-1001: with no account the same face and menu show, as in Walkthru and
+  // Plot: "Guest", everything that works without an account, then Sign in.
+  const guest = !user;
   // KAL-907 round 5 (S2): never the email as the name (accountName.js).
-  const name = accountDisplayName(user, userName);
+  const name = guest ? 'Guest' : accountDisplayName(user, userName);
   const email = user?.email || '';
   const initials = initialsOf(name);
   const menuLayer = (
@@ -405,7 +398,7 @@ export const ProfileMenu = ({ userName, userMeta, showArchive = false, showShort
               <Avatar initials={initials} id={user?.id || email || name} size={34} />
               <div style={{ minWidth: 0 }}>
                 <div style={{ fontSize: 13, fontWeight: 600, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{name}</div>
-                {email ? <div style={{ fontSize: 11, color: 'var(--ink-200)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{email}</div> : null}
+                {email || guest ? <div style={{ fontSize: 11, color: 'var(--ink-200)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{email || 'Not signed in'}</div> : null}
               </div>
             </div>
             <div style={{ height: 1, background: 'var(--border)' }} />
@@ -453,7 +446,11 @@ export const ProfileMenu = ({ userName, userMeta, showArchive = false, showShort
                   <Icon name="infoCircle" size={14} color="var(--ink-200)" />Help &amp; support
                 </button>
               )}
-              {confirmSignOut ? (
+              {guest ? (
+                <button type="button" role="menuitem" className="hub-menu__item" onClick={() => { setOpen(false); onSignIn && onSignIn(); }}>
+                  <Icon name="login" size={14} color="var(--ink-200)" />Sign in
+                </button>
+              ) : confirmSignOut ? (
                 <div className="profile-signout-confirm" role="group" aria-label="Sign out of Survey?">
                   <div className="profile-signout-copy">Sign out of Survey?</div>
                   <div className="profile-signout-buttons">
@@ -498,7 +495,7 @@ export const ProfileMenu = ({ userName, userMeta, showArchive = false, showShort
         <Avatar initials={initials} id={user?.id || email || name} size={24} />
         <div style={{ minWidth: 0 }}>
           <div className="name">{name}</div>
-          <div className="who-meta">{resolvedMeta}</div>
+          <div className="who-meta">{guest ? 'On this device' : resolvedMeta}</div>
         </div>
       </button>
       )}

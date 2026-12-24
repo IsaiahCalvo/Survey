@@ -148,6 +148,10 @@ const strokeGlyph = (size, color, style, className, paths) => (
 
 const HATCH_BOX = 'M6 4h12a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2Z';
 
+// Lucide's page with a folded corner, the start of every file row's glyph.
+const SHARE_FILE = 'M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z';
+const SHARE_FILE_FOLD = 'M14 2v4a2 2 0 0 0 2 2h4';
+
 const ICON_RENDERERS = {
     oneDrive: (size, _color, style, className) => (
       <img
@@ -1009,6 +1013,39 @@ const ICON_RENDERERS = {
       'm12.99 6.74 1.93 3.44', 'M19.136 12a10 10 0 0 1-14.271 0', 'm21 21-2.16-3.84', 'm3 21 8.02-14.26',
       'M12 7a2 2 0 1 0 0-4 2 2 0 0 0 0 4Z',
     ]),
+    // The Share menu's rows (KAL-1001): Lucide file-text, printer,
+    // presentation, file-spreadsheet, file-down, file-archive, cloud-upload,
+    // hard-drive-upload and package (ISC), the same picture for
+    // the same row in all three apps.
+    filePdf: (size, color, style, className) => strokeGlyph(size, color, style, className, [
+      SHARE_FILE, SHARE_FILE_FOLD, 'M10 9H8', 'M16 13H8', 'M16 17H8',
+    ]),
+    printer: (size, color, style, className) => strokeGlyph(size, color, style, className, [
+      'M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2', 'M6 9V3a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v6',
+      'M7 14h10a1 1 0 0 1 1 1v6a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1v-6a1 1 0 0 1 1-1Z',
+    ]),
+    presentation: (size, color, style, className) => strokeGlyph(size, color, style, className, [
+      'M2 3h20', 'M21 3v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V3', 'm7 21 5-5 5 5',
+    ]),
+    fileSpreadsheet: (size, color, style, className) => strokeGlyph(size, color, style, className, [
+      SHARE_FILE, SHARE_FILE_FOLD, 'M8 13h2', 'M14 13h2', 'M8 17h2', 'M14 17h2',
+    ]),
+    fileDown: (size, color, style, className) => strokeGlyph(size, color, style, className, [
+      SHARE_FILE, SHARE_FILE_FOLD, 'M12 18v-6', 'm9 15 3 3 3-3',
+    ]),
+    fileArchive: (size, color, style, className) => strokeGlyph(size, color, style, className, [
+      SHARE_FILE, SHARE_FILE_FOLD, 'M10 7h.01', 'M10 11h.01', 'M10 15h.01', 'M10 19h.01',
+    ]),
+    cloudUpload: (size, color, style, className) => strokeGlyph(size, color, style, className, [
+      'M12 13v8', 'M4 14.899A7 7 0 1 1 15.71 8h1.79a4.5 4.5 0 0 1 2.5 8.242', 'm8 17 4-4 4 4',
+    ]),
+    driveUpload: (size, color, style, className) => strokeGlyph(size, color, style, className, [
+      'm16 6-4-4-4 4', 'M12 2v8', 'M4 14h16a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-4a2 2 0 0 1 2-2Z', 'M6 18h.01', 'M10 18h.01',
+    ]),
+    package: (size, color, style, className) => strokeGlyph(size, color, style, className, [
+      'M11 21.73a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73z',
+      'M12 22V12', 'm3.3 7 7.703 4.734a2 2 0 0 0 1.994 0L20.7 7', 'm7.5 4.27 9 5.15',
+    ]),
     // Page scale / calibrate: Lucide "drafting-compass" (ISC), Drawboard's
     // Calibrate. Owner 2026-11-26 (icons "inconsistent"): it was the Lucide
     // ruler, the same glyph as the Draw row's Ruler, so two tools shared one
@@ -1573,6 +1610,12 @@ const ICON_RENDERERS = {
         <rect x="4" y="11" width="16" height="10" rx="1.11" stroke={color} strokeWidth="1.5" /><path d="M8 11V7A4 4 0 0 1 15.75 5.6" stroke={color} strokeWidth="1.5" strokeLinecap="round" />
       </svg>
     ),
+    // Lucide log-in, as Plot's: the account menu's "Sign in" with no account.
+    login: (size, color, style, className) => strokeGlyph(size, color, style, className, [
+      'm10 17 5-5-5-5',
+      'M15 12H3',
+      'M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4',
+    ]),
     signout: (size, color, style, className) => (
       <svg width={size} height={size} viewBox="0 0 24 24" fill="none" style={style} className={className}>
         <path d="M9 21H5A2 2 0 0 1 3 19V5A2 2 0 0 1 5 3H9M16 17L21 12L16 7M21 12H9" stroke={color} strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />

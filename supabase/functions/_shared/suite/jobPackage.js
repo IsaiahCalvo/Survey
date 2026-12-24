@@ -237,6 +237,55 @@ export function jobToWalk(manifest, library = []) {
   };
 }
 
+/**
+ * A whole Project in one job file (Walkthru's "Whole Project" send): each page
+ * names the document it came from in `job`. One manifest for each of those, so
+ * a document sent this way lands as it does when it is sent by itself. A job
+ * file with one document comes back as it is.
+ * @returns {object[]}
+ */
+export function splitJob(manifest) {
+  const pages = list(manifest?.pages);
+  const jobs = new Map();
+  for (const page of pages) {
+    const id = clean(page?.job?.suiteJobId);
+    if (!id) return [manifest];
+    if (!jobs.has(id)) jobs.set(id, { job: page.job, pages: [] });
+    jobs.get(id).pages.push(page);
+  }
+  if (jobs.size < 2) return [manifest];
+  return [...jobs.values()].map(({ job, pages: own }) => {
+    const ids = new Set(own.map((page) => clean(page.pageId)));
+    const here = (entry) => ids.has(clean(entry?.pageId));
+    const items = list(manifest.items).filter(here);
+    const media = new Set(items.flatMap((item) => list(item.mediaIds)));
+    return {
+      ...manifest, job, pages: own, items,
+      annotations: list(manifest.annotations).filter(here),
+      media: list(manifest.media).filter((entry) => media.has(entry?.mediaId)),
+    };
+  });
+}
+
+/** One answer for the documents of a split job, in the shape one job gives. */
+export function joinJobResults(results) {
+  const sum = (key) => results.reduce((total, result) => total + (Number(result[key]) || 0), 0);
+  const missing = new Map();
+  for (const entry of results.flatMap((result) => list(result.notInModule))) {
+    const seen = missing.get(entry.nodeTypeId);
+    missing.set(entry.nodeTypeId, seen ? { ...seen, count: seen.count + entry.count } : entry);
+  }
+  const photos = results.map((result) => result.photos).filter(Boolean);
+  return {
+    ...results[0],
+    documents: results.flatMap((result) => list(result.documents)),
+    skippedFloors: results.flatMap((result) => list(result.skippedFloors)),
+    notInModule: [...missing.values()],
+    added: sum('added'), updated: sum('updated'), defaultNodes: sum('defaultNodes'), unplaced: sum('unplaced'),
+    ...(photos.length ? { photos: { ...photos[0], added: photos.reduce((n, p) => n + (p.added || 0), 0), failed: photos.reduce((n, p) => n + (p.failed || 0), 0) } } : {}),
+  };
+}
+
 const PHOTO_FILE = /\.(jpe?g|png|webp|heic|heif|gif|bmp|avif)$/i;
 
 /**

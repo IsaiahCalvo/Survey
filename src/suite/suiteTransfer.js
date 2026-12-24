@@ -50,7 +50,10 @@ export function readSuiteTransferLink(href) {
   const url = new URL(href);
   const projectId = url.searchParams.get('project');
   const transferId = url.searchParams.get('transfer');
-  return uuid.test(projectId || '') && uuid.test(transferId || '') ? { projectId, transferId } : null;
+  if (!uuid.test(transferId || '')) return null;
+  // No project in the link: a file sent on its own (KAL-1001).
+  if (!projectId) return { projectId: null, transferId };
+  return uuid.test(projectId) ? { projectId, transferId } : null;
 }
 
 export function clearSuiteTransferLink(browser, expected) {
@@ -67,7 +70,7 @@ export function suiteTransferUrl(targetApp, projectId, transferId, channel) {
   const homes = { survey: 'https://survey.kalvoe.com', walkthru: walkthruAppUrl(channel), plot: plotAppUrl(channel) };
   const url = new URL(homes[targetApp]);
   if (targetApp === 'walkthru') url.pathname = '/import';
-  url.searchParams.set('project', projectId);
+  if (projectId) url.searchParams.set('project', projectId);
   url.searchParams.set('transfer', transferId);
   return url.href;
 }
@@ -75,7 +78,7 @@ export function suiteTransferUrl(targetApp, projectId, transferId, channel) {
 export async function uploadSuiteTransfer({ client, projectId, targetApp, title, blob, metadata, channel, fetchImpl = fetch }) {
   if (!blob?.size || blob.size > maxBytes) throw new Error(errors.too_big);
   const { transferId, uploadUrl } = await call(client, {
-    op: 'upload', projectId, sourceApp: 'survey', targetApp, title: title?.slice(0, 200), bytes: blob.size, metadata,
+    op: 'upload', ...(projectId ? { projectId } : {}), sourceApp: 'survey', targetApp, title: title?.slice(0, 200), bytes: blob.size, metadata,
   });
   const response = await fetchImpl(validatedSuiteStorageUrl(uploadUrl, client.supabaseUrl), {
     redirect: 'error',
@@ -88,7 +91,7 @@ export async function uploadSuiteTransfer({ client, projectId, targetApp, title,
 
 export async function downloadSuiteTransfer({ client, projectId, transferId, fetchImpl = fetch }) {
   const transfer = await call(client, { op: 'download', transferId });
-  if (transfer.transferId !== transferId || transfer.projectId !== projectId || transfer.targetApp !== 'survey'
+  if (transfer.transferId !== transferId || (transfer.projectId ?? null) !== (projectId ?? null) || transfer.targetApp !== 'survey'
     || transfer.kind !== 'kvjob' || !Number.isSafeInteger(transfer.bytes)
     || transfer.bytes <= 0 || transfer.bytes > maxBytes) {
     throw new Error('This job file was sent to a different project or app.');

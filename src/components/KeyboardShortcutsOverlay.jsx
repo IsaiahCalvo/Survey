@@ -239,6 +239,7 @@ const KeyboardShortcutsOverlay = () => {
                     <div style={{ display: 'flex', gap: '4px', alignItems: 'center', flexWrap: 'wrap', justifyContent: 'flex-end' }}>
                       {item.keyGroups.map((keys, groupIdx) => (
                         <React.Fragment key={groupIdx}>
+                          {groupIdx > 0 && <span className="shortcut-key-or">or</span>}
                           {canAssignShortcut(item.chords[groupIdx]) ? (
                             <input
                               aria-label={`Shortcut for ${item.description}`}

@@ -117,6 +117,27 @@ test('crash reporter: waits for repeats to fold in, and keeps refused reports fo
   assert.ok(readCrashReports(storage)[0].sentAt);
 });
 
+test('crash reporter: "Send usage statistics" off keeps every note on the device', async () => {
+  __resetCrashLogForTests();
+  const now = Date.parse('2026-12-24T12:00:00Z');
+  const storage = memoryStorage();
+  const calls = [];
+  const supabase = { rpc: async (name, args) => { calls.push(args); return { data: true, error: null }; } };
+  let on = false;
+  const stop = installCrashReporter(supabase, {
+    now: () => now, storage, schedule: (fn) => { fn(); return 0; }, maySend: () => on,
+  });
+  recordCrash({ kind: 'error', message: 'kept here' }, { storage, now });
+  await tick();
+  assert.equal(calls.length, 0);
+  assert.equal(readCrashReports(storage).length, 1, 'still listed in Settings');
+  on = true;
+  recordCrash({ kind: 'error', message: 'sent' }, { storage, now: now + 60000 });
+  await tick();
+  assert.equal(calls.length, 1);
+  stop();
+});
+
 const pgBin = ['/usr/lib/postgresql/16/bin', '/opt/homebrew/bin', '/usr/local/bin']
   .find((dir) => existsSync(join(dir, 'initdb')));
 const tool = (name) => {

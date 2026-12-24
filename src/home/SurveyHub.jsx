@@ -301,7 +301,6 @@ export default function SurveyHub({
      full-screen view over the hub. We still forward to the parent's
      onSettings (if supplied) so host apps can observe the intent. */
   const openSettings = () => {
-    if (!user) return;
     setSettingsOpen(true);
     if (onSettings) onSettings();
   };
@@ -490,13 +489,14 @@ export default function SurveyHub({
           it used to vanish in one frame. The wrapper is the element the
           presence marks; it draws no box of its own. */}
       <Suspense fallback={null}>
-        <MotionPresence open={Boolean(settingsOpen && user)} kind="dialog">
-          {settingsOpen && user ? (
+        <MotionPresence open={settingsOpen} kind="dialog">
+          {settingsOpen ? (
             <div className="account-settings-presence" data-account-settings-presence="" style={{ display: 'contents' }}>
               <AccountSettings
                 isOpen
                 initialTab={settingsTab}
                 onClose={() => { setSettingsOpen(false); setSettingsTab(null); }}
+                onSignIn={onSignIn}
               />
             </div>
           ) : null}

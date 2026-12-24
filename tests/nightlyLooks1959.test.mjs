@@ -30,12 +30,8 @@ test('#1960: menu rows ease hover and press under the suite look, never with `al
 test('#1961: with share-export-one the phone shows one Share or export menu', () => {
   const src = read('../src/mobile/MobilePdfViewerChrome.jsx');
   assert.match(src, /const \[shareExportOne\] = useState\(\(\) => isFeatureOn\('share-export-one'\)\);/);
-  const start = src.indexOf('const shareItems = [');
-  assert.ok(start > 0);
-  const menu = src.slice(start, src.indexOf('].filter(Boolean);', start));
-  // Share first, then the exports below a rule.
-  assert.ok(menu.indexOf("label: 'Share…'") < menu.indexOf('separatorBefore: true'));
-  for (const label of ['Export annotations (XFDF)', 'Export review package (ZIP)']) assert.ok(menu.includes(label), label);
+  // KAL-1001: the rows are the desktop Share menu's own list (tests/shareMenuRows.test.mjs).
+  assert.match(src, /const shareItems = [\s\S]{0,200}shareRows/);
   assert.match(src, /label="Share or export"/);
   // The old separate Share button only shows with the flag off.
   assert.match(src, /\{!shareExportOne && isFeatureOn\('viewer-share'\) && \(/);

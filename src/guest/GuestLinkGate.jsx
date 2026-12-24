@@ -151,7 +151,7 @@ export default function GuestLinkGate({ client, token, user, authReady, onSignIn
             </label>
             <label className="guest-join__terms">
               <input type="checkbox" checked={agreed} onChange={(e) => setAgreed(e.target.checked)} data-guest-terms />
-              <span>I agree to the <a href="/terms.html" target="_blank" rel="noreferrer">Terms</a> and the <a href="/privacy.html" target="_blank" rel="noreferrer">Privacy notice</a>.</span>
+              <span>I agree to the <a href="https://kalvoe.com/terms" target="_blank" rel="noreferrer">Terms</a> and the <a href="https://kalvoe.com/privacy" target="_blank" rel="noreferrer">Privacy notice</a>.</span>
             </label>
             {TURNSTILE_ENABLED ? (
               <TurnstileWidget key={captchaNonce} onToken={setCaptchaToken} onError={() => setCaptchaBroken(true)} action="guest" />
