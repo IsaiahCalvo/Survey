@@ -67,9 +67,8 @@ const KeyboardShortcutsOverlay = () => {
     };
   }, [editingChord]);
 
-  // Accessibility: Tab stays inside the overlay, Escape closes it (this replaces
-  // the old useKeyPress('Escape') — the trap listens in the capture phase so it
-  // has to own Escape), and focus returns to whatever was focused before '?'.
+  // Accessibility: Tab stays inside the overlay, Escape closes it (the trap
+  // listens in the capture phase, so it has to own Escape), and focus returns to whatever was focused before '?'.
   const closeOverlay = React.useCallback(() => setIsOpen(false), []);
   useFocusTrap(modalContentRef, isOpen, { avoidTextFields: true, onEscape: () => { if (editingChord) document.activeElement?.blur(); else closeOverlay(); } });
 

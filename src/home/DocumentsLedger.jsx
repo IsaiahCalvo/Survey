@@ -66,7 +66,7 @@ import { preloadPdfViewerNow } from '../utils/pdfViewerPrefetch.js';
 import { useRowHold } from './rowLongPress.js';
 import {
   DENSITY_ROW, HOME_SORTS, contentBoxWidth, docsNavHasActive, LIST_DENSITIES, firstSortDir, homeLedgerColumns, homeViewCounts, inHomeView,
-  matchesHomeSearch, readListView, relativeTime, sortHomeRows, tagCounts, writeListView,
+  matchesHomeSearch, readHomeSort, readListView, relativeTime, sortHomeRows, tagCounts, writeHomeSort, writeListView,
   EDITED_RANGES, HOME_COLUMN_OPTIONS, HOME_FILTER_TEXT, NO_PROJECT, homeColumnKeys, homeFilterActiveCount, passesEditedRange, passesLabelFilter,
   passesProjectFilter, projectFilterKey, readHomeColumns, toggleHomeColumn, toggleInList, writeHomeColumns,
   formatSize,
@@ -239,6 +239,17 @@ const longDate = (value) => {
     : '—';
 };
 
+/* The sorts this list offers with the flags as they are now. */
+function homeSortOptions() {
+  return [...(isFeatureOn('home-columns') ? HOME_SORTS : [
+    ['name', 'File'],
+    ['project', 'Project'],
+    ['edited', 'Last edited'],
+    ['size', 'Size'],
+  ]), ...(isFeatureOn('sheet-register') ? REGISTER_SORTS.filter(([key]) => key !== 'status' || isFeatureOn('document-review')) : [])];
+}
+const homeSortKeys = () => homeSortOptions().map(([key]) => key);
+
 /* Nightly offline-docs: a small mark beside the name of a document kept on
    this device (Drawboard shows a downloaded badge the same way). */
 function OfflineBadge({ leading = false }) {
@@ -281,8 +292,8 @@ export default function DocumentsLedger({
   const tip = useTooltip();
   const [selId, setSelId] = useState(null);
   const [previewOpen, setPreviewOpen] = useState(true);
-  const [sortKey, setSortKey] = useState('edited');
-  const [sortDir, setSortDir] = useState('desc');
+  // The picked order stays after a reload (#2611).
+  const [{ key: sortKey, dir: sortDir }, setSort] = useState(() => readHomeSort(globalThis.localStorage, homeSortKeys()));
   const [docSelectMode, setDocSelectMode] = useState(false);
   const [selDocs, setSelDocs] = useState(() => new Set());
   const [search, setSearch] = useState('');
@@ -503,8 +514,11 @@ export default function DocumentsLedger({
   }, [registerFilter.discipline, disciplineRows]);
 
   const onHeaderClick = (key) => {
-    if (sortKey === key) setSortDir((d) => (d === 'asc' ? 'desc' : 'asc'));
-    else { setSortKey(key); setSortDir(columnsOn ? firstSortDir(key) : (key === 'edited' || key === 'size' ? 'desc' : 'asc')); }
+    const next = sortKey === key
+      ? { key, dir: sortDir === 'asc' ? 'desc' : 'asc' }
+      : { key, dir: columnsOn ? firstSortDir(key) : (key === 'edited' || key === 'size' ? 'desc' : 'asc') };
+    setSort(next);
+    writeHomeSort(globalThis.localStorage, next);
   };
   const arrow = (key) => (sortKey === key ? (sortDir === 'asc' ? ' ↑' : ' ↓') : '');
 
@@ -985,12 +999,7 @@ export default function DocumentsLedger({
     setPreviewOpen(true);
   };
 
-  const sortOptions = [...(columnsOn ? HOME_SORTS : [
-    ['name', 'File'],
-    ['project', 'Project'],
-    ['edited', 'Last edited'],
-    ['size', 'Size'],
-  ]), ...(registerOn ? REGISTER_SORTS.filter(([key]) => key !== 'status' || reviewOn) : [])];
+  const sortOptions = homeSortOptions();
   const activeSortLabel = sortOptions.find(([key]) => key === sortKey)?.[1] || 'Sort';
 
   // Shared by me or Shared with me holds nothing: the count read "0 files"

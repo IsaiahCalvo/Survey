@@ -37,7 +37,7 @@ import { saveFile } from '../tools/browser.js';
 import {
   ITEM_KINDS, ITEM_SORTS, QUICK_FILTERS, STATUS_GROUPS,
   allItemTags, assigneeOptions, describeEvent, filterItems, formatDue, groupCounts, isDueSoon, isOverdue,
-  itemCode, itemsCsv, localDay, parseItemTags, registerFileName, sortItems, statusInfo, statusesFor, timeAgo,
+  itemCode, itemsCsv, localDay, parseItemTags, readItemsSort, registerFileName, sortItems, statusInfo, statusesFor, timeAgo, writeItemsSort,
 } from './projectItems.js';
 import {
   useProjectItems, loadItemEvents, loadItemComments, addItemComment, deleteItemComment, loadLatestComments,
@@ -588,7 +588,8 @@ export default function ProjectItemsPanel({
   const [tagFilter, setTagFilter] = useState(() => new Set());
   const [assignee, setAssignee] = useState('all');
   const [archived, setArchived] = useState(false);
-  const [sort, setSort] = useState({ key: 'number', dir: 'desc' });
+  // The picked order stays after a reload, as the file list's does (#2611).
+  const [sort, setSort] = useState(() => readItemsSort(globalThis.localStorage));
   const [openId, setOpenId] = useState(openItemId);
   // A photo's link chip opens its item here (Nightly 'project-photos').
   useEffect(() => { if (openItemId) setOpenId(openItemId); }, [openItemId]);
@@ -799,7 +800,11 @@ export default function ProjectItemsPanel({
     ...(canDelete && item.archived_at ? [{ label: 'Delete', danger: true, onClick: () => deleteIds([item.id]) }] : []),
   ];
 
-  const sortBy = (key) => setSort((s) => (s.key === key ? { key, dir: s.dir === 'asc' ? 'desc' : 'asc' } : { key, dir: key === 'number' ? 'desc' : 'asc' }));
+  const sortBy = (key) => {
+    const next = sort.key === key ? { key, dir: sort.dir === 'asc' ? 'desc' : 'asc' } : { key, dir: key === 'number' ? 'desc' : 'asc' };
+    setSort(next);
+    writeItemsSort(globalThis.localStorage, next);
+  };
   // KAL-926: the phone has no column heads to tap, so its list menu sorts
   // by the same fields the desktop's heads do (tap the picked one again to
   // turn it round).

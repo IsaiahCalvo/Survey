@@ -93,10 +93,8 @@
    2. HOVER for the controls that had none. Desktop pointer only.
    -------------------------------------------------------------------------- */
 @media (hover: hover) and (pointer: fine) {
-  /* The home hub. Its shared style factories (src/home/hubControls.js:
-     moreButtonStyle, closeButtonStyle, miniButtonStyle) hard-code
-     `background: 'transparent'` INLINE on every row "More", close and mini
-     button, which is why 25 classless hub buttons measured no hover at all.
+  /* The home hub. Some of its row "More", close and mini buttons hard-code
+     `background: 'transparent'` INLINE, which is why 25 classless hub buttons measured no hover at all.
      Inline loses only to !important, so this is where the flag earns its keep.
      Scoped to .survey-hub because the hub is flat cards and rows — no gold
      tints to trample. */

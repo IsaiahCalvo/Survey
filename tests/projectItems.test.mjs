@@ -210,3 +210,16 @@ test('the status chips count what the other filters leave (#2612)', () => {
   assert.match(src, /groupCounts\(matching, \{ archived \}\)/);
   assert.match(src, /filterItems\(matching, \{ groups, archived \}\)/);
 });
+
+test('the picked order of an items list is remembered on this device (#2611)', async () => {
+  const { ITEMS_SORT_KEY, readItemsSort, writeItemsSort } = await import('../src/projectItems/projectItems.js');
+  const store = new Map();
+  const storage = { getItem: (k) => store.get(k) ?? null, setItem: (k, v) => store.set(k, v) };
+  assert.deepEqual(readItemsSort(storage), { key: 'number', dir: 'desc' });
+  writeItemsSort(storage, { key: 'due', dir: 'asc' });
+  assert.deepEqual(readItemsSort(storage), { key: 'due', dir: 'asc' });
+  for (const bad of ['{', 'null', '{"key":"colour","dir":"asc"}', '{"key":"due","dir":"up"}']) {
+    store.set(ITEMS_SORT_KEY, bad);
+    assert.deepEqual(readItemsSort(storage), { key: 'number', dir: 'desc' });
+  }
+});
