@@ -17,6 +17,7 @@ import { installSuiteLook } from './suiteLook';
 import { moveToNewAddressIfSafe } from './utils/addressMove';
 import { EXPIRED_EMAIL_LINK_PATH, expiredEmailLinkIn } from './components/authFlow';
 import { canReachServer } from './utils/serverReachable.js';
+import { isKnownAppPath } from './utils/knownAppPath.js';
 
 // KAL-899: a web visit to surveytool.app moves to survey.kalvoe.com when
 // nothing would be stranded here. Settles at once on every other address.
@@ -708,6 +709,13 @@ if (!devRouteActive && isKitsRoute) {
         </AuthProvider>
       </ErrorBoundary>
     );
+  });
+}
+
+if (!devRouteActive && typeof window !== 'undefined' && !isKnownAppPath(window.location)) {
+  devRouteActive = true;
+  import('./home/NotFoundPage').then(({ default: NotFoundPage }) => {
+    createRoot(document.getElementById('root')).render(<NotFoundPage />);
   });
 }
 

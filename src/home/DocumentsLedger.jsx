@@ -1493,19 +1493,24 @@ export default function DocumentsLedger({
           if (!docSelectMode) rowHold.props(d).onPointerDown(event);
         }}
         onClick={() => openMobileDoc(d)}
-        role="button"
-        tabIndex={0}
-        onKeyDown={(e) => {
-          if (e.key !== 'Enter' && e.key !== ' ') return;
-          e.preventDefault();
-          openMobileDoc(d);
-        }}
       >
         <div style={{ display: 'grid', placeItems: 'center', minWidth: 0 }}>
           {docSelectMode ? renderMobileCheck(d) : renderMobileMore(d)}
         </div>
         <div style={{ minWidth: 0 }}>
-          <div className="mobile-card-title mobile-doc-file-name">
+          {/* The name is the button (#2479): the card also holds More and the
+              checkbox, and a button can't hold buttons. A tap anywhere on the
+              card still opens it. */}
+          <div
+            className="mobile-card-title mobile-doc-file-name"
+            role="button"
+            tabIndex={0}
+            onKeyDown={(e) => {
+              if (e.key !== 'Enter' && e.key !== ' ') return;
+              e.preventDefault();
+              openMobileDoc(d);
+            }}
+          >
             <span className="mobile-doc-file-name-head">{nameParts.head}</span>
             {nameParts.tail ? <span className="mobile-doc-file-name-tail">{nameParts.tail}</span> : null}
           </div>

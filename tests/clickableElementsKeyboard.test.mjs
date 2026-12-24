@@ -54,7 +54,10 @@ const ALLOWED = {
   'src/home/AnswerSetEditor.jsx': 1,
   'src/home/BulkModals.jsx': 1,
   'src/home/CreateProjectModal.jsx': 1,
-  'src/home/DocumentsLedger.jsx': 1,
+  // The second is the phone's document card: a tap anywhere opens it, and the
+  // document's name on it is the button that does the same from the keyboard
+  // (#2479: the card holds More and the checkbox, so it can't be one itself).
+  'src/home/DocumentsLedger.jsx': 2,
   'src/home/HubShell.jsx': 2,
   'src/home/ManageTeamModal.jsx': 3,
   'src/home/ShareModal.jsx': 1,

@@ -81,7 +81,7 @@ jobs:
 
       # The Mac apps are sealed but carry no Apple developer signature. Without
       # the seal an Apple-chip Mac calls the app "damaged" and offers no way in.
-      - name: Check the Mac apps, and start one with no internet
+      - name: Check the Mac apps, and start one without and with the internet
         if: runner.os == 'macOS'
         run: |
           for arch in arm64 x64; do
@@ -92,7 +92,7 @@ jobs:
           cp -R "/tmp/survey-$mine/survey.app" /tmp/survey.app
           node scripts/check-desktop-app.mjs /tmp/survey.app/Contents/MacOS/survey
 
-      - name: Install the Windows app, and start it with no internet
+      - name: Install the Windows app, and start it without and with the internet
         if: runner.os == 'Windows'
         shell: pwsh
         run: |
