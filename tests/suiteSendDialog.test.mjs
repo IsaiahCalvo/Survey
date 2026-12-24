@@ -1,6 +1,6 @@
-// The Send window (KAL-1001, E54): "Send to Plot" with the file's name, one
-// field "Project" with "New project…", Cancel then Send, and "Sending…" while
-// it runs. Mounted for real; only the drop-down and the shell are stand-ins.
+// The Send window (KAL-1001, E54): "Send to Plot" with the file's name, the
+// field "Project" from "No project" to "New project…", "What to send" for a
+// document in a project, Cancel then Send, and "Sending…" while it runs. Mounted for real; only the drop-down and the shell are stand-ins.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
@@ -26,7 +26,7 @@ async function mount(props) {
   source = swap(source, "from 'react';", `from ${url(require.resolve('react'))};`);
   source = swap(source, "import DialogCard, { DIALOG_FIELD_STYLE, DIALOG_LABEL_STYLE } from './DialogCard.jsx';", `const DIALOG_FIELD_STYLE = {}; const DIALOG_LABEL_STYLE = {};
 const DialogCard = ({ as: Card, title, message, onClose, onScrim, children, footer, cardProps }) => <div data-scrim="" onClick={(e) => { if (e.target === e.currentTarget) onScrim(); }}><Card {...cardProps}><h2>{title}</h2><p data-message="">{message}</p><button type="button" aria-label="Close" onClick={onClose} />{children}<footer>{footer}</footer></Card></div>;`);
-  source = swap(source, "import ValueSelect from './ValueSelect.jsx';", `const ValueSelect = ({ label, placeholder, options, value, onChange, disabled }) => <select aria-label={label} value={value} disabled={disabled} onChange={(e) => onChange(e.target.value)}><option value="">{placeholder}</option>{options.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}</select>;`);
+  source = swap(source, "import ValueSelect from './ValueSelect.jsx';", `const ValueSelect = ({ label, placeholder, options, value, onChange, disabled }) => <select aria-label={label} value={value} disabled={disabled} onChange={(e) => onChange(e.target.value)}>{placeholder ? <option value="">{placeholder}</option> : null}{options.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}</select>;`);
   source = swap(source, "import Spinner from './Spinner';", 'const Spinner = () => <i data-spinner="" />;');
   source = swap(source, "from '../home/projectNameRules.js';", `from ${url(path.join(repoRoot, 'src/home/projectNameRules.js'))};`);
   const { code } = await transformWithOxc(source, file, { lang: 'jsx' });
@@ -50,6 +50,7 @@ const DialogCard = ({ as: Card, title, message, onClose, onScrim, children, foot
   });
   return {
     host,
+    set,
     pick: (value) => set(host.querySelector('select'), value),
     type: (value) => set(host.querySelector('input'), value),
     submit: () => act(async () => { host.querySelector('form').dispatchEvent(new dom.window.Event('submit', { bubbles: true, cancelable: true })); }),
@@ -67,7 +68,7 @@ const DialogCard = ({ as: Card, title, message, onClose, onScrim, children, foot
 
 const projects = [{ id: 'a', name: 'Harbor Tower' }, { id: 'b', name: 'Pier 9' }];
 
-test('the window has the agreed words, and Send waits for a project', async () => {
+test('the window has the agreed words, and sends the document on its own or to a project', async () => {
   const sent = [];
   let closed = 0;
   let finish;
@@ -75,13 +76,14 @@ test('the window has the agreed words, and Send waits for a project', async () =
   try {
     assert.equal(m.host.querySelector('h2').textContent, 'Send to Plot');
     assert.equal(m.host.querySelector('[data-message]').textContent, 'Plan.pdf');
-    assert.deepEqual([...m.host.querySelectorAll('option')].map((o) => o.textContent), ['Choose a project', 'Harbor Tower', 'Pier 9', 'New project…']);
+    assert.deepEqual([...m.host.querySelectorAll('option')].map((o) => o.textContent), ['No project', 'Harbor Tower', 'Pier 9', 'New project…']);
     assert.deepEqual([...m.host.querySelectorAll('footer button')].map((b) => b.textContent), ['Cancel', 'Send']);
-    assert.equal(m.send().disabled, true);
-    await m.submit();
-    assert.equal(sent.length, 0);
-    await m.pick('b');
+    assert.equal(m.host.querySelector('select').value, 'none');
     assert.equal(m.send().disabled, false);
+    await m.submit();
+    await act(async () => finish({ problem: 'Not yet.' }));
+    assert.deepEqual(sent.splice(0), [{ projectId: null }]);
+    await m.pick('b');
     await m.submit();
     await m.submit(); // a second Enter while it runs sends nothing more
     assert.deepEqual(sent, [{ projectId: 'b' }]);
@@ -113,10 +115,29 @@ test('"New project…" asks its name; a failed send says why and keeps the proje
   } finally { await m.done(); }
 });
 
+test('a document in a project can go by itself or with the whole project', async () => {
+  const sent = [];
+  const m = await mount({ appName: 'Plot', fileName: 'Plan.pdf', projects, projectId: 'a', onClose() {}, onSend: async (pick) => { sent.push(pick); return { problem: 'x' }; } });
+  try {
+    const [what, project] = m.host.querySelectorAll('select');
+    assert.equal(what.getAttribute('aria-label'), 'What to send');
+    assert.deepEqual([...what.options].map((o) => o.textContent), ['This document', 'The whole project']);
+    assert.equal(project.value, 'a', 'its own project is picked');
+    await m.submit();
+    await m.set(project, 'none');
+    await m.submit();
+    await m.set(what, 'project');
+    assert.equal(project.value, 'a');
+    assert.equal(project.disabled, true, 'a whole project goes as itself');
+    await m.submit();
+    assert.deepEqual(sent, [{ projectId: 'a' }, { projectId: null }, { projectId: 'a', whole: true }]);
+  } finally { await m.done(); }
+});
+
 test('Home opens this window, and the project is made inside the send', async () => {
   const dashboard = await readFile(path.join(repoRoot, 'src/Dashboard.jsx'), 'utf8');
   assert.match(dashboard, /<SuiteSendDialog/);
-  assert.match(dashboard, /upload: async \(\) => buildAndUploadTransfer\(project \|\| await makeProject\(\)/);
-  assert.match(dashboard, /documentId: sent\.document\.id, standalone: true, inWindow: true/);
+  assert.match(dashboard, /upload: async \(\) => buildAndUploadTransfer\(project \|\| await makeProject\?\.\(\) \|\| null/);
+  assert.match(dashboard, /documentId: whole \? null : sent\.document\.id, standalone: !whole && projectId !== sent\.projectId, inWindow: true/);
   assert.doesNotMatch(dashboard, /Shared project|Send document</);
 });

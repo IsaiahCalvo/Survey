@@ -1,7 +1,8 @@
 // "Send to Plot" / "Send to Walkthru" (KAL-1001, E54): the one Send window, with
-// the same words in all three apps. It asks one thing, which project the file
-// goes to, and can make a new one on the way. The send itself is Dashboard's
-// sendProjectTransfer; this is only its window.
+// the same words in all three apps. A document goes on its own ("No project"),
+// into a project, or with its whole project. A new project can be made on the
+// way. The send itself is Dashboard's sendProjectTransfer; this is only its
+// window.
 
 import { useEffect, useRef, useState } from 'react';
 import DialogCard, { DIALOG_FIELD_STYLE, DIALOG_LABEL_STYLE } from './DialogCard.jsx';
@@ -10,20 +11,27 @@ import Spinner from './Spinner';
 import { PROJECT_NAME_MAX } from '../home/projectNameRules.js';
 
 const NEW_PROJECT = 'new';
+const NO_PROJECT = 'none';
+const WHAT = [
+  { value: 'document', label: 'This document' },
+  { value: 'project', label: 'The whole project' },
+];
 
 /**
  * @param {object} props
  * @param {string} props.appName  "Plot" or "Walkthru"
  * @param {string} props.fileName
  * @param {{id: string, name: string}[]} props.projects  the ones you can edit
- * @param {(pick: {projectId?: string, newName?: string}) => Promise<{done?: boolean, problem?: string, project?: {id: string, name: string}}>} props.onSend
+ * @param {string} [props.projectId]  the one the document is in, when you can edit it
+ * @param {(pick: {projectId?: string | null, newName?: string, whole?: boolean}) => Promise<{done?: boolean, problem?: string, project?: {id: string, name: string}}>} props.onSend
  *   called inside the click, so the other app's tab may open. `problem` is said
  *   in the window; `project` is one it made, picked for the next try.
  * @param {() => void} props.onClose
  */
-export default function SuiteSendDialog({ appName, fileName, projects, onSend, onClose }) {
+export default function SuiteSendDialog({ appName, fileName, projects, projectId = '', onSend, onClose }) {
   const [made, setMade] = useState(null);
-  const [picked, setPicked] = useState('');
+  const [picked, setPicked] = useState(projectId || NO_PROJECT);
+  const [what, setWhat] = useState('document');
   const [newName, setNewName] = useState('');
   const [sending, setSending] = useState(false);
   const [problem, setProblem] = useState('');
@@ -36,14 +44,16 @@ export default function SuiteSendDialog({ appName, fileName, projects, onSend, o
   // Picking "New project…" is asking to type its name.
   useEffect(() => { if (picked === NEW_PROJECT) nameRef.current?.focus({ preventScroll: true }); }, [picked]);
 
-  const isNew = picked === NEW_PROJECT;
-  const ready = isNew ? Boolean(newName.trim()) : Boolean(picked);
+  const whole = what === 'project';
+  const isNew = !whole && picked === NEW_PROJECT;
+  const ready = !isNew || Boolean(newName.trim());
   const submit = async (event) => {
     event.preventDefault();
     if (!ready || sending) return;
     setSending(true);
     setProblem('');
-    const result = await onSend(isNew ? { newName } : { projectId: picked });
+    const result = await onSend(whole ? { projectId, whole }
+      : isNew ? { newName } : { projectId: picked === NO_PROJECT ? null : picked });
     if (!shown.current) return;
     if (result?.done) { onClose(); return; }
     if (result?.project) {
@@ -55,6 +65,7 @@ export default function SuiteSendDialog({ appName, fileName, projects, onSend, o
   };
 
   const options = [
+    { id: NO_PROJECT, name: 'No project' },
     ...(made && !projects.some((project) => project.id === made.id) ? [made] : []),
     ...projects,
   ].map((project) => ({ value: project.id, label: project.name }));
@@ -78,14 +89,19 @@ export default function SuiteSendDialog({ appName, fileName, projects, onSend, o
         </>
       )}
     >
+      {projectId && (
+        <div style={{ marginBottom: 12 }}>
+          <span aria-hidden="true" style={DIALOG_LABEL_STYLE}>What to send</span>
+          <ValueSelect label="What to send" options={WHAT} value={what} onChange={(value) => { setWhat(value); setProblem(''); }} disabled={sending} />
+        </div>
+      )}
       <span aria-hidden="true" style={DIALOG_LABEL_STYLE}>Project</span>
       <ValueSelect
         label="Project"
-        placeholder="Choose a project"
         options={options}
-        value={picked}
+        value={whole ? projectId : picked}
         onChange={(value) => { setPicked(value); setProblem(''); }}
-        disabled={sending}
+        disabled={sending || whole}
       />
       {isNew && (
         <label style={{ display: 'block', marginTop: 12 }}>

@@ -2548,17 +2548,27 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
   // device's tag outline is looked up on its sheet (jobOutlines.js).
   const [jobTargetProject, setJobTargetProject] = useState(null);
   const openJobFile = async (file) => {
-    const { openJobFile: open, jobToWalk, jobFileDownload, jobPhotos } = await import('./suite/jobPackage.js');
+    const { openJobFile: open, jobToWalk, jobFileDownload, jobPhotos, splitJob } = await import('./suite/jobPackage.js');
     const { manifest, library, zip } = await open(file);
-    return {
-      ...jobToWalk(manifest, library),
+    const walkOf = (part) => ({
+      ...jobToWalk(part, library),
       download: jobFileDownload(zip),
       // KAL-960: the job's photos go to the Project's Photos tab.
-      photos: jobPhotos(manifest),
+      photos: jobPhotos(part),
       readPhoto: async (path) => (zip.file(path) ? zip.file(path).async('blob') : null),
-    };
+    });
+    // A whole Project in one file (KAL-1001): each document comes in as its own job.
+    const parts = splitJob(manifest);
+    return { ...walkOf(manifest), ...(parts.length > 1 ? { parts: parts.map(walkOf) } : {}) };
   };
-  const sendJobFile = async ({ walk, template, moduleId, categoryFor, links = [], project = jobTargetProject, direct = false }) => {
+  const sendJobFile = async ({ walk, ...pick }) => {
+    if (!walk.parts) return sendOneJob({ walk, ...pick });
+    const { joinJobResults } = await import('./suite/jobPackage.js');
+    const results = [];
+    for (const part of walk.parts) results.push(await sendOneJob({ walk: part, ...pick }));
+    return joinJobResults(results);
+  };
+  const sendOneJob = async ({ walk, template, moduleId, categoryFor, links = [], project = jobTargetProject, direct = false }) => {
     if (!user?.id || user.is_anonymous) throw new Error('Sign in to import a job file.');
     const [{ sendWalkToProject, readPdfPageSizes, pdfName }, { readJobOutlines }, { openAnnotationDoc }, { linkDocumentTemplates }, { loadPdfjs }, { saveJobCategoryLinks }, { importJobMarkups }, { openJobSheets }, { JOB_MARKUPS_META }] = await Promise.all([
       import('./suite/walkthruHandoffRun.js'),
@@ -2684,8 +2694,9 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
   };
 
   const transferSending = useRef(false);
+  // With no project the document goes on its own (standalone, KAL-1001).
   const sendProjectTransfer = async (project, targetApp, { originalFile = null, documentId = null, standalone = false, inWindow = false, makeProject = null } = {}) => {
-    if ((!project?.id && !makeProject) || !user?.id || transferSending.current) return null;
+    if ((!project?.id && !makeProject && !(standalone && documentId)) || !user?.id || transferSending.current) return null;
     transferSending.current = true;
     const app = targetApp === 'plot' ? 'Plot' : 'Walkthru';
     // The Send window says "Sending…" itself, and shows what went wrong.
@@ -2698,7 +2709,7 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
         kind: isElectronApp() ? 'desktop' : isNativeApp() ? 'phone' : 'web',
         appName: app,
         notify: (message, options) => showToast(message, 'success', options),
-        upload: async () => buildAndUploadTransfer(project || await makeProject(), targetApp, { originalFile, documentId, standalone }),
+        upload: async () => buildAndUploadTransfer(project || await makeProject?.() || null, targetApp, { originalFile, documentId, standalone }),
       });
       return { done: true };
     } catch (error) {
@@ -2749,21 +2760,23 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
   };
   const buildAndUploadTransfer = async (project, targetApp, { originalFile, documentId, standalone }) => {
     let sourceId = documentId;
+    let job = project;
     let blob = targetApp === 'plot' && !standalone
       ? await makePlotReturn(project, { file: originalFile, documentId }) : null;
     const fieldChanges = Boolean(blob);
     if (!fieldChanges) {
       let query = supabase.from('documents').select('id,name,file_path')
         .eq('archived', false).order('name');
-      query = standalone ? query.is('project_id', null) : query.eq('project_id', project.id);
+      if (!documentId) query = query.eq('project_id', project.id);
       query = documentId ? query.eq('id', documentId) : query.is('superseded_by', null);
       const { data: rows, error } = await query;
       if (error) throw error;
       if (rows?.length === 1) sourceId = rows[0].id;
-      blob = await packJobFile({ project, documents: rows || [] });
+      job = project || { id: documentId, name: String(rows?.[0]?.name || '').replace(/\.pdf$/i, '') };
+      blob = await packJobFile({ project: job, documents: rows || [] });
     }
     return uploadSuiteTransfer({
-      client: supabase, projectId: project.id, targetApp, title: project.name, blob, channel: releaseChannel(),
+      client: supabase, projectId: project?.id || null, targetApp, title: job.name, blob, channel: releaseChannel(),
       metadata: { mode: fieldChanges ? 'field-changes' : 'import', ...(sourceId && !fieldChanges ? { sourceId } : {}) },
     });
   };
@@ -2796,15 +2809,6 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
   };
   const sendDocumentTransfer = async (document, app) => {
     if (!document?.id || !user?.id || user.is_anonymous) return;
-    const project = supabaseProjects?.find((row) => row.id === document.project_id);
-    if (project) {
-      await sendProjectTransfer(project, app, { documentId: document.id });
-      return;
-    }
-    if (document.project_id) {
-      showToast('You do not have access to this document’s project.', 'warn');
-      return;
-    }
     const { data, error } = await supabase.rpc('plot_my_projects');
     if (error) {
       showToast('Could not load projects.', 'error');
@@ -2812,19 +2816,20 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
     }
     const choices = (data || []).filter((row) => ['owner', 'editor'].includes(row.role))
       .map((row) => ({ id: row.project_id, name: row.name }));
-    setSuiteSend({ document, app, choices });
+    const own = choices.some((choice) => choice.id === document.project_id) ? document.project_id : '';
+    setSuiteSend({ document, app, choices, projectId: own });
   };
   // Send in the Send window. A new project is made as part of the send, so the
   // other app's tab still opens inside the click.
   const suiteSendShown = useRef(null);
   suiteSendShown.current = suiteSend;
-  const sendFromWindow = async ({ projectId, newName }) => {
+  const sendFromWindow = async ({ projectId = null, newName = '', whole = false }) => {
     const sent = suiteSend;
     let project = sent.choices.find((choice) => choice.id === projectId) || null;
     if (!project && projectId) project = supabaseProjects?.find((row) => row.id === projectId) || null;
     let made = null;
     let makeProject = null;
-    if (!project) {
+    if (!project && newName) {
       const name = cleanProjectName(newName);
       const check = canCreateProject(myRowCount(supabaseProjects));
       const refused = projectNameProblem(name) || (check.allowed ? null : check.reason)
@@ -2836,7 +2841,9 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
         return row;
       };
     }
-    const result = await sendProjectTransfer(project, sent.app, { documentId: sent.document.id, standalone: true, inWindow: true, makeProject });
+    const result = await sendProjectTransfer(project, sent.app, {
+      documentId: whole ? null : sent.document.id, standalone: !whole && projectId !== sent.projectId, inWindow: true, makeProject,
+    });
     // The window was closed while it ran: a toast says what went wrong instead.
     if (result?.problem && suiteSendShown.current !== sent) showToast(result.problem, 'error');
     return { ...(result || { problem: 'Another send is still running. Try again in a moment.' }), project: made };
@@ -2852,6 +2859,11 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
     input.click();
   };
 
+  // Where a transfer's document shows: in its Project, or in Documents when it came on its own.
+  const showImported = (project, documentId) => {
+    if (project) requestItemLink({ projectId: project.id, list: 'files', docId: documentId });
+    setActiveSection(project ? 'projects' : 'documents');
+  };
   const receivedTransfer = useRef(null);
   const [transferRetry, setTransferRetry] = useState(0);
   useEffect(() => {
@@ -2859,15 +2871,14 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
     const link = readSuiteTransferLink(window.location.href);
     if (!link || receivedTransfer.current === link.transferId) return;
     receivedTransfer.current = link.transferId;
-    const project = supabaseProjects?.find((row) => row.id === link.projectId);
-    if (!project) {
+    const project = supabaseProjects?.find((row) => row.id === link.projectId) || null;
+    if (link.projectId && !project) {
       showToast('You do not have access to this transfer’s project.', 'error');
       return;
     }
     const open = (documentId) => {
       clearSuiteTransferLink(window, link);
-      requestItemLink({ projectId: project.id, list: 'files', docId: documentId });
-      setActiveSection('projects');
+      showImported(project, documentId);
     };
     const prior = findImportedTransfer({ ...link, userId: user.id });
     if (prior) {
@@ -3087,15 +3098,15 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
   };
 
   const importSuiteLink = async (link, target = suiteImport?.project) => {
-    if (target && target.id !== link.projectId) {
+    if (target && link.projectId && target.id !== link.projectId) {
       throw new Error('This transfer belongs to a different project. Open it from Documents.');
     }
-    const project = supabaseProjects?.find((row) => row.id === link.projectId);
-    if (!project) throw new Error('You do not have access to this transfer’s project.');
+    // A document sent on its own goes where the window was opened: a Project, or none.
+    const project = link.projectId ? supabaseProjects?.find((row) => row.id === link.projectId) : target || null;
+    if (link.projectId && !project) throw new Error('You do not have access to this transfer’s project.');
     const prior = findImportedTransfer({ projectId: link.projectId, transferId: link.transferId, userId: user.id });
     if (prior && documents.some((doc) => doc.id === prior.documentId)) {
-      requestItemLink({ projectId: project.id, list: 'files', docId: prior.documentId });
-      setActiveSection('projects');
+      showImported(project, prior.documentId);
       return;
     }
     const { bytes, transfer } = await downloadSuiteTransfer({ client: supabase, projectId: link.projectId, transferId: link.transferId });
@@ -4390,6 +4401,7 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
           appName={suiteSend.app === 'plot' ? 'Plot' : 'Walkthru'}
           fileName={suiteSend.document.name}
           projects={suiteSend.choices}
+          projectId={suiteSend.projectId}
           onSend={sendFromWindow}
           onClose={() => setSuiteSend(null)}
         />
@@ -4526,7 +4538,9 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
         onAddFromWalkthru={suiteOn && user ? (project) => setWalkthruTargetProject(project || null) : null}
         onAddFromJobFile={suiteOn && user ? (project) => setJobTargetProject(project || null) : null}
         onSendBackToPlot={user && !user.is_anonymous ? sendBackToPlot : null}
-        onSendProjectTransfer={user && !user.is_anonymous ? sendProjectTransfer : null}
+        onSendProjectTransfer={user && !user.is_anonymous ? (project, app, options) => (options?.documentId
+          ? sendDocumentTransfer(documents.find((row) => row.id === options.documentId) || { id: options.documentId, project_id: project.id, name: options.name }, app)
+          : sendProjectTransfer(project, app, options)) : null}
         walkthruTabOn={Boolean(user && !user.is_anonymous)}
         onDropFiles={handleDroppedFiles}
         uploadBusy={activeUploads > 0 || uploadInFlight}
