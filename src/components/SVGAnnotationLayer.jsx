@@ -25,7 +25,7 @@ import { boxWorldBounds, markerIdsByGap } from '../utils/surveyMarkerFamily.js';
 import { isOnHiddenLayer, stampNewObjectsOnLayer } from '../utils/layers.js';
 import { cloneElement, memo, useId, useMemo, useEffect, useLayoutEffect, useRef, useState, useCallback, useSyncExternalStore } from 'react';
 import { createPortal, flushSync } from 'react-dom';
-import { POLYLINE_CURVE_SET_EVENT, polySplineStep, setPolylineCurve, SPLINE_HIT_TOLERANCE, fineHitToStored, fineSplinePoints, smoothPolylinePoints, splineSpanMidpoint, splineSpans, splinePathD } from '../utils/polySpline.js';
+import { POLYLINE_CURVE_SET_EVENT, polySplineStep, sampleSpline, setPolylineCurve, SPLINE_HIT_TOLERANCE, SPLINE_STEP, fineHitToStored, fineSplinePoints, smoothPolylinePoints, splineSpanMidpoint, splineSpans, splinePathD } from '../utils/polySpline.js';
 import useShiftHeld from '../hooks/useShiftHeld.js';
 import { usePolylineCurve } from '../hooks/usePolylineCurve.js';
 import { canRemovePolyVertex, cloudPolyEdgeReach, insertPolyVertex, insertVertexOnNearestEdge, createPolyEdgePressGate, polyEdgeDebugEnabled, polyEdgeTouchStartMayArm, polyEdgeHitAtClient, polyVertexMenuLayout, removePolyVertex } from '../utils/polyVertices.js';
@@ -624,6 +624,12 @@ import { useTooltip } from './Tooltip';
 // Kept per viewer, not per layer, so a layer that remounts with nothing picked
 // still clears the pick an earlier copy of it reported.
 const pagesWithReportedPick = new WeakMap();
+
+// The run a measure being drawn reads, along the curve when it will be one.
+function polyDraftMeasurePoints(draft, curve) {
+  const points = draft.preview ? [...draft.points, draft.preview] : draft.points;
+  return curve && points.length > 2 ? sampleSpline(points, SPLINE_STEP) : points;
+}
 
 function displayedMeasureLabel(obj, scale) {
   const label = buildMeasureLabel(obj, scale);
@@ -3377,7 +3383,8 @@ const SVGAnnotationLayerBody = memo(({
       selectedModuleId,
       stampRegionId,
       activeRegionId,
-      curve: openPerimeter ? false : polylineCurve,
+      // An angle's arms are straight: the Curve switch is for lines.
+      curve: openPerimeter || measureMode === 'angle' ? false : polylineCurve,
     });
     if (!builtJson) return false;
     let rawJson = builtJson;
@@ -9302,7 +9309,7 @@ const SVGAnnotationLayerBody = memo(({
       {polyDraft && isPolyMeasureFor(polyDraft.tool, measureMode) && polyDraft.points.length >= (polyDraft.tool === 'polyline' ? 1 : 2)
         && renderMeasureLabel(buildMeasureLabel(stampMeasure({
           type: polyDraft.tool,
-          points: polyDraft.preview ? [...polyDraft.points, polyDraft.preview] : polyDraft.points,
+          points: polyDraftMeasurePoints(polyDraft, polylineCurve && measureMode === 'polylength'),
         }, measureMode, null, { depth: measureDepth }), effectiveMeasureScale), `measure-draft-${measureMode}`, clampInverseScale(inverseScale))}
       {measureMode && measureMode !== 'calibrate' && effectiveMeasureScale
         && renderMeasureScaleBar(effectiveMeasureScale, height, clampInverseScale(inverseScale))}
@@ -9324,7 +9331,7 @@ const SVGAnnotationLayerBody = memo(({
           strokeWidth: Number(strokeWidth) || 3,
           lineBorderStyle,
           cloudIntensity,
-          curve: polylineCurve,
+          curve: polylineCurve && measureMode !== 'angle',
         });
         const controls = polyDraftFinishControlPoints(polyDraft);
         const canClose = canClosePolyDraft(polyDraft);

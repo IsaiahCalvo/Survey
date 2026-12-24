@@ -6,8 +6,16 @@
  * side, level; Above turns it along the side and sets it beside it. The
  * total stays in the mark's own caption.
  */
-import { formatMeasureLength, getMeasureKind, measurePolygonWorldPoints, segmentCaptionPlace } from './measureScale.js';
+import {
+  formatMeasureLength,
+  getMeasureKind,
+  measurePolygonWorldPoints,
+  polylineLengthPt,
+  polylineMidpoint,
+  segmentCaptionPlace,
+} from './measureScale.js';
 import { DIMENSION_CAPTION_PT } from './dimensionLine.js';
+import { polySplineStep } from '../polySpline.js';
 
 /** How far beside its side an Above caption sits, in caption heights. */
 export const SEGMENT_CAPTION_ABOVE_LIFT = 0.8;
@@ -18,18 +26,22 @@ export function measureSegmentCaptions(obj, scale) {
   if (place === 'off') return [];
   const points = measurePolygonWorldPoints(obj);
   if (getMeasureKind(obj) === 'perimeter' && points.length >= 3) points.push(points[0]);
+  // A curved Polylength holds its drawn curve: one caption per clicked side,
+  // reading that side's length along the curve, on the curve's middle.
+  const step = polySplineStep(obj) || 1;
   const out = [];
-  for (let i = 1; i < points.length; i += 1) {
-    const a = points[i - 1];
-    const b = points[i];
-    const len = Math.hypot(b.x - a.x, b.y - a.y);
+  for (let end = step; end < points.length; end += step) {
+    const side = points.slice(end - step, end + 1);
+    const a = side[0];
+    const b = side[side.length - 1];
+    const len = polylineLengthPt(side);
     if (!(len > 1e-6)) continue;
+    const at = polylineMidpoint(side);
     let along = (Math.atan2(b.y - a.y, b.x - a.x) * 180) / Math.PI;
     // Never upside down; a straight-up-or-down side reads bottom to top.
     if (along >= 90) along -= 180;
     else if (along < -90) along += 180;
-    let x = (a.x + b.x) / 2;
-    let y = (a.y + b.y) / 2;
+    let { x, y } = at;
     if (place === 'above') {
       // Beside the side, on the text's own "up" side, so the line shows.
       const rad = (along * Math.PI) / 180;
@@ -38,7 +50,7 @@ export function measureSegmentCaptions(obj, scale) {
       y -= Math.cos(rad) * lift;
     }
     out.push({
-      index: i - 1,
+      index: end / step - 1,
       x,
       y,
       angle: place === 'upright' ? 0 : along,
