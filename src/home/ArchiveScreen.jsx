@@ -505,9 +505,10 @@ export default function ArchiveScreen({
      different, tighter list. */
   const ROW_PAD_Y = 16;
 
-  const stickyCell = (selected) => ({
+  const stickyCell = {
     position: 'sticky', left: 0, zIndex: 2,
-    background: selected ? 'var(--ink-600)' : 'var(--ink-700)',
+    // The row's own fill, whatever its state, solid so nothing shows through.
+    background: 'inherit',
     /* No vertical padding: ROW_HEIGHT governs, and `alignSelf: stretch` makes
        the cell's background fill the row while its own flex centring handles
        the content. Padding here would fight the pinned height, and a row whose
@@ -524,7 +525,7 @@ export default function ArchiveScreen({
     alignSelf: 'stretch',
     display: 'flex', alignItems: 'center',
     minWidth: 0,
-  });
+  };
 
   /* One days-remaining cell for top-level rows AND a project's child rows, so
      the urgency colour cannot mean one thing in one place and another below it.
@@ -864,7 +865,8 @@ export default function ArchiveScreen({
     return (
       <div key={item.id}>
         <div
-          className={active ? 'is-selected' : undefined}
+          className={`documents-ledger-row${active ? ' is-selected' : ''}`}
+          data-keyboard-control=""
           onClick={activate}
           onContextMenu={(event) => onRowContextMenu(event, item)}
           role="button"
@@ -885,7 +887,7 @@ export default function ArchiveScreen({
             // Transparent on purpose: reserves the 2px the gold selected edge
             // fills, so the row does not shift when it becomes active.
             borderLeft: '2px solid transparent',
-            background: active ? 'var(--ink-600)' : 'transparent',
+            background: active ? 'var(--ink-600)' : 'var(--ink-700)',
             cursor: 'pointer',
             height: ROW_HEIGHT, boxSizing: 'border-box',
             // Skip layout/paint for off-screen rows; the intrinsic size is the
@@ -910,7 +912,7 @@ export default function ArchiveScreen({
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
             {rowTypeArt(item)}
           </div>
-          <div style={stickyCell(active)}>
+          <div style={stickyCell}>
             {/* Leading slot — the disclosure sits here, immediately left of the
                 title and hugging it, inside the 14px that would otherwise be
                 the name cell's left padding. Always present so the title's
@@ -950,6 +952,8 @@ export default function ArchiveScreen({
         {isProject && expanded && item.children.map((child) => (
           <div
             key={child.id}
+            className={`documents-ledger-row${previewId === child.id ? ' is-selected' : ''}`}
+            data-keyboard-control=""
             role="button"
             tabIndex={selectMode ? -1 : 0}
             aria-label={`Preview ${child.name}`}
@@ -964,7 +968,7 @@ export default function ArchiveScreen({
               display: 'grid', gridTemplateColumns: grid, alignItems: 'center',
               borderBottom: '1px solid var(--border)',
               borderLeft: '2px solid transparent',
-              background: previewId === child.id ? 'var(--ink-600)' : 'transparent',
+              background: previewId === child.id ? 'var(--ink-600)' : 'var(--ink-700)',
               cursor: selectMode ? 'default' : 'pointer',
               contentVisibility: 'auto',
               // 8px padding + the 30px row thumbnail + 8px padding.
@@ -973,7 +977,7 @@ export default function ArchiveScreen({
           >
             <span />
             <span />
-            <div style={{ ...stickyCell(false), padding: '8px 14px 8px 44px', gap: 8 }}>
+            <div style={{ ...stickyCell, padding: '8px 14px 8px 44px', gap: 8 }}>
               {/* The same real first-page thumbnail the Documents ledger puts on
                   its rows, at the SAME size — a child document is not a lesser
                   document, and the owner has to recognise it before the whole
@@ -1251,7 +1255,7 @@ export default function ArchiveScreen({
                   </div>
                 ) : (
                   /* A file inside an archived project goes back with it. */
-                  <div className="meta" style={{ marginTop: 14, fontSize: 12, flex: 'none' }}>Restore its project to get this file back.</div>
+                  <div className="meta" style={{ marginTop: 14, minHeight: 28, display: 'flex', alignItems: 'center', fontSize: 12, flex: 'none' }}>Restore its project to get this file back.</div>
                 )}
               </aside>
             )}

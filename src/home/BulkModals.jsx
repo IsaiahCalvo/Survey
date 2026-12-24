@@ -31,6 +31,9 @@ const overlay = {
   fontFamily: 'var(--font-ui)',
 };
 
+// What "No projects match" takes, so a search in a short list moves nothing.
+const NO_MATCH_HEIGHT = 96;
+
 export function MoveCopyModal({ open, onClose, projects = [], count = 0, onConfirm, initialMode = 'move', currentProjectId = null, itemName = '' }) {
   const tip = useTooltip();
   const [mode, setMode] = useState(initialMode); // 'move' | 'copy'
@@ -119,7 +122,7 @@ export function MoveCopyModal({ open, onClose, projects = [], count = 0, onConfi
           )}
           <div>
             <div style={{ fontSize: 11, letterSpacing: 0, color: C.muted, fontWeight: 600, marginBottom: 8 }}>Destination project</div>
-            <div ref={listRef} style={{ boxSizing: 'border-box', maxHeight: 200, minHeight: query ? listHeight : undefined, overflowY: 'auto', border: `1px solid ${C.rule}`, borderRadius: 6 }}>
+            <div ref={listRef} style={{ boxSizing: 'border-box', maxHeight: 200, minHeight: projects.length ? Math.max(NO_MATCH_HEIGHT, (query && listHeight) || 0) : undefined, overflowY: 'auto', border: `1px solid ${C.rule}`, borderRadius: 6 }}>
               {projects.length === 0 && <div style={{ padding: '12px', fontSize: 12, color: C.muted }}>No projects to move into.</div>}
               {projects.length > 0 && shownProjects.length === 0 && (
                 <div role="status" style={{ padding: '12px', fontSize: 12, color: C.muted }}>

@@ -483,7 +483,7 @@ test("the name sits the same distance from its icon as the Documents ledger's", 
   const DOCS = read('../src/home/DocumentsLedger.jsx');
   assert.match(DOCS, /padding: '12px 14px'/, 'Documents name cell pads 14px horizontally');
 
-  const nameCell = SCREEN.match(/<div style=\{stickyCell\(active\)\}>[\s\S]*?\n          <\/div>/)[0];
+  const nameCell = SCREEN.match(/<div style=\{stickyCell\}>[\s\S]*?\n          <\/div>/)[0];
   // The slot is ALWAYS rendered, so a row without a chevron keeps the same
   // title offset — no phantom indent, no ragged left edge.
   assert.match(nameCell, /\{nameLeadSlot\(isProject \? ledgerDisclosure\(item\.id, expanded\) : null\)\}/);

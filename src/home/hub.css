@@ -938,6 +938,7 @@ html[data-look="suite"] .survey-hub :is(.nav button, .who > button):active {
    margins keep the word where it was and the header its own height. */
 .survey-hub .hub-sort-head {
   display: block;
+  justify-self: start;
   box-sizing: border-box;
   height: 24px;
   min-width: 0;
@@ -5972,15 +5973,16 @@ html[data-mobile-viewport="locked"] .hub-autowidth::after {
 }
 /* Pressed: the row goes a step DARKER than the card for as long as the
    pointer or finger is down (the app's one press colour, --pressed), so a
-   click or tap on a row answers before the preview or the file opens. */
-.survey-hub .documents-ledger-row:not(.is-selected):not(.is-dragging):active,
-.survey-hub .documents-ledger-row:not(.is-selected):not(.is-dragging):active > .documents-ledger-name-cell {
+   click or tap on a row answers before the preview or the file opens. A
+   button in the row shows its own press, and the row stays as it is. */
+.survey-hub .documents-ledger-row:not(.is-selected):not(.is-dragging):active:not(:has(button:active)),
+.survey-hub .documents-ledger-row:not(.is-selected):not(.is-dragging):active:not(:has(button:active)) > .documents-ledger-name-cell {
   background: var(--pressed) !important;
   transition-duration: 90ms;
 }
 /* The previewed row still shows a press: one step past its chosen grey. */
-.survey-hub .documents-ledger-row.is-selected:not(.is-dragging):active,
-.survey-hub .documents-ledger-row.is-selected:not(.is-dragging):active > .documents-ledger-name-cell {
+.survey-hub .documents-ledger-row.is-selected:not(.is-dragging):active:not(:has(button:active)),
+.survey-hub .documents-ledger-row.is-selected:not(.is-dragging):active:not(:has(button:active)) > .documents-ledger-name-cell {
   background: var(--pressed-2, var(--pressed)) !important;
   transition: none;
 }
@@ -6147,6 +6149,7 @@ html[data-mobile-viewport="locked"] .hub-autowidth::after {
   background: var(--surface-3);
   color: var(--bone-100);
 }
+.survey-hub .hub-project-drop-list__item > svg { flex: none; }
 .survey-hub .hub-project-drop-list__name {
   min-width: 0;
   white-space: nowrap;
