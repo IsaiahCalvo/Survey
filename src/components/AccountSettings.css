@@ -484,13 +484,14 @@
   flex: 1 1 220px;
 }
 
-.account-pref-appearance {
+.account-pref-appearance,
+.account-pref-guest-link-expiry {
   flex-shrink: 0;
 }
 
 /* Appearance (Light / Dark / Match system): on a narrow screen the three
    choices drop under their words instead of squeezing them to a sliver. */
-.account-pref-row[data-pref-row="appearance"] {
+.account-pref-row:is([data-pref-row="appearance"], [data-pref-row="guest-link-expiry"]) {
   flex-wrap: wrap;
   row-gap: 10px;
 }

@@ -4,6 +4,7 @@
 // off. Guests need no account; the server rules are in
 // supabase/migrations/20261028070000_guest_links.sql.
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { useAuth } from '../contexts/AuthContext';
 import ValueSelect from '../components/ValueSelect.jsx';
 import { copyTextToClipboard } from '../utils/clipboard';
 import {
@@ -12,6 +13,7 @@ import {
   GUEST_PASSWORD_MIN,
   createGuestLink,
   setGuestLinkPassword,
+  guestLinkDefaultDuration,
   guestLinkEnds,
   guestLinkUrl,
   listGuestLinks,
@@ -28,7 +30,8 @@ const DURATION_OPTIONS = GUEST_LINK_DURATIONS.map((d) => ({ value: d, label: `Fo
 export default function GuestLinksSection({ client, documentId, onLiveCount }) {
   const [links, setLinks] = useState([]);
   const [role, setRole] = useState('viewer');
-  const [expiresIn, setExpiresIn] = useState('1 week');
+  const { user } = useAuth();
+  const [expiresIn, setExpiresIn] = useState(() => guestLinkDefaultDuration(user));
   // KAL-401: an optional password the guest types after opening the link.
   const [password, setPassword] = useState('');
   const [made, setMade] = useState(null); // { id, url, copied }

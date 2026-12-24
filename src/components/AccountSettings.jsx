@@ -66,8 +66,11 @@ import ButtonGroup from './ButtonGroup.jsx';
 import Expander from './Expander.jsx';
 import { SURVEY_SUPPORT_EMAIL } from '../services/supportContact.js';
 import { profileNameParts } from './profileNameParts.js';
+import { GUEST_LINK_DURATIONS, guestLinkDefaultDuration } from '../services/guestLinks.js';
 import { linkedAccountRows, unlinkConfirmWords } from './linkedAccountsModel.js';
 
+// "1 week" reads "1w" on the button; its full words are its name.
+const SHORT_DURATION = { '4 hours': '4h', '1 day': '1d', '1 week': '1w', '1 month': '1mo', '2 months': '2mo', '6 months': '6mo' };
 const SUBSCRIPTION_TIMEOUT_MS = 10_000;
 
 // A session refresh can replace the user object. Keep the current draft for
@@ -195,6 +198,20 @@ const AccountSettingsForm = ({ isOpen, onClose, onSignIn = null, initialTab = nu
       .catch(() => { if (live) setAgentLeft(null); });
     return () => { live = false; };
   }, [isOpen, activeTab, user]);
+  // Sharing defaults: shown at once, saved on the account, put back if that fails.
+  const [guestLinksOn] = useState(() => isFeatureOn('guest-links'));
+  const [linkExpiry, setLinkExpiry] = useState(() => guestLinkDefaultDuration(user));
+  const saveLinkExpiry = async (next) => {
+    const before = linkExpiry;
+    setError('');
+    setLinkExpiry(next);
+    try {
+      await updateProfile({ guest_link_expiry: next });
+    } catch (err) {
+      setLinkExpiry(before);
+      setError(err?.message || 'Could not save that setting. Try again.');
+    }
+  };
   const handleImproveSurveyToggle = async () => {
     setError('');
     setLoading(true);
@@ -970,6 +987,25 @@ const AccountSettingsForm = ({ isOpen, onClose, onSignIn = null, initialTab = nu
                     />
                   </div>
                 </section>
+                {!guest && guestLinksOn && (
+                <section className="account-section" aria-labelledby="account-sharing-heading">
+                  <h3 id="account-sharing-heading">Sharing defaults</h3>
+                  <div className="account-pref-row" data-pref-row="guest-link-expiry">
+                    <div className="account-pref-copy">
+                      <div className="account-pref-title" id="account-pref-guest-link-expiry">Default expiry</div>
+                      <p className="account-pref-description">How long a new guest link works, unless you change it.</p>
+                    </div>
+                    <ButtonGroup
+                      size="sm"
+                      labelledBy="account-pref-guest-link-expiry"
+                      className="account-pref-guest-link-expiry"
+                      value={linkExpiry}
+                      options={GUEST_LINK_DURATIONS.map((d) => ({ value: d, label: SHORT_DURATION[d], ariaLabel: d }))}
+                      onChange={saveLinkExpiry}
+                    />
+                  </div>
+                </section>
+                )}
                 {!guest && <ConnectedAgentsPanel key={user.id} />}
                 {/* Account actions: one row each, words on the left and the
                     button on the right, as the Annotations tab lays out its

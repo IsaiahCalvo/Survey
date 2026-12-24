@@ -10,6 +10,15 @@ import { GUEST_LINK_PARAM } from './guestLinkToken.js';
 // Read from the address bar at load, so kept in a small module of its own.
 export { GUEST_LINK_PARAM, guestTokenFrom } from './guestLinkToken.js';
 export const GUEST_LINK_DURATIONS = Object.freeze(['4 hours', '1 day', '1 week', '1 month', '2 months', '6 months']);
+
+// Settings, General, Sharing defaults: how long a new guest link works unless
+// changed when it is made. On the account, so it follows the person. Guest
+// links have no watermark or download choice, so there is only this one.
+export const DEFAULT_GUEST_LINK_DURATION = '1 week';
+export function guestLinkDefaultDuration(user) {
+  const saved = user?.user_metadata?.guest_link_expiry;
+  return GUEST_LINK_DURATIONS.includes(saved) ? saved : DEFAULT_GUEST_LINK_DURATION;
+}
 export const GUEST_NAME_MAX = 60;
 
 export function guestLinkUrl(token, origin = globalThis.location?.origin || '') {
