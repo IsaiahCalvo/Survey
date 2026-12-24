@@ -1,0 +1,143 @@
+// One arrival for a walk or a job, whichever way it comes into a Project
+// (KAL-1005): the Project's files and Templates are read first, the Template
+// rule (templateRule.js) answers what it can, and the person is asked only
+// about the rest. What happened is said in one line.
+import { planArrival, loadProjectLinks, templateOfCategory } from './templateRule.js';
+import { PLOT_JOB_META, isWaitingMarker } from './walkthruHandoff.js';
+import { JOB_MARKUPS_META } from './jobReturn.js';
+import { loadSavedJobCategoryLinks } from './categoryLinks.js';
+
+async function inBatches(list, size, work) {
+  const out = [];
+  for (let at = 0; at < list.length; at += size) out.push(...await Promise.all(list.slice(at, at + size).map(work)));
+  return out;
+}
+
+/**
+ * The Project's current files with their markers, newest first, and the
+ * Templates linked to them (templates row id -> a file that has it).
+ * @param {(documentId:string)=>Promise<object>} openDoc
+ */
+export async function readProjectFiles({ supabase, projectId, openDoc }) {
+  const { data, error } = await supabase.from('documents').select('id, name, file_path')
+    .eq('project_id', projectId).eq('archived', false).is('user_archived_at', null).is('superseded_by', null)
+    .order('created_at', { ascending: false });
+  if (error) throw new Error('Could not read the Project’s files. Check your connection and try again.');
+  const rows = data || [];
+  const ids = rows.map((row) => row.id);
+  // Only a file someone has worked on holds markers; the rest need no opening.
+  const worked = new Set();
+  const linkedTemplates = new Map();
+  await inBatches(Array.from({ length: Math.ceil(ids.length / 100) }, (_, i) => ids.slice(i * 100, i * 100 + 100)), 3, async (some) => {
+    const [snapshots, updates, links] = await Promise.all([
+      supabase.from('annotation_snapshots').select('document_id').in('document_id', some),
+      supabase.from('annotation_updates').select('document_id').in('document_id', some).limit(1000),
+      supabase.from('document_templates').select('document_id, template_id').in('document_id', some),
+    ]);
+    const all = snapshots.error || updates.error || (updates.data || []).length >= 1000;
+    for (const id of all ? some : [...(snapshots.data || []), ...(updates.data || [])].map((row) => row.document_id)) worked.add(id);
+    for (const row of links.data || []) if (!linkedTemplates.has(row.template_id)) linkedTemplates.set(row.template_id, row.document_id);
+  });
+  const files = await inBatches(rows, 6, async (row) => {
+    if (!worked.has(row.id)) return { ...row, markers: {}, plotJob: null, markupJobs: [] };
+    const handle = await openDoc(row.id);
+    try {
+      return {
+        ...row,
+        markers: handle.getSurveyMarkers() || {},
+        plotJob: handle.getMeta(PLOT_JOB_META) || null,
+        markupJobs: (handle.getMeta(JOB_MARKUPS_META) || []).map((entry) => entry.jobId),
+      };
+    } finally {
+      await handle.destroy?.();
+    }
+  });
+  return { files, linkedTemplates };
+}
+
+/** Links kept before KAL-1005, one list for each Module: name -> [link]. */
+function olderJobLinks(templates) {
+  const out = {};
+  for (const template of templates || []) {
+    for (const mod of template?.modules || template?.spaces || []) {
+      for (const [name, categoryId] of Object.entries(loadSavedJobCategoryLinks(template.id, mod?.id))) {
+        (out[name] ||= []).push({ categoryId, moduleId: mod.id });
+      }
+    }
+  }
+  return out;
+}
+
+/** The rule's answer for this walk or job in this Project. */
+export function planFor({ walk, templates, here, projectId }) {
+  const markers = here.files.flatMap((file) => Object.values(file.markers));
+  const usedIds = new Set((templates || []).filter((template) => here.linkedTemplates.has(template.supabaseId)).map((template) => template.id));
+  for (const marker of markers) {
+    if (!marker?.categoryId || marker.deleted || isWaitingMarker(marker)) continue;
+    const template = templateOfCategory(templates, marker.categoryId, marker.moduleId);
+    if (template) usedIds.add(template.id);
+  }
+  return planArrival({
+    walk, templates, markers, projectTemplateIds: [...usedIds], kept: loadProjectLinks(projectId), olderLinks: olderJobLinks(templates),
+  });
+}
+
+const ROLES = [['GC', '#e07a5e'], ['Subcontractor', '#7ab7e6'], ['My Company', '#c293e6'], ['100% Complete', '#a6e07a'], ['Removed', '#f0883e']];
+
+/**
+ * "Make a Template from this job": named after the job, one Module, one empty
+ * Category for each Category name in it, and the Entities every new Template
+ * starts with.
+ */
+export function templateFromJob(walk, templates, newId) {
+  const names = new Map();
+  const used = new Set((walk?.floors || []).flatMap((floor) => (floor?.nodes || []).map((node) => node?.node_type_id)));
+  for (const type of walk?.nodeTypes || []) {
+    const name = String(type?.name || '').trim();
+    if (used.has(type?.id) && name && !names.has(name.toLowerCase())) names.set(name.toLowerCase(), name);
+  }
+  const base = String(walk?.walk?.name || '').trim() || 'New template';
+  const taken = new Set((templates || []).map((template) => String(template?.name || '').trim().toLowerCase()));
+  let name = base;
+  for (let n = 2; taken.has(name.toLowerCase()); n += 1) name = `${base} (${n})`;
+  const modules = [{ id: newId('m'), name: 'Devices', categories: [...names.values()].map((category) => ({ id: newId('c'), name: category, checklist: [] })) }];
+  const now = new Date().toISOString();
+  return {
+    id: newId('t'), name, modules, spaces: modules, createdAt: now, updatedAt: now,
+    entities: ROLES.map(([role, color]) => ({ id: newId('e'), name: role, color, opacity: 0.35, matchFill: false, borderColor: color, borderOpacity: 0.35 })),
+  };
+}
+
+const count = (n, one, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
+
+/**
+ * What to say after an import: "14 devices added with the Security template."
+ * @returns {{text:string, tone:'success'|'warn'}}
+ */
+export function arrivalWords(result, { template = null, isWalk = true } = {}) {
+  const said = [];
+  const { added = 0, updated = 0, waiting = 0 } = result;
+  const withTemplate = template?.name && waiting < added + updated ? ` with the ${template.name} template` : '';
+  if (added && updated) said.push(`${count(added, 'device')} added and ${updated} updated${withTemplate}.`);
+  else if (added) said.push(`${count(added, 'device')} added${withTemplate}.`);
+  else if (updated) said.push(`${count(updated, 'device')} updated${withTemplate}.`);
+  else said.push(`${count(result.documents?.length || 0, 'drawing')} added.`);
+  if (waiting) said.push(`${count(waiting, 'device waits', 'devices wait')} for a Category.`);
+  const gone = result.gone || [];
+  if (gone.length) {
+    const names = gone.length > 5 ? `${gone.slice(0, 5).join(', ')} and ${gone.length - 5} more` : gone.join(', ');
+    said.push(`${count(gone.length, 'device is', 'devices are')} no longer in the ${isWalk ? 'walk' : 'job'}: ${names}.`);
+  }
+  const skipped = result.skippedFloors?.length || 0;
+  if (skipped) said.push(`${count(skipped, 'drawing')} could not be imported.`);
+  if (result.templateNotLinked) {
+    said.push(`Other people here can’t open these devices until ${template?.sharedFrom?.ownerName || `the owner of the ${template?.name} template`} opens this drawing.`);
+  }
+  if (result.photos?.failed) said.push(`${count(result.photos.failed, 'photo')} could not be added.`);
+  return { text: said.join(' '), tone: waiting || gone.length || skipped || result.templateNotLinked || result.photos?.failed ? 'warn' : 'success' };
+}
+
+/** The drawing to open after an import: the first with devices, else the first. */
+export function arrivalDocument(result) {
+  return (result.documents.find((doc) => doc.added || doc.updated) || result.documents[0])?.documentId || null;
+}

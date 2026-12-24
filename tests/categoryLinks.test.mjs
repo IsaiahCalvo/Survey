@@ -143,10 +143,10 @@ test('wired in: the dialog shows the side-by-side rows and Dashboard saves the l
   const dialog = read('src/home/WalkthruHandoffDialog.jsx');
   const dash = read('src/Dashboard.jsx');
   assert.match(dialog, /data-walkthru-link-table/);
-  assert.match(dialog, /fresh \? startingPicks\(rows\) : keepPicks\(prev, rows, template, moduleId\)/);
+  assert.match(dialog, /fresh \? startingPicks\(rows\) : keepPicks\(prev, rows, oneModule, ALL\)/);
   assert.match(dialog, /data-walkthru-add-category/);
   assert.match(dash, /onAddCategory=\{addWalkCategoryToModule\}/);
-  assert.match(dialog, /onSend\(\{ walk, template, moduleId, categoryFor, links \}\)/);
+  assert.match(dialog, /onSend\(\{ walk, template, categoryFor, links, here: planned\.here \}\)/);
   assert.match(dash, /saveCategoryLinks\(\{/);
   assert.match(dash, /from\('node_types'\)\s+\.update\(\{ library_entry_id: entryId \}\)\.eq\('id', nodeTypeId\)\.select\('id'\)/);
 });
