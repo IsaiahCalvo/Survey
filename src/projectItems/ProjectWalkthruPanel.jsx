@@ -8,6 +8,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { EmptyState, Icon } from '../home/HubShell';
 import { supabase as defaultClient, isSupabaseAvailable } from '../supabaseClient';
 import { releaseChannel } from '../featureFlags.js';
+import { subscribeLibraryChange } from '../hooks/libraryChangeBus.js';
 import {
   PROJECT_WALKS_EVENT,
   countWalkPages,
@@ -56,7 +57,12 @@ export function useProjectWalks({ projectId, enabled = true, client = defaultCli
       if (!changed || changed === projectId) reload();
     };
     window.addEventListener(PROJECT_WALKS_EVENT, onChanged);
-    return () => window.removeEventListener(PROJECT_WALKS_EVENT, onChanged);
+    // With the project's files: a walk renamed in Walkthru shows on coming back.
+    const stopLibrary = subscribeLibraryChange(reload);
+    return () => {
+      window.removeEventListener(PROJECT_WALKS_EVENT, onChanged);
+      stopLibrary();
+    };
   }, [live, projectId, reload]);
 
   return { live, walks, loading, reload };

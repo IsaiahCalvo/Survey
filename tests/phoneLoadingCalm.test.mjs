@@ -120,7 +120,7 @@ test('a list that failed to load tries again by itself, without flashing the emp
   assert.doesNotMatch(DATABASE_HOOKS, /setLoading\(true\);\s*setError\(null\);/);
   assert.match(DATABASE_HOOKS, /setDocuments\(merged\);\s*setError\(null\);/);
   // Coming back to the app after a minute reads the lists again.
-  assert.match(DASHBOARD, /Date\.now\(\) - hiddenAt >= 60_000\) notifyLibraryChanged\(\)/);
+  assert.match(DASHBOARD, /user \? readAgainOnReturn\(notifyLibraryChanged\)/);
 });
 
 test('offline, the viewer prefetch waits and no stale-deploy reload fires', () => {
