@@ -89,6 +89,7 @@ import { useUndoToast } from './hooks/useUndoToast.js';
 import { UndoToast } from './components/collab/UndoToast.jsx';
 import { archivedMessage } from './home/documentSelection.js';
 import { notifyLibraryChanged, notifyLibraryChangedInOtherTabs } from './hooks/libraryChangeBus';
+import { readAgainOnReturn } from './utils/readAgainOnReturn.js';
 import { useConfirmDialog, usePromptDialog } from './components/dialogPrompts';
 import { readBlobAsArrayBuffer } from './utils/blobArrayBuffer.js';
 import { addedToProjectMessage, asPdfFile, isUploadableProjectId, rejectedFilesMessage, splitDroppedFiles } from './utils/fileDrop.js';
@@ -844,28 +845,10 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
     }
   }, [templates, supabaseTemplates, onTemplatesChange]);
 
-  // 2026-10-07 (phone loading): coming back to the app after a while (the
-  // phone was in a pocket, another app was in front) reads the lists again, so
-  // a document added from another device shows up by itself instead of only
-  // after a reload. Rows on screen stay put while the read runs.
-  useEffect(() => {
-    if (!user || typeof document === 'undefined') return undefined;
-    let hiddenAt = document.visibilityState === 'hidden' ? Date.now() : null;
-    const onVisibilityChange = () => {
-      if (document.visibilityState === 'hidden') {
-        hiddenAt = Date.now();
-        return;
-      }
-      if (hiddenAt !== null && Date.now() - hiddenAt >= 60_000) notifyLibraryChanged();
-      hiddenAt = null;
-    };
-    document.addEventListener('visibilitychange', onVisibilityChange);
-    window.addEventListener('online', notifyLibraryChanged);
-    return () => {
-      document.removeEventListener('visibilitychange', onVisibilityChange);
-      window.removeEventListener('online', notifyLibraryChanged);
-    };
-  }, [user]);
+  // Coming back to the app reads the lists again, so a file or a name changed
+  // on another device or in another app shows without a reload. Rows on screen
+  // stay put while the read runs.
+  useEffect(() => (user ? readAgainOnReturn(notifyLibraryChanged) : undefined), [user]);
 
   // Sync Supabase documents with parent component state. A layout effect so
   // a list painted from the device cache never shows one skeleton frame

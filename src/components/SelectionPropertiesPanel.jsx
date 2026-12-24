@@ -99,7 +99,7 @@ function formatDate(iso) {
 }
 
 /** A Drawboard number box: commit on Enter (focus to the page), Tab, blur; Up / Down step 1 at once. */
-function NumberBox({ label, value, placeholder, disabled, onCommit, step = 1 }) {
+function NumberBox({ label, value, placeholder, disabled, onCommit, step = 1, unit }) {
   const ref = useRef(null);
   const editingRef = useRef(false);
   useEffect(() => {
@@ -147,6 +147,7 @@ function NumberBox({ label, value, placeholder, disabled, onCommit, step = 1 }) 
           }
         }}
       />
+      {unit ? <span className="props-panel__unit" aria-hidden="true">{unit}</span> : null}
     </label>
   );
 }
@@ -682,12 +683,13 @@ export default function SelectionPropertiesPanel({
         {transform && (
           <Section title="Transform" id="transform">
             <div className="props-panel__grid">
-              <NumberBox label="X" value={formatPt(transform.x)} disabled={picked.pageNumber == null} onCommit={(v) => commitMove('x', v)} />
-              <NumberBox label="Y" value={formatPt(transform.y)} disabled={picked.pageNumber == null} onCommit={(v) => commitMove('y', v)} />
-              <NumberBox label="W" value={formatPt(transform.w)} disabled={!transform.sizable} onCommit={(v) => commitSize('w', v)} />
-              <NumberBox label="H" value={formatPt(transform.h)} disabled={!transform.sizable} onCommit={(v) => commitSize('h', v)} />
+              <NumberBox label="X" unit="pt" value={formatPt(transform.x)} disabled={picked.pageNumber == null} onCommit={(v) => commitMove('x', v)} />
+              <NumberBox label="Y" unit="pt" value={formatPt(transform.y)} disabled={picked.pageNumber == null} onCommit={(v) => commitMove('y', v)} />
+              <NumberBox label="W" unit="pt" value={formatPt(transform.w)} disabled={!transform.sizable} onCommit={(v) => commitSize('w', v)} />
+              <NumberBox label="H" unit="pt" value={formatPt(transform.h)} disabled={!transform.sizable} onCommit={(v) => commitSize('h', v)} />
               <NumberBox
                 label="R"
+                unit="°"
                 value={transform.rMixed ? '' : formatPt(transform.r)}
                 placeholder={transform.rMixed ? 'Mixed' : undefined}
                 disabled={!transform.turnable}

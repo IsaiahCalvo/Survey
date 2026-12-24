@@ -81,6 +81,10 @@
   color: inherit;
   font: inherit;
 }
+/* The unit sits inside the box, after the number, as in Walkthru. */
+.props-panel__field:has(> .props-panel__unit) { position: relative; }
+.props-panel__field:has(> .props-panel__unit) > .props-panel__number { padding-right: 22px; }
+.props-panel__unit { position: absolute; right: 8px; color: var(--text-3); pointer-events: none; }
 .props-panel__number:disabled { opacity: 0.5; }
 /* Nightly 'mark-note': the note box grows downward only, never sideways. */
 .props-panel__note { height: auto; min-height: 64px; padding: 6px 8px; line-height: 1.4; resize: vertical; }
