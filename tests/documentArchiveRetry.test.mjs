@@ -4,6 +4,7 @@ import { readFileSync } from 'node:fs';
 import { setImmediate } from 'node:timers/promises';
 import { archivedMessage } from '../src/home/documentSelection.js';
 import { createToastStore } from '../src/utils/toastQueue.js';
+import { failureWords } from '../src/utils/failureWords.js';
 import { showToast } from '../src/utils/toast.js';
 
 const read = (path) => readFileSync(new URL('../src/' + path, import.meta.url), 'utf8');
@@ -35,6 +36,7 @@ function setup(archive, refresh = async () => {}, restore = success) {
     notifyLibraryChanged() {},
     console: { error() {} },
     serializeError: String,
+    failureWords,
   };
   const run = new Function(...Object.keys(deps), body + '\nreturn hubDeleteDocuments;')(...Object.values(deps));
   return { run, scope, undo, notices, attempts, restores, visible: () => scope.current.documents.map((f) => f.id).sort() };
@@ -159,14 +161,14 @@ test('two same-named failed batches keep distinct Retry actions through the toas
 });
 
 test('Undo never displays a rejected restore even if both refresh reads also fail', async () => {
-  const offline = async () => { throw new Error('Offline'); };
+  const offline = async () => { throw new TypeError('Failed to fetch'); };
   const s = setup(success, offline, offline);
   await s.run([a]);
   s.undo[0].onUndo();
   assert.deepEqual(s.visible(), ['b', 'c']);
   await setImmediate();
   assert.deepEqual(s.visible(), ['b', 'c']);
-  assert.match(s.notices.at(-1).message, /restore.*Offline/);
+  assert.match(s.notices.at(-1).message, /restore from Archive\. We can’t reach the server/);
 });
 
 test('a pending Undo blocks a repeat archive and inserts only confirmed restorations', async () => {

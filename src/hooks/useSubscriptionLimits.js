@@ -22,6 +22,7 @@ import { supabase, isSupabaseAvailable } from '../supabaseClient';
 import { useAuth } from '../contexts/AuthContext';
 import { coalesceRead } from './requestCoalescer.js';
 import { withUpgradeHint } from '../utils/accountPlatform';
+import { failureWords } from '../utils/failureWords.js';
 
 // "Free", "Pro": the plan's name as the pricing page writes it.
 const planName = (tier) => { const t = String(tier || 'free'); return t.charAt(0).toUpperCase() + t.slice(1); };
@@ -154,7 +155,7 @@ export const useSubscriptionLimits = () => {
       setError(null);
     } catch (err) {
       console.error('Error fetching usage:', err);
-      setError(err?.message || 'Could not load usage.');
+      setError(failureWords('Could not load usage.', err));
     } finally {
       setLoading(false);
     }

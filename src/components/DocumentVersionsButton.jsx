@@ -14,6 +14,7 @@ import { isFeatureOn } from '../featureFlags.js';
 import { createBackoffState } from '../utils/pollingBackoff.js';
 import { showToast } from '../utils/toast';
 import BodyPortal from './BodyPortal';
+import { failureWords } from '../utils/failureWords.js';
 
 const DocumentVersionsDialog = lazy(() => import('./DocumentVersionsDialog.jsx'));
 const VersionCompareDialog = lazy(() => import('./VersionCompareDialog.jsx'));
@@ -221,7 +222,7 @@ export function useDocumentVersions(documentId, onOpenVersion, onSuperseded = nu
     try {
       receipt = await removeDocumentVersion(supabase, version.id);
     } catch (err) {
-      showToast(err?.message || 'That version couldn’t be deleted.');
+      showToast(failureWords('That version couldn’t be deleted.', err));
       return;
     }
     const before = versions;
@@ -237,7 +238,7 @@ export function useDocumentVersions(documentId, onOpenVersion, onSuperseded = nu
           try {
             await restoreDocumentVersion(supabase, receipt);
           } catch (err) {
-            showToast(err?.message || 'That version couldn’t be put back.');
+            showToast(failureWords('That version couldn’t be put back.', err));
             return;
           }
           if (wasOpen && openIdRef.current === standIn) await openVersion({ id: receipt.documentId }, { replaceOpen: true });

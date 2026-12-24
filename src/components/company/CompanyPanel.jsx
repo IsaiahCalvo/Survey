@@ -25,6 +25,7 @@ import {
 import { buildBillingReturnUrl, isPurchaseUiHidden, openDeferredExternalDestination } from '../../utils/accountPlatform';
 import CompanySignOn from './CompanySignOn.jsx';
 import './CompanyPanel.css';
+import { failureWords } from '../../utils/failureWords.js';
 
 const ROLE_OPTIONS = [
   { value: 'member', label: 'Member' },
@@ -78,13 +79,13 @@ function NoCompany({ onChanged, setError, setMessage }) {
 
   useEffect(() => {
     let live = true;
-    myCompanyInvites().then((rows) => { if (live) setInvites(rows); }).catch((err) => { if (live) { setInvites([]); setError(err.message); } });
+    myCompanyInvites().then((rows) => { if (live) setInvites(rows); }).catch((err) => { if (live) { setInvites([]); setError(failureWords('Could not check for company invites', err)); } });
     return () => { live = false; };
   }, [setError]);
 
   const run = async (fn, done) => {
     setBusy(true); setError(''); setMessage('');
-    try { await fn(); if (done) setMessage(done); await onChanged(); } catch (err) { setError(err.message); } finally { setBusy(false); }
+    try { await fn(); if (done) setMessage(done); await onChanged(); } catch (err) { setError(failureWords('That change was not saved', err)); } finally { setBusy(false); }
   };
 
   return (
@@ -149,7 +150,7 @@ function People({ company, members, invites, isAdmin, isOwner, me, user, reload,
 
   const act = async (fn, done) => {
     setBusy(true); setError(''); setMessage('');
-    try { await fn(); if (done) setMessage(done); await reload(); } catch (err) { setError(err.message); } finally { setBusy(false); }
+    try { await fn(); if (done) setMessage(done); await reload(); } catch (err) { setError(failureWords('That change was not saved', err)); } finally { setBusy(false); }
   };
 
   const sendInvites = async (e) => {
@@ -305,7 +306,7 @@ function Activity({ company, members, version, setError }) {
       const page = await listCompanyActivity(company.id, { beforeId, actorId: actor || null, kind });
       setRows((prev) => (beforeId ? [...prev, ...page] : page));
       setMore(page.length === ACTIVITY_PAGE_SIZE);
-    } catch (err) { setError(err.message); } finally { setLoading(false); }
+    } catch (err) { setError(failureWords('Could not load the activity log', err)); } finally { setLoading(false); }
   }, [company.id, actor, kind, setError]);
 
   // version moves on every change made on this page, so the log shows it.
@@ -331,8 +332,8 @@ function Activity({ company, members, version, setError }) {
         filterName: 'CSV',
         extensions: ['csv'],
       });
-      setNote(`Downloaded ${all.length} rows.`);
-    } catch (err) { setNote(''); setError(err.message || 'Could not download the log.'); }
+      setNote(`Downloaded ${all.length} ${all.length === 1 ? 'row' : 'rows'}.`);
+    } catch (err) { setNote(''); setError(failureWords('Could not download the log.', err)); }
   };
 
   const actorOptions = useMemo(() => [{ value: '', label: 'Everyone' },
@@ -393,7 +394,7 @@ function Billing({ company, paid, isOwner, setError }) {
     setOpening(true); setError('');
     // Claim the tab inside the click; one opened after the await is blocked.
     const tab = openDeferredExternalDestination();
-    try { await tab.navigate(await getUrl()); } catch (err) { tab.cancel(); setError(err.message); } finally { setOpening(false); }
+    try { await tab.navigate(await getUrl()); } catch (err) { tab.cancel(); setError(failureWords('Could not open billing', err)); } finally { setOpening(false); }
   };
 
   if (paid || company.billing_status === 'past_due') {
@@ -442,11 +443,13 @@ export default function CompanyPanel() {
   const [busy, setBusy] = useState(false);
   const [askConfirm, confirmDialog] = useConfirmDialog();
   const [version, setVersion] = useState(0);
+  const [loadFailed, setLoadFailed] = useState(false);
 
   const reload = useCallback(async () => {
     setVersion((v) => v + 1);
     try {
       const next = await getMyCompany();
+      setLoadFailed(false);
       setCompany(next || null);
       if (next) {
         const admin = next.my_role === 'owner' || next.my_role === 'admin';
@@ -458,8 +461,8 @@ export default function CompanyPanel() {
         setInvites(open);
       }
     } catch (err) {
-      setCompany((prev) => (prev === undefined ? null : prev));
-      setError(err.message);
+      setLoadFailed(true);
+      setError(failureWords('Could not load your company', err));
     }
   }, []);
 
@@ -473,14 +476,24 @@ export default function CompanyPanel() {
     if (error || message) bannerRef.current?.scrollIntoView?.({ block: 'nearest' });
   }, [error, message]);
 
-  if (company === undefined) return <section className="account-section"><h3>Company</h3><p className="company-note">Loading…</p></section>;
-
   const banner = (
     <div ref={bannerRef}>
       {error && <div className="account-error" role="alert">{error}</div>}
       {message && <div className="account-message" role="status">{message}</div>}
     </div>
   );
+
+  // A failed read is not "no company": never offer to start one over it.
+  if (company === undefined && loadFailed) {
+    return (
+      <section className="account-section">
+        <h3>Company</h3>
+        {banner}
+        <button type="button" className="account-btn-secondary" onClick={() => { setLoadFailed(false); setError(''); reload(); }}>Try again</button>
+      </section>
+    );
+  }
+  if (company === undefined) return <section className="account-section"><h3>Company</h3><p className="company-note">Loading…</p></section>;
 
   if (!company) {
     return <>{banner}<NoCompany onChanged={reload} setError={setError} setMessage={setMessage} /></>;
@@ -493,7 +506,7 @@ export default function CompanyPanel() {
 
   const act = async (fn, done) => {
     setBusy(true); setError(''); setMessage('');
-    try { await fn(); if (done) setMessage(done); await reload(); } catch (err) { setError(err.message); } finally { setBusy(false); }
+    try { await fn(); if (done) setMessage(done); await reload(); } catch (err) { setError(failureWords('That change was not saved', err)); } finally { setBusy(false); }
   };
 
   return (

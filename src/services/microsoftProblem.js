@@ -2,6 +2,8 @@
 // Graph SDK's own messages ("Failed to fetch", "The resource could not be
 // found.") say nothing a person can act on.
 
+import { isOwnSentence } from '../utils/failureWords.js';
+
 const NETWORK = /failed to fetch|networkerror|load failed|network request failed|network connection/i;
 
 /** True when Microsoft was never reached (offline, a dropped connection). */
@@ -29,5 +31,5 @@ export function microsoftProblem(err, fallback = 'Microsoft could not finish tha
   if (status === 423) return 'That file is open or locked in OneDrive. Close it there, then try again.';
   if (status === 429 || status === 503) return 'Microsoft is busy. Try again in a moment.';
   if (Number.isFinite(status) && status > 0) return fallback;
-  return err?.message || fallback;
+  return isOwnSentence(err?.message) ? err.message : fallback;
 }

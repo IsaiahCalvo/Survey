@@ -13,6 +13,7 @@ import {
   listCompanyDomains, removeCompanyDomain, setCompanyRequireSso, signOnLinks,
 } from '../../services/companyService.js';
 import { txtRecordName, txtRecordValue } from '../../../supabase/functions/_shared/companySso.js';
+import { failureWords } from '../../utils/failureWords.js';
 
 function CopyRow({ label, value, onCopied }) {
   return (
@@ -40,13 +41,13 @@ export default function CompanySignOn({ company, reload, setError, setMessage })
   const proved = domains.filter((d) => d.verified_at);
 
   const load = useCallback(async () => {
-    try { setDomains(await listCompanyDomains(company.id)); } catch (err) { setError(err.message); }
+    try { setDomains(await listCompanyDomains(company.id)); } catch (err) { setError(failureWords('Could not load your domains', err)); }
   }, [company.id, setError]);
   useEffect(() => { load(); }, [load]);
 
   const act = async (fn) => {
     setBusy(true); setError(''); setMessage('');
-    try { await fn(); } catch (err) { setError(err.message); } finally { setBusy(false); }
+    try { await fn(); } catch (err) { setError(failureWords('That change was not saved', err)); } finally { setBusy(false); }
   };
 
   return (

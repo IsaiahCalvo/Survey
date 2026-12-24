@@ -18,6 +18,7 @@ import {
   accessOf, accessSummary, coverPath, settingsChanges, settingsProblem,
 } from './projectAccess.js';
 import './projectAccess.css';
+import { failureWords } from '../utils/failureWords.js';
 
 const BUCKET = 'project-photos';
 const COVER_MAX_BYTES = 10 * 1024 * 1024;
@@ -179,7 +180,7 @@ export default function ProjectSettingsDialog({ project, role, isOwner, onClose,
     setError('');
     const res = await saveProjectSettings(project, changes);
     setBusy(false);
-    if (res.error) { setError(res.error); return; }
+    if (res.error) { setError(failureWords('Could not save that change', res.error)); return; }
     onSaved?.(changes);
     onClose();
   };

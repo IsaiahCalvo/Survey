@@ -31,6 +31,7 @@ import {
   normalizeRotation,
   nudgeOffset,
 } from '../utils/versionCompare.js';
+import { failureWords } from '../utils/failureWords.js';
 
 async function openVersionPdf(documentId) {
   const { data: row, error } = await supabase.from('documents').select('id, file_path').eq('id', documentId).single();
@@ -237,7 +238,7 @@ export default function VersionCompareDialog({ older, newer, versions = [], onCl
       canvas.dataset.compareTransform = active ? `${Math.round(active.scale * 100)},${active.rotation}` : '100,0';
       setBusy(false);
     })().catch((err) => {
-      if (!cancelled) setFailed(err?.message || 'Could not draw the page');
+      if (!cancelled) setFailed(failureWords('Could not draw the page', err));
     });
     return () => { cancelled = true; };
   }, [ready, pdfs, newer, pageNumber, zoom, base, layers, active, renderLayer]);

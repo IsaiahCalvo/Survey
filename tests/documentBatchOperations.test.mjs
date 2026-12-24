@@ -175,7 +175,7 @@ test('project move/copy returns its promise and modal stays open with an error o
   const dashboard = readFileSync(new URL('../src/Dashboard.jsx', import.meta.url), 'utf8');
   assert.match(projects, /onConfirm=\{\(destId, mode\) => moveCopyFiles\(moveIds, destId, mode\)\}/);
   assert.match(modal, /await onConfirm\?\.\(destId, mode\);\s*onClose\?\.\(\);\s*\} catch \(error\) \{/);
-  assert.match(modal, /setSubmitError\(error\?\.message/);
+  assert.match(modal, /setSubmitError\(failureWords\(/);
   assert.match(dashboard, /survey-document-move-copy-recovery:/);
   assert.match(dashboard, /survey-duplicate-documents-recovery:/);
   assert.match(dashboard, /survey-duplicate-projects-recovery:/);

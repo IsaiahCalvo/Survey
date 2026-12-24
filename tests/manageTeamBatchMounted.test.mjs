@@ -41,6 +41,7 @@ async function setup(t) {
   const mocks = `
     import React from '${import.meta.resolve('react')}';
     import {useVisibleProjectSelection} from '${import.meta.resolve('../src/home/useVisibleProjectSelection.js')}';
+    import {failureWords} from '${import.meta.resolve('../src/utils/failureWords.js')}';
     const api = globalThis.teamMock, C = {}, AuthContext = React.createContext({ user: { id:'owner' } });
     const getProjectCollaborators = async () => ({data: api.people}), listProjectInvites = async () => ({data:[]});
     const removeProjectCollaborator = api.write, updateProjectCollaboratorRole = api.write;

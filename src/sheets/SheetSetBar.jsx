@@ -8,6 +8,7 @@
 // two or more current sheets in a project.
 
 import { useEffect, useMemo, useRef, useState } from 'react';
+import ClearSearch from '../components/ClearSearch.jsx';
 import Icon from '../Icons';
 import { useTooltip } from '../components/Tooltip';
 import PdfPageThumb from '../home/PdfPageThumb';
@@ -192,7 +193,7 @@ export default function SheetSetBar({ sheets, currentId, view = 'single', onView
           />
           <div role="listbox" aria-label="Project sheets" className="sheet-set-picker__list slim-scroll">
             {shown.length === 0 ? (
-              <div className="sheet-set-picker__empty">No sheets match</div>
+              <div className="sheet-set-picker__empty">No sheets match<ClearSearch query={query} onClear={() => setQuery('')} center /></div>
             ) : shown.map((doc) => {
               const here = String(doc.id) === String(currentId);
               return (

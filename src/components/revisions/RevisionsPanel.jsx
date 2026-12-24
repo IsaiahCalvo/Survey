@@ -37,6 +37,7 @@
 // documents meanwhile. Named versions stay hidden until rebuilt (w55 defect 3).
 
 import { queryFrontTab } from '../../utils/tabBehind.js';
+import ClearSearch from '../ClearSearch.jsx';
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { UndoToast } from '../collab/UndoToast.jsx';
@@ -82,6 +83,7 @@ import { historyAnnotationBox, historyAnnotationInkBox, historyBulkGhosts, histo
 import { createHistoryPageOverlay, findMarkElements, measureMarkBox, measureMarksBox } from './historyPageOverlay.js';
 import { attachTooltip, useTooltip } from '../Tooltip';
 import { usePromptDialog } from '../dialogPrompts.jsx';
+import { failureWords } from '../../utils/failureWords.js';
 
 const DRAWER_WIDTH = 360;
 const HISTORY_PANEL_STYLE_ID = 'document-history-panel-style';
@@ -467,7 +469,7 @@ export default function RevisionsPanel({
       }
       hasLoadedRef.current = true;
     } catch (e) {
-      if (currentDocumentIdRef.current === documentId) setErr(e.message);
+      if (currentDocumentIdRef.current === documentId) setErr(failureWords('Could not load the history', e));
     } finally {
       if (!silent) setLoading(false);
     }
@@ -619,7 +621,7 @@ export default function RevisionsPanel({
       setStatusMsg(`Saved revision v${row.revision_number}.`);
       await refresh();
     } catch (e) {
-      setStatusMsg(`Save failed: ${e.message}`);
+      setStatusMsg(failureWords('Could not save the revision', e));
     } finally {
       setBusy(false);
     }
@@ -633,7 +635,7 @@ export default function RevisionsPanel({
       const full = await getRevision(rev.id);
       setViewingRevision({ ...rev, snapshot: full?.snapshot_json || null });
     } catch (e) {
-      setStatusMsg(`Open failed: ${e.message}`);
+      setStatusMsg(failureWords('Could not open the revision', e));
     } finally {
       setBusy(false);
     }
@@ -1721,6 +1723,7 @@ export default function RevisionsPanel({
               ? (
                 <>
                   {emptyText}
+                  <ClearSearch query={query} onClear={() => setQuery('')} center />
                   {statuses.length > 0 && !query.trim() && (
                     <>
                       {' '}

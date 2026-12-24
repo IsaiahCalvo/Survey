@@ -22,6 +22,7 @@ import { purgeAnnotationDoc } from './annotationDocPurge.js';
 import { normalizeProjectItem } from './archiveContract';
 import { purgeWithSurveyMedia, survivingDocumentsFinder } from './surveyMediaPurge.js';
 import { renameRestoredProjectIfTaken, restoredRenameNote } from '../home/projectNameRules.js';
+import { failureReason } from '../utils/failureWords.js';
 
 const PROJECT_ARCHIVE_COLUMNS =
   'id, user_id, name, user_archived_at, user_archive_expires_at, user_archived_by, archive_group_id';
@@ -43,7 +44,7 @@ async function callArchiveRpc(fn, args) {
   const { data, error } = await supabase.rpc(fn, args);
   if (error) {
     console.error(`[KAL-429] ${fn} failed:`, error);
-    return { success: false, error: error.message };
+    return { success: false, error: failureReason(error) };
   }
   if (!data || data.ok !== true) {
     const reason = data?.reason || 'unknown';

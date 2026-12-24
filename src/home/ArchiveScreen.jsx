@@ -15,6 +15,7 @@
    without a DOM.
 */
 import { useCallback, useMemo, useRef, useState } from 'react';
+import { searchedFor } from '../components/ClearSearch.jsx';
 import useStaysForExit from '../hooks/useStaysForExit.js';
 import { MOTION_MS, prefersReducedMotion } from '../utils/motion.js';
 import { useTooltip } from '../components/Tooltip';
@@ -1063,7 +1064,7 @@ export default function ArchiveScreen({
      message. Naming the reason is what tells the user whether to clear the
      search box or the filter. */
   const noMatchLine = search.trim() ? (
-    <EmptyState icon="search" line="No archived items match your search" secondaryLabel="Clear search" onSecondary={() => setSearch('')} />
+    <EmptyState icon="search" line="No archived items match your search" secondaryLabel="Clear search" onSecondary={() => setSearch('')} description={searchedFor(search)} />
   ) : (
     <EmptyState icon="filter" line="No archived items of this type" secondaryLabel="Show all types" onSecondary={() => setFilter('all')} />
   );
