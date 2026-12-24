@@ -19,8 +19,7 @@
  * A chord is written lowercase, joined by '+': modifiers first ('mod' is Cmd
  * on a Mac and Ctrl elsewhere; 'shift'; 'alt'), then the key ('f', '0', '[',
  * '?' — Shift+/ on most layouts — or a name: 'space', 'enter', 'escape',
- * 'delete', 'backspace', 'arrows', 'left', 'right', 'up', 'down', 'f3',
- * 'click', 'drag', 'wheel').
+ * 'delete', 'backspace', 'arrows', 'click', 'drag', 'scroll').
  */
 import { TOOL_SHORTCUTS } from './toolShortcuts.js';
 import { isFeatureOn } from '../featureFlags.js';
@@ -46,6 +45,8 @@ export const SHORTCUT_SECTIONS = [
       // Nightly ('link-tool'): shown only while the flag is on (LinkToolHost).
       { chords: ['shift+h'], label: 'Hyperlink', flag: 'link-tool' },
       { chords: ['n', 'shift+n'], label: 'Page comment (while it is on, M picks Comment, Issue or Task)', flag: 'comment-pins' },
+      { chords: ['numbers'], label: 'Pick a pinned tool (0 picks the last)' },
+      { chords: ['mod+k'], label: 'Pin a tool' },
     ],
   },
   {
@@ -53,7 +54,6 @@ export const SHORTCUT_SECTIONS = [
     items: [
       { chords: ['mod+='], label: 'Zoom in' },
       { chords: ['mod+-'], label: 'Zoom out' },
-      { chords: ['mod+wheel'], label: 'Zoom at the pointer' },
       { chords: ['mod+0'], label: 'Fit page' },
       { chords: ['mod+1'], label: 'Fit width' },
       // Nightly ('focus-mode'): shown only while the flag is on.
@@ -64,6 +64,7 @@ export const SHORTCUT_SECTIONS = [
       { chords: ['mod+m'], label: 'Keep this zoom (stop fitting)' },
       // Nightly ('zoom-to-area'): shown only while the flag is on.
       { chords: ['mod+shift+drag'], label: 'Zoom to an area', flag: 'zoom-to-area' },
+      { chords: ['mod+scroll'], label: 'Zoom at the pointer' },
       { chords: ['space'], label: 'Hold to pan' },
       // Drawboard canvas audit chunk 6: one view at a time, gliding.
       { chords: ['pageup'], label: 'Scroll up one screen' },
@@ -71,9 +72,8 @@ export const SHORTCUT_SECTIONS = [
       // Launch polish 2026-11-02: first / last page, gliding.
       { chords: ['home'], label: 'First page' },
       { chords: ['end'], label: 'Last page' },
-      { chords: ['left', 'shift+up'], label: 'Previous page (with nothing picked)', flag: 'page-turn-keys' },
-      { chords: ['right', 'shift+down'], label: 'Next page (with nothing picked)', flag: 'page-turn-keys' },
-      { chords: ['shift+left', 'shift+right'], label: 'Previous or next sheet of a project (with nothing picked)', flag: 'sheet-set-view' },
+      { chords: ['arrowleft', 'arrowright', 'shift+arrowup', 'shift+arrowdown'], label: 'Previous or next page, with nothing selected', flag: 'page-turn-keys' },
+      { chords: ['shift+arrowleft', 'shift+arrowright'], label: 'Previous or next sheet of a project, with nothing selected', flag: 'sheet-set-view' },
       // Owner 2026-10-22: snapping had no switch anyone could find.
       { chords: ['shift+s'], label: 'Turn snapping on or off' },
     ],
@@ -102,10 +102,10 @@ export const SHORTCUT_SECTIONS = [
       { chords: ['delete', 'backspace'], label: 'Delete' },
       { chords: ['arrows'], label: 'Nudge' },
       { chords: ['shift+arrows'], label: 'Nudge 10×' },
-      { chords: ['mod+left', 'mod+right'], label: 'Turn 1° left or right', flag: 'turn-scale-keys' },
-      { chords: ['mod+shift+left', 'mod+shift+right'], label: 'Turn 5° left or right', flag: 'turn-scale-keys' },
-      { chords: ['mod+up'], label: 'Make 10% bigger', flag: 'turn-scale-keys' },
-      { chords: ['mod+down'], label: 'Make 10% smaller', flag: 'turn-scale-keys' },
+      { chords: ['mod+arrowleft', 'mod+arrowright'], label: 'Turn 1° left or right', flag: 'turn-scale-keys' },
+      { chords: ['mod+shift+arrowleft', 'mod+shift+arrowright'], label: 'Turn 5° left or right', flag: 'turn-scale-keys' },
+      { chords: ['mod+arrowup'], label: 'Make 10% bigger', flag: 'turn-scale-keys' },
+      { chords: ['mod+arrowdown'], label: 'Make 10% smaller', flag: 'turn-scale-keys' },
       { chords: ['mod+]'], label: 'Bring forward' },
       { chords: ['mod+shift+]'], label: 'Bring to front' },
       { chords: ['mod+['], label: 'Send backward' },
@@ -150,6 +150,7 @@ export const SHORTCUT_SECTIONS = [
     items: [
       { chords: ['click'], label: 'Place the next point' },
       { chords: ['shift+click'], label: 'Lock the next segment to 15°, 45° or 90° (set in Settings)' },
+      { chords: ['backspace'], label: 'Take back the last point', flag: 'poly-back-step' },
       { chords: ['enter'], label: 'Finish the shape' },
       { chords: ['escape'], label: 'Discard the unfinished shape' },
     ],
@@ -174,8 +175,8 @@ export const SHORTCUT_SECTIONS = [
       // Nightly ('tab-keys'): shown only while the flag is on.
       { chords: ['alt+shift+]'], label: 'Next open document', flag: 'tab-keys' },
       { chords: ['alt+shift+['], label: 'Previous open document', flag: 'tab-keys' },
-      { chords: ['alt+o'], label: 'Next version of this document', flag: 'drawboard-keys' },
-      { chords: ['alt+u'], label: 'Previous version of this document', flag: 'drawboard-keys' },
+      { chords: ['alt+o'], label: 'Next version of the document', flag: 'drawboard-keys' },
+      { chords: ['alt+u'], label: 'Previous version of the document', flag: 'drawboard-keys' },
     ],
   },
   {
@@ -198,17 +199,19 @@ const NAMED_KEYS = {
   delete: 'Delete',
   backspace: 'Backspace',
   arrows: 'Arrow keys',
-  left: 'Left',
-  right: 'Right',
-  up: 'Up',
-  down: 'Down',
+  arrowleft: '←',
+  arrowright: '→',
+  arrowup: '↑',
+  arrowdown: '↓',
   pageup: 'Page Up',
   pagedown: 'Page Down',
   home: 'Home',
   end: 'End',
+  numbers: '1 to 9',
+  f3: 'F3',
   click: 'Click',
   drag: 'Drag',
-  wheel: 'Wheel',
+  scroll: 'Scroll',
   'right-drag': 'Right-drag',
   '=': '+',
 };

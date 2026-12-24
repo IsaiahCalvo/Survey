@@ -1,8 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { isPasteInPlaceKey } from '../src/utils/pasteInPlaceKey.js';
-import { pageTurnStep } from '../src/utils/pageTurnKeys.js';
-import { pageStepForKey, versionStepForKey } from '../src/utils/drawboardKeys.js';
 import { sheetStepForKey } from '../src/sheets/sheetSet.js';
 import { turnScaleKeyStep } from '../src/utils/selectionProperties.js';
 import { readFileSync } from 'node:fs';
@@ -24,6 +22,8 @@ import { tabStepForKey } from '../src/utils/tabKeys.js';
 import { measureKindForKey } from '../src/utils/measure/measureKeys.js';
 import { isLinkToolKey } from '../src/utils/linkTool.js';
 import { isPinToolKey } from '../src/utils/pagePins.js';
+import { pageStepForKey, versionStepForKey } from '../src/utils/drawboardKeys.js';
+import { pageTurnStep } from '../src/utils/pageTurnKeys.js';
 import { isFocusModeKey } from '../src/utils/focusMode.js';
 import { isTypingTarget, nudgeDeltaForKey } from '../src/utils/annotationFamilyRules.js';
 import { isAnnotationSnapFree, isSnapFreeModifier } from '../src/utils/snapGuides.js';
@@ -45,6 +45,7 @@ const SRC = {
   interaction: read('src/hooks/useSVGInteraction.js'),
   container: read('src/components/PdfjsViewerContainer.jsx'),
   search: read('src/sidebar/SearchTextPanel.jsx'),
+  pins: read('src/components/PinnedToolsDock.jsx'),
   pages: read('src/sidebar/PagesPanel.jsx'),
   region: read('src/RegionSelectionTool.jsx'),
   shell: read('src/AppShell.jsx'),
@@ -183,7 +184,10 @@ const HANDLED = {
   'mod+[': () => /isBracketLeft = (?:e\.)?code === 'BracketLeft'/.test(SRC.svg) && /e\.shiftKey \? 'back' : 'backward'/.test(SRC.svg),
   'mod+shift+[': () => /e\.shiftKey \? 'back' : 'backward'/.test(SRC.svg),
   delete: () => /e\.key !== 'Delete' && e\.key !== 'Backspace'/.test(SRC.svg),
-  backspace: () => /e\.key !== 'Delete' && e\.key !== 'Backspace'/.test(SRC.svg),
+  // Deletes a pick, and while a polygon or polyline is being placed takes its
+  // last point off.
+  backspace: () => /e\.key !== 'Delete' && e\.key !== 'Backspace'/.test(SRC.svg)
+    && /e\.key === 'Backspace' && polyBackStepOn\(\)/.test(SRC.svg),
   escape: () => /resolveEscape\(/.test(SRC.viewer) && /'switch-to-pan'/.test(SRC.viewer)
     && /e\.key === 'Escape'\) \{[\s\S]{0,200}cancelPolyDraft\(\)/.test(SRC.svg),
   // Chunk 6 (Drawboard canvas audit): PageUp / PageDown glide one view.
@@ -196,6 +200,16 @@ const HANDLED = {
     && /goToPage\(event\.key === 'Home' \? 1 : last, \{ smooth: true \}\)/.test(SRC.container),
   end: () => /const isEndKey = event\.key === 'Home' \|\| event\.key === 'End'/.test(SRC.container)
     && /goToPage\(event\.key === 'Home' \? 1 : last, \{ smooth: true \}\)/.test(SRC.container),
+  // Ctrl / Cmd + wheel zooms with the spot under the pointer held still.
+  'mod+scroll': () => /const onWheel = \(e\) => \{\s*if \(!\(e\.ctrlKey \|\| e\.metaKey\)\) return;\s*e\.preventDefault\(\);[\s\S]{0,120}cursorX/.test(SRC.container),
+  // With no mark picked: Left / Right (flag 'page-turn-keys') and Shift+Up / Down.
+  arrowleft: () => pageTurnStep(ev('ArrowLeft')) === -1 && /pageTurnStep\(event, /.test(SRC.container),
+  arrowright: () => pageTurnStep(ev('ArrowRight')) === 1,
+  'shift+arrowup': () => pageStepForKey(ev('ArrowUp', { shiftKey: true })) === -1 && /pageStepForKey\(event\)/.test(SRC.container),
+  'shift+arrowdown': () => pageStepForKey(ev('ArrowDown', { shiftKey: true })) === 1,
+  // Flag 'drawboard-keys': the shell opens the version one step along.
+  'alt+o': () => versionStepForKey(ev('ø', { altKey: true, code: 'KeyO' })) === 1 && /versionStepForKey\(event\)/.test(SRC.shell),
+  'alt+u': () => versionStepForKey(ev('¨', { altKey: true, code: 'KeyU' })) === -1,
   // Hold Space: pan without putting the tool down. While a box or lasso is
   // being dragged, Space switches Window / Crossing instead.
   space: () => /addEventListener\('keydown', activateSpacePan, true\)/.test(SRC.container)
@@ -206,6 +220,10 @@ const HANDLED = {
   enter: () => /e\.key === 'Enter' && isInputFocused/.test(SRC.search)
     && /if \(e\.key === 'Enter'\) \{[\s\S]{0,200}commitPolyDraft\('finish'\)/.test(SRC.svg),
   'shift+enter': () => /e\.key === 'Enter' && isInputFocused\) \{\s*e\.preventDefault\(\);\s*if \(e\.shiftKey\) \{\s*goToPrevMatchRef/.test(SRC.search),
+  f3: () => /e\.key === 'F3' \|\| isCmdOrCtrlG/.test(SRC.search),
+  'shift+f3': () => /e\.key === 'F3' \|\| isCmdOrCtrlG\) \{\s*e\.preventDefault\(\);\s*if \(e\.shiftKey\) \{\s*goToPrevMatchRef/.test(SRC.search),
+  numbers: () => /\^\[0-9\]\$\/\.test\(event\.key\)/.test(SRC.pins) && /event\.key === '0' \? list\[list\.length - 1\]/.test(SRC.pins),
+  'mod+k': () => /\.toLowerCase\(\) !== 'k'\) return/.test(SRC.pins),
   'mod+g': () => /isCmdOrCtrlG = \(e\.ctrlKey \|\| e\.metaKey\) && !e\.altKey && e\.key\.toLowerCase\(\) === 'g'/.test(SRC.search),
   'mod+shift+g': () => /isCmdOrCtrlG\) \{\s*e\.preventDefault\(\);\s*if \(e\.shiftKey\) \{\s*goToPrevMatchRef/.test(SRC.search),
   click: () => /addPolyDraftPoint\(draft, resolveCreationSnap\(last, point, e\)\)/.test(SRC.svg),
@@ -260,24 +278,15 @@ const HANDLED = {
   'alt+shift+q': () => measureKindForKey(ev('Œ', { altKey: true, shiftKey: true, code: 'KeyQ' }), { depth: true }) === 'polylength',
   'alt+shift+v': () => measureKindForKey(ev('◊', { altKey: true, shiftKey: true, code: 'KeyV' }), { depth: true }) === 'volume',
   // KAL-1001 (E59): keys that worked but were not told.
-  'mod+wheel': () => /source: 'wheel'/.test(SRC.container) && /addEventListener\('wheel', onWheel, \{ passive: false \}\)/.test(SRC.container),
-  f3: () => /if \(e\.key === 'F3' \|\| isCmdOrCtrlG\)/.test(SRC.search),
-  'shift+f3': () => /if \(e\.key === 'F3' \|\| isCmdOrCtrlG\) \{\s*e\.preventDefault\(\);\s*if \(e\.shiftKey\) \{\s*goToPrevMatchRef/.test(SRC.search),
   'mod+shift+v': () => isPasteInPlaceKey(ev('V', { ctrlKey: true, shiftKey: true })) && /isPasteInPlaceKey\(/.test(SRC.viewer),
-  'mod+left': () => turnScaleKeyStep(ev('ArrowLeft', { ctrlKey: true }))?.by === -1 && /turnScaleKeyStep\(e\)/.test(SRC.svg),
-  'mod+right': () => turnScaleKeyStep(ev('ArrowRight', { metaKey: true }))?.by === 1,
-  'mod+shift+left': () => turnScaleKeyStep(ev('ArrowLeft', { ctrlKey: true, shiftKey: true }))?.by === -5,
-  'mod+shift+right': () => turnScaleKeyStep(ev('ArrowRight', { ctrlKey: true, shiftKey: true }))?.by === 5,
-  'mod+up': () => turnScaleKeyStep(ev('ArrowUp', { ctrlKey: true }))?.factor === 1.1,
-  'mod+down': () => turnScaleKeyStep(ev('ArrowDown', { ctrlKey: true }))?.factor < 1,
-  left: () => pageTurnStep(ev('ArrowLeft')) === -1 && /pageTurnStep\(event/.test(SRC.container),
-  right: () => pageTurnStep(ev('ArrowRight')) === 1,
-  'shift+up': () => pageStepForKey(ev('ArrowUp', { shiftKey: true })) === -1 && /pageStepForKey\(event\)/.test(SRC.container),
-  'shift+down': () => pageStepForKey(ev('ArrowDown', { shiftKey: true })) === 1,
-  'shift+left': () => sheetStepForKey(ev('ArrowLeft', { shiftKey: true })) === -1 && /sheetStepForKey\(event\)/.test(SRC.shell),
-  'shift+right': () => sheetStepForKey(ev('ArrowRight', { shiftKey: true })) === 1,
-  'alt+o': () => versionStepForKey(ev('ø', { altKey: true, code: 'KeyO' })) === 1 && /versionStepForKey\(event\)/.test(SRC.shell),
-  'alt+u': () => versionStepForKey(ev('u', { altKey: true, code: 'KeyU' })) === -1,
+  'mod+arrowleft': () => turnScaleKeyStep(ev('ArrowLeft', { ctrlKey: true }))?.by === -1 && /turnScaleKeyStep\(e\)/.test(SRC.svg),
+  'mod+arrowright': () => turnScaleKeyStep(ev('ArrowRight', { metaKey: true }))?.by === 1,
+  'mod+shift+arrowleft': () => turnScaleKeyStep(ev('ArrowLeft', { ctrlKey: true, shiftKey: true }))?.by === -5,
+  'mod+shift+arrowright': () => turnScaleKeyStep(ev('ArrowRight', { ctrlKey: true, shiftKey: true }))?.by === 5,
+  'mod+arrowup': () => turnScaleKeyStep(ev('ArrowUp', { ctrlKey: true }))?.factor === 1.1,
+  'mod+arrowdown': () => turnScaleKeyStep(ev('ArrowDown', { ctrlKey: true }))?.factor < 1,
+  'shift+arrowleft': () => sheetStepForKey(ev('ArrowLeft', { shiftKey: true })) === -1 && /sheetStepForKey\(event\)/.test(SRC.shell),
+  'shift+arrowright': () => sheetStepForKey(ev('ArrowRight', { shiftKey: true })) === 1,
 };
 
 test('every row on the sheet has a key handler behind it', () => {

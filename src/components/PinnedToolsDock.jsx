@@ -317,7 +317,7 @@ export default function PinnedToolsDock({ api, tip, store: suppliedStore, phone 
   useEffect(() => {
     if (phone || !api) return undefined;
     const onFindToolKeyDown = (event) => {
-      if (event.defaultPrevented || event.__surveyRemapped || event.repeat) return;
+      if (event.defaultPrevented || event.repeat) return;
       if (!(event.ctrlKey || event.metaKey) || event.altKey || event.shiftKey) return;
       if (String(event.key || '').toLowerCase() !== 'k') return;
       const inSearch = Boolean(

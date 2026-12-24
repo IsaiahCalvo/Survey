@@ -182,7 +182,7 @@ import { ANNOTATION_HYDRATION_PENDING, ANNOTATION_HYDRATION_READY_LOCAL } from '
 import { PAGE_MARKS_HOLD_MAX_MS, shouldHoldPagesForMarks } from './utils/pageMarksHold.js';
 import { BORDERS, COLORS, SHADOWS, TYPOGRAPHY } from './theme';
 import { ConfirmDeleteModal } from './components/collab/ConfirmDeleteModal.jsx';
-import { DEFAULT_ZOOM_PREFERENCES, ZOOM_MODES, clampScale, createZoomController, loadZoomPreferences, saveZoomPreferences } from './utils/zoomController';
+import { DEFAULT_ZOOM_PREFERENCES, ZOOM_MODES, clampScale, createZoomController, loadZoomPreferences, onlyTurnedPages, saveZoomPreferences } from './utils/zoomController';
 import { TYPED_PAGE_JUMP_FITS_PAGE, parseZoomPercentInput, resolvePageInput, sanitizeZoomInput } from './utils/pageNavigationMath.js';
 import { FORM_TOOLS as FORM_DESIGNER_TOOLS, getFormFieldTypeForTool, isFormTool } from './components/formDesignerTools';
 // PERF (KAL-384): pdf-lib is the PDF *export/write* library, not the renderer.
@@ -5477,8 +5477,8 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
       // a CREATE — stamp the author when the copied callout carried no chain.
       // A copied callout that already has an author keeps it (never-overwrite),
       // matching the serializer's guard for every other annotation type.
-      ...(user?.id && !getAnnotationAuthorId(clipboardCallout)
-        ? { meta: { ...(clipboardCallout.meta || {}), authorId: user.id, createdAt: new Date().toISOString() } }
+      ...((deviceHistoryViewerIdRef.current ?? user?.id) && !getAnnotationAuthorId(clipboardCallout)
+        ? { meta: { ...(clipboardCallout.meta || {}), authorId: deviceHistoryViewerIdRef.current ?? user.id, createdAt: new Date().toISOString() } }
         : {}),
     };
 
@@ -10729,10 +10729,16 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
     };
   }, [applyLayoutDrivenZoom]);
 
+  const fittedSizesRef = useRef(null);
   useEffect(() => {
     if (!pdfDoc) return;
     if (!zoomControllerRef.current) return;
     if (!pageSizes || Object.keys(pageSizes).length === 0) return;
+    // A page turn (and its Undo) keeps the zoom. The viewer still has the
+    // sides from before the turn here, so a re-fit would measure the wrong page.
+    const before = fittedSizesRef.current;
+    fittedSizesRef.current = pageSizes;
+    if (onlyTurnedPages(before, pageSizes)) return;
     applyLayoutDrivenZoom();
   }, [applyLayoutDrivenZoom, pdfDoc, pageSizes]);
 
@@ -14008,8 +14014,8 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
       // author chain and the shared canModify delete gate falls open (plus
       // re-stamp risk on the next push). Only when the chain is fully empty
       // (true CREATE); never overwrites an existing author.
-      ...(user?.id && !getAnnotationAuthorId(rawCallout)
-        ? { meta: { ...(rawCallout.meta || {}), authorId: user.id, createdAt: new Date().toISOString() } }
+      ...((deviceHistoryViewerIdRef.current ?? user?.id) && !getAnnotationAuthorId(rawCallout)
+        ? { meta: { ...(rawCallout.meta || {}), authorId: deviceHistoryViewerIdRef.current ?? user.id, createdAt: new Date().toISOString() } }
         : {}),
       style: {
         ...rawCallout.style,
@@ -30108,8 +30114,9 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
           if (key === 'a' && !e.shiftKey
             && !document.activeElement?.closest?.('[role="dialog"], [role="menu"], [role="alertdialog"]')) {
             e.preventDefault();
-            const tool = activeToolRef.current;
-            if (tool !== 'pan' && tool !== 'select') return;
+            // With a drawing tool on too: right after a mark is drawn it was
+            // the only one left picked, so Delete took just the one.
+            if (activeToolRef.current === 'text-select') return;
             const page = pageNumRef.current || 1;
             selectAllOnPage(page);
             return;
@@ -33394,7 +33401,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
         // native PDF annotation id. See utils/pasteCloneIdentity.js.
         mintPastedCloneIdentity(c);
         // w56: the paste is the paster's own mark (no copied lock / author).
-        makePastedMarkOwn(c, user?.id || null);
+        makePastedMarkOwn(c, deviceHistoryViewerIdRef.current ?? user?.id ?? null);
         applyPasteScope(c, pasteScope);
         if (typeof c.left === 'number') c.left += dx;
         if (typeof c.top === 'number') c.top += dy;
@@ -33429,7 +33436,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
     // the provenance flags. See utils/pasteCloneIdentity.js.
     mintPastedCloneIdentity(pasted);
     // w56: the paste is the paster's own mark (no copied lock / author).
-    makePastedMarkOwn(pasted, user?.id || null);
+    makePastedMarkOwn(pasted, deviceHistoryViewerIdRef.current ?? user?.id ?? null);
     applyPasteScope(pasted, currentPasteScope(pageNumber));
     const originalLeft = typeof pasted.left === 'number' ? pasted.left : 0;
     const originalTop = typeof pasted.top === 'number' ? pasted.top : 0;
@@ -33976,7 +33983,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
     // those in dispatchCommit). Without it the pin counted as an
     // unattributed legacy mark, so only the document owner could Lock /
     // Unlock it — a collaborator could not lock their own counter.
-    const counter = stampAnnotationCreationIdentity(drag.counter, { authorId: user?.id ?? null });
+    const counter = stampAnnotationCreationIdentity(drag.counter, { authorId: deviceHistoryViewerIdRef.current ?? user?.id ?? null });
     const updatedJSON = {
       ...currentPage,
       objects: [...(currentPage.objects || []), counter],
@@ -35546,7 +35553,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
       pageWidth: width,
       pageHeight: height,
       scope: currentPasteScope(pageNumber),
-      authorId: user?.id || null,
+      authorId: deviceHistoryViewerIdRef.current ?? user?.id ?? null,
       userId: user?.id || null,
       resolveMarker,
       resolveCutMarker,
@@ -36017,7 +36024,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
         pageWidth: width,
         pageHeight: height,
         scope: currentPasteScope(landing),
-        authorId: user?.id || null,
+        authorId: deviceHistoryViewerIdRef.current ?? user?.id ?? null,
         userId: user?.id || null,
         pageNumber: landing,
       });
@@ -37703,7 +37710,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
         opacity: Math.max(0.05, Math.min(1, (Number(strokeOpacityStateRef.current)
           || TEXT_MARKUP_DEFAULT_PAINT.highlight.opacity) / 100)),
         overlapMode: textMarkupOverlapMode,
-        authorId: user?.id || null,
+        authorId: deviceHistoryViewerIdRef.current ?? user?.id ?? null,
       })
     )).filter(Boolean);
   }, [textMarkupOverlapMode, user?.id]);
@@ -37923,7 +37930,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
           overlapMode: source.data.overlapMode || textMarkupOverlapMode,
           linkUrl,
           linkPageNumber,
-          authorId: user?.id || null,
+          authorId: deviceHistoryViewerIdRef.current ?? user?.id ?? null,
         }) }))
         .filter(({ mark }) => Boolean(mark))
         // w52: a markup stacked onto an existing text mark lives where that
@@ -37987,7 +37994,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
         overlapMode: textMarkupOverlapMode,
         linkUrl,
         linkPageNumber,
-        authorId: user?.id || null,
+        authorId: deviceHistoryViewerIdRef.current ?? user?.id ?? null,
       });
     }).filter(Boolean)
       // w52 (2026-09-28): text markup is stamped with the active Survey module /
@@ -38093,7 +38100,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
       applied: false,
       quads: [areaRedactQuad(box)],
       overlapMode: textMarkupOverlapMode,
-      authorId: user?.id || null,
+      authorId: deviceHistoryViewerIdRef.current ?? user?.id ?? null,
     });
     if (!mark) return;
     const scoped = applyAnnotationCreationScope(mark, {
@@ -43027,7 +43034,7 @@ ${pageBlocks}
                                   newTextStyle={textStyleDefaultsByTool.text}
                                   newTextPaint={newTextBoxPaint(newMarkStyle)}
                                   newTextCloudIntensity={lineBorderStyle === 'cloud' ? Math.max(1, Number(cloudIntensity) || 2) : null}
-                                  authorId={user?.id ?? null}
+                                  authorId={markViewerId}
                                   // KAL-88 — survey/region scope inputs for NEW text commits;
                                   // same sources SVGAnnotationLayer's creation commit uses.
                                   selectedModuleId={selectedModuleId}

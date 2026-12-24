@@ -139,6 +139,12 @@
   text-align: center;
 }
 
+/* The words under a search with no hit. */
+.markups-panel__no-match {
+  color: var(--text-2);
+  font-size: 12px;
+}
+
 .markups-panel__clear {
   border: 0;
   background: transparent;

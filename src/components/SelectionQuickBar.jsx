@@ -689,6 +689,14 @@ export default function SelectionQuickBar({
       close: () => setLineOpen(false),
     });
   }, [lineOpen]);
+  // The author table too: Escape used to pass it by and drop the pick.
+  useEffect(() => {
+    if (!authorsOpen) return undefined;
+    return watchLightPopover({
+      contains: (target) => Boolean(target?.closest?.('[data-selection-authors], [data-selection-author-chip]')),
+      close: () => setAuthorsOpen(false),
+    });
+  }, [authorsOpen]);
 
   const runKey = useCallback((command) => {
     const init = selectionCommandKey(command, { mac: isMac() });

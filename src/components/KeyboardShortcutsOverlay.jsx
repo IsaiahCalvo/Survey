@@ -28,6 +28,14 @@ import {
   shortcutSectionsFor,
 } from '../utils/keyboardShortcuts';
 
+// Rows run on past the edge: the list fades there, so a half row reads as more
+// to scroll to, not as a cut-off one.
+const markMore = (list) => {
+  if (!list) return;
+  list.toggleAttribute('data-more-above', list.scrollTop > 1);
+  list.toggleAttribute('data-more-below', list.scrollTop + list.clientHeight < list.scrollHeight - 1);
+};
+
 const KeyboardShortcutsOverlay = () => {
   const [isOpen, setIsOpen] = React.useState(false);
   const [editingChord, setEditingChord] = React.useState(null);
@@ -70,7 +78,10 @@ const KeyboardShortcutsOverlay = () => {
   // Accessibility: Tab stays inside the overlay, Escape closes it (the trap
   // listens in the capture phase, so it has to own Escape), and focus returns to whatever was focused before '?'.
   const closeOverlay = React.useCallback(() => setIsOpen(false), []);
-  useFocusTrap(modalContentRef, isOpen, { avoidTextFields: true, onEscape: () => { if (editingChord) document.activeElement?.blur(); else closeOverlay(); } });
+  // Done with a key field: focus stays in the window. Left on the page, the
+  // next Escape dropped the picked mark behind it and the window stayed open.
+  const leaveField = () => modalContentRef.current?.focus({ preventScroll: true });
+  useFocusTrap(modalContentRef, isOpen, { avoidTextFields: true, onEscape: () => { if (editingChord) leaveField(); else closeOverlay(); } });
 
   // No floating hint pill — the overlay stays reachable via the '?' key, but
   // the bottom-right "Press ? for keyboard shortcuts" prompt is not shown.
@@ -116,6 +127,7 @@ const KeyboardShortcutsOverlay = () => {
     >
       <div
         ref={modalContentRef}
+        tabIndex={-1}
         role="dialog"
         aria-modal="true"
         aria-label="Keyboard shortcuts"
@@ -126,6 +138,7 @@ const KeyboardShortcutsOverlay = () => {
           background: COLORS.background.tertiary,
           color: 'var(--text-1)',
           borderRadius: BORDERS.radius.dialog,
+          outline: 'none',
           display: 'flex',
           flexDirection: 'column',
           width: 'min(620px, calc(100vw - 32px))',
@@ -184,6 +197,8 @@ const KeyboardShortcutsOverlay = () => {
             answers to, so rows are compact enough to scan instead of scroll. */}
         <div
           data-shortcuts-scroll="true"
+          ref={markMore}
+          onScroll={(e) => markMore(e.currentTarget)}
           style={{
             flex: '1 1 auto',
             minHeight: 0,
@@ -252,12 +267,12 @@ const KeyboardShortcutsOverlay = () => {
                               onBlur={() => setEditingChord(null)}
                               onKeyDown={(event) => {
                                 event.preventDefault(); event.stopPropagation();
-                                if (event.key === 'Escape') { event.currentTarget.blur(); return; }
+                                if (event.key === 'Escape') { leaveField(); return; }
                                 const chord = eventChord(event);
                                 if (!chord) return;
                                 const error = assignShortcut(item.chords[groupIdx], chord);
                                 setBindingError(error || '');
-                                if (!error) { setBindingTick(bindingTick + 1); event.currentTarget.blur(); }
+                                if (!error) { setBindingTick(bindingTick + 1); leaveField(); }
                               }}
                              
                             />
