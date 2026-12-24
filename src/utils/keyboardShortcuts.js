@@ -45,6 +45,8 @@ export const SHORTCUT_SECTIONS = [
       // Nightly ('link-tool'): shown only while the flag is on (LinkToolHost).
       { chords: ['shift+h'], label: 'Hyperlink', flag: 'link-tool' },
       { chords: ['n', 'shift+n'], label: 'Page comment (while it is on, M picks Comment, Issue or Task)', flag: 'comment-pins' },
+      { chords: ['numbers'], label: 'Pick a pinned tool (0 picks the last)' },
+      { chords: ['mod+k'], label: 'Pin a tool' },
     ],
   },
   {
@@ -79,8 +81,8 @@ export const SHORTCUT_SECTIONS = [
     title: 'Search',
     items: [
       { chords: ['mod+f'], label: 'Search text' },
-      { chords: ['enter', 'mod+g'], label: 'Next match' },
-      { chords: ['shift+enter', 'mod+shift+g'], label: 'Previous match' },
+      { chords: ['enter', 'mod+g', 'f3'], label: 'Next match' },
+      { chords: ['shift+enter', 'mod+shift+g', 'shift+f3'], label: 'Previous match' },
     ],
   },
   {
@@ -200,6 +202,8 @@ const NAMED_KEYS = {
   pagedown: 'Page Down',
   home: 'Home',
   end: 'End',
+  numbers: '1 to 9',
+  f3: 'F3',
   click: 'Click',
   drag: 'Drag',
   scroll: 'Scroll',

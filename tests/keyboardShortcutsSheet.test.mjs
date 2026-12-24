@@ -43,6 +43,7 @@ const SRC = {
   interaction: read('src/hooks/useSVGInteraction.js'),
   container: read('src/components/PdfjsViewerContainer.jsx'),
   search: read('src/sidebar/SearchTextPanel.jsx'),
+  pins: read('src/components/PinnedToolsDock.jsx'),
   pages: read('src/sidebar/PagesPanel.jsx'),
   region: read('src/RegionSelectionTool.jsx'),
   shell: read('src/AppShell.jsx'),
@@ -224,6 +225,10 @@ const HANDLED = {
   enter: () => /e\.key === 'Enter' && isInputFocused/.test(SRC.search)
     && /if \(e\.key === 'Enter'\) \{[\s\S]{0,200}commitPolyDraft\('finish'\)/.test(SRC.svg),
   'shift+enter': () => /e\.key === 'Enter' && isInputFocused\) \{\s*e\.preventDefault\(\);\s*if \(e\.shiftKey\) \{\s*goToPrevMatchRef/.test(SRC.search),
+  f3: () => /e\.key === 'F3' \|\| isCmdOrCtrlG/.test(SRC.search),
+  'shift+f3': () => /e\.key === 'F3' \|\| isCmdOrCtrlG\) \{\s*e\.preventDefault\(\);\s*if \(e\.shiftKey\) \{\s*goToPrevMatchRef/.test(SRC.search),
+  numbers: () => /\^\[0-9\]\$\/\.test\(event\.key\)/.test(SRC.pins) && /event\.key === '0' \? list\[list\.length - 1\]/.test(SRC.pins),
+  'mod+k': () => /\.toLowerCase\(\) !== 'k'\) return/.test(SRC.pins),
   'mod+g': () => /isCmdOrCtrlG = \(e\.ctrlKey \|\| e\.metaKey\) && !e\.altKey && e\.key\.toLowerCase\(\) === 'g'/.test(SRC.search),
   'mod+shift+g': () => /isCmdOrCtrlG\) \{\s*e\.preventDefault\(\);\s*if \(e\.shiftKey\) \{\s*goToPrevMatchRef/.test(SRC.search),
   click: () => /addPolyDraftPoint\(draft, resolveCreationSnap\(last, point, e\)\)/.test(SRC.svg),

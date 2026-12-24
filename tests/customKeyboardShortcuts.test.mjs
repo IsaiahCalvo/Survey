@@ -51,7 +51,7 @@ test('Shift and Alt keys are read by their place, and keys a letter cannot repla
   const { canAssignShortcut, eventChord } = await import('../src/utils/customKeyboardShortcuts.js?place');
   assert.equal(eventChord({ key: '(', code: 'Digit9', shiftKey: true, ctrlKey: true }), 'mod+shift+9');
   assert.equal(eventChord({ key: 'Ω', code: 'KeyZ', altKey: true }), 'alt+z');
-  for (const chord of ['mod+drag', 'mod+shift+drag', 'alt+drag', 'mod+scroll', 'shift+click', 'space', 'enter', 'arrowleft', 'mod+o', 'mod+shift+e']) {
+  for (const chord of ['mod+drag', 'mod+shift+drag', 'alt+drag', 'mod+scroll', 'shift+click', 'space', 'enter', 'arrowleft', 'mod+o', 'mod+shift+e', 'numbers', 'f3', 'shift+f3']) {
     assert.equal(canAssignShortcut(chord), false, chord);
   }
 });
