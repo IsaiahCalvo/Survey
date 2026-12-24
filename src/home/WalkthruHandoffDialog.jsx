@@ -261,12 +261,14 @@ export default function WalkthruHandoffDialog({
   const notIn = rows.filter((r) => categoryFor[r.nodeTypeId] == null);
   const waitingCount = notIn.reduce((sum, r) => sum + r.count, 0);
   const canAdd = (row) => canAddToModule(row.name, template, moduleId);
-  const thing = fromJob ? 'job' : 'walk';
+  // A walk sent from Walkthru travels as a job file, but the person sent a walk.
+  const jobWords = fromJob && !(arrival && walk?.source === 'Walkthru');
+  const thing = jobWords ? 'job' : 'walk';
   const ready = Boolean(walk && !busy && !adding);
 
   return (
     <DialogCard
-      title={fromJob ? 'Add from a job file' : 'Add from Walkthru'}
+      title={jobWords ? 'Add from a job file' : 'Add from Walkthru'}
       message={fromJob
         ? `Into ${project?.name || 'Survey'}. Each device with a Category becomes a Survey Marker on its Tag.`
         : `Into ${project?.name || 'Survey'}. Each node with a Category becomes a Survey Marker where it was dropped.`}
@@ -279,10 +281,10 @@ export default function WalkthruHandoffDialog({
         <button type="button" data-autofocus="" className="hub-btn hub-btn--primary dialog-touch-pad" onClick={onClose}>Done</button>
       ) : (
         <>
-          {busy && <span className="pdft-busy" role="status"><Spinner size={14} color="currentColor" /> {fromJob ? 'Adding the job…' : 'Adding the walk…'}</span>}
+          {busy && <span className="pdft-busy" role="status"><Spinner size={14} color="currentColor" /> {jobWords ? 'Adding the job…' : 'Adding the walk…'}</span>}
           <button type="button" className="hub-btn dialog-touch-pad" onClick={onClose} disabled={busy}>Cancel</button>
           <button type="button" data-walkthru-handoff-send="" data-autofocus={arrival ? '' : undefined} className="hub-btn hub-btn--primary dialog-touch-pad" onClick={send} disabled={!ready}>
-            <span>{fromJob ? 'Add job' : 'Add walk'}</span>
+            <span>{jobWords ? 'Add job' : 'Add walk'}</span>
           </button>
         </>
       )}
@@ -328,7 +330,7 @@ export default function WalkthruHandoffDialog({
           <>
             {arrival ? (
               <div className="xpdf-section" data-walkthru-arrival="">
-                <span className="xpdf-label">{fromJob ? 'Job' : 'Walk'}</span>
+                <span className="xpdf-label">{jobWords ? 'Job' : 'Walk'}</span>
                 <span>{walk.walk?.name || 'Untitled'}: {waitingCount ? `${waitingCount} of ${plural([...nodeCount.values()].reduce((sum, n) => sum + n, 0), 'device')} ${waitingCount === 1 ? 'has' : 'have'} no Category in Survey yet.` : 'every device has a Category.'}</span>
               </div>
             ) : fromJob ? (
@@ -497,7 +499,7 @@ export default function WalkthruHandoffDialog({
                       </div>
                     )}
                     <p className="wt-link__note" data-walkthru-link-note="">{fromJob
-                      ? 'Links you keep are remembered for this Project, so the next job file uses them without asking.'
+                      ? `Links you keep are remembered for this Project, so the next ${jobWords ? 'job file' : 'walk'} uses them without asking.`
                       : planHoldsLinks
                         ? 'This plan uses the links you keep for this walk only. Saving them for the next walk needs the Pro plan.'
                         : 'A link you keep is saved to the library, so the next walk uses it without asking.'}</p>
