@@ -2607,7 +2607,7 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
   };
   const sendJobFile = async ({ walk, template, categoryFor, links = [], project = jobTargetProject, direct = false, here = null }) => {
     if (!user?.id || user.is_anonymous) throw new Error('Sign in to import a job file.');
-    const [{ sendWalkToProject, readPdfPageSizes, pdfName }, { readJobOutlines }, { loadPdfjs }, { saveJobCategoryLinks }, { importJobMarkups }, { openJobSheets }, { openWalkSheets }] = await Promise.all([
+    const [{ sendWalkToProject, readPdfPageSizes, pdfName }, { readJobOutlines }, { loadPdfjs }, { saveJobCategoryLinks }, { importJobMarkups }, { openJobSheets, savePlotSheetKind }, { openWalkSheets }] = await Promise.all([
       import('./suite/walkthruHandoffRun.js'),
       import('./suite/jobOutlines.js'),
       import('./utils/pdfWorkerConfig.js'),
@@ -2637,6 +2637,11 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
       otherJobIds: project?.id ? await projectWalkIds(project.id) : [],
       read: walk.readPhoto,
     });
+    // Plot's own sheet kinds, not the ones its letters mean elsewhere (B01 is a floor plan).
+    const kinds = [];
+    const saveKind = (documentId, floor, replacedId = null) => {
+      if (walk.source === 'Plot') kinds.push(savePlotSheetKind(supabase, { documentId, replacedId, label: floor.name }).catch(() => {}));
+    };
     const sent = await sendWalkToProject({
       supabase,
       walk,
@@ -2653,6 +2658,7 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
       addPdfToProject: async (sentFile, _name, floor, known) => {
         let doc = null;
         const { document: replaced, same } = findSheet ? await findSheet(floor, sentFile) : { document: known };
+        if (same) saveKind(replaced.id, floor);
         if (same) return replaced;
         const { withFreeProjectName } = await import('./suite/projectFileName.js');
         const file = replaced || !project ? sentFile : await withFreeProjectName(sentFile, { supabase, projectId: project.id });
@@ -2662,11 +2668,13 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
           onDocument: (d) => { doc = d || null; },
         });
         if (!doc || outcome === 'failed' || outcome === 'skipped') return null;
+        saveKind(doc.id, floor, replaced?.id);
         return doc;
       },
       openDoc: openMarks,
       linkTemplate: await linkArrivalTemplate(template, here),
     });
+    await Promise.all(kinds);
     const result = await finishArrival({ result: sent, walk, template, here, isWalk, links, project });
     let linkOutcome = null;
     for (const [moduleId, own] of linksByModule(links)) {

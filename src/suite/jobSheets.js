@@ -217,3 +217,33 @@ export async function openJobSheets({ supabase, projectId, jobId = null, jobName
     return { document, same: Boolean(old) && await sameDrawing(await bytesOf(old), await bytesOf(blob), loadPdfLib) };
   };
 }
+
+// Plot files its sheets in its own Sections (Plot, SECTION_TITLES), so B01 is a
+// floor plan there, not Geotechnical. The Sections it leaves blank are told
+// apart by the last word of the sheet's title.
+const PLOT_SECTIONS = { A: 'Cover', B: 'Floor plans', C: 'Risers', D: 'Schedules' };
+
+/** What a Plot sheet is, for the list's Discipline: "B01 First Floor Plan" -> "Floor plans". '' with no sheet number. */
+export function plotSheetKind(label) {
+  const { number, title } = sheetWords(String(label || '').trim());
+  if (!number) return '';
+  const section = PLOT_SECTIONS[number.replace(/[\d.]+$/, '').toUpperCase()];
+  if (section) return section;
+  const last = /(schedule|detail|plan)s?$/.exec(title)?.[1];
+  return { schedule: 'Schedules', detail: 'Details', plan: 'Floor plans' }[last] || 'Other';
+}
+
+/**
+ * Saves what a Plot sheet is as its Discipline. One a person picked stays,
+ * also when the sheet becomes a new version (`replacedId`).
+ */
+export async function savePlotSheetKind(supabase, { documentId, replacedId = null, label }) {
+  const kind = plotSheetKind(label);
+  if (!documentId || !kind) return;
+  const ids = [...new Set([documentId, replacedId].filter(Boolean))];
+  const { data, error } = await supabase.from('document_reviews').select('document_id, discipline').in('document_id', ids);
+  if (error) return;
+  const has = (id) => (data || []).find((row) => row.document_id === id)?.discipline;
+  if (has(documentId)) return;
+  await supabase.rpc('set_document_discipline', { p_document_id: documentId, p_discipline: has(replacedId) || kind });
+}
