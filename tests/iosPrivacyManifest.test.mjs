@@ -7,7 +7,7 @@ const read = (path) => readFileSync(new URL(`../${path}`, import.meta.url), 'utf
 test('iOS privacy manifest declares no tracking and the required-reason APIs', () => {
   const manifest = read('ios/App/App/PrivacyInfo.xcprivacy');
   assert.match(manifest, /<key>NSPrivacyTracking<\/key>\s*<false\/>/);
-  for (const type of ['EmailAddress', 'Name', 'UserID', 'PhotosorVideos', 'AudioData', 'OtherUserContent', 'ProductInteraction']) {
+  for (const type of ['EmailAddress', 'Name', 'UserID', 'PhotosorVideos', 'AudioData', 'OtherUserContent', 'ProductInteraction', 'PerformanceData', 'CrashData']) {
     assert.ok(manifest.includes(`NSPrivacyCollectedDataType${type}<`), type);
   }
   assert.doesNotMatch(manifest, /<key>NSPrivacyCollectedDataTypeTracking<\/key>\s*<true\/>/);

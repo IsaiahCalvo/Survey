@@ -1,56 +1,66 @@
-# Store release checklist (Google Play first, then Apple)
+# Survey in the app stores
 
-How Survey's phone and tablet app gets into the stores. Written for Google Play
-(first store, 2026-10-30); each step notes what the Apple App Store needs for the
-same thing, so the iOS launch can follow this page.
+How Survey's phone and tablet app gets into Google Play and the App Store.
+Section 1 holds for Walkthru too; the rest of Walkthru's steps are in its own
+`docs/STORE-RELEASE.md`. Store rules last checked 2026-12-24.
 
 The app is the Capacitor shell in `android/` and `ios/`. It bundles the same Vite
 build as the web app (`dist/`), so a store build is "web build, `cap sync`, native
 build". App id on both stores: `com.kalvoe.survey`. It can never change after the
 first upload.
 
-## 1. Accounts (owner only)
-
-Google Play uses an **organization** developer account (Kalvoe LLC). A new
-*personal* account must keep 12 opted-in testers for 14 days in a row before it
-can publish; an organization account skips that. Fake or scripted testers break
-Play policy and risk a ban, so that path is closed.
+## 1. Accounts (owner only; one of each serves Survey and Walkthru)
 
 | Step | Google Play | Apple |
 |---|---|---|
-| Legal entity | Kalvoe LLC (state filing) | same LLC |
-| D-U-N-S number | free, required for an organization account | same number, required for an organization membership |
+| Who sells the app | Kal Voe LLC | Kal Voe LLC |
+| D-U-N-S number (free, from Dun & Bradstreet) | needed for an organization account | needed for an organization membership |
 | Developer account | play.google.com/console/signup, "organization", $25 once, ID check | developer.apple.com/programs/enroll, organization, $99 a year |
-| App record | Play Console > Create app ("Survey: PDF Markup & Count", app, free) | App Store Connect > New app, bundle id `com.kalvoe.survey` |
-| Robot access for uploads | Google Cloud service account with "Release manager" in Play Console, JSON key as a GitHub secret | App Store Connect API key (.p8) as a GitHub secret |
+| App record | Play Console > Create app (app, free) | App Store Connect > New app, bundle id `com.kalvoe.survey` |
 
-Click steps written for the owner: `/mnt/project-files/release/google-play/owner-steps.md`
-(project files, not the repo).
+Without a D-U-N-S number there is a second way, with limits:
+
+- **Apple, as a person:** same $99 a year. The store shows the owner's own name
+  as the seller. It can be changed to the company later.
+- **Google, as a person:** same $25. A new personal account must first run a
+  closed test with 12 real testers for 14 days in a row. Made-up testers break
+  Play's rules and risk a ban.
 
 ## 2. Build
 
-```sh
-npm ci
-npm run build                      # needs VITE_SUPABASE_URL / VITE_SUPABASE_ANON_KEY (prod)
-npx cap sync android               # with CAPACITOR_SERVER_URL and CAPACITOR_E2E_LOCAL_HTTP unset
-grep -c '"server"' android/app/src/main/assets/capacitor.config.json   # must print 0
-node scripts/native-version.mjs "$(git rev-list --count origin/main)"
-cd android && ./gradlew bundleRelease
-# -> android/app/build/outputs/bundle/release/app-release.aab
-```
+Actions > **Store build** > Run workflow, on `main`
+(`.github/workflows/store-build.yml`). It makes:
+
+- `google-play-signed-…`: the bundle (`.aab`) to upload in the Play Console.
+- the iPhone archive. Tick "Send the iPhone build" and it goes to App Store
+  Connect, where TestFlight and the store page pick it up. The workflow
+  publishes nothing: the last step is always a person's, in the store.
+
+`scripts/check-store-build.mjs` stops a build with the wrong app id, an old
+system target, a permission the app never uses, or pages loaded from elsewhere.
+
+Keys go in the repo's Actions secrets, never in a file here (this repo is
+public). With no keys the workflow still runs, as a check.
+
+| Secret | What it is |
+|---|---|
+| `SURVEY_UPLOAD_KEYSTORE`, `SURVEY_UPLOAD_PASSWORD` | Google's upload key (`survey-upload.jks` as base64) and its password. The owner has both. |
+| `APP_STORE_CONNECT_KEY`, `APP_STORE_CONNECT_KEY_ID`, `APP_STORE_CONNECT_ISSUER_ID` | An App Store Connect API key with the Admin role. It lets the workflow make Apple's certificates by itself. |
+
+`DEVELOPMENT_TEAM` in `ios/App/App.xcodeproj` is a free team's. Put the paid
+team's id there and in `public/.well-known/apple-app-site-association` before
+the first upload; the two must match, or links won't open the app.
 
 - **Version.** `versionName` is `package.json` "version". `versionCode` (Android)
   and `CURRENT_PROJECT_VERSION` (iOS) are the number of commits on `main`, so every
   later build from main is higher. Both stores refuse an upload whose build number
-  is not higher than the last one. Needs full history (`git fetch --unshallow`).
-  Don't commit the bumped native files; the script sets them for each build.
-- **Signing.** `android/app/build.gradle` signs the release build when all four
-  `SURVEY_UPLOAD_*` env vars (or `android/keystore.properties`, git-ignored) are
-  set. The key is the **upload key** (`survey-upload.jks`, alias `upload`,
-  SHA-256 `37:E1:67:71:81:E4:58:2A:92:9B:2F:75:B5:96:68:A0:3E:AF:07:DB:BF:E8:35:3D:CE:33:5F:11:33:22:DC:1D`).
-  Play App Signing holds the real app signing key, so a lost upload key can be
-  reset through Play support. Never commit the keystore or its password.
-  Apple: Xcode automatic signing with the team id, or a distribution certificate.
+  is not higher than the last one. `scripts/native-version.mjs` sets both; don't commit the files it changes.
+- **Signing.** The Google key is the **upload key** (alias `upload`, SHA-256
+  `37:E1:67:71:81:E4:58:2A:92:9B:2F:75:B5:96:68:A0:3E:AF:07:DB:BF:E8:35:3D:CE:33:5F:11:33:22:DC:1D`).
+  Google holds the real app signing key, so a lost upload key can be reset
+  through Play support. `android/app/build.gradle` signs when the four
+  `SURVEY_UPLOAD_*` variables (or `android/keystore.properties`, git-ignored)
+  are set.
 - **App links.** The app opens links to `/`, `/mobile` and `/invite/...` on
   survey.kalvoe.com and surveytool.app, kalvoe.com's buttons among them.
   `public/.well-known/assetlinks.json` lists the certificates allowed to open
@@ -62,40 +72,31 @@ cd android && ./gradlew bundleRelease
   `public/phone-gate.js` (`appStore`, `googlePlay`; the same file goes into
   Walkthru and Plot). Then set `data-on="yes"` in `index.html`, on the owner's
   word, and that phone goes straight to its store (KAL-991).
-- **Checks on the bundle** (bundletool `dump manifest --bundle app-release.aab`):
-  package `com.kalvoe.survey`, target SDK 35 or higher (Play's floor; we're on
-  36), not debuggable, permissions only INTERNET, CAMERA, RECORD_AUDIO,
-  MODIFY_AUDIO_SETTINGS. No native `.so` libraries, so the 16 KB page-size rule
-  doesn't apply; recheck if a plugin adds one.
 
 ## 3. Store listing
 
-Text lives in the repo in the fastlane layout, so an upload robot can read it:
+Text in the fastlane layout, for a person or an upload robot:
+`fastlane/metadata/en-US/` (Apple) and `fastlane/metadata/android/en-US/`
+(Google). `tests/storeRelease.test.mjs` holds the length limits.
 
-- `fastlane/metadata/android/en-US/title.txt` (30 max)
-- `fastlane/metadata/android/en-US/short_description.txt` (80 max)
-- `fastlane/metadata/android/en-US/full_description.txt` (4000 max)
-- `fastlane/metadata/android/en-US/changelogs/<versionCode>.txt` or `default.txt` (500 max)
+Rules for the text: no prices, no plan names, neither store's page names the
+other's phones, and no beta features (only what a stable build shows; flags with
+`stage: 'beta'` never count).
 
-Rules for the text: no prices, no plan names, no "upgrade at surveytool.app"
-(the app sells nothing, see section 4), and no beta features (only what a stable
-build shows; flags with `stage: 'beta'` never count).
+Pictures are in the project's files under `store/survey/`:
 
-Graphics (project files, `/mnt/project-files/release/google-play/`; how to redo
-them is in `capture/README.md` there):
-
-| Asset | Google Play | Apple |
+| Picture | Google Play | Apple |
 |---|---|---|
-| Icon | `icon-512.png`, 512x512 (from `public/logo512.png`) | 1024x1024 from `ios/App/App/Assets.xcassets` |
-| Feature graphic | `feature-graphic-1024x500.png` | none |
-| Phone shots | `screenshots/phone/`, 1080x1920, 2 to 8 | iPhone 6.9", 1320x2868 |
-| Tablet shots | `screenshots/tablet7/` 1920x1200, `screenshots/tablet10/` 2560x1600 | iPad 13", 2064x2752 |
+| Icon | 512x512 | in the build (`ios/App/App/Assets.xcassets`) |
+| Feature graphic | 1024x500 | none |
+| Phone shots | 1080x1920, 2 to 8 | iPhone 6.9", 1320x2868, and 6.3", 1206x2622 |
+| Tablet shots | 1920x1200 and 2560x1600 | iPad 13", 2064x2752 |
 
-Play rejects a screenshot whose long side is more than twice the short side
-(the old 1082x2402 phone set broke that).
+Play turns down a shot whose long side is more than twice the short side.
 
-Category: Productivity. Contact email: the support address on the website.
-Website: https://surveytool.app/welcome. Privacy policy: https://surveytool.app/privacy.html.
+Category: Productivity. Website: https://kalvoe.com/survey. Support:
+https://kalvoe.com/support. Privacy policy: https://kalvoe.com/privacy. Both
+stores show a contact email to everyone; use a company address there.
 
 ## 4. Policy answers
 
@@ -116,7 +117,7 @@ Tab + app-link callback). SSO has the same Android gap; it is Enterprise-only.
 
 **Account deletion** (both stores require it): Settings > General > Delete
 account, type DELETE, confirm. Web link for Play's form:
-https://surveytool.app/delete-account (built by `scripts/build-marketing.mjs`,
+https://survey.kalvoe.com/delete-account/ (built by `scripts/build-marketing.mjs`,
 checked by `scripts/prod-smoke.mjs`). What it removes:
 `supabase/functions/delete-account`.
 
@@ -137,7 +138,7 @@ Government, financial, health, news app: No.
 
 - Collects required user data: Yes. Encrypted in transit: Yes. Users can ask for
   deletion: Yes (in app and the web link above). Shared with third parties: No
-  (Supabase, Vercel, the payment provider and the analytics host act for us,
+  (Supabase, Cloudflare, Vercel, the payment provider and the analytics host act for us,
   which Play does not count as sharing).
 
 | Data type | Collected | Optional | Purpose |
@@ -154,6 +155,7 @@ Government, financial, health, news app: No.
 | Location, contacts, messages, health, browsing, device or ad IDs, card details | No | | |
 
 Analytics and crash reports have no opt-out in the app, so they are "required".
+Apple's list is also in `ios/App/App/PrivacyInfo.xcprivacy`; keep the two the same.
 If a beta feature that sends data elsewhere (AI agent, sheet sync) graduates to
 stable, update this table and the privacy policy first.
 
@@ -179,11 +181,9 @@ but ship one at least monthly so the bundled web code stays close to the site.
 
 ## 6. Still open
 
-- Organization account (LLC + D-U-N-S) in progress.
-- Review login account on production.
-- Support email: the site still lists a personal Gmail.
-- Privacy and terms text: draft PR #840 is waiting on legal review.
-- Play app signing SHA-256 into `assetlinks.json` once the app exists.
+- The accounts and the D-U-N-S number (section 1).
+- A reviewer's login on the live app, with a made-up sample project.
+- A company email address for the store pages and the site.
+- Play's app signing SHA-256 into `assetlinks.json` once the app exists.
 - Google sign-in and SSO on Android (Custom Tab + app-link return).
-- A CI job that builds and uploads the signed AAB (needs the upload key and the
-  Play service-account key as GitHub secrets).
+- Apple's payments question (section 4).
