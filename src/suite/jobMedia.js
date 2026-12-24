@@ -19,7 +19,8 @@ export function markerMedia(marker, { suiteId, markerId }) {
     // Plot shows the first photo on the device: the marker's own before a checklist line's.
     .sort((a, b) => Number(Boolean(a.lineId)) - Number(Boolean(b.lineId)))
     .map((item) => {
-      const nativeId = item.path ? item.id : `${markerId}-${item.id}`;
+      // One that came with a walk or job keeps the id it had there, so the app it goes back to knows it.
+      const nativeId = item.sourceId || (item.path ? item.id : `${markerId}-${item.id}`);
       const mediaId = nativeId.replace(/[^A-Za-z0-9-]/g, '-').replace(/^-+/, '') || 'media';
       return {
         mediaId, kind: item.kind, file: `media/${mediaId}.${extensionOf(item)}`,

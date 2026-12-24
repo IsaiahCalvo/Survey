@@ -46,7 +46,8 @@ export function walkPhotos(walk) {
     if (!key || !file || seen.has(key) || clean(asset?.kind)?.toLowerCase() !== 'photo') continue;
     if (!node || node.node_type_id == null) continue;
     seen.add(key);
-    out.push({ key, file, caption: caption(node.title) });
+    const suiteId = clean(node.suite_device_id) || node.id;
+    out.push({ key, file, caption: caption(node.title), suiteId });
   }
   return out;
 }
@@ -67,22 +68,27 @@ export async function stablePhotoId(...words) {
  *   read(file)            -> Blob (null when the file is missing)
  *   prepare(blob, file)   -> {blob, mime, width, height} ready to store
  *   send({photoId, blob, mime, width, height, caption}) -> {row} | {error}
+ *   stored(photo)         -> the row of a photo the Project already has, or null
+ *   onRow(photo, row)     each photo that is in the Project now
  * A photo that can't be read or stored is counted, never thrown: the
  * drawings and markers are already in.
  * @returns {Promise<{added:number, failed:number}>}
  */
-export async function addHandoffPhotos({ projectId, jobId, photos, read, prepare, send }) {
+export async function addHandoffPhotos({ projectId, jobId, photos, read, prepare, send, stored = null, onRow = null }) {
   const result = { added: 0, failed: 0 };
   if (!projectId || !list(photos).length) return result;
   for (const photo of photos) {
     try {
+      const known = await stored?.(photo);
+      if (known) { onRow?.(photo, known); continue; }
       const blob = await read(photo.file);
       if (!blob) { result.failed += 1; continue; }
       const ready = await prepare(blob, photo.file);
       const photoId = await stablePhotoId('kalvoe-handoff-photo', projectId, jobId || '', photo.key);
       const sent = await send({ photoId, ...ready, caption: photo.caption });
-      if (sent?.error) result.failed += 1;
-      else result.added += 1;
+      if (sent?.error) { result.failed += 1; continue; }
+      result.added += 1;
+      if (sent?.row) onRow?.(photo, sent.row);
     } catch (error) {
       console.warn('[suite] could not add a hand-off photo', error);
       result.failed += 1;

@@ -27,8 +27,8 @@ const manifest = {
 
 test('jobPhotos lists each photo with a file once, captioned with its Tag', () => {
   assert.deepEqual(jobPhotos(manifest), [
-    { key: 'm1', file: 'media/item-6d31.jpg', caption: 'CAM1' },
-    { key: 'm2', file: 'media/item-6d32.png', caption: 'DOOR1' },
+    { key: 'm1', file: 'media/item-6d31.jpg', caption: 'CAM1', suiteId: 'dev-cam' },
+    { key: 'm2', file: 'media/item-6d32.png', caption: 'DOOR1', suiteId: 'dev-door' },
   ]);
   assert.deepEqual(jobPhotos({}), []);
 });
@@ -54,7 +54,7 @@ test('walkPhotos takes the photos on Category nodes only', () => {
       { id: 'a4', kind: 'photo', node_id: null, storage_path: 'u/w/a4.jpg' },
     ],
   };
-  assert.deepEqual(walkPhotos(walk), [{ key: 'a1', file: 'u/w/a1.jpg', caption: 'CAM1' }]);
+  assert.deepEqual(walkPhotos(walk), [{ key: 'a1', file: 'u/w/a1.jpg', caption: 'CAM1', suiteId: 'n1' }]);
 });
 
 test('a photo keeps its id across sends, so a second send adds no copy', async () => {
