@@ -1767,7 +1767,7 @@ export default function SurveyAgentPanel({
             <p className="survey-agent__hello">Before you start</p>
             <p className="survey-agent__hint">
               The agent uses AI from outside companies. What you type or say, voice recordings, photos you add, and the survey data it needs to answer go to OpenAI or Groq, which run the AI models that answer you and turn your speech into text. They use it only to answer you. Answers can be wrong, so check them.{' '}
-              <a href="/privacy.html" target="_blank" rel="noreferrer">Privacy policy</a>
+              <a href="https://kalvoe.com/privacy" target="_blank" rel="noreferrer">Privacy policy</a>
             </p>
             {consentError ? <p className="survey-agent__status" role="alert">{consentError}</p> : null}
             <div className="survey-agent__suggestions">

@@ -500,9 +500,9 @@ const AuthForm = ({ isOpen, onClose, onDismiss, initialMode = 'login' }) => {
           {mode === 'sso' && (
             <p className="auth-terms-note">
               By continuing you agree to the{' '}
-              <a href="/terms.html" target="_blank" rel="noreferrer">Terms of Service</a>
+              <a href="https://kalvoe.com/terms" target="_blank" rel="noreferrer">Terms of Service</a>
               {' '}and{' '}
-              <a href="/privacy.html" target="_blank" rel="noreferrer">Privacy Policy</a>.
+              <a href="https://kalvoe.com/privacy" target="_blank" rel="noreferrer">Privacy Policy</a>.
             </p>
           )}
 
@@ -517,9 +517,9 @@ const AuthForm = ({ isOpen, onClose, onDismiss, initialMode = 'login' }) => {
               />
               <span>
                 I agree to the{' '}
-                <a href="/terms.html" target="_blank" rel="noreferrer">Terms of Service</a>
+                <a href="https://kalvoe.com/terms" target="_blank" rel="noreferrer">Terms of Service</a>
                 {' '}and{' '}
-                <a href="/privacy.html" target="_blank" rel="noreferrer">Privacy Policy</a>.
+                <a href="https://kalvoe.com/privacy" target="_blank" rel="noreferrer">Privacy Policy</a>.
               </span>
             </label>
           )}
@@ -580,9 +580,9 @@ const AuthForm = ({ isOpen, onClose, onDismiss, initialMode = 'login' }) => {
             {!isGoogleSignInHidden() && (
               <p className="auth-terms-note">
                 {`By continuing with ${showMicrosoft ? 'Google or Microsoft' : 'Google'} you agree to the `}
-                <a href="/terms.html" target="_blank" rel="noreferrer">Terms of Service</a>
+                <a href="https://kalvoe.com/terms" target="_blank" rel="noreferrer">Terms of Service</a>
                 {' '}and{' '}
-                <a href="/privacy.html" target="_blank" rel="noreferrer">Privacy Policy</a>.
+                <a href="https://kalvoe.com/privacy" target="_blank" rel="noreferrer">Privacy Policy</a>.
               </p>
             )}
 

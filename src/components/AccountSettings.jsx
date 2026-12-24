@@ -1434,7 +1434,7 @@ const AccountSettingsForm = ({ isOpen, onClose, onSignIn = null, initialTab = nu
                     <div className="account-pref-title" id="account-pref-improve-survey">Let Survey learn from my survey work</div>
                     <p className="account-pref-description">
                       When on, we may use the marks you make and your Smart fill fixes, in projects you own, to make tools like Smart fill better for everyone. We also count, with no names, how often the Survey agent's changes are taken back. We never show your plans or marks to other customers, never sell them, and never use files synced from Google or Microsoft. Only turn it on for work you have the right to share. Off unless you turn it on.{' '}
-                      <a href="/privacy.html" target="_blank" rel="noreferrer">Privacy policy</a>
+                      <a href="https://kalvoe.com/privacy" target="_blank" rel="noreferrer">Privacy policy</a>
                     </p>
                   </div>
                   <button

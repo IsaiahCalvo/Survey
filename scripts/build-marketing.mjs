@@ -78,7 +78,7 @@ const FAQ = [
   ['Is Survey free?', `Yes. You can mark up a PDF with no sign-up: pick Continue without an account, or use the free PDF tools. A free account adds 1 project, 5 documents, 100MB of storage and every markup tool, with no card needed. Survey Pro is ${PRO_M} a month or ${PRO_Y} a year, with a ${TRIAL}. Walkthru Pro is the same price, and Plot is free while in early access. The Kal Voe Suite has all three apps for ${SUITE_M} a month or ${SUITE_Y} a year, flat.`],
   ['Can I cancel any time?', 'Yes. Cancel from your account settings and keep your paid plan until the end of the period you paid for.'],
   ['Can my team use all three Kal Voe apps together?', `Yes. The Kal Voe Suite (${SUITE_M} a month or ${SUITE_Y} a year, flat) bundles Walkthru, Plot and Survey under one subscription with 100GB of storage and live team editing (Walkthru and Survey share one account; Plot is free with no account in early access, and Plot Pro is locked in when paid plans launch — saving ${money(SUITE_SAVE_MONTHLY)} a month against ${money(SEPARATE_MONTHLY)} a month once all three are paid). Enterprise is ${ENT_M} per user a month: <a href="${MAIL}">contact us</a> and we set it up with seat management, 1TB shared team storage, an audit log, priority support, custom templates and export layouts, plus company single sign-on (SSO, coming soon).`],
-  ['Where are my files kept?', 'Your markups save to the cloud so they sync to every device you sign in on. Read the <a href="/privacy.html">privacy policy</a> for the details.'],
+  ['Where are my files kept?', 'Your markups save to the cloud so they sync to every device you sign in on. Read the <a href="https://kalvoe.com/privacy">privacy policy</a> for the details.'],
   ['Can Survey be set up for my company?', 'Yes. We build custom data exports, company markup templates and team roles. <a href="' + MAIL + '">Email us</a> with how your team works.'],
 ];
 
@@ -871,7 +871,7 @@ if (import.meta.url === pathToFileURL(process.argv[1]).href) {
     writeFileSync(f, html);
   }
 
-  const urls = ['/welcome', '/features', '/devices', '/pricing', '/faq', '/use-cases', '/use-with-ai', '/status', '/delete-account', '/whats-new', ...USES.map((u) => '/use-cases/' + u.slug), ...COMPARE.map((c) => '/compare/' + c.slug), '/privacy.html', '/terms.html'];
+  const urls = ['/welcome', '/features', '/devices', '/pricing', '/faq', '/use-cases', '/use-with-ai', '/status', '/delete-account', '/whats-new', ...USES.map((u) => '/use-cases/' + u.slug), ...COMPARE.map((c) => '/compare/' + c.slug)];
   writeFileSync(join(root, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
 ${urls.map((u) => `  <url><loc>${ORIGIN}${u}</loc><lastmod>${TODAY}</lastmod></url>`).join('\n')}
@@ -907,8 +907,8 @@ ${PDF_TOOLS.map((t) => `- [${t.name}](${SUITE_ORIGIN}/tools/${t.id}): ${t.short}
 
 ## Optional
 
-- [Privacy policy](${ORIGIN}/privacy.html)
-- [Terms of service](${ORIGIN}/terms.html)
+- [Privacy policy](${SUITE_ORIGIN}/privacy)
+- [Terms of service](${SUITE_ORIGIN}/terms)
 `);
   console.log('built', Object.keys(out).length, 'pages');
 }

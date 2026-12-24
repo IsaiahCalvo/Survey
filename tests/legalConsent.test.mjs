@@ -23,8 +23,8 @@ test('sign-up needs the agree box and stores the acceptance', () => {
   const modal = read('src/components/AuthModal.jsx');
   assert.match(modal, /if \(!agreedToTerms\)/);
   assert.match(modal, /terms_accepted: termsAcceptance\(\)/);
-  assert.match(modal, /href="\/terms\.html"/);
-  assert.match(modal, /href="\/privacy\.html"/);
+  assert.match(modal, /href="https:\/\/kalvoe\.com\/terms"/);
+  assert.match(modal, /href="https:\/\/kalvoe\.com\/privacy"/);
 });
 
 test('the agent sends nothing until the AI notice is allowed', () => {
