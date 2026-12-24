@@ -294,8 +294,8 @@ Rayon exactly over time.
 
 - **Menu rows:** 13px words, 16px line, 10px side inset, 10px gap between
   icon and words, in every action menu and popover list (Survey's
-  `--menu-font`, `--menu-item-pad-x`, `--menu-item-gap`). Plot's other
-  chrome words stay 12px.
+  `--menu-font`, `--menu-item-pad-x`, `--menu-item-gap`). Every other chrome word is
+  13px too, Plot's as well (KAL-1001).
 - **Save status:** owner 2026-12-08: no separate sync chip or "Saved" word
   in any app, on a desk or a phone. The dot on your own picture is the save
   status, on its edge at 4:30, with a ring of the bar's own fill. A click
@@ -551,7 +551,7 @@ first, in all three repos.
 
 | Thing | Where | Survey | Walkthru | Plot |
 | --- | --- | --- | --- | --- |
-| Share, with Export inside it | Top bar, right side, one button. On a phone, at the foot of the left tool rail, above More (owner 2026-12-08) | Built. Phone: the rail foot, where the hand button was; the hand's choices (Annotate with, Hold to shape) are in More | Built | Built: one Share button, sharing first, then every export (Plot audit, 2026-12-07). At the right end of the tab strip across the top, left of Issue (KAL-908). File's Export… keeps the format picker. |
+| Share, with Export inside it | Top bar, right side, one button. On a phone, at the foot of the left tool rail, above More (owner 2026-12-08) | Built. Phone: the rail foot, where the hand button was; the hand's choices (Annotate with, Hold to shape) are in More | Built | Built. At the right end of the tab strip across the top, left of Issue (KAL-908). File's Export… keeps the format picker. |
 | Pinned tools: show or hide the pinned bar | Top bar, right side, left of Share. The pin icon below. | Built | Built | No pinned tools |
 | Pin a tool | A + at the end of the pinned bar | Built: "Pin a tool" opens a picker of every tool | Built: Survey's own bar and picker (KAL-990), with Walkthru's Node tool in the list | No pinned tools |
 | Your picture and account menu | Only at the bottom left: the foot of Home's rail and the foot of an open document's left rail. Never at the top right, in any app (owner 2026-12-24, KAL-999). | Built | Built | Built |
@@ -566,16 +566,46 @@ first, in all three repos.
 | History | Left rail, at the foot, over your picture. With a panel open, one band across the rail and the panel holds the picture at its left and History at its right. | Built | Built (KAL-999): database triggers write `drawing_history_events` | Built: the steps of this visit, each one a press to go back to |
 | View tools (Page fit, Paper, Grid, Dark pages, Full screen) | The Page fit button on the right rail opens one View card: fit, page layout, then the view buttons | Built: Page fit opens the View card (Fit, Pages, Scroll, then Paper, Thin PDF lines, Page grid, Snapping, Dark pages, Hide marks). Full screen stays on the rail. | Built: Page fit opens the same View card as Survey (Fit, Pages, Scroll, then Paper, Thin PDF lines, Page grid, Dark pages, Hide marks). Snapping shows in it on a phone only. No Full screen. | No view tools |
 
+### The Share menu
+
+One order in all three apps (KAL-1001), a thin line between the groups. An app
+leaves out a row it has no use for, never moves one:
+
+1. Share…
+2. Send to Walkthru, Send to Survey, Send to Plot (never the app you are in)
+3. Export PDF…, Print…, then the app's other files (PowerPoint, Excel, Visio…)
+4. Save to OneDrive…, Save to Google Drive…
+5. Download job file (.kvjob)
+
+The word is "Export", never "Download", but for the job file.
+
+- **Share…** opens Document access: people by email with a role, then guest
+  links with an end date and an optional password.
+- **Send** opens one window: the file, its Project (or New project…), Cancel
+  and Send. It says "Sending…" in the button and shows a failure in the window.
+- **Export PDF…** opens one window: which pages, and Annotated, Flattened or
+  Original where the app has them. It ends with the toast "Exported <file>". A copy
+  with marks on a PDF the person brought is `X-annotated.pdf` (Survey,
+  Walkthru); one with no marks, and every Plot file, is `X.pdf`.
+
+### Dialogs
+
+The cover behind a dialog is plain dark with no blur. The card has one line
+round it, never a line and a ring.
+
 ### Settings
 
 Settings has the same sections, in the same order, in every app: General
-first (Profile, Appearance where the app has it, then the account itself),
-the app's own tool settings next, then Subscription. A section an app does
-not need is left out, not left empty.
+first (Profile, Appearance, then the account itself), the app's own tool
+settings next, then Connected services, Subscription, Company, Crash reports
+and Privacy. A section an app does not need is left out, not left empty. The
+words for Your data and Delete account, and the seven More help rows, are the
+same in all three. With no account the same menu and Settings open from the
+Guest face, with what this device keeps.
 
 | Survey | Walkthru | Plot |
 | --- | --- | --- |
-| General, Annotations, Connected services, Subscription, Company, Crash reports, Privacy | General, Annotations, Nodes, Capture & Audio, Connected services, Subscription | General, Drawing, Connected services. Opens from your picture or the File menu's Settings…. No Subscription: Plot has no plans. |
+| General, Annotations, Connected services, Subscription, Company, Crash reports, Privacy | General, Annotations, Nodes, Capture & Audio, Connected services, Subscription, Company, Crash reports, Privacy | General, Annotations, Connected services, Company, Crash reports, Privacy. Opens from your picture or the File menu's Settings…. No Subscription: Plot has no plans. |
 
 Settings opens as a dialog over Home in every app, 900px wide with one
 fixed height, so it never jumps between sections (KAL-917). Connected
