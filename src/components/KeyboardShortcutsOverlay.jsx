@@ -137,8 +137,8 @@ const KeyboardShortcutsOverlay = () => {
           // black or white words, and looked like no other dialog.
           background: COLORS.background.tertiary,
           color: 'var(--text-1)',
-          outline: 'none',
           borderRadius: BORDERS.radius.dialog,
+          outline: 'none',
           display: 'flex',
           flexDirection: 'column',
           width: 'min(620px, calc(100vw - 32px))',

@@ -232,5 +232,7 @@ test('KAL-435 production text/shape commits and SVG DOM consume canonical identi
     textSource,
     /json = stampAnnotationCreationIdentity\(json, \{ authorId \}\);/,
   );
-  assert.match(viewerSource, /authorId=\{user\?\.id \?\? null\}/);
+  // A file with no account is the device's own, so its text is too (KAL-1001).
+  assert.match(viewerSource, /const markViewerId = deviceHistoryViewerIdRef\.current \?\? user\?\.id \?\? null;/);
+  assert.match(viewerSource, /authorId=\{markViewerId\}/);
 });

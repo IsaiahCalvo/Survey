@@ -287,7 +287,7 @@ export default function MarkupsPanel({
           : filtered
             ? (noMatch ? 'No annotations match your search.' : `${shown.length} of ${rows.length} annotations`)
             : `${rows.length} ${rows.length === 1 ? 'annotation' : 'annotations'}`}
-        {rows.length > 0 && (noMatch ? narrowed : filtered) && (
+        {filtered && rows.length > 0 && (!noMatch || narrowed) && (
           <button type="button" className="markups-panel__clear" onClick={clearFilters}>
             Clear
           </button>
