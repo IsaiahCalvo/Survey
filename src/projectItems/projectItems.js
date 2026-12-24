@@ -183,6 +183,24 @@ export const ITEM_SORTS = Object.freeze([
 
 const STATUS_ORDER = new Map(ITEM_STATUSES.map((s, i) => [s.key, i]));
 
+/* #2611: the picked order of an items list, kept on this device. */
+export const ITEMS_SORT_KEY = 'survey.items.sort';
+const ITEMS_SORTS = ['number', 'title', 'status', 'assignee', 'due'];
+
+export function readItemsSort(storage) {
+  try {
+    const parsed = JSON.parse(storage?.getItem(ITEMS_SORT_KEY) || 'null');
+    if (ITEMS_SORTS.includes(parsed?.key) && (parsed.dir === 'asc' || parsed.dir === 'desc')) {
+      return { key: parsed.key, dir: parsed.dir };
+    }
+  } catch { /* private mode, or not our JSON */ }
+  return { key: 'number', dir: 'desc' };
+}
+
+export function writeItemsSort(storage, { key, dir }) {
+  try { storage?.setItem(ITEMS_SORT_KEY, JSON.stringify({ key, dir })); } catch { /* private mode */ }
+}
+
 /* Newest first by ID is the list's default. Items with no due date or no
    assignee always sort last, both ways. */
 export function sortItems(items, key = 'number', dir = 'desc', { memberName = () => '' } = {}) {

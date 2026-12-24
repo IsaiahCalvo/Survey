@@ -254,6 +254,26 @@ export function writeListView(storage, view) {
   try { storage?.setItem(HOME_VIEW_KEY, JSON.stringify({ density: view.density })); } catch { /* private mode */ }
 }
 
+/* #2611: the order the person picked for the file list, kept on this device
+   like the list size. The same key and words in Walkthru and Plot. `keys`
+   are the sorts this list has now: a saved one that is gone (its flag is
+   off) reads as Last edited, newest first. */
+export const HOME_SORT_KEY = 'kalvoe.home.sort';
+
+export function readHomeSort(storage, keys = HOME_SORTS.map(([key]) => key)) {
+  try {
+    const parsed = JSON.parse(storage?.getItem(HOME_SORT_KEY) || 'null');
+    if (keys.includes(parsed?.key) && (parsed.dir === 'asc' || parsed.dir === 'desc')) {
+      return { key: parsed.key, dir: parsed.dir };
+    }
+  } catch { /* private mode, or not our JSON */ }
+  return { key: 'edited', dir: 'desc' };
+}
+
+export function writeHomeSort(storage, { key, dir }) {
+  try { storage?.setItem(HOME_SORT_KEY, JSON.stringify({ key, dir })); } catch { /* private mode */ }
+}
+
 /* KAL-907 round 3 (Dec 16): the rail's Documents fold. All files, Shared by
    me, Shared with me and the Labels group fold under the Documents row,
    folded by default, remembered per device. It opens by itself when a shared

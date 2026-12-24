@@ -5,7 +5,7 @@ import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import {
   allTags, firstSortDir, hasTag, homeLedgerColumns, homeViewCounts, inHomeView, matchesHomeSearch,
-  parseTagInput, readListView, relativeTime, sortHomeRows, tagCounts, writeListView,
+  parseTagInput, readHomeSort, readListView, relativeTime, sortHomeRows, tagCounts, writeHomeSort, writeListView,
 } from '../src/home/homeLibrary.js';
 import { FEATURE_FLAGS } from '../src/featureFlags.js';
 
@@ -106,6 +106,24 @@ test('list size is remembered on this device', () => {
   assert.equal(readListView(storage).density, 'tiles');
   store.set('survey.home.listView', '{"density":"huge"}');
   assert.equal(readListView(storage).density, 'medium');
+});
+
+test('the picked order is remembered on this device (#2611)', () => {
+  const store = new Map();
+  const storage = { getItem: (k) => store.get(k) ?? null, setItem: (k, v) => store.set(k, v) };
+  const newest = { key: 'edited', dir: 'desc' };
+  assert.deepEqual(readHomeSort(storage), newest);
+  writeHomeSort(storage, { key: 'name', dir: 'asc' });
+  assert.deepEqual(readHomeSort(storage), { key: 'name', dir: 'asc' });
+  // A sort this list no longer offers (its flag is off) is not used.
+  assert.deepEqual(readHomeSort(storage, ['edited', 'size']), newest);
+  writeHomeSort(storage, { key: 'sheet', dir: 'asc' });
+  assert.deepEqual(readHomeSort(storage), newest);
+  assert.deepEqual(readHomeSort(storage, ['edited', 'sheet']), { key: 'sheet', dir: 'asc' });
+  for (const bad of ['{', 'null', '{"key":"name","dir":"up"}']) {
+    store.set('kalvoe.home.sort', bad);
+    assert.deepEqual(readHomeSort(storage), newest);
+  }
 });
 
 test('flags and migration: each Home extra has its own flag and a row, stable since Dec 7', () => {
