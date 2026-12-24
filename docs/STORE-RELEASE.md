@@ -90,7 +90,7 @@ Pictures are in the project's files under `store/survey/`:
 | Icon | 512x512 | in the build (`ios/App/App/Assets.xcassets`) |
 | Feature graphic | 1024x500 | none |
 | Phone shots | 1080x1920, 2 to 8 | iPhone 6.9", 1320x2868, and 6.3", 1206x2622 |
-| Tablet shots | 1920x1200 and 2560x1600 | iPad 13", 2064x2752 |
+| Tablet shots | 7" 1200x1920, 10" 1600x2560 | iPad 13", 2064x2752 |
 
 Play turns down a shot whose long side is more than twice the short side.
 
