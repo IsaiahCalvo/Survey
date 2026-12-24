@@ -19,7 +19,8 @@
  * A chord is written lowercase, joined by '+': modifiers first ('mod' is Cmd
  * on a Mac and Ctrl elsewhere; 'shift'; 'alt'), then the key ('f', '0', '[',
  * '?' — Shift+/ on most layouts — or a name: 'space', 'enter', 'escape',
- * 'delete', 'backspace', 'arrows', 'click', 'drag').
+ * 'delete', 'backspace', 'arrows', 'left', 'right', 'up', 'down', 'f3',
+ * 'click', 'drag', 'wheel').
  */
 import { TOOL_SHORTCUTS } from './toolShortcuts.js';
 import { isFeatureOn } from '../featureFlags.js';
@@ -52,6 +53,7 @@ export const SHORTCUT_SECTIONS = [
     items: [
       { chords: ['mod+='], label: 'Zoom in' },
       { chords: ['mod+-'], label: 'Zoom out' },
+      { chords: ['mod+wheel'], label: 'Zoom at the pointer' },
       { chords: ['mod+0'], label: 'Fit page' },
       { chords: ['mod+1'], label: 'Fit width' },
       // Nightly ('focus-mode'): shown only while the flag is on.
@@ -69,6 +71,9 @@ export const SHORTCUT_SECTIONS = [
       // Launch polish 2026-11-02: first / last page, gliding.
       { chords: ['home'], label: 'First page' },
       { chords: ['end'], label: 'Last page' },
+      { chords: ['left', 'shift+up'], label: 'Previous page (with nothing picked)', flag: 'page-turn-keys' },
+      { chords: ['right', 'shift+down'], label: 'Next page (with nothing picked)', flag: 'page-turn-keys' },
+      { chords: ['shift+left', 'shift+right'], label: 'Previous or next sheet of a project (with nothing picked)', flag: 'sheet-set-view' },
       // Owner 2026-10-22: snapping had no switch anyone could find.
       { chords: ['shift+s'], label: 'Turn snapping on or off' },
     ],
@@ -77,8 +82,8 @@ export const SHORTCUT_SECTIONS = [
     title: 'Search',
     items: [
       { chords: ['mod+f'], label: 'Search text' },
-      { chords: ['enter', 'mod+g'], label: 'Next match' },
-      { chords: ['shift+enter', 'mod+shift+g'], label: 'Previous match' },
+      { chords: ['enter', 'mod+g', 'f3'], label: 'Next match' },
+      { chords: ['shift+enter', 'mod+shift+g', 'shift+f3'], label: 'Previous match' },
     ],
   },
   {
@@ -86,15 +91,21 @@ export const SHORTCUT_SECTIONS = [
     items: [
       { chords: ['mod+z'], label: 'Undo' },
       { chords: ['mod+shift+z', 'mod+y'], label: 'Redo' },
+      { chords: ['mod+a'], label: 'Select every mark on the page' },
       { chords: ['mod+c'], label: 'Copy' },
       { chords: ['mod+x'], label: 'Cut' },
       { chords: ['mod+v'], label: 'Paste at the pointer' },
+      { chords: ['mod+shift+v'], label: 'Paste in place', flag: 'paste-in-place-key' },
       { chords: ['mod+d'], label: 'Duplicate' },
       // Visio: let go with the key still down and a copy lands there.
       { chords: ['mod+drag'], label: 'Drag a copy' },
       { chords: ['delete', 'backspace'], label: 'Delete' },
       { chords: ['arrows'], label: 'Nudge' },
       { chords: ['shift+arrows'], label: 'Nudge 10×' },
+      { chords: ['mod+left', 'mod+right'], label: 'Turn 1° left or right', flag: 'turn-scale-keys' },
+      { chords: ['mod+shift+left', 'mod+shift+right'], label: 'Turn 5° left or right', flag: 'turn-scale-keys' },
+      { chords: ['mod+up'], label: 'Make 10% bigger', flag: 'turn-scale-keys' },
+      { chords: ['mod+down'], label: 'Make 10% smaller', flag: 'turn-scale-keys' },
       { chords: ['mod+]'], label: 'Bring forward' },
       { chords: ['mod+shift+]'], label: 'Bring to front' },
       { chords: ['mod+['], label: 'Send backward' },
@@ -110,6 +121,7 @@ export const SHORTCUT_SECTIONS = [
       // UX: was "Cycle Window, Crossing, and Fence" — Space has toggled only
       // Window and Crossing (for the box and the lasso alike) since Fence left.
       { chords: ['space'], label: 'While dragging: switch Window / Crossing' },
+      { chords: ['mod+drag'], label: 'From an empty spot: pick with a lasso', flag: 'ctrl-lasso' },
       { chords: ['alt+drag'], label: 'Move, resize or turn without snapping' },
     ],
   },
@@ -127,6 +139,8 @@ export const SHORTCUT_SECTIONS = [
       { chords: ['alt+shift+l'], label: 'Length', flag: 'measure-keys' },
       { chords: ['alt+shift+p'], label: 'Perimeter', flag: 'measure-keys' },
       { chords: ['alt+shift+a'], label: 'Area', flag: 'measure-keys' },
+      { chords: ['alt+shift+q'], label: 'Polylength', flag: 'measure-depth' },
+      { chords: ['alt+shift+v'], label: 'Volume', flag: 'measure-depth' },
     ],
   },
   {
@@ -160,6 +174,8 @@ export const SHORTCUT_SECTIONS = [
       // Nightly ('tab-keys'): shown only while the flag is on.
       { chords: ['alt+shift+]'], label: 'Next open document', flag: 'tab-keys' },
       { chords: ['alt+shift+['], label: 'Previous open document', flag: 'tab-keys' },
+      { chords: ['alt+o'], label: 'Next version of this document', flag: 'drawboard-keys' },
+      { chords: ['alt+u'], label: 'Previous version of this document', flag: 'drawboard-keys' },
     ],
   },
   {
@@ -182,12 +198,17 @@ const NAMED_KEYS = {
   delete: 'Delete',
   backspace: 'Backspace',
   arrows: 'Arrow keys',
+  left: 'Left',
+  right: 'Right',
+  up: 'Up',
+  down: 'Down',
   pageup: 'Page Up',
   pagedown: 'Page Down',
   home: 'Home',
   end: 'End',
   click: 'Click',
   drag: 'Drag',
+  wheel: 'Wheel',
   'right-drag': 'Right-drag',
   '=': '+',
 };
