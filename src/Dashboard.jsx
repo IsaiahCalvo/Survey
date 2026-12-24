@@ -24,8 +24,7 @@ import { forwardRef, useCallback, useEffect, useImperativeHandle, useLayoutEffec
 import SurveyHub from './home/SurveyHub';
 import SuiteImportModal from './home/SuiteImportModal.jsx';
 import NewDocumentDialog from './home/NewDocumentDialog.jsx';
-import DialogCard from './components/DialogCard.jsx';
-import ValueSelect from './components/ValueSelect.jsx';
+import SuiteSendDialog from './components/SuiteSendDialog.jsx';
 import CreateProjectModal from './home/CreateProjectModal';
 import { isRawError } from './utils/plainRequestError.js';
 import { DOCUMENT_NAME_MAX, DOCUMENT_NAME_TOO_LONG, renamedDocumentName } from './home/documentNameRules.js';
@@ -2445,7 +2444,6 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
   const [suiteGoogleOpen, setSuiteGoogleOpen] = useState(false);
   const [suiteBlankProject, setSuiteBlankProject] = useState(null);
   const [suiteSend, setSuiteSend] = useState(null);
-  const [suiteSendProjectId, setSuiteSendProjectId] = useState('');
   const [walkthruTargetProject, setWalkthruTargetProject] = useState(null);
   const [suiteOn] = useState(() => { try { return isFeatureOn('suite'); } catch { return false; } });
   const sendWalkthruWalk = async ({ walk, template, moduleId, categoryFor, links = [], project = walkthruTargetProject }) => {
@@ -2691,11 +2689,12 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
   };
 
   const transferSending = useRef(false);
-  const sendProjectTransfer = async (project, targetApp, { originalFile = null, documentId = null, standalone = false } = {}) => {
-    if (!project?.id || !user?.id || transferSending.current) return;
+  const sendProjectTransfer = async (project, targetApp, { originalFile = null, documentId = null, standalone = false, inWindow = false, makeProject = null } = {}) => {
+    if ((!project?.id && !makeProject) || !user?.id || transferSending.current) return null;
     transferSending.current = true;
     const app = targetApp === 'plot' ? 'Plot' : 'Walkthru';
-    showToast(`Preparing the project for ${app}…`, 'info');
+    // The Send window says "Sending…" itself, and shows what went wrong.
+    if (!inWindow) showToast(`Preparing the project for ${app}…`, 'info');
     // Survey stays open: the other app opens in a new tab (#2484). The tab is
     // opened now, inside the click, so the upload's wait can't get it blocked.
     try {
@@ -2704,8 +2703,9 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
         kind: isElectronApp() ? 'desktop' : isNativeApp() ? 'phone' : 'web',
         appName: app,
         notify: (message, options) => showToast(message, 'success', options),
-        upload: () => buildAndUploadTransfer(project, targetApp, { originalFile, documentId, standalone }),
+        upload: async () => buildAndUploadTransfer(project || await makeProject(), targetApp, { originalFile, documentId, standalone }),
       });
+      return { done: true };
     } catch (error) {
       // Part of the send is loaded on first use; offline that load failed with
       // the file's web address in the message (#2533).
@@ -2713,9 +2713,11 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
       const offline = partMissing
         ? !(await canReachServer(import.meta.env.VITE_SUPABASE_URL))
         : isNetworkFailure(error);
-      showToast(offline ? `You're offline. Sending to ${app} needs a connection.`
+      const problem = offline ? `You're offline. Sending to ${app} needs a connection.`
         : partMissing ? 'Part of Survey could not load. Reload the page and try again.'
-        : error.message || `Could not send the project to ${app}.`, 'error');
+        : error.message || `Could not send the project to ${app}.`;
+      if (!inWindow) showToast(problem, 'error');
+      return { problem };
     } finally {
       transferSending.current = false;
     }
@@ -2810,13 +2812,39 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
     }
     const { data, error } = await supabase.rpc('plot_my_projects');
     if (error) {
-      showToast('Could not load shared projects.', 'error');
+      showToast('Could not load projects.', 'error');
       return;
     }
     const choices = (data || []).filter((row) => ['owner', 'editor'].includes(row.role))
       .map((row) => ({ id: row.project_id, name: row.name }));
-    setSuiteSendProjectId('');
     setSuiteSend({ document, app, choices });
+  };
+  // Send in the Send window. A new project is made as part of the send, so the
+  // other app's tab still opens inside the click.
+  const suiteSendShown = useRef(null);
+  suiteSendShown.current = suiteSend;
+  const sendFromWindow = async ({ projectId, newName }) => {
+    const sent = suiteSend;
+    let project = sent.choices.find((choice) => choice.id === projectId) || null;
+    if (!project && projectId) project = supabaseProjects?.find((row) => row.id === projectId) || null;
+    let made = null;
+    let makeProject = null;
+    if (!project) {
+      const name = cleanProjectName(newName);
+      const check = canCreateProject(myRowCount(supabaseProjects));
+      const refused = projectNameProblem(name) || (check.allowed ? null : check.reason)
+        || (hasNameConflict([...(supabaseProjects || []), ...sent.choices], name, { getName: (row) => cleanProjectName(row?.name) }) ? PROJECT_NAME_TAKEN : null);
+      if (refused) return { problem: refused };
+      makeProject = async () => {
+        const row = await createSupabaseProject({ id: crypto.randomUUID(), name });
+        made = { id: row.id, name: row.name };
+        return row;
+      };
+    }
+    const result = await sendProjectTransfer(project, sent.app, { documentId: sent.document.id, standalone: true, inWindow: true, makeProject });
+    // The window was closed while it ran: a toast says what went wrong instead.
+    if (result?.problem && suiteSendShown.current !== sent) showToast(result.problem, 'error');
+    return { ...(result || { problem: 'Another send is still running. Try again in a moment.' }), project: made };
   };
 
   const sendBackToPlot = (project) => {
@@ -4361,23 +4389,13 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
   return (
     <>
       {suiteSend && (
-        <DialogCard
-          atRoot
-          zIndex={6500}
-          title={suiteSend.app === 'plot' ? 'Send to Plot' : 'Send to Walkthru'}
-          message={suiteSend.document.name}
+        <SuiteSendDialog
+          appName={suiteSend.app === 'plot' ? 'Plot' : 'Walkthru'}
+          fileName={suiteSend.document.name}
+          projects={suiteSend.choices}
+          onSend={sendFromWindow}
           onClose={() => setSuiteSend(null)}
-          footer={<button type="button" className="hub-btn hub-btn--primary" disabled={!suiteSendProjectId} onClick={() => {
-            const project = suiteSend.choices.find((choice) => choice.id === suiteSendProjectId);
-            if (!project) return;
-            setSuiteSend(null);
-            void sendProjectTransfer(project, suiteSend.app, { documentId: suiteSend.document.id, standalone: true });
-          }}>Send document</button>}
-        >
-          {suiteSend.choices.length ? (
-            <ValueSelect label="Shared project" placeholder="Choose a shared project" options={suiteSend.choices.map((project) => ({ value: project.id, label: project.name }))} value={suiteSendProjectId} onChange={setSuiteSendProjectId} />
-          ) : <p>Create a shared project in Survey before sending this document.</p>}
-        </DialogCard>
+        />
       )}
       {suiteBlankProject && (
         <NewDocumentDialog
