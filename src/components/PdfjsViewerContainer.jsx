@@ -7848,6 +7848,10 @@ const PdfjsViewerContainer = forwardRef(function PdfjsViewerContainer({
         [data-space-pan='armed'] *:where(:not([data-pan-source='tool'] svg[data-svg-annotation-layer] :is([data-resize-handle], [data-handle-hit-pad], [data-rotation-handle], [data-rotation-handle] *, [data-callout-handle-overlay] :is([data-callout-part='knee'], [data-callout-part='arrowTip'])))) { cursor: grab !important; }
         /* Pan opens links on a click, so a link shows the hand (utils/linkClickPolicy.js). */
         [data-space-pan='armed'] :is([data-text-markup-link], [data-pdfjs-link-layer] a) { cursor: pointer !important; }
+        /* Under the Pan tool a click goes into a form field, so it shows the
+           text cursor, and the hand on a box, button or list (KAL-1001). */
+        [data-space-pan='armed'][data-pan-source='tool'] .pdfjsFormLayer section :is(input, textarea) { cursor: text !important; }
+        [data-space-pan='armed'][data-pan-source='tool'] .pdfjsFormLayer section :is(select, input[type='checkbox'], input[type='radio'], input[type='button'], a, button) { cursor: pointer !important; }
         [data-space-pan='dragging'], [data-space-pan='dragging'] * { cursor: grabbing !important; }
         /* docs/GESTURE-CONTRACT.md P7: with Pan (or Space) a press-drag pans and
            selects nothing, except under Pan once a mouse / pen has rested on

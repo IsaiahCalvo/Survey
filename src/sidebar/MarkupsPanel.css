@@ -261,7 +261,7 @@
   display: none;
 }
 
-.markups-panel__clear {
+.markups-panel__search-clear {
   flex: none;
   display: inline-grid;
   place-items: center;
@@ -276,6 +276,6 @@
   transition: opacity var(--motion-state) var(--ease-state, ease-out);
 }
 
-.markups-panel__clear:hover {
+.markups-panel__search-clear:hover {
   opacity: 1;
 }

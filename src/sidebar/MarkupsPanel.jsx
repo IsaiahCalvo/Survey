@@ -182,7 +182,7 @@ export default function MarkupsPanel({
             aria-label="Search annotations"
           />
           {query && (
-            <button type="button" className="markups-panel__clear" onClick={(e) => { setQuery(''); e.currentTarget.parentElement.querySelector('input')?.focus(); }} aria-label="Clear search" {...tip('Clear search', 'below')}>
+            <button type="button" className="markups-panel__search-clear" onClick={(e) => { setQuery(''); e.currentTarget.parentElement.querySelector('input')?.focus(); }} aria-label="Clear search" {...tip('Clear search', 'below')}>
               <Icon name="close" size={14} color="var(--text-3)" />
             </button>
           )}

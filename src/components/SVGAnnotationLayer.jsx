@@ -7244,7 +7244,9 @@ const SVGAnnotationLayerBody = memo(({
     // its whole box, so only the glow takes this geometry.
     const cloudGlowGeometry = cloudRenderGeometry
       || (objTypeForEdit === 'textbox' && !isBeingEdited ? markBorderCloudGeometry(renderObj) : null);
-    const cloudGlowVisible = !!cloudGlowGeometry && (annotationIsHovered || annotationIsSelected);
+    // KAL-1001: a cloud picked on its own shows its handles only, as every other
+    // shape does. annotationIsHovered also covers a group pick.
+    const cloudGlowVisible = !!cloudGlowGeometry && annotationIsHovered;
     // UX 2026-09-10 (round 4, defect 4): painting the glow UNDER the ink is
     // only safe while the ink is opaque. At the app's translucent cloud stroke
     // (rgba alpha 0.5) the 0.666-opacity blue showed straight THROUGH the

@@ -40668,7 +40668,7 @@ ${pageBlocks}
               {pdfLoadFailedOffline
                 ? `This document isn’t kept on this device, so it needs a connection to open. Try again when you’re back online.${!isFeatureOn('offline-docs') ? '' : window.electronAPI ? ' Once you’ve opened it on this computer, it opens with no signal too.' : ' Next time, use Make available offline to open it with no signal.'}`
                 : pdfLoadError.kind === 'locked'
-                  ? 'Type its password to open it. The file keeps its password.'
+                  ? 'Type its password to open it. The file keeps its password unless you change its pages.'
                 : pdfLoadError.kind === 'missing'
                   ? 'Survey can’t find this file. It may have been deleted, or you may no longer have access to it.'
                 : pdfLoadError.kind === 'pdfjs'

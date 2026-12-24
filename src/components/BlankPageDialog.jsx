@@ -32,7 +32,6 @@ export default function BlankPageDialog({ pageNumber, onAdd, onClose }) {
   return (
     <DialogCard
       atRoot
-      zIndex={30000}
       as="form"
       title="Add blank page"
       onClose={onClose}
@@ -41,7 +40,7 @@ export default function BlankPageDialog({ pageNumber, onAdd, onClose }) {
       footer={(
         <>
           <button type="button" className="hub-btn dialog-touch-pad" onClick={onClose}>Cancel</button>
-          <button type="submit" className="hub-btn hub-btn--primary dialog-touch-pad">Add</button>
+          <button type="submit" className="hub-btn hub-btn--primary dialog-touch-pad">Add page</button>
         </>
       )}
     >
