@@ -164,6 +164,20 @@ test('"Add Intercom to this Module": one new empty Category, in modules and spac
   assert.equal(withCategoryAdded([both], 't2', 'm', 'Camera', 'x'), null);
 });
 
+test('a Template with no Module gets a Devices Module with its first Category (KAL-1005)', () => {
+  for (const empty of [{ id: 't3', modules: [], spaces: [] }, { id: 't3' }]) {
+    assert.equal(canAddToModule('Camera', empty, null), true);
+    const out = withCategoryAdded([template, empty], 't3', null, 'Camera', 'c-new');
+    assert.equal(out.templates[1].modules.length, 1);
+    assert.equal(out.templates[1].modules[0].name, 'Devices');
+    assert.deepEqual(out.templates[1].modules[0].categories, [{ id: 'c-new', name: 'Camera', checklist: [] }]);
+    assert.deepEqual(out.templates[1].spaces, out.templates[1].modules);
+    assert.equal(canAddToModule('Door', out.templates[1], out.templates[1].modules[0].id), true);
+  }
+  assert.equal(canAddToModule('Intercom', template, null), false);
+  assert.equal(withCategoryAdded([template], template.id, null, 'Intercom', 'x'), null);
+});
+
 test('after a Category is added, choices already made are kept and the new row is linked', () => {
   const rows = [{ nodeTypeId: 'a', suggested: 'c-door' }, { nodeTypeId: 'b', suggested: null }, { nodeTypeId: 'c', suggested: 'c-cam' }];
   const prev = { a: null, b: null, c: 'gone' };

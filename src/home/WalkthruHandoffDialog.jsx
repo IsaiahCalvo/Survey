@@ -23,7 +23,7 @@ import { summarizeWalkPreview } from '../suite/walkthruHandoff.js';
 import { deviceCounts, matchTypes, templateCategories } from '../suite/templateRule.js';
 import { formatDuration } from '../suite/projectWalks.js';
 import {
-  canAddToModule, categoryForPicks, keepPicks, linkedRows, linkRows, linksToSave,
+  FIRST_MODULE_NAME, canAddToModule, categoryForPicks, keepPicks, linkedRows, linkRows, linksToSave,
   startingPicks, templatesNeedLinking,
 } from '../suite/categoryLinks.js';
 import '../components/PdfToolsDialog.css';
@@ -250,7 +250,7 @@ export default function WalkthruHandoffDialog({
   const walkOptions = (Array.isArray(walks) ? walks : []).map((w) => ({ value: w.id, label: w.name || 'Untitled walk', detail: w.address || undefined }));
   const templateOptions = allTemplates.map((t) => ({ value: t.id, label: t.name || 'Untitled template' }));
   const moduleOptions = modules.map((m) => ({ value: m.id, label: m.name || 'Module' }));
-  const moduleName = moduleOptions.find((m) => m.value === moduleId)?.label;
+  const moduleName = moduleOptions.find((m) => m.value === moduleId)?.label || FIRST_MODULE_NAME;
   const linkOptions = [
     ...entries.map(({ category, moduleId: inModule }) => ({
       value: category.id, label: category.name,

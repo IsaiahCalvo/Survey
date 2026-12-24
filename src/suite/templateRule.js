@@ -12,7 +12,7 @@
 // A device that finds none waits (walkthruHandoff.js isWaitingMarker).
 //
 // Pure, so the Node tests run it as it is.
-import { isWaitingMarker, singularizeCategoryName } from './walkthruHandoff.js';
+import { WAITING_MODULE_ID, isWaitingMarker, singularizeCategoryName } from './walkthruHandoff.js';
 
 const clean = (value) => (typeof value === 'string' && value.trim() ? value.trim() : null);
 const lower = (value) => (clean(value) || '').toLowerCase();
@@ -287,12 +287,16 @@ export function saveProjectLinks(projectId, links, storage = browserStorage()) {
   } catch { /* a full store only means the person is asked again */ }
 }
 
-/** The Module to open a Template on: its first one that has devices here, else its first. */
+/**
+ * The Module to open a Template on: its first one that has devices here, else
+ * its first. A Template with no Module opens on the devices that wait.
+ */
 export function moduleToOpen(template, markers, options) {
   const all = { ...markers, ...connectWaiting(markers, template, options) };
   const used = new Set(Object.values(all).map((marker) => marker?.moduleId).filter(Boolean).map(String));
   const modules = template?.modules || template?.spaces || [];
-  return (modules.find((mod) => used.has(String(mod?.id))) || modules[0])?.id || null;
+  return (modules.find((mod) => used.has(String(mod?.id))) || modules[0])?.id
+    || (Object.values(markers || {}).some(waits) ? WAITING_MODULE_ID : null);
 }
 
 /** "5 devices wait for a Category: Network drop", or '' when none wait. */
