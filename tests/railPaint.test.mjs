@@ -29,6 +29,7 @@ const HOME = `
     <i data-box="10 50 6 6" style="background-color: rgb(139, 101, 0)"></i>
     <label data-box="10 70 200 30"><svg data-box="14 76 16 16" style="position: absolute"><path d="M1 1h9"></path></svg><input data-box="10 70 200 30" style="background-color: rgb(255, 255, 255); font-size: 13px; padding: 0 0 0 24px; border: 0 solid" placeholder="Search documents" value="secret job"></label>
     <span data-box="10 110 40 14" style="text-transform: capitalize"> pro </span>
+    <button data-box="10 130 100 30" style="overflow-x: hidden"><em data-box="20 138 180 14">A long drawing name</em></button>
   </aside>`;
 
 // A small browser: jsdom lays nothing out, so each thing says its own box (x y w h).
@@ -108,6 +109,15 @@ test('a kept drawing has the gold, the hint in a search box under its icon, and 
   assert.ok(at((item) => item.v === 'Search documents') >= 0);
   assert.ok(!text.includes('secret job'));
   assert.equal(items.find((item) => item.v === 'pro').u, 'capitalize');
+});
+
+test('a long name is cut where its tab cuts it, from the first frame', () => {
+  const { window } = browser({ body: HOME });
+  assert.equal(window.railPaint.keep('home'), true);
+  const { items } = JSON.parse(window.localStorage.getItem(KEY.replace(':doc:', ':home:'))).regions[0];
+  const name = items.find((item) => item.v === 'A long drawing name');
+  assert.deepEqual([name.x, name.w, name.cut], [20, 90, 1]);
+  assert.equal(items.find((item) => item.v === 'pro').cut, undefined);
 });
 
 test('a start paints the drawing before the app is there, and the real rail takes its place', async () => {

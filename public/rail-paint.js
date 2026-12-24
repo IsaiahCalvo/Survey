@@ -144,6 +144,10 @@
       if (dim < 1) word.o = dim;
       items.push(word);
     }
+    function clipOf(at) {
+      for (; at && at !== el; at = at.parentElement) if (/hidden|clip|auto|scroll/.test(window.getComputedStyle(at).overflowX)) return at.getBoundingClientRect();
+      return null;
+    }
     // An empty box's hint ("Search documents"). What someone typed is never kept.
     function hint(box, look, node, dim) {
       var left = box.left + parseFloat(look.borderLeftWidth) + parseFloat(look.paddingLeft);
@@ -166,6 +170,12 @@
         var own = node.parentElement.getBoundingClientRect();
         var cut = line.width > own.width + 1 && own.width > 0;
         if (cut) line = { left: own.left, right: own.right, top: line.top, bottom: line.bottom, width: own.width, height: line.height };
+        // A long name in a tab: the box that cuts it stands further out.
+        var clip = clipOf(node.parentElement);
+        if (clip && line.right > clip.right + 1) {
+          cut = true;
+          line = { left: line.left, right: clip.right, top: line.top, bottom: line.bottom, width: clip.right - line.left, height: line.height };
+        }
         if (!inside(line)) return;
         var ink = window.getComputedStyle(node.parentElement);
         write(words, line, ink, ink.color, dim, node, cut);
@@ -445,9 +455,8 @@
     var ground = null;
     if (cover) {
       ground = document.createElement('div');
-      // The suite's ground (SUITE-RULES, "The colours") until the app's own styles are there.
-      var own = window.getComputedStyle(document.body).backgroundColor;
-      ground.style.cssText = 'position:absolute;inset:' + under + 'px 0 0;background:' + (clear(own) ? (theme() === 'light' ? '#f4f4f6' : '#131315') : own);
+      // The suite's ground (SUITE-RULES, "The colours"): what stands round a page in all three apps.
+      ground.style.cssText = 'position:absolute;inset:' + under + 'px 0 0;background:' + (theme() === 'light' ? '#f4f4f6' : '#131315');
       el.insertBefore(ground, el.firstChild);
     }
     document.body.appendChild(el);
