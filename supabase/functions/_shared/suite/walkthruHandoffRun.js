@@ -885,7 +885,7 @@ export async function sendWalkToProject({
       }
     }
     const doc = await addPdfToProject(file, name, floor);
-    if (!doc?.id) throw new Error(`Could not add "${name}" to the Project.`);
+    if (!doc?.id) throw new Error(`Could not add "${name}".`);
 
     if (hasNodes || hasPageLocations || hasMarkups || plotPages.length) {
       const handle = await openDoc(doc.id);
