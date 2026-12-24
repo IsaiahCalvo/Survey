@@ -18,12 +18,12 @@ const YDOC_PROVIDER_SOURCE = readFileSync(
 
 test('KAL-436: mode, template, and category transitions do not reset the open PDF', () => {
   const templateHandler = PDF_VIEWER_SOURCE.match(
-    /const enterSurveyTemplateVersion = useCallback\(\(template\) => \{([\s\S]*?)\n  \}, \[\]\);/,
+    /const enterSurveyTemplateVersion = useCallback\(\(template\) => \{([\s\S]*?)\n  \}, \[pdfFile\?\.projectId\]\);/,
   )?.[1] || '';
   assert.match(templateHandler, /setSelectedTemplate\(template\)/);
   assert.match(templateHandler, /setSelectedModuleId\(firstModuleId\)/);
   assert.match(templateHandler, /setSelectedCategoryId\(null\)/);
-  assert.match(templateHandler, /setActiveTool\('survey-marker'\)/);
+  assert.match(templateHandler, /setActiveTool\(surveyOpensToLookRef\.current \? 'select' : 'survey-marker'\)/);
   assert.doesNotMatch(templateHandler, /setPdfDoc|setAnnotationsByPage|clearExcelSyncCheckpoint/);
 
   const resetEffect = PDF_VIEWER_SOURCE.match(

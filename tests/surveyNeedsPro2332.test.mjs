@@ -29,8 +29,9 @@ test('store apps: no upgrade words and no plans link', () => {
 
 test('the viewer, the desktop rail and the phone dock keep Survey shut on Free', () => {
   const viewer = read('../src/PDFViewer.jsx');
-  // Free opens Survey only on a walk a Pro account shared to it (#2226, sharedWalkOnFree2226.test.mjs).
-  assert.match(viewer, /if \(!features\?\.advancedSurvey && !sharedWalkOpenRef\.current\) \{\s*showSurveyNeedsPro\(\);\s*return;/);
+  // Free opens Survey only on a walk a Pro account shared to it (#2226, sharedWalkOnFree2226.test.mjs),
+  // or to look at devices that wait for a Category (KAL-1005, waitingDevices1005.test.mjs).
+  assert.match(viewer, /if \(!features\?\.advancedSurvey && !sharedWalkOpenRef\.current && !waitingOnlyRef\.current\) \{\s*showSurveyNeedsPro\(\);\s*return;/);
   const rail = read('../src/SurveySpacesRail.jsx');
   assert.match(rail, /if \(isSurveyPanelCollapsed && !showSurveyPanel && !features\?\.advancedSurvey\) \{\s*handleSurveyToggle\(\);\s*return;\s*\}\s*setRailIconHover\(null\);/);
   const shell = read('../src/AppShell.jsx');
