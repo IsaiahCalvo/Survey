@@ -57,8 +57,8 @@ test('KAL-1001: PostgreSQL holds a locked Plot job still and keeps an archived o
       ${migration('20261203060000_plot_save_job_base_revision')}
       ${migration('20261203070000_plot_kal_581_files')}
       ${migration('20261204000000_plot_r2_exact_upload_bytes')}
-      ${migration('20261224163000_plot_kal_1001_lock_and_archive')}
-      ${migration('20261224163000_plot_kal_1001_lock_and_archive')}
+      ${migration('20261224120430_plot_kal_1001_lock_and_archive')}
+      ${migration('20261224120430_plot_kal_1001_lock_and_archive')}
     `);
     assert.equal(as(SHARER, save('A', 'r1')), 'A');
 
