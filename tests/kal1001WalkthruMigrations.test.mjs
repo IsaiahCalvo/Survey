@@ -1,4 +1,4 @@
-// KAL-1001 (20261224160000, 20261224160100): Category Types and a true "Last
+// KAL-1001 (20261224170000, 20261224170100): Category Types and a true "Last
 // edited" for walkthroughs, in a disposable local Postgres.
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -10,8 +10,8 @@ import { spawnSync } from 'node:child_process';
 const root = resolve(import.meta.dirname, '..');
 const read = (name) => readFileSync(join(root, 'supabase/migrations', name), 'utf8');
 const lock = read('20261224131000_walkthru_kal_1001_document_lock.sql');
-const types = read('20261224160000_walkthru_kal_1001_category_types.sql');
-const edited = read('20261224160100_walkthru_kal_1001_last_edited.sql');
+const types = read('20261224170000_walkthru_kal_1001_category_types.sql');
+const edited = read('20261224170100_walkthru_kal_1001_last_edited.sql');
 const pgBinDirs = ['/usr/lib/postgresql/17/bin', '/usr/lib/postgresql/16/bin', '/usr/lib/postgresql/15/bin']
   .filter((dir) => existsSync(join(dir, 'initdb')));
 const env = { ...process.env, LC_ALL: 'C', LANG: 'C', PATH: [...pgBinDirs, process.env.PATH].join(':') };
