@@ -163,6 +163,15 @@ function diag(line) {
     }
   };
 
+  const overOpenWindow = (target) => [...document.querySelectorAll('[role="dialog"], [role="alertdialog"]')].some((dialog) => (
+    !dialog.closest('[data-motion-state="closing"], [aria-hidden="true"], [inert]')
+    && (dialog.contains(target) || (dialog.getAttribute('aria-modal') === 'true' && dialog.getClientRects().length > 0))
+  ));
+  let pressedOverWindow = false;
+  window.addEventListener('pointerdown', (e) => {
+    pressedOverWindow = (e.button === 2 || e.ctrlKey) && overOpenWindow(e.target);
+  }, true);
+
   const captureListener = (e) => {
     // 2026-04-25 — Unconditional ENTRY log so we ALWAYS know the
     // dispatcher fired, even if logEvent or downstream code throws.
@@ -216,10 +225,8 @@ function diag(line) {
     // A window over the page (Keyboard shortcuts, Settings, any dialog) blocks
     // what is behind it: a right-click on it or on its dimmed backdrop opened
     // the page menu on top, with Delete page in it.
-    if ([...document.querySelectorAll('[role="dialog"], [role="alertdialog"]')].some((dialog) => (
-      !dialog.closest('[data-motion-state="closing"], [aria-hidden="true"], [inert]')
-      && (dialog.contains(e.target) || (dialog.getAttribute('aria-modal') === 'true' && dialog.getClientRects().length > 0))
-    ))) {
+    // A press on the backdrop may close the window before this event comes.
+    if (pressedOverWindow || overOpenWindow(e.target)) {
       diag('[CTXDIAG] skipped — a window is open');
       return;
     }
