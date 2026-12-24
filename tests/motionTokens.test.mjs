@@ -88,7 +88,7 @@ test('toasts use the shared toast motion (ToastHost and UndoToast), with no moti
   const host = read('src/components/ToastHost.css');
   assert.match(block(host, /^\.app-toast \{/m), /animation: sv-toast-in-up var\(--motion-toast\) var\(--ease-out\);/);
   assert.match(block(host, /^\.app-toast\[data-state="closing"\] \{/m), /animation: sv-toast-out var\(--motion-toast-exit\) var\(--ease-in\) forwards;/);
-  assert.match(host, /html\[data-undo-toast-open\] \.app-toast-host \{\s*bottom: 68px;/);
+  assert.match(host, /html\[data-undo-toast-open\] \.app-toast-host \{\s*bottom: 84px;/);
   assert.match(block(host, /@media \(prefers-reduced-motion: reduce\) \{/), /animation: none;/);
   const undo = read('src/components/collab/UndoToast.css');
   assert.match(block(undo, /^\.undo-toast \{/m), /animation: sv-toast-in-up var\(--motion-toast\) var\(--ease-out\);/);

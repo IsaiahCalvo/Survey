@@ -74,6 +74,7 @@ import { SHEET_VIEW_EVENT, openAllChoice, projectSheets, storedProjectOrder } fr
 import { SheetViewGlyph } from '../sheets/SheetSetBar.jsx';
 import useMenuExit from '../hooks/useMenuExit.js';
 import { failureWords } from '../utils/failureWords.js';
+import { requestHomeDownload } from '../utils/homeDownload.js';
 // Nightly 'project-photos': the Photos tab loads only when opened.
 const ProjectPhotosPanelLazy = lazy(() => import('../projectPhotos/ProjectPhotosPanel.jsx'));
 // Nightly project-access: settings card + cover picture, loaded on demand.
@@ -203,7 +204,7 @@ function PopupMenu({ anchorRect, onClose, items, align = 'right', minWidth = 160
   // label red); it used to be --danger, the fill red.
   const phone = isPhoneLayout();
   const menuWidth = phone ? Math.max(minWidth, 200) : minWidth;
-  const estHeight = items.filter((it) => it && !it.separator).length * (phone ? 44 : 28) + items.filter((it) => it?.separator).length * 9 + 10;
+  const estHeight = items.filter((it) => it && !it.separator).length * (phone ? 44 : 28) + items.filter((it) => it?.separator).length * 9 + 19;
   let top = anchorRect.bottom + 4;
   if (top + estHeight > window.innerHeight - 8) {
     top = Math.max(8, anchorRect.top - estHeight - 4);
@@ -631,6 +632,7 @@ export default function ProjectsFolderTree({
   const [sheetSetOn] = useState(() => isFeatureOn('sheet-set-view'));
   // Drawboard's "Export Project" (Nightly, 'project-export'): one zip of the project.
   const [exportOn] = useState(() => isFeatureOn('project-export'));
+  const [homeDownloadOn] = useState(() => isFeatureOn('home-download'));
   const [exportProject, setExportProject] = useState(null);
   const [openAllView, setOpenAllView] = useState(() => {
     try { return window.localStorage.getItem('survey.openAllView') === 'grid' ? 'grid' : 'list'; } catch (_e) { return 'list'; }
@@ -2665,30 +2667,35 @@ export default function ProjectsFolderTree({
             onClose={() => setFileMenu(null)}
             minWidth={168}
             items={[
+              // The one row menu of all three apps, in its order (KAL-1001).
+              ...(onOpenDocument ? [{ label: 'Open', onClick: () => onOpenDocument(f) }] : []),
               ...(onRenameDocument ? [{ label: 'Rename', reason: manageSelectionBlock([f], user?.id, 'rename'), onClick: () => setRenameTarget({ kind: 'file', id: f.id, name: f.name || '' }) }] : []),
               ...(canTransferOpenFiles ? [
                 { label: 'Duplicate', onClick: () => duplicateFiles([f.id]) },
-                menuGroupLine('place'),
-                { label: 'Move to project', onClick: () => openMoveCopy([f], 'move') },
-                { label: 'Copy to project', onClick: () => openMoveCopy([f], 'copy') },
                 { label: 'Copy', onClick: () => copyFile(f) },
                 { label: 'Paste', disabled: !clipboard, onClick: () => pasteFile() },
               ] : []),
-              menuGroupLine('tools'),
               ...(onPdfTools ? [{ label: 'PDF tools…', onClick: () => onPdfTools([f]) }] : []),
+              ...(homeDownloadOn && onOpenDocument && f.id && !String(f.id).startsWith('temp-') ? [{
+                label: 'Download',
+                onClick: () => { requestHomeDownload(f.id); onOpenDocument(f); },
+              }] : []),
               ...(onSendProjectTransfer && projectRoleFor(open) !== 'viewer' ? [
-                { label: 'Send to Plot', onClick: () => onSendProjectTransfer(open, 'plot', { documentId: f.id }) },
                 { label: 'Send to Walkthru', onClick: () => onSendProjectTransfer(open, 'walkthru', { documentId: f.id }) },
+                { label: 'Send to Plot', onClick: () => onSendProjectTransfer(open, 'plot', { documentId: f.id }) },
               ] : []),
-              { label: 'Delete', danger: true, reason: canManage ? null : noManageTitle, onClick: () => deleteFiles([fileMenu.id]) },
               ...(onShareDocument ? [{ label: 'Share', reason: canManage ? null : noManageTitle, onClick: () => onShareDocument([f]) }] : []),
-              menuGroupLine('keep'),
+              ...(canTransferOpenFiles ? [
+                { label: 'Move to project…', onClick: () => openMoveCopy([f], 'move') },
+                { label: 'Copy to project…', onClick: () => openMoveCopy([f], 'copy') },
+              ] : []),
               {
                 label: locked ? 'Unlock document' : 'Lock document',
                 disabled: !canLock,
                 onClick: () => onLockDocument && onLockDocument(f),
               },
               ...(offline.menuItem(f) ? [offline.menuItem(f)] : []),
+              { label: 'Delete', danger: true, reason: canManage ? null : noManageTitle, onClick: () => deleteFiles([fileMenu.id]) },
             ]}
           />
         );

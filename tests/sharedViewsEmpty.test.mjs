@@ -26,7 +26,7 @@ test('a view with nothing in it drops the chips and column heads it cannot use',
   assert.match(src, /\{!viewIsEmpty && <div className=\{gridClass\}/);
 });
 
-test('an empty shared view hides "0 files", Select and Export list; the band keeps its height (batch 27)', () => {
-  assert.match(src, /className="documents-mobile-summary home-count-row" data-home-count-row="" style=\{\{[^}]*visibility: sharedViewEmpty \? 'hidden' : undefined \}\} aria-hidden=\{sharedViewEmpty \|\| undefined\}/);
-  assert.match(src, /\{registerOn && !sharedViewEmpty && \(\s*<button className="btn documents-desktop-new" data-sheet-register-export="desktop"/);
+test('an empty shared view keeps the count row and Export list, dimmed, as an empty list does (KAL-1001)', () => {
+  assert.doesNotMatch(src, /visibility: sharedViewEmpty/);
+  assert.match(src, /\{registerOn && \(\s*<button className="btn documents-desktop-new" data-sheet-register-export="desktop"/);
 });

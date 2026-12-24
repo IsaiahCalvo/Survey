@@ -9,9 +9,11 @@
 .suite-import-account-nav { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; padding: 6px 10px; border-bottom: 1px solid var(--border); }
 .suite-import-sources { display: flex; gap: 4px; }
 .suite-import-sources button[aria-pressed="true"] { color: var(--text-1); background: var(--surface-3); border-color: var(--border-strong); }
-.suite-import-results { padding: 8px 10px; }
+/* One height from the start: the files come in under it, so the box never grows
+   under the pointer (KAL-1001). */
+.suite-import-results { box-sizing: border-box; height: 206px; overflow-y: auto; padding: 8px 10px; }
 .suite-import-list { list-style: none; margin: 0; padding: 0; }
-.suite-import-results .suite-import-list { max-height: 190px; overflow: auto; padding: 2px 3px; }
+.suite-import-results .suite-import-list { padding: 2px 3px; }
 .suite-import-list li { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 6px 12px; padding: 6px 0; }
 .suite-import-list li + li { border-top: 1px solid var(--border); }
 .suite-import-list li > span { min-width: 0; color: var(--text-1); font-weight: 600; overflow-wrap: anywhere; }

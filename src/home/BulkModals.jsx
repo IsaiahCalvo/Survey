@@ -19,6 +19,9 @@ import DialogCard from '../components/DialogCard.jsx';
 import ButtonGroup from '../components/ButtonGroup.jsx';
 import { DIALOG_FIELD_STYLE, DIALOG_LABEL_STYLE } from '../components/DialogCard.jsx';
 import { failureWords } from '../utils/failureWords.js';
+import { searchKey } from '../utils/searchText.js';
+import { isPhoneLayout } from '../utils/layoutMode.js';
+import ClearSearch from '../components/ClearSearch.jsx';
 
 
 const overlay = {
@@ -35,6 +38,17 @@ export function MoveCopyModal({ open, onClose, projects = [], count = 0, onConfi
   const cardRef = useRef(null);
   const [submitting, setSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState('');
+  const [query, setQuery] = useState('');
+  // The list keeps the height it opened with while a search shortens it, so
+  // the buttons stay under the pointer.
+  const listRef = useRef(null);
+  const [listHeight, setListHeight] = useState(undefined);
+  const search = (value) => {
+    if (!query) setListHeight(listRef.current?.offsetHeight);
+    setQuery(value);
+  };
+  const needle = searchKey(query);
+  const shownProjects = needle ? projects.filter((p) => searchKey(p.name).includes(needle)) : projects;
 
   const handleConfirm = async () => {
     if (!destId || submitting) return;
@@ -54,12 +68,12 @@ export function MoveCopyModal({ open, onClose, projects = [], count = 0, onConfi
 
   // Accessibility (KAL-66): Tab stays inside the dialog, Escape closes it,
   // and focus returns to whatever opened it.
-  useFocusTrap(cardRef, open, { onEscape: submitting ? undefined : onClose });
+  useFocusTrap(cardRef, open, { onEscape: submitting ? undefined : onClose, avoidTextFields: isPhoneLayout() });
 
   // The select row has separate Move and Copy buttons (owner 2026-10-02);
   // each opens this picker already set to its own mode.
   useEffect(() => {
-    if (open) { setSubmitError(''); setMode(initialMode === 'copy' ? 'copy' : 'move'); }
+    if (open) { setSubmitError(''); setQuery(''); setListHeight(undefined); setMode(initialMode === 'copy' ? 'copy' : 'move'); }
   }, [open, initialMode]);
 
   // Closed: MotionPresence plays the exit of the last open card (motion.css).
@@ -87,6 +101,17 @@ export function MoveCopyModal({ open, onClose, projects = [], count = 0, onConfi
           <div style={{ fontSize: 11, color: C.muted, lineHeight: 1.4 }}>
             {mode === 'move' ? 'Moves the documents into the chosen project.' : 'Copies the documents into the chosen project; originals stay where they are.'}
           </div>
+          <input
+            type="text"
+            role="searchbox"
+            enterKeyHint="search"
+            aria-label="Search projects"
+            placeholder="Search projects"
+            className="dialog-prompt-input"
+            value={query}
+            onChange={(event) => search(event.target.value)}
+            style={DIALOG_FIELD_STYLE}
+          />
           {submitError && (
             <div role="alert" style={{ fontSize: 12, color: C.dangerText, lineHeight: 1.4 }}>
               {submitError} Try again.
@@ -94,9 +119,15 @@ export function MoveCopyModal({ open, onClose, projects = [], count = 0, onConfi
           )}
           <div>
             <div style={{ fontSize: 11, letterSpacing: 0, color: C.muted, fontWeight: 600, marginBottom: 8 }}>Destination project</div>
-            <div style={{ maxHeight: 200, overflowY: 'auto', border: `1px solid ${C.rule}`, borderRadius: 6 }}>
+            <div ref={listRef} style={{ boxSizing: 'border-box', maxHeight: 200, minHeight: query ? listHeight : undefined, overflowY: 'auto', border: `1px solid ${C.rule}`, borderRadius: 6 }}>
               {projects.length === 0 && <div style={{ padding: '12px', fontSize: 12, color: C.muted }}>No projects to move into.</div>}
-              {projects.map((p, i) => {
+              {projects.length > 0 && shownProjects.length === 0 && (
+                <div role="status" style={{ padding: '12px', fontSize: 12, color: C.muted }}>
+                  No projects match.
+                  <ClearSearch query={query} onClear={() => setQuery('')} />
+                </div>
+              )}
+              {shownProjects.map((p, i) => {
                 // Moving into the project it is already in does nothing.
                 const here = mode === 'move' && currentProjectId != null && String(p.id) === String(currentProjectId);
                 return (

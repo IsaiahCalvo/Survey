@@ -182,7 +182,8 @@ test('the skeleton card splits and sizes like the loaded Documents card', () => 
   // 12 px details 4 px under that, the page 14 px lower, at most 360 px.
   assert.match(LEDGER, /<aside inert=\{!showPreview\} style=\{\{ padding: 18,/);
   assert.match(rule(HUB_CSS, '.hub-icon-btn'), /height: 24px/);
-  assert.match(LEDGER, /marginTop: 10, fontSize: 15, fontWeight: 700/);
+  assert.match(rule(HUB_CSS, '.documents-preview-body'), /margin: 10px -14px 0/);
+  assert.match(LEDGER, /<div className="documents-preview-body slim-scroll">[\s\S]{0,400}fontSize: 15, fontWeight: 700/);
   assert.match(LEDGER, /className="meta" style=\{\{ marginTop: 4, fontSize: 12/);
   assert.match(LEDGER, /marginTop: 14, maxHeight: 360, flex: '0 1 auto', minHeight: 0/);
   const aside = SKELETON_CSS.slice(SKELETON_CSS.indexOf('.sk-docs-aside {'));

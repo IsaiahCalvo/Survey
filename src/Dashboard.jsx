@@ -2994,7 +2994,10 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
   const plotInboxes = useMemo(() => new Map(), [user?.id]);
   // One app's files, when its tab in New / Import shows (#2480).
   const loadSuiteAccount = useCallback(async (app, onRows) => {
-    if (app !== 'Plot') return { rows: await listWalkthruWalks(supabase) };
+    if (app !== 'Plot') {
+      const [walks, { nameWalkProjects }] = await Promise.all([listWalkthruWalks(supabase), import('./suite/projectWalks.js')]);
+      return { rows: await nameWalkProjects(supabase, walks, supabaseProjects) };
+    }
     const shared = (supabaseProjects || []).filter((project) => isUploadableProjectId(project.id)
       && (!suiteProjectId || project.id === suiteProjectId));
     return listPlotImports(supabase, shared, suiteProjectId, { onRows, inboxes: plotInboxes });
