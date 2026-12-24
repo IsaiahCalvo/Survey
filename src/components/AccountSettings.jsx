@@ -210,7 +210,7 @@ const AccountSettingsForm = ({ isOpen, onClose, onSignIn = null, initialTab = nu
       await updateProfile({ guest_link_expiry: next });
     } catch (err) {
       setLinkExpiry(before);
-      setError(err?.message || 'Could not save that setting. Try again.');
+      setError(failureWords('Could not save that setting. Try again.', err));
     }
   };
   const handleImproveSurveyToggle = async () => {
