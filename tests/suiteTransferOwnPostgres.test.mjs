@@ -1,5 +1,5 @@
 // A file sent on its own, with no Project (supabase/migrations/
-// 20261224160000_kal_1001_transfers_without_a_project.sql), run on a throwaway
+// 20261224120400_kal_1001_transfers_without_a_project.sql), run on a throwaway
 // local Postgres: only the person who sent it can open it, and a Project's
 // transfers keep their rules.
 import assert from 'node:assert/strict';
@@ -58,7 +58,7 @@ test('a transfer with no Project is its sender\'s alone', {
       insert into public.projects values ('${PROJECT}', '${ALICE}');
     `);
     psql(migration('20261207000000_suite_transfers'));
-    psql(migration('20261224160000_kal_1001_transfers_without_a_project'));
+    psql(migration('20261224120400_kal_1001_transfers_without_a_project'));
 
     const own = create(BOB, 'null');
     assert.equal(own.r2_key, `suite-transfers/own/${own.id}.kvjob`);
