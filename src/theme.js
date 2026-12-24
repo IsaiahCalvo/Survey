@@ -21,8 +21,7 @@ export const COLORS = {
     quaternary: 'var(--surface-1)', // deep panel surface
     elevated: 'var(--surface-3)',   // active row / raised surface
     dark: 'var(--surface-0)',
-    // UX (KAL-62): the app's one modal scrim. Always pair with
-    // backdropFilter: 'blur(8px)'.
+    // UX (KAL-62): the app's one modal scrim, plain with no blur.
     overlay: 'var(--overlay-scrim)',
   },
 

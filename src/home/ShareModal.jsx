@@ -279,7 +279,6 @@ export default function ShareModal({
       style={{
         position: 'fixed', inset: 0, background: C.scrim,
         ...(visibleBox ? { bottom: 'auto', top: visibleBox.top, height: visibleBox.height } : null),
-        backdropFilter: 'blur(8px)', WebkitBackdropFilter: 'blur(8px)',
         display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 1300,
         fontFamily: 'var(--font-ui)',
       }}

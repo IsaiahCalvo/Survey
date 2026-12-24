@@ -21,7 +21,7 @@ test('delete confirmation uses the shared app modal shell', () => {
   // 2026-10-04: the scrim names the one modal-scrim token (same value,
   // rgba(13, 15, 20, 0.55)) instead of re-typing it.
   assert.match(styles, /background:\s*var\(--overlay-scrim\)/);
-  assert.match(styles, /backdrop-filter:\s*blur\(8px\)/);
+  assert.doesNotMatch(styles, /backdrop-filter/);
 
   assert.match(styles, /width:\s*380px/);
   assert.match(styles, /max-width:\s*92vw/);

@@ -22,7 +22,6 @@ import { DIALOG_FIELD_STYLE, DIALOG_LABEL_STYLE } from '../components/DialogCard
 
 const overlay = {
   position: 'fixed', inset: 0, background: C.scrim,
-  backdropFilter: 'blur(8px)', WebkitBackdropFilter: 'blur(8px)',
   display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 1300,
   fontFamily: 'var(--font-ui)',
 };

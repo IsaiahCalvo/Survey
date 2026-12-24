@@ -14,12 +14,10 @@
   left: 0;
   right: 0;
   bottom: 0;
-  /* UX (KAL-62): the app's one modal scrim — warm-dark dim plus an 8px blur.
-     Account Settings used to dim harder (0.78) and blur less than every other
+  /* UX (KAL-62): the app's one modal scrim, a plain dark dim.
+     Account Settings used to dim harder (0.78) than every other
      dialog, which made it feel like a heavier, separate surface. */
   background: var(--overlay-scrim);
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
   display: flex;
   align-items: center;
   justify-content: center;

@@ -123,7 +123,7 @@ function SignaturePad({ title, phone, onSave, onClose }) {
       onPointerDown={stop}
       onMouseDown={stop}
       onKeyDown={stop}
-      style={{ position: 'fixed', inset: 0, background: 'var(--overlay-scrim)', backdropFilter: 'blur(8px)', WebkitBackdropFilter: 'blur(8px)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 5600 }}
+      style={{ position: 'fixed', inset: 0, background: 'var(--overlay-scrim)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 5600 }}
     >
       <div
         ref={dialogRef}

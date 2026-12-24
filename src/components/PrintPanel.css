@@ -77,8 +77,6 @@
   /* UX (KAL-62): warm-dark dim plus the same 8px blur every other modal uses,
      so the print panel sits at the same visual weight as the rest. */
   background: var(--pp-overlay);
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
   z-index: 9998;
   animation: pp-fade-in var(--motion-dialog) var(--ease-out);
 }

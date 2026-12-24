@@ -1948,11 +1948,9 @@ html[data-look="suite"] .survey-hub :is(.nav button, .who > button):active {
        always 0 inside Android WebView; the shell publishes the real value. */
     padding: 12px 12px calc(12px + var(--native-safe-area-bottom, env(safe-area-inset-bottom, 0px)));
     /* UX (KAL-62): one scrim for every modal surface, sheets included — a mobile
-       bottom sheet is still a dialog, so it dims and blurs by exactly the same
+       bottom sheet is still a dialog, so it dims by exactly the same
        amount as the desktop modals rather than feeling lighter or heavier. */
     background: var(--overlay-scrim);
-    backdrop-filter: blur(8px);
-    -webkit-backdrop-filter: blur(8px);
     overscroll-behavior: contain;
     touch-action: none;
   }
@@ -3030,7 +3028,6 @@ html[data-look="suite"] .survey-hub :is(.nav button, .who > button):active {
     inset: 0;
     border: 0;
     background: color-mix(in srgb, var(--overlay-scrim) 45%, transparent);
-    backdrop-filter: blur(1px);
     pointer-events: auto;
   }
 
@@ -4125,8 +4122,6 @@ html[data-look="suite"] .survey-hub :is(.nav button, .who > button):active {
     /* UX (KAL-62): same one scrim as every other modal — see the Documents
        mobile sheet above. */
     background: var(--overlay-scrim);
-    backdrop-filter: blur(8px);
-    -webkit-backdrop-filter: blur(8px);
     display: flex;
     align-items: center;
     justify-content: center;
