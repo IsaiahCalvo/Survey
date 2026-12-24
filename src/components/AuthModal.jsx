@@ -11,7 +11,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { useAuth } from '../contexts/AuthContext';
 import { useFocusTrap } from '../hooks/useFocusTrap';
 import { hasCoarsePointer } from '../hooks/useCoarsePointer';
-import { resendCooldownRemainingMs, passwordMeetsRequirements, authErrorMessage } from './authFlow';
+import { resendCooldownRemainingMs, passwordMeetsRequirements, authErrorMessage, authAnswerWithin, authNoAnswerMessage, isAuthNoAnswer, AUTH_ASIDE_MS, SIGN_IN_ANSWER_MS } from './authFlow';
 import PasswordRequirements from './PasswordRequirements';
 import Spinner from './Spinner';
 import TurnstileWidget, { TURNSTILE_ENABLED } from './TurnstileWidget';
@@ -150,13 +150,20 @@ const AuthForm = ({ isOpen, onClose, onDismiss, initialMode = 'login' }) => {
       return;
     }
 
+    // No connection at all: say so at once.
+    if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+      setError(authNoAnswerMessage(mode));
+      return;
+    }
+
     setLoading(true);
+    const pressedAt = Date.now();
 
     try {
       if (mode === 'login') {
         // A company that requires SSO for this email's domain: steer to
         // company sign-in instead of trying the password.
-        if (await ssoRequiredForEmail(email)) {
+        if (await authAnswerWithin(ssoRequiredForEmail(email), AUTH_ASIDE_MS).catch(() => false)) {
           const domain = companyDomainFrom(email);
           setMode('sso');
           setSsoDomain(domain);
@@ -164,8 +171,9 @@ const AuthForm = ({ isOpen, onClose, onDismiss, initialMode = 'login' }) => {
           return;
         }
         try {
-          await signIn(email, password, captchaToken);
+          await authAnswerWithin(signIn(email, password, captchaToken), SIGN_IN_ANSWER_MS - (Date.now() - pressedAt));
         } catch (signInError) {
+          if (isAuthNoAnswer(signInError)) throw signInError;
           // A work email whose company signs in with its own account usually
           // has no Survey password: move to company sign-in instead of
           // leaving "email and password don't match" on screen.
@@ -196,12 +204,12 @@ const AuthForm = ({ isOpen, onClose, onDismiss, initialMode = 'login' }) => {
           setLoading(false);
           return;
         }
-        const data = await signUp(email, password, {
+        const data = await authAnswerWithin(signUp(email, password, {
           first_name: firstName,
           last_name: lastName,
           full_name: `${firstName} ${lastName}`,
           terms_accepted: termsAcceptance(),
-        }, captchaToken);
+        }, captchaToken));
         if (data?.session) {
           // Email confirmation is disabled server-side — the user is already
           // signed in, so there's no confirmation email to wait for.
@@ -218,19 +226,20 @@ const AuthForm = ({ isOpen, onClose, onDismiss, initialMode = 'login' }) => {
         if (!domain) throw new Error('Enter your work email or company domain, like acme.com.');
         try {
           noteCompanySignInAttempt(domain);
-          await signInWithSSO(domain, captchaToken);
+          await authAnswerWithin(signInWithSSO(domain, captchaToken));
         } catch (ssoError) {
+          if (isAuthNoAnswer(ssoError)) throw ssoError;
           throw new Error(companySignInErrorMessage(ssoError, domain));
         }
         // SSO will redirect, so no need to close modal
       } else if (mode === 'reset') {
-        await resetPassword(email, captchaToken);
+        await authAnswerWithin(resetPassword(email, captchaToken));
         setMessage('If this account exists, check your email for a reset link.');
         setResendLastSentAt(Date.now());
         resetCaptcha();
       }
     } catch (err) {
-      const msg = authErrorMessage(err);
+      const msg = isAuthNoAnswer(err) ? authNoAnswerMessage(mode) : authErrorMessage(err);
       // Turnstile tokens are single-use; a failed attempt burns this one, so
       // always issue a fresh widget before the user retries.
       if (captchaMode) resetCaptcha();

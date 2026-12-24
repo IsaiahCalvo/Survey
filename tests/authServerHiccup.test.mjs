@@ -4,7 +4,10 @@ import test from 'node:test';
 
 import {
   AUTH_SERVER_HICCUP_MESSAGE,
+  authAnswerWithin,
   authErrorMessage,
+  authNoAnswerMessage,
+  isAuthNoAnswer,
   isAuthServerHiccup,
   retryAuthServerHiccups,
 } from '../src/components/authFlow.js';
@@ -59,7 +62,33 @@ test('a lasting outage gives up after the last delay; a captcha sign-in never re
 test('the sign-in form and AuthContext use them', () => {
   const modal = readFileSync(new URL('../src/components/AuthModal.jsx', import.meta.url), 'utf8');
   const auth = readFileSync(new URL('../src/contexts/AuthContext.jsx', import.meta.url), 'utf8');
-  assert.match(modal, /const msg = authErrorMessage\(err\);/);
+  assert.match(modal, /const msg = isAuthNoAnswer\(err\) \? authNoAnswerMessage\(mode\) : authErrorMessage\(err\);/);
   assert.match(auth, /retryAuthServerHiccups\(\(\) => supabase\.auth\.signInWithPassword\(/);
   assert.match(auth, /\{ canRetry: !captchaToken \}/);
+});
+
+// KAL-1001 (E38): "Signing in…" stayed up with nothing answering.
+test('no answer from the sign-in server reads as Walkthru and Plot say it', async () => {
+  assert.equal(authNoAnswerMessage('login'), 'Could not sign in right now. Check your connection and try again.');
+  assert.equal(authNoAnswerMessage('signup'), 'Could not create your account right now. Check your connection and try again.');
+  assert.equal(authNoAnswerMessage('reset'), 'Could not send a reset link right now. Check your connection and try again.');
+  assert.equal(authNoAnswerMessage('sso'), 'Could not start company sign-in right now. Check your connection and try again.');
+  assert.equal(isAuthNoAnswer(hiccup), true);
+  assert.equal(isAuthNoAnswer(new TypeError('Failed to fetch')), true);
+  assert.equal(isAuthNoAnswer(new TypeError('Load failed')), true);
+  assert.equal(isAuthNoAnswer(wrongPassword), false);
+  assert.equal(isAuthNoAnswer(null), false);
+
+  const late = await authAnswerWithin(new Promise(() => {}), 5).catch((error) => error);
+  assert.equal(late.name, 'AuthTimeoutError');
+  assert.equal(isAuthNoAnswer(late), true);
+  assert.equal(await authAnswerWithin(Promise.resolve('in'), 1000), 'in');
+});
+
+test('a connection that fails outright gets one quick second try, not ten seconds of waiting', async () => {
+  const cut = Object.assign(new Error('Failed to fetch'), { name: 'AuthRetryableFetchError', status: 0 });
+  const waits = [];
+  const result = await retryAuthServerHiccups(async () => ({ error: cut }), { sleep: async (ms) => { waits.push(ms); } });
+  assert.equal(result.error, cut);
+  assert.deepEqual(waits, [1000]);
 });
