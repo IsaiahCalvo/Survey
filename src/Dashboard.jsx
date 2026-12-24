@@ -79,6 +79,7 @@ import { isElectronApp } from './utils/layoutMode.js';
 import { isPurchaseUiHidden } from './utils/accountPlatform';
 import { documentCreateFailure } from './utils/documentCreateFailure.js';
 import { OPEN_SETTINGS_EVENT } from './home/openSettings.js';
+import { showTemplatesProNote } from './home/useTemplatesNeedPro.js';
 import DriveFilePicker, { DriveConnectDialog } from './components/DriveFilePicker.jsx';
 import WalkthruHandoffDialog from './home/WalkthruHandoffDialog.jsx';
 import { announceDriveLinkChanged, chooseGoogleDrivePdf, driveCall, fetchDrivePdf, googlePickerApiKey } from './services/driveFilesClient.js';
@@ -3551,7 +3552,8 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
       }
     } catch (e) {
       console.error('Failed to save templates', e);
-      showToast(isTemplatePlanError(e) ? 'Saving templates needs the Pro plan.' : 'Failed to save templates.', 'error');
+      if (isTemplatePlanError(e)) showTemplatesProNote();
+      else showToast('Failed to save templates.', 'error');
       // BL-23: rethrow so the templates editor keeps its dirty state (and the
       // user's unsaved edits) when persistence fails.
       throw e;

@@ -53,9 +53,9 @@ import { lazy, Suspense, useState, useMemo, useEffect, useLayoutEffect, useRef, 
 import { hoverOnly, useTooltip, withOwnHandlers } from '../components/Tooltip';
 import { createPortal, flushSync } from 'react-dom';
 import { showToast } from '../utils/toast.js';
-import { reloadTemplatesAfterPendingSave, templateSaveErrorText } from './templatePersistence.js';
+import { reloadTemplatesAfterPendingSave, TEMPLATES_PRO_NOTE, templateSaveErrorText } from './templatePersistence.js';
 import { clearTemplatesDraft, readTemplatesDraft, writeTemplatesDraft } from './templatesDraft.js';
-import { useTemplatesNeedPro, useTemplatesPlanLocked } from './useTemplatesNeedPro.js';
+import { seePlansAction, useTemplatesNeedPro, useTemplatesPlanLocked } from './useTemplatesNeedPro.js';
 import { useSampleDrawing } from './useSampleDrawing.js';
 import { startProCheckout } from '../hooks/useProLock.js';
 import { PRO_LOCK_FLAG, proLockPrompt } from '../utils/proLock.js';
@@ -2691,6 +2691,16 @@ export default function TemplatesEditor({
   // Desktop only: the phone header has no room (the subtitle row dissolves
   // into the title row there); New and Duplicate still say it on the phone.
   const planNote = <span data-templates-plan-note="" style={{ color: 'var(--text-3)' }}>Saving needs Pro</span>;
+  // On Free trying again never works, also after a refresh brought the kept
+  // edits back: it says the plan, with the way to it.
+  const planRefused = Boolean(persistenceError) && (templatesPlanLocked || persistenceError === TEMPLATES_PRO_NOTE);
+  const plans = planRefused ? seePlansAction() : null;
+  const saveError = persistenceError ? (
+    <>
+      {planRefused ? TEMPLATES_PRO_NOTE : persistenceError}
+      {plans ? <button type="button" className="templates-see-plans" onClick={plans.onClick}>{plans.label}</button> : null}
+    </>
+  ) : null;
   const subtitle = (
     <>
       {/* Owner 2026-09-22: the tagline is gone; when the template has unsaved
@@ -2700,7 +2710,7 @@ export default function TemplatesEditor({
         {templatesPlanLocked ? planNote : null}
         {saveRow('templates-desktop-save-row')}
         {/* Beside the Save it is about, so it covers nothing. */}
-        {persistenceError ? <span role="alert" className="templates-save-error">{persistenceError}</span> : null}
+        {saveError ? <span role="alert" className="templates-save-error">{saveError}</span> : null}
       </span>
       <span className="templates-mobile-summary" style={{ display: 'inline-flex', alignItems: 'center', gap: 10 }}>
         <span className="templates-mobile-count">
@@ -2815,9 +2825,9 @@ export default function TemplatesEditor({
       <div className="ed-scope" style={{ width: 'auto', height: 'calc(100% - 65px)', position: 'relative', overflow: 'hidden' }}>
         {/* KAL-72: unified error-banner pattern (docs/ui/colors.md) — red is
             the accent edge, not the text colour. */}
-        {persistenceError ? (
+        {saveError ? (
           <div role="alert" className="templates-mobile-save-error">
-            {persistenceError}
+            {saveError}
           </div>
         ) : null}
         <div className="templates-editor-body" style={{ padding: '0 8px 8px 8px', height: '100%', overflow: 'hidden', display: 'flex', flexDirection: 'column' }}>
