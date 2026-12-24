@@ -2147,6 +2147,8 @@ const PdfjsViewerContainer = forwardRef(function PdfjsViewerContainer({
   const pageScrollLeftRef = useRef(null);
   // Set when a Horizontal switch lands the page across (see appliedColumnRef).
   const columnLandedRef = useRef(false);
+  // Set at load until the first pages are laid out (see openingLandRef's effect).
+  const openingLandRef = useRef(false);
   pageScrollLeftRef.current = (pageIndex, nextScale = scaleRef.current) => {
     const el = scrollerRef.current;
     const dim = dimsPtRef.current[pageIndex];
@@ -2369,6 +2371,7 @@ const PdfjsViewerContainer = forwardRef(function PdfjsViewerContainer({
           // Past any left side-panel room: the page starts centred in the viewer.
           el.scrollLeft = sideRoomRef.current.left;
           el.scrollTop = 0;
+          openingLandRef.current = true;
         }
 
         cb.current.onDocumentLoaded?.({
@@ -3130,10 +3133,14 @@ const PdfjsViewerContainer = forwardRef(function PdfjsViewerContainer({
         shiftNode: slide ? contentRef.current : null,
         fromExact: slide ? exactSideScroll : null,
         shouldStop: () => Boolean(gestureRef.current || pendingAnchorRef.current || zoomGlideRef.current),
-        onEnd: () => {
+        onEnd: (reason) => {
           if (glide && bandCentreGlideRef.current !== glide) return;
           bandCentreGlideRef.current = null;
           syncSideRoom();
+          // A key or a press on a button stops the ride so a zoom reads the
+          // page where it is. If it was only a tool, the page still has to get
+          // to its place (KAL-1001: it stopped up to 160px off).
+          if (reason === 'key' || reason === 'press') requestCentre();
         },
       });
       bandCentreGlideRef.current = glide;
@@ -3282,6 +3289,18 @@ const PdfjsViewerContainer = forwardRef(function PdfjsViewerContainer({
       }
     }
   }, [sideRoom]);
+
+  // A document that opens beside an open side panel: the start set at load was
+  // clamped to 0 while there were no pages to scroll, and nothing moved the
+  // page after (KAL-1001: half the panel's width too far over). Land page 1
+  // across again now that the pages are laid out.
+  useLayoutEffect(() => {
+    const el = scrollerRef.current;
+    if (!openingLandRef.current || !el || !layout.dims.length) return;
+    openingLandRef.current = false;
+    if (pendingAnchorRef.current || gestureRef.current) return;
+    el.scrollLeft = pageScrollLeftRef.current(0);
+  }, [layout, sideRoom]);
 
   // Hold the shared centre line still when the column changes width at the
   // SAME zoom and viewport: a mixed document's later page sizes arriving after

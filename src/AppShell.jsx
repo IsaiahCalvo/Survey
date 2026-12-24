@@ -203,7 +203,7 @@ import useSpotlight from './spotlight/useSpotlight.js';
 import { clearSpotlightGo, setSpotlightDocument, setSpotlightIdentity } from './services/annotationSpotlight.js';
 import { SHEET_VIEW_EVENT, narrowSheets, parseGridColumns, projectSheets, sheetStepForKey, steppedSheet, storedProjectOrder } from './sheets/sheetSet.js';
 import { renameDeviceFile } from './home/deviceFileActions.js';
-import { DEVICE_FILE_LEAVE_EVENT, deviceFiles, isDeviceDocumentId } from './services/deviceFiles.js';
+import { DEVICE_ACTOR_ID, DEVICE_FILE_LEAVE_EVENT, deviceFiles, isDeviceDocumentId } from './services/deviceFiles.js';
 import { canReachServer } from './utils/serverReachable.js';
 
 // Nightly 'page-spreads': Drawboard's View settings names (pageSpreads.js).
@@ -7104,7 +7104,7 @@ export default function App({ devPreviewReturnTab = null }) {
         }}
         tip={chromeTip}
         annotationsByPage={leftRailApi?.annotationsByPage || null}
-        viewerId={signedInUserId}
+        viewerId={isDeviceDocumentId(leftRailApi?.documentId) ? DEVICE_ACTOR_ID : signedInUserId}
         layerState={leftRailApi?.layerState || null}
         documentId={leftRailApi?.documentId || null}
         textFormat={textFormatSource}
@@ -7117,7 +7117,7 @@ export default function App({ devPreviewReturnTab = null }) {
         paint={annotationPaint}
         onOpenColourPicker={toggleAnnotationColourPicker}
         annotationsByPage={leftRailApi?.annotationsByPage || null}
-        viewerId={signedInUserId}
+        viewerId={isDeviceDocumentId(leftRailApi?.documentId) ? DEVICE_ACTOR_ID : signedInUserId}
         documentId={leftRailApi?.documentId || null}
         tip={chromeTip}
         textFormat={textFormatSource}

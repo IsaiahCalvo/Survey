@@ -17,6 +17,7 @@ import './MarkupsPanel.css';
 import { supabase } from '../supabaseClient';
 import { useTooltip } from '../components/Tooltip';
 import { showToast } from '../utils/toast';
+import ClearSearch from '../components/ClearSearch.jsx';
 import ListItemContextMenu from '../components/ListItemContextMenu.jsx';
 import { listMenuPointFrom } from '../utils/listContextMenu.js';
 import { copyText } from '../utils/appContextMenuItems.js';
@@ -101,8 +102,8 @@ export default function MarkupsPanel({
   const labelFor = useMemo(() => (id) => authorLabel(id, { viewerId, peopleById }), [viewerId, peopleById]);
   // Only build while the panel is in view: a big set has thousands of marks.
   const rows = useMemo(
-    () => (isActive ? buildMarkupRows(annotationsByPage, { layerState, surveyView: { showSurveyPanel, selectedModuleId } }) : []),
-    [isActive, annotationsByPage, layerState, showSurveyPanel, selectedModuleId],
+    () => (isActive ? buildMarkupRows(annotationsByPage, { layerState, surveyView: { showSurveyPanel, selectedModuleId }, viewerId }) : []),
+    [isActive, annotationsByPage, layerState, showSurveyPanel, selectedModuleId, viewerId],
   );
   const surveyMarkerCount = useMemo(
     () => (isActive ? Math.max(Number(placedSurveyMarkers) || 0, countSurveyMarkers(annotationsByPage)) : 0),
@@ -111,7 +112,10 @@ export default function MarkupsPanel({
   const kindCounts = useMemo(() => groupMarkupRows(rows).map((g) => ({ kind: g.kind, label: g.label, count: g.rows.length })), [rows]);
   const authors = useMemo(() => {
     const ids = [...new Set(rows.map((r) => r.authorId || ''))];
-    return ids.map((id) => ({ id, label: labelFor(id || null) })).sort((a, b) => a.label.localeCompare(b.label));
+    const list = ids.map((id) => ({ id, label: labelFor(id || null) }));
+    // Your marks from before and after you signed in are one "You".
+    const you = list.find((a) => a.label === 'You');
+    return list.filter((a) => a === you || a.label !== 'You').sort((a, b) => a.label.localeCompare(b.label));
   }, [rows, labelFor]);
   // Layers (Layers beta): only offered when the marks sit on more than one.
   const layers = useMemo(() => {
@@ -124,7 +128,7 @@ export default function MarkupsPanel({
   const shown = useMemo(() => filterMarkupRows(rows, {
     query,
     kinds,
-    authors: author ? new Set([author]) : null,
+    authors: author ? new Set(labelFor(author) === 'You' ? rows.map((r) => r.authorId || '').filter((id) => labelFor(id || null) === 'You') : [author]) : null,
     layers: layer ? new Set([layer]) : null,
     measuresOnly,
     labelFor,
@@ -163,7 +167,11 @@ export default function MarkupsPanel({
     }
   };
 
-  const filtered = query || kinds.size > 0 || author || layer || measuresOnly;
+  const narrowed = kinds.size > 0 || author || layer || measuresOnly;
+  const filtered = query || narrowed;
+  // A search with no hit says so in words, under the count.
+  const noMatch = Boolean(query.trim()) && rows.length > 0 && shown.length === 0;
+  const clearFilters = () => { setQuery(''); setKinds(new Set()); setAuthor(''); setLayer(''); setMeasuresOnly(false); };
   const csvTip = tip('Save this list as CSV', 'below');
 
   return (
@@ -277,14 +285,20 @@ export default function MarkupsPanel({
             ? `No annotations yet. The ${surveyMarkerCount} Survey ${surveyMarkerCount === 1 ? 'Marker is' : 'Markers are'} listed in the Survey panel.`
             : 'No annotations yet. Marks you draw show up here.')
           : filtered
-            ? `${shown.length} of ${rows.length} annotations`
+            ? (noMatch ? 'No annotations match your search.' : `${shown.length} of ${rows.length} annotations`)
             : `${rows.length} ${rows.length === 1 ? 'annotation' : 'annotations'}`}
-        {filtered && rows.length > 0 && (
-          <button type="button" className="markups-panel__clear" onClick={() => { setQuery(''); setKinds(new Set()); setAuthor(''); setLayer(''); setMeasuresOnly(false); }}>
+        {filtered && rows.length > 0 && (!noMatch || narrowed) && (
+          <button type="button" className="markups-panel__clear" onClick={clearFilters}>
             Clear
           </button>
         )}
       </div>
+
+      {noMatch && (
+        <div className="markups-panel__no-match">
+          <ClearSearch query={query} onClear={() => setQuery('')} />
+        </div>
+      )}
 
       {totals.length > 0 && (
         <div className="markups-panel__totals" data-markups-totals="true" aria-label="Measurement totals">

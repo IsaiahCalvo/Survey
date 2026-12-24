@@ -89,7 +89,7 @@ test('defect 1: a dropped counter carries its creator, who may then lock it', ()
     'unstamped counter: owner only (the bug)');
   const source = readFileSync(new URL('../src/PDFViewer.jsx', import.meta.url), 'utf8');
   const commit = source.slice(source.indexOf('const commitCounterDrag = useCallback('));
-  assert.match(commit.slice(0, 2500), /stampAnnotationCreationIdentity\(drag\.counter, \{ authorId: user\?\.id \?\? null \}\)/);
+  assert.match(commit.slice(0, 2500), /stampAnnotationCreationIdentity\(drag\.counter, \{ authorId: deviceHistoryViewerIdRef\.current \?\? user\?\.id \?\? null \}\)/);
 });
 
 test('defect 3: a restyle is not "edited text"; a text box edit still is', () => {
@@ -176,7 +176,7 @@ test('review fix: a single-mark paste is the paster\'s own unlocked mark', async
   const viewerSource = readFileSync(new URL('../src/PDFViewer.jsx', import.meta.url), 'utf8');
   const paste = viewerSource.slice(viewerSource.indexOf('const pasteAnnotationAt = useCallback('));
   const body = paste.slice(0, paste.indexOf('\n  }, ['));
-  assert.equal((body.match(/makePastedMarkOwn\((c|pasted), user\?\.id \|\| null\)/g) || []).length, 2,
+  assert.equal((body.match(/makePastedMarkOwn\((c|pasted), deviceHistoryViewerIdRef\.current \?\? user\?\.id \?\? null\)/g) || []).length, 2,
     'both single-mark paste branches (multi-clone and single) make the paste the paster\'s own');
 });
 
