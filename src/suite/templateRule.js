@@ -243,14 +243,22 @@ export function connectWaiting(markers, template, { kept = null } = {}) {
     counts.set(key, (counts.get(key) || 0) + 1);
   }
   const { categoryFor } = matchTypes([...types.values()], template, { kept, counts });
-  const byId = new Map(templateCategories(template).map(({ category, moduleId }) => [`${moduleId} ${category.id}`, category]));
+  const entries = templateCategories(template);
+  const byId = new Map(entries.map(({ category, moduleId }) => [`${moduleId} ${category.id}`, category]));
+  // The very Category it had is back (its Template was restored): that one, whatever its name.
+  const hadBefore = ({ suiteLeft }) => {
+    const same = suiteLeft?.categoryId ? entries.filter(({ category }) => category.id === suiteLeft.categoryId) : [];
+    const back = same.find(({ moduleId }) => moduleId === suiteLeft.moduleId) || same[0];
+    return back ? { categoryId: back.category.id, moduleId: back.moduleId } : null;
+  };
   const out = {};
   for (const [key, marker] of waiting) {
-    const target = categoryFor[typeKey(marker)];
+    const target = hadBefore(marker) || categoryFor[typeKey(marker)];
     if (!target) continue;
     const { name, aliases } = waitingTypeOf(marker);
+    const { suiteLeft: _left, ...rest } = marker;
     out[key] = {
-      ...marker,
+      ...rest,
       ...target,
       libraryEntryId: clean(byId.get(`${target.moduleId} ${target.categoryId}`)?.libraryEntryId) || marker.libraryEntryId || null,
       ...(name && !marker.suiteCategory ? { suiteCategory: { name, ...(aliases.length ? { aliases } : {}) } } : {}),

@@ -4,7 +4,9 @@
 -- same way, so the app can't tell them apart. This answers for one document:
 -- which of these Category ids are in no Template that is still in use, looking
 -- at the Templates linked to the document and at those of everyone who can
--- open it. It reads only, names no Template, and says nothing (null) to
+-- open it, their own and the ones shared with them. (Only the caller's shared
+-- ones used to count: a Template shared with the lead looked gone to an editor,
+-- whose app then took the Category off the lead's devices.) It reads only, names no Template, and says nothing (null) to
 -- someone who can't open the document.
 
 CREATE OR REPLACE FUNCTION public.gone_template_categories(p_document_id uuid, p_category_ids text[])
@@ -40,7 +42,7 @@ BEGIN
          AND (t.user_id IN (SELECT id FROM people)
            OR t.id = v_template
            OR t.id IN (SELECT template_id FROM public.document_templates WHERE document_id = p_document_id)
-           OR t.id IN (SELECT template_id FROM public.template_collaborators WHERE user_id = auth.uid()))
+           OR t.id IN (SELECT template_id FROM public.template_collaborators WHERE user_id IN (SELECT id FROM people)))
     ), held AS (
       SELECT found.id #>> '{}' AS id
         FROM in_reach,

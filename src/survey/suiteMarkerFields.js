@@ -109,6 +109,11 @@ export function suiteFieldsFromRowData(annotationData) {
     const aliases = Array.isArray(came.aliases) ? came.aliases.filter(nonEmpty) : [];
     out.suiteCategory = { name: came.name, ...(aliases.length ? { aliases } : {}) };
   }
+  // The Category it had before its Template went away (suite/walkthruHandoff.js withWaitingFor).
+  const left = annotationData.suiteLeft;
+  if (left && typeof left === 'object' && nonEmpty(left.categoryId)) {
+    out.suiteLeft = { categoryId: left.categoryId, ...(nonEmpty(left.moduleId) ? { moduleId: left.moduleId } : {}) };
+  }
   // No longer in the walk or job it came from (KAL-1005, suite/walkSheets.js).
   if (annotationData.suiteGone === 'walk' || annotationData.suiteGone === 'job') out.suiteGone = annotationData.suiteGone;
   // Last arrived Tag/place values from a Walkthru/Plot handoff (#1593), so a

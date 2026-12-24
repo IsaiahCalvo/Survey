@@ -68,6 +68,39 @@ test('a walk sent page by page is found again when it comes in as one drawing, a
   assert.deepEqual(first.map((part) => [part.name, part.document]), [['Maple.pdf', undefined]]);
 });
 
+test('a device moved to another page in Walkthru leaves the drawing whole', async () => {
+  // Its marker keeps its page here, so the devices say page 2 and the walk says page 3.
+  const whole = await pdfOf(400, 500, 600);
+  const files = [{ id: 'all', name: 'Maple.pdf', file_path: 'w', markers: { b: marker('d2', 2) } }];
+  const sent = [{ id: 'n2', suite_device_id: 'd2', page_index: 2 }, { id: 'n3', suite_device_id: 'd3', page_index: 2 }];
+  const place = (blob, inProject = files, blobs = { w: whole }) => openWalkSheets({ files: inProject, readFile: async (path) => blobs[path] })({
+    floor: { id: 'f' }, name: 'Maple.pdf', blob, nodes: sent, pageLocations: [],
+  });
+  const [part, ...rest] = await place(whole);
+  assert.equal(rest.length, 0, 'no stray files');
+  assert.deepEqual([part.document.id, part.same, part.nodes.map((node) => node.page_index)], ['all', true, [2, 2]]);
+  // A page drawn again as well: the new version of the same file.
+  const redrawn = await place(await pdfOf(400, 500, 650));
+  assert.deepEqual(redrawn.map((entry) => [entry.document.id, entry.same]), [['all', false]]);
+  // Moved and drawn again at once: a file of its own, and nothing here is replaced.
+  const both = await place(await pdfOf(500, 400, 650, 700));
+  assert.deepEqual(both.map((entry) => [entry.name, entry.document]), [['Maple.pdf', undefined]]);
+});
+
+test('a page put in front of the drawing adds that page and moves no device', async () => {
+  const [before, after, cover] = [await pdfOf(400, 500), await pdfOf(700, 400, 500), await pdfOf(700)];
+  const files = [{ id: 'all', name: 'Maple.pdf', file_path: 'w', markers: { a: marker('d1', 1), b: marker('d2', 2) } }];
+  const place = (inProject) => openWalkSheets({ files: inProject, readFile: async (path) => ({ w: before, c: cover })[path] })({
+    floor: { id: 'f' }, name: 'Maple.pdf', blob: after, pageLocations: [], nodes: nodes.map((node) => ({ ...node, page_index: node.page_index + 1 })),
+  });
+  const said = (parts) => parts.map((part) => [part.name, part.document?.id, Boolean(part.same), part.nodes.map((node) => [node.id, node.page_index])]);
+  const old = [['Maple.pdf', 'all', true, [['n1', 0]]], ['Maple.pdf', 'all', true, [['n2', 1]]]];
+  assert.deepEqual(said(await place(files)), [['Maple, page 1.pdf', undefined, false, []], ...old]);
+  // Sent again: the new page is found, not added twice.
+  const withCover = [{ id: 'cover', name: 'Maple, page 1.pdf', file_path: 'c', markers: {} }, ...files];
+  assert.deepEqual(said(await place(withCover)), [['Maple, page 1.pdf', 'cover', true, []], ...old]);
+});
+
 test('a sheet Plot owns keeps its drawing and its spots', async () => {
   const whole = await pdfOf(400, 500);
   const files = [{ id: 'plot', name: 'A01.pdf', file_path: 'p', plotJob: { jobId: 'j' }, markers: { a: marker('d1', 1), b: marker('d2', 1) } }];

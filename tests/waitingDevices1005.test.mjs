@@ -3,7 +3,9 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
-import { moduleToOpen, waitingGroups, waitingWords } from '../src/suite/templateRule.js';
+import { connectWaiting, moduleToOpen, waitingGroups, waitingWords } from '../src/suite/templateRule.js';
+import { isWaitingMarker, withWaitingFor } from '../src/suite/walkthruHandoff.js';
+import { suiteFieldsFromRowData } from '../src/survey/suiteMarkerFields.js';
 import { isAnnotationVisibleInSurveyMode } from '../src/utils/annotationVisibilityRules.js';
 import { patchSurveyMarkerRenderPages } from '../src/utils/surveyMarkerFamily.js';
 import { keepSurveyOnInProject, openWithSurvey, surveyIsOnInProject, takeOpenWithSurvey } from '../src/utils/surveyLastTemplate.js';
@@ -21,6 +23,19 @@ test('the panel says how many wait and for what', () => {
   assert.equal(waitingWords(waitingGroups({ a: { id: 'a', categoryId: 'suite:5f', moduleId: 'suite-transfer' } })), '1 device waits for a Category');
   assert.equal(waitingWords(waitingGroups({})), '');
   assert.equal(waitingGroups({ key: { ...waiting('x', 'Door'), id: undefined } })[0].markers[0].id, 'key');
+});
+
+test('a Template back from the Archive gets its old devices again, with or without a name', () => {
+  // From before KAL-1005: no Category name and no library link, only the Category itself.
+  const old = { id: 'a', suiteId: 'd1', categoryId: 'c2', moduleId: 'm2', suiteWalkBaseline: {}, checklistResponses: { up: { selection: 'Y' } } };
+  const { a: gone } = withWaitingFor({ a: old }, new Set(['c2']));
+  assert.ok(isWaitingMarker(gone));
+  assert.deepEqual(suiteFieldsFromRowData(gone).suiteLeft, { categoryId: 'c2', moduleId: 'm2' }, 'kept with the marker');
+  const other = { id: 'o', modules: [{ id: 'm9', categories: [{ id: 'c9', name: 'Door' }] }] };
+  assert.deepEqual(connectWaiting({ a: gone }, other), {}, 'another Template does not take it');
+  const { a: back } = connectWaiting({ a: gone }, template);
+  assert.deepEqual([back.categoryId, back.moduleId, back.checklistResponses.up.selection], ['c2', 'm2', 'Y']);
+  assert.equal('suiteLeft' in back, false);
 });
 
 test('a waiting device is on the page in every Module', () => {

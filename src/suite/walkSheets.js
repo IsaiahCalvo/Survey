@@ -10,7 +10,7 @@
 //     Project by the devices on it, also when it came the other way or now is
 //     a Plot sheet. An unchanged drawing is reused, a changed one becomes the
 //     new version of its file, and only a new one is added.
-import { sameDrawing } from './jobSheets.js';
+import { pdfPageDrawings, sameDrawing } from './jobSheets.js';
 import { pdfName } from './walkthruHandoffRun.js';
 
 const PAGE_FILE = 'walk:';
@@ -107,6 +107,26 @@ async function splitPages(blob, loadPdfLib) {
   }));
 }
 
+/**
+ * Which page of `there` each page of `blob` is, by what the pages draw: the
+ * page at the same place first, then the first one not taken yet; null for a
+ * page that is not in it. `free` counts the pages of `there` left over. Null
+ * when one of the two can't be read.
+ */
+async function samePages(blob, there, loadPdfLib) {
+  const [now, then] = await Promise.all([blob, there].map(async (file) => pdfPageDrawings(await bytesOf(file), loadPdfLib)));
+  if (!now || !then) return null;
+  const taken = new Set();
+  const take = (index) => { taken.add(index); return index; };
+  const at = now.map((page, index) => (then[index] === page ? take(index) : null));
+  now.forEach((page, index) => {
+    if (at[index] != null) return;
+    const other = then.findIndex((entry, place) => entry === page && !taken.has(place));
+    if (other >= 0) at[index] = take(other);
+  });
+  return { at, free: then.length - taken.size, count: then.length };
+}
+
 const onPage = (rows, index, to = 0) => rows.filter((row) => (row?.page_index ?? row?.pageIndex) === index)
   .map((row) => ({ ...row, page_index: to, ...('pageIndex' in row ? { pageIndex: to } : {}) }));
 
@@ -141,11 +161,32 @@ export function openWalkSheets({ files, readFile, loadPdfLib = () => import('pdf
     }
     const used = [...homes.values()];
     const { file } = used[0];
-    const oneFilePerPage = /, page \d+( \(\d+\))?$/.test(pdfBase(file.name));
+    const isPageFile = (entry) => /, page \d+( \(\d+\))?$/.test(pdfBase(entry.name));
+    const oneFilePerPage = isPageFile(file);
     if (!file.plotJob && !oneFilePerPage && [...homes].every(([index, home]) => home.file === file && home.pageNumber === index + 1)) {
       return [{ ...whole, document: file, same: await isSame(blob, file) }];
     }
     const parts = [];
+    // A file here is the whole drawing, but its devices are not on the pages they
+    // have in it: a device was moved in Walkthru, or pages were added or put in
+    // another order. Where the devices were says nothing about the pages then,
+    // so the pages themselves are compared.
+    const main = used.map((home) => home.file).find((entry) => !entry.plotJob && !isPageFile(entry));
+    let placed = null;
+    if (main) {
+      const there = await read(main);
+      const found = await samePages(blob, there, loadPdfLib);
+      if (found && used.every((home) => home.file === main)) {
+        const { at, free, count } = found;
+        if (at.length === count && at.every((to, index) => to == null || to === index)) {
+          return [{ ...whole, document: main, same: at.every((to) => to != null) }];
+        }
+        // Pages changed and moved at once: nothing says which is which, so the
+        // drawing comes in as a file of its own, as it did before.
+        if (free && at.includes(null)) return [await reused(whole)];
+      }
+      placed = found?.at || null;
+    }
     const anyPlot = used.some((home) => home.file.plotJob);
     const pages = await splitPages(blob, loadPdfLib);
     for (const [index, page] of pages.entries()) {
@@ -154,7 +195,10 @@ export function openWalkSheets({ files, readFile, loadPdfLib = () => import('pdf
       const pageName = `${pdfBase(name)}, page ${index + 1}.pdf`;
       const sibling = oneFilePerPage ? `${pdfBase(file.name).replace(/, page \d+( \(\d+\))?$/, '')}, page ${index + 1}.pdf` : pageName;
       const byName = files.find((entry) => entry.name === sibling);
-      const home = homes.get(index) || (byName ? { file: byName, pageNumber: 1 } : null);
+      const byDevices = homes.get(index);
+      const home = (byDevices && !(placed && byDevices.file === main) ? byDevices : null)
+        || (placed?.[index] != null ? { file: main, pageNumber: placed[index] + 1 } : null)
+        || (byName ? { file: byName, pageNumber: 1 } : null);
       if (!home) {
         // A Plot job already has this walk's sheets: an empty page adds none.
         if (part.nodes.length || !anyPlot) parts.push({ ...part, name: sibling });

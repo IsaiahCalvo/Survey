@@ -90,10 +90,11 @@ const PAGE_KEYS = ['MediaBox', 'CropBox', 'Rotate', 'Resources', 'Contents', 'An
 const NOT_DRAWN = new Set(['/Parent', '/P', '/Metadata', '/PieceInfo', '/LastModified', '/StructParent', '/StructParents']);
 
 /**
- * What each page draws, whatever file it sits in: a page cut out of a PDF and
- * put back in another keeps this hash, where the file's own changes (KAL-1005).
+ * What each page draws, one entry a page, whatever file it sits in: a page cut
+ * out of a PDF and put back in another keeps its entry, where the file's own
+ * hash changes (KAL-1005). Null when unreadable.
  */
-async function pdfPagesHash(bytes, loadPdfLib = () => import('pdf-lib')) {
+export async function pdfPageDrawings(bytes, loadPdfLib = () => import('pdf-lib')) {
   try {
     const { PDFDocument, PDFName, PDFDict, PDFArray, PDFRef, PDFStream } = await loadPdfLib();
     const doc = await PDFDocument.load(bytes, { updateMetadata: false, ignoreEncryption: true });
@@ -134,7 +135,7 @@ async function pdfPagesHash(bytes, loadPdfLib = () => import('pdf-lib')) {
       }
       pages.push(parts.join('\n'));
     }
-    return hex(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(pages.join('\n\n'))));
+    return pages;
   } catch {
     return null;
   }
@@ -143,8 +144,8 @@ async function pdfPagesHash(bytes, loadPdfLib = () => import('pdf-lib')) {
 export async function sameDrawing(a, b, loadPdfLib) {
   const [one, two] = await Promise.all([pdfDrawingHash(a, loadPdfLib), pdfDrawingHash(b, loadPdfLib)]);
   if (one && one === two) return true;
-  const [pagesOne, pagesTwo] = await Promise.all([pdfPagesHash(a, loadPdfLib), pdfPagesHash(b, loadPdfLib)]);
-  return Boolean(pagesOne) && pagesOne === pagesTwo;
+  const [pagesOne, pagesTwo] = await Promise.all([pdfPageDrawings(a, loadPdfLib), pdfPageDrawings(b, loadPdfLib)]);
+  return Boolean(pagesOne && pagesTwo) && pagesOne.length === pagesTwo.length && pagesOne.every((page, index) => page === pagesTwo[index]);
 }
 
 /** The Project's current files (not archived, not an older version), newest first. */

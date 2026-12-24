@@ -126,13 +126,15 @@ test('the database says which Categories are gone, to people who can open the do
     insert into public.projects values ('${project}', '${owner}');
     insert into public.project_collaborators values ('${project}', '${editor}');
     insert into public.templates (user_id, config, user_archived_at) values ('${owner}', '${config('kept')}', null),
-      ('${owner}', '${config('archived')}', now()), ('${stranger}', '${config('strange')}', null);
+      ('${owner}', '${config('archived')}', now()), ('${stranger}', '${config('strange')}', null), ('${stranger}', '${config('shared')}', null);
     insert into public.templates (user_id, config) values ('${stranger}', '${config('linked')}');
-    insert into public.document_templates select '${doc}', id from public.templates where config::text like '%linked%';`);
-  sql(readFileSync(new URL('../supabase/migrations/20261224130000_kal_1005_gone_template_categories.sql', import.meta.url), 'utf8'));
+    insert into public.document_templates select '${doc}', id from public.templates where config::text like '%linked%';
+    insert into public.template_collaborators select id, '${owner}' from public.templates where config::text like '%shared%';`);
+  sql(readFileSync(new URL('../supabase/migrations/20261224230100_kal_1005_gone_template_categories.sql', import.meta.url), 'utf8'));
   const ask = (user) => sql(`begin; set local role authenticated; set local t.uid = '${user}';
-    select coalesce((select string_agg(x, ',' order by x) from unnest(public.gone_template_categories('${doc}', array['kept','archived','deleted','linked'])) x), 'no answer'); commit;`);
+    select coalesce((select string_agg(x, ',' order by x) from unnest(public.gone_template_categories('${doc}', array['kept','archived','deleted','linked','shared'])) x), 'no answer'); commit;`);
   assert.equal(ask(owner), 'archived,deleted');
+  // 'shared' is a Template a stranger shared with the owner alone: to the editor it is out of sight, not gone.
   assert.equal(ask(editor), 'archived,deleted');
   assert.equal(ask(stranger), 'no answer');
 });

@@ -69,14 +69,22 @@ export function unseenCategoryIds(markers, known) {
   return ids;
 }
 
-/** The markers with every walk or job device of these Categories waiting; its answers stay. */
+/**
+ * The markers with every walk or job device of these Categories waiting; its
+ * answers stay. `suiteLeft` keeps the Category it had, so a Template that comes
+ * back from the Archive gets its devices again, also one from before KAL-1005
+ * that has no Category name to be found by (templateRule.js connectWaiting).
+ */
 export function withWaitingFor(markers, ids) {
   let next = markers;
   if (!ids?.size) return next;
   for (const [key, marker] of Object.entries(markers || {})) {
     if (!cameWithSuite(marker) || !ids.has(marker.categoryId)) continue;
     if (next === markers) next = { ...markers };
-    next[key] = { ...marker, categoryId: waitingCategoryId(marker.suiteCategory), moduleId: WAITING_MODULE_ID };
+    next[key] = {
+      ...marker, categoryId: waitingCategoryId(marker.suiteCategory), moduleId: WAITING_MODULE_ID,
+      suiteLeft: { categoryId: marker.categoryId, ...(marker.moduleId != null ? { moduleId: marker.moduleId } : {}) },
+    };
   }
   return next;
 }
