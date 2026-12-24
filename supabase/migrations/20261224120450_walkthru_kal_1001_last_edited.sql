@@ -7,7 +7,7 @@
 -- walkthrough. Archive, Restore, Lock, labels, listening to a note read aloud,
 -- file link and Excel link upkeep, and the server's own jobs do not.
 --
--- Needs 20261224162000_walkthru_kal_1001_document_lock.sql; skips a place
+-- Needs 20261224120420_walkthru_kal_1001_document_lock.sql; skips a place
 -- without it. Adds a function and triggers; changes no row. The file can run
 -- twice.
 do $kal_1001$
