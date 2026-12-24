@@ -296,6 +296,8 @@
     try {
       // Half filled is not how it looks.
       if (regionsOf(page).some(busy)) return false;
+      // Its own rail is not up, as on a screen that says a document can't open: the good drawing stays.
+      if (!regionsOf(page).some(function (each) { return each.only && liveOf(each); })) return false;
       regionsOf(page).forEach(function (region) {
         if (!liveOf(region)) return;
         var drawing = drawingOf(region);
