@@ -974,8 +974,8 @@ html[data-look="suite"] .survey-hub :is(.nav button, .who > button):active {
   top: calc(100% + 6px);
   left: 0;
   z-index: 30;
-  width: 196px;
-  padding: 5px;
+  min-width: 160px;
+  padding: 4px;
   background: var(--ink-700);
   border: 1px solid var(--ink-500);
   border-radius: 8px;
@@ -985,30 +985,34 @@ html[data-look="suite"] .survey-hub :is(.nav button, .who > button):active {
 .survey-hub .archive-sort-menu button {
   width: 100%;
   display: flex;
-  justify-content: space-between;
   align-items: center;
-  gap: 8px;
+  gap: var(--menu-item-gap);
+  min-height: var(--menu-item-h);
+  box-sizing: border-box;
   border: 0;
-  border-radius: 5px;
-  padding: 8px 9px;
+  border-radius: var(--radius-xs);
+  padding: 0 var(--menu-item-pad-x);
   background: transparent;
-  color: var(--bone-100);
-  font: inherit;
-  font-size: 12px;
+  color: var(--text-1);
+  font: var(--menu-font);
   text-align: left;
   cursor: pointer;
 }
 
-.survey-hub .archive-sort-menu button.active {
-  background: var(--ink-600);
-  color: var(--text-1);
-  font-weight: 700;
+/* The tick, or a sort's arrow, stands before the word, as in the list view
+   menu and in Walkthru and Plot (KAL-1001 A107). */
+.survey-hub .archive-sort-menu-mark {
+  display: inline-flex;
+  flex: none;
+  justify-content: center;
+  width: var(--row-icon);
+  color: var(--text-3);
 }
 
 /* Group headings inside the menu — the same label the hub uses for a section
    caption (.section-label): 11/600, normal case, no tracking, muted. */
 .survey-hub .archive-sort-menu-label {
-  padding: 7px 9px 3px;
+  padding: 6px var(--menu-item-pad-x) 4px;
   font-size: 11px;
   letter-spacing: 0;
   color: var(--text-3);
@@ -4532,6 +4536,11 @@ html[data-look="suite"] .survey-hub :is(.nav button, .who > button):active {
     right: 0;
   }
 
+  .survey-hub .archive-sort-menu button {
+    min-height: 44px;
+    white-space: nowrap;
+  }
+
   /* Archive's labels run long ("Most recently archived"), so this control takes
      its natural width — capped at half the row so a long label can never starve
      the search field. */
@@ -4943,13 +4952,13 @@ html[data-look="suite"] .survey-hub :is(.nav button, .who > button):active {
    ========================================================================== */
 .survey-hub .nav button:not(.active):hover,
 .survey-hub .profile-signout-buttons button:not(.danger):hover,
-.survey-hub .archive-sort-menu button:not(.active):hover {
+.survey-hub .archive-sort-menu button:hover {
   background: var(--hover);
 }
 
 .survey-hub .nav button:not(.active):active,
 .survey-hub .profile-signout-buttons button:not(.danger):active,
-.survey-hub .archive-sort-menu button:not(.active):active {
+.survey-hub .archive-sort-menu button:active {
   background: var(--pressed);
 }
 
