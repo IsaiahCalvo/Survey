@@ -101,7 +101,7 @@ test('#2461: Create project runs every picked file through the check', () => {
   assert.match(dash, /if \(refused\.length\) setDashboardError\(refusedFilesMessage\(refused\)\);/);
   // The old filter that let any ".pdf" name through is gone.
   assert.doesNotMatch(dash, /onFilesChange=\{\(files\) => setProjectFiles/);
-  assert.match(dash, /const createNote = createProjectOutcomeNote\(outcome\);/);
+  assert.match(dash, /const createNote = \[outcome\.keptHere && KEPT_HERE, createProjectOutcomeNote\(outcome\)\]/);
   // The "kept as an extra name" line only when that name was really saved.
   assert.match(dash, /const saveAlias = makeAliasSaver\(updateSupabaseDocument,/);
   assert.match(dash, /'name_aliases' in doc && await saveAlias\(doc, name\)\);/);

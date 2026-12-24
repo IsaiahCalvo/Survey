@@ -78,9 +78,12 @@ test('edits cut off by a lost connection are sent too, and a failed send stays n
 
 test('the viewer notes unsent marks and the app shell sends them', () => {
   const hook = readFileSync(new URL('../src/hooks/useAnnotationDoc.js', import.meta.url), 'utf8');
-  assert.match(hook, /noteOfflineCopyOpen\(userId, documentId\)/);
+  assert.match(hook, /noteOfflineCopyOpen\(userId, documentId,/);
   assert.match(hook, /if \(unsent\) noteUnsentMarks\(userId, documentId\)/);
   const shell = readFileSync(new URL('../src/AppShell.jsx', import.meta.url), 'utf8');
-  assert.match(shell, /sendUnsentMarks\(\{ supabase, actorId: signedInUserId, fileStamp/);
-  assert.match(shell, /addEventListener\('online', run\)/);
+  assert.match(shell, /startOfflineSending\(\{\s*client: supabase, userId: signedInUserId/);
+  const start = readFileSync(new URL('../src/services/offlineLibraryStart.js', import.meta.url), 'utf8');
+  // The document made offline goes first, then the marks on it.
+  assert.ok(start.indexOf('sendOfflineLibrary(env)') < start.indexOf('sendUnsentMarks({ supabase: client, actorId: userId, fileStamp'));
+  assert.match(start, /addEventListener\('online', run\)/);
 });

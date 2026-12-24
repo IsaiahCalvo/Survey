@@ -166,10 +166,12 @@ export const useSubscriptionLimits = () => {
 
   /**
    * Check if user can create a new project
+   * @param {number} known - Projects of theirs this device knows of: with no
+   *   connection the count above was never read, or misses what waits here.
    * @returns {Object} { allowed: boolean, reason: string }
    */
-  const canCreateProject = useCallback(() => {
-    if (usage.projects < limits.projects) {
+  const canCreateProject = useCallback((known = 0) => {
+    if (Math.max(usage.projects, known) < limits.projects) {
       return { allowed: true };
     }
     return {
@@ -181,11 +183,12 @@ export const useSubscriptionLimits = () => {
   /**
    * Check if user can upload a new document
    * @param {number} fileSize - Size of file in bytes
+   * @param {object} [counts] - `known`: as above; `adding`: how many files
    * @returns {Object} { allowed: boolean, reason: string }
    */
-  const canUploadDocument = useCallback((fileSize = 0) => {
+  const canUploadDocument = useCallback((fileSize = 0, { known = 0, adding = 1 } = {}) => {
     // Check document count limit
-    if (usage.documents >= limits.documents) {
+    if (Math.max(usage.documents, known) + adding > limits.documents) {
       return {
         allowed: false,
         reason: withUpgradeHint(`You've reached the limit of ${limits.documents} document${limits.documents > 1 ? 's' : ''} on the ${planName(userTier)} plan.`, 'Upgrade to Pro for unlimited documents.'),

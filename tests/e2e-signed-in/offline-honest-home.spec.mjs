@@ -1,5 +1,6 @@
 // Home with no signal says what happened in plain words, and nothing looks
-// saved that isn't: a Project rename (#2208), Send to Walkthru (#2533), and an
+// saved that isn't: a Project rename (#2208; since KAL-997 it is kept and sent
+// later), Send to Walkthru (#2533), and an
 // upload cut off while its tab is open, which goes up by itself (#2425).
 import fs from 'node:fs';
 import path from 'node:path';
@@ -19,7 +20,7 @@ async function openProjectsList(page) {
   await page.getByRole('button', { name: 'Projects', exact: true }).filter({ visible: true }).first().click();
 }
 
-test('a Project rename and Send to Walkthru with no signal say so, and the old name comes back', async ({ page, context }) => {
+test('with no signal a Project rename is kept and sent later, and Send to Walkthru says so', async ({ page, context }) => {
   test.setTimeout(150_000);
   await page.addInitScript(() => localStorage.setItem('survey.flag.suite', '1'));
   const id = randomUUID();
@@ -37,15 +38,15 @@ test('a Project rename and Send to Walkthru with no signal say so, and the old n
     const field = page.getByRole('dialog').getByRole('textbox').first();
     await field.fill('Oak offline');
     await field.press('Enter');
-    await expect(page.getByText("You're offline. Renaming a project needs a connection.")).toBeVisible({ timeout: 10_000 });
+    await expect(page.getByText('Oak offline', { exact: true }).filter({ visible: true }).first()).toBeVisible({ timeout: 10_000 });
     await expect(page.getByText(/TypeError|Failed to fetch/)).toHaveCount(0);
-    await expect(row).toBeVisible();
-    await page.mouse.move(900, 600); // a name chip under the pointer keeps the words it opened with
-    await expect(page.getByText('Oak offline', { exact: true }).filter({ visible: true })).toHaveCount(0);
 
     await page.getByRole('button', { name: 'Send to Walkthru' }).filter({ visible: true }).first().click();
     await expect(page.getByText("You're offline. Sending to Walkthru needs a connection.")).toBeVisible({ timeout: 15_000 });
     await expect(page.getByText(/https?:\/\//).filter({ visible: true })).toHaveCount(0);
+
+    await context.setOffline(false);
+    await expect.poll(async () => (await admin.from('projects').select('name').eq('id', id).single()).data?.name, { timeout: 30_000 }).toBe('Oak offline');
   } finally {
     await context.setOffline(false).catch(() => {});
     await admin.from('projects').delete().eq('id', id);

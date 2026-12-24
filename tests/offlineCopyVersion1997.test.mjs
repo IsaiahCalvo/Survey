@@ -161,7 +161,7 @@ test('#1997 recheck 2: a held copy reads its path into the hold so streaming ski
 test('#1997 recheck 2: a held document opens on the device, is checked in every tab, and moves only by choice', () => {
   const src = readFileSync(new URL('../src/hooks/useAnnotationDoc.js', import.meta.url), 'utf8');
   // Opens on the device whenever held, even with the kept copy gone.
-  assert.match(src, /openLocal = heldOfflineCopy\(documentId\)\n\s+\|\| \(offlineDocuments\(\)\.isPinned/);
+  assert.match(src, /openLocal = waitsToBeSent\(\) \|\| heldOfflineCopy\(documentId\)\n\s+\|\| \(offlineDocuments\(\)\.isPinned/);
   // A tab that did not open from the kept copy still asks the server, never just releases.
   const reconnect = src.slice(src.indexOf('const reconnectNow = () => {'), src.indexOf('let blockedReason'));
   assert.match(reconnect, /openedFromUnverifiedCopy\(documentId\) \|\| heldOfflineCopy\(documentId\)\) tryServerAgain\(\)/);

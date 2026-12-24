@@ -88,9 +88,14 @@ async function mount(t, hookName, { deferredReads = false, args = [], tablesForU
     import { isNetworkFailure, OFFLINE_DOCS_CHANGED_EVENT, offlineDocuments } from ${JSON.stringify(new URL('../src/services/offlineDocuments.js', import.meta.url).href)};
     import { isFeatureOn } from ${JSON.stringify(new URL('../src/featureFlags.js', import.meta.url).href)};
     import { noEditAccessError, writeRefusedError } from ${JSON.stringify(new URL('../src/lib/writeRefused.js', import.meta.url).href)};
+    import { useSentRows, useWaitingLibrary } from ${JSON.stringify(new URL('../src/hooks/useWaitingLibrary.js', import.meta.url).href)};
+    import { isDocumentWaiting, isTemplateWaiting, patchWaitingDocument, queueProjectRename, queueTemplates, readWaiting, withWaitingDocuments, withWaitingProjects, withWaitingTemplates } from ${JSON.stringify(new URL('../src/services/offlineLibrary.js', import.meta.url).href)};
     const state = globalThis[${JSON.stringify(key)}];
     const supabase = state.supabase;
-    const useAuth = () => ({ user: state.user });
+    const orServerGone = (write) => write();
+    const useAuth = () => ({ user: state.user, tier: 'pro' });
+    const planEditsTemplates = () => true;
+    const readLibraryListCache = () => null;
     const isSupabaseAvailable = () => true;
     const isConnectedServicesAvailable = () => true;
     const setConnectedServicesAvailable = () => {};

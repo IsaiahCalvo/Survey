@@ -13,12 +13,19 @@ import { buildArchiveItems } from './archiveContract';
 import { runArchiveBulk } from './archiveBulk';
 import { archiveDocument, restoreDocument, deleteDocumentForever } from './documentArchiveService';
 import { archiveProject, restoreProject, deleteProjectForever } from './projectArchiveService';
+import { setWaitingArchived } from './offlineLibrary.js';
+import { readStoredAuthUser } from '../utils/storedAuthUser.js';
 import { archiveTemplate, restoreTemplate, deleteTemplateForever } from './templateArchiveService';
 
+// Something made with no connection, that the server does not have yet, goes
+// to Archive (or comes back) on this device; the send does the rest.
+const hereFirst = (type, archive, onServer) => async (id) => (
+  setWaitingArchived(readStoredAuthUser(supabase?.auth?.storageKey)?.id, { type, id }, archive) ? { success: true } : onServer(id));
+
 const RESTORE_BY_TYPE = {
-  document: restoreDocument,
-  project: restoreProject,
-  template: restoreTemplate,
+  document: hereFirst('document', false, restoreDocument),
+  project: hereFirst('project', false, restoreProject),
+  template: hereFirst('template', false, restoreTemplate),
 };
 
 const DELETE_BY_TYPE = {
@@ -28,9 +35,9 @@ const DELETE_BY_TYPE = {
 };
 
 const ARCHIVE_BY_TYPE = {
-  document: archiveDocument,
-  project: archiveProject,
-  template: archiveTemplate,
+  document: hereFirst('document', true, archiveDocument),
+  project: hereFirst('project', true, archiveProject),
+  template: hereFirst('template', true, archiveTemplate),
 };
 
 /**

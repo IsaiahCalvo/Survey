@@ -1505,7 +1505,9 @@ export default function App({ devPreviewReturnTab = null }) {
   })));
 
   // Authentication state
-  const { user, isAuthenticated, loading: authLoading, signOut: authSignOut } = useAuth();
+  const { user, tier: accountTier, isAuthenticated, loading: authLoading, signOut: authSignOut } = useAuth();
+  const accountTierRef = useRef(accountTier);
+  accountTierRef.current = accountTier;
   // #2346: the account menu at the right end of an open document's top bar
   // (Home's ProfileMenu). Settings opens over the document from here, since
   // Home's own Settings sits under the viewer.
@@ -1585,28 +1587,27 @@ export default function App({ devPreviewReturnTab = null }) {
     });
     setDocuments((prev) => renameRows(prev, rename));
   }), []);
-  // Marks made with no connection reach the server without their document
-  // being opened again (services/offlineMarksSender.js): at the start, when
+  // Projects, documents, templates and marks made with no connection reach
+  // the server without being opened again (services/offlineLibrarySender.js,
+  // offlineMarksSender.js): at the start, right after one is made, when
   // the network comes back, and every half minute while some are waiting (a
   // Wi-Fi with no internet gives no 'online' event when it starts to work).
   useEffect(() => {
     if (!signedInUserId || !isSupabaseAvailable()) return undefined;
     let cancelled = false;
-    let timer = null;
-    let run = null;
-    import('./services/offlineMarksSender')
-      .then(({ sendUnsentMarks, UNSENT_CHECK_MS }) => {
+    let stop = null;
+    import('./services/offlineLibraryStart')
+      .then(({ startOfflineSending }) => {
         if (cancelled) return;
-        run = () => { void sendUnsentMarks({ supabase, actorId: signedInUserId, fileStamp }); };
-        window.addEventListener('online', run);
-        timer = setInterval(run, UNSENT_CHECK_MS);
-        run();
+        stop = startOfflineSending({
+          client: supabase, userId: signedInUserId, tier: () => accountTierRef.current, fileStamp,
+          onNote: (text) => showToast(text, 'info', { duration: 12000 }),
+        });
       })
-      .catch(() => { /* sent when the document is opened */ });
+      .catch(() => { /* sent on a later start */ });
     return () => {
       cancelled = true;
-      clearInterval(timer);
-      if (run) window.removeEventListener('online', run);
+      stop?.();
     };
   }, [signedInUserId, fileStamp]);
   // Renames made on another device, window or by the owner of a shared

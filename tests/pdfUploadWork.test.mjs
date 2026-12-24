@@ -120,6 +120,7 @@ test('real dashboard batch keeps failed uploads in their slot until parser clean
     deleteFromStorage: async () => {},
     createSupabaseDocument: async data => ({ id: data.name, ...data }),
     updateSupabaseDocument: async () => {},
+    isNetworkFailure: () => false,
     console: { error() {}, warn() {} },
   };
   const AsyncFunction = Object.getPrototypeOf(async function () {}).constructor;

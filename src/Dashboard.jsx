@@ -94,6 +94,8 @@ import { readBlobAsArrayBuffer } from './utils/blobArrayBuffer.js';
 import { addedToProjectMessage, asPdfFile, isUploadableProjectId, rejectedFilesMessage, splitDroppedFiles } from './utils/fileDrop.js';
 import { freeDocumentName } from './tools/inApp.js';
 import { canReachServer } from './utils/serverReachable.js';
+import { joinSameFiles, KEPT_HERE, keepNewWork } from './home/addOffline.js';
+import { readWaiting } from './services/offlineLibrary.js';
 import { ToolError } from './tools/errors.js';
 import { LOCAL_FILE_REOPEN_EVENT, linkPickedFile } from './services/localFileLink.js';
 import { FONT_FAMILY, hexToRgba, hasNameConflict } from './viewerShared.js';
@@ -256,6 +258,8 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
     deleteTemplate: deleteSupabaseTemplate,
     replaceTemplates: replaceSupabaseTemplates,
     readTemplateRows: readSupabaseTemplateRows,
+    templatesMustWait,
+    saveTemplatesLater,
     refetch: refetchTemplates
   } = useTemplates({ listCache: true });
 
@@ -1059,6 +1063,15 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
           return;
         }
 
+        const keepHere = (id) => keepPdfHere(file, {
+          id, bytes: fileData, sha: contentSha, pageCount, projectId, filePath, wantsOpen: () => openAfterUpload, report: setDashboardError,
+        });
+        if (await mustKeepHere(projectId)) {
+          await keepHere();
+          perfUpload.end(file.name);
+          return;
+        }
+
         // Decision 6 gate: same name + different contents -> ask first.
         const duplicateGate = await confirmSameNameDifferentContent({
           fileName: file.name,
@@ -1089,7 +1102,8 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
           });
         } catch (createErr) {
           console.error('Could not create/resolve document before open:', createErr);
-          await reportDocumentCreateFailure(createErr, null, projectId);
+          if (isNetworkFailure(createErr) && !duplicateGate.archiveDocId) await keepHere(newDocId);
+          else await reportDocumentCreateFailure(createErr, null, projectId);
           perfUpload.end(file.name);
           return;
         }
@@ -1225,6 +1239,49 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
     if (waited) setDashboardError((shown) => (shown === UPLOAD_WAITING_TEXT ? '' : shown));
   };
 
+  // No connection, or a project that itself still waits to be sent: a new PDF
+  // stays on this device and goes along later (services/offlineLibrary.js).
+  const mustKeepHere = async (projectId) => readWaiting(user?.id).projects[projectId]?.kind === 'create'
+    || !(await canReachServer(import.meta.env.VITE_SUPABASE_URL));
+  const myRowCount = (rows) => (rows || []).filter((row) => row.user_id === user?.id && !row.device_file).length;
+  const keepPdfHere = async (file, { id = crypto.randomUUID(), bytes, sha, pageCount, projectId = null, filePath = null, wantsOpen, report, onDocument = null }) => {
+    const here = new Map([...(documents || []), ...(allDocuments || [])]
+      .filter((row) => row.user_id === user.id && (row.project_id || null) === (projectId || null))
+      .map((row) => [row.id, row]));
+    const same = [...here.values()].find((row) => row.content_sha256 && row.content_sha256 === sha);
+    if (same) {
+      file.id = same.id;
+      try { onDocument?.(same); } catch { /* caller's own */ }
+      if (wantsOpen()) await handleDocumentClick(same);
+      return 'existing';
+    }
+    const check = canUploadDocument(bytes.byteLength, { known: myRowCount(allDocuments) });
+    if (!check.allowed) {
+      report(check.reason);
+      return 'failed';
+    }
+    let row;
+    try {
+      // The "same name" question needs the server's list; a free name does not.
+      const name = nextAvailableName(file.name, new Set([...here.values()].map((doc) => doc.name)));
+      [row] = await keepNewWork({ userId: user.id, items: [{ id, name, bytes, sha, pageCount, projectId }] });
+    } catch (err) {
+      report(err.message);
+      return 'failed';
+    }
+    const kept = row.name === file.name ? file : new File([bytes], row.name, { type: 'application/pdf' });
+    for (const target of new Set([file, kept])) {
+      Object.assign(target, { id, user_id: user.id, projectId, supabaseFilePath: row.file_path, contentSha256: sha, createdNew: true });
+    }
+    try { onDocument?.(row); } catch { /* caller's own */ }
+    showToast(KEPT_HERE, 'info', { duration: 8000 });
+    if (wantsOpen()) {
+      recordDocumentOpened(id, { userId: user.id });
+      onDocumentSelect(kept, filePath);
+    }
+    return 'added';
+  };
+
   // The one upload path for a browser File: the Upload button's file picker
   // and (owner request 2026-10-13) PDFs dropped in from the computer. Same
   // dedupe ask, same errors, same background store as before; only the
@@ -1275,6 +1332,9 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
       return 'failed';
     }
 
+    const keepHere = (id) => keepPdfHere(file, { id, bytes, sha: contentSha, pageCount, projectId, wantsOpen, report, onDocument });
+    if (!replaceDocId && await mustKeepHere(projectId)) return keepHere();
+
     // Decision 6 gate: same name + different contents -> ask first.
     // replaceDocId: the caller already knows this file is that document's
     // new version (a job sent again from Plot or Walkthru, #2632).
@@ -1303,6 +1363,7 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
       });
     } catch (createErr) {
       console.error('Could not create/resolve document before open:', createErr);
+      if (isNetworkFailure(createErr) && !duplicateGate.archiveDocId) return keepHere(newDocId);
       await reportDocumentCreateFailure(createErr, onError, projectId);
       return 'failed';
     }
@@ -1641,7 +1702,7 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
   const handleCreateProjectClick = () => {
     // At the plan's project limit, say so now, not after a name and PDFs are
     // picked and Create is pressed (tester walk, Nov 17).
-    const projectCheck = canCreateProject();
+    const projectCheck = canCreateProject(myRowCount(supabaseProjects));
     if (!projectCheck.allowed) {
       // A plan limit is news, not an error: a calm toast with a way to the
       // plans, not the red card that stayed on screen until closed (polish
@@ -1719,6 +1780,36 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
     setIsDragOver(false);
   };
 
+  // With no connection the project and its PDFs are kept on this device, show
+  // at once, and go to the account later. `id`: a try that dropped halfway
+  // may have reached the server under it.
+  const persistProjectHere = async (name, files, outcome, id = crypto.randomUUID()) => {
+    const refuse = (check, code) => { if (!check.allowed) throw Object.assign(new Error(check.reason), { code }); };
+    refuse(canCreateProject(myRowCount(supabaseProjects)), 'PROJECT_LIMIT_REACHED');
+    if (files.length) {
+      refuse(canUploadDocument(files.reduce((sum, file) => sum + file.size, 0), {
+        known: myRowCount(allDocuments), adding: files.length,
+      }), 'UPLOAD_LIMIT_REACHED');
+    }
+    const usedNames = new Set();
+    const picked = [];
+    for (const file of files) {
+      const bytes = new Uint8Array(await readBlobAsArrayBuffer(file));
+      const fileName = nextAvailableName(file.name, usedNames);
+      usedNames.add(fileName);
+      picked.push({
+        id: crypto.randomUUID(), name: fileName, bytes, sha: await computeContentSha256(bytes),
+        pageCount: projectPageCountsRef.current.get(file) ?? null, projectId: id,
+      });
+    }
+    const { items, merged } = joinSameFiles(picked);
+    const project = { id, name };
+    await keepNewWork({ userId: user.id, project, items });
+    outcome.merged = merged;
+    outcome.keptHere = true;
+    return project;
+  };
+
   // `outcome` collects what the person should hear once the project exists:
   // files that did not upload, and picked files with identical bytes that
   // became an extra name of another one (#2461).
@@ -1738,7 +1829,7 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
     }
 
     // Check subscription limits BEFORE attempting to create project
-    const projectCheck = canCreateProject();
+    const projectCheck = canCreateProject(myRowCount(supabaseProjects));
     if (!projectCheck.allowed) {
       const error = new Error(projectCheck.reason);
       error.code = 'PROJECT_LIMIT_REACHED';
@@ -1764,12 +1855,15 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
     }
 
     let newProject = null;
+    const newProjectId = crypto.randomUUID();
     try {
       // Create project in Supabase first
       newProject = await createSupabaseProject({
+        id: newProjectId,
         name: trimmedName
       });
     } catch (err) {
+      if (isNetworkFailure(err)) return persistProjectHere(trimmedName, files, outcome, newProjectId);
       console.error('Error creating project in database:', err);
       const error = new Error(`Failed to create project: ${err.message || 'Unknown error'}`);
       error.code = 'PROJECT_CREATE_FAILED';
@@ -1797,11 +1891,12 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
     });
     const settledFiles = await mapUploadsBounded(batchEntries, async ({ file, name, knownPageCount }) => {
       let pageCountPromise;
+      let contentSha = null;
+      const newDocId = crypto.randomUUID();
       try {
         // Fingerprint for dedup (decision 6). The bytes go to the row's own
         // object, {user}/{row id}.pdf, never one shared with another document.
-        const contentSha = await computeContentSha256(new Uint8Array(await file.arrayBuffer()));
-        const newDocId = crypto.randomUUID();
+        contentSha = await computeContentSha256(new Uint8Array(await file.arrayBuffer()));
 
         // Start upload and page count in parallel
         const uploadPromise = uploadToStorage(file, newProject.id, undefined, contentSha, { objectPath: ownDocumentObjectPath(user.id, newDocId) });
@@ -1865,6 +1960,20 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
         return { success: true, file: file.name, ...(mergedInto ? { name, mergedInto } : {}) };
       } catch (err) {
         console.error(`Error uploading file ${file.name}:`, err);
+        // The connection dropped: this file waits here and follows later.
+        if (contentSha && isNetworkFailure(err)) {
+          try {
+            await keepNewWork({
+              userId: user.id,
+              items: [{
+                id: newDocId, name, bytes: new Uint8Array(await file.arrayBuffer()), sha: contentSha,
+                pageCount: knownPageCount ?? null, projectId: newProject.id,
+              }],
+            });
+            outcome.keptHere = true;
+            return { success: true, file: file.name };
+          } catch (keepErr) { err = keepErr; }
+        }
         return {
           success: false,
           file: file.name,
@@ -1953,16 +2062,13 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
 
   const createProjectOnce = async (trimmedProjectName) => {
     // With no connection the requests below sit in retries for about 40 s
-    // behind "Creating project…" and end in a raw error; say so at once.
-    if (user && !(await canReachServer(import.meta.env.VITE_SUPABASE_URL))) {
-      setDashboardError('You’re offline. Creating a project needs a connection.');
-      return;
-    }
+    // behind "Creating project…"; the project is made on this device instead.
+    const offline = Boolean(user) && !(await canReachServer(import.meta.env.VITE_SUPABASE_URL));
 
     // Refetch projects to ensure we have the latest data before checking for conflicts
     let latestProjects = supabaseProjects || [];
     try {
-      const refetched = await refetchProjects();
+      const refetched = offline ? null : await refetchProjects();
       latestProjects = refetched || latestProjects;
     } catch (err) {
       console.error('Error refetching projects:', err);
@@ -1974,10 +2080,10 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
     }
     try {
       const outcome = {};
-      const project = await persistProject(trimmedProjectName, projectFiles, outcome);
+      const project = await (offline ? persistProjectHere : persistProject)(trimmedProjectName, projectFiles, outcome);
       setCreatedProjectId(project.id);
       // #2461: nothing picked goes missing without a word.
-      const createNote = createProjectOutcomeNote(outcome);
+      const createNote = [outcome.keptHere && KEPT_HERE, createProjectOutcomeNote(outcome)].filter(Boolean).join(' ');
       if (createNote) showToast(createNote, outcome.failed?.length ? 'warn' : 'info', { duration: 10000 });
       setIsProjectModalOpen(false);
       setProjectName('');
@@ -2002,7 +2108,7 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
         return;
       }
 
-      if (err?.code === 'PROJECT_LIMIT_REACHED') {
+      if (err?.code === 'PROJECT_LIMIT_REACHED' || err?.code === 'NO_ROOM_HERE') {
         setDashboardError(err.message);
         return;
       }
@@ -2120,6 +2226,14 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
         persist: replaceSupabaseTemplates,
         bases,
         readRows: readSupabaseTemplateRows,
+        offline: {
+          mustWait: templatesMustWait,
+          // The server is not there to say it, so the plan is checked here.
+          queue: (entries) => {
+            if (!canCreateTemplate().allowed) throw templatePlanError();
+            return saveTemplatesLater(entries);
+          },
+        },
         onMerged: (names) => showToast(names.length === 1
           ? `Someone else changed ${names[0]} too. Both changes are kept.`
           : `Someone else changed ${names.length} of these templates too. All the changes are kept.`, 'info'),
@@ -3446,7 +3560,9 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
       if (user) {
         // Kal Voe suite (KAL-585, flag 'suite'): every named Category saves
         // itself into the library and keeps a link to its entry.
-        const freshRows = await persistTemplates(await linkTemplatesForSave(nextTemplates, { userId: user.id }), editBases);
+        const freshRows = await persistTemplates(await linkTemplatesForSave(nextTemplates, {
+          userId: user.id, ...(globalThis.navigator?.onLine === false ? { waitMs: 0 } : {}),
+        }), editBases);
         updateTemplates(mapAuthoritativeTemplateRows(freshRows));
       } else {
         localStorage.setItem('templates', JSON.stringify(nextTemplates));
@@ -3674,11 +3790,12 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
       return false;
     }
     try {
-      await updateSupabaseProject(
+      const saved = await updateSupabaseProject(
         project.id,
         { name, updated_at: new Date().toISOString() },
         typeof project.name === 'string' ? { expectedName: project.name } : undefined,
       );
+      if (saved?.waiting_to_send) return true; // on this device; sent later
       notifyLibraryChangedInOtherTabs();
       await refetchProjects();
       return true;
@@ -3692,9 +3809,7 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
         return false;
       }
       console.error('[ProjectRename] survey-hub:error', serializeError(err));
-      showToast(isNetworkFailure(err)
-        ? "You're offline. Renaming a project needs a connection."
-        : isNoEditAccessError(err) ? err.message
+      showToast(isNoEditAccessError(err) ? err.message
         : isNameTooLongError(err) ? PROJECT_NAME_TOO_LONG
         : 'Failed to rename project: ' + (err.message || 'Unknown error'), 'error');
       await refetchProjects().catch(() => null);
