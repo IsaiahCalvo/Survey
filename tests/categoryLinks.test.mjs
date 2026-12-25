@@ -143,10 +143,10 @@ test('wired in: the dialog shows the side-by-side rows and Dashboard saves the l
   const dialog = read('src/home/WalkthruHandoffDialog.jsx');
   const dash = read('src/Dashboard.jsx');
   assert.match(dialog, /data-walkthru-link-table/);
-  assert.match(dialog, /fresh \? startingPicks\(rows\) : keepPicks\(prev, rows, template, moduleId\)/);
+  assert.match(dialog, /fresh \? startingPicks\(rows\) : keepPicks\(prev, rows, oneModule, ALL\)/);
   assert.match(dialog, /data-walkthru-add-category/);
   assert.match(dash, /onAddCategory=\{addWalkCategoryToModule\}/);
-  assert.match(dialog, /onSend\(\{ walk, template, moduleId, categoryFor, links \}\)/);
+  assert.match(dialog, /onSend\(\{ walk, template, categoryFor, links, here: planned\.here \}\)/);
   assert.match(dash, /saveCategoryLinks\(\{/);
   assert.match(dash, /from\('node_types'\)\s+\.update\(\{ library_entry_id: entryId \}\)\.eq\('id', nodeTypeId\)\.select\('id'\)/);
 });
@@ -162,6 +162,20 @@ test('"Add Intercom to this Module": one new empty Category, in modules and spac
   assert.deepEqual(out.templates[1].spaces[0].categories.at(-1), { id: 'c-new', name: 'Intercom', checklist: [] });
   assert.equal(out.templates[0], template);
   assert.equal(withCategoryAdded([both], 't2', 'm', 'Camera', 'x'), null);
+});
+
+test('a Template with no Module gets a Devices Module with its first Category (KAL-1005)', () => {
+  for (const empty of [{ id: 't3', modules: [], spaces: [] }, { id: 't3' }]) {
+    assert.equal(canAddToModule('Camera', empty, null), true);
+    const out = withCategoryAdded([template, empty], 't3', null, 'Camera', 'c-new');
+    assert.equal(out.templates[1].modules.length, 1);
+    assert.equal(out.templates[1].modules[0].name, 'Devices');
+    assert.deepEqual(out.templates[1].modules[0].categories, [{ id: 'c-new', name: 'Camera', checklist: [] }]);
+    assert.deepEqual(out.templates[1].spaces, out.templates[1].modules);
+    assert.equal(canAddToModule('Door', out.templates[1], out.templates[1].modules[0].id), true);
+  }
+  assert.equal(canAddToModule('Intercom', template, null), false);
+  assert.equal(withCategoryAdded([template], template.id, null, 'Intercom', 'x'), null);
 });
 
 test('after a Category is added, choices already made are kept and the new row is linked', () => {

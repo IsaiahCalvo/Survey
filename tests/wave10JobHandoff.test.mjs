@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { matchCategories, singularizeCategoryName } from '../src/suite/walkthruHandoff.js';
+import { matchCategories, sameCategoryName } from '../src/suite/walkthruHandoff.js';
 import {
   linkRows,
   linksToSave,
@@ -33,11 +33,11 @@ const template = {
 };
 
 test('#1617: Plot plural block names (Cameras/Doors/Intercoms) auto-match singular Survey template categories when allowPlural is on', () => {
-  assert.equal(singularizeCategoryName('Cameras'), 'camera');
-  assert.equal(singularizeCategoryName('Doors'), 'door');
-  assert.equal(singularizeCategoryName('Intercoms'), 'intercom');
-  assert.equal(singularizeCategoryName('Boxes'), 'box');
-  assert.equal(singularizeCategoryName('Batteries'), 'battery');
+  assert.equal(sameCategoryName('Cameras', 'camera'), true);
+  assert.equal(sameCategoryName('Doors', 'door'), true);
+  assert.equal(sameCategoryName('Intercoms', 'intercom'), true);
+  assert.equal(sameCategoryName('Boxes', 'box'), true);
+  assert.equal(sameCategoryName('Batteries', 'battery'), true);
 
   const plotTypes = [
     { id: 'name:Cameras', name: 'Cameras' },

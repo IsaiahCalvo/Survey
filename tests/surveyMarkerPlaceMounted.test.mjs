@@ -9,12 +9,13 @@ const file = new URL('../src/components/SurveyMarkerPlace.jsx', import.meta.url)
 const source = readFileSync(file, 'utf8')
   .replace("'react'", JSON.stringify(import.meta.resolve('react')))
   .replace("'../survey/suiteMarkerFields.js'", JSON.stringify(new URL('../survey/suiteMarkerFields.js', file)))
+  .replace("import Icon from '../Icons';", 'const Icon = () => null;')
   .replace("import './surveyMarkerPlace.css';", '');
 const { code } = await transformWithOxc(source, 'SurveyMarkerPlace.jsx', { lang: 'jsx' });
 const jsx = code.replaceAll('"react/jsx-runtime"', JSON.stringify(import.meta.resolve('react/jsx-runtime')));
 const { default: Place } = await import('data:text/javascript;base64,' + Buffer.from(jsx).toString('base64'));
 
-async function fixture(t, variant, canEdit = true) {
+async function fixture(t, variant, canEdit = true, extra = {}) {
   const { window } = new JSDOM('<main></main>');
   const globals = { window, document: window.document, IS_REACT_ACT_ENVIRONMENT: true };
   const before = Object.getOwnPropertyDescriptors(globalThis);
@@ -30,7 +31,7 @@ async function fixture(t, variant, canEdit = true) {
     }
   });
   const patches = [];
-  const marker = { id: 'm', suiteId: 'shared', building: 'HQ', wing: 'East', floor: '1' };
+  const marker = { id: 'm', suiteId: 'shared', building: 'HQ', wing: 'East', floor: '1', ...extra };
   await act(async () => root.render(React.createElement(Place, {
     variant, canEdit, marker, onChange: patch => patches.push(patch),
   })));
@@ -85,3 +86,10 @@ for (const variant of ['desktop', 'phone']) {
     assert.deepEqual(patches, []);
   });
 }
+
+test('a device gone from the walk or the Plot job says so, and only then', async t => {
+  const line = () => document.querySelector('.survey-marker-place__gone')?.textContent;
+  await t.test('here', async st => { await fixture(st, 'desktop'); assert.equal(line(), undefined); });
+  await t.test('walk', async st => { await fixture(st, 'phone', false, { suiteGone: 'walk' }); assert.equal(line(), 'No longer in the walk'); });
+  await t.test('job', async st => { await fixture(st, 'desktop', true, { suiteGone: 'job' }); assert.equal(line(), 'No longer in the Plot job'); });
+});

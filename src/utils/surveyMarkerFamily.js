@@ -37,6 +37,7 @@
 import { isBBoxFullyContained, isBBoxOverlapping } from './marqueeSelection.js';
 import { suiteFieldsForCopy } from '../survey/suiteMarkerFields.js';
 import { isFeatureOn } from '../featureFlags.js';
+import { isWaitingMarker } from '../suite/walkthruHandoff.js';
 import {
   doesGeometryCrossLasso,
   isGeometryFullyInsideLasso,
@@ -638,6 +639,9 @@ export function surveyMarkerRenderEntry(annotationId, record, normalizeColor = n
   };
 }
 
+// A device that waits for a Category shows in every Module (KAL-1005).
+const outsideModule = (record, moduleId) => Boolean(moduleId) && record.moduleId !== moduleId && !isWaitingMarker(record);
+
 /**
  * Write the changed markers into the per-page canvas lists in the SAME update
  * that changes the store, so a moved / restacked / pasted marker never draws
@@ -657,7 +661,7 @@ export function patchSurveyMarkerRenderPages(byPage, markers, changedIds, { sele
       if (!id || !ids.has(id)) { entries.push(entry); continue; }
       const record = markers?.[id];
       if (!record || Number(record.pageNumber) !== Number(page)
-        || (selectedModuleId && record.moduleId !== selectedModuleId)) continue;
+        || outsideModule(record, selectedModuleId)) continue;
       const rebuilt = surveyMarkerRenderEntry(id, record, normalizeColor);
       if (rebuilt) { entries.push(rebuilt); placed.add(id); }
     }
@@ -666,7 +670,7 @@ export function patchSurveyMarkerRenderPages(byPage, markers, changedIds, { sele
   for (const id of ids) {
     if (placed.has(id)) continue;
     const record = markers?.[id];
-    if (!record || (selectedModuleId && record.moduleId !== selectedModuleId)) continue;
+    if (!record || outsideModule(record, selectedModuleId)) continue;
     const rebuilt = surveyMarkerRenderEntry(id, record, normalizeColor);
     if (!rebuilt) continue;
     const page = String(record.pageNumber);

@@ -103,6 +103,19 @@ export function suiteFieldsFromRowData(annotationData) {
   // Where a marker from a job file arrived (KAL-758, jobReturn.js).
   const origin = annotationData.suiteOrigin;
   if (origin && typeof origin === 'object' && !Array.isArray(origin) && nonEmpty(origin.pageId)) out.suiteOrigin = origin;
+  // What the sending app calls its Category (KAL-1005, suite/templateRule.js).
+  const came = annotationData.suiteCategory;
+  if (came && typeof came === 'object' && nonEmpty(came.name)) {
+    const aliases = Array.isArray(came.aliases) ? came.aliases.filter(nonEmpty) : [];
+    out.suiteCategory = { name: came.name, ...(aliases.length ? { aliases } : {}) };
+  }
+  // The Category it had before its Template went away (suite/walkthruHandoff.js withWaitingFor).
+  const left = annotationData.suiteLeft;
+  if (left && typeof left === 'object' && nonEmpty(left.categoryId)) {
+    out.suiteLeft = { categoryId: left.categoryId, ...(nonEmpty(left.moduleId) ? { moduleId: left.moduleId } : {}) };
+  }
+  // No longer in the walk or job it came from (KAL-1005, suite/walkSheets.js).
+  if (annotationData.suiteGone === 'walk' || annotationData.suiteGone === 'job') out.suiteGone = annotationData.suiteGone;
   // Last arrived Tag/place values from a Walkthru/Plot handoff (#1593), so a
   // resend can tell a field edit from an untouched field.
   const walkBaseline = annotationData.suiteWalkBaseline;
@@ -118,6 +131,11 @@ export function suiteFieldsFromRowData(annotationData) {
     // The note the last send brought, kept as written (Plot #956).
     if (Object.prototype.hasOwnProperty.call(walkBaseline, 'note')) {
       picked.note = typeof walkBaseline.note === 'string' ? walkBaseline.note : '';
+      hasAny = true;
+    }
+    // The photos and voice notes the sends brought (suite/deviceMedia.js).
+    if (Array.isArray(walkBaseline.media)) {
+      picked.media = walkBaseline.media.filter(nonEmpty);
       hasAny = true;
     }
     if (hasAny) out.suiteWalkBaseline = picked;
