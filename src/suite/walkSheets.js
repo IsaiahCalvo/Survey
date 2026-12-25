@@ -36,16 +36,24 @@ export function walkFromJobFile(walk, manifest, download, loadPdfLib = () => imp
     let drawing = drawings.get(drawingId);
     if (!drawing) {
       // Not the walk's own id for it: these pages already are in the walk's order.
-      drawing = { ...floor, id: `${PAGE_FILE}${drawingId}`, name: floor.name.replace(/, page \d+$/, ''), files: [], pageNames: [], nodes: [], markups: [] };
+      drawing = { ...floor, id: `${PAGE_FILE}${drawingId}`, name: floor.name.replace(/, page \d+$/, ''), files: [], pageNames: [], pageIds: [], nodes: [], markups: [] };
       drawings.set(drawingId, drawing);
       floors.push(drawing);
     }
     const index = drawing.files.length;
     drawing.files.push(floor.id);
+    drawing.pageIds.push(pageOf.get(floor.id)?.pageId);
     drawing.pageNames.push(pdfName(walk.walk?.name, floor, walk.floors.length));
     drawing.asset = { storage_path: drawing.files.length > 1 ? `${PAGE_FILE}${drawingId}` : floor.id, format: 'pdf' };
     drawing.nodes.push(...floor.nodes.map((node) => ({ ...node, page_index: index })));
     drawing.markups.push(...(floor.markups || []).map((markup) => ({ ...markup, pageNumber: index + 1 })));
+  }
+  // A link to a page of the same drawing goes by that page's number again.
+  for (const drawing of drawings.values()) {
+    drawing.markups = drawing.markups.map(({ linkPage: _own, ...markup }) => {
+      const index = markup.mark.link?.pageId ? drawing.pageIds.indexOf(markup.mark.link.pageId) : -1;
+      return index < 0 ? markup : { ...markup, linkPage: index + 1 };
+    });
   }
   return {
     walk: { ...walk, floors },
@@ -127,6 +135,8 @@ async function samePages(blob, there, loadPdfLib) {
   return { at, free: then.length - taken.size, count: then.length };
 }
 
+// A page in a file of its own: a link still finds it, and no other page.
+const alone = ({ linkPage, ...markup }, to) => ({ ...markup, pageNumber: to, ...(linkPage === markup.pageNumber ? { linkPage: to } : {}) });
 const onPage = (rows, index, to = 0) => rows.filter((row) => (row?.page_index ?? row?.pageIndex) === index)
   .map((row) => ({ ...row, page_index: to, ...('pageIndex' in row ? { pageIndex: to } : {}) }));
 
@@ -150,7 +160,7 @@ export function openWalkSheets({ files, readFile, loadPdfLib = () => import('pdf
       const file = files.find((entry) => entry.name === part.name && !entry.plotJob);
       return file && await isSame(part.blob, file) ? { ...part, document: file, same: true } : part;
     };
-    const pageMarkups = (index) => (floor.markups || []).filter((markup) => markup.pageNumber === index + 1).map((markup) => ({ ...markup, pageNumber: 1 }));
+    const pageMarkups = (index) => (floor.markups || []).filter((markup) => markup.pageNumber === index + 1).map((markup) => alone(markup, 1));
     if (!homes.size) {
       if (!floor.pageNames) return [await reused(whole)];
       // A job file's own pages, each its own file as it was sent.
@@ -219,7 +229,7 @@ export function openWalkSheets({ files, readFile, loadPdfLib = () => import('pdf
         parts.push({
           ...part, name: home.file.name, blob: there, document: home.file, same: true,
           nodes: onPage(nodes, index, to), pageLocations: onPage(pageLocations, index, to),
-          markups: markups.map((markup) => ({ ...markup, pageNumber: home.pageNumber })),
+          markups: markups.map((markup) => alone(markup, home.pageNumber)),
         });
       }
     }
