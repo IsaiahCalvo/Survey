@@ -18,6 +18,7 @@
 // Node tests run it as it is.
 
 export { jobPhotos } from '../../supabase/functions/_shared/suite/jobPackage.js';
+import { stableId } from './walkthruHandoff.js';
 
 const clean = (value) => (typeof value === 'string' && value.trim() ? value.trim() : null);
 const list = (value) => (Array.isArray(value) ? value : []);
@@ -30,9 +31,12 @@ const caption = (...words) => (words.map(clean).find(Boolean) || '').slice(0, CA
  * The photos of a Walkthru walk's nodes that come across as Survey Markers
  * (a node with a Category), as jobPhotos gives them; `file` is the
  * walkthrough-assets path. A plain node's photo stays in Walkthru, the same
- * rule a walk's job file follows.
+ * rule a walk's job file follows. walkVideos gives the videos the same way.
  */
-export function walkPhotos(walk) {
+export const walkPhotos = (walk) => walkMedia(walk, 'photo');
+export const walkVideos = (walk) => walkMedia(walk, 'video').map((video) => ({ ...video, kind: 'video' }));
+
+function walkMedia(walk, kind) {
   const nodes = new Map();
   for (const floor of list(walk?.floors)) {
     for (const node of list(floor?.nodes)) if (clean(node?.id)) nodes.set(node.id, node);
@@ -43,23 +47,19 @@ export function walkPhotos(walk) {
     const key = clean(asset?.id);
     const file = clean(asset?.storage_path);
     const node = nodes.get(clean(asset?.node_id));
-    if (!key || !file || seen.has(key) || clean(asset?.kind)?.toLowerCase() !== 'photo') continue;
+    if (!key || !file || seen.has(key) || clean(asset?.kind)?.toLowerCase() !== kind) continue;
     if (!node || node.node_type_id == null) continue;
     seen.add(key);
-    out.push({ key, file, caption: caption(node.title) });
+    const suiteId = clean(node.suite_device_id) || node.id;
+    out.push({ key, file, caption: caption(node.title), suiteId });
   }
   return out;
 }
 
 /** A UUID (version 8, RFC 9562) from SHA-256 of the words: the same words, the same id. */
 export async function stablePhotoId(...words) {
-  const subtle = globalThis.crypto?.subtle;
-  if (!subtle) throw new Error('This device cannot make photo ids.');
-  const bytes = new Uint8Array(await subtle.digest('SHA-256', new TextEncoder().encode(words.join('\u001f'))));
-  bytes[6] = (bytes[6] & 0x0f) | 0x80;
-  bytes[8] = (bytes[8] & 0x3f) | 0x80;
-  const hex = [...bytes.slice(0, 16)].map((b) => b.toString(16).padStart(2, '0')).join('');
-  return `${hex.slice(0, 8)}-${hex.slice(8, 12)}-${hex.slice(12, 16)}-${hex.slice(16, 20)}-${hex.slice(20, 32)}`;
+  if (!globalThis.crypto?.subtle) throw new Error('This device cannot make photo ids.');
+  return stableId(...words);
 }
 
 /**
@@ -67,22 +67,27 @@ export async function stablePhotoId(...words) {
  *   read(file)            -> Blob (null when the file is missing)
  *   prepare(blob, file)   -> {blob, mime, width, height} ready to store
  *   send({photoId, blob, mime, width, height, caption}) -> {row} | {error}
+ *   stored(photo)         -> the row of a photo the Project already has, or null
+ *   onRow(photo, row)     each photo that is in the Project now
  * A photo that can't be read or stored is counted, never thrown: the
  * drawings and markers are already in.
  * @returns {Promise<{added:number, failed:number}>}
  */
-export async function addHandoffPhotos({ projectId, jobId, photos, read, prepare, send }) {
+export async function addHandoffPhotos({ projectId, jobId, photos, read, prepare, send, stored = null, onRow = null }) {
   const result = { added: 0, failed: 0 };
   if (!projectId || !list(photos).length) return result;
   for (const photo of photos) {
     try {
+      const known = await stored?.(photo);
+      if (known) { onRow?.(photo, known); continue; }
       const blob = await read(photo.file);
       if (!blob) { result.failed += 1; continue; }
       const ready = await prepare(blob, photo.file);
       const photoId = await stablePhotoId('kalvoe-handoff-photo', projectId, jobId || '', photo.key);
       const sent = await send({ photoId, ...ready, caption: photo.caption });
-      if (sent?.error) result.failed += 1;
-      else result.added += 1;
+      if (sent?.error) { result.failed += 1; continue; }
+      result.added += 1;
+      if (sent?.row) onRow?.(photo, sent.row);
     } catch (error) {
       console.warn('[suite] could not add a hand-off photo', error);
       result.failed += 1;

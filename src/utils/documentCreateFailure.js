@@ -53,3 +53,30 @@ export async function documentCreateFailure(err, { client = null, userId = null,
   }
   return { text: 'You don’t have permission to add this document. Sign out, sign in again, then add it once more.', limit: false };
 }
+
+/**
+ * A walk or a job adds one document for each drawing. When the plan has no
+ * room for them all, say so before the first one goes in, so half a job never
+ * arrives (KAL-1005). Null when it fits, or when the limit can't be read: the
+ * server still has the last word on each document.
+ * @returns {Promise<string|null>}
+ */
+export async function jobRoomText(adding, { client, userId, tier = 'free' }) {
+  if (!(adding > 0)) return null;
+  try {
+    const [limitRes, countRes] = await Promise.all([
+      client.rpc('get_document_limit', { p_user_id: userId }),
+      client.from('documents').select('*', { count: 'exact', head: true }).eq('user_id', userId),
+    ]);
+    const limit = Number(limitRes?.data);
+    const count = Number(countRes?.count);
+    if (limitRes?.error || countRes?.error || !(limit > 0) || limit >= 999999 || countRes?.count == null || count + adding <= limit) return null;
+    const docs = (n) => `${n} document${n === 1 ? '' : 's'}`;
+    return withUpgradeHint(
+      `This adds ${docs(adding)}. The ${planName(tier)} plan holds ${limit}, and you own ${count}, so nothing was added.`,
+      'Upgrade to Pro for unlimited documents.',
+    );
+  } catch {
+    return null;
+  }
+}

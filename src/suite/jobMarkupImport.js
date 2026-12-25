@@ -8,6 +8,7 @@ import { buildNewTextCommitJSON } from '../utils/textEditCommit.js';
 import { calloutToAnnotationObject } from '../utils/calloutAnnotationBridge.js';
 import { pageToPoint } from './walkthruHandoff.js';
 import { JOB_MARKUPS_META, jobMarkupKey } from './jobReturn.js';
+import { walkMarkToSurvey } from './walkMarkToSurvey.js';
 
 function editableMark(mark, page, pageNumber, id) {
   const points = (Array.isArray(mark.points) ? mark.points : [])
@@ -32,12 +33,19 @@ function editableMark(mark, page, pageNumber, id) {
       return end && buildFreehandCommitJSON({ ...style, tool: 'pen', points });
     case 'rectangle':
     case 'ellipse':
-    case 'cloud':
-      return end && buildBoundaryShapeCommitJSON({
-        ...style, tool: mark.shape === 'ellipse' ? 'ellipse' : 'rect',
-        start, end: points[2] ?? end,
+    case 'cloud': {
+      if (!end) return null;
+      // A drawn round comes as many points on its edge, not as four corners.
+      const xs = points.map((p) => p.x);
+      const ys = points.map((p) => p.y);
+      const corners = points.length > 5
+        ? { start: { x: Math.min(...xs), y: Math.min(...ys) }, end: { x: Math.max(...xs), y: Math.max(...ys) } }
+        : { start, end: points[2] ?? end };
+      return buildBoundaryShapeCommitJSON({
+        ...style, tool: mark.shape === 'ellipse' ? 'ellipse' : 'rect', ...corners,
         strokeWidth: 0, minimumSize: 0, lineBorderStyle: mark.shape === 'cloud' ? 'cloud' : 'solid',
       });
+    }
     case 'text':
     case 'pin':
     case 'note':
@@ -60,13 +68,41 @@ function editableMark(mark, page, pageNumber, id) {
   }
 }
 
+/**
+ * Survey numbers the pins of a series by their order in the file, from the
+ * first one's start. A walk that lands as one file a page would then count
+ * from the start again on each, so a file that holds only some of a series
+ * starts it at the first number it has, and a gap starts a series of its own.
+ */
+function countersAsNumbered(entries) {
+  const series = new Map();
+  for (const entry of entries) {
+    const counter = entry.mark?.shape === 'counter' ? entry.mark.counter : null;
+    if (counter?.seriesId) series.set(counter.seriesId, [...(series.get(counter.seriesId) || []), entry]);
+  }
+  const changed = new Map();
+  for (const [seriesId, pins] of series) {
+    let run = null;
+    let last = null;
+    for (const entry of [...pins].sort((a, b) => a.mark.counter.displayNumber - b.mark.counter.displayNumber)) {
+      const { counter } = entry.mark;
+      if (last === null || counter.displayNumber !== last + 1) {
+        run = { seriesId: last === null ? seriesId : `${seriesId}-${counter.displayNumber}`, seriesStart: counter.displayNumber };
+      }
+      last = counter.displayNumber;
+      changed.set(entry, { ...entry, mark: { ...entry.mark, counter: { ...counter, ...run } } });
+    }
+  }
+  return changed.size ? entries.map((entry) => changed.get(entry) || entry) : entries;
+}
+
 export function importJobMarkups({ handle, floor, pageSize, jobId, newId }) {
   const byPage = { ...handle.getByPage() };
   const imported = [...(handle.getMeta(JOB_MARKUPS_META) || [])];
   const seen = new Set(imported.filter((entry) => entry.jobId === jobId).map((entry) => entry.key));
   const target = new Set();
   let renumbered = false;
-  for (const { mark, pageNumber } of floor.markups) {
+  for (const { mark, pageNumber, linkPage } of countersAsNumbered(floor.markups)) {
     const key = jobMarkupKey(mark);
     if (seen.has(key)) continue;
     // The same red line on a sheet Plot renumbered: only its page id is new.
@@ -81,9 +117,11 @@ export function importJobMarkups({ handle, floor, pageSize, jobId, newId }) {
     const page = pageSize(pageNumber);
     if (!page) continue;
     const id = newId();
-    const object = editableMark(mark, page, pageNumber, id);
+    // Walkthru says how each mark was painted; Plot's red lines are plain.
+    const painted = Boolean(mark.style && typeof mark.style === 'object');
+    const object = painted ? walkMarkToSurvey(mark, { page, pageNumber, id, linkPage, pageSize }) : editableMark(mark, page, pageNumber, id);
     if (!object) continue;
-    if (['rectangle', 'ellipse', 'cloud'].includes(mark.shape)) object.strokeWidth = 1;
+    if (!painted && ['rectangle', 'ellipse', 'cloud'].includes(mark.shape)) object.strokeWidth = 1;
     object.id = id;
     object.data = { ...object.data, id };
     const entry = byPage[pageNumber] || {};

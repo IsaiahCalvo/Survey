@@ -529,6 +529,26 @@ export async function claimDocumentTemplates({ client, documentId } = {}) {
   }
 }
 
+/**
+ * The templates the other files of this document's Project use (KAL-1005).
+ * Only a template's owner can link it to a file, so a file someone else adds
+ * to the Project has none linked; its devices still use the Project's.
+ */
+export async function claimProjectTemplates({ client, documentId } = {}) {
+  try {
+    if (!client?.from || !isUuid(documentId)) return 0;
+    const { data: own } = await client.from('documents').select('project_id').eq('id', documentId).maybeSingle();
+    if (!own?.project_id) return 0;
+    const { data: links } = await client.from('document_templates')
+      .select('document_id, template_id, documents!inner(project_id)').eq('documents.project_id', own.project_id);
+    const fileOf = new Map((links || []).map((link) => [link.template_id, link.document_id]));
+    const claimed = await Promise.all([...new Set(fileOf.values())].map((id) => claimDocumentTemplates({ client, documentId: id })));
+    return claimed.reduce((sum, count) => sum + count, 0);
+  } catch {
+    return 0;
+  }
+}
+
 /** Ask every templates list to read again (a grant may have landed). */
 export function refreshTemplateLists() {
   notifyTemplatesChanged();

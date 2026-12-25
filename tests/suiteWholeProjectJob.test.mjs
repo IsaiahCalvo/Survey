@@ -41,3 +41,10 @@ test('the results are counted together', () => {
   assert.deepEqual([all.added, all.unplaced, all.skippedFloors.length, all.photos.added, all.source], [5, 2, 1, 2, 'Walkthru']);
   assert.deepEqual(all.notInModule, [{ nodeTypeId: 'n', name: 'Door', count: 2 }]);
 });
+
+test('what waits, what is gone and an unlinked Template are said once for all the documents', () => {
+  const one = { documents: [{ documentId: 'a' }], added: 1, waiting: 2, gone: ['C-9'], isWalk: true };
+  const two = { documents: [{ documentId: 'b' }], added: 1, waiting: 1, gone: ['C-9', 'C-10'], templateNotLinked: true };
+  const all = joinJobResults([one, two]);
+  assert.deepEqual([all.waiting, all.gone, all.templateNotLinked, all.isWalk], [3, ['C-9', 'C-10'], true, true]);
+});

@@ -76,7 +76,7 @@ test('hand-off words: Default node, and Add from Walkthru / Add from a job file'
   assert.match(dialog, /plural\(preview\.plainNodes, 'Default node'\)/);
   assert.doesNotMatch(dialog + panel, /plainNodes\} plain/);
   assert.match(panel, /'Default node' : 'Default nodes'/);
-  assert.match(dialog, /fromJob \? 'Add from a job file' : 'Add from Walkthru'/);
+  assert.match(dialog, /jobWords \? 'Add from a job file' : 'Add from Walkthru'/);
   assert.match(tree, /label: 'Add from Walkthru'/);
   assert.match(tree, /label: 'Add from a job file'/);
   assert.match(tree, />From Walkthru</);

@@ -7,6 +7,8 @@
 // from any computer and after the 7 days a transfer lives. Only what changed
 // goes: a Device or value the field left alone is Plot's own, and Plot may have
 // changed it since.
+import JSZip from 'jszip';
+import { markerMedia, packMedia } from './jobMedia.js';
 import {
   JOB_MARKUPS_META, buildReturnManifest, checklistLabelsFrom, collectJobMarkups, jobMarkupKey, jobPagesOf,
   withReturnPageSizes, writeReturnJob,
@@ -113,17 +115,56 @@ function sentItem(marker, id, names) {
   };
 }
 
+/**
+ * The photos taken in the field, by shared id: every one on the device that
+ * did not come from Plot or Walkthru, which have those already.
+ */
+function fieldPhotos(documents) {
+  const photos = new Map();
+  for (const doc of documents) {
+    for (const [key, marker] of Object.entries(doc.markers)) {
+      if (!marker || marker.deleted) continue;
+      const suiteId = words(marker.suiteId) || words(marker.id) || key;
+      const own = photos.get(suiteId) || new Map();
+      for (const item of markerMedia(marker, { suiteId, markerId: marker.id || key })) {
+        if (item.kind === 'photo' && !item.ref.sourceId && !item.ref.source && !own.has(item.mediaId)) own.set(item.mediaId, item);
+      }
+      if (own.size) photos.set(suiteId, own);
+    }
+  }
+  return photos;
+}
+
+// A send can be 150 MB. The rest is room for the changes themselves.
+const ROOM = 140 * 1024 * 1024;
+
+/** The manifest with the field's photos, and their files in the zip. */
+async function withFieldPhotos({ zip, manifest, documents, readMedia, onMediaLeftOut, used = 0 }) {
+  const photos = fieldPhotos(documents);
+  const sent = new Set((manifest.media || []).map((entry) => entry.mediaId));
+  const media = manifest.items.flatMap((item) => [...(photos.get(item.suiteId)?.values() || [])]).filter((item) => !sent.has(item.mediaId));
+  if (!media.length) return manifest;
+  const { packed, left } = await packMedia({ zip, media, read: readMedia, room: Math.max(0, ROOM - used), some: true });
+  if (left) onMediaLeftOut(left);
+  const ids = (suiteId) => packed.filter((entry) => entry.suiteId === suiteId).map((entry) => entry.mediaId);
+  return {
+    ...manifest,
+    media: [...(manifest.media || []), ...packed],
+    items: manifest.items.map((item) => ({ ...item, mediaIds: [...(item.mediaIds || []), ...ids(item.suiteId)] })),
+  };
+}
+
 const same = (a, b) => JSON.stringify(a ?? null) === JSON.stringify(b ?? null);
 const EVIDENCE = ['notes', 'description', 'checklist', 'checklistAnswers'];
 
-/** Only what the field changed on a Device, or null when it changed nothing. */
-function changesOnly(item, sent) {
+/** Only what the field changed on a Device, or null when it changed nothing and took no photo. */
+function changesOnly(item, sent, photographed) {
   const out = { ...item };
   const moved = item.pageId !== sent.pageId || !same(item.position, sent.position);
   const retagged = item.tag !== sent.tag;
   const relocated = Boolean(item.location) && item.location !== sent.location;
   const noted = EVIDENCE.some((key) => !same(item[key], sent[key]));
-  if (!moved && !retagged && !relocated && !noted) return null;
+  if (!moved && !retagged && !relocated && !noted && !photographed) return null;
   if (!moved) delete out.position;
   if (!retagged) delete out.tag;
   if (!relocated) delete out.location;
@@ -172,11 +213,12 @@ export function plotReturnManifest({ job, documents, libraryOf = () => null, tem
     manifest, documents: own, libraryOf, checklistLabelOf: checklistLabelsFrom(templates),
     markups: collectJobMarkups(own, manifest, marksByDoc), ...(now ? { now } : {}),
   });
+  const photos = fieldPhotos(own);
   return {
     ...back,
     items: back.items.map((item) => {
       const sent = items.get(item.suiteId);
-      return sent ? changesOnly(item, sent) : item;
+      return sent ? changesOnly(item, sent, photos.has(item.suiteId)) : item;
     }).filter(Boolean),
   };
 }
@@ -197,16 +239,22 @@ async function nameOlderSheets(documents, job, pageSizesOf) {
 }
 
 /** The file to send Plot, or null when these documents came from no Plot job. */
-export async function buildPlotReturn({ client, projectId, documents, libraryOf, templates, pageSizesOf }) {
+export async function buildPlotReturn({
+  client, projectId, documents, libraryOf, templates, pageSizesOf, readMedia = async () => null, onMediaLeftOut = () => {},
+}) {
   const job = await findPlotJob({ client, projectId, documents });
   if (!job) return null;
   await nameOlderSheets(documents, job, pageSizesOf);
   const manifest = plotReturnManifest({ job, documents, libraryOf, templates });
-  return manifest ? writeReturnJob({ files: {} }, manifest) : null;
+  if (!manifest) return null;
+  const zip = new JSZip();
+  return writeReturnJob(zip, await withFieldPhotos({ zip, manifest, documents, readMedia, onMediaLeftOut }));
 }
 
-/** The send back made from the job file Plot sent, which the user picked. */
-export async function plotReturnFromFile({ zip, manifest: sent, documents, libraryOf, templates, readPageSizes }) {
+/** The send back made from the job file Plot sent, which the user picked; `size` is that file's. */
+export async function plotReturnFromFile({
+  zip, size = 0, manifest: sent, documents, libraryOf, templates, readPageSizes, readMedia = async () => null, onMediaLeftOut = () => {},
+}) {
   const manifest = await withReturnPageSizes(sent, async (path) => {
     const file = zip.file(path);
     if (!file) return null;
@@ -222,5 +270,5 @@ export async function plotReturnFromFile({ zip, manifest: sent, documents, libra
     manifest, documents, libraryOf, checklistLabelOf: checklistLabelsFrom(templates),
     markups: collectJobMarkups(documents, manifest, marksByDoc, matchedPages),
   });
-  return writeReturnJob(zip, back);
+  return writeReturnJob(zip, await withFieldPhotos({ zip, manifest: back, documents, readMedia, onMediaLeftOut, used: size }));
 }

@@ -262,7 +262,9 @@ export function noteHasLegacyMedia(note) {
 
 // lineId: the checklist line a photo or signature answers (nightly
 // 'custom-answers'); such media is shown on that line, not in the note strip.
-const REF_FIELDS = ['id', 'kind', 'mime', 'path', 'name', 'size', 'durationMs', 'width', 'height', 'createdBy', 'createdAt', 'lineId'];
+// bucket, source and sourceId: a photo or voice note that came with a walk or
+// job stays where it is stored (KAL-1005).
+const REF_FIELDS = ['id', 'kind', 'mime', 'path', 'bucket', 'source', 'sourceId', 'name', 'size', 'durationMs', 'width', 'height', 'createdBy', 'createdAt', 'lineId'];
 const toStoredRef = (ref) => {
   const stored = {};
   for (const key of REF_FIELDS) {

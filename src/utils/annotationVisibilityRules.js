@@ -1,4 +1,5 @@
 import { isOnHiddenLayer } from './layers.js';
+import { WAITING_MODULE_ID } from '../suite/walkthruHandoff.js';
 /**
  * Source of truth for annotation visibility and page-level visibility controls.
  *
@@ -112,6 +113,7 @@ export function isPenStrokeAnnotation(annotation) {
 
 // Survey is an isolated annotation context:
 // - selected Survey annotations are visible only in their matching module;
+// - devices that wait for a Category are visible in every module (KAL-1005);
 // - ordinary canvas annotations are hidden while Survey is active;
 // - Region-only annotations remain controlled by their active Space/Region;
 // - freehand Pen strokes with a moduleId stamp stay visible when Survey mode
@@ -126,7 +128,7 @@ export function isAnnotationVisibleInSurveyMode({
   const inSurveyContext = isSurveyVisibilityContext({ showSurveyPanel, selectedModuleId });
   if (isScopedToSurvey(moduleId)) {
     if (inSurveyContext) {
-      return moduleId === selectedModuleId;
+      return moduleId === selectedModuleId || moduleId === WAITING_MODULE_ID;
     }
     return isPenStrokeAnnotation(annotation);
   }

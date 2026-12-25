@@ -5,6 +5,7 @@
 // Walkthru resends via `suiteWalkBaseline`.
 import { useCallback, useEffect, useState } from 'react';
 import { SUITE_PLACE_FIELDS } from '../survey/suiteMarkerFields.js';
+import Icon from '../Icons';
 import './surveyMarkerPlace.css';
 
 const stop = (e) => e.stopPropagation();
@@ -62,6 +63,12 @@ export default function SurveyMarkerPlace({
       data-testid="survey-marker-place"
       onClick={(e) => e.stopPropagation()}
     >
+      {marker.suiteGone && (
+        <p className="survey-marker-place__gone">
+          <Icon name="warningCircle" size={14} color="currentColor" />
+          No longer in the {marker.suiteGone === 'job' ? 'Plot job' : 'walk'}
+        </p>
+      )}
       {PLACE_FIELDS.map(({ key, label, placeholder, wide }) => (
         <label
           key={key}

@@ -1577,9 +1577,9 @@ export default function ProjectsFolderTree({
                   {!onSuiteImport && onAddFromJobFile && projectRoleFor(open) !== 'viewer' ? (
                     <button className="btn" data-project-add-job onClick={() => onAddFromJobFile(open)}><Icon name="upload" size={12} />From a job file</button>
                   ) : null}
-                  {/* KAL-758 (Nightly 'suite'): field changes back to Plot. In
-                      the header only on a Project a job came into (KAL-779);
-                      the Project's menu always has it. */}
+                  {/* KAL-758 (Nightly 'suite'): field changes back to Plot. Send
+                      to Plot does it; the second button only shows for a job
+                      whose original it can't find (suite/jobProjects.js). */}
                   {sendButtons(open)}
                   {onSendBackToPlot && projectRoleFor(open) !== 'viewer' && isJobProject(open?.id) ? (
                     <button className="btn" data-project-send-plot onClick={() => onSendBackToPlot(open)}><Icon name="sendToPlot" size={12} />Send back to Plot</button>
@@ -2653,7 +2653,7 @@ export default function ProjectsFolderTree({
                 { label: 'Send to Walkthru', onClick: () => onSendProjectTransfer(proj, 'walkthru') },
                 { label: 'Send to Plot', onClick: () => onSendProjectTransfer(proj, 'plot') },
               ] : []),
-              ...(onSendBackToPlot ? [{ label: 'Send back to Plot', reason: viewerBlocked, onClick: () => onSendBackToPlot(proj) }] : []),
+              ...(onSendBackToPlot && isJobProject(proj.id) ? [{ label: 'Send back to Plot', reason: viewerBlocked, onClick: () => onSendBackToPlot(proj) }] : []),
               menuGroupLine('people'),
               { label: 'Manage team', onClick: () => setTeamModalProject(proj) },
               { label: 'Add member', reason: ownerOnly, onClick: () => onShare && onShare(proj) },
