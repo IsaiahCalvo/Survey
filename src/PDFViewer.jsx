@@ -14026,6 +14026,9 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
         fillColor: newMarkStyle.fillColor,
         fillOpacity: (newMarkStyle.fillOpacity ?? 100) / 100,
         lineThickness: Math.max(1, Number(newMarkStyle.strokeWidth) || 2),
+        // The head the bar shows, as it shows it (KAL-1001: a new callout
+        // always came out Filled, whatever head was picked first).
+        arrowheadStyle: newMarkStyle.arrowheadStyle || ARROWHEAD_STYLES.SOLID_TRIANGLE,
         // UX (2026-07-17, callout line style): new callouts honor the Style
         // picker's current choice, exactly like new shapes do (applyBorderStyle
         // at shape creation). w43 (2026-09-26): 'cloud' clouds the new
@@ -14069,7 +14072,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
       source: 'callout:create',
       action: 'callout-create',
     });
-  }, [commitCalloutMutation, newMarkStyle.strokeColor, newMarkStyle.strokeOpacity, newMarkStyle.fillColor, newMarkStyle.fillOpacity, mobileMode, newMarkStyle.strokeWidth, newMarkStyle.lineBorderStyle, newMarkStyle.cloudIntensity, textStyleDefaultsByTool.callout, user?.id]);
+  }, [commitCalloutMutation, newMarkStyle.strokeColor, newMarkStyle.strokeOpacity, newMarkStyle.fillColor, newMarkStyle.fillOpacity, mobileMode, newMarkStyle.strokeWidth, newMarkStyle.arrowheadStyle, newMarkStyle.lineBorderStyle, newMarkStyle.cloudIntensity, textStyleDefaultsByTool.callout, user?.id]);
 
   // UX: Phase 14 CALL-10 (drag MVP) — pointerup commit for a callout drag.
   // Called from useSVGInteraction's 'callout-part' drag mode on pointerup

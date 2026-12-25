@@ -856,7 +856,7 @@ const arrowheadSample = (style, size) => {
     return (
       <svg {...common}>
         <path d="M3 12H15" {...stroke} />
-        <circle cx="18" cy="12" r="3" fill="currentColor" />
+        <circle cx="18" cy="12" r="3" {...stroke} />
       </svg>
     );
   }
@@ -864,7 +864,7 @@ const arrowheadSample = (style, size) => {
     return (
       <svg {...common}>
         <path d="M3 12H15" {...stroke} />
-        <rect x="15" y="9" width="6" height="6" fill="currentColor" />
+        <rect x="15" y="9" width="6" height="6" {...stroke} />
       </svg>
     );
   }
@@ -872,7 +872,7 @@ const arrowheadSample = (style, size) => {
     return (
       <svg {...common}>
         <path d="M3 12H15" {...stroke} />
-        <path d="M18 9L21 12L18 15L15 12Z" fill="currentColor" {...stroke} />
+        <path d="M18 9L21 12L18 15L15 12Z" {...stroke} />
       </svg>
     );
   }

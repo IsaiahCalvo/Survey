@@ -92,7 +92,7 @@ export const TOOL_SHORTCUTS = [
     // UX: the Eraser button renames itself to the mode it is in, so the map
     // has to answer to both names or the tooltip loses its badge the moment
     // the user switches the eraser to full-stroke.
-    altLabels: ['Full stroke erase'],
+    altLabels: ['Full Eraser', 'Full stroke erase'],
     badge: 'E',
     key: 'e',
     mutates: true,
@@ -100,7 +100,8 @@ export const TOOL_SHORTCUTS = [
   {
     tool: 'eraser',
     eraserMode: 'partial',
-    label: 'Partial erase',
+    label: 'Partial Eraser',
+    altLabels: ['Partial erase'],
     badge: 'Shift+E',
     key: 'e',
     shift: true,
