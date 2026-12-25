@@ -651,14 +651,14 @@ const ICON_RENDERERS = {
     arrowheadCircle: (size, color, style, className) => (
       <svg width={size} height={size} viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" style={style} className={className}>
         <path d="M3 12H15" stroke={color} strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
-        <circle cx="18" cy="12" r="3" fill={color} />
+        <circle cx="18" cy="12" r="3" stroke={color} strokeWidth="1.5" />
       </svg>
     ),
 
     arrowheadSquare: (size, color, style, className) => (
       <svg width={size} height={size} viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" style={style} className={className}>
         <path d="M3 12H15" stroke={color} strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
-        <rect x="15" y="9" width="6" height="6" fill={color} />
+        <rect x="15" y="9" width="6" height="6" stroke={color} strokeWidth="1.5" strokeLinejoin="round" />
       </svg>
     ),
 
