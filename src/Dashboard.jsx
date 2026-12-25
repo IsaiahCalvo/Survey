@@ -79,7 +79,7 @@ import { dismissToast, showToast } from './utils/toast';
 import { isNativeApp } from './utils/proLock.js';
 import { isElectronApp } from './utils/layoutMode.js';
 import { isPurchaseUiHidden } from './utils/accountPlatform';
-import { documentCreateFailure } from './utils/documentCreateFailure.js';
+import { documentCreateFailure, jobRoomText } from './utils/documentCreateFailure.js';
 import { OPEN_SETTINGS_EVENT } from './home/openSettings.js';
 import { showTemplatesProNote } from './home/useTemplatesNeedPro.js';
 import DriveFilePicker, { DriveConnectDialog } from './components/DriveFilePicker.jsx';
@@ -2534,6 +2534,20 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
     };
   };
   const linksByModule = (links) => [...new Set(links.map((link) => link.moduleId))].map((moduleId) => [moduleId, links.filter((link) => link.moduleId === moduleId)]);
+  // A drawing new to Survey is a new document: check the plan has room for all of a job's before the first one.
+  // One that came in before keeps its document, so it needs no room.
+  const makeRoomForJob = async (walk, here) => {
+    if (here?.files?.length || limits.documents >= 999999) return;
+    const { pdfName } = await import('./suite/walkthruHandoffRun.js');
+    const mine = new Set((allDocuments || []).map((doc) => doc.name));
+    const adding = (walk.parts || [walk])
+      .flatMap(({ walk: job, floors }) => floors.map((floor) => pdfName(job?.name, floor, floors.length)))
+      .filter((name) => !mine.has(name)).length;
+    const text = await jobRoomText(adding, { client: supabase, userId: user.id, tier: subscriptionTier });
+    if (!text) return;
+    showToast(text, 'info', { duration: 10000, ...seePlansAction() });
+    throw new Error(text);
+  };
   const sendWalkthruWalk = async ({ walk, template, categoryFor, links = [], project = walkthruTargetProject, here = null }) => {
     if (!user?.id || user.is_anonymous) throw new Error('Sign in to import from Walkthru.');
     const [{ sendWalkToProject, readPdfPageSizes, downloadWalkthruMedia }, { loadPdfjs }, { openWalkSheets }, { walkPhotos, walkVideos }] = await Promise.all([
@@ -2542,6 +2556,7 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
       import('./suite/walkSheets.js'),
       import('./suite/handoffPhotos.js'),
     ]);
+    await makeRoomForJob(walk, here);
     await recordArrivedWalk(project, walk.walk?.id);
     const media = await openArrivalMedia({
       projectId: project?.id, jobId: walk.walk?.id, photos: walkPhotos(walk), recordings: walkVideos(walk), fromWalk: true, files: here?.files,
@@ -2565,13 +2580,16 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
       pageSizes: (blob) => readPdfPageSizes(blob, loadPdfjs),
       addPdfToProject: async (sentFile, _name, _floor, replaced) => {
         let doc = null;
+        let why = '';
         const { withFreeProjectName } = await import('./suite/projectFileName.js');
         const file = project && !replaced ? await withFreeProjectName(sentFile, { supabase, projectId: project.id }) : sentFile;
         const outcome = await uploadBrowserPdf(file, {
           projectId: project?.id || null, openAfterUpload: false, askDuplicates: false,
           waitForStorage: Boolean(replaced), replaceDocId: replaced?.id || null,
           onDocument: (d) => { doc = d || null; },
+          onError: (text) => { why = text; },
         });
+        if (why && (!doc || outcome === 'failed')) throw new Error(why);
         if (!doc || outcome === 'failed' || outcome === 'skipped') return null;
         return doc;
       },
@@ -2645,6 +2663,7 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
     if (!walk.parts) return sendOneJob({ walk, ...pick });
     const { joinJobResults } = await import('./suite/jobPackage.js');
     const results = [];
+    if (user?.id && !user.is_anonymous) await makeRoomForJob(walk, pick.here);
     for (const part of walk.parts) results.push(await sendOneJob({ walk: part, ...pick }));
     return joinJobResults(results);
   };
@@ -2674,6 +2693,7 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
       readFile: downloadFromStorage,
       readMarks: async (documentId) => here.files.find((file) => file.id === documentId) || { markers: {}, markupJobs: [] },
     }) : null;
+    await makeRoomForJob(walk, here);
     if (isWalk) await recordArrivedWalk(project, walk.walk?.id);
     const media = await openArrivalMedia({
       projectId: project?.id, jobId: walk.walk?.id || walk.walk?.name, photos: walk.photos, recordings: walk.recordings, files: here?.files,
@@ -2702,6 +2722,7 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
       outlines: (blob, nodes) => readJobOutlines(blob, nodes, loadPdfjs),
       addPdfToProject: async (sentFile, _name, floor, known) => {
         let doc = null;
+        let why = '';
         const { document: replaced, same } = findSheet ? await findSheet(floor, sentFile) : { document: known };
         if (same) saveKind(replaced.id, floor);
         if (same) return replaced;
@@ -2711,7 +2732,9 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
           projectId: project?.id || null, openAfterUpload: false, askDuplicates: false, waitForStorage: direct || Boolean(replaced),
           replaceDocId: replaced?.id || null,
           onDocument: (d) => { doc = d || null; },
+          onError: (text) => { why = text; },
         });
+        if (why && (!doc || outcome === 'failed')) throw new Error(why);
         if (!doc || outcome === 'failed' || outcome === 'skipped') return null;
         saveKind(doc.id, floor, replaced?.id);
         return doc;

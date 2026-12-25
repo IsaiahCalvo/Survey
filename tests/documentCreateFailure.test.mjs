@@ -4,7 +4,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { documentCreateFailure, isRowRuleRefusal } from '../src/utils/documentCreateFailure.js';
+import { documentCreateFailure, isRowRuleRefusal, jobRoomText } from '../src/utils/documentCreateFailure.js';
 
 const RLS = { code: '42501', message: 'new row violates row-level security policy for table "documents"' };
 const client = ({ limit, count }) => ({
@@ -58,4 +58,24 @@ test('at the document limit the upload review does not open first (#2590)', () =
   const review = src.indexOf('checked = await askUploadCheck(pdfs.map');
   assert.ok(check > 0 && check < review, 'the limit is checked before the review');
   assert.match(src.slice(check, review), /if \(full\.limit\)[\s\S]*seePlansAction\(\)[\s\S]*return \{ added: 0/);
+});
+
+test('a job with more drawings than the plan has room for says so, with the numbers (KAL-1005)', async () => {
+  const room = (adding, limit, count) => jobRoomText(adding, { client: client({ limit, count }), userId: 'u1' });
+  assert.match(await room(8, 5, 5), /^This adds 8 documents\. The Free plan holds 5, and you own 5, so nothing was added\./);
+  assert.match(await room(1, 5, 5), /^This adds 1 document\./);
+  assert.match(await room(3, 5, 3), /you own 3/);
+  assert.equal(await room(2, 5, 3), null);
+  assert.equal(await room(8, 999999, 40), null);
+  assert.equal(await room(8, 5, null), null, 'no count, no guess');
+  assert.equal(await jobRoomText(8, { client: { ...client({ limit: 5, count: 5 }), rpc: async () => { throw new Error('offline'); } }, userId: 'u1' }), null, 'no server, no guess');
+});
+
+test('both imports check the room first and pass on why a drawing was refused (KAL-1005)', () => {
+  const src = fs.readFileSync(new URL('../src/Dashboard.jsx', import.meta.url), 'utf8');
+  for (const name of ['sendWalkthruWalk', 'sendOneJob']) {
+    const body = src.slice(src.indexOf(`const ${name} = async (`));
+    assert.ok(body.indexOf('await makeRoomForJob(walk, here);') < body.indexOf('openArrivalMedia('), `${name}: before the photos go up`);
+    assert.match(body.slice(0, body.indexOf('openDoc: openMarks')), /if \(why && \(!doc \|\| outcome === 'failed'\)\) throw new Error\(why\);/);
+  }
 });
