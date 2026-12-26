@@ -12,6 +12,9 @@ import {
 } from '../services/documentVersionService.js';
 import { isFeatureOn } from '../featureFlags.js';
 import { createBackoffState } from '../utils/pollingBackoff.js';
+import { createVisibilityGatedSubscription } from '../utils/realtimePolicy.js';
+import { isDeviceDocumentId } from '../services/deviceFiles.js';
+import { listenToRowNotes } from '../services/rowNotes.js';
 import { showToast } from '../utils/toast';
 import BodyPortal from './BodyPortal';
 import { failureWords } from '../utils/failureWords.js';
@@ -20,6 +23,12 @@ const DocumentVersionsDialog = lazy(() => import('./DocumentVersionsDialog.jsx')
 const VersionCompareDialog = lazy(() => import('./VersionCompareDialog.jsx'));
 
 const VERSION_RECHECK_MS = 20_000;
+// While the database's notes reach this screen, the recheck only covers a lost
+// one: at 20 s it was half of all an idle document asked for (KAL-980).
+const VERSION_RECHECK_WITH_NOTES_MS = 5 * 60_000;
+// A note can overtake the answer to this device's own upload or delete, whose
+// changed-event decides whether a notice is due. It goes first.
+const VERSION_NOTE_WAIT_MS = 1_500;
 const VERSION_FOCUS_COOLDOWN_MS = 10_000;
 const VERSION_ERROR_BACKOFF_BASE_MS = 30_000;
 const VERSION_ERROR_BACKOFF_MAX_MS = 300_000;
@@ -64,6 +73,9 @@ export function useDocumentVersions(documentId, onOpenVersion, onSuperseded = nu
     let queuedForce = false;
     let lastAttemptAt = 0;
     let timer = null;
+    let notesUp = false;
+    let noteTimer = null;
+    const recheckMs = () => (notesUp ? VERSION_RECHECK_WITH_NOTES_MS : VERSION_RECHECK_MS);
     const backoff = createBackoffState({
       baseMs: VERSION_ERROR_BACKOFF_BASE_MS,
       maxMs: VERSION_ERROR_BACKOFF_MAX_MS,
@@ -145,14 +157,41 @@ export function useDocumentVersions(documentId, onOpenVersion, onSuperseded = nu
             load({ force: true });
             return;
           }
-          scheduleNext(backoff.failures > 0 ? backoff.remainingMs() : VERSION_RECHECK_MS);
+          scheduleNext(backoff.failures > 0 ? backoff.remainingMs() : recheckMs());
         });
     };
     loadRef.current = load;
     load({ force: true });
-    // Nothing pushes a supersede to other people's open copies, so look again
-    // on return to the tab (with a short cooldown + outage backoff) and on the
-    // scheduled recheck while visible.
+    // The database says when this copy is replaced, archived or put back. The
+    // looks on return to the tab (with a short cooldown + outage backoff) and
+    // on the scheduled recheck cover a note that never came.
+    const notes = createVisibilityGatedSubscription({
+      subscribe: () => {
+        // A file opened with no account is not on the server.
+        if (isDeviceDocumentId(documentId)) return undefined;
+        const stop = listenToRowNotes(supabase, {
+          scope: 'document',
+          id: documentId,
+          tables: ['documents'],
+          onNote: () => {
+            if (cancelled || noteTimer != null) return;
+            noteTimer = window.setTimeout(() => {
+              noteTimer = null;
+              load({ force: true });
+            }, VERSION_NOTE_WAIT_MS);
+          },
+          onStatus: (status) => {
+            const up = status === 'SUBSCRIBED';
+            if (cancelled || up === notesUp) return;
+            notesUp = up;
+            // Down: back to the short recheck. Up: the next look asks for
+            // whatever changed in between, then the long one starts.
+            if (!up && timer != null && !backoff.isBlocked()) scheduleNext(VERSION_RECHECK_MS);
+          },
+        });
+        return () => { notesUp = false; stop(); };
+      },
+    });
     const onVisible = () => {
       if (cancelled || !isVisible() || !isOnline() || inFlight) return;
       if (backoff.isBlocked()) {
@@ -161,7 +200,7 @@ export function useDocumentVersions(documentId, onOpenVersion, onSuperseded = nu
       }
       const sinceLast = Date.now() - lastAttemptAt;
       if (sinceLast < VERSION_FOCUS_COOLDOWN_MS) {
-        if (timer == null) scheduleNext(VERSION_RECHECK_MS - sinceLast);
+        if (timer == null) scheduleNext(recheckMs() - sinceLast);
         return;
       }
       load({ force: false });
@@ -187,6 +226,8 @@ export function useDocumentVersions(documentId, onOpenVersion, onSuperseded = nu
       cancelled = true;
       if (loadRef.current === load) loadRef.current = null;
       clearTimer();
+      if (noteTimer != null) window.clearTimeout(noteTimer);
+      notes.dispose();
       document.removeEventListener('visibilitychange', onVisible);
       window.removeEventListener('focus', onVisible);
       window.removeEventListener('online', onOnline);

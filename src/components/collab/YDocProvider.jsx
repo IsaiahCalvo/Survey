@@ -1532,6 +1532,11 @@ function YDocProviderInner({ docId, children, closeDocument, isActive }) {
     let inFlight = false;
     let cachedRole = undefined;
     let lastCollaboratorsKey = null;
+    // KAL-980: while the notes below arrive, the 30 s poll only covers a lost
+    // one, so it reads every 5 minutes.
+    let notesUp = false;
+    let lastReadAt = 0;
+    let changes = 0;
     const sharedBackoff = createBackoffState({ baseMs: 30_000, maxMs: 300_000 });
     const refreshSharedState = async (options) => {
       // w34 (2026-09-25): the 30 s fallback poll (called with no options)
@@ -1547,7 +1552,9 @@ function YDocProviderInner({ docId, children, closeDocument, isActive }) {
       if (typeof navigator !== 'undefined' && navigator.onLine === false) return;
       if (inFlight) return;
       if (!options?.force && sharedBackoff.isBlocked()) return;
+      if (!options?.force && notesUp && Date.now() - lastReadAt < 5 * 60_000) return;
       inFlight = true;
+      const changesBefore = changes;
       try {
         // "Shared" = an explicit active row for another user, or my own
         // collaborator row when I am not the owner. The latter matters because
@@ -1575,6 +1582,8 @@ function YDocProviderInner({ docId, children, closeDocument, isActive }) {
           return;
         }
         sharedBackoff.recordSuccess();
+        // A change that came during this read may not be in it.
+        lastReadAt = changes === changesBefore ? Date.now() : 0;
         const activeCollaboratorUserIds = (data || [])
           .map((row) => row?.user_id)
           .filter(Boolean);
@@ -1620,15 +1629,26 @@ function YDocProviderInner({ docId, children, closeDocument, isActive }) {
     void refreshSharedState({ force: true });
 
     const gatedCollaboratorSub = createVisibilityGatedSubscription({
-      subscribe: () => listenToRowNotes(supabase, {
-        scope: 'document',
-        id: docId,
-        tables: ['document_collaborators'],
-        onNote: () => {
-          void refreshRoleRef.current?.('realtime');
-          void refreshSharedState({ force: true });
-        },
-      }),
+      subscribe: () => {
+        const stop = listenToRowNotes(supabase, {
+          scope: 'document',
+          id: docId,
+          tables: ['document_collaborators'],
+          onNote: () => {
+            changes += 1;
+            lastReadAt = 0;
+            void refreshRoleRef.current?.('realtime');
+            void refreshSharedState({ force: true });
+          },
+          onStatus: (status) => {
+            const up = status === 'SUBSCRIBED';
+            // Something may have changed while the notes were away.
+            if (up && !notesUp) { changes += 1; lastReadAt = 0; }
+            notesUp = up;
+          },
+        });
+        return () => { notesUp = false; stop(); };
+      },
     });
     const refreshTimer = setInterval(refreshSharedState, 30_000);
     const refreshWhenShown = () => {
