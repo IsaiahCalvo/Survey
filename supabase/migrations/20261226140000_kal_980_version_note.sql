@@ -1,4 +1,4 @@
--- KAL-980 (2026-12-24): an open document hears of a new version, instead of
+-- KAL-980 (2026-12-26): an open document hears of a new version, instead of
 -- asking for its versions every 20 seconds.
 --
 -- `documents` already sends a note on rows:document:<id> when its lock or its
