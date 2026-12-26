@@ -1,0 +1,28 @@
+12:11:57 CONSOLE Access to fetch at '<url> from origin '<url> has been blocked by CORS policy: Response to preflight request doesn't pass access control check: No 'Access-Control-Allow-Origin' header is present on the requested resource.
+12:11:57 CONSOLE Failed to load resource: net::ERR_FAILED
+12:14:25 CONSOLE Failed to load resource: the server responded with a status of 401 ()
+12:14:28 CONSOLE Error saving PDF data: QuotaExceededError: Failed to execute 'setItem' on 'Storage': Setting the value of 'pdfData_Chain-1226B.pdf-1384' exceeded the quota.
+    at Kr (<url>
+    at <url>
+    at pl (<url>
+    at Pu (<url>
+    at Nu (<url>
+  
+12:14:28 CONSOLE Access to fetch at '<url> from origin '<url> has been blocked by CORS policy: Response to preflight request doesn't pass access control check: No 'Access-Control-Allow-Origin' header is present on the requested resource.
+12:14:28 CONSOLE Failed to load resource: net::ERR_FAILED
+12:14:28 CONSOLE Access to fetch at '<url> from origin '<url> has been blocked by CORS policy: Response to preflight request doesn't pass access control check: No 'Access-Control-Allow-Origin' header is present on the requested resource.
+12:14:28 CONSOLE Failed to load resource: net::ERR_FAILED
+12:14:28 CONSOLE Access to fetch at '<url> from origin '<url> has been blocked by CORS policy: Response to preflight request doesn't pass access control check: No 'Access-Control-Allow-Origin' header is present on the requested resource.
+12:14:28 CONSOLE Failed to load resource: net::ERR_FAILED
+12:14:28 CONSOLE Error fetching tool preferences: QuotaExceededError: Failed to execute 'setItem' on 'Storage': Setting the value of 'toolPrefs_Chain-1226B.pdf-1384' exceeded the quota.
+    at p (<url>
+12:18:06 CONSOLE Error fetching tool preferences: QuotaExceededError: Failed to execute 'setItem' on 'Storage': Setting the value of 'toolPrefs_Chain-1225C-marks - B02 Chain-1225C-marks, page 2.pdf-89433' exceeded the quota.
+    at p (<url>
+12:19:33 CONSOLE Failed to load resource: the server responded with a status of 401 ()
+12:19:33 CONSOLE Failed to load resource: the server responded with a status of 400 ()
+12:19:34 CONSOLE Failed to load resource: the server responded with a status of 404 ()
+12:19:34 CONSOLE Failed to load resource: the server responded with a status of 400 ()
+12:19:35 CONSOLE Failed to load resource: the server responded with a status of 401 ()
+12:19:35 CONSOLE Failed to load resource: the server responded with a status of 400 ()
+12:19:35 CONSOLE Failed to load resource: the server responded with a status of 404 ()
+12:19:36 CONSOLE Failed to load resource: the server responded with a status of 400 ()
