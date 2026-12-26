@@ -13,6 +13,8 @@
 // exportPdfBytes.js, loaded at export time.
 
 export const OPEN_EXPORT_PDF_EVENT = 'survey-open-export-pdf';
+/** The Share menu's "Print…": the open viewer prints, the same as Ctrl+P. */
+export const PRINT_DOCUMENT_EVENT = 'survey-print-document';
 
 export const EXPORT_MARK_MODES = Object.freeze([
   { id: 'annotated', label: 'Annotated', short: 'Marks stay editable in Acrobat, Bluebeam and Survey.' },
@@ -78,12 +80,16 @@ export function pickExportPages({ choice = 'all', custom = '', numPages = 0, cur
   return { pages: null };
 }
 
-/** "Plan A.pdf" + flattened + [3] -> "Plan A-flattened-p3.pdf". */
+/**
+ * One name rule (KAL-1001): a copy with marks is "Plan A-annotated.pdf", so it
+ * can't land on top of the person's own file; a copy with none is "Plan A.pdf".
+ * Picked pages follow: "Plan A-annotated-p3.pdf".
+ */
 export function exportFileName(name, mode, pages = null) {
   const base = String(name || 'document').replace(/\.pdf$/i, '') || 'document';
   let range = '';
   if (Array.isArray(pages) && pages.length) {
     range = pages.length === 1 ? `-p${pages[0]}` : `-p${pages[0]}-${pages[pages.length - 1]}`;
   }
-  return `${base}-${mode}${range}.pdf`;
+  return `${base}${mode === 'plain' ? '' : '-annotated'}${range}.pdf`;
 }

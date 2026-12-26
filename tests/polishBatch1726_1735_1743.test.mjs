@@ -9,12 +9,10 @@ test('ExportPdfDialog clarifies that comment threads export to a separate CSV, n
   assert.match(src, /data-export-comments-csv/);
 });
 
-test('From a job file Done summary calls Plot items devices instead of nodes (#1735)', () => {
+test('The Done summary calls what waits devices, whatever it came from (#1735, KAL-1005)', () => {
   const src = readFileSync(new URL('../src/home/WalkthruHandoffDialog.jsx', import.meta.url), 'utf8');
-  // Verify the pure source-word mapping in handoffSummary without JSX runtime imports.
-  assert.match(src, /result\.source === 'Plot'\s*\?\s*'device'/);
-  assert.match(src, /!result\.source \|\| result\.source === 'Walkthru'\s*\?\s*'node'/);
-  assert.match(src, /plural\(missing, missingWord\)/);
+  assert.match(src, /missing === 1 \? '1 device waits' : `\$\{missing\} devices wait`\} for a Category/);
+  assert.doesNotMatch(src, /missingWord/);
 });
 
 test('ProjectItemsPanel opens a New task / New issue dialog before calling data.create (#1743)', () => {

@@ -27,15 +27,15 @@
      with a transform instead. */
 }
 
-/* Desktop: the viewer / Home "Undo" toast (UndoToast) sits at the bottom
-   edge on its own clock. While it is up the stack stands just above it, so
+/* Desktop: the viewer / Home "Undo" toast (UndoToast) stands in the
+   same place on its own clock. While it is up the stack stands just above it, so
    the two never overlap (UndoToast sets the flag on <html>). */
 html[data-undo-toast-open] .app-toast-host {
-  bottom: 68px;
+  bottom: 84px;
 }
 
 html[data-undo-toast-open] .app-toast-host[data-bottom-clear="1"] {
-  bottom: max(68px, var(--app-toast-bottom, 68px));
+  bottom: max(84px, var(--app-toast-bottom, 84px));
 }
 
 .app-toast {

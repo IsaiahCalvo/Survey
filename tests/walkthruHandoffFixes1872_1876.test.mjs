@@ -344,7 +344,7 @@ test('#1875: buildWalkMarkers falls back to pageLocations when node building/win
   });
 
   assert.equal(out.added, 1);
-  const marker = storedMarkers['m-numbat'];
+  const [marker] = Object.values(storedMarkers);
   assert.equal(marker.building, 'Main Hall');
   assert.equal(marker.wing, 'East');
   assert.equal(marker.floor, 'Level 1');
@@ -377,7 +377,7 @@ test('#1875: SurveySpacesRail, PagesPanel, and PDFViewer wire place fields clean
   const pages = read('src/sidebar/PagesPanel.jsx');
   assert.match(pages, /data-page-location=\{pageNumber\}/);
   const tree = read('src/home/ProjectsFolderTree.jsx');
-  assert.match(tree, /<ProjectWalkthruPanel project=\{open\} walks=\{deskWalks\.walks\} documents=\{openFiles\}/);
+  assert.match(tree, /projectAppFiles\(open, deskWalks, openFiles\)/);
 });
 
 // ---------------------------------------------------------------------------

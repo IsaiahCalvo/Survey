@@ -856,7 +856,7 @@ const arrowheadSample = (style, size) => {
     return (
       <svg {...common}>
         <path d="M3 12H15" {...stroke} />
-        <circle cx="18" cy="12" r="3" fill="currentColor" />
+        <circle cx="18" cy="12" r="3" {...stroke} />
       </svg>
     );
   }
@@ -864,7 +864,7 @@ const arrowheadSample = (style, size) => {
     return (
       <svg {...common}>
         <path d="M3 12H15" {...stroke} />
-        <rect x="15" y="9" width="6" height="6" fill="currentColor" />
+        <rect x="15" y="9" width="6" height="6" {...stroke} />
       </svg>
     );
   }
@@ -872,7 +872,7 @@ const arrowheadSample = (style, size) => {
     return (
       <svg {...common}>
         <path d="M3 12H15" {...stroke} />
-        <path d="M18 9L21 12L18 15L15 12Z" fill="currentColor" {...stroke} />
+        <path d="M18 9L21 12L18 15L15 12Z" {...stroke} />
       </svg>
     );
   }
@@ -3035,7 +3035,9 @@ function MobileActiveToolProperties({ api, showSurveyPlacement }) {
   );
 }
 
-export function MobilePdfViewerToolRail({ bottomToolbarApi, leftRailApi, signedInUser = null, onOpenPanel, onAuxPanelStateChange, auxCloseRequestKey = 0, versions = null, canShare = false }) {
+const NO_ROWS = [];
+
+export function MobilePdfViewerToolRail({ bottomToolbarApi, leftRailApi, signedInUser = null, onOpenPanel, onAuxPanelStateChange, auxCloseRequestKey = 0, versions = null, shareRows = NO_ROWS }) {
   const tip = useTooltip();
   const [openCategory, setOpenCategory] = useState(null);
   // Nightly 'suite-match' (owner 2026-11-29): Draw reads Pen, Highlighter,
@@ -3182,24 +3184,11 @@ export function MobilePdfViewerToolRail({ bottomToolbarApi, leftRailApi, signedI
     : sync.tone === 'warning' || sync.state === 'syncing' ? 'saving'
       : sync.state === 'offline' ? 'not-saved' : 'here';
   const syncWord = sync.state === 'unavailable' ? '' : `${String(sync.label).replace(/(\.\.\.|…)$/, '')}. `;
-  const shareItems = [
-    // Signed in, not a guest, and a saved document, as the desktop menu
-    // (wave 1 recheck: a guest got a Share row that did nothing).
-    isFeatureOn('viewer-share') && canShare
-      ? { label: 'Share…', icon: 'share', onSelect: () => { commitPanelTyping(); window.dispatchEvent(new CustomEvent(OPEN_VIEWER_SHARE_EVENT)); } }
-      : null,
-    bottomToolbarApi?.exportPdfWithOptions
-      ? { separatorBefore: true, label: 'Export PDF…', icon: 'download', onSelect: () => { commitPanelTyping(); window.dispatchEvent(new CustomEvent(OPEN_EXPORT_PDF_EVENT)); } }
-      : bottomToolbarApi?.exportAnnotatedPdf
-        ? { separatorBefore: true, label: 'Export annotated PDF', icon: 'download', onSelect: () => { commitPanelTyping(); bottomToolbarApi.exportAnnotatedPdf(); } }
-        : null,
-    bottomToolbarApi?.exportXfdf
-      ? { label: 'Export annotations (XFDF)', icon: 'download', onSelect: () => { commitPanelTyping(); bottomToolbarApi.exportXfdf(); } }
-      : null,
-    bottomToolbarApi?.exportReviewBundle
-      ? { label: 'Export review package (ZIP)', icon: 'download', onSelect: () => { commitPanelTyping(); bottomToolbarApi.exportReviewBundle(); } }
-      : null,
-  ].filter(Boolean);
+  // The desktop Share menu's own rows (utils/shareMenuRows.js, built by
+  // AppShell); PDF tools stays in More on a phone.
+  const shareItems = shareRows
+    .filter((row) => row.id !== 'pdfTools')
+    .map((row) => ({ ...row, onSelect: () => { commitPanelTyping(); row.onSelect(); } }));
 
   const activeTool = bottomToolbarApi?.activeTool || 'pan';
   const activeGroup = phoneActiveGroup(activeTool, { fiveGroups: toolGroupsFiveOn, measureMode: bottomToolbarApi?.measureMode, map: railToolToGroup });

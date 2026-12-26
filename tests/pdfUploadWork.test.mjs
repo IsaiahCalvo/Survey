@@ -72,12 +72,13 @@ test('empty batches do not start workers', async () => {
 
 test('all dashboard page-count paths use resource cleanup and batch awaits outstanding parsers', async () => {
   const source = await readFile(new URL('../src/Dashboard.jsx', import.meta.url), 'utf8');
-  // The fourth is Create project's pick check (#2461), which refuses a file
-  // whose page count can't be read before it joins the list.
-  assert.equal((source.match(/readPdfPageCount\(/g) || []).length, 4);
-  assert.match(source, /countPages: \(bytes\) => readPdfPageCount\(bytes, \{ readBlobAsArrayBuffer: \(data\) => data, loadPdfjs \}\)/);
-  assert.match(source, /const pageCount = await readPdfPageCount\(fileData,[\s\S]*?if \(!pageCount\)[\s\S]*?page_count: pageCount/);
-  assert.match(source, /const pageCount = await readPdfPageCount\(bytes,[\s\S]*?if \(!pageCount\)[\s\S]*?page_count: pageCount/);
+  // One reader for the desktop picker, the browser upload and Create project's
+  // pick check (#2461), and the batch's own. The third is the same check for a
+  // file kept on this device (KAL-1001, E39).
+  assert.equal((source.match(/readPdfPageCount\(/g) || []).length, 3);
+  assert.match(source, /countPdfPages = \(bytes\) => readPdfPageCount\(bytes, \{ readBlobAsArrayBuffer: \(data\) => data, loadPdfjs \}\)/);
+  assert.match(source, /const shownBytes = await readPicked\(file, fileData\);\s*const pageCount = await countPdfPages\(shownBytes\)[\s\S]*?if \(!pageCount\)[\s\S]*?page_count: pageCount/);
+  assert.match(source, /const shownBytes = await readPicked\(file, bytes\);\s*const pageCount = await countPdfPages\(shownBytes\)[\s\S]*?if \(!pageCount\)[\s\S]*?page_count: pageCount/);
   assert.equal(source.includes('pdfjsLib.getDocument('), false);
   assert.match(source, /await mapUploadsBounded\(batchEntries/);
   assert.match(source, /finally\s*\{\s*await pageCountPromise;/);

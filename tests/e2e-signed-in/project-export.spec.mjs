@@ -131,7 +131,7 @@ for (const [i, layout] of LAYOUTS.entries()) {
 
         // 1. The project's More menu: Export project…
         await press(layout, visible(projectRow.getByRole('button', { name: 'More', exact: true })));
-        await press(layout, visible(page.getByRole('menuitem', { name: 'Export project…' })));
+        await press(layout, visible(page.getByRole('menuitem', { name: 'Export', exact: true })));
         const dialog = page.locator('[data-project-export]');
         await expect(dialog).toBeVisible();
         await expect(dialog).toContainText('2 files in one zip');

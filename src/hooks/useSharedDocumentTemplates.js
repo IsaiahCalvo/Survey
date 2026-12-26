@@ -13,8 +13,8 @@
 //     Home can grant them straight away.
 //   * In every member's app: when the document has survey markers from a
 //     template this person does not have yet, it claims the templates the
-//     owner linked to the document (claim_document_templates), then the
-//     templates lists read again once.
+//     owner linked to the document (claim_document_templates) or to another
+//     file of its Project, then the templates lists read again once.
 //
 // Nothing here runs for a document without a database id (local files, the
 // plain test route).
@@ -22,6 +22,7 @@ import { useEffect, useMemo, useRef } from 'react';
 import { supabase } from '../supabaseClient';
 import {
   claimDocumentTemplates,
+  claimProjectTemplates,
   documentTemplatesAction,
   grantDocumentTemplates,
   isUuid,
@@ -101,8 +102,11 @@ export default function useSharedDocumentTemplates({
     const timer = setTimeout(() => {
       refreshedForRef.current = documentId;
       // Claim what the owner linked to this document first (works while the
-      // owner is away), then read the lists again either way.
-      claimDocumentTemplates({ client, documentId }).finally(refreshTemplateLists);
+      // owner is away), else what the rest of its Project uses, then read the
+      // lists again either way.
+      claimDocumentTemplates({ client, documentId })
+        .then((count) => count || claimProjectTemplates({ client, documentId }))
+        .finally(refreshTemplateLists);
     }, delayMs);
     return () => clearTimeout(timer);
   }, [needsUnknownTemplate, client, documentId, delayMs]);

@@ -58,6 +58,7 @@ import {
   renderRect,
   renderLine,
   renderArrow,
+  renderArrowhead,
   renderEllipse,
   renderText,
   renderCallout,
@@ -9088,21 +9089,25 @@ const SVGAnnotationLayerBody = memo(({
             // Keep the ghost geometry in lockstep with the committed callout
             // renderer: connector starts on the textbox edge, not its center.
             const conn = calculateCalloutConnection(tbX, tbY, previewW, previewH, knee, arrowTip, 0);
-            // UX: 2026-05-18 — the creation preview shows a real arrowhead
-            // (solid triangle), not a placeholder dot, so the ghost matches
-            // the committed callout. Mirrors renderCallout's arrowhead path:
+            // UX: 2026-05-18 — the creation preview shows a real arrowhead,
+            // the one the bar shows, so the ghost matches the committed
+            // callout. Mirrors renderCallout's arrowhead path:
             // angle is the tangent of line2 (knee → arrow tip), and line2 is
-            // shortened into the back of the head so its tail doesn't poke
-            // through the point.
+            // shortened into the back of a triangle head so its tail doesn't
+            // poke through the point.
+            const previewHead = arrowheadStyle || ARROWHEAD_STYLES.SOLID_TRIANGLE;
             const previewArrowAngleRad = Math.atan2(
               arrowTip.y - conn.line2Start.y,
               arrowTip.x - conn.line2Start.x,
             );
-            const previewHeadSize = 8; // = max(8, lineThickness*3) at thickness 2
-            const previewLine2EndX = arrowTip.x - (previewHeadSize / 3) * Math.cos(previewArrowAngleRad);
-            const previewLine2EndY = arrowTip.y - (previewHeadSize / 3) * Math.sin(previewArrowAngleRad);
-            const previewArrowheadSpec = buildArrowheadRenderSpec(
-              ARROWHEAD_STYLES.SOLID_TRIANGLE,
+            const previewHeadInset = previewHead === ARROWHEAD_STYLES.SOLID_TRIANGLE
+              || previewHead === ARROWHEAD_STYLES.OPEN_TRIANGLE
+              ? 8 / 3 // a third of max(8, lineThickness*3) at thickness 2
+              : 0;
+            const previewLine2EndX = arrowTip.x - previewHeadInset * Math.cos(previewArrowAngleRad);
+            const previewLine2EndY = arrowTip.y - previewHeadInset * Math.sin(previewArrowAngleRad);
+            const previewArrowhead = renderArrowhead(
+              previewHead,
               arrowTip.x, arrowTip.y,
               previewArrowAngleRad * 180 / Math.PI,
               '#1e293b', 2,
@@ -9143,9 +9148,7 @@ const SVGAnnotationLayerBody = memo(({
                   strokeDasharray="5,5"
                   strokeLinecap="round"
                 />
-                {previewArrowheadSpec.kind === 'solidTriangle' && (
-                  <polygon {...previewArrowheadSpec.polygon} />
-                )}
+                {previewArrowhead}
               </>
             );
           })()}

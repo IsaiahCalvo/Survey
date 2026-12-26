@@ -240,6 +240,8 @@ function PhotoViewer({ photos, index, setIndex, urls, data, lookupMember, itemLa
         </div>
         <aside className="photo-viewer-info" inert={busy}>
           <dl>
+            {/* A photo from a walk or job carries its device's Tag (handoffPhotos.js). */}
+            {photo.caption && (<><dt>Device</dt><dd data-photo-device>{photo.caption}</dd></>)}
             <dt>Uploaded by</dt><dd>{name(photo.uploaded_by)}</dd>
             {photo.pending
               ? (<><dt>Added on</dt><dd>{uploadedOn(photo.created_at)}</dd><dt>Status</dt><dd data-photo-waiting>Waiting to upload. {WAITING_NOTE}</dd></>)
@@ -457,12 +459,17 @@ export default function ProjectPhotosPanel({ project, user, role, lookupMember, 
                   const url = data.urls.get(shownPath(p));
                   return (
                     <div key={p.id} className={`photo-tile${on ? ' is-selected' : ''}`} data-photo-tile={p.id}>
-                      <button type="button" className="photo-tile-open" aria-label={`Open photo from ${uploadedOn(p.created_at)}`} onClick={() => setViewIndex(idx)}>
+                      <button type="button" className="photo-tile-open" aria-label={`Open photo ${p.caption ? `of ${p.caption} ` : ''}from ${uploadedOn(p.created_at)}`} onClick={() => setViewIndex(idx)}>
                         <PhotoThumb src={url} eager={idx < 12} draggable={false} />
                       </button>
                       <span {...checkboxProps(on, () => toggleSel(p.id), 'Select photo')} onClick={() => toggleSel(p.id)} className={`photo-check photo-tile-check${on ? ' is-on' : ''}`}>{on && <Icon name="check" size={10} />}</span>
                       <button type="button" className="photo-tile-download" aria-label="Download photo" onClick={() => downloadPhotos([p], project?.name)} {...tip('Download')}><Icon name="download" size={12} /></button>
-                      {(linkCounts.get(p.id) || 0) > 0 && <span className="photo-tile-links" aria-label={`${linkCounts.get(p.id)} links`}><Icon name="paperclip" size={10} />{linkCounts.get(p.id)}</span>}
+                      {(p.caption || (linkCounts.get(p.id) || 0) > 0) && (
+                        <span className="photo-tile-links">
+                          {p.caption && <span className="photo-tile-device" data-photo-tile-device>{p.caption}</span>}
+                          {(linkCounts.get(p.id) || 0) > 0 && <><Icon name="paperclip" size={10} /><span aria-label={`${linkCounts.get(p.id)} links`}>{linkCounts.get(p.id)}</span></>}
+                        </span>
+                      )}
                       {p.marked_path && <span className="photo-tile-marked" aria-label="Marked up"><Icon name="pen" size={10} /></span>}
                       {p.pending && <span className="photo-tile-marked photo-tile-waiting" data-photo-waiting={p.id} role="img" aria-label="Waiting to upload" {...tip(WAITING_NOTE)}><Icon name="clock" size={10} /><span className="photo-tile-waiting-text">Waiting to upload</span></span>}
                     </div>

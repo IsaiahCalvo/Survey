@@ -50,11 +50,9 @@ test('AuthModal preserves compact desktop base sizing outside narrow media queri
   assert.match(base, /\.auth-google-btn\s*\{[^}]*height:\s*40px;/s);
 });
 
-test('Hub enforces >= 44px touch targets for Sign in, New project, and Select at @media (max-width: 767px)', () => {
+test('Hub enforces >= 44px touch targets for New project and Select at @media (max-width: 767px)', () => {
   const block = extractMediaBlock(hubCss, '(max-width: 767px)');
 
-  // Sidebar Sign in button >= 44px tall
-  assert.match(block, /\.survey-hub \.side \.profile-signin\s*\{[^}]*min-height:\s*44px;/s);
   // New project (panel header & empty state) >= 44px tall
   assert.match(block, /\.survey-hub \.hub-new-btn,\s*\.survey-hub \.hub-empty-state \.btn\.primary\s*\{[^}]*min-height:\s*44px;/s);
   // Select icon buttons >= 44x44
@@ -68,9 +66,8 @@ test('Hub enforces >= 44px touch targets for Sign in, New project, and Select at
   );
 });
 
-test('Hub preserves compact desktop base sizing for sidebar Sign in, buttons, and Select', () => {
+test('Hub preserves compact desktop base sizing for buttons and Select', () => {
   const base = hubCss.slice(0, hubCss.indexOf('@media (max-width: 767px)'));
-  assert.match(base, /\.survey-hub \.profile-signin\s*\{[^}]*min-height:\s*32px;/s);
   assert.match(base, /\.survey-hub \.btn\s*\{[^}]*height:\s*28px;/s);
   assert.match(base, /\.survey-hub \.section-icon-btn\.section-icon-btn\s*\{[^}]*width:\s*28px;[^}]*height:\s*28px;/s);
 });

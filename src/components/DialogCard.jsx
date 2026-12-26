@@ -14,7 +14,7 @@
 //   |                      [Cancel] [Primary]    |  footer bar, --surface-1
 //   +--------------------------------------------+
 //
-// on the one scrim (--overlay-scrim + 8px blur), --surface-2 card, --border
+// on the one scrim (--overlay-scrim), --surface-2 card, --border
 // edge, --radius-dialog / --shadow-dialog, with the KAL-66 focus trap (Tab
 // stays in, Escape closes, focus goes back to the opener) and MotionPresence's
 // exit. Buttons are the hub button system: Cancel is `hub-btn`, the action is
@@ -32,7 +32,6 @@ import { useTooltip } from './Tooltip';
 
 export const DIALOG_OVERLAY_STYLE = Object.freeze({
   position: 'fixed', inset: 0, background: C.scrim,
-  backdropFilter: 'blur(8px)', WebkitBackdropFilter: 'blur(8px)',
   display: 'flex', alignItems: 'center', justifyContent: 'center',
   zIndex: 10000, // Z_INDEX.modalOverlay (theme.js): over the viewer and every phone bar
   fontFamily: 'var(--font-ui)',

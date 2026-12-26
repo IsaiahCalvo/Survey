@@ -87,5 +87,5 @@ Pricing:
 
 ## Optional
 
-- [Privacy policy](https://survey.kalvoe.com/privacy.html)
-- [Terms of service](https://survey.kalvoe.com/terms.html)
+- [Privacy policy](https://kalvoe.com/privacy)
+- [Terms of service](https://kalvoe.com/terms)

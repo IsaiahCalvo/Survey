@@ -3,8 +3,9 @@
  *
  * UX: positioned at the bottom of the viewport (NOT bottom of PDF area —
  * the sync-status banner already lives there and CONTEXT.md says the toast
- * "must sit below any active sync-status banner"). 8px gap from the bottom
- * edge keeps it floating clear of the OS chrome / dock.
+ * "must sit below any active sync-status banner"). 24px up, where every
+ * other toast stands (ToastHost.css), so one after the other never jumps
+ * (KAL-1001).
  *
  * z-index 100 sits above the StorageFailureBanner stack (~50) but below
  * any modal backdrop (200) — the ConfirmDeleteModal in this same plan uses
@@ -22,10 +23,9 @@
 
 .undo-toast {
   /* UX: fixed bottom-center anchor. transform centers horizontally without
-     a flex parent. 8px above the viewport bottom keeps the toast floating
-     clear of the OS chrome. */
+     a flex parent. */
   position: fixed;
-  bottom: 8px;
+  bottom: 24px;
   left: 50%;
   transform: translateX(-50%);
   /* KAL-461: the toast is portalled to <body> (UndoToast.jsx), so it must
@@ -108,8 +108,8 @@
   border-radius: 2px;
 }
 
-/* PHONE (owner report 2026-09-30, "toasts must never be hidden"): bottom: 8px
-   put the toast under the mobile viewer's dock (z 5850) and under any open
+/* PHONE (owner report 2026-09-30, "toasts must never be hidden"): the
+   desktop place put the toast under the mobile viewer's dock (z 5850) and under any open
    bottom sheet (z 7200+), so an eraser "Undo" was invisible. On a phone it
    sits just above the dock and above every sheet; --mobile-viewer-dock-height
    already includes the home-indicator inset (mobilePdfViewer.css). */

@@ -161,7 +161,7 @@ const ActivityModal = ({ member, projectId, onClose }) => {
   else items.sort((a, b) => sign * (a.at - b.at));
 
   return (
-    <div onClick={onClose} style={{ position: "fixed", inset: 0, background: "var(--overlay-scrim)", backdropFilter: "blur(8px)", WebkitBackdropFilter: "blur(8px)", display: "flex", alignItems: "center", justifyContent: "center", zIndex: 120, fontFamily: "var(--font-ui)" }}>
+    <div onClick={onClose} style={{ position: "fixed", inset: 0, background: "var(--overlay-scrim)", display: "flex", alignItems: "center", justifyContent: "center", zIndex: 120, fontFamily: "var(--font-ui)" }}>
       <div ref={cardRef} role="dialog" aria-modal="true" onClick={(e) => e.stopPropagation()} style={{ width: 520, background: INK_700, border: `1px solid ${INK_500}`, borderRadius: "var(--radius-dialog)", boxShadow: "var(--shadow-dialog)", color: BONE_100, overflow: "hidden", display: "flex", flexDirection: "column" }}>
         <div style={{ padding: "16px 18px 14px", borderBottom: `1px solid ${INK_500}`, display: "flex", alignItems: "center", gap: 12 }}>
           <span style={{ width: 3, height: 30, background: member.color, borderRadius: 2, flex: "none", marginRight: 10 }}></span>
@@ -266,7 +266,7 @@ const InviteModal = ({ project, onClose, currentUser, canInvite, onChanged }) =>
       return;
     }
     setCopied(true);
-    setSuccess(`Link copied. Anyone with it can join as ${linkRole}.`);
+    setSuccess(`Link copied. The first person to open it joins as ${linkRole.toLowerCase()}.`);
     setTimeout(() => setCopied(false), 1800);
     onChanged?.();
   };
@@ -356,7 +356,7 @@ const InviteModal = ({ project, onClose, currentUser, canInvite, onChanged }) =>
   };
 
   return (
-    <div onClick={onClose} style={{ position: "fixed", inset: 0, ...(visibleBox ? { bottom: "auto", top: visibleBox.top, height: visibleBox.height } : null), background: "var(--overlay-scrim)", backdropFilter: "blur(8px)", WebkitBackdropFilter: "blur(8px)", display: "flex", alignItems: "center", justifyContent: "center", zIndex: 130, fontFamily: "var(--font-ui)" }}>
+    <div onClick={onClose} style={{ position: "fixed", inset: 0, ...(visibleBox ? { bottom: "auto", top: visibleBox.top, height: visibleBox.height } : null), background: "var(--overlay-scrim)", display: "flex", alignItems: "center", justifyContent: "center", zIndex: 130, fontFamily: "var(--font-ui)" }}>
       <div ref={cardRef} role="dialog" aria-modal="true" aria-label="Invite User" data-kal31-project-invite-modal="true" onClick={(e) => e.stopPropagation()} style={{ width: 440, maxWidth: "92vw", maxHeight: "calc(100% - 16px)", display: "flex", flexDirection: "column", background: INK_700, border: `1px solid ${INK_500}`, borderRadius: "var(--radius-dialog)", boxShadow: "var(--shadow-dialog)", color: BONE_100, overflow: "hidden" }}>
         <div style={{ padding: "16px 18px 14px", borderBottom: `1px solid ${INK_500}`, display: "flex", alignItems: "center", gap: 12, flex: "none" }}>
           <span style={{ width: 3, height: 30, background: project.color || GOLD, borderRadius: 2, flex: "none", marginRight: 10 }}></span>
@@ -377,7 +377,7 @@ const InviteModal = ({ project, onClose, currentUser, canInvite, onChanged }) =>
               <ValueSelect label="Link permission" value={linkRole} onChange={setLinkRole} options={ROLE_CHOICES_NOW()} size="sm" />
               <button onClick={copyLink} disabled={busy || !!blockedReason} className="hub-btn share-dialog-touch-pad" style={{ height: "auto" }}>{copied ? "Copied" : "Copy link"}</button>
             </div>
-            <div style={{ fontSize: 11, color: INK_200, marginTop: 8, lineHeight: 1.4 }}>Anyone with this invite link can join as {linkRole}.{freeInviteNote(linkRole)}</div>
+            <div style={{ fontSize: 11, color: INK_200, marginTop: 8, lineHeight: 1.4 }}>The first person to open this link joins as {linkRole.toLowerCase()}. Copy a new link for each person.{freeInviteNote(linkRole)}</div>
           </div>
           <div>
             <div style={{ fontSize: 11, letterSpacing: 0, color: INK_200, fontWeight: 600, marginBottom: 8 }}>Invite by email</div>
@@ -783,7 +783,7 @@ function ManageTeamModalCard({
         data-motion-kind={motionKind}
         aria-hidden={motionHidden}
         inert={motionInert}
-        onClick={closing ? undefined : onClose} style={{ position: "fixed", inset: 0, background: "var(--overlay-scrim)", backdropFilter: "blur(8px)", WebkitBackdropFilter: "blur(8px)", display: "flex", alignItems: "center", justifyContent: "center", zIndex: 110, fontFamily: "var(--font-ui)" }}>
+        onClick={closing ? undefined : onClose} style={{ position: "fixed", inset: 0, background: "var(--overlay-scrim)", display: "flex", alignItems: "center", justifyContent: "center", zIndex: 110, fontFamily: "var(--font-ui)" }}>
         <div ref={mainCardRef} role="dialog" aria-modal="true" aria-label="Manage team" data-kal31-manage-team="true" onClick={(e) => e.stopPropagation()} style={{ width: 560, maxWidth: "92vw", background: INK_700, border: `1px solid ${INK_500}`, borderRadius: "var(--radius-dialog)", boxShadow: "var(--shadow-dialog)", color: BONE_100, overflow: "hidden", display: "flex", flexDirection: "column", maxHeight: "84vh" }}>
           {/* Header */}
           <div style={{ padding: "16px 18px 14px", borderBottom: `1px solid ${INK_500}`, display: "flex", alignItems: "center", gap: 12 }}>

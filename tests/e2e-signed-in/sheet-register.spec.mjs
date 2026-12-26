@@ -226,7 +226,7 @@ for (const [i, layout] of LAYOUTS.entries()) {
           page.waitForEvent('download'),
           press(layout, visible(page.locator(layout.phone ? '[data-sheet-register-export="phone"]' : '[data-sheet-register-export="desktop"]'))),
         ]);
-        expect(download.suggestedFilename()).toMatch(/^Drawing list \d{4}-\d{2}-\d{2}\.csv$/);
+        expect(download.suggestedFilename()).toMatch(/^Documents \d{4}-\d{2}-\d{2}\.csv$/);
         const csv = (await readFile(await download.path(), 'utf8')).replace(/^﻿/, '');
         const lines = csv.trim().split('\r\n');
         expect(lines[0]).toBe('Sheet number,Name,Revision,Discipline,Status,Assignee,Markups,Open items,Tags,Project,Uploaded,Uploaded by,Last edited,Version');

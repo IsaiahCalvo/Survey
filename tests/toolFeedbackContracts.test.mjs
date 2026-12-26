@@ -67,7 +67,7 @@ test('every shortcut carries a badge and a single lowercase letter', () => {
 test('the badge spells out its own modifiers', () => {
   const lasso = TOOL_SHORTCUTS.find((s) => s.label === 'Lasso Select');
   const textSelect = TOOL_SHORTCUTS.find((s) => s.label === 'Text Select');
-  const partial = TOOL_SHORTCUTS.find((s) => s.label === 'Partial erase');
+  const partial = TOOL_SHORTCUTS.find((s) => s.label === 'Partial Eraser');
   assert.equal(lasso.badge, 'Alt+V');
   assert.equal(textSelect.badge, 'Shift+V');
   assert.equal(partial.badge, 'Shift+E');
@@ -128,8 +128,10 @@ test('tooltip text is the name, then the badge', () => {
   assert.equal(tooltipForLabel('Rectangle'), 'Rectangle  R');
   assert.equal(tooltipForLabel('Pan'), 'Pan  M');
   assert.equal(tooltipForLabel('Rectangle Select'), 'Rectangle Select  V');
+  assert.equal(tooltipForLabel('Partial Eraser'), 'Partial Eraser  Shift+E');
+  // The eraser renames itself; every name keeps the badge.
   assert.equal(tooltipForLabel('Partial erase'), 'Partial erase  Shift+E');
-  // The eraser renames itself; both names keep the badge.
+  assert.equal(tooltipForLabel('Full Eraser'), 'Full Eraser  E');
   assert.equal(tooltipForLabel('Full stroke erase'), 'Full stroke erase  E');
   // A label with no binding is returned untouched — tool GROUPS keep their name.
   assert.equal(tooltipForLabel('Shapes'), 'Shapes');

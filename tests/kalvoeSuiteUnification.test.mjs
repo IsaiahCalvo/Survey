@@ -5,7 +5,8 @@ import { resolveSurveyDeepLink } from '../mobile-expo/src/nativeShellProtocol.js
 import { createKalvoeSharedAuthStorage, KALVOE_AUTH_KEY, LEGACY_AUTH_KEY } from '../src/utils/kalvoeSharedAuthStorage.js';
 import { createLinkedIdentityActions } from '../src/utils/linkedIdentities.js';
 import { clearSuiteTransferLink, downloadSuiteTransfer, readSuiteTransferLink, uploadSuiteTransfer } from '../src/suite/suiteTransfer.js';
-import { exportSurveyJob, incomingJobCategories } from '../src/suite/surveyJobExport.js';
+import { exportSurveyJob } from '../src/suite/surveyJobExport.js';
+import { buildWalkMarkers } from '../src/suite/walkthruHandoff.js';
 import { openJobFile, jobToWalk } from '../supabase/functions/_shared/suite/jobPackage.js';
 import { createSuiteTransferHandler, MAX_TRANSFER_BYTES } from '../supabase/functions/_shared/suiteTransfer.js';
 
@@ -257,8 +258,8 @@ test('a Survey PDF, marker and markup travel in the same package', async () => {
   assert.equal(manifest.items[0].notes, 'Inspect');
   assert.equal(manifest.annotations[0].kind, 'markup');
   const walk = jobToWalk(manifest);
-  const incoming = incomingJobCategories(walk, []);
-  const category = incoming.template.modules[0].categories[0];
-  assert.equal(category.name, 'Camera');
-  assert.equal(incoming.categoryFor[walk.nodeTypes[0].id], category.id);
+  // With no Template here the device comes in and waits under its Category's name.
+  const { markers } = buildWalkMarkers({ nodes: walk.floors[0].nodes, nodeTypes: walk.nodeTypes, keepWaiting: true, newId: () => 'm1', pageSize: () => null });
+  assert.equal(markers.m1.suiteCategory.name, 'Camera');
+  assert.equal(markers.m1.moduleId, 'suite-transfer');
 });

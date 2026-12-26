@@ -12,11 +12,11 @@ import { readFileSync } from 'node:fs';
 
 const read = (p) => readFileSync(new URL(`../${p}`, import.meta.url), 'utf8');
 
-test('the shared row keeps All, Duplicate, Move, Copy, Share, Delete in order', () => {
+test('the shared row keeps All, Duplicate, Move, Copy, Share, Restore, Delete in order', () => {
   const component = read('src/components/SectionIconButton.jsx');
   const keys = [...component.slice(component.indexOf('export const SELECT_MODE_ACTIONS'))
-    .matchAll(/\{ key: '(\w+)'/g)].slice(0, 5).map((m) => m[1]);
-  assert.deepEqual(keys, ['duplicate', 'move', 'copy', 'share', 'delete']);
+    .matchAll(/\{ key: '(\w+)'/g)].slice(0, 6).map((m) => m[1]);
+  assert.deepEqual(keys, ['duplicate', 'move', 'copy', 'share', 'restore', 'delete']);
   const body = component.slice(component.indexOf('export function SelectModeButtons'));
   assert.ok(body.indexOf("action=\"all\"") < body.indexOf('SELECT_MODE_ACTIONS.map'), 'All/None comes before the actions');
 });

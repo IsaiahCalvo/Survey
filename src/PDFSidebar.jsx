@@ -58,6 +58,8 @@ import {
   writePanelLayout,
 } from './sidebar/panelLayoutStore.js';
 
+// The face of a person with no account: Home's name, so Home's colour too.
+const GUEST_FACE = { id: 'Guest', name: 'Guest', email: null };
 const FONT_FAMILY = 'var(--font-ui)';
 
 // Module scope so it keeps a stable component identity across PDFSidebar renders.
@@ -479,7 +481,9 @@ const PDFSidebar = React.forwardRef(({
     }
     writePanelLayout(browserStorage(), layoutUserKey, { open: !isCollapsed, panel: activeTab }, layoutDocumentKey);
   }, [isCollapsed, activeTab, mobileMode, layoutUserKey, layoutDocumentKey]);
-  const accountUser = useContext(HubChromeContext).user || null;
+  const accountChrome = useContext(HubChromeContext);
+  // With no account your picture is the Guest face, as on Home (KAL-1001).
+  const accountUser = accountChrome.user || (accountChrome.guest ? GUEST_FACE : null);
   const footerPresence = withDevFakePresence({ presence, currentUserId, currentUserEmail, currentUserDisplayName });
   const tip = useTooltip();
   // RULED 2026-09-23 (coordinator: auto refits keep the view; fits use the
@@ -1110,7 +1114,7 @@ const PDFSidebar = React.forwardRef(({
                 presence={footerPresence.presence}
                 currentUserId={footerPresence.currentUserId || accountUser?.id}
                 currentUserEmail={footerPresence.currentUserEmail || accountUser?.email}
-                currentUserDisplayName={footerPresence.currentUserDisplayName}
+                currentUserDisplayName={footerPresence.currentUserDisplayName || (accountUser === GUEST_FACE ? GUEST_FACE.name : null)}
                 enabled
                 compact
                 accountMenu={accountMenu}
@@ -1541,7 +1545,7 @@ const PDFSidebar = React.forwardRef(({
               presence={footerPresence.presence}
               currentUserId={footerPresence.currentUserId || accountUser?.id}
               currentUserEmail={footerPresence.currentUserEmail || accountUser?.email}
-              currentUserDisplayName={footerPresence.currentUserDisplayName}
+              currentUserDisplayName={footerPresence.currentUserDisplayName || (accountUser === GUEST_FACE ? GUEST_FACE.name : null)}
               enabled
               row
               accountMenu={accountMenu}

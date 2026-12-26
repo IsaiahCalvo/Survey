@@ -31,10 +31,9 @@ test('the project file menu only supplies Duplicate, Move and Copy to editors an
   const project = source('home/ProjectsFolderTree.jsx');
   assert.match(project, /const canTransferOpenFiles = projectRoleFor\(open\) !== 'viewer';/);
   const menu = project.slice(project.indexOf('{fileMenu &&'));
-  const actions = menu.match(/\.\.\.\(canTransferOpenFiles \? \[([\s\S]*?)\] : \[\]\)/)?.[1];
-  assert.ok(actions);
-  for (const label of ['Duplicate', 'Move to project', 'Copy to project', 'Copy']) {
-    assert.ok(actions.includes(`label: '${label}'`));
+  const actions = [...menu.matchAll(/\.\.\.\(canTransferOpenFiles \? \[([\s\S]*?)\] : \[\]\)/g)].map((m) => m[1]).join('\n');
+  for (const label of ['Duplicate', 'Move to project…', 'Copy to project…', 'Copy']) {
+    assert.ok(actions.includes(`label: '${label}'`), label);
   }
 });
 

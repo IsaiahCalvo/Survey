@@ -32,9 +32,9 @@ const row = read('src/components/SwipeActionsRow.jsx');
 const css = read('src/components/SwipeActionsRow.css');
 const noop = () => {};
 
-test('actions come in the select-mode order, Delete last, from the same handler names', () => {
+test('actions come in the select-mode order, Delete last, from the same handler names; Archive alone has Restore', () => {
   const sectionButtons = read('src/components/SectionIconButton.jsx');
-  const selectOrder = [...sectionButtons.matchAll(/\{ key: '(\w+)', label: '[^']+', handler: 'on\w+' \}/g)].map((m) => m[1]);
+  const selectOrder = [...sectionButtons.matchAll(/\{ key: '(\w+)', label: '[^']+', handler: 'on\w+' \}/g)].map((m) => m[1]).filter((key) => key !== 'restore');
   assert.deepEqual(SWIPE_ACTION_ORDER.map((a) => a.key), selectOrder);
   const all = buildSwipeActions({ onDelete: noop, onShare: noop, onCopy: noop, onMove: noop, onDuplicate: noop });
   assert.deepEqual(all.map((a) => a.key), ['duplicate', 'move', 'copy', 'share', 'delete']);
@@ -125,9 +125,11 @@ test('finger, pen and mouse drag it (as in the HTML); it never fights scrolling,
   assert.doesNotMatch(row, /e\.pointerType === 'mouse' \|\| !e\.isPrimary/, 'a mouse drags it too');
   assert.match(row, /e\.pointerType === 'mouse' && e\.button !== 0/);
   assert.match(row, /root\.addEventListener\('dragstart', onDragStart, true\)/);
-  assert.match(row, /if \(dx >= 2 && dx > dy \* 2\) e\.preventDefault\(\);\s*else g = null;/);
+  assert.match(row, /if \(dx >= 2 && dx > dy \* 2\) \{ e\.preventDefault\(\); e\.stopPropagation\(\); \} else g = null;/);
   // A mouse gesture already claimed as a swipe keeps the native drag off too.
-  assert.match(row, /if \(g\.mode === 'swipe'\) \{ e\.preventDefault\(\); return; \}/);
+  assert.match(row, /if \(g\.mode === 'swipe'\) \{ e\.preventDefault\(\); e\.stopPropagation\(\); return; \}/);
+  // KAL-1001: a mouse on a row the browser drags is that drag's from the start.
+  assert.match(row, /e\.pointerType === 'mouse' && !isOpen && t\.closest\?\.\('\[draggable=\"true\"\]'\)\) return;/);
   assert.match(row, /Math\.abs\(dy\) >= Math\.abs\(dx\)\)\s*\{\s*g\.mode = 'scroll';/);
   assert.match(row, /closest\?\.\('\[data-drag-rearrange-handle\], \[data-drag-handle\]'\)/);
   assert.match(row, /isEditable\(active\) && \(active === t \|\| active\.contains\(t\)\)/);

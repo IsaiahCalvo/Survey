@@ -131,14 +131,16 @@ export const PdfThumb = ({ height = 110, marks = [], stamp = '' }) => (
 
 
 /* Search field — visual only at this layer; callers wire value/onChange. */
-export const Search = ({ placeholder = 'Search', label, width = 240, value, onChange, dismissActionSelector = '' }) => {
+export const Search = ({ placeholder = 'Search', label, width = 240, value, onChange, dismissActionSelector = '', shortcut = true }) => {
   const rootRef = useRef(null);
   const inputRef = useRef(null);
   const [focused, setFocused] = useState(false);
 
   // The field shows a ⌘K / Ctrl K hint, so the chord has to work. Skip a
   // field that is hidden (another tab's copy) so only the visible one wins.
+  // `shortcut={false}`: a second field on the page, without the chord.
   useEffect(() => {
+    if (!shortcut) return undefined;
     const onKeyDown = (event) => {
       if (event.key?.toLowerCase() !== 'k' || event.altKey || event.shiftKey) return;
       if (!(IS_MAC ? event.metaKey : event.ctrlKey)) return;
@@ -151,7 +153,7 @@ export const Search = ({ placeholder = 'Search', label, width = 240, value, onCh
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, []);
+  }, [shortcut]);
 
   return (
     <>
@@ -179,7 +181,7 @@ export const Search = ({ placeholder = 'Search', label, width = 240, value, onCh
         onClick={(event) => { if (event.target !== inputRef.current) inputRef.current?.focus(); }}
         style={{ display: 'flex', alignItems: 'center', gap: 8, background: 'var(--ink-700)', border: '1px solid var(--border-strong)', borderRadius: 6, padding: '5px 9px', width, fontSize: 12, height: 28, boxSizing: 'border-box', cursor: 'text' }}
       >
-        <Icon name="search" size={13} color="var(--ink-200)" />
+        <Icon name="search" size={13} color="var(--text-3)" />
         <input
           ref={inputRef}
           value={value || ''}
@@ -190,7 +192,7 @@ export const Search = ({ placeholder = 'Search', label, width = 240, value, onCh
           placeholder={placeholder}
           style={{ background: 'transparent', border: 0, outline: 'none', color: 'var(--bone-100)', font: 'inherit', flex: 1, minWidth: 0, textOverflow: 'ellipsis' }}
         />
-        <span className="kbd">{SEARCH_SHORTCUT_LABEL}</span>
+        {shortcut ? <span className="kbd">{SEARCH_SHORTCUT_LABEL}</span> : null}
       </div>
     </>
   );
@@ -372,18 +374,11 @@ export const ProfileMenu = ({ userName, userMeta, showArchive = false, showShort
     return <div className="who who-guest" aria-hidden="true" />;
   }
 
-  if (!user) {
-    return (
-      <div className="who who-guest">
-        <button type="button" className="profile-signin" onClick={() => onSignIn && onSignIn()}>
-          Sign in
-        </button>
-      </div>
-    );
-  }
-
+  // KAL-1001: with no account the same face and menu show, as in Walkthru and
+  // Plot: "Guest", everything that works without an account, then Sign in.
+  const guest = !user;
   // KAL-907 round 5 (S2): never the email as the name (accountName.js).
-  const name = accountDisplayName(user, userName);
+  const name = guest ? 'Guest' : accountDisplayName(user, userName);
   const email = user?.email || '';
   const initials = initialsOf(name);
   const menuLayer = (
@@ -403,7 +398,7 @@ export const ProfileMenu = ({ userName, userMeta, showArchive = false, showShort
               <Avatar initials={initials} id={user?.id || email || name} size={34} />
               <div style={{ minWidth: 0 }}>
                 <div style={{ fontSize: 13, fontWeight: 600, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{name}</div>
-                {email ? <div style={{ fontSize: 11, color: 'var(--ink-200)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{email}</div> : null}
+                {email || guest ? <div style={{ fontSize: 11, color: 'var(--ink-200)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{email || 'Not signed in'}</div> : null}
               </div>
             </div>
             <div style={{ height: 1, background: 'var(--border)' }} />
@@ -451,7 +446,11 @@ export const ProfileMenu = ({ userName, userMeta, showArchive = false, showShort
                   <Icon name="infoCircle" size={14} color="var(--ink-200)" />Help &amp; support
                 </button>
               )}
-              {confirmSignOut ? (
+              {guest ? (
+                <button type="button" role="menuitem" className="hub-menu__item" onClick={() => { setOpen(false); onSignIn && onSignIn(); }}>
+                  <Icon name="login" size={14} color="var(--ink-200)" />Sign in
+                </button>
+              ) : confirmSignOut ? (
                 <div className="profile-signout-confirm" role="group" aria-label="Sign out of Survey?">
                   <div className="profile-signout-copy">Sign out of Survey?</div>
                   <div className="profile-signout-buttons">
@@ -496,7 +495,7 @@ export const ProfileMenu = ({ userName, userMeta, showArchive = false, showShort
         <Avatar initials={initials} id={user?.id || email || name} size={24} />
         <div style={{ minWidth: 0 }}>
           <div className="name">{name}</div>
-          <div className="who-meta">{resolvedMeta}</div>
+          <div className="who-meta">{guest ? 'On this device' : resolvedMeta}</div>
         </div>
       </button>
       )}

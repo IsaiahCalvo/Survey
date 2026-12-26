@@ -306,3 +306,18 @@ test('#2486: New / Import leaves out walks in Walkthru\'s Archive', async () => 
   assert.deepEqual(walks, [{ id: 'w1', name: 'Live walk' }]);
   assert.deepEqual(filters, [['deleted_at', null], ['archived_at', null]]);
 });
+
+// KAL-1001 (E39): signed out, a damaged PDF left a row on Home and a tab that
+// could not open. It is refused with Plot's words, and only for the file's own
+// fault: a reader that would not load is no reason to turn a good file away.
+test('a damaged PDF is refused on this device too, a reader that failed to load is not its fault', async () => {
+  const { isDamagedPdfError } = await import('../src/home/pdfPickCheck.js');
+  assert.equal(isDamagedPdfError(Object.assign(new Error('Invalid PDF structure.'), { name: 'InvalidPDFException' })), true);
+  assert.equal(isDamagedPdfError(Object.assign(new Error('No password given'), { name: 'PasswordException' })), true);
+  assert.equal(isDamagedPdfError(new Error('This PDF has no readable pages.')), true);
+  assert.equal(isDamagedPdfError(new TypeError('Failed to fetch dynamically imported module')), false);
+  assert.match(UNREADABLE_PDF_ERROR, /^Survey can’t read that PDF\. It may be damaged\. Open it in a PDF viewer, save it again, and try that copy\.$/);
+  const dashboard = readFileSync(new URL('../src/Dashboard.jsx', import.meta.url), 'utf8');
+  const open = dashboard.slice(dashboard.indexOf('const openOnDevice ='), dashboard.indexOf('const saveDeviceFile ='));
+  assert.ok(open.indexOf("return 'refused'") > 0 && open.indexOf("return 'refused'") < open.indexOf('keepFileOnDevice(file)'), 'refused before anything is kept');
+});

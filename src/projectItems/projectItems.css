@@ -303,12 +303,8 @@
 .project-activity.is-phone .project-activity__ago { font-size: 12px; }
 
 /* Project Walkthru tab (KAL-595, Nightly 'suite'): ProjectWalkthruPanel.jsx. */
-.project-walk { margin: 6px 0 12px; border: 1px solid var(--border); border-radius: 8px; background: var(--surface-2); overflow: hidden; }
-.project-walk__head { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 10px; padding: 10px 12px; border-bottom: 1px solid var(--border); }
-.project-walk__badge { display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px; border-radius: 6px; background: var(--hover); color: var(--text-2); }
-.project-walk__title { display: flex; flex-direction: column; min-width: 0; gap: 2px; }
-.project-walk__title b { color: var(--text-1); font-size: 13px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.project-walk__title span { color: var(--text-3); font-size: 11px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.project-walk { margin: 0 10px 12px 62px; border: 1px solid var(--border); border-radius: 8px; background: var(--surface-2); overflow: hidden; }
+.project-walk__summary { margin: 0; padding: 10px 12px; border-bottom: 1px solid var(--border); color: var(--text-3); font-size: 11px; overflow-wrap: anywhere; }
 .project-walk__folders { display: flex; flex-direction: column; }
 .project-walk__folder + .project-walk__folder { border-top: 1px solid var(--border); }
 .project-walk__folder-row {
@@ -328,6 +324,6 @@
 .project-walk__item--audio { flex-direction: column; align-items: stretch; gap: 6px; }
 .project-walk__audio-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
 .project-walk__audio-player { width: 100%; height: 32px; display: block; }
-.project-walks.is-phone .project-walk__folder-row { min-height: 48px; font-size: 14px; }
-.project-walks.is-phone .project-walk__item { font-size: 14px; }
+.project-walk.is-phone .project-walk__folder-row { min-height: 48px; font-size: 14px; }
+.project-walk.is-phone .project-walk__item { font-size: 14px; }
 @media (prefers-reduced-motion: reduce) { .project-walk__folder-row { transition: none; } }

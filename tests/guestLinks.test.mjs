@@ -30,3 +30,12 @@ test('how long a link has left reads plainly', () => {
   assert.equal(guestLinkEnds(at(4 * 86400e3), now), 'Ends in 4 days');
   assert.match(guestLinkEnds(at(30 * 86400e3), now), /^Ends \w+ \d+$/);
 });
+
+test('a new guest link starts from the account\'s Default expiry, else 1 week (KAL-1001)', async () => {
+  const { GUEST_LINK_DURATIONS, guestLinkDefaultDuration } = await import('../src/services/guestLinks.js');
+  assert.equal(guestLinkDefaultDuration(null), '1 week');
+  assert.equal(guestLinkDefaultDuration({ user_metadata: { guest_link_expiry: '2 months' } }), '2 months');
+  // A value this build doesn't know never reaches the server.
+  assert.equal(guestLinkDefaultDuration({ user_metadata: { guest_link_expiry: 'never' } }), '1 week');
+  assert.ok(GUEST_LINK_DURATIONS.includes(guestLinkDefaultDuration({})));
+});

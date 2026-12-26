@@ -1,4 +1,4 @@
-import { SHORTCUT_SECTIONS, chordKeycaps, documentedChords } from './keyboardShortcuts.js';
+import { SHORTCUT_SECTIONS, documentedChords } from './keyboardShortcuts.js';
 import { isTypingTarget } from './typingTarget.js';
 
 const STORAGE_KEY = 'survey:keyboard-shortcuts';
@@ -13,6 +13,7 @@ if (!saved || typeof saved !== 'object' || Array.isArray(saved)) saved = {};
 const known = new Set(documentedChords());
 saved = Object.fromEntries(Object.entries(saved).filter(([key, value]) => known.has(key) && assignable(key) && typeof value === 'string' && value.length < 40));
 export const shortcutBinding = (chord) => saved[chord] || chord;
+const labelOf = (chord) => SHORTCUT_SECTIONS.flatMap((section) => section.items).find((item) => item.chords.includes(chord))?.label || 'another shortcut';
 const isMac = () => typeof navigator !== 'undefined' && /Mac|iPhone|iPad|iPod/.test(navigator.platform || navigator.userAgent || '');
 // The place of each key on the keyboard (`event.code`). Several handlers read
 // the place, not the letter, so a forwarded key must carry the right one: Fit
@@ -58,7 +59,7 @@ export function assignShortcut(original, chord) {
   if (!chord || !/^(?:(?:mod|alt|shift)\+)*[a-z0-9\[\]=/.-]$/.test(chord)) return 'Press a letter or a key combination.';
   if (['mod+w', 'mod+q', 'mod+l', 'mod+t', 'mod+n', 'mod+r', 'mod+shift+w', 'mod+shift+t'].includes(chord)) return 'This key is used by your browser.';
   const conflict = [...known].find(key => key !== original && shortcutBinding(key) === chord);
-  if (conflict) return `This key is already used (${chordKeycaps(chord, { isMac: isMac() }).join(' + ')}).`;
+  if (conflict) return `This key is already used by ${labelOf(conflict)}.`;
   saved = { ...saved, [original]: chord };
   if (original === chord) delete saved[original];
   try { localStorage.setItem(STORAGE_KEY, JSON.stringify(saved)); } catch { /* keep this session */ }

@@ -84,7 +84,7 @@ const FROM_NUMBER = '__from_number__';
 /* Drawboard's "Edit details": number, name and revision in one card, plus
    the discipline (Drawboard sets it from the row menu). The name needs the
    owner (rename is owner-only); the rest needs edit access. */
-export function SheetDetailsDialog({ name, info, canRename, canEdit = true, onSave, onClose }) {
+export function SheetDetailsDialog({ name, info, renameBlock = null, canEdit = true, onSave, onClose }) {
   // A viewer sees the details but can't change them (the server refuses it).
   const readOnly = !canEdit;
   const phone = isPhoneLayout();
@@ -147,9 +147,9 @@ export function SheetDetailsDialog({ name, info, canRename, canEdit = true, onSa
         <input ref={firstRef} className="dialog-prompt-input" style={DIALOG_FIELD_STYLE} aria-label="Sheet number" value={number} disabled={readOnly} maxLength={SHEET_NUMBER_MAX_LENGTH} placeholder={readOnly ? 'None' : 'For example, A-101'} onChange={(e) => setNumber(e.target.value)} />
       ))}
       {field('Name', (
-        <input className="dialog-prompt-input" style={DIALOG_FIELD_STYLE} aria-label="Name" value={title} disabled={readOnly || !canRename} onChange={(e) => setTitle(e.target.value)} />
+        <input className="dialog-prompt-input" style={DIALOG_FIELD_STYLE} aria-label="Name" value={title} disabled={readOnly || Boolean(renameBlock)} onChange={(e) => setTitle(e.target.value)} />
       ))}
-      {!readOnly && !canRename && <div className="sheet-register-note">Only the owner can rename this drawing.</div>}
+      {!readOnly && renameBlock && <div className="sheet-register-note">{renameBlock}</div>}
       {field('Revision', (
         <input className="dialog-prompt-input" style={DIALOG_FIELD_STYLE} aria-label="Revision" value={revision} disabled={readOnly} maxLength={SHEET_REVISION_MAX_LENGTH} placeholder={readOnly ? 'None' : 'For example, B'} onChange={(e) => setRevision(e.target.value)} />
       ))}

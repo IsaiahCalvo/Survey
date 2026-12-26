@@ -48,5 +48,7 @@ test('PDFViewer feeds new-mark creation from resolveNewMarkStyle, not the bar st
   const create = src.slice(src.indexOf('const handleCreateCallout = useCallback'), src.indexOf('// UX: Phase 14 CALL-10 (drag MVP)'));
   assert.match(create, /borderColor: newMarkStyle\.strokeColor/);
   assert.match(create, /lineThickness: Math\.max\(1, Number\(newMarkStyle\.strokeWidth\) \|\| 2\)/);
+  assert.match(create, /arrowheadStyle: newMarkStyle\.arrowheadStyle \|\| ARROWHEAD_STYLES\.SOLID_TRIANGLE/);
+  assert.match(create, /newMarkStyle\.strokeWidth, newMarkStyle\.arrowheadStyle,/, 'a changed head must reach the handler');
   assert.doesNotMatch(create, /borderColor: strokeColor\b/);
 });

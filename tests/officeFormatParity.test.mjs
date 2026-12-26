@@ -215,7 +215,7 @@ test('Home browses personal, shared, and SharePoint library items and imports a 
   assert.match(dashboard, /onImportOffice=\{canImportOffice \? chooseOfficeImport/);
   assert.match(dashboard, /openOfficeDriveFile\(graphClient, item\)[\s\S]+uploadBrowserPdf\(file, \{[\s\S]+projectId:/);
   const dialog = await readFile(new URL('../src/components/ExportPdfDialog.jsx', import.meta.url), 'utf8');
-  assert.match(dialog, /Save PDF to OneDrive \/ SharePoint/);
-  assert.match(dialog, /Save PowerPoint to OneDrive \/ SharePoint/);
+  assert.match(dialog, /onedrive: 'Save to OneDrive'/);
+  assert.match(dialog, /PowerPoint \(\.pptx\)/);
   assert.match(dialog, /<OneDriveFileSaveModal/);
 });

@@ -59,7 +59,7 @@ test('a failed password on a company-sign-in email moves the form to company sig
   const { companySignInOfferMessage } = await import('../src/utils/companySignIn.js');
   assert.match(companySignInOfferMessage('acme.com'), /acme\.com signs in with its work account/);
   const loginBlock = AUTH_MODAL_SOURCE.slice(AUTH_MODAL_SOURCE.indexOf("if (mode === 'login')"));
-  const tryAt = loginBlock.indexOf('await signIn(email, password, captchaToken)');
+  const tryAt = loginBlock.indexOf('signIn(email, password, captchaToken)');
   const askAt = loginBlock.indexOf('await companySignInForEmail(email)');
   assert.ok(tryAt > 0 && askAt > tryAt, 'asks about company sign-in only after the password fails');
   const branch = loginBlock.slice(askAt, askAt + 500);
@@ -96,6 +96,6 @@ test('a failed company sign-in comes back with a plain reason and a clean addres
   assert.equal(takeCompanySignInFailure(fakeWindow('https://surveytool.app/#error=access_denied&error_code=otp_expired')), null);
   const late = takeCompanySignInFailure(fakeWindow('https://surveytool.app/?x=2#error=server_error&error_description=SAML+RelayState+has+expired.+Try+logging+in+again%3F', ''));
   assert.match(late.message, /took too long/);
-  assert.match(AUTH_MODAL_SOURCE, /noteCompanySignInAttempt\(domain\);\s*await signInWithSSO/);
+  assert.match(AUTH_MODAL_SOURCE, /noteCompanySignInAttempt\(domain\);\s*await authAnswerWithin\(signInWithSSO/);
   assert.match(AUTH_MODAL_SOURCE, /takeCompanySignInFailure\(\)/);
 });

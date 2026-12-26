@@ -54,6 +54,16 @@ export function isPointInBand(x, y, band) {
     && finite(y, NaN) <= top + finite(band.height);
 }
 
+/**
+ * Scroll room under the pages that is not page: what an open phone sheet adds
+ * so the last page can come up above it. Measured before the fly starts, while
+ * nothing is zoomed by a transform.
+ */
+export function roomBelowPages({ scrollHeight, clientHeight, pagesBottom } = {}) {
+  const bottom = Math.max(finite(pagesBottom, Infinity), finite(clientHeight));
+  return Math.max(0, finite(scrollHeight) - bottom);
+}
+
 /** How long the fly step takes, in ms. */
 export function flyDurationMs({ fromScale, toScale, panPx = 0, screenPx = 800 } = {}) {
   const from = Math.max(1e-4, finite(fromScale, 1));

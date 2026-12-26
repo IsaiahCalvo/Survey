@@ -1,5 +1,7 @@
 import { checkCounterSeriesEdit } from './utils/counterSeriesActions.js';
 import { exportFailureMessage } from './utils/exportFailureMessage.js';
+import { PRINT_DOCUMENT_EVENT } from './utils/exportPdfModes.js';
+import { UNREADABLE_PDF_ERROR } from './home/pdfPickCheck.js';
 import { createTemplateCloudIdTracker } from './utils/cloudTemplateId.js';
 // PDFViewer — the document viewer (pdf.js canvas, annotation overlays,
 // zoom/scroll lifecycle, save/sync, history). Extracted verbatim from App.jsx.
@@ -30,6 +32,9 @@ import { READ_ONLY_BLOCKED_KEYS } from './utils/toolShortcuts.js';
 import { resolveSpaceTap } from './utils/spaceTapToggle.js';
 import { sanitizeTemplateConfig } from './utils/templateConfig.js';
 import useSharedDocumentTemplates from './hooks/useSharedDocumentTemplates.js';
+import useWaitingDevices from './hooks/useWaitingDevices.js';
+import { loadProjectLinks, moduleToOpen, waitingGroups } from './suite/templateRule.js';
+import { WAITING_MODULE_ID, isWaitingMarker } from './suite/walkthruHandoff.js';
 import { migrateSidebarData } from './utils/sidebarPersistence.js';
 import { resolveMarkerEntityFromName } from './utils/surveyMarkerEntityResolver.js';
 import { removeCategoriesFromModules, restoreCategoriesToModules, toCategoryIdList } from './utils/surveyCategoryDelete.js';
@@ -669,7 +674,7 @@ import { createCounterDragPreview, removeCounterDragPreview, updateCounterDragPr
 import { getExportErrorMessage, isFileLocked } from './utils/exportHelpers';
 import { buildTrackpadInteractionDebugSummaryText, summarizeOverlayLagSamples } from './utils/overlayDebug';
 import { EXCEL_AUTOMATIC_WRITEBACK_ENABLED, isSilentWritebackBlocked } from './utils/excelWritebackGate';
-import { rememberLastSurveyTemplate, resolveLastSurveyTemplate, surveyMemoryDocumentKey, templateForDocumentMarkers } from './utils/surveyLastTemplate.js';
+import { keepSurveyOnInProject, readLastSurveyTemplateId, rememberLastSurveyTemplate, resolveLastSurveyTemplate, surveyIsOnInProject, surveyMemoryDocumentKey, takeOpenWithSurvey, templateForDocumentMarkers } from './utils/surveyLastTemplate.js';
 import { canOpenSharedWalk } from './utils/collaborativeSpaceAccess.js';
 import { shouldCaptureToolSwitchDiag } from './utils/toolSwitchDiag.js';
 import { createPageDrawnSignal } from './utils/pageDrawnSignal.js';
@@ -6690,6 +6695,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
   const statusBarRef = useRef(null);
   const middleAreaRef = useRef(null);
   const handleCloseSurveyMode = useCallback(() => {
+    keepSurveyOnInProject(pdfFile?.projectId, false);
     setShowSurveyPanel(false);
     setSelectedTemplate(null);
     setSelectedModuleId(null);
@@ -6705,7 +6711,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
     setSelectedItemsInCategory({});
     // Only the Survey Marker tool goes with Survey; Pan or any other tool stays.
     setActiveTool((tool) => (tool === 'survey-marker' ? 'select' : tool));
-  }, []);
+  }, [pdfFile?.projectId]);
 
   // UX 2026-05-13: top-toolbar publish effect was here but moved further down,
   // past where handleUndo / handleRedo are declared — those are const arrow
@@ -6737,17 +6743,21 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
     onTemplatesChange?.(retained ? nextTemplates.map((template) => template.id === latest.id ? latest : template) : nextTemplates);
   }, [templates, selectedTemplate, onTemplatesChange]);
 
+  // The markers as shown: a device whose Category this person can't see waits (KAL-1005). Set below.
+  const shownSurveyMarkersRef = useRef({});
+  // Survey came on by itself, to look: Select stays armed, so a tap beside a device adds nothing (KAL-1005).
+  const surveyOpensToLookRef = useRef(null); // 'import' or 'project'
   const enterSurveyTemplateVersion = useCallback((template) => {
     if (!template) return;
     surveyTemplateObservationRef.current = startSurveyTemplateObservation(template);
-    const firstModuleId = (template.modules || template.spaces || [])?.[0]?.id || null;
+    const firstModuleId = moduleToOpen(template, shownSurveyMarkersRef.current, { kept: loadProjectLinks(pdfFile?.projectId) });
     setSelectedTemplate(template);
     setSelectedModuleId(firstModuleId);
     setSelectedCategoryId(null);
     setActiveCategoryDropdown('survey');
-    setActiveTool('survey-marker');
+    setActiveTool(surveyOpensToLookRef.current ? 'select' : 'survey-marker');
     setShowSurveyPanel(true);
-  }, []);
+  }, [pdfFile?.projectId]);
   // The version of a template this document opens: the one it kept (with the
   // latest module order when only the order changed), else the latest.
   const surveyTemplateVersionForDocument = useCallback((template) => {
@@ -6766,7 +6776,8 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
       binding = acceptTemplateVersion(binding, reordered, true);
       storeSurveyTemplateBinding(template.id, binding);
     }
-    if (needsTemplateVersionChoice(binding, template) || (options.forceVersionChoice && binding?.used && templateFingerprint(template) !== binding.fingerprint)) {
+    // Survey followed the person here from another page: this page keeps its version and asks nothing (KAL-1005).
+    if ((needsTemplateVersionChoice(binding, template) && surveyOpensToLookRef.current !== 'project') || (options.forceVersionChoice && binding?.used && templateFingerprint(template) !== binding.fingerprint)) {
       setPendingTemplateVersion({ binding, latest: template });
       return;
     }
@@ -6800,17 +6811,22 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
   // when that template is gone.
   const surveyMemoryDocKey = surveyMemoryDocumentKey(pdfFile, pdfFilePath);
   const sharedWalkOpenRef = useRef(false); // set beside documentOwnerId, below
+  // No plan for checklists here, but devices wait: Survey opens to look at them only (KAL-1005).
+  const waitingOnlyRef = useRef(false);
   const handleSurveyToggle = useCallback(() => {
-    if (!features?.advancedSurvey && !sharedWalkOpenRef.current) {
+    if (!features?.advancedSurvey && !sharedWalkOpenRef.current && !waitingOnlyRef.current) {
       showSurveyNeedsPro();
       return;
     }
     if (!showSurveyPanel) {
-      const remembered = resolveLastSurveyTemplate(surveyMemoryDocKey, appTemplates)
-        || templateForDocumentMarkers(surveyMarkersRef.current, appTemplates);
+      const remembered = waitingOnlyRef.current ? null
+        : resolveLastSurveyTemplate(surveyMemoryDocKey, appTemplates)
+          || templateForDocumentMarkers(surveyMarkersRef.current, appTemplates);
       if (remembered) {
         handleSelectSurveyTemplate(remembered);
       } else {
+        // No Template yet: the devices that wait for one still show (KAL-1005).
+        if (waitingGroups(shownSurveyMarkersRef.current).length) setSelectedModuleId(WAITING_MODULE_ID);
         setShowSurveyPanel(true);
       }
     } else {
@@ -6824,6 +6840,9 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
     if (!showSurveyPanel || !selectedTemplate?.id) return;
     rememberLastSurveyTemplate(surveyMemoryDocKey, selectedTemplate.id);
   }, [showSurveyPanel, selectedTemplate?.id, surveyMemoryDocKey]);
+  useEffect(() => {
+    if (showSurveyPanel && isActive) keepSurveyOnInProject(pdfFile?.projectId, true);
+  }, [showSurveyPanel, isActive, pdfFile?.projectId]);
 
   // The survey bar's template menu (desktop and phone): switch template in
   // place; picking a retained version can reopen its update choice.
@@ -13737,11 +13756,9 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
   // opens the walk already on the drawing on any plan (#2226). Starting one,
   // and making templates, still needs their own Pro.
   const sharedWalkOpen = useMemo(() => !features?.advancedSurvey && canOpenSharedWalk({
-    documentOwnerId, viewerId: user?.id, documentRole: yjsDocRole, markers: surveyMarkers, templates: appTemplates,
-  }), [features?.advancedSurvey, documentOwnerId, user?.id, yjsDocRole, surveyMarkers, appTemplates]);
+    documentOwnerId, viewerId: user?.id, documentRole: yjsDocRole, markers: surveyMarkers, templates: appTemplates, inProject: Boolean(pdfFile?.projectId),
+  }), [features?.advancedSurvey, documentOwnerId, user?.id, yjsDocRole, surveyMarkers, appTemplates, pdfFile?.projectId]);
   sharedWalkOpenRef.current = sharedWalkOpen;
-  // What the side rails and the phone dock ask before they open Survey.
-  const railFeatures = useMemo(() => (sharedWalkOpen ? { ...features, advancedSurvey: true, sharedWalkOpen: true } : features), [features, sharedWalkOpen]);
   // On a device file (no account) the opener owns every mark on it.
   const markDocumentOwnerId = isDeviceDocumentId(pdfFile?.id) ? DEVICE_ACTOR_ID : documentOwnerId;
 
@@ -14009,6 +14026,9 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
         fillColor: newMarkStyle.fillColor,
         fillOpacity: (newMarkStyle.fillOpacity ?? 100) / 100,
         lineThickness: Math.max(1, Number(newMarkStyle.strokeWidth) || 2),
+        // The head the bar shows, as it shows it (KAL-1001: a new callout
+        // always came out Filled, whatever head was picked first).
+        arrowheadStyle: newMarkStyle.arrowheadStyle || ARROWHEAD_STYLES.SOLID_TRIANGLE,
         // UX (2026-07-17, callout line style): new callouts honor the Style
         // picker's current choice, exactly like new shapes do (applyBorderStyle
         // at shape creation). w43 (2026-09-26): 'cloud' clouds the new
@@ -14052,7 +14072,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
       source: 'callout:create',
       action: 'callout-create',
     });
-  }, [commitCalloutMutation, newMarkStyle.strokeColor, newMarkStyle.strokeOpacity, newMarkStyle.fillColor, newMarkStyle.fillOpacity, mobileMode, newMarkStyle.strokeWidth, newMarkStyle.lineBorderStyle, newMarkStyle.cloudIntensity, textStyleDefaultsByTool.callout, user?.id]);
+  }, [commitCalloutMutation, newMarkStyle.strokeColor, newMarkStyle.strokeOpacity, newMarkStyle.fillColor, newMarkStyle.fillOpacity, mobileMode, newMarkStyle.strokeWidth, newMarkStyle.arrowheadStyle, newMarkStyle.lineBorderStyle, newMarkStyle.cloudIntensity, textStyleDefaultsByTool.callout, user?.id]);
 
   // UX: Phase 14 CALL-10 (drag MVP) — pointerup commit for a callout drag.
   // Called from useSVGInteraction's 'callout-part' drag mode on pointerup
@@ -16143,6 +16163,17 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
       pageTransformations: pageTransformationsRef.current,
     });
   }, []);
+  // Share > Download job file: the document as it is on screen (its PDF, marks,
+  // survey items and page places), for Dashboard's packJobFile. Reads through
+  // refs, so it needs no account and no internet.
+  const suitePageLocationsRef = useRef(suitePageLocations);
+  suitePageLocationsRef.current = suitePageLocations;
+  const readForJobFile = useCallback(async () => ({
+    pdf: await getExportSourcePdfRef.current(),
+    markers: surveyMarkersRef.current || {},
+    annotationsByPage: annotationsByPageRef.current || {},
+    pageLocations: suitePageLocationsRef.current,
+  }), []);
   const handleMirrorPage = useCallback((...args) => {
     if (!canRestoreFromHistoryRef.current) {
       showToast('This document is read-only.', 'info');
@@ -17910,7 +17941,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
         setIsExporting(false);
         // A phone browser saves it without a word, like the PDF export did
         // before its toast: say where the file went.
-        showToast(`Downloaded ${link.download}`, 'success');
+        showToast(`Exported ${link.download}`, 'success');
       }
     } catch (error) {
       console.error('Failed to create Excel export', error);
@@ -23302,6 +23333,35 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
     normalAnnotationHydration?.ready === true && normalAnnotationHydration?.documentId === pdfFile?.id,
   );
 
+  const shownSurveyMarkers = useWaitingDevices({
+    ready: annotationHydratedForDocument, canEdit: canRestoreFromHistory, markers: surveyMarkers, setMarkers: setSurveyMarkers,
+    template: showSurveyPanel ? selectedTemplate : null, projectId: pdfFile?.projectId ?? null,
+    documentId: pdfFile?.id ?? null, templates: appTemplates, versionOf: surveyTemplateVersionForDocument,
+  });
+  shownSurveyMarkersRef.current = shownSurveyMarkers;
+  const waitingOnly = useMemo(() => !features?.advancedSurvey && !sharedWalkOpen && waitingGroups(shownSurveyMarkers).length > 0,
+    [features?.advancedSurvey, sharedWalkOpen, shownSurveyMarkers]);
+  waitingOnlyRef.current = waitingOnly;
+  // What the side rails and the phone dock ask before they open Survey.
+  const railFeatures = useMemo(() => (sharedWalkOpen || waitingOnly
+    ? { ...features, advancedSurvey: true, sharedWalkOpen: true, waitingOnly } : features), [features, sharedWalkOpen, waitingOnly]);
+  const surveyFollowedRef = useRef(null); // once a visit, so a closed dialog or panel stays closed
+  useEffect(() => { if (!isActive) surveyFollowedRef.current = null; }, [isActive]);
+  // Opened straight from an import, or from another document of the Project where Survey is on:
+  // Survey is on here too, in the Template the devices came in with (KAL-1005).
+  useEffect(() => {
+    if (!isActive || !annotationHydratedForDocument || showSurveyPanel) return;
+    if (!features?.advancedSurvey && !sharedWalkOpen && !waitingOnly) return;
+    const templateId = readLastSurveyTemplateId(surveyMemoryDocKey);
+    if (templateId && !appTemplates.some((template) => template.id === templateId)) return; // its list is still loading
+    const onInProject = surveyFollowedRef.current !== pdfFile?.id && surveyIsOnInProject(pdfFile?.projectId) && Object.keys(shownSurveyMarkers).length > 0;
+    const fromImport = takeOpenWithSurvey(pdfFile?.id);
+    if (!fromImport && !onInProject) return;
+    surveyFollowedRef.current = pdfFile?.id;
+    surveyOpensToLookRef.current = fromImport ? 'import' : 'project';
+    handleSurveyToggle();
+  }, [isActive, annotationHydratedForDocument, showSurveyPanel, features?.advancedSurvey, sharedWalkOpen, waitingOnly, surveyMemoryDocKey, appTemplates, pdfFile?.id, pdfFile?.projectId, shownSurveyMarkers, handleSurveyToggle]);
+
   // Document review (Nightly, flag 'document-review'; home/documentReview.js):
   // the documents list shows each document's markup count. Sent a few
   // seconds after the marks settle, only once the saved marks are loaded
@@ -25987,7 +26047,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
         } else {
           // A browser download starts silently (first-run walk 2026-10-21),
           // so say where the file went.
-          showToast(`Downloaded ${defaultName}`, 'success');
+          showToast(`Exported ${defaultName}`, 'success');
         }
       }
     } catch (err) {
@@ -26183,8 +26243,8 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
         (await import('./utils/restrictPdfEditing.js')).showRestrictedExportToast(fileName, editPassword);
       } else if (redactionsSanitized > 0) {
         showToast(`${redactionsSanitized} redaction marks were exported as outlines without their replacement text`, 'info');
-      } else if (outcome === 'downloaded') {
-        showToast(`Downloaded ${fileName}`, 'success');
+      } else {
+        showToast(`Exported ${fileName}`, 'success');
       }
       return { ok: true, fileName, ...(editPassword ? { editPassword } : {}) };
     } catch (err) {
@@ -29564,7 +29624,8 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
       exportReviewBundle: handleExportReviewBundle,
       // Export PDF choices (Nightly, flag 'export-modes').
       exportPdfWithOptions: handleExportPdfWithOptions,
-      exportPageInfo
+      exportPageInfo,
+      readForJobFile
     });
   }, [
     isActive,
@@ -29717,7 +29778,8 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
     handleExportXfdf,
     handleExportReviewBundle,
     handleExportPdfWithOptions,
-    exportPageInfo
+    exportPageInfo,
+    readForJobFile
   ]);
 
   // UX 2026-07-12: clear this instance's published bottom-toolbar API on unmount.
@@ -34038,15 +34100,15 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
 
   // Navigate to survey item when surveyMarker is clicked (reverse navigation)
   const handleSurveyMarkerClicked = useCallback((annotationId) => {
-    if (!annotationId || !selectedTemplate) return;
-
-    const surveyMarker = surveyMarkers[annotationId];
-    if (!surveyMarker) return;
+    const surveyMarker = shownSurveyMarkers[annotationId];
+    // A device that waits for a Category shows in every Module, and with no Template (KAL-1005).
+    const waiting = isWaitingMarker(surveyMarker);
+    if (!surveyMarker || (!selectedTemplate && !waiting)) return;
 
     const moduleId = surveyMarker.moduleId;
 
     // 1. Switch to module
-    setSelectedModuleId(moduleId);
+    if (!waiting) setSelectedModuleId(moduleId);
 
     // 2. Expand only this Survey Marker's category and collapse every other
     // category, so the panel stays focused on the double-clicked marker.
@@ -34082,7 +34144,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
         }, 2000);
       }
     }, 300);
-  }, [surveyMarkers, selectedTemplate, showSurveyPanel, rightRailCollapsed, requestRightRailExpand, mobileMode]);
+  }, [shownSurveyMarkers, selectedTemplate, showSurveyPanel, rightRailCollapsed, requestRightRailExpand, mobileMode]);
   // Nightly 'marker-tap-card': the quick bar's Expand on a Survey Marker opens
   // the Survey panel on it. Stable, so the published rail API doesn't churn.
   const handleSurveyMarkerClickedRef = useRef(handleSurveyMarkerClicked);
@@ -34096,9 +34158,9 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
   const pickedSurveyMarkerId = pickedSurveyMarker?.annotationId || null;
   useEffect(() => {
     if (!pickedSurveyMarkerId || mobileMode || !showSurveyPanel || rightRailCollapsed) return undefined;
-    const marker = surveyMarkers[pickedSurveyMarkerId];
+    const marker = shownSurveyMarkers[pickedSurveyMarkerId];
     if (!marker?.categoryId) return undefined;
-    if (marker.moduleId) setSelectedModuleId(marker.moduleId);
+    if (marker.moduleId && !isWaitingMarker(marker)) setSelectedModuleId(marker.moduleId);
     setExpandedCategories((prev) => (prev[marker.categoryId] && Object.keys(prev).length === 1 ? prev : { [marker.categoryId]: true }));
     setExpandedSurveyMarkers((prev) => (prev[pickedSurveyMarkerId] && Object.keys(prev).length === 1 ? prev : { [pickedSurveyMarkerId]: true }));
     const frame = requestAnimationFrame(() => {
@@ -37284,7 +37346,8 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
   useEffect(() => {
     // Only auto-switch once when first entering survey mode, then allow user to switch tools freely
     if (showSurveyPanel && selectedTemplate && selectedModuleId && !hasSwitchedToSurveyMarkerRef.current) {
-      setActiveTool('survey-marker');
+      if (!surveyOpensToLookRef.current) setActiveTool('survey-marker');
+      surveyOpensToLookRef.current = null;
       hasSwitchedToSurveyMarkerRef.current = true;
     }
     // Reset the flag when exiting survey mode
@@ -38473,11 +38536,11 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
       });
 
       // Now add saved surveyMarkers from surveyMarkers for this module
-      if (surveyMarkers && Object.keys(surveyMarkers).length > 0) {
-        Object.entries(surveyMarkers).forEach(([annotationId, surveyMarker]) => {
+      if (shownSurveyMarkers && Object.keys(shownSurveyMarkers).length > 0) {
+        Object.entries(shownSurveyMarkers).forEach(([annotationId, surveyMarker]) => {
           // Check if this survey marker belongs to the current module
           const surveyMarkerModuleId = surveyMarker.moduleId;
-          if (surveyMarkerModuleId !== selectedModuleId) {
+          if (surveyMarkerModuleId !== selectedModuleId && !isWaitingMarker(surveyMarker)) {
             return; // Skip survey markers from other modules
           }
 
@@ -38511,7 +38574,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
       // for this module has settled.
       return surveyMarkersByPage;
     });
-  }, [selectedModuleId, surveyMarkers]);
+  }, [selectedModuleId, surveyMarkers, shownSurveyMarkers]);
 
   // UX: w53 (2026-09-28) — another screen's Survey Marker change (moved,
   // restacked, new, deleted) shows here AS IT HAPPENS, before its saved row
@@ -39445,11 +39508,15 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
     };
     // Capture phase so we beat Pdfjs's and the browser's default print.
     window.addEventListener('keydown', keyHandler, true);
+    // The Share menu's "Print…" row (utils/shareMenuRows.js).
+    const onPrintRow = () => openPanel('share menu');
+    window.addEventListener(PRINT_DOCUMENT_EVENT, onPrintRow);
 
     return () => {
       if (typeof unsubscribe === 'function') unsubscribe();
       if (typeof unsubscribeMarkup === 'function') unsubscribeMarkup();
       window.removeEventListener('keydown', keyHandler, true);
+      window.removeEventListener(PRINT_DOCUMENT_EVENT, onPrintRow);
     };
     // UX 2026-04-24: rebind whenever the PDF + page metadata change so
     // openPanel reads the live page count (the previous closure-only
@@ -40235,6 +40302,7 @@ ${pageBlocks}
       expandedSurveyMarkers,
       exportMenuRef,
       features: railFeatures,
+      shownSurveyMarkers,
       getCanvasAnnotationVisibilityState,
       getCategoryName,
       getModuleDataKey,
@@ -40403,6 +40471,7 @@ ${pageBlocks}
     expandedSurveyMarkers,
     exportMenuRef,
     railFeatures,
+    shownSurveyMarkers,
     getCanvasAnnotationVisibilityState,
     getCategoryName,
     getModuleDataKey,
@@ -40689,9 +40758,7 @@ ${pageBlocks}
                   ? 'Type its password to open it. The file keeps its password unless you change its pages.'
                 : pdfLoadError.kind === 'missing'
                   ? 'Survey can’t find this file. It may have been deleted, or you may no longer have access to it.'
-                : pdfLoadError.kind === 'pdfjs'
-                  ? 'The viewer couldn’t render this file. It may be corrupted or use an unsupported PDF feature.'
-                  : 'The file couldn’t be parsed. It may be corrupted or not a valid PDF.'}
+                : UNREADABLE_PDF_ERROR}
             </div>
             {pdfLoadError.kind === 'locked' && !pdfLoadFailedOffline ? (
               <LockedPdfForm onUnlock={unlockLockedPdf} onBack={leaveFailedPdf} />
@@ -45249,8 +45316,6 @@ ${pageBlocks}
                   right: 0,
                   bottom: 0,
                   background: COLORS.modal.overlay,
-                  backdropFilter: 'blur(8px)',
-                  WebkitBackdropFilter: 'blur(8px)',
                   zIndex: 10003,
                   animation: 'fadeIn 0.2s ease-out',
                   display: 'flex',
@@ -45574,8 +45639,6 @@ ${pageBlocks}
                   right: 0,
                   bottom: 0,
                   background: COLORS.modal.overlay,
-                  backdropFilter: 'blur(8px)',
-                  WebkitBackdropFilter: 'blur(8px)',
                   zIndex: 10004,
                   animation: 'fadeIn 0.2s ease-out',
                   display: 'flex',
@@ -45793,8 +45856,6 @@ ${pageBlocks}
               right: 0,
               bottom: 0,
               background: COLORS.modal.overlay,
-              backdropFilter: 'blur(8px)',
-              WebkitBackdropFilter: 'blur(8px)',
               zIndex: 10000,
               display: 'flex',
               alignItems: 'center',
@@ -46273,8 +46334,6 @@ ${pageBlocks}
           right: 0,
           bottom: 0,
           background: COLORS.modal.overlay,
-          backdropFilter: 'blur(8px)',
-          WebkitBackdropFilter: 'blur(8px)',
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'center',

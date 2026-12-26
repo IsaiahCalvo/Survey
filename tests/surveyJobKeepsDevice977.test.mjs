@@ -3,8 +3,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { exportSurveyJob, incomingJobCategories } from '../src/suite/surveyJobExport.js';
+import { exportSurveyJob } from '../src/suite/surveyJobExport.js';
 import { jobToWalk, openJobFile } from '../src/suite/jobPackage.js';
+import { buildWalkMarkers } from '../src/suite/walkthruHandoff.js';
 import { checklistLabelsFrom } from '../src/suite/jobReturn.js';
 
 const bounds = { x: 20, y: 40, width: 10, height: 10 };
@@ -34,9 +35,13 @@ test('a page says its Building, Wing and Floor, since Plot keeps them there', as
 
 test('a Category that came with a job and is in no template goes back by its name', async () => {
   const walk = jobToWalk({ pages: [{ pageId: 'P01' }], items: [{ suiteId: 's', tag: 'CAM-1', pageId: 'P01', position: { x: 0.5, y: 0.5 }, library: { categoryName: 'Cameras' } }] });
-  const { categoryFor } = incomingJobCategories(walk, []);
-  const { items } = await manifestOf({ a: marker('a', { categoryId: categoryFor[walk.nodeTypes[0].id] }), b: marker('b', { categoryId: 'mine' }) });
-  assert.deepEqual(items.map((item) => item.library.categoryName), ['Cameras', 'Survey marker']);
+  const { markers } = buildWalkMarkers({ nodes: walk.floors[0].nodes, nodeTypes: walk.nodeTypes, keepWaiting: true, newId: () => 'a', pageSize: () => ({ width: 100, height: 200 }) });
+  const { items } = await manifestOf({
+    ...markers, b: marker('b', { categoryId: 'mine' }),
+    // From before KAL-1005: the name is only in the id.
+    c: marker('c', { categoryId: 'suite:name:Door', moduleId: 'suite-transfer' }),
+  });
+  assert.deepEqual(items.map((item) => item.library.categoryName), ['Cameras', 'Survey marker', 'Door']);
 });
 
 test('checklist answers go out with their words, not the line ids', async () => {
@@ -51,7 +56,7 @@ test('checklist answers go out with their words, not the line ids', async () => 
 
 test('Send to Plot gives the export the checklist words and the page places', () => {
   const dashboard = fs.readFileSync(new URL('../src/Dashboard.jsx', import.meta.url), 'utf8');
-  const call = dashboard.slice(dashboard.indexOf('blob = await exportSurveyJob({'), dashboard.indexOf('return uploadSuiteTransfer({'));
+  const call = dashboard.slice(dashboard.indexOf('return exportSurveyJob({'), dashboard.indexOf('return uploadSuiteTransfer({'));
   assert.match(call, /checklistLabelOf: checklistLabelsFrom\(templates\)/);
   assert.match(call, /pageLocations: handle\.getMeta\(SUITE_PAGE_LOCATIONS_META_KEY\)/);
 });

@@ -17,6 +17,7 @@ import { loadPdfjs } from './utils/pdfWorkerConfig';
 import { resolveIncomingUpload, shouldOfferAlias, nextAvailableName } from './utils/incomingFileResolver';
 import DuplicateUploadModal from './components/DuplicateUploadModal';
 import UploadCheckModal from './components/UploadCheckModal.jsx';
+import LockedPdfDialog from './home/LockedPdfDialog.jsx';
 import UploadReviewModal from './components/UploadReviewModal.jsx';
 import Icon from './Icons';
 import DismissBarrier from './components/DismissBarrier';
@@ -24,8 +25,7 @@ import { forwardRef, useCallback, useEffect, useImperativeHandle, useLayoutEffec
 import SurveyHub from './home/SurveyHub';
 import SuiteImportModal from './home/SuiteImportModal.jsx';
 import NewDocumentDialog from './home/NewDocumentDialog.jsx';
-import DialogCard from './components/DialogCard.jsx';
-import ValueSelect from './components/ValueSelect.jsx';
+import SuiteSendDialog from './components/SuiteSendDialog.jsx';
 import CreateProjectModal from './home/CreateProjectModal';
 import { failureWords } from './utils/failureWords.js';
 import { DOCUMENT_NAME_MAX, DOCUMENT_NAME_TOO_LONG, renamedDocumentName } from './home/documentNameRules.js';
@@ -39,7 +39,8 @@ const PdfToolsDialog = preloadedComponent(() => import('./components/PdfToolsDia
 import { resolveHubInitialLoading } from './home/hubInitialLoadingState.js';
 import { retryCompensatingCleanup, runCompensatingBatch } from './home/compensatingBatch.js';
 import { readPdfPageCount, mapUploadsBounded } from './home/pdfUploadWork.js';
-import { checkPickedPdfs, createProjectOutcomeNote, makeAliasSaver, refusedFilesMessage, STORED_PDF_SIZE_ERROR, tooBigToStore, unreadablePdfReason } from './home/pdfPickCheck.js';
+import { carryUnlocked, fileToOpen, isUnlocked, readableBytes } from './home/lockedPdfUpload.js';
+import { checkPickedPdfs, createProjectOutcomeNote, hasPdfHeader, isDamagedPdfError, isPasswordError, makeAliasSaver, refusedFilesMessage, STORED_PDF_SIZE_ERROR, tooBigToStore, unreadablePdfReason } from './home/pdfPickCheck.js';
 import { DOCUMENT_VERSIONS_CHANGED_EVENT, supersedeDocument } from './services/documentVersionService.js';
 import { isNetworkFailure } from './services/offlineDocuments.js';
 import { uploadUntilStored } from './services/uploadUntilStored.js';
@@ -67,20 +68,23 @@ import { getSupabaseSession, supabase } from './supabaseClient';
 import { isStorageFileNotFoundError, isSupabaseRowNotFoundError } from './utils/storageErrors';
 import { countSurveyMarkersReferencingChecklistItem } from './services/documentAnnotationService';
 import { computeContentSha256 } from './services/contentHash';
+import { createHomeDownloadGate, HOME_DOWNLOAD_EVENT } from './utils/homeDownload.js';
 import { ownDocumentObjectPath } from './services/documentFileReplace.js';
 import { cloneDocumentIntoProject, describeReusedCopies, isReusedCopy } from './home/cloneDocument.js';
 import { purgeAnnotationDoc } from './services/annotationDocPurge.js';
 import { lockDocument, unlockDocument } from './services/documentLockService.js';
 import { resolveDocumentMetadata } from './services/documentMetadataResolver.js';
 import { perfUpload } from './utils/performanceLogger';
-import { showToast } from './utils/toast';
+import { dismissToast, showToast } from './utils/toast';
 import { isNativeApp } from './utils/proLock.js';
 import { isElectronApp } from './utils/layoutMode.js';
 import { isPurchaseUiHidden } from './utils/accountPlatform';
-import { documentCreateFailure } from './utils/documentCreateFailure.js';
+import { documentCreateFailure, jobRoomText } from './utils/documentCreateFailure.js';
 import { OPEN_SETTINGS_EVENT } from './home/openSettings.js';
+import { showTemplatesProNote } from './home/useTemplatesNeedPro.js';
 import DriveFilePicker, { DriveConnectDialog } from './components/DriveFilePicker.jsx';
 import WalkthruHandoffDialog from './home/WalkthruHandoffDialog.jsx';
+import { openWithSurvey, rememberLastSurveyTemplate } from './utils/surveyLastTemplate.js';
 import { announceDriveLinkChanged, chooseGoogleDrivePdf, driveCall, fetchDrivePdf, googlePickerApiKey } from './services/driveFilesClient.js';
 import { findLinkedDocument } from './services/driveLinkedDocument.js';
 import { drivePlace } from './utils/driveLinks.js';
@@ -450,6 +454,20 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
     setDuplicateModal(null);
   };
 
+  // KAL-1001: a PDF with a password is added with it, asked for one file at a
+  // time. `readPicked` gives the bytes to read its pages from.
+  const [lockedPdf, setLockedPdf] = useState(null);
+  const lockedAskRef = useRef(Promise.resolve());
+  const askPdfPassword = (file, bytes) => {
+    const answer = lockedAskRef.current.then(() => new Promise((resolve) => {
+      setLockedPdf({ id: crypto.randomUUID(), name: file.name, bytes, resolve: (copy) => { setLockedPdf(null); resolve(copy); } });
+    }));
+    lockedAskRef.current = answer;
+    return answer;
+  };
+  const countPdfPages = (bytes) => readPdfPageCount(bytes, { readBlobAsArrayBuffer: (data) => data, loadPdfjs });
+  const readPicked = (file, bytes) => readableBytes(file, bytes, { countPages: countPdfPages, ask: askPdfPassword });
+
   // Upload check (Nightly, flag 'upload-check'; components/UploadCheckModal.jsx):
   // after the pick, each PDF shows the name, sheet number and revision read
   // from its title block, to fix before it uploads. Resolves to
@@ -471,9 +489,11 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
         if (file.size > UPLOAD_REVIEW_MAX_BYTES) {
           reading = { error: UPLOAD_REVIEW_SIZE_ERROR };
         } else {
-          if (!session.bytes.has(fileIndex)) session.bytes.set(fileIndex, readBlobAsArrayBuffer(file).then((buf) => new Uint8Array(buf)));
+          if (!session.bytes.has(fileIndex)) session.bytes.set(fileIndex, readBlobAsArrayBuffer(file).then((buf) => readPicked(file, new Uint8Array(buf))));
           const bytes = await session.bytes.get(fileIndex);
           reading = await readUploadPage({ bytes, fileName: file.name, loadPdfjs, page: page || 1 });
+          // Its pages can't be cut out without losing the password.
+          if (isUnlocked(file)) reading.pageCount = 1;
           // Too big as one file; one document per page may still fit.
           if (!page && !reading.error && tooBigToStore(file)) reading.error = STORED_PDF_SIZE_ERROR;
         }
@@ -520,7 +540,7 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
       import('./home/readUploadTitleBlock.js').then(({ readUploadSheet }) => mapUploadsBounded(files, async (file, index) => {
         let reading = null;
         try {
-          const bytes = new Uint8Array(await readBlobAsArrayBuffer(file));
+          const bytes = await readPicked(file, new Uint8Array(await readBlobAsArrayBuffer(file)));
           reading = await readUploadSheet({ bytes, fileName: file.name, loadPdfjs });
         } catch (err) {
           console.warn('[upload-check] could not read the title block:', err?.message || err);
@@ -1038,7 +1058,8 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
         }
 
         let openError = null;
-        const pageCount = await readPdfPageCount(fileData, { readBlobAsArrayBuffer: (data) => data, loadPdfjs })
+        const shownBytes = await readPicked(file, fileData);
+        const pageCount = await countPdfPages(shownBytes)
           .catch((error) => { openError = error; return null; });
         if (!pageCount) {
           setDashboardError(unreadablePdfReason(fileData, openError));
@@ -1060,7 +1081,7 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
           fileName: file.name,
           contentSha,
           projectId,
-          bytes: fileData,
+          bytes: shownBytes,
           checkedSheet,
           diskPath: filePath,
         });
@@ -1141,7 +1162,7 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
         // viewer refreshes the same cached thumbnail the list shows.
         file.contentSha256 = resolvedDoc.content_sha256 ?? null;
         file.uploadStartTime = performance.now();
-        if (openAfterUpload) { recordDocumentOpened(resolvedDoc.id, { userId: user?.id }); onDocumentSelect(file, filePath); }
+        if (openAfterUpload) { recordDocumentOpened(resolvedDoc.id, { userId: user?.id }); onDocumentSelect(fileToOpen(file), filePath); }
 
         // OPTIMISTIC LIST UPDATE — carry both key spellings so the file shows
         // immediately in the project-grouped views (which read project_id).
@@ -1260,7 +1281,7 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
     showToast(KEPT_HERE, 'info', { duration: 8000 });
     if (wantsOpen()) {
       recordDocumentOpened(id, { userId: user.id });
-      onDocumentSelect(kept, filePath);
+      onDocumentSelect(fileToOpen(carryUnlocked(file, kept)), filePath);
     }
     return 'added';
   };
@@ -1274,7 +1295,8 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
   const uploadBrowserPdf = async (file, { projectId = null, openAfterUpload = true, waitForStorage = false, askDuplicates = true, checkedSheet = null, onDocument = null, onError = null, replaceDocId = null } = {}) => {
     const report = onError || setDashboardError;
     if (!user) {
-      if (deviceFilesOn() && await openOnDevice(file, { open: openAfterUpload })) return 'added';
+      const here = deviceFilesOn() && await openOnDevice(file, { open: openAfterUpload, ...(onError ? { report: onError } : {}) });
+      if (here) return here === 'refused' ? 'failed' : 'added';
       report('Please sign in to upload documents.');
       if (!onError) onShowAuthModal();
       return 'failed';
@@ -1308,7 +1330,8 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
     }
 
     let openError = null;
-    const pageCount = await readPdfPageCount(bytes, { readBlobAsArrayBuffer: (data) => data, loadPdfjs })
+    const shownBytes = await readPicked(file, bytes);
+    const pageCount = await countPdfPages(shownBytes)
       .catch((error) => { openError = error; return null; });
     if (!pageCount) {
       report(unreadablePdfReason(bytes, openError));
@@ -1325,7 +1348,7 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
       fileName: file.name,
       contentSha,
       projectId,
-      bytes,
+      bytes: shownBytes,
       checkedSheet,
       onError,
     });
@@ -1404,7 +1427,7 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
     const openUploaded = () => {
       if (!wantsOpen()) return;
       recordDocumentOpened(resolvedDoc.id, { userId: user?.id });
-      onDocumentSelect(file);
+      onDocumentSelect(fileToOpen(file));
     };
     const openWhenStored = waitForStorage && onError;
     // #2425: whether a tab opens it now, before its bytes are stored.
@@ -1577,10 +1600,13 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
     // "Syncing..." for ever, and a refresh lost the marks).
     if (!user && deviceFilesOn()) {
       let kept = 0;
+      let refused = 0;
       for (const pdf of pdfs) {
-        if (await openOnDevice(pdf, { open })) kept += 1;
+        const here = await openOnDevice(pdf, { open, report });
+        if (here === 'refused') refused += 1;
+        else if (here) kept += 1;
       }
-      if (kept > 0) return { added: kept, skipped: failed + rejected.length };
+      if (kept > 0 || refused > 0) return { added: kept, skipped: failed + rejected.length + refused };
     }
     // When device storage is off, guests can still try the bundled drawing.
     if (!user && sample) {
@@ -1727,7 +1753,7 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
     try {
       const { accepted, refused } = await checkPickedPdfs(files, {
         readBytes: readBlobAsArrayBuffer,
-        countPages: (bytes) => readPdfPageCount(bytes, { readBlobAsArrayBuffer: (data) => data, loadPdfjs }),
+        countPages: async (bytes, file) => countPdfPages(await readPicked(file, bytes)),
       });
       if (session !== projectPickSessionRef.current) return;
       for (const { file, pageCount } of accepted) projectPageCountsRef.current.set(file, pageCount);
@@ -2068,6 +2094,7 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
       // #2461: nothing picked goes missing without a word.
       const createNote = [outcome.keptHere && KEPT_HERE, createProjectOutcomeNote(outcome)].filter(Boolean).join(' ');
       if (createNote) showToast(createNote, outcome.failed?.length ? 'warn' : 'info', { duration: 10000 });
+      else showToast(`Created “${project.name || trimmedProjectName}”`, 'info');
       setIsProjectModalOpen(false);
       setProjectName('');
       setProjectFiles([]);
@@ -2435,76 +2462,147 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
   const [suiteGoogleOpen, setSuiteGoogleOpen] = useState(false);
   const [suiteBlankProject, setSuiteBlankProject] = useState(null);
   const [suiteSend, setSuiteSend] = useState(null);
-  const [suiteSendProjectId, setSuiteSendProjectId] = useState('');
   const [walkthruTargetProject, setWalkthruTargetProject] = useState(null);
   const [suiteOn] = useState(() => { try { return isFeatureOn('suite'); } catch { return false; } });
-  const sendWalkthruWalk = async ({ walk, template, moduleId, categoryFor, links = [], project = walkthruTargetProject }) => {
-    if (!user?.id || user.is_anonymous) throw new Error('Sign in to import from Walkthru.');
-    const [{ sendWalkToProject, readPdfPageSizes }, { openAnnotationDoc }, { linkDocumentTemplates }, { loadPdfjs }] = await Promise.all([
-      import('./suite/walkthruHandoffRun.js'),
-      import('./services/annotationDocSync.js'),
-      import('./services/sharedTemplates.js'),
-      import('./utils/pdfWorkerConfig.js'),
-    ]);
-    const templateRowId = resolveSupabaseTemplateId(template);
-    const result = await sendWalkToProject({
-      supabase,
-      walk,
-      template,
-      moduleId,
-      categoryFor,
-      newId: () => crypto.randomUUID(),
-      pageSizes: (blob) => readPdfPageSizes(blob, loadPdfjs),
-      addPdfToProject: async (sentFile) => {
-        let doc = null;
-        const { withFreeProjectName } = await import('./suite/projectFileName.js');
-        const file = project ? await withFreeProjectName(sentFile, { supabase, projectId: project.id }) : sentFile;
-        const outcome = await uploadBrowserPdf(file, {
-          projectId: project?.id || null, openAfterUpload: false, askDuplicates: false,
-          onDocument: (d) => { doc = d || null; },
-        });
-        if (!doc || outcome === 'failed' || outcome === 'skipped') return null;
-        return doc;
-      },
-      openDoc: (documentId) => openAnnotationDoc({ documentId, supabase, actorUserId: user.id, enableRealtime: false }),
-      linkTemplate: templateRowId
-        ? (documentId) => linkDocumentTemplates({ client: supabase, documentId, userId: user.id, templateRowIds: [templateRowId] })
-        : null,
-    });
-    // KAL-960: the photos on the walk's Category nodes go to the Project's
-    // Photos tab, as they do from a job file.
-    let photos = null;
-    if (project?.id) {
-      const [{ walkPhotos }, { addPhotosToProject }, { downloadWalkthruMedia }] = await Promise.all([
-        import('./suite/handoffPhotos.js'),
-        import('./suite/handoffPhotosRun.js'),
-        import('./suite/walkthruHandoffRun.js'),
-      ]);
-      const list = walkPhotos(walk);
-      if (list.length) {
-        photos = await addPhotosToProject({
-          supabase,
-          projectId: project.id,
-          jobId: walk.walk?.id,
-          photos: list,
-          read: async (path) => {
-            const { data, error } = await downloadWalkthruMedia(supabase, path);
-            return error ? null : data;
-          },
-        });
-      }
+  // KAL-1005: every way in reads the Project first (its files, their devices
+  // and the Templates it uses), so the Template rule can answer and the same
+  // walk or job updates what is there. src/suite/suiteArrival.js.
+  const openMarks = async (documentId) => {
+    const { openAnnotationDoc } = await import('./services/annotationDocSync.js');
+    return openAnnotationDoc({ documentId, supabase, actorUserId: user.id, enableRealtime: false });
+  };
+  const readArrival = async (walk, project) => {
+    const { readProjectFiles, planFor, withGoneWaiting } = await import('./suite/suiteArrival.js');
+    let here = project?.id
+      ? await readProjectFiles({ supabase, projectId: project.id, openDoc: openMarks, templates: templatesRef.current || [] })
+      : { files: [], linkedTemplates: new Map() };
+    let list = templatesRef.current || [];
+    const unseen = [...here.linkedTemplates].filter(([rowId]) => !list.some((template) => template.supabaseId === rowId));
+    if (unseen.length) {
+      // A Template of this Project that is someone else's: take it the way opening its drawing does.
+      const { claimDocumentTemplates } = await import('./services/sharedTemplates.js');
+      await Promise.all(unseen.map(([, documentId]) => claimDocumentTemplates({ client: supabase, documentId })));
+      const fresh = mapAuthoritativeTemplateRows(await refetchTemplates().catch(() => null));
+      list = [...list, ...fresh.filter((template) => !list.some((known) => known.id === template.id))];
     }
-    // KAL-595: the Project keeps the walk, so its Walkthru tab can show it.
-    // The markers are already in; a failed note here only hides the tab.
+    here = { ...here, ...await withGoneWaiting({ client: supabase, files: here.files, templates: list }) };
+    return { walk, project, here, templates: list, plan: planFor({ walk, templates: list, here, projectId: project?.id }) };
+  };
+  const linkArrivalTemplate = async (template, here) => {
+    const { linkDocumentTemplates } = await import('./services/sharedTemplates.js');
+    const rowId = resolveSupabaseTemplateId(template);
+    if (!rowId) return null;
+    return async (documentId) => {
+      const linked = await linkDocumentTemplates({ client: supabase, documentId, userId: user.id, templateRowIds: [rowId] });
+      // Only a Template's owner can link it. The others here have it already when another drawing of this Project uses it.
+      return linked || !template?.sharedFrom || Boolean(here?.linkedTemplates.has(rowId));
+    };
+  };
+  // The photos and voice notes go to their devices, and the photos to the Project's Photos tab too (KAL-960).
+  const openArrivalMedia = async (options) => {
+    const [{ openDeviceMedia }, { addPhotosToProject }, { uploadSurveyMedia }] = await Promise.all([
+      import('./suite/deviceMedia.js'), import('./suite/handoffPhotosRun.js'), import('./services/surveyMediaService'),
+    ]);
+    return openDeviceMedia({ supabase, addPhotos: addPhotosToProject, upload: uploadSurveyMedia, ...options });
+  };
+  // KAL-595: the Project keeps the walk, so its Walkthru tab can show it, and
+  // everyone here can hear its voice notes. A failed note only hides the tab.
+  const recordArrivedWalk = async (project, walkId) => {
     try {
       const { recordProjectWalk, announceProjectWalks } = await import('./suite/projectWalks.js');
-      if (project?.id && walk?.walk?.id) {
-        await recordProjectWalk(supabase, project.id, walk.walk.id);
+      if (project?.id && walkId) {
+        await recordProjectWalk(supabase, project.id, walkId);
         announceProjectWalks(project.id);
       }
     } catch (error) {
       console.warn('[suite] could not record the walk on the Project', error);
     }
+  };
+  const finishArrival = async ({ result, walk, template, here, isWalk, links, project }) => {
+    const [{ devicesGone, markDevicesGone }, { linksToKeep, saveProjectLinks }] = await Promise.all([import('./suite/walkSheets.js'), import('./suite/templateRule.js')]);
+    saveProjectLinks(project?.id, linksToKeep(links, walk));
+    if (template?.id) for (const doc of result.documents) rememberLastSurveyTemplate(doc.documentId, template.id);
+    const arrived = { walk, files: here?.files || [], touchedIds: result.documents.map((doc) => doc.documentId), isWalk };
+    await markDevicesGone({ ...arrived, openDoc: openMarks })
+      .catch((error) => console.warn('[suite] could not say on the devices that they are gone', error));
+    refetchDocuments?.();
+    return {
+      ...result,
+      template: template || null,
+      isWalk,
+      gone: devicesGone(arrived),
+    };
+  };
+  const linksByModule = (links) => [...new Set(links.map((link) => link.moduleId))].map((moduleId) => [moduleId, links.filter((link) => link.moduleId === moduleId)]);
+  // A drawing new to Survey is a new document: check the plan has room for all of a job's before the first one.
+  // One that came in before keeps its document, so it needs no room.
+  const makeRoomForJob = async (walk, here) => {
+    if (here?.files?.length || limits.documents >= 999999) return;
+    const { pdfName } = await import('./suite/walkthruHandoffRun.js');
+    const mine = new Set((allDocuments || []).map((doc) => doc.name));
+    const adding = (walk.parts || [walk])
+      .flatMap(({ walk: job, floors }) => floors.map((floor) => pdfName(job?.name, floor, floors.length)))
+      .filter((name) => !mine.has(name)).length;
+    const text = await jobRoomText(adding, { client: supabase, userId: user.id, tier: subscriptionTier });
+    if (!text) return;
+    showToast(text, 'info', { duration: 10000, ...seePlansAction() });
+    throw new Error(text);
+  };
+  const sendWalkthruWalk = async ({ walk, template, categoryFor, links = [], project = walkthruTargetProject, here = null }) => {
+    if (!user?.id || user.is_anonymous) throw new Error('Sign in to import from Walkthru.');
+    const [{ sendWalkToProject, readPdfPageSizes, downloadWalkthruMedia }, { loadPdfjs }, { openWalkSheets }, { walkPhotos, walkVideos }, { readDrawnMarks, walkDrawnMarks }, { importJobMarkups }] = await Promise.all([
+      import('./suite/walkthruHandoffRun.js'),
+      import('./utils/pdfWorkerConfig.js'),
+      import('./suite/walkSheets.js'),
+      import('./suite/handoffPhotos.js'),
+      import('./suite/walkDrawnMarks.js'),
+      import('./suite/jobMarkupImport.js'),
+    ]);
+    await makeRoomForJob(walk, here);
+    // Before anything is added: a page with a redaction must not come in without it.
+    const drawn = walkDrawnMarks(await readDrawnMarks(supabase, walk.walk?.id));
+    await recordArrivedWalk(project, walk.walk?.id);
+    const media = await openArrivalMedia({
+      projectId: project?.id, jobId: walk.walk?.id, photos: walkPhotos(walk), recordings: walkVideos(walk), fromWalk: true, files: here?.files,
+      otherJobIds: (here?.files || []).map((file) => file.plotJob?.jobId).filter(Boolean),
+      read: async (path) => {
+        const { data, error } = await downloadWalkthruMedia(supabase, path);
+        return error ? null : data;
+      },
+    });
+    const sent = await sendWalkToProject({
+      supabase,
+      walk,
+      template,
+      categoryFor,
+      keepWaiting: true,
+      goneCategories: here?.gone,
+      unseenCategories: here?.unseen,
+      place: here ? openWalkSheets({ files: here.files, readFile: downloadFromStorage }) : null,
+      attachMedia: media.attach,
+      drawnMarks: drawn,
+      importMarkups: importJobMarkups,
+      newId: () => crypto.randomUUID(),
+      pageSizes: (blob) => readPdfPageSizes(blob, loadPdfjs),
+      addPdfToProject: async (sentFile, _name, _floor, replaced) => {
+        let doc = null;
+        let why = '';
+        const { withFreeProjectName } = await import('./suite/projectFileName.js');
+        const file = project && !replaced ? await withFreeProjectName(sentFile, { supabase, projectId: project.id }) : sentFile;
+        const outcome = await uploadBrowserPdf(file, {
+          projectId: project?.id || null, openAfterUpload: false, askDuplicates: false,
+          waitForStorage: Boolean(replaced), replaceDocId: replaced?.id || null,
+          onDocument: (d) => { doc = d || null; },
+          onError: (text) => { why = text; },
+        });
+        if (why && (!doc || outcome === 'failed')) throw new Error(why);
+        if (!doc || outcome === 'failed' || outcome === 'skipped') return null;
+        return doc;
+      },
+      openDoc: openMarks,
+      linkTemplate: await linkArrivalTemplate(template, here),
+    });
+    const result = await finishArrival({ result: sent, walk, template, here, isWalk: true, links, project });
     // KAL-596: the Category links the user kept go to the library, so the
     // next walk matches them on its own. The markers are already in.
     let linkOutcome = null;
@@ -2514,64 +2612,84 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
         const store = suiteLibraryStore(user.id);
         if (store) {
           const libraryReady = () => Promise.race([store.ready(), new Promise((resolve) => { setTimeout(resolve, 3000); })]);
-          linkOutcome = await saveCategoryLinks({
-            links,
-            templates,
-            templateId: template?.id,
-            moduleId,
-            linkTemplates: async (list) => {
-              await libraryReady();
-              return store.linkTemplates(list).templates;
-            },
-            libraryReady,
-            saveTemplates: hubSaveTemplates,
-            flushLibrary: () => store.flush(),
-            entryOnServer: (id) => store.getState().serverRows.some((row) => row.id === id),
-            setNodeTypeEntry: (nodeTypeId, entryId) => supabase.schema('walkthru').from('node_types')
-              .update({ library_entry_id: entryId }).eq('id', nodeTypeId).select('id'),
-            canSaveTemplates: planEditsTemplates(subscriptionTier),
-          });
+          linkOutcome = { saved: [], notSaved: [] };
+          for (const [moduleId, own] of linksByModule(links)) {
+            const outcome = await saveCategoryLinks({
+              links: own,
+              templates: templatesRef.current,
+              templateId: template?.id,
+              moduleId,
+              linkTemplates: async (list) => {
+                await libraryReady();
+                return store.linkTemplates(list).templates;
+              },
+              libraryReady,
+              saveTemplates: hubSaveTemplates,
+              flushLibrary: () => store.flush(),
+              entryOnServer: (id) => store.getState().serverRows.some((row) => row.id === id),
+              setNodeTypeEntry: (nodeTypeId, entryId) => supabase.schema('walkthru').from('node_types')
+                .update({ library_entry_id: entryId }).eq('id', nodeTypeId).select('id'),
+              canSaveTemplates: planEditsTemplates(subscriptionTier),
+            });
+            linkOutcome.saved.push(...outcome.saved);
+            linkOutcome.notSaved.push(...outcome.notSaved);
+          }
         }
       } catch (error) {
         console.warn('[suite] could not save the Category links', error);
       }
     }
-    refetchDocuments?.();
-    const withPhotos = photos ? { ...result, photos } : result;
-    return linkOutcome ? { ...withPhotos, links: linkOutcome } : withPhotos;
+    return { ...result, ...(media.photos ? { photos: media.photos } : {}), ...(linkOutcome ? { links: linkOutcome } : {}) };
   };
   // KAL-617 (Nightly 'suite'): a job file (.kvjob, from Plot before it joins
   // the shared database) into a Project. Same arrival rule as a walk; each
   // device's tag outline is looked up on its sheet (jobOutlines.js).
   const [jobTargetProject, setJobTargetProject] = useState(null);
   const openJobFile = async (file) => {
-    const { openJobFile: open, jobToWalk, jobFileDownload, jobPhotos } = await import('./suite/jobPackage.js');
+    const [{ openJobFile: open, jobToWalk, jobFileDownload, jobPhotos, jobRecordings, splitJob }, { walkFromJobFile }] = await Promise.all([
+      import('./suite/jobPackage.js'), import('./suite/walkSheets.js'),
+    ]);
     const { manifest, library, zip } = await open(file);
-    return {
-      ...jobToWalk(manifest, library),
-      download: jobFileDownload(zip),
-      // KAL-960: the job's photos go to the Project's Photos tab.
-      photos: jobPhotos(manifest),
-      readPhoto: async (path) => (zip.file(path) ? zip.file(path).async('blob') : null),
+    const walkOf = (part) => {
+      const { walk, download } = walkFromJobFile(jobToWalk(part, library), part, jobFileDownload(zip));
+      return {
+        ...walk,
+        download,
+        // KAL-960: the job's photos go to the Project's Photos tab.
+        photos: jobPhotos(part),
+        recordings: jobRecordings(part),
+        readPhoto: async (path) => (zip.file(path) ? zip.file(path).async('blob') : null),
+      };
     };
+    // A whole Project in one file (KAL-1001): each document comes in as its own job.
+    const parts = splitJob(manifest);
+    return { ...walkOf(manifest), ...(parts.length > 1 ? { parts: parts.map(walkOf) } : {}) };
   };
-  const sendJobFile = async ({ walk, template, moduleId, categoryFor, links = [], project = jobTargetProject, direct = false }) => {
+  const sendJobFile = async ({ walk, ...pick }) => {
+    if (!walk.parts) return sendOneJob({ walk, ...pick });
+    const { joinJobResults } = await import('./suite/jobPackage.js');
+    const results = [];
+    if (user?.id && !user.is_anonymous) await makeRoomForJob(walk, pick.here);
+    for (const part of walk.parts) results.push(await sendOneJob({ walk: part, ...pick }));
+    return joinJobResults(results);
+  };
+  const sendOneJob = async ({ walk, template, categoryFor, links = [], project = jobTargetProject, direct = false, here = null }) => {
     if (!user?.id || user.is_anonymous) throw new Error('Sign in to import a job file.');
-    const [{ sendWalkToProject, readPdfPageSizes, pdfName }, { readJobOutlines }, { openAnnotationDoc }, { linkDocumentTemplates }, { loadPdfjs }, { saveJobCategoryLinks }, { importJobMarkups }, { openJobSheets }, { JOB_MARKUPS_META }] = await Promise.all([
+    const [{ sendWalkToProject, readPdfPageSizes, pdfName }, { readJobOutlines }, { loadPdfjs }, { saveJobCategoryLinks }, { importJobMarkups }, { openJobSheets, savePlotSheetKind }, { openWalkSheets }] = await Promise.all([
       import('./suite/walkthruHandoffRun.js'),
       import('./suite/jobOutlines.js'),
-      import('./services/annotationDocSync.js'),
-      import('./services/sharedTemplates.js'),
       import('./utils/pdfWorkerConfig.js'),
       import('./suite/categoryLinks.js'),
       import('./suite/jobMarkupImport.js'),
       import('./suite/jobSheets.js'),
-      import('./suite/jobReturn.js'),
+      import('./suite/walkSheets.js'),
     ]);
+    // A walk's own job file finds its drawings like the walk itself does.
+    const isWalk = walk.source === 'Walkthru';
     // A job sent again (#2632): an unchanged sheet is reused, a changed one
     // becomes the new version of its earlier file, so the marks come across
     // and each device is updated by its shared id instead of a "(2)" copy.
-    const findSheet = project ? await openJobSheets({
+    const findSheet = project && here && !isWalk ? await openJobSheets({
       supabase,
       projectId: project.id,
       jobId: walk.walk?.id || null,
@@ -2579,33 +2697,40 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
       sheets: walk.floors.map((floor) => ({ name: pdfName(walk.walk?.name, floor, walk.floors.length), floor })),
       sure: direct,
       readFile: downloadFromStorage,
-      readMarks: async (documentId) => {
-        const handle = await openAnnotationDoc({ documentId, supabase, actorUserId: user.id, enableRealtime: false });
-        try {
-          return {
-            markers: handle.getSurveyMarkers() || {},
-            markupJobs: (handle.getMeta(JOB_MARKUPS_META) || []).map((entry) => entry.jobId),
-          };
-        } finally {
-          await handle.destroy?.();
-        }
-      },
+      readMarks: async (documentId) => here.files.find((file) => file.id === documentId) || { markers: {}, markupJobs: [] },
     }) : null;
-    const templateRowId = resolveSupabaseTemplateId(template);
-    const result = await sendWalkToProject({
+    await makeRoomForJob(walk, here);
+    if (isWalk) await recordArrivedWalk(project, walk.walk?.id);
+    const media = await openArrivalMedia({
+      projectId: project?.id, jobId: walk.walk?.id || walk.walk?.name, photos: walk.photos, recordings: walk.recordings, files: here?.files,
+      otherJobIds: project?.id ? await projectWalkIds(project.id) : [],
+      read: walk.readPhoto,
+    });
+    // Plot's own sheet kinds, not the ones its letters mean elsewhere (B01 is a floor plan).
+    const kinds = [];
+    const saveKind = (documentId, floor, replacedId = null) => {
+      if (walk.source === 'Plot') kinds.push(savePlotSheetKind(supabase, { documentId, replacedId, label: floor.name }).catch(() => {}));
+    };
+    const sent = await sendWalkToProject({
       supabase,
       walk,
       template,
-      moduleId,
       categoryFor,
+      keepWaiting: true,
+      goneCategories: here?.gone,
+      unseenCategories: here?.unseen,
+      place: here && isWalk ? openWalkSheets({ files: here.files, readFile: downloadFromStorage }) : null,
+      attachMedia: media.attach,
       download: walk.download,
       importMarkups: importJobMarkups,
       newId: () => crypto.randomUUID(),
       pageSizes: (blob) => readPdfPageSizes(blob, loadPdfjs),
       outlines: (blob, nodes) => readJobOutlines(blob, nodes, loadPdfjs),
-      addPdfToProject: async (sentFile, _name, floor) => {
+      addPdfToProject: async (sentFile, _name, floor, known) => {
         let doc = null;
-        const { document: replaced, same } = findSheet ? await findSheet(floor, sentFile) : {};
+        let why = '';
+        const { document: replaced, same } = findSheet ? await findSheet(floor, sentFile) : { document: known };
+        if (same) saveKind(replaced.id, floor);
         if (same) return replaced;
         const { withFreeProjectName } = await import('./suite/projectFileName.js');
         const file = replaced || !project ? sentFile : await withFreeProjectName(sentFile, { supabase, projectId: project.id });
@@ -2613,35 +2738,63 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
           projectId: project?.id || null, openAfterUpload: false, askDuplicates: false, waitForStorage: direct || Boolean(replaced),
           replaceDocId: replaced?.id || null,
           onDocument: (d) => { doc = d || null; },
+          onError: (text) => { why = text; },
         });
+        if (why && (!doc || outcome === 'failed')) throw new Error(why);
         if (!doc || outcome === 'failed' || outcome === 'skipped') return null;
+        saveKind(doc.id, floor, replaced?.id);
         return doc;
       },
-      openDoc: (documentId) => openAnnotationDoc({ documentId, supabase, actorUserId: user.id, enableRealtime: false }),
-      linkTemplate: templateRowId
-        ? (documentId) => linkDocumentTemplates({ client: supabase, documentId, userId: user.id, templateRowIds: [templateRowId] })
-        : null,
+      openDoc: openMarks,
+      linkTemplate: await linkArrivalTemplate(template, here),
     });
-    const linkOutcome = links.length > 0
-      ? saveJobCategoryLinks(template?.id, moduleId, links)
-      : null;
-    // KAL-960: the job's photos (a node photo Plot prints on P01) go to the
-    // Project's Photos tab. Sending the job again adds none twice.
-    let photos = null;
-    if (project?.id && walk.photos?.length && typeof walk.readPhoto === 'function') {
-      const { addPhotosToProject } = await import('./suite/handoffPhotosRun.js');
-      photos = await addPhotosToProject({
-        supabase, projectId: project.id, jobId: walk.walk?.id || walk.walk?.name, photos: walk.photos, read: walk.readPhoto,
-      });
+    await Promise.all(kinds);
+    const result = await finishArrival({ result: sent, walk, template, here, isWalk, links, project });
+    let linkOutcome = null;
+    for (const [moduleId, own] of linksByModule(links)) {
+      const outcome = saveJobCategoryLinks(template?.id, moduleId, own);
+      linkOutcome = { saved: [...(linkOutcome?.saved || []), ...outcome.saved], notSaved: [...(linkOutcome?.notSaved || []), ...outcome.notSaved] };
     }
-    refetchDocuments?.();
-    if (project?.id) rememberJobProject(project.id);
+    rememberJobProject(project?.id, walk);
     return {
       ...result,
       source: walk.source || null,
-      ...(photos ? { photos } : {}),
+      ...(media.photos ? { photos: media.photos } : {}),
       ...(linkOutcome ? { links: linkOutcome } : {}),
     };
+  };
+  const projectWalkIds = async (projectId) => {
+    const { data } = await supabase.from('project_walkthroughs').select('walkthrough_id').eq('project_id', projectId);
+    return (data || []).map((row) => row.walkthrough_id);
+  };
+
+  // A walk or job on its way into a Project. The Template rule answers when it
+  // can; else the "Add from Walkthru / a job file" dialog opens, filled in, and
+  // nothing is imported until the person goes on. Null when they cancel.
+  const [arrivalAsk, setArrivalAsk] = useState(null);
+  const arrive = async (walk, project) => {
+    const arrival = await readArrival(walk, project);
+    const send = (answer) => (walk.download ? sendJobFile : sendWalkthruWalk)({ walk, project, here: arrival.here, ...(walk.download ? { direct: true } : {}), ...answer });
+    const result = arrival.plan.waiting.length
+      ? await new Promise((resolve) => { setArrivalAsk({ ...arrival, send, resolve }); })
+      : await send({ template: arrival.plan.template, categoryFor: arrival.plan.categoryFor });
+    if (!result) return null;
+    if (!result.documents.length) throw new Error('No PDF drawings could be imported.');
+    const { arrivalWords } = await import('./suite/suiteArrival.js');
+    const { text, tone } = arrivalWords(result, result);
+    showToast(text, tone, tone === 'warn' ? { duration: 10000 } : undefined);
+    return result;
+  };
+  const closeArrivalAsk = (result = null) => {
+    arrivalAsk?.resolve(result);
+    setArrivalAsk(null);
+  };
+  const makeTemplateFromJob = async (walk) => {
+    const { templateFromJob } = await import('./suite/suiteArrival.js');
+    const made = templateFromJob(walk, templatesRef.current, (kind) => `${kind}_${crypto.randomUUID().slice(0, 8)}`);
+    await hubSaveTemplates([...templatesRef.current, made]);
+    // The saved one has its Categories' library links.
+    return mapAuthoritativeTemplateRows(supabaseRowsRef.current).find((template) => template.id === made.id) || made;
   };
   const transferCategory = (marker) => {
     for (const template of templates || []) {
@@ -2658,20 +2811,22 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
 
   // What the field changed in a Plot job's Sheets, or null when none of these documents came from Plot.
   const makePlotReturn = async (project, { file, documentId }) => {
-    const [ret, { openAnnotationDoc }, { readPdfPageSizes }] = await Promise.all([
+    const [ret, { openAnnotationDoc }, { readPdfPageSizes }, { readSurveyMedia }] = await Promise.all([
       import('./suite/plotReturn.js'),
       import('./services/annotationDocSync.js'),
       import('./suite/walkthruHandoffRun.js'),
+      import('./services/surveyMediaService.js'),
     ]);
+    const photos = { readMedia: readSurveyMedia, onMediaLeftOut: (sentence) => showToast(sentence, 'warn') };
     const readPageSizes = (pdf) => readPdfPageSizes(pdf, loadPdfjs);
     const picked = file ? await (await import('./suite/jobPackage.js')).openJobFile(file) : null;
     const documents = await ret.readReturnDocuments({
       client: supabase, projectId: project.id, documentId,
       openDoc: (id) => openAnnotationDoc({ documentId: id, supabase, actorUserId: user.id, enableRealtime: false }),
     });
-    if (picked) return ret.plotReturnFromFile({ ...picked, documents, libraryOf: transferCategory, templates, readPageSizes });
+    if (picked) return ret.plotReturnFromFile({ ...picked, size: file.size, documents, libraryOf: transferCategory, templates, readPageSizes, ...photos });
     return ret.buildPlotReturn({
-      client: supabase, projectId: project.id, documents, libraryOf: transferCategory, templates,
+      client: supabase, projectId: project.id, documents, libraryOf: transferCategory, templates, ...photos,
       pageSizesOf: async (doc) => {
         const pdf = await downloadFromStorage(doc.filePath);
         if (!pdf) throw new Error(`Could not download ${doc.name}.`);
@@ -2681,11 +2836,13 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
   };
 
   const transferSending = useRef(false);
-  const sendProjectTransfer = async (project, targetApp, { originalFile = null, documentId = null, standalone = false } = {}) => {
-    if (!project?.id || !user?.id || transferSending.current) return;
+  // With no project the document goes on its own (standalone, KAL-1001).
+  const sendProjectTransfer = async (project, targetApp, { originalFile = null, documentId = null, standalone = false, inWindow = false, makeProject = null } = {}) => {
+    if ((!project?.id && !makeProject && !(standalone && documentId)) || !user?.id || transferSending.current) return null;
     transferSending.current = true;
     const app = targetApp === 'plot' ? 'Plot' : 'Walkthru';
-    showToast(`Preparing the project for ${app}…`, 'info');
+    // The Send window says "Sending…" itself, and shows what went wrong.
+    if (!inWindow) showToast(`Preparing the project for ${app}…`, 'info');
     // Survey stays open: the other app opens in a new tab (#2484). The tab is
     // opened now, inside the click, so the upload's wait can't get it blocked.
     try {
@@ -2694,8 +2851,9 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
         kind: isElectronApp() ? 'desktop' : isNativeApp() ? 'phone' : 'web',
         appName: app,
         notify: (message, options) => showToast(message, 'success', options),
-        upload: () => buildAndUploadTransfer(project, targetApp, { originalFile, documentId, standalone }),
+        upload: async () => buildAndUploadTransfer(project || await makeProject?.() || null, targetApp, { originalFile, documentId, standalone }),
       });
+      return { done: true };
     } catch (error) {
       // Part of the send is loaded on first use; offline that load failed with
       // the file's web address in the message (#2533).
@@ -2703,77 +2861,134 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
       const offline = partMissing
         ? !(await canReachServer(import.meta.env.VITE_SUPABASE_URL))
         : isNetworkFailure(error);
-      showToast(offline ? `You're offline. Sending to ${app} needs a connection.`
+      const problem = offline ? `You're offline. Sending to ${app} needs a connection.`
         : partMissing ? 'Part of Survey could not load. Reload the page and try again.'
-        : failureWords(`Could not send the project to ${app}`, error), 'error');
+        : failureWords(`Could not send the project to ${app}`, error);
+      if (!inWindow) showToast(problem, 'error');
+      return { problem };
     } finally {
       transferSending.current = false;
     }
   };
+  // The job file itself (.kvjob): what a send uploads and what "Download job
+  // file" saves. readDocument answers for one document (its PDF, marks, survey
+  // items and page places); the default reads the stored copy.
+  const packJobFile = async ({ project, documents: rows, readDocument = null }) => {
+    const [{ exportSurveyJob }, { checklistLabelsFrom }, { readSurveyMedia }, { openAnnotationDoc }, { readPdfPageSizes }, { SUITE_PAGE_LOCATIONS_META_KEY }] = await Promise.all([
+      import('./suite/surveyJobExport.js'),
+      import('./suite/jobReturn.js'),
+      import('./services/surveyMediaService.js'),
+      import('./services/annotationDocSync.js'),
+      import('./suite/walkthruHandoffRun.js'),
+      import('./suite/walkthruHandoff.js'),
+    ]);
+    return exportSurveyJob({
+      project, documents: rows, categoryOf: transferCategory,
+      pageSizes: (pdf) => readPdfPageSizes(pdf, loadPdfjs),
+      checklistLabelOf: checklistLabelsFrom(templates),
+      readMedia: readSurveyMedia,
+      onMediaLeftOut: (sentence) => showToast(sentence, 'warn'),
+      readDocument: readDocument || (async (row) => {
+        const pdf = await downloadFromStorage(row.file_path);
+        if (!pdf) throw new Error(`Could not download ${row.name}.`);
+        const handle = await openAnnotationDoc({ documentId: row.id, supabase, actorUserId: user.id, enableRealtime: false });
+        try {
+          return { pdf, markers: handle.getSurveyMarkers(), annotationsByPage: handle.getByPage(), pageLocations: handle.getMeta(SUITE_PAGE_LOCATIONS_META_KEY) };
+        } finally {
+          await handle.destroy?.();
+        }
+      }),
+    });
+  };
   const buildAndUploadTransfer = async (project, targetApp, { originalFile, documentId, standalone }) => {
     let sourceId = documentId;
+    let job = project;
     let blob = targetApp === 'plot' && !standalone
       ? await makePlotReturn(project, { file: originalFile, documentId }) : null;
     const fieldChanges = Boolean(blob);
     if (!fieldChanges) {
-      const [{ exportSurveyJob }, { checklistLabelsFrom }, { readSurveyMedia }, { openAnnotationDoc }, { readPdfPageSizes }, { SUITE_PAGE_LOCATIONS_META_KEY }] = await Promise.all([
-        import('./suite/surveyJobExport.js'),
-        import('./suite/jobReturn.js'),
-        import('./services/surveyMediaService.js'),
-        import('./services/annotationDocSync.js'),
-        import('./suite/walkthruHandoffRun.js'),
-        import('./suite/walkthruHandoff.js'),
-      ]);
       let query = supabase.from('documents').select('id,name,file_path')
         .eq('archived', false).order('name');
-      query = standalone ? query.is('project_id', null) : query.eq('project_id', project.id);
+      if (!documentId) query = query.eq('project_id', project.id);
       query = documentId ? query.eq('id', documentId) : query.is('superseded_by', null);
       const { data: rows, error } = await query;
       if (error) throw error;
       if (rows?.length === 1) sourceId = rows[0].id;
-      blob = await exportSurveyJob({
-        project, documents: rows || [], categoryOf: transferCategory,
-        pageSizes: (pdf) => readPdfPageSizes(pdf, loadPdfjs),
-        checklistLabelOf: checklistLabelsFrom(templates),
-        readMedia: readSurveyMedia,
-        onMediaLeftOut: (sentence) => showToast(sentence, 'warn'),
-        readDocument: async (row) => {
-          const pdf = await downloadFromStorage(row.file_path);
-          if (!pdf) throw new Error(`Could not download ${row.name}.`);
-          const handle = await openAnnotationDoc({ documentId: row.id, supabase, actorUserId: user.id, enableRealtime: false });
-          try {
-            return { pdf, markers: handle.getSurveyMarkers(), annotationsByPage: handle.getByPage(), pageLocations: handle.getMeta(SUITE_PAGE_LOCATIONS_META_KEY) };
-          } finally {
-            await handle.destroy?.();
-          }
-        },
-      });
+      job = project || { id: documentId, name: String(rows?.[0]?.name || '').replace(/\.pdf$/i, '') };
+      blob = await packJobFile({ project: job, documents: rows || [] });
     }
     return uploadSuiteTransfer({
-      client: supabase, projectId: project.id, targetApp, title: project.name, blob, channel: releaseChannel(),
+      client: supabase, projectId: project?.id || null, targetApp, title: job.name, blob, channel: releaseChannel(),
       metadata: { mode: fieldChanges ? 'field-changes' : 'import', ...(sourceId && !fieldChanges ? { sourceId } : {}) },
     });
   };
+  // Share > Download job file (.kvjob): the open document as one job file, the
+  // same package a send uploads, saved on this computer. `open` is the
+  // document as the viewer has it, so it works with no account and no internet.
+  const jobFileMaking = useRef(false);
+  const downloadJobFile = async (open) => {
+    if (!open || jobFileMaking.current) return;
+    jobFileMaking.current = true;
+    const fileName = `${String(open.name || 'document').replace(/\.pdf$/i, '') || 'document'}.kvjob`;
+    const making = showToast(`Making ${fileName}…`, 'info', { duration: 0 });
+    try {
+      const project = supabaseProjects?.find((row) => row.id === open.projectId) || { id: open.id, name: String(open.name || '').replace(/\.pdf$/i, '') };
+      const blob = await packJobFile({ project, documents: [{ id: open.id, name: open.name }], readDocument: open.read });
+      const { deliverGeneratedFile } = await import('./utils/xfdfExport/deliverFile.js');
+      const saved = await deliverGeneratedFile({
+        data: await blob.arrayBuffer(), fileName, mimeType: 'application/zip', title: 'Download job file', filterName: 'Job files', extensions: ['kvjob'],
+      });
+      dismissToast(making);
+      if (!saved?.canceled) showToast(`Downloaded ${fileName}`, 'success');
+    } catch (error) {
+      dismissToast(making);
+      console.error('[JobFile] download failed', error);
+      showToast(isModuleLoadFailure(error) ? 'Part of Survey could not load. Reload the page and try again.'
+        : error.message || 'Could not make the job file.', 'error');
+    } finally {
+      jobFileMaking.current = false;
+    }
+  };
   const sendDocumentTransfer = async (document, app) => {
     if (!document?.id || !user?.id || user.is_anonymous) return;
-    const project = supabaseProjects?.find((row) => row.id === document.project_id);
-    if (project) {
-      await sendProjectTransfer(project, app, { documentId: document.id });
-      return;
-    }
-    if (document.project_id) {
-      showToast('You do not have access to this document’s project.', 'warn');
-      return;
-    }
     const { data, error } = await supabase.rpc('plot_my_projects');
     if (error) {
-      showToast('Could not load shared projects.', 'error');
+      showToast('Could not load projects.', 'error');
       return;
     }
     const choices = (data || []).filter((row) => ['owner', 'editor'].includes(row.role))
       .map((row) => ({ id: row.project_id, name: row.name }));
-    setSuiteSendProjectId('');
-    setSuiteSend({ document, app, choices });
+    const own = choices.some((choice) => choice.id === document.project_id) ? document.project_id : '';
+    setSuiteSend({ document, app, choices, projectId: own });
+  };
+  // Send in the Send window. A new project is made as part of the send, so the
+  // other app's tab still opens inside the click.
+  const suiteSendShown = useRef(null);
+  suiteSendShown.current = suiteSend;
+  const sendFromWindow = async ({ projectId = null, newName = '', whole = false }) => {
+    const sent = suiteSend;
+    let project = sent.choices.find((choice) => choice.id === projectId) || null;
+    if (!project && projectId) project = supabaseProjects?.find((row) => row.id === projectId) || null;
+    let made = null;
+    let makeProject = null;
+    if (!project && newName) {
+      const name = cleanProjectName(newName);
+      const check = canCreateProject(myRowCount(supabaseProjects));
+      const refused = projectNameProblem(name) || (check.allowed ? null : check.reason)
+        || (hasNameConflict([...(supabaseProjects || []), ...sent.choices], name, { getName: (row) => cleanProjectName(row?.name) }) ? PROJECT_NAME_TAKEN : null);
+      if (refused) return { problem: refused };
+      makeProject = async () => {
+        const row = await createSupabaseProject({ id: crypto.randomUUID(), name });
+        made = { id: row.id, name: row.name };
+        return row;
+      };
+    }
+    const result = await sendProjectTransfer(project, sent.app, {
+      documentId: whole ? null : sent.document.id, standalone: !whole && projectId !== sent.projectId, inWindow: true, makeProject,
+    });
+    // The window was closed while it ran: a toast says what went wrong instead.
+    if (result?.problem && suiteSendShown.current !== sent) showToast(result.problem, 'error');
+    return { ...(result || { problem: 'Another send is still running. Try again in a moment.' }), project: made };
   };
 
   const sendBackToPlot = (project) => {
@@ -2786,6 +3001,13 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
     input.click();
   };
 
+  // Where a transfer's document shows: in its Project, or in Documents when it came on its own.
+  const showImported = (project, documentId) => {
+    openWithSurvey(documentId);
+    if (project) requestItemLink({ projectId: project.id, list: 'files', docId: documentId });
+    setActiveSection(project ? 'projects' : 'documents');
+  };
+  const SHARED_JOB_FAILED = 'shared-job-failed';
   const receivedTransfer = useRef(null);
   const [transferRetry, setTransferRetry] = useState(0);
   useEffect(() => {
@@ -2793,41 +3015,41 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
     const link = readSuiteTransferLink(window.location.href);
     if (!link || receivedTransfer.current === link.transferId) return;
     receivedTransfer.current = link.transferId;
-    const project = supabaseProjects?.find((row) => row.id === link.projectId);
-    if (!project) {
+    const project = supabaseProjects?.find((row) => row.id === link.projectId) || null;
+    if (link.projectId && !project) {
       showToast('You do not have access to this transfer’s project.', 'error');
       return;
     }
     const open = (documentId) => {
       clearSuiteTransferLink(window, link);
-      requestItemLink({ projectId: project.id, list: 'files', docId: documentId });
-      setActiveSection('projects');
+      showImported(project, documentId);
     };
     const prior = findImportedTransfer({ ...link, userId: user.id });
     if (prior) {
       open(prior.documentId);
       return;
     }
+    // It also tries again by itself once the lists load again (the signal is back): the last failure is over then.
+    dismissToast(SHARED_JOB_FAILED);
     showToast('Importing the shared job…', 'info');
     const receive = async () => {
-      const [{ bytes, transfer }, { incomingJobCategories }] = await Promise.all([
-        downloadSuiteTransfer({ client: supabase, ...link }),
-        import('./suite/surveyJobExport.js'),
-      ]);
-      const walk = await openJobFile(bytes);
-      const result = await sendJobFile({ walk, ...incomingJobCategories(walk, templates), project, direct: true });
-      const documentId = result.documents[0]?.documentId;
-      if (!documentId) throw new Error('This job file had no PDFs to import.');
+      const { bytes, transfer } = await downloadSuiteTransfer({ client: supabase, ...link });
+      const result = await arrive(await openJobFile(bytes), project);
+      if (!result) {
+        clearSuiteTransferLink(window, link);
+        showToast('Nothing was added. Send it again to add it.', 'info');
+        return;
+      }
+      const { arrivalDocument } = await import('./suite/suiteArrival.js');
+      const documentId = arrivalDocument(result);
       rememberImportedTransfer({ ...link, userId: user.id, sourceApp: transfer.sourceApp, documentId });
       open(documentId);
-      showToast(result.skippedFloors.length
-        ? `Imported ${result.documents.length} PDF(s). ${result.skippedFloors.length} could not be imported.`
-        : 'Shared job imported.', result.skippedFloors.length ? 'warn' : 'success');
     };
     receive().catch((error) => {
       if (receivedTransfer.current !== link.transferId) return;
       receivedTransfer.current = null;
       showToast(failureWords('Could not import the shared job.', error), 'error', {
+        id: SHARED_JOB_FAILED,
         action: { label: 'Retry', onClick: () => setTransferRetry((attempt) => attempt + 1) },
       });
     });
@@ -2840,7 +3062,7 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
   // edit (which also links it to the library).
   const addWalkCategoryToModule = async ({ template, moduleId, name }) => {
     const { withCategoryAdded } = await import('./suite/categoryLinks.js');
-    const next = withCategoryAdded(templates, template?.id, moduleId, name, `cat-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`);
+    const next = withCategoryAdded(templatesRef.current, template?.id, moduleId, name, `cat-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`);
     if (!next) return null;
     try {
       await hubSaveTemplates(next.templates);
@@ -2994,47 +3216,36 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
   const plotInboxes = useMemo(() => new Map(), [user?.id]);
   // One app's files, when its tab in New / Import shows (#2480).
   const loadSuiteAccount = useCallback(async (app, onRows) => {
-    if (app !== 'Plot') return { rows: await listWalkthruWalks(supabase) };
+    if (app !== 'Plot') {
+      const [walks, { nameWalkProjects }] = await Promise.all([listWalkthruWalks(supabase), import('./suite/projectWalks.js')]);
+      return { rows: await nameWalkProjects(supabase, walks, supabaseProjects) };
+    }
     const shared = (supabaseProjects || []).filter((project) => isUploadableProjectId(project.id)
       && (!suiteProjectId || project.id === suiteProjectId));
     return listPlotImports(supabase, shared, suiteProjectId, { onRows, inboxes: plotInboxes });
   }, [supabaseProjects, suiteProjectId, plotInboxes]);
 
-  const finishSuiteImport = (result) => {
-    if (!result.documents.length) throw new Error('No PDF drawings could be imported.');
-    const skipped = result.skippedFloors.length;
-    showToast(`Imported ${result.documents.length} PDF(s).${skipped ? ` ${skipped} could not be imported.` : ''}`, skipped ? 'warn' : 'success');
-  };
+  const importSuiteWalk = async (row, project = suiteImport?.project) => Boolean(await arrive(await readWalkthruWalk(supabase, row.id), project));
 
-  const importSuiteWalk = async (row) => {
-    const [walk, { incomingJobCategories }] = await Promise.all([
-      readWalkthruWalk(supabase, row.id), import('./suite/surveyJobExport.js'),
-    ]);
-    finishSuiteImport(await sendWalkthruWalk({ walk, ...incomingJobCategories(walk, templates), project: suiteImport.project }));
-  };
-
-  const importSuiteJob = async (file, project) => {
-    const [walk, { incomingJobCategories }] = await Promise.all([openJobFile(file), import('./suite/surveyJobExport.js')]);
-    const result = await sendJobFile({ walk, ...incomingJobCategories(walk, templates), project: project || null, direct: true });
-    finishSuiteImport(result);
-    return result;
-  };
+  const importSuiteJob = async (file, project) => arrive(await openJobFile(file), project || null);
 
   const importSuiteLink = async (link, target = suiteImport?.project) => {
-    if (target && target.id !== link.projectId) {
+    if (target && link.projectId && target.id !== link.projectId) {
       throw new Error('This transfer belongs to a different project. Open it from Documents.');
     }
-    const project = supabaseProjects?.find((row) => row.id === link.projectId);
-    if (!project) throw new Error('You do not have access to this transfer’s project.');
+    // A document sent on its own goes where the window was opened: a Project, or none.
+    const project = link.projectId ? supabaseProjects?.find((row) => row.id === link.projectId) : target || null;
+    if (link.projectId && !project) throw new Error('You do not have access to this transfer’s project.');
     const prior = findImportedTransfer({ projectId: link.projectId, transferId: link.transferId, userId: user.id });
     if (prior && documents.some((doc) => doc.id === prior.documentId)) {
-      requestItemLink({ projectId: project.id, list: 'files', docId: prior.documentId });
-      setActiveSection('projects');
-      return;
+      showImported(project, prior.documentId);
+      return true;
     }
     const { bytes, transfer } = await downloadSuiteTransfer({ client: supabase, projectId: link.projectId, transferId: link.transferId });
     const result = await importSuiteJob(bytes, project);
+    if (!result) return false;
     rememberImportedTransfer({ projectId: link.projectId, transferId: link.transferId, userId: user.id, sourceApp: transfer.sourceApp, documentId: result.documents[0].documentId });
+    return true;
   };
 
   const importSuitePlot = async (row) => {
@@ -3046,7 +3257,7 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
       downloadPlotJob(supabase, row.jobId),
     ]);
     const drawing = await readPlotJobDrawing(bytes, row.fileName || row.name);
-    if (drawing.packageBytes) return importSuiteJob(drawing.packageBytes, project);
+    if (drawing.packageBytes) return Boolean(await importSuiteJob(drawing.packageBytes, project));
     let added = 0;
     let failure;
     for (const file of drawing.files) {
@@ -3065,8 +3276,7 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
     const project = suiteImport.project;
     if (/\.kvjob$/i.test(file.name)) {
       if (!user?.id || user.is_anonymous) throw new Error('Sign in to import a job file.');
-      await importSuiteJob(file, project);
-      return true;
+      return Boolean(await importSuiteJob(file, project));
     }
     let failure;
     const result = await handleDroppedFiles([file], {
@@ -3082,7 +3292,21 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
   // device (Drawboard's "Temporary" files; home/deviceFileActions.js).
   // filePath: the desktop app's picked file, so the viewer can save back to
   // it and notice changes made there (services/localFileLink.js).
-  const openOnDevice = async (file, { open = true, filePath = null } = {}) => {
+  // A damaged or empty PDF is refused with its reason, as it is for somebody
+  // signed in, instead of leaving a row and a tab that can't open. One with a
+  // password is kept: the viewer asks for it.
+  // Answers true (kept), 'refused' (said why), or false (nothing kept).
+  const openOnDevice = async (file, { open = true, filePath = null, report = (message) => showToast(message, 'error') } = {}) => {
+    const bytes = await readBlobAsArrayBuffer(file).then((data) => new Uint8Array(data)).catch(() => null);
+    if (bytes) {
+      let openError = null;
+      const readable = hasPdfHeader(bytes) && await readPdfPageCount(bytes, { readBlobAsArrayBuffer: (data) => data, loadPdfjs })
+        .catch((error) => { openError = error; return !isDamagedPdfError(error) || isPasswordError(error); });
+      if (!readable) {
+        report(unreadablePdfReason(bytes, openError));
+        return 'refused';
+      }
+    }
     const kept = await keepFileOnDevice(file);
     if (!kept) return false;
     if (open) onDocumentSelect(kept, filePath || undefined);
@@ -3180,7 +3404,7 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
           // documents-table lookup (the documents array is Dashboard-scoped).
           doc.file.user_id = doc.user_id || doc.userId || null;
         }
-        onDocumentSelect(doc.file, null, options);
+        onDocumentSelect(fileToOpen(doc.file), null, options);
         return;
       }
 
@@ -3376,6 +3600,9 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
     // button, each opened in a new tab.
     uploadDroppedFiles: handleDroppedFiles,
     sendDocumentTransfer,
+    downloadJobFile,
+    // The account menu of an open document: the same window, over it.
+    openConnectedStorage: () => setSuiteImport({ storageOnly: true }),
     // The tab strip's "Rename document" (AppShell) renames through the same
     // path as the home's Rename. Resolves true when it saved.
     renameDocument: hubRenameDocument,
@@ -3396,7 +3623,41 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
   // Open a document in the PDF viewer — reuse the existing open path.
   // Home's Last opened (Nightly 'home-columns') is stamped here, the one
   // place Home and Projects open a document from.
-  const hubOpenDocument = (doc) => { if (doc) { dismissArchiveUndo(); handleDocumentClick(doc); } };
+  // Download from Home: made here, with Home still on screen (Plot's words).
+  const homeDownloadGateRef = useRef(null);
+  homeDownloadGateRef.current ??= createHomeDownloadGate();
+  const homeDownloadBusyRef = useRef(false);
+  useEffect(() => {
+    const onAsk = (event) => homeDownloadGateRef.current.ask(event?.detail?.documentId);
+    window.addEventListener(HOME_DOWNLOAD_EVENT, onAsk);
+    return () => window.removeEventListener(HOME_DOWNLOAD_EVENT, onAsk);
+  }, []);
+  const downloadFromHome = async (doc) => {
+    if (homeDownloadBusyRef.current) return;
+    homeDownloadBusyRef.current = true;
+    const id = 'home-download';
+    showToast(`Making ${String(doc.name || 'document').replace(/\.pdf$/i, '')}’s PDF…`, 'info', { id, duration: 0 });
+    try {
+      const { downloadHomeDocument } = await import('./home/homeDownloadRun.js');
+      const result = await downloadHomeDocument({ client: supabase, user, document: doc, download: downloadFromStorage });
+      dismissToast(id);
+      if (!result.canceled) showToast('Downloaded the PDF', 'success');
+    } catch (error) {
+      console.error('[home-download] failed', error);
+      dismissToast(id);
+      showToast(navigator.onLine === false
+        ? 'Survey couldn’t make the PDF. Check your connection and try again.'
+        : 'Survey couldn’t make the PDF. Try again.', 'error');
+    } finally {
+      homeDownloadBusyRef.current = false;
+    }
+  };
+  const hubOpenDocument = (doc) => {
+    if (!doc) return;
+    if (homeDownloadGateRef.current.takes(doc)) { void downloadFromHome(doc); return; }
+    dismissArchiveUndo();
+    handleDocumentClick(doc);
+  };
 
   /* KAL-44 — count survey markers that reference a checklist item id across
      every document, so the templates editor can decide to archive vs hard-
@@ -3548,7 +3809,8 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
       }
     } catch (e) {
       console.error('Failed to save templates', e);
-      showToast(isTemplatePlanError(e) ? 'Saving templates needs the Pro plan.' : 'Failed to save templates.', 'error');
+      if (isTemplatePlanError(e)) showTemplatesProNote();
+      else showToast('Failed to save templates.', 'error');
       // BL-23: rethrow so the templates editor keeps its dirty state (and the
       // user's unsaved edits) when persistence fails.
       throw e;
@@ -4270,23 +4532,14 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
   return (
     <>
       {suiteSend && (
-        <DialogCard
-          atRoot
-          zIndex={6500}
-          title={suiteSend.app === 'plot' ? 'Send to Plot' : 'Send to Walkthru'}
-          message={suiteSend.document.name}
+        <SuiteSendDialog
+          appName={suiteSend.app === 'plot' ? 'Plot' : 'Walkthru'}
+          fileName={suiteSend.document.name}
+          projects={suiteSend.choices}
+          projectId={suiteSend.projectId}
+          onSend={sendFromWindow}
           onClose={() => setSuiteSend(null)}
-          footer={<button type="button" className="hub-btn hub-btn--primary" disabled={!suiteSendProjectId} onClick={() => {
-            const project = suiteSend.choices.find((choice) => choice.id === suiteSendProjectId);
-            if (!project) return;
-            setSuiteSend(null);
-            void sendProjectTransfer(project, suiteSend.app, { documentId: suiteSend.document.id, standalone: true });
-          }}>Send document</button>}
-        >
-          {suiteSend.choices.length ? (
-            <ValueSelect label="Shared project" placeholder="Choose a shared project" options={suiteSend.choices.map((project) => ({ value: project.id, label: project.name }))} value={suiteSendProjectId} onChange={setSuiteSendProjectId} />
-          ) : <p>Create a shared project in Survey before sending this document.</p>}
-        </DialogCard>
+        />
       )}
       {suiteBlankProject && (
         <NewDocumentDialog
@@ -4314,7 +4567,7 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
           onMicrosoft={() => chooseOfficeImport(suiteImport.project)}
           onLinkMicrosoft={canOpenFromDrive ? () => chooseLinkedPdf(suiteImport.project) : null}
           onGoogle={canImportOffice && googlePickerApiKey() ? () => openFromGoogleDrive(suiteImport.project) : null}
-          suspended={Boolean(uploadCheck || duplicateModal || suiteGoogleOpen)}
+          suspended={Boolean(uploadCheck || duplicateModal || suiteGoogleOpen || arrivalAsk)}
           onClose={() => setSuiteImport(null)}
         />
       )}
@@ -4348,8 +4601,10 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
           supabase={supabase}
           listWalks={listWalkthruWalks}
           readWalk={readWalkthruWalk}
+          readArrival={readArrival}
           onSend={sendWalkthruWalk}
           onAddCategory={addWalkCategoryToModule}
+          onMakeTemplate={makeTemplateFromJob}
           canSaveTemplates={planEditsTemplates(subscriptionTier)}
           onClose={() => setWalkthruTargetProject(null)}
         />
@@ -4361,9 +4616,27 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
           templates={templates}
           supabase={supabase}
           openJob={openJobFile}
+          readArrival={readArrival}
           onSend={sendJobFile}
           onAddCategory={addWalkCategoryToModule}
+          onMakeTemplate={makeTemplateFromJob}
+          canSaveTemplates={planEditsTemplates(subscriptionTier)}
           onClose={() => setJobTargetProject(null)}
+        />
+      )}
+      {arrivalAsk && (
+        <WalkthruHandoffDialog
+          source={arrivalAsk.walk.download ? 'job' : 'walkthru'}
+          project={arrivalAsk.project}
+          templates={templates}
+          supabase={supabase}
+          arrival={arrivalAsk}
+          onSend={arrivalAsk.send}
+          onSent={closeArrivalAsk}
+          onAddCategory={addWalkCategoryToModule}
+          onMakeTemplate={makeTemplateFromJob}
+          canSaveTemplates={planEditsTemplates(subscriptionTier)}
+          onClose={() => closeArrivalAsk(null)}
         />
       )}
       <DismissBarrier
@@ -4414,13 +4687,16 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
         onUpload={handleUploadClick}
         onSuiteImport={setSuiteImport}
         onImportPlot={canImportOffice ? importSuitePlot : null}
+        onImportWalk={canImportOffice ? importSuiteWalk : null}
         onSendDocument={canImportOffice ? sendDocumentTransfer : null}
         onAddFromDrive={canOpenFromDrive ? chooseLinkedPdf : null}
         onImportOffice={canImportOffice ? chooseOfficeImport : null}
         onAddFromWalkthru={suiteOn && user ? (project) => setWalkthruTargetProject(project || null) : null}
         onAddFromJobFile={suiteOn && user ? (project) => setJobTargetProject(project || null) : null}
         onSendBackToPlot={user && !user.is_anonymous ? sendBackToPlot : null}
-        onSendProjectTransfer={user && !user.is_anonymous ? sendProjectTransfer : null}
+        onSendProjectTransfer={user && !user.is_anonymous ? (project, app, options) => (options?.documentId
+          ? sendDocumentTransfer(documents.find((row) => row.id === options.documentId) || { id: options.documentId, project_id: project.id, name: options.name }, app)
+          : sendProjectTransfer(project, app, options)) : null}
         walkthruTabOn={Boolean(user && !user.is_anonymous)}
         onDropFiles={handleDroppedFiles}
         uploadBusy={activeUploads > 0 || uploadInFlight}
@@ -4484,6 +4760,7 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
           onCancel={() => settleUploadCheck(null)}
         />
       ) : null}
+      {lockedPdf ? <LockedPdfDialog key={lockedPdf.id} request={lockedPdf} /> : null}
       <UploadCheckModal
         rows={uploadCheck && !uploadCheck.review ? uploadCheck.rows : null}
         onChange={(rows) => setUploadCheck((current) => (current ? { rows } : current))}

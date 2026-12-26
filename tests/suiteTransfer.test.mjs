@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { downloadSuiteTransfer, suiteTransferUrl, uploadSuiteTransfer } from '../src/suite/suiteTransfer.js';
+import { downloadSuiteTransfer, readSuiteTransferLink, suiteTransferUrl, uploadSuiteTransfer } from '../src/suite/suiteTransfer.js';
 
 const projectId = '08cc8915-e786-40c5-b537-27cba03e3893';
 const transferId = '85f41fc9-10e9-40bf-a106-fd082d6ba697';
@@ -85,4 +85,21 @@ test('a transfer opens the same channel of the other app (#2190)', () => {
     assert.equal(open(app, 'nightly').searchParams.get('project'), projectId);
     assert.equal(open(app, 'nightly').searchParams.get('transfer'), transferId);
   }
+});
+
+test('a file sent on its own has no project in its link, its upload or its download (KAL-1001)', async () => {
+  const bodies = [];
+  const url = 'https://storage.kalvoe.com/job';
+  const client = { supabaseUrl, functions: { async invoke(_name, { body }) {
+    bodies.push(body);
+    return { data: { transferId, projectId: null, targetApp: 'survey', kind: 'kvjob', bytes: blob.size, uploadUrl: url, downloadUrl: url } };
+  } } };
+  const fetchImpl = async () => new Response(blob);
+  const link = await uploadSuiteTransfer({ client, projectId: null, targetApp: 'plot', blob, channel: 'stable', fetchImpl });
+  assert.equal('projectId' in bodies[0], false);
+  assert.equal(new URL(link).searchParams.has('project'), false);
+  assert.deepEqual(readSuiteTransferLink(link), { projectId: null, transferId });
+  assert.equal(readSuiteTransferLink(`https://survey.kalvoe.com/?project=bad&transfer=${transferId}`), null);
+  await downloadSuiteTransfer({ client, projectId: null, transferId, fetchImpl });
+  await assert.rejects(downloadSuiteTransfer({ client, projectId, transferId, fetchImpl }), /different project or app/);
 });

@@ -29,8 +29,9 @@ function Head({ type, x, y, size, color, stroke, paper }) {
       return <path d={`M ${x - L} ${y - h} L ${x} ${y} L ${x - L} ${y + h}`} fill="none" stroke={color} strokeWidth={stroke} strokeLinecap="round" strokeLinejoin="round" />;
     case 'openCircle':
       return <circle cx={x - h} cy={y} r={Math.max(1, h - stroke / 2)} fill={paper} stroke={color} strokeWidth={stroke} />;
+    // Empty, as the page and the saved PDF draw it.
     case 'square':
-      return <rect x={x - L * 0.8} y={y - L * 0.4} width={L * 0.8} height={L * 0.8} fill={color} />;
+      return <rect x={x - L * 0.8 + stroke / 2} y={y - L * 0.4 + stroke / 2} width={L * 0.8 - stroke} height={L * 0.8 - stroke} fill={paper} stroke={color} strokeWidth={stroke} strokeLinejoin="round" />;
     case 'horizontalLine':
       return <path d={`M ${x} ${y - h} L ${x} ${y + h}`} stroke={color} strokeWidth={stroke} strokeLinecap="round" />;
     case 'diamond':
@@ -52,7 +53,7 @@ function Head({ type, x, y, size, color, stroke, paper }) {
 const headInset = (type, L) => {
   if (type === 'solidTriangle' || type === 'openTriangle') return L * 0.9;
   if (type === 'openCircle' || type === 'diamond') return L;
-  if (type === 'square') return L * 0.4;
+  if (type === 'square') return L * 0.8;
   return 0;
 };
 
