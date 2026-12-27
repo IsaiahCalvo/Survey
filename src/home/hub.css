@@ -3694,6 +3694,10 @@ html[data-look="suite"] .survey-hub :is(.nav button, .who > button):active {
   .survey-hub .templates-mobile-inline-input::placeholder {
     color: var(--ink-300);
     font-style: italic;
+    /* The hint keeps the row's size: at the field's own 16px "Add checklist
+       item" lost its last letter beside the answer picker (KAL-1018). */
+    font-size: 13px;
+    text-overflow: ellipsis;
   }
 
   /* Cancel / Save sit at the right end of ROW 2, in the same place the gold
