@@ -41,6 +41,7 @@ import { retryCompensatingCleanup, runCompensatingBatch } from './home/compensat
 import { readPdfPageCount, mapUploadsBounded } from './home/pdfUploadWork.js';
 import { carryUnlocked, fileToOpen, isUnlocked, readableBytes } from './home/lockedPdfUpload.js';
 import { checkPickedPdfs, createProjectOutcomeNote, hasPdfHeader, isDamagedPdfError, isPasswordError, makeAliasSaver, refusedFilesMessage, STORED_PDF_SIZE_ERROR, tooBigToStore, unreadablePdfReason } from './home/pdfPickCheck.js';
+import { SHEET_DETAILS_SAVED_EVENT } from './home/sheetRegisterData.js';
 import { DOCUMENT_VERSIONS_CHANGED_EVENT, supersedeDocument } from './services/documentVersionService.js';
 import { isNetworkFailure } from './services/offlineDocuments.js';
 import { uploadUntilStored } from './services/uploadUntilStored.js';
@@ -669,17 +670,25 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
       if (data?.sheet_number) sheet = { sheetNumber: data.sheet_number, revision: null };
     }
     // Upload review: a discipline picked there (sheet register's column).
+    const writes = [];
     if (documentId && sheet?.discipline) {
-      supabase.rpc('set_document_discipline', { p_document_id: documentId, p_discipline: sheet.discipline })
-        .then(({ error }) => { if (error) console.warn('[upload-review] could not save the discipline:', error.message); }, () => {});
+      writes.push(supabase.rpc('set_document_discipline', { p_document_id: documentId, p_discipline: sheet.discipline })
+        .then(({ error }) => { if (error) console.warn('[upload-review] could not save the discipline:', error.message); }, () => {}));
     }
     // A revision typed without a sheet number is saved too (upload check).
-    if (!documentId || !(sheet?.sheetNumber || sheet?.revision)) return;
-    supabase
-      .from('documents')
-      .update({ sheet_number: sheet.sheetNumber ? sheet.sheetNumber.slice(0, 40) : null, sheet_revision: sheet.revision ? String(sheet.revision).slice(0, 12) : null })
-      .eq('id', documentId)
-      .then(({ error }) => { if (error) console.warn('[sheet-revisions] could not save the sheet number:', error.message); }, () => {});
+    if (documentId && (sheet?.sheetNumber || sheet?.revision)) {
+      writes.push(supabase
+        .from('documents')
+        .update({ sheet_number: sheet.sheetNumber ? sheet.sheetNumber.slice(0, 40) : null, sheet_revision: sheet.revision ? String(sheet.revision).slice(0, 12) : null })
+        .eq('id', documentId)
+        .then(({ error }) => { if (error) console.warn('[sheet-revisions] could not save the sheet number:', error.message); }, () => {}));
+    }
+    if (!writes.length) return;
+    // The new row was listed before these were saved: show them now, not after a reload.
+    Promise.all(writes).then(() => {
+      window.dispatchEvent(new Event(SHEET_DETAILS_SAVED_EVENT));
+      return refetchDocuments();
+    }).catch(() => {});
   };
 
   const confirmSameNameDifferentContent = async ({ fileName, contentSha, projectId, bytes = null, checkedSheet = null, diskPath = null, onError = null }) => {
