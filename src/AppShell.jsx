@@ -6985,7 +6985,7 @@ export default function App({ devPreviewReturnTab = null }) {
                         aria-pressed={isFullscreen}
                         data-focus-mode-toggle="true"
                         {...chromeTip(isFullscreen ? 'Exit full screen' : 'Full screen', 'left')}
-                        style={{ ...footerBtn(), color: isFullscreen ? 'var(--text-1)' : undefined }}
+                        style={isFullscreen ? { ...footerBtn(), color: 'var(--text-1)' } : footerBtn()}
                       >
                         <Icon name={isFullscreen ? 'focusModeExit' : 'focusMode'} size={RAIL_CONTROL_GLYPH} color="currentColor" />
                       </button>

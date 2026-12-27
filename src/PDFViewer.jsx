@@ -107,7 +107,7 @@ import {
   MEASURE_SCALES_META_KEY,
   applyMeasureEdit,
   applyPageScale,
-  convertMeasureDepth,
+  carryMeasureDepth,
   getMeasureKind,
   loadMeasureDepth,
   rememberMeasureDepth,
@@ -40644,7 +40644,7 @@ ${pageBlocks}
       : [pageNumber];
     const scaleBefore = pageScaleFromObjects(byPage[pageNumber]?.objects) || metaScaleForPage(metaWithDefault, pageNumber);
     // The depth the armed Wall area / Volume tool draws with stays the same size.
-    setMeasureDepth((depth) => convertMeasureDepth(depth, scaleBefore, scale));
+    setMeasureDepth((depth) => carryMeasureDepth(depth, scaleBefore, scale));
     const steps = [];
     historyStepCollectorRef.current = steps;
     try {
@@ -40686,7 +40686,7 @@ ${pageBlocks}
   applyMeasureScaleActionRef.current = (action) => {
     const before = measureScaleMetaRef.current;
     const next = applyMeasureScaleAction(before, action);
-    setMeasureDepth((depth) => convertMeasureDepth(depth, action.from, action.to));
+    setMeasureDepth((depth) => carryMeasureDepth(depth, action.from, action.to));
     const defaultChanged = 'defaultAfter' in action;
     if (defaultChanged) {
       saveDefaultMeasureScale(action.defaultAfter);

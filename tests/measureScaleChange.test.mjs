@@ -4,7 +4,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import {
-  applyMeasureEdit, applyPageScale, convertMeasureDepth, formatMeasureWallArea, metaScaleForPage, nextMeasureScaleMeta,
+  measureDepthText, applyMeasureEdit, applyPageScale, carryMeasureDepth, rememberMeasureDepth, convertMeasureDepth, formatMeasureWallArea, metaScaleForPage, nextMeasureScaleMeta,
   normalizeMeasureScaleMeta, parseMeasureDepth, scaleFromPreset,
 } from '../src/utils/measure/measureScale.js';
 import { lengthHint } from '../src/utils/measure/realLength.js';
@@ -102,4 +102,14 @@ test('History says what changed', () => {
   assert.equal(`${line.verb} ${line.noun}`, 'changed the page scale');
   const undo = classifyHistoryRow({ event_type: 'local_annotation_undo_applied', payload });
   assert.equal(`${undo.verb} ${undo.noun}`, 'undid changing the page scale');
+});
+
+test('the height the tools use next: a typed one keeps its size, the start value stays 1', () => {
+  const kept = new Map();
+  const storage = { getItem: (key) => kept.get(key) ?? null, setItem: (key, value) => kept.set(key, value) };
+  assert.equal(carryMeasureDepth(1, null, feet, storage), 1, 'not 0.083333333');
+  rememberMeasureDepth(96, storage);
+  assert.equal(carryMeasureDepth(96, null, feet, storage), 8);
+  assert.equal(measureDepthText(0.083333333), '0.0833333');
+  assert.equal(measureDepthText(2.43840001), '2.4384');
 });

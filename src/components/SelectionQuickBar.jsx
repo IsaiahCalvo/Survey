@@ -202,7 +202,8 @@ export function watchViewerBounds(place) {
  * bar beside a mark near one ran over the panel's own rows.
  */
 function besideSidePanels(bounds) {
-  const panels = Array.from(document.querySelectorAll('[data-viewer-occluder="side"]'))
+  // The properties panel floats over the page too, with no pin (KAL-1017).
+  const panels = Array.from(document.querySelectorAll('[data-viewer-occluder="side"], .props-panel'))
     .filter((node) => !isInTabBehind(node) && node.getClientRects().length > 0)
     .map((node) => node.getBoundingClientRect());
   if (!panels.length) return bounds;
