@@ -16520,6 +16520,10 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
   // declared further down, hence the ref (space delete, page removal and category delete use
   // it too).
   const bookmarkUndoToastRef = useRef(null);
+  // The Undo of a toast whose step is on the Undo timeline (page delete, space
+  // delete, page out of a space): it takes back the newest step, so the toast
+  // closes as soon as another step is made or undone (effect by useUndoToast).
+  const undoTimelineStep = useCallback(() => { handleUndoRef.current?.(); }, []);
   const handleBookmarkDelete = useCallback((id) => {
     const { removed } = removeBookmarkWithDescendants(bookmarks, id);
     setBookmarks(prev => removeBookmarkWithDescendants(prev, id).next);
@@ -16905,9 +16909,9 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
     bookmarkUndoToastRef.current?.({
       kind: 'single',
       message: removeToastMessage,
-      onUndo: () => { handleUndoRef.current?.(); },
+      onUndo: undoTimelineStep,
     });
-  }, [activeSpaceId, addHistoryCheckpoint, cascadeDeleteScopedAppState, getSpaceRemovalImpact, pdfFile?.id, requireSpaceManagement, user]);
+  }, [activeSpaceId, addHistoryCheckpoint, cascadeDeleteScopedAppState, getSpaceRemovalImpact, pdfFile?.id, requireSpaceManagement, undoTimelineStep, user]);
 
   const handleSpaceRenamePage = useCallback((spaceId, pageId, newLabel) => {
     if (!requireSpaceManagement()) return;
@@ -22654,6 +22658,15 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
     dismiss: dismissUndoToast,
   } = useUndoToast();
   bookmarkUndoToastRef.current = enqueueUndoToast;
+  // Without this, Ctrl+Z (or drawing a mark) left "Deleted page 4 · Undo" up,
+  // and pressing it took back some other step.
+  const timelineToastRef = useRef({ toast: null, key: null });
+  useEffect(() => {
+    if (undoToast?.onUndo !== undoTimelineStep) return;
+    const key = undoTimelineKeyRef.current();
+    if (timelineToastRef.current.toast !== undoToast) timelineToastRef.current = { toast: undoToast, key };
+    else if (timelineToastRef.current.key !== key) dismissUndoToast();
+  });
   // Page delete runs at once (no confirm); the toast's Undo is the timeline Undo.
   const deletePageWithUndo = useCallback(async (page) => {
     const ok = await handleDeletePage(page);
@@ -22663,10 +22676,10 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
       kind: count > 1 ? 'bulk' : 'single',
       message: count > 1 ? `Deleted ${count} pages` : `Deleted page ${page}`,
       count,
-      onUndo: () => { handleUndoRef.current?.(); },
+      onUndo: undoTimelineStep,
     });
     return ok;
-  }, [handleDeletePage, enqueueUndoToast]);
+  }, [handleDeletePage, enqueueUndoToast, undoTimelineStep]);
 
   // Leaving Survey changes mode; it does not need a status or Undo toast.
   const handleLeaveSurvey = useCallback(() => {
@@ -24438,9 +24451,9 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
     bookmarkUndoToastRef.current?.({
       kind: 'single',
       message: deleteToastMessage,
-      onUndo: () => { handleUndoRef.current?.(); },
+      onUndo: undoTimelineStep,
     });
-  }, [addHistoryCheckpoint, activeSpaceId, selectedSpaceId, cascadeDeleteScopedAppState, getSpaceRemovalImpact, pdfFile?.id, requireSpaceManagement, user]);
+  }, [addHistoryCheckpoint, activeSpaceId, selectedSpaceId, cascadeDeleteScopedAppState, getSpaceRemovalImpact, pdfFile?.id, requireSpaceManagement, undoTimelineStep, user]);
 
   const handleSetActiveSpace = useCallback((spaceId) => {
     // Spaces chunk A: a space with no pages filters out every page and blanked
