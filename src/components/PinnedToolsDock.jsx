@@ -34,6 +34,7 @@ import { watchLightPopover } from './dismissRules.js';
 import { useMenuFocus } from '../hooks/useMenuFocus.js';
 import { withOwnHandlers } from './Tooltip.jsx';
 import { isTypingTarget } from '../utils/typingTarget.js';
+import { isTextField } from '../utils/appKeys.js';
 import {
   CARRIED_DOCK_SLOTS,
   COMPACT_DOCK_SLOTS,
@@ -324,7 +325,7 @@ export default function PinnedToolsDock({ api, tip, store: suppliedStore, phone 
         event.target?.matches?.('[data-pin-search="true"]')
         || document.activeElement?.matches?.('[data-pin-search="true"]'),
       );
-      if (!inSearch && (isTypingTarget(event.target) || isTypingTarget(document.activeElement))) return;
+      if (!inSearch && !isTextField(event.target) && (isTypingTarget(event.target) || isTypingTarget(document.activeElement))) return;
       event.preventDefault();
       event.stopPropagation();
       if (menuKindRef.current === 'add') {

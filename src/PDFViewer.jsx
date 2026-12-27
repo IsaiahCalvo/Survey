@@ -485,6 +485,7 @@ import { selectPageMarkup } from './services/thumbnailRender.js';
 import { announceLocalMarkEdit } from './utils/localMarkEdit.js';
 import { marksHidden, setMarksHidden, subscribeMarksHidden } from './utils/marksHidden.js';
 import { isTypingTarget, isOrphanTyping } from './utils/typingTarget.js';
+import { isAppKey } from './utils/appKeys.js';
 import { presenceDisplayName } from './components/presenceIdentity.js';
 import { isPasteInPlaceKey, pageNumberAtPoint } from './utils/pasteInPlaceKey.js';
 import { useMarkClipboard } from './utils/sharedMarkClipboard.js';
@@ -29907,6 +29908,8 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
       });
       const activeElement = document.activeElement;
       const isFormField =
+        // Save, fit and zoom work while you type too.
+        !isAppKey(e) &&
         activeElement &&
         (activeElement.tagName === 'INPUT' ||
           activeElement.tagName === 'TEXTAREA' ||
