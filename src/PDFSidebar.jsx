@@ -143,7 +143,8 @@ const LEFT_RAIL_W = 48;
 // The foot stack (a line, 10px, History 28, 10px, your picture 24, 8px) is
 // taller than the band that takes its place under an open panel (41px). The
 // rail keeps the difference, so no icon over it moves as a panel opens or
-// closes (SUITE-RULES, "The sizes of the bars and rails"; KAL-1023).
+// closes: RailFootFlip measures it, and these stand in until it has
+// (SUITE-RULES, "The sizes of the bars and rails"; KAL-1023).
 const RAIL_FOOT_KEEPS = 40;
 const RAIL_FOOT_KEEPS_NO_HISTORY = 2;
 // Owner 2026-10-14: every panel is one fixed width (260px, chosen so all the
@@ -888,7 +889,6 @@ const PDFSidebar = React.forwardRef(({
           flex: `0 0 ${LEFT_RAIL_W}px`,
           minWidth: 0,
           boxSizing: 'border-box',
-          paddingBottom: showFooter && !isCollapsed ? `${documentId ? RAIL_FOOT_KEEPS : RAIL_FOOT_KEEPS_NO_HISTORY}px` : 0,
           display: 'flex',
           flexDirection: 'column',
           background: 'var(--panel-bg)',
@@ -996,7 +996,7 @@ const PDFSidebar = React.forwardRef(({
             enough to learn it. */}
         {/* With a panel open the footer below is one row, not a stack: the rail
             keeps the stack's room (RailFootFlip), so these buttons hold still. */}
-        <div data-chrome-rail="true" style={{ padding: `0 8px ${showFooter && !isCollapsed ? 'calc(8px + var(--rail-foot-hold, 40px))' : '8px'}`, background: 'var(--panel-bg)' }}>
+        <div data-chrome-rail="true" style={{ padding: `0 8px ${showFooter && !isCollapsed ? `calc(8px + var(--rail-foot-hold, ${documentId ? RAIL_FOOT_KEEPS : RAIL_FOOT_KEEPS_NO_HISTORY}px))` : '8px'}`, background: 'var(--panel-bg)' }}>
           {/* Nightly 'toolbar-settings' (Drawboard VT-33): Show/hide
               toolbars, above the shortcuts button like Drawboard's. */}
           {toolbarSettingsOn && (
