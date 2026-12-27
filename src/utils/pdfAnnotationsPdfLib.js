@@ -101,6 +101,7 @@ import {
 import { markSubjectOf } from './markSubject.js';
 import { markKindOf, markKindTitle } from './markKind.js';
 import { markNoteOf } from './markNote.js';
+import { decodePdfLibText } from './pdfLibValueReaders.js';
 import {
   applyFormFieldValuesToPdfDoc,
   collectFormFieldValues,
@@ -489,13 +490,13 @@ const applyAppAnnotationMetadataToDict = (annotationDict, options = {}) => {
  *     /M as written here, plus `snap`, the hash of the mark in Survey.
  * Returns true when the dict carried Survey's blob.
  */
-const stampExportedAppAnnotation = (pdfDoc, ref, { modified = null, created = null, author = null, snap = null } = {}) => {
+const stampExportedAppAnnotation = (pdfDoc, ref, { modified = null, created = null, author = null, snap = null, replaced = null } = {}) => {
   const dict = lookupPdfValue(pdfDoc, ref);
   if (!(dict instanceof PDFDict)) return false;
   const metadataKey = PDFName.of(PDF_APP_ANNOTATION_METADATA_KEY);
   let metadata = null;
   try {
-    metadata = parsePdfAppAnnotationMetadata(lookupPdfValue(pdfDoc, dict.get(metadataKey))?.decodeText?.());
+    metadata = parsePdfAppAnnotationMetadata(decodePdfLibText(lookupPdfValue(pdfDoc, dict.get(metadataKey))));
   } catch {
     metadata = null;
   }
@@ -524,7 +525,7 @@ const stampExportedAppAnnotation = (pdfDoc, ref, { modified = null, created = nu
   }
   // A mark's own subject (Nightly 'mark-subject') wins over its kind's name.
   const ownSubject = markSubjectOf({ data: metadata.data });
-  dict.set(PDFName.of('Subj'), pdfTextString(ownSubject || readableMarkSubject({
+  dict.set(PDFName.of('Subj'), pdfTextString(ownSubject || replaced?.subject || readableMarkSubject({
     subtype,
     appType: metadata.appType,
     hasCloudBorder,
@@ -535,7 +536,8 @@ const stampExportedAppAnnotation = (pdfDoc, ref, { modified = null, created = nu
   // A mark's note (Nightly 'mark-note') is its comment in other apps, when
   // the mark has no words of its own (a text box's words, a measure's
   // reading). Set before the fingerprint, so it never reads as an outside edit.
-  const ownNote = markNoteOf({ data: metadata.data });
+  // An edited mark from another app keeps the comment and subject it came with.
+  const ownNote = markNoteOf({ data: metadata.data }) || replaced?.contents;
   if (ownNote && !String(lookupPdfValue(pdfDoc, dict.get(PDFName.of('Contents')))?.decodeText?.() || '').trim()) {
     dict.set(PDFName.of('Contents'), pdfTextString(ownNote));
   }
@@ -588,6 +590,25 @@ const stampPlainExportedAnnotation = (pdfDoc, ref, { subject, modified, created 
   if (dict.get(PDFName.of('CreationDate')) === undefined && (created || modified)) {
     dict.set(PDFName.of('CreationDate'), pdfTextString(created || modified));
   }
+};
+
+/**
+ * The comment and subject another app gave a mark that Survey has since
+ * edited. Survey doesn't show them, so it must not lose them. A note written
+ * in Survey is Survey's own to change or clear.
+ */
+const outsideWordsOf = (pdfDoc, pageNumber, obj) => {
+  const pageIndex = Number(pageNumber) - 1;
+  const matches = nativeAnnotationMatchesForObject(pdfDoc, pageIndex, obj);
+  if (matches.length !== 1) return null;
+  const native = lookupPdfValue(pdfDoc, pdfDoc.getPage(pageIndex).node.lookup(PDFName.of('Annots')).get(matches[0]));
+  if (!(native instanceof PDFDict)) return null;
+  const surveyNote = obj?.data?.type === 'note' || markNoteOf({ data: obj?.data?.appAnnotationMetadata?.data });
+  const subject = decodePdfDictText(pdfDoc, native, 'Subj');
+  return {
+    contents: surveyNote ? null : decodePdfDictText(pdfDoc, native, 'Contents'),
+    subject: subject === PDF_APP_ANNOTATION_SUBJECT ? null : subject,
+  };
 };
 
 const markAuthorName = (obj, fallback = null) => {
@@ -7874,7 +7895,7 @@ const drawFlattenedCallout = (page, calloutObj, pageHeight, fonts) => {
 
 const decodedPdfText = (value) => {
   try {
-    if (typeof value?.decodeText === 'function') return value.decodeText();
+    if (typeof value?.decodeText === 'function') return decodePdfLibText(value);
     if (typeof value?.asString === 'function') return String(value.asString()).replace(/^\//, '');
   } catch { /* malformed form value */ }
   return '';
@@ -8952,6 +8973,7 @@ export const savePDFWithAnnotationsPdfLib = async (pdfFile, annotationsByPage, p
           created,
           author: markAuthorName(obj, options?.authorNameFor?.(obj) || options?.authorName || null),
           snap,
+          replaced: item.editedImportedReplacement ? outsideWordsOf(pdfDoc, item.pageNumber, obj) : null,
         };
         const stamped = refsToPush
           .map((ref) => stampExportedAppAnnotation(pdfDoc, ref, stampOptions))
