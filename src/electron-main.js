@@ -1,6 +1,6 @@
 // electron-main.js
 // electron-main.js
-const { app, BrowserWindow, ipcMain: electronIpcMain, dialog, shell, Menu, safeStorage } = require('electron');
+const { app, BrowserWindow, ipcMain: electronIpcMain, dialog, shell, Menu, nativeTheme, safeStorage, screen } = require('electron');
 const path = require('path');
 const fs = require('fs');
 const { exec, spawn } = require('child_process');
@@ -10,6 +10,7 @@ const { writeFileAtomic } = require('./electron/atomicFileWriter.cjs');
 const { createTrustedIpcMain } = require('./electron/trustedIpc.cjs');
 const { excelLockNamesBeside, isAppDataPath, isClearableDirectory, isOpenableSpreadsheet, isPathAllowed } = require('./electron/fsPathGuard.cjs');
 const { createDialogPathStore } = require('./electron/dialogPathStore.cjs');
+const { openingBounds, readWindowState, writeWindowState } = require('./electron/windowState.cjs');
 const { watchSheetSyncConsent } = require('./electron/sheetSyncConsent.cjs');
 const {
   resolveTrustedSupabaseOrigin,
@@ -21,6 +22,13 @@ const DEV_PORT = process.env.DEV_PORT || '5173';
 const SURVEY_ANALYTICS_PROXY_URL = 'https://surveytool.app/api/analytics/track';
 const SURVEY_ANALYTICS_MAX_BYTES = 32 * 1024;
 let surveyMainWindow = null;
+
+// One running Survey per profile. A second copy (a double-click on the icon
+// while Survey is open) can't share the first one's storage and showed a blank
+// white window; now it hands over to the open window and stops. Local
+// development may run beside the installed app.
+const isFirstCopy = process.env.NODE_ENV === 'development' || Boolean(app.requestSingleInstanceLock());
+if (!isFirstCopy) app.exit(0);
 
 // KAL-369: main-window sign-in and callback rules live in
 // src/electron/mainWindowAuthPolicy.cjs, including both Survey web origins.
@@ -73,7 +81,10 @@ const ipcMain = createTrustedIpcMain(electronIpcMain, isTrustedAppIpcEvent);
 // one continuous file on disk; main.jsx reads it at capture time and prefers it
 // over the fragile in-page buffer. Everything here is fire-and-forget + try/catch
 // so logging can never crash main.
-const CONTINUOUS_LOG_PATH = path.join(app.getAppPath(), 'Logs', 'renderer-console.continuous.log');
+// An installed app's own folder is one sealed file (app.asar): nothing can be
+// written there, so its logs go to the profile folder.
+const LOGS_ROOT = path.join(app.isPackaged ? app.getPath('userData') : app.getAppPath(), 'Logs');
+const CONTINUOUS_LOG_PATH = path.join(LOGS_ROOT, 'renderer-console.continuous.log');
 const CONTINUOUS_LOG_MAX_BYTES = 5 * 1024 * 1024; // 5MB cap
 const CONTINUOUS_LOG_KEEP_BYTES = 2 * 1024 * 1024; // truncate down to last ~2MB
 let _continuousLogDirReady = false;
@@ -171,17 +182,29 @@ function macDownloadUrl(info) {
   return dmg || `https://github.com/IsaiahCalvo/Survey/releases/tag/v${info?.version}`;
 }
 
-function setupAutoUpdater(win) {
-  if (!autoUpdater) return;
+let autoUpdaterReady = false;
+function setupAutoUpdater() {
+  // Once: on a Mac the window can be closed and opened again, and a second
+  // set of listeners would ask everything twice.
+  if (!autoUpdater || autoUpdaterReady) return;
+  autoUpdaterReady = true;
   if (process.env.NODE_ENV === 'development' || !app.isPackaged) {
     console.log('[updater] dev/unpackaged build — auto-update skipped');
     return;
   }
 
   const send = (channel, payload) => {
+    const win = surveyMainWindow;
     if (win && !win.isDestroyed()) {
       win.webContents.send(channel, payload);
     }
+  };
+  // On the window when there is one, else on its own (a Mac with it closed).
+  const ask = (options) => (surveyMainWindow && !surveyMainWindow.isDestroyed()
+    ? dialog.showMessageBox(surveyMainWindow, options)
+    : dialog.showMessageBox(options));
+  const showProgress = (part) => {
+    try { surveyMainWindow?.setProgressBar(part); } catch { /* window closing */ }
   };
 
   autoUpdater.on('checking-for-update', () => {
@@ -190,12 +213,13 @@ function setupAutoUpdater(win) {
   });
   autoUpdater.on('update-available', async (info) => {
     console.log('[updater] update available:', info.version);
+    updaterManualCheckWindow = null;
     send('updater:status', { state: 'available', version: info.version, notes: info.releaseNotes || null });
     // UX 2026-04-22: show a native prompt so the user sees the offer even if
     // no renderer listener is wired up yet. "Install" downloads then installs;
     // "Later" dismisses until next launch / manual check.
     try {
-      const { response } = await dialog.showMessageBox(win, {
+      const { response } = await ask({
         type: 'info',
         buttons: [MAC_UPDATES_BY_HAND ? 'Download' : 'Install', 'Later'],
         defaultId: 0,
@@ -204,7 +228,7 @@ function setupAutoUpdater(win) {
         message: `A new version (${info.version}) is available.`,
         detail: MAC_UPDATES_BY_HAND
           ? 'Your browser downloads it. Open the file, then drag Survey to Applications.'
-          : 'Download and install it now? The app will restart automatically when done.'
+          : 'Download it now? Survey asks before it restarts to install it.'
       });
       if (response === 0 && MAC_UPDATES_BY_HAND) {
         shell.openExternal(macDownloadUrl(info)).catch((err) => {
@@ -213,6 +237,15 @@ function setupAutoUpdater(win) {
       } else if (response === 0) {
         autoUpdater.downloadUpdate().catch((err) => {
           console.warn('[updater] download failed:', err?.message || err);
+          showProgress(-1);
+          // The person pressed Install and is waiting for it.
+          ask({
+            type: 'info',
+            buttons: ['OK'],
+            title: 'Update not downloaded',
+            message: 'The update could not be downloaded.',
+            detail: 'Survey keeps working as it is. Check your internet connection, then try again with Help > Check for Updates.'
+          }).catch(() => {});
         });
       }
     } catch (dErr) {
@@ -232,7 +265,7 @@ function setupAutoUpdater(win) {
           type: 'info',
           buttons: ['OK'],
           title: 'Up to Date',
-          message: `You're running the latest version (${info.version}).`
+          message: `You're running the latest version (${app.getVersion()}).`
         });
       } catch {}
     }
@@ -242,13 +275,15 @@ function setupAutoUpdater(win) {
     send('updater:status', { state: 'error', error: err?.message || String(err) });
   });
   autoUpdater.on('download-progress', (p) => {
+    showProgress(Math.min(1, (p.percent || 0) / 100));
     send('updater:status', { state: 'downloading', percent: Math.round(p.percent || 0) });
   });
   autoUpdater.on('update-downloaded', async (info) => {
     console.log('[updater] downloaded:', info.version);
+    showProgress(-1);
     send('updater:status', { state: 'downloaded', version: info.version });
     try {
-      const { response } = await dialog.showMessageBox(win, {
+      const { response } = await ask({
         type: 'info',
         buttons: ['Restart now', 'Later'],
         defaultId: 0,
@@ -257,9 +292,7 @@ function setupAutoUpdater(win) {
         message: `Version ${info.version} is ready to install.`,
         detail: 'Restart the app now to finish installing, or close the app later to apply on next launch.'
       });
-      if (response === 0) {
-        autoUpdater.quitAndInstall(false, true);
-      }
+      if (response === 0) await restartToUpdate();
     } catch (dErr) {
       console.warn('[updater] dialog failed:', dErr?.message || dErr);
     }
@@ -268,6 +301,22 @@ function setupAutoUpdater(win) {
   autoUpdater.checkForUpdates().catch((err) => {
     console.warn('[updater] startup check failed:', err?.message || err);
   });
+}
+
+// The updater starts the installer first and quits after, so unsaved work on
+// local files is asked about before any of that.
+async function restartToUpdate() {
+  const win = surveyMainWindow;
+  if (win && !win.isDestroyed()) {
+    if (quitCheckRunning) return false;
+    quitCheckRunning = true;
+    const go = await runQuitCheck(win).catch(() => false);
+    quitCheckRunning = false;
+    if (!go) return false;
+    quitCheckPassed = true;
+  }
+  autoUpdater.quitAndInstall(false, true);
+  return true;
 }
 
 ipcMain.handle('updater:check', async () => {
@@ -294,8 +343,7 @@ ipcMain.handle('updater:download', async () => {
 ipcMain.handle('updater:installNow', async () => {
   if (!autoUpdater) return { ok: false, error: 'updater-unavailable' };
   try {
-    autoUpdater.quitAndInstall(false, true);
-    return { ok: true };
+    return { ok: await restartToUpdate() };
   } catch (err) {
     return { ok: false, error: err?.message || String(err) };
   }
@@ -334,6 +382,74 @@ function sendPdfZoom(win, direction) {
   ).catch(() => {});
 }
 
+// Edit > Undo, Cut and the rest, picked with the mouse. Electron's own rows
+// only reach text boxes, so on a drawing they did nothing. The page gets the
+// key first, as if it had been pressed (undo the last mark, copy the picked
+// one); a key it leaves alone goes to the text box, as before.
+const EDIT_MENU_ITEMS = Object.freeze([
+  { label: 'Undo', accelerator: 'CmdOrCtrl+Z', key: 'z', action: 'undo' },
+  { label: 'Redo', accelerator: process.platform === 'win32' ? 'Ctrl+Y' : 'Shift+CmdOrCtrl+Z', key: 'z', shift: true, action: 'redo' },
+  null,
+  { label: 'Cut', accelerator: 'CmdOrCtrl+X', key: 'x', action: 'cut' },
+  { label: 'Copy', accelerator: 'CmdOrCtrl+C', key: 'c', action: 'copy' },
+  { label: 'Paste', accelerator: 'CmdOrCtrl+V', key: 'v', action: 'paste' },
+  { label: 'Select All', accelerator: 'CmdOrCtrl+A', key: 'a', action: 'selectAll' },
+]);
+
+async function runEditMenuItem(win, { key, shift = false, action }, { fromKeyboard = false } = {}) {
+  if (!win || win.isDestroyed()) return;
+  const contents = win.webContents;
+  let taken = false;
+  // A key press reached the page before it reached the menu (macOS).
+  if (!fromKeyboard) {
+    const init = {
+      key: shift ? key.toUpperCase() : key,
+      code: `Key${key.toUpperCase()}`,
+      shiftKey: shift,
+      [process.platform === 'darwin' ? 'metaKey' : 'ctrlKey']: true,
+      bubbles: true,
+      cancelable: true,
+      composed: true,
+    };
+    taken = await contents.executeJavaScript(
+      `!(document.activeElement || document.body).dispatchEvent(new KeyboardEvent('keydown', ${JSON.stringify(init)}))`,
+      true,
+    ).catch(() => false);
+  }
+  if (taken !== true && !contents.isDestroyed()) contents[action]();
+}
+
+const windowStatePath = () => path.join(app.getPath('userData'), 'window-state.json');
+let windowState = null;
+const windowGround = () => (nativeTheme.shouldUseDarkColors ? '#131315' : '#f4f4f6');
+
+// The title bar and the empty window follow Settings > Appearance. The page's
+// preload says the choice when it loads and when it changes.
+ipcMain.on('appearance:changed', (_event, choice) => {
+  if (!['light', 'dark', 'system'].includes(choice)) return;
+  nativeTheme.themeSource = choice;
+  surveyMainWindow?.setBackgroundColor(windowGround());
+  if (windowState && windowState.appearance !== choice) {
+    windowState = { ...windowState, appearance: choice };
+    writeWindowState(windowStatePath(), windowState);
+  }
+});
+
+function keepWindowPlace(win) {
+  let timer = null;
+  const save = () => {
+    clearTimeout(timer);
+    timer = null;
+    if (win.isDestroyed() || win.isMinimized()) return;
+    windowState = { ...windowState, bounds: win.getNormalBounds(), maximized: win.isMaximized() };
+    writeWindowState(windowStatePath(), windowState);
+  };
+  const later = () => { clearTimeout(timer); timer = setTimeout(save, 400); };
+  for (const name of ['resize', 'move', 'maximize', 'unmaximize']) win.on(name, later);
+  win.on('close', save);
+  win.once('closed', () => clearTimeout(timer));
+}
+
 function createWindow() {
   // Set icon path based on platform and environment
   // Use app.getAppPath() to get the actual app directory, which works in both dev and production
@@ -370,9 +486,14 @@ function createWindow() {
   // In development, __dirname is the src directory
   const preloadPath = path.join(__dirname, 'preload.js');
   
+  windowState = readWindowState(windowStatePath());
+  nativeTheme.themeSource = ['light', 'system'].includes(windowState.appearance) ? windowState.appearance : 'dark';
   const win = new BrowserWindow({
-    width: 1200,
-    height: 800,
+    ...openingBounds(windowState, screen.getAllDisplays().map((display) => display.workArea), {
+      minWidth: MIN_WINDOW_WIDTH, minHeight: MIN_WINDOW_HEIGHT,
+    }),
+    // The page's ground, so the window never flashes white before it draws.
+    backgroundColor: windowGround(),
     // #2354: the layout fits down to 800 x 700 (Home's columns and Preview,
     // and the viewer's left rail down to History and the account button).
     // Below that things overlapped, so the window stops there, as Acrobat and
@@ -393,13 +514,17 @@ function createWindow() {
     },
   });
   surveyMainWindow = win;
+  if (windowState.maximized === true) win.maximize();
+  keepWindowPlace(win);
 
   // #2351: on Windows and Linux, closing the window quits the app. Go through
   // app.quit() first, so the quit asks about unsaved local files and then has
   // the page save, while the window still exists (the same path as File >
   // Quit). Without this the window was gone before before-quit ran.
+  let macCloseAsked = false;
+  let macClosePassed = false;
   win.on('close', (event) => {
-    if (process.platform === 'darwin') return;
+    if (process.platform === 'darwin') { macCloseAsked = !isQuitting; return; }
     if (isQuitting && !quitCheckRunning) return;
     event.preventDefault();
     if (!quitCheckRunning) app.quit();
@@ -410,7 +535,18 @@ function createWindow() {
   // running with its window hidden (tester recheck of #2351). In Electron,
   // preventDefault here means "unload anyway".
   win.webContents.on('will-prevent-unload', (event) => {
-    if (quitCheckPassed) event.preventDefault();
+    if (quitCheckPassed || macClosePassed) { event.preventDefault(); return; }
+    // The red button on a Mac only closes the window. The page's guard held it
+    // without a word: ask, as Quit does, then close.
+    if (!macCloseAsked || quitCheckRunning) return;
+    macCloseAsked = false;
+    quitCheckRunning = true;
+    runQuitCheck(win, 'closing').catch(() => false).then((go) => {
+      quitCheckRunning = false;
+      if (go !== true || win.isDestroyed()) return;
+      macClosePassed = true;
+      win.close();
+    });
   });
 
   // Spelling fixes on right-click in a text box. Survey draws its own menu
@@ -548,16 +684,22 @@ function createWindow() {
     }
   });
 
-  // Handle navigation errors to prevent blank screens
-  win.webContents.on('did-fail-load', (event, errorCode, errorDescription, validatedURL) => {
+  // The sign-in page opens in this window. When it can't be reached the
+  // window went blank with no way back: open the app again and say why.
+  win.webContents.on('did-fail-load', (event, errorCode, errorDescription, validatedURL, isMainFrame) => {
     console.error('Navigation failed:', errorCode, errorDescription, validatedURL);
-    // If it's a network error and we're in production, reload the app
-    if (errorCode === -106 && process.env.NODE_ENV !== 'development') {
-      const distPath = path.join(app.getAppPath(), 'dist', 'index.html');
-      win.loadFile(distPath).catch(err => {
-        console.error('Failed to reload app after navigation error:', err);
-      });
-    }
+    // -3: replaced by another page. file: the app itself, never in a loop.
+    if (!isMainFrame || errorCode === -3 || !/^https:/.test(validatedURL || '') || process.env.NODE_ENV === 'development') return;
+    const distPath = path.join(app.getAppPath(), 'dist', 'index.html');
+    win.loadFile(distPath).then(() => dialog.showMessageBox(win, {
+      type: 'info',
+      buttons: ['OK'],
+      title: 'Sign-in page not opened',
+      message: 'The sign-in page could not be opened.',
+      detail: 'Check your internet connection, then try again.',
+    })).catch(err => {
+      console.error('Failed to reload app after navigation error:', err);
+    });
   });
 
   // Also handle external links (like OAuth providers)
@@ -603,7 +745,7 @@ function createWindow() {
 
   // UX 2026-04-22: wire auto-updater now that the window exists, so the
   // "update available" toast can reach the renderer. No-op in dev mode.
-  setupAutoUpdater(win);
+  setupAutoUpdater();
 }
 
 function createAppMenu() {
@@ -639,6 +781,7 @@ function createAppMenu() {
     try {
       await autoUpdater.checkForUpdates();
     } catch (err) {
+      console.warn('[updater] manual check failed:', err?.message || err);
       updaterManualCheckWindow = null;
       if (win && !win.isDestroyed()) {
         dialog.showMessageBox(win, {
@@ -646,7 +789,7 @@ function createAppMenu() {
           buttons: ['OK'],
           title: 'Update check failed',
           message: 'Could not check for updates.',
-          detail: err?.message || String(err)
+          detail: 'Check your internet connection, then try again.'
         });
       }
     }
@@ -663,8 +806,8 @@ function createAppMenu() {
     dialog.showMessageBox(win, {
       type: 'info',
       buttons: ['OK'],
-      title: `About ${app.getName()}`,
-      message: `${app.getName()} ${app.getVersion()}`,
+      title: 'About Survey',
+      message: `Survey ${app.getVersion()}`,
       detail:
         `Platform: ${platformLabel}\n` +
         `Electron: ${process.versions.electron}\n` +
@@ -799,13 +942,14 @@ function createAppMenu() {
     {
       label: 'Edit',
       submenu: [
-        { role: 'undo' },
-        { role: 'redo' },
-        { type: 'separator' },
-        { role: 'cut' },
-        { role: 'copy' },
-        { role: 'paste' },
-        { role: 'selectAll' }
+        ...EDIT_MENU_ITEMS.map((item) => (item ? {
+          label: item.label,
+          accelerator: item.accelerator,
+          registerAccelerator: false, // the page has the keys (Windows, Linux)
+          click: (_menuItem, _window, event) => runEditMenuItem(getTargetWindow(), item, {
+            fromKeyboard: event?.triggeredByAccelerator === true,
+          }),
+        } : { type: 'separator' })),
       ]
     },
     {
@@ -871,7 +1015,7 @@ function createAppMenu() {
         },
         { type: 'separator' },
         {
-          label: `About ${app.getName()}`,
+          label: 'About Survey',
           click: showAboutDialog
         },
         {
@@ -1750,12 +1894,7 @@ ipcMain.handle('logs:saveSnapshot', async (event, payload = {}) => {
   try {
     const startedAt = Date.now();
     const { consoleText = '', network = [], summary = {}, extraFiles = [] } = payload;
-    // app.getAppPath() returns the project root in dev (where electron-main.js lives)
-    // and the asar root in packaged builds. We anchor Logs to the project root so
-    // dev sessions write where the user expects; packaged builds will write inside
-    // the resources path which is fine for capture purposes.
-    const projectRoot = app.getAppPath();
-    const logsRoot = path.join(projectRoot, 'Logs');
+    const logsRoot = LOGS_ROOT;
     await fs.promises.mkdir(logsRoot, { recursive: true });
 
     const now = new Date();
@@ -1964,16 +2103,17 @@ function askPageForQuit(win, channel, timeoutMs, payload = {}) {
   });
 }
 
-async function runQuitCheck(win) {
+// Resolves 'nothing' when no file is unsaved, else true to go on, false to stay.
+async function runQuitCheck(win, doing = 'quitting') {
   // An older page that doesn't answer: nothing to ask about, quit as before.
   const listed = await askPageForQuit(win, 'app:quitListUnsaved', 1500);
   const names = Array.isArray(listed?.names)
     ? listed.names.filter((name) => typeof name === 'string' && name).slice(0, 20)
     : [];
-  if (names.length === 0) return true;
+  if (names.length === 0) return 'nothing';
   const kept = new Set(Array.isArray(listed?.keptInSurvey) ? listed.keptInSurvey : []);
   if (!win.isVisible()) win.show();
-  const { response } = await dialog.showMessageBox(win, quitPromptFor(names, kept));
+  const { response } = await dialog.showMessageBox(win, quitPromptFor(names, kept, doing));
   if (response === 2) return false;
   // Save writes each file (the same as Ctrl+S); Don't Save drops the marks.
   // No answer from the page, or a failed save, keeps the app open.
@@ -1994,7 +2134,7 @@ function quitDontSaveWords(names, kept) {
   return `If you don't save, changes to ${lost.map((name) => `"${name}"`).join(', ')} are lost. The others keep their marks in Survey.`;
 }
 
-function quitPromptFor(names, kept = new Set()) {
+function quitPromptFor(names, kept = new Set(), doing = 'quitting') {
   const one = names.length === 1;
   return {
     type: 'warning',
@@ -2003,8 +2143,8 @@ function quitPromptFor(names, kept = new Set()) {
     cancelId: 2,
     noLink: true,
     message: one
-      ? `Save changes to "${names[0]}" before quitting?`
-      : `Save changes to ${names.length} documents before quitting?`,
+      ? `Save changes to "${names[0]}" before ${doing}?`
+      : `Save changes to ${names.length} documents before ${doing}?`,
     detail: `${one ? '' : `${names.join('\n')}\n\n`}${quitDontSaveWords(names, kept)}`,
   };
 }
@@ -2037,9 +2177,31 @@ let isQuitting = false;
 let quitAttempt = 0;
 
 app.whenReady().then(() => {
+  if (!isFirstCopy) return;
   createWindow();
   createAppMenu();
 });
+
+function showMainWindow() {
+  const win = surveyMainWindow;
+  if (!win || win.isDestroyed()) { createWindow(); return; }
+  if (win.isMinimized()) win.restore();
+  win.show();
+  win.focus();
+}
+
+// Survey was started again while it is open (see isFirstCopy). While it is
+// still saving on its way out, it opens again once it has quit.
+let reopenAfterQuit = false;
+app.on('second-instance', () => {
+  if (!app.isReady()) return;
+  if (isQuitting && !quitCheckRunning) reopenAfterQuit = true;
+  else showMainWindow();
+});
+app.on('will-quit', () => { if (reopenAfterQuit) app.relaunch(); });
+// macOS keeps the app running with its window closed; a click on its Dock
+// icon opens the window again.
+app.on('activate', () => { if (app.isReady() && !surveyMainWindow) showMainWindow(); });
 
 app.on('before-quit', (event) => {
   if (!isQuitting) {
@@ -2096,6 +2258,7 @@ ipcMain.on('app:saveComplete', (event, result) => {
     // A failed local save in ANY tab cancels this quit. Other tabs reporting
     // success cannot undo it, and old timeout callbacks cannot quit a retry.
     isQuitting = false;
+    reopenAfterQuit = false;
     quitAttempt++;
     console.warn('Quit canceled: local document changes could not be saved.');
     // #2351: a window hidden by its close button comes back, so the person

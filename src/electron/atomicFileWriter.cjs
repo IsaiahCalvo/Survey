@@ -26,7 +26,9 @@ function createAtomicFileWriter({ filesystem = fs, platform = process.platform }
     let ownsTemporary = false;
     let replaced = false;
     try {
-      let mode = 0o600;
+      // A new file gets the computer's usual rights (its umask applies), so a
+      // PDF exported into a shared folder opens for everyone who shares it.
+      let mode = 0o666;
       try {
         mode = (await filesystem.stat(target)).mode & 0o777;
         // Replacing by rename would get past a read-only file, since only the

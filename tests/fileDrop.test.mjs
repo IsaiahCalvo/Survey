@@ -191,7 +191,7 @@ test('wiring: drops reuse the Upload button path, never a second one', () => {
   assert.match(core, /createSupabaseDocument\(/);
   // Row first, at its own object <user>/<row id>.pdf (#812), then the bytes go there.
   assert.match(core, /file_path: ownDocumentObjectPath\(user\.id, newDocId\)/);
-  assert.match(core, /uploadToStorage\(file, projectId \|\| 'general', undefined, contentSha, \{ objectPath: resolvedDoc\.file_path \}\)/);
+  assert.match(core, /uploadToStorage\(file, projectId \|\| 'general', undefined, contentSha, \{ objectPath: resolvedDoc\.file_path, opened: openedBeforeStored \}\)/);
 
   const appShell = read('src/AppShell.jsx');
   assert.match(appShell, /enabled: Boolean\(isViewerVisible && !isNarrowShell\)/, 'viewer drop is desktop only');

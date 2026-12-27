@@ -953,12 +953,14 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
       return undefined;
     }
     const unsubscribe = window.electronAPI.onOpenPdfMenu(() => {
-      handleUploadClick();
+      // Through the ref: this listener lives as long as Home, and the first
+      // draw has nobody signed in yet, so the plain function kept the file as
+      // a guest's, on this device only.
+      handleUploadClickRef.current?.();
     });
     return () => {
       if (typeof unsubscribe === 'function') unsubscribe();
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   // An open document's file changed in another app and the person chose to
@@ -1207,7 +1209,7 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
           setActiveUploads((count) => count + 1);
           try {
             perfUpload.mark(file.name, 'Starting cloud upload');
-            await storeUploadedBytes(() => uploadToStorage(file, projectId || 'general', undefined, contentSha, { objectPath: resolvedDoc.file_path }), { keepTrying: openAfterUpload });
+            await storeUploadedBytes(() => uploadToStorage(file, projectId || 'general', undefined, contentSha, { objectPath: resolvedDoc.file_path, opened: openAfterUpload }), { keepTrying: openAfterUpload });
             perfUpload.mark(file.name, 'Cloud upload complete');
 
             // "Upload as new version": archive the replaced copy only now that
@@ -1476,7 +1478,7 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
     const stored = (async () => {
       setActiveUploads((count) => count + 1);
       try {
-        await storeUploadedBytes(() => uploadToStorage(file, projectId || 'general', undefined, contentSha, { objectPath: resolvedDoc.file_path }), { keepTrying: openedBeforeStored });
+        await storeUploadedBytes(() => uploadToStorage(file, projectId || 'general', undefined, contentSha, { objectPath: resolvedDoc.file_path, opened: openedBeforeStored }), { keepTrying: openedBeforeStored });
 
         // "Upload as new version": archive the replaced copy only now that
         // the new bytes are DURABLE in storage — a failed upload must never

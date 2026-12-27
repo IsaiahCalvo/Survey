@@ -146,7 +146,10 @@ test('the zoom rows say what the zoom keys do', () => {
   // The desktop app catches Cmd/Ctrl + = - 0 before the page sees them and
   // forwards them; its 0 must land on the same Fit page as the browser's.
   assert.match(SRC.electron, /input\.key === '0'/);
-  assert.match(SRC.viewer, /direction === 'reset'\) zoomControllerRef\.current\?\.setMode\(ZOOM_MODES\.FIT_PAGE\)/);
+  const forwarded = SRC.viewer.slice(SRC.viewer.indexOf('const handlePdfZoom = (e) => {')).slice(0, 1400);
+  assert.match(forwarded, /direction === 'reset'\) \{[\s\S]*?handleZoomModeSelectRef\.current\(ZOOM_MODES\.FIT_PAGE\)/);
+  // Every open tab hears the event; only the front one may zoom.
+  assert.match(forwarded, /if \(isInTabBehind\(pdfjsWrapperRef\.current\)\) return;/);
 });
 
 // ---------------------------------------------------------------------------
