@@ -289,7 +289,7 @@ export default function PdfToolsDialog({ open, onClose, sources = [], others = [
           <>
             <label className="pdft-field"><span className="pdft-label">Password</span><input className="pdft-input" type="password" autoComplete="new-password" value={opts.password || ''} onChange={(e) => set('password', e.target.value)} /></label>
             <label className="pdft-field"><span className="pdft-label">Type it again</span><input className="pdft-input" type="password" autoComplete="new-password" value={opts.again || ''} onChange={(e) => set('again', e.target.value)} /></label>
-            <p className="pdft-help">The locked copy downloads to this device. Survey can't show locked documents, so it isn't added to the project.</p>
+            <p className="pdft-help">The locked copy downloads to this device. It isn't added to your documents.</p>
           </>
         );
       default:
