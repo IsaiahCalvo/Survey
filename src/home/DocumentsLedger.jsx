@@ -381,7 +381,7 @@ export default function DocumentsLedger({
     showToast(`Getting ${countLabel(files.length, 'file')} ready to download…`, 'info');
     try {
       const { downloadDocumentsZip } = await import('./homeBulkDownload.js');
-      const result = await downloadDocumentsZip({ client: supabase, documents: files, download: downloadDocument });
+      const result = await downloadDocumentsZip({ client: supabase, user, documents: files, download: downloadDocument });
       if (!result.count) showToast('Survey could not download those files. Try again.', 'error');
       else if (result.left.length) showToast(`Downloaded ${countLabel(result.count, 'file')}. ${countLabel(result.left.length, 'file')} could not be added.`, 'warn');
       else if (result.saved) showToast(`Downloaded ${countLabel(result.count, 'file')}`, 'success');
@@ -2009,7 +2009,7 @@ export default function DocumentsLedger({
                 ))}
                 {onPdfTools && (
                   <button type="button" className="hub-menu__item" {...cloudActionProps(() => onPdfTools(selectedRaw, 'merge'))}>
-                    <Icon name="copy" size={15} color="var(--ink-200)" />Merge into one PDF
+                    <Icon name="pages" size={15} color="var(--ink-200)" />Merge into one PDF
                   </button>
                 )}
                 <button type="button" className="hub-menu__item" aria-disabled={selectionBlock('share') ? true : undefined} {...tip(selectionBlock('share') || '', 'above')} onClick={() => activateOrExplain(selectionBlock('share'), () => onShare && onShare(selectedRaw))}>

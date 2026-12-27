@@ -77,3 +77,12 @@ test('Home says Making, then Downloaded, and the viewer is not asked', () => {
   assert.match(dashboard, /homeDownloadGateRef\.current\.takes\(doc\)\) \{ void downloadFromHome\(doc\); return; \}/);
   assert.doesNotMatch(read('src/AppShell.jsx'), /HOME_DOWNLOAD_EVENT/);
 });
+
+test('a zip of several names the person on their marks, as one download does', async () => {
+  const { ownMarkAuthor } = await import('../src/home/homeDownloadRun.js');
+  const mine = ownMarkAuthor({ id: 'u', email: 'a@b.c', user_metadata: { full_name: 'Ann Lee' } });
+  assert.equal(mine({ data: { authorId: 'u' } }), 'Ann Lee');
+  assert.equal(mine({ data: { authorId: 'other' } }), null);
+  assert.match(read('src/home/homeBulkDownload.js'), /withStoredMarks\(client, doc\.id, bytes, \{ authorNameFor: ownMarkAuthor\(user\) \}\)/);
+  assert.match(read('src/home/projectExportRun.js'), /withMarksFrom\(doc, documentId, bytes, options\)/);
+});

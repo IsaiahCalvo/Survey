@@ -78,20 +78,23 @@ async function readMarks(documentId, actorUserId, client) {
   return doc;
 }
 
+/** The person's own marks carry their name, as in the viewer's export. */
+export function ownMarkAuthor(user) {
+  const own = user?.user_metadata?.full_name || user?.email || null;
+  return (obj) => {
+    const id = getAnnotationAuthorId(obj) || getAnnotationAuthorId(obj?.data?.legacyCallout) || getAnnotationAuthorId(obj?.originalCallout);
+    return id && user?.id && String(id) === String(user.id) ? own : null;
+  };
+}
+
 /** Makes the PDF and hands it over. -> { canceled, fileName } */
 export async function downloadHomeDocument({ client, user, document: doc, download, deliver = null, marks = readMarks }) {
   const bytes = await storedPdf(doc, download);
   const { withMarksFrom } = await import('./projectExportRun.js');
-  const own = user?.user_metadata?.full_name || user?.email || null;
-  // The person's own marks carry their name, as in the viewer's export.
-  const authorNameFor = (obj) => {
-    const id = getAnnotationAuthorId(obj) || getAnnotationAuthorId(obj?.data?.legacyCallout) || getAnnotationAuthorId(obj?.originalCallout);
-    return id && user?.id && String(id) === String(user.id) ? own : null;
-  };
   let out = bytes;
   const store = await marks(doc.id, user?.id, client);
   try {
-    out = await withMarksFrom(store, doc.id, bytes, { authorNameFor });
+    out = await withMarksFrom(store, doc.id, bytes, { authorNameFor: ownMarkAuthor(user) });
   } finally {
     try { store.destroy(); } catch { /* */ }
   }

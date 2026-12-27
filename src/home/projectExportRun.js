@@ -73,11 +73,11 @@ async function pageSizesOf(bytes) {
 }
 
 /** The file with its marks, or its stored bytes when it has none. */
-export async function withStoredMarks(client, documentId, bytes) {
+export async function withStoredMarks(client, documentId, bytes, options = {}) {
   const { loadStoredAnnotationDoc } = await import('../services/documentVersionMarks.js');
   const doc = await loadStoredAnnotationDoc(client, documentId, { complete: true });
   try {
-    return await withMarksFrom(doc, documentId, bytes);
+    return await withMarksFrom(doc, documentId, bytes, options);
   } finally {
     try { doc.destroy(); } catch { /* */ }
   }
