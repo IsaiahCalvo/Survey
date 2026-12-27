@@ -558,7 +558,7 @@ export default function AccessManagementModal({ open, onClose, kind = 'document'
 
           <div style={{ padding: '12px 16px', borderTop: `1px solid ${C.rule}`, background: C.deep, display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
             <span style={{ fontSize: 11, color: C.muted, letterSpacing: 0, fontWeight: 600 }}>
-              {shownMembers.length} member{shownMembers.length === 1 ? '' : 's'} · {emailPending.length} pending · {linkCount} share link{linkCount === 1 ? '' : 's'}
+              {shownMembers.length + viaProject.length} member{shownMembers.length + viaProject.length === 1 ? '' : 's'} · {emailPending.length} pending · {linkCount} share link{linkCount === 1 ? '' : 's'}
             </span>
             <button onClick={onClose} className="hub-btn">Done</button>
           </div>
