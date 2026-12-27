@@ -201,16 +201,17 @@ export async function withMarksFrom(doc, documentId, storedBytes, { authorNameFo
 }
 
 async function addComments(zip, client, files, taken, failed, isCancelled) {
-  const [{ listCommentPeople, listMarkComments, personLabel }, { commentsCsv }] = await Promise.all([
+  const [{ listCommentPeople, listMarkComments, personLabel }, { commentsCsv }, { placeComments }] = await Promise.all([
     import('../services/markComments.js'),
     import('../utils/exportFilters.js'),
+    import('../utils/commentSheets.js'),
   ]);
   let added = 0;
   for (const file of files) {
     if (isCancelled()) break;
     const name = file.path.slice(file.path.indexOf('/') + 1);
     let comments;
-    try { comments = await listMarkComments(client, file.documentId); }
+    try { comments = placeComments(await listMarkComments(client, file.documentId)); }
     catch { failed.push(`${name} (comments unavailable)`); continue; }
     if (!comments.some((c) => c && !c.deletedAt)) continue;
     let people = [];

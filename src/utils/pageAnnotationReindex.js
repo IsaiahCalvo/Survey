@@ -162,6 +162,8 @@ const baseRemap = (model, mapPage) => ({
   bookmarks: remapBookmarks(model.bookmarks, mapPage),
   spaces: remapSpaces(model.spaces, mapPage),
   regionOverlayDisabled: remapRegionOverlay(model.regionOverlayDisabled, mapPage),
+  // Comments of a document whose pages have no list (utils/commentSheets.js).
+  ...(model.pageComments ? { pageComments: remapIdKeyed(model.pageComments, mapPage) } : {}),
 });
 
 const replaceRegionId = (value, regionIds) => {
@@ -287,7 +289,7 @@ function reinstatePageSlice(next, source, sourcePage, targetPage) {
     page.objects = (page.objects || []).map((object) => remapPageFields(object, toTarget));
     next.annotationsByPage[targetPage] = page;
   }
-  for (const key of ['surveyMarkers', 'annotations']) {
+  for (const key of ['surveyMarkers', 'annotations', ...(next.pageComments ? ['pageComments'] : [])]) {
     for (const [id, value] of Object.entries(source[key] || {})) {
       if (asPage(value?.pageNumber ?? value?.pageId ?? value?.page) !== sourcePage) continue;
       next[key][id] = remapPageFields(clone(value), toTarget);

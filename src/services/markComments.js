@@ -39,6 +39,10 @@ export function mapCommentRow(row) {
     threadId: row.thread_id || null,
     markId: row.mark_id || null,
     pageNumber: Number(row.page_number) || 1,
+    // Its sheet (utils/commentSheets.js); savedPage is the number in the row.
+    savedPage: Number(row.page_number) || 1,
+    sheetKey: row.sheet_key || null,
+    sheetGone: row.sheet_gone === true,
     authorId: row.author_id || null,
     body: row.body || '',
     mentions: Array.isArray(row.mentions) ? row.mentions : [],
@@ -59,14 +63,17 @@ export function mapCommentRow(row) {
   };
 }
 
+const COMMENT_COLUMNS = 'id, document_id, thread_id, mark_id, page_number, author_id, body, mentions, created_at, edited_at, deleted_at, pin_x, pin_y, pin_kind, pin_status, pin_number, resolved_at, resolved_by';
+
 export async function listMarkComments(client, documentId) {
   // A file kept on this device with no account is not on the server.
   if (!documentId || isDeviceDocumentId(documentId)) return [];
   // Page by id past PostgREST's row cap, then sort oldest first for display.
-  const { data, error } = await readLibraryRows(() => client
-    .from('mark_comments')
-    .select('id, document_id, thread_id, mark_id, page_number, author_id, body, mentions, created_at, edited_at, deleted_at, pin_x, pin_y, pin_kind, pin_status, pin_number, resolved_at, resolved_by')
-    .eq('document_id', documentId));
+  const read = (columns) => readLibraryRows(() => client
+    .from('mark_comments').select(columns).eq('document_id', documentId));
+  let { data, error } = await read(`${COMMENT_COLUMNS}, sheet_key, sheet_gone`);
+  // A server without the sheet columns yet: the page numbers still work.
+  if (error?.code === '42703') ({ data, error } = await read(COMMENT_COLUMNS));
   if (error) throw new Error(error.message || 'Could not read the comments');
   return [...data]
     .sort((a, b) => (Date.parse(a.created_at) || 0) - (Date.parse(b.created_at) || 0) || String(a.id).localeCompare(String(b.id)))
@@ -120,6 +127,21 @@ export async function updatePagePin(client, { commentId, pageNumber = null, x = 
     p_y: y,
     p_status: status,
   }), 'Could not change the pin');
+}
+
+/**
+ * Tell the database which sheet each comment is on (utils/commentSheets.js).
+ * Never throws: the rows on screen are already placed, and the next open or
+ * page change says it again.
+ */
+export async function saveCommentSheets(client, documentId, { sheets = null, keys = {}, pages = {} }) {
+  if (!documentId || isDeviceDocumentId(documentId)) return;
+  try {
+    const { error } = await client.rpc('place_mark_comments', { p_document_id: documentId, p_sheets: sheets, p_keys: keys, p_pages: pages });
+    if (error) console.warn('[comments] sheets not saved', error.message || error);
+  } catch (err) {
+    console.warn('[comments] sheets not saved', err?.message || err);
+  }
 }
 
 /** Resolve a thread (its first comment) or reopen it. */

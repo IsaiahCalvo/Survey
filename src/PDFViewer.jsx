@@ -473,6 +473,8 @@ import { readDefaultMeasureScale, saveDefaultMeasureScale, withDefaultMeasureSca
 import PagePinsLayer from './components/pins/PagePinsLayer.jsx';
 import { PinToolButton } from './components/pins/PinControls.jsx';
 import { ARM_PAGE_COMMENT_EVENT, setPagePinsState } from './services/pagePinsStore.js';
+import { moveCommentPages, placeDocumentComments, setCommentSheets, shownCommentPages } from './services/commentSheets.js';
+import { commentPageMoves, commentSheetKeys } from './utils/commentSheets.js';
 import { LINK_EDIT_EVENT, applyLinkEdit, selectedLinkOf } from './utils/linkTool.js';
 import { NOTE_EDIT_EVENT, applyNoteEdit, selectedNoteOf } from './utils/stickyNote.js';
 import { applyHatch, hatchPatternOf, hatchShapeKind } from './utils/hatchFill.js';
@@ -15870,7 +15872,16 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
     spaces: spacesRef.current || [],
     regionOverlayDisabled: regionOverlayDisabled || new Map(),
   };
-  const getPageStructureState = useCallback(() => pageStructureStateRef.current, []);
+  const getPageStructureState = useCallback(() => {
+    const state = pageStructureStateRef.current;
+    // Without a page list the comments move by page number, like the marks
+    // (with one, they follow their sheet's key: utils/commentSheets.js).
+    if (state && !state.pageComments && !pageRecordsModeRef.current?.()) {
+      state.pageComments = shownCommentPages(pageOpSyncRef.current?.pdfFile?.id);
+    }
+    return state;
+  }, []);
+  const pageRecordsModeRef = useRef(null);
   // Page changes in two windows (Nightly 'page-op-sync', utils/pageOpSync.js):
   // `writer` names this viewer (not getClientId(), which tabs share).
   const pageOpSyncRef = useRef(null);
@@ -15929,6 +15940,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
     const rec = pageRecordsRef.current;
     return Boolean((rec.on || rec.inUse) && pagePresentationMetaSetRef.current && pageRecordsBase());
   }, [pageRecordsBase]);
+  pageRecordsModeRef.current = pageRecordsMode;
   const shownPageRecords = useCallback(() => {
     const loaded = pageRecordsBase();
     return loaded ? pageViewRecords(loaded.doc) : null;
@@ -16068,6 +16080,14 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
     });
   }, [markPageViewFileCurrent, onUpdatePDFFile, tabId]);
   const commitPageStructureState = useCallback((next, operation, step = null) => {
+    if (next.pageComments && !pageRecordsMode()) {
+      const documentId = pageOpSyncRef.current.pdfFile?.id;
+      const pages = commentPageMoves(getPageStructureState()?.pageComments, next.pageComments);
+      if (documentId && Object.keys(pages).length) {
+        moveCommentPages(documentId, pages);
+        import('./services/markComments.js').then(({ saveCommentSheets }) => saveCommentSheets(supabase, documentId, { pages }));
+      }
+    }
     pageStructureStateRef.current = next;
     annotationsByPageRef.current = next.annotationsByPage;
     surveyMarkersRef.current = next.surveyMarkers;
@@ -16141,6 +16161,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
     activeSpaceId,
     clearAnnotationSelectionForContextChange,
     dropHistoryAfterPageChange,
+    getPageStructureState,
     numPages,
     pageRecordsMode,
     pdfId,
@@ -23737,6 +23758,20 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
     && canRestoreFromHistory ? excelSyncMetaSet : null;
   pagePresentationMetaGetRef.current = normalAnnotationHydration?.ready
     && normalAnnotationHydration.documentId === pdfFile?.id ? excelSyncMetaGet : null;
+  // The comments show on the page their sheet has now (utils/commentSheets.js).
+  const commentDocumentId = pdfFile?.id || null;
+  const pagesSettled = Boolean(normalAnnotationHydration?.ready && normalAnnotationHydration.documentId === commentDocumentId);
+  useLayoutEffect(() => {
+    if (!commentDocumentId || !pdfDoc) return;
+    const sha = pageRecordsBase() ? pageRecordsRef.current.loadedSha.get(getPageViewBase(pdfDoc)) : null;
+    setCommentSheets(commentDocumentId, {
+      keys: commentSheetKeys(pageViewRecords(pdfDoc), sha),
+      settled: pagesSettled,
+      canComment: Boolean(canWriteComments),
+      canEdit: Boolean(canRestoreFromHistory),
+    });
+  }, [commentDocumentId, pdfDoc, pagesSettled, pageRecordsBase, canWriteComments, canRestoreFromHistory]);
+  useEffect(() => () => setCommentSheets(commentDocumentId, null), [commentDocumentId]);
   useEffect(() => {
     if (!normalAnnotationHydration?.ready || normalAnnotationHydration.documentId !== pdfFile?.id) return undefined;
     const apply = (value) => { if (value != null) setPageTransformations(normalizePagePresentations(value)); };
@@ -26212,7 +26247,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
       const { listCommentPeople, listMarkComments } = await import('./services/markComments.js');
       [people, comments] = await Promise.all([
         listCommentPeople(supabase, pdfFile.id).catch(() => []),
-        listMarkComments(supabase, pdfFile.id).catch(() => []),
+        listMarkComments(supabase, pdfFile.id).then((list) => placeDocumentComments(pdfFile.id, list)).catch(() => []),
       ]);
     }
     const nameOf = (id) => {
@@ -26240,7 +26275,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
     ]);
     const [people, comments] = await Promise.all([
       listCommentPeople(supabase, pdfFile.id).catch(() => []),
-      listMarkComments(supabase, pdfFile.id),
+      listMarkComments(supabase, pdfFile.id).then((list) => placeDocumentComments(pdfFile.id, list)),
     ]);
     const name = pdfDisplayNameRef.current || pdfFile.name;
     const csv = filters.commentsCsv(comments, {
