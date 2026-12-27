@@ -3714,8 +3714,9 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
   const [strokeWidth, setStrokeWidth] = useState(3);
   const [cloudIntensity, setCloudIntensity] = useState(2);
   // The Aa row's style for the next new mark, kept per tool: a new text box
-  // starts plain and a new callout starts bold, as each did before the text
-  // tool honoured the Aa row; a change on one tool's row stays with that tool.
+  // starts plain and a new callout starts bold on a phone and Arial 14 plain on
+  // a computer, as each has always been drawn, so the row shows what comes out;
+  // a change on one tool's row stays with that tool.
   const [textStyleDefaultsByTool, setTextStyleDefaultsByTool] = useState(() => {
     const base = {
       fontColor: '#1e293b',
@@ -3728,7 +3729,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
       textAlign: 'left',
       verticalAlign: 'top',
     };
-    return { text: { ...base, fontColor: NEW_TEXT_BOX_FONT_COLOR, bold: false }, callout: base };
+    return { text: { ...base, fontColor: NEW_TEXT_BOX_FONT_COLOR, bold: false }, callout: mobileMode ? base : { ...base, fontFamily: 'Arial', fontSize: 14, bold: false } };
   });
   const textStyleTool = activeTool === 'callout' ? 'callout' : 'text';
   const textStyleDefaults = textStyleDefaultsByTool[textStyleTool];
@@ -14068,16 +14069,16 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
         ...(newMarkStyle.lineBorderStyle === 'cloud'
           ? { cloudIntensity: Math.max(1, Number(newMarkStyle.cloudIntensity) || 2) }
           : {}),
-        ...(mobileMode ? {
-          fontColor: textStyleDefaultsByTool.callout.fontColor,
-          fontFamily: textStyleDefaultsByTool.callout.fontFamily,
-          fontSize: textStyleDefaultsByTool.callout.fontSize,
-          bold: textStyleDefaultsByTool.callout.bold,
-          italic: textStyleDefaultsByTool.callout.italic,
-          underline: textStyleDefaultsByTool.callout.underline,
-          strikethrough: textStyleDefaultsByTool.callout.strike,
-          textAlign: textStyleDefaultsByTool.callout.textAlign,
-        } : {}),
+        // The Aa row of the armed Callout tool. It was read on phones only, so
+        // on a computer a size or colour set there never reached the callout.
+        fontColor: textStyleDefaultsByTool.callout.fontColor,
+        fontFamily: textStyleDefaultsByTool.callout.fontFamily,
+        fontSize: textStyleDefaultsByTool.callout.fontSize,
+        bold: textStyleDefaultsByTool.callout.bold,
+        italic: textStyleDefaultsByTool.callout.italic,
+        underline: textStyleDefaultsByTool.callout.underline,
+        strikethrough: textStyleDefaultsByTool.callout.strike,
+        textAlign: textStyleDefaultsByTool.callout.textAlign,
       },
     };
     // UX: flag this callout for auto-edit-mode entry once the commit lands —
@@ -14101,7 +14102,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
       source: 'callout:create',
       action: 'callout-create',
     });
-  }, [commitCalloutMutation, newMarkStyle.strokeColor, newMarkStyle.strokeOpacity, newMarkStyle.fillColor, newMarkStyle.fillOpacity, mobileMode, newMarkStyle.strokeWidth, newMarkStyle.arrowheadStyle, newMarkStyle.lineBorderStyle, newMarkStyle.cloudIntensity, textStyleDefaultsByTool.callout, user?.id]);
+  }, [commitCalloutMutation, newMarkStyle.strokeColor, newMarkStyle.strokeOpacity, newMarkStyle.fillColor, newMarkStyle.fillOpacity, newMarkStyle.strokeWidth, newMarkStyle.arrowheadStyle, newMarkStyle.lineBorderStyle, newMarkStyle.cloudIntensity, textStyleDefaultsByTool.callout, user?.id]);
 
   // UX: Phase 14 CALL-10 (drag MVP) — pointerup commit for a callout drag.
   // Called from useSVGInteraction's 'callout-part' drag mode on pointerup
