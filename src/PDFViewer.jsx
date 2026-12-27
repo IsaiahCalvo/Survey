@@ -330,7 +330,7 @@ import { getActivePageRegionId, getPageAnnotationVisibilityState, isAnnotationVi
 // KAL-88 — shared creation scope stamp (Decision 11 companion); used by the
 // counter drop so counters scope exactly like pen/shape/text creations.
 import { applyScope as applyAnnotationCreationScope, applyPasteScope, buildBoundaryShapeCommitJSON, buildLineCommitJSON, buildPolyShapeCommitJSON, composeAnnotationColor, isTapeMark, toggleTapeRevealed } from './utils/annotationCreationCommit';
-import { dashForLineStyle, isDashLineStyle, pickedLineStyleData } from './utils/lineStyleOptions.js';
+import { dashForLineStyle, isDashLineStyle, pickedLineStyleData, readLastLineStyle, writeLastLineStyle } from './utils/lineStyleOptions.js';
 import { createCallout as makeCalloutDraft, defaultCalloutStyle } from './components/Callout/types';
 import { shouldAutoSelectAfterCommit } from './utils/autoSelectAfterCommit';
 import { isSurveyScopedHistoryEvent, resolveHistoryEntryContext } from './utils/historyContextRestore';
@@ -4254,7 +4254,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
   const [arrowBothEnds, setArrowBothEnds] = useState(() => {
     try { return localStorage.getItem('arrowBothEnds') === '1'; } catch { return false; }
   });
-  const [lineBorderStyle, setLineBorderStyle] = useState('solid');
+  const [lineBorderStyle, setLineBorderStyle] = useState(() => readLastLineStyle());
   // UX 2026-09-09: while the Cloud border style is armed on a cloud-capable
   // tool, the LINE paint (colour / opacity / width) lives under the 'cloud'
   // tool preference (studio defaults: 2.5-unit #c42747, see useDatabase.js)
@@ -4263,6 +4263,9 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
   // A ref (assigned on render) keeps the key helper stable for the paint
   // handlers below.
   const lineBorderStyleRef = useRef(lineBorderStyle);
+  // True while the line style in the bar came from a mark picked with Select
+  // or Pan; the next drawing tool then goes back to its own (below).
+  const lineStyleFromPickRef = useRef(false);
   lineBorderStyleRef.current = lineBorderStyle;
   const paintPreferenceKey = (tool) => (
     lineBorderStyleRef.current === 'cloud' && toolSupportsCloudBorderStyle(tool) ? 'cloud' : tool
@@ -5331,7 +5334,10 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
         setStrokeWidthInputValue(nextWidthInputValue);
       }
     }
-    if (values.lineStyle) setLineBorderStyle(values.lineStyle);
+    if (values.lineStyle) {
+      setLineBorderStyle(values.lineStyle);
+      if (activeToolRef.current === 'select' || activeToolRef.current === 'pan') lineStyleFromPickRef.current = true;
+    }
     if (values.cloudIntensity != null) setCloudIntensity(values.cloudIntensity);
     if (values.arrowheadStyle) setArrowheadStyle(values.arrowheadStyle);
     if (values.arrowBothEnds != null) setArrowBothEnds(Boolean(values.arrowBothEnds));
@@ -9310,6 +9316,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
     // Always set it: the ref holds the last render's style, and a pin left a
     // moment ago may have just put another one back (Cloud after a cloud pin).
     if (style.lineStyle) {
+      lineStyleFromPickRef.current = false;
       io.lineBorderStyle = style.lineStyle;
       setLineBorderStyle(style.lineStyle);
     }
@@ -10119,8 +10126,22 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [activeTool]);
 
+  // A picked mark's line style never becomes the next tool's, as its colour and
+  // width never do: draw a box after looking at a dotted one and it is the
+  // tool's own style again.
+  useEffect(() => {
+    if (activeTool === 'select' || activeTool === 'pan' || !lineStyleFromPickRef.current) return;
+    lineStyleFromPickRef.current = false;
+    if (lineBorderStyleRef.current !== 'cloud') setLineBorderStyle(readLastLineStyle());
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [activeTool]);
+
   const handleLineBorderStyleChange = useCallback((next) => {
     setLineBorderStyle(next);
+    // A drawing tool's own choice is kept for next time; a style given to a
+    // mark picked with Select is not.
+    if (activeToolRef.current === 'select' || activeToolRef.current === 'pan') lineStyleFromPickRef.current = true;
+    else writeLastLineStyle(next);
     // UX (2026-07-17, callout line style): a selected callout takes the Style
     // picker too — patch style.lineStyle through the undoable callout patch
     // path (same route as the arrowhead picker). 'cloud' is never offered for
