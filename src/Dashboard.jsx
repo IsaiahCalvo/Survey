@@ -44,7 +44,7 @@ import { checkPickedPdfs, createProjectOutcomeNote, hasPdfHeader, isDamagedPdfEr
 import { DOCUMENT_VERSIONS_CHANGED_EVENT, supersedeDocument } from './services/documentVersionService.js';
 import { isNetworkFailure } from './services/offlineDocuments.js';
 import { uploadUntilStored } from './services/uploadUntilStored.js';
-import { isModuleLoadFailure } from './utils/exportFailureMessage.js';
+import { exportFailureMessage, isModuleLoadFailure } from './utils/exportFailureMessage.js';
 import { isNoEditAccessError } from './lib/writeRefused.js';
 import { isFeatureOn, releaseChannel } from './featureFlags.js';
 import { linkTemplatesForSave, suiteLibraryStore } from './library/suiteLibrary.js';
@@ -2947,7 +2947,7 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
     } catch (error) {
       dismissToast(making);
       console.error('[JobFile] download failed', error);
-      showToast(isModuleLoadFailure(error) ? 'Part of Survey could not load. Reload the page and try again.'
+      showToast(isModuleLoadFailure(error) ? exportFailureMessage(error)
         : error.message || 'Could not make the job file.', 'error');
     } finally {
       jobFileMaking.current = false;
