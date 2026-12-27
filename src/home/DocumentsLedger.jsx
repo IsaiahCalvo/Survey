@@ -587,6 +587,8 @@ export default function DocumentsLedger({
   };
   const docs = useMemo(() => {
     let arr;
+    // "Keep both names" (name_aliases): the extra name finds the document too.
+    const extraNames = (d) => d.raw?.name_aliases || [];
     const reviewOk = (d) => (!reviewOn || passesReviewFilter(reviews.get(d.id), reviewFilter, user?.id))
       && (!registerOn || passesRegisterFilter(infoById.get(d.id), openItemsOf(d.id), registerFilter));
     const registerHit = (d) => registerOn && matchesRegisterSearch(infoById.get(d.id), search);
@@ -597,7 +599,7 @@ export default function DocumentsLedger({
       arr = mapped.filter((d) => (
         (!sharedViewsOn || inHomeView(d.raw, { view: homeView, ...viewScope }))
         && passesLabelFilter(d.tags, tagFilters)
-        && (matchesHomeSearch(d.name, tagsReady ? d.tags : null, search) || registerHit(d))
+        && (matchesHomeSearch(d.name, tagsReady ? [...(d.tags || []), ...extraNames(d)] : extraNames(d), search) || registerHit(d))
         && reviewOk(d)
         && popoverOk(d)
       ));
@@ -606,7 +608,7 @@ export default function DocumentsLedger({
       // without it the list sorts exactly as before.
       if (columnsOn) return sortHomeRows(arr, sortKey, sortDir);
     } else {
-      arr = mapped.filter((d) => (matchesHomeSearch(d.name, null, search) || registerHit(d)) && reviewOk(d) && popoverOk(d));
+      arr = mapped.filter((d) => (matchesHomeSearch(d.name, extraNames(d), search) || registerHit(d)) && reviewOk(d) && popoverOk(d));
       if (registerOn && (sortKey === 'sheet' || sortKey === 'status')) return sortRegisterRows(arr, sortKey, sortDir, registerSortHelpers);
     }
     const sign = sortDir === 'asc' ? 1 : -1;
