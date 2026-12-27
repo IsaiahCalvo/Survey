@@ -114,6 +114,30 @@ export function normalizeJobFloorLabel(value) {
   return LEGACY_PLOT_FLOOR_LABELS[cleaned] || cleaned;
 }
 
+/**
+ * The Typicals that stand apart from their Category (KAL-1015), as
+ * "category key|code". The last step of a checklist is what proves the work:
+ * a speaker "plays a page", an amplifier under the same Category doesn't.
+ * Most devices in a Category name its proof, and a Typical that ends another
+ * way gets a Category of its own, or the two would share only the steps both have.
+ */
+function typicalsOnTheirOwn(manifest, typicals) {
+  const byCategory = new Map();
+  for (const item of list(manifest?.items)) {
+    const key = jobCategoryKey(item);
+    const typical = typicals.get(clean(item?.typicalCode));
+    const proof = typical && !typical.door ? typical.checklist.at(-1) : null;
+    if (!key || !proof) continue;
+    const proofs = byCategory.get(key) || new Map();
+    const same = proofs.get(proof) || { count: 0, codes: new Set() };
+    same.count += 1;
+    same.codes.add(typical.code);
+    byCategory.set(key, proofs.set(proof, same));
+  }
+  return new Set([...byCategory].flatMap(([key, proofs]) => [...proofs.values()].sort((a, b) => b.count - a.count).slice(1)
+    .flatMap(({ codes }) => [...codes].map((code) => `${key}|${code}`))));
+}
+
 export function jobToWalk(manifest, library = []) {
   const job = manifest?.job || {};
   const entries = new Map(list(library).filter((e) => clean(e?.entryId)).map((e) => [clean(e.entryId), e]));
@@ -185,6 +209,7 @@ export function jobToWalk(manifest, library = []) {
     checklist: list(t.checklist).map(clean).filter(Boolean),
   }]));
   const hasTypicals = Array.isArray(manifest?.typicals);
+  const standsAlone = typicalsOnTheirOwn(manifest, typicals);
   const nodeTypes = new Map();
   let noPage = 0;
   const addNode = (raw, { tracked }) => {
@@ -196,7 +221,7 @@ export function jobToWalk(manifest, library = []) {
     // Two walk Categories Plot put in one stay two here: each finds its own.
     const baseKey = ownKey && sets?.size > 1 && aliases.length ? `${ownKey}|${aliases.join('|')}` : ownKey;
     const typical = tracked ? typicals.get(clean(raw.typicalCode)) : null;
-    const key = baseKey && typical?.door ? `${baseKey}|door:${typical.code} ${typical.name}` : baseKey;
+    const key = baseKey && typical && (typical.door || standsAlone.has(`${ownKey}|${typical.code}`)) ? `${baseKey}|door:${typical.code} ${typical.name}` : baseKey;
     if (key && !nodeTypes.has(key)) {
       const entryId = clean(raw.library?.categoryEntryId);
       nodeTypes.set(key, {
