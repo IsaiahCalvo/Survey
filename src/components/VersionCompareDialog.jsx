@@ -296,7 +296,6 @@ export default function VersionCompareDialog({ older, newer, versions = [], onCl
       <Icon name={icon} size={13} />
     </button>
   );
-  const moved = active && (active.offset.x || active.offset.y || active.scale !== 1 || active.rotation);
   const title = layers.length === 1
     ? `Compare v${layers[0].version.versionNumber} with v${newer.versionNumber}`
     : `Compare ${layers.map((l) => `v${l.version.versionNumber}`).join(', ')} with v${newer.versionNumber}`;
@@ -364,6 +363,7 @@ export default function VersionCompareDialog({ older, newer, versions = [], onCl
         {layers.map((layer, index) => {
           const isActive = index === activeIndex;
           const n = layer.version.versionNumber;
+          const moved = layer.offset.x || layer.offset.y || layer.scale !== 1 || layer.rotation;
           return (
             <div
               key={layer.version.id}
@@ -391,22 +391,22 @@ export default function VersionCompareDialog({ older, newer, versions = [], onCl
                   </button>
                 )}
               </div>
-              {isActive && (
-                <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
-                  <NumberField label="X" value={layer.offset.x} suffix="pt" onCommit={(x) => updateLayer(index, (l) => ({ offset: { ...l.offset, x } }))} />
-                  <NumberField label="Y" value={layer.offset.y} suffix="pt" onCommit={(y) => updateLayer(index, (l) => ({ offset: { ...l.offset, y } }))} />
-                  <NumberField label="Scale" value={Math.round(layer.scale * 1000) / 10} suffix="%" step={0.1} onCommit={(pct) => updateLayer(index, { scale: clampOverlayScale(pct / 100) })} />
-                  <NumberField label="Turn" value={layer.rotation} suffix="°" step={0.5} onCommit={(deg) => updateLayer(index, { rotation: normalizeRotation(deg) })} />
-                  <button
-                    type="button"
-                    className="hub-btn dialog-touch-pad"
-                    disabled={!moved}
-                    onClick={() => updateLayer(index, { offset: { x: 0, y: 0 }, scale: 1, rotation: 0 })}
-                  >
-                    Reset
-                  </button>
-                </div>
-              )}
+              {/* On every card, not just the picked one: a card that grew as it was
+                picked pushed the cards beside it. */}
+              <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+                <NumberField label="X" value={layer.offset.x} suffix="pt" onCommit={(x) => updateLayer(index, (l) => ({ offset: { ...l.offset, x } }))} />
+                <NumberField label="Y" value={layer.offset.y} suffix="pt" onCommit={(y) => updateLayer(index, (l) => ({ offset: { ...l.offset, y } }))} />
+                <NumberField label="Scale" value={Math.round(layer.scale * 1000) / 10} suffix="%" step={0.1} onCommit={(pct) => updateLayer(index, { scale: clampOverlayScale(pct / 100) })} />
+                <NumberField label="Turn" value={layer.rotation} suffix="°" step={0.5} onCommit={(deg) => updateLayer(index, { rotation: normalizeRotation(deg) })} />
+                <button
+                  type="button"
+                  className="hub-btn dialog-touch-pad"
+                  disabled={!moved}
+                  onClick={() => updateLayer(index, { offset: { x: 0, y: 0 }, scale: 1, rotation: 0 })}
+                >
+                  Reset
+                </button>
+              </div>
             </div>
           );
         })}
