@@ -111,3 +111,10 @@ test('the Templates More menu uses it too', () => {
   assert.match(src, /import useMenuExit from '\.\.\/hooks\/useMenuExit\.js';/);
   assert.match(src, /function MoreMenu\([^)]*\) \{\s*const ref = useRef\(null\);\s*\/\/ #2365[^\n]*\n\s*useMenuExit\(ref\);/);
 });
+
+test('a comment card fades in and out as every pop-up does (KAL-1018)', () => {
+  const host = read('../src/components/pins/PagePinsHost.jsx');
+  assert.match(host, /function useBesideAnchor\([^)]*\) \{[\s\S]*?useMenuExit\(cardRef\);[\s\S]*?return \[pos, cardRef\];/);
+  const motion = read('../src/styles/motion.css');
+  assert.match(motion, /\[data-pin-card\],\s*\[data-pin-composer\]\s*\) \{\s*animation: sv-menu-in var\(--motion-menu\) var\(--ease-out\);/);
+});

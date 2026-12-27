@@ -15,6 +15,7 @@ import { supabase } from '../../supabaseClient';
 import { useMarkComments } from '../../hooks/useMarkComments.js';
 import { useConfirmDialog } from '../dialogPrompts';
 import { useTooltip } from '../Tooltip';
+import useMenuExit from '../../hooks/useMenuExit.js';
 import { showToast } from '../../utils/toast';
 import { isTypingTarget } from '../../utils/typingTarget.js';
 import { requestMarkCommentsFocus } from '../../services/markCommentsFocus.js';
@@ -124,6 +125,8 @@ function timeLabel(iso) {
 function useBesideAnchor(anchor, width, open) {
   const [pos, setPos] = useState(null);
   const cardRef = useRef(null);
+  // The card fades out as every pop-up does; it used to vanish in one frame (KAL-1018).
+  useMenuExit(cardRef);
   useLayoutEffect(() => {
     if (!open || !anchor) { setPos(null); return undefined; }
     let raf = 0;
