@@ -6,7 +6,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { PDFDocument } from 'pdf-lib';
+import { PDFDocument, PDFName } from 'pdf-lib';
 import {
   applyFormFieldValuesToPdfDoc,
   collectFormFieldValues,
@@ -109,4 +109,17 @@ test('a document with no form fields is left alone', async () => {
   const diagnostics = applyFormFieldValuesToPdfDoc(empty, []);
   assert.equal(diagnostics.formFieldValuesConsidered, 0);
   assert.equal(diagnostics.formFieldValuesWritten, 0);
+});
+
+test('a letter the font lacks does not blank the answers after it', async () => {
+  const doc = await PDFDocument.load(FIXTURE_BYTES);
+  const diagnostics = applyFormFieldValuesToPdfDoc(doc, collectFormFieldValues({
+    1: { objects: [carrier(WIDGET.name, 'Jane \u4f60'), carrier(WIDGET.date, '2026-12-27'), carrier(WIDGET.discipline, 'Structural')] },
+  }));
+  assert.equal(diagnostics.formFieldValuesWritten, 3);
+  assert.match(diagnostics.formFieldAppearanceError, /WinAnsi/);
+  const form = doc.getForm();
+  assert.equal(form.getTextField('surveyor.name').getText(), 'Jane \u4f60');
+  assert.equal(form.getDropdown('discipline').needsAppearancesUpdate(), false);
+  assert.equal(String(doc.catalog.getOrCreateAcroForm().dict.get(PDFName.of('NeedAppearances'))), 'true');
 });
