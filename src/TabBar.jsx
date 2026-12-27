@@ -682,6 +682,7 @@ const TabBar = ({ tabs, activeTabId, onTabClick, onTabClose, onTabReorder, onTab
       setCompactHome(pdfTabs.length > 2 && scroller.clientWidth < HOME_TAB_WIDTH + pdfTabs.length * 180);
       const next = scroller.scrollWidth > scroller.clientWidth + 1;
       setOverflowing((prev) => (prev === next ? prev : next));
+      setStripWidth(scroller.clientWidth); // a narrower window must not hide the active tab
     };
     measure();
     if (typeof ResizeObserver === 'undefined') return undefined;
@@ -692,8 +693,9 @@ const TabBar = ({ tabs, activeTabId, onTabClick, onTabClose, onTabReorder, onTab
   }, [tabs.length]);
 
   // The active tab is always in view: picking one from the list, opening a
-  // document or closing a neighbour scrolls the strip to it. Before paint, and
+  // document, closing a neighbour or resizing the window scrolls the strip to it. Before paint, and
   // before the glide below measures, so the scroll is part of that one glide.
+  const [stripWidth, setStripWidth] = useState(0);
   useLayoutEffect(() => {
     const scroller = scrollerRef.current;
     if (!scroller || !activeTabId) return;
@@ -704,7 +706,7 @@ const TabBar = ({ tabs, activeTabId, onTabClick, onTabClose, onTabReorder, onTab
     const end = start + node.offsetWidth;
     if (start < scroller.scrollLeft) scroller.scrollLeft = start;
     else if (end > scroller.scrollLeft + scroller.clientWidth) scroller.scrollLeft = end - scroller.clientWidth;
-  }, [activeTabId, tabs.length, overflowing]);
+  }, [activeTabId, tabs.length, overflowing, stripWidth]);
 
   const menuTab = menu ? pdfTabs.find((tab) => tab.id === menu.tabId) : null;
 
