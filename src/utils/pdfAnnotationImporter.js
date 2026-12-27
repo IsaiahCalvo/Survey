@@ -35,6 +35,7 @@ import {
   styledStrokeCommandsToPolygonSet,
   translatePolygonSet,
 } from './paperAnnotationGeometry.js';
+import { union } from './polygonBooleans.js';
 import {
   normalizePdfLineEndings,
   normalizePdfNameToken,
@@ -1066,6 +1067,29 @@ function parseRichContentFirstColor(rcValue) {
   if (textAlign) result.textAlign = textAlign;
 
   return Object.keys(result).length > 0 ? result : null;
+}
+
+const IMPORTED_FONT_FAMILIES = [
+  [/^(helv|hebo$|heob$)/i, 'Helvetica'],
+  [/^arial/i, 'Arial'],
+  [/^(times|ti(ro|bo|it|bi)$)/i, 'Times New Roman'],
+  [/^(cour|co(bo|ob|bi)$)/i, 'Courier New'],
+  [/^georgia/i, 'Georgia'],
+  [/^verdana/i, 'Verdana'],
+];
+
+/**
+ * The one font name an imported text box draws with. /DA holds the file's own
+ * short name for a font ("Helv", "TiRo", "F1"), which no browser knows, so the
+ * box fell back to a serif; /DS holds a real family, or a list of them.
+ */
+function importedFontFamily(annotation) {
+  const known = (name) => IMPORTED_FONT_FAMILIES.find(([pattern]) => pattern.test(name))?.[1];
+  const first = (value) => String(value || '').split(',')[0].replace(/["']/g, '').trim();
+  const daName = first(annotation?.defaultAppearanceData?.fontName);
+  const dsName = first(parseDefaultStyleString(annotation?.defaultStyleString)?.fontName);
+  return known(daName) || known(dsName) || dsName
+    || (/^[a-z]{0,3}\d+$/i.test(daName) ? '' : daName) || 'Helvetica';
 }
 
 function parseDefaultStyleString(dsValue) {
@@ -3288,6 +3312,11 @@ function createFilledAppearanceLayer({
   };
 }
 
+function layerBoxesOverlap(a, b) {
+  return a.left < b.left + b.width && b.left < a.left + a.width
+    && a.top < b.top + b.height && b.top < a.top + a.height;
+}
+
 function mergeCompatibleAppearanceLayers(layers) {
   if (!Array.isArray(layers) || layers.length < 2) return null;
   const signature = (layer) => JSON.stringify({
@@ -3300,11 +3329,29 @@ function mergeCompatibleAppearanceLayers(layers) {
   const expected = signature(layers[0]);
   if (!layers.every((layer) => signature(layer) === expected)) return null;
 
-  const worldPath = [];
-  const worldPolygons = [];
+  let worldPath = [];
+  let worldPolygons = [];
   for (const layer of layers) {
     worldPath.push(...translatePathCommands(layer.path, layer.left, layer.top));
     worldPolygons.push(...translatePolygonSet(layer.polygons, layer.left, layer.top));
+  }
+  // Drawn even-odd, two pen strokes that cross would cut a hole in each other:
+  // join their outlines into one shape first.
+  if (layers[0].fillRule === 'evenodd' && layers.some((layer, index) => (
+    layers.slice(index + 1).some((other) => layerBoxesOverlap(layer, other))
+  ))) {
+    let joined = layers.map((layer) => translatePolygonSet(layer.polygons, layer.left, layer.top));
+    while (joined.length > 1) {
+      const next = [];
+      for (let index = 0; index < joined.length; index += 2) {
+        next.push(index + 1 < joined.length
+          ? normalizeMultiPolygon(union(joined[index], joined[index + 1]))
+          : joined[index]);
+      }
+      joined = next;
+    }
+    [worldPolygons] = joined;
+    worldPath = polygonSetToCommands(worldPolygons);
   }
   const bounds = polygonSetBounds(worldPolygons);
   if (!bounds) return null;
@@ -4740,7 +4787,7 @@ function convertFreeTextToFabricTextbox(annotation, viewport, scale = 1) {
       ...(dashArray ? { strokeDashArray: dashArray.map((value) => value * scale) } : {}),
       backgroundColor,
       fontSize: fontSize * scale,
-      fontFamily: annotation.defaultAppearanceData?.fontName || 'Helvetica',
+      fontFamily: importedFontFamily(annotation),
       ...(Object.keys(data).length > 0 ? { data } : {}),
       selectable: true,
       evented: true,
@@ -4766,7 +4813,7 @@ function convertFreeTextToFabricTextbox(annotation, viewport, scale = 1) {
     ...(dashArray ? { strokeDashArray: dashArray.map((value) => value * scale) } : {}),
     backgroundColor,
     fontSize: fontSize * scale,
-    fontFamily: annotation.defaultAppearanceData?.fontName || 'Helvetica',
+    fontFamily: importedFontFamily(annotation),
     ...(Object.keys(data).length > 0 ? { data } : {}),
     // Required Fabric.js properties for proper interaction
     selectable: true,
