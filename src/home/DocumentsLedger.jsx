@@ -567,10 +567,11 @@ export default function DocumentsLedger({
       userId: user?.id || null,
       views: sharedViewsOn ? ['all', 'shared-by-me', 'shared-with-me'] : [],
       counts: viewCounts,
+      hubCounts: homeViewCounts(documents, { userId: user?.id || null }),
       tags: tagsReady ? tagRows : null,
       tagsKnown: homeExtras.tagsKnown,
     });
-  }, [sharedViewsOn, tagsReady, user?.id, viewCounts, tagRows, homeExtras.tagsKnown]);
+  }, [sharedViewsOn, tagsReady, user?.id, viewCounts, documents, tagRows, homeExtras.tagsKnown]);
   const pickHomeView = (next) => { setHomeView(next); setTagFilters([]); };
   // #2394: a label shows every document with it, so picking one leaves the
   // shared views for All (only the label shows as picked, and nothing else

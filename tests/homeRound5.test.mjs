@@ -6,7 +6,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import {
-  clearDocumentsViewRequest, fallbackDocumentsRail, peekDocumentsViewRequest, publishDocumentsRail,
+  clearDocumentsViewRequest, currentDocumentsRail, fallbackDocumentsRail, peekDocumentsViewRequest, publishDocumentsRail,
   readDocumentsRail, requestDocumentsView, resetDocumentsRail, subscribeDocumentsRail,
 } from '../src/home/documentsRail.js';
 import { accountDisplayName } from '../src/home/accountName.js';
@@ -80,6 +80,21 @@ test('S1: before Documents has shown, the rail counts the hub\'s list and the la
   assert.deepEqual(loading.counts, { all: null, 'shared-by-me': null, 'shared-with-me': null });
   // Labels off: no Labels group.
   assert.equal(fallbackDocumentsRail({ documents, userId: 'me' }).tags, null);
+});
+
+test('S1: on another page the count follows files made or deleted since Documents was shown', () => {
+  const doc = (id, user_id = 'me') => ({ id, user_id });
+  // Documents showed five: four of the hub's and one it lists by itself.
+  const shown = {
+    userId: 'me', views: ['all'], tags: null, tagsKnown: true,
+    counts: { all: 5, 'shared-by-me': 1, 'shared-with-me': 1 },
+    hubCounts: { all: 4, 'shared-by-me': null, 'shared-with-me': 1 },
+  };
+  const eight = [...'abcdefg'].map((id) => doc(id)).concat(doc('h', 'them'), doc('i', 'them'));
+  assert.deepEqual(currentDocumentsRail(shown, { documents: eight }).counts, { all: 10, 'shared-by-me': 1, 'shared-with-me': 2 });
+  assert.deepEqual(currentDocumentsRail(shown, { documents: [doc('a')] }).counts, { all: 2, 'shared-by-me': 1, 'shared-with-me': 0 });
+  assert.equal(currentDocumentsRail(shown, { documents: [], loading: true }), shown, 'a list that is loading changes nothing');
+  assert.equal(currentDocumentsRail(null, { documents: eight }), null);
 });
 
 test('S1: a view or label picked on another page opens Documents on it, once', () => {
