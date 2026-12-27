@@ -34,3 +34,7 @@ test('a double click on the button that opens a dialog does not shut it again', 
   const card = readFileSync(new URL('../src/components/DialogCard.jsx', import.meta.url), 'utf8');
   assert.match(card, /closeFromScrim = \(event\) => \{ if \(!\(event\.detail > 1\)\) \(onScrim \|\| onClose\)/);
 });
+
+test('a new file takes a free name, counting the files kept on this device', () => {
+  assert.equal((ledger.match(/listDocuments\.map\(\(d\) => d\?\.name\)/g) || []).length, 3);
+});

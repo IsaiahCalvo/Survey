@@ -370,7 +370,7 @@ export default function DocumentsLedger({
   const [templatesOpen, setTemplatesOpen] = useState(false);
   const makeNotebookPaper = async () => {
     try {
-      const file = await createNotebookPaperFile(documents.map((d) => d?.name));
+      const file = await createNotebookPaperFile(listDocuments.map((d) => d?.name));
       // Made here, so no upload check or sheet ask, as Blank document.
       await onDropFiles([file], { projectId: null, open: true, newDocument: true });
     } catch (err) {
@@ -1397,14 +1397,14 @@ export default function DocumentsLedger({
       )}
       {newDocOpen && (
         <NewDocumentDialog
-          existingNames={documents.map((d) => d?.name)}
+          existingNames={listDocuments.map((d) => d?.name)}
           onCreate={(file, { open = true } = {}) => onDropFiles([file], { projectId: null, open, newDocument: true })}
           onClose={() => setNewDocOpen(false)}
         />
       )}
       {templatesOpen && (
         <PaperTemplatesDialog
-          existingNames={documents.map((d) => d?.name)}
+          existingNames={listDocuments.map((d) => d?.name)}
           onCreate={(file) => onDropFiles([file], { projectId: null, open: true, newDocument: true })}
           onClose={() => setTemplatesOpen(false)}
         />
