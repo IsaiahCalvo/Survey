@@ -206,3 +206,10 @@ test('the Library panel: grey tiles while loading, Try again when it failed, lon
   assert.match(panel, /status === 'error' && <button[^>]*onClick=\{\(\) => void markLibraryStore\.refresh\(\)\}>Try again</);
   assert.match(css, /\.mark-library__grid--list \{ grid-template-columns: minmax\(0, 1fr\);/);
 });
+
+test('Save to library > Replace keeps the replaced item\'s name unless one was typed', async () => {
+  const { readFileSync } = await import('node:fs');
+  const dialog = readFileSync(new URL('../src/markLibrary/MarkLibrarySaveDialog.jsx', import.meta.url), 'utf8');
+  assert.match(dialog, /if \(name === nameFor\(target\)\) setName\(nameFor\(value\)\);/);
+  assert.match(dialog, /options=\{targetOptions\} onChange=\{pickTarget\}/);
+});

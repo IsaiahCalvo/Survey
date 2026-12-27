@@ -80,6 +80,13 @@ export default function MarkLibrarySaveDialog({ open, payload, onClose }) {
 
   if (!open || !payload) return null;
 
+  // Replacing an item keeps its name, unless another one was typed.
+  const nameFor = (value) => replaceable.find((it) => it.id === value)?.name ?? defaultLibraryItemName(payload);
+  const pickTarget = (value) => {
+    if (name === nameFor(target)) setName(nameFor(value));
+    setTarget(value);
+  };
+
   const addTag = (tag) => {
     const next = cleanLibraryTags([...typedTags, tag]);
     setTagText(next.join(', '));
@@ -169,14 +176,14 @@ export default function MarkLibrarySaveDialog({ open, payload, onClose }) {
                 label="Library"
                 value={library}
                 options={libraryOptions}
-                onChange={(value) => { setLibrary(value); setTarget(NEW_ITEM); }}
+                onChange={(value) => { setLibrary(value); pickTarget(NEW_ITEM); }}
               />
             </div>
           )}
           {replaceable.length > 0 && (
             <div>
               <span style={DIALOG_LABEL_STYLE}>Save as</span>
-              <Pick phone={phone} label="Save as" value={target} options={targetOptions} onChange={setTarget} />
+              <Pick phone={phone} label="Save as" value={target} options={targetOptions} onChange={pickTarget} />
             </div>
           )}
           <label style={{ display: 'block' }}>
