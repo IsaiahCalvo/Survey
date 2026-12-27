@@ -29,3 +29,8 @@ test('a locked document shows a lock beside its name, with its label', () => {
   assert.match(ledger, /note \? `Locked: \$\{note\}` : 'Locked'/);
   assert.equal((ledger.match(/d\.raw\?\.locked_at != null && <LockedBadge/g) || []).length, 2);
 });
+
+test('a double click on the button that opens a dialog does not shut it again', () => {
+  const card = readFileSync(new URL('../src/components/DialogCard.jsx', import.meta.url), 'utf8');
+  assert.match(card, /closeFromScrim = \(event\) => \{ if \(!\(event\.detail > 1\)\) \(onScrim \|\| onClose\)/);
+});

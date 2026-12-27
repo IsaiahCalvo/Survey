@@ -148,9 +148,12 @@ export default function DialogCard({
   const mount = (node) => (atRoot && typeof document !== 'undefined' && document.body ? createPortal(node, document.body) : node);
   if (!open) return mount(<MotionPresence open={false} />);
 
+  // The second click of the double click that opened the card lands on the
+  // scrim: it must not shut what it just opened.
+  const closeFromScrim = (event) => { if (!(event.detail > 1)) (onScrim || onClose)?.(event); };
   const card = (
     <MotionPresence open>
-      <div ref={overlayRef} data-dialog-overlay="" onClick={busy ? undefined : (onScrim || onClose)} style={zIndex > DIALOG_OVERLAY_STYLE.zIndex ? { ...DIALOG_OVERLAY_STYLE, zIndex } : DIALOG_OVERLAY_STYLE}>
+      <div ref={overlayRef} data-dialog-overlay="" onClick={busy ? undefined : closeFromScrim} style={zIndex > DIALOG_OVERLAY_STYLE.zIndex ? { ...DIALOG_OVERLAY_STYLE, zIndex } : DIALOG_OVERLAY_STYLE}>
         <Card
           ref={cardRef}
           role={role}

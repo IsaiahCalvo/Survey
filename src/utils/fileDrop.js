@@ -60,17 +60,18 @@ export function asPdfFile(file) {
   return new File([file], file.name, { type: 'application/pdf', lastModified: file.lastModified });
 }
 
-/** Short, friendly words for files that are not PDFs (null when none). */
+/** Short, friendly words for files Survey can't add (null when none). Photos,
+    Excel and Visio files are already PDFs by the time this is asked. */
 export function rejectedFilesMessage(rejected = []) {
   const count = rejected.length;
   if (!count) return null;
   if (count === 1) {
     const name = String(rejected[0]?.name || '').trim();
     return name
-      ? `Only PDFs can be added. “${name}” was skipped.`
-      : 'Only PDFs can be added. That file was skipped.';
+      ? `Survey can add PDFs, photos, Excel and Visio files. “${name}” was skipped.`
+      : 'Survey can add PDFs, photos, Excel and Visio files. That file was skipped.';
   }
-  return `Only PDFs can be added. ${count} files were skipped.`;
+  return `Survey can add PDFs, photos, Excel and Visio files. ${count} files were skipped.`;
 }
 
 const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`;

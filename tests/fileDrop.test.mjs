@@ -62,8 +62,8 @@ test('a typeless PDF is re-wrapped with the PDF type (same name and bytes)', asy
 
 test('non-PDF note is short and names the file when there is one', () => {
   assert.equal(rejectedFilesMessage([]), null);
-  assert.equal(rejectedFilesMessage([file('photo.png')]), 'Only PDFs can be added. “photo.png” was skipped.');
-  assert.equal(rejectedFilesMessage([file('a.png'), file('b.doc')]), 'Only PDFs can be added. 2 files were skipped.');
+  assert.equal(rejectedFilesMessage([file('notes.txt')]), 'Survey can add PDFs, photos, Excel and Visio files. “notes.txt” was skipped.');
+  assert.equal(rejectedFilesMessage([file('a.png'), file('b.doc')]), 'Survey can add PDFs, photos, Excel and Visio files. 2 files were skipped.');
 });
 
 test('project success note counts PDFs', () => {
