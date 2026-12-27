@@ -166,7 +166,10 @@ test('switching PDF tabs swaps the document and the rails in one frame and keeps
     await page.waitForTimeout(800);
     await page.getByRole('toolbar', { name: 'Document panels' }).getByRole('button', { name: 'Pages', exact: true }).click();
     await page.waitForTimeout(600);
-    await page.evaluate(() => { [...document.querySelectorAll('[data-touch-pdf-surface]')].find((s) => s.offsetParent).scrollTop = 3000; });
+    // The same "in front" check as frameProbe. A tab behind keeps its layout
+    // (docs/TAB-SWITCHING.md, S9), so its offsetParent is set too, and the
+    // viewers' order in the page is not the tab strip's.
+    await page.evaluate(() => { [...document.querySelectorAll('[data-touch-pdf-surface]')].find((s) => s.checkVisibility({ visibilityProperty: true })).scrollTop = 3000; });
     await page.waitForTimeout(1200);
 
     const settled = {};
