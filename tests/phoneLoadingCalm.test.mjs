@@ -57,7 +57,7 @@ test('arrived documents never show "No documents yet" for the frame before the h
     }),
     { documents: true, projects: true, templates: false },
   );
-  assert.match(DASHBOARD, /documentsAwaitingSync: \(supabaseDocuments\?\.length \|\| 0\) > 0 && \(documents\?\.length \|\| 0\) === 0/);
+  assert.match(DASHBOARD, /documentsAwaitingSync: listShownForRef\.current !== listScope\s+&& \(supabaseDocuments\?\.length \|\| 0\) > 0 && \(documents\?\.length \|\| 0\) === 0/);
 });
 
 test('a saved sign-in that only lacks the network keeps loading and retries instead of signing out', () => {

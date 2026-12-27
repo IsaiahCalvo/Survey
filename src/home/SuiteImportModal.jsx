@@ -146,7 +146,7 @@ export default function SuiteImportModal({
                 {!done && !rows?.length && <p role="status">Loading {source} files…</p>}
                 {loadError && <div className="suite-import-failed" role="status">
                   <span>{rows?.length ? `Some ${source} files could not be loaded.` : `Your ${source} files could not be loaded.`}</span>
-                  <button className="hub-btn dialog-touch-pad" type="button" onClick={loadAgain}>Try again</button>
+                  <button className="hub-btn dialog-touch-pad" type="button" disabled={busy} onClick={loadAgain}>Try again</button>
                 </div>}
                 {done && !loadError && !rows?.length && <p>{plot ? 'No Plot jobs in your shared projects.' : 'No Walkthru documents yet.'}</p>}
                 {!!rows?.length && <ul className="suite-import-list">

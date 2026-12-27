@@ -408,6 +408,7 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
     setTimeout(() => onTemplatesChange?.(next), 0);
   }, [onTemplatesChange]);
 
+  const listShownForRef = useRef(null); // whose list (and which project's) has shown rows
   const [createdProjectId, setCreatedProjectId] = useState(null);
   const [selectedProjectId, setSelectedProjectId] = useState(null);
 
@@ -1494,6 +1495,7 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
           } catch (cleanupErr) {
             console.warn('[upload] could not take back the empty row after a cut upload', cleanupErr?.message || cleanupErr);
           }
+          refetchDocuments().catch(() => {});
           refetchAllDocuments();
           report(`${failureWords('Couldn’t save the document to the cloud, so it was not added', err, { alwaysSay: true })} Your file is still on this device.`);
           return false;
@@ -4544,13 +4546,18 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
   // the server read refreshes it in place. (documentsInitialLoading itself
   // still waits for the server, so the saved-tab restore above never runs
   // against the cached copy.)
+  // First load only: a row taken back later (a cut upload) empties the home's
+  // copy while the server's list still holds it, and that is not loading.
+  const listScope = `${user?.id || ''}:${selectedProjectId || ''}`;
+  if (documents?.length) listShownForRef.current = listScope;
   const hubInitialLoading = resolveHubInitialLoading({
     documentsInitialLoading: documentsInitialLoading && !documentsShowingCached,
     projectsInitialLoading: projectsInitialLoading && !projectsShowingCached,
     templatesInitialLoading: templatesInitialLoading && !templatesShowingCached,
     authLoading,
     hasCachedDocuments: documentsShowingCached && documents.length > 0,
-    documentsAwaitingSync: (supabaseDocuments?.length || 0) > 0 && (documents?.length || 0) === 0,
+    documentsAwaitingSync: listShownForRef.current !== listScope
+      && (supabaseDocuments?.length || 0) > 0 && (documents?.length || 0) === 0,
   });
 
   return (
