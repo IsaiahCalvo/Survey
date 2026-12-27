@@ -19,6 +19,7 @@ import MenuRows from '../components/MenuRows.jsx';
 import { ListRowsSkeleton } from '../components/Skeleton.jsx';
 import DialogCard, { DIALOG_FIELD_STYLE, DIALOG_LABEL_STYLE } from '../components/DialogCard.jsx';
 import DismissBarrier from '../components/DismissBarrier';
+import { searchedFor } from '../components/ClearSearch.jsx';
 import MotionPresence from '../components/MotionPresence.jsx';
 import { useFocusTrap } from '../hooks/useFocusTrap.js';
 import ValueSelect from '../components/ValueSelect.jsx';
@@ -1026,6 +1027,14 @@ export default function ProjectItemsPanel({
                   line={`No archived ${k.many.toLowerCase()}`}
                   secondaryLabel={`Show open ${k.many.toLowerCase()}`}
                   onSecondary={() => { setArchived(false); setSel(new Set()); setOpenId(null); }}
+                />
+              ) : q.trim() && !quick.size && !groups.size && !tagFilter.size && assignee === 'all' ? (
+                <EmptyState
+                  icon="search"
+                  line={`No ${k.many.toLowerCase()} match your search`}
+                  description={searchedFor(q)}
+                  secondaryLabel="Clear search"
+                  onSecondary={() => setQ('')}
                 />
               ) : (
                 <EmptyState

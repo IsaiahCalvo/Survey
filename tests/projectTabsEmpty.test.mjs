@@ -21,6 +21,7 @@ test('Issues and Tasks: all archived hides the same controls, unless a filter is
 
 test('Issues and Tasks: no match and no archived get the empty state with a way back', () => {
   assert.ok(!items.includes('match these filters.`}</div>'), 'the bare grey line is gone');
+  assert.match(items, /match your search`\}\s*description=\{searchedFor\(q\)\}\s*secondaryLabel="Clear search"/);
   assert.match(items, /secondaryLabel="Clear filters"\s*onSecondary=\{clearFilters\}/);
   assert.match(items, /line=\{`No archived \$\{k\.many\.toLowerCase\(\)\}`\}/);
 });
