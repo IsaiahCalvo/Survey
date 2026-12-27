@@ -138,7 +138,9 @@ test('the shared chevron path belongs to src/Icons.jsx and nowhere else', async 
     for (const entry of await readdir(dir, { withFileTypes: true })) {
       const rel = prefix ? `${prefix}/${entry.name}` : entry.name;
       if (entry.isDirectory()) out.push(...await walk(new URL(`${entry.name}/`, dir), rel));
-      else if (/\.(jsx?|css)$/.test(entry.name)) out.push(rel);
+      // suiteIcons.js is built from Icons.jsx for Walkthru and Plot
+      // (suiteIconsFile.test.mjs holds the two equal), so it is not a copy.
+      else if (rel !== 'utils/suiteIcons.js' && /\.(jsx?|css)$/.test(entry.name)) out.push(rel);
     }
     return out;
   };

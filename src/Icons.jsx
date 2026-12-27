@@ -250,11 +250,12 @@ const ICON_RENDERERS = {
       </svg>
     ),
 
-    // Search icon
+    // Search icon (Lucide search): the handle starts on the glass's edge. It
+    // started inside the glass, which read as a Q (KAL-1023).
     search: (size, color, style, className) => (
       <svg width={size} height={size} viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" style={style} className={className}>
         <circle cx="11" cy="11" r="8" stroke={color} strokeWidth="1.5" fill="none" />
-        <path d="M20 20L16 16" stroke={color} strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+        <path d="M21 21L16.66 16.66" stroke={color} strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
       </svg>
     ),
 

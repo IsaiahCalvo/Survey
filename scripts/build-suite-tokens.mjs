@@ -2,7 +2,8 @@
 // KAL-966 step 3: one colour and motion file for the three suite apps.
 //
 // Writes src/styles/suite-tokens.css from the tables in
-// docs/suite/SUITE-RULES.md ("The colours", "The accents", "Motion"), so the
+// docs/suite/SUITE-RULES.md ("The colours", "The accents", "Motion", "The
+// sizes of the bars and rails"), so the
 // rules and the file can't drift. Walkthru and Plot keep byte-for-byte
 // copies of the file (their nightly Survey sync jobs) and point their own
 // colour names at it.
@@ -11,6 +12,7 @@
 // whatever mode is on, so an app's dark block can point at the dark value
 // with no change in light mode. --kv-<name> follows data-theme. Accents
 // carry the app: --kv-dark-walkthru-accent-hover. Motion: --kv-motion-<name>.
+// Sizes: --kv-size-<name>.
 //
 //   node scripts/build-suite-tokens.mjs           write the file
 //   node scripts/build-suite-tokens.mjs --check   fail if it is out of date
@@ -84,17 +86,23 @@ export function readSuiteTokens(markdown) {
     vars.forEach((name, i) => motion.push({ name, value: ms[i] }));
   }
 
+  const sizes = tableAfter(markdown, '### The sizes of the bars and rails').map(([cell, , size]) => {
+    const name = /^`([a-z-]+)`$/.exec(cell)?.[1];
+    if (!name || !/^\d+px$/.test(size)) throw new Error(`size row "${cell}" has size "${size}"`);
+    return { name, value: size };
+  });
+
   const easeOut = /Ease out is `(cubic-bezier\([^`]+\))`/.exec(markdown)?.[1];
   const easeIn = /Ease in is `(cubic-bezier\([^`]+\))`/.exec(markdown)?.[1];
   if (!easeOut || !easeIn) throw new Error('SUITE-RULES names no ease out or ease in curve');
 
-  return { colours, accents, motion, easeOut, easeIn };
+  return { colours, accents, motion, sizes, easeOut, easeIn };
 }
 
-export function renderSuiteTokens({ colours, accents, motion, easeOut, easeIn }) {
+export function renderSuiteTokens({ colours, accents, motion, sizes, easeOut, easeIn }) {
   const out = [];
   out.push(
-    '/* Kal Voe suite colours and motion: one file for Survey, Walkthru and Plot',
+    '/* Kal Voe suite colours, motion and sizes: one file for Survey, Walkthru and Plot',
     '   (KAL-966). Made by scripts/build-suite-tokens.mjs from the tables in',
     '   docs/suite/SUITE-RULES.md. Do not edit by hand: change the rules, then',
     '   run the script. Walkthru and Plot keep byte-for-byte copies.',
@@ -111,6 +119,7 @@ export function renderSuiteTokens({ colours, accents, motion, easeOut, easeIn })
     }
   }
   for (const m of motion) out.push(`  --kv-motion-${m.name}: ${m.value};`);
+  for (const z of sizes) out.push(`  --kv-size-${z.name}: ${z.value};`);
   out.push(`  --kv-ease-out: ${easeOut};`, `  --kv-ease-in: ${easeIn};`);
   out.push('');
   const followMode = (mode) => {
