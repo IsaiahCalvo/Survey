@@ -6,6 +6,7 @@ import { readFileSync } from 'node:fs';
 import {
   customMeasureScale,
   defaultMeasurePrecision,
+  displayFollowingUnit,
   displayForScaleUnit,
   formatDisplayArea,
   formatDisplayDepth,
@@ -726,6 +727,14 @@ test('measure-plus: a Polylength prints its total pill and each side\'s caption 
   assert.ok(on.texts.some((t) => /28'/.test(t)), `the total pill: ${on.texts.join(' | ')}`);
   // The appearance box grows to hold the readings.
   assert.ok(on.rect[2] - on.rect[0] >= off.rect[2] - off.rect[0], 'the /Rect holds the captions');
+});
+
+test('the units follow the scale picked, unless somebody chose them', () => {
+  assert.equal(displayFollowingUnit('ftin', 'ft', 'm'), 'mm', '1:100 or a line in metres reads in metric');
+  assert.equal(displayFollowingUnit('mm', 'm', 'ft'), 'ftin');
+  assert.equal(displayFollowingUnit('ft', 'ft', 'in'), null, 'imperial to imperial keeps decimal feet');
+  assert.equal(displayFollowingUnit('m', 'ft', 'ft'), null, 'metres chosen on a feet scale stay');
+  assert.equal(displayFollowingUnit('ftin', 'm', 'mm'), null, 'feet chosen on a metric scale stay');
 });
 
 test('a depth box shows no long decimals and keeps the exact depth', () => {
