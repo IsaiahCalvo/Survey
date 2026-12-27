@@ -423,6 +423,17 @@ export function useProjectItems({ projectId, userId = null, enabled = true, clie
   };
 }
 
+/** The item's pin on a drawing, or null: opening the drawing jumps to it. */
+export async function findItemPin(itemId, documentId, { client = defaultClient } = {}) {
+  try {
+    const { data } = await client.from('mark_comments').select('id')
+      .eq('project_item_id', itemId).eq('document_id', documentId).limit(1).maybeSingle();
+    return data?.id || null;
+  } catch {
+    return null;
+  }
+}
+
 export async function loadItemEvents(itemId, { client = defaultClient } = {}) {
   if (!client || !itemId) return { error: 'offline', events: [] };
   try {

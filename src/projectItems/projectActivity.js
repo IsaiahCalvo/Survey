@@ -60,7 +60,10 @@ export function describeProjectEvent(event, { memberName = () => '' } = {}) {
       return event.from_value
         ? `changed the revision of ${name} from ${q(event.from_value)} to ${q(event.to_value)}`
         : `set the revision of ${name} to ${q(event.to_value)}`;
-    case 'member_added': return `added ${person(event.subject_id)} as ${roleWord(event.to_value)}`;
+    case 'member_added':
+      // An invite: the person adds themselves by accepting it.
+      if (event.actor_id && event.actor_id === event.subject_id) return `joined as ${roleWord(event.to_value)}`;
+      return `added ${person(event.subject_id)} as ${roleWord(event.to_value)}`;
     case 'member_removed':
       return event.actor_id && event.subject_id && event.actor_id === event.subject_id
         ? 'left the project'

@@ -42,7 +42,7 @@ import {
 } from './projectItems.js';
 import {
   useProjectItems, loadItemEvents, loadItemComments, addItemComment, deleteItemComment, loadLatestComments,
-  notifyItemAssignee,
+  notifyItemAssignee, findItemPin,
 } from './projectItemsData.js';
 import { COMMENT_LIVE_TABLES, applyLiveComment } from './projectLiveSync.js';
 import { useProjectLive } from './useProjectLive.js';
@@ -53,6 +53,7 @@ import {
 } from './ItemDetailBoundary.jsx';
 import { safeArray, safeItemLinks, safeItemTags, safeKindInfo } from './itemDetailSafetyLogic.js';
 import { isFeatureOn } from '../featureFlags.js';
+import { requestMarkCommentsFocus } from '../services/markCommentsFocus.js';
 import './projectItems.css';
 
 // #2481: a change made with no signal waits on this device.
@@ -437,7 +438,7 @@ function ItemDetail({
         <div className="item-links" data-item-links>
           {safeLinks.map((l) => (
             <div key={l.document_id} className="item-link-row">
-              <button type="button" className="item-link-open" onClick={() => { const d = safeDocs.find((x) => x.id === l.document_id); if (d) { onClose?.(); onOpenDocument?.(d); } }}>
+              <button type="button" className="item-link-open" onClick={() => { const d = safeDocs.find((x) => x.id === l.document_id); if (d) { onClose?.(); onOpenDocument?.(d); findItemPin(item.id, d.id).then((commentId) => { if (commentId) requestMarkCommentsFocus({ documentId: String(d.id), commentId }); }); } }}>
                 <Icon name="document" size={13} contentType="document" />
                 <span>{docName(l.document_id)}</span>
               </button>
