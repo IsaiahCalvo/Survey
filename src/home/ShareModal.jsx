@@ -25,7 +25,7 @@ import { AuthContext } from '../contexts/AuthContext';
 import { createDocumentInvite, buildInviteUrl, resendDocumentInvite } from '../services/documentInviteService';
 import { createProjectInvite, resendProjectInvite } from '../services/projectInviteService';
 import { createTemplateInvite, resendTemplateInvite } from '../services/templateInviteService';
-import { mergeRetryResult, summarizeInviteSend } from './inviteSendSummary';
+import { badInviteEmailsText, mergeRetryResult, splitInviteEmails, summarizeInviteSend } from './inviteSendSummary';
 import InviteSendNotice from './InviteSendNotice';
 import { grantRememberedDocumentTemplates } from '../services/sharedTemplates.js';
 import { supabase } from '../supabaseClient';
@@ -51,14 +51,6 @@ const KIND_LABEL = { document: 'document', project: 'project', template: 'templa
 const roleOptionsNow = () => roleNamesHighToLow().slice().reverse();
 
 const PAID_TIERS = new Set(['pro', 'enterprise', 'developer']);
-
-function parseEmails(raw) {
-  return (raw || '')
-    .split(/[\s,;]+/)
-    .map((s) => s.trim().toLowerCase())
-    .filter(Boolean)
-    .filter((e) => /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e));
-}
 
 export default function ShareModal({
   open,
@@ -210,7 +202,9 @@ export default function ShareModal({
   const sendInvite = async () => {
     setError(''); setSuccess('');
     if (blockedReason) { setError(blockedReason); return; }
-    const list = parseEmails(emails);
+    const { emails: list, bad } = splitInviteEmails(emails);
+    const notEmails = badInviteEmailsText(bad);
+    if (notEmails) { setError(notEmails); return; }
     if (!list.length) { setError('Enter at least one valid email.'); return; }
     setSendEntries(null);
     setBusy(true);
