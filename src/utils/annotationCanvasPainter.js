@@ -1816,7 +1816,7 @@ function drawCallout(context, callout, pageWidth, pageHeight, displayScale = 1) 
     const blockHeight = paintedLines.length * lineHeightPx;
     // Same places as calloutTextRowStyle; no value is the middle.
     const spare = Math.max(0, availableHeight - blockHeight);
-    const edge = Math.min(fontSize * 0.175, spare / 2);
+    const edge = Math.min(TEXT_PADDING, spare / 2);
     const row = callout.style?.verticalAlign;
     const startY = textBox.y + (row === 'top' ? edge : row === 'bottom' ? spare - edge : spare / 2);
     const textAlign = callout.style?.textAlign || 'left';

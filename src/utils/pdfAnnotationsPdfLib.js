@@ -6307,7 +6307,7 @@ const layoutFlattenedText = (obj, fonts) => {
   // calloutTextRowStyle in svgAnnotationRenderers): a text box's descender
   // strip is not free space; a callout shares its strip out above and below.
   const freeSpace = Math.max(0, height - paddingY * 2 + (isCalloutText ? fontSize * 0.35 : 0) - blockHeight);
-  const edge = isCalloutText ? Math.min(fontSize * 0.175, freeSpace / 2) : 0;
+  const edge = isCalloutText ? Math.min(padding, freeSpace / 2) : 0;
   const verticalOffset = obj?.verticalAlign === 'middle'
     ? freeSpace / 2
     : obj?.verticalAlign === 'bottom' ? freeSpace - edge : edge;

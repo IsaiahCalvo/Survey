@@ -63,6 +63,7 @@ import {
   visibleAreaInHost,
 } from '../utils/pageAnchoredControls.js';
 import { hasTextAlignRoom, textAlignColumn, textAlignRow } from '../utils/textAlignGrid.js';
+import { calloutRowInset } from '../utils/selectedTextFormatting.js';
 import { useTooltip } from './Tooltip';
 import { isTypingTarget } from '../utils/typingTarget.js';
 
@@ -619,7 +620,7 @@ export default function TextEditOverlay({
         // A box that hugs its words has nowhere to move them: the alignment
         // card dims its other rows (KAL-1024).
         canMoveUpDown: hasTextAlignRoom({
-          outerHeight: liveOuterHRef.current, textHeight: lastInnerHeightRef.current, pad: padY,
+          outerHeight: liveOuterHRef.current, textHeight: lastInnerHeightRef.current, pad: isCallout ? calloutRowInset(s.fontSize) : padY,
         }),
       },
     });
@@ -1285,6 +1286,7 @@ export default function TextEditOverlay({
           }}
         >
           <div
+            data-callout-row={isCallout ? s.verticalAlign || 'middle' : undefined}
             style={{
               position: 'absolute',
               left: pad,

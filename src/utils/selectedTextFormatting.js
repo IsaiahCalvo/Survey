@@ -21,7 +21,7 @@
 import { isTextColorValue } from './textColorOpacity.js';
 import { placeResizedCalloutBox } from './calloutGeometry.js';
 import { textWrapsWords, wrapTextCss } from './textWrapMode.js';
-import { TEXT_ALIGN_ROOM_MIN, hasTextAlignRoom } from './textAlignGrid.js';
+import { hasTextAlignRoom } from './textAlignGrid.js';
 
 const CALLOUT_FALLBACK = Object.freeze({
   fontColor: '#1e293b',
@@ -368,13 +368,18 @@ const textboxTextLayout = (annotation, measure) => ({
  * keeps them. Remembered per saved object: every edit makes a new one.
  */
 const roomByMark = new WeakMap();
-const rememberedRoom = (mark, layout) => {
+const rememberedRoom = (mark, layout, inset = 0) => {
   if (!roomByMark.has(mark)) {
     const needed = neededTextBoxHeight(layout);
-    roomByMark.set(mark, needed == null || Number(layout.height) - needed > TEXT_ALIGN_ROOM_MIN);
+    roomByMark.set(mark, needed == null || hasTextAlignRoom({ outerHeight: layout.height, textHeight: needed, pad: inset }));
   }
   return roomByMark.get(mark);
 };
+/**
+ * What a callout's top and bottom gaps take beyond its stored height, on each
+ * side: the box is drawn 0.35em taller than stored, and the gaps are the sides' 6.
+ */
+export const calloutRowInset = (fontSize) => Math.max(0, TEXT_BOX_PADDING - 0.175 * (Number(fontSize) || 12));
 export function textboxCanMoveUpDown(annotation, measure = measureTextLayoutHeight) {
   return !annotation || rememberedRoom(annotation, textboxTextLayout(annotation, measure));
 }
@@ -382,7 +387,7 @@ export function calloutCanMoveUpDown(callout, pageSize, measure = measureTextLay
   const W = Number(pageSize?.width);
   const H = Number(pageSize?.height);
   if (!callout || !(W > 0) || !(H > 0)) return true;
-  return rememberedRoom(callout, calloutTextLayout(callout, W, H, measure));
+  return rememberedRoom(callout, calloutTextLayout(callout, W, H, measure), calloutRowInset(callout.style?.fontSize));
 }
 
 /**

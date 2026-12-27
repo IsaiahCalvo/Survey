@@ -1700,16 +1700,15 @@ const plainTextRowStyle = (verticalAlign, fontSize) => {
 };
 
 /**
- * The same for a callout, whose words have no inset and share the 0.35em out
- * above and below. No value means middle: that is where they always sat.
+ * The same for a callout. No value means middle: that is where its words
+ * always sat. Top and bottom keep TEXT_PADDING from the border, as the sides
+ * do, or half the spare height when a snug box has less: the two gaps are the
+ * [data-callout-row] spacers in styles.css, which give way before the words do.
  */
-const calloutTextRowStyle = (verticalAlign, fontSize) => {
-  if (verticalAlign !== 'top' && verticalAlign !== 'bottom') return { justifyContent: 'center', padding: 0 };
-  return {
-    justifyContent: verticalAlign === 'top' ? 'flex-start' : safely('flex-end'),
-    padding: `${(TEXT_DESCENDER_RATIO / 2) * (Number(fontSize) || 12)}px 0`,
-  };
-};
+const calloutTextRowStyle = (verticalAlign) => ({
+  justifyContent: verticalAlign === 'top' ? 'flex-start' : verticalAlign === 'bottom' ? safely('flex-end') : 'center',
+  padding: 0,
+});
 
 export const buildPlainTextContentStyle = ({
   innerWidth,
@@ -1789,7 +1788,7 @@ export const buildCalloutTextContentStyle = ({
   ...wrapTextCss(wrapWords),
   whiteSpace: 'pre-wrap',
   boxSizing: 'border-box',
-  ...calloutTextRowStyle(verticalAlign, fontSize),
+  ...calloutTextRowStyle(verticalAlign),
   lineHeight: (lineHeight || 1) * 1.13,
 });
 
@@ -2350,6 +2349,7 @@ export const renderCallout = (callout, index, pageSize, calculateConnection, hid
               // (explicit px sizes, flex-centering with descender buffer,
               // break-all wrap parity, ×1.13 line step) lives in git history
               // at this site (CALL-10 / Plan 15-04 / 2026-04-19/20).
+              data-callout-row={callout.style?.verticalAlign || 'middle'}
               style={buildCalloutTextContentStyle({
                 innerWidth: textBox.width - 2 * TEXT_PADDING,
                 boxHeightWithDescenders,
