@@ -158,7 +158,7 @@ test('wiring: every mark save, the eraser, print and the review bundle honor lay
   // Print and the review bundle skip hidden layers like Export PDF / XFDF.
   assert.match(viewer, /annotationsByPage: withoutHiddenLayers\(printableAnnotationsByPageRef\.current \|\| \{\}, hiddenLayerIdsRef\.current\)/);
   // XFDF, the review bundle, and the Export PDF dialog's "pages with marks".
-  assert.equal((viewer.match(/annotationsByPage: withoutHiddenLayers\(annotationsByPage, hiddenLayerIds\)/g) || []).length, 3);
+  assert.equal((viewer.match(/annotationsByPage: withoutHiddenLayers\(annotationsByPage, hiddenLayerIds\)/g) || []).length, 4);
 });
 
 test('text-markup transactions: new highlight groups on any page get the active layer', () => {
