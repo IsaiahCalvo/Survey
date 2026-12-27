@@ -221,7 +221,7 @@ export default function LibraryScreen({ user, onNav, templatesLocked = false, te
       tab="library"
       onNav={onNav}
       title={company?.id ? 'Library' : LIBRARY_WORDS.mine}
-      subtitle={<span>{!reached && line === 'Synced' ? 'Offline' : unread && line === 'Synced' ? 'Loading…' : line}</span>}
+      subtitle={<span>{!reached && line === 'Synced' ? 'Offline' : unread && line === 'Synced' ? 'Loading…' : line === 'Synced' ? 'Up to date' : line === 'Syncing…' ? 'Saving...' : line}</span>}
       actions={libraryTabs}
       userName={user?.name || user?.email?.split('@')[0] || 'You'}
       templatesLocked={templatesLocked}
