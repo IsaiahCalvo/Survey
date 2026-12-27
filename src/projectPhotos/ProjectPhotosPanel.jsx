@@ -16,6 +16,7 @@ import { useTooltip } from '../components/Tooltip';
 import { Icon, EmptyState } from '../home/HubShell';
 import ButtonGroup from '../components/ButtonGroup.jsx';
 import DialogCard from '../components/DialogCard.jsx';
+import { useConfirmDialog } from '../components/dialogPrompts.jsx';
 import DismissBarrier from '../components/DismissBarrier';
 import MenuRows from '../components/MenuRows.jsx';
 import ValueSelect from '../components/ValueSelect.jsx';
@@ -181,6 +182,8 @@ function PhotoViewer({ photos, index, setIndex, urls, data, lookupMember, itemLa
   const photo = photos[index];
   const [editing, setEditing] = useState(false);
   const [busy, setBusy] = useState(false);
+  const unsavedRef = useRef(false);
+  const [askConfirm, confirmDialog] = useConfirmDialog();
   useEffect(() => { setEditing(false); }, [photo?.id]);
   useEffect(() => {
     if (editing) return undefined;
@@ -208,17 +211,25 @@ function PhotoViewer({ photos, index, setIndex, urls, data, lookupMember, itemLa
       setBusy(false);
     }
   };
+  // Escape and the x close the whole photo, so drawn marks are asked about first.
+  const close = async () => {
+    if (editing && unsavedRef.current && !(await askConfirm({
+      title: 'Discard your annotations?', message: 'What you drew on this photo is not saved.', confirmLabel: 'Discard', danger: true,
+    }))) return;
+    onClose();
+  };
   const backToOriginal = async () => {
     const res = await data.clearMarkup(photo.id);
     if (res.error) showToast(`Survey could not change that. ${plainRequestError(res.error)}`, 'error');
   };
 
   return (
-    <DialogCard title={`Photo ${index + 1} of ${photos.length}`} onClose={onClose} busy={busy} onScrim={editing ? () => {} : onClose} width={Math.min(980, window.innerWidth - 24)} atRoot>
+    <DialogCard title={`Photo ${index + 1} of ${photos.length}`} onClose={close} busy={busy} onScrim={editing ? () => {} : onClose} width={Math.min(980, window.innerWidth - 24)} atRoot>
+      {confirmDialog}
       <div className={`photo-viewer${isPhoneLayout() ? ' is-phone' : ''}`} data-photo-viewer={photo.id}>
         <div className="photo-viewer-main">
           {editing && src ? (
-            <PhotoMarkupEditor src={src} busy={busy} onSave={saveMarkup} onCancel={() => setEditing(false)} />
+            <PhotoMarkupEditor src={src} busy={busy} unsavedRef={unsavedRef} onSave={saveMarkup} onCancel={() => setEditing(false)} />
           ) : (
             <>
               <div className="photo-viewer-stage">

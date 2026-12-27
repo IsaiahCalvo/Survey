@@ -81,7 +81,7 @@ export async function renderMarkedPng(image, marks) {
   return new Promise((resolve, reject) => canvas.toBlob((b) => (b ? resolve(b) : reject(new Error('Could not save the annotations.'))), 'image/png'));
 }
 
-export default function PhotoMarkupEditor({ src, onSave, onCancel, busy = false }) {
+export default function PhotoMarkupEditor({ src, onSave, onCancel, busy = false, unsavedRef = null }) {
   const tip = useTooltip();
   const wrapRef = useRef(null);
   const canvasRef = useRef(null);
@@ -103,6 +103,7 @@ export default function PhotoMarkupEditor({ src, onSave, onCancel, busy = false 
   const [textValue, setTextValue] = useState('');
   const [view, setView] = useState({ scale: 1, w: 0, h: 0 });
   const dragRef = useRef(null);
+  if (unsavedRef) unsavedRef.current = marks.length > 0 || Boolean(textValue.trim());
 
   useEffect(() => {
     setReady(false); setLoadError(null);
@@ -314,17 +315,18 @@ export default function PhotoMarkupEditor({ src, onSave, onCancel, busy = false 
           <button type="button" className="photo-markup-tool" data-photo-undo disabled={!history.length} onClick={undo}>
             <Icon name="undo" size={13} />Undo
           </button>
-          {tool === 'select' && (
-            <button
-              type="button"
-              className="photo-markup-tool"
-              data-photo-delete-mark
-              disabled={picked < 0}
-              onClick={() => { commit(marks.filter((_, i) => i !== picked)); setPicked(-1); }}
-            >
-              <Icon name="trash" size={13} />Delete
-            </button>
-          )}
+          {/* Always there: adding it on Select wrapped the bar and moved the photo. */}
+          <button
+            type="button"
+            className="photo-markup-swatch"
+            aria-label="Delete"
+            data-photo-delete-mark
+            disabled={picked < 0}
+            onClick={() => { commit(marks.filter((_, i) => i !== picked)); setPicked(-1); }}
+            {...tip('Delete', 'below')}
+          >
+            <Icon name="trash" size={13} />
+          </button>
           <button
             type="button"
             className="photo-markup-tool"

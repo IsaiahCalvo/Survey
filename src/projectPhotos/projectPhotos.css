@@ -138,7 +138,7 @@
   transition: none;
 }
 .photo-markup-width { display: block; width: 18px; border-radius: 999px; background: currentColor; }
-.photo-markup-dot { display: block; width: 16px; height: 16px; border-radius: 50%; }
+.photo-markup-dot { display: block; width: 16px; height: 16px; border-radius: 50%; box-shadow: 0 0 0 1px var(--border-strong); }
 .photo-markup-stage {
   flex: 1; min-height: 260px; height: min(480px, calc(100dvh - 300px)); display: flex; align-items: center; justify-content: center;
   background: var(--surface-1); border-radius: 8px; overflow: hidden;
