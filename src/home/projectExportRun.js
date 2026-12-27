@@ -7,6 +7,7 @@ import { readProjectRows } from '../projectItems/projectItemPages.js';
 // writer, so a file comes out as "Download with marks" would give it.
 // jszip, pdf-lib and the writer load only when an export runs.
 
+import { loadMarkAuthorNamer } from '../utils/exportMarkAuthors.js';
 import { commentsPathFor, projectExportPlan, projectZipName } from './projectExport.js';
 
 const BOM = '﻿';
@@ -263,7 +264,9 @@ export async function buildProjectExport({
       let bytes = await bytesOf(await download(file.filePath));
       if (options.withMarks !== false) {
         try {
-          bytes = await withStoredMarks(client, file.documentId, bytes);
+          bytes = await withStoredMarks(client, file.documentId, bytes, {
+            authorNameFor: await loadMarkAuthorNamer(client, file.documentId, null),
+          });
         } catch (error) {
           // An original may contain annotations the user removed.
           console.warn('[projectExport] marked PDF omitted', file.documentId, error);

@@ -25972,17 +25972,12 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
   // place the app generates PDF bytes and writes/downloads a PDF copy.
   // options.deliver(bytes): hand the bytes to the caller instead of Save As
   // (Save back to the opened file, services/localFileLink.js).
-  // An exported mark's Author (/T, as Bluebeam shows it): the person's own
-  // marks carry their name. Others' marks get none rather than the exporter's
-  // name (the blanket fallback this replaced), and Export PDF wrote none.
-  const exportAuthorNameFor = useCallback((obj) => {
-    const id = getAnnotationAuthorId(obj)
-      || getAnnotationAuthorId(obj?.data?.legacyCallout)
-      || getAnnotationAuthorId(obj?.originalCallout);
-    return id && user?.id && String(id) === String(user.id)
-      ? (user?.user_metadata?.full_name || user?.email || null)
-      : null;
-  }, [user?.id, user?.email, user?.user_metadata?.full_name]);
+  // An exported mark's Author (/T, as Bluebeam shows it): whoever made it, or
+  // none when nobody knows, never the exporter's name for someone else's mark.
+  const loadExportAuthorNameFor = useCallback(async () => (
+    (await import('./utils/exportMarkAuthors.js')).loadMarkAuthorNamer(supabase, pdfFile?.id, user)
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  ), [pdfFile?.id, user?.id, user?.email, user?.user_metadata?.full_name]);
 
   const handleExportAnnotatedPDF = useCallback(async (options) => {
     if (!pdfFile) {
@@ -26030,7 +26025,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
         {
           returnBytes: true,
           actionType: 'pdf-export',
-          authorNameFor: exportAuthorNameFor,
+          authorNameFor: await loadExportAuthorNameFor(),
           documentId: pdfFile?.id || null,
           pageTransformations,
           callouts: calloutsWithoutHiddenLayers(callouts, hiddenLayerIds),
@@ -26066,7 +26061,6 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
         }
         console.log('[PDFSaveExport] action complete ' + JSON.stringify({
           actionType: 'pdf-export',
-          authorNameFor: exportAuthorNameFor,
           documentId: pdfFile?.id || null,
           supabaseAnnotationSaveRan: false,
           pdfBytesGenerated: true,
@@ -26119,7 +26113,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
       showToast(exportFailureMessage(err), 'error');
     }
   }, [
-    exportAuthorNameFor,
+    loadExportAuthorNameFor,
     annotationsByPage,
     callouts,
     deletedPdfAnnotations,
@@ -26274,7 +26268,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
             returnBytes: true,
             actionType: 'pdf-export',
             documentId: pdfFile?.id || null,
-            authorNameFor: exportAuthorNameFor,
+            authorNameFor: await loadExportAuthorNameFor(),
             pageTransformations,
             callouts: marks.callouts,
             surveyMarkers: marks.surveyMarkers,
@@ -26317,7 +26311,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
     }
   }, [
     user?.user_metadata?.full_name,
-    exportAuthorNameFor,
+    loadExportAuthorNameFor,
     annotationsByPage,
     callouts,
     deletedPdfAnnotations,
@@ -26354,6 +26348,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
         pageSizes,
         exportOptions: {
           documentId: pdfFile?.id || null,
+          authorNameFor: await loadExportAuthorNameFor(),
           callouts: calloutsWithoutHiddenLayers(callouts, hiddenLayerIds),
           surveyMarkers: exportableSurveyMarkers,
           activeModuleId: exportActiveModuleId,
@@ -26370,6 +26365,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
       showToast(exportFailureMessage(err), 'error');
     }
   }, [
+    loadExportAuthorNameFor,
     annotationsByPage,
     callouts,
     deletedPdfAnnotations,
@@ -26405,6 +26401,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
         pageSizes,
         exportOptions: {
           documentId: pdfFile?.id || null,
+          authorNameFor: await loadExportAuthorNameFor(),
           callouts: calloutsWithoutHiddenLayers(callouts, hiddenLayerIds),
           surveyMarkers: exportableSurveyMarkers,
           activeModuleId: exportActiveModuleId,
@@ -26421,6 +26418,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
       showToast(exportFailureMessage(err), 'error');
     }
   }, [
+    loadExportAuthorNameFor,
     annotationsByPage,
     callouts,
     deletedPdfAnnotations,
