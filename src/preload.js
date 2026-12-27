@@ -1,6 +1,18 @@
 // preload.js
 const { contextBridge, ipcRenderer } = require('electron');
 
+// Electron hands the page "Error invoking remote method …: ENOENT …", and that
+// text reached the person. Say why the file was not written in plain words.
+function diskWords(error) {
+  const text = String(error?.message || error || '');
+  if (/ENOENT|ENOTDIR/.test(text)) return 'That folder can’t be found. Pick another folder.';
+  if (/ENOSPC|EDQUOT/.test(text)) return 'The disk is full. Free some space, then try again.';
+  if (/EBUSY|EPERM|EACCES|EROFS/.test(text)) {
+    return 'Survey can’t write that file. Close it if it’s open in another program, or pick another folder.';
+  }
+  return 'The file couldn’t be written. Try again, or pick another folder.';
+}
+
 // KAL-411: Electron can deliver one Cmd/Ctrl+Shift+L action through both the
 // renderer key handler and the native menu accelerator. Keep the dedupe at the
 // shared bridge so every current and future Save Log trigger gets the same
@@ -66,14 +78,16 @@ function tellAppearance() {
   toldAppearance = choice;
   ipcRenderer.send('appearance:changed', choice);
 }
-window.addEventListener('DOMContentLoaded', () => {
+globalThis.window?.addEventListener('DOMContentLoaded', () => {
   tellAppearance();
   new MutationObserver(tellAppearance).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme', 'data-appearance'] });
 });
 
 contextBridge.exposeInMainWorld('electronAPI', {
   openFile: (options) => ipcRenderer.invoke('dialog:openFile', options),
-  saveFile: (options) => ipcRenderer.invoke('dialog:saveFile', options),
+  saveFile: (options) => ipcRenderer.invoke('dialog:saveFile', options).catch((error) => {
+    throw new Error(diskWords(error));
+  }),
   openPath: (path) => ipcRenderer.invoke('shell:openPath', path),
   // #2339: dialog-picked files stay trusted only for this Survey account.
   setFileAccount: (userId) => ipcRenderer.invoke('fs:setAccount', userId ?? null),
