@@ -37,6 +37,21 @@ export function loadMyCompany({ fresh = false } = {}) {
   return orgPromise;
 }
 
+/** Whether the browser can show the file as a picture, whatever its name says. */
+async function opensAsPicture(file) {
+  const url = URL.createObjectURL(file);
+  try {
+    const img = new Image();
+    img.src = url;
+    await img.decode();
+    return true;
+  } catch {
+    return false;
+  } finally {
+    URL.revokeObjectURL(url);
+  }
+}
+
 async function uploadCover(project, file) {
   const mime0 = normalizeMediaMime(file?.type, file?.name);
   if (!String(mime0 || '').startsWith('image/')) throw new Error(`"${file?.name || 'That file'}" is not a picture.`);
@@ -185,10 +200,15 @@ export default function ProjectSettingsDialog({ project, role, isOwner, onClose,
     onClose();
   };
 
-  const pickCover = (e) => {
+  const pickCover = async (e) => {
     const f = e.target.files?.[0];
     e.target.value = '';
     if (!f) return;
+    if (!(await opensAsPicture(f))) {
+      setError(`"${f.name}" could not be opened as a picture. Use a JPEG, PNG or WebP picture.`);
+      return;
+    }
+    setError('');
     setCoverFile(f);
     setRemoveCover(false);
   };

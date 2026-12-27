@@ -17,3 +17,9 @@ test('the corner pencil and bin show only over a cover, and hover to the ground 
   assert.equal(jsx.match(/data-project-cover-pick/g).length, 2, 'one pick button in each state');
   assert.match(css, /\.project-settings-cover-btn:hover \{ background: var\(--hover-ground, var\(--hover\)\); \}/);
 });
+
+test('a file that does not open as a picture is refused by name, and the cover stays as it was', () => {
+  const pick = jsx.slice(jsx.indexOf('const pickCover'), jsx.indexOf('return (', jsx.indexOf('const pickCover')));
+  assert.match(pick, /if \(!\(await opensAsPicture\(f\)\)\) \{\s*setError\(`"\$\{f\.name\}" could not be opened as a picture\./);
+  assert.ok(pick.indexOf('opensAsPicture') < pick.indexOf('setCoverFile'));
+});
