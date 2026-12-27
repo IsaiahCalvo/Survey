@@ -707,7 +707,7 @@ const SurveySpacesRail = ({
       else if (format === 'csv') fileName = (await import('./services/surveyReportCsv.js')).downloadSurveyReportCsv(input);
       else fileName = await (await import('./services/surveyReportPptx.js')).downloadSurveyReport(input);
       // Say where it went, as Export data does.
-      showToast(`Downloaded ${fileName}`, 'success');
+      showToast(`Exported ${fileName}`, 'success');
     } catch (error) {
       console.error('Failed to create the survey report', error);
       showToast('Unable to create the report. Please try again.', 'error');
