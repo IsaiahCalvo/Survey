@@ -139,3 +139,21 @@ test('the composer saves once and only with a status the pin kind takes (Bugbot 
   assert.match(src, /status: kind === 'comment' \? null : shownStatus/);
   assert.match(src, /<StatusPill kind=\{kind\} status=\{shownStatus\}/);
 });
+
+test('words in an unsaved comment stay when it gets another spot or type', () => {
+  const host = readFileSync(new URL('../src/components/pins/PagePinsHost.jsx', import.meta.url), 'utf8');
+  const composer = host.slice(host.indexOf('<PinComposer'), host.indexOf('onDiscard={() => setPagePinsState'));
+  // A key made of the spot or the type would start an empty box.
+  assert.doesNotMatch(composer, /key=/);
+  assert.doesNotMatch(host, /<PinTextBox\s+key=/);
+});
+
+test('Esc in the words box reaches the card, so the card closes', () => {
+  const host = readFileSync(new URL('../src/components/pins/PagePinsHost.jsx', import.meta.url), 'utf8');
+  assert.match(host, /if \(e\.key !== 'Escape' \|\| matches\.length\) e\.stopPropagation\(\);/);
+});
+
+test('a viewer can read an issue status: a label, not a faint disabled button', () => {
+  const host = readFileSync(new URL('../src/components/pins/PagePinsHost.jsx', import.meta.url), 'utf8');
+  assert.match(host, /const Pill = disabled \? 'span' : 'button';/);
+});

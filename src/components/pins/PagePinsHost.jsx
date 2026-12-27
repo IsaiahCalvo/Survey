@@ -210,7 +210,8 @@ function PinTextBox({ people, placeholder, initial = '', initialMentions = [], e
         data-pin-input="true"
         onChange={(e) => { setText(e.target.value); read(e.target.value, e.target.selectionStart); }}
         onKeyDown={(e) => {
-          e.stopPropagation();
+          // Esc goes on to the card around this box, which closes on it.
+          if (e.key !== 'Escape' || matches.length) e.stopPropagation();
           if (matches.length) {
             if (e.key === 'ArrowDown') { e.preventDefault(); setActive((i) => (i + 1) % matches.length); return; }
             if (e.key === 'ArrowUp') { e.preventDefault(); setActive((i) => (i - 1 + matches.length) % matches.length); return; }
@@ -259,16 +260,20 @@ function PinTextBox({ people, placeholder, initial = '', initialMentions = [], e
 function StatusPill({ kind, status, onChange, disabled = false }) {
   const [open, setOpen] = useState(false);
   const color = pinStatusColor(kind, status);
+  // Someone who can only view reads the status: a label, since a disabled
+  // button's faint ink can't be read on the status colour.
+  const Pill = disabled ? 'span' : 'button';
   return (
     <span style={{ position: 'relative', display: 'inline-flex' }}>
-      <button
-        type="button"
+      <Pill
         data-pin-status-pill={status}
-        aria-haspopup="listbox"
-        aria-expanded={open}
-        aria-label={`Status: ${PIN_STATUS_LABELS[status]}`}
-        disabled={disabled}
-        onClick={() => setOpen((o) => !o)}
+        {...(disabled ? {} : {
+          type: 'button',
+          'aria-haspopup': 'listbox',
+          'aria-expanded': open,
+          'aria-label': `Status: ${PIN_STATUS_LABELS[status]}`,
+          onClick: () => setOpen((o) => !o),
+        })}
         style={{
           border: 'none',
           borderRadius: 999,
@@ -285,7 +290,7 @@ function StatusPill({ kind, status, onChange, disabled = false }) {
       >
         {PIN_STATUS_LABELS[status]}
         {!disabled && <span aria-hidden="true" style={{ fontSize: 10 }}>▾</span>}
-      </button>
+      </Pill>
       {open && (
         <div role="listbox" aria-label="Status" style={{ ...cardStyle(150), position: 'absolute', right: 0, top: 'calc(100% + 4px)', padding: 4 }}>
           {(PIN_STATUSES[kind] || []).map((s) => (
@@ -362,6 +367,8 @@ function PinComposer({ draft, people, coarse, onSave, onDiscard }) {
     window.addEventListener('keydown', onKeyDown, true);
     return () => window.removeEventListener('keydown', onKeyDown, true);
   }, []);
+  // The words stay when the pin gets another spot or type: keep typing there.
+  useEffect(() => { boxRef.current?.focus(); }, [kind, draft.pageNumber, draft.x, draft.y]);
   const save = async (body, mentions) => {
     if (busyRef.current) return false;
     busyRef.current = true;
@@ -391,7 +398,6 @@ function PinComposer({ draft, people, coarse, onSave, onDiscard }) {
         </div>
       )}
       <PinTextBox
-        key={kind}
         boxRef={boxRef}
         people={people}
         placeholder={kind === 'comment' ? 'Add a comment' : 'Add a short summary...'}
@@ -675,7 +681,6 @@ export default function PagePinsHost({
     <>
       {draft && (
         <PinComposer
-          key={`${draft.pageNumber}:${draft.x}:${draft.y}`}
           draft={draft}
           people={people}
           coarse={coarse}
