@@ -1,6 +1,7 @@
 import { queryFrontTab } from './tabBehind.js';
 import { pagePresentationFrame } from './pagePresentation.js';
 import { maxOf, minOf } from './arrayExtrema.js';
+import { boxQuad, quadPageBox, quadTurn, quarterTurn, turnBox, turnFromRuns, turnPoint, turnQuad } from './textMarkupTurn.js';
 
 const MARKUP_TYPES = new Set(['highlight', 'underline', 'squiggly', 'strikeout', 'link', 'redact']);
 
@@ -240,7 +241,8 @@ export function createTextMarkupAnnotation({
   const resolvedLinkPageNumber = type === 'link' && Number(linkPageNumber) >= 1
     ? Math.trunc(Number(linkPageNumber))
     : null;
-  const mergedQuads = mergeLineQuads(quads);
+  // Turned lines were merged with their words' direction known (readingLineQuads).
+  const mergedQuads = (quads || []).some((quad) => quadTurn(quad)) ? quads.filter(Boolean).map((quad) => ({ ...quad })) : mergeLineQuads(quads);
   const bounds = quadBounds(mergedQuads);
   if (!id || !type || !bounds || !Number.isFinite(Number(pageNumber)) || (type === 'link' && !resolvedLinkUrl && !resolvedLinkPageNumber)) return null;
   const defaultPaint = TEXT_MARKUP_DEFAULT_PAINT[type];
@@ -309,7 +311,38 @@ const orderedTextMarkupQuads = (annotation) => (Array.isArray(annotation?.data?.
     })
   : []);
 
+// A mark over turned words, laid level: its quads, its words' boxes and its
+// frame. Null for level words, which are worked on as they are.
+const levelTextMarkup = (annotation) => {
+  const turn = quadTurn(annotation?.data?.quads?.[0]);
+  if (!turn) return null;
+  const back = quarterTurn(-turn);
+  return { turn, annotation: turnTextMarkup(annotation, back), back };
+};
+
+const turnTextMarkup = (annotation, turn) => {
+  const quads = annotation.data.quads.map((quad) => turnQuad(quad, turn));
+  const model = annotation.data.textRangeModel;
+  return {
+    ...annotation,
+    ...quadBounds(quads),
+    data: {
+      ...annotation.data,
+      quads,
+      ...(model?.runs ? { textRangeModel: { ...model, runs: model.runs.map((run) => turnBox(run, turn)) } } : {}),
+    },
+  };
+};
+
 export function getTextMarkupRangeHandlePositions(annotation) {
+  const level = levelTextMarkup(annotation);
+  if (level) {
+    const at = getTextMarkupRangeHandlePositions(level.annotation);
+    return at && {
+      ml: turnPoint(at.ml.x, at.ml.y, level.turn),
+      mr: turnPoint(at.mr.x, at.mr.y, level.turn),
+    };
+  }
   const ordered = orderedTextMarkupQuads(annotation);
   if (!ordered.length) return null;
   const first = ordered[0].quad;
@@ -859,6 +892,19 @@ export function resizeTextMarkupHorizontalEdge(annotation, handleId, pointerX, p
     ? { x: Number(pointerX?.x), y: Number(pointerX?.y) }
     : { x: Number(pointerX), y: Number.NaN };
   if (quads.length === 0 || !Number.isFinite(pointer.x)) return annotation;
+  const level = levelTextMarkup(annotation);
+  if (level) {
+    // The words' own boxes are saved with the mark, so nothing on the page is
+    // needed; a mark without them stays as it is.
+    if (!Number.isFinite(pointer.y)) return annotation;
+    const next = resizeTextMarkupFromStoredModel(
+      level.annotation, handleId, turnPoint(pointer.x, pointer.y, level.back), fixedTextOffset,
+    );
+    if (!next) return annotation;
+    const turned = turnTextMarkup(next, level.turn);
+    // The page's words did not move: keep the saved boxes, not re-turned ones.
+    return { ...turned, data: { ...turned.data, textRangeModel: annotation.data.textRangeModel } };
+  }
   const storedModelResult = resizeTextMarkupFromStoredModel(annotation, handleId, pointer, fixedTextOffset);
   if (storedModelResult) return storedModelResult;
   const textLayerResult = resizeTextMarkupFromTextLayer(annotation, handleId, pointer, pageWidth, pageHeight, fixedTextOffset);
@@ -957,6 +1003,27 @@ export function mapOcrBoxToPage(box, sourceSize, pageSize, rotation = 0) {
   return rotatePageQuad(quad, rotation, pageSize.width, pageSize.height);
 }
 
+// pdf.js turns each word box with its own --rotate, inside a text layer turned
+// by the page's rotation (data-main-rotation).
+const spanTurn = (span) => Number.parseFloat(span?.style?.getPropertyValue?.('--rotate')) || 0;
+
+/**
+ * The selection's boxes as line quads whose corners follow the words. Level
+ * words give exactly the boxes mergeLineQuads always gave; turned ones are
+ * merged as if level, then turned back.
+ */
+export function readingLineQuads(quads, runs) {
+  if (!runs?.some((run) => run.turn)) return mergeLineQuads(quads);
+  const byTurn = new Map();
+  for (const quad of quads || []) {
+    if (!quad) continue;
+    const turn = turnFromRuns(quad, runs);
+    if (!byTurn.has(turn)) byTurn.set(turn, []);
+    byTurn.get(turn).push(boxQuad(turnBox(quadPageBox(quad), quarterTurn(-turn))));
+  }
+  return [...byTurn].flatMap(([turn, level]) => mergeLineQuads(level).map((quad) => turnQuad(quad, turn)));
+}
+
 export function getSelectionPageRanges(selection, pageSizes) {
   if (!selection || selection.rangeCount === 0 || selection.isCollapsed) return [];
   const selectedText = String(selection.toString() || '');
@@ -992,6 +1059,7 @@ export function getSelectionPageRanges(selection, pageSizes) {
     if (quads.length === 0) continue;
     const start = absoluteTextOffset(textLayer, pageRange.startContainer, pageRange.startOffset);
     const end = absoluteTextOffset(textLayer, pageRange.endContainer, pageRange.endOffset);
+    const layerTurn = Number(textLayer.getAttribute?.('data-main-rotation')) || 0;
     const runs = [];
     let textOffset = 0;
     for (const node of textNodesFor(textLayer)) {
@@ -1001,6 +1069,7 @@ export function getSelectionPageRanges(selection, pageSizes) {
       const rect = nodeRange.getBoundingClientRect?.();
       const quad = clientRectToPageQuad(rect, pageRect, pageSize);
       if (text && quad) {
+        const turn = quarterTurn(layerTurn + spanTurn(node.parentElement));
         runs.push({
           start: textOffset,
           end: textOffset + text.length,
@@ -1009,6 +1078,7 @@ export function getSelectionPageRanges(selection, pageSizes) {
           right: quad.x2,
           bottom: quad.y3,
           rtl: getComputedStyle(node.parentElement || textLayer).direction === 'rtl',
+          ...(turn ? { turn } : {}),
         });
       }
       textOffset += text.length;
@@ -1016,7 +1086,7 @@ export function getSelectionPageRanges(selection, pageSizes) {
     pages.push({
       pageNumber,
       selectedText: pageText,
-      quads: mergeLineQuads(quads),
+      quads: readingLineQuads(quads, runs),
       ...(Number.isFinite(start) && Number.isFinite(end) ? { textRange: { start, end } } : {}),
       ...(runs.length ? { textRangeModel: { text: textLayer.textContent || '', runs } } : {}),
     });

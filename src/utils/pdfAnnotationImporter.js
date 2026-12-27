@@ -12,6 +12,7 @@
  */
 import { makeInternalPenPathSpec } from './nativeShapeFactory.js';
 import { createTextMarkupAnnotation } from './pdfTextMarkup.js';
+import { orientBoxQuad, quadPageBox, quarterTurn, turnBox, turnFromRuns } from './textMarkupTurn.js';
 import { readPdfjsTextContent } from './pdfjsTextContent.js';
 // KAL-405 — single-tap ink dots. The detection rule and the circle geometry
 // live in one shared module so import and export cannot drift apart.
@@ -4363,6 +4364,11 @@ function buildPdfTextRangeModel(textContent, viewport, scale = 1) {
     ));
     const xs = viewportPoints.map((point) => point.x);
     const ys = viewportPoints.map((point) => point.y);
+    // The way the words read on the page as it is shown.
+    const turn = quarterTurn(Math.atan2(
+      viewportPoints[1].y - viewportPoints[0].y,
+      viewportPoints[1].x - viewportPoints[0].x,
+    ) * 180 / Math.PI);
     const start = text.length;
     text += value;
     runs.push({
@@ -4373,6 +4379,7 @@ function buildPdfTextRangeModel(textContent, viewport, scale = 1) {
       right: roundTextMarkupCoordinate(Math.max(...xs)),
       bottom: roundTextMarkupCoordinate(Math.max(...ys)),
       rtl: String(item.dir || '').toLowerCase() === 'rtl',
+      ...(turn ? { turn } : {}),
     });
     if (item.hasEOL) text += '\n';
   }
@@ -4383,15 +4390,19 @@ function matchMarkupQuadsToTextRange(quads, model) {
   if (!quads.length || !model?.runs?.length) return null;
   let start = Infinity;
   let end = -Infinity;
-  for (const run of model.runs) {
+  for (const pageRun of model.runs) {
+    // Letters are counted along the words, so turned words are laid level first.
+    const back = quarterTurn(-(pageRun.turn || 0));
+    const run = turnBox(pageRun, back);
     const runWidth = run.right - run.left;
     const runHeight = run.bottom - run.top;
     if (runWidth <= 0 || runHeight <= 0 || run.end <= run.start) continue;
     for (const quad of quads) {
-      const left = Math.max(run.left, Math.min(quad.x1, quad.x3));
-      const right = Math.min(run.right, Math.max(quad.x2, quad.x4));
-      const top = Math.max(run.top, Math.min(quad.y1, quad.y2));
-      const bottom = Math.min(run.bottom, Math.max(quad.y3, quad.y4));
+      const box = turnBox(quadPageBox(quad), back);
+      const left = Math.max(run.left, box.left);
+      const right = Math.min(run.right, box.right);
+      const top = Math.max(run.top, box.top);
+      const bottom = Math.min(run.bottom, box.bottom);
       if (right - left <= 0.01 || bottom - top <= 0.01) continue;
       const length = run.end - run.start;
       let first = Math.floor(((left - run.left) / runWidth) * length);
@@ -4409,9 +4420,10 @@ function matchMarkupQuadsToTextRange(quads, model) {
 function convertPdfTextMarkupToNative(annotation, viewport, scale = 1, context = {}) {
   const markupType = PDF_TEXT_MARKUP_TYPES[annotation?.subtype];
   if (!markupType) return null;
-  const quads = pdfMarkupQuadsToPageQuads(annotation, viewport, scale);
-  if (!quads.length) return null;
+  const boxes = pdfMarkupQuadsToPageQuads(annotation, viewport, scale);
+  if (!boxes.length) return null;
   const textRangeModel = buildPdfTextRangeModel(context.textContent, viewport, scale);
+  const quads = boxes.map((quad) => orientBoxQuad(quad, turnFromRuns(quad, textRangeModel?.runs)));
   const textRange = matchMarkupQuadsToTextRange(quads, textRangeModel);
   const id = String(annotation.id || annotation.name || `pdf-${markupType}-${context.pageNumber || 1}`);
   const isHighlight = markupType === 'highlight';
