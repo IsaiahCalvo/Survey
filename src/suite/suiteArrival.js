@@ -2,11 +2,12 @@
 // (KAL-1005): the Project's files and Templates are read first, the Template
 // rule (templateRule.js) answers what it can, and the person is asked only
 // about the rest. What happened is said in one line.
-import { planArrival, loadProjectLinks, templateOfCategory } from './templateRule.js';
+import { planArrival, loadProjectLinks, templateOfCategory, typeLabel } from './templateRule.js';
 import { PLOT_JOB_META, isWaitingMarker, unseenCategoryIds, withWaitingFor } from './walkthruHandoff.js';
 import { askGoneCategories, knownCategoryIds } from './goneCategories.js';
 import { JOB_MARKUPS_META } from './jobReturn.js';
 import { loadSavedJobCategoryLinks } from './categoryLinks.js';
+import { checklistItems, sharedChecklist } from './typicalChecklists.js';
 
 async function inBatches(list, size, work) {
   const out = [];
@@ -110,22 +111,28 @@ export function planFor({ walk, templates, here, projectId }) {
 const ROLES = [['GC', '#e07a5e'], ['Subcontractor', '#7ab7e6'], ['My Company', '#c293e6'], ['100% Complete', '#a6e07a'], ['Removed', '#f0883e']];
 
 /**
- * "Make a Template from this job": named after the job, one Module, one empty
+ * "Make a Template from this job": named after the job, one Module, one
  * Category for each Category name in it, and the Entities every new Template
- * starts with.
+ * starts with. From Plot, each door type is its own Category, and each
+ * Category has its checklist; from a walk the checklists start empty.
  */
 export function templateFromJob(walk, templates, newId) {
   const names = new Map();
   const used = new Set((walk?.floors || []).flatMap((floor) => (floor?.nodes || []).map((node) => node?.node_type_id)));
   for (const type of walk?.nodeTypes || []) {
-    const name = String(type?.name || '').trim();
-    if (used.has(type?.id) && name && !names.has(name.toLowerCase())) names.set(name.toLowerCase(), name);
+    const name = typeLabel(type);
+    if (!used.has(type?.id) || !name) continue;
+    const own = names.get(name.toLowerCase()) || { name, lists: [] };
+    own.lists.push(...(type.checklists || []));
+    names.set(name.toLowerCase(), own);
   }
   const base = String(walk?.walk?.name || '').trim() || 'New template';
   const taken = new Set((templates || []).map((template) => String(template?.name || '').trim().toLowerCase()));
   let name = base;
   for (let n = 2; taken.has(name.toLowerCase()); n += 1) name = `${base} (${n})`;
-  const modules = [{ id: newId('m'), name: 'Devices', categories: [...names.values()].map((category) => ({ id: newId('c'), name: category, checklist: [] })) }];
+  const modules = [{ id: newId('m'), name: 'Devices', categories: [...names.values()].map(({ name: category, lists }) => ({
+    id: newId('c'), name: category, checklist: checklistItems(sharedChecklist(lists), () => newId('i')),
+  })) }];
   const now = new Date().toISOString();
   return {
     id: newId('t'), name, modules, spaces: modules, createdAt: now, updatedAt: now,

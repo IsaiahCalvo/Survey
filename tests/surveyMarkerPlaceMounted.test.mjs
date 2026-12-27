@@ -93,3 +93,17 @@ test('a device gone from the walk or the Plot job says so, and only then', async
   await t.test('walk', async st => { await fixture(st, 'phone', false, { suiteGone: 'walk' }); assert.equal(line(), 'No longer in the walk'); });
   await t.test('job', async st => { await fixture(st, 'desktop', true, { suiteGone: 'job' }); assert.equal(line(), 'No longer in the Plot job'); });
 });
+
+for (const variant of ['desktop', 'phone']) {
+  test(variant + ' shows the closet, panel and port Plot gave it, as words', async t => {
+    await fixture(t, variant, true, { suiteLanding: { closet: 'MDF (Room 101)', panel: 'ACP-1-01', port: '' } });
+    const rows = [...document.querySelectorAll('[data-landing-field]')].map(row => row.textContent);
+    assert.deepEqual(rows, ['ClosetMDF (Room 101)', 'PanelACP-1-01']);
+    assert.equal(document.querySelectorAll('[data-landing-field] input').length, 0);
+  });
+}
+
+test('a marker with no landing shows no empty rows', async t => {
+  await fixture(t, 'desktop', true, { suiteLanding: null });
+  assert.equal(document.querySelector('.survey-marker-place__landing'), null);
+});

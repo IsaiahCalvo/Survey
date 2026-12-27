@@ -26,6 +26,38 @@
   grid-column: 1 / -1;
 }
 
+.survey-marker-place__field.is-rest {
+  grid-column: span 2;
+}
+
+/* Closet, Panel and Port, in the same columns as the fields over them. */
+.survey-marker-place__landing {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: inherit;
+  gap: inherit;
+  margin: 0;
+}
+
+.survey-marker-place__words {
+  min-width: 0;
+  margin: 0;
+  padding: 4px 0;
+  font-size: var(--font-size-md);
+  line-height: 20px;
+  color: var(--text-1);
+  overflow-wrap: anywhere;
+}
+
+.survey-marker-place--phone .survey-marker-place__words {
+  padding: 10px 0;
+  font-size: 16px;
+}
+
+.survey-marker-place--phone .survey-marker-place__field.is-rest {
+  grid-column: auto;
+}
+
 .survey-marker-place--phone .survey-marker-place__field {
   grid-template-columns: 110px minmax(0, 1fr);
   align-items: center;

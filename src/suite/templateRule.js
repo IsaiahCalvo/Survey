@@ -26,10 +26,29 @@ export function templateCategories(template) {
     .map((category) => ({ category, moduleId: mod.id })));
 }
 
-const namesOf = (type) => [type?.name, ...(type?.aliases || [])].map(clean).filter(Boolean);
+// A Plot door type (KAL-1012) goes by its own name first: a Template with a
+// Category for each door type gets each door in its own.
+/** What a type is called on screen. A door type has the code its bubble shows on the plan: "A7 Card Reader Door, …". */
+export const typeLabel = (type) => (clean(type?.doorType) ? [clean(type.doorCode), clean(type.doorType)].filter(Boolean).join(' ') : clean(type?.name) || '');
+
+const namesOf = (type) => [type?.doorType, type?.name, ...(type?.aliases || [])].map(clean).filter(Boolean);
 
 /** Every Category that fits one incoming type, by the first rule that finds any. */
 function fitsFor(type, entries, kept) {
+  const doorType = clean(type?.doorType);
+  if (doorType) {
+    const picked = [kept?.[lower(doorType)] || []].flat().flatMap((link) => entries.filter(({ category, moduleId }) => category.id === link.categoryId
+      && (link.moduleId == null || moduleId === link.moduleId)));
+    if (picked.length) return { how: 'kept', fits: picked };
+    // The same code and name first; then the name alone, as another job may number it differently.
+    for (const same of [
+      (name) => lower(name) === lower(typeLabel(type)),
+      (name) => lower(name) === lower(doorType) || lower(name.trim().replace(/^[a-z]+\d+\s+/i, '')) === lower(doorType),
+    ]) {
+      const own = entries.filter(({ category }) => same(category.name));
+      if (own.length) return { how: 'name', fits: own };
+    }
+  }
   const libraryId = clean(type?.library_entry_id ?? type?.libraryEntryId);
   const linked = libraryId ? entries.filter(({ category }) => clean(category.libraryEntryId) === libraryId) : [];
   if (linked.length) return { how: 'library', fits: linked };
@@ -130,7 +149,9 @@ export function projectAnswers(walk, markers, templates) {
       const template = templateOfCategory(templates, marker.categoryId, marker.moduleId);
       if (template) sameJob.set(template.id, (sameJob.get(template.id) || 0) + 1);
     }
-    for (const name of new Set(namesOf(type || marker.suiteCategory).map(lower))) {
+    // A door type speaks for itself only, never for every "Card reader".
+    const from = type || marker.suiteCategory;
+    for (const name of new Set((clean(from?.doorType) ? [from.doorType] : namesOf(from)).map(lower))) {
       const byCategory = votes.get(name) || new Map();
       const key = JSON.stringify([marker.categoryId, marker.moduleId ?? null]);
       byCategory.set(key, (byCategory.get(key) || 0) + 1);
@@ -205,6 +226,7 @@ export function waitingTypeOf(marker) {
     id,
     name: name || '',
     aliases: marker?.suiteCategory?.aliases || [],
+    ...(clean(marker?.suiteCategory?.doorType) ? { doorType: clean(marker.suiteCategory.doorType), doorCode: clean(marker.suiteCategory.doorCode) } : {}),
     library_entry_id: clean(marker?.libraryEntryId) || clean(/^entry:(.+)$/s.exec(id)?.[1]),
   };
 }
@@ -218,7 +240,7 @@ export function waitingGroups(markers) {
   const groups = new Map();
   for (const [id, marker] of Object.entries(markers || {})) {
     if (!waits(marker)) continue;
-    const name = waitingTypeOf(marker).name || NO_NAME;
+    const name = typeLabel(waitingTypeOf(marker)) || NO_NAME;
     const group = groups.get(lower(name)) || { name, markers: [] };
     group.markers.push({ ...marker, id });
     groups.set(lower(name), group);
@@ -235,7 +257,7 @@ export function connectWaiting(markers, template, { kept = null } = {}) {
   const waiting = Object.entries(markers || {}).filter(([, marker]) => waits(marker));
   if (!waiting.length || !template) return {};
   const types = new Map();
-  const typeKey = (marker) => { const type = waitingTypeOf(marker); return JSON.stringify([type.library_entry_id, type.name, type.aliases, type.id]); };
+  const typeKey = (marker) => { const type = waitingTypeOf(marker); return JSON.stringify([type.library_entry_id, type.name, type.aliases, type.id, type.doorType, type.doorCode]); };
   const counts = new Map();
   for (const [, marker] of waiting) {
     const key = typeKey(marker);
@@ -289,8 +311,9 @@ export function linksToKeep(links, walk) {
   const link = (name, { categoryId, moduleId }) => ({ name, categoryId, moduleId });
   // Own names last: a later one in the list wins.
   return [
-    ...(links || []).flatMap((pick) => (typeOf.get(pick.nodeTypeId)?.aliases || []).map((name) => link(name, pick))),
-    ...(links || []).map((pick) => link(pick.nodeTypeName, pick)),
+    ...(links || []).filter((pick) => !clean(typeOf.get(pick.nodeTypeId)?.doorType))
+      .flatMap((pick) => (typeOf.get(pick.nodeTypeId)?.aliases || []).map((name) => link(name, pick))),
+    ...(links || []).map((pick) => link(clean(typeOf.get(pick.nodeTypeId)?.doorType) || pick.nodeTypeName, pick)),
   ];
 }
 

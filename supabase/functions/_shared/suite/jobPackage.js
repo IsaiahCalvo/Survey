@@ -178,6 +178,13 @@ export function jobToWalk(manifest, library = []) {
     const aliases = aliasesOf(item);
     if (key && aliases.length) aliasSets.set(key, (aliasSets.get(key) || new Map()).set(aliases.join('\n'), aliases));
   }
+  // Plot's Typicals (KAL-1012): each has a checklist, and a door type is a
+  // Category of its own in Survey.
+  const typicals = new Map(list(manifest?.typicals).filter((t) => clean(t?.code)).map((t) => [clean(t.code), {
+    code: clean(t.code), name: clean(t.name) || clean(t.code), door: t.door === true,
+    checklist: list(t.checklist).map(clean).filter(Boolean),
+  }]));
+  const hasTypicals = Array.isArray(manifest?.typicals);
   const nodeTypes = new Map();
   let noPage = 0;
   const addNode = (raw, { tracked }) => {
@@ -187,7 +194,9 @@ export function jobToWalk(manifest, library = []) {
     const sets = aliasSets.get(ownKey);
     const aliases = sets?.size === 1 ? [...sets.values()][0] : aliasesOf(raw);
     // Two walk Categories Plot put in one stay two here: each finds its own.
-    const key = ownKey && sets?.size > 1 && aliases.length ? `${ownKey}|${aliases.join('|')}` : ownKey;
+    const baseKey = ownKey && sets?.size > 1 && aliases.length ? `${ownKey}|${aliases.join('|')}` : ownKey;
+    const typical = tracked ? typicals.get(clean(raw.typicalCode)) : null;
+    const key = baseKey && typical?.door ? `${baseKey}|door:${typical.code} ${typical.name}` : baseKey;
     if (key && !nodeTypes.has(key)) {
       const entryId = clean(raw.library?.categoryEntryId);
       nodeTypes.set(key, {
@@ -195,8 +204,13 @@ export function jobToWalk(manifest, library = []) {
         name: clean(entries.get(entryId)?.name) || clean(raw.library?.categoryName) || '',
         library_entry_id: entryId,
         ...(aliases.length ? { aliases } : {}),
+        ...(key !== baseKey ? { doorType: typical.name, doorCode: typical.code } : {}),
+        ...(hasTypicals ? { checklists: [] } : {}),
       });
     }
+    // One list for each Typical in this Category; suiteArrival.js joins them.
+    const lists = key ? nodeTypes.get(key).checklists : null;
+    if (lists && !lists.some((one) => one.code === (typical?.code ?? null))) lists.push({ code: typical?.code ?? null, items: typical?.checklist ?? [] });
     const suiteId = tracked ? clean(raw.suiteId) : null;
     const description = tracked ? clean(raw.description) : null;
     floorFor(page).nodes.push({
@@ -216,6 +230,8 @@ export function jobToWalk(manifest, library = []) {
       wing: clean(raw.wing) || clean(page.wing),
       floor_label: normalizeJobFloorLabel(raw.floor) || normalizeJobFloorLabel(page.floor),
       location: clean(raw.location),
+      // Where its cable lands: Plot's own, shown and never edited (KAL-1012).
+      ...(tracked && hasTypicals ? { landing: { closet: clean(raw.landing?.closet), panel: clean(raw.landing?.panel), port: clean(raw.landing?.port) } } : {}),
       // Where Plot had it, so a send back can tell what the field changed
       // (KAL-758). Only job files carry it.
       origin_page_id: tracked ? clean(page.pageId) : null,

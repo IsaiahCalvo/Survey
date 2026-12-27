@@ -20,7 +20,8 @@
 .wt-link__from { display: flex; flex-direction: column; min-width: 0; user-select: none; }
 .wt-link__from b {
   font-weight: 600; color: var(--text-1);
-  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  /* Two door types often differ only in their last words. */
+  overflow-wrap: anywhere;
 }
 .wt-link__from span { font-size: 12px; color: var(--text-3); }
 .wt-link__note {
@@ -29,7 +30,8 @@
 }
 .wt-link__linked { color: var(--text-2); }
 .wt-link__row > [role="cell"]:last-child { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
-.wt-link__add { align-self: flex-start; gap: 6px; }
+.wt-link__add { align-self: flex-start; gap: 6px; max-width: 100%; height: auto; min-height: 28px; padding-block: 5px; line-height: 16px; white-space: normal; text-align: left; }
+.wt-link__add span { min-width: 0; overflow-wrap: anywhere; }
 @media (max-width: 480px) {
   .wt-link__row { gap: 8px; }
 }

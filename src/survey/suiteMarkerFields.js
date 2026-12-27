@@ -93,6 +93,17 @@ export function stripSuiteFields(candidate) {
   return safe;
 }
 
+export const SUITE_LANDING_FIELDS = Object.freeze(['closet', 'panel', 'port']);
+
+/** Where Plot lands this marker's cable, or null when it says nothing. */
+export function suiteLandingOf(marker) {
+  const landing = marker?.suiteLanding;
+  if (!landing || typeof landing !== 'object' || Array.isArray(landing)) return null;
+  const out = {};
+  for (const field of SUITE_LANDING_FIELDS) if (nonEmpty(landing[field])) out[field] = landing[field].trim();
+  return Object.keys(out).length ? out : null;
+}
+
 /** Copy the suite fields from the row's annotation_data onto a local marker. */
 export function suiteFieldsFromRowData(annotationData) {
   const out = {};
@@ -107,8 +118,11 @@ export function suiteFieldsFromRowData(annotationData) {
   const came = annotationData.suiteCategory;
   if (came && typeof came === 'object' && nonEmpty(came.name)) {
     const aliases = Array.isArray(came.aliases) ? came.aliases.filter(nonEmpty) : [];
-    out.suiteCategory = { name: came.name, ...(aliases.length ? { aliases } : {}) };
+    out.suiteCategory = { name: came.name, ...(aliases.length ? { aliases } : {}), ...(nonEmpty(came.doorType) ? { doorType: came.doorType, doorCode: came.doorCode ?? null } : {}) };
   }
+  // Where its cable lands in Plot (KAL-1012): closet, panel or switch, port.
+  const landing = suiteLandingOf(annotationData);
+  if (landing) out.suiteLanding = landing;
   // The Category it had before its Template went away (suite/walkthruHandoff.js withWaitingFor).
   const left = annotationData.suiteLeft;
   if (left && typeof left === 'object' && nonEmpty(left.categoryId)) {
