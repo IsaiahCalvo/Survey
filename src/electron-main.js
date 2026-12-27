@@ -521,8 +521,10 @@ function createWindow() {
   // app.quit() first, so the quit asks about unsaved local files and then has
   // the page save, while the window still exists (the same path as File >
   // Quit). Without this the window was gone before before-quit ran.
+  let macCloseAsked = false;
+  let macClosePassed = false;
   win.on('close', (event) => {
-    if (process.platform === 'darwin') return;
+    if (process.platform === 'darwin') { macCloseAsked = !isQuitting; return; }
     if (isQuitting && !quitCheckRunning) return;
     event.preventDefault();
     if (!quitCheckRunning) app.quit();
@@ -533,7 +535,18 @@ function createWindow() {
   // running with its window hidden (tester recheck of #2351). In Electron,
   // preventDefault here means "unload anyway".
   win.webContents.on('will-prevent-unload', (event) => {
-    if (quitCheckPassed) event.preventDefault();
+    if (quitCheckPassed || macClosePassed) { event.preventDefault(); return; }
+    // The red button on a Mac only closes the window. The page's guard held it
+    // without a word: ask, as Quit does, then close.
+    if (!macCloseAsked || quitCheckRunning) return;
+    macCloseAsked = false;
+    quitCheckRunning = true;
+    runQuitCheck(win, 'closing').catch(() => false).then((go) => {
+      quitCheckRunning = false;
+      if (go !== true || win.isDestroyed()) return;
+      macClosePassed = true;
+      win.close();
+    });
   });
 
   // Spelling fixes on right-click in a text box. Survey draws its own menu
@@ -2084,16 +2097,17 @@ function askPageForQuit(win, channel, timeoutMs, payload = {}) {
   });
 }
 
-async function runQuitCheck(win) {
+// Resolves 'nothing' when no file is unsaved, else true to go on, false to stay.
+async function runQuitCheck(win, doing = 'quitting') {
   // An older page that doesn't answer: nothing to ask about, quit as before.
   const listed = await askPageForQuit(win, 'app:quitListUnsaved', 1500);
   const names = Array.isArray(listed?.names)
     ? listed.names.filter((name) => typeof name === 'string' && name).slice(0, 20)
     : [];
-  if (names.length === 0) return true;
+  if (names.length === 0) return 'nothing';
   const kept = new Set(Array.isArray(listed?.keptInSurvey) ? listed.keptInSurvey : []);
   if (!win.isVisible()) win.show();
-  const { response } = await dialog.showMessageBox(win, quitPromptFor(names, kept));
+  const { response } = await dialog.showMessageBox(win, quitPromptFor(names, kept, doing));
   if (response === 2) return false;
   // Save writes each file (the same as Ctrl+S); Don't Save drops the marks.
   // No answer from the page, or a failed save, keeps the app open.
@@ -2114,7 +2128,7 @@ function quitDontSaveWords(names, kept) {
   return `If you don't save, changes to ${lost.map((name) => `"${name}"`).join(', ')} are lost. The others keep their marks in Survey.`;
 }
 
-function quitPromptFor(names, kept = new Set()) {
+function quitPromptFor(names, kept = new Set(), doing = 'quitting') {
   const one = names.length === 1;
   return {
     type: 'warning',
@@ -2123,8 +2137,8 @@ function quitPromptFor(names, kept = new Set()) {
     cancelId: 2,
     noLink: true,
     message: one
-      ? `Save changes to "${names[0]}" before quitting?`
-      : `Save changes to ${names.length} documents before quitting?`,
+      ? `Save changes to "${names[0]}" before ${doing}?`
+      : `Save changes to ${names.length} documents before ${doing}?`,
     detail: `${one ? '' : `${names.join('\n')}\n\n`}${quitDontSaveWords(names, kept)}`,
   };
 }

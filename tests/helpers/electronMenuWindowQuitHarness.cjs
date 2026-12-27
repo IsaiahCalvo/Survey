@@ -129,6 +129,20 @@ const report = (name, value) => process.stdout.write(`${JSON.stringify({ name, v
   };
   report('unload:beforeAnswer', unloadIgnored());
 
+  // A Mac's red button only closes the window; the guard then asks.
+  if (platform === 'darwin') {
+    win.close = () => { log.closed = (log.closed || 0) + 1; };
+    promptResponse = 1;
+    win.winHandlers.get('close')({ preventDefault: noop });
+    report('macClose:held', !unloadIgnored());
+    reply({ requestId: lastAsk('app:quitListUnsaved').requestId, names: ['plan.pdf'] });
+    await tick();
+    reply({ requestId: lastAsk('app:quitDecision').requestId, ok: true });
+    await tick();
+    report('macClose', { message: log.prompts[0].message, closed: log.closed, quits: log.quits, letGo: unloadIgnored() });
+    return;
+  }
+
   let prevented = false;
   win.winHandlers.get('close')({ preventDefault: () => { prevented = true; } });
   report('close:first', { prevented, quits: log.quits });
