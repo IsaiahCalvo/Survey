@@ -36,6 +36,14 @@ export function parseTagInput(text) {
   return out;
 }
 
+/* What the label field holds while typing: a label stops at 40 letters there
+   and then, so none is cut after it was added. */
+export const limitTagInput = (text) => String(text || '').split(',')
+  .map((piece) => {
+    const start = piece.length - piece.trimStart().length;
+    return piece.slice(0, start + TAG_MAX_LENGTH);
+  }).join(',');
+
 const byName = (a, b) => a.localeCompare(b, undefined, { sensitivity: 'base', numeric: true });
 
 /* The Tags list in the side bar: each tag once with how many of the listed

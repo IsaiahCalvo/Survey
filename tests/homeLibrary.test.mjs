@@ -5,7 +5,7 @@ import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import {
   allTags, firstSortDir, hasTag, homeLedgerColumns, homeViewCounts, inHomeView, matchesHomeSearch,
-  parseTagInput, readHomeSort, readListView, relativeTime, sortHomeRows, tagCounts, writeHomeSort, writeListView,
+  limitTagInput, parseTagInput, readHomeSort, readListView, relativeTime, sortHomeRows, tagCounts, writeHomeSort, writeListView,
 } from '../src/home/homeLibrary.js';
 import { FEATURE_FLAGS } from '../src/featureFlags.js';
 
@@ -13,6 +13,9 @@ test('tags: comma list, trimmed, no repeats in any case, 40 letters at most', ()
   assert.deepEqual(parseTagInput(' r2a,  r2a-two ,,R2A, Level   2 '), ['r2a', 'r2a-two', 'Level 2']);
   assert.deepEqual(parseTagInput(''), []);
   assert.equal(parseTagInput('x'.repeat(60))[0].length, 40);
+  // The field itself stops at 40, so what you see is what you get.
+  assert.equal(limitTagInput(`R2, ${'x'.repeat(60)}`), `R2, ${'x'.repeat(40)}`);
+  assert.equal(limitTagInput('Level 2, '), 'Level 2, ');
   assert.ok(hasTag(['Electrical'], 'electrical'));
   assert.ok(!hasTag(['Electrical'], 'elec'));
 });
