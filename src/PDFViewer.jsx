@@ -13310,6 +13310,20 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
       if (returningIds.length > 0 && selectedTemplateRef.current?.linkedExcelPath) {
         pendingExcelSyncAfterDeleteRefBridge.current = true;
       }
+      // The marker rows in document_annotations are upsert-only, so a marker
+      // this step takes away needs its row removed here, as Delete does.
+      // Otherwise the AI connector and the checklist-usage count still see it.
+      // After any write already on its way; a marker Redo brought back stays.
+      const leavingIds = Object.keys(liveMarkers).filter((id) => !restoredSurveyMarkers[id]);
+      const documentId = pdfFile?.id;
+      if (leavingIds.length > 0 && documentId && !surveySyncViewerRef.current) {
+        surveySyncChainRef.current = surveySyncChainRef.current.then(async () => {
+          const goneIds = leavingIds.filter((id) => !surveyMarkersRef.current?.[id]);
+          if (goneIds.length === 0) return;
+          lastSyncedAnnotationsRef.current = null;
+          await deleteAnnotations(documentId, goneIds);
+        }).catch((err) => console.warn('[DocumentSync] undone marker row not removed:', err));
+      }
     }
     annotationsByPageRef.current = restoredAnnotationsByPage;
     surveyMarkersRef.current = restoredSurveyMarkers;
@@ -13339,7 +13353,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
     } catch (_err) {
       applyRestoredState();
     }
-  }, [migrateHistorySpaces]);
+  }, [migrateHistorySpaces, pdfFile?.id]);
 
   // w37 (2026-09-25): a new step clears Redo in BOTH lanes (Drawboard /
   // Acrobat / Figma: any new action ends the redo branch). Each lane used to
@@ -17690,7 +17704,10 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
             worksheet.getColumn(itemColIndex).width = fitWidth(dataRows.map((row) => row[itemColIndex - 1]));
 
             for (let col = firstChecklistCol; col <= lastChecklistCol; col++) {
-              worksheet.getColumn(col).width = fitWidth([dataRows[0]?.[col - 1]]);
+              // The answers count too, and long ones wrap: centred, a typed
+              // answer was cut off at both ends.
+              worksheet.getColumn(col).width = fitWidth(dataRows.map((row) => (typeof row[col - 1] === 'string' ? row[col - 1] : '')));
+              worksheet.getColumn(col).eachCell((cell, rowNum) => { if (rowNum > 1) cell.alignment = { ...cell.alignment, wrapText: true }; });
             }
 
             // Entity column (width 15)
@@ -22636,9 +22653,15 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
             // copy can't land after the next edit's write.
             const priorWrite = surveySyncChainRef.current;
             const flushWrite = Promise.resolve(priorWrite)
-              .then(() => syncAnnotationsToSupabase(documentId, user.id, surveyMarkers, {
-                priorSurveyMarkers: null,
-              }))
+              .then(() => {
+                // This cleanup also runs on every edit. A marker that edit
+                // removed (Undo, Delete) must not be written back.
+                const live = latestPdfFileRef.current?.id === documentId ? surveyMarkersRef.current : null;
+                const markers = live
+                  ? Object.fromEntries(Object.entries(surveyMarkers || {}).filter(([id]) => live[id]))
+                  : surveyMarkers;
+                return syncAnnotationsToSupabase(documentId, user.id, markers, { priorSurveyMarkers: null });
+              })
               .catch(() => { /* swallow on unmount path */ });
             surveySyncChainRef.current = flushWrite;
           }
@@ -35358,7 +35381,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
   // markers use the canonical source-owned permission adapter; a marker absent
   // from surveyMarkers is a pending marker created in this local session.
   const canEraseSurveyMarker = useCallback((annotationId) => {
-    if (!annotationId) return false;
+    if (!annotationId || !canRestoreFromHistoryRef.current) return false;
     const savedSurveyMarker = surveyMarkersRef.current?.[annotationId];
     const pendingSurveyMarker = Object.values(newSurveyMarkersByPage || {})
       .flatMap((pageSurveyMarkers) => (
@@ -35377,7 +35400,8 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
   }, [eraseDocumentOwnerId, newSurveyMarkersByPage, markViewerId]);
 
   const handleDeleteSurveyMarker = useCallback((annotationId) => {
-    if (!annotationId) return;
+    // Someone who can only look: the server refuses, so nothing is asked of it.
+    if (!annotationId || !canRestoreFromHistoryRef.current) return;
 
     const savedSurveyMarker = surveyMarkers[annotationId];
     if (savedSurveyMarker) {
@@ -35482,6 +35506,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
   // too, the marks' own Delete carries the markers (useSVGInteraction
   // deleteSelected), so a cancelled cross-author confirm deletes nothing.
   const handleDeleteSurveyMarkers = useCallback((annotationIds) => {
+    if (!canRestoreFromHistoryRef.current) return;
     const ids = [...new Set((annotationIds || []).map(String))]
       .filter((id) => surveyMarkersRef.current?.[id]);
     if (ids.length === 0) return;
@@ -41388,30 +41413,35 @@ ${pageBlocks}
           {pendingLocationItem && (
             <div style={{
               position: 'absolute',
-              top: '20px',
+              // Below the tool settings row, which lies over this area's top.
+              top: '48px',
+              maxWidth: 'min(560px, calc(100% - 48px))',
               left: '50%',
               transform: 'translateX(-50%)',
               zIndex: 2000,
               background: 'var(--accent)',
-              color: 'white',
+              color: 'var(--accent-text)',
               padding: '8px 16px',
               borderRadius: '20px',
               boxShadow: '0 4px 12px rgba(0,0,0,0.3)',
               display: 'flex',
               alignItems: 'center',
               gap: '8px',
+              fontSize: 13,
               pointerEvents: 'none'
             }}>
-              <Icon name="search" size={16} />
-              <span style={{ fontWeight: 500 }}>
+              <span style={{ display: 'flex', flexShrink: 0 }}><Icon name="search" size={16} /></span>
+              <span style={{ fontWeight: 500, minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
                 Draw a box on the PDF to locate "{pendingLocationItem.name || 'Item'}"
               </span>
               <button
+                type="button"
+                aria-label="Cancel placing"
                 style={{
                   pointerEvents: 'auto',
                   background: 'transparent',
                   border: 'none',
-                  color: 'white',
+                  color: 'inherit',
                   cursor: 'pointer',
                   marginLeft: '8px',
                   display: 'flex',

@@ -707,7 +707,7 @@ const SurveySpacesRail = ({
       else if (format === 'csv') fileName = (await import('./services/surveyReportCsv.js')).downloadSurveyReportCsv(input);
       else fileName = await (await import('./services/surveyReportPptx.js')).downloadSurveyReport(input);
       // Say where it went, as Export data does.
-      showToast(`Downloaded ${fileName}`, 'success');
+      showToast(`Exported ${fileName}`, 'success');
     } catch (error) {
       console.error('Failed to create the survey report', error);
       showToast('Unable to create the report. Please try again.', 'error');
@@ -2271,6 +2271,7 @@ const SurveySpacesRail = ({
                     <TypedAnswerInput
                       phone
                       item={item}
+                      disabled={canEditSurveyMarkers === false}
                       value={response}
                       media={lineMediaProps(annotationId)}
                       onCommit={(v) => applyChecklistResponseSelection(annotationId, markerModuleId, category, surveyMarker.name || '', item.id, v)}
@@ -2279,6 +2280,7 @@ const SurveySpacesRail = ({
                     <ChoiceSelect
                       phone
                       item={item}
+                      disabled={canEditSurveyMarkers === false}
                       set={answerSetFor(selectedTemplate)}
                       value={response}
                       onCommit={(v) => applyChecklistResponseSelection(annotationId, markerModuleId, category, surveyMarker.name || '', item.id, v)}
@@ -2380,7 +2382,7 @@ const SurveySpacesRail = ({
               className="mobile-survey-marker-name mobile-survey-detail-name"
               defaultValue={markerName}
               key={`${annotationId}:${markerName}`}
-              readOnly={!isOpen}
+              readOnly={!isOpen || canEditSurveyMarkers === false}
               tabIndex={isOpen ? undefined : -1}
               aria-label={`Rename ${markerName}`}
               placeholder="Name"
@@ -4183,6 +4185,7 @@ const SurveySpacesRail = ({
                                                           aria-haspopup="listbox"
                                                           aria-expanded={isEntityDropdownOpen}
                                                           aria-label={`${entityLabel}. Change entity`}
+                                                          disabled={canEditSurveyMarkers === false}
                                                           {...tip(selectedEntityName || 'No entity', 'below')}
                                                           onClick={(e) => {
                                                             e.stopPropagation();
@@ -4256,8 +4259,9 @@ const SurveySpacesRail = ({
                                                             onPointerEnter: (e) => {
                                                               if (e.currentTarget !== e.currentTarget.ownerDocument.activeElement) onPointerEnter?.(e);
                                                             },
-                                                          }))(tip('Rename Survey Marker', 'below'))}
+                                                          }))(tip(canEditSurveyMarkers === false ? '' : 'Rename Survey Marker', 'below'))}
                                                           aria-label={`Rename ${surveyMarkerName}`}
+                                                          readOnly={canEditSurveyMarkers === false}
                                                           onClick={(e) => e.stopPropagation()}
                                                           onDoubleClick={(e) => e.currentTarget.select()}
                                                           onInput={(e) => {
@@ -4414,6 +4418,7 @@ const SurveySpacesRail = ({
                                                         {itemKind(item) !== 'choice' ? (
                                                           <TypedAnswerInput
                                                             item={item}
+                                                            disabled={canEditSurveyMarkers === false}
                                                             value={isSelected}
                                                             media={lineMediaProps(annotationId)}
                                                             onCommit={(v) => applyChecklistResponseSelection(annotationId, selectedModuleId, category, surveyMarker.name || '', item.id, v)}
@@ -4421,6 +4426,7 @@ const SurveySpacesRail = ({
                                                         ) : answerSetFor(selectedTemplate).length > CHOICE_BUTTONS_MAX ? (
                                                           <ChoiceSelect
                                                             item={item}
+                                                            disabled={canEditSurveyMarkers === false}
                                                             set={answerSetFor(selectedTemplate)}
                                                             value={isSelected}
                                                             onCommit={(v) => applyChecklistResponseSelection(annotationId, selectedModuleId, category, surveyMarker.name || '', item.id, v)}
@@ -5248,9 +5254,9 @@ const SurveySpacesRail = ({
                 // Owner 2026-11-12: the menu offers Rename too (the name
                 // field on the row is the same one a click types in).
                 canModifySurveyMarkerItem?.(listContextMenu.id) && { label: 'Rename', onClick: () => { const id = String(listContextMenu.fieldId ?? listContextMenu.id); afterMenuCloses(() => { const field = document.querySelector(`[data-survey-marker-name-input="${CSS.escape(id)}"]`); field?.focus({ preventScroll: true }); field?.select(); }); } },
-                { label: 'Duplicate', disabled: !surveyMarkers[listContextMenu.id]?.pageNumber, onClick: () => duplicateSurveyMarker?.(listContextMenu.id) },
+                { label: 'Duplicate', disabled: canEditSurveyMarkers === false || !surveyMarkers[listContextMenu.id]?.pageNumber, onClick: () => duplicateSurveyMarker?.(listContextMenu.id) },
                 { label: 'Move to…', disabled: !canModifySurveyMarkerItem?.(listContextMenu.id), onClick: () => setMarkerTransfer({ mode: 'move', ids: [listContextMenu.id], categoryId: surveyMarkers[listContextMenu.id]?.categoryId ?? null }) },
-                { label: 'Copy to…', onClick: () => setMarkerTransfer({ mode: 'copy', ids: [listContextMenu.id], categoryId: surveyMarkers[listContextMenu.id]?.categoryId ?? null }) },
+                { label: 'Copy to…', disabled: canEditSurveyMarkers === false, onClick: () => setMarkerTransfer({ mode: 'copy', ids: [listContextMenu.id], categoryId: surveyMarkers[listContextMenu.id]?.categoryId ?? null }) },
                 { label: 'Delete', danger: true, disabled: !canModifySurveyMarkerItem?.(listContextMenu.id), onClick: () => deleteSurveyMarkerNow(listContextMenu.id, listContextMenu.name) },
               ]}
             />}

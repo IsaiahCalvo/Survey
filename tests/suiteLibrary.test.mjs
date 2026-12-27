@@ -7,12 +7,14 @@ import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import {
   LIBRARY_SCOPE,
+  LIBRARY_WORDS,
   canManageEntry,
   countUnlinkedCategories,
   findEntryByName,
   isPlaceholderCategoryName,
   libraryOutline,
   linkTemplateCategories,
+  newEntryProblem,
   newLibraryEntry,
 } from '../src/library/libraryModel.js';
 import { classifyLibraryError, createLibraryStore } from '../src/library/libraryStore.js';
@@ -288,4 +290,16 @@ test('library store: the first read loads the company once, so a member links in
   assert.equal(created[0].scope, 'company');
   await store.flush();
   assert.equal(server.rows[0].company_id, 'org-1');
+});
+
+test('a name longer than the library takes is refused in words and never linked', async () => {
+  const long = 'x'.repeat(121);
+  const entry = newLibraryEntry({ id: 'a', name: long, userId: ME });
+  assert.equal(newEntryProblem(entry, { userId: ME }), LIBRARY_WORDS.longName);
+  assert.equal(newEntryProblem({ ...entry, name: 'x'.repeat(120) }, { userId: ME }), '');
+  const templates = [{ id: 't', modules: [{ id: 'm', categories: [{ id: 'c', name: long }] }] }];
+  const result = linkTemplateCategories(templates, { userId: ME, mintId: mint });
+  assert.equal(result.created.length, 0);
+  assert.equal(result.templates[0].modules[0].categories[0].libraryEntryId, undefined);
+  assert.equal(countUnlinkedCategories(templates), 0);
 });

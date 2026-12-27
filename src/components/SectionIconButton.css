@@ -86,6 +86,14 @@
   letter-spacing: 0;
   white-space: nowrap;
 }
+/* "All" keeps the width of "None", so pressing it moves nothing beside it. */
+.section-icon-btn[data-section-action='all'] > .section-icon-btn__word::after {
+  content: 'None';
+  display: block;
+  height: 0;
+  overflow: hidden;
+  visibility: hidden;
+}
 .section-icon-btn.is-word.is-phone {
   width: auto;
   min-width: 36px;

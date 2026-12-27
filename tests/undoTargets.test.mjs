@@ -164,7 +164,7 @@ test('pin Undo follows the pin at the time of Resolve even after opening another
   assert.deepEqual(writes.slice(2), [{ commentId: 'a', resolved: false }, { commentId: 'b', resolved: false }]);
 });
 
-function deleteFromRail(records, ids) {
+function deleteFromRail(records, ids, canEdit = true) {
   const surveyMarkersRef = { current: records };
   const historyCheckpointSeqRef = { current: 0 };
   const state = { pages: [], history: [], offer: null };
@@ -184,6 +184,7 @@ function deleteFromRail(records, ids) {
     'const markerStepCurrent = useCallback(', {
       ...common, historyCheckpointSeqRef, pushLocalAnnotationHistoryAction,
       isUndoingRef: { current: false }, annotationsByPageRef: { current: {} },
+      canRestoreFromHistoryRef: { current: canEdit },
       commitSurveyMarkerFamilyPatchRef: { current: commitSurveyMarkerFamilyPatch },
       useState: () => [null, offer => { state.offer = offer; }],
       documentLocked: false, yjsDocRole: 'owner', pdfFile: { id: 'document' },
@@ -214,6 +215,13 @@ for (const [name, records, pages] of [
     assert.deepEqual(applySurveyMarkerHistoryAction(markers, undo).markers, records);
   });
 }
+
+test('someone who can only look deletes no markers', () => {
+  const records = { a: placed, b: cut };
+  const { history, markers } = deleteFromRail(records, ['a', 'b'], false);
+  assert.deepEqual(markers, records);
+  assert.equal(history.length, 0);
+});
 
 test('a new lock before a rail batch reaches the viewer prevents partial deletion', () => {
   const records = { a: placed, b: { ...cut, lockedBy: 'owner' } };

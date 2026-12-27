@@ -731,7 +731,7 @@ function SortableModuleTabs({
         <div
           ref={rowRef}
           data-module-tab-list={String(activeId ?? '')}
-          style={{ display: 'flex', alignItems: 'stretch', gap: 0, borderBottom: '1px solid var(--rule)', minHeight: 26, ...(fit ? { position: 'relative', overflowX: 'clip' } : null) }}
+          style={{ display: 'flex', alignItems: 'stretch', gap: 0, borderBottom: '1px solid var(--rule)', minHeight: fit ? 32 : 26, ...(fit ? { position: 'relative', overflowX: 'clip' } : null) }}
         >
           {visible.map((id) => modules[indexOf.get(id)]).filter(Boolean).map((mod) => (
             <SortableModuleTab
@@ -1987,7 +1987,10 @@ export default function TemplatesEditor({
     if (!tpl) return;
     const targetIndex = orderedMods[moduleIndex] ? moduleIndex : (orderedMods.length ? 0 : -1);
     const categoryId = newId('c');
-    if (mobileTemplateOpen) {
+    // "Edit template" in a drawing opens the phone sheet's state on a desktop
+    // too, so ask which layout is on screen.
+    const phone = mobileTemplateOpen && mobileLayoutActive();
+    if (phone) {
       pendingCategoryFocusRef.current = categoryId;
       setTemplateContentSearch('');
     }
@@ -2010,7 +2013,7 @@ export default function TemplatesEditor({
       }));
       setOpenMod(orderedMods.length);
       setOpenCat(0);
-      if (!mobileTemplateOpen) focusVisibleInput(`input[data-category-name-id="${categoryId}"]`);
+      if (!phone) focusVisibleInput(`input[data-category-name-id="${categoryId}"]`);
       return;
     }
 
@@ -2024,7 +2027,7 @@ export default function TemplatesEditor({
     /* Open the new category so its (empty) checklist is immediately visible. */
     setOpenMod(targetIndex);
     setTimeout(() => setOpenCat((orderedMods[targetIndex].categories || []).length), 0);
-    if (!mobileTemplateOpen) focusVisibleInput(`input[data-category-name-id="${categoryId}"]`);
+    if (!phone) focusVisibleInput(`input[data-category-name-id="${categoryId}"]`);
   };
   const addCategory = () => addCategoryToModule(openMod);
   const renameCategoryInModule = (moduleIndex, ci, name) => {

@@ -308,10 +308,11 @@ export function ItemKindPicker({ item, onChange, phone = false, children = null 
   const selectStyle = { ...fieldStyle, ...size, padding: '1px 4px', color: 'var(--text-2)' };
   // itemAnswerFields drops these, so say so instead of showing a number that isn't saved.
   const wholeOnly = (n) => (kind === 'count' && itemAnswerFields({ kind, min: n }).min !== n ? 'A count is a whole number, 0 or more.' : null);
+  const refuseMin = (n) => wholeOnly(n) || (n > fields.max ? `The lowest can't be over the highest (${fields.max}).` : null);
   const refuseMax = (n) => wholeOnly(n) || (n < fields.min ? `The highest can't be under the lowest (${fields.min}).` : null);
   const range = (kind === 'number' || kind === 'count') && (
     <>
-      <SettingBox label={`Lowest fine value for "${name}"`} placeholder="min" value={fields.min} width={small} size={size} refuse={wholeOnly} onCommit={(min) => set({ min })} />
+      <SettingBox label={`Lowest fine value for "${name}"`} placeholder="min" value={fields.min} width={small} size={size} refuse={refuseMin} onCommit={(min) => set({ min })} />
       <SettingBox label={`Highest fine value for "${name}"`} placeholder="max" value={fields.max} width={small} size={size} refuse={refuseMax} onCommit={(max) => set({ max })} />
     </>
   );
@@ -416,7 +417,7 @@ export function ItemKindPicker({ item, onChange, phone = false, children = null 
       )}
       {kind === 'date' && (
         <label style={{ display: 'inline-flex', gap: 4, alignItems: 'center', fontSize: size.fontSize, color: 'var(--text-2)' }}>
-          <input type="checkbox" checked={fields.issueIfPast === true} onChange={(e) => set({ issueIfPast: e.target.checked })} />
+          <input type="checkbox" style={{ accentColor: 'var(--accent)' }} checked={fields.issueIfPast === true} onChange={(e) => set({ issueIfPast: e.target.checked })} />
           Issue once past
         </label>
       )}

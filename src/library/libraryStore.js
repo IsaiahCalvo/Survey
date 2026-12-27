@@ -21,6 +21,7 @@ import {
   manageRefusal,
   mergeServerEntries,
   nameTakenWords,
+  nameTooLong,
   newEntryProblem,
   newLibraryEntry,
   normalizeEntryName,
@@ -987,6 +988,7 @@ export function createLibraryStore({
     if (refusal) return { ok: false, reason: refusal };
     const clean = normalizeEntryName(name);
     if (!clean) return { ok: false, reason: LIBRARY_WORDS.emptyName };
+    if (nameTooLong(clean)) return { ok: false, reason: LIBRARY_WORDS.longName };
     if (clean === entry.name) return { ok: true, entry };
     const twin = sameNameEntry(state.entries, { ...entry, name: clean });
     if (twin) return { ok: false, reason: nameTakenWords(twin.name) };
