@@ -176,7 +176,7 @@ export default function FeatureFlagsPage() {
     return (
       <div style={card}>
         <h2 style={{ marginTop: 0 }}>Feature switches</h2>
-        <p style={{ color: C.inkSoft }}>Sign in to manage which unfinished features people can see.</p>
+        <p style={{ margin: '0 0 16px', color: C.inkSoft }}>Sign in to manage which unfinished features people can see.</p>
         <button style={btn} onClick={() => setAuthOpen(true)}>Sign in</button>
         <AuthModal isOpen={authOpen} onClose={() => setAuthOpen(false)} initialMode="login" />
       </div>
