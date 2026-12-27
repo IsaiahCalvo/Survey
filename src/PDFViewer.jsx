@@ -13292,6 +13292,20 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
       if (returningIds.length > 0 && selectedTemplateRef.current?.linkedExcelPath) {
         pendingExcelSyncAfterDeleteRefBridge.current = true;
       }
+      // The marker rows in document_annotations are upsert-only, so a marker
+      // this step takes away needs its row removed here, as Delete does.
+      // Otherwise the AI connector and the checklist-usage count still see it.
+      // After any write already on its way; a marker Redo brought back stays.
+      const leavingIds = Object.keys(liveMarkers).filter((id) => !restoredSurveyMarkers[id]);
+      const documentId = pdfFile?.id;
+      if (leavingIds.length > 0 && documentId && !surveySyncViewerRef.current) {
+        surveySyncChainRef.current = surveySyncChainRef.current.then(async () => {
+          const goneIds = leavingIds.filter((id) => !surveyMarkersRef.current?.[id]);
+          if (goneIds.length === 0) return;
+          lastSyncedAnnotationsRef.current = null;
+          await deleteAnnotations(documentId, goneIds);
+        }).catch((err) => console.warn('[DocumentSync] undone marker row not removed:', err));
+      }
     }
     annotationsByPageRef.current = restoredAnnotationsByPage;
     surveyMarkersRef.current = restoredSurveyMarkers;
@@ -13321,7 +13335,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
     } catch (_err) {
       applyRestoredState();
     }
-  }, [migrateHistorySpaces]);
+  }, [migrateHistorySpaces, pdfFile?.id]);
 
   // w37 (2026-09-25): a new step clears Redo in BOTH lanes (Drawboard /
   // Acrobat / Figma: any new action ends the redo branch). Each lane used to
