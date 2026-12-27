@@ -96,6 +96,7 @@ const NAMED_VERSIONS_ENABLED = false;
 // and refreshes by asking only for rows at or after the newest one it shows
 // (minus a small overlap for rows that reach the server a little late).
 const HISTORY_PAGE_SIZE = 50;
+const HISTORY_FIRST_LOAD_WAIT_MS = 8000;
 const HISTORY_REFRESH_OVERLAP_MS = 2 * 60 * 1000;
 
 // How long the highlight on a mark you just restored stays before it fades.
@@ -236,6 +237,7 @@ export default function RevisionsPanel({
   // w55: the document the panel is showing NOW. Every async read checks it
   // before writing state, so a slow read for the previous document can never
   // land in (or restore into) the next one.
+  const firstLoadTimerRef = useRef(null);
   const currentDocumentIdRef = useRef(documentId);
   currentDocumentIdRef.current = documentId;
   const refreshTimeoutRef = useRef(null);
@@ -300,7 +302,6 @@ export default function RevisionsPanel({
       return;
     }
     if (!silent) setLoading(true);
-    setErr(null);
     try {
       // Incremental: rows that ARRIVED on the server since the newest arrival
       // shown (created_at is set by the server), minus a small overlap.
@@ -329,6 +330,10 @@ export default function RevisionsPanel({
         setHasOlder(Array.isArray(events) && events.length >= HISTORY_PAGE_SIZE);
       }
       hasLoadedRef.current = true;
+      // Cleared here, not at the start: a retry must not flash "Loading…".
+      setErr(null);
+      setLoading(false); // an earlier read may still be waiting
+      window.clearTimeout(firstLoadTimerRef.current);
     } catch (e) {
       if (currentDocumentIdRef.current === documentId) setErr(failureWords('Could not load the history', e));
     } finally {
@@ -389,6 +394,7 @@ export default function RevisionsPanel({
   // A new document starts from an empty list and a fresh first page.
   useEffect(() => {
     hasLoadedRef.current = false;
+    setErr(null);
     setHistoryEvents([]);
     setHasOlder(false);
     olderRequestRef.current = false;
@@ -413,6 +419,16 @@ export default function RevisionsPanel({
     // Opening (or reopening) the panel reads the newest page from scratch.
     if (shouldLoadHistory) refresh({ full: true, silent: hasLoadedRef.current });
   }, [shouldLoadHistory, refresh]);
+
+  // With no connection and a sign-in older than an hour the client waits on the
+  // sign-in and never sends the request, so the read neither ends nor fails.
+  useEffect(() => {
+    if (!documentId || !shouldLoadHistory || hasLoadedRef.current) return undefined;
+    firstLoadTimerRef.current = window.setTimeout(() => {
+      if (!hasLoadedRef.current) setErr(failureWords('Could not load the history', null));
+    }, HISTORY_FIRST_LOAD_WAIT_MS);
+    return () => window.clearTimeout(firstLoadTimerRef.current);
+  }, [documentId, shouldLoadHistory]);
 
   useEffect(() => {
     if (!documentId || !shouldLoadHistory) return undefined;
@@ -1480,7 +1496,7 @@ export default function RevisionsPanel({
           ) : (
             <span className="dh-count">
               {!headActionsHost && <span className="dh-title">History</span>}
-              <span data-testid="document-history-count">{feed.groupCount === 1 ? '1 entry' : `${feed.groupCount} entries`}</span>
+              <span data-testid="document-history-count">{!hasLoadedRef.current && historyEvents.length === 0 ? '' : feed.groupCount === 1 ? '1 entry' : `${feed.groupCount} entries`}</span>
             </span>
           )}
           <button
@@ -1574,7 +1590,7 @@ export default function RevisionsPanel({
         onFocus={() => setListFocused(true)}
         onBlur={() => setListFocused(false)}
       >
-        {(loading || (!hasLoadedRef.current && !err)) && historyEvents.length === 0 && <div className="dh-empty">Loading…</div>}
+        {!err && (loading || !hasLoadedRef.current) && historyEvents.length === 0 && <div className="dh-empty">Loading…</div>}
         {err && historyEvents.length === 0 && (
           <div className="dh-empty">Couldn’t reach the server. History will try again in a few seconds.</div>
         )}
