@@ -797,6 +797,7 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
       try {
         if (await supersedeDocument(supabase, archiveDocId, replacementId) === 'superseded') {
           setDocuments((current) => current.filter((d) => d.id !== archiveDocId));
+          refetchDocuments().catch(() => {}); // the server's list still held the old copy
           return;
         }
       } catch (err) {
