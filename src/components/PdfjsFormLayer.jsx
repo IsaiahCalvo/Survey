@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef } from 'react';
 import * as pdfjsLib from 'pdfjs-dist/legacy/build/pdf.mjs';
-import { shouldApplyPersistedFormValue } from './pdfjsFormLocalValueGuard.js';
-import { fitMultilineFontSize, getPdfjsFormTextSizing, multilineFitSignature } from './pdfjsFormTextSizing.js';
+import { forgetEchoedFormValues, formValuesBackToFile, pdfFormFieldFileValue, shouldApplyPersistedFormValue } from './pdfjsFormLocalValueGuard.js';
+import { autoMultilineFontSize, fitMultilineFontSize, getPdfjsFormTextSizing, multilineFitSignature } from './pdfjsFormTextSizing.js';
 import { planWidgetChrome } from './pdfjsFormWidgetChrome.js';
 import { pdfFormFieldAccessibleName } from './pdfjsFormFieldName.js';
 import { getPdfWidgetVisualStyle } from '../utils/pdfAnnotationImporter.js';
@@ -119,6 +119,8 @@ function ensureFormLayerCss() {
        control so pdf.js's own calc(Npx * var(--total-scale-factor)) writes
        (font-size, --comb-width) land in page units too, instead of being
        scaled twice. Nothing in here may reintroduce a zoom-dependent length. */
+    /* The box is the paper's own: a drag on the corner grip pulled it off its outline. */
+    .pdfjsFormLayer .textWidgetAnnotation textarea { resize: none; }
     .pdfjsFormLayer .textWidgetAnnotation input, .pdfjsFormLayer .textWidgetAnnotation textarea,
     .pdfjsFormLayer .choiceWidgetAnnotation select, .pdfjsFormLayer .buttonWidgetAnnotation input {
       --total-scale-factor: 1;
@@ -209,11 +211,14 @@ function applyPersistedToInputs(div, seed, localDirtyValues) {
     if (!pv || pv.fieldId == null) continue;
     if (!shouldApplyPersistedFormValue(localDirtyValues, pv.fieldId, pv.value)) continue;
     const el = elByFieldId.get(String(pv.fieldId));
-    if (!el || el === active) continue;
+    if (!el) continue;
     if (el.type === 'checkbox' || el.type === 'radio') {
       const want = !!pv.value;
       if (el.checked !== want) el.checked = want;
     } else {
+      // Only typing is held back: a drop-down just picked keeps the focus, and
+      // Undo must still show there.
+      if (el === active && el.tagName !== 'SELECT') continue;
       const want = pv.value == null ? '' : String(pv.value);
       if (el.value !== want) el.value = want;
     }
@@ -380,8 +385,14 @@ function refitMultilineWidgets(targets) {
       value: el.value,
     });
     if (signature === target.signature) continue;
+    // An auto-sized field starts from the lines it holds NOW, not from those it
+    // held in the file: an empty notes field started at one huge line.
+    const startFontSize = target.autoSized
+      ? autoMultilineFontSize(target.pageHeight, el.value)
+      : target.startFontSize;
     const fitted = fitMultilineFontSize({
-      startFontSize: target.startFontSize,
+      startFontSize,
+      maxSteps: 200,
       measure: (fontSize) => {
         el.style.fontSize = `${fontSize}px`;
         return { scrollHeight: el.scrollHeight, clientHeight: el.clientHeight };
@@ -418,6 +429,11 @@ export default function PdfjsFormLayer({
   // newer DOM value authoritative until the parent echoes it back; otherwise
   // the stale cross-field snapshot visibly flips a checkbox/text value back.
   const localDirtyValuesRef = useRef(new Map());
+  // The saved values this layer last showed, and each field's own value in the
+  // file: Undo takes a saved value away, and the field goes back to the file's.
+  const shownSeedRef = useRef(new Map());
+  const fileValuesRef = useRef(new Map());
+  const multilineFitTargetsRef = useRef([]);
   const persistedSignature = useMemo(
     () => (Array.isArray(persistedValues)
       ? persistedValues.map((v) => `${v?.fieldId}=${v?.value}`).join('|')
@@ -458,11 +474,16 @@ export default function PdfjsFormLayer({
             fieldName: w.fieldName ?? null,
             fieldType: w.fieldType ?? null,
             accessibleName: pdfFormFieldAccessibleName(w),
+            fileValue: pdfFormFieldFileValue(w),
+            radioGroup: w.radioButton ? w.fieldName : null,
             rect: Array.isArray(w.rect) ? w.rect : null,
             visualStyle: getPdfWidgetVisualStyle(w),
             textSizing: getPdfjsFormTextSizing(w),
           });
         }
+        fileValuesRef.current = new Map([...widgetMetaById].map(([id, meta]) => [
+          String(id), { value: meta.fileValue, group: meta.radioGroup },
+        ]));
         const viewport = page.getViewport({ scale: scaleRef.current, rotation: page.rotate });
         div.style.setProperty('--scale-factor', String(scaleRef.current));
 
@@ -514,6 +535,7 @@ export default function PdfjsFormLayer({
         // with field name/type + PDF-space rect so the parent can build the
         // persisted carrier object and its bounds.
         const multilineFitTargets = [];
+        multilineFitTargetsRef.current = multilineFitTargets;
         const inputs = div.querySelectorAll('input, textarea, select');
         inputs.forEach((el) => {
           const section = el.closest('section');
@@ -538,6 +560,7 @@ export default function PdfjsFormLayer({
             // what the stored appearance already shows in other viewers.
             multilineFitTargets.push({
               el,
+              autoSized: meta.textSizing.autoSized,
               startFontSize,
               pageWidth: Number(section?.dataset.pdfWidgetPageWidth) || 0,
               pageHeight: Number(section?.dataset.pdfWidgetPageHeight) || 0,
@@ -569,11 +592,17 @@ export default function PdfjsFormLayer({
             if (fieldId != null) localDirtyValuesRef.current.set(String(fieldId), value);
             return value;
           };
+          // Only a field that was changed is saved when it loses the caret:
+          // clicking in and out used to add an empty step to Undo.
+          let changedHere = false;
           const onInput = () => {
+            changedHere = true;
+            refitMultilineWidgets(multilineFitTargets);
             const value = recordLocalValue();
             cbRef.current.onFieldChange?.(emit(value));
           };
           const onChange = () => {
+            changedHere = true;
             // React can echo the input event's persisted snapshot before the
             // browser dispatches checkbox change. Reuse the value captured by
             // input so that intermediate render cannot flip the DOM back.
@@ -585,7 +614,11 @@ export default function PdfjsFormLayer({
             cbRef.current.onFieldChange?.(emit(value));
           };
           const onFocus = () => cbRef.current.onFieldFocus?.({ fieldId, element: el });
-          const onBlur = () => cbRef.current.onFieldBlur?.(emit(readValue()));
+          const onBlur = () => {
+            if (!changedHere) return;
+            changedHere = false;
+            cbRef.current.onFieldBlur?.(emit(readValue()));
+          };
           el.addEventListener('input', onInput);
           el.addEventListener('change', onChange);
           el.addEventListener('focus', onFocus);
@@ -657,7 +690,11 @@ export default function PdfjsFormLayer({
   useEffect(() => {
     const div = ref.current;
     if (!div || !pdf) return undefined;
-    const seed = Array.isArray(persistedValues) ? persistedValues : [];
+    const saved = (Array.isArray(persistedValues) ? persistedValues : []).filter((pv) => pv?.fieldId != null);
+    const shown = shownSeedRef.current;
+    shownSeedRef.current = new Map(saved.map((pv) => [String(pv.fieldId), pv.value]));
+    forgetEchoedFormValues(localDirtyValuesRef.current, shown);
+    const seed = [...formValuesBackToFile(shown, shownSeedRef.current, fileValuesRef.current), ...saved];
     if (seed.length === 0) return undefined;
     for (const pv of seed) {
       if (pv && pv.fieldId != null) {
@@ -665,6 +702,7 @@ export default function PdfjsFormLayer({
       }
     }
     applyPersistedToInputs(div, seed, localDirtyValuesRef.current);
+    refitMultilineWidgets(multilineFitTargetsRef.current);
     return undefined;
     // persistedValues is read fresh whenever its signature changes.
   }, [pdf, pageNumber, persistedSignature]); // eslint-disable-line react-hooks/exhaustive-deps

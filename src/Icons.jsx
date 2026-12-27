@@ -12,7 +12,6 @@ import selectGroupUrl from './assets/icons/select-group-rounded.svg';
 import lassoSelectUrl from './assets/icons/lasso-select-rounded.svg';
 import textSelectUrl from './assets/icons/text-select-rounded.svg';
 import textSquiggleUrl from './assets/icons/text-squiggle.svg';
-import textHyperlinkUrl from './assets/icons/text-hyperlink.svg';
 import textRedactUrl from './assets/icons/text-redact.svg';
 import panHandUrl from './assets/icons/pan-hand-closed.svg';
 import counterIconUrl from './assets/icons/counter.svg';
@@ -1543,7 +1542,17 @@ const ICON_RENDERERS = {
     lassoSelect: (size, color, style, className) => renderMaskIcon(lassoSelectUrl, size, color, style, className),
     textSelect: (size, color, style, className) => renderMaskIcon(textSelectUrl, size, color, style, className),
     formatSquiggle: (size, color, style, className) => renderMaskIcon(textSquiggleUrl, size, color, style, className),
-    formatHyperlink: (size, color, style, className) => renderMaskIcon(textHyperlinkUrl, size, color, style, className),
+    // The same chain as text-hyperlink.svg, drawn in place: a menu sizes and
+    // spaces its svg icons only, so the masked one sat 4px off in "Get link".
+    formatHyperlink: (size, color, style, className) => (
+      <svg width={size} height={size} viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" style={style} className={className} aria-hidden="true">
+        <g stroke={color} strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+          <path d="M8 12H16" />
+          <path d="M9 8H6a4 4 0 0 0 0 8H9" />
+          <path d="M15 8H18a4 4 0 0 1 0 8H15" />
+        </g>
+      </svg>
+    ),
     formatRedact: (size, color, style, className) => renderMaskIcon(textRedactUrl, size, color, style, className),
     formatPan: (size, color, style, className) => renderMaskIcon(panHandUrl, size, color, style, className),
     filter: (size, color, style, className) => (

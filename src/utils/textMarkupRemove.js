@@ -8,6 +8,7 @@ import {
   getPdfAnnotationMutationState,
   isTextMarkupAnnotation,
 } from './textMarkupGroupTransactions.js';
+import { boxQuad, quadTurn, quarterTurn, turnBox, turnQuad } from './textMarkupTurn.js';
 
 export const TEXT_REMOVE_TYPES = Object.freeze(['highlight', 'underline', 'squiggly', 'strikeout']);
 const MIN_PIECE = 0.5; // page units: thinner leftovers are dropped
@@ -24,10 +25,6 @@ export function quadBox(quad) {
   return { left: Math.min(...xs), right: Math.max(...xs), top: Math.min(...ys), bottom: Math.max(...ys) };
 }
 
-const boxQuad = ({ left, right, top, bottom }) => ({
-  x1: left, y1: top, x2: right, y2: top, x3: left, y3: bottom, x4: right, y4: bottom,
-});
-
 const sameLine = (a, b) => {
   const shared = Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top);
   const shorter = Math.min(a.bottom - a.top, b.bottom - b.top);
@@ -39,10 +36,15 @@ export function cutQuads(quads, cuts) {
   const out = [];
   let changed = false;
   for (const quad of Array.isArray(quads) ? quads : []) {
-    const box = quadBox(quad);
-    if (!box) { out.push(quad); continue; }
+    const pageBox = quadBox(quad);
+    if (!pageBox) { out.push(quad); continue; }
+    // Lines are cut along their words, whichever way the words read.
+    const turn = quadTurn(quad);
+    const back = quarterTurn(-turn);
+    const box = turnBox(pageBox, back);
     let pieces = [{ left: box.left, right: box.right }];
-    for (const cut of cuts) {
+    for (const pageCut of cuts) {
+      const cut = turnBox(pageCut, back);
       if (!sameLine(box, cut) || cut.right <= box.left || cut.left >= box.right) continue;
       changed = true;
       pieces = pieces.flatMap((piece) => {
@@ -55,7 +57,7 @@ export function cutQuads(quads, cuts) {
     if (pieces.length === 1 && pieces[0].left === box.left && pieces[0].right === box.right) {
       out.push(quad);
     } else {
-      pieces.forEach((p) => out.push(boxQuad({ ...p, top: box.top, bottom: box.bottom })));
+      pieces.forEach((p) => out.push(turnQuad(boxQuad({ ...p, top: box.top, bottom: box.bottom }), turn)));
     }
   }
   return { quads: out, changed };

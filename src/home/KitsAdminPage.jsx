@@ -84,7 +84,7 @@ export default function KitsAdminPage() {
     return (
       <div style={card}>
         <h2 style={{ marginTop: 0 }}>Kits</h2>
-        <p style={{ color: C.inkSoft }}>Sign in to manage customers' Excel layouts.</p>
+        <p style={{ margin: '0 0 16px', color: C.inkSoft }}>Sign in to manage customers' Excel layouts.</p>
         <button style={btn} onClick={() => setAuthOpen(true)}>Sign in</button>
         <AuthModal isOpen={authOpen} onClose={() => setAuthOpen(false)} initialMode="login" />
       </div>

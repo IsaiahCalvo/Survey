@@ -133,3 +133,11 @@ test('#2351 Save on a close writes first and closes only if every file was writt
   assert.match(viewer, /if \(written\) markLocalFileWrittenRef\.current\?\.\(\);/);
   assert.match(viewer, /new CustomEvent\(LOCAL_FILE_BEHIND_EVENT, \{ detail: \{ tabId, behind: localFileBehind \} \}\)/);
 });
+
+test('closing the window on a Mac asks about an unsaved file, then closes without quitting', () => {
+  const mac = spawnSync(process.execPath, [path.join(repo, 'tests', 'helpers', 'electronMenuWindowQuitHarness.cjs'), repo, base, 'darwin'], { encoding: 'utf8', env, timeout: 60_000 });
+  assert.equal(mac.status, 0, mac.stderr);
+  assert.match(mac.stdout, /"name":"macClose:held","value":true/);
+  const line = mac.stdout.split('\n').find((l) => l.includes('"name":"macClose",'));
+  assert.deepEqual(JSON.parse(line).value, { message: 'Save changes to "plan.pdf" before closing?', closed: 1, quits: 0, letGo: true });
+});

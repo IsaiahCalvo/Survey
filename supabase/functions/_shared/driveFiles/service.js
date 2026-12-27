@@ -550,7 +550,7 @@ async function browse(ctx) {
     let name;
     const pasted = String(ctx.body.folderLink || '').trim();
     if (pasted) {
-      if (!/^https:\/\/\S+$/i.test(pasted)) throw new DriveError('Paste a link that starts with https://', 400, 'bad_link');
+      if (!/^https:\/\/\S+$/i.test(pasted)) throw new DriveError('Paste the whole link, the one that starts with https.', 400, 'bad_link');
       let it;
       try { it = await client.resolveLink(pasted); } catch (err) {
         if ([400, 403, 404].includes(Number(err?.status))) throw new DriveError('Survey could not open that link with your Microsoft sign-in.', 400, 'bad_link');

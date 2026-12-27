@@ -62,6 +62,8 @@ html[data-tool-bar-size="compact"] :is(#chrome-top-host, #chrome-sub-toolbar-hos
 }
 .toolbars-card__workspace { display: flex; align-items: center; }
 .toolbars-card__workspace > .rail-flyout__row { flex: 1 1 auto; min-width: 0; }
+/* A long name ends in dots; it used to run under the tick and the X. */
+.toolbars-card__workspace .rail-flyout__label { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .toolbars-card__workspace-delete {
     flex: 0 0 auto;
     width: 22px;

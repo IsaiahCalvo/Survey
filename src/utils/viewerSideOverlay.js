@@ -82,8 +82,14 @@ export function computeSideOverlayInsets(scrollerRect, overlayRects = [], { minV
   if (!(width > 0) || !(height > 0)) return { left: 0, right: 0 };
   let left = 0;
   let right = 0;
-  for (const rect of overlayRects) {
-    if (!rect) continue;
+  // From each edge inward, so a panel that stands beside another panel counts
+  // with it (the pinned Properties beside the open Survey panel).
+  const rects = overlayRects.filter(Boolean);
+  const inward = [
+    ...rects.filter((rect) => finite(rect.left) <= cLeft + 1),
+    ...rects.filter((rect) => finite(rect.left) > cLeft + 1).sort((a, b) => finite(b.right) - finite(a.right)),
+  ];
+  for (const rect of inward) {
     const l = Math.max(cLeft, finite(rect.left));
     const r = Math.min(cRight, finite(rect.right));
     const t = Math.max(cTop, finite(rect.top));
@@ -91,7 +97,7 @@ export function computeSideOverlayInsets(scrollerRect, overlayRects = [], { minV
     if (!(r - l > 1) || !(b - t > 1)) continue; // hidden, collapsed or outside the viewer
     if ((b - t) < height * 0.6) continue; // a popover, not a side panel
     if (l <= cLeft + 1) left = Math.max(left, r - cLeft);
-    else if (r >= cRight - 1) right = Math.max(right, cRight - l);
+    else if (r >= cRight - right - 1) right = Math.max(right, cRight - l);
   }
   if (width - left - right < minVisible) return { left: 0, right: 0 };
   return { left: Math.round(left), right: Math.round(right) };

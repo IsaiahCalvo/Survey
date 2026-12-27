@@ -126,6 +126,13 @@ export function parseMeasureDepth(text, scale) {
   return normalizeMeasureDepth(parseRealLength(text, isValidMeasureScale(scale) ? scale.unit : 'in'));
 }
 
+/** What a depth box says. Left as it was shown, it is still the exact depth. */
+export function readMeasureDepthText(text, scale, shownDepth) {
+  const shown = measureDepthText(shownDepth);
+  if (shown && String(text).trim() === shown) return normalizeMeasureDepth(shownDepth);
+  return parseMeasureDepth(text, scale);
+}
+
 export const MEASURE_DEPTH_STORAGE_KEY = 'survey:measure-depth';
 
 export function loadMeasureDepth(storage = globalThis.localStorage) {
@@ -151,9 +158,11 @@ export function carryMeasureDepth(depth, fromScale, toScale, storage = globalThi
   return typed ? convertMeasureDepth(depth, fromScale, toScale) : depth;
 }
 
-/** A depth as its field shows it: 2.4384 m, not 2.43840001. */
+/** A depth as its field shows it: 2.4384 m, not 2.43840001; 1" on a feet page is 0.0833. */
 export function measureDepthText(depth) {
-  return normalizeMeasureDepth(depth) ? String(Number(Number(depth).toPrecision(6))) : '';
+  const d = normalizeMeasureDepth(depth);
+  if (!d) return '';
+  return String(d >= 0.001 ? Number(d.toFixed(4)) : Number(d.toPrecision(6)));
 }
 
 export function rememberMeasureDepth(depth, storage = globalThis.localStorage) {
@@ -955,6 +964,19 @@ export function applyPageScale(pageJson, scale, extraObjects = [], { resetOwn = 
   // The kept calibration line is stamped too, or lists and exports that read
   // the mark's own scale would show it unscaled (R3-M B2).
   return { ...(pageJson || {}), objects: [...objects.map(restamp), ...(extraObjects || []).map(restamp)] };
+}
+
+/**
+ * A measurement as it lands on a page (a paste, a copy to other pages, the
+ * library): it reads in that page's scale. The page reads its scale off its
+ * newest measurement, so one that kept its old page's scale changed every
+ * number on the page it was pasted on. A mark on its own scale keeps it.
+ */
+export function measureOnLandingScale(obj, landingScale) {
+  if (!getMeasureKind(obj) || isOwnScaleMeasure(obj) || !isValidMeasureScale(landingScale)) return obj;
+  const measure = { ...obj.data.measure, scale: { ...landingScale } };
+  if (measure.depth != null) measure.depth = convertMeasureDepth(measure.depth, obj.data.measure.scale, landingScale);
+  return { ...obj, data: { ...obj.data, measure } };
 }
 
 /**

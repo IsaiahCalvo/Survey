@@ -1144,7 +1144,7 @@ export default function ArchiveScreen({
         actions={archiveEmpty ? null : headerActions}
         userName={user?.name || user?.email?.split('@')[0] || 'You'}
         // Left undefined on purpose: HubShell's profile badge then falls back
-        // to the live "Synced · <tier>" text. Archive has no status of its own.
+        // to the live "Up to date · <tier>" text. Archive has no status of its own.
         userMeta={undefined}
         templatesLocked={templatesLocked}
       >

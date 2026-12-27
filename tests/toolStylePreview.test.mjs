@@ -22,6 +22,10 @@ test('strokes, lines, arrows and counters', () => {
   assert.equal(arrow.arrowhead, 'openArrow');
   assert.equal(arrow.lineStyle, 'dotted');
   assert.equal(toolStylePreview({ activeTool: 'line' }).arrowhead, 'none');
+  // With its own Start and End heads the preview draws those, not the callout's.
+  const ends = { start: 'openCircle', end: 'vShape' };
+  assert.deepEqual(toolStylePreview({ activeTool: 'arrow', arrowheadStyle: 'solidTriangle' }, ends).ends, ends);
+  assert.equal('ends' in toolStylePreview({ activeTool: 'pen' }, ends), false);
   assert.equal(toolStylePreview({ activeTool: 'counter', strokeWidthInputValue: 20 }).kind, 'counter');
   // A picked mark's own tool wins over the armed one.
   assert.equal(toolStylePreview({ activeTool: 'select', contextTool: 'ellipse' }).shape, 'ellipse');
@@ -43,7 +47,7 @@ test('previewPaint reads hex, short hex and rgb', () => {
 test('AppShell draws it above the picker behind the flag', () => {
   const src = readFileSync(new URL('../src/AppShell.jsx', import.meta.url), 'utf8');
   assert.match(src, /const \[toolStylePreviewOn\] = useState\(\(\) => isFeatureOn\('tool-style-preview'\)\);/);
-  assert.match(src, /\{toolStylePreviewOn && !isTextMarkupPalette && \(\(\) => \{\n\s+const preview = toolStylePreview\(bottomToolbarApi\);/);
+  assert.match(src, /\{toolStylePreviewOn && !isTextMarkupPalette && \(\(\) => \{\n\s+const preview = toolStylePreview\(bottomToolbarApi, lineEndingsInBar/);
   const mig = readFileSync(new URL('../supabase/migrations/20261112096000_tool_style_preview_flag.sql', import.meta.url), 'utf8');
   assert.match(mig, /'tool-style-preview', 'off'/);
 });

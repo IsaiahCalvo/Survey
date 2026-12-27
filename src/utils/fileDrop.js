@@ -60,17 +60,18 @@ export function asPdfFile(file) {
   return new File([file], file.name, { type: 'application/pdf', lastModified: file.lastModified });
 }
 
-/** Short, friendly words for files that are not PDFs (null when none). */
+/** Short, friendly words for files Survey can't add (null when none). Photos,
+    Excel and Visio files are already PDFs by the time this is asked. */
 export function rejectedFilesMessage(rejected = []) {
   const count = rejected.length;
   if (!count) return null;
   if (count === 1) {
     const name = String(rejected[0]?.name || '').trim();
     return name
-      ? `Only PDFs can be added. “${name}” was skipped.`
-      : 'Only PDFs can be added. That file was skipped.';
+      ? `Survey can add PDFs, photos, Excel and Visio files. “${name}” was skipped.`
+      : 'Survey can add PDFs, photos, Excel and Visio files. That file was skipped.';
   }
-  return `Only PDFs can be added. ${count} files were skipped.`;
+  return `Survey can add PDFs, photos, Excel and Visio files. ${count} files were skipped.`;
 }
 
 const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`;
@@ -121,23 +122,25 @@ export function resolveProjectDropTarget({ rowProjectId = null, openProject = nu
   return null;
 }
 
+const DROP_KINDS = 'PDFs, photos, Excel or Visio files';
+
 /** The overlay's words for a drop target. */
 export function dropOverlayCopy(target) {
   if (!target) {
-    return { label: 'Create a project first', hint: 'Then drop PDFs on it to add them', accept: false };
+    return { label: 'Create a project first', hint: 'Then drop files on it to add them', accept: false };
   }
   switch (target.kind) {
     case 'documents':
-      return { label: 'Drop PDFs to upload', hint: 'They’ll be added to Documents', accept: true };
+      return { label: 'Drop files to upload', hint: DROP_KINDS, accept: true };
     case 'project-row':
     case 'project-open':
-      return { label: `Drop to add to ${target.projectName}`, hint: 'PDFs only', accept: true };
+      return { label: `Drop to add to ${target.projectName}`, hint: DROP_KINDS, accept: true };
     case 'project-view-only':
       return { label: 'You can only view this project', hint: 'Ask its owner to make you an editor to add files', accept: false };
     case 'viewer':
-      return { label: 'Drop PDFs to open', hint: 'Each one opens in a new tab', accept: true };
+      return { label: 'Drop files to open', hint: 'Each one opens in a new tab', accept: true };
     default:
-      return { label: 'Drop PDFs to upload', hint: '', accept: true };
+      return { label: 'Drop files to upload', hint: '', accept: true };
   }
 }
 

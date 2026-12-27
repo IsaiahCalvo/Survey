@@ -21,6 +21,36 @@ export function asSentence(text) {
   return s ? `${s}.` : '';
 }
 
+/**
+ * The addresses typed in an "Invite by email" box: each once, lower case, and
+ * the pieces that are not an address, so the dialog can name them. They used
+ * to be dropped without a word, and a repeat was invited twice.
+ */
+export function splitInviteEmails(raw) {
+  const pieces = String(raw || '').split(/[\s,;]+/).filter(Boolean);
+  const isEmail = (s) => /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(s);
+  return {
+    emails: [...new Set(pieces.filter(isEmail).map((s) => s.toLowerCase()))],
+    bad: [...new Set(pieces.filter((s) => !isEmail(s)))],
+  };
+}
+
+/** The line for pieces that are not addresses, or '' when all of them are. */
+export function badInviteEmailsText(bad) {
+  const list = (bad || []).slice(0, 3).map((s) => `"${s}"`);
+  if (!list.length) return '';
+  if (bad.length > 3) return `${list.join(', ')} and ${bad.length - 3} more are not email addresses. Fix or remove them.`;
+  if (list.length === 1) return `${list[0]} is not an email address. Fix or remove it.`;
+  return `${list.slice(0, -1).join(', ')} and ${list.at(-1)} are not email addresses. Fix or remove them.`;
+}
+
+/** The line for the sender's own address among the typed ones, or ''. */
+export function ownInviteEmailText(emails, ownEmail) {
+  const own = String(ownEmail || '').trim().toLowerCase();
+  if (!own || !(emails || []).some((s) => String(s).toLowerCase() === own)) return '';
+  return `${own} is your own address. Take it out.`;
+}
+
 /** What happened to one address. */
 export function describeInviteSendResult(email, result) {
   const who = email || 'This person';

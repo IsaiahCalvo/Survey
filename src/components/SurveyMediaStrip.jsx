@@ -44,7 +44,10 @@ export const mediaKindLabel = (kind) => (kind === 'video' ? 'Video' : kind === '
 const posterSrc = (url) => (url && !url.startsWith('data:') ? `${url.split('#')[0]}#t=0.1` : url);
 
 function MediaThumb({ item, variant, canRemove, onOpen, onRemove }) {
-  const { url } = useSurveyMediaUrl(item);
+  const media = useSurveyMediaUrl(item);
+  // A picture this browser can't draw shows the picture icon, not a broken image.
+  const [brokenUrl, setBrokenUrl] = useState(null);
+  const url = media.url && media.url !== brokenUrl ? media.url : null;
   const pressRef = useRef(null);
   const suppressClickRef = useRef(false);
   const label = `${mediaKindLabel(item.kind)}${item.name ? `: ${item.name}` : ''}`;
@@ -103,7 +106,7 @@ function MediaThumb({ item, variant, canRemove, onOpen, onRemove }) {
         {...touchHandlers}
       >
         {item.kind === 'photo' && url ? (
-          <img src={url} alt="" draggable={false} loading="lazy" />
+          <img src={url} alt="" draggable={false} loading="lazy" onError={() => setBrokenUrl(url)} />
         ) : null}
         {item.kind === 'video' && url ? (
           <video src={posterSrc(url)} muted playsInline preload="metadata" tabIndex={-1} aria-hidden="true" />
@@ -165,6 +168,10 @@ function PendingThumb({ upload }) {
 
 function MediaViewerStage({ item }) {
   const { url, failed } = useSurveyMediaUrl(item);
+  const [brokenUrl, setBrokenUrl] = useState(null);
+  if (url && url === brokenUrl) {
+    return <div className="survey-media-viewer__loading">This picture can&apos;t be shown here.</div>;
+  }
   if (failed) {
     return (
       <div className="survey-media-viewer__loading">
@@ -173,7 +180,7 @@ function MediaViewerStage({ item }) {
     );
   }
   if (!url) return <div className="survey-media-viewer__loading">Loading…</div>;
-  if (item.kind === 'photo') return <img className="survey-media-viewer__photo" src={url} alt={item.name || 'Photo'} />;
+  if (item.kind === 'photo') return <img className="survey-media-viewer__photo" src={url} alt={item.name || 'Photo'} onError={() => setBrokenUrl(url)} />;
   if (item.kind === 'video') {
     return <video key={url} className="survey-media-viewer__video" src={url} controls tabIndex={0} playsInline autoPlay data-testid="survey-media-viewer-video" />;
   }

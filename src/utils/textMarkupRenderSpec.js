@@ -15,6 +15,7 @@
  * Worker-safe: no React, fabric or DOM.
  */
 import { getTextMarkupUnderlineInset, padTextHighlightQuad } from './pdfTextMarkup.js';
+import { quadTurn, turnPoint } from './textMarkupTurn.js';
 
 export const UNAPPLIED_REDACTION_WARNING_COLOR = '#d0021b';
 export const DEFAULT_TEXT_MARKUP_COLOR = '#f4d35e';
@@ -95,10 +96,12 @@ export function buildTextMarkupRenderSpec(obj, index = 0) {
     const underlineInset = type === 'underline'
       ? getTextMarkupUnderlineInset(obj, height, lineWidth)
       : 0;
-    const startX = type === 'strikeout' ? (q.x1 + q.x3) / 2 : q.x3;
-    const startY = type === 'strikeout' ? (q.y1 + q.y3) / 2 : q.y3 - underlineInset;
-    const endX = type === 'strikeout' ? (q.x2 + q.x4) / 2 : q.x4;
-    const endY = type === 'strikeout' ? (q.y2 + q.y4) / 2 : q.y4 - underlineInset;
+    // Up is towards the top of the words, whichever way the line reads.
+    const up = turnPoint(0, -underlineInset, quadTurn(q));
+    const startX = type === 'strikeout' ? (q.x1 + q.x3) / 2 : q.x3 + up.x;
+    const startY = type === 'strikeout' ? (q.y1 + q.y3) / 2 : q.y3 + up.y;
+    const endX = type === 'strikeout' ? (q.x2 + q.x4) / 2 : q.x4 + up.x;
+    const endY = type === 'strikeout' ? (q.y2 + q.y4) / 2 : q.y4 + up.y;
     if (type !== 'squiggly') return [[startX, startY], [endX, endY]];
     const length = Math.max(1, Math.hypot(endX - startX, endY - startY));
     const ux = (endX - startX) / length;

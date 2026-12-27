@@ -458,11 +458,11 @@ async function claimSignIn(ctx) {
     .select('code_hash, account_email, refresh_token_enc, scopes, attempts, expires_at')
     .eq('user_id', ctx.user.id).eq('provider', provider).maybeSingle();
   if (!row || new Date(row.expires_at).getTime() <= Date.now()) {
-    throw new SyncError(`That ${who} sign-in ran out. Press Connect ${who} again.`, 410, 'claim_expired');
+    throw new SyncError(`That ${who} sign-in ran out. Sign in to ${who} again.`, 410, 'claim_expired');
   }
   if (Number(row.attempts) >= CLAIM_MAX_TRIES) {
     await pending();
-    throw new SyncError(`Too many wrong codes. Press Connect ${who} again.`, 429, 'claim_locked');
+    throw new SyncError(`Too many wrong codes. Sign in to ${who} again.`, 429, 'claim_locked');
   }
   if (!secretsMatch(await claimCodeHash(ctx.env, ctx.body.code), row.code_hash)) {
     await ctx.service.from('sheet_sync_pending_connections').update({ attempts: Number(row.attempts) + 1 })
@@ -960,7 +960,7 @@ async function listFolders(ctx) {
   try {
     const pasted = String(ctx.body.folderLink || '').trim();
     if (pasted) {
-      if (!/^https:\/\/\S+$/i.test(pasted)) throw new SyncError('Paste a link that starts with https://', 400, 'bad_folder_link');
+      if (!/^https:\/\/\S+$/i.test(pasted)) throw new SyncError('Paste the whole link, the one that starts with https.', 400, 'bad_folder_link');
       ({ folder, name } = await provider.resolveFolderLink(pasted));
     }
     const { folders, places, more, gone, noDrive } = await provider.listFolders(folder);
@@ -997,7 +997,7 @@ async function linkSheet(ctx) {
   // A workbook the PM already has: Survey's sheets are added to it by the
   // first round (named apart from the PM's own sheets, which stay as they are).
   const fileLink = ctx.provider === 'msgraph' ? String(ctx.body.fileLink || '').trim() : '';
-  if (fileLink && !/^https:\/\/\S+$/i.test(fileLink)) throw new SyncError('Paste a link that starts with https://', 400, 'bad_file_link');
+  if (fileLink && !/^https:\/\/\S+$/i.test(fileLink)) throw new SyncError('Paste the whole link, the one that starts with https.', 400, 'bad_file_link');
   try {
     if (fileLink) {
       made = { ...(await provider.openFile(fileLink)), folder: '' };
@@ -1589,7 +1589,7 @@ async function relinkMovedFile(ctx) {
   if (link.provider !== 'msgraph') throw new SyncError('Only Excel workbooks can be found again from a link.', 400, 'not_supported');
   if (link.status !== 'broken') throw new SyncError('This workbook is still syncing.', 409, 'not_stopped');
   const pasted = String(ctx.body.fileLink || '').trim();
-  if (!/^https:\/\/\S+$/i.test(pasted)) throw new SyncError('Paste a link that starts with https://', 400, 'bad_file_link');
+  if (!/^https:\/\/\S+$/i.test(pasted)) throw new SyncError('Paste the whole link, the one that starts with https.', 400, 'bad_file_link');
   let p;
   try { p = await providerFor(ctx, ctx.user.id, 'msgraph'); } catch (err) {
     if (err instanceof SyncError) throw err;

@@ -26,6 +26,7 @@
 
 import { historyTypeKey } from '../utils/historyFeed.js';
 import { historyMarkFilterNoun } from '../utils/historyMarkFilter.js';
+import { measureOnLandingScale } from '../utils/measure/measureScale.js';
 
 export const LIBRARY_PAYLOAD_VERSION = 1;
 export const LIBRARY_KINDS = Object.freeze(['personal', 'project']);
@@ -441,6 +442,34 @@ export function payloadHasTokens(payload) {
 // Placing
 // ---------------------------------------------------------------------------
 
+// About what fits across a review stamp at its own size (bold 14 in 196). A
+// name on its own is wider letter for letter than one with a date beside it.
+const REVIEW_STAMP_LINE_CHARS = 28;
+const REVIEW_STAMP_NAME_CHARS = 24;
+
+/**
+ * A review stamp's "Name · Dec 27, 2026" with a long name broke inside the
+ * date ("20 / 26"). A long one puts the date on its own line, a very long one
+ * breaks between its words, and the box grows by those lines. Changes the mark
+ * it is given.
+ */
+export function fitReviewStampName(object) {
+  if (!object?.data?.reviewStamp || typeof object.text !== 'string') return object;
+  const lines = object.text.split('\n');
+  if (lines.length !== 2 || lines[1].length <= REVIEW_STAMP_LINE_CHARS) return object;
+  const cut = lines[1].lastIndexOf(' · ');
+  if (cut < 0) return object;
+  const name = [];
+  for (const word of lines[1].slice(0, cut).split(' ')) {
+    const last = name[name.length - 1];
+    if (last && last.length + 1 + word.length <= REVIEW_STAMP_NAME_CHARS) name[name.length - 1] = `${last} ${word}`;
+    else name.push(word);
+  }
+  object.text = [lines[0], ...name, lines[1].slice(cut + 3)].join('\n');
+  object.height += Math.ceil(object.fontSize * 1.16 * 1.13 * name.length);
+  return object;
+}
+
 /**
  * The clipboard to paste for one placement of `payload`, and how far to move
  * it so the group's centre lands on `point` (page units) without leaving the
@@ -469,10 +498,8 @@ export function planLibraryPlacement(payload, {
     if (item.kind === 'mark') {
       const object = item.object;
       if (typeof object.text === 'string') object.text = resolveLibraryTokens(object.text, tokenCtx);
-      if (landingScale && object.data?.measure?.kind) {
-        object.data = { ...object.data, measure: { ...object.data.measure, scale: { ...landingScale } } };
-      }
-      return item;
+      fitReviewStampName(object);
+      return { ...item, object: measureOnLandingScale(object, landingScale) };
     }
     if (item.kind === 'callout' && typeof item.callout.text === 'string') {
       item.callout.text = resolveLibraryTokens(item.callout.text, tokenCtx);

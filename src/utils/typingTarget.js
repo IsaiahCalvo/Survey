@@ -113,4 +113,8 @@ export function forgetTypingField() {
 if (typeof window !== 'undefined' && typeof window.addEventListener === 'function') {
   window.addEventListener('keydown', (event) => noteTypingKey(event?.target, Date.now(), event), true);
   window.addEventListener('pointerdown', forgetTypingField, true);
+  // The Escape that closes a popover never gets here as a keydown: dismissRules.js
+  // stops it, and may listen first. Its keyup does, so typing in a popover's
+  // search and pressing Escape leaves the shortcuts working.
+  window.addEventListener('keyup', (event) => { if (event?.key === 'Escape') forgetTypingField(); }, true);
 }

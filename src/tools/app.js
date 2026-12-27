@@ -134,7 +134,7 @@ const TOOLS = {
     hint: 'Drag the files, or use the arrows, to set the order.',
     async run(files) {
       if (files.length < 2) throw new ToolError('Add at least two PDFs to merge.');
-      return [pdfOut('merged.pdf', await mergePdfs(files.map((f) => f.bytes)))];
+      return [pdfOut('merged.pdf', await mergePdfs(files.map((f) => f.bytes), files.map((f) => base(f.name))))];
     },
   },
   'split-pdf': {

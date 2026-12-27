@@ -13,3 +13,9 @@ test('creating a project asks for the server first and makes it here without one
   assert.match(body, /offline \? persistProjectHere : persistProject/);
   assert.doesNotMatch(src, /project needs a connection/);
 });
+
+test('an empty project is never stopped by a full document count', () => {
+  const src = readFileSync(new URL('../src/Dashboard.jsx', import.meta.url), 'utf8');
+  const body = src.slice(src.indexOf('const persistProject = async'), src.indexOf('Refetch projects to ensure'));
+  assert.match(body, /files\.length \? canUploadDocument\(totalFileSize, \{ adding: files\.length \}\) : \{ allowed: true \}/);
+});

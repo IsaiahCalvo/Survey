@@ -173,3 +173,10 @@ test('#1663: openImageFilePicker skips read-only docs, removes stale inputs, cle
   assert.equal(picked, fakeFile);
   assert.match(read('src/components/InsertImage.jsx'), /openImageFilePicker/);
 });
+
+test('an SVG keeps its see-through parts, and a pasted picture is read once', () => {
+  const source = read('src/components/InsertImage.jsx');
+  assert.match(source, /png\|gif\|webp\|svg/);
+  const paste = source.slice(source.indexOf('const onPaste'), source.indexOf("addEventListener('pointermove'"));
+  assert.equal(paste.match(/imageItemFromFile\(/g).length, 1, 'one read, so one message for a broken picture');
+});

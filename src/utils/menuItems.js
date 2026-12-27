@@ -5,6 +5,8 @@
 const ICON_BY_LABEL = [
   [/^move\b/i, 'moveTo'],
   [/^copy to\b/i, 'moveTo'],
+  // A link, as Get link: Copy link and Copy text sat together on one icon.
+  [/^copy link\b/i, 'hyperlink'],
   [/^duplicate\b/i, 'duplicate'],
   [/^copy\b/i, 'copy'],
   [/^cut\b/i, 'scissors'],
@@ -30,6 +32,7 @@ const ICON_BY_LABEL = [
   [/^manage\b/i, 'settings'],
   [/^close\b/i, 'lock'],
   [/^reopen\b/i, 'undo'],
+  [/^resolve\b/i, 'check'],
   [/^leave\b/i, 'signout'],
   [/^(make|making) available offline\b/i, 'availableOffline'],
   // KAL-907 round 5 (audit S5): a device file's Open and Save to my account

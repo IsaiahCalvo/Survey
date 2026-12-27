@@ -99,6 +99,9 @@ test('only cloud documents are saved; in-flight uploads and local files are not'
   assert.equal(canRenameTab(cloud(4), true), true);
   assert.equal(canRenameTab(cloud(4), false), false);
   assert.equal(canRenameTab(local(1), true), false);
+  // Someone else's document, or a locked one: Home greys Rename, so does its tab.
+  assert.equal(canRenameTab(cloud(4), true, new Set(['doc-4'])), false);
+  assert.equal(canRenameTab(cloud(4), true, new Set(['doc-5'])), true);
   // A file kept on this device has no account to ask (KAL-975).
   assert.equal(canRenameTab({ id: 'd', file: { id: 'device-1' } }, false), true);
 });

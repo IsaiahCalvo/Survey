@@ -162,12 +162,12 @@ test('instant manual sync gives feedback and a second click restarts it', async 
     const click = () => act(async () => control.dispatchEvent(new MouseEvent('click', { bubbles: true })));
     const advance = (ms) => act(async () => t.mock.timers.tick(ms));
     await click();
-    assert.match(control.getAttribute('aria-label'), /Syncing now/);
+    assert.match(control.getAttribute('aria-label'), /Saving/);
     await advance(800);
     await click();
     await advance(500);
     assert.equal(mounted.retries.length, 2);
-    assert.match(control.getAttribute('aria-label'), /Syncing now/);
+    assert.match(control.getAttribute('aria-label'), /Saving/);
     await advance(700);
     assert.match(control.getAttribute('aria-label'), /Up to date/);
     assert.equal(mounted.host.querySelector('#sync-status-details'), null);

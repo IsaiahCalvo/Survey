@@ -24,7 +24,7 @@ import { useSelectedItems, viewerBounds, watchViewerBounds } from './SelectionQu
 import { isFeatureOn } from '../featureFlags.js';
 import { typedFieldJustLeft } from '../utils/typingTarget.js';
 import { showToast } from '../utils/toast.js';
-import { publishChromeInset } from '../utils/chromeInsets.js';
+import { getChromeInsets, publishChromeInset, subscribeChromeInsets } from '../utils/chromeInsets.js';
 import { exitMs, prefersReducedMotion } from '../utils/motion.js';
 import { useViewerSideOccluderRef } from '../utils/viewerSideOverlay.js';
 import { holdViewersForLayoutMotion } from '../utils/viewerMotion.js';
@@ -35,7 +35,7 @@ import { ARROWHEAD_MENU_ORDER, ARROWHEAD_SHORT_LABELS } from './Callout/types.js
 import { LineEndingsPanel } from './LineEndingsPicker.jsx';
 import { ARRANGE_SELECTION_EVENT } from '../utils/alignMarks.js';
 import { getAnnotationRenderIdentity } from '../utils/annotationStorageIdentity.js';
-import { authorLabel, markAuthorId, markCreatedAt } from '../utils/markupList.js';
+import { authorLabel, markAuthorId, markCreatedAt, pdfAuthorNameOf } from '../utils/markupList.js';
 import { MARK_SUBJECT_MAX, sharedMarkSubject } from '../utils/markSubject.js';
 import { MARK_NOTE_MAX, sharedMarkNote } from '../utils/markNote.js';
 import {
@@ -103,9 +103,21 @@ function formatDate(iso) {
 function NumberBox({ label, value, placeholder, disabled, onCommit, step = 1, unit }) {
   const ref = useRef(null);
   const editingRef = useRef(false);
+  const valueRef = useRef(value);
+  valueRef.current = value;
   useEffect(() => {
     if (!editingRef.current && ref.current) ref.current.value = value ?? '';
   }, [value]);
+  // A typed value the mark can't take (W -5, X past the page edge) may leave
+  // `value` as it was, so nothing above redraws the box: read it back.
+  const readBackRef = useRef(0);
+  useEffect(() => () => clearTimeout(readBackRef.current), []);
+  const readBack = () => {
+    clearTimeout(readBackRef.current);
+    readBackRef.current = setTimeout(() => {
+      if (!editingRef.current && ref.current) ref.current.value = valueRef.current ?? '';
+    }, 120);
+  };
   const commit = () => {
     editingRef.current = false;
     if (inLeavingPanel(ref.current)) return;
@@ -115,6 +127,7 @@ function NumberBox({ label, value, placeholder, disabled, onCommit, step = 1, un
       return;
     }
     onCommit(typed);
+    readBack();
   };
   return (
     <label className="props-panel__field">
@@ -313,13 +326,26 @@ function SliderRow({ label, value, ticks, min, max, unit, onPreview, onCommit, m
   const draftRef = useRef(null);
   const commitRef = useRef(onCommit);
   commitRef.current = onCommit;
+  // The committed value stays on the slider until the mark answers with it.
+  // Falling back to the old value for that moment lost quick key presses:
+  // eight arrows on Size moved it five.
+  const [commits, setCommits] = useState(0);
   const commitDraft = useCallback(() => {
     const v = draftRef.current;
     if (v == null) return;
     draftRef.current = null;
     commitRef.current?.(v);
-    setDraft(null);
+    setCommits((n) => n + 1);
   }, []);
+  useEffect(() => {
+    if (draft == null || draftRef.current != null) return undefined;
+    if (Number(value) === draft) {
+      setDraft(null);
+      return undefined;
+    }
+    const giveUp = setTimeout(() => setDraft(null), 400); // a mark that kept its own value
+    return () => clearTimeout(giveUp);
+  }, [commits, draft, value]);
   useEffect(() => {
     const el = inputRef.current;
     if (!el) return undefined;
@@ -454,9 +480,13 @@ export default function SelectionPropertiesPanel({
     const place = () => {
       // The on-screen viewer (a tab behind keeps its own), under the tool bars.
       const b = viewerBounds(false);
-      setFrame({ top: b.top + 10, right: Math.max(10, window.innerWidth - b.right + 10), bottom: Math.max(10, window.innerHeight - b.bottom + 10) });
+      // Beside the Survey panel while it is open, never over its rows.
+      const rail = parseFloat(getChromeInsets().right) || 0;
+      setFrame({ top: b.top + 10, right: Math.max(0, window.innerWidth - b.right, rail) + 10, bottom: Math.max(10, window.innerHeight - b.bottom + 10) });
     };
-    return watchViewerBounds(place);
+    const unwatch = watchViewerBounds(place);
+    const unsubscribe = subscribeChromeInsets(place);
+    return () => { unwatch(); unsubscribe(); };
   }, [active, docked]);
 
   // Callouts and Survey Markers are boxes in the page layer, not page objects,
@@ -596,6 +626,8 @@ export default function SelectionPropertiesPanel({
     fill: ['rect', 'ellipse', 'polygon', 'cloud', 'text', 'callout', 'counter'].includes(tool),
   };
   const mixed = api?.selectionMixed || {};
+  // Another pick starts its sliders fresh: a value just set on the last mark never shows on this one.
+  const pickKey = picked.list.map((item) => `${item.pageNumber}:${item.typeKey}:${item.id}`).join(' ');
   // Nightly 'line-endings': the pictures with Start | End, for one line or for
   // the lines in a bigger pick.
   const endsGrid = isFeatureOn('line-endings') && Boolean(api?.selectedLineEnds) && (caps.arrowheads || picked.list.length > 1);
@@ -606,7 +638,7 @@ export default function SelectionPropertiesPanel({
   const about = single || (lone?.typeKey === 'callout'
     ? (annotationsByPage?.[lone.pageNumber]?.objects || []).find((o) => o?.data?.type === 'callout' && String(o.data.id) === String(lone.id))
     : null) || null;
-  const author = about ? authorLabel(markAuthorId(about, viewerId), { viewerId, peopleById }) : null;
+  const author = about ? authorLabel(markAuthorId(about, viewerId), { viewerId, peopleById, pdfName: pdfAuthorNameOf(about) }) : null;
   const created = about ? formatDate(markCreatedAt(about)) : '';
   const colours = [...new Map(picked.objects.flatMap(recolourableColoursOf).map((c) => [colourKey(c), c])).values()].slice(0, 12);
   const styleValue = (api?.lineBorderStyle === 'cloud' && !api?.supportsCloudStyle) ? 'solid' : (api?.lineBorderStyle || 'solid');
@@ -752,6 +784,7 @@ export default function SelectionPropertiesPanel({
               />
             </div>
             <SliderRow
+              key={`Opacity ${pickKey}`}
               label="Opacity"
               value={api?.strokeOpacity}
               mixed={Boolean(mixed.strokeOpacity)}
@@ -873,6 +906,7 @@ export default function SelectionPropertiesPanel({
               </div>
             )}
             <SliderRow
+              key={`Fill opacity ${pickKey}`}
               label="Fill opacity"
               value={api?.fillOpacity}
               mixed={Boolean(mixed.fillOpacity)}
@@ -926,6 +960,7 @@ export default function SelectionPropertiesPanel({
               />
             </div>
             <SliderRow
+              key={`Text opacity ${pickKey}`}
               label="Text opacity"
               value={Math.round(textParts.opacity * 100)}
               ticks={OPACITY_TICKS}
@@ -936,6 +971,7 @@ export default function SelectionPropertiesPanel({
               onCommit={(v) => textFormat.api.setFontColor?.(composeTextColor(textParts.hex, v / 100), { phase: 'commit' })}
             />
             <SliderRow
+              key={`Size ${pickKey}`}
               label="Size"
               value={textSize}
               ticks={TEXT_SIZE_TICKS}

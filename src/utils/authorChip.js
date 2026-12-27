@@ -3,7 +3,7 @@
 // the chip opens a small table of the pick by author, with each mark's date
 // and layer. Pure.
 import { normalizeLayerState, resolveLayerId } from './layers.js';
-import { authorLabel, markAuthorId, markCreatedAt } from './markupList.js';
+import { authorLabel, markAuthorId, markCreatedAt, pdfAuthorNameOf } from './markupList.js';
 
 function shortDate(iso, locale) {
   if (!iso) return '';
@@ -23,7 +23,7 @@ export function authorGroups(objects, { viewerId = null, peopleById = null, laye
   for (const object of objects || []) {
     if (!object) continue;
     const authorId = markAuthorId(object, viewerId) || '';
-    const label = authorLabel(authorId || null, { viewerId, peopleById });
+    const label = authorLabel(authorId || null, { viewerId, peopleById, pdfName: pdfAuthorNameOf(object) });
     // Marks from before and after signing in are both yours: one person.
     const key = label === 'You' ? 'You' : authorId;
     if (!groups.has(key)) groups.set(key, { authorId, label, marks: [] });

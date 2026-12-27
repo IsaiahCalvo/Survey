@@ -66,7 +66,7 @@ export function describeActivity(row) {
   const d = row?.details && typeof row.details === 'object' ? row.details : {};
   const target = row?.target_label || '';
   let extra = '';
-  if (action === 'member.role_changed' && d.from && d.to) extra = `${roleLabel(d.from)} to ${roleLabel(d.to)}`;
+  if (action === 'member.role_changed' && d.from && d.to) extra = `from ${roleLabel(d.from)} to ${roleLabel(d.to)}`;
   else if (action === 'member.invited' && d.role) extra = `as ${roleLabel(d.role).toLowerCase()}`;
   else if (action === 'member.removed' && d.projects_handed_off > 0 && d.handoff_to) {
     extra = `${d.projects_handed_off} project${d.projects_handed_off === 1 ? '' : 's'} handed to ${d.handoff_to}`;

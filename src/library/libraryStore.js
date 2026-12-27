@@ -21,6 +21,7 @@ import {
   manageRefusal,
   mergeServerEntries,
   nameTakenWords,
+  nameTooLong,
   newEntryProblem,
   newLibraryEntry,
   normalizeEntryName,
@@ -84,6 +85,7 @@ export function libraryStatusLine(state) {
     return `Saved on this device. The library is not on the server yet${waiting ? ` (${waiting} waiting)` : ''}.`;
   }
   if (state?.status === 'offline') {
+    if (!waiting) return 'Offline';
     return `No connection. ${waiting} change${waiting === 1 ? '' : 's'} will sync when you are back online.`;
   }
   if (state?.status === 'syncing') return 'Syncing…';
@@ -986,6 +988,7 @@ export function createLibraryStore({
     if (refusal) return { ok: false, reason: refusal };
     const clean = normalizeEntryName(name);
     if (!clean) return { ok: false, reason: LIBRARY_WORDS.emptyName };
+    if (nameTooLong(clean)) return { ok: false, reason: LIBRARY_WORDS.longName };
     if (clean === entry.name) return { ok: true, entry };
     const twin = sameNameEntry(state.entries, { ...entry, name: clean });
     if (twin) return { ok: false, reason: nameTakenWords(twin.name) };

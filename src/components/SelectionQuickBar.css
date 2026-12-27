@@ -889,6 +889,11 @@ button.selection-quick-bar__fill:focus-visible {
   font-weight: 600;
   font-variant-numeric: tabular-nums;
   flex: 0 0 auto;
+  /* A long typed answer ends in "…" so the question beside it stays readable. */
+  max-width: 84px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 .selection-quick-bar__marker-line[data-answered='true'] .selection-quick-bar__marker-line-answer { color: var(--text-1); }
 .selection-quick-bar__marker-more { color: var(--text-3); font-weight: 600; }

@@ -222,6 +222,9 @@
   flex: none;
 }
 
+/* A black mark's dot dissolves into a dark panel, as in the colour rows. */
+.markups-panel__dot.has-hairline { box-shadow: 0 0 0 1px var(--ink-ring); }
+
 .markups-panel__main {
   flex: 1;
   min-width: 0;

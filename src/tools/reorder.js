@@ -3,20 +3,20 @@
 // pdf-lib, no DOM.
 import { loadPdf } from './ops.js';
 import { ToolError } from './errors.js';
-import { freshDoc, saveDoc, visualSize } from './impose.js';
+import { freshDoc, visualSize } from './impose.js';
+import { joinPages } from './joinPdfs.js';
 
-async function copyAll(bytes) {
-  const src = await loadPdf(bytes);
+async function saveInOrder(src, pages) {
   const out = await freshDoc();
-  const pages = await out.copyPages(src, src.getPageIndices());
-  return { out, pages };
+  await joinPages(out, [{ src, pages }]);
+  return out.save({ useObjectStreams: true, updateFieldAppearances: false });
 }
 
 export async function reversePdf(bytes) {
-  const { out, pages } = await copyAll(bytes);
+  const src = await loadPdf(bytes);
+  const pages = src.getPageIndices();
   if (pages.length < 2) throw new ToolError('This PDF has only one page, so there is nothing to reverse.');
-  pages.reverse().forEach((p) => out.addPage(p));
-  return saveDoc(out);
+  return saveInOrder(src, pages.reverse().map((index) => ({ index })));
 }
 
 // The new page list as entries { page: i } (an original page) or
@@ -39,15 +39,12 @@ export function blankPlan(pageCount, { where = 'each', after = [], count = 1 } =
 }
 
 export async function addBlankPages(bytes, options) {
-  const { out, pages } = await copyAll(bytes);
-  for (const step of blankPlan(pages.length, options)) {
-    if (step.page !== undefined) {
-      out.addPage(pages[step.page]);
-    } else {
-      // Same size and way round as the page it sits next to, as people see it.
-      const { width, height } = visualSize(pages[step.blank]);
-      out.addPage([width, height]);
-    }
-  }
-  return saveDoc(out);
+  const src = await loadPdf(bytes);
+  const pages = src.getPages();
+  return saveInOrder(src, blankPlan(pages.length, options).map((step) => {
+    if (step.page !== undefined) return { index: step.page };
+    // Same size and way round as the page it sits next to, as people see it.
+    const { width, height } = visualSize(pages[step.blank]);
+    return { blank: [width, height] };
+  }));
 }

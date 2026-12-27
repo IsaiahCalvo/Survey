@@ -229,7 +229,7 @@ for (const [i, layout] of LAYOUTS.entries()) {
         expect(download.suggestedFilename()).toMatch(/^Documents \d{4}-\d{2}-\d{2}\.csv$/);
         const csv = (await readFile(await download.path(), 'utf8')).replace(/^﻿/, '');
         const lines = csv.trim().split('\r\n');
-        expect(lines[0]).toBe('Sheet number,Name,Revision,Discipline,Status,Assignee,Markups,Open items,Tags,Project,Uploaded,Uploaded by,Last edited,Version');
+        expect(lines[0]).toBe('Sheet number,Name,Revision,Discipline,Status,Assignee,Annotations,Open items,Labels,Project,Uploaded,Uploaded by,Last edited,Version');
         expect(lines).toHaveLength(4);
         expect(lines[1]).toMatch(new RegExp(`^${arch},${s.names.arch},,Mechanical,Approved,,[^,]*,1,,SR ${s.tag},\\d{4}-\\d{2}-\\d{2},[^,]+,\\d{4}-\\d{2}-\\d{2},1$`));
         expect(lines[2]).toMatch(new RegExp(`^${elec},${s.names.notes},C,Mechanical,Approved,`));

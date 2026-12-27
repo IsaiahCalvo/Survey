@@ -16,7 +16,7 @@
  *
  * Rules:
  *   * Only a confirmed writable role (owner / editor) imports; viewers and a
- *     not-yet-resolved role never write (the PDF's own layer still shows).
+ *     not-yet-resolved role never write (a viewer sees them: fileMarks.js).
  *   * Ids are deterministic (the PDF annotation's own id, else its page +
  *     position in the file), so two editors importing at the same moment
  *     write the same keys with the same content — no duplicates.
@@ -49,13 +49,15 @@ export function isWritableDocumentRole(role) {
 }
 
 /**
- * 'wait' (role not known yet), 'skip' (viewer, or already imported into
- * this store), or 'import'.
+ * 'wait' (role not known yet), 'skip' (already imported into this store),
+ * 'show' (a viewer or a locked document: nothing may be written, so the marks
+ * go on this screen only, fileMarks.js), or 'import'.
  */
-export function embeddedImportDecision({ role, marker }) {
+export function embeddedImportDecision({ role, marker, locked = false }) {
   if (marker) return 'skip';
+  if (locked) return 'show';
   if (role == null) return 'wait';
-  if (!isWritableDocumentRole(role)) return 'skip';
+  if (!isWritableDocumentRole(role)) return 'show';
   return 'import';
 }
 

@@ -168,11 +168,12 @@ for (const phone of [true,false]) {
   test(mode+' Role guide cells reflect the permission matrix and Done closes',async t=>{
     const render=mount(t,phone);
     let done=0;
-    const guide=(await load('projectAccess/ProjectSettings',{'../components/DialogCard.jsx':{default:dialog},'../home/HubShell':shell,'./projectAccess.js':access})).RoleGuideDialog;
+    const guide=(await load('projectAccess/ProjectSettings',{'../components/DialogCard.jsx':{default:dialog},'../home/HubShell':shell,'./projectAccess.js':access,'../utils/collaboratorRoles.js':{roleNamesHighToLow:()=>['Owner','Editor','Commenter','Viewer']}})).RoleGuideDialog;
     await render(guide,{onClose:()=>done++});
     assert.equal(query('h2').textContent,'What can each role do?');
+    assert.deepEqual([...document.querySelectorAll('thead th')].map(n=>n.textContent),['Owner','Editor','Commenter','Viewer']);
     const labels=[...document.querySelectorAll('tbody [aria-label]')].map(n=>n.getAttribute('aria-label'));
-    assert.deepEqual(labels,access.ROLE_GUIDE.flatMap(r=>[r.owner,r.editor,r.viewer].map(v=>v?'Yes':'No')));
+    assert.deepEqual(labels,access.ROLE_GUIDE.flatMap(r=>[r.owner,r.editor,r.commenter,r.viewer].map(v=>v?'Yes':'No')));
     assert.ok(labels.includes('Yes')&&labels.includes('No'));
     await click(button('Done'));
     assert.equal(done,1);
@@ -206,7 +207,7 @@ for(const phone of [true,false]){
     const render=mount(t,phone);
     const Settings=(await load('projectAccess/ProjectSettings',{
       '../components/DialogCard.jsx':{default:dialog},'../home/HubShell':shell,'./projectAccess.js':access,
-      '../components/Tooltip':{useTooltip:()=>()=>({})},'../supabaseClient':{isSupabaseAvailable:()=>false},
+      '../components/Tooltip':{useTooltip:()=>()=>({})},'../supabaseClient':{isSupabaseAvailable:()=>false},'../utils/collaboratorRoles.js':{roleNamesHighToLow:()=>['Owner','Editor','Commenter','Viewer']},
     })).default;
     await render(Settings,{project,role:'viewer'});
     assert.ok(query('[data-project-settings-name]').disabled);

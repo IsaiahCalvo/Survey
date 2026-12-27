@@ -201,7 +201,12 @@ export default function TextSelectionQuickMenu({
     let timer = 0;
     const onDown = (event) => {
       if (event.button === 2 || menuRef.current?.contains(event.target)) return;
-      down = { x: event.clientX, y: event.clientY, key: keyRef.current };
+      down = {
+        x: event.clientX,
+        y: event.clientY,
+        key: keyRef.current,
+        onPage: event.button === 0 && !event.shiftKey && Boolean(event.target?.closest?.('.survey-pdfjs-viewer')),
+      };
       setPressing(true);
     };
     const onUp = (event) => {
@@ -215,7 +220,11 @@ export default function TextSelectionQuickMenu({
       window.clearTimeout(timer);
       // The page records the new selection on the next tick; compare after it.
       timer = window.setTimeout(() => {
-        if (start.key && keyRef.current === start.key) setDismissedKey(start.key);
+        if (!start.key || keyRef.current !== start.key) return;
+        setDismissedKey(start.key);
+        // A plain click on blank paper, or beside the page, lets the words go
+        // as in every PDF reader. A tool bar click keeps them: it marks them.
+        if (start.onPage && event.type === 'pointerup') window.getSelection?.()?.removeAllRanges?.();
       }, 60);
     };
     window.addEventListener('pointerdown', onDown, true);

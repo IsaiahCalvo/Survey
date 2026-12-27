@@ -20,8 +20,14 @@ export const LIBRARY_WORDS = Object.freeze({
   refusedOwn: 'Only the person who made this entry can rename or remove it.',
   refusedAdd: 'Join a company before adding to the Company library.',
   emptyName: 'Give it a name.',
+  longName: 'Keep the name to 120 characters or fewer.',
   typeNeedsCategory: 'A Category Type goes under a Category.',
 });
+
+/** The library table takes names up to 120 characters (counted as the database does). */
+export function nameTooLong(name) {
+  return [...normalizeEntryName(name)].length > 120;
+}
 
 /** Words for a name the library already holds. */
 export function nameTakenWords(name) {
@@ -97,6 +103,7 @@ export function newLibraryEntry({ id, kind = LIBRARY_KIND.CATEGORY, name, parent
 /** Check a new entry before it is queued. Returns '' or the reason in words. */
 export function newEntryProblem(entry, { userId, company, entries = [] } = {}) {
   if (!entry.name) return LIBRARY_WORDS.emptyName;
+  if (nameTooLong(entry.name)) return LIBRARY_WORDS.longName;
   if (!canAddEntry(entry.scope, { userId, company })) return LIBRARY_WORDS.refusedAdd;
   if (entry.scope === LIBRARY_SCOPE.COMPANY && entry.companyId !== company?.id) return LIBRARY_WORDS.refusedAdd;
   if (entry.kind === LIBRARY_KIND.CATEGORY_TYPE) {
@@ -264,7 +271,7 @@ export function linkTemplateCategories(templates, { entries = [], userId, compan
       const categories = mod[cKey].map((category) => {
         if (!category || typeof category !== 'object') return category;
         let next = category;
-        if (!category.libraryEntryId && !isPlaceholderCategoryName(category.name) && normalizeEntryName(category.name)) {
+        if (!category.libraryEntryId && !isPlaceholderCategoryName(category.name) && normalizeEntryName(category.name) && !nameTooLong(category.name)) {
           let entry = findEntryByName(pool, { name: category.name, ...target, userId });
           if (!entry) {
             entry = newLibraryEntry({ id: mintId(), name: category.name, ...target, userId, now });
@@ -282,7 +289,7 @@ export function linkTemplateCategories(templates, { entries = [], userId, compan
         if (parent && Array.isArray(next.types) && next.types.length > 0) {
           let typesChanged = false;
           const types = next.types.map((type) => {
-            if (!type || typeof type !== 'object' || type.libraryEntryId || !normalizeEntryName(type.name)) return type;
+            if (!type || typeof type !== 'object' || type.libraryEntryId || !normalizeEntryName(type.name) || nameTooLong(type.name)) return type;
             const where = { scope: parent.scope, companyId: parent.companyId };
             let entry = findEntryByName(pool, { kind: LIBRARY_KIND.CATEGORY_TYPE, name: type.name, parentId: parent.id, ...where, userId });
             if (!entry) {
@@ -329,7 +336,7 @@ export function unlinkedCategorySummary(templates, { entries = [], userId = null
     const mods = template.modules || template.spaces || [];
     for (const mod of mods) {
       for (const category of mod?.categories || mod?.cats || []) {
-        if (category?.libraryEntryId || isPlaceholderCategoryName(category?.name) || !normalizeEntryName(category?.name)) continue;
+        if (category?.libraryEntryId || isPlaceholderCategoryName(category?.name) || !normalizeEntryName(category?.name) || nameTooLong(category?.name)) continue;
         total += 1;
         if (userId && findEntryByName(pool, { name: category.name, ...target, userId })) inLibrary += 1;
       }

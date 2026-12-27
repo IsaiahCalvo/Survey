@@ -223,6 +223,26 @@ export function buildTextMarkupPaintEditTransaction({
   } : null;
 }
 
+/** Every redaction box on the pages that `isShown` lets through. */
+export function shownRedactionEntries(annotationsByPage, isShown = () => true) {
+  return Object.entries(annotationsByPage || {}).flatMap(([pageNumber, page]) => pageObjects(page)
+    .map((annotation, annotationIndex) => ({ pageNumber: Number(pageNumber), annotationIndex, annotation }))
+    .filter(({ annotation }) => isTextMarkupAnnotation(annotation)
+      && String(annotation.data.markupType || '').toLowerCase() === 'redact' && isShown(annotation)));
+}
+
+/** Takes one text mark off its page, or null when it is not there. */
+export function buildTextMarkupIdRemoveTransaction(annotationsByPage, id) {
+  const nextByPage = { ...annotationsByPage };
+  for (const [pageKey, page] of Object.entries(annotationsByPage || {})) {
+    const objects = pageObjects(page);
+    const kept = objects.filter((mark) => !(isTextMarkupAnnotation(mark) && mark.data.id === id));
+    if (kept.length !== objects.length) nextByPage[pageKey] = { ...page, objects: kept };
+  }
+  const action = buildTextMarkupDocumentAction(annotationsByPage || {}, nextByPage);
+  return action ? { action, nextByPage } : null;
+}
+
 export function buildRequestedRedactionSnapshot(annotationsByPage, createdEntries) {
   const requestedAnnotations = new Set(
     (createdEntries || [])

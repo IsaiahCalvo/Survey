@@ -16,6 +16,7 @@
 import { useEffect, useRef, useState } from 'react';
 import Icon from '../Icons';
 import { ChosenCheck } from '../components/QuickStyleControls';
+import { LineEndsSample } from '../components/LineEndingsPicker.jsx';
 import {
   needsSwatchHairline,
   normaliseQuickColour,
@@ -475,10 +476,23 @@ const PREVIEW_RINGS = {
  * NOT-for-tokens list in src/styles/tokens.css), updated live as any row
  * moves. Ink colours are the user's, so they are passed in, never themed.
  */
-export function SheetPreview({ kind, stroke, fill, width, lineStyle, arrowhead = 'none', text = null, shape = 'rect' }) {
+export function SheetPreview({ kind, stroke, fill, width, lineStyle, arrowhead = 'none', ends = null, text = null, shape = 'rect' }) {
   const w = previewWidth(width);
   let body = null;
-  if (kind === 'stroke' || kind === 'line' || kind === 'polyline') {
+  if (kind === 'line' && ends) {
+    // The heads the mark will have, at its own sizes; a wide line is drawn at
+    // the most its heads leave room for.
+    const headed = ends.start !== 'none' || ends.end !== 'none';
+    const lineW = Math.min(w, headed ? 6 : 10);
+    body = (
+      <g transform="translate(40 0)">
+        <LineEndsSample
+          start={ends.start} end={ends.end} width={240} height={48} w={lineW} color={stroke}
+          dash={dashFor(lineStyle, lineW)} cap={lineStyle === 'dotted' ? 'round' : 'butt'}
+        />
+      </g>
+    );
+  } else if (kind === 'stroke' || kind === 'line' || kind === 'polyline') {
     const d = kind === 'line'
       ? 'M40 24 H272'
       : kind === 'polyline'

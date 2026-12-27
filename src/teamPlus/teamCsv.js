@@ -10,6 +10,7 @@ export const INVITE_NOTE_MAX = 500;
 const EMAIL_RE = /^[^\s@,;<>"]+@[^\s@,;<>"]+\.[^\s@,;<>"]+$/;
 const ROLE_WORDS = Object.freeze({
   viewer: 'Viewer', reader: 'Viewer', view: 'Viewer', read: 'Viewer',
+  commenter: 'Commenter', comment: 'Commenter',
   editor: 'Editor', collaborator: 'Editor', edit: 'Editor', 'super collaborator': 'Editor',
 });
 
@@ -36,9 +37,11 @@ export function csvCells(line) {
  * A CSV of people to invite -> { rows: [{ email, role }], problems: [string] }.
  * Columns are found by their header (Email, Role) in any order; with no
  * header the first column is the email and the second the role. A missing or
- * unknown role takes `fallbackRole`. Repeats keep the first line.
+ * unknown role takes `fallbackRole`. Repeats keep the first line. Where the
+ * Commenter role is off (`commenterOn` false) a Commenter line becomes a
+ * Viewer, never an Editor.
  */
-export function parseInviteCsv(text, { fallbackRole = 'Editor' } = {}) {
+export function parseInviteCsv(text, { fallbackRole = 'Editor', commenterOn = false } = {}) {
   const lines = String(text || '').replace(/^﻿/, '').split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
   const problems = [];
   if (!lines.length) return { rows: [], problems: ['The file is empty.'] };
@@ -60,8 +63,9 @@ export function parseInviteCsv(text, { fallbackRole = 'Editor' } = {}) {
     if (seen.has(email)) continue;
     seen.add(email);
     const roleText = roleCol >= 0 ? String(cells[roleCol] || '').toLowerCase().trim() : '';
-    const role = ROLE_WORDS[roleText] || fallbackRole;
-    if (roleText && !ROLE_WORDS[roleText]) problems.push(`Line ${i + 1}: role "${cells[roleCol]}" is not Viewer or Editor, so ${email} gets ${fallbackRole}.`);
+    const known = ROLE_WORDS[roleText];
+    const role = known === 'Commenter' && !commenterOn ? 'Viewer' : known || fallbackRole;
+    if (roleText && role !== known) problems.push(`Line ${i + 1}: role "${cells[roleCol]}" is not ${commenterOn ? 'Viewer, Commenter' : 'Viewer'} or Editor, so ${email} gets ${role}.`);
     rows.push({ email, role });
     if (rows.length >= INVITE_CSV_MAX) { problems.push(`Only the first ${INVITE_CSV_MAX} people are invited at once.`); break; }
   }
@@ -70,14 +74,17 @@ export function parseInviteCsv(text, { fallbackRole = 'Editor' } = {}) {
 
 /** "3 Editors and 9 Viewers" style count for the invite card. */
 export function csvRoleSummary(rows) {
-  const n = { Editor: 0, Viewer: 0 };
+  const n = { Editor: 0, Commenter: 0, Viewer: 0 };
   for (const r of rows || []) n[r.role] = (n[r.role] || 0) + 1;
   const part = (count, word) => (count ? `${count} ${word}${count === 1 ? '' : 's'}` : '');
-  return [part(n.Editor, 'Editor'), part(n.Viewer, 'Viewer')].filter(Boolean).join(' and ') || 'nobody';
+  const parts = [part(n.Editor, 'Editor'), part(n.Commenter, 'Commenter'), part(n.Viewer, 'Viewer')].filter(Boolean);
+  return parts.length > 2 ? `${parts.slice(0, -1).join(', ')} and ${parts.at(-1)}` : parts.join(' and ') || 'nobody';
 }
 
+// A name that starts with = + - @ gets a ' first, so Excel never runs it.
 const cell = (v) => {
-  const s = String(v ?? '');
+  const text = String(v ?? '');
+  const s = /^[=+\-@\t\r]/.test(text) ? `'${text}` : text;
   return /[",\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
 };
 

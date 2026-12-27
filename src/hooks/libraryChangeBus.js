@@ -56,6 +56,26 @@ export function notifyLibraryChanged() {
   }
 }
 
+/** How long the lists rest between two reads asked for by coming back. */
+export const RETURN_READ_MS = 60_000;
+
+/**
+ * A teammate's new file, new name or invite reaches the lists only when they
+ * read again. Read them when the window comes back into view, at most once a
+ * minute, as the team list does (#2575). `onScreen()` says the lists are what
+ * the person is looking at. Returns a stop function.
+ */
+export function readLibraryOnReturn({ onScreen = () => true, doc = globalThis.document, now = () => Date.now(), online = () => globalThis.navigator?.onLine !== false, read = notifyLibraryChanged } = {}) {
+  let last = now();
+  const onVisible = () => {
+    if (doc.visibilityState !== 'visible' || now() - last < RETURN_READ_MS || !online() || !onScreen()) return;
+    last = now();
+    read();
+  };
+  doc.addEventListener('visibilitychange', onVisible);
+  return () => doc.removeEventListener('visibilitychange', onVisible);
+}
+
 // Templates only (2026-10-07, shared templates): a template another person
 // shared with you may land while the app is open; the templates lists read
 // again without making the document and project lists refetch too.

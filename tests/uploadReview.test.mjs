@@ -137,6 +137,7 @@ test('New / Import names why a file is refused, as Create project does (#2579)',
   assert.equal((await read(new Uint8Array())).error, EMPTY_PDF_ERROR);
   assert.equal((await read(new Uint8Array([0x89, 0x50, 0x4e, 0x47]))).error, NOT_PDF_ERROR);
   assert.equal((await read(new TextEncoder().encode('%PDF-1.7 locked'), locked)).error, LOCKED_PDF_ERROR);
+  assert.equal(unreadablePdfReason(new TextEncoder().encode('%PDF-1.7 fine').buffer, new Error('Setting up fake worker failed: "Failed to fetch dynamically imported module".')), 'Survey couldn’t load its PDF reader. Check your connection and try again.');
   assert.equal(unreadablePdfReason(new TextEncoder().encode('%PDF-1.7 cut').buffer), 'Survey can’t read that PDF. It may be damaged. Open it in a PDF viewer, save it again, and try that copy.');
   const dashboard = readFileSync(new URL('../src/Dashboard.jsx', import.meta.url), 'utf8');
   assert.match(dashboard, /report\(unreadablePdfReason\(bytes, openError\)\);/);

@@ -142,9 +142,9 @@ test('SpacesPanel: no confirms (act first + Undo), blocked switch, region rename
   assert.doesNotMatch(panel, /useConfirmDialog\(\)|askConfirm\(/);
   const viewer = read('src/PDFViewer.jsx');
   const remove = viewer.slice(viewer.indexOf('const handleSpaceRemovePage = useCallback('), viewer.indexOf('const handleSpaceRenamePage = useCallback('));
-  assert.match(remove, /message: removeToastMessage,\s*onUndo: \(\) => \{ handleUndoRef\.current\?\.\(\); \}/);
+  assert.match(remove, /message: removeToastMessage,\s*onUndo: undoTimelineStep/);
   const del = viewer.slice(viewer.indexOf('const handleSpaceDelete = useCallback('), viewer.indexOf('const handleSetActiveSpace = useCallback('));
-  assert.match(del, /message: deleteToastMessage,\s*onUndo: \(\) => \{ handleUndoRef\.current\?\.\(\); \}/);
+  assert.match(del, /message: deleteToastMessage,\s*onUndo: undoTimelineStep/);
   assert.match(panel, /createPortal\(/, 'the export sheet renders above the phone sheet');
   assert.match(panel, /const isSwitchBlocked = !isActive && pageCount === 0;/);
   assert.match(panel, /aria-disabled=\{isSwitchBlocked \|\| undefined\}/);

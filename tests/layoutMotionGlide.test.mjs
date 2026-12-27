@@ -72,7 +72,7 @@ test('every foot control is marked for the glide, in both footers', () => {
 
 test('the rail buttons over the foot hold still while a panel is open', () => {
   const src = read('../src/PDFSidebar.jsx');
-  assert.match(src, /showFooter && !isCollapsed \? 'calc\(8px \+ var\(--rail-foot-hold, 40px\)\)' : '8px'/);
+  assert.match(src, /showFooter && !isCollapsed \? `calc\(8px \+ var\(--rail-foot-hold, \$\{documentId \? RAIL_FOOT_KEEPS : RAIL_FOOT_KEEPS_NO_HISTORY\}px\)\)` : '8px'/);
   // Your picture sits 8px over the rail's foot in the stack, as in the band.
   assert.match(src, /padding: '10px 6px 8px'/);
 });

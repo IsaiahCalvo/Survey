@@ -19,7 +19,9 @@
  * to the viewer: their browser default for Space is to scroll.
  */
 
-const NATIVE_CONTROL = 'button, summary';
+// A document tab in the strip is a div (it holds its own X button) that Space
+// picks up to move, so it counts as a real button.
+const NATIVE_CONTROL = 'button, summary, [data-pdf-tab-id], [data-home-tab]';
 const ROLE_CONTROL = [
   'button', 'checkbox', 'switch', 'radio', 'tab', 'option',
   'menuitem', 'menuitemcheckbox', 'menuitemradio',

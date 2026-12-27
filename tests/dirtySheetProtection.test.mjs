@@ -165,5 +165,5 @@ test('Templates: leaving with unsaved edits saves them; a typed prompt survives 
   const prompts = read('src/components/dialogPrompts.jsx');
   assert.match(prompts, /const onScrim = \(\) => \{ if \(value === defaultValue\) onCancel\?\.\(\); \};/);
   assert.match(prompts, /onScrim=\{onScrim\}/);
-  assert.match(read('src/components/DialogCard.jsx'), /onClick=\{busy \? undefined : \(onScrim \|\| onClose\)\}/);
+  assert.match(read('src/components/DialogCard.jsx'), /onClick=\{busy \? undefined : closeFromScrim\}/);
 });

@@ -22,6 +22,7 @@ import ListItemContextMenu from '../components/ListItemContextMenu.jsx';
 import { listMenuPointFrom } from '../utils/listContextMenu.js';
 import { copyText } from '../utils/appContextMenuItems.js';
 import { isFeatureOn } from '../featureFlags.js';
+import { needsSwatchHairline } from '../utils/quickStylePresets.js';
 import { markNotePreview } from '../utils/markNote.js';
 import { listCommentPeople } from '../services/markComments.js';
 import {
@@ -99,12 +100,15 @@ export default function MarkupsPanel({
   }, [isActive, documentId]);
 
   const peopleById = useMemo(() => new Map(people.map((p) => [String(p.id), p])), [people]);
-  const labelFor = useMemo(() => (id) => authorLabel(id, { viewerId, peopleById }), [viewerId, peopleById]);
   // Only build while the panel is in view: a big set has thousands of marks.
   const rows = useMemo(
     () => (isActive ? buildMarkupRows(annotationsByPage, { layerState, surveyView: { showSurveyPanel, selectedModuleId }, viewerId }) : []),
     [isActive, annotationsByPage, layerState, showSurveyPanel, selectedModuleId, viewerId],
   );
+  const labelFor = useMemo(() => {
+    const pdfNames = new Map(rows.filter((r) => r.authorId && r.pdfAuthorName).map((r) => [String(r.authorId), r.pdfAuthorName]));
+    return (id) => authorLabel(id, { viewerId, peopleById, pdfName: pdfNames.get(String(id)) });
+  }, [rows, viewerId, peopleById]);
   const surveyMarkerCount = useMemo(
     () => (isActive ? Math.max(Number(placedSurveyMarkers) || 0, countSurveyMarkers(annotationsByPage)) : 0),
     [isActive, annotationsByPage, placedSurveyMarkers],
@@ -156,7 +160,7 @@ export default function MarkupsPanel({
       const url = URL.createObjectURL(blob);
       const link = document.createElement('a');
       link.href = url;
-      link.download = `${safeName(documentName)}_markups.csv`;
+      link.download = `${safeName(documentName)}_annotations.csv`;
       document.body.appendChild(link);
       link.click();
       link.remove();
@@ -345,7 +349,7 @@ export default function MarkupsPanel({
                     if (point) setRowMenu({ row, ...point });
                   }}
                 >
-                  <span className="markups-panel__dot" style={{ background: row.color || 'var(--text-3)' }} aria-hidden="true" />
+                  <span className={`markups-panel__dot${needsSwatchHairline(row.color) ? ' has-hairline' : ''}`} style={{ background: row.color || 'var(--text-3)' }} aria-hidden="true" />
                   <span className="markups-panel__main">
                     <span className="markups-panel__title">
                       {/* A caption that already holds the reading ("Room 101 · 17' 0\"")

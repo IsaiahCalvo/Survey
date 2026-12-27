@@ -29,6 +29,7 @@ import {
   PAPER_UNITS,
   customMeasureScale,
   customScaleInputs,
+  displayFollowingUnit,
   displayForScaleUnit,
   isFractionalDisplay,
   isMeasureDisplay,
@@ -116,6 +117,13 @@ export default function MeasureScaleDialog({ pageNumber, pageCount = 1, lengthPt
   const baseScale = calibrating
     ? scaleFromCalibration(lengthPt, realValue, unit)
     : (recentPick != null ? recent[recentPick] : scaleFromPreset(preset));
+  // The units follow the scale picked: 1:100 or 12.5 m reads in metric, 1/4" in
+  // feet and inches. Units chosen by hand stay.
+  const unitsPickedRef = useRef(false);
+  const followUnit = (nextUnit) => {
+    const next = unitsPickedRef.current ? null : displayFollowingUnit(display, baseScale?.unit || unit, nextUnit);
+    if (next) pickDisplay(next);
+  };
   let scale = baseScale;
   if (plusOn) {
     if (custom && !calibrating) scale = customMeasureScale({ paper, paperUnit, realText: customReal, display, precision, title: customTitle });
@@ -206,7 +214,7 @@ export default function MeasureScaleDialog({ pageNumber, pageCount = 1, lengthPt
                 {hintLine}
                 <div className="measure-scale__label">Unit</div>
                 <div className="measure-scale__chips measure-scale__chips--units" role="radiogroup" onKeyDown={moveGroupFocus} aria-label="Unit" data-measure-unit="true">
-                  {Object.keys(MEASURE_UNITS).map((u) => chip(u, MEASURE_UNITS[u].label, unit === u, () => setUnit(u), { 'data-measure-unit-option': u }))}
+                  {Object.keys(MEASURE_UNITS).map((u) => chip(u, MEASURE_UNITS[u].label, unit === u, () => { setUnit(u); followUnit(u); }, { 'data-measure-unit-option': u }))}
                 </div>
               </>
             ) : (
@@ -293,18 +301,18 @@ export default function MeasureScaleDialog({ pageNumber, pageCount = 1, lengthPt
                   <>
                     <div className="measure-scale__label">Recent</div>
                     <div className="measure-scale__chips" role="radiogroup" onKeyDown={moveGroupFocus} aria-label="Recent scale" data-measure-recent="true">
-                      {recent.map((r, i) => chip(`recent-${i}`, r.label, recentPick === i, () => setRecentPick(i), { 'data-measure-recent-option': i }))}
+                      {recent.map((r, i) => chip(`recent-${i}`, r.label, recentPick === i, () => { setRecentPick(i); followUnit(r.unit); }, { 'data-measure-recent-option': i }))}
                     </div>
                   </>
                 )}
                 {(!plusOn || !custom) && (<>
                 <div className="measure-scale__label">Architectural</div>
                 <div className="measure-scale__chips" role="radiogroup" onKeyDown={moveGroupFocus} aria-label="Architectural scale" data-measure-preset="true">
-                  {IMPERIAL.map((p) => chip(p.id, p.label, recentPick == null && preset === p.id, () => { setPreset(p.id); setRecentPick(null); }, { 'data-measure-preset-option': p.id }))}
+                  {IMPERIAL.map((p) => chip(p.id, p.label, recentPick == null && preset === p.id, () => { setPreset(p.id); setRecentPick(null); followUnit(p.unit); }, { 'data-measure-preset-option': p.id }))}
                 </div>
                 <div className="measure-scale__label">Ratio</div>
                 <div className="measure-scale__chips" role="radiogroup" onKeyDown={moveGroupFocus} aria-label="Ratio scale">
-                  {OTHER.map((p) => chip(p.id, p.label, recentPick == null && preset === p.id, () => { setPreset(p.id); setRecentPick(null); }, { 'data-measure-preset-option': p.id }))}
+                  {OTHER.map((p) => chip(p.id, p.label, recentPick == null && preset === p.id, () => { setPreset(p.id); setRecentPick(null); followUnit(p.unit); }, { 'data-measure-preset-option': p.id }))}
                 </div>
                 </>)}
                 {!markMode && <button type="button" className="measure-scale__calibrate" data-measure-start-calibrate="true" onClick={onCalibrate}>
@@ -325,7 +333,7 @@ export default function MeasureScaleDialog({ pageNumber, pageCount = 1, lengthPt
               <div className="measure-scale__formats">
                 <div className="measure-scale__format-units" data-measure-display="true">
                   <span className="measure-scale__label" aria-hidden="true" style={{ display: 'block', marginTop: 0 }}>Units</span>
-                  <ValueSelect menuClassName="measure-scale__menu" label="Units" value={display} onChange={pickDisplay} options={MEASURE_DISPLAYS.map((d) => ({ value: d.id, label: d.label }))} />
+                  <ValueSelect menuClassName="measure-scale__menu" label="Units" value={display} onChange={(next) => { unitsPickedRef.current = true; pickDisplay(next); }} options={MEASURE_DISPLAYS.map((d) => ({ value: d.id, label: d.label }))} />
                 </div>
                 <div className="measure-scale__format-precision" data-measure-precision="true">
                   <span className="measure-scale__label" aria-hidden="true" style={{ display: 'block', marginTop: 0 }}>Precision</span>

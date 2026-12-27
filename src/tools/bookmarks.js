@@ -5,7 +5,7 @@ import {
   PDFArray, PDFDict, PDFDocument, PDFHexString, PDFName, PDFNumber, PDFRef, PDFString,
 } from 'pdf-lib';
 import { ToolError } from './errors.js';
-import { loadPdf } from './ops.js';
+import { copyOut, loadPdf } from './ops.js';
 
 const N = PDFName.of;
 const MAX_DEPTH = 10;
@@ -163,9 +163,8 @@ export async function splitByBookmarks(bytes, { level = 1, doc } = {}, progress)
     progress?.(`File ${i + 1} of ${plan.length}`);
     const out = await PDFDocument.create();
     const idx = Array.from({ length: p.end - p.start + 1 }, (_, k) => p.start + k);
-    (await out.copyPages(src, idx)).forEach((pg) => out.addPage(pg));
     const num = String(i + 1).padStart(width, '0');
-    parts.push({ ...p, name: `${num} ${safeFileName(p.title, `Bookmark ${i + 1}`)}.pdf`, bytes: await out.save({ useObjectStreams: true }) });
+    parts.push({ ...p, name: `${num} ${safeFileName(p.title, `Bookmark ${i + 1}`)}.pdf`, bytes: await copyOut(src, idx, out) });
   }
   return parts;
 }

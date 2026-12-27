@@ -11,7 +11,7 @@ import DismissBarrier from '../components/DismissBarrier';
 import { useTooltip } from '../components/Tooltip';
 import PdfPageThumb from './PdfPageThumb';
 import { PdfThumb } from './HubShell';
-import { EDITED_RANGES, HOME_FILTER_TEXT, LIST_DENSITIES, allTags, hasTag, parseTagInput } from './homeLibrary.js';
+import { EDITED_RANGES, HOME_FILTER_TEXT, LIST_DENSITIES, allTags, hasTag, limitTagInput, parseTagInput } from './homeLibrary.js';
 import './homeLibrary.css';
 
 export const HOME_VIEW_LABEL = Object.freeze({ all: 'All files', 'shared-by-me': 'Shared by me', 'shared-with-me': 'Shared with me' });
@@ -61,7 +61,9 @@ export function TagPopover({ anchorRect, docs, tagsByDoc, onAdd, onRemove, onClo
   }, []);
 
   const submit = () => {
-    const tags = parseTagInput(text);
+    // A label you already have keeps its own spelling: typing "electrical"
+    // puts "Electrical" on, never a second one beside it.
+    const tags = parseTagInput(text).map((tag) => known.find((name) => name.toLowerCase() === tag.toLowerCase()) || tag);
     if (!tags.length) return;
     onAdd(ids, tags);
     setText('');
@@ -88,7 +90,7 @@ export function TagPopover({ anchorRect, docs, tagsByDoc, onAdd, onRemove, onClo
           <input
             ref={inputRef}
             value={text}
-            onChange={(event) => setText(event.target.value)}
+            onChange={(event) => setText(limitTagInput(event.target.value))}
             placeholder="Separate labels with commas"
             aria-label="New labels"
             maxLength={400}
@@ -109,7 +111,7 @@ export function TagPopover({ anchorRect, docs, tagsByDoc, onAdd, onRemove, onClo
                   className={`home-tag-chip is-toggle${on ? ' is-on' : ''}`}
                   onClick={() => (on ? onRemove(ids, tag) : onAdd(ids, [tag]))}
                 >
-                  {tag}
+                  <span className="home-tag-chip__text">{tag}</span>
                 </button>
               );
             })}
@@ -139,7 +141,7 @@ export function TagCell({ tags, onOpen, compact = false }) {
     >
       {tags?.length ? (
         <>
-          {shown.map((tag) => <span key={tag} className="home-tag-chip">{tag}</span>)}
+          {shown.map((tag) => <span key={tag} className="home-tag-chip"><span className="home-tag-chip__text">{tag}</span></span>)}
           {more > 0 ? <span className="home-tag-chip is-more">+{more}</span> : null}
         </>
       ) : (
@@ -311,7 +313,7 @@ export function HomeTiles({ docs, selectedIds, previewId, downloadDocument, meta
                   <span className="home-tile__name">{d.name}</span>
                   <span className="home-tile__meta">{metaFor(d)}</span>
                   {onTags && tags.length ? (
-                    <span className="home-tile__tags">{tags.slice(0, 3).map((tag) => <span key={tag} className="home-tag-chip">{tag}</span>)}</span>
+                    <span className="home-tile__tags">{tags.slice(0, 3).map((tag) => <span key={tag} className="home-tag-chip"><span className="home-tag-chip__text">{tag}</span></span>)}</span>
                   ) : null}
                 </span>
               </span>
@@ -471,7 +473,7 @@ export function HomeFilterButton({
                     {labels.map((tag) => {
                       const picked = pickedLabels.some((t) => t.toLowerCase() === tag.toLowerCase());
                       return (
-                        <button key={tag} type="button" aria-pressed={picked} className={`home-tag-chip is-toggle${picked ? ' is-on' : ''}`} data-home-filter-label={tag} onClick={() => onToggleLabel(tag)}>{tag}</button>
+                        <button key={tag} type="button" aria-pressed={picked} className={`home-tag-chip is-toggle${picked ? ' is-on' : ''}`} data-home-filter-label={tag} onClick={() => onToggleLabel(tag)}><span className="home-tag-chip__text">{tag}</span></button>
                       );
                     })}
                   </div>

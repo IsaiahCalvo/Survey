@@ -174,3 +174,22 @@ test('the migration: keys only, reading rights checked at the join, and a failed
   assert.doesNotMatch(code, /drop table|drop publication|delete from/i);
   assert.match(code, /walkthru/);
 });
+
+test('a join waits for the saved sign-in to be read, and asks for it once', async () => {
+  const client = fakeNotesClient();
+  let asked = 0;
+  let read;
+  client.realtime = {
+    accessTokenValue: null,
+    setAuth: () => { asked += 1; return new Promise((resolve) => { read = () => { client.realtime.accessTokenValue = 'jwt'; resolve(); }; }); },
+  };
+  const listen = () => listenToRowNotes(client, { scope: 'document', id: 'd9', tables: ['documents'] });
+  const stops = [listen(), listen()];
+  await afterReads(2);
+  assert.equal(client.channels.length, 0, 'no join as a stranger');
+  assert.equal(asked, 1);
+  read();
+  await afterReads(2);
+  assert.equal(client.channels.length, 1);
+  stops.forEach((stop) => stop());
+});

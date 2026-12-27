@@ -160,6 +160,7 @@ async function sendItemAssignEmail({ raw, user, caller, admin }: { raw: unknown;
   }
   const who = user.user_metadata?.full_name || user.user_metadata?.name || user.email || 'Someone';
   const word = itemKindWord(item.kind);
+  const aWord = word === 'issue' ? 'an issue' : `a ${word}`;
   const code = itemCodeOf(item);
   const title = item.title || `Untitled ${word}`;
   const due = item.due_date ? `<p style="${P}">Due ${escapeHtml(item.due_date)}.</p>` : '';
@@ -167,12 +168,12 @@ async function sendItemAssignEmail({ raw, user, caller, admin }: { raw: unknown;
     heading: `${escapeHtml(who)} assigned you ${escapeHtml(code)}`,
     preheader: escapeHtml(title),
     bodyHtml:
-      `<p style="${P}">${escapeHtml(who)} assigned you a ${word} in <strong>${escapeHtml(projectName)}</strong>:</p>` +
+      `<p style="${P}">${escapeHtml(who)} assigned you ${aWord} in <strong>${escapeHtml(projectName)}</strong>:</p>` +
       `<p style="${P}border-left:3px solid #d4d4d4;padding-left:12px;"><strong>${escapeHtml(code)}</strong> ${escapeHtml(title)}</p>` +
       due +
       emailButton(`Open the ${word}`, escapeHtml(itemLink(origin, item))) +
       `<p style="${FINE}">You get this because someone on the project assigned this ${word} to you.</p>`,
-    footerReason: `You were assigned a ${word} in Survey.`,
+    footerReason: `You were assigned ${aWord} in Survey.`,
   });
   const subject = `${who} assigned you ${code}: ${title}`.slice(0, 180);
   const res = await fetch('https://api.brevo.com/v3/smtp/email', {

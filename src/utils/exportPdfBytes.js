@@ -1,7 +1,7 @@
 // The byte work behind Export PDF choices (see exportPdfModes.js). Loaded on
 // demand at export time, since pdf-lib is large.
 import { PDFArray, PDFDict, PDFDocument, PDFName } from 'pdf-lib';
-import { clearCutPages, dropPointersToCutPages, dropUnreachableObjects } from './pdfCutPages.js';
+import { clearCutPages, dropPointersToCutPages, dropUnreachableObjects, holdsDeletedPages } from './pdfCutPages.js';
 import { applyFormFieldValuesToPdfDoc, collectFormFieldValues } from './pdfFormFieldExport.js';
 import { PDF_APP_LAYER_STATE_KEY } from './pdfAppAnnotationMetadata.js';
 import { readPdfLibText } from './pdfLibValueReaders.js';
@@ -95,6 +95,14 @@ const renumberPageKeys = (byPage, pages) => {
   const order = [...new Set(pages)].sort((a, b) => a - b);
   return Object.fromEntries(order.flatMap((page, index) => (byPage?.[page] ? [[String(index + 1), byPage[page]]] : [])));
 };
+
+/** The same file without the pages that were deleted from it, or `src` when it holds none. */
+export async function withoutDeletedPages(src) {
+  const bytes = await toBytes(src);
+  const doc = await PDFDocument.load(bytes, { ignoreEncryption: true, updateMetadata: false });
+  if (!holdsDeletedPages(doc)) return src;
+  return keepOnlyPages(bytes, doc.getPageIndices().map((index) => index + 1));
+}
 
 /**
  * Keeps only these pages (1-based), in page order. Survey's hidden layer

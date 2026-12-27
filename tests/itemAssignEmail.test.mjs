@@ -38,7 +38,7 @@ test('codes match the app; links go to a known site only', () => {
   assert.equal(itemCodeOf(item), itemCode('issue', 7));
   assert.equal(itemCodeOf({ kind: 'task', number: 3 }), itemCode('task', 3));
   const link = itemLink('https://evil.example', item);
-  assert.equal(link, `https://surveytool.app/?project=${PROJECT}&item=${ITEM}&kind=issue`);
+  assert.equal(link, `https://survey.kalvoe.com/?project=${PROJECT}&item=${ITEM}&kind=issue`);
   assert.match(itemLink('https://surveytool-nightly.vercel.app', { ...item, kind: 'task' }), /^https:\/\/surveytool-nightly\.vercel\.app\/\?.*kind=task$/);
 });
 

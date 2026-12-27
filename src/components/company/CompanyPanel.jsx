@@ -166,11 +166,13 @@ function People({ company, members, invites, isAdmin, isOwner, me, user, reload,
       try {
         const inviteId = await inviteToCompany(company.id, email, inviteRole);
         sent.push({ address: email, email: inviteId ? await emailCompanyInvite(inviteId, { inviterName, appOrigin }) : 'failed' });
-      } catch (err) { failed.push(err.message); }
+      } catch (err) { failed.push({ email, why: err.message }); }
     }
     setBusy(false);
-    if (sent.length) { setEmails(''); setMessage(inviteEmailSummary(sent)); }
-    if (failed.length) setError(failed.join(' '));
+    if (sent.length) setMessage(inviteEmailSummary(sent));
+    // What did not go stays typed, and says which one it was.
+    setEmails(failed.map((f) => f.email).join(', '));
+    if (failed.length) setError(failed.map((f) => (list.length > 1 ? `${f.email}: ${f.why}` : f.why)).join(' '));
     await reload();
   };
 

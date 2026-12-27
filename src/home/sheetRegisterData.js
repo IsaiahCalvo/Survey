@@ -5,6 +5,9 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { supabase } from '../supabaseClient';
 
+/** Fired when an upload has saved its sheet number, revision or discipline. */
+export const SHEET_DETAILS_SAVED_EVENT = 'survey:sheet-details-saved';
+
 export async function listSheetRegister(client, ids) {
   const list = (ids || []).filter((id) => id && !String(id).startsWith('temp-') && !String(id).startsWith('device:'));
   if (!list.length) return new Map();
@@ -72,10 +75,12 @@ export function useSheetRegister(enabled, ids, { client = supabase } = {}) {
     const onFocus = () => { if (document.visibilityState === 'visible') load(); };
     document.addEventListener('visibilitychange', onFocus);
     window.addEventListener('focus', onFocus);
+    window.addEventListener(SHEET_DETAILS_SAVED_EVENT, load);
     return () => {
       live = false;
       document.removeEventListener('visibilitychange', onFocus);
       window.removeEventListener('focus', onFocus);
+      window.removeEventListener(SHEET_DETAILS_SAVED_EVENT, load);
     };
   }, [key, client]);
 

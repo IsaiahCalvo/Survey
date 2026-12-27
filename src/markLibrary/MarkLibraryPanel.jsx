@@ -24,6 +24,7 @@
  */
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import ClearSearch from '../components/ClearSearch.jsx';
+import { Skeleton, SkeletonBlock } from '../components/Skeleton.jsx';
 import { createPortal } from 'react-dom';
 import Icon from '../Icons.jsx';
 import { useTooltip } from '../components/Tooltip.jsx';
@@ -403,9 +404,9 @@ export default function MarkLibraryPanel({ phone = false, headActionsHost = null
   });
 
   const status = stampsTab ? 'ready' : bucket.status;
+  const libraryLoading = status === 'loading' || status === 'idle';
   const libraryEmpty = !stampsTab && status === 'ready' && items.length === 0;
   const emptyText = (() => {
-    if (status === 'loading' || status === 'idle') return 'Loading…';
     if (status === 'error') return 'Could not load the library. Check your connection.';
     if (items.length && !visible.length) return 'Nothing matches.';
     // Phones have no right-click: a press and hold opens the same mark menu.
@@ -514,7 +515,17 @@ export default function MarkLibraryPanel({ phone = false, headActionsHost = null
         </div>
       )}
       <div className={`mark-library__body${stampsTab ? ' mark-library__body--stamps' : ''}`}>
-        {visible.length === 0 ? <p className="mark-library__empty">{emptyText}{items.length > 0 && <ClearSearch query={query} onClear={() => setQuery('')} center />}</p> : groups.map((group) => (
+        {visible.length === 0 ? (libraryLoading ? (
+          <Skeleton label="Loading the library…" className={`mark-library__grid mark-library__grid--${layout}`}>
+            {[0, 1, 2, 3].map((i) => <SkeletonBlock key={i} h={{ large: 134, small: 56 }[layout] || 52} style={{ borderRadius: 8 }} />)}
+          </Skeleton>
+        ) : (
+          <p className="mark-library__empty">
+            {emptyText}
+            {status === 'error' && <button type="button" className="hub-btn mark-library__retry" onClick={() => void markLibraryStore.refresh()}>Try again</button>}
+            {items.length > 0 && <ClearSearch query={query} onClear={() => setQuery('')} center />}
+          </p>
+        )) : groups.map((group) => (
           <section key={group.tag ?? '__all__'} className="mark-library__group">
             {group.tag !== undefined && <h3 className="mark-library__group-title">{group.tag ?? 'No label'}</h3>}
             <div className={`mark-library__grid mark-library__grid--${layout}`}>

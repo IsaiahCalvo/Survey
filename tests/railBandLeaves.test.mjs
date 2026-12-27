@@ -66,3 +66,11 @@ test('scrollbar reveals wait for the active band glide even if the timed hold ex
   assert.match(src, /if \(resized && maxScroll > 0 && !isLayoutMotionQuiet\(\) && !isBandMotionActive\(\)\) showThenFade\(\);/);
   assert.match(src, /isBandMotionActive=\{isBandMotionActive\}/);
 });
+
+test('the foot buttons keep their spot when a panel opens: one hold, never two', () => {
+  const src = readFileSync(new URL('../src/PDFSidebar.jsx', import.meta.url), 'utf8');
+  // Two holds together (this spacer and --rail-foot-hold) lifted the buttons
+  // 80px as a panel opened (QA 2026-12-27). railFootPictureStill checks the one left.
+  assert.doesNotMatch(src, /data-rail-foot-room/);
+  assert.match(src, /var\(--rail-foot-hold, /);
+});

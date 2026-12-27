@@ -1149,6 +1149,14 @@ html[data-mobile-viewport="locked"] .survey-rail .survey-rail__marker-main .surv
   border-radius: 6px;
 }
 
+/* Pick many can hold more options than one line fits: they wrap inside the
+   panel instead of running past its edge. */
+.survey-rail .survey-rail__answers.is-wrapping {
+  flex: 0 1 auto;
+  height: auto;
+  min-height: 22px;
+}
+
 .survey-rail .survey-rail__answer {
   appearance: none;
   min-width: 30px;
@@ -1192,7 +1200,7 @@ html[data-mobile-viewport="locked"] .survey-rail .survey-rail__marker-main .surv
 .survey-rail .survey-rail__answer.is-na { color: var(--text-1); background: var(--border); }
 
 .survey-rail .survey-rail__archived {
-  padding: 2px 3px 7px var(--sv-detail-indent);
+  padding: 2px 8px 7px var(--sv-detail-indent);
 }
 
 .survey-rail .survey-rail__empty {

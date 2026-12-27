@@ -11,6 +11,7 @@
 // Pure: no React, no pdf-lib, no Supabase, so node tests import it.
 
 import { getAnnotationAuthorId, getSurveyMarkerAuthorId } from '../lib/collab/permissionScope.js';
+import { isDrawingsOwn } from './exportPdfModes.js';
 import { DEFAULT_LAYER_ID, normalizeLayerState, resolveLayerId } from './layers.js';
 
 export const NO_AUTHOR = 'pdf';
@@ -28,7 +29,7 @@ const isCalloutObject = (object) => object?.data?.type === 'callout';
 function eachMark(annotationsByPage, fn) {
   for (const pageData of Object.values(annotationsByPage || {})) {
     for (const object of Array.isArray(pageData?.objects) ? pageData.objects : []) {
-      if (object) fn(object);
+      if (object && !isDrawingsOwn(object)) fn(object);
     }
   }
 }
@@ -75,7 +76,8 @@ export function applyExportFilter({ annotationsByPage = {}, callouts = [], surve
   const authors = Array.isArray(filter.authors) ? new Set(filter.authors.map(String)) : null;
   const layers = Array.isArray(filter.layers) ? new Set(filter.layers.map(String)) : null;
   const state = normalizeLayerState(layerState);
-  const keepMark = (object) => (
+  // The PDF's own links and form answers belong to the drawing: no chip stands for them.
+  const keepMark = (object) => isDrawingsOwn(object) || (
     (!authors || authors.has(markAuthor(object)))
     && (!layers || layers.has(resolveLayerId(object, state)))
   );

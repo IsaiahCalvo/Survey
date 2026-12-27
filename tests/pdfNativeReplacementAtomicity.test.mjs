@@ -101,7 +101,7 @@ test('successful edited native replacement removes its original annotation', asy
 
   assert.deepEqual(await readAnnotationSummaries(bytes), [{
     subtype: 'Ink',
-    contents: '',
+    contents: 'original native ink',
     name: 'edited-native-ink',
   }]);
 });

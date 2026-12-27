@@ -18,6 +18,7 @@ that script.
 | `NotoSans-Regular.ttf` | Latin Extended A/B, Greek, Cyrillic, Vietnamese, typographic punctuation (— “ ” • € ° ±) | OFL-1.1 | 244 KB | no |
 | `NotoSansSymbols2-Regular.ttf` | the survey/punch-list vocabulary — ☑ ✓ ✗ ★ ● ■ ⚠ ☐ — plus box drawing and misc symbols | OFL-1.1 | 627 KB | no |
 | `NotoSansSymbols-Regular.ttf` | arrows, ⌀, circled numbers | OFL-1.1 | 130 KB | no |
+| `NotoSansMath-Regular.ttf` | maths signs — ≤ ≥ ≠ ≈ ∑ ∞ ∠ ⊥ ⇒ (a cut of the full font: arrows and operators only) | OFL-1.1 | 58 KB | no |
 | `NotoSansHebrew-Regular.ttf` | Hebrew | OFL-1.1 | 14 KB | **yes** |
 | `NotoSansThai-Regular.ttf` | Thai | OFL-1.1 | 18 KB | **yes** |
 | `NotoSansArabic-Regular.ttf` | Arabic | OFL-1.1 | 122 KB | **yes** |

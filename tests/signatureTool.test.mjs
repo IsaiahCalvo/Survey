@@ -2,14 +2,14 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { SIGNATURE_LIMIT, cleanSignatures, createSignatureStore } from '../src/signature/signatureStore.js';
+import { SIGNATURE_LIMIT, cleanSignatures, createSignatureStore, signatureStoreFor } from '../src/signature/signatureStore.js';
 import { inkBounds } from '../src/signature/signaturePicture.js';
 import { FEATURE_FLAGS } from '../src/featureFlags.js';
 
 const PNG = 'data:image/png;base64,iVBORw0KGgo=';
 const memory = () => {
   const map = new Map();
-  return { getItem: (k) => map.get(k) ?? null, setItem: (k, v) => map.set(k, String(v)), map };
+  return { getItem: (k) => map.get(k) ?? null, setItem: (k, v) => map.set(k, String(v)), removeItem: (k) => map.delete(k), map };
 };
 
 test('the store keeps signatures newest first, survives a reload, deletes', () => {
@@ -25,6 +25,17 @@ test('the store keeps signatures newest first, survives a reload, deletes', () =
   assert.deepEqual(again.get().map((r) => r.id), [b.id, a.id]);
   again.remove(a.id);
   assert.deepEqual(again.get().map((r) => r.id), [b.id]);
+});
+
+test('each account on a computer sees only its own signatures', () => {
+  const storage = memory();
+  createSignatureStore({ storage }).add({ title: 'Old', src: PNG, width: 100, height: 40 });
+  const ann = signatureStoreFor('ann', storage);
+  assert.deepEqual(ann.get().map((r) => r.title), ['Old'], 'the old shared list goes to the first account');
+  ann.add({ title: 'Ann', src: PNG, width: 100, height: 40 });
+  assert.deepEqual(signatureStoreFor('bob', storage).get(), []);
+  assert.deepEqual(signatureStoreFor(null, storage).get(), []);
+  assert.deepEqual(signatureStoreFor('ann', storage).get().map((r) => r.title), ['Ann', 'Old']);
 });
 
 test('bad rows and non-PNG pictures never load; the list is capped', () => {

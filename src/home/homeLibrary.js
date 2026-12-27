@@ -36,6 +36,14 @@ export function parseTagInput(text) {
   return out;
 }
 
+/* What the label field holds while typing: a label stops at 40 letters there
+   and then, so none is cut after it was added. */
+export const limitTagInput = (text) => String(text || '').split(',')
+  .map((piece) => {
+    const start = piece.length - piece.trimStart().length;
+    return piece.slice(0, start + TAG_MAX_LENGTH);
+  }).join(',');
+
 const byName = (a, b) => a.localeCompare(b, undefined, { sensitivity: 'base', numeric: true });
 
 /* The Tags list in the side bar: each tag once with how many of the listed
@@ -190,10 +198,12 @@ export const DENSITY_ROW = {
 
 /* The list's columns for the room it has. With the extras on, Survey's
    fixed class templates give way to this: columns drop one at a time as the
-   list narrows (Size, Created, Project, Last edited, Tags), so the name keeps
-   at least 160 px and the row's More button stays on screen. */
+   list narrows (Size, Project, Last edited, Tags), so the name keeps at least
+   160 px and the row's More button stays on screen. Created is off until it is
+   ticked in Filter > Columns, so it goes last: a column just asked for that
+   never showed read as a dead tick. */
 const COLUMN_WIDTH = { project: 120, opened: 108, created: 104, edited: 110, size: 72, tags: 156 };
-const DROP_ORDER = ['size', 'created', 'project', 'edited', 'tags', 'opened'];
+const DROP_ORDER = ['size', 'project', 'edited', 'tags', 'opened', 'created'];
 // Check, More, and the row's 2 px left edge (the selected bar). The
 // thumbnail column is thumb + 24 px, as in the template below; counting
 // only the thumb left the grid 24 px wider than the list, so More hid

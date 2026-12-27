@@ -30,11 +30,34 @@ export function readPdfLibNumberArray(value) {
   return numbers.length === values.length ? numbers : null;
 }
 
+/**
+ * `value.decodeText()` for a text of any length. pdf-lib turns the whole text
+ * into characters with one function call, which overflows the stack past about
+ * 120,000 of them: the note Survey keeps on a long pen mark is longer.
+ */
+export function decodePdfLibText(value) {
+  if (typeof value?.decodeText !== 'function') return undefined;
+  try {
+    return value.decodeText();
+  } catch (error) {
+    if (!(error instanceof RangeError) || typeof value.asBytes !== 'function') throw error;
+  }
+  const bytes = value.asBytes();
+  if (bytes[0] === 0xfe && bytes[1] === 0xff) return new TextDecoder('utf-16be').decode(bytes);
+  if (bytes[0] === 0xff && bytes[1] === 0xfe) return new TextDecoder('utf-16le').decode(bytes);
+  // Plain bytes: Survey writes only ASCII this way, one byte a character.
+  let text = '';
+  for (let start = 0; start < bytes.length; start += 8192) {
+    text += String.fromCharCode(...bytes.subarray(start, start + 8192));
+  }
+  return text;
+}
+
 export function readPdfLibText(value) {
   if (!value) return null;
   try {
     if (typeof value.decodeText === 'function') {
-      const decoded = value.decodeText();
+      const decoded = decodePdfLibText(value);
       return typeof decoded === 'string' && decoded.length > 0 ? decoded : null;
     }
   } catch {

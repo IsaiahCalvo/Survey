@@ -479,6 +479,11 @@ export function stripJpegMetadata(bytes) {
   return out;
 }
 
+// The first bytes of a JPEG, PNG, GIF, BMP, WebP or HEIC/HEIF/AVIF file.
+const looksLikePicture = (bytes) => (bytes[0] === 0xFF && bytes[1] === 0xD8)
+  || ascii(bytes, 1, 3) === 'PNG' || ascii(bytes, 0, 3) === 'GIF' || ascii(bytes, 0, 2) === 'BM'
+  || ascii(bytes, 0, 4) === 'RIFF' || ascii(bytes, 4, 4) === 'ftyp';
+
 const readBytes = async (file) => {
   try {
     if (typeof file?.arrayBuffer === 'function') return new Uint8Array(await file.arrayBuffer());
@@ -524,6 +529,12 @@ export async function preparePhotoForUpload(file, mime) {
     }
   } finally {
     try { image?.close?.(); } catch { /* ImageBitmap only */ }
+  }
+  // Some other file under a picture's name (a .jpg that holds text) would be
+  // saved and then show as a broken picture. A real photo this device can't
+  // decode is still kept.
+  if (!image && bytes && KEEP_AS_IS_PHOTO_TYPES.has(mime) && !looksLikePicture(bytes)) {
+    throw new SurveyMediaError(`"${file?.name || 'This photo'}" is not a picture, or the file is damaged.`, 'unsupported-type');
   }
   if (!ALLOWED.has(mime)) {
     throw new SurveyMediaError(`"${file?.name || 'This photo'}" could not be read on this device. Try a JPEG or PNG.`, 'unsupported-type');

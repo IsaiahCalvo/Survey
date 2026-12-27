@@ -16,6 +16,8 @@
  *   - Noto Sans Symbols 2 (OFL-1.1) carries the survey/punch-list vocabulary —
  *     ☑ ✓ ✗ ★ ● ■ ⚠ ☐ — which silently vanished before.
  *   - Noto Sans Symbols (OFL-1.1) adds arrows, ⌀ and circled numbers.
+ *   - Noto Sans Math (OFL-1.1), cut to the maths signs people write in a note:
+ *     ≤ ≥ ≠ ≈ ∑ ∞ ∠ ⊥ ⇒. No other bundled font has them.
  *   - Noto Sans Hebrew / Thai / Arabic / Devanagari (OFL-1.1) are the
  *     per-script tiers; the last three need SHAPING (see needsShaping).
  *   - Droid Sans Fallback (Apache-2.0) is the compact broad-CJK fallback:
@@ -113,6 +115,18 @@ const SOURCES = [
     licenseUrl: OFL('notosanssymbols'),
     instanceAt: null,
     needsShaping: false,
+  },
+  {
+    id: 'math',
+    out: 'NotoSansMath-Regular.ttf',
+    url: NOTO('NotoSansMath'),
+    licenseOut: 'NotoSansMath-LICENSE.txt',
+    licenseUrl: OFL('notosansmath'),
+    instanceAt: null,
+    needsShaping: false,
+    // Arrows, Mathematical Operators and Miscellaneous Mathematical Symbols-A.
+    // The rest of the font (maths alphabets) is dead weight here.
+    unicodes: 'U+2190-22FF,U+27C0-27FF',
   },
   {
     id: 'hebrew',
@@ -344,7 +358,7 @@ if (coverageOnly) {
         : ['--layout-features=', '--drop-tables+=GSUB,GPOS,GDEF,DSIG,morx,kern'];
       await run('pyftsubset', [
         staged,
-        '--unicodes=*',
+        `--unicodes=${source.unicodes || '*'}`,
         ...layoutArgs,
         '--no-hinting',
         `--output-file=${stripped}`,

@@ -56,7 +56,7 @@ export async function openJobFile(input, loadZip = () => import('jszip')) {
     throw new Error('This is not a job file. Pick a .kvjob file made by Plot, Walkthru or Survey.');
   }
   const manifestFile = zip.file('package.json');
-  if (!manifestFile) throw new Error('This is not a job file: it has no package.json.');
+  if (!manifestFile) throw new Error('This is not a Kal Voe job file.');
   const manifest = parseJson(await manifestFile.async('string'), 'package.json');
   if (manifest?.format !== JOB_FORMAT) throw new Error('This is not a Kal Voe job file.');
   if (Number(manifest.version) > JOB_VERSION) {
@@ -250,6 +250,7 @@ export function jobToWalk(manifest, library = []) {
       ...(tracked && (typeof raw.notes === 'string' || Array.isArray(raw.notes)) ? { notes: raw.notes } : {}),
       ...(description ? { description } : {}),
       suite_device_id: suiteId,
+      ...(tracked && list(raw.checklistAnswers).length ? { checklist_answers: raw.checklistAnswers } : {}),
       // The item's own place wins; the page gives the rest.
       building: clean(raw.building) || clean(page.building),
       wing: clean(raw.wing) || clean(page.wing),
@@ -276,6 +277,12 @@ export function jobToWalk(manifest, library = []) {
     const target = pageById.get(clean(mark.link?.pageId));
     const linkPage = target && floorFor(target) === floor ? (pageInFile.get(target) ?? 0) + 1 : undefined;
     (floor.markups ??= []).push({ mark, pageNumber: (pageInFile.get(page) ?? 0) + 1, ...(linkPage ? { linkPage } : {}) });
+  }
+  // A page's plan scale travels with its marks, so it stays on its page.
+  for (const page of pages) {
+    const inPerRealIn = page.inPerRealIn ?? page.plan?.inPerRealIn;
+    if (!page.scale && !(inPerRealIn > 0)) continue;
+    (floorFor(page).markups ??= []).push({ mark: { shape: 'pageScale', pageId: clean(page.pageId), scale: page.scale, inPerRealIn }, pageNumber: (pageInFile.get(page) ?? 0) + 1 });
   }
 
   const schedules = list(manifest?.plot?.schedules).length;
@@ -343,7 +350,8 @@ export function joinJobResults(results) {
     documents: results.flatMap((result) => list(result.documents)),
     skippedFloors: results.flatMap((result) => list(result.skippedFloors)),
     notInModule: [...missing.values()],
-    added: sum('added'), updated: sum('updated'), waiting: sum('waiting'), defaultNodes: sum('defaultNodes'), unplaced: sum('unplaced'),
+    added: sum('added'), updated: sum('updated'), marks: sum('marks'), scales: sum('scales'), answersLeft: sum('answersLeft'), unchanged: sum('unchanged'),
+    ...(results.some((result) => result.drawings != null) ? { drawings: sum('drawings') } : {}), waiting: sum('waiting'), defaultNodes: sum('defaultNodes'), unplaced: sum('unplaced'),
     gone: [...new Set(results.flatMap((result) => list(result.gone)))],
     ...(results.some((result) => result.templateNotLinked) ? { templateNotLinked: true } : {}),
     ...(photos.length ? { photos: { ...photos[0], added: photos.reduce((n, p) => n + (p.added || 0), 0), failed: photos.reduce((n, p) => n + (p.failed || 0), 0) } } : {}),

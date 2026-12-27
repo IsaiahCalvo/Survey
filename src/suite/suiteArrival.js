@@ -148,12 +148,19 @@ const count = (n, one, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
  */
 export function arrivalWords(result, { template = null, isWalk = true } = {}) {
   const said = [];
-  const { added = 0, updated = 0, waiting = 0 } = result;
+  const { added = 0, waiting = 0, marks = 0, scales = 0 } = result;
+  // A file sent again: a device it says nothing new about was not updated.
+  const updated = Math.max(0, (result.updated || 0) - (result.unchanged || 0));
   const withTemplate = template?.name && waiting < added + updated ? ` with the ${template.name} template` : '';
   if (added && updated) said.push(`${count(added, 'device')} added and ${updated} updated${withTemplate}.`);
   else if (added) said.push(`${count(added, 'device')} added${withTemplate}.`);
   else if (updated) said.push(`${count(updated, 'device')} updated${withTemplate}.`);
-  else said.push(`${count(result.documents?.length || 0, 'drawing')} added.`);
+  const more = [
+    [added || updated ? 0 : result.drawings ?? (result.updated ? 0 : result.documents?.length ?? 0), 'drawing'], [marks, 'annotation'], [scales, 'page scale'],
+  ].filter(([n]) => n).map(([n, one]) => count(n, one));
+  if (more.length) said.push(`${more.length > 1 ? `${more.slice(0, -1).join(', ')} and ${more.at(-1)}` : more[0]} added.`);
+  if (!said.length) said.push('Nothing new: all of it was already here.');
+  if (result.answersLeft) said.push(`${count(result.answersLeft, 'checklist answer')} had no matching item in the template.`);
   if (waiting) said.push(`${count(waiting, 'device waits', 'devices wait')} for a Category.`);
   const gone = result.gone || [];
   if (gone.length) {
@@ -166,7 +173,7 @@ export function arrivalWords(result, { template = null, isWalk = true } = {}) {
     said.push(`Other people here can’t open these devices until ${template?.sharedFrom?.ownerName || `the owner of the ${template?.name} template`} opens this drawing.`);
   }
   if (result.photos?.failed) said.push(`${count(result.photos.failed, 'photo')} could not be added.`);
-  return { text: said.join(' '), tone: waiting || gone.length || skipped || result.templateNotLinked || result.photos?.failed ? 'warn' : 'success' };
+  return { text: said.join(' '), tone: waiting || gone.length || skipped || result.answersLeft || result.templateNotLinked || result.photos?.failed ? 'warn' : 'success' };
 }
 
 /** The drawing to open after an import: the first with devices, else the first. */

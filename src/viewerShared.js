@@ -1672,22 +1672,18 @@ export const applyRegionMaskToCanvasContext = (context, regions, scaleFactor = 1
     return;
   }
 
-  // Solid overlay
-  context.save();
-  context.fillStyle = 'rgba(40, 40, 40, 0.55)';
-  context.fillRect(0, 0, context.canvas.width, context.canvas.height);
-  context.globalCompositeOperation = 'destination-out';
-  validRegions.forEach(region => {
-    context.beginPath();
-    if (traceRegionPath(context, region, scaleFactor)) {
-      context.fill();
-    }
-  });
-  context.globalCompositeOperation = 'source-over';
-  context.restore();
+  // The shade is built on its own canvas and laid over the page in one go.
+  // Cutting the regions out of the page's own canvas wiped the drawing inside
+  // them, so the exported region came out grey.
+  const { width, height } = context.canvas;
+  const shade = document.createElement('canvas');
+  shade.width = width;
+  shade.height = height;
+  const shadeCtx = shade.getContext('2d');
+  shadeCtx.fillStyle = 'rgba(40, 40, 40, 0.55)';
+  shadeCtx.fillRect(0, 0, width, height);
 
   // Hatched overlay
-  context.save();
   const hatchCanvas = document.createElement('canvas');
   hatchCanvas.width = 12;
   hatchCanvas.height = 12;
@@ -1703,22 +1699,29 @@ export const applyRegionMaskToCanvasContext = (context, regions, scaleFactor = 1
   hatchCtx.lineTo(8, 0);
   hatchCtx.stroke();
 
-  const pattern = context.createPattern(hatchCanvas, 'repeat');
+  const pattern = shadeCtx.createPattern(hatchCanvas, 'repeat');
   if (pattern) {
-    context.fillStyle = pattern;
-    context.globalAlpha = 0.35;
-    context.fillRect(0, 0, context.canvas.width, context.canvas.height);
-    context.globalAlpha = 1;
-    context.globalCompositeOperation = 'destination-out';
-    validRegions.forEach(region => {
-      context.beginPath();
-      if (traceRegionPath(context, region, scaleFactor)) {
-        context.fill();
-      }
-    });
-    context.globalCompositeOperation = 'source-over';
+    shadeCtx.save();
+    shadeCtx.scale(scaleFactor, scaleFactor);
+    shadeCtx.fillStyle = pattern;
+    shadeCtx.globalAlpha = 0.35;
+    shadeCtx.fillRect(0, 0, width / scaleFactor, height / scaleFactor);
+    shadeCtx.restore();
   }
-  context.restore();
+
+  shadeCtx.globalCompositeOperation = 'destination-out';
+  shadeCtx.fillStyle = '#000';
+  validRegions.forEach(region => {
+    shadeCtx.beginPath();
+    if (traceRegionPath(shadeCtx, region, scaleFactor)) {
+      shadeCtx.fill();
+    }
+  });
+
+  context.drawImage(shade, 0, 0);
+  // Give its memory back now: iOS counts canvases until they are collected.
+  shade.width = 0;
+  shade.height = 0;
 };
 
 const normalizeName = (value) => {

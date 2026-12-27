@@ -95,11 +95,12 @@ test('ink the eraser cut arrives cut, with its holes, never as the whole line', 
   const hole = box(140, 105, 160, 115);
   const { markups, marks } = send({ ...line([at(100, 110), at(400, 110)]), geometry: { type: 'outline', polygons: [[outer, hole], [box(300, 100, 400, 120)]] } });
   assert.deepEqual(markups.map((m) => [m.id, m.shape]), [['m1', 'polygon'], ['m1:outline:1', 'polygon']]);
-  assert.equal(marks.length, 2);
+  // One stroke in two pieces stays one mark.
+  assert.equal(marks.length, 1);
   assert.equal(marks[0].type, 'path');
-  assert.equal(marks[0].path.filter(([command]) => command === 'M').length, 2);
+  assert.equal(marks[0].path.filter(([command]) => command === 'M').length, 3);
   assert.equal(marks[0].paperCenterline, undefined);
-  assert.equal(marks[0].width, 100);
+  assert.equal(marks[0].width, 300);
 });
 
 test('words arrive in the same place with their box, font and turn', () => {

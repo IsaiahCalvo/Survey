@@ -2,7 +2,7 @@
  * signatureStore.js — the person's saved signatures (Nightly 'signature-tool',
  * Drawboard PDF Pro push 2026-11-12, drawboard-trial/pdf-pro/apps-side-by-side.md A8).
  *
- * Kept on this device (localStorage), newest first, at most
+ * Kept on this device (localStorage) per account, newest first, at most
  * SIGNATURE_LIMIT. Each is { id, title, src (PNG data URL), width, height }
  * where width / height are the picture's CSS pixels (it lands at 0.75 pt each,
  * like any inserted picture).
@@ -62,8 +62,27 @@ export function createSignatureStore({ storage = safeStorage(), key = SIGNATURES
   };
 }
 
-let shared = null;
-export function getSignatureStore() {
-  if (!shared) shared = createSignatureStore();
-  return shared;
+/**
+ * A signature belongs to the account that made it, so another account on the
+ * same computer never sees it. Ones saved before accounts were told apart (or
+ * while signed out) go to the first account that opens the list.
+ */
+export function signatureStoreFor(userId = null, storage = safeStorage()) {
+  if (!userId) return createSignatureStore({ storage });
+  const key = `${SIGNATURES_STORAGE_KEY}:${userId}`;
+  try {
+    const shared = cleanSignatures(JSON.parse(storage?.getItem(SIGNATURES_STORAGE_KEY) || '[]'));
+    if (shared.length) {
+      const own = cleanSignatures(JSON.parse(storage.getItem(key) || '[]'));
+      storage.setItem(key, JSON.stringify([...own, ...shared]));
+      storage.removeItem(SIGNATURES_STORAGE_KEY);
+    }
+  } catch { /* the shared list stays where it is */ }
+  return createSignatureStore({ storage, key });
+}
+
+let current = null;
+export function getSignatureStore(userId = null) {
+  if (!current || current.userId !== userId) current = { userId, store: signatureStoreFor(userId) };
+  return current.store;
 }
