@@ -1,4 +1,4 @@
-/* Kal Voe suite colours and motion: one file for Survey, Walkthru and Plot
+/* Kal Voe suite colours, motion and sizes: one file for Survey, Walkthru and Plot
    (KAL-966). Made by scripts/build-suite-tokens.mjs from the tables in
    docs/suite/SUITE-RULES.md. Do not edit by hand: change the rules, then
    run the script. Walkthru and Plot keep byte-for-byte copies.
@@ -85,6 +85,25 @@
   --kv-motion-drag: 200ms;
   --kv-motion-screen: 280ms;
   --kv-motion-screen-exit: 380ms;
+  --kv-size-tab-strip: 32px;
+  --kv-size-tab-text: 13px;
+  --kv-size-tool-bar: 36px;
+  --kv-size-tool-bar-pad: 10px;
+  --kv-size-tool-button: 28px;
+  --kv-size-tool-icon: 16px;
+  --kv-size-tool-gap: 6px;
+  --kv-size-corner: 6px;
+  --kv-size-rail: 48px;
+  --kv-size-rail-pad: 8px;
+  --kv-size-rail-item: 40px;
+  --kv-size-rail-gap: 4px;
+  --kv-size-rail-icon: 18px;
+  --kv-size-rail-foot-button: 28px;
+  --kv-size-rail-foot-gap: 10px;
+  --kv-size-rail-foot-pad: 8px;
+  --kv-size-rail-picture: 24px;
+  --kv-size-rail-small: 24px;
+  --kv-size-rail-small-icon: 14px;
   --kv-ease-out: cubic-bezier(0.33, 1, 0.68, 1);
   --kv-ease-in: cubic-bezier(0.32, 0, 0.67, 0);
 
