@@ -91,6 +91,10 @@ export async function exportSurveyJob({ project, documents, readDocument, pageSi
     const { kept, boxes } = takeRedactions(marks);
     annotations.push(...kept);
     let sent = await pdf.arrayBuffer();
+    // Answers typed into the PDF's own form boxes go out in those boxes.
+    if (Object.values(annotationsByPage || {}).some((entry) => entry?.objects?.some((mark) => mark?.data?.type === 'form-field'))) {
+      sent = await (await import('../utils/pdfFormFieldExport.js')).withFormAnswers(sent, annotationsByPage);
+    }
     // A mark that came inside the PDF goes out as a mark: once, and not at all when it was deleted.
     if (native) sent = await (await import('../utils/pdfAnnotationsPdfLib.js')).withoutNativeCopies(sent, native);
     if (boxes.size) {

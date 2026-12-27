@@ -35,6 +35,7 @@
 import {
   PDFCheckBox,
   PDFDict,
+  PDFDocument,
   PDFDropdown,
   PDFHexString,
   PDFName,
@@ -370,3 +371,17 @@ export const applyFormFieldValuesToPdfDoc = (pdfDoc, entries = []) => {
 
   return diagnostics;
 };
+
+/**
+ * The PDF with what people typed into its form fields. The job file sends this,
+ * so a hand-off to Plot or Walkthru carries the answers (KAL-1025). The bytes
+ * come back untouched when nobody typed anything.
+ */
+export async function withFormAnswers(bytes, annotationsByPage) {
+  const answers = collectFormFieldValues(annotationsByPage);
+  if (!answers.length) return bytes;
+  const { plainPdfBytes } = await import('./plainPdf.js');
+  const pdfDoc = await PDFDocument.load(await plainPdfBytes(new Uint8Array(bytes)), { updateMetadata: false });
+  const { formFieldValuesWritten } = applyFormFieldValuesToPdfDoc(pdfDoc, answers);
+  return formFieldValuesWritten ? pdfDoc.save({ addDefaultPage: false, updateFieldAppearances: false }) : bytes;
+}
