@@ -13856,6 +13856,11 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
   }, [documentLocked, documentOwnerId, pdfFile?.id, user?.id, yjsAccessRevoked, yjsDocRole]);
   const canRestoreFromHistoryRef = useRef(canRestoreFromHistory);
   canRestoreFromHistoryRef.current = canRestoreFromHistory;
+  // Someone who can only look (or comment): the Share menu leaves out Share,
+  // Send and the job file (SUITE-RULES, "The Share menu"). A locked document
+  // still shares, so this is the role alone.
+  const viewOnly = Boolean(pdfFile?.id) && yjsDocRole === 'viewer'
+    && !(documentOwnerId && user?.id && documentOwnerId === user.id);
   // Comments and comment pins: anyone who may draw, and a Commenter (owner
   // 2026-11-24), who reads as 'viewer' for every drawing check.
   const canWriteComments = canRestoreFromHistory
@@ -29684,7 +29689,8 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
       // Export PDF choices (Nightly, flag 'export-modes').
       exportPdfWithOptions: handleExportPdfWithOptions,
       exportPageInfo,
-      readForJobFile
+      readForJobFile,
+      viewOnly
     });
   }, [
     isActive,
@@ -29692,6 +29698,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
     widestLoadoutToolCount,
     canRestoreFromHistory,
     canWriteComments,
+    viewOnly,
     bottomToolbarRef,
     zoomInputRef,
     zoomMenuRef,

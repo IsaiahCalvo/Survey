@@ -3000,11 +3000,14 @@ export default function App({ devPreviewReturnTab = null }) {
     const moduleIds = new Set((template?.modules || template?.spaces || []).map((module) => module.id));
     return moduleIds.size > 0 && Object.values(rightRailApi?.surveyMarkers || {}).some((marker) => moduleIds.has(marker?.moduleId));
   })();
+  // A person who can only view gets the exports and Print, not Share, Send or
+  // the job file (SUITE-RULES, "The Share menu").
+  const shareViewOnly = bottomToolbarApi?.viewOnly === true;
   const exportReady = typeof bottomToolbarApi?.exportPdfWithOptions === 'function';
   const shareRows = shareMenuRows({
-    share: viewerShareEnabled && (activeShareDocId || !user?.id) ? withAccount(openViewerShare) : null,
-    sendWalkthru: withAccount(() => sendOpenDocument('walkthru')),
-    sendPlot: withAccount(() => sendOpenDocument('plot')),
+    share: !shareViewOnly && viewerShareEnabled && (activeShareDocId || !user?.id) ? withAccount(openViewerShare) : null,
+    sendWalkthru: shareViewOnly ? null : withAccount(() => sendOpenDocument('walkthru')),
+    sendPlot: shareViewOnly ? null : withAccount(() => sendOpenDocument('plot')),
     exportPdf: exportReady ? () => setExportPdfDialogKind('pdf') : null,
     // The phone apps have no print window.
     print: isNativeApp() ? null : () => window.dispatchEvent(new CustomEvent(PRINT_DOCUMENT_EVENT)),
@@ -3017,7 +3020,7 @@ export default function App({ devPreviewReturnTab = null }) {
     saveOneDrive: exportReady ? withAccount(() => setExportPdfDialogKind('onedrive')) : null,
     saveGoogle: exportReady ? withAccount(() => setExportPdfDialogKind('google')) : null,
     driveSync: driveSync.enabled && driveSync.link ? () => setDriveSyncCardOpen(true) : null,
-    jobFile: typeof bottomToolbarApi?.readForJobFile === 'function' ? () => dashboardRef.current?.downloadJobFile?.({
+    jobFile: !shareViewOnly && typeof bottomToolbarApi?.readForJobFile === 'function' ? () => dashboardRef.current?.downloadJobFile?.({
       id: persistableDocumentId(activeTab) || activeTab?.file?.id || activeTab?.id,
       name: activeTab?.name || activeTab?.file?.name || '',
       projectId: activeTab?.file?.projectId ?? null,
