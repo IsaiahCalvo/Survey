@@ -59,6 +59,17 @@ const GUTTER = 12;
 const chromeRects = (selector) => Array.from(document.querySelectorAll(selector), (el) => el.getBoundingClientRect())
   .filter((rect) => rect.width > 0 && rect.height > 0 && rect.right > 0 && rect.left < window.innerWidth);
 
+/** Where the room for a card ends: the phone's dock or the keyboard, else the window. */
+function roomBottom() {
+  const dockTops = chromeRects('.mobile-pdf-dock').map((rect) => rect.top);
+  const view = window.visualViewport;
+  return Math.min(window.innerHeight, ...dockTops, view ? view.offsetTop + view.height : Infinity);
+}
+/** A small menu under `button`, or over it when there is no room below (rows are 44px on a phone). */
+const menuSide = (button, rows) => (button.getBoundingClientRect().bottom + rows * 44 + 14 > roomBottom()
+  ? { bottom: 'calc(100% + 4px)' }
+  : { top: 'calc(100% + 4px)' });
+
 const cardStyle = (width) => ({
   position: 'fixed',
   width,
@@ -121,7 +132,7 @@ function useBesideAnchor(anchor, width, open) {
       const r = el?.getBoundingClientRect();
       if (r) {
         const vw = window.innerWidth;
-        const vh = window.innerHeight;
+        const vh = roomBottom();
         const h = cardRef.current?.offsetHeight || 160;
         const leftChrome = chromeRects('.mobile-pdf-tools, .left-rail__column, [data-pinned-dock-shell="left"]');
         const rightChrome = chromeRects('[data-pinned-dock-shell="right"]');
@@ -208,6 +219,7 @@ function PinTextBox({ people, placeholder, initial = '', initialMentions = [], e
         placeholder={placeholder}
         aria-label={placeholder}
         data-pin-input="true"
+        enterKeyHint={enterSaves ? 'send' : undefined}
         onChange={(e) => { setText(e.target.value); read(e.target.value, e.target.selectionStart); }}
         onKeyDown={(e) => {
           e.stopPropagation();
@@ -257,7 +269,7 @@ function PinTextBox({ people, placeholder, initial = '', initialMentions = [], e
 }
 
 function StatusPill({ kind, status, onChange, disabled = false }) {
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useState(null); // the side it opens to
   const color = pinStatusColor(kind, status);
   return (
     <span style={{ position: 'relative', display: 'inline-flex' }}>
@@ -265,10 +277,10 @@ function StatusPill({ kind, status, onChange, disabled = false }) {
         type="button"
         data-pin-status-pill={status}
         aria-haspopup="listbox"
-        aria-expanded={open}
+        aria-expanded={Boolean(open)}
         aria-label={`Status: ${PIN_STATUS_LABELS[status]}`}
         disabled={disabled}
-        onClick={() => setOpen((o) => !o)}
+        onClick={(e) => { const side = menuSide(e.currentTarget, (PIN_STATUSES[kind] || []).length); setOpen((o) => (o ? null : side)); }}
         style={{
           border: 'none',
           borderRadius: 999,
@@ -287,7 +299,7 @@ function StatusPill({ kind, status, onChange, disabled = false }) {
         {!disabled && <span aria-hidden="true" style={{ fontSize: 10 }}>▾</span>}
       </button>
       {open && (
-        <div role="listbox" aria-label="Status" style={{ ...cardStyle(150), position: 'absolute', right: 0, top: 'calc(100% + 4px)', padding: 4 }}>
+        <div role="listbox" aria-label="Status" style={{ ...cardStyle(150), position: 'absolute', right: 0, ...open, padding: 4 }}>
           {(PIN_STATUSES[kind] || []).map((s) => (
             <button
               key={s}
@@ -295,7 +307,7 @@ function StatusPill({ kind, status, onChange, disabled = false }) {
               role="option"
               aria-selected={s === status}
               data-pin-status-option={s}
-              onClick={() => { setOpen(false); if (s !== status) onChange?.(s); }}
+              onClick={() => { setOpen(null); if (s !== status) onChange?.(s); }}
               style={{ ...textBtn, display: 'flex', alignItems: 'center', gap: 8, width: '100%', textAlign: 'left', color: 'var(--text-1)', background: s === status ? 'var(--surface-3)' : 'transparent' }}
             >
               <span aria-hidden="true" style={{ width: 10, height: 10, borderRadius: '50%', background: pinStatusColor(kind, s) }} />
@@ -420,10 +432,44 @@ function PinComposer({ draft, people, coarse, onSave, onDiscard }) {
   );
 }
 
-function PinCard({ pin, replies, people, userId, canWrite, panelOn, documentId, onClose, onEditBody, onDelete, onReply, onStatus, onDeleteReply, onResolve }) {
+/** "Add a reply". Enter sends it; a phone also gets the new comment's round send button. */
+function ReplyBox({ people, coarse, onReply }) {
+  const tip = useTooltip();
+  const boxRef = useRef(null);
+  const [text, setText] = useState('');
+  const [busy, setBusy] = useState(false);
+  const busyRef = useRef(false);
+  const send = async (body, mentions) => {
+    if (busyRef.current) return false;
+    busyRef.current = true;
+    setBusy(true);
+    try { return await onReply(body, mentions); } finally { busyRef.current = false; setBusy(false); }
+  };
+  const ready = Boolean(text.trim()) && !busy;
+  const box = <PinTextBox boxRef={boxRef} people={people} placeholder="Add a reply" enterSaves onChange={setText} onSubmit={send} minHeight={32} />;
+  if (!coarse) return box;
+  return (
+    <div style={{ display: 'flex', alignItems: 'flex-end', gap: 8 }}>
+      <div style={{ flex: 1, minWidth: 0 }}>{box}</div>
+      <button
+        type="button"
+        aria-label="Send reply"
+        {...tip('Send reply', 'below')}
+        data-pin-reply-send="true"
+        disabled={!ready}
+        onClick={() => boxRef.current?.submit()}
+        style={{ ...iconBtn, flex: 'none', marginBottom: 5, borderRadius: '50%', background: ready ? 'var(--accent)' : 'var(--surface-3)', color: PIN_INK }}
+      >
+        <PinSendGlyph />
+      </button>
+    </div>
+  );
+}
+
+function PinCard({ coarse, pin, replies, people, userId, canWrite, panelOn, documentId, onClose, onEditBody, onDelete, onReply, onStatus, onDeleteReply, onResolve }) {
   const tip = useTooltip();
   const [pos, cardRef] = useBesideAnchor(pin.id, 360, true);
-  const [menuOpen, setMenuOpen] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(null); // the side it opens to
   const [editing, setEditing] = useState(false);
   const editRef = useRef(null);
   const author = people.find((p) => p.id === pin.authorId);
@@ -435,7 +481,7 @@ function PinCard({ pin, replies, people, userId, canWrite, panelOn, documentId, 
   const resolvedBy = resolvedAt ? pin.comment?.resolvedBy || null : null;
   const resolver = resolvedBy ? people.find((p) => p.id === resolvedBy) : null;
   const copyLink = async (id) => {
-    setMenuOpen(false);
+    setMenuOpen(null);
     try {
       await navigator.clipboard.writeText(commentShareUrl(window.location, documentId, id));
       showToast('Link copied', 'success');
@@ -471,18 +517,18 @@ function PinCard({ pin, replies, people, userId, canWrite, panelOn, documentId, 
         <span style={{ color: 'var(--text-3)', fontSize: 12 }}>{timeLabel(pin.createdAt)}{pin.comment?.editedAt ? ' · edited' : ''}</span>
         <span style={{ flex: 1 }} />
         <span style={{ position: 'relative' }}>
-          <button type="button" style={iconBtn} aria-label="More" aria-haspopup="menu" aria-expanded={menuOpen} data-pin-card-menu="true" {...tip('More', 'below')} onClick={() => setMenuOpen((o) => !o)}>⋮</button>
+          <button type="button" style={iconBtn} aria-label="More" aria-haspopup="menu" aria-expanded={Boolean(menuOpen)} data-pin-card-menu="true" {...tip('More', 'below')} onClick={(e) => { const side = menuSide(e.currentTarget, 4); setMenuOpen((o) => (o ? null : side)); }}>⋮</button>
           {menuOpen && (
-            <div role="menu" style={{ ...cardStyle(150), position: 'absolute', right: 0, top: 'calc(100% + 4px)', padding: 4 }}>
+            <div role="menu" style={{ ...cardStyle(150), position: 'absolute', right: 0, ...menuOpen, padding: 4 }}>
               {mine && canWrite && (
-                <button type="button" role="menuitem" style={{ ...textBtn, display: 'block', width: '100%', textAlign: 'left', color: 'var(--text-1)' }} onClick={() => { setMenuOpen(false); setEditing(true); }}>Edit</button>
+                <button type="button" role="menuitem" style={{ ...textBtn, display: 'block', width: '100%', textAlign: 'left', color: 'var(--text-1)' }} onClick={() => { setMenuOpen(null); setEditing(true); }}>Edit</button>
               )}
               {pin.kind === 'comment' && canWrite && onResolve && (
-                <button type="button" role="menuitem" data-pin-card-resolve="true" style={{ ...textBtn, display: 'block', width: '100%', textAlign: 'left', color: 'var(--text-1)' }} onClick={() => { setMenuOpen(false); onResolve(!resolvedAt); }}>{resolvedAt ? 'Reopen' : 'Resolve'}</button>
+                <button type="button" role="menuitem" data-pin-card-resolve="true" style={{ ...textBtn, display: 'block', width: '100%', textAlign: 'left', color: 'var(--text-1)' }} onClick={() => { setMenuOpen(null); onResolve(!resolvedAt); }}>{resolvedAt ? 'Reopen' : 'Resolve'}</button>
               )}
               <button type="button" role="menuitem" style={{ ...textBtn, display: 'block', width: '100%', textAlign: 'left', color: 'var(--text-1)' }} onClick={() => copyLink(pin.id)}>Copy Link</button>
               {canWrite && (mine || !pin.authorId) && (
-                <button type="button" role="menuitem" style={{ ...textBtn, display: 'block', width: '100%', textAlign: 'left', color: 'var(--danger, #d14343)' }} onClick={() => { setMenuOpen(false); onDelete(); }}>Delete</button>
+                <button type="button" role="menuitem" style={{ ...textBtn, display: 'block', width: '100%', textAlign: 'left', color: 'var(--danger, #d14343)' }} onClick={() => { setMenuOpen(null); onDelete(); }}>Delete</button>
               )}
             </div>
           )}
@@ -530,7 +576,7 @@ function PinCard({ pin, replies, people, userId, canWrite, panelOn, documentId, 
         </div>
       )}
       {canWrite && !resolvedAt && (
-        <PinTextBox people={people} placeholder="Add a reply" enterSaves onSubmit={onReply} minHeight={32} />
+        <ReplyBox people={people} coarse={coarse} onReply={onReply} />
       )}
     </div>,
     document.body,
@@ -685,6 +731,7 @@ export default function PagePinsHost({
       )}
       {openPin && !draft && (
         <PinCard
+          coarse={coarse}
           key={openPin.id}
           pin={openPin}
           replies={replies}

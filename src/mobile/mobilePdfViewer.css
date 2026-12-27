@@ -162,6 +162,42 @@ html.survey-viewer-open #root {
     overflow: hidden !important;
   }
 
+  /* The dialogs opened over a document (Share, Document access, Rename) stand
+     above the dock (6750) and the menus (7200 to 7400), as every other dialog
+     does. At their own 6500 the dock cut off Document access's Done button
+     (KAL-1018). */
+  [data-tab-strip-dialogs],
+  [data-viewer-share-dialogs] {
+    z-index: 7600 !important;
+  }
+
+  /* A page comment's card: under the sheets (their hosts are at 5600), so a
+     panel opened over an unsent comment covers it, and its small buttons take
+     a finger (28px painted, 44px to press). */
+  [data-pin-composer],
+  [data-pin-card] {
+    z-index: 5590 !important;
+  }
+  :is([data-pin-composer], [data-pin-card]) button:not([role="option"], [role="menuitem"]) {
+    position: relative;
+  }
+  :is([data-pin-composer], [data-pin-card]) button:not([role="option"], [role="menuitem"])::after {
+    content: '';
+    position: absolute;
+    inset: -8px -2px;
+  }
+  :is([data-pin-composer], [data-pin-card]) button:is([role="option"], [role="menuitem"]) {
+    min-height: 44px;
+  }
+  /* The people list opens up from the field: under it are the dock and the
+     keyboard. */
+  :is([data-pin-composer], [data-pin-card]) [aria-label="People on this document"] {
+    top: auto !important;
+    bottom: calc(100% + 4px);
+    max-height: 144px;
+    overflow-y: auto;
+  }
+
   /* ON-SCREEN KEYBOARD — owner bug 2026-09-22: "the keyboard pushes/scrolls the
      WHOLE app shell up (header, rail and dock move) instead of only the PDF
      page scrolling".
