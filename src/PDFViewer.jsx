@@ -16219,7 +16219,8 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
   const readForJobFile = useCallback(async () => ({
     pdf: await getExportSourcePdfRef.current(),
     markers: surveyMarkersRef.current || {},
-    annotationsByPage: annotationsByPageRef.current || {},
+    // A hidden layer stays out, as in every other export.
+    annotationsByPage: withoutHiddenLayers(annotationsByPageRef.current || {}, hiddenLayerIdsRef.current),
     pageLocations: suitePageLocationsRef.current,
   }), []);
   const handleMirrorPage = useCallback((...args) => {

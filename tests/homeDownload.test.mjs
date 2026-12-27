@@ -4,10 +4,10 @@ import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import * as Y from 'yjs';
 import { PDFDocument } from 'pdf-lib';
-import { setMetaValue, syncByPageToDoc } from '../src/services/annotationDocStore.js';
+import { docToByPage, getMetaValue, setMetaValue, syncByPageToDoc } from '../src/services/annotationDocStore.js';
 import { computeContentSha256 } from '../src/services/contentHash.js';
 import { downloadHomeDocument, homeDownloadName } from '../src/home/homeDownloadRun.js';
-import { withMarksFrom } from '../src/home/projectExportRun.js';
+import { shownForExport, withMarksFrom } from '../src/home/projectExportRun.js';
 import { LAYERS_META_KEY } from '../src/utils/layers.js';
 import { PAGE_RECORDS_META_KEY, pageRecordsValue } from '../src/utils/pageRecords.js';
 import { createHomeDownloadGate } from '../src/utils/homeDownload.js';
@@ -52,6 +52,10 @@ test('page changes and hidden layers come out as the viewer shows them', async (
   const out = await withMarksFrom(doc, 'd', base);
   assert.deepEqual((await PDFDocument.load(out)).getPages().map((page) => page.getWidth()), [700, 600]);
   assert.equal(await annots(out, 0), 1);
+  // The job file (Send to Walkthru or Plot, .kvjob) reads the same pages and marks.
+  const job = await shownForExport({ getMeta: (key) => getMetaValue(doc, key), getByPage: () => docToByPage(doc) }, new Blob([base]));
+  assert.deepEqual((await PDFDocument.load(await job.pdf.arrayBuffer())).getPages().map((page) => page.getWidth()), [700, 600]);
+  assert.deepEqual(job.annotationsByPage[1].objects.map((obj) => obj.data.id), ['shown']);
   // A list made for other bytes is not used.
   const other = new Y.Doc();
   setMetaValue(other, PAGE_RECORDS_META_KEY, pageRecordsValue({ writer: 'w', sha: 'f'.repeat(64), pages: [{ src: 2, rot: 0 }] }), 'local');
