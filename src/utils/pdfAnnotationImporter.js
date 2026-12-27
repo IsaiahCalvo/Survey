@@ -6236,7 +6236,8 @@ export async function importAnnotationsFromPdf(pdfDoc, options = {}) {
           ) {
             const appCallout = normalizeImportedAppCallout(normalized.calloutMetadata);
             if (appCallout) {
-              appCalloutsById.set(appCallout.id, appCallout);
+              const authorName = appCallout.authorName || getAnnotationTitle(annotation) || String(rawMetadata?.title || '').trim();
+              appCalloutsById.set(appCallout.id, authorName ? { ...appCallout, authorName } : appCallout);
               counts.appCalloutPiecesSkipped++;
               importedDiag.push({
                 status: 'app-callout-piece-grouped',

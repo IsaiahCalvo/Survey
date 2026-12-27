@@ -21,3 +21,16 @@ test('an imported mark lists under the name the PDF gave it', () => {
   assert.equal(authorLabel(rows[0].authorId), 'JOHN DIBLASIO');
   assert.equal(rows[0].createdAt, '2025-11-12T14:30:00.000Z');
 });
+
+test('a mark whose maker this document does not know lists under the name its PDF gave', () => {
+  const [mark, callout] = buildMarkupRows({
+    1: { objects: [
+      { type: 'rect', id: 'r1', isPdfImported: true, meta: { authorId: 'someone-elsewhere' }, data: { authorName: 'Ana Ruiz' } },
+      { type: 'group', id: 'c1', data: { type: 'callout', id: 'c1', legacyCallout: { id: 'c1', authorName: 'Ben Oduya' } } },
+    ] },
+  });
+  assert.equal(authorLabel(mark.authorId, { pdfName: mark.pdfAuthorName }), 'Ana Ruiz');
+  assert.equal(authorLabel(mark.authorId, { viewerId: 'someone-elsewhere', pdfName: mark.pdfAuthorName }), 'You');
+  assert.equal(authorLabel(mark.authorId), 'Someone');
+  assert.equal(authorLabel(callout.authorId, { pdfName: callout.pdfAuthorName }), 'Ben Oduya');
+});
