@@ -19,7 +19,7 @@ export function getSyncStatusViewModel(status, queueSize = 0, manualSyncing = fa
   if (manualSyncing) {
     return {
       state: 'syncing',
-      label: 'Syncing now...',
+      label: 'Saving...',
       detail: 'Survey is backing up your locally saved changes now.',
       retryLabel: 'Keep this document open while backup finishes.',
     };
@@ -87,7 +87,7 @@ export function getSyncStatusViewModel(status, queueSize = 0, manualSyncing = fa
     if (offline) detail = 'You are offline. Your changes are safe on this device and sync when you are back online.';
     return {
       state: 'offline',
-      label: pendingCount > 0 ? `Offline · ${pendingCount} saved locally` : (offline ? 'Offline' : 'Sync error'),
+      label: pendingCount > 0 ? `Offline · ${pendingCount} saved locally` : (offline ? 'Offline' : 'Not saved'),
       detail,
       retryLabel: 'Backup is retrying automatically.',
     };
@@ -130,7 +130,7 @@ export function getSyncStatusViewModel(status, queueSize = 0, manualSyncing = fa
   if (stage === 'hydrating' || stage === 'migrating' || stage === 'syncing' || stage === 'catching-up' || stage === 'connecting') {
     return {
       state: 'syncing',
-      label: 'Syncing...',
+      label: 'Saving...',
       detail: errorText.includes('checking whether')
         ? 'Survey is checking whether this document uses live collaboration.'
         : 'Survey is loading and backing up this document’s cloud changes.',

@@ -399,7 +399,6 @@ function CompactSyncStatusChip({ state, label, accessibleLabel, dotColor, detail
 const shortRowLabel = (label) => {
   const offline = /^Offline · (\d+)/.exec(label || '');
   if (offline) return `Offline · ${offline[1]}`;
-  if (label === 'Syncing now...') return 'Syncing...';
   return label;
 };
 
