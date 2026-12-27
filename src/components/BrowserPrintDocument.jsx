@@ -381,6 +381,11 @@ const BrowserPrintDocument = forwardRef(function BrowserPrintDocument({
             .survey-browser-print-sheet[data-print-orientation="landscape"] {
               height: min(100vw, 100vh) !important;
             }
+            /* A tall sheet after a wide first page (browserPrintLayout.js):
+               the base box is wide, so its long side is 100vw. */
+            .survey-browser-print-sheet[data-print-orientation="named-portrait"] {
+              height: max(100vw, 100vh) !important;
+            }
             .survey-browser-print-sheet:last-child {
               break-after: auto;
               page-break-after: auto;
@@ -416,7 +421,7 @@ const BrowserPrintDocument = forwardRef(function BrowserPrintDocument({
             key={page.pageNumber}
             className="survey-browser-print-sheet"
             data-browser-print-page={page.pageNumber}
-            data-print-orientation={page.pageName ? 'landscape' : 'portrait'}
+            data-print-orientation={page.landscape ? 'landscape' : page.pageName ? 'named-portrait' : 'portrait'}
             style={{
               width: `${page.widthPt}pt`,
               height: `${page.heightPt}pt`,
