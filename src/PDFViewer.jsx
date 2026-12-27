@@ -227,6 +227,7 @@ import {
   refitCalloutToText,
   refitTextboxToText,
   resolveTextStyleWrite,
+  withSavedTextStyles,
 } from './utils/selectedTextFormatting.js';
 import { buildNewTextCommitJSON, NEW_TEXT_BOX_FONT_COLOR, newTextBoxPaint, TEXT_PADDING } from './utils/textEditCommit.js';
 import {
@@ -9259,6 +9260,11 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
     updateToolPreference,
     getToolPreference,
   } = useDocumentToolPreferences(pdfId, pdfFile?.id);
+  // The Aa rows are kept with the tool's border and fill, so a reload opens
+  // with the font, size and colour last used.
+  useEffect(() => {
+    setTextStyleDefaultsByTool((prev) => withSavedTextStyles(prev, toolPreferences));
+  }, [toolPreferences]);
 
   // Pinned tools (beta 'pinned-tools', components/PinnedToolsDock.jsx): the
   // dock reads a tool's remembered settings and writes a pin's settings as the
@@ -10028,6 +10034,8 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
       textStyleDragTargetKeyRef.current = write.dragRecord;
       if (write.action === 'defaults') {
         setTextStyleDefaultsByTool((prev) => ({ ...prev, [textStyleTool]: write.defaults }));
+        // Not on each frame of a colour drag: its release writes the last one.
+        if (options?.phase !== 'preview') updateToolPreference(textStyleTool, { textStyle: write.defaults });
         return;
       }
       if (write.action !== 'patch') return;
@@ -10046,7 +10054,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
           : null);
       }
     });
-  }, [pickBarTool, textStyleTool, handlePatchSelectedAnnotation, handlePatchSelectedCallout]);
+  }, [pickBarTool, textStyleTool, updateToolPreference, handlePatchSelectedAnnotation, handlePatchSelectedCallout]);
 
   const handleStrokeWidthChange = useCallback((width) => {
     setStrokeWidth(width);
