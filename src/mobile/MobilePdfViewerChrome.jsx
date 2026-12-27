@@ -19,7 +19,7 @@ import PageGridToggle from '../components/PageGridToggle';
 import DarkPagesToggle from '../components/DarkPagesToggle';
 import { PageGridSettingsPanel } from '../components/PageGridSettings';
 import { isFeatureOn } from '../featureFlags.js';
-import { LineEndingsPanel } from '../components/LineEndingsPicker.jsx';
+import { LineEndingsPanel, useLineEndingsControl } from '../components/LineEndingsPicker.jsx';
 import PenTypeTiles from '../components/PenTypePicker.jsx';
 import { setStampPickerOpen, useStampPickerOpen } from '../components/StampPickerCard.jsx';
 import { setSignatureCardOpen, useSignatureCardOpen } from '../components/SignatureCard.jsx';
@@ -1713,6 +1713,12 @@ function MobileSurveyProperties({ survey, onOpenSurveyList }) {
   );
 }
 
+// The sheet's preview; a Line or Arrow shows its own Start and End heads.
+function ToolSheetPreview({ api, tool, endsOn, preview }) {
+  const ends = useLineEndingsControl(api, tool);
+  return <SheetPreview {...preview} ends={endsOn && ends && preview.kind === 'line' ? { start: ends.start, end: ends.end } : null} />;
+}
+
 function MobileActiveToolProperties({ api, showSurveyPlacement }) {
   const tip = useTooltip();
   const polylineCurve = usePolylineCurve();
@@ -2694,7 +2700,7 @@ function MobileActiveToolProperties({ api, showSurveyPlacement }) {
             />
           )}
           <div className="mobile-pdf-text-defaults__scroll">
-            <SheetPreview {...sheetPreview} />
+            <ToolSheetPreview api={api} tool={tool} endsOn={lineEndingsOn} preview={sheetPreview} />
             {isEraser ? (
               <SheetSection>
                 <SheetRow label="Mode">

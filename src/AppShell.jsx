@@ -99,6 +99,7 @@ import {
 import { createKeyboardViewportController } from './mobile/keyboardViewport';
 import { SheetPreview } from './mobile/MobileToolSheetControls';
 import { toolStylePreview } from './utils/toolStylePreview.js';
+import { getLineEndingDefaults, parsePickedLineEnds } from './utils/lineEndingDefaults.js';
 import { ARROWHEAD_MENU_ORDER, ARROWHEAD_SHORT_LABELS } from './components/Callout/types';
 import { AuthModal } from './components/AuthModal';
 import { guestTokenFrom } from './services/guestLinkToken.js';
@@ -5852,7 +5853,8 @@ export default function App({ devPreviewReturnTab = null }) {
                           (colour, width and line style together), redrawn as
                           the colour changes. */}
                       {toolStylePreviewOn && !isTextMarkupPalette && (() => {
-                        const preview = toolStylePreview(bottomToolbarApi);
+                        const preview = toolStylePreview(bottomToolbarApi, lineEndingsInBar
+                          ? (parsePickedLineEnds(bottomToolbarApi.selectedLineEnds) || getLineEndingDefaults(bottomToolbarApi.contextTool)) : null);
                         return preview ? (
                           <div className="tool-style-preview" data-tool-style-preview={preview.kind}>
                             <SheetPreview {...preview} />
