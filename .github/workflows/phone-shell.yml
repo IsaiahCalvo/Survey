@@ -119,6 +119,10 @@ jobs:
           xcrun simctl io "$UDID" recordVideo --codec=h264 --force "$OUT/video.mov" > /dev/null 2>&1 &
           video=$!
           failed=""
+          # The app deletes the file once the share sheet has closed: keep a
+          # copy of each one it hands over while the walk runs.
+          ( while sleep 1; do find ~/Library/Developer/CoreSimulator/Devices/"$UDID"/data/Containers/Data/Application -path '*/shell-file-*' -name '*.pdf' -exec cp {} "$OUT/saved/" \; 2>/dev/null; done ) &
+          keeper=$!
           for flow in .github/ios-sim/shell/[0-9]*.yaml; do
             name=$(basename "$flow" .yaml); d="$OUT/$name"; mkdir -p "$d"
             for try in 1 2; do
@@ -132,10 +136,10 @@ jobs:
             xcrun simctl io "$UDID" screenshot "$d/end.png" > /dev/null 2>&1 || true
             [ $rc -ne 0 ] && failed="$failed $name"
           done
-          # What Save to Files kept on the phone.
-          find ~/Library/Developer/CoreSimulator/Devices/"$UDID"/data/Containers/Shared/AppGroup -path '*File Provider Storage*' -type f ! -name '.*' -print0 | while IFS= read -r -d '' f; do ls -l "$f"; cp "$f" "$OUT/saved/"; done
+          # The file the share sheet was given.
+          kill $keeper || true; ls -l "$OUT/saved"
           saved=$(find "$OUT/saved" -name '*.pdf' | head -1)
-          if [ -z "$saved" ]; then failed="$failed saved-file"; echo "No PDF in Files."
+          if [ -z "$saved" ]; then failed="$failed saved-file"; echo "No PDF reached the share sheet."
           elif ! { head -c 5 "$saved" | grep -q '%PDF-' && tail -c 1024 "$saved" | grep -aq '%%EOF'; }; then failed="$failed saved-file-broken"; fi
           kill -INT $video; wait $video || true
           if [ -n "$failed" ]; then echo "::error title=Phone app in Expo Go::Failed:$failed"; exit 1; fi

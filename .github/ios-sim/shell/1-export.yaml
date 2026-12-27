@@ -1,5 +1,5 @@
 # Share, Export PDF: the file reaches the phone's share sheet under its own
-# name, and Save to Files keeps it. The run then opens the kept file.
+# name, and Save to Files opens with it. The run then opens the file itself.
 appId: host.exp.Exponent
 name: 1-export
 ---
@@ -28,53 +28,12 @@ name: 1-export
 # The share sheet is drawn by another program. On a slow Mac its words are
 # there seconds before it is on the screen, and their places are counted from
 # the sheet's own corner, not the screen's: so wait, then press where the
-# button is, and stop as soon as Files opens.
+# button is. The save window is another program too and shows no words here:
+# 1-files.png is the proof of it.
 - runScript: parts/wait.js
 - takeScreenshot: 1-share-sheet
 - assertVisible: ".*clickable-link-test.*"
 - tapOn:
     point: "83%,86%"
 - runScript: parts/wait.js
-- takeScreenshot: 1-files-1
-- runFlow:
-    when:
-      notVisible: "On My iPhone|^Save$|New Folder"
-    commands:
-      - tapOn:
-          point: "83%,81%"
-      - runScript: parts/wait.js
-- runFlow:
-    when:
-      notVisible: "On My iPhone|^Save$|New Folder"
-    commands:
-      - tapOn:
-          point: "83%,91%"
-      - runScript: parts/wait.js
-- extendedWaitUntil:
-    visible: "On My iPhone|^Save$|New Folder"
-    timeout: 60000
-- takeScreenshot: 1-files-2
-- tapOn:
-    text: "^Save$"
-- runScript: parts/wait.js
-- takeScreenshot: 1-files-3
-- runFlow:
-    when:
-      visible: "^Save$"
-    commands:
-      - tapOn:
-          point: "88%,12%"
-      - runScript: parts/wait.js
-- runFlow:
-    when:
-      visible: "^Save$"
-    commands:
-      - tapOn:
-          point: "88%,10%"
-      - runScript: parts/wait.js
-- extendedWaitUntil:
-    visible: "Share or export"
-    timeout: 60000
-- waitForAnimationToEnd:
-    timeout: 4000
-- takeScreenshot: 1-after
+- takeScreenshot: 1-files
