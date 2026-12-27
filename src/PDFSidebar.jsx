@@ -775,13 +775,6 @@ const PDFSidebar = React.forwardRef(({
   // sync: it is the document's only way to Settings and Sign out (KAL-999).
   const showFooter = !mobileMode && (cloudSyncEnabled || footerPresence.fake || Boolean(accountUser));
   const syncFooter = cloudSyncEnabled || footerPresence.fake;
-  // What the two feet take, read off the one that is leaving, in the render
-  // that swaps them; a mouse-sized one takes these numbers.
-  const railFootRef = React.useRef({ stack: 81, band: 41 });
-  const railFootStackRef = React.useRef(null);
-  const railFootBandRef = React.useRef(null);
-  if (!isCollapsed && railFootStackRef.current) railFootRef.current.stack = railFootStackRef.current.offsetHeight;
-  if (isCollapsed && railFootBandRef.current) railFootRef.current.band = railFootBandRef.current.offsetHeight;
   const accountMenu = accountUser ? (face, people) => (
     <div className="survey-hub doc-account-menu">
       <ProfileMenu showShortcuts face={face} people={people} sideways={isCollapsed} />
@@ -1101,14 +1094,6 @@ const PDFSidebar = React.forwardRef(({
             </button>
           )}
         </div>
-        {/* The foot buttons hold their spot when a panel opens (owner
-            2026-12-27: the rail's icons must not shift): the one-row band is
-            shorter than the stack it takes over from, so the rail keeps the
-            difference empty. */}
-        {showFooter && !isCollapsed && (
-          <div aria-hidden="true" data-rail-foot-room="true" style={{ flex: '0 0 auto', height: `${Math.max(0, railFootRef.current.stack - railFootRef.current.band)}px` }} />
-        )}
-
         {/* 2026-04-25 — Collaboration footer (sync chip, History, presence)
             anchored at the bottom of the rail. Lives here so it stays on
             screen for every page. Hidden entirely when cloud sync is disabled
@@ -1116,7 +1101,7 @@ const PDFSidebar = React.forwardRef(({
             is open; with a panel open the footer is the one-row band across
             the rail and the panel (below, owner 2026-10-07 rail headers). */}
         {showFooter && isCollapsed && (
-          <div data-chrome-rail="true" data-presence-footer="collapsed" ref={railFootStackRef} style={{
+          <div data-chrome-rail="true" data-presence-footer="collapsed" style={{
             borderTop: '1px solid var(--border)',
             // 8 under your picture, as in the band: it keeps its spot as a panel opens.
             padding: '10px 6px 8px',
@@ -1549,7 +1534,7 @@ const PDFSidebar = React.forwardRef(({
         }} />
       )}
       {showFooter && !isCollapsed && (
-        <div data-chrome-rail="true" data-presence-footer="expanded" ref={railFootBandRef} style={{
+        <div data-chrome-rail="true" data-presence-footer="expanded" style={{
           flex: '0 0 auto',
           pointerEvents: 'auto',
           borderTop: '1px solid var(--border)',
