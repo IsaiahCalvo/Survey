@@ -38,3 +38,7 @@ test('a double click on the button that opens a dialog does not shut it again', 
 test('a new file takes a free name, counting the files kept on this device', () => {
   assert.equal((ledger.match(/listDocuments\.map\(\(d\) => d\?\.name\)/g) || []).length, 3);
 });
+
+test('Export list works on the first press while the search box still has the caret', () => {
+  assert.match(ledger, /placeholder="Search documents"[^\n]*dismissActionSelector="[^"]*\[data-sheet-register-export\]/);
+});
