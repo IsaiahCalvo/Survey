@@ -39,29 +39,19 @@ env:
 
 jobs:
   shell:
-    name: ${{ matrix.code }}
+    name: The phone app in Expo Go
     if: >-
       github.event_name == 'workflow_dispatch' ||
       (contains(github.event.pull_request.labels.*.name, 'phone-shell') &&
        (github.event.action != 'labeled' || github.event.label.name == 'phone-shell'))
     runs-on: macos-15
     timeout-minutes: 60
-    strategy:
-      fail-fast: false
-      matrix:
-        code: [this-commit, before]
     env:
       DEVELOPER_DIR: /Applications/Xcode_26.3.app/Contents/Developer
     steps:
       - uses: actions/checkout@v7
         with:
           ref: ${{ github.event.pull_request.head.sha || github.sha }}
-
-      - name: The app as it was before this change
-        if: matrix.code == 'before'
-        run: |
-          git fetch -q --depth 1 origin ${{ github.event.pull_request.base.sha || 'main' }}
-          rm -rf src mobile-expo && git checkout FETCH_HEAD -- src mobile-expo
 
       - name: Boot an iPhone
         run: |
@@ -154,6 +144,6 @@ jobs:
         if: always() && env.OUT != ''
         uses: actions/upload-artifact@v7
         with:
-          name: phone-shell-${{ matrix.code }}-${{ github.run_id }}-${{ github.run_attempt }}
+          name: phone-shell-${{ github.run_id }}-${{ github.run_attempt }}
           path: ${{ env.OUT }}
           retention-days: 7

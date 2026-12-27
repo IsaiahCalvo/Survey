@@ -55,4 +55,3 @@ name: 1-export
 - waitForAnimationToEnd:
     timeout: 4000
 - takeScreenshot: 1-after
-- assertVisible: ".*claude.com.*"

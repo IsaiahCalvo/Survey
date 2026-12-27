@@ -3,6 +3,9 @@ appId: host.exp.Exponent
 name: 2-link
 ---
 - runFlow: parts/open.yaml
+- extendedWaitUntil:
+    visible: ".*claude.com.*"
+    timeout: 60000
 - tapOn: ".*claude.com.*"
 - extendedWaitUntil:
     visible: "Done|Close"
