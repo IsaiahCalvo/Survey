@@ -29863,6 +29863,8 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
           activeElement.tagName === 'TEXTAREA' ||
           activeElement.isContentEditable ||
           activeElement.contentEditable === 'true' ||
+          // A drop-down picks its choice by letter. Ctrl/Cmd keys still zoom.
+          (activeElement.tagName === 'SELECT' && !e.metaKey && !e.ctrlKey) ||
           isOrphanTyping(activeElement));
 
       // KAL-75 (G1): a locked/read-only document must not arm mutating tools
