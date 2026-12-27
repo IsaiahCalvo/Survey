@@ -20,7 +20,7 @@ import { slideScreens } from '../mobile/screenSlide.js';
 import { OPEN_SETTINGS_EVENT } from './openSettings.js';
 import { ITEM_LINK_EVENT, readItemLink, requestItemLink, withoutItemLink } from '../projectItems/itemLink.js';
 import { isFeatureOn } from '../featureFlags.js';
-import { notifyLibraryChanged } from '../hooks/libraryChangeBus.js';
+import { notifyLibraryChanged, readLibraryOnReturn } from '../hooks/libraryChangeBus.js';
 import DocumentsLedger from './DocumentsLedger';
 import ProjectsFolderTree from './ProjectsFolderTree';
 import TemplatesEditor from './TemplatesEditor';
@@ -224,6 +224,14 @@ export default function SurveyHub({
       showToast(endedProjectMessage(ended), 'info');
     },
   });
+
+  // Teammates' files, names and invites, read when the window comes back.
+  // Not while a document covers Home (AppShell makes it inert), nor on
+  // Templates, whose editor may hold changes on their way out.
+  useEffect(() => {
+    if (tab !== 'documents' && tab !== 'projects') return undefined;
+    return readLibraryOnReturn({ onScreen: () => Boolean(document.querySelector('.survey-hub')) && !document.querySelector('.survey-hub').closest('[inert]') });
+  }, [tab]);
 
   // The account menu's open state, held here so it survives the loading shell
   // being swapped for the loaded list (HubShell ProfileMenu). A tab switch or
