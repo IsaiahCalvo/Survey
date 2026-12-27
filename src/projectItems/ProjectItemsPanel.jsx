@@ -944,9 +944,9 @@ export default function ProjectItemsPanel({
           <span className="item-assignee-filter">
             <FieldSelect label="Assignee filter" testId="item-assignee-filter" value={assignee} options={memberOptions} onChange={setAssignee} />
           </span>
-          {filtersOn ? (
-            <button type="button" className="item-chip is-clear" onClick={clearFilters}>Clear</button>
-          ) : null}
+          {/* Its place is kept while no filter is on: in a narrow window it wrapped
+              to a row of its own and pushed the list down as it came. */}
+          <button type="button" className="item-chip is-clear" style={filtersOn ? undefined : { visibility: 'hidden' }} onClick={clearFilters}>Clear</button>
         </div>}
         {archived && (
           <div className="item-archived-note">
