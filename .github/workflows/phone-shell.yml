@@ -110,6 +110,8 @@ jobs:
           xcrun simctl status_bar "$UDID" override --time "9:41" || true
           xcrun simctl privacy "$UDID" grant microphone host.exp.Exponent
           xcrun simctl privacy "$UDID" grant camera host.exp.Exponent || true
+          # Links go to Expo Go without iOS asking first.
+          xcrun simctl spawn "$UDID" defaults write com.apple.launchservices.schemeapproval "com.apple.CoreSimulator.CoreSimulatorBridge-->exp" -string host.exp.Exponent || true
           xcrun simctl spawn "$UDID" defaults write com.apple.keyboard.preferences DidShowContinuousPathIntroduction -bool true || true
           xcrun simctl spawn "$UDID" defaults write host.exp.Exponent EXDevMenuIsOnboardingFinished -bool true || true
           xcrun simctl spawn "$UDID" defaults write host.exp.Exponent EXDevMenuShowFloatingActionButton -bool false || true
