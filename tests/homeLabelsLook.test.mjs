@@ -42,3 +42,7 @@ test('a new file takes a free name, counting the files kept on this device', () 
 test('Export list works on the first press while the search box still has the caret', () => {
   assert.match(ledger, /placeholder="Search documents"[^\n]*dismissActionSelector="[^"]*\[data-sheet-register-export\]/);
 });
+
+test('a documents list that could not load shows no "0" in the rail', () => {
+  assert.match(read('SurveyHub.jsx'), /useRailDocumentsNav\(\{ user, documents, loading: documentsUnknown,/);
+});
