@@ -96,6 +96,7 @@ import { UndoToast } from './components/collab/UndoToast.jsx';
 import { archivedMessage } from './home/documentSelection.js';
 import { notifyLibraryChanged, notifyLibraryChangedInOtherTabs } from './hooks/libraryChangeBus';
 import { readAgainOnReturn } from './utils/readAgainOnReturn.js';
+import { deviceTemplatesToOffer, keepDeviceTemplates, markDeviceTemplatesAsked, readDeviceTemplates } from './services/deviceTemplates.js';
 import { useConfirmDialog, usePromptDialog } from './components/dialogPrompts';
 import { readBlobAsArrayBuffer } from './utils/blobArrayBuffer.js';
 import { addedToProjectMessage, asPdfFile, isUploadableProjectId, rejectedFilesMessage, splitDroppedFiles } from './utils/fileDrop.js';
@@ -178,7 +179,7 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
     dismiss: dismissArchiveUndo,
   } = useUndoToast();
   // Auth state and user dropdown menu
-  const { user, isAuthenticated, signOut, signInWithGoogle, features, loading: authLoading } = useAuth();
+  const { user, isAuthenticated, signOut, signInWithGoogle, features, tierUserId, loading: authLoading } = useAuth();
   const { graphClient, ensureFreshToken, isAuthenticated: isMSAuthenticated, login: msLogin, logout: msLogout, account: msAccount, needsReconnect: msNeedsReconnect } = useMSGraph();
   const [showUserDropdown, setShowUserDropdown] = useState(false);
   const [showAccountSettings, setShowAccountSettings] = useState(false);
@@ -3735,7 +3736,23 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
     const sharedIds = new Set(sharedSelected.map((entry) => entry.id));
     const ids = selection.filter((entry) => !sharedIds.has(entry.id)).map((entry) => entry.id);
     if (ids.length === 0) return false;
-    if (!user) { showToast('Please sign in to archive templates', 'warn'); return false; }
+    if (!user) {
+      // No account, no Archive: it goes from this device, and Undo brings it back.
+      const before = readDeviceTemplates();
+      const gone = before.filter((t) => ids.includes(t.id));
+      const left = before.filter((t) => !ids.includes(t.id));
+      keepDeviceTemplates(left);
+      updateTemplates(left);
+      if (gone.length) {
+        enqueueArchiveUndo({
+          kind: gone.length > 1 ? 'bulk' : 'single',
+          message: gone.length === 1 ? `${gone[0].name || 'Template'} deleted from this device` : `${gone.length} templates deleted from this device`,
+          count: gone.length,
+          onUndo: () => { keepDeviceTemplates(before); updateTemplates(before); },
+        });
+      }
+      return ids;
+    }
     // Owner 2026-10-27 (act first, then Undo): Archive keeps a template for 30
     // days, so this no longer asks first - the rows go and the Undo toast
     // brings them back, the same as documents and projects.
@@ -3832,7 +3849,7 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
         }), editBases);
         updateTemplates(mapAuthoritativeTemplateRows(freshRows));
       } else {
-        localStorage.setItem('templates', JSON.stringify(nextTemplates));
+        keepDeviceTemplates(nextTemplates);
         updateTemplates(nextTemplates);
       }
     } catch (e) {
@@ -3844,6 +3861,39 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
       throw e;
     }
   };
+
+  // Templates made here with no account: ask once per sign-in whether to bring
+  // them along. A "not now" leaves them on this device for the next time.
+  const offeredTemplatesTo = useRef(null);
+  useEffect(() => {
+    if (!user?.id || user.is_anonymous || templatesInitialLoading || tierUserId !== user.id) return;
+    if (offeredTemplatesTo.current === user.id) return;
+    offeredTemplatesTo.current = user.id;
+    const waiting = deviceTemplatesToOffer(user.id);
+    if (!waiting.length) return;
+    markDeviceTemplatesAsked(user.id);
+    const one = waiting.length === 1;
+    if (!canCreateTemplate().allowed) {
+      showToast(`${one ? 'The template' : `The ${waiting.length} templates`} you made here ${one ? 'stays' : 'stay'} on this device. ${canCreateTemplate().reason}`, 'info', { duration: 10000 });
+      return;
+    }
+    void (async () => {
+      const yes = await askConfirm({
+        title: one ? 'Bring your template along?' : 'Bring your templates along?',
+        message: `${one ? `“${waiting[0].name || 'Untitled Template'}” is` : `${waiting.length} templates are`} only on this device. Save ${one ? 'it' : 'them'} to your account?`,
+        confirmLabel: 'Save to my account',
+      });
+      if (!yes) return;
+      try {
+        await hubSaveTemplates([...waiting, ...(templatesRef.current || []).filter((t) => !waiting.some((w) => w.id === t.id))]);
+        keepDeviceTemplates([]);
+        showToast(one ? `${waiting[0].name || 'Your template'} is saved to your account` : `${waiting.length} templates are saved to your account`, 'success');
+      } catch {
+        // hubSaveTemplates said why; they are still on this device.
+        markDeviceTemplatesAsked(null);
+      }
+    })();
+  }, [user?.id, user?.is_anonymous, templatesInitialLoading, tierUserId]);
 
   const hubReloadTemplates = async () => {
     const freshRows = await refetchTemplates();
