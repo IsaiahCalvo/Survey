@@ -98,6 +98,7 @@ import {
   readableMarkSubject,
 } from './pdfOutsideEdits.js';
 import { markSubjectOf } from './markSubject.js';
+import { markKindOf, markKindTitle } from './markKind.js';
 import { markNoteOf } from './markNote.js';
 import {
   applyFormFieldValuesToPdfDoc,
@@ -549,6 +550,43 @@ const stampExportedAppAnnotation = (pdfDoc, ref, { modified = null, created = nu
   });
   dict.set(metadataKey, pdfTextString(JSON.stringify(metadata)));
   return true;
+};
+
+// The border dash and the opacity of a plain shape, in the dict's own words.
+// Its picture already shows them; an app that redraws the mark (Bluebeam and
+// Acrobat do, once someone edits it) reads only these.
+const PLAIN_PAINT_SUBTYPES = new Set(['Square', 'Circle', 'Polygon', 'PolyLine', 'Line']);
+const describePlainPaint = (pdfDoc, ref, obj) => {
+  const dict = lookupPdfValue(pdfDoc, ref);
+  if (!(dict instanceof PDFDict)) return;
+  const subtype = String(dict.get(PDFName.of('Subtype'))?.toString?.() || '').replace(/^\//, '');
+  if (!PLAIN_PAINT_SUBTYPES.has(subtype) || dict.get(PDFName.of('BE')) !== undefined) return;
+  const dash = drawnDashArray(obj);
+  if (dash && dict.get(PDFName.of('BS')) === undefined) {
+    dict.set(PDFName.of('BS'), pdfDoc.context.obj({
+      Type: 'Border', W: Number(obj.strokeWidth) || 1, S: 'D', D: dash,
+    }));
+  }
+  const alpha = paintAlpha(obj?.stroke, obj?.opacity);
+  if (alpha > 0 && alpha < 1 && dict.get(PDFName.of('CA')) === undefined) {
+    dict.set(PDFName.of('CA'), PDFNumber.of(alpha));
+  }
+};
+
+// Counters, callout parts and text markups hold no app metadata blob, so
+// stampExportedAppAnnotation skips them. Another app still lists a mark by its
+// subject and date.
+const stampPlainExportedAnnotation = (pdfDoc, ref, { subject, modified, created }) => {
+  const dict = lookupPdfValue(pdfDoc, ref);
+  if (!(dict instanceof PDFDict)) return;
+  const current = lookupPdfValue(pdfDoc, dict.get(PDFName.of('Subj')))?.decodeText?.() || '';
+  if (!current || current === PDF_COUNTER_SUBJECT || current === PDF_CALLOUT_SUBJECT) {
+    dict.set(PDFName.of('Subj'), pdfTextString(subject));
+  }
+  if (modified && dict.get(PDFName.of('M')) === undefined) dict.set(PDFName.of('M'), pdfTextString(modified));
+  if (dict.get(PDFName.of('CreationDate')) === undefined && (created || modified)) {
+    dict.set(PDFName.of('CreationDate'), pdfTextString(created || modified));
+  }
 };
 
 const markAuthorName = (obj, fallback = null) => {
@@ -7551,6 +7589,14 @@ const calloutFlattenParts = (calloutObj, fonts = null) => {
   // the arrowhead stays solid (same as the arrow tool). Absent → solid.
   const leaderDash = calloutLineDashArray(style.lineStyle);
   const leaderDashProps = leaderDash ? { strokeDashArray: leaderDash } : {};
+  // The box the page shows is taller than the stored one by its descender
+  // room, so the leader meets the bottom edge where the screen draws it.
+  const screenFontSize = Number(style.fontSize || 12) || 12;
+  const boxHeight = textBox.height + screenFontSize * CALLOUT_DESCENDER_RATIO;
+  const boxBorderWidth = Math.max(1, strokeWidth * 0.7);
+  const boxFill = style.fillColor
+    ? colorWithAlpha(style.fillColor, Math.max(0.08, Math.min(1, Number(style.fillOpacity ?? 0.4))))
+    : (style.backgroundColor || 'transparent');
   // Print anchors line 1 exactly where the screen does: the box-edge point
   // nearest the knee (calculateCalloutConnection), with the same bad-geometry
   // rescue — not a fixed left-middle anchor, which flattened the knee away.
@@ -7589,14 +7635,6 @@ const calloutFlattenParts = (calloutObj, fonts = null) => {
   // it is a separate defect, and the /AP below reproduces the PRINT so export
   // and print cannot disagree about a callout.)
   const line2Object = { type: 'line', x1: knee.x, y1: knee.y, x2: line2EndX, y2: line2EndY, stroke, strokeWidth, ...leaderDashProps };
-  // The box the page shows is taller than the stored one by its descender
-  // room, so the leader meets the bottom edge where the screen draws it.
-  const screenFontSize = Number(style.fontSize || 12) || 12;
-  const boxHeight = textBox.height + screenFontSize * CALLOUT_DESCENDER_RATIO;
-  const boxBorderWidth = Math.max(1, strokeWidth * 0.7);
-  const boxFill = style.fillColor
-    ? colorWithAlpha(style.fillColor, Math.max(0.08, Math.min(1, Number(style.fillOpacity ?? 0.4))))
-    : (style.backgroundColor || 'transparent');
   const boxObject = {
     type: 'rect',
     left: textBox.left,
@@ -7614,9 +7652,7 @@ const calloutFlattenParts = (calloutObj, fonts = null) => {
   // box the SCREEN clouds - renderCallout / drawCallout: the visible box with
   // its fontSize*0.35 descender room, a 0.7x border, the fill at its own
   // opacity and the callout's border opacity - so print and export fit the
-  // same crowns the page shows (the plain box keeps its historical print
-  // look). null when the callout is not clouded.
-  const screenFontSize = Number(style.fontSize || 12) || 12;
+  // same crowns the page shows. null when the callout is not clouded.
   const boxCloud = calloutCloudIntensity(calloutObj) == null ? null : calloutBoxCloudStandIn(calloutObj, {
     x: textBox.left,
     y: textBox.top,
@@ -7646,6 +7682,7 @@ const calloutFlattenParts = (calloutObj, fonts = null) => {
     splitByGrapheme: style.wrapWords !== true,
     text: calloutObj.text || '',
     fill: style.fontColor || '#1e293b',
+    opacity: calloutOpacity,
     fontSize,
     // UX 2026-07-17: thread the callout text-style booleans through so the
     // printed callout text matches the on-screen bold/italic/underline/
@@ -7682,7 +7719,6 @@ const calloutFlattenParts = (calloutObj, fonts = null) => {
       bounds: boundsOfPoints([{ x: knee.x, y: knee.y }, { x: arrowTip.x, y: arrowTip.y }], headPad),
       draw: (page, pageHeight) => {
         drawFlattenedLine(page, line2Object, pageHeight);
-    opacity: calloutOpacity,
         drawFlattenedArrowheadSpec(page, arrowheadSpec, pageHeight);
         return 1;
       },
@@ -8869,14 +8905,16 @@ export const savePDFWithAnnotationsPdfLib = async (pdfFile, annotationsByPage, p
         const dict = pdfDoc.context.lookup(ref);
         if (dict instanceof PDFDict && dict.get(PDFName.of('F')) === undefined) dict.set(PDFName.of('F'), PDFNumber.of(4));
       });
+      const created = markCreatedDate(obj.originalCallout || obj);
+      // An exported PDF takes one /M for all its marks, so edits made in
+      // another app stand out when it comes back (pdfOutsideEdits.js). An
+      // XFDF file never comes back that way: it says when each was made.
+      const modified = (actionType === 'xfdf-export' && created) || exportModifiedDate;
+      if (objType !== 'callout') refsToPush.forEach((ref) => describePlainPaint(pdfDoc, ref, obj));
       if (appAnnotationMetadataJson && refsToPush.length > 0) {
         const snap = markSnapshotHash(obj);
-        const created = markCreatedDate(obj);
         const stampOptions = {
-          // An exported PDF takes one /M for all its marks, so edits made in
-          // another app stand out when it comes back (pdfOutsideEdits.js). An
-          // XFDF file never comes back that way: it says when each was made.
-          modified: (actionType === 'xfdf-export' && created) || exportModifiedDate,
+          modified,
           created,
           author: markAuthorName(obj, options?.authorNameFor?.(obj) || options?.authorName || null),
           snap,
@@ -8889,15 +8927,11 @@ export const savePDFWithAnnotationsPdfLib = async (pdfFile, annotationsByPage, p
           : null;
         if (entry) exportedMarkEntriesByItem.set(item, entry);
       }
-      if (actionType === 'xfdf-export') {
-        // Counters and callout parts are not stamped above.
-        const created = markCreatedDate(obj);
-        refsToPush.forEach((ref) => {
-          const dict = pdfDoc.context.lookup(ref);
-          if (!created || !(dict instanceof PDFDict) || dict.get(PDFName.of('M')) !== undefined) return;
-          dict.set(PDFName.of('M'), pdfTextString(created));
-          dict.set(PDFName.of('CreationDate'), pdfTextString(created));
-        });
+      if (!appAnnotationMetadataJson || objType === 'callout' || writesPageFrameDirectly) {
+        // Counters, callout parts and text markups are not stamped above.
+        const subject = markSubjectOf(obj.originalCallout || obj)
+          || markKindTitle(objType === 'callout' ? 'callout' : markKindOf(obj));
+        refsToPush.forEach((ref) => stampPlainExportedAnnotation(pdfDoc, ref, { subject, modified, created }));
       }
       if (refsToPush.length > 0) {
         // Counters and callout parts are not stamped above (their dicts hold
