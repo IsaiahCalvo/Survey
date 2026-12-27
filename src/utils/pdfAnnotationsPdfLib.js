@@ -5,6 +5,7 @@
  */
 
 import { markCreatedAt } from './markupList.js';
+import { getSurveyMarkerAuthorId } from '../lib/collab/permissionScope.js';
 import { HATCH_LINE_WIDTH, hatchColor, hatchPaint, hatchPatternOf, hatchSegments } from './hatchFill.js';
 import {
   BlendMode,
@@ -706,6 +707,8 @@ const surveyMarkerToFabricRect = (surveyMarker, annotationId) => {
     moduleId: surveyMarker?.moduleId ?? surveyMarker?.spaceId ?? null,
     spaceId: surveyMarker?.spaceId ?? null,
     regionId: surveyMarker?.regionId ?? null,
+    // Who placed it, for the PDF's Author (/T).
+    authorId: getSurveyMarkerAuthorId(surveyMarker),
     // What a PDF viewer's comment list and XFDF show for it (#1712).
     markerLabel: formatSurveyMarkerContents(surveyMarker),
   };

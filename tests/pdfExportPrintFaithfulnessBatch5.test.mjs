@@ -297,8 +297,10 @@ test('the export action owns the single sanitized-redaction notice copy', async 
 test('an exported Survey Marker names its Tag and Entity', async () => {
   const output = await savePDFWithAnnotationsPdfLib(await blankFile(), {}, PAGE_SIZES, null, {
     returnBytes: true,
+    authorNameFor: (mark) => (mark.authorId === 'user-1' ? 'Ana Ruiz' : null),
     surveyMarkers: {
       'marker-1': {
+        userId: 'user-1',
         pageNumber: 1,
         bounds: { x: 20, y: 20, width: 40, height: 30 },
         moduleId: 'module-1',
@@ -314,4 +316,5 @@ test('an exported Survey Marker names its Tag and Entity', async () => {
   const marker = pageAnnotationDicts(pdf).find((dict) => dict.get(PDFName.of('Subtype'))?.asString?.() === '/SurveyMarker');
   assert.ok(marker, 'the Survey Marker is exported');
   assert.equal(textValue(marker, 'Contents'), 'D-1-17 · Entity: 100% Complete');
+  assert.equal(textValue(marker, 'T'), 'Ana Ruiz', 'and whoever placed it');
 });
