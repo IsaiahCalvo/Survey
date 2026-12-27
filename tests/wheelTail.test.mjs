@@ -59,3 +59,39 @@ test('never lasts past three seconds', () => {
   tail.press(1020);
   assert.equal(feed(tail, Array.from({ length: 240 }, (_, i) => 3 - (i % 2)), 1030).at(-1), false);
 });
+
+// A redraw of a large plan holds the page up, and the wheel events with it. That gap is not a rest.
+test('a page too busy to answer does not end the swipe; a real rest does', async (t) => {
+  let now = 1000;
+  let onWheel = null;
+  let beat = null;
+  t.mock.method(performance, 'now', () => now);
+  t.mock.method(globalThis, 'setInterval', (fn) => { beat = fn; return 1; });
+  t.mock.method(globalThis, 'clearInterval', () => { beat = null; });
+  globalThis.window = { addEventListener: (type, fn) => { if (type === 'wheel') onWheel = fn; } };
+  t.after(() => { delete globalThis.window; });
+  const { dropSwipe } = await import('../src/utils/wheelTail.js?busy');
+  const wheel = (deltaY) => {
+    let dropped = false;
+    onWheel({ deltaX: 0, deltaY, cancelable: true, preventDefault() {}, stopImmediatePropagation() { dropped = true; } });
+    return dropped;
+  };
+  const idle = (ms) => { for (let at = 0; at < ms; at += 25) { now += 25; beat?.(); } };
+  const scroller = { style: { overflow: 'auto' } };
+
+  assert.equal(wheel(30), false);
+  now += 300; // busy: no beat could run
+  dropSwipe(scroller);
+  assert.equal(scroller.style.overflow, 'hidden');
+  assert.equal(wheel(28), true);
+  now += 700;
+  assert.equal(wheel(26), true);
+
+  idle(300);
+  assert.equal(scroller.style.overflow, 'auto');
+  assert.equal(wheel(20), false);
+
+  idle(300);
+  dropSwipe(scroller);
+  assert.equal(wheel(20), false);
+});
