@@ -30383,13 +30383,20 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
   // (Ctrl/Cmd+Plus/Minus are intercepted by electron-main.js to prevent UI zoom)
   useEffect(() => {
     const handlePdfZoom = (e) => {
+      // Every open tab hears this: only the one on screen zooms.
+      if (isInTabBehind(pdfjsWrapperRef.current)) return;
       const { direction } = e.detail || {};
       if (direction === 'in') zoomIn();
       else if (direction === 'out') zoomOut();
       // KAL-444: Cmd/Ctrl+0 is Fit page, as it is in the browser build's key
       // handler above (0 / 1 / 2 = fit page / width / height). The desktop
       // app's version of the key used to reset to the default zoom instead.
-      else if (direction === 'reset') zoomControllerRef.current?.setMode(ZOOM_MODES.FIT_PAGE);
+      else if (direction === 'reset') {
+        // The same fit as that key and the Page fit button: the bare controller
+        // left out the room round the page and cut its foot off.
+        if (handleZoomModeSelectRef.current) handleZoomModeSelectRef.current(ZOOM_MODES.FIT_PAGE);
+        else zoomControllerRef.current?.setMode(ZOOM_MODES.FIT_PAGE);
+      }
     };
     window.addEventListener('pdf-zoom', handlePdfZoom);
     return () => window.removeEventListener('pdf-zoom', handlePdfZoom);
