@@ -139,3 +139,9 @@ test('the composer saves once and only with a status the pin kind takes (Bugbot 
   assert.match(src, /status: kind === 'comment' \? null : shownStatus/);
   assert.match(src, /<StatusPill kind=\{kind\} status=\{shownStatus\}/);
 });
+
+test('a dragged pin keeps its tip where it was under the pointer, it does not jump to it', () => {
+  const src = readFileSync(new URL('../src/components/pins/PagePinsLayer.jsx', import.meta.url), 'utf8');
+  assert.match(src, /const grab = \{ x: box\.left - e\.clientX, y: box\.bottom - e\.clientY \};/);
+  assert.match(src, /pointAt\(ev\.clientX \+ grab\.x, ev\.clientY \+ grab\.y\)/);
+});

@@ -755,7 +755,11 @@ export default function PagePinsHost({
             const noun = PIN_KIND_LABELS[openPin.kind];
             askConfirm({
               title: `Delete this ${noun}?`,
-              message: 'This is a permanent action and cannot be undone.',
+              // Deleting the pin leaves the project's own row (migration
+              // 20261224080000: only the project owner removes rows), so say so.
+              message: openPin.kind === 'comment'
+                ? 'This is a permanent action and cannot be undone.'
+                : `The pin is removed for good. In a project, the ${noun} stays in the project’s ${noun}s list.`,
               confirmLabel: `Delete ${noun.toLowerCase()}`,
               danger: true,
             }).then(async (confirmed) => {
