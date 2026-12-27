@@ -458,11 +458,11 @@ async function claimSignIn(ctx) {
     .select('code_hash, account_email, refresh_token_enc, scopes, attempts, expires_at')
     .eq('user_id', ctx.user.id).eq('provider', provider).maybeSingle();
   if (!row || new Date(row.expires_at).getTime() <= Date.now()) {
-    throw new SyncError(`That ${who} sign-in ran out. Press Connect ${who} again.`, 410, 'claim_expired');
+    throw new SyncError(`That ${who} sign-in ran out. Sign in to ${who} again.`, 410, 'claim_expired');
   }
   if (Number(row.attempts) >= CLAIM_MAX_TRIES) {
     await pending();
-    throw new SyncError(`Too many wrong codes. Press Connect ${who} again.`, 429, 'claim_locked');
+    throw new SyncError(`Too many wrong codes. Sign in to ${who} again.`, 429, 'claim_locked');
   }
   if (!secretsMatch(await claimCodeHash(ctx.env, ctx.body.code), row.code_hash)) {
     await ctx.service.from('sheet_sync_pending_connections').update({ attempts: Number(row.attempts) + 1 })
