@@ -119,11 +119,12 @@ test('export-filters is a rollout flag with a migration row', () => {
   assert.match(sql, /'export-filters'/);
 });
 
-test("the PDF's own links are nobody's marks: not counted, and always kept", () => {
+test("the PDF's own links and form answers are nobody's marks: not counted, and always kept", () => {
   const link = { id: 'l', isPdfImported: true, pdfAnnotationType: 'Link', data: { markupType: 'link' } };
-  const annotationsByPage = { 1: { objects: [{ id: 'a', meta: { authorId: 'u1' } }] }, 6: { objects: [link] } };
+  const answer = { id: 'f', type: 'form-field', meta: { authorId: 'u1' }, data: { type: 'form-field' } };
+  const annotationsByPage = { 1: { objects: [{ id: 'a', meta: { authorId: 'u1' } }] }, 6: { objects: [link, answer] } };
   assert.deepEqual(exportAuthors({ annotationsByPage }), [{ id: 'u1', count: 1 }]);
   assert.deepEqual(exportLayers({ annotationsByPage }, layerState).map((l) => l.count), [1]);
   assert.deepEqual(pagesWithMarks({ annotationsByPage }), [1]);
-  assert.deepEqual(applyExportFilter({ annotationsByPage }, { authors: [] }, layerState).annotationsByPage[6].objects, [link]);
+  assert.deepEqual(applyExportFilter({ annotationsByPage }, { authors: [] }, layerState).annotationsByPage[6].objects, [link, answer]);
 });

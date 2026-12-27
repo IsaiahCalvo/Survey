@@ -25991,7 +25991,13 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
     const api = window.electronAPI;
     try {
       let redactionsSanitizedForExport = 0;
-      const defaultName = (pdfDisplayNameRef.current || 'document').replace(/\.pdf$/i, '') + '-annotated.pdf';
+      // One with no marks is the PDF as it was brought: "Plan A.pdf".
+      const { exportFileName, pagesWithMarks } = await import('./utils/exportPdfModes.js');
+      const hasMarks = pagesWithMarks({
+        annotationsByPage: withoutHiddenLayers(annotationsByPage, hiddenLayerIds),
+        surveyMarkers: exportableSurveyMarkers,
+      }).length > 0;
+      const defaultName = exportFileName(pdfDisplayNameRef.current, hasMarks ? 'annotated' : 'plain');
       const annotationCounts = summarizeAnnotationCountsForSaveExport(annotationsByPage, callouts, surveyMarkers);
       console.log('[PDFSaveExport] action start ' + JSON.stringify({
         actionType: 'pdf-export',
@@ -26222,6 +26228,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
     try {
       const source = await getExportSourcePdf();
       let bytes;
+      let marksKept = {};
       if (mode === 'plain') {
         bytes = await bytesKit.stripMarkupAnnotations(source, { pageTransformations, annotationsByPage });
       } else if (mode === 'flattened') {
@@ -26239,6 +26246,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
           hiddenLayerIds,
           normalizeSurveyMarkerColor,
         }));
+        marksKept = flattenedMarks;
         const payload = buildPrintableRegularAnnotationPayload({ ...flattenedMarks, spaces });
         bytes = await savePDFWithFlattenedRegularAnnotationsForPrint(source, payload.annotationsByPage, pageSizes, {
           returnBytes: true,
@@ -26261,6 +26269,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
           callouts: calloutsWithoutHiddenLayers(callouts, hiddenLayerIds),
           surveyMarkers: exportableSurveyMarkers,
         });
+        marksKept = marks;
         bytes = await savePDFWithAnnotationsPdfLib(
           source,
           marks.annotationsByPage,
@@ -26286,7 +26295,8 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
       // Restrict editing (Nightly 'restrict-editing'): opens freely, changes need the password.
       let editPassword = null;
       if (restrict) ({ bytes, password: editPassword } = await (await import('./utils/restrictPdfEditing.js')).restrictPdfEditing(bytes));
-      const fileName = modes.exportFileName(pdfDisplayNameRef.current || pdfFile.name, mode, picked.pages);
+      const hasMarks = modes.pagesWithMarks(marksKept).some((page) => !picked.pages || picked.pages.includes(page));
+      const fileName = modes.exportFileName(pdfDisplayNameRef.current || pdfFile.name, hasMarks ? mode : 'plain', picked.pages);
       // deliver:false hands the bytes back (OneDrive save-back) instead of saving them.
       if (!deliver) return { ok: true, bytes, fileName };
       const outcome = await bytesKit.deliverPdf(bytes, fileName, { title: 'Export PDF' });

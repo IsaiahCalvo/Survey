@@ -44,11 +44,11 @@ export function parsePageList(text, numPages) {
   return { pages: [...set].sort((x, y) => x - y) };
 }
 
-/** A link the PDF came with: nobody's mark, nothing to see. */
-export const isPdfsOwnLink = (object) => Boolean(object?.isPdfImported)
-  && (object.pdfAnnotationType === 'Link' || object.data?.pdfAnnotationType === 'Link' || object.data?.markupType === 'link');
+/** Part of the drawing, nobody's mark: a link the PDF came with, or an answer in one of its form fields. */
+export const isDrawingsOwn = (object) => object?.data?.type === 'form-field' || (Boolean(object?.isPdfImported)
+  && (object.pdfAnnotationType === 'Link' || object.data?.pdfAnnotationType === 'Link' || object.data?.markupType === 'link'));
 
-const hasObjects = (pageData) => Array.isArray(pageData?.objects) && pageData.objects.some((object) => !isPdfsOwnLink(object));
+const hasObjects = (pageData) => Array.isArray(pageData?.objects) && pageData.objects.some((object) => !isDrawingsOwn(object));
 
 /** Pages (1-based) that carry any Survey mark: shapes, callouts or Survey Markers. */
 export function pagesWithMarks({ annotationsByPage = {}, callouts = [], surveyMarkers = {} } = {}) {
