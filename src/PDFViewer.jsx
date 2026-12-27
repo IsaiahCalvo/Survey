@@ -16189,7 +16189,8 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
     const steps = needsBaseBytes
       ? operations.map((step) => (step.type === 'restore' && !step.entry?.blank ? { ...step, baseBytes: baseBytes.slice(0) } : step))
       : operations;
-    const built = await mutatePdfPagesOffThread(() => baseBytes.slice(0), steps);
+    const { withoutDeletedPages } = await import('./utils/exportPdfBytes.js');
+    const built = await withoutDeletedPages(await mutatePdfPagesOffThread(() => baseBytes.slice(0), steps));
     const rebuilt = new File([built], file?.name || 'document.pdf', { type: 'application/pdf' });
     // The review package must say this PDF is not the stored file (r3b #5).
     rebuiltExportSources.add(rebuilt);

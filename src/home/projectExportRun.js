@@ -104,7 +104,25 @@ async function pagesAsShown(records, bytes) {
   const { operations } = pageRecordsToOperations(pages, baseCount);
   const steps = operations.map((step) => (step.type === 'restore' && !step.entry?.blank ? { ...step, baseBytes: buffer() } : step));
   const { mutatePdfPagesOffThread } = await import('../utils/pdfPageMutationOffThread.js');
-  return new Uint8Array(await mutatePdfPagesOffThread(buffer, steps));
+  const { withoutDeletedPages } = await import('../utils/exportPdfBytes.js');
+  return new Uint8Array(await withoutDeletedPages(await mutatePdfPagesOffThread(buffer, steps)));
+}
+
+/**
+ * A stored PDF and an open annotation document as the viewer shows them, for
+ * the job file: page changes made, marks on a hidden layer left out.
+ */
+export async function shownForExport(handle, pdf) {
+  const [{ LAYERS_META_KEY, hiddenLayerIdSet, withoutHiddenLayers }, { PAGE_RECORDS_META_KEY }] = await Promise.all([
+    import('../utils/layers.js'),
+    import('../utils/pageRecords.js'),
+  ]);
+  const bytes = await bytesOf(pdf);
+  const shown = await pagesAsShown(handle.getMeta(PAGE_RECORDS_META_KEY), bytes);
+  return {
+    pdf: shown === bytes ? pdf : new Blob([shown], { type: 'application/pdf' }),
+    annotationsByPage: withoutHiddenLayers(handle.getByPage(), hiddenLayerIdSet(handle.getMeta(LAYERS_META_KEY))),
+  };
 }
 
 /** The same from a copy of the marks already read (`doc` is changed, never written back). */

@@ -334,6 +334,22 @@ export function dropUnreachableObjects(doc) {
   return dropped;
 }
 
+// Pages the file still holds but no longer shows: ones deleted in Survey.
+const orphanPageRefs = (doc) => {
+  const shown = new Set(doc.getPages().map((page) => page.ref.toString()));
+  return doc.context.enumerateIndirectObjects()
+    .filter(([ref, obj]) => obj instanceof PDFDict && obj.get(PDFName.of('Type')) === PDFName.of('Page') && !shown.has(ref.toString()))
+    .map(([ref]) => ref.toString());
+};
+
+/** The same file without the pages that were deleted from it, or `src` when it holds none. */
+export async function withoutDeletedPages(src) {
+  const bytes = await toBytes(src);
+  const doc = await PDFDocument.load(bytes, { ignoreEncryption: true, updateMetadata: false });
+  if (!orphanPageRefs(doc).length) return src;
+  return keepOnlyPages(bytes, doc.getPageIndices().map((index) => index + 1));
+}
+
 /**
  * Keeps only these pages (1-based), in page order. Survey's hidden layer
  * state and page mirror record follow the pages to their new numbers. The cut
@@ -345,7 +361,7 @@ export async function keepOnlyPages(src, pages) {
   const doc = await PDFDocument.load(await toBytes(src), { ignoreEncryption: true, updateMetadata: false });
   const keep = new Set(pages);
   const allPages = doc.getPages();
-  const cut = new Set(allPages.filter((_, i) => !keep.has(i + 1)).map((page) => page.ref.toString()));
+  const cut = new Set([...allPages.filter((_, i) => !keep.has(i + 1)).map((page) => page.ref.toString()), ...orphanPageRefs(doc)]);
   const isCut = (ref) => ref instanceof PDFRef && cut.has(ref.toString());
   if (cut.size) {
     const namedDests = collectNamedDests(doc);
