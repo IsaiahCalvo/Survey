@@ -30,7 +30,7 @@
 }
 .project-settings-field input { height: 32px; padding: 0 10px; }
 .project-settings-field textarea { resize: vertical; min-height: 64px; }
-.project-settings-field input:disabled, .project-settings-field textarea:disabled { color: var(--text-2); }
+.project-settings-field input:disabled, .project-settings-field textarea:disabled { color: var(--text-2); border-color: var(--border); resize: none; cursor: not-allowed; }
 
 .project-settings-access { border: 0; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; min-width: 0; }
 .project-settings-access legend { padding: 0; margin-bottom: 6px; }

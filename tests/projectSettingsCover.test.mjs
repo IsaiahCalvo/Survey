@@ -23,3 +23,12 @@ test('a file that does not open as a picture is refused by name, and the cover s
   assert.match(pick, /if \(!\(await opensAsPicture\(f\)\)\) \{\s*setError\(`"\$\{f\.name\}" could not be opened as a picture\./);
   assert.ok(pick.indexOf('opensAsPicture') < pick.indexOf('setCoverFile'));
 });
+
+test('a long name or description stays beside the cover in the project header', () => {
+  const css = readFileSync(new URL('../src/home/hub.css', import.meta.url), 'utf8');
+  assert.match(css, /\.projects-open-head > \.project-cover-thumb \+ :has\(> \.hub-title-field\) \{ max-width: calc\(100% - 58px\); \}/);
+});
+
+test('someone who can only read the settings gets Close, not Cancel', () => {
+  assert.match(jsx, /\{canEdit \? 'Cancel' : 'Close'\}/);
+});

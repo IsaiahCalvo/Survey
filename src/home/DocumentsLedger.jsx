@@ -253,7 +253,7 @@ const homeSortKeys = () => homeSortOptions().map(([key]) => key);
 
 /* Nightly offline-docs: a small mark beside the name of a document kept on
    this device (Drawboard shows a downloaded badge the same way). */
-function OfflineBadge({ leading = false }) {
+export function OfflineBadge({ leading = false }) {
   const tip = useTooltip();
   return (
     <span
@@ -270,7 +270,7 @@ function OfflineBadge({ leading = false }) {
 
 /* A locked document says so in its row, and its label too: locking one used to
    change nothing on Home but a word in the row's menu. */
-function LockedBadge({ note = '', leading = false }) {
+export function LockedBadge({ note = '', leading = false }) {
   const tip = useTooltip();
   const words = note ? `Locked: ${note}` : 'Locked';
   return (
@@ -567,10 +567,11 @@ export default function DocumentsLedger({
       userId: user?.id || null,
       views: sharedViewsOn ? ['all', 'shared-by-me', 'shared-with-me'] : [],
       counts: viewCounts,
+      hubCounts: homeViewCounts(documents, { userId: user?.id || null }),
       tags: tagsReady ? tagRows : null,
       tagsKnown: homeExtras.tagsKnown,
     });
-  }, [sharedViewsOn, tagsReady, user?.id, viewCounts, tagRows, homeExtras.tagsKnown]);
+  }, [sharedViewsOn, tagsReady, user?.id, viewCounts, documents, tagRows, homeExtras.tagsKnown]);
   const pickHomeView = (next) => { setHomeView(next); setTagFilters([]); };
   // #2394: a label shows every document with it, so picking one leaves the
   // shared views for All (only the label shows as picked, and nothing else

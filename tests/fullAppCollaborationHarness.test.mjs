@@ -159,6 +159,8 @@ test('role change uses the menu already opened by Change role and stays inside t
   const modal = readFileSync(new URL('../src/home/ManageTeamModal.jsx', import.meta.url), 'utf8');
   assert.match(modal, /data-kal31-project-member=\{m\.userId \|\| m\.id\}/);
   assert.match(modal, /data-kal31-role-menu="true"/);
+  // Fixed to the window at its button: the scrolling list cut its last rows off.
+  assert.match(modal, /<RoleCard data-kal31-role-menu="true">/);
   assert.match(modal, /data-kal31-role-option=\{r\.toLowerCase\(\)\}/);
   assert.match(runtime, /editRow\.locator\('\[data-kal31-role-menu="true"\]'\)/);
   assert.match(runtime, /roleMenu\.locator\(`\[data-kal31-role-option="\$\{role\.toLowerCase\(\)\}"\]`\)/);
