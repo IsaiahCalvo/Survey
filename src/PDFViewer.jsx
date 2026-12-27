@@ -1,6 +1,6 @@
 import { checkCounterSeriesEdit } from './utils/counterSeriesActions.js';
 import { exportFailureMessage } from './utils/exportFailureMessage.js';
-import { PRINT_DOCUMENT_EVENT } from './utils/exportPdfModes.js';
+import { PRINT_DOCUMENT_EVENT, redactionOutlinesToast } from './utils/exportPdfModes.js';
 import { UNREADABLE_PDF_ERROR } from './home/pdfPickCheck.js';
 import { createTemplateCloudIdTracker } from './utils/cloudTemplateId.js';
 // PDFViewer — the document viewer (pdf.js canvas, annotation overlays,
@@ -26082,7 +26082,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
         // Keep success feedback non-blocking; the output path is preserved in
         // the [PDFSaveExport] action-complete diagnostic above.
         if (redactionsSanitizedForExport > 0) {
-          showToast(`${redactionsSanitizedForExport} redaction marks were exported as outlines without their replacement text`, 'info');
+          showToast(redactionOutlinesToast(redactionsSanitizedForExport), 'info');
         }
       } else {
         // Browser build: no Electron bridge — deliver the same bytes through
@@ -26109,7 +26109,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
           embeddedPdfNativeAnnotationHandling: 'preserve-unedited-native-annots-skip-unedited-imported-copies-export-edited-imported-copies'
         }));
         if (redactionsSanitizedForExport > 0) {
-          showToast(`${redactionsSanitizedForExport} redaction marks were exported as outlines without their replacement text`, 'info');
+          showToast(redactionOutlinesToast(redactionsSanitizedForExport, defaultName), 'info');
         } else {
           // A browser download starts silently (first-run walk 2026-10-21),
           // so say where the file went.
@@ -26312,7 +26312,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
       if (editPassword) {
         (await import('./utils/restrictPdfEditing.js')).showRestrictedExportToast(fileName, editPassword);
       } else if (redactionsSanitized > 0) {
-        showToast(`${redactionsSanitized} redaction marks were exported as outlines without their replacement text`, 'info');
+        showToast(redactionOutlinesToast(redactionsSanitized, fileName), 'info');
       } else {
         showToast(`Exported ${fileName}`, 'success');
       }

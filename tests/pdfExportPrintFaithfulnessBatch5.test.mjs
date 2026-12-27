@@ -288,7 +288,10 @@ test('counter number fallback paints in print content and exported appearance', 
 test('the export action owns the single sanitized-redaction notice copy', async () => {
   const viewer = await readFile(new URL('../src/PDFViewer.jsx', import.meta.url), 'utf8');
   assert.match(viewer, /onRedactionsSanitized: \(count\) => \{ redactionsSanitizedForExport = count; \}/);
-  assert.match(viewer, /redaction marks were exported as outlines without their replacement text/);
+  assert.equal(viewer.match(/showToast\(redactionOutlinesToast\(/g)?.length, 3);
+  const { redactionOutlinesToast } = await import('../src/utils/exportPdfModes.js');
+  assert.equal(redactionOutlinesToast(1, 'A-annotated.pdf'), 'Exported A-annotated.pdf. 1 redaction mark was exported as an outline without its replacement text.');
+  assert.match(redactionOutlinesToast(2), /^2 redaction marks were exported/);
 });
 
 // r5a #5 (2026-11-24): an exported Survey Marker carried no words, so a PDF

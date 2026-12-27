@@ -97,3 +97,11 @@ export function exportFileName(name, mode, pages = null) {
   }
   return `${base}${mode === 'plain' ? '' : '-annotated'}${range}.pdf`;
 }
+
+/** The toast after an export whose redaction marks could only go out as outlines. */
+export function redactionOutlinesToast(count, fileName) {
+  const words = count === 1
+    ? '1 redaction mark was exported as an outline without its replacement text.'
+    : `${count} redaction marks were exported as outlines without their replacement text.`;
+  return fileName ? `Exported ${fileName}. ${words}` : words;
+}
