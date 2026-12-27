@@ -2671,7 +2671,7 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
     const results = [];
     if (user?.id && !user.is_anonymous) await makeRoomForJob(walk, pick.here);
     for (const part of walk.parts) results.push(await sendOneJob({ walk: part, ...pick }));
-    return joinJobResults(results);
+    return { ...joinJobResults(results), alreadyHere: results.flatMap((result) => result.alreadyHere || []) };
   };
   const sendOneJob = async ({ walk, template, categoryFor, links = [], project = jobTargetProject, direct = false, here = null }) => {
     if (!user?.id || user.is_anonymous) throw new Error('Sign in to import a job file.');
@@ -2707,6 +2707,7 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
       read: walk.readPhoto,
     });
     // Plot's own sheet kinds, not the ones its letters mean elsewhere (B01 is a floor plan).
+    const alreadyHere = [];
     const kinds = [];
     const saveKind = (documentId, floor, replacedId = null) => {
       if (walk.source === 'Plot') kinds.push(savePlotSheetKind(supabase, { documentId, replacedId, label: floor.name }).catch(() => {}));
@@ -2742,6 +2743,8 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
         });
         if (why && (!doc || outcome === 'failed')) throw new Error(why);
         if (!doc || outcome === 'failed' || outcome === 'skipped') return null;
+        // The very same PDF is already here: that document is used, not a second copy.
+        if (!replaced && file.createdNew === false) alreadyHere.push(doc.name || file.name);
         saveKind(doc.id, floor, replaced?.id);
         return doc;
       },
@@ -2759,6 +2762,7 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
     return {
       ...result,
       source: walk.source || null,
+      alreadyHere,
       ...(media.photos ? { photos: media.photos } : {}),
       ...(linkOutcome ? { links: linkOutcome } : {}),
     };

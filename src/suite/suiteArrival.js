@@ -153,7 +153,14 @@ export function arrivalWords(result, { template = null, isWalk = true } = {}) {
   if (added && updated) said.push(`${count(added, 'device')} added and ${updated} updated${withTemplate}.`);
   else if (added) said.push(`${count(added, 'device')} added${withTemplate}.`);
   else if (updated) said.push(`${count(updated, 'device')} updated${withTemplate}.`);
-  else said.push(`${count(result.documents?.length || 0, 'drawing')} added.`);
+  else {
+    // The same PDF is not put in twice. Said by name, or the person looks for
+    // a new document that was never made.
+    const here = result.alreadyHere || [];
+    const fresh = Math.max(0, (result.documents?.length || 0) - here.length);
+    if (fresh || !here.length) said.push(`${count(fresh, 'drawing')} added.`);
+    if (here.length) said.push(here.length === 1 ? `${here[0]} is already in Survey.` : `${here.length} drawings are already in Survey.`);
+  }
   if (waiting) said.push(`${count(waiting, 'device waits', 'devices wait')} for a Category.`);
   const gone = result.gone || [];
   if (gone.length) {

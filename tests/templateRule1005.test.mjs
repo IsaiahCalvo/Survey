@@ -165,6 +165,10 @@ test('what an import says', () => {
   assert.equal(words({ added: 1, templateNotLinked: true }, { template: { name: 'Security', sharedFrom: { ownerName: 'Lead' } } }),
     '1 device added with the Security template. Other people here can’t open these devices until Lead opens this drawing.');
   assert.equal(arrivalWords({ added: 14, documents: [] }, security).tone, 'success');
+  // A PDF that is already in Survey is not put in twice, and is not called added.
+  assert.equal(words({}, {}), '1 drawing added.');
+  assert.equal(words({ alreadyHere: ['A101.pdf'] }, {}), 'A101.pdf is already in Survey.');
+  assert.equal(words({ documents: [{}, {}, {}], alreadyHere: ['A101.pdf', 'A102.pdf'] }, {}), '1 drawing added. 2 drawings are already in Survey.');
   assert.equal(arrivalDocument({ documents: [{ documentId: 'cover', added: 0, updated: 0 }, { documentId: 'plan', added: 6, updated: 0 }] }), 'plan');
 });
 
