@@ -464,3 +464,11 @@ test('a saved bar keeps what a plain pin names, on the device and in a file', ()
   const file = serializePresetBar(store.getState().presetBars[0]);
   assert.deepEqual(parsePresetBar(file).pins[0].ref, { categoryId: 'cam', name: 'Camera' });
 }));
+
+test('the unpin cross covers the width figure and stays whole (KAL-1018)', () => {
+  const css = readFileSync(new URL('../src/components/PinnedToolsDock.css', import.meta.url), 'utf8');
+  const rule = css.match(/\n\.pinned-dock__remove \{([^}]*)\}/)[1];
+  assert.match(rule, /z-index: 2;/);
+  assert.match(rule, /top: 0;\s*right: 0;/);
+  assert.match(css, /\.is-phone \.pinned-dock__remove \{ width: 18px; height: 18px; \}/);
+});
