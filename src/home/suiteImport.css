@@ -16,7 +16,7 @@
 .suite-import-results .suite-import-list { padding: 2px 3px; }
 .suite-import-list li { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 6px 12px; padding: 6px 0; }
 .suite-import-list li + li { border-top: 1px solid var(--border); }
-.suite-import-list li > span { min-width: 0; color: var(--text-1); font-weight: 600; overflow-wrap: anywhere; }
+.suite-import-list li > span { flex: 1 1 96px; min-width: 0; color: var(--text-1); font-weight: 600; overflow-wrap: anywhere; }
 .suite-import-list li small, .suite-import small { display: block; color: var(--text-3); font-size: 12px; font-weight: 400; }
 .suite-import p.suite-import-note { margin-top: 6px; color: var(--text-3); }
 .suite-import-link { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: stretch; gap: 6px; margin-top: 10px; }
