@@ -2271,6 +2271,7 @@ const SurveySpacesRail = ({
                     <TypedAnswerInput
                       phone
                       item={item}
+                      disabled={canEditSurveyMarkers === false}
                       value={response}
                       media={lineMediaProps(annotationId)}
                       onCommit={(v) => applyChecklistResponseSelection(annotationId, markerModuleId, category, surveyMarker.name || '', item.id, v)}
@@ -2279,6 +2280,7 @@ const SurveySpacesRail = ({
                     <ChoiceSelect
                       phone
                       item={item}
+                      disabled={canEditSurveyMarkers === false}
                       set={answerSetFor(selectedTemplate)}
                       value={response}
                       onCommit={(v) => applyChecklistResponseSelection(annotationId, markerModuleId, category, surveyMarker.name || '', item.id, v)}
@@ -4414,6 +4416,7 @@ const SurveySpacesRail = ({
                                                         {itemKind(item) !== 'choice' ? (
                                                           <TypedAnswerInput
                                                             item={item}
+                                                            disabled={canEditSurveyMarkers === false}
                                                             value={isSelected}
                                                             media={lineMediaProps(annotationId)}
                                                             onCommit={(v) => applyChecklistResponseSelection(annotationId, selectedModuleId, category, surveyMarker.name || '', item.id, v)}
@@ -4421,6 +4424,7 @@ const SurveySpacesRail = ({
                                                         ) : answerSetFor(selectedTemplate).length > CHOICE_BUTTONS_MAX ? (
                                                           <ChoiceSelect
                                                             item={item}
+                                                            disabled={canEditSurveyMarkers === false}
                                                             set={answerSetFor(selectedTemplate)}
                                                             value={isSelected}
                                                             onCommit={(v) => applyChecklistResponseSelection(annotationId, selectedModuleId, category, surveyMarker.name || '', item.id, v)}

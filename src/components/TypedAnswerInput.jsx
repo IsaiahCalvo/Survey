@@ -137,7 +137,7 @@ const TONE_CLASS = { good: 'is-yes', bad: 'is-no', neutral: 'is-na' };
 
 export const CHOICE_BUTTONS_MAX = 6;
 
-export function ChoiceSelect({ item, set, value, onCommit, phone = false }) {
+export function ChoiceSelect({ item, set, value, onCommit, phone = false, disabled = false }) {
   const saved = value == null ? '' : String(value);
   const picked = set.find((a) => sameAnswer(a.value, saved));
   if (!phone) {
@@ -147,6 +147,7 @@ export function ChoiceSelect({ item, set, value, onCommit, phone = false }) {
           look="pill"
           width="120px"
           label={`${item?.text || 'Checklist'} answer`}
+          disabled={disabled}
           value={picked ? picked.value : ''}
           options={[{ value: '', label: '–' }, ...set.map((a) => ({ value: a.value, label: a.value }))]}
           onChange={(next) => { if (next !== saved) onCommit(next); }}
@@ -157,6 +158,7 @@ export function ChoiceSelect({ item, set, value, onCommit, phone = false }) {
   return (
     <select
       aria-label={`${item?.text || 'Checklist'} answer`}
+      disabled={disabled}
       value={picked ? picked.value : ''}
       onClick={stop}
       onChange={(e) => { if (e.target.value !== saved) onCommit(e.target.value); }}
@@ -232,7 +234,7 @@ function CountAnswer({ item, saved, onCommit, phone }) {
   );
 }
 
-export default function TypedAnswerInput({ item, value, onCommit, className, phone = false, media = null }) {
+export default function TypedAnswerInput({ item, value, onCommit, className, phone = false, media = null, disabled = false }) {
   const saved = value == null ? '' : String(value);
   const kind = itemKind(item);
   let control;
@@ -263,7 +265,11 @@ export default function TypedAnswerInput({ item, value, onCommit, className, pho
   }
   return (
     <span className={className} style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}>
-      {control}
+      {/* Someone who can only look: nothing here takes an answer it would then
+          drop. Photos and signatures carry their own rule, so they still open. */}
+      {disabled && kind !== 'photo' && kind !== 'signature'
+        ? <fieldset disabled style={{ display: 'contents' }}>{control}</fieldset>
+        : control}
       {kind === 'number' && item?.unit ? <span style={{ fontSize: phone ? 13 : 'var(--sv-small-type)', color: 'var(--text-3)' }}>{item.unit}</span> : null}
     </span>
   );
