@@ -1,0 +1,58 @@
+# Share, Export PDF: the file reaches the phone's share sheet under its own
+# name, and Save to Files keeps it. The run then opens the kept file.
+appId: host.exp.Exponent
+name: 1-export
+---
+- runFlow: parts/open.yaml
+- takeScreenshot: 1-document
+- tapOn: "Share or export"
+- extendedWaitUntil:
+    visible: "Export PDF.*"
+    timeout: 15000
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: 1-share-menu
+- tapOn: "Export PDF.*"
+- extendedWaitUntil:
+    visible: "Restrict editing"
+    timeout: 20000
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: 1-export-window
+- tapOn:
+    text: "^Export$"
+    index: 0
+- extendedWaitUntil:
+    visible: ".*(Save to Files|AirDrop|Copy|Print|Options).*"
+    timeout: 90000
+- waitForAnimationToEnd:
+    timeout: 4000
+- takeScreenshot: 1-share-sheet
+- assertVisible: ".*clickable-link-test.*"
+- repeat:
+    times: 3
+    while:
+      notVisible: "Save to Files"
+    commands:
+      - swipe:
+          start: 50%,85%
+          end: 50%,40%
+- tapOn: "Save to Files"
+- extendedWaitUntil:
+    visible: "Save|On My iPhone"
+    timeout: 60000
+- waitForAnimationToEnd:
+    timeout: 4000
+- takeScreenshot: 1-files
+- tapOn:
+    text: "On My iPhone"
+    optional: true
+- tapOn:
+    text: "^Save$"
+- extendedWaitUntil:
+    visible: "Share or export"
+    timeout: 60000
+- waitForAnimationToEnd:
+    timeout: 4000
+- takeScreenshot: 1-after
+- assertVisible: ".*claude.com.*"

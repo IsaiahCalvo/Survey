@@ -57,6 +57,7 @@ test('the page reads what the shell can do, and an older shell reads as nothing'
     oauthSession: true,
     oauthRedirectTo: EXPO_GO_CAPS.oauthRedirectTo,
     googleIdToken: false,
+    consentPages: false,
   });
   const blankReturn = nativeShellAuth(fakeWindow({ caps: { oauthSession: true, oauthRedirectTo: ' ' } }).win);
   assert.equal(blankReturn.oauthSession, false, 'no return address, no sheet');

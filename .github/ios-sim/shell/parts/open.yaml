@@ -1,0 +1,28 @@
+# The phone app with its test document open.
+appId: host.exp.Exponent
+---
+- openLink: exp://127.0.0.1:8081
+- runFlow:
+    when:
+      visible: "Open"
+    commands:
+      - tapOn: "Open"
+- extendedWaitUntil:
+    visible: "Share or export"
+    timeout: 120000
+    optional: true
+- runFlow:
+    when:
+      notVisible: "Share or export"
+    commands:
+      - takeScreenshot: open-slow
+      - stopApp
+      - openLink: exp://127.0.0.1:8081
+      - extendedWaitUntil:
+          visible: "Share or export"
+          timeout: 180000
+- extendedWaitUntil:
+    visible: ".*claude.com.*"
+    timeout: 60000
+- waitForAnimationToEnd:
+    timeout: 3000

@@ -1,0 +1,159 @@
+name: Phone app in Expo Go
+
+# KAL-1018: runs this commit's phone app (mobile-expo) in Expo Go on an iPhone
+# simulator, over this commit's web app, and checks what only a real iPhone web
+# view shows: an exported file reaching the share sheet and Files whole, a link
+# opening over the drawing, the photo library, sound, and coming back after the
+# phone ended the page.
+#
+# To run it: add the label `phone-shell` to a pull request (again on each push
+# while the label is on), or Actions > Phone app in Expo Go > Run workflow.
+# No account and no live database is used. The repository is public, so
+# GitHub's Macs are free.
+on:
+  pull_request:
+    types: [labeled, synchronize]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: phone-shell-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+defaults:
+  run:
+    shell: bash
+
+env:
+  EXPO_GO_VERSION: "58.0.9"
+  EXPO_PUBLIC_SURVEY_URL: http://127.0.0.1:5173/mobile?testPdf=clickable-link-test.pdf&surveyTemplateWorkflowE2E=1&mobileNav=tabs&nativeShell=expo
+  EXPO_NO_METRO_LAZY: "1"
+  EXPO_NO_TELEMETRY: "1"
+  ELECTRON_SKIP_BINARY_DOWNLOAD: "1"
+  PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: "1"
+  MAESTRO_CLI_NO_ANALYTICS: "1"
+  MAESTRO_CLI_ANALYSIS_NOTIFICATION_DISABLED: "true"
+  MAESTRO_DRIVER_STARTUP_TIMEOUT: "240000"
+
+jobs:
+  shell:
+    name: ${{ matrix.code }}
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (contains(github.event.pull_request.labels.*.name, 'phone-shell') &&
+       (github.event.action != 'labeled' || github.event.label.name == 'phone-shell'))
+    runs-on: macos-15
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        code: [this-commit, before]
+    env:
+      DEVELOPER_DIR: /Applications/Xcode_26.3.app/Contents/Developer
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+
+      - name: The app as it was before this change
+        if: matrix.code == 'before'
+        run: |
+          git fetch -q --depth 1 origin ${{ github.event.pull_request.base.sha || 'main' }}
+          rm -rf src mobile-expo && git checkout FETCH_HEAD -- src mobile-expo
+
+      - name: Boot an iPhone
+        run: |
+          OUT="$RUNNER_TEMP/phone-shell"; mkdir -p "$OUT/saved"; echo "OUT=$OUT" >> "$GITHUB_ENV"
+          defaults write com.apple.iphonesimulator ConnectHardwareKeyboard -bool false
+          runtime=$(xcrun simctl list -j runtimes | jq -r '[.runtimes[] | select(.isAvailable and (.identifier | test("iOS")))] | sort_by(.version | split(".") | map(tonumber)) | last | .identifier')
+          UDID=$(xcrun simctl create phone-shell "iPhone 16" "$runtime")
+          echo "UDID=$UDID" >> "$GITHUB_ENV"
+          echo "iPhone 16 on $runtime" | tee "$OUT/device.txt"
+          xcrun simctl boot "$UDID"
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "24"
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            mobile-expo/package-lock.json
+
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Install
+        run: |
+          (cd mobile-expo && npm ci --no-audit --no-fund) > "$OUT/npm-shell.log" 2>&1 &
+          npm install --include=optional --no-audit --no-fund > "$OUT/npm-web.log" 2>&1
+          wait %1
+          curl -fsSL https://get.maestro.mobile.dev | bash > "$OUT/maestro-install.log" 2>&1
+          echo "$HOME/.maestro/bin" >> "$GITHUB_PATH"
+
+      - name: Start the web app and the phone app's bundler
+        run: |
+          MEASURE_LOG="$OUT/measure.jsonl" nohup npx vite --config .github/ios-sim/vite.config.mjs --host 127.0.0.1 --port 5173 --strictPort > "$OUT/vite.log" 2>&1 &
+          nohup node .github/ios-sim/shell/switches.mjs > "$OUT/switches.log" 2>&1 &
+          cd mobile-expo
+          # With an Expo project id the bundler tries to sign what it sends and
+          # has no certificate here.
+          jq 'del(.expo.extra.eas.projectId, .expo.updates, .expo.owner)' app.json > app.tmp && mv app.tmp app.json
+          CI=1 nohup npx expo start --go --offline --no-dev --minify --port 8082 > "$OUT/metro.log" 2>&1 &
+          nohup node ../.github/ios-sim/shell/bundler-cache.mjs > "$OUT/bundler-cache.log" 2>&1 &
+          for i in $(seq 1 60); do curl -fsS -o /dev/null http://127.0.0.1:8081/status && break; sleep 2; done
+          bundle=$(curl -fsS -H 'expo-platform: ios' -H 'accept: application/expo+json,application/json' http://127.0.0.1:8081/ | jq -r .launchAsset.url)
+          curl -fsS -o "$OUT/bundle.js" -w 'bundle %{size_download} bytes in %{time_total}s\n' "$bundle"
+          rm "$OUT/bundle.js"
+          # Warm the web app, so the phone's first load is quicker.
+          curl -fsS -o /dev/null http://127.0.0.1:5173/src/main.jsx
+
+      - name: Install Expo Go
+        run: |
+          xcrun simctl bootstatus "$UDID" -b
+          mkdir "$RUNNER_TEMP/ExpoGo.app"
+          curl -fsSL "https://github.com/expo/expo-go-releases/releases/download/Expo-Go-$EXPO_GO_VERSION/Expo-Go-$EXPO_GO_VERSION.tar.gz" | tar -xz -C "$RUNNER_TEMP/ExpoGo.app"
+          xcrun simctl install "$UDID" "$RUNNER_TEMP/ExpoGo.app"
+          xcrun simctl status_bar "$UDID" override --time "9:41" || true
+          xcrun simctl privacy "$UDID" grant microphone host.exp.Exponent
+          xcrun simctl privacy "$UDID" grant camera host.exp.Exponent || true
+          xcrun simctl spawn "$UDID" defaults write com.apple.keyboard.preferences DidShowContinuousPathIntroduction -bool true || true
+          xcrun simctl spawn "$UDID" defaults write host.exp.Exponent EXDevMenuIsOnboardingFinished -bool true || true
+          xcrun simctl spawn "$UDID" defaults write host.exp.Exponent EXDevMenuShowFloatingActionButton -bool false || true
+
+      - name: Walk the phone app
+        run: |
+          xcrun simctl io "$UDID" recordVideo --codec=h264 --force "$OUT/video.mov" > /dev/null 2>&1 &
+          video=$!
+          failed=""
+          for flow in .github/ios-sim/shell/[0-9]*.yaml; do
+            name=$(basename "$flow" .yaml); d="$OUT/$name"; mkdir -p "$d"
+            for try in 1 2; do
+              rc=0
+              maestro --device "$UDID" test --test-output-dir "$d" --debug-output "$d/debug" --flatten-debug-output "$flow" > "$d/out.txt" 2>&1 || rc=$?
+              [ $rc -eq 0 ] && break
+              # The free Mac is slow and drops taps: one more try, from a fresh start.
+              [ $try -eq 1 ] && { cp "$d/out.txt" "$d/out-1.txt"; xcrun simctl io "$UDID" screenshot "$d/end-1.png" > /dev/null 2>&1 || true; xcrun simctl terminate "$UDID" host.exp.Exponent || true; }
+            done
+            echo "== $name: exit $rc"; tail -30 "$d/out.txt"
+            xcrun simctl io "$UDID" screenshot "$d/end.png" > /dev/null 2>&1 || true
+            [ $rc -ne 0 ] && failed="$failed $name"
+          done
+          # What Save to Files kept on the phone.
+          find ~/Library/Developer/CoreSimulator/Devices/"$UDID"/data/Containers/Shared/AppGroup -path '*File Provider Storage*' -type f ! -name '.*' -print0 | while IFS= read -r -d '' f; do ls -l "$f"; cp "$f" "$OUT/saved/"; done
+          saved=$(find "$OUT/saved" -name '*.pdf' | head -1)
+          if [ -z "$saved" ]; then failed="$failed saved-file"; echo "No PDF in Files."
+          elif ! { head -c 5 "$saved" | grep -q '%PDF-' && tail -c 1024 "$saved" | grep -aq '%%EOF'; }; then failed="$failed saved-file-broken"; fi
+          kill -INT $video; wait $video || true
+          if [ -n "$failed" ]; then echo "::error title=Phone app in Expo Go::Failed:$failed"; exit 1; fi
+
+      - name: Keep the results
+        if: always() && env.OUT != ''
+        uses: actions/upload-artifact@v7
+        with:
+          name: phone-shell-${{ matrix.code }}-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ env.OUT }}
+          retention-days: 7

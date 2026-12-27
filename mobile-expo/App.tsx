@@ -15,7 +15,16 @@ import {
   loadNativeDiagnosticState,
   mergeNativeDiagnosticStates,
 } from './src/nativeDiagnosticStore.js';
-import { isAllowedOAuthStartUrl, isSurveyOrigin, parseNativeShellMessage, resolveSurveyDeepLink } from './src/nativeShellProtocol.js';
+import {
+  consentProviderOf,
+  isAllowedOAuthStartUrl,
+  isSurveyOrigin,
+  parseNativeShellMessage,
+  placeForShellLoad,
+  readFileChunk,
+  resolveSurveyDeepLink,
+} from './src/nativeShellProtocol.js';
+import { createPhoneFileSaver } from './src/nativeShellFiles.js';
 
 export { resolveSurveyDeepLink } from './src/nativeShellProtocol.js';
 
@@ -42,6 +51,9 @@ const OAUTH_APP_RETURN = IS_EXPO_GO
 const OAUTH_REDIRECT_TO = IS_EXPO_GO
   ? OAUTH_APP_RETURN
   : 'https://survey.kalvoe.com/auth/native-return';
+// The "Open Survey" button on the last page of a Google Drive or OneDrive
+// sign-in (public/google-connected.html).
+const CONSENT_RETURN = 'com.kalvoe.survey://sheet-connected';
 
 function resolveSurveyUrl(configuredUrl = process.env.EXPO_PUBLIC_SURVEY_URL) {
   try {
@@ -147,6 +159,10 @@ function SurveyApp() {
   // process comes back to the same place; and the notes of those reloads,
   // handed to the page once it is up again (Settings -> Crash reports).
   const lastSurveyUrlRef = useRef<string | null>(null);
+  const currentUrlRef = useRef<string>(SURVEY_URL);
+  // iOS ended the page's process while the app was in the background: come
+  // back to the page when the person does, not before (below).
+  const endedAwayRef = useRef<string | null>(null);
   const pendingCrashNotesRef = useRef<Array<Record<string, unknown>>>([]);
   const [canGoBack, setCanGoBack] = useState(false);
   const [loadError, setLoadError] = useState(false);
@@ -209,6 +225,8 @@ function SurveyApp() {
         oauthSession: true,
         oauthRedirectTo: ${JSON.stringify(OAUTH_REDIRECT_TO)},
         googleIdToken: ${IS_EXPO_GO ? 'false' : 'true'},
+        consentPages: true,
+        files: true,
       };
       root.dataset.mobileViewport = 'locked';
       window.__surveyShellSessionId = '${shellSessionIdRef.current}';
@@ -510,17 +528,41 @@ function SurveyApp() {
     }
   };
 
-  const sendOAuthSessionResult = (payload: Record<string, unknown>) => {
+  const sendToPage = (eventName: string, payload: Record<string, unknown>) => {
     const serialized = JSON.stringify(payload)
       .replace(/</g, '\\u003c')
       .replace(/\u2028/g, '\\u2028')
       .replace(/\u2029/g, '\\u2029');
     webViewRef.current?.injectJavaScript(`
-      window.dispatchEvent(new CustomEvent('survey-native-oauth-result', {
+      window.dispatchEvent(new CustomEvent('${eventName}', {
         detail: ${serialized}
       }));
       true;
     `);
+  };
+  const sendOAuthSessionResult = (payload: Record<string, unknown>) => sendToPage('survey-native-oauth-result', payload);
+
+  const fileSaverRef = useRef<ReturnType<typeof createPhoneFileSaver> | null>(null);
+  fileSaverRef.current ??= createPhoneFileSaver((id: string, ok: boolean) => sendToPage('survey-native-file-result', { id, ok }));
+
+  // Another site opens over the app, never in its place, so a tapped link
+  // doesn't lose the drawing. Google's and Microsoft's consent pages open in
+  // the phone's sign-in sheet; it closes on their last page's "Open Survey"
+  // button, and the page gets the code (src/services/sheetSyncClaim.js).
+  const openOutside = async (url: string) => {
+    const provider = consentProviderOf(url);
+    try {
+      if (provider) {
+        const result = await WebBrowser.openAuthSessionAsync(url, CONSENT_RETURN);
+        sendToPage('survey-native-consent-return', result.type === 'success' ? { url: result.url } : { cancelled: provider });
+      } else if (/^https?:/i.test(url)) {
+        await WebBrowser.openBrowserAsync(url);
+      } else {
+        await Linking.openURL(url);
+      }
+    } catch {
+      await Linking.openURL(url).catch(() => undefined);
+    }
   };
 
   const handleOAuthSession = async (requestId: string, url: string) => {
@@ -528,7 +570,7 @@ function SurveyApp() {
       sendOAuthSessionResult({ requestId, ok: false, error: 'Sign-in is already open.' });
       return;
     }
-    if (!isAllowedOAuthStartUrl(url, OAUTH_REDIRECT_TO)) {
+    if (!isAllowedOAuthStartUrl(url, OAUTH_REDIRECT_TO) && !consentProviderOf(url)) {
       sendOAuthSessionResult({ requestId, ok: false, error: 'Survey could not open this sign-in page.' });
       return;
     }
@@ -566,6 +608,9 @@ function SurveyApp() {
         && typeof message.url === 'string'
       ) {
         void handleOAuthSession(message.requestId, message.url);
+      } else if (message?.type === 'survey:file-chunk') {
+        const chunk = readFileChunk(message);
+        if (chunk) void fileSaverRef.current?.take(chunk);
       } else if (message?.type === 'survey:shell-ready') {
         if (shellReadyMessageHandledRef.current) return;
         shellReadyMessageHandledRef.current = true;
@@ -606,6 +651,7 @@ function SurveyApp() {
 
   const handleNavigationStateChange = (state: { canGoBack: boolean; url: string }) => {
     setCanGoBack(state.canGoBack);
+    currentUrlRef.current = state.url;
     setExternalNavigationActive(isExternalNavigationUrl(state.url));
     try {
       if (isSurveyOrigin(new URL(state.url).origin, SURVEY_ORIGIN)) lastSurveyUrlRef.current = state.url;
@@ -628,6 +674,12 @@ function SurveyApp() {
   }
 
   const recoverTerminatedProcess = (source: string) => {
+    // Away from the app this is the phone saving memory, not a fault in the
+    // page, and a load would stop halfway: wait for the person to come back.
+    if (AppState.currentState !== 'active') {
+      endedAwayRef.current = source;
+      return;
+    }
     const now = Date.now();
     const recent = processRecoveryRef.current.filter((time) => now - time < 60_000);
     // Keep the recovery visible in Metro/device logs without opening Expo's
@@ -676,6 +728,18 @@ function SurveyApp() {
     setWebViewKey((value) => value + 1);
   };
 
+  const recoverRef = useRef(recoverTerminatedProcess);
+  recoverRef.current = recoverTerminatedProcess;
+  useEffect(() => {
+    const subscription = AppState.addEventListener('change', (state) => {
+      const source = endedAwayRef.current;
+      if (state !== 'active' || !source) return;
+      endedAwayRef.current = null;
+      recoverRef.current(`${source}-away`);
+    });
+    return () => subscription.remove();
+  }, []);
+
   return (
     <View style={[styles.root, { paddingTop: insets.top }]}>
       <StatusBar style="light" />
@@ -696,7 +760,17 @@ function SurveyApp() {
         // itself without a second web prompt (iOS still asks once, with the
         // app.json usage strings); any other page in this view is asked.
         mediaCapturePermissionGrantType="grantIfSameHostElsePrompt"
-        setSupportMultipleWindows={false}
+        onShouldStartLoadWithRequest={(request) => {
+          const place = placeForShellLoad(request, currentUrlRef.current, SURVEY_ORIGIN);
+          if (place === 'outside') void openOutside(request.url);
+          return place === 'app';
+        }}
+        onOpenWindow={(event) => {
+          const url = event.nativeEvent.targetUrl;
+          if (placeForShellLoad({ url, navigationType: 'click' }, SURVEY_URL, SURVEY_ORIGIN) === 'outside') void openOutside(url);
+          else if (isExternalNavigationUrl(url) || !/^https?:/i.test(url)) return;
+          else webViewRef.current?.injectJavaScript(`window.location.assign(${JSON.stringify(url)}); true;`);
+        }}
         automaticallyAdjustContentInsets={false}
         automaticallyAdjustsScrollIndicatorInsets={false}
         contentInsetAdjustmentBehavior="never"
