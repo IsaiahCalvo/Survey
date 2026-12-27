@@ -21,7 +21,7 @@ import {
   togglePinFilterMaster,
 } from '../../utils/pagePins.js';
 
-function useOutsideClose(open, setOpen, refs) {
+export function useOutsideClose(open, setOpen, refs) {
   useEffect(() => {
     if (!open) return undefined;
     const onDown = (event) => {
