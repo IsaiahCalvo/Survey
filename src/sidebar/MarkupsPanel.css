@@ -152,6 +152,8 @@
   font: inherit;
   cursor: pointer;
   padding: 2px 4px;
+  /* No taller than the count beside it, so the list under it holds still. */
+  margin: -2px 0;
 }
 
 .markups-panel__list {
@@ -215,6 +217,8 @@
   width: 8px;
   height: 8px;
   border-radius: 50%;
+  /* A black or navy mark still shows on the dark panel, a white one on the light. */
+  box-shadow: 0 0 0 1px var(--border-strong);
   flex: none;
 }
 
