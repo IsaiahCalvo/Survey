@@ -267,7 +267,9 @@ export default function SurveyHub({
 
   // KAL-907 round 5 (audit S1): the rail's Documents fold for the pages that
   // draw none of their own, so the Documents row is the same on every page.
-  const documentsRail = useRailDocumentsNav({ user, documents, loading: documentsInitialLoading, onNav: navigateToTab });
+  // A list that could not load is not an empty one: its count stays unknown.
+  const documentsUnknown = documentsInitialLoading || Boolean(documentsLoadError && documents.length === 0);
+  const documentsRail = useRailDocumentsNav({ user, documents, loading: documentsUnknown, onNav: navigateToTab });
 
   const shareDocuments = (docs) => {
     if (!docs || !docs.length) return;

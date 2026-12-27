@@ -268,6 +268,24 @@ function OfflineBadge({ leading = false }) {
   );
 }
 
+/* A locked document says so in its row, and its label too: locking one used to
+   change nothing on Home but a word in the row's menu. */
+function LockedBadge({ note = '', leading = false }) {
+  const tip = useTooltip();
+  const words = note ? `Locked: ${note}` : 'Locked';
+  return (
+    <span
+      className="locked-doc-badge"
+      role="img"
+      aria-label={words}
+      {...tip(words, 'below')}
+      style={{ display: 'inline-flex', alignItems: 'center', marginLeft: leading ? 0 : 6, marginRight: leading ? 5 : 0, flex: 'none', color: 'var(--text-3)', verticalAlign: 'middle' }}
+    >
+      <Icon name="lock" size={12} />
+    </span>
+  );
+}
+
 export default function DocumentsLedger({
   documents = [],
   projects = [],
@@ -352,7 +370,7 @@ export default function DocumentsLedger({
   const [templatesOpen, setTemplatesOpen] = useState(false);
   const makeNotebookPaper = async () => {
     try {
-      const file = await createNotebookPaperFile(documents.map((d) => d?.name));
+      const file = await createNotebookPaperFile(listDocuments.map((d) => d?.name));
       // Made here, so no upload check or sheet ask, as Blank document.
       await onDropFiles([file], { projectId: null, open: true, newDocument: true });
     } catch (err) {
@@ -381,7 +399,7 @@ export default function DocumentsLedger({
     showToast(`Getting ${countLabel(files.length, 'file')} ready to download…`, 'info');
     try {
       const { downloadDocumentsZip } = await import('./homeBulkDownload.js');
-      const result = await downloadDocumentsZip({ client: supabase, documents: files, download: downloadDocument });
+      const result = await downloadDocumentsZip({ client: supabase, user, documents: files, download: downloadDocument });
       if (!result.count) showToast('Survey could not download those files. Try again.', 'error');
       else if (result.left.length) showToast(`Downloaded ${countLabel(result.count, 'file')}. ${countLabel(result.left.length, 'file')} could not be added.`, 'warn');
       else if (result.saved) showToast(`Downloaded ${countLabel(result.count, 'file')}`, 'success');
@@ -779,6 +797,12 @@ export default function DocumentsLedger({
      the rail lists the projects as drop targets (HubShell). */
   const [docDrag, setDocDrag] = useState(null);
   const docDragGhostRef = useRef(null);
+  const rowBadges = (d) => (
+    <>
+      {d.raw?.locked_at != null && <LockedBadge note={d.raw.locked_label || ''} />}
+      {offline.isKept(d.id) && <OfflineBadge />}
+    </>
+  );
   const onRowDragStart = (event, d) => {
     if (event.defaultPrevented) return;
     if (isPhoneLayout() || docSelectMode || !onMoveCopy) { event.preventDefault(); return; }
@@ -827,7 +851,9 @@ export default function DocumentsLedger({
     window.addEventListener('pointermove', onMove);
     return () => window.removeEventListener('pointermove', onMove);
   }, [docDrag]);
-  const moveBlock = (raws) => cloudDocumentSelectionBlock(raws, user?.id) || lockedBlock(raws, 'move');
+  // Moving is owner-only on the server too, so it is off like Rename and
+  // Delete instead of failing after a project was picked.
+  const moveBlock = (raws) => cloudDocumentSelectionBlock(raws, user?.id) || manageSelectionBlock(raws, user?.id, 'move');
   const dropDocumentsOnProject = async (ids, project) => {
     setDocDrag(null);
     if (!project?.id || !onMoveCopy) return;
@@ -1357,7 +1383,7 @@ export default function DocumentsLedger({
         )}
       </div>
       <div className="documents-desktop-search">
-        <Search label={searchLabel} placeholder="Search documents" value={search} onChange={setSearch} dismissActionSelector=".hub-empty-state button" />
+        <Search label={searchLabel} placeholder="Search documents" value={search} onChange={setSearch} dismissActionSelector=".hub-empty-state button, [data-sheet-register-export]" />
       </div>
       {registerOn && (
         <button className="btn documents-desktop-new" data-sheet-register-export="desktop" disabled={docs.length === 0} aria-label="Export list" onClick={() => exportRegisterCsv(docs)} {...tip('Export the list as a CSV')}>
@@ -1371,14 +1397,14 @@ export default function DocumentsLedger({
       )}
       {newDocOpen && (
         <NewDocumentDialog
-          existingNames={documents.map((d) => d?.name)}
+          existingNames={listDocuments.map((d) => d?.name)}
           onCreate={(file, { open = true } = {}) => onDropFiles([file], { projectId: null, open, newDocument: true })}
           onClose={() => setNewDocOpen(false)}
         />
       )}
       {templatesOpen && (
         <PaperTemplatesDialog
-          existingNames={documents.map((d) => d?.name)}
+          existingNames={listDocuments.map((d) => d?.name)}
           onCreate={(file) => onDropFiles([file], { projectId: null, open: true, newDocument: true })}
           onClose={() => setTemplatesOpen(false)}
         />
@@ -1495,7 +1521,7 @@ export default function DocumentsLedger({
       can: {
         share: manageSelectionBlock([d.raw], user?.id, 'share') || true,
         delete: manageSelectionBlock([d.raw], user?.id, 'delete') || true,
-        move: lockedBlock([d.raw], 'move') || true,
+        move: manageSelectionBlock([d.raw], user?.id, 'move') || true,
       },
     });
   };
@@ -1535,9 +1561,9 @@ export default function DocumentsLedger({
             {nameParts.tail ? <span className="mobile-doc-file-name-tail">{nameParts.tail}</span> : null}
           </div>
           {/* The title cuts long names off, so the phone shows the mark first in the meta line. */}
-          <div className="mobile-card-meta">{offline.isKept(d.id) && <OfflineBadge leading />}{mobileDocMeta(d)}</div>
+          <div className="mobile-card-meta">{d.raw?.locked_at != null && <LockedBadge note={d.raw.locked_label || ''} leading />}{offline.isKept(d.id) && <OfflineBadge leading />}{mobileDocMeta(d)}</div>
           {tagsReady && d.tags.length ? (
-            <div className="mobile-card-tags">{d.tags.slice(0, 3).map((tag) => <span key={tag} className="home-tag-chip">{tag}</span>)}</div>
+            <div className="mobile-card-tags">{d.tags.slice(0, 3).map((tag) => <span key={tag} className="home-tag-chip"><span className="home-tag-chip__text">{tag}</span></span>)}</div>
           ) : null}
           {registerOn && <SheetLine info={infoById.get(d.id)} openItems={openItemsOf(d.id)} />}
           {reviewOn && <ReviewLine review={reviews.get(d.id)} />}
@@ -1911,14 +1937,19 @@ export default function DocumentsLedger({
                     <div className="documents-ledger-name-cell" style={stickyCell(isFilled)}>
                       {showReviewLine || showSheetLine ? (
                         <div style={{ minWidth: 0, display: 'flex', flexDirection: 'column' }}>
-                          <span style={rowNameStyle}>{d.name}</span>
+                          <span style={{ display: 'flex', alignItems: 'center', minWidth: 0 }}>
+                            <span style={rowNameStyle}>{d.name}</span>
+                            {rowBadges(d)}
+                          </span>
                           {showSheetLine && <SheetLine info={infoById.get(d.id)} openItems={openItemsOf(d.id)} />}
                           {showReviewLine && <ReviewLine review={reviews.get(d.id)} />}
                         </div>
                       ) : (
-                        <span style={rowNameStyle}>{d.name}</span>
+                        <>
+                          <span style={rowNameStyle}>{d.name}</span>
+                          {rowBadges(d)}
+                        </>
                       )}
-                      {offline.isKept(d.id) && <OfflineBadge />}
                     </div>
                     {homeCols ? homeCols.keys.map((key) => homeCell(key, d)) : (
                     <>
@@ -2007,7 +2038,7 @@ export default function DocumentsLedger({
                 ))}
                 {onPdfTools && (
                   <button type="button" className="hub-menu__item" {...cloudActionProps(() => onPdfTools(selectedRaw, 'merge'))}>
-                    <Icon name="copy" size={15} color="var(--ink-200)" />Merge into one PDF
+                    <Icon name="pages" size={15} color="var(--ink-200)" />Merge into one PDF
                   </button>
                 )}
                 <button type="button" className="hub-menu__item" aria-disabled={selectionBlock('share') ? true : undefined} {...tip(selectionBlock('share') || '', 'above')} onClick={() => activateOrExplain(selectionBlock('share'), () => onShare && onShare(selectedRaw))}>
@@ -2242,8 +2273,8 @@ export default function DocumentsLedger({
       onConfirm={async (destId, mode) => {
         const files = confirmedTransferFiles(transferFiles, docOrder);
         // The dialog can turn a Copy into a Move.
-        const locked = mode === 'move' ? lockedBlock(files, 'move') : null;
-        if (locked) throw new Error(locked);
+        const blocked = mode === 'move' ? moveBlock(files) : null;
+        if (blocked) throw new Error(blocked);
         await onMoveCopy?.(files, destId, mode);
         clearSel();
       }}

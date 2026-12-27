@@ -1582,7 +1582,7 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
         files.push(officeImportKind(file.name) ? await officeImportPdf(file) : file);
       } catch (error) {
         failed += 1;
-        report(failureWords('Could not import a document.', error));
+        report(failureWords(`Couldn’t turn “${file.name}” into a PDF`, error));
       }
     }
     if (photoUploadOn) {
@@ -3299,16 +3299,17 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
   // Answers true (kept), 'refused' (said why), or false (nothing kept).
   const openOnDevice = async (file, { open = true, filePath = null, report = (message) => showToast(message, 'error') } = {}) => {
     const bytes = await readBlobAsArrayBuffer(file).then((data) => new Uint8Array(data)).catch(() => null);
+    let readable = null; // the page count, or true when only its password stops the read
     if (bytes) {
       let openError = null;
-      const readable = hasPdfHeader(bytes) && await readPdfPageCount(bytes, { readBlobAsArrayBuffer: (data) => data, loadPdfjs })
+      readable = hasPdfHeader(bytes) && await readPdfPageCount(bytes, { readBlobAsArrayBuffer: (data) => data, loadPdfjs })
         .catch((error) => { openError = error; return !isDamagedPdfError(error) || isPasswordError(error); });
       if (!readable) {
         report(unreadablePdfReason(bytes, openError));
         return 'refused';
       }
     }
-    const kept = await keepFileOnDevice(file);
+    const kept = await keepFileOnDevice(file, { pageCount: Number.isInteger(readable) ? readable : null });
     if (!kept) return false;
     if (open) onDocumentSelect(kept, filePath || undefined);
     return true;
@@ -4217,6 +4218,15 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
     return cleanupErrors;
   };
 
+  // A copy sits beside its original. A document shared on its own lives in a
+  // project this person can't see, so their copy goes to no project instead:
+  // the database refused it there and nobody could copy a shared document.
+  const homeOfCopy = (doc) => {
+    const projectId = doc?.project_id ?? null;
+    const theirs = Boolean(user?.id && doc?.user_id && doc.user_id !== user.id);
+    return theirs && !(projects || []).some((project) => project.id === projectId) ? null : projectId;
+  };
+
   const hubDuplicateDocuments = async (docs, targetProjectId = undefined) => {
     const list = Array.isArray(docs) ? docs.filter(Boolean) : [];
     if (list.length === 0) return false;
@@ -4237,13 +4247,13 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
       const copies = await runCompensatingBatch(
         list,
         (doc) => {
-          const destination = targetProjectId === undefined ? (doc.project_id ?? null) : targetProjectId;
+          const destination = targetProjectId === undefined ? homeOfCopy(doc) : targetProjectId;
           if (!namesByProject.has(destination)) namesByProject.set(destination, documentNamesIn(destination));
           return cloneDocumentToProject(doc, destination, null, { takenNames: namesByProject.get(destination) });
         },
         rollbackClonedDocument,
       );
-      const duplicateDestination = targetProjectId === undefined ? (list[0]?.project_id ?? null) : targetProjectId;
+      const duplicateDestination = targetProjectId === undefined ? homeOfCopy(list[0]) : targetProjectId;
       const alreadyThere = describeReusedCopies(copies, {
         projectName: (projects || []).find((p) => p.id === duplicateDestination)?.name || null,
       });
@@ -4263,7 +4273,7 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
       if (err.cleanupErrors?.length > 0) {
         console.error('[DocumentDuplicate] rollback:error', err.cleanupErrors.map(serializeError));
       }
-      showToast(failureWords('Couldn’t duplicate the documents', err, { alwaysSay: true }), 'error');
+      showToast(failureWords(`Couldn’t duplicate the ${list.length === 1 ? 'document' : 'documents'}`, err, { alwaysSay: true }), 'error');
       await refetchDocuments();
       await refetchAllDocuments();
       return false;
@@ -4444,7 +4454,7 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
       return true;
     } catch (err) {
       console.error('[DocumentMoveCopy] survey-hub:error', serializeError(err));
-      showToast(failureWords(`Couldn’t ${mode} the documents`, err, { alwaysSay: true }), 'error');
+      showToast(failureWords(`Couldn’t ${mode} the ${list.length === 1 ? 'document' : 'documents'}`, err, { alwaysSay: true }), 'error');
       await refetchDocuments();
       await refetchAllDocuments();
       throw err;

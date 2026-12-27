@@ -33,7 +33,7 @@
 .suite-import :is(button, input, a):focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .suite-import-feedback { flex: 1; }
 .suite-import-progress { display: flex; align-items: center; gap: 8px; }
-.suite-import-error { color: var(--danger-text); overflow-wrap: anywhere; }
+.suite-import-error { color: var(--danger-text); font-size: 13px; overflow-wrap: anywhere; }
 .suite-import-list .suite-import-error { flex-basis: 100%; margin: 0; }
 @media (pointer: coarse), screen and (max-device-width: 599px) {
   .suite-import .hub-btn, .suite-import-link input { min-height: 44px; }

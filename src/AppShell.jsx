@@ -203,9 +203,9 @@ import SpotlightOverlay from './spotlight/SpotlightOverlay.jsx';
 import useSpotlight from './spotlight/useSpotlight.js';
 import { clearSpotlightGo, setSpotlightDocument, setSpotlightIdentity } from './services/annotationSpotlight.js';
 import { SHEET_VIEW_EVENT, narrowSheets, parseGridColumns, projectSheets, sheetStepForKey, steppedSheet, storedProjectOrder } from './sheets/sheetSet.js';
-import { renameDeviceFile } from './home/deviceFileActions.js';
+import { renameDeviceFile, replaceDeviceFilePages } from './home/deviceFileActions.js';
 import { DOCUMENT_GONE_EVENT } from './services/documentGone.js';
-import { DEVICE_ACTOR_ID, DEVICE_FILE_LEAVE_EVENT, deviceFiles, isDeviceDocumentId } from './services/deviceFiles.js';
+import { DEVICE_ACTOR_ID, DEVICE_FILE_LEAVE_EVENT, isDeviceDocumentId } from './services/deviceFiles.js';
 import { canReachServer } from './utils/serverReachable.js';
 
 // Nightly 'page-spreads': Drawboard's View settings names (pageSpreads.js).
@@ -2014,7 +2014,7 @@ export default function App({ devPreviewReturnTab = null }) {
       // A file opened with no account: the page change is kept in this
       // browser's copy. Its marks already follow the new pages, so a copy
       // that could not be written must undo the change (the throw does).
-      if (!await deviceFiles().replaceBytes(newFile.id, newFile)) {
+      if (!await replaceDeviceFilePages(newFile)) {
         throw new Error('This page change could not be kept on this device.');
       }
     } else if (newFile?.id && durablePath) {

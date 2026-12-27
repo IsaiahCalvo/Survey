@@ -319,5 +319,5 @@ test('a damaged PDF is refused on this device too, a reader that failed to load 
   assert.match(UNREADABLE_PDF_ERROR, /^Survey can’t read that PDF\. It may be damaged\. Open it in a PDF viewer, save it again, and try that copy\.$/);
   const dashboard = readFileSync(new URL('../src/Dashboard.jsx', import.meta.url), 'utf8');
   const open = dashboard.slice(dashboard.indexOf('const openOnDevice ='), dashboard.indexOf('const saveDeviceFile ='));
-  assert.ok(open.indexOf("return 'refused'") > 0 && open.indexOf("return 'refused'") < open.indexOf('keepFileOnDevice(file)'), 'refused before anything is kept');
+  assert.ok(open.indexOf("return 'refused'") > 0 && open.indexOf("return 'refused'") < open.indexOf('keepFileOnDevice(file,'), 'refused before anything is kept');
 });

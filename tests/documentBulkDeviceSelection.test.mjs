@@ -39,7 +39,7 @@ test('Move, copy to project and drag never act on only the cloud subset', () => 
   assert.match(cloudDocumentSelectionBlock([local], null), /sign in and save/i);
   assert.match(source, /move: moveBlock\(selectedRaw\), copy: cloudBlock, duplicate: duplicate.reason/);
   // Move also stops for a locked document (KAL-1001).
-  assert.match(source, /const moveBlock = \(raws\) => cloudDocumentSelectionBlock\(raws, user\?\.id\) \|\| lockedBlock\(raws, 'move'\)/);
+  assert.match(source, /const moveBlock = \(raws\) => cloudDocumentSelectionBlock\(raws, user\?\.id\) \|\| manageSelectionBlock\(raws, user\?\.id, 'move'\)/);
   assert.ok(source.includes("label: 'Move to project…', reason: moveBlock(selectedRaw)"));
   for (const label of ['Copy to project…', 'Merge into one PDF', 'Add labels…']) {
     assert.ok(source.includes("label: '" + label + "', reason: cloudBlock"));
@@ -91,7 +91,7 @@ test('labels, register changes and merge explain unsupported targets while CSV k
 test('Move and Copy keep one target list from opening through confirmation, including swipe', async () => {
   assert.match(source, /activateOrExplain\(mode === 'move' \? moveBlock\(files\) : cloudDocumentSelectionBlock\(files, user\?\.id\), \(\) => setTransfer\(\{ mode, files \}\)\)/);
   assert.match(source, /count=\{transferFiles.length\}/);
-  assert.match(source, /const files = confirmedTransferFiles\(transferFiles, docOrder\);[\s\S]{0,200}if \(locked\) throw new Error\(locked\);\s*await onMoveCopy\?\.\(files, destId, mode\)/);
+  assert.match(source, /const files = confirmedTransferFiles\(transferFiles, docOrder\);[\s\S]{0,200}if \(blocked\) throw new Error\(blocked\);\s*await onMoveCopy\?\.\(files, destId, mode\)/);
   for (const mode of ['move', 'copy']) {
     assert.ok(source.includes("startTransfer('" + mode + "', [d.raw])"));
     const calls = [];

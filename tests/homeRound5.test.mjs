@@ -111,7 +111,7 @@ test('S1: every Home page draws the Documents fold; only Documents (and its load
   assert.match(SHELL, /const \{ documentsRail = null \} = useContext\(HubChromeContext\);/);
   assert.match(SHELL, /const borrowed = ownDocumentsNav === undefined;/);
   assert.match(SHELL, /const documentsNavActive = borrowed \? false : ownDocumentsNavActive;/);
-  assert.match(HUB, /const documentsRail = useRailDocumentsNav\(\{ user, documents, loading: documentsInitialLoading, onNav: navigateToTab \}\);/);
+  assert.match(HUB, /const documentsRail = useRailDocumentsNav\(\{ user, documents, loading: documentsUnknown, onNav: navigateToTab \}\);/);
   assert.match(LOADING, /const documentsNav = tab === 'documents' \? loadingDocumentsNav\(user\) : undefined;/);
   // Projects, Templates, Archive and Library pass no fold of their own.
   for (const path of ['../src/home/ProjectsFolderTree.jsx', '../src/home/TemplatesEditor.jsx', '../src/home/ArchiveScreen.jsx', '../src/library/LibraryScreen.jsx']) {
