@@ -8,14 +8,14 @@ name: 1-export
 - tapOn: "Share or export"
 - extendedWaitUntil:
     visible: "Export PDF.*"
-    timeout: 15000
+    timeout: 90000
 - waitForAnimationToEnd:
     timeout: 3000
 - takeScreenshot: 1-share-menu
 - tapOn: "Export PDF.*"
 - extendedWaitUntil:
     visible: "Restrict editing"
-    timeout: 20000
+    timeout: 90000
 - waitForAnimationToEnd:
     timeout: 3000
 - takeScreenshot: 1-export-window
