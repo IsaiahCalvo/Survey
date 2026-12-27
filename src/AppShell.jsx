@@ -202,7 +202,7 @@ import SheetSetView from './sheets/SheetSetView.jsx';
 import SpotlightOverlay from './spotlight/SpotlightOverlay.jsx';
 import useSpotlight from './spotlight/useSpotlight.js';
 import { clearSpotlightGo, setSpotlightDocument, setSpotlightIdentity } from './services/annotationSpotlight.js';
-import { SHEET_VIEW_EVENT, narrowSheets, parseGridColumns, projectSheets, sheetStepForKey, steppedSheet, storedProjectOrder } from './sheets/sheetSet.js';
+import { SHEET_VIEW_EVENT, narrowSheets, onSheetBarButton, parseGridColumns, projectSheets, sheetStepForKey, steppedSheet, storedProjectOrder } from './sheets/sheetSet.js';
 import { renameDeviceFile } from './home/deviceFileActions.js';
 import { DOCUMENT_GONE_EVENT } from './services/documentGone.js';
 import { DEVICE_ACTOR_ID, DEVICE_FILE_LEAVE_EVENT, deviceFiles, isDeviceDocumentId } from './services/deviceFiles.js';
@@ -2796,7 +2796,7 @@ export default function App({ devPreviewReturnTab = null }) {
     if (!sheetSetShown) return undefined;
     const onKey = (event) => {
       const step = sheetStepForKey(event);
-      if (!step || isTypingTarget(event.target) || event.target?.closest?.('[role="dialog"]')) return;
+      if (!step || (isTypingTarget(event.target) && !onSheetBarButton(event.target)) || event.target?.closest?.('[role="dialog"]')) return;
       // Shift+arrows also nudge a picked mark by 10; that handler claims the
       // key (preventDefault), so the sheet only changes when nothing else did.
       setTimeout(() => { if (!event.defaultPrevented) stableStepSheet(step); }, 0);
