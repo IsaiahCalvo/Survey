@@ -253,7 +253,6 @@
   transition: transform 120ms;
 }
 .pp-thumb-cell > .pp-thumb { display: block; }
-.pp-thumb-cell:hover { transform: translateY(-1px); }
 .pp-thumb-cell:focus-visible { outline: none; }
 .pp-thumb-cell:focus-visible .pp-thumb { border-color: var(--text-2); }
 
@@ -481,7 +480,7 @@
   cursor: pointer;
   transition: background var(--state-time, 120ms) var(--state-ease, ease), transform 120ms, border-color var(--state-time, 120ms) var(--state-ease, ease), color var(--state-time, 120ms) var(--state-ease, ease);
 }
-.pp-pager-dot:hover { background: var(--pp-hover); color: var(--text-1); transform: translateY(-1px); }
+.pp-pager-dot:hover { background: var(--pp-hover); color: var(--text-1); }
 .pp-pager-dot:active { background: var(--pp-pressed); }
 .pp-pager-dot:focus-visible { outline: none; border-color: var(--text-2); }
 .pp-pager-dot.is-landscape { min-width: 26px; }
