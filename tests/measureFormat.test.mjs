@@ -745,3 +745,8 @@ test('a depth box shows no long decimals and keeps the exact depth', () => {
   assert.equal(readMeasureDepthText("8' 6\"", scale, 1 / 12), 8.5);
   assert.equal(readMeasureDepthText('x', scale, 1 / 12), null);
 });
+
+test('the reading of a run being drawn sits over its line, not under it', () => {
+  const layer = read('src/components/SVGAnnotationLayer.jsx');
+  assert.ok(layer.indexOf('`measure-draft-${measureMode}`') > layer.indexOf("renderPolyline(runJson, 'creation-preview')"));
+});

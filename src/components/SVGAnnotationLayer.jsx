@@ -9313,11 +9313,6 @@ const SVGAnnotationLayerBody = memo(({
             </g>
           ) : null;
         })()}
-      {polyDraft && isPolyMeasureFor(polyDraft.tool, measureMode) && polyDraft.points.length >= (polyDraft.tool === 'polyline' ? 1 : 2)
-        && renderMeasureLabel(buildMeasureLabel(stampMeasure({
-          type: polyDraft.tool,
-          points: polyDraftMeasurePoints(polyDraft, polylineCurve && measureMode === 'polylength'),
-        }, measureMode, null, { depth: measureDepth }), effectiveMeasureScale), `measure-draft-${measureMode}`, clampInverseScale(inverseScale))}
       {measureMode && measureMode !== 'calibrate' && effectiveMeasureScale
         && renderMeasureScaleBar(effectiveMeasureScale, height, clampInverseScale(inverseScale))}
       {polyDraft && polyDraft.points.length > 0 && (() => {
@@ -9396,6 +9391,12 @@ const SVGAnnotationLayerBody = memo(({
                   : renderPolyline(runJson, 'creation-preview')}
               </g>
             )}
+            {/* Over the run, so the line never strikes the reading through. */}
+            {isPolyMeasureFor(polyDraft.tool, measureMode) && polyDraft.points.length >= (polyDraft.tool === 'polyline' ? 1 : 2)
+              && renderMeasureLabel(buildMeasureLabel(stampMeasure({
+                type: polyDraft.tool,
+                points: polyDraftMeasurePoints(polyDraft, polylineCurve && measureMode === 'polylength'),
+              }, measureMode, null, { depth: measureDepth }), effectiveMeasureScale), `measure-draft-${measureMode}`, clampInverseScale(inverseScale))}
             {polyDraft.points.map((p, i) => (
               <circle
                 key={`poly-draft-vertex-${i}`}
