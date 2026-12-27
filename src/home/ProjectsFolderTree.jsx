@@ -49,6 +49,7 @@ import { listProjectCollaboratorsForProjects, listProjectPeopleNames } from '../
 import { MoveCopyModal, RenameModal } from './BulkModals';
 import { PROJECT_NAME_MAX } from './projectNameRules.js';
 import { lockedBlock, manageSelectionBlock } from './documentPermissions.js';
+import { LockedBadge, OfflineBadge } from './DocumentsLedger';
 import DragRearrangeHandle from '../reorder/DragRearrangeHandle';
 import { SortableRearrangeList, SortableRearrangeRow } from '../reorder/SortableRearrangeList';
 import { pickByIds } from './selectionById';
@@ -1778,7 +1779,12 @@ export default function ProjectsFolderTree({
                                 fallback={<span style={{ width: 20, height: 26, flex: 'none' }}><PdfThumb height={26} stamp="" /></span>}
                               />
                             </span>
-                            <div style={{ minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', lineHeight: '16px' }}>{f.name}</div>
+                            <div style={{ display: 'flex', alignItems: 'center', minWidth: 0 }}>
+                              <span style={{ minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', lineHeight: '16px' }}>{f.name}</span>
+                              {/* The same marks as in Documents. */}
+                              {f.locked_at != null && <LockedBadge note={f.locked_label || ''} />}
+                              {offline.isKept(f.id) && <OfflineBadge />}
+                            </div>
                             {/* Owner — resolved against
                                 the member directory: avatar + first name. */}
                             <div style={{ display: 'flex', alignItems: 'center', gap: 6, minWidth: 0 }}>
@@ -2524,6 +2530,8 @@ export default function ProjectsFolderTree({
                     <div style={{ minWidth: 0 }}>
                       <div className="mobile-card-title" style={{ fontSize: 13 }}>{f.name}</div>
                       <div className="mobile-card-meta">
+                        {f.locked_at != null && <LockedBadge note={f.locked_label || ''} leading />}
+                        {offline.isKept(f.id) && <OfflineBadge leading />}
                         {[owner?.name?.split(' ')[0], shortWhen(f)].filter(Boolean).join(' · ')}
                       </div>
                     </div>
