@@ -2170,8 +2170,15 @@ function showMainWindow() {
   win.focus();
 }
 
-// Survey was started again while it is open (see isFirstCopy).
-app.on('second-instance', () => { if (app.isReady()) showMainWindow(); });
+// Survey was started again while it is open (see isFirstCopy). While it is
+// still saving on its way out, it opens again once it has quit.
+let reopenAfterQuit = false;
+app.on('second-instance', () => {
+  if (!app.isReady()) return;
+  if (isQuitting && !quitCheckRunning) reopenAfterQuit = true;
+  else showMainWindow();
+});
+app.on('will-quit', () => { if (reopenAfterQuit) app.relaunch(); });
 // macOS keeps the app running with its window closed; a click on its Dock
 // icon opens the window again.
 app.on('activate', () => { if (app.isReady() && !surveyMainWindow) showMainWindow(); });
@@ -2231,6 +2238,7 @@ ipcMain.on('app:saveComplete', (event, result) => {
     // A failed local save in ANY tab cancels this quit. Other tabs reporting
     // success cannot undo it, and old timeout callbacks cannot quit a retry.
     isQuitting = false;
+    reopenAfterQuit = false;
     quitAttempt++;
     console.warn('Quit canceled: local document changes could not be saved.');
     // #2351: a window hidden by its close button comes back, so the person
