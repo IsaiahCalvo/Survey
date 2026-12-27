@@ -42,6 +42,8 @@
   border: 1px solid var(--border);
   font: 500 11px/1 var(--font-ui); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
 }
+/* A picked row wears the chip's own fill: there the chip takes the panel's. */
+.documents-ledger-row.is-selected .home-tag-chip { background: var(--surface-2); }
 /* The chip is a flex box, where text-overflow does nothing: the words need a
    box of their own to end in "…" instead of being cut mid-letter. */
 .home-tag-chip__text { min-width: 0; overflow: hidden; text-overflow: ellipsis; line-height: 1.4; }

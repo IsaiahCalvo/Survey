@@ -24,3 +24,8 @@ test('Merge from Home says that drawn annotations stay out', () => {
   const dialog = readFileSync(new URL('../src/components/PdfToolsDialog.jsx', import.meta.url), 'utf8');
   assert.match(dialog, /joined in the order they are listed\. Annotations you added in Survey aren’t included\./);
 });
+
+test('a locked document shows a lock beside its name, with its label', () => {
+  assert.match(ledger, /note \? `Locked: \$\{note\}` : 'Locked'/);
+  assert.equal((ledger.match(/d\.raw\?\.locked_at != null && <LockedBadge/g) || []).length, 2);
+});
