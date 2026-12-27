@@ -17685,7 +17685,10 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
             worksheet.getColumn(itemColIndex).width = fitWidth(dataRows.map((row) => row[itemColIndex - 1]));
 
             for (let col = firstChecklistCol; col <= lastChecklistCol; col++) {
-              worksheet.getColumn(col).width = fitWidth([dataRows[0]?.[col - 1]]);
+              // The answers count too, and long ones wrap: centred, a typed
+              // answer was cut off at both ends.
+              worksheet.getColumn(col).width = fitWidth(dataRows.map((row) => (typeof row[col - 1] === 'string' ? row[col - 1] : '')));
+              worksheet.getColumn(col).eachCell((cell, rowNum) => { if (rowNum > 1) cell.alignment = { ...cell.alignment, wrapText: true }; });
             }
 
             // Entity column (width 15)
