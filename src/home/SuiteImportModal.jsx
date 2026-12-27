@@ -35,7 +35,7 @@ function inPlace(shown = [], next = []) {
 }
 
 export default function SuiteImportModal({
-  project, actions, storageOnly = false, signedIn, onSignIn, loadAccount, loadDrives, onWalk, onPlot, onTransfer,
+  project, actions, storageOnly = false, signedIn, onSignIn, loadAccount, loadDrives, progress = '', onWalk, onPlot, onTransfer,
   onLocal, accept, onMicrosoft, onLinkMicrosoft, onGoogle, onClose, suspended = false,
 }) {
   const id = useId();
@@ -114,7 +114,7 @@ export default function SuiteImportModal({
     <DialogCard open={!suspended} title={storageOnly ? 'Connected Storage' : 'New / Import'} message={project ? `Add to ${project.name}` : undefined} width={640} atRoot busy={busy} onClose={onClose} cardProps={storageOnly ? undefined : { 'data-home-new-sheet': 'true' }}
       footer={(busy || error) && (
         <div className="suite-import-feedback">
-          {busy && <p className="suite-import-progress" role="status"><Spinner size={14} color="currentColor" />Importing into Survey…</p>}
+          {busy && <p className="suite-import-progress" role="status"><Spinner size={14} color="currentColor" />{progress || 'Importing into Survey…'}</p>}
           {error && <p className="suite-import-error" role="alert">{error}</p>}
         </div>
       )}

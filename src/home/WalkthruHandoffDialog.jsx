@@ -44,6 +44,15 @@ const SKIP = '__skip';
 const ALL = '__all';
 const asOneModule = (entries) => ({ modules: [{ id: ALL, categories: entries.map((entry) => entry.category) }] });
 
+/** How many drawings a walk or job brings, all its parts together. */
+export const drawingCount = (walk) => (walk?.parts || [walk]).reduce((sum, part) => sum + (part?.floors?.length || 0), 0);
+
+/** What the footer says while drawings go in: which one, once more than one is coming. */
+export function addingWords({ step, drawings, job }) {
+  if (step > 0 && drawings > 1) return `Adding drawing ${Math.min(step, drawings)} of ${drawings}…`;
+  return job ? 'Adding the job…' : 'Adding the walk…';
+}
+
 /** What one hand-off is called in its source's words: a Walkthru walk, else a job (#1938). */
 export function handoffRunWord(result) {
   return result?.source && result.source !== 'Walkthru' ? 'job' : 'walk';
@@ -234,11 +243,15 @@ export default function WalkthruHandoffDialog({
   const categoryFor = Object.fromEntries(Object.entries(categoryForPicks(match, picks, oneModule, ALL))
     .map(([typeId, categoryId]) => [typeId, placeOf(typeId, categoryId)]));
 
+  // Which drawing is going in, so a long job says how far it has got.
+  const [step, setStep] = useState(0);
+  const drawings = drawingCount(walk);
   const send = async () => {
     setError('');
+    setStep(0);
     setBusy(true);
     try {
-      const out = await onSend({ walk, template, categoryFor, links, here: planned.here });
+      const out = await onSend({ walk, template, categoryFor, links, here: planned.here, onStep: () => { if (alive.current) setStep((n) => n + 1); } });
       if (onSent) onSent(out);
       else if (alive.current) setResult(out);
     } catch (err) {
@@ -286,7 +299,7 @@ export default function WalkthruHandoffDialog({
         <button type="button" data-autofocus="" className="hub-btn hub-btn--primary dialog-touch-pad" onClick={onClose}>Done</button>
       ) : (
         <>
-          {busy && <span className="pdft-busy" role="status"><Spinner size={14} color="currentColor" /> {jobWords ? 'Adding the job…' : 'Adding the walk…'}</span>}
+          {busy && <span className="pdft-busy" role="status"><Spinner size={14} color="currentColor" /> {addingWords({ step, drawings, job: jobWords })}</span>}
           <button type="button" className="hub-btn dialog-touch-pad" onClick={onClose} disabled={busy}>Cancel</button>
           <button type="button" data-walkthru-handoff-send="" data-autofocus={arrival ? '' : undefined} className="hub-btn hub-btn--primary dialog-touch-pad" onClick={send} disabled={!ready}>
             <span>{jobWords ? 'Add job' : 'Add walk'}</span>
