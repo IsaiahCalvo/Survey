@@ -497,11 +497,11 @@ function graphProblem(err, { where = 'push', provider = 'msgraph' } = {}) {
   if (where === 'create' && status === 403) return new DriveError(`You cannot save files in that ${place} folder. Pick another folder.`, 403, 'read_only');
   if (status === 404 || status === 410) return new DriveError(`The ${place} file was moved or deleted.`, 404, 'gone');
   if (status === 403) return new DriveError(where === 'push' ? `You can open this ${place} file but not change it.` : `You do not have access to that ${place} file.`, 403, 'read_only');
-  if (status === 423) return new DriveError(`The file is open or checked out in ${place}. Survey will try again.`, 423, 'locked');
   // Only saving back runs again on its own; a picker or a new save does not.
   const again = where === 'push' || where === 'status';
+  if (status === 423) return new DriveError(`The file is open or checked out in ${place}. ${again ? 'Survey will try again.' : 'Close it there, then try again.'}`, 423, 'locked');
   if (!again && (status === 429 || status === 503)) return new DriveError(`${company} is busy. Try again in a moment.`, 429, 'busy');
-  if (!again && status !== 423) return new DriveError(`${company} could not be reached. Try again in a moment.`, 502, 'graph');
+  if (!again) return new DriveError(`${company} could not be reached. Try again in a moment.`, 502, 'graph');
   if (status === 429 || status === 503) return new DriveError(`${company} asked Survey to slow down. It will try again.`, 429, 'busy');
   return new DriveError(`${company} could not be reached. Survey will try again.`, 502, 'graph');
 }

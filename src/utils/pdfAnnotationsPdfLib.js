@@ -141,7 +141,7 @@ import {
   getTextMarkupPageGeometry,
   viewportPointToPdfPoint,
 } from './pdfNativeExport/adapters/textMarkup.js';
-import { dropUnreachableObjects } from './exportPdfBytes.js';
+import { dropUnreachableObjects } from './pdfCutPages.js';
 import { bakeNormalAppearance } from './pdfAppearanceBake.js';
 import { PENDING_REDACTION_OUTLINE_PDF_RGB } from './pdfRedactionAppearance.js';
 import { DRAWN_CENTERED_STROKE_CONTRACT } from './shapeCommitGeometry.js';
