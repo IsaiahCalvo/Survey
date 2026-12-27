@@ -141,6 +141,7 @@ html[data-theme="light"] .survey-hub {
   padding: 0; justify-content: center; gap: 0; border-radius: 4px; color: var(--text-3);
 }
 .survey-hub .nav .nav-fold-toggle:hover { color: var(--text-1); }
+.survey-hub .nav .nav-fold-toggle:active { color: var(--text-3); }
 .survey-hub .nav-docs-fold { min-width: 0; margin-top: -2px; }
 .survey-hub .nav-docs-fold .home-nav-section { padding-top: 2px; }
 /* KAL-280 — the Archive group takes the rail's flexible space so it settles at
