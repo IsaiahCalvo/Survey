@@ -145,15 +145,16 @@ const onPage = (rows, index, to = 0) => rows.filter((row) => (row?.page_index ??
  * @param {Array<{id:string,name:string,file_path:string,markers:object,plotJob:object|null}>} files
  *   the Project's current files, newest first
  * @param {(path:string)=>Promise<Blob|null>} readFile
+ * @param {(name:string)=>void} [onReuse] told of each part a file here already holds, unchanged
  */
-export function openWalkSheets({ files, readFile, loadPdfLib = () => import('pdf-lib') }) {
+export function openWalkSheets({ files, readFile, onReuse, loadPdfLib = () => import('pdf-lib') }) {
   const read = async (file) => {
     const blob = await readFile(file.file_path);
     if (!blob) throw new Error(`Could not read ${file.name} in the Project. Check your connection and try again.`);
     return blob;
   };
   const isSame = async (blob, file) => sameDrawing(await bytesOf(blob), await bytesOf(await read(file)), loadPdfLib);
-  return async ({ floor, name, blob, nodes, pageLocations }) => {
+  const partsOf = async ({ floor, name, blob, nodes, pageLocations }) => {
     const whole = { name, blob, nodes, pageLocations };
     const homes = homesOf(nodes, files);
     const reused = async (part) => {
@@ -236,6 +237,11 @@ export function openWalkSheets({ files, readFile, loadPdfLib = () => import('pdf
     // A node on no page still travels, with no spot.
     const loose = nodes.filter((node) => !Number.isInteger(node?.page_index) || node.page_index >= pages.length);
     if (loose.length && parts.length) parts[0] = { ...parts[0], nodes: [...parts[0].nodes, ...loose] };
+    return parts;
+  };
+  return async (drawing) => {
+    const parts = await partsOf(drawing);
+    for (const part of parts) if (part.same) onReuse?.(part.document.name);
     return parts;
   };
 }

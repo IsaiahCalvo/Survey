@@ -159,7 +159,9 @@ export function arrivalWords(result, { template = null, isWalk = true } = {}) {
     const here = result.alreadyHere || [];
     const fresh = Math.max(0, (result.documents?.length || 0) - here.length);
     if (fresh || !here.length) said.push(`${count(fresh, 'drawing')} added.`);
-    if (here.length) said.push(here.length === 1 ? `${here[0]} is already in Survey.` : `${here.length} drawings are already in Survey.`);
+    // One drawing can be several pages of the walk.
+    const names = [...new Set(here)];
+    if (names.length) said.push(names.length === 1 ? `${names[0]} is already in Survey.` : `${names.length} drawings are already in Survey.`);
   }
   if (waiting) said.push(`${count(waiting, 'device waits', 'devices wait')} for a Category.`);
   const gone = result.gone || [];

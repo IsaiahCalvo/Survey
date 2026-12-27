@@ -2570,6 +2570,7 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
         return error ? null : data;
       },
     });
+    const alreadyHere = [];
     const sent = await sendWalkToProject({
       supabase,
       walk,
@@ -2578,7 +2579,7 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
       keepWaiting: true,
       goneCategories: here?.gone,
       unseenCategories: here?.unseen,
-      place: here ? openWalkSheets({ files: here.files, readFile: downloadFromStorage }) : null,
+      place: here ? openWalkSheets({ files: here.files, readFile: downloadFromStorage, onReuse: (name) => alreadyHere.push(name) }) : null,
       attachMedia: media.attach,
       drawnMarks: drawn,
       importMarkups: importJobMarkups,
@@ -2597,6 +2598,7 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
         });
         if (why && (!doc || outcome === 'failed')) throw new Error(why);
         if (!doc || outcome === 'failed' || outcome === 'skipped') return null;
+        if (!replaced && file.createdNew === false) alreadyHere.push(doc.name || file.name);
         return doc;
       },
       openDoc: openMarks,
@@ -2639,7 +2641,7 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
         console.warn('[suite] could not save the Category links', error);
       }
     }
-    return { ...result, ...(media.photos ? { photos: media.photos } : {}), ...(linkOutcome ? { links: linkOutcome } : {}) };
+    return { ...result, alreadyHere, ...(media.photos ? { photos: media.photos } : {}), ...(linkOutcome ? { links: linkOutcome } : {}) };
   };
   // KAL-617 (Nightly 'suite'): a job file (.kvjob, from Plot before it joins
   // the shared database) into a Project. Same arrival rule as a walk; each
@@ -2720,7 +2722,7 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
       keepWaiting: true,
       goneCategories: here?.gone,
       unseenCategories: here?.unseen,
-      place: here && isWalk ? openWalkSheets({ files: here.files, readFile: downloadFromStorage }) : null,
+      place: here && isWalk ? openWalkSheets({ files: here.files, readFile: downloadFromStorage, onReuse: (name) => alreadyHere.push(name) }) : null,
       attachMedia: media.attach,
       download: walk.download,
       importMarkups: importJobMarkups,
@@ -2732,6 +2734,7 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
         let why = '';
         const { document: replaced, same } = findSheet ? await findSheet(floor, sentFile) : { document: known };
         if (same) saveKind(replaced.id, floor);
+        if (same) alreadyHere.push(replaced.name);
         if (same) return replaced;
         const { withFreeProjectName } = await import('./suite/projectFileName.js');
         const file = replaced || !project ? sentFile : await withFreeProjectName(sentFile, { supabase, projectId: project.id });
