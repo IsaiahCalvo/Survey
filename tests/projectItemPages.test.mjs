@@ -28,3 +28,16 @@ test('no incomplete register on a failed page, a repeated page, or missing rows'
     assert.equal(result.data, undefined);
   }
 });
+
+test('a list that moves under the read is read again, so one new issue does not stop the export', async () => {
+  let records = Array.from({ length: 400 }, (_, i) => ({ id: i + 1 }));
+  let reads = 0;
+  const { data, error } = await readProjectRows(source((start) => {
+    reads += 1;
+    const page = records.slice(start, start + 300);
+    if (reads === 1) records = [{ id: 0 }, ...records];
+    return { data: page };
+  }));
+  assert.equal(error, undefined);
+  assert.deepEqual(data, records);
+});
