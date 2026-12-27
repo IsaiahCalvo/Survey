@@ -58,7 +58,7 @@ name: android-editor-project-menu
     enabled: false
 # The link opens the same Share box, so it follows the same owner rule (#2634).
 - assertVisible:
-    text: "Get link to project"
+    text: "Get link"
     enabled: false
 # Items the editor may use stay enabled.
 - assertVisible:

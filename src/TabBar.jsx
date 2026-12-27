@@ -442,7 +442,7 @@ const TAB_MENU_ITEMS = [
   { action: 'rename', label: 'Rename document' },
 ];
 
-function TabContextMenu({ menu, tab, documentTabCount, signedIn, onAction, onClose }) {
+function TabContextMenu({ menu, tab, documentTabCount, signedIn, notMine, onAction, onClose }) {
   const ref = useRef(null);
   const [pos, setPos] = useState(null);
 
@@ -465,7 +465,7 @@ function TabContextMenu({ menu, tab, documentTabCount, signedIn, onAction, onClo
 
   const disabledFor = (action) => {
     if (action === 'closeOthers') return documentTabCount < 2;
-    if (action === 'rename') return !canRenameTab(tab, signedIn);
+    if (action === 'rename') return !canRenameTab(tab, signedIn, notMine);
     return false;
   };
 
@@ -612,7 +612,7 @@ function TabListPanel({ anchor, documentTabs, activeTabId, onPick, onCloseTab, o
   );
 }
 
-const TabBar = ({ tabs, activeTabId, onTabClick, onTabClose, onTabReorder, onTabMenuAction, signedIn = false }) => {
+const TabBar = ({ tabs, activeTabId, onTabClick, onTabClose, onTabReorder, onTabMenuAction, signedIn = false, notMine = null }) => {
   const scrollerRef = useRef(null);
   const overflowButtonRef = useRef(null);
   const [menu, setMenu] = useState(null);
@@ -827,7 +827,7 @@ const TabBar = ({ tabs, activeTabId, onTabClick, onTabClose, onTabReorder, onTab
                       onTabClick={onTabClick}
                       onTabClose={onTabClose}
                       onOpenMenu={openMenu}
-                      onRename={canRenameTab(tab, signedIn) ? (tabId) => onTabMenuAction?.('rename', tabId) : undefined}
+                      onRename={canRenameTab(tab, signedIn, notMine) ? (tabId) => onTabMenuAction?.('rename', tabId) : undefined}
                     />
                   );
                 })}
@@ -879,6 +879,7 @@ const TabBar = ({ tabs, activeTabId, onTabClick, onTabClose, onTabReorder, onTab
           tab={menuTab}
           documentTabCount={pdfTabs.length}
           signedIn={signedIn}
+          notMine={notMine}
           onAction={(action, tabId) => onTabMenuAction?.(action, tabId)}
           onClose={closeMenu}
         />

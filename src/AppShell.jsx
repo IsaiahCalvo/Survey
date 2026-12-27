@@ -88,6 +88,7 @@ import ActiveSpaceChip from './sidebar/ActiveSpaceChip';
 import SurveyModeChip from './components/SurveyModeChip';
 import MotionPresence from './components/MotionPresence.jsx';
 import TabBar from './TabBar';
+import { manageSelectionBlock } from './home/documentPermissions.js';
 import { RenameModal } from './home/BulkModals';
 import { DOCUMENT_NAME_MAX } from './home/documentNameRules.js';
 import { HubChromeContext } from './home/HubShell.jsx';
@@ -2614,14 +2615,18 @@ export default function App({ devPreviewReturnTab = null }) {
   // The phone viewer has no tab strip, so its More menu asks to rename the
   // open document with an event; the same dialog the tab menu opens.
   const signedInForRename = Boolean(user?.id);
+  // Home's own rule for Rename (documentPermissions.js), for the open tabs.
+  const notMineToRename = useMemo(() => new Set((documents || [])
+    .filter((row) => row?.id && user?.id && manageSelectionBlock([row], user.id, 'rename'))
+    .map((row) => String(row.id))), [documents, user?.id]);
   useEffect(() => {
     const rename = () => {
       const tab = tabsRef.current.find((t) => t.id === activeTabIdRef.current);
-      if (tab && !tab.isHome && canRenameTab(tab, signedInForRename)) setRenameTabId(tab.id);
+      if (tab && !tab.isHome && canRenameTab(tab, signedInForRename, notMineToRename)) setRenameTabId(tab.id);
     };
     window.addEventListener(RENAME_OPEN_DOCUMENT_EVENT, rename);
     return () => window.removeEventListener(RENAME_OPEN_DOCUMENT_EVENT, rename);
-  }, [signedInForRename]);
+  }, [signedInForRename, notMineToRename]);
   const isViewerVisible = activeTab && !activeTab.isHome && selectedPDF && currentView === 'viewer';
   // The rails stand from the first frame a document opens in: how they last
   // looked, until the viewer's own are there (public/rail-paint.js, KAL-999).
@@ -4480,6 +4485,7 @@ export default function App({ devPreviewReturnTab = null }) {
             onTabReorder={stableTabReorder}
             onTabMenuAction={stableTabMenuAction}
             signedIn={Boolean(user?.id)}
+            notMine={notMineToRename}
           />
           </TooltipProvider>
         )}
