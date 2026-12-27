@@ -346,6 +346,16 @@
   font: 400 12px/16px var(--font-ui);
 }
 .pinned-dock-menu__search input::placeholder { color: var(--text-3); }
+/* The app's thin quiet cross, as in Search text; never the browser's bold white one. */
+.pinned-dock-menu__search input::-webkit-search-cancel-button {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 14px;
+  height: 14px;
+  cursor: pointer;
+  background: var(--text-3);
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M18 6 6 18M6 6l12 12'/%3E%3C/svg%3E") center / contain no-repeat;
+}
 /* By finger: a taller field, and 16px text so iOS does not zoom on focus. */
 @media (pointer: coarse) {
   .pinned-dock-menu__search { min-height: 40px; }
