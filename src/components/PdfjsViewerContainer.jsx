@@ -6237,6 +6237,8 @@ const PdfjsViewerContainer = forwardRef(function PdfjsViewerContainer({
     // open) — see refitAfterLayoutChange below. Only a fit YOU pick (menu,
     // button, space jump, first open) lands the current page.
     const auto = isFit && options?.auto === true;
+    // KAL-1022: a trackpad swipe still running must not drag the page off a fit you ask for.
+    if (isFit && !auto) dropSwipe(el);
     // A re-fit to the band between the side panels (refitForBand above): it
     // re-sizes even though the viewer itself did not change, and centres the
     // page in the band, keeping the vertical position.
@@ -7325,14 +7327,13 @@ const PdfjsViewerContainer = forwardRef(function PdfjsViewerContainer({
         zoomTo: (pct, options) => {
           const s = Number(pct) / 100;
           if (!Number.isFinite(s)) return;
-          // KAL-1022: a trackpad swipe still running must not drag the page off.
           if (options?.animate) dropSwipe(scrollerRef.current);
           if (options?.animate && glideZoomTo(s)) return;
           zoomToScale(s);
         },
-        fitToPage: () => { dropSwipe(scrollerRef.current); zoomToScale('fit'); },
-        fitToWidth: () => { dropSwipe(scrollerRef.current); zoomToScale('fitw'); },
-        fitToHeight: () => { dropSwipe(scrollerRef.current); zoomToScale('fith'); },
+        fitToPage: () => zoomToScale('fit'),
+        fitToWidth: () => zoomToScale('fitw'),
+        fitToHeight: () => zoomToScale('fith'),
         // RULED 2026-09-23 (coordinator: auto refits keep the view; fits use
         // the band between panels): the layout-driven re-fit (PDFViewer's
         // applyLayoutDrivenZoom). It never lands the page, and does nothing at
