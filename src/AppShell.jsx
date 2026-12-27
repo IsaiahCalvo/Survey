@@ -7120,7 +7120,7 @@ export default function App({ devPreviewReturnTab = null }) {
       />
       {/* Nightly 'stamp-tool': Drawboard's Stamp card (the Text group's Stamp button opens it). */}
       <StampPickerCard enabled={Boolean(isViewerVisible && isFeatureOn('stamp-tool'))} phone={Boolean(isMobileViewer)} tip={chromeTip} />
-      <SignatureCard enabled={Boolean(isViewerVisible && isFeatureOn('signature-tool'))} phone={Boolean(isMobileViewer)} tip={chromeTip} />
+      <SignatureCard enabled={Boolean(isViewerVisible && isFeatureOn('signature-tool'))} phone={Boolean(isMobileViewer)} tip={chromeTip} userId={user?.id || null} />
       {/* Nightly 'insert-image': a picture pasted from the clipboard becomes an image mark. */}
       <InsertImagePasteHost enabled={Boolean(isViewerVisible && isFeatureOn('insert-image'))} />
 

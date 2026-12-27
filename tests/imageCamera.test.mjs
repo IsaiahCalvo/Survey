@@ -52,3 +52,8 @@ test('Take photo waits for video dimensions and exposes capture errors', () => {
   assert.match(host, /if \(!blob\) \{\s*setError\(failure\)/);
   assert.match(host, /\{error && <span role="alert" className="image-camera-dialog__error">\{error\}/);
 });
+
+test('closing the card while the camera starts turns the camera off again', () => {
+  const source = readFileSync(new URL('../src/components/ImageCameraHost.jsx', import.meta.url), 'utf8');
+  assert.match(source, /if \(id !== startRef\.current\) \{ stopStream\(stream\); return; \}\s*streamRef\.current = stream;/);
+});

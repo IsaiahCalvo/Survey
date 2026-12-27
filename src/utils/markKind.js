@@ -106,6 +106,7 @@ export function markKindOf(object, typeWord = null) {
   const textMark = TEXT_MARKS[String(data.markupType || '').toLowerCase()]
     || (['Highlight', 'Underline', 'StrikeOut', 'Squiggly', 'Redact', 'Link'].includes(pdfType) ? TEXT_MARKS[pdfType.toLowerCase()] : null);
   if (textMark) return textMark;
+  if (data.insertedImage === true) return 'image'; // a picture put on the page, kept as a PDF stamp
   if (pdfType === 'Stamp' && drawnAs === 'image') return 'stamp';
   // The tool that drew it wins over the stored shape: an arrow is a "line"
   // with arrowheads, highlighter and tape strokes are pen paths.

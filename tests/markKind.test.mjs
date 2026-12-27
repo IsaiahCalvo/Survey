@@ -14,6 +14,7 @@ const MARKS = [
   ['Stamp', { type: 'group', data: { type: 'stamp' } }],
   ['Signature', { type: 'image', data: { signature: true } }],
   ['Image', { type: 'image' }],
+  ['Image', { type: 'image', pdfAnnotationType: 'Stamp', data: { insertedImage: true } }],
   ['Redaction', { type: 'text-markup', data: { type: 'text-markup', markupType: 'redact' } }],
   ['Text highlight', { type: 'text-markup', data: { type: 'text-markup', markupType: 'highlight' } }],
   ['Underline', { type: 'text-markup', pdfAnnotationType: 'Underline', data: { type: 'text-markup' } }],

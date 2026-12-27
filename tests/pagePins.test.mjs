@@ -145,3 +145,21 @@ test('a dragged pin keeps its tip where it was under the pointer, it does not ju
   assert.match(src, /const grab = \{ x: box\.left - e\.clientX, y: box\.bottom - e\.clientY \};/);
   assert.match(src, /pointAt\(ev\.clientX \+ grab\.x, ev\.clientY \+ grab\.y\)/);
 });
+
+test('words in an unsaved comment stay when it gets another spot or type', () => {
+  const host = readFileSync(new URL('../src/components/pins/PagePinsHost.jsx', import.meta.url), 'utf8');
+  const composer = host.slice(host.indexOf('<PinComposer'), host.indexOf('onDiscard={() => setPagePinsState'));
+  // A key made of the spot or the type would start an empty box.
+  assert.doesNotMatch(composer, /key=/);
+  assert.doesNotMatch(host, /<PinTextBox\s+key=/);
+});
+
+test('Esc in the words box reaches the card, so the card closes', () => {
+  const host = readFileSync(new URL('../src/components/pins/PagePinsHost.jsx', import.meta.url), 'utf8');
+  assert.match(host, /if \(e\.key !== 'Escape' \|\| matches\.length\) e\.stopPropagation\(\);/);
+});
+
+test('a viewer can read an issue status: a label, not a faint disabled button', () => {
+  const host = readFileSync(new URL('../src/components/pins/PagePinsHost.jsx', import.meta.url), 'utf8');
+  assert.match(host, /const Pill = disabled \? 'span' : 'button';/);
+});
