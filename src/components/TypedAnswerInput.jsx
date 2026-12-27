@@ -176,7 +176,7 @@ function ManyAnswer({ item, saved, onCommit, phone }) {
   const options = manyOptionsOf(item);
   const picked = manyPicked(item, saved);
   const label = item?.text || 'Checklist';
-  const group = phone ? 'mobile-survey-check-group' : 'survey-rail__answers';
+  const group = phone ? 'mobile-survey-check-group' : 'survey-rail__answers is-wrapping';
   const button = phone ? 'mobile-survey-check-btn' : 'survey-rail__answer';
   return (
     <div className={group} role="group" aria-label={`${label} options`} style={{ flexWrap: 'wrap', justifyContent: 'flex-end' }}>
