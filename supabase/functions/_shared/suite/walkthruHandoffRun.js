@@ -563,6 +563,8 @@ export async function readWalk(supabase, walkthroughId, options = {}) {
 /** The file name a walk's (or job's) drawing takes in the Project. */
 export function pdfName(walkName, floor, floorCount) {
   const base = String(walkName || 'Walkthru walk').trim();
+  // Survey's own job file names a drawing by its file, which it keeps.
+  if (/\.pdf$/i.test(floor?.name || '')) return floor.name;
   const name = floorCount > 1 && floor.name && floor.name !== base ? `${base} - ${floor.name}` : base;
   return /\.pdf$/i.test(name) ? name : `${name}.pdf`;
 }

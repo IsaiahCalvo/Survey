@@ -121,3 +121,11 @@ test('a transfer with no words of its own keeps its cause, so the window can say
   const refused = await send(Object.assign(new Error('x'), { context: new Response(JSON.stringify({ error: 'not_allowed' }), { status: 403 }) }));
   assert.equal(refused.message, 'Your project role does not allow this transfer.');
 });
+
+test('a drawing out of a Survey job file keeps its own file name', async () => {
+  const { pdfName } = await import('../src/suite/walkthruHandoffRun.js');
+  assert.equal(pdfName('Sample School', { name: 'B01 First Floor Plan.pdf' }, 1), 'B01 First Floor Plan.pdf');
+  assert.equal(pdfName('Sample School', { name: 'B01 First Floor Plan.pdf' }, 3), 'B01 First Floor Plan.pdf');
+  assert.equal(pdfName('Sample School', { name: 'Level 1' }, 3), 'Sample School - Level 1.pdf');
+  assert.equal(pdfName('Sample School', { name: 'Level 1' }, 1), 'Sample School.pdf');
+});
