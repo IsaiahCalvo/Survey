@@ -160,3 +160,10 @@ test('typed addresses: each once, and the ones that are not addresses are named'
   assert.equal(badInviteEmailsText(['a', 'b']), '"a" and "b" are not email addresses. Fix or remove them.');
   assert.equal(badInviteEmailsText([]), '');
 });
+
+test('an invite to your own address is stopped, in any letter case', async () => {
+  const { ownInviteEmailText } = await import('../src/home/inviteSendSummary.js');
+  assert.equal(ownInviteEmailText(['b@x.io', 'me@x.io'], 'Me@X.io'), 'me@x.io is your own address. Take it out.');
+  assert.equal(ownInviteEmailText(['b@x.io'], 'me@x.io'), '');
+  assert.equal(ownInviteEmailText(['b@x.io'], undefined), '');
+});

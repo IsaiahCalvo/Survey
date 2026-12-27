@@ -44,6 +44,13 @@ export function badInviteEmailsText(bad) {
   return `${list.slice(0, -1).join(', ')} and ${list.at(-1)} are not email addresses. Fix or remove them.`;
 }
 
+/** The line for the sender's own address among the typed ones, or ''. */
+export function ownInviteEmailText(emails, ownEmail) {
+  const own = String(ownEmail || '').trim().toLowerCase();
+  if (!own || !(emails || []).some((s) => String(s).toLowerCase() === own)) return '';
+  return `${own} is your own address. Take it out.`;
+}
+
 /** What happened to one address. */
 export function describeInviteSendResult(email, result) {
   const who = email || 'This person';
