@@ -157,6 +157,11 @@ test('N, click, composer, save; M to Issue; status hides a done pin; Show pins; 
     await comment.click();
     await expect(card(page).locator('[data-pin-card-body]')).toHaveText('First line\nsecond line');
     await card(page).locator('[data-pin-card-menu]').click();
+    // Escape closes the open menu only; the card stays.
+    await page.keyboard.press('Escape');
+    await expect(card(page).getByRole('menu')).toHaveCount(0);
+    await expect(card(page)).toBeVisible();
+    await card(page).locator('[data-pin-card-menu]').click();
     await card(page).getByRole('menuitem', { name: 'Delete' }).click();
     await page.getByRole('button', { name: 'Delete comment' }).click();
     await expect(comment).toHaveCount(0);

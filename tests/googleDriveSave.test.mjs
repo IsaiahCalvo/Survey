@@ -131,6 +131,7 @@ test('offline, a full Drive and a busy Google each say so, with no status number
   await assert.rejects(save(async () => { throw new TypeError('Failed to fetch'); }), { message: 'Could not reach Google Drive. Check your connection and try again.' });
   await assert.rejects(save(refuse(403, 'storageQuotaExceeded')), { message: 'Your Google Drive is full. Free some space and try again.' });
   await assert.rejects(save(refuse(403, 'userRateLimitExceeded')), { message: 'Google Drive is busy. Try again in a moment.' });
+  await assert.rejects(save(refuse(403, 'insufficientFilePermissions')), { message: "Google Drive doesn't let you do that. Ask the file's owner for access, or connect another Google account." });
   await assert.rejects(save(refuse(500, '')), { message: 'Google Drive did not answer. Try again in a moment.' });
   // The connection drops during the upload itself: nothing is kept in Drive.
   const drive = fakeDrive();

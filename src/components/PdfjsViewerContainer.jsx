@@ -2882,7 +2882,7 @@ const PdfjsViewerContainer = forwardRef(function PdfjsViewerContainer({
     const measure = () => {
       raf = 0;
       if (isInTabBehind(el) || !el.clientWidth || !el.clientHeight) return;
-      const strips = getViewerTopOverlays().filter((node) => node?.isConnected);
+      const strips = getViewerTopOverlays().filter((node) => node?.isConnected && !isInTabBehind(node));
       topReserveRef.current = strips.some((node) => node.getAttribute?.('data-viewer-top-reserve') === 'true');
       const inset = computeTopOverlayInset(
         el.getBoundingClientRect(),
@@ -3029,7 +3029,8 @@ const PdfjsViewerContainer = forwardRef(function PdfjsViewerContainer({
       if (isInTabBehind(el) || !el.clientWidth || !el.clientHeight) return;
       const widthChanged = lastWidth > 0 && Math.abs(el.clientWidth - lastWidth) > 0.5;
       lastWidth = el.clientWidth;
-      const registered = getViewerSideOccluders().filter((node) => node?.isConnected);
+      // A panel left open in another document's tab still has its box: not ours.
+      const registered = getViewerSideOccluders().filter((node) => node?.isConnected && !isInTabBehind(node));
       const leftRail = registered.find((node) => node.classList.contains('left-rail') && node.getClientRects().length);
       // The leaving rail keeps its full layout box while it slides out.
       // Fit to its resting state; other consumers still see its occluder.
@@ -6284,7 +6285,10 @@ const PdfjsViewerContainer = forwardRef(function PdfjsViewerContainer({
         pageH: d.h,
         pageIndex,
         bandW,
-        bandDriven: band,
+        // A panel took room from this fit, whoever asked for it (a document
+        // reopened with its panel open too), so closing the panel gives the
+        // page its full fit back.
+        bandDriven: band || bandW < el.clientWidth - 1,
       };
       // Opening or closing a panel does not change the viewer's own size
       // (panels float over it), so an automatic re-fit then has nothing to do

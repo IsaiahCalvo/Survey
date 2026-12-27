@@ -12,6 +12,7 @@ import {
   widestSubtoolsWidth,
   EDGE_CLEARANCE,
 } from '../utils/responsiveToolbar.js';
+import { isInTabBehind } from '../utils/tabBehind.js';
 import { getViewerSideOccluders, subscribeViewerSideOccluders } from '../utils/viewerSideOverlay.js';
 import { isFeatureOn } from '../featureFlags.js';
 
@@ -180,7 +181,7 @@ function usableRowSpan(rowRect) {
   let left = 0;
   let right = rowRect.width;
   for (const panel of getViewerSideOccluders()) {
-    if (!panel?.isConnected || panel.getAttribute?.('data-viewer-occluder') !== 'side') continue;
+    if (!panel?.isConnected || isInTabBehind(panel) || panel.getAttribute?.('data-viewer-occluder') !== 'side') continue;
     const r = panel.getBoundingClientRect();
     if (!(r.width > 1) || r.bottom <= rowRect.top + 1 || r.top >= rowRect.bottom - 1) continue;
     const pl = r.left - rowRect.left;

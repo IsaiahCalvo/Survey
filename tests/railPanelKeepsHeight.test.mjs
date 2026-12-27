@@ -55,6 +55,12 @@ test('the leaving panel holds its pre-close height, and a reopen lets it go', as
     return rect(0, 0, 0);
   };
 
+  // Your picture and History: a stack in the rail while closed, one row while open.
+  Object.defineProperty(dom.window.HTMLElement.prototype, 'offsetHeight', {
+    configurable: true,
+    get() { return { collapsed: 81, expanded: 41 }[this.getAttribute('data-presence-footer')] || 0; },
+  });
+
   const loaded = await loadRailFootFlip();
   const RailFootFlip = loaded.mod.default;
   const h = React.createElement;
@@ -72,7 +78,7 @@ test('the leaving panel holds its pre-close height, and a reopen lets it go', as
     return h('div', { ref: rootRef, className: 'left-rail' },
       h(RailFootFlip, { watch: collapsed, enabled: true, rootRef, railWidth: 48 }),
       (!collapsed || leaving) && h('div', { className: `left-rail__panel${collapsed ? ' is-leaving' : ''}` }),
-      !collapsed && h('div', { 'data-presence-footer': 'expanded' }),
+      h('div', { 'data-presence-footer': collapsed ? 'collapsed' : 'expanded' }),
     );
   }
 
@@ -95,6 +101,9 @@ test('the leaving panel holds its pre-close height, and a reopen lets it go', as
     assert.equal(reopened, leavingPanel);
     assert.equal(reopened.style.height, '', 'a reopened panel fills its column again');
     assert.equal(panelHeight(), 690);
+    // Owner 2026-12-27: the rail's icons must not shift when a panel opens.
+    // The buttons over the foot keep the room the taller stack had.
+    assert.equal(document.querySelector('.left-rail').style.getPropertyValue('--rail-foot-hold'), '40px');
   } finally {
     await act(async () => root.unmount());
     dom.window.close();
