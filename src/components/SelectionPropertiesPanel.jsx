@@ -103,9 +103,21 @@ function formatDate(iso) {
 function NumberBox({ label, value, placeholder, disabled, onCommit, step = 1, unit }) {
   const ref = useRef(null);
   const editingRef = useRef(false);
+  const valueRef = useRef(value);
+  valueRef.current = value;
   useEffect(() => {
     if (!editingRef.current && ref.current) ref.current.value = value ?? '';
   }, [value]);
+  // A typed value the mark can't take (W -5, X past the page edge) may leave
+  // `value` as it was, so nothing above redraws the box: read it back.
+  const readBackRef = useRef(0);
+  useEffect(() => () => clearTimeout(readBackRef.current), []);
+  const readBack = () => {
+    clearTimeout(readBackRef.current);
+    readBackRef.current = setTimeout(() => {
+      if (!editingRef.current && ref.current) ref.current.value = valueRef.current ?? '';
+    }, 120);
+  };
   const commit = () => {
     editingRef.current = false;
     if (inLeavingPanel(ref.current)) return;
@@ -115,6 +127,7 @@ function NumberBox({ label, value, placeholder, disabled, onCommit, step = 1, un
       return;
     }
     onCommit(typed);
+    readBack();
   };
   return (
     <label className="props-panel__field">
