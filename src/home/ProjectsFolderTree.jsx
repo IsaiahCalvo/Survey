@@ -1769,7 +1769,7 @@ export default function ProjectsFolderTree({
                             />
                             {/* First page, as on Documents: fixed height, true
                                 shape, a wide sheet shrinks to its column. */}
-                            <span className="projects-file-thumb">
+                            <span className="projects-file-thumb" data-drag-keep-fill="">
                               <PdfPageThumb
                                 doc={f}
                                 downloadDocument={downloadForOffline}
