@@ -165,7 +165,7 @@ export const Search = ({ placeholder = 'Search', label, width = 240, value, onCh
         active={focused}
         mode="typing"
         insideRefs={[rootRef]}
-        passthroughSelector={dismissActionSelector}
+        passthroughSelector={['[data-clear-search]', dismissActionSelector].filter(Boolean).join(', ')}
         onDismiss={() => {
           inputRef.current?.blur();
           setFocused(false);

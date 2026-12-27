@@ -206,13 +206,16 @@ export default function SheetSetBar({ sheets, currentId, view = 'single', onView
                   className={`sheet-set-picker__row${here ? ' is-picked' : ''}`}
                   onClick={() => pick(doc)}
                 >
-                  <PdfPageThumb
-                    doc={doc}
-                    downloadDocument={downloadDocument}
-                    variant="row"
-                    height={30}
-                    fallback={<span className="sheet-set-picker__thumb-empty" aria-hidden="true" />}
-                  />
+                  <span className="sheet-set-picker__thumb">
+                    <PdfPageThumb
+                      doc={doc}
+                      downloadDocument={downloadDocument}
+                      variant="row"
+                      height={30}
+                      maxWidth={46}
+                      fallback={<span className="sheet-set-picker__thumb-empty" aria-hidden="true" />}
+                    />
+                  </span>
                   <span className="sheet-set-picker__label">
                     <b className="sheet-set-picker__number">{sheetRowParts(doc).number}</b>
                     {sheetRowParts(doc).name ? <span className="sheet-set-picker__name">{sheetRowParts(doc).name}</span> : null}

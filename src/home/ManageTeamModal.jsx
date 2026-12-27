@@ -32,7 +32,7 @@ import MotionPresence from '../components/MotionPresence.jsx';
 import { copyTextToClipboard } from '../utils/clipboard';
 import { useVisibleProjectSelection } from './useVisibleProjectSelection.js';
 import { visibleOpenInvites } from './accessRows';
-import { mergeRetryResult, summarizeInviteSend } from './inviteSendSummary';
+import { badInviteEmailsText, mergeRetryResult, splitInviteEmails, summarizeInviteSend } from './inviteSendSummary';
 import InviteSendNotice from './InviteSendNotice';
 import useVisibleViewportBox from './useVisibleViewportBox';
 import { C } from '../uiPalette';
@@ -41,7 +41,7 @@ import ValueSelect from '../components/ValueSelect.jsx';
 import { listMemberProjectEdits } from '../services/memberActivity.js';
 import { isFeatureOn } from '../featureFlags.js';
 import { saveFile } from '../tools/browser.js';
-import { freeInviteNote, roleNamesHighToLow } from '../utils/collaboratorRoles.js';
+import { COMMENTER_ROLE_FLAG, freeInviteNote, roleNamesHighToLow } from '../utils/collaboratorRoles.js';
 import {
   INVITE_CSV_EXAMPLE, INVITE_NOTE_MAX, csvRoleSummary, parseInviteCsv, teamCsv, teamCsvFileName,
 } from '../teamPlus/teamCsv.js';
@@ -113,14 +113,6 @@ const activityDate = (ms) => new Date(ms).toLocaleDateString(undefined, { month:
 const fmtDate = (iso) => (iso
   ? new Date(iso).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' })
   : '');
-
-function parseEmails(raw) {
-  return (raw || '')
-    .split(/[\s,;]+/)
-    .map((s) => s.trim().toLowerCase())
-    .filter(Boolean)
-    .filter((e) => /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e));
-}
 
 /* ============ Activity sub-modal ============ */
 const ActivityModal = ({ member, projectId, onClose }) => {
@@ -274,9 +266,15 @@ const InviteModal = ({ project, onClose, currentUser, canInvite, onChanged }) =>
   const sendInvites = async () => {
     setError(""); setSuccess("");
     if (blockedReason) { setError(blockedReason); return; }
-    const people = csv?.rows?.length
-      ? csv.rows
-      : parseEmails(emails).map((email) => ({ email, role: emailRole }));
+    const typed = splitInviteEmails(emails);
+    const notEmails = badInviteEmailsText(typed.bad);
+    if (notEmails) { setError(notEmails); return; }
+    // The file's people and the typed ones go out together.
+    const fromFile = csv?.rows || [];
+    const people = [
+      ...fromFile,
+      ...typed.emails.filter((email) => !fromFile.some((r) => r.email === email)).map((email) => ({ email, role: emailRole })),
+    ];
     if (!people.length) { setError('Enter at least one valid email.'); return; }
     setSendEntries(null);
     setBusy(true);
@@ -296,6 +294,11 @@ const InviteModal = ({ project, onClose, currentUser, canInvite, onChanged }) =>
     onChanged?.();
   };
 
+  // With a file, the button counts everyone the press invites.
+  const sendCount = csv?.rows?.length
+    ? new Set([...csv.rows.map((r) => r.email), ...splitInviteEmails(emails).emails]).size
+    : 0;
+
   const pickCsv = async (e) => {
     const file = e.target.files?.[0];
     e.target.value = '';
@@ -303,7 +306,7 @@ const InviteModal = ({ project, onClose, currentUser, canInvite, onChanged }) =>
     setError(""); setSuccess("");
     let text = '';
     try { text = await file.text(); } catch { setError('That file could not be read.'); return; }
-    const parsed = parseInviteCsv(text, { fallbackRole: emailRole });
+    const parsed = parseInviteCsv(text, { fallbackRole: emailRole, commenterOn: isFeatureOn(COMMENTER_ROLE_FLAG) });
     if (!parsed.rows.length) { setCsv(null); setError(parsed.problems[0] || 'No email addresses in that file.'); return; }
     setCsv({ name: file.name, ...parsed });
   };
@@ -315,7 +318,8 @@ const InviteModal = ({ project, onClose, currentUser, canInvite, onChanged }) =>
   /* inviteFix: one plain summary (inviteSendSummary.js) instead of
      the old "Sent X of Y" + raw error line, with Copy link / Try again. */
   const showSendOutcome = (entries) => {
-    const summary = summarizeInviteSend(entries, { roleLabel: emailRole });
+    // A file's people can have different roles, so no one role is named.
+    const summary = summarizeInviteSend(entries, { roleLabel: csv?.rows?.length ? '' : emailRole });
     if (summary.tone === 'success') {
       setSendEntries(null);
       setSuccess(summary.message);
@@ -434,7 +438,7 @@ const InviteModal = ({ project, onClose, currentUser, canInvite, onChanged }) =>
           {/* UX (KAL-73): invite sends are a network round-trip over 500ms, so the
               button takes the shared loading treatment — 14px ring on the left,
               present-participle label, disabled until the request resolves. */}
-          <button disabled={busy || (!emails.trim() && !csv?.rows?.length) || !!blockedReason} onClick={sendInvites} className="hub-btn hub-btn--primary share-dialog-touch-pad" data-invite-send>{busy && <Spinner size={14} color="var(--accent-text)" trackColor="var(--accent-text-track)" />}{busy ? "Sending invite…" : (csv?.rows?.length ? `Send ${csv.rows.length} ${csv.rows.length === 1 ? 'invite' : 'invites'}` : `Send ${emailRole} invite`)}</button>
+          <button disabled={busy || (!emails.trim() && !csv?.rows?.length) || !!blockedReason} onClick={sendInvites} className="hub-btn hub-btn--primary share-dialog-touch-pad" data-invite-send>{busy && <Spinner size={14} color="var(--accent-text)" trackColor="var(--accent-text-track)" />}{busy ? "Sending invite…" : (sendCount ? `Send ${sendCount} ${sendCount === 1 ? 'invite' : 'invites'}` : `Send ${emailRole} invite`)}</button>
         </div>
       </div>
     </div>
@@ -605,7 +609,7 @@ function ManageTeamModalCard({
       ...memberList.map((m) => ({ name: m.name, email: m.email, role: m.isCreator ? 'Owner' : m.role, status: 'Active', access: m.isCreator ? 'Owner' : (m.access || 'Invited'), added: m.added || '' })),
       ...pendingInvites.filter((i) => i.target_email).map((i) => ({ name: '', email: i.target_email, role: roleLabel(i.intended_role || i.role), status: 'Invited', access: 'Invited', added: fmtDate(i.created_at) })),
     ];
-    void saveFile(new Blob([teamCsv(rows)], { type: 'text/csv' }), teamCsvFileName(projectName));
+    void saveFile(new Blob(['\ufeff', teamCsv(rows)], { type: 'text/csv' }), teamCsvFileName(projectName));
   };
 
   if (!open) return null;

@@ -387,6 +387,27 @@ export default function CommentsPanel({
     setView(thread.root.resolvedAt ? 'resolved' : 'open');
   }, [highlightId, threads]);
 
+  // A link (an e-mail, an issue's drawing) also turns to the comment's page.
+  // The file may still be opening, so it asks again until the page is there.
+  const [turnTo, setTurnTo] = useState(null);
+  const turnedForRef = useRef(null);
+  useEffect(() => {
+    if (!focusRequest?.commentId || turnedForRef.current === focusRequest) return;
+    const root = comments.find((c) => c.id === focusRequest.commentId);
+    if (!root) return;
+    turnedForRef.current = focusRequest;
+    setTurnTo({ page: Number(root.pageNumber) || 1 });
+  }, [focusRequest, comments]);
+  useEffect(() => {
+    if (!turnTo) return undefined;
+    if (turnTo.page === pageNum || turnTo.tries > 12) { setTurnTo(null); return undefined; }
+    const timer = window.setTimeout(() => {
+      onNavigateToPage?.(turnTo.page, { fallback: 'nearest', bypassActiveSpace: true });
+      setTurnTo({ page: turnTo.page, tries: (turnTo.tries || 0) + 1 });
+    }, turnTo.tries ? 300 : 0);
+    return () => window.clearTimeout(timer);
+  }, [turnTo, pageNum]); // eslint-disable-line react-hooks/exhaustive-deps
+
   // Bring a linked comment into view once it has loaded (view: a link into a
   // resolved thread flips the list first, then scrolls). The mark then
   // clears on its own timer, which a later list change must not cancel.

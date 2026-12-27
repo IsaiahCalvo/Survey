@@ -19,6 +19,7 @@ import MenuRows from '../components/MenuRows.jsx';
 import { ListRowsSkeleton } from '../components/Skeleton.jsx';
 import DialogCard, { DIALOG_FIELD_STYLE, DIALOG_LABEL_STYLE } from '../components/DialogCard.jsx';
 import DismissBarrier from '../components/DismissBarrier';
+import { searchedFor } from '../components/ClearSearch.jsx';
 import MotionPresence from '../components/MotionPresence.jsx';
 import { useFocusTrap } from '../hooks/useFocusTrap.js';
 import ValueSelect from '../components/ValueSelect.jsx';
@@ -41,7 +42,7 @@ import {
 } from './projectItems.js';
 import {
   useProjectItems, loadItemEvents, loadItemComments, addItemComment, deleteItemComment, loadLatestComments,
-  notifyItemAssignee,
+  notifyItemAssignee, findItemPin,
 } from './projectItemsData.js';
 import { COMMENT_LIVE_TABLES, applyLiveComment } from './projectLiveSync.js';
 import { useProjectLive } from './useProjectLive.js';
@@ -52,6 +53,7 @@ import {
 } from './ItemDetailBoundary.jsx';
 import { safeArray, safeItemLinks, safeItemTags, safeKindInfo } from './itemDetailSafetyLogic.js';
 import { isFeatureOn } from '../featureFlags.js';
+import { requestMarkCommentsFocus } from '../services/markCommentsFocus.js';
 import './projectItems.css';
 
 // #2481: a change made with no signal waits on this device.
@@ -436,7 +438,7 @@ function ItemDetail({
         <div className="item-links" data-item-links>
           {safeLinks.map((l) => (
             <div key={l.document_id} className="item-link-row">
-              <button type="button" className="item-link-open" onClick={() => { const d = safeDocs.find((x) => x.id === l.document_id); if (d) { onClose?.(); onOpenDocument?.(d); } }}>
+              <button type="button" className="item-link-open" onClick={() => { const d = safeDocs.find((x) => x.id === l.document_id); if (d) { onClose?.(); onOpenDocument?.(d); findItemPin(item.id, d.id).then((commentId) => { if (commentId) requestMarkCommentsFocus({ documentId: String(d.id), commentId }); }); } }}>
                 <Icon name="document" size={13} contentType="document" />
                 <span>{docName(l.document_id)}</span>
               </button>
@@ -1026,6 +1028,14 @@ export default function ProjectItemsPanel({
                   line={`No archived ${k.many.toLowerCase()}`}
                   secondaryLabel={`Show open ${k.many.toLowerCase()}`}
                   onSecondary={() => { setArchived(false); setSel(new Set()); setOpenId(null); }}
+                />
+              ) : q.trim() && !quick.size && !groups.size && !tagFilter.size && assignee === 'all' ? (
+                <EmptyState
+                  icon="search"
+                  line={`No ${k.many.toLowerCase()} match your search`}
+                  description={searchedFor(q)}
+                  secondaryLabel="Clear search"
+                  onSecondary={() => setQ('')}
                 />
               ) : (
                 <EmptyState

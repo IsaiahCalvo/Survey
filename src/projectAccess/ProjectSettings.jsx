@@ -12,6 +12,7 @@ import { Icon } from '../home/HubShell';
 import { supabase, isSupabaseAvailable } from '../supabaseClient';
 import { normalizeMediaMime, preparePhotoForUpload } from '../services/surveyMediaService';
 import { signPhotoUrls } from '../projectPhotos/projectPhotosData.js';
+import { roleNamesHighToLow } from '../utils/collaboratorRoles.js';
 import { writeRefusedError } from '../lib/writeRefused.js';
 import {
   ACCESS_COMPANY, ACCESS_PRIVATE, COMPANY_ROLES, DESCRIPTION_MAX, NAME_MAX, ROLE_GUIDE,
@@ -35,6 +36,21 @@ export function loadMyCompany({ fresh = false } = {}) {
       .catch(() => null);
   }
   return orgPromise;
+}
+
+/** Whether the browser can show the file as a picture, whatever its name says. */
+async function opensAsPicture(file) {
+  const url = URL.createObjectURL(file);
+  try {
+    const img = new Image();
+    img.src = url;
+    await img.decode();
+    return true;
+  } catch {
+    return false;
+  } finally {
+    URL.revokeObjectURL(url);
+  }
 }
 
 async function uploadCover(project, file) {
@@ -120,6 +136,7 @@ export function ProjectCover({ project, size = 40 }) {
 /* ---- Role guide ---------------------------------------------------------- */
 
 export function RoleGuideDialog({ onClose }) {
+  const roles = roleNamesHighToLow();
   const cell = (yes) => (yes
     ? <span className="role-guide-yes" aria-label="Yes"><Icon name="check" size={13} /></span>
     : <span className="role-guide-no" aria-label="No">–</span>);
@@ -128,11 +145,11 @@ export function RoleGuideDialog({ onClose }) {
       footer={<button type="button" className="hub-btn hub-btn--primary dialog-touch-pad" onClick={onClose}>Done</button>}>
       <table className="role-guide" data-role-guide>
         <thead>
-          <tr><td /><th scope="col">Owner</th><th scope="col">Editor</th><th scope="col">Viewer</th></tr>
+          <tr><td />{roles.map((name) => <th key={name} scope="col">{name}</th>)}</tr>
         </thead>
         <tbody>
           {ROLE_GUIDE.map((r) => (
-            <tr key={r.can}><th scope="row">{r.can}</th><td>{cell(r.owner)}</td><td>{cell(r.editor)}</td><td>{cell(r.viewer)}</td></tr>
+            <tr key={r.can}><th scope="row">{r.can}</th>{roles.map((name) => <td key={name}>{cell(r[name.toLowerCase()])}</td>)}</tr>
           ))}
         </tbody>
       </table>
@@ -185,10 +202,15 @@ export default function ProjectSettingsDialog({ project, role, isOwner, onClose,
     onClose();
   };
 
-  const pickCover = (e) => {
+  const pickCover = async (e) => {
     const f = e.target.files?.[0];
     e.target.value = '';
     if (!f) return;
+    if (!(await opensAsPicture(f))) {
+      setError(`"${f.name}" could not be opened as a picture. Use a JPEG, PNG or WebP picture.`);
+      return;
+    }
+    setError('');
     setCoverFile(f);
     setRemoveCover(false);
   };

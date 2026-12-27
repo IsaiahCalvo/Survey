@@ -21,6 +21,7 @@ test('Issues and Tasks: all archived hides the same controls, unless a filter is
 
 test('Issues and Tasks: no match and no archived get the empty state with a way back', () => {
   assert.ok(!items.includes('match these filters.`}</div>'), 'the bare grey line is gone');
+  assert.match(items, /match your search`\}\s*description=\{searchedFor\(q\)\}\s*secondaryLabel="Clear search"/);
   assert.match(items, /secondaryLabel="Clear filters"\s*onSecondary=\{clearFilters\}/);
   assert.match(items, /line=\{`No archived \$\{k\.many\.toLowerCase\(\)\}`\}/);
 });
@@ -30,4 +31,11 @@ test('Photos: no second Add photo over the empty state; the file input stays', (
   const inputAt = photos.indexOf('data-photo-input');
   assert.ok(inputAt > 0 && inputAt < photos.indexOf('<div className="project-photos__bar">'), 'the input sits outside the bar');
   assert.match(photos, /line="No photos match these filters" secondaryLabel="Clear filters"/);
+});
+
+test('Clear search works on the first press, while the search field is still in use', () => {
+  const shell = readFileSync(new URL('../src/home/HubShell.jsx', import.meta.url), 'utf8');
+  const clear = readFileSync(new URL('../src/components/ClearSearch.jsx', import.meta.url), 'utf8');
+  assert.match(shell, /passthroughSelector=\{\['\[data-clear-search\]', dismissActionSelector\]/);
+  assert.match(clear, /data-clear-search=""/);
 });
