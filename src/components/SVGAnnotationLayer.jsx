@@ -8605,6 +8605,10 @@ const SVGAnnotationLayerBody = memo(({
         // the page edge and stay grabbable. The marks themselves are clipped
         // to the page by pageClipPath below, not by this box.
         overflow: 'visible',
+        // A double-click picks marks, not words: the browser would paint its own
+        // text selection over the words of a stamp or text box nearby.
+        userSelect: activeTool === 'text-select' ? undefined : 'none',
+        WebkitUserSelect: activeTool === 'text-select' ? undefined : 'none',
         // One-finger creation strokes must not scroll the page on touch
         // devices — the fabric upper canvas used to set this implicitly.
         touchAction: (isCreationTool || (activeTool === 'select' && selectionMode === 'lasso')) ? 'none' : undefined,
