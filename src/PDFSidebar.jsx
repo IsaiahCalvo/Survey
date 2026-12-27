@@ -771,7 +771,7 @@ const PDFSidebar = React.forwardRef(({
   const syncFooter = cloudSyncEnabled || footerPresence.fake;
   // What the two feet take, read off the one that is leaving, in the render
   // that swaps them; a mouse-sized one takes these numbers.
-  const railFootRef = React.useRef({ stack: 79, band: 41 });
+  const railFootRef = React.useRef({ stack: 79, band: 45 });
   const railFootStackRef = React.useRef(null);
   const railFootBandRef = React.useRef(null);
   if (!isCollapsed && railFootStackRef.current) railFootRef.current.stack = railFootStackRef.current.offsetHeight;
@@ -1543,7 +1543,9 @@ const PDFSidebar = React.forwardRef(({
           flex: '0 0 auto',
           pointerEvents: 'auto',
           borderTop: '1px solid var(--border)',
-          padding: '8px 12px',
+          // The picture stays where the closed rail has it (it sat 2px lower
+          // with a panel open): same 10px foot, same left edge.
+          padding: '10px 12px 10px 11.5px',
           display: 'grid',
           // The side columns never go narrower than what they hold, so the
           // faces never run under the sync pill; the pill's label trims.
