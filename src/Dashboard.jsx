@@ -52,6 +52,7 @@ import { linkTemplatesForSave, suiteLibraryStore } from './library/suiteLibrary.
 import { OPEN_FILE_EVENT, takeOpenedFiles } from './mobile/nativeOpenFile.js';
 import { PHOTO_ACCEPT, isPhotoFile, photoToPdfFile, photosAsPdfs } from './home/photoToPdf.js';
 import { deviceFilesOn, keepFileOnDevice, openDeviceFile, saveDeviceFileToAccount } from './home/deviceFileActions.js';
+import { copyHomeDetails } from './home/copyHomeDetails.js';
 import { moveOrCopyDocumentsAtomically, parseDocumentBatchRecovery } from './home/documentBatchOperations.js';
 import { isTemplatePlanError, mapAuthoritativeTemplateRows, persistTemplateSnapshot, templatePlanError } from './home/templatePersistence.js';
 import { recordDocumentOpened } from './home/homeLibraryData.js';
@@ -4198,7 +4199,7 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
   // `takenNames` and `copiedShas` are shared by the copies of one batch.
   const cloneDocumentToProject = async (doc, projectId = null, operation = null, { takenNames = documentNamesIn(projectId), copiedShas = null } = {}) => {
     const actualDoc = (allDocuments || []).find((candidate) => candidate.id === doc?.id) || doc;
-    return cloneDocumentIntoProject({
+    const copy = await cloneDocumentIntoProject({
       source: actualDoc,
       projectId,
       operationId: operation?.operationId || null,
@@ -4215,6 +4216,13 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
         return carryMarksToNewVersion({ client: supabase, fromDocumentId, toDocumentId });
       },
     });
+    if (!isReusedCopy(copy)) {
+      await copyHomeDetails(supabase, user?.id, actualDoc.id, copy.id);
+      // The lists read the labels, status and discipline again.
+      notifyLibraryChanged();
+      window.dispatchEvent(new Event(SHEET_DETAILS_SAVED_EVENT));
+    }
+    return copy;
   };
 
   const rollbackClonedDocument = async (created) => {

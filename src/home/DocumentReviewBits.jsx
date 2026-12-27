@@ -25,6 +25,7 @@ import {
   setDocumentReview,
   writeCachedReviews,
 } from './documentReview.js';
+import { SHEET_DETAILS_SAVED_EVENT } from './sheetRegisterData.js';
 import './documentReview.css';
 
 export function useDocumentReviews(enabled, ids, userId = null) {
@@ -60,6 +61,8 @@ export function useDocumentReviews(enabled, ids, userId = null) {
     const onFocus = () => { if (document.visibilityState === 'visible') load(); };
     document.addEventListener('visibilitychange', onFocus);
     window.addEventListener('focus', onFocus);
+    // A copy just took its original's status.
+    window.addEventListener(SHEET_DETAILS_SAVED_EVENT, load);
     const onCount = (event) => {
       const { documentId, count } = event.detail || {};
       if (!documentId || !live) return;
@@ -71,6 +74,7 @@ export function useDocumentReviews(enabled, ids, userId = null) {
       window.removeEventListener(MARKUP_COUNT_EVENT, onCount);
       document.removeEventListener('visibilitychange', onFocus);
       window.removeEventListener('focus', onFocus);
+      window.removeEventListener(SHEET_DETAILS_SAVED_EVENT, load);
     };
   }, [key]);
   // Status and owner save through one call that writes both, so saves for a
