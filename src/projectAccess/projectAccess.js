@@ -90,15 +90,17 @@ export function leaveBlock(project, userId, role) {
   return null;
 }
 
-/* "What can each role do?" — Survey's three roles. */
+/* "What can each role do?" — one row per thing, one column per role.
+   A Commenter reads what a Viewer reads and may also comment. */
 export const ROLE_GUIDE = Object.freeze([
-  { can: 'Open the project and every document in it', owner: true, editor: true, viewer: true },
-  { can: 'See issues, tasks, photos and activity', owner: true, editor: true, viewer: true },
-  { can: 'Mark up documents and answer surveys', owner: true, editor: true, viewer: false },
-  { can: 'Add files, photos, issues and tasks', owner: true, editor: true, viewer: false },
-  { can: 'Rename the project, change its cover and description', owner: true, editor: true, viewer: false },
-  { can: 'Invite people, change roles, remove people', owner: true, editor: false, viewer: false },
-  { can: 'Change who can open the project', owner: true, editor: false, viewer: false },
-  { can: 'Close, reopen or delete the project', owner: true, editor: false, viewer: false },
-  { can: 'Leave the project', owner: false, editor: true, viewer: true },
+  { can: 'Open the project and every document in it', owner: true, editor: true, commenter: true, viewer: true },
+  { can: 'See issues, tasks, photos and activity', owner: true, editor: true, commenter: true, viewer: true },
+  { can: 'Comment on documents', owner: true, editor: true, commenter: true, viewer: false },
+  { can: 'Mark up documents and answer surveys', owner: true, editor: true, commenter: false, viewer: false },
+  { can: 'Add files, photos, issues and tasks', owner: true, editor: true, commenter: false, viewer: false },
+  { can: 'Rename the project, change its cover and description', owner: true, editor: true, commenter: false, viewer: false },
+  { can: 'Invite people, change roles, remove people', owner: true, editor: false, commenter: false, viewer: false },
+  { can: 'Change who can open the project', owner: true, editor: false, commenter: false, viewer: false },
+  { can: 'Close, reopen or delete the project', owner: true, editor: false, commenter: false, viewer: false },
+  { can: 'Leave the project', owner: false, editor: true, commenter: true, viewer: true },
 ]);

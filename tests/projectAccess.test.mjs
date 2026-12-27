@@ -54,8 +54,10 @@ test('closed projects swap places with the open list; the owner cannot leave', (
   assert.equal(closedCount(list), 1);
   assert.match(leaveBlock({ user_id: 'me' }, 'me', 'owner'), /own this project/);
   assert.equal(leaveBlock({ user_id: 'boss' }, 'me', 'viewer'), null);
-  assert.ok(ROLE_GUIDE.every((r) => r.owner !== undefined && r.editor !== undefined && r.viewer !== undefined));
+  assert.ok(ROLE_GUIDE.every((r) => r.owner !== undefined && r.editor !== undefined && r.commenter !== undefined && r.viewer !== undefined));
   assert.equal(ROLE_GUIDE.find((r) => r.can === 'Leave the project').owner, false);
+  const comment = ROLE_GUIDE.find((r) => r.can === 'Comment on documents');
+  assert.deepEqual([comment.commenter, comment.viewer], [true, false]);
 });
 
 test('activity says who left, access changes and closing', () => {
