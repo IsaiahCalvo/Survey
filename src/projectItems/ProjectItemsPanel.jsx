@@ -31,6 +31,7 @@ import { keyboardControlProps } from '../utils/keyboardActivation.js';
 import { isPhoneLayout } from '../utils/layoutMode.js';
 import { nextDocumentSelection } from '../home/documentSelection.js';
 import { dismissToast, showToast } from '../utils/toast';
+import { afterUndoWindow } from '../utils/undoWindow.js';
 import { plainRequestError } from '../utils/plainRequestError.js';
 import { withoutTextFlips } from '../utils/searchText.js';
 import { useLeaveWarning } from '../utils/useLeaveWarning.js';
@@ -739,7 +740,7 @@ export default function ProjectItemsPanel({
       onEvict: undo,
       duration: 5000,
     });
-    setTimeout(async () => {
+    afterUndoWindow(async () => {
       dismissToast(toastId);
       if (undone) return;
       unhide();
@@ -761,7 +762,7 @@ export default function ProjectItemsPanel({
       onEvict: undo,
       duration: 5000,
     });
-    setTimeout(async () => {
+    afterUndoWindow(async () => {
       dismissToast(toastId);
       if (undone) return;
       const res = await deleteItemComment(id);

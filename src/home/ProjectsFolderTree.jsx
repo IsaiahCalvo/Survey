@@ -66,6 +66,7 @@ import { isFeatureOn } from '../featureFlags.js';
 import { closedCount, leaveBlock, projectsForList } from '../projectAccess/projectAccess.js';
 import '../projectAccess/projectAccessList.css';
 import { dismissToast, showToast } from '../utils/toast';
+import { afterUndoWindow } from '../utils/undoWindow.js';
 import ProjectItemsPanel, { ProjectItemsTabs } from '../projectItems/ProjectItemsPanel.jsx';
 import ProjectExportDialog from './ProjectExportDialog.jsx';
 import ProjectActivityPanel from '../projectItems/ProjectActivityPanel.jsx';
@@ -1256,11 +1257,14 @@ export default function ProjectsFolderTree({
       onEvict: undo,
       duration: 5000,
     });
-    setTimeout(async () => {
+    // Loaded now, so a window that closes meanwhile can still send it.
+    const settings = loadProjectSettings();
+    settings.catch(() => {});
+    afterUndoWindow(async () => {
       dismissToast(toastId);
       if (undone) return;
       try {
-        const { leaveProject } = await loadProjectSettings();
+        const { leaveProject } = await settings;
         const res = await leaveProject(proj.id, user?.id);
         if (res.error) { showToast(failureWords('Could not save that change', res.error), 'error'); return; }
         await onProjectsChanged?.();

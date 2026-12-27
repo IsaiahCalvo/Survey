@@ -169,7 +169,8 @@ test('without navigator.locks the calls just run (unchanged fallback)', async ()
 
 test('wiring: the supabase client uses the batched lock over the safe navigator lock', () => {
   const source = readFileSync(new URL('../src/supabaseClient.js', import.meta.url), 'utf8');
-  assert.match(source, /const clampedAuthLock = createTabBatchedLock\(createSafeNavigatorLock\(navigatorLock\)\);/);
+  assert.match(source, /const tabLock = createTabBatchedLock\(createSafeNavigatorLock\(navigatorLock\)\);/);
+  assert.match(source, /const clampedAuthLock = \(name, timeout, fn\) => \(isPageLeaving\(\) \? fn\(\) : tabLock\(name, timeout, fn\)\);/);
   assert.match(source, /lock: clampedAuthLock,/);
 });
 

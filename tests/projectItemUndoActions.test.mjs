@@ -30,7 +30,7 @@ function setup(t, max = 4, result = null) {
     showToast: (message, type, options) => queue.add({ message, type, ...options }),
     dismissToast: queue.dismiss,
     plainRequestError,
-    setTimeout(callback, ms) { assert.equal(ms, 5000); pending.push(callback); },
+    afterUndoWindow(callback, ms) { assert.equal(ms, 5000); pending.push(callback); },
   };
   const methods = Function(...Object.keys(bindings), `${callbacks}\nreturn { archiveIds, unarchiveIds, deleteIds, deleteComment };`)(...Object.values(bindings));
   return {

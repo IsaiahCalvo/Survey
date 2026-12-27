@@ -17,6 +17,7 @@ import { withRateLimitRetry } from './utils/rateLimitRetry.js';
 import { serverWatch } from './utils/serverReachable.js';
 import { withSignedInGuard } from './utils/signedInRequestGuard.js';
 import { computeRealtimeReconnectDelayMs } from './utils/realtimePolicy.js';
+import { isPageLeaving, withLeavingKeepalive } from './utils/undoWindow.js';
 
 import { createKalvoeSharedAuthStorage, KALVOE_AUTH_KEY, readAuthStorageItem } from './utils/kalvoeSharedAuthStorage.js';
 import { applyFunctionsUrlOverride } from './utils/functionsUrlOverride.js';
@@ -40,7 +41,9 @@ const env = import.meta.env || {};
 // WKWebView omit navigator.locks. Fall back to auth-js's inline behavior there;
 // otherwise retain the timeout clamp and cross-tab locking used on desktop.
 // Calls queued in this tab share one grant (see createTabBatchedLock).
-const clampedAuthLock = createTabBatchedLock(createSafeNavigatorLock(navigatorLock));
+const tabLock = createTabBatchedLock(createSafeNavigatorLock(navigatorLock));
+// A page on its way out can't wait for a lock (utils/undoWindow.js).
+const clampedAuthLock = (name, timeout, fn) => (isPageLeaving() ? fn() : tabLock(name, timeout, fn));
 const supabaseUrl = env.VITE_SUPABASE_URL;
 const supabaseAnonKey = env.VITE_SUPABASE_ANON_KEY;
 const supabaseProjectRef = (() => {
@@ -89,7 +92,7 @@ export const supabase = supabaseUrl && supabaseAnonKey
         reconnectAfterMs: (tries) => computeRealtimeReconnectDelayMs(tries),
       },
       global: {
-        fetch: withSignedInGuard(withRateLimitRetry(serverWatch.wrap(checkpointBodyFetch)), {
+        fetch: withSignedInGuard(withRateLimitRetry(serverWatch.wrap(withLeavingKeepalive(checkpointBodyFetch))), {
           publicKey: supabaseAnonKey,
           readItem: () => (SUPABASE_AUTH_STORAGE_KEY ? readAuthStorageItem(SUPABASE_AUTH_STORAGE_KEY) : null),
         }),

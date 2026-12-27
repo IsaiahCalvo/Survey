@@ -60,7 +60,7 @@ test('the server watch: a request that hangs asks too, one the app cancelled doe
 
 test('Home and Library read the server watch, not only the browser flag', () => {
   const read = (f) => readFileSync(new URL(`../src/${f}`, import.meta.url), 'utf8');
-  assert.match(read('supabaseClient.js'), /serverWatch\.wrap\(checkpointBodyFetch\)/);
+  assert.match(read('supabaseClient.js'), /serverWatch\.wrap\(withLeavingKeepalive\(checkpointBodyFetch\)\)/);
   assert.match(read('home/HubShell.jsx'), /const online = useServerReached\(\)/);
   assert.match(read('library/LibraryScreen.jsx'), /useServerReached\(\)/);
   assert.equal(libraryStatusLine({ status: 'offline', outbox: [] }), 'Offline');
