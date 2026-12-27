@@ -19088,7 +19088,11 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
           });
         }
       }
-      setPendingImportReview(reviewItems);
+      // A read while a question is open also reports the row as held. The question,
+      // with its two buttons, stands for both, or its mark stayed after the answer.
+      const asked = new Set(reviewItems.filter((item) => item.reason === 'conflict').map((item) => item.markerId));
+      const waiting = reviewItems.filter((item) => item.reason !== 'review' || !asked.has(item.markerId));
+      setPendingImportReview(waiting);
       // KAL-292 — the server held the WHOLE change-set (every row reviewed, nothing written).
       // That is the shared-document business-cloud gate; explain it once at the top of the
       // "Rows we couldn't place" list instead of repeating it on every row.
@@ -19140,8 +19144,8 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
         } catch { /* non-fatal: token is durable server-side; flush retries */ }
       }
 
-      const reviewNote = reviewItems.length > 0 ? ` ${rowsNeedYourChoice(reviewItems.length)}` : '';
-      showToast(`Excel sync complete.${reviewNote}`, reviewItems.length > 0 ? 'info' : 'success');
+      const reviewNote = waiting.length > 0 ? ` ${rowsNeedYourChoice(waiting.length)}` : '';
+      showToast(`Excel sync complete.${reviewNote}`, waiting.length > 0 ? 'info' : 'success');
       return true;
     } catch (err) {
       console.error('[KAL-309] server Excel sync failed:', err);
