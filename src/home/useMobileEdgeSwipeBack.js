@@ -6,6 +6,10 @@ export const MOBILE_EDGE_SWIPE_CLAIM_PX = 12;
 export const MOBILE_EDGE_SWIPE_MAX_SETTLE_MS = 540;
 export const MOBILE_EDGE_SWIPE_EASING = 'cubic-bezier(0.32, 0.72, 0, 1)';
 
+// Pressing the bar's tab you are already on goes back to its list, as an
+// iPhone's own tab bars do. HubShell sends this; the open screen hears it.
+export const HOME_TAB_AGAIN_EVENT = 'survey:home-tab-again';
+
 export function mobileEdgeSwipeCommitDistance(viewportWidth) {
   return Math.min(96, Math.max(64, viewportWidth * 0.18));
 }
@@ -55,6 +59,12 @@ export default function useMobileEdgeSwipeBack({ enabled, onBack, surfaceRef }) 
   const onBackRef = useRef(onBack);
   const destinationSnapshotRef = useRef(null);
   useEffect(() => { onBackRef.current = onBack; }, [onBack]);
+  useEffect(() => {
+    if (!enabled) return undefined;
+    const back = () => onBackRef.current?.();
+    window.addEventListener(HOME_TAB_AGAIN_EVENT, back);
+    return () => window.removeEventListener(HOME_TAB_AGAIN_EVENT, back);
+  }, [enabled]);
 
   const captureBackDestination = useCallback(() => {
     const surface = surfaceRef?.current;
