@@ -1869,8 +1869,9 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
     }
 
     // Check file upload limits for each file
+    // (none for an empty project: a full document count must not stop it).
     const totalFileSize = files.reduce((sum, file) => sum + file.size, 0);
-    const documentCheck = canUploadDocument(totalFileSize);
+    const documentCheck = files.length ? canUploadDocument(totalFileSize, { adding: files.length }) : { allowed: true };
     if (!documentCheck.allowed) {
       const error = new Error(documentCheck.reason);
       error.code = 'UPLOAD_LIMIT_REACHED';
