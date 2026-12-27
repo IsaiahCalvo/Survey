@@ -228,7 +228,7 @@ function setupAutoUpdater() {
         message: `A new version (${info.version}) is available.`,
         detail: MAC_UPDATES_BY_HAND
           ? 'Your browser downloads it. Open the file, then drag Survey to Applications.'
-          : 'Download and install it now? The app will restart automatically when done.'
+          : 'Download it now? Survey asks before it restarts to install it.'
       });
       if (response === 0 && MAC_UPDATES_BY_HAND) {
         shell.openExternal(macDownloadUrl(info)).catch((err) => {
@@ -265,7 +265,7 @@ function setupAutoUpdater() {
           type: 'info',
           buttons: ['OK'],
           title: 'Up to Date',
-          message: `You're running the latest version (${info.version}).`
+          message: `You're running the latest version (${app.getVersion()}).`
         });
       } catch {}
     }
