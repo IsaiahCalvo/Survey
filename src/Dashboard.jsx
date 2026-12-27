@@ -286,7 +286,13 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
 
   // The plans link on a plan-limit toast (none where store rules hide purchases).
   const seePlansAction = () => (isPurchaseUiHidden() ? {} : {
-    action: { label: 'See plans', onClick: () => window.dispatchEvent(new CustomEvent(OPEN_SETTINGS_EVENT, { detail: { tab: 'subscription' } })) },
+    action: {
+      label: 'See plans',
+      onClick: () => {
+        setSuiteImport(null); // New / Import would cover Settings
+        window.dispatchEvent(new CustomEvent(OPEN_SETTINGS_EVENT, { detail: { tab: 'subscription' } }));
+      },
+    },
   });
   // A refused document row at the plan's limit says so, with the plans link,
   // like the project limit; never the server's row-rule text (r4d #11).
