@@ -604,7 +604,7 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
   //                                       new row is created (never before,
   //                                       so a failed create can't hide the
   //                                       old document)
-  //   { proceed: false }                — handled here (opened existing) or canceled
+  //   { proceed: false, opened? }       — handled here (opened existing) or canceled
   // Sheet revisions (Nightly): no same-name copy, but the title block (or
   // the file name) reads the same sheet number as an open document in the
   // same place -> offer it as that sheet's new version. Never throws and never
@@ -720,7 +720,7 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
         if (diskPath && isFeatureOn('outside-edits')) linkPickedFile(decision.doc.id, diskPath, { userId: user?.id });
         // They pressed Open existing, so it opens, also from a project (#2450).
         await handleDocumentClick(decision.doc);
-        return { proceed: false };
+        return { proceed: false, opened: true };
       }
       if (choice !== 'new-version') return { proceed: false }; // Escape/backdrop = cancel
       return { proceed: true, archiveDocId: decision.doc.id, sheet: checkedSheet };
@@ -1301,7 +1301,8 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
   // dedupe ask, same errors, same background store as before; only the
   // file-input bookkeeping stays in handleFileUpload. Resolves to what
   // happened: 'added' | 'existing' (deduped to a document already there) |
-  // 'skipped' (the user canceled the duplicate ask) | 'failed'.
+  // 'opened' (they chose Open existing, so nothing was added) | 'skipped'
+  // (the user canceled the duplicate ask) | 'failed'.
   const uploadBrowserPdf = async (file, { projectId = null, openAfterUpload = true, waitForStorage = false, askDuplicates = true, checkedSheet = null, onDocument = null, onError = null, replaceDocId = null } = {}) => {
     const report = onError || setDashboardError;
     if (!user) {
@@ -1362,7 +1363,7 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
       checkedSheet,
       onError,
     });
-    if (!duplicateGate.proceed) return 'skipped';
+    if (!duplicateGate.proceed) return duplicateGate.opened ? 'opened' : 'skipped';
 
     let resolvedDoc;
     const newDocId = crypto.randomUUID();
@@ -1664,6 +1665,7 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
     // handed back, in its order.
     const queue = checked || pdfs.map((pdf) => ({ file: asPdfFile(pdf), sheet: null }));
     let added = 0;
+    let opened = 0;
     let cancelled = 0;
     // Shows 'Uploading…' on the Upload button for the whole batch.
     setActiveUploads((count) => count + 1);
@@ -1680,13 +1682,14 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
           askDuplicates: !newDocument,
         });
         if (status === 'added' || status === 'existing') added += 1;
+        if (status === 'opened') opened += 1;
         if (status === 'skipped') cancelled += 1;
       }
     } finally {
       setActiveUploads((count) => count - 1);
     }
     if (targetProjectId && added > 0) showToast(addedToProjectMessage(added, projectName), 'success');
-    return { added, skipped: failed + rejected.length, cancelled: queue.length > 0 && cancelled === queue.length };
+    return { added, opened, skipped: failed + rejected.length, cancelled: queue.length > 0 && cancelled === queue.length };
   };
 
   // "Open in Survey" (flag 'open-in-survey'): a PDF opened from Files, Mail or
@@ -3294,7 +3297,7 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
       projectId: project?.id, projectName: project?.name, open: !project,
       onError: (message) => { failure = message; },
     });
-    if (result.added) return true;
+    if (result.added || result.opened) return true;
     if (result.cancelled && !failure) return false;
     throw new Error(failure || 'Survey could not import this file. Try again.');
   };

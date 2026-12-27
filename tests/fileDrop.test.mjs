@@ -223,3 +223,10 @@ test('wiring: PDF tools on an open document use the bytes in the tab, so they wo
   assert.match(source, /navigator\?\.onLine === false/, 'offline gets its own message');
   assert.match(dashboard, /\.filter\(\(doc\) => doc\?\.file_path \|\| doc\?\.blob\)/);
 });
+
+test('Open existing opens the document and closes New / Import', () => {
+  const dashboard = readFileSync(new URL('../src/Dashboard.jsx', import.meta.url), 'utf8');
+  assert.match(dashboard, /return \{ proceed: false, opened: true \};/);
+  assert.match(dashboard, /return duplicateGate\.opened \? 'opened' : 'skipped';/);
+  assert.match(dashboard, /if \(result\.added \|\| result\.opened\) return true;/);
+});
