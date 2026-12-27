@@ -81,3 +81,18 @@ test('emailLayout frame invariants', async () => {
   // Preheader is present and hidden.
   assert.ok(/display:none[^>]*>Open it in Survey\./.test(html), 'hidden preheader');
 });
+
+test('a code and an inviter message stay readable in dark mode', async () => {
+  const { emailCode, emailQuote } = await import('../supabase/functions/_shared/emailLayout.ts');
+  // The dark set recolours by class: a tile that turns dark needs ink that
+  // turns light, and light ink needs its tile to turn dark.
+  assert.match(emailCode('84921066'), /class="em-tile em-ink"/);
+  assert.match(emailQuote('Olive', 'Hi'), /^<div class="em-tile"/);
+});
+
+test('a mail names a project or a template as what it is, not as a document', async () => {
+  const { sharedThing } = await import('../supabase/functions/send-email/policy.js');
+  assert.deepEqual(sharedThing('the project "Harbor Tower"'), { word: 'project', name: 'Harbor Tower' });
+  assert.deepEqual(sharedThing('the template &quot;Doors &quot;A&quot;&quot;'), { word: 'template', name: 'Doors &quot;A&quot;' });
+  assert.deepEqual(sharedThing('Access plan.pdf'), { word: 'document', name: 'Access plan.pdf' });
+});

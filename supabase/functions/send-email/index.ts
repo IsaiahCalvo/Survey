@@ -25,6 +25,7 @@ import {
     sanitizeSubject,
     userTemplateSubject,
     pinLinkToApp,
+    sharedThing,
 } from './policy.js';
 import { GUEST_REFUSED_MESSAGE, isGuestUser } from '../_shared/guestSession.js';
 
@@ -301,6 +302,15 @@ Deno.serve(async (req) => {
         // frame (supabase/functions/_shared/emailLayout.ts) — see
         // docs/design/email-style-guide.md. Reskins preserve each message's
         // information and links; copy is sentence case per the copy style guide.
+        // A project or a template is named in the sentence; only a document
+        // gets the file card with its PDF badge.
+        const thisThing = (data: any) => {
+            const { word, name } = sharedThing(data.documentName);
+            return word === 'document' ? 'this document' : `the ${word} <strong>${name}</strong>`;
+        };
+        const fileCard = (data: any, meta: string) => sharedThing(data.documentName).word === 'document'
+            ? emailFileCard(data.documentName || 'Shared document', meta)
+            : '';
         const templates = {
             // Walkthru and Plot invites: same frame, each app's own name.
             ...SUITE_TEMPLATES,
@@ -423,9 +433,9 @@ Deno.serve(async (req) => {
                 preheader: 'Accept the invitation to see what has been shared with you.',
                 footerReason: `You're receiving this because ${data.inviterName || 'a Survey user'} invited you to Survey.`,
                 bodyHtml:
-                    `<p style="${P}"><strong>${data.inviterName || 'A Survey user'}</strong> invited you to join <strong>${data.documentName || 'a document'}</strong> as <strong>${data.role || 'Viewer'}</strong> on Survey.</p>` +
+                    `<p style="${P}"><strong>${data.inviterName || 'A Survey user'}</strong> invited you to join ${sharedThing(data.documentName).word === 'document' ? `<strong>${data.documentName || 'a document'}</strong>` : thisThing(data)} as <strong>${data.role || 'Viewer'}</strong> on Survey.</p>` +
                     emailQuote(data.inviterName || 'A Survey user', data.message) +
-                    emailFileCard(data.documentName || 'Shared document', `Invited by ${data.inviterName || 'a Survey user'}`) +
+                    fileCard(data, `Invited by ${data.inviterName || 'a Survey user'}`) +
                     emailButton('Accept invitation', data.inviteUrl) +
                     `<p style="${MUTED}" class="em-mut">${emailDate(data.expiresAt) ? `This invite expires on ${emailDate(data.expiresAt)}.` : 'This invite expires in 7 days.'}</p>` +
                     `<p style="${FINE}" class="em-mut">If you weren't expecting this invite, you can safely ignore this email.</p>`,
@@ -446,11 +456,11 @@ Deno.serve(async (req) => {
             'permission-changed': (data: any) => renderEmailLayout({
                 heading: 'Your access level changed',
                 preheader: `${data.changedByName || 'An owner'} updated your access level.`,
-                footerReason: `You're receiving this because your access on a shared document changed.`,
+                footerReason: `You're receiving this because your access on a shared ${sharedThing(data.documentName).word} changed.`,
                 bodyHtml:
-                    `<p style="${P}"><strong>${data.changedByName || 'An owner'}</strong> changed your role on this document to <strong>${data.newRole || 'Viewer'}</strong>${data.oldRole ? ' (was <strong>' + data.oldRole + '</strong>)' : ''}.</p>` +
-                    emailFileCard(data.documentName || 'Shared document', `Updated by ${data.changedByName || 'an owner'}`) +
-                    emailButton('Open document', data.documentUrl || data.appUrl || '#') +
+                    `<p style="${P}"><strong>${data.changedByName || 'An owner'}</strong> changed your role on ${thisThing(data)} to <strong>${data.newRole || 'Viewer'}</strong>${data.oldRole ? ' (was <strong>' + data.oldRole + '</strong>)' : ''}.</p>` +
+                    fileCard(data, `Updated by ${data.changedByName || 'an owner'}`) +
+                    emailButton(sharedThing(data.documentName).word === 'document' ? 'Open document' : 'Open Survey', data.documentUrl || data.appUrl || '#') +
                     `<p style="${MUTED}" class="em-mut">Permission changes apply immediately. If you have unsaved changes, they may be blocked from saving after a downgrade.</p>`,
             }),
 
@@ -469,11 +479,11 @@ Deno.serve(async (req) => {
             'access-removed': (data: any) => renderEmailLayout({
                 heading: 'Your access was removed',
                 headingColor: EMAIL_DANGER,
-                preheader: 'You no longer have access to this document.',
-                footerReason: `You're receiving this because your access on a shared document changed.`,
+                preheader: `You no longer have access to this ${sharedThing(data.documentName).word}.`,
+                footerReason: `You're receiving this because your access on a shared ${sharedThing(data.documentName).word} changed.`,
                 bodyHtml:
-                    `<p style="${P}"><strong>${data.removedByName || 'An owner'}</strong> removed your access to the document below. If you think this is a mistake, ask them to share it with you again.</p>` +
-                    emailFileCard(data.documentName || 'Shared document', `Access removed by ${data.removedByName || 'an owner'}`) +
+                    `<p style="${P}"><strong>${data.removedByName || 'An owner'}</strong> removed your access to ${sharedThing(data.documentName).word === 'document' ? 'the document below' : thisThing(data)}. If you think this is a mistake, ask them to share it with you again.</p>` +
+                    fileCard(data, `Access removed by ${data.removedByName || 'an owner'}`) +
                     `<p style="${FINE}" class="em-mut">This is an automated notification. Please do not reply.</p>`,
             }),
         };

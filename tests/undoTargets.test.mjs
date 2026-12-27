@@ -97,7 +97,7 @@ test('an evicted Leave action never sends. A failed project Undo keeps the last 
     showToast, user: { id: 'me' }, loadProjectSettings: async () => api,
     patchProject: (id, patch) => updates.push(patch.closed_at),
     setLeavingIds: update => { hidden = update(hidden); },
-    setTimeout: callback => timers.push(callback), dismissToast: queue.dismiss, onProjectsChanged() {},
+    afterUndoWindow: callback => timers.push(callback), dismissToast: queue.dismiss, onProjectsChanged() {},
   }, 'leaveProjectNow, setClosed');
   for (const id of ['a', 'b', 'c', 'd', 'e']) leaveProjectNow({ id, name: 'Same name' });
   assert.deepEqual([...hidden], ['b', 'c', 'd', 'e']);

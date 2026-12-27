@@ -242,9 +242,9 @@ const PLANS = [
   {
     name: 'Kal Voe Suite',
     price: SUITE_M,
-    per: '/mo',
+    per: '/month',
     note: `All 3 apps for one flat price, not per user. Plot Pro included when paid plans launch (${money(SEPARATE_MONTHLY)}/mo value)`,
-    yearly: [SUITE_Y, '/yr', `Saves ${money(SUITE_YEAR_SAVE)} a year compared with paying monthly`],
+    yearly: [SUITE_Y, '/year', `Saves ${money(SUITE_YEAR_SAVE)} a year compared with paying monthly`],
     cta: `Start ${TRIAL}`,
     href: `${BUY}?app=suite`,
     best: true,
@@ -693,6 +693,7 @@ const STATUS_SCRIPT = `<script>
       live.then(function(up){
         now.className='st-now';
         now.textContent=up?'Survey is up. Incident history could not load right now.':'Could not check status right now. Try again in a minute.';
+        list.textContent='';list.appendChild(el('li','fine','Could not load.'));
       });
     });
 })();

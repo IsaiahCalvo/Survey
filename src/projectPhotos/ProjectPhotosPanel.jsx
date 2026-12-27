@@ -23,6 +23,7 @@ import ValueSelect from '../components/ValueSelect.jsx';
 import { checkboxProps } from '../utils/keyActivate';
 import { isPhoneLayout } from '../utils/layoutMode.js';
 import { dismissToast, showToast } from '../utils/toast';
+import { afterUndoWindow } from '../utils/undoWindow.js';
 import { plainRequestError } from '../utils/plainRequestError.js';
 import { saveFile } from '../tools/browser.js';
 import { itemCode } from '../projectItems/projectItems.js';
@@ -372,7 +373,7 @@ export default function ProjectPhotosPanel({ project, user, role, lookupMember, 
       onEvict: undo,
       duration: 5000,
     });
-    setTimeout(async () => {
+    afterUndoWindow(async () => {
       dismissToast(toastId);
       if (undone) return;
       try {

@@ -32,7 +32,7 @@ import MotionPresence from '../components/MotionPresence.jsx';
 import { copyTextToClipboard } from '../utils/clipboard';
 import { useVisibleProjectSelection } from './useVisibleProjectSelection.js';
 import { visibleOpenInvites } from './accessRows';
-import { badInviteEmailsText, mergeRetryResult, splitInviteEmails, summarizeInviteSend } from './inviteSendSummary';
+import { badInviteEmailsText, mergeRetryResult, ownInviteEmailText, splitInviteEmails, summarizeInviteSend } from './inviteSendSummary';
 import InviteSendNotice from './InviteSendNotice';
 import useVisibleViewportBox from './useVisibleViewportBox';
 import { C } from '../uiPalette';
@@ -275,6 +275,8 @@ const InviteModal = ({ project, onClose, currentUser, canInvite, onChanged }) =>
       ...typed.emails.filter((email) => !fromFile.some((r) => r.email === email)).map((email) => ({ email, role: emailRole })),
     ];
     if (!people.length) { setError('Enter at least one valid email.'); return; }
+    const own = ownInviteEmailText(people.map((r) => r.email), currentUser?.email);
+    if (own) { setError(own); return; }
     setSendEntries(null);
     setBusy(true);
     const message = teamPlusOn ? note.trim().slice(0, INVITE_NOTE_MAX) : '';

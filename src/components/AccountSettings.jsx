@@ -549,10 +549,10 @@ const AccountSettingsForm = ({ isOpen, onClose, onSignIn = null, initialTab = nu
         // Don't fail the whole operation if email fails
       }
 
-      const changedText = changedFields.join(' and ');
+      const changedText = `${changedFields.join(' and ')} ${changedFields.length > 1 ? 'have' : 'has'} been updated`;
       setMessage(notificationSent
-        ? `Your ${changedText} has been updated successfully. A confirmation email has been sent.`
-        : `Your ${changedText} has been updated successfully.`);
+        ? `Your ${changedText}. A confirmation email has been sent.`
+        : `Your ${changedText}.`);
 
       // Reset form
       setIsEditing(false);

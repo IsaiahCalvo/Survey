@@ -218,3 +218,12 @@ test('an offline copy never reads "Up to date"', async () => {
   // Sharing is unknown with no signal: the offline copy still shows as such.
   assert.equal(combineCollaborationSyncStatus({ annotationStatus: status, transportState: 'offline', isSharedDocument: null }), status);
 });
+
+test('keeping a file also loads the PDF reader it needs, the same file the viewer uses', async () => {
+  const { readFileSync } = await import('node:fs');
+  const read = (p) => readFileSync(new URL(`../src/${p}`, import.meta.url), 'utf8');
+  const worker = /import pdfWorker from '([^']+)'/.exec(read('components/PdfjsViewerContainer.jsx'))[1];
+  const actions = read('home/offlineDocumentActions.js');
+  assert.ok(actions.includes(`import('${worker}')`));
+  assert.ok(actions.indexOf('await warmPdfReader()') < actions.indexOf('offlineDocuments().pin({'));
+});

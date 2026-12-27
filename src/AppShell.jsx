@@ -141,6 +141,7 @@ import { useMSGraph } from './contexts/MSGraphContext';
 import { startsInSignUp, useOptionalAuth } from './components/OptionalAuthPrompt';
 import { FREE_TOOL_RESULT_PARAM, noteFreeToolResultFromLink } from './tools/funnel.js';
 import { useStorage, useTemplates } from './hooks/useDatabase';
+import { markDeviceTemplatesAsked, readDeviceTemplates } from './services/deviceTemplates.js';
 import { composeTextColor, splitTextColor } from './utils/textColorOpacity';
 
 import { CHROME_GLYPH, FONT_FAMILY, RAIL_CARET, RAIL_CONTROL, RAIL_CONTROL_GLYPH, RAIL_SPLIT_CONTROL_W, REVIEW_TOOL_IDS, ZOOM_MODE_OPTIONS, appDebug, coerceScrollMode, ensureRgbaOpacity, getWindowTrackpadInteractionDebugSavePayload, hexToRgba, writeSaveLogExtraFiles } from './viewerShared';
@@ -1658,6 +1659,13 @@ export default function App({ devPreviewReturnTab = null }) {
       // Note: We keep PDF-specific data (pdfData_*, surveyMarkers_*, pdfSidebar_*)
       // as they're needed for the current session, but they won't persist across sessions
       // for non-authenticated users since they're tied to specific PDF files
+      // Templates made here with no account come back; the next sign-in may ask about them.
+      setAppTemplates(readDeviceTemplates());
+      markDeviceTemplatesAsked(null);
+    } else if (!authLoading) {
+      // An account's list never holds them until it takes them in (Dashboard).
+      const onDevice = new Set(readDeviceTemplates().map((t) => t.id));
+      if (onDevice.size) setAppTemplates((list) => list.filter((t) => t?.supabaseId || !onDevice.has(t?.id)));
     }
   }, [authLoading, isAuthenticated]);
 
