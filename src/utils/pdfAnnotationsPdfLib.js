@@ -129,7 +129,7 @@ import { createInkPathAffine } from './inkGeometryTransform.js';
 // (buildArrowheadRenderSpec in lineRenderHelpers.js). Pure JS, Node-safe.
 import { ARROWHEAD_STYLES, DRAWBOARD_HEAD_REACH, LINE_ENDING_SET_DRAWBOARD, arrowheadShapePathD, buildArrowheadRenderSpec, buildCurvedLineBody, calloutLineDashArray, insetOpenPolylinePoints, lineEndingBodyInset, resolveLineEndingStyles } from './lineRenderHelpers.js';
 import { polySplineStep, smoothPolylinePoints, trimPointsByLength } from './polySpline.js';
-import { drawnDashArray } from './lineStyleOptions.js';
+import { drawnDashArray, growDash } from './lineStyleOptions.js';
 import { getCounterLabelLayout } from './counterGeometry.js';
 import {
   adaptHighlight,
@@ -171,7 +171,7 @@ import {
   textboxCloudIntensity,
   textboxCloudStandIn,
 } from './textCloudBorder.js';
-import { calculateCalloutConnection } from './calloutGeometry.js';
+import { CALLOUT_DESCENDER_RATIO, calculateCalloutConnection } from './calloutGeometry.js';
 import { computeLineBboxCenter, getLineEndpoints } from './svgBoundingBox.js';
 import { isPdfStampProxy, pngDataUrlToBytes } from './pdfStampProxy.js';
 import { jpegDataUrlToBytes } from './insertedImage.js';
@@ -4401,7 +4401,7 @@ const createCalloutAnnotations = (pdfDoc, page, calloutObj, pageHeight, options 
     // strikethrough have no /DA representation — see createFreeTextAnnotation.
     fontWeight: style.bold ? 'bold' : 'normal',
     fontStyle: style.italic ? 'italic' : 'normal',
-    backgroundColor: style.backgroundColor || null,
+    backgroundColor: style.fillColor || style.backgroundColor || null,
   }, pageHeight, buildCalloutOptions('text'));
   if (textRef) {
     attachPartAppearance(textRef, partsByName.get('text'));
@@ -7537,7 +7537,10 @@ const drawUniformHighlightMask = (page, objects, pageHeight) => {
 const calloutFlattenParts = (calloutObj, fonts = null) => {
   if (!calloutObj) return null;
   const style = calloutObj.style || {};
-  const stroke = style.borderColor || style.lineColor || '#1e293b';
+  // The whole callout takes its opacity (renderCallout's <g opacity>).
+  const calloutOpacity = Math.max(0.2, Math.min(1, Number(style.borderOpacity ?? 1)));
+  const solidStroke = style.borderColor || style.lineColor || '#1e293b';
+  const stroke = calloutOpacity < 1 ? colorWithAlpha(solidStroke, calloutOpacity) : solidStroke;
   const strokeWidth = Math.max(1, Number(style.lineThickness || 2));
   const arrowTip = calloutObj.arrowTip;
   const knee = calloutObj.knee;
@@ -7552,7 +7555,7 @@ const calloutFlattenParts = (calloutObj, fonts = null) => {
   // nearest the knee (calculateCalloutConnection), with the same bad-geometry
   // rescue — not a fixed left-middle anchor, which flattened the knee away.
   const connection = calculateCalloutConnection(
-    textBox.left, textBox.top, textBox.width, textBox.height, knee, arrowTip, strokeWidth,
+    textBox.left, textBox.top, textBox.width, boxHeight, knee, arrowTip, 0,
   );
   const line1Start = connection.line1Start;
   const effectiveKnee = connection.effectiveKnee || knee;
@@ -7586,16 +7589,25 @@ const calloutFlattenParts = (calloutObj, fonts = null) => {
   // it is a separate defect, and the /AP below reproduces the PRINT so export
   // and print cannot disagree about a callout.)
   const line2Object = { type: 'line', x1: knee.x, y1: knee.y, x2: line2EndX, y2: line2EndY, stroke, strokeWidth, ...leaderDashProps };
+  // The box the page shows is taller than the stored one by its descender
+  // room, so the leader meets the bottom edge where the screen draws it.
+  const screenFontSize = Number(style.fontSize || 12) || 12;
+  const boxHeight = textBox.height + screenFontSize * CALLOUT_DESCENDER_RATIO;
+  const boxBorderWidth = Math.max(1, strokeWidth * 0.7);
+  const boxFill = style.fillColor
+    ? colorWithAlpha(style.fillColor, Math.max(0.08, Math.min(1, Number(style.fillOpacity ?? 0.4))))
+    : (style.backgroundColor || 'transparent');
   const boxObject = {
     type: 'rect',
     left: textBox.left,
     top: textBox.top,
     width: textBox.width,
-    height: textBox.height,
-    stroke,
-    strokeWidth,
-    ...leaderDashProps,
-    fill: style.backgroundColor || '#ffffff',
+    height: boxHeight,
+    stroke: solidStroke,
+    strokeWidth: boxBorderWidth,
+    ...(leaderDash ? { strokeDashArray: growDash(leaderDash, strokeWidth) } : {}),
+    fill: boxFill,
+    opacity: calloutOpacity,
   };
   // w43: line style Cloud clouds ONLY the text box (the leaders above get no
   // dash for 'cloud' and stay straight). The cloud is built from exactly the
@@ -7609,15 +7621,12 @@ const calloutFlattenParts = (calloutObj, fonts = null) => {
     x: textBox.left,
     y: textBox.top,
     width: textBox.width,
-    height: textBox.height + screenFontSize * 0.35,
+    height: boxHeight,
   }, {
-    stroke,
-    strokeWidth: Math.max(1, strokeWidth * 0.7),
-    fill: colorWithAlpha(
-      style.fillColor || 'transparent',
-      Math.max(0.08, Math.min(1, Number(style.fillOpacity ?? 0.4))),
-    ),
-    opacity: Math.max(0.2, Math.min(1, Number(style.borderOpacity ?? 1))),
+    stroke: solidStroke,
+    strokeWidth: boxBorderWidth,
+    fill: boxFill,
+    opacity: calloutOpacity,
   });
   const fontSize = style.fontSize || 14;
   // The text is laid out the way the screen lays it out (renderCallout): the
@@ -7673,6 +7682,7 @@ const calloutFlattenParts = (calloutObj, fonts = null) => {
       bounds: boundsOfPoints([{ x: knee.x, y: knee.y }, { x: arrowTip.x, y: arrowTip.y }], headPad),
       draw: (page, pageHeight) => {
         drawFlattenedLine(page, line2Object, pageHeight);
+    opacity: calloutOpacity,
         drawFlattenedArrowheadSpec(page, arrowheadSpec, pageHeight);
         return 1;
       },
@@ -7686,7 +7696,7 @@ const calloutFlattenParts = (calloutObj, fonts = null) => {
         minX: textBox.left,
         minY: textBox.top,
         maxX: textBox.left + textBox.width,
-        maxY: textBox.top + textBox.height,
+        maxY: textBox.top + boxHeight,
       },
       // Grown to hold the glyphs the label really paints, exactly as a plain
       // text box's appearance box is - a callout narrow enough to clip one
@@ -7697,7 +7707,7 @@ const calloutFlattenParts = (calloutObj, fonts = null) => {
             minX: textBox.left,
             minY: textBox.top,
             maxX: textBox.left + textBox.width,
-            maxY: textBox.top + textBox.height,
+            maxY: textBox.top + boxHeight,
           },
           strokeWidth / 2 + PLAIN_APPEARANCE_EXTRA_PAD + fontSize * 0.35 + 1,
         ),
