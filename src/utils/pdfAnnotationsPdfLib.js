@@ -5098,6 +5098,32 @@ const applyNativePdfAnnotationRemovalPlan = ({
   }
 };
 
+/**
+ * The PDF without the marks Survey reads out of it: the ones it shows as its
+ * own (`annotationsByPage`, hidden layers too) and the ones deleted here. For a
+ * job file, where each mark travels beside the PDF and would come in twice.
+ * Links and form fields stay the PDF's. The same bytes when there are none.
+ */
+export async function withoutNativeCopies(bytes, { annotationsByPage = {}, deletedPdfAnnotations = [] } = {}) {
+  const requestOf = (kind, pageNumber, mark) => ({
+    kind, pageNumber: Number(pageNumber),
+    pdfAnnotationId: mark.pdfAnnotationId || mark.data?.pdfAnnotationId,
+    pdfAnnotationType: mark.pdfAnnotationType || mark.data?.pdfAnnotationType,
+    pdfNativeAnnotationIdentity: mark.data?.pdfNativeAnnotationIdentity || mark.pdfNativeAnnotationIdentity || null,
+  });
+  const requests = [
+    ...Object.entries(annotationsByPage || {}).flatMap(([page, entry]) => (entry?.objects || [])
+      .filter((mark) => isPdfImportedObject(mark) && !isFormFieldObject(mark))
+      .map((mark) => requestOf('edited', page, mark)).filter(({ pdfAnnotationType }) => normalizePdfAnnotationSubtype(pdfAnnotationType) !== 'link')),
+    ...(deletedPdfAnnotations || []).map((entry) => requestOf('deleted', entry.pageNumber, entry)),
+  ].filter(({ pdfAnnotationId }) => pdfAnnotationId);
+  if (!requests.length) return bytes;
+  const pdfDoc = await PDFDocument.load(bytes, { updateMetadata: false });
+  const found = { editedImportedNativeCopiesRemoved: 0, editedImportedNativeCopiesRemoveMisses: 0, deletedImportedNativeCopiesRemoved: 0, deletedImportedNativeCopiesRemoveMisses: 0 };
+  applyNativePdfAnnotationRemovalPlan({ pdfDoc, requests, annotationsByPage, exportDiagnostics: found });
+  return found.editedImportedNativeCopiesRemoved || found.deletedImportedNativeCopiesRemoved ? pdfDoc.save({ addDefaultPage: false }) : bytes;
+}
+
 const PDF_ANNOTATION_FLAG_INVISIBLE = 1;
 const PDF_ANNOTATION_FLAG_HIDDEN = 2;
 const PDF_ANNOTATION_FLAG_PRINT = 4;

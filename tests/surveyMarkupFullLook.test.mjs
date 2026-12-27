@@ -3,6 +3,7 @@
 // and colour. The base fields Plot reads stay as they were.
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { PDFDocument, PDFName } from 'pdf-lib';
 import {
   buildBoundaryShapeCommitJSON, buildFreehandCommitJSON, buildLineCommitJSON, buildPolyShapeCommitJSON,
 } from '../src/utils/annotationCreationCommit.js';
@@ -19,6 +20,7 @@ import { exportSurveyJob } from '../src/suite/surveyJobExport.js';
 import { jobToWalk, openJobFile } from '../src/suite/jobPackage.js';
 import { buildWalkMarkers } from '../src/suite/walkthruHandoff.js';
 import { arrivalWords } from '../src/suite/suiteArrival.js';
+import { ownDocumentOf } from '../src/suite/jobSheets.js';
 
 const look = {
   strokeColor: '#12ab34', strokeOpacity: 60, strokeWidth: 5, fillColor: '#ffcc00', fillOpacity: 30,
@@ -208,4 +210,38 @@ test('the message says what an import really did', () => {
   assert.equal(words({ updated: 5, unchanged: 3 }), '2 devices updated.');
   assert.equal(words({ drawings: 1, marks: 7, scales: 1 }), '1 drawing, 7 annotations and 1 page scale added.');
   assert.equal(words({ added: 3, drawings: 1, marks: 1, answersLeft: 2 }), '3 devices added. 1 annotation added. 2 checklist answers had no matching item in the template.');
+});
+
+test('a mark that came inside the PDF, or was deleted here, is not left in the PDF of a job file', async () => {
+  const pdf = await PDFDocument.create();
+  const page = pdf.addPage([600, 400]);
+  const refs = ['Square', 'Circle', 'Link'].map((Subtype) => {
+    const ref = pdf.context.register(pdf.context.obj({ Type: 'Annot', Subtype, Rect: [10, 10, 60, 60] }));
+    page.node.addAnnot(ref);
+    return `${ref.objectNumber}R`;
+  });
+  const bytes = await pdf.save();
+  const mark = (at, pdfAnnotationType) => ({ isPdfImported: true, pdfAnnotationId: refs[at], pdfAnnotationType });
+  const { manifest, zip } = await sendAndOpen({ pdf: new Blob([bytes]), native: {
+    annotationsByPage: { 1: { objects: [mark(0, 'Square'), mark(2, 'Link')] } }, deletedPdfAnnotations: [{ ...mark(1, 'Circle'), pageNumber: 1 }],
+  } });
+  const sent = await PDFDocument.load(await zip.file(manifest.pages[0].file).async('uint8array'));
+  assert.deepEqual(sent.getPage(0).node.Annots().asArray().map((ref) => String(sent.context.lookup(ref).get(PDFName.of('Subtype')))), ['/Link']);
+});
+
+test('a Survey job file finds the document it was made from, whatever marks the PDF held', async () => {
+  const make = async (words, annot) => {
+    const pdf = await PDFDocument.create();
+    const page = pdf.addPage([600, 400]);
+    page.drawRectangle({ x: words, y: 10, width: 50, height: 50 });
+    if (annot) page.node.addAnnot(pdf.context.register(pdf.context.obj({ Type: 'Annot', Subtype: 'Square', Rect: [10, 10, 60, 60] })));
+    return new Blob([await pdf.save()]);
+  };
+  const id = '0ce48ff5-a37d-4ec7-9f19-503ba5acb36b';
+  const documents = [{ id, file_path: 'a.pdf', project_id: 'p' }];
+  const find = async (blob, extra = {}) => ownDocumentOf({ floor: { id: `pages/${id}.pdf` }, blob, documents, projectId: 'p', readFile: () => make(10, true), ...extra });
+  assert.equal((await find(await make(10, false)))?.id, id);
+  assert.equal(await find(await make(20, false)), null);
+  assert.equal(await find(await make(10, false), { projectId: 'other' }), null);
+  assert.equal(await find(await make(10, false), { documents: [] }), null);
 });

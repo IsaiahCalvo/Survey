@@ -37,7 +37,7 @@ export async function exportSurveyJob({ project, documents, readDocument, pageSi
   let bytes = 0;
 
   for (const doc of documents) {
-    const { pdf, markers, annotationsByPage, pageLocations, measureScales, layers } = await readDocument(doc);
+    const { pdf, markers, annotationsByPage, pageLocations, measureScales, layers, native } = await readDocument(doc);
     bytes += pdf.size;
     if (bytes > limit) throw new Error('The project PDFs exceed the 150 MB transfer limit.');
     const sizes = await pageSizes(pdf);
@@ -91,6 +91,8 @@ export async function exportSurveyJob({ project, documents, readDocument, pageSi
     const { kept, boxes } = takeRedactions(marks);
     annotations.push(...kept);
     let sent = await pdf.arrayBuffer();
+    // A mark that came inside the PDF goes out as a mark: once, and not at all when it was deleted.
+    if (native) sent = await (await import('../utils/pdfAnnotationsPdfLib.js')).withoutNativeCopies(sent, native);
     if (boxes.size) {
       const cutRedactions = cut || (await import('../utils/cutRedactions.js')).cutRedactions;
       sent = await cutRedactions(new Uint8Array(sent), [...boxes].map(([pageId, list]) => ({ pageNumber: Number(pageId.slice(pageId.lastIndexOf(':') + 1)), boxes: list })));

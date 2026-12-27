@@ -94,7 +94,7 @@ const NOT_DRAWN = new Set(['/Parent', '/P', '/Metadata', '/PieceInfo', '/LastMod
  * out of a PDF and put back in another keeps its entry, where the file's own
  * hash changes (KAL-1005). Null when unreadable.
  */
-export async function pdfPageDrawings(bytes, loadPdfLib = () => import('pdf-lib')) {
+export async function pdfPageDrawings(bytes, loadPdfLib = () => import('pdf-lib'), keys = PAGE_KEYS) {
   try {
     const { PDFDocument, PDFName, PDFDict, PDFArray, PDFRef, PDFStream } = await loadPdfLib();
     const doc = await PDFDocument.load(bytes, { updateMetadata: false, ignoreEncryption: true });
@@ -129,7 +129,7 @@ export async function pdfPageDrawings(bytes, loadPdfLib = () => import('pdf-lib'
     const pages = [];
     for (const page of doc.getPages()) {
       const parts = [];
-      for (const key of PAGE_KEYS) {
+      for (const key of keys) {
         const value = page.node.getInheritableAttribute(PDFName.of(key));
         if (value) parts.push(`${key} ${await say(value)}`);
       }
@@ -146,6 +146,21 @@ export async function sameDrawing(a, b, loadPdfLib) {
   if (one && one === two) return true;
   const [pagesOne, pagesTwo] = await Promise.all([pdfPageDrawings(a, loadPdfLib), pdfPageDrawings(b, loadPdfLib)]);
   return Boolean(pagesOne && pagesTwo) && pagesOne.length === pagesTwo.length && pagesOne.every((page, index) => page === pagesTwo[index]);
+}
+
+/**
+ * The document one of Survey's own job files was made from, when it is still
+ * here with the same pages: the file's page names it. The marks inside the PDF
+ * don't count, they travel beside it. Null when it is another drawing now.
+ */
+export async function ownDocumentOf({ floor, blob, documents, projectId = null, readFile, loadPdfLib }) {
+  const [, id] = /^pages\/([0-9a-f-]{36})\.pdf$/.exec(floor?.id || '') || [];
+  const own = id && documents.find((doc) => doc.id === id && !doc.archived && !doc.user_archived_at && !doc.superseded_by && (!projectId || doc.project_id === projectId));
+  const stored = own?.file_path && await Promise.resolve(readFile(own.file_path)).catch(() => null);
+  if (!stored) return null;
+  const drawn = PAGE_KEYS.filter((key) => key !== 'Annots');
+  const [was, now] = await Promise.all([stored, blob].map(async (file) => pdfPageDrawings(await bytesOf(file), loadPdfLib, drawn)));
+  return was && now && was.length === now.length && was.every((page, index) => page === now[index]) ? own : null;
 }
 
 /** The Project's current files (not archived, not an older version), newest first. */

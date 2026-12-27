@@ -4323,6 +4323,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
   const activeLayerIdRef = useRef(null);
   const hiddenLayerIdsRef = useRef(null);
   const layerStateRef = useRef(null);
+  const deletedPdfAnnotationsRef = useRef([]);
   const warnIfDrawnOnHiddenLayerRef = useRef(() => {});
 
   // R2.2 Slice 3 — the single commit gate for callout CREATE/EDIT/STYLE
@@ -16258,6 +16259,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
     pageLocations: suitePageLocationsRef.current,
     measureScales: measureScaleMetaRef.current,
     layers: layerStateRef.current,
+    native: { annotationsByPage: annotationsByPageRef.current, deletedPdfAnnotations: deletedPdfAnnotationsRef.current },
   }), []);
   const handleMirrorPage = useCallback((...args) => {
     if (!canRestoreFromHistoryRef.current) {
@@ -23992,6 +23994,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
         ]),
     ).values(),
   ], annotationsByPage), [durableDeletedPdfAnnotations, locallyDeletedPdfAnnotations, annotationsByPage]);
+  deletedPdfAnnotationsRef.current = deletedPdfAnnotations;
 
   // drive-sync-back (Nightly): a queued local edit tells the OneDrive
   // save-back that this screen changed the marks (utils/localMarkEdit.js).
