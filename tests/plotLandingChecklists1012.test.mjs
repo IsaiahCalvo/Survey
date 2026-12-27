@@ -121,6 +121,25 @@ test('a job file from an older Plot reads as before', () => {
   assert.equal('landing' in walk.floors[0].nodes[0], false);
 });
 
+test('gear that does another job than the rest of its Category gets its own (KAL-1015)', () => {
+  const paging = [
+    { code: 'V1', name: 'Amplifier', checklist: ['Is the cable pulled?', 'Is the amplifier installed?', 'Does it work?'] },
+    { code: 'V2', name: 'Ceiling Speaker', checklist: ['Is the cable pulled?', 'Is the speaker installed?', 'Does it play a page?'] },
+    { code: 'V3', name: 'Horn', checklist: ['Is the cable pulled?', 'Is the horn installed?', 'Does it play a page?'] },
+  ];
+  const walk = jobToWalk(manifest(['V1', 'V2', 'V2', 'V3'].map((code, n) => item(n + 1, 'Paging', code)), { typicals: paging }));
+  const template = templateFromJob(walk, [], ids());
+  assert.deepEqual(template.modules[0].categories.map((category) => [category.name, category.checklist.map(({ text }) => text)]), [
+    ['V1 Amplifier', paging[0].checklist],
+    ['Paging', ['Is the cable pulled?', 'Is the device installed?', 'Does it play a page?']],
+  ]);
+  const plan = planArrival({ walk, templates: [template] });
+  assert.deepEqual(plan.waiting, []);
+  assert.equal(new Set(Object.values(plan.categoryFor).map(({ categoryId }) => categoryId)).size, 2);
+  // A Template with one "Paging" Category still takes them all.
+  assert.deepEqual(planArrival({ walk, templates: [{ id: 't', name: 'By hand', modules: [{ id: 'm', categories: [{ id: 'p', name: 'Paging' }] }] }] }).waiting, []);
+});
+
 test('sharedChecklist: one list stays whole; equal lists stay whole', () => {
   const a = { code: 'a', items: ['One?', 'Two?'] };
   assert.deepEqual(sharedChecklist([a, { code: null, items: [] }]), ['One?', 'Two?']);

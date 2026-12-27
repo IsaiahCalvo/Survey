@@ -261,6 +261,8 @@ export default function WalkthruHandoffDialog({
   ];
   // A door type says which Plot Category it is under; its own name rarely tells.
   const plotName = (row) => { const type = usedTypes.find(({ id }) => id === row.nodeTypeId); return type?.doorType ? type.name : ''; };
+  // Two walk Categories Plot put in one: their names in the walk tell them apart.
+  const walkName = (row) => (rows.filter(({ name }) => name === row.name).length > 1 && usedTypes.find(({ id }) => id === row.nodeTypeId)?.aliases?.join(', ')) || '';
   const notIn = rows.filter((r) => categoryFor[r.nodeTypeId] == null);
   const waitingCount = notIn.reduce((sum, r) => sum + r.count, 0);
   const canAdd = (row) => canAddToModule(row.name, template, moduleId);
@@ -472,7 +474,7 @@ export default function WalkthruHandoffDialog({
                       <div key={row.nodeTypeId} className="wt-link__row" role="row" data-walkthru-link-row={row.nodeTypeId}>
                         <span className="wt-link__from" role="cell">
                           <b>{row.name}</b>
-                          <span>{plural(row.count, fromJob ? 'device' : 'node')}{rule.how[row.nodeTypeId] === 'kept' ? ' · as before' : plotName(row) ? ` · ${plotName(row)}` : row.suggested != null ? ' · same name' : ''}</span>
+                          <span>{plural(row.count, fromJob ? 'device' : 'node')}{walkName(row) ? ` · ${walkName(row)}` : ''}{rule.how[row.nodeTypeId] === 'kept' ? ' · as before' : plotName(row) ? ` · ${plotName(row)}` : row.suggested != null ? ' · same name' : ''}</span>
                         </span>
                         <span role="cell">
                           <ValueSelect
