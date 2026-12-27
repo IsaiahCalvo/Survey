@@ -134,6 +134,28 @@ export function clientRectToPageQuad(clientRect, pageRect, pageSize) {
   };
 }
 
+/**
+ * Which way a quad's text reads on the page: 0 to the right, 90 down, 180 to
+ * the left, 270 up. A quad's corners go start-top, end-top, start-bottom,
+ * end-bottom ALONG THE TEXT, so an underline is always corner 3 to corner 4.
+ */
+export function textQuadTurn(quad) {
+  const dx = Number(quad?.x2) - Number(quad?.x1);
+  const dy = Number(quad?.y2) - Number(quad?.y1);
+  if (Math.abs(dx) >= Math.abs(dy)) return dx < 0 ? 180 : 0;
+  return dy > 0 ? 90 : 270;
+}
+
+/** The same box with its corners in reading order for text turned by `turn`. */
+export function orientTextQuad(quad, turn) {
+  if (!quad || !turn) return quad;
+  const { x1: left, y1: top, x4: right, y4: bottom } = quad;
+  if (turn === 90) return { x1: right, y1: top, x2: right, y2: bottom, x3: left, y3: top, x4: left, y4: bottom };
+  if (turn === 180) return { x1: right, y1: bottom, x2: left, y2: bottom, x3: right, y3: top, x4: left, y4: top };
+  if (turn === 270) return { x1: left, y1: bottom, x2: left, y2: top, x3: right, y3: bottom, x4: right, y4: top };
+  return quad;
+}
+
 export function getTextMarkupUnderlineInset(annotation, quadHeight, lineWidth = 1.2) {
   const strokeInset = Math.max(0, Number(lineWidth) || 0) / 2;
   if (annotation?.isPdfImported || annotation?.data?.type === 'text-markup') return strokeInset;
@@ -200,6 +222,16 @@ export function quadBounds(quads) {
 }
 
 export function mergeLineQuads(quads, tolerance = 0.75) {
+  const turned = (quads || []).filter((quad) => quad && textQuadTurn(quad) !== 0);
+  if (turned.length) {
+    // Sideways or upside-down lines merge as upright ones do, turned there and back.
+    return [0, 90, 180, 270].flatMap((turn) => {
+      const same = quads.filter((quad) => quad && textQuadTurn(quad) === turn);
+      if (!turn || !same.length) return mergeLineQuads(same, tolerance);
+      return mergeLineQuads(same.map((quad) => rotatePageQuad(quad, 360 - turn, 0, 0)), tolerance)
+        .map((quad) => rotatePageQuad(quad, turn, 0, 0));
+    });
+  }
   const sorted = (quads || []).filter(Boolean).slice().sort((a, b) => (a.y1 - b.y1) || (a.x1 - b.x1));
   const out = [];
   for (const quad of sorted) {
@@ -309,9 +341,39 @@ const orderedTextMarkupQuads = (annotation) => (Array.isArray(annotation?.data?.
     })
   : []);
 
+const turnPagePoint = (point, turn) => {
+  const { x1: x, y1: y } = rotatePageQuad({ x1: point.x, y1: point.y, x2: 0, y2: 0, x3: 0, y3: 0, x4: 0, y4: 0 }, turn, 0, 0);
+  return { x, y };
+};
+
+/** A markup with its quads and text runs turned about the page's corner. */
+const turnTextMarkup = (annotation, turn) => {
+  const model = annotation.data.textRangeModel;
+  const runs = Array.isArray(model?.runs) ? model.runs.map((run) => {
+    const box = rotatePageQuad({
+      x1: run.left, y1: run.top, x2: run.right, y2: run.top, x3: run.left, y3: run.bottom, x4: run.right, y4: run.bottom,
+    }, turn, 0, 0);
+    const xs = [box.x1, box.x4];
+    const ys = [box.y1, box.y4];
+    return { ...run, left: Math.min(...xs), right: Math.max(...xs), top: Math.min(...ys), bottom: Math.max(...ys) };
+  }) : null;
+  const quads = annotation.data.quads.map((quad) => rotatePageQuad(quad, turn, 0, 0));
+  const bounds = quadBounds(quads);
+  return {
+    ...annotation,
+    ...(bounds || {}),
+    data: { ...annotation.data, quads, ...(runs ? { textRangeModel: { ...model, runs } } : {}) },
+  };
+};
+
 export function getTextMarkupRangeHandlePositions(annotation) {
   const ordered = orderedTextMarkupQuads(annotation);
   if (!ordered.length) return null;
+  const turn = textQuadTurn(ordered[0].quad);
+  if (turn && ordered.every(({ quad }) => textQuadTurn(quad) === turn)) {
+    const upright = getTextMarkupRangeHandlePositions(turnTextMarkup(annotation, 360 - turn));
+    return { ml: turnPagePoint(upright.ml, turn), mr: turnPagePoint(upright.mr, turn) };
+  }
   const first = ordered[0].quad;
   const last = ordered.at(-1).quad;
   const centerY = (quad) => (
@@ -834,8 +896,8 @@ const resizeTextMarkupFromTextLayer = (annotation, handleId, pointer, pageWidth,
   range.setEnd(endBoundary.node, endBoundary.offset);
   const selectedText = range.toString();
   if (!selectedText) return null;
-  const quads = mergeLineQuads(Array.from(range.getClientRects?.() || [])
-    .map((rect) => clientRectToPageQuad(rect, pageRect, { width: pageWidth, height: pageHeight }))
+  const quads = mergeLineQuads(rangeRectsWithTurn(range, textLayer)
+    .map(({ rect, turn }) => orientTextQuad(clientRectToPageQuad(rect, pageRect, { width: pageWidth, height: pageHeight }), turn))
     .filter(Boolean));
   const bounds = quadBounds(quads);
   if (!bounds) return null;
@@ -859,6 +921,14 @@ export function resizeTextMarkupHorizontalEdge(annotation, handleId, pointerX, p
     ? { x: Number(pointerX?.x), y: Number(pointerX?.y) }
     : { x: Number(pointerX), y: Number.NaN };
   if (quads.length === 0 || !Number.isFinite(pointer.x)) return annotation;
+  const turn = textQuadTurn(quads[0]);
+  if (turn && annotation.data.textRangeModel?.runs?.length && Number.isFinite(pointer.y)
+    && quads.every((quad) => textQuadTurn(quad) === turn)) {
+    const resized = resizeTextMarkupFromStoredModel(turnTextMarkup(annotation, 360 - turn), handleId, turnPagePoint(pointer, 360 - turn), fixedTextOffset);
+    if (!resized) return annotation;
+    const back = turnTextMarkup(resized, turn);
+    return { ...back, data: { ...back.data, textRangeModel: annotation.data.textRangeModel } };
+  }
   const storedModelResult = resizeTextMarkupFromStoredModel(annotation, handleId, pointer, fixedTextOffset);
   if (storedModelResult) return storedModelResult;
   const textLayerResult = resizeTextMarkupFromTextLayer(annotation, handleId, pointer, pageWidth, pageHeight, fixedTextOffset);
@@ -957,6 +1027,33 @@ export function mapOcrBoxToPage(box, sourceSize, pageSize, rotation = 0) {
   return rotatePageQuad(quad, rotation, pageSize.width, pageSize.height);
 }
 
+// pdf.js turns the whole layer for a turned page and each span for text the
+// file draws sideways (--rotate). Slanted text keeps its upright box.
+const textNodeTurn = (node, layerTurn) => {
+  const own = Number.parseFloat(node.parentElement?.style?.getPropertyValue?.('--rotate')) || 0;
+  const turn = (((layerTurn + own) % 360) + 360) % 360;
+  const quarter = (Math.round(turn / 90) * 90) % 360;
+  return Math.abs(turn - Math.round(turn / 90) * 90) <= 10 ? quarter : 0;
+};
+
+/** The boxes of a range, each with the way its text reads. */
+function rangeRectsWithTurn(range, textLayer) {
+  const layerTurn = Number(textLayer.getAttribute?.('data-main-rotation')) || 0;
+  const nodes = textNodesFor(textLayer)
+    .filter((node) => range.intersectsNode?.(node))
+    .map((node) => ({ node, turn: textNodeTurn(node, layerTurn) }));
+  if (nodes.every(({ turn }) => turn === 0)) {
+    return Array.from(range.getClientRects?.() || []).map((rect) => ({ rect, turn: 0 }));
+  }
+  return nodes.flatMap(({ node, turn }) => {
+    const part = document.createRange();
+    part.selectNodeContents(node);
+    if (node === range.startContainer) part.setStart(node, range.startOffset);
+    if (node === range.endContainer) part.setEnd(node, range.endOffset);
+    return Array.from(part.getClientRects()).map((rect) => ({ rect, turn }));
+  });
+}
+
 export function getSelectionPageRanges(selection, pageSizes) {
   if (!selection || selection.rangeCount === 0 || selection.isCollapsed) return [];
   const selectedText = String(selection.toString() || '');
@@ -986,8 +1083,8 @@ export function getSelectionPageRanges(selection, pageSizes) {
     const pageText = String(pageRange.toString() || '');
     if (!pageText.trim()) continue;
     const pageRect = pagePresentationFrame(pageEl);
-    const quads = Array.from(pageRange.getClientRects?.() || [])
-      .map((rect) => clientRectToPageQuad(rect, pageRect, pageSize))
+    const quads = rangeRectsWithTurn(pageRange, textLayer)
+      .map(({ rect, turn }) => orientTextQuad(clientRectToPageQuad(rect, pageRect, pageSize), turn))
       .filter(Boolean);
     if (quads.length === 0) continue;
     const start = absoluteTextOffset(textLayer, pageRange.startContainer, pageRange.startOffset);
