@@ -5,6 +5,8 @@ import {
   KNOWN_DOCUMENT_ROLES,
   createDocumentRoleRefresh,
   fetchMyDocumentRole,
+  NO_DOCUMENT_ROLE,
+  readMyDocumentRole,
   resolveReadOnlyReason,
 } from '../src/lib/collab/documentRole.js';
 
@@ -67,4 +69,21 @@ test('a late editor response cannot undo a newer viewer role', async () => {
   finishOld('editor');
   await pending;
   assert.deepEqual(changes, ['viewer']);
+});
+
+test('an open document learns its person was removed, but not from a failed read or a signed-out one', async () => {
+  const client = (reply, user = { id: 'u' }) => ({ rpc: async () => reply, auth: { getSession: async () => ({ data: { session: user ? { user } : null } }) } });
+  assert.equal(await readMyDocumentRole(client({ data: null, error: null }), 'doc'), NO_DOCUMENT_ROLE);
+  assert.equal(await readMyDocumentRole(client({ data: null, error: null }, null), 'doc'), null);
+  assert.equal(await readMyDocumentRole(client({ data: null, error: { message: 'offline' } }), 'doc'), null);
+  assert.equal(await readMyDocumentRole(client({ data: 'editor', error: null }), 'doc'), 'editor');
+});
+
+test('access counts as lost after two refusals in a row, and comes back with a role', async () => {
+  const answers = [NO_DOCUMENT_ROLE, NO_DOCUMENT_ROLE, 'editor', NO_DOCUMENT_ROLE, 'editor', NO_DOCUMENT_ROLE, null, NO_DOCUMENT_ROLE, NO_DOCUMENT_ROLE, 'viewer'];
+  const heard = []; const roles = [];
+  const watch = createDocumentRoleRefresh(async () => answers.shift(), (role) => roles.push(role), undefined, undefined, (lost) => heard.push(lost));
+  while (answers.length) await watch.refresh();
+  assert.deepEqual(heard, [true, false]);
+  assert.deepEqual(roles, ['editor', 'viewer']);
 });
