@@ -6,6 +6,7 @@
 // references in `note.media`. Every write goes through `onUpdateNote`, a
 // functional patch of the marker's `note`, so sync, localStorage and the
 // Excel row see the same marker change the old dialogs made.
+import { endTypingAfterPress } from '../utils/endTypingAfterPress.js';
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import Icon from '../Icons';
@@ -153,14 +154,15 @@ function SurveyNoteField({ text, onSave, variant, autoFocus, onAutoFocused, read
 
   // iOS WKWebView does not blur a field when you tap plain content outside
   // it, so the keyboard would stay up and the note unsaved: any press outside
-  // the field ends the typing (and still does what it was aimed at).
+  // the field ends the typing (and still does what it was aimed at, see
+  // endTypingAfterPress).
   useEffect(() => {
     const onDown = (event) => {
       const el = fieldRef.current;
       if (!el || document.activeElement !== el) return;
       const target = event.target;
       if (target === el || (target?.nodeType === 1 && el.contains(target))) return;
-      el.blur();
+      endTypingAfterPress(event, el);
     };
     document.addEventListener('pointerdown', onDown, true);
     return () => document.removeEventListener('pointerdown', onDown, true);
