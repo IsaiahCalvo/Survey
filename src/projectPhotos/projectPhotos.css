@@ -161,8 +161,7 @@
 }
 
 /* Item photos (inside an Issue or Task) */
-.item-photos { margin-top: 12px; }
-.item-photos-head { font-size: 11px; color: var(--text-3); margin-bottom: 6px; }
+.item-photos { margin-top: 12px; display: grid; gap: 6px; }
 .item-photos-strip { display: flex; flex-wrap: wrap; gap: 6px; }
 .item-photo { position: relative; width: 64px; height: 64px; border-radius: 6px; overflow: hidden; border: 1px solid var(--border); background: var(--surface-2); }
 .item-photo .photo-tile-open { cursor: zoom-in; }

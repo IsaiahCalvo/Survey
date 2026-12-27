@@ -630,7 +630,7 @@ export function ItemPhotos({ project, item, canEdit, lookupMember }) {
     ? menu.bottom + 4 : Math.max(8, menu.top - menuHeight - 4));
   return (
     <div ref={rootRef} className="item-photos" data-item-photos={item.id}>
-      <div className="item-photos-head">Photos ({linked.length})</div>
+      <span className="item-field-label item-block-label">Photos<b className="hub-section-count">{linked.length}</b></span>
       <div className="item-photos-strip">
         {linked.map((p, i) => {
           const url = data.urls.get(shownPath(p));
