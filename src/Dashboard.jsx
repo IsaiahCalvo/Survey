@@ -2592,6 +2592,8 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
         return error ? null : data;
       },
     });
+    // New drawings only: one that was here already is not "added".
+    let drawings = 0;
     const sent = await sendWalkToProject({
       supabase,
       walk,
@@ -2619,12 +2621,13 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
         });
         if (why && (!doc || outcome === 'failed')) throw new Error(why);
         if (!doc || outcome === 'failed' || outcome === 'skipped') return null;
+        if (!replaced) drawings += 1;
         return doc;
       },
       openDoc: openMarks,
       linkTemplate: await linkArrivalTemplate(template, here),
     });
-    const result = await finishArrival({ result: sent, walk, template, here, isWalk: true, links, project });
+    const result = await finishArrival({ result: { ...sent, drawings }, walk, template, here, isWalk: true, links, project });
     // KAL-596: the Category links the user kept go to the library, so the
     // next walk matches them on its own. The markers are already in.
     let linkOutcome = null;
@@ -2733,6 +2736,8 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
     const saveKind = (documentId, floor, replacedId = null) => {
       if (walk.source === 'Plot') kinds.push(savePlotSheetKind(supabase, { documentId, replacedId, label: floor.name }).catch(() => {}));
     };
+    // New drawings only: one that was here already is not "added".
+    let drawings = 0;
     const sent = await sendWalkToProject({
       supabase,
       walk,
@@ -2764,6 +2769,7 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
         });
         if (why && (!doc || outcome === 'failed')) throw new Error(why);
         if (!doc || outcome === 'failed' || outcome === 'skipped') return null;
+        if (!replaced) drawings += 1;
         saveKind(doc.id, floor, replaced?.id);
         return doc;
       },
@@ -2771,7 +2777,7 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
       linkTemplate: await linkArrivalTemplate(template, here),
     });
     await Promise.all(kinds);
-    const result = await finishArrival({ result: sent, walk, template, here, isWalk, links, project });
+    const result = await finishArrival({ result: { ...sent, drawings }, walk, template, here, isWalk, links, project });
     let linkOutcome = null;
     for (const [moduleId, own] of linksByModule(links)) {
       const outcome = saveJobCategoryLinks(template?.id, moduleId, own);
@@ -2905,6 +2911,7 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
       import('./suite/walkthruHandoff.js'),
       import('./home/projectExportRun.js'),
     ]);
+    const [{ MEASURE_SCALES_META_KEY }, { LAYERS_META_KEY }] = await Promise.all([import('./utils/measure/measureScale.js'), import('./utils/layers.js')]);
     return exportSurveyJob({
       project, documents: rows, categoryOf: transferCategory,
       pageSizes: (pdf) => readPdfPageSizes(pdf, loadPdfjs),
@@ -2919,6 +2926,7 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
           return {
             ...(await shownForExport(handle, pdf)),
             markers: handle.getSurveyMarkers(), pageLocations: handle.getMeta(SUITE_PAGE_LOCATIONS_META_KEY),
+            measureScales: handle.getMeta(MEASURE_SCALES_META_KEY), layers: handle.getMeta(LAYERS_META_KEY),
           };
         } finally {
           await handle.destroy?.();

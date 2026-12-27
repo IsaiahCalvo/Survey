@@ -52,9 +52,15 @@ export function handoffRunWord(result) {
 export function handoffSummary(result) {
   if (!result) return '';
   const parts = [];
-  parts.push(result.added || result.updated
-    ? [result.added ? `${plural(result.added, 'marker')} added` : '', result.updated ? `${plural(result.updated, 'marker')} updated` : ''].filter(Boolean).join(', ')
-    : 'No markers added');
+  const updated = Math.max(0, (result.updated || 0) - (result.unchanged || 0));
+  const did = [
+    result.added ? `${plural(result.added, 'marker')} added` : '',
+    updated ? `${plural(updated, 'marker')} updated` : '',
+    result.marks ? `${plural(result.marks, 'annotation')} added` : '',
+    result.scales ? `${plural(result.scales, 'page scale')} added` : '',
+  ].filter(Boolean);
+  parts.push(did.length ? did.join(', ') : result.drawings === 0 ? 'Nothing new: all of it was already here' : 'No markers added');
+  if (result.answersLeft) parts.push(`${plural(result.answersLeft, 'checklist answer')} had no matching item in the template`);
   const missing = (result.notInModule || []).reduce((sum, m) => sum + m.count, 0);
   if (missing) parts.push(`${missing === 1 ? '1 device waits' : `${missing} devices wait`} for a Category`);
   if (result.unplaced) parts.push(`${plural(result.unplaced, 'marker')} with no spot yet`);

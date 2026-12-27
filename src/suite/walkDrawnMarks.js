@@ -58,6 +58,8 @@ export function walkDrawnMarks(rows, { cut } = {}) {
       const pageNumbers = new Map();
       const found = placed.filter((mark) => Number.isInteger(mark.page_index)).flatMap((mark) => {
         pageNumbers.set(pageName(floorId, was.get(mark.id)), mark.page_index + 1);
+        // The page's plan scale is kept as a mark in Walkthru.
+        if (mark.stroke?.pageScale) return [{ mark: { shape: 'pageScale', pageId: pageName(floorId, was.get(mark.id)), points: [], scale: mark.stroke.pageScale }, pageNumber: mark.page_index + 1 }];
         return walkMarkups(mark, { pageId: pageName(floorId, was.get(mark.id)), pageIdOf: pageName, turnOf: turnOfPage })
           .map((markup) => ({ mark: markup, pageNumber: mark.page_index + 1 }));
       });

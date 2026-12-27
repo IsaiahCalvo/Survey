@@ -23,6 +23,7 @@ import {
   buildPageLocationsMeta,
   buildWalkMarkers,
   isWaitingMarker,
+  markerWords,
   walkMarkerIds,
   withWaitingFor,
 } from './walkthruHandoff.js';
@@ -819,7 +820,7 @@ export async function sendWalkToProject({
     : (path) => downloadWalkthruAsset(supabase, path);
   const clientCache = hasCustomDownload ? null : getClientPdfCache(supabase);
   const totals = {
-    documents: [], added: 0, updated: 0, defaultNodes: 0, unplaced: 0,
+    documents: [], added: 0, updated: 0, defaultNodes: 0, unplaced: 0, marks: 0, scales: 0, answersLeft: 0, unchanged: 0,
     notInModule: [], skippedFloors: [],
     ...(keepWaiting ? { waiting: 0 } : {}),
   };
@@ -952,7 +953,8 @@ export async function sendWalkToProject({
           let updatedCount = 0;
           if (hasNodes) {
             const markerIds = await walkMarkerIds(doc.id, floorNodes);
-            const existing = withWaitingFor(handle.getSurveyMarkers() || {}, goneCategories);
+            const stored = handle.getSurveyMarkers() || {};
+            const existing = withWaitingFor(stored, goneCategories);
             const out = buildWalkMarkers({
               nodes: floorNodes, nodeTypes: walk.nodeTypes, template, moduleId, categoryFor,
               pageSize: part.keepSpots ? null : pageSize, existingMarkers: existing, newId, markerIds, entityId, now, outlineFor,
@@ -973,13 +975,19 @@ export async function sendWalkToProject({
             totals.updated += out.updated;
             totals.defaultNodes += out.defaultNodes;
             totals.unplaced += out.unplaced;
+            totals.answersLeft += out.answersLeft;
+            totals.unchanged += Object.entries(out.markers).filter(([key, marker]) => stored[key] && markerWords(marker) === markerWords(stored[key])).length;
             for (const m of out.notInModule) {
               const entry = missing.get(m.nodeTypeId) || { ...m, count: 0 };
               entry.count += m.count;
               missing.set(m.nodeTypeId, entry);
             }
           }
-          if (hasMarkups) importMarkups({ handle, floor: { ...floor, markups }, pageSize, jobId: walk.walk.id, newId });
+          if (hasMarkups) {
+            const brought = importMarkups({ handle, floor: { ...floor, markups }, pageSize, jobId: walk.walk.id, newId });
+            totals.marks += brought?.marks || 0;
+            totals.scales += brought?.scales || 0;
+          }
           if (plotPages.length && typeof handle.setMeta === 'function') {
             handle.setMeta(PLOT_JOB_META, {
               jobId: walk.walk.id,

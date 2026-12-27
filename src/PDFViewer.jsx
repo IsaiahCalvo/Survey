@@ -4322,6 +4322,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
   const handleSaveAnnotationsRef = useRef(null);
   const activeLayerIdRef = useRef(null);
   const hiddenLayerIdsRef = useRef(null);
+  const layerStateRef = useRef(null);
   const warnIfDrawnOnHiddenLayerRef = useRef(() => {});
 
   // R2.2 Slice 3 — the single commit gate for callout CREATE/EDIT/STYLE
@@ -16255,6 +16256,8 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
     // A hidden layer stays out, as in every other export.
     annotationsByPage: withoutHiddenLayers(annotationsByPageRef.current || {}, hiddenLayerIdsRef.current),
     pageLocations: suitePageLocationsRef.current,
+    measureScales: measureScaleMetaRef.current,
+    layers: layerStateRef.current,
   }), []);
   const handleMirrorPage = useCallback((...args) => {
     if (!canRestoreFromHistoryRef.current) {
@@ -23943,6 +23946,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
   const browserPrintAnnotationsByPage = useMemo(() => withoutHiddenLayers(printableAnnotationsByPage, hiddenLayerIds), [printableAnnotationsByPage, hiddenLayerIds]);
   const browserPrintCallouts = useMemo(() => calloutsWithoutHiddenLayers(printableCallouts, hiddenLayerIds), [printableCallouts, hiddenLayerIds]);
   hiddenLayerIdsRef.current = hiddenLayerIds;
+  layerStateRef.current = layerState;
   // A mark drawn on a hidden layer would vanish as it lands: say so, once a
   // burst, with a way to show the layer (Drawboard deep test). Called from
   // the two places that put new marks on the active layer.

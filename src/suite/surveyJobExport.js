@@ -1,7 +1,11 @@
 import JSZip from 'jszip';
 import { JOB_FORMAT, JOB_VERSION } from './jobPackage.js';
 import { markerMedia, packMedia } from './jobMedia.js';
-import { fieldEvidence, markupsFromPage, pointToPage } from './jobReturn.js';
+import { fieldEvidence, pointToPage } from './jobReturn.js';
+import { surveyMarkups } from './surveyMarkup.js';
+import { takeRedactions } from './walkMarkup.js';
+import { MEASURE_UNITS, metaScaleForPage, normalizeMeasureScaleMeta, pageScaleFromObjects } from '../utils/measure/measureScale.js';
+import { DEFAULT_LAYER_ID, normalizeLayerState } from '../utils/layers.js';
 import { waitingTypeOf } from './templateRule.js';
 import { isWaitingMarker } from './walkthruHandoff.js';
 
@@ -23,7 +27,7 @@ function placeOfPage(saved, entries, index) {
 const incomingName = (marker) => (isWaitingMarker(marker) ? waitingTypeOf(marker).name : '');
 
 // readMedia(ref) gives a photo's Blob; onMediaLeftOut(sentence) says what stayed out.
-export async function exportSurveyJob({ project, documents, readDocument, pageSizes, categoryOf, checklistLabelOf, readMedia = async () => null, onMediaLeftOut = () => {} }) {
+export async function exportSurveyJob({ project, documents, readDocument, pageSizes, categoryOf, checklistLabelOf, readMedia = async () => null, onMediaLeftOut = () => {}, cut = null }) {
   const zip = new JSZip();
   const source = (nativeId) => ({ app: 'survey', nativeId, version: 1 });
   const pages = [];
@@ -33,20 +37,26 @@ export async function exportSurveyJob({ project, documents, readDocument, pageSi
   let bytes = 0;
 
   for (const doc of documents) {
-    const { pdf, markers, annotationsByPage, pageLocations } = await readDocument(doc);
+    const { pdf, markers, annotationsByPage, pageLocations, measureScales, layers } = await readDocument(doc);
     bytes += pdf.size;
     if (bytes > limit) throw new Error('The project PDFs exceed the 150 MB transfer limit.');
     const sizes = await pageSizes(pdf);
     const file = `pages/${doc.id}.pdf`;
-    zip.file(file, await pdf.arrayBuffer());
+    const scales = normalizeMeasureScaleMeta(measureScales);
+    // A mark on the layer every document starts with needs no name for it.
+    const layerNames = new Map(normalizeLayerState(layers).layers.filter(({ id }) => id !== DEFAULT_LAYER_ID).map(({ id, name }) => [id, name]));
+    const marks = [];
     const entries = Object.entries(markers || {});
     for (let index = 1; sizes(index); index += 1) {
       const page = sizes(index);
       const pageId = `${doc.id}:${index}`;
+      const objects = annotationsByPage?.[index]?.objects;
+      const scale = metaScaleForPage(scales, index) || pageScaleFromObjects(objects);
       pages.push({
         pageId, pageIndex: index - 1, file, title: doc.name,
         widthPt: page.width, heightPt: page.height, rotation: page.rotation || 0,
         ...placeOfPage(pageLocations, entries, index),
+        ...(scale ? { scale, inPerRealIn: scale.ptPerUnit / 72 / MEASURE_UNITS[scale.unit].inches } : {}),
         source: source(pageId),
       });
       for (const [key, marker] of entries) {
@@ -73,8 +83,19 @@ export async function exportSurveyJob({ project, documents, readDocument, pageSi
           mediaIds: own.map((record) => record.mediaId), source: source(marker.id || key),
         });
       }
-      annotations.push(...markupsFromPage(annotationsByPage?.[index], { pageId, page }));
+      marks.push(...surveyMarkups(annotationsByPage?.[index], {
+        pageId, page, scale, pageAt: sizes, pageIdOf: (n) => (sizes(n) ? `${doc.id}:${n}` : undefined), layerName: (id) => layerNames.get(id),
+      }));
     }
+    // What a redaction hides leaves neither in the page nor as a mark over it.
+    const { kept, boxes } = takeRedactions(marks);
+    annotations.push(...kept);
+    let sent = await pdf.arrayBuffer();
+    if (boxes.size) {
+      const cutRedactions = cut || (await import('../utils/cutRedactions.js')).cutRedactions;
+      sent = await cutRedactions(new Uint8Array(sent), [...boxes].map(([pageId, list]) => ({ pageNumber: Number(pageId.slice(pageId.lastIndexOf(':') + 1)), boxes: list })));
+    }
+    zip.file(file, sent);
   }
   if (!pages.length) throw new Error('Add a PDF to the project before sending it.');
   const { packed, left } = await packMedia({ zip, media: [...media.values()], read: readMedia, room: limit - bytes });
