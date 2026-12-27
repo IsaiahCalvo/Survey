@@ -9,6 +9,7 @@ import {
 
 import { bakeNormalAppearance } from '../utils/pdfAppearanceBake.js';
 import { ToolError } from './errors.js';
+import { joinPages } from './joinPdfs.js';
 import { parsePageSet } from './ranges.js';
 
 export { ToolError };
@@ -60,22 +61,26 @@ export async function pageCount(bytes) {
   return (await loadPdf(bytes)).getPageCount();
 }
 
-export async function mergePdfs(list) {
+// Form fields keep the look they have: they are copied, not filled in again.
+const saveJoined = (doc) => doc.save({ useObjectStreams: true, updateFieldAppearances: false });
+
+// names: what to call each file's own bookmarks in the joined list.
+export async function mergePdfs(list, names = []) {
   const out = await fresh();
-  for (const bytes of list) {
+  const parts = [];
+  for (const [i, bytes] of list.entries()) {
     const src = await loadPdf(bytes);
-    const pages = await out.copyPages(src, src.getPageIndices());
-    pages.forEach((p) => out.addPage(p));
+    parts.push({ src, name: names[i], pages: src.getPageIndices().map((index) => ({ index })) });
   }
-  return save(out);
+  await joinPages(out, parts);
+  return saveJoined(out);
 }
 
 // A new PDF holding `indexes` (0-based) of `src`, in that order.
-async function copyOut(src, indexes) {
-  const out = await fresh();
-  const pages = await out.copyPages(src, indexes);
-  pages.forEach((p) => out.addPage(p));
-  return save(out);
+export async function copyOut(src, indexes, out = null) {
+  const doc = out || await fresh();
+  await joinPages(doc, [{ src, pages: indexes.map((index) => ({ index })) }]);
+  return saveJoined(doc);
 }
 
 export async function pickPages(bytes, indexes) {
@@ -438,13 +443,8 @@ export async function organizePages(bytes, order) {
   if (!order.length) throw new ToolError('Keep at least one page.');
   const src = await loadPdf(bytes);
   const out = await fresh();
-  const pages = await out.copyPages(src, order.map((o) => o.index));
-  pages.forEach((p, k) => {
-    const q = order[k].turns || 0;
-    if (q % 4) p.setRotation(degrees((((p.getRotation().angle + q * 90) % 360) + 360) % 360));
-    out.addPage(p);
-  });
-  return save(out);
+  await joinPages(out, [{ src, pages: order }]);
+  return saveJoined(out);
 }
 
 const N = (n) => PDFName.of(n);
