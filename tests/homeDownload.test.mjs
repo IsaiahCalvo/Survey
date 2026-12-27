@@ -83,6 +83,8 @@ test('a zip of several names the person on their marks, as one download does', a
   const mine = ownMarkAuthor({ id: 'u', email: 'a@b.c', user_metadata: { full_name: 'Ann Lee' } });
   assert.equal(mine({ data: { authorId: 'u' } }), 'Ann Lee');
   assert.equal(mine({ data: { authorId: 'other' } }), null);
+  // Home's list knows the person as { id, name, email }.
+  assert.equal(ownMarkAuthor({ id: 'u', name: 'Ann Lee', email: 'a@b.c' })({ data: { authorId: 'u' } }), 'Ann Lee');
   assert.match(read('src/home/homeBulkDownload.js'), /withStoredMarks\(client, doc\.id, bytes, \{ authorNameFor: ownMarkAuthor\(user\) \}\)/);
   assert.match(read('src/home/projectExportRun.js'), /withMarksFrom\(doc, documentId, bytes, options\)/);
 });

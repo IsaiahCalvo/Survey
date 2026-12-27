@@ -80,7 +80,7 @@ async function readMarks(documentId, actorUserId, client) {
 
 /** The person's own marks carry their name, as in the viewer's export. */
 export function ownMarkAuthor(user) {
-  const own = user?.user_metadata?.full_name || user?.email || null;
+  const own = user?.user_metadata?.full_name || user?.name || user?.email || null;
   return (obj) => {
     const id = getAnnotationAuthorId(obj) || getAnnotationAuthorId(obj?.data?.legacyCallout) || getAnnotationAuthorId(obj?.originalCallout);
     return id && user?.id && String(id) === String(user.id) ? own : null;
