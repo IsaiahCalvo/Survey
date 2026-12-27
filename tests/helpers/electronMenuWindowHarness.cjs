@@ -77,7 +77,7 @@ const electron = {
   BrowserWindow,
   dialog: loose(),
   shell: loose(),
-  Menu: { buildFromTemplate: (t) => { template = t; return {}; }, setApplicationMenu: noop },
+  Menu: { buildFromTemplate: (t) => { template = t; return {}; }, setApplicationMenu: noop, sendActionToFirstResponder: (name) => log.edits.push(name) },
   safeStorage: loose(),
   nativeTheme: { shouldUseDarkColors: true, themeSource: 'system' },
   screen: { getAllDisplays: () => [{ workArea: { x: 0, y: 0, width: 1920, height: 1040 } }] },

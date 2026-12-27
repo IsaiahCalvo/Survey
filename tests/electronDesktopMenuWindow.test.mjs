@@ -68,6 +68,8 @@ test('macOS puts Quit in the application menu and keeps the app running on windo
   assert.deepEqual(data.file.at(-1), { label: 'Close Document', accelerator: 'CmdOrCtrl+W' });
   assert.deepEqual(data['closeDocument:sent'], ['menu:close-document']);
   assert.deepEqual(data['close:first'], { prevented: false, hidden: 0, quits: 0 });
+  // A key press goes to what is typed in, the Save window's name box included.
+  assert.deepEqual(data['edit:inTextBox'], { edits: ['paste', 'undo:'], keys: 0 });
 });
 
 test('Edit menu rows reach the drawing first, then the text box', () => {
