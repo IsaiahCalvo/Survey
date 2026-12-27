@@ -22,12 +22,12 @@ export const deviceFilesOn = () => isFeatureOn('device-files');
  * Keep a browser File on this device and return a File the viewer can open
  * (id = the device id), or null when nothing can be kept (no IndexedDB).
  */
-export async function keepFileOnDevice(file) {
+export async function keepFileOnDevice(file, { pageCount = null } = {}) {
   if (!file) return null;
   // The same PDF kept before reopens that copy, marks and all.
   const same = await deviceFiles().findSame?.(file);
   if (same) await deviceFiles().touch(same.id);
-  const row = same || await deviceFiles().add({ name: file.name, bytes: file });
+  const row = same || await deviceFiles().add({ name: file.name, bytes: file, pageCount });
   if (!row) return null;
   deviceFiles().markOpened?.(row.id);
   const opened = new File([file], row.name, { type: 'application/pdf' });
@@ -35,6 +35,14 @@ export async function keepFileOnDevice(file) {
   opened.deviceFile = true;
   opened.projectId = null;
   return opened;
+}
+
+/** Write a device file's changed pages, with their new count. False when nothing was written. */
+export async function replaceDeviceFilePages(file) {
+  const pageCount = await Promise.all([import('./pdfUploadWork.js'), import('../utils/pdfWorkerConfig.js')])
+    .then(([{ readPdfPageCount }, { loadPdfjs }]) => readPdfPageCount(file, { readBlobAsArrayBuffer: (blob) => blob.arrayBuffer(), loadPdfjs }))
+    .catch(() => undefined);
+  return deviceFiles().replaceBytes(file.id, file, { pageCount });
 }
 
 /** A File for a device-file row, ready for the viewer; null if it is gone. */

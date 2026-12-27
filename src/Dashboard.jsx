@@ -3299,16 +3299,17 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
   // Answers true (kept), 'refused' (said why), or false (nothing kept).
   const openOnDevice = async (file, { open = true, filePath = null, report = (message) => showToast(message, 'error') } = {}) => {
     const bytes = await readBlobAsArrayBuffer(file).then((data) => new Uint8Array(data)).catch(() => null);
+    let readable = null; // the page count, or true when only its password stops the read
     if (bytes) {
       let openError = null;
-      const readable = hasPdfHeader(bytes) && await readPdfPageCount(bytes, { readBlobAsArrayBuffer: (data) => data, loadPdfjs })
+      readable = hasPdfHeader(bytes) && await readPdfPageCount(bytes, { readBlobAsArrayBuffer: (data) => data, loadPdfjs })
         .catch((error) => { openError = error; return !isDamagedPdfError(error) || isPasswordError(error); });
       if (!readable) {
         report(unreadablePdfReason(bytes, openError));
         return 'refused';
       }
     }
-    const kept = await keepFileOnDevice(file);
+    const kept = await keepFileOnDevice(file, { pageCount: Number.isInteger(readable) ? readable : null });
     if (!kept) return false;
     if (open) onDocumentSelect(kept, filePath || undefined);
     return true;

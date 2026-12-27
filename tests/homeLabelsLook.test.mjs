@@ -58,3 +58,10 @@ test('an Excel or Visio file that fails names the file', () => {
 test('deleting a file kept on this device closes its open tab', () => {
   assert.match(read('deviceFileActions.js'), /remove: \(id\) => \{ leaveOpenTabs\(id\); return deviceFiles\(\)\.remove\(id\); \}/);
 });
+
+test('a file kept on this device knows its page count, also after a page is added', () => {
+  assert.match(read('deviceFileActions.js'), /add\(\{ name: file\.name, bytes: file, pageCount \}\)/);
+  assert.match(read('deviceFileActions.js'), /replaceBytes\(file\.id, file, \{ pageCount \}\)/);
+  assert.match(read('../AppShell.jsx'), /await replaceDeviceFilePages\(newFile\)/);
+  assert.match(read('../Dashboard.jsx'), /keepFileOnDevice\(file, \{ pageCount: Number\.isInteger\(readable\) \? readable : null \}\)/);
+});
