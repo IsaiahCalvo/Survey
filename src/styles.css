@@ -3577,13 +3577,13 @@ input[type="text"].spaces-transfer__input {
 }
 
 /* Remove spin buttons from number inputs */
-.no-spin-buttons::-webkit-outer-spin-button,
-.no-spin-buttons::-webkit-inner-spin-button {
+input[type=number]::-webkit-outer-spin-button,
+input[type=number]::-webkit-inner-spin-button {
   -webkit-appearance: none;
   margin: 0;
 }
 
-.no-spin-buttons[type=number] {
+input[type=number] {
   -moz-appearance: textfield;
 }
 
