@@ -22631,9 +22631,15 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
             // copy can't land after the next edit's write.
             const priorWrite = surveySyncChainRef.current;
             const flushWrite = Promise.resolve(priorWrite)
-              .then(() => syncAnnotationsToSupabase(documentId, user.id, surveyMarkers, {
-                priorSurveyMarkers: null,
-              }))
+              .then(() => {
+                // This cleanup also runs on every edit. A marker that edit
+                // removed (Undo, Delete) must not be written back.
+                const live = latestPdfFileRef.current?.id === documentId ? surveyMarkersRef.current : null;
+                const markers = live
+                  ? Object.fromEntries(Object.entries(surveyMarkers || {}).filter(([id]) => live[id]))
+                  : surveyMarkers;
+                return syncAnnotationsToSupabase(documentId, user.id, markers, { priorSurveyMarkers: null });
+              })
               .catch(() => { /* swallow on unmount path */ });
             surveySyncChainRef.current = flushWrite;
           }
