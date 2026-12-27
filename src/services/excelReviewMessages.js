@@ -9,12 +9,18 @@ const MESSAGES = Object.freeze({
   // Tracking-identity problems on a row that already maps to a Survey Marker.
   'duplicate-rowid': 'Two Excel rows share this item’s tracking ID. Choose which one is the original.',
   duplicate: 'Two Excel rows share this item’s tracking ID. Choose which one is the original.',
-  'unknown-rowid': 'This row’s tracking ID isn’t one this survey handed out. Review it before syncing.',
-  unknown: 'This row’s tracking ID isn’t one this survey handed out. Review it before syncing.',
-  foreign: 'This row looks like it came from a different survey. Review it before syncing.',
-  'wrong-scope': 'In Excel this item is filed under a different category. Review it before syncing.',
-  malformed: 'This row’s tracking ID is damaged and can’t be read. Review it before syncing.',
+  'unknown-rowid': 'This row’s tracking ID isn’t one this survey handed out. To clear it, delete the row in Excel and save, then push to Excel to put it back.',
+  unknown: 'This row’s tracking ID isn’t one this survey handed out. To clear it, delete the row in Excel and save, then push to Excel to put it back.',
+  foreign: 'This row looks like it came from a different survey. To clear it, delete the row in Excel and save, then push to Excel to put it back.',
+  'wrong-scope': 'In Excel this item is filed under a different category. To clear it, delete the row in Excel and save, then push to Excel to put it back.',
+  malformed: 'This row’s tracking ID is damaged and can’t be read. To clear it, delete the row in Excel and save, then push to Excel to put it back.',
   ambiguous: 'This row could match more than one item. Choose which one it belongs to.',
+  // The same, by the names the matcher gives them (rowImportMatcher.js).
+  'foreign-rowid': 'This row looks like it came from a different survey. To clear it, delete the row in Excel and save, then push to Excel to put it back.',
+  'wrong-scope-rowid': 'In Excel this item is filed under a different category. To clear it, delete the row in Excel and save, then push to Excel to put it back.',
+  'malformed-rowid': 'This row’s tracking ID is damaged and can’t be read. To clear it, delete the row in Excel and save, then push to Excel to put it back.',
+  'ambiguous-identity': 'This row could match more than one item. Choose which one it belongs to.',
+  'paste-above': 'Two Excel rows share this item’s tracking ID. Choose which one is the original.',
   // A Survey Marker the sheet no longer lists (flag only — never auto-deleted).
   'candidate-delete': 'This item is no longer in the linked Excel sheet. Delete it here too, or push to Excel to put its row back.',
   // The server holds the whole row when its entity is not one of the template's (KAL-971).
