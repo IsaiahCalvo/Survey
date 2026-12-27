@@ -24,7 +24,7 @@ import { useSelectedItems, viewerBounds, watchViewerBounds } from './SelectionQu
 import { isFeatureOn } from '../featureFlags.js';
 import { typedFieldJustLeft } from '../utils/typingTarget.js';
 import { showToast } from '../utils/toast.js';
-import { publishChromeInset } from '../utils/chromeInsets.js';
+import { getChromeInsets, publishChromeInset, subscribeChromeInsets } from '../utils/chromeInsets.js';
 import { exitMs, prefersReducedMotion } from '../utils/motion.js';
 import { useViewerSideOccluderRef } from '../utils/viewerSideOverlay.js';
 import { holdViewersForLayoutMotion } from '../utils/viewerMotion.js';
@@ -480,9 +480,13 @@ export default function SelectionPropertiesPanel({
     const place = () => {
       // The on-screen viewer (a tab behind keeps its own), under the tool bars.
       const b = viewerBounds(false);
-      setFrame({ top: b.top + 10, right: Math.max(10, window.innerWidth - b.right + 10), bottom: Math.max(10, window.innerHeight - b.bottom + 10) });
+      // Beside the Survey panel while it is open, never over its rows.
+      const rail = parseFloat(getChromeInsets().right) || 0;
+      setFrame({ top: b.top + 10, right: Math.max(0, window.innerWidth - b.right, rail) + 10, bottom: Math.max(10, window.innerHeight - b.bottom + 10) });
     };
-    return watchViewerBounds(place);
+    const unwatch = watchViewerBounds(place);
+    const unsubscribe = subscribeChromeInsets(place);
+    return () => { unwatch(); unsubscribe(); };
   }, [active, docked]);
 
   // Callouts and Survey Markers are boxes in the page layer, not page objects,
