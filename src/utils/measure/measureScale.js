@@ -952,6 +952,19 @@ export function applyPageScale(pageJson, scale, extraObjects = [], { resetOwn = 
 }
 
 /**
+ * A measurement as it lands on a page (a paste, a copy to other pages, the
+ * library): it reads in that page's scale. The page reads its scale off its
+ * newest measurement, so one that kept its old page's scale changed every
+ * number on the page it was pasted on. A mark on its own scale keeps it.
+ */
+export function measureOnLandingScale(obj, landingScale) {
+  if (!getMeasureKind(obj) || isOwnScaleMeasure(obj) || !isValidMeasureScale(landingScale)) return obj;
+  const measure = { ...obj.data.measure, scale: { ...landingScale } };
+  if (measure.depth != null) measure.depth = convertMeasureDepth(measure.depth, obj.data.measure.scale, landingScale);
+  return { ...obj, data: { ...obj.data, measure } };
+}
+
+/**
  * Screen-constant layout for a measure label pill (Drawboard parity).
  * `unitsPerPx` is the layer's inverseScale (page units per screen px), so the
  * label reads at a fixed ~12 px at any zoom with no zoom coordination: it is

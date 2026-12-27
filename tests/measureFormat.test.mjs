@@ -19,7 +19,7 @@ import {
   scaleUsesDisplay,
   withDefaultMeasureScale,
 } from '../src/utils/measure/measureFormat.js';
-import { formatMeasureArea, formatMeasureLength, measureDepthText, readMeasureDepthText, scaleFromPreset } from '../src/utils/measure/measureScale.js';
+import { formatMeasureArea, formatMeasureLength, measureDepthText, measureOnLandingScale, readMeasureDepthText, scaleFromPreset } from '../src/utils/measure/measureScale.js';
 
 const read = (path) => readFileSync(new URL(`../${path}`, import.meta.url), 'utf8');
 
@@ -324,7 +324,8 @@ test('a custom scale reopens with its typed row filled, so Apply keeps it', asyn
 test('a library drop lands in the scale on screen, default included', () => {
   const viewer = readFileSync(new URL('../src/PDFViewer.jsx', import.meta.url), 'utf8');
   assert.match(viewer, /measureScaleMetaWithDefaultRef\.current = measureScaleMeta;/);
-  assert.match(viewer, /metaScaleForPage\(measureScaleMetaWithDefaultRef\.current, drop\.pageNumber\)/);
+  assert.match(viewer, /metaScaleForPage\(measureScaleMetaWithDefaultRef\.current, pageNumber\)/);
+  assert.match(viewer, /landingScale: landingMeasureScale\(drop\.pageNumber\)/);
 });
 
 test('dimension line: the PDF export draws it (/AP and print), reading included', async () => {
@@ -749,4 +750,19 @@ test('a depth box shows no long decimals and keeps the exact depth', () => {
 test('the reading of a run being drawn sits over its line, not under it', () => {
   const layer = read('src/components/SVGAnnotationLayer.jsx');
   assert.ok(layer.indexOf('`measure-draft-${measureMode}`') > layer.indexOf("renderPolyline(runJson, 'creation-preview')"));
+});
+
+test('a measurement pasted on another page reads in that page\'s scale', () => {
+  const quarter = scaleFromPreset('1/4');
+  const metric = scaleFromPreset('1:100');
+  const wall = { type: 'polygon', data: { measure: { kind: 'wallArea', scale: quarter, depth: 10 } } };
+  const landed = measureOnLandingScale(wall, metric);
+  assert.equal(landed.data.measure.scale.label, '1:100');
+  assert.ok(Math.abs(landed.data.measure.depth - 3.048) < 1e-6, 'the wall keeps its real height');
+  assert.equal(wall.data.measure.scale, quarter, 'the copied mark is untouched');
+  const own = { type: 'polygon', data: { measure: { kind: 'area', scale: quarter, ownScale: true } } };
+  assert.equal(measureOnLandingScale(own, metric), own);
+  assert.equal(measureOnLandingScale(wall, null), wall);
+  const viewer = read('src/PDFViewer.jsx');
+  assert.equal(viewer.match(/measureOnLandingScale\(/g).length, 4, 'both pastes, the family paste and copy to pages');
 });

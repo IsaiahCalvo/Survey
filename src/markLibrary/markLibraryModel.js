@@ -26,6 +26,7 @@
 
 import { historyTypeKey } from '../utils/historyFeed.js';
 import { historyMarkFilterNoun } from '../utils/historyMarkFilter.js';
+import { measureOnLandingScale } from '../utils/measure/measureScale.js';
 
 export const LIBRARY_PAYLOAD_VERSION = 1;
 export const LIBRARY_KINDS = Object.freeze(['personal', 'project']);
@@ -469,10 +470,7 @@ export function planLibraryPlacement(payload, {
     if (item.kind === 'mark') {
       const object = item.object;
       if (typeof object.text === 'string') object.text = resolveLibraryTokens(object.text, tokenCtx);
-      if (landingScale && object.data?.measure?.kind) {
-        object.data = { ...object.data, measure: { ...object.data.measure, scale: { ...landingScale } } };
-      }
-      return item;
+      return { ...item, object: measureOnLandingScale(object, landingScale) };
     }
     if (item.kind === 'callout' && typeof item.callout.text === 'string') {
       item.callout.text = resolveLibraryTokens(item.callout.text, tokenCtx);

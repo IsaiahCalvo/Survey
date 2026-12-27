@@ -115,6 +115,7 @@ import {
   metaScaleForPage,
   nextMeasureScaleMeta,
   normalizeMeasureScaleMeta,
+  measureOnLandingScale,
   pageScaleFromObjects,
   rememberRecentMeasureScale,
   isValidMeasureScale,
@@ -33404,6 +33405,12 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
     });
   }, []);
 
+  // The scale a page reads in: what a measurement pasted on it takes.
+  const landingMeasureScale = (pageNumber) => (
+    pageScaleFromObjects(annotationsByPageRef.current?.[pageNumber]?.objects)
+      || metaScaleForPage(measureScaleMetaWithDefaultRef.current, pageNumber) || null
+  );
+
   const pasteAnnotationAt = useCallback((pageNumber, clientX, clientY) => {
     if (!clipboardAnnotation || pageNumber == null) return false;
     const page = annotationsByPageRef.current?.[pageNumber] || { objects: [] };
@@ -33433,7 +33440,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
     if (Array.isArray(clipboardAnnotation.objects) && clipboardAnnotation.objects.length > 0) {
       const clones = clipboardAnnotation.objects
         .filter(acceptPastedObject)
-        .map((obj) => deepClone(obj));
+        .map((obj) => measureOnLandingScale(deepClone(obj), landingMeasureScale(pageNumber)));
       // UX: explain a fully rejected paste with the app's normal toast.
       if (!clones.length) { showToast('That mark is already here', 'info'); return false; }
       // Compute the group's top-left from the stored source bbox (falls
@@ -33501,7 +33508,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
 
     // UX: duplicate text ranges cannot move, so explain why paste did nothing.
     if (!acceptPastedObject(clipboardAnnotation.object)) { showToast('That mark is already here', 'info'); return false; }
-    const pasted = deepClone(clipboardAnnotation.object);
+    const pasted = measureOnLandingScale(deepClone(clipboardAnnotation.object), landingMeasureScale(pageNumber));
     // UX: the clone gets a brand-new NATIVE identity (fresh data.id via
     // crypto.randomUUID, matching creation) and loses ALL import provenance
     // BEFORE the save diff runs. A clone that kept the source's data.id
@@ -35576,7 +35583,10 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
     const textKey = (obj) => (obj?.data?.type === 'text-markup'
       ? JSON.stringify([obj.data.markupType, obj.fill, obj.opacity, obj.data.quads]) : null);
     const existingText = new Set(baseObjects.map(textKey).filter(Boolean));
-    const items = clipboard.items.filter((item) => item.kind !== 'mark' || !existingText.has(textKey(item.object)));
+    const landingScale = landingMeasureScale(pageNumber);
+    const items = clipboard.items
+      .filter((item) => item.kind !== 'mark' || !existingText.has(textKey(item.object)))
+      .map((item) => (item.kind === 'mark' ? { ...item, object: measureOnLandingScale(item.object, landingScale) } : item));
     if (items.length === 0) { showToast('That mark is already here', 'info'); return false; }
     const template = selectedTemplate;
     const landingModule = selectedModuleId && template
@@ -36094,7 +36104,10 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
       const page = pagesNow[landing] || pagesNow[String(landing)] || { objects: [] };
       const { width, height } = pageSizeFor(landing);
       const held = clipboard.extent ? clampNudgeDelta([clipboard.extent], 0, 0, width, height) : { dx: 0, dy: 0 };
-      const plan = planFamilyPaste(clipboard, {
+      const landingScale = landingMeasureScale(landing);
+      const items = clipboard.items.map((item) => (item.kind === 'mark'
+        ? { ...item, object: measureOnLandingScale(item.object, landingScale) } : item));
+      const plan = planFamilyPaste({ ...clipboard, items }, {
         objects: Array.isArray(page.objects) ? page.objects : [],
         dx: held.dx,
         dy: held.dy,
@@ -36255,8 +36268,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
       pageWidth: width,
       pageHeight: height,
       pageNumber: drop.pageNumber,
-      landingScale: pageScaleFromObjects(annotationsByPageRef.current?.[drop.pageNumber]?.objects)
-        || metaScaleForPage(measureScaleMetaWithDefaultRef.current, drop.pageNumber) || null,
+      landingScale: landingMeasureScale(drop.pageNumber),
       tokens: {
         authorName: user?.user_metadata?.full_name || '',
         authorEmail: user?.email || '',
