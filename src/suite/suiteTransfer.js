@@ -15,7 +15,10 @@ async function call(client, body) {
   const { data, error } = await client.functions.invoke('suite-transfer', { body });
   if (error) {
     const result = await error.context?.json?.().catch(() => null);
-    throw new Error(errors[result?.error] || 'The project transfer could not be completed.');
+    if (errors[result?.error]) throw new Error(errors[result.error]);
+    // No words of ours: keep what failed (no answer, or a status), so
+    // failureWords can say whose side it is on.
+    throw Object.assign(new Error(error.context?.message || error.message || 'The project transfer could not be completed.'), { status: error.context?.status });
   }
   return data;
 }
