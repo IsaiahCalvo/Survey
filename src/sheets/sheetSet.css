@@ -124,8 +124,10 @@ body:has(.selection-quick-bar[data-phone='true'][data-visible='true']) .sheet-se
 .sheet-set-bar__btn.is-picked { background: var(--surface-3); border-color: var(--border-strong); color: var(--text-1); }
 .sheet-set-bar__picker { min-width: 0; max-width: 320px; color: var(--text-1); font-weight: 500; }
 /* One width for every sheet: the arrows stay under the pointer while stepping. */
-.sheet-set-bar:not(.is-phone) .sheet-set-bar__picker { width: 320px; }
-.sheet-set-bar:not(.is-phone) .sheet-set-bar__name { flex: 1; text-align: left; }
+.sheet-set-bar__name-slot { display: grid; min-width: 0; grid-template-columns: minmax(0, 1fr); text-align: left; }
+.sheet-set-bar__name-slot > * { grid-area: 1 / 1; }
+.sheet-set-bar__name-sizer { visibility: hidden; height: 0; }
+.sheet-set-bar__name-sizer::before { content: attr(data-name); }
 .sheet-set-bar.is-phone .sheet-set-bar__picker { max-width: calc(100vw - 88px); flex: 1 1 auto; }
 .sheet-set-bar__name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .sheet-set-bar__count { flex: none; color: var(--text-3); font-variant-numeric: tabular-nums; white-space: nowrap; }

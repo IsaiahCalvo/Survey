@@ -23837,6 +23837,14 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
     && canRestoreFromHistory ? excelSyncMetaSet : null;
   pagePresentationMetaGetRef.current = normalAnnotationHydration?.ready
     && normalAnnotationHydration.documentId === pdfFile?.id ? excelSyncMetaGet : null;
+  useEffect(() => {
+    if (!normalAnnotationHydration?.ready || normalAnnotationHydration.documentId !== pdfFile?.id) return undefined;
+    const apply = (value) => { if (value != null) setPageTransformations(normalizePagePresentations(value)); };
+    const saved = excelSyncMetaGet(PAGE_PRESENTATION_META_KEY);
+    apply(saved);
+    if (canRestoreFromHistory && saved == null && Object.keys(pagePresentationStateRef.current).length > 0) excelSyncMetaSet(PAGE_PRESENTATION_META_KEY, normalizePagePresentations(pagePresentationStateRef.current), 'local');
+    return subscribeDocumentMeta(PAGE_PRESENTATION_META_KEY, apply);
+  }, [normalAnnotationHydration, pdfFile?.id, canRestoreFromHistory, excelSyncMetaGet, excelSyncMetaSet, subscribeDocumentMeta]);
   // The comments show on the page their sheet has now (utils/commentSheets.js).
   const commentDocumentId = pdfFile?.id || null;
   const pagesSettled = Boolean(normalAnnotationHydration?.ready && normalAnnotationHydration.documentId === commentDocumentId);
@@ -23870,14 +23878,6 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
     metaSetMany: setDocumentMetaMany,
     metaSubscribe: subscribeDocumentMeta,
   });
-  useEffect(() => {
-    if (!normalAnnotationHydration?.ready || normalAnnotationHydration.documentId !== pdfFile?.id) return undefined;
-    const apply = (value) => { if (value != null) setPageTransformations(normalizePagePresentations(value)); };
-    const saved = excelSyncMetaGet(PAGE_PRESENTATION_META_KEY);
-    apply(saved);
-    if (canRestoreFromHistory && saved == null && Object.keys(pagePresentationStateRef.current).length > 0) excelSyncMetaSet(PAGE_PRESENTATION_META_KEY, normalizePagePresentations(pagePresentationStateRef.current), 'local');
-    return subscribeDocumentMeta(PAGE_PRESENTATION_META_KEY, apply);
-  }, [normalAnnotationHydration, pdfFile?.id, canRestoreFromHistory, excelSyncMetaGet, excelSyncMetaSet, subscribeDocumentMeta]);
 
   useLayoutEffect(() => {
     if (!selectedTemplate || !showSurveyPanel) { surveyTemplateObservationRef.current = null; return; }

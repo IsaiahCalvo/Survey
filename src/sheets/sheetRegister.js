@@ -196,7 +196,7 @@ export function checkSheetDetails({ number = '', name = '', revision = '', disci
    runs it as a formula; quotes are doubled. */
 export const REGISTER_CSV_COLUMNS = [
   'Sheet number', 'Name', 'Revision', 'Discipline', 'Status', 'Assignee',
-  'Marks', 'Open items', 'Labels', 'Project', 'Uploaded', 'Uploaded by', 'Last edited', 'Version',
+  'Annotations', 'Open items', 'Labels', 'Project', 'Uploaded', 'Uploaded by', 'Last edited', 'Version',
 ];
 
 export function csvCell(value) {

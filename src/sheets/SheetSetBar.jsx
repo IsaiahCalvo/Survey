@@ -53,6 +53,10 @@ export default function SheetSetBar({ sheets, currentId, view = 'single', onView
   const { downloadDocument } = useStorage();
   const { index, count } = sheetPosition(sheets, currentId);
   const current = index >= 0 ? sheets[index] : null;
+  const longestLabel = useMemo(
+    () => (sheets || []).reduce((longest, doc) => { const label = sheetLabel(doc); return label.length > longest.length ? label : longest; }, ''),
+    [sheets],
+  );
   const [open, setOpen] = useState(false);
   const [viewMenu, setViewMenu] = useState(false);
   const [query, setQuery] = useState('');
@@ -150,7 +154,13 @@ export default function SheetSetBar({ sheets, currentId, view = 'single', onView
         // "1 / 2" as pages, even with the chip).
         {...tip(`Sheet ${index + 1} of ${count} in this project`, 'above')}
       >
-        <span className="sheet-set-bar__name">{sheetLabel(current)}</span>
+        <span className="sheet-set-bar__name-slot">
+          <span className="sheet-set-bar__name">{sheetLabel(current)}</span>
+          {/* As wide as the longest name in the set, so the arrows stay under
+              the pointer while stepping and the bar covers no more page than
+              it must. */}
+          {phone ? null : <span className="sheet-set-bar__name sheet-set-bar__name-sizer" aria-hidden="true" data-name={longestLabel} />}
+        </span>
         <span className="sheet-set-bar__count">
           <span className="sheet-set-bar__count-word">Sheet</span>{' '}
           <span className="nums" data-sheet-count>{index + 1} / {count}</span>
