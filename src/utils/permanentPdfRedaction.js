@@ -5,6 +5,7 @@ import {
   PDFName,
   PDFObjectCopier,
   PDFRef,
+  PDFStream,
   rgb,
 } from 'pdf-lib';
 
@@ -205,6 +206,69 @@ function deleteUnreachableObjects(doc) {
   });
 }
 
+const XOBJECT = PDFName.of('XObject');
+const RESOURCES = PDFName.of('Resources');
+const xObjectEntries = (context, resources) => {
+  const found = resources instanceof PDFDict ? resources.lookupMaybe(XOBJECT, PDFDict) : null;
+  return found ? found.entries().filter(([, ref]) => ref instanceof PDFRef && context.lookup(ref) instanceof PDFStream) : [];
+};
+
+/**
+ * Give each page that is about to be redacted its own copy of any picture or
+ * form that other pages also draw (a logo, a title block). PDFium blanks the
+ * part under the box inside the picture itself, so a shared one would lose
+ * the same part on pages nobody redacted.
+ */
+export async function separateSharedArt(bytes, pageNumbers) {
+  const doc = await PDFDocument.load(asUint8Array(bytes), { updateMetadata: false });
+  const { context } = doc;
+  const pages = doc.getPages();
+  const usedBy = new Map();
+  const note = (resources, pageIndex) => xObjectEntries(context, resources).forEach(([, ref]) => {
+    const key = refKey(ref);
+    if (!usedBy.has(key)) usedBy.set(key, new Set());
+    if (usedBy.get(key).has(pageIndex)) return;
+    usedBy.get(key).add(pageIndex);
+    note(context.lookup(context.lookup(ref).dict.get(RESOURCES)), pageIndex);
+  });
+  pages.forEach((page, pageIndex) => note(page.node.Resources(), pageIndex));
+  // Shared itself, or a form that draws something shared.
+  const drawsShared = (ref, seen = new Set()) => {
+    const key = refKey(ref);
+    if (seen.has(key)) return false;
+    seen.add(key);
+    return usedBy.get(key)?.size > 1
+      || xObjectEntries(context, context.lookup(context.lookup(ref).dict.get(RESOURCES))).some(([, inner]) => drawsShared(inner, seen));
+  };
+  let changed = false;
+  const ownResources = (resources, made) => {
+    const shared = xObjectEntries(context, resources).some(([, ref]) => drawsShared(ref));
+    if (!shared) return resources;
+    const own = resources.clone(context);
+    const art = resources.lookup(XOBJECT, PDFDict).clone(context);
+    own.set(XOBJECT, art);
+    xObjectEntries(context, resources).forEach(([name, ref]) => {
+      const key = refKey(ref);
+      if (!drawsShared(ref)) return;
+      if (!made.has(key)) {
+        const copy = context.lookup(ref).clone(context);
+        made.set(key, context.register(copy));
+        const inner = context.lookup(copy.dict.get(RESOURCES));
+        if (inner instanceof PDFDict) copy.dict.set(RESOURCES, ownResources(inner, made));
+      }
+      art.set(name, made.get(key));
+    });
+    changed = true;
+    return own;
+  };
+  pageNumbers.forEach((pageNumber) => {
+    const node = pages[pageNumber - 1]?.node;
+    const resources = node?.Resources();
+    if (resources) node.set(RESOURCES, ownResources(resources, new Map()));
+  });
+  return changed ? doc.save({ addDefaultPage: false }) : bytes;
+}
+
 async function restoreSelectedRedactionAppearanceAndEmbeddedFiles(sourceBytes, redactedBytes) {
   const source = await PDFDocument.load(asUint8Array(sourceBytes), { updateMetadata: false });
   const output = await PDFDocument.load(asUint8Array(redactedBytes), { updateMetadata: false });
@@ -263,7 +327,7 @@ export async function applyPermanentPdfRedactions({
   try {
     documentObject = await taskToPromise(engine.openDocumentBuffer({
       id: `redact-${Date.now()}-${Math.random().toString(36).slice(2)}`,
-      content: asArrayBuffer(annotatedPdfBytes),
+      content: asArrayBuffer(await separateSharedArt(annotatedPdfBytes, pageNumbers)),
     }, { normalizeRotation: false }));
 
     for (let index = 0; index < pageNumbers.length; index += 1) {

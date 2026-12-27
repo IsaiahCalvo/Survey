@@ -209,3 +209,44 @@ test('permanent redaction refuses to make a copy when no redaction marks exist',
     /No redaction marks/,
   );
 });
+
+test('a picture two pages share is only blanked on the page that was redacted', async () => {
+  const doc = await PDFDocument.create();
+  // 8 x 8 mid grey, on its own and again inside a form, both drawn by both pages.
+  const image = doc.context.register(doc.context.flateStream(new Uint8Array(8 * 8 * 3).fill(0x80), {
+    Type: 'XObject', Subtype: 'Image', Width: 8, Height: 8, ColorSpace: 'DeviceRGB', BitsPerComponent: 8,
+  }));
+  const form = doc.context.register(doc.context.flateStream('80 0 0 80 0 0 cm /Im Do', {
+    Type: 'XObject', Subtype: 'Form', BBox: [0, 0, 80, 80], Resources: { XObject: { Im: image } },
+  }));
+  for (let i = 0; i < 2; i += 1) {
+    const page = doc.addPage([PAGE_SIZE.width, PAGE_SIZE.height]);
+    page.node.set(PDFName.of('Resources'), doc.context.obj({ XObject: { Im: image, Fm: form } }));
+    page.node.set(PDFName.of('Contents'), doc.context.register(doc.context.flateStream(
+      'q 80 0 0 80 20 100 cm /Im Do Q q 1 0 0 1 120 100 cm /Fm Do Q',
+    )));
+  }
+  const mark = createTextMarkupAnnotation({
+    id: 'art', pageNumber: 1, selectionGroupId: 'art-group', markupType: 'redact', selectedText: '',
+    quads: [{ x1: 10, y1: 10, x2: 210, y2: 10, x3: 10, y3: 110, x4: 210, y4: 110 }],
+  });
+  const annotationsByPage = { 1: { objects: [mark] } };
+  const annotatedPdfBytes = await savePDFWithAnnotationsPdfLib(
+    makePdfFile(await doc.save()), annotationsByPage, { 1: PAGE_SIZE, 2: PAGE_SIZE }, null,
+    { returnBytes: true, actionType: 'pdf-apply-redactions-source', documentId: 'shared-art' },
+  );
+  const out = await PDFDocument.load(await applyPermanentPdfRedactions({
+    annotatedPdfBytes, annotationsByPage, createEngine: createNodePdfiumEngine,
+  }));
+  const art = (resources) => {
+    const found = resources?.lookupMaybe(PDFName.of('XObject'), PDFDict);
+    return (found?.keys() || []).flatMap((key) => {
+      const stream = found.lookup(key);
+      return stream.dict.get(PDFName.of('Subtype')) === PDFName.of('Image')
+        ? [Buffer.from(decodePDFRawStream(stream).decode()).toString('hex')]
+        : art(stream.dict.lookupMaybe(PDFName.of('Resources'), PDFDict));
+    });
+  };
+  assert.deepEqual(art(out.getPage(1).node.Resources()), ['80'.repeat(192), '80'.repeat(192)]);
+  art(out.getPage(0).node.Resources()).forEach((pixels) => assert.doesNotMatch(pixels, /80/));
+});

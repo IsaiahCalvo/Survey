@@ -204,6 +204,8 @@ import { normalizeMergedHistoryObject } from './utils/historyMergeNormalize';
 import {
   buildAtomicTextMarkupPageMutation,
   buildRequestedRedactionSnapshot,
+  buildTextMarkupIdRemoveTransaction,
+  shownRedactionEntries,
   buildTextMarkupDocumentAction,
   buildTextMarkupGroupCreateTransaction,
   buildTextMarkupPaintEditTransaction,
@@ -26523,17 +26525,22 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
     hiddenLayerIds,
   ]);
 
-  const queuePermanentRedactionConfirmation = useCallback((transaction) => {
+  // Every box shown is redacted, not only the newest one. `newBoxId` is a box
+  // drawn for this request: Cancel takes it off the page again.
+  const queuePermanentRedactionConfirmation = useCallback((transaction, newBoxId = null) => {
     if (!transaction?.nextByPage || !transaction?.created?.length) return false;
+    const shown = shownRedactionEntries(transaction.nextByPage, (mark) => !isOnHiddenLayer(mark, hiddenLayerIds));
+    const requested = [...transaction.created.filter(({ annotation }) => !shown.some((entry) => entry.annotation === annotation)), ...shown];
     setPendingRedactionRequest({
-      redactionCount: transaction.created.length,
-      annotationsByPage: buildRequestedRedactionSnapshot(transaction.nextByPage, transaction.created),
+      redactionCount: requested.length,
+      annotationsByPage: buildRequestedRedactionSnapshot(transaction.nextByPage, requested),
+      newBoxId,
     });
     setApplyRedactionsError('');
     setApplyRedactionsProgress(null);
     setApplyRedactionsModalOpen(true);
     return true;
-  }, []);
+  }, [hiddenLayerIds]);
 
   const handleApplyPermanentRedactions = useCallback(async () => {
     if (!pdfFile || applyRedactionsBusy || !pendingRedactionRequest?.redactionCount) return;
@@ -38297,8 +38304,12 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
       source: 'text-markup:area-redact',
       action: 'text-markup-create',
       selectionGroupId: mark.data.selectionGroupId,
-    })) queuePermanentRedactionConfirmation(transaction);
+    })) queuePermanentRedactionConfirmation(transaction, mark.data.id);
   }, [textMarkupOverlapMode, user?.id, selectedModuleId, activeRegionId, annotationSpaceId, spaces, isRegionOverlayEnabled, commitTextMarkupDocumentTransaction, queuePermanentRedactionConfirmation]);
+  const removeCancelledRedactionBox = useCallback((id) => {
+    const transaction = id && buildTextMarkupIdRemoveTransaction(annotationsByPageRef.current || {}, id);
+    if (transaction) commitTextMarkupDocumentTransaction(transaction, { source: 'text-markup:area-redact-cancel', action: 'text-markup-delete' });
+  }, [commitTextMarkupDocumentTransaction]);
   const textDragKind = typeof textHighlightMode === 'string' ? textHighlightMode : 'highlight';
   useTextHighlightMode({
     on: textDragToolsOn && Boolean(textHighlightMode) && activeTool === 'text-select',
@@ -46796,6 +46807,7 @@ ${pageBlocks}
           onCancel={() => {
             if (applyRedactionsBusy) return;
             setApplyRedactionsModalOpen(false);
+            removeCancelledRedactionBox(pendingRedactionRequest?.newBoxId);
             setPendingRedactionRequest(null);
             setApplyRedactionsError('');
             showToast('Permanent redaction cancelled.', 'info');
