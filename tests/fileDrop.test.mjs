@@ -119,10 +119,10 @@ test('a project you can only view never takes a drop, and says so (#2573)', () =
 });
 
 test('overlay words say what the drop will do', () => {
-  assert.deepEqual(dropOverlayCopy({ kind: 'documents' }), { label: 'Drop PDFs to upload', hint: 'They’ll be added to Documents', accept: true });
+  assert.deepEqual(dropOverlayCopy({ kind: 'documents' }), { label: 'Drop files to upload', hint: 'PDFs, photos, Excel or Visio files', accept: true });
   assert.equal(dropOverlayCopy({ kind: 'project-row', projectName: 'Roof' }).label, 'Drop to add to Roof');
   assert.equal(dropOverlayCopy({ kind: 'project-open', projectName: 'Lobby' }).label, 'Drop to add to Lobby');
-  assert.equal(dropOverlayCopy({ kind: 'viewer' }).label, 'Drop PDFs to open');
+  assert.equal(dropOverlayCopy({ kind: 'viewer' }).label, 'Drop files to open');
   assert.equal(dropOverlayCopy(null).accept, false);
 });
 
@@ -222,4 +222,11 @@ test('wiring: PDF tools on an open document use the bytes in the tab, so they wo
   assert.match(source, /if \(doc\.blob\) return new Uint8Array\(await doc\.blob\.arrayBuffer\(\)\);/);
   assert.match(source, /navigator\?\.onLine === false/, 'offline gets its own message');
   assert.match(dashboard, /\.filter\(\(doc\) => doc\?\.file_path \|\| doc\?\.blob\)/);
+});
+
+test('Open existing opens the document and closes New / Import', () => {
+  const dashboard = readFileSync(new URL('../src/Dashboard.jsx', import.meta.url), 'utf8');
+  assert.match(dashboard, /return \{ proceed: false, opened: true \};/);
+  assert.match(dashboard, /return duplicateGate\.opened \? 'opened' : 'skipped';/);
+  assert.match(dashboard, /if \(result\.added \|\| result\.opened\) return true;/);
 });

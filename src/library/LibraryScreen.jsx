@@ -14,6 +14,9 @@ import ListItemContextMenu from '../components/ListItemContextMenu.jsx';
 import { countLabel } from '../home/countLabel.js';
 import './library.css';
 import { useTooltip } from '../components/Tooltip';
+import useServerReached from '../hooks/useServerReached.js';
+import { serverWatch } from '../utils/serverReachable.js';
+import { failureReason } from '../utils/failureWords.js';
 import { DIALOG_FIELD_STYLE } from '../components/DialogCard.jsx';
 import { useConfirmDialog, usePromptDialog } from '../components/dialogPrompts.jsx';
 import { showToast } from '../utils/toast';
@@ -76,6 +79,13 @@ export default function LibraryScreen({ user, onNav, templatesLocked = false, te
     void store.ready().then(() => store.refresh()).catch(() => {}).finally(() => { if (live) setChecked(true); });
     return () => { live = false; };
   }, [store]);
+  // The server is back: read the list again, so nobody has to press anything.
+  const reached = useServerReached();
+  const wasReached = useRef(reached);
+  useEffect(() => {
+    if (reached && !wasReached.current) void store?.refresh().catch(() => {});
+    wasReached.current = reached;
+  }, [reached, store]);
   useEffect(() => { if (state.error) showToast(state.error, 'warn'); }, [state.error]);
 
   const company = state.company;
@@ -85,6 +95,10 @@ export default function LibraryScreen({ user, onNav, templatesLocked = false, te
     ? { scope, companyId: company.id }
     : { scope, userId };
   const outline = libraryOutline(state.entries, library);
+  // A list that could not be read is not an empty one.
+  const unread = outline.length === 0 && (!checked || !reached || state.status === 'offline');
+  const failed = unread && (!reached || state.status === 'offline');
+  const line = statusLine(state);
   const unlinkedSummary = unlinkedCategorySummary(templates, { entries: state.entries, userId, company });
   const unlinked = unlinkedSummary.total;
   const unlinkedNote = unlinkedNoteFor(unlinkedSummary);
@@ -207,7 +221,7 @@ export default function LibraryScreen({ user, onNav, templatesLocked = false, te
       tab="library"
       onNav={onNav}
       title={company?.id ? 'Library' : LIBRARY_WORDS.mine}
-      subtitle={<span>{statusLine(state)}</span>}
+      subtitle={<span>{!reached && line === 'Synced' ? 'Offline' : unread && line === 'Synced' ? 'Loading…' : line}</span>}
       actions={libraryTabs}
       userName={user?.name || user?.email?.split('@')[0] || 'You'}
       templatesLocked={templatesLocked}
@@ -223,7 +237,7 @@ export default function LibraryScreen({ user, onNav, templatesLocked = false, te
         {/* Clipped, so the last row's divider stops at the rounded corner. */}
         <div className="card library-card" style={{ overflow: 'hidden' }}>
           <div className="hub-section-head library-card__head">
-            <p className="micro hub-section-label" style={{ margin: 0 }}>Categories<span className="hub-section-count">{outline.length}</span></p>
+            <p className="micro hub-section-label" style={{ margin: 0 }}>Categories{unread ? null : <span className="hub-section-count">{outline.length}</span>}</p>
             <div className="hub-section-actions">
               <SectionIconButton action="add" label="Add Category" onClick={() => addFieldRef.current?.focus()} />
             </div>
@@ -246,7 +260,16 @@ export default function LibraryScreen({ user, onNav, templatesLocked = false, te
             />
             <button type="submit" className="btn primary" disabled={!newName.trim()}>Add</button>
           </form>
-          {outline.length === 0 ? (!checked ? null : (
+          {failed ? (
+            <EmptyState
+              icon="library"
+              line="Couldn’t load your library"
+              description={failureReason({ message: 'Failed to fetch' })}
+              actionLabel="Try again"
+              actionIcon={null}
+              onAction={() => { serverWatch.ask(); void store?.refresh().catch(() => {}); }}
+            />
+          ) : outline.length === 0 ? (!checked ? null : (
             <EmptyState
               icon="library"
               {...(scope === LIBRARY_SCOPE.COMPANY

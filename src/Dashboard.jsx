@@ -41,6 +41,7 @@ import { retryCompensatingCleanup, runCompensatingBatch } from './home/compensat
 import { readPdfPageCount, mapUploadsBounded } from './home/pdfUploadWork.js';
 import { carryUnlocked, fileToOpen, isUnlocked, readableBytes } from './home/lockedPdfUpload.js';
 import { checkPickedPdfs, createProjectOutcomeNote, hasPdfHeader, isDamagedPdfError, isPasswordError, makeAliasSaver, refusedFilesMessage, STORED_PDF_SIZE_ERROR, tooBigToStore, unreadablePdfReason } from './home/pdfPickCheck.js';
+import { SHEET_DETAILS_SAVED_EVENT } from './home/sheetRegisterData.js';
 import { DOCUMENT_VERSIONS_CHANGED_EVENT, supersedeDocument } from './services/documentVersionService.js';
 import { isNetworkFailure } from './services/offlineDocuments.js';
 import { uploadUntilStored } from './services/uploadUntilStored.js';
@@ -51,6 +52,7 @@ import { linkTemplatesForSave, suiteLibraryStore } from './library/suiteLibrary.
 import { OPEN_FILE_EVENT, takeOpenedFiles } from './mobile/nativeOpenFile.js';
 import { PHOTO_ACCEPT, isPhotoFile, photoToPdfFile, photosAsPdfs } from './home/photoToPdf.js';
 import { deviceFilesOn, keepFileOnDevice, openDeviceFile, saveDeviceFileToAccount } from './home/deviceFileActions.js';
+import { copyHomeDetails } from './home/copyHomeDetails.js';
 import { moveOrCopyDocumentsAtomically, parseDocumentBatchRecovery } from './home/documentBatchOperations.js';
 import { isTemplatePlanError, mapAuthoritativeTemplateRows, persistTemplateSnapshot, templatePlanError } from './home/templatePersistence.js';
 import { recordDocumentOpened } from './home/homeLibraryData.js';
@@ -285,7 +287,13 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
 
   // The plans link on a plan-limit toast (none where store rules hide purchases).
   const seePlansAction = () => (isPurchaseUiHidden() ? {} : {
-    action: { label: 'See plans', onClick: () => window.dispatchEvent(new CustomEvent(OPEN_SETTINGS_EVENT, { detail: { tab: 'subscription' } })) },
+    action: {
+      label: 'See plans',
+      onClick: () => {
+        setSuiteImport(null); // New / Import would cover Settings
+        window.dispatchEvent(new CustomEvent(OPEN_SETTINGS_EVENT, { detail: { tab: 'subscription' } }));
+      },
+    },
   });
   // A refused document row at the plan's limit says so, with the plans link,
   // like the project limit; never the server's row-rule text (r4d #11).
@@ -407,6 +415,7 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
     setTimeout(() => onTemplatesChange?.(next), 0);
   }, [onTemplatesChange]);
 
+  const listShownForRef = useRef(null); // whose list (and which project's) has shown rows
   const [createdProjectId, setCreatedProjectId] = useState(null);
   const [selectedProjectId, setSelectedProjectId] = useState(null);
 
@@ -603,7 +612,7 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
   //                                       new row is created (never before,
   //                                       so a failed create can't hide the
   //                                       old document)
-  //   { proceed: false }                — handled here (opened existing) or canceled
+  //   { proceed: false, opened? }       — handled here (opened existing) or canceled
   // Sheet revisions (Nightly): no same-name copy, but the title block (or
   // the file name) reads the same sheet number as an open document in the
   // same place -> offer it as that sheet's new version. Never throws and never
@@ -669,17 +678,25 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
       if (data?.sheet_number) sheet = { sheetNumber: data.sheet_number, revision: null };
     }
     // Upload review: a discipline picked there (sheet register's column).
+    const writes = [];
     if (documentId && sheet?.discipline) {
-      supabase.rpc('set_document_discipline', { p_document_id: documentId, p_discipline: sheet.discipline })
-        .then(({ error }) => { if (error) console.warn('[upload-review] could not save the discipline:', error.message); }, () => {});
+      writes.push(supabase.rpc('set_document_discipline', { p_document_id: documentId, p_discipline: sheet.discipline })
+        .then(({ error }) => { if (error) console.warn('[upload-review] could not save the discipline:', error.message); }, () => {}));
     }
     // A revision typed without a sheet number is saved too (upload check).
-    if (!documentId || !(sheet?.sheetNumber || sheet?.revision)) return;
-    supabase
-      .from('documents')
-      .update({ sheet_number: sheet.sheetNumber ? sheet.sheetNumber.slice(0, 40) : null, sheet_revision: sheet.revision ? String(sheet.revision).slice(0, 12) : null })
-      .eq('id', documentId)
-      .then(({ error }) => { if (error) console.warn('[sheet-revisions] could not save the sheet number:', error.message); }, () => {});
+    if (documentId && (sheet?.sheetNumber || sheet?.revision)) {
+      writes.push(supabase
+        .from('documents')
+        .update({ sheet_number: sheet.sheetNumber ? sheet.sheetNumber.slice(0, 40) : null, sheet_revision: sheet.revision ? String(sheet.revision).slice(0, 12) : null })
+        .eq('id', documentId)
+        .then(({ error }) => { if (error) console.warn('[sheet-revisions] could not save the sheet number:', error.message); }, () => {}));
+    }
+    if (!writes.length) return;
+    // The new row was listed before these were saved: show them now, not after a reload.
+    Promise.all(writes).then(() => {
+      window.dispatchEvent(new Event(SHEET_DETAILS_SAVED_EVENT));
+      return refetchDocuments();
+    }).catch(() => {});
   };
 
   const confirmSameNameDifferentContent = async ({ fileName, contentSha, projectId, bytes = null, checkedSheet = null, diskPath = null, onError = null }) => {
@@ -711,7 +728,7 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
         if (diskPath && isFeatureOn('outside-edits')) linkPickedFile(decision.doc.id, diskPath, { userId: user?.id });
         // They pressed Open existing, so it opens, also from a project (#2450).
         await handleDocumentClick(decision.doc);
-        return { proceed: false };
+        return { proceed: false, opened: true };
       }
       if (choice !== 'new-version') return { proceed: false }; // Escape/backdrop = cancel
       return { proceed: true, archiveDocId: decision.doc.id, sheet: checkedSheet };
@@ -788,6 +805,7 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
       try {
         if (await supersedeDocument(supabase, archiveDocId, replacementId) === 'superseded') {
           setDocuments((current) => current.filter((d) => d.id !== archiveDocId));
+          refetchDocuments().catch(() => {}); // the server's list still held the old copy
           return;
         }
       } catch (err) {
@@ -1291,7 +1309,8 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
   // dedupe ask, same errors, same background store as before; only the
   // file-input bookkeeping stays in handleFileUpload. Resolves to what
   // happened: 'added' | 'existing' (deduped to a document already there) |
-  // 'skipped' (the user canceled the duplicate ask) | 'failed'.
+  // 'opened' (they chose Open existing, so nothing was added) | 'skipped'
+  // (the user canceled the duplicate ask) | 'failed'.
   const uploadBrowserPdf = async (file, { projectId = null, openAfterUpload = true, waitForStorage = false, askDuplicates = true, checkedSheet = null, onDocument = null, onError = null, replaceDocId = null } = {}) => {
     const report = onError || setDashboardError;
     if (!user) {
@@ -1352,7 +1371,7 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
       checkedSheet,
       onError,
     });
-    if (!duplicateGate.proceed) return 'skipped';
+    if (!duplicateGate.proceed) return duplicateGate.opened ? 'opened' : 'skipped';
 
     let resolvedDoc;
     const newDocId = crypto.randomUUID();
@@ -1483,6 +1502,7 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
           } catch (cleanupErr) {
             console.warn('[upload] could not take back the empty row after a cut upload', cleanupErr?.message || cleanupErr);
           }
+          refetchDocuments().catch(() => {});
           refetchAllDocuments();
           report(`${failureWords('Couldn’t save the document to the cloud, so it was not added', err, { alwaysSay: true })} Your file is still on this device.`);
           return false;
@@ -1654,6 +1674,7 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
     // handed back, in its order.
     const queue = checked || pdfs.map((pdf) => ({ file: asPdfFile(pdf), sheet: null }));
     let added = 0;
+    let opened = 0;
     let cancelled = 0;
     // Shows 'Uploading…' on the Upload button for the whole batch.
     setActiveUploads((count) => count + 1);
@@ -1670,13 +1691,14 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
           askDuplicates: !newDocument,
         });
         if (status === 'added' || status === 'existing') added += 1;
+        if (status === 'opened') opened += 1;
         if (status === 'skipped') cancelled += 1;
       }
     } finally {
       setActiveUploads((count) => count - 1);
     }
     if (targetProjectId && added > 0) showToast(addedToProjectMessage(added, projectName), 'success');
-    return { added, skipped: failed + rejected.length, cancelled: queue.length > 0 && cancelled === queue.length };
+    return { added, opened, skipped: failed + rejected.length, cancelled: queue.length > 0 && cancelled === queue.length };
   };
 
   // "Open in Survey" (flag 'open-in-survey'): a PDF opened from Files, Mail or
@@ -3284,7 +3306,7 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
       projectId: project?.id, projectName: project?.name, open: !project,
       onError: (message) => { failure = message; },
     });
-    if (result.added) return true;
+    if (result.added || result.opened) return true;
     if (result.cancelled && !failure) return false;
     throw new Error(failure || 'Survey could not import this file. Try again.');
   };
@@ -4177,7 +4199,7 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
   // `takenNames` and `copiedShas` are shared by the copies of one batch.
   const cloneDocumentToProject = async (doc, projectId = null, operation = null, { takenNames = documentNamesIn(projectId), copiedShas = null } = {}) => {
     const actualDoc = (allDocuments || []).find((candidate) => candidate.id === doc?.id) || doc;
-    return cloneDocumentIntoProject({
+    const copy = await cloneDocumentIntoProject({
       source: actualDoc,
       projectId,
       operationId: operation?.operationId || null,
@@ -4194,6 +4216,13 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
         return carryMarksToNewVersion({ client: supabase, fromDocumentId, toDocumentId });
       },
     });
+    if (!isReusedCopy(copy)) {
+      await copyHomeDetails(supabase, user?.id, actualDoc.id, copy.id);
+      // The lists read the labels, status and discipline again.
+      notifyLibraryChanged();
+      window.dispatchEvent(new Event(SHEET_DETAILS_SAVED_EVENT));
+    }
+    return copy;
   };
 
   const rollbackClonedDocument = async (created) => {
@@ -4531,13 +4560,18 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
   // the server read refreshes it in place. (documentsInitialLoading itself
   // still waits for the server, so the saved-tab restore above never runs
   // against the cached copy.)
+  // First load only: a row taken back later (a cut upload) empties the home's
+  // copy while the server's list still holds it, and that is not loading.
+  const listScope = `${user?.id || ''}:${selectedProjectId || ''}`;
+  if (documents?.length) listShownForRef.current = listScope;
   const hubInitialLoading = resolveHubInitialLoading({
     documentsInitialLoading: documentsInitialLoading && !documentsShowingCached,
     projectsInitialLoading: projectsInitialLoading && !projectsShowingCached,
     templatesInitialLoading: templatesInitialLoading && !templatesShowingCached,
     authLoading,
     hasCachedDocuments: documentsShowingCached && documents.length > 0,
-    documentsAwaitingSync: (supabaseDocuments?.length || 0) > 0 && (documents?.length || 0) === 0,
+    documentsAwaitingSync: listShownForRef.current !== listScope
+      && (supabaseDocuments?.length || 0) > 0 && (documents?.length || 0) === 0,
   });
 
   return (

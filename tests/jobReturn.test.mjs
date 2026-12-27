@@ -599,6 +599,27 @@ test('a job with one redline and no pins opens an editable annotation document',
   assert.equal(meta.get(JOB_MARKUPS_META)[0].sourceId, line.id);
 });
 
+test("Survey's own job file opened on its own drawing does not stack a second copy of its marks", async () => {
+  const { importJobMarkups } = await import('../src/suite/jobMarkupImport.js');
+  const mark = {
+    kind: 'markup', id: 'mine', shape: 'rectangle', pageId: 'B01', color: '#ff0000',
+    points: [{ x: 0.1, y: 0.2 }, { x: 0.3, y: 0.2 }, { x: 0.3, y: 0.4 }, { x: 0.1, y: 0.4 }],
+  };
+  const run = (byPage, newId) => {
+    const meta = new Map();
+    let pages = byPage;
+    importJobMarkups({
+      handle: { getByPage: () => pages, applyByPage: (next) => { pages = next; }, getMeta: (key) => meta.get(key), setMeta: (key, value) => meta.set(key, value) },
+      floor: { markups: [{ mark, pageNumber: 1 }] }, pageSize: () => PAGE, jobId: 'job', newId: () => newId,
+    });
+    return pages[1].objects;
+  };
+  const [first] = run({}, 'mine');
+  assert.equal(run({ 1: { objects: [first] } }, 'copy').length, 1);
+  // Moved since: the job's place still comes in beside it.
+  assert.equal(run({ 1: { objects: [{ ...first, left: first.left + 50 }] } }, 'copy').length, 2);
+});
+
 test('job notes and descriptions hydrate on editable markers and survive a return', async () => {
   const { buildSurveyMarkerRow, mapSurveyMarkerRowToLocalAnnotation } = await import('../src/services/documentSurveyMarkerMapper.js');
   for (const [sourceApp, notes, text] of [

@@ -122,23 +122,25 @@ export function resolveProjectDropTarget({ rowProjectId = null, openProject = nu
   return null;
 }
 
+const DROP_KINDS = 'PDFs, photos, Excel or Visio files';
+
 /** The overlay's words for a drop target. */
 export function dropOverlayCopy(target) {
   if (!target) {
-    return { label: 'Create a project first', hint: 'Then drop PDFs on it to add them', accept: false };
+    return { label: 'Create a project first', hint: 'Then drop files on it to add them', accept: false };
   }
   switch (target.kind) {
     case 'documents':
-      return { label: 'Drop PDFs to upload', hint: 'They’ll be added to Documents', accept: true };
+      return { label: 'Drop files to upload', hint: DROP_KINDS, accept: true };
     case 'project-row':
     case 'project-open':
-      return { label: `Drop to add to ${target.projectName}`, hint: 'PDFs only', accept: true };
+      return { label: `Drop to add to ${target.projectName}`, hint: DROP_KINDS, accept: true };
     case 'project-view-only':
       return { label: 'You can only view this project', hint: 'Ask its owner to make you an editor to add files', accept: false };
     case 'viewer':
-      return { label: 'Drop PDFs to open', hint: 'Each one opens in a new tab', accept: true };
+      return { label: 'Drop files to open', hint: 'Each one opens in a new tab', accept: true };
     default:
-      return { label: 'Drop PDFs to upload', hint: '', accept: true };
+      return { label: 'Drop files to upload', hint: '', accept: true };
   }
 }
 

@@ -763,6 +763,11 @@ const TabBar = ({ tabs, activeTabId, onTabClick, onTabClose, onTabReorder, onTab
       <div
         ref={scrollerRef}
         data-tab-strip-scroller=""
+        // A mouse wheel only turns up and down; over the tabs it goes along them.
+        onWheel={(event) => {
+          if (event.shiftKey || event.ctrlKey || Math.abs(event.deltaY) <= Math.abs(event.deltaX)) return;
+          event.currentTarget.scrollLeft += event.deltaY;
+        }}
         style={{
           position: 'relative',
           flex: '1 1 auto',

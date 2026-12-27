@@ -47,6 +47,7 @@ export default function SuiteImportModal({
   const [error, setError] = useState('');
   const [link, setLink] = useState('');
   const [dragDepth, setDragDepth] = useState(0);
+  const [attempt, setAttempt] = useState(0);
   const running = useRef(false);
   const input = useRef(null);
 
@@ -69,7 +70,13 @@ export default function SuiteImportModal({
       ({ rows, error: failed }) => show(rows, { error: failed, done: true }),
       () => show([], { error: true, done: true }),
     );
-  }, [signedIn, storageOnly, loadAccount, source]);
+  }, [signedIn, storageOnly, loadAccount, source, attempt]);
+
+  function loadAgain() {
+    asked.current[source] = null;
+    setLists((all) => ({ ...all, [source]: { rows: all[source]?.rows } }));
+    setAttempt((n) => n + 1);
+  }
 
   async function run(action) {
     if (running.current) return;
@@ -137,7 +144,10 @@ export default function SuiteImportModal({
               </div>
               <section aria-label={`${source} files`} className="suite-import-results">
                 {!done && !rows?.length && <p role="status">Loading {source} files…</p>}
-                {loadError && <p role="status">Some {source} files could not be loaded.</p>}
+                {loadError && <div className="suite-import-failed" role="status">
+                  <span>{rows?.length ? `Some ${source} files could not be loaded.` : `Your ${source} files could not be loaded.`}</span>
+                  <button className="hub-btn dialog-touch-pad" type="button" disabled={busy} onClick={loadAgain}>Try again</button>
+                </div>}
                 {done && !loadError && !rows?.length && <p>{plot ? 'No Plot jobs in your shared projects.' : 'No Walkthru documents yet.'}</p>}
                 {!!rows?.length && <ul className="suite-import-list">
                   {rows.map((row) => (

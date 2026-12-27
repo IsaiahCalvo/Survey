@@ -42,7 +42,7 @@ function DisciplinePick({ value, sheet, onChange, label = 'Discipline', bulk = f
       {options.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
     </select>
   ) : (
-    <ValueSelect label={label} value={current} options={options} size="sm" onChange={pick} />
+    <ValueSelect label={label} value={current} options={options} onChange={pick} />
   );
 }
 

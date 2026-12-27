@@ -113,7 +113,7 @@ export default function OfficeDriveImportDialog({ graph, connect, onClose, onImp
               </button>
             ))}
           </div>
-          <form className="sheet-sync-code" onSubmit={openLink}>
+          <form className="sheet-sync-code" noValidate onSubmit={openLink}>
             <label htmlFor="office-drive-link">Shared file or folder link</label>
             <div className="sheet-sync-code__row">
               <input id="office-drive-link" type="url" value={link} onChange={(e) => setLink(e.target.value)} disabled={busy} />

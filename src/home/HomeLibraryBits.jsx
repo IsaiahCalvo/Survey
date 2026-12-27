@@ -11,7 +11,7 @@ import DismissBarrier from '../components/DismissBarrier';
 import { useTooltip } from '../components/Tooltip';
 import PdfPageThumb from './PdfPageThumb';
 import { PdfThumb } from './HubShell';
-import { EDITED_RANGES, HOME_FILTER_TEXT, LIST_DENSITIES, allTags, hasTag, parseTagInput } from './homeLibrary.js';
+import { EDITED_RANGES, HOME_FILTER_TEXT, LIST_DENSITIES, allTags, hasTag, limitTagInput, parseTagInput } from './homeLibrary.js';
 import './homeLibrary.css';
 
 export const HOME_VIEW_LABEL = Object.freeze({ all: 'All files', 'shared-by-me': 'Shared by me', 'shared-with-me': 'Shared with me' });
@@ -90,7 +90,7 @@ export function TagPopover({ anchorRect, docs, tagsByDoc, onAdd, onRemove, onClo
           <input
             ref={inputRef}
             value={text}
-            onChange={(event) => setText(event.target.value)}
+            onChange={(event) => setText(limitTagInput(event.target.value))}
             placeholder="Separate labels with commas"
             aria-label="New labels"
             maxLength={400}

@@ -488,6 +488,7 @@ import { selectPageMarkup } from './services/thumbnailRender.js';
 import { announceLocalMarkEdit } from './utils/localMarkEdit.js';
 import { marksHidden, setMarksHidden, subscribeMarksHidden } from './utils/marksHidden.js';
 import { isTypingTarget, isOrphanTyping } from './utils/typingTarget.js';
+import { isAppKey } from './utils/appKeys.js';
 import { presenceDisplayName } from './components/presenceIdentity.js';
 import { isPasteInPlaceKey, pageNumberAtPoint } from './utils/pasteInPlaceKey.js';
 import { useMarkClipboard } from './utils/sharedMarkClipboard.js';
@@ -26011,8 +26012,10 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
     const api = window.electronAPI;
     try {
       let redactionsSanitizedForExport = 0;
-      const defaultName = (pdfDisplayNameRef.current || 'document').replace(/\.pdf$/i, '') + '-annotated.pdf';
       const annotationCounts = summarizeAnnotationCountsForSaveExport(annotationsByPage, callouts, surveyMarkers);
+      // KAL-1001: "-annotated" only on a file with marks on it.
+      const marked = annotationCounts.totalObjects + annotationCounts.calloutCount + annotationCounts.surveyMarkerCount > 0;
+      const defaultName = `${(pdfDisplayNameRef.current || 'document').replace(/\.pdf$/i, '')}${marked ? '-annotated' : ''}.pdf`;
       console.log('[PDFSaveExport] action start ' + JSON.stringify({
         actionType: 'pdf-export',
         documentId: pdfFile?.id || null,
@@ -29923,6 +29926,8 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
       });
       const activeElement = document.activeElement;
       const isFormField =
+        // Save, fit and zoom work while you type too.
+        !isAppKey(e) &&
         activeElement &&
         (activeElement.tagName === 'INPUT' ||
           activeElement.tagName === 'TEXTAREA' ||

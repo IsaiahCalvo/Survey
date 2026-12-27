@@ -1,6 +1,6 @@
 /**
  * SyncStatusChip.jsx — cloud-sync status pill (green "Up to date" / orange
- * "Syncing…" / red "Offline · N saved locally").
+ * "Saving..." / red "Offline · N saved locally").
  *
  * Default export SyncStatusChip derives its visual state via
  * getSyncStatusViewModel(status, queueSize, manualSyncing); renders either
@@ -22,7 +22,7 @@ import useBrowserOnline from '../hooks/useBrowserOnline.js';
  *
  * UX: a small pill that reads at-a-glance whether the document is in sync.
  *   - Solid green dot · "Up to date" — everyone sees the latest, nothing pending.
- *   - Orange spinner · "Syncing…"     — saving local changes or pulling new ones.
+ *   - Orange spinner · "Saving..."    — saving local changes or pulling new ones.
  *   - Red dot · "Offline · N saved locally" — connection lost; changes queued.
  *
  * Compact mode (used by the collapsed sidebar rail): icon-only with a
@@ -399,7 +399,6 @@ function CompactSyncStatusChip({ state, label, accessibleLabel, dotColor, detail
 const shortRowLabel = (label) => {
   const offline = /^Offline · (\d+)/.exec(label || '');
   if (offline) return `Offline · ${offline[1]}`;
-  if (label === 'Syncing now...') return 'Syncing...';
   return label;
 };
 

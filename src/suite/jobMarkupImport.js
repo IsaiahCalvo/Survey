@@ -100,6 +100,12 @@ export function importJobMarkups({ handle, floor, pageSize, jobId, newId }) {
   const byPage = { ...handle.getByPage() };
   const imported = [...(handle.getMeta(JOB_MARKUPS_META) || [])];
   const seen = new Set(imported.filter((entry) => entry.jobId === jobId).map((entry) => entry.key));
+  // Survey's own job file opened on the drawing it came from: those marks are here already.
+  const here = new Map(Object.values(byPage).flatMap((entry) => (entry?.objects || []).map((object) => [object.data?.id || object.id, object])));
+  const isHere = (mark, object) => {
+    const own = mark.id ? here.get(mark.id) : null;
+    return Boolean(own) && Math.abs(own.left - object.left) < 0.5 && Math.abs(own.top - object.top) < 0.5;
+  };
   const target = new Set();
   let renumbered = false;
   for (const { mark, pageNumber, linkPage } of countersAsNumbered(floor.markups)) {
@@ -120,7 +126,7 @@ export function importJobMarkups({ handle, floor, pageSize, jobId, newId }) {
     // Walkthru says how each mark was painted; Plot's red lines are plain.
     const painted = Boolean(mark.style && typeof mark.style === 'object');
     const object = painted ? walkMarkToSurvey(mark, { page, pageNumber, id, linkPage, pageSize }) : editableMark(mark, page, pageNumber, id);
-    if (!object) continue;
+    if (!object || isHere(mark, object)) continue;
     if (!painted && ['rectangle', 'ellipse', 'cloud'].includes(mark.shape)) object.strokeWidth = 1;
     object.id = id;
     object.data = { ...object.data, id };
