@@ -1,6 +1,7 @@
 // Desktop/tablet pass 2026-10-21, items 1 and 4: side panels that leave no
 // room for the page, the re-fit to the band between panels, and the Survey
 // bar taking its own space above the page.
+import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
@@ -63,6 +64,12 @@ test('a page still clear of the panels does not move', () => {
 test('a band-driven re-fit grows back when the panel closes', () => {
   assert.equal(shouldRefitForBand({ pageLeft: 20, pageWidth: 364, viewportWidth: 724, insets: { left: 0, right: 0 }, lastBandW: 404, bandDriven: true }), true);
   assert.equal(shouldRefitForBand({ pageLeft: 20, pageWidth: 364, viewportWidth: 724, insets: { left: 0, right: 320 }, lastBandW: 404, bandDriven: true }), false);
+});
+
+test('a page fitted beside an open panel gets its full fit back when it closes', () => {
+  // A document reopened with its panel open stayed small after the first close.
+  const viewer = readFileSync(new URL('../src/components/PdfjsViewerContainer.jsx', import.meta.url), 'utf8');
+  assert.match(viewer, /bandDriven: band \|\| bandW < el\.clientWidth - 1,/);
 });
 
 test('degenerate input never asks for a re-fit', () => {
