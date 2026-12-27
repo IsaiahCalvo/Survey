@@ -45,8 +45,9 @@
 /* The chip is a flex box, where text-overflow does nothing: the words need a
    box of their own to end in "…" instead of being cut mid-letter. */
 .home-tag-chip__text { min-width: 0; overflow: hidden; text-overflow: ellipsis; line-height: 1.4; }
-/* Beside another chip, one long label may not squeeze the other to a letter. */
-.home-tag-cell .home-tag-chip:not(:only-child) { max-width: 50%; }
+/* Two chips share the room evenly, each no wider than its words, so one long
+   label can't squeeze the other to a letter. */
+.home-tag-cell .home-tag-chip:not(:only-child):not(.is-more) { flex: 1 1 0; max-width: max-content; }
 .home-tag-chip.is-more { flex: none; color: var(--text-3); }
 .home-tag-chip.is-toggle { cursor: pointer; height: 26px; padding: 0 10px; font-size: 12px; }
 .home-tag-chip.is-toggle.is-on { background: var(--accent); border-color: var(--accent); color: var(--accent-text); }
