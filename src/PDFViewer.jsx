@@ -41378,30 +41378,35 @@ ${pageBlocks}
           {pendingLocationItem && (
             <div style={{
               position: 'absolute',
-              top: '20px',
+              // Below the tool settings row, which lies over this area's top.
+              top: '48px',
+              maxWidth: 'min(560px, calc(100% - 48px))',
               left: '50%',
               transform: 'translateX(-50%)',
               zIndex: 2000,
               background: 'var(--accent)',
-              color: 'white',
+              color: 'var(--accent-text)',
               padding: '8px 16px',
               borderRadius: '20px',
               boxShadow: '0 4px 12px rgba(0,0,0,0.3)',
               display: 'flex',
               alignItems: 'center',
               gap: '8px',
+              fontSize: 13,
               pointerEvents: 'none'
             }}>
-              <Icon name="search" size={16} />
-              <span style={{ fontWeight: 500 }}>
+              <span style={{ display: 'flex', flexShrink: 0 }}><Icon name="search" size={16} /></span>
+              <span style={{ fontWeight: 500, minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
                 Draw a box on the PDF to locate "{pendingLocationItem.name || 'Item'}"
               </span>
               <button
+                type="button"
+                aria-label="Cancel placing"
                 style={{
                   pointerEvents: 'auto',
                   background: 'transparent',
                   border: 'none',
-                  color: 'white',
+                  color: 'inherit',
                   cursor: 'pointer',
                   marginLeft: '8px',
                   display: 'flex',
