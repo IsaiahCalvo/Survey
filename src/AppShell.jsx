@@ -6645,7 +6645,10 @@ export default function App({ devPreviewReturnTab = null }) {
             />
             </TooltipProvider>
             </div>
-            {tabs.map(tab => {
+            {/* One fixed order, not the tab strip's: moving a tab in the strip must
+                not move its page in the DOM, which throws its scroll away and
+                lands the open document on page 1. They all fill the same box. */}
+            {[...tabs].sort((a, b) => (String(a.id) < String(b.id) ? -1 : 1)).map(tab => {
               if (tab.isHome) return null;
               // A restored tab loads the first time it comes to the front.
               if (tab.restorePending && tab.id !== activeTabId) return null;
