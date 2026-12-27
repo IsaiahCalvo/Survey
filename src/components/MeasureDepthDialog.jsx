@@ -61,7 +61,7 @@ export default function MeasureDepthDialog({ kind, initialDepth = 1, scale = nul
             <div style={{ minWidth: 0 }}>
               <div className="measure-scale__title">{title}</div>
               <div className="measure-scale__sub">
-                {kind === 'wallArea' ? 'Outline length × depth' : 'Area × depth'}
+                {kind === 'wallArea' ? 'Outline length × height' : 'Area × depth'}
                 {scale ? ` · page scale ${scale.label}` : ' · no page scale yet'}
               </div>
             </div>
