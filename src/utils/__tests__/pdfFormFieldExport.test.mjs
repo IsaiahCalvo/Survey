@@ -6,7 +6,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { PDFDocument } from 'pdf-lib';
+import { PDFDocument, PDFName, PDFString, decodePDFRawStream } from 'pdf-lib';
 import {
   applyFormFieldValuesToPdfDoc,
   collectFormFieldValues,
@@ -109,4 +109,39 @@ test('a document with no form fields is left alone', async () => {
   const diagnostics = applyFormFieldValuesToPdfDoc(empty, []);
   assert.equal(diagnostics.formFieldValuesConsidered, 0);
   assert.equal(diagnostics.formFieldValuesWritten, 0);
+});
+
+// What the exported Notes box draws: its words, size and lowest line.
+const drawnNote = async (note, da) => {
+  const doc = await PDFDocument.load(FIXTURE_BYTES);
+  const field = () => doc.getForm().getTextField('surveyor.notes');
+  if (da) {
+    [field().acroField.dict, field().acroField.getWidgets()[0].dict].forEach((dict) => dict.set(PDFName.of('DA'), PDFString.of(da)));
+  }
+  const ownSetting = field().acroField.getDefaultAppearance();
+  applyFormFieldValuesToPdfDoc(doc, collectFormFieldValues({ 1: { objects: [carrier(WIDGET.notes, note)] } }));
+  assert.equal(field().acroField.getDefaultAppearance(), ownSetting, 'the field keeps its own size setting');
+  const saved = await PDFDocument.load(await doc.save({ updateFieldAppearances: false }));
+  const [widget] = saved.getForm().getTextField('surveyor.notes').acroField.getWidgets();
+  const drawn = Buffer.from(decodePDFRawStream(saved.context.lookup(widget.getAppearances().normal)).decode()).toString('latin1');
+  return {
+    words: [...drawn.matchAll(/<([0-9A-F]+)> Tj/gi)].map((m) => Buffer.from(m[1], 'hex').toString('latin1').trim()).join(' '),
+    size: Number(/ ([\d.]+) Tf/.exec(drawn)[1]),
+    lowest: Math.min(...[...drawn.matchAll(/1 0 0 1 [\d.-]+ ([\d.-]+) Tm/g)].map((m) => Number(m[1]))),
+  };
+};
+
+test('a note too big for its box is drawn smaller, so no word is cut off', async () => {
+  const drawn = await drawnNote('North door sticks.');
+  assert.equal(drawn.words, 'North door sticks.');
+  assert.ok(drawn.size < 58, `size ${drawn.size}`);
+  assert.ok(drawn.lowest >= 0, `last line at ${drawn.lowest}`);
+});
+
+test('an auto-sized box draws a short note at 12 pt and shrinks a long one until it fits', async () => {
+  const auto = '0 0 0 rg /Helvetica 0 Tf';
+  assert.equal((await drawnNote('North door sticks.', auto)).size, 12);
+  const long = await drawnNote('The north door sticks on the frame and the closer leaks oil below. '.repeat(12).trim(), auto);
+  assert.ok(long.size < 12 && long.size >= 4, `size ${long.size}`);
+  assert.ok(long.lowest >= 0, `last line at ${long.lowest}`);
 });

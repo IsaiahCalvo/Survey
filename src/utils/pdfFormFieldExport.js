@@ -43,7 +43,11 @@ import {
   PDFRef,
   PDFTextField,
   PDFBool,
+  PDFString,
+  TextAlignment,
+  layoutMultilineText,
 } from 'pdf-lib';
+import { AUTO_MULTILINE_MAX_FONT_SIZE } from '../components/pdfjsFormTextSizing.js';
 
 export const FORM_FIELD_OBJECT_TYPE = 'form-field';
 
@@ -181,6 +185,56 @@ const writeRawFieldValue = (pdfDoc, widgetDict, entry) => {
   return true;
 };
 
+const DA_FONT_SIZE = /(\/\S+\s+)(\d*\.?\d+)(\s+Tf)/;
+const MIN_FITTED_FONT_SIZE = 4;
+// pdf-lib insets multi-line text by the border plus its own padding, both sides.
+const MULTILINE_INSET = 6;
+
+/**
+ * Draw multi-line fields as the screen does (pdfjsFormTextSizing.js): the
+ * field's own size, or 12 pt when it is "auto", and smaller only when the words
+ * need it. Left alone, pdf-lib keeps a size that is too big and drops the words
+ * that no longer fit, and blows an "auto" note up to fill its box. The field's
+ * own setting goes back afterwards, so it behaves as before when edited.
+ *
+ * @returns a function that puts the fields' own sizes back
+ */
+const fitMultilineFields = (form, fields) => {
+  const undo = [];
+  fields.forEach((field) => {
+    try {
+      const text = field.getText() || '';
+      if (!text || !field.isMultiline()) return;
+      const widgets = field.acroField.getWidgets();
+      const da = widgets[0]?.getDefaultAppearance() || field.acroField.getDefaultAppearance();
+      const own = Number(DA_FONT_SIZE.exec(da || '')?.[2] ?? NaN);
+      if (!Number.isFinite(own)) return;
+      const font = form.getDefaultFont();
+      const boxes = widgets.map((widget) => widget.getRectangle());
+      const width = Math.max(1, Math.min(...boxes.map((box) => box.width)) - MULTILINE_INSET);
+      const height = Math.max(1, Math.min(...boxes.map((box) => box.height)) - MULTILINE_INSET);
+      let size = own || AUTO_MULTILINE_MAX_FONT_SIZE;
+      while (size > MIN_FITTED_FONT_SIZE) {
+        const layout = layoutMultilineText(text, {
+          alignment: TextAlignment.Left, fontSize: size, font, bounds: { x: 0, y: 0, width, height },
+        });
+        if (layout.lines.length * layout.lineHeight <= height) break;
+        size -= 0.5;
+      }
+      if (size === own) return;
+      const dicts = [field.acroField.dict, ...widgets.map((widget) => widget.dict)];
+      const before = dicts.map((dict) => dict.get(PDFName.of('DA')));
+      const sized = PDFString.of(da.replace(DA_FONT_SIZE, `$1${size}$3`));
+      dicts.forEach((dict) => dict.set(PDFName.of('DA'), sized));
+      undo.push(() => dicts.forEach((dict, index) => {
+        if (before[index]) dict.set(PDFName.of('DA'), before[index]);
+        else dict.delete(PDFName.of('DA'));
+      }));
+    } catch { /* one odd field keeps pdf-lib's own size */ }
+  });
+  return () => undo.forEach((run) => run());
+};
+
 /**
  * Apply persisted form values to an already-loaded pdf-lib document.
  *
@@ -203,6 +257,7 @@ export const applyFormFieldValuesToPdfDoc = (pdfDoc, entries = []) => {
   }
 
   const context = pdfDoc.context;
+  const textFields = new Set();
   values.forEach((entry) => {
     diagnostics.formFieldValuesConsidered += 1;
     const ref = parseWidgetRef(entry.fieldId);
@@ -220,6 +275,7 @@ export const applyFormFieldValuesToPdfDoc = (pdfDoc, entries = []) => {
     try {
       if (field instanceof PDFTextField) {
         field.setText(entry.value == null ? '' : String(entry.value));
+        textFields.add(field);
       } else if (field instanceof PDFCheckBox) {
         if (isTruthyCheckValue(entry.value)) field.check();
         else field.uncheck();
@@ -256,6 +312,7 @@ export const applyFormFieldValuesToPdfDoc = (pdfDoc, entries = []) => {
   });
 
   if (form && diagnostics.formFieldValuesWritten > 0) {
+    const restoreFieldSizes = fitMultilineFields(form, textFields);
     try {
       form.updateFieldAppearances();
       diagnostics.formFieldAppearancesUpdated = true;
@@ -266,6 +323,8 @@ export const applyFormFieldValuesToPdfDoc = (pdfDoc, entries = []) => {
       try {
         pdfDoc.catalog.getOrCreateAcroForm().dict.set(PDFName.of('NeedAppearances'), PDFBool.True);
       } catch { /* noop */ }
+    } finally {
+      restoreFieldSizes();
     }
   }
 

@@ -1,6 +1,12 @@
 const PDF_LINE_FACTOR = 1.35;
 // Matches pdf.js AnnotationLayer's fixed two-unit total text inset.
 const PDF_WIDGET_BORDER_SIZE = 2;
+/**
+ * An auto-sized (/DA size 0) multi-line field starts at 12 pt and only shrinks,
+ * as Acrobat does. Filling the box instead drew a short note at 46 pt on screen
+ * and cut its last word off in the exported PDF (KAL-1018).
+ */
+export const AUTO_MULTILINE_MAX_FONT_SIZE = 12;
 
 const explicitLineCount = (widget) => {
   if (Array.isArray(widget?.textContent) && widget.textContent.length > 0) {
@@ -22,7 +28,10 @@ export function getPdfjsFormTextSizing(widget) {
     const contentLines = explicitLineCount(widget);
     const lineHeight = height / contentLines;
     return {
-      fontSize: Math.round((lineHeight / PDF_LINE_FACTOR) * 10) / 10,
+      fontSize: Math.min(
+        AUTO_MULTILINE_MAX_FONT_SIZE,
+        Math.round((lineHeight / PDF_LINE_FACTOR) * 10) / 10,
+      ),
       autoSized: true,
     };
   }
