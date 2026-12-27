@@ -41,7 +41,7 @@
   margin: 0;
   padding: 0;
   border: 0;
-  border-radius: 5px;
+  border-radius: 4px;
   background: transparent;
   color: var(--text-align-dot, var(--text-3));
   cursor: pointer;
