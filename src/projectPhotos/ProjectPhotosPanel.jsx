@@ -128,7 +128,8 @@ function FilterCard({ anchorRect, filter, setFilter, uploaders, onClose }) {
   });
   return createPortal(
     <>
-      <DismissBarrier insideRefs={[ref]} onDismiss={onClose} menu />
+      {/* The Uploaded within list is portalled: a pick in it is not a press outside. */}
+      <DismissBarrier insideRefs={[ref]} insideSelector=".value-select__menu" onDismiss={onClose} menu />
       <div ref={ref} className="hub-menu photo-filter-card" data-photo-filter-card style={{ top: anchorRect.bottom + 4, left, width }}>
         <Switch label="Uploaded by me" testId="mine" on={filter.mine} onChange={(v) => set({ mine: v })} />
         <Switch label="Linked" testId="linked" on={filter.linked} onChange={(v) => set({ linked: v })} />
