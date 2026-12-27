@@ -45,6 +45,7 @@ import {
   PDFBool,
   layoutMultilineText,
 } from 'pdf-lib';
+import { autoMultilineFontSize } from '../components/pdfjsFormTextSizing.js';
 
 export const FORM_FIELD_OBJECT_TYPE = 'form-field';
 
@@ -221,6 +222,54 @@ const widgetFontSize = (node) => {
   return match ? match[1] : undefined;
 };
 
+// pdf.js draws one line with automatic text size at 9 points, or smaller in a
+// low box (_setTextStyle); pdf-lib fills the box, so the same answer printed
+// up to three times larger than it showed on screen.
+const SHOWN_AUTO_SIZE = 9;
+const LINE_FACTOR = 1.35;
+
+/** Draws the field's answer, at the size it shows on screen when that is automatic. */
+export const drawAsShown = (form, field, font) => {
+  const textual = field instanceof PDFTextField || field instanceof PDFDropdown;
+  const fieldLook = field.acroField.getDefaultAppearance();
+  const formLook = decodeTextValue(form.acroForm.dict.lookup(PDFName.of('DA')));
+  const autos = !textual ? [] : field.acroField.getWidgets().filter((widget) => (
+    !(Number(widgetFontSize(widget) ?? widgetFontSize(field.acroField) ?? /\/\S+\s+(-?[\d.]+)\s+Tf/.exec(formLook || '')?.[1] ?? 0) > 0)
+  ));
+  if (!autos.length) { field.defaultUpdateAppearances(font); return; }
+  const text = field instanceof PDFTextField ? field.getText() || '' : field.getSelected().join(', ');
+  const multiline = field instanceof PDFTextField && field.isMultiline();
+  const before = autos.map((widget) => {
+    const own = widget.getDefaultAppearance();
+    const { width, height } = widget.getRectangle();
+    const turned = (widget.getAppearanceCharacteristics()?.getRotation() || 0) % 180 !== 0;
+    const [w, h] = turned ? [height, width] : [width, height];
+    // Notes fill their box from the lines they hold (PdfjsFormLayer), one line stays small.
+    let size = multiline ? autoMultilineFontSize(h, text.replace(/\r\n?/g, '\n')) : Math.min(SHOWN_AUTO_SIZE, Math.round(((h - 2) / LINE_FACTOR) * 10) / 10);
+    const bounds = { x: 0, y: 0, width: w - 4, height: h - 4 };
+    const runsOver = () => {
+      if (!multiline) return font.widthOfTextAtSize(text, size) > bounds.width;
+      const layout = layoutMultilineText(text, { alignment: 0, fontSize: size, font, bounds });
+      return layout.lines.length * layout.lineHeight + size * 0.25 > bounds.height;
+    };
+    while (size > 4 && runsOver()) size -= 0.5;
+    const look = own || fieldLook || formLook || '/Helv 0 Tf 0 g';
+    const sized = /Tf/.test(look) ? look.replace(/(\/\S+\s+)-?[\d.]+(\s+Tf)/, `$1${size}$2`) : `/Helv ${size} Tf ${look}`;
+    widget.setDefaultAppearance(sized);
+    return { widget, own };
+  });
+  try {
+    field.defaultUpdateAppearances(font);
+  } finally {
+    // The field itself stays automatic for whoever fills it in next.
+    before.forEach(({ widget, own }) => {
+      if (own) widget.setDefaultAppearance(own);
+      else widget.dict.delete(PDFName.of('DA'));
+    });
+    if (fieldLook) field.acroField.setDefaultAppearance(fieldLook);
+  }
+};
+
 /**
  * Apply persisted form values to an already-loaded pdf-lib document.
  *
@@ -304,7 +353,7 @@ export const applyFormFieldValuesToPdfDoc = (pdfDoc, entries = []) => {
       try {
         if (!field.needsAppearancesUpdate()) return;
         font ??= form.getDefaultFont();
-        field.defaultUpdateAppearances(font);
+        drawAsShown(form, field, font);
       } catch (error) {
         diagnostics.formFieldAppearanceError ??= error?.message || 'unknown';
       }

@@ -105,6 +105,7 @@ import { decodePdfLibText } from './pdfLibValueReaders.js';
 import {
   applyFormFieldValuesToPdfDoc,
   collectFormFieldValues,
+  drawAsShown,
   isFormFieldObject,
 } from './pdfFormFieldExport.js';
 import { isSurveyMarkerType } from './surveyMarkerType.js';
@@ -8022,7 +8023,7 @@ const refreshFormAppearances = (pdfDoc) => {
   fields.forEach((field) => {
     const answerable = field instanceof PDFTextField || field instanceof PDFDropdown || field instanceof PDFOptionList;
     try {
-      if ((stale && answerable) || field.needsAppearancesUpdate()) field.defaultUpdateAppearances(font);
+      if ((stale && answerable) || field.needsAppearancesUpdate()) drawAsShown(pdfDoc.getForm(), field, font);
     } catch {
       field.acroField.getWidgets().forEach((widget) => undrawn.add(widget.dict));
     }
