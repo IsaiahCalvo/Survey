@@ -29371,6 +29371,13 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
       lastMeasureKind,
       lastInsertTool,
       armToolGroup: handleArmToolGroup,
+      // Stamp and Signature on the phone rail, as the desktop's row does: the
+      // armed tool lets go and the Insert row stays open.
+      holdInsertRow: () => {
+        setActiveCategoryDropdown('insert');
+        setToolRowHold('insert');
+        setActiveTool('pan');
+      },
       // Nightly 'suite-match': the row held open with nothing armed (or null).
       toolRowHold,
       hasLiveTextSelection: !!liveTextSelection?.pages?.length,

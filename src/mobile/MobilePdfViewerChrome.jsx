@@ -3605,6 +3605,9 @@ export function MobilePdfViewerToolRail({ bottomToolbarApi, leftRailApi, signedI
                     onClick={(e) => {
                       if (tool.disabled || railToolViewOnly(tool)) return;
                       if (tool.toggle) { toggleRuler(); return; }
+                      // Placed from their card: the tool armed before lets go, or a
+                      // tap beside the card would drop its mark (a new note).
+                      if (tool.picker && activeGroup === 'insert') bottomToolbarApi?.holdInsertRow?.();
                       if (tool.picker === 'signature') { if (stampPickerOpen) setStampPickerOpen(false); setSignatureCardOpen(!signatureCardOpen); return; }
                       if (signatureCardOpen) setSignatureCardOpen(false);
                       if (tool.picker) { setStampPickerOpen(!stampPickerOpen); return; }
