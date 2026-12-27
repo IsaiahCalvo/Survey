@@ -2,11 +2,10 @@
 appId: host.exp.Exponent
 ---
 - openLink: exp://127.0.0.1:8081
-- runFlow:
-    when:
-      visible: "Open"
-    commands:
-      - tapOn: "Open"
+- tapOn:
+    text: "^Open$"
+    optional: true
+    retryTapIfNoChange: false
 - extendedWaitUntil:
     visible: "Share or export"
     timeout: 120000
