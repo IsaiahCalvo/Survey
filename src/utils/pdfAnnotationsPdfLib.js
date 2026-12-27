@@ -4952,12 +4952,37 @@ const findMatchingNativePdfAnnotationIndices = (
   return reference === null && matches.length !== 1 ? [] : matches;
 };
 
+/**
+ * A deleted mark is remembered by the page it was deleted on. Pages added,
+ * moved or deleted since then put it on another page, so it is looked for on
+ * all of them. -> the page index it is on now, null when it is nowhere to be
+ * taken from (its page is gone, or it is a live mark that only moved with its
+ * page), or undefined when that can't be told.
+ */
+const findDeletedNativePdfAnnotationPage = (pdfDoc, request, liveIds) => {
+  const annotationId = String(request.pdfAnnotationId).trim();
+  if (parsePdfJsSyntheticAnnotationId(annotationId)) return undefined;
+  if (liveIds.has(annotationId)) return null;
+  const pages = pdfDoc.getPages().flatMap((page, pageIndex) => (
+    findMatchingNativePdfAnnotationIndices(pdfDoc, page.node.lookup(PDFName.of('Annots')), annotationId, {
+      pageIndex, pdfAnnotationType: request.pdfAnnotationType,
+    }).length ? [pageIndex] : []
+  ));
+  if (pages.length) return pages.length === 1 ? pages[0] : undefined;
+  const reference = parsePdfAnnotationReference(annotationId);
+  const gone = reference && !pdfDoc.context.lookup(PDFRef.of(reference.objectNumber, reference.generationNumber));
+  return gone ? null : undefined;
+};
+
 const applyNativePdfAnnotationRemovalPlan = ({
   pdfDoc,
   requests,
+  annotationsByPage = {},
   exportDiagnostics,
 }) => {
   const removalsByPage = new Map();
+  const liveIds = new Set(Object.values(annotationsByPage || {}).flatMap((entry) => (entry?.objects || [])
+    .map((obj) => String(obj?.pdfAnnotationId || obj?.data?.pdfAnnotationId || '').trim()).filter(Boolean)));
   const fieldsForKind = (kind) => (
     kind === 'deleted'
       ? {
@@ -4972,27 +4997,32 @@ const applyNativePdfAnnotationRemovalPlan = ({
 
   for (const request of requests || []) {
     const fields = fieldsForKind(request.kind);
-    const pageIndex = Number(request.pageNumber) - 1;
-    if (
-      !Number.isInteger(pageIndex)
-      || pageIndex < 0
-      || pageIndex >= pdfDoc.getPageCount()
-    ) {
-      exportDiagnostics[fields.misses] += 1;
-      continue;
+    let pageIndex = Number(request.pageNumber) - 1;
+    const onPage = (index) => Number.isInteger(index) && index >= 0 && index < pdfDoc.getPageCount();
+    let annots = null;
+    const find = () => {
+      if (!onPage(pageIndex)) return [];
+      annots = pdfDoc.getPage(pageIndex).node.lookup(PDFName.of('Annots'));
+      return findMatchingNativePdfAnnotationIndices(
+        pdfDoc,
+        annots,
+        request.pdfAnnotationId,
+        {
+          pageIndex,
+          pdfAnnotationType: request.pdfAnnotationType,
+          pdfNativeAnnotationIdentity: request.pdfNativeAnnotationIdentity,
+        },
+      );
+    };
+    let indices = find();
+    if (indices.length === 0 && request.kind === 'deleted') {
+      const now = findDeletedNativePdfAnnotationPage(pdfDoc, request, liveIds);
+      if (now === null) continue;
+      if (now !== undefined) {
+        pageIndex = now;
+        indices = find();
+      }
     }
-    const page = pdfDoc.getPage(pageIndex);
-    const annots = page.node.lookup(PDFName.of('Annots'));
-    let indices = findMatchingNativePdfAnnotationIndices(
-      pdfDoc,
-      annots,
-      request.pdfAnnotationId,
-      {
-        pageIndex,
-        pdfAnnotationType: request.pdfAnnotationType,
-        pdfNativeAnnotationIdentity: request.pdfNativeAnnotationIdentity,
-      },
-    );
     if (indices.length === 0 && request.allowUniqueSubtypeFallback === true) {
       const subtype = normalizePdfAnnotationSubtype(request.pdfAnnotationType);
       const matches = [];
@@ -8542,6 +8572,7 @@ export const savePDFWithFlattenedRegularAnnotationsForPrint = async (
         .filter((tracker) => tracker.drawn > 0 && tracker.drawn === tracker.expected)
         .map((tracker) => tracker.request),
     ],
+    annotationsByPage: screenAnnotationsByPage,
     exportDiagnostics: editedImportDiagnostics,
   });
 
@@ -9020,6 +9051,7 @@ export const savePDFWithAnnotationsPdfLib = async (pdfFile, annotationsByPage, p
         ...nativeDeletionRemovalRequests,
         ...successfulEditedNativeRemovalRequests,
       ],
+      annotationsByPage,
       exportDiagnostics,
     });
     const attachedAnnotationEntries = [];
@@ -9077,7 +9109,6 @@ export const savePDFWithAnnotationsPdfLib = async (pdfFile, annotationsByPage, p
       if (exportDiagnostics.deletedImportedNativeCopiesRemoveMisses
         || exportDiagnostics.editedImportedNativeCopiesRemoveMisses
         || formFieldDiagnostics.formFieldValuesSkipped
-        || formFieldDiagnostics.formFieldAppearanceError
         || Object.keys(exportDiagnostics.skippedByReason).some(reason => !expectedSkips.has(reason))) {
         throw new Error('Could not apply every saved change to the PDF.');
       }

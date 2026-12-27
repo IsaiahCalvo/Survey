@@ -21,9 +21,9 @@ async function original() {
   return doc.save();
 }
 
-function deletion(id = 'removed') {
+function deletion(id = 'removed', pageNumber = 1) {
   const doc = new Y.Doc();
-  doc.getMap('deletedPdfAnnotations').set('1\u0000' + id, { pageNumber: 1, pdfAnnotationId: id, pdfAnnotationType: 'Text' });
+  doc.getMap('deletedPdfAnnotations').set(pageNumber + '\u0000' + id, { pageNumber, pdfAnnotationId: id, pdfAnnotationType: 'Text' });
   const snapshot = bytesToPgHex(Y.encodeStateAsUpdate(doc));
   doc.destroy();
   return { snapshot, encoding_version: 1, at_seq: 1 };
@@ -87,6 +87,30 @@ test('With marks removes the only native comment when a deletion is the only sav
   assert.equal(saved.getPage(0).node.Annots()?.size() ?? 0, 0);
   const untouched = await build(client, { withMarks: false }, pdf);
   assert.deepEqual(await untouched.zip.file('Documents/Plan.pdf').async('uint8array'), pdf);
+});
+
+test('a comment deleted before pages were added or moved stays deleted', async () => {
+  const { zip, failed } = await build(fixture({ snapshot: deletion('removed', 3) }), { withMarks: true }, await original());
+  assert.deepEqual(failed, []);
+  const saved = await PDFDocument.load(await zip.file('Documents/Plan.pdf').async('uint8array'));
+  assert.equal(saved.getPage(0).node.Annots()?.size() ?? 0, 0);
+});
+
+test('a deletion whose page is gone from the file does not hold the file back', async () => {
+  const { failed, count } = await build(fixture({ snapshot: deletion('9999R', 2) }), { withMarks: true }, await original());
+  assert.deepEqual(failed, []);
+  assert.equal(count, 1);
+});
+
+test('a mark that only moved with its page is not taken for a deleted one', async () => {
+  const { savePDFWithAnnotationsPdfLib } = await import('../src/utils/pdfAnnotationsPdfLib.js');
+  const bytes = await savePDFWithAnnotationsPdfLib(new Blob([await original()]), {
+    1: { objects: [{ id: 'removed', type: 'Textbox', pdfAnnotationId: 'removed', pdfAnnotationType: 'Text', isPdfImported: true }] },
+  }, { 1: { width: 612, height: 792 } }, null, {
+    returnBytes: true, actionType: 'pdf-export',
+    deletedPdfAnnotations: [{ pageNumber: 2, pdfAnnotationId: 'removed', pdfAnnotationType: 'Text' }],
+  });
+  assert.equal((await PDFDocument.load(bytes)).getPage(0).node.Annots()?.size() ?? 0, 1);
 });
 
 for (const [why, config] of [
