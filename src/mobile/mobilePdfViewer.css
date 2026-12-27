@@ -3732,13 +3732,26 @@ html[data-keyboard-open='true'] [data-mobile-sheet]:not([data-sheet-keyboard='pa
      dock, with no 8px sliver left showing;
    - Standard and Full keep their heights; the card is the box less the gap.
    The background stops at the gap (background-clip), and the hairline that
-   was the top border goes round the whole card (inset shadow). No outer
+   was the top border goes round the whole card (::after, below). No outer
    shadow: it would be drawn round the transparent gap, not the card. */
 :is(.mobile-pdf-sheet, .mobile-pdf-text-defaults, .mobile-pdf-colorpicker-surface)[data-mobile-sheet] {
   border: 8px solid transparent !important;
   border-radius: 32px !important;
   background-clip: padding-box !important;
-  box-shadow: inset 0 0 0 1px var(--border-strong) !important;
+  box-shadow: none !important;
+}
+
+/* The hairline round the card. Drawn over what is in the sheet: as an inset
+   shadow it lay under the header's own fill, so most sheets showed it only
+   round the bottom corners and Active users all the way round. */
+:is(.mobile-pdf-sheet, .mobile-pdf-text-defaults, .mobile-pdf-colorpicker-surface)[data-mobile-sheet]::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 100;
+  border: 1px solid var(--border);
+  border-radius: 24px;
+  pointer-events: none;
 }
 
 /* No close button on a bottom sheet (owner 2026-09-30): a tap outside it or a
