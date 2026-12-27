@@ -46,3 +46,15 @@ test('Export list works on the first press while the search box still has the ca
 test('a documents list that could not load shows no "0" in the rail', () => {
   assert.match(read('SurveyHub.jsx'), /useRailDocumentsNav\(\{ user, documents, loading: documentsUnknown,/);
 });
+
+test('a row draws its focus ring inside itself, whole', () => {
+  assert.match(css, /\.documents-ledger-row:focus-visible::after \{[^}]*inset 0 0 0 2px var\(--text-2\)/);
+});
+
+test('an Excel or Visio file that fails names the file', () => {
+  assert.match(readFileSync(new URL('../src/Dashboard.jsx', import.meta.url), 'utf8'), /Couldn’t turn “\$\{file\.name\}” into a PDF/);
+});
+
+test('deleting a file kept on this device closes its open tab', () => {
+  assert.match(read('deviceFileActions.js'), /remove: \(id\) => \{ leaveOpenTabs\(id\); return deviceFiles\(\)\.remove\(id\); \}/);
+});

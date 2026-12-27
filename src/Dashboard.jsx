@@ -1582,7 +1582,7 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
         files.push(officeImportKind(file.name) ? await officeImportPdf(file) : file);
       } catch (error) {
         failed += 1;
-        report(failureWords('Could not import a document.', error));
+        report(failureWords(`Couldn’t turn “${file.name}” into a PDF`, error));
       }
     }
     if (photoUploadOn) {
