@@ -2592,6 +2592,9 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
         return error ? null : data;
       },
     });
+    // New drawings only: one that was here already is not "added".
+    const knownIds = new Set((allDocuments || []).map((doc) => doc.id));
+    let drawings = 0;
     const sent = await sendWalkToProject({
       supabase,
       walk,
@@ -2619,12 +2622,13 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
         });
         if (why && (!doc || outcome === 'failed')) throw new Error(why);
         if (!doc || outcome === 'failed' || outcome === 'skipped') return null;
+        if (!replaced && !knownIds.has(doc.id)) drawings += 1;
         return doc;
       },
       openDoc: openMarks,
       linkTemplate: await linkArrivalTemplate(template, here),
     });
-    const result = await finishArrival({ result: sent, walk, template, here, isWalk: true, links, project });
+    const result = await finishArrival({ result: { ...sent, drawings }, walk, template, here, isWalk: true, links, project });
     // KAL-596: the Category links the user kept go to the library, so the
     // next walk matches them on its own. The markers are already in.
     let linkOutcome = null;
@@ -2697,7 +2701,7 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
   };
   const sendOneJob = async ({ walk, template, categoryFor, links = [], project = jobTargetProject, direct = false, here = null }) => {
     if (!user?.id || user.is_anonymous) throw new Error('Sign in to import a job file.');
-    const [{ sendWalkToProject, readPdfPageSizes, pdfName }, { readJobOutlines }, { loadPdfjs }, { saveJobCategoryLinks }, { importJobMarkups }, { openJobSheets, savePlotSheetKind }, { openWalkSheets }] = await Promise.all([
+    const [{ sendWalkToProject, readPdfPageSizes, pdfName }, { readJobOutlines }, { loadPdfjs }, { saveJobCategoryLinks }, { importJobMarkups }, { openJobSheets, ownDocumentOf, savePlotSheetKind }, { openWalkSheets }] = await Promise.all([
       import('./suite/walkthruHandoffRun.js'),
       import('./suite/jobOutlines.js'),
       import('./utils/pdfWorkerConfig.js'),
@@ -2733,6 +2737,9 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
     const saveKind = (documentId, floor, replacedId = null) => {
       if (walk.source === 'Plot') kinds.push(savePlotSheetKind(supabase, { documentId, replacedId, label: floor.name }).catch(() => {}));
     };
+    // New drawings only: one that was here already is not "added".
+    const knownIds = new Set((allDocuments || []).map((doc) => doc.id));
+    let drawings = 0;
     const sent = await sendWalkToProject({
       supabase,
       walk,
@@ -2751,6 +2758,10 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
       addPdfToProject: async (sentFile, _name, floor, known) => {
         let doc = null;
         let why = '';
+        const own = walk.source === 'Survey' ? await ownDocumentOf({
+          floor, blob: sentFile, documents: allDocuments || [], projectId: project?.id, readFile: downloadFromStorage,
+        }) : null;
+        if (own) return own;
         const { document: replaced, same } = findSheet ? await findSheet(floor, sentFile) : { document: known };
         if (same) saveKind(replaced.id, floor);
         if (same) return replaced;
@@ -2764,6 +2775,7 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
         });
         if (why && (!doc || outcome === 'failed')) throw new Error(why);
         if (!doc || outcome === 'failed' || outcome === 'skipped') return null;
+        if (!replaced && !knownIds.has(doc.id)) drawings += 1;
         saveKind(doc.id, floor, replaced?.id);
         return doc;
       },
@@ -2771,7 +2783,7 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
       linkTemplate: await linkArrivalTemplate(template, here),
     });
     await Promise.all(kinds);
-    const result = await finishArrival({ result: sent, walk, template, here, isWalk, links, project });
+    const result = await finishArrival({ result: { ...sent, drawings }, walk, template, here, isWalk, links, project });
     let linkOutcome = null;
     for (const [moduleId, own] of linksByModule(links)) {
       const outcome = saveJobCategoryLinks(template?.id, moduleId, own);
@@ -2905,6 +2917,7 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
       import('./suite/walkthruHandoff.js'),
       import('./home/projectExportRun.js'),
     ]);
+    const [{ MEASURE_SCALES_META_KEY }, { LAYERS_META_KEY }] = await Promise.all([import('./utils/measure/measureScale.js'), import('./utils/layers.js')]);
     return exportSurveyJob({
       project, documents: rows, categoryOf: transferCategory,
       pageSizes: (pdf) => readPdfPageSizes(pdf, loadPdfjs),
@@ -2919,6 +2932,8 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
           return {
             ...(await shownForExport(handle, pdf)),
             markers: handle.getSurveyMarkers(), pageLocations: handle.getMeta(SUITE_PAGE_LOCATIONS_META_KEY),
+            measureScales: handle.getMeta(MEASURE_SCALES_META_KEY), layers: handle.getMeta(LAYERS_META_KEY),
+            native: { annotationsByPage: handle.getByPage(), deletedPdfAnnotations: handle.getDeletedPdfAnnotations() },
           };
         } finally {
           await handle.destroy?.();
@@ -3111,11 +3126,13 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
   const importOfficeFile = async (item) => {
     // A sign-in that ended or a lost connection is told by the calls below.
     await ensureFreshToken?.();
-    const file = await openOfficeDriveFile(graphClient, item);
-    const projectId = driveTargetProject?.id;
+    await addDriveCopy(await openOfficeDriveFile(graphClient, item), driveTargetProject);
+  };
+  const addDriveCopy = async (file, project) => {
+    const projectId = project?.id;
     const outcome = await uploadBrowserPdf(file, {
       projectId: isUploadableProjectId(projectId) ? projectId : null,
-      openAfterUpload: !driveTargetProject,
+      openAfterUpload: !project,
       waitForStorage: true,
       askDuplicates: false,
     });
@@ -3220,6 +3237,7 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
       const picked = await chooseGoogleDrivePdf({ connect: askGoogleConnect });
       if (!picked) return false;
       if (picked.error) throw new Error(picked.error);
+      if (picked.file) { await addDriveCopy(picked.file, project); return true; }
       let failure;
       const opened = await openFromDrive(picked, { project, onError: (message) => { failure = message; } });
       if (!opened) throw new Error(failure || 'Survey could not import this Google Drive file.');

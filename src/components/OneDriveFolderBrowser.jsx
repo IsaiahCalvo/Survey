@@ -573,6 +573,8 @@ const OneDriveFolderBrowser = ({
         </button>
       </div>
 
+      {/* One height for the link field, the filter and the list, whatever shows. */}
+      <div style={{ height: '360px', display: 'flex', flexDirection: 'column' }}>
       {activeSource === SOURCE_TYPES.SHARED && !selectedLibrary && (
         <form onSubmit={(event) => { event.preventDefault(); void openSharedFolder(); }} style={{ padding: 12 }}>
           <label htmlFor="onedrive-share-link">Shared folder link</label>
@@ -596,11 +598,11 @@ const OneDriveFolderBrowser = ({
           placeholder="Filter this list"
           value={filter}
           onChange={(event) => setFilter(event.target.value)}
-          style={{ ...FIELD_STYLE, margin: 12, width: 'calc(100% - 24px)' }}
+          style={{ ...FIELD_STYLE, flex: 'none', margin: 12, width: 'calc(100% - 24px)' }}
         />
       )}
       {/* Content area */}
-      <div style={{ minHeight: '300px', maxHeight: '400px', overflowY: 'auto' }}>
+      <div style={{ flex: 1, minHeight: 0, overflowY: 'auto' }}>
         {/* Error display */}
         {error && (
           <div style={{
@@ -966,6 +968,7 @@ const OneDriveFolderBrowser = ({
             )}
           </div>
         )}
+      </div>
       </div>
     </div>
   );

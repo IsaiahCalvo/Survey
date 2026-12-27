@@ -103,3 +103,29 @@ test('a file sent on its own has no project in its link, its upload or its downl
   await downloadSuiteTransfer({ client, projectId: null, transferId, fetchImpl });
   await assert.rejects(downloadSuiteTransfer({ client, projectId, transferId, fetchImpl }), /different project or app/);
 });
+
+// A send with the service down or no internet said "The project transfer could
+// not be completed." and nothing about whose side it is on or what to do.
+test('a transfer with no words of its own keeps its cause, so the window can say why', async () => {
+  const { failureWords } = await import('../src/utils/failureWords.js');
+  const { isNetworkFailure } = await import('../src/services/pdfOfflineCache.js').catch(() => ({}));
+  const send = async (error) => {
+    const client = { supabaseUrl: 'https://a.supabase.co', functions: { invoke: async () => ({ data: null, error }) } };
+    return uploadSuiteTransfer({ client, projectId: null, targetApp: 'plot', title: 'A', blob: new Blob(['x']) }).catch((err) => err);
+  };
+  const down = await send(Object.assign(new Error('Edge Function returned a non-2xx status code'), { context: new Response('no', { status: 503 }) }));
+  assert.equal(failureWords('Could not send the project to Plot', down), 'Could not send the project to Plot. The problem is on our side, not yours. Try again in a minute.');
+  const offline = await send(Object.assign(new Error('Failed to send a request to the Edge Function'), { context: new TypeError('Failed to fetch') }));
+  assert.match(failureWords('Could not send the project to Plot', offline, { isOnline: true }), /can’t reach the server/);
+  if (isNetworkFailure) assert.equal(isNetworkFailure(offline, { navigatorRef: { onLine: true } }), true);
+  const refused = await send(Object.assign(new Error('x'), { context: new Response(JSON.stringify({ error: 'not_allowed' }), { status: 403 }) }));
+  assert.equal(refused.message, 'Your project role does not allow this transfer.');
+});
+
+test('a drawing out of a Survey job file keeps its own file name', async () => {
+  const { pdfName } = await import('../src/suite/walkthruHandoffRun.js');
+  assert.equal(pdfName('Sample School', { name: 'B01 First Floor Plan.pdf' }, 1), 'B01 First Floor Plan.pdf');
+  assert.equal(pdfName('Sample School', { name: 'B01 First Floor Plan.pdf' }, 3), 'B01 First Floor Plan.pdf');
+  assert.equal(pdfName('Sample School', { name: 'Level 1' }, 3), 'Sample School - Level 1.pdf');
+  assert.equal(pdfName('Sample School', { name: 'Level 1' }, 1), 'Sample School.pdf');
+});

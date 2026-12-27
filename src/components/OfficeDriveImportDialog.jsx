@@ -122,7 +122,7 @@ export default function OfficeDriveImportDialog({ graph, connect, onClose, onImp
           </form>
         </div>
       )}
-      {error && <p className="sheet-sync-paste-error" role="alert">{error}</p>}
+      <p className="sheet-sync-paste-error is-steady" style={{ margin: '6px 12px 0' }} role="alert">{error}</p>
     </DialogCard>
   );
 }

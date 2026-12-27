@@ -4322,6 +4322,8 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
   const handleSaveAnnotationsRef = useRef(null);
   const activeLayerIdRef = useRef(null);
   const hiddenLayerIdsRef = useRef(null);
+  const layerStateRef = useRef(null);
+  const deletedPdfAnnotationsRef = useRef([]);
   const warnIfDrawnOnHiddenLayerRef = useRef(() => {});
 
   // R2.2 Slice 3 — the single commit gate for callout CREATE/EDIT/STYLE
@@ -16255,6 +16257,9 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
     // A hidden layer stays out, as in every other export.
     annotationsByPage: withoutHiddenLayers(annotationsByPageRef.current || {}, hiddenLayerIdsRef.current),
     pageLocations: suitePageLocationsRef.current,
+    measureScales: measureScaleMetaRef.current,
+    layers: layerStateRef.current,
+    native: { annotationsByPage: annotationsByPageRef.current, deletedPdfAnnotations: deletedPdfAnnotationsRef.current },
   }), []);
   const handleMirrorPage = useCallback((...args) => {
     if (!canRestoreFromHistoryRef.current) {
@@ -19083,7 +19088,11 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
           });
         }
       }
-      setPendingImportReview(reviewItems);
+      // A read while a question is open also reports the row as held. The question,
+      // with its two buttons, stands for both, or its mark stayed after the answer.
+      const asked = new Set(reviewItems.filter((item) => item.reason === 'conflict').map((item) => item.markerId));
+      const waiting = reviewItems.filter((item) => item.reason !== 'review' || !asked.has(item.markerId));
+      setPendingImportReview(waiting);
       // KAL-292 — the server held the WHOLE change-set (every row reviewed, nothing written).
       // That is the shared-document business-cloud gate; explain it once at the top of the
       // "Rows we couldn't place" list instead of repeating it on every row.
@@ -19135,8 +19144,8 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
         } catch { /* non-fatal: token is durable server-side; flush retries */ }
       }
 
-      const reviewNote = reviewItems.length > 0 ? ` ${rowsNeedYourChoice(reviewItems.length)}` : '';
-      showToast(`Excel sync complete.${reviewNote}`, reviewItems.length > 0 ? 'info' : 'success');
+      const reviewNote = waiting.length > 0 ? ` ${rowsNeedYourChoice(waiting.length)}` : '';
+      showToast(`Excel sync complete.${reviewNote}`, waiting.length > 0 ? 'info' : 'success');
       return true;
     } catch (err) {
       console.error('[KAL-309] server Excel sync failed:', err);
@@ -23943,6 +23952,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
   const browserPrintAnnotationsByPage = useMemo(() => withoutHiddenLayers(printableAnnotationsByPage, hiddenLayerIds), [printableAnnotationsByPage, hiddenLayerIds]);
   const browserPrintCallouts = useMemo(() => calloutsWithoutHiddenLayers(printableCallouts, hiddenLayerIds), [printableCallouts, hiddenLayerIds]);
   hiddenLayerIdsRef.current = hiddenLayerIds;
+  layerStateRef.current = layerState;
   // A mark drawn on a hidden layer would vanish as it lands: say so, once a
   // burst, with a way to show the layer (Drawboard deep test). Called from
   // the two places that put new marks on the active layer.
@@ -23988,6 +23998,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
         ]),
     ).values(),
   ], annotationsByPage), [durableDeletedPdfAnnotations, locallyDeletedPdfAnnotations, annotationsByPage]);
+  deletedPdfAnnotationsRef.current = deletedPdfAnnotations;
 
   // drive-sync-back (Nightly): a queued local edit tells the OneDrive
   // save-back that this screen changed the marks (utils/localMarkEdit.js).

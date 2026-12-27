@@ -297,3 +297,23 @@ test('picking from Google Drive with no Google sign-in asks to connect first; cl
     pick: async () => null,
   }), { error: 'Google was not connected: you stopped before saying yes.' });
 });
+
+// Import from OneDrive / SharePoint lists PDFs, Excel workbooks and Visio
+// drawings; Google's window listed PDFs only.
+test('Google Drive lists the same file kinds as OneDrive, and a workbook comes in as a copy', async () => {
+  const kinds = await loadUploadToDrive('DRIVE_IMPORT_TYPES');
+  for (const kind of ['application/pdf', 'spreadsheetml.sheet', 'ms-excel.sheet.macroEnabled', 'ms-visio.drawing']) assert.ok(kinds.includes(kind), kind);
+  const choose = await loadUploadToDrive('chooseGoogleDrivePdf');
+  const asked = [];
+  const run = (name) => choose({
+    call: async () => ({ accessToken: 't' }),
+    pick: async () => ({ itemId: 'g1', name }),
+    fetchImpl: async (url, init) => { asked.push([url, init.headers.Authorization]); return new Response('sheet'); },
+    toPdf: async (file) => `pdf of ${file.name}`,
+  });
+  assert.equal((await run('Doors.xlsx')).file, 'pdf of Doors.xlsx');
+  assert.deepEqual(asked, [['https://www.googleapis.com/drive/v3/files/g1?alt=media&supportsAllDrives=true', 'Bearer t']]);
+  // A PDF still opens the linked way.
+  assert.equal((await run('Plan.pdf')).file, undefined);
+  assert.equal(asked.length, 1);
+});

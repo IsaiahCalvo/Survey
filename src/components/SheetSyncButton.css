@@ -157,14 +157,14 @@
   border: 0;
   padding: 0;
   background: none;
-  color: var(--text-2);
+  color: var(--accent);
   font: inherit;
   font-size: 12px;
   text-decoration: underline;
   text-underline-offset: 2px;
   cursor: pointer;
 }
-.sheet-sync-link:hover { color: var(--text-1); }
+.sheet-sync-link:hover { color: var(--accent-light); }
 .sheet-sync-link:disabled { color: var(--text-disabled); cursor: not-allowed; }
 .sheet-sync-link.is-danger { color: var(--danger-text); }
 
@@ -231,6 +231,10 @@
 /* "Save in": the SharePoint/Teams folder link box under the folder list. */
 .sheet-sync-folders .sheet-sync-code input { display: block; width: 100%; font-family: inherit; letter-spacing: 0; }
 .sheet-sync-paste-error { margin: 6px 0 0; color: var(--danger-text); font-size: 12px; }
+/* Room for two lines before there are words, so a window keeps its height. */
+.sheet-sync-paste-error.is-steady, .drive-connect-words { min-height: 36px; line-height: 18px; }
+.drive-connect-words { box-sizing: border-box; min-height: 42px; padding-top: 6px; }
+.drive-connect-words > p { margin: 0; }
 
 .sheet-sync-skeleton {
   height: 12px;
@@ -426,4 +430,7 @@
 /* "Recent" in Open from OneDrive: the newest PDFs, above the folders. */
 .sheet-sync-folders .drive-picker-recent-head { margin: 10px 0 0; }
 .sheet-sync-folders .drive-picker-recent { max-height: 180px; }
+/* One height while it loads, lists, searches or finds nothing. */
+.drive-picker-lists { box-sizing: border-box; height: 300px; overflow-y: auto; }
+.drive-picker-lists .sheet-sync-folder-list { max-height: none; }
 .sheet-sync-folders .drive-picker-recent + .sheet-sync-crumbs { margin-top: 12px; }

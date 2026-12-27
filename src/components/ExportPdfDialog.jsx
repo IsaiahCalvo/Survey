@@ -31,7 +31,6 @@ import './PdfToolsDialog.css';
 import ButtonGroup from './ButtonGroup.jsx';
 import { isFeatureOn } from '../featureFlags.js';
 import './ExportPdfDialog.css';
-import DialogCard from './DialogCard.jsx';
 import OneDriveFileSaveModal from './OneDriveFileSaveModal.jsx';
 import { checkOfficeDestination, safeHttpsUrl, saveOfficeExport } from '../services/officeDriveExport.js';
 import { isMicrosoftConflict, microsoftProblem } from '../services/microsoftProblem.js';
@@ -326,23 +325,6 @@ export default function ExportPdfDialog({ open, kind = 'pdf', api, fileName = ''
       }}
     />
   );
-  if (pending && conflict) return (
-    <DialogCard
-      title="A file with this name already exists"
-      message={conflict.selection.fileName}
-      onClose={() => setConflict(null)}
-      busy={busy}
-      atRoot
-      zIndex={10000}
-      footer={(
-        <>
-          <button type="button" className="hub-btn" disabled={busy} onClick={() => setConflict(null)}>Back</button>
-          <button type="button" className="hub-btn" disabled={busy || !conflict.existing.isFile || !conflict.existing.eTag} onClick={() => save(conflict.selection, { existing: conflict.existing })}>Overwrite</button>
-          <button type="button" className="hub-btn hub-btn--primary" disabled={busy} onClick={() => save(conflict.selection, { copy: true })}>Save as copy</button>
-        </>
-      )}
-    />
-  );
   if (pending) return (
     <OneDriveFileSaveModal
       isOpen
@@ -352,8 +334,14 @@ export default function ExportPdfDialog({ open, kind = 'pdf', api, fileName = ''
       defaultFileName={pending.fileName.replace(/[<>:"/\\|?*]/g, '_')}
       extension={`.${pending.extension}`}
       title={`Save ${powerpoint ? 'PowerPoint' : 'PDF'} to ${CLOUD}`}
-      onClose={() => setPending(null)}
+      onClose={() => { setPending(null); setConflict(null); }}
       onSave={save}
+      taken={conflict && {
+        canOverwrite: Boolean(conflict.existing.isFile && conflict.existing.eTag),
+        onOverwrite: () => save(conflict.selection, { existing: conflict.existing }),
+        onCopy: () => save(conflict.selection, { copy: true }),
+        onBack: () => setConflict(null),
+      }}
     />
   );
 
@@ -483,11 +471,12 @@ export default function ExportPdfDialog({ open, kind = 'pdf', api, fileName = ''
                 {restrict && <p className="pdft-help" data-export-restrict-help="">Opens without a password. Changes and new marks need the password shown after export.</p>}
               </div>
             )}
-            {error && <p className="pdft-error" role="alert">{error}</p>}
           </div>
-          <div className="pdft-foot">
+          <div className="pdft-foot xpdf-foot">
             {busy
               ? <span className="pdft-busy" role="status"><Spinner size={14} color="currentColor" /> Preparing export…</span>
+              // In the summary's place, so the window never grows for it.
+              : error ? <span className="xpdf-summary is-error" role="alert">{error}</span>
               : <span className="xpdf-summary" aria-live="polite">{summary}</span>}
             <button type="button" className="hub-btn dialog-touch-pad" onClick={onClose} disabled={busy}>Cancel</button>
             <button type="button" className="hub-btn hub-btn--primary dialog-touch-pad xpdf-go" onClick={run} disabled={busy || (pages === 'custom' && !customCheck?.pages)}>
