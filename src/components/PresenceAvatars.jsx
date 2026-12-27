@@ -259,7 +259,7 @@ export default function PresenceAvatars({
               borderRadius: `${FACE / 2}px`,
               background: 'var(--surface-3)',
               color: 'var(--text-2)',
-              boxShadow: `0 0 0 ${RING}px var(--presence-ring, var(--surface-1))`,
+              boxShadow: `0 0 0 ${RING}px var(--presence-ring, var(--panel-bg))`,
               display: 'inline-flex',
               alignItems: 'center',
               justifyContent: 'center',
@@ -332,7 +332,7 @@ export default function PresenceAvatars({
 // the status dot on the edge at 4:30. In a group each face paints over the one
 // before it (Astryx order) but every status dot paints above all the faces,
 // its surface ring cutting a clean notch into the next face.
-function Face({ person, offset = 0, vertical = false, size = FACE, dot = DOT, ringColor = 'var(--presence-ring, var(--surface-1))', hideDot = false }) {
+function Face({ person, offset = 0, vertical = false, size = FACE, dot = DOT, ringColor = 'var(--presence-ring, var(--panel-bg))', hideDot = false }) {
   const inGroup = size === FACE;
   // Centre of the dot on the circle at 45 degrees: r / sqrt(2) from the centre.
   const dotOuter = dot + RING * 2;
