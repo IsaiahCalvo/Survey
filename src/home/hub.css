@@ -6599,7 +6599,12 @@ html[data-look='suite'] .survey-hub .templates-mobile-back-button { background: 
     height: 24px;
     line-height: 24px;
     white-space: nowrap;
+    /* Room for "88 selected", so Filter and Select stay put when the words change. */
+    min-width: 68px;
+    font-variant-numeric: tabular-nums;
   }
+  /* "All" and "None" share one width: the buttons after them stay put. */
+  .survey-hub .header .home-count-row .section-icon-btn.is-word { min-width: 42px; }
   .survey-hub .header .home-count-row > :is(.documents-select-toolbar, .archive-mobile-select-row),
   .survey-hub .header .home-count-row .documents-mobile-select-main {
     display: inline-flex !important;
