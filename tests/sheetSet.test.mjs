@@ -125,6 +125,11 @@ test('Shift+arrows still step after a press on Single, List or Grid; the open pi
 
 test('the sheet bar keeps one width and the picker\'s names stay inside it', () => {
   const css = readFileSync(new URL('../src/sheets/sheetSet.css', import.meta.url), 'utf8');
-  assert.match(css, /\.sheet-set-bar:not\(\.is-phone\) \.sheet-set-bar__picker \{ width: 320px; \}/);
+  // As wide as the longest name in the set, never a flat 320px: that covered
+  // the page and the spot under a low mark's rotate grabber.
+  assert.doesNotMatch(css, /\.sheet-set-bar__picker \{ width: \d/);
+  assert.match(css, /\.sheet-set-bar__name-sizer::before \{ content: attr\(data-name\); \}/);
+  const bar = readFileSync(new URL('../src/sheets/SheetSetBar.jsx', import.meta.url), 'utf8');
+  assert.match(bar, /data-name=\{longestLabel\}/);
   assert.match(css, /\.sheet-set-picker__list \{[^}]*grid-template-columns: minmax\(0, 1fr\)/);
 });
