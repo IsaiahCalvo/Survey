@@ -123,7 +123,7 @@ jobs:
           failed=""
           # The app deletes the file once the share sheet has closed: keep a
           # copy of each one it hands over while the walk runs.
-          ( while sleep 1; do find ~/Library/Developer/CoreSimulator/Devices/"$UDID"/data/Containers/Data/Application -path '*/shell-file-*' -name '*.pdf' -exec cp {} "$OUT/saved/" \; 2>/dev/null; done ) &
+          ( while sleep 1; do find ~/Library/Developer/CoreSimulator/Devices/"$UDID"/data/Containers/Data/Application -path '*/shell-file-*' -name '*.pdf' -exec cp {} "$OUT/saved/" \; 2>/dev/null || true; done ) &
           keeper=$!
           for flow in .github/ios-sim/shell/[0-9]*.yaml; do
             name=$(basename "$flow" .yaml); d="$OUT/$name"; mkdir -p "$d"
