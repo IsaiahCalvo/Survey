@@ -7,6 +7,8 @@ import assert from 'node:assert/strict';
 const body = { tagName: 'BODY' };
 const documentElement = { tagName: 'HTML' };
 globalThis.document = { body, documentElement };
+const listeners = {};
+globalThis.window = { addEventListener: (type, handler) => { listeners[type] = handler; } };
 
 const { isTypingTarget, isOrphanTyping, noteTypingKey, forgetTypingField, typedFieldJustLeft } = await import('../src/utils/typingTarget.js');
 
@@ -80,4 +82,16 @@ test('closing the field yourself (Escape, Tab, Enter in a one-line field) makes 
   noteTypingKey(note, 1000, { key: 'Enter' });
   note.isConnected = false;
   assert.equal(isOrphanTyping(body, 1200), true);
+});
+
+test('Escape that closed a popover frees the shortcuts even when its keydown was stopped', () => {
+  forgetTypingField();
+  const search = { tagName: 'INPUT', isConnected: true };
+  noteTypingKey(search, 1000);
+  search.isConnected = false;
+  assert.equal(isOrphanTyping(body, 1100), true);
+  listeners.keyup({ key: 'o' });
+  assert.equal(isOrphanTyping(body, 1100), true, 'letting go of a letter changes nothing');
+  listeners.keyup({ key: 'Escape' });
+  assert.equal(isOrphanTyping(body, 1100), false);
 });
