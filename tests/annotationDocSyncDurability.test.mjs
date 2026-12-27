@@ -432,26 +432,27 @@ test('KAL-1027: queued saves say "Saving..." until the last one lands, never "Of
   await handle.destroy();
 });
 
-test('KAL-1027: a save that really fails still turns the dot red, and a later one does not hide it', async () => {
+test('KAL-1027: a lost connection still says "Offline" until it is back and every edit is sent', async () => {
+  let connected = true;
   let calls = 0;
+  const lost = { message: 'Failed to fetch', code: 'XX000' };
   const supabase = makeSupabase({
     insertBehavior: async () => {
       calls += 1;
+      if (calls === 2) connected = false; // drops while two edits wait
       await new Promise((resolve) => setTimeout(resolve, 5));
-      return calls === 2
-        ? { data: null, error: { message: 'Failed to fetch', code: 'XX000' } }
-        : { data: { seq: calls }, error: null };
+      return connected ? { data: { seq: calls }, error: null } : { data: null, error: lost };
     },
   });
   const origFrom = supabase.from.bind(supabase);
   supabase.from = (table) => (table === 'annotation_snapshots'
     ? {
       select: () => ({ eq: () => ({ maybeSingle: async () => ({ data: null }) }) }),
-      upsert: async () => ({ error: { message: 'Failed to fetch' } }),
+      upsert: async () => ({ error: connected ? null : lost }),
     }
     : origFrom(table));
   const handle = await openAnnotationDoc({ actorUserId: 'test-actor',
-    documentId: 'doc-kal1027-fail', supabase, clientId: 'clientFail',
+    documentId: 'doc-kal1027-lost', supabase, clientId: 'clientLost',
     enableLocal: false, enableRealtime: false, doc: new Y.Doc(),
     outboxStore: createMemoryAnnotationOutbox(),
   });
@@ -462,13 +463,24 @@ test('KAL-1027: a save that really fails still turns the dot red, and a later on
   handle.applyByPage({ 1: { objects: [rect('a'), rect('b')] } });
   handle.applyByPage({ 1: { objects: [rect('a'), rect('b'), rect('c')] } });
   await handle.drain();
-  await new Promise((resolve) => setTimeout(resolve, 30));
 
   const failedAt = statuses.findIndex((status) => status.healthy === false);
-  assert.ok(failedAt >= 0, 'the failed save was reported');
-  assert.ok(statuses.slice(failedAt).every((status) => status.healthy === false), 'it stays red');
-  const shown = getSyncStatusViewModel(handle.getSyncStatus(), handle.getSyncStatus().queueSize, false, { offline: true });
-  assert.match(shown.label, /^Offline · \d+ saved locally$/);
+  assert.ok(failedAt >= 0, 'the lost connection was reported');
+  assert.deepEqual([...new Set(statusLabels(statuses.slice(0, failedAt)))], ['Saving...']);
+  assert.ok(statuses.slice(failedAt).every((status) => status.healthy === false), 'red for as long as it is down');
+  const status = handle.getSyncStatus();
+  assert.match(
+    getSyncStatusViewModel(status, status.queueSize, false, { offline: true }).label,
+    /^Offline · \d+ saved locally$/,
+  );
+
+  connected = true;
+  await handle.flushSnapshot();
+  for (let tries = 0; tries < 100 && handle.getSyncStatus().stage !== 'idle'; tries += 1) {
+    await new Promise((resolve) => setTimeout(resolve, 50));
+  }
+  assert.equal(statusLabels([handle.getSyncStatus()])[0], 'Up to date', 'back online, all sent');
+  assert.equal(statusLabels(statuses).at(-1), 'Up to date', 'and the screen is told');
   await handle.destroy();
 });
 
