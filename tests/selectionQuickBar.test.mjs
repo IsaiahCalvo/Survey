@@ -287,7 +287,7 @@ test('phones: the bar steps aside while a bottom sheet is open', () => {
 // KAL-651 (Nightly 'mark-bar-by-kind'): the bar's front part goes by the kind
 // of mark, as Drawboard's does (recorded on Windows 2026-11-16).
 import { FEATURE_FLAGS } from '../src/featureFlags.js';
-import { QUICK_BAR_FONT_SIZES, nextTextAlign, stepFontSize } from '../src/utils/selectionQuickBar.js';
+import { QUICK_BAR_FONT_SIZES, stepFontSize } from '../src/utils/selectionQuickBar.js';
 
 const KIND_API = {
   selectedColorTarget: 'stroke',
@@ -360,11 +360,11 @@ test('by kind: the size stepper walks the list and stops at its ends', () => {
   assert.equal(QUICK_BAR_FONT_SIZES.includes(12), true);
 });
 
-test('by kind: align goes left, centre, right, left', () => {
-  assert.equal(nextTextAlign('left'), 'center');
-  assert.equal(nextTextAlign(undefined), 'center');
-  assert.equal(nextTextAlign('center'), 'right');
-  assert.equal(nextTextAlign('right'), 'left');
+test('by kind: one Text alignment button sets left / right and up / down together (KAL-1024)', () => {
+  const bar = readFileSync(new URL('../src/components/SelectionQuickBar.jsx', import.meta.url), 'utf8');
+  assert.match(bar, /kindButton\('align', textAlignButtonLabel\(/);
+  assert.match(bar, /textFormat\.api\.setAlign\(align\); setKindOpen\(null\);/);
+  assert.doesNotMatch(bar, /nextTextAlign|setTextAlign/);
 });
 
 test('by kind: a beta flag with its database row, and the bar reads it', () => {

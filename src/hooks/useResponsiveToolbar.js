@@ -380,8 +380,7 @@ export default function useResponsiveToolbar({ hostRef, formatRowRef, enabled, o
         // narrow row (or beside an open side panel) instead of running under
         // the rail. The step depends only on the room, never on the bar's own
         // width, so it cannot flip back and forth.
-        const verticalAlign = textBar.getAttribute('data-text-row-valign') !== 'false';
-        const textRowStep = planTextRowStep(span.right - span.left, { verticalAlign }).step;
+        const textRowStep = planTextRowStep(span.right - span.left).step;
         // Centred on the width drawn now while the step is unchanged (exact);
         // on a step change, on the new step's known width — the next pass,
         // after it is drawn, measures it.
@@ -390,7 +389,7 @@ export default function useResponsiveToolbar({ hostRef, formatRowRef, enabled, o
           usableLeft: span.left,
           usableRight: span.right,
           centre: hostRect.left + top.clusterLeft + clusterRect.width / 2 - rowRect.left,
-          width: textRowStep === current.textRowStep ? drawnWidth : textRowWidth(textRowStep, { verticalAlign }),
+          width: textRowStep === current.textRowStep ? drawnWidth : textRowWidth(textRowStep),
           caption: textRowStep !== 'no-caption',
         });
         format.textRowStep = textRowStep;

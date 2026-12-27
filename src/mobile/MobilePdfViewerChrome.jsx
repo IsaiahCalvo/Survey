@@ -81,6 +81,8 @@ import { usePolylineCurve } from '../hooks/usePolylineCurve.js';
 import { POLYLINE_CURVE_SET_EVENT } from '../utils/polySpline.js';
 import { driveIcon, drivePlace } from '../utils/driveLinks.js';
 import { isDeviceDocumentId } from '../services/deviceFiles.js';
+import { TextAlignGlyph } from '../components/TextAlignGrid.jsx';
+import { textAlignRowIsLive } from '../utils/textAlignGrid.js';
 
 // UX 2026-09-16 (phone sweep, owner ruling "everything reads a little big").
 // ONE glyph:control ratio for every phone tier, and it is Drawboard's: its
@@ -966,22 +968,14 @@ const mobileFontSizeOptions = (current) => {
   return sizes.map((value) => ({ value: String(value), label: `${value} pt` }));
 };
 
-/* The app's own alignment glyphs (src/Icons.jsx, drawn for board 12) - the
-   same six the desktop text bar draws. The live text strip's alignment button
-   draws the one in force; the settings panel's two alignment rows draw all six
-   (owner 2026-10-02: one glyph per action on both platforms - the panel's own
-   256-unit drawings are gone). */
+/* The app's own alignment glyphs (src/Icons.jsx, drawn for board 12), one per
+   choice in the settings panel's two alignment rows (owner 2026-10-02). The
+   live text strip's button draws the nine spots with the current one lit, as
+   the desktop bar's does (KAL-1024). */
 const ALIGNMENT_ICONS = {
   left: 'alignLeft', center: 'alignCenter', right: 'alignRight',
   top: 'alignTop', middle: 'alignMiddle', bottom: 'alignBottom',
 };
-const HORIZONTAL_ALIGNMENTS = [
-  { value: 'left', icon: 'alignLeft', label: 'Align left' },
-  // US spelling, app-wide ruling (owner 2026-09-22): "center", never "centre".
-  { value: 'center', icon: 'alignCenter', label: 'Align center' },
-  { value: 'right', icon: 'alignRight', label: 'Align right' },
-];
-
 /* UX 2026-09-16 (icon-set pass + sizing pass, merged): ONE glyph size per rail
    tier, and no per-glyph exceptions inside a tier. The rail used to run 19 with
    the Select cursor at 21, so Select was visibly the odd one out down a column
@@ -1081,7 +1075,7 @@ function MobileFontSizeField({ value, onCommit }) {
    and the live text-edit strip's alignment button (the editor's own state).
    `keepFocus` is the live editor's pointerdown guard; the defaults panel passes
    none. Labels are the panel's own ("Left horizontal alignment", US "Center"). */
-function MobileTextAlignmentCard({ textAlign = 'left', verticalAlign = 'top', onTextAlign, onVerticalAlign, keepFocus, showVertical = true }) {
+function MobileTextAlignmentCard({ textAlign = 'left', verticalAlign = 'top', onTextAlign, onVerticalAlign, keepFocus, canMoveUpDown = true }) {
   // Owner 2026-10-02 (Test 19): the alignment card is a section of the sheet
   // like every other - two labelled 44px rows of three, no card around them.
   return (
@@ -1103,9 +1097,8 @@ function MobileTextAlignmentCard({ textAlign = 'left', verticalAlign = 'top', on
           ))}
         </div>
       </SheetRow>
-      {/* Review 2026-09-23: callout text is always vertically centred, so
-          its card has no top / middle / bottom row (showVertical). */}
-      {showVertical && (
+      {/* KAL-1024: callouts too. A box that hugs its words has nowhere to
+          move them, so its other two rows are dimmed. */}
       <SheetRow label="Vertical">
         <div className="mobile-tool-sheet__seg mobile-pdf-text-defaults__alignments" role="toolbar" aria-label="Vertical text alignment">
           {['top', 'middle', 'bottom'].map((alignment) => (
@@ -1115,6 +1108,7 @@ function MobileTextAlignmentCard({ textAlign = 'left', verticalAlign = 'top', on
               aria-label={`${alignment === 'middle' ? 'Center' : `${alignment[0].toUpperCase()}${alignment.slice(1)}`} vertical alignment`}
               aria-pressed={verticalAlign === alignment}
               className={verticalAlign === alignment ? 'is-active' : ''}
+              disabled={!textAlignRowIsLive(alignment, { verticalAlign, canMoveUpDown })}
               onPointerDown={keepFocus}
               onClick={() => onVerticalAlign?.(alignment)}
             >
@@ -1123,7 +1117,6 @@ function MobileTextAlignmentCard({ textAlign = 'left', verticalAlign = 'top', on
           ))}
         </div>
       </SheetRow>
-      )}
     </SheetSection>
   );
 }
@@ -1812,8 +1805,6 @@ function MobileActiveToolProperties({ api, showSurveyPlacement }) {
     const editorApi = editor.api || {};
     const textAlign = state.textAlign || 'left';
     const verticalAlign = state.verticalAlign || 'top';
-    const liveAlignment = HORIZONTAL_ALIGNMENTS.find((option) => option.value === textAlign)
-      || HORIZONTAL_ALIGNMENTS[0];
     return (
       <>
       {/* data-rich-text-toolbar is TextEditOverlay's opt-out contract: a
@@ -1886,7 +1877,7 @@ function MobileActiveToolProperties({ api, showSurveyPlacement }) {
             </button>
           ))}
         </div>
-        {/* ONE alignment button, drawing the horizontal alignment in force. It
+        {/* ONE alignment button, drawing the alignment in force. It
             opens the tool's settings panel on its alignment card (restored
             2026-09-23 - it used to open a separate "Text alignment" row sheet).
             It replaces a 104px pill whose label read "top left" and whose menu
@@ -1901,7 +1892,7 @@ function MobileActiveToolProperties({ api, showSurveyPlacement }) {
           onPointerDown={keepTextEditFocus}
           onClick={() => setTextDefaultsOpen((open) => !open)}
         >
-          <Icon name={liveAlignment.icon} size={STRIP_GLYPH} color="currentColor" />
+          <TextAlignGlyph textAlign={textAlign} verticalAlign={verticalAlign} mixed={!!state.alignMixed} size={STRIP_GLYPH} />
         </button>
       </div>
       {colorPicker === 'fontColorLive' && (
@@ -1965,7 +1956,7 @@ function MobileActiveToolProperties({ api, showSurveyPlacement }) {
                 textAlign={textAlign}
                 verticalAlign={verticalAlign}
                 keepFocus={keepTextEditFocus}
-                showVertical={api.textVerticalAlignSupported !== false}
+                canMoveUpDown={state.canMoveUpDown !== false}
                 // The keyboard stays down while this sheet is in use (Test 21).
                 onTextAlign={(next) => editorApi.setTextAlign?.(next, { refocus: false })}
                 onVerticalAlign={(next) => editorApi.setVerticalAlign?.(next, { refocus: false })}
@@ -2795,7 +2786,7 @@ function MobileActiveToolProperties({ api, showSurveyPlacement }) {
                 <MobileTextAlignmentCard
                   textAlign={textDefaults.textAlign || 'left'}
                   verticalAlign={textDefaults.verticalAlign || 'top'}
-                  showVertical={api.textVerticalAlignSupported !== false}
+                  canMoveUpDown={textDefaults.canMoveUpDown !== false}
                   onTextAlign={(textAlign) => updateTextDefaults({ textAlign })}
                   onVerticalAlign={(verticalAlign) => updateTextDefaults({ verticalAlign })}
                 />

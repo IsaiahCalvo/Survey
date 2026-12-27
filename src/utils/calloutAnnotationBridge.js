@@ -237,6 +237,7 @@ export function calloutToAnnotationObject(callout, pageSize) {
     // Pitfall 2 (CLAUDE.md 2026-04-08): single-name fontFamily only
     fontFamily: sanitizeFontFamily(style.fontFamily),
     textAlign: style.textAlign || 'left',
+    ...(style.verticalAlign ? { verticalAlign: style.verticalAlign } : {}),
     // PLAN.md §5a text-style mapping:
     //   bold: true  → fontWeight: 700
     //   italic: true → fontStyle: 'italic'
@@ -621,6 +622,8 @@ export function annotationObjectToCallout(obj, pageSize) {
     // group→callout round trip keeps dashed/dotted callouts dashed.
     lineStyle: calloutLineStyleFromDash(line1.strokeDashArray || line2.strokeDashArray),
   };
+  // Set only once someone picks a row; without it the words sit in the middle.
+  if (textbox.verticalAlign) style.verticalAlign = textbox.verticalAlign;
   // Word wrap rides on the box child's fabric switch (textWrapMode.js).
   if (textbox.splitByGrapheme === false) style.wrapWords = true;
   // w43: Cloud rides on the box child (the leaders carry no dash for it).

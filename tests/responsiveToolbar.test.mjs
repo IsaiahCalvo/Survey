@@ -432,18 +432,14 @@ test('a narrow window with both side panels open: every setting but the colours 
 // earlier beside an open side panel). It now gives ground in steps; the step
 // depends only on the room the row has.
 test('Test 41: the text bar\'s width at each step (fixed CSS widths, checked live)', () => {
-  // Measured in Chromium: 602 / 554 / 523 / 492 / 464 / 406 / 328 (the live
-  // bar rounds the last two a pixel down).
-  const withVertical = TEXT_ROW_STEPS.map((step) => textRowWidth(step));
-  assert.deepEqual(withVertical, [602, 554, 523, 492, 464, 407, 329, 329]);
-  // Callout text has no top / middle / bottom: folding them is a no-op.
-  const callout = TEXT_ROW_STEPS.map((step) => textRowWidth(step, { verticalAlign: false }));
-  assert.deepEqual(callout, [507, 471, 471, 440, 412, 355, 277, 277]);
+  // KAL-1024: alignment is one 45px button now, not two groups of three
+  // toggles, so the row starts at 474 (it was 602) and has no fold for it.
+  assert.deepEqual(TEXT_ROW_STEPS.map((step) => textRowWidth(step)), [474, 442, 414, 357, 279, 279]);
   assert.deepEqual(textRowLook('full'), {
-    step: 'full', tight: false, foldVertical: false, foldAlign: false, shortFont: false, foldStyle: false, oneColour: false, caption: true,
+    step: 'full', tight: false, shortFont: false, foldStyle: false, oneColour: false, caption: true,
   });
   assert.deepEqual(textRowLook('no-caption'), {
-    step: 'no-caption', tight: true, foldVertical: true, foldAlign: true, shortFont: true, foldStyle: true, oneColour: true, caption: false,
+    step: 'no-caption', tight: true, shortFont: true, foldStyle: true, oneColour: true, caption: false,
   });
 });
 
@@ -453,22 +449,17 @@ test('Test 41: which step the text bar takes for the room it has', () => {
   // the Aa after them <= span.
   const table = [
     [1344, 'full'], // 1440 window
-    [704, 'full'], // 800: the narrowest window that keeps the full bar
-    [703, 'tight'],
-    [673, 'tight'], // 769
-    [656, 'tight'],
-    [655, 'fold-vertical'],
-    [625, 'fold-vertical'],
-    [624, 'fold-align'],
-    [594, 'fold-align'],
-    [593, 'short-font'],
-    [566, 'short-font'],
-    [565, 'fold-style'],
-    [509, 'fold-style'],
-    [508, 'one-colour'],
-    [431, 'one-colour'],
-    [430, 'no-caption'],
-    [397, 'no-caption'],
+    [576, 'full'],
+    [575, 'tight'],
+    [544, 'tight'],
+    [543, 'short-font'],
+    [516, 'short-font'],
+    [515, 'fold-style'],
+    [459, 'fold-style'],
+    [458, 'one-colour'],
+    [381, 'one-colour'],
+    [380, 'no-caption'],
+    [347, 'no-caption'],
   ];
   for (const [span, step] of table) {
     const plan = planTextRowStep(span);
@@ -476,11 +467,7 @@ test('Test 41: which step the text bar takes for the room it has', () => {
     assert.equal(plan.fits, true, `span ${span} fits`);
   }
   // Too small even for the last step: it stays on the last step, flagged.
-  assert.deepEqual(planTextRowStep(129), { step: 'no-caption', index: 7, width: 329, fits: false });
-  // Callout text: tight already fits where fold-vertical would be needed, so
-  // fold-vertical (a no-op for it) is never chosen.
-  assert.equal(planTextRowStep(573, { verticalAlign: false }).step, 'tight');
-  assert.equal(planTextRowStep(572, { verticalAlign: false }).step, 'fold-align');
+  assert.deepEqual(planTextRowStep(129), { step: 'no-caption', index: 5, width: 279, fits: false });
   // Never steps back up as the room shrinks (no flip-flop as a window narrows).
   let last = 0;
   for (let span = 1400; span >= 300; span -= 1) {
@@ -500,13 +487,12 @@ test('Test 41: the text bar fits every desktop width from 721px up', () => {
     const span = width - 2 * DESKTOP_RAIL_WIDTH;
     const plan = planTextRowStep(span);
     assert.ok(plan.fits, `${width}px`);
-    // ...and needs at most the second step (top / middle / bottom as one pill).
-    assert.ok(plan.index <= 2, `${width}px uses ${plan.step}`);
+    // ...at its normal look: 721px leaves 625, and the full row needs 576.
+    assert.equal(plan.step, 'full', `${width}px uses ${plan.step}`);
   }
-  // With the Pages panel (224) open it still fits all the way down to 721px,
-  // and with the Survey panel (272) down to 765px. (This used to say 721px for
-  // both, but it did not count the Aa, which was the part cut off.)
-  for (const [panel, from] of [[224, ROWS_TUNED_MIN_WIDTH + 1], [272, 765]]) {
+  // It still fits beside the Pages panel (224) or the Survey panel (272) all
+  // the way down to 721px.
+  for (const [panel, from] of [[224, ROWS_TUNED_MIN_WIDTH + 1], [272, ROWS_TUNED_MIN_WIDTH + 1]]) {
     for (let width = from; width <= 1440; width += 1) {
       assert.ok(planTextRowStep(width - 2 * DESKTOP_RAIL_WIDTH - panel).fits, `${width}px beside a ${panel}px panel`);
     }

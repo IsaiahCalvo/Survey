@@ -21,6 +21,7 @@
 import { isTextColorValue } from './textColorOpacity.js';
 import { placeResizedCalloutBox } from './calloutGeometry.js';
 import { textWrapsWords, wrapTextCss } from './textWrapMode.js';
+import { hasTextAlignRoom } from './textAlignGrid.js';
 
 const CALLOUT_FALLBACK = Object.freeze({
   fontColor: '#1e293b',
@@ -55,7 +56,8 @@ export function readCalloutTextStyle(callout) {
     underline: !!style.underline,
     strike: !!style.strikethrough,
     textAlign: style.textAlign || 'left',
-    verticalAlign: style.verticalAlign || 'top',
+    // A callout with nothing stored has always sat in the middle.
+    verticalAlign: style.verticalAlign || 'middle',
   };
 }
 
@@ -164,6 +166,10 @@ export function buildSelectedTextStylePatch(kind, current, next, { forceColor = 
  * never move, and a box that would still run into the leader shifts clear of
  * it. The width stays, except that a callout widens when one word cannot fit
  * on a line (the text would wrap mid-word). Text boxes keep their top edge.
+ *
+ * KAL-1024: only a box that hugged its words follows them down. A box someone
+ * made taller than its words keeps that height (it still grows when it must),
+ * or a new font size would take away the room the words are aligned in.
  */
 
 // Same gutter as svgAnnotationRenderers / textEditCommit TEXT_PADDING.
@@ -191,15 +197,28 @@ export function patchCanReflowText(kind, patch) {
  * @param {(request: object) => number|null} args.measure the text's laid-out
  *   height at `innerWidth` with the given font (page units)
  */
-export function fittedTextBoxHeight({ text, width, height, padY, font, measure }) {
+export function fittedTextBoxHeight({ text, width, height, padY, font, measure, growOnly = false }) {
+  const needed = neededTextBoxHeight({ text, width, padY, font, measure });
+  if (needed == null) return null;
+  const current = Number(height) || 0;
+  if (growOnly && needed <= current) return null;
+  return Math.abs(needed - current) > 0.5 ? needed : null;
+}
+
+/** The outer height the words need at this width, or null when unmeasured. */
+function neededTextBoxHeight({ text, width, padY, font, measure }) {
   if (typeof measure !== 'function') return null;
   const innerWidth = Math.max(0, Number(width) - 2 * TEXT_BOX_PADDING);
   const natural = Number(measure({ text: String(text ?? ''), innerWidth, ...font }));
   if (!Number.isFinite(natural) || natural <= 0) return null;
   const oneLine = (Number(font?.fontSize) || 0) * (Number(font?.lineHeight) || 1);
-  const needed = Math.max(natural, oneLine) + 2 * padY;
-  const current = Number(height) || 0;
-  return Math.abs(needed - current) > 0.5 ? needed : null;
+  return Math.max(natural, oneLine) + 2 * padY;
+}
+
+/** True when the box is taller than its words, by enough to move them in. */
+function hasSpareHeight({ height, ...box }) {
+  const needed = neededTextBoxHeight(box);
+  return needed != null && hasTextAlignRoom({ outerHeight: Number(height) || 0, textHeight: needed });
 }
 
 const calloutFont = (style) => ({
@@ -226,6 +245,19 @@ function calloutBoxInPageUnits(callout, W, H) {
   };
 }
 
+/** What measuring a callout's words against its box takes. */
+const calloutTextLayout = (callout, W, H, measure) => {
+  const box = calloutBoxInPageUnits(callout, W, H);
+  return {
+    text: callout.text,
+    width: box.width,
+    height: box.height,
+    padY: 0,
+    font: calloutFont(callout.style),
+    measure,
+  };
+};
+
 /**
  * A callout with its box fitted to its (already patched) text style.
  * The knee and tip never move; the box keeps the edge that faces its leader.
@@ -237,7 +269,8 @@ function calloutBoxInPageUnits(callout, W, H) {
  *   the widest single word's width; a measurer that cannot answer returns
  *   null and the width stays.
  * @param {{ before?: object }} [options] `before`: the callout as it was
- *   before the style change (its font size sets the old drawn box edge)
+ *   before the style change (its font size sets the old drawn box edge, and
+ *   a box that stood taller than its words only grows)
  */
 export function refitCalloutToText(callout, pageSize, measure, { before = null } = {}) {
   const W = Number(pageSize?.width);
@@ -254,7 +287,15 @@ export function refitCalloutToText(callout, pageSize, measure, { before = null }
     const wordWidth = widest + 2 * TEXT_BOX_PADDING + 1;
     if (wordWidth > width + 0.5) width = Math.min(wordWidth, Math.max(width, W));
   }
-  const fitted = fittedTextBoxHeight({ text, width, height: box.height, padY: 0, font, measure });
+  const fitted = fittedTextBoxHeight({
+    text,
+    width,
+    height: box.height,
+    padY: 0,
+    font,
+    measure,
+    growOnly: !!before && hasSpareHeight(calloutTextLayout(before, W, H, measure)),
+  });
   const height = fitted ?? box.height;
   const beforeFontSize = Number(before?.style?.fontSize) || font.fontSize;
   if (fitted == null && width === box.width && beforeFontSize === font.fontSize) return callout;
@@ -303,34 +344,85 @@ export function placeCalloutEditBox(startCallout, pageSize, live) {
 }
 
 
+/** What measuring a text box's words against its box takes. */
+const textboxTextLayout = (annotation, measure) => ({
+  text: annotation.text,
+  width: (Number(annotation.width) || 0) * Math.abs(Number(annotation.scaleX) || 1),
+  height: (Number(annotation.height) || 0) * Math.abs(Number(annotation.scaleY) || 1),
+  padY: TEXT_BOX_PADDING,
+  font: {
+    fontSize: Number(annotation.fontSize) || 16,
+    fontFamily: annotation.fontFamily || 'sans-serif',
+    fontWeight: annotation.fontWeight || 'normal',
+    fontStyle: annotation.fontStyle || 'normal',
+    // The text box renderer's line step: (lineHeight || 1.16) x 1.13.
+    lineHeight: (Number(annotation.lineHeight) || 1.16) * 1.13,
+    wrapWords: textWrapsWords(annotation),
+  },
+  measure,
+});
+
+/**
+ * Is there room to move this mark's words up or down (KAL-1024)? The alignment
+ * card dims the rows that would change nothing. A mark that can't be measured
+ * keeps them. Remembered per saved object: every edit makes a new one.
+ */
+const roomByMark = new WeakMap();
+const rememberedRoom = (mark, layout, inset = 0) => {
+  if (!roomByMark.has(mark)) {
+    const needed = neededTextBoxHeight(layout);
+    roomByMark.set(mark, needed == null || hasTextAlignRoom({ outerHeight: layout.height, textHeight: needed, pad: inset }));
+  }
+  return roomByMark.get(mark);
+};
+/**
+ * What a callout's top and bottom gaps take beyond its stored height, on each
+ * side: the box is drawn 0.35em taller than stored, and the gaps are the sides' 6.
+ */
+export const calloutRowInset = (fontSize) => Math.max(0, TEXT_BOX_PADDING - 0.175 * (Number(fontSize) || 12));
+export function textboxCanMoveUpDown(annotation, measure = measureTextLayoutHeight) {
+  return !annotation || rememberedRoom(annotation, textboxTextLayout(annotation, measure));
+}
+export function calloutCanMoveUpDown(callout, pageSize, measure = measureTextLayoutHeight) {
+  const W = Number(pageSize?.width);
+  const H = Number(pageSize?.height);
+  if (!callout || !(W > 0) || !(H > 0)) return true;
+  return rememberedRoom(callout, calloutTextLayout(callout, W, H, measure), calloutRowInset(callout.style?.fontSize));
+}
+
+/**
+ * What the alignment button shows for several picked boxes: `alignMixed` when
+ * they disagree, and whether any of them has room (so the card's rows work).
+ * `styles` are their bar states, `rooms` a function per box (asked in turn).
+ */
+export function groupTextAlignState(styles, rooms) {
+  const [first] = styles;
+  return {
+    alignMixed: styles.some((style) => (
+      style.textAlign !== first.textAlign || style.verticalAlign !== first.verticalAlign)),
+    // Measuring hundreds of boxes to dim two rows is not worth the wait.
+    canMoveUpDown: rooms.length > 40 || rooms.some((hasRoom) => hasRoom()),
+  };
+}
+
 /**
  * A Fabric text box with its height fitted - grow or shrink, at least one
  * line - to its (already patched) font. Width is locked; the top edge stays,
  * and a tilted box keeps its rotated top-left corner in place (the same shift
  * textEditCommit applies after an edit).
+ *
+ * @param {{ before?: object }} [options] `before`: the box as it was before
+ *   the change; one that stood taller than its words only grows
  */
-export function refitTextboxToText(annotation, measure) {
+export function refitTextboxToText(annotation, measure, { before = null } = {}) {
   if (!annotation) return annotation;
-  const scaleX = Math.abs(Number(annotation.scaleX) || 1);
   const scaleY = Math.abs(Number(annotation.scaleY) || 1);
-  const width = (Number(annotation.width) || 0) * scaleX;
-  const height = (Number(annotation.height) || 0) * scaleY;
+  const layout = textboxTextLayout(annotation, measure);
+  const { width, height } = layout;
   if (!(width > 0)) return annotation;
   const needed = fittedTextBoxHeight({
-    text: annotation.text,
-    width,
-    height,
-    padY: TEXT_BOX_PADDING,
-    font: {
-      fontSize: Number(annotation.fontSize) || 16,
-      fontFamily: annotation.fontFamily || 'sans-serif',
-      fontWeight: annotation.fontWeight || 'normal',
-      fontStyle: annotation.fontStyle || 'normal',
-      // The text box renderer's line step: (lineHeight || 1.16) x 1.13.
-      lineHeight: (Number(annotation.lineHeight) || 1.16) * 1.13,
-      wrapWords: textWrapsWords(annotation),
-    },
-    measure,
+    ...layout,
+    growOnly: !!before && hasSpareHeight(textboxTextLayout(before, measure)),
   });
   if (needed == null) return annotation;
   const next = { ...annotation, height: needed / scaleY };
@@ -451,7 +543,8 @@ export function resolveTextStyleWrite({
   if (inDrag && !sameMark) return ignore;
   if (!target) {
     if (activeTool === 'select') return ignore;
-    const { supportsVerticalAlign: _ignored, ...defaults } = next || {};
+    // What the bar shows about a mark is not part of the tool's defaults.
+    const { canMoveUpDown: _room, alignMixed: _mixed, ...defaults } = next || {};
     return { action: 'defaults', defaults, dragRecord: nextRecord };
   }
   const fields = changed && typeof changed === 'object' ? changed : next;

@@ -77,28 +77,16 @@ test('only numeric size menus render an input and all annotation menus are mutua
   assert.match(appShell, /label="Counter series"/);
   assert.match(appShell, /label="Font"/);
   assert.match(appShell, /label="Font size"/);
-  // DELIBERATE ASSERTION CHANGE (2026-09-21, pass 7): board 12 replaces the
-  // "Text alignment" 3x3 grid dropdown with six buttons in two groups —
-  // horizontal and vertical — both visible on the formatting bar. There is no
-  // alignment MENU any more, so the two groups are asserted instead.
-  assert.match(appShell, /'alignLeft', 'left', 'Align left'/);
-  assert.match(appShell, /'alignTop', 'top', 'Align to the top'/);
-  // DELIBERATE ASSERTION CHANGE (2026-09-21, pass 7): three rich-text DROPDOWNS
-  // became two, because alignment is no longer a dropdown (board 12: six buttons
-  // on the bar). The rule this guards — a formatting control must not steal the
-  // Fabric text selection — still holds for all of them: the two dropdowns carry
-  // preserveFocus, and the buttons preventDefault on mousedown, which is asserted
-  // on the next line.
-  assert.ok((appShell.match(/preserveFocus/g) || []).length >= 2, 'rich-text dropdowns must preserve the active Fabric selection');
-  assert.match(appShell, /setTextAlign\?\.\(value\)/);
-  // DELIBERATE ASSERTION CHANGE (2026-09-22, pass 7 integration):
-  // bottomToolbarApi.richTextEditor?.api -> textFormatSource?.api. RULING: board
-  // 12 shows the formatting bar while the text box or callout tool is ARMED, not
-  // only while a box is open, so the bar reads ONE source that is either the live
-  // editor or the tool's own defaults (resolveTextFormatting in src/AppShell.jsx).
-  // The rule this line guards is untouched: a formatting button must preventDefault
-  // on mousedown so it cannot steal the Fabric text selection.
-  assert.match(appShell, /onMouseDown=\{\(e\) => \{ e\.preventDefault\(\); e\.stopPropagation\(\); \}\}\s*onClick=\{\(\) => textFormatSource\?\.api\?\.setTextAlign/);
+  // DELIBERATE ASSERTION CHANGE (KAL-1024, owner 2026-12-27: "polish ours
+  // without having to complicate things"): board 12's six alignment buttons are
+  // one button again, a menu of the nine spots, the same as over a selection.
+  // The rule this list guards still holds: it goes through the one exclusive
+  // layer, and no formatting control may steal the Fabric text selection, so
+  // all three rich-text dropdowns carry preserveFocus.
+  assert.match(appShell, /open=\{openAnnotationDropdown === 'text-align'\}/);
+  assert.match(appShell, /<TextAlignGrid\b/);
+  assert.doesNotMatch(appShell, /'Align left'|'Align to the top'/);
+  assert.ok((appShell.match(/preserveFocus/g) || []).length >= 3, 'rich-text dropdowns must preserve the active Fabric selection');
   assert.match(appShell, /bottomToolbarApi\?\.setShowAnnotationColorPicker\?\.\(false\);\s*setOpenAnnotationDropdown\(null\);/);
   assert.match(appShell, /if \(!openAnnotationDropdown\) return;[\s\S]*setShowFontColorPicker\(false\)[\s\S]*setShowAnnotationColorPicker/);
   assert.match(appShell, /if \(!bottomToolbarApi\?\.showAnnotationColorPicker\) return;[\s\S]*setOpenAnnotationDropdown\(null\)/);

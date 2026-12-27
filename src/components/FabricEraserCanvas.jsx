@@ -303,6 +303,7 @@ const getCalloutHitIds = ({
       fontWeight: callout.style?.bold ? 'bold' : 'normal',
       fontStyle: callout.style?.italic ? 'italic' : 'normal',
       textAlign: callout.style?.textAlign || 'left',
+      verticalAlign: callout.style?.verticalAlign,
       lineHeight: callout.style?.lineHeight || 1,
       calloutText: true,
     };

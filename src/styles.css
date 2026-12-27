@@ -4517,3 +4517,14 @@ html.survey-viewer-open #root {
     --rail-tab-pad-y: 7px;
   }
 }
+
+/* The gap above and below a callout's words, on the page and while typing
+   (calloutTextRowStyle in svgAnnotationRenderers.jsx): 6 as at the sides, or
+   half the spare height in a snug box. The words themselves never shrink. */
+[data-callout-row="top"]::before,
+[data-callout-row="top"]::after,
+[data-callout-row="bottom"]::before,
+[data-callout-row="bottom"]::after {
+  content: '';
+  flex: 0 1 6px;
+}

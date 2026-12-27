@@ -183,6 +183,8 @@ export function toFabricGroup(reactCallout, pageSize) {
     fontFamily: sanitizeFontFamily(style.fontFamily),
     // Respect author-specified alignment from imported PDFs.
     textAlign: style.textAlign || 'left',
+    // The live editor starts from this child, so it always says where the words sit.
+    verticalAlign: style.verticalAlign || 'middle',
     fontWeight: style.bold ? 'bold' : 'normal',
     // UX (2026-07-17): carry the remaining stored style flags into the edit
     // textbox. This child seeds TextEditOverlay's styleRef at edit entry, so
