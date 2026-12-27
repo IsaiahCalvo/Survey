@@ -581,6 +581,58 @@ first, in all three repos.
 | Fill in a PDF's form fields (KAL-1001) | On the page itself | Built | Built. Page thumbnails, share links and the phone app don't show what was typed yet. | None: a Plot page is not a PDF form |
 | Template page: lined, grid, dots (KAL-1001) | A page's menu in the Pages panel: "Template page below" | Built | Built. The phone app shows the page without its lines. | None: a new Plot page is a sheet with its title block |
 
+### The sizes of the bars and rails
+
+Owner, 2026-12-27 (KAL-1023): the bars and rails of a document are the same
+size in all three apps, on a computer. Nobody types these numbers by hand.
+`scripts/build-suite-tokens.mjs` in Survey turns this table into
+`--kv-size-<name>` in `suite-tokens.css`, and Walkthru and Plot copy that
+file. A new shared size is added here first.
+
+| Name | What | Size |
+| --- | --- | --- |
+| `tab-strip` | The tab strip across the top, with a 1px line under it | 32px |
+| `tab-text` | The words on a tab | 13px |
+| `tool-bar` | The tool bar and each settings row under it, line included | 36px |
+| `tool-bar-pad` | From the window's edge to the first button in the bar | 10px |
+| `tool-button` | A button in the bar, square | 28px |
+| `tool-icon` | Its icon | 16px |
+| `tool-gap` | Between two buttons in the bar | 6px |
+| `corner` | The corners of a bar or rail button | 6px |
+| `rail` | The left and right rails, with the 1px line on the page's side | 48px |
+| `rail-pad` | Round the rail's buttons | 8px |
+| `rail-item` | A rail button's height. It is as wide as the pad leaves | 40px |
+| `rail-gap` | Between two rail buttons | 4px |
+| `rail-icon` | A rail button's icon | 18px |
+| `rail-foot-button` | History, at the left rail's foot, with a `tool-icon` in it | 28px |
+| `rail-foot-gap` | Over History, and between History and your picture | 10px |
+| `rail-foot-pad` | Under your picture | 8px |
+| `rail-picture` | Your picture | 24px |
+| `rail-small` | The View and Full screen buttons at the right rail's foot | 24px |
+| `rail-small-icon` | Their icon | 14px |
+
+- No lines between groups in a rail, but the one over History.
+- A panel that opens moves no icon in its rail. Your picture stays put too;
+  only History goes to the panel's right end.
+- Undo and Redo draw at 14px: their arrowheads are solid, so they look level
+  with the 16px icons.
+
+### Icons come from one file
+
+Survey's `scripts/build-suite-icons.mjs` draws every icon in `src/Icons.jsx`
+into `src/utils/suiteIcons.js`, one export each (`iconPan`). Walkthru
+(`apps/web/src/vendor/survey-look/`) and Plot (`src/vendor/survey-feel/`)
+carry that file byte for byte and draw the icons they share from it. Never
+type a shared icon's path into Walkthru or Plot. Change it in Survey, run the
+script, copy the file.
+
+### Pan and Select
+
+The same two tools in every app: the closed hand is **Pan** (M), the round
+arrow is **Rectangle Select** (V). Space held down pans from any tool, with
+the open hand cursor, then the closed hand while it drags. Rectangle Select
+has the plain arrow cursor over the page.
+
 ### The Share menu
 
 One order in all three apps (KAL-1001), a thin line between the groups. An app

@@ -87,3 +87,39 @@ test("Survey's motion times are the suite's", () => {
     assert.equal(root.get(name), value, `--motion-${name}`);
   }
 });
+
+// The bars and rails (SUITE-RULES "The sizes of the bars and rails", KAL-1023).
+// Survey keeps its own names; Walkthru and Plot read the --kv-size-* ones.
+test("Survey's bar and rail sizes are the suite's", () => {
+  const size = Object.fromEntries(suite.sizes.map(({ name, value }) => [name, parseInt(value, 10)]));
+  const read = (path) => readFileSync(new URL(`../src/${path}`, import.meta.url), 'utf8');
+  const css = read('styles.css');
+  const shared = read('viewerShared.js');
+  const sidebar = read('PDFSidebar.jsx');
+  const shell = read('AppShell.jsx');
+  const px = (text, name) => Number(new RegExp(`^\\s*${name}: (\\d+)px;`, 'm').exec(text)?.[1]);
+  const constant = (text, name) => Number(new RegExp(`const ${name} = (\\d+);`).exec(text)?.[1]);
+
+  assert.equal(px(css, '--chrome-bar-h'), size['tool-bar']);
+  assert.equal(px(css, '--chrome-control-h'), size['tool-button']);
+  assert.equal(px(css, '--chrome-control-w'), size['tool-button']);
+  assert.equal(px(css, '--chrome-tool-gap'), size['tool-gap']);
+  assert.equal(constant(shared, 'CHROME_GLYPH'), size['tool-icon']);
+  assert.equal(constant(shared, 'RAIL_GLYPH'), size['rail-icon']);
+  assert.equal(constant(shared, 'RAIL_CONTROL'), size['rail-small']);
+  assert.equal(constant(shared, 'RAIL_FOOT_BUTTON'), size['rail-foot-button']);
+  assert.equal(constant(sidebar, 'LEFT_RAIL_W'), size.rail);
+  assert.equal(constant(read('TabBar.jsx'), 'TAB_HEIGHT'), size['tab-strip']);
+  assert.match(read('TabBar.jsx'), new RegExp(`fontSize: '${size['tab-text']}px'`));
+  assert.ok(shell.includes(`padding: '0 ${size['tool-bar-pad']}px'`));
+
+  // With a panel open the band is a line, the picture and its pad twice over;
+  // the rail keeps what the taller stack took, so no icon moves.
+  const pad = size['rail-foot-pad'];
+  const gap = size['rail-foot-gap'];
+  const face = size['rail-picture'];
+  const band = 1 + pad + face + pad;
+  assert.ok(sidebar.includes(`padding: '${gap}px 6px ${pad}px'`));
+  assert.equal(constant(sidebar, 'RAIL_FOOT_KEEPS'), 1 + gap + size['rail-foot-button'] + gap + face + pad - band);
+  assert.equal(constant(sidebar, 'RAIL_FOOT_KEEPS_NO_HISTORY'), 1 + gap + face + pad - band);
+});

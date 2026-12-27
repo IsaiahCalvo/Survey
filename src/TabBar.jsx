@@ -224,7 +224,7 @@ function TabItem({
           ? 'background 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease'
           : [sortableStyle.transition, 'background 0.15s ease', 'border-color 0.15s ease', 'box-shadow 0.15s ease'].filter(Boolean).join(', '),
         fontFamily: FONT_FAMILY,
-        fontSize: '12px',
+        fontSize: '13px',
         color: isActive ? TAB_TEXT_ACTIVE : TAB_TEXT,
         zIndex: isDragging ? 5 : undefined,
         boxShadow: 'none',
