@@ -63,7 +63,7 @@ export default function CategoryTypesRow({ category, types = [], phone = false, 
           }}
           onBlur={commit}
           style={{
-            flex: '1 1 120px', minWidth: 100, height: phone ? 36 : 24, fontSize: phone ? 16 : 12,
+            flex: '1 1 120px', minWidth: 100, height: phone ? 36 : 24, fontFamily: 'inherit', fontSize: phone ? 16 : 12,
             border: 0, borderBottom: '1px dashed var(--rule)', background: 'transparent',
             color: 'inherit', outline: 'none', padding: '0 2px',
           }}
