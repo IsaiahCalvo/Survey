@@ -95,12 +95,14 @@ async function pagesAsShown(records, bytes) {
     import('../services/contentHash.js'),
   ]);
   const { PDFDocument } = await import('pdf-lib');
-  const base = await PDFDocument.load(bytes, { ignoreEncryption: true, updateMetadata: false });
+  const { plainPdfBytes } = await import('../utils/plainPdf.js');
+  const plain = await plainPdfBytes(bytes);
+  const base = await PDFDocument.load(plain, { updateMetadata: false });
   const baseCount = base.getPageCount();
   if (!pageRecordsFitBase(records, await computeContentSha256(bytes), baseCount)) return bytes;
   const { pages } = normalizePageRecords(records);
   if (isIdentityPageRecords(pages, baseCount)) return bytes;
-  const buffer = () => new Uint8Array(bytes).slice().buffer;
+  const buffer = () => new Uint8Array(plain).slice().buffer;
   const { operations } = pageRecordsToOperations(pages, baseCount);
   const steps = operations.map((step) => (step.type === 'restore' && !step.entry?.blank ? { ...step, baseBytes: buffer() } : step));
   const { mutatePdfPagesOffThread } = await import('../utils/pdfPageMutationOffThread.js');
@@ -138,13 +140,14 @@ async function withSharedBookmarks(doc, records, storedBytes, bytes) {
   doc.getMap(META_MAP).forEach((value, key) => { if (isSidebarMetaKey(key)) entries[key] = value; });
   if (!Object.keys(entries).length) return bytes;
   const { PDFDocument } = await import('pdf-lib');
-  const pageCount = (await PDFDocument.load(storedBytes, { ignoreEncryption: true, updateMetadata: false })).getPageCount();
+  const { plainPdfBytes } = await import('../utils/plainPdf.js');
+  const pageCount = (await PDFDocument.load(await plainPdfBytes(storedBytes), { updateMetadata: false })).getPageCount();
   const sha = await computeContentSha256(storedBytes);
   const pages = records && pageRecordsFitBase(records, sha, pageCount) ? normalizePageRecords(records).pages : Array.from({ length: pageCount }, (_, index) => ({ src: index + 1, rot: 0 }));
   const shared = readSharedSidebar(entries, commentSheetKeys(pages, sha));
   if (!shared) return bytes;
   const { withBookmarkOutline } = await import('../utils/pdfOutline.js');
-  return withBookmarkOutline(bytes, shared.bookmarks);
+  return withBookmarkOutline(await plainPdfBytes(bytes), shared.bookmarks);
 }
 
 /** The same from a copy of the marks already read (`doc` is changed, never written back). */
@@ -206,10 +209,12 @@ async function withDrawnMarksFrom(doc, documentId, storedBytes, { authorNameFor 
   const deletedPdfAnnotations = store.docToDeletedPdfAnnotations(doc);
   if (!count && !markerCount && !deletedPdfAnnotations.length && !mirrored) return bytes;
   const { savePDFWithAnnotationsPdfLib } = await import('../utils/pdfAnnotationsPdfLib.js');
+  const { plainPdfBytes } = await import('../utils/plainPdf.js');
+  const plain = await plainPdfBytes(bytes);
   const out = await savePDFWithAnnotationsPdfLib(
-    new Blob([bytes], { type: 'application/pdf' }),
+    new Blob([plain], { type: 'application/pdf' }),
     byPage,
-    await pageSizesOf(bytes),
+    await pageSizesOf(plain),
     null,
     {
       returnBytes: true,

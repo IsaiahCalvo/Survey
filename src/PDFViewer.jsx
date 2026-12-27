@@ -16238,12 +16238,13 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
   // A cloud document's pdfFile is only metadata (filePath, no bytes), so
   // download it first; a local File or a page-edited file passes through.
   const getExportSourcePdf = useCallback(async () => {
-    const file = await (async () => {
+    const { plainPdfFile } = await import('./utils/plainPdf.js');
+    const file = await plainPdfFile(await (async () => {
       const source = (await flushPageOperations()) || pdfFile;
       if (typeof source?.arrayBuffer === 'function') return source;
       const bytes = await readPageMutationPdfBytes(source);
       return new File([bytes], source?.name || 'document.pdf', { type: 'application/pdf' });
-    })();
+    })());
     // Pages as records: the stored PDF is the base; the PDF that leaves the
     // app is built from it and the page list, off the main thread.
     const loaded = pageRecordsRef.current.inUse ? pageRecordsBase() : null;

@@ -10,6 +10,7 @@
 //     Project by the devices on it, also when it came the other way or now is
 //     a Plot sheet. An unchanged drawing is reused, a changed one becomes the
 //     new version of its file, and only a new one is added.
+import { plainPdfBytes } from '../utils/plainPdf.js';
 import { pdfPageDrawings, sameDrawing } from './jobSheets.js';
 import { pdfName } from './walkthruHandoffRun.js';
 
@@ -66,7 +67,7 @@ export function walkFromJobFile(walk, manifest, download, loadPdfLib = () => imp
       for (const file of drawing.files) {
         const { data, error } = await download(file);
         if (error || !data) return { data: null, error: error || { message: 'no file' } };
-        const page = await PDFDocument.load(await bytesOf(data), { ignoreEncryption: true, updateMetadata: false });
+        const page = await PDFDocument.load(await plainPdfBytes(await bytesOf(data)), { updateMetadata: false });
         for (const copied of await out.copyPages(page, page.getPageIndices())) out.addPage(copied);
       }
       return { data: pdfBlob(await out.save()), error: null };
@@ -107,7 +108,7 @@ function homesOf(nodes, files) {
 
 async function splitPages(blob, loadPdfLib) {
   const { PDFDocument } = await loadPdfLib();
-  const doc = await PDFDocument.load(await bytesOf(blob), { ignoreEncryption: true, updateMetadata: false });
+  const doc = await PDFDocument.load(await plainPdfBytes(await bytesOf(blob)), { updateMetadata: false });
   return Promise.all(doc.getPageIndices().map(async (index) => {
     const out = await PDFDocument.create({ updateMetadata: false });
     const [page] = await out.copyPages(doc, [index]);

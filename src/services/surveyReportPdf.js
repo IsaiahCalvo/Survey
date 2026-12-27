@@ -38,7 +38,7 @@ export async function buildSurveyReportPdf(PDFLib, input) {
   let planPdf = null;
   if (input?.sourcePdfBytes) {
     try {
-      planPdf = await PDFDocument.load(input.sourcePdfBytes, { ignoreEncryption: true, updateMetadata: false });
+      planPdf = await PDFDocument.load(await (await import('../utils/plainPdf.js')).plainPdfBytes(input.sourcePdfBytes), { updateMetadata: false });
     } catch (err) {
       console.warn('[survey report] plan crops left out: the plan PDF could not be read', err?.message || err);
     }
