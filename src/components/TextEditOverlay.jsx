@@ -62,6 +62,8 @@ import {
   textEditMarkRect,
   visibleAreaInHost,
 } from '../utils/pageAnchoredControls.js';
+import { hasTextAlignRoom, textAlignColumn, textAlignRow } from '../utils/textAlignGrid.js';
+import { calloutRowInset } from '../utils/selectedTextFormatting.js';
 import { useTooltip } from './Tooltip';
 import { isTypingTarget } from '../utils/typingTarget.js';
 
@@ -341,7 +343,7 @@ export default function TextEditOverlay({
         underline: Boolean(newTextStyle?.underline),
         linethrough: Boolean(newTextStyle?.strike),
         textAlign: newTextStyle?.textAlign || 'left',
-        verticalAlign: 'top',
+        verticalAlign: newTextStyle?.verticalAlign || 'top',
         lineHeight: 1.16,
         // Plan 15-04 parity: new text's intended look — the SVG preview and
         // the committed annotation both use these.
@@ -361,7 +363,7 @@ export default function TextEditOverlay({
         underline: !!src.underline,
         linethrough: !!src.linethrough,
         textAlign: src.textAlign || 'left',
-        verticalAlign: src.verticalAlign || 'top',
+        verticalAlign: src.verticalAlign || (isCallout ? 'middle' : 'top'),
         lineHeight: Number(src.lineHeight) || 1.16,
         fill: (typeof src.fill === 'string' && src.fill !== 'rgba(0,0,0,0)') ? src.fill : '#1e293b',
         stroke: src.stroke,
@@ -558,12 +560,13 @@ export default function TextEditOverlay({
     // `meta` is the colour picker's drag phase (CompactColorPicker): a
     // callout's text colour drag previews per frame and records one undo step
     // on release (PDFViewer handleCalloutTextStyleChange).
-    const applyStyle = (key, val, meta) => {
+    const applyStyle = (key, val, meta) => applyStyles({ [key]: val }, meta);
+    const applyStyles = (changes, meta) => {
       if (committedRef.current) return;
-      styleRef.current = { ...styleRef.current, [key]: val };
+      styleRef.current = { ...styleRef.current, ...changes };
       if (isCallout && typeof onCalloutTextStyleChange === 'function') {
-        const patch = calloutStylePatch(key, val);
-        if (patch) onCalloutTextStyleChange(reactCalloutId, patch, meta);
+        const patch = Object.assign({}, ...Object.entries(changes).map(([key, val]) => calloutStylePatch(key, val)));
+        if (Object.keys(patch).length) onCalloutTextStyleChange(reactCalloutId, patch, meta);
       }
       forceRender((n) => n + 1);
       // Style changes reflow the text — re-measure + rebroadcast after paint.
@@ -587,7 +590,11 @@ export default function TextEditOverlay({
       toggleStrike: () => applyStyle('linethrough', !styleRef.current.linethrough),
       setFontSize: (n) => applyStyle('fontSize', Math.max(6, Math.min(200, Math.round(Number(n) || 16)))),
       setTextAlign: (a, meta) => applyStyle('textAlign', ['left', 'center', 'right', 'justify'].includes(a) ? a : 'left', meta),
-      setVerticalAlign: (v, meta) => applyStyle('verticalAlign', ['top', 'middle', 'bottom'].includes(v) ? v : 'top', meta),
+      setVerticalAlign: (v, meta) => applyStyle('verticalAlign', textAlignRow(v), meta),
+      // Both at once (KAL-1024): one pick, one undo step.
+      setAlign: ({ textAlign, verticalAlign }, meta) => applyStyles({
+        textAlign: textAlignColumn(textAlign), verticalAlign: textAlignRow(verticalAlign),
+      }, meta),
       // Single-name fonts only (fabric/CSS measurement contract, CLAUDE.md).
       setFontFamily: (f) => applyStyle('fontFamily', typeof f === 'string' && f.length > 0 && !f.includes(',') ? f : 'Arial'),
       // #rrggbb, or rgba() when the text colour carries an opacity
@@ -610,9 +617,11 @@ export default function TextEditOverlay({
         verticalAlign: s.verticalAlign || 'top',
         fontFamily: s.fontFamily || 'Arial',
         fontColor: s.fill,
-        // Callout text is always vertically centred (buildCalloutTextContentStyle),
-        // so the bar hides top / middle / bottom for it.
-        supportsVerticalAlign: !isCallout,
+        // A box that hugs its words has nowhere to move them: the alignment
+        // card dims its other rows (KAL-1024).
+        canMoveUpDown: hasTextAlignRoom({
+          outerHeight: liveOuterHRef.current, textHeight: lastInnerHeightRef.current, pad: isCallout ? calloutRowInset(s.fontSize) : padY,
+        }),
       },
     });
   }, [onRichTextEditorChange, onCalloutTextStyleChange, isCallout, reactCalloutId, broadcastLiveBounds]);
@@ -1166,6 +1175,7 @@ export default function TextEditOverlay({
       innerWidth: innerW,
       boxHeightWithDescenders: outerH + descender,
       textAlign: s.textAlign,
+      verticalAlign: s.verticalAlign,
       fontSize: s.fontSize,
       fontFamily: s.fontFamily,
       // UX (2026-07-17): pass the style flags through so the editor shows
@@ -1276,6 +1286,7 @@ export default function TextEditOverlay({
           }}
         >
           <div
+            data-callout-row={isCallout ? s.verticalAlign || 'middle' : undefined}
             style={{
               position: 'absolute',
               left: pad,

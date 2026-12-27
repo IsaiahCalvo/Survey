@@ -60,7 +60,7 @@ test('a stable (rollout) flag with its migration; the quick bar and viewer are w
 test('KAL-971: the desktop bar stays beside an open side panel, and folds the answers when they do not fit', () => {
   const src = readFileSync(new URL('../src/components/SelectionQuickBar.jsx', import.meta.url), 'utf8');
   assert.match(src, /const clear = phoneNow \? area : besideSidePanels\(area\);/);
-  assert.match(src, /document\.querySelectorAll\('\[data-viewer-occluder="side"\]'\)/);
+  assert.match(src, /document\.querySelectorAll\('\[data-viewer-occluder="side"\], \.props-panel'\)/);
   // A bar that cannot fit still shows, over the panel, rather than vanish.
   assert.match(src, /const bounds = bar\.offsetWidth > clearWidth \? area : clear;/);
   // It is placed again when a panel opens or closes with the pick unchanged.

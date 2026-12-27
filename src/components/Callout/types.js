@@ -185,6 +185,7 @@ export const calloutLineStyleFromDash = (dash, strokeWidth) => {
  * @property {boolean} underline
  * @property {boolean} strikethrough
  * @property {'left'|'center'|'right'} textAlign
+ * @property {'top'|'middle'|'bottom'} [verticalAlign] - missing = middle
  */
 
 /**

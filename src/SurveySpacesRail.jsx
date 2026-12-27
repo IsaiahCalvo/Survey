@@ -2663,6 +2663,8 @@ const SurveySpacesRail = ({
                 display: 'flex',
                 flexDirection: 'column',
                 background: 'var(--panel-bg)',
+                // The rail's edge, as the left rail's.
+                borderLeft: '1px solid var(--border)',
                 pointerEvents: 'none'
               }}>
                 <div role="toolbar" aria-label="Survey panel" aria-orientation="vertical" style={{
@@ -2754,9 +2756,7 @@ const SurveySpacesRail = ({
                 width: mobileMode ? '100%' : '320px',
                 background: 'var(--panel-bg)',
                 borderLeft: mobileMode ? 'none' : '1px solid var(--border)',
-                // Desktop: a hairline against the Survey rail beside it, as the
-                // left panel has against the left rail.
-                borderRight: mobileMode ? undefined : '1px solid var(--border)',
+                // Desktop: the hairline between the two is the Survey rail's own.
                 boxSizing: mobileMode ? undefined : 'border-box',
                 zIndex: mobileMode ? 6500 : 1,
                 // Desktop: drawn while open, and for the 0.2s it slides back

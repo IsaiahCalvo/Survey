@@ -580,6 +580,75 @@ first, in all three repos.
 | Library of saved marks (KAL-1001) | Left rail, after Layers | Built | Built, with no Project tab. Text highlights and links can't be saved. | Blocks and Typicals do that job |
 | Fill in a PDF's form fields (KAL-1001) | On the page itself | Built | Built. Page thumbnails, share links and the phone app don't show what was typed yet. | None: a Plot page is not a PDF form |
 | Template page: lined, grid, dots (KAL-1001) | A page's menu in the Pages panel: "Template page below" | Built | Built. The phone app shows the page without its lines. | None: a new Plot page is a sheet with its title block |
+| Text alignment, across and up and down (KAL-1024) | One button with nine dots, in the bar over a picked Text box or Callout, while you type, and in the text tool's settings. It opens a card of nine spots. On a phone: two rows, Align and Vertical. | Built (`TextAlignGrid.jsx`, the source) | Built: Survey's own card | Built (`src/shell/text-align-card.ts`), and in the Properties panel |
+
+### The sizes of the bars and rails
+
+Owner, 2026-12-27 (KAL-1023): the bars and rails of a document are the same
+size in all three apps, on a computer. Nobody types these numbers by hand.
+`scripts/build-suite-tokens.mjs` in Survey turns this table into
+`--kv-size-<name>` in `suite-tokens.css`, and Walkthru and Plot copy that
+file. A new shared size is added here first.
+
+| Name | What | Size |
+| --- | --- | --- |
+| `tab-strip` | The tab strip across the top, with a 1px line under it | 32px |
+| `tab-text` | The words on a tab | 13px |
+| `tool-bar` | The tool bar and each settings row under it, line included | 36px |
+| `tool-bar-pad` | From the window's edge to the first button in the bar | 10px |
+| `tool-button` | A button in the bar, square | 28px |
+| `tool-icon` | Its icon | 16px |
+| `tool-gap` | Between two buttons in the bar | 6px |
+| `corner` | The corners of a bar or rail button | 6px |
+| `rail` | The left and right rails, with the 1px line on the page's side | 48px |
+| `rail-pad` | Round the rail's buttons | 8px |
+| `rail-item` | A rail button's height. It is as wide as the pad leaves | 40px |
+| `rail-gap` | Between two rail buttons | 4px |
+| `rail-icon` | A rail button's icon | 18px |
+| `rail-foot-button` | History, at the left rail's foot, with a `tool-icon` in it | 28px |
+| `rail-foot-gap` | Over History, and between History and your picture | 10px |
+| `rail-foot-pad` | Under your picture | 8px |
+| `rail-picture` | Your picture | 24px |
+| `rail-small` | The View and Full screen buttons at the right rail's foot | 24px |
+| `rail-small-icon` | Their icon | 14px |
+
+- No lines between groups in a rail, but the one over History.
+- A panel that opens moves no icon in its rail. Your picture stays put too;
+  only History goes to the panel's right end.
+- Undo and Redo draw at 14px: their arrowheads are solid, so they look level
+  with the 16px icons.
+
+### The bar over a picked mark
+
+Its icons are 16px and its line samples 18px (18 and 20 under a finger), and
+the bar is 36px tall.
+
+### Text alignment
+
+- A Text box with no saved choice starts at the top left. A new
+  Callout's words start in the middle. Walkthru's and Plot's older Callouts
+  with no saved choice stay at the top, where they have always been drawn.
+- Words at the top or the bottom keep 6 from the border, as at the sides. In a
+  box too snug for that, the gap is even above and below.
+- A box that fits its words has nowhere to move them, so the card dims the
+  other two rows. A pick is one undo step and never changes the box's size.
+- The screen, the typing box, the print and the exported PDF agree.
+
+### Icons come from one file
+
+Survey's `scripts/build-suite-icons.mjs` draws every icon in `src/Icons.jsx`
+into `src/utils/suiteIcons.js`, one export each (`iconPan`). Walkthru
+(`apps/web/src/vendor/survey-look/`) and Plot (`src/vendor/survey-feel/`)
+carry that file byte for byte and draw the icons they share from it. Never
+type a shared icon's path into Walkthru or Plot. Change it in Survey, run the
+script, copy the file.
+
+### Pan and Select
+
+The same two tools in every app: the closed hand is **Pan** (M), the round
+arrow is **Rectangle Select** (V). Space held down pans from any tool, with
+the open hand cursor, then the closed hand while it drags. Rectangle Select
+has the plain arrow cursor over the page.
 
 ### The Share menu
 
@@ -652,6 +721,7 @@ same round. Survey's icon wins unless another app's is clearly better.
 | Share (with Export) | Lucide `share-2`: three dots joined by two lines | Nightly | Built | `share` in `src/shell/icons.ts` |
 | Expand menu: open the picked thing's full panel on the right | A box with a column of three short lines on its right. The word is "Expand menu" | `expandMenu` in `src/Icons.jsx`, on the selection quick bar and the marker tap card | `ExpandMenuIcon` in `popup-header.tsx`, on the Node pop-up (opens the Node's side panel) | `expandMenu` in `src/shell/icons.ts`, at the end of the selection bar while the panel is shut. The strip's Properties button is `panelRight` |
 | Toolbars | A window with its bar at the top | `ToolbarsGlyph` in `src/components/ToolbarsMenu.jsx` | Survey's own | `toolbars` in `src/shell/icons.ts` |
+| Text alignment | Nine dots, with the spot in force in the accent (none when the picked marks differ) | `TextAlignGlyph` in `src/components/TextAlignGrid.jsx` | Survey's own | `src/shell/text-align-card.ts` |
 | Pages | An open book | `pages` in `src/Icons.jsx` | Survey's own | `pages` in `src/shell/icons.ts` |
 | Get the desktop app | Lucide `monitor-down`: a screen with an arrow down | `monitorDown` in `src/Icons.jsx` | `monitorDown` in `home-icons.tsx` | `sMonitorDown` in `src/shell/icons.ts` |
 | Send to Survey, Send to Walkthru, Send to Plot | The app it goes to: Lucide `clipboard-check` (Survey), `footprints` (Walkthru), `drafting-compass` (Plot) | Words only where its menus show no icons | `walkthrough-card-menu.tsx` (Home card menu), `share-menu-icons.tsx` (Share menu) | To change: Send to Survey and Send to Walkthru in `src/shell/head-menus.ts` still use `share` |

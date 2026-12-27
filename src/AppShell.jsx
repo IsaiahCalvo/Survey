@@ -58,6 +58,9 @@ import QuietLoading, { openingLabel } from './components/QuietLoading';
 import ToastHost from './components/ToastHost';
 import AnnotationSizeControl, { ANNOTATION_SIZE_PRESETS } from './components/AnnotationSizeControl';
 import AnnotationDropdown from './components/AnnotationDropdown';
+import TextAlignGrid, { TextAlignGlyph } from './components/TextAlignGrid.jsx';
+import { textAlignButtonLabel } from './utils/textAlignGrid.js';
+import { lastInputWasKeyboard } from './utils/keyboardModality.js';
 import { StrokeSample } from './components/StrokeStyleCards';
 import { QuickColourDots, QuickPaintSwatch } from './components/QuickStyleControls';
 import { isPaintSelectionMixed } from './utils/paintSelectionMixed.js';
@@ -578,14 +581,12 @@ const resolveTextFormatting = (api) => {
       toggleStrike: toggle('strike'),
       setTextAlign: (value) => patch({ textAlign: value }),
       setVerticalAlign: (value) => patch({ verticalAlign: value }),
+      // Both at once: one pick, one undo step.
+      setAlign: ({ textAlign, verticalAlign }) => patch({ textAlign, verticalAlign }),
     },
   };
 };
 
-/* Owner Test 41 (2026-10-04): a folded alignment pill shows its group's
-   current choice, so the bar still says how the text is aligned. */
-const TEXT_ALIGN_GLYPH = Object.freeze({ left: 'alignLeft', center: 'alignCenter', right: 'alignRight' });
-const TEXT_VALIGN_GLYPH = Object.freeze({ top: 'alignTop', middle: 'alignMiddle', bottom: 'alignBottom' });
 // The four LINE STYLES and their drawings live in utils/lineStyleOptions.js,
 // shared with the selection quick bar's Line popover.
 
@@ -1043,7 +1044,7 @@ export default function App({ devPreviewReturnTab = null }) {
   // carries (PDFSidebar.jsx). Applied here, at the one place all three Fit call
   // sites share, so the menu rows and the right-edge strip cannot pick it up
   // later either.
-  // A pressed B / I / U / S or alignment toggle (see the text format row): the
+  // A pressed B / I / U / S toggle (see the text format row): the
   // phone's filled segment, a --surface-3 plate under --text-1 ink. The plate
   // is a background IMAGE because states.css section 5 wipes every chrome
   // glyph button's background-COLOR on hover and press (!important), which
@@ -3199,15 +3200,12 @@ export default function App({ devPreviewReturnTab = null }) {
   const textFormatRowLeft = toolbarPlan.textRowLeft
     ?? ((toolbarPlan.formatUsableLeft ?? 0) + 10 + TEXT_ROW_CAPTION_ROOM);
   // Owner Test 41 (2026-10-04): how far row 3 has given ground in a narrow row
-  // (tighter gutters, folded alignment / style groups, a shorter font pill).
+  // (tighter gutters, a shorter font pill, a folded style group).
   const textRowLookNow = textRowLook(toolbarPlan.textRowStep || 'full');
   // A row-3 toggle group, or — folded — one compact pill showing `glyph`
   // whose card holds the very same toggle buttons (same look, same
-  // keep-the-caret mousedown). A pick in a one-of-three group (alignment)
-  // closes the card; B / I / U / S stay open so several can be set at once.
-  // `buttons` false (no vertical alignment for callout text) draws nothing.
-  const renderTextRowFold = (folded, menuKey, label, glyph, glyphSize, closeOnPick, buttons) => {
-    if (!buttons) return null;
+  // keep-the-caret mousedown). It stays open so several can be set at once.
+  const renderTextRowFold = (folded, menuKey, label, glyph, glyphSize, buttons) => {
     if (!folded) return buttons;
     return (
       <AnnotationDropdown
@@ -3228,7 +3226,6 @@ export default function App({ devPreviewReturnTab = null }) {
           role="toolbar"
           aria-label={label}
           style={{ display: 'flex', alignItems: 'center', gap: '4px' }}
-          onClick={closeOnPick ? () => setDropdownOpen(menuKey, false) : undefined}
         >
           {buttons}
         </div>
@@ -5345,7 +5342,6 @@ export default function App({ devPreviewReturnTab = null }) {
                      and rules the way row 2 does. */
                   <div data-rich-text-toolbar ref={setTextBarEl}
                     data-text-row-step={textRowLookNow.step}
-                    data-text-row-valign={bottomToolbarApi?.textVerticalAlignSupported !== false ? 'true' : 'false'}
                     style={{
                       height: '100%', marginLeft: textRowLookNow.caption ? `${TEXT_ROW_CAPTION_ROOM}px` : 0, cursor: 'default', display: 'flex', alignItems: 'center', justifyContent: 'flex-start', gap: 'var(--chrome-row-gap)', boxSizing: 'border-box',
                       ...(textRowLookNow.tight ? {
@@ -5355,8 +5351,8 @@ export default function App({ devPreviewReturnTab = null }) {
                     }}
                   >
                     {/* PASS 7 (board 12): the order is colour, then font and
-                        size, then B / I / U / S, then the two alignments —
-                        appearance, then shape, then position, each pair behind
+                        size, then B / I / U / S, then the alignment —
+                        appearance, then shape, then position, each behind
                         its own rule. */}
                     {/* PASS 7 (board 12): the text colour is the SAME cluster the
                         drawing tools show - three preset discs and the rainbow
@@ -5538,7 +5534,7 @@ export default function App({ devPreviewReturnTab = null }) {
                         can fold into ONE pill whose card holds the very same
                         toggles (renderTextRowFold; the order they fold in is
                         TEXT_ROW_STEPS). */}
-                    {renderTextRowFold(textRowLookNow.foldStyle, 'text-style', 'Text style', 'formatBold', 13, false, [
+                    {renderTextRowFold(textRowLookNow.foldStyle, 'text-style', 'Text style', 'formatBold', 13, [
                       ['formatBold', 'bold', 'toggleBold', 'Bold'],
                       ['formatItalic', 'italic', 'toggleItalic', 'Italic'],
                       ['formatUnderline', 'underline', 'toggleUnderline', 'Underline'],
@@ -5573,62 +5569,43 @@ export default function App({ devPreviewReturnTab = null }) {
                         </button>
                       );
                     }))}
-                    {/* PASS 7 (board 12, owner ruling): alignment is SIX
-                        buttons in two groups — left / centre / right, then top /
-                        middle / bottom — behind their own rules. It used to be
-                        one 3x3 dot grid behind a dropdown, which meant the bar
-                        never showed how the text was aligned and setting one
-                        axis meant re-picking the other. Both axes are now
-                        visible and independent. */}
+                    {/* KAL-1024 (owner 2026-12-27, replacing board 12's six
+                        buttons): alignment is ONE button that draws the nine
+                        spots with the current one lit, the same button and the
+                        same card as on the bar over a selection. */}
                     <div className="chrome-divider" />
-                    {renderTextRowFold(textRowLookNow.foldAlign, 'text-align', 'Text alignment', TEXT_ALIGN_GLYPH[textFormatSource?.state?.textAlign] || 'alignLeft', 14, true, [
-                      ['alignLeft', 'left', 'Align left'],
-                      /* US spelling, app-wide ruling (owner 2026-09-22): the UI
-                         says "Color" and "center", never the British form. */
-                      ['alignCenter', 'center', 'Align center'],
-                      ['alignRight', 'right', 'Align right'],
-                    ].map(([iconName, value, title]) => {
-                      const on = (textFormatSource?.state?.textAlign || 'left') === value;
-                      return (
-                        <button
-                          key={value}
-                          className="chrome-text-toggle"
-                          onMouseDown={(e) => { e.preventDefault(); e.stopPropagation(); }}
-                          onClick={() => textFormatSource?.api?.setTextAlign?.(value)}
-                          style={textToggleStyle(on)}
-                          {...chromeTip(title, 'below')}
-                          aria-label={title}
-                          aria-pressed={on}
-                        >
-                          <Icon name={iconName} size={14} color="currentColor" />
-                        </button>
-                      );
-                    }))}
-                    {/* Review 2026-09-23: hidden for callout text, which is
-                        always vertically centred (PDFViewer
-                        textVerticalAlignSupported). */}
-                    {bottomToolbarApi?.textVerticalAlignSupported !== false && <div className="chrome-divider" />}
-                    {renderTextRowFold(textRowLookNow.foldVertical, 'text-valign', 'Vertical alignment', TEXT_VALIGN_GLYPH[textFormatSource?.state?.verticalAlign] || 'alignTop', 14, true, bottomToolbarApi?.textVerticalAlignSupported !== false && [
-                      ['alignTop', 'top', 'Align to the top'],
-                      ['alignMiddle', 'middle', 'Align to the middle'],
-                      ['alignBottom', 'bottom', 'Align to the bottom'],
-                    ].map(([iconName, value, title]) => {
-                      const on = (textFormatSource?.state?.verticalAlign || 'top') === value;
-                      return (
-                        <button
-                          key={value}
-                          className="chrome-text-toggle"
-                          onMouseDown={(e) => { e.preventDefault(); e.stopPropagation(); }}
-                          onClick={() => textFormatSource?.api?.setVerticalAlign?.(value)}
-                          style={textToggleStyle(on)}
-                          {...chromeTip(title, 'below')}
-                          aria-label={title}
-                          aria-pressed={on}
-                        >
-                          <Icon name={iconName} size={14} color="currentColor" />
-                        </button>
-                      );
-                    }))}
+                    <AnnotationDropdown
+                      open={openAnnotationDropdown === 'text-align'}
+                      onOpenChange={(next) => setDropdownOpen('text-align', next)}
+                      label={textAlignButtonLabel(textFormatSource?.state?.textAlign, textFormatSource?.state?.verticalAlign, textFormatSource?.state?.alignMixed)}
+                      tipLabel="Text alignment"
+                      dialogLabel="Text alignment"
+                      preview={(
+                        <TextAlignGlyph
+                          textAlign={textFormatSource?.state?.textAlign}
+                          verticalAlign={textFormatSource?.state?.verticalAlign}
+                          mixed={!!textFormatSource?.state?.alignMixed}
+                        />
+                      )}
+                      compact
+                      contentWidth="0px"
+                      dataMarker="data-text-align-menu"
+                      preserveFocus
+                      outsideBoundarySelector="[contenteditable], [data-rich-text-toolbar]"
+                    >
+                      <TextAlignGrid
+                        textAlign={textFormatSource?.state?.textAlign}
+                        verticalAlign={textFormatSource?.state?.verticalAlign}
+                        mixed={!!textFormatSource?.state?.alignMixed}
+                        canMoveUpDown={textFormatSource?.state?.canMoveUpDown !== false}
+                        tip={chromeTip}
+                        focusOnOpen={!bottomToolbarApi.richTextEditor && lastInputWasKeyboard()}
+                        onPick={(align) => {
+                          textFormatSource?.api?.setAlign?.(align);
+                          setDropdownOpen('text-align', false);
+                        }}
+                      />
+                    </AnnotationDropdown>
                   </div>
                 )}
                 <>
@@ -7016,7 +6993,7 @@ export default function App({ devPreviewReturnTab = null }) {
                         aria-pressed={isFullscreen}
                         data-focus-mode-toggle="true"
                         {...chromeTip(isFullscreen ? 'Exit full screen' : 'Full screen', 'left')}
-                        style={{ ...footerBtn(), color: isFullscreen ? 'var(--text-1)' : undefined }}
+                        style={isFullscreen ? { ...footerBtn(), color: 'var(--text-1)' } : footerBtn()}
                       >
                         <Icon name={isFullscreen ? 'focusModeExit' : 'focusMode'} size={RAIL_CONTROL_GLYPH} color="currentColor" />
                       </button>

@@ -8,8 +8,8 @@
    Drawboard's bar: 32px buttons on a 2px inset.
 
    Timing is Drawboard's: the bar shows and hides AT ONCE (no fade — it must
-   be gone the instant a drag starts and back the instant it ends); its Line
-   popover slides 8px with a fade over 100ms. */
+   be gone the instant a drag starts and back the instant it ends); its cards
+   take the suite's menu motion, 8px in and a quicker fade out (useMenuExit). */
 .selection-quick-bar {
   position: fixed;
   left: 0;
@@ -163,13 +163,16 @@ html:has(.mobile-pdf-sheet:not(.is-collapsed)) .selection-quick-bar {
   border: 1px solid var(--border);
   border-radius: var(--radius-md, 8px);
   box-shadow: var(--shadow-popover);
-  animation: selection-quick-bar-pop-below 100ms linear;
+  animation: selection-quick-bar-pop-below var(--motion-menu) var(--ease-out);
 }
 
 /* It opens AWAY from the selection, so the mark stays in view while its line
    is changed: above the bar when the bar is above the selection. */
 .selection-quick-bar__popover[data-side='above'] {
   bottom: calc(100% + 6px);
+}
+
+.selection-quick-bar__popover[data-side='above']:not([data-motion-state]) {
   animation-name: selection-quick-bar-pop-above;
 }
 
@@ -740,16 +743,17 @@ button.selection-quick-bar__fill:focus-visible {
   gap: 2px;
 }
 .selection-quick-bar__text-colour-letter {
-  font: 600 14px/1 var(--font-ui, -apple-system, system-ui, sans-serif);
+  font: 600 13px/1 var(--font-ui, -apple-system, system-ui, sans-serif);
 }
 .selection-quick-bar__text-colour-bar {
-  width: 16px;
+  width: 14px;
   height: 3px;
   border-radius: var(--radius-xs);
   /* The user's own colour; a hairline keeps a white or black bar visible. */
   box-shadow: 0 0 0 1px var(--border);
 }
-.selection-quick-bar__popover[data-selection-quick-kind-popover='textColour'] {
+.selection-quick-bar__popover[data-selection-quick-kind-popover='textColour'],
+.selection-quick-bar__popover[data-selection-quick-kind-popover='align'] {
   min-width: 0;
 }
 .selection-quick-bar__button--font {
@@ -806,9 +810,6 @@ button.selection-quick-bar__fill:focus-visible {
 }
 @media (pointer: coarse) {
   .selection-quick-bar__font-option { height: 44px; }
-  .selection-quick-bar__popover[data-selection-quick-kind-popover='textColour'] {
-  min-width: 0;
-}
 .selection-quick-bar__button--font { height: 44px; }
 }
 

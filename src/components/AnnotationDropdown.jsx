@@ -28,6 +28,8 @@ export default function AnnotationDropdown({
   open,
   onOpenChange,
   label,
+  // The tooltip's words where the full name says more than a hint should.
+  tipLabel = label,
   dialogLabel,
   value,
   triggerContent,
@@ -117,7 +119,7 @@ export default function AnnotationDropdown({
   // that behaviour and still open above the right rail.
   const renderContent = (content) => <Popover.Portal>{content}</Popover.Portal>;
   const isCompact = compact && !!preview;
-  const labelTip = tip(label, 'below');
+  const labelTip = tip(tipLabel, 'below');
 
   return (
     <Popover.Root open={open} onOpenChange={onOpenChange}>

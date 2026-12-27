@@ -32,7 +32,7 @@ test('phone and desktop share one single-name default font (Helvetica)', () => {
 
 test('a new text box starts plain black and a new callout takes its own Aa row, bold on a phone and Arial 14 on a computer', () => {
   const viewer = readFileSync(new URL('../src/PDFViewer.jsx', import.meta.url), 'utf8');
-  assert.match(viewer, /return \{ text: \{ \.\.\.base, fontColor: NEW_TEXT_BOX_FONT_COLOR, bold: false \}, callout: mobileMode \? base : \{ \.\.\.base, fontFamily: 'Arial', fontSize: 14, bold: false \} \};/);
+  assert.match(viewer, /const callout = \{ \.\.\.base, verticalAlign: 'middle' \};\s*return \{ text: \{ \.\.\.base, fontColor: NEW_TEXT_BOX_FONT_COLOR, bold: false \}, callout: mobileMode \? callout : \{ \.\.\.callout, fontFamily: 'Arial', fontSize: 14, bold: false \} \};/);
   assert.match(viewer, /newTextStyle=\{textStyleDefaultsByTool\.text\}/);
   assert.match(viewer, /bold: textStyleDefaultsByTool\.callout\.bold,/);
   // On a computer too: the row used to be read in mobileMode only.

@@ -13,6 +13,7 @@ import { isLinkMark, linkMarkPaint } from './linkMarkPaint.js';
 import { drawnDashArray, growDash } from './lineStyleOptions.js';
 import { dimensionMarkLayout } from './measure/dimensionLayout.js';
 import { DIMENSION_CAPTION_BG_PAD_PT, DIMENSION_EXTENSION_PT, isDimensionMeasure } from './measure/dimensionLine.js';
+import { TEXT_DESCENDER_RATIO } from './pageAnchoredControls.js';
 import { measureTextBounds, getLineEndpoints } from './svgBoundingBox';
 // Phase 14 CALL-10: renderCallout delegates to a pure data-spec builder in
 // calloutEditAdapter.js so the contract can be unit-tested without loading
@@ -1679,6 +1680,39 @@ const renderEllipseBase = (obj, index) => {
  * text and callout text historically diverge (kerning/rendering flags,
  * decoration support); each mirrors its renderer exactly.
  */
+
+// 'safe': words taller than their box keep their first line in view instead of
+// losing it over the top edge.
+const safely = (place) => (
+  typeof CSS !== 'undefined' && CSS.supports?.('justify-content', `safe ${place}`) ? `safe ${place}` : place
+);
+
+/**
+ * Top, middle or bottom inside a text box (KAL-1024). The box the words are
+ * drawn in runs 0.35em past the inset, room for a descender on the last line.
+ * That strip is not free space: counted as such, middle sat low and bottom
+ * almost touched the border, so middle and bottom keep it as padding.
+ */
+const plainTextRowStyle = (verticalAlign, fontSize) => {
+  if (verticalAlign !== 'middle' && verticalAlign !== 'bottom') return { justifyContent: 'flex-start', padding: 0 };
+  return {
+    justifyContent: safely(verticalAlign === 'middle' ? 'center' : 'flex-end'),
+    padding: `0 0 ${TEXT_DESCENDER_RATIO * (Number(fontSize) || 0)}px`,
+    boxSizing: 'border-box',
+  };
+};
+
+/**
+ * The same for a callout. No value means middle: that is where its words
+ * always sat. Top and bottom keep TEXT_PADDING from the border, as the sides
+ * do, or half the spare height when a snug box has less: the two gaps are the
+ * [data-callout-row] spacers in styles.css, which give way before the words do.
+ */
+const calloutTextRowStyle = (verticalAlign) => ({
+  justifyContent: verticalAlign === 'top' ? 'flex-start' : verticalAlign === 'bottom' ? safely('flex-end') : 'center',
+  padding: 0,
+});
+
 export const buildPlainTextContentStyle = ({
   innerWidth,
   innerDisplayHeight,
@@ -1696,6 +1730,7 @@ export const buildPlainTextContentStyle = ({
 }) => ({
   width: innerWidth,
   height: innerDisplayHeight,
+  ...plainTextRowStyle(verticalAlign, fontSize),
   fontSize: `${fontSize}px`,
   fontFamily: fontFamily || 'sans-serif',
   fontWeight: fontWeight || 'normal',
@@ -1704,10 +1739,6 @@ export const buildPlainTextContentStyle = ({
   textAlign: textAlign || 'left',
   display: 'flex',
   flexDirection: 'column',
-  justifyContent: (() => {
-    const v = verticalAlign || 'top';
-    return v === 'middle' ? 'center' : v === 'bottom' ? 'flex-end' : 'flex-start';
-  })(),
   textDecoration: [
     underline ? 'underline' : null,
     linethrough ? 'line-through' : null,
@@ -1717,13 +1748,13 @@ export const buildPlainTextContentStyle = ({
   // Break-anywhere for older marks, at spaces for word-wrap ones (textWrapMode.js).
   ...wrapTextCss(wrapWords),
   whiteSpace: 'pre-wrap',
-  padding: 0,
 });
 
 export const buildCalloutTextContentStyle = ({
   innerWidth,
   boxHeightWithDescenders,
   textAlign,
+  verticalAlign,
   fontSize,
   fontFamily,
   fontWeight,
@@ -1738,7 +1769,6 @@ export const buildCalloutTextContentStyle = ({
   height: Math.max(0, boxHeightWithDescenders),
   display: 'flex',
   flexDirection: 'column',
-  justifyContent: 'center',
   textAlign: textAlign || 'left',
   fontKerning: 'none',
   textRendering: 'geometricPrecision',
@@ -1761,7 +1791,7 @@ export const buildCalloutTextContentStyle = ({
   ...wrapTextCss(wrapWords),
   whiteSpace: 'pre-wrap',
   boxSizing: 'border-box',
-  padding: 0,
+  ...calloutTextRowStyle(verticalAlign),
   lineHeight: (lineHeight || 1) * 1.13,
 });
 
@@ -2322,10 +2352,12 @@ export const renderCallout = (callout, index, pageSize, calculateConnection, hid
               // (explicit px sizes, flex-centering with descender buffer,
               // break-all wrap parity, ×1.13 line step) lives in git history
               // at this site (CALL-10 / Plan 15-04 / 2026-04-19/20).
+              data-callout-row={callout.style?.verticalAlign || 'middle'}
               style={buildCalloutTextContentStyle({
                 innerWidth: textBox.width - 2 * TEXT_PADDING,
                 boxHeightWithDescenders,
                 textAlign: callout.style?.textAlign,
+                verticalAlign: callout.style?.verticalAlign,
                 fontSize: callout.style?.fontSize,
                 fontFamily: safeFontFamily,
                 // UX (2026-07-17): style flags now render on the committed

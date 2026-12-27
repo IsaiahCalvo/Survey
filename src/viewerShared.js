@@ -378,6 +378,9 @@ export const CHROME_FIELD_GLYPH = 14;
 // same size of thing.
 export const RAIL_GLYPH = 18;
 export const RAIL_CONTROL = 24;
+// History at the left rail's foot: a tool bar button's size (SUITE-RULES, "The
+// sizes of the bars and rails").
+export const RAIL_FOOT_BUTTON = 28;
 export const RAIL_CONTROL_GLYPH = CHROME_FIELD_GLYPH;
 // The one rail control that hangs a caret beside its glyph (Fit options) needs
 // the extra width, exactly as the top bar's Select split button does. Its caret

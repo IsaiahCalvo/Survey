@@ -38,7 +38,7 @@ import AccountNeededNote from './sidebar/AccountNeededNote.jsx';
 import { useMobileSheetMotion } from './mobile/useMobileSheetMotion';
 import { useSheetFocus } from './mobile/useSheetFocus';
 import { useTooltip } from './components/Tooltip';
-import { RAIL_CONTROL, RAIL_CONTROL_GLYPH, RAIL_GLYPH } from './viewerShared';
+import { CHROME_GLYPH, RAIL_FOOT_BUTTON, RAIL_GLYPH } from './viewerShared';
 import { useViewerSideOccluderRef } from './utils/viewerSideOverlay.js';
 import { publishChromeInset } from './utils/chromeInsets.js';
 import SectionIconButton from './components/SectionIconButton.jsx';
@@ -92,8 +92,8 @@ const HistoryButton = ({ isActive, onClick, round = false }) => {
     // again (faces, sync, History), and there History is the face-sized
     // circle it was in that row (owner 2026-09-23).
     style={{
-      width: round ? '24px' : `${RAIL_CONTROL}px`,
-      height: round ? '24px' : `${RAIL_CONTROL}px`,
+      width: round ? '24px' : `${RAIL_FOOT_BUTTON}px`,
+      height: round ? '24px' : `${RAIL_FOOT_BUTTON}px`,
       display: 'inline-flex',
       alignItems: 'center',
       justifyContent: 'center',
@@ -128,7 +128,7 @@ const HistoryButton = ({ isActive, onClick, round = false }) => {
         <Icon name="history" size={14} color="currentColor" />
       </span>
     ) : (
-      <Icon name="history" size={RAIL_CONTROL_GLYPH} color="currentColor" />
+      <Icon name="history" size={CHROME_GLYPH} color="currentColor" />
     )}
   </button>
   );
@@ -140,6 +140,12 @@ const HistoryButton = ({ isActive, onClick, round = false }) => {
 // the open tab pressed again closes it, another tab swaps the panel in place.
 // There is no collapse row and no chevron any more, open or closed.
 const LEFT_RAIL_W = 48;
+// The foot stack (a line, 10px, History 28, 10px, your picture 24, 8px) is
+// taller than the band that takes its place under an open panel (41px). The
+// rail keeps the difference, so no icon over it moves as a panel opens or
+// closes (SUITE-RULES, "The sizes of the bars and rails"; KAL-1023).
+const RAIL_FOOT_KEEPS = 40;
+const RAIL_FOOT_KEEPS_NO_HISTORY = 2;
 // Owner 2026-10-14: every panel is one fixed width (260px, chosen so all the
 // tabs fit; sidebar/panelLayoutStore.js) - no drag edge, no remembered width.
 // Opening and closing (Chunk D, 2026-10-13) slide the panel with a
@@ -889,6 +895,7 @@ const PDFSidebar = React.forwardRef(({
           flex: `0 0 ${LEFT_RAIL_W}px`,
           minWidth: 0,
           boxSizing: 'border-box',
+          paddingBottom: showFooter && !isCollapsed ? `${documentId ? RAIL_FOOT_KEEPS : RAIL_FOOT_KEEPS_NO_HISTORY}px` : 0,
           display: 'flex',
           flexDirection: 'column',
           background: 'var(--panel-bg)',
@@ -1109,7 +1116,8 @@ const PDFSidebar = React.forwardRef(({
         {showFooter && isCollapsed && (
           <div data-chrome-rail="true" data-presence-footer="collapsed" ref={railFootStackRef} style={{
             borderTop: '1px solid var(--border)',
-            padding: '10px 6px',
+            // 8 under your picture, as in the band: it keeps its spot as a panel opens.
+            padding: '10px 6px 8px',
             display: 'flex',
             flexDirection: 'column',
             alignItems: 'center',
