@@ -60,6 +60,7 @@ const stopStream = (stream) => { stream?.getTracks?.().forEach((track) => { try 
 export function ImageCameraDialog({ open, onCancel, onPlaced, onChooseFile }) {
   const videoRef = useRef(null);
   const streamRef = useRef(null);
+  const startRef = useRef(0); // the newest start; closing the card ends it
   const [state, setState] = useState('starting'); // starting | live | taken | error
   const [error, setError] = useState('');
   const [photo, setPhoto] = useState(null); // { url, blob }
@@ -70,6 +71,7 @@ export function ImageCameraDialog({ open, onCancel, onPlaced, onChooseFile }) {
   };
 
   const stop = useCallback(() => {
+    startRef.current += 1;
     stopStream(streamRef.current);
     streamRef.current = null;
     if (videoRef.current) videoRef.current.srcObject = null;
@@ -77,6 +79,7 @@ export function ImageCameraDialog({ open, onCancel, onPlaced, onChooseFile }) {
 
   const start = useCallback(async () => {
     stop();
+    const id = startRef.current;
     setVideoReady(false);
     setState('starting');
     setError('');
@@ -85,14 +88,18 @@ export function ImageCameraDialog({ open, onCancel, onPlaced, onChooseFile }) {
         video: { facingMode: { ideal: 'environment' }, width: { ideal: 1920 }, height: { ideal: 1080 } },
         audio: false,
       });
+      // Closed while the camera was starting: its light must not stay on.
+      if (id !== startRef.current) { stopStream(stream); return; }
       streamRef.current = stream;
       const video = videoRef.current;
       if (video) {
         video.srcObject = stream;
         await video.play().catch(() => {});
+        if (id !== startRef.current) return;
       }
       setState('live');
     } catch (err) {
+      if (id !== startRef.current) return;
       setError(cameraProblem(err));
       setState('error');
     }
