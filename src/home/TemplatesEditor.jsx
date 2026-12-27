@@ -731,7 +731,7 @@ function SortableModuleTabs({
         <div
           ref={rowRef}
           data-module-tab-list={String(activeId ?? '')}
-          style={{ display: 'flex', alignItems: 'stretch', gap: 0, borderBottom: '1px solid var(--rule)', minHeight: 26, ...(fit ? { position: 'relative', overflowX: 'clip' } : null) }}
+          style={{ display: 'flex', alignItems: 'stretch', gap: 0, borderBottom: '1px solid var(--rule)', minHeight: fit ? 32 : 26, ...(fit ? { position: 'relative', overflowX: 'clip' } : null) }}
         >
           {visible.map((id) => modules[indexOf.get(id)]).filter(Boolean).map((mod) => (
             <SortableModuleTab
