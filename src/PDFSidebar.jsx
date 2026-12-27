@@ -987,7 +987,9 @@ const PDFSidebar = React.forwardRef(({
             it opens a sheet, not a panel. The tooltip carries the key ("?"),
             the same "name  key" chip the tool buttons use, so one visit is
             enough to learn it. */}
-        <div data-chrome-rail="true" style={{ padding: '0 8px 8px', background: 'var(--panel-bg)' }}>
+        {/* With a panel open the footer below is one row, not a stack: the rail
+            keeps the stack's room (RailFootFlip), so these buttons hold still. */}
+        <div data-chrome-rail="true" style={{ padding: `0 8px ${showFooter && !isCollapsed ? 'calc(8px + var(--rail-foot-hold, 40px))' : '8px'}`, background: 'var(--panel-bg)' }}>
           {/* Nightly 'toolbar-settings' (Drawboard VT-33): Show/hide
               toolbars, above the shortcuts button like Drawboard's. */}
           {toolbarSettingsOn && (
@@ -1095,7 +1097,8 @@ const PDFSidebar = React.forwardRef(({
         {showFooter && isCollapsed && (
           <div data-chrome-rail="true" data-presence-footer="collapsed" style={{
             borderTop: '1px solid var(--border)',
-            padding: '10px 6px',
+            // 8px under the picture, as in the band, so it holds still too.
+            padding: '10px 6px 8px',
             display: 'flex',
             flexDirection: 'column',
             alignItems: 'center',

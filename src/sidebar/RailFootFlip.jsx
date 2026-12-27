@@ -4,10 +4,12 @@
  * the keyboard shortcuts and the show or hide toolbars just jump down ...
  * nothing should get pushed or shoved abruptly").
  *
- * With no panel open, sync, History and the faces stack in the rail's
- * column; with a panel open they sit in one row across the rail and the
- * panel, and the Toolbars / Keyboard shortcuts / pinned tools buttons move
- * down to the foot of the shorter column. Each of those carries
+ * With no panel open, History and the faces stack in the rail's column; with
+ * a panel open they sit in one row across the rail and the panel. The buttons
+ * over them (Toolbars, Keyboard shortcuts, pinned tools) and your picture
+ * hold still (owner 2026-12-27: the rail's icons must not shift when a panel
+ * opens): the rail keeps the room the taller stack had, as --rail-foot-hold,
+ * so only History travels. Each of those carries
  * `data-rail-flip="<name>"`. Just before React changes the rail
  * (getSnapshotBeforeUpdate runs before any DOM change of the commit, which
  * is why this is a class) every one is measured; right after, each is drawn
@@ -39,6 +41,9 @@ function cancelFlips(node) {
 
 export default class RailFootFlip extends Component {
   getSnapshotBeforeUpdate(prevProps) {
+    if (prevProps.watch && !this.props.watch) {
+      this.stackHeight = this.props.rootRef?.current?.querySelector?.('[data-presence-footer="collapsed"]')?.offsetHeight || 0;
+    }
     if ((prevProps.watch === this.props.watch && prevProps.also === this.props.also) || !this.props.enabled) return null;
     if (prefersReducedMotion()) return null;
     const root = this.props.rootRef?.current;
@@ -53,6 +58,7 @@ export default class RailFootFlip extends Component {
   }
 
   componentDidUpdate(prevProps, _prevState, before) {
+    if (prevProps.watch && !this.props.watch) this.keepStackRoom();
     if (prevProps.watch !== this.props.watch) this.leavingPanelHeight = this.props.watch ? before?.panelHeight : 0;
     this.holdPanelHeight();
     if (!before && this.leavingBand) {
@@ -106,6 +112,14 @@ export default class RailFootFlip extends Component {
     // still before the frame is painted), so the band's box waits for it.
     this.leavingBand = this.props.watch && before.bandRect ? before.bandRect : null;
     this.drawLeavingBand(root);
+  }
+
+  // Opening: the room the stack had over the band's height, kept under the
+  // rail's buttons. Read here, before the glides below measure where each rests.
+  keepStackRoom() {
+    const root = this.props.rootRef?.current;
+    const band = root?.querySelector?.('[data-presence-footer="expanded"]')?.offsetHeight || 0;
+    if (this.stackHeight && band) root.style?.setProperty?.('--rail-foot-hold', `${Math.max(0, this.stackHeight - band)}px`);
   }
 
   // Closing: the band leaves the layout in the close's commit, so the column
