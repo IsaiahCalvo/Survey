@@ -107,6 +107,7 @@ async function seedOwnerRows(admin, ids) {
   await must('organization_invites', admin.from('organization_invites').insert({ organization_id: ORG, email: 'rls-sweep@example.com', role: 'member', invited_by: owner }));
   await must('organization_activity', admin.from('organization_activity').insert({ organization_id: ORG, actor_id: owner, action: 'company.created' }));
   await must('organization_domains', admin.from('organization_domains').insert({ organization_id: ORG, domain: 'rls-sweep.example', created_by: owner }));
+  await must('plot_category_picks', admin.from('plot_category_picks').insert({ organization_id: ORG, category: 'Camera', block_id: 'block-c' }));
 }
 
 // Each table, and the filter that picks out the owner's rows in it.
@@ -164,6 +165,7 @@ const ownerRows = (ids) => ({
   organization_invites: ['organization_id', ORG],
   organization_activity: ['organization_id', ORG],
   organization_domains: ['organization_id', ORG],
+  plot_category_picks: ['organization_id', ORG],
 });
 
 // Tables and views the sweep above leaves out, and why. A new table fails the
