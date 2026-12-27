@@ -18,7 +18,7 @@ import {
   scaleUsesDisplay,
   withDefaultMeasureScale,
 } from '../src/utils/measure/measureFormat.js';
-import { formatMeasureArea, formatMeasureLength } from '../src/utils/measure/measureScale.js';
+import { formatMeasureArea, formatMeasureLength, measureDepthText, readMeasureDepthText, scaleFromPreset } from '../src/utils/measure/measureScale.js';
 
 const read = (path) => readFileSync(new URL(`../${path}`, import.meta.url), 'utf8');
 
@@ -726,4 +726,13 @@ test('measure-plus: a Polylength prints its total pill and each side\'s caption 
   assert.ok(on.texts.some((t) => /28'/.test(t)), `the total pill: ${on.texts.join(' | ')}`);
   // The appearance box grows to hold the readings.
   assert.ok(on.rect[2] - on.rect[0] >= off.rect[2] - off.rect[0], 'the /Rect holds the captions');
+});
+
+test('a depth box shows no long decimals and keeps the exact depth', () => {
+  const scale = scaleFromPreset('1/4');
+  assert.equal(measureDepthText(1 / 12), '0.0833');
+  assert.equal(measureDepthText(8), '8');
+  assert.equal(readMeasureDepthText('0.0833', scale, 1 / 12), 1 / 12, 'left as shown');
+  assert.equal(readMeasureDepthText("8' 6\"", scale, 1 / 12), 8.5);
+  assert.equal(readMeasureDepthText('x', scale, 1 / 12), null);
 });

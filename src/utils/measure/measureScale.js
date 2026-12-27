@@ -126,6 +126,20 @@ export function parseMeasureDepth(text, scale) {
   return normalizeMeasureDepth(parseRealLength(text, isValidMeasureScale(scale) ? scale.unit : 'in'));
 }
 
+/** A depth as its box shows it: 1" on a feet page is 0.0833, not 0.08333333333333333. */
+export function measureDepthText(depth) {
+  const d = normalizeMeasureDepth(depth);
+  if (!d) return '';
+  return String(d >= 0.001 ? Number(d.toFixed(4)) : d);
+}
+
+/** What a depth box says. Left as it was shown, it is still the exact depth. */
+export function readMeasureDepthText(text, scale, shownDepth) {
+  const shown = measureDepthText(shownDepth);
+  if (shown && String(text).trim() === shown) return normalizeMeasureDepth(shownDepth);
+  return parseMeasureDepth(text, scale);
+}
+
 export const MEASURE_DEPTH_STORAGE_KEY = 'survey:measure-depth';
 
 export function loadMeasureDepth(storage = globalThis.localStorage) {
