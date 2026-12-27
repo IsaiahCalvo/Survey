@@ -25995,8 +25995,10 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
     const api = window.electronAPI;
     try {
       let redactionsSanitizedForExport = 0;
-      const defaultName = (pdfDisplayNameRef.current || 'document').replace(/\.pdf$/i, '') + '-annotated.pdf';
       const annotationCounts = summarizeAnnotationCountsForSaveExport(annotationsByPage, callouts, surveyMarkers);
+      // KAL-1001: "-annotated" only on a file with marks on it.
+      const marked = annotationCounts.totalObjects + annotationCounts.calloutCount + annotationCounts.surveyMarkerCount > 0;
+      const defaultName = `${(pdfDisplayNameRef.current || 'document').replace(/\.pdf$/i, '')}${marked ? '-annotated' : ''}.pdf`;
       console.log('[PDFSaveExport] action start ' + JSON.stringify({
         actionType: 'pdf-export',
         documentId: pdfFile?.id || null,
