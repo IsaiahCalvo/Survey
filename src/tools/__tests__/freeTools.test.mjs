@@ -221,6 +221,21 @@ test('flatten draws form fields and markups into the page and keeps links', asyn
   await assert.rejects(flattenPdf(await samplePdf(1)), (e) => e instanceof ToolError && /nothing|no form/i.test(e.message));
 });
 
+test('flatten keeps an answer Helvetica has no letters for', async () => {
+  const { buildPdfAsSeen } = await import('../../utils/pdfAsSeen.js');
+  const { getDocument } = await import('pdfjs-dist/legacy/build/pdf.mjs');
+  const fixture = new Uint8Array(readFileSync(new URL('../../../debug/fixtures/kal441-form-fields.pdf', import.meta.url)));
+  const answer = (fieldId, value) => ({ type: 'form-field', data: { type: 'form-field', id: fieldId, fieldId, value } });
+  const seen = await buildPdfAsSeen(fixture, { annotationsByPage: { 1: { objects: [
+    answer('11R', 'Jane \u4f60\u597d'), answer('16R', '2026-12-27'), answer('19R', 'Дверь закрыта\nsecond line'),
+  ] } } });
+  const flat = await flattenPdf(seen);
+  assert.equal((await PDFDocument.load(flat)).getForm().getFields().length, 0);
+  const page = await (await getDocument({ data: flat }).promise).getPage(1);
+  const words = (await page.getTextContent()).items.map((item) => item.str).join('');
+  for (const kept of ['Jane \u4f60\u597d', '2026-12-27', 'Дверь закрыта', 'second line']) assert.ok(words.includes(kept), `${kept} is on the page: ${words}`);
+});
+
 test('crop trims every edge by the same amount', async () => {
   const doc = await PDFDocument.create();
   doc.addPage([600, 800]);
