@@ -215,7 +215,11 @@ export const getNativeAppPlatform = (windowObject = (typeof window === 'undefine
   return platform === 'ios' || platform === 'android' ? platform : null;
 };
 
-export const isPurchaseUiHidden = (windowObject) => getNativeAppPlatform(windowObject) !== null;
+// The Expo phone app hides it too, as Walkthru's phone app does: a phone app
+// shows your plan, never a price.
+export const isPurchaseUiHidden = (windowObject = (typeof window === 'undefined' ? null : window)) => (
+  getNativeAppPlatform(windowObject) !== null || isNativeShellLocation(windowObject?.location || null)
+);
 
 // A plan-limit message with its "upgrade" nudge. The native apps drop the
 // nudge: store rules forbid pointing people at purchases made outside the app.

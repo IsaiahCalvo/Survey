@@ -6,7 +6,7 @@ import { getNativeAppPlatform, isGoogleSignInHidden, isPurchaseUiHidden } from '
 const read = (path) => readFileSync(new URL(`../${path}`, import.meta.url), 'utf8');
 const cap = (native, platform) => ({ Capacitor: { isNativePlatform: () => native, getPlatform: () => platform } });
 
-test('purchase UI is hidden only inside the native iOS/Android apps', () => {
+test('purchase UI is hidden only inside the phone apps', () => {
   assert.equal(getNativeAppPlatform(cap(true, 'ios')), 'ios');
   assert.equal(getNativeAppPlatform(cap(true, 'android')), 'android');
   assert.equal(isPurchaseUiHidden(cap(true, 'ios')), true);
@@ -15,6 +15,8 @@ test('purchase UI is hidden only inside the native iOS/Android apps', () => {
   assert.equal(isPurchaseUiHidden({}), false);
   assert.equal(isPurchaseUiHidden({ electronAPI: {} }), false);
   assert.equal(isPurchaseUiHidden(null), false);
+  assert.equal(isPurchaseUiHidden({ location: { search: '?mobileNav=tabs&nativeShell=expo' } }), true);
+  assert.equal(isPurchaseUiHidden({ location: { search: '?mobileNav=tabs' } }), false);
 });
 
 test('every checkout / billing-portal / upgrade entry point is gated', () => {
