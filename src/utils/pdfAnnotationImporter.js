@@ -11,6 +11,7 @@
  * Part of the separate callout pipeline — see docs/ANNOTATION-CONTRACT.md.
  */
 import { makeInternalPenPathSpec } from './nativeShapeFactory.js';
+import { plainPdfBytes } from './plainPdf.js';
 import { createTextMarkupAnnotation } from './pdfTextMarkup.js';
 import { orientBoxQuad, quadPageBox, quarterTurn, turnBox, turnFromRuns } from './textMarkupTurn.js';
 import { readPdfjsTextContent } from './pdfjsTextContent.js';
@@ -6059,9 +6060,13 @@ export async function importAnnotationsFromPdf(pdfDoc, options = {}) {
   const unsupportedTypes = new Set();
   const unsupportedCounts = {};
   const numPages = pdfDoc.numPages;
+  // A file its maker locked against changes keeps its words encrypted.
+  const rawBytes = options.rawPdfBytes
+    ? plainPdfBytes(options.rawPdfBytes).catch(() => options.rawPdfBytes)
+    : Promise.resolve(options.rawPdfBytes);
   const [rawAnnotationIndex, appLayerState] = await Promise.all([
-    buildRawAnnotationMetadataById(options.rawPdfBytes),
-    readAppLayerStateFromPdf(options.rawPdfBytes),
+    rawBytes.then(buildRawAnnotationMetadataById),
+    rawBytes.then(readAppLayerStateFromPdf),
   ]);
   const rawMetadataById = rawAnnotationIndex?.metadataById || null;
   const rawDirectCandidatesByPage =

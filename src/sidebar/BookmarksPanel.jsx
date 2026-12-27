@@ -1266,6 +1266,22 @@ const BookmarksPanel = ({
     }
   }, [animateCollapseFolders, bookmarkTree, expandFolderOnly, noteBookmarkDrop, persistBookmarkTree, resetDragState]);
 
+  // What a screen reader hears of a drag: the bookmark's name, never its id.
+  const dragSpeech = useMemo(() => {
+    const name = (item) => flattenedItemsRef.current.find(({ id }) => id === item?.id)?.name || 'Bookmark';
+    return {
+      announcements: {
+        onDragStart: ({ active }) => `Picked up ${name(active)}`,
+        onDragOver: ({ active, over }) => (over && over.id !== active.id ? `${name(active)} over ${name(over)}` : undefined),
+        onDragEnd: ({ active, over }) => (over ? `${name(active)} dropped` : `${name(active)} went back`),
+        onDragCancel: ({ active }) => `${name(active)} went back`,
+      },
+      screenReaderInstructions: {
+        draggable: 'Press Space to pick up the bookmark. Move it with the arrow keys. Press Space to drop it, or Escape to leave it where it was.',
+      },
+    };
+  }, []);
+
   const handleDragCancel = useCallback(({ active } = {}) => {
     noteBookmarkDrop(active?.id);
     const foldersToRecollapse = Array.from(autoExpandedFoldersRef.current);
@@ -1902,6 +1918,7 @@ const BookmarksPanel = ({
         onDragStart={handleDragStart}
         onDragEnd={handleDragEnd}
         onDragCancel={handleDragCancel}
+        accessibility={dragSpeech}
       >
       <div
         ref={bookmarkListRef}
@@ -2404,6 +2421,7 @@ const BookmarksPanel = ({
           onDragStart={handleDragStart}
           onDragEnd={handleDragEnd}
           onDragCancel={handleDragCancel}
+          accessibility={dragSpeech}
         >
           <SortableContext items={sortedIds} strategy={verticalListSortingStrategy}>
             {bookmarkTree.length === 0 ? (

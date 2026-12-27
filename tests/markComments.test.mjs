@@ -212,7 +212,7 @@ test('resolve (KAL-415): migration, list read and panel wiring', () => {
   assert.match(sql, /CREATE TRIGGER mark_comment_reply_reopens[\s\S]*WHEN \(NEW\.thread_id IS NOT NULL AND NEW\.carried_from IS NULL\)/);
 
   const service = readFileSync(new URL('../src/services/markComments.js', import.meta.url), 'utf8');
-  assert.match(service, /pin_number, resolved_at, resolved_by'\)/);
+  assert.match(service, /pin_number, resolved_at, resolved_by';/);
 
   const panel = readFileSync(new URL('../src/sidebar/CommentsPanel.jsx', import.meta.url), 'utf8');
   assert.match(panel, /data-comment-filter=\{key\}/);

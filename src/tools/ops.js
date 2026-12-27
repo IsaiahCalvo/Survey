@@ -9,6 +9,7 @@ import {
 
 import { bakeNormalAppearance } from '../utils/pdfAppearanceBake.js';
 import { ToolError } from './errors.js';
+import { joinPages } from './joinPdfs.js';
 import { parsePageSet } from './ranges.js';
 
 export { ToolError };
@@ -53,29 +54,77 @@ function fresh() {
 
 const save = (doc) => doc.save({ useObjectStreams: true });
 
-// The standard PDF fonts only cover Latin-1; anything else would throw.
-const latin1 = (text) => String(text).replace(/[^\x20-\x7e\u00a0-\u00ff]/g, '?');
+// What the standard PDF fonts can write; any other letter would throw.
+const NOT_STANDARD = /[^\x20-\x7e\u00a0-\u00ff€‚ƒ„…†‡ˆ‰Š‹ŒŽ‘’“”•–—˜™š›œžŸ]/;
+
+// A standard font that borrows letters it lacks (Greek, Cyrillic, Chinese) from
+// the app's own fonts, which load only when `texts` need them. A letter none
+// of them has is written as "?".
+async function withAllLetters(doc, font, texts) {
+  if (!texts.some((text) => NOT_STANDARD.test(text))) {
+    return {
+      widthOfTextAtSize: (text, size) => font.widthOfTextAtSize(text, size),
+      heightAtSize: (size, options) => font.heightAtSize(size, options),
+      draw: (page, text, at) => page.drawText(text, { ...at, font }),
+    };
+  }
+  const { buildTextFontRuns, embedUnicodeFallbackFonts } = await import('../utils/pdfUnicodeText.js');
+  const more = await embedUnicodeFallbackFonts(doc, { texts, probeFont: font });
+  const known = new Map();
+  // One letter at a time, so a long line is measured by adding up.
+  const letter = (c) => {
+    if (!known.has(c)) {
+      const { runs, dropped } = buildTextFontRuns(c, font, more);
+      const run = dropped.length ? { text: '?', font } : runs[0] || { text: '', font };
+      known.set(c, { ...run, width: run.text ? run.font.widthOfTextAtSize(run.text, 1) : 0 });
+    }
+    return known.get(c);
+  };
+  const width = (text, size) => { let w = 0; for (const c of text) w += letter(c).width; return w * size; };
+  return {
+    widthOfTextAtSize: width,
+    heightAtSize: (size, options) => font.heightAtSize(size, options),
+    draw: (page, text, at) => {
+      const runs = [];
+      for (const c of text) {
+        const { text: t, font: f } = letter(c);
+        if (runs.length && runs[runs.length - 1].font === f) runs[runs.length - 1].text += t;
+        else if (t) runs.push({ text: t, font: f });
+      }
+      const turn = ((at.rotate?.angle || 0) * Math.PI) / 180;
+      let along = 0;
+      for (const run of runs) {
+        page.drawText(run.text, { ...at, x: at.x + along * Math.cos(turn), y: at.y + along * Math.sin(turn), font: run.font });
+        along += run.font.widthOfTextAtSize(run.text, at.size);
+      }
+    },
+  };
+}
 
 export async function pageCount(bytes) {
   return (await loadPdf(bytes)).getPageCount();
 }
 
-export async function mergePdfs(list) {
+// Form fields keep the look they have: they are copied, not filled in again.
+const saveJoined = (doc) => doc.save({ useObjectStreams: true, updateFieldAppearances: false });
+
+// names: what to call each file's own bookmarks in the joined list.
+export async function mergePdfs(list, names = []) {
   const out = await fresh();
-  for (const bytes of list) {
+  const parts = [];
+  for (const [i, bytes] of list.entries()) {
     const src = await loadPdf(bytes);
-    const pages = await out.copyPages(src, src.getPageIndices());
-    pages.forEach((p) => out.addPage(p));
+    parts.push({ src, name: names[i], pages: src.getPageIndices().map((index) => ({ index })) });
   }
-  return save(out);
+  await joinPages(out, parts);
+  return saveJoined(out);
 }
 
 // A new PDF holding `indexes` (0-based) of `src`, in that order.
-async function copyOut(src, indexes) {
-  const out = await fresh();
-  const pages = await out.copyPages(src, indexes);
-  pages.forEach((p) => out.addPage(p));
-  return save(out);
+export async function copyOut(src, indexes, out = null) {
+  const doc = out || await fresh();
+  await joinPages(doc, [{ src, pages: indexes.map((index) => ({ index })) }]);
+  return saveJoined(doc);
 }
 
 export async function pickPages(bytes, indexes) {
@@ -149,7 +198,7 @@ function drawCentered(page, text, { font, size, cx, cy, angle = 0, color, opacit
   const w = font.widthOfTextAtSize(text, size);
   const h = font.heightAtSize(size, { descender: false });
   const { x, y, rotate } = boxOrigin(f, { w, h, cx, cy, angle });
-  page.drawText(text, { x, y, size, font, color, opacity, rotate });
+  font.draw(page, text, { x, y, size, color, opacity, rotate });
 }
 
 const FONT_FAMILIES = {
@@ -157,7 +206,7 @@ const FONT_FAMILIES = {
   times: [StandardFonts.TimesRoman, StandardFonts.TimesRomanBold],
   courier: [StandardFonts.Courier, StandardFonts.CourierBold],
 };
-const embedStandard = (doc, family, bold) => doc.embedFont((FONT_FAMILIES[family] || FONT_FAMILIES.helvetica)[bold ? 1 : 0]);
+const embedStandard = async (doc, family, bold, texts) => withAllLetters(doc, await doc.embedFont((FONT_FAMILIES[family] || FONT_FAMILIES.helvetica)[bold ? 1 : 0]), texts);
 
 // '#rrggbb' (or 'rrggbb') to a pdf-lib colour.
 export function hexColor(hex, fallback = rgb(0, 0, 0)) {
@@ -233,7 +282,7 @@ export async function addPageNumbers(bytes, {
   const template = format === 'custom' ? String(custom) : NUMBER_FORMATS[format] || NUMBER_FORMATS.n;
   if (!template.trim()) throw new ToolError('Type the words to put on each page, with {n} where the number goes.');
   const doc = await loadPdf(bytes);
-  const font = await embedStandard(doc, family, bold);
+  const font = await embedStandard(doc, family, bold, [template, prefix, suffix].map(String));
   const all = doc.getPages();
   const picked = stampPages(pages, all.length, { skipFirst });
   const total = picked.length + start - 1;
@@ -242,7 +291,7 @@ export async function addPageNumbers(bytes, {
   const fmt = (n) => numberText(n, { style, prefix, suffix });
   picked.forEach((index, k) => {
     const page = all[index];
-    const text = latin1(template.replace(/\{n\}/g, fmt(start + k)).replace(/\{p\}/g, fmt(total)));
+    const text = template.replace(/\{n\}/g, fmt(start + k)).replace(/\{p\}/g, fmt(total));
     const m = margin === 'auto' ? autoMargin(visualFrame(page)) : Number(margin) || 0;
     drawAtEdge(page, text, { font, size, top: v === 'top', align, x: m, y: m, color: ink });
   });
@@ -293,7 +342,7 @@ export async function addWatermark(bytes, {
   text = 'DRAFT', image = null, size = 0.6, opacity = 0.25, color = 'red', diagonal = true, angle, position = 'center',
   font: family = 'helvetica', bold = true, behind = false, tile = false, pages = '',
 } = {}) {
-  const words = latin1(String(text).trim());
+  const words = String(text).replace(/[\r\n\t]+/g, ' ').trim();
   if (!image && !words) throw new ToolError('Type the words for the watermark.');
   const doc = await loadPdf(bytes);
   let draw;
@@ -304,10 +353,10 @@ export async function addWatermark(bytes, {
     [unitW, unitH] = [embedded.width, embedded.height];
     draw = (page, { w, h, ...at }) => page.drawImage(embedded, { ...at, width: w, height: h, opacity });
   } else {
-    const font = await embedStandard(doc, family, bold);
+    const font = await embedStandard(doc, family, bold, [words]);
     const ink = WATERMARK_COLORS[color] || hexColor(color, WATERMARK_COLORS.red);
     [unitW, unitH] = [font.widthOfTextAtSize(words, 1), font.heightAtSize(1, { descender: false })];
-    draw = (page, { w, h, ...at }) => page.drawText(words, { ...at, size: w / unitW, font, color: ink, opacity });
+    draw = (page, { w, h, ...at }) => font.draw(page, words, { ...at, size: w / unitW, color: ink, opacity });
   }
   const all = doc.getPages();
   for (const index of stampPages(pages, all.length)) {
@@ -419,13 +468,13 @@ export async function addHeaderFooter(bytes, {
   const used = Object.entries(texts).filter(([k, t]) => BOXES[k] && String(t ?? '').trim());
   if (!used.length) throw new ToolError('Type a header, a footer, or both.');
   const doc = await loadPdf(bytes);
-  const font = await embedStandard(doc, family, bold);
   const all = doc.getPages();
   const day = formatDate(date, dateFormat);
+  const font = await embedStandard(doc, family, bold, [...used.map(([, template]) => String(template)), day, String(fileName)]);
   const ink = hexColor(color, rgb(0.1, 0.1, 0.1));
   for (const i of stampPages(pages, all.length, { skipFirst })) {
     for (const [key, template] of used) {
-      const text = latin1(String(template).replace(/\{page\}/g, i + 1).replace(/\{total\}/g, all.length).replace(/\{date\}/g, day).replace(/\{file\}/g, fileName));
+      const text = String(template).replace(/\{page\}/g, i + 1).replace(/\{total\}/g, all.length).replace(/\{date\}/g, day).replace(/\{file\}/g, () => fileName);
       const [top, align2] = BOXES[key];
       drawAtEdge(all[i], text, { font, size, top, align: align2, x: marginX, y: marginY, color: ink });
     }
@@ -438,13 +487,8 @@ export async function organizePages(bytes, order) {
   if (!order.length) throw new ToolError('Keep at least one page.');
   const src = await loadPdf(bytes);
   const out = await fresh();
-  const pages = await out.copyPages(src, order.map((o) => o.index));
-  pages.forEach((p, k) => {
-    const q = order[k].turns || 0;
-    if (q % 4) p.setRotation(degrees((((p.getRotation().angle + q * 90) % 360) + 360) % 360));
-    out.addPage(p);
-  });
-  return save(out);
+  await joinPages(out, [{ src, pages: order }]);
+  return saveJoined(out);
 }
 
 const N = (n) => PDFName.of(n);
@@ -600,7 +644,7 @@ export async function textToPdf(text, { pageSize = 'letter', font = 'sans', size
   const body = String(text).replace(/\r\n?/g, '\n').replace(/\t/g, '    ');
   if (!body.trim()) throw new ToolError('This text file is empty.');
   const doc = await fresh();
-  const f = await doc.embedFont(TEXT_FONTS[font] || TEXT_FONTS.sans);
+  const f = await withAllLetters(doc, await doc.embedFont(TEXT_FONTS[font] || TEXT_FONTS.sans), [body.replace(/[\n\f]/g, ' ')]);
   const [pw, ph] = PAGE_SIZES[pageSize] || PAGE_SIZES.letter;
   const lineH = size * 1.35;
   const maxW = pw - margin * 2;
@@ -616,10 +660,11 @@ export async function textToPdf(text, { pageSize = 'letter', font = 'sans', size
       if (cur.trim()) out.push(cur.trimEnd());
       cur = word.trimStart();
       while (f.widthOfTextAtSize(cur, size) > maxW) {
-        let n = cur.length;
-        while (n > 1 && f.widthOfTextAtSize(cur.slice(0, n), size) > maxW) n -= 1;
-        out.push(cur.slice(0, n));
-        cur = cur.slice(n);
+        const letters = [...cur];
+        let n = 1;
+        while (n < letters.length && f.widthOfTextAtSize(letters.slice(0, n + 1).join(''), size) <= maxW) n += 1;
+        out.push(letters.slice(0, n).join(''));
+        cur = letters.slice(n).join('');
       }
     }
     out.push(cur);
@@ -629,9 +674,9 @@ export async function textToPdf(text, { pageSize = 'letter', font = 'sans', size
   for (const block of body.split('\f')) {
     if (y < ph - margin - size) newPage();
     for (const raw of block.split('\n')) {
-      for (const line of wrap(latin1(raw))) {
+      for (const line of wrap(raw)) {
         if (y < margin) newPage();
-        if (line) page.drawText(line, { x: margin, y, size, font: f, color: rgb(0.08, 0.08, 0.08) });
+        if (line) f.draw(page, line, { x: margin, y, size, color: rgb(0.08, 0.08, 0.08) });
         y -= lineH;
       }
     }
@@ -656,13 +701,13 @@ export async function signPdf(bytes, { page: index = 0, image, box, date = '' })
   const at = f.toPage(vx, vy);
   page.drawImage(png, { x: at.x, y: at.y, width: w, height: h, rotate: degrees(f.rotation) });
   if (date) {
-    const font = await doc.embedFont(StandardFonts.Helvetica);
+    const text = String(date);
+    const font = await withAllLetters(doc, await doc.embedFont(StandardFonts.Helvetica), [text]);
     const size = Math.min(14, Math.max(7, h * 0.22));
-    const text = latin1(date);
     const below = vy - size * 1.3;
     const ty = below >= 2 ? below : vy + h + size * 0.4;
     const p = f.toPage(vx, ty);
-    page.drawText(text, { x: p.x, y: p.y, size, font, color: rgb(0.1, 0.1, 0.1), rotate: degrees(f.rotation) });
+    font.draw(page, text, { x: p.x, y: p.y, size, color: rgb(0.1, 0.1, 0.1), rotate: degrees(f.rotation) });
   }
   return save(doc);
 }

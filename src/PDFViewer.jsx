@@ -204,6 +204,8 @@ import { normalizeMergedHistoryObject } from './utils/historyMergeNormalize';
 import {
   buildAtomicTextMarkupPageMutation,
   buildRequestedRedactionSnapshot,
+  buildTextMarkupIdRemoveTransaction,
+  shownRedactionEntries,
   buildTextMarkupDocumentAction,
   buildTextMarkupGroupCreateTransaction,
   buildTextMarkupPaintEditTransaction,
@@ -473,6 +475,10 @@ import { readDefaultMeasureScale, saveDefaultMeasureScale, withDefaultMeasureSca
 import PagePinsLayer from './components/pins/PagePinsLayer.jsx';
 import { PinToolButton } from './components/pins/PinControls.jsx';
 import { ARM_PAGE_COMMENT_EVENT, setPagePinsState } from './services/pagePinsStore.js';
+import { moveCommentPages, placeDocumentComments, setCommentSheets, shownCommentPages } from './services/commentSheets.js';
+import { commentPageMoves, commentSheetKeys } from './utils/commentSheets.js';
+import { heldForOtherDocument, useSharedSidebar } from './hooks/useSharedSidebar.js';
+import { holdsOwnSidebar } from './utils/sharedSidebar.js';
 import { LINK_EDIT_EVENT, applyLinkEdit, selectedLinkOf } from './utils/linkTool.js';
 import { NOTE_EDIT_EVENT, applyNoteEdit, selectedNoteOf } from './utils/stickyNote.js';
 import { applyHatch, hatchPatternOf, hatchShapeKind } from './utils/hatchFill.js';
@@ -765,6 +771,29 @@ const eraseTransitionChangedScreen = (result, before, meta) => (
 );
 
 export { default as YDocProvider } from './components/collab/YDocProvider.jsx';
+
+/** The marks a PDF carries inside it, in the shape the store keeps them. */
+async function readMarksInsidePdf(pdfFile, pdfDoc, isCancelled) {
+  const rawPdfBytes = await readOriginalPdfBytes(pdfFile, pdfDoc);
+  const imported = await importAnnotationsFromPdf(pdfDoc, { rawPdfBytes });
+  const { annotationsByPage: importedWithSource, calloutsByPage: importedCallouts, calloutStackByPage } = imported;
+  if (isCancelled()) return null;
+  // w33: the store keeps one geometry per imported mark, not the PDF's
+  // source geometry; the screen gets the same copy the store reads back
+  // (an erase compares the two).
+  const importedAnnotations = { ...withoutUnstoredFieldsByPage(importedWithSource) };
+  for (const pageKey of new Set([...Object.keys(importedAnnotations), ...Object.keys(importedCallouts || {})])) {
+    const objects = importedAnnotations[pageKey]?.objects || [];
+    if (!pageHasImportedCallouts(objects, importedCallouts?.[pageKey])) continue;
+    const pageSize = (await pdfDoc.getPage(Number(pageKey))).getViewport({ scale: 1 });
+    if (isCancelled()) return null;
+    importedAnnotations[pageKey] = {
+      ...importedAnnotations[pageKey],
+      objects: importedObjectsWithCallouts(objects, importedCallouts?.[pageKey], Number(pageKey), pageSize, calloutStackByPage?.[pageKey]),
+    };
+  }
+  return { ...imported, importedAnnotations };
+}
 
 export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, onCloseAfterFailure, tabId, isActive, documentLocked = false, mobileMode = false, onTopToolbarApiChange, onBottomToolbarApiChange, onLeftRailApiChange, onRightRailApiChange, onPageDrop, onUpdatePDFFile, onRequestCreateTemplate, initialViewState, onViewStateChange, templates = [], onTemplatesChange, onRefetchTemplates, user, isMSAuthenticated, msLogin, graphClient, msAccount, msNeedsReconnect, ensureFreshToken, msGetAuthSignals, entities, setEntities, onUnsavedAnnotationsChange, onAnnotationsExistChange, onRemotePdfVersion }) {
   // Phase 35 UAT diag — mirror current PDF filename to window so the dev-only
@@ -10819,6 +10848,11 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
   const [pdfBookmarks, setPdfBookmarks] = useState([]); // Bookmarks extracted from the PDF (Pdfjs primary, PDF.js fallback)
   const [pdfOutlinePageLookup, setPdfOutlinePageLookup] = useState(null);
   const [hasImportedPdfBookmarks, setHasImportedPdfBookmarks] = useState(false);
+  // Shared page names and bookmarks (hooks/useSharedSidebar.js), set where
+  // the shared document is known: { touch, activeRef, outlineInRef }.
+  const sharedSidebarRef = useRef(null);
+  const touchSharedSidebar = useCallback(() => sharedSidebarRef.current?.touch(), []);
+  const changePageNames = useCallback((next) => { sharedSidebarRef.current?.touch(); setPageNames(next); }, []);
   const [spaces, setSpaces] = useState([]); // Array of { id, name, assignedPages: [{ pageId, wholePageIncluded, regions: [] }] }
   const [activeSpaceId, setActiveSpaceId] = useState(null); // Currently active space for filtering
   useEffect(() => {
@@ -12600,7 +12634,8 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
   useEffect(() => {
     if (!pdfId) return;
     try {
-      const sidebarData = JSON.parse(localStorage.getItem(`pdfSidebar_${pdfId}`) || '{}');
+      // A second upload of the same file has the same pdfId: its own bookmarks, not the first one's.
+      const sidebarData = heldForOtherDocument(pdfId, activeCloudDocumentIdRef.current) ? {} : JSON.parse(localStorage.getItem(`pdfSidebar_${pdfId}`) || '{}');
       const loaded = migrateSidebarData(sidebarData);
       setPageNames(loaded.pageNames);
       setBookmarks(loaded.bookmarks);
@@ -15872,7 +15907,16 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
     spaces: spacesRef.current || [],
     regionOverlayDisabled: regionOverlayDisabled || new Map(),
   };
-  const getPageStructureState = useCallback(() => pageStructureStateRef.current, []);
+  const getPageStructureState = useCallback(() => {
+    const state = pageStructureStateRef.current;
+    // Without a page list the comments move by page number, like the marks
+    // (with one, they follow their sheet's key: utils/commentSheets.js).
+    if (state && !state.pageComments && !pageRecordsModeRef.current?.()) {
+      state.pageComments = shownCommentPages(pageOpSyncRef.current?.pdfFile?.id);
+    }
+    return state;
+  }, []);
+  const pageRecordsModeRef = useRef(null);
   // Page changes in two windows (Nightly 'page-op-sync', utils/pageOpSync.js):
   // `writer` names this viewer (not getClientId(), which tabs share).
   const pageOpSyncRef = useRef(null);
@@ -15931,6 +15975,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
     const rec = pageRecordsRef.current;
     return Boolean((rec.on || rec.inUse) && pagePresentationMetaSetRef.current && pageRecordsBase());
   }, [pageRecordsBase]);
+  pageRecordsModeRef.current = pageRecordsMode;
   const shownPageRecords = useCallback(() => {
     const loaded = pageRecordsBase();
     return loaded ? pageViewRecords(loaded.doc) : null;
@@ -16070,6 +16115,14 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
     });
   }, [markPageViewFileCurrent, onUpdatePDFFile, tabId]);
   const commitPageStructureState = useCallback((next, operation, step = null) => {
+    if (next.pageComments && !pageRecordsMode()) {
+      const documentId = pageOpSyncRef.current.pdfFile?.id;
+      const pages = commentPageMoves(getPageStructureState()?.pageComments, next.pageComments);
+      if (documentId && Object.keys(pages).length) {
+        moveCommentPages(documentId, pages);
+        import('./services/markComments.js').then(({ saveCommentSheets }) => saveCommentSheets(supabase, documentId, { pages }));
+      }
+    }
     pageStructureStateRef.current = next;
     annotationsByPageRef.current = next.annotationsByPage;
     surveyMarkersRef.current = next.surveyMarkers;
@@ -16077,6 +16130,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
     setAnnotationsByPage(next.annotationsByPage);
     setSurveyMarkers(next.surveyMarkers);
     setAnnotations(next.annotations);
+    touchSharedSidebar();
     setPageNames(next.pageNames);
     setPageTransformations(next.pageTransformations);
     pagePresentationMetaSetRef.current?.(PAGE_PRESENTATION_META_KEY, normalizePagePresentations(next.pageTransformations), 'local');
@@ -16143,6 +16197,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
     activeSpaceId,
     clearAnnotationSelectionForContextChange,
     dropHistoryAfterPageChange,
+    getPageStructureState,
     numPages,
     pageRecordsMode,
     pdfId,
@@ -16193,7 +16248,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
     commitPageState: commitPageStructureState,
     applyPageView: applyPageViewForPageOps,
     restorePageView: restorePageViewForPageOps,
-    setPageNames,
+    setPageNames: changePageNames,
     setPageTransformations,
     clipboardPage,
     setClipboardPage,
@@ -16208,12 +16263,13 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
   // A cloud document's pdfFile is only metadata (filePath, no bytes), so
   // download it first; a local File or a page-edited file passes through.
   const getExportSourcePdf = useCallback(async () => {
-    const file = await (async () => {
+    const { plainPdfFile } = await import('./utils/plainPdf.js');
+    const file = await plainPdfFile(await (async () => {
       const source = (await flushPageOperations()) || pdfFile;
       if (typeof source?.arrayBuffer === 'function') return source;
       const bytes = await readPageMutationPdfBytes(source);
       return new File([bytes], source?.name || 'document.pdf', { type: 'application/pdf' });
-    })();
+    })());
     // Pages as records: the stored PDF is the base; the PDF that leaves the
     // app is built from it and the page list, off the main thread.
     const loaded = pageRecordsRef.current.inUse ? pageRecordsBase() : null;
@@ -16277,7 +16333,9 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
   }, [applyResetPage]);
   pageOperationHistoryRef.current = { undo: undoPageOperation, redo: redoPageOperation, refused: pageEditRefused };
 
-  const importPdfBookmarksIntoSidebar = useCallback((incomingBookmarks = []) => {
+  const importPdfBookmarksIntoSidebar = useCallback((incomingBookmarks = [], asked = false) => {
+    // The shared list took the PDF's bookmarks in already.
+    if (!asked && sharedSidebarRef.current?.outlineInRef.current) return;
     if (!Array.isArray(incomingBookmarks) || incomingBookmarks.length === 0) {
       return;
     }
@@ -16410,11 +16468,17 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
         return updatedExisting;
       }
 
+      // The same id in every window, so two that read the outline at once
+      // share one set of bookmarks.
       const idMap = new Map();
+      const takenIds = new Set(existing.map((bookmark) => bookmark?.id));
       deduped.forEach((bookmark) => {
-        if (bookmark?.id) {
-          idMap.set(bookmark.id, generateBookmarkId());
-        }
+        if (!bookmark?.id) return;
+        const base = bookmark.outlinePath?.length ? `pdf:${bookmark.outlinePath.join('>')}` : generateBookmarkId();
+        let id = base;
+        for (let copy = 2; takenIds.has(id); copy += 1) id = `${base}#${copy}`;
+        takenIds.add(id);
+        idMap.set(bookmark.id, id);
       });
 
       const resolveParentId = (bookmark) => {
@@ -16497,7 +16561,8 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
       showToast('No PDF bookmarks are available to import yet.', 'info');
       return;
     }
-    importPdfBookmarksIntoSidebar(pdfBookmarks);
+    touchSharedSidebar();
+    importPdfBookmarksIntoSidebar(pdfBookmarks, true);
     setHasImportedPdfBookmarks(true);
   }, [importPdfBookmarksIntoSidebar, pdfBookmarks]);
 
@@ -16530,7 +16595,19 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
   // longer bound to the global keyboard shortcut — the outer handler
   // captures the console buffer + pushes to GitHub for the common case.
 
+  const bookmarkRefusedAtRef = useRef(0);
+  const bookmarksRef = useRef(bookmarks);
+  bookmarksRef.current = bookmarks;
+  // A viewer keeps bookmarks of their own in this browser; the shared ones stay as they are.
+  const sharedBookmarkRefused = useCallback((bookmark) => {
+    if (canRestoreFromHistoryRef.current || !sharedSidebarRef.current?.activeRef.current || bookmark?.onlyHere) return false;
+    // A drag writes every row: say it once.
+    if (Date.now() - bookmarkRefusedAtRef.current > 1000) showToast('This document is read-only.', 'info');
+    bookmarkRefusedAtRef.current = Date.now();
+    return true;
+  }, []);
   const handleBookmarkCreate = useCallback((bookmark) => {
+    touchSharedSidebar();
     setBookmarks(prev => {
       const type = bookmark?.type === 'folder' ? 'folder' : 'bookmark';
       const trimmedName = typeof bookmark?.name === 'string' ? bookmark.name.trim() : '';
@@ -16549,13 +16626,20 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
         name: trimmedName,
         id: bookmark?.id || crypto.randomUUID(),
         parentId: bookmark?.parentId || null,
-        children: bookmark?.children || []
+        children: bookmark?.children || [],
+        ...(!canRestoreFromHistoryRef.current && sharedSidebarRef.current?.activeRef.current ? { onlyHere: true } : null),
       };
+      // Last among its siblings.
+      if (!Number.isFinite(newBookmark.order)) {
+        newBookmark.order = Math.max(-1, ...prev.filter((item) => (item.parentId || null) === newBookmark.parentId).map((item) => item.order || 0)) + 1;
+      }
       return [...prev, newBookmark];
     });
   }, []);
 
   const handleBookmarkUpdate = useCallback((id, updates) => {
+    if (sharedBookmarkRefused(bookmarksRef.current.find((bookmark) => bookmark.id === id))) return;
+    touchSharedSidebar();
     setBookmarks(prev => {
       const targetBookmark = prev.find(bookmark => bookmark.id === id);
       if (!targetBookmark) {
@@ -16612,13 +16696,15 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
   // closes as soon as another step is made or undone (effect by useUndoToast).
   const undoTimelineStep = useCallback(() => { handleUndoRef.current?.(); }, []);
   const handleBookmarkDelete = useCallback((id) => {
+    if (sharedBookmarkRefused(bookmarks.find((bookmark) => bookmark.id === id))) return;
+    touchSharedSidebar();
     const { removed } = removeBookmarkWithDescendants(bookmarks, id);
     setBookmarks(prev => removeBookmarkWithDescendants(prev, id).next);
     if (removed.length) {
       bookmarkUndoToastRef.current?.({
         kind: 'single',
         message: bookmarkDeleteMessage(removed),
-        onUndo: () => setBookmarks(prev => restoreRemovedBookmarks(prev, removed)),
+        onUndo: () => { touchSharedSidebar(); setBookmarks(prev => restoreRemovedBookmarks(prev, removed)); },
       });
     }
   }, [bookmarks]);
@@ -23274,7 +23360,10 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
     metaGet: excelSyncMetaGet,
     metaSet: excelSyncMetaSet,
     metaSubscribe: subscribeDocumentMeta,
+    metaEntries: documentMetaEntries,
+    metaSetMany: setDocumentMetaMany,
     hasStoredMarks: annotationDocHasStoredMarks,
+    showFileMarks: annotationDocShowFileMarks,
     hasLocalStore: annotationDocHasLocalStore,
     beginBulkImport: annotationDocBeginBulkImport,
     whenBulkImportSaved: annotationDocWhenBulkImportSaved,
@@ -23746,6 +23835,39 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
     && canRestoreFromHistory ? excelSyncMetaSet : null;
   pagePresentationMetaGetRef.current = normalAnnotationHydration?.ready
     && normalAnnotationHydration.documentId === pdfFile?.id ? excelSyncMetaGet : null;
+  // The comments show on the page their sheet has now (utils/commentSheets.js).
+  const commentDocumentId = pdfFile?.id || null;
+  const pagesSettled = Boolean(normalAnnotationHydration?.ready && normalAnnotationHydration.documentId === commentDocumentId);
+  useLayoutEffect(() => {
+    if (!commentDocumentId || !pdfDoc) return;
+    const sha = pageRecordsBase() ? pageRecordsRef.current.loadedSha.get(getPageViewBase(pdfDoc)) : null;
+    setCommentSheets(commentDocumentId, {
+      keys: commentSheetKeys(pageViewRecords(pdfDoc), sha),
+      settled: pagesSettled,
+      canComment: Boolean(canWriteComments),
+      canEdit: Boolean(canRestoreFromHistory),
+    });
+  }, [commentDocumentId, pdfDoc, pagesSettled, pageRecordsBase, canWriteComments, canRestoreFromHistory]);
+  useEffect(() => () => setCommentSheets(commentDocumentId, null), [commentDocumentId]);
+  sharedSidebarRef.current = useSharedSidebar({
+    documentId: commentDocumentId,
+    localId: pdfId,
+    outlineRead: hasImportedPdfBookmarks,
+    ready: Boolean(pagesSettled && pdfDoc && pdfId),
+    canEdit: Boolean(canRestoreFromHistory),
+    bookmarks,
+    pageNames,
+    setBookmarks,
+    setPageNames,
+    getSheetKeys: useCallback(() => {
+      const loaded = pageRecordsBase();
+      return loaded ? commentSheetKeys(pageViewRecords(loaded.doc), loaded.sha) : null;
+    }, [pageRecordsBase]),
+    pagesView: pdfDoc,
+    metaEntries: documentMetaEntries,
+    metaSetMany: setDocumentMetaMany,
+    metaSubscribe: subscribeDocumentMeta,
+  });
   useEffect(() => {
     if (!normalAnnotationHydration?.ready || normalAnnotationHydration.documentId !== pdfFile?.id) return undefined;
     const apply = (value) => { if (value != null) setPageTransformations(normalizePagePresentations(value)); };
@@ -26034,6 +26156,14 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
   // eslint-disable-next-line react-hooks/exhaustive-deps
   ), [pdfFile?.id, user?.id, user?.email, user?.user_metadata?.full_name]);
 
+  // The Bookmarks panel's list is the exported file's outline. Untouched, it
+  // is the PDF's own outline, which is still in the file.
+  const withPanelBookmarks = useCallback(async (bytes) => {
+    if (!sharedSidebarRef.current?.activeRef.current && !holdsOwnSidebar({ bookmarks: bookmarksRef.current })) return bytes;
+    const { withBookmarkOutline } = await import('./utils/pdfOutline.js');
+    return withBookmarkOutline(bytes, bookmarksRef.current);
+  }, []);
+
   const handleExportAnnotatedPDF = useCallback(async (options) => {
     if (!pdfFile) {
       showToast('Open a PDF first.', 'warn');
@@ -26078,7 +26208,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
       }
       // PERF (KAL-384): the pdf-lib-backed writer loads on demand at export time.
       const { savePDFWithAnnotationsPdfLib } = await import('./utils/pdfAnnotationsPdfLib');
-      const buffer = await savePDFWithAnnotationsPdfLib(
+      let buffer = await savePDFWithAnnotationsPdfLib(
         sourcePdfForExport,
         withoutHiddenLayers(annotationsByPage, hiddenLayerIds),
         pageSizes,
@@ -26103,6 +26233,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
         showToast('Nothing to export.', 'warn');
         return;
       }
+      buffer = await withPanelBookmarks(buffer);
       if (typeof options?.deliver === 'function') {
         await options.deliver(buffer);
         return;
@@ -26223,7 +26354,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
       const { listCommentPeople, listMarkComments } = await import('./services/markComments.js');
       [people, comments] = await Promise.all([
         listCommentPeople(supabase, pdfFile.id).catch(() => []),
-        listMarkComments(supabase, pdfFile.id).catch(() => []),
+        listMarkComments(supabase, pdfFile.id).then((list) => placeDocumentComments(pdfFile.id, list)).catch(() => []),
       ]);
     }
     const nameOf = (id) => {
@@ -26251,7 +26382,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
     ]);
     const [people, comments] = await Promise.all([
       listCommentPeople(supabase, pdfFile.id).catch(() => []),
-      listMarkComments(supabase, pdfFile.id),
+      listMarkComments(supabase, pdfFile.id).then((list) => placeDocumentComments(pdfFile.id, list)),
     ]);
     const name = pdfDisplayNameRef.current || pdfFile.name;
     const csv = filters.commentsCsv(comments, {
@@ -26344,6 +26475,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
         );
       }
       if (!bytes) return { ok: false, error: 'Nothing to export.' };
+      if (mode !== 'plain') bytes = await withPanelBookmarks(bytes);
       if (picked.pages) bytes = await bytesKit.keepOnlyPages(bytes, picked.pages);
       // Restrict editing (Nightly 'restrict-editing'): opens freely, changes need the password.
       let editPassword = null;
@@ -26499,17 +26631,22 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
     hiddenLayerIds,
   ]);
 
-  const queuePermanentRedactionConfirmation = useCallback((transaction) => {
+  // Every box shown is redacted, not only the newest one. `newBoxId` is a box
+  // drawn for this request: Cancel takes it off the page again.
+  const queuePermanentRedactionConfirmation = useCallback((transaction, newBoxId = null) => {
     if (!transaction?.nextByPage || !transaction?.created?.length) return false;
+    const shown = shownRedactionEntries(transaction.nextByPage, (mark) => !isOnHiddenLayer(mark, hiddenLayerIds));
+    const requested = [...transaction.created.filter(({ annotation }) => !shown.some((entry) => entry.annotation === annotation)), ...shown];
     setPendingRedactionRequest({
-      redactionCount: transaction.created.length,
-      annotationsByPage: buildRequestedRedactionSnapshot(transaction.nextByPage, transaction.created),
+      redactionCount: requested.length,
+      annotationsByPage: buildRequestedRedactionSnapshot(transaction.nextByPage, requested),
+      newBoxId,
     });
     setApplyRedactionsError('');
     setApplyRedactionsProgress(null);
     setApplyRedactionsModalOpen(true);
     return true;
-  }, []);
+  }, [hiddenLayerIds]);
 
   const handleApplyPermanentRedactions = useCallback(async () => {
     if (!pdfFile || applyRedactionsBusy || !pendingRedactionRequest?.redactionCount) return;
@@ -27038,6 +27175,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
       return;
     }
 
+    if (sharedSidebarRef.current?.activeRef.current) return;
     setBookmarks((prev) => {
       let changed = false;
       const next = prev.map((bookmark) => {
@@ -32202,7 +32340,8 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
   // longer reads, so the old server-side column (embedded_import_completed_at)
   // cannot gate it — the PDF's built-in markup must come back once.
   //   * Viewers and a not-yet-resolved role never write (the effect re-runs
-  //     when the role resolves).
+  //     when the role resolves). Until an editor's open stored them, viewers
+  //     see the file's marks on their own screen only ('show').
   //   * Deterministic ids: two editors importing at once write the same keys.
   //   * Deletion tombstones are honoured: an embedded annotation someone
   //     deleted is never brought back.
@@ -32217,40 +32356,24 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
     if (!hydration || hydration.ready !== true) return undefined;
     if (hydration.documentId && hydration.documentId !== documentId) return undefined;
     if (embeddedImportFallbackDoneRef.current === documentId) return undefined;
-    // A locked document or an older version takes no writes; the import
-    // waits until it can be stored (the effect re-runs on unlock).
-    if (documentLocked) return undefined;
     const decision = embeddedImportDecision({
       // The document's owner may import even before the role RPC resolves.
       // A file kept on this device has no server role: it is the device's own.
       role: yjsDocRole ?? (isDeviceDocumentId(documentId) || (documentOwnerId && user?.id && documentOwnerId === user.id) ? 'owner' : null),
       marker: excelSyncMetaGet(EMBEDDED_IMPORT_MARKER_KEY),
+      locked: Boolean(documentLocked),
     });
-    if (decision === 'wait') return undefined;
+    // 'show' has its own effect below; a raised role or an unlock comes back.
+    if (decision === 'wait' || decision === 'show') return undefined;
     embeddedImportFallbackDoneRef.current = documentId;
     if (decision === 'skip') return undefined;
 
     let cancelled = false;
     (async () => {
       try {
-        const rawPdfBytes = await readOriginalPdfBytes(pdfFile, pdfDoc);
-        const { annotationsByPage: importedWithSource, calloutsByPage: importedCallouts, calloutStackByPage, nativeLayerPolicyByPage, appLayerState, rawAnnotationIdsByPage } =
-          await importAnnotationsFromPdf(pdfDoc, { rawPdfBytes });
-        if (cancelled) return;
-        // w33: the store keeps one geometry per imported mark, not the PDF's
-        // source geometry; the screen gets the same copy the store reads back
-        // (an erase compares the two).
-        const importedAnnotations = { ...withoutUnstoredFieldsByPage(importedWithSource) };
-        for (const pageKey of new Set([...Object.keys(importedAnnotations), ...Object.keys(importedCallouts || {})])) {
-          const objects = importedAnnotations[pageKey]?.objects || [];
-          if (!pageHasImportedCallouts(objects, importedCallouts?.[pageKey])) continue;
-          const pageSize = (await pdfDoc.getPage(Number(pageKey))).getViewport({ scale: 1 });
-          if (cancelled) return;
-          importedAnnotations[pageKey] = {
-            ...importedAnnotations[pageKey],
-            objects: importedObjectsWithCallouts(objects, importedCallouts?.[pageKey], Number(pageKey), pageSize, calloutStackByPage?.[pageKey]),
-          };
-        }
+        const read = await readMarksInsidePdf(pdfFile, pdfDoc, () => cancelled);
+        if (cancelled || !read) return;
+        const { importedAnnotations, nativeLayerPolicyByPage, appLayerState, rawAnnotationIdsByPage } = read;
         // Another screen may have finished the import while this one parsed.
         if (excelSyncMetaGet(EMBEDDED_IMPORT_MARKER_KEY)) return;
 
@@ -32387,6 +32510,31 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
 
     return () => { cancelled = true; };
   }, [normalAnnotationHydration, pdfFile, pdfDoc, handleSaveAnnotations, yjsDocRole, documentOwnerId, user?.id, excelSyncMetaGet, excelSyncMetaSet, annotationDocHasStoredMarks, annotationDocBeginBulkImport, annotationDocWhenBulkImportSaved, documentLocked]);
+
+  // Someone who can't store them (a viewer, a commenter, a guest, or anyone
+  // while the document is locked) sees the marks inside the file on this
+  // screen only (utils/fileMarks.js), until an editor's open stores them for
+  // everyone. Its own effect: the one above re-runs with every save callback.
+  const fileMarksReady = normalAnnotationHydration?.ready === true
+    && (!normalAnnotationHydration.documentId || normalAnnotationHydration.documentId === pdfFile?.id);
+  const fileMarksRole = yjsDocRole ?? (documentOwnerId && user?.id && documentOwnerId === user.id ? 'owner' : null);
+  useEffect(() => {
+    if (!pdfFile?.id || !pdfDoc || !fileMarksReady) return undefined;
+    if (embeddedImportDecision({
+      role: fileMarksRole, marker: excelSyncMetaGet(EMBEDDED_IMPORT_MARKER_KEY), locked: Boolean(documentLocked),
+    }) !== 'show') return undefined;
+    let cancelled = false;
+    readMarksInsidePdf(pdfFile, pdfDoc, () => cancelled).then((read) => {
+      if (cancelled || !read) return;
+      annotationDocShowFileMarks(Object.fromEntries(Object.entries(read.importedAnnotations)
+        .filter(([, page]) => page?.objects?.length > 0)
+        .map(([pageKey, page]) => [pageKey, page.objects])));
+    }).catch((error) => {
+      if (!cancelled) console.warn('[PDFImport] could not read the marks inside this PDF:', error);
+    });
+    // An unlock or a raised role stores them itself: take these away first.
+    return () => { cancelled = true; annotationDocShowFileMarks(null); };
+  }, [pdfFile?.id, pdfDoc, fileMarksReady, fileMarksRole, documentLocked, excelSyncMetaGet, annotationDocShowFileMarks]);
 
   // Keep this document's list thumbnail current (page 1 with its markup),
   // debounced after edits settle and never while drawing — see the hook.
@@ -38273,8 +38421,12 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
       source: 'text-markup:area-redact',
       action: 'text-markup-create',
       selectionGroupId: mark.data.selectionGroupId,
-    })) queuePermanentRedactionConfirmation(transaction);
+    })) queuePermanentRedactionConfirmation(transaction, mark.data.id);
   }, [textMarkupOverlapMode, user?.id, selectedModuleId, activeRegionId, annotationSpaceId, spaces, isRegionOverlayEnabled, commitTextMarkupDocumentTransaction, queuePermanentRedactionConfirmation]);
+  const removeCancelledRedactionBox = useCallback((id) => {
+    const transaction = id && buildTextMarkupIdRemoveTransaction(annotationsByPageRef.current || {}, id);
+    if (transaction) commitTextMarkupDocumentTransaction(transaction, { source: 'text-markup:area-redact-cancel', action: 'text-markup-delete' });
+  }, [commitTextMarkupDocumentTransaction]);
   const textDragKind = typeof textHighlightMode === 'string' ? textHighlightMode : 'highlight';
   useTextHighlightMode({
     on: textDragToolsOn && Boolean(textHighlightMode) && activeTool === 'text-select',
@@ -46772,6 +46924,7 @@ ${pageBlocks}
           onCancel={() => {
             if (applyRedactionsBusy) return;
             setApplyRedactionsModalOpen(false);
+            removeCancelledRedactionBox(pendingRedactionRequest?.newBoxId);
             setPendingRedactionRequest(null);
             setApplyRedactionsError('');
             showToast('Permanent redaction cancelled.', 'info');

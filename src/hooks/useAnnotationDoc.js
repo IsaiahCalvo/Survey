@@ -24,6 +24,7 @@ import {
   preserveTransientPagePresentationState,
   setMetaValue as setMetaValueOnDoc,
 } from '../services/annotationDocStore.js';
+import { withFileMarks, withoutFileMarks } from '../utils/fileMarks.js';
 import { applyReconcileSwaps, applySurveyMarkerReconcile } from '../utils/annotationReconcile.js';
 import {
   bulkImportSliceSize,
@@ -417,6 +418,10 @@ export function useAnnotationDoc({
   // Ids of legacy meta callouts projected LOCALLY by the read-only fallback —
   // stripped out of every capture until the durable migration lands.
   const metaFallbackIdsRef = useRef(new Set());
+  // Marks that came inside the PDF, shown here before any editor's open
+  // stored them (utils/fileMarks.js): { pageNumber: marks } or null. On
+  // screen only: every capture leaves them out, as the fallback above.
+  const fileMarksRef = useRef(null);
   // documentId whose durable migration already ran this mount (idempotence is
   // the module's job; this just avoids re-running on unrelated re-renders).
   const migrationDoneRef = useRef(null);
@@ -508,6 +513,7 @@ export function useAnnotationDoc({
     let retryTimer = null;
     readyRef.current = false;
     metaFallbackIdsRef.current = new Set();
+    fileMarksRef.current = null;
     migrationDoneRef.current = null;
     inkRepairDoneRef.current = null;
     bulkImportKeysRef.current = new Set();
@@ -1003,6 +1009,7 @@ export function useAnnotationDoc({
           }
           // The store lacks marks the capture still holds: keep them shown.
           nextByPage = keepHeldImportMarks(previousByPage, nextByPage, heldImportKeysRef.current);
+          nextByPage = layFileMarks(nextByPage, handle);
           return preserveTransientPagePresentationState(previousByPage, nextByPage);
         });
         const s = handle.getMeta(SPACES_KEY);
@@ -1049,6 +1056,7 @@ export function useAnnotationDoc({
           }
           // The store lacks marks the capture still holds: keep them shown.
           nextByPage = keepHeldImportMarks(previousByPage, nextByPage, heldImportKeysRef.current);
+          nextByPage = layFileMarks(nextByPage, handle);
           return preserveTransientPagePresentationState(previousByPage, nextByPage);
         });
       }) || null;
@@ -1420,9 +1428,12 @@ export function useAnnotationDoc({
     for (const resolve of waiters) resolve(ok);
   }
 
-  captureIntoStoreRef.current = (annotationsByPage, { importTurn = false, drain = false } = {}) => {
+  captureIntoStoreRef.current = (screenByPage, { importTurn = false, drain = false } = {}) => {
     const h = handleRef.current;
     if (!h || !readyRef.current) return;
+    const annotationsByPage = fileMarksRef.current
+      ? withoutFileMarks(screenByPage, fileMarksRef.current, (key) => getAnnotationsMap(h.doc).has(key))
+      : screenByPage;
     const pause = capturePauseRef?.current;
     if (!drain && (pause?.held || Date.now() < (pause?.until || 0))) {
       if (importTurn && heldImportKeysRef.current.size > 0) scheduleImportTurn();
@@ -1484,7 +1495,7 @@ export function useAnnotationDoc({
         if (identityUpdate) {
           nextByPage = preserveTransientPagePresentationState(
             previousByPage,
-            withLivePreviews(result.normalizedByPage, h),
+            layFileMarks(withLivePreviews(result.normalizedByPage, h), h),
           );
         }
         // The screen was behind the document for some marks (see
@@ -1835,11 +1846,28 @@ export function useAnnotationDoc({
     return setMetaValueOnDoc(h.doc, key, value, origin);
   }, []);
 
+  // Every entry whose key passes `test`, as { key: value }.
+  const metaEntries = useCallback((test) => {
+    const entries = {};
+    handleRef.current?.doc?.getMap(META_MAP).forEach((value, key) => { if (test(key)) entries[key] = value; });
+    return entries;
+  }, []);
+  // Several entries in one update.
+  const metaSetMany = useCallback((entries, origin = 'local') => {
+    const doc = handleRef.current?.doc;
+    if (!doc) return false;
+    doc.transact(() => Object.entries(entries).forEach(([key, value]) => setMetaValueOnDoc(doc, key, value, origin)), origin);
+    return true;
+  }, []);
+
+  // `key` is one key, or a function that picks keys.
   const metaSubscribe = useCallback((key, listener) => {
     const doc = handleRef.current?.doc;
     if (!doc || typeof listener !== 'function') return () => {};
     const meta = doc.getMap(META_MAP);
-    const observe = (event) => { if (event.keysChanged.has(key)) listener(meta.get(key)); };
+    const observe = (event) => {
+      if (typeof key === 'function' ? [...event.keysChanged].some(key) : event.keysChanged.has(key)) listener(meta.get(key));
+    };
     meta.observe(observe);
     return () => meta.unobserve(observe);
   }, []);
@@ -1868,6 +1896,29 @@ export function useAnnotationDoc({
 
   // This device's own store holds every edit (it survives a reload offline).
   const hasLocalStore = useCallback(() => handleRef.current?.hasLocalStore?.() === true, []);
+
+  // The PDF's own marks over what the store holds, until an editor's import
+  // stored them for everyone (its marker is in, so what is missing was deleted).
+  function layFileMarks(byPage, handle) {
+    if (!fileMarksRef.current) return byPage;
+    if (handle.getMeta(EMBEDDED_IMPORT_MARKER_KEY)) { fileMarksRef.current = null; return byPage; }
+    return withFileMarks(byPage, fileMarksRef.current, handle.getDeletedPdfAnnotations?.() || []);
+  }
+
+  // Shows the PDF's own marks without storing them; null takes them away.
+  const showFileMarks = useCallback((marksByPage) => {
+    const h = handleRef.current;
+    if (!h || !readyRef.current) return;
+    const before = fileMarksRef.current;
+    if (!before && !marksByPage) return;
+    setAnnotationsByPage((previousByPage) => {
+      const own = withoutFileMarks(previousByPage, before, (key) => getAnnotationsMap(h.doc).has(key));
+      return marksByPage && !h.getMeta(EMBEDDED_IMPORT_MARKER_KEY)
+        ? withFileMarks(own, marksByPage, h.getDeletedPdfAnnotations?.() || [])
+        : own;
+    });
+    fileMarksRef.current = marksByPage || null;
+  }, [setAnnotationsByPage]);
 
   // True when every key is stored in the durable mark map, or is a mark the
   // capture holds for a later share (bulkImportMeter.js; whenBulkImportSaved
@@ -2020,7 +2071,10 @@ export function useAnnotationDoc({
     metaGet,
     metaSet,
     metaSubscribe,
+    metaEntries,
+    metaSetMany,
     hasStoredMarks,
+    showFileMarks,
     hasLocalStore,
     beginBulkImport,
     whenBulkImportSaved,

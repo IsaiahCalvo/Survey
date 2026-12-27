@@ -95,12 +95,14 @@ async function pagesAsShown(records, bytes) {
     import('../services/contentHash.js'),
   ]);
   const { PDFDocument } = await import('pdf-lib');
-  const base = await PDFDocument.load(bytes, { ignoreEncryption: true, updateMetadata: false });
+  const { plainPdfBytes } = await import('../utils/plainPdf.js');
+  const plain = await plainPdfBytes(bytes);
+  const base = await PDFDocument.load(plain, { updateMetadata: false });
   const baseCount = base.getPageCount();
   if (!pageRecordsFitBase(records, await computeContentSha256(bytes), baseCount)) return bytes;
   const { pages } = normalizePageRecords(records);
   if (isIdentityPageRecords(pages, baseCount)) return bytes;
-  const buffer = () => new Uint8Array(bytes).slice().buffer;
+  const buffer = () => new Uint8Array(plain).slice().buffer;
   const { operations } = pageRecordsToOperations(pages, baseCount);
   const steps = operations.map((step) => (step.type === 'restore' && !step.entry?.blank ? { ...step, baseBytes: buffer() } : step));
   const { mutatePdfPagesOffThread } = await import('../utils/pdfPageMutationOffThread.js');
@@ -125,8 +127,38 @@ export async function shownForExport(handle, pdf) {
   };
 }
 
+/** The shared Bookmarks list as the file's outline, over the pages as shown. */
+async function withSharedBookmarks(doc, records, storedBytes, bytes) {
+  const [{ META_MAP }, { isSidebarMetaKey, readSharedSidebar }, { commentSheetKeys }, { normalizePageRecords, pageRecordsFitBase }, { computeContentSha256 }] = await Promise.all([
+    import('../services/annotationDocStore.js'),
+    import('../utils/sharedSidebar.js'),
+    import('../utils/commentSheets.js'),
+    import('../utils/pageRecords.js'),
+    import('../services/contentHash.js'),
+  ]);
+  const entries = {};
+  doc.getMap(META_MAP).forEach((value, key) => { if (isSidebarMetaKey(key)) entries[key] = value; });
+  if (!Object.keys(entries).length) return bytes;
+  const { PDFDocument } = await import('pdf-lib');
+  const { plainPdfBytes } = await import('../utils/plainPdf.js');
+  const pageCount = (await PDFDocument.load(await plainPdfBytes(storedBytes), { updateMetadata: false })).getPageCount();
+  const sha = await computeContentSha256(storedBytes);
+  const pages = records && pageRecordsFitBase(records, sha, pageCount) ? normalizePageRecords(records).pages : Array.from({ length: pageCount }, (_, index) => ({ src: index + 1, rot: 0 }));
+  const shared = readSharedSidebar(entries, commentSheetKeys(pages, sha));
+  if (!shared) return bytes;
+  const { withBookmarkOutline } = await import('../utils/pdfOutline.js');
+  return withBookmarkOutline(await plainPdfBytes(bytes), shared.bookmarks);
+}
+
 /** The same from a copy of the marks already read (`doc` is changed, never written back). */
-export async function withMarksFrom(doc, documentId, storedBytes, { authorNameFor = null } = {}) {
+export async function withMarksFrom(doc, documentId, storedBytes, options = {}) {
+  const { getMetaValue } = await import('../services/annotationDocStore.js');
+  const { PAGE_RECORDS_META_KEY } = await import('../utils/pageRecords.js');
+  const records = getMetaValue(doc, PAGE_RECORDS_META_KEY);
+  return withSharedBookmarks(doc, records, storedBytes, await withDrawnMarksFrom(doc, documentId, storedBytes, options));
+}
+
+async function withDrawnMarksFrom(doc, documentId, storedBytes, { authorNameFor = null } = {}) {
   const [
     store,
     { carryOverLegacyMarks },
@@ -177,10 +209,12 @@ export async function withMarksFrom(doc, documentId, storedBytes, { authorNameFo
   const deletedPdfAnnotations = store.docToDeletedPdfAnnotations(doc);
   if (!count && !markerCount && !deletedPdfAnnotations.length && !mirrored) return bytes;
   const { savePDFWithAnnotationsPdfLib } = await import('../utils/pdfAnnotationsPdfLib.js');
+  const { plainPdfBytes } = await import('../utils/plainPdf.js');
+  const plain = await plainPdfBytes(bytes);
   const out = await savePDFWithAnnotationsPdfLib(
-    new Blob([bytes], { type: 'application/pdf' }),
+    new Blob([plain], { type: 'application/pdf' }),
     byPage,
-    await pageSizesOf(bytes),
+    await pageSizesOf(plain),
     null,
     {
       returnBytes: true,
@@ -201,16 +235,17 @@ export async function withMarksFrom(doc, documentId, storedBytes, { authorNameFo
 }
 
 async function addComments(zip, client, files, taken, failed, isCancelled) {
-  const [{ listCommentPeople, listMarkComments, personLabel }, { commentsCsv }] = await Promise.all([
+  const [{ listCommentPeople, listMarkComments, personLabel }, { commentsCsv }, { placeComments }] = await Promise.all([
     import('../services/markComments.js'),
     import('../utils/exportFilters.js'),
+    import('../utils/commentSheets.js'),
   ]);
   let added = 0;
   for (const file of files) {
     if (isCancelled()) break;
     const name = file.path.slice(file.path.indexOf('/') + 1);
     let comments;
-    try { comments = await listMarkComments(client, file.documentId); }
+    try { comments = placeComments(await listMarkComments(client, file.documentId)); }
     catch { failed.push(`${name} (comments unavailable)`); continue; }
     if (!comments.some((c) => c && !c.deletedAt)) continue;
     let people = [];

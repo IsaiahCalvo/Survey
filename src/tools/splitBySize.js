@@ -8,7 +8,7 @@
 import {
   PDFArray, PDFDict, PDFDocument, PDFName, PDFRef, PDFStream,
 } from 'pdf-lib';
-import { loadPdf } from './ops.js';
+import { copyOut, loadPdf } from './ops.js';
 import { ToolError } from './errors.js';
 
 export const MB = 1000 * 1000;
@@ -91,11 +91,9 @@ export function planParts(sizes, limit) {
 
 async function savePart(src, indexes) {
   const out = await PDFDocument.create({ updateMetadata: false });
-  const pages = await out.copyPages(src, indexes);
-  pages.forEach((p) => out.addPage(p));
   const title = src.getTitle();
   if (title) out.setTitle(title);
-  return out.save({ useObjectStreams: true });
+  return copyOut(src, indexes, out);
 }
 
 // -> { parts: [{ pages: [0-based], bytes }], tooBig: [0-based pages that are

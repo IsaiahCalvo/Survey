@@ -40,7 +40,7 @@ export async function runInAppTool(id, sources, opts = {}, progress = () => {}) 
       progress('Joining the documents');
       const { mergePdfs } = await ops();
       const name = (opts.name || '').trim() || `${stem} (merged)`;
-      return [out(`${baseName(name)}.pdf`, await mergePdfs(sources.map((s) => s.bytes)))];
+      return [out(`${baseName(name)}.pdf`, await mergePdfs(sources.map((s) => s.bytes), sources.map((s) => baseName(s.name))))];
     }
     case 'split': {
       const { splitPdf, pageCount } = await ops();

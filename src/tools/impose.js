@@ -2,7 +2,9 @@
 // pages per sheet (N-up) and booklets. Pages are embedded as vector drawings
 // (pdf-lib embedPages / drawPage), never turned into pictures. Pure pdf-lib,
 // no DOM, so Node tests run it.
-import { PDFDocument, PDFName, degrees, rgb } from 'pdf-lib';
+import {
+  PDFArray, PDFBool, PDFDict, PDFDocument, PDFName, degrees, rgb,
+} from 'pdf-lib';
 import { loadPdf, flattenPdf } from './ops.js';
 import { ToolError } from './errors.js';
 
@@ -60,6 +62,39 @@ export function placement(rotation, w, h, scale, x, y) {
   return { x, y, rotate: 0 };
 }
 
+// The PDF's own layers. Embedding copies them without the list of which are
+// off, so one its maker switched off would show: each carries a note across.
+const LAYER_NOTE = PDFName.of('SurveyLayerOff');
+function markLayers(src) {
+  const { context } = src;
+  const list = context.lookup(src.catalog.get(PDFName.of('OCProperties')));
+  const groups = list instanceof PDFDict ? context.lookup(list.get(PDFName.of('OCGs'))) : null;
+  if (!(groups instanceof PDFArray)) return false;
+  const view = context.lookup(list.get(PDFName.of('D')));
+  const named = (key) => {
+    const refs = view instanceof PDFDict ? context.lookup(view.get(PDFName.of(key))) : null;
+    return new Set(refs instanceof PDFArray ? refs.asArray().map(String) : []);
+  };
+  const [on, off] = [named('ON'), named('OFF')];
+  const startOff = view instanceof PDFDict && view.get(PDFName.of('BaseState')) === PDFName.of('OFF');
+  for (const ref of groups.asArray()) {
+    const group = context.lookup(ref);
+    if (group instanceof PDFDict) group.set(LAYER_NOTE, PDFBool[(startOff ? !on.has(String(ref)) : off.has(String(ref))) ? 'True' : 'False']);
+  }
+  return true;
+}
+function carryLayers(out) {
+  const { context } = out;
+  const [all, off] = [[], []];
+  for (const [ref, object] of context.enumerateIndirectObjects()) {
+    if (!(object instanceof PDFDict) || !object.has(LAYER_NOTE)) continue;
+    all.push(ref);
+    if (object.get(LAYER_NOTE) === PDFBool.True) off.push(ref);
+    object.delete(LAYER_NOTE);
+  }
+  if (all.length) out.catalog.set(PDFName.of('OCProperties'), context.obj({ OCGs: all, D: { OFF: off, Order: all } }));
+}
+
 // Opens the PDF and embeds every page once (shared fonts and images are
 // copied once, not per page). Markups live outside the page's drawing, so
 // embedding drops them; `keepMarkups` draws them into the page first.
@@ -81,7 +116,9 @@ async function embedAll(out, bytes, keepMarkups) {
   }
   const sizes = pages.map(visualSize);
   const boxes = sizes.map(({ box }) => ({ left: box.x, bottom: box.y, right: box.x + box.width, top: box.y + box.height }));
+  const layers = markLayers(src);
   const embedded = await out.embedPages(pages, boxes);
+  if (layers) carryLayers(out);
   return embedded.map((e, i) => ({ embedded: e, ...sizes[i] }));
 }
 
