@@ -11,6 +11,7 @@ import {
   commentsCsvFileName,
 } from '../src/utils/exportFilters.js';
 import { FEATURE_FLAGS } from '../src/featureFlags.js';
+import { pagesWithMarks } from '../src/utils/exportPdfModes.js';
 
 const layerState = { layers: [{ id: 'default', name: 'Default' }, { id: 'l1', name: 'Electrical' }] };
 
@@ -116,4 +117,13 @@ test('export-filters is a rollout flag with a migration row', () => {
   assert.equal(flag.stage, 'rollout');
   const sql = readFileSync(new URL('../supabase/migrations/20261110131000_export_filters_flag.sql', import.meta.url), 'utf8');
   assert.match(sql, /'export-filters'/);
+});
+
+test("the PDF's own links are nobody's marks: not counted, and always kept", () => {
+  const link = { id: 'l', isPdfImported: true, pdfAnnotationType: 'Link', data: { markupType: 'link' } };
+  const annotationsByPage = { 1: { objects: [{ id: 'a', meta: { authorId: 'u1' } }] }, 6: { objects: [link] } };
+  assert.deepEqual(exportAuthors({ annotationsByPage }), [{ id: 'u1', count: 1 }]);
+  assert.deepEqual(exportLayers({ annotationsByPage }, layerState).map((l) => l.count), [1]);
+  assert.deepEqual(pagesWithMarks({ annotationsByPage }), [1]);
+  assert.deepEqual(applyExportFilter({ annotationsByPage }, { authors: [] }, layerState).annotationsByPage[6].objects, [link]);
 });
