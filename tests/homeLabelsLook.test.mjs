@@ -1,0 +1,21 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+
+const read = (file) => readFileSync(new URL(`../src/home/${file}`, import.meta.url), 'utf8');
+const css = read('homeLibrary.css');
+const bits = read('HomeLibraryBits.jsx');
+const ledger = read('DocumentsLedger.jsx');
+
+test('a label chip ends in "…": its words sit in a box of their own', () => {
+  assert.match(css, /\.home-tag-chip__text \{[^}]*text-overflow: ellipsis/);
+  for (const source of [bits, ledger]) assert.doesNotMatch(source, /className="home-tag-chip">\{tag\}/);
+});
+
+test('the rail label rows fill the rail, so counts line up', () => {
+  assert.match(css, /\.home-nav-tags > \.expander__inner \{ display: flex; flex-direction: column/);
+});
+
+test('a typed label takes the spelling of the one you already have', () => {
+  assert.match(bits, /parseTagInput\(text\)\.map\(\(tag\) => known\.find\(/);
+});

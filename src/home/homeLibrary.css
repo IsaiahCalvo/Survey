@@ -5,6 +5,10 @@
 /* Side bar: views and Tags sit indented under Documents, their text in line
    with the word "Documents". */
 .survey-hub .home-nav-section { display: flex; flex-direction: column; gap: 1px; margin: 0 0 6px; min-width: 0; }
+/* The fold's inner box is a plain block, where a button is only as wide as its
+   words: the label rows need the same column as the rows above them, so the
+   fill runs edge to edge, the counts line up and a long label ends in "…". */
+.survey-hub .home-nav-tags > .expander__inner { display: flex; flex-direction: column; gap: 1px; }
 .survey-hub .nav .home-nav-item { padding-left: 30px; gap: 6px; font-size: 12px; }
 .survey-hub .nav .home-nav-item.is-tag { padding-left: 30px; gap: 6px; }
 .survey-hub .home-nav-item__label { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -38,7 +42,12 @@
   border: 1px solid var(--border);
   font: 500 11px/1 var(--font-ui); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
 }
-.home-tag-chip.is-more { color: var(--text-3); }
+/* The chip is a flex box, where text-overflow does nothing: the words need a
+   box of their own to end in "…" instead of being cut mid-letter. */
+.home-tag-chip__text { min-width: 0; overflow: hidden; text-overflow: ellipsis; line-height: 1.4; }
+/* Beside another chip, one long label may not squeeze the other to a letter. */
+.home-tag-cell .home-tag-chip:not(:only-child) { max-width: 50%; }
+.home-tag-chip.is-more { flex: none; color: var(--text-3); }
 .home-tag-chip.is-toggle { cursor: pointer; height: 26px; padding: 0 10px; font-size: 12px; }
 .home-tag-chip.is-toggle.is-on { background: var(--accent); border-color: var(--accent); color: var(--accent-text); }
 /* #2397: a picked chip is a coloured control with its own three steps, so a

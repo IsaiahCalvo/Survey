@@ -1537,7 +1537,7 @@ export default function DocumentsLedger({
           {/* The title cuts long names off, so the phone shows the mark first in the meta line. */}
           <div className="mobile-card-meta">{offline.isKept(d.id) && <OfflineBadge leading />}{mobileDocMeta(d)}</div>
           {tagsReady && d.tags.length ? (
-            <div className="mobile-card-tags">{d.tags.slice(0, 3).map((tag) => <span key={tag} className="home-tag-chip">{tag}</span>)}</div>
+            <div className="mobile-card-tags">{d.tags.slice(0, 3).map((tag) => <span key={tag} className="home-tag-chip"><span className="home-tag-chip__text">{tag}</span></span>)}</div>
           ) : null}
           {registerOn && <SheetLine info={infoById.get(d.id)} openItems={openItemsOf(d.id)} />}
           {reviewOn && <ReviewLine review={reviews.get(d.id)} />}
