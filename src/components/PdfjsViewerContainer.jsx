@@ -6284,7 +6284,10 @@ const PdfjsViewerContainer = forwardRef(function PdfjsViewerContainer({
         pageH: d.h,
         pageIndex,
         bandW,
-        bandDriven: band,
+        // A panel took room from this fit, whoever asked for it (a document
+        // reopened with its panel open too), so closing the panel gives the
+        // page its full fit back.
+        bandDriven: band || bandW < el.clientWidth - 1,
       };
       // Opening or closing a panel does not change the viewer's own size
       // (panels float over it), so an automatic re-fit then has nothing to do
