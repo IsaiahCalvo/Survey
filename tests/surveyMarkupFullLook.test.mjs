@@ -37,6 +37,9 @@ function everyKind() {
     more(box('turned-ellipse', { tool: 'ellipse' }), { angle: 20 }),
     box('cloud', { lineBorderStyle: 'cloud' }),
     buildLineCommitJSON({ ...look, tool: 'line', id: 'line', start: { x: 10, y: 20 }, end: { x: 210, y: 90 } }),
+    // Runs off the page on every side it can.
+    more(buildLineCommitJSON({ ...look, tool: 'line', id: 'off', start: { x: -40, y: 390 }, end: { x: 650, y: 470 } }), { data: { midpoint: { x: 300, y: 480 } } }),
+    box('off-box', { start: { x: 560, y: -30 }, end: { x: 660, y: 40 } }),
     buildLineCommitJSON({ ...look, tool: 'arrow', id: 'arrow', start: { x: 210, y: 90 }, end: { x: 10, y: 20 }, arrowStartStyle: 'diamond', lineBorderStyle: 'solid' }),
     more(buildLineCommitJSON({ ...look, tool: 'line', id: 'bent', start: { x: 10, y: 20 }, end: { x: 210, y: 20 }, endingSet: 'drawboard' }), {
       data: { midpoint: { x: 110, y: 80 }, measure: { kind: 'length', scale, dim: { leader: 12 } } },

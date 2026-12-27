@@ -31,11 +31,17 @@ const percent = (value, fallback = 1) => Math.round((Number.isFinite(value) ? va
 const hex = (value, fallback) => (HEX.test(value || '') ? value : fallback);
 const FONT_NAMES = { Times: 'Times New Roman', Courier: 'Courier New' };
 
-const onPage = (points, page) => (Array.isArray(points) ? points : [])
-  .filter((p) => Number.isFinite(p?.x) && Number.isFinite(p?.y))
-  .map((p) => pageToPoint(p.x, p.y, page))
-  .filter(Boolean)
-  .map(([x, y]) => ({ x, y }));
+// A mark may run off the page (`bleed`, a bend); pageToPoint keeps a spot on it.
+const onPage = (points, page) => {
+  const [from, along, down] = [[0, 0], [1, 0], [0, 1]].map(([x, y]) => pageToPoint(x, y, page));
+  if (!from) return [];
+  return (Array.isArray(points) ? points : [])
+    .filter((p) => Number.isFinite(p?.x) && Number.isFinite(p?.y))
+    .map((p) => ({
+      x: from[0] + p.x * (along[0] - from[0]) + p.y * (down[0] - from[0]),
+      y: from[1] + p.x * (along[1] - from[1]) + p.y * (down[1] - from[1]),
+    }));
+};
 
 /** Four corners (top left first, clockwise) as an upright box and its turn. */
 function framed([topLeft, topRight, bottomRight, bottomLeft]) {
