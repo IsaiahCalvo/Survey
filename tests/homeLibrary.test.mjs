@@ -88,8 +88,9 @@ test('columns drop one at a time as the list narrows, the name keeps 160 px', ()
   const wide = homeLedgerColumns({ width: 1400, opened: true, created: true, tags: true });
   assert.deepEqual(wide.keys, ['project', 'opened', 'created', 'edited', 'size', 'tags']);
   const mid = homeLedgerColumns({ width: 760, opened: true, created: true, tags: true });
-  assert.ok(!mid.keys.includes('size') && !mid.keys.includes('created'));
-  assert.ok(mid.keys.includes('opened'));
+  assert.ok(!mid.keys.includes('size') && !mid.keys.includes('project'));
+  // Created is off until it is ticked, so once asked for it goes last.
+  assert.ok(mid.keys.includes('opened') && mid.keys.includes('created'));
   const narrow = homeLedgerColumns({ width: 380, opened: true, created: true, tags: true });
   assert.deepEqual(narrow.keys, []);
   // The template always has check, thumbnail, name, the shown columns and More.
