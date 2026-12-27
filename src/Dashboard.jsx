@@ -3126,11 +3126,13 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
   const importOfficeFile = async (item) => {
     // A sign-in that ended or a lost connection is told by the calls below.
     await ensureFreshToken?.();
-    const file = await openOfficeDriveFile(graphClient, item);
-    const projectId = driveTargetProject?.id;
+    await addDriveCopy(await openOfficeDriveFile(graphClient, item), driveTargetProject);
+  };
+  const addDriveCopy = async (file, project) => {
+    const projectId = project?.id;
     const outcome = await uploadBrowserPdf(file, {
       projectId: isUploadableProjectId(projectId) ? projectId : null,
-      openAfterUpload: !driveTargetProject,
+      openAfterUpload: !project,
       waitForStorage: true,
       askDuplicates: false,
     });
@@ -3235,6 +3237,7 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
       const picked = await chooseGoogleDrivePdf({ connect: askGoogleConnect });
       if (!picked) return false;
       if (picked.error) throw new Error(picked.error);
+      if (picked.file) { await addDriveCopy(picked.file, project); return true; }
       let failure;
       const opened = await openFromDrive(picked, { project, onError: (message) => { failure = message; } });
       if (!opened) throw new Error(failure || 'Survey could not import this Google Drive file.');
