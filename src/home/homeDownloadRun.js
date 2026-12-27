@@ -78,12 +78,22 @@ async function readMarks(documentId, actorUserId, client) {
   return doc;
 }
 
+const markMaker = (obj) => getAnnotationAuthorId(obj) || getAnnotationAuthorId(obj?.data?.legacyCallout) || getAnnotationAuthorId(obj?.originalCallout);
+
 /** The person's own marks carry their name, as in the viewer's export. */
 export function ownMarkAuthor(user) {
   const own = user?.user_metadata?.full_name || user?.name || user?.email || null;
   return (obj) => {
-    const id = getAnnotationAuthorId(obj) || getAnnotationAuthorId(obj?.data?.legacyCallout) || getAnnotationAuthorId(obj?.originalCallout);
+    const id = markMaker(obj);
     return id && user?.id && String(id) === String(user.id) ? own : null;
+  };
+}
+
+/** In a project's export every mark carries the name of the member who made it. */
+export function memberMarkAuthor(lookupMember) {
+  return (obj) => {
+    const id = markMaker(obj);
+    return (id && lookupMember?.(id)?.name) || null;
   };
 }
 

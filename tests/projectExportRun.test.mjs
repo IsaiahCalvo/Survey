@@ -179,3 +179,20 @@ test('only PDFs successfully added to a partial ZIP grant an edit password', asy
   assert.equal(empty.password, null);
   assert.equal(empty.zip.file(/\.pdf$/).length, 0);
 });
+
+test("a mark in a project's export carries the name of the member who made it", async () => {
+  const doc = new Y.Doc();
+  const rect = (id, userId) => ({ type: 'Rect', id, left: 10, top: 10, width: 40, height: 40, stroke: '#ff0000', strokeWidth: 2, data: { id, createdBy: userId, authorId: userId, userId } });
+  syncByPageToDoc(doc, { 1: { objects: [rect('a', 'ed'), rect('b', 'gone')] } });
+  const client = fixture({ snapshot: { snapshot: bytesToPgHex(Y.encodeStateAsUpdate(doc)), encoding_version: 1, at_seq: 1 } });
+  const result = await buildProjectExport({
+    client, documents, project: { id: 'p', name: 'Project' }, download: async () => original(),
+    options: { issues: false, comments: false, withMarks: true },
+    lookupMember: (id) => (id === 'ed' ? { name: 'Eddie Editor' } : null),
+  });
+  const zip = await JSZip.loadAsync(result.bytes);
+  const saved = await PDFDocument.load(await zip.file('Documents/Plan.pdf').async('uint8array'));
+  const names = saved.getPage(0).node.Annots().asArray().map((ref) => saved.context.lookup(ref).get(PDFName.of('T'))?.decodeText?.());
+  assert.ok(names.includes('Eddie Editor'), JSON.stringify(names));
+  assert.equal(names.filter((n) => n === 'Eddie Editor').length, 1);
+});
