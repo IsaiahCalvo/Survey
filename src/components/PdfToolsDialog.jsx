@@ -236,7 +236,8 @@ export default function PdfToolsDialog({ open, onClose, sources = [], others = [
   const options = () => {
     switch (tool) {
       case 'merge':
-        if (sources.length > 1) return <p className="pdft-note">{sources.length} documents will be joined in the order they are listed.</p>;
+        // Home opens this step directly, past the list of tools that says so.
+        if (sources.length > 1) return <p className="pdft-note">{sources.length} documents will be joined in the order they are listed. Annotations you added in Survey aren’t included.</p>;
         return (
           <fieldset className="pdft-field pdft-pick">
             <legend className="pdft-label">Add documents after “{main.name}”</legend>

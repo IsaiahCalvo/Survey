@@ -19,3 +19,8 @@ test('the rail label rows fill the rail, so counts line up', () => {
 test('a typed label takes the spelling of the one you already have', () => {
   assert.match(bits, /parseTagInput\(text\)\.map\(\(tag\) => known\.find\(/);
 });
+
+test('Merge from Home says that drawn annotations stay out', () => {
+  const dialog = readFileSync(new URL('../src/components/PdfToolsDialog.jsx', import.meta.url), 'utf8');
+  assert.match(dialog, /joined in the order they are listed\. Annotations you added in Survey aren’t included\./);
+});
