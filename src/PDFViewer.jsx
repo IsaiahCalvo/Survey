@@ -35353,7 +35353,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
   // markers use the canonical source-owned permission adapter; a marker absent
   // from surveyMarkers is a pending marker created in this local session.
   const canEraseSurveyMarker = useCallback((annotationId) => {
-    if (!annotationId) return false;
+    if (!annotationId || !canRestoreFromHistoryRef.current) return false;
     const savedSurveyMarker = surveyMarkersRef.current?.[annotationId];
     const pendingSurveyMarker = Object.values(newSurveyMarkersByPage || {})
       .flatMap((pageSurveyMarkers) => (
@@ -35372,7 +35372,8 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
   }, [eraseDocumentOwnerId, newSurveyMarkersByPage, markViewerId]);
 
   const handleDeleteSurveyMarker = useCallback((annotationId) => {
-    if (!annotationId) return;
+    // Someone who can only look: the server refuses, so nothing is asked of it.
+    if (!annotationId || !canRestoreFromHistoryRef.current) return;
 
     const savedSurveyMarker = surveyMarkers[annotationId];
     if (savedSurveyMarker) {
@@ -35477,6 +35478,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
   // too, the marks' own Delete carries the markers (useSVGInteraction
   // deleteSelected), so a cancelled cross-author confirm deletes nothing.
   const handleDeleteSurveyMarkers = useCallback((annotationIds) => {
+    if (!canRestoreFromHistoryRef.current) return;
     const ids = [...new Set((annotationIds || []).map(String))]
       .filter((id) => surveyMarkersRef.current?.[id]);
     if (ids.length === 0) return;
