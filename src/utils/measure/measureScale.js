@@ -136,6 +136,26 @@ export function loadMeasureDepth(storage = globalThis.localStorage) {
   }
 }
 
+/**
+ * The height the depth tools use next, after a scale change. One the person
+ * typed keeps its real size. The 1 it starts at is nobody's: converted from
+ * inches it asked for a wall 0.083333333 ft high.
+ */
+export function carryMeasureDepth(depth, fromScale, toScale, storage = globalThis.localStorage) {
+  let typed = false;
+  try {
+    typed = Boolean(normalizeMeasureDepth(storage?.getItem(MEASURE_DEPTH_STORAGE_KEY)));
+  } catch {
+    // Blocked storage: nothing was kept, so the start value stands.
+  }
+  return typed ? convertMeasureDepth(depth, fromScale, toScale) : depth;
+}
+
+/** A depth as its field shows it: 2.4384 m, not 2.43840001. */
+export function measureDepthText(depth) {
+  return normalizeMeasureDepth(depth) ? String(Number(Number(depth).toPrecision(6))) : '';
+}
+
 export function rememberMeasureDepth(depth, storage = globalThis.localStorage) {
   const d = normalizeMeasureDepth(depth);
   if (!d) return;
