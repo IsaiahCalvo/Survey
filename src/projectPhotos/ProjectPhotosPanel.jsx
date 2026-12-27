@@ -437,7 +437,7 @@ export default function ProjectPhotosPanel({ project, user, role, lookupMember, 
           <EmptyState
             icon="image"
             line="No photos yet"
-            description="Add site photos here, then link them to issues and tasks. You can also drop or paste pictures."
+            description={canEdit ? 'Add site photos here, then link them to issues and tasks. You can also drop or paste pictures.' : 'Site photos show here once an editor adds them.'}
             actionLabel={canEdit ? 'Add photo' : undefined}
             onAction={canEdit ? () => fileRef.current?.click() : undefined}
           />

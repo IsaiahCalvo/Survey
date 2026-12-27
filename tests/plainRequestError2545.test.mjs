@@ -34,3 +34,10 @@ test('a project name the database already holds says so, not "Check your connect
   const src = read('../src/Dashboard.jsx');
   assert.match(src, /err\.originalError\?\.code === '23505'\) \{\s*setDashboardError\(PROJECT_NAME_TAKEN\);/);
 });
+
+test('a reason that starts with the file name is kept', () => {
+  for (const ours of ['"notes.pdf" is not a photo.', '"IMG 1.jpg" could not be read on this device. Try a JPEG or PNG.']) {
+    assert.equal(plainRequestError(ours), ours);
+  }
+  assert.equal(plainRequestError('"Internal"'), 'Try again.');
+});
