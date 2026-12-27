@@ -43,6 +43,7 @@ import {
 } from '../signature/signaturePicture.js';
 import './SelectionPropertiesPanel.css';
 import './SignatureCard.css';
+import { useCloseCardOnPressOutside } from '../hooks/useCloseCardOnPressOutside.js';
 
 export const SIGNATURE_ITEM_PREFIX = 'signature:';
 
@@ -230,6 +231,9 @@ export function AddSignatureDialog({ onClose, onSaved }) {
   );
 }
 
+const closeCard = () => setSignatureCardOpen(false);
+const PRESS_OUTSIDE = { cardSelector: '[data-signature-card]', toggleLabel: 'Signature' };
+
 export default function SignatureCard({ enabled = false, phone = false, tip = null }) {
   const isOpen = useSignatureCardOpen();
   const armedId = useArmedId();
@@ -262,12 +266,15 @@ export default function SignatureCard({ enabled = false, phone = false, tip = nu
     return () => window.removeEventListener('keydown', onKey);
   }, [active, armedId, adding]);
 
+  useCloseCardOnPressOutside(active && phone && !adding, closeCard, PRESS_OUTSIDE);
+
   useEffect(() => () => setSignatureCardOpen(false), []);
   useEffect(() => { if (!active) setAdding(false); }, [active]);
 
   const pick = useCallback((item) => {
     if (pointerTypeRef.current === 'touch' || phone) {
-      placeLibraryItem(item, { center: true });
+      // As the Stamp card: it goes away, so the signature it placed is in sight.
+      if (placeLibraryItem(item, { center: true }) && phone) setSignatureCardOpen(false);
       return;
     }
     if (getArmedLibraryItem()?.item?.id === item.id) disarmLibraryItem();
