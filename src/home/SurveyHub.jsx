@@ -253,7 +253,8 @@ export default function SurveyHub({
 
   // A list that could not load tries again by itself (connection back, app back
   // in front, widening timer) instead of waiting on its Try again button.
-  useAutoRetryLoad(Boolean(documentsLoadError) && documents.length === 0, onRetryDocuments);
+  // Documents too while it shows only the list this device kept.
+  useAutoRetryLoad(Boolean(documentsLoadError), onRetryDocuments);
   useAutoRetryLoad(Boolean(projectsLoadError) && projects.length === 0, onRetryProjects);
   useAutoRetryLoad(Boolean(templatesLoadError) && templates.length === 0, onRetryTemplates);
 
@@ -391,6 +392,7 @@ export default function SurveyHub({
             {...common}
             projects={projects}
             documents={documents}
+            filesUnread={Boolean(documentsLoadError)}
             members={members}
             initialMobileOpen={initialMobileDetailOpen}
             onOpenDocument={(document) => slideScreens('push', () => onOpenDocument?.(document, 'projects'))}

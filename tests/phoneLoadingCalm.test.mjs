@@ -113,7 +113,7 @@ test('a list that failed to load tries again by itself, without flashing the emp
   assert.deepEqual(AUTO_RETRY_DELAYS_MS, [3000, 6000, 12000, 24000, 30000]);
   assert.equal(nextAutoRetryDelay(0), 3000);
   assert.equal(nextAutoRetryDelay(99), 30000);
-  assert.match(SURVEY_HUB, /useAutoRetryLoad\(Boolean\(documentsLoadError\) && documents\.length === 0, onRetryDocuments\)/);
+  assert.match(SURVEY_HUB, /useAutoRetryLoad\(Boolean\(documentsLoadError\), onRetryDocuments\)/);
   assert.match(SURVEY_HUB, /useAutoRetryLoad\(Boolean\(projectsLoadError\) && projects\.length === 0, onRetryProjects\)/);
   assert.match(SURVEY_HUB, /useAutoRetryLoad\(Boolean\(templatesLoadError\) && templates\.length === 0, onRetryTemplates\)/);
   // The error is cleared only by a read that worked.

@@ -14,6 +14,7 @@ import {
   enableCheckpointBodySubstitution,
 } from './services/checkpointBodyFetch.js';
 import { withRateLimitRetry } from './utils/rateLimitRetry.js';
+import { serverWatch } from './utils/serverReachable.js';
 import { withSignedInGuard } from './utils/signedInRequestGuard.js';
 import { computeRealtimeReconnectDelayMs } from './utils/realtimePolicy.js';
 
@@ -88,7 +89,7 @@ export const supabase = supabaseUrl && supabaseAnonKey
         reconnectAfterMs: (tries) => computeRealtimeReconnectDelayMs(tries),
       },
       global: {
-        fetch: withSignedInGuard(withRateLimitRetry(checkpointBodyFetch), {
+        fetch: withSignedInGuard(withRateLimitRetry(serverWatch.wrap(checkpointBodyFetch)), {
           publicKey: supabaseAnonKey,
           readItem: () => (SUPABASE_AUTH_STORAGE_KEY ? readAuthStorageItem(SUPABASE_AUTH_STORAGE_KEY) : null),
         }),

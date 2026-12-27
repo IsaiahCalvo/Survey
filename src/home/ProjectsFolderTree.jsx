@@ -270,7 +270,10 @@ export default function ProjectsFolderTree({
   onSendBackToPlot = null,
   onSendProjectTransfer = null,
   walkthruTabOn = false,
+  filesUnread = false,
 }) {
+  // A file list that could not be read is not an empty project.
+  const noFilesLine = filesUnread ? 'Couldn’t load the files in this project.' : 'No files in this project yet.';
   // Nightly offline-docs: "Make available offline" in the file menu.
   const { downloadDocument: downloadForOffline, fileStamp } = useStorage();
   const offline = useOfflineDocumentActions({ userId: user?.id, downloadDocument: downloadForOffline, fileStamp });
@@ -1696,9 +1699,9 @@ export default function ProjectsFolderTree({
                   {openFiles.length === 0 ? (
                     <EmptyState
                       icon="doc"
-                      line="No files in this project yet."
-                      description={projectRoleFor(open) !== 'viewer' ? 'Make a new document, or bring in a PDF.' : 'Files people add here show up in this list.'}
-                      actionLabel={projectRoleFor(open) !== 'viewer' ? (onSuiteImport ? 'New / Import' : 'Add files') : null}
+                      line={noFilesLine}
+                      description={filesUnread ? undefined : projectRoleFor(open) !== 'viewer' ? 'Make a new document, or bring in a PDF.' : 'Files people add here show up in this list.'}
+                      actionLabel={filesUnread ? null : projectRoleFor(open) !== 'viewer' ? (onSuiteImport ? 'New / Import' : 'Add files') : null}
                       onAction={() => addFiles(open)}
                     />
                   ) : shownFiles.length === 0 ? (
@@ -1999,7 +2002,7 @@ export default function ProjectsFolderTree({
                     {mobileDrillFiles.length === 0 ? (
                       <div className="projects-mobile-empty-card">
                         <Icon name="doc" size={18} contentType="document" />
-                        <span>{mobileDrillAllFiles.length === 0 ? 'No files in this project yet.' : 'No files match your search.'}</span>
+                        <span>{mobileDrillAllFiles.length === 0 ? noFilesLine : 'No files match your search.'}</span>
                         {mobileDrillAllFiles.length > 0 && <ClearSearch query={fileSearch} onClear={() => setFileSearch('')} center />}
                         {!onSuiteImport && mobileDrillAllFiles.length === 0 && projectRoleFor(mobileDrillProject) !== 'viewer' ? (
                           <button type="button" onClick={() => addFiles(mobileDrillProject)}>Add files</button>
@@ -2127,7 +2130,7 @@ export default function ProjectsFolderTree({
             {mobileFileActions}
             <div className="projects-mobile-file-list">
               {openFiles.length === 0 ? (
-                <div className="meta" style={{ fontSize: 12, padding: '8px 2px' }}>No files in this project yet.</div>
+                <div className="meta" style={{ fontSize: 12, padding: '8px 2px' }}>{noFilesLine}</div>
               ) : openFiles.map((f) => renderMobileFileRow(f, 'rail-file', null, openFileNames))}
             </div>
             {mobileRailOpen && (
@@ -2200,7 +2203,7 @@ export default function ProjectsFolderTree({
                     <div className="projects-mobile-folder-files">
                       <div className="projects-mobile-browser-label">Files</div>
                       {openFiles.length === 0 ? (
-                        <div className="meta" style={{ fontSize: 12, padding: '8px 2px' }}>No files in this project yet.</div>
+                        <div className="meta" style={{ fontSize: 12, padding: '8px 2px' }}>{noFilesLine}</div>
                       ) : openFiles.map((f) => renderMobileFileRow(f, 'teams-file', null, openFileNames))}
                       {mobileFileActions}
                     </div>
@@ -2236,7 +2239,7 @@ export default function ProjectsFolderTree({
                 </div>
                 <div className="projects-mobile-file-list">
                   {openFiles.length === 0 ? (
-                    <div className="meta" style={{ fontSize: 12, padding: '8px 2px' }}>No files in this project yet.</div>
+                    <div className="meta" style={{ fontSize: 12, padding: '8px 2px' }}>{noFilesLine}</div>
                   ) : openFiles.map((f) => renderMobileFileRow(f, 'drive-file', null, openFileNames))}
                 </div>
               </>
@@ -2272,7 +2275,7 @@ export default function ProjectsFolderTree({
                   <button type="button" onClick={() => setTeamModalProject(open)}>Team</button>
                 </div>
                 {openFiles.map((f) => renderMobileFileRow(f, 'browse-file', null, openFileNames))}
-                {openFiles.length === 0 ? <div className="meta" style={{ fontSize: 12, padding: '8px 2px' }}>No files in this project yet.</div> : null}
+                {openFiles.length === 0 ? <div className="meta" style={{ fontSize: 12, padding: '8px 2px' }}>{noFilesLine}</div> : null}
               </div>
             )}
           </div>
@@ -2499,7 +2502,7 @@ export default function ProjectsFolderTree({
             <div className="mobile-section-title" style={{ marginBottom: 8 }}>Files</div>
             <div style={{ display: 'grid', gap: 6 }}>
               {openFiles.length === 0 ? (
-                <div className="meta" style={{ fontSize: 12, padding: '4px 0 10px' }}>No files in this project yet.</div>
+                <div className="meta" style={{ fontSize: 12, padding: '4px 0 10px' }}>{noFilesLine}</div>
               ) : openFiles.map((f) => {
                 const isChecked = selFiles.has(f.id);
                 const ownerId = f.user_id ?? f.owner ?? projectTeam(open)[0] ?? null;
@@ -2577,7 +2580,7 @@ export default function ProjectsFolderTree({
             {mobileFileActions}
             <div className="projects-mobile-file-mini-list">
               {openFiles.length === 0 ? (
-                <div className="meta" style={{ fontSize: 12, padding: '4px 0' }}>No files in this project yet.</div>
+                <div className="meta" style={{ fontSize: 12, padding: '4px 0' }}>{noFilesLine}</div>
               ) : openFiles.slice(0, 5).map((f) => (
                 <button key={`compact-file-${f.id}`} type="button" onClick={() => onOpenDocument && onOpenDocument(f)}>
                   <span>{f.name}</span>
