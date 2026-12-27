@@ -132,10 +132,11 @@ html[data-marks-hidden] [data-lightweight-annotation-overlay] {
   }
 }
 
-/* On a phone the bar for a picked mark stands in the same place, wherever the
-   rules above put the chip: the chip steps up over it (44px and an 8px gap). */
-body:has(.selection-quick-bar[data-phone='true'][data-visible='true']) .measure-no-scale-chip {
-  transform: translate(-50%, -52px);
+/* On a phone the bar for a picked mark often stands where the chip does: the
+   chip steps up to 8px over it (utils/phoneBarChip.js says where that is).
+   !important: it wins over every resting place above. */
+body:has(.selection-quick-bar[data-visible='true'][data-over-chip='true']) .measure-no-scale-chip {
+  bottom: var(--over-phone-bar) !important;
 }
 
 .measure-no-scale-chip button {

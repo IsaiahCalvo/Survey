@@ -76,6 +76,7 @@ import { MOTION_MS } from '../utils/motion.js';
 import { subscribeSideRoom } from '../sidebar/panelLayoutStore.js';
 import { SELECTION_CONTROLS } from '../utils/markMenuPlacement.js';
 import { isTypingTarget } from '../utils/typingTarget.js';
+import { liftScaleChipOverBar } from '../utils/phoneBarChip.js';
 import './SelectionQuickBar.css';
 
 // How many entity swatches the bar draws before "All N" (SurveyOverflowRow).
@@ -473,6 +474,7 @@ export default function SelectionQuickBar({
         if (placed) {
           bar.style.left = `${placed.left}px`;
           bar.style.top = `${placed.top}px`;
+          if (phoneNow) liftScaleChipOverBar(bar, placed.top);
           // Docked, its popovers open upward, as they do over a mark.
           next = { ...next, visible: true, side: placed.side === 'docked' ? 'above' : placed.side };
         }
