@@ -28073,7 +28073,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
         }
         const occluders = Array.from(document.querySelectorAll('[data-viewer-occluder]'))
           // A sheet that is closing because you picked a result no longer counts.
-          .filter((node) => !(dismissingSheet && node.getAttribute('data-viewer-occluder') === 'sheet'))
+          .filter((node) => !isInTabBehind(node) && !(dismissingSheet && node.getAttribute('data-viewer-occluder') === 'sheet'))
           .map((node) => node.getBoundingClientRect());
         return resolveViewerOcclusionInsets(container.getBoundingClientRect(), occluders);
       };
@@ -34233,7 +34233,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
         const container = containerRef.current;
         if (!container) return;
         const occluders = Array.from(document.querySelectorAll('[data-viewer-occluder], .mobile-pdf-tools, .mobile-pdf-properties'))
-          .filter((node) => node.getClientRects().length > 0)
+          .filter((node) => !isInTabBehind(node) && node.getClientRects().length > 0)
           .map((node) => node.getBoundingClientRect());
         const insets = resolveViewerOcclusionInsets(container.getBoundingClientRect(), occluders);
         debugMark('survey_locate_phone', { pageNumber, annotationId, insets });

@@ -72,6 +72,13 @@ test('a page fitted beside an open panel gets its full fit back when it closes',
   assert.match(viewer, /bandDriven: band \|\| bandW < el\.clientWidth - 1,/);
 });
 
+test('a panel or strip open in a tab behind takes no room from this page', () => {
+  const viewer = readFileSync(new URL('../src/components/PdfjsViewerContainer.jsx', import.meta.url), 'utf8');
+  for (const list of ['getViewerSideOccluders', 'getViewerTopOverlays']) {
+    assert.ok(viewer.includes(`${list}().filter((node) => node?.isConnected && !isInTabBehind(node))`), list);
+  }
+});
+
 test('degenerate input never asks for a re-fit', () => {
   assert.equal(shouldRefitForBand({ pageLeft: 0, pageWidth: 0, viewportWidth: 724 }), false);
   assert.equal(shouldRefitForBand({ pageLeft: 0, pageWidth: 300, viewportWidth: 300, insets: { left: 200, right: 200 } }), false);

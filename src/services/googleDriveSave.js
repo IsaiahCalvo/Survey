@@ -42,6 +42,8 @@ async function google(fetchImpl, url, init, what) {
   const reason = (await response.json().catch(() => null))?.error?.errors?.[0]?.reason || '';
   if (reason === 'storageQuotaExceeded') throw new GoogleDriveSaveError('Your Google Drive is full. Free some space and try again.');
   if (response.status === 429 || /rateLimitExceeded/i.test(reason)) throw new GoogleDriveSaveError('Google Drive is busy. Try again in a moment.');
+  // Google also sends its limits as 403, so those are asked about first.
+  if (response.status === 403 && !/LimitExceeded/i.test(reason)) throw new GoogleDriveSaveError("Google Drive doesn't let you do that. Ask the file's owner for access, or connect another Google account.");
   throw new GoogleDriveSaveError(`Google Drive did not ${what}. Try again in a moment.`);
 }
 
