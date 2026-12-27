@@ -100,11 +100,15 @@ export function importJobMarkups({ handle, floor, pageSize, jobId, newId }) {
   const byPage = { ...handle.getByPage() };
   const imported = [...(handle.getMeta(JOB_MARKUPS_META) || [])];
   const seen = new Set(imported.filter((entry) => entry.jobId === jobId).map((entry) => entry.key));
+  // A job file made here and opened again: its marks are still on this very file,
+  // on a hidden layer too, and a second copy would lie on top of each.
+  const here = new Set(Object.values(byPage).flatMap((entry) => (entry?.objects || [])
+    .flatMap((object) => [object?.data?.id, object?.id, object?.annotationId]).filter(Boolean).map(String)));
   const target = new Set();
   let renumbered = false;
   for (const { mark, pageNumber, linkPage } of countersAsNumbered(floor.markups)) {
     const key = jobMarkupKey(mark);
-    if (seen.has(key)) continue;
+    if (seen.has(key) || (mark.id && here.has(String(mark.id).replace(/:run:\d+$/, '')))) continue;
     // The same red line on a sheet Plot renumbered: only its page id is new.
     const earlier = mark.id ? imported.findIndex((entry) => entry.jobId === jobId
       && entry.sourceId === mark.id && entry.pageNumber === pageNumber) : -1;
