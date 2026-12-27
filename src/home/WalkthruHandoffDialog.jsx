@@ -527,7 +527,7 @@ export default function WalkthruHandoffDialog({
             )}
           </>
         )}
-        {error && <div role="alert" style={{ color: 'var(--danger-text)', marginTop: 8 }}>{error}</div>}
+        {!result && <div className={`wt-error${error ? ' wt-error--on' : ''}`} role="alert">{error}</div>}
       </div>
     </DialogCard>
   );

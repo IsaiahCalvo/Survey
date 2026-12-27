@@ -119,12 +119,6 @@ export default function SuiteImportModal({
   const appUrl = plot ? plotAppUrl(releaseChannel()) : walkthruAppUrl(releaseChannel());
   return (
     <DialogCard open={!suspended} title={storageOnly ? 'Connected Storage' : 'New / Import'} message={project ? `Add to ${project.name}` : undefined} width={640} atRoot busy={busy} onClose={onClose} cardProps={storageOnly ? undefined : { 'data-home-new-sheet': 'true' }}
-      footer={(busy || error) && (
-        <div className="suite-import-feedback">
-          {busy && <p className="suite-import-progress" role="status"><Spinner size={14} color="currentColor" />Importing into Survey…</p>}
-          {error && <p className="suite-import-error" role="alert">{error}</p>}
-        </div>
-      )}
     >
       <div className="suite-import">
         {!storageOnly && actions.length > 0 && <section aria-label="Create in Survey">
@@ -223,6 +217,11 @@ export default function SuiteImportModal({
             </span>
           </button>
         </section>}
+        {/* Always here, so the window never grows when words come (KAL-1001). */}
+        <div className={`suite-import-feedback${busy || error ? ' is-on' : ''}`}>
+          {busy && <p className="suite-import-progress" role="status"><Spinner size={14} color="currentColor" />Importing into Survey…</p>}
+          {error && !busy && <p className="suite-import-error" role="alert">{error}</p>}
+        </div>
       </div>
     </DialogCard>
   );
