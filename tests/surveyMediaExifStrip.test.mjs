@@ -46,6 +46,16 @@ describe('survey photo EXIF/GPS stripping', () => {
     assert.equal(imageHasEmbeddedMetadata(new Uint8Array(300), 'image/jpeg'), false);
   });
 
+  it('refuses a file that is not a picture, keeps a photo this device cannot decode', async () => {
+    __setSurveyMediaImageToolsForTests({ decode: async () => null, encodeJpeg: async () => null });
+    const fake = new File(['not a picture'], 'door.jpg', { type: 'image/jpeg' });
+    await assert.rejects(preparePhotoForUpload(fake, 'image/jpeg'), /"door\.jpg" is not a picture/);
+    const heic = new File([new Uint8Array([0, 0, 0, 24, ...text('ftypheic')])], 'door.heic', { type: 'image/heic' });
+    assert.equal((await preparePhotoForUpload(heic, 'image/heic')).mime, 'image/heic');
+    const jpeg = new File([jpegWithGps], 'door.jpg', { type: 'image/jpeg' });
+    assert.equal((await preparePhotoForUpload(jpeg, 'image/jpeg')).mime, 'image/jpeg');
+  });
+
   it('byte-strips APP1/APP13 but keeps the rest of the JPEG', () => {
     const out = stripJpegMetadata(jpegWithGps);
     assert.equal(has(out, 'GPS-37.7749'), false);
