@@ -6055,6 +6055,7 @@ function normalizeImportedAppCallout(metadata) {
 export async function importAnnotationsFromPdf(pdfDoc, options = {}) {
   const annotationsByPage = {};
   const calloutsByPage = {};
+  const calloutStackByPage = {};
   const unsupportedTypes = new Set();
   const unsupportedCounts = {};
   const numPages = pdfDoc.numPages;
@@ -6209,6 +6210,8 @@ export async function importAnnotationsFromPdf(pdfDoc, options = {}) {
       // Convert supported annotations to Fabric.js objects
       const fabricObjects = [];
       const appCalloutsById = new Map();
+      // How many marks of the page lie under each of the file's Survey callouts.
+      const calloutStack = {};
       const importedDiag = [];
       unreadableRawAnnotations.forEach((raw) => {
         localUnsupported.add(raw.subtype);
@@ -6285,6 +6288,7 @@ export async function importAnnotationsFromPdf(pdfDoc, options = {}) {
             if (appCallout) {
               const authorName = appCallout.authorName || getAnnotationTitle(annotation) || String(rawMetadata?.title || '').trim();
               appCalloutsById.set(appCallout.id, authorName ? { ...appCallout, authorName } : appCallout);
+              calloutStack[appCallout.id] ??= fabricObjects.length;
               counts.appCalloutPiecesSkipped++;
               importedDiag.push({
                 status: 'app-callout-piece-grouped',
@@ -6476,7 +6480,7 @@ export async function importAnnotationsFromPdf(pdfDoc, options = {}) {
         counts.appCalloutAnnotationsImported += calloutEntries.length;
       }
 
-      return { pageNum, annot, callouts, diag, policy, unsupported: localUnsupported, unsupportedCounts: localUnsupportedCounts, counts };
+      return { pageNum, annot, callouts, calloutStack, diag, policy, unsupported: localUnsupported, unsupportedCounts: localUnsupportedCounts, counts };
     } catch (error) {
       console.error(
         `Error importing annotations from page ${pageNum}:`,
@@ -6563,7 +6567,10 @@ export async function importAnnotationsFromPdf(pdfDoc, options = {}) {
   for (const r of pageResults) {
     if (!r) continue;
     if (r.annot) annotationsByPage[r.pageNum] = r.annot;
-    if (r.callouts) calloutsByPage[r.pageNum] = r.callouts;
+    if (r.callouts) {
+      calloutsByPage[r.pageNum] = r.callouts;
+      calloutStackByPage[r.pageNum] = r.calloutStack;
+    }
     diagnosticsByPage[r.pageNum] = r.diag;
     nativeLayerPolicyByPage[r.pageNum] = r.policy;
     r.unsupported.forEach((t) => unsupportedTypes.add(t));
@@ -6624,6 +6631,7 @@ export async function importAnnotationsFromPdf(pdfDoc, options = {}) {
   return {
     annotationsByPage,
     calloutsByPage,
+    calloutStackByPage,
     appLayerState,
     unsupportedTypes: Array.from(unsupportedTypes),
     // Per-subtype counts of genuinely-invisible native annotations

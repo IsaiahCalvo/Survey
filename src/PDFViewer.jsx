@@ -32180,7 +32180,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
     (async () => {
       try {
         const rawPdfBytes = await readOriginalPdfBytes(pdfFile, pdfDoc);
-        const { annotationsByPage: importedWithSource, calloutsByPage: importedCallouts, nativeLayerPolicyByPage, appLayerState, rawAnnotationIdsByPage } =
+        const { annotationsByPage: importedWithSource, calloutsByPage: importedCallouts, calloutStackByPage, nativeLayerPolicyByPage, appLayerState, rawAnnotationIdsByPage } =
           await importAnnotationsFromPdf(pdfDoc, { rawPdfBytes });
         if (cancelled) return;
         // w33: the store keeps one geometry per imported mark, not the PDF's
@@ -32194,7 +32194,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
           if (cancelled) return;
           importedAnnotations[pageKey] = {
             ...importedAnnotations[pageKey],
-            objects: importedObjectsWithCallouts(objects, importedCallouts?.[pageKey], Number(pageKey), pageSize),
+            objects: importedObjectsWithCallouts(objects, importedCallouts?.[pageKey], Number(pageKey), pageSize, calloutStackByPage?.[pageKey]),
           };
         }
         // Another screen may have finished the import while this one parsed.

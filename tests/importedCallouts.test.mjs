@@ -37,7 +37,7 @@ async function openInApp(bytes) {
   const pdf = await task.promise;
   const result = await quiet(() => importAnnotationsFromPdf(pdf, { rawPdfBytes: bytes }));
   await task.destroy();
-  return { 1: { objects: importedObjectsWithCallouts(result.annotationsByPage[1]?.objects, result.calloutsByPage?.[1], 1, SIZES[1]) } };
+  return { 1: { objects: importedObjectsWithCallouts(result.annotationsByPage[1]?.objects, result.calloutsByPage?.[1], 1, SIZES[1], result.calloutStackByPage?.[1]) } };
 }
 const exportAnnotated = async (bytes, byPage, extra = {}) => new Uint8Array(await quiet(() => savePDFWithAnnotationsPdfLib(
   fileOf(bytes), byPage, SIZES, null, { returnBytes: true, callouts: deriveCalloutsFromByPage(byPage), ...extra },
@@ -142,4 +142,17 @@ test('an arrow keeps the size of its head through an export and back', async () 
   assert.equal(back.a1.lineEndingSet, 'drawboard');
   assert.deepEqual(back.a1.hatch, { pattern: 'grid' });
   assert.equal(back.a2.lineEndingSet, undefined, 'a classic arrow stays classic');
+});
+
+test('Survey\'s own callout comes back between the marks it lay between', async () => {
+  const doc = await PDFDocument.create();
+  doc.addPage([400, 300]);
+  const blank = await doc.save();
+  const box = (id, left) => ({ type: 'rect', id, left, top: 40, width: 60, height: 40, stroke: '#ff0000', strokeWidth: 1, fill: '#ffffff', data: { id } });
+  const [callout] = (await openInApp(await acrobatCalloutPdf()))[1].objects;
+  const own = projectCalloutsIntoByPage({ 1: { objects: [] } }, deriveCalloutsFromByPage({ 1: { objects: [callout] } })
+    .map(({ pdfAnnotationId, pdfImportSignature, ...c }) => ({ ...c, id: 'callout-own', isPdfImported: false })), SIZES)[1].objects[0];
+  const kinds = (byPage) => byPage[1].objects.map((o) => o.id || o.data?.id);
+  const byPage = { 1: { objects: [box('under', 60), own, box('over', 120)] } };
+  assert.deepEqual(kinds(await openInApp(await exportAnnotated(blank, byPage))), kinds(byPage));
 });
