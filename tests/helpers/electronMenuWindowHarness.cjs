@@ -28,7 +28,7 @@ const withFallback = (target) => new Proxy(target, {
   get: (t, key) => (key in t ? t[key] : (key === 'then' || typeof key === 'symbol' ? undefined : loose())),
 });
 
-const log = { sent: [], js: [], quits: 0, hidden: 0 };
+const log = { sent: [], js: [], quits: 0, hidden: 0, edits: [], takes: true };
 const appHandlers = new Map();
 const app = withFallback({
   getAppPath: () => appPath,
@@ -37,6 +37,7 @@ const app = withFallback({
   whenReady: () => Promise.resolve(),
   on: (event, fn) => appHandlers.set(event, fn),
   once: noop,
+  isReady: () => true,
   getVersion: () => '0.0.0',
   getName: () => 'Survey',
   quit: () => { log.quits++; },
@@ -48,7 +49,8 @@ function BrowserWindow(options) {
     options,
     winHandlers,
     on: (event, fn) => { winHandlers.set(event, fn); return win; },
-    once: noop,
+    closedHandlers: [],
+    once: (event, fn) => { if (event === 'closed') win.closedHandlers.push(fn); },
     isDestroyed: () => false,
     isVisible: () => true,
     hide: () => { log.hidden++; },
@@ -56,7 +58,10 @@ function BrowserWindow(options) {
       id: `wc-${windows.length}`,
       on: noop,
       send: (channel) => log.sent.push(channel),
-      executeJavaScript: (code) => { log.js.push(code); return Promise.resolve(); },
+      isDestroyed: () => false,
+      // A drawing takes the key; `takes` false is a text box that leaves it.
+      executeJavaScript: (code) => { log.js.push(code); return Promise.resolve(log.takes); },
+      ...Object.fromEntries(['undo', 'redo', 'cut', 'copy', 'paste', 'selectAll'].map((name) => [name, () => log.edits.push(name)])),
     }),
   });
   windows.push(win);
@@ -74,6 +79,8 @@ const electron = {
   shell: loose(),
   Menu: { buildFromTemplate: (t) => { template = t; return {}; }, setApplicationMenu: noop },
   safeStorage: loose(),
+  nativeTheme: { shouldUseDarkColors: true, themeSource: 'system' },
+  screen: { getAllDisplays: () => [{ workArea: { x: 0, y: 0, width: 1920, height: 1040 } }] },
 };
 const originalLoad = Module._load;
 Module._load = function load(request, ...rest) {
@@ -101,6 +108,30 @@ const report = (name, value) => process.stdout.write(`${JSON.stringify({ name, v
   report('closeDocument:sent', log.sent.slice());
   for (const label of ['Zoom In', 'Zoom Out', 'Fit Page']) find('View').submenu.find((i) => i.label === label).click();
   report('zoom:js', log.js.slice());
+
+  log.js.length = 0;
+  const edit = (label) => find('Edit').submenu.find((i) => i.label === label);
+  report('edit', find('Edit').submenu.filter((i) => i.type !== 'separator').map(shape));
+  await edit('Undo').click(null, win, {});
+  await edit('Copy').click(null, win, {});
+  await new Promise((resolve) => setTimeout(resolve, 10));
+  report('edit:onDrawing', { keys: log.js.map((js) => JSON.parse(js.match(/\{.*\}/)[0])), edits: log.edits.slice() });
+  log.takes = false;
+  await edit('Paste').click(null, win, {});
+  log.js.length = 0;
+  await edit('Undo').click(null, win, { triggeredByAccelerator: true });
+  await new Promise((resolve) => setTimeout(resolve, 10));
+  report('edit:inTextBox', { edits: log.edits.slice(), keys: log.js.length });
+
+  // Started a second time: the open window comes forward, no new one.
+  appHandlers.get('second-instance')();
+  report('secondCopy', { windows: windows.length });
+  if (platform === 'darwin') {
+    win.closedHandlers.forEach((fn) => fn());
+    appHandlers.get('activate')();
+    report('dockIcon', { windows: windows.length });
+    log.sent.length = 0;
+  }
 
   let prevented = false;
   win.winHandlers.get('close')({ preventDefault: () => { prevented = true; } });

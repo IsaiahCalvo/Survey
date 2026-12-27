@@ -81,6 +81,8 @@ const electron = {
   shell: loose(),
   Menu: { buildFromTemplate: (t) => { template = t; return {}; }, setApplicationMenu: noop },
   safeStorage: loose(),
+  nativeTheme: { shouldUseDarkColors: true, themeSource: 'system' },
+  screen: { getAllDisplays: () => [{ workArea: { x: 0, y: 0, width: 1920, height: 1040 } }] },
 };
 const originalLoad = Module._load;
 Module._load = function load(request, ...rest) {

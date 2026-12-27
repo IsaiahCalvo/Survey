@@ -17,21 +17,22 @@ const DMG = 'https://github.com/IsaiahCalvo/Survey/releases/download/v9.9.9/Surv
 const INTEL_DMG = DMG.replace('arm64', 'x64');
 const FILES = [{ url: DMG.replace('.dmg', '.zip') }, { url: INTEL_DMG }, { url: DMG }];
 
-async function offerUpdate({ platform, response, files = FILES, arch = 'arm64', translated = false }) {
+async function offerUpdate({ platform, response, files = FILES, arch = 'arm64', translated = false, downloadFails = false }) {
   const handlers = {};
   const seen = { prompts: [], opened: [], downloads: 0 };
   const autoUpdater = {
     on: (name, handler) => { handlers[name] = handler; },
     checkForUpdates: async () => {},
-    downloadUpdate: async () => { seen.downloads += 1; },
+    downloadUpdate: async () => { seen.downloads += 1; if (downloadFails) throw new Error('net::ERR_CONNECTION_RESET'); },
   };
-  const dialog = { showMessageBox: async (_win, options) => { seen.prompts.push(options); return { response }; } };
+  const dialog = { showMessageBox: async (options) => { seen.prompts.push(options); return { response }; } };
   const shell = { openExternal: async (url) => { seen.opened.push(url); } };
   const quiet = { log() {}, warn() {} };
-  new Function('process', 'autoUpdater', 'app', 'dialog', 'shell', 'console', `let updaterManualCheckWindow = null;\n${updaterCode}\nsetupAutoUpdater(null);`)(
+  new Function('process', 'autoUpdater', 'app', 'dialog', 'shell', 'console', `let updaterManualCheckWindow = null; const surveyMainWindow = null;\n${updaterCode}\nsetupAutoUpdater();`)(
     { platform, arch, env: {} }, autoUpdater, { isPackaged: true, runningUnderARM64Translation: translated }, dialog, shell, quiet,
   );
   await handlers['update-available']({ version: '9.9.9', files });
+  await new Promise((resolve) => setTimeout(resolve, 5));
   return seen;
 }
 
@@ -65,4 +66,10 @@ test('Later does nothing on either', async () => {
     const seen = await offerUpdate({ platform, response: 1 });
     assert.deepEqual([seen.opened, seen.downloads], [[], 0]);
   }
+});
+
+test('an update that will not download says so in plain words', async () => {
+  const seen = await offerUpdate({ platform: 'win32', response: 0, downloadFails: true });
+  assert.equal(seen.prompts[1].message, 'The update could not be downloaded.');
+  assert.doesNotMatch(JSON.stringify(seen.prompts[1]), /net::|ERR_/);
 });

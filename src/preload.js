@@ -53,6 +53,24 @@ ipcRenderer.on('sheetSync:consent', (_event, finish) => {
   } catch (_e) { /* storage off */ }
 });
 
+// The title bar follows Settings > Appearance (src/appearance.js): tell the
+// main process the choice when the page loads and each time it changes.
+let toldAppearance = null;
+function tellAppearance() {
+  let choice = 'dark';
+  try {
+    const saved = window.localStorage.getItem('kalvoe.appearance');
+    if (saved === 'light' || saved === 'system') choice = saved;
+  } catch (_e) { /* storage off */ }
+  if (choice === toldAppearance) return;
+  toldAppearance = choice;
+  ipcRenderer.send('appearance:changed', choice);
+}
+window.addEventListener('DOMContentLoaded', () => {
+  tellAppearance();
+  new MutationObserver(tellAppearance).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme', 'data-appearance'] });
+});
+
 contextBridge.exposeInMainWorld('electronAPI', {
   openFile: (options) => ipcRenderer.invoke('dialog:openFile', options),
   saveFile: (options) => ipcRenderer.invoke('dialog:saveFile', options),
