@@ -20,7 +20,7 @@ test('log rows read as plain sentences', () => {
   assert.equal(activitySentence({ actor_email: 'eddie@acme.com', action: 'member.joined', target_label: 'eddie@acme.com', details: { role: 'admin' } }),
     'eddie@acme.com joined the company');
   assert.equal(activitySentence({ actor_email: 'olive@acme.com', action: 'member.role_changed', target_label: 'eddie@acme.com', details: { from: 'member', to: 'admin' } }),
-    'olive@acme.com changed the role of eddie@acme.com Member to Admin');
+    'olive@acme.com changed the role of eddie@acme.com from Member to Admin');
   assert.equal(describeActivity({ action: 'member.removed', target_label: 'p@acme.com', details: { projects_handed_off: 2, handoff_to: 'o@acme.com' } }).extra,
     '2 projects handed to o@acme.com');
   // An action the app does not know yet still reads as words.
