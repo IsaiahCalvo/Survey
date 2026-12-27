@@ -79,7 +79,12 @@ export default function OfficeDriveImportDialog({ graph, connect, onClose, onImp
       atRoot
     >
       {!graph ? (
-        <button type="button" className="hub-btn hub-btn--primary" disabled={busy} onClick={() => run(connect)}>Connect Microsoft</button>
+        // This list reads the drive from the browser itself, so it needs its own
+        // Microsoft sign-in, even when the account's OneDrive link is on.
+        <div className="sheet-sync-body">
+          <p>Sign in to Microsoft once in this browser to see your files here.</p>
+          <button type="button" className="hub-btn hub-btn--primary" disabled={busy} onClick={() => run(connect)}>Sign in to Microsoft</button>
+        </div>
       ) : (
         <div className="sheet-sync-body">
           <div className="sheet-sync-row" style={{ flexWrap: 'wrap' }} role="group" aria-label="Microsoft file source">

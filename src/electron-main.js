@@ -1742,6 +1742,16 @@ ipcMain.handle('logs:pushToGithub', async (event, payload = {}) => {
       .replace(/[^a-zA-Z0-9_-]/g, '-')
       .toLowerCase();
     const baseFilename = `${platformTag}-${hostname}-${timestamp}.log`;
+    // The installed app keeps the log on this computer and shows the file. The
+    // upload is for developers only: the repo is public, and a log names the
+    // computer, the signed-in email and the files that were open (KAL-1025).
+    if (app.isPackaged) {
+      await fs.promises.mkdir(LOGS_ROOT, { recursive: true });
+      const filePath = path.join(LOGS_ROOT, baseFilename);
+      await fs.promises.writeFile(filePath, String(content ?? ''), 'utf8');
+      shell.showItemInFolder(filePath);
+      return { ok: true, local: true, filename: baseFilename };
+    }
     const b64 = Buffer.from(String(content ?? ''), 'utf-8').toString('base64');
     const makeFilename = (attempt) => {
       if (attempt <= 0) return baseFilename;

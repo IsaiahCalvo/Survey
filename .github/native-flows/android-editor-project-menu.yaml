@@ -27,9 +27,10 @@ name: android-editor-project-menu
     id: "password"
 - inputText: "E2e-local-only-123!"
 - hideKeyboard
+# Only the form's own button says "Sign in": Home behind it shows the Guest
+# picture with no account (KAL-1001).
 - tapOn:
     text: "Sign in"
-    index: 1
 # Signed in when the document list (the default Home tab) shows the sample.
 - extendedWaitUntil:
     visible: ".*E2E Sample Drawing.*"
