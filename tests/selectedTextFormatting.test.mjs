@@ -60,7 +60,7 @@ test('the bar reads a selected callout\'s own text style, legacy textColor inclu
     underline: false,
     strike: true,
     textAlign: 'center',
-    verticalAlign: 'top',
+    verticalAlign: 'middle',
   });
   assert.equal(readCalloutTextStyle({ style: { textColor: '#00ff00' } }).fontColor, '#00ff00');
   assert.equal(readCalloutTextStyle({}).fontColor, '#1e293b');
@@ -162,7 +162,7 @@ test('PDFViewer publishes the selection as the text bar source and writes back t
   // Owner Test 44: the refit also gets the callout as it was (its old font
   // size sets the old drawn box edge it anchors to).
   assert.match(viewer, /return typeof refit === 'function' \? \(refit\(patched, pageNumber, c\) \|\| patched\) : patched;/);
-  assert.match(viewer, /const nextObj = typeof refit === 'function' \? \(refit\(mergedObj\) \|\| mergedObj\) : mergedObj;/);
+  assert.match(viewer, /const nextObj = typeof refit === 'function' \? \(refit\(mergedObj, current\) \|\| mergedObj\) : mergedObj;/);
 });
 
 const calloutTarget = (style = {}) => ({
@@ -178,12 +178,13 @@ test('a change on a picked mark is a patch; armed, it is the defaults', () => {
   assert.deepEqual(write.patch, { fontColor: '#ff0000' });
   assert.equal(write.reflows, false);
   const armed = resolveTextStyleWrite({
-    next: { ...readCalloutTextStyle({}), bold: true, supportsVerticalAlign: false },
+    next: { ...readCalloutTextStyle({}), bold: true, canMoveUpDown: false, alignMixed: true },
     target: null, activeTool: 'callout', dragRecord: null,
   });
   assert.equal(armed.action, 'defaults');
   assert.equal(armed.defaults.bold, true);
-  assert.equal('supportsVerticalAlign' in armed.defaults, false);
+  assert.equal('canMoveUpDown' in armed.defaults, false);
+  assert.equal('alignMixed' in armed.defaults, false);
 });
 
 test('no default write when the picked mark vanished (mid-drag or not)', () => {
@@ -545,14 +546,18 @@ test('text size is clamped to the editor range and the phone field saves once', 
   assert.match(mobile, /<MobileFontSizeField value=\{shown\} onCommit=\{onCommit\} \/>/);
 });
 
-test('vertical alignment is hidden whenever callout text is what the bar edits', () => {
-  const viewer = read('src/PDFViewer.jsx');
-  assert.match(viewer, /textVerticalAlignSupported: richTextEditor\s*\? richTextEditor\.state\?\.supportsVerticalAlign !== false\s*: !\(selectedTextTarget \? selectedTextTarget\.kind === 'callout' : contextTool === 'callout'\),/);
-  assert.match(read('src/components/TextEditOverlay.jsx'), /supportsVerticalAlign: !isCallout,/);
-  const shell = read('src/AppShell.jsx');
-  assert.match(shell, /bottomToolbarApi\?\.textVerticalAlignSupported !== false && \[\s*\['alignTop'/);
+test('callout text aligns up and down too, dimmed only when the box hugs its words', () => {
+  // KAL-1024 (owner 2026-12-27): callouts used to have no vertical alignment,
+  // so every bar hid it. Now each surface shows all nine spots and is told
+  // whether the box has spare height.
+  const overlay = read('src/components/TextEditOverlay.jsx');
+  assert.doesNotMatch(overlay, /supportsVerticalAlign/);
+  assert.match(overlay, /canMoveUpDown/);
+  assert.doesNotMatch(read('src/PDFViewer.jsx'), /textVerticalAlignSupported/);
+  assert.doesNotMatch(read('src/AppShell.jsx'), /textVerticalAlignSupported/);
   const mobile = read('src/mobile/MobilePdfViewerChrome.jsx');
-  assert.equal((mobile.match(/showVertical=\{api\.textVerticalAlignSupported !== false\}/g) || []).length, 2);
+  assert.doesNotMatch(mobile, /showVertical/);
+  assert.match(mobile, /textAlignRowIsLive\(/);
 });
 
 test('the drag phase reaches the save pipeline from every text colour picker', () => {
@@ -567,7 +572,7 @@ test('the drag phase reaches the save pipeline from every text colour picker', (
   assert.match(mobile, /onChange: \(hex, alpha, meta\) => updateTextDefaults\(\{/);
   assert.match(mobile, /onChange=\{\(hex, alpha, meta\) => editorApi\.setFontColor\?\.\(/);
   const overlay = read('src/components/TextEditOverlay.jsx');
-  assert.match(overlay, /if \(patch\) onCalloutTextStyleChange\(reactCalloutId, patch, meta\);/);
+  assert.match(overlay, /if \(Object\.keys\(patch\)\.length\) onCalloutTextStyleChange\(reactCalloutId, patch, meta\);/);
   const viewer = read('src/PDFViewer.jsx');
   assert.match(viewer, /const handleCalloutTextStyleChange = useCallback\(\(calloutId, stylePatch, options\) => \{/);
   assert.match(viewer, /runWithPaintPhase\(options, \(\) => handleCalloutTextStyleChange\(calloutId, stylePatch\)\);/);

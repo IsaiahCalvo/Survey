@@ -6214,7 +6214,8 @@ const layoutFlattenedText = (obj, fonts) => {
 
   const padding = 6;
   // A callout's text has no inset above or below (renderCallout).
-  const paddingY = obj?.textPaddingY != null && Number.isFinite(Number(obj.textPaddingY)) ? Math.max(0, Number(obj.textPaddingY)) : padding;
+  const isCalloutText = obj?.isCalloutText === true;
+  const paddingY = isCalloutText ? 0 : padding;
   const innerWidth = Math.max(1, width - padding * 2);
   const lineHeight = fontSize * (Number(obj?.lineHeight) || 1.16) * 1.13;
   const fits = (value) => {
@@ -6302,10 +6303,18 @@ const layoutFlattenedText = (obj, fonts) => {
   const maxLines = Math.max(1, Math.floor((height - paddingY * 2 + fontSize * 0.35) / lineHeight));
   const visibleLines = lines.slice(0, maxLines);
   const blockHeight = visibleLines.length * lineHeight;
-  const freeSpace = Math.max(0, height - paddingY * 2 + fontSize * 0.35 - blockHeight);
+  // Top, middle and bottom as the screen places them (plainTextRowStyle and
+  // calloutTextRowStyle in svgAnnotationRenderers): a text box's descender
+  // strip is not free space; a callout shares its strip out above and below.
+  const freeSpace = Math.max(0, height - paddingY * 2 + (isCalloutText ? fontSize * 0.35 : 0) - blockHeight);
+  const edge = isCalloutText ? Math.min(fontSize * 0.175, freeSpace / 2) : 0;
   const verticalOffset = obj?.verticalAlign === 'middle'
     ? freeSpace / 2
-    : obj?.verticalAlign === 'bottom' ? freeSpace : 0;
+    : obj?.verticalAlign === 'bottom' ? freeSpace - edge : edge;
+  // Where the browser puts the first baseline in a line: half the spare
+  // leading, then the font's ascent (0.905em; descent 0.212em). For a text
+  // box's 1.31em line that is the font size; a callout's lines are tighter.
+  const firstBaseline = isCalloutText ? (lineHeight + fontSize * 0.693) / 2 : fontSize;
   return {
     left,
     top,
@@ -6335,7 +6344,7 @@ const layoutFlattenedText = (obj, fonts) => {
         runs,
         lineWidth,
         textX,
-        appBaseline: top + paddingY + verticalOffset + fontSize + index * lineHeight,
+        appBaseline: top + paddingY + verticalOffset + firstBaseline + index * lineHeight,
       };
     }),
   };
@@ -7544,11 +7553,15 @@ const calloutFlattenParts = (calloutObj, fonts = null) => {
   // the arrowhead stays solid (same as the arrow tool). Absent → solid.
   const leaderDash = calloutLineDashArray(style.lineStyle);
   const leaderDashProps = leaderDash ? { strokeDashArray: leaderDash } : {};
+  // The box is drawn as tall as the screen draws it, with 0.35em under the
+  // stored height for descenders. Without it the words ran over the border.
+  const screenFontSize = Number(style.fontSize || 12) || 12;
+  const drawnBoxHeight = textBox.height + screenFontSize * 0.35;
   // Print anchors line 1 exactly where the screen does: the box-edge point
   // nearest the knee (calculateCalloutConnection), with the same bad-geometry
   // rescue — not a fixed left-middle anchor, which flattened the knee away.
   const connection = calculateCalloutConnection(
-    textBox.left, textBox.top, textBox.width, textBox.height, knee, arrowTip, strokeWidth,
+    textBox.left, textBox.top, textBox.width, drawnBoxHeight, knee, arrowTip, strokeWidth,
   );
   const line1Start = connection.line1Start;
   const effectiveKnee = connection.effectiveKnee || knee;
@@ -7587,7 +7600,7 @@ const calloutFlattenParts = (calloutObj, fonts = null) => {
     left: textBox.left,
     top: textBox.top,
     width: textBox.width,
-    height: textBox.height,
+    height: drawnBoxHeight,
     stroke,
     strokeWidth,
     ...leaderDashProps,
@@ -7598,14 +7611,12 @@ const calloutFlattenParts = (calloutObj, fonts = null) => {
   // box the SCREEN clouds - renderCallout / drawCallout: the visible box with
   // its fontSize*0.35 descender room, a 0.7x border, the fill at its own
   // opacity and the callout's border opacity - so print and export fit the
-  // same crowns the page shows (the plain box keeps its historical print
-  // look). null when the callout is not clouded.
-  const screenFontSize = Number(style.fontSize || 12) || 12;
+  // same crowns the page shows. null when the callout is not clouded.
   const boxCloud = calloutCloudIntensity(calloutObj) == null ? null : calloutBoxCloudStandIn(calloutObj, {
     x: textBox.left,
     y: textBox.top,
     width: textBox.width,
-    height: textBox.height + screenFontSize * 0.35,
+    height: drawnBoxHeight,
   }, {
     stroke,
     strokeWidth: Math.max(1, strokeWidth * 0.7),
@@ -7627,8 +7638,8 @@ const calloutFlattenParts = (calloutObj, fonts = null) => {
     top: textBox.top,
     width: Math.max(1, textBox.width),
     height: Math.max(1, textBox.height),
-    textPaddingY: 0,
-    verticalAlign: 'middle',
+    isCalloutText: true,
+    verticalAlign: style.verticalAlign || 'middle',
     lineHeight: Number(style.lineHeight) || 1,
     splitByGrapheme: style.wrapWords !== true,
     text: calloutObj.text || '',
@@ -7693,7 +7704,7 @@ const calloutFlattenParts = (calloutObj, fonts = null) => {
             minX: textBox.left,
             minY: textBox.top,
             maxX: textBox.left + textBox.width,
-            maxY: textBox.top + textBox.height,
+            maxY: textBox.top + drawnBoxHeight,
           },
           strokeWidth / 2 + PLAIN_APPEARANCE_EXTRA_PAD + fontSize * 0.35 + 1,
         ),

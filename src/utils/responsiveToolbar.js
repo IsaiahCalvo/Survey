@@ -439,30 +439,28 @@ export function planTextRow({ usableLeft, usableRight, centre, width, caption = 
  * before it no longer fits the room it has (the row between the rails, less
  * any open side panel, less its insets and the "Text" caption room):
  *
- *   0 full          as drawn at normal widths (602px with both alignments);
+ *   0 full          as drawn at normal widths;
  *   1 tight         gutters 6 -> 4px and the rules' inset 8 -> 4px, the same
  *                   tightening row 2 does first;
- *   2 fold-vertical top / middle / bottom become one pill showing the current
- *                   one (the rarest setting goes first);
- *   3 fold-align    left / center / right become one pill the same way;
- *   4 short-font    the font-name pill goes 104 -> 76px (a long name ends in
+ *   2 short-font    the font-name pill goes 104 -> 76px (a long name ends in
  *                   "..."; its list keeps the full width);
- *   5 fold-style    B / I / U / S become one pill whose card holds the four
+ *   3 fold-style    B / I / U / S become one pill whose card holds the four
  *                   toggles;
- *   6 one-colour    the three colour discs and the custom disc become one
+ *   4 one-colour    the three colour discs and the custom disc become one
  *                   disc in the current colour, which opens the same picker
  *                   (its presets include the three);
- *   7 no-caption    last resort: the "Text" caption goes, so its room does.
+ *   5 no-caption    last resort: the "Text" caption goes, so its room does.
  *
- * Steps 3-7 are only reached beside an open side panel: with none open the
- * row fits at "fold-vertical" all the way down to the phone switch (721px).
+ * Alignment is one button at every step (KAL-1024), so it never folds.
+ * Steps 2-5 are only reached beside an open side panel: with none open the
+ * row fits at "tight" all the way down to the phone switch (721px).
  *
  * Every number is a fixed CSS width (the colour discs, the pills, the 22px
  * toggles), so the row's width at each step is known without measuring, and
  * the step depends only on the room, never on the row's own width: it cannot
  * flip back and forth.
  */
-export const TEXT_ROW_STEPS = ['full', 'tight', 'fold-vertical', 'fold-align', 'short-font', 'fold-style', 'one-colour', 'no-caption'];
+export const TEXT_ROW_STEPS = ['full', 'tight', 'short-font', 'fold-style', 'one-colour', 'no-caption'];
 
 /** The text bar's fixed widths (styles.css tokens), px. */
 export const TEXT_ROW_PARTS = Object.freeze({
@@ -475,33 +473,28 @@ export const TEXT_ROW_PARTS = Object.freeze({
   // A folded group: a compact pill — 8px inset, 14px glyph, 6px gutter, 9px
   // chevron, 6px inset.
   fold: 43,
+  align: 45, // Text alignment: the same pill round a 16px drawing
 });
 
 const stepIndex = (step) => (typeof step === 'number' ? step : Math.max(0, TEXT_ROW_STEPS.indexOf(step)));
 
 /**
- * What the text bar draws at `step`: { tight, foldVertical, foldAlign,
- * shortFont, foldStyle, oneColour, caption }.
+ * What the text bar draws at `step`: { tight, shortFont, foldStyle, oneColour, caption }.
  */
 export function textRowLook(step) {
   const at = stepIndex(step);
   return {
     step: TEXT_ROW_STEPS[at],
     tight: at >= 1,
-    foldVertical: at >= 2,
-    foldAlign: at >= 3,
-    shortFont: at >= 4,
-    foldStyle: at >= 5,
-    oneColour: at >= 6,
-    caption: at < 7,
+    shortFont: at >= 2,
+    foldStyle: at >= 3,
+    oneColour: at >= 4,
+    caption: at < 5,
   };
 }
 
-/**
- * The text bar's controls' width at `step` (the caption hangs outside them).
- * `verticalAlign: false` for a callout, which has no top / middle / bottom.
- */
-export function textRowWidth(step, { verticalAlign = true } = {}) {
+/** The text bar's controls' width at `step` (the caption hangs outside them). */
+export function textRowWidth(step) {
   const look = textRowLook(step);
   const P = TEXT_ROW_PARTS;
   const toggles = (n) => Array.from({ length: n }, () => ({ kind: 'item', width: P.toggle }));
@@ -511,9 +504,8 @@ export function textRowWidth(step, { verticalAlign = true } = {}) {
     { kind: 'item', width: look.oneColour ? P.oneColour : P.colours }, divider,
     { kind: 'item', width: look.shortFont ? P.shortFont : P.font }, { kind: 'item', width: P.size }, divider,
     ...(look.foldStyle ? [fold] : toggles(4)), divider,
-    ...(look.foldAlign ? [fold] : toggles(3)),
+    { kind: 'item', width: P.align },
   ];
-  if (verticalAlign) items.push(divider, ...(look.foldVertical ? [fold] : toggles(3)));
   return rowWidth(items, look.tight ? TIGHT_SPACING : LOOSE_SPACING);
 }
 
@@ -524,14 +516,14 @@ export function textRowWidth(step, { verticalAlign = true } = {}) {
  * room fit; the last step when none does.
  * @returns {{ step: string, index: number, width: number, fits: boolean }}
  */
-export function planTextRowStep(span, { verticalAlign = true } = {}) {
+export function planTextRowStep(span) {
   const room = (index) => span - 2 * ROW_INSET - TEXT_ROW_AA_ROOM - (textRowLook(index).caption ? TEXT_ROW_CAPTION_ROOM : 0);
   for (let index = 0; index < TEXT_ROW_STEPS.length; index += 1) {
-    const width = textRowWidth(index, { verticalAlign });
+    const width = textRowWidth(index);
     if (width <= room(index)) return { step: TEXT_ROW_STEPS[index], index, width, fits: true };
   }
   const last = TEXT_ROW_STEPS.length - 1;
-  return { step: TEXT_ROW_STEPS[last], index: last, width: textRowWidth(last, { verticalAlign }), fits: false };
+  return { step: TEXT_ROW_STEPS[last], index: last, width: textRowWidth(last), fits: false };
 }
 
 /**

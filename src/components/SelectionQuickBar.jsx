@@ -51,6 +51,11 @@ import MeasureEditPopover from './MeasureEditPopover';
 import { useHangingPopoverPlace } from './useHangingPopoverPlace.js';
 import { watchLightPopover } from './dismissRules.js';
 import { useMenuFocus } from '../hooks/useMenuFocus.js';
+import useMenuExit from '../hooks/useMenuExit.js';
+import useCoarsePointer from '../hooks/useCoarsePointer.js';
+import { lastInputWasKeyboard } from '../utils/keyboardModality.js';
+import TextAlignGrid, { TextAlignGlyph } from './TextAlignGrid.jsx';
+import { textAlignButtonLabel, textAlignColumn, textAlignRow } from '../utils/textAlignGrid.js';
 import { HISTORY_PAGE_SELECTION_EVENT } from '../utils/historyMarkFilter.js';
 import { LINE_STYLE_SAMPLE_ICONS, lineStyleOptionsWith } from '../utils/lineStyleOptions.js';
 import { setPropertiesPanelOpen, usePropertiesPanelOpen } from '../utils/propertiesPanelStore.js';
@@ -62,7 +67,6 @@ import {
   computeSelectionQuickBarPosition,
   fitSelectionQuickBar,
   isQuickBarWidth,
-  nextTextAlign,
   planSelectionQuickBar,
   selectionCommandKey,
   selectionFrameRect,
@@ -315,6 +319,12 @@ const gestureStillHeld = (held, items) => Boolean(held
 const sameLook = (a, b) => a.visible === b.visible && a.side === b.side && a.locked === b.locked && a.readOnly === b.readOnly
   && Boolean(a.tight) === Boolean(b.tight);
 
+// One of the bar's cards. It plays the menu exit when the bar takes it away.
+function BarPopover({ popoverRef, children, ...rest }) {
+  useMenuExit(popoverRef);
+  return <div ref={popoverRef} {...rest}>{children}</div>;
+}
+
 export default function SelectionQuickBar({
   enabled = true,
   api = null,
@@ -351,7 +361,9 @@ export default function SelectionQuickBar({
   const barRef = useRef(null);
   const protectedRects = useRef([]);
   const lineButtonRef = useRef(null);
+  const touch = useCoarsePointer();
   const linePopoverRef = useRef(null);
+  const kindPopoverRef = useRef(null);
   const [look, setLook] = useState({ visible: false, side: 'above', locked: false, readOnly: false });
   const [lineOpen, setLineOpen] = useState(false);
   // The Measurement popover (Nightly 'measure-edit', MeasureEditPopover).
@@ -661,8 +673,8 @@ export default function SelectionQuickBar({
   }, [visible]);
   useEffect(() => {
     if (!visible || (kindOpen === 'fill' && !plan?.fill) || (kindOpen === 'ends' && !plan?.ends)
-      || ((kindOpen === 'font' || kindOpen === 'textColour') && !plan?.text)) setKindOpen(null);
-  }, [visible, kindOpen, plan?.fill, plan?.ends]);
+      || ((kindOpen === 'font' || kindOpen === 'textColour' || kindOpen === 'align') && !plan?.text)) setKindOpen(null);
+  }, [visible, kindOpen, plan?.fill, plan?.ends, plan?.text]);
   useEffect(() => {
     if (!kindOpen) return undefined;
     return watchLightPopover({
@@ -682,6 +694,9 @@ export default function SelectionQuickBar({
   // KAL-66: opened from a keyboard, focus goes into it and Up / Down move
   // through its buttons; closing hands focus back to the Line button.
   useMenuFocus(linePopoverRef, lineOpen && visible);
+  // The alignment card moves its own focus with all four arrows; this hands
+  // focus back to its button when it closes.
+  useMenuFocus(kindPopoverRef, kindOpen === 'align' && visible, { arrows: false });
   useEffect(() => {
     if (!lineOpen) return undefined;
     return watchLightPopover({
@@ -759,6 +774,10 @@ export default function SelectionQuickBar({
     : null;
   foldableRef.current = Boolean(markerCard?.lines.length);
   const tipSide = look.side === 'above' ? 'above' : 'below';
+  // Owner 2026-12-27: the icons were a little too big. 16px in a 32px button
+  // for a mouse; a finger's 40 and 44px buttons keep 18.
+  const barIcon = phone || touch ? 18 : 16;
+  const barSample = phone || touch ? 20 : 18;
   const button = (label, icon, onActivate, extra = {}) => (
     <button
       type="button"
@@ -769,7 +788,7 @@ export default function SelectionQuickBar({
       onClick={(event) => onActivate(event.currentTarget)}
       {...extra}
     >
-      <Icon name={icon} size={18} color="currentColor" />
+      <Icon name={icon} size={barIcon} color="currentColor" />
     </button>
   );
 
@@ -796,6 +815,10 @@ export default function SelectionQuickBar({
   const fontFamily = textFormat?.state?.fontFamily || 'Arial';
   const textColour = splitTextColor(textFormat?.state?.fontColor);
   const canFont = plan?.text && typeof textFormat?.api?.setFontFamily === 'function';
+  const canAlign = plan?.text && typeof textFormat?.api?.setAlign === 'function';
+  const textAlign = textAlignColumn(textFormat?.state?.textAlign);
+  const verticalAlign = textAlignRow(textFormat?.state?.verticalAlign);
+  const alignMixed = Boolean(textFormat?.state?.alignMixed);
   const canTextColour = plan?.text && typeof textFormat?.api?.setFontColor === 'function';
   const kindButton = (kind, label, children, extra = {}) => (
     <button
@@ -804,7 +827,7 @@ export default function SelectionQuickBar({
       aria-label={label}
       aria-haspopup="dialog"
       aria-expanded={kindOpen === kind}
-      {...(kindOpen === kind ? {} : chromeTip(label, tipSide))}
+      {...(kindOpen === kind ? {} : chromeTip(extra.tip || label, tipSide))}
       onMouseDown={(event) => event.stopPropagation()}
       onClick={() => { setLineOpen(false); setKindOpen((open) => (open === kind ? null : kind)); }}
       {...(extra.data || {})}
@@ -921,7 +944,7 @@ export default function SelectionQuickBar({
           onMouseDown={(event) => event.stopPropagation()}
           onClick={() => { setKindOpen(null); setLineOpen((open) => !open); }}
         >
-          <Icon name={LINE_STYLE_SAMPLE_ICONS[styleMixed ? 'solid' : styleValue] || 'lineSampleSolid'} size={20} color="currentColor" />
+          <Icon name={LINE_STYLE_SAMPLE_ICONS[styleMixed ? 'solid' : styleValue] || 'lineSampleSolid'} size={barSample} color="currentColor" />
         </button>
       </span>,
     );
@@ -985,8 +1008,6 @@ export default function SelectionQuickBar({
     );
   }
   if (!panelHoldsStyles && plan?.text) {
-    const align = textFormat?.state?.textAlign || 'left';
-    const alignLabel = { left: 'Align left', center: 'Align center', right: 'Align right' }[align] || 'Align left';
     groups.push(
       <span key="text" className="selection-quick-bar__group" data-selection-quick-kind="text">
         {canTextColour && kindButton('textColour', 'Text color', (
@@ -1009,7 +1030,9 @@ export default function SelectionQuickBar({
           'data-selection-quick-bold': '',
           className: `selection-quick-bar__button${textFormat.state?.bold ? ' is-open' : ''}`,
         })}
-        {typeof textFormat.api.setTextAlign === 'function' && button(alignLabel, { left: 'alignLeft', center: 'alignCenter', right: 'alignRight' }[align] || 'alignLeft', () => textFormat.api.setTextAlign(nextTextAlign(align)), { 'data-selection-quick-align': align })}
+        {canAlign && kindButton('align', textAlignButtonLabel(textAlign, verticalAlign, alignMixed), (
+          <TextAlignGlyph textAlign={textAlign} verticalAlign={verticalAlign} mixed={alignMixed} size={barIcon} />
+        ), { tip: 'Text alignment', data: { 'data-selection-quick-align': alignMixed ? 'mixed' : `${verticalAlign}-${textAlign}` } })}
       </span>,
     );
   }
@@ -1031,7 +1054,7 @@ export default function SelectionQuickBar({
             setMeasureOpen((open) => !open);
           }}
         >
-          <Icon name="measureScale" size={20} color="currentColor" />
+          <Icon name="measureScale" size={barSample} color="currentColor" />
         </button>
       </span>,
     );
@@ -1167,7 +1190,6 @@ export default function SelectionQuickBar({
   // window, and slides sideways to stay inside the page area.
   const barSide = look.side === 'above' ? 'above' : 'below';
   const popoverBounds = useCallback(() => viewerBounds(phone), [phone]);
-  const kindPopoverRef = useRef(null);
   const authorsPopoverRef = useRef(null);
   const linePlace = useHangingPopoverPlace(linePopoverRef, {
     open: Boolean(lineOpen && visible), preferred: barSide, getBounds: popoverBounds, protectedRects, deps: [plan?.width, plan?.opacity, plan?.style],
@@ -1180,8 +1202,8 @@ export default function SelectionQuickBar({
   });
 
   const linePopover = lineOpen && visible ? (
-    <div
-      ref={linePopoverRef}
+    <BarPopover
+      popoverRef={linePopoverRef}
       className="selection-quick-bar__popover"
       data-selection-quick-bar-popover="true"
       data-side={linePlace.side}
@@ -1253,19 +1275,19 @@ export default function SelectionQuickBar({
             })}
         </div>
       )}
-    </div>
+    </BarPopover>
   ) : null;
 
   const kindPopover = kindOpen && visible ? (
-    <div
-      ref={kindPopoverRef}
+    <BarPopover
+      popoverRef={kindPopoverRef}
       className="selection-quick-bar__popover"
       data-selection-quick-bar-popover="true"
       data-selection-quick-kind-popover={kindOpen}
       data-side={kindPlace.side}
       style={kindPlace.style}
       role="dialog"
-      aria-label={{ fill: 'Fill', ends: 'Start and end', font: 'Font', textColour: 'Text color' }[kindOpen]}
+      aria-label={{ fill: 'Fill', ends: 'Start and end', font: 'Font', textColour: 'Text color', align: 'Text alignment' }[kindOpen]}
       onMouseDown={(event) => event.stopPropagation()}
     >
       {kindOpen === 'fill' && paint?.fill && (
@@ -1299,6 +1321,17 @@ export default function SelectionQuickBar({
           />
         </div>
       )}
+      {kindOpen === 'align' && canAlign && (
+        <TextAlignGrid
+          textAlign={textAlign}
+          verticalAlign={verticalAlign}
+          mixed={alignMixed}
+          canMoveUpDown={textFormat.state?.canMoveUpDown !== false}
+          tip={chromeTip}
+          focusOnOpen={lastInputWasKeyboard()}
+          onPick={(align) => { textFormat.api.setAlign(align); setKindOpen(null); }}
+        />
+      )}
       {kindOpen === 'font' && canFont && (
         <div className="selection-quick-bar__fonts" role="menu" aria-label="Font">
           {QUICK_BAR_FONT_FAMILIES.map((family) => (
@@ -1317,7 +1350,7 @@ export default function SelectionQuickBar({
           ))}
         </div>
       )}
-    </div>
+    </BarPopover>
   ) : null;
 
   // A viewer that is not on screen draws nothing.
@@ -1345,8 +1378,8 @@ export default function SelectionQuickBar({
       {linePopover}
       {kindPopover}
       {authorsOpen && visible && authors.length > 0 && (
-        <div
-          ref={authorsPopoverRef}
+        <BarPopover
+          popoverRef={authorsPopoverRef}
           className="selection-quick-bar__popover selection-quick-bar__authors"
           data-selection-quick-bar-popover="true"
           data-selection-authors="true"
@@ -1370,7 +1403,7 @@ export default function SelectionQuickBar({
               </tbody>
             ))}
           </table>
-        </div>
+        </BarPopover>
       )}
       {measureOpen && visible && plan?.measure && (
         <MeasureEditPopover

@@ -116,7 +116,7 @@ export function buildTextInkHitLayout(object) {
   const maxLines = Math.max(1, Number(object.maxLines) || wrappedLines.length);
   const lines = wrappedLines.slice(0, maxLines);
   const blockHeight = lines.length * lineStep;
-  const verticalAlign = object.calloutText ? 'middle' : (object.verticalAlign || 'top');
+  const verticalAlign = object.verticalAlign || (object.calloutText ? 'middle' : 'top');
   const blockTop = top + padY + (
     verticalAlign === 'bottom'
       ? Math.max(0, innerHeight - blockHeight)

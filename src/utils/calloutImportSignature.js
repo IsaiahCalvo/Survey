@@ -21,6 +21,9 @@ export function calloutImportSignature(callout) {
     round(callout?.textBoxWidth), round(callout?.textBoxHeight),
     String(callout?.text || ''),
     STYLE_KEYS.map((key) => style[key] ?? null),
+    // Added only when moved off the middle, so callouts imported before this
+    // existed still match their stored signature.
+    ...(style.verticalAlign && style.verticalAlign !== 'middle' ? [style.verticalAlign] : []),
   ]);
 }
 
