@@ -30,6 +30,8 @@ import { isWaitForSignalError, listQueuedSurveyMedia, onSurveyMediaQueueChange, 
 import SurveyMediaStrip, { mediaKindLabel } from './SurveyMediaStrip';
 import { SurveyAudioRecorderBar, SurveyMediaUploadTile, useAudioRecorder } from './SurveyMediaCapture';
 import { useTooltip } from './Tooltip';
+import { revealInSheet } from '../mobile/useMobileSheetMotion.js';
+import { revealInOwnScroller } from '../utils/revealInOwnScroller.js';
 import './surveyMarkerNotes.css';
 
 const SAVED_TICK_MS = 1600;
@@ -421,8 +423,21 @@ export default function SurveyMarkerNotes({
   const shownPending = waiting.length ? [...pending, ...waiting] : pending;
   const hasMedia = items.length > 0 || shownPending.length > 0;
 
+  // The recorder's Stop button and a file just added open under the note, which
+  // can be the last line on screen: bring them into view.
+  const notesRef = useRef(null);
+  const recording = recorder.state !== 'idle';
+  const adding = pending.length > 0;
+  useEffect(() => {
+    if (!recording && !adding) return;
+    const block = notesRef.current;
+    if (variant === 'desktop') revealInOwnScroller(block);
+    else revealInSheet(block);
+  }, [recording, adding, variant]);
+
   return (
     <div
+      ref={notesRef}
       className={`survey-marker-notes survey-marker-notes--${variant}${dragOver ? ' is-drag-over' : ''}`}
       data-testid="survey-marker-notes"
       {...dropHandlers}
