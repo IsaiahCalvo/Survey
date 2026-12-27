@@ -34,6 +34,14 @@
   transition: none;
 }
 
+/* A row's focus ring is drawn inside it, over its cells: outside, the list
+   clipped its two sides and the next row's File cell covered its lower edge. */
+html:not([data-focus-ring='pointer']) .documents-ledger-row:focus-visible { outline: none !important; position: relative; }
+html:not([data-focus-ring='pointer']) .documents-ledger-row:focus-visible::after {
+  content: ''; position: absolute; inset: 0; z-index: 3; pointer-events: none;
+  box-shadow: inset 0 0 0 2px var(--text-2); /* styles.css, the ring's own grey */
+}
+
 /* Tag chips. */
 .home-tag-chip {
   display: inline-flex; align-items: center; max-width: 100%;
