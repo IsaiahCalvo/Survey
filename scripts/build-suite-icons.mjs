@@ -45,6 +45,20 @@ async function assetText(url) {
   return readFileSync(join(root, url.replace(/^\//, '').replace(/\?.*$/, '')), 'utf8');
 }
 
+/**
+ * The root's own CSS turn or flip as an SVG one about the icon's middle, so a
+ * copy points the same way (Undo is Redo's arrow turned over).
+ */
+function turnOf(root, box) {
+  const css = /transform:([^;"]+)/.exec(root)?.[1].trim();
+  if (!css) return '';
+  const [x, y, w, h] = box.split(/[ ,]+/).map(Number);
+  const steps = css.replace(/rotate\((-?[\d.]+)deg\)/g, 'rotate($1)').replace(/scaleX\((-?[\d.]+)\)/g, 'scale($1 1)').replace(/scaleY\((-?[\d.]+)\)/g, 'scale(1 $1)');
+  if (!/^(?:(?:rotate|scale)\([-\d. ]+\) ?)+$/.test(steps)) throw new Error(`An icon is turned by "${css}"; teach build-suite-icons.mjs that step`);
+  const [cx, cy] = [x + w / 2, y + h / 2];
+  return ` transform="translate(${cx} ${cy}) ${steps} translate(${-cx} ${-cy})"`;
+}
+
 /** An <svg> as { box, body }: its viewBox, and its inside with the root's own paint kept on a <g>. */
 export function toGlyph(svg, name) {
   const clean = svg
@@ -59,13 +73,14 @@ export function toGlyph(svg, name) {
   const box = /viewBox="([^"]+)"/.exec(parts[1])?.[1];
   if (!box) throw new Error(`${name} has no viewBox`);
   const paint = [...parts[1].matchAll(/ ((?:fill|stroke)[\w-]*)="([^"]*)"/g)].map((m) => ` ${m[1]}="${m[2]}"`).join('');
+  const turn = turnOf(parts[1], box);
   // An asset is used as a mask, so its own ink never shows: any ink is the
   // icon's. A <mask> inside it keeps its black and white, which cut the shape.
   const ink = (text) => text
     .split(/(<mask\b[^]*?<\/mask>)/)
     .map((part, i) => (i % 2 ? part : part.replace(/\b(fill|stroke)="(?!none|currentColor|url)[^"]*"/g, '$1="currentColor"')))
     .join('');
-  return { box, body: ink(`<g${paint}>${parts[2].trim()}</g>`) };
+  return { box, body: ink(`<g${turn}${paint}>${parts[2].trim()}</g>`) };
 }
 
 export async function buildSuiteIcons() {

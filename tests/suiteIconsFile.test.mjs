@@ -27,3 +27,9 @@ test('an asset loses its prose and its own ink, but a mask keeps its black and w
   assert.equal(box, '0 0 9 9');
   assert.equal(body, '<g fill="none"><mask id="m"><path fill="#fff" d="M0 0"/></mask><path stroke="currentColor" d="M1 1"/></g>');
 });
+
+test("an icon's own turn goes with it", () => {
+  const { body } = toGlyph('<svg viewBox="0 0 24 24" fill="none" style="transform:rotate(180deg) scaleX(-1)"><path d="M1 1"/></svg>', 'x');
+  assert.equal(body, '<g transform="translate(12 12) rotate(180) scale(-1 1) translate(-12 -12)" fill="none"><path d="M1 1"/></g>');
+  assert.throws(() => toGlyph('<svg viewBox="0 0 24 24" style="transform:skew(3deg)"><path d="M1 1"/></svg>', 'x'), /teach/);
+});
