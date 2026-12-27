@@ -32,3 +32,10 @@ test('Photos: no second Add photo over the empty state; the file input stays', (
   assert.ok(inputAt > 0 && inputAt < photos.indexOf('<div className="project-photos__bar">'), 'the input sits outside the bar');
   assert.match(photos, /line="No photos match these filters" secondaryLabel="Clear filters"/);
 });
+
+test('Clear search works on the first press, while the search field is still in use', () => {
+  const shell = readFileSync(new URL('../src/home/HubShell.jsx', import.meta.url), 'utf8');
+  const clear = readFileSync(new URL('../src/components/ClearSearch.jsx', import.meta.url), 'utf8');
+  assert.match(shell, /passthroughSelector=\{\['\[data-clear-search\]', dismissActionSelector\]/);
+  assert.match(clear, /data-clear-search=""/);
+});
