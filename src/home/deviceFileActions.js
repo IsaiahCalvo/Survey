@@ -139,7 +139,9 @@ export async function saveDeviceFileToAccount({ row, user, supabase, upload }) {
 }
 
 const { hiddenIds, deleteFiles } = createDeviceFileDelete({
-  remove: (id) => deviceFiles().remove(id),
+  // Its open tab closes with it, as a deleted cloud document's does: a mark
+  // drawn there would have nowhere to be saved.
+  remove: (id) => { leaveOpenTabs(id); return deviceFiles().remove(id); },
   announce: () => {
     try { globalThis.dispatchEvent?.(new CustomEvent(DEVICE_FILES_CHANGED_EVENT)); } catch { /* no DOM */ }
   },
