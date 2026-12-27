@@ -84,3 +84,20 @@ test('the last line style is kept on the device; Cloud and odd values are not', 
   assert.equal(readLastLineStyle(store), 'solid');
   assert.equal(readLastLineStyle(null), 'solid');
 });
+
+test("the Callout tool's arrowhead is kept on the device, and a picked mark's never becomes it", async () => {
+  const { LAST_ARROWHEAD_KEY, readLastArrowhead, writeLastArrowhead } = await import('../src/utils/lineEndingDefaults.js');
+  const kept = new Map();
+  const store = { getItem: (key) => kept.get(key) ?? null, setItem: (key, value) => kept.set(key, value) };
+  assert.equal(readLastArrowhead(store), 'solidTriangle');
+  writeLastArrowhead('vShape', store);
+  assert.equal(readLastArrowhead(store), 'vShape');
+  writeLastArrowhead('none', store);
+  assert.equal(readLastArrowhead(store), 'none');
+  writeLastArrowhead('zigzag', store);
+  assert.equal(readLastArrowhead(store), 'none');
+  kept.set(LAST_ARROWHEAD_KEY, 'zigzag');
+  assert.equal(readLastArrowhead(store), 'solidTriangle');
+  const viewer = read('src/PDFViewer.jsx');
+  assert.match(viewer, /arrowheadFromPickRef\.current = false;\s+setArrowheadStyle\(readLastArrowhead\(\)\);/);
+});

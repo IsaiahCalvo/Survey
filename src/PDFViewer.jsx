@@ -83,7 +83,7 @@ import SpaceSelectionDialog from './components/SpaceSelectionDialog';
 import TextEditOverlay from './components/TextEditOverlay';
 import { closeEditIfCurrent } from './utils/closeEditIfCurrent.js';
 import { resolveNewMarkStyle, resolvePickBarTool, resolveToolAfterPaste, resolveToolbarCallout } from './utils/toolbarCalloutTarget.js';
-import { pickedGroupLineEndsKey, pickedLineEndsKey } from './utils/lineEndingDefaults.js';
+import { pickedGroupLineEndsKey, pickedLineEndsKey, readLastArrowhead, writeLastArrowhead } from './utils/lineEndingDefaults.js';
 import { resolvePickBarValues } from './utils/pickBarValues.js';
 import FabricEraserCanvas from './components/FabricEraserCanvas';
 import { usePenEraserFlip } from './hooks/usePenEraserFlip.js';
@@ -4247,7 +4247,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
   }, []);
 
   // newTextPlacement removed — text tool creates text-only callouts via CalloutCanvas
-  const [arrowheadStyle, setArrowheadStyle] = useState(ARROWHEAD_STYLES.SOLID_TRIANGLE);
+  const [arrowheadStyle, setArrowheadStyle] = useState(() => readLastArrowhead());
   // UX (owner, 2026-09-02): "Both ends" — one ending picker plus a toggle that
   // mirrors the chosen ending onto the start of the arrow. Persists like the
   // other tool choices (localStorage), stamps data.startArrowheadStyle on new
@@ -4267,6 +4267,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
   // True while the line style in the bar came from a mark picked with Select
   // or Pan; the next drawing tool then goes back to its own (below).
   const lineStyleFromPickRef = useRef(false);
+  const arrowheadFromPickRef = useRef(false);
   lineBorderStyleRef.current = lineBorderStyle;
   const paintPreferenceKey = (tool) => (
     lineBorderStyleRef.current === 'cloud' && toolSupportsCloudBorderStyle(tool) ? 'cloud' : tool
@@ -5340,7 +5341,10 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
       if (activeToolRef.current === 'select' || activeToolRef.current === 'pan') lineStyleFromPickRef.current = true;
     }
     if (values.cloudIntensity != null) setCloudIntensity(values.cloudIntensity);
-    if (values.arrowheadStyle) setArrowheadStyle(values.arrowheadStyle);
+    if (values.arrowheadStyle) {
+      if (activeToolRef.current === 'select' || activeToolRef.current === 'pan') arrowheadFromPickRef.current = true;
+      setArrowheadStyle(values.arrowheadStyle);
+    }
     if (values.arrowBothEnds != null) setArrowBothEnds(Boolean(values.arrowBothEnds));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [pickBarLoadKey]);
@@ -10127,9 +10131,14 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [activeTool]);
 
-  // A picked mark's line style never becomes the next tool's, as its colour and
-  // width never do: draw a box after looking at a dotted one and it is the
-  // tool's own style again.
+  // A picked mark's arrowhead and line style never become the next tool's, as
+  // its colour and width never do: draw a box after looking at a dotted one and
+  // it is the tool's own style again.
+  useEffect(() => {
+    if (activeTool === 'select' || activeTool === 'pan' || !arrowheadFromPickRef.current) return;
+    arrowheadFromPickRef.current = false;
+    setArrowheadStyle(readLastArrowhead());
+  }, [activeTool]);
   useEffect(() => {
     if (activeTool === 'select' || activeTool === 'pan' || !lineStyleFromPickRef.current) return;
     lineStyleFromPickRef.current = false;
@@ -10198,6 +10207,9 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
 
   const handleArrowheadStyleChange = useCallback((next) => {
     setArrowheadStyle(next);
+    // Kept for next time only when it is a tool's own choice, as the line style.
+    if (activeToolRef.current === 'select' || activeToolRef.current === 'pan') arrowheadFromPickRef.current = true;
+    else writeLastArrowhead(next);
     if (pickBarToolRef.current === 'select' && applyRestyleToGroup({
       kind: 'arrowhead',
       style: next,
