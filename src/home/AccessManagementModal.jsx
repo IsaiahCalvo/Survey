@@ -275,6 +275,7 @@ export default function AccessManagementModal({ open, onClose, kind = 'document'
         changedByName: inviterName,
         newRole: roleLabel(next),
         oldRole: roleLabel(oldRole),
+        documentId,
       }).catch(() => {});
     }
     refresh();

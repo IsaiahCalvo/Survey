@@ -158,7 +158,7 @@ export function emailButton(
 export function emailCode(code: string): string {
   return (
     `<table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin:26px 0 0;">` +
-    `<tr><td class="em-tile" style="background-color:${TILE};border:1px solid ${BORDER};border-radius:8px;padding:14px 22px;` +
+    `<tr><td class="em-tile em-ink" style="background-color:${TILE};border:1px solid ${BORDER};border-radius:8px;padding:14px 22px;` +
     `font-family:'SF Mono', Menlo, Consolas, monospace;font-size:22px;font-weight:700;letter-spacing:4px;color:${EMAIL_INK};">` +
     `${code}</td></tr></table>`
   );
@@ -198,7 +198,7 @@ export function emailQuote(escapedName: string, escapedMessage: string): string 
   const text = String(escapedMessage || '').trim();
   if (!text) return '';
   return (
-    `<div style="margin:20px 0 0;padding:12px 14px;border-left:3px solid ${BORDER};background-color:${TILE};border-radius:4px;">` +
+    `<div class="em-tile" style="margin:20px 0 0;padding:12px 14px;border-left:3px solid ${BORDER};background-color:${TILE};border-radius:4px;">` +
     `<div class="em-mut" style="font-family:${EMAIL_FONT};font-size:12px;color:${EMAIL_MUTED};padding-bottom:6px;">Message from ${escapedName}</div>` +
     `<div class="em-ink" style="font-family:${EMAIL_FONT};font-size:14px;line-height:1.5;color:${EMAIL_INK};">${text.replace(/\n/g, '<br>')}</div>` +
     `</div>`

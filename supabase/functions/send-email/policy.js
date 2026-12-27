@@ -294,6 +294,14 @@ export function userTemplateSubject(template, data = {}) {
   }
 }
 
+/** What was shared. The app names a project or a template inside
+ * documentName ('the project "Harbor Tower"'); a document is its bare name.
+ * Works on the plain and on the HTML-escaped form. */
+export function sharedThing(documentName) {
+  const named = /^the (project|template) (?:"|&quot;)(.*)(?:"|&quot;)$/.exec(String(documentName || ''));
+  return named ? { word: named[1], name: named[2] } : { word: 'document', name: documentName || '' };
+}
+
 /** Keep a link on our own web origin. Any other origin (an attacker's site, or
  * file:// / capacitor:// from the desktop and phone apps) is moved onto
  * https://survey.kalvoe.com with the same query and hash. Unparseable → '#'. */
