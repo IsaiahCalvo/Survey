@@ -952,12 +952,14 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
       return undefined;
     }
     const unsubscribe = window.electronAPI.onOpenPdfMenu(() => {
-      handleUploadClick();
+      // Through the ref: this listener lives as long as Home, and the first
+      // draw has nobody signed in yet, so the plain function kept the file as
+      // a guest's, on this device only.
+      handleUploadClickRef.current?.();
     });
     return () => {
       if (typeof unsubscribe === 'function') unsubscribe();
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   // An open document's file changed in another app and the person chose to
