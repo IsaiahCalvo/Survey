@@ -46324,13 +46324,11 @@ ${pageBlocks}
                 onMouseEnter={(e) => {
                   e.currentTarget.style.background = COLORS.modal.panelHover;
                   e.currentTarget.style.borderColor = COLORS.modal.borderActive;
-                  e.currentTarget.style.transform = 'translateY(-1px)';
                   e.currentTarget.style.boxShadow = COLORS.modal.hoverGlow;
                 }}
                 onMouseLeave={(e) => {
                   e.currentTarget.style.background = COLORS.modal.panel;
                   e.currentTarget.style.borderColor = COLORS.modal.borderStrong;
-                  e.currentTarget.style.transform = 'translateY(0)';
                   e.currentTarget.style.boxShadow = 'none';
                 }}
               >
@@ -46392,7 +46390,6 @@ ${pageBlocks}
                   if (!isExportingToOneDrive) {
                     e.currentTarget.style.background = COLORS.modal.panelHover;
                     e.currentTarget.style.borderColor = COLORS.modal.borderActive;
-                    e.currentTarget.style.transform = 'translateY(-1px)';
                     e.currentTarget.style.boxShadow = COLORS.modal.hoverGlow;
                   }
                 }}
@@ -46400,7 +46397,6 @@ ${pageBlocks}
                   if (!isExportingToOneDrive) {
                     e.currentTarget.style.background = COLORS.modal.panel;
                     e.currentTarget.style.borderColor = COLORS.modal.borderStrong;
-                    e.currentTarget.style.transform = 'translateY(0)';
                     e.currentTarget.style.boxShadow = 'none';
                   }
                 }}

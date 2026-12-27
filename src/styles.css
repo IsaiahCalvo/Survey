@@ -444,17 +444,8 @@ html[data-look="suite"] .btn:active {
   border-color: var(--border);
 }
 
-@media (hover: hover) {
-  .btn:not(:disabled):hover {
-    transform: translateY(-1px);
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
-  }
-}
-
-.btn:not(:disabled):active {
-  transform: translateY(0);
-  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.15);
-}
+/* No lift and no shadow under the mouse: a hover or a press changes the fill
+   only, never a thing's place (SUITE-RULES, "Nothing jumps"). */
 
 /* UX 2026-07-14: the category sub-row is a 34px strip whose ancestors clip
    at its top edge (and the opaque top bar paints over anything escaping).
