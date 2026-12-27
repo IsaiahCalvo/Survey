@@ -26,3 +26,12 @@ test('browser print drops invalid pages instead of emitting clipped sheets', () 
   ]);
   assert.deepEqual(layout.pages.map((page) => page.pageNumber), [3]);
 });
+
+test('a tall page after a wide first page gets its own tall sheet, so it prints full size', () => {
+  const layout = buildBrowserPrintLayout([
+    { pageNumber: 1, widthPt: 792, heightPt: 612, src: 'data:one' },
+    { pageNumber: 2, widthPt: 612, heightPt: 792, src: 'data:two' },
+  ]);
+  assert.equal(layout.pages[1].pageName, 'portrait-2');
+  assert.match(layout.pageCss, /@page portrait-2 \{ size: portrait; margin: 0; \}/);
+});

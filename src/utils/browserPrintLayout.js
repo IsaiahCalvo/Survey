@@ -17,10 +17,17 @@ export function buildBrowserPrintLayout(inputPages = []) {
       pageNumber: Number(page.pageNumber),
       widthPt: Number(page.widthPt),
       heightPt: Number(page.heightPt),
-      pageName: Number(page.widthPt) > Number(page.heightPt)
-        ? `landscape-${Number(page.pageNumber)}`
-        : null,
+      landscape: Number(page.widthPt) > Number(page.heightPt),
     }));
+  // Print's 100vh is the FIRST sheet's height. After a wide first page a tall
+  // one got only that much room and printed at 77%, so it then names its own
+  // tall sheet too.
+  const wideFirst = pages[0]?.landscape === true;
+  pages.forEach((page) => {
+    page.pageName = page.landscape
+      ? `landscape-${page.pageNumber}`
+      : wideFirst ? `portrait-${page.pageNumber}` : null;
+  });
 
   // One uniform margin-less page rule (pdf.js's shipping print pattern).
   // Per-page named @page sizes broke real print dialogs two ways: with CSS
@@ -35,7 +42,7 @@ export function buildBrowserPrintLayout(inputPages = []) {
       '@page { size: auto; margin: 0; }',
       ...pages
         .filter((page) => page.pageName)
-        .map((page) => `@page ${page.pageName} { size: landscape; margin: 0; }`),
+        .map((page) => `@page ${page.pageName} { size: ${page.landscape ? 'landscape' : 'portrait'}; margin: 0; }`),
     ].join('\n'),
   };
 }

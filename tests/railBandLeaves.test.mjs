@@ -66,3 +66,9 @@ test('scrollbar reveals wait for the active band glide even if the timed hold ex
   assert.match(src, /if \(resized && maxScroll > 0 && !isLayoutMotionQuiet\(\) && !isBandMotionActive\(\)\) showThenFade\(\);/);
   assert.match(src, /isBandMotionActive=\{isBandMotionActive\}/);
 });
+
+test('the foot buttons keep their spot when a panel opens: the rail holds the room the stack took', () => {
+  const src = readFileSync(new URL('../src/PDFSidebar.jsx', import.meta.url), 'utf8');
+  assert.match(src, /showFooter && !isCollapsed && \(\s*<div aria-hidden="true" data-rail-foot-room="true"/);
+  assert.match(src, /height: `\$\{Math\.max\(0, railFootRef\.current\.stack - railFootRef\.current\.band\)\}px`/);
+});

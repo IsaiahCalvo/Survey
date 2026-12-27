@@ -43,6 +43,7 @@ import {
   PDFRef,
   PDFTextField,
   PDFBool,
+  layoutMultilineText,
 } from 'pdf-lib';
 
 export const FORM_FIELD_OBJECT_TYPE = 'form-field';
@@ -182,6 +183,45 @@ const writeRawFieldValue = (pdfDoc, widgetDict, entry) => {
 };
 
 /**
+ * A notes field with a set text size draws only the lines that fit its box: the
+ * rest of what was typed was missing from the exported page, on paper and in
+ * every viewer that shows the drawn field. When the text runs over, draw it
+ * smaller, as the field does on screen.
+ */
+const fitMultilineText = (form, field) => {
+  try {
+    if (!field.isMultiline()) return;
+    const font = form.getDefaultFont();
+    const text = field.getText() || '';
+    let fits = Infinity;
+    let set = 0;
+    field.acroField.getWidgets().forEach((widget) => {
+      let size = Number(widgetFontSize(widget) ?? widgetFontSize(field.acroField));
+      if (!(size > 0)) return;
+      set = Math.max(set, size);
+      const { width, height } = widget.getRectangle();
+      const turned = (widget.getAppearanceCharacteristics()?.getRotation() || 0) % 180 !== 0;
+      const inset = ((widget.getBorderStyle()?.getWidth() ?? 0) + 1) * 2;
+      const bounds = { x: 0, y: 0, width: (turned ? height : width) - inset, height: (turned ? width : height) - inset };
+      const runsOver = () => {
+        const layout = layoutMultilineText(text, { alignment: 0, fontSize: size, font, bounds });
+        // The tails of the last line (g, y) hang under the lines counted here.
+        return layout.lines.length * layout.lineHeight + size * 0.25 > bounds.height;
+      };
+      while (size > 4 && runsOver()) size = Math.max(4, size - 0.5);
+      fits = Math.min(fits, size);
+    });
+    if (fits < set) field.setFontSize(fits);
+  } catch { /* a letter the font lacks: the flattened copy draws that field itself */ }
+};
+
+/** The size in a widget's or field's /DA ("/Helv 12 Tf"), if it has one. */
+const widgetFontSize = (node) => {
+  const match = /\/\S+\s+(-?[\d.]+)\s+Tf/.exec(node.getDefaultAppearance?.() || '');
+  return match ? match[1] : undefined;
+};
+
+/**
  * Apply persisted form values to an already-loaded pdf-lib document.
  *
  * Callers must save with `updateFieldAppearances: false` — this function has
@@ -220,6 +260,7 @@ export const applyFormFieldValuesToPdfDoc = (pdfDoc, entries = []) => {
     try {
       if (field instanceof PDFTextField) {
         field.setText(entry.value == null ? '' : String(entry.value));
+        if (form) fitMultilineText(form, field);
       } else if (field instanceof PDFCheckBox) {
         if (isTruthyCheckValue(entry.value)) field.check();
         else field.uncheck();

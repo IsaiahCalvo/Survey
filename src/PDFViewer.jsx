@@ -16520,6 +16520,10 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
   // declared further down, hence the ref (space delete, page removal and category delete use
   // it too).
   const bookmarkUndoToastRef = useRef(null);
+  // The Undo of a toast whose step is on the Undo timeline (page delete, space
+  // delete, page out of a space): it takes back the newest step, so the toast
+  // closes as soon as another step is made or undone (effect by useUndoToast).
+  const undoTimelineStep = useCallback(() => { handleUndoRef.current?.(); }, []);
   const handleBookmarkDelete = useCallback((id) => {
     const { removed } = removeBookmarkWithDescendants(bookmarks, id);
     setBookmarks(prev => removeBookmarkWithDescendants(prev, id).next);
@@ -16905,9 +16909,9 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
     bookmarkUndoToastRef.current?.({
       kind: 'single',
       message: removeToastMessage,
-      onUndo: () => { handleUndoRef.current?.(); },
+      onUndo: undoTimelineStep,
     });
-  }, [activeSpaceId, addHistoryCheckpoint, cascadeDeleteScopedAppState, getSpaceRemovalImpact, pdfFile?.id, requireSpaceManagement, user]);
+  }, [activeSpaceId, addHistoryCheckpoint, cascadeDeleteScopedAppState, getSpaceRemovalImpact, pdfFile?.id, requireSpaceManagement, undoTimelineStep, user]);
 
   const handleSpaceRenamePage = useCallback((spaceId, pageId, newLabel) => {
     if (!requireSpaceManagement()) return;
@@ -22654,6 +22658,15 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
     dismiss: dismissUndoToast,
   } = useUndoToast();
   bookmarkUndoToastRef.current = enqueueUndoToast;
+  // Without this, Ctrl+Z (or drawing a mark) left "Deleted page 4 · Undo" up,
+  // and pressing it took back some other step.
+  const timelineToastRef = useRef({ toast: null, key: null });
+  useEffect(() => {
+    if (undoToast?.onUndo !== undoTimelineStep) return;
+    const key = undoTimelineKeyRef.current();
+    if (timelineToastRef.current.toast !== undoToast) timelineToastRef.current = { toast: undoToast, key };
+    else if (timelineToastRef.current.key !== key) dismissUndoToast();
+  });
   // Page delete runs at once (no confirm); the toast's Undo is the timeline Undo.
   const deletePageWithUndo = useCallback(async (page) => {
     const ok = await handleDeletePage(page);
@@ -22663,10 +22676,10 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
       kind: count > 1 ? 'bulk' : 'single',
       message: count > 1 ? `Deleted ${count} pages` : `Deleted page ${page}`,
       count,
-      onUndo: () => { handleUndoRef.current?.(); },
+      onUndo: undoTimelineStep,
     });
     return ok;
-  }, [handleDeletePage, enqueueUndoToast]);
+  }, [handleDeletePage, enqueueUndoToast, undoTimelineStep]);
 
   // Leaving Survey changes mode; it does not need a status or Undo toast.
   const handleLeaveSurvey = useCallback(() => {
@@ -24319,7 +24332,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
       // UX (KAL-445): rendering the pages takes real time on a big space, so say
       // the export has started. Silence here is what made the old bug read as a
       // frozen app rather than a slow one.
-      showToast('Preparing the space PDF…', 'info');
+      showToast('Preparing the space PDF…', 'info', { id: 'space-pdf-export', duration: Infinity });
 
       // PERF (KAL-384): pdf-lib loads on demand here — exporting a space to PDF
       // is the first moment the user actually needs the PDF writer.
@@ -24331,12 +24344,15 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
         if (!pageNumber) continue;
 
         const sourcePage = await pdfDoc.getPage(pageNumber);
-        const viewport = sourcePage.getViewport({ scale: 1 });
-        const { width: pageWidth, height: pageHeight } = viewport;
+        const { width: pageWidth, height: pageHeight } = sourcePage.getViewport({ scale: 1 });
+        // 200 dots per inch, so small text prints sharp. A very large sheet
+        // gets as much as a 16-megapixel picture can hold.
+        const exportScale = Math.min(200 / 72, Math.sqrt(16e6 / (pageWidth * pageHeight)));
+        const viewport = sourcePage.getViewport({ scale: exportScale });
 
         const canvas = document.createElement('canvas');
-        canvas.width = pageWidth;
-        canvas.height = pageHeight;
+        canvas.width = Math.round(viewport.width);
+        canvas.height = Math.round(viewport.height);
         const context = canvas.getContext('2d');
         // KAL-445: goes through the shared off-screen renderer so the export
         // does not depend on animation frames (which a hidden or covered window
@@ -24349,7 +24365,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
         });
 
         if (pageEntry.wholePageIncluded === false && Array.isArray(pageEntry.regions) && pageEntry.regions.length > 0) {
-          applyRegionMaskToCanvasContext(context, pageEntry.regions, 1);
+          applyRegionMaskToCanvasContext(context, pageEntry.regions, exportScale);
         }
 
         const dataUrl = canvas.toDataURL('image/png');
@@ -24383,6 +24399,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
       showToast('Unable to export this space to PDF. Please try again.', 'error');
     } finally {
       spacePdfExportInFlightRef.current = false;
+      dismissToast('space-pdf-export');
     }
   }, [spaces, pdfDoc]);
 
@@ -24438,9 +24455,9 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
     bookmarkUndoToastRef.current?.({
       kind: 'single',
       message: deleteToastMessage,
-      onUndo: () => { handleUndoRef.current?.(); },
+      onUndo: undoTimelineStep,
     });
-  }, [addHistoryCheckpoint, activeSpaceId, selectedSpaceId, cascadeDeleteScopedAppState, getSpaceRemovalImpact, pdfFile?.id, requireSpaceManagement, user]);
+  }, [addHistoryCheckpoint, activeSpaceId, selectedSpaceId, cascadeDeleteScopedAppState, getSpaceRemovalImpact, pdfFile?.id, requireSpaceManagement, undoTimelineStep, user]);
 
   const handleSetActiveSpace = useCallback((spaceId) => {
     // Spaces chunk A: a space with no pages filters out every page and blanked
@@ -29846,6 +29863,8 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
           activeElement.tagName === 'TEXTAREA' ||
           activeElement.isContentEditable ||
           activeElement.contentEditable === 'true' ||
+          // A drop-down picks its choice by letter. Ctrl/Cmd keys still zoom.
+          (activeElement.tagName === 'SELECT' && !e.metaKey && !e.ctrlKey) ||
           isOrphanTyping(activeElement));
 
       // KAL-75 (G1): a locked/read-only document must not arm mutating tools

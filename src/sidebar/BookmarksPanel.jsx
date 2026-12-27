@@ -269,9 +269,10 @@ const BookmarkTreeRow = ({
   };
   const rowMenuItems = () => [
     onRename && { label: 'Rename', onClick: startRenameHere },
-    isFolder
-      ? (onAddChild && { label: 'Add bookmark to folder', icon: 'plus', onClick: () => onAddChild(item.id) })
-      : (item.pageIds?.[0] ? { label: `Go to page ${item.pageIds[0]}`, icon: 'pages', onClick: () => { onSelect?.(item.id); onNavigate?.(item); } } : null),
+    // A folder from the PDF's own outline can have a page too ("Architectural",
+    // page 5); a click folds it, so this row is the way there.
+    item.pageIds?.[0] ? { label: `Go to page ${item.pageIds[0]}`, icon: 'pages', onClick: () => { onSelect?.(item.id); onNavigate?.(item); } } : null,
+    isFolder && onAddChild && { label: 'Add bookmark to folder', icon: 'plus', onClick: () => onAddChild(item.id) },
     onDelete && { label: 'Delete', danger: true, onClick: () => onDelete(item.id) },
   ];
 

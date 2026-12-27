@@ -2432,7 +2432,7 @@ const PdfjsViewerContainer = forwardRef(function PdfjsViewerContainer({
       const index = pagedRowIndex(rows, soloPage ?? currentPageRef.current ?? 1);
       if (index >= 0) {
         shownPages = rows[index];
-        rowSpread = pagedRowSpread(rows[index], spreadMode);
+        rowSpread = pagedRowSpread(rows[index], spreadMode, index);
         paged = { rows, index };
       }
     }
@@ -2493,7 +2493,11 @@ const PdfjsViewerContainer = forwardRef(function PdfjsViewerContainer({
     pagedLandingRef.current = null;
     const el = scrollerRef.current;
     if (!landing || !el) return;
-    if (landing === 'bottom') { el.scrollTop = Math.max(0, el.scrollHeight - el.clientHeight); return; }
+    // A row that fits the view has no foot to land on: it lands where turning
+    // forward lands it, so the page keeps one spot both ways.
+    const rowH = Math.max(0, ...layout.stack.filter((dim) => !dim.hidden).map((dim) => dim.h)) * scaleRef.current;
+    const rowFits = rowH <= el.clientHeight - Math.min(topInsetRef.current, el.clientHeight) + 1;
+    if (landing === 'bottom' && !rowFits) { el.scrollTop = Math.max(0, el.scrollHeight - el.clientHeight); return; }
     // The row's top lands the way a page jump lands a page (goToPage).
     const first = layout.dims.findIndex((dim) => !dim.hidden);
     if (first < 0) return;
@@ -5083,6 +5087,9 @@ const PdfjsViewerContainer = forwardRef(function PdfjsViewerContainer({
       // A tab behind holds no pan of its own, and must not cancel the key-up
       // that presses a focused button in the front tab.
       if (event?.type === 'keyup' && !spacePanRef.current && isInTabBehind(scrollerRef.current)) return;
+      // Space in a form field is the field's own: a browser ticks a check box
+      // on this key-up, so cancelling it left the box empty.
+      if (event?.type === 'keyup' && !spacePanRef.current && isEditableTarget(event.target)) return;
       const passedToControl = spaceForControl;
       spaceForControl = false;
       if (event?.type === 'keyup' && !passedToControl) {
