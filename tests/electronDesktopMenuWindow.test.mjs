@@ -91,3 +91,10 @@ test('Open PDF opens for whoever is signed in now, not for the first draw', () =
   const wired = home.slice(home.indexOf('electronAPI.onOpenPdfMenu(() => {')).slice(0, 500);
   assert.match(wired, /handleUploadClickRef\.current\?\.\(\);/);
 });
+
+test('a sign-in page that cannot be reached brings the app back and says why', () => {
+  const source = readFileSync(path.join(repo, 'src', 'electron-main.js'), 'utf8');
+  const handler = source.slice(source.indexOf("win.webContents.on('did-fail-load'")).slice(0, 1200);
+  assert.match(handler, /!isMainFrame \|\| errorCode === -3 \|\| !\/\^https:\/\.test\(validatedURL/);
+  assert.match(handler, /win\.loadFile\(distPath\)\.then\(\(\) => dialog\.showMessageBox\(win/);
+});

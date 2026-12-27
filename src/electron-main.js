@@ -684,16 +684,22 @@ function createWindow() {
     }
   });
 
-  // Handle navigation errors to prevent blank screens
-  win.webContents.on('did-fail-load', (event, errorCode, errorDescription, validatedURL) => {
+  // The sign-in page opens in this window. When it can't be reached the
+  // window went blank with no way back: open the app again and say why.
+  win.webContents.on('did-fail-load', (event, errorCode, errorDescription, validatedURL, isMainFrame) => {
     console.error('Navigation failed:', errorCode, errorDescription, validatedURL);
-    // If it's a network error and we're in production, reload the app
-    if (errorCode === -106 && process.env.NODE_ENV !== 'development') {
-      const distPath = path.join(app.getAppPath(), 'dist', 'index.html');
-      win.loadFile(distPath).catch(err => {
-        console.error('Failed to reload app after navigation error:', err);
-      });
-    }
+    // -3: replaced by another page. file: the app itself, never in a loop.
+    if (!isMainFrame || errorCode === -3 || !/^https:/.test(validatedURL || '') || process.env.NODE_ENV === 'development') return;
+    const distPath = path.join(app.getAppPath(), 'dist', 'index.html');
+    win.loadFile(distPath).then(() => dialog.showMessageBox(win, {
+      type: 'info',
+      buttons: ['OK'],
+      title: 'Sign-in page not opened',
+      message: 'The sign-in page could not be opened.',
+      detail: 'Check your internet connection, then try again.',
+    })).catch(err => {
+      console.error('Failed to reload app after navigation error:', err);
+    });
   });
 
   // Also handle external links (like OAuth providers)
