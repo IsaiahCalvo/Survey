@@ -23,6 +23,7 @@ import { Icon } from '../home/HubShell';
 import { useFocusTrap } from '../hooks/useFocusTrap';
 import { useDialogExit } from '../hooks/useMenuExit.js';
 import Spinner from './Spinner';
+import Expander from './Expander.jsx';
 import MotionPresence from './MotionPresence.jsx';
 import { C } from '../uiPalette';
 import { EXPORT_MARK_MODES, parsePageList } from '../utils/exportPdfModes.js';
@@ -113,6 +114,13 @@ export default function ExportPdfDialog({ open, kind = 'pdf', api, fileName = ''
   const [mode, setMode] = useState('annotated');
   const [pages, setPages] = useState('all');
   const [custom, setCustom] = useState('');
+  // The field can take focus only once its section has begun to open.
+  const customInput = useRef(null);
+  useEffect(() => {
+    if (pages !== 'custom') return undefined;
+    const frame = requestAnimationFrame(() => customInput.current?.focus({ preventScroll: true }));
+    return () => cancelAnimationFrame(frame);
+  }, [pages]);
   const [info, setInfo] = useState(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
@@ -413,14 +421,14 @@ export default function ExportPdfDialog({ open, kind = 'pdf', api, fileName = ''
                   </button>
                 ))}
               </div>
-              {pages === 'custom' && (
+              <Expander open={pages === 'custom'} className="xpdf-fold">
                 <div className="xpdf-custom">
                   <input
                     className="pdft-input"
                     aria-label="Pages to export"
                     placeholder={numPages > 3 ? `Like 1-3, ${numPages}` : 'Like 1-2'}
                     value={custom}
-                    autoFocus
+                    ref={customInput}
                     onChange={(e) => { setCustom(e.target.value); setError(''); }}
                     onKeyDown={(e) => { if (e.key === 'Enter' && !busy) run(); }}
                   />
@@ -428,7 +436,7 @@ export default function ExportPdfDialog({ open, kind = 'pdf', api, fileName = ''
                     {customCheck?.pages ? `${customCheck.pages.length} page${customCheck.pages.length === 1 ? '' : 's'}` : customCheck?.error || 'Pages and ranges, split by commas.'}
                   </p>
                 </div>
-              )}
+              </Expander>
             </div>
             {showAuthors && (
               <FilterList id="authors" label="Who" rows={authors} off={offAuthors} onToggle={(id) => setOffAuthors((s) => toggleIn(s, id))} />
