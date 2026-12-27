@@ -344,7 +344,8 @@ async function snapshot(rows) {
   for (const [table, [column, value]] of Object.entries(rows)) {
     const { data, error } = await admin.from(table).select('*').eq(column, value);
     if (error) throw new Error(`${table}: ${error.message}`);
-    out[table] = JSON.stringify(data);
+    // Postgres gives rows in any order, and two reads of the same rows can differ.
+    out[table] = JSON.stringify(data.map((row) => JSON.stringify(row)).sort());
   }
   return out;
 }
