@@ -140,7 +140,7 @@ html[data-look="suite"] .mark-library__tabs { background: var(--surface-2); }
 .mark-library__grid { display: grid; gap: 6px; }
 .mark-library__grid--large { grid-template-columns: repeat(auto-fill, minmax(112px, 1fr)); }
 .mark-library__grid--small { grid-template-columns: repeat(auto-fill, minmax(56px, 1fr)); }
-.mark-library__grid--list { grid-template-columns: 1fr; gap: 2px; }
+.mark-library__grid--list { grid-template-columns: minmax(0, 1fr); gap: 2px; }
 
 .mark-library__tile {
   position: relative;
@@ -368,6 +368,7 @@ html[data-look="suite"] .mark-library__tabs { background: var(--surface-2); }
   .mark-library__more { width: 36px; height: 36px; }
 }
 
+.mark-library__retry { display: block; margin: 8px auto 0; }
 .mobile-pdf-sheet .mark-library__empty { font-size: 14px; }
 /* Same side gutter as Layers and Comments in the phone sheet. */
 .mobile-pdf-sheet .mark-library { padding: 8px 16px 16px; }
