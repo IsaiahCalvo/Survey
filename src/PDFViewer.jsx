@@ -1,6 +1,6 @@
 import { checkCounterSeriesEdit } from './utils/counterSeriesActions.js';
 import { exportFailureMessage } from './utils/exportFailureMessage.js';
-import { PRINT_DOCUMENT_EVENT } from './utils/exportPdfModes.js';
+import { PRINT_DOCUMENT_EVENT, redactionOutlinesToast } from './utils/exportPdfModes.js';
 import { UNREADABLE_PDF_ERROR } from './home/pdfPickCheck.js';
 import { createTemplateCloudIdTracker } from './utils/cloudTemplateId.js';
 // PDFViewer — the document viewer (pdf.js canvas, annotation overlays,
@@ -16222,7 +16222,8 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
     const steps = needsBaseBytes
       ? operations.map((step) => (step.type === 'restore' && !step.entry?.blank ? { ...step, baseBytes: baseBytes.slice(0) } : step))
       : operations;
-    const built = await mutatePdfPagesOffThread(() => baseBytes.slice(0), steps);
+    const { withoutDeletedPages } = await import('./utils/exportPdfBytes.js');
+    const built = await withoutDeletedPages(await mutatePdfPagesOffThread(() => baseBytes.slice(0), steps));
     const rebuilt = new File([built], file?.name || 'document.pdf', { type: 'application/pdf' });
     // The review package must say this PDF is not the stored file (r3b #5).
     rebuiltExportSources.add(rebuilt);
@@ -16251,7 +16252,8 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
   const readForJobFile = useCallback(async () => ({
     pdf: await getExportSourcePdfRef.current(),
     markers: surveyMarkersRef.current || {},
-    annotationsByPage: annotationsByPageRef.current || {},
+    // A hidden layer stays out, as in every other export.
+    annotationsByPage: withoutHiddenLayers(annotationsByPageRef.current || {}, hiddenLayerIdsRef.current),
     pageLocations: suitePageLocationsRef.current,
   }), []);
   const handleMirrorPage = useCallback((...args) => {
@@ -26014,17 +26016,12 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
   // place the app generates PDF bytes and writes/downloads a PDF copy.
   // options.deliver(bytes): hand the bytes to the caller instead of Save As
   // (Save back to the opened file, services/localFileLink.js).
-  // An exported mark's Author (/T, as Bluebeam shows it): the person's own
-  // marks carry their name. Others' marks get none rather than the exporter's
-  // name (the blanket fallback this replaced), and Export PDF wrote none.
-  const exportAuthorNameFor = useCallback((obj) => {
-    const id = getAnnotationAuthorId(obj)
-      || getAnnotationAuthorId(obj?.data?.legacyCallout)
-      || getAnnotationAuthorId(obj?.originalCallout);
-    return id && user?.id && String(id) === String(user.id)
-      ? (user?.user_metadata?.full_name || user?.email || null)
-      : null;
-  }, [user?.id, user?.email, user?.user_metadata?.full_name]);
+  // An exported mark's Author (/T, as Bluebeam shows it): whoever made it, or
+  // none when nobody knows, never the exporter's name for someone else's mark.
+  const loadExportAuthorNameFor = useCallback(async () => (
+    (await import('./utils/exportMarkAuthors.js')).loadMarkAuthorNamer(supabase, pdfFile?.id, user)
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  ), [pdfFile?.id, user?.id, user?.email, user?.user_metadata?.full_name]);
 
   const handleExportAnnotatedPDF = useCallback(async (options) => {
     if (!pdfFile) {
@@ -26036,10 +26033,14 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
     const api = window.electronAPI;
     try {
       let redactionsSanitizedForExport = 0;
+      // One with no marks is the PDF as it was brought: "Plan A.pdf".
+      const { exportFileName, pagesWithMarks } = await import('./utils/exportPdfModes.js');
+      const hasMarks = pagesWithMarks({
+        annotationsByPage: withoutHiddenLayers(annotationsByPage, hiddenLayerIds),
+        surveyMarkers: exportableSurveyMarkers,
+      }).length > 0;
+      const defaultName = exportFileName(pdfDisplayNameRef.current, hasMarks ? 'annotated' : 'plain');
       const annotationCounts = summarizeAnnotationCountsForSaveExport(annotationsByPage, callouts, surveyMarkers);
-      // KAL-1001: "-annotated" only on a file with marks on it.
-      const marked = annotationCounts.totalObjects + annotationCounts.calloutCount + annotationCounts.surveyMarkerCount > 0;
-      const defaultName = `${(pdfDisplayNameRef.current || 'document').replace(/\.pdf$/i, '')}${marked ? '-annotated' : ''}.pdf`;
       console.log('[PDFSaveExport] action start ' + JSON.stringify({
         actionType: 'pdf-export',
         documentId: pdfFile?.id || null,
@@ -26074,7 +26075,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
         {
           returnBytes: true,
           actionType: 'pdf-export',
-          authorNameFor: exportAuthorNameFor,
+          authorNameFor: await loadExportAuthorNameFor(),
           documentId: pdfFile?.id || null,
           pageTransformations,
           callouts: calloutsWithoutHiddenLayers(callouts, hiddenLayerIds),
@@ -26110,7 +26111,6 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
         }
         console.log('[PDFSaveExport] action complete ' + JSON.stringify({
           actionType: 'pdf-export',
-          authorNameFor: exportAuthorNameFor,
           documentId: pdfFile?.id || null,
           supabaseAnnotationSaveRan: false,
           pdfBytesGenerated: true,
@@ -26124,7 +26124,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
         // Keep success feedback non-blocking; the output path is preserved in
         // the [PDFSaveExport] action-complete diagnostic above.
         if (redactionsSanitizedForExport > 0) {
-          showToast(`${redactionsSanitizedForExport} redaction marks were exported as outlines without their replacement text`, 'info');
+          showToast(redactionOutlinesToast(redactionsSanitizedForExport), 'info');
         }
       } else {
         // Browser build: no Electron bridge — deliver the same bytes through
@@ -26151,7 +26151,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
           embeddedPdfNativeAnnotationHandling: 'preserve-unedited-native-annots-skip-unedited-imported-copies-export-edited-imported-copies'
         }));
         if (redactionsSanitizedForExport > 0) {
-          showToast(`${redactionsSanitizedForExport} redaction marks were exported as outlines without their replacement text`, 'info');
+          showToast(redactionOutlinesToast(redactionsSanitizedForExport, defaultName), 'info');
         } else {
           // A browser download starts silently (first-run walk 2026-10-21),
           // so say where the file went.
@@ -26163,7 +26163,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
       showToast(exportFailureMessage(err), 'error');
     }
   }, [
-    exportAuthorNameFor,
+    loadExportAuthorNameFor,
     annotationsByPage,
     callouts,
     deletedPdfAnnotations,
@@ -26270,6 +26270,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
     try {
       const source = await getExportSourcePdf();
       let bytes;
+      let marksKept = {};
       if (mode === 'plain') {
         bytes = await bytesKit.stripMarkupAnnotations(source, { pageTransformations, annotationsByPage });
       } else if (mode === 'flattened') {
@@ -26287,6 +26288,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
           hiddenLayerIds,
           normalizeSurveyMarkerColor,
         }));
+        marksKept = flattenedMarks;
         const payload = buildPrintableRegularAnnotationPayload({ ...flattenedMarks, spaces });
         bytes = await savePDFWithFlattenedRegularAnnotationsForPrint(source, payload.annotationsByPage, pageSizes, {
           returnBytes: true,
@@ -26309,6 +26311,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
           callouts: calloutsWithoutHiddenLayers(callouts, hiddenLayerIds),
           surveyMarkers: exportableSurveyMarkers,
         });
+        marksKept = marks;
         bytes = await savePDFWithAnnotationsPdfLib(
           source,
           marks.annotationsByPage,
@@ -26318,7 +26321,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
             returnBytes: true,
             actionType: 'pdf-export',
             documentId: pdfFile?.id || null,
-            authorNameFor: exportAuthorNameFor,
+            authorNameFor: await loadExportAuthorNameFor(),
             pageTransformations,
             callouts: marks.callouts,
             surveyMarkers: marks.surveyMarkers,
@@ -26334,7 +26337,8 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
       // Restrict editing (Nightly 'restrict-editing'): opens freely, changes need the password.
       let editPassword = null;
       if (restrict) ({ bytes, password: editPassword } = await (await import('./utils/restrictPdfEditing.js')).restrictPdfEditing(bytes));
-      const fileName = modes.exportFileName(pdfDisplayNameRef.current || pdfFile.name, mode, picked.pages);
+      const hasMarks = modes.pagesWithMarks(marksKept).some((page) => !picked.pages || picked.pages.includes(page));
+      const fileName = modes.exportFileName(pdfDisplayNameRef.current || pdfFile.name, hasMarks ? mode : 'plain', picked.pages);
       // deliver:false hands the bytes back (OneDrive save-back) instead of saving them.
       if (!deliver) return { ok: true, bytes, fileName };
       const outcome = await bytesKit.deliverPdf(bytes, fileName, { title: 'Export PDF' });
@@ -26350,7 +26354,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
       if (editPassword) {
         (await import('./utils/restrictPdfEditing.js')).showRestrictedExportToast(fileName, editPassword);
       } else if (redactionsSanitized > 0) {
-        showToast(`${redactionsSanitized} redaction marks were exported as outlines without their replacement text`, 'info');
+        showToast(redactionOutlinesToast(redactionsSanitized, fileName), 'info');
       } else {
         showToast(`Exported ${fileName}`, 'success');
       }
@@ -26361,7 +26365,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
     }
   }, [
     user?.user_metadata?.full_name,
-    exportAuthorNameFor,
+    loadExportAuthorNameFor,
     annotationsByPage,
     callouts,
     deletedPdfAnnotations,
@@ -26398,6 +26402,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
         pageSizes,
         exportOptions: {
           documentId: pdfFile?.id || null,
+          authorNameFor: await loadExportAuthorNameFor(),
           callouts: calloutsWithoutHiddenLayers(callouts, hiddenLayerIds),
           surveyMarkers: exportableSurveyMarkers,
           activeModuleId: exportActiveModuleId,
@@ -26414,6 +26419,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
       showToast(exportFailureMessage(err), 'error');
     }
   }, [
+    loadExportAuthorNameFor,
     annotationsByPage,
     callouts,
     deletedPdfAnnotations,
@@ -26449,6 +26455,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
         pageSizes,
         exportOptions: {
           documentId: pdfFile?.id || null,
+          authorNameFor: await loadExportAuthorNameFor(),
           callouts: calloutsWithoutHiddenLayers(callouts, hiddenLayerIds),
           surveyMarkers: exportableSurveyMarkers,
           activeModuleId: exportActiveModuleId,
@@ -26465,6 +26472,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
       showToast(exportFailureMessage(err), 'error');
     }
   }, [
+    loadExportAuthorNameFor,
     annotationsByPage,
     callouts,
     deletedPdfAnnotations,
@@ -32215,7 +32223,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
     (async () => {
       try {
         const rawPdfBytes = await readOriginalPdfBytes(pdfFile, pdfDoc);
-        const { annotationsByPage: importedWithSource, calloutsByPage: importedCallouts, nativeLayerPolicyByPage, appLayerState, rawAnnotationIdsByPage } =
+        const { annotationsByPage: importedWithSource, calloutsByPage: importedCallouts, calloutStackByPage, nativeLayerPolicyByPage, appLayerState, rawAnnotationIdsByPage } =
           await importAnnotationsFromPdf(pdfDoc, { rawPdfBytes });
         if (cancelled) return;
         // w33: the store keeps one geometry per imported mark, not the PDF's
@@ -32229,7 +32237,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
           if (cancelled) return;
           importedAnnotations[pageKey] = {
             ...importedAnnotations[pageKey],
-            objects: importedObjectsWithCallouts(objects, importedCallouts?.[pageKey], Number(pageKey), pageSize),
+            objects: importedObjectsWithCallouts(objects, importedCallouts?.[pageKey], Number(pageKey), pageSize, calloutStackByPage?.[pageKey]),
           };
         }
         // Another screen may have finished the import while this one parsed.

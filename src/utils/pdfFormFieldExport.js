@@ -297,13 +297,22 @@ export const applyFormFieldValuesToPdfDoc = (pdfDoc, entries = []) => {
   });
 
   if (form && diagnostics.formFieldValuesWritten > 0) {
-    try {
-      form.updateFieldAppearances();
-      diagnostics.formFieldAppearancesUpdated = true;
-    } catch (error) {
-      // Values are already in /V; without a generated appearance a viewer that
-      // honours NeedAppearances still shows them, so keep the export alive.
-      diagnostics.formFieldAppearanceError = error?.message || 'unknown';
+    // One field at a time: a letter the font lacks (Chinese in a Helvetica
+    // box) must not leave the answers after it blank.
+    let font = null;
+    form.getFields().forEach((field) => {
+      try {
+        if (!field.needsAppearancesUpdate()) return;
+        font ??= form.getDefaultFont();
+        field.defaultUpdateAppearances(font);
+      } catch (error) {
+        diagnostics.formFieldAppearanceError ??= error?.message || 'unknown';
+      }
+    });
+    diagnostics.formFieldAppearancesUpdated = !diagnostics.formFieldAppearanceError;
+    if (diagnostics.formFieldAppearanceError) {
+      // The value is already in /V; without a generated appearance a viewer that
+      // honours NeedAppearances still shows it, so keep the export alive.
       try {
         pdfDoc.catalog.getOrCreateAcroForm().dict.set(PDFName.of('NeedAppearances'), PDFBool.True);
       } catch { /* noop */ }

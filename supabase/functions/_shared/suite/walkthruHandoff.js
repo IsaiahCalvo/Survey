@@ -871,10 +871,13 @@ export function buildWalkMarkers(input) {
   // each node takes the next unused marker with its id, in order.
   const bySuiteId = new Map();
   for (const [key, marker] of Object.entries(existingMarkers || {})) {
-    if (!marker || !nonEmpty(marker.suiteId)) continue;
-    const list = bySuiteId.get(marker.suiteId) || [];
+    if (!marker) continue;
+    // A marker made in Survey goes out under its own id (suiteIdOf), so it
+    // comes back under it too.
+    const suiteId = nonEmpty(marker.suiteId) ? marker.suiteId : key;
+    const list = bySuiteId.get(suiteId) || [];
     list.push({ key, marker });
-    bySuiteId.set(marker.suiteId, list);
+    bySuiteId.set(suiteId, list);
   }
 
   // Two imports at the same moment once put every device in twice. The second

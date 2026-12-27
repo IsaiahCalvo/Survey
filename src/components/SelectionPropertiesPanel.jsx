@@ -35,7 +35,7 @@ import { ARROWHEAD_MENU_ORDER, ARROWHEAD_SHORT_LABELS } from './Callout/types.js
 import { LineEndingsPanel } from './LineEndingsPicker.jsx';
 import { ARRANGE_SELECTION_EVENT } from '../utils/alignMarks.js';
 import { getAnnotationRenderIdentity } from '../utils/annotationStorageIdentity.js';
-import { authorLabel, markAuthorId, markCreatedAt } from '../utils/markupList.js';
+import { authorLabel, markAuthorId, markCreatedAt, pdfAuthorNameOf } from '../utils/markupList.js';
 import { MARK_SUBJECT_MAX, sharedMarkSubject } from '../utils/markSubject.js';
 import { MARK_NOTE_MAX, sharedMarkNote } from '../utils/markNote.js';
 import {
@@ -638,7 +638,7 @@ export default function SelectionPropertiesPanel({
   const about = single || (lone?.typeKey === 'callout'
     ? (annotationsByPage?.[lone.pageNumber]?.objects || []).find((o) => o?.data?.type === 'callout' && String(o.data.id) === String(lone.id))
     : null) || null;
-  const author = about ? authorLabel(markAuthorId(about, viewerId), { viewerId, peopleById }) : null;
+  const author = about ? authorLabel(markAuthorId(about, viewerId), { viewerId, peopleById, pdfName: pdfAuthorNameOf(about) }) : null;
   const created = about ? formatDate(markCreatedAt(about)) : '';
   const colours = [...new Map(picked.objects.flatMap(recolourableColoursOf).map((c) => [colourKey(c), c])).values()].slice(0, 12);
   const styleValue = (api?.lineBorderStyle === 'cloud' && !api?.supportsCloudStyle) ? 'solid' : (api?.lineBorderStyle || 'solid');

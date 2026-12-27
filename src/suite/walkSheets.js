@@ -85,8 +85,9 @@ function homesOf(nodes, files) {
     const pages = score.get(node.page_index) || new Map();
     score.set(node.page_index, pages);
     for (const file of files) {
-      for (const marker of Object.values(file.markers)) {
-        if (marker?.suiteId !== deviceId(node) || marker.deleted || marker.deletedAt) continue;
+      for (const [ownId, marker] of Object.entries(file.markers)) {
+        // A marker made in Survey goes by its own id until something gives it a shared one.
+        if (!marker || (marker.suiteId || ownId) !== deviceId(node) || marker.deleted || marker.deletedAt) continue;
         const key = `${file.id} ${marker.pageNumber ?? node.page_index + 1}`;
         const home = pages.get(key) || { file, pageNumber: marker.pageNumber ?? node.page_index + 1, score: 0 };
         // Two sets from before this fix: the one with answers on it is in use.

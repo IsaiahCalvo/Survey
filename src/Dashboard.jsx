@@ -45,7 +45,7 @@ import { SHEET_DETAILS_SAVED_EVENT } from './home/sheetRegisterData.js';
 import { DOCUMENT_VERSIONS_CHANGED_EVENT, supersedeDocument } from './services/documentVersionService.js';
 import { isNetworkFailure } from './services/offlineDocuments.js';
 import { uploadUntilStored } from './services/uploadUntilStored.js';
-import { isModuleLoadFailure } from './utils/exportFailureMessage.js';
+import { exportFailureMessage, isModuleLoadFailure } from './utils/exportFailureMessage.js';
 import { isNoEditAccessError } from './lib/writeRefused.js';
 import { isFeatureOn, releaseChannel } from './featureFlags.js';
 import { linkTemplatesForSave, suiteLibraryStore } from './library/suiteLibrary.js';
@@ -2896,13 +2896,14 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
   // file" saves. readDocument answers for one document (its PDF, marks, survey
   // items and page places); the default reads the stored copy.
   const packJobFile = async ({ project, documents: rows, readDocument = null }) => {
-    const [{ exportSurveyJob }, { checklistLabelsFrom }, { readSurveyMedia }, { openAnnotationDoc }, { readPdfPageSizes }, { SUITE_PAGE_LOCATIONS_META_KEY }] = await Promise.all([
+    const [{ exportSurveyJob }, { checklistLabelsFrom }, { readSurveyMedia }, { openAnnotationDoc }, { readPdfPageSizes }, { SUITE_PAGE_LOCATIONS_META_KEY }, { shownForExport }] = await Promise.all([
       import('./suite/surveyJobExport.js'),
       import('./suite/jobReturn.js'),
       import('./services/surveyMediaService.js'),
       import('./services/annotationDocSync.js'),
       import('./suite/walkthruHandoffRun.js'),
       import('./suite/walkthruHandoff.js'),
+      import('./home/projectExportRun.js'),
     ]);
     return exportSurveyJob({
       project, documents: rows, categoryOf: transferCategory,
@@ -2915,7 +2916,10 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
         if (!pdf) throw new Error(`Could not download ${row.name}.`);
         const handle = await openAnnotationDoc({ documentId: row.id, supabase, actorUserId: user.id, enableRealtime: false });
         try {
-          return { pdf, markers: handle.getSurveyMarkers(), annotationsByPage: handle.getByPage(), pageLocations: handle.getMeta(SUITE_PAGE_LOCATIONS_META_KEY) };
+          return {
+            ...(await shownForExport(handle, pdf)),
+            markers: handle.getSurveyMarkers(), pageLocations: handle.getMeta(SUITE_PAGE_LOCATIONS_META_KEY),
+          };
         } finally {
           await handle.destroy?.();
         }
@@ -2965,7 +2969,7 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
     } catch (error) {
       dismissToast(making);
       console.error('[JobFile] download failed', error);
-      showToast(isModuleLoadFailure(error) ? 'Part of Survey could not load. Reload the page and try again.'
+      showToast(isModuleLoadFailure(error) ? exportFailureMessage(error)
         : error.message || 'Could not make the job file.', 'error');
     } finally {
       jobFileMaking.current = false;

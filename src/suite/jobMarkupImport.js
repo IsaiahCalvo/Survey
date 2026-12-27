@@ -100,11 +100,17 @@ export function importJobMarkups({ handle, floor, pageSize, jobId, newId }) {
   const byPage = { ...handle.getByPage() };
   const imported = [...(handle.getMeta(JOB_MARKUPS_META) || [])];
   const seen = new Set(imported.filter((entry) => entry.jobId === jobId).map((entry) => entry.key));
-  // Survey's own job file opened on the drawing it came from: those marks are here already.
-  const here = new Map(Object.values(byPage).flatMap((entry) => (entry?.objects || []).map((object) => [object.data?.id || object.id, object])));
+  // A job file made here and opened again: its marks are still on this very file,
+  // on a hidden layer too, and a second copy would lie on top of each. One that
+  // sits somewhere else in the job still comes in beside it.
+  const here = new Map(Object.values(byPage).flatMap((entry) => (entry?.objects || [])
+    .flatMap((object) => [object?.data?.id, object?.id, object?.annotationId].filter(Boolean).map((id) => [String(id), object]))));
+  const near = (a, b) => !Number.isFinite(a) || !Number.isFinite(b) || Math.abs(a - b) < 0.5;
   const isHere = (mark, object) => {
-    const own = mark.id ? here.get(mark.id) : null;
-    return Boolean(own) && Math.abs(own.left - object.left) < 0.5 && Math.abs(own.top - object.top) < 0.5;
+    const id = String(mark.id || '');
+    if (/:run:\d+$/.test(id)) return here.has(id.replace(/:run:\d+$/, ''));
+    const own = here.get(id);
+    return Boolean(own) && near(own.left, object.left) && near(own.top, object.top);
   };
   const target = new Set();
   let renumbered = false;

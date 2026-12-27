@@ -36,17 +36,17 @@ export async function downloadDocumentsZip({ client, user = null, documents, dow
   const { files, skipped } = bulkDownloadPlan(documents);
   const left = [...skipped];
   if (!files.length) return { saved: false, count: 0, left };
-  const [{ default: JSZip }, { withStoredMarks }, { ownMarkAuthor }] = await Promise.all([
+  const [{ default: JSZip }, { withStoredMarks }, { loadMarkAuthorNamer }] = await Promise.all([
     import('jszip'),
     import('./projectExportRun.js'),
-    import('./homeDownloadRun.js'),
+    import('../utils/exportMarkAuthors.js'),
   ]);
   const zip = new JSZip();
   let count = 0;
   for (const { doc, path } of files) {
     try {
       let bytes = await bytesOf(await download(doc.file_path));
-      bytes = await withStoredMarks(client, doc.id, bytes, { authorNameFor: ownMarkAuthor(user) });
+      bytes = await withStoredMarks(client, doc.id, bytes, { authorNameFor: await loadMarkAuthorNamer(client, doc.id, user) });
       zip.file(path, bytes);
       count += 1;
     } catch (error) {

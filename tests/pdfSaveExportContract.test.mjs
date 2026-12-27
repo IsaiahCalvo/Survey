@@ -15,7 +15,6 @@ import {
 } from '../src/utils/pdfCounterMetadata.js';
 import {
   PDF_CALLOUT_METADATA_KEY,
-  PDF_CALLOUT_SUBJECT,
   parsePdfCalloutMetadata,
 } from '../src/utils/pdfCalloutMetadata.js';
 import {
@@ -844,7 +843,7 @@ test('PDF export embeds explicit counter metadata on app-created counter pins', 
     const metadataText = annotDict.get(PDFName.of(PDF_COUNTER_METADATA_KEY)).decodeText();
     const metadata = parsePdfCounterMetadata(metadataText);
 
-    assert.equal(subject, PDF_COUNTER_SUBJECT);
+    assert.equal(subject, 'Counter');
     assert.equal(metadata.kind, PDF_COUNTER_SUBJECT);
     assert.equal(metadata.id, 'counter-1');
     assert.equal(metadata.displayNumber, 7);
@@ -1197,7 +1196,7 @@ test('PDF export embeds app callout metadata on every exported callout piece', a
     );
 
     const calloutDicts = (await getPdfAnnotationDicts(bytes)).filter((dict) => (
-      dict.get(PDFName.of('Subj'))?.decodeText?.() === PDF_CALLOUT_SUBJECT
+      dict.get(PDFName.of('Subj'))?.decodeText?.() === 'Callout'
     ));
     assert.equal(calloutDicts.length, 3);
 

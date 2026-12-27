@@ -31,6 +31,18 @@ const SOURCE_TYPES = {
 // The top of the person's own OneDrive, picked until another folder is.
 export const MY_FILES = Object.freeze({ type: SOURCE_TYPES.MY_DRIVE, driveId: null, folderId: null, folderPath: '/', folderName: 'My files' });
 
+// The save window's File Name field, for this list's own two fields.
+const FIELD_STYLE = {
+  padding: '10px 12px',
+  borderRadius: BORDERS.radius.md,
+  border: `1px solid ${COLORS.border.default}`,
+  background: COLORS.background.dark,
+  color: COLORS.text.secondary,
+  fontSize: TYPOGRAPHY.fontSize.md,
+  fontFamily: TYPOGRAPHY.fontFamily.default,
+  boxSizing: 'border-box',
+};
+
 // Icons and back button live at module scope so they keep a stable component
 // identity across OneDriveFolderBrowser renders (defining them inside the body
 // gave React a new type every render, remounting the whole tree).
@@ -147,7 +159,7 @@ const OneDriveFolderBrowser = ({
       if (id !== requestId.current) return;
       // Check if it's a personal Microsoft account (MSA) error - expected, no need to log
       if (err.message?.includes('MSA') || err.message?.includes('not supported')) {
-        setError('SharePoint is not available for personal Microsoft accounts. Please use "My OneDrive" instead, or sign in with a Microsoft 365 Business account.');
+        setError('SharePoint is not available for personal Microsoft accounts. Please use "My files" instead, or sign in with a Microsoft 365 Business account.');
       } else if (err.message?.includes('Access') || err.message?.includes('403') || err.message?.includes('denied')) {
         setError('SharePoint access not available. This feature requires a Microsoft 365 Business account.');
       } else {
@@ -452,6 +464,13 @@ const OneDriveFolderBrowser = ({
     ? folders
     : selectedLibrary ? libraryFolders : selectedSite ? siteLibraries : sharePointSites).filter(matchesFilter);
 
+  // Ask again for the list that failed. A shared link has its own Open folder.
+  const retry = activeSource === SOURCE_TYPES.MY_DRIVE
+    ? () => loadMyDriveFolders(currentPath)
+    : selectedLibrary ? () => loadLibraryFolders(selectedLibrary.id, libraryPath[libraryPath.length - 1]?.id)
+      : activeSource === SOURCE_TYPES.SHARED ? null
+        : selectedSite ? () => loadSiteLibraries(selectedSite.id) : loadSharePointSites;
+
   return (
     <div style={{
       background: COLORS.background.tertiary,
@@ -524,10 +543,31 @@ const OneDriveFolderBrowser = ({
         </button>
         <button
           type="button"
-          className="hub-btn"
-          style={{ flex: 1 }}
           aria-pressed={activeSource === SOURCE_TYPES.SHARED}
           onClick={() => switchSource(SOURCE_TYPES.SHARED)}
+          onMouseEnter={(e) => {
+            if (activeSource !== SOURCE_TYPES.SHARED) {
+              e.currentTarget.style.borderBottom = `2px solid ${COLORS.modal.borderActive}`;
+            }
+          }}
+          onMouseLeave={(e) => {
+            if (activeSource !== SOURCE_TYPES.SHARED) {
+              e.currentTarget.style.borderBottom = '2px solid transparent';
+            }
+          }}
+          style={{
+            flex: 1,
+            padding: '12px',
+            background: activeSource === SOURCE_TYPES.SHARED ? COLORS.background.elevated : 'transparent',
+            border: 'none',
+            borderBottom: activeSource === SOURCE_TYPES.SHARED ? `2px solid ${COLORS.modal.borderActive}` : '2px solid transparent',
+            color: activeSource === SOURCE_TYPES.SHARED ? COLORS.text.secondary : COLORS.text.muted,
+            fontSize: TYPOGRAPHY.fontSize.sm,
+            fontWeight: TYPOGRAPHY.fontWeight.medium,
+            fontFamily: TYPOGRAPHY.fontFamily.default,
+            cursor: 'pointer',
+            transition: 'var(--state-all, all 0.15s ease)',
+          }}
         >
           Shared
         </button>
@@ -539,11 +579,10 @@ const OneDriveFolderBrowser = ({
           <div style={{ display: 'flex', gap: 8 }}>
             <input
               id="onedrive-share-link"
-              className="hub-input"
               type="url"
               value={sharingUrl}
               onChange={(event) => setSharingUrl(event.target.value)}
-              style={{ flex: 1, minWidth: 0 }}
+              style={{ ...FIELD_STYLE, flex: 1, minWidth: 0 }}
               required
             />
             <button className="hub-btn" disabled={loading || !graphClient}>Open folder</button>
@@ -552,13 +591,12 @@ const OneDriveFolderBrowser = ({
       )}
       {!loading && !error && (activeSource !== SOURCE_TYPES.SHARED || selectedLibrary) && (
         <input
-          className="hub-input"
           type="search"
           aria-label="Filter this list"
           placeholder="Filter this list"
           value={filter}
           onChange={(event) => setFilter(event.target.value)}
-          style={{ margin: 12, width: 'calc(100% - 24px)' }}
+          style={{ ...FIELD_STYLE, margin: 12, width: 'calc(100% - 24px)' }}
         />
       )}
       {/* Content area */}
@@ -576,6 +614,11 @@ const OneDriveFolderBrowser = ({
             fontFamily: TYPOGRAPHY.fontFamily.default,
           }}>
             {error}
+            {retry && (
+              <div style={{ marginTop: '8px' }}>
+                <button type="button" className="hub-btn" onClick={retry}>Try again</button>
+              </div>
+            )}
           </div>
         )}
 
@@ -630,7 +673,7 @@ const OneDriveFolderBrowser = ({
             </div>
 
             {/* Folder list */}
-            {folders.length === 0 ? (
+            {folders.length === 0 ? !error && (
               <div style={{
                 padding: '40px',
                 textAlign: 'center',
@@ -764,7 +807,7 @@ const OneDriveFolderBrowser = ({
                 }}>
                   {selectedSite.displayName || selectedSite.name} - Document Libraries
                 </div>
-                {siteLibraries.length === 0 ? (
+                {siteLibraries.length === 0 ? !error && (
                   <div style={{
                     padding: '40px',
                     textAlign: 'center',
@@ -865,7 +908,7 @@ const OneDriveFolderBrowser = ({
                 </div>
 
                 {/* Folder list */}
-                {libraryFolders.length === 0 ? (
+                {libraryFolders.length === 0 ? !error && (
                   <div style={{
                     padding: '40px',
                     textAlign: 'center',

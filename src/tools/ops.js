@@ -2,7 +2,8 @@
 // tested) in Node as well as the browser. Every function takes and returns
 // bytes; nothing is uploaded anywhere.
 import {
-  PDFArray, PDFDict, PDFDocument, PDFName, PDFNumber, PDFObjectParser, PDFRawStream, StandardFonts, degrees,
+  PDFArray, PDFBool, PDFDict, PDFDocument, PDFDropdown, PDFName, PDFNumber, PDFObjectParser, PDFOptionList,
+  PDFRawStream, PDFTextField, StandardFonts, degrees,
   rgb,
 } from 'pdf-lib';
 
@@ -449,6 +450,61 @@ export async function organizePages(bytes, order) {
 const N = (n) => PDFName.of(n);
 const num = (v) => (v instanceof PDFNumber ? v.asNumber() : 0);
 
+// An answer Helvetica has no letters for (Chinese, Arabic, Cyrillic): its box is
+// emptied here, and the words are drawn over the flattened box with the same
+// fallback fonts Export PDF uses. Before, the answer was lost.
+async function takeAnswersHelveticaLacks(doc, form) {
+  const font = form.getDefaultFont();
+  const stale = form.acroForm.dict.lookup(N('NeedAppearances')) === PDFBool.True;
+  const taken = [];
+  for (const field of form.getFields()) {
+    const answers = field instanceof PDFTextField || field instanceof PDFDropdown || field instanceof PDFOptionList;
+    try {
+      if (field.needsAppearancesUpdate() || (stale && answers)) field.defaultUpdateAppearances(font);
+    } catch (error) {
+      if (!answers) throw error;
+      const text = field instanceof PDFTextField ? field.getText() : field.getSelected().join(', ');
+      const multiline = field instanceof PDFTextField && field.isMultiline();
+      const size = Number(/\/\S+\s+([\d.]+)\s+Tf/.exec(field.acroField.getDefaultAppearance() || '')?.[1]) || 0;
+      if (field instanceof PDFTextField) field.setText('');
+      else field.clear();
+      field.defaultUpdateAppearances(font);
+      for (const widget of field.acroField.getWidgets()) {
+        const page = doc.getPages().find((one) => one.node.Annots()?.asArray().some((ref) => doc.context.lookup(ref) === widget.dict));
+        if (page && !(num(widget.dict.lookup(N('F'))) & 34)) taken.push({ page, box: widget.getRectangle(), text, multiline, size });
+      }
+    }
+  }
+  if (!taken.length) return () => {};
+  const { embedUnicodeFallbackFonts, buildTextFontRuns, widthOfTextRunsAtSize } = await import('../utils/pdfUnicodeText.js');
+  const fallbacks = await embedUnicodeFallbackFonts(doc, { texts: taken.map(({ text }) => text), probeFont: font });
+  const runsOf = (text) => buildTextFontRuns(text, font, fallbacks).runs;
+  return () => taken.forEach(({ page, box, text, multiline, size: set }) => {
+    const width = box.width - 4;
+    const widthAt = (words, size) => widthOfTextRunsAtSize(runsOf(words), size);
+    let size = set || Math.max(4, Math.min(12, box.height * 0.72));
+    const wrap = () => (multiline ? text.split(/\r\n?|\n/) : [text.replace(/[\r\n]+/g, ' ')]).flatMap((line) => {
+      if (!multiline) return [line];
+      const lines = [''];
+      // Chinese has no spaces: break at a letter when a word is wider than the box.
+      for (const word of (line.match(/[^ ]* ?/g) || []).flatMap((w) => (widthAt(w, size) > width ? [...w] : [w]))) {
+        if (lines.at(-1) && widthAt(lines.at(-1) + word.trimEnd(), size) > width) lines.push(word);
+        else lines[lines.length - 1] += word;
+      }
+      return lines;
+    });
+    while (size > 4 && (multiline ? wrap().length * size * 1.2 > box.height - 4 : widthAt(text, size) > width)) size -= 0.5;
+    wrap().forEach((line, row) => {
+      let x = box.x + 2;
+      const y = multiline ? box.y + box.height - 2 - size * (1 + row * 1.2) : box.y + (box.height - size * 0.7) / 2;
+      for (const run of runsOf(line)) {
+        page.drawText(run.text, { x, y, size, font: run.font, color: rgb(0, 0, 0) });
+        x += widthOfTextRunsAtSize([run], size);
+      }
+    });
+  });
+}
+
 // Flatten: form fields and markups become part of the page, so they print and
 // show everywhere and can no longer be edited. Links keep working.
 export async function flattenPdf(bytes) {
@@ -458,7 +514,9 @@ export async function flattenPdf(bytes) {
   try {
     const form = doc.getForm();
     if (form.getFields().length) {
-      form.flatten({ updateFieldAppearances: true });
+      const drawTaken = await takeAnswersHelveticaLacks(doc, form);
+      form.flatten({ updateFieldAppearances: false });
+      drawTaken();
       changed += 1;
     }
   } catch {

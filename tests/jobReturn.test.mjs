@@ -620,6 +620,24 @@ test("Survey's own job file opened on its own drawing does not stack a second co
   assert.equal(run({ 1: { objects: [{ ...first, left: first.left + 50 }] } }, 'copy').length, 2);
 });
 
+test('a job file opened again on the file it came from adds no second copy of a mark', async () => {
+  const { importJobMarkups } = await import('../src/suite/jobMarkupImport.js');
+  const points = [{ x: 0.1, y: 0.2 }, { x: 0.3, y: 0.4 }];
+  const markup = (id) => ({ kind: 'markup', id, shape: 'line', pageId: 'doc:1', points, color: '#ff0000' });
+  let byPage = { 1: { objects: [
+    { type: 'Line', data: { id: 'own-line' } },
+    { type: 'Line', id: 'on-hidden-layer', data: { layerId: 'secret' } },
+    { type: 'Path', data: { id: 'own-pen' } },
+  ] } };
+  const meta = new Map();
+  importJobMarkups({
+    handle: { getByPage: () => byPage, applyByPage: (next) => { byPage = next; }, getMeta: (key) => meta.get(key), setMeta: (key, value) => meta.set(key, value) },
+    floor: { markups: ['own-line', 'on-hidden-layer', 'own-pen', 'own-pen:run:1', 'from-elsewhere'].map((id) => ({ mark: markup(id), pageNumber: 1 })) },
+    pageSize: () => PAGE, jobId: 'job', newId: () => 'new-line',
+  });
+  assert.deepEqual(byPage[1].objects.map((object) => object.data.id || object.id), ['own-line', 'on-hidden-layer', 'own-pen', 'new-line']);
+});
+
 test('job notes and descriptions hydrate on editable markers and survive a return', async () => {
   const { buildSurveyMarkerRow, mapSurveyMarkerRowToLocalAnnotation } = await import('../src/services/documentSurveyMarkerMapper.js');
   for (const [sourceApp, notes, text] of [
