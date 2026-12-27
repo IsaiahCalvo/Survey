@@ -188,7 +188,7 @@ test('a resolved comment pin hides, and resolves or reopens from its card', asyn
 
     await page.locator(`[data-page-pin-id="${openId}"]`).click();
     await card(page).locator('[data-pin-card-menu]').click();
-    await card(page).locator('[data-pin-card-resolve]').click();
+    await card(page).getByRole('menuitem', { name: 'Resolve' }).click();
     await expect(card(page)).toHaveCount(0);
     await expect(pins).toHaveCount(0);
     const admin = adminClient();

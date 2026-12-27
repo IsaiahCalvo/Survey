@@ -15,6 +15,7 @@ import { supabase } from '../../supabaseClient';
 import { useMarkComments } from '../../hooks/useMarkComments.js';
 import { useConfirmDialog } from '../dialogPrompts';
 import { useTooltip } from '../Tooltip';
+import MenuRows from '../MenuRows.jsx';
 import { showToast } from '../../utils/toast';
 import { isTypingTarget } from '../../utils/typingTarget.js';
 import { requestMarkCommentsFocus } from '../../services/markCommentsFocus.js';
@@ -424,6 +425,7 @@ function PinCard({ pin, replies, people, userId, canWrite, panelOn, documentId, 
   const tip = useTooltip();
   const [pos, cardRef] = useBesideAnchor(pin.id, 360, true);
   const [menuOpen, setMenuOpen] = useState(false);
+  const menuRef = useRef(null);
   const [editing, setEditing] = useState(false);
   const editRef = useRef(null);
   const author = people.find((p) => p.id === pin.authorId);
@@ -451,7 +453,8 @@ function PinCard({ pin, replies, people, userId, canWrite, panelOn, documentId, 
       data-pin-card={pin.kind}
       data-pin-card-id={pin.id}
       onPointerDown={(e) => e.stopPropagation()}
-      onKeyDown={(e) => { if (e.key === 'Escape') { e.stopPropagation(); onClose(); } }}
+      onKeyDown={(e) => { if (e.key === 'Escape') { e.stopPropagation(); if (menuOpen) setMenuOpen(false); else onClose(); } }}
+      onPointerDownCapture={(e) => { if (menuOpen && !menuRef.current?.parentElement?.contains(e.target)) setMenuOpen(false); }}
       style={{ ...cardStyle(pos?.width ?? 360), left: pos?.left ?? -9999, top: pos?.top ?? -9999 }}
     >
       <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 8 }}>
@@ -473,17 +476,17 @@ function PinCard({ pin, replies, people, userId, canWrite, panelOn, documentId, 
         <span style={{ position: 'relative' }}>
           <button type="button" style={iconBtn} aria-label="More" aria-haspopup="menu" aria-expanded={menuOpen} data-pin-card-menu="true" {...tip('More', 'below')} onClick={() => setMenuOpen((o) => !o)}>⋮</button>
           {menuOpen && (
-            <div role="menu" style={{ ...cardStyle(150), position: 'absolute', right: 0, top: 'calc(100% + 4px)', padding: 4 }}>
-              {mine && canWrite && (
-                <button type="button" role="menuitem" style={{ ...textBtn, display: 'block', width: '100%', textAlign: 'left', color: 'var(--text-1)' }} onClick={() => { setMenuOpen(false); setEditing(true); }}>Edit</button>
-              )}
-              {pin.kind === 'comment' && canWrite && onResolve && (
-                <button type="button" role="menuitem" data-pin-card-resolve="true" style={{ ...textBtn, display: 'block', width: '100%', textAlign: 'left', color: 'var(--text-1)' }} onClick={() => { setMenuOpen(false); onResolve(!resolvedAt); }}>{resolvedAt ? 'Reopen' : 'Resolve'}</button>
-              )}
-              <button type="button" role="menuitem" style={{ ...textBtn, display: 'block', width: '100%', textAlign: 'left', color: 'var(--text-1)' }} onClick={() => copyLink(pin.id)}>Copy Link</button>
-              {canWrite && (mine || !pin.authorId) && (
-                <button type="button" role="menuitem" style={{ ...textBtn, display: 'block', width: '100%', textAlign: 'left', color: 'var(--danger, #d14343)' }} onClick={() => { setMenuOpen(false); onDelete(); }}>Delete</button>
-              )}
+            <div role="menu" ref={menuRef} className="hub-menu" style={{ position: 'absolute', right: 0, top: 'calc(100% + 4px)', minWidth: 150, whiteSpace: 'nowrap' }}>
+              <MenuRows
+                tip={tip}
+                onClose={() => setMenuOpen(false)}
+                items={[
+                  { label: 'Copy link', onClick: () => copyLink(pin.id) },
+                  pin.kind === 'comment' && canWrite && onResolve && { label: resolvedAt ? 'Reopen' : 'Resolve', onClick: () => onResolve(!resolvedAt) },
+                  mine && canWrite && { label: 'Edit', icon: 'edit', onClick: () => setEditing(true) },
+                  canWrite && (mine || !pin.authorId) && { label: 'Delete', danger: true, onClick: () => onDelete() },
+                ].filter(Boolean)}
+              />
             </div>
           )}
         </span>
