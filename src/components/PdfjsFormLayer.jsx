@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef } from 'react';
 import * as pdfjsLib from 'pdfjs-dist/legacy/build/pdf.mjs';
-import { shouldApplyPersistedFormValue } from './pdfjsFormLocalValueGuard.js';
+import { forgetEchoedFormValues, formValuesBackToFile, pdfFormFieldFileValue, shouldApplyPersistedFormValue } from './pdfjsFormLocalValueGuard.js';
 import { fitMultilineFontSize, getPdfjsFormTextSizing, multilineFitSignature } from './pdfjsFormTextSizing.js';
 import { planWidgetChrome } from './pdfjsFormWidgetChrome.js';
 import { pdfFormFieldAccessibleName } from './pdfjsFormFieldName.js';
@@ -209,11 +209,14 @@ function applyPersistedToInputs(div, seed, localDirtyValues) {
     if (!pv || pv.fieldId == null) continue;
     if (!shouldApplyPersistedFormValue(localDirtyValues, pv.fieldId, pv.value)) continue;
     const el = elByFieldId.get(String(pv.fieldId));
-    if (!el || el === active) continue;
+    if (!el) continue;
     if (el.type === 'checkbox' || el.type === 'radio') {
       const want = !!pv.value;
       if (el.checked !== want) el.checked = want;
     } else {
+      // Only typing is held back: a drop-down just picked keeps the focus, and
+      // Undo must still show there.
+      if (el === active && el.tagName !== 'SELECT') continue;
       const want = pv.value == null ? '' : String(pv.value);
       if (el.value !== want) el.value = want;
     }
@@ -418,6 +421,10 @@ export default function PdfjsFormLayer({
   // newer DOM value authoritative until the parent echoes it back; otherwise
   // the stale cross-field snapshot visibly flips a checkbox/text value back.
   const localDirtyValuesRef = useRef(new Map());
+  // The saved values this layer last showed, and each field's own value in the
+  // file: Undo takes a saved value away, and the field goes back to the file's.
+  const shownSeedRef = useRef(new Map());
+  const fileValuesRef = useRef(new Map());
   const persistedSignature = useMemo(
     () => (Array.isArray(persistedValues)
       ? persistedValues.map((v) => `${v?.fieldId}=${v?.value}`).join('|')
@@ -458,11 +465,16 @@ export default function PdfjsFormLayer({
             fieldName: w.fieldName ?? null,
             fieldType: w.fieldType ?? null,
             accessibleName: pdfFormFieldAccessibleName(w),
+            fileValue: pdfFormFieldFileValue(w),
+            radioGroup: w.radioButton ? w.fieldName : null,
             rect: Array.isArray(w.rect) ? w.rect : null,
             visualStyle: getPdfWidgetVisualStyle(w),
             textSizing: getPdfjsFormTextSizing(w),
           });
         }
+        fileValuesRef.current = new Map([...widgetMetaById].map(([id, meta]) => [
+          String(id), { value: meta.fileValue, group: meta.radioGroup },
+        ]));
         const viewport = page.getViewport({ scale: scaleRef.current, rotation: page.rotate });
         div.style.setProperty('--scale-factor', String(scaleRef.current));
 
@@ -569,11 +581,16 @@ export default function PdfjsFormLayer({
             if (fieldId != null) localDirtyValuesRef.current.set(String(fieldId), value);
             return value;
           };
+          // Only a field that was changed is saved when it loses the caret:
+          // clicking in and out used to add an empty step to Undo.
+          let changedHere = false;
           const onInput = () => {
+            changedHere = true;
             const value = recordLocalValue();
             cbRef.current.onFieldChange?.(emit(value));
           };
           const onChange = () => {
+            changedHere = true;
             // React can echo the input event's persisted snapshot before the
             // browser dispatches checkbox change. Reuse the value captured by
             // input so that intermediate render cannot flip the DOM back.
@@ -585,7 +602,11 @@ export default function PdfjsFormLayer({
             cbRef.current.onFieldChange?.(emit(value));
           };
           const onFocus = () => cbRef.current.onFieldFocus?.({ fieldId, element: el });
-          const onBlur = () => cbRef.current.onFieldBlur?.(emit(readValue()));
+          const onBlur = () => {
+            if (!changedHere) return;
+            changedHere = false;
+            cbRef.current.onFieldBlur?.(emit(readValue()));
+          };
           el.addEventListener('input', onInput);
           el.addEventListener('change', onChange);
           el.addEventListener('focus', onFocus);
@@ -657,7 +678,11 @@ export default function PdfjsFormLayer({
   useEffect(() => {
     const div = ref.current;
     if (!div || !pdf) return undefined;
-    const seed = Array.isArray(persistedValues) ? persistedValues : [];
+    const saved = (Array.isArray(persistedValues) ? persistedValues : []).filter((pv) => pv?.fieldId != null);
+    const shown = shownSeedRef.current;
+    shownSeedRef.current = new Map(saved.map((pv) => [String(pv.fieldId), pv.value]));
+    forgetEchoedFormValues(localDirtyValuesRef.current, shown);
+    const seed = [...formValuesBackToFile(shown, shownSeedRef.current, fileValuesRef.current), ...saved];
     if (seed.length === 0) return undefined;
     for (const pv of seed) {
       if (pv && pv.fieldId != null) {
