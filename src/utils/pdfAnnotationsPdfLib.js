@@ -175,7 +175,6 @@ import { calculateCalloutConnection } from './calloutGeometry.js';
 import { computeLineBboxCenter, getLineEndpoints } from './svgBoundingBox.js';
 import { isPdfStampProxy, pngDataUrlToBytes } from './pdfStampProxy.js';
 import { jpegDataUrlToBytes } from './insertedImage.js';
-import { textQuadTurn } from './pdfTextMarkup.js';
 import { isLinkMark, linkMarkForPrint } from './linkMarkPaint.js';
 import { adaptLinkBox } from './pdfNativeExport/adapters/linkBox.js';
 import {
@@ -7038,15 +7037,6 @@ const drawFlattenedSymbolStamp = (page, obj, pageHeight) => {
   return 1;
 };
 
-/** A text quad as a frame along its text: how long, how deep, and a point in it. */
-const textQuadFrame = (quad, { left, right, top, bottom }) => {
-  const turn = textQuadTurn(quad);
-  if (turn === 90) return { length: bottom - top, depth: right - left, at: (along, down) => ({ x: right - down, y: top + along }) };
-  if (turn === 180) return { length: right - left, depth: bottom - top, at: (along, down) => ({ x: right - along, y: bottom - down }) };
-  if (turn === 270) return { length: bottom - top, depth: right - left, at: (along, down) => ({ x: left + down, y: bottom - along }) };
-  return { length: right - left, depth: bottom - top, at: (along, down) => ({ x: left + along, y: top + down }) };
-};
-
 const drawFlattenedObject = (page, obj, pageHeight, fonts, offset = { x: 0, y: 0 }, stampImages = new Map(), pageSize = null, target = 'appearance') => {
   const drawn = drawFlattenedObjectInk(page, obj, pageHeight, fonts, offset, stampImages, pageSize, target);
   if (drawn && obj?.data?.hatch) drawFlattenedHatch(page, obj, pageHeight, offset);
@@ -7126,27 +7116,33 @@ const drawFlattenedObjectInk = (page, obj, pageHeight, fonts, offset = { x: 0, y
             blendMode: markupType === 'highlight' ? BlendMode.Multiply : undefined,
           }),
         });
+      } else if (markupType === 'squiggly') {
+        const y = bottom - Math.max(0.6, (bottom - top) * 0.08);
+        const step = Math.max(1.5, (bottom - top) * 0.2);
+        for (let x = left; x < right; x += step) {
+          const start = { x, y: getPdfY(pageHeight, y) };
+          const nextPoint = {
+            x: Math.min(right, x + step),
+            y: y + (Math.floor((x - left) / step) % 2 === 0 ? -step * 0.35 : step * 0.35),
+          };
+          const end = { x: nextPoint.x, y: getPdfY(pageHeight, nextPoint.y) };
+          page.drawLine({
+            start,
+            end,
+            thickness: authoredLineWidth ?? Math.max(0.6, (bottom - top) * 0.06),
+            color: color.color,
+            opacity,
+          });
+        }
       } else {
-        // `along` runs with the text and `down` from its top to its bottom, so
-        // a sideways word gets its line beside it, not a block across it.
-        const { length, depth, at } = textQuadFrame(quad, { left, right, top, bottom });
-        const lineAt = (start, end, thickness) => page.drawLine({
-          start: { x: start.x, y: getPdfY(pageHeight, start.y) },
-          end: { x: end.x, y: getPdfY(pageHeight, end.y) },
-          thickness: authoredLineWidth ?? thickness,
+        const y = markupType === 'strikeout' ? (top + bottom) / 2 : bottom - Math.max(0.6, (bottom - top) * 0.08);
+        page.drawLine({
+          start: { x: left, y: getPdfY(pageHeight, y) },
+          end: { x: right, y: getPdfY(pageHeight, y) },
+          thickness: authoredLineWidth ?? Math.max(0.6, (bottom - top) * 0.06),
           color: color.color,
           opacity,
         });
-        const thickness = Math.max(0.6, depth * 0.06);
-        const down = markupType === 'strikeout' ? depth / 2 : depth - Math.max(0.6, depth * 0.08);
-        if (markupType === 'squiggly') {
-          const step = Math.max(1.5, depth * 0.2);
-          for (let along = 0, i = 0; along < length; along += step, i += 1) {
-            lineAt(at(along, down), at(Math.min(length, along + step), down + (i % 2 === 0 ? -step * 0.35 : step * 0.35)), thickness);
-          }
-        } else {
-          lineAt(at(0, down), at(length, down), thickness);
-        }
       }
       count += 1;
     });
@@ -7765,10 +7761,9 @@ const applyTextMarkupAppearanceToRef = (pdfDoc, page, ref, fabricObj, pageHeight
     // How far this kind's ink can reach outside the quad: half the line's
     // thickness, and for a squiggly the amplitude of the zigzag on top of it
     // (the same numbers drawFlattenedObject uses for the markup below).
-    const { depth } = textQuadFrame(quad, { left, right, top, bottom });
-    const thickness = authoredLineWidth ?? Math.max(0.6, depth * 0.06);
+    const thickness = authoredLineWidth ?? Math.max(0.6, (bottom - top) * 0.06);
     const amplitude = markupKind === 'squiggly'
-      ? Math.max(1.5, depth * 0.2) * 0.35
+      ? Math.max(1.5, (bottom - top) * 0.2) * 0.35
       : 0;
     pad = Math.max(pad, thickness / 2 + amplitude);
   }

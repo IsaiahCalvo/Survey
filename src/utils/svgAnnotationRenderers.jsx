@@ -782,13 +782,10 @@ export function textMarkupLinePathD(obj) {
     const underlineInset = type === 'underline'
       ? getTextMarkupUnderlineInset(obj, height, lineWidth)
       : 0;
-    // Towards the letters, whichever way the text is turned.
-    const insetX = underlineInset * (q.x1 - q.x3) / height;
-    const insetY = underlineInset * (q.y1 - q.y3) / height;
-    const startX = type === 'strikeout' ? (q.x1 + q.x3) / 2 : q.x3 + insetX;
-    const startY = type === 'strikeout' ? (q.y1 + q.y3) / 2 : q.y3 + insetY;
-    const endX = type === 'strikeout' ? (q.x2 + q.x4) / 2 : q.x4 + insetX;
-    const endY = type === 'strikeout' ? (q.y2 + q.y4) / 2 : q.y4 + insetY;
+    const startX = type === 'strikeout' ? (q.x1 + q.x3) / 2 : q.x3;
+    const startY = type === 'strikeout' ? (q.y1 + q.y3) / 2 : q.y3 - underlineInset;
+    const endX = type === 'strikeout' ? (q.x2 + q.x4) / 2 : q.x4;
+    const endY = type === 'strikeout' ? (q.y2 + q.y4) / 2 : q.y4 - underlineInset;
     if (type !== 'squiggly') return `M ${startX} ${startY} L ${endX} ${endY}`;
     const length = Math.max(1, Math.hypot(endX - startX, endY - startY));
     const ux = (endX - startX) / length;
