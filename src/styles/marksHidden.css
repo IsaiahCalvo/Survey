@@ -132,6 +132,12 @@ html[data-marks-hidden] [data-lightweight-annotation-overlay] {
   }
 }
 
+/* On a phone the bar for a picked mark stands in the same place, wherever the
+   rules above put the chip: the chip steps up over it (44px and an 8px gap). */
+body:has(.selection-quick-bar[data-phone='true'][data-visible='true']) .measure-no-scale-chip {
+  transform: translate(-50%, -52px);
+}
+
 .measure-no-scale-chip button {
   flex: none;
   font: inherit;
