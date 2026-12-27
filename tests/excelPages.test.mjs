@@ -1,0 +1,42 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import ExcelJS from 'exceljs';
+import { PDFDocument } from 'pdf-lib';
+import { excelCellWords } from '../src/utils/excel/excel-cell-words.ts';
+import { officeImportPdf } from '../src/services/officeDriveImport.js';
+
+const asFile = async (book, name = 'sheet.xlsx') => new File([await book.xlsx.writeBuffer()], name);
+
+test('cells read as Excel shows them', () => {
+  const day = new Date(Date.UTC(2026, 11, 1, 15, 4, 9));
+  for (const [value, format, words] of [
+    [day, 'm/d/yyyy', '12/1/2026'],
+    [day, 'h:mm AM/PM', '3:04 PM'],
+    [1249.5, '$#,##0.00', '$1,249.50'],
+    [-12, '#,##0.00;(#,##0.00)', '(12.00)'],
+    [0.256, '0%', '26%'],
+    [0.1 + 0.2, undefined, '0.3'],
+    [{ formula: 'A2*2', result: 2499 }, '$#,##0.00', '$2,499.00'],
+    [{ formula: '1/0', result: { error: '#DIV/0!' } }, undefined, '#DIV/0!'],
+    ['Room 101', undefined, 'Room 101'],
+  ]) {
+    const cell = new ExcelJS.Workbook().addWorksheet('s').getCell('A1');
+    cell.value = value;
+    if (format) cell.numFmt = format;
+    assert.equal(excelCellWords(cell), words);
+  }
+});
+
+test('a sheet a little too wide stays on one page', async () => {
+  const book = new ExcelJS.Workbook();
+  const sheet = book.addWorksheet('Cameras');
+  for (let row = 1; row <= 20; row += 1) sheet.addRow(Array.from({ length: 9 }, (_, at) => `Cell ${row}-${at}`));
+  for (let column = 1; column <= 9; column += 1) sheet.getColumn(column).width = 18;
+  const pdf = await PDFDocument.load(await (await officeImportPdf(await asFile(book))).arrayBuffer());
+  assert.equal(pdf.getPageCount(), 1);
+});
+
+test('a broken workbook or drawing says so in plain words', async () => {
+  await assert.rejects(officeImportPdf(new File(['not a workbook'], 'sheet.xlsx')), /can’t read that workbook/);
+  await assert.rejects(officeImportPdf(new File(['not a drawing'], 'plan.vsdx')), /can’t read that Visio drawing/);
+});

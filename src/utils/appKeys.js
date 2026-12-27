@@ -5,8 +5,11 @@ import { TYPING_SELECTOR } from '../components/dismissRules.js';
 // let them all through, and the browser saved, printed or zoomed the whole app.
 const APP_KEYS = new Set(['s', 'p', 'k', '0', '1', '2', '=', '+', '-']);
 
+// On a Mac, Ctrl with a letter moves the cursor or cuts to the end of the line.
+const onMac = () => /Mac/.test(globalThis.navigator?.platform || '');
+
 export function isAppKey(event) {
-  return Boolean((event?.metaKey || event?.ctrlKey) && !event.altKey
+  return Boolean((event?.metaKey || (event?.ctrlKey && !onMac())) && !event.altKey
     && APP_KEYS.has(String(event.key || '').toLowerCase()));
 }
 

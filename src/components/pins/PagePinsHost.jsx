@@ -52,10 +52,12 @@ import {
   PIN_INK,
 } from '../../utils/pagePins.js';
 import { PinFace, PIN_MOVE_EVENT } from './PagePinsLayer.jsx';
+import { useOutsideClose } from './PinControls.jsx';
 import { PinKindGlyph, PinSendGlyph } from './PinGlyphs.jsx';
 import { failureWords } from '../../utils/failureWords.js';
 
 const GUTTER = 12;
+const CARD_LAYER = ':is([data-pin-card], [data-pin-composer]) :is([role="menu"], [role="listbox"])';
 
 const chromeRects = (selector) => Array.from(document.querySelectorAll(selector), (el) => el.getBoundingClientRect())
   .filter((rect) => rect.width > 0 && rect.height > 0 && rect.right > 0 && rect.left < window.innerWidth);
@@ -260,12 +262,14 @@ function PinTextBox({ people, placeholder, initial = '', initialMentions = [], e
 
 function StatusPill({ kind, status, onChange, disabled = false }) {
   const [open, setOpen] = useState(false);
+  const listRef = useRef(null);
+  useOutsideClose(open, setOpen, [listRef]);
   const color = pinStatusColor(kind, status);
   // Someone who can only view reads the status: a label, since a disabled
   // button's faint ink can't be read on the status colour.
   const Pill = disabled ? 'span' : 'button';
   return (
-    <span style={{ position: 'relative', display: 'inline-flex' }}>
+    <span ref={listRef} style={{ position: 'relative', display: 'inline-flex' }}>
       <Pill
         data-pin-status-pill={status}
         {...(disabled ? {} : {
@@ -432,6 +436,7 @@ function PinCard({ pin, replies, people, userId, canWrite, panelOn, documentId, 
   const [pos, cardRef] = useBesideAnchor(pin.id, 360, true);
   const [menuOpen, setMenuOpen] = useState(false);
   const menuRef = useRef(null);
+  useOutsideClose(menuOpen, setMenuOpen, [menuRef]);
   const [editing, setEditing] = useState(false);
   const editRef = useRef(null);
   const author = people.find((p) => p.id === pin.authorId);
@@ -460,7 +465,6 @@ function PinCard({ pin, replies, people, userId, canWrite, panelOn, documentId, 
       data-pin-card-id={pin.id}
       onPointerDown={(e) => e.stopPropagation()}
       onKeyDown={(e) => { if (e.key === 'Escape') { e.stopPropagation(); if (menuOpen) setMenuOpen(false); else onClose(); } }}
-      onPointerDownCapture={(e) => { if (menuOpen && !menuRef.current?.parentElement?.contains(e.target)) setMenuOpen(false); }}
       style={{ ...cardStyle(pos?.width ?? 360), left: pos?.left ?? -9999, top: pos?.top ?? -9999 }}
     >
       <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 8 }}>
@@ -479,10 +483,10 @@ function PinCard({ pin, replies, people, userId, canWrite, panelOn, documentId, 
         <span style={{ fontWeight: 600 }}>{pin.authorId ? personLabel(author) : 'Former member'}{mine ? ' (you)' : ''}</span>
         <span style={{ color: 'var(--text-3)', fontSize: 12 }}>{timeLabel(pin.createdAt)}{pin.comment?.editedAt ? ' · edited' : ''}</span>
         <span style={{ flex: 1 }} />
-        <span style={{ position: 'relative' }}>
+        <span ref={menuRef} style={{ position: 'relative' }}>
           <button type="button" style={iconBtn} aria-label="More" aria-haspopup="menu" aria-expanded={menuOpen} data-pin-card-menu="true" {...tip('More', 'below')} onClick={() => setMenuOpen((o) => !o)}>⋮</button>
           {menuOpen && (
-            <div role="menu" ref={menuRef} className="hub-menu" style={{ position: 'absolute', right: 0, top: 'calc(100% + 4px)', minWidth: 150, whiteSpace: 'nowrap' }}>
+            <div role="menu" className="hub-menu" style={{ position: 'absolute', right: 0, top: 'calc(100% + 4px)', minWidth: 150, whiteSpace: 'nowrap' }}>
               <MenuRows
                 tip={tip}
                 onClose={() => setMenuOpen(false)}
@@ -609,6 +613,8 @@ export default function PagePinsHost({
     const onKey = (event) => {
       if (isTypingTarget(event.target)) return;
       if (event.key === 'Escape') {
+        // A menu open in the card takes this Escape; the card stays (R5).
+        if (document.querySelector(CARD_LAYER)) return;
         const s = getPagePinsState();
         if (s.openId || s.draft) {
           event.preventDefault();
