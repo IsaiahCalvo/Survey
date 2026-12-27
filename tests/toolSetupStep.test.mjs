@@ -81,7 +81,7 @@ test('on the phone a held Measure row uses the Measure strip when five groups ar
   assert.equal(phoneGroupForHeldRow('shape'), 'shape');
   assert.equal(phoneGroupForHeldRow('insert', true), 'insert');
   assert.equal(phoneGroupForHeldRow(null), null);
-  assert.equal(phoneGroupForHeldRow('insert'), null);
+  assert.equal(phoneGroupForHeldRow('survey'), null);
 });
 
 // A small model of the viewer's measure state (PDFViewer.jsx: handleArmToolGroup,

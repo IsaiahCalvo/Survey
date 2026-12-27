@@ -220,9 +220,16 @@ export function aboveOwnPinnedDock(bounds) {
   for (const selector of ['.mobile-pdf-dock', '.pinned-dock-shell.is-phone', '.marks-hidden-chip', '.measure-no-scale-chip']) {
     const node = shownElement(selector);
     const rect = node?.getBoundingClientRect?.();
-    if (!rect || !(rect.height > 0) || Number(getComputedStyle(node).opacity) < 0.01) continue;
-    if (!(rect.top < next.bottom && rect.bottom > next.top)) continue;
-    next = { ...next, bottom: Math.max(next.top, rect.top) };
+    if (!rect || !(rect.height > 0)) continue;
+    const style = getComputedStyle(node);
+    // The pinned dock only steps aside (faded, 8px down) while a sheet is
+    // open, and comes back as it closes: a mark picked from the sheet's list
+    // had its bar left standing on top of it. Count its resting place.
+    const pinned = selector.startsWith('.pinned-dock-shell');
+    if (!pinned && Number(style.opacity) < 0.01) continue;
+    const top = pinned ? rect.top - (parseFloat(String(style.translate || '').split(' ')[1]) || 0) : rect.top;
+    if (!(top < next.bottom && rect.bottom > next.top)) continue;
+    next = { ...next, bottom: Math.max(next.top, top) };
   }
   return next;
 }

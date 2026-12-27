@@ -1761,7 +1761,7 @@ const PagesPanel = ({
         </div>
         <div className={`mobile-pages-counter${selectMode ? ' is-away' : ''}`} {...awayProps(selectMode)}>
           <span>{pageNum}</span>
-          <strong>/ {numPages} pages</strong>
+          <strong>/ {numPages} {numPages === 1 ? 'page' : 'pages'}</strong>
         </div>
         </div>
       )}

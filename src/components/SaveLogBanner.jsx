@@ -172,48 +172,27 @@ export default function SaveLogBanner() {
       return;
     }
 
-    // SECURITY 2026-06-17: the browser/mobile direct-push path was removed.
-    // It embedded a GitHub write-token (VITE_GITHUB_LOG_TOKEN) into the
-    // client bundle. Without an Electron main process there is no safe place
-    // to hold a write-token, so non-desktop builds fall through to the OS
-    // share sheet / clipboard below — the same behavior CI store builds
-    // already had (their bundles never included the token).
-
-    // Share / clipboard fallback (used on App Store / Play Store builds
-    // where no GitHub token is present, or when the token push fails).
-    if (typeof navigator !== 'undefined' && navigator.share) {
-      try {
-        await navigator.share({
-          title: 'Survey log',
-          text: payload
-        });
-        setResult({
-          message: trimmed ? 'Log + description ready to share' : 'Log ready to share',
-          url: null
-        });
-        setState('success');
-        return;
-      } catch (shareErr) {
-        if (shareErr?.name === 'AbortError') {
-          dismiss();
-          return;
-        }
-      }
+    // SECURITY 2026-06-17: no GitHub write-token in a web or phone build. The
+    // log is a text file there: a download in a browser, the phone's own share
+    // sheet in the phone apps (mobile/nativeDownloadShim.js). It must leave in
+    // the tap itself: an iPhone refuses a share or a copy 5 seconds later, so
+    // the old countdown always ended in "unavailable in this build".
+    try {
+      const stamp = new Date().toISOString().slice(0, 16).replace(/[:T]/g, '-');
+      const url = URL.createObjectURL(new Blob([payload], { type: 'text/plain' }));
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = `survey-log-${stamp}.txt`;
+      link.click();
+      setTimeout(() => URL.revokeObjectURL(url), 60000);
+      setResult({ message: 'Log file ready', url: null });
+      setState('success');
+    } catch (err) {
+      console.warn('[SaveLogBanner] log file failed', err);
+      setResult({ message: "Couldn't save the log. Try again.", url: null });
+      setState('error');
     }
-    if (typeof navigator !== 'undefined' && navigator.clipboard?.writeText) {
-      try {
-        await navigator.clipboard.writeText(payload);
-        setResult({ message: 'Log copied to clipboard', url: null });
-        setState('success');
-        return;
-      } catch {
-        // fall through
-      }
-    }
-
-    setResult({ message: 'Save log unavailable in this build', url: null });
-    setState('error');
-  }, [dismiss]);
+  }, []);
 
   // UX: countdown driver — ramps the progress bar left-to-right over 5s and
   // fires the auto-push when it hits 100% (same as old zero-friction flow).
@@ -290,7 +269,9 @@ export default function SaveLogBanner() {
       setDescription('');
       setProgress(0);
       setResult({ message: '', url: null });
-      setState('countdown');
+      // Only the desktop app sends the log itself, so only it has a send to wait for.
+      if (typeof window.electronAPI?.pushLogToGithub === 'function') setState('countdown');
+      else runPush('');
       requestAnimationFrame(() => setVisible(true));
     };
     const handleToast = (event) => {
@@ -313,7 +294,7 @@ export default function SaveLogBanner() {
       window.removeEventListener('save-log-toast', handleToast);
       clearTimers();
     };
-  }, [clearTimers]);
+  }, [clearTimers, runPush]);
 
   // UX: keyboard — Escape during countdown opens the description entry so
   // power users don't need to mouse over. Escape in entry/confirm dismisses
