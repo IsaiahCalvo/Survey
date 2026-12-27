@@ -119,10 +119,10 @@ test('a project you can only view never takes a drop, and says so (#2573)', () =
 });
 
 test('overlay words say what the drop will do', () => {
-  assert.deepEqual(dropOverlayCopy({ kind: 'documents' }), { label: 'Drop PDFs to upload', hint: 'They’ll be added to Documents', accept: true });
+  assert.deepEqual(dropOverlayCopy({ kind: 'documents' }), { label: 'Drop files to upload', hint: 'PDFs, photos, Excel or Visio files', accept: true });
   assert.equal(dropOverlayCopy({ kind: 'project-row', projectName: 'Roof' }).label, 'Drop to add to Roof');
   assert.equal(dropOverlayCopy({ kind: 'project-open', projectName: 'Lobby' }).label, 'Drop to add to Lobby');
-  assert.equal(dropOverlayCopy({ kind: 'viewer' }).label, 'Drop PDFs to open');
+  assert.equal(dropOverlayCopy({ kind: 'viewer' }).label, 'Drop files to open');
   assert.equal(dropOverlayCopy(null).accept, false);
 });
 
