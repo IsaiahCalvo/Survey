@@ -960,7 +960,7 @@ async function listFolders(ctx) {
   try {
     const pasted = String(ctx.body.folderLink || '').trim();
     if (pasted) {
-      if (!/^https:\/\/\S+$/i.test(pasted)) throw new SyncError('Paste a link that starts with https://', 400, 'bad_folder_link');
+      if (!/^https:\/\/\S+$/i.test(pasted)) throw new SyncError('Paste the whole link, the one that starts with https.', 400, 'bad_folder_link');
       ({ folder, name } = await provider.resolveFolderLink(pasted));
     }
     const { folders, places, more, gone, noDrive } = await provider.listFolders(folder);
@@ -997,7 +997,7 @@ async function linkSheet(ctx) {
   // A workbook the PM already has: Survey's sheets are added to it by the
   // first round (named apart from the PM's own sheets, which stay as they are).
   const fileLink = ctx.provider === 'msgraph' ? String(ctx.body.fileLink || '').trim() : '';
-  if (fileLink && !/^https:\/\/\S+$/i.test(fileLink)) throw new SyncError('Paste a link that starts with https://', 400, 'bad_file_link');
+  if (fileLink && !/^https:\/\/\S+$/i.test(fileLink)) throw new SyncError('Paste the whole link, the one that starts with https.', 400, 'bad_file_link');
   try {
     if (fileLink) {
       made = { ...(await provider.openFile(fileLink)), folder: '' };
@@ -1589,7 +1589,7 @@ async function relinkMovedFile(ctx) {
   if (link.provider !== 'msgraph') throw new SyncError('Only Excel workbooks can be found again from a link.', 400, 'not_supported');
   if (link.status !== 'broken') throw new SyncError('This workbook is still syncing.', 409, 'not_stopped');
   const pasted = String(ctx.body.fileLink || '').trim();
-  if (!/^https:\/\/\S+$/i.test(pasted)) throw new SyncError('Paste a link that starts with https://', 400, 'bad_file_link');
+  if (!/^https:\/\/\S+$/i.test(pasted)) throw new SyncError('Paste the whole link, the one that starts with https.', 400, 'bad_file_link');
   let p;
   try { p = await providerFor(ctx, ctx.user.id, 'msgraph'); } catch (err) {
     if (err instanceof SyncError) throw err;
