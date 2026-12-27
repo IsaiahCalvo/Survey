@@ -360,29 +360,33 @@ export default function ShareModal({
             </div>
           )}
 
-          {blockedReason && (
-            <div style={{ background: 'var(--alert-danger-bg)', border: 'var(--alert-danger-border)', borderRadius: 'var(--alert-radius)', padding: '8px 10px', color: C.ink, fontSize: 12 }}>
-              {blockedReason}
-            </div>
-          )}
-          {error && !blockedReason && (
-            <div style={{ background: 'var(--alert-danger-bg)', border: 'var(--alert-danger-border)', borderRadius: 'var(--alert-radius)', padding: '8px 10px', color: C.ink, fontSize: 12 }}>
-              {error}
-            </div>
-          )}
-          {sendEntries && !blockedReason && (
-            <InviteSendNotice
-              summary={summarizeInviteSend(sendEntries, { roleLabel: role })}
-              busy={busy}
-              onCopyLink={copyFailedInviteLink}
-              onRetry={retrySend}
-            />
-          )}
-          {success && (
-            <div style={{ background: 'var(--surface-2)', border: '1px solid var(--border)', borderRadius: 6, padding: '8px 10px', color: 'var(--success-text)', fontSize: 12 }}>
-              {success}
-            </div>
-          )}
+          {/* One line is kept for the message, so the window does not grow and
+              shift under the pointer as it comes. */}
+          <div data-share-notice="" style={{ minHeight: 35, display: 'flex', flexDirection: 'column', gap: 18 }}>
+            {blockedReason && (
+              <div style={{ background: 'var(--alert-danger-bg)', border: 'var(--alert-danger-border)', borderRadius: 'var(--alert-radius)', padding: '8px 10px', color: C.ink, fontSize: 12 }}>
+                {blockedReason}
+              </div>
+            )}
+            {error && !blockedReason && (
+              <div style={{ background: 'var(--alert-danger-bg)', border: 'var(--alert-danger-border)', borderRadius: 'var(--alert-radius)', padding: '8px 10px', color: C.ink, fontSize: 12 }}>
+                {error}
+              </div>
+            )}
+            {sendEntries && !blockedReason && (
+              <InviteSendNotice
+                summary={summarizeInviteSend(sendEntries, { roleLabel: role })}
+                busy={busy}
+                onCopyLink={copyFailedInviteLink}
+                onRetry={retrySend}
+              />
+            )}
+            {success && (
+              <div style={{ background: 'var(--surface-2)', border: '1px solid var(--border)', borderRadius: 6, padding: '8px 10px', color: 'var(--success-text)', fontSize: 12 }}>
+                {success}
+              </div>
+            )}
+          </div>
         </div>
 
         {/* Footer */}
