@@ -1719,6 +1719,9 @@ export const applyRegionMaskToCanvasContext = (context, regions, scaleFactor = 1
   });
 
   context.drawImage(shade, 0, 0);
+  // Give its memory back now: iOS counts canvases until they are collected.
+  shade.width = 0;
+  shade.height = 0;
 };
 
 const normalizeName = (value) => {

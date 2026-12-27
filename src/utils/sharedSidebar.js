@@ -141,6 +141,29 @@ export function bringOver(shared, held, deletedIds = new Set()) {
   };
 }
 
+/**
+ * What this browser shows, put together with the shared list: { state, write }.
+ * `meet`: this window has not taken the shared list in yet (the first time
+ * here, or an edit made while the document was still loading). Its own list is
+ * old then, so it only ever adds: written as it is, it would delete every
+ * bookmark others made since. A bookmark kept `onlyHere` while its maker could
+ * not edit joins the list once they can.
+ */
+export function joinShared(shared, held, entries, { meet = false, touched = false, canWrite = false } = {}) {
+  const share = ({ onlyHere, ...bookmark }) => bookmark;
+  if (meet) {
+    const own = bringOver(shared, held, deletedBookmarkIds(entries));
+    return canWrite
+      ? { state: { pageNames: own.pageNames, bookmarks: [...shared.bookmarks, ...own.added.map(share)] }, write: true }
+      : { state: { pageNames: held.pageNames, bookmarks: [...shared.bookmarks, ...own.added.map((bookmark) => ({ ...bookmark, onlyHere: true }))] }, write: false };
+  }
+  const mine = canWrite ? (held.bookmarks || []).filter((bookmark) => bookmark.onlyHere) : [];
+  if (!mine.length) return { state: held, write: canWrite && touched };
+  if (touched) return { state: { ...held, bookmarks: held.bookmarks.map(share) }, write: true };
+  const ids = new Set(shared.bookmarks.map(({ id }) => id));
+  return { state: { pageNames: shared.pageNames, bookmarks: [...shared.bookmarks, ...mine.filter(({ id }) => !ids.has(id)).map(share)] }, write: true };
+}
+
 /** The PDF's own bookmarks in `held` that the shared list does not have yet. */
 export function outlineToAdd(shared, held) {
   const paths = new Set(shared.bookmarks.filter(({ outlinePath }) => outlinePath).map(({ outlinePath }) => outlinePath.join('>')));

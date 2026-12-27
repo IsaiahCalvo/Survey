@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import {
-  OUTLINE_IN, SIDEBAR_SHARED_KEY, bringOver, deletedBookmarkIds, holdsOwnSidebar, isSidebarMetaKey, outlineToAdd, readSharedSidebar, sameSidebar, sidebarWrites,
+  OUTLINE_IN, SIDEBAR_SHARED_KEY, holdsOwnSidebar, isSidebarMetaKey, joinShared, outlineToAdd, readSharedSidebar, sameSidebar, sidebarWrites,
 } from '../utils/sharedSidebar.js';
 
 const heldKey = (documentId) => `pdfSidebarShared_${documentId}`;
@@ -20,17 +20,20 @@ const setFlag = (key, value = '1') => { try { localStorage.setItem(key, value); 
  * (utils/sharedSidebar.js). The viewer's state stays what the panels draw:
  * a change the person makes (`touch()` first) is written to the shared
  * entries, and anything else that differs from them is read back.
+ * `roleKnown`: until the server has said what this person may do, nothing is
+ * written and nothing of theirs is given up (joinShared).
  */
 export function useSharedSidebar({
-  documentId, localId, outlineRead, ready, canEdit, bookmarks, pageNames, setBookmarks, setPageNames, getSheetKeys, pagesView, metaEntries, metaSetMany, metaSubscribe,
+  documentId, localId, outlineRead, ready, canEdit, roleKnown = true, bookmarks, pageNames, setBookmarks, setPageNames, getSheetKeys, pagesView, metaEntries, metaSetMany, metaSubscribe,
 }) {
   const [tick, setTick] = useState(0);
   const touchedRef = useRef(false);
   const activeRef = useRef(false);
+  const metRef = useRef(false);
   const outlineInRef = useRef(false);
   const touch = useCallback(() => { touchedRef.current = true; setTick((n) => n + 1); }, []);
 
-  useEffect(() => { touchedRef.current = false; activeRef.current = false; outlineInRef.current = false; }, [documentId]);
+  useEffect(() => { touchedRef.current = false; activeRef.current = false; metRef.current = false; outlineInRef.current = false; }, [documentId]);
   useEffect(() => {
     if (!ready || !documentId) return undefined;
     return metaSubscribe(isSidebarMetaKey, () => setTick((n) => n + 1));
@@ -38,29 +41,22 @@ export function useSharedSidebar({
 
   useEffect(() => {
     if (!ready || !documentId) return;
+    const flag = heldKey(documentId);
+    const held = readFlag(flag);
+    let state = { bookmarks, pageNames };
+    if (!roleKnown && (touchedRef.current || (!held && holdsOwnSidebar(state)))) return;
+    const canWrite = canEdit && roleKnown;
     const touched = touchedRef.current;
     touchedRef.current = false;
     const keys = getSheetKeys();
-    const flag = heldKey(documentId);
-    let state = { bookmarks, pageNames };
     let entries = metaEntries(isSidebarMetaKey);
     let shared = readSharedSidebar(entries, keys);
-    const held = readFlag(flag);
-    if (!shared && !(canEdit && (touched || (!held && holdsOwnSidebar(state))))) return;
-    let write = canEdit && (touched || !shared);
-    if (shared && !held) {
-      // First time this browser meets the shared list: what it already held joins it.
-      const own = bringOver(shared, state, deletedBookmarkIds(entries));
-      if (canEdit) {
-        state = { pageNames: own.pageNames, bookmarks: [...shared.bookmarks, ...own.added.map(({ onlyHere, ...bookmark }) => bookmark)] };
-        write = true;
-      } else {
-        state = { pageNames, bookmarks: [...shared.bookmarks, ...own.added.map((bookmark) => ({ ...bookmark, onlyHere: true }))] };
-      }
-    }
+    if (!shared && !(canWrite && (touched || (!held && holdsOwnSidebar(state))))) return;
+    let write = canWrite && (touched || !shared);
+    if (shared) ({ state, write } = joinShared(shared, state, entries, { meet: !held || (touched && !metRef.current), touched, canWrite }));
     // The PDF's outline joins the list once, whoever reads it first.
     let outlineIn = outlineRead && !shared;
-    if (shared && canEdit && outlineRead && entries[SIDEBAR_SHARED_KEY] !== OUTLINE_IN) {
+    if (shared && canWrite && outlineRead && entries[SIDEBAR_SHARED_KEY] !== OUTLINE_IN) {
       const listed = write ? state : shared;
       const outline = outlineToAdd(listed, { bookmarks });
       state = { ...listed, bookmarks: [...outline, ...listed.bookmarks] };
@@ -76,13 +72,14 @@ export function useSharedSidebar({
     setFlag(flag);
     setFlag(ownerKey(localId), documentId);
     activeRef.current = true;
+    metRef.current = roleKnown;
     outlineInRef.current = entries[SIDEBAR_SHARED_KEY] === OUTLINE_IN;
     // A viewer's own bookmarks stay in this browser, beside the shared ones.
-    const next = { pageNames: shared.pageNames, bookmarks: [...shared.bookmarks, ...(canEdit ? [] : state.bookmarks.filter((bookmark) => bookmark.onlyHere))] };
+    const next = { pageNames: shared.pageNames, bookmarks: [...shared.bookmarks, ...(canWrite ? [] : state.bookmarks.filter((bookmark) => bookmark.onlyHere))] };
     if (sameSidebar(next, { bookmarks, pageNames })) return;
     setBookmarks(next.bookmarks);
     setPageNames(next.pageNames);
-  }, [ready, documentId, localId, outlineRead, canEdit, bookmarks, pageNames, pagesView, tick, getSheetKeys, metaEntries, metaSetMany, setBookmarks, setPageNames]);
+  }, [ready, documentId, localId, outlineRead, canEdit, roleKnown, bookmarks, pageNames, pagesView, tick, getSheetKeys, metaEntries, metaSetMany, setBookmarks, setPageNames]);
 
   return { touch, activeRef, outlineInRef };
 }

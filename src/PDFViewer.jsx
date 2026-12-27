@@ -23764,6 +23764,8 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
       console.warn('[page-op-sync] could not move marks drawn on the old pages:', err?.message || err);
     }
   }, [pdfDoc, pdfFile, dropHistoryAfterPageChange, setSurveyMarkers]);
+  // The loaded PDF whose saved page list is on screen (or that has none).
+  const [pageListReadFor, setPageListReadFor] = useState(null);
   // Pages as records: show the page list saved with the document on open,
   // and another window's page changes live (no reload, nothing to wait for).
   useEffect(() => {
@@ -23816,6 +23818,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
       }
     };
     apply(excelSyncMetaGet(PAGE_RECORDS_META_KEY), true);
+    setPageListReadFor(pageViewBaseDoc);
     return subscribeDocumentMeta(PAGE_RECORDS_META_KEY, (value) => apply(value, false));
   }, [pageViewBaseDoc, normalAnnotationHydration, pdfFile?.id, pageRecordsBase, showPageRecords, writePageRecords, resetPageSteps, dropHistoryAfterPageChange, excelSyncMetaGet, subscribeDocumentMeta]);
   useEffect(() => {
@@ -23853,11 +23856,13 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
     const sha = pageRecordsBase() ? pageRecordsRef.current.loadedSha.get(getPageViewBase(pdfDoc)) : null;
     setCommentSheets(commentDocumentId, {
       keys: commentSheetKeys(pageViewRecords(pdfDoc), sha),
-      settled: pagesSettled,
+      // Not before the saved page list shows: an old comment would be tied to
+      // the sheet that had its number in the file, for good.
+      settled: pagesSettled && pageListReadFor === getPageViewBase(pdfDoc),
       canComment: Boolean(canWriteComments),
       canEdit: Boolean(canRestoreFromHistory),
     });
-  }, [commentDocumentId, pdfDoc, pagesSettled, pageRecordsBase, canWriteComments, canRestoreFromHistory]);
+  }, [commentDocumentId, pdfDoc, pagesSettled, pageListReadFor, pageRecordsBase, canWriteComments, canRestoreFromHistory]);
   useEffect(() => () => setCommentSheets(commentDocumentId, null), [commentDocumentId]);
   sharedSidebarRef.current = useSharedSidebar({
     documentId: commentDocumentId,
@@ -23865,6 +23870,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
     outlineRead: hasImportedPdfBookmarks,
     ready: Boolean(pagesSettled && pdfDoc && pdfId),
     canEdit: Boolean(canRestoreFromHistory),
+    roleKnown: Boolean(yjsDocRole || !commentDocumentId || isDeviceDocumentId(commentDocumentId) || (documentOwnerId && user?.id && documentOwnerId === user.id)),
     bookmarks,
     pageNames,
     setBookmarks,
@@ -24604,6 +24610,11 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
           width: pageWidth,
           height: pageHeight
         });
+        // Pack this page and let its picture go before the next one: a space of
+        // large sheets ran out of memory (iPad) holding them all until the save.
+        await pngImage.embed();
+        canvas.width = 0;
+        canvas.height = 0;
       }
 
       const pdfBytes = await exportDoc.save();

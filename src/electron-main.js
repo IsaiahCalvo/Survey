@@ -398,6 +398,12 @@ const EDIT_MENU_ITEMS = Object.freeze([
 
 async function runEditMenuItem(win, { key, shift = false, action }, { fromKeyboard = false } = {}) {
   if (!win || win.isDestroyed()) return;
+  // macOS: the key goes to whatever is typed in, the Save window's name box
+  // too, not only to the page.
+  if (fromKeyboard && process.platform === 'darwin') {
+    Menu.sendActionToFirstResponder(`${action}:`);
+    return;
+  }
   const contents = win.webContents;
   let taken = false;
   // A key press reached the page before it reached the menu (macOS).
