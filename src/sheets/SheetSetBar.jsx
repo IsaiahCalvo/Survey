@@ -66,7 +66,13 @@ export default function SheetSetBar({ sheets, currentId, view = 'single', onView
     const onDown = (event) => {
       if (wrapRef.current && !wrapRef.current.contains(event.target)) close();
     };
-    const onKey = (event) => { if (event.key === 'Escape') { event.stopPropagation(); close(); } };
+    const onKey = (event) => {
+      if (event.key !== 'Escape') return;
+      event.stopPropagation();
+      // The search field goes with the list: the button that opened it takes focus.
+      if (open && wrapRef.current?.contains(document.activeElement)) wrapRef.current.querySelector('[data-sheet-picker-button]')?.focus();
+      close();
+    };
     document.addEventListener('pointerdown', onDown, true);
     document.addEventListener('keydown', onKey, true);
     // A finger opens it to tap a row; only a pointer with a keyboard gets the

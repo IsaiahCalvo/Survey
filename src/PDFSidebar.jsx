@@ -646,7 +646,11 @@ const PDFSidebar = React.forwardRef(({
   ];
 
   const toggleHistoryPanel = useCallback(() => {
+    // The stack's button leaves with the stack and the band's comes (and back):
+    // focus goes with it.
+    const hadFocus = document.activeElement?.closest?.('[data-rail-flip=history]');
     togglePanel('history');
+    if (hadFocus) window.requestAnimationFrame(() => railRootRef.current?.querySelector('[data-rail-flip=history] button')?.focus({ preventScroll: true }));
   }, [togglePanel]);
 
   // The selection bar's Comment button, or a link to a comment, opens the
@@ -1340,7 +1344,7 @@ const PDFSidebar = React.forwardRef(({
                       onSearchResultsChange={onSearchResultsChange}
                       onCurrentMatchIndexChange={onCurrentMatchIndexChange}
                       isActive={activeTab === 'search'}
-                      focusRequestToken={searchFocusRequestToken}
+                      focusRequestToken={isCollapsed ? 0 : searchFocusRequestToken}
                       selectOnFocus={searchSelectOnFocus}
                       mobileMode={mobileMode}
                       onRequestSheetClose={mobileMode ? requestSheetClose : undefined}

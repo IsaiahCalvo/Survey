@@ -486,7 +486,7 @@ export default function PinnedToolsDock({ api, tip, store: suppliedStore, phone 
 
   // --- menus ---------------------------------------------------------------
   const closeMenu = useCallback(() => setMenu(null), []);
-  useMenuFocus(menuRef, Boolean(menu));
+  useMenuFocus(menuRef, Boolean(menu), { opener: menu?.opener || null });
   useEffect(() => {
     if (!menu) return undefined;
     return watchLightPopover({
