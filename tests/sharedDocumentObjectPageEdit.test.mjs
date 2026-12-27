@@ -215,7 +215,7 @@ test('uploads give each new document its own object instead of <user>/<sha>.pdf'
   // Row first, named by its id: the Electron picker and uploadBrowserPdf (the
   // browser file input AND drag-and-drop both go through it).
   assert.equal((source.match(/file_path: ownDocumentObjectPath\(user\.id, newDocId\)/g) || []).length, 2);
-  assert.equal((source.match(/\{ objectPath: resolvedDoc\.file_path \}/g) || []).length, 2);
+  assert.equal((source.match(/\{ objectPath: resolvedDoc\.file_path, opened: \w+ \}/g) || []).length, 2);
   assert.match(source, /handleDroppedFiles[\s\S]*?uploadBrowserPdf\(/, 'drag-and-drop uses the shared upload path');
   // The bulk new-project upload stores at the row id it is about to insert.
   assert.match(source, /\{ objectPath: ownDocumentObjectPath\(user\.id, newDocId\) \}/);
