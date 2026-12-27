@@ -1165,6 +1165,8 @@ export function createKeyboardViewportController(options = {}) {
       }
     }
     if (!holder || holder.closest?.('[data-mobile-sheet]')) return null;
+    // A comment's card keeps itself above the keyboard, beside its pin.
+    if (field.closest?.('[data-pin-card], [data-pin-composer]')) return null;
     const height = holder.getBoundingClientRect().height;
     if (!(height > 0) || height > (Number(win.innerHeight) || 0) * LIFT_MAX_SHARE) return null;
     // Something else already places it with `translate` (not ours): leave it.
@@ -1231,15 +1233,24 @@ export function createKeyboardViewportController(options = {}) {
     animateLift(holder, -lift);
   };
 
+  // PHONE: a window in the middle of the screen (Share, New hyperlink) is no
+  // bottom sheet, so nothing raised it: the guest link's password and the
+  // "Create" button sat under the keys (KAL-1018). It takes the desktop
+  // layout's room and lift.
+  const inPhoneWindow = (field) => Boolean(field.closest?.('[role="dialog"], [role="alertdialog"]'))
+    && !field.closest('[data-mobile-sheet]');
+
   const reveal = () => {
     revealFrame = 0;
     if (disposed) return;
     const field = activeEditable();
     if (!field || !(inset > 0)) return;
     applyRooms(inset);
-    if (desktop) applyFieldRooms(field, inset);
+    const raises = desktop || inPhoneWindow(field);
+    if (raises) applyFieldRooms(field, inset);
     revealAboveKeyboard(field, { win, inset, animate: true });
-    if (desktop) liftHolders(field);
+    if (raises) liftHolders(field);
+    else dropLifts();
   };
   const scheduleReveal = () => {
     if (revealFrame || disposed) return;

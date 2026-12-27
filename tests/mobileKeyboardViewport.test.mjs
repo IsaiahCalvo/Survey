@@ -318,13 +318,13 @@ test('only the bottom sheets spend the keyboard inset; browse panels get scroll 
   );
   // No browse-panel padding rule any more: the sheet's box never changes.
   assert.doesNotMatch(MOBILE_VIEWER_CSS_SOURCE, /\[data-sheet-keyboard='pad'\] \{/);
-  const roomRule = /\[data-mobile-sheet\] \[data-keyboard-room\]::after \{([^}]*)\}/.exec(MOBILE_VIEWER_CSS_SOURCE);
+  const roomRule = /:is\(\[data-mobile-sheet\], \[role='dialog'\], \[role='alertdialog'\]\) \[data-keyboard-room\]::after \{([^}]*)\}/.exec(MOBILE_VIEWER_CSS_SOURCE);
   assert.ok(roomRule, 'a list in a browse panel gets room at its end');
   assert.match(roomRule[1], /content: '';/);
   assert.match(roomRule[1], /height: var\(--keyboard-room, 0px\);/);
   assert.match(roomRule[1], /flex: none;/);
   // ...and a list sized by its content keeps its height instead of growing.
-  assert.match(MOBILE_VIEWER_CSS_SOURCE, /\[data-mobile-sheet\] \[data-keyboard-room\] \{\s*max-height: var\(--keyboard-room-hold, none\) !important;/);
+  assert.match(MOBILE_VIEWER_CSS_SOURCE, /:is\(\[data-mobile-sheet\], \[role='dialog'\], \[role='alertdialog'\]\) \[data-keyboard-room\] \{\s*max-height: var\(--keyboard-room-hold, none\) !important;/);
   const liftRule = /html\[data-keyboard-open='true'\] \[data-mobile-sheet\]:not\(\[data-sheet-keyboard='pad'\]\) \{([^}]*)\}/.exec(MOBILE_VIEWER_CSS_SOURCE);
   assert.ok(liftRule, 'the one-height sheets lift onto the keyboard');
   // A sheet stands on the dock at rest, so with the keyboard up it stands on

@@ -53,6 +53,7 @@ import {
 } from '../../utils/pagePins.js';
 import { PinFace, PIN_MOVE_EVENT } from './PagePinsLayer.jsx';
 import { PinKindGlyph, PinSendGlyph } from './PinGlyphs.jsx';
+import { keyboardClockValue } from '../../mobile/keyboardViewport.js';
 import { failureWords } from '../../utils/failureWords.js';
 
 const GUTTER = 12;
@@ -64,7 +65,10 @@ const chromeRects = (selector) => Array.from(document.querySelectorAll(selector)
 function roomBottom() {
   const dockTops = chromeRects('.mobile-pdf-dock').map((rect) => rect.top);
   const view = window.visualViewport;
-  return Math.min(window.innerHeight, ...dockTops, view ? view.offsetTop + view.height : Infinity);
+  // The card rides on the keyboard's edge; it used to jump there in one frame (KAL-1018).
+  const covered = keyboardClockValue(performance.now());
+  const keys = covered !== null ? window.innerHeight - covered : view ? view.offsetTop + view.height : Infinity;
+  return Math.min(window.innerHeight, ...dockTops, keys);
 }
 /** A small menu under `button`, or over it when there is no room below (rows are 44px on a phone). */
 const menuSide = (button, rows) => (button.getBoundingClientRect().bottom + rows * 44 + 14 > roomBottom()

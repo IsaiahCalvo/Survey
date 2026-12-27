@@ -105,7 +105,8 @@ export default function GuestLinksSection({ client, documentId, onLiveCount }) {
         <span className="guest-links__title">Guest links</span>
         <span className="guest-links__hint">No account needed. Guests see this document only and cannot add files.</span>
       </div>
-      <div className="guest-links__make">
+      {/* On a phone the keyboard leaves Make link in sight, not only the password. */}
+      <div className="guest-links__make" data-keyboard-reveal-target="">
         <span className="guest-links__pick" data-guest-role><ValueSelect size="sm" label="Guests" value={role} options={ROLE_OPTIONS} onChange={setRole} /></span>
         <span className="guest-links__pick" data-guest-duration><ValueSelect size="sm" label="Link works" value={expiresIn} options={DURATION_OPTIONS} onChange={setExpiresIn} /></span>
         <input

@@ -25,6 +25,7 @@ import {
 import { personLabel } from '../../services/markComments.js';
 import { presenceInitials } from '../presenceIdentity.js';
 import { USER_INITIALS_INK, userColorFill } from '../../utils/userColors.js';
+import { swallowRestOfTap } from '../../utils/restOfTap.js';
 
 export const PIN_MOVE_EVENT = 'survey:page-pin-move';
 const DRAG_SLOP = 4;
@@ -174,6 +175,8 @@ export default function PagePinsLayer({ documentId, pageNumber, pageWidth, pageH
     e.stopPropagation();
     const point = pointAt(e.clientX, e.clientY);
     if (!point) return;
+    // The composer opens now; the tap's own click must not land on it.
+    swallowRestOfTap(e.nativeEvent);
     const { kind } = getPagePinsState();
     setPagePinsState({ draft: { pageNumber, x: point.x, y: point.y, kind }, openId: null });
   }, [armed, pageNumber, pointAt]);

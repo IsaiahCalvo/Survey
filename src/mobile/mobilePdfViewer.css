@@ -3570,11 +3570,11 @@ html:has(.mobile-pdf-properties--survey) .mobile-survey-sheet {
    A list sized by its content (the Survey list) would grow by the room
    instead of scrolling into it, so it is held at the height it had
    (--keyboard-room-hold) for as long as the room is there. */
-[data-mobile-sheet] [data-keyboard-room] {
+:is([data-mobile-sheet], [role='dialog'], [role='alertdialog']) [data-keyboard-room] {
   max-height: var(--keyboard-room-hold, none) !important;
 }
 
-[data-mobile-sheet] [data-keyboard-room]::after {
+:is([data-mobile-sheet], [role='dialog'], [role='alertdialog']) [data-keyboard-room]::after {
   content: '';
   display: block;
   flex: none;
