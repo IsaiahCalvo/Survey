@@ -32,8 +32,9 @@ appId: host.exp.Exponent
       - extendedWaitUntil:
           visible: "Share or export"
           timeout: 180000
+# A slow Mac took over a minute here on the first open (Dec 27).
 - extendedWaitUntil:
     notVisible: "Opening .*"
-    timeout: 60000
+    timeout: 180000
 - waitForAnimationToEnd:
     timeout: 3000
