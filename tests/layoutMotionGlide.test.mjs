@@ -70,6 +70,13 @@ test('every foot control is marked for the glide, in both footers', () => {
   assert.match(src, /<RailFootFlip watch=\{isCollapsed\}/);
 });
 
+test('the rail buttons over the foot hold still while a panel is open', () => {
+  const src = read('../src/PDFSidebar.jsx');
+  assert.match(src, /showFooter && !isCollapsed \? 'calc\(8px \+ var\(--rail-foot-hold, 40px\)\)' : '8px'/);
+  // Your picture sits 8px over the rail's foot in the stack, as in the band.
+  assert.match(src, /padding: '10px 6px 8px'/);
+});
+
 test('the save dot on your picture leaves the face centre free for the people list', () => {
   // Dec 8 CI: a 20px dot target covered the face's centre, so a click on your
   // picture opened the save details instead of the people list (Spotlight E2E).

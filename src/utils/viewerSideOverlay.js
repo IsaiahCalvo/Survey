@@ -196,8 +196,8 @@ export function shouldAutoRefit(last, next, tolerance = 0.5) {
  * panels with no re-fit). Only asked while the view is still the last fit
  * (no zoom since). Re-fits when:
  *   - the page now runs under a panel (outside the band), or
- *   - the band grew back after a re-fit this rule made, so the page returns
- *     to its full fitted size when the panel closes.
+ *   - the band grew back after a fit made beside an open panel, so the page
+ *     returns to its full fitted size when the panel closes.
  * A page that still sits clear of the panels never moves, as before.
  */
 export function shouldRefitForBand({

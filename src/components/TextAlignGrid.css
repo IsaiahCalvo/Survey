@@ -1,0 +1,115 @@
+/* The one text alignment control (components/TextAlignGrid.jsx, KAL-1024).
+   Survey holds this file; Walkthru carries it byte for byte and Plot draws the
+   same class names. An app maps its own colours through the --text-align-*
+   names; the fallbacks are Survey's. */
+
+.text-align-glyph {
+  display: block;
+  flex: none;
+  overflow: visible;
+}
+
+.text-align-glyph__dot {
+  fill: currentColor;
+  transform: scale(0.5);
+  transform-box: fill-box;
+  transform-origin: center;
+  transition:
+    transform var(--motion-state, 150ms) var(--ease-out, cubic-bezier(0.33, 1, 0.68, 1)),
+    fill var(--motion-state, 150ms) var(--ease-out, cubic-bezier(0.33, 1, 0.68, 1));
+}
+
+.text-align-glyph__dot.is-current {
+  fill: var(--text-align-accent, var(--accent));
+  transform: none;
+}
+
+.text-align-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 26px);
+  grid-auto-rows: 26px;
+  gap: 4px;
+}
+
+.text-align-grid__cell {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--text-align-dot, var(--text-3));
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: background-color var(--motion-state, 150ms) var(--ease-out, cubic-bezier(0.33, 1, 0.68, 1));
+}
+
+.text-align-grid__dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: currentColor;
+  transform: scale(0.625);
+  transition:
+    transform var(--motion-state, 150ms) var(--ease-out, cubic-bezier(0.33, 1, 0.68, 1)),
+    background-color var(--motion-state, 150ms) var(--ease-out, cubic-bezier(0.33, 1, 0.68, 1));
+  pointer-events: none;
+}
+
+.text-align-grid__cell[aria-checked='true'] {
+  background: var(--text-align-selected, var(--surface-3));
+  cursor: default;
+}
+
+.text-align-grid__cell[aria-checked='true'] .text-align-grid__dot {
+  background: var(--text-align-accent, var(--accent));
+  transform: none;
+}
+
+@media (hover: hover) {
+  .text-align-grid__cell:not([aria-checked='true'], [aria-disabled='true']):hover {
+    background: var(--text-align-hover, var(--hover));
+    color: var(--text-align-dot-strong, var(--text-1));
+  }
+}
+
+.text-align-grid__cell:not([aria-disabled='true']):active {
+  background: var(--text-align-pressed, var(--pressed));
+  transition-duration: 0ms;
+}
+
+.text-align-grid__cell:focus-visible {
+  outline: 2px solid var(--text-align-focus, var(--focus));
+  outline-offset: -2px;
+}
+
+/* A box that hugs its words: the rows that would do nothing. */
+.text-align-grid__cell[aria-disabled='true'] {
+  color: var(--text-align-dot-off, var(--text-disabled));
+  cursor: not-allowed;
+}
+
+.text-align-grid__cell[aria-disabled='true'] .text-align-grid__dot {
+  transform: scale(0.375);
+}
+
+/* A finger needs more room. */
+@media (pointer: coarse) {
+  .text-align-grid {
+    grid-template-columns: repeat(3, 40px);
+    grid-auto-rows: 40px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .text-align-glyph__dot,
+  .text-align-grid__cell,
+  .text-align-grid__dot {
+    transition: none;
+  }
+}

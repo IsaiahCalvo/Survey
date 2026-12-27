@@ -12,6 +12,7 @@ import {
   widestSubtoolsWidth,
   EDGE_CLEARANCE,
 } from '../utils/responsiveToolbar.js';
+import { isInTabBehind } from '../utils/tabBehind.js';
 import { getViewerSideOccluders, subscribeViewerSideOccluders } from '../utils/viewerSideOverlay.js';
 import { isFeatureOn } from '../featureFlags.js';
 
@@ -180,7 +181,7 @@ function usableRowSpan(rowRect) {
   let left = 0;
   let right = rowRect.width;
   for (const panel of getViewerSideOccluders()) {
-    if (!panel?.isConnected || panel.getAttribute?.('data-viewer-occluder') !== 'side') continue;
+    if (!panel?.isConnected || isInTabBehind(panel) || panel.getAttribute?.('data-viewer-occluder') !== 'side') continue;
     const r = panel.getBoundingClientRect();
     if (!(r.width > 1) || r.bottom <= rowRect.top + 1 || r.top >= rowRect.bottom - 1) continue;
     const pl = r.left - rowRect.left;
@@ -380,8 +381,7 @@ export default function useResponsiveToolbar({ hostRef, formatRowRef, enabled, o
         // narrow row (or beside an open side panel) instead of running under
         // the rail. The step depends only on the room, never on the bar's own
         // width, so it cannot flip back and forth.
-        const verticalAlign = textBar.getAttribute('data-text-row-valign') !== 'false';
-        const textRowStep = planTextRowStep(span.right - span.left, { verticalAlign }).step;
+        const textRowStep = planTextRowStep(span.right - span.left).step;
         // Centred on the width drawn now while the step is unchanged (exact);
         // on a step change, on the new step's known width — the next pass,
         // after it is drawn, measures it.
@@ -390,7 +390,7 @@ export default function useResponsiveToolbar({ hostRef, formatRowRef, enabled, o
           usableLeft: span.left,
           usableRight: span.right,
           centre: hostRect.left + top.clusterLeft + clusterRect.width / 2 - rowRect.left,
-          width: textRowStep === current.textRowStep ? drawnWidth : textRowWidth(textRowStep, { verticalAlign }),
+          width: textRowStep === current.textRowStep ? drawnWidth : textRowWidth(textRowStep),
           caption: textRowStep !== 'no-caption',
         });
         format.textRowStep = textRowStep;

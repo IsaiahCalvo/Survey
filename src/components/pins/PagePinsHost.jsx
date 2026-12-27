@@ -52,11 +52,13 @@ import {
   PIN_INK,
 } from '../../utils/pagePins.js';
 import { PinFace, PIN_MOVE_EVENT } from './PagePinsLayer.jsx';
+import { useOutsideClose } from './PinControls.jsx';
 import { PinKindGlyph, PinSendGlyph } from './PinGlyphs.jsx';
 import { keyboardClockValue } from '../../mobile/keyboardViewport.js';
 import { failureWords } from '../../utils/failureWords.js';
 
 const GUTTER = 12;
+const CARD_LAYER = ':is([data-pin-card], [data-pin-composer]) :is([role="menu"], [role="listbox"])';
 
 const chromeRects = (selector) => Array.from(document.querySelectorAll(selector), (el) => el.getBoundingClientRect())
   .filter((rect) => rect.width > 0 && rect.height > 0 && rect.right > 0 && rect.left < window.innerWidth);
@@ -277,9 +279,11 @@ function PinTextBox({ people, placeholder, initial = '', initialMentions = [], e
 
 function StatusPill({ kind, status, onChange, disabled = false }) {
   const [open, setOpen] = useState(null); // the side it opens to
+  const listRef = useRef(null);
+  useOutsideClose(open, setOpen, [listRef]);
   const color = pinStatusColor(kind, status);
   return (
-    <span style={{ position: 'relative', display: 'inline-flex' }}>
+    <span ref={listRef} style={{ position: 'relative', display: 'inline-flex' }}>
       <button
         type="button"
         data-pin-status-pill={status}
@@ -477,6 +481,8 @@ function PinCard({ coarse, pin, replies, people, userId, canWrite, panelOn, docu
   const tip = useTooltip();
   const [pos, cardRef] = useBesideAnchor(pin.id, 360, true);
   const [menuOpen, setMenuOpen] = useState(null); // the side it opens to
+  const menuRef = useRef(null);
+  useOutsideClose(menuOpen, setMenuOpen, [menuRef]);
   const [editing, setEditing] = useState(false);
   const editRef = useRef(null);
   const author = people.find((p) => p.id === pin.authorId);
@@ -523,7 +529,7 @@ function PinCard({ coarse, pin, replies, people, userId, canWrite, panelOn, docu
         <span style={{ fontWeight: 600 }}>{pin.authorId ? personLabel(author) : 'Former member'}{mine ? ' (you)' : ''}</span>
         <span style={{ color: 'var(--text-3)', fontSize: 12 }}>{timeLabel(pin.createdAt)}{pin.comment?.editedAt ? ' · edited' : ''}</span>
         <span style={{ flex: 1 }} />
-        <span style={{ position: 'relative' }}>
+        <span ref={menuRef} style={{ position: 'relative' }}>
           <button type="button" style={iconBtn} aria-label="More" aria-haspopup="menu" aria-expanded={Boolean(menuOpen)} data-pin-card-menu="true" {...tip('More', 'below')} onClick={(e) => { const side = menuSide(e.currentTarget, 4); setMenuOpen((o) => (o ? null : side)); }}>⋮</button>
           {menuOpen && (
             <div role="menu" style={{ ...cardStyle(150), position: 'absolute', right: 0, ...menuOpen, padding: 4 }}>
@@ -653,6 +659,8 @@ export default function PagePinsHost({
     const onKey = (event) => {
       if (isTypingTarget(event.target)) return;
       if (event.key === 'Escape') {
+        // A menu open in the card takes this Escape; the card stays (R5).
+        if (document.querySelector(CARD_LAYER)) return;
         const s = getPagePinsState();
         if (s.openId || s.draft) {
           event.preventDefault();

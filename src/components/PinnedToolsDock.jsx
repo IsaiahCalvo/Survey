@@ -324,7 +324,12 @@ export default function PinnedToolsDock({ api, tip, store: suppliedStore, phone 
         event.target?.matches?.('[data-pin-search="true"]')
         || document.activeElement?.matches?.('[data-pin-search="true"]'),
       );
-      if (!inSearch && (isTypingTarget(event.target) || isTypingTarget(document.activeElement))) return;
+      if (!inSearch && (isTypingTarget(event.target) || isTypingTarget(document.activeElement))) {
+        // Not the browser's either: Ctrl+K there jumps out to the address bar.
+        // On a Mac Ctrl+K cuts to the end of the line, so that one stays.
+        if (event.metaKey || !/Mac/.test(navigator.platform)) event.preventDefault();
+        return;
+      }
       event.preventDefault();
       event.stopPropagation();
       if (menuKindRef.current === 'add') {

@@ -1120,7 +1120,8 @@ function drawText(context, object) {
   const lineHeightPx = fontSize * (toNumber(object.lineHeight, 1.16) || 1.16) * 1.13;
   const blockHeight = lines.length * lineHeightPx;
   const verticalAlign = object.verticalAlign || 'top';
-  const freeSpace = Math.max(0, innerDisplayHeight - blockHeight);
+  // The descender strip is not free space (plainTextRowStyle).
+  const freeSpace = Math.max(0, innerHeight - blockHeight);
   const blockTop = pad + (verticalAlign === 'middle' ? freeSpace / 2 : verticalAlign === 'bottom' ? freeSpace : 0);
 
   const textAlign = object.textAlign || 'left';
@@ -1813,7 +1814,11 @@ function drawCallout(context, callout, pageWidth, pageHeight, displayScale = 1) 
     const maxLines = Math.max(1, Math.floor(availableHeight / lineHeightPx));
     const paintedLines = lines.slice(0, maxLines);
     const blockHeight = paintedLines.length * lineHeightPx;
-    const startY = textBox.y + Math.max(0, (availableHeight - blockHeight) / 2);
+    // Same places as calloutTextRowStyle; no value is the middle.
+    const spare = Math.max(0, availableHeight - blockHeight);
+    const edge = Math.min(TEXT_PADDING, spare / 2);
+    const row = callout.style?.verticalAlign;
+    const startY = textBox.y + (row === 'top' ? edge : row === 'bottom' ? spare - edge : spare / 2);
     const textAlign = callout.style?.textAlign || 'left';
     context.textAlign = textAlign === 'center' ? 'center' : textAlign === 'right' ? 'right' : 'left';
     const anchorX = textAlign === 'center' ? textBox.x + textBox.width / 2

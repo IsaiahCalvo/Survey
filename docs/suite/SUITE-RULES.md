@@ -580,6 +580,7 @@ first, in all three repos.
 | Library of saved marks (KAL-1001) | Left rail, after Layers | Built | Built, with no Project tab. Text highlights and links can't be saved. | Blocks and Typicals do that job |
 | Fill in a PDF's form fields (KAL-1001) | On the page itself | Built | Built. Page thumbnails, share links and the phone app don't show what was typed yet. | None: a Plot page is not a PDF form |
 | Template page: lined, grid, dots (KAL-1001) | A page's menu in the Pages panel: "Template page below" | Built | Built. The phone app shows the page without its lines. | None: a new Plot page is a sheet with its title block |
+| Text alignment, across and up and down (KAL-1024) | One button with nine dots, in the bar over a picked Text box or Callout, while you type, and in the text tool's settings. It opens a card of nine spots. On a phone: two rows, Align and Vertical. | Built (`TextAlignGrid.jsx`, the source) | Built: Survey's own card | Built (`src/shell/text-align-card.ts`), and in the Properties panel |
 
 ### The sizes of the bars and rails
 
@@ -616,6 +617,22 @@ file. A new shared size is added here first.
   only History goes to the panel's right end.
 - Undo and Redo draw at 14px: their arrowheads are solid, so they look level
   with the 16px icons.
+
+### The bar over a picked mark
+
+Its icons are 16px and its line samples 18px (18 and 20 under a finger), and
+the bar is 36px tall.
+
+### Text alignment
+
+- A Text box with no saved choice starts at the top left. A new
+  Callout's words start in the middle. Walkthru's and Plot's older Callouts
+  with no saved choice stay at the top, where they have always been drawn.
+- Words at the top or the bottom keep 6 from the border, as at the sides. In a
+  box too snug for that, the gap is even above and below.
+- A box that fits its words has nowhere to move them, so the card dims the
+  other two rows. A pick is one undo step and never changes the box's size.
+- The screen, the typing box, the print and the exported PDF agree.
 
 ### Icons come from one file
 
@@ -704,6 +721,7 @@ same round. Survey's icon wins unless another app's is clearly better.
 | Share (with Export) | Lucide `share-2`: three dots joined by two lines | Nightly | Built | `share` in `src/shell/icons.ts` |
 | Expand menu: open the picked thing's full panel on the right | A box with a column of three short lines on its right. The word is "Expand menu" | `expandMenu` in `src/Icons.jsx`, on the selection quick bar and the marker tap card | `ExpandMenuIcon` in `popup-header.tsx`, on the Node pop-up (opens the Node's side panel) | `expandMenu` in `src/shell/icons.ts`, at the end of the selection bar while the panel is shut. The strip's Properties button is `panelRight` |
 | Toolbars | A window with its bar at the top | `ToolbarsGlyph` in `src/components/ToolbarsMenu.jsx` | Survey's own | `toolbars` in `src/shell/icons.ts` |
+| Text alignment | Nine dots, with the spot in force in the accent (none when the picked marks differ) | `TextAlignGlyph` in `src/components/TextAlignGrid.jsx` | Survey's own | `src/shell/text-align-card.ts` |
 | Pages | An open book | `pages` in `src/Icons.jsx` | Survey's own | `pages` in `src/shell/icons.ts` |
 | Get the desktop app | Lucide `monitor-down`: a screen with an arrow down | `monitorDown` in `src/Icons.jsx` | `monitorDown` in `home-icons.tsx` | `sMonitorDown` in `src/shell/icons.ts` |
 | Send to Survey, Send to Walkthru, Send to Plot | The app it goes to: Lucide `clipboard-check` (Survey), `footprints` (Walkthru), `drafting-compass` (Plot) | Words only where its menus show no icons | `walkthrough-card-menu.tsx` (Home card menu), `share-menu-icons.tsx` (Share menu) | To change: Send to Survey and Send to Walkthru in `src/shell/head-menus.ts` still use `share` |

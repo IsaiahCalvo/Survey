@@ -355,10 +355,3 @@ export function stepFontSize(size, dir) {
   if (dir > 0) return list.find((v) => v > n + 0.01) ?? list[list.length - 1];
   return [...list].reverse().find((v) => v < n - 0.01) ?? list[0];
 }
-
-/** Align goes left, centre, right, then left again. */
-export function nextTextAlign(value) {
-  if (value === 'center') return 'right';
-  if (value === 'right') return 'left';
-  return 'center';
-}

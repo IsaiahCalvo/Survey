@@ -223,6 +223,9 @@ import {
   patchCanReflowText,
   readCalloutTextStyle,
   readTextboxTextStyle,
+  calloutCanMoveUpDown,
+  groupTextAlignState,
+  textboxCanMoveUpDown,
   placeCalloutEditBox,
   refitCalloutToText,
   refitTextboxToText,
@@ -3727,7 +3730,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
       textAlign: 'left',
       verticalAlign: 'top',
     };
-    return { text: { ...base, fontColor: NEW_TEXT_BOX_FONT_COLOR, bold: false }, callout: base };
+    return { text: { ...base, fontColor: NEW_TEXT_BOX_FONT_COLOR, bold: false }, callout: { ...base, verticalAlign: 'middle' } };
   });
   const textStyleTool = activeTool === 'callout' ? 'callout' : 'text';
   const textStyleDefaults = textStyleDefaultsByTool[textStyleTool];
@@ -3985,7 +3988,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
         ? { ...(current.data || {}), ...patch.data }
         : current.data,
     };
-    const nextObj = typeof refit === 'function' ? (refit(mergedObj) || mergedObj) : mergedObj;
+    const nextObj = typeof refit === 'function' ? (refit(mergedObj, current) || mergedObj) : mergedObj;
     const nextPage = {
       ...pageJSON,
       objects: pageJSON.objects.map((o, i) => (i === currentIndex ? nextObj : o)),
@@ -5208,12 +5211,14 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
       ...annotationMembers.map(({ annotation }) => annotation),
       ...calloutMembers.map((callout) => callout.style),
     ];
+    // The height too: a resized callout may now have room to align in.
+    const calloutBoxes = calloutMembers.map((callout) => `${callout.id}:${callout.textBoxHeight}`).join(',');
     const cached = restyleGroupCacheRef.current;
     if (cached
       && cached.selection === annotationSelection
       && cached.objects.length === memberObjects.length
       && cached.objects.every((object, index) => object === memberObjects[index])
-      && cached.calloutIds.join(',') === calloutMembers.map((callout) => callout.id).join(',')) {
+      && cached.calloutBoxes === calloutBoxes) {
       return cached.result;
     }
     const summary = summarizeSelectionRestyle([
@@ -5226,9 +5231,19 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
     const firstTextStyle = firstTextBox
       ? readTextboxTextStyle(firstTextBox.annotation)
       : (calloutMembers[0] ? readCalloutTextStyle(calloutMembers[0]) : null);
+    const textBoxes = annotationMembers.map(({ annotation }) => annotation).filter(isFormattableTextObject);
+    const textAlignState = firstTextStyle ? groupTextAlignState(
+      [...textBoxes.map(readTextboxTextStyle), ...calloutMembers.map(readCalloutTextStyle)],
+      [
+        ...textBoxes.map((box) => () => textboxCanMoveUpDown(box)),
+        ...calloutMembers.map((callout) => () => calloutCanMoveUpDown(
+          callout, pageSizes?.[callout.pageNumber] || pageSizes?.[String(callout.pageNumber)],
+        )),
+      ],
+    ) : null;
     const result = summary ? {
       summary,
-      firstTextStyle,
+      firstTextStyle: firstTextStyle && { ...firstTextStyle, ...textAlignState },
       annotationSelection,
       // The picked page marks themselves (callouts aside), for the per-tool
       // group controls: hatch pattern, Measurement, pen type.
@@ -5239,11 +5254,11 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
     restyleGroupCacheRef.current = {
       selection: annotationSelection,
       objects: memberObjects,
-      calloutIds: calloutMembers.map((callout) => callout.id),
+      calloutBoxes,
       result,
     };
     return result;
-  }, [pickBarTool, selectedToolbarIndices, annotationsByPage, selectedCalloutIds, callouts]);
+  }, [pickBarTool, selectedToolbarIndices, annotationsByPage, selectedCalloutIds, callouts, pageSizes]);
   const restyleGroupRef = useRef(restyleGroup);
   restyleGroupRef.current = restyleGroup;
 
@@ -9993,7 +10008,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
               if (!patch) return;
               let nextObj = { ...annotation, ...patch };
               if (patchCanReflowText('textbox', patch)) {
-                nextObj = refitTextboxToText(nextObj, measureTextLayoutHeight) || nextObj;
+                nextObj = refitTextboxToText(nextObj, measureTextLayoutHeight, { before: annotation }) || nextObj;
               }
               if (!objects) objects = pageJSON.objects.slice();
               objects[index] = nextObj;
@@ -10042,7 +10057,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
           : null);
       } else {
         handlePatchSelectedAnnotation(write.patch, write.reflows
-          ? (annotation) => refitTextboxToText(annotation, measureTextLayoutHeight)
+          ? (annotation, before) => refitTextboxToText(annotation, measureTextLayoutHeight, { before })
           : null);
       }
     });
@@ -14048,6 +14063,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
           underline: textStyleDefaultsByTool.callout.underline,
           strikethrough: textStyleDefaultsByTool.callout.strike,
           textAlign: textStyleDefaultsByTool.callout.textAlign,
+          verticalAlign: textStyleDefaultsByTool.callout.verticalAlign,
         } : {}),
       },
     };
@@ -28079,7 +28095,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
         }
         const occluders = Array.from(document.querySelectorAll('[data-viewer-occluder]'))
           // A sheet that is closing because you picked a result no longer counts.
-          .filter((node) => !(dismissingSheet && node.getAttribute('data-viewer-occluder') === 'sheet'))
+          .filter((node) => !isInTabBehind(node) && !(dismissingSheet && node.getAttribute('data-viewer-occluder') === 'sheet'))
           .map((node) => node.getBoundingClientRect());
         return resolveViewerOcclusionInsets(container.getBoundingClientRect(), occluders);
       };
@@ -29328,7 +29344,13 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
         ? {
           kind: 'callout',
           key: `callout:${selectedToolbarCallout.id}`,
-          style: readCalloutTextStyle(selectedToolbarCallout.callout),
+          style: {
+            ...readCalloutTextStyle(selectedToolbarCallout.callout),
+            canMoveUpDown: calloutCanMoveUpDown(
+              selectedToolbarCallout.callout,
+              pageSizes?.[selectedToolbarCallout.callout.pageNumber] || pageSizes?.[String(selectedToolbarCallout.callout.pageNumber)],
+            ),
+          },
         }
         : (isFormattableTextObject(selectedAnnot)
           ? {
@@ -29341,7 +29363,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
               ? `textbox:${getAnnotationRenderIdentity(selectedAnnot).annotationId}`
               : selectedTextboxPlaceKey,
             aliasKey: selectedAnnotationId ? null : selectedTextboxPlaceKey,
-            style: readTextboxTextStyle(selectedAnnot),
+            style: { ...readTextboxTextStyle(selectedAnnot), canMoveUpDown: textboxCanMoveUpDown(selectedAnnot) },
           }
           : null)))
       : null;
@@ -29528,13 +29550,6 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
       // settings each time a different one is picked (owner 2026-10-26).
       textFormatTargetKey: selectedTextTarget?.key ?? null,
       onTextStyleDefaultsChange: handleTextStyleSourceChange,
-      // Review 2026-09-23: callout text is always vertically centred (the
-      // renderer and the editor ignore verticalAlign), so the top / middle /
-      // bottom controls are hidden whenever a callout is what the bar edits -
-      // picked, being typed in, or the armed tool's defaults.
-      textVerticalAlignSupported: richTextEditor
-        ? richTextEditor.state?.supportsVerticalAlign !== false
-        : !(selectedTextTarget ? selectedTextTarget.kind === 'callout' : contextTool === 'callout'),
       lineBorderStyle,
       setLineBorderStyle: handleLineBorderStyleChange,
       // UX 2026-09-09: the Style picker offers "Cloud" (and, once picked, the
@@ -34246,7 +34261,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
         const container = containerRef.current;
         if (!container) return;
         const occluders = Array.from(document.querySelectorAll('[data-viewer-occluder], .mobile-pdf-tools, .mobile-pdf-properties'))
-          .filter((node) => node.getClientRects().length > 0)
+          .filter((node) => !isInTabBehind(node) && node.getClientRects().length > 0)
           .map((node) => node.getBoundingClientRect());
         const insets = resolveViewerOcclusionInsets(container.getBoundingClientRect(), occluders);
         debugMark('survey_locate_phone', { pageNumber, annotationId, insets });
@@ -37195,7 +37210,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
           return { ok: false, reason: 'not-a-text-note' };
         }
         if (!canModify({ annotation: obj, viewerId, documentOwnerId: ownerId })) return { ok: false, reason: 'not-allowed' };
-        const next = refitTextboxToText({ ...obj, text: String(text) }, measureTextLayoutHeight) || { ...obj, text: String(text) };
+        const next = refitTextboxToText({ ...obj, text: String(text) }, measureTextLayoutHeight, { before: obj }) || { ...obj, text: String(text) };
         const pageJson = getAnnotationsByPage()[page] || { objects: [] };
         const objects = [...(pageJson.objects || [])];
         objects[index] = next;
@@ -37261,7 +37276,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
           if (hasText) {
             next.text = String(text);
             if (size) {
-              const fitted = refitCalloutToText(next, size, measureTextLayoutHeight);
+              const fitted = refitCalloutToText(next, size, measureTextLayoutHeight, { before: c });
               if (fitted) {
                 next.textBoxWidth = fitted.textBoxWidth;
                 next.textBoxHeight = fitted.textBoxHeight;

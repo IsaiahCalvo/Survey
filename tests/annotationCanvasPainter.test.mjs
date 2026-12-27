@@ -1060,7 +1060,7 @@ test('text block paint offset snaps to integer page units like Blink foreignObje
     left: 0,
     top: 0,
     width: 200,
-    height: 50,
+    height: 57,
     text: 'Hi\nYo',
     fontSize,
     fontFamily: 'SnapProbeFont',
@@ -1070,9 +1070,10 @@ test('text block paint offset snaps to integer page units like Blink foreignObje
 
   const lineHeightPx = fontSize * 1.16 * 1.13; // 20.9728
   const baselineInLine = lineHeightPx / 2 + (15 - 4) / 2;
-  // verticalAlign middle: blockTop = pad + freeSpace/2 = 6.8272 (fractional).
-  const innerDisplayHeight = (50 - 12) + fontSize * 0.35;
-  const blockTop = 6 + Math.max(0, innerDisplayHeight - 2 * lineHeightPx) / 2;
+  // verticalAlign middle: blockTop = pad + freeSpace/2 = 7.5272 (fractional).
+  // KAL-1024: the 0.35em strip for descenders is not free space, so the gaps
+  // above and below the words come out even.
+  const blockTop = 6 + Math.max(0, (57 - 12) - 2 * lineHeightPx) / 2;
   assert.notEqual(Math.round(blockTop), blockTop);
   assert.equal(fillTexts.length, 2);
   assert.ok(Math.abs(fillTexts[0][2] - (Math.round(blockTop) + baselineInLine)) < 1e-9);
@@ -1117,8 +1118,7 @@ test('legacy middle-anchor fallback keeps the unsnapped block top', () => {
   });
 
   const lineHeightPx = fontSize * 1.16 * 1.13;
-  const innerDisplayHeight = (50 - 12) + fontSize * 0.35;
-  const blockTop = 6 + Math.max(0, innerDisplayHeight - lineHeightPx) / 2;
+  const blockTop = 6 + Math.max(0, (50 - 12) - lineHeightPx) / 2;
   assert.equal(fillTexts.length, 1);
   const [, , glyphY, textBaseline] = fillTexts[0];
   assert.equal(textBaseline, 'middle');
