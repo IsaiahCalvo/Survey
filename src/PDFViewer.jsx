@@ -24332,7 +24332,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
       // UX (KAL-445): rendering the pages takes real time on a big space, so say
       // the export has started. Silence here is what made the old bug read as a
       // frozen app rather than a slow one.
-      showToast('Preparing the space PDF…', 'info');
+      showToast('Preparing the space PDF…', 'info', { id: 'space-pdf-export', duration: Infinity });
 
       // PERF (KAL-384): pdf-lib loads on demand here — exporting a space to PDF
       // is the first moment the user actually needs the PDF writer.
@@ -24344,12 +24344,15 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
         if (!pageNumber) continue;
 
         const sourcePage = await pdfDoc.getPage(pageNumber);
-        const viewport = sourcePage.getViewport({ scale: 1 });
-        const { width: pageWidth, height: pageHeight } = viewport;
+        const { width: pageWidth, height: pageHeight } = sourcePage.getViewport({ scale: 1 });
+        // 200 dots per inch, so small text prints sharp. A very large sheet
+        // gets as much as a 16-megapixel picture can hold.
+        const exportScale = Math.min(200 / 72, Math.sqrt(16e6 / (pageWidth * pageHeight)));
+        const viewport = sourcePage.getViewport({ scale: exportScale });
 
         const canvas = document.createElement('canvas');
-        canvas.width = pageWidth;
-        canvas.height = pageHeight;
+        canvas.width = Math.round(viewport.width);
+        canvas.height = Math.round(viewport.height);
         const context = canvas.getContext('2d');
         // KAL-445: goes through the shared off-screen renderer so the export
         // does not depend on animation frames (which a hidden or covered window
@@ -24362,7 +24365,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
         });
 
         if (pageEntry.wholePageIncluded === false && Array.isArray(pageEntry.regions) && pageEntry.regions.length > 0) {
-          applyRegionMaskToCanvasContext(context, pageEntry.regions, 1);
+          applyRegionMaskToCanvasContext(context, pageEntry.regions, exportScale);
         }
 
         const dataUrl = canvas.toDataURL('image/png');
@@ -24396,6 +24399,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
       showToast('Unable to export this space to PDF. Please try again.', 'error');
     } finally {
       spacePdfExportInFlightRef.current = false;
+      dismissToast('space-pdf-export');
     }
   }, [spaces, pdfDoc]);
 
