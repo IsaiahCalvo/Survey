@@ -160,14 +160,16 @@ export default function ToastHost() {
     observer?.observe(header);
     // A tool strip, the Survey strip or a banner can come or go under the
     // header while a toast is up (pick Draw with the try-out notice showing):
-    // re-measure on the next frame, so the notice never covers the strip.
+    // re-measure on the next frame, so the notice never covers the strip. On
+    // a desk the sheet bar does the same when another document opens under a
+    // toast ("Deleted v2. v1 is current again." sat on it).
     // Only while a toast is up, and at most once a frame.
     let frame = 0;
     const schedule = () => {
       if (frame) return;
       frame = window.requestAnimationFrame(() => { frame = 0; updatePlacement(); });
     };
-    const chromeObserver = toasts.length > 0 && isPhoneLayout() && typeof MutationObserver !== 'undefined'
+    const chromeObserver = toasts.length > 0 && typeof MutationObserver !== 'undefined'
       ? new MutationObserver(schedule) : null;
     chromeObserver?.observe(document.body, { childList: true, subtree: true });
     return () => {

@@ -22,5 +22,8 @@ describe('Read-only open sync hygiene (#1791) and desktop toast clearance (#1788
     assert.match(jsx, /DESKTOP_BOTTOM_CHROME_SELECTORS\s*=\s*\[[^\]]*\.sheet-set-bar/);
     assert.match(jsx, /--app-toast-bottom/);
     assert.match(css, /bottom:\s*var\(--app-toast-bottom,\s*24px\);/);
+    // The bar can come back under a toast that is already up (another document
+    // opens): the place is measured again on a desk too, not on a phone only.
+    assert.match(jsx, /const chromeObserver = toasts\.length > 0 && typeof MutationObserver/);
   });
 });
