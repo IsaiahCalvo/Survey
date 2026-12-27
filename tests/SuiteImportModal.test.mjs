@@ -219,3 +219,14 @@ test('the local picker and drop zone share validation, preserve errors and close
     assert.deepEqual(calls, ['close']);
   });
 });
+
+test('a list that failed says so and Try again loads it', async () => {
+  let tries = 0;
+  await withModal({ loadAccount: async () => { tries += 1; return tries === 1 ? { rows: [], error: true } : { rows: [walk] }; } }, async ({ dialog, click }) => {
+    assert.match(dialog().textContent, /Your Walkthru files could not be loaded\./);
+    assert.doesNotMatch(dialog().textContent, /No Walkthru documents yet/);
+    await click('Try again');
+    assert.match(dialog().textContent, /Walked floor/);
+    assert.doesNotMatch(dialog().textContent, /could not be loaded/);
+  });
+});
