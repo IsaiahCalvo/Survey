@@ -29,6 +29,19 @@
  */
 export const SPACE_PDF_PAGE_RENDER_TIMEOUT_MS = 60000;
 
+/** An iPhone draws nothing on a canvas over about 16.7 million dots. */
+const MAX_PAGE_DOTS = 16_000_000;
+
+/**
+ * How many dots to draw per PDF point. One a point (72 an inch) made small
+ * words on the exported sheet too soft to read (KAL-1018): three on a letter
+ * page, fewer on a big sheet so that a phone can still draw it.
+ */
+export function spacePdfPageScale(width, height) {
+  const fit = Math.sqrt(MAX_PAGE_DOTS / Math.max(1, width * height));
+  return Math.max(0.25, Math.min(3, fit));
+}
+
 /**
  * Render one pdf.js page onto an off-screen 2D context.
  *

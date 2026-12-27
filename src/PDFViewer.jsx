@@ -44,7 +44,7 @@ import {
 } from './utils/pendingSurveyMarkerHistory.js';
 import { buildSpaceCSVContent } from './utils/spaceCSVExporter.js';
 import { createPageSizeCommitBatcher } from './utils/pageSizeCommitBatcher.js';
-import { renderPdfPageForExport } from './utils/spacePdfPageRender.js';
+import { renderPdfPageForExport, spacePdfPageScale } from './utils/spacePdfPageRender.js';
 import { eraserDiameterToScreenRadius } from './utils/eraserSizing.js';
 // UX 2026-09-09: arming a click-to-place shape tool (polygon / polyline) hands
 // keyboard focus back to the page so Enter finishes the draft, not the button.
@@ -24275,7 +24275,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
       URL.revokeObjectURL(url);
       // UX (KAL-445): the export used to finish in total silence, which is
       // indistinguishable from it having hung. Always tell the user it worked.
-      showToast('Space exported to CSV — check your downloads.', 'success');
+      showToast(`Exported ${link.download}`, 'success');
     } catch (error) {
       console.error('Error exporting space to CSV:', error);
       showToast('Unable to export this space to CSV. Please try again.', 'error');
@@ -24314,12 +24314,13 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
       return;
     }
     spacePdfExportInFlightRef.current = true;
+    let preparingToast = null;
 
     try {
       // UX (KAL-445): rendering the pages takes real time on a big space, so say
       // the export has started. Silence here is what made the old bug read as a
       // frozen app rather than a slow one.
-      showToast('Preparing the space PDF…', 'info');
+      preparingToast = showToast('Preparing the space PDF…', 'info', { duration: 0 });
 
       // PERF (KAL-384): pdf-lib loads on demand here — exporting a space to PDF
       // is the first moment the user actually needs the PDF writer.
@@ -24331,12 +24332,13 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
         if (!pageNumber) continue;
 
         const sourcePage = await pdfDoc.getPage(pageNumber);
-        const viewport = sourcePage.getViewport({ scale: 1 });
-        const { width: pageWidth, height: pageHeight } = viewport;
+        const { width: pageWidth, height: pageHeight } = sourcePage.getViewport({ scale: 1 });
+        const dotsPerPoint = spacePdfPageScale(pageWidth, pageHeight);
+        const viewport = sourcePage.getViewport({ scale: dotsPerPoint });
 
         const canvas = document.createElement('canvas');
-        canvas.width = pageWidth;
-        canvas.height = pageHeight;
+        canvas.width = Math.floor(viewport.width);
+        canvas.height = Math.floor(viewport.height);
         const context = canvas.getContext('2d');
         // KAL-445: goes through the shared off-screen renderer so the export
         // does not depend on animation frames (which a hidden or covered window
@@ -24349,10 +24351,12 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
         });
 
         if (pageEntry.wholePageIncluded === false && Array.isArray(pageEntry.regions) && pageEntry.regions.length > 0) {
-          applyRegionMaskToCanvasContext(context, pageEntry.regions, 1);
+          applyRegionMaskToCanvasContext(context, pageEntry.regions, dotsPerPoint);
         }
 
         const dataUrl = canvas.toDataURL('image/png');
+        canvas.width = 0; // hands a big page's memory back before the next one
+        canvas.height = 0;
         const imageBytes = dataURLToUint8Array(dataUrl);
         const pngImage = await exportDoc.embedPng(imageBytes);
         const exportPage = exportDoc.addPage([pageWidth, pageHeight]);
@@ -24377,9 +24381,11 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
       // UX (KAL-445): confirm the export finished. Previously the only signal
       // was the download itself, so a blocked or unnoticed download looked
       // exactly like the freeze this ticket was filed for.
-      showToast('Space exported to PDF — check your downloads.', 'success');
+      dismissToast(preparingToast);
+      showToast(`Exported ${link.download}`, 'success');
     } catch (error) {
       console.error('Error exporting space to PDF:', error);
+      dismissToast(preparingToast);
       showToast('Unable to export this space to PDF. Please try again.', 'error');
     } finally {
       spacePdfExportInFlightRef.current = false;
