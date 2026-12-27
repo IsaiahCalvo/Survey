@@ -2735,6 +2735,7 @@ const SurveySpacesRail = ({
               // Phone: swipe down anywhere + the keyboard lift (owner 2026-09-30).
               {...(mobileMode ? surveySheetProps : null)}
               ref={surveyRailRef}
+              data-rail-leaving={!mobileMode && railPanelLeaving ? 'true' : undefined}
               tabIndex={mobileMode && !isSurveyPanelCollapsed ? -1 : undefined}
               // KAL-66: the phone Survey sheet is a named region (not a
               // dialog: the viewer's key rules treat [role="dialog"] as a

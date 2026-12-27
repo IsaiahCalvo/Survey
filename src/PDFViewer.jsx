@@ -23422,7 +23422,9 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
     if (!annotationOfflineCopy) { offlineCopyToastRef.current = null; return; }
     if (!isActive || offlineCopyToastRef.current === pdfFile?.id) return;
     offlineCopyToastRef.current = pdfFile?.id;
-    showToast('No signal: opened your offline copy. Changes are saved on this device and sync when you are back online.', 'info');
+    // One notice, not two: this one takes the place of "You are offline".
+    dismissToast('device-offline-notice');
+    showToast('No signal: opened your offline copy. Changes are saved on this device and sync when you are back online.', 'info', { id: 'offline-copy-notice' });
   }, [annotationOfflineCopy, isActive, pdfFile?.id]);
   // Deep test 2026-11-10: the owner archived or locked the document while
   // this person had it open; the server turned their next mark down. Stop the
@@ -23487,7 +23489,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
   const pdfLoadFailedOffline = Boolean(pdfLoadError) && pdfLoadError.kind !== 'pdfjs'
     && (!deviceOnline || /failed to fetch|network|offline|internet|connection may have dropped/i.test(String(pdfLoadError.message || '')));
   const offlineNoticeShown = !deviceOnline && isActive && !!cloudSyncEnabled
-    && !!pdfFile?.id && !isDeviceDocumentId(pdfFile?.id) && !annotationOfflineCopy;
+    && !!pdfFile?.id && !isDeviceDocumentId(pdfFile?.id) && !annotationOfflineCopy && !pdfLoadFailedOffline;
   useEffect(() => {
     const cameBack = !deviceOnlineRef.current && deviceOnline;
     deviceOnlineRef.current = deviceOnline;
@@ -46494,13 +46496,11 @@ ${pageBlocks}
                 onMouseEnter={(e) => {
                   e.currentTarget.style.background = COLORS.modal.panelHover;
                   e.currentTarget.style.borderColor = COLORS.modal.borderActive;
-                  e.currentTarget.style.transform = 'translateY(-1px)';
                   e.currentTarget.style.boxShadow = COLORS.modal.hoverGlow;
                 }}
                 onMouseLeave={(e) => {
                   e.currentTarget.style.background = COLORS.modal.panel;
                   e.currentTarget.style.borderColor = COLORS.modal.borderStrong;
-                  e.currentTarget.style.transform = 'translateY(0)';
                   e.currentTarget.style.boxShadow = 'none';
                 }}
               >
@@ -46562,7 +46562,6 @@ ${pageBlocks}
                   if (!isExportingToOneDrive) {
                     e.currentTarget.style.background = COLORS.modal.panelHover;
                     e.currentTarget.style.borderColor = COLORS.modal.borderActive;
-                    e.currentTarget.style.transform = 'translateY(-1px)';
                     e.currentTarget.style.boxShadow = COLORS.modal.hoverGlow;
                   }
                 }}
@@ -46570,7 +46569,6 @@ ${pageBlocks}
                   if (!isExportingToOneDrive) {
                     e.currentTarget.style.background = COLORS.modal.panel;
                     e.currentTarget.style.borderColor = COLORS.modal.borderStrong;
-                    e.currentTarget.style.transform = 'translateY(0)';
                     e.currentTarget.style.boxShadow = 'none';
                   }
                 }}

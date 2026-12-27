@@ -290,7 +290,7 @@ export const ProfileMenu = ({ userName, userMeta, showArchive = false, showShort
   // not answer.
   const online = useServerReached();
   const saving = useWaitingLibrary(user?.id) !== NOTHING_WAITING;
-  const resolvedMeta = userMeta || `${!online ? 'Offline' : saving ? 'Saving…' : 'Synced'} · ${tierLabelFromAuth(auth?.tier)}`;
+  const resolvedMeta = userMeta || `${!online ? 'Offline' : saving ? 'Saving...' : 'Up to date'} · ${tierLabelFromAuth(auth?.tier)}`;
   // Whether the menu is open lives in SurveyHub when it provides it: the
   // loading screen and the loaded list are two different shells, so a menu
   // opened while the list was still loading closed the moment it arrived.

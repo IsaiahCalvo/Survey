@@ -12,6 +12,9 @@ test('the open and the closed rail foot put your picture in one place', () => {
   const expanded = src.slice(src.indexOf('data-presence-footer="expanded"'));
   assert.match(collapsed.slice(0, 300), /padding: '10px 6px 8px'/);
   assert.match(expanded.slice(0, 500), /padding: '8px 12px 8px 11\.5px'/);
-  // The band's first measure: 8 + 24 + 8 and its line.
-  assert.match(src, /useRef\(\{ stack: 81, band: 41 \}\)/);
+  // One hold for the room over the band. Three of them, built side by side,
+  // threw Toolbars and Keyboard shortcuts 80px up when a panel opened.
+  assert.equal((src.match(/--rail-foot-hold/g) || []).length, 1);
+  assert.equal((src.match(/RAIL_FOOT_KEEPS\b/g) || []).length, 2, 'its measure, and one use');
+  assert.doesNotMatch(src, /data-rail-foot-room/);
 });

@@ -37,6 +37,19 @@
 #root:has(#survey-rail-panel:not(.is-collapsed)) .pinned-dock-shell.is-right:not(.is-phone) {
   transform: translateX(-320px);
 }
+/* The same for the pinned Properties (260px), alone and beside the Survey
+   panel (SelectionPropertiesPanel.css: side by side from 1280px). */
+#root:has(.props-panel-dock[data-properties-dock]) .pinned-dock-shell.is-right:not(.is-phone) {
+  transform: translateX(-260px);
+}
+#root:has(.props-panel-dock[data-properties-dock]):has(#survey-rail-panel:not(.is-collapsed)) .pinned-dock-shell.is-right:not(.is-phone) {
+  transform: translateX(-320px);
+}
+@media (min-width: 1280px) {
+  #root:has(.props-panel-dock[data-properties-dock]):has(#survey-rail-panel:not(.is-collapsed)) .pinned-dock-shell.is-right:not(.is-phone) {
+    transform: translateX(-580px);
+  }
+}
 @media (prefers-reduced-motion: reduce) {
   .pinned-dock-shell.is-left,
   .pinned-dock-shell.is-right { transition: none; }
