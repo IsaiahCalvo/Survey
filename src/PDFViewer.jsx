@@ -477,6 +477,8 @@ import { PinToolButton } from './components/pins/PinControls.jsx';
 import { ARM_PAGE_COMMENT_EVENT, setPagePinsState } from './services/pagePinsStore.js';
 import { moveCommentPages, placeDocumentComments, setCommentSheets, shownCommentPages } from './services/commentSheets.js';
 import { commentPageMoves, commentSheetKeys } from './utils/commentSheets.js';
+import { heldForOtherDocument, useSharedSidebar } from './hooks/useSharedSidebar.js';
+import { holdsOwnSidebar } from './utils/sharedSidebar.js';
 import { LINK_EDIT_EVENT, applyLinkEdit, selectedLinkOf } from './utils/linkTool.js';
 import { NOTE_EDIT_EVENT, applyNoteEdit, selectedNoteOf } from './utils/stickyNote.js';
 import { applyHatch, hatchPatternOf, hatchShapeKind } from './utils/hatchFill.js';
@@ -10821,6 +10823,11 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
   const [pdfBookmarks, setPdfBookmarks] = useState([]); // Bookmarks extracted from the PDF (Pdfjs primary, PDF.js fallback)
   const [pdfOutlinePageLookup, setPdfOutlinePageLookup] = useState(null);
   const [hasImportedPdfBookmarks, setHasImportedPdfBookmarks] = useState(false);
+  // Shared page names and bookmarks (hooks/useSharedSidebar.js), set where
+  // the shared document is known: { touch, activeRef, outlineInRef }.
+  const sharedSidebarRef = useRef(null);
+  const touchSharedSidebar = useCallback(() => sharedSidebarRef.current?.touch(), []);
+  const changePageNames = useCallback((next) => { sharedSidebarRef.current?.touch(); setPageNames(next); }, []);
   const [spaces, setSpaces] = useState([]); // Array of { id, name, assignedPages: [{ pageId, wholePageIncluded, regions: [] }] }
   const [activeSpaceId, setActiveSpaceId] = useState(null); // Currently active space for filtering
   useEffect(() => {
@@ -12602,7 +12609,8 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
   useEffect(() => {
     if (!pdfId) return;
     try {
-      const sidebarData = JSON.parse(localStorage.getItem(`pdfSidebar_${pdfId}`) || '{}');
+      // A second upload of the same file has the same pdfId: its own bookmarks, not the first one's.
+      const sidebarData = heldForOtherDocument(pdfId, activeCloudDocumentIdRef.current) ? {} : JSON.parse(localStorage.getItem(`pdfSidebar_${pdfId}`) || '{}');
       const loaded = migrateSidebarData(sidebarData);
       setPageNames(loaded.pageNames);
       setBookmarks(loaded.bookmarks);
@@ -16097,6 +16105,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
     setAnnotationsByPage(next.annotationsByPage);
     setSurveyMarkers(next.surveyMarkers);
     setAnnotations(next.annotations);
+    touchSharedSidebar();
     setPageNames(next.pageNames);
     setPageTransformations(next.pageTransformations);
     pagePresentationMetaSetRef.current?.(PAGE_PRESENTATION_META_KEY, normalizePagePresentations(next.pageTransformations), 'local');
@@ -16214,7 +16223,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
     commitPageState: commitPageStructureState,
     applyPageView: applyPageViewForPageOps,
     restorePageView: restorePageViewForPageOps,
-    setPageNames,
+    setPageNames: changePageNames,
     setPageTransformations,
     clipboardPage,
     setClipboardPage,
@@ -16295,7 +16304,9 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
   }, [applyResetPage]);
   pageOperationHistoryRef.current = { undo: undoPageOperation, redo: redoPageOperation, refused: pageEditRefused };
 
-  const importPdfBookmarksIntoSidebar = useCallback((incomingBookmarks = []) => {
+  const importPdfBookmarksIntoSidebar = useCallback((incomingBookmarks = [], asked = false) => {
+    // The shared list took the PDF's bookmarks in already.
+    if (!asked && sharedSidebarRef.current?.outlineInRef.current) return;
     if (!Array.isArray(incomingBookmarks) || incomingBookmarks.length === 0) {
       return;
     }
@@ -16428,11 +16439,17 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
         return updatedExisting;
       }
 
+      // The same id in every window, so two that read the outline at once
+      // share one set of bookmarks.
       const idMap = new Map();
+      const takenIds = new Set(existing.map((bookmark) => bookmark?.id));
       deduped.forEach((bookmark) => {
-        if (bookmark?.id) {
-          idMap.set(bookmark.id, generateBookmarkId());
-        }
+        if (!bookmark?.id) return;
+        const base = bookmark.outlinePath?.length ? `pdf:${bookmark.outlinePath.join('>')}` : generateBookmarkId();
+        let id = base;
+        for (let copy = 2; takenIds.has(id); copy += 1) id = `${base}#${copy}`;
+        takenIds.add(id);
+        idMap.set(bookmark.id, id);
       });
 
       const resolveParentId = (bookmark) => {
@@ -16515,7 +16532,8 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
       showToast('No PDF bookmarks are available to import yet.', 'info');
       return;
     }
-    importPdfBookmarksIntoSidebar(pdfBookmarks);
+    touchSharedSidebar();
+    importPdfBookmarksIntoSidebar(pdfBookmarks, true);
     setHasImportedPdfBookmarks(true);
   }, [importPdfBookmarksIntoSidebar, pdfBookmarks]);
 
@@ -16548,7 +16566,19 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
   // longer bound to the global keyboard shortcut — the outer handler
   // captures the console buffer + pushes to GitHub for the common case.
 
+  const bookmarkRefusedAtRef = useRef(0);
+  const bookmarksRef = useRef(bookmarks);
+  bookmarksRef.current = bookmarks;
+  // A viewer keeps bookmarks of their own in this browser; the shared ones stay as they are.
+  const sharedBookmarkRefused = useCallback((bookmark) => {
+    if (canRestoreFromHistoryRef.current || !sharedSidebarRef.current?.activeRef.current || bookmark?.onlyHere) return false;
+    // A drag writes every row: say it once.
+    if (Date.now() - bookmarkRefusedAtRef.current > 1000) showToast('This document is read-only.', 'info');
+    bookmarkRefusedAtRef.current = Date.now();
+    return true;
+  }, []);
   const handleBookmarkCreate = useCallback((bookmark) => {
+    touchSharedSidebar();
     setBookmarks(prev => {
       const type = bookmark?.type === 'folder' ? 'folder' : 'bookmark';
       const trimmedName = typeof bookmark?.name === 'string' ? bookmark.name.trim() : '';
@@ -16567,13 +16597,20 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
         name: trimmedName,
         id: bookmark?.id || crypto.randomUUID(),
         parentId: bookmark?.parentId || null,
-        children: bookmark?.children || []
+        children: bookmark?.children || [],
+        ...(!canRestoreFromHistoryRef.current && sharedSidebarRef.current?.activeRef.current ? { onlyHere: true } : null),
       };
+      // Last among its siblings.
+      if (!Number.isFinite(newBookmark.order)) {
+        newBookmark.order = Math.max(-1, ...prev.filter((item) => (item.parentId || null) === newBookmark.parentId).map((item) => item.order || 0)) + 1;
+      }
       return [...prev, newBookmark];
     });
   }, []);
 
   const handleBookmarkUpdate = useCallback((id, updates) => {
+    if (sharedBookmarkRefused(bookmarksRef.current.find((bookmark) => bookmark.id === id))) return;
+    touchSharedSidebar();
     setBookmarks(prev => {
       const targetBookmark = prev.find(bookmark => bookmark.id === id);
       if (!targetBookmark) {
@@ -16630,13 +16667,15 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
   // closes as soon as another step is made or undone (effect by useUndoToast).
   const undoTimelineStep = useCallback(() => { handleUndoRef.current?.(); }, []);
   const handleBookmarkDelete = useCallback((id) => {
+    if (sharedBookmarkRefused(bookmarks.find((bookmark) => bookmark.id === id))) return;
+    touchSharedSidebar();
     const { removed } = removeBookmarkWithDescendants(bookmarks, id);
     setBookmarks(prev => removeBookmarkWithDescendants(prev, id).next);
     if (removed.length) {
       bookmarkUndoToastRef.current?.({
         kind: 'single',
         message: bookmarkDeleteMessage(removed),
-        onUndo: () => setBookmarks(prev => restoreRemovedBookmarks(prev, removed)),
+        onUndo: () => { touchSharedSidebar(); setBookmarks(prev => restoreRemovedBookmarks(prev, removed)); },
       });
     }
   }, [bookmarks]);
@@ -23288,6 +23327,8 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
     metaGet: excelSyncMetaGet,
     metaSet: excelSyncMetaSet,
     metaSubscribe: subscribeDocumentMeta,
+    metaEntries: documentMetaEntries,
+    metaSetMany: setDocumentMetaMany,
     hasStoredMarks: annotationDocHasStoredMarks,
     hasLocalStore: annotationDocHasLocalStore,
     beginBulkImport: annotationDocBeginBulkImport,
@@ -23774,6 +23815,25 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
     });
   }, [commentDocumentId, pdfDoc, pagesSettled, pageRecordsBase, canWriteComments, canRestoreFromHistory]);
   useEffect(() => () => setCommentSheets(commentDocumentId, null), [commentDocumentId]);
+  sharedSidebarRef.current = useSharedSidebar({
+    documentId: commentDocumentId,
+    localId: pdfId,
+    outlineRead: hasImportedPdfBookmarks,
+    ready: Boolean(pagesSettled && pdfDoc && pdfId),
+    canEdit: Boolean(canRestoreFromHistory),
+    bookmarks,
+    pageNames,
+    setBookmarks,
+    setPageNames,
+    getSheetKeys: useCallback(() => {
+      const loaded = pageRecordsBase();
+      return loaded ? commentSheetKeys(pageViewRecords(loaded.doc), loaded.sha) : null;
+    }, [pageRecordsBase]),
+    pagesView: pdfDoc,
+    metaEntries: documentMetaEntries,
+    metaSetMany: setDocumentMetaMany,
+    metaSubscribe: subscribeDocumentMeta,
+  });
   useEffect(() => {
     if (!normalAnnotationHydration?.ready || normalAnnotationHydration.documentId !== pdfFile?.id) return undefined;
     const apply = (value) => { if (value != null) setPageTransformations(normalizePagePresentations(value)); };
@@ -26060,6 +26120,14 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
   // eslint-disable-next-line react-hooks/exhaustive-deps
   ), [pdfFile?.id, user?.id, user?.email, user?.user_metadata?.full_name]);
 
+  // The Bookmarks panel's list is the exported file's outline. Untouched, it
+  // is the PDF's own outline, which is still in the file.
+  const withPanelBookmarks = useCallback(async (bytes) => {
+    if (!sharedSidebarRef.current?.activeRef.current && !holdsOwnSidebar({ bookmarks: bookmarksRef.current })) return bytes;
+    const { withBookmarkOutline } = await import('./utils/pdfOutline.js');
+    return withBookmarkOutline(bytes, bookmarksRef.current);
+  }, []);
+
   const handleExportAnnotatedPDF = useCallback(async (options) => {
     if (!pdfFile) {
       showToast('Open a PDF first.', 'warn');
@@ -26104,7 +26172,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
       }
       // PERF (KAL-384): the pdf-lib-backed writer loads on demand at export time.
       const { savePDFWithAnnotationsPdfLib } = await import('./utils/pdfAnnotationsPdfLib');
-      const buffer = await savePDFWithAnnotationsPdfLib(
+      let buffer = await savePDFWithAnnotationsPdfLib(
         sourcePdfForExport,
         withoutHiddenLayers(annotationsByPage, hiddenLayerIds),
         pageSizes,
@@ -26129,6 +26197,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
         showToast('Nothing to export.', 'warn');
         return;
       }
+      buffer = await withPanelBookmarks(buffer);
       if (typeof options?.deliver === 'function') {
         await options.deliver(buffer);
         return;
@@ -26370,6 +26439,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
         );
       }
       if (!bytes) return { ok: false, error: 'Nothing to export.' };
+      if (mode !== 'plain') bytes = await withPanelBookmarks(bytes);
       if (picked.pages) bytes = await bytesKit.keepOnlyPages(bytes, picked.pages);
       // Restrict editing (Nightly 'restrict-editing'): opens freely, changes need the password.
       let editPassword = null;
@@ -27069,6 +27139,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
       return;
     }
 
+    if (sharedSidebarRef.current?.activeRef.current) return;
     setBookmarks((prev) => {
       let changed = false;
       const next = prev.map((bookmark) => {

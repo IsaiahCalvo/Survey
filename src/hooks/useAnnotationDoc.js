@@ -1835,11 +1835,28 @@ export function useAnnotationDoc({
     return setMetaValueOnDoc(h.doc, key, value, origin);
   }, []);
 
+  // Every entry whose key passes `test`, as { key: value }.
+  const metaEntries = useCallback((test) => {
+    const entries = {};
+    handleRef.current?.doc?.getMap(META_MAP).forEach((value, key) => { if (test(key)) entries[key] = value; });
+    return entries;
+  }, []);
+  // Several entries in one update.
+  const metaSetMany = useCallback((entries, origin = 'local') => {
+    const doc = handleRef.current?.doc;
+    if (!doc) return false;
+    doc.transact(() => Object.entries(entries).forEach(([key, value]) => setMetaValueOnDoc(doc, key, value, origin)), origin);
+    return true;
+  }, []);
+
+  // `key` is one key, or a function that picks keys.
   const metaSubscribe = useCallback((key, listener) => {
     const doc = handleRef.current?.doc;
     if (!doc || typeof listener !== 'function') return () => {};
     const meta = doc.getMap(META_MAP);
-    const observe = (event) => { if (event.keysChanged.has(key)) listener(meta.get(key)); };
+    const observe = (event) => {
+      if (typeof key === 'function' ? [...event.keysChanged].some(key) : event.keysChanged.has(key)) listener(meta.get(key));
+    };
     meta.observe(observe);
     return () => meta.unobserve(observe);
   }, []);
@@ -2020,6 +2037,8 @@ export function useAnnotationDoc({
     metaGet,
     metaSet,
     metaSubscribe,
+    metaEntries,
+    metaSetMany,
     hasStoredMarks,
     hasLocalStore,
     beginBulkImport,

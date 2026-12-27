@@ -125,8 +125,37 @@ export async function shownForExport(handle, pdf) {
   };
 }
 
+/** The shared Bookmarks list as the file's outline, over the pages as shown. */
+async function withSharedBookmarks(doc, records, storedBytes, bytes) {
+  const [{ META_MAP }, { isSidebarMetaKey, readSharedSidebar }, { commentSheetKeys }, { normalizePageRecords, pageRecordsFitBase }, { computeContentSha256 }] = await Promise.all([
+    import('../services/annotationDocStore.js'),
+    import('../utils/sharedSidebar.js'),
+    import('../utils/commentSheets.js'),
+    import('../utils/pageRecords.js'),
+    import('../services/contentHash.js'),
+  ]);
+  const entries = {};
+  doc.getMap(META_MAP).forEach((value, key) => { if (isSidebarMetaKey(key)) entries[key] = value; });
+  if (!Object.keys(entries).length) return bytes;
+  const { PDFDocument } = await import('pdf-lib');
+  const pageCount = (await PDFDocument.load(storedBytes, { ignoreEncryption: true, updateMetadata: false })).getPageCount();
+  const sha = await computeContentSha256(storedBytes);
+  const pages = records && pageRecordsFitBase(records, sha, pageCount) ? normalizePageRecords(records).pages : Array.from({ length: pageCount }, (_, index) => ({ src: index + 1, rot: 0 }));
+  const shared = readSharedSidebar(entries, commentSheetKeys(pages, sha));
+  if (!shared) return bytes;
+  const { withBookmarkOutline } = await import('../utils/pdfOutline.js');
+  return withBookmarkOutline(bytes, shared.bookmarks);
+}
+
 /** The same from a copy of the marks already read (`doc` is changed, never written back). */
-export async function withMarksFrom(doc, documentId, storedBytes, { authorNameFor = null } = {}) {
+export async function withMarksFrom(doc, documentId, storedBytes, options = {}) {
+  const { getMetaValue } = await import('../services/annotationDocStore.js');
+  const { PAGE_RECORDS_META_KEY } = await import('../utils/pageRecords.js');
+  const records = getMetaValue(doc, PAGE_RECORDS_META_KEY);
+  return withSharedBookmarks(doc, records, storedBytes, await withDrawnMarksFrom(doc, documentId, storedBytes, options));
+}
+
+async function withDrawnMarksFrom(doc, documentId, storedBytes, { authorNameFor = null } = {}) {
   const [
     store,
     { carryOverLegacyMarks },
