@@ -116,3 +116,20 @@ export function lineStyleForDash(dash, strokeWidth) {
 
 /** The dashed styles a shape line can take (callouts keep the first three). */
 export const isDashLineStyle = (style) => Object.prototype.hasOwnProperty.call(LINE_STYLE_DASHES, style);
+
+// The line style the drawing tools share, kept on this device like the arrow
+// ends (localStorage). Cloud is never kept: it belongs to the tool it was
+// armed on, and a plain Rectangle must not open as a cloud.
+export const LAST_LINE_STYLE_KEY = 'lineBorderStyle';
+
+export function readLastLineStyle(store = globalThis.localStorage) {
+  try {
+    const saved = store.getItem(LAST_LINE_STYLE_KEY);
+    return isDashLineStyle(saved) ? saved : 'solid';
+  } catch { return 'solid'; }
+}
+
+export function writeLastLineStyle(style, store = globalThis.localStorage) {
+  if (style !== 'solid' && !isDashLineStyle(style)) return;
+  try { store.setItem(LAST_LINE_STYLE_KEY, style); } catch { /* blocked storage */ }
+}

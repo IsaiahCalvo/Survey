@@ -83,7 +83,7 @@ import SpaceSelectionDialog from './components/SpaceSelectionDialog';
 import TextEditOverlay from './components/TextEditOverlay';
 import { closeEditIfCurrent } from './utils/closeEditIfCurrent.js';
 import { resolveNewMarkStyle, resolvePickBarTool, resolveToolAfterPaste, resolveToolbarCallout } from './utils/toolbarCalloutTarget.js';
-import { pickedGroupLineEndsKey, pickedLineEndsKey } from './utils/lineEndingDefaults.js';
+import { pickedGroupLineEndsKey, pickedLineEndsKey, readLastArrowhead, writeLastArrowhead } from './utils/lineEndingDefaults.js';
 import { resolvePickBarValues } from './utils/pickBarValues.js';
 import FabricEraserCanvas from './components/FabricEraserCanvas';
 import { usePenEraserFlip } from './hooks/usePenEraserFlip.js';
@@ -227,6 +227,7 @@ import {
   refitCalloutToText,
   refitTextboxToText,
   resolveTextStyleWrite,
+  withSavedTextStyles,
 } from './utils/selectedTextFormatting.js';
 import { buildNewTextCommitJSON, NEW_TEXT_BOX_FONT_COLOR, newTextBoxPaint, TEXT_PADDING } from './utils/textEditCommit.js';
 import {
@@ -329,7 +330,7 @@ import { getActivePageRegionId, getPageAnnotationVisibilityState, isAnnotationVi
 // KAL-88 — shared creation scope stamp (Decision 11 companion); used by the
 // counter drop so counters scope exactly like pen/shape/text creations.
 import { applyScope as applyAnnotationCreationScope, applyPasteScope, buildBoundaryShapeCommitJSON, buildLineCommitJSON, buildPolyShapeCommitJSON, composeAnnotationColor, isTapeMark, toggleTapeRevealed } from './utils/annotationCreationCommit';
-import { dashForLineStyle, isDashLineStyle, pickedLineStyleData } from './utils/lineStyleOptions.js';
+import { dashForLineStyle, isDashLineStyle, pickedLineStyleData, readLastLineStyle, writeLastLineStyle } from './utils/lineStyleOptions.js';
 import { createCallout as makeCalloutDraft, defaultCalloutStyle } from './components/Callout/types';
 import { shouldAutoSelectAfterCommit } from './utils/autoSelectAfterCommit';
 import { isSurveyScopedHistoryEvent, resolveHistoryEntryContext } from './utils/historyContextRestore';
@@ -3713,8 +3714,9 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
   const [strokeWidth, setStrokeWidth] = useState(3);
   const [cloudIntensity, setCloudIntensity] = useState(2);
   // The Aa row's style for the next new mark, kept per tool: a new text box
-  // starts plain and a new callout starts bold, as each did before the text
-  // tool honoured the Aa row; a change on one tool's row stays with that tool.
+  // starts plain and a new callout starts bold on a phone and Arial 14 plain on
+  // a computer, as each has always been drawn, so the row shows what comes out;
+  // a change on one tool's row stays with that tool.
   const [textStyleDefaultsByTool, setTextStyleDefaultsByTool] = useState(() => {
     const base = {
       fontColor: '#1e293b',
@@ -3727,7 +3729,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
       textAlign: 'left',
       verticalAlign: 'top',
     };
-    return { text: { ...base, fontColor: NEW_TEXT_BOX_FONT_COLOR, bold: false }, callout: base };
+    return { text: { ...base, fontColor: NEW_TEXT_BOX_FONT_COLOR, bold: false }, callout: mobileMode ? base : { ...base, fontFamily: 'Arial', fontSize: 14, bold: false } };
   });
   const textStyleTool = activeTool === 'callout' ? 'callout' : 'text';
   const textStyleDefaults = textStyleDefaultsByTool[textStyleTool];
@@ -4245,7 +4247,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
   }, []);
 
   // newTextPlacement removed — text tool creates text-only callouts via CalloutCanvas
-  const [arrowheadStyle, setArrowheadStyle] = useState(ARROWHEAD_STYLES.SOLID_TRIANGLE);
+  const [arrowheadStyle, setArrowheadStyle] = useState(() => readLastArrowhead());
   // UX (owner, 2026-09-02): "Both ends" — one ending picker plus a toggle that
   // mirrors the chosen ending onto the start of the arrow. Persists like the
   // other tool choices (localStorage), stamps data.startArrowheadStyle on new
@@ -4253,7 +4255,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
   const [arrowBothEnds, setArrowBothEnds] = useState(() => {
     try { return localStorage.getItem('arrowBothEnds') === '1'; } catch { return false; }
   });
-  const [lineBorderStyle, setLineBorderStyle] = useState('solid');
+  const [lineBorderStyle, setLineBorderStyle] = useState(() => readLastLineStyle());
   // UX 2026-09-09: while the Cloud border style is armed on a cloud-capable
   // tool, the LINE paint (colour / opacity / width) lives under the 'cloud'
   // tool preference (studio defaults: 2.5-unit #c42747, see useDatabase.js)
@@ -4262,6 +4264,10 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
   // A ref (assigned on render) keeps the key helper stable for the paint
   // handlers below.
   const lineBorderStyleRef = useRef(lineBorderStyle);
+  // True while the line style in the bar came from a mark picked with Select
+  // or Pan; the next drawing tool then goes back to its own (below).
+  const lineStyleFromPickRef = useRef(false);
+  const arrowheadFromPickRef = useRef(false);
   lineBorderStyleRef.current = lineBorderStyle;
   const paintPreferenceKey = (tool) => (
     lineBorderStyleRef.current === 'cloud' && toolSupportsCloudBorderStyle(tool) ? 'cloud' : tool
@@ -5330,9 +5336,15 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
         setStrokeWidthInputValue(nextWidthInputValue);
       }
     }
-    if (values.lineStyle) setLineBorderStyle(values.lineStyle);
+    if (values.lineStyle) {
+      setLineBorderStyle(values.lineStyle);
+      if (activeToolRef.current === 'select' || activeToolRef.current === 'pan') lineStyleFromPickRef.current = true;
+    }
     if (values.cloudIntensity != null) setCloudIntensity(values.cloudIntensity);
-    if (values.arrowheadStyle) setArrowheadStyle(values.arrowheadStyle);
+    if (values.arrowheadStyle) {
+      if (activeToolRef.current === 'select' || activeToolRef.current === 'pan') arrowheadFromPickRef.current = true;
+      setArrowheadStyle(values.arrowheadStyle);
+    }
     if (values.arrowBothEnds != null) setArrowBothEnds(Boolean(values.arrowBothEnds));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [pickBarLoadKey]);
@@ -9259,6 +9271,11 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
     updateToolPreference,
     getToolPreference,
   } = useDocumentToolPreferences(pdfId, pdfFile?.id);
+  // The Aa rows are kept with the tool's border and fill, so a reload opens
+  // with the font, size and colour last used.
+  useEffect(() => {
+    setTextStyleDefaultsByTool((prev) => withSavedTextStyles(prev, toolPreferences));
+  }, [toolPreferences]);
 
   // Pinned tools (beta 'pinned-tools', components/PinnedToolsDock.jsx): the
   // dock reads a tool's remembered settings and writes a pin's settings as the
@@ -9304,6 +9321,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
     // Always set it: the ref holds the last render's style, and a pin left a
     // moment ago may have just put another one back (Cloud after a cloud pin).
     if (style.lineStyle) {
+      lineStyleFromPickRef.current = false;
       io.lineBorderStyle = style.lineStyle;
       setLineBorderStyle(style.lineStyle);
     }
@@ -10028,6 +10046,8 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
       textStyleDragTargetKeyRef.current = write.dragRecord;
       if (write.action === 'defaults') {
         setTextStyleDefaultsByTool((prev) => ({ ...prev, [textStyleTool]: write.defaults }));
+        // Not on each frame of a colour drag: its release writes the last one.
+        if (options?.phase !== 'preview') updateToolPreference(textStyleTool, { textStyle: write.defaults });
         return;
       }
       if (write.action !== 'patch') return;
@@ -10046,7 +10066,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
           : null);
       }
     });
-  }, [pickBarTool, textStyleTool, handlePatchSelectedAnnotation, handlePatchSelectedCallout]);
+  }, [pickBarTool, textStyleTool, updateToolPreference, handlePatchSelectedAnnotation, handlePatchSelectedCallout]);
 
   const handleStrokeWidthChange = useCallback((width) => {
     setStrokeWidth(width);
@@ -10111,8 +10131,27 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [activeTool]);
 
+  // A picked mark's arrowhead and line style never become the next tool's, as
+  // its colour and width never do: draw a box after looking at a dotted one and
+  // it is the tool's own style again.
+  useEffect(() => {
+    if (activeTool === 'select' || activeTool === 'pan' || !arrowheadFromPickRef.current) return;
+    arrowheadFromPickRef.current = false;
+    setArrowheadStyle(readLastArrowhead());
+  }, [activeTool]);
+  useEffect(() => {
+    if (activeTool === 'select' || activeTool === 'pan' || !lineStyleFromPickRef.current) return;
+    lineStyleFromPickRef.current = false;
+    if (lineBorderStyleRef.current !== 'cloud') setLineBorderStyle(readLastLineStyle());
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [activeTool]);
+
   const handleLineBorderStyleChange = useCallback((next) => {
     setLineBorderStyle(next);
+    // A drawing tool's own choice is kept for next time; a style given to a
+    // mark picked with Select is not.
+    if (activeToolRef.current === 'select' || activeToolRef.current === 'pan') lineStyleFromPickRef.current = true;
+    else writeLastLineStyle(next);
     // UX (2026-07-17, callout line style): a selected callout takes the Style
     // picker too — patch style.lineStyle through the undoable callout patch
     // path (same route as the arrowhead picker). 'cloud' is never offered for
@@ -10168,6 +10207,9 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
 
   const handleArrowheadStyleChange = useCallback((next) => {
     setArrowheadStyle(next);
+    // Kept for next time only when it is a tool's own choice, as the line style.
+    if (activeToolRef.current === 'select' || activeToolRef.current === 'pan') arrowheadFromPickRef.current = true;
+    else writeLastArrowhead(next);
     if (pickBarToolRef.current === 'select' && applyRestyleToGroup({
       kind: 'arrowhead',
       style: next,
@@ -14039,16 +14081,16 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
         ...(newMarkStyle.lineBorderStyle === 'cloud'
           ? { cloudIntensity: Math.max(1, Number(newMarkStyle.cloudIntensity) || 2) }
           : {}),
-        ...(mobileMode ? {
-          fontColor: textStyleDefaultsByTool.callout.fontColor,
-          fontFamily: textStyleDefaultsByTool.callout.fontFamily,
-          fontSize: textStyleDefaultsByTool.callout.fontSize,
-          bold: textStyleDefaultsByTool.callout.bold,
-          italic: textStyleDefaultsByTool.callout.italic,
-          underline: textStyleDefaultsByTool.callout.underline,
-          strikethrough: textStyleDefaultsByTool.callout.strike,
-          textAlign: textStyleDefaultsByTool.callout.textAlign,
-        } : {}),
+        // The Aa row of the armed Callout tool. It was read on phones only, so
+        // on a computer a size or colour set there never reached the callout.
+        fontColor: textStyleDefaultsByTool.callout.fontColor,
+        fontFamily: textStyleDefaultsByTool.callout.fontFamily,
+        fontSize: textStyleDefaultsByTool.callout.fontSize,
+        bold: textStyleDefaultsByTool.callout.bold,
+        italic: textStyleDefaultsByTool.callout.italic,
+        underline: textStyleDefaultsByTool.callout.underline,
+        strikethrough: textStyleDefaultsByTool.callout.strike,
+        textAlign: textStyleDefaultsByTool.callout.textAlign,
       },
     };
     // UX: flag this callout for auto-edit-mode entry once the commit lands —
@@ -14072,7 +14114,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
       source: 'callout:create',
       action: 'callout-create',
     });
-  }, [commitCalloutMutation, newMarkStyle.strokeColor, newMarkStyle.strokeOpacity, newMarkStyle.fillColor, newMarkStyle.fillOpacity, mobileMode, newMarkStyle.strokeWidth, newMarkStyle.arrowheadStyle, newMarkStyle.lineBorderStyle, newMarkStyle.cloudIntensity, textStyleDefaultsByTool.callout, user?.id]);
+  }, [commitCalloutMutation, newMarkStyle.strokeColor, newMarkStyle.strokeOpacity, newMarkStyle.fillColor, newMarkStyle.fillOpacity, newMarkStyle.strokeWidth, newMarkStyle.arrowheadStyle, newMarkStyle.lineBorderStyle, newMarkStyle.cloudIntensity, textStyleDefaultsByTool.callout, user?.id]);
 
   // UX: Phase 14 CALL-10 (drag MVP) — pointerup commit for a callout drag.
   // Called from useSVGInteraction's 'callout-part' drag mode on pointerup

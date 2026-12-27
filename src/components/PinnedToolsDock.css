@@ -177,10 +177,12 @@
 .pinned-dock__pin[aria-pressed='true'] .pinned-dock__badge,
 .pinned-dock__pin[aria-current='true'] .pinned-dock__badge { color: var(--text-1); }
 
+/* Over the pin's width figure, and inside the pin: the list clips past it. */
 .pinned-dock__remove {
   position: absolute;
-  top: -3px;
-  right: -3px;
+  z-index: 2;
+  top: 0;
+  right: 0;
   width: 14px;
   height: 14px;
   padding: 0;
@@ -346,6 +348,16 @@
   font: 400 12px/16px var(--font-ui);
 }
 .pinned-dock-menu__search input::placeholder { color: var(--text-3); }
+/* The app's thin quiet cross, as in Search text; never the browser's bold white one. */
+.pinned-dock-menu__search input::-webkit-search-cancel-button {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 14px;
+  height: 14px;
+  cursor: pointer;
+  background: var(--text-3);
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M18 6 6 18M6 6l12 12'/%3E%3C/svg%3E") center / contain no-repeat;
+}
 /* By finger: a taller field, and 16px text so iOS does not zoom on focus. */
 @media (pointer: coarse) {
   .pinned-dock-menu__search { min-height: 40px; }
@@ -559,5 +571,8 @@ html:has(.mobile-pdf-sheet:not(.is-collapsed):not([aria-hidden="true"]):not([dat
   background: var(--surface-1);
   border: 1px solid var(--border);
   border-radius: 4px;
-  font: inherit;
+  font: var(--menu-font);
+}
+@media (pointer: coarse) {
+  .pinned-dock-presets input:not([hidden]) { font-size: 16px; }
 }

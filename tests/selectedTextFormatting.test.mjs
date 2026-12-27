@@ -28,6 +28,7 @@ import {
   resolveFontSizeDraft,
   resolveTextStyleWrite,
   TEXT_BOX_PADDING,
+  withSavedTextStyles,
 } from '../src/utils/selectedTextFormatting.js';
 import { findSelectedAnnotationIndex } from '../src/utils/annotationStorageIdentity.js';
 import { composeTextColor } from '../src/utils/textColorOpacity.js';
@@ -730,4 +731,20 @@ test('the phone size draft saves once, clamped, and not when unchanged', () => {
   const field = mobile.slice(fieldStart, mobile.indexOf('\nfunction ', fieldStart + 1));
   assert.match(field, /latestRef\.current = \{ value, onCommit \};/);
   assert.match(field, /useEffect\(\(\) => \(\) => \{\s*const pending = draftRef\.current;\s*draftRef\.current = null;\s*const fontSize = resolveFontSizeDraft\(pending, latestRef\.current\.value\);\s*if \(fontSize !== null\) latestRef\.current\.onCommit\?\.\(fontSize\);\s*\}, \[\]\);/);
+});
+
+test('the Aa row comes back from the saved tool settings; odd values are left out', () => {
+  const rows = {
+    text: { fontColor: '#000000', fontFamily: 'Helvetica', fontSize: 16, bold: false, italic: false },
+    callout: { fontColor: '#1e293b', fontFamily: 'Helvetica', fontSize: 16, bold: true, italic: false },
+  };
+  assert.equal(withSavedTextStyles(rows, null), rows);
+  assert.equal(withSavedTextStyles(rows, { text: { strokeColor: '#ff0000' } }), rows);
+  const next = withSavedTextStyles(rows, {
+    text: { textStyle: { fontSize: 24, italic: true, fontColor: '#ff0000', fontFamily: 'Arial, sans-serif', bold: 'yes' } },
+  });
+  assert.deepEqual(next.text, { fontColor: '#ff0000', fontFamily: 'Helvetica', fontSize: 24, bold: false, italic: true });
+  assert.equal(next.callout, rows.callout);
+  // What was just written is already on the row: no new object, no render loop.
+  assert.equal(withSavedTextStyles(next, { text: { textStyle: next.text } }), next);
 });

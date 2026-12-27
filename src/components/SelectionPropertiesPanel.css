@@ -94,6 +94,10 @@
 .props-panel__sub { margin-top: 4px; }
 .props-panel__slider-row input[type='range'] { flex: 1; min-width: 80px; accent-color: var(--accent); }
 .props-panel__value { min-width: 44px; text-align: right; font-variant-numeric: tabular-nums; opacity: 0.85; }
+/* The width buttons fill a line of their own, so the reading sits beside the
+   word above them, on the right like the other readings. */
+.props-panel__row[aria-label='Thickness'] > .props-panel__value { order: 1; margin-left: auto; }
+.props-panel__row[aria-label='Thickness'] > .props-panel__chips { order: 2; }
 .props-panel__colours { display: flex; flex-wrap: wrap; gap: 6px; }
 .props-panel__colour { width: 18px; height: 18px; padding: 0; border: none; border-radius: 4px; box-shadow: inset 0 0 0 1px var(--border-strong); cursor: pointer; }
 .props-panel__colour:disabled { cursor: default; }

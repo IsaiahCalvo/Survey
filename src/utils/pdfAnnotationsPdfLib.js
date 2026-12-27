@@ -181,6 +181,7 @@ import {
   getSymbol, isSymbolStamp, symbolStampBox, symbolStampStrokeWidth, transformSymbolPath,
 } from './symbolLibrary.js';
 import { isNoSpaceCluster } from './textWrapMode.js';
+import { quadPageBox, quadTurn, quarterTurn, turnBox, turnPoint } from './textMarkupTurn.js';
 
 // ---------------------------------------------------------------------------
 // Linear operator append (2026-09-10).
@@ -7091,10 +7092,13 @@ const drawFlattenedObjectInk = (page, obj, pageHeight, fonts, offset = { x: 0, y
     if (pending && !isPdfImportedObject(obj)) return 1;
     let count = 0;
     obj.data.quads.forEach((quad) => {
-      const left = Math.min(Number(quad.x1), Number(quad.x2), Number(quad.x3), Number(quad.x4));
-      const right = Math.max(Number(quad.x1), Number(quad.x2), Number(quad.x3), Number(quad.x4));
-      const top = Math.min(Number(quad.y1), Number(quad.y2), Number(quad.y3), Number(quad.y4));
-      const bottom = Math.max(Number(quad.y1), Number(quad.y2), Number(quad.y3), Number(quad.y4));
+      // Lines are laid out as if the words were level, then turned with them.
+      const turn = quadTurn(quad);
+      const { left, right, top, bottom } = turnBox(quadPageBox(quad), quarterTurn(-turn));
+      const at = (x, y) => {
+        const point = turnPoint(x, y, turn);
+        return { x: point.x, y: getPdfY(pageHeight, point.y) };
+      };
       if (![left, right, top, bottom].every(Number.isFinite) || right <= left || bottom <= top) return;
       if (markupType === 'redact' || markupType === 'highlight') {
         const points = [
@@ -7120,12 +7124,12 @@ const drawFlattenedObjectInk = (page, obj, pageHeight, fonts, offset = { x: 0, y
         const y = bottom - Math.max(0.6, (bottom - top) * 0.08);
         const step = Math.max(1.5, (bottom - top) * 0.2);
         for (let x = left; x < right; x += step) {
-          const start = { x, y: getPdfY(pageHeight, y) };
+          const start = at(x, y);
           const nextPoint = {
             x: Math.min(right, x + step),
             y: y + (Math.floor((x - left) / step) % 2 === 0 ? -step * 0.35 : step * 0.35),
           };
-          const end = { x: nextPoint.x, y: getPdfY(pageHeight, nextPoint.y) };
+          const end = at(nextPoint.x, nextPoint.y);
           page.drawLine({
             start,
             end,
@@ -7137,8 +7141,8 @@ const drawFlattenedObjectInk = (page, obj, pageHeight, fonts, offset = { x: 0, y
       } else {
         const y = markupType === 'strikeout' ? (top + bottom) / 2 : bottom - Math.max(0.6, (bottom - top) * 0.08);
         page.drawLine({
-          start: { x: left, y: getPdfY(pageHeight, y) },
-          end: { x: right, y: getPdfY(pageHeight, y) },
+          start: at(left, y),
+          end: at(right, y),
           thickness: authoredLineWidth ?? Math.max(0.6, (bottom - top) * 0.06),
           color: color.color,
           opacity,
@@ -7744,12 +7748,10 @@ const applyTextMarkupAppearanceToRef = (pdfDoc, page, ref, fabricObj, pageHeight
   let bounds = null;
   let pad = 0;
   for (const quad of quads) {
-    const xs = [quad.x1, quad.x2, quad.x3, quad.x4].map(Number);
-    const ys = [quad.y1, quad.y2, quad.y3, quad.y4].map(Number);
-    if (![...xs, ...ys].every(Number.isFinite)) continue;
-    const left = Math.min(...xs); const right = Math.max(...xs);
-    const top = Math.min(...ys); const bottom = Math.max(...ys);
-    if (right <= left || bottom <= top) continue;
+    const { left, right, top, bottom } = quadPageBox(quad);
+    if (![left, right, top, bottom].every(Number.isFinite) || right <= left || bottom <= top) continue;
+    const turn = quadTurn(quad);
+    const lineHeight = turn === 90 || turn === 270 ? right - left : bottom - top;
     bounds = bounds ? {
       minX: Math.min(bounds.minX, left),
       minY: Math.min(bounds.minY, top),
@@ -7761,9 +7763,9 @@ const applyTextMarkupAppearanceToRef = (pdfDoc, page, ref, fabricObj, pageHeight
     // How far this kind's ink can reach outside the quad: half the line's
     // thickness, and for a squiggly the amplitude of the zigzag on top of it
     // (the same numbers drawFlattenedObject uses for the markup below).
-    const thickness = authoredLineWidth ?? Math.max(0.6, (bottom - top) * 0.06);
+    const thickness = authoredLineWidth ?? Math.max(0.6, lineHeight * 0.06);
     const amplitude = markupKind === 'squiggly'
-      ? Math.max(1.5, (bottom - top) * 0.2) * 0.35
+      ? Math.max(1.5, lineHeight * 0.2) * 0.35
       : 0;
     pad = Math.max(pad, thickness / 2 + amplitude);
   }

@@ -103,9 +103,21 @@ function formatDate(iso) {
 function NumberBox({ label, value, placeholder, disabled, onCommit, step = 1, unit }) {
   const ref = useRef(null);
   const editingRef = useRef(false);
+  const valueRef = useRef(value);
+  valueRef.current = value;
   useEffect(() => {
     if (!editingRef.current && ref.current) ref.current.value = value ?? '';
   }, [value]);
+  // A typed value the mark can't take (W -5, X past the page edge) may leave
+  // `value` as it was, so nothing above redraws the box: read it back.
+  const readBackRef = useRef(0);
+  useEffect(() => () => clearTimeout(readBackRef.current), []);
+  const readBack = () => {
+    clearTimeout(readBackRef.current);
+    readBackRef.current = setTimeout(() => {
+      if (!editingRef.current && ref.current) ref.current.value = valueRef.current ?? '';
+    }, 120);
+  };
   const commit = () => {
     editingRef.current = false;
     if (inLeavingPanel(ref.current)) return;
@@ -115,6 +127,7 @@ function NumberBox({ label, value, placeholder, disabled, onCommit, step = 1, un
       return;
     }
     onCommit(typed);
+    readBack();
   };
   return (
     <label className="props-panel__field">
@@ -313,13 +326,26 @@ function SliderRow({ label, value, ticks, min, max, unit, onPreview, onCommit, m
   const draftRef = useRef(null);
   const commitRef = useRef(onCommit);
   commitRef.current = onCommit;
+  // The committed value stays on the slider until the mark answers with it.
+  // Falling back to the old value for that moment lost quick key presses:
+  // eight arrows on Size moved it five.
+  const [commits, setCommits] = useState(0);
   const commitDraft = useCallback(() => {
     const v = draftRef.current;
     if (v == null) return;
     draftRef.current = null;
     commitRef.current?.(v);
-    setDraft(null);
+    setCommits((n) => n + 1);
   }, []);
+  useEffect(() => {
+    if (draft == null || draftRef.current != null) return undefined;
+    if (Number(value) === draft) {
+      setDraft(null);
+      return undefined;
+    }
+    const giveUp = setTimeout(() => setDraft(null), 400); // a mark that kept its own value
+    return () => clearTimeout(giveUp);
+  }, [commits, draft, value]);
   useEffect(() => {
     const el = inputRef.current;
     if (!el) return undefined;
@@ -596,6 +622,8 @@ export default function SelectionPropertiesPanel({
     fill: ['rect', 'ellipse', 'polygon', 'cloud', 'text', 'callout', 'counter'].includes(tool),
   };
   const mixed = api?.selectionMixed || {};
+  // Another pick starts its sliders fresh: a value just set on the last mark never shows on this one.
+  const pickKey = picked.list.map((item) => `${item.pageNumber}:${item.typeKey}:${item.id}`).join(' ');
   // Nightly 'line-endings': the pictures with Start | End, for one line or for
   // the lines in a bigger pick.
   const endsGrid = isFeatureOn('line-endings') && Boolean(api?.selectedLineEnds) && (caps.arrowheads || picked.list.length > 1);
@@ -752,6 +780,7 @@ export default function SelectionPropertiesPanel({
               />
             </div>
             <SliderRow
+              key={`Opacity ${pickKey}`}
               label="Opacity"
               value={api?.strokeOpacity}
               mixed={Boolean(mixed.strokeOpacity)}
@@ -873,6 +902,7 @@ export default function SelectionPropertiesPanel({
               </div>
             )}
             <SliderRow
+              key={`Fill opacity ${pickKey}`}
               label="Fill opacity"
               value={api?.fillOpacity}
               mixed={Boolean(mixed.fillOpacity)}
@@ -926,6 +956,7 @@ export default function SelectionPropertiesPanel({
               />
             </div>
             <SliderRow
+              key={`Text opacity ${pickKey}`}
               label="Text opacity"
               value={Math.round(textParts.opacity * 100)}
               ticks={OPACITY_TICKS}
@@ -936,6 +967,7 @@ export default function SelectionPropertiesPanel({
               onCommit={(v) => textFormat.api.setFontColor?.(composeTextColor(textParts.hex, v / 100), { phase: 'commit' })}
             />
             <SliderRow
+              key={`Size ${pickKey}`}
               label="Size"
               value={textSize}
               ticks={TEXT_SIZE_TICKS}

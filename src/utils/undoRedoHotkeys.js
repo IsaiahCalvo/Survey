@@ -39,6 +39,10 @@ export const isRedoKeyEvent = (event) => {
 };
 
 
+// Inputs with no typing of their own to undo. A slider keeps the focus after a
+// drag, so Cmd+Z right after changing an opacity or a size did nothing.
+const INPUTS_WITHOUT_TEXT = new Set(['range', 'checkbox', 'radio', 'button', 'color']);
+
 /** True when a matched undo/redo shortcut must not execute in PDFViewer. */
 export const isUndoRedoBlocked = (doc) => {
   if (!doc) return false;
@@ -46,7 +50,7 @@ export const isUndoRedoBlocked = (doc) => {
   if (typeof doc.querySelector === 'function' && doc.querySelector('[data-region-selection-ui="true"]')) return true;
   const active = doc.activeElement;
   return Boolean(active && (
-    active.tagName === 'INPUT'
+    (active.tagName === 'INPUT' && !INPUTS_WITHOUT_TEXT.has(active.type))
     || active.tagName === 'TEXTAREA'
     || active.isContentEditable
   ));

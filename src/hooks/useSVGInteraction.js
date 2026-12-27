@@ -1626,8 +1626,13 @@ export function useSVGInteraction({
       const boxes = members.map((m) => m.box);
       // 'move': the properties panel's typed X / Y moves every picked mark
       // by the same step (Nightly 'properties-panel').
+      // Held on the page like a drag or an arrow key (pageEdgeRules.js): X 99999
+      // sent the mark where nobody could see or pick it again.
       const moves = detail.op === 'move'
-        ? boxes.map(() => ({ dx: Number(detail.dx) || 0, dy: Number(detail.dy) || 0 }))
+        ? (() => {
+          const step = clampMoveDelta(boxes, Number(detail.dx), Number(detail.dy), W, H);
+          return boxes.map(() => ({ dx: step.dx, dy: step.dy }));
+        })()
         : detail.op === 'distribute' ? planDistribute(boxes, detail.mode) : planAlign(boxes, detail.mode);
       if (isNoopPlan(moves)) return;
       const shapeMoves = {};
