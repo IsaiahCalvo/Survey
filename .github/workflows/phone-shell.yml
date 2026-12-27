@@ -96,7 +96,7 @@ jobs:
 
       - name: Start the web app and the phone app's bundler
         run: |
-          MEASURE_LOG="$OUT/measure.jsonl" nohup npx vite --config .github/ios-sim/vite.config.mjs --host 127.0.0.1 --port 5173 --strictPort > "$OUT/vite.log" 2>&1 &
+          IOS_SIM_PLAIN=1 MEASURE_LOG="$OUT/measure.jsonl" nohup npx vite --config .github/ios-sim/vite.config.mjs --host 127.0.0.1 --port 5173 --strictPort > "$OUT/vite.log" 2>&1 &
           nohup node .github/ios-sim/shell/switches.mjs > "$OUT/switches.log" 2>&1 &
           cd mobile-expo
           # With an Expo project id the bundler tries to sign what it sends and
