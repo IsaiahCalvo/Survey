@@ -2593,6 +2593,7 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
       },
     });
     // New drawings only: one that was here already is not "added".
+    const knownIds = new Set((allDocuments || []).map((doc) => doc.id));
     let drawings = 0;
     const sent = await sendWalkToProject({
       supabase,
@@ -2621,7 +2622,7 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
         });
         if (why && (!doc || outcome === 'failed')) throw new Error(why);
         if (!doc || outcome === 'failed' || outcome === 'skipped') return null;
-        if (!replaced) drawings += 1;
+        if (!replaced && !knownIds.has(doc.id)) drawings += 1;
         return doc;
       },
       openDoc: openMarks,
@@ -2737,6 +2738,7 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
       if (walk.source === 'Plot') kinds.push(savePlotSheetKind(supabase, { documentId, replacedId, label: floor.name }).catch(() => {}));
     };
     // New drawings only: one that was here already is not "added".
+    const knownIds = new Set((allDocuments || []).map((doc) => doc.id));
     let drawings = 0;
     const sent = await sendWalkToProject({
       supabase,
@@ -2769,7 +2771,7 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
         });
         if (why && (!doc || outcome === 'failed')) throw new Error(why);
         if (!doc || outcome === 'failed' || outcome === 'skipped') return null;
-        if (!replaced) drawings += 1;
+        if (!replaced && !knownIds.has(doc.id)) drawings += 1;
         saveKind(doc.id, floor, replaced?.id);
         return doc;
       },
