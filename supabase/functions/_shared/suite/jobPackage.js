@@ -56,7 +56,7 @@ export async function openJobFile(input, loadZip = () => import('jszip')) {
     throw new Error('This is not a job file. Pick a .kvjob file made by Plot, Walkthru or Survey.');
   }
   const manifestFile = zip.file('package.json');
-  if (!manifestFile) throw new Error('This is not a job file: it has no package.json.');
+  if (!manifestFile) throw new Error('This is not a Kal Voe job file.');
   const manifest = parseJson(await manifestFile.async('string'), 'package.json');
   if (manifest?.format !== JOB_FORMAT) throw new Error('This is not a Kal Voe job file.');
   if (Number(manifest.version) > JOB_VERSION) {
