@@ -10,6 +10,7 @@ import {
   readPdfLibText,
   toUint8Array,
 } from '../pdfLibValueReaders.js';
+import { pdfTextString } from '../pdfUnicodeText.js';
 
 const num = (value) => ({ asNumber: () => value });
 const text = (value) => ({ decodeText: () => value });
@@ -41,4 +42,11 @@ test('PDF dash arrays and line endings normalize supported forms', () => {
   assert.deepEqual(readPdfLibDashArray(array([array([num(4), num(1)])])), [4, 1]);
   assert.deepEqual(normalizePdfLineEndings('/OpenArrow'), ['OpenArrow', 'None']);
   assert.deepEqual(normalizePdfLineEndings(['/Diamond', '/Circle']), ['Diamond', 'Circle']);
+});
+
+test('a text too long for pdf-lib to read in one call still reads back whole', () => {
+  const long = JSON.stringify({ path: 'M 1.5 2.5 '.repeat(40_000) });
+  assert.equal(readPdfLibText(pdfTextString(long)), long);
+  const wide = `${long} \u0142\u4e2d`;
+  assert.equal(readPdfLibText(pdfTextString(wide)), wide);
 });
