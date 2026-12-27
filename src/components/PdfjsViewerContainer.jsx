@@ -5086,6 +5086,9 @@ const PdfjsViewerContainer = forwardRef(function PdfjsViewerContainer({
       // A tab behind holds no pan of its own, and must not cancel the key-up
       // that presses a focused button in the front tab.
       if (event?.type === 'keyup' && !spacePanRef.current && isInTabBehind(scrollerRef.current)) return;
+      // Space in a form field is the field's own: a browser ticks a check box
+      // on this key-up, so cancelling it left the box empty.
+      if (event?.type === 'keyup' && !spacePanRef.current && isEditableTarget(event.target)) return;
       const passedToControl = spaceForControl;
       spaceForControl = false;
       if (event?.type === 'keyup' && !passedToControl) {
