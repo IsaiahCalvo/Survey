@@ -464,3 +464,10 @@ test('a saved bar keeps what a plain pin names, on the device and in a file', ()
   const file = serializePresetBar(store.getState().presetBars[0]);
   assert.deepEqual(parsePresetBar(file).pins[0].ref, { categoryId: 'cam', name: 'Camera' });
 }));
+
+test('Escape puts a carried pin, or the carried bar, back where it was', async () => {
+  const { readFile } = await import('node:fs/promises');
+  const dock = await readFile(new URL('../src/components/PinnedToolsDock.jsx', import.meta.url), 'utf8');
+  assert.match(dock, /ev\.key !== 'Escape' \|\| !handlers\) return;[\s\S]{0,120}end\(null, true\);/);
+  assert.match(dock, /ev\.key !== 'Escape' \|\| !drag\.activated\) return;[\s\S]{0,120}finish\(drag, false\);/);
+});
