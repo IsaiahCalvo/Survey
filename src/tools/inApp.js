@@ -53,7 +53,7 @@ export async function runInAppTool(id, sources, opts = {}, progress = () => {}) 
       const parts = await splitPdf(first.bytes, groups, (g, n) => progress(`Making part ${g + 1} of ${n}`));
       const taken = new Set();
       return parts.map((bytes, i) => {
-        const name = freeDocumentName(`${stem} (pages ${formatPageSet(groups[i])}).pdf`, taken);
+        const name = freeDocumentName(`${stem} (${groups[i].length === 1 ? 'page' : 'pages'} ${formatPageSet(groups[i])}).pdf`, taken);
         taken.add(name.toLowerCase());
         return out(name, bytes);
       });
