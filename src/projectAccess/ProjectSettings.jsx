@@ -226,7 +226,7 @@ export default function ProjectSettingsDialog({ project, role, isOwner, onClose,
         cardProps={{ 'data-project-settings': project?.id }}
         footer={(
           <>
-            <button type="button" className="hub-btn dialog-touch-pad" onClick={onClose} disabled={busy}>Cancel</button>
+            <button type="button" className="hub-btn dialog-touch-pad" onClick={onClose} disabled={busy}>{canEdit ? 'Cancel' : 'Close'}</button>
             {canEdit && (
               <button type="button" className="hub-btn hub-btn--primary dialog-touch-pad" data-project-settings-save onClick={save} disabled={busy || Boolean(problem)}>
                 {busy ? 'Saving…' : 'Save'}
