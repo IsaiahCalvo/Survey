@@ -59,3 +59,13 @@ test('projects select bar: Share/Delete are owner-only (phone + desktop)', async
   assert.equal(projectSelectionCan([mine, theirs], 'me', role).duplicate, 'Viewers can look but not copy this project');
   assert.equal('duplicate' in projectSelectionCan([mine], 'me', role), false);
 });
+
+// Moving a file out of its project is the uploader's or the project owner's,
+// like Delete: an editor's Move ended in an error. A commenter gets the same
+// greyed rows as a viewer.
+test('Move follows Delete, and a commenter is blocked like a viewer', () => {
+  const src = readFileSync(new URL('../src/home/ProjectsFolderTree.jsx', import.meta.url), 'utf8');
+  assert.match(src, /label: 'Move to project…', reason: canManage \? lockedBlock\(\[f\], 'move'\) : noManageTitle/);
+  assert.match(src, /move: ok \? lockedBlock\(files, 'move'\) \|\| true : reason/);
+  assert.match(src, /myRole === 'commenter' \? 'Commenters can comment but not change this project'/);
+});

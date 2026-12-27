@@ -18,6 +18,7 @@ export function canManageProject(project, userId) {
 // A copy would be the viewer's own project, with every file in it theirs to
 // edit. Copying a file out of the project is refused to them the same way.
 export const VIEWER_CANNOT_COPY = 'Viewers can look but not copy this project';
+export const COMMENTER_CANNOT_COPY = 'Commenters can comment but not copy this project';
 
 // Projects select bar: Share and Delete need every selected project to be
 // yours, the same rule as the row menu. A string is the reason a tap shows.
