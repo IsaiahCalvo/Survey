@@ -772,6 +772,29 @@ const eraseTransitionChangedScreen = (result, before, meta) => (
 
 export { default as YDocProvider } from './components/collab/YDocProvider.jsx';
 
+/** The marks a PDF carries inside it, in the shape the store keeps them. */
+async function readMarksInsidePdf(pdfFile, pdfDoc, isCancelled) {
+  const rawPdfBytes = await readOriginalPdfBytes(pdfFile, pdfDoc);
+  const imported = await importAnnotationsFromPdf(pdfDoc, { rawPdfBytes });
+  const { annotationsByPage: importedWithSource, calloutsByPage: importedCallouts, calloutStackByPage } = imported;
+  if (isCancelled()) return null;
+  // w33: the store keeps one geometry per imported mark, not the PDF's
+  // source geometry; the screen gets the same copy the store reads back
+  // (an erase compares the two).
+  const importedAnnotations = { ...withoutUnstoredFieldsByPage(importedWithSource) };
+  for (const pageKey of new Set([...Object.keys(importedAnnotations), ...Object.keys(importedCallouts || {})])) {
+    const objects = importedAnnotations[pageKey]?.objects || [];
+    if (!pageHasImportedCallouts(objects, importedCallouts?.[pageKey])) continue;
+    const pageSize = (await pdfDoc.getPage(Number(pageKey))).getViewport({ scale: 1 });
+    if (isCancelled()) return null;
+    importedAnnotations[pageKey] = {
+      ...importedAnnotations[pageKey],
+      objects: importedObjectsWithCallouts(objects, importedCallouts?.[pageKey], Number(pageKey), pageSize, calloutStackByPage?.[pageKey]),
+    };
+  }
+  return { ...imported, importedAnnotations };
+}
+
 export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, onCloseAfterFailure, tabId, isActive, documentLocked = false, mobileMode = false, onTopToolbarApiChange, onBottomToolbarApiChange, onLeftRailApiChange, onRightRailApiChange, onPageDrop, onUpdatePDFFile, onRequestCreateTemplate, initialViewState, onViewStateChange, templates = [], onTemplatesChange, onRefetchTemplates, user, isMSAuthenticated, msLogin, graphClient, msAccount, msNeedsReconnect, ensureFreshToken, msGetAuthSignals, entities, setEntities, onUnsavedAnnotationsChange, onAnnotationsExistChange, onRemotePdfVersion }) {
   // Phase 35 UAT diag — mirror current PDF filename to window so the dev-only
   // phase35Diag logger can prefix every gate decision with the file under test.
@@ -23331,6 +23354,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
     metaEntries: documentMetaEntries,
     metaSetMany: setDocumentMetaMany,
     hasStoredMarks: annotationDocHasStoredMarks,
+    showFileMarks: annotationDocShowFileMarks,
     hasLocalStore: annotationDocHasLocalStore,
     beginBulkImport: annotationDocBeginBulkImport,
     whenBulkImportSaved: annotationDocWhenBulkImportSaved,
@@ -32305,7 +32329,8 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
   // longer reads, so the old server-side column (embedded_import_completed_at)
   // cannot gate it — the PDF's built-in markup must come back once.
   //   * Viewers and a not-yet-resolved role never write (the effect re-runs
-  //     when the role resolves).
+  //     when the role resolves). Until an editor's open stored them, viewers
+  //     see the file's marks on their own screen only ('show').
   //   * Deterministic ids: two editors importing at once write the same keys.
   //   * Deletion tombstones are honoured: an embedded annotation someone
   //     deleted is never brought back.
@@ -32320,40 +32345,24 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
     if (!hydration || hydration.ready !== true) return undefined;
     if (hydration.documentId && hydration.documentId !== documentId) return undefined;
     if (embeddedImportFallbackDoneRef.current === documentId) return undefined;
-    // A locked document or an older version takes no writes; the import
-    // waits until it can be stored (the effect re-runs on unlock).
-    if (documentLocked) return undefined;
     const decision = embeddedImportDecision({
       // The document's owner may import even before the role RPC resolves.
       // A file kept on this device has no server role: it is the device's own.
       role: yjsDocRole ?? (isDeviceDocumentId(documentId) || (documentOwnerId && user?.id && documentOwnerId === user.id) ? 'owner' : null),
       marker: excelSyncMetaGet(EMBEDDED_IMPORT_MARKER_KEY),
+      locked: Boolean(documentLocked),
     });
-    if (decision === 'wait') return undefined;
+    // 'show' has its own effect below; a raised role or an unlock comes back.
+    if (decision === 'wait' || decision === 'show') return undefined;
     embeddedImportFallbackDoneRef.current = documentId;
     if (decision === 'skip') return undefined;
 
     let cancelled = false;
     (async () => {
       try {
-        const rawPdfBytes = await readOriginalPdfBytes(pdfFile, pdfDoc);
-        const { annotationsByPage: importedWithSource, calloutsByPage: importedCallouts, calloutStackByPage, nativeLayerPolicyByPage, appLayerState, rawAnnotationIdsByPage } =
-          await importAnnotationsFromPdf(pdfDoc, { rawPdfBytes });
-        if (cancelled) return;
-        // w33: the store keeps one geometry per imported mark, not the PDF's
-        // source geometry; the screen gets the same copy the store reads back
-        // (an erase compares the two).
-        const importedAnnotations = { ...withoutUnstoredFieldsByPage(importedWithSource) };
-        for (const pageKey of new Set([...Object.keys(importedAnnotations), ...Object.keys(importedCallouts || {})])) {
-          const objects = importedAnnotations[pageKey]?.objects || [];
-          if (!pageHasImportedCallouts(objects, importedCallouts?.[pageKey])) continue;
-          const pageSize = (await pdfDoc.getPage(Number(pageKey))).getViewport({ scale: 1 });
-          if (cancelled) return;
-          importedAnnotations[pageKey] = {
-            ...importedAnnotations[pageKey],
-            objects: importedObjectsWithCallouts(objects, importedCallouts?.[pageKey], Number(pageKey), pageSize, calloutStackByPage?.[pageKey]),
-          };
-        }
+        const read = await readMarksInsidePdf(pdfFile, pdfDoc, () => cancelled);
+        if (cancelled || !read) return;
+        const { importedAnnotations, nativeLayerPolicyByPage, appLayerState, rawAnnotationIdsByPage } = read;
         // Another screen may have finished the import while this one parsed.
         if (excelSyncMetaGet(EMBEDDED_IMPORT_MARKER_KEY)) return;
 
@@ -32490,6 +32499,31 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
 
     return () => { cancelled = true; };
   }, [normalAnnotationHydration, pdfFile, pdfDoc, handleSaveAnnotations, yjsDocRole, documentOwnerId, user?.id, excelSyncMetaGet, excelSyncMetaSet, annotationDocHasStoredMarks, annotationDocBeginBulkImport, annotationDocWhenBulkImportSaved, documentLocked]);
+
+  // Someone who can't store them (a viewer, a commenter, a guest, or anyone
+  // while the document is locked) sees the marks inside the file on this
+  // screen only (utils/fileMarks.js), until an editor's open stores them for
+  // everyone. Its own effect: the one above re-runs with every save callback.
+  const fileMarksReady = normalAnnotationHydration?.ready === true
+    && (!normalAnnotationHydration.documentId || normalAnnotationHydration.documentId === pdfFile?.id);
+  const fileMarksRole = yjsDocRole ?? (documentOwnerId && user?.id && documentOwnerId === user.id ? 'owner' : null);
+  useEffect(() => {
+    if (!pdfFile?.id || !pdfDoc || !fileMarksReady) return undefined;
+    if (embeddedImportDecision({
+      role: fileMarksRole, marker: excelSyncMetaGet(EMBEDDED_IMPORT_MARKER_KEY), locked: Boolean(documentLocked),
+    }) !== 'show') return undefined;
+    let cancelled = false;
+    readMarksInsidePdf(pdfFile, pdfDoc, () => cancelled).then((read) => {
+      if (cancelled || !read) return;
+      annotationDocShowFileMarks(Object.fromEntries(Object.entries(read.importedAnnotations)
+        .filter(([, page]) => page?.objects?.length > 0)
+        .map(([pageKey, page]) => [pageKey, page.objects])));
+    }).catch((error) => {
+      if (!cancelled) console.warn('[PDFImport] could not read the marks inside this PDF:', error);
+    });
+    // An unlock or a raised role stores them itself: take these away first.
+    return () => { cancelled = true; annotationDocShowFileMarks(null); };
+  }, [pdfFile?.id, pdfDoc, fileMarksReady, fileMarksRole, documentLocked, excelSyncMetaGet, annotationDocShowFileMarks]);
 
   // Keep this document's list thumbnail current (page 1 with its markup),
   // debounced after edits settle and never while drawing — see the hook.
