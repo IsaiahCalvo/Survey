@@ -119,7 +119,7 @@ export default function GuestLinksSection({ client, documentId, onLiveCount }) {
           onChange={(e) => setPassword(e.target.value)}
           data-guest-link-password
         />
-        <button type="button" className="hub-btn hub-btn--primary" onClick={make} disabled={busy} data-guest-make>Make link</button>
+        <button type="button" className="hub-btn hub-btn--primary dialog-touch-pad" onClick={make} disabled={busy} data-guest-make>Make link</button>
       </div>
       {made ? (
         <div ref={madeRef} className="guest-links__made" role="status">
@@ -135,7 +135,7 @@ export default function GuestLinksSection({ client, documentId, onLiveCount }) {
               <span className="guest-links__role">{l.role === 'editor' ? 'Mark up and comment' : 'View'}{l.hasPassword ? ', password' : ''}</span>
               <span className="guest-links__ends">{guestLinkEnds(l.expiresAt)}</span>
               <span className="guest-links__who">{l.guests.length ? l.guests.join(', ') : 'Nobody yet'}</span>
-              <button type="button" className="hub-btn" onClick={() => turnOff(l.id)} disabled={busy} data-guest-revoke>Turn off</button>
+              <button type="button" className="hub-btn dialog-touch-pad" onClick={() => turnOff(l.id)} disabled={busy} data-guest-revoke>Turn off</button>
             </li>
           ))}
         </ul>

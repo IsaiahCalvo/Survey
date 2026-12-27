@@ -110,6 +110,15 @@
   }
 }
 
+/* A finger needs 44px, and iPhone zooms the page into a field under 16px. */
+@media (pointer: coarse) {
+  .guest-links__password,
+  .guest-links__url {
+    height: 44px;
+    font-size: 16px;
+  }
+}
+
 /* The guest's join card. */
 .guest-join {
   position: fixed;

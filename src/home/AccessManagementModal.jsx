@@ -356,6 +356,7 @@ export default function AccessManagementModal({ open, onClose, kind = 'document'
       activity,
     })
     : members;
+  const peopleCount = shownMembers.length + viaProject.length;
 
   const dialog = (
       <div onClick={onClose} style={{ position: 'fixed', inset: 0, background: C.scrim, display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 1300, fontFamily: 'var(--font-ui)' }}>
@@ -365,13 +366,13 @@ export default function AccessManagementModal({ open, onClose, kind = 'document'
               <div style={{ fontSize: 11, letterSpacing: 0, color: C.muted, fontWeight: 600 }}>{labelForKind(kind)}</div>
               <div style={{ fontSize: 17, fontWeight: 700, letterSpacing: '-0.015em', marginTop: 4, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{documentName}</div>
             </div>
-            <button onClick={() => setInviteOpen(true)} data-kal31-invite-btn="true" className="hub-btn hub-btn--primary">Invite</button>
+            <button onClick={() => setInviteOpen(true)} data-kal31-invite-btn="true" className="hub-btn hub-btn--primary dialog-touch-pad">Invite</button>
             <button onClick={onClose} aria-label="Close" {...tip('Close')} className="hub-icon-btn"><Icon name="close" size={13} /></button>
           </div>
 
           {extrasOn && (
             <div data-access-sort="" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10, padding: '8px 18px', borderBottom: `1px solid ${C.rule}` }}>
-              <span style={{ fontSize: 12, fontWeight: 600 }}>People ({shownMembers.length + viaProject.length})</span>
+              <span style={{ fontSize: 12, fontWeight: 600 }}>People ({peopleCount})</span>
               <span style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 12, color: C.muted }}>
                 Sort by
                 <AccessSortSelect value={sortKey} onChange={setSortKey} />
@@ -557,9 +558,9 @@ export default function AccessManagementModal({ open, onClose, kind = 'document'
 
           <div style={{ padding: '12px 16px', borderTop: `1px solid ${C.rule}`, background: C.deep, display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
             <span style={{ fontSize: 11, color: C.muted, letterSpacing: 0, fontWeight: 600 }}>
-              {shownMembers.length} member{shownMembers.length === 1 ? '' : 's'} · {emailPending.length} pending · {linkCount} share link{linkCount === 1 ? '' : 's'}
+              {peopleCount} member{peopleCount === 1 ? '' : 's'} · {emailPending.length} pending · {linkCount} share link{linkCount === 1 ? '' : 's'}
             </span>
-            <button onClick={onClose} className="hub-btn">Done</button>
+            <button onClick={onClose} className="hub-btn dialog-touch-pad">Done</button>
           </div>
         </div>
       </div>
