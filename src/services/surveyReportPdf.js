@@ -254,7 +254,8 @@ export async function buildSurveyReportPdf(PDFLib, input) {
         }
         parts.forEach(([name, v], i) => {
           const y = cy + 30 - i * 26;
-          text(page, `${name}: ${v} (${Math.round((v / total) * 100)}%)`, cx + r + 40, y, { size: 13 });
+          page.drawRectangle({ x: cx + r + 40, y: y - 1, width: 11, height: 11, color: hex(STATUS_HEX[name]) });
+          text(page, `${name}: ${v} (${Math.round((v / total) * 100)}%)`, cx + r + 58, y, { size: 13 });
         });
         return;
       }
