@@ -49,7 +49,7 @@ export function isWaitingMarker(marker) {
 }
 
 export function waitingCategoryId(type) {
-  const name = clean(type?.name);
+  const name = [clean(type?.doorCode), clean(type?.doorType)].filter(Boolean).join(' ') || clean(type?.name);
   return name ? `suite:name:${name}` : `suite:${type?.id ?? 'unknown'}`;
 }
 
@@ -815,6 +815,13 @@ function keptCategory(marker, fromWalk) {
   };
 }
 
+/** Only the parts Plot knows, or null once it knows none: a resend then clears what the last one said. */
+function landingOf(landing) {
+  const out = {};
+  for (const key of ['closet', 'panel', 'port']) if (clean(landing[key])) out[key] = clean(landing[key]);
+  return Object.keys(out).length ? out : null;
+}
+
 export function buildWalkMarkers(input) {
   const {
     nodes = [], nodeTypes = [], template, moduleId, categoryFor = {},
@@ -931,13 +938,14 @@ export function buildWalkMarkers(input) {
       suiteId,
       // What the sending app calls its Category, so a Template added later
       // still finds this device, and the next send follows the same link.
-      ...(clean(type?.name) ? { suiteCategory: { name: clean(type.name), ...(aliases.length ? { aliases } : {}) } } : {}),
+      ...(clean(type?.name) ? { suiteCategory: { name: clean(type.name), ...(aliases.length ? { aliases } : {}), ...(clean(type.doorType) ? { doorType: clean(type.doorType), doorCode: clean(type.doorCode) } : {}) } } : {}),
       libraryEntryId: clean(category.libraryEntryId) || clean(type?.library_entry_id) || null,
       ...typeLink(category, node),
       building: clean(node.building) || pageLoc?.building || null,
       wing: clean(node.wing) || pageLoc?.wing || null,
       floor: clean(node.floor_label ?? node.floor) || pageLoc?.floor || null,
       location: clean(node.location),
+      ...(node.landing ? { suiteLanding: landingOf(node.landing) } : {}),
       ...(clean(node.description) ? { description: clean(node.description) } : {}),
       changedDate: now,
     };

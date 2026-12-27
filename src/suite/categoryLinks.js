@@ -231,13 +231,13 @@ export function canAddToModule(name, template, moduleId) {
 }
 
 /**
- * "Add Intercom to this Module": the templates with a new, empty Category of
- * exactly that name at the end of the Module. Survey keeps a template's
+ * "Add Intercom to this Module": the templates with a new Category of exactly
+ * that name at the end of the Module, with a checklist when Plot sent one. Survey keeps a template's
  * Modules under `modules` and, in older saves, a copy under `spaces`; both
  * get it, with one id. A Template with no Module gets its first one with it.
  * @returns {{ templates: Array, categoryId: string } | null}
  */
-export function withCategoryAdded(templates, templateId, moduleId, name, categoryId) {
+export function withCategoryAdded(templates, templateId, moduleId, name, categoryId, checklist = []) {
   const wanted = clean(name);
   if (!wanted || !categoryId) return null;
   let added = false;
@@ -245,7 +245,7 @@ export function withCategoryAdded(templates, templateId, moduleId, name, categor
     if (template?.id !== templateId) return template;
     if (moduleId == null && hasNoModule(template)) {
       added = true;
-      const modules = [{ id: `m-${categoryId}`, name: FIRST_MODULE_NAME, categories: [{ id: categoryId, name: wanted, checklist: [] }] }];
+      const modules = [{ id: `m-${categoryId}`, name: FIRST_MODULE_NAME, categories: [{ id: categoryId, name: wanted, checklist }] }];
       return { ...template, modules, spaces: modules };
     }
     const next = { ...template };
@@ -257,7 +257,7 @@ export function withCategoryAdded(templates, templateId, moduleId, name, categor
         const list = Array.isArray(mod[cKey]) ? mod[cKey] : [];
         if (list.some((c) => clean(c?.name) === wanted)) return mod;
         added = true;
-        return { ...mod, [cKey]: [...list, { id: categoryId, name: wanted, checklist: [] }] };
+        return { ...mod, [cKey]: [...list, { id: categoryId, name: wanted, checklist }] };
       });
     }
     return next;

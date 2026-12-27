@@ -4,7 +4,7 @@
 // Edits commit on blur or Enter via `onChange(patch)` and stay protected on
 // Walkthru resends via `suiteWalkBaseline`.
 import { useCallback, useEffect, useState } from 'react';
-import { SUITE_PLACE_FIELDS } from '../survey/suiteMarkerFields.js';
+import { SUITE_PLACE_FIELDS, suiteLandingOf } from '../survey/suiteMarkerFields.js';
 import Icon from '../Icons';
 import './surveyMarkerPlace.css';
 
@@ -23,6 +23,13 @@ const PLACE_FIELDS = [
   { key: 'building', label: 'Building', placeholder: 'Building' },
   { key: 'wing', label: 'Wing', placeholder: 'Wing' },
   { key: 'floor', label: 'Floor', placeholder: 'Floor' },
+];
+
+// Where its cable ends in Plot (KAL-1012). Plot owns these, so they are words, not fields.
+const LANDING_FIELDS = [
+  { key: 'closet', label: 'Closet', wide: true },
+  { key: 'panel', label: 'Panel' },
+  { key: 'port', label: 'Port', rest: true },
 ];
 
 export default function SurveyMarkerPlace({
@@ -56,6 +63,8 @@ export default function SurveyMarkerPlace({
   }, [canEdit, marker, onChange]);
 
   if (!markerHasPlaceFields(marker)) return null;
+
+  const landing = suiteLandingOf(marker);
 
   return (
     <div
@@ -106,6 +115,16 @@ export default function SurveyMarkerPlace({
           />
         </label>
       ))}
+      {landing && (
+        <dl className="survey-marker-place__landing" aria-label="Where its cable ends">
+          {LANDING_FIELDS.filter(({ key }) => landing[key]).map(({ key, label, wide, rest }) => (
+            <div key={key} className={`survey-marker-place__field${wide ? ' is-wide' : ''}${rest ? ' is-rest' : ''}`} data-landing-field={key}>
+              <dt className="survey-marker-place__label">{label}</dt>
+              <dd className="survey-marker-place__words">{landing[key]}</dd>
+            </div>
+          ))}
+        </dl>
+      )}
     </div>
   );
 }

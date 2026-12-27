@@ -3060,9 +3060,10 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
   // KAL-596 / suite spec: "Add Intercom to this Module" in the hand-off. A new
   // empty Category with exactly the Walkthru name, saved like any template
   // edit (which also links it to the library).
-  const addWalkCategoryToModule = async ({ template, moduleId, name }) => {
-    const { withCategoryAdded } = await import('./suite/categoryLinks.js');
-    const next = withCategoryAdded(templatesRef.current, template?.id, moduleId, name, `cat-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`);
+  const addWalkCategoryToModule = async ({ template, moduleId, name, checklist = [] }) => {
+    const [{ withCategoryAdded }, { checklistItems }] = await Promise.all([import('./suite/categoryLinks.js'), import('./suite/typicalChecklists.js')]);
+    const newId = (kind) => `${kind}-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+    const next = withCategoryAdded(templatesRef.current, template?.id, moduleId, name, newId('cat'), checklistItems(checklist, () => newId('item')));
     if (!next) return null;
     try {
       await hubSaveTemplates(next.templates);

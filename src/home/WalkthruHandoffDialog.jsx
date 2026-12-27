@@ -20,7 +20,8 @@ import ValueSelect from '../components/ValueSelect.jsx';
 import Spinner from '../components/Spinner';
 import { Z_INDEX } from '../theme';
 import { summarizeWalkPreview } from '../suite/walkthruHandoff.js';
-import { deviceCounts, matchTypes, templateCategories } from '../suite/templateRule.js';
+import { deviceCounts, matchTypes, templateCategories, typeLabel } from '../suite/templateRule.js';
+import { sharedChecklist } from '../suite/typicalChecklists.js';
 import { formatDuration } from '../suite/projectWalks.js';
 import {
   FIRST_MODULE_NAME, canAddToModule, categoryForPicks, keepPicks, linkedRows, linkRows, linksToSave,
@@ -175,7 +176,7 @@ export default function WalkthruHandoffDialog({
     const out = { linked: {}, nameMatches: [], missing: [] };
     for (const type of usedTypes) {
       const target = rule.categoryFor[type.id];
-      const row = { nodeTypeId: type.id, name: type.name };
+      const row = { nodeTypeId: type.id, name: typeLabel(type) };
       if (!target) out.missing.push(row);
       else if (rule.how[type.id] === 'library') out.linked[type.id] = target.categoryId;
       else out.nameMatches.push({ ...row, categoryId: target.categoryId });
@@ -204,7 +205,7 @@ export default function WalkthruHandoffDialog({
     setError('');
     setAdding(row.nodeTypeId);
     try {
-      const categoryId = await onAddCategory({ template, moduleId, name: row.name });
+      const categoryId = await onAddCategory({ template, moduleId, name: row.name, checklist: sharedChecklist(usedTypes.find((type) => type.id === row.nodeTypeId)?.checklists) });
       if (alive.current && categoryId) setPicks((p) => ({ ...p, [row.nodeTypeId]: categoryId }));
     } catch (err) {
       if (alive.current) setError(failureWords('Could not add the Category', err));
@@ -258,6 +259,8 @@ export default function WalkthruHandoffDialog({
     })),
     { value: SKIP, label: 'Wait for a Category' },
   ];
+  // A door type says which Plot Category it is under; its own name rarely tells.
+  const plotName = (row) => { const type = usedTypes.find(({ id }) => id === row.nodeTypeId); return type?.doorType ? type.name : ''; };
   const notIn = rows.filter((r) => categoryFor[r.nodeTypeId] == null);
   const waitingCount = notIn.reduce((sum, r) => sum + r.count, 0);
   const canAdd = (row) => canAddToModule(row.name, template, moduleId);
@@ -378,11 +381,13 @@ export default function WalkthruHandoffDialog({
               <div className="xpdf-section">
                 <span className="xpdf-label">Template</span>
                 {templateOptions.length > 0 && <ValueSelect label="Template" value={templateId} placeholder="No Template" options={templateOptions} onChange={setTemplateId} disabled={busy || Boolean(adding)} />}
-                {!template && usedTypes.length > 0 && (
-                  <div className="wt-none" data-walkthru-no-template="">
-                    <span>{templateOptions.length ? 'No Template has these Categories.' : 'You have no Template yet.'} {canSaveTemplates && onMakeTemplate
-                      ? 'Make one now, or add the devices and assign a Template later.'
-                      : 'The devices come in and wait until this Project gets one. Making Templates needs the Pro plan.'}</span>
+                {usedTypes.length > 0 && (!template || (notIn.length > 0 && canSaveTemplates && onMakeTemplate)) && (
+                  <div className="wt-none" {...(template ? {} : { 'data-walkthru-no-template': '' })}>
+                    <span>{template
+                      ? `This Template has no Category for ${waitingCount === 1 ? '1 device' : `${waitingCount} devices`}. Add them below, or make a Template with every Category in this ${thing}.`
+                      : `${templateOptions.length ? 'No Template has these Categories.' : 'You have no Template yet.'} ${canSaveTemplates && onMakeTemplate
+                        ? 'Make one now, or add the devices and assign a Template later.'
+                        : 'The devices come in and wait until this Project gets one. Making Templates needs the Pro plan.'}`}</span>
                     {canSaveTemplates && onMakeTemplate && (
                       <button type="button" className="hub-btn wt-link__add" data-walkthru-make-template="" onClick={makeTemplate} disabled={busy || Boolean(adding)}>
                         {adding === ALL ? <Spinner size={12} color="currentColor" /> : null}
@@ -467,7 +472,7 @@ export default function WalkthruHandoffDialog({
                       <div key={row.nodeTypeId} className="wt-link__row" role="row" data-walkthru-link-row={row.nodeTypeId}>
                         <span className="wt-link__from" role="cell">
                           <b>{row.name}</b>
-                          <span>{plural(row.count, fromJob ? 'device' : 'node')}{rule.how[row.nodeTypeId] === 'kept' ? ' · as before' : row.suggested != null ? ' · same name' : ''}</span>
+                          <span>{plural(row.count, fromJob ? 'device' : 'node')}{rule.how[row.nodeTypeId] === 'kept' ? ' · as before' : plotName(row) ? ` · ${plotName(row)}` : row.suggested != null ? ' · same name' : ''}</span>
                         </span>
                         <span role="cell">
                           <ValueSelect
