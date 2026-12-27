@@ -76,7 +76,6 @@ const INK_500 = C.rule;
    field, the checkbox, and the buttons that have no resting fill of their own
    (Close, Copy link, All/None, the icon button). */
 const INK_500_FIELD = C.ruleStrong;
-const INK_300 = C.disabled;
 const INK_200 = C.muted;
 const BONE_100 = C.ink;
 const BONE_200 = C.inkSoft;
@@ -452,6 +451,26 @@ const InviteModal = ({ project, onClose, currentUser, canInvite, onChanged }) =>
 const TeamMenuIcon = ({ label }) => {
   const name = menuIconFor(label);
   return name ? <Icon name={name} size={14} color="currentColor" /> : <span className="hub-menu__icon-gap" aria-hidden="true" />;
+};
+
+// The list of roles under a role button, in the same card as the More menu.
+// Fixed to the window at its button (its parent), since the team list scrolls:
+// it used to be cut off at the last row, its lower roles out of sight.
+const ROLE_CARD_WIDTH = 140;
+const RoleCard = ({ align = 'left', children, ...rest }) => {
+  const ref = React.useRef(null);
+  const [pos, setPos] = React.useState(null);
+  React.useLayoutEffect(() => {
+    const at = ref.current.parentElement.getBoundingClientRect();
+    const right = align === 'left' ? at.left + ROLE_CARD_WIDTH : at.right;
+    setPos(menuAtButton({ top: at.top, bottom: at.bottom, right }, { width: ROLE_CARD_WIDTH, height: React.Children.count(children) * menuRowHeight() + 10, viewport: { width: window.innerWidth, height: window.innerHeight } }));
+  // Placed once, where it opened.
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  return (
+    <div ref={ref} data-manage-team-dismiss-surface="true" className="hub-menu" onClick={(e) => e.stopPropagation()} {...rest}
+      style={{ left: pos?.left ?? 0, top: pos?.top ?? 0, visibility: pos ? undefined : 'hidden', width: ROLE_CARD_WIDTH, zIndex: 1400 }}>{children}</div>
+  );
 };
 
 // #2365: the dialog vanished in one frame on close. MotionPresence keeps the
@@ -831,11 +850,11 @@ function ManageTeamModalCard({
                     !someSel || busy
                   )}
                   {bulkRoleOpen && someSel && (
-                    <div data-manage-team-dismiss-surface="true" onClick={(e) => e.stopPropagation()} style={{ position: "absolute", right: 0, top: "calc(100% + 4px)", zIndex: 200, background: INK_700, border: `1px solid ${INK_500}`, borderRadius: 6, padding: 4, minWidth: 130, boxShadow: "var(--shadow-popover)" }}>
+                    <RoleCard align="right">
                       {ROLES_NOW().map(r => (
-                        <button key={r} onClick={() => setRoleBulk(r)} style={{ display: "block", width: "100%", textAlign: "left", background: "transparent", border: 0, color: BONE_100, padding: "6px 10px", fontSize: 12, borderRadius: 4, cursor: "pointer", fontFamily: "inherit" }}>{r}</button>
+                        <button key={r} className="hub-menu__item" onClick={() => setRoleBulk(r)}>{r}</button>
                       ))}
-                    </div>
+                    </RoleCard>
                   )}
                 </div>
                 {ICON_BTN(
@@ -911,11 +930,11 @@ function ManageTeamModalCard({
                         <button data-kal31-role-trigger="true" onClick={(e) => { e.stopPropagation(); setOpenRoleSel(openRoleSel === m.id ? null : m.id); }}
                           className="hub-btn hub-btn--field" style={{ maxWidth: "100%" }}>{m.role}<Icon name="chevronDown" size={14} color="var(--text-3)" style={{ display: "block", flex: "none" }} /></button>
                         {openRoleSel === m.id && (
-                          <div data-kal31-role-menu="true" data-manage-team-dismiss-surface="true" onClick={(e) => e.stopPropagation()} style={{ position: "absolute", left: 0, top: "calc(100% + 4px)", zIndex: 50, background: INK_700, border: `1px solid ${INK_500}`, borderRadius: 6, padding: 4, minWidth: 110, boxShadow: "var(--shadow-popover)" }}>
+                          <RoleCard data-kal31-role-menu="true">
                             {ROLES_NOW().map(r => (
-                              <button key={r} data-kal31-role-option={r.toLowerCase()} disabled={busy || (lastOwnerLocked && r !== 'Owner')} onClick={() => { setRole(m.id, r); setOpenRoleSel(null); }} style={{ display: "block", width: "100%", textAlign: "left", background: "transparent", border: 0, color: r === m.role ? GOLD : (lastOwnerLocked && r !== 'Owner' ? INK_300 : BONE_100), padding: "6px 10px", fontSize: 12, borderRadius: 4, cursor: busy || (lastOwnerLocked && r !== 'Owner') ? "not-allowed" : "pointer", fontFamily: "inherit" }}>{r}</button>
+                              <button key={r} data-kal31-role-option={r.toLowerCase()} className="hub-menu__item" disabled={busy || (lastOwnerLocked && r !== 'Owner')} onClick={() => { setRole(m.id, r); setOpenRoleSel(null); }} style={r === m.role ? { color: GOLD } : undefined}>{r}</button>
                             ))}
-                          </div>
+                          </RoleCard>
                         )}
                       </div>
                     ) : (
