@@ -151,6 +151,19 @@ test('a list is kept as grey bars, with none of its words', () => {
   assert.deepEqual([bar.k, bar.x, bar.y, bar.w, bar.h], ['b', 50, 22, 120, 10]);
 });
 
+test('rows scrolled out of sight are not drawn, and nothing in them is asked for its place', () => {
+  const row = (top, name) => `<div class="row" data-box="240 ${top} 900 50"><span class="${name}" data-box="260 ${top + 10} 90 14">${name}</span></div>`;
+  const b = browser({ body: `${HOME}<main class="list-card" data-box="240 100 900 200">${row(120, 'seen')}${row(400, 'below')}</main>` });
+  const asked = [];
+  const real = b.window.getComputedStyle;
+  b.window.getComputedStyle = (el, part) => { asked.push(el.className); return real(el, part); };
+  assert.equal(b.window.railPaint.keep('home'), true);
+  const list = JSON.parse(b.window.localStorage.getItem(KEY.replace('doc', 'home'))).regions.find((each) => each.name === 'list');
+  assert.equal(list.items.length, 1);
+  assert.ok(asked.includes('seen'));
+  assert.ok(!asked.includes('below'));
+});
+
 test('the drawing stays over a part that is still filling, and a half filled one is never kept', async () => {
   const first = browser({ body: HOME + LIST });
   first.window.railPaint.keep('home');
